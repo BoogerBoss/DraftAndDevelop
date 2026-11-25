@@ -79,10 +79,11 @@ Your staff (management's AI, the same one every other team has) decide these for
 their moves:
 - practice and individual training, injuries and IR, the injury report, playing hurt;
 - waivers and claims, the practice squad, elevations;
-- re-signing, tags, extensions and restructures, free-agency bids (you can still sign anyone yourself);
-- the draft (no draft room yet; Scouting → Draft results shows the class) and undrafted free agents;
+- re-signing negotiations, extensions and restructures, free-agency bids (you decide who to re-sign, tag, tender or let
+  walk at the Expiring contracts stop, and you can still sign anyone yourself);
+- the draft when you Continue past it (the draft room lets you pick; see below) and undrafted free agents;
 - the cut-down (you can release players yourself first);
-- the game plan, scouting, staff hiring and duties.
+- the game plan unless you set it (Team → Game plan), scouting, staff hiring and duties.
 Trades are yours: the AI never trades for your team; offers to you wait on your to-do list (2 days, then the staff
 decide).
 
@@ -92,7 +93,7 @@ decide).
 - **Player stats are thin**: the sim reports snaps, carries, catches, the QB's passing and its style lines (missed
   tackles, picks, forced fumbles) per player, but not yards, touchdowns, tackles or sacks per player. Box scores have
   full team stats.
-- **No save / load** (management has none yet).
+- **Saves replay** (see Save and load below): loading takes about as long as simming those days did.
 - **Signing** gives the player the contract the market sets for him; there's no negotiation screen.
 - **The depth chart** sets the starter per slot (that's what management keeps); backups follow.
 - **Playoffs**: management plays the whole bracket on one day, so there's one playoff stop, not one per round.
@@ -121,12 +122,13 @@ decide).
 
 ## Suggested next screens
 
-1. **The draft room** (5e) as a live event: pick or let staff, one pick per Continue.
-2. **Negotiation** (5a) for signing and re-signing, with the agent's asks.
-3. **Expiring contracts and tags** at the re-signing stop.
-4. **Game plan** screen (Topic 4 dials the sim already reads: blitz and man lean).
+1. **The draft room** (5e) as a live event: pick or let staff, one pick per Continue. (Done: see below.)
+2. **Negotiation** (5a) for signing and re-signing, with the agent's asks. (Extensions and re-signs done: see below;
+   free-agent bidding is next.)
+3. **Expiring contracts and tags** at the re-signing stop. (Done: see below.)
+4. **Game plan** screen (Topic 4 dials the sim already reads: blitz and man lean). (Done: see below.)
 5. **Player stats leaders** once the sim reports per-player yards.
-6. **Save / load**.
+6. **Save / load** (done in the ImGui window: see below).
 
 ## Management in Unreal: the bare front end
 
@@ -169,3 +171,89 @@ Shots (the check without a human, `-FootballFrontAuto=4 -FootballFrontPlay`: sma
 AI watching itself, then sim the rest): `ui-proto-shots/unreal-gameday-match.png` (the kickoff, real names) and
 `ui-proto-shots/unreal-gameday-recap.png` (Monday's recap: the score from the 3D game is the league's result).
 
+## Save and load (the ImGui window)
+
+**Save / Load** sits in the top bar beside the next-stop box. It opens a panel:
+- **Save**: a name (it suggests your team and today's date) and Save (Overwrite when that name exists).
+- **Load**: every save in the `saves` folder beside `proto.exe`, newest first, with its team, date and league. Load
+  replays it; the top bar shows how far it has got ("replaying the league, now at Oct 3 2027"), then the window opens
+  where you saved.
+The new-league screen lists the same saves under "Or load a save".
+
+How to try it:
+1. Run the window (desktop shortcut, or `build/all/tools/proto/Release/proto.exe`), build a small league
+   (stage4-8), pick a team and Continue a few times. Change something (a depth-chart starter, a signing).
+2. **Save / Load** → Save.
+3. Close the window, open it again, and pick the save under "Or load a save". You're back on the same day with the
+   same roster, to-dos, scores and standings; Continue plays on exactly as it would have.
+
+**How a save works (a design call for later).** Management can't write a World to disk yet, and building that is
+management's job (it touches every system). So a prototype save is the league's seed and options plus every command
+you gave (each Continue and where it ended, depth changes, signings, releases, trades, to-do answers), and loading
+replays them: one seed and the same commands make the same league. Games you played in 3D go in as their box scores,
+so they come back as you played them. A save checks itself when it loads (the day, the transaction count and a
+fingerprint of every player must match) and says so if the code has changed under it ("the league came out
+differently from the save"). The cost: loading takes as long as simming those days did (a small league: seconds a
+month; the 32-team league: about 3-5 minutes a season on this machine). Real saves need management to serialise the
+World; this one is a stand-in that keeps working until then.
+
+Shot: `ui-proto-shots/save-load.png` (the panel open after a save: New York, Sep 20 2027).
+
+## Game plan (Team → Game plan)
+
+Your plan for every regular-season game, part by part: tick a row to set it yourself, untick to hand it back to your
+staff. Each row says what reads it, and the staff's column shows what they drew up for your last game.
+- **Calls**: pass rate and play action (management: your offence's identity and how opponents read you; the sim calls
+  its own plays), **blitz rate** and **man coverage** (the sim: your defence's aggression and man lean).
+- **Unit dials** (-3 safe .. +3 bold) for the quarterback, the defence, the ball carriers and the returners: the sim
+  reads them through the players' tendencies (deep shots, gambling for the ball, reaching for the line, fair catches).
+- **Rotation** per position group (keep fresh / normal / grind): management's wear and the backups' snaps.
+- **Featured players** (up to two): kept in the plan, but nothing reads them yet (written down for the sim session).
+Changes are saved when you let go of a control and are used from your next game. "Hand it all back to the staff"
+clears your plan. Saves keep it.
+
+How to try it: Team → Game plan before a game day; set blitz to 50% and the QB dial to +3; Continue through the game;
+the row's staff column and the line under the table show what was used. Shot: `ui-proto-shots/game-plan.png` (blitz
+45%, man 20%, the QB dial +2 and the backs kept fresh, beside the staff's plan for the last game).
+
+## The draft room (Scouting → Draft room)
+
+The draft is three stops now: round 1, rounds 2-3, and the rest (one a day, as management runs it). On each:
+- **Next pick** (where Continue was) makes one pick: the team on the clock picks as its AI would, trades up included.
+- **To my pick** makes picks until yours is on the clock; **Draft** on a board row picks that player; **Let my staff
+  pick** makes your pick the way your staff would.
+- **Finish today** is the old Continue: every team, yours by your staff, makes the rest of today's picks.
+The screen shows your board (your scouts' order, players still there) beside every pick so far, yours in gold. Saves
+work in the middle of a draft.
+
+How to try it: Continue to the draft (a hard stop in the spring), then To my pick and Draft someone from your board.
+Shot: `ui-proto-shots/draft-room.png` (New York on the clock at pick 7, its board on the left, the picks so far right).
+
+## Expiring contracts (Transactions → Expiring contracts)
+
+A hard stop the day before the negotiating window: every player whose contract ends, with his ask, his free-agent
+class and your staff's word (hover it for their reason and the value of each option). Decide re-sign, tag, tender or
+let walk per player, or take the staff's word on every open one; at Continue your staff decide whatever is still
+open. "re-sign" leaves the deal to your staff at the negotiating window, at management's price; **talk** takes you to
+the negotiation screen to make the deal yourself now.
+How to try it: Continue through a season to the Expiring contracts stop (early March), decide a few, then Continue.
+Shot: `ui-proto-shots/expiring.png` (New York's 20 expiring players at the Mar 8 2028 stop).
+
+## Negotiation (Transactions → Negotiation)
+
+Extensions and re-signs with your own players (expiring ones first in the list; **talk** on the expiring screen opens
+it on that player):
+- **His ask**: money a year and years, guaranteed money and his band, why (his preferences, your reputation, your
+  GM, promises: each as a +/- share), and the deals his agent points to. If he won't talk (testing the market,
+  cooling off) it says so.
+- **Your offer**: money a year, years, the contract's shape (cap-friendly, even, team-friendly, max guarantees), void
+  years and promises (he starts, no trade, a later extension). It starts at his ask.
+- **Check** asks whether he'd sign; nothing happens. **Offer** makes it: he signs if he accepts; a lowball (under
+  85% of his ask) costs you reputation, as management rules.
+It's management's own negotiation (`negotiate_extension`), so the AI's rules apply to you too. Free-agent bidding
+(other teams' players in free agency) is still the market's: Free agency signs at the market price.
+
+How to try it: Transactions → Negotiation, pick a player whose deal ends this year, Check at his ask, then lower the
+money and Check again; Offer when it says he'd sign.
+Shot: `ui-proto-shots/negotiation.png` (New York's centre DaRius Marworth: his ask, its reasons and his agent's
+comparable).

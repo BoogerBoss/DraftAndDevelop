@@ -72,12 +72,15 @@ struct Front::Impl {
         view.busyText = "Simming the rest of the day";
         ++view.version;
         g.unlock();
-        if (done) return box;
-        // cancelled (or closing): the sim plays it from the kickoff, full mode as built
-        fsim::Game game(sm.setup);
-        SimGameTracker t(game);
-        sim_rest_of_game(game, t);
-        return finish_sim_match(sm, game, t);
+        if (!done) {
+            // cancelled (or closing): the sim plays it from the kickoff, full mode as built
+            fsim::Game game(sm.setup);
+            SimGameTracker t(game);
+            sim_rest_of_game(game, t);
+            box = finish_sim_match(sm, game, t);
+        }
+        if (s) s->record_played(box); // a save keeps the game as played
+        return box;
     }
 
     void push(const std::string& what, std::function<void()> job)

@@ -213,3 +213,60 @@ its branch lands.
     `data/`. A wrong folder is refused when the league is built ("no league data in ..."), shown on the screen.
 43. **Not checked: a full package** (cook and stage). The game target builds and its receipt lists the 132 data
     files for staging; the editor ran a league from a renamed copy named with `-FootballData`.
+
+## Save and load
+
+44. **A save is a journal, not a snapshot.** Management has no World serialiser and writing one belongs to management
+    (every system's state), so the session journals every command (`GameSession`: choose team, Continue with the day
+    it ended, fast-forward, depth set / clear, sign, release, offers, trades, to-dos) and loading replays it from the
+    league's seed. A Continue stopped part-way replays to the same day. Design call for later: real saves (a World
+    serialiser in management) - then the journal can go.
+45. **Games played outside the engine** (the 3D match, or a match the engine gave up on) go in the journal as their box
+    scores (`record_played`; the front records them in `hand_over`) and come back through the engine's own hooks.
+    The sim's stats structs are saved as their bytes, led by their size, so a changed struct refuses the save instead
+    of misreading it.
+46. **A save checks itself**: the day, the transaction count and a fingerprint (every player's team, status, overall
+    and ratings) must match after the replay, else "the league came out differently" (the code changed since).
+    Saves are JSON in `<proto.exe folder>/saves/`, written to a temp file and renamed.
+47. **Not built yet**: save and load in Unreal's front (the session already supports it; the front needs two commands
+    and a list), deleting saves from the window, and stopping a load part-way.
+
+## Game plan
+
+48. **Your plan goes over the staff's after they make theirs**: one hook in management (`World::planHook`, called in
+    `play_game_day` right after every team's plan and unit dials are set and before any game is built), so the sim's
+    teams and the 3D match read the plan you set. Parts you leave unset stay the staff's, per game.
+49. **Standing, not per game**: a part you set holds for every regular-season game until you untick it. The season's
+    dial sums (#74's habit push) follow the dials actually used. Playoff games have no plans in management yet.
+50. **What reads what** is shown on the screen as coded: blitz and man rates feed the sim's defensive dials (the
+    bridge's 50 x rate / staff default); the unit dials reach the sim through tendencies; pass rate and play action
+    reach only management (identity, how opponents read you); rotation reaches management's wear; featured players
+    reach nothing yet.
+
+## The draft room
+
+51. **Two small hooks in management's draft** (`draft.cpp`): `World::draftStop` is asked before each pick a run would
+    make and can stop the run there; and the draft's opening (resetting the trade count, the pundits' view, the class
+    tiers) runs only when no first-round pick is used yet, so a live round 1 run in several calls opens once. Without
+    the hook the draft runs exactly as before.
+52. **AI picks stay management's**: Next pick and To my pick call `run_draft_rounds` with the stop, so trades up and
+    each team's board work as in a normal draft. Your pick is `make_pick` (management's call for a UI).
+53. **The draft is three stops** (draft, draft_day2, draft_day3 events: round 1, rounds 2-3, the rest), all hard.
+    Small difference: in a live draft the fog report of the class on draft day (`record_fog_draft`, a soak measure)
+    is taken when the day ends, after some picks are already made.
+
+## Expiring contracts
+
+54. **Management had it all** (`expiring.h`, #40 A2): the list with the staff's recommendation and prices,
+    `decide_expiring`, and the stop that decides the rest. The session adds the hard stop (the `expiring_contracts`
+    event) and journals each decision; the window shows the list and the buttons.
+55. **"re-sign" is still the staff's negotiation**: it marks him and the deal is made at the negotiating window by
+    management's AI at its price. To make the deal yourself, use the negotiation screen (talk).
+
+## Negotiation
+
+56. **Management's negotiation, unchanged**: the screen shows `player_ask` (the truth: the prototype has no fog) and
+    calls `evaluate_offer` for Check and `negotiate_extension` for Offer, so reputation (hard ball, paying your own),
+    promises, no-trade asks and the deal's shape work as they do for the AI. Offers are journalled for saves.
+57. **Own players only**: free-agent bidding goes through management's free-agency engine (offers over days, the
+    player choosing), which needs its own screen; the prototype's Free agency still signs at the market price.

@@ -11,18 +11,24 @@
 // prototype window (tools/proto) and later the Unreal UI sit on top of it.
 
 #include <atomic>
+#include <functional>
+#include <map>
+#include <optional>
 #include <memory>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "footballmgmt/expiring.h"
+#include "footballmgmt/fog.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/trades.h"
 
 namespace fmgmt {
 
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -58,6 +64,44 @@ struct TradeOffer {
 struct StaffNote {
     int day = 0;
     std::string text;
+};
+
+// What a save says about itself (GameSession::peek), for a load list.
+struct SaveInfo {
+    bool ok = false;            // a readable save
+    std::string date, team, config;
+    int day = 0, commands = 0;
+};
+
+// The live draft: who is on the clock on a draft day (the Draft stops: day 1 round 1, day 2 rounds 2-3, day 3 the rest).
+struct DraftClock {
+    bool live = false;          // today is a draft day and picks are left in today's rounds
+    int round = 0, number = 0;  // the pick on the clock (overall number)
+    std::string owner, pickId;
+    bool yours = false;
+    int left = 0, yoursLeft = 0; // picks left today, yours among them
+    int firstRound = 0, lastRound = 0;
+};
+
+// Your game plan (Topic 4 / #74): each part you set overrides your staff's for every regular-season game until you
+// hand it back; unset parts stay the staff's. Applied once the week's plans and dials are made, before any game.
+struct PlanChoice {
+    std::optional<double> passRate, playAction, blitzRate, manRate; // 0-1
+    std::optional<int> qb, defence, carriers, returners;            // the unit dials, -3 (safe) .. +3 (bold)
+    std::map<std::string, std::string> rotation;                    // group -> keep_fresh | normal | grind (absent: staff)
+    std::optional<std::vector<std::string>> featured;               // featured players (ids, up to 2)
+    bool empty() const
+    {
+        return !passRate && !playAction && !blitzRate && !manRate && !qb && !defence && !carriers && !returners && rotation.empty() && !featured;
+    }
+};
+
+// Your last game's plan: what the staff drew up and what was used (yours over theirs).
+struct PlanRecord {
+    int season = 0, week = 0;
+    std::string opponent;
+    GamePlan staff, used;
+    TeamFile::PlanDials staffDials, usedDials;
 };
 
 struct SessionOptions {
@@ -128,7 +172,47 @@ public:
     std::string todo_delegate(int itemId); // the staff handle this item and every later one of its kind
     const std::set<std::string>& delegated() const { return delegated_; }
 
+    // --- save and load (the prototype's saves). Management can't write a World out yet, so a save is the league's
+    // options plus every command since (the session's journal), and loading replays them: one seed and the same
+    // commands make the same league. Games played outside the engine (the 3D match) go in as their box scores. A save
+    // checks itself on load (the day, the transaction count and a fingerprint of every player must come out the same)
+    // and says so if the code has changed under it. Loading takes as long as simming the same days did.
+    std::string save(const std::string& path) const; // "" or why not
+    // The loaded session, or null with `error` set. `day`, if given, follows the replay (the day it has reached).
+    static std::unique_ptr<GameSession> load(const std::string& path, std::string& error, const DataDir& dir = DataDir(),
+                                             std::atomic<int>* day = nullptr);
+    static SaveInfo peek(const std::string& path);
+
+    // --- expiring contracts (#40 A2; the Expiring contracts stop, the day before the negotiating window)
+    std::vector<ExpiringChoice> expiring() const { return expiring_contracts(w(), team_); } // with the staff's word
+    std::string decide_expiring_contract(const std::string& playerId, const std::string& choice); // re-sign | tag | tender | let walk
+    int expiring_use_staff();                           // every undecided one takes the staff's word; how many
+
+    // --- negotiation (Topic 3 #24-29, #45): extensions and re-signings with your own players
+    Ask ask(const std::string& playerId, const std::vector<std::string>& promises = {}) const; // what he asks you for
+    NegotiationResult check_offer(const std::string& playerId, const Offer& o) const;         // would he sign? (nothing happens)
+    NegotiationResult offer_extension(const std::string& playerId, const Offer& o);            // he signs if he accepts (journalled)
+
+    // --- the live draft (each journalled)
+    DraftClock draft_clock() const;
+    std::string draft_next();                          // the pick on the clock is made (by its team; yours by your staff)
+    std::string draft_to_mine();                       // picks are made until yours is on the clock (or today's end)
+    std::string draft_pick(const std::string& playerId); // your pick (you must be on the clock)
+    // Your director's board for this draft, players still there, best first.
+    std::vector<BoardEntry> draft_board() const;
+
+    // --- the game plan
+    const PlanChoice& plan_choice() const { return plan_; }
+    std::string set_plan(const PlanChoice& c);           // "" or why not (values out of range)
+    const std::vector<PlanRecord>& plan_records() const { return planRecords_; } // your games' plans, oldest first
+    // A game played outside the engine: its box score goes in the journal, so a load replays it as played.
+    void record_played(const SimBoxScore& box);
+    std::size_t journal_size() const { return journal_.size(); }
+    std::uint64_t fingerprint() const;  // every player's team, status and ratings, the day and the log length
+
 private:
+    void journal(Json entry);
+    Stop run_days(int endDay);           // advance()'s loop; endDay >= 0: a replay, stop exactly there
     void after_day();                    // to-dos, expiring offers, the staff log
     void new_year_if_due();
     bool gate(World& w, const TradeProposal& t);
@@ -150,6 +234,15 @@ private:
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
     int nextTodo_ = 1, nextOffer_ = 1;
     bool userTrade_ = false;             // a trade you made or accepted is executing (the gate lets it through)
+    Json journal_ = Json::array();       // every command since the league began (save and load)
+    bool replaying_ = false;             // load is replaying the journal (nothing is journalled twice)
+    int replayEnd_ = -1;                 // load: the day the command being replayed ended on
+    std::map<std::string, SimBoxScore> played_; // load: games played outside the engine, by game id
+    PlanChoice plan_;                    // your game plan (unset parts: the staff's)
+    std::vector<PlanRecord> planRecords_;
+    void apply_plan(int week);           // World::planHook
+    bool draft_rounds_today(int& first, int& last) const;
+    std::string run_draft(const std::function<bool(const DraftPick&)>& stop);
 };
 
 } // namespace fmgmt

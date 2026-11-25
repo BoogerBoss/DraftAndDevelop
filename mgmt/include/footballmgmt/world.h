@@ -791,6 +791,11 @@ public:
     // session holds offers to the user's team for him; false = not executed).
     std::function<std::vector<ScoreLine>(World&, const std::vector<GameRequest>&)> gameEngine;
     std::function<bool(World&, const TradeProposal&)> tradeGate;
+    // ui-prototype: a human's game plan over the staff's, once every team's plan and dials are set for the week
+    std::function<void(World&, int week)> planHook;
+    // ui-prototype: the live draft - asked before each pick run_draft_rounds would make; true stops the run there
+    // (the rest of the range waits for the next call, or the day's own run)
+    std::function<bool(World&, const DraftPick&)> draftStop;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

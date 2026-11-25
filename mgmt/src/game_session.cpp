@@ -4,10 +4,16 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
+#include <fstream>
 #include <set>
+#include <sstream>
+#include <type_traits>
 
 #include "footballmgmt/depth.h"
+#include "footballmgmt/draft.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/rng.h"
 
 namespace fmgmt {
 
@@ -25,6 +31,7 @@ const char* to_string(StopKind k)
     case StopKind::TradeDeadline: return "Trade deadline";
     case StopKind::Playoffs: return "Playoffs";
     case StopKind::SeasonOver: return "Season over";
+    case StopKind::Expiring: return "Expiring contracts";
     }
     return "?";
 }
@@ -54,6 +61,138 @@ bool has_event(const World& w, int day, const char* id)
     return false;
 }
 
+
+// ---- the save's pieces (save and load)
+
+constexpr int kSaveVersion = 1;
+
+Json condition_json(const PickCondition& c)
+{
+    return {{"kind", c.kind}, {"player", c.playerId}, {"threshold", c.threshold}, {"roundShift", c.roundShift}, {"season", c.season},
+            {"resolved", c.resolved}, {"met", c.met}, {"text", c.text}};
+}
+
+PickCondition condition_from(const Json& j)
+{
+    PickCondition c;
+    c.kind = j.value("kind", "");
+    c.playerId = j.value("player", "");
+    c.threshold = j.value("threshold", 0.0);
+    c.roundShift = j.value("roundShift", -1);
+    c.season = j.value("season", 0);
+    c.resolved = j.value("resolved", false);
+    c.met = j.value("met", false);
+    c.text = j.value("text", "");
+    return c;
+}
+
+Json proposal_json(const TradeProposal& t)
+{
+    Json conds = Json::array();
+    for (const auto& [pick, c] : t.conditions) conds.push_back({{"pick", pick}, {"condition", condition_json(c)}});
+    return {{"op", "propose_trade"}, {"to", t.to}, {"fromPlayers", t.fromPlayers}, {"toPlayers", t.toPlayers}, {"fromPicks", t.fromPicks},
+            {"toPicks", t.toPicks}, {"conditions", conds}, {"kind", t.kind}};
+}
+
+TradeProposal proposal_from(const Json& j)
+{
+    TradeProposal t;
+    t.to = j.value("to", "");
+    t.fromPlayers = j.value("fromPlayers", std::vector<std::string>{});
+    t.toPlayers = j.value("toPlayers", std::vector<std::string>{});
+    t.fromPicks = j.value("fromPicks", std::vector<std::string>{});
+    t.toPicks = j.value("toPicks", std::vector<std::string>{});
+    for (const auto& c : j.value("conditions", Json::array())) t.conditions.push_back({c.value("pick", ""), condition_from(c.at("condition"))});
+    t.kind = j.value("kind", "player");
+    return t;
+}
+
+// The sim's stats structs are plain numbers: saved as their bytes, led by their size so a changed struct is caught.
+template <class T>
+std::string bytes_hex(const T& v)
+{
+    static_assert(std::is_trivially_copyable_v<T>);
+    unsigned char b[sizeof(T)];
+    std::memcpy(b, &v, sizeof(T));
+    static const char* d = "0123456789abcdef";
+    std::string out = std::to_string(sizeof(T)) + ":";
+    for (unsigned char c : b) {
+        out += d[c >> 4];
+        out += d[c & 15];
+    }
+    return out;
+}
+
+template <class T>
+bool hex_bytes(const std::string& s, T& v)
+{
+    static_assert(std::is_trivially_copyable_v<T>);
+    const std::string head = std::to_string(sizeof(T)) + ":";
+    if (s.size() != head.size() + 2 * sizeof(T) || s.compare(0, head.size(), head) != 0) return false;
+    unsigned char b[sizeof(T)];
+    auto nib = [](char c) { return c >= 'a' ? c - 'a' + 10 : c - '0'; };
+    for (std::size_t i = 0; i < sizeof(T); ++i)
+        b[i] = static_cast<unsigned char>(nib(s[head.size() + 2 * i]) * 16 + nib(s[head.size() + 2 * i + 1]));
+    std::memcpy(&v, b, sizeof(T));
+    return true;
+}
+
+Json box_json(const SimBoxScore& b)
+{
+    Json players = Json::array();
+    for (const auto& side : b.players) {
+        Json lines = Json::array();
+        for (const auto& l : side)
+            lines.push_back({{"player", l.playerId}, {"slot", l.slot}, {"snaps", l.snaps}, {"carries", l.carries}, {"catches", l.catches},
+                             {"style", bytes_hex(l.style)}, {"passAtt", l.passAtt}, {"completions", l.completions}, {"passYards", l.passYards},
+                             {"interceptions", l.interceptions}, {"sacks", l.sacks}});
+        players.push_back(lines);
+    }
+    return {{"op", "played"}, {"gameId", b.gameId}, {"home", b.home}, {"away", b.away}, {"season", b.season}, {"week", b.week},
+            {"playoff", b.playoff}, {"fast", b.fast}, {"tieBroken", b.tieBroken}, {"score", b.score}, {"quarters", b.quarters},
+            {"stats", Json::array({bytes_hex(b.stats[0]), bytes_hex(b.stats[1])})}, {"players", players}, {"keyPlays", b.keyPlays},
+            {"seed", std::to_string(b.seed)}, {"hash", std::to_string(b.hash)}};
+}
+
+bool box_from(const Json& j, SimBoxScore& b)
+{
+    b.gameId = j.value("gameId", "");
+    b.home = j.value("home", "");
+    b.away = j.value("away", "");
+    b.season = j.value("season", 0);
+    b.week = j.value("week", 0);
+    b.playoff = j.value("playoff", false);
+    b.fast = j.value("fast", true);
+    b.tieBroken = j.value("tieBroken", false);
+    b.score = j.at("score").get<std::array<int, 2>>();
+    b.quarters = j.at("quarters").get<std::array<std::array<int, 5>, 2>>();
+    for (std::size_t k = 0; k < 2; ++k)
+        if (!hex_bytes(j.at("stats").at(k).get<std::string>(), b.stats[k])) return false;
+    for (std::size_t k = 0; k < 2; ++k) {
+        auto& side = b.players[k];
+        side.clear();
+        for (const auto& l : j.at("players").at(k)) {
+            SimPlayerLine p;
+            p.playerId = l.value("player", "");
+            p.slot = l.value("slot", "");
+            p.snaps = l.value("snaps", 0);
+            p.carries = l.value("carries", 0);
+            p.catches = l.value("catches", 0);
+            if (!hex_bytes(l.value("style", std::string()), p.style)) return false;
+            p.passAtt = l.value("passAtt", 0);
+            p.completions = l.value("completions", 0);
+            p.passYards = l.value("passYards", 0);
+            p.interceptions = l.value("interceptions", 0);
+            p.sacks = l.value("sacks", 0);
+            side.push_back(p);
+        }
+    }
+    b.keyPlays = j.value("keyPlays", std::vector<std::string>{});
+    b.seed = std::stoull(j.value("seed", std::string("0")));
+    b.hash = std::stoull(j.value("hash", std::string("0")));
+    return true;
+}
+
 } // namespace
 
 GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(opt), dir_(dir)
@@ -67,6 +206,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     engine_.threads = opt.threads;
     if (opt.simGames) engine_.install(w());
     w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
+    w().planHook = [this](World&, int week) { apply_plan(week); };
     logCursor_ = w().log.size();
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
@@ -78,6 +218,7 @@ GameSession::~GameSession()
     if (fr_) {
         SimEngine::uninstall(w());
         w().tradeGate = nullptr;
+        w().planHook = nullptr;
     }
 }
 
@@ -89,7 +230,10 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     // Hard stops first (major events)
     // (the next league year's dates aren't resolved until it begins: its first day is free agency's opening)
     if (day == W.year.nextStart || has_event(W, day, "league_year")) return {StopKind::FreeAgency, day, true, day_name(day) + ": free agency opens (major event)"};
-    if (has_event(W, day, "draft")) return {StopKind::Draft, day, true, day_name(day) + ": the draft (major event)"};
+    if (has_event(W, day, "expiring_contracts")) return {StopKind::Expiring, day, true, day_name(day) + ": expiring contracts (major event)"};
+    if (has_event(W, day, "draft")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, round 1 (major event)"};
+    if (has_event(W, day, "draft_day2")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, rounds 2-3 (major event)"};
+    if (has_event(W, day, "draft_day3")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, the last rounds (major event)"};
     if (has_event(W, day, "cutdown")) return {StopKind::Cutdown, day, true, day_name(day) + ": cut-down to 53 (major event)"};
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
@@ -162,6 +306,7 @@ std::vector<std::string> GameSession::next_stop_detail() const
 
 std::string GameSession::choose_team(const std::string& teamId)
 {
+    journal({{"op", "choose_team"}, {"team", teamId}});
     if (stop_.kind != StopKind::Start) return "your team is chosen when the league begins";
     bool known = false;
     for (const auto& t : w().L.teams) known = known || t.id == teamId;
@@ -176,6 +321,13 @@ std::string GameSession::choose_team(const std::string& teamId)
 
 Stop GameSession::advance()
 {
+    const Stop s = run_days(-1);
+    journal({{"op", "advance"}, {"end", w().today}});
+    return s;
+}
+
+Stop GameSession::run_days(int endDay)
+{
     stop_request = false;
     last_sim.clear();
     const int from = w().today;
@@ -184,16 +336,22 @@ Stop GameSession::advance()
     const std::size_t resultsBefore = w().season.results.size();
     Stop s;
     for (int guard = 0; guard < 800; ++guard) {
+        if (endDay >= 0 && w().today >= endDay) break; // a replay of a Continue that was stopped there
         fr_->advance_day();
         after_day();
         new_year_if_due();
         s = stop_on(w().today, false);
+        if (endDay >= 0) {
+            if (w().today >= endDay) break;
+            continue;
+        }
         if (s.kind != StopKind::None) break;
         if (stop_request.exchange(false)) {
             s = {StopKind::None, w().today, false, day_name(w().today) + ": stopped"};
             break;
         }
     }
+    if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today) + ": stopped"};
     stop_ = s;
     last_sim.push_back(std::to_string(w().today - from) + " days: " + date_label(from) + " to " + date_label(w().today));
     if (opt_.simGames && engine_.gamesPlayed > gamesBefore) last_sim.push_back(std::to_string(engine_.gamesPlayed - gamesBefore) + " games played by the sim");
@@ -211,7 +369,9 @@ Stop GameSession::fast_forward(int day)
         if (t.open) { t.open = false; t.outcome = "handled by staff (fast-forward)"; }
     const int from = w().today;
     stop_request = false;
-    while (w().today < day && !stop_request.exchange(false)) {
+    const int target = day;
+    if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_); // a replay of one that was stopped early
+    while (w().today < day && (replaying_ || !stop_request.exchange(false))) {
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -224,6 +384,7 @@ Stop GameSession::fast_forward(int day)
     if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today)};
     stop_ = s;
     last_sim = {std::to_string(w().today - from) + " days fast-forwarded: staff made every decision"};
+    journal({{"op", "fast_forward"}, {"day", target}, {"end", w().today}});
     return s;
 }
 
@@ -416,6 +577,7 @@ Standings GameSession::standings_now() const
 
 std::string GameSession::set_depth(const std::string& package, const std::string& slot, const std::string& playerId)
 {
+    journal({{"op", "set_depth"}, {"package", package}, {"slot", slot}, {"player", playerId}});
     const std::string err = set_depth_override(w(), team_, package, slot, playerId);
     if (err.empty()) build_depth_chart(w(), team_);
     return err;
@@ -423,6 +585,7 @@ std::string GameSession::set_depth(const std::string& package, const std::string
 
 std::string GameSession::clear_depth(const std::string& package, const std::string& slot)
 {
+    journal({{"op", "clear_depth"}, {"package", package}, {"slot", slot}});
     const std::string err = clear_depth_override(w(), team_, package, slot);
     if (err.empty()) build_depth_chart(w(), team_);
     return err;
@@ -444,6 +607,7 @@ std::string GameSession::move_depth(const std::string& package, const std::strin
 
 std::string GameSession::sign_free_agent(const std::string& playerId)
 {
+    journal({{"op", "sign"}, {"player", playerId}});
     const std::string err = sign_player(w(), team_, playerId, Status::Roster, "sign");
     if (err.empty()) build_depth_chart(w(), team_);
     return err;
@@ -451,6 +615,7 @@ std::string GameSession::sign_free_agent(const std::string& playerId)
 
 std::string GameSession::release(const std::string& playerId)
 {
+    journal({{"op", "release"}, {"player", playerId}});
     const std::string err = release_player(w(), team_, playerId, "released by the GM");
     if (err.empty()) build_depth_chart(w(), team_);
     return err;
@@ -458,6 +623,7 @@ std::string GameSession::release(const std::string& playerId)
 
 std::string GameSession::accept_offer(int offerId)
 {
+    journal({{"op", "accept_offer"}, {"id", offerId}});
     for (auto& o : offers_)
         if (o.id == offerId) return resolve_offer(o, true, "you");
     return "no such offer";
@@ -465,6 +631,7 @@ std::string GameSession::accept_offer(int offerId)
 
 std::string GameSession::reject_offer(int offerId)
 {
+    journal({{"op", "reject_offer"}, {"id", offerId}});
     for (auto& o : offers_)
         if (o.id == offerId) return resolve_offer(o, false, "you");
     return "no such offer";
@@ -472,6 +639,7 @@ std::string GameSession::reject_offer(int offerId)
 
 TradeValuation GameSession::propose_trade(TradeProposal proposal, std::string& result)
 {
+    journal(proposal_json(proposal));
     proposal.from = team_;
     result = check_trade(w(), proposal);
     if (!result.empty()) return {};
@@ -489,6 +657,7 @@ TradeValuation GameSession::propose_trade(TradeProposal proposal, std::string& r
 
 std::string GameSession::todo_accept(int itemId)
 {
+    journal({{"op", "todo_accept"}, {"id", itemId}});
     for (auto& t : todos_) {
         if (t.id != itemId) continue;
         if (!t.open) return "already closed";
@@ -504,6 +673,7 @@ std::string GameSession::todo_accept(int itemId)
 
 std::string GameSession::todo_delegate(int itemId)
 {
+    journal({{"op", "todo_delegate"}, {"id", itemId}});
     for (auto& t : todos_) {
         if (t.id != itemId) continue;
         delegated_.insert(t.kind);
@@ -516,6 +686,476 @@ std::string GameSession::todo_delegate(int itemId)
         return "";
     }
     return "no such item";
+}
+
+// ---------------------------------------------------------------- the game plan
+
+namespace {
+
+Json plan_json(const PlanChoice& c)
+{
+    Json j = {{"op", "set_plan"}};
+    auto num = [&](const char* k, const std::optional<double>& v) {
+        if (v) j[k] = *v;
+    };
+    auto dial = [&](const char* k, const std::optional<int>& v) {
+        if (v) j[k] = *v;
+    };
+    num("passRate", c.passRate);
+    num("playAction", c.playAction);
+    num("blitzRate", c.blitzRate);
+    num("manRate", c.manRate);
+    dial("qb", c.qb);
+    dial("defence", c.defence);
+    dial("carriers", c.carriers);
+    dial("returners", c.returners);
+    if (!c.rotation.empty()) j["rotation"] = c.rotation;
+    if (c.featured) j["featured"] = *c.featured;
+    return j;
+}
+
+PlanChoice plan_from(const Json& j)
+{
+    PlanChoice c;
+    auto num = [&](const char* k, std::optional<double>& v) {
+        if (j.contains(k)) v = j.at(k).get<double>();
+    };
+    auto dial = [&](const char* k, std::optional<int>& v) {
+        if (j.contains(k)) v = j.at(k).get<int>();
+    };
+    num("passRate", c.passRate);
+    num("playAction", c.playAction);
+    num("blitzRate", c.blitzRate);
+    num("manRate", c.manRate);
+    dial("qb", c.qb);
+    dial("defence", c.defence);
+    dial("carriers", c.carriers);
+    dial("returners", c.returners);
+    if (j.contains("rotation")) c.rotation = j.at("rotation").get<std::map<std::string, std::string>>();
+    if (j.contains("featured")) c.featured = j.at("featured").get<std::vector<std::string>>();
+    return c;
+}
+
+} // namespace
+
+std::string GameSession::set_plan(const PlanChoice& c)
+{
+    auto rate = [](const std::optional<double>& v) { return !v || (*v >= 0.0 && *v <= 1.0); };
+    auto dial = [](const std::optional<int>& v) { return !v || (*v >= -3 && *v <= 3); };
+    if (!rate(c.passRate) || !rate(c.playAction) || !rate(c.blitzRate) || !rate(c.manRate)) return "a rate is out of 0-100%";
+    if (!dial(c.qb) || !dial(c.defence) || !dial(c.carriers) || !dial(c.returners)) return "a dial is out of -3..+3";
+    for (const auto& [g, r] : c.rotation)
+        if (r != "keep_fresh" && r != "normal" && r != "grind") return "unknown rotation " + r;
+    if (c.featured) {
+        if (c.featured->size() > 2) return "two featured players at most";
+        for (const auto& id : *c.featured) {
+            const Player* p = w().player(id);
+            if (!p || p->teamId != team_) return "a featured player isn't on your team";
+        }
+    }
+    journal(plan_json(c));
+    plan_ = c;
+    return "";
+}
+
+void GameSession::apply_plan(int week)
+{
+    auto& t = w().teams.at(team_);
+    if (t.plans.empty() || t.plans.back().week != week || t.plans.back().season != w().year.season) return; // no game this week
+    GamePlan& g = t.plans.back();
+    PlanRecord r;
+    r.season = g.season;
+    r.week = g.week;
+    r.opponent = g.opponent;
+    r.staff = g;
+    r.staffDials = t.planDials;
+    if (plan_.passRate) g.passRate = *plan_.passRate;
+    if (plan_.playAction) g.playAction = *plan_.playAction;
+    if (plan_.blitzRate) g.blitzRate = *plan_.blitzRate;
+    if (plan_.manRate) g.manRate = *plan_.manRate;
+    for (const auto& [grp, rot] : plan_.rotation) g.rotation[grp] = rot;
+    if (plan_.featured) {
+        std::vector<std::string> still; // a featured player who has left isn't featured
+        for (const auto& id : *plan_.featured)
+            if (const Player* p = w().player(id); p && p->teamId == team_) still.push_back(id);
+        g.featured = still;
+    }
+    // the dials: yours replace the coordinators', and the season's sums (the habit push) follow what was used
+    auto dial = [&](const std::optional<int>& mine, int& d, const char* key) {
+        if (!mine) return;
+        t.dialSum[key] += *mine - d;
+        d = *mine;
+    };
+    dial(plan_.qb, t.planDials.qb, "qb");
+    dial(plan_.defence, t.planDials.defence, "defence");
+    dial(plan_.carriers, t.planDials.carriers, "carriers");
+    dial(plan_.returners, t.planDials.returners, "returners");
+    r.used = g;
+    r.usedDials = t.planDials;
+    planRecords_.push_back(r);
+}
+
+// ---------------------------------------------------------------- negotiation
+
+namespace {
+
+Json offer_json(const std::string& playerId, const Offer& o)
+{
+    return {{"op", "offer_extension"}, {"player", playerId}, {"years", o.years}, {"apy", std::to_string(o.apy)}, {"promises", o.promises},
+            {"shape", o.shape}, {"voidYears", o.voidYears}, {"escalator", std::to_string(o.escalator)}, {"role", o.role}};
+}
+
+Offer offer_from(const Json& j)
+{
+    Offer o;
+    o.years = j.value("years", 1);
+    o.apy = static_cast<Money>(std::stoll(j.value("apy", std::string("0"))));
+    o.promises = j.value("promises", std::vector<std::string>{});
+    o.shape = j.value("shape", std::string("even"));
+    o.voidYears = j.value("voidYears", 0);
+    o.escalator = static_cast<Money>(std::stoll(j.value("escalator", std::string("0"))));
+    o.role = j.value("role", std::string());
+    return o;
+}
+
+} // namespace
+
+Ask GameSession::ask(const std::string& playerId, const std::vector<std::string>& promises) const
+{
+    return player_ask(w(), playerId, team_, promises);
+}
+
+NegotiationResult GameSession::check_offer(const std::string& playerId, const Offer& o) const
+{
+    return evaluate_offer(w(), team_, playerId, o);
+}
+
+NegotiationResult GameSession::offer_extension(const std::string& playerId, const Offer& o)
+{
+    journal(offer_json(playerId, o));
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) {
+        NegotiationResult r;
+        r.message = "he isn't on your team";
+        return r;
+    }
+    NegotiationResult r = negotiate_extension(w(), team_, playerId, o);
+    if (r.accepted) {
+        note("You signed " + p->name() + ": " + std::to_string(o.years) + " years at " + std::to_string(o.apy / 1000) + "K a year");
+        build_depth_chart(w(), team_);
+    }
+    return r;
+}
+
+// ---------------------------------------------------------------- expiring contracts
+
+std::string GameSession::decide_expiring_contract(const std::string& playerId, const std::string& choice)
+{
+    journal({{"op", "decide_expiring"}, {"player", playerId}, {"choice", choice}});
+    const std::string err = decide_expiring(w(), team_, playerId, choice);
+    if (err.empty()) {
+        const Player* p = w().player(playerId);
+        note("Expiring: " + (p ? p->position + " " + p->name() : playerId) + " - " + choice);
+    }
+    return err;
+}
+
+int GameSession::expiring_use_staff()
+{
+    int n = 0;
+    for (const auto& e : expiring())
+        if (e.decided.empty() && decide_expiring_contract(e.playerId, e.choice).empty()) ++n;
+    return n;
+}
+
+// ---------------------------------------------------------------- the live draft
+
+bool GameSession::draft_rounds_today(int& first, int& last) const
+{
+    const World& W = w();
+    if (has_event(W, W.today, "draft")) { first = 1; last = 1; }
+    else if (has_event(W, W.today, "draft_day2")) { first = 2; last = 3; }
+    else if (has_event(W, W.today, "draft_day3")) { first = 4; last = W.draftData.rounds; }
+    else return false;
+    return true;
+}
+
+DraftClock GameSession::draft_clock() const
+{
+    DraftClock c;
+    int first = 0, last = 0;
+    if (!draft_rounds_today(first, last)) return c;
+    c.firstRound = first;
+    c.lastRound = last;
+    World& W = const_cast<World&>(w()); // draft_order numbers the picks (the same numbers every call)
+    for (const DraftPick* p : draft_order(W, W.upcoming_draft_year())) {
+        if (p->round < first || p->round > last || !p->usedOn.empty()) continue;
+        if (!c.live) {
+            c.live = true;
+            c.round = p->round;
+            c.number = p->number;
+            c.owner = p->owner;
+            c.pickId = p->id;
+            c.yours = p->owner == team_;
+        }
+        ++c.left;
+        c.yoursLeft += p->owner == team_;
+    }
+    return c;
+}
+
+std::string GameSession::run_draft(const std::function<bool(const DraftPick&)>& stop)
+{
+    int first = 0, last = 0;
+    if (!draft_rounds_today(first, last)) return "no draft today";
+    if (!draft_clock().live) return "today's picks are all made";
+    w().draftStop = [&stop](World&, const DraftPick& p) { return stop(p); };
+    try {
+        run_draft_rounds(w(), first, last);
+    } catch (...) {
+        w().draftStop = nullptr;
+        throw;
+    }
+    w().draftStop = nullptr;
+    after_day(); // the staff log and to-dos see the picks (a trade offer to you, a signing)
+    return "";
+}
+
+std::string GameSession::draft_next()
+{
+    journal({{"op", "draft_next"}});
+    bool first = true; // the first pick asked about is made; the run stops at the next
+    return run_draft([&first](const DraftPick&) {
+        if (first) {
+            first = false;
+            return false;
+        }
+        return true;
+    });
+}
+
+std::string GameSession::draft_to_mine()
+{
+    journal({{"op", "draft_to_mine"}});
+    const std::string me = team_;
+    return run_draft([&me](const DraftPick& p) { return p.owner == me; });
+}
+
+std::string GameSession::draft_pick(const std::string& playerId)
+{
+    journal({{"op", "draft_pick"}, {"player", playerId}});
+    const DraftClock c = draft_clock();
+    if (!c.live) return "no pick of yours on the clock";
+    if (!c.yours) return "you're not on the clock (" + w().L.team(c.owner).fullName + " is)";
+    const std::string err = make_pick(w(), team_, playerId);
+    if (err.empty()) {
+        note("You drafted " + (w().player(playerId) ? w().player(playerId)->name() : playerId) + " (round " + std::to_string(c.round) + ", pick " +
+             std::to_string(c.number) + ")");
+        after_day();
+    }
+    return err;
+}
+
+std::vector<BoardEntry> GameSession::draft_board() const
+{
+    std::vector<BoardEntry> out;
+    for (const auto& b : team_board(w(), team_)) {
+        const Player* p = w().player(b.playerId);
+        if (p && p->status == Status::DraftProspect && p->classYear == w().upcoming_draft_year()) out.push_back(b);
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------- save and load
+
+void GameSession::journal(Json entry)
+{
+    if (replaying_) return;
+    entry["day"] = w().today;
+    journal_.push_back(std::move(entry));
+}
+
+void GameSession::record_played(const SimBoxScore& box)
+{
+    if (replaying_) return;
+    Json j = box_json(box);
+    j["day"] = w().today;
+    journal_.push_back(std::move(j));
+}
+
+std::uint64_t GameSession::fingerprint() const
+{
+    std::uint64_t h = Rng::hash(std::to_string(w().today) + "/" + std::to_string(w().log.size()) + "/" + std::to_string(w().season.results.size()));
+    char b[64];
+    for (const auto& [id, f] : w().files) {
+        const Player* p = w().player(id);
+        if (!p) continue;
+        h = Rng::hash(p->id + "|" + p->teamId + "|" + to_string(p->status) + "|" + std::to_string(p->overall), h);
+        for (double r : p->ratings) {
+            std::snprintf(b, sizeof b, "%.6f,", r);
+            h = Rng::hash(b, h);
+        }
+    }
+    return h;
+}
+
+std::string GameSession::save(const std::string& path) const
+{
+    try {
+        Json opts = {{"config", opt_.config}, {"seed", std::to_string(opt_.seed)}, {"team", opt_.team}, {"simGames", opt_.simGames},
+                     {"fast", opt_.fast}, {"offerDays", opt_.offerDays}};
+        Json check = {{"day", w().today}, {"date", date_label(w().today)}, {"team", team_}, {"teamName", w().L.team(team_).fullName},
+                      {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
+        Json j = {{"format", "football-proto-save"}, {"version", kSaveVersion}, {"options", opts}, {"journal", journal_}, {"check", check}};
+        const std::string tmp = path + ".tmp";
+        {
+            std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
+            if (!f) return "can't write " + path;
+            f << j.dump(1);
+            if (!f) return "can't write " + path;
+        }
+        std::remove(path.c_str());
+        if (std::rename(tmp.c_str(), path.c_str()) != 0) return "can't write " + path;
+        return "";
+    } catch (const std::exception& e) {
+        return std::string("save failed: ") + e.what();
+    }
+}
+
+// What a save says about itself, without loading it.
+SaveInfo GameSession::peek(const std::string& path)
+{
+    SaveInfo out;
+    try {
+        std::ifstream f(path, std::ios::binary);
+        if (!f) return out;
+        std::stringstream ss;
+        ss << f.rdbuf();
+        const Json j = Json::parse(ss.str());
+        if (j.value("format", "") != "football-proto-save") return out;
+        const Json& c = j.at("check");
+        out.ok = true;
+        out.date = c.value("date", "");
+        out.team = c.value("teamName", "");
+        out.config = j.at("options").value("config", "");
+        out.day = c.value("day", 0);
+        out.commands = static_cast<int>(j.at("journal").size());
+    } catch (...) {
+        out.ok = false;
+    }
+    return out;
+}
+
+std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::string& error, const DataDir& dir, std::atomic<int>* day)
+{
+    error.clear();
+    Json j;
+    try {
+        std::ifstream f(path, std::ios::binary);
+        if (!f) {
+            error = "can't open " + path;
+            return nullptr;
+        }
+        std::stringstream ss;
+        ss << f.rdbuf();
+        j = Json::parse(ss.str());
+    } catch (const std::exception& e) {
+        error = std::string("not a save: ") + e.what();
+        return nullptr;
+    }
+    if (j.value("format", "") != "football-proto-save") {
+        error = "not a football save";
+        return nullptr;
+    }
+    if (j.value("version", 0) != kSaveVersion) {
+        error = "a save from another version (" + std::to_string(j.value("version", 0)) + ")";
+        return nullptr;
+    }
+    std::unique_ptr<GameSession> s;
+    try {
+        const Json& o = j.at("options");
+        SessionOptions so;
+        so.config = o.value("config", so.config);
+        so.seed = std::stoull(o.value("seed", std::string("2027")));
+        so.team = o.value("team", "");
+        so.simGames = o.value("simGames", true);
+        so.fast = o.value("fast", true);
+        so.offerDays = o.value("offerDays", so.offerDays);
+        s = std::make_unique<GameSession>(so, dir);
+        const Json& journal = j.at("journal");
+        // games played outside the engine come back exactly as played
+        for (const auto& e : journal)
+            if (e.value("op", "") == "played") {
+                SimBoxScore b;
+                if (!box_from(e, b)) {
+                    error = "a game you played doesn't fit this build's box score (the game has changed since the save)";
+                    return nullptr;
+                }
+                s->played_[b.gameId] = b;
+            }
+        GameSession* self = s.get();
+        if (!s->played_.empty()) {
+            s->engine_.mine = [self](const GameRequest& g) { return self->played_.count(g.id) > 0; };
+            s->engine_.human = [self](const SimMatch& m) { return self->played_.at(m.request.id); };
+        }
+        s->replaying_ = true;
+        for (const auto& e : journal) {
+            const std::string op = e.value("op", "");
+            if (op != "played" && op != "advance" && op != "fast_forward" && s->w().today != e.value("day", s->w().today)) {
+                error = "the save went differently by " + date_label(e.value("day", 0)) + " (the game has changed since it was saved)";
+                return nullptr;
+            }
+            if (day) day->store(s->w().today);
+            if (op == "advance") s->run_days(e.at("end").get<int>());
+            else if (op == "fast_forward") {
+                s->replayEnd_ = e.at("end").get<int>();
+                s->fast_forward(e.at("day").get<int>());
+                s->replayEnd_ = -1;
+            } else if (op == "choose_team") s->choose_team(e.value("team", ""));
+            else if (op == "set_depth") s->set_depth(e.value("package", ""), e.value("slot", ""), e.value("player", ""));
+            else if (op == "clear_depth") s->clear_depth(e.value("package", ""), e.value("slot", ""));
+            else if (op == "sign") s->sign_free_agent(e.value("player", ""));
+            else if (op == "release") s->release(e.value("player", ""));
+            else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
+            else if (op == "reject_offer") s->reject_offer(e.value("id", -1));
+            else if (op == "todo_accept") s->todo_accept(e.value("id", -1));
+            else if (op == "todo_delegate") s->todo_delegate(e.value("id", -1));
+            else if (op == "set_plan") s->set_plan(plan_from(e));
+            else if (op == "decide_expiring") s->decide_expiring_contract(e.value("player", ""), e.value("choice", ""));
+            else if (op == "offer_extension") s->offer_extension(e.value("player", ""), offer_from(e));
+            else if (op == "draft_next") s->draft_next();
+            else if (op == "draft_to_mine") s->draft_to_mine();
+            else if (op == "draft_pick") s->draft_pick(e.value("player", ""));
+            else if (op == "propose_trade") {
+                std::string r;
+                s->propose_trade(proposal_from(e), r);
+            } else if (op != "played") {
+                error = "unknown command in the save: " + op;
+                return nullptr;
+            }
+            if (s->stop_request.load()) {
+                error = "load stopped";
+                return nullptr;
+            }
+        }
+        s->replaying_ = false;
+        s->engine_.mine = nullptr;
+        s->engine_.human = nullptr;
+        s->played_.clear();
+        s->journal_ = journal;
+        const Json& c = j.at("check");
+        if (s->w().today != c.value("day", -1) || s->w().log.size() != c.value("log", std::size_t{0}) ||
+            std::to_string(s->fingerprint()) != c.value("fingerprint", std::string())) {
+            error = "the league came out differently from the save (the game has changed since " + c.value("date", std::string("then")) +
+                    " was saved)";
+            return nullptr;
+        }
+        if (day) day->store(s->w().today);
+        return s;
+    } catch (const std::exception& e) {
+        error = std::string("load failed: ") + e.what();
+        return nullptr;
+    }
 }
 
 } // namespace fmgmt
