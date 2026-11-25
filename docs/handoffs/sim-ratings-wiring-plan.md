@@ -150,3 +150,20 @@ the most work. The rest are mostly an existing rule reading a new number.
 - **The bubble screen (found in 26-27).** 1.3 yards an attempt in the play test, and its stalk blocks barely matter
   (blocking in space 30 / 95 moves it 0.01). Its stalkers seldom wall the man who makes the tackle. Worth a look
   of its own.
+
+- **Tier 3 status (2026-11-25).** All built: 30 long snap (fd9df65), 31 returns (34ce2b8), 32 jukes (67474cf),
+  28-29 hand fighting and route squeeze (06fe746).
+- **Tier 3 findings.**
+  - **At game level, three ratings move nothing measurable at +20:**
+    - Returns: at 75 a returner already misjudges little, and lost muffs are rare (a muff is only lost with a
+      coverer within 3 yd).
+    - Jump cut: a tackler near the line arrives under control, and the miss chance sits at its 2% floor.
+    - Route squeeze: with even speeds the defender mirrors his man, so the cap only bites against a faster receiver.
+  - **Jump cut and the movement step:** its natural home is the cut in the hole, which belongs with the movement
+    ratings (13-15). Worth folding into that design.
+  - **The 2% miss floor:** the tackle model's floor hides every carrier rating near the line, not just the jump
+    cut. Worth a look when the movement step retunes carries.
+  - **Long snap:** +20 takes 0.019 missed field goals a game off (t 2.6). Bad snaps only happen below 75.
+- **Not built, found in tier 3:**
+  - Special-teams tackles and returns in the per-player stats (rulebook 32).
+  - The route squeeze's sideline pin: today it's a speed cap anywhere downfield.
