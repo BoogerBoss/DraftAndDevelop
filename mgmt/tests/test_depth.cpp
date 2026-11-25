@@ -7,6 +7,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/promises.h"
 
 using namespace fmgmt;
 
@@ -96,7 +97,7 @@ TEST_CASE("depth: every slot of every package is filled with healthy players who
     }
 }
 
-TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised starter breaks the promise")
+TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised starter asks first and counts against the promise")
 {
     Franchise f(DataDir(), {"stage4-8", 31});
     World& w = f.w();
@@ -112,10 +113,11 @@ TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised sta
     CHECK_FALSE(set_depth_override(w, team, "base_off", "QB", lt).empty());
     CHECK_FALSE(set_depth_override(w, team, "base_off", "XX", qb1).empty());
     CHECK(clear_depth_override(w, team, "base_off", "QB").empty());
-    // promise a weak backup a start; the staff honour it; benching him costs credibility
+    // promise a weak backup a start (#7: a promise, not a tag); the staff honour it
     const std::string backup = w.teams.at(team).depth.chart.at("base_off").at("WR1")[2];
-    for (Player* p : w.on_team(team, Status::Roster)) set_tag(w, team, p->id, "");
-    CHECK(set_tag(w, team, backup, "day1_starter").empty());
+    PromiseSpec ps;
+    ps.commitment = "start";
+    CHECK(make_promise(w, team, backup, ps).empty());
     build_depth_chart(w, team);
     bool starts = false;
     for (const auto& [slot, ids] : w.teams.at(team).depth.chart.at("base_off")) starts = starts || ids.front() == backup;
@@ -124,10 +126,11 @@ TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised sta
     for (const auto& [slot, ids] : w.teams.at(team).depth.chart.at("base_off"))
         if (ids.front() == backup) hisSlot = slot;
     const std::string other = w.teams.at(team).depth.chart.at("base_off").at(hisSlot)[1];
+    CHECK_FALSE(promise_warning(w, team, backup).empty()); // the line the screen asks with first
     const int before = w.teams.at(team).brokenPromises;
     CHECK(set_depth_override(w, team, "base_off", hisSlot, other).empty());
-    CHECK(w.teams.at(team).brokenPromises > before);
-    CHECK(std::any_of(w.log.begin(), w.log.end(), [&](const Transaction& t) { return t.kind == "tag_broken" && t.playerId == backup; }));
+    CHECK(w.teams.at(team).brokenPromises == before); // #7 R4: one benching isn't a break; the window judges it
+    CHECK(std::any_of(w.log.begin(), w.log.end(), [&](const Transaction& t) { return t.kind == "promise_benched" && t.playerId == backup; }));
 }
 
 TEST_CASE("depth: better coordinators rank their players closer to the truth")

@@ -29,7 +29,7 @@ void tie_reason(World& w, const std::string& from, const std::string& to, const 
                 const std::vector<double>& schedule = {}, double seasons = 0);
 // A reason from relations.json `you` (sized by his personality), on his ties with the team's decision-maker and the
 // team. Trust spreads from leaders (A4). Returns the size applied.
-double you_reason(World& w, const std::string& team, const std::string& playerId, const std::string& kind, const std::string& cause = "");
+double you_reason(World& w, const std::string& team, const std::string& playerId, const std::string& kind, const std::string& cause = "", double scale = 1.0);
 
 // ---- player ties
 struct NotableTie {

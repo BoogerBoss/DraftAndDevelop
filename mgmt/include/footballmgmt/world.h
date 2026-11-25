@@ -446,6 +446,7 @@ struct PlayerFile {
     bool holdIn = false;               // reports but won't practise
     int heldOut = 0;                   // holdouts in his career
     std::vector<SeasonLine> seasons;
+    std::vector<std::pair<int, double>> gameGrades; // #7: his game grades (day, 0-100), the last 40 games
 
     SeasonLine& line(int season, const std::string& teamId);
     const SeasonLine* line_of(int season) const;

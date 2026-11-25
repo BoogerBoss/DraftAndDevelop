@@ -42,7 +42,10 @@
     "hostile_in_room":  { "label": "Shares a room with someone he can't stand", "size": -2.0, "fadeWeeks": 4, "standing": true },
     "wrong_side":       { "label": "On the wrong side of a team leader", "size": -2.0, "fadeWeeks": 4, "standing": true },
     "lost_friend":      { "label": "Lost a friend",               "size": -2.0, "fadeWeeks": 8 },
-    "contract_year":    { "label": "His contract year",           "size": -1.0, "fadeWeeks": 4, "pref": "money", "standing": true }
+    "contract_year":    { "label": "His contract year",           "size": -1.0, "fadeWeeks": 4, "pref": "money", "standing": true },
+    "promise_open":     { "label": "Promised a chance",           "size": 1.0, "fadeWeeks": 2, "pref": "playing_time", "standing": true },
+    "promise_broken_met": { "label": "A promise broken after he did his part", "size": -10.0, "fadeWeeks": 52 },
+    "fell_short":       { "label": "Fell short of the target",    "size": -1.0, "fadeWeeks": 4 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

@@ -116,7 +116,7 @@ void tie_reason(World& w, const std::string& from, const std::string& to, const 
     t.lasting.push_back(r);
 }
 
-double you_reason(World& w, const std::string& team, const std::string& playerId, const std::string& kind, const std::string& cause)
+double you_reason(World& w, const std::string& team, const std::string& playerId, const std::string& kind, const std::string& cause, double scale)
 {
     const Json& Y = R(w).at("you");
     if (!Y.contains(kind)) return 0;
@@ -125,7 +125,7 @@ double you_reason(World& w, const std::string& team, const std::string& playerId
     const Json& e = Y.at(kind);
     std::vector<double> sched;
     for (const auto& x : e.value("schedule", Json::array())) sched.push_back(x.get<double>());
-    double size = sched.empty() ? e.value("size", 0.0) : sched.front();
+    double size = (sched.empty() ? e.value("size", 0.0) : sched.front()) * scale; // (#7: a partial break is a share of the full)
     // personality: bad reasons hit harder with low resilience, good ones count more with high loyalty
     if (size < 0) size *= 1.0 + num(R(w), "badResilience", 0.3) * (10 - trait(w, *p, "resilience")) / 10.0;
     else size *= 1.0 + num(R(w), "goodLoyalty", 0.3) * (trait(w, *p, "loyalty") - 10) / 10.0;

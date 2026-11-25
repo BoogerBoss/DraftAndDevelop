@@ -130,3 +130,60 @@ Settings in `data/locker/room.json` (`standing`, `tiers`, `pairs`, `bonding`, `b
   - **form** (career year or slump) and **recognition** (awards, all-league, snubs) need season grades and awards,
     which don't exist in management yet. They wait for those, with a hook noted here.
 - **Trust spreading** from leaders' ties with you is G1's (`you_reason` spreads to friends and lower tiers).
+
+## G3 #7 Promises with conditions
+
+Settings in `data/contracts/negotiation.json` `promises`; code in `promises.h` / `promises.cpp`.
+- **Start windows are read from the season line.** A start-like promise records the player's games active and
+  started (and snaps) when its window opens: at the season's first game, or when he meets the condition. At the
+  end it compares. Games he's hurt or suspended for aren't "active", so injuries and suspensions are excused
+  without extra rules. With no available games at all, the promise is Void. (R4)
+  - Rest after a clinch and the 4th quarter of a blowout aren't modelled yet: the placeholder games have no quarters
+    or rest days.
+  - "Telling him first" needs #88's talks and comes in G4.
+- **Close enough (R9):**
+  - shortfall = (85 % − his start rate) / 85 % (for a snap-share promise, against the share promised);
+  - his tolerance: 5 % base; Happy +5, Content +2, Unhappy −3, Checked out −5; ±0.4 % a point of professionalism and
+    loyalty and −0.5 % a point of ego from 10; +3 % on a winning team (× his winning preference); −3 % in his
+    contract year and once he's met a condition; kept between 0 and 20 %;
+  - inside the tolerance it's Kept;
+  - past it, a partial break from 20 % of the full cost rising to the full break at 25 % short.
+  A partial break scales the credibility loss, the reason on his tie with you (`you_reason` gained a scale) and the
+  morale reason.
+- **Costs (R5)** use G1's year-by-year schedules (`relations.json` `you`):
+  - kept: +20 → +2 on his tie with you, +4 credibility, the morale "promise kept";
+  - broken: −25 → −2, −12;
+  - broken after he met it: −40 → −5, −18 (×1.5), and a new morale reason −10.
+  - Missed: no credibility change; "Fell short" −1 for ego 14+.
+  Buy-in follows through the tie (#87).
+- **Conditions (only visible measures):** game grade averages and conduct (no fines).
+  - Stats and body weight aren't conditions yet: mgmt keeps no per-game stats, and weight isn't tracked
+    week to week.
+  - **Placeholder game grades** until the sim grades plays: 55 + (overall − 70) + a normal spread of 9, for players
+    who start or are second on a base chart. This leaks his overall a little; it goes when the sim's grades arrive.
+  - The last 40 games are kept on `PlayerFile::gameGrades`.
+  - The window stretches up to double for games he misses hurt.
+- **No caps (R6):** belief = form against the target (0.5 + (last 4 grades − target) / 20, ×(1 + 0.03 × (ego − 10))).
+  It's divided by (1 + 0.5 × the other open start promises in his position group), and multiplied by
+  (1 − 0.04 × the team's open promises past 6), not under 0.4. The worth in talks = base × credibility / 100 × belief.
+  Base values for the new kinds follow the proposal (role 4 %, snap share 3 %, extension talks 2 %, keep a teammate
+  2 %; start next season 4 % and start when X leaves 3 % are mine).
+- **The depth chart honours open start promises** (unconditional, or met) the way it honoured "start" tags.
+  - A manual change that benches him: `promise_warning` gives the line the screen asks with first.
+  - Once confirmed, it logs "promise_benched" and costs nothing by itself; the window judges it (R4). Before, a
+    benching broke a tag at once.
+- **Tags are messages only (R1, R2):** every tag's promise is "none" and its break cost 0, and trading a Franchise
+  player or Cornerstone no longer costs anything.
+  - The role tags (Franchise player, Cornerstone, Day 1 starter, Future starter, Developing, Bridge, Veteran leader)
+    stay in `tags.json` for now, because #40's trade asks and AI tag offers read them. Removing them from the
+    screens is the UI's step. The "valued" morale reason ("Told he's a cornerstone") stays, as R2 says.
+- **Trading him** breaks an open no-trade promise at once (the bigger break if he met a condition). His other open
+  promises go Void.
+- **AI teams:** at their money limit in extension talks, an AI GM adds one promise instead of more money:
+  - a start, if he'd start anyway;
+  - else a no-trade for a veteran (29+).
+  - AI teams use conditional promises in #6's cards (G6).
+  Same rules otherwise.
+- **Export:** franchise.json `promises` rows now carry the detail, the condition in words, the status word (On
+  track, Behind, Behind but he's fine with it, Met – deliver by …, Kept, Partly broken, Broken, Broken after he met
+  it, Missed, Void), the progress line and the delivery deadline (`promiseColumns`).

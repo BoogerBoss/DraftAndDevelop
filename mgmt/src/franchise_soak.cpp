@@ -980,6 +980,28 @@ void take_season_snapshot(World& w)
         rm["electric"] = electric;
         s["room"] = rm;
     }
+    // #7 promises (running totals by status; credibility now)
+    {
+        Json pj = Json::object();
+        std::map<std::string, double> by;
+        double conditional = 0, condMet = 0;
+        for (const auto& pr : w.promises) {
+            by["made"] += 1;
+            by[pr.status] += 1;
+            if (!pr.measure.empty()) {
+                conditional += pr.resolved || pr.status == "met";
+                condMet += pr.status == "met" || pr.status == "kept" || pr.status == "broken_met" || (pr.status == "broken" && pr.metDay >= 0);
+            }
+        }
+        for (const auto& [k, v] : by) pj[k] = v;
+        pj["conditional"] = conditional;
+        pj["conditionalMet"] = condMet;
+        std::vector<double> cred;
+        for (const auto& t : w.L.teams) cred.push_back(w.teams.at(t.id).reputation.credibility);
+        pj["credMin"] = cred.empty() ? 0.0 : *std::min_element(cred.begin(), cred.end());
+        pj["credMax"] = cred.empty() ? 0.0 : *std::max_element(cred.begin(), cred.end());
+        s["promises7"] = pj;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1572,6 +1594,19 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("room", "Players Unsettled (%)", avg(RM("level_unsettled")), 10, 26);
             add("room", "Players Unhappy (%)", avg(RM("level_unhappy")), 4, 14);
             add("room", "Players Checked out (%)", avg(RM("level_checked_out")), 1, 6);
+        }
+        // #7 promises over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("promises7") && snaps.front()->contains("promises7")) {
+            const Json& A = snaps.front()->at("promises7");
+            const Json& B = snaps.back()->at("promises7");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            add("promises", "Promises made per team a season", d("made") / seasons / teams, 0.5, 6);
+            add("promises", "Kept (% of judged)", 100.0 * d("kept") / std::max(1.0, d("kept") + d("broken") + d("broken_met") + d("missed")), 55, 95);
+            add("promises", "Broken after he met it (% of met conditional promises)", 100.0 * d("broken_met") / std::max(1.0, d("conditionalMet")), 0, 5, 0, 25);
+            add("promises", "Conditional promises met (%)", d("conditional") > 0 ? 100.0 * d("conditionalMet") / d("conditional") : 50.0, 40, 60);
+            add("promises", "Credibility, lowest team (now)", B.value("credMin", 0.0), 15, 70, 1, 100);
+            add("promises", "Credibility, highest team (now)", B.value("credMax", 0.0), 50, 99, 0, 100);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {

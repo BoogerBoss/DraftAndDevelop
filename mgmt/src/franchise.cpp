@@ -2,6 +2,7 @@
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
+#include "footballmgmt/promises.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -838,7 +839,9 @@ void play_game_day(World& w)
     for (const auto& team : playing) {
         record_game(w, team);
         chemistry_after_game(w, team); // #87 A1: starts together (before injuries take anyone out)
+        record_game_grades(w, team);   // #7: the placeholder game grades (conditions read them)
         injuries_after_game(w, team);
+        promises_week(w, team); // #7: progress, conditions met, deliveries
         mood_week(w, team); // MG27
         locker_week(w, team); // MG28
         relations_week(w, team); // #5 A6: the morale reasons ties carry

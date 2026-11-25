@@ -28,7 +28,23 @@
   "testsMarket": { "minImportance": 15, "chance": 0.35 },
   // Promises (#26): what a promise in a deal is worth to the player (share off the ask), scaled by the
   // team's credibility (0-100, everyone starts at `startCredibility`).
-  "promises": { "start": 0.05, "no_trade": 0.04, "extension": 0.03, "startCredibility": 60, "keptGain": 4, "brokenLoss": 12 },
+  // #7 (group 7 G3, promises.h): base = the share off his ask each commitment is worth at full belief and credibility
+  // 100 (x credibility / 100 x belief). A start-like promise is kept at startRate of the games he's available for
+  // (injury, suspension excused); a shortfall inside his tolerance is kept, past it a partial break, the full break at
+  // fullBreakShort short. Broken after he met the condition: x metMultiplier. Extension talks: delivered within
+  // talksDays. Belief: a grade condition 0.5 + (his last 4 grades - target) / gradeSpread, x (1 + ego x (ego - 10));
+  // / (1 + sameJob x other open start promises in his group); x (1 - perOpen x the team's open promises past
+  // freeOpen), not under crowdFloor. Tolerance: base, morale level, personality per point from 10, a winning team
+  // (x his winning preference), minus his contract year and a met condition. Placeholder grades until the sim grades
+  // plays: mean + perOverall x (overall - 70) + a normal spread, for players with minShare+ of the snaps.
+  "promises": { "base": { "start": 0.05, "role": 0.04, "snap_share": 0.03, "start_next_season": 0.04, "start_when": 0.03,
+                          "extension_talks": 0.02, "extension": 0.03, "no_trade": 0.04, "keep_teammate": 0.02 },
+                "startCredibility": 60, "keptGain": 4, "brokenLoss": 12, "metMultiplier": 1.5, "startRate": 0.85,
+                "fullBreakShort": 0.25, "talksDays": 21, "fellShortEgo": 14,
+                "belief": { "gradeSpread": 20, "ego": 0.03, "sameJob": 0.5, "perOpen": 0.04, "freeOpen": 6, "crowdFloor": 0.4 },
+                "tolerance": { "base": 0.05, "morale": { "happy": 0.05, "content": 0.02, "unsettled": 0, "unhappy": -0.03, "checked_out": -0.05 },
+                               "professionalism": 0.004, "loyalty": 0.004, "ego": 0.005, "winning": 0.03, "contractYear": 0.03, "met": 0.03 },
+                "grades": { "mean": 55, "perOverall": 1.0, "sd": 9, "minShare": 0.2 } },
   // Holdouts (R13): at camp, a player well underpaid against his market (market / cap hit >= ratio) with
   // two or fewer years left and enough leverage holds out (stays away: fined daily) or holds in (reports,
   // won't practise). The AI team then extends him or waits; he returns by the opener.

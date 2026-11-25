@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/promises.h"
 #include "footballmgmt/trade_review.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/trade3.h"
@@ -526,20 +527,8 @@ std::string execute_trade_leg(World& w, const TradeProposal& t)
         for (const auto& id : ids) {
             Player* p = w.player(id);
             // promises and tags broken by trading him away
-            const std::string& tg = tag_of(w, id);
-            // #40 (Rob): trade tags (Not for sale, Untouchable, Listening, For sale) are messages only: no cost to trade him
-            if (tg == "franchise_player" || tg == "cornerstone") {
-                const TagDef* td = w.depthData.tag(tg);
-                w.teams[from].brokenPromises += td ? td->breakCost : 2;
-                rep_event(w, from, "breaks_promises");
-                w.log_tx(from, "tag_broken", id, (td ? td->label : tg) + ": traded");
-            }
-            for (auto& pr : w.promises)
-                if (pr.playerId == id && pr.team == from && pr.kind == "no_trade" && !pr.resolved) {
-                    pr.resolved = true;
-                    pr.kept = false;
-                    rep_event(w, from, "breaks_promises");
-                }
+            // #40 / #7 R1: tags are messages to other GMs only (no cost); a no-trade promise breaks when he's traded
+            promise_traded(w, from, id);
             if (p->age >= 30) rep_event(w, from, "trades_veterans");
             // #42 A2: his agent remembers a trade right after he signed, and a granted request
             if (auto c = w.contracts.find(id); c != w.contracts.end() && c->second.signedDay > 0 && w.today - c->second.signedDay < 180) agent_event(w, id, from, "traded_after_signing");

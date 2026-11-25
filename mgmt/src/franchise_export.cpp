@@ -3,6 +3,7 @@
 #include "footballmgmt/direction.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
+#include "footballmgmt/promises.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -228,8 +229,16 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             j["directions"] = dir;
         }
         OJson prom = OJson::array();
-        for (const auto& p : w.promises) prom.push_back(OJson::array({p.team, p.playerId, p.kind, iso_date(p.madeDay), p.dueSeason, p.resolved, p.kept}));
+        // #7: every promise with its condition, status word, progress line and deadline (the Promises view, the to-do)
+        for (const auto& p : w.promises) {
+            std::string cond;
+            if (p.measure == "grade") cond = "grade " + std::to_string(static_cast<int>(p.target)) + "+ over " + std::to_string(p.windowGames) + " games";
+            else if (p.measure == "conduct") cond = "no fines for " + std::to_string(p.windowGames) + " weeks";
+            prom.push_back(OJson::array({p.team, p.playerId, p.kind, iso_date(p.madeDay), p.dueSeason, p.resolved, p.kept, p.param, cond,
+                                         promise_status_word(w, p), promise_progress(w, p), p.deliverBy >= 0 ? iso_date(p.deliverBy) : std::string("")}));
+        }
         j["promises"] = prom;
+        j["promiseColumns"] = OJson::array({"team", "playerId", "commitment", "made", "dueSeason", "resolved", "kept", "detail", "condition", "status", "progress", "deliverBy"});
         j["reputationDefs"] = OJson::parse(w.reputationData.at("patterns").dump());
         files["franchise.json"] = j;
     }
