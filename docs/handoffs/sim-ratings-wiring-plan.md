@@ -131,3 +131,22 @@ the most work. The rest are mostly an existing rule reading a new number.
   alignment errors (rulebook 35). A missed check against motion isn't: motion only tells the QB man or zone today,
   and no defender adjusts to it (a man defender travelling, a zone bumping over). The defence's motion
   adjustments come first; then a poor caller can miss them.
+
+- **Tier 2 status (2026-11-24).** Built: 17 catch in traffic (5a30012), 24 break sack (85d5638), 25 break
+  tackle / leg drive / stiff arm (39e4fde), 22 speed rush (56aeccb), 21 double teams (a6b7059), 23 lead block
+  (23f5df3), 26-27 hustle and blocking in space (448f6be), 16 jumping reach (6a45136). Left: 13-15, below.
+- **Agility, change of direction and acceleration (13-15).** Held for Rob: this changes every player's body, so
+  every tuning target moves. The calls first:
+  1. **What each moves in the body:** acceleration = how fast he gets to top speed (his drive force at low speed);
+     change of direction = how much speed he keeps through a cut at full speed (traction / turn rate); agility =
+     quick lateral steps at low speed (the jukes' and a mirror's first step). Is that the split you want?
+  2. **Who reads them:** everyone (linemen too, for pulls and the rush's get-off), or the skill players first?
+  3. **How wide:** how much faster to top speed is a 99 than a 50 (e.g. 0.3 s over 10 yd)?
+  4. **The retune:** today speed and "speed + acceleration" (rushers) carry all of it. Splitting them means
+     re-tuning yards a carry, separation and sacks afterwards - one step on its own, with a full league check.
+- **Not built, found in tier 2:** batted balls at the line and kick blocks as contests (jumping reach reads only the
+  catch point; kicks block at a flat rate); a tight end's lead (H-back iso, kick-out: tight ends seal, so lead
+  block is the fullback's only).
+- **The bubble screen (found in 26-27).** 1.3 yards an attempt in the play test, and its stalk blocks barely matter
+  (blocking in space 30 / 95 moves it 0.01). Its stalkers seldom wall the man who makes the tackle. Worth a look
+  of its own.
