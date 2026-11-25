@@ -251,3 +251,109 @@ Settings in `data/locker/talks.json`; code in `talks.h` / `talks.cpp`.
 - **Head coaches pick the approach their read favours,** so the soak's landing rates by approach are for chosen
   talks (Challenge lands about 85 % when chosen). The "no approach always best" check is the unit test over every
   player and situation.
+
+## G5 #8 Mentoring and the drift limits
+
+Settings in `data/locker/mentoring.json`; code in `mentoring.h` / `mentoring.cpp`.
+- **Rooms:** the nine groups (QB, RB with FB, WR, TE, OL, DL, Edge, LB, DB with CB and S). Special teams have no
+  room.
+- **Who:** mentees ≤ 3 accrued seasons or age ≤ 25, on the 53 or the practice squad. Mentors 5+ seasons, 3+ years
+  older, on the 53, never a Hostile pair. A Wary pair works at ×0.8 effectiveness (M1).
+- **No caps (M3):** dilution 1.0, 0.9, 0.8, 0.7, 0.6, 0.5 by the mentor's count.
+- **Effectiveness (0–1):**
+  - weights: leadership 0.35 (rating 30–95), professionalism 0.3, years 0.15 (full at 10), tier 0.1, career
+    success 0.1 (Pro Bowls + 2 × All-Pros, full at 6);
+  - × the tier multiplier (M9), +0.1 for a captain;
+  - × the mentee's coachability (0.5 + c / 20) and ego (−3 % a point over 10);
+  - × the tie (Good ×1.1, Close ×1.2);
+  - × 0.5 for the heir problem: a mentor with ego 15+ training a younger man at his position who rates within 6
+    of him.
+- **Growth (M10):** the mentee's mental column × (1 + 0.10 × effectiveness × dilution × growth factor), same room
+  only. The factor runs from 0.3 (mentor at or below him) to 1.0 (10+ above). Leadership is a mental rating, so M5
+  needs no extra rule.
+- **Drift (M11), the shared budget,** worked weekly (/52) for every player on a 53 or practice squad:
+  - pulls: mentor 0.10 × gap × effectiveness × dilution (×0.5 across rooms, ×0.5 if he rates above his mentor);
+    room 0.04 × the gap to the voice-weighted mean of his room's longer-serving players (4/2/1/0, practice-squad
+    veterans 0.5); team 0.015 × the gap to the Team leaders' mean;
+  - the season's total for each trait is held to the limit for his age (22 and under ±1.25 … 31+ ±0.05);
+  - fractions carry until they make a whole point;
+  - drifting traits: work ethic, professionalism, competitiveness, resilience, coachability, ego, media (not
+    loyalty or financial ambition, as #8 4b says).
+  The budget resets at the new league year.
+  - Staff and culture pulls (02 #19) aren't separate sources yet: the room and team pulls stand for "team
+    composition". Coach-to-player drift can join the same budget later.
+- **Assignment:** the head coach fills rooms at the cut-down, best prospects first. He picks the best believed
+  effectiveness × dilution, needing at least 0.15. Staff never pick a mentor they read as worse on work ethic or
+  professionalism (their read is ±4 for poor Character staff, ±1 for the best).
+  - Your team's head coach does the same headless (the UI makes it a suggestion); `set_mentor` is your own pick.
+- **Endings:** either player leaves, or a Hostile tie forms. Graduation at the cut-down at 4 accrued seasons or age
+  26.
+- **Bonds:** +4 a season on both ties, at the cut-down. "Mentored by him" +10, fading over 4 seasons, when it ends at
+  Good or better after most of a season.
+- **Bad influence (M9):** when a mentor is 2+ below his mentee on work ethic or professionalism, the staff see it
+  only with a strong enough Character read. After 4 weeks seen, it's logged as "watch: X's habits are rubbing off";
+  an AI team ends the pairing, and yours shows it in the Mentoring view.
+- **Chemistry (M6):** a mentor and his mentee get double practice time on their pair.
+- **The mentor:** a standing "Mentoring role" morale reason at professionalism 12+. The heir problem is only the
+  ×0.5 (M9 replaced M4's talk).
+- **Export:** franchise-locker.json `mentoring`: room, mentor, mentee, the fit word, since, "what's rubbing off",
+  growth or personality only.
+
+## G6 #6 Upside and escalation
+
+Settings in `data/locker/escalation.json`; code in `escalation.h` / `escalation.cpp`, called from the storyteller's
+week in place of the single "speaks out".
+- **Good events (section 1, E3):** a player Happy 2+ weeks has 1.5 % a week (×1.5 for Team leaders and captains,
+  × the storyteller's personality setting). A team that just had one is at ×0.2, recovering over 2 weeks: odds, not
+  the old team cap. The kind is picked at random among those he qualifies for.
+  - Film-room breakthrough: +10 on this week's practice grade.
+  - Leader moment: clears his group's unrest and troublemaker reasons; +2 buy-in, as a reason on ties with you.
+  - Under his wing: a mentoring pair; your team gets a suggestion.
+  - Recruiter: +12 on a free-agent friend's tie with your team.
+  - Team-first: +10 on his tie with the team, so his ask drops through #5's ask factor.
+  - Community favourite: fans +2, media +2.
+  - **Goodwill:** while Happy, a role change lands ×0.7 and he won't hold out. "More willing to play hurt" waits for
+    #33's playing-hurt choice to read morale.
+- **Breaks (section 2, E3):** pressure is the boiling point, with vented reasons counting only their unvented share.
+  The threshold shifts with ego (×(1 − 0.03 × (ego − 10)), 0.75–1.25). Tiers: Minor 9, Major 13, Extreme 20.
+  - A tier he reaches fires at 35 / 40 / 45 % a week × the style setting.
+  - After a break at that tier or above, the odds are × (weeks since / 3, 6 or 10)² (a cool-off in odds, no gap).
+  - Venting: every live bad reason is marked 50 / 75 / 100 % vented. A standing reason re-added keeps its vented
+    share.
+  - Forms:
+    - Minor: a complaint or a request for a meeting (an #88 talk offered), a sulk (practice grade −8), skipped
+      voluntary work in the offseason;
+    - Major: criticising a teammate he has a bad tie with (−25 on that teammate's tie with him), a role demand
+      (ego 15+), a trade request, or speaking out;
+    - Extreme: a fight with his bad-tie teammate, a public trade demand (media 13+ and ego or ambition 12+), or
+      walking out of practice (a $50k fine).
+  - Public and private forms follow media and professionalism, as section 2 says.
+  - Major and Extreme go through the storyteller's pacing. Breaks add reasons only; they don't touch the Room (E7).
+- **Causes (section 3; only the four listed):**
+  - Pay him: a Team leader or voice who is underpaid, holding out or in his contract year.
+  - Keep him: a Team leader tagged For sale or Listening.
+  - Keep the coach: a hot-seat story in the last 4 weeks while the room's buy-in is 30+.
+  - Treat us right: a promise broken after he met it, or a cut while hurt, in the last 8 weeks.
+  - **Joining:** stake = 0.01 × his tie with the subject + 0.3 for the same social group + 0.3 for his own matching
+    grievance ± his loyalty and competitiveness; he joins at 0.4. The subject's job rival is −0.5.
+  - **Clout:** joiners' voice weight ÷ the roster's. At 15 % the captains tell you. After that, an ultimatum's odds
+    a week = 0.5 × clout, only with a Team leader or two voices among the joiners (E3), through the pacing.
+  - **Answers:**
+    - The AI (and your team, headless) accepts the coach and gesture causes; on Pay him and Keep him, a loyal GM
+      (ruthless ≤ 8) accepts, a ruthless one (13+) refuses, the rest promise.
+    - Accept does it: talks with an offer, the tag off, a meeting; the joiners get "the room was heard" and +4 ×
+      clout on their tie with you.
+    - Promise makes a #7 promise: extension talks, no trade, or keep a teammate.
+    - Refuse costs the joiners morale and −6 × clout on their tie with you, plus one escalation: a public statement
+      in season (media −2), skipped voluntary work in the offseason.
+  - An answered cause rests 8 weeks.
+- **Holdouts (section 4, E6):** a holdout by a player with ego or financial ambition 14+ turns into a public trade
+  demand after 14 days, or at once if his tie with you is −30 or worse. That brings a "Wants out" standing reason and
+  a story.
+  - Stage 3 (into the season) and the fines stay #40's. Permission to seek a trade is #40 A10 as built; its "Allowed
+    to find a new team" mood isn't wired here.
+- **Cards (E4):** the storyteller's existing card rule answers the speaks-out card. Talk and Promise on every card
+  need the UI's decision flow; the AI's answers above use Promise directly.
+- **Export:** franchise-locker.json `pressure` (Settled, Frustrated, Close to speaking out, from the true pressure:
+  the fog on it is the morale read, not built separately) and `causes` (stage: Talk in the room, Growing, Ready to
+  act).

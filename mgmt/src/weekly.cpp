@@ -1,4 +1,5 @@
 #include "footballmgmt/weekly.h"
+#include "footballmgmt/mentoring.h"
 
 #include <algorithm>
 #include <cmath>
@@ -75,7 +76,7 @@ std::array<double, kColumns> development_multipliers(const World& w, const Playe
     m[ColSize] = snc * weight * training * wear;
     m[ColSpeed] = snc * (1.0 + (weight - 1.0) / 2.0) * training * wear;
     m[ColTechnical] = training * stab;
-    m[ColMental] = training * stab * film;
+    m[ColMental] = training * stab * film * mentoring_mental_mult(w, p); // #8: his mentor (same room; up to x1.1)
     return m;
 }
 

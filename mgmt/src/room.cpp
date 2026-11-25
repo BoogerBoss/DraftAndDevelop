@@ -7,6 +7,7 @@
 #include <set>
 
 #include "footballmgmt/locker.h"
+#include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/relations.h"
@@ -99,6 +100,7 @@ double pair_time(const World& w, const std::string& team, const std::string& a, 
         const int camp = w.year.day_of("camp");
         const bool campTogether = joined <= camp && w.today >= camp;
         t += campTogether ? rate * (num(P, "campShare", 0.75) + (1 - num(P, "campShare", 0.75)) * frac) : rate * frac;
+        if (mentoring_pair(w, team, a, b)) t *= 2.0; // #8 M6: a mentor and his mentee: a double practice tick
         if (campTogether && L.bonded) t += num(P, "bondingCamp", 0.1); // team bonding: extra camp weeks for every pair
     }
     if (const auto it = w.pairGames.find(pkey(a, b)); it != w.pairGames.end()) {

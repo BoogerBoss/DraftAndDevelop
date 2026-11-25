@@ -21,9 +21,9 @@ Seasons played:
 | 2028 | Kansas City Twisters |
 | 2029 | Dallas Wranglers |
 | 2030 | Seattle Evergreens |
-| 2031 | Miami Sol |
-| 2032 | Los Angeles Comets |
-| 2033 | Cincinnati Monarchs |
-| 2034 | Minneapolis Pines |
-| 2035 | Vancouver Orcas |
-| 2036 | Baltimore Harbormasters |
+| 2031 | London Swans |
+| 2032 | Carolina Charm |
+| 2033 | Los Angeles Comets |
+| 2034 | Atlanta Firebirds |
+| 2035 | Chicago Blizzard |
+| 2036 | New York Skyline |

@@ -4,6 +4,7 @@
 #include "footballmgmt/room.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/talks.h"
+#include "footballmgmt/mentoring.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -501,6 +502,7 @@ void begin_league_year(World& w, int season)
         facilities_new_league_year(w);
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
+        mentoring_new_league_year(w); // #8: the per-season drift budget resets
         rivalry_new_league_year(w); // MG29
         owner_new_league_year(w);   // MG31: this year's goals
         story_cast_refresh(w);      // MG30: the core cast
@@ -1027,6 +1029,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
             else if (e->id == "cutdown") {
                 training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); // MG25: camp first; MG28: the room re-forms
+                mentoring_cutdown(W); // #8: graduations, the season's bond, the head coach's assignments
                 ai_front_load(W); // Answers (cap use): the cut-down frees room; a team well under spends it forward too, so it doesn't roll over and pile up
             }
             else if (e->id == "waivers_ps") { ai_form_practice_squads(W); pool_cutdown(W); } // #81: the in-season pool starts
@@ -1086,7 +1089,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
         practice_daily(W);   // #22: camp, day by day
-        if (development_day(W)) { step = "development_week"; development_week(W); knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
+        if (development_day(W)) { step = "development_week"; development_week(W); mentoring_week(W); /* #8: drift, bonds, flags */ knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
         {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft
             const int combine = W.year.day_of("combine"), draft = W.year.day_of("draft");
             const Json& D = W.fog.tracks.at("sources").at("dates");

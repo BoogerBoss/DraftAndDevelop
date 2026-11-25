@@ -8,94 +8,94 @@ _Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the 
 
 | Team | Credibility | Reputation tags |
 |---|---|---|
-| New York Skyline | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Boston Freedom | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Tag-happy, Trades veterans at 30 |
-| Philadelphia Founders | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator |
-| Toronto Voyageurs | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
-| DC Statesmen | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Baltimore Harbormasters | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Tag-happy, Trades veterans at 30 |
-| Pittsburgh Forge | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| Cleveland Iron | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| Miami Sol | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Atlanta Firebirds | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Carolina Charm | 100 | Pays its own, Lets stars walk, Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Nashville Troubadours | 100 | Lets stars walk, Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Tag-happy, Plays its kids, Trades veterans at 30 |
+| New York Skyline | 100 | Lets stars walk, Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
+| Boston Freedom | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
+| Philadelphia Founders | 100 | Keeps its word, Breaks promises, Cuts the injured, Revolving door, Hard-ball negotiator |
+| Toronto Voyageurs | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
+| DC Statesmen | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
+| Baltimore Harbormasters | 100 | Lets stars walk, Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
+| Pittsburgh Forge | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Tag-happy, Plays its kids |
+| Cleveland Iron | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
+| Miami Sol | 100 | Lets stars walk, Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
+| Atlanta Firebirds | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
+| Carolina Charm | 100 | Lets stars walk, Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
+| Nashville Troubadours | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
 | London Swans | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
-| Munich Monks | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Paris Lumière | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Madrid Imperials | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Chicago Blizzard | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
-| Detroit Chrome | 100 | Keeps its word, Breaks promises, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| Minneapolis Pines | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| Cincinnati Monarchs | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids |
-| Kansas City Twisters | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| St. Louis Archers | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
-| Denver Prospectors | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Las Vegas Neon | 100 | Lets stars walk, Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Dallas Wranglers | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| Houston Slicks | 100 | Lets stars walk, Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| New Orleans Bayou | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids, Trades veterans at 30 |
-| Mexico City Quetzales | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids |
-| Los Angeles Comets | 100 | Lets stars walk, Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
-| Bay Area Fog | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids |
+| Munich Monks | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
+| Paris Lumière | 100 | Lets stars walk, Keeps its word, Breaks promises, Revolving door, Hard-ball negotiator |
+| Madrid Imperials | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Tag-happy, Plays its kids, Trades veterans at 30 |
+| Chicago Blizzard | 100 | Lets stars walk, Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Tag-happy |
+| Detroit Chrome | 100 | Pays its own, Keeps its word, Cuts the injured, Revolving door |
+| Minneapolis Pines | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
+| Cincinnati Monarchs | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
+| Kansas City Twisters | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Tag-happy, Trades veterans at 30 |
+| St. Louis Archers | 88 | Keeps its word, Revolving door, Hard-ball negotiator |
+| Denver Prospectors | 100 | Pays its own, Keeps its word, Cuts the injured, Revolving door |
+| Las Vegas Neon | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
+| Dallas Wranglers | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids |
+| Houston Slicks | 100 | Keeps its word, Cuts the injured, Revolving door, Hard-ball negotiator, Plays its kids |
+| New Orleans Bayou | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
+| Mexico City Quetzales | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
+| Los Angeles Comets | 100 | Pays its own, Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
+| Bay Area Fog | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Trades veterans at 30 |
 | Seattle Evergreens | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Plays its kids |
-| Vancouver Orcas | 100 | Keeps its word, Revolving door, Hard-ball negotiator, Tag-happy, Plays its kids |
+| Vancouver Orcas | 100 | Keeps its word, Revolving door, Hard-ball negotiator |
 
 ## What happened
 
 | Event | Count |
 |---|---|
-| extension | 2157 |
-| hold_in | 46 |
-| holdout | 3 |
-| holdout_over | 54 |
-| negotiation | 3008 |
-| promise | 4736 |
-| promise_broken | 13 |
-| promise_kept | 3250 |
-| reputation | 277 |
+| extension | 2173 |
+| hold_in | 53 |
+| holdout | 6 |
+| holdout_over | 64 |
+| negotiation | 3055 |
+| promise | 4690 |
+| promise_broken | 22 |
+| promise_kept | 3334 |
+| reputation | 278 |
 
 ## Holdouts and failed talks (latest 40)
 
 | Date | Team | Player | What |
 |---|---|---|---|
-| Feb 9 2037 | TOR | Knox Taldale | negotiation: extension talks, as promised |
-| Feb 9 2037 | TOR | DaJuan Ralson | negotiation: extension talks, as promised |
-| Feb 9 2037 | TOR | Pierce Shawham | negotiation: extension talks, as promised |
-| Feb 9 2037 | TOR | Bernard Foxsley | negotiation: extension talks, as promised |
-| Feb 9 2037 | TOR | LaRon Hatherton | negotiation: extension talks, as promised |
-| Feb 9 2037 | TOR | Darron Wynell | negotiation: extension talks, as promised |
-| Feb 9 2037 | TOR | Emmanuel Rockard | negotiation: extension talks, as promised |
+| Feb 9 2037 | STL | Liam Lapointe | negotiation: extension talks, as promised |
+| Feb 9 2037 | STL | Theodore Norwick | negotiation: extension talks, as promised |
+| Feb 9 2037 | STL | Lucas Harsley | negotiation: extension talks, as promised |
+| Feb 9 2037 | STL | Clark Keane | negotiation: extension talks, as promised |
+| Feb 9 2037 | STL | Kurt Stockwood | negotiation: extension talks, as promised |
+| Feb 9 2037 | STL | Raymond Rutmore | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Rafael Thacker | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Jaymond Coleley | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Brian Thornbrook | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Knox Eastwell | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Enzo Harwick | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Ari Crawden | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Najee Millhurst | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Lavonte Brookell | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Dre Walton | negotiation: extension talks, as promised |
+| Feb 9 2037 | TOR | Lachlan Ngata | negotiation: extension talks, as promised |
 | Feb 9 2037 | TOR | Jeremiah Pinewood | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Tobias Silversley | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Bert Baldwin | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Emilio Highridge | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Joaquin Granford | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Darius Cliffdale | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Jaandre Temson | negotiation: extension talks, as promised |
 | Feb 9 2037 | VAN | Kenrell Highridge | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Mareon Midard | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Brooks Shawman | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Keneon Zimmerman | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Ramon Bridgewood | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Pablo Ibáñez | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Kenquan McIntyre | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Francis Whitby | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Chance Millstone | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Jaxon Wadford | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Quincy Serrano | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Daarius Bradard | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | DeMarcus Kelwell | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Shanvaun Wilkins | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Chance Valencia | negotiation: extension talks, as promised |
-| Feb 9 2037 | VAN | Joe Falton | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Stefan Eversley | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Kelechi Knightbrook | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Jayrius Gladden | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Marmarcus Redell | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Gregory Pemings | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Jimmy Fenward | negotiation: extension talks, as promised |
 | Feb 9 2037 | VAN | Kerell Saxman | negotiation: extension talks, as promised |
-| Feb 9 2037 | BAY | Marandre Woodby | negotiation: extension talks, as promised |
-| Feb 9 2037 | CLE | Frankie Hatherwood | negotiation: extension talks, as promised |
-| Feb 9 2037 | DEN | Keron Stonewin | negotiation: extension talks, as promised |
-| Feb 9 2037 | DEN | Kenvaun Fenstone | negotiation: extension talks, as promised |
-| Feb 9 2037 | DEN | Sam Fairridge | negotiation: extension talks, as promised |
-| Feb 9 2037 | HOU | Bastien Bertolini | negotiation: extension talks, as promised |
-| Feb 9 2037 | HOU | Tevin Dean | negotiation: extension talks, as promised |
-| Feb 9 2037 | HOU | Damarcus Wynmont | negotiation: extension talks, as promised |
-| Feb 9 2037 | KC | Damarion Presell | negotiation: extension talks, as promised |
-| Feb 9 2037 | MAD | Isiah Burings | negotiation: extension talks, as promised |
-| Feb 9 2037 | NY | Adam Millcombe | negotiation: extension talks, as promised |
-| Feb 9 2037 | PAR | LaRell Ridgebrook | negotiation: extension talks, as promised |
-| Feb 9 2037 | PHI | Rory Gross | negotiation: extension talks, as promised |
+| Feb 9 2037 | CHI | Ramarcus Kelell | negotiation: extension talks, as promised |
+| Feb 9 2037 | CLE | Shanonte Ellwell | negotiation: extension talks, as promised |
+| Feb 9 2037 | DAL | Rasean Brookard | negotiation: extension talks, as promised |
+| Feb 9 2037 | MEX | Kevonte Pickwell | negotiation: extension talks, as promised |
+| Feb 9 2037 | MEX | Jaymari Ellwick | negotiation: extension talks, as promised |
+| Feb 9 2037 | MIN | Lachlan Silverlow | negotiation: extension talks, as promised |
+| Feb 9 2037 | NY | Quinton Ridgestone | negotiation: extension talks, as promised |
 | Feb 9 2037 | VAN | LaMond Lockmont | negotiation: extension talks, as promised |
+| Feb 9 2037 | VAN | Esteban Saxworth | negotiation: extension talks, as promised |
+| Mar 9 2037 | MAD | Ryan Thacksley | negotiation: won't re-sign: wants to test free agency |

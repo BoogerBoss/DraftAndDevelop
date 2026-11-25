@@ -140,6 +140,9 @@ struct LockerRoom {
     int extremeWeeks = 0, leaveWeeks = 0;     // #87 D: weeks past an extreme line (- toward Toxic), weeks leaving one
     std::vector<std::string> roomHist;        // the Room, the last five weeks
     std::set<std::string> lastStarters;       // #88: last week's base starters (a benching is a situation)
+    std::map<std::string, std::string> mentorOf; // #8: mentee -> mentor
+    std::map<std::string, int> mentorSince;      // #8: mentee -> the day it began
+    std::map<std::string, int> flagWeeks;        // #8: mentee -> weeks the staff have seen a bad influence
 };
 
 // MG31: the owner (Topic 6 A).
@@ -460,6 +463,7 @@ struct PlayerFile {
     std::vector<SeasonLine> seasons;
     std::vector<std::pair<int, double>> gameGrades; // #7: his game grades (day, 0-100), the last 40 games
     std::string revealedPref;                       // #88: what he told you matters most ("Ask what he wants")
+    std::vector<double> traitCarry, traitSeason;    // #8 M11: personality drift not yet a whole point; this season's drift (the limit)
 
     SeasonLine& line(int season, const std::string& teamId);
     const SeasonLine* line_of(int season) const;

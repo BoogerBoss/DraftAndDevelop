@@ -5,6 +5,7 @@
 #include "footballmgmt/room.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/talks.h"
+#include "footballmgmt/mentoring.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -894,6 +895,23 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             }
             for (const auto& m : w.meetings)
                 if (m.team == me) meet.push_back(OJson::array({iso_date(m.day), m.tone, m.why, m.stance, m.well, m.badly}));
+            // #8 the Mentoring view
+            {
+                OJson men = OJson::array();
+                const LockerRoom& LR = w.teams.at(me).locker;
+                for (const auto& [mentee, mentor] : LR.mentorOf) {
+                    const Player* e = w.player(mentee);
+                    const Player* m = w.player(mentor);
+                    if (!e || !m) continue;
+                    const double v = mentor_effectiveness(w, me, *m, *e) * mentor_dilution(w, me, mentor);
+                    const auto fl = LR.flagWeeks.find(mentee);
+                    men.push_back({{"room", mentoring_room(w, *e)}, {"mentor", mentor}, {"mentee", mentee}, {"fit", mentor_fit_word(w, v)},
+                                   {"since", LR.mentorSince.count(mentee) ? iso_date(LR.mentorSince.at(mentee)) : std::string("")},
+                                   {"rubbingOff", fl != LR.flagWeeks.end() && fl->second > 0 ? "watch: " + m->name() + "'s habits" : std::string("")},
+                                   {"growth", mentoring_room(w, *m) == mentoring_room(w, *e) ? "mental growth +" : "personality only"}});
+                }
+                j["mentoring"] = men;
+            }
             j["talks"] = {{"open", openTalks}, {"log", talkLog}, {"logColumns", OJson::array({"date", "playerId", "situation", "approach", "speaker", "outcome"})},
                           {"meetings", meet}, {"meetingColumns", OJson::array({"date", "tone", "why", "leaders", "tookItWell", "tookItBadly"})},
                           {"leadersStance", leaders_stance(w, me)}};

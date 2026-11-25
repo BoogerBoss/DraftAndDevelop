@@ -2,6 +2,7 @@
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/talks.h"
+#include "footballmgmt/mentoring.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
@@ -1019,6 +1020,36 @@ void take_season_snapshot(World& w)
         tj["meetings"] = static_cast<double>(w.meetings.size());
         s["talks88"] = tj;
     }
+    // #8 mentoring and drift (now): young players with a mentor (AI teams), the league's work ethic and
+    // professionalism means, the largest season drift against its limit
+    {
+        Json mj = Json::object();
+        double young = 0, mentored = 0, we = 0, pr = 0, n = 0, over = 0, used = 0, usedN = 0;
+        const int wi = w.pd.trait("work_ethic"), pi = w.pd.trait("professionalism");
+        for (const auto& p : w.st.players) {
+            if (p.status != Status::Roster && p.status != Status::PracticeSquad) continue;
+            if (p.teamId.empty()) continue;
+            if (p.teamId != w.userTeam && can_mentee(w, p) && !mentoring_room(w, p).empty()) {
+                ++young;
+                mentored += w.teams.at(p.teamId).locker.mentorOf.count(p.id);
+            }
+            if (wi >= 0) we += p.personality[static_cast<std::size_t>(wi)];
+            if (pi >= 0) pr += p.personality[static_cast<std::size_t>(pi)];
+            ++n;
+            if (const auto f = w.files.find(p.id); f != w.files.end())
+                for (double d : f->second.traitSeason) {
+                    over += std::abs(d) > drift_limit(w, p.age) + 1e-9;
+                    used += std::abs(d) / std::max(0.01, drift_limit(w, p.age));
+                    ++usedN;
+                }
+        }
+        mj["mentoredShare"] = young ? 100.0 * mentored / young : 0.0;
+        mj["workEthic"] = n ? we / n : 0.0;
+        mj["professionalism"] = n ? pr / n : 0.0;
+        mj["overLimit"] = over;
+        mj["limitUsed"] = usedN ? 100.0 * used / usedN : 0.0;
+        s["mentoring8"] = mj;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1635,6 +1666,17 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             for (const char* a : {"reassure", "explain", "praise", "challenge", "promise"})
                 if (d(a) >= 20) add("talks", std::string("Lands (%): ") + a, 100.0 * d(std::string(a) + "_land") / d(a), 40, 70, 15, 95);
             add("talks", "Team meetings per team a season", d("meetings") / seasons / teams, 1, 6, 0, 15);
+        }
+        // #8 mentoring and drift over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("mentoring8") && snaps.front()->contains("mentoring8")) {
+            const Json& A = snaps.front()->at("mentoring8");
+            const Json& B = snaps.back()->at("mentoring8");
+            auto MG = [](const char* k) { return [k](const Json& s) { return s.contains("mentoring8") ? s.at("mentoring8").value(k, 0.0) : 0.0; }; };
+            add("mentoring", "Young players with a mentor, AI teams (%)", avg(MG("mentoredShare")), 40, 70, 10, 95);
+            add("mentoring", "League work ethic mean, change over the window", B.value("workEthic", 0.0) - A.value("workEthic", 0.0), -0.5, 0.5, -1.5, 1.5);
+            add("mentoring", "League professionalism mean, change over the window", B.value("professionalism", 0.0) - A.value("professionalism", 0.0), -0.5, 0.5, -1.5, 1.5);
+            add("mentoring", "Trait drifts past their season limit", avg(MG("overLimit")), 0, 0, 0, 0);
+            add("mentoring", "Season drift used, share of the limit at week 1 (%)", avg(MG("limitUsed")), 0, 60);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {
