@@ -242,12 +242,23 @@ struct Agent {
     int mind_of(const char* k) const { auto it = mind.find(k); return it == mind.end() ? 10 : it->second; }
     std::string name() const { return first + " " + last; }
 };
-// #42 one relationship (agent <-> a person on a front office), with its reasons.
-struct AgentRelation {
-    double score = 0;
-    bool seeded = false;
-    std::vector<std::pair<int, std::string>> reasons; // day, "lowball (-8)"
+// #5 (group 7 G1): one lasting reason on a relationship: a dated change with its fade (a year-by-year schedule for the
+// heaviest, else linear over `seasons`; neither: a formation reason that fades only while the two are apart).
+struct TieReason {
+    int day = 0;
+    std::string kind, cause;
+    double size = 0;
+    std::vector<double> schedule;
+    double seasons = 0;
 };
+// #5: one relationship, one way (relations.h): #42's agent <-> GM relations are pairs in the same store.
+struct Tie {
+    double score = 0;   // #42's running score (agents' events, faded a third a season)
+    bool seeded = false;
+    std::vector<std::pair<int, std::string>> reasons; // #42's log: day, "lowball (-8)"
+    std::vector<TieReason> lasting;                   // #5's dated reasons
+};
+using AgentRelation = Tie;
 // #42 the Shopping to-do: a player offered to a team (an agent shopping a free agent or a client with permission to
 // seek a trade, or a team shopping a player on its block); flagged when the team's scouts like him.
 struct ShoppingRow {
@@ -753,7 +764,11 @@ public:
     // #42 agents as people
     std::vector<Agent> agents;
     std::map<std::string, std::string> agentOf;            // player id -> agent id
-    std::map<std::string, AgentRelation> agentRelations;   // "agent|person" (person: a GM's staff id)
+    std::map<std::string, Tie> ties;                       // #5: every relationship, "from|to" (agent|GM is one, P19)
+    std::size_t relationsLogCursor = 0;                     // #5: the transaction log read for relationship reasons
+    std::map<std::string, int> fightCoolOff;                // #5 A5: "a|b" -> the day of their last fight
+    std::map<std::string, int> settlementUntil;             // #5 A4: "team|player" -> no re-signing before this day
+    int practiceFights = 0, fightEscalations = 0;           // #5 soak (running totals)
     std::map<std::string, int> agentDealings;              // "agent|team" -> talks and deals done (A7 fog)
     std::vector<ShoppingRow> shopping;                     // the Shopping to-do rows (kept 30 days)
     std::vector<DealRecord> deals;                         // #72 every graded deal

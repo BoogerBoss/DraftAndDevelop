@@ -1,4 +1,5 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/relations.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/free_agency.h"
@@ -74,7 +75,14 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
         const double soft = trait_add(w, team, "morale") > 0 ? 1.0 : 0.0, hard = trait_add(w, team, "discipline") > 0 ? 1.0 : 0.0;
         return std::clamp(dir * (soft - hard), -1.0, 1.0);
     }
-    return 0.0; // friends: not modelled yet
+    if (key == "friends") { // #5 A6: friends on that roster (a Hostile teammate there counts against)
+        double v = std::min(1.0, friends_on_team(w, p.id, team) / 2.0);
+        for (const auto& n : notable_ties(w, p.id))
+            if (n.score <= -50)
+                if (const Player* o = w.player(n.other); o && o->teamId == team) v -= 1.0;
+        return std::clamp(v, -1.0, 1.0);
+    }
+    return 0.0;
 }
 
 } // namespace
@@ -439,6 +447,7 @@ void resolve_promises(World& w)
             rep.credibility = std::min(100, rep.credibility + pv.at("keptGain").get<int>());
             rep_event(w, pr.team, "keeps_word");
             agent_event(w, pr.playerId, pr.team, "promise_kept"); // #42 A2
+            you_reason(w, pr.team, pr.playerId, "promise_kept"); // #5 A4
         } else {
             rep.credibility = std::max(0, rep.credibility - pv.at("brokenLoss").get<int>());
             rep_event(w, pr.team, "breaks_promises");

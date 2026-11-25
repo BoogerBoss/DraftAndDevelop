@@ -37,7 +37,11 @@
     "scuffle":          { "label": "A scuffle in a joint practice", "size": -0.5, "fadeWeeks": 2 },
     "brawl":            { "label": "A brawl in a joint practice",   "size": -1.0, "fadeWeeks": 3 },
     "direction_vet":    { "label": "The team is rebuilding",      "size": -2.0, "fadeWeeks": 26, "pref": "winning", "standing": true },
-    "direction_young":  { "label": "A chance to play in a rebuild", "size": 1.0, "fadeWeeks": 26, "pref": "playing_time", "standing": true }
+    "direction_young":  { "label": "A chance to play in a rebuild", "size": 1.0, "fadeWeeks": 26, "pref": "playing_time", "standing": true },
+    "friends_on_team":  { "label": "Friends on the team",         "size": 1.0, "fadeWeeks": 4, "pref": "friends", "standing": true },
+    "hostile_in_room":  { "label": "Shares a room with someone he can't stand", "size": -2.0, "fadeWeeks": 4, "standing": true },
+    "wrong_side":       { "label": "On the wrong side of a team leader", "size": -2.0, "fadeWeeks": 4, "standing": true },
+    "lost_friend":      { "label": "Lost a friend",               "size": -2.0, "fadeWeeks": 8 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

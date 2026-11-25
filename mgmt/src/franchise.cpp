@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/fa_pool.h"
+#include "footballmgmt/relations.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -837,6 +838,7 @@ void play_game_day(World& w)
         injuries_after_game(w, team);
         mood_week(w, team); // MG27
         locker_week(w, team); // MG28
+        relations_week(w, team); // #5 A6: the morale reasons ties carry
         // MG29: discipline, the post-game meeting, approval
         conduct_week(w, team);
         league_discipline_week(w, team);
@@ -1036,6 +1038,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
                 directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
+                relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 agents_season_end(W);        // #42: relationships fade; agents' careers move
                 tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
@@ -1085,6 +1088,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
+        relations_daily(W);  // #5: reasons on ties from the day's transactions; monthly rivals and clashes; seeds
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
         news_scan(W);               // MG30: the news feed

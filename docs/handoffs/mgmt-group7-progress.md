@@ -1,0 +1,15 @@
+# Group 7 progress (resume here)
+
+Branch `mgmt/group7` (from `mgmt/people-and-grades` after #62 and the London fix). One commit per milestone, each
+after the full suite, a quick soak and a full 20-season check. Inferences: `mgmt-group7-inferences.md`.
+
+| Milestone | State |
+|---|---|
+| G1 #5 relationships | committed: tests 376/376, 20-season soak and 10-season league 0 FAIL |
+| G2 #87 chemistry, buy-in, voices, the Room | written (room.h/.cpp, test_room, room.json settings), not wired |
+| G3 #7 promises with conditions | — |
+| G4 #88 talks and meetings | — |
+| G5 #8 mentoring and drift limits | — |
+| G6 #6 upside and escalation | — |
+| G7 #41 approval groups | — |
+| G8 exports and the 20-season soak | — |

@@ -1,4 +1,5 @@
 #include "footballmgmt/practice.h"
+#include "footballmgmt/relations.h"
 
 #include "footballmgmt/duties.h"
 #include "footballmgmt/knowledge.h"
@@ -261,6 +262,7 @@ void run_session(World& w, TeamCtx& c, const PracticeSession& s, const std::map<
     const Json& ind = P(w).at("individual");
     const double profMult = trait_mult(w, c.team, "proficiency");
     if (padded) wk.fullPads++;
+    if (padded || s.level == "shells") practice_fights(w, c.team, inten, w.today < w.year.day_of("cutdown")); // #5 A5
     std::vector<double> wts;
     std::vector<Player*> pool;
     for (Player* p : c.people) {

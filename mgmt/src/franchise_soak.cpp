@@ -1,4 +1,6 @@
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/relations.h"
+#include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
@@ -885,6 +887,42 @@ void take_season_snapshot(World& w)
     s["nagging"] = Json{{"minorMod", w.minorModInjuries}, {"rolled", w.nagRolled}, {"extensions", w.nagExtensions}, {"aggravated", w.nagAggravated},
                         {"spellsPlayed", w.nagSpellsPlayed}, {"spellsRested", w.nagSpellsRested}, {"gamesPlayed", w.nagGamesPlayed}, {"gamesRested", w.nagGamesRested},
                         {"startPlayed", w.nagStartPlayed}, {"startRested", w.nagStartRested}, {"minorModSpells", w.minorModSpells}, {"longest", w.longestMinorModSpell}};
+    // #5 relationships: fights (running totals); notable ties per player, Hostile pairs per roster and in one social group,
+    // agents' ties with front offices (now)
+    {
+        Json rj = Json::object();
+        rj["fights"] = w.practiceFights;
+        rj["escalations"] = w.fightEscalations;
+        double good = 0, bad = 0, players = 0, hostile = 0, hostileGroup = 0;
+        for (const auto& t : w.L.teams)
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                ++players;
+                for (const auto& n : notable_ties(w, p->id)) {
+                    (n.score > 0 ? good : bad) += 1;
+                    if (n.score <= -50 && p->id < n.other)
+                        if (const Player* o = w.player(n.other); o && o->teamId == t.id) {
+                            ++hostile;
+                            const int g = group_of(w, t.id, p->id);
+                            hostileGroup += g >= 0 && g == group_of(w, t.id, o->id);
+                        }
+                }
+            }
+        double agentAbs = 0, agents = 0;
+        for (const auto& [k, tie] : w.ties)
+            if (!tie.reasons.empty() || tie.seeded) {
+                const auto bar = k.find('|');
+                if (w.player(k.substr(0, bar))) continue; // (player ties)
+                agentAbs += std::abs(tie.score);
+                ++agents;
+            }
+        rj["goodPerPlayer"] = players ? good / players : 0.0;
+        rj["badPerPlayer"] = players ? bad / players : 0.0;
+        rj["hostilePerRoster"] = hostile / std::max<std::size_t>(1, w.L.teams.size());
+        rj["hostileSameGroup"] = hostileGroup / std::max<std::size_t>(1, w.L.teams.size());
+        rj["agentAbs"] = agents ? agentAbs / agents : 0.0;
+        rj["teams"] = w.L.teams.size();
+        s["relations"] = rj;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1439,6 +1477,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             if (d("spellsPlayed") >= 5) add("nagging", "Extra games a nagging injury added when played on (mean)", d("extensions") / d("spellsPlayed"), 0.2, 3, 0, 6);
             if (d("rolled") >= 10) add("nagging", "Nagging injuries that turned into an aggravation (%)", 100.0 * d("aggravated") / d("rolled"), 0, 30, 0, 60);
             add("nagging", "Longest Minor / Moderate spell (his team's games, whole run)", B.value("longest", 0.0), 0, 12, 0, 20);
+        }
+        // #5 relationships over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("relations") && snaps.front()->contains("relations")) {
+            const Json& A = snaps.front()->at("relations");
+            const Json& B = snaps.back()->at("relations");
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            add("relations", "Practice fights per team a season", (B.value("fights", 0.0) - A.value("fights", 0.0)) / seasons / teams, 3, 6, 0, 15);
+            add("relations", "Escalated fights per team a season", (B.value("escalations", 0.0) - A.value("escalations", 0.0)) / seasons / teams, 0, 1, 0, 3);
+            add("relations", "Notable good ties per player", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("goodPerPlayer", 0.0) : 0.0; }), 1.5, 3);
+            add("relations", "Notable bad ties per player", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("badPerPlayer", 0.0) : 0.0; }), 0.3, 1);
+            add("relations", "Hostile pairs per roster", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("hostilePerRoster", 0.0) : 0.0; }), 0, 3, 0, 8);
+            add("relations", "Hostile pairs sharing a social group per roster", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("hostileSameGroup", 0.0) : 0.0; }), 0, 0.3, 0, 2);
+            add("relations", "Agents' ties with front offices, mean strength (0 = all Neutral)", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("agentAbs", 0.0) : 0.0; }), 0, 30, 0, 60);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {

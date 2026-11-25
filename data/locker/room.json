@@ -14,7 +14,7 @@
   // when those players are a minority) if the similarity reaches `minSimilarity`, else he is a loner.
   // Re-formed at the new league year and at the cut-down.
   "groups": { "maxGroups": 5, "minSimilarity": 2.5,
-              "similarity": { "side": 2.0, "age": 1.0, "college": 2.0, "tenure": 1.0, "personality": 1.0, "country": 2.0 },
+              "similarity": { "side": 2.0, "age": 1.0, "college": 2.0, "tenure": 1.0, "personality": 1.0, "country": 2.0, "friends": 2.0, "hostile": -10.0 },
               "countryMinorityShare": 0.15 },
   // A leader's mood pulls his group (S4): each week a group member gets the standing "leader" reason sized
   // pull x the leader's score / 10 (captains x captainBoost). Troublemakers (professionalism <= 7, ego >= 15,

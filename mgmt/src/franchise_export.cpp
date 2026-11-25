@@ -1,6 +1,7 @@
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/direction.h"
+#include "footballmgmt/relations.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -775,6 +776,65 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["teams"] = teams;
         j["playerColumns"] = OJson::array({"id", "level", "score", "coachLevel", "ratingDelta", "loafPct", "reasons"});
         j["reasonColumns"] = OJson::array({"kind", "sign", "coachEstimate", "trueSize", "date", "cause"});
+        // #5 relationships (player page: Relationships and With us; Team -> Locker room's ties; negotiation lines), for
+        // the sample team (yours when there is one): words only, your staff's read for ties between players
+        {
+            const std::string me = w.userTeam.empty() ? w.L.teams.front().id : w.userTeam;
+            const std::string dm = decision_maker(w, me);
+            OJson rel = OJson::object();
+            OJson players = OJson::array();
+            OJson pairs = OJson::array();
+            std::map<std::string, bool> starter;
+            for (const auto& [pk, slots] : w.teams.at(me).depth.chart)
+                if (pk == "base_off" || pk == "base_def")
+                    for (const auto& [sl, list] : slots)
+                        if (!list.empty()) starter[list.front()] = true;
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                OJson ties = OJson::array();
+                for (const auto& n : notable_ties(w, p->id)) {
+                    const Player* o = w.player(n.other);
+                    const bool mate = o && o->teamId == me;
+                    const std::string word = mate ? staff_tie_word(w, me, p->id, n.other) : n.word;
+                    ties.push_back({{"other", n.other}, {"word", word}, {"reasons", n.reasons}});
+                    if (mate && p->id < n.other)
+                        pairs.push_back({{"a", p->id}, {"b", n.other}, {"word", word}, {"bad", n.score < 0}, {"starters", starter.count(p->id) && starter.count(n.other)}});
+                }
+                OJson withUs = OJson::array();
+                for (const std::string& who : {dm, person_team(me)}) {
+                    const auto it = w.ties.find(p->id + "|" + who);
+                    if (it == w.ties.end()) continue;
+                    for (const auto& r : it->second.lasting) withUs.push_back(r.cause);
+                    break;
+                }
+                players.push_back({{"playerId", p->id}, {"ties", ties}, {"withUs", {{"word", tie_word(w, tie_score(w, p->id, dm))}, {"reasons", withUs}}}});
+            }
+            rel["team"] = me;
+            rel["players"] = players;
+            rel["pairs"] = pairs; // filters: "bad" (Bad ties only), "starters" (Starters only)
+            // negotiation lines for the free agents your staff list first (what matters to him)
+            OJson lines = OJson::object();
+            int shown = 0;
+            for (const auto& p : w.st.players) {
+                if (p.status != Status::FreeAgent || shown >= 60) continue;
+                OJson ls = OJson::array();
+                for (const auto& n : notable_ties(w, p.id)) {
+                    const Player* o = w.player(n.other);
+                    if (!o || o->teamId != me) continue;
+                    if (n.score <= -50) ls.push_back("Doesn't get on with " + o->name());
+                    else if (n.score >= 15) ls.push_back("Wants to play with " + o->name());
+                }
+                if (const auto it = w.ties.find(p.id + "|" + dm); it != w.ties.end())
+                    for (const auto& r : it->second.lasting)
+                        if (r.size < 0) ls.push_back("Remembers: " + r.cause);
+                if (!ls.empty()) { lines[p.id] = ls; ++shown; }
+            }
+            rel["negotiationLines"] = lines;
+            OJson fights = OJson::array();
+            for (const auto& t : w.log)
+                if ((t.kind == "practice_fight" || t.kind == "fight_leak") && t.teamId == me && t.day >= w.year.start) fights.push_back(OJson::array({iso_date(t.day), t.kind, t.detail}));
+            rel["fights"] = fights;
+            j["relationships"] = rel;
+        }
         files["franchise-locker.json"] = j;
     }
     // ---- franchise-club.json: approval, identity, rivalries, discipline, meetings (MG29)
@@ -1183,7 +1243,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             if (!gm.empty()) {
                 const double sc = agent_relation_score(w, a.id, gm);
                 OJson why = OJson::array();
-                if (auto it = w.agentRelations.find(a.id + "|" + gm); it != w.agentRelations.end())
+                if (auto it = w.ties.find(a.id + "|" + gm); it != w.ties.end())
                     for (const auto& [day, r] : it->second.reasons) why.push_back(OJson::array({iso_date(day), r}));
                 rel = {{"score", std::round(sc)}, {"word", relation_word(w, sc)}, {"reasons", why}};
             }

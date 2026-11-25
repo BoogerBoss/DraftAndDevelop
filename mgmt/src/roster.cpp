@@ -1,4 +1,5 @@
 #include "footballmgmt/roster.h"
+#include "footballmgmt/relations.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/roster_games.h"
 
@@ -125,6 +126,7 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     if (!p) return "unknown player " + id;
     if (p->status != Status::FreeAgent && p->status != Status::DraftProspect) return p->name() + " is not a free agent";
     if (p->status == Status::DraftProspect && kind != "draft" && kind != "udfa") return p->name() + " is still a draft prospect";
+    if (settlement_blocks(w, team, id)) return p->name() + " took an injury settlement from " + team + ": he can't be re-signed yet"; // #5 A4
     if (to == Status::PracticeSquad) return sign_to_practice_squad(w, team, id);
     if (to != Status::Roster) return "players are signed to the roster or the practice squad";
     // the offseason exemption covers one international player over the 90 (only while that slot is free)

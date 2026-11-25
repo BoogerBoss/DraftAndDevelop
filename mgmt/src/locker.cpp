@@ -1,4 +1,5 @@
 #include "footballmgmt/locker.h"
+#include "footballmgmt/relations.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,6 +53,10 @@ double similarity(const World& w, const Player& a, const Player& b, bool country
     if (d / std::max<std::size_t>(1, a.personality.size()) < 3.5) s += S.value("personality", 1.0);
     if (countryCounts && a.international && a.country == b.country) s += S.value("country", 2.0);
     if (bonded) s += 1.0;
+    // #5 A6: friends lean together, Hostile pairs apart (so the spread rule needs no change)
+    const double t = (tie_score(w, a.id, b.id) + tie_score(w, b.id, a.id)) / 2.0;
+    if (t >= 15) s += S.value("friends", 2.0);
+    else if (t <= -50) s += S.value("hostile", -6.0);
     return s;
 }
 
