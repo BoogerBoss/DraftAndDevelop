@@ -106,6 +106,12 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.jumping_reach = x.r("jumping_reach"); // #89 T2-16
     s.weight = x.kg();
     s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));
+    // #89 T3-32: and each juke on its own (a move reads its own; the average stays his elusiveness between moves)
+    s.spin = x.r("spin");
+    s.dead_leg = x.r("dead_leg");
+    s.jump_cut = x.r("jump_cut");
+    s.hurdle = x.r("hurdle");
+    s.stop_go = x.r("stop_and_go");
     s.break_tackle = x.r("break_tackle");
     s.trucking = x.r("trucking");
     s.leg_drive = x.r("trucking"); // #89 T2-25: the card's Leg drive (key "trucking") takes the churn reads too

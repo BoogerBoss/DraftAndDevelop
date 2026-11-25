@@ -135,6 +135,22 @@ void ContactSystem::start_move(CarrierMove m, int side)
     if (m == CarrierMove::Dive) dive_ticks_ = timing(m).windup + timing(m).active;
 }
 
+// #89 T3-32: the juke a situation calls for, and the card rating it reads: over a tackler going low (willingness
+// under kHurdleLow) the hurdle; one coming from the side or behind (not within kStopFront of straight ahead) the
+// stop-and-go, letting him overrun it; one in front, under kJumpCutSpeed m/s the jump cut, at speed the dead leg.
+constexpr int kHurdleLow = 30;
+constexpr Scalar kStopFront = Scalar(0.5), kJumpCutSpeed = Scalar(6);
+int ContactSystem::juke_rating(const Tackler* t) const
+{
+    const Body& c = w_.body(carrier_);
+    if (t) {
+        const Body& b = w_.body(t->id);
+        if (t->r.willingness < kHurdleLow) return cr_.hurdle_r();
+        if (dot(normalized_or(b.pos - c.pos, forward()), normalized_or(c.vel, forward())) < kStopFront) return cr_.stop_go_r();
+    }
+    return length(c.vel) < kJumpCutSpeed ? cr_.jump_cut_r() : cr_.dead_leg_r();
+}
+
 // ---------------------------------------------------------------------------------------------
 Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
 {
@@ -208,6 +224,7 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         }
     }
     first_input_ = false;
+    if (move_ == CarrierMove::Juke && move_tick_ == 0) juke_r_ = juke_rating(nearest); // #89 T3-32
 
     // Move force patterns, plus legs wrapped up.
     Scalar drive = 1, pad = 0, base = 1, traction = 1;
@@ -218,8 +235,9 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
             if (active) {
                 stick = normalized_or(perp(fwd) * static_cast<Scalar>(move_side_) + fwd * Scalar(0.35), fwd);
                 // (#34 step 3: x kCarrierSoft around 75 - was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness.)
-                drive = Scalar(2.35) + kCarrierSoft * (unit(cr_.elusiveness) - Scalar(0.75));
-                traction = Scalar(1.675) + kCarrierSoft * Scalar(0.5) * (unit(cr_.elusiveness) - Scalar(0.75));
+                // (#89 T3-32: the juke's own rating, juke_r_ - elusiveness when not sent.)
+                drive = Scalar(2.35) + kCarrierSoft * (unit(juke_r_) - Scalar(0.75));
+                traction = Scalar(1.675) + kCarrierSoft * Scalar(0.5) * (unit(juke_r_) - Scalar(0.75));
             }
             break;
         case CarrierMove::Spin:
@@ -357,9 +375,11 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     const Scalar closing = dot(d.vel - c.vel, -to_t);
     const bool controlled = length(d.vel) < Scalar(0.75) * d.params.sprint_speed || closing < 3;
     const Scalar T = unit(t.r.tackling);
-    const Scalar E = unit(cr_.elusiveness);
-    const Scalar S = unit(cr_.break_tackle);
     const bool active = move_active();
+    // #89 T3-32: every attempt is a situation - he's as elusive as the juke it calls for (juke_rating: the hurdle, the
+    // stop-and-go, the jump cut or the dead leg), or the spin while he's spinning. Unsent, each is elusiveness.
+    const Scalar E = unit(active && move_ == CarrierMove::Spin ? cr_.spin_r() : juke_rating(&t));
+    const Scalar S = unit(cr_.break_tackle);
 
     ++stats_.attempts;
     if (from_block) ++stats_.from_block;
@@ -588,7 +608,7 @@ void ContactSystem::after_step()
         for (Tackler& t : tacklers_) {
             if (t.link == kNoLink || !t.arm || t.spin_checked) continue;
             t.spin_checked = true;
-            const Scalar p_free = clamp(Scalar(0.3) + kCarrierSoft * Scalar(0.5) * (unit(cr_.elusiveness) - Scalar(0.75)) - kTacklerWeight * Scalar(0.5) * (unit(t.r.tackling) - Scalar(0.75)),
+            const Scalar p_free = clamp(Scalar(0.3) + kCarrierSoft * Scalar(0.5) * (unit(cr_.spin_r()) - Scalar(0.75)) - kTacklerWeight * Scalar(0.5) * (unit(t.r.tackling) - Scalar(0.75)),
                                         Scalar(0.05), Scalar(0.8));
             if (rng01() < p_free) {
                 w_.remove_link(t.link);

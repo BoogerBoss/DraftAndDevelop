@@ -491,7 +491,8 @@ void KickPlay::catch_or_land()
             return;
         }
         SkillRatings& rr = setup_.returner;
-        const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive};
+        const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
+                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});

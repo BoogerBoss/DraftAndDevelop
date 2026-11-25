@@ -1943,6 +1943,10 @@ std::vector<Row> rows()
     add("punt power", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.power += 20; });
     add("punt accuracy", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.accuracy += 20; });
     add("long snap (#89 T3-30)", "long snapper", "field goals missed", &G::fg_miss, -1, [](Team& t, bool) { t.long_snap = 95; }); // unsent plays as 75
+    // #89 T3-32: the jukes apart (unsent, elusiveness: start from it)
+    for (auto [name, f] : {std::pair<const char*, int SkillRatings::*>{"dead leg (#89 T3-32)", &SkillRatings::dead_leg}, {"stop and go", &SkillRatings::stop_go},
+                           {"jump cut", &SkillRatings::jump_cut}, {"spin", &SkillRatings::spin}})
+        add(name, "back", "yards a carry", &G::ypc, 1, [f = f](Team& t, bool) { t.receivers[4].*f = t.receivers[4].elusiveness + 20; });
     add("returns (#89 T3-31)", "returner", "net a punt (theirs)", &G::opp_punt_net, -1, [](Team& t, bool) { t.returner.returns = t.returner.returns_r() + 20; });
     add("vision, elusiveness", "kick returner", "kick return start", &G::kr_start, 1, [](Team& t, bool) {
         t.returner.vision += 20;

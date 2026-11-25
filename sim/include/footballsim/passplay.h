@@ -95,6 +95,8 @@ struct SkillRatings {
     // read hands and he judges the coverage perfectly, as before.
     int returns = -1;
     int returns_r() const { return returns < 0 ? hands : returns; }
+    // #89 tier 3 (32): the five jukes apart (CarrierRatings, contact.h); -1 = not supplied: elusiveness.
+    int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
     template <class F> void each_physical_split(F f)
     {
         for (int* v : {&stiff_arm, &leg_drive})
@@ -103,7 +105,7 @@ struct SkillRatings {
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
             if (*v >= 0) f(*v);
     }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }

@@ -2053,7 +2053,19 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   terms ("c") are back to full, c = 1 (#34 the back, Rob 2026-11-21: step 3's 0.4 flattened every
   carrier, returners too).
 - **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
-  2% and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added:
+  2% and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The jukes apart** (#89
+  T3-32): "elusiveness" in every attempt is the juke the situation calls for, or the spin while he's spinning:
+  - a tackler going low (his willingness under 30): **hurdle**;
+  - one from the side or behind (more than 60 degrees off the carrier's heading): **stop and go**, letting him
+    overrun it;
+  - one in front, the carrier under 6 m/s: **jump cut**; at speed: **dead leg**.
+
+  Unsent, each is elusiveness (as before). Management still sends elusiveness as the five's average, read for a
+  kick returner's danger and the back's quality. Measured (test, 40 reps a run a coverage, an elusive back: seeks
+  contact 20), yards a carry at 40 / 99: all the jukes 4.41 / 4.76, dead leg 4.50 / 4.63, stop and go 4.42 / 4.66,
+  spin 4.48 / 4.50, jump cut 4.47 / 4.44. The jump cut moves nothing: a tackler near the line arrives under control
+  and the miss chance sits at its 2% floor, so how elusive the carrier is doesn't show. Its natural home is the cut in
+  the hole, with the movement ratings (#89 13-15).
 
   | Situation | Added to the miss chance |
   |---|---|
@@ -2090,9 +2102,10 @@ linemen in every front; *strength* is the tight end's side (the left with none).
     (leg drive - 0.75)) (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle). The truck move: drive 1.2 + 0.3 x leg
     drive, base 1.2 + 0.4 x leg drive.
   - **Juke:** drive 2.35 + c x (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness -
-    0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness).
+    0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness). Elusiveness here is the juke its
+    situation calls for as it starts (#89 T3-32, above).
     Each tackler wrapped on him cuts his base to 72%.
-  - **Spin out of an arm tackle:** chance 0.3 + c x 0.5 x (elusiveness - 0.75) - k x 0.5 x (tackling -
+  - **Spin out of an arm tackle:** chance 0.3 + c x 0.5 x (spin - 0.75) - k x 0.5 x (tackling -
     0.75), between 5% and 80%.
   - **Stiff-arm:** shoves tacklers in front within 1.6 m, with 900 + 900 x stiff arm N.
   - **The power moves apart** (#89 T2-25): **break tackle** keeps the wrap chance and the grips (it breaks the
@@ -3445,7 +3458,7 @@ not on its own.
 | 30 | Break tackle | Breaking through off-centre and arm tackles | Read in 18: the wrap chance and the grips (#89 T2-25) |
 | 31 | Leg drive | Falls forward, pushes the pile | Read in 18: the pile, the truck move, legs through contact (#89 T2-25) |
 | 32 | Stiff arm | The stiff-arm move | Read in 18: the shove and its miss and wrap help (#89 T2-25) |
-| 33-37 | Spin, dead leg, jump cut, hurdle, stop and go | Each its own move | Blended into one elusiveness, read in 18 and 24. Each alone: not wired yet (#89 T3-32) |
+| 33-37 | Spin, dead leg, jump cut, hurdle, stop and go | Each its own move | Read in 18 by situation (#89 T3-32): the spin while spinning; a tackler going low the hurdle, from the side or behind stop and go, in front the jump cut (slow) or dead leg (at speed). Their average is still elusiveness (24, the back's quality). The jump cut moves nothing yet (18) |
 | 38 | Catching | Hands | Read in 15 |
 | 39 | Catch in traffic | Every non-spectacular catch with a hit coming | Read in 15: the contested catch and the swipe (#89 T2-17) |
 | 40 | Spectacular catch | Acrobatic and off-target catches | Read in 15: the placement and adjust costs (#89 T2-17) |

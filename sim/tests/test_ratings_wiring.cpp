@@ -1136,3 +1136,51 @@ TEST_CASE("#89 T3-31: returns: a poor returner muffs more and misjudges the fair
     CHECK(lo[1] > hi[1] + 0.05); // the poor judge fair-catches punts he could have returned
     CHECK(hi[1] == doctest::Approx(un[1]).epsilon(0.15));
 }
+
+TEST_CASE("#89 T3-32: jukes: unsupplied every move reads elusiveness; supplied at it, nothing changes")
+{
+    CarrierRatings c;
+    CHECK(c.spin_r() == c.elusiveness);
+    CHECK(c.dead_leg_r() == c.elusiveness);
+    for (Coverage cv : {Coverage::Cover1, Coverage::Cover3})
+        for (int play : {0, 3, 7})
+            for (int i = 0; i < 10; ++i) {
+                PassSetup a = setup(play, cv, 360000 + std::uint64_t(i) * 17 + std::uint64_t(play));
+                if (i % 2 == 0) a.run = i % int(run_book().size());
+                PassSetup b = a;
+                for (SkillRatings& k : b.receivers) k.spin = k.dead_leg = k.jump_cut = k.hurdle = k.stop_go = k.elusiveness;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T3-32: jukes: each move reads its own rating")
+{
+    auto at = [](int spin, int dl, int jc, int sg) {
+        return carries(40, 370000, [=](PassSetup& s) {
+            SkillRatings& b = s.receivers[4];
+            b.spin = spin;
+            b.dead_leg = dl;
+            b.jump_cut = jc;
+            b.stop_go = sg;
+            b.hurdle = 75;
+            b.seeks_contact = 20; // an elusive runner: more jukes and spins to read
+        });
+    };
+    const double base = at(75, 75, 75, 75);
+    const double all_lo = at(40, 40, 40, 40), all_hi = at(99, 99, 99, 99);
+    const double jc_lo = at(75, 75, 40, 75), jc_hi = at(75, 75, 99, 75);
+    const double dl_lo = at(75, 40, 75, 75), dl_hi = at(75, 99, 75, 75);
+    const double sp_lo = at(40, 75, 75, 75), sp_hi = at(99, 75, 75, 75);
+    const double sg_lo = at(75, 75, 75, 40), sg_hi = at(75, 75, 75, 99);
+    MESSAGE("yards a carry (base " << base << "): all four 40 / 99 " << all_lo << " / " << all_hi << "; jump cut " << jc_lo << " / " << jc_hi
+                                   << "; dead leg " << dl_lo << " / " << dl_hi << "; spin " << sp_lo << " / " << sp_hi << "; stop-and-go " << sg_lo << " / " << sg_hi);
+    CHECK(all_hi > all_lo + 0.2);
+    CHECK(dl_hi > dl_lo + 0.07);
+    CHECK(sg_hi > sg_lo + 0.12);
+    // (The jump cut and the spin move little: a tackler near the line arrives under control and the miss odds sit at
+    // their floor, and the AI spins seldom. Rulebook 18.)
+}
+
+

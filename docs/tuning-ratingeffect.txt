@@ -91,7 +91,11 @@ kick accuracy                      kicker        field goals missed            0
 punt power                         punter        net a punt                   40.728   41.341   +0.613    6.2   +0.34   2.0  moves
 punt accuracy                      punter        net a punt                   40.728   40.813   +0.085    0.8   -0.02  -0.1  FAIL: moves nothing
 long snap (#89 T3-30)              long snapper  field goals missed            0.279    0.259   -0.019    2.6   -0.39  -2.0  moves
+dead leg (#89 T3-32)               back          yards a carry                 4.033    4.102   +0.069    5.7   -0.14  -1.0  moves
+stop and go                        back          yards a carry                 4.033    4.097   +0.064    5.7   +0.06   0.5  moves
+jump cut                           back          yards a carry                 4.033    4.038   +0.005    0.5   -0.09  -0.7  FAIL: moves nothing
+spin                               back          yards a carry                 4.033    4.044   +0.010    2.8   +0.04   0.9  moves
 returns (#89 T3-31)                returner      net a punt (theirs)          40.752   40.848   +0.095   -0.8   +0.06   0.3  FAIL: moves nothing
 vision, elusiveness                kick returner kick return start            28.457   29.208   +0.752    9.7   -0.08  -0.5  moves
 
-36 of 86 rows move their measure; 50 fail. (1928 s)
+39 of 90 rows move their measure; 51 fail. (2066 s)

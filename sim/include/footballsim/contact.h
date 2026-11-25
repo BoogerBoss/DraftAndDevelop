@@ -25,6 +25,14 @@ struct CarrierRatings {
     int stiff_r() const { return stiff_arm < 0 ? break_tackle : stiff_arm; }
     int churn_r() const { return leg_drive < 0 ? break_tackle : leg_drive; } // the reads break tackle had
     int pile_r() const { return leg_drive < 0 ? trucking : leg_drive; }      // the reads trucking had
+    // #89 T3-32: the five jukes apart (the card's; elusiveness is their average). A move reads its own: the spin the
+    // spin; a juke the one its situation calls for (ContactSystem::juke_rating). -1 = not supplied: elusiveness.
+    int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
+    int spin_r() const { return spin < 0 ? elusiveness : spin; }
+    int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
+    int jump_cut_r() const { return jump_cut < 0 ? elusiveness : jump_cut; }
+    int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
+    int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }
 };
 
 struct TacklerRatings {
@@ -135,6 +143,7 @@ private:
     };
 
     void start_move(CarrierMove m, int side);
+    int juke_rating(const Tackler* t) const; // #89 T3-32
     void attempt(Tackler& t, bool from_block = false);
     Vec2 seen_carrier(int lag) const;
     Vec2 forward() const;
@@ -150,6 +159,7 @@ private:
     CarrierMove move_ = CarrierMove::None;
     int move_tick_ = 0;
     int move_side_ = 1;
+    int juke_r_ = 75; // the juke under way reads this rating (#89 T3-32)
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
     int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped
