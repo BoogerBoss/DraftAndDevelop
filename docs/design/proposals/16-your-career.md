@@ -135,6 +135,23 @@ policy (2026-11-25), so the line is removed from #13.
 10. **R11, your background** as a label only, starting Unproven either way? _Recommend: yes._
 11. **Difficulty leaves the job market alone** (only owner patience changes how fast you're fired)? _Recommend: yes._
 
+### Rob's answers (2026-11-25)
+- **Q1 the core, Q2 the guarantee, Q4 warning before firing, Q5 review timing, Q10 background as a label, Q11
+  difficulty:** yes.
+- **Q3 your contract: add money.** "It won't matter anywhere but sometimes it's nice to see the number go up." You get
+  a **salary**:
+  - set in each offer by your reputation and the market;
+  - raised at extensions;
+  - shown on your page, your contract line, the résumé (per job) and as **career earnings**.
+
+  It changes nothing: it isn't in the club's finances or budgets, and owners don't weigh it in hiring. This overrides
+  §1's "no salary".
+- **Q7: tags no longer touch credibility.** Since #40 (2026-11-21), trade tags are only messages to other GMs. So the
+  30-day tag clean slate is dropped, along with the consistency item about exceptions to 03 R2 (that part). **Still
+  open:** inherited promises at half credibility in your first season.
+- **Q8 yes,** but front-office trees (R8) need more detail. Rob asked; it's explained in chat and pending.
+- **Q6 (why?) and Q9 (more detail):** explained in chat, pending.
+
 ## What exists today
 
 **Designed (docs):**
