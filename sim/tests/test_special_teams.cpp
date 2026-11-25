@@ -137,7 +137,7 @@ TEST_CASE("the special teams coordinator: a strong one's returns go further than
 TEST_CASE("fakes and return fouls happen, rarely")
 {
     int fakes = 0, made = 0, fouls = 0;
-    for (int g = 0; g < 200; ++g) {
+    for (int g = 0; g < 400; ++g) {
         GameSetup gs;
         gs.seed = 92000 + std::uint64_t(g);
         Game game(gs);
@@ -148,10 +148,10 @@ TEST_CASE("fakes and return fouls happen, rarely")
             fouls += game.stats()[std::size_t(t)].st_fouls;
         }
     }
-    MESSAGE("200 games: fakes " << fakes << " (" << made << " made), return fouls " << fouls);
+    MESSAGE("400 games: fakes " << fakes << " (" << made << " made), return fouls " << fouls);
     CHECK(fakes > 0);
-    CHECK(fakes < 40); // well under one a team-game
+    CHECK(fakes < 80); // well under one a team-game
     CHECK(made > 0);
     CHECK(fouls > 0);
-    CHECK(fouls < 200);
+    CHECK(fouls < 400);
 }

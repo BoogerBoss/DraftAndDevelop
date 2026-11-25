@@ -49,10 +49,13 @@ void take(SkillRatings& r, int d)
         *v = lower(*v, d);
     r.each_technical_split([&](int& v) { v = lower(v, d); });
     r.each_mental_split([&](int& v) { v = lower(v, d); });
+    r.each_physical_split([&](int& v) { v = lower(v, d); });
 }
 void take(LinemanRatings& r, int d)
 {
     for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
+    r.each_mental_split([&](int& v) { v = lower(v, d); });
+    r.each_run_split([&](int& v) { v = lower(v, d); });
 }
 void take(QbRatings& r, int d)
 {
@@ -67,7 +70,11 @@ void lapse(SkillRatings& r, int d, int hands)
     r.play_recognition = lower(r.play_recognition, d);
     r.hands = lower(r.hands, hands);
 }
-void lapse(LinemanRatings& r, int d, int) { r.anticipation = lower(r.anticipation, d); }
+void lapse(LinemanRatings& r, int d, int)
+{
+    r.anticipation = lower(r.anticipation, d);
+    r.each_mental_split([&](int& v) { v = lower(v, d); });
+}
 void lapse(QbRatings& r, int d, int)
 {
     r.each_mental([&](int& v) { v = lower(v, d); });
@@ -311,6 +318,29 @@ int Game::stamina_of(int t, int p) const
     }
 }
 
+// #89 C: energy back between plays reads recovery (stamina until supplied).
+int Game::recovery_of(int t, int p) const
+{
+    const Team& tm = day_[std::size_t(t)];
+    if (p == kPersonQB) return tm.qb.recovery_r();
+    if (p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].recovery_r();
+    if (p < kPersonRush) return tm.line[std::size_t(p - kPersonLine)].recovery_r();
+    if (p < kPersonDefender) return tm.rush[std::size_t(p - kPersonRush)].recovery_r();
+    if (p < kPersonBacker) return tm.defenders[std::size_t(p - kPersonDefender)].recovery_r();
+    if (p < kPersonBenchRB) return tm.backers[std::size_t(p - kPersonBacker)].recovery_r();
+    switch (p) {
+    case kPersonBenchRB: return tm.bench.rb.recovery_r();
+    case kPersonBenchWR: return tm.bench.wr.recovery_r();
+    case kPersonBenchEdge: return tm.bench.edge.recovery_r();
+    case kPersonBenchDT: return tm.bench.tackle.recovery_r();
+    case kPersonBenchDB: return tm.bench.db.recovery_r();
+    case kPersonBenchOL: return tm.bench.ol.recovery_r();
+    case kPersonTE: return tm.tight_end.recovery_r();
+    case kPersonRET: return tm.returner.recovery_r();
+    default: return p >= kPersonST0 && p < kPeople ? tm.st_core[std::size_t(p - kPersonST0)].recovery_r() : tm.bench.lb.recovery_r();
+    }
+}
+
 // Who plays this snap, and their ratings at their energy. Each backup takes at most one slot: the
 // tiredest starter in his group who's below Rules::energy.out_at (or already out) if the backup is
 // 10 fresher - the starter then stays out until he's back to back_at - else the starter furthest over
@@ -471,7 +501,7 @@ void Game::energy_play(const PassReport& rep, bool hurry)
         for (int p = 0; p < kPeople; ++p) {
             PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
             const Scalar amount = on[std::size_t(t)][std::size_t(p)] ? (hurry ? er.hurry_recovery : er.field_recovery) : er.bench_recovery;
-            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), pl.workload, er));
+            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), recovery_of(t, p), pl.workload, er));
         }
 }
 
@@ -526,6 +556,68 @@ void Game::style_play(const PassReport& rep)
     if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
 }
 
+// Per-player stats: the play's lines, credited where the team's stats are (apply, after a flag that wipes it out), so
+// they add up to the team's totals. The QB: attempts, completions, yards and touchdowns, interceptions, sacks; the
+// carrier (the QB on a scramble, keep or sneak, else the back): rushing; the target: receiving; the defence: the
+// tackle and the assist, the sack, the pressure, the breakup, the pick, missed tackles and forced fumbles.
+void Game::credit_players(const PassReport& rep, int g)
+{
+    const int o = lineup_offense_, d = 1 - o;
+    auto& off = line_[std::size_t(o)];
+    auto& def = line_[std::size_t(d)];
+    // A defender's slot (0-6) or a rusher (7-10) to his person.
+    auto dp = [&](int who) { return who < 7 ? def_person(rep, who) : def_lineup_.rush[std::size_t(who - 7)]; };
+    StatLine& qb = off[std::size_t(off_lineup_.qb)];
+    const bool lost = rep.fumbled && rep.defense_recovered;
+    switch (rep.outcome) {
+    case PassOutcome::Sack:
+        ++qb.sacked;
+        qb.sack_yards += -g;
+        if (rep.sacked_by >= 0) ++def[std::size_t(rep.sacked_by < 4 ? def_lineup_.rush[std::size_t(rep.sacked_by)] : def_person(rep, rep.sacked_by - 4))].sacks;
+        if (lost) ++qb.fumbles_lost;
+        break;
+    case PassOutcome::Run: {
+        StatLine& c = off[std::size_t(rep.scramble || rep.qb_keep || rep.sneak ? off_lineup_.qb : off_lineup_.rec[4])];
+        ++c.rush_att;
+        c.rush_yards += g;
+        c.rush_td += rep.touchdown;
+        c.fumbles_lost += lost;
+        break;
+    }
+    case PassOutcome::Complete:
+    case PassOutcome::Incomplete:
+    case PassOutcome::Interception: {
+        ++qb.pass_att;
+        if (rep.outcome == PassOutcome::Interception) ++qb.ints_thrown;
+        if (rep.target >= 0 && rep.target < 5 && !rep.thrown_away) {
+            StatLine& r = off[std::size_t(off_lineup_.rec[std::size_t(rep.target)])];
+            ++r.targets;
+            if (rep.outcome == PassOutcome::Complete) {
+                ++r.receptions;
+                r.rec_yards += g;
+                r.rec_td += rep.touchdown;
+                r.fumbles_lost += lost;
+            }
+        }
+        if (rep.outcome == PassOutcome::Complete) {
+            ++qb.completions;
+            qb.pass_yards += g;
+            qb.pass_td += rep.touchdown;
+        }
+        if (rep.outcome == PassOutcome::Interception && rep.intercepted_by >= 0) ++def[std::size_t(dp(rep.intercepted_by))].interceptions;
+        break;
+    }
+    default: break;
+    }
+    if (rep.tackle_by >= 0) ++def[std::size_t(dp(rep.tackle_by))].tackles;
+    if (rep.assist_by >= 0) ++def[std::size_t(dp(rep.assist_by))].assists;
+    if (rep.pbu_by >= 0) ++def[std::size_t(dp(rep.pbu_by))].pass_breakups;
+    if (rep.pressured && rep.pressure_by >= 0)
+        ++def[std::size_t(rep.pressure_by < 4 ? def_lineup_.rush[std::size_t(rep.pressure_by)] : def_person(rep, rep.pressure_by - 4))].pressures;
+    for (int k = 0; k < 7; ++k) def[std::size_t(def_person(rep, k))].missed_tackles += rep.def_missed[std::size_t(k)];
+    if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
+}
+
 void Game::count_snaps(const PassReport& rep)
 {
     const int o = lineup_offense_, d = 1 - o;
@@ -533,6 +625,7 @@ void Game::count_snaps(const PassReport& rep)
         PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
         ++pl.snaps;
         ++pl.role_snaps[std::size_t(rep.roles[std::size_t(slot)])];
+        ++line_[std::size_t(t)][std::size_t(p)].snaps; // (per-player stats)
     };
     add(o, off_lineup_.qb, 0);
     for (int i = 0; i < 5; ++i) add(o, off_lineup_.rec[std::size_t(i)], 1 + i);
@@ -556,7 +649,7 @@ void Game::energy_rest(Scalar amount)
     for (int t = 0; t < 2; ++t)
         for (int p = 0; p < kPeople; ++p) {
             PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
-            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), pl.workload, er));
+            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), recovery_of(t, p), pl.workload, er));
         }
 }
 
@@ -947,6 +1040,53 @@ void Game::st_after_kick()
     ++stats_[std::size_t(rcv)].st_snaps;
 }
 
+int fg_band(int distance)
+{
+    return distance < 20 ? 0 : distance < 30 ? 1 : distance < 40 ? 2 : distance < 50 ? 3 : 4;
+}
+
+// Per-player stats: a field goal or extra point on the kicker's line.
+void Game::credit_field_goal(int team, const FieldGoalResult& fg, int distance, bool extra_point)
+{
+    StatLine& k = spec_line_[std::size_t(team)][0];
+    if (extra_point) {
+        ++k.xp_att;
+        k.xp_made += fg.good;
+        return;
+    }
+    const int b = fg_band(distance);
+    ++k.fg_att;
+    ++k.fg_att_by[std::size_t(b)];
+    if (fg.good) {
+        ++k.fg_made;
+        ++k.fg_made_by[std::size_t(b)];
+        k.fg_long = std::max(k.fg_long, distance);
+    }
+}
+
+// Per-player stats: a kickoff or punt the returner fielded and ran back (or fair-caught), on his line.
+void Game::credit_return(int receiving, const KickReport& kr, bool punt)
+{
+    const int who = st_returner_ >= 0 && st_returner_ < kPeople ? st_returner_ : int(kPersonRET);
+    StatLine& l = line_[std::size_t(receiving)][std::size_t(who)];
+    if (kr.result == KickResult::FairCatch) {
+        ++l.fair_catches;
+        return;
+    }
+    if (kr.result != KickResult::Returned && kr.result != KickResult::ReturnTD) return;
+    const bool td = kr.result == KickResult::ReturnTD;
+    const int yd = to_int(kr.return_yards);
+    if (punt) {
+        ++l.punt_ret;
+        l.punt_ret_yards += yd;
+        l.punt_ret_td += td;
+    } else {
+        ++l.kick_ret;
+        l.kick_ret_yards += yd;
+        l.kick_ret_td += td;
+    }
+}
+
 void Game::record_field_goal(const FieldGoalResult& fg, Scalar distance, Scalar hash, bool extra_point)
 {
     energy_rest(setup_.rules.energy.bench_recovery);
@@ -1001,6 +1141,7 @@ void Game::kickoff(int receiving)
     record_kick(ks, kicking);
     const KickReport kr = KickPlay(ks).run();
     st_after_kick();
+    credit_return(receiving, kr, false);
     kicks_.back().result = kr.result;
     kicks_.back().spot = kr.spot;
     int start = std::clamp(to_int(kr.spot), 1, 99);
@@ -1076,8 +1217,9 @@ void Game::try_after_touchdown()
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
         const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
-        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_);
+        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
         record_field_goal(xp, Scalar(33), xp_hash, true);
+        credit_field_goal(o, xp, 33, true);
         (void)r.extra_point_make;
         if (xp.good) {
             state_.score[std::size_t(o)] += r.extra_point_points;
@@ -1240,8 +1382,10 @@ bool Game::fourth_down_kick()
         stats_[std::size_t(o)].fg_att++;
         ++stats_[std::size_t(o)].plays;
         const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_);
+        const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
+        if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
         record_field_goal(fg, fg_dist, hash, false);
+        credit_field_goal(o, fg, to_int(fg_dist), false);
         if (fg.good) {
             state_.score[std::size_t(o)] += r.field_goal_points;
             stats_[std::size_t(o)].fg_made++;
@@ -1286,11 +1430,14 @@ void Game::punt()
         st_units(ks, o); // the units from the depth charts (backlog #48)
         ks.punt_touchback = static_cast<Scalar>(r.punt_touchback);
         ks.punt_block_rate = r.punt_blocked;
+        ks.long_snap = kt.long_snap;
         record_kick(ks, o);
         const KickReport kr = KickPlay(ks).run();
         st_after_kick();
+        credit_return(d, kr, true);
         kicks_.back().result = kr.result;
         kicks_.back().spot = kr.spot;
+        if (kr.bad_snap) note(kick + " BAD SNAP on the punt");
         // Style stats (#74): a punt the returner fielded or fair-caught.
         if (kr.result == KickResult::FairCatch || kr.result == KickResult::Returned || kr.result == KickResult::ReturnTD || kr.result == KickResult::MuffLost) {
             StyleLine& rs = style_[std::size_t(d)][std::size_t(st_returner_ >= 0 ? st_returner_ : int(kPersonRET))];
@@ -1299,6 +1446,16 @@ void Game::punt()
         }
         int spot = std::clamp(to_int(kr.spot), 1, 99);
         if (kr.result == KickResult::Returned) spot = st_return_foul(d, spot);
+        // Per-player stats: the punter's line (net as the team's punt_net_sum, below).
+        StatLine& pl = spec_line_[std::size_t(o)][1];
+        ++pl.punts;
+        const int gross = kr.result == KickResult::Blocked ? 0 : to_int(kr.gross);
+        pl.punt_yards += gross;
+        pl.punt_long = std::max(pl.punt_long, gross);
+        pl.punts_blocked += kr.result == KickResult::Blocked;
+        pl.punt_touchbacks += kr.result == KickResult::Touchback;
+        pl.punts_in20 += kr.result != KickResult::ReturnTD && kr.result != KickResult::MuffLost && kr.result != KickResult::Touchback && spot < 20;
+        pl.punt_net += kr.result == KickResult::ReturnTD ? los - 100 : (100 - spot) - los;
         if (kr.result == KickResult::ReturnTD) {
             note(kick + " punt, " + recv + " return it for a TOUCHDOWN");
             stats_[std::size_t(o)].punt_net_sum += los - 100;
@@ -1340,6 +1497,8 @@ PassSetup Game::setup_for_next()
             ++stats_[std::size_t(o)].plays;
             ++stats_[std::size_t(o)].rush_att;
             stats_[std::size_t(o)].rush_yards -= 1;
+            ++line_[std::size_t(o)][kPersonQB].rush_att; // (the QB's kneel is a carry for -1, as in the NFL's books)
+            --line_[std::size_t(o)][kPersonQB].rush_yards;
             note(setup_.teams[std::size_t(o)].name + " kneel");
             state_.yardline = std::max(1, state_.yardline - 1);
             ++state_.down;
@@ -1878,6 +2037,7 @@ void Game::apply(const PassReport& rep)
     const int g = to_int(rep.yards);
     char buf[160];
     if ((rep.off_foul != Foul::None || rep.def_foul != Foul::None) && live_foul(rep, elapsed)) return;
+    credit_players(rep, g);
 
     // Turnovers first.
     if (rep.outcome == PassOutcome::Interception) {
@@ -2065,8 +2225,8 @@ bool Game::presnap_foul()
     if (!r.penalties) return false;
     const int o = state_.offense, d = 1 - o;
     Scalar ol = 0, dl = 0;
-    for (const LinemanRatings& l : setup_.teams[std::size_t(o)].line) ol += foul_proneness(l.discipline) / 5;
-    for (const LinemanRatings& l : setup_.teams[std::size_t(d)].rush) dl += foul_proneness(l.discipline) / 4;
+    for (const LinemanRatings& l : setup_.teams[std::size_t(o)].line) ol += foul_proneness(l.penalties) / 5;
+    for (const LinemanRatings& l : setup_.teams[std::size_t(d)].rush) dl += foul_proneness(l.penalties) / 4;
     // Influence (section 28): x (1 - influence_fouls x edge) for each side.
     auto inf_k = [&](int t, bool off_side) {
         const CoachingContext& c = setup_.teams[std::size_t(t)].coaching;
@@ -2160,7 +2320,8 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     const Scalar before = state_.clock;
     state_.clock -= elapsed;
     stats_[std::size_t(o)].possession_time += min(elapsed, before);
-    const bool warning_quarter = (state_.quarter == 2 || state_.quarter == 4) && r.two_minute_warning > 0;
+    const bool warning_quarter = (state_.quarter == 2 || state_.quarter == 4 || (setup_.playoff && state_.quarter >= 6 && state_.quarter % 2 == 0)) &&
+                                 r.two_minute_warning > 0; // (a playoff overtime: the second period of each pair)
     if (state_.clock <= 0) {
         advance_quarter();
         return;
@@ -2211,7 +2372,23 @@ void Game::advance_quarter()
     const Rules& r = setup_.rules;
     state_.clock_running = false;
     const int ended = state_.quarter;
-    if (ended >= 5) { // end of overtime: a tie
+    if (ended >= 5) {
+        // A playoff game goes on (Rules::playoff_overtime_seconds) until someone wins; otherwise a tie.
+        if (setup_.playoff && state_.score[0] == state_.score[1]) {
+            state_.quarter = ended + 1;
+            state_.clock = r.playoff_overtime_seconds;
+            state_.warned = false;
+            if (ended % 2 == 0) { // the end of a pair (OT2, OT4, ...): timeouts back, a coin toss and a kickoff
+                state_.timeouts = {3, 3};
+                energy_rest(r.energy.quarter_recovery);
+                note("End of overtime period " + std::to_string(ended - 4) + ", still tied");
+                kickoff(static_cast<int>(rng_.next_below(2)));
+            } else {
+                energy_rest(r.energy.quarter_recovery);
+                note("End of overtime period " + std::to_string(ended - 4) + ", still tied");
+            }
+            return;
+        }
         state_.clock = 0;
         state_.over = true;
         note("End of overtime");
@@ -2226,8 +2403,8 @@ void Game::advance_quarter()
         }
         // Overtime: one period, coin toss, both teams get the ball.
         state_.quarter = 5;
-        state_.clock = r.overtime_seconds;
-        state_.timeouts = {2, 2};
+        state_.clock = setup_.playoff ? r.playoff_overtime_seconds : r.overtime_seconds;
+        state_.timeouts = setup_.playoff ? std::array<int, 2>{3, 3} : std::array<int, 2>{2, 2};
         state_.warned = false;
         ot_possessed_ = {false, false};
         energy_rest(r.energy.quarter_recovery);

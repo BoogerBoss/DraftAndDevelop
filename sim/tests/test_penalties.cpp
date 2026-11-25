@@ -22,9 +22,9 @@ Totals play_games(int n, int line_discipline, int defender_discipline, bool pena
         gs.seed = 5000 + std::uint64_t(g) * 31;
         gs.rules.penalties = penalties;
         for (Team& team : gs.teams) {
-            for (LinemanRatings& l : team.line) l.discipline = line_discipline;
-            for (LinemanRatings& l : team.rush) l.discipline = line_discipline;
-            for (SkillRatings& d : team.defenders) d.discipline = defender_discipline;
+            for (LinemanRatings& l : team.line) l.penalties = line_discipline;
+            for (LinemanRatings& l : team.rush) l.penalties = line_discipline;
+            for (SkillRatings& d : team.defenders) d.penalties = defender_discipline;
         }
         Game game(gs);
         game.play_all();

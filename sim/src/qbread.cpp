@@ -83,14 +83,14 @@ constexpr Scalar kAwayNear = Scalar(3.5); // yd: ...a free rusher this close
 Scalar PassPlay::receiver_quality(int i) const
 {
     const SkillRatings& r = setup_.receivers[std::size_t(i)];
-    return (unit(r.route_running) + unit(r.release) + unit(r.speed) + unit(r.hands) + unit(r.ball_skills)) / 5;
+    return (unit(r.routes_avg_r()) + unit(r.release) + unit(r.speed) + unit(r.hands) + unit(r.ball_skills)) / 5;
 }
 
 // ... and a cover man: man coverage, press, speed, anticipation and ball skills.
 Scalar PassPlay::corner_quality(int d) const
 {
     const SkillRatings& r = setup_.defenders[std::size_t(d)];
-    return (unit(r.man_coverage) + unit(r.press) + unit(r.speed) + unit(r.anticipation) + unit(r.ball_skills)) / 5;
+    return (unit(r.man_coverage) + unit(r.press) + unit(r.speed) + unit(r.anticipation) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 5;
 }
 
 // Slot (relative to the read's side) -> receiver index.

@@ -18,6 +18,21 @@ struct CarrierRatings {
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
     int seeks_contact = 50; // tendency (#74): lowers the shoulder, fights for yards <-> avoids the hit (jukes, steps out)
+    // #89 T2-25: the three power moves apart. -1 = not supplied: as before (the stiff arm and the legs churning
+    // through contact read break tackle; the pile, trucking).
+    int stiff_arm = -1; // the stiff-arm move: the shove, and how much it keeps tacklers off him
+    int leg_drive = -1; // the card's leg drive (was trucking): the truck move, legs churning through contact, the pile
+    int stiff_r() const { return stiff_arm < 0 ? break_tackle : stiff_arm; }
+    int churn_r() const { return leg_drive < 0 ? break_tackle : leg_drive; } // the reads break tackle had
+    int pile_r() const { return leg_drive < 0 ? trucking : leg_drive; }      // the reads trucking had
+    // #89 T3-32: the five jukes apart (the card's; elusiveness is their average). A move reads its own: the spin the
+    // spin; a juke the one its situation calls for (ContactSystem::juke_rating). -1 = not supplied: elusiveness.
+    int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
+    int spin_r() const { return spin < 0 ? elusiveness : spin; }
+    int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
+    int jump_cut_r() const { return jump_cut < 0 ? elusiveness : jump_cut; }
+    int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
+    int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }
 };
 
 struct TacklerRatings {
@@ -49,6 +64,9 @@ struct ContactStats {
     bool fumbled = false;
     std::array<BodyId, 8> missed_by{}; // the first eight misses: who whiffed (#74 style stats)
     BodyId fumble_by = kNoBody;        // the tackler whose hit forced the fumble (none on a reach)
+    // Who brought him down (per-player stats): the first two still holding him as he went down (the tackle and an
+    // assist), else the last man to get hands on him. kNoBody: nobody (out of bounds, a touchdown, a slide).
+    BodyId tackle_by = kNoBody, assist_by = kNoBody, last_grip = kNoBody;
     bool defense_recovered = false;
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
     Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt
@@ -128,6 +146,7 @@ private:
     };
 
     void start_move(CarrierMove m, int side);
+    int juke_rating(const Tackler* t) const; // #89 T3-32
     void attempt(Tackler& t, bool from_block = false);
     Vec2 seen_carrier(int lag) const;
     Vec2 forward() const;
@@ -143,6 +162,7 @@ private:
     CarrierMove move_ = CarrierMove::None;
     int move_tick_ = 0;
     int move_side_ = 1;
+    int juke_r_ = 75; // the juke under way reads this rating (#89 T3-32)
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
     int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped

@@ -22,12 +22,47 @@ struct LinemanRatings {
     int speed = 70;         // -> top speed
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
-    int discipline = 70;    // blocker: resists holding when beaten
+    int penalties = 70;    // blocker: resists holding when beaten (penalty proneness reversed; #89 G: was "discipline")
     int anchor = 75;        // sits down when driven back: a pass blocker's hold on a bull rush, a defender's on a run block
                             // (75 = the league norm the line is tuned at; the cards' pass block power / anchor)
     int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
     int stamina = 75;       // in-game energy (energy.h)
+    // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
+    int presnap = -1;       // the line's calls before the snap (the centre's protection call)
+    int recovery = -1;      // energy back between plays
+    int presnap_r() const { return presnap < 0 ? anticipation : presnap; }
+    // #89 step D: blockers carry a run set beside the pass set (footwork, technique, power_moves = pass block
+    // footwork, technique and power - the punch). -1 = not supplied: a run plays the pass set, as before.
+    int run_footwork = -1, run_technique = -1, run_power = -1;
+    LinemanRatings for_run() const
+    {
+        LinemanRatings r = *this;
+        if (run_footwork >= 0) r.footwork = run_footwork;
+        if (run_technique >= 0) r.technique = run_technique;
+        if (run_power >= 0) r.power_moves = run_power;
+        return r;
+    }
+    int recovery_r() const { return recovery < 0 ? stamina : recovery; }
+    // The supplied splits, tired, off-dayed and backed up like the rest (#89).
+    template <class F> void each_mental_split(F f) { if (presnap >= 0) f(presnap); }
+    int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
+    int loaf = 0;    // #89 I: odds (percent a play) he loafs: x0.85 speed and drive, no finishing (management's)
+    int scheme_r() const { return scheme < 0 ? 75 : scheme; }
+    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush, &double_teams, &lead_block}) if (*v >= 0) f(*v); }
+    // #89 tier 2 (22): the speed rush - the edge's arc and bend (drive on the arc, beating the hands at the
+    // corner). The moves (swim, spin, long arm) keep finesse / power. -1 = not supplied: 75 (every arc the same).
+    int speed_rush = -1;
+    int speed_rush_r() const { return speed_rush < 0 ? 75 : speed_rush; }
+    // #89 tier 2 (21): double teams - holding up against two blockers. On a run, his roll under a combo; on a pass,
+    // a gate: under a double his power rush counts only up to it (and his drive through two bodies reads it).
+    // -1 = not supplied: no gate, as before.
+    int double_teams = -1;
+    int double_r() const { return double_teams < 0 ? 75 : double_teams; }
+    // #89 tier 2 (23): lead block - a fullback leading through the hole onto the linebacker filling it.
+    // -1 = not supplied: the mean of his footwork and technique (the old lead).
+    int lead_block = -1;
+    int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.
@@ -167,6 +202,9 @@ public:
     // (the helper's). Set each tick; takes effect on the next.
     void set_pass_help(bool on, Scalar strength = 0) { pass_help_ = on; help_strength_ = strength; }
     bool pass_help() const { return pass_help_; }
+    // #89 T2-21: the rusher's power rush as it plays now - under a pass double, no more than his double teams.
+    Scalar power_now() const;
+    int finish_ticks(int t) const; // #89 T2-26: the late shed's delay, stretched by the blocker's hustle
     void decide_run(int shed_tick)
     {
         run_rolled_ = true;

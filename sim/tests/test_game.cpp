@@ -421,3 +421,29 @@ TEST_CASE("a lineman's pickup is a contest: speed and block shedding against foo
     CHECK(stay_home > shooter + 15);
     CHECK(good_line > poor_line + 15);
 }
+
+TEST_CASE("playoff overtime: a playoff game never ends tied; a regular-season game can")
+{
+    int playoff_ot = 0, playoff_ot2 = 0, regular_ties = 0, regular_ot = 0;
+    for (std::uint64_t seed = 1; seed <= 400; ++seed) {
+        GameSetup gs;
+        gs.seed = 500000 + seed;
+        gs.fast.on = true;
+        gs.playoff = true;
+        Game g(gs);
+        g.play_all();
+        REQUIRE(g.over());
+        CHECK(g.state().score[0] != g.state().score[1]);
+        playoff_ot += g.state().quarter >= 5;
+        playoff_ot2 += g.state().quarter >= 6;
+        gs.playoff = false;
+        Game r(gs);
+        r.play_all();
+        CHECK(r.state().quarter <= 5);
+        regular_ot += r.state().quarter == 5;
+        regular_ties += r.state().score[0] == r.state().score[1];
+    }
+    MESSAGE("400 games: playoff overtime " << playoff_ot << " (a second period " << playoff_ot2 << "); regular season overtime " << regular_ot << ", ties "
+                                           << regular_ties);
+    CHECK(playoff_ot > 0);
+}

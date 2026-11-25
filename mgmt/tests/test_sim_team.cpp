@@ -43,7 +43,12 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     CHECK(qb->id == chart_first(L.w, L.A, "base_off", "QB")->id);
     CHECK(t.qb.pocket == rating(L.w, *qb, "pocket_presence"));
     CHECK(t.qb.presnap == rating(L.w, *qb, "pre_snap"));
-    CHECK(t.qb.recognition == rating(L.w, *qb, "play_recognition"));
+    CHECK(t.qb.recognition == [&] { try { return rating(L.w, *qb, "coverage_recognition"); } catch (const DataError&) { return rating(L.w, *qb, "play_recognition"); } }());
+    CHECK(t.qb.under_pressure == rating(L.w, *qb, "throw_under_pressure"));
+    CHECK(t.qb.release_speed == rating(L.w, *qb, "release_speed"));
+    CHECK(t.qb.on_run == rating(L.w, *qb, "throw_on_run"));
+    CHECK(t.qb.play_fake == rating(L.w, *qb, "play_fake"));
+    CHECK(t.qb.break_sack == rating(L.w, *qb, "break_sack")); // #89 T2-24
     CHECK(t.qb.progressions == rating(L.w, *qb, "progressions"));
     CHECK(t.qb.anticipation == rating(L.w, *qb, "anticipation"));
     CHECK(t.qb.acc_short == rating(L.w, *qb, "short_accuracy"));
@@ -82,13 +87,19 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.receivers[4].patience == tend(back, "patience"));
     CHECK(t.receivers[4].bounce == tend(back, "bounce"));
     CHECK(t.receivers[4].seeks_contact == tend(back, "seeks_contact"));
+    CHECK(t.receivers[4].stiff_arm == rating(L.w, *L.w.player(back), "stiff_arm")); // #89 T2-25
+    CHECK(t.receivers[4].leg_drive == rating(L.w, *L.w.player(back), "trucking"));
     CHECK(t.receivers[2].over_middle == tend(r.person[fsim::kPersonReceiver + 2], "over_the_middle"));
     const std::string& corner = r.person[fsim::kPersonDefender];
     CHECK(t.defenders[0].ball_hawk == tend(corner, "ball_hawk"));
     CHECK(t.defenders[0].hit_or_wrap == tend(corner, "hit_or_wrap"));
     CHECK(t.rush[0].goes_for_sack == tend(r.person[fsim::kPersonRush], "goes_for_sack"));
+    CHECK(t.rush[0].speed_rush == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "speed_rush")); // #89 T2-22
+    CHECK(t.rush[0].double_teams == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "double_teams")); // #89 T2-21
+    CHECK(t.rush[0].finesse_moves == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "technique_rush"));
     CHECK(t.qb.seeks_contact == tend(r.person[fsim::kPersonQB], "seeks_contact"));
     CHECK(t.returner.fair_catch == tend(r.person[fsim::kPersonRET], "fair_catch"));
+    CHECK(t.returner.returns == rating(L.w, *L.w.player(r.person[fsim::kPersonRET]), "returns")); // #89 T3-31
     // #89 A: the coverage ratings alone
     const Player* cb = L.w.player(corner);
     CHECK(t.defenders[0].zone_coverage == rating(L.w, *cb, "zone_coverage"));
@@ -97,6 +108,44 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     const Player* x = L.w.player(r.person[fsim::kPersonReceiver + 2]);
     CHECK(t.receivers[2].coverage_recognition == [&] { try { return rating(L.w, *x, "coverage_recognition"); } catch (const DataError&) { return rating(L.w, *x, "finding_space"); } }());
     CHECK(t.receivers[2].anticipation == rating(L.w, *x, "anticipation"));
+    // #89 C: routes by depth, breakups and picks apart, recovery, anticipation alone, the line's pre-snap
+    CHECK(t.receivers[2].short_routes == rating(L.w, *x, "short_routes"));
+    CHECK(t.receivers[2].deep_routes == rating(L.w, *x, "deep_routes"));
+    CHECK(t.receivers[2].recovery == rating(L.w, *x, "recovery"));
+    CHECK(t.defenders[0].pass_breakups == rating(L.w, *cb, "pass_breakups"));
+    CHECK(t.defenders[0].interceptions == rating(L.w, *cb, "interceptions"));
+    CHECK(t.defenders[0].anticipation == rating(L.w, *cb, "anticipation"));
+    CHECK(t.receivers[2].pass_breakups == -1);
+    CHECK(t.receivers[2].catch_traffic == rating(L.w, *x, "catch_in_traffic")); // #89 T2-17
+    CHECK(t.receivers[2].jumping_reach == rating(L.w, *x, "jumping_reach")); // #89 T2-16
+    CHECK(t.defenders[0].jumping_reach == rating(L.w, *cb, "jumping_reach"));
+    CHECK(t.defenders[0].catch_traffic == -1);
+    CHECK(t.defenders[0].route_squeeze == rating(L.w, *cb, "route_squeeze")); // #89 T3-28/29
+    CHECK(t.receivers[2].hand_fighting == rating(L.w, *x, "hand_fighting"));
+    CHECK(t.receivers[2].route_squeeze == -1);
+    CHECK(t.receivers[2].dead_leg == rating(L.w, *x, "dead_leg")); // #89 T3-32
+    CHECK(t.receivers[2].stop_go == rating(L.w, *x, "stop_and_go"));
+    // the cards' defensive backs are "CB" and "S": the bench has one (the old "DB" check found nobody)
+    REQUIRE(!r.person[fsim::kPersonBenchDB].empty());
+    const std::string& bench_db = L.w.player(r.person[fsim::kPersonBenchDB])->group;
+    CHECK((bench_db == "CB" || bench_db == "S"));
+    const Player* c = L.w.player(r.person[fsim::kPersonLine + 2]);
+    CHECK(t.line[2].presnap == rating(L.w, *c, "pre_snap"));
+    CHECK(t.line[2].anticipation == rating(L.w, *c, "anticipation"));
+    CHECK(t.line[2].recovery == rating(L.w, *c, "recovery"));
+    // #89 D: the pass set, the run set, the card's Anchor
+    CHECK(t.line[2].footwork == rating(L.w, *c, "pass_block_footwork"));
+    CHECK(t.line[2].technique == rating(L.w, *c, "pass_block_technique"));
+    CHECK(t.line[2].power_moves == rating(L.w, *c, "pass_block_power"));
+    CHECK(t.line[2].run_footwork == rating(L.w, *c, "run_block_footwork"));
+    CHECK(t.line[2].run_technique == rating(L.w, *c, "run_block_technique"));
+    CHECK(t.line[2].run_power == rating(L.w, *c, "run_block_power"));
+    CHECK(t.line[2].anchor == rating(L.w, *c, "anchor"));
+    // #89 G: scheme discipline
+    CHECK(t.line[2].scheme == rating(L.w, *c, "scheme_discipline"));
+    CHECK(t.line[2].lead_block == rating(L.w, *c, "lead_block")); // #89 T2-23 (sent for every blocker; the fullback's is read)
+    CHECK(t.defenders[0].scheme == rating(L.w, *cb, "scheme_discipline"));
+    CHECK(t.defenders[0].presnap == rating(L.w, *cb, "pre_snap")); // #89 H (read for the Mike and the safeties)
     // a league's worth of cards: not everyone at the midpoint any more
     int off_mid = 0;
     for (const auto& d : t.defenders) off_mid += d.ball_hawk != 50;
@@ -117,10 +166,40 @@ TEST_CASE("Sim hookups: an injured starter sits, the special-teams chart and the
     for (const auto* unit : {&t.st_depth.kickoff, &t.st_depth.kick_return, &t.st_depth.punt, &t.st_depth.punt_return})
         for (int p : *unit) CHECK((p >= 0 && p < fsim::kPeople));
     CHECK((t.st_depth.kick_returner >= 0 && t.st_depth.kick_returner < fsim::kPeople));
+    // the long snapper's long snap (#89 T3-30)
+    const Player* ls = chart_first(L.w, L.A, "special", "LS");
+    REQUIRE(ls);
+    CHECK(t.long_snap == rating(L.w, *ls, "long_snap"));
     // the special-teams coordinator: the special-teams duty's rating x 5 (was 50 for everyone)
     const double st = duty_rating(L.w, L.A, "special_teams");
     CHECK(coaching_record(L.w, L.A).specialTeams == doctest::Approx(st < 0 ? 10.0 : st));
     CHECK(t.coaching.st_coach == sim_coaching_detail::x5(st < 0 ? 10.0 : st));
+}
+
+TEST_CASE("Sim hookups: a KR chart of starters only still sends a returner, the best non-starter WR, CB or RB by returns")
+{
+    SimLab L;
+    fsim::Team t0;
+    const SimRoster r0 = fill_sim_team(L.w, L.A, t0);
+    // the KR chart: three starters (the QB, the centre, the first corner)
+    L.w.teams.at(L.A).depth.chart["special"]["KR"] = {r0.person[fsim::kPersonQB], r0.person[fsim::kPersonLine + 2], r0.person[fsim::kPersonDefender]};
+    fsim::Team t;
+    const SimRoster r = fill_sim_team(L.w, L.A, t);
+    REQUIRE(!r.person[fsim::kPersonRET].empty());
+    const Player* ret = L.w.player(r.person[fsim::kPersonRET]);
+    REQUIRE(ret);
+    CHECK((ret->group == "WR" || ret->group == "CB" || ret->group == "RB"));
+    std::set<std::string> starters;
+    for (int i = 0; i <= fsim::kPersonBacker + 1; ++i) starters.insert(r.person[static_cast<std::size_t>(i)]);
+    CHECK(!starters.count(ret->id));
+    // no healthy non-starter WR, CB or RB returns better
+    for (const Player* p : L.w.on_team(L.A, Status::Roster)) {
+        if (starters.count(p->id) || L.w.injured(*p) || !(p->group == "WR" || p->group == "CB" || p->group == "RB")) continue;
+        CHECK(rating(L.w, *p, "returns") <= rating(L.w, *ret, "returns"));
+    }
+    std::set<std::string> seen;
+    for (const auto& id : r.person)
+        if (!id.empty()) CHECK(seen.insert(id).second);
 }
 
 TEST_CASE("Sim hookups: a league game nobody watches runs in fast mode, the same game every time; a watched one in full")

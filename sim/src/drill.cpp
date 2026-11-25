@@ -11,6 +11,14 @@ namespace fsim {
 namespace {
 
 constexpr Scalar kCounterK = Scalar(0.8);        // #34 step 4: the counter's weight on technique and on the move's skill
+constexpr Scalar kPunchK = Scalar(0.8);          // #89 D: pass block power's weight on a punch counter (as technique's)
+constexpr Scalar kPunchPop = Scalar(1.6);         // #89 D: power's weight on the punch's force (x1.38 at 99, x0.44 at 40)
+constexpr Scalar kSpeedArc = Scalar(0.6);    // #89 T2-22: the edge's drive on his arc x(1 + 0.6 x (speed rush - 0.75))
+constexpr Scalar kSpeedCorner = Scalar(0.6); // #89 T2-22: ... and the hand fight at the corner - 0.6 x (speed rush - 0.75)
+constexpr Scalar kRunDrive = Scalar(0.5);
+constexpr Scalar kFinishRun = Scalar(1.0); // #89 T2-26: hustle on the run block's late shed
+constexpr Scalar kDoubleRun = Scalar(0.5);  // #89 T2-21: double teams on a run combo's roll, + 0.5 x (r - 0.75)
+constexpr Scalar kDoublePass = Scalar(0.6); // #89 T2-21: the rusher's drive under a pass double x(0.85 + 0.6 x (r - 0.75))        // #89 D: run block power's weight on a run block's roll (as strength's)
 constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
 constexpr Scalar kInteriorGrip = Scalar(1.6);
 constexpr Scalar kAnchor = Scalar(0.5);     // a pass blocker's braking strength over his push inside (Body::anchor), at anchor 75
@@ -48,7 +56,7 @@ LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
     r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
-    r.power_moves = r.finesse_moves = r.discipline = r.anchor = value;
+    r.power_moves = r.finesse_moves = r.penalties = r.anchor = value;
     r.weight = weight;
     return r;
 }
@@ -70,7 +78,7 @@ LinemanRatings LinemanRatings::edge_rusher(int value)
     r.speed = rating(value + 8);
     r.strength = rating(value - 5);
     r.anchor = r.strength; // lighter: holds the point no better than he's strong
-    r.discipline = 70;
+    r.penalties = 70;
     return r;
 }
 
@@ -82,7 +90,7 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor})
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
@@ -162,11 +170,25 @@ MoveTiming move_timing(RushMove m)
     return {0, 0, 0};
 }
 
+// #89 T2-26: a blocker's hustle finishes the run block - the defender's late shed comes x(1 + kFinishRun x (hustle -
+// 0.75)) later (at least x0.5): he keeps driving his feet through it.
+int RushPair::finish_ticks(int t) const
+{
+    const Scalar f = max(Scalar(0.5), 1 + kFinishRun * (unit(br_.hustle) - Scalar(0.75)));
+    return static_cast<int>(std::lround(f * static_cast<Scalar>(t)));
+}
+
+Scalar RushPair::power_now() const
+{
+    const Scalar p = unit(rr_.power_moves);
+    return pass_help_ && rr_.double_teams >= 0 ? min(p, unit(rr_.double_teams)) : p;
+}
+
 MoveTiming RushPair::timing(RushMove m) const
 {
     MoveTiming t = move_timing(m);
     const bool power = m == RushMove::BullRush || m == RushMove::LongArm;
-    const Scalar skill = unit(power ? rr_.power_moves : rr_.finesse_moves);
+    const Scalar skill = power ? power_now() : unit(rr_.finesse_moves);
     t.windup = static_cast<int>(max(Scalar(2), std::round(static_cast<Scalar>(t.windup) * (Scalar(1.3) - Scalar(0.6) * skill))));
     return t;
 }
@@ -343,15 +365,13 @@ void RushPair::read_move()
 
     const MoveTiming t = timing(move_.move);
     const bool power = move_.move == RushMove::BullRush || move_.move == RushMove::LongArm;
-    const Scalar skill = unit(power ? rr_.power_moves : rr_.finesse_moves);
+    const Scalar skill = power ? power_now() : unit(rr_.finesse_moves); // (#89 T2-21: the gate under a double)
     // A double team (pass_help_): a second pair of hands - +0.25 to the counter.
     // #34 step 4: technique and the move's skill weigh the same, kCounterK each around 75 (0.34 at even
     // ratings, as before). It was 0.3 + 0.45 x technique - 1.2 x (skill - 0.5): a 99 rusher's move was
     // countered 5% of the time by a 75 blocker (the floor) while a 99 blocker countered a 75 rusher 45%.
-    const Scalar p = clamp(kCounterBase + kCounterK * (unit(br_.technique) - Scalar(0.75)) - kCounterK * (skill - Scalar(0.75)) + (pass_help_ ? Scalar(0.25) : 0),
-                           Scalar(0.05), Scalar(0.95));
-    if (rng01() >= p) return;
-
+    // Which counter the timing allows comes first (no roll), then the one roll: a punch (#89 D: pass block power)
+    // adds kPunchK x (power - 0.75) to it.
     const int k = move_.tick;
     Counter c = Counter::None;
     switch (move_.move) {
@@ -370,6 +390,11 @@ void RushPair::read_move()
         break;
     case RushMove::None: break;
     }
+    const Scalar punch = c == Counter::Punch ? kPunchK * (unit(br_.power_moves) - Scalar(0.75)) : Scalar(0);
+    const Scalar p = clamp(kCounterBase + kCounterK * (unit(br_.technique) - Scalar(0.75)) - kCounterK * (skill - Scalar(0.75)) + punch +
+                               (pass_help_ ? Scalar(0.25) : 0),
+                           Scalar(0.05), Scalar(0.95));
+    if (rng01() >= p) return;
     if (c == Counter::None) return;
     move_.counter = c;
     counter_ = c;
@@ -393,7 +418,7 @@ Input RushPair::apply_move(Input in, Vec2 qb)
         const MoveTiming t = timing(move_.move);
         const int k = move_.tick;
         const bool active = k >= t.windup && k < t.windup + t.active;
-        const Scalar power = unit(rr_.power_moves);
+        const Scalar power = power_now();
         const Scalar finesse = unit(rr_.finesse_moves);
         const Vec2 to_qb = normalized_or(qb - r.pos, {-1, 0});
 
@@ -484,7 +509,8 @@ Input RushPair::apply_move(Input in, Vec2 qb)
     }
     if (punch_ticks_ > 0) {
         punch_ticks_ = std::max(0, punch_ticks_ - w_.step_ticks());
-        w_.apply_force(rusher_, normalized_or(r.pos - b.pos, {1, 0}) * kPunchForce);
+        // #89 D: the punch's pop reads his power (pass block power on a pass, run block power on a run).
+        w_.apply_force(rusher_, normalized_or(r.pos - b.pos, {1, 0}) * (kPunchForce * (1 + kPunchPop * (unit(br_.power_moves) - Scalar(0.75)))));
     }
     if (lunge_ticks_ > 0) {
         lunge_ticks_ = std::max(0, lunge_ticks_ - w_.step_ticks());
@@ -495,10 +521,12 @@ Input RushPair::apply_move(Input in, Vec2 qb)
 
     // A double team (Rob 2026-11-20): two bodies on him - the blocker's drive x (1.1 + 0.25 x the
     // helper's strength) and base x 1.25, the rusher's drive x 0.85.
+    // #89 T2-22: the speed rush - an edge on his arc, hands not on yet, gets there faster.
+    if (edge_ && !run_ && !engaged() && move_.move == RushMove::None) r_drive *= 1 + kSpeedArc * (unit(rr_.speed_rush_r()) - Scalar(0.75));
     if (pass_help_) {
         b_drive *= Scalar(1.1) + Scalar(0.25) * help_strength_;
         b_base *= Scalar(1.25);
-        r_drive *= Scalar(0.85);
+        r_drive *= rr_.double_teams < 0 ? Scalar(0.85) : max(Scalar(0.5), Scalar(0.85) + kDoublePass * (unit(rr_.double_teams) - Scalar(0.75)));
     }
     w_.set_modifiers(rusher_, r_drive, r_pad, r_base);
     w_.set_modifiers(blocker_, b_drive, b_pad, b_base);
@@ -531,13 +559,17 @@ void RushPair::engage(Scalar at)
         // Defender's technique and strength against the blocker's. Some win at the snap and are in
         // the backfield before the handoff (penetration: the tackle for loss); more get off later,
         // 0.3-1.0 s after the hands lock.
-        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) + run_edge_;
+        // #89 D: the blocker's run block power drives him off the ball: - kRunDrive x (power - 0.75).
+        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) -
+                            kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + run_edge_;
         if (double_) {
             // Under a double: e2 = his strength against the pair's average, half his technique
             // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
             // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
             const Scalar e2 = hold(rr_) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
-                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15) + run_edge_;
+                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15) -
+                              kRunDrive * (Scalar(0.5) * (unit(br_.power_moves) + unit(helper_.power_moves)) - Scalar(0.75)) + run_edge_ +
+                              kDoubleRun * (unit(rr_.double_r()) - Scalar(0.75)); // (#89 T2-21)
             const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
             if (w_.rng().next_unit() < p_split) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
             goto hands;
@@ -551,11 +583,13 @@ void RushPair::engage(Scalar at)
         }
         const Scalar roll = w_.rng().next_unit();
         if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
-        else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+        else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + finish_ticks(24 + static_cast<int>(w_.rng().next_below(48)));
         }
     }
 hands:
-    const Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
+    Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
+    // #89 T2-22: an edge's speed rush gets to the corner before the tackle's hands: the fight there tilts his way.
+    if (edge_ && !run_) edge -= kSpeedCorner * (unit(rr_.speed_rush_r()) - Scalar(0.75));
     hands_ = LinkParams{};
     hands_.stiffness = edge > 0 ? 26000 : 15000;
     // Grip strength: who's stronger, who won the hand fight.
@@ -581,12 +615,13 @@ void RushPair::release_double(Scalar early_bonus)
     if (!double_) return;
     double_ = false;
     if (run_shed_tick_ >= 0) return; // already split it
-    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) + early_bonus + run_edge_;
+    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) -
+                        kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + early_bonus + run_edge_;
     const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
     const Scalar roll = w_.rng().next_unit();
     if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
-    else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+    else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + finish_ticks(24 + static_cast<int>(w_.rng().next_below(48)));
 }
 
 RushPair::Event RushPair::after_step(Scalar t)
@@ -610,7 +645,7 @@ RushPair::Event RushPair::after_step(Scalar t)
         if (shed_time_ < 0) shed_time_ = t;
         winning_move_ = move_.move;
         no_link_ticks_ = 30;
-        const Scalar hold_chance = Scalar(0.12) * std::pow(1 - unit(br_.discipline), Scalar(1.3)) * w_.hold_scale();
+        const Scalar hold_chance = Scalar(0.12) * std::pow(1 - unit(br_.penalties), Scalar(1.3)) * w_.hold_scale();
         if (rng01() < hold_chance) return Event::Hold;
     }
 

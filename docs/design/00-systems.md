@@ -304,7 +304,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   AI competing day by day). Promotions can't be blocked; in-season interview requests denied.
   **Other teams' coaches under contract: no contact until the regular season ends, then talks with permission; trades for them only outside the season. Out-of-contract coaches:
   any time. Your own staff can be promoted any time into an open role, or one whose holder you fire** (Rob 2026-11-18).
-  Developing a coach or exec who becomes a head coach or GM elsewhere earns two 3rd-round picks (03 B7).
+  A person on your staff for **3 continuous seasons** who leaves to become a head coach or GM elsewhere earns you two 3rd-round picks (03 B7; Rob 2026-11-24, #13).
 - **Coach relationships (09 5h):** every coach has people he likes (his tree, former colleagues) and people he won't
   work with; after a hire he recommends his people. Liked hires help harmony and share philosophy; disliked ones cause
   friction.
@@ -405,7 +405,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   lists** (IR, PUP, NFI, suspended only; counters; sorted by earliest return; designation window, readiness odds,
   rehab progress; highlighted when available next week; the same view as the Roster page's Reserve tab), **At risk**
   (wear, fatigue, proneness), **League** (opponents first).
-- **Injury report (04 P3):** published league-wide; caught misleading costs relationships with other GMs and coaches (#10, #5); AI teams bend theirs; players react by
+- **Injury report (04 P3):** published league-wide; **Reworked by #94 (approved 2026-11-24):** honest for every team; the doctor's section of each practice report (participation chosen by the medical staff, designation as a chance to play with Diagnosis error, a readiness roll on game day), published league-wide with a toggle for this week's opponent; no bending, caught or fines; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
   **In-game energy** (0–100): each play costs what he did (uninvolved 0.5 · light 1 · normal 3.5 · hard 6 · a long run
@@ -822,7 +822,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   records its real reason, decider and philosophy lean as a public line (Transaction log Why column, headlines,
   tickers, trade card, team and player pages). News is a view of what happened, judged on public profile (public
   letters) and relevance to you, never true ratings: headlines 6–10 a week, a feed, the log, small moves rolled up.
-  Injuries as each team published them (about 1 in 10 bent one step; caught bends cost relationships, #5). Rumours
+  Injuries as each team published them (true statuses; no bending, Rob 2026-11-24). Rumours
   from any real activity, with a likelihood word. Media power rankings from results, the public roster view, form and
   a fading preseason expectation.
 - **Succession planner (#11, approved 2026-11-21; proposals/11-succession-planner.md):** a Plan view on the Depth
@@ -858,8 +858,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
-   memories brought up later, practice fights. (Keep "events change mood, never personality".) Designed with #53
-   (injury-report lies cost relationships with other GMs and coaches). **Also (Rob 2026-11-21, from #40):** a broken
+   memories brought up later, practice fights. (Keep "events change mood, never personality".) (#53's injury-report
+   lies are dropped, Rob 2026-11-24.) **Also (Rob 2026-11-21, from #40):** a broken
    promise (#7) ruins that player's relationship with you, and a role offered in his contract (#45) that isn't kept
    aggravates him; both are remembered, and if he is influential his trust issues spread to teammates.
    **Approved 2026-11-23 (proposals/05-player-relationships.md, aligned with #87):** one relationship model for every
@@ -923,18 +923,47 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 **Staff and front office**
 13. **Staff loop:** staff mood with visible effects, clinics, raise or resign pressure, how coach salaries are set,
     coach inflow in long saves.
-14. **Analytics system** (merged with #52, Rob 2026-11-20): analytics staff, in-game advice, win probability, an
-    advanced-stats catalogue (proposal 14), plus #52's scope: one definition of the AI GM's analytics ↔ old school
-    scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.
+    **Approved 2026-11-24** (proposals/13-staff-loop.md, Refresh S1-S13 and Rob's answers): staff morale (player words) as
+    a step in the effective-rating chain; morale vs his tie with you; player-coach tie sources now (coach fit, played for
+    him, developed him, fairness, a liked coach fired, scheme fit); staff approval = staff ties (3/2/1) blended with
+    morale; coach promises on #7; requests on the shared cards with Talk; odds not limits; contact with other clubs'
+    coaches once the regular season ends (he joins when his team is done); offsets on; staff pay off the cap; promotion
+    requests as an FYI; staff-hire picks after 3 continuous seasons.
+14. **Analytics system** (merged with #52, Rob 2026-11-20; **approved 2026-11-25**, proposals/14-analytics-department.md):
+    - **Staff:** one director of analytics. His quality is his fit × the film and analytics facility.
+    - **Game-day advice:** from the director only. The odds are always exact, and you can turn it on or off.
+    - **No standing order to the head coach:** in simmed games he makes his own calls.
+    - **Public numbers:** win probability and EPA for everyone.
+    - **The data hub:** Stats and Advanced areas with percentile bars, plus tidbits in the weekly opponent and practice
+      reports. The director's quality sets only how insightful the tidbits are. WAR's range is fixed.
+    - **No director:** no advice and no tidbits.
+    - **The GM's analytics scale:** #44's existing analytics ↔ old school scale, with everything it does in one list.
+      AI GMs value players through it.
 15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
     optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
     **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
     how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
     the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
+    **Refreshed 2026-11-25** (proposals/15-owner-model.md Refresh O1-O8; 8 questions open): the money limits are
+    designed as O4 (a comfort line on guaranteed money, over it needs his OK by odds).
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
-    with them, plus how much you know of another GM's philosophy (#43).
+    with them, plus how much you know of another GM's philosophy (#43). **Approved 2026-11-25** (proposals/16-your-career.md,
+    Refresh R1-R14 and Rob's answers). #67 front-office trees, #77 Executive of the Year and #96 assistants' ambitions
+    are folded in.
+    - **Your career:** being fired continues the save, with an unemployed phase and a job market (interviews, offers
+      with goals from your answers). There's a guarantee: an interview every cycle, and an offer after two.
+    - **Your contract:** a salary from the club budget (you may take at most 10 % less than your price).
+    - **Firing:** always a warning first, and the owner review the day after each club's last game.
+    - **Hiring:** no mid-season hires for the head-of-football seat (coaches can be replaced any time), and no
+      compensation.
+    - **Inherited promises** stand, and breaking one costs half in your first season.
+    - **People:** owners remember; the résumé has Deals, decision-review and Awards lines.
+    - **Front-office trees:** a mentor after 3 seasons, and hiring from a tree.
+    - **Assistant coaches' ambitions:** a coach with a good tie brings you his offer and you can counter (odds); a
+      promotion nearly always wins.
+    - **Owner-side rules** settle with #15.
 
 **League over time** (design 17 and 18 together)
 17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
@@ -1035,7 +1064,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 41. **Approval groups review** (Rob 2026-11-20): the five groups (owner, staff, players, fans, media; 05 S7, 00 §12):
     what moves each, how each shows, what each does to you (owner patience, free agents' interest, staff mood, the
     locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
-    owner's side.
+    owner's side. **Approved 2026-11-24** (proposals/41-approval-groups.md): each group reads one existing thing
+    (owner standing, buy-in's "you" line, staff ties 3/2/1, fan confidence, fading media reasons); none touches free
+    agents; shown as the **How you're seen** tab on a new **Relationships** screen (tabs: How you're seen · Locker
+    room · Staff · Agents).
 
 **Added 2026-11-20 (Rob, during the #9 review)**
 42. ~~**Agents as people:**~~ **Done: approved 2026-11-21** (proposals/42-agents-as-people.md; summary in §13). agent styles, client lists, relationships with your front office, how they shop clients and
@@ -1112,7 +1144,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     reactions), your analytics department and staff (#14), the advanced stats and models it produces, how its advice
     and reports are presented (win probability, 4th-down advice, draft models), and how much the AI's view trusts the
     numbers (#9 and #14's weight built as one mechanism).
-53. **Injury-report integrity** (Rob 2026-11-20, from #10; listed on its own so it isn't missed): AI teams bend
+53. ~~**Injury-report integrity**~~ **Dropped: there are no injury-report lies** (Rob 2026-11-24); reports list the true status, and #10's bending is removed. Original (Rob 2026-11-20, from #10; listed on its own so it isn't missed): AI teams bend
     about 1 in 10 listed players by one step (#10 §2); what counts as caught, and the cost: relationships with other
     GMs and with opposing coaches and coordinators drop (a league fine is too small to matter). Applies to you and AI
     teams; how long the memory lasts, and whether players, media or the league office react. Designed with #5.
@@ -1124,8 +1156,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 55. **Media as people** (Rob 2026-11-21, from #10 and #11): reporters and outlets with their own lean, accuracy and
     beat (national insider, local beat writer, analytics writer, hot-take host). They break news and rumours with
     their own track record, make wrong calls, publish their own power rankings and grades, and remember how you treat
-    them (press conferences, leaks, caught injury-report lies, #53). Ties to the media approval group (#41).
-56. **Player social posts and reactions** (Rob 2026-11-21, from #10): players react publicly to trades, signings,
+    them (press conferences, leaks). Ties to the media approval group (#41).
+    **Approved 2026-11-24** (proposals/55-reporters.md): a beat writer per team plus six national voices (two insiders,
+    analytics writer, old-school columnist, hot-take host, draft analyst) as people with **no new ratings** (Relationships
+    = what he hears; professionalism and ego = how right he is; a lean from the job). Public rumours carry bylines and
+    per-reporter track records (accuracy = the leak × the reporter). The three graders grade and rank, with a consensus.
+    Light ties with you (headline wording, question difficulty); media approval reads them weighted by reach. Press
+    conferences: post-game and big-move, big moments only, separate and delegable, both yours by default.
+56. **Player social posts and reactions** (Rob 2026-11-21, from #10; **nice to have, moved to group 13**, Rob 2026-11-24; proposal proposals/56-players-posts.md, questions open): players react publicly to trades, signings,
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
@@ -1170,6 +1208,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 63. **Rumours as one system** (Rob 2026-11-21, from #42): every source (pro scouts, GM relationships, agents, media,
     leaks, planted rumours), accuracy by source, how rumours spread and fade, how you test them, who can plant them.
     Today split across #9 §9, #10, #55, 02 E4 and #42's agent leaks.
+    **Approved 2026-11-24** (proposals/63-rumours.md): rumours only from real leaks (True, Stale, Inflated; no planting
+    by anyone, 02 E4 dropped); accuracy by source with a track record, GM tips read through your tie with him; private
+    tips (scouts, GMs, agents) and public headlines; no testing, just headlines; fade in about 2–4 weeks; public ones
+    move morale, fans, AI calls and free agents' asks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
 65. **Agency business** (Rob 2026-11-21, from #42; **nice to have, end of the line**, Rob 2026-11-22; proposal
@@ -1179,7 +1221,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 66. **Roster control: head coach vs GM** (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
     it to the head coach), how disagreements play out, what a power coach demands when hired, and how it sits with
     your own role and delegation.
-67. **Front-office trees** (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
+67. **Front-office trees** (**folded into #16's refresh 2026-11-25**, R8) (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
     trees: who came from whose front office, philosophy passed down, hiring from a tree.
 
 68. **Career backgrounds for everyone** (Rob 2026-11-21, from #44): every person gets a background that seeds traits,
@@ -1234,7 +1276,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     draft night; each pick re-graded after three seasons by what he became against his slot (#72's measured value);
     feeds GM deal records (#72's Deals tab), the job market (#16) and #69's valuation review.
 
-77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
+77. **Front-office awards** (**folded into #16's refresh 2026-11-25**, R7) (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
 
 78. **Facilities: full scoping** (Rob 2026-11-22; expanded the same day). Today (§14, 06 U5) five types at levels 1–5
@@ -1285,7 +1327,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
 
 83. **The league office** (Rob 2026-11-22, from #60): a commissioner and league staff as people who investigate
-    (injury-report integrity #53), rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
+    rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
     and propose rule changes between seasons (#18), with their own consistency and leanings. No tampering (dropped
     with #60). Group 10.
 
@@ -1336,6 +1378,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 90. **Momentum** (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
     scores) that lift or sink a side for a stretch; **leadership** dampens a bad swing and amplifies a good one. Odds
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
+    **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
+    travel and altitude in `season.cpp`, plus the sim's crowd-noise false starts; the home crowd word isn't read yet).
 91. **Hidden traits review** (Rob 2026-11-23, from #89): consistency, concentration, clutch and penalty proneness
     get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
 92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
@@ -1344,6 +1388,36 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     "minor can return at higher risk; major can't"): the knock on the play, leaving the field, the medical check and
     return odds, **playing hurt** with a rating drop that **toughness** reduces (#89), the backup coming in, and how the
     sim hands it to management's injury model (#33). With the 3d session.
+94. **Injury report rework** (Rob 2026-11-24; **approved 2026-11-24**, proposals/94-injury-report.md): the whole published injury report (04 P3,
+    #10 §2, #82): what each status means, who sets it on which day, what the league and opponents learn, the doctor's
+    read and its fog, how players react, and whether any team can shade it. Starts from Rob's "there are no injury
+    report lies": #53 is dropped and the built bending (about 1 in 10 shown one step better, AI teams only, a
+    "caught" mark) is on hold, not yet removed (queue item 24 waits for this).
+95. **Coaching style slider** (Rob 2026-11-24, from #13): the 1–20 Taskmaster ↔ Player's coach style that #87 left to
+    #35, on every coach, read by coach fit (a player's coaching-style preference against his head coach's style) and
+    shown as words. With #35 (group 10b) or group 8.
+96. **Assistant coaches' own ambitions** (**folded into #16's refresh 2026-11-25**, R9) (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
+    next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
+    when he's passed over, and how it shows on his page. Group 8, with #16.
+97. **In-game coach and play-calling intelligence and tendencies** (Rob 2026-11-24, from #14): how play-callers think
+    during a game. Each coordinator and head coach has play-calling tendencies (by down, distance, score, field zone,
+    personnel) that show up in the data hub and the tidbits; play-callers read the other side's tendencies as the game
+    goes (an early read, halftime adjustments, going back to what works, abandoning what doesn't) and adapt to an
+    aggressive 4th-down team; how good they are at it comes from existing ratings (game preparation, game management;
+    which ones is part of the proposal) with no new ratings. Builds on #4's coaches' tendencies, 04 P7 (being read), #74's game-plan dials,
+    #90 momentum and #14's research gap on opponent adaptation. Sim and mgmt together.
+98. **In-game player intelligence and the line of scrimmage** (Rob 2026-11-24, from #14): the pre-snap battle as players
+    play it. QB checks and audibles, protection calls and slides, hot routes and sight adjustments, receivers' option
+    routes, the defence's disguises, checks and stunt calls, a veteran linebacker recognising a formation tell, and
+    players picking up the opponent's habits during a game. Read from existing ratings (#89's ratings review: anticipation, play
+    recognition, pre-snap, scheme knowledge #3) and builds on what the sim already logs (Mike ID and slide errors, disguised
+    shells, the QB fooled before the snap, run checks). Mostly sim (the 3d session), with #34's QB realism.
+99. **A "just hired" start** (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
+    interviewing for openings through #16's job market (interviews, offers, goals from your answers), instead of
+    starting in the seat. A setup option beside the usual start (09 7b's later option).
+100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
+    summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
+    coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

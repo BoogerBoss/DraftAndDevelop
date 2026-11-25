@@ -1,6 +1,6 @@
 # #41 Approval groups review — proposal
 
-_Status: **proposal for Rob's review (2026-11-23).** Group 7, after #87, #5, #7, #88, #8, #6. Every number is a
+_Status: **approved by Rob 2026-11-24** (all six; Q6: a tab on a new Relationships screen). Group 7, after #87, #5, #7, #88, #8, #6. Every number is a
 placeholder to tune. Built on #15 (owner), #87 (buy-in), #5 (relationships), #13 (staff mood, group 8), MG32 (fans)._
 
 ## Where things stand
@@ -31,7 +31,7 @@ and what it does.
 | **Players** | **buy-in's "you" line** (#87): the room's ties with you, weighted by voice | promises (#7), how you treat them (#5), talks (#88), results against expectations |
 | **Staff** | the **staff's ties with you**, weighted head coach ×3, coordinators ×2, others ×1 (#5's one model), plus staff mood once #13 is built | backing them (budget, contracts, hires they wanted), firing their colleagues, overruling them, results |
 | **Fans** | fan confidence (built, MG32) | results, stars, direction (#80), prices, the stadium |
-| **Media** | media approval (built), moved by events not a formula | press answers (#88 C, #55), leaks and lies caught (#53, #63), incidents, results, access (talking to them or not) |
+| **Media** | media approval (built), moved by events not a formula | press answers (#88 C, #55), leaks (#63), incidents, results, access (talking to them or not) |
 
 - **Players reads only your line, not the head coach's.** Buy-in is the room's belief in both; the approval group
   is what they think of **you**. A players' coach with a room that loves him and doubts you shows "Buy-in: Good ·
@@ -84,7 +84,7 @@ likely to be fired (#16).
    coach)?
 3. **Staff = staff's ties with you** (head coach ×3, coordinators ×2, others ×1), plus #13's mood when built; effects
    on coaches leaving, hiring interest and the owner's staff-harmony line?
-4. **Media as fading event reasons** (press answers, leaks, lies caught, incidents, results), with effects on leak
+4. **Media as fading event reasons** (press answers, leaks, incidents, results; no injury-report lies, Rob 2026-11-24), with effects on leak
    and rumour tone, press questions, a slow nudge on fans, and the owner's conduct line?
 5. **No approval group touches free agents** (identity, preferences and ties already do)?
 6. **One "How you're seen" panel** with words, arrows and a Why?, and owner goals in words?
@@ -94,3 +94,15 @@ likely to be fired (#16).
   trade-offs, with #55.
 - **Coaching reputation across the league:** what coaches league-wide think of working for you (beyond your current
   staff), for hiring in long saves, with #16.
+
+## Rob's answers (2026-11-24)
+1–5. **Yes** to all: readings not new numbers; Players = what they think of you; Staff from staff ties (3/2/1) plus
+   #13 mood later; Media as fading event reasons; no group touches free agents.
+6. **Decided:** Rob asked whether "How you're seen" can be a tab under Relationships, or combined with it. Design
+   recommendation: one **Relationships** screen with tabs **How you're seen** (the five groups) · **Locker room**
+   (#5's notable ties) · **Staff** (staff ties with you) · **Agents** (#42); each group's Why? links to the tab
+   behind it (Players → Locker room, Staff → Staff). **Rob: yes, a tab.**
+
+**Refined by #55 (Rob 2026-11-24):** Media approval reads the **reporters' ties with you, weighted by reach** (your beat
+writer ×3, national voices ×2, other beat writers ×0.5); the fading event reasons (press answers, incidents, results)
+land on those ties. Same pattern as Staff.
