@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "footballmgmt/depth.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/roster.h"
@@ -126,8 +127,9 @@ TEST_CASE("#12 hysteresis: an Auto starter keeps his job against a challenger wi
     CHECK(inc.at(L.pkg + "/" + L.slot) == starter);
     // make the backup the incumbent: he keeps the job when the starter is within the margin
     const std::string backup = L.list()[1];
-    const double gs = staff_grade(L.w, L.team, *L.w.player(starter), L.role, "offence");
-    const double gb = staff_grade(L.w, L.team, *L.w.player(backup), L.role, "offence");
+    // (#80: a young player's start bonus on a rebuilding team counts too)
+    const double gs = staff_grade(L.w, L.team, *L.w.player(starter), L.role, "offence") + direction_young_bonus(L.w, L.team, *L.w.player(starter));
+    const double gb = staff_grade(L.w, L.team, *L.w.player(backup), L.role, "offence") + direction_young_bonus(L.w, L.team, *L.w.player(backup));
     inc[L.pkg + "/" + L.slot] = backup;
     build_depth_chart(L.w, L.team);
     if (gs - gb < 2.0) CHECK(L.list()[0] == backup);

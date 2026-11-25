@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/trade_review.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/contract_grades.h"
@@ -417,7 +418,7 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
         for (const auto* ids : {&t.fromPlayers, &t.toPlayers, &t.fromPicks, &t.toPicks})
             for (const auto& id : *ids) key += "/" + id;
         const double u = static_cast<double>(Rng::hash("judge/" + key) % 10000) / 10000.0 * 2.0 - 1.0;
-        v.get *= 1.0 + u * E.value("noiseAtOne", 0.08) * (20 - trades) / 19.0;
+        if (!w.fogOff) v.get *= 1.0 + u * E.value("noiseAtOne", 0.08) * (20 - trades) / 19.0; // (#62: judgement noise is fog)
     }
 
     const std::string other = answering ? t.from : t.to;
@@ -519,6 +520,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
 
 std::string execute_trade_leg(World& w, const TradeProposal& t)
 {
+    if ((w.tradeReview || w.tradeTraces) && t.kind != "three_team") review_record(w, t); // #62: the referee's views, before anything moves
     const TradeValuation vf = evaluate_trade(w, t.from, t), vt = evaluate_trade(w, t.to, t);
     auto move = [&](const std::string& from, const std::string& to, const std::vector<std::string>& ids) {
         for (const auto& id : ids) {
@@ -645,7 +647,9 @@ int deadline_deals(World& w, Rng& r)
         // #9 section 2 / #10 section 1: this season's worth decides, whatever the GM's lean
         const SeasonOutlook o = season_outlook(w, t.id);
         // #80: a Rebuild / Blow it up team sells, a Win now / Contending team buys
-        if (o.worth <= D.value("sellerWorth", 0.25) || direction_seller(w, t.id)) {
+        const bool seller = o.worth <= D.value("sellerWorth", 0.25) || direction_seller(w, t.id);
+        if (w.today == w.year.tradeDeadline && o.odds < 0.1) { ++w.deadlineLongShots; w.deadlineLongShotSellers += seller; } // #62 soak
+        if (seller) {
             sellers.push_back(t.id);
             w.teams.at(t.id).selling = true;
         } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id)) buyers.push_back(t.id);

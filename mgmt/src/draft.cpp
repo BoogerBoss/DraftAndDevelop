@@ -40,6 +40,7 @@ DraftData load_draft_data(const DataDir& dir)
     d.tuOwnerGain = tu.at("ownerMinGain");
     d.tuMaxPicks = tu.at("maxPicksPackage");
     d.tuMaxTrades = tu.at("maxTradesPerDraft");
+    d.tuCallScale = tu.value("callScale", 1.0);
     d.tuLookAhead = tu.at("lookAhead");
     d.needPerStarter = j.at("need").at("perMissingStarter");
     d.scarcityPoints = j.at("need").value("scarcityPoints", 3.0);
@@ -479,6 +480,7 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
     const auto& d = w.draftData;
     if (trades_this_draft >= d.tuMaxTrades) return;
     Rng r = w.rng((ownerShops ? "trade-down/" : "trade-up/") + pk.id);
+    if (!r.chance(d.tuCallScale)) return; // #62: is this pick in play at all (the count comes from odds, not the cap)
     const double ownerTop = kth_available(w, pk.owner, gone, 1), ownerNext = kth_available(w, pk.owner, gone, 4);
     if (!ownerShops && ownerTop - ownerNext > d.tuMinGap * 1.5) return; // the owner wants his man
     if (ownerShops) {

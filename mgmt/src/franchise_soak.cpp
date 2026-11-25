@@ -606,6 +606,45 @@ void take_season_snapshot(World& w)
     churn["deadlineDeals"] = deadline;
     churn["capDumps"] = dumps;
     churn["pickTrades"] = pickTrades;
+    // #62 Part D: draft-day pick trades apart from pick-only deals; blockbusters (a first-round pick or a top-10 player
+    // at his group moving) and stars (top 5); trades within a division
+    {
+        std::map<std::string, int> roundOf;
+        for (const auto& pk : w.picks) roundOf[pk.id] = pk.round;
+        // ranked at his position (an OT among OTs), kickers, punters and long snappers left out
+        auto posOf = [](const Player& p) { return p.group == "OL" ? (p.position == "LT" || p.position == "RT" ? std::string("OT") : std::string("IOL")) : p.group; };
+        std::map<std::string, std::vector<int>> byGroup;
+        for (const auto& p : w.st.players)
+            if (!p.teamId.empty() && p.status == Status::Roster && p.group != "ST") byGroup[posOf(p)].push_back(p.overall);
+        for (auto& [g, v] : byGroup) std::sort(v.rbegin(), v.rend());
+        auto rankAt = [&](const Player& p) { if (p.group == "ST") return 999; const auto& v = byGroup[posOf(p)]; int r = 1; for (int x : v) r += x > p.overall; return r; };
+        int draftDay = 0, blockbusters = 0, stars = 0, division = 0, twoTeam = 0;
+        for (const auto& t : w.pickTrades) draftDay += t.day > from;
+        for (const auto& t : w.trades) {
+            if (t.day <= from || t.kind == "three_team") continue;
+            ++twoTeam;
+            division += w.L.same_division(t.from, t.to);
+            bool big = false, star = false;
+            for (const auto* ids : {&t.fromPicks, &t.toPicks})
+                for (const auto& id : *ids) big = big || (roundOf.count(id) && roundOf.at(id) == 1);
+            for (const auto* ids : {&t.fromPlayers, &t.toPlayers})
+                for (const auto& id : *ids)
+                    if (const Player* p = w.player(id)) {
+                        const int r = rankAt(*p);
+                        big = big || r <= 10;
+                        star = star || r <= 5;
+                    }
+            blockbusters += big;
+            stars += star;
+        }
+        churn["draftDayPickTrades"] = draftDay;
+        churn["blockbusters"] = blockbusters;
+        churn["starsTraded"] = stars;
+        churn["divisionTrades"] = division;
+        churn["twoTeamTrades"] = twoTeam;
+        churn["longShots"] = w.deadlineLongShots;
+        churn["longShotSellers"] = w.deadlineLongShotSellers;
+    }
     churn["transactions"] = [&] { int n = 0; for (const auto& t : w.log) n += t.day > from; return n; }();
     s["churn"] = churn;
 
@@ -1476,6 +1515,43 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("churn", "Pick trades a year (draft weekend and pick-only)", avg([](const Json& s) { return s.at("churn").value("pickTrades", 0.0); }), 25, 40);
     add("churn", "Cap dumps a year", avg([](const Json& s) { return s.at("churn").value("capDumps", 0.0); }), 2, 6);
     add("churn", "All trades a year", avg([](const Json& s) { return s.at("churn").value("playerTrades", 0.0) + s.at("churn").value("pickTrades", 0.0) + s.at("churn").value("capDumps", 0.0); }), 85, 110);
+    // #62 Part D (trade-logic review targets)
+    {
+        std::vector<double> pt, pk;
+        for (const Json* sn : snaps) {
+            if (!sn->contains("churn")) continue;
+            pt.push_back(sn->at("churn").value("playerTrades", 0.0));
+            pk.push_back(sn->at("churn").value("pickTrades", 0.0));
+        }
+        auto cv = [](const std::vector<double>& v) {
+            if (v.size() < 2) return 0.0;
+            double m = 0, s = 0;
+            for (double x : v) m += x;
+            m /= static_cast<double>(v.size());
+            for (double x : v) s += (x - m) * (x - m);
+            return m > 0 ? std::sqrt(s / static_cast<double>(v.size() - 1)) / m : 0.0;
+        };
+        if (pt.size() >= 3) {
+            add("trades62", "Player trades: season-to-season spread (coefficient of variation)", cv(pt), 0, 0.25, 0, 0.5);
+            add("trades62", "Pick trades vary by season (coefficient of variation; 0 = a fixed count)", cv(pk), 0.03, 0.4);
+        }
+        add("trades62", "Pick trades on draft day (% of pick trades)", 100.0 * avg([](const Json& s) { return s.at("churn").value("draftDayPickTrades", 0.0); }) /
+                                                                       std::max(1.0, avg([](const Json& s) { return s.at("churn").value("pickTrades", 0.0); })), 50, 100);
+        add("trades62", "Deadline deals a season", avg([](const Json& s) { return s.at("churn").value("deadlineDeals", 0.0); }), 6, 12, 0, 25);
+        // (watch only until the targets are re-sourced: the #62 review's open question 4)
+        add("trades62", "Blockbusters a season (a first or a top-10 player at his position moving)", avg([](const Json& s) { return s.at("churn").value("blockbusters", 0.0); }), 3, 8);
+        add("trades62", "Stars traded a season (top 5 at his position)", avg([](const Json& s) { return s.at("churn").value("starsTraded", 0.0); }), 0, 3);
+        const double tt = avg([](const Json& s) { return s.at("churn").value("twoTeamTrades", 0.0); });
+        const double chance = w.L.teams.size() > 1 ? (static_cast<double>(w.L.teams.size()) / std::max<std::size_t>(1, w.L.divisions.size()) - 1.0) / (static_cast<double>(w.L.teams.size()) - 1.0) : 0.0;
+        if (tt > 0 && chance > 0)
+            add("trades62", "Trades within a division against chance (ratio; under 1 = rarer)", avg([](const Json& s) { return s.at("churn").value("divisionTrades", 0.0); }) / tt / chance, 0, 0.9, 0, 1.5);
+        if (snaps.size() >= 2) {
+            const Json& A = snaps.front()->at("churn");
+            const Json& B = snaps.back()->at("churn");
+            const double ls = B.value("longShots", 0.0) - A.value("longShots", 0.0);
+            if (ls >= 5) add("trades62", "Teams under 10 % playoff odds that sell on deadline day (%)", 100.0 * (B.value("longShotSellers", 0.0) - A.value("longShotSellers", 0.0)) / ls, 50, 90);
+        }
+    }
     add("churn", "Free-agent signings a year", avg([](const Json& s) { return s.at("churn").at("sign").get<double>(); }), 300, 1200, -1e18, 3000);
     add("churn", "Holdouts and hold-ins a year", avg([](const Json& s) { return s.at("churn").at("holdout").get<double>() + s.at("churn").at("hold_in").get<double>(); }), 2, 6);
     // MG31-32: owners and the business (targets: about 5-7 coach / GM changes a year; real revenue spreads ~2x)

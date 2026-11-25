@@ -297,7 +297,7 @@ double gm_bets_push(const World& w, const std::string& gmId)
 
 void gm_philosophy_season_end(World& w)
 {
-    if (w.history.empty()) return;
+    if (w.history.empty() || w.cleanRoom) return; // #62: no drift in the clean room
     const Json& D = PH(w).at("drift");
     const SeasonResult& sr = w.history.back();
     const int n = static_cast<int>(w.L.teams.size());

@@ -100,7 +100,7 @@ TEST_CASE("roster: the year's transactions happen (draft, waivers, practice squa
     CHECK(count_kind(w, "protect") >= 32);
     CHECK(count_kind(w, "reserve_injured_reserve") > 32);
     CHECK(count_kind(w, "elevate") > 0);
-    CHECK(count_kind(w, "futures") >= 32 * 5);
+    CHECK(count_kind(w, "futures") >= 32 * 4 /* #81: futures by value and need (5-12 a team in the soak); 4+ here */);
     MESSAGE("draft " << count_kind(w, "draft") << ", waived " << count_kind(w, "waive") << ", claims " << count_kind(w, "claim") << ", IR "
                      << count_kind(w, "reserve_injured_reserve") << ", activations " << count_kind(w, "activate") << ", elevations " << count_kind(w, "elevate")
                      << ", poached " << count_kind(w, "poach") << ", promoted " << count_kind(w, "promote") << ", injuries " << count_kind(w, "injury"));

@@ -61,6 +61,7 @@ add_library(footballmgmt
     src/fa_pool.cpp
     src/injured_list.cpp
     src/direction.cpp
+    src/trade_review.cpp
     src/tendencies.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -170,6 +171,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_injured_list.cpp
         tests/test_nagging.cpp
         tests/test_direction.cpp
+        tests/test_trade_probes.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

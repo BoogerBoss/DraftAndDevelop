@@ -141,6 +141,7 @@ struct DraftData {
     double futureDiscount = 0.85;
     double tuMinGap = 3.0, tuPremium = 0.06, tuOwnerGain = 0.03;
     int tuMaxPicks = 3, tuMaxTrades = 26, tuLookAhead = 12;
+    double tuCallScale = 1.0; // #62: the odds of each trade-up call and trade-down (the count comes from odds, not the cap)
     double needPerStarter = 2.5, scarcityPoints = 3.0;
     std::map<std::string, int> depthGoal;
     double compMinApyShare = 0.006, compSnapBonus = 0.1, compProBowlBonus = 0.1;

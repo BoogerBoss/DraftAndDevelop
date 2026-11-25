@@ -374,6 +374,48 @@ Settings: `data/ai/direction.json` (every number a placeholder). Rob approved al
   - deadline-day trades read 18 (target 6–10; 8–12 before #80).
   Matching buyers with sellers is #62's job (queue 22); see its review.
 
+## #62 Trade logic: full pass (queue 22, `proposals/62-trade-logic.md`)
+
+The write-up the plan asks for is `docs/handoffs/trade-logic-review.md`; the reports are in `docs/reports/trade-review/`.
+- **Analysis switches, off by default.** `World::fogOff` makes every belief read the truth and skips trade noise;
+  `World::cleanRoom` makes every GM neutral, on Retool, with no drift and no direction picks. Neither runs in a
+  real game.
+- **The referee's "logic" share** first counted mutual fit gains as a mistake. A trade can be good for both teams, so
+  the review reports each side's edge over its partner: (its true gain − the partner's true gain) / 2.
+- **The probes run on the 32-team league,** because the 8-team league prices picks off the 32-team chart (fix list 5).
+  The partner is the AI team with the most cap room, so the cap doesn't block what's being probed.
+  - Probe 4 ("a bad contract is refused without a sweetener") is marked as expected to fail. It documents fix
+    list 1, so it stays in the suite and turns green when that fix lands.
+- **Draft trades:** these were a fixed 36 a draft, the backstop cap hit every year. Now each pick is in play with
+  odds 0.1 (`callScale` in `data/draft/draft.json`), and the cap is a 60 backstop. That gives 25–28 a draft, varying
+  by season (the plan wants odds, not quotas).
+  Scaling the size of each call didn't vary the count; gating the pick did.
+- **Tried and reverted** (none moved its row; they're fix list items now):
+  - a rival margin on acceptance;
+  - a long-shot "hold" chance;
+  - a higher floor for star trades;
+  - skipping stars on deadline day.
+- **Watch, not FAIL:** blockbusters, stars traded and long-shot sellers are watch rows. They run about 3× the plan's
+  targets, and the levers I tried didn't move them. Whether the targets or the trade finder should give way is
+  the review's open question 4.
+
+## London fix (UI session's report; done ahead of the queue because it blocked #62's soak)
+
+The UI session found London in 2044 at 33–38 players from March to the cut-down. That team was cap-tight and filled
+its roster only on Sep 1.
+- From the day after the undrafted signings to the cut-down, once a week, an AI team that is short makes room and
+  signs from free agency:
+  - it is short when a group is below its minimum or the team has fewer than `offseasonFloor` players (70,
+    `data/roster/policy.json`);
+  - it restructures for room first and never cuts to sign;
+  - it signs the best free agent it can afford at the short group, else the cheapest one there.
+  Your team is never touched.
+- The week-1 snapshot now reads the depth charts built for the game (the report's second point). Games themselves
+  were never affected.
+- **Found by the full check:** the signing check let an international-pathway player join a team already at 90 even
+  when its one exemption slot was used. The new weekly fill could take a team to 91 (three teams, 20 days in 20
+  seasons). The exemption now applies only while the slot is free.
+
 ## #89 ratings.json change (Rob: "in the morning") — held
 
 The change, scripted and tested:

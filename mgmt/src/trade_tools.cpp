@@ -10,6 +10,7 @@
 #include "footballmgmt/mood.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/standings.h"
+#include "footballmgmt/trade_review.h"
 #include "footballmgmt/valuation.h"
 
 namespace fmgmt {
@@ -176,6 +177,7 @@ std::vector<BlockLine> trade_block(const World& w)
 
 void offer_to_user(World& w, const TradeProposal& t)
 {
+    review_trace(w, t, "an AI offer to you"); // #62 Part A
     World::IncomingOffer o;
     o.id = ++w.nextOfferId;
     o.from = t.from;

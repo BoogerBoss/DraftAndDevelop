@@ -181,6 +181,7 @@ namespace {
 
 void ai_pick(World& w, bool deadline, bool onlyUnset)
 {
+    if (w.cleanRoom) return; // #62: the clean room keeps every team on Retool
     const Json& P = D(w).at("pick");
     const double hold = num(P, "hold", 0.15);
     struct Pick { std::string team; double score; int band; };

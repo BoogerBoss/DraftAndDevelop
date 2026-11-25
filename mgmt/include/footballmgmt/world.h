@@ -621,6 +621,11 @@ public:
     // A number unique to this World in the process: caches key on it, never on the address (a new World can take a
     // destroyed one's address).
     std::uint64_t serial = 0;
+    // #62 trade review (trade_review.h), analysis only: every team reads true ratings; the clean room (fog off, every GM
+    // neutral, Retool, no drift); executed trades recorded with the referee's three views while set
+    bool fogOff = false, cleanRoom = false;
+    std::vector<struct TradeReviewRow>* tradeReview = nullptr;
+    std::map<std::string, std::string>* tradeTraces = nullptr; // #62 Part A: the first trade of each kind, step by step
     void new_serial(); // a copy takes a fresh serial (plan_copy)
 
     // --- data and state
@@ -725,6 +730,8 @@ public:
     // queue 20 nagging injuries, soak counters (games are spell lengths, injury day to healthy)
     int minorModInjuries = 0, nagRolled = 0, nagExtensions = 0, nagAggravated = 0, nagSpellsPlayed = 0, nagSpellsRested = 0, minorModSpells = 0;
     double nagGamesPlayed = 0, nagGamesRested = 0, nagStartPlayed = 0, nagStartRested = 0, longestMinorModSpell = 0;
+    // #62 Part D (soak): teams under 10 % playoff odds on deadline day, and how many of them sold
+    int deadlineLongShots = 0, deadlineLongShotSellers = 0;
     // #80 team direction (soak)
     int directionChangesMade = 0, directionFlipFlops = 0;
     // #82 injured-list choices (injured_list.h), soak counters

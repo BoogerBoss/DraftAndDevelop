@@ -148,6 +148,7 @@ double pick_class_adj(const World& w, const std::string& team, const DraftPick& 
     const int up = w.upcoming_draft_year();
     if (pk.year > up + 1 || pk.year < up) return 0;
     const std::string tier = tier_of_round(w, pk.round);
+    if (w.fogOff) return 0; // #62: the referee's fog-off view (no team's read of the class)
     const std::string view = class_tier_view(w, team, pk.year, tier);
     if (view.empty()) return 0;
     const Json& adj = CT(w).at("pickValueAdj").at(tier);
