@@ -6,11 +6,12 @@ for overnight". Each screen, with how to try it, is in `ui-prototype-review.md`;
 
 ## Update, 2026-11-25 (second queue)
 
-- **Free-agent bidding** (Transactions → Free agency), built and tested, **not committed**: your offer goes in against
+- **Free-agent bidding** (Transactions → Free agency), built, tested and committed (d2f0863): your offer goes in against
   every AI team's, and the player picks the one that pulls hardest at the end of each day. Free agency now stops on
-  opening day, day 1 and each day you have an offer out. How to try it is in `ui-prototype-review.md`; shot
+  opening day, day 1 and each day you have an offer out. Your staff stay off players you're bidding on; other teams
+  still bid. How to try it is in `ui-prototype-review.md`; shot
   `ui-proto-shots/free-agency-bidding.png`.
-- **main merged into proto/ui** on your word (merge commit 3ff79b7). Then, built and tested, **not committed**:
+- **main merged into proto/ui** on your word (merge commit 3ff79b7). Then, built, tested and committed (d2f0863):
   - Stats in the window: full box scores, a player's season lines and game log, and a new Data hub menu with League
     leaders and Team stats (the start of #14's Stats area). Each section adds up to the team line.
   - The bridge no longer settles playoff ties (the sim's overtime does); its coin flip stays only for a league with

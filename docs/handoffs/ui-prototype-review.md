@@ -271,8 +271,8 @@ a price tag. It's management's own free-agency engine; your offer simply sits be
 - The panel says whether your offer is within his reach ("he signs tonight unless a rival's pulls harder") or short.
 - **Change offer** raises or lowers it; **Withdraw** pulls it; **Visit** invites him (he can decline; a visit raises his
   interest in you).
-- A player you bid on is yours: your staff stop bidding for him this league year, even after you withdraw. Your staff
-  still bid for everyone else.
+- Your staff stay off players you're bidding on; other teams still bid. The hold lasts this league year, even after
+  you withdraw, and your staff still bid for everyone else.
 - **Stops**: free agency's opening day (your offers go into its hours, against everyone's), day 1 (the market after
   opening day), and every day while you have an offer out. Each result goes on the free agency screen and the staff
   log ("Signed ... (your offer)" or "... signed with Boston").

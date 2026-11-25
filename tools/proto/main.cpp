@@ -2009,7 +2009,7 @@ void App::free_agency()
         ImGui::BeginDisabled(!mine);
         if (ImGui::Button("Withdraw")) {
             const std::string err = s->fa_withdraw(cur->id);
-            faResult = err.empty() ? "Offer withdrawn (your staff stay off him)" : err;
+            faResult = err.empty() ? "Offer withdrawn (your staff stay off him this league year; other teams still bid)" : err;
         }
         ImGui::EndDisabled();
         ImGui::SameLine();

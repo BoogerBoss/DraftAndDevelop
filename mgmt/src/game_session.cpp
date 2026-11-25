@@ -914,7 +914,7 @@ std::string GameSession::fa_withdraw(const std::string& playerId)
     World& W = w();
     if (!fa_my_offer(playerId)) return "you have no offer out to him";
     W.faOffers.erase(std::remove_if(W.faOffers.begin(), W.faOffers.end(), [&](const FaOffer& f) { return f.team == team_ && f.playerId == playerId; }), W.faOffers.end());
-    faBids_[playerId] = {cap_season(W), true}; // your staff stay off him this league year
+    faBids_[playerId] = {cap_season(W), true}; // your staff stay off him this league year; other teams still bid
     if (const Player* p = W.player(playerId)) note("Withdrew the offer to " + p->position + " " + p->name());
     return "";
 }

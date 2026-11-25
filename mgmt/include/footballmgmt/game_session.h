@@ -199,7 +199,7 @@ public:
     bool fa_bidding_open() const;                       // free agency's active period (day 0 to activeDays)
     int fa_bidding_day() const;                         // its day (0 = opening day), -1 outside it
     std::string fa_offer(const std::string& playerId, const Offer& o); // make or replace your offer (journalled)
-    std::string fa_withdraw(const std::string& playerId);              // pull it (journalled); your staff stay off him
+    std::string fa_withdraw(const std::string& playerId);              // pull it (journalled); your staff stay off him (others still bid)
     std::string fa_visit(const std::string& playerId);                 // invite him for a visit (journalled)
     const FaOffer* fa_my_offer(const std::string& playerId) const;     // your live offer to him, or null
     bool fa_held(const std::string& playerId) const;                   // you took his bid over this league year

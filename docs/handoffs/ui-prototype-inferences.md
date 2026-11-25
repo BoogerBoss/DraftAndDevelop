@@ -273,8 +273,9 @@ its branch lands.
 58. **Free-agent bidding is management's engine, with your offer beside the AI's**: your offer is an `FaOffer` in
     `World::faOffers`, decided by `fa_decide` / `offer_pull` like any team's. The prototype doesn't use
     `make_fa_offer`: that drops every team's offer to the player, which suits the AI's one-call use but would wipe
-    the rivals in a contest. A new hook, `World::faOfferHold`, keeps the AI from making or raising your team's offer
-    to a player you've bid on (all season: withdrawing doesn't hand him back to your staff).
+    the rivals in a contest. A new hook, `World::faOfferHold`, keeps your own staff from making or raising your team's
+    offer to a player you've bid on; other teams still bid. It lasts the league year (withdrawing doesn't hand him
+    back to your staff).
 59. **Free agency stops**: opening day (your offers go into its hours), day 1, and each day while an offer of yours is
     out. Without them a Continue from the opening ran straight to the draft, past all 40 days.
 60. **No promises in free-agent offers**: management's `FaOffer` has no promises field (the role term is there but
