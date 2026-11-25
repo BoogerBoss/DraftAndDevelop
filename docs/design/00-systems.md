@@ -945,8 +945,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
     the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
-    **Refreshed 2026-11-25** (proposals/15-owner-model.md Refresh O1-O8; 8 questions open): the money limits are
-    designed as O4 (a comfort line on guaranteed money, over it needs his OK by odds).
+    **Refreshed 2026-11-25** (proposals/15-owner-model.md Refresh O1-O8, Rob's answers in progress). The money
+    limits moved to #49 (Rob 2026-11-25).
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
     with them, plus how much you know of another GM's philosophy (#43). **Approved 2026-11-25** (proposals/16-your-career.md,
@@ -1124,6 +1124,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     facilities), diminishing returns, how revenue and the owner's minimum and maximum per area shape it, how AI teams
     split theirs by owner and GM type, and balance: no area a must-max or a dead spend, rich and poor markets both
     viable. Soak: spend by area and its effect across teams and seasons.
+    **Plus the owner's money limits** (moved here from #15 by Rob 2026-11-25; "needs more detail"): whether the owner
+    pays big signing bonuses and guarantees up front (cash, not cap), limits on their size and length, deals that need
+    his OK, and the league's cash floor. #15's draft O4 is the starting point: a comfort line from his spending, motive
+    and the club's revenue; over it needs his OK by odds; the floor raises the line. Your salary (#16) is in the budget
+    too.
 50. ~~**Player signing and cap planning engine**~~ **Merged into #40** (Rob 2026-11-20); the scope stays here for reference: the backend behind every way a player joins or
     stays, for AI teams and your delegated GM, in one model with #9's valuation: **multi-year cap planning**
     (when to extend, restructure, cut or accept dead money, June-1 timing, front-loading, using rollover; the GM's

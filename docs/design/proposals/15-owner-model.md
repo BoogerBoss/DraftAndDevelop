@@ -116,7 +116,14 @@ area hiding another, and one rule is easier to explain than two.
   - **You start a save as a new hire** (tenure 0); AI GMs stay staggered.
   - This replaces §2's table (no "never fired in year 1", no review-only year 2, no pace multipliers). The expectation's
     first-season basis (§3: judged on the inherited roster) stays.
-- **Q3–Q8:** open.
+- **Q6, the meeting's condition from the area:** yes. **Q7, business layer Off:** yes.
+- **Q8, money limits: moved to backlog #49** (budget allocation and balance), which needs more detail. O4 is kept
+  here as the starting point only.
+- **Q3, the expectation:** yes, but "misses and successes need a scale: 7 wins against 8–9 isn't the same as 5; the
+  same for 8 as a success vs 10." Scaled outcomes are proposed in chat (2026-11-25), pending.
+- **Q4, culture goals:** yes. Rob asked where they come from; explained in chat, pending.
+- **Q5, pushback:** Rob suggests negotiating by choosing a different goal, or two different goals, instead of easing
+  one. Proposed in chat, pending.
 
 
 **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
