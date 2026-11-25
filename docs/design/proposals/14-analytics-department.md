@@ -96,8 +96,18 @@ any player or team, this season, past seasons, career.
 | Area | What's in it |
 |---|---|
 | **Stats** (traditional) | Box-score stats for players and teams: passing, rushing, receiving, blocking (sacks allowed), defence, kicking, returns; **game logs**; **splits** (home / away, by quarter, by down, red zone, 3rd down by distance, vs each opponent, wins / losses); **leaders**; **records** (with #16's history); team stats and ranks (points, yards, turnovers, 3rd-down and red-zone rates, penalties, time of possession) |
-| **Advanced** (metrics) | The catalogue in D3 with **league rank**, **band** (Skill = stable, Production = mixed, Luck = tends to even out) and a **sample bar**; **player card** (his metrics with ranks, plus a "what happened / what to expect" toggle); **team dashboard** (three blocks: efficiency, tendencies, luck); **leaderboards** for any metric with a minimum sample; **Tidbits** (every tidbit from both reports, filterable by team, player and tag) |
+| **Advanced** (metrics) | The catalogue in D3 with **league rank**, **band** (Skill = stable, Production = mixed, Luck = tends to even out) and a **sample bar**; **player card** (each metric as its number plus a **percentile bar** against qualified players at his position, and its band tag; see D2b); **team dashboard** (three blocks: efficiency, tendencies, luck); **leaderboards** for any metric with a minimum sample; **Tidbits** (every tidbit from both reports, filterable by team, player and tag) |
 
+- **D2b. Percentile bars (Rob 2026-11-24, replacing the "what happened / what to expect" toggle).** Every metric on
+  the player card and team dashboard shows **the number, its percentile** (players: against qualified players at his
+  position; teams: against all 32) **and a short coloured bar** (red low, grey middle, blue high). Where lower is
+  better (time to throw allowed, drops, pressures allowed, sacks per pressure faced) the percentile is flipped so a
+  high percentile always means good. The **band tag** (Skill / Production / Luck) sits beside each bar so a luck-driven
+  99th percentile is labelled as luck; the director's tidbits carry any "expect it to drop". Below the sample
+  threshold: the number greyed, no percentile, no bar.
+  **Style metrics** (aDOT, deep-throw rate, time to throw, scramble rate, early-down pass rate, pace, blitz rate,
+  personnel use) show their percentile in a neutral colour: high or low is a style, not good or bad. Mock-up shown to
+  Rob 2026-11-24: a QB card in four blocks (Style, Efficiency, Value, Small sample) with a Game plan tidbit under it.
 - **Filling in as the season goes.** Week 1 opens with last season's numbers (a toggle switches to this season). A
   metric below its sample threshold shows greyed with "not enough data yet" and doesn't rank. The sample bars fill
   week by week; leaderboards gain names as players pass the minimum. In the offseason the hub shows the finished
