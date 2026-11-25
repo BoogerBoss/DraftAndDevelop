@@ -144,11 +144,19 @@ policy (2026-11-25), so the line is removed from #13.
   - raised at extensions;
   - shown on your page, your contract line, the résumé (per job) and as **career earnings**.
 
-  It changes nothing: it isn't in the club's finances or budgets, and owners don't weigh it in hiring. This overrides
-  §1's "no salary".
+  ~~It changes nothing.~~ **Changed the same day:** "let's make it part of the budget, so taking a big fancy new job
+  comes at a price; negotiation only lets you drop the price 10 % tops."
+  - Your salary is paid from the club's budget, in the front-office line of the staff area (#49 sets the final area).
+    So an expensive you leaves less for staff.
+  - Your asking price comes from your reputation and the market, the same formula as AI GMs' pay.
+  - In an offer you may take up to **10 % less** than your price, never more.
+  - AI GMs are paid the same way, from their clubs' budgets.
+
+  This overrides §1's "no salary".
 - **Q7: tags no longer touch credibility.** Since #40 (2026-11-21), trade tags are only messages to other GMs. So the
-  30-day tag clean slate is dropped, along with the consistency item about exceptions to 03 R2 (that part). **Still
-  open:** inherited promises at half credibility in your first season.
+  30-day tag clean slate is dropped, along with the consistency item about exceptions to 03 R2 (that part).
+  **Inherited promises: approved.** "Promises stand, breaks cost half": the previous regime's promises carry over, and
+  breaking one in your first season costs half the usual credibility.
 - **Q8 yes,** but front-office trees (R8) need more detail. Rob asked; it's explained in chat and pending.
 - **Q6 (why?) and Q9 (more detail):** explained in chat, pending.
 
