@@ -127,7 +127,14 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     if (p->status == Status::DraftProspect && kind != "draft" && kind != "udfa") return p->name() + " is still a draft prospect";
     if (to == Status::PracticeSquad) return sign_to_practice_squad(w, team, id);
     if (to != Status::Roster) return "players are signed to the roster or the practice squad";
-    if (limit_count(w, team) + 1 > roster_limit(w) && !(w.offseason_roster() && w.file(id).ipp)) { w.pendingContract.reset(); return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")"; }
+    // the offseason exemption covers one international player over the 90 (only while that slot is free)
+    auto ippSlotFree = [&]() {
+        if (!w.offseason_roster() || !w.file(id).ipp) return false;
+        int on = 0;
+        for (const Player* q : w.on_team(team, Status::Roster)) on += w.files.at(q->id).ipp;
+        return on < w.rules.roster.internationalOffseasonExemption;
+    };
+    if (limit_count(w, team) + 1 > roster_limit(w) && !ippSlotFree()) { w.pendingContract.reset(); return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")"; }
     Contract c = contract_for(w, team, *p, kind);
     if (!fits_under_cap(w, team, c)) return team + " has no cap room for " + p->name();
     p->teamId = team;

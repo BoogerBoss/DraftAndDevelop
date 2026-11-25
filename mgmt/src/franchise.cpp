@@ -882,12 +882,47 @@ void play_playoffs_if_due(World& w)
     w.log_tx(w.season.bracket.champion, "champion", "", "Won the " + w.L.championship);
 }
 
+// London fix: an AI team keeps a playable offseason roster: every group at its minimum, then offseasonFloor players.
+// A cap-tight team restructures for room first (never cuts to sign), then takes the best free agent it can afford.
+static void offseason_floor(World& w, const std::string& team)
+{
+    auto short_group = [&]() -> std::string {
+        for (const auto& [g, n] : w.policy.minimumByGroup)
+            if (group_count(w, team, g, false) < n) return g;
+        return "";
+    };
+    for (int guard = 0; guard < 40; ++guard) {
+        std::string g = short_group();
+        const bool belowFloor = w.count(team, Status::Roster) < w.policy.offseasonFloor;
+        if (g.empty() && !belowFloor) return;
+        if (g.empty()) g = neediest_group(w, team);
+        Player* fa = best_free_agent(w, team, g, -1e9);
+        if (!fa) fa = best_free_agent(w, team, "", w.policy.inSeasonSignMinimumValue);
+        if (!fa) return;
+        if (sign_player(w, team, fa->id, Status::Roster).empty()) { ++w.offseasonFloorSignings; continue; }
+        ai_make_cap_room(w, team, minimum_salary(w, w.file(fa->id).credited, cap_season(w)) * 2, false);
+        if (sign_player(w, team, fa->id, Status::Roster).empty()) { ++w.offseasonFloorSignings; continue; }
+        // the cheapest body at the group who clears the bar
+        Player* cheap = nullptr;
+        for (auto& p : w.st.players)
+            if (p.status == Status::FreeAgent && p.group == g && (!cheap || w.file(p.id).credited < w.file(cheap->id).credited)) cheap = &p;
+        if (!cheap || !sign_player(w, team, cheap->id, Status::Roster).empty()) return;
+        ++w.offseasonFloorSignings;
+    }
+}
+
 void ai_roster_daily(World& w)
 {
     register_waiver_interest(w);
     waiver_flags_daily(w); // #12: scouts flag waiver players worth a claim (a stop for the user's team)
     const bool inSeason = !w.offseason_roster() && w.today > w.year.day_of("waivers_ps");
-    if (!inSeason) return;
+    if (!inSeason) {
+        const int udfa = w.year.day_of("udfa");
+        if (w.today > udfa && w.today < w.year.day_of("cutdown") && (w.today - udfa) % 7 == 1)
+            for (const auto& t : w.L.teams)
+                if (t.id != w.userTeam) offseason_floor(w, t.id);
+        return;
+    }
     const int wk = w.current_week();
     const int remaining = wk == 0 ? 0 : static_cast<int>(w.year.weekGames.size()) - wk + 1;
     Rng r = w.rng("roster-ai");
@@ -1088,6 +1123,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
             step = "season_snapshot";
+            build_all_depth_charts(W); // (London fix: the snapshot reads the charts the game will use, as play_game_day builds them)
             take_season_snapshot(W);
         }
         step = "play_game_day";

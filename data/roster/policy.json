@@ -55,6 +55,10 @@
   "udfaPool": { "perTeam": 6, "mean": 50, "sd": 4 },
   // Free agents a team keeps an eye on when it needs a body in season (best available by value).
   "inSeasonSignMinimumValue": 52,
+  // London fix (UI session, 2044): a cap-tight AI team went from March to the cut-down at 33-38 players and filled only
+  // on Sep 1. From the day after the undrafted signings to the cut-down, once a week, an AI team below a group's
+  // minimum or under offseasonFloor players restructures for room and signs the best free agent it can afford there.
+  "offseasonFloor": 70,
 
   // Placeholder injuries until the health model (MG26): per team per game, and how long they last.
   "placeholderInjuries": { "perTeamPerGame": 2.6, "gamesOut": [[1, 0.42], [2, 0.2], [3, 0.12], [4, 0.08], [6, 0.08], [9, 0.05], [17, 0.05]] }

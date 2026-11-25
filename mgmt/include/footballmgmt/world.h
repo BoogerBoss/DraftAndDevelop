@@ -581,6 +581,7 @@ struct RosterPolicy {
     int udfaPoolPerTeam = 0;
     double udfaPoolMean = 52, udfaPoolSd = 4;
     double inSeasonSignMinimumValue = 52;
+    int offseasonFloor = 70; // London fix: from the draft to the cut-down an AI team keeps at least this many (and every group's minimum)
     double injuriesPerTeamPerGame = 1.6;
     std::vector<std::pair<int, double>> injuryGamesOut;
 };
@@ -720,6 +721,7 @@ public:
     int shortSigned = 0, shortPromoted = 0, shortFromList = 0;
     int unsignedRetired = 0, unsignedRetired31 = 0;
     int futuresSigned = 0, futuresFromPool = 0, futuresTeams = 0;
+    int offseasonFloorSignings = 0; // London fix (soak)
     // queue 20 nagging injuries, soak counters (games are spell lengths, injury day to healthy)
     int minorModInjuries = 0, nagRolled = 0, nagExtensions = 0, nagAggravated = 0, nagSpellsPlayed = 0, nagSpellsRested = 0, minorModSpells = 0;
     double nagGamesPlayed = 0, nagGamesRested = 0, nagStartPlayed = 0, nagStartRested = 0, longestMinorModSpell = 0;

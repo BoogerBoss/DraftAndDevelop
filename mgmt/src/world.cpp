@@ -92,6 +92,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
         r.udfaPoolSd = j.at("udfaPool").value("sd", 4.0);
     }
     r.inSeasonSignMinimumValue = get_num(j, "inSeasonSignMinimumValue", p);
+    r.offseasonFloor = j.contains("offseasonFloor") ? j.at("offseasonFloor").get<int>() : 70;
     const Json& inj = j.at("placeholderInjuries");
     r.injuriesPerTeamPerGame = get_num(inj, "perTeamPerGame", p);
     for (const auto& x : inj.at("gamesOut")) r.injuryGamesOut.push_back({x[0].get<int>(), x[1].get<double>()});
