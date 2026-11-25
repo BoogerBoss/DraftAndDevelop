@@ -1410,6 +1410,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     players picking up the opponent's habits during a game. Read from existing ratings (#89's ratings review: anticipation, play
     recognition, pre-snap, scheme knowledge #3) and builds on what the sim already logs (Mike ID and slide errors, disguised
     shells, the QB fooled before the snap, run checks). Mostly sim (the 3d session), with #34's QB realism.
+99. **A "just hired" start** (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
+    interviewing for openings through #16's job market (interviews, offers, goals from your answers), instead of
+    starting in the seat. A setup option beside the usual start (09 7b's later option).
+100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
+    summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
+    coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
