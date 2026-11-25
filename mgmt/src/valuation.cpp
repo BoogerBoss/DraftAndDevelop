@@ -1,4 +1,5 @@
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/direction.h"
 
 #include <algorithm>
 #include <cmath>
@@ -151,6 +152,13 @@ std::array<double, 4> horizon_weights(const World& w, const std::string& team)
     const double lean = effective_lean(w, team);
     std::array<double, 4> wt{};
     for (std::size_t y = 0; y < 4; ++y) wt[y] = interp_rows(rows, lean, y + 1);
+    // #80: a team's direction replaces its GM's lean (the lean still nudges inside it)
+    if (const auto t = w.teams.find(team); t != w.teams.end() && is_direction(w, t->second.direction)) {
+        const std::array<double, 4> dw = direction_weights(w, t->second.direction);
+        const double n = w.dir.cached("ai/direction.json").value("leanNudge", 0.2);
+        double ls = wt[0] + wt[1] + wt[2] + wt[3];
+        for (std::size_t y = 0; y < 4; ++y) wt[y] = (1.0 - n) * dw[y] + n * wt[y] / std::max(1e-9, ls);
+    }
     double sum = wt[0] + wt[1] + wt[2] + wt[3];
     for (auto& x : wt) x /= sum;
     const double worth = season_outlook(w, team).worth;

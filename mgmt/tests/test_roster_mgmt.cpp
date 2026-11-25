@@ -25,11 +25,12 @@ struct ChartLab {
         f.run_until(w.year.weekGames.front() - 3);
         team = w.L.teams[0].id;
         build_depth_chart(w, team);
-        // a slot with at least three players
+        // a slot with at least three players and an Auto starter (not one promised a start: a franchise tag, say)
+        auto promised = [&](const std::string& id) { const TagDef* t = w.depthData.tag(tag_of(w, id)); return t && t->promise == "start"; };
         for (const auto& pk : team_packages(w, team))
             if (pk.side == "offence")
                 for (const auto& sl : pk.slots)
-                    if (w.teams.at(team).depth.chart[pk.id][sl.id].size() >= 3 && slot.empty()) { pkg = pk.id; slot = sl.id; role = sl.role; }
+                    if (w.teams.at(team).depth.chart[pk.id][sl.id].size() >= 3 && slot.empty() && !promised(w.teams.at(team).depth.chart[pk.id][sl.id].front())) { pkg = pk.id; slot = sl.id; role = sl.role; }
     }
     const std::vector<std::string>& list() { return w.teams.at(team).depth.chart.at(pkg).at(slot); }
 };

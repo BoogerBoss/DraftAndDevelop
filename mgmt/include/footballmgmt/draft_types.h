@@ -96,6 +96,7 @@ struct TradeRecord {
     double fromGive = 0, fromGet = 0, toGive = 0, toGet = 0;
     std::string kind = "player";                                 // MG24M: player | deadline | cap_dump | picks
     std::vector<std::tuple<std::string, double, double>> pickValues; // pick id, value as `from` saw it, as `to` saw it
+    std::string fromDirection, toDirection;                       // #80: each side's direction on the day
 };
 
 // #61: a three-team trade (trade3.h): each asset goes from one of the three to another

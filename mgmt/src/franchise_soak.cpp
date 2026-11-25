@@ -823,6 +823,25 @@ void take_season_snapshot(World& w)
                        {"rustAfterN", w.rustAfterN}, {"rustAfterSum", w.rustAfterSum}, {"shortSigned", w.shortSigned}, {"shortPromoted", w.shortPromoted},
                        {"shortFromList", w.shortFromList}, {"retired", w.unsignedRetired}, {"retired31", w.unsignedRetired31},
                        {"futures", w.futuresSigned}, {"futuresPool", w.futuresFromPool}, {"futuresTeams", w.futuresTeams}, {"teams", w.L.teams.size()}};
+    // #80 team direction: the mix now (AI teams), changes and flip-flops (running totals), each team's direction, and
+    // the young (25 and under) share of its starters' snaps this season
+    {
+        Json dj = Json::object();
+        Json mix = Json::object();
+        Json byTeam = Json::object();
+        for (const auto& t : w.L.teams) {
+            const std::string& d = w.teams.at(t.id).direction;
+            if (t.id != w.userTeam && !d.empty()) mix[d] = mix.value(d, 0) + 1;
+            byTeam[t.id] = d;
+        }
+        dj["mix"] = mix;
+        dj["byTeam"] = byTeam;
+        dj["changes"] = w.directionChangesMade;
+        dj["flips"] = w.directionFlipFlops;
+        dj["teams"] = w.L.teams.size();
+        dj["day"] = w.today;
+        s["direction"] = dj;
+    }
     // queue 20 nagging injuries (running totals)
     s["nagging"] = Json{{"minorMod", w.minorModInjuries}, {"rolled", w.nagRolled}, {"extensions", w.nagExtensions}, {"aggravated", w.nagAggravated},
                         {"spellsPlayed", w.nagSpellsPlayed}, {"spellsRested", w.nagSpellsRested}, {"gamesPlayed", w.nagGamesPlayed}, {"gamesRested", w.nagGamesRested},
@@ -1319,6 +1338,53 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             if (d("shortSigned") >= 10) add("fapool", "Short-roster signings off the emergency list (%)", 100.0 * d("shortFromList") / d("shortSigned"), 70, 100);
             if (d("futuresTeams") > 0) add("fapool", "Futures deals per team", d("futures") / d("futuresTeams"), 5, 12);
             if (d("futures") >= 10) add("fapool", "Futures deals from the pool, not the team's own squad (%)", 100.0 * d("futuresPool") / d("futures"), 5, 60);
+        }
+        // #80 team direction over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("direction") && snaps.front()->contains("direction")) {
+            double winNowMax = 0, blowMax = 0, kinds = 0, seasons = 0;
+            for (const Json* sn : snaps) {
+                if (!sn->contains("direction")) continue;
+                const Json& m = sn->at("direction").at("mix");
+                winNowMax = std::max(winNowMax, m.value("win_now", 0.0));
+                blowMax = std::max(blowMax, m.value("blow_it_up", 0.0));
+                kinds += static_cast<double>(m.size());
+                ++seasons;
+            }
+            add("direction", "Most AI teams on Win now in a season", winNowMax, 0, 3, 0, 5);
+            add("direction", "Most AI teams on Blow it up in a season", blowMax, 0, 3, 0, 5);
+            add("direction", "Directions in use a season (of 5)", seasons ? kinds / seasons : 0.0, 3.5, 5);
+            const Json& A = snaps.front()->at("direction");
+            const Json& B = snaps.back()->at("direction");
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            const double yrs = static_cast<double>(snaps.size() - 1);
+            add("direction", "Direction changes per AI team a season", (B.value("changes", 0.0) - A.value("changes", 0.0)) / yrs / teams, 0.1, 1.0, 0, 2);
+            add("direction", "Flip-flops (a second change in a league year) per team a season", (B.value("flips", 0.0) - A.value("flips", 0.0)) / yrs / teams, 0, 0.1, 0, 0.3);
+            // trades by direction: deadline deals from sellers (Rebuild / Blow it up) to buyers (Win now / Contending), and
+            // future firsts traded away by direction (per team-season on it)
+            double deadline = 0, sellerToBuyer = 0;
+            std::map<std::string, double> firsts, teamSeasons;
+            std::map<std::string, int> roundOf;
+            for (const auto& pk : w.picks) roundOf[pk.id] = pk.round;
+            for (std::size_t i = 1; i < snaps.size(); ++i) {
+                const Json& by = snaps[i - 1]->at("direction").at("byTeam");
+                for (auto it = by.begin(); it != by.end(); ++it) teamSeasons[it.value().get<std::string>()] += 1;
+                const int d0 = snaps[i - 1]->at("direction").value("day", 0), d1 = snaps[i]->at("direction").value("day", 0);
+                for (const auto& tr : w.trades) {
+                    if (tr.day < d0 || tr.day >= d1) continue;
+                    if (tr.kind == "deadline") {
+                        ++deadline;
+                        const std::string& sd = tr.toDirection; const std::string& bd = tr.fromDirection; // the seller receives the offer (t.to); directions on the day
+                        sellerToBuyer += (sd == "rebuild" || sd == "blow_it_up") && (bd == "win_now" || bd == "contending");
+                    }
+                    for (const auto& id : tr.fromPicks) firsts[tr.fromDirection] += roundOf.count(id) && roundOf.at(id) == 1;
+                    for (const auto& id : tr.toPicks) firsts[tr.toDirection] += roundOf.count(id) && roundOf.at(id) == 1;
+                }
+            }
+            if (deadline >= 5) add("direction", "Deadline deals from a Rebuild / Blow it up team to a Win now / Contending one (%)", 100.0 * sellerToBuyer / deadline, 50, 100);
+            auto rate = [&](const char* d) { return teamSeasons[d] > 0 ? firsts[d] / teamSeasons[d] : 0.0; };
+            double others = 0;
+            for (const char* d : {"contending", "retool", "rebuild", "blow_it_up"}) others = std::max(others, rate(d));
+            if (teamSeasons["win_now"] >= 2) add("direction", "Future firsts traded away per team-season: Win now over the next-highest direction (ratio)", others > 0 ? rate("win_now") / others : (rate("win_now") > 0 ? 9.0 : 1.0), 1.0, 1e9);
         }
         // queue 20 nagging injuries over the window (aggravation and nagging together: no endless loop)
         if (snaps.size() >= 2 && snaps.back()->contains("nagging") && snaps.front()->contains("nagging")) {

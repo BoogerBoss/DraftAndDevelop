@@ -199,6 +199,16 @@ TEST_CASE("#54 a pencilled signing: the planned roster has him, the real one doe
     const Player* fa = nullptr;
     for (const auto& p : w.st.players)
         if (p.status == Status::FreeAgent && (!fa || p.overall > fa->overall)) fa = &p;
+    if (!fa) { // (some leagues have nobody unsigned on day 5: release another team's best vested veteran: his deal counts in the top 51)
+        const std::string other = w.L.teams[5].id;
+        const Player* c = nullptr;
+        for (const Player* q : w.on_team(other, Status::Roster))
+            if (w.files.at(q->id).accrued >= w.rules.roster.vestedVeteranSeasons && (!c || q->overall > c->overall)) c = q; // a vested veteran goes straight to free agency
+        REQUIRE(c);
+        const std::string cid = c->id;
+        REQUIRE(release_player(w, other, cid, "test").empty());
+        fa = w.player(cid);
+    }
     REQUIRE(fa);
     World::PlanMove s{"sign", fa->id};
     s.years = 2;

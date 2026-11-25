@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/fa_pool.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
@@ -999,6 +1000,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 owner_review(W);         // MG31
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
+                directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
                 agents_season_end(W);        // #42: relationships fade; agents' careers move
                 tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
@@ -1009,6 +1011,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_season_end(W);
             }
         }
+        step = "directions_daily";
+        directions_daily(W); // #80: a team without a direction picks one; the deadline weeks' re-pick
         // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason
         {
             bool tradeDay = false;

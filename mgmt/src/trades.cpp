@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/contract_grades.h"
 #include "footballmgmt/trade_tools.h"
@@ -576,6 +577,8 @@ std::string execute_trade_leg(World& w, const TradeProposal& t)
     rec.toGet = vt.get;
     rec.kind = t.kind == "three_team" ? t.kind : t.fromPlayers.empty() && t.toPlayers.empty() ? "picks" : t.kind; // #61: every leg of a three-team deal is that
     rec.pickValues = pv;
+    rec.fromDirection = w.teams.at(t.from).direction; // #80
+    rec.toDirection = w.teams.at(t.to).direction;
     w.trades.push_back(rec);
     if (t.kind != "three_team") w.log_tx(t.from, "trade", "", rec.kind + " trade with " + t.to, t.to); // #61: one log line per deal
     av_on_trade(w, t, vf.reason == "star_floor" || vt.reason == "star_floor"); // AV9 soak
@@ -641,10 +644,11 @@ int deadline_deals(World& w, Rng& r)
         if (games < D.at("minGames").get<int>()) continue;
         // #9 section 2 / #10 section 1: this season's worth decides, whatever the GM's lean
         const SeasonOutlook o = season_outlook(w, t.id);
-        if (o.worth <= D.value("sellerWorth", 0.25)) {
+        // #80: a Rebuild / Blow it up team sells, a Win now / Contending team buys
+        if (o.worth <= D.value("sellerWorth", 0.25) || direction_seller(w, t.id)) {
             sellers.push_back(t.id);
             w.teams.at(t.id).selling = true;
-        } else if (o.odds >= D.value("buyerOdds", 0.5)) buyers.push_back(t.id);
+        } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id)) buyers.push_back(t.id);
     }
     r.shuffle(sellers);
     int done = 0;

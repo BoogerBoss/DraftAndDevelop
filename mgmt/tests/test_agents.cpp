@@ -8,6 +8,7 @@
 #include "footballmgmt/agents.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/roster.h"
 #include "footballmgmt/negotiation.h"
 
 using namespace fmgmt;
@@ -159,6 +160,14 @@ TEST_CASE("#42 A7 fog: a team learns an agent through dealings; a franchise seas
     CHECK_FALSE(agent_known(w, aid, team));
     for (int i = 0; i < 3; ++i) agent_event(w, p->id, team, "fair_offer");
     CHECK(agent_known(w, aid, team));
+    // (a generated league's first year can have nobody unsigned: put two good vested veterans on the market)
+    for (int k = 1; k <= 2; ++k) {
+        const std::string other = w.L.teams[static_cast<std::size_t>(k)].id;
+        const Player* best = nullptr;
+        for (const Player* q : w.on_team(other, Status::Roster))
+            if (w.files.at(q->id).accrued >= w.rules.roster.vestedVeteranSeasons && (!best || q->overall > best->overall)) best = q;
+        if (best) release_player(w, other, best->id, "test");
+    }
     f.run_until(w.year.start + 20); // into free agency
     CHECK_FALSE(w.shopping.empty());
     bool anyFlag = false;

@@ -1,5 +1,6 @@
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -203,6 +204,27 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             fo[id] = {{"tags", t.reputation.tags}, {"credibility", t.reputation.credibility}, {"patterns", counts}};
         }
         j["frontOffice"] = fo;
+        // #80 team direction: every team's (yours real, the rest as the media read them; the real one for the debug
+        // view), its history, and your staff's suggestion
+        {
+            OJson dir = OJson::object();
+            OJson labels = OJson::object();
+            for (const auto& id : direction_ids()) labels[id] = direction_label(w, id);
+            dir["labels"] = labels;
+            OJson teams = OJson::object();
+            for (const auto& t : w.L.teams) {
+                const TeamFile& tf = w.teams.at(t.id);
+                OJson hist = OJson::array();
+                for (const auto& h : tf.directionHistory) hist.push_back(OJson::array({iso_date(h.day), h.id, h.by}));
+                teams[t.id] = {{"direction", tf.direction}, {"read", tf.directionRead}, {"since", tf.directionSince}, {"history", hist}};
+            }
+            dir["teams"] = teams;
+            if (!w.userTeam.empty()) {
+                const DirectionSuggestion s = suggest_direction(w, w.userTeam);
+                dir["suggestion"] = {{"team", w.userTeam}, {"direction", s.id}, {"reason", s.reason}};
+            }
+            j["directions"] = dir;
+        }
         OJson prom = OJson::array();
         for (const auto& p : w.promises) prom.push_back(OJson::array({p.team, p.playerId, p.kind, iso_date(p.madeDay), p.dueSeason, p.resolved, p.kept}));
         j["promises"] = prom;

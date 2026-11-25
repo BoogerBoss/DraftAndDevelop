@@ -35,7 +35,9 @@
     "hurt_sat":         { "label": "Sat while he wanted to play hurt", "size": -1.5, "fadeWeeks": 3, "pref": "playing_time" },
     "hurt_played":      { "label": "Played hurt when he'd rather sit", "size": -1.5, "fadeWeeks": 4 },
     "scuffle":          { "label": "A scuffle in a joint practice", "size": -0.5, "fadeWeeks": 2 },
-    "brawl":            { "label": "A brawl in a joint practice",   "size": -1.0, "fadeWeeks": 3 }
+    "brawl":            { "label": "A brawl in a joint practice",   "size": -1.0, "fadeWeeks": 3 },
+    "direction_vet":    { "label": "The team is rebuilding",      "size": -2.0, "fadeWeeks": 26, "pref": "winning", "standing": true },
+    "direction_young":  { "label": "A chance to play in a rebuild", "size": 1.0, "fadeWeeks": 26, "pref": "playing_time", "standing": true }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

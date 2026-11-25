@@ -481,8 +481,18 @@ struct ScoutWeekLine {
     std::vector<std::string> unlocked; // notes found this week
 };
 
+// #80: one change of a team's direction
+struct DirectionChange {
+    int day = 0;
+    std::string id, by; // by: you | ai | ai-deadline
+};
 struct TeamFile {
     std::string id;
+    // #80 team direction (direction.h): win_now | contending | retool | rebuild | blow_it_up ("" = none: the GM's lean)
+    std::string direction, directionRead;        // the real one, the media's read of it
+    int directionSince = 0;                      // the season a Rebuild / Blow it up was declared (the owner's patience)
+    int directionChanges = 0, directionChangeSeason = 0;
+    std::vector<DirectionChange> directionHistory;
     int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
     int cutdownDesignationsUsed = 0;
     int elevatedThisGame = 0;
@@ -713,6 +723,8 @@ public:
     // queue 20 nagging injuries, soak counters (games are spell lengths, injury day to healthy)
     int minorModInjuries = 0, nagRolled = 0, nagExtensions = 0, nagAggravated = 0, nagSpellsPlayed = 0, nagSpellsRested = 0, minorModSpells = 0;
     double nagGamesPlayed = 0, nagGamesRested = 0, nagStartPlayed = 0, nagStartRested = 0, longestMinorModSpell = 0;
+    // #80 team direction (soak)
+    int directionChangesMade = 0, directionFlipFlops = 0;
     // #82 injured-list choices (injured_list.h), soak counters
     int irPlacements = 0, irPlacementsTrueShort = 0, irBlockedShort = 0, irDesignationsMade = 0, irWindowsExpired = 0, irActivations = 0, campListPlacements = 0;
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason

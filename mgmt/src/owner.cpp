@@ -1,4 +1,5 @@
 #include "footballmgmt/owner.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/ladders.h"
 
@@ -597,7 +598,8 @@ void owner_week(World& w, const std::string& team)
     const double ws = r.games ? static_cast<double>(r.wins) / r.games : 0.5;
     auto fans = w.teams.at(team).approval.find("fans");
     const double fanTerm = fans == w.teams.at(team).approval.end() ? 0.0 : (fans->second - 50) * S.value("fanWeight", 0.25);
-    const double target = std::clamp(55 + 110 * (ws - expected) + fanTerm, 0.0, 100.0);
+    const double gap = ws - expected; // #80: a declared rebuild's losing hurts less for a while; a contender's more
+    const double target = std::clamp(55 + 110 * (gap < 0 ? gap * direction_loss_scale(w, team) : gap) + fanTerm, 0.0, 100.0);
     const double market = 1.0 + S.value("market", 0.08) * (w.L.city_of(team).marketIndex - 3);
     const double pace = S.value("pace", 0.12) * (1.4 - o.scales["patience"] / 20.0) * market;
     o.standingWeekAgo = o.standing;

@@ -318,6 +318,62 @@ Settings: `data/health/health.json` `nagging` (every number a placeholder).
 - **Verified:** tests 357 of 357; 4-season soak 0 violation days, only the usual two short-run career FAILs, every
   nagging row ok. The 20-season soak ran with #80 on top (see #80's verify line).
 
+## #80 Team direction (queue 21, `proposals/80-team-direction.md`)
+
+Settings: `data/ai/direction.json` (every number a placeholder). Rob approved all five questions.
+- **Weights only.** A team's direction replaces its GM's win-now lean in #9's horizon weights. The lean still nudges
+  them by 20 % of its own row, and this season's worth still scales the first year. Everything that reads value
+  follows with no new rules: trades, free agency, cuts, the draft board and the cap planner all go through
+  `World::value` / `horizon_overall` / `horizon_weights`.
+  The test checks it: a Blow it up team values its youngest player against a 30+ veteran more than a Win now team does.
+- **How AI teams pick** (and what your staff suggest), one score:
+  - strength: the win share its roster projects, at the deadline blended half with its playoff odds;
+  - age: an old roster is pushed toward the extremes (old and good goes all in, old and bad tears it down);
+  - the GM's effective lean;
+  - next season's cap room.
+  Five bands turn the score into a direction. At most 3 AI teams on Win now and 3 on Blow it up: the strongest
+  scores keep it, the rest step in one. A team changes only when its score is past the band's edge by 0.15.
+  - AI teams pick on their first day, at the season review (after the GM's drift) and when the deadline weeks open.
+  - Your team is never picked for you. Your staff's suggestion comes with a one-line reason ("a good roster, an old
+    one: get better this year without mortgaging the future").
+  - A delegated GM with no direction from you keeps his own lean, which is the same as picking by his philosophy.
+- **The media's read:** yours is public; an AI team's is right 85 % of the time, else a neighbouring direction.
+- **Flip-flopping:** a second change between season reviews costs owner standing (−4) and fan satisfaction (−3), and
+  makes a "no plan" news line. The review starts a fresh count, so a deadline turn followed by next season's pick
+  isn't flip-flopping.
+- **Hooks on the same word:**
+  - **Depth chart:** when the staff pick an Auto starter, a player 25 or under gets +4 on a Rebuild or Blow it up
+    team (+2 on Retool). So he starts when within about 2, instead of being beaten by 2.
+  - **Mood:** declaring Rebuild or Blow it up gives veterans (28+) a standing "the team is rebuilding" reason. It's
+    sized by their winning preference, ×1.6 for Blow it up. Young players get "a chance to play", sized by playing
+    time. Trade requests already follow mood.
+  - **Owner:** a losing shortfall counts ×0.6 for a declared Rebuild for 2 seasons, ×0.5 for Blow it up for 3; then
+    ×1. Contending counts it ×1.2, Win now ×1.4.
+  - **Fans:** falling satisfaction moves at 0.6 of its pace while that patience lasts. Declaring Blow it up costs −6
+    satisfaction, Rebuild −2.
+  - **Deadline:** Rebuild and Blow it up teams sell, Win now and Contending teams buy, alongside the old worth and
+    odds tests.
+- **#62's buyer and seller matching** in the trade finder and AI partners is #62's to do. This item marks them and the
+  deadline reads them.
+- **Export** (franchise.json `directions`): labels; every team's direction, the media's read, since and history;
+  your staff's suggestion and reason. Trade records now carry both sides' directions on the day.
+- **Old tests made robust,** since the seeded leagues now play out differently:
+  - mood: every transaction before the last day is scanned. One logged after the last day's scan, a waiver clearing,
+    is read the next morning.
+  - #54 plan mode and #42 agents: a generated league's first year can have no free agents at all (one, from one cap
+    cut, before this change). The tests now release a vested veteran themselves.
+  - #12 charts: the test helper skips slots whose starter is promised a start.
+- **A real fix found by those tests:** a "player out" saved chart for a starter who was promised a start asked whether
+  to break the promise, though he was hurt and couldn't play anyway. Benching a hurt starter no longer counts as
+  breaking a start promise.
+- **Verified (full check):** tests 361 of 361; 20-season soak 0 FAIL, 0 violation days; 10-season league 0 FAIL.
+  Watch over 20 seasons:
+  - directions in use fall to 3.2 of 5 in the later seasons, and Blow it up never appears;
+  - only 12 % of deadline deals run from a Rebuild / Blow it up team to a Win now / Contending one (55 % over 4
+    seasons);
+  - deadline-day trades read 18 (target 6–10; 8–12 before #80).
+  Matching buyers with sellers is #62's job (queue 22); see its review.
+
 ## #89 ratings.json change (Rob: "in the morning") — held
 
 The change, scripted and tested:

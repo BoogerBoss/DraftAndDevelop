@@ -1,4 +1,5 @@
 #include "footballmgmt/depth.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/health.h"
 
@@ -280,9 +281,10 @@ void build_depth_chart(World& w, const std::string& team)
                 const Player* incP = inc == oldIncumbent.end() ? nullptr : w.player(inc->second);
                 double incG = -1e9, bestG = -1e9;
                 const Player* bestP = nullptr;
-                for (const auto& [g, p] : cands) {
+                for (const auto& [g0, p] : cands) {
                     if (pk.side != "special" && starters.count(p->id)) continue;
-                    if (!bestP) { bestP = p; bestG = g; }
+                    const double g = g0 + (pk.side == "special" ? 0.0 : direction_young_bonus(w, team, *p)); // #80
+                    if (!bestP || g > bestG) { bestP = p; bestG = g; }
                     if (p == incP) incG = g;
                 }
                 const Player* pick = bestP;
@@ -329,6 +331,8 @@ bool benches_promised(const World& w, const std::string& team, const std::string
     auto it = td.chart.find(package);
     if (it == td.chart.end() || !it->second.count(slot) || it->second.at(slot).empty()) return false;
     const std::string& cur = it->second.at(slot).front();
+    // a hurt starter isn't being benched (a player-out chart for him keeps the promise)
+    if (const Player* cp = w.player(cur); cp && w.injured(*cp)) return false;
     const TagDef* t = w.depthData.tag(tag_of(w, cur));
     return cur != playerId && t && t->promise == "start" && package == w.depthData.packages.front().id;
 }
