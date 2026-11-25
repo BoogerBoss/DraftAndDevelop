@@ -119,11 +119,34 @@ area hiding another, and one rule is easier to explain than two.
 - **Q6, the meeting's condition from the area:** yes. **Q7, business layer Off:** yes.
 - **Q8, money limits: moved to backlog #49** (budget allocation and balance), which needs more detail. O4 is kept
   here as the starting point only.
-- **Q3, the expectation:** yes, but "misses and successes need a scale: 7 wins against 8–9 isn't the same as 5; the
-  same for 8 as a success vs 10." Scaled outcomes are proposed in chat (2026-11-25), pending.
-- **Q4, culture goals:** yes. Rob asked where they come from; explained in chat, pending.
-- **Q5, pushback:** Rob suggests negotiating by choosing a different goal, or two different goals, instead of easing
-  one. Proposed in chat, pending.
+- **Q3, the expectation: yes, with scaled outcomes** (Rob 2026-11-25). Every goal is measured in **steps** from its
+  target, and each step counts.
+  - **The win goal:** one step = one win outside the band. Each step below costs **4** points of standing (tune) and
+    keeps counting at full size. Above the band, success **tapers** (Rob's example, band 8–9):
+
+    | Wins | Result | Extra above "met" |
+    |---|---|---|
+    | 9 | Met (full) | 0 |
+    | 10 | Above | +2 (half a step) |
+    | 11 | Well above | +3 (+1 more) |
+    | 12+ | Same as 11 | +3 |
+
+  - **Playoff wins** add on top (about +1 step each; tune).
+  - **Grace** discounts misses only (Q2).
+  - **The review shows it in words:** Well above · Above · Met · Just short · Short · Well short.
+  - **Other goals** use the same shape (a full miss per step below; half, then a quarter, then flat above) with their
+    own steps and **smaller amounts** (pending Rob's confirmation: secondary and stretch goals 2 points a step,
+    culture goals 1).
+- **Q4, culture goals: approved.** They come from his personality (which kinds he cares about; involvement sets how
+  many: 0–2) filtered by the club's situation (e.g. "Develop a quarterback" only with a young QB, "Keep the room
+  together" after a season with unhappy players). Picked at the review, fixed at camp; his vision can add one.
+- **Q5, pushback: agreed, as a swap.** At camp, for one goal a season, you may ask to swap it:
+  - **one for one:** he offers 2–3 replacements he'd accept, built from his personality and your situation;
+  - **one for two:** two smaller goals that together ask about as much.
+
+  He agrees by odds: higher when the replacement fits what he cares about and when your standing is good. A refusal
+  keeps the original and costs a little; an accepted swap costs nothing. It never applies to conditions agreed in
+  meetings or talks. This replaces §5's reasons and easing.
 
 
 **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
