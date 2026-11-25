@@ -133,7 +133,7 @@ std::string apply_plan_move(World& w, const std::string& team, const World::Plan
         if (p->status != Status::DraftProspect) return "no longer a prospect";
         const DraftPick* pk = next_pick(w, team);
         if (!pk) return "no pick left in the coming draft";
-        w.pendingContract = rookie_contract(w, *p, team, pk->round, pk->number > 0 ? pk->number : pk->round * 32 - 16, w.upcoming_draft_year());
+        w.pendingContract = rookie_contract(w, *p, team, pk->round, pk->number > 0 ? pk->number : pk->round * w.L.team_count() - w.L.team_count() / 2, w.upcoming_draft_year());
         return sign_player(w, team, m.playerId, Status::Roster, "draft");
     }
     return "unknown move " + k;

@@ -23,6 +23,8 @@ Money market_apy(const World& w, const Player& p, int season);
 double market_cap_factor(const World& w, int season);
 // Pick value of the rookie scale: total 4-year value and the signing bonus.
 std::pair<Money, Money> rookie_scale(const World& w, int overallPick, int season);
+// A pick in this league priced on the rookie scale's league size: 1 + (pick - 1) x rookieScaleTeams / teams.
+int rookie_scale_pick(const World& w, int pick);
 
 // --- cap maths
 Money cap_hit(const World& w, const Contract& c, int season);

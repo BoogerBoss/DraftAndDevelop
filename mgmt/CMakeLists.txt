@@ -186,6 +186,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_escalation.cpp
         tests/test_approval41.cpp
         tests/test_injury_report94.cpp
+        tests/test_rookie_scale.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

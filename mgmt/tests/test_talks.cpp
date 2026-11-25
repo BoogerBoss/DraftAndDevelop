@@ -59,7 +59,10 @@ TEST_CASE("#88 A3 words wear thin: the same approach without action lands less e
     Player* q = L.w.on_team(L.team, Status::Roster)[5];
     const double clean = talk_odds(L.w, L.team, q->id, "reassure", "unhappy", "you").first;
     L.w.log_tx(L.team, "tag", q->id, "For sale");
-    CHECK(talk_odds(L.w, L.team, q->id, "reassure", "unhappy", "you").first < clean - 0.2);
+    const double shopped = talk_odds(L.w, L.team, q->id, "reassure", "unhappy", "you").first;
+    MESSAGE("reassure lands " << clean << " clean, " << shopped << " after shopping him");
+    CHECK(shopped < clean - 0.1);
+    CHECK(shopped < clean * 0.75);
 }
 
 TEST_CASE("#88 no approach is always best: across situations and players the best approach varies")

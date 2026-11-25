@@ -21,6 +21,8 @@ struct Lab {
     {
         f.run_until(w.year.weekGames[1] - 3);
         team = w.L.teams[0].id;
+        // only this test's promise moves the team's credibility (the lead-in's own promises would resolve too)
+        std::erase_if(w.promises, [&](const Promise& x) { return x.team == team; });
         for (Player* q : w.on_team(team, Status::Roster))
             if (!w.injured(*q) && q->group != "ST" && q->group != "QB") { p = q; break; }
     }

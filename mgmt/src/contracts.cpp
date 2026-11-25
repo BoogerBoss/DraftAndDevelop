@@ -144,6 +144,13 @@ Money market_apy(const World& w, const Player& p, int season)
     return std::max(static_cast<Money>(minS), round_to(v, 10000));
 }
 
+int rookie_scale_pick(const World& w, int pick)
+{
+    const int teams = std::max<int>(1, static_cast<int>(w.L.teams.size()));
+    if (pick <= 0 || teams == w.figures.rookieScaleTeams) return pick;
+    return 1 + static_cast<int>(std::lround(static_cast<double>(pick - 1) * w.figures.rookieScaleTeams / teams));
+}
+
 std::pair<Money, Money> rookie_scale(const World& w, int pick, int season)
 {
     const double share = interp(w.figures.rookieScale, pick, true);
@@ -349,7 +356,7 @@ Contract build_contract(const World& w, const Player& p, const std::string& team
 
 Contract rookie_contract(const World& w, const Player& p, const std::string& team, int round, int pick, int season)
 {
-    const auto [total, bonus0] = rookie_scale(w, pick, season);
+    const auto [total, bonus0] = rookie_scale(w, rookie_scale_pick(w, pick), season);
     Contract c;
     c.playerId = p.id;
     c.teamId = team;

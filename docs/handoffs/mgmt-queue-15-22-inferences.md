@@ -446,3 +446,60 @@ rows for risk picks, in rounds 1–2 and in rounds 3–7:
 - the mean penalty on the board.
 
 The rows are informational and change nothing about the drafting.
+
+## #94 Injury report rework (queue 24, `proposals/94-injury-report.md`, approved 2026-11-24)
+
+Rob's rule: "there are no injury report lies". The doctor's Injuries section is part of the practice report, honest for
+every team, with nothing for you to set.
+- **What's gone:** AI teams bending about 1 in 10 lines, being "caught", the report-bending mood reactions ("left off
+  the report", "labelled on the report") and their soak rows. `health.json`'s `report` block is new.
+- **His real chance to play Sunday** (hidden), from two cases:
+  - eligible to play hurt and called to (#33 7c, unchanged): 72 % with one game left, 20 % with two, 5 % with three
+    or more (+5 points for a Minor injury);
+  - not played through but one game left on a Minor or Moderate injury: 25 % that his body is ready (he then plays
+    healed, with no dip);
+  - otherwise 0 (a Serious injury, or more games left): Out.
+  Each case adds 1 point per healing point from 10.5. Toughness plays no part here (Rob's answer 3: it softens the dip
+  and feeds his willingness).
+- **The doctor's read:** after each practice, his chance plus an error. The error's spread is 0.18 + 0.014 per
+  Diagnosis point under 10 (a 4 reads with about 0.26, a 17 with about 0.08), wider on Wednesday (×1.4) and Thursday
+  (×1.2). A read of 0.5 or more says Questionable, else Doubtful; Out is a fact the doctor knows, so it's never misread.
+  Friday's word is final. When the word changes over the week, the note says "Moving better today" or "Setback: held
+  back".
+- **Game day** (after practice, before the charts): a roll of his real chance.
+  - Ready and played through: he plays with the dip and counts as rushed (as before).
+  - Ready and not played through: healed, he plays.
+  - Not ready: he sits, and "not ready on game day" is logged.
+- **Timeline word** for Out lines with 2+ games: "Week to week" up to 3 games, "Out N–(N+2) weeks", or
+  "Season-ending" when he's out for the team's remaining games. Reserve-list players aren't on the report (the
+  Injuries screen's Reserve tab has them).
+- **Participation** stays as built (#22): a player played through practises Limited, one sitting does not practise.
+  "How he practised" doesn't move the chance, because participation follows the call; a trainer's choice that changes
+  the chance needs the per-practice stop the design dropped.
+- **Exports:** every team's lines with the Wednesday/Thursday/Friday words, participation, the timeline word and
+  whether he played (`reportColumns`). The Injuries screen's League tab gets every other team's public lines, and
+  `opponentThisWeek` holds this week's opponent's lines for the practice report's toggle. Your doctor's range and odds
+  stay in Day to day.
+- **Tests** (`test_injury_report94.cpp`, 250 trials): Questionable played 73 %, Doubtful 28 %, Out never. A step off:
+  Diagnosis 4 about 15–19 %, Diagnosis 17 under 1 %.
+
+## FA-opening cap room (Rob 2026-11-25; the UI session's note)
+
+The UI session saw almost no room when free agency opened in its test league (Cleveland $2.95M, New York $0).
+- **Where:** `proto.exe` defaults to the 8-team `stage4-8` league. The 32-team league opens free agency with plenty of
+  room (seed 2027, second league year: mean about $100M of a $344.5M cap, no team under $5M), on main and on this
+  branch.
+- **Why:** the rookie scale (`figures.json`) is written for 32 teams and was read by overall pick number. An 8-team
+  draft is picks 1–56, so every rookie was paid like a first- or second-rounder. Four classes of that took 30–36 % of
+  the cap, half the teams were over next season's cap at the new league year (Boston −$43.7M), and compliance cuts
+  left them at about $0.
+- **Fix:** a pick is priced at its 32-team equivalent, 1 + (pick − 1) × 32 / teams (`rookieScaleTeams`), for drafted
+  deals, the generated league's rookie deals and Plan mode's projection. In 8 teams, pick 9 is priced as pick 33. A
+  32-team league is unchanged to the dollar, so no seeded 32-team league moves.
+- **After the fix** (8 teams, seed 2027, second league year): mean room at the opening stop is $73M (was −$3M), and
+  teams spend it, with $44M left after opening day. Two of eight are still tight (Cleveland $1.3M, LA −$4.2M before
+  compliance). Each carries a $50.2M quarterback franchise tag on top of big veteran deals: a team's own cap situation,
+  not the market.
+- **Not covered:** the free-agent market fix's open item (signings at or near the minimum, 17–19 % against 25–35 % in
+  the 32-team soak). Room in the 32-team league was never short, so this fix doesn't touch that row; it still needs
+  its own look at the bottom of the market.

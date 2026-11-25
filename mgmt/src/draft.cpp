@@ -433,7 +433,7 @@ void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const st
         if (Player* c = cut_candidate(w, pk.owner, p->group)) release_player(w, pk.owner, c->id, "room for a draft pick");
     if (!sign_player(w, pk.owner, playerId, Status::Roster, "draft").empty()) {
         // no cap room for the rookie deal: make some and try again
-        const auto [total, bonus] = rookie_scale(w, pk.number, w.year.season);
+        const auto [total, bonus] = rookie_scale(w, rookie_scale_pick(w, pk.number), w.year.season);
         ai_make_cap_room(w, pk.owner, total / 4 + bonus);
         sign_player(w, pk.owner, playerId, Status::Roster, "draft");
     }

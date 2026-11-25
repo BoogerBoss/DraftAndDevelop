@@ -141,6 +141,7 @@ struct ContractFigures {
     int maxProration = 5, rookieMaxProration = 4, rookieYearsDrafted = 4, rookieYearsUndrafted = 3;
     double rookieRaiseCap = 0.25;
     std::vector<std::pair<int, double>> rookieScale, rookieBonusShare;
+    int rookieScaleTeams = 32; // the league size the rookie scale is written for
     Money udfaBonusMin = 5000, udfaBonusMax = 25000;
     int optionDeadlineDays = 53;
     int optionBaseRankFrom = 3, optionBaseRankTo = 25, optionPtRankFrom = 3, optionPtRankTo = 20;

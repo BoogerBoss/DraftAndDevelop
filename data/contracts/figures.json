@@ -24,6 +24,11 @@
   // #32 $16.8M, last pick ~$4.5M on a $301.2M cap), interpolated log-linearly between anchors; and the
   // share of it paid as a signing bonus.
   "rookieScale": [[1, 0.1902], [10, 0.0960], [32, 0.0558], [64, 0.0322], [100, 0.0225], [160, 0.0172], [257, 0.01494]],
+  // The scale above is for a league of rookieScaleTeams teams. In another size a pick is priced at its equivalent:
+  // 1 + (pick - 1) x rookieScaleTeams / teams (in 8 teams, pick 9 is priced as pick 33: the second round's first).
+  // Without it every pick of a small league's draft was a first- or second-round price and its rookies filled a third
+  // of the cap (the UI's 8-team league opened free agency with no room).
+  "rookieScaleTeams": 32,
   "rookieBonusShare": [[1, 0.665], [32, 0.50], [64, 0.30], [100, 0.18], [160, 0.08], [257, 0.035]],
   "undraftedBonus": [5000, 25000],
   // B4: 5th-year option (first-rounders): exercised by this many days after the league year starts in
