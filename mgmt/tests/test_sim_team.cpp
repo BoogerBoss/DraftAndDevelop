@@ -160,6 +160,10 @@ TEST_CASE("Sim hookups: an injured starter sits, the special-teams chart and the
     for (const auto* unit : {&t.st_depth.kickoff, &t.st_depth.kick_return, &t.st_depth.punt, &t.st_depth.punt_return})
         for (int p : *unit) CHECK((p >= 0 && p < fsim::kPeople));
     CHECK((t.st_depth.kick_returner >= 0 && t.st_depth.kick_returner < fsim::kPeople));
+    // the long snapper's long snap (#89 T3-30)
+    const Player* ls = chart_first(L.w, L.A, "special", "LS");
+    REQUIRE(ls);
+    CHECK(t.long_snap == rating(L.w, *ls, "long_snap"));
     // the special-teams coordinator: the special-teams duty's rating x 5 (was 50 for everyone)
     const double st = duty_rating(L.w, L.A, "special_teams");
     CHECK(coaching_record(L.w, L.A).specialTeams == doctest::Approx(st < 0 ? 10.0 : st));

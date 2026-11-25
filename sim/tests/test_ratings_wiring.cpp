@@ -1002,7 +1002,7 @@ TEST_CASE("#89 T2-16: jumping reach: unsupplied everyone is 75; supplied so, not
 TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the contested ball")
 {
     auto at = [](int rcv, int def) {
-        double att = 0, comp = 0, inc = 0;
+        double att = 0, comp = 0;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Man2})
             for (int play = 0; play < 13; ++play)
                 for (int i = 0; i < 60; ++i) {
@@ -1021,4 +1021,68 @@ TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the conte
     MESSAGE("contested completion, receivers' / defenders' jumping reach 45/90, 75/75, 90/45: " << low << " / " << even << " / " << high);
     CHECK(high > even + 0.04);
     CHECK(low < even - 0.04);
+}
+
+TEST_CASE("#89 T3-30: long snap: unsupplied is today's snap (0.8 s, no bad snaps); 75 the same rule")
+{
+    CHECK(long_snap_time(-1) == doctest::Approx(0.8));
+    CHECK(long_snap_block(-1) == 1);
+    CHECK(long_snap_bad(-1) == 0);
+    CHECK(long_snap_time(75) == doctest::Approx(0.8));
+    CHECK(long_snap_block(75) == doctest::Approx(1));
+    CHECK(long_snap_bad(75) == 0);
+    CHECK(long_snap_bad(99) == 0);
+    CHECK(long_snap_time(99) < 0.72);
+    CHECK(long_snap_time(50) > 0.88);
+    // unsupplied: a punt is snapped in 0.8 s and never snapped badly
+    for (int i = 0; i < 300; ++i) {
+        KickSetup ks;
+        ks.type = KickType::Punt;
+        ks.spot = 70;
+        ks.seed = 310000 + std::uint64_t(i);
+        const KickReport r = KickPlay(ks).run();
+        CHECK(!r.bad_snap);
+        CHECK(r.snap_time == doctest::Approx(0.8));
+    }
+}
+
+TEST_CASE("#89 T3-30: long snap: a poor snapper gets punts and kicks blocked and snaps the odd one away")
+{
+    auto punts = [](int ls) {
+        int blocked = 0, bad = 0;
+        double net = 0;
+        const int n = 4000;
+        for (int i = 0; i < n; ++i) {
+            KickSetup ks;
+            ks.type = KickType::Punt;
+            ks.spot = 70;
+            ks.punt_block_rate = 0.02; // raised so the block odds show in a test's reps
+            ks.long_snap = ls;
+            ks.seed = 320000 + std::uint64_t(i) * 7;
+            const KickReport r = KickPlay(ks).run();
+            blocked += r.result == KickResult::Blocked;
+            bad += r.bad_snap;
+            net += 70 - r.spot;
+        }
+        return std::array<double, 3>{double(blocked) / n, double(bad) / n, net / n};
+    };
+    const auto lo = punts(40), mid = punts(75), hi = punts(99);
+    MESSAGE("punts, long snap 40 / 75 / 99: blocked " << lo[0] << " / " << mid[0] << " / " << hi[0] << "; bad snaps " << lo[1] << " / " << mid[1] << " / "
+            << hi[1] << "; net " << lo[2] << " / " << mid[2] << " / " << hi[2]);
+    CHECK(lo[0] > mid[0] * 1.3);
+    CHECK(hi[0] < mid[0]);
+    CHECK(lo[1] > 0.005);
+    CHECK(mid[1] == 0);
+    auto fgs = [](int ls) {
+        Pcg32 rng(330000);
+        KickerRatings k;
+        int good = 0;
+        const int n = 20000;
+        for (int i = 0; i < n; ++i) good += kick_field_goal(k, 40, 0, 0.012, rng, ls).good;
+        return double(good) / n;
+    };
+    const double flo = fgs(40), fmid = fgs(75), fhi = fgs(99);
+    MESSAGE("field goals from 40, long snap 40 / 75 / 99: " << flo << " / " << fmid << " / " << fhi);
+    CHECK(flo < fmid - 0.01);
+    CHECK(fhi >= fmid - 0.005);
 }

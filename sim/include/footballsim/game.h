@@ -373,6 +373,7 @@ struct Team {
     // returner (a specialist too: fast and elusive) and the units.
     KickerRatings kicker;
     KickerRatings punter;
+    int long_snap = -1; // the long snapper's long snap (#89 T3-30; -1 = not supplied, plays as 75)
     SkillRatings returner = returner_ratings();
     GamePlanDials plan; // the game plan's dials (above)
     // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who

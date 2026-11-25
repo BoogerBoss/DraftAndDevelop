@@ -399,6 +399,11 @@ inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Te
     // specialists (not people on the sim's energy list)
     if (const Player* p = pick.chart("special", "K")) t.kicker = kicker(w, *p);
     if (const Player* p = pick.chart("special", "P")) t.punter = punter(w, *p);
+    // the long snapper (#89 T3-30): may be a starter too (the chart falls back to OL / TE), so any healthy man on it
+    {
+        Picker ls{w, team, {}};
+        if (const Player* p = ls.chart("special", "LS")) t.long_snap = Reader{w, *p}.r("long_snap");
+    }
     std::set<std::string> taken;
     for (const auto& id : out.person)
         if (!id.empty()) taken.insert(id);

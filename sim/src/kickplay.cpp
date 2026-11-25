@@ -46,6 +46,12 @@ TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackl
 constexpr Scalar kStCoachEdge = Scalar(0.45); // the coordinators' share of a block's edge (overnight queue Q3: 0.8 made a 98 coordinator +1.6 a game, 0.35 +0.44; T)
 constexpr int kKickoffHold = 70;             // a kickoff return's block holds this many ticks longer (T: returns of 20.6 yd, NFL 25.9)
 constexpr Scalar kSecondLevel = Scalar(12);
+// The long snap (#89 T3-30; kickplay.h long_snap_time()). A bad punt snap: smothered (as a block) one time in
+// kBadSnapLost, else kicked kBadSnapDelay s late, kBadSnapShort yd shorter and 0.4 s lower. A bad field-goal snap:
+// the hold never gets down one time in kBadHoldLost (no kick), else the kick's line error x kBadHoldWild.
+constexpr Scalar kSnapBase = Scalar(0.8), kSnapSpread = Scalar(0.4), kSnapBlock = Scalar(2), kBadSnap = Scalar(0.03);
+constexpr Scalar kBadSnapLost = Scalar(0.2), kBadSnapDelay = Scalar(0.7), kBadSnapShort = Scalar(6);
+constexpr Scalar kBadHoldLost = Scalar(0.4), kBadHoldWild = Scalar(1.8);
 constexpr Scalar kCoffinShare = Scalar(0.35);  // pinned punts aimed for the coffin corner (overnight queue Q2; T)
 constexpr Scalar kLetGoInside = Scalar(7);    // the returner lets a punt landing inside his 7 go (backlog #48, T: inside the 10 - 19% of punts were downed, NFL 11.5%)
 constexpr Scalar kFairCatchWithin = Scalar(0.55); // he calls a fair catch with a coverer this close in time (s; backlog #48, T: 0.7 gave 38% fair catches with the placement, NFL 27%)
@@ -129,15 +135,28 @@ KickPlay::KickPlay(const KickSetup& setup) : setup_(setup), w_(setup.seed)
     if (ko) {
         kick_time_ = Scalar(0.3);
     } else {
-        // The snap (0.8 s) and the get-off (1.25 s): kicked at 2.05 s.
-        kick_time_ = Scalar(2.05);
+        // The snap (0.8 s at long snap 75, #89 T3-30) and the get-off (1.25 s): kicked at 2.05 s.
+        report_.snap_time = long_snap_time(setup.long_snap);
+        kick_time_ = setup.long_snap < 0 ? Scalar(2.05) : report_.snap_time + Scalar(1.25);
     }
     ball_.state = BallState::Held;
     ball_.holder = kicker_;
     ball_.pos = {w_.body(kicker_).pos.x, 0, Scalar(0.3)};
-    if (!ko && rng01() < setup.punt_block_rate) {
+    if (!ko && rng01() < setup.punt_block_rate * long_snap_block(setup.long_snap)) {
         report_.result = KickResult::Blocked;
         finish(KickResult::Blocked, s + 8); // recovered about 8 yd behind the line
+    } else if (!ko) {
+        // A bad snap (#89 T3-30): the punter chases it. One in kBadSnapLost is smothered before he gets it off
+        // (as a block: recovered 8 yd behind the line); the rest are kicked kBadSnapDelay s late and hurried.
+        const Scalar bad = long_snap_bad(setup.long_snap);
+        if (bad > 0 && rng01() < bad) {
+            report_.bad_snap = true;
+            if (rng01() < kBadSnapLost) {
+                finish(KickResult::Blocked, s + 8);
+            } else {
+                kick_time_ += kBadSnapDelay;
+            }
+        }
     }
 }
 
@@ -168,6 +187,10 @@ void KickPlay::kick()
         } else {
             gross = Scalar(43.5) + 5 * pw + gaussian(r) * (Scalar(3.5) + 3 * (1 - acc));
             hang = Scalar(0.075) * gross + Scalar(0.3) + Scalar(0.8) * hg + Scalar(0.2) * gaussian(r);
+        }
+        if (report_.bad_snap) { // hurried after a bad snap (#89 T3-30)
+            gross -= kBadSnapShort;
+            hang -= Scalar(0.4);
         }
         x = los - gross;
         y = (r.next_unit() < Scalar(0.5) ? 1 : -1) * Scalar(8) + gaussian(r) * (4 + 6 * (1 - acc)); // directional
@@ -636,13 +659,25 @@ std::uint64_t KickPlay::hash() const
 // distance / 40 m) degrees, x (1 + hash offset / 20 yd). Good if it crosses the goal
 // line at the back of the end zone (the uprights, 18.5 ft apart, 10 ft crossbar) between them and
 // above the bar. Blocked first with chance block_rate (a little more from long range: a lower ball).
-FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, Scalar hash_y, Scalar block_rate, Pcg32& rng)
+Scalar long_snap_time(int r) { return r < 0 ? kSnapBase : kSnapBase + kSnapSpread * (Scalar(0.75) - unit(r)); }
+Scalar long_snap_block(int r) { return r < 0 ? Scalar(1) : clamp(1 + kSnapBlock * (Scalar(0.75) - unit(r)), Scalar(0.5), Scalar(2)); }
+Scalar long_snap_bad(int r) { return r < 0 ? Scalar(0) : kBadSnap * max(Scalar(0), Scalar(0.75) - unit(r)); }
+
+FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, Scalar hash_y, Scalar block_rate, Pcg32& rng, int long_snap)
 {
     FieldGoalResult r;
     const Scalar pw = unit(k.power), acc = unit(k.accuracy);
-    if (rng.next_unit() < block_rate * (distance_yards > 45 ? Scalar(1.5) : Scalar(1))) {
+    if (rng.next_unit() < block_rate * (distance_yards > 45 ? Scalar(1.5) : Scalar(1)) * long_snap_block(long_snap)) {
         r.blocked = true;
         return r;
+    }
+    // A bad snap (#89 T3-30): the hold never gets down (no kick), or a bobbled hold sprays the kick.
+    if (const Scalar bad = long_snap_bad(long_snap); bad > 0 && rng.next_unit() < bad) {
+        r.bad_snap = true;
+        if (rng.next_unit() < kBadHoldLost) {
+            r.no_kick = true;
+            return r;
+        }
     }
     const Scalar d = yards(distance_yards);               // to the uprights
     const Scalar speed = Scalar(21.8) + 4 * pw + Scalar(0.6) * gaussian(rng);
@@ -650,7 +685,7 @@ FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, S
     const Scalar vx = speed * std::cos(angle), vz = speed * std::sin(angle);
     const Scalar t = d / vx;
     const Scalar z = Scalar(0.2) + vz * t - Scalar(0.5) * kGravity * t * t;
-    const Scalar sigma = (Scalar(1.25) + Scalar(1.6) * (1 - acc)) * (Scalar(0.5) + d / 40) * (Scalar(1) + std::abs(hash_y) / yards(20)) * Scalar(3.14159265) / 180;
+    const Scalar sigma = (Scalar(1.25) + Scalar(1.6) * (1 - acc)) * (Scalar(0.5) + d / 40) * (Scalar(1) + std::abs(hash_y) / yards(20)) * Scalar(3.14159265) / 180 * (r.bad_snap ? kBadHoldWild : Scalar(1));
     const Scalar aim = std::atan2(-hash_y, d);                // from the hash to the middle
     const Scalar line = aim + sigma * gaussian(rng);
     const Scalar y = hash_y + d * std::tan(line);

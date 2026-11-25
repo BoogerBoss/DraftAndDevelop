@@ -65,6 +65,9 @@ struct KickSetup {
     // The rules (game.h Rules).
     Scalar kickoff_touchback = 35, kickoff_short_spot = 40, punt_touchback = 20;
     Scalar punt_block_rate = Scalar(0.004);
+    // The long snapper's long snap (#89 T3-30; -1 = not supplied, plays as 75): the snap's time, the
+    // block odds it leaves, the odd bad snap (long_snap_time() and the rest, below).
+    int long_snap = -1;
 };
 
 struct KickReport {
@@ -75,6 +78,8 @@ struct KickReport {
     Scalar gross = 0;       // punts: line of scrimmage to where it came down, yards
     Scalar return_yards = 0;
     bool fumble_lost = false; // the returner fumbled after the catch and the kicking team recovered
+    bool bad_snap = false;    // a punt: the snap was off target (#89 T3-30)
+    Scalar snap_time = 0;     // a punt: the snap's time, s
     int blocks = 0;           // blocks made in space (a coverer walled off)
     int held_ticks = 0;       // coverer-ticks held by a block (tuning)
     int return_end = 0;       // a return ended: 0 tackled, 1 out of bounds, 2 the clock (tuning)
@@ -142,11 +147,22 @@ struct FieldGoalResult {
     bool good = false;
     bool blocked = false;
     bool short_ = false; // under the crossbar
+    bool bad_snap = false; // the snap was off target (#89 T3-30): the hold was bobbled
+    bool no_kick = false;  // ... and never got down: no kick (not good)
     Scalar miss_by = 0;  // m wide of the nearer upright (0 if inside)
     // The ball off the foot, for drawing: from the hold (z 0.2 m) with x toward the uprights, y as the
     // field's (the ball's y = hash + v.y / v.x x the distance run). Zero if blocked.
     Vec3 launch_vel{};
 };
-FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, Scalar hash_y, Scalar block_rate, Pcg32& rng);
+FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, Scalar hash_y, Scalar block_rate, Pcg32& rng,
+                                int long_snap = -1);
+
+// The long snap (#89 T3-30; rulebook 24). r = the snapper's long snap, -1 = not supplied (plays as 75,
+// exactly today's: 0.8 s, no bad snaps). Time to the punter = 0.8 + 0.4 x (0.75 - r) s (99 0.70 s,
+// 50 0.90 s); the block odds x clamp(1 + 2 x (0.75 - r), 0.5, 2); a bad snap with chance
+// 0.03 x max(0, 0.75 - r) (a 50 one in 133, 75 and up never).
+Scalar long_snap_time(int r);
+Scalar long_snap_block(int r);
+Scalar long_snap_bad(int r);
 
 } // namespace fsim

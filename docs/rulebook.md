@@ -2660,7 +2660,8 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
     at the release has his hands on him if he's within 6 yd (the lines start 5 yd apart); the
     second man leads the returner onto the nearest coverer nobody has.
 - **The punt** (spread punt): the gunners split 22 yd, the five linemen, two wings and the
-  personal protector; the punter 14 yd deep. Snap 0.8 s, the kick at 2.05 s. Blocked 0.4% (a roll).
+  personal protector; the punter 14 yd deep. Snap 0.8 s, the kick at 2.05 s (the snap's time reads the long
+  snap, below). Blocked 0.4% (a roll).
   - **The kick** (T): for distance, gross 43.5 + 5 x power (sd 3.5 + 3 x (1 - accuracy)), hang
     0.075 x gross + 0.3 + 0.8 x hang (4.2-4.5 s); from his own 42 on, pinned - aimed at the 8 (sd 3
     + 5 x (1 - accuracy)), hang 4.3 s. Directional: 8 yd to one side.
@@ -2710,6 +2711,17 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
   uprights with a line error of (1.25 + 1.6 x (1 - accuracy)) x (0.5 + distance / 40 m) degrees, x
   (1 + hash offset / 20 yd); good if it crosses the end line between the uprights (18.5 ft) and over
   the bar (10 ft).
+- **The long snap** (#89 T3-30; the long snapper's long snap, r): the same snapper on punts, field goals and
+  extra points. Unsent (-1) it plays as 75, which is exactly the rule before it was wired. A snapper on the chart
+  who also starts (it falls back to a lineman or tight end) still snaps.
+  - **Time to the punter:** 0.8 + 0.4 x (0.75 - r) s: a 99 0.70 s, a 50 0.90 s. The kick comes 1.25 s after it.
+  - **The block odds** (punts and field goals) x clamp(1 + 2 x (0.75 - r), 0.5, 2): a 99 x0.52, a 50 x1.5, a 40 x1.7.
+  - **A bad snap:** chance 0.03 x max(0, 0.75 - r) a kick: a 50 one in 133, a 40 one in 95, 75 and up never. On a
+    punt, one in five is smothered before he gets it off (as a block, recovered 8 yd behind the line); the rest are
+    kicked 0.7 s late, 6 yd shorter and 0.4 s lower. On a field goal or extra point, the hold never gets down
+    four times in ten (no kick, a miss); otherwise the kick's line error is x1.8.
+  - **Measured** (test, 4,000 punts a snapper, the block rate raised to 2% so it shows): blocked 3.8% / 2.1% / 1.0%
+    at 40 / 75 / 99, bad snaps 1.0% / 0 / 0; field goals from 40 yd made 91.9% / 93.0% / 94.2%.
 - **Measured** (T; the default ratings):
 
   | | Sim | NFL |
@@ -2745,8 +2757,8 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
   took most of an elite returner's edge over a coverer); touchbacks 2.9% against 7.7%; no kick-return
   touchdowns - the pursuit catches every breakaway by about 55 yards (coverers at speed 80 against a
   returner at 88 over 90 yards). Not built: kick-return schemes, punt-block and punt-safe modes, the
-  fake's own play (a roll), penalties on the kicking team, the field-goal / extra-point unit and a long
-  snapper as a player (the field goal is the kicker's flight), wind.
+  fake's own play (a roll), penalties on the kicking team, the field-goal / extra-point unit as players (the
+  field goal is the kicker's flight; the long snapper is a rating, not a body), wind.
 
 ## 25. In-game energy and the rotation
 
@@ -3466,7 +3478,7 @@ not on its own.
 | 75 | Kick accuracy | Accuracy | Read in 24 |
 | 76 | Punt power | Distance | Read in 24 |
 | 77 | Punt accuracy | Placement | Read in 24 |
-| 78 | Long snap | Operation time, the odd bad snap | Not wired yet (#89 T3-30) |
+| 78 | Long snap | Operation time, the odd bad snap | Read in 24: the snap's time, the block odds, bad snaps (#89 T3-30) |
 | 79 | Returns | Fielding cleanly, the fair-catch decision | Blended into returners' vision and elusiveness (24). Alone: not wired yet (#89 T3-31) |
 
 **Tendencies** (section 32) are what a player chooses, not how well. Since #89 step 0, management sends every one the

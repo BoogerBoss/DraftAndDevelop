@@ -1106,7 +1106,7 @@ void Game::try_after_touchdown()
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
         const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
-        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_);
+        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
         record_field_goal(xp, Scalar(33), xp_hash, true);
         (void)r.extra_point_make;
         if (xp.good) {
@@ -1270,7 +1270,8 @@ bool Game::fourth_down_kick()
         stats_[std::size_t(o)].fg_att++;
         ++stats_[std::size_t(o)].plays;
         const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_);
+        const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
+        if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
         record_field_goal(fg, fg_dist, hash, false);
         if (fg.good) {
             state_.score[std::size_t(o)] += r.field_goal_points;
@@ -1316,11 +1317,13 @@ void Game::punt()
         st_units(ks, o); // the units from the depth charts (backlog #48)
         ks.punt_touchback = static_cast<Scalar>(r.punt_touchback);
         ks.punt_block_rate = r.punt_blocked;
+        ks.long_snap = kt.long_snap;
         record_kick(ks, o);
         const KickReport kr = KickPlay(ks).run();
         st_after_kick();
         kicks_.back().result = kr.result;
         kicks_.back().spot = kr.spot;
+        if (kr.bad_snap) note(kick + " BAD SNAP on the punt");
         // Style stats (#74): a punt the returner fielded or fair-caught.
         if (kr.result == KickResult::FairCatch || kr.result == KickResult::Returned || kr.result == KickResult::ReturnTD || kr.result == KickResult::MuffLost) {
             StyleLine& rs = style_[std::size_t(d)][std::size_t(st_returner_ >= 0 ? st_returner_ : int(kPersonRET))];

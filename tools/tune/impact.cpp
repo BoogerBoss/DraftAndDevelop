@@ -1941,6 +1941,7 @@ std::vector<Row> rows()
     add("kick accuracy", "kicker", "field goals missed", &G::fg_miss, -1, [](Team& t, bool) { t.kicker.accuracy += 20; });
     add("punt power", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.power += 20; });
     add("punt accuracy", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.accuracy += 20; });
+    add("long snap (#89 T3-30)", "long snapper", "field goals missed", &G::fg_miss, -1, [](Team& t, bool) { t.long_snap = 95; }); // unsent plays as 75
     add("returns (+ vision, elusiveness)", "kick returner", "kick return start", &G::kr_start, 1, [](Team& t, bool) {
         t.returner.vision += 20;
         t.returner.elusiveness += 20;
