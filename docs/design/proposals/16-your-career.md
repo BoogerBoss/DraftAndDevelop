@@ -1,7 +1,139 @@
 # #16 Your career after a firing — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 8 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-25** with backlog #67, #77 and #96 folded
+in). Group 8 of the implementation order. Not current until approved. The Refresh section fits it to what's been
+approved since and **overrides the older sections where they differ**. Every number is a placeholder to tune._
+
+## Refresh (2026-11-25)
+**Approved since 2026-11-18 that this builds on:**
+- #5 relationships and memory, #13 staff loop, #14 analytics, #24 wording, #44 GM philosophy, #63 rumours, #72 contract
+  grades, #88 talks;
+- #60 dropped tampering, but kept the permission to interview staff;
+- the consistency review.
+
+**Not approved yet:** #15, the owner model (group 9). The owner-side rules here are written to #15's draft and settle
+with it:
+- the warning rule;
+- the review timing;
+- the "Conduct and culture" area that interest elsewhere moves.
+
+**R1. Philosophy on the person: already approved** (#44: "the philosophy moves with the GM"). §1's and the AI section's
+"moves onto the person" now just points to #44. Build: check what the code does today.
+
+**R2. One reputation ladder for every person: already approved** (#13). Reputation is 1–20, stored, and shown as
+**Tarnished · Unproven · Respected · Highly rated · Elite**. You, GMs, executives and coaches use the same scale.
+Final wording goes to #70's labels review. Old Q9 and Q13 are settled.
+
+**R3. Out of work, you keep the data hub** (#14). Every stat and metric is exact and public, so the unemployed view
+keeps the whole data hub (Stats and Advanced) and the public win probability and EPA. There are no tidbits, because
+you have no director. Ratings fog stays per team, as §3 says.
+
+**R4. Leaks go through rumours** (#63: only real leaks, no planting).
+- An approach, a request to interview or your listening can leak as a rumour, by the usual leak odds (the owner's
+  involvement, your PR director).
+- The media's cost then follows from the rumour, as §6 says.
+- Declining publicly stays your choice.
+
+**R5. Owners remember** (#5's one store for every pair of people). Each owner keeps a tie with you, like any two
+people.
+- **Fired you:** a lasting "fired him" memory. He ranks you lower (−) for about 3 seasons.
+- **You left him for another job:** a "walked out on us" grudge, the same size.
+- **You won him a title:** a lasting +.
+- The guarantee (§3) never relies on an owner who holds a grudge.
+- AI GMs get the same memories.
+
+**R6. The résumé gains three lines** (§5's table):
+- **Deals** (#72): your contract and trade grades with hindsight, the best and worst deal, and the share graded B or
+  better. This joins Cap health.
+- **Hires** (#14): your head coaches' game-day decision review against the model, beside their records.
+- **Awards** (R7) and **your tree** (R8).
+
+**R7. Front-office awards** (#77, folded in).
+- **One award, Executive of the Year,** voted at season's end by a media panel (#55).
+- **What the panel reads:**
+  - the season's facts: win share against last season, playoff result;
+  - #72's grades for the year's signings and trades;
+  - draft hits with hindsight from earlier drafts.
+- Each voter weighs these by their own lean: a hot-take host likes the win jump, the analytics writer the grades.
+- **Who's eligible:** every seat holder, you and AI GMs alike.
+- **What it gives:** a résumé line, a page flag, news, and a reputation + that fades like any season.
+- Owners hiring read it through the résumé, so there's no separate bonus.
+- More awards (assistant GM of the year, a cap award) wait until one proves itself.
+
+**R8. Front-office trees** (#67, folded in). #44 already seeds a GM's philosophy toward his mentor's. This adds the tree
+itself:
+- **Who is whose:** an executive's mentor is the seat holder he served under longest, at least 2 seasons, as assistant
+  GM or director of player personnel. It's recorded on his Career and history tab, and a tree view shows who came from
+  whose front office.
+- **Hiring from a tree:**
+  - a new GM tends to bring his assistant GM or director from his own tree;
+  - an owner gives a small + to a candidate from a tree whose GMs have good reputations (the average reputation of the
+    tree's seat holders).
+- **Your tree:** executives who came up under you and became GMs elsewhere. It's shown on your résumé's Hires line and
+  earns staff-hire picks (R10).
+- **Coaching trees** stay #13's (the head coach's coordinators who became head coaches).
+
+**R9. Assistant coaches' own ambitions** (#96, folded in, built on #13's ambition and contact rules).
+- **Who:** a coordinator or position coach who is **Ready** for the next job (#13's readiness) and ambitious (high ego
+  or competitiveness).
+- **When:** once his team's season is over, he's open to interviews elsewhere. His page shows **Open to interviews
+  elsewhere** and **Hot candidate** when clubs ask (#13's header flags).
+- **Clubs ask your permission** (a to-do Decision, as #13 §6).
+  - **A promotion** (coordinator to head coach, position coach to coordinator) **can't be refused**, as 02 E2 says.
+  - **A sideways move** you may refuse. That costs "− permission refused" on his tie with you (#13's career reasons).
+- **Leaks:** an interview can leak as a rumour (#63). "Coordinator X interviewed in Denver" is news. A loyal coach
+  who stays gets a small + with the players.
+- **Passed over:** if he interviews and isn't hired, or an outsider gets the job above him at your club, he takes
+  #13's "− passed over". Twice running makes him likelier to leave at the next chance. Others don't mind.
+- **Nothing during the regular season** (#13's contact rule).
+
+**R10. Staff-hire picks: 3 continuous seasons** on your staff (Rob's edit in #13). This replaces §5's and the AI
+section's "#13 §5 definition", for executives too.
+
+**R11. Your background** (#68): at setup you may pick one (scouting, coaching, cap, analytics), or leave it blank.
+- It's **only a label** on your page and résumé. You start Unproven either way.
+- Owners in interviews read it as flavour only.
+- #68 decides later whether backgrounds seed anything for people with ratings. You have no ratings.
+
+**R12. Your page is #71's one person page:** the shared header and tabs, with Résumé and Job market as your job tabs.
+
+**R13. Roster control** (#66, not designed yet): the interview question "Our head coach?" stays. A power coach's
+demands come with #66.
+
+**R14. #13 housekeeping:** #13's Control mood line listed "a game-management policy he dislikes (#14)". #14 dropped the
+policy (2026-11-25), so the line is removed from #13.
+
+### Questions (refreshed; these replace the old list at the end)
+1. **The core as written** (§1–§8 with this refresh):
+   - being fired continues the save;
+   - the unemployed phase (League and Home stay; Team, Staff, Scouting, Transactions and Business greyed; Continue
+     stops only on job events; Retire);
+   - the job market (interest, a 3-question first interview, a second interview, offers with goals from your answers);
+   - owners rank you with the same formula as AI candidates;
+   - your page and résumé.
+
+   _Recommend: yes._
+2. **The guarantee:** at least one interview every hiring cycle with an opening, and an offer from the least attractive
+   open seat after two cycles without a job? _Recommend: yes, so the save never dead-ends._
+3. **Your contract in years only** (3–5, no salary; extensions at High standing, non-renewal at Low)? _Recommend: yes.
+   You have no personal money._
+4. **Warning before firing** (with #15): the emergency meeting or a final warning at the review always comes first?
+   _Recommend: yes._
+5. **The owner review on the day after each club's last game** (Black Monday if it misses the playoffs; with #15)?
+   _Recommend: yes. Firings then land in the carousel._
+6. **No mid-season hires** (an interim runs the club until its season ends), and **no compensation** when you leave
+   under contract with permission? _Recommend: yes to both._
+7. **A new regime's clean slate:** clear any player tag in your first 30 days at no credibility cost, and keep
+   inherited promises at half credibility in year one. Both are exceptions to the approved rule 03 R2, so they need
+   your call. _Recommend: yes, each limited as written._
+8. **R5–R8:** owners remember (fired you, walked out, a title); the résumé's Deals, decision review and Awards lines;
+   **one award, Executive of the Year**, from a media panel; **front-office trees** with mentors and hiring from a
+   tree? _Recommend: yes._
+9. **R9, assistants' ambitions:** after the season, ready ambitious coaches interview. You can't refuse a promotion,
+   but you can refuse a sideways move at a cost to his tie with you. Leaks go through rumours, and being passed over
+   costs his morale. _Recommend: yes._
+10. **R11, your background** as a label only, starting Unproven either way? _Recommend: yes._
+11. **Difficulty leaves the job market alone** (only owner patience changes how fast you're fired)? _Recommend: yes._
 
 ## What exists today
 

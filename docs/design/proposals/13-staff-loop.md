@@ -194,7 +194,7 @@ out**. Shown as a word plus a trend arrow, never a number (09 6g, words for stat
 | Team results | win share vs expectation, playoffs | winning; competitiveness | ~6 weeks |
 | Pay vs market | salary ÷ his market value (§4) | money; financial ambition | while it lasts |
 | Security | contract years left; head coach on the hot seat (owner standing Low) | job security | while it lasts |
-| Control | promises kept / broken (09 5h); play-calling given or taken; overruled on the interview panel (09 5h); a game-management policy he dislikes (#14) | control; ego | a season (broken promise), ~8 weeks (others) |
+| Control | promises kept / broken (09 5h); play-calling given or taken; overruled on the interview panel (09 5h) | control; ego | a season (broken promise), ~8 weeks (others) |
 | Scheme freedom | his preferred scheme run or not (only the play-callers' schemes run, 04 A2) | scheme freedom | while it lasts |
 | Location | market, climate, hometown, taxes | those preferences | static |
 | Workload | Overloaded / burnout (04 A4); **Light load for an ambitious coach** ("not given enough") | — ; ego, competitiveness | while it lasts |

@@ -947,7 +947,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
-    with them, plus how much you know of another GM's philosophy (#43).
+    with them, plus how much you know of another GM's philosophy (#43). **Refreshed 2026-11-25** (proposals/16-your-career.md
+    Refresh R1-R14, 11 questions open) with #67 front-office trees, #77 Executive of the Year and #96 assistants'
+    ambitions folded in; owner-side rules settle with #15.
 
 **League over time** (design 17 and 18 together)
 17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
@@ -1205,7 +1207,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 66. **Roster control: head coach vs GM** (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
     it to the head coach), how disagreements play out, what a power coach demands when hired, and how it sits with
     your own role and delegation.
-67. **Front-office trees** (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
+67. **Front-office trees** (**folded into #16's refresh 2026-11-25**, R8) (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
     trees: who came from whose front office, philosophy passed down, hiring from a tree.
 
 68. **Career backgrounds for everyone** (Rob 2026-11-21, from #44): every person gets a background that seeds traits,
@@ -1260,7 +1262,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     draft night; each pick re-graded after three seasons by what he became against his slot (#72's measured value);
     feeds GM deal records (#72's Deals tab), the job market (#16) and #69's valuation review.
 
-77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
+77. **Front-office awards** (**folded into #16's refresh 2026-11-25**, R7) (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
 
 78. **Facilities: full scoping** (Rob 2026-11-22; expanded the same day). Today (§14, 06 U5) five types at levels 1–5
@@ -1380,7 +1382,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 95. **Coaching style slider** (Rob 2026-11-24, from #13): the 1–20 Taskmaster ↔ Player's coach style that #87 left to
     #35, on every coach, read by coach fit (a player's coaching-style preference against his head coach's style) and
     shown as words. With #35 (group 10b) or group 8.
-96. **Assistant coaches' own ambitions** (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
+96. **Assistant coaches' own ambitions** (**folded into #16's refresh 2026-11-25**, R9) (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
     next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
     when he's passed over, and how it shows on his page. Group 8, with #16.
 97. **In-game coach and play-calling intelligence and tendencies** (Rob 2026-11-24, from #14): how play-callers think
