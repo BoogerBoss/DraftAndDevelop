@@ -276,8 +276,9 @@ inline fsim::SkillRatings returner(const World& w, const Player& p)
 {
     fsim::SkillRatings s = skill(w, p);
     const Reader x{w, p};
-    s.vision = clamp100((s.vision + x.r("returns")) / 2.0);
-    s.elusiveness = clamp100((s.elusiveness + x.r("returns")) / 2.0);
+    // #89 T3-31: returns alone (fielding it cleanly, the fair-catch call); his vision and jukes are his own (it was
+    // averaged into both)
+    s.returns = x.r("returns");
     return s;
 }
 

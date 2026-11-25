@@ -99,6 +99,7 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.rush[0].finesse_moves == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "technique_rush"));
     CHECK(t.qb.seeks_contact == tend(r.person[fsim::kPersonQB], "seeks_contact"));
     CHECK(t.returner.fair_catch == tend(r.person[fsim::kPersonRET], "fair_catch"));
+    CHECK(t.returner.returns == rating(L.w, *L.w.player(r.person[fsim::kPersonRET]), "returns")); // #89 T3-31
     // #89 A: the coverage ratings alone
     const Player* cb = L.w.player(corner);
     CHECK(t.defenders[0].zone_coverage == rating(L.w, *cb, "zone_coverage"));

@@ -236,7 +236,7 @@ struct GameRow {
     double pf = 0, pa = 0, sacks_allowed = 0, sacks_made = 0;     // points for / against, sacks
     double ypa = 0, ypc = 0, comp = 0, opp_ypa = 0, opp_ypc = 0;  // per game ratios
     double to = 0, opp_to = 0;                                    // turnovers
-    double opp_comp = 0, fg_made = 0, fg_miss = 0, punt_net = 0, kr_start = 0; // the rating-effect check's measures (#89)
+    double opp_comp = 0, fg_made = 0, fg_miss = 0, punt_net = 0, kr_start = 0, opp_punt_net = 0; // the rating-effect check's measures (#89)
 };
 
 GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::function<void(Team&)>& mod)
@@ -271,6 +271,7 @@ GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::funct
     r.fg_miss = sa.fg_att - sa.fg_made;
     r.punt_net = sa.punts ? double(sa.punt_net_sum) / sa.punts : 0;
     r.kr_start = sa.kick_returns ? double(sa.kick_return_start_sum) / sa.kick_returns : 0;
+    r.opp_punt_net = sb.punts ? double(sb.punt_net_sum) / sb.punts : 0;
     return r;
 }
 
@@ -1942,7 +1943,8 @@ std::vector<Row> rows()
     add("punt power", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.power += 20; });
     add("punt accuracy", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.accuracy += 20; });
     add("long snap (#89 T3-30)", "long snapper", "field goals missed", &G::fg_miss, -1, [](Team& t, bool) { t.long_snap = 95; }); // unsent plays as 75
-    add("returns (+ vision, elusiveness)", "kick returner", "kick return start", &G::kr_start, 1, [](Team& t, bool) {
+    add("returns (#89 T3-31)", "returner", "net a punt (theirs)", &G::opp_punt_net, -1, [](Team& t, bool) { t.returner.returns = t.returner.returns_r() + 20; });
+    add("vision, elusiveness", "kick returner", "kick return start", &G::kr_start, 1, [](Team& t, bool) {
         t.returner.vision += 20;
         t.returner.elusiveness += 20;
     });

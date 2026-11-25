@@ -91,6 +91,10 @@ struct SkillRatings {
     // breakup, the high-point pick). -1 = not supplied: 75 (everyone the same height, as before).
     int jumping_reach = -1;
     int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
+    // #89 tier 3 (31): returns - fielding a kick cleanly and judging the fair catch. -1 = not supplied: the muff odds
+    // read hands and he judges the coverage perfectly, as before.
+    int returns = -1;
+    int returns_r() const { return returns < 0 ? hands : returns; }
     template <class F> void each_physical_split(F f)
     {
         for (int* v : {&stiff_arm, &leg_drive})
@@ -99,7 +103,7 @@ struct SkillRatings {
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns})
             if (*v >= 0) f(*v);
     }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }

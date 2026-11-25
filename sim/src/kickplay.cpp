@@ -52,6 +52,9 @@ constexpr Scalar kSecondLevel = Scalar(12);
 constexpr Scalar kSnapBase = Scalar(0.8), kSnapSpread = Scalar(0.4), kSnapBlock = Scalar(2), kBadSnap = Scalar(0.03);
 constexpr Scalar kBadSnapLost = Scalar(0.2), kBadSnapDelay = Scalar(0.7), kBadSnapShort = Scalar(6);
 constexpr Scalar kBadHoldLost = Scalar(0.4), kBadHoldWild = Scalar(1.8);
+// Returns (#89 T3-31): a returner misjudges how soon the coverage gets to the catch by a normal error of sd
+// kMisjudge x (1 - returns) s, drawn once a punt (a 50 0.4 s, a 99 none).
+constexpr Scalar kMisjudge = Scalar(0.8);
 constexpr Scalar kCoffinShare = Scalar(0.35);  // pinned punts aimed for the coffin corner (overnight queue Q2; T)
 constexpr Scalar kLetGoInside = Scalar(7);    // the returner lets a punt landing inside his 7 go (backlog #48, T: inside the 10 - 19% of punts were downed, NFL 11.5%)
 constexpr Scalar kFairCatchWithin = Scalar(0.55); // he calls a fair catch with a coverer this close in time (s; backlog #48, T: 0.7 gave 38% fair catches with the placement, NFL 27%)
@@ -208,6 +211,7 @@ void KickPlay::kick()
             aimed_away_ = true;
         }
         report_.gross = gross;
+        if (setup_.returner.returns >= 0) misjudge_ = kMisjudge * (1 - unit(setup_.returner.returns)) * gaussian(r); // #89 T3-31
     }
     hang = clamp(hang, Scalar(2.8), Scalar(5.2));
     land_ = {yards(x), yards(y), 0};
@@ -458,7 +462,7 @@ void KickPlay::walls()
     }
 }
 
-// The ball: the catch (a muff with chance 0.01 + 0.03 x (1 - hands) on the fly, twice that on a
+// The ball: the catch (a muff with chance 0.01 + 0.03 x (1 - returns; hands until #89 T3-31 sends it) on the fly, twice that on a
 // bouncing ball), or it comes down. On a kickoff that's the release; where it comes down decides
 // the touchback (in the air into the end zone: the 35), the short kick (beyond the landing zone or
 // out of bounds: the 40). A punt that comes down untouched rolls on and is downed (or a touchback).
@@ -467,7 +471,7 @@ void KickPlay::catch_or_land()
     const bool ko = setup_.type == KickType::Kickoff;
     const Body& rb = w_.body(returner_);
     auto possess = [&](bool bouncing) {
-        const Scalar hands = unit(setup_.returner.hands);
+        const Scalar hands = unit(setup_.returner.returns_r()); // #89 T3-31: returns (hands when not sent)
         const Scalar muff = (Scalar(0.01) + Scalar(0.03) * (1 - hands)) * (bouncing ? 2 : 1);
         if (rng01() < muff) {
             // A muff: the nearer team gets it (the kicking team if a coverer is within 3 yd).
@@ -580,7 +584,8 @@ void KickPlay::step()
             for (BodyId c : cover_) soonest = min(soonest, length(w_.body(c).pos - Vec2{at.x, at.y}) / Scalar(8.5));
             // Fair catch (#74): the returner's tendency moves how close a coverer may be - x the lean (0.11 s
             // at 1, 0.99 s at 20); his vision and ball security show in what he does with the ones he returns.
-            if (soonest - left < kFairCatchWithin * tendency_lean(setup_.returner.fair_catch)) fair_catch_ = true;
+            // His returns (#89 T3-31): how well he judges it - misjudge_ shifts what he sees.
+            if (soonest - left + misjudge_ < kFairCatchWithin * tendency_lean(setup_.returner.fair_catch)) fair_catch_ = true;
         }
     }
     std::vector<BodyInput> frame;

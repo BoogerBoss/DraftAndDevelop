@@ -135,6 +135,7 @@ private:
     Vec3 land_;                          // where the kick comes down
     Scalar kick_time_ = 0;               // when the ball is kicked (punt: after the snap and get-off)
     bool aimed_away_ = false; // a punt aimed at the sideline away from a dangerous returner
+    Scalar misjudge_ = 0;     // the returner's misjudging of the coverage on this punt, s (#89 T3-31)
     bool kicked_ = false, released_ = false, landed_ = false, fielded_ = false, fair_catch_ = false, let_go_ = false;
     bool over_ = false;
 };

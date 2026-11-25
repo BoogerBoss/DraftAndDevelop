@@ -1086,3 +1086,53 @@ TEST_CASE("#89 T3-30: long snap: a poor snapper gets punts and kicks blocked and
     CHECK(flo < fmid - 0.01);
     CHECK(fhi >= fmid - 0.005);
 }
+
+TEST_CASE("#89 T3-31: returns: unsupplied it's his hands; supplied at his hands, kickoffs play the same")
+{
+    SkillRatings r;
+    CHECK(r.returns_r() == r.hands);
+    for (int i = 0; i < 200; ++i) {
+        KickSetup a;
+        a.type = KickType::Kickoff;
+        a.seed = 340000 + std::uint64_t(i);
+        KickSetup b = a;
+        b.returner.returns = b.returner.hands;
+        const KickReport ra = KickPlay(a).run(), rb = KickPlay(b).run();
+        CHECK(ra.result == rb.result);
+        CHECK(ra.spot == rb.spot);
+    }
+}
+
+TEST_CASE("#89 T3-31: returns: a poor returner muffs more and misjudges the fair catch")
+{
+    auto punts = [](int ret) {
+        int muffs = 0, fielded = 0, fair = 0;
+        double ret_yds = 0;
+        int returned = 0;
+        const int n = 6000;
+        for (int i = 0; i < n; ++i) {
+            KickSetup ks;
+            ks.type = KickType::Punt;
+            ks.spot = 65;
+            ks.returner.returns = ret;
+            ks.seed = 350000 + std::uint64_t(i) * 13;
+            const KickReport r = KickPlay(ks).run();
+            muffs += r.result == KickResult::MuffLost && !r.fumble_lost; // (a lost fumble on the return reads MuffLost too)
+            fair += r.result == KickResult::FairCatch;
+            const bool ret_ = r.result == KickResult::Returned || r.result == KickResult::ReturnTD;
+            fielded += ret_ || r.result == KickResult::FairCatch || r.result == KickResult::MuffLost;
+            if (ret_) {
+                ++returned;
+                ret_yds += r.return_yards;
+            }
+        }
+        return std::array<double, 3>{double(muffs) / n, double(fair) / std::max(1, fielded), ret_yds / std::max(1, returned)};
+    };
+    const auto lo = punts(35), hi = punts(95), un = punts(-1);
+    MESSAGE("unsent: " << un[0] << " " << un[1] << " " << un[2]);
+    MESSAGE("punts, returns 35 / 95: muffs lost " << lo[0] << " / " << hi[0] << "; fair catches of fielded " << lo[1] << " / " << hi[1]
+            << "; return " << lo[2] << " / " << hi[2]);
+    CHECK(lo[0] > hi[0] * 1.5);
+    CHECK(lo[1] > hi[1] + 0.05); // the poor judge fair-catches punts he could have returned
+    CHECK(hi[1] == doctest::Approx(un[1]).epsilon(0.15));
+}

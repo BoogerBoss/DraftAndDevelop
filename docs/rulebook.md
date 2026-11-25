@@ -2695,8 +2695,8 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
     catch when the nearest coverer would be on him within 0.55 s of the catch (8.5 m/s); otherwise
     catches it and returns it. (Overnight queue, T: inside his 10 and 0.7 s - with the placement, 19%
     of punts were downed and 38% fair-caught, NFL 11.5% / 27%.)
-- **The return** (both): a muff with chance 0.01 + 0.03 x (1 - hands) (twice that on a bouncing
-  ball) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
+- **The return** (both): a muff with chance 0.01 + 0.03 x (1 - returns) (twice that on a bouncing
+  ball; #89 T3-31: his returns rating, hands until it's sent) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
   the widest seam among the coverers in the next 15 yd, steering around the free coverers within 6 m in front of him, not the
   blocked ones. The kicker trails as the last man.
 - **Blocks in space:** a blocker within 2 m of his man, not behind him, gets his hands on him - a
@@ -3313,7 +3313,11 @@ where a "half lean" is named:
   to) is worth 1.0 m x (the lean - 1) more (+0.8 m at 20, -0.8 at 1). His vision (the misread) and speed decide
   whether it's there.
 - **Fair catch** (`fair_catch`; punt returners): he calls it with the nearest coverer 0.55 s x the lean from the
-  catch (0.11 s at 1, 0.99 at 20).
+  catch (0.11 s at 1, 0.99 at 20). **How well he judges it** reads his returns rating (#89 T3-31): on each punt he
+  misjudges how soon the coverage gets there by a normal error of sd 0.8 x (1 - returns) s (a 50 0.4 s, a 95 0.04 s;
+  unsent, none). A poor judge fair-catches punts he could have run back and runs some into the coverage. Measured
+  (test, 6,000 punts from the 35): fair catches 29% of the punts he gets to at 35, 16% at 95 (16% unsent); lost muffs
+  stay rare (a muff is only lost with a coverer within 3 yd): 4 against 1 in 6,000.
 
 | At 1 / 20 (the rest 10) | What moves | Value |
 |---|---|---|
@@ -3479,7 +3483,7 @@ not on its own.
 | 76 | Punt power | Distance | Read in 24 |
 | 77 | Punt accuracy | Placement | Read in 24 |
 | 78 | Long snap | Operation time, the odd bad snap | Read in 24: the snap's time, the block odds, bad snaps (#89 T3-30) |
-| 79 | Returns | Fielding cleanly, the fair-catch decision | Blended into returners' vision and elusiveness (24). Alone: not wired yet (#89 T3-31) |
+| 79 | Returns | Fielding cleanly, the fair-catch decision | Read in 24 (the muff) and 32 (judging the fair catch) (#89 T3-31; it was averaged into the returner's vision and elusiveness, which are now his own) |
 
 **Tendencies** (section 32) are what a player chooses, not how well. Since #89 step 0, management sends every one the
 sim plays: aggression, shoots gaps, reach for it, willingness, throws deep, scramble, throw away, ball hawk, hit or
