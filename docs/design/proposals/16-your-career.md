@@ -1,7 +1,7 @@
 # #16 Your career after a firing — proposal
 
-_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-25** with backlog #67, #77 and #96 folded
-in). Group 8 of the implementation order. Not current until approved. The Refresh section fits it to what's been
+_Status: **approved by Rob 2026-11-25** (written 2026-11-18, **refreshed 2026-11-25** with backlog #67, #77 and #96 folded
+in; see Rob's answers). Group 8 of the implementation order. The Refresh section fits it to what's been
 approved since and **overrides the older sections where they differ**. Every number is a placeholder to tune._
 
 ## Refresh (2026-11-25)
@@ -62,8 +62,8 @@ people.
 
 **R8. Front-office trees** (#67, folded in). #44 already seeds a GM's philosophy toward his mentor's. This adds the tree
 itself:
-- **Who is whose:** an executive's mentor is the seat holder he served under longest, at least 2 seasons, as assistant
-  GM or director of player personnel. It's recorded on his Career and history tab, and a tree view shows who came from
+- **Who is whose:** an executive's mentor is the seat holder he served under longest, **at least 3 seasons** (Rob
+  2026-11-25), as assistant GM or director of player personnel. It's recorded on his Career and history tab, and a tree view shows who came from
   whose front office.
 - **Hiring from a tree:**
   - a new GM tends to bring his assistant GM or director from his own tree;
@@ -86,6 +86,16 @@ itself:
 - **Passed over:** if he interviews and isn't hired, or an outsider gets the job above him at your club, he takes
   #13's "− passed over". Twice running makes him likelier to leave at the next chance. Others don't mind.
 - **Nothing during the regular season** (#13's contact rule).
+- **Keeping him (Rob 2026-11-25).** When another club offers him a job:
+  - **With a good tie to you** (Good or better on #5's ladder; tune), he **comes to you with the offer** first, as a
+    to-do Decision: "Denver offered me their DC job." You choose **Counter** or **Let him go**.
+    - **Counter** opens his card. You can offer a raise or extension, a promise (#7: play-calling, first in line for
+      the next job, hiring control) or a talk (#88).
+    - He then decides by: whether the job is a step up, its pay against yours, his tie with you, his morale, and an
+      open promise. Odds, never a sure thing.
+    - **A promotion** (head coach for a coordinator) he takes nearly every time.
+  - **Without a good tie,** he just takes it. You get an FYI that he's gone.
+  - The same applies to AI clubs' coaches, decided by their AI.
 
 **R10. Staff-hire picks: 3 continuous seasons** on your staff (Rob's edit in #13). This replaces §5's and the AI
 section's "#13 §5 definition", for executives too.
@@ -158,7 +168,11 @@ policy (2026-11-25), so the line is removed from #13.
   **Inherited promises: approved.** "Promises stand, breaks cost half": the previous regime's promises carry over, and
   breaking one in your first season costs half the usual credibility.
 - **Q8 yes,** but front-office trees (R8) need more detail. Rob asked; it's explained in chat and pending.
-- **Q6 (why?) and Q9 (more detail):** explained in chat, pending.
+- **Q6:** yes ("Perfect"). The one-window rule is for the head-of-football seat only. Coaches can be replaced mid-season
+  by promotion or from the out-of-work pool (#13).
+- **Q9 assistants' ambitions:** yes, with Rob's keep-him rule (R9, "Keeping him").
+- **Q8 front-office trees:** yes, with a mentor needing **3 seasons** (R8).
+- **#16 approved 2026-11-25.**
 
 ## What exists today
 

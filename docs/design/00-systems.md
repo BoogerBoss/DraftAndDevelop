@@ -947,9 +947,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
-    with them, plus how much you know of another GM's philosophy (#43). **Refreshed 2026-11-25** (proposals/16-your-career.md
-    Refresh R1-R14, 11 questions open) with #67 front-office trees, #77 Executive of the Year and #96 assistants'
-    ambitions folded in; owner-side rules settle with #15.
+    with them, plus how much you know of another GM's philosophy (#43). **Approved 2026-11-25** (proposals/16-your-career.md,
+    Refresh R1-R14 and Rob's answers). #67 front-office trees, #77 Executive of the Year and #96 assistants' ambitions
+    are folded in.
+    - **Your career:** being fired continues the save, with an unemployed phase and a job market (interviews, offers
+      with goals from your answers). There's a guarantee: an interview every cycle, and an offer after two.
+    - **Your contract:** a salary from the club budget (you may take at most 10 % less than your price).
+    - **Firing:** always a warning first, and the owner review the day after each club's last game.
+    - **Hiring:** no mid-season hires for the head-of-football seat (coaches can be replaced any time), and no
+      compensation.
+    - **Inherited promises** stand, and breaking one costs half in your first season.
+    - **People:** owners remember; the résumé has Deals, decision-review and Awards lines.
+    - **Front-office trees:** a mentor after 3 seasons, and hiring from a tree.
+    - **Assistant coaches' ambitions:** a coach with a good tie brings you his offer and you can counter (odds); a
+      promotion nearly always wins.
+    - **Owner-side rules** settle with #15.
 
 **League over time** (design 17 and 18 together)
 17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
