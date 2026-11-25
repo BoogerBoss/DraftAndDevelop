@@ -945,6 +945,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
     the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
+    **Refreshed 2026-11-25** (proposals/15-owner-model.md Refresh O1-O8; 8 questions open): the money limits are
+    designed as O4 (a comfort line on guaranteed money, over it needs his OK by odds).
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
     with them, plus how much you know of another GM's philosophy (#43). **Approved 2026-11-25** (proposals/16-your-career.md,
