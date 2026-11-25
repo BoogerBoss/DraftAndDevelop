@@ -106,19 +106,28 @@ struct MoodReason {
 };
 
 // MG28: a team's locker room (Topic 5 B, S4, F1-F4).
+// #87 A1: one pair's starts together (both starting in one unit), kept when players move; "a|b" with a < b.
+struct PairGames {
+    double starts = 0;
+    int lastDay = 0;
+};
 struct LockerRoom {
-    std::map<std::string, std::string> tier;  // player -> leader | highly | influential | other
+    std::map<std::string, std::string> tier;  // player -> leader | voice | core | low (#87 C2)
     std::map<std::string, int> group;         // player -> group index (-1 = loner)
     std::vector<std::string> groupSeeds;      // group index -> its leader
     std::vector<std::string> captains;
-    double chemistry = 50, buyIn = 50;
-    std::string atmosphere = "Calm";
+    double buyIn = 50;                        // #87 B: 50 + the voice-weighted buy-in / 2 (0-100, the players' approval)
+    std::string atmosphere = "Calm";          // #87 D: the Room (Electric, Positive, Calm, Tense, Toxic)
     std::vector<std::string> lastRoster;      // the 53 at the last turnover check
-    std::string duoQb, duoWr;
-    int duoSeasons = 0;
-    std::vector<std::string> olStarters;
-    int olGames = 0;
-    bool bonded = false;                      // team bonding this year
+    bool bonded = false;                      // team bonding this year (extra camp time for every pair)
+    std::map<std::string, int> since;         // #87 A1: player -> the day he joined (practice time together)
+    std::map<std::string, std::vector<double>> groupHist; // #87 A3: each group's chemistry, the last five weeks
+    std::map<std::string, double> standing;   // #87 C1: this week's standing points
+    double expected = 0.5;                    // #87 B: the win share the roster projected at the season's first game
+    int expectedSeason = 0;
+    std::string coachId;                      // the head coach the room knows (a new one: a honeymoon)
+    int extremeWeeks = 0, leaveWeeks = 0;     // #87 D: weeks past an extreme line (- toward Toxic), weeks leaving one
+    std::vector<std::string> roomHist;        // the Room, the last five weeks
 };
 
 // MG31: the owner (Topic 6 A).
@@ -765,6 +774,7 @@ public:
     std::vector<Agent> agents;
     std::map<std::string, std::string> agentOf;            // player id -> agent id
     std::map<std::string, Tie> ties;                       // #5: every relationship, "from|to" (agent|GM is one, P19)
+    std::map<std::string, PairGames> pairGames;            // #87 A1: starts together, "a|b" (a < b)
     std::size_t relationsLogCursor = 0;                     // #5: the transaction log read for relationship reasons
     std::map<std::string, int> fightCoolOff;                // #5 A5: "a|b" -> the day of their last fight
     std::map<std::string, int> settlementUntil;             // #5 A4: "team|player" -> no re-signing before this day

@@ -8,91 +8,91 @@ _Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the 
 
 | Team | Credibility | Reputation tags |
 |---|---|---|
-| New York Skyline | 60 | Revolving door, Plays its kids |
-| Boston Freedom | 60 | Cuts the injured, Revolving door |
-| Philadelphia Founders | 60 | Lets stars walk, Cuts the injured, Revolving door, Trades veterans at 30 |
-| Toronto Voyageurs | 60 | Lets stars walk, Revolving door |
-| DC Statesmen | 60 | Cuts the injured, Revolving door, Plays its kids |
-| Baltimore Harbormasters | 60 | Revolving door, Plays its kids |
-| Pittsburgh Forge | 60 | Revolving door, Tag-happy, Plays its kids |
-| Cleveland Iron | 60 | Revolving door, Tag-happy, Plays its kids, Trades veterans at 30 |
-| Miami Sol | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Atlanta Firebirds | 60 | Revolving door, Plays its kids |
-| Carolina Charm | 60 | Revolving door, Plays its kids |
-| Nashville Troubadours | 60 | Revolving door, Plays its kids, Trades veterans at 30 |
-| London Swans | 60 | Cuts the injured, Revolving door |
-| Munich Monks | 60 | Cuts the injured, Revolving door |
-| Paris Lumière | 60 | Revolving door, Tag-happy, Plays its kids, Trades veterans at 30 |
-| Madrid Imperials | 60 | Pays its own, Cuts the injured, Revolving door, Plays its kids |
+| New York Skyline | 60 | Cuts the injured, Revolving door |
+| Boston Freedom | 60 | Pays its own, Lets stars walk, Cuts the injured, Revolving door |
+| Philadelphia Founders | 60 | Revolving door, Plays its kids |
+| Toronto Voyageurs | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
+| DC Statesmen | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
+| Baltimore Harbormasters | 60 | Lets stars walk, Revolving door, Tag-happy, Trades veterans at 30 |
+| Pittsburgh Forge | 60 | Cuts the injured, Revolving door, Tag-happy |
+| Cleveland Iron | 60 | Revolving door, Trades veterans at 30 |
+| Miami Sol | 60 | Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Atlanta Firebirds | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Carolina Charm | 60 | Revolving door |
+| Nashville Troubadours | 60 | Revolving door, Plays its kids |
+| London Swans | 60 | Revolving door, Trades veterans at 30 |
+| Munich Monks | 60 | Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Paris Lumière | 60 | Breaks promises, Cuts the injured, Revolving door, Plays its kids |
+| Madrid Imperials | 60 | Revolving door |
 | Chicago Blizzard | 60 | Revolving door |
-| Detroit Chrome | 60 | Revolving door, Plays its kids |
-| Minneapolis Pines | 60 | Revolving door, Plays its kids |
-| Cincinnati Monarchs | 60 | Revolving door, Plays its kids |
-| Kansas City Twisters | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
-| St. Louis Archers | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Denver Prospectors | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
-| Las Vegas Neon | 60 | Revolving door, Plays its kids, Trades veterans at 30 |
-| Dallas Wranglers | 60 | Cuts the injured, Revolving door, Tag-happy |
-| Houston Slicks | 60 | Revolving door, Trades veterans at 30 |
-| New Orleans Bayou | 60 | Revolving door, Tag-happy, Plays its kids |
-| Mexico City Quetzales | 60 | Cuts the injured, Revolving door |
-| Los Angeles Comets | 60 | Revolving door, Plays its kids |
-| Bay Area Fog | 60 | Revolving door |
-| Seattle Evergreens | 60 | Pays its own, Breaks promises, Revolving door, Plays its kids, Trades veterans at 30 |
-| Vancouver Orcas | 60 | Revolving door, Plays its kids |
+| Detroit Chrome | 60 | Cuts the injured, Revolving door, Plays its kids |
+| Minneapolis Pines | 60 | Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Cincinnati Monarchs | 60 | Cuts the injured, Revolving door, Plays its kids |
+| Kansas City Twisters | 60 | Revolving door, Plays its kids |
+| St. Louis Archers | 60 | Cuts the injured, Revolving door, Plays its kids |
+| Denver Prospectors | 60 | Cuts the injured, Revolving door, Tag-happy |
+| Las Vegas Neon | 60 | Lets stars walk, Revolving door |
+| Dallas Wranglers | 60 | Cuts the injured, Revolving door, Trades veterans at 30 |
+| Houston Slicks | 60 | Revolving door, Plays its kids, Trades veterans at 30 |
+| New Orleans Bayou | 60 | Revolving door |
+| Mexico City Quetzales | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Los Angeles Comets | 60 | Revolving door |
+| Bay Area Fog | 60 | Cuts the injured, Revolving door, Plays its kids |
+| Seattle Evergreens | 60 | Cuts the injured, Revolving door, Plays its kids |
+| Vancouver Orcas | 60 | Revolving door, Tag-happy, Trades veterans at 30 |
 
 ## What happened
 
 | Event | Count |
 |---|---|
-| extension | 1482 |
-| hold_in | 54 |
-| holdout | 4 |
-| holdout_over | 63 |
-| negotiation | 3 |
-| reputation | 225 |
+| extension | 1408 |
+| hold_in | 47 |
+| holdout | 6 |
+| holdout_over | 58 |
+| negotiation | 6 |
+| reputation | 227 |
 
 ## Holdouts and failed talks (latest 40)
 
 | Date | Team | Player | What |
 |---|---|---|---|
-| Jul 22 2031 | MAD | P01073 | holdout: stays away from camp |
-| Jul 22 2031 | DC | P01257 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2031 | DAL | P01270 | holdout: stays away from camp |
-| Jul 22 2031 | TOR | P01330 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2031 | PAR | P01363 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2031 | DET | P01628 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2031 | HOU | Hector Redley | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2031 | NY | P01882 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2031 | ATL | Jamar Wilder | hold_in: reports but won't practise until his deal is fixed |
-| Jul 27 2032 | CHI | P00974 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 27 2032 | MUN | Vincent Kingsberg | hold_in: reports but won't practise until his deal is fixed |
-| Jul 27 2032 | SEA | August Alford | holdout: stays away from camp |
+| Jul 22 2031 | SEA | P01270 | holdout: stays away from camp |
+| Jul 22 2031 | BAL | P01330 | hold_in: reports but won't practise until his deal is fixed |
+| Jul 22 2031 | PIT | P01560 | holdout: stays away from camp |
+| Jul 22 2031 | PIT | LaLon Kemp | hold_in: reports but won't practise until his deal is fixed |
+| Jul 22 2031 | CIN | Jaandre Hazellow | hold_in: reports but won't practise until his deal is fixed |
+| Mar 9 2032 | MIN | P01346 | negotiation: won't re-sign: wants to test free agency |
+| Jul 27 2032 | VAN | Jalen Benburn | hold_in: reports but won't practise until his deal is fixed |
+| Jul 27 2032 | MIN | P00793 | hold_in: reports but won't practise until his deal is fixed |
 | Jul 27 2032 | HOU | Maddox Millward | hold_in: reports but won't practise until his deal is fixed |
-| Jul 27 2032 | NY | Xzavier Powers | hold_in: reports but won't practise until his deal is fixed |
-| Jul 26 2033 | DEN | P00553 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 26 2033 | MIN | P00976 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 26 2033 | LON | P01363 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 26 2033 | ATL | Jamar Wilder | hold_in: reports but won't practise until his deal is fixed |
-| Jul 26 2033 | ATL | Ricardo Pitts | hold_in: reports but won't practise until his deal is fixed |
-| Jul 26 2033 | DEN | Kenshawn Duke | hold_in: reports but won't practise until his deal is fixed |
-| Mar 9 2034 | TOR | P01187 | negotiation: won't re-sign: wants to test free agency |
+| Jul 26 2033 | MUN | Ira Crane | hold_in: reports but won't practise until his deal is fixed |
+| Jul 26 2033 | NSH | P00639 | hold_in: reports but won't practise until his deal is fixed |
+| Jul 26 2033 | LA | Ravonte Morley | hold_in: reports but won't practise until his deal is fixed |
+| Jul 26 2033 | MUN | August Alford | holdout: stays away from camp |
+| Jul 26 2033 | TOR | Devonte Shelard | hold_in: reports but won't practise until his deal is fixed |
+| Jul 26 2033 | MUN | Calvin Clayworth | hold_in: reports but won't practise until his deal is fixed |
+| Jul 26 2033 | LV | P02703 | holdout: stays away from camp |
+| Jul 26 2033 | DET | Jaxon Crawstone | hold_in: reports but won't practise until his deal is fixed |
+| Jul 26 2033 | VAN | Kenshawn Duke | hold_in: reports but won't practise until his deal is fixed |
+| Mar 9 2034 | ATL | Ricardo Pitts | negotiation: won't re-sign: wants to test free agency |
+| Jul 25 2034 | MUN | Ira Crane | hold_in: reports but won't practise until his deal is fixed |
+| Jul 25 2034 | LA | Leo Presley | hold_in: reports but won't practise until his deal is fixed |
+| Jul 25 2034 | CHI | Quinmari Northland | hold_in: reports but won't practise until his deal is fixed |
 | Jul 25 2034 | CHI | P01639 | hold_in: reports but won't practise until his deal is fixed |
-| Jul 25 2034 | BAL | Ricardo Pitts | hold_in: reports but won't practise until his deal is fixed |
-| Jul 25 2034 | MIA | Ladarius Drumward | hold_in: reports but won't practise until his deal is fixed |
-| Mar 9 2035 | MEX | Bradley Rutland | negotiation: won't re-sign: wants to test free agency |
-| Jul 24 2035 | SEA | Calvin Clayworth | hold_in: reports but won't practise until his deal is fixed |
-| Jul 24 2035 | MIA | Maddox Oakmore | hold_in: reports but won't practise until his deal is fixed |
-| Jul 24 2035 | LON | Hudson Blackridge | hold_in: reports but won't practise until his deal is fixed |
-| Jul 24 2035 | STL | DeVin Thornstone | hold_in: reports but won't practise until his deal is fixed |
-| Jul 24 2035 | LON | Ezra Barrett | hold_in: reports but won't practise until his deal is fixed |
-| Mar 9 2036 | CLE | Jayvaun Wilcox | negotiation: won't re-sign: wants to test free agency |
-| Jul 22 2036 | BOS | Leo Presley | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | NO | Adrian Pemwell | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | STL | Harris Carrbrook | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | CHI | Calvin Clayworth | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | BOS | Lincoln Santiago | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | NSH | Holden Langdale | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | PIT | Maddox Millward | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | TOR | Xzavier Powers | hold_in: reports but won't practise until his deal is fixed |
-| Jul 22 2036 | STL | DeVin Thornstone | hold_in: reports but won't practise until his deal is fixed |
+| Jul 25 2034 | MUN | Al Oakcott | hold_in: reports but won't practise until his deal is fixed |
+| Jul 25 2034 | NY | Amari Barkson | hold_in: reports but won't practise until his deal is fixed |
+| Jul 25 2034 | MIA | Jamar Wilder | hold_in: reports but won't practise until his deal is fixed |
+| Jul 25 2034 | HOU | Maddox Millward | hold_in: reports but won't practise until his deal is fixed |
+| Jul 24 2035 | CHI | Quinmari Northland | hold_in: reports but won't practise until his deal is fixed |
+| Jul 24 2035 | MIN | August Alford | holdout: stays away from camp |
+| Jul 24 2035 | MIA | Kerius Crowley | hold_in: reports but won't practise until his deal is fixed |
+| Jul 24 2035 | MEX | Jamar Wilder | hold_in: reports but won't practise until his deal is fixed |
+| Jul 24 2035 | BAL | Preston Deanland | hold_in: reports but won't practise until his deal is fixed |
+| Jul 24 2035 | MIN | Kevon Roberts | hold_in: reports but won't practise until his deal is fixed |
+| Mar 9 2036 | DC | Max Redworth | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2036 | CHI | Rafe Gladwick | negotiation: won't re-sign: wants to test free agency |
+| Jul 22 2036 | VAN | Leo Presley | hold_in: reports but won't practise until his deal is fixed |
+| Jul 22 2036 | MIN | Ryan Thacksley | hold_in: reports but won't practise until his deal is fixed |
+| Jul 22 2036 | LV | Xzavier Powers | hold_in: reports but won't practise until his deal is fixed |
+| Jul 22 2036 | DEN | Ryan Ellworth | hold_in: reports but won't practise until his deal is fixed |
+| Mar 9 2037 | DEN | Gerardo Branland | negotiation: won't re-sign: wants to test free agency |

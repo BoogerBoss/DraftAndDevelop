@@ -301,3 +301,20 @@ from the league's week yet (league games are still management's own results); it
   route running + 0.3 blocking; the bench back if he's 3+ better), 0 the starter, 1 the bench back.
 - **Touches:** `PlayerLoad::carries` (designed runs he carried) and `catches` per man. Management's wear and injury odds
   (#32) can weigh a back's touches: more carries, more wear - odds, not a cap.
+
+## 4. Group 7 (#87): the room's measures (`mgmt/include/footballmgmt/room.h`)
+
+Management functions for the bridge (the 3d session adds the line in `sim_team.h`; management doesn't edit it).
+All take the World and a player (or team):
+
+| Function | Returns | Moves in the sim |
+|---|---|---|
+| `freelance_odds(w, p)` | % a play (0 changes nothing) | freelancing: ignoring the call. From **buy-in**: 0 until his buy-in falls below Wary, up to about 3 % at the floor. |
+| `loaf_odds(w, p)` | % a play (0 changes nothing) | loafing. From **morale** (Unhappy 4 %, Checked out 12 %); always 0 at professionalism 14+. |
+| `chemistry_rating_delta(w, team, p)` | rating points, about −5 (all new) to +3 (gelled) | anticipation, play recognition, pre-snap, and his group's teamwork ratings: the line's pass and run block technique, the receivers' short and medium routes, the secondary's zone coverage |
+| `buy_in_rating_delta(w, p)` | rating points, about −4 to +2 | scheme discipline, hustle, toughness |
+| `morale_rating_delta(w, p)` (mood.h, as built) | rating points | his key technical ratings, **minus** the teamwork ratings above (so no rating is moved twice) |
+
+`freelance_chance` / `loaf_chance` (mood.h) are kept as fractions (0–1) of the same odds. Freelancing now comes from
+buy-in, not morale. Until the sim reads these, the management games use their team-level equivalent: the
+placeholder result's `room_strength`.

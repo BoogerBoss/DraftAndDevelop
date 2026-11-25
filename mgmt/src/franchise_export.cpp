@@ -2,6 +2,7 @@
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/relations.h"
+#include "footballmgmt/room.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -768,9 +769,44 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson requests = OJson::array();
             for (const Player* p : w.on_team(t.id, Status::Roster))
                 if (w.files.at(p->id).tradeRequested) requests.push_back(p->id);
-            OJson room = {{"tiers", tiers}, {"groups", groups}, {"loners", loners}, {"captains", R.captains}, {"chemistry", round1(R.chemistry)},
-                          {"buyIn", round1(R.buyIn)}, {"atmosphere", R.atmosphere}, {"duo", {{"qb", R.duoQb}, {"wr", R.duoWr}, {"seasons", R.duoSeasons}}},
-                          {"olGames", R.olGames}, {"bonded", R.bonded}, {"tradeRequests", requests}, {"chemistryStrength", round1(chemistry_strength(w, t.id))}};
+            // #87: the chemistry ladder (team, sides, groups: word, arrow, reasons), buy-in with its two lines, the voices
+            // ladder with what put each there, the Room with its trend. Words only.
+            auto arrow = [](double now, double before) { return before < 0 ? std::string("steady") : now > before + 0.02 ? std::string("up") : now < before - 0.02 ? std::string("down") : std::string("steady"); };
+            OJson chem = OJson::object(), sides = OJson::object(), gl = OJson::array();
+            const auto cg = chemistry_groups(w, t.id);
+            std::map<std::string, std::pair<double, int>> sideSum;
+            for (const auto& g : cg) {
+                gl.push_back({{"id", g.id}, {"label", g.label}, {"side", g.side}, {"word", chemistry_word(w, g.share, g.fresh)}, {"trend", arrow(g.share, g.before)}, {"reasons", g.reasons}});
+                sideSum[g.side].first += g.share;
+                sideSum[g.side].second += 1;
+            }
+            double teamShare = 0;
+            for (const auto& [sd, v] : sideSum) {
+                const double sh = v.second ? v.first / v.second : 0.0;
+                sides[sd] = chemistry_word(w, sh);
+                teamShare += sh * (sd == "special" ? 0.1 : 0.45);
+            }
+            chem["team"] = chemistry_word(w, teamShare);
+            chem["sides"] = sides;
+            chem["groups"] = gl;
+            double coachLine = 0, youLine = 0;
+            const double bi = team_buy_in(w, t.id, &coachLine, &youLine);
+            OJson buy = {{"word", tie_word(w, bi)}, {"withCoach", tie_word(w, coachLine)}, {"withYou", tie_word(w, youLine)}};
+            OJson voices = OJson::array();
+            for (const auto& [id, tr] : R.tier)
+                if (tr == "leader" || tr == "voice")
+                    if (const Player* vp = w.player(id)) {
+                        const double b = player_buy_in_score(w, *vp);
+                        voices.push_back({{"playerId", id}, {"tier", tier_label(tr)}, {"pulling", mood_score(w, id) >= 0 && b >= -15 ? "up" : "down"},
+                                          {"why", mood_score(w, id) < 0 ? "pulling the room's mood down" : b < -15 ? "turning the room against the coach" : ""}});
+                    }
+            OJson roomHist = OJson::array();
+            for (const auto& h : R.roomHist) roomHist.push_back(h);
+            OJson tierLabels = OJson::object();
+            for (const auto& [id, tr] : R.tier) tierLabels[id] = tier_label(tr);
+            OJson room = {{"tiers", tierLabels}, {"groups", groups}, {"loners", loners}, {"captains", R.captains}, {"chemistry", chem},
+                          {"buyIn", buy}, {"atmosphere", R.atmosphere}, {"roomTrend", roomHist}, {"voices", voices},
+                          {"bonded", R.bonded}, {"tradeRequests", requests}};
             teams[t.id] = {{"players", players}, {"moraleStrength", round1(morale_strength(w, t.id))}, {"room", room}};
         }
         j["teams"] = teams;

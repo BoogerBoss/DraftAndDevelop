@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/relations.h"
+#include "footballmgmt/room.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
@@ -923,6 +924,62 @@ void take_season_snapshot(World& w)
         rj["teams"] = w.L.teams.size();
         s["relations"] = rj;
     }
+    // #87 the room's measures (now; the Room's extremes as running totals from the log)
+    {
+        Json rm = Json::object();
+        double leaders = 0, rookieLeaders = 0, few = 0, ages = 0, agesIn = 0, stars = 0, qbs = 0, vets = 0;
+        double hiCont = 0, hiN = 0, loCont = 0, loN = 0, pts = 0, ptsMin = 1e9, ptsMax = -1e9;
+        std::map<std::string, double> levels;
+        double players = 0;
+        for (const auto& t : w.L.teams) {
+            int n = 0;
+            int startersOld = 0, startersAll = 0;
+            const auto& chart = w.teams.at(t.id).depth.chart;
+            for (const char* pk : {"base_off", "base_def"})
+                if (auto it = chart.find(pk); it != chart.end())
+                    for (const auto& [slot, ids] : it->second)
+                        if (!ids.empty())
+                            if (const Player* q = w.player(ids.front())) { ++startersAll; startersOld += q->yearsWithTeam >= 2; }
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                ++players;
+                levels[morale_level(w, p->id).at("id").get<std::string>()] += 1;
+                if (tier_of(w, t.id, p->id) != "leader") continue;
+                ++n;
+                rookieLeaders += p->yearsPro <= 0;
+                ages += 1;
+                agesIn += p->age >= 26 && p->age <= 32;
+                qbs += p->group == "QB";
+                vets += p->yearsWithTeam >= 4;
+                const auto st = w.teams.at(t.id).locker.standing;
+                stars += st.count(p->id) && p->overall >= 80;
+            }
+            leaders += n;
+            few += n <= 1;
+            const double side = 0.5 * (side_chemistry(w, t.id, "offence") + side_chemistry(w, t.id, "defence"));
+            const double cont = startersAll ? static_cast<double>(startersOld) / startersAll : 0.0;
+            if (cont >= 0.6) { hiCont += side; ++hiN; }
+            if (cont <= 0.35) { loCont += side; ++loN; }
+            const double p2 = room_strength(w, t.id) * w.placeholder.pointsPerStrength;
+            pts += p2;
+            ptsMin = std::min(ptsMin, p2);
+            ptsMax = std::max(ptsMax, p2);
+        }
+        const double teams = std::max<double>(1, w.L.teams.size());
+        rm["leadersPerTeam"] = leaders / teams;
+        rm["rookieLeaders"] = rookieLeaders;
+        rm["fewLeadersShare"] = 100.0 * few / teams;
+        rm["leaderAges2632"] = ages ? 100.0 * agesIn / ages : 0.0;
+        rm["leaderStarsQbVets"] = ages ? 100.0 * std::min(ages, stars + qbs + vets) / ages : 0.0;
+        rm["chemHighCont"] = hiN ? hiCont / hiN : -1.0;
+        rm["chemLowCont"] = loN ? loCont / loN : -1.0;
+        rm["pointsSpread"] = ptsMax - ptsMin;
+        for (const char* l : {"happy", "content", "unsettled", "unhappy", "checked_out"}) rm[std::string("level_") + l] = players ? 100.0 * levels[l] / players : 0.0;
+        int toxic = 0, electric = 0;
+        for (const auto& t : w.log) { toxic += t.kind == "room_toxic"; electric += t.kind == "room_electric"; }
+        rm["toxic"] = toxic;
+        rm["electric"] = electric;
+        s["room"] = rm;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1491,6 +1548,30 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("relations", "Hostile pairs per roster", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("hostilePerRoster", 0.0) : 0.0; }), 0, 3, 0, 8);
             add("relations", "Hostile pairs sharing a social group per roster", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("hostileSameGroup", 0.0) : 0.0; }), 0, 0.3, 0, 2);
             add("relations", "Agents' ties with front offices, mean strength (0 = all Neutral)", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("agentAbs", 0.0) : 0.0; }), 0, 30, 0, 60);
+        }
+        // #87 the room's measures
+        if (snaps.size() >= 2 && snaps.back()->contains("room") && snaps.front()->contains("room")) {
+            const Json& A = snaps.front()->at("room");
+            const Json& B = snaps.back()->at("room");
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            auto RM = [](const char* k) { return [k](const Json& s) { return s.contains("room") ? s.at("room").value(k, 0.0) : 0.0; }; };
+            add("room", "Team leaders per team", avg(RM("leadersPerTeam")), 1.2, 2.6, 0.3, 3);
+            add("room", "Rookies who are Team leaders", avg(RM("rookieLeaders")), 0, 0, 0, 0);
+            add("room", "Teams with one Team leader or none (%)", avg(RM("fewLeadersShare")), 5, 35, 0, 70);
+            add("room", "Team leaders aged 26-32 (%)", avg(RM("leaderAges2632")), 55, 100, 30, 100);
+            add("room", "Team leaders who are stars, QBs or 4+ season veterans (%)", avg(RM("leaderStarsQbVets")), 70, 100, 40, 100);
+            add("room", "Toxic rooms a season (league)", (B.value("toxic", 0.0) - A.value("toxic", 0.0)) / seasons, 1, 2, 0, 8);
+            add("room", "Electric rooms a season (league)", (B.value("electric", 0.0) - A.value("electric", 0.0)) / seasons, 1, 2, 0, 8);
+            add("room", "Chemistry share, high-continuity teams minus low", avg([](const Json& s) {
+                    if (!s.contains("room")) return 0.0;
+                    const double h = s.at("room").value("chemHighCont", -1.0), l = s.at("room").value("chemLowCont", -1.0);
+                    return h < 0 || l < 0 ? 0.0 : h - l; }), 0.08, 0.5);
+            add("room", "Room measures' points a game, best team minus worst", avg(RM("pointsSpread")), 2, 7, 0, 12);
+            add("room", "Players Happy (%)", avg(RM("level_happy")), 15, 35);
+            add("room", "Players Content (%)", avg(RM("level_content")), 35, 55);
+            add("room", "Players Unsettled (%)", avg(RM("level_unsettled")), 10, 26);
+            add("room", "Players Unhappy (%)", avg(RM("level_unhappy")), 4, 14);
+            add("room", "Players Checked out (%)", avg(RM("level_checked_out")), 1, 6);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {

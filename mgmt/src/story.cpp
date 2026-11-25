@@ -1,4 +1,5 @@
 #include "footballmgmt/story.h"
+#include "footballmgmt/room.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
 
@@ -79,7 +80,7 @@ bool fire(World& w, const std::string& team, const std::string& kind, const std:
     approval_add(w, team, "media", E.value("media", 0.0));
     approval_add(w, team, "fans", E.value("fans", 0.0));
     approval_add(w, team, "owner", E.value("owner", 0.0));
-    if (E.contains("buyIn") && w.teams.count(team)) w.teams.at(team).locker.buyIn = std::clamp(w.teams.at(team).locker.buyIn + E.value("buyIn", 0.0), 0.0, 100.0);
+    if (E.contains("buyIn")) buy_in_event(w, team, E.value("buyIn", 0.0), cause); // #87: on every player's tie with you
     // a decision card: the AI picks the response that best protects buy-in, then media
     if (S(w).at("cards").contains(kind)) {
         const Json* best = nullptr;
@@ -88,7 +89,7 @@ bool fire(World& w, const std::string& team, const std::string& kind, const std:
         ev.card = kind;
         ev.choice = best->at("id").get<std::string>();
         if (!people.empty() && best->value("mood", 0.0) != 0) add_mood_reason(w, people.front(), best->value("mood", 0.0) > 0 ? "meeting" : "called_out", best->value("label", std::string("")), std::abs(best->value("mood", 0.0)));
-        if (w.teams.count(team)) w.teams.at(team).locker.buyIn = std::clamp(w.teams.at(team).locker.buyIn + best->value("buyIn", 0.0), 0.0, 100.0);
+        buy_in_event(w, team, best->value("buyIn", 0.0), best->value("label", std::string(""))); // #87
         approval_add(w, team, "media", best->value("media", 0.0));
     }
     w.stories.push_back(ev);

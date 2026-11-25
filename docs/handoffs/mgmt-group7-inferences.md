@@ -58,3 +58,75 @@ only when he says, so I branched from the work it builds on.
 - **Fog:** for a tie between two of your players, the word shown is your staff's read. It is as good as their morale
   read (head coach's Influence); a weak staff shows Neutral for ties they can't see. (05 A7)
 - **Nemesis patent (05 A8):** no generated rivals, no standing from ties, no avatar encounters.
+
+## G2 #87 Chemistry, buy-in, voices and the Room
+
+Settings in `data/locker/room.json` (`standing`, `tiers`, `pairs`, `bonding`, `buyIn`, `sides`, `room`); code in
+`room.h` / `room.cpp`.
+- **Pairs store only starts together.** Practice time comes from when both players joined (`LockerRoom::since`,
+  refreshed weekly), so the store holds only pairs who started together: about 120 a team a season, not thousands.
+  - A pair's time = practice (0.2 a season; a camp together counts 0.15 of it at once) + starts together (1/17 each).
+  - The curve gives camp only 12 %, half a season 40 %, a season as starters 70 %, two 85 %, three 95 %, four 100 %.
+    Backups grow about 15 % a season, 45–55 % after three.
+  - Former teammates who reunite keep half their starts; the practice part restarts. (A1)
+- **Seeding without depth charts:** at league creation the charts don't exist yet. The seed takes the best players
+  at each group by the usual starter counts and gives them 70 % of their shared seasons as starts together.
+- **Groups (A3)** read the base charts: line; backfield (QB, RB, centre); QB and receivers (pairs with the QB only);
+  receivers; front; linebackers (with the two tackles in front); secondary; kicking; coverage and returns.
+  - Pairs weigh by depth: starter 1, second 0.35, third 0.1, deeper 0.03.
+  - Key connections (A2's list) count ×2.
+  - A group is "New" when over half its starters joined in the last 120 days.
+  - Words: Poor, Fair (0.3), Good (0.5), Very good (0.7), Excellent (0.85).
+- **Coaching (A5):** the coordinator's Relationships ±15 % on his side's growth; the position coaches' best
+  Relationships ±12.5 % (half of ±25 %, since one position coach covers several groups here). I didn't make
+  Relationships a secondary rating for coordinators and position coaches in `staff.json`. It changes staff
+  generation, so every seeded league would come out different (the same problem #89 hit). Hiring value can read it
+  later.
+- **On the field, until the sim reads the per-player hooks:** the placeholder result gets the points budget
+  directly:
+  - chemistry: offence and defence each −2 (share 0) to +1 (share 1), special teams −0.3 to +0.15;
+  - buy-in: −3 at Wary-and-worse (−60 or lower) to +1 at Close (+60);
+  - the Room's extremes: Toxic −3 and Electric +1 on top.
+  This replaces the old chemistry number, the QB–WR duo and the O-line bonus (`chemistry_strength` now returns
+  this). Morale's own `morale_strength` is unchanged (F1). The per-player hooks for the sim are in
+  `sim-integration-notes.md` section 4.
+- **Buy-in (B)** = the voice-weighted mean of (tie with the head coach + tie with you) / 2. `LockerRoom::buyIn` stays
+  as 50 + that / 2, so business and approval read it unchanged. Its reasons on those ties:
+  - results, a standing reason refreshed weekly: 30 at full weight from 6 games, half the raw record and half
+    against the roster's projection at the first game; a strong head coach's Influence absorbs up to 30 % of bad
+    results;
+  - coach fit: ±25 × his coaching-style preference against the coach's traits. This moves out of morale's standing
+    fit (F2);
+  - a new head coach's honeymoon: from his head-coach fit, fading over half a season;
+  - story cards: a team-wide reason on every tie with you (the card's old buy-in points × 2), fading over half a
+    season.
+  The leaders-take-sides rule reads buy-in / 5 against its ±4.
+- **P41 (B):** coaching pull × (1 + buy-in / 150), between 0.4 and 1.4.
+- **Freelancing** (% a play): 0 until his buy-in falls below −15, rising to about 3 % at −100; more with ego, less
+  with coachability. Loafing stays with morale's levels (never at professionalism 14+). (B, F3)
+- **Standing (C1):**
+  - "All-league" needs awards, which don't exist yet; the stand-in is top 2 at his position league-wide. A star is
+    top 5.
+  - A "good starter" is in the upper half of starters at his position (×2 for positions with two or more starters a
+    team).
+  - Achievements: 8 for a title (from #5's title reasons), 5 for a current captaincy, up to 15.
+  - Leadership multiplies from ×0.6 at 30 or less to ×1.4 at 95.
+- **Tiers (C2):** Team leaders at 45+ standing (at most 3, never a rookie), Locker room voices 25+, Core players 12+,
+  Low sway the rest.
+  - Internal ids are `leader` / `voice` / `core` / `low`; the export shows the labels.
+  - Morale spread (F4): the group seed's pull scales with his voice (a leader 4/4, a voice 2/4).
+- **The Room (D):**
+  - team morale = the voice-weighted mood mapped onto 0–100 (50 at mood +1, 5 a point);
+  - Electric / Toxic need both team morale and buy-in past 80 / 20 for 6 weeks running, and leave only after 3 weeks
+    with either back past 65 / 35;
+  - otherwise Positive (mean 58+), Tense (42 or less), or Calm;
+  - inside Toxic every bad morale reason counts ×2, inside Electric ×0.5;
+  - the "spreads to every tier" part of Toxic isn't built separately; the ×2 covers it.
+- **Team bonding** (F4, A5) is booked by AI teams whose sides' chemistry is under 0.45. It gives every pair 0.1
+  seasons of extra camp time instead of +8 chemistry points. Its cost is unchanged.
+- **F2's new morale reasons:**
+  - **contract year** is built: −1, a standing reason sized by the money preference;
+  - **direction mismatch** was built in #80;
+  - **form** (career year or slump) and **recognition** (awards, all-league, snubs) need season grades and awards,
+    which don't exist in management yet. They wait for those, with a hook noted here.
+- **Trust spreading** from leaders' ties with you is G1's (`you_reason` spreads to friends and lower tiers).

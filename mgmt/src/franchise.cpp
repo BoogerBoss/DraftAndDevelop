@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
+#include "footballmgmt/room.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -442,6 +443,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
         if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
     knowledge_init(W); // FS2: own players a year or more with their team are fully known
+    chemistry_seed(W); // #87 A1: who joined when, and the generated rosters' starts together
 }
 
 static std::vector<std::string> retiring;
@@ -835,6 +837,7 @@ void play_game_day(World& w)
     }
     for (const auto& team : playing) {
         record_game(w, team);
+        chemistry_after_game(w, team); // #87 A1: starts together (before injuries take anyone out)
         injuries_after_game(w, team);
         mood_week(w, team); // MG27
         locker_week(w, team); // MG28

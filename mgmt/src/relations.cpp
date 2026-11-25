@@ -56,8 +56,8 @@ bool has_kind(const Tie& t, const std::string& kind)
 
 // the player's tier on his team (#87 renames: Team leaders, Locker room voices, Core players, Low sway)
 std::string tier(const World& w, const Player& p) { return p.teamId.empty() ? "" : tier_of(w, p.teamId, p.id); }
-bool leader_tier(const std::string& t) { return t == "Team leaders" || t == "Leaders" || t == "leaders" || t == "Team leader"; }
-bool voice_tier(const std::string& t) { return leader_tier(t) || t == "Locker room voices" || t == "Voices" || t == "voices"; }
+bool leader_tier(const std::string& t) { return t == "leader"; }
+bool voice_tier(const std::string& t) { return leader_tier(t) || t == "voice"; }
 
 void both_ways(World& w, const std::string& a, const std::string& b, const std::string& kind, double size, const std::string& cause)
 {

@@ -5,8 +5,8 @@ after the full suite, a quick soak and a full 20-season check. Inferences: `mgmt
 
 | Milestone | State |
 |---|---|
-| G1 #5 relationships | committed: tests 376/376, 20-season soak and 10-season league 0 FAIL |
-| G2 #87 chemistry, buy-in, voices, the Room | written (room.h/.cpp, test_room, room.json settings), not wired |
+| G1 #5 relationships | committed (4c60920): tests 376/376, 20-season soak and 10-season league 0 FAIL |
+| G2 #87 chemistry, buy-in, voices, the Room | committed: tests 383/383, 20-season soak and 10-season league 0 FAIL |
 | G3 #7 promises with conditions | — |
 | G4 #88 talks and meetings | — |
 | G5 #8 mentoring and drift limits | — |

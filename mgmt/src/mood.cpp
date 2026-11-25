@@ -1,4 +1,5 @@
 #include "footballmgmt/mood.h"
+#include "footballmgmt/room.h"
 
 #include <algorithm>
 #include <cmath>
@@ -62,6 +63,7 @@ void add_mood_reason(World& w, const std::string& id, const std::string& kind, c
         size *= std::max(0.2, 1.0 + P.value("badEgo", 0.04) * (trait_of(w, *p, "ego") - 10) - P.value("badResilience", 0.04) * (trait_of(w, *p, "resilience") - 10) -
                                   P.value("badProfessionalism", 0.03) * (trait_of(w, *p, "professionalism") - 10));
         size *= std::max(0.3, 1.0 - C.value("bad", 0.025) * inf);
+        size *= room_reason_scale(w, p->teamId, size); // #87 D: inside Toxic bad news counts double, inside Electric half
     } else {
         size *= std::max(0.3, 1.0 + P.value("goodEgo", 0.02) * (trait_of(w, *p, "ego") - 10));
         size *= std::max(0.3, 1.0 + C.value("good", 0.02) * inf);
@@ -114,7 +116,7 @@ double loaf_chance(const World& w, const Player& p)
     return morale_level(w, p.id).value("loaf", 0.0);
 }
 
-double freelance_chance(const World& w, const Player& p) { return morale_level(w, p.id).value("freelance", 0.0); }
+double freelance_chance(const World& w, const Player& p) { return freelance_odds(w, p) / 100.0; } // #87: from buy-in now
 
 double coach_estimate(const World& w, const std::string& team, const Player& p, const MoodReason& r)
 {
@@ -157,6 +159,7 @@ void mood_refresh_fit(World& w, const std::string& id)
         int dir = 1;
         const int imp = preference_importance(*p, pr.key, &dir);
         if (pr.key == "money" || pr.key == "contract_length" || pr.key == "playing_time" || pr.key == "winning") continue; // their own reasons
+        if (pr.key == "coaching_style" || pr.key == "friends") continue; // #87 F2: coach fit is on his tie with the coach; friends are #5's
         fit += preference_fit(w, p->teamId, *p, pr.key, dir) * imp / 20.0;
     }
     const double scale = fit * M(w).value("fitPerPreference", 1.2) / std::max(0.01, M(w).at("reasons").at("fit").value("size", 1.0));

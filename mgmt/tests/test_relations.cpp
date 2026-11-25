@@ -76,12 +76,13 @@ TEST_CASE("#5 what you do: a cut while seriously hurt lands on his ties with you
     g.injuryHi = 1;
     const std::string h = hurt->id, m = minor->id, dm = decision_maker(L.w, L.team);
     relations_scan_log(L.w); // (anything earlier)
+    const double minorBefore = tie_score(L.w, m, dm);
     REQUIRE(release_player(L.w, L.team, h, "test").empty());
     REQUIRE(release_player(L.w, L.team, m, "test").empty());
     relations_scan_log(L.w);
     CHECK(tie_score(L.w, h, person_team(L.team)) < -15);
     CHECK(tie_score(L.w, h, dm) < -15);
-    CHECK(tie_score(L.w, m, dm) == doctest::Approx(0)); // an ordinary cut
+    CHECK(tie_score(L.w, m, dm) == doctest::Approx(minorBefore)); // an ordinary cut adds nothing
 }
 
 TEST_CASE("#5 the injury settlement: a smaller reason on a 4-year schedule, and no re-signing until the weeks have passed")
