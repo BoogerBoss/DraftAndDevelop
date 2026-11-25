@@ -89,6 +89,35 @@ TEST_CASE("sim bridge: a playoff game never ends tied")
     for (std::uint64_t seed = 1; seed <= 12; ++seed) {
         const SimBoxScore g = play_sim_game(L.w, req(L.w, a, b, seed, true), true);
         CHECK(g.score[0] != g.score[1]);
+        CHECK(!g.tieBroken); // the sim's own overtime decides it, not the bridge
+    }
+}
+
+TEST_CASE("sim bridge: each player's stat line, and the lines add up to the team's")
+{
+    Lab L;
+    const std::string a = L.w.L.teams[0].id, b = L.w.L.teams[1].id;
+    for (std::uint64_t seed : {3u, 11u, 29u}) {
+        const SimBoxScore g = play_sim_game(L.w, req(L.w, a, b, seed), true);
+        for (std::size_t s = 0; s < 2; ++s) {
+            const fsim::TeamStats& t = g.stats[s];
+            fsim::StatLine sum;
+            for (const auto& pl : g.players[s]) {
+                add_stat_line(sum, pl.line);
+                CHECK(pl.passAtt == pl.line.pass_att);
+                CHECK(pl.passYards == pl.line.pass_yards);
+            }
+            CHECK(sum.pass_att == t.pass_att);
+            CHECK(sum.completions == t.completions);
+            CHECK(sum.pass_yards == t.pass_yards);
+            CHECK(sum.rec_yards == t.pass_yards); // every completion's yards go to a receiver
+            CHECK(sum.receptions == t.completions);
+            CHECK(sum.rush_yards == t.rush_yards);
+            CHECK(sum.rush_att == t.rush_att);
+            CHECK(sum.fg_made == t.fg_made);
+            CHECK(sum.punts == t.punts);
+            CHECK(sum.tackles + sum.assists > 20); // the defence tackled someone
+        }
     }
 }
 
@@ -113,8 +142,16 @@ TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every b
     const double perTeam = static_cast<double>(points) / (2.0 * static_cast<double>(res.size()));
     CHECK(perTeam > 12);
     CHECK(perTeam < 35);
-    // player stats were gathered
+    // player stats were gathered: the season's rushing yards, player by player, add up to the box scores' team totals
     CHECK(!e.seasonStats.empty());
+    long teamRush = 0, playerRush = 0;
+    for (const auto& [id, b] : e.boxes) teamRush += b.stats[0].rush_yards + b.stats[1].rush_yards;
+    for (const auto& [id, seasons] : e.seasonStats)
+        for (const auto& [season, ss] : seasons) {
+            playerRush += ss.line.rush_yards;
+            CHECK(!ss.team.empty());
+        }
+    CHECK(playerRush == teamRush);
     SimEngine::uninstall(L.w);
     CHECK(!L.w.gameEngine);
 }

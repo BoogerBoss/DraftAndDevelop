@@ -193,6 +193,18 @@ public:
     NegotiationResult check_offer(const std::string& playerId, const Offer& o) const;         // would he sign? (nothing happens)
     NegotiationResult offer_extension(const std::string& playerId, const Offer& o);            // he signs if he accepts (journalled)
 
+    // --- free-agent bidding (#40 A5, AV4): your offer against the AI's in free agency's active period. He signs at
+    // the end of a day with the best offer within his ask's reach (offer_pull); rivals raise when they see a contest.
+    // A player you bid on is yours to handle: your staff no longer bid or raise for him this league year.
+    bool fa_bidding_open() const;                       // free agency's active period (day 0 to activeDays)
+    int fa_bidding_day() const;                         // its day (0 = opening day), -1 outside it
+    std::string fa_offer(const std::string& playerId, const Offer& o); // make or replace your offer (journalled)
+    std::string fa_withdraw(const std::string& playerId);              // pull it (journalled); your staff stay off him
+    std::string fa_visit(const std::string& playerId);                 // invite him for a visit (journalled)
+    const FaOffer* fa_my_offer(const std::string& playerId) const;     // your live offer to him, or null
+    bool fa_held(const std::string& playerId) const;                   // you took his bid over this league year
+    const std::vector<std::string>& fa_outcomes() const { return faOutcomes_; } // how your bids ended, oldest first
+
     // --- the live draft (each journalled)
     DraftClock draft_clock() const;
     std::string draft_next();                          // the pick on the clock is made (by its team; yours by your staff)
@@ -240,6 +252,10 @@ private:
     std::map<std::string, SimBoxScore> played_; // load: games played outside the engine, by game id
     PlanChoice plan_;                    // your game plan (unset parts: the staff's)
     std::vector<PlanRecord> planRecords_;
+    struct FaBid { int season = 0; bool done = false; };
+    std::map<std::string, FaBid> faBids_; // players you took over in free agency
+    std::vector<std::string> faOutcomes_;
+    void fa_check_bids();
     void apply_plan(int week);           // World::planHook
     bool draft_rounds_today(int& first, int& last) const;
     std::string run_draft(const std::function<bool(const DraftPick&)>& stop);

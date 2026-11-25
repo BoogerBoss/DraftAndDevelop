@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/game_session.h"
 
@@ -143,6 +144,19 @@ TEST_CASE("save and load: a game you played comes back with its score, not the s
     REQUIRE_MESSAGE(l, err);
     CHECK(ours(*l) == 61);
     CHECK(l->fingerprint() == s.fingerprint());
+    // the played game's box score keeps every player's stat line
+    const SimBoxScore* b0 = s.last_game() ? s.engine().box(s.last_game()->gameId) : nullptr;
+    REQUIRE(b0);
+    const SimBoxScore* b1 = l->engine().box(b0->gameId);
+    REQUIRE(b1);
+    for (std::size_t k = 0; k < 2; ++k) {
+        REQUIRE(b1->players[k].size() == b0->players[k].size());
+        for (std::size_t i = 0; i < b0->players[k].size(); ++i) {
+            CHECK(b1->players[k][i].line.rush_yards == b0->players[k][i].line.rush_yards);
+            CHECK(b1->players[k][i].line.tackles == b0->players[k][i].line.tackles);
+            CHECK(b1->players[k][i].line.rec_yards == b0->players[k][i].line.rec_yards);
+        }
+    }
     std::remove(path.c_str());
 }
 
@@ -376,5 +390,83 @@ TEST_CASE("negotiation: his ask, a check that changes nothing, an offer he signs
     REQUIRE_MESSAGE(l, err);
     CHECK(l->w().contracts.at(id).apy() == s.w().contracts.at(id).apy());
     CHECK(l->fingerprint() == s.fingerprint());
+    std::remove(path.c_str());
+}
+
+TEST_CASE("free-agent bidding: a stop the day after opening day, your offer against the AI's, and a save keeps it")
+{
+    // the team with the most cap room booked for next season (most teams open free agency with little room)
+    SessionOptions so = opts(8108);
+    {
+        GameSession probe(so);
+        const int next = cap_season(probe.w()) + 1;
+        Money best = 0;
+        for (const auto& [tid, t] : probe.w().teams)
+            if (const Money r = cap_room(probe.w(), tid, next); so.team.empty() || r > best) { best = r; so.team = tid; }
+    }
+    GameSession s(so);
+    const std::string me = s.team();
+    REQUIRE(me == so.team);
+    const int open = s.w().year.nextStart;
+    s.fast_forward(open);
+    REQUIRE(s.w().today == open);
+    CHECK(s.fa_bidding_day() == 0); // the opening stop: the market is open, your offers go into opening day's hours
+    int open0 = 0;
+    for (const auto& p : s.w().st.players) open0 += p.status == Status::FreeAgent && p.overall >= 70;
+    CHECK(open0 > 0);
+    s.advance();
+    REQUIRE(s.fa_bidding_day() == 1);
+    CHECK(s.stop().kind == StopKind::FreeAgency);
+    // the best free agent you can afford at 130% of his ask, and a second one you bid on and withdraw
+    const Money room = cap_room(s.w(), me, cap_season(s.w()));
+    std::vector<std::pair<int, std::string>> fas;
+    for (const auto& p : s.w().st.players)
+        if (p.status == Status::FreeAgent && p.age <= 32) fas.push_back({p.overall, p.id});
+    std::sort(fas.rbegin(), fas.rend());
+    std::string id, other;
+    Offer o;
+    for (const auto& [ovr, pid] : fas) {
+        const Ask a = s.ask(pid);
+        if (a.apy <= 0) continue;
+        Offer t;
+        t.years = std::max(1, a.years);
+        t.apy = static_cast<Money>(static_cast<double>(a.apy) * 1.3);
+        if (t.apy * 2 > room) continue;
+        if (id.empty()) { id = pid; o = t; }
+        else { other = pid; break; }
+    }
+    MESSAGE("cap room " << room << ", free agents " << fas.size());
+    REQUIRE_MESSAGE(!other.empty(), "no free agent you can afford");
+    CHECK(!s.fa_offer("nobody", o).empty());
+    Offer huge = o;
+    huge.apy = room + 1;
+    CHECK(!s.fa_offer(id, huge).empty()); // past your cap room
+    REQUIRE(s.fa_offer(id, o).empty());
+    REQUIRE(s.fa_my_offer(id));
+    CHECK(s.fa_my_offer(id)->apy == o.apy);
+    CHECK(s.fa_held(id));
+    REQUIRE(s.fa_offer(other, o).empty());
+    CHECK(s.fa_withdraw(other).empty());
+    CHECK(!s.fa_my_offer(other));
+    CHECK(s.fa_held(other)); // your staff stay off him
+    CHECK(s.stop_on(s.w().today + 1, false).kind == StopKind::FreeAgency); // a stop each day your offers are out
+    // days pass until he decides; your staff never raise your offer
+    for (int i = 0; i < 10 && s.w().player(id)->status == Status::FreeAgent; ++i) {
+        if (const FaOffer* mine = s.fa_my_offer(id)) CHECK(mine->apy == o.apy);
+        s.advance();
+    }
+    CHECK(s.w().player(id)->status != Status::FreeAgent);
+    REQUIRE(!s.fa_outcomes().empty());
+    for (const auto& f : s.w().faOffers) CHECK(!(f.team == me && f.playerId == other));
+
+    const std::string path = temp_file("fsim_save_fa.json");
+    REQUIRE(s.save(path).empty());
+    std::string err;
+    auto l = GameSession::load(path, err);
+    REQUIRE_MESSAGE(l, err);
+    CHECK(l->fingerprint() == s.fingerprint());
+    CHECK(l->fa_outcomes() == s.fa_outcomes());
+    CHECK(l->w().player(id)->teamId == s.w().player(id)->teamId);
+    MESSAGE("outcome: " << s.fa_outcomes().back());
     std::remove(path.c_str());
 }

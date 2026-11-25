@@ -145,6 +145,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             if (made >= F(w).at("offersPerTeamPerDay").get<int>()) break;
             const Player* p = w.player(id);
             if (window && p->teamId == team) continue;
+            if (w.faOfferHold && w.faOfferHold(w, team, id)) continue; // ui-prototype: a human's bid
             const Money market = static_cast<Money>(static_cast<double>(market_apy(w, *p, s)) * fa_market_factor(w, *p));
             // already offering? raise when another team is bidding too
             FaOffer* mine = nullptr;

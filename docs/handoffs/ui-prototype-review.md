@@ -79,8 +79,8 @@ Your staff (management's AI, the same one every other team has) decide these for
 their moves:
 - practice and individual training, injuries and IR, the injury report, playing hurt;
 - waivers and claims, the practice squad, elevations;
-- re-signing negotiations, extensions and restructures, free-agency bids (you decide who to re-sign, tag, tender or let
-  walk at the Expiring contracts stop, and you can still sign anyone yourself);
+- re-signing negotiations, extensions and restructures, free-agency bids for anyone you don't bid on yourself (you
+  decide who to re-sign, tag, tender or let walk at the Expiring contracts stop, and bid in Free agency);
 - the draft when you Continue past it (the draft room lets you pick; see below) and undrafted free agents;
 - the cut-down (you can release players yourself first);
 - the game plan unless you set it (Team → Game plan), scouting, staff hiring and duties.
@@ -90,22 +90,20 @@ decide).
 ## What's rough or missing
 
 - **Ratings show the truth** (no fog): the prototype tests the flow, not scouting.
-- **Player stats are thin**: the sim reports snaps, carries, catches, the QB's passing and its style lines (missed
-  tackles, picks, forced fumbles) per player, but not yards, touchdowns, tackles or sacks per player. Box scores have
-  full team stats.
+- **Stats are traditional only**: box scores, player stats, game logs, leaders and team stats are in (see Stats
+  below); splits, records and the advanced metrics of the data hub (#14) aren't.
 - **Saves replay** (see Save and load below): loading takes about as long as simming those days did.
-- **Signing** gives the player the contract the market sets for him; there's no negotiation screen.
+- **Signing after the main market** (past free agency's 40 days) gives the player the contract the market sets for him.
 - **The depth chart** sets the starter per slot (that's what management keeps); backups follow.
 - **Playoffs**: management plays the whole bracket on one day, so there's one playoff stop, not one per round.
-- **Ties in the playoffs**: the sim ends a tied overtime as a tie; the bridge settles it with a coin flip and a field
-  goal (shown on the box score). Rare (1 game in 20 seasons).
+- **Ties**: a playoff game never ends tied (the sim plays overtime periods until someone wins). The bridge's coin flip
+  is left only for a regular-season game in a league with ties off.
 
 ## For the 3d session (sim) — written down, not changed
 
-1. Playoff games need overtime periods until someone wins (today the bridge settles a tied playoff game).
-   Also: league-wide, fast-mode games run a little touchdown-heavy (5.5 a game) and the home side wins only ~50%.
-2. Per-player stats in `Game`: rushing / receiving yards and touchdowns, tackles, sacks, pass breakups, per person.
-   The box score and player pages are waiting for them.
+1. (Done on main: playoff overtime.) Also: league-wide, fast-mode games run a little touchdown-heavy (5.5 a game)
+   and the home side wins only ~50%.
+2. (Done on main: `Game::player_line`, now in the box score, player pages and the data hub.)
 3. A field for the game plan's pass rate and featured players (management's `GamePlan` has them; the sim has only
    the defensive dials the bridge sets).
 4. Scheme knowledge, rust per rating group, playing hurt and loafing aren't read by the sim yet (the bridge passes
@@ -123,11 +121,11 @@ decide).
 ## Suggested next screens
 
 1. **The draft room** (5e) as a live event: pick or let staff, one pick per Continue. (Done: see below.)
-2. **Negotiation** (5a) for signing and re-signing, with the agent's asks. (Extensions and re-signs done: see below;
-   free-agent bidding is next.)
+2. **Negotiation** (5a) for signing and re-signing, with the agent's asks. (Extensions, re-signs and free-agent
+   bidding done: see below.)
 3. **Expiring contracts and tags** at the re-signing stop. (Done: see below.)
 4. **Game plan** screen (Topic 4 dials the sim already reads: blitz and man lean). (Done: see below.)
-5. **Player stats leaders** once the sim reports per-player yards.
+5. **Player stats leaders** once the sim reports per-player yards. (Done: see Stats below.)
 6. **Save / load** (done in the ImGui window: see below).
 
 ## Management in Unreal: the bare front end
@@ -250,10 +248,74 @@ it on that player):
   years and promises (he starts, no trade, a later extension). It starts at his ask.
 - **Check** asks whether he'd sign; nothing happens. **Offer** makes it: he signs if he accepts; a lowball (under
   85% of his ask) costs you reputation, as management rules.
-It's management's own negotiation (`negotiate_extension`), so the AI's rules apply to you too. Free-agent bidding
-(other teams' players in free agency) is still the market's: Free agency signs at the market price.
+It's management's own negotiation (`negotiate_extension`), so the AI's rules apply to you too. Other teams' players
+in free agency: see Free-agent bidding below.
 
 How to try it: Transactions → Negotiation, pick a player whose deal ends this year, Check at his ask, then lower the
 money and Check again; Offer when it says he'd sign.
 Shot: `ui-proto-shots/negotiation.png` (New York's centre DaRius Marworth: his ask, its reasons and his agent's
 comparable).
+
+## Free-agent bidding (Transactions → Free agency)
+
+In free agency's main market (40 days from the league year's first day) other teams' free agents are a contest, not
+a price tag. It's management's own free-agency engine; your offer simply sits beside the AI's:
+- **Offer** on a player opens his panel: his ask from you, his fit with you and his interest, the teams he's
+  considering (as far as your staff know: a word each, leading / in the mix / outside chance) and your offer form
+  (money a year, years, shape, void years).
+- **Make offer** puts it in. Your other open offers count against your cap room, as the AI's do.
+- At the end of each day every player with offers signs with the one that pulls hardest, if it's within reach of his
+  ask. The pull is the money at his value of the deal's shape, then what he wants (role, coaching, contention), a
+  visit, his agent and your reputation. His ask falls each day nobody meets it. Rivals raise their offers when they
+  see another team bidding; your offer stays as you set it.
+- The panel says whether your offer is within his reach ("he signs tonight unless a rival's pulls harder") or short.
+- **Change offer** raises or lowers it; **Withdraw** pulls it; **Visit** invites him (he can decline; a visit raises his
+  interest in you).
+- A player you bid on is yours: your staff stop bidding for him this league year, even after you withdraw. Your staff
+  still bid for everyone else.
+- **Stops**: free agency's opening day (your offers go into its hours, against everyone's), day 1 (the market after
+  opening day), and every day while you have an offer out. Each result goes on the free agency screen and the staff
+  log ("Signed ... (your offer)" or "... signed with Boston").
+- After the 40 days the late market is the AI's (veterans sign when a team has a hole); Sign there gives him the
+  market's price, as before.
+
+How to try it: Continue to free agency's opening stop (or load a save there), Transactions → Free agency, Offer on a
+player, set the money near his ask, Make offer, Continue a day.
+Shot: `ui-proto-shots/free-agency-bidding.png` (Cleveland on day 1: an offer at the ask to long snapper Justice
+Midburn, who's "leading" with you; the next stop is day 2 because the offer is out).
+Shot command: `proto.exe --team CLE --to-fa --screen "Transactions/Free agency" --shot <png>`.
+
+Seen while building it (for management, not changed): at free agency's opening every team in the test league had
+only a few million of cap room (Cleveland $2.95M of $344.5M, New York $0) after cap releases on the day before. The
+market's best players then sign with few bidders. It may be the same roster-AI story as London's cut to 35.
+
+## Stats: box scores, player pages and the data hub
+
+main is merged into proto/ui, so the sim's per-player stat lines (`Game::player_line`, the kicker's and punter's
+lines) reach the window:
+- **Box score** (Recap → Our game → box score, or any result's box): under the team stats, each team's players by
+  section: passing (C/ATT, yards, Y/A, TD, INT, sacks, rating), rushing, receiving (with targets), defence (tackles,
+  assists, sacks, pressures, pass breakups, INT, forced fumbles, missed tackles), kicking (FG, 50+, long, XP, points),
+  punting (average, net, inside the 20, touchbacks) and returns. The sections add up to the team line: the
+  receivers' yards are the passing yards, the backs' carries the team's rushing.
+- **Player page → Stats**: a row a season in each section he has numbers in (team and games), and a career row.
+- **Player page → Game log**: one season, a row a game (week, opponent, result) in each section.
+- **Data hub → Leaders** (a new menu, the start of #14's Stats area): sixteen leader boards, top 10 each: passing
+  yards / TD / rating, rushing yards / TD / yards a carry, receiving yards / catches / TD, tackles, sacks,
+  interceptions, passes defended, field goals, net punting and return yards. Rates need half the leader's volume.
+  Your players are in gold; "Your team only" and "Playoffs too" filter it.
+- **Data hub → Team stats**: each team a game (points for and against, yards, passing, rushing, yards allowed,
+  giveaways, takeaways, third downs, penalty yards, time of possession) with its rank in brackets. Click a heading to
+  sort.
+- A save keeps every player's line in the box scores of games you played.
+- No 3D work: the stats come from the results-only games, as everywhere else in the prototype.
+
+Not built from D2 yet: splits, records, the shared table's saved views, and the advanced area (metrics, percentile
+bars, tidbits).
+
+How to try it: Continue through a few weeks, then Data hub → Leaders; click a name for his page, then Stats and Game
+log; Recap → Our game opens the box score.
+Shots: `ui-proto-shots/stats-leaders.png` (after week 8), `team-stats.png`, `box-score.png` (New York 34, Los
+Angeles 17), `player-stats.png` and `game-log.png` (New York's QB Sawyer Wynwood).
+Shot command: `proto.exe --to-week 8 --screen "Data hub/Leaders" --shot <png>`.
+

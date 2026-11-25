@@ -31,6 +31,8 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/fa_engine.h"
+#include "footballmgmt/free_agency.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/trades.h"
@@ -73,6 +75,131 @@ const std::vector<Section> kSections = {
     {"Scouting", {"Draft room", "Draft results"}},
     {"Transactions", {"Expiring contracts", "Negotiation", "Free agency", "Trades", "Transaction log"}},
     {"League", {"Standings", "Schedule and results", "News"}},
+    {"Data hub", {"Leaders", "Team stats"}},
+};
+
+// ---------------------------------------------------------------- stats (the data hub's Stats area, #14 D2)
+
+double passer_rating(const fsim::StatLine& l)
+{
+    if (l.pass_att <= 0) return 0;
+    const double att = l.pass_att;
+    auto c = [](double v) { return std::clamp(v, 0.0, 2.375); };
+    const double a = c((l.completions / att - 0.3) * 5), b = c((l.pass_yards / att - 3) * 0.25), t = c(l.pass_td / att * 20), i = c(2.375 - l.ints_thrown / att * 25);
+    return (a + b + t + i) / 6 * 100;
+}
+
+std::string per(int n, int d) { return d > 0 ? fmt("%.1f", static_cast<double>(n) / d) : "-"; }
+
+// One column of a stat table: its heading and its value from a stat line.
+struct StatCol {
+    const char* head;
+    std::string (*value)(const fsim::StatLine&);
+};
+// A box-score section: who's in it, how they're ordered, its columns.
+struct StatCat {
+    const char* name;
+    bool (*has)(const fsim::StatLine&);
+    int (*key)(const fsim::StatLine&);
+    std::vector<StatCol> cols;
+};
+
+std::string n_(int v) { return std::to_string(v); }
+
+const std::vector<StatCat>& stat_cats()
+{
+    static const std::vector<StatCat> cats = {
+        {"Passing", [](const fsim::StatLine& l) { return l.pass_att > 0; }, [](const fsim::StatLine& l) { return l.pass_yards; },
+         {{"C/ATT", [](const fsim::StatLine& l) { return fmt("%d/%d", l.completions, l.pass_att); }},
+          {"YDS", [](const fsim::StatLine& l) { return n_(l.pass_yards); }},
+          {"Y/A", [](const fsim::StatLine& l) { return per(l.pass_yards, l.pass_att); }},
+          {"TD", [](const fsim::StatLine& l) { return n_(l.pass_td); }},
+          {"INT", [](const fsim::StatLine& l) { return n_(l.ints_thrown); }},
+          {"SCK", [](const fsim::StatLine& l) { return fmt("%d-%d", l.sacked, l.sack_yards); }},
+          {"RTG", [](const fsim::StatLine& l) { return fmt("%.1f", passer_rating(l)); }}}},
+        {"Rushing", [](const fsim::StatLine& l) { return l.rush_att > 0; }, [](const fsim::StatLine& l) { return l.rush_yards; },
+         {{"CAR", [](const fsim::StatLine& l) { return n_(l.rush_att); }},
+          {"YDS", [](const fsim::StatLine& l) { return n_(l.rush_yards); }},
+          {"AVG", [](const fsim::StatLine& l) { return per(l.rush_yards, l.rush_att); }},
+          {"TD", [](const fsim::StatLine& l) { return n_(l.rush_td); }},
+          {"FUM", [](const fsim::StatLine& l) { return n_(l.fumbles_lost); }}}},
+        {"Receiving", [](const fsim::StatLine& l) { return l.targets > 0 || l.receptions > 0; }, [](const fsim::StatLine& l) { return l.rec_yards; },
+         {{"REC", [](const fsim::StatLine& l) { return n_(l.receptions); }},
+          {"TGT", [](const fsim::StatLine& l) { return n_(l.targets); }},
+          {"YDS", [](const fsim::StatLine& l) { return n_(l.rec_yards); }},
+          {"AVG", [](const fsim::StatLine& l) { return per(l.rec_yards, l.receptions); }},
+          {"TD", [](const fsim::StatLine& l) { return n_(l.rec_td); }}}},
+        {"Defence", [](const fsim::StatLine& l) { return l.tackles + l.assists + l.sacks + l.interceptions + l.pass_breakups + l.forced_fumbles + l.pressures > 0; },
+         [](const fsim::StatLine& l) { return 2 * l.tackles + l.assists + 6 * l.sacks + 8 * l.interceptions; },
+         {{"TKL", [](const fsim::StatLine& l) { return n_(l.tackles); }},
+          {"AST", [](const fsim::StatLine& l) { return n_(l.assists); }},
+          {"SCK", [](const fsim::StatLine& l) { return n_(l.sacks); }},
+          {"PRS", [](const fsim::StatLine& l) { return n_(l.pressures); }},
+          {"PD", [](const fsim::StatLine& l) { return n_(l.pass_breakups); }},
+          {"INT", [](const fsim::StatLine& l) { return n_(l.interceptions); }},
+          {"FF", [](const fsim::StatLine& l) { return n_(l.forced_fumbles); }},
+          {"MISS", [](const fsim::StatLine& l) { return n_(l.missed_tackles); }}}},
+        {"Kicking", [](const fsim::StatLine& l) { return l.fg_att + l.xp_att > 0; }, [](const fsim::StatLine& l) { return 3 * l.fg_made + l.xp_made; },
+         {{"FG", [](const fsim::StatLine& l) { return fmt("%d/%d", l.fg_made, l.fg_att); }},
+          {"50+", [](const fsim::StatLine& l) { return fmt("%d/%d", l.fg_made_by[4], l.fg_att_by[4]); }},
+          {"LNG", [](const fsim::StatLine& l) { return n_(l.fg_long); }},
+          {"XP", [](const fsim::StatLine& l) { return fmt("%d/%d", l.xp_made, l.xp_att); }},
+          {"PTS", [](const fsim::StatLine& l) { return n_(3 * l.fg_made + l.xp_made); }}}},
+        {"Punting", [](const fsim::StatLine& l) { return l.punts > 0; }, [](const fsim::StatLine& l) { return l.punt_yards; },
+         {{"NO", [](const fsim::StatLine& l) { return n_(l.punts); }},
+          {"AVG", [](const fsim::StatLine& l) { return per(l.punt_yards, l.punts); }},
+          {"NET", [](const fsim::StatLine& l) { return per(l.punt_net, l.punts); }},
+          {"LNG", [](const fsim::StatLine& l) { return n_(l.punt_long); }},
+          {"IN20", [](const fsim::StatLine& l) { return n_(l.punts_in20); }},
+          {"TB", [](const fsim::StatLine& l) { return n_(l.punt_touchbacks); }}}},
+        {"Returns", [](const fsim::StatLine& l) { return l.kick_ret + l.punt_ret + l.fair_catches > 0; },
+         [](const fsim::StatLine& l) { return l.kick_ret_yards + l.punt_ret_yards; },
+         {{"KR", [](const fsim::StatLine& l) { return n_(l.kick_ret); }},
+          {"YDS", [](const fsim::StatLine& l) { return n_(l.kick_ret_yards); }},
+          {"TD", [](const fsim::StatLine& l) { return n_(l.kick_ret_td); }},
+          {"PR", [](const fsim::StatLine& l) { return n_(l.punt_ret); }},
+          {"YDS", [](const fsim::StatLine& l) { return n_(l.punt_ret_yards); }},
+          {"TD", [](const fsim::StatLine& l) { return n_(l.punt_ret_td); }},
+          {"FC", [](const fsim::StatLine& l) { return n_(l.fair_catches); }}}},
+    };
+    return cats;
+}
+
+// A league leaders category: its value (x10 for one decimal) and who qualifies (a share of the most of that count).
+struct LeaderCat {
+    const char* name;
+    double (*value)(const fsim::StatLine&);
+    int (*volume)(const fsim::StatLine&); // nullptr: everyone with any
+    bool decimal = false;
+};
+
+const std::vector<LeaderCat>& leader_cats()
+{
+    static const std::vector<LeaderCat> cats = {
+        {"Passing yards", [](const fsim::StatLine& l) { return double(l.pass_yards); }, nullptr},
+        {"Passing touchdowns", [](const fsim::StatLine& l) { return double(l.pass_td); }, nullptr},
+        {"Passer rating", [](const fsim::StatLine& l) { return passer_rating(l); }, [](const fsim::StatLine& l) { return l.pass_att; }, true},
+        {"Rushing yards", [](const fsim::StatLine& l) { return double(l.rush_yards); }, nullptr},
+        {"Rushing touchdowns", [](const fsim::StatLine& l) { return double(l.rush_td); }, nullptr},
+        {"Yards a carry", [](const fsim::StatLine& l) { return l.rush_att ? double(l.rush_yards) / l.rush_att : 0.0; }, [](const fsim::StatLine& l) { return l.rush_att; }, true},
+        {"Receiving yards", [](const fsim::StatLine& l) { return double(l.rec_yards); }, nullptr},
+        {"Receptions", [](const fsim::StatLine& l) { return double(l.receptions); }, nullptr},
+        {"Receiving touchdowns", [](const fsim::StatLine& l) { return double(l.rec_td); }, nullptr},
+        {"Tackles (solo + assists)", [](const fsim::StatLine& l) { return double(l.tackles + l.assists); }, nullptr},
+        {"Sacks", [](const fsim::StatLine& l) { return double(l.sacks); }, nullptr},
+        {"Interceptions", [](const fsim::StatLine& l) { return double(l.interceptions); }, nullptr},
+        {"Passes defended", [](const fsim::StatLine& l) { return double(l.pass_breakups + l.interceptions); }, nullptr},
+        {"Field goals made", [](const fsim::StatLine& l) { return double(l.fg_made); }, nullptr},
+        {"Net punting average", [](const fsim::StatLine& l) { return l.punts ? double(l.punt_net) / l.punts : 0.0; }, [](const fsim::StatLine& l) { return l.punts; }, true},
+        {"Return yards", [](const fsim::StatLine& l) { return double(l.kick_ret_yards + l.punt_ret_yards); }, nullptr},
+    };
+    return cats;
+}
+
+// One row of a stat table: a label (or a player link) and his line.
+struct StatRow {
+    std::string label, playerId;
+    fsim::StatLine line;
 };
 
 // ---------------------------------------------------------------- the app
@@ -117,6 +244,12 @@ struct App {
     std::string negPlayer, negResult;
     Offer negOffer;
     bool negLoaded = false;
+    std::string faPlayer, faResult; // free-agent bidding: the player in the offer panel
+    Offer faOffer;
+    bool faLoaded = false;
+    // stats (the data hub, player pages)
+    int logSeason = 0, leaderSeason = 0, teamSeason = 0;
+    bool leadersMine = false, leadersPlayoffs = false;
     // screens' state
     int depthPkg = 0;
     bool includeReserve = false, myNewsOnly = false;
@@ -331,6 +464,13 @@ struct App {
     void game_plan();
     void draft_room();
     void expiring_screen();
+    void stat_table(const char* id, const StatCat& c, std::vector<StatRow> rows, bool sortByKey, std::size_t maxRows);
+    void box_players(const SimBoxScore& b);
+    std::vector<int> stat_seasons() const;
+    void season_combo(const char* label, int& season);
+    void player_stats(const Player& p, bool gameLog);
+    void leaders_screen();
+    void team_stats_screen();
     void negotiation();
     void injuries();
     void staff_chart();
@@ -608,7 +748,11 @@ void App::stop_banner()
     case StopKind::GameDay: ImGui::TextWrapped("Game day. Check the depth chart; Continue plays the game (the sim, fast mode) and stops at Monday's recap."); break;
     case StopKind::MondayRecap: ImGui::TextWrapped("The week's recap: your game, the scores, the standings and the league's news."); break;
     case StopKind::Saturday: ImGui::TextWrapped("The day before the game: decisions are waiting on your to-do list."); break;
-    case StopKind::FreeAgency: ImGui::TextWrapped("Free agency opens today. Your staff re-sign, tag and bid as the AI does; sign anyone from Free agency yourself."); break;
+    case StopKind::FreeAgency:
+        ImGui::TextWrapped("%s", st.hard ? "Free agency opens today. Make offers from Free agency: they go into opening day's hours against every other team's. "
+                                           "Your staff bid for anyone you leave to them."
+                                         : "Free agency goes on: players decide at the end of each day. Raise, hold or pull your offers.");
+        break;
     case StopKind::Expiring: ImGui::TextWrapped("Expiring contracts: decide re-sign, tag, tender or let walk for each player whose contract ends. Continue and your staff take their own word for the rest."); break;
     case StopKind::Draft: ImGui::TextWrapped("The draft is on: Next pick makes one pick at a time, Draft picks a player when you're on the clock, and Finish today lets every team (yours by your staff) make the rest of today's picks."); break;
     case StopKind::Cutdown: ImGui::TextWrapped("Cut-down to 53 today. Release anyone yourself from the Roster first; your staff cut the rest."); break;
@@ -683,6 +827,8 @@ void App::main_area()
     else if (screen == "Trades") trades();
     else if (screen == "Transaction log") transaction_log();
     else if (screen == "Standings") standings_screen();
+    else if (screen == "Leaders") leaders_screen();
+    else if (screen == "Team stats") team_stats_screen();
     else if (screen == "Schedule and results") schedule();
     else if (screen == "News") news();
     ImGui::End();
@@ -1718,6 +1864,22 @@ void App::draft_results()
 void App::free_agency()
 {
     stop_banner();
+    const int day = s->fa_bidding_day();
+    const double within = w().faData.at("ask").value("acceptWithin", 0.03);
+    ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+    if (day >= 0)
+        ImGui::TextWrapped("Free agency, day %d of %d. Make an offer: at the end of each day he signs with the best offer within reach of his ask "
+                                 "(money and structure, then what he wants: role, coaching, contention, your reputation). Rivals raise when they see a "
+                                 "contest. A player you bid on is yours: your staff bid for the rest.",
+                           day, w().faData.value("activeDays", 40));
+    else
+        ImGui::TextWrapped("The main market is closed (it runs %d days from the league year's first day). Sign gives a player the contract the "
+                                 "market sets for him now.",
+                           w().faData.value("activeDays", 40));
+    ImGui::PopStyleColor();
+    const auto& outcomes = s->fa_outcomes();
+    for (std::size_t i = outcomes.size() > 3 ? outcomes.size() - 3 : 0; i < outcomes.size(); ++i)
+        ImGui::TextColored(outcomes[i].find("Signed") != std::string::npos ? kGreen : kGold, "%s", outcomes[i].c_str());
     std::vector<std::string> groups = {"All"};
     for (const auto& g : w().pd.groupOrder) groups.push_back(g);
     ImGui::SetNextItemWidth(140);
@@ -1726,16 +1888,24 @@ void App::free_agency()
             if (ImGui::Selectable(groups[static_cast<std::size_t>(i)].c_str(), i == faGroup)) faGroup = i;
         ImGui::EndCombo();
     }
-    ImGui::SameLine();
-    ImGui::TextColored(kDim, "Signing gives him the contract the market sets for him (negotiation isn't built).");
     std::vector<const Player*> fas;
     for (const auto& p : w().st.players)
         if (p.status == Status::FreeAgent && (faGroup == 0 || p.group == groups[static_cast<std::size_t>(faGroup)])) fas.push_back(&p);
     std::stable_sort(fas.begin(), fas.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
-    ImGui::Text("%zu free agents", fas.size());
-    if (ImGui::BeginTable("fa", 7, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+    Money out = 0;
+    int nOut = 0;
+    for (const auto& o : w().faOffers)
+        if (o.team == me()) {
+            out += o.apy;
+            ++nOut;
+        }
+    ImGui::SameLine(0, 24);
+    ImGui::Text("%zu free agents   Cap room %s; %d offer%s out (%s)", fas.size(), money(cap_room(w(), me(), cap_season(w()))).c_str(), nOut, nOut == 1 ? "" : "s",
+                money(out).c_str());
+    const float panel = day >= 0 ? 300.0f : 0.0f;
+    if (ImGui::BeginTable("fa", 8, kTable, ImVec2(0, std::max(160.0f, ImGui::GetContentRegionAvail().y - panel)))) {
         ImGui::TableSetupScrollFreeze(0, 1);
-        for (const char* c : {"Name", "Pos", "Age", "Ovr", "Pot", "Last team", ""}) ImGui::TableSetupColumn(c);
+        for (const char* c : {"Name", "Pos", "Age", "Ovr", "Last team", "His ask (from you)", "Your offer", ""}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         ImGuiListClipper clip;
         clip.Begin(static_cast<int>(fas.size()));
@@ -1752,18 +1922,105 @@ void App::free_agency()
                 ImGui::TableNextColumn();
                 ImGui::Text("%d", p->overall);
                 ImGui::TableNextColumn();
-                ImGui::Text("%d", p->overallPotential);
-                ImGui::TableNextColumn();
                 ImGui::TextColored(kDim, "%s", w().files.at(p->id).lastTeam.c_str());
                 ImGui::TableNextColumn();
+                const Ask a = s->ask(p->id);
+                if (a.apy > 0) ImGui::Text("%s x %d", money(a.apy).c_str(), std::max(1, a.years));
+                else ImGui::TextColored(kDim, "-");
+                ImGui::TableNextColumn();
+                if (const FaOffer* o = s->fa_my_offer(p->id)) ImGui::TextColored(kGold, "%s x %d", money(o->apy).c_str(), o->years);
+                else if (s->fa_held(p->id)) ImGui::TextColored(kDim, "withdrawn");
+                ImGui::TableNextColumn();
                 ImGui::PushID(p->id.c_str());
-                if (ImGui::SmallButton("Sign")) {
+                if (day >= 0) {
+                    if (ImGui::SmallButton(p->id == faPlayer ? "> open" : "Offer")) {
+                        faPlayer = p->id;
+                        faLoaded = false;
+                        faResult.clear();
+                    }
+                } else if (ImGui::SmallButton("Sign")) {
                     const std::string name = p->name();
                     message = s->sign_free_agent(p->id);
                     if (message.empty()) message = "Signed " + name + ": " + money(w().contracts.at(p->id).apy()) + " a year";
                 }
                 ImGui::PopID();
             }
+        ImGui::EndTable();
+    }
+    if (day < 0) return;
+    // the offer panel
+    const Player* cur = w().player(faPlayer);
+    if (!cur || cur->status != Status::FreeAgent) {
+        ImGui::TextColored(kDim, "Pick a player (Offer) to see his ask and who he's considering, and to make an offer.");
+        if (!faResult.empty()) ImGui::TextColored(kGold, "%s", faResult.c_str());
+        return;
+    }
+    const Ask a = s->ask(cur->id);
+    const FaOffer* mine = s->fa_my_offer(cur->id);
+    if (!faLoaded) {
+        faOffer = Offer{};
+        faOffer.years = mine ? mine->years : std::max(1, a.years);
+        faOffer.apy = mine ? mine->apy : a.apy;
+        faOffer.shape = mine ? mine->shape : "even";
+        faOffer.voidYears = mine ? mine->voidYears : 0;
+        faLoaded = true;
+    }
+    ImGui::SeparatorText(fmt("%s %s, %d, overall %d", cur->position.c_str(), cur->name().c_str(), cur->age, cur->overall).c_str());
+    if (ImGui::BeginTable("faoffer", 2, ImGuiTableFlags_SizingStretchSame)) {
+        ImGui::TableNextColumn();
+        if (a.apy > 0) ImGui::Text("His ask from you: %s a year for %d year%s", money(a.apy).c_str(), std::max(1, a.years), a.years == 1 ? "" : "s");
+        if (!a.why.empty()) ImGui::TextColored(kDim, "%s", a.why.c_str());
+        ImGui::Text("Fit with you: %s   Interest: %s", overall_fit(w(), me(), cur->id).c_str(), interest_word(w(), me(), cur->id).c_str());
+        const auto teams = teams_considering(w(), me(), cur->id);
+        if (teams.empty()) ImGui::TextColored(kDim, "No offers in for him that you know of.");
+        else {
+            ImGui::Text("Teams he's considering (what your staff know):");
+            for (const auto& c : teams) ImGui::BulletText("%s: %s", c.team == me() ? "You" : tname(c.team).c_str(), c.word.c_str());
+        }
+        if (mine) {
+            const double pull = offer_pull(w(), *mine);
+            ImGui::PushStyleColor(ImGuiCol_Text, pull >= 1.0 - within ? kGreen : kRed);
+            if (pull >= 1.0 - within) ImGui::TextWrapped("Your offer is within his reach: he signs tonight unless a rival's pulls harder.");
+            else ImGui::TextWrapped("Your offer is short of his reach (%.0f%%): his ask falls each day, but rivals may get there first.", pull * 100.0);
+            ImGui::PopStyleColor();
+        }
+        ImGui::TableNextColumn();
+        float apyM = static_cast<float>(static_cast<double>(faOffer.apy) / 1e6);
+        ImGui::SetNextItemWidth(200);
+        if (ImGui::InputFloat("Per year ($M)", &apyM, 0.25f, 1.0f, "%.2f")) faOffer.apy = static_cast<Money>(std::max(0.0f, apyM) * 1e6);
+        ImGui::SetNextItemWidth(200);
+        ImGui::SliderInt("Years", &faOffer.years, 1, 6);
+        static const char* shapes[] = {"cap_friendly", "even", "team_friendly", "max_guarantees"};
+        static const char* shapeNames[] = {"Cap-friendly (back-loaded)", "Even", "Team-friendly", "Max guarantees"};
+        int sh = 1;
+        for (int i = 0; i < 4; ++i)
+            if (faOffer.shape == shapes[i]) sh = i;
+        ImGui::SetNextItemWidth(260);
+        if (ImGui::Combo("Shape", &sh, shapeNames, 4)) faOffer.shape = shapes[sh];
+        ImGui::SetNextItemWidth(200);
+        ImGui::SliderInt("Void years", &faOffer.voidYears, 0, 4);
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.45f, 0.25f, 1));
+        if (ImGui::Button(mine ? "Change offer" : "Make offer")) {
+            const std::string err = s->fa_offer(cur->id, faOffer);
+            faResult = err.empty() ? fmt("Offer out: %d year%s at %s a year", faOffer.years, faOffer.years == 1 ? "" : "s", money(faOffer.apy).c_str()) : err;
+        }
+        ImGui::PopStyleColor();
+        ImGui::SameLine();
+        ImGui::BeginDisabled(!mine);
+        if (ImGui::Button("Withdraw")) {
+            const std::string err = s->fa_withdraw(cur->id);
+            faResult = err.empty() ? "Offer withdrawn (your staff stay off him)" : err;
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        const bool been = visited(w(), me(), cur->id);
+        ImGui::BeginDisabled(been);
+        if (ImGui::Button(been ? "Visited" : "Visit")) {
+            const std::string err = s->fa_visit(cur->id);
+            faResult = err.empty() ? "He accepted the visit: his interest in you rises" : "Visit: " + err;
+        }
+        ImGui::EndDisabled();
+        if (!faResult.empty()) ImGui::TextWrapped("%s", faResult.c_str());
         ImGui::EndTable();
     }
 }
@@ -2001,7 +2258,7 @@ void App::player_page()
     ImGui::Text("  %s · %d · %s · overall %d (potential %d) · %s", p->position.c_str(), p->age, p->teamId.empty() ? "no team" : tname(p->teamId).c_str(), p->overall,
                 p->overallPotential, to_string(p->status));
     ImGui::TextColored(kDim, "%d'%d\" %d lb · %s · %s · %d years pro", p->body.heightIn / 12, p->body.heightIn % 12, p->body.weightLb, p->college.c_str(), p->archetype.c_str(), p->yearsPro);
-    for (const char* v : {"Ratings", "Contract", "Stats", "Injuries"}) {
+    for (const char* v : {"Ratings", "Contract", "Stats", "Game log", "Injuries"}) {
         const bool cur = playerView == v;
         if (cur) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.40f, 0.65f, 1));
         if (ImGui::Button(v)) playerView = v;
@@ -2054,43 +2311,8 @@ void App::player_page()
                 ImGui::EndTable();
             }
         }
-    } else if (playerView == "Stats") {
-        ImGui::TextColored(kDim, "Sim stats per season (the sim reports snaps, touches, passing and its style lines per player; yards per player are not reported yet).");
-        if (ImGui::BeginTable("st", 12, kTable)) {
-            for (const char* h : {"Season", "Team", "G", "GS", "Snaps", "Carries", "Catches", "Comp/Att", "Pass yds", "INT", "Picks", "Missed tkl"}) ImGui::TableSetupColumn(h);
-            ImGui::TableHeadersRow();
-            const auto it = s->engine().seasonStats.find(p->id);
-            for (const auto& l : w().files.at(p->id).seasons) {
-                ImGui::TableNextRow();
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", l.season);
-                ImGui::TableNextColumn();
-                ImGui::TextUnformatted(l.teamId.c_str());
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", l.gamesActive);
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", l.gamesStarted);
-                SimSeasonStats z;
-                const SimSeasonStats& ss = it != s->engine().seasonStats.end() && it->second.count(l.season) ? it->second.at(l.season) : z;
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", ss.snaps);
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", ss.carries);
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", ss.catches);
-                ImGui::TableNextColumn();
-                if (ss.passAtt) ImGui::Text("%d/%d", ss.completions, ss.passAtt);
-                ImGui::TableNextColumn();
-                if (ss.passAtt) ImGui::Text("%d", ss.passYards);
-                ImGui::TableNextColumn();
-                if (ss.passAtt) ImGui::Text("%d", ss.interceptions);
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", ss.picks);
-                ImGui::TableNextColumn();
-                ImGui::Text("%d", ss.missedTackles);
-            }
-            ImGui::EndTable();
-        }
+    } else if (playerView == "Stats" || playerView == "Game log") {
+        player_stats(*p, playerView == "Game log");
     } else {
         const PlayerFile& f = w().files.at(p->id);
         if (f.injuryGames > 0) ImGui::TextColored(kRed, "Hurt: %s (%s, %s): expected out %.0f-%.0f games", f.injuryPart.c_str(), f.injuryType.c_str(), f.injuryTier.c_str(), f.injuryLo, f.injuryHi);
@@ -2122,7 +2344,7 @@ void App::box_score(const std::string& gameId)
         }
         ImGui::EndTable();
     }
-    if (b->tieBroken) ImGui::TextColored(kDim, "Tied after overtime: settled by the bridge (the sim ends a tied overtime as a tie).");
+    if (b->tieBroken) ImGui::TextColored(kDim, "Tied after overtime with ties off: settled by the bridge (a regular-season overtime can end tied in the sim).");
     const auto& A = b->stats[1];
     const auto& H = b->stats[0];
     auto row = [](const char* what, const std::string& a, const std::string& h) {
@@ -2160,40 +2382,310 @@ void App::box_score(const std::string& gameId)
     ImGui::TextColored(kGold, "Key plays");
     for (const auto& k : b->keyPlays) ImGui::TextWrapped("%s", k.c_str());
     ImGui::EndChild();
-    // top performers, side by side
+    box_players(*b);
+}
+
+// ---------------------------------------------------------------- stats tables (box scores, player pages, the data hub)
+
+// One section's table: rows (a player link, or a label) with the section's columns; sorted by its key when asked.
+void App::stat_table(const char* id, const StatCat& c, std::vector<StatRow> rows, bool sortByKey, std::size_t maxRows)
+{
+    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const StatRow& r) { return !c.has(r.line); }), rows.end());
+    if (rows.empty()) return;
+    if (sortByKey) std::stable_sort(rows.begin(), rows.end(), [&](const StatRow& a, const StatRow& b) { return c.key(a.line) > c.key(b.line); });
+    if (maxRows && rows.size() > maxRows) rows.resize(maxRows);
+    const int ncol = static_cast<int>(c.cols.size()) + 1;
+    if (!ImGui::BeginTable(id, ncol, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) return;
+    ImGui::TableSetupColumn(c.name, ImGuiTableColumnFlags_WidthStretch);
+    for (const auto& col : c.cols) ImGui::TableSetupColumn(col.head);
+    ImGui::TableHeadersRow();
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const StatRow& r = rows[i];
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::PushID(static_cast<int>(i));
+        if (!r.playerId.empty()) player_link(r.playerId);
+        else ImGui::TextUnformatted(r.label.c_str());
+        if (!r.playerId.empty() && !r.label.empty()) {
+            ImGui::SameLine();
+            ImGui::TextColored(kDim, "%s", r.label.c_str());
+        }
+        ImGui::PopID();
+        for (const auto& col : c.cols) {
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(col.value(r.line).c_str());
+        }
+    }
+    ImGui::EndTable();
+}
+
+// The box score's player stats: each section for both teams, away then home.
+void App::box_players(const SimBoxScore& b)
+{
     for (int side : {1, 0}) {
         ImGui::BeginChild(side ? "##pa" : "##ph", ImVec2(ImGui::GetContentRegionAvail().x * (side ? 0.5f : 1.0f) - 4, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
-        ImGui::TextColored(kGold, "%s", tname(side ? b->away : b->home).c_str());
-        std::vector<const SimPlayerLine*> lines;
-        for (const auto& pl : b->players[static_cast<std::size_t>(side)]) lines.push_back(&pl);
-        std::stable_sort(lines.begin(), lines.end(), [](const SimPlayerLine* x, const SimPlayerLine* y) {
-            return x->passAtt + 2 * (x->carries + x->catches) + x->style.interceptions * 5 > y->passAtt + 2 * (y->carries + y->catches) + y->style.interceptions * 5;
-        });
-        if (ImGui::BeginTable(side ? "pla" : "plh", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
-            for (const char* h : {"Player", "Slot", "Snaps", "Touches", "Line"}) ImGui::TableSetupColumn(h);
-            ImGui::TableHeadersRow();
-            for (std::size_t i = 0; i < lines.size() && i < 8; ++i) {
-                const SimPlayerLine& pl = *lines[i];
+        ImGui::TextColored(kGold, "%s", tname(side ? b.away : b.home).c_str());
+        std::vector<StatRow> rows;
+        for (const auto& pl : b.players[static_cast<std::size_t>(side)]) rows.push_back({"", pl.playerId, pl.line});
+        for (const auto& c : stat_cats()) stat_table(fmt("%s%d", c.name, side).c_str(), c, rows, true, 0);
+        ImGui::EndChild();
+        if (side) ImGui::SameLine();
+    }
+}
+
+// The seasons the sim has stats for, newest first.
+std::vector<int> App::stat_seasons() const
+{
+    std::set<int> ys;
+    for (const auto& [id, b] : s->engine().boxes) ys.insert(b.season);
+    return {ys.rbegin(), ys.rend()};
+}
+
+void App::season_combo(const char* label, int& season)
+{
+    const auto seasons = stat_seasons();
+    if (seasons.empty()) return;
+    if (std::find(seasons.begin(), seasons.end(), season) == seasons.end()) season = seasons.front();
+    ImGui::SetNextItemWidth(120);
+    if (ImGui::BeginCombo(label, std::to_string(season).c_str())) {
+        for (int y : seasons)
+            if (ImGui::Selectable(std::to_string(y).c_str(), y == season)) season = y;
+        ImGui::EndCombo();
+    }
+}
+
+// A player's stats: a season's line in each section he has numbers in (one row a season), or one season's games.
+void App::player_stats(const Player& p, bool gameLog)
+{
+    if (!gameLog) {
+        ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+    ImGui::TextWrapped("From the sim's games, one row a season (regular season and playoffs).");
+    ImGui::PopStyleColor();
+        const auto it = s->engine().seasonStats.find(p.id);
+        if (it == s->engine().seasonStats.end()) {
+            ImGui::TextColored(kDim, "No games in the sim yet.");
+            return;
+        }
+        std::vector<StatRow> rows;
+        StatRow career{"Career", "", {}};
+        for (const auto& [season, ss] : it->second) {
+            rows.push_back({fmt("%d %s (%d g)", season, ss.team.c_str(), ss.games), "", ss.line});
+            add_stat_line(career.line, ss.line);
+        }
+        if (rows.size() > 1) rows.push_back(career);
+        for (const auto& c : stat_cats()) stat_table(fmt("ps%s", c.name).c_str(), c, rows, false, 0);
+        return;
+    }
+    season_combo("Season", logSeason);
+    std::vector<const SimBoxScore*> games;
+    for (const auto& [id, b] : s->engine().boxes)
+        if (b.season == logSeason)
+            for (const auto& side : b.players)
+                for (const auto& pl : side)
+                    if (pl.playerId == p.id) games.push_back(&b);
+    std::stable_sort(games.begin(), games.end(), [](const SimBoxScore* a, const SimBoxScore* b) {
+        return a->playoff != b->playoff ? b->playoff : a->week < b->week;
+    });
+    if (games.empty()) {
+        ImGui::TextColored(kDim, "No sim games for him in %d.", logSeason);
+        return;
+    }
+    std::vector<StatRow> rows;
+    for (const SimBoxScore* b : games) {
+        const std::size_t side = [&] {
+            for (const auto& pl : b->players[0])
+                if (pl.playerId == p.id) return std::size_t(0);
+            return std::size_t(1);
+        }();
+        const std::string opp = side == 0 ? b->away : b->home;
+        const int us = b->score[side], them = b->score[1 - side];
+        StatRow r{fmt("%s %s %s %s %d-%d", b->playoff ? "PO" : fmt("Wk %d", b->week).c_str(), side == 0 ? "vs" : "at", opp.c_str(), us > them ? "W" : us < them ? "L" : "T", us, them), "", {}};
+        for (const auto& pl : b->players[side])
+            if (pl.playerId == p.id) add_stat_line(r.line, pl.line);
+        rows.push_back(r);
+    }
+    for (const auto& c : stat_cats()) stat_table(fmt("gl%s", c.name).c_str(), c, rows, false, 0);
+}
+
+// ---------------------------------------------------------------- Data hub: leaders
+
+void App::leaders_screen()
+{
+    ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+    ImGui::TextWrapped("League leaders from the sim's games (the data hub's Stats area, #14 D2). Rates need half the leader's volume to qualify.");
+    ImGui::PopStyleColor();
+    season_combo("Season", leaderSeason);
+    ImGui::SameLine();
+    ImGui::Checkbox("Your team only", &leadersMine);
+    ImGui::SameLine();
+    ImGui::Checkbox("Playoffs too", &leadersPlayoffs);
+    if (stat_seasons().empty()) {
+        ImGui::TextColored(kDim, "No sim games yet.");
+        return;
+    }
+    // this season's totals (regular season, or with the playoffs), and the team he played for
+    std::map<std::string, std::pair<std::string, fsim::StatLine>> tot;
+    for (const auto& [id, b] : s->engine().boxes) {
+        if (b.season != leaderSeason || (b.playoff && !leadersPlayoffs)) continue;
+        for (std::size_t side = 0; side < 2; ++side)
+            for (const auto& pl : b.players[side]) {
+                auto& t = tot[pl.playerId];
+                t.first = side == 0 ? b.home : b.away;
+                add_stat_line(t.second, pl.line);
+            }
+    }
+    ImGui::BeginChild("##leaders", ImVec2(0, 0));
+    const float colW = (ImGui::GetContentRegionAvail().x - 16) / 3.0f;
+    int k = 0;
+    for (const auto& c : leader_cats()) {
+        int most = 0;
+        if (c.volume)
+            for (const auto& [id, t] : tot) most = std::max(most, c.volume(t.second));
+        std::vector<std::tuple<double, std::string, std::string>> list;
+        for (const auto& [id, t] : tot) {
+            if (leadersMine && t.first != me()) continue;
+            if (c.volume && (c.volume(t.second) == 0 || c.volume(t.second) * 2 < most)) continue;
+            const double v = c.value(t.second);
+            if (v > 0) list.push_back({v, id, t.first});
+        }
+        std::stable_sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return std::get<0>(a) > std::get<0>(b); });
+        if (k % 3) ImGui::SameLine();
+        ImGui::BeginChild(fmt("##lc%d", k).c_str(), ImVec2(colW, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
+        ImGui::TextColored(kGold, "%s", c.name);
+        if (ImGui::BeginTable(fmt("lt%d", k).c_str(), 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg)) {
+            ImGui::TableSetupColumn("#");
+            ImGui::TableSetupColumn("Player", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn("Team");
+            ImGui::TableSetupColumn("");
+            for (std::size_t i = 0; i < list.size() && i < 10; ++i) {
+                const auto& [v, id, team] = list[i];
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
+                ImGui::TextColored(kDim, "%zu", i + 1);
+                ImGui::TableNextColumn();
                 ImGui::PushID(static_cast<int>(i));
-                player_link(pl.playerId);
+                player_link(id);
                 ImGui::PopID();
                 ImGui::TableNextColumn();
-                ImGui::TextColored(kDim, "%s", pl.slot.c_str());
+                ImGui::TextColored(team == me() ? kGold : kDim, "%s", team.c_str());
                 ImGui::TableNextColumn();
-                ImGui::Text("%d", pl.snaps);
+                if (c.decimal) ImGui::Text("%.1f", v);
+                else ImGui::Text("%.0f", v);
+            }
+            if (list.empty()) {
+                ImGui::TableNextRow();
                 ImGui::TableNextColumn();
-                ImGui::Text("%d car, %d rec", pl.carries, pl.catches);
                 ImGui::TableNextColumn();
-                if (pl.passAtt) ImGui::Text("%d/%d %d yds, %d INT, %d sacked", pl.completions, pl.passAtt, pl.passYards, pl.interceptions, pl.sacks);
-                else if (pl.style.interceptions || pl.style.forced_fumbles || pl.style.missed_tackles)
-                    ImGui::Text("%d INT, %d FF, %d missed tkl", pl.style.interceptions, pl.style.forced_fumbles, pl.style.missed_tackles);
+                ImGui::TextColored(kDim, "-");
             }
             ImGui::EndTable();
         }
         ImGui::EndChild();
-        if (side) ImGui::SameLine();
+        ++k;
+    }
+    ImGui::EndChild();
+}
+
+// ---------------------------------------------------------------- Data hub: team stats and ranks
+
+void App::team_stats_screen()
+{
+    ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+    ImGui::TextWrapped("Team stats from the sim's games, a game each (click a heading to sort; ranks are 1 = best).");
+    ImGui::PopStyleColor();
+    season_combo("Season", teamSeason);
+    ImGui::SameLine();
+    ImGui::Checkbox("Playoffs too", &leadersPlayoffs);
+    struct T {
+        int g = 0, w = 0, l = 0, t = 0, pf = 0, pa = 0, yds = 0, pass = 0, rush = 0, allowed = 0, to = 0, take = 0, third = 0, thirdAtt = 0, pen = 0;
+        double top = 0;
+    };
+    std::map<std::string, T> by;
+    for (const auto& [id, b] : s->engine().boxes) {
+        if (b.season != teamSeason || (b.playoff && !leadersPlayoffs)) continue;
+        for (std::size_t side = 0; side < 2; ++side) {
+            const auto& me_ = b.stats[side];
+            const auto& op = b.stats[1 - side];
+            T& t = by[side == 0 ? b.home : b.away];
+            t.g++;
+            const int us = b.score[side], them = b.score[1 - side];
+            (us > them ? t.w : us < them ? t.l : t.t)++;
+            t.pf += us;
+            t.pa += them;
+            t.pass += me_.pass_yards;
+            t.rush += me_.rush_yards;
+            t.yds += me_.pass_yards + me_.rush_yards;
+            t.allowed += op.pass_yards + op.rush_yards;
+            t.to += me_.interceptions + me_.fumbles_lost;
+            t.take += op.interceptions + op.fumbles_lost;
+            t.third += me_.third_conv;
+            t.thirdAtt += me_.third_att;
+            t.pen += me_.penalty_yards;
+            t.top += static_cast<double>(me_.possession_time);
+        }
+    }
+    if (by.empty()) {
+        ImGui::TextColored(kDim, "No sim games yet.");
+        return;
+    }
+    // columns: value a game (or a rate); higher is better unless `low`
+    struct Col {
+        const char* head;
+        bool low;
+        double (*v)(const T&);
+        const char* f;
+    };
+    static const Col cols[] = {
+        {"Pts/G", false, [](const T& t) { return double(t.pf) / t.g; }, "%.1f"},
+        {"Allowed", true, [](const T& t) { return double(t.pa) / t.g; }, "%.1f"},
+        {"Yds/G", false, [](const T& t) { return double(t.yds) / t.g; }, "%.1f"},
+        {"Pass", false, [](const T& t) { return double(t.pass) / t.g; }, "%.1f"},
+        {"Rush", false, [](const T& t) { return double(t.rush) / t.g; }, "%.1f"},
+        {"Yds allowed", true, [](const T& t) { return double(t.allowed) / t.g; }, "%.1f"},
+        {"Giveaways", true, [](const T& t) { return double(t.to); }, "%.0f"},
+        {"Takeaways", false, [](const T& t) { return double(t.take); }, "%.0f"},
+        {"3rd down", false, [](const T& t) { return t.thirdAtt ? 100.0 * t.third / t.thirdAtt : 0.0; }, "%.0f%%"},
+        {"Pen yds/G", true, [](const T& t) { return double(t.pen) / t.g; }, "%.1f"},
+        {"TOP/G", false, [](const T& t) { return t.top / t.g / 60.0; }, "%.1f min"},
+    };
+    constexpr int nc = static_cast<int>(sizeof cols / sizeof cols[0]);
+    std::vector<std::pair<std::string, T>> rows(by.begin(), by.end());
+    // ranks per column
+    std::map<std::string, std::array<int, nc>> rank;
+    for (int c = 0; c < nc; ++c) {
+        std::vector<std::pair<double, std::string>> v;
+        for (const auto& [team, t] : rows) v.push_back({cols[c].low ? -cols[c].v(t) : cols[c].v(t), team});
+        std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        for (std::size_t i = 0; i < v.size(); ++i) rank[v[i].second][static_cast<std::size_t>(c)] = static_cast<int>(i) + 1;
+    }
+    if (ImGui::BeginTable("teamstats", nc + 2, kTable | ImGuiTableFlags_Sortable | ImGuiTableFlags_ScrollX | ImGuiTableFlags_SizingFixedFit, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        ImGui::TableSetupScrollFreeze(1, 1);
+        ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_NoSort);
+        ImGui::TableSetupColumn("Record", ImGuiTableColumnFlags_NoSort);
+        for (int c = 0; c < nc; ++c) ImGui::TableSetupColumn(cols[c].head, c == 0 ? ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_PreferSortDescending : ImGuiTableColumnFlags_PreferSortDescending);
+        ImGui::TableHeadersRow();
+        if (ImGuiTableSortSpecs* sp = ImGui::TableGetSortSpecs(); sp && sp->SpecsCount > 0) {
+            const int c = sp->Specs[0].ColumnIndex - 2;
+            const bool desc = sp->Specs[0].SortDirection == ImGuiSortDirection_Descending;
+            if (c >= 0 && c < nc)
+                std::stable_sort(rows.begin(), rows.end(), [&](const auto& a, const auto& b) {
+                    return desc ? cols[c].v(a.second) > cols[c].v(b.second) : cols[c].v(a.second) < cols[c].v(b.second);
+                });
+        }
+        for (const auto& [team, t] : rows) {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(team == me() ? kGold : ImVec4(1, 1, 1, 1), "%s", tname(team).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text(t.t ? "%d-%d-%d" : "%d-%d", t.w, t.l, t.t);
+            for (int c = 0; c < nc; ++c) {
+                ImGui::TableNextColumn();
+                ImGui::Text(cols[c].f, cols[c].v(t));
+                ImGui::SameLine();
+                ImGui::TextColored(kDim, "(%d)", rank[team][static_cast<std::size_t>(c)]);
+            }
+        }
+        ImGui::EndTable();
     }
 }
 
@@ -2202,8 +2694,8 @@ void App::box_score(const std::string& gameId)
 struct Args {
     std::string config = "stage4-8", team, screen, view, shot, save, load;
     std::uint64_t seed = 2027;
-    int stops = 0, width = 1600, height = 900, picks = 0;
-    bool toMine = false, planShot = false, toExpiring = false;
+    int stops = 0, width = 1600, height = 900, picks = 0, toWeek = 0;
+    bool toMine = false, planShot = false, toExpiring = false, toFa = false;
     bool shotMode = false;
 };
 
@@ -2237,6 +2729,8 @@ int main(int argc, char** argv)
         else if (k == "--to-my-pick") a.toMine = true;
         else if (k == "--plan") a.planShot = true;
         else if (k == "--to-expiring") a.toExpiring = true;
+        else if (k == "--to-fa") a.toFa = true;
+        else if (k == "--to-week") a.toWeek = std::atoi(val().c_str());
         else if (k == "--load") a.load = val();
         else if (k == "--size") { a.width = std::atoi(val().c_str()); a.height = std::atoi(val().c_str()); }
     }
@@ -2276,6 +2770,34 @@ int main(int argc, char** argv)
         if (a.toExpiring) {
             app.s->fast_forward(expiring_stop_day(app.w()));
             app.on_stop();
+        }
+        if (a.toWeek > 0) {
+            // the stats check: the season simmed through week N (the day after its games)
+            const auto& wg = app.w().year.weekGames;
+            if (static_cast<int>(wg.size()) >= a.toWeek) app.s->fast_forward(wg[static_cast<std::size_t>(a.toWeek - 1)] + 1);
+            app.on_stop();
+        }
+        if (a.toFa) {
+            // the free-agency check: opening day played, then an offer at his ask to the best free agent you can afford
+            app.s->fast_forward(app.w().year.nextStart);
+            app.s->advance();
+            app.on_stop();
+            std::vector<const Player*> fas;
+            for (const auto& p : app.w().st.players)
+                if (p.status == Status::FreeAgent && p.age <= 32) fas.push_back(&p);
+            std::stable_sort(fas.begin(), fas.end(), [](const Player* x, const Player* y) { return x->overall > y->overall; });
+            const Money room = cap_room(app.w(), app.me(), cap_season(app.w()));
+            for (const Player* p : fas) {
+                const Ask k = app.s->ask(p->id);
+                if (k.apy <= 0 || k.apy * 2 > room) continue;
+                Offer bid;
+                bid.years = std::max(1, k.years);
+                bid.apy = k.apy;
+                if (app.s->fa_offer(p->id, bid).empty()) {
+                    app.faPlayer = p->id;
+                    break;
+                }
+            }
         }
         // the draft room check: picks made, or picks up to yours
         for (int k = 0; k < a.picks; ++k) app.s->draft_next();

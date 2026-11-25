@@ -10,7 +10,11 @@
 #include <sstream>
 #include <type_traits>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/fa_engine.h"
+#include "footballmgmt/free_agency.h"
+#include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/rng.h"
@@ -145,7 +149,7 @@ Json box_json(const SimBoxScore& b)
         for (const auto& l : side)
             lines.push_back({{"player", l.playerId}, {"slot", l.slot}, {"snaps", l.snaps}, {"carries", l.carries}, {"catches", l.catches},
                              {"style", bytes_hex(l.style)}, {"passAtt", l.passAtt}, {"completions", l.completions}, {"passYards", l.passYards},
-                             {"interceptions", l.interceptions}, {"sacks", l.sacks}});
+                             {"interceptions", l.interceptions}, {"sacks", l.sacks}, {"line", bytes_hex(l.line)}});
         players.push_back(lines);
     }
     return {{"op", "played"}, {"gameId", b.gameId}, {"home", b.home}, {"away", b.away}, {"season", b.season}, {"week", b.week},
@@ -184,6 +188,7 @@ bool box_from(const Json& j, SimBoxScore& b)
             p.passYards = l.value("passYards", 0);
             p.interceptions = l.value("interceptions", 0);
             p.sacks = l.value("sacks", 0);
+            if (l.contains("line") && !hex_bytes(l.at("line").get<std::string>(), p.line)) return false;
             side.push_back(p);
         }
     }
@@ -207,6 +212,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     if (opt.simGames) engine_.install(w());
     w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
     w().planHook = [this](World&, int week) { apply_plan(week); };
+    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && fa_held(id); };
     logCursor_ = w().log.size();
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
@@ -219,6 +225,7 @@ GameSession::~GameSession()
         SimEngine::uninstall(w());
         w().tradeGate = nullptr;
         w().planHook = nullptr;
+        w().faOfferHold = nullptr;
     }
 }
 
@@ -238,6 +245,14 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() + 1) return {StopKind::SeasonOver, day, false, day_name(day) + ": season review"};
+    // Free agency: each day your offers are out (players decide at the end of every day)
+    // (day 1 is always a stop: the market after opening day's hours)
+    if (const int fd = day - W.year.start; fd == 1)
+        return {StopKind::FreeAgency, day, false, day_name(day) + ": free agency day 1 (the market after opening day)"};
+    if (const int fd = day - W.year.start; fd >= 1 && fd <= W.faData.value("activeDays", 40))
+        for (const auto& [id, b] : faBids_)
+            if (!b.done && b.season == cap_season(W) && fa_my_offer(id))
+                return {StopKind::FreeAgency, day, false, day_name(day) + ": free agency day " + std::to_string(fd) + " (your offers are out)"};
     // Game day: your games
     if (const int wk = week_on(W, day)) {
         for (const auto& g : W.season.schedule.games)
@@ -414,6 +429,7 @@ void GameSession::after_day()
 {
     World& W = w();
     const int today = W.today; // the day just played has moved on: `today` is the next day
+    fa_check_bids();
     // Your staff's moves (transactions logged for your team)
     for (; logCursor_ < W.log.size(); ++logCursor_) {
         const Transaction& t = W.log[logCursor_];
@@ -847,6 +863,88 @@ NegotiationResult GameSession::offer_extension(const std::string& playerId, cons
     return r;
 }
 
+// ---------------------------------------------------------------- free-agent bidding
+
+int GameSession::fa_bidding_day() const
+{
+    const int d = w().today - w().year.start;
+    return d >= 0 && d <= w().faData.value("activeDays", 40) ? d : -1;
+}
+
+bool GameSession::fa_bidding_open() const { return fa_bidding_day() >= 0; }
+
+const FaOffer* GameSession::fa_my_offer(const std::string& playerId) const
+{
+    for (const auto& o : w().faOffers)
+        if (o.team == team_ && o.playerId == playerId) return &o;
+    return nullptr;
+}
+
+bool GameSession::fa_held(const std::string& playerId) const
+{
+    auto b = faBids_.find(playerId);
+    return b != faBids_.end() && b->second.season == cap_season(w());
+}
+
+std::string GameSession::fa_offer(const std::string& playerId, const Offer& o)
+{
+    Json j = offer_json(playerId, o);
+    j["op"] = "fa_offer";
+    journal(j);
+    World& W = w();
+    const Player* p = W.player(playerId);
+    if (!p || p->status != Status::FreeAgent) return "he isn't a free agent";
+    if (!fa_bidding_open()) return "the bidding is over: free agency's main market has closed (Sign him at the market price)";
+    if (o.years < 1 || o.apy <= 0) return "an offer needs years and money";
+    Money out = 0; // your other open offers count against your room, as the AI's do
+    for (const auto& f : W.faOffers)
+        if (f.team == team_ && f.playerId != playerId) out += f.apy;
+    if (o.apy > cap_room(W, team_, cap_season(W)) - out) return "not enough cap room (your other open offers count against it)";
+    W.faOffers.erase(std::remove_if(W.faOffers.begin(), W.faOffers.end(), [&](const FaOffer& f) { return f.team == team_ && f.playerId == playerId; }), W.faOffers.end());
+    W.faOffers.push_back({team_, playerId, o.years, o.apy, W.today, false, false, o.shape, o.voidYears, o.escalator, o.role});
+    scouting_fa_talk(W, team_, playerId); // talks tell you what matters to him
+    faBids_[playerId] = {cap_season(W), false};
+    note("Offer to " + p->position + " " + p->name() + ": " + std::to_string(o.years) + " years at " + std::to_string(o.apy / 1000) + "K a year");
+    return "";
+}
+
+std::string GameSession::fa_withdraw(const std::string& playerId)
+{
+    journal({{"op", "fa_withdraw"}, {"player", playerId}});
+    World& W = w();
+    if (!fa_my_offer(playerId)) return "you have no offer out to him";
+    W.faOffers.erase(std::remove_if(W.faOffers.begin(), W.faOffers.end(), [&](const FaOffer& f) { return f.team == team_ && f.playerId == playerId; }), W.faOffers.end());
+    faBids_[playerId] = {cap_season(W), true}; // your staff stay off him this league year
+    if (const Player* p = W.player(playerId)) note("Withdrew the offer to " + p->position + " " + p->name());
+    return "";
+}
+
+std::string GameSession::fa_visit(const std::string& playerId)
+{
+    journal({{"op", "fa_visit"}, {"player", playerId}});
+    return invite_visit(w(), team_, playerId);
+}
+
+// After each day: how your live bids ended (he signed with you, or elsewhere)
+void GameSession::fa_check_bids()
+{
+    World& W = w();
+    for (auto& [id, b] : faBids_) {
+        if (b.done) continue;
+        const Player* p = W.player(id);
+        if (!p) { b.done = true; continue; }
+        if (p->status == Status::FreeAgent) continue;
+        b.done = true;
+        std::string line = p->position + " " + p->name();
+        auto c = W.contracts.find(id);
+        const std::string deal = c != W.contracts.end() ? ": " + std::to_string(c->second.years.size()) + " years, " + std::to_string(c->second.apy() / 1000) + "K a year" : "";
+        if (p->teamId == team_) line = "Signed " + line + " (your offer)" + deal;
+        else line += " signed with " + W.L.team(p->teamId).fullName + deal;
+        faOutcomes_.push_back(day_name(W.today - 1) + ": " + line);
+        note(line);
+    }
+}
+
 // ---------------------------------------------------------------- expiring contracts
 
 std::string GameSession::decide_expiring_contract(const std::string& playerId, const std::string& choice)
@@ -1123,6 +1221,9 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "set_plan") s->set_plan(plan_from(e));
             else if (op == "decide_expiring") s->decide_expiring_contract(e.value("player", ""), e.value("choice", ""));
             else if (op == "offer_extension") s->offer_extension(e.value("player", ""), offer_from(e));
+            else if (op == "fa_offer") s->fa_offer(e.value("player", ""), offer_from(e));
+            else if (op == "fa_withdraw") s->fa_withdraw(e.value("player", ""));
+            else if (op == "fa_visit") s->fa_visit(e.value("player", ""));
             else if (op == "draft_next") s->draft_next();
             else if (op == "draft_to_mine") s->draft_to_mine();
             else if (op == "draft_pick") s->draft_pick(e.value("player", ""));

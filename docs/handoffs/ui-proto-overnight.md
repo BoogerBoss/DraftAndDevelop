@@ -4,7 +4,24 @@ Built and committed on `proto/ui` (committed on your word in the morning; the ov
 for overnight". Each screen, with how to try it, is in `ui-prototype-review.md`; the reasoning is in
 `ui-prototype-inferences.md` items 44-57.
 
-## Done
+## Update, 2026-11-25 (second queue)
+
+- **Free-agent bidding** (Transactions → Free agency), built and tested, **not committed**: your offer goes in against
+  every AI team's, and the player picks the one that pulls hardest at the end of each day. Free agency now stops on
+  opening day, day 1 and each day you have an offer out. How to try it is in `ui-prototype-review.md`; shot
+  `ui-proto-shots/free-agency-bidding.png`.
+- **main merged into proto/ui** on your word (merge commit 3ff79b7). Then, built and tested, **not committed**:
+  - Stats in the window: full box scores, a player's season lines and game log, and a new Data hub menu with League
+    leaders and Team stats (the start of #14's Stats area). Each section adds up to the team line.
+  - The bridge no longer settles playoff ties (the sim's overtime does); its coin flip stays only for a league with
+    regular-season ties off.
+  - How to try them is in `ui-prototype-review.md` (Stats); shots `stats-leaders.png`, `team-stats.png`,
+    `box-score.png`, `player-stats.png`, `game-log.png`.
+- Seen in passing: at free agency's opening the test league's teams had almost no cap room (Cleveland $2.95M, New
+  York $0), so the market's best players get few bids. It's noted for management, not changed.
+- Per your note, no more 3D match work on this branch; games stay results-only.
+
+## Done (overnight)
 
 1. **Why London cut to 35** (the soak's one failed check). Nothing was wrong with the games; it was management's
    roster AI plus when the check looks:

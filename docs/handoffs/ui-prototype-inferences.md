@@ -270,3 +270,24 @@ its branch lands.
     promises, no-trade asks and the deal's shape work as they do for the AI. Offers are journalled for saves.
 57. **Own players only**: free-agent bidding goes through management's free-agency engine (offers over days, the
     player choosing), which needs its own screen; the prototype's Free agency still signs at the market price.
+58. **Free-agent bidding is management's engine, with your offer beside the AI's**: your offer is an `FaOffer` in
+    `World::faOffers`, decided by `fa_decide` / `offer_pull` like any team's. The prototype doesn't use
+    `make_fa_offer`: that drops every team's offer to the player, which suits the AI's one-call use but would wipe
+    the rivals in a contest. A new hook, `World::faOfferHold`, keeps the AI from making or raising your team's offer
+    to a player you've bid on (all season: withdrawing doesn't hand him back to your staff).
+59. **Free agency stops**: opening day (your offers go into its hours), day 1, and each day while an offer of yours is
+    out. Without them a Continue from the opening ran straight to the draft, past all 40 days.
+60. **No promises in free-agent offers**: management's `FaOffer` has no promises field (the role term is there but
+    the screen leaves it to his ask), so the form is money, years, shape and void years.
+61. **The kicker and punter by the chart**: the sim keeps their lines apart (`kicker_line` / `punter_line`, they
+    aren't sim people), so the bridge credits them to the first healthy man in the special chart's K and P slots,
+    the same rule the team adapter (`sim_team.h`, the sim session's file, unchanged) uses to pick them.
+62. **The data hub's first screens are its Stats area, traditional only**: leaders, team stats, game logs and season
+    lines. Splits, records, saved views and the advanced metrics wait for the full hub; D2 says League → Stats folds
+    into the hub, so the leaders live under "Data hub" now.
+63. **Leaders' qualifying rule**: a rate (passer rating, yards a carry, net punting) needs half the leader's volume, a
+    stand-in for the NFL's per-game minimums that works at any point of the season and any league size.
+64. **The bridge's tie-break stays for ties-off regular seasons**: playoff games no longer need it (the sim's playoff
+    overtime), but a league with regular-season ties off still gets the coin flip (the sim's regular-season overtime
+    can end tied).
+

@@ -72,12 +72,87 @@ bool has(const std::string& s, const char* what)
 
 } // namespace
 
+void add_stat_line(fsim::StatLine& a, const fsim::StatLine& b)
+{
+    a.pass_att += b.pass_att;
+    a.completions += b.completions;
+    a.pass_yards += b.pass_yards;
+    a.pass_td += b.pass_td;
+    a.ints_thrown += b.ints_thrown;
+    a.sacked += b.sacked;
+    a.sack_yards += b.sack_yards;
+    a.rush_att += b.rush_att;
+    a.rush_yards += b.rush_yards;
+    a.rush_td += b.rush_td;
+    a.targets += b.targets;
+    a.receptions += b.receptions;
+    a.rec_yards += b.rec_yards;
+    a.rec_td += b.rec_td;
+    a.fumbles_lost += b.fumbles_lost;
+    a.tackles += b.tackles;
+    a.assists += b.assists;
+    a.sacks += b.sacks;
+    a.pressures += b.pressures;
+    a.pass_breakups += b.pass_breakups;
+    a.interceptions += b.interceptions;
+    a.missed_tackles += b.missed_tackles;
+    a.forced_fumbles += b.forced_fumbles;
+    a.snaps += b.snaps;
+    a.fg_att += b.fg_att;
+    a.fg_made += b.fg_made;
+    a.fg_long = std::max(a.fg_long, b.fg_long);
+    a.xp_att += b.xp_att;
+    a.xp_made += b.xp_made;
+    for (std::size_t i = 0; i < a.fg_att_by.size(); ++i) {
+        a.fg_att_by[i] += b.fg_att_by[i];
+        a.fg_made_by[i] += b.fg_made_by[i];
+    }
+    a.punts += b.punts;
+    a.punt_yards += b.punt_yards;
+    a.punt_net += b.punt_net;
+    a.punt_long = std::max(a.punt_long, b.punt_long);
+    a.punts_in20 += b.punts_in20;
+    a.punt_touchbacks += b.punt_touchbacks;
+    a.punts_blocked += b.punts_blocked;
+    a.kick_ret += b.kick_ret;
+    a.kick_ret_yards += b.kick_ret_yards;
+    a.kick_ret_td += b.kick_ret_td;
+    a.punt_ret += b.punt_ret;
+    a.punt_ret_yards += b.punt_ret_yards;
+    a.punt_ret_td += b.punt_ret_td;
+    a.fair_catches += b.fair_catches;
+}
+
+namespace {
+
+// The kicker or punter the team adapter picks (sim_team.h: the first healthy man on the special chart's slot who is on
+// the roster or an elevated practice-squad player), for his stat line.
+std::string specialist(const World& w, const std::string& team, const char* slot)
+{
+    const auto& ch = w.teams.at(team).depth.chart;
+    auto pk = ch.find("special");
+    if (pk == ch.end()) return "";
+    auto sl = pk->second.find(slot);
+    if (sl == pk->second.end()) return "";
+    for (const auto& id : sl->second)
+        if (const Player* p = w.player(id); p && p->teamId == team && (p->status == Status::Roster || (p->status == Status::PracticeSquad && w.files.at(p->id).elevated)) &&
+                                            !w.injured(*p))
+            return id;
+    return "";
+}
+
+} // namespace
+
 SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
 {
     SimMatch m;
     m.request = g;
     m.setup.teams[0] = build_sim_team(w, g.home, m.lineups[0]);
     m.setup.teams[1] = build_sim_team(w, g.away, m.lineups[1]);
+    for (std::size_t side = 0; side < 2; ++side) {
+        const std::string& team = side == 0 ? g.home : g.away;
+        m.specialists[side] = {specialist(w, team, "K"), specialist(w, team, "P")};
+    }
     m.setup.seed = g.seed;
     m.setup.playoff = g.playoff;
     m.setup.fast.on = fast;
@@ -141,9 +216,10 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
     b.score = {s.score[0], s.score[1]};
     b.stats = game.stats();
     b.hash = game.hash();
-    if (b.score[0] == b.score[1] && !g.allowTie) {
-        // The sim ends a tied overtime as a tie; a game that can't end tied (playoffs, or ties off) is settled by a
-        // seeded coin: three points to the winner (a stand-in for another overtime period; logged for the sim session).
+    if (b.score[0] == b.score[1] && !g.allowTie && !g.playoff) {
+        // A playoff game never ends tied (the sim plays overtime periods until someone wins). A regular-season game
+        // with ties off is settled by a seeded coin: three points to the winner (the sim's regular-season overtime
+        // can end tied).
         const std::size_t win = ((g.seed >> 17) ^ b.hash) & 1u;
         b.score[win] += 3;
         b.quarters[win][4] += 3;
@@ -168,14 +244,25 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
             pl.carries += ld.carries;
             pl.catches += ld.catches;
             add_style(pl.style, game.style(static_cast<int>(side), person));
-            if (person == fsim::kPersonQB) {
-                const fsim::TeamStats& ts = b.stats[side];
-                pl.passAtt = ts.pass_att;
-                pl.completions = ts.completions;
-                pl.passYards = ts.pass_yards;
-                pl.interceptions = ts.interceptions;
-                pl.sacks = ts.sacks;
+            add_stat_line(pl.line, game.player_line(static_cast<int>(side), person));
+            pl.passAtt = pl.line.pass_att;
+            pl.completions = pl.line.completions;
+            pl.passYards = pl.line.pass_yards;
+            pl.interceptions = pl.line.ints_thrown;
+            pl.sacks = pl.line.sacked;
+        }
+        // the kicker's and the punter's lines (the sim keeps them apart from its people)
+        for (std::size_t k = 0; k < 2; ++k) {
+            const std::string& id = m.specialists[side][k];
+            if (id.empty()) continue;
+            auto it = at.find(id);
+            if (it == at.end()) {
+                it = at.emplace(id, b.players[side].size()).first;
+                b.players[side].push_back({});
+                b.players[side].back().playerId = id;
+                b.players[side].back().slot = k == 0 ? "kicker" : "punter";
             }
+            add_stat_line(b.players[side][it->second].line, k == 0 ? game.kicker_line(static_cast<int>(side)) : game.punter_line(static_cast<int>(side)));
         }
     }
     return b;
@@ -251,6 +338,7 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
         for (std::size_t side = 0; side < 2; ++side)
             for (const SimPlayerLine& pl : b.players[side]) {
                 SimSeasonStats& s = seasonStats[pl.playerId][b.season];
+                s.team = side == 0 ? b.home : b.away;
                 s.games++;
                 s.snaps += pl.snaps;
                 s.carries += pl.carries;
@@ -264,6 +352,7 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
                 s.forcedFumbles += pl.style.forced_fumbles;
                 s.picks += pl.style.interceptions;
                 s.targetsAllowed += pl.style.targets_allowed;
+                add_stat_line(s.line, pl.line);
             }
         ++gamesPlayed;
         const std::string id = b.gameId;

@@ -796,6 +796,9 @@ public:
     // ui-prototype: the live draft - asked before each pick run_draft_rounds would make; true stops the run there
     // (the rest of the range waits for the next call, or the day's own run)
     std::function<bool(World&, const DraftPick&)> draftStop;
+    // ui-prototype: free-agent bidding - true = the AI doesn't make or raise `team`'s offer to this player (the human
+    // has taken that bid over)
+    std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

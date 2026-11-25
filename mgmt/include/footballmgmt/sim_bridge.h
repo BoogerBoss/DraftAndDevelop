@@ -35,8 +35,9 @@ struct SimPlayerLine {
     std::string playerId, slot; // slot: the sim person he played ("QB", "receiver 1", ...)
     int snaps = 0, carries = 0, catches = 0;
     fsim::StyleLine style;
-    // The quarterback's passing (the sim keeps passing per team; only the QB throws).
+    // The quarterback's passing (from his stat line; sacks = sacks taken).
     int passAtt = 0, completions = 0, passYards = 0, interceptions = 0, sacks = 0;
+    fsim::StatLine line; // the sim's per-player stats: passing, rushing, receiving, defence, kicking, punting, returns
 };
 
 struct SimBoxScore {
@@ -53,10 +54,15 @@ struct SimBoxScore {
 
 // A player's season totals from the sim's box scores.
 struct SimSeasonStats {
+    std::string team; // the team he last played for that season
     int games = 0, snaps = 0, carries = 0, catches = 0;
     int passAtt = 0, completions = 0, passYards = 0, interceptions = 0, sacks = 0;
     int missedTackles = 0, forcedFumbles = 0, picks = 0, targetsAllowed = 0;
+    fsim::StatLine line; // the sim's per-player stats, summed
 };
+
+// a += b, field by field (the longest field goal, punt: the longer of the two).
+void add_stat_line(fsim::StatLine& a, const fsim::StatLine& b);
 
 // Plays one game. The bridge's core, used by SimEngine and the tests.
 SimBoxScore play_sim_game(const World& w, const GameRequest& g, bool fast);
@@ -68,6 +74,7 @@ struct SimMatch {
     GameRequest request;
     fsim::GameSetup setup;
     std::array<SimLineup, 2> lineups; // 0 home, 1 away
+    std::array<std::array<std::string, 2>, 2> specialists; // [side][0 the kicker, 1 the punter] (not sim people)
 };
 SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast);
 
