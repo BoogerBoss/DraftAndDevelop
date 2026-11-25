@@ -930,7 +930,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     coaches once the regular season ends (he joins when his team is done); offsets on; staff pay off the cap; promotion
     requests as an FYI; staff-hire picks after 3 continuous seasons.
 14. **Analytics system** (merged with #52, Rob 2026-11-20): analytics staff, in-game advice, win probability, an
-    advanced-stats catalogue (proposal 14), plus #52's scope: one definition of the AI GM's analytics ↔ old school
+    advanced-stats catalogue, now a full player and team **data hub** with Stats and Advanced areas and tidbits in the
+    weekly opponent and practice reports (proposal 14, draft 2026-11-24), plus #52's scope: one definition of the AI GM's analytics ↔ old school
     scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.
 15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
     optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
@@ -1376,6 +1377,19 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 96. **Assistant coaches' own ambitions** (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
     next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
     when he's passed over, and how it shows on his page. Group 8, with #16.
+97. **In-game coach and play-calling intelligence and tendencies** (Rob 2026-11-24, from #14): how play-callers think
+    during a game. Each coordinator and head coach has play-calling tendencies (by down, distance, score, field zone,
+    personnel) that show up in the data hub and the tidbits; play-callers read the other side's tendencies as the game
+    goes (an early read, halftime adjustments, going back to what works, abandoning what doesn't) and adapt to an
+    aggressive 4th-down team; how good they are at it comes from existing ratings (game preparation, game management;
+    which ones is part of the proposal) with no new ratings. Builds on #4's coaches' tendencies, 04 P7 (being read), #74's game-plan dials,
+    #90 momentum and #14's research gap on opponent adaptation. Sim and mgmt together.
+98. **In-game player intelligence and the line of scrimmage** (Rob 2026-11-24, from #14): the pre-snap battle as players
+    play it. QB checks and audibles, protection calls and slides, hot routes and sight adjustments, receivers' option
+    routes, the defence's disguises, checks and stunt calls, a veteran linebacker recognising a formation tell, and
+    players picking up the opponent's habits during a game. Read from existing ratings (#89's ratings review: anticipation, play
+    recognition, pre-snap, scheme knowledge #3) and builds on what the sim already logs (Mike ID and slide errors, disguised
+    shells, the QB fooled before the snap, run checks). Mostly sim (the 3d session), with #34's QB realism.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

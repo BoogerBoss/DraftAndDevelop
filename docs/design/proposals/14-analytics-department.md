@@ -70,91 +70,110 @@ a game); everything else can be built without it. A sim request goes in `sim-int
    Research done: `docs/research/football-analytics-metrics.md`.
 3. **Advanced player and team stats** (Rob, 2026-11-24): "advanced metrics for players like aDOT, WAR, DVOA etc. I want
    the analytics hub to be actually interesting and potentially useful", e.g. "this QB's average air yards is lowest in
-   the league so they check down a ton". Draft below (A11–A17).
+   the league so they check down a ton". Then: a full player and team **data hub** (below, D1–D7).
 
-## Advanced stats and findings (draft 2026-11-24, after the research)
+## The data hub (draft 2026-11-24, after the research; Rob's direction)
+Rob 2026-11-24: turn the analytics review into a **full player and team data hub** with **two separate areas**, one for
+**stats** (the traditional ones) and one for **advanced metrics**; open to you all the time, **filling in as the season
+goes**; the **weekly opponent scouting report** carries tidbits on the opponent, and **your own weekly practice report**
+carries tidbits on your team, calling out tendencies.
+
 **The data is mostly already there.** Every pass and run the sim plays fills a `PassReport` with air yards, throw depth,
 time to throw, separation at the throw and at the catch, who pressured and when, each lineman's state at 1.5 s and
 2.5 s, yards before contact, missed tackles by defender, box count, which read he threw on, blind throws, drops,
-contested balls and more. #74's style stats already keep a few of these per player per season (throw depth, time to
-throw, missed tackles, yards before contact). What's missing is **adding them up into stats and saying what they
-mean**.
+contested balls and more. #74's style stats already keep a few per player per season (throw depth, time to throw,
+missed tackles, yards before contact). What's missing is **adding them up and saying what they mean**.
 
-**A11. Stats are facts; findings are the director's judgement.** Every advanced stat is counted exactly from sim
-events, for every team, like the box score: no fog on the numbers. The director's quality changes **what he tells you
-about them**: which ones he spots, and whether he reads them right. This replaces old section 4's noise on charted
-stats and Q4's "needs an analyst" for charted stats.
+**D1. Numbers are facts; tidbits are the director's judgement.** Every stat and metric is counted exactly from sim
+events, for every team, like the box score: no fog on the numbers and no staff needed to see them. The director of
+analytics' quality changes **what he tells you about them** (D5). This replaces old section 4's noise on charted stats
+and Q4's "needs an analyst".
 
-**A12. The catalogue (generic names; no trademarked stat names).** Each stat has a league rank, a **band** (Skill =
-stable, Production = mixed, Luck = regresses) and a **sample bar** (how much data is behind it; thresholds fitted from
-our own sim, research gap 1).
+**D2. The hub: one screen, two areas.** Its own place in the menu (**Data hub**, with League → Stats and leaders
+folded into it; final placement with the UI build). Both areas share the shared table (6d): sort, filter, saved views,
+any player or team, this season, past seasons, career.
 
-| Group | Stats (band) |
+| Area | What's in it |
 |---|---|
-| **Passing** | average depth of target (aDOT) (S) · time to throw (S) · deep-throw rate, 20+ yards (S) · throws short of the sticks on 3rd down (S) · first-read rate (S) · completion % over expected (S) · sack rate and sacks per pressure faced (P) · blind and jumped throws ("risky throws", S) · interceptions per risky throw (L) · EPA per dropback, success rate (P) · scramble rate (S) |
+| **Stats** (traditional) | Box-score stats for players and teams: passing, rushing, receiving, blocking (sacks allowed), defence, kicking, returns; **game logs**; **splits** (home / away, by quarter, by down, red zone, 3rd down by distance, vs each opponent, wins / losses); **leaders**; **records** (with #16's history); team stats and ranks (points, yards, turnovers, 3rd-down and red-zone rates, penalties, time of possession) |
+| **Advanced** (metrics) | The catalogue in D3 with **league rank**, **band** (Skill = stable, Production = mixed, Luck = tends to even out) and a **sample bar**; **player card** (his metrics with ranks, plus a "what happened / what to expect" toggle); **team dashboard** (three blocks: efficiency, tendencies, luck); **leaderboards** for any metric with a minimum sample; **Tidbits** (every tidbit from both reports, filterable by team, player and tag) |
+
+- **Filling in as the season goes.** Week 1 opens with last season's numbers (a toggle switches to this season). A
+  metric below its sample threshold shows greyed with "not enough data yet" and doesn't rank. The sample bars fill
+  week by week; leaderboards gain names as players pass the minimum. In the offseason the hub shows the finished
+  season, and the draft's prospects show only what college data gives (#2).
+- **The same pieces** appear on the player page (Stats tab: a Stats / Advanced pill) and the team page (Season tab).
+- **Search filters.** Free agency and the trade finder can filter by any stat or metric ("aDOT above 9, pass-block win
+  rate above 85 %").
+
+**D3. The advanced catalogue (generic names only; no branded stat names).** Bands and sample thresholds are
+placeholders, fitted from our own sim (D7).
+
+| Group | Metrics (band) |
+|---|---|
+| **Passing** | average depth of target (aDOT) (S) · time to throw (S) · throw-depth mix: short, medium, deep (S) · throws short of the sticks on 3rd down (S) · first-read rate (S) · completion % over expected (S) · sack rate and sacks per pressure faced (P) · risky throws (S) · interceptions per risky throw (L) · great throws (S) · EPA per dropback, success rate (P) · scramble rate (S) |
 | **Rushing** | yards before contact (the line's) vs after contact (his) (P) · missed tackles forced (P) · rush yards over expected (P) · stuff rate (P) · explosive-run rate (L) · bounce rate (S) · light vs heavy boxes (P) |
 | **Receiving** | target share (S) · yards per route run (S) · separation at the catch (S) · aDOT as a receiver (S) · yards after catch over expected (P) · contested-catch rate (L) · drop rate (L) |
-| **Line** | pass-block win rate (still holding his man at 2.5 s) (S) · pressures and sacks allowed (P) · run-block stuff rate (P) |
-| **Pass rush** | pass-rush win rate (beat his block inside 2.5 s) (S) · pressure rate (S) · sacks per pressure (L) |
+| **Line** | rush win % allowed: still holding his man at 2.5 s (S) · pressures and sacks allowed (P) · stuff rate behind him (P) · line-combination splits (P) |
+| **Pass rush** | rush win % (beat his block inside 2.5 s) (S) · pressure rate (S) · sacks per pressure (L) |
 | **Run defence and coverage** | run stops (P) · missed-tackle rate (P) · targets and yards per coverage snap (P) · separation allowed (P) · passer rating allowed (L) |
-| **Team** | **adjusted efficiency** (EPA per play adjusted for the opponents faced; offence, defence, special teams, pass and run: the opponent-adjusted idea, our own name) (P) · success rate by down (P) · early-down pass rate, pace, blitz rate, box counts (S) · **expected wins** from points scored and allowed (P) · one-score record, fumble recovery % (L) · **luck index** (L) |
-| **Value** | **wins above replacement (WAR)**: each player's share of his plays' EPA (by role on the play) plus grades for linemen and coverage, against a replacement-level player, in wins; with a range. QB ≫ edge, WR, CB > OT > others; wide ranges for defensive backs |
+| **Kicking** | field-goal points over expected by distance and weather (P) · net punt, punts inside the 20 (P) |
+| **Team** | **adjusted efficiency**: EPA per play adjusted for opponents faced, offence, defence, special teams, pass and run (P) · success rate by down (P) · early-down pass rate, pace, blitz rate, box counts, personnel groupings (S) · **expected wins** from points for and against (P) · one-score record, fumble recovery % (L) · **luck index** (L) |
+| **Coaching** | 4th-down and 2-point calls vs the model, timeout value over expected, WP gained or lost by decisions (the decision review) |
+| **Value** | **wins above replacement (WAR)**: each player's share of his plays' EPA (by role on the play) plus grades for linemen and coverage, against a replacement-level player, in wins, with a range |
 
-**A13. Findings (the hub's heart).** A finding is a short line the director writes when a player or team stands out
-on a stat with enough sample:
-- **The stat and rank:** "Lowest aDOT in the league (5.2 yards)."
-- **What it means:** "He checks down a lot: 41 % of his throws go to backs and tight ends, and he throws short of the
-  sticks on 58 % of 3rd downs."
-- **A tag for where it's useful:** Game plan · Scouting · Contract · Self-scout · Regression.
+**D4. Tidbits in the weekly reports.** A tidbit is a short line on a player or team that stands out on a metric with
+enough sample: **the number and rank**, **what it means**, and a **tag** (Game plan · Self-scout · Scouting · Contract ·
+Regression).
+- **Opponent scouting report** (weekly, with the coordinators' opponent report, 00 §11): a **Tidbits** section on the
+  opponent. Examples: "Their QB has the league's lowest aDOT (5.2 yards): he checks down a lot, 41 % of his throws go
+  to backs and tight ends, and he throws short of the sticks on 58 % of 3rd downs." · "Their QB is 31st in time to
+  throw (3.1 s): four rushers can get there." · "They blitz 44 % on 3rd and long, 2nd most in the league." Replaces
+  A5's separate tendency section.
+- **Your practice report** (weekly): a **Tendencies** section on your own team, calling out what an opponent would see
+  and what's changing. Examples: "We pass 71 % from shotgun with 11 personnel on 1st down: the 3rd most predictable in
+  the league." · "Our left tackle's rush win % allowed has fallen from 91 % to 82 % over 4 weeks." · "We're 9–3 with
+  6.8 expected wins and 5–0 in one-score games." Replaces Q5's separate self-scout report.
+- **Elsewhere:** Scouting and Contract tidbits appear on the player page and in free-agency and trade searches ("Their
+  backup RB is 2nd in yards after contact behind the 27th line in yards before contact: better than his 3.9 a
+  carry." · "Our edge has 11 sacks but is 22nd in rush win % and 1st in sacks per pressure: expect about 7 next
+  year.").
+- Every tidbit is also kept in the hub's **Tidbits** list.
+- **No to-do items.** Tidbits inform; nothing has to be answered.
 
-Examples:
-- **Game plan:** "Their QB is 31st in time to throw (3.1 s): pressure with four has a chance; blitzes are less needed."
-- **Scouting:** "Their backup RB is 2nd in yards after contact and missed tackles forced on 80 carries; their line is
-  27th in yards before contact. He's better than his 3.9 a carry."
-- **Contract:** "Our edge has 11 sacks, but he's 22nd in pass-rush win rate and 1st in sacks per pressure: expect
-  about 7 next year. Careful paying for 11."
-- **Self-scout:** "We pass 71 % of the time from shotgun with 11 personnel on 1st down: the 3rd most predictable in the
-  league."
-- **Regression:** "We're 9–3 with an expected-wins total of 6.8 and are 5–0 in one-score games."
-
-Findings land in a weekly feed, on the player and team pages, in the opponent report (Game plan ones), and in the
-free-agent and trade search, where stats are also **filters** ("aDOT above 9, pass-block win rate above 85 %").
-
-**A14. What the director's quality does (A11).**
-- **How many findings** a week (about 3 at low quality, about 8 at high) and **how useful** (a good one picks the
-  stats that matter for this week's opponent and your open decisions).
+**D5. What the director's quality does** (quality = his fit × the film and analytics facility, Rob's answer 1):
+- **How many tidbits** (about 2 a report at low quality, about 5 at high) and **how useful**: a good one picks what
+  matters for this opponent and your open decisions; a weak one picks what looks flashy.
 - **Reading the band right.** A weak director sometimes reads Luck as Skill ("elite closer: 1st in sacks per
-  pressure") and misses the regression caveat; a good one almost never does. Odds, not rules.
+  pressure") and misses the caveat; a good one almost never does. Odds, not rules.
 - **Context.** A good director adds schedule and scheme ("against the 4 weakest pass defences"); a weak one doesn't.
-- **WAR's range** narrows with quality (it's his model); the stats themselves never change.
-- No director: you still have every stat, rank and band, but no findings and no WAR.
+- **WAR's range** narrows with quality (it's his model). The numbers themselves never change.
+- **Vacant job:** the hub keeps every number; the reports have no tidbits.
 
-**A15. The hub.** One **Analytics** screen (under Staff or League; placement with #9's UI): **Findings** (the feed,
-filter by tag) · **Leaderboards** (any stat, by position, min sample) · **Team dashboard** (efficiency, tendencies,
-luck: three blocks) · **Player card** (his stats with ranks, bands and sample bars, plus a "what happened / what to
-expect" toggle). The player page's Stats tab and the team page show the same pieces.
+**D6. AI teams and the media.** AI GMs read the same numbers through their analytics scale (A3): analytics GMs weigh
+Skill metrics and WAR in trades and free agency, old-school GMs weigh box-score production. So a lucky 11-sack edge is
+overpaid by old-school teams and you can sell high. The analytics writer (#55) publishes his own tidbits from the same
+public numbers; the hot-take host quotes box scores.
 
-**A16. AI teams and the media.** AI GMs read the same stats through their analytics scale (A3): analytics GMs weigh
-Skill stats and WAR in trades and free agency, old-school GMs weigh box-score production and sacks. So a "lucky" 11-sack
-edge gets overpaid by old-school teams, and you can sell high. The analytics writer (#55) publishes his own findings
-from the same public stats; the hot-take host quotes box scores.
+**D7. Build.** Mgmt adds the per-play data from `PassReport` (and the run and kick results) into per-player and
+per-team game and season lines (extending #74's `StyleStats`); the catalogue as data (name, formula, band, sample
+threshold, tidbit templates for high and low); the expected models (completion, rush yards, YAC, field goals) fitted
+offline from the sim like WP and EP; adjusted efficiency; WAR; the tidbit picker. Sim asks (small): routes run per
+receiver and the coverage defender per snap, if not already logged. A **stabilization harness** (research gap 1) sets
+each metric's band and sample threshold from the sim's own year-to-year and split-half numbers.
 
-**A17. Build.** Mgmt adds the per-play stats from `PassReport` into per-player and per-team season lines (extending
-#74's `StyleStats`), the catalogue as data (name, formula, band, sample threshold, finding templates), the expected
-models (completion, rush yards, YAC) fitted offline from the sim like WP and EP, and WAR. Sim asks (small): log
-routes run per receiver and the coverage defender per snap if not already, for yards per route run and per coverage
-snap. A stabilization harness (research gap 1) sets each stat's band and sample thresholds from the sim's own
-year-to-year and split-half numbers.
-
-### Questions on A11–A17
-8. **Stats are exact for every team; the director's quality changes the findings** (what he spots, whether he reads
-   luck as skill), not the numbers?
-9. **The catalogue** in A12 (generic names, bands, sample bars), including **adjusted efficiency**, **expected wins**,
-   a **luck index** and **WAR**?
-10. **Findings** with the five tags, in a weekly feed, on pages, in the opponent report and the FA and trade search,
-    with stats usable as search filters?
-11. **One Analytics hub screen** (Findings, Leaderboards, Team dashboard, Player card)?
-12. **AI GMs value players by their analytics scale** (Skill stats and WAR vs box score), so you can buy low and sell
+### Questions on the data hub
+8. **Numbers exact for every team**, with the director's quality changing only the tidbits (what he spots, whether he
+   reads luck right)?
+9. **Two areas in one Data hub**: Stats (traditional, with game logs, splits, leaders, records) and Advanced (D3's
+   catalogue, player card, team dashboard, leaderboards, Tidbits)?
+10. **Filling in:** last season's numbers in week 1 with a toggle; metrics below their sample greyed and unranked?
+11. **Tidbits** in the opponent scouting report (on them) and your practice report (Tendencies, on you), replacing the
+    separate tendency section and self-scout report; plus Scouting and Contract tidbits on player pages and in
+    searches?
+12. **The D3 catalogue**, including adjusted efficiency, expected wins, the luck index, the coaching decision review and
+    WAR?
+13. **AI GMs value players by their analytics scale** (Skill metrics and WAR vs box score), so you can buy low and sell
     high on luck?
 
 ### Suggested backlog items
