@@ -95,6 +95,11 @@ struct SkillRatings {
     // read hands and he judges the coverage perfectly, as before.
     int returns = -1;
     int returns_r() const { return returns < 0 ? hands : returns; }
+    // #89 tier 3 (28, 29): the downfield contest on a vertical. A man defender's route squeeze (riding him, pinning him
+    // to the sideline) against the receiver's hand fighting (keeping the hands off, staying on his track). -1 = not
+    // supplied: a defender's - no contest (as before); a receiver's - 75.
+    int route_squeeze = -1, hand_fighting = -1;
+    int hand_r() const { return hand_fighting < 0 ? 75 : hand_fighting; }
     // #89 tier 3 (32): the five jukes apart (CarrierRatings, contact.h); -1 = not supplied: elusiveness.
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
     template <class F> void each_physical_split(F f)
@@ -105,7 +110,7 @@ struct SkillRatings {
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns, &route_squeeze, &hand_fighting, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
             if (*v >= 0) f(*v);
     }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
@@ -555,6 +560,7 @@ struct PassReport {
     bool difficult = false;        // uncontested, but not a catchable ball (not counted as a drop)
     bool broken_up = false;
     bool contested = false;
+    int squeezes = 0; // #89 T3-28/29: downfield contests a man defender won (tuning)
     // How the ball was played (Rob 2026-11-18): 1 a defender got to it first, 2 a defender's swipe at
     // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball, 5 a jumped
     // throw (the help defender the QB didn't see, #34). 0 otherwise.
@@ -988,6 +994,7 @@ private:
     void set_eyes(Vec2 spot) { eye_spot_ = spot; }
     Vec2 seen_eyes(int lag) const;
     void rubs(int i, int k, int lag);
+    void squeeze(int i, int k, const ManTech& m, int tick); // #89 T3-28/29
     bool is_run() const { return setup_.run >= 0; }
     Input run_qb_ai();
     Input run_back_ai();
@@ -1031,6 +1038,8 @@ private:
     std::array<bool, 7> mug_{};                 // walked up into an A gap showing pressure (the mug look)
     std::array<ManTech, 7> man_tech_{};
     std::array<int, 5> jam_until_{};            // receiver held up at the line until this tick
+    std::array<int, 5> squeeze_by_{-1, -1, -1, -1, -1}; // #89 T3-28/29: the man defender who has him squeezed (-1 none)
+    std::array<int, 5> squeeze_roll_{};         // ... and the tick of the next contest
     std::array<bool, 32> tried_{};              // body already had his chance at this ball
     std::array<bool, 5> tracking_{};            // receiver has gone for the ball in the air
     std::array<BodyId, 5> ol_{};

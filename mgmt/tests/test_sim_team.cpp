@@ -120,6 +120,11 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.receivers[2].jumping_reach == rating(L.w, *x, "jumping_reach")); // #89 T2-16
     CHECK(t.defenders[0].jumping_reach == rating(L.w, *cb, "jumping_reach"));
     CHECK(t.defenders[0].catch_traffic == -1);
+    CHECK(t.defenders[0].route_squeeze == rating(L.w, *cb, "route_squeeze")); // #89 T3-28/29
+    CHECK(t.receivers[2].hand_fighting == rating(L.w, *x, "hand_fighting"));
+    CHECK(t.receivers[2].route_squeeze == -1);
+    CHECK(t.receivers[2].dead_leg == rating(L.w, *x, "dead_leg")); // #89 T3-32
+    CHECK(t.receivers[2].stop_go == rating(L.w, *x, "stop_and_go"));
     // the cards' defensive backs are "CB" and "S": the bench has one (the old "DB" check found nobody)
     REQUIRE(!r.person[fsim::kPersonBenchDB].empty());
     const std::string& bench_db = L.w.player(r.person[fsim::kPersonBenchDB])->group;

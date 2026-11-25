@@ -437,6 +437,22 @@ R (man coverage technique), parameters T against measured separation.
     (route running - 0.75), between 3% and 50% (#34 fix pass; it was 0.2 - 0.6 x (man coverage -
     0.75), between 3% and 45%; #89 A: coverage footwork, was man coverage).
   - **Break toward his leverage side:** the reaction is halved, because he's already on that track.
+- **The downfield contest** (#89 T3-28/29: the defender's route squeeze against the receiver's hand fighting).
+  A man defender running with his man on a vertical fights him for the track every 0.5 s. That means in his run
+  phase, past his reaction to any break, within 1.6 m of him and not more than 1 m behind, with the receiver going
+  downfield at 70% of his top speed or more.
+  - **The odds:** he wins with chance 0.4 + 1.5 x (route squeeze - 0.75) - 1.5 x (hand fighting - 0.75), between
+    5% and 90%.
+  - **A win:** the receiver's top speed is capped at 0.93 of the defender's until the next contest, a break, or the
+    two coming apart. A cap still on as the ball goes up holds to the catch point, where that defender plays the
+    ball from 0.8 m if he's within 3 m.
+  - **Unsent:** a defender whose route squeeze isn't sent never contests (as before); a receiver's hand fighting
+    unsent is 75.
+  - **What it does:** it keeps a faster receiver from running away from his man. With even speeds it changes
+    little, because the defender mirrors his man and slows with him.
+  - **Measured** (test, four verticals against Cover 1, 2-Man and Cover 0, receivers at speed 97 against corners
+    at 72; squeeze / hands 40 / 95 against 95 / 40): 16.5 against 15.7 yards an attempt; contests won 0.24 against
+    4.3 a play. The QB mostly throws to the man who isn't squeezed, so separation at the throw barely moves.
 
 ## 8. Rubs and mesh against man
 
@@ -3465,7 +3481,7 @@ not on its own.
 | 41 | Ball tracking | Adjusting to the deep ball | Read in 15 |
 | 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Read in 7, 13, 15: each route reads its depth (#89 C); the mean in 13 and 14 |
 | 45 | Release | Beating the press jam | Read in 7 |
-| 46 | Hand fighting | The receiver against route squeeze downfield | Not wired yet (#89 T3-28) |
+| 46 | Hand fighting | The receiver against route squeeze downfield | Read in 7: the downfield contest (#89 T3-28) |
 | 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Catchers: read in 13 (the man-or-zone read, settling against zone). QB: read in 14 (his post-snap read: man or zone, the rotation; `recognition`) |
 | 48 | Pass block power | The punch: stopping the rush early, knocking him off his path | Read in 16 (the punch's force, the punch counter; #89 D) |
 | 49-50 | Pass block technique, footwork | Pass protection | Read in 16 on pass plays (#89 D) |
@@ -3490,7 +3506,7 @@ not on its own.
 | 70 | Flip hips | Turning to run with verticals and double moves | Read in 7 (the hip turn) |
 | 71 | Pass breakups | The breakup chance | Read in 14, 15 (every knockdown and the contest at the catch point) |
 | 72 | Interceptions | The pick chance | Read in 14, 15 (every pick chance) |
-| 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Not wired yet (#89 T3-29) |
+| 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Read in 7: the downfield contest, capping a vertical's speed at 0.93 of the defender's (#89 T3-29; no sideline pin: anywhere downfield) |
 | 74 | Kick power | Distance | Read in 24 |
 | 75 | Kick accuracy | Accuracy | Read in 24 |
 | 76 | Punt power | Distance | Read in 24 |

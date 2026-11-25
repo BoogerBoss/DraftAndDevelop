@@ -1184,3 +1184,56 @@ TEST_CASE("#89 T3-32: jukes: each move reads its own rating")
 }
 
 
+
+TEST_CASE("#89 T3-28/29: route squeeze unsupplied: no downfield contest; a receiver's hand fighting alone changes nothing")
+{
+    for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0})
+        for (int play : {0, 2, 5, 7, 12})
+            for (int i = 0; i < 8; ++i) {
+                PassSetup a = setup(play, c, 390000 + std::uint64_t(i) * 11 + std::uint64_t(play));
+                PassSetup b = a;
+                for (SkillRatings& k : b.receivers) k.hand_fighting = 40;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+                CHECK(ra.squeezes == 0);
+            }
+}
+
+TEST_CASE("#89 T3-28/29: the downfield contest: a squeezing corner keeps a faster receiver from running away from him")
+{
+    // Four verticals against man coverage, receivers faster (97) than the corners (72): the contest caps a squeezed
+    // receiver's top speed at 0.93 of his man's.
+    int verts = -1;
+    for (int play = 0; play < int(playbook().size()); ++play)
+        if (std::string(playbook()[std::size_t(play)].name) == "Four verticals") verts = play;
+    REQUIRE(verts >= 0);
+    auto at = [&](int squeeze, int hands, double& won) {
+        double yds = 0, n = 0, w = 0, plays = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0})
+            for (int i = 0; i < 300; ++i) {
+                PassSetup p = setup(verts, c, 410000 + std::uint64_t(i) * 13 + std::uint64_t(c) * 977);
+                for (SkillRatings& d : p.defenders) {
+                    d.route_squeeze = squeeze;
+                    d.speed = 72;
+                }
+                for (SkillRatings& k : p.receivers) {
+                    k.hand_fighting = hands;
+                    k.speed = 97;
+                }
+                const PassReport r = PassPlay(p).run();
+                plays += 1;
+                w += r.squeezes;
+                if (r.outcome == PassOutcome::Sack || r.run) continue;
+                n += 1;
+                yds += r.yards;
+            }
+        won = w / plays;
+        return yds / n;
+    };
+    double w_lo, w_hi;
+    const double lo = at(40, 95, w_lo), hi = at(95, 40, w_hi);
+    MESSAGE("four verticals, fast receivers, squeeze/hands 40/95 vs 95/40: yards an attempt " << lo << " / " << hi << "; contests won a play " << w_lo << " / " << w_hi);
+    CHECK(w_hi > w_lo * 5);
+    CHECK(hi < lo - 0.3);
+}

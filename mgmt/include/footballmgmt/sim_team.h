@@ -100,8 +100,11 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     if (defensive_group(p.group)) { // #89 C: the breakup and the pick apart
         s.pass_breakups = x.r("pass_breakups");
         s.interceptions = x.r("interceptions");
+        s.route_squeeze = x.r("route_squeeze"); // #89 T3-29: the downfield contest on a vertical
+    } else {
+        s.catch_traffic = x.r("catch_in_traffic"); // #89 17: the fight for it; spectacular catch keeps the acrobatic ball
+        s.hand_fighting = x.r("hand_fighting");    // #89 T3-28: ... and the hands downfield
     }
-    else s.catch_traffic = x.r("catch_in_traffic"); // #89 17: the fight for it; spectacular catch keeps the acrobatic ball
     s.ball_tracking = x.r("ball_tracking");
     s.jumping_reach = x.r("jumping_reach"); // #89 T2-16
     s.weight = x.kg();

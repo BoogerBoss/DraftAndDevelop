@@ -1916,6 +1916,10 @@ std::vector<Row> rows()
         for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].pass_breakups = t.defenders[std::size_t(i)].pbu_r() + 20;
     });
     // #89 A: the split coverage ratings (unsent, they play as the old rating: start from it).
+    // #89 T3-28/29: the downfield contest (unsent: no contest; the row turns it on at 95 against the receivers' 75)
+    add("route squeeze", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].route_squeeze = 95;
+    });
     add("coverage footwork", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
         for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].coverage_footwork = t.defenders[std::size_t(i)].footwork_r() + 20;
     });

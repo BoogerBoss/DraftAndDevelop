@@ -2098,6 +2098,7 @@ bool PassPlay::route_ready(int i) const
 // ---------------------------------------------------------------------------------------------
 // Who gets the ball? Everyone within reach gets one chance, nearest first: defenders can pick
 // it or knock it away, receivers catch or drop (worse when contested and on hard throws).
+constexpr Scalar kSqueezeAt = Scalar(0.8), kSqueezeReach = Scalar(3); // the downfield contest at the catch point (#89 T3-28/29)
 void PassPlay::resolve_ball()
 {
     // A jumped throw (#34 fix pass): the unseen help defender meets it in its lane - picked with
@@ -2200,7 +2201,10 @@ void PassPlay::resolve_ball()
             for (std::size_t k = 0; k < 7; ++k) {
                 const Body& d = w_.body(defenders_[k]);
                 if (d.is_down()) continue;
-                const Scalar dd = length(d.pos - b.pos);
+                Scalar dd = length(d.pos - b.pos);
+                // #89 T3-28/29: the man who has him squeezed as the ball arrives is in phase at the catch point - he
+                // plays it from kSqueezeAt m if he's within kSqueezeReach.
+                if (int(k) == squeeze_by_[ri] && dd < kSqueezeReach) dd = min(dd, kSqueezeAt);
                 if (dd >= Scalar(2)) continue;
                 const Scalar bs = unit(setup_.defenders[k].pbu_r()); // #89 C: contesting the catch is a breakup skill
                 contest += (2 - dd) / 2;

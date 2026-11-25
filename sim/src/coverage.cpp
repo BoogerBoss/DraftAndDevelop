@@ -833,6 +833,10 @@ Vec2 PassPlay::anchor(int i, int lag) const
 }
 
 // ---------------------------------------------------------------------------------------------
+// The downfield contest's constants (#89 T3-28/29; PassPlay::squeeze, below).
+constexpr Scalar kSqueezeCap = Scalar(0.93), kSqueezeNear = Scalar(1.6), kSqueezeVertical = Scalar(0.7), kSqueezeBase = Scalar(0.4), kSqueezeSlope = Scalar(1.5);
+constexpr int kSqueezeEvery = 30;
+
 // Man technique, each tick before the throw: the jam at the line, the pedal and the hip turn, and
 // the reaction to the break. These are what cost a man defender ground (reports/NFL man coverage
 // technique.md, parameters graded C and tuned against the measured separation).
@@ -845,6 +849,12 @@ void PassPlay::man_technique()
             if (jam_until_[std::size_t(k)] > 0) w_.set_speed_scale(receivers_[std::size_t(k)], 1);
         }
         jam_until_.fill(0);
+        // A receiver squeezed as the ball goes up stays squeezed to the catch point (the hand fight goes on); the
+        // catch (start_carry) frees everyone.
+        if (phase_ == PlayPhase::BallInAir) return;
+        for (int k = 0; k < 5; ++k)
+            if (squeeze_by_[std::size_t(k)] >= 0) w_.set_speed_scale(receivers_[std::size_t(k)], 1);
+        squeeze_by_.fill(-1);
         return;
     }
     for (int i = 0; i < 7; ++i) {
@@ -936,6 +946,7 @@ void PassPlay::man_technique()
         }
 
         rubs(i, k, lag);
+        squeeze(i, k, m, tick);
 
         // Speed: pedalling and turning are slower than running; driving forward is full speed.
         Scalar scale = 1;
@@ -945,11 +956,61 @@ void PassPlay::man_technique()
         if (tick < m.slow_until) scale = Scalar(0.4);
         w_.set_speed_scale(did, scale);
     }
+    // The squeeze (#89 T3-28/29): while the man defender wins it, the receiver runs no faster than kSqueezeCap of him.
+    for (int k = 0; k < 5; ++k) {
+        const int by = squeeze_by_[std::size_t(k)];
+        if (by < 0 || jam_until_[std::size_t(k)] > 0) continue;
+        const Body& d = w_.body(defenders_[std::size_t(by)]);
+        const Body& r = w_.body(receivers_[std::size_t(k)]);
+        w_.set_speed_scale(receivers_[std::size_t(k)], min(Scalar(1), kSqueezeCap * d.params.sprint_speed / r.params.sprint_speed));
+    }
     for (int k = 0; k < 5; ++k) {
         if (jam_until_[std::size_t(k)] == 0) continue;
         const bool held = tick < jam_until_[std::size_t(k)];
         w_.set_speed_scale(receivers_[std::size_t(k)], held ? Scalar(0.05) : Scalar(1)); // hands on him: held up
         if (!held) jam_until_[std::size_t(k)] = 0;
+    }
+}
+
+// The downfield contest (#89 T3-28/29; rulebook 7): a man defender running with his man on a vertical - in his Run phase,
+// within kSqueezeNear m of him, not more than 1 m behind, the receiver going downfield at kSqueezeVertical of his top
+// speed - fights him for the track every kSqueezeEvery ticks. He wins with chance kSqueezeBase + kSqueezeSlope x
+// (route squeeze - 0.75) - kSqueezeSlope x (the receiver's hand fighting - 0.75), within 0.05-0.9; won, the receiver's
+// top speed is capped at kSqueezeCap of the defender's speed now (riding him costs him a step; at least 4 m/s) until the next contest, the break, the throw or the two come apart. A
+// defender whose route squeeze isn't supplied never contests (as before).
+void PassPlay::squeeze(int i, int k, const ManTech& m, int tick)
+{
+    const SkillRatings& dr = setup_.defenders[std::size_t(i)];
+    int& by = squeeze_by_[std::size_t(k)];
+    if (dr.route_squeeze < 0) {
+        if (by == i) {
+            by = -1;
+            w_.set_speed_scale(receivers_[std::size_t(k)], 1);
+        }
+        return;
+    }
+    const Body& d = w_.body(defenders_[std::size_t(i)]);
+    const Body& r = w_.body(receivers_[std::size_t(k)]);
+    const bool on = m.phase == ManPhase::Run && tick >= m.react_until && length(r.pos - d.pos) < kSqueezeNear && d.pos.x > r.pos.x - 1 &&
+                    r.vel.x > kSqueezeVertical * r.params.sprint_speed;
+    if (!on) {
+        if (by == i) {
+            by = -1;
+            w_.set_speed_scale(receivers_[std::size_t(k)], 1);
+        }
+        return;
+    }
+    if (by >= 0 && by != i) return; // another man has him
+    if (tick < squeeze_roll_[std::size_t(k)]) return;
+    squeeze_roll_[std::size_t(k)] = tick + kSqueezeEvery;
+    const Scalar p = clamp(kSqueezeBase + kSqueezeSlope * (unit(dr.route_squeeze) - Scalar(0.75)) - kSqueezeSlope * (unit(setup_.receivers[std::size_t(k)].hand_r()) - Scalar(0.75)),
+                           Scalar(0.05), Scalar(0.9));
+    if (rng01() < p) {
+        by = i;
+        ++report_.squeezes;
+    } else if (by == i) {
+        by = -1;
+        w_.set_speed_scale(receivers_[std::size_t(k)], 1);
     }
 }
 
