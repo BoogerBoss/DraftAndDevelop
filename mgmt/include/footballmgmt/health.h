@@ -26,6 +26,8 @@ std::string injury_tier(const World& w, int games);
 // (+1 while playing hurt).
 double injury_pick_weight(const World& w, const Player& p, const PlayerFile& f);
 // #33 7c: "free" (Minor), "cleared" (Moderate, the doctor clears him) or "" (can't play hurt).
+// Queue 20: is this new injury nagging (a lingering Minor / Moderate type; chance by proneness and healing)?
+bool roll_nagging(const World& w, const Player& p, const std::string& type, const std::string& tier, Rng& r);
 std::string playing_hurt_eligibility(const World& w, const PlayerFile& f);
 // #33 7c: his willingness to play hurt (1-20: toughness, resilience, competitiveness; mood nudges it).
 double playing_hurt_will(const World& w, const Player& p);

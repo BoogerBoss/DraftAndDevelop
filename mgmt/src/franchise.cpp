@@ -176,7 +176,7 @@ void injuries_after_game(World& w, const std::string& team)
     for (auto& p : w.st.players)
         if (p.teamId == team) {
             PlayerFile& f = w.file(p.id);
-            if (f.injuryGames > 0) f.injuryGames--;
+            if (f.injuryGames > 0) { f.injuryGames--; ++f.injurySpellGames; } // queue 20 soak: the spell in games
             if (f.suspendedGames > 0) f.suspendedGames--; // MG29: a game served
         }
     if (!w.rules.sliders.injuries) return;

@@ -167,6 +167,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_trade3.cpp
         tests/test_fa_pool.cpp
         tests/test_injured_list.cpp
+        tests/test_nagging.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

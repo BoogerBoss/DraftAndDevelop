@@ -249,6 +249,12 @@ void inflict_injury(World& w, const std::string& team, const std::string& player
     f.injuryTier = tier;
     f.injuryDay = w.today; // #82
     f.injuryCollege = false;
+    f.injuryStartGames = g; // queue 20
+    f.injuryNagExt = 0;
+    f.injuryPlayedOn = false;
+    f.injurySpellGames = 0;
+    f.injuryNagging = roll_nagging(w, *p, type, tier, r);
+    if (tier == "Minor" || tier == "Moderate") { ++w.minorModInjuries; w.nagRolled += f.injuryNagging; }
     f.seasonInjuries.push_back({f.injuryPart + "/" + type, g}); // #74 A4: the season's injuries (tendency drift)
     f.injurySeverity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
     f.injuryRushed = false;
@@ -261,6 +267,22 @@ void inflict_injury(World& w, const std::string& team, const std::string& player
     f.injuryHi = std::round(f.injuryGames + skew + width);
     reach_tier(w, team, *p, f, before, tier, r);
     w.log_tx(team, source, playerId, label + " (" + tier + "), " + std::to_string(g) + " game(s) (team sees " + std::to_string(static_cast<int>(f.injuryLo)) + "-" + std::to_string(static_cast<int>(f.injuryHi)) + ")");
+}
+
+// Queue 20: a Minor or Moderate injury of a lingering kind is rolled nagging when it happens: the base chance raised by
+// his injury proneness, lowered by his healing (both hidden, 1-20).
+bool roll_nagging(const World& w, const Player& p, const std::string& type, const std::string& tier, Rng& r)
+{
+    if (!H(w).contains("nagging") || (tier != "Minor" && tier != "Moderate")) return false;
+    const Json& N = H(w).at("nagging");
+    bool lingering = false;
+    for (const auto& t : N.at("types")) lingering = lingering || t.get<std::string>() == type;
+    if (!lingering) return false;
+    const double prone = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
+    const double heal = healing20(w, p);
+    const double up = std::max(0.2, 1.0 + N.value("pronePull", 0.5) * (prone - 10.5) / 9.5);
+    const double down = std::max(0.2, 1.0 + N.value("healingPull", 0.5) * (heal - 10.5) / 9.5);
+    return r.chance(std::clamp(N.value("chance", 0.3) * up / down, 0.0, N.value("maxChance", 0.9)));
 }
 
 std::string playing_hurt_eligibility(const World& w, const PlayerFile& f)
@@ -377,6 +399,11 @@ void college_injuries_at_camp(World& w)
         f.injuryHi = g + 2;
         f.injuryDay = w.today; // #82: a college injury carried into camp (NFI)
         f.injuryCollege = true;
+        f.injuryStartGames = g; // queue 20 (a college injury isn't rolled nagging)
+        f.injuryNagging = false;
+        f.injuryNagExt = 0;
+        f.injuryPlayedOn = false;
+        f.injurySpellGames = 0;
         reach_tier(w, p.teamId, p, f, "", f.injuryTier, r);
         w.log_tx(p.teamId, "college_injury", p.id, T.value("label", type) + " from his final college season: " + std::to_string(g) + " game(s)");
     }
@@ -412,6 +439,19 @@ void health_week(World& w, const std::string& team, int week)
         f.hurtLimited = false;
         f.hurtWish.clear();
         if (f.injuryGames <= 0) {
+            if ((!f.injuryType.empty() || !f.injuryPart.empty()) && f.injuryDay >= 0) { // queue 20 soak: the spell, in his team's games
+                const double spell = f.injurySpellGames;
+                if (tier_rank(injury_tier(w, f.injuryStartGames)) <= 1) { ++w.minorModSpells; w.longestMinorModSpell = std::max(w.longestMinorModSpell, spell); }
+                if (f.injuryNagging) {
+                    if (f.injuryPlayedOn) { ++w.nagSpellsPlayed; w.nagGamesPlayed += spell; w.nagStartPlayed += f.injuryStartGames; }
+                    else { ++w.nagSpellsRested; w.nagGamesRested += spell; w.nagStartRested += f.injuryStartGames; }
+                }
+            }
+            f.injuryNagging = false;
+            f.injuryNagExt = 0;
+            f.injuryPlayedOn = false;
+            f.injurySpellGames = 0;
+            f.injuryDay = -1;
             if (!f.injuryType.empty() || !f.injuryPart.empty()) { // just back: a re-injury window for that type
                 f.reinjuryType = f.injuryType;
                 f.reinjuryPart = f.injuryPart;
@@ -448,6 +488,11 @@ void health_week(World& w, const std::string& team, int week)
                 const bool starter = starter_of(w, team, p->id);
                 if (pol == "always_sit" || (pol == "never_moderate" && f.injuryTier == "Moderate") || (pol == "must_win" && !(late && contending))) call = "sit";
                 else call = starter && wants ? (f.injuryTier == "Moderate" ? "limited" : "play") : "sit";
+                // queue 20: once the doctor notes it may keep nagging, the head coach rests him with this chance (not in a
+                // late playoff race)
+                if (call != "sit" && f.injuryNagging && f.injuryNagExt > 0 && !(late && contending) &&
+                    r.chance(H(w).contains("nagging") ? H(w).at("nagging").value("aiRestAfterNote", 0.5) : 0.0))
+                    call = "sit";
             }
             if (call == "play" || call == "limited") {
                 f.playingThrough = true;
@@ -463,6 +508,8 @@ void health_week(World& w, const std::string& team, int week)
         line.bodyPart = f.injuryPart;
         line.type = f.injuryType;
         line.tier = f.injuryTier;
+        line.nagging = f.injuryNagging; // queue 20: the tag, never the odds
+        if (f.injuryNagging && f.injuryNagExt > 0) line.note = H(w).at("nagging").value("doctorNote", std::string("may keep nagging until you rest him"));
         line.truth = f.playingThrough ? "Questionable" : f.injuryGames >= 2 ? "Out" : "Doubtful";
         line.reported = line.truth;
         {
@@ -515,8 +562,10 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
         f.wear = std::min(1.0, f.wear + WR.at("game").value(p->group, 0.045) * share * mult * toughness_mult(w, *p) * prevention);
         f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear);
         if (f.playingThrough && share > 0) {
+            f.injuryPlayedOn = true; // queue 20
             const double chance = PH.at("aggravate").value(f.injuryTier, 0.2) * (f.hurtLimited ? PH.value("limitedAggravate", 0.7) : 1.0);
             if (r.chance(chance)) {
+                w.nagAggravated += f.injuryNagging; // queue 20 soak: a nagging injury that turned into a setback
                 const int extra = r.range(PH.at("aggravateGames")[0].get<int>(), PH.at("aggravateGames")[1].get<int>());
                 const std::string before = f.injuryTier;
                 f.injuryGames += extra;
@@ -528,6 +577,14 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
                 f.playingThrough = false;
                 f.hurtLimited = false;
                 w.log_tx(team, "injury_aggravated", p->id, "played hurt: " + std::to_string(extra) + " more game(s) (" + f.injuryTier + ")");
+            } else if (f.injuryNagging && H(w).contains("nagging") && r.chance(H(w).at("nagging").value("extendChance", 0.5))) {
+                // queue 20: nagging only makes it linger (separate from aggravation): one more game, no cap
+                const int add = H(w).at("nagging").value("extendGames", 1);
+                f.injuryGames += add;
+                f.injuryHi += add;
+                ++f.injuryNagExt;
+                ++w.nagExtensions;
+                w.log_tx(team, "injury_nagging", p->id, "played on a nagging injury: " + std::to_string(add) + " more game(s)");
             }
         }
     }

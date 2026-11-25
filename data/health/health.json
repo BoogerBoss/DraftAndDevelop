@@ -112,6 +112,18 @@
   "playingHurt": { "moderateClearedAt": 1, "wantWill": 12, "moodNudge": 2, "mustWinWeek": 12, "lateBoost": 2,
                    "dip": { "Minor": 4, "Moderate": 8 }, "secondaryShare": 0.5, "limitedShare": 0.5,
                    "aggravate": { "Minor": 0.2, "Moderate": 0.35 }, "limitedAggravate": 0.7, "aggravateGames": [1, 3] },
+  // Nagging injuries (queue 20, #33 addition; every number a placeholder). A Minor or Moderate injury of one of these
+  // lingering types is rolled nagging when it happens: chance x (1 + pronePull x (proneness - 10.5) / 9.5) /
+  // (1 + healingPull x (healing - 10.5) / 9.5), at most maxChance. Each game he plays on it (and it isn't aggravated
+  // that game): extendChance to add extendGames to his recovery, no cap. Separate from aggravation (a setback); nagging
+  // only makes it linger. Shown: a "Nagging" tag, never the odds; after the first extension the doctor's note. The
+  // head coach (AI teams, and yours on his policy) rests him after the note with aiRestAfterNote, unless in a late race.
+  "nagging": { "types": ["low_ankle_sprain", "high_ankle_sprain", "turf_toe", "plantar_fascia", "hamstring_strain", "quad_strain",
+                         "groin_strain", "calf_strain", "hip_pointer", "core_muscle", "ac_joint_sprain", "back_strain", "ribs",
+                         "knee_bruise", "mcl_sprain", "hand_wrist"],
+               "chance": 0.3, "pronePull": 0.5, "healingPull": 0.5, "maxChance": 0.9,
+               "extendChance": 0.5, "extendGames": 1, "aiRestAfterNote": 0.5,
+               "doctorNote": "may keep nagging until you rest him" },
   // The Wednesday injury report (P3): one a week per team. True outlook: Out (2+ games or not playing
   // through), Doubtful (1 game), Questionable (playing through). AI teams bend it with chance bendBase +
   // bendPerAggressive x (aggressive - 10) (list an Out player as Questionable, or leave a knock off); the

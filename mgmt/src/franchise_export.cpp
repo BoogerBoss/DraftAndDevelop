@@ -600,7 +600,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson reps = OJson::array();
             for (const auto& r : tf.injuryReports) {
                 OJson lines = OJson::array();
-                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call}));
+                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call, l.nagging, l.note}));
                 reps.push_back({{"season", r.season}, {"week", r.week}, {"bent", r.bent}, {"fined", r.fined}, {"lines", lines}});
             }
             OJson players = OJson::array();
@@ -609,7 +609,8 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 const auto band = season_band(w, t.id, *p);
                 const std::string typeLabel = f.injuryType.empty() ? "" : w.healthData.at("injuryTypes").at(f.injuryType).value("label", f.injuryType);
                 players.push_back(OJson::array({p->id, f.injuryGames, f.injuryPart, f.injurySeverity, f.injuryLo, f.injuryHi, f.playingThrough, round1(f.wear * 100),
-                                                round1(band.first), round1(band.second), p->overall, p->prevOverall, typeLabel, f.injuryTier, f.hurtLimited, f.hurtWish}));
+                                                round1(band.first), round1(band.second), p->overall, p->prevOverall, typeLabel, f.injuryTier, f.hurtLimited, f.hurtWish, f.injuryNagging,
+                                                f.injuryNagging && f.injuryNagExt > 0 ? w.healthData.at("nagging").value("doctorNote", std::string()) : std::string()}));
             }
             OJson coaches = OJson::array();
             for (const auto& s : w.st.staff)
@@ -620,7 +621,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             teams[t.id] = {{"reports", reps}, {"players", players}, {"coaches", coaches}, {"facilities", fac}};
         }
         j["teams"] = teams;
-        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish"});
+        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish", "nagging", "doctorNote"});
         j["hurtPolicy"] = OJson::object();
         for (const auto& t : w.L.teams) j["hurtPolicy"][t.id] = w.teams.at(t.id).hurtPolicy;
         // #82 Part B: the Injuries and medical screen's four tabs, for the sample team
@@ -640,7 +641,8 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if (f.injuryGames <= 0) continue;
                 const IrAdvice a = ir_advice(w, me, p->id);
                 const auto r = myReport.find(p->id);
-                dtd.push_back({{"playerId", p->id}, {"injury", typeLabel(f)}, {"bodyPart", f.injuryPart}, {"tier", f.injuryTier},
+                dtd.push_back({{"playerId", p->id}, {"injury", typeLabel(f)}, {"bodyPart", f.injuryPart}, {"tier", f.injuryTier}, {"nagging", f.injuryNagging},
+                               {"doctorNote", f.injuryNagging && f.injuryNagExt > 0 ? w.healthData.at("nagging").value("doctorNote", std::string()) : std::string()},
                                {"status", r != myReport.end() ? r->second->truth : std::string()},
                                {"practice", r != myReport.end() ? OJson::array({r->second->practice[0], r->second->practice[1], r->second->practice[2]}) : OJson::array()},
                                {"expected", OJson::array({round1(a.lo), round1(a.hi)})}, {"suggest", a.suggest}, {"canGoOnIr", a.canGoOnIr}, {"cost", a.cost}});

@@ -287,6 +287,37 @@ questions as recommended: no IR stashing, keep the legal choices, the new name.
   injuredlist row ok. The mood test's "every transaction scanned" check was made robust here (see #80). The 20-season
   soak ran with nagging and #80 on top (see #80's verify line).
 
+## Nagging injuries (queue 20, `proposals/33-injury-impact.md` "Addition: nagging injuries")
+
+Settings: `data/health/health.json` `nagging` (every number a placeholder).
+- **The roll.** At the injury, a Minor or Moderate injury of a lingering type is rolled nagging. The 16 types are as
+  the addition lists them: low and high ankle sprain, turf toe, plantar fascia, hamstring, quad, groin and calf
+  strains, hip pointer, core muscle, AC joint, back strain, ribs, knee bruise, MCL sprain, hand and wrist.
+  - Chance: 30 % × (1 + 0.5 × (proneness − 10.5) / 9.5) ÷ (1 + 0.5 × (healing − 10.5) / 9.5), at most 90 %.
+  - A college injury carried into camp isn't rolled.
+- **Each game he plays on it:** 50 % to add one game to his recovery, no cap. It's separate from aggravation: in a
+  game where aggravation fires (the setback into more games or a worse tier), nagging doesn't roll as well.
+  - Recovery still loses one game for each game played, so a nagging injury played on loses about half a game a game
+    on average. It can't loop forever.
+- **Shown:** a "Nagging" tag on the injury, never the odds. After the first extension the doctor notes "may keep
+  nagging until you rest him". These appear in the weekly report line, the health export's player rows and #82's
+  Day to day tab.
+- **The AI decides on the same information.** Once the doctor's note is out, the head coach rests him half the time
+  (`aiRestAfterNote`), unless the team is in a late playoff race. Your team gets the same when you leave the call to
+  his policy.
+- **Soak rows** (nagging), 4 seasons:
+  | Row | Reading | Target |
+  |---|---|---|
+  | Minor / Moderate injuries rolled nagging | 23.7 % | 3–40 % |
+  | Spell length per expected game, played through / rested | 1.92 | over 1.05 |
+  | Extra games added when played on | 0.77 | 0.2–3 |
+  | Nagging injuries that became an aggravation | 4.0 % | 0–30 % |
+  | Longest Minor / Moderate spell | 6 games | 0–12 |
+  The first version measured spells in calendar weeks. An injury from the last game ran through the offseason, when
+  no games pass, and read as 15 "games". Spells are now counted in the team's games.
+- **Verified:** tests 357 of 357; 4-season soak 0 violation days, only the usual two short-run career FAILs, every
+  nagging row ok. The 20-season soak ran with #80 on top (see #80's verify line).
+
 ## #89 ratings.json change (Rob: "in the morning") — held
 
 The change, scripted and tested:

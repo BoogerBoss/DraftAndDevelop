@@ -823,6 +823,10 @@ void take_season_snapshot(World& w)
                        {"rustAfterN", w.rustAfterN}, {"rustAfterSum", w.rustAfterSum}, {"shortSigned", w.shortSigned}, {"shortPromoted", w.shortPromoted},
                        {"shortFromList", w.shortFromList}, {"retired", w.unsignedRetired}, {"retired31", w.unsignedRetired31},
                        {"futures", w.futuresSigned}, {"futuresPool", w.futuresFromPool}, {"futuresTeams", w.futuresTeams}, {"teams", w.L.teams.size()}};
+    // queue 20 nagging injuries (running totals)
+    s["nagging"] = Json{{"minorMod", w.minorModInjuries}, {"rolled", w.nagRolled}, {"extensions", w.nagExtensions}, {"aggravated", w.nagAggravated},
+                        {"spellsPlayed", w.nagSpellsPlayed}, {"spellsRested", w.nagSpellsRested}, {"gamesPlayed", w.nagGamesPlayed}, {"gamesRested", w.nagGamesRested},
+                        {"startPlayed", w.nagStartPlayed}, {"startRested", w.nagStartRested}, {"minorModSpells", w.minorModSpells}, {"longest", w.longestMinorModSpell}};
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1315,6 +1319,21 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             if (d("shortSigned") >= 10) add("fapool", "Short-roster signings off the emergency list (%)", 100.0 * d("shortFromList") / d("shortSigned"), 70, 100);
             if (d("futuresTeams") > 0) add("fapool", "Futures deals per team", d("futures") / d("futuresTeams"), 5, 12);
             if (d("futures") >= 10) add("fapool", "Futures deals from the pool, not the team's own squad (%)", 100.0 * d("futuresPool") / d("futures"), 5, 60);
+        }
+        // queue 20 nagging injuries over the window (aggravation and nagging together: no endless loop)
+        if (snaps.size() >= 2 && snaps.back()->contains("nagging") && snaps.front()->contains("nagging")) {
+            const Json& A = snaps.front()->at("nagging");
+            const Json& B = snaps.back()->at("nagging");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            if (d("minorMod") >= 20) add("nagging", "Minor / Moderate injuries rolled nagging (%)", 100.0 * d("rolled") / d("minorMod"), 3, 40, 0, 60);
+            if (d("spellsPlayed") >= 5 && d("spellsRested") >= 5) {
+                // per game he was first expected out: a played-through spell should run longer than a rested one
+                const double played = d("gamesPlayed") / std::max(1.0, d("startPlayed")), rested = d("gamesRested") / std::max(1.0, d("startRested"));
+                add("nagging", "Nagging spell length per expected game, played through / rested (ratio)", rested > 0 ? played / rested : 0.0, 1.05, 3, 0.8, 1e18);
+            }
+            if (d("spellsPlayed") >= 5) add("nagging", "Extra games a nagging injury added when played on (mean)", d("extensions") / d("spellsPlayed"), 0.2, 3, 0, 6);
+            if (d("rolled") >= 10) add("nagging", "Nagging injuries that turned into an aggravation (%)", 100.0 * d("aggravated") / d("rolled"), 0, 30, 0, 60);
+            add("nagging", "Longest Minor / Moderate spell (his team's games, whole run)", B.value("longest", 0.0), 0, 12, 0, 20);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {

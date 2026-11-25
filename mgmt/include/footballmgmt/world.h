@@ -276,6 +276,8 @@ struct InjuryReportLine {
     std::string call;                 // #33 7c: play | limited | sit (playing hurt), "" when not eligible
     std::string truth, reported; // Out | Doubtful | Questionable | "" (not listed)
     std::array<std::string, 3> practice{}; // #22: Wed / Thu / Fri participation (Full | Limited | DNP)
+    bool nagging = false;                  // queue 20: the "Nagging" tag (no odds shown)
+    std::string note;                      // the doctor's note ("may keep nagging until you rest him")
 };
 struct InjuryReportWeek {
     int season = 0, week = 0;
@@ -388,6 +390,11 @@ struct PlayerFile {
     double injuryLo = 0, injuryHi = 0; // the recovery range the team sees (games)
     int injuryDay = -1;                // #82: the day of his current injury (camp lists: hurt since before camp)
     bool injuryCollege = false;        // #82: his current injury came from college (NFI, not PUP)
+    bool injuryNagging = false;        // queue 20: rolled nagging when it happened (each game played on it may add one)
+    int injuryNagExt = 0;              // games it has added so far (the doctor's note after the first)
+    int injuryStartGames = 0;          // games out when it happened (soak: spell length, the Minor / Moderate loop check)
+    bool injuryPlayedOn = false;       // he played at least one game on it
+    int injurySpellGames = 0;          // games his team has played since it happened (the spell, soak)
     std::string reinjuryPart;          // re-injury risk window for this body part
     int reinjuryUntil = -1;
     bool playingThrough = false;       // playing through a minor injury this week
@@ -703,6 +710,9 @@ public:
     int shortSigned = 0, shortPromoted = 0, shortFromList = 0;
     int unsignedRetired = 0, unsignedRetired31 = 0;
     int futuresSigned = 0, futuresFromPool = 0, futuresTeams = 0;
+    // queue 20 nagging injuries, soak counters (games are spell lengths, injury day to healthy)
+    int minorModInjuries = 0, nagRolled = 0, nagExtensions = 0, nagAggravated = 0, nagSpellsPlayed = 0, nagSpellsRested = 0, minorModSpells = 0;
+    double nagGamesPlayed = 0, nagGamesRested = 0, nagStartPlayed = 0, nagStartRested = 0, longestMinorModSpell = 0;
     // #82 injured-list choices (injured_list.h), soak counters
     int irPlacements = 0, irPlacementsTrueShort = 0, irBlockedShort = 0, irDesignationsMade = 0, irWindowsExpired = 0, irActivations = 0, campListPlacements = 0;
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
