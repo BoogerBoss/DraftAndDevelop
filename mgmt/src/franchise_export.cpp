@@ -894,6 +894,17 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                                {"tab", std::string(g) == "players" ? "Locker room" : std::string(g) == "staff" ? "Staff" : ""}};
                 }
                 j["howYoureSeen"] = seen;
+                // the Staff tab: each staff member's tie with you as a word, with its reasons
+                OJson staffTab = OJson::array();
+                for (const auto& st : w.st.staff) {
+                    if (st.teamId != me || st.role == "General manager") continue;
+                    OJson rs = OJson::array();
+                    if (const auto it = w.ties.find(st.id + "|" + dm); it != w.ties.end())
+                        for (const auto& r : it->second.lasting) rs.push_back(r.cause);
+                    staffTab.push_back({{"staffId", st.id}, {"role", st.role}, {"word", tie_word(w, tie_score(w, st.id, dm))}, {"reasons", rs}});
+                }
+                j["staffTies"] = staffTab;
+                j["relationshipsScreen"] = OJson::array({"How you're seen: howYoureSeen", "Locker room: relationships.pairs", "Staff: staffTies", "Agents: franchise-agents.json"});
             }
             // #88: open talks (the to-do: the situation, the staff's recommendation and each option's line and
             // likelihood word), the talk log and the meetings, for the sample team
