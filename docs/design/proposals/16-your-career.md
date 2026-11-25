@@ -473,7 +473,7 @@ would use §4's interview as its intro.
 - **Inheritance:** promises at half credibility in the first season; the 30-day tag clean slate; the GM vacancy.
 - **Saves:** your page and résumé are part of the save, versioned like everything else (09 7c).
 
-## Questions for Rob
+## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)
 1. **Personal reputation tags follow you** to a new club, while club tags stay with the club (agents read a 50 / 50
    blend at first)? _Recommend: yes. Behaviour belongs to the person; history belongs to the club._
 2. **The guarantee:** at least one interview every cycle with an opening, and an offer from the least attractive seat
