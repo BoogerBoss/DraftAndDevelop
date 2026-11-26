@@ -15,7 +15,9 @@ public class Football : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
-			"EnhancedInput"
+			"EnhancedInput",
+			"AnimationCore",
+			"PoseSearch"
 		});
 
 		// The pure C++ sim (repo root sim/) is compiled into this module, so the game runs the

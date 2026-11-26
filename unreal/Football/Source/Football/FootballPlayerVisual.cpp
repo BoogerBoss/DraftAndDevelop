@@ -1,5 +1,7 @@
 #include "FootballPlayerVisual.h"
 
+#include "FootballAnimInstance.h"
+
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -18,6 +20,16 @@ const FName HandL(TEXT("hand_l"));
 const FName HandR(TEXT("hand_r"));
 const FName ShoulderL(TEXT("upperarm_l"));
 const FName ShoulderR(TEXT("upperarm_r"));
+const FName ClavicleL(TEXT("clavicle_l"));
+const FName ClavicleR(TEXT("clavicle_r"));
+// Animation step 1, the floatiness fix: how much of the upper body is physics (the rest is the clip straight off).
+constexpr float UpperBodyPhysicsWeight = 0.6f;
+// -FootballOldAnim: the look before step 1 (one clip at a time, the old springs, no foot locking), to compare.
+bool OldLook()
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballOldAnim"));
+	return bOld;
+}
 
 // Tip the body toward a local direction (the same convention as the drive lean).
 FQuat Tilt(const FVector& LocalDir, float Degrees)
@@ -27,6 +39,23 @@ FQuat Tilt(const FVector& LocalDir, float Degrees)
 }
 constexpr float MaxLeanDegrees = 16.f;
 constexpr uint8 PostureFallen = 2;
+
+// Animation step 3: the contact clips (Content/Animation/Contact; Scripts/retarget_contact.py). The windows below (s
+// into each clip) were measured from the clips (root and pelvis height): where the hit lands, the jump leaves the
+// ground, the slide drops, he's back on his feet.
+const TCHAR* const ContactDir = TEXT("/Game/Animation/Contact/");
+constexpr float GetUpLead = 0.9f;          // s: a get-up starts this long before the sim stands him up...
+constexpr float GetUpAfter = 0.25f;        // ... and its clip finishes this long after
+constexpr float TeleportCm = 150.f;        // a jump this far in a frame (a new play): the action is dropped
+// The chest's front in spine_05's own frame (the mannequin standing): face down when it points at the ground.
+const FVector ChestFrontLocal(0.124, 0.978, -0.171);
+
+UAnimSequence* LoadClip(const TCHAR* Name)
+{
+	const FString Path = FString(ContactDir) + Name + TEXT(".") + Name;
+	ConstructorHelpers::FObjectFinder<UAnimSequence> F(*Path);
+	return F.Succeeded() ? F.Object : nullptr;
+}
 }
 
 AFootballPlayerVisual::AFootballPlayerVisual()
@@ -80,17 +109,40 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	JogBwd = Bwd.Object;
 	JogLeft = Left.Object;
 	JogRight = Right.Object;
+
+	// Step 3: F B L R = the other man in front, behind, on his left, on his right.
+	const TCHAR* Dirs[4] = {TEXT("F"), TEXT("B"), TEXT("L"), TEXT("R")};
+	for (int32 i = 0; i < 4; ++i)
+	{
+		TackledBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_tackle_run_%s_Lfoot_V"), Dirs[i]));
+		ShovedBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_shove_stand_%s_V"), Dirs[i]));
+	}
+	TackleDive = LoadClip(TEXT("M_relaxed_ragdoll_tackle_run_F_Lfoot_A"));
+	ShoveAt = LoadClip(TEXT("M_relaxed_ragdoll_shove_stand_F_A"));
+	GetUpFaceDown = LoadClip(TEXT("M_ragdoll_getup_stand_F"));
+	GetUpFaceUp = LoadClip(TEXT("M_ragdoll_getup_stand_B"));
+	HurdleClip[0] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot"));
+	HurdleClip[1] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Rfoot"));
+	SlideClip = LoadClip(TEXT("M_Neutral_Slide_FootOut_Into_Lfoot"));
 }
 
 void AFootballPlayerVisual::BeginPlay()
 {
 	Super::BeginPlay();
-	Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	if (IdleAnim)
+	if (OldLook())
 	{
-		Mesh->PlayAnimation(IdleAnim, true);
+		Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		if (IdleAnim) Mesh->PlayAnimation(IdleAnim, true);
 		CurrentAnim = IdleAnim;
+		PhysicalAnimation->SetSkeletalMeshComponent(Mesh);
+		EnableUpperBodyPhysics();
+		return;
 	}
+	// The pose is built in C++ (FootballAnimInstance: crossfades, foot locking), no Animation Blueprint.
+	Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	Mesh->SetAnimInstanceClass(UFootballAnimInstance::StaticClass());
+	CurrentAnim = IdleAnim;
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance())) A->SetLocomotion(IdleAnim, 1.f);
 	PhysicalAnimation->SetSkeletalMeshComponent(Mesh);
 	EnableUpperBodyPhysics();
 }
@@ -117,36 +169,111 @@ void AFootballPlayerVisual::SetTeam(bool bOffense)
 
 // Legs and pelvis stay on the animation (and so on the sim); everything above spine_01 is
 // simulated, pulled toward the animated pose with springs.
+// Animation step 1 (the floatiness fix): the springs are firmer (spine 14000 -> 22000, arms 26000, neck and head
+// 30000, damping up with them); the neck and head are simulated too, so they ride the chest instead of floating on
+// the clip; and physics is only UpperBodyPhysicsWeight of the pose.
 void AFootballPlayerVisual::EnableUpperBodyPhysics()
 {
-	FPhysicalAnimationData Data;
-	Data.bIsLocalSimulation = true;
-	Data.OrientationStrength = 14000.f;    // firm: the animation pose wins, physics only adds a little give
-	Data.AngularVelocityStrength = 1400.f;
-	Data.PositionStrength = 0.f;
-	Data.VelocityStrength = 0.f;
-	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(UpperBodyRoot, Data, false);
+	if (OldLook())
+	{
+		FPhysicalAnimationData Data;
+		Data.bIsLocalSimulation = true;
+		Data.OrientationStrength = 14000.f;
+		Data.AngularVelocityStrength = 1400.f;
+		PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(UpperBodyRoot, Data, false);
+		Mesh->SetAllBodiesBelowSimulatePhysics(UpperBodyRoot, true, false);
+		Mesh->SetAllBodiesBelowSimulatePhysics(NeckBone, false, true);
+		Mesh->SetAllBodiesBelowPhysicsBlendWeight(UpperBodyRoot, 1.f, false, true);
+		Mesh->SetAllBodiesBelowPhysicsBlendWeight(NeckBone, 0.f, false, true);
+		return;
+	}
+	auto Springs = [](float Orientation, float Damping) {
+		FPhysicalAnimationData D;
+		D.bIsLocalSimulation = true;
+		D.OrientationStrength = Orientation;
+		D.AngularVelocityStrength = Damping;
+		D.PositionStrength = 0.f;
+		D.VelocityStrength = 0.f;
+		return D;
+	};
+	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(UpperBodyRoot, Springs(22000.f, 2600.f), false);
+	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(ClavicleL, Springs(26000.f, 3000.f), true);
+	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(ClavicleR, Springs(26000.f, 3000.f), true);
+	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(NeckBone, Springs(30000.f, 3400.f), true);
 	Mesh->SetAllBodiesBelowSimulatePhysics(UpperBodyRoot, true, false);
-	// Neck and head ride the animation: a simulated head bobbles.
-	Mesh->SetAllBodiesBelowSimulatePhysics(NeckBone, false, true);
+	Mesh->SetAllBodiesBelowPhysicsBlendWeight(UpperBodyRoot, UpperBodyPhysicsWeight, false, false);
 }
 
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
 	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f));
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	const bool bActions = A && !OldLook();
+	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
+	LastLocation = Pose.Location;
+	if (Act.Kind != EAction::None && bTeleported)
+	{
+		StopAction(0.f);
+		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+	}
+	// The hurdle lasts while ShowMove feeds it.
+	if (Act.Kind == EAction::Hurdle && !Act.bFed) StopAction(0.15f);
+	Act.bFed = false;
+
+	// Step 3: the slide (the play is over; he gives himself up feet first and stays down).
+	if (bActions && Pose.bSlid && Pose.Role == 1 && Pose.Posture != PostureFallen && !bRagdoll && SlideClip)
+	{
+		if (Act.Kind != EAction::Slide) StartAction(EAction::Slide, SlideClip, 0.5f, 1.6f, 1.f, 0.12f);
+		TickAction(DeltaSeconds); // holds at the end: lying back in the slide
+		LeanQuat = FQuat::Identity;
+		LeanPivot->SetRelativeRotation(LeanQuat);
+		Mesh->SetRelativeLocation(FVector::ZeroVector);
+		PlayLocomotion(Pose);
+		A->SetFeetLocking(false);
+		return;
+	}
+	if (Act.Kind == EAction::Slide) StopAction(0.2f);
 
 	if (Pose.Posture == PostureFallen)
 	{
+		if (!bWasDown)
+		{
+			bWasDown = true;
+			bJustFell = Pose.Role == 0;
+			if (bActions && !bRagdoll && Act.Kind != EAction::GetUp) BeginFall(Pose);
+		}
+		if (A) A->SetFeetLocking(false);
+		if (Act.Kind == EAction::Fall)
+		{
+			// Step 3: the hit's clip first (the stagger, the legs going), then the ragdoll takes him the rest of the way.
+			if (!TickAction(DeltaSeconds))
+			{
+				const FVector Push = Act.Push;
+				StopAction(0.f);
+				StartRagdoll(Push);
+			}
+			return;
+		}
+		if (Act.Kind == EAction::GetUp)
+		{
+			TickGetUp(DeltaSeconds, true); // the sim still has him down (the play may be over: its clock stopped): he stays up
+			return;
+		}
 		if (!bRagdoll) StartRagdoll(Pose.Velocity * 0.01f + FVector(0, 0, -1));
+		RagdollTime += DeltaSeconds;
+		// Step 3: the get-up, timed to finish as the sim stands him up.
+		if (bActions && Pose.GetUpIn >= 0.f && Pose.GetUpIn < GetUpLead && RagdollTime > 0.3f) BeginGetUp(Pose);
 		return;
 	}
+	bWasDown = false;
+	if (Act.Kind == EAction::Fall) StopAction(0.1f); // stood back up before the clip ran out
 	if (bRagdoll) EndRagdoll();
 
 	// Lean into the push: the drive force tips the body around the feet (slightly exaggerated).
 	const FVector LocalDrive = GetActorRotation().UnrotateVector(Pose.Drive);
 	const float Amount = FMath::Clamp(LocalDrive.Size() / FMath::Max(1.f, Pose.MaxDrive), 0.f, 1.f);
 	FQuat Target = FQuat::Identity;
-	if (Amount > 0.05f)
+	if (Amount > 0.05f && Act.Kind != EAction::GetUp)
 	{
 		const FVector Axis = FVector::CrossProduct(FVector::UpVector, LocalDrive.GetSafeNormal2D()).GetSafeNormal();
 		Target = FQuat(Axis, FMath::DegreesToRadians(MaxLeanDegrees * Amount));
@@ -156,10 +283,164 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 
 	// Losing balance: the upper body's springs go soft (but never floppy).
 	PhysicalAnimation->SetStrengthMultiplyer(0.65f + 0.35f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
-	// A move cue from last frame is undone here; ShowMove re-applies it while the move lasts.
-	Mesh->SetRelativeLocation(FVector::ZeroVector);
+	// A move cue from last frame is undone here; ShowMove re-applies it while the move lasts. (A get-up moves the mesh
+	// itself, back under the body.)
+	if (Act.Kind != EAction::GetUp) Mesh->SetRelativeLocation(FVector::ZeroVector);
 
 	PlayLocomotion(Pose);
+	if (Act.Kind == EAction::GetUp) TickGetUp(DeltaSeconds, false);
+	else if (Act.Kind == EAction::Shove && !TickAction(DeltaSeconds)) StopAction(0.2f);
+	if (A && (Act.Kind == EAction::GetUp || Act.Kind == EAction::Hurdle)) A->SetFeetLocking(false);
+}
+
+void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float From, float To, float Rate, float Blend, bool bUpper, float RootZ)
+{
+	Act = FAction();
+	Act.Kind = Clip ? Kind : EAction::None;
+	Act.Clip = Clip;
+	Act.T = Act.Start = From;
+	Act.End = To;
+	Act.Rate = Rate;
+	Act.Blend = Blend;
+	Act.bUpper = bUpper;
+	Act.RootZ = RootZ;
+	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove")};
+	UE_LOG(LogTemp, Verbose, TEXT("Football action: frame %llu %s %s %s"), uint64(GFrameCounter), *GetName(), Names[uint8(Act.Kind)], Clip ? *Clip->GetName() : TEXT("-"));
+}
+
+bool AFootballPlayerVisual::TickAction(float DeltaSeconds)
+{
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (!A || !Act.Clip) return false;
+	Act.T = FMath::Min(Act.T + DeltaSeconds * Act.Rate, Act.End);
+	A->SetAction(Act.Clip, Act.T, Act.Blend, Act.bUpper, Act.RootZ);
+	return Act.T < Act.End;
+}
+
+void AFootballPlayerVisual::StopAction(float Blend)
+{
+	const bool bFeet = Act.Kind != EAction::Shove && Act.Kind != EAction::None;
+	Act = FAction();
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()))
+	{
+		A->ClearAction(Blend);
+		if (bFeet) A->ResetFeet();
+	}
+}
+
+UAnimSequence* AFootballPlayerVisual::ByDirection(const TObjectPtr<UAnimSequence> (&Clips)[4], const FVector& ToOpponent) const
+{
+	const FVector L = GetActorRotation().UnrotateVector(ToOpponent); // X his front, Y his right
+	int32 i = 0;
+	if (L.Size2D() > 1.f)
+	{
+		if (FMath::Abs(L.X) >= FMath::Abs(L.Y)) i = L.X >= 0.f ? 0 : 1;
+		else i = L.Y < 0.f ? 2 : 3;
+	}
+	return Clips[i] ? Clips[i].Get() : Clips[0].Get();
+}
+
+// Step 3: he's going down. The clip of the hit from where the man is (the carrier tackled, a tackler diving in with
+// him, anyone else knocked over), its last half second or so; then the ragdoll.
+void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
+{
+	const FVector Push = Pose.Velocity * 0.01f + FVector(0, 0, -1);
+	if (Pose.Role == 1)
+	{
+		UAnimSequence* Clip = ByDirection(TackledBy, Pose.ToOpponent);
+		const float From = Clip == TackledBy[3] ? 0.9f : 0.8f; // the hit lands (R a beat later)
+		StartAction(EAction::Fall, Clip, From, From + 0.55f, 1.3f, 0.08f);
+	}
+	else if (Pose.Role == 2)
+	{
+		StartAction(EAction::Fall, TackleDive, 0.75f, 1.5f, 1.4f, 0.08f); // the launch and the dive
+	}
+	else
+	{
+		UAnimSequence* Clip = ByDirection(ShovedBy, Pose.ToOpponent);
+		StartAction(EAction::Fall, Clip, Clip == ShovedBy[2] ? 0.65f : 0.55f, 1.2f, 1.4f, 0.08f);
+	}
+	Act.Push = Push;
+	if (Act.Kind == EAction::None) return;
+	LeanQuat = FQuat::Identity;
+	LeanPivot->SetRelativeRotation(LeanQuat);
+	Mesh->SetRelativeLocation(FVector::ZeroVector);
+	TickAction(0.f);
+}
+
+// Step 3: from the ragdoll into the get-up: face down or up (where his chest points), the mesh laid on the ragdoll's
+// spot with its head the way his head lies, then eased back under the body as he rises.
+void AFootballPlayerVisual::BeginGetUp(const FFootballBodyPose& Pose)
+{
+	const FVector Front = Mesh->GetBoneQuaternion(TEXT("spine_05")).RotateVector(ChestFrontLocal);
+	const bool bFaceDown = Front.Z < 0.f;
+	UAnimSequence* Clip = bFaceDown ? GetUpFaceDown : GetUpFaceUp;
+	if (!Clip) return;
+	const FVector Pelvis = Mesh->GetBoneLocation(TEXT("pelvis"));
+	const FVector Head = Mesh->GetBoneLocation(TEXT("head"));
+	const float HeadYaw = float((Head - Pelvis).GetSafeNormal2D().Rotation().Yaw);
+	// The clips lie head along the mesh's +Y (face down) or -Y (face up); the mesh's +Y is its yaw + 90.
+	const float MeshYaw = bFaceDown ? HeadYaw - 90.f : HeadYaw + 90.f;
+
+	bRagdoll = false;
+	Mesh->SetSimulatePhysics(false);
+	Mesh->SetAllBodiesSimulatePhysics(false);
+	Mesh->AttachToComponent(LeanPivot, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	LeanQuat = FQuat::Identity;
+	LeanPivot->SetRelativeRotation(LeanQuat);
+	FVector Local = GetActorTransform().InverseTransformPosition(Pelvis);
+	Local.Z = 0.f;
+	const float From = bFaceDown ? 0.6f : 0.7f, To = bFaceDown ? 2.5f : 2.1f; // still lying .. on his feet
+	StartAction(EAction::GetUp, Clip, From, To, FMath::Clamp((To - From) / (Pose.GetUpIn + GetUpAfter), 1.f, 2.6f), 0.08f);
+	Act.MeshFrom = Local;
+	Act.YawFrom = FRotator::NormalizeAxis(MeshYaw - float(GetActorRotation().Yaw));
+	Mesh->SetRelativeLocationAndRotation(Act.MeshFrom, FRotator(0.f, Act.YawFrom, 0.f));
+	Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
+	EnableUpperBodyPhysics();
+	PhysicalAnimation->SetStrengthMultiplyer(0.5f);
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()))
+	{
+		A->SetFeetLocking(false);
+		A->ResetFeet();
+	}
+	TickAction(0.f);
+}
+
+void AFootballPlayerVisual::TickGetUp(float DeltaSeconds, bool bHold)
+{
+	const bool bMore = TickAction(DeltaSeconds);
+	const float Done = (Act.T - Act.Start) / FMath::Max(Act.End - Act.Start, 1e-3f);
+	const float E = FMath::SmoothStep(0.45f, 0.95f, Done); // he's rising: back under the body, facing its way
+	const float Yaw = Act.YawFrom + FRotator::NormalizeAxis(-90.f - Act.YawFrom) * E;
+	Mesh->SetRelativeLocationAndRotation(FMath::Lerp(Act.MeshFrom, FVector::ZeroVector, E), FRotator(0.f, Yaw, 0.f));
+	if (!bMore)
+	{
+		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+		if (!bHold) StopAction(0.2f); // held: standing at the clip's end until the sim stands him up
+	}
+}
+
+void AFootballPlayerVisual::PlayShove(const FVector& ToVictim)
+{
+	if (bRagdoll || Act.Kind != EAction::None || !ShoveAt || OldLook()) return;
+	StartAction(EAction::Shove, ShoveAt, 0.15f, 0.95f, 1.4f, 0.1f, true);
+	TickAction(0.f);
+}
+
+void AFootballPlayerVisual::SetPath(const FTransformTrajectory& Path, bool bValid)
+{
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (!A) return;
+	if (!bValid || bRagdoll)
+	{
+		A->SetTrajectory(FTransformTrajectory(), false);
+		return;
+	}
+	// Pose Search reads the mesh's facing: the mannequin faces +Y, so the mesh sits at -90 yaw in the actor.
+	FTransformTrajectory MeshPath = Path;
+	const FQuat MeshYaw(FRotator(0.f, -90.f, 0.f));
+	for (FTransformTrajectorySample& S : MeshPath.Samples) S.Facing = S.Facing * MeshYaw;
+	A->SetTrajectory(MeshPath, true);
 }
 
 void AFootballPlayerVisual::PlayLocomotion(const FFootballBodyPose& Pose)
@@ -187,12 +468,22 @@ void AFootballPlayerVisual::PlayLocomotion(const FFootballBodyPose& Pose)
 		else Want = LocalVel.Y >= 0 ? (bJog ? JogRight : WalkRight) : (bJog ? JogLeft : WalkLeft);
 		Rate = FMath::Clamp(Speed / (bJog ? JogClipSpeed : WalkClipSpeed), 0.4f, 2.4f);
 	}
-	if (Want && Want != CurrentAnim)
+	if (OldLook())
 	{
-		Mesh->PlayAnimation(Want, true);
-		CurrentAnim = Want;
+		if (Want && Want != CurrentAnim)
+		{
+			Mesh->PlayAnimation(Want, true);
+			CurrentAnim = Want;
+		}
+		Mesh->SetPlayRate(Rate);
+		return;
 	}
-	Mesh->SetPlayRate(Rate);
+	if (Want) CurrentAnim = Want;
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()))
+	{
+		A->SetLocomotion(CurrentAnim, Rate); // crossfaded on a change (FootballAnimInstance)
+		A->SetFeetLocking(true);
+	}
 }
 
 void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds)
@@ -211,10 +502,23 @@ void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, floa
 	}
 }
 
-void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds)
+void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds, uint8 JukeKind)
 {
 	if (bRagdoll || Move == 0) return;
+	if (Act.Kind == EAction::Fall || Act.Kind == EAction::GetUp || Act.Kind == EAction::Slide) return;
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (A) A->SetFeetLocking(false);
 	const float P = FMath::Clamp(Progress, 0.f, 1.f);
+	// Step 3: the hurdle (a juke over a tackler going low) is the jump, timed on the move: the clip from the last strides
+	// in (0.45 s) through take-off (0.6), over (0.8) and down (1.0) to running on (1.2), most of its height kept.
+	if (Move == 1 && JukeKind == 2 && A && !OldLook() && HurdleClip[0] && HurdleClip[1])
+	{
+		if (Act.Kind != EAction::Hurdle) StartAction(EAction::Hurdle, HurdleClip[Side > 0 ? 0 : 1], 0.45f, 1.2f, 1.f, 0.1f, false, 0.8f);
+		Act.T = FMath::Lerp(0.45f, 1.2f, FMath::Clamp(P / 0.8f, 0.f, 1.f));
+		Act.bFed = true;
+		A->SetAction(Act.Clip, Act.T, Act.Blend, false, Act.RootZ);
+		return;
+	}
 	const FVector Left(0.f, -float(Side), 0.f); // local: +1 = his left = Unreal -Y
 	FQuat Cue = FQuat::Identity;
 	FVector Offset = FVector::ZeroVector;
@@ -275,8 +579,10 @@ void AFootballPlayerVisual::Jolt(const FVector& Impulse)
 void AFootballPlayerVisual::StartRagdoll(const FVector& Push)
 {
 	bRagdoll = true;
+	RagdollTime = 0.f;
 	PhysicalAnimation->SetStrengthMultiplyer(0.f);
 	Mesh->SetAllBodiesSimulatePhysics(true);
+	Mesh->SetAllBodiesPhysicsBlendWeight(1.f);
 	Mesh->SetSimulatePhysics(true);
 	Mesh->AddImpulse(Push.GetClampedToMaxSize(4.f) * 120.f, ChestBone, true);
 }
@@ -288,6 +594,8 @@ void AFootballPlayerVisual::EndRagdoll()
 	Mesh->SetAllBodiesSimulatePhysics(false);
 	Mesh->AttachToComponent(LeanPivot, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+	Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
 	EnableUpperBodyPhysics();
 	PhysicalAnimation->SetStrengthMultiplyer(0.5f);
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance())) A->ResetFeet();
 }

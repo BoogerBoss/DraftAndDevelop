@@ -1,6 +1,7 @@
 #include "FootballGameDirector.h"
 
 #include "Camera/CameraActor.h"
+#include "FootballAnimInstance.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -92,6 +93,10 @@ void AFootballGameDirector::BeginPlay()
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballHomeOnly"))) bPlayBothOffenses = false;
 	FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
+	// Frame sequences for review videos (as the pass viewer): -FootballGifDir=<dir> -FootballGifFrames=N -FootballGifStart=<s>.
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShotKicks="), ShotKicks);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShotKickAt="), ShotKickAt);
@@ -211,6 +216,8 @@ void AFootballGameDirector::Snap()
 	}
 	Play = MakeUnique<fsim::PassPlay>(Call);
 	ShowPlay();
+	LookAhead.Reset();
+	LookAhead.RecordTick(Play->world(), NumBodies);
 	Stage = EStage::Live;
 	StageTime = 0.f;
 }
@@ -287,6 +294,7 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::Capture() const
 			P.Velocity = ToUE(fsim::Vec2{fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward(), 0});
 		}
 	}
+	FootballMoveCue::FillContact(W, Play->contact() ? Play->contact()->carrier() : Play->carrier(), Play->over() && Play->report().slid, S.Body, NumBodies); // animation step 3
 	const fsim::Ball& Ball = Play->ball();
 	S.Ball = ToUE3(Ball.pos);
 	S.BallVelocity = ToUE3(Ball.vel);
@@ -322,6 +330,7 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	if (!HumanOnOffense() || !PC)
 	{
 		Play->step(nullptr);
+		bHeldHuman = false;
 	}
 	else
 	{
@@ -351,7 +360,10 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 		if (fsim::length(Stick) < 0.15) Stick = {};
 		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
 		Play->step(&In);
+		HeldInput = In;
+		bHeldHuman = true;
 	}
+	LookAhead.RecordTick(Play->world(), NumBodies);
 	Prev = Curr;
 	Curr = Capture();
 }
@@ -449,15 +461,25 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 
 void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 {
+	// Animation step 2: the look-ahead (a copy of the play or kick run 0.6 s ahead; nothing goes back into the sim).
+	bool bPaths = UFootballAnimInstance::MatchingAvailable();
+	if (bPaths && Stage == EStage::Live && Play && !Play->over()) LookAhead.Predict(*Play, bHeldHuman ? &HeldInput : nullptr, NumBodies);
+	else if (bPaths && Stage == EStage::Kick && Kick && !Kick->over()) LookAhead.Predict(*Kick, NumBodies);
+	bPaths = bPaths && (Stage == EStage::Live || Stage == EStage::Result || (Kick && (Stage == EStage::Kick || Stage == EStage::KickDone)));
 	for (int32 i = 0; i < NumBodies; ++i)
 	{
-		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
+		const FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
+		Visuals[i]->ApplyPose(P, DeltaSeconds);
+		FTransformTrajectory Path;
+		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);
+		Visuals[i]->SetPath(Path, bPath);
 	}
 	// The world being shown: the kick's, the play's - none for a field goal (only the ball moves).
 	const bool bFieldGoal = (Stage == EStage::Kick || Stage == EStage::KickDone) && !Kick;
 	if (bFieldGoal) return;
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
+	FootballMoveCue::Shoves(W, Visuals, NumBodies); // animation step 3: who knocked a man down
 	for (const fsim::Link& L : W.links())
 	{
 		if (L.a < NumBodies && L.b < NumBodies)
@@ -523,6 +545,8 @@ void AFootballGameDirector::StartKick()
 	else
 	{
 		Kick = MakeUnique<fsim::KickPlay>(K.setup);
+		LookAhead.Reset();
+		LookAhead.RecordTick(Kick->world(), int32(Kick->world().bodies().size()));
 		NumBodies = FMath::Min(MaxBodies, int32(Kick->world().bodies().size()));
 		BuildFieldFor(1 - KickTeam, 0, 100, false);
 		Curr = CaptureKick();
@@ -554,6 +578,7 @@ void AFootballGameDirector::StepKick(float Dt)
 		{
 			Prev = Curr;
 			Kick->step();
+			LookAhead.RecordTick(Kick->world(), NumBodies);
 			Curr = CaptureKick();
 			Accumulator -= fsim::kTickDt;
 		}
@@ -589,6 +614,7 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::CaptureKick() const
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
 	}
+	FootballMoveCue::FillContact(W, Kick->contact() ? Kick->contact()->carrier() : fsim::kNoBody, false, S.Body, NumBodies); // animation step 3
 	const fsim::Ball& Ball = Kick->ball();
 	S.Ball = ToUE3(Ball.pos);
 	S.BallVelocity = ToUE3(Ball.vel);
@@ -846,6 +872,18 @@ void AFootballGameDirector::ShowHud() const
 
 void AFootballGameDirector::HandleCapture()
 {
+	if (!GifDir.IsEmpty() && PlayTime >= GifStart)
+	{
+		if (GifFramesTaken < GifFrames)
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%05d.png"), GifFramesTaken)), true, false);
+			++GifFramesTaken;
+		}
+		else
+		{
+			FPlatformMisc::RequestExit(false, TEXT("FootballGif"));
+		}
+	}
 	if (ShotPath.IsEmpty()) return;
 	if (ShotKicks > 0)
 	{

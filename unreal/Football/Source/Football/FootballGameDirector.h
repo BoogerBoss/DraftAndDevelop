@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "FootballLookAhead.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
@@ -101,6 +102,10 @@ private:
 	EStage Stage = EStage::PreSnap;
 	float StageTime = 0.f;
 	FSnapshot Prev, Curr;
+	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
+	FFootballLookAhead LookAhead;
+	fsim::Input HeldInput;
+	bool bHeldHuman = false;
 	double Accumulator = 0.0;
 	float PlayTime = 0.f;
 	int32 NumBodies = 22;
@@ -109,6 +114,9 @@ private:
 	fsim::GameState SnapState;       // the situation at this snap (for the HUD and field)
 
 	FString ShotPath;
+	FString GifDir;
+	int32 GifFrames = 0, GifFramesTaken = 0;
+	float GifStart = 0.f;
 	float ShotTime = 3.f;
 	bool bShotTaken = false;
 	int32 ShotKicks = 0;             // kick checks: shots wanted, one per kick
