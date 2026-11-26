@@ -1,64 +1,98 @@
-# #95 Coaching style slider — proposal
+# #95 Coach tendencies (with the coaching style slider) — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26). Group 8 (or 10b with #35). Not current until approved. Every
-number is a placeholder to tune._
+_Status: proposal for Rob's review (written 2026-11-26, **rewritten the same day**: Rob combined #95 with the full
+coach tendencies that #4 deferred on 2026-11-19, and asked that coaches use **the players' Aggression tendency**, not a
+new one). Group 8. Not current until approved. Every number is a placeholder to tune._
 
 ## What exists today
-- **Two coach traits** (04 T1): **Taskmaster** (more growth and discipline, more fatigue, friction with big egos) and
-  **Player's coach** (morale up, discipline down). A coach has one, the other or neither.
-- **Players' coaching-style preference** (05 S1): 1–20 importance with a direction (player's coach / disciplinarian).
-- **Where style is read today (code):**
-  - **Coach fit** (#87, room.cpp): the player's preference against the head coach's traits moves his tie with the
-    coach ("His kind of coach").
-  - **Fatigue** (#32): the practice coach's style multiplies practice fatigue (Taskmaster ×1.12, Player's coach ×0.92).
-  - **Talks** (#88, talks.cpp): a Taskmaster head coach demands where another would rally.
-- **#87 left a 1–20 slider to #35**, and #13 moved it here.
-
-**Gap:** style is on/off. A coach is either a Taskmaster, a Player's coach or neither, so fit and fatigue jump between
-three values, and two of the twelve coach traits are really one scale.
+- **Players' tendencies** (#74, approved): 1–20, 10 = neither end; choices, not quality; seeded as odds from
+  personality; drift capped ±1 a season. One of their drift sources is "toward his position coach's and coordinator's
+  style", which was never defined.
+- **Coaches have no tendencies.** #4 deferred them (Rob 2026-11-19: "tendencies introduced for coaches").
+- **Four coach traits are really two scales** (04 T1): **Taskmaster** and **Player's coach**; **Aggressive** and
+  **Conservative**. Where they're read:
+  - Taskmaster / Player's coach: coach fit (#87, room.cpp), practice fatigue (#32: ×1.12 / ×0.92), team talks (#88,
+    talks.cpp: a Taskmaster demands), growth and discipline (04 T1).
+  - Aggressive / Conservative: the head coach's game-day calls (#14: 4th downs, 2-point tries; "+0.1 / −0.2" leans)
+    and his lean in the game simulation (00 §9).
+- **Game-plan dials** (#74 A5): QB Play it safe ↔ Take shots; defence Disciplined ↔ Gamble; carriers Protect the ball
+  ↔ Fight for yards; returners Safe ↔ Take chances. When delegated, the coordinators set them.
+- **GMs** have an **Aggressive ↔ cautious** philosophy scale (#44, built).
 
 ## Principles
-1. **A tendency, not a rating.** Like players' playstyle sliders (#74), it says how he coaches, not how well.
-2. **Replace, don't add.** One scale replaces the two traits, so coaches have one thing fewer.
-3. **Every existing reader keeps working**, now on a sliding scale instead of three steps.
+1. **One person, one list.** A coach's tendency uses the players' tendency of the same meaning wherever one exists
+   (Rob: the same Aggression). A coach-only tendency is added only where no player tendency fits.
+2. **Tendencies say what he chooses, never how well.** Quality stays in ratings and the remaining traits.
+3. **Replace, don't add:** four traits become two tendencies.
+4. **Same model as players:** 1–20, seeded from personality as odds, slow capped drift, words on #24's ladder.
 
 ## The design
 
-### C1. The scale
-- **Style, 1–20, on every coach:** 1 = Player's coach, 20 = Taskmaster.
-- **Generation:** a bell around 10. About 1 coach in 6 at each end (≤ 5 or ≥ 16), matching how often the traits are
-  rolled today.
-- **The two traits are removed** from 04 T1's list. Saves and generators map Taskmaster → 15–18, Player's coach →
-  3–6, neither → 8–13.
-- **Change over time:** it drifts slowly like personality (#27): a little with age, nudged toward his head coach's
-  style while he's a young assistant.
+### T1. The coach tendencies
+| Tendency | Shared with players? | Ends | What it decides for a coach |
+|---|---|---|---|
+| **Aggression** | **Yes: the same tendency** (QB, defenders) | commits early ↔ waits to confirm | Head coach: 4th downs, 2-point tries, onside kicks, how early he uses timeouts and challenges. Coordinators: where he sets his unit's game-plan dial when delegated (OC Take shots; DC Gamble; special teams Take chances). Replaces Aggressive / Conservative |
+| **Patience** | **Yes: the same tendency** (runners) | waits ↔ goes now | When he holds the depth chart (delegated): how long he sticks with a struggling starter and how slowly he brings a rookie in, vs a quick hook |
+| **Coaching style** | No: coach-only | Player's coach ↔ Taskmaster | Practice intensity and fatigue, coach fit with players, team talks (demand or rally), a small growth vs morale lean. Replaces Taskmaster / Player's coach |
 
-### C2. Words (#24's two-ended ladder)
-**Player's coach · Easygoing · Balanced · Demanding · Taskmaster**, shown on the coach page, the quick card and in
-hiring. Your own staff show the number too (09 6b); other clubs' coaches show the word.
+The other coach traits (QB whisperer, Technician, Teacher, Motivator, Scheme guru, Evaluator, Innovator, Recruiter)
+stay as traits: they're about how well, not what he chooses. Play-calling by situation stays in **#97**.
 
-### C3. What it changes (the existing readers, now scaled)
-| Reader | Today | With the scale |
-|---|---|---|
-| **Coach fit** (#87) | his preference vs three values | his preference vs the head coach's style: the further apart, the bigger the minus; the closer, the bigger the plus. Sized by how much the preference matters to him, as now |
-| **Practice fatigue** (#32) | ×1.12 / ×0.92 / ×1 | ×0.92 (style 1) to ×1.12 (style 20), straight line |
-| **Growth and discipline** (04 T1) | Taskmaster: more growth and discipline | a small growth and discipline lean toward the Taskmaster end, a small morale lean toward the Player's coach end, at about today's trait sizes at the ends and zero at 10 |
-| **Talks** (#88) | a Taskmaster demands | the head coach's choice to demand or rally leans with his style (odds, not a switch) |
+### T2. Where they come from (as #74 A3)
+10 plus a lean from personality, plus a roll. Placeholder leans:
+- **Aggression:** competitiveness and ego up; professionalism and resilience down (as players).
+- **Patience:** loyalty and resilience up; competitiveness and ego down.
+- **Coaching style:** professionalism, work ethic and competitiveness toward Taskmaster; loyalty and low ego toward
+  Player's coach.
+- **Existing saves:** Taskmaster → 15–18, Player's coach → 3–6, Aggressive → aggression 15–18, Conservative → 3–6;
+  a coach with neither is rolled as new.
 
-### C4. Hiring
-The coach candidate's page shows how he'd fit **your room**: "Fits 31 players, clashes with 9", from their
-coaching-style preferences. It reads only what exists.
+### T3. Drift (as #74 A4, capped ±1 a season)
+- **Experience:** a little toward the middle.
+- **Results:** a gamble that cost a game nudges aggression down; one that won it nudges it up (small).
+- **His personality:** toward the lean his current personality gives.
+- **A young assistant:** toward his head coach's or coordinator's values, scaled by his coachability.
+
+### T4. Coaches shape players (defines #74 A4's "coaching" source)
+For a **shared** tendency, a player drifts toward **his coach's own value** of it: an aggressive DC slowly makes his
+defenders more aggressive; a patient running-backs coach makes his runners more patient. Position-only tendencies
+(throws deep, ball hawk…) drift toward the unit's game-plan dial, as #74 already says.
+
+### T5. What the readers do with them (scaled, not on/off)
+| Reader | With the tendencies |
+|---|---|
+| Head coach's game-day calls (#14) | aggression sets his lean: replaces the +0.1 / −0.2 trait leans with a straight line, the same sizes at the ends, zero at 10 |
+| Game-plan dials when delegated (#74 A5) | each coordinator's aggression sets his unit's default, then the opponent report and the score move it as today |
+| Delegated depth chart (#12) | patience sets how many bad games before a starter is benched and how fast a rookie is played |
+| Coach fit (#87) | the player's preference against the head coach's style: closer = plus, further = minus |
+| Practice fatigue (#32) | ×0.92 (style 1) to ×1.12 (style 20) |
+| Growth and morale (04 T1) | a small growth and discipline lean toward Taskmaster, a small morale lean toward Player's coach |
+| Team talks (#88) | demand or rally by odds leaning with his style |
+
+### T6. What you see
+- **The coach page** (#71): a Tendencies block in Profile, in the same place and look as players' tendencies.
+- **Words** (#24 two-ended ladder): e.g. Very cautious · Cautious · Balanced · Aggressive · Very aggressive; Quick
+  hook · … · Very patient; Player's coach · Easygoing · Balanced · Demanding · Taskmaster.
+- **Fog:** your own staff show numbers; other coaches show words. An opponent's aggression is also visible in his
+  record (#14's data hub: 4th-down go rate).
+- **Hiring:** "Fits 31 players, clashes with 9" from the room's coaching-style preferences.
+
+## Open point: GMs
+#44's **Aggressive ↔ cautious** GM scale means the same thing. One person model says it should be **the same
+Aggression tendency** (same name and words, no change in what it does). Rob's call.
 
 ## Not in scope
-- A new rating or a new player preference.
-- Assistant coaches' style affecting coach fit (only the head coach's, as now).
+- New ratings or player preferences.
+- Situational play-calling (#97).
+- Changing any player tendency.
 
 ## Soak checks
 | Check | Target |
 |---|---|
-| Coaches at each end (≤ 5, ≥ 16) | about 1 in 6 each |
-| Average practice fatigue across the league | unchanged within 1 % |
-| Coach-fit ties: share of players with a plus | about the same as today |
+| League 4th-down go rate | unchanged within 5 % of today |
+| Average practice fatigue | unchanged within 1 % |
+| Coaches at each end of each tendency (≤ 5, ≥ 16) | about 1 in 6 each |
+| Players' average aggression after 10 seasons | no drift to an end (coaches pull both ways) |
 
 ## Questions for Rob
 See the condensed list sent 2026-11-26.
