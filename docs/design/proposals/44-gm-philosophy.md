@@ -43,7 +43,8 @@ Each scale is seeded from his traits and career, then a smaller random part (pla
 | Trades up ↔ Trades down | aggressive, analytics (analytics GMs trade down) |
 
 **Background** is his career path, from **#68 career backgrounds for everyone** (until it's built, a simple stand-in
-rolled per GM): scouting, coaching, cap / business, analytics. **Mentors:** a
+rolled per GM; **#68 closed 2026-11-26:** the stand-in becomes his real past jobs on the person layer, written at league
+start to match, with the same effect): scouting, coaching, cap / business, analytics. **Mentors:** a
 GM from another GM's front office starts closer to his mentor's philosophy (a front-office tree, like coaching trees).
 
 ### A2. Positional values: sliders with a shape, and money

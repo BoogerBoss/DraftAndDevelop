@@ -49,7 +49,7 @@ the same width wherever it opens. One header, then tab pills: **four shared tabs
 |---|---|
 | **Profile** | Verdict line, up to 3 strengths and 3 weaknesses in words, ratings by group for his job (key ratings bold), traits as words (#35). Players keep the letter grades and role fit; coaches keep the position-group grid. |
 | **Personality and relationships** | Personality words (#24), character, mood or morale with reasons, relationships (#5: ties and the memories behind them, "fired him", "won a title together"), mentor and mentees (#8), locker-room role (players, #87). |
-| **Career and history** | His background (#68), every job and season in one timeline (playing, coaching, scouting, front office), awards and milestones, transactions. Players' stat tables move to their Stats tab; the timeline keeps one summary row per season. |
+| **Career and history** | His career history (the person layer; #68 folded in), every job and season in one timeline (playing, coaching, scouting, front office), awards and milestones, transactions. Players' stat tables move to their Stats tab; the timeline keeps one summary row per season. |
 | **Reports** | Summary first, then one view per report (scouts, practice reports, interviews, media pieces about him). |
 
 ### P4. Job tabs

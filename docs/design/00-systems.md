@@ -1243,7 +1243,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 67. **Front-office trees** (**folded into #16's refresh 2026-11-25**, R8) (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
     trees: who came from whose front office, philosophy passed down, hiring from a tree.
 
-68. **Career backgrounds for everyone** (Rob 2026-11-21, from #44): every person gets a background that seeds traits,
+68. ~~**Career backgrounds for everyone**~~ **Closed 2026-11-26: folded into the one person model** (Rob: everyone is
+    just a person; a retired player stays the same person with the same background). A background is his career
+    history on the person layer. Left: league-start people get a short written history matching their rolled numbers
+    (labels describe); #44's GM stand-in background becomes his real past jobs. proposals/68-career-backgrounds.md.
+    (Rob 2026-11-21, from #44): every person gets a background that seeds traits,
     ratings and leanings at creation, on #27's person layer. Players: their playing career (position, schemes, college,
     draft), carried into coaching, scouting, agencies or media when they retire. Coaches: side of the ball, positions
     coached, coordinator path (seeds ratings, schemes, group sliders). Scouts: ex-player, area scout, analytics hire

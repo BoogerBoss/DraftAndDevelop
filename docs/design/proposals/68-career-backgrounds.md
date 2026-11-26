@@ -1,6 +1,15 @@
 # #68 Career backgrounds for everyone — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26). Group 8 of the implementation order. Not current until
+_Status: **closed 2026-11-26, folded into the one person model (#27).** Rob: coaches, players and everyone are just
+people; when a player retires nothing changes, he stays the same person with the same background. So a background is
+simply his **career history** on the person layer, which everyone already has. No paths, no nudges, no new data.
+What remains:
+1. **League start:** people who exist at league start (coaches, scouts, executives, agents, owners) get a short
+   written history (1–3 past jobs) that **matches their rolled numbers** (labels describe, numbers act). #13 already
+   does this for college coaches.
+2. **Systems that read history keep reading it:** #13's retired players (approved), and #44's GM philosophy, whose
+   stand-in background becomes his real past jobs (same effect).
+The sections below are the superseded draft, kept as a record. (Written 2026-11-26.) Group 8 of the implementation order. Not current until
 approved. Every number is a placeholder to tune._
 
 ## What exists today
