@@ -819,6 +819,17 @@ void play_game_day(World& w)
             ai_game_plan_dials(w, g.home, g.away, ga - gh);
             ai_game_plan_dials(w, g.away, g.home, gh - ga);
         }
+    // the sim bridge: an outside engine plays the week's games at once, in schedule order
+    std::vector<ScoreLine> engineScores;
+    if (w.gameEngine) {
+        std::vector<GameRequest> req;
+        for (const auto& g : w.season.schedule.games)
+            if (g.week == wk)
+                req.push_back({g.id, w.year.season, wk, g.home, g.away, g.neutral, false, w.rules.overtime.tiesAllowedRegularSeason,
+                               w.seed ^ Rng::hash("simgame/" + std::to_string(w.year.season) + "/" + g.id)});
+        engineScores = w.gameEngine(w, req);
+    }
+    std::size_t engineNext = 0;
     for (const auto& g : w.season.schedule.games) {
         if (g.week != wk) continue;
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(w.year.season) + "/" + g.id), Rng::hash(g.id) | 1u);
@@ -832,7 +843,8 @@ void play_game_day(World& w)
             withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
             if (*side == g.home && !g.neutral) withPlans[*side] += atmosphere_edge(w, *side); // MG32: the home crowd
         }
-        const ScoreLine sc = placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
+        const ScoreLine sc = w.gameEngine ? engineScores.at(engineNext++)
+                                          : placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
         res.homeTd = sc.homeTd;
         res.awayTd = sc.awayTd;
@@ -880,7 +892,9 @@ void play_playoffs_if_due(World& w)
     const int season = w.year.season;
     w.season.bracket = run_playoffs(w.L, w.season.standings, season, [&](const std::string& h, const std::string& a, bool neutral) {
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(season) + "/playoff/" + h + "-" + a), Rng::hash(h + a) | 1u);
-        const ScoreLine sc = placeholder_score(w.L, w.placeholder, strength, h, a, neutral, false, r);
+        const ScoreLine sc = w.gameEngine ? w.gameEngine(w, {GameRequest{"P" + std::to_string(season) + "-" + h + "-" + a, season, 0, h, a, neutral, true, false,
+                                                                           w.seed ^ Rng::hash("simgame/" + std::to_string(season) + "/playoff/" + h + "-" + a)}}).at(0)
+                                          : placeholder_score(w.L, w.placeholder, strength, h, a, neutral, false, r);
         for (const std::string* side : {&h, &a}) // #27: playoff snaps are big-game experience
             for (const auto& [id, sh] : snap_shares(w, *side)) w.file(id).bigSnaps += sh;
         rivalry_after_game(w, GameResult{"", 0, h, a, sc.home, sc.away}, true); // MG29: a playoff elimination

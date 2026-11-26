@@ -101,6 +101,16 @@ target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
 # Where the data files live, for tests and as the report tool's default.
 target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../data")
 
+# The play layer: the sim bridge (management's games played by the sim). Its own library so the management library
+# stays free of the sim. (proto/ui adds its game session and front to this library.)
+if(TARGET footballsim)
+    add_library(footballmgmt_play src/sim_bridge.cpp)
+    target_link_libraries(footballmgmt_play PUBLIC footballmgmt footballsim)
+    if(MSVC)
+        target_compile_options(footballmgmt_play PRIVATE /W4 /permissive- /utf-8 /fp:precise)
+    endif()
+endif()
+
 if(MSVC)
     target_compile_options(footballmgmt PRIVATE /W4 /permissive- /utf-8 /fp:precise)
 else()
@@ -195,8 +205,8 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp)
-        target_link_libraries(footballmgmt_tests PRIVATE footballsim)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_sim_bridge.cpp)
+        target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play)
     endif()
     if(MSVC)
         target_compile_options(footballmgmt_tests PRIVATE /W4 /permissive- /utf-8 /bigobj)
