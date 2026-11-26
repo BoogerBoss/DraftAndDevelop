@@ -291,4 +291,13 @@ its branch lands.
 64. **The bridge's tie-break stays for ties-off regular seasons**: playoff games no longer need it (the sim's playoff
     overtime), but a league with regular-season ties off still gets the coin flip (the sim's regular-season overtime
     can end tied).
+65. **Three-team trades go through the session's gate too**: two-team trades are gated once per trade in
+    `execute_trade` (after `check_trade`, before its leg runs); three-team deals run their legs directly, so a second
+    hook, `World::threeTeamGate`, is checked once in `execute_three_team`. One with your team in it that you didn't
+    make is noted as a staff idea and not made (the prototype has no three-team screen yet).
+66. **Stand-ins get a box-score row**: when a team has no backup for a bench slot (most often edge rusher, receiver,
+    linebacker in the 8-team league once game-day injuries thin a group), the team adapter (`sim_team.h`, the sim
+    session's file, unchanged) leaves the slot without a player and the sim plays a stand-in there. His line goes to
+    one "Stand-ins (no backup on the roster)" row so the players add up to the team; it's kept out of season stats
+    and leaders. Over a test season: 53 stand-in games, one with carries (14 yards).
 

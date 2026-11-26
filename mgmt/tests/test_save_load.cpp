@@ -470,3 +470,36 @@ TEST_CASE("free-agent bidding: a stop the day after opening day, your offer agai
     MESSAGE("outcome: " << s.fa_outcomes().back());
     std::remove(path.c_str());
 }
+
+TEST_CASE("free agency's opening: real cap room, and the best free agents draw bids from several teams")
+{
+    // After the rookie-scale fix (rookie deals at the pick's 32-team price) the 8-team league opens free agency with room
+    GameSession s(opts(2027));
+    const int open = s.w().year.nextStart;
+    s.fast_forward(open);
+    REQUIRE(s.w().today == open);
+    double room = 0;
+    for (const auto& [tid, t] : s.w().teams) room += static_cast<double>(cap_room(s.w(), tid, cap_season(s.w())));
+    room /= static_cast<double>(s.w().teams.size());
+    MESSAGE("mean cap room at the opening: $" << room / 1e6 << "M");
+    CHECK(room > 20e6);
+    s.fast_forward(open + 5);
+    // the 10 best signings of the first five days, and how many teams had an offer in for each
+    std::vector<const FaSigning*> top;
+    for (const auto& f : s.w().faLog)
+        if (f.day >= open && f.day <= open + 5 && f.how == "free agency") top.push_back(&f);
+    std::sort(top.begin(), top.end(), [](const FaSigning* a, const FaSigning* b) { return a->overall > b->overall; });
+    if (top.size() > 10) top.resize(10);
+    REQUIRE(top.size() >= 5);
+    int teams = 0, contested = 0;
+    std::string line;
+    for (const FaSigning* f : top) {
+        const int n = 1 + static_cast<int>(f->considering.size());
+        teams += n;
+        contested += n >= 2;
+        line += " " + std::to_string(f->overall) + ":" + std::to_string(n);
+    }
+    MESSAGE("top signings (overall:teams bidding):" << line);
+    CHECK(contested * 2 >= static_cast<int>(top.size())); // at least half drew more than one bid
+    CHECK(teams >= 2 * static_cast<int>(top.size()));     // two teams a player on average
+}

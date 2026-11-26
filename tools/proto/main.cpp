@@ -2426,7 +2426,7 @@ void App::box_players(const SimBoxScore& b)
         ImGui::BeginChild(side ? "##pa" : "##ph", ImVec2(ImGui::GetContentRegionAvail().x * (side ? 0.5f : 1.0f) - 4, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
         ImGui::TextColored(kGold, "%s", tname(side ? b.away : b.home).c_str());
         std::vector<StatRow> rows;
-        for (const auto& pl : b.players[static_cast<std::size_t>(side)]) rows.push_back({"", pl.playerId, pl.line});
+        for (const auto& pl : b.players[static_cast<std::size_t>(side)]) rows.push_back({pl.playerId.empty() ? "Stand-ins (no backup on the roster)" : "", pl.playerId, pl.line});
         for (const auto& c : stat_cats()) stat_table(fmt("%s%d", c.name, side).c_str(), c, rows, true, 0);
         ImGui::EndChild();
         if (side) ImGui::SameLine();
@@ -2529,6 +2529,7 @@ void App::leaders_screen()
         if (b.season != leaderSeason || (b.playoff && !leadersPlayoffs)) continue;
         for (std::size_t side = 0; side < 2; ++side)
             for (const auto& pl : b.players[side]) {
+                if (pl.playerId.empty()) continue; // stand-ins
                 auto& t = tot[pl.playerId];
                 t.first = side == 0 ? b.home : b.away;
                 add_stat_line(t.second, pl.line);

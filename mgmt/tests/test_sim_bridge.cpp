@@ -145,7 +145,16 @@ TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every b
     // player stats were gathered: the season's rushing yards, player by player, add up to the box scores' team totals
     CHECK(!e.seasonStats.empty());
     long teamRush = 0, playerRush = 0;
-    for (const auto& [id, b] : e.boxes) teamRush += b.stats[0].rush_yards + b.stats[1].rush_yards;
+    // (a slot a team couldn't fill plays with a stand-in: the box score's "stand-ins" row, kept out of season stats)
+    for (const auto& [id, b] : e.boxes) {
+        teamRush += b.stats[0].rush_yards + b.stats[1].rush_yards;
+        for (const auto& side : b.players)
+            for (const auto& pl : side)
+                if (pl.playerId.empty()) {
+                    CHECK(pl.slot == "stand-ins");
+                    playerRush += pl.line.rush_yards;
+                }
+    }
     for (const auto& [id, seasons] : e.seasonStats)
         for (const auto& [season, ss] : seasons) {
             playerRush += ss.line.rush_yards;

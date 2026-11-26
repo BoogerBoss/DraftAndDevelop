@@ -19,7 +19,23 @@ for overnight". Each screen, with how to try it, is in `ui-prototype-review.md`;
   - How to try them is in `ui-prototype-review.md` (Stats); shots `stats-leaders.png`, `team-stats.png`,
     `box-score.png`, `player-stats.png`, `game-log.png`.
 - Seen in passing: at free agency's opening the test league's teams had almost no cap room (Cleveland $2.95M, New
-  York $0), so the market's best players get few bids. It's noted for management, not changed.
+  York $0), so the market's best players get few bids. Management fixed it in group7 (rookie-scale pricing), below.
+
+## Update, 2026-11-25 (group7 merged)
+
+- **main merged into proto/ui** on your word, now with management's group7 (#94 the honest injury report, the
+  rookie-scale cap fix, trades #61/#62). The two expected conflicts were resolved as planned: `world.h` keeps both
+  sides; the trade gate sits in `execute_trade`, once per trade. **Three-team trades are gated too**: one with your
+  team that you didn't make is noted as a staff idea and not made (no three-team screen yet).
+- **Old saves don't load** after the merge, as expected: the window says "Load failed: the league came out
+  differently from the save (the game has changed since <date> was saved)". Start a new franchise.
+- **Free agency's opening has a real market now** (8-team league, seed 2027): teams average $59.2M of cap room on
+  opening day, and of the ten best signings in the first five days seven drew offers from 2 to 5 teams. A test
+  keeps it that way.
+- **New: stand-ins in the box score.** When a team has no backup for a bench slot, the sim plays a stand-in there;
+  his line now shows as a "Stand-ins (no backup on the roster)" row so the box score adds up (found by a test after
+  the merge: 14 rushing yards credited to nobody).
+- Checks: management tests, sim tests and the Unreal editor build.
 - Per your note, no more 3D match work on this branch; games stay results-only.
 
 ## Done (overnight)

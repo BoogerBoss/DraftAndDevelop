@@ -230,13 +230,14 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
         std::map<std::string, std::size_t> at;
         for (int person = 0; person < fsim::kPeople; ++person) {
             const std::string& id = m.lineups[side][static_cast<std::size_t>(person)];
-            if (id.empty()) continue;
+            // a slot the team couldn't fill (no backup at that position) still plays in the sim with a stand-in: his
+            // line goes to one "stand-ins" row (no player id) so the players add up to the team
             auto it = at.find(id);
             if (it == at.end()) {
                 it = at.emplace(id, b.players[side].size()).first;
                 b.players[side].push_back({});
                 b.players[side].back().playerId = id;
-                b.players[side].back().slot = fsim::person_name(person);
+                b.players[side].back().slot = id.empty() ? "stand-ins" : fsim::person_name(person);
             }
             SimPlayerLine& pl = b.players[side][it->second];
             const fsim::PlayerLoad& ld = game.load(static_cast<int>(side), person);
@@ -337,6 +338,7 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
         scores.push_back({b.score[0], b.score[1], b.stats[0].touchdowns, b.stats[1].touchdowns});
         for (std::size_t side = 0; side < 2; ++side)
             for (const SimPlayerLine& pl : b.players[side]) {
+                if (pl.playerId.empty()) continue; // the stand-ins' row (no player)
                 SimSeasonStats& s = seasonStats[pl.playerId][b.season];
                 s.team = side == 0 ? b.home : b.away;
                 s.games++;
