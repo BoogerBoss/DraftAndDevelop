@@ -638,6 +638,13 @@ void KickPlay::step()
     }
 }
 
+std::unique_ptr<KickPlay> KickPlay::clone() const
+{
+    auto c = std::make_unique<KickPlay>(*this);
+    if (c->contact_) c->contact_->rebind(c->w_);
+    return c;
+}
+
 KickReport KickPlay::run()
 {
     while (!over_) step();

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "FootballLookAhead.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/passplay.h"
 #include "FootballPassPlayDirector.generated.h"
@@ -19,6 +20,7 @@ class UTextRenderComponent;
 // Back: restart. Keyboard: J K L U I throw, WASD move, Ctrl touch, Shift lob/sprint, T, R.
 // Command line: -FootballWatch, -FootballShot=<png> -FootballShotTime=<s>,
 // -FootballGifDir=<dir> -FootballGifFrames=<n> -FootballGifStart=<s> (with -benchmark -fps=30).
+// A designed run instead of passes: -FootballRun=<n> (the run book: 0 inside zone left ...; 11-on-11).
 // Demo throws: -FootballPlay=<n> -FootballThrowTo=<0-4> -FootballThrowAt=<s> [-FootballTouch|-FootballLob]
 // [-FootballSideCam] plays one scripted throw, traces the ball's path, and holds at the end.
 UCLASS()
@@ -61,8 +63,15 @@ private:
 
 	TUniquePtr<fsim::PassPlay> Play;
 	FSnapshot Prev, Curr;
+	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
+	FFootballLookAhead LookAhead;
+	fsim::Input HeldInput;
+	bool bHeldHuman = false;
+	double LookAheadMs = 0.0;
+	int32 LookAheadFrames = 0;
 	double Accumulator = 0.0;
 	int32 PlayIndex = 0;
+	int32 RunIndex = -1; // -FootballRun=<n>: every play is this designed run
 	int32 Completions = 0;
 	int32 Attempts = 0;
 	float TotalYards = 0.f;

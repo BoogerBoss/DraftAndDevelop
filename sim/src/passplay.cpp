@@ -3464,8 +3464,25 @@ void PassPlay::after_step()
     if (w_.time() > 15) end(PassOutcome::Complete);
 }
 
+std::unique_ptr<PassPlay> PassPlay::clone() const
+{
+    auto c = std::make_unique<PassPlay>(*this);
+    for (auto& p : c->pairs_)
+        if (p) p->rebind(c->w_);
+    for (auto& p : c->seal_pair_)
+        if (p) p->rebind(c->w_);
+    for (auto& p : c->pickups_)
+        if (p.pair) p.pair->rebind(c->w_);
+    if (c->contact_) c->contact_->rebind(c->w_);
+    return c;
+}
+
 void PassPlay::end(PassOutcome o)
 {
+    // (#14 A1) the eligibles who ran a route: a pass, not kept in to block
+    if (!is_run())
+        for (int i = 0; i < 5; ++i)
+            if (!blocking(i)) report_.route_mask = std::uint8_t(report_.route_mask | (1u << i));
     if (o == PassOutcome::Complete && report_.run) o = PassOutcome::Run;
     report_.outcome = o;
     report_.end_time = w_.time();
@@ -3545,6 +3562,12 @@ void PassPlay::sample_pocket()
             } else {
                 report_.rush_depth_25[std::size_t(k)] = depth;
                 report_.rush_held_25[std::size_t(k)] = held_by_blocker(id);
+                // (#14 A1) who held him: read only, the play doesn't change
+                for (int b = 0; b < 5; ++b)
+                    if (w_.link_between(ol_[std::size_t(b)], id) != kNoLink) report_.rush_blocker_25[std::size_t(k)] = std::int8_t(b);
+                for (int b = 0; b < 5 && report_.rush_blocker_25[std::size_t(k)] < 0; ++b)
+                    if (b < static_cast<int>(receivers_.size()) && w_.link_between(receivers_[std::size_t(b)], id) != kNoLink)
+                        report_.rush_blocker_25[std::size_t(k)] = std::int8_t(5 + b);
             }
         }
     }

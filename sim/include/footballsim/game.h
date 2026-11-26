@@ -455,6 +455,83 @@ struct StatLine {
     int kick_ret = 0, kick_ret_yards = 0, kick_ret_td = 0, punt_ret = 0, punt_ret_yards = 0, punt_ret_td = 0, fair_catches = 0;
 };
 
+// The structured play record (#14 Part A1, docs/handoffs/analytics-hub-brief.md): one per snap, in order, filled where
+// the StatLines are credited, so the two agree. Compact (ints, no strings): sizeof is reported by the test. People
+// are Person ids (-1 none); kKickerPerson / kPunterPerson stand for the kicker and the punter (their lines are
+// kicker_line / punter_line). Yards and seconds in tenths (x10) where a fraction matters.
+enum class PlayKind : std::uint8_t {
+    Pass,       // a dropback that ended in a throw (throwaways and interceptions included)
+    Run,        // a designed run (the back, or the QB's keep or sneak)
+    Scramble,   // the QB ran past the line instead of throwing
+    Sack,
+    Kneel,
+    Spike,      // (not called by the sim yet)
+    Punt,
+    FieldGoal,
+    ExtraPoint,
+    TwoPoint,   // the try played from the 2 (its pass or run detail filled as a scrimmage play's)
+    Kickoff,
+    Onside,
+    Fake,       // a called fake punt or field goal (a roll: yards and the first down only)
+    NoPlay,     // a pre-snap flag (false start, offside): the penalty fields only
+};
+constexpr int kPlayKindCount = 14;
+const char* to_string(PlayKind k);
+constexpr std::int8_t kKickerPerson = -2, kPunterPerson = -3;
+
+struct PlayRecord {
+    // Situation before the snap. offense: 0 home, 1 away. Clock in tenths of a second left in the quarter.
+    std::uint8_t quarter = 0, offense = 0, down = 0, distance = 0, yardline = 0, timeouts_off = 0, timeouts_def = 0;
+    std::uint8_t score_off = 0, score_def = 0;
+    std::int16_t clock = 0;
+    // The play: kind; personnel (10, 11, 12, 13, 21, 22); the playbook (pass) or run book (run) index, -1 none; the
+    // defence's box count, rushers sent, blitz (5+); the coverage (Coverage) with its family: man, shell (0 zero
+    // deep, 1 single-high, 2 two-high).
+    PlayKind kind = PlayKind::Pass;
+    std::uint8_t personnel = 0, box = 0, rushers = 0, coverage = 0, shell = 0;
+    std::int8_t play_id = -1, run_id = -1;
+    bool blitz = false, man = false, under_center = false, play_action = false, motion = false;
+    // People (Person ids): the passer, the intended receiver, the ball carrier (rusher or catcher), the tackle and the
+    // assist, the defender covering the target, the first pressurer, the sacker, the interceptor, the forced
+    // fumble, the pass breakup, the kicker (kKickerPerson / kPunterPerson) and the returner.
+    std::int8_t passer = -1, target = -1, carrier = -1, tackler = -1, assist = -1, covered_by = -1, pressurer = -1, sacker = -1;
+    std::int8_t interceptor = -1, forced_fumble = -1, breakup = -1, kicker = -1, returner = -1;
+    std::array<std::int8_t, 5> eligible{-1, -1, -1, -1, -1}; // the five eligible (receiver slots A, B, X, Y, the back)
+    std::uint8_t routes = 0;                                 // bit i: eligible i ran a route (a pass play)
+    // Pass detail: air yards (caught or aimed: where it came down), time to throw (tenths of s), separation at the
+    // throw and at the catch (tenths of yd, -1 none), the read he threw on (0 first, -1 none), yards after the catch.
+    std::int16_t air_yards = 0, time_to_throw = -1, sep_throw = -1, sep_catch = -1, yac = 0;
+    std::int8_t read_step = -1;
+    bool pressured = false, contested = false, dropped = false, throwaway = false, blind = false, completed = false;
+    // Run detail: yards before and after first contact (tenths), missed tackles and the first three missers
+    // (Person), bounced outside, stuffed (no gain or a loss).
+    std::int16_t before_contact = 0, after_contact = 0;
+    std::uint8_t missed = 0;
+    std::array<std::int8_t, 3> missed_by{-1, -1, -1};
+    bool bounced = false, stuffed = false;
+    // The line (dropbacks that reached 2.5 s): for each down rusher, the blocker on him then (line slot 0-4, 5+ an
+    // eligible, -1 none) and whether he had beaten his block by then; each lineman still holding a rusher then (bit i).
+    bool line_25 = false;
+    std::array<std::int8_t, 4> rush_blocker{-1, -1, -1, -1};
+    std::uint8_t rush_beat = 0, line_held = 0;
+    // Result: net yards (the stats' figure; a kneel -1), first down, touchdown, turnover (pick, lost fumble, a muff
+    // the kickers recover), safety. A flag: the foul (Foul), on which team (0 home, 1 away, -1 none), accepted
+    // (the play's stats don't count: `counted` false) or declined.
+    std::int16_t yards = 0;
+    bool first_down = false, touchdown = false, turnover = false, safety = false;
+    std::uint8_t foul = 0;
+    std::int8_t foul_team = -1;
+    bool foul_accepted = false, counted = true;
+    // The next snap's situation (the following record's, filled when it starts; 0 for the game's last).
+    std::uint8_t next_offense = 0, next_down = 0, next_distance = 0, next_yardline = 0;
+    // Kicks: the distance (field goal and extra point: yards; punt: gross), made (or the onside recovered), blocked,
+    // the punt's net, inside the 20, a touchback, the result (KickResult), the return's yards.
+    std::uint8_t kick_distance = 0, kick_result = 0;
+    std::int8_t kick_net = 0;
+    std::int16_t return_yards = 0;
+    bool made = false, blocked = false, inside20 = false, touchback = false;
+};
+
 struct PlayerLoad {
     Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
     int snaps = 0, engagements = 0, falls = 0;
@@ -601,6 +678,7 @@ public:
     const StatLine& player_line(int team, int person) const { return line_[std::size_t(team)][std::size_t(person)]; } // per-player stats
     const StatLine& kicker_line(int team) const { return spec_line_[std::size_t(team)][0]; } // field goals, extra points
     const StatLine& punter_line(int team) const { return spec_line_[std::size_t(team)][1]; } // punts
+    const std::vector<PlayRecord>& plays() const { return plays_; } // one per snap (#14 A1)
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
     int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
     // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
@@ -692,6 +770,9 @@ private:
     std::array<std::array<StatLine, 2>, 2> spec_line_{};  // [team][0 the kicker, 1 the punter]
     void credit_field_goal(int team, const FieldGoalResult& fg, int distance, bool extra_point);
     void credit_return(int receiving, const KickReport& kr, bool punt);
+    std::vector<PlayRecord> plays_; // #14 A1
+    std::size_t begin_record(PlayKind kind, int offense = -1); // the situation now (offense: the kicking team for a kickoff); its index
+    void record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s, int gained);
     void credit_players(const PassReport& rep, int gained); // per-player stats for a play that stands
     void style_play(const PassReport& rep); // the style stats for this play (#74)
     // Resilience (section 26): each person's dip - snaps left and points - and each play-caller's

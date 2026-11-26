@@ -62,4 +62,6 @@ private:
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BallMesh;
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
+	bool bTacklersLow = false;
+	bool bElusive = false;
 };

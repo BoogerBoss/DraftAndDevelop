@@ -1,0 +1,98 @@
+#include "FootballLookAhead.h"
+
+#include "FootballField.h"
+#include "footballsim/kickplay.h"
+
+using namespace FootballField;
+
+void FFootballLookAhead::RecordTick(const fsim::World& W, int32 NumBodies)
+{
+	const int32 N = FMath::Min(NumBodies, MaxBodies);
+	FSample* Row = History[Head];
+	for (int32 i = 0; i < N && i < int32(W.bodies().size()); ++i)
+	{
+		const fsim::Body& B = W.body(fsim::BodyId(i));
+		Row[i].Location = ToUE(B.pos);
+		Row[i].Yaw = YawOf(B.facing);
+	}
+	Head = (Head + 1) % HistoryTicks;
+	Count = FMath::Min(Count + 1, HistoryTicks);
+}
+
+template <class PlayT, class StepFn>
+void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 NumBodies)
+{
+	const int32 N = FMath::Min(NumBodies, MaxBodies);
+	auto Ahead = Play.clone();
+	auto Take = [&](int32 Slot) {
+		const fsim::World& W = Ahead->world();
+		for (int32 i = 0; i < N && i < int32(W.bodies().size()); ++i)
+		{
+			const fsim::Body& B = W.body(fsim::BodyId(i));
+			Future[i].At[Slot].Location = ToUE(B.pos);
+			Future[i].At[Slot].Yaw = YawOf(B.facing);
+			Future[i].EndVelocity = ToUE(B.vel);
+			Future[i].bValid = true;
+		}
+	};
+	Take(0);
+	int32 Slot = 0;
+	for (int32 t = 1; t <= AheadTicks; ++t)
+	{
+		if (!Ahead->over()) Step(*Ahead);
+		if (t % 6 == 0) Take(++Slot);
+	}
+}
+
+void FFootballLookAhead::Predict(const fsim::PassPlay& Play, const fsim::Input* Held, int32 NumBodies)
+{
+	const fsim::Input In = Held ? *Held : fsim::Input{};
+	const bool bHuman = Held != nullptr;
+	PredictImpl(Play, [&](fsim::PassPlay& P) { P.step(bHuman ? &In : nullptr); }, NumBodies);
+}
+
+void FFootballLookAhead::Predict(const fsim::KickPlay& Kick, int32 NumBodies)
+{
+	PredictImpl(Kick, [](fsim::KickPlay& K) { K.step(); }, NumBodies);
+}
+
+bool FFootballLookAhead::Trajectory(int32 Body, const FVector& NowLocation, float NowYaw, FTransformTrajectory& Out) const
+{
+	if (Body < 0 || Body >= MaxBodies || !Future[Body].bValid) return false;
+	Out.Samples.Reset();
+	auto Add = [&](float Time, const FVector& Loc, float Yaw) {
+		FTransformTrajectorySample S;
+		S.TimeInSeconds = Time;
+		S.Position = FVector(Loc.X, Loc.Y, NowLocation.Z);
+		S.Facing = FQuat(FRotator(0.f, Yaw, 0.f));
+		Out.Samples.Add(S);
+	};
+	// The past: every 0.1 s back to 1 s (as far as recorded), shifted so the newest matches what's shown now.
+	const int32 Newest = (Head + HistoryTicks - 1) % HistoryTicks;
+	const FVector Shift = Count > 0 ? NowLocation - History[Newest][Body].Location : FVector::ZeroVector;
+	for (int32 k = 10; k >= 1; --k)
+	{
+		const int32 Back = k * 6;
+		if (Back >= Count) continue;
+		const FSample& S = History[(Head + HistoryTicks - 1 - Back) % HistoryTicks][Body];
+		Add(-SampleStep * float(k), S.Location + Shift, S.Yaw);
+	}
+	Add(0.f, NowLocation, NowYaw);
+	// The future: the run-ahead copy, from where the body is shown now; past 0.6 s, its last velocity.
+	const FBodyFuture& F = Future[Body];
+	const FVector Base = NowLocation - F.At[0].Location;
+	constexpr int32 Slots = AheadTicks / 6;
+	for (int32 k = 1; k <= 10; ++k)
+	{
+		if (k <= Slots)
+		{
+			Add(SampleStep * float(k), F.At[k].Location + Base, F.At[k].Yaw);
+		}
+		else
+		{
+			const float Extra = SampleStep * float(k - Slots);
+			Add(SampleStep * float(k), F.At[Slots].Location + Base + F.EndVelocity * Extra, F.At[Slots].Yaw);
+		}
+	}
+	return true;
+}

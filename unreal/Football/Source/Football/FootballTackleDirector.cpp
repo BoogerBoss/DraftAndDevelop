@@ -64,6 +64,10 @@ void AFootballTackleDirector::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
+	// Animation step 3 review: -FootballTacklersLow - every tackler goes low (willingness 10), so the carrier's jukes
+	// are hurdles; -FootballElusive - the carrier avoids contact (seeks contact 10): more jukes.
+	bTacklersLow = FParse::Param(FCommandLine::Get(), TEXT("FootballTacklersLow"));
+	bElusive = FParse::Param(FCommandLine::Get(), TEXT("FootballElusive"));
 
 	FootballField::Spawn(GetWorld(), -10, 45, false);
 	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
@@ -95,6 +99,9 @@ void AFootballTackleDirector::NewRep()
 	fsim::TackleDrillSetup S;
 	S.layout = P.Layout;
 	S.tacklers.assign(size_t(P.Tacklers), fsim::TacklerRatings{});
+	if (bTacklersLow)
+		for (fsim::TacklerRatings& T : S.tacklers) T.willingness = 10;
+	if (bElusive) S.carrier.seeks_contact = 10;
 	S.seed = uint64(Seed) * 1000003ull + uint64(Rep);
 	Drill = MakeUnique<fsim::TackleDrill>(S);
 	NumBodies = 1 + P.Tacklers;
@@ -121,6 +128,7 @@ AFootballTackleDirector::FSnapshot AFootballTackleDirector::Capture() const
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
 	}
+	FootballMoveCue::FillContact(W, Drill->contact().carrier(), false, S.Body, NumBodies); // animation step 3
 	return S;
 }
 
@@ -200,6 +208,7 @@ void AFootballTackleDirector::Tick(float RealDelta)
 	const float Alpha = Drill->over() ? 1.f : float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0));
 	for (int32 i = 0; i < NumBodies; ++i) Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
 	FootballMoveCue::Show(&Drill->contact(), Drill->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
+	FootballMoveCue::Shoves(Drill->world(), Visuals, NumBodies); // animation step 3
 	for (const fsim::Link& L : Drill->world().links())
 	{
 		const int32 Grabber = L.a == 0 ? int32(L.b) : int32(L.a);
