@@ -189,6 +189,20 @@ struct Rules {
     Scalar influence_fouls = Scalar(0.10);
 };
 
+// A coach's tendencies (#95, docs/design/proposals/95-coaching-style.md; rulebook section 28): what he
+// chooses, never how well. 1..20 as management keeps them; 10 = neither end and plays exactly as a
+// coach without them. The head coach's aggression is HeadCoach::aggression (filled with tendency_100).
+struct CoachTendencies {
+    int pass_first = 10;  // Run first (1) <-> pass first (20). Calling the offence: the neutral run share, up to
+                          // ~8 points either way. Calling the defence: 1 built to stop the run (more in the box),
+                          // 20 built to stop the pass (more in coverage)
+    int tempo = 10;       // Huddle and use the clock (1) <-> hurry-up (20): calling the offence, his neutral pace -
+                          // up to 40% of snaps burning the clock (1) or in the hurry-up (20)
+    int patience = 10;    // waits (20) <-> goes now (1): in-game plan changes, read with #97 (nothing yet)
+    int trick_plays = 10; // loves gadgets (20) <-> never (1): read with #47 (nothing yet)
+    int style = 10;       // Player's coach (1) <-> Taskmaster (20): management only (practice, fit, talks)
+};
+
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
 // call sheet. 50 is a league-average coordinator on every dial.
 struct Coordinator {
@@ -202,6 +216,7 @@ struct Coordinator {
     int bracket = 50;    // how readily he doubles the offense's best receiver in man
     int odd_front = 50;  // the odd front (a 3-4 look): 15% of early-down snaps at 50, 0-30% (Rob 2026-11-20)
     int slant = 50;      // how often the line slants: x (slant / 50)
+    CoachTendencies tend; // #95: his run <-> pass lean moves the box when he calls the defence
 };
 
 // The offensive coordinator (Rob 2026-11-20; staff roles, docs/handoffs/sim-integration-notes.md
@@ -209,6 +224,7 @@ struct Coordinator {
 struct OffCoordinator {
     int play_calling = 50; // how sound his calls are: below 50 now and then one that ignores the situation, above 50 good calls
     int consistency = 10, concentration = 10, clutch = 10, resilience = 10; // mind traits (#27), as the coordinator's
+    CoachTendencies tend; // #95: his run <-> pass balance and pace when he calls the offence
 };
 
 // Coaching on game day (Rob 2026-11-20; docs/handoffs/sim-integration-notes.md 3.7; rulebook section
@@ -236,13 +252,15 @@ struct CoachingContext {
 };
 
 // The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
-// aggression shifts preferences (4th downs, 2-point tries, pass rate), game management shifts
-// accuracy (how often a late-game or 4th-down decision is a typical coaching error). 50 = league average.
+// aggression shifts preferences (4th downs, 2-point tries), game management shifts accuracy (how often a
+// late-game or 4th-down decision is a typical coaching error). 50 = league average. The pass rate moved off
+// aggression onto the play-caller's run <-> pass tendency (#95).
 struct HeadCoach {
-    int aggression = 50;
+    int aggression = 50; // 0..100: management fills it from his 1..20 aggression tendency (tendency_100)
     int game_management = 50;
     int play_calling = 50; // he calls the offence (Rob 2026-11-20): below 50 now and then a call that ignores the situation
     int consistency = 10, concentration = 10, clutch = 10, resilience = 10; // mind traits (#27), as the coordinator's
+    CoachTendencies tend; // #95: read when he calls a side
 };
 
 // A special teamer's default ratings (core coverage and return-unit players: backup linebackers,
@@ -605,6 +623,7 @@ struct TeamStats {
     int penalties = 0, penalty_yards = 0, declined = 0, penalty_first_downs = 0;
     std::array<int, kFoulCount> fouls{};
     int off_days = 0, lapses = 0; // consistency: players having an off day this game; lapses on its snaps (both sides of the ball)
+    int hurry_snaps = 0, burn_snaps = 0; // snaps followed by the hurry-up / by burning the clock (any reason; #95)
     int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
     int coach_off = 0, blunders = 0;  // the head coach's off game (points) and his blunders (section 26)
     int good_calls = 0;               // play calls that went at the opponent's weakness or the situation's best (section 28)
@@ -780,6 +799,13 @@ private:
     std::array<std::array<int, kPeople>, 2> dip_snaps_{}, dip_pts_{};
     std::array<std::array<int, 2>, 2> coach_dip_calls_{}, coach_dip_pts_{};
     Pcg32 coach_rng_;                  // the coaches' mind traits (its own stream: the calls don't move)
+    // The play-caller's neutral pace (#95): 1 hurry-up, -1 burning the clock, 0 normal; rolled once a
+    // play (its own stream) and kept for the clock and energy.
+    Pcg32 pace_rng_;
+    long pace_key_ = -1;
+    int pace_now_ = 0;
+    int neutral_pace(int team);
+    const CoachTendencies& caller_tend(int team, bool offense) const;
     int resilience_of(int team, int person) const;
     void resilience_after(const PassReport& rep);
     bool poor_call(int team, bool offense);

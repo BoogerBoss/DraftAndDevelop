@@ -150,7 +150,8 @@ std::string person_name(int p)
 
 Game::Game(const GameSetup& setup)
     : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
-      lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL)
+      lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL),
+      pace_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x9ace5ULL)
 {
     roll_form();
     for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
@@ -870,6 +871,29 @@ int Game::caller_seat(int team, bool offense) const
     const CoachingContext& c = setup_.teams[std::size_t(team)].coaching;
     if (offense) return c.hc_calls_offence ? 0 : 1;
     return c.hc_calls_defence ? 0 : 2;
+}
+
+// The tendencies of whoever calls a side (#95): the head coach's when he takes it.
+const CoachTendencies& Game::caller_tend(int team, bool offense) const
+{
+    const Team& tm = setup_.teams[std::size_t(team)];
+    const int seat = caller_seat(team, offense);
+    return seat == 0 ? tm.hc.tend : seat == 1 ? tm.oc.tend : tm.dc.tend;
+}
+
+// The play-caller's neutral pace (#95, rulebook 28): tempo 10 always normal (no roll); above 10 the
+// hurry-up on 0.4 x (tempo - 10) / 10 of snaps, below 10 burning the clock on 0.4 x (10 - tempo) / 9.
+// Once a play (the clock and energy read the same roll), its own stream.
+int Game::neutral_pace(int team)
+{
+    const int t = std::clamp(caller_tend(team, true).tempo, 1, 20);
+    if (t == 10) return 0;
+    const long key = long(play_count_) * 2 + team;
+    if (key == pace_key_) return pace_now_;
+    pace_key_ = key;
+    const Scalar share = t > 10 ? Scalar(0.4) * Scalar(t - 10) / 10 : Scalar(0.4) * Scalar(10 - t) / 9;
+    pace_now_ = pace_rng_.next_unit() < share ? (t > 10 ? 1 : -1) : 0;
+    return pace_now_;
 }
 
 bool Game::poor_call(int t, bool offense)
@@ -1723,7 +1747,8 @@ PassSetup Game::setup_for_next()
     const bool late = state_.quarter >= 4 && state_.clock < 300;
 
     // Run or pass: the league call table by down, distance, field zone, score and clock
-    // (08-calling-situations.md 12.1-12.2), shifted by the head coach's aggression.
+    // (08-calling-situations.md 12.1-12.2); in neutral situations shifted by the play-caller's run <-> pass
+    // tendency (#95).
     const int dn = state_.down, yl = state_.yardline;
     const bool early = dn <= 2;
     Scalar p_pass = 0.50;
@@ -1734,16 +1759,24 @@ PassSetup Game::setup_for_next()
     if (early && yl >= 80) p_pass = yl >= 95 ? Scalar(0.45) : (yl >= 90 ? Scalar(0.50) : Scalar(0.53));
     const bool second_half = state_.quarter >= 3;
     const bool q4 = state_.quarter >= 4;
+    bool neutral = early;
     if (early) {
+        const Scalar table = p_pass;
         if (q4 && lead <= -9) p_pass = Scalar(0.85);
         else if (late && lead < 0) p_pass = Scalar(0.80);
         if (state_.clock < 120 && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
         if (late && lead >= 1 && lead <= 8) p_pass = Scalar(0.30);            // four-minute offense
         else if (q4 && lead >= 9) p_pass = Scalar(0.35);
-        p_pass += Scalar(0.05) * aggression(o);
+        neutral = p_pass == table;
     }
-    if (second_half && lead >= 17) p_pass -= Scalar(0.10);
-    if (second_half && lead <= -17) p_pass += Scalar(0.12);
+    if (second_half && lead >= 17) p_pass -= Scalar(0.10), neutral = false;
+    if (second_half && lead <= -17) p_pass += Scalar(0.12), neutral = false;
+    // The play-caller's run <-> pass tendency (#95, rulebook 28): neutral situations only (1st and 2nd down,
+    // no score-and-clock override), 0.08 x (t - 10) / 10 above 10 and / 9 below (1: 8 points more runs).
+    if (neutral) {
+        const int pf = std::clamp(caller_tend(o, true).pass_first, 1, 20);
+        if (pf != 10) p_pass += Scalar(0.08) * Scalar(pf - 10) / Scalar(pf > 10 ? 10 : 9);
+    }
     // A poor call (play-calling, section 26): run or pass at even odds, the concept from the whole
     // menu - whatever the down and distance.
     const bool poor_offense = poor_call(o, true);
@@ -1907,7 +1940,12 @@ PassSetup Game::setup_for_next()
         if (ts.rush_att >= 8) threat += Scalar(0.4) * clamp((Scalar(ts.rush_yards) / Scalar(ts.rush_att) - Scalar(4.3)) / 2, Scalar(-1), Scalar(1));
         const bool run_down = (state_.down <= 2 && dist <= 10) || (state_.down >= 3 && dist <= 2);
         const Scalar sit = run_down ? Scalar(1) : (state_.down >= 3 && dist >= 5) ? Scalar(0.3) : Scalar(0.6);
-        const Scalar k = threat * sit * (Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1)));
+        Scalar k = threat * sit * (Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1)));
+        // The defensive play-caller's run <-> pass tendency (#95, rulebook 28): built to stop the run (1)
+        // plays as if the run threat were 0.6 higher (the box safety down more), built to stop the pass
+        // (20) 0.6 lower.
+        const int dpf = std::clamp(caller_tend(d, false).pass_first, 1, 20);
+        if (dpf != 10) k -= Scalar(0.6) * Scalar(dpf - 10) / Scalar(dpf > 10 ? 10 : 9);
         run_k = k;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, max(Scalar(0.2), 1 + Scalar(0.8) * k));
         for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Cover6}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
@@ -2223,7 +2261,12 @@ void Game::apply(const PassReport& rep)
     {
         // Energy: a hurry-up (the same test as the clock's) gives less back between snaps.
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-        const bool hurry = (state_.quarter >= 4 && state_.clock < 300 && lead0 <= 0) || (state_.quarter == 2 && state_.clock < 120);
+        const bool late4 = state_.quarter >= 4 && state_.clock < 300, late2 = state_.quarter == 2 && state_.clock < 120;
+        // (Otherwise the play-caller's neutral pace, #95.)
+        const int pace = late4 || late2 ? 0 : neutral_pace(o);
+        const bool hurry = (late4 && lead0 <= 0) || late2 || pace == 1;
+        if (hurry) ++stats_[std::size_t(o)].hurry_snaps;
+        if ((late4 && lead0 > 0) || pace == -1) ++stats_[std::size_t(o)].burn_snaps;
         count_snaps(rep);
         style_play(rep);
         energy_play(rep, hurry);
@@ -2574,6 +2617,12 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     }
     Scalar runoff = r.huddle_runoff;
     if ((late4 && lead <= 0) || late2) runoff = r.hurry_runoff;
+    else if (!late4) {
+        // The play-caller's neutral pace (#95, rulebook 28): the same roll as the energy's.
+        const int pace = neutral_pace(o);
+        if (pace == 1) runoff = r.hurry_runoff;
+        else if (pace == -1) runoff = r.milk_runoff;
+    }
     // A blunder (section 26): behind late and slow to the line - the clock runs as in a huddle.
     if (runoff == r.hurry_runoff && blunder(o, "slow to the line (a clock blunder)")) runoff = r.huddle_runoff;
     if (late4 && lead > 0) runoff = r.milk_runoff;

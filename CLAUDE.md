@@ -62,7 +62,8 @@ home slot ID (default TE; any `--probe` id, e.g. QBdeep / QBscr / QBaway / QBagg
 splits a 99 tight end's value into catching and blocking), `--ratingeffect N` (#89: one player's rating +20, N
 paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--qbrealism N` (a QB's stat line against real
 ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambler beside it; `docs/tuning-qbrealism.txt`), `--soak N [--soak-games G]` (tendencies: random tendencies for every player, the #74
-soak checks; `docs/tuning-tendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
+soak checks; `docs/tuning-tendencies.txt`), `--coachsoak N` (coach tendencies #95: N games with play-callers' run <-> pass, tempo and aggression rolled
+vs all at 10; `docs/tuning-coachtendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
 matchup: how far the guard is walked back each half second, rulebook 16). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
 `--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,

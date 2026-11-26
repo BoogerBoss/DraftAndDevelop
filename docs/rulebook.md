@@ -1037,8 +1037,9 @@ The read engine's steps per concept are in section 14.
     min) 80%; last 2 min of a half, not leading, 75% (2nd quarter) / 90% (4th); leading by 1-8 in
     the last 5 min (four-minute offense) 30%; leading by 9+ in the 4th 35%. Second half: leading by
     17+ -10 points, trailing by 17+ +12 points.
-  - **Head coach aggression** (`Team::hc`, 0-100, 50 = league average): +5 points of pass rate on
-    early downs at 100, -5 at 0.
+  - **The play-caller's run <-> pass tendency** (#95, section 28; replaced the head coach's aggression
+    here 2026-11-26): in neutral situations only (1st and 2nd down with none of the score-and-clock
+    lines above), +8 points of pass rate at 20 (pass first), -8 at 1 (run first), none at 10.
   - **Concepts by distance** (#34 step 2b; T): 3 or less to go: slant-flat x2, curl-flat, mesh,
     smash x2. 7 or more: four verticals, smash x2, dagger, mesh, curl-flat, outs x2. Otherwise
     slant-flat x2, smash x2, dagger, curl-flat, mesh, outs x2 (four verticals only on long
@@ -2214,7 +2215,8 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
 Data in `Rules` (game.h); decisions in game.cpp. T.
 - **Head coach** (`Team::hc`, 0-100, 50 = league average; R: 08 12.6): *aggression* shifts
-  preferences (4th downs, 2-point tries, pass rate); *game management* shifts accuracy. The league
+  preferences (4th downs, 2-point tries; the pass rate moved to the play-caller's run <-> pass tendency,
+  section 28); *game management* shifts accuracy. The league
   tables below already include an average coach's mistakes, so only a rating below 50 adds errors:
   chance 0.25 x (1 - GM)^1.5 - 0.088 (about 9% at 0, none at 50+). An error picks the conventional
   option (kick instead of going for it; the wrong side of the 2-point chart).
@@ -2254,6 +2256,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   (NFL ~10%, ~48%).
 - **Clock:** 38 s between snaps normally (with the play itself, about 41 s per running-clock
   snap; about 64 scrimmage snaps per team, NFL 60-66), 14 in a hurry-up, 39 when burning clock.
+  Hurry-up: the 4th quarter's last 5 min not ahead, the 2nd quarter's last 2; burning clock: the 4th
+  quarter's last 5 min ahead; otherwise the play-caller's tempo (section 28) picks the pace.
   - Out of bounds stops it only in the last 2 min of the 2nd and the last 5 min of the 4th.
   - Two-minute warning, three timeouts per half, a 10-minute overtime (two timeouts each; both teams get the ball,
     then the next score wins; still tied at its end, a tie).
@@ -2817,7 +2821,7 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   stamina - which it plays as until sent; stamina stays the cost of a play and the capacity). Measured:
   a line at recovery 40 bottoms out at 87 energy in a game, at 99 at 90:
   - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
-    minutes, not ahead; or the 2nd quarter's last 2);
+    minutes, not ahead; or the 2nd quarter's last 2; or the play-caller's tempo, section 28);
   - off the field (every play, the opponent's too): +5; a kick is a play with everyone off (the kick
     units themselves aren't tracked yet);
   - a timeout or the two-minute warning +4; the end of the 1st and 3rd quarter (and before overtime) +6;
@@ -2976,6 +2980,24 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
   holding and DPI) x (1 - 0.10 x edge), the edge from 0.6 x the head coach's influence + 0.4 x that
   side's position coach's. (T: 3.4 penalties a team a game with every influence at 100, 4.0 at 0; at
   0.15 it was 3.1 and 4.3 - more than "slightly".) Loafing and freelancing are played since #89 I (section 36) from odds management sends; until it does, influence touches only penalties.
+- **Coach tendencies** (#95, Part S, 2026-11-26; `CoachTendencies tend` on `hc`, `oc`, `dc`; 1..20 as
+  management keeps them, 10 = neither end and exactly as before). What a coach chooses, never how well.
+  The side's play-caller's count (the head coach's when he takes the side). Placeholders until tuned.
+  - **Aggression:** the head coach's `aggression` (0..100) is his aggression tendency through
+    `tendency_100` (1 -> 0, 10 -> 50, 20 -> 100): 4th downs, 2-point tries, fakes (section 19). It no
+    longer moves the pass rate.
+  - **Run <-> pass** (`pass_first`, 1 run first, 20 pass first). Calling the offence: in neutral
+    situations (1st and 2nd down, no score-and-clock override, section 13) the pass rate moves
+    0.08 x (t - 10) / 10 above 10 and / 9 below: up to 8 points either way. Calling the defence: built
+    to stop the run (1) weighs the run threat 0.6 higher (the box safety comes down more: single-high
+    calls x(1 + 0.8 k), two-high x(1 - 0.5 k), Sky over Cloud), built to stop the pass (20) 0.6 lower.
+  - **Tempo** (1 huddle and use the clock, 20 hurry-up). Calling the offence, outside the late-game paces
+    (section 19: the two-minute drill and protecting a lead still decide), each snap's pace: above 10 the
+    hurry-up (14 s, less energy back) on 0.4 x (t - 10) / 10 of snaps, below 10 burning the clock (39 s)
+    on 0.4 x (10 - t) / 9. One roll a play on its own random stream, so a tempo of 10 rolls nothing.
+  - **Patience** and **trick plays** are accepted and read nothing yet (in-game plan changes with #97;
+    gadgets with #47). **Coaching style** is management's (practice, fit, team talks).
+  - Measured: (T; `tune --coachsoak 400`, `docs/tuning-coachtendencies.txt`: 400 games with each team's run <-> pass, tempo, aggression and defensive lean rolled about 1 in 6 at each end, against the same seeds all at 10) - neutral run share 50% / 44% / 38% for run-first (1-5) / middle / pass-first (16-20) callers; hurry-up share of snaps 15% / 19% / 35% and burning the clock 25% / 7% / 4% by tempo; 4th-down go rate 16% / 21% / 23% by aggression; the box 5.58 / 5.53 / 5.49 by the defensive lean. League neutral run share and 4th-down go rate unchanged (43.7% -> 43.6%, 20.0% -> 20.2%), but snaps +2.6 and points +1.0 a team a game: the hurry-up end saves 24 s a snap, the burn end costs 1 s (39 against 38), so a spread league plays faster than an all-10 one. Rob accepted that (2026-11-26): real hurry-up teams run more snaps and score more. All at 10: 200 AI games identical to before.
 - **Shared duties** (management): up to three coaches on a duty; the sim gets their average.
 - **Measured** (T; 400 games, the home team's whole staff - play calling, game management, plans,
   situational, influence - at one value, the away team's at 50): staff 100: home wins 55.8%, margin
