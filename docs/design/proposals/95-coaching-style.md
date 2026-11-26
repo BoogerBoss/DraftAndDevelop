@@ -1,8 +1,8 @@
 # #95 Coach tendencies (with the coaching style slider) — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26, **rewritten the same day**; Run ↔ pass, Tempo, Trick plays and in-game patience added by Rob: Rob combined #95 with the full
+_Status: **approved 2026-11-26** (written 2026-11-26, **rewritten the same day**; Run ↔ pass, Tempo, Trick plays and in-game patience added by Rob: Rob combined #95 with the full
 coach tendencies that #4 deferred on 2026-11-19, and asked that coaches use **the players' Aggression tendency**, not a
-new one). Group 8. Not current until approved. Every number is a placeholder to tune._
+new one). Group 8. Every number is a placeholder to tune._
 
 ## What exists today
 - **Players' tendencies** (#74, approved): 1–20, 10 = neither end; choices, not quality; seeded as odds from
@@ -107,5 +107,26 @@ Aggression tendency** (same name and words, no change in what it does). Rob's ca
 | Coaches at each end of each tendency (≤ 5, ≥ 16) | about 1 in 6 each |
 | Players' average aggression after 10 seasons | no drift to an end (coaches pull both ways) |
 
-## Questions for Rob
-See the condensed list sent 2026-11-26.
+### T7. Players carry the coach tendencies asleep (Rob 2026-11-26)
+- **Everyone has every tendency** on the person layer. A player has Run ↔ pass, Tempo, Trick plays and Coaching style
+  from the start, seeded from personality; nothing reads them while he plays, and they stay hidden.
+- **Each season they drift toward his coaches** (±1 a season at most, scaled by his coachability): Run ↔ pass and Tempo
+  toward his side's coordinator; Trick plays toward the play-caller and head coach; Coaching style toward his head
+  coach and position coach.
+- **When he becomes a coach they wake up** with his career in them; Why? names the source ("Demanding: 7 seasons under
+  a Taskmaster head coach"). A coach's player-only tendencies stay frozen.
+
+### T8. A retired player's position-group sliders read his whole career (Rob 2026-11-26; extends #13)
+- **Every group he played** counts as his own group (slider 14–18), not just his last position: a safety who spent
+  three years at corner, a converted tight end (TE and OL).
+- **Seasons played** set where in 14–18 he starts: a 12-year veteran near 18, a 3-year backup near 14.
+- Nearby groups 8–12, Teaching 5–10 and the rest of #13's retired-player row are unchanged; the group-slider formula
+  (00 §6) still keeps his weakest group at about a third or more of his Teaching.
+
+## Rob's answers (2026-11-26)
+- **Approved**, Q1–8 (Rob: "Yes approve questions 1 and 8", read as 1 through 8): the six coach tendencies (Aggression and
+  Patience shared with players; Run ↔ pass, Tempo, Trick plays, Coaching style coach-only) replacing the Aggressive,
+  Conservative, Taskmaster and Player's coach traits; seeding and drift as players'; players drift toward their
+  coach's value of shared tendencies; name and word on screen with the ends by job in More info; hiring fit; **GMs'
+  aggressive ↔ cautious scale is the same Aggression tendency**; T7 sleeping coach tendencies; T8 positions played.
+- Added by Rob during review: Run ↔ pass, Tempo, Trick plays, in-game patience.

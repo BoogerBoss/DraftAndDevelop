@@ -267,8 +267,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   **Knowledge barely fades; teaching fades slightly more; Organisation slips with age.** Play-calling and game
   preparation can fall behind the game at any age unless **learning** keeps him current. Learning also raises growth
   and slows decline. Influence can rise or fall by personality. Retirement from age, burnout, health or success.
-- **Coach traits (04 T1):** 1–2 each: QB whisperer, Technician, Teacher, Motivator, Taskmaster, Player's coach, Scheme
-  guru, Evaluator, Aggressive, Conservative, Innovator, Recruiter.
+- **Coach traits (04 T1):** 1–2 each: QB whisperer, Technician, Teacher, Motivator, Scheme guru, Evaluator, Innovator,
+  Recruiter. (Taskmaster, Player's coach, Aggressive and Conservative became coach tendencies, #95, 2026-11-26.)
 - **Schemes (04 A2):** every coach prefers an offensive and a defensive scheme (hidden until scouted). **Only the
   play-callers' schemes run.** The coach page shows both preferred schemes and includes Organisation and
   Conditioning (Rob 2026-11-18).
@@ -1417,9 +1417,18 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     read and its fog, how players react, and whether any team can shade it. Starts from Rob's "there are no injury
     report lies": #53 is dropped and the built bending (about 1 in 10 shown one step better, AI teams only, a
     "caught" mark) is on hold, not yet removed (queue item 24 waits for this).
-95. **Coaching style slider** (Rob 2026-11-24, from #13): the 1–20 Taskmaster ↔ Player's coach style that #87 left to
-    #35, on every coach, read by coach fit (a player's coaching-style preference against his head coach's style) and
-    shown as words. With #35 (group 10b) or group 8.
+95. **Coach tendencies** (was "Coaching style slider"; Rob 2026-11-24, from #13; **approved 2026-11-26**,
+    proposals/95-coaching-style.md, combined with the coach tendencies #4 deferred).
+    - **Six coach tendencies, 1–20 like players':** **Aggression** and **Patience** (the players' own tendencies; patience
+      also sets how quickly he changes a failing game plan) · **Run ↔ pass** · **Tempo** · **Trick plays** (read once
+      #47 adds them) · **Coaching style** (Player's coach ↔ Taskmaster). They replace the Aggressive, Conservative,
+      Taskmaster and Player's coach traits.
+    - Seeded from personality and scheme as odds; drift ±1 a season at most. Players drift toward their coach's value
+      of a shared tendency. On screen: name and word, the ends by job in More info; hiring shows room fit.
+    - **GMs' aggressive ↔ cautious scale (#44) is the same Aggression tendency.**
+    - **Everyone has every tendency:** players carry the coach-only ones asleep, drifting toward their coaches, and
+      wake them on becoming a coach. A retired player's own position groups are **every group he played**, set by
+      seasons played (extends #13).
 96. **Assistant coaches' own ambitions** (**folded into #16's refresh 2026-11-25**, R9) (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
     next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
     when he's passed over, and how it shows on his page. Group 8, with #16.

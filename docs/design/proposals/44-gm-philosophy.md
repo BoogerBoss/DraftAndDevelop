@@ -37,7 +37,7 @@ Each scale is seeded from his traits and career, then a smaller random part (pla
 | Win now ↔ Rebuild | age (older GMs lean win now), competitiveness, his career stage (a first-time GM leans patient) |
 | Analytics ↔ Old school | career background (analytics / cap side vs scouting / coaching side), age, coachability (openness) |
 | Ruthless ↔ Loyal | loyalty (inverse), ego |
-| Aggressive ↔ Cautious | competitiveness, resilience, financial ambition |
+| Aggressive ↔ Cautious (**= the person's Aggression tendency**, #95, 2026-11-26: same name and words, nothing it does changes) | competitiveness, resilience, financial ambition |
 | Trades picks ↔ Builds through the draft | background (ex-scouts build through the draft), patience (resilience) |
 | Spends in FA ↔ Thrifty | background (cap people thrifty), the owner's spending (#15) as a pull over time |
 | Trades up ↔ Trades down | aggressive, analytics (analytics GMs trade down) |
