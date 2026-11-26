@@ -1,7 +1,54 @@
 # #29 Sponsors — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 9 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-26**). Group 9 of the implementation
+order. Not current until approved. The Refresh overrides the older sections where they differ. Every number is a
+placeholder to tune._
+
+## Refresh (2026-11-26)
+**Approved since 2026-11-18 that this builds on:** #13 staff loop, #15 owner model, #22 practice, #24 wording, #41
+approval groups, #63 rumours, #66 dropped (you decide unless you delegate), #87 room measures, #95 coach tendencies.
+
+**P1. Already settled** (old questions drop):
+- **Q10 the offer label:** #24 agreed (Fans like it · Mixed · Fans won't like it for an offer; the fans' standing uses
+  #24's attitude ladder as one "Fans" value).
+- **Q8 stage 7:** the stages became the implementation groups; this is group 9 (after #49 budget, which sponsors' money
+  feeds).
+- **The 09 "Hidden when Off" line:** 00 wins, the Business section shows greyed out.
+
+**P2. The owner (#15, approved).** "Conduct and culture" is now **Culture**. A pride owner selling the city's name
+costs standing in **Culture**; a profit owner counts the money in **Money**. Winning outweighs everything (#15), so a
+naming deal is a small nudge, never a firing matter. His money limits went to #49; sponsor income is revenue there.
+
+**P3. Morale, not mood** (#13 S1). Appearances add a short **morale** reason by the player's media trait (+ for high,
+− for low), as §4 says. No tie with you is touched.
+
+**P4. Odds, not rules** (Rob's rule). §6's counter: "a second push loses it" becomes **odds**: each counter has a chance
+to succeed (his fit with you, the director's negotiation) and a chance the sponsor walks; a second counter has lower
+odds and a higher walk chance.
+
+**P5. Drop the "Rainmaker" trait** (§7). The director's existing ratings already set offers (relationships), value
+(negotiation) and scheduling (organisation); #35 owns any new traits. Simpler, and no new trait.
+
+**P6. Rumours and news** (#63, #55): sponsor exits and scandals are public news; a sponsor thinking of leaving reaches
+you only through real sources.
+
+**P7. Delegation** (#66's rule): you decide everything unless you hand sponsors to the marketing director, which is the
+**default** (08 I2), with "keep our local stadium name" on.
+
+**P8. Still open:** #17 cap changes isn't approved, so old Q11 stays as a rule to apply if #17 lands as drafted.
+
+### Questions (refreshed; these replace the old list at the end)
+1. **Slots:** stadium naming, training-centre naming, a jersey patch (a league rule, on by default) and up to 8
+   category partners? _Recommend yes._
+2. **Obligations cost team time** (in season the third practice slot on allowed days, in the offseason a programme
+   slot; never the day off), coach appearances cost workload, and hospitality seats cost suite revenue? _Recommend yes._
+3. **No owner veto** on selling a local stadium name: his stance shows as a word, and he reacts through Culture (pride)
+   or Money (profit)? _Recommend yes._
+4. **A lore pass:** a local fallback name for each of the 10 sponsor-named stadiums, and a new name for "Brazos
+   Petroleum" (an exact real-name clash)? _Recommend yes._
+5. **Business layer Off:** deals freeze (money in the fixed budget, no obligations, no renames)? _Recommend yes._
+6. **Casino and gaming** as the main family-fan negative category, and no tobacco or similar? _Recommend yes._
+7. **Counters by odds** (P4) and **no Rainmaker trait** (P5)? _Recommend yes._
 
 ## What exists today
 
@@ -284,7 +331,7 @@ Each offer lists its obligations. More obligations mean more money.
 - Export (business file: deals, offers, names by season) and soak (checks above).
 - **Stage:** keep 06's version-1 scope: sponsors at **stage 7** after the stage-6 business core.
 
-## Questions for Rob
+## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)
 1. **Slots:** stadium naming, training-centre naming, a jersey patch and up to 8 category partners, with the jersey
    patch as a league rule (on by default)? _Recommend yes; the patch is a big slot, and a rule lets a Classic league
    switch it off._
