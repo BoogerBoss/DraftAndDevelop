@@ -1,6 +1,6 @@
 # #29 Sponsors — proposal
 
-_Status: **folded into #49 Budget and club finance** (Rob 2026-11-26: "I don't think this should be its own
+_Status: **replaced** by #49 B7, one sponsor choice a season (Rob 2026-11-26: "less overly complex"). Kept as a record only. Earlier: **folded into #49 Budget and club finance** (Rob 2026-11-26: "I don't think this should be its own
 section"). Kept as the starting point for #49's sponsor part; its open questions are answered there. Written
 2026-11-18, refreshed 2026-11-26. Group 9 of the implementation
 order. Not current until approved. The Refresh overrides the older sections where they differ. Every number is a

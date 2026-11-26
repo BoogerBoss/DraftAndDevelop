@@ -41,11 +41,12 @@ areas; growth with success is only indirect (last season's revenue).
 | Area | What it pays |
 |---|---|
 | **Players** | Cash paid to players this league year: salaries, **signing bonuses** (all up front), roster and option bonuses, guarantees that fall due, the practice squad, dead money paid |
-| **Staff** | Every football person's salary: coaches, scouts, doctors and trainers, analysts, front-office assistants; clinics (#13); buyouts of fired staff |
+| **Staff** | Every hired person's salary: coaches, scouts, doctors and trainers, analysts, front-office assistants, **and the business staff** (president of business operations, marketing director, PR director); clinics (#13); buyouts of fired staff |
 | **Facilities** | Projects (paid over the build, not at once) and upkeep (#78) |
 
-- **Operations and business costs** (travel, equipment, supplies, scouting trips, marketing, business staff pay) are
-  **the owner's, out of sight** (Rob 2026-11-26). They come off before your budget and you never manage them. The
+- **Operations and business running costs** (travel, equipment, supplies, scouting trips, marketing campaigns) are
+  **the owner's, out of sight** (Rob 2026-11-26: "I don't want to be doing accounting"). They come off before your
+  budget and you never manage them. **People are in:** every hire, business staff included, is paid from Staff. The
   business layer's revenue levers (tickets, suites, merchandise) still run as 06 says.
 - **Scouts:** a **hard cap on the number of scouting personnel** (Rob 2026-11-26; specifics TBD, today's 6 college + 2
   pro is the placeholder). Their pay comes from Staff.
@@ -112,9 +113,56 @@ At the year's end, free money **goes back to the owner** (Rob 2026-11-26):
 his OK by odds; the cash floor raises it. It now sits inside the Players area: a deal must fit both the free money and
 his line.
 
-### B7. Sponsors (#29 folded in)
-Sponsor money is revenue, so it grows next year's total. **Rob said no to taking #29's seven recommendations as a block
-(2026-11-26)**: the sponsor design is open; see Rob's answers.
+### B7. Sponsors: one choice a season (Rob 2026-11-26; replaces #29)
+**The choice.** Right after the owner's budget letter (and before free agency), the **marketing director** brings
+**three one-year sponsor offers**; you take one. Each offer names the area it pays into and has one upside and one
+downside. Turning all three down is allowed (rarely sensible, since one offer is always safe).
+- **Always:** **two offers with a real cost** (varying in size and kind) and **one safe offer** (small, no downside).
+- **One year only:** no slots, renewals, counters, obligations calendar, jersey patch or naming rights. The same
+  kind of offer can come back next year. Each sponsor has a generated fictional name for flavour; no real brands.
+- **The marketing director** is a hired employee, paid from Staff. His quality scales the offers **and** the truth of
+  his read on the risk: a great director brings bigger upsides and smaller downsides and calls the odds right; a weak
+  one brings smaller deals and may call a big risk "small" (the fog).
+- **Opportunity cost is the cost:** a conditional offer you can't use just pays nothing; there's no other penalty.
+- **Discounts are fixed amounts**, never an open percentage of any project.
+- **Fan hits** land on the fan type that fits the sponsor, by odds, and come back over about 3 seasons. Sizes are
+  examples to test against the economy (e.g. 15 % of corporate fans, or 5 % of core).
+- **Who decides:** you, unless you delegate it to the marketing director. **AI teams** pick by their owner's and GM's
+  leanings. **Business layer Off:** the choice still happens (it's budget money).
+
+**The pool: 21 offer types** (placeholders; each uses only systems that already exist).
+
+_Safe (one is always offered):_
+| # | Upside | Downside |
+|---|---|---|
+| S1 | +$1M to each of Players, Staff, Facilities | none |
+| S2 | +$3M to one area of your choice | none |
+| S3 | +$2M Players, +$1M Staff | none |
+
+_With a cost (two are drawn):_
+| # | Upside | Downside |
+|---|---|---|
+| C1 | A fixed discount (up to ~$10M) on one facility project started this year | Only if Facilities is set to at least ~110 % of its base this year |
+| C2 | +$15M Players | Controversial brand: odds of losing corporate or family fans |
+| C3 | +$8M Staff | Player appearances: a morale hit for low-media-trait players |
+| C4 | +$8M Players | Coach appearances add workload to the head coach and coordinators |
+| C5 | +$10M Facilities | That money and Facilities' base are locked: nothing moves out of Facilities this year |
+| C6 | +$12M to any area now | −$8M from next year's budget |
+| C7 | Merchandise revenue up (next year's budget) | Higher jersey prices: casual-fan satisfaction down |
+| C8 | Ticket revenue up (next year's budget) | Family-fan satisfaction down |
+| C9 | +$8M Staff | An offseason programme slot goes to the sponsor's events |
+| C10 | +$10M Facilities | Training camp away at the sponsor's site: camp quality down that year |
+| C11 | Suite revenue up (next year's budget) | Hardcore fans grumble: home atmosphere down a little |
+| C12 | +$10M Players | A pride owner dislikes it (Culture, small) |
+| C13 | +$20M Players next year, **only if you make the playoffs** | Nothing if you don't |
+| C14 | +$1.5M into next year's budget per win | Little if the season goes badly |
+| C15 | +$10M Staff | Media duties: odds of a media-approval dip if the team struggles |
+| C16 | +$18M to any area | Speculative firm: odds it folds mid-season and pays only half |
+| C17 | +$10M Players | Alcohol brand: odds of losing family fans |
+| C18 | Family and core fans grow | Small money (+$2M one area) and one offseason programme slot for community events |
+
+**What #29 loses:** slots, the jersey patch, obligations in practice time beyond single offers, counters, deal lengths,
+mid-deal exits, stadium naming rights and the sponsor company system beyond a name. Stadium names stay fixed (lore).
 
 ### B8. Business layer
 - **Full:** you run revenue levers and the budget. **Delegate:** the president of business operations runs the levers;
@@ -189,6 +237,9 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
 5. **Unspent money:** back to the owner; he keeps a share by personality and performance, which helps your Money
    standing; the rest goes into next year's budget. To be tested (hoarding check added).
 6. **Yes:** Off keeps the areas and moves, with a simple success rule.
-7. **No:** #29's seven recommendations are not accepted as a block. _Open: which to change._
+7. **No:** #29 replaced by **one choice a season** (B7): the marketing director brings three one-year offers after the
+   budget letter (two with a cost, one safe), from a pool of 21; his quality scales the offers and his read of the
+   risk; opportunity cost only; fixed discounts; fan hits by odds on the fitting type, back over ~3 seasons (economics
+   to test); no naming rights; the marketing director is a hired employee paid from Staff; turning all down allowed.
 8. **Yes, depending on owner.**
 - **Backlog:** owner budget news is in (#103). **No budget presets.**
