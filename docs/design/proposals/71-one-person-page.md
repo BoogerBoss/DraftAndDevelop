@@ -37,7 +37,7 @@ the same width wherever it opens. One header, then tab pills: **four shared tabs
 | **Identity** | Name, photo, age, team (or "Free agent", "Unemployed", "Retired") | Number and position (players) |
 | **Role line** | His job title | Best role and archetype (players); preferred schemes (coaches); agency (agents) |
 | **Personality label** | One #24 word pair (e.g. "Very patient · Driven"), fogged | |
-| **Your tie** | His tie with you in #5's tie words (approved: Hostile · Wary · Neutral · Good · Close; Rob 2026-11-26 asked for "Poor" in place of "Cool" in the draft's list, so which #5 word becomes Poor is pending his confirmation), "None" if you've never dealt | |
+| **Your tie** | His tie with you in #5's tie words: Hostile · Wary · Neutral · Good · Close (Rob 2026-11-26), "None" if you've never dealt | |
 | **Grade line** | | Overall and potential (players, fogged); verdict word (staff); reputation word (GMs, you) |
 | **Contract line** | | Cap hit and years (players); salary and years (staff, GMs, you); "Owner since 2019" (owners) |
 | **Flags** | Alerts that apply | Injury, unrest, expiring, hot candidate, open to interviews, burnout risk, on the hot seat (only via a leak, #63) |
@@ -89,5 +89,5 @@ No change. The page reads only.
 ## Rob's answers (2026-11-26)
 - **Approved:** one page for everyone (shared header, four shared tabs, job tabs); your tie in every header; changing
   jobs folds old job tabs into Career and history, retired people keep their page; a quick card for every person.
-- **Tie words:** "change cool to poor" (pending: aligning with #5's Hostile · Wary · Neutral · Good · Close).
+- **Tie words:** #5's, unchanged: Hostile · Wary · Neutral · Good · Close (Rob 2026-11-26; the draft's "Cool" list is dropped).
 - **Backlog:** #101 follow anyone and #102 compare staff added.
