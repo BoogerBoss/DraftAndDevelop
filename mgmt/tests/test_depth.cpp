@@ -7,6 +7,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/promises.h"
 
 using namespace fmgmt;
 
@@ -96,7 +97,7 @@ TEST_CASE("depth: every slot of every package is filled with healthy players who
     }
 }
 
-TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised starter breaks the promise")
+TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised starter asks first and counts against the promise")
 {
     Franchise f(DataDir(), {"stage4-8", 31});
     World& w = f.w();
@@ -112,10 +113,11 @@ TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised sta
     CHECK_FALSE(set_depth_override(w, team, "base_off", "QB", lt).empty());
     CHECK_FALSE(set_depth_override(w, team, "base_off", "XX", qb1).empty());
     CHECK(clear_depth_override(w, team, "base_off", "QB").empty());
-    // promise a weak backup a start; the staff honour it; benching him costs credibility
+    // promise a weak backup a start (#7: a promise, not a tag); the staff honour it
     const std::string backup = w.teams.at(team).depth.chart.at("base_off").at("WR1")[2];
-    for (Player* p : w.on_team(team, Status::Roster)) set_tag(w, team, p->id, "");
-    CHECK(set_tag(w, team, backup, "day1_starter").empty());
+    PromiseSpec ps;
+    ps.commitment = "start";
+    CHECK(make_promise(w, team, backup, ps).empty());
     build_depth_chart(w, team);
     bool starts = false;
     for (const auto& [slot, ids] : w.teams.at(team).depth.chart.at("base_off")) starts = starts || ids.front() == backup;
@@ -124,10 +126,11 @@ TEST_CASE("depth: overrides stick, bad ones are refused, benching a promised sta
     for (const auto& [slot, ids] : w.teams.at(team).depth.chart.at("base_off"))
         if (ids.front() == backup) hisSlot = slot;
     const std::string other = w.teams.at(team).depth.chart.at("base_off").at(hisSlot)[1];
+    CHECK_FALSE(promise_warning(w, team, backup).empty()); // the line the screen asks with first
     const int before = w.teams.at(team).brokenPromises;
     CHECK(set_depth_override(w, team, "base_off", hisSlot, other).empty());
-    CHECK(w.teams.at(team).brokenPromises > before);
-    CHECK(std::any_of(w.log.begin(), w.log.end(), [&](const Transaction& t) { return t.kind == "tag_broken" && t.playerId == backup; }));
+    CHECK(w.teams.at(team).brokenPromises == before); // #7 R4: one benching isn't a break; the window judges it
+    CHECK(std::any_of(w.log.begin(), w.log.end(), [&](const Transaction& t) { return t.kind == "promise_benched" && t.playerId == backup; }));
 }
 
 TEST_CASE("depth: better coordinators rank their players closer to the truth")
@@ -195,4 +198,34 @@ TEST_CASE("tags: always public, limited, and other teams react to them")
     for (const auto& t : w.L.teams)
         if (t.id != team) { other = t.id; break; }
     CHECK_FALSE(set_tag(w, other, roster[2]->id, "cornerstone").empty());
+}
+
+TEST_CASE("depth: with the defensive line hurt, edge rushers fill the line's slots rather than leaving them empty (#81 soak)")
+{
+    Franchise f(DataDir(), {"stage4-8", 2027});
+    World& w = f.w();
+    f.run_until(w.year.weekGames[0]);
+    const std::string team = w.L.teams[0].id;
+    int healthy = 0;
+    for (Player* p : w.on_team(team, Status::Roster)) {
+        if (p->group != "DL") continue;
+        if (healthy < 2 && !w.injured(*p)) { ++healthy; continue; }
+        PlayerFile& fl = w.file(p->id);
+        fl.injuryGames = 2; // hurt, not long enough for IR
+        fl.injuryLo = 1;
+        fl.injuryHi = 3;
+    }
+    for (Player* p : w.on_team(team, Status::PracticeSquad)) w.file(p->id).elevated = false;
+    build_depth_chart(w, team);
+    int fromEdge = 0;
+    for (const auto& pk : team_packages(w, team)) {
+        if (pk.side != "defence") continue;
+        for (const auto& sl : pk.slots) {
+            const auto& list = w.teams.at(team).depth.chart.at(pk.id).at(sl.id);
+            INFO(pk.id << " " << sl.id << " (" << sl.role << ")");
+            REQUIRE_FALSE(list.empty());
+            fromEdge += (sl.role == "NT" || sl.role == "DT" || sl.role == "LDE" || sl.role == "RDE") && w.player(list.front())->group == "Edge";
+        }
+    }
+    CHECK(fromEdge > 0);
 }

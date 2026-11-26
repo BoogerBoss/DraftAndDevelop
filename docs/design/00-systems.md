@@ -929,19 +929,41 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     morale; coach promises on #7; requests on the shared cards with Talk; odds not limits; contact with other clubs'
     coaches once the regular season ends (he joins when his team is done); offsets on; staff pay off the cap; promotion
     requests as an FYI; staff-hire picks after 3 continuous seasons.
-14. **Analytics system** (merged with #52, Rob 2026-11-20): analytics staff, in-game advice, win probability, an
-    advanced-stats catalogue, now a full player and team **data hub** with Stats and Advanced areas and tidbits in the
-    weekly opponent and practice reports (proposal 14, draft 2026-11-24), plus #52's scope: one definition of the AI GM's analytics ↔ old school
-    scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.
+14. **Analytics system** (merged with #52, Rob 2026-11-20; **approved 2026-11-25**, proposals/14-analytics-department.md):
+    - **Staff:** one director of analytics. His quality is his fit × the film and analytics facility.
+    - **Game-day advice:** from the director only. The odds are always exact, and you can turn it on or off.
+    - **No standing order to the head coach:** in simmed games he makes his own calls.
+    - **Public numbers:** win probability and EPA for everyone.
+    - **The data hub:** Stats and Advanced areas with percentile bars, plus tidbits in the weekly opponent and practice
+      reports. The director's quality sets only how insightful the tidbits are. WAR's range is fixed.
+    - **No director:** no advice and no tidbits.
+    - **The GM's analytics scale:** #44's existing analytics ↔ old school scale, with everything it does in one list.
+      AI GMs value players through it.
 15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
     optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
     **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
     how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
     the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
+    **Refreshed 2026-11-25** (proposals/15-owner-model.md Refresh O1-O8; 8 questions open): the money limits are
+    designed as O4 (a comfort line on guaranteed money, over it needs his OK by odds).
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
-    with them, plus how much you know of another GM's philosophy (#43).
+    with them, plus how much you know of another GM's philosophy (#43). **Approved 2026-11-25** (proposals/16-your-career.md,
+    Refresh R1-R14 and Rob's answers). #67 front-office trees, #77 Executive of the Year and #96 assistants' ambitions
+    are folded in.
+    - **Your career:** being fired continues the save, with an unemployed phase and a job market (interviews, offers
+      with goals from your answers). There's a guarantee: an interview every cycle, and an offer after two.
+    - **Your contract:** a salary from the club budget (you may take at most 10 % less than your price).
+    - **Firing:** always a warning first, and the owner review the day after each club's last game.
+    - **Hiring:** no mid-season hires for the head-of-football seat (coaches can be replaced any time), and no
+      compensation.
+    - **Inherited promises** stand, and breaking one costs half in your first season.
+    - **People:** owners remember; the résumé has Deals, decision-review and Awards lines.
+    - **Front-office trees:** a mentor after 3 seasons, and hiring from a tree.
+    - **Assistant coaches' ambitions:** a coach with a good tie brings you his offer and you can counter (odds); a
+      promotion nearly always wins.
+    - **Owner-side rules** settle with #15.
 
 **League over time** (design 17 and 18 together)
 17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
@@ -1199,7 +1221,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 66. **Roster control: head coach vs GM** (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
     it to the head coach), how disagreements play out, what a power coach demands when hired, and how it sits with
     your own role and delegation.
-67. **Front-office trees** (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
+67. **Front-office trees** (**folded into #16's refresh 2026-11-25**, R8) (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
     trees: who came from whose front office, philosophy passed down, hiring from a tree.
 
 68. **Career backgrounds for everyone** (Rob 2026-11-21, from #44): every person gets a background that seeds traits,
@@ -1254,7 +1276,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     draft night; each pick re-graded after three seasons by what he became against his slot (#72's measured value);
     feeds GM deal records (#72's Deals tab), the job market (#16) and #69's valuation review.
 
-77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
+77. **Front-office awards** (**folded into #16's refresh 2026-11-25**, R7) (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
 
 78. **Facilities: full scoping** (Rob 2026-11-22; expanded the same day). Today (§14, 06 U5) five types at levels 1–5
@@ -1374,7 +1396,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 95. **Coaching style slider** (Rob 2026-11-24, from #13): the 1–20 Taskmaster ↔ Player's coach style that #87 left to
     #35, on every coach, read by coach fit (a player's coaching-style preference against his head coach's style) and
     shown as words. With #35 (group 10b) or group 8.
-96. **Assistant coaches' own ambitions** (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
+96. **Assistant coaches' own ambitions** (**folded into #16's refresh 2026-11-25**, R9) (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
     next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
     when he's passed over, and how it shows on his page. Group 8, with #16.
 97. **In-game coach and play-calling intelligence and tendencies** (Rob 2026-11-24, from #14): how play-callers think
@@ -1390,6 +1412,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     players picking up the opponent's habits during a game. Read from existing ratings (#89's ratings review: anticipation, play
     recognition, pre-snap, scheme knowledge #3) and builds on what the sim already logs (Mike ID and slide errors, disguised
     shells, the QB fooled before the snap, run checks). Mostly sim (the 3d session), with #34's QB realism.
+99. **A "just hired" start** (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
+    interviewing for openings through #16's job market (interviews, offers, goals from your answers), instead of
+    starting in the seat. A setup option beside the usual start (09 7b's later option).
+100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
+    summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
+    coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

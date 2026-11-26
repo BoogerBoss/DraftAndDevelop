@@ -8,6 +8,7 @@
 #include "footballmgmt/agents.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/roster.h"
 #include "footballmgmt/negotiation.h"
 
 using namespace fmgmt;
@@ -69,7 +70,7 @@ TEST_CASE("#42 A2 relationships are per GM, move both ways, fade a third a seaso
     CHECK(after < start - 30);
     agent_event(w, p->id, team, "deal_done");
     CHECK(agent_relation_score(w, a->id, gm) > after);
-    CHECK(w.agentRelations.at(a->id + "|" + gm).reasons.size() == 3);
+    CHECK(w.ties.at(a->id + "|" + gm).reasons.size() == 3);
     // fades toward neutral
     const double before = agent_relation_score(w, a->id, gm);
     agents_season_end(w);
@@ -94,7 +95,7 @@ TEST_CASE("#42 A3 the opening ask reads the relationship: Close lower, Hostile h
     REQUIRE(p);
     const Agent* a = agent_for(w, p->id);
     const std::string gm = gm_of(w, team);
-    AgentRelation& rel = w.agentRelations[a->id + "|" + gm];
+    AgentRelation& rel = w.ties[a->id + "|" + gm];
     rel.seeded = true;
     rel.score = 90;
     const Money close = opening_ask(w, team, p->id);
@@ -134,7 +135,7 @@ TEST_CASE("#42 A4 steering and honesty: a Close agent nudges his client, an hone
     const std::string team = w.L.teams[0].id;
     const Player* p = w.on_team(team, Status::Roster).front();
     const Agent* a = agent_for(w, p->id);
-    AgentRelation& rel = w.agentRelations[a->id + "|" + gm_of(w, team)];
+    AgentRelation& rel = w.ties[a->id + "|" + gm_of(w, team)];
     rel.seeded = true;
     rel.score = 90;
     CHECK(agent_steer(w, p->id, team) > 0);
@@ -159,6 +160,14 @@ TEST_CASE("#42 A7 fog: a team learns an agent through dealings; a franchise seas
     CHECK_FALSE(agent_known(w, aid, team));
     for (int i = 0; i < 3; ++i) agent_event(w, p->id, team, "fair_offer");
     CHECK(agent_known(w, aid, team));
+    // (a generated league's first year can have nobody unsigned: put two good vested veterans on the market)
+    for (int k = 1; k <= 2; ++k) {
+        const std::string other = w.L.teams[static_cast<std::size_t>(k)].id;
+        const Player* best = nullptr;
+        for (const Player* q : w.on_team(other, Status::Roster))
+            if (w.files.at(q->id).accrued >= w.rules.roster.vestedVeteranSeasons && (!best || q->overall > best->overall)) best = q;
+        if (best) release_player(w, other, best->id, "test");
+    }
     f.run_until(w.year.start + 20); // into free agency
     CHECK_FALSE(w.shopping.empty());
     bool anyFlag = false;

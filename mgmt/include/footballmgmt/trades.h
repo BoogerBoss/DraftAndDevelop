@@ -46,6 +46,9 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
 TradeValuation answer_trade(World& w, const std::string& team, const TradeProposal& t);
 std::string check_trade(const World& w, const TradeProposal& t);   // "" or why it isn't allowed
 std::string execute_trade(World& w, const TradeProposal& t);       // checks, then moves players, contracts and picks
+// #61: one leg of a three-team deal, whose legality was checked on the whole deal (check_three_team): moves without
+// check_trade (a leg alone can break the cap until the other legs land).
+std::string execute_trade_leg(World& w, const TradeProposal& t);
 // "What would make this work?": adds the proposer's assets until the other side accepts (or gives up).
 bool counter_offer(const World& w, TradeProposal& t);
 

@@ -1,4 +1,5 @@
 #include "footballmgmt/locker.h"
+#include "footballmgmt/relations.h"
 
 #include <algorithm>
 #include <cmath>
@@ -8,6 +9,7 @@
 #include "footballmgmt/mood.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/room.h"
 
 namespace fmgmt {
 
@@ -31,13 +33,7 @@ bool starter(const World& w, const std::string& team, const std::string& id)
     return false;
 }
 
-double standing(const World& w, const std::string& team, const Player& p)
-{
-    const Json& W = R(w).at("tiers").at("w");
-    return p.overall * W.value("overall", 0.6) + p.yearsWithTeam * W.value("tenure", 2.0) + p.yearsPro * W.value("experience", 0.8) +
-           (starter(w, team, p.id) ? W.value("starter", 8.0) : 0.0) + p.ratings[static_cast<std::size_t>(w.pd.rating("leadership"))] * W.value("leadership", 0.25) +
-           trait_of(w, p, "professionalism") * W.value("professionalism", 0.6);
-}
+double standing(const World& w, const std::string& team, const Player& p) { return standing_points(w, team, p); } // #87 C1
 
 double similarity(const World& w, const Player& a, const Player& b, bool countryCounts, bool bonded)
 {
@@ -52,10 +48,14 @@ double similarity(const World& w, const Player& a, const Player& b, bool country
     if (d / std::max<std::size_t>(1, a.personality.size()) < 3.5) s += S.value("personality", 1.0);
     if (countryCounts && a.international && a.country == b.country) s += S.value("country", 2.0);
     if (bonded) s += 1.0;
+    // #5 A6: friends lean together, Hostile pairs apart (so the spread rule needs no change)
+    const double t = (tie_score(w, a.id, b.id) + tie_score(w, b.id, a.id)) / 2.0;
+    if (t >= 15) s += S.value("friends", 2.0);
+    else if (t <= -50) s += S.value("hostile", -6.0);
     return s;
 }
 
-double win_share(const World& w, const std::string& team)
+[[maybe_unused]] double win_share(const World& w, const std::string& team)
 {
     int g = 0;
     double won = 0;
@@ -87,19 +87,24 @@ int group_of(const World& w, const std::string& team, const std::string& id)
 
 void locker_tiers(World& w, const std::string& team)
 {
+    // #87 C2: tiers by thresholds, at most `maxLeaders` Team leaders (a young or rebuilt room can have one or none)
     const Json& T = R(w).at("tiers");
     LockerRoom& L = w.teams.at(team).locker;
     std::vector<std::pair<double, std::string>> s;
     for (const Player* p : w.on_team(team, Status::Roster)) s.push_back({standing(w, team, *p), p->id});
     std::sort(s.rbegin(), s.rend());
     L.tier.clear();
+    L.standing.clear();
     int leaders = 0;
     for (std::size_t i = 0; i < s.size(); ++i) {
-        std::string t = "other";
-        if (leaders < T.value("leaders", 3) && s[i].first >= T.value("leaderMin", 75.0)) { t = "leader"; ++leaders; }
-        else if (static_cast<int>(i) < leaders + T.value("highly", 8)) t = "highly";
-        else if (static_cast<int>(i) < leaders + T.value("highly", 8) + T.value("influential", 14)) t = "influential";
+        std::string t = "low";
+        const Player* p = w.player(s[i].second);
+        const bool rookie = p && p->yearsPro <= 0;
+        if (!rookie && leaders < T.value("maxLeaders", 3) && s[i].first >= T.value("leader", 45.0)) { t = "leader"; ++leaders; }
+        else if (s[i].first >= T.value("voice", 25.0)) t = "voice";
+        else if (s[i].first >= T.value("core", 12.0)) t = "core";
         L.tier[s[i].second] = t;
+        L.standing[s[i].second] = s[i].first;
     }
 }
 
@@ -121,7 +126,7 @@ void locker_form(World& w, const std::string& team)
     for (const auto& [sc, p] : ranked) {
         if (static_cast<int>(L.groupSeeds.size()) >= G.value("maxGroups", 5)) break;
         const std::string t = L.tier[p->id];
-        if (t != "leader" && t != "highly") continue;
+        if (t != "leader" && t != "voice") continue;
         bool distinct = true;
         for (const auto& sid : L.groupSeeds) {
             const Player* q = w.player(sid);
@@ -157,8 +162,8 @@ void locker_form(World& w, const std::string& team)
 
 double player_opinion(const World& w, const std::string& team, const Player& p)
 {
-    const Json& B = R(w).at("buyIn");
-    return mood_score(w, p.id) + (win_share(w, team) - 0.5) * B.value("results", 16.0) + (credibility(w, team) - 50) * B.value("credibility", 0.08);
+    (void)team;
+    return player_buy_in_score(w, p) / R(w).at("sides").value("opinionPer", 5.0); // #87 B: his buy-in (ties with the coach and you)
 }
 
 void locker_week(World& w, const std::string& team)
@@ -172,7 +177,9 @@ void locker_week(World& w, const std::string& team)
         const Player* seed = w.player(L.groupSeeds[g]);
         if (!seed || seed->teamId != team) continue;
         const bool captain = std::count(L.captains.begin(), L.captains.end(), seed->id) > 0;
-        const double pull = R(w).value("pull", 1.2) * mood_score(w, seed->id) / 10.0 * (captain ? R(w).value("captainBoost", 1.5) : 1.0);
+        // #87 F4: morale spreads through his group by his voice (a Team leader 4x, a Locker room voice 2x)
+        const double voice = voice_weight(w, team, seed->id) / std::max(1.0, R(w).at("tiers").at("weights").value("leader", 4.0));
+        const double pull = R(w).value("pull", 1.2) * voice * mood_score(w, seed->id) / 10.0 * (captain ? R(w).value("captainBoost", 1.5) : 1.0);
         bool trouble = false;
         for (const Player* p : roster)
             if (L.group[p->id] == static_cast<int>(g) && trait_of(w, *p, "professionalism") <= 7 && trait_of(w, *p, "ego") >= 15) {
@@ -217,51 +224,12 @@ void locker_week(World& w, const std::string& team)
                     if (L.group[q->id] == L.group[p->id] && q->id != p->id) add_mood_reason(w, q->id, "room_unrest", p->name() + " spoke out", spread / std::max(0.5, SD.value("spread", 1.5)));
         }
     }
-    // chemistry grows with time together; pairings
-    const Json& C = R(w).at("chemistry");
-    L.chemistry = std::min(100.0, L.chemistry + C.value("growthPerWeek", 1.2) * (1.0 - L.chemistry / 110.0));
-    std::vector<std::string> ol;
-    if (auto it = w.teams.at(team).depth.chart.find("base_off"); it != w.teams.at(team).depth.chart.end())
-        for (const auto& [slot, ids] : it->second)
-            if (!ids.empty())
-                if (const Player* q = w.player(ids.front()); q && q->group == "OL") ol.push_back(q->id);
-    std::sort(ol.begin(), ol.end());
-    if (ol == L.olStarters) ++L.olGames;
-    else { L.olStarters = ol; L.olGames = 1; }
-    // buy-in: leaders weigh most
-    const Json& B = R(w).at("buyIn");
-    double sum = 0, wsum = 0, mood = 0;
-    for (const Player* p : roster) {
-        const std::string t = L.tier[p->id];
-        const double wt = t == "leader" ? B.value("leaderWeight", 4.0) : t == "highly" ? B.value("highlyWeight", 2.0) : 1.0;
-        sum += wt * player_opinion(w, team, *p);
-        wsum += wt;
-        mood += mood_score(w, p->id);
-    }
-    L.buyIn = std::clamp(50.0 + B.value("scale", 2.5) * (wsum > 0 ? sum / wsum : 0.0), 0.0, 100.0);
-    const double atm = (roster.empty() ? 0.0 : mood / roster.size()) + (L.chemistry - 50) / 10.0 + (L.buyIn - 50) / 10.0;
-    for (const auto& a : R(w).at("atmosphere"))
-        if (atm >= a.at("min").get<double>()) { L.atmosphere = a.at("label").get<std::string>(); break; }
+    // #87: chemistry (pairs), buy-in (ties), the Room
+    chemistry_week(w, team);
+    room_week(w, team);
 }
 
-double chemistry_strength(const World& w, const std::string& team)
-{
-    const LockerRoom& L = w.teams.at(team).locker;
-    const Json& C = R(w).at("chemistry");
-    double s = C.value("strengthPerPoint", 0.02) * (L.chemistry - 50.0);
-    s += std::min(C.value("duoMax", 0.45), C.value("duoPerSeason", 0.15) * L.duoSeasons);
-    s += std::min(C.value("olMax", 0.4), C.value("olPerGame", 0.02) * L.olGames);
-    // starters who share a group gel a little
-    int same = 0, n = 0;
-    std::vector<int> groups;
-    if (auto it = w.teams.at(team).depth.chart.find("base_off"); it != w.teams.at(team).depth.chart.end())
-        for (const auto& [slot, ids] : it->second)
-            if (!ids.empty()) groups.push_back(group_of(w, team, ids.front()));
-    for (std::size_t i = 0; i < groups.size(); ++i)
-        for (std::size_t j = i + 1; j < groups.size(); ++j) { ++n; same += groups[i] >= 0 && groups[i] == groups[j]; }
-    if (n) s += C.value("groupBoost", 0.05) * 10.0 * same / n;
-    return s;
-}
+double chemistry_strength(const World& w, const std::string& team) { return room_strength(w, team); } // #87: chemistry, buy-in, the Room
 
 namespace {
 
@@ -271,31 +239,17 @@ void turnover(World& w, const std::string& team)
     std::vector<std::string> now;
     for (const Player* p : w.on_team(team, Status::Roster)) now.push_back(p->id);
     std::sort(now.begin(), now.end());
-    if (!L.lastRoster.empty()) {
-        int fresh = 0;
-        for (const auto& id : now) fresh += !std::binary_search(L.lastRoster.begin(), L.lastRoster.end(), id);
-        const double share = now.empty() ? 0.0 : static_cast<double>(fresh) / now.size();
-        L.chemistry = std::max(0.0, L.chemistry * (1.0 - R(w).at("chemistry").value("turnover", 0.9) * share) + 50.0 * R(w).at("chemistry").value("turnover", 0.9) * share * 0.5);
-    }
-    L.lastRoster = now;
+    L.lastRoster = now; // (#87: turnover needs no rule: a new player's pairs start at zero)
 }
 
 } // namespace
 
 void locker_new_league_year(World& w)
 {
+    chemistry_new_league_year(w); // #87: retired players' pairs go
     for (const auto& t : w.L.teams) {
         LockerRoom& L = w.teams.at(t.id).locker;
         L.bonded = false;
-        // the QB-receiver duo: seasons together
-        const Player* qb = nullptr;
-        const Player* wr = nullptr;
-        for (const Player* p : w.on_team(t.id, Status::Roster)) {
-            if (p->group == "QB" && (!qb || p->overall > qb->overall)) qb = p;
-            if (p->group == "WR" && (!wr || p->overall > wr->overall)) wr = p;
-        }
-        if (qb && wr && qb->id == L.duoQb && wr->id == L.duoWr) ++L.duoSeasons;
-        else { L.duoQb = qb ? qb->id : ""; L.duoWr = wr ? wr->id : ""; L.duoSeasons = 0; }
         turnover(w, t.id);
         locker_form(w, t.id);
     }
@@ -307,9 +261,8 @@ void locker_cutdown(World& w)
     for (const auto& t : w.L.teams) {
         LockerRoom& L = w.teams.at(t.id).locker;
         turnover(w, t.id);
-        if (!L.bonded && L.chemistry < Bd.value("aiBelow", 45.0)) { // team bonding in camp
-            L.bonded = true;
-            L.chemistry = std::min(100.0, L.chemistry + Bd.value("chemistry", 8.0));
+        if (!L.bonded && t.id != w.userTeam && 0.5 * (side_chemistry(w, t.id, "offence") + side_chemistry(w, t.id, "defence")) < Bd.value("aiBelow", 0.45)) { // team bonding in camp
+            L.bonded = true; // #87 A5: extra camp time for every pair
             w.teams.at(t.id).cap.cash[w.year.season] -= static_cast<Money>(Bd.value("costM", 0.4) * 1e6);
             w.log_tx(t.id, "team_bonding", "", "team-bonding event in camp");
         }

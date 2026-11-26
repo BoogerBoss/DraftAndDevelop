@@ -19,6 +19,10 @@ struct CutRow {
     bool suggestedCut = false, bubble = false, psEligible = false;
     double claimChance = 0;
     std::string claimWord;
+    // #58 A2: the chance he comes back to your practice squad if he clears, and who might take him
+    double comeBackChance = 0;
+    std::string comeBackWord;
+    std::vector<std::string> takers;
     Money deadMoney = 0, saving = 0;
 };
 std::vector<CutRow> cutdown_table(const World& w, const std::string& team);

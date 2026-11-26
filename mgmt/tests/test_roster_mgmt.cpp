@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "footballmgmt/depth.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/roster.h"
@@ -25,11 +26,12 @@ struct ChartLab {
         f.run_until(w.year.weekGames.front() - 3);
         team = w.L.teams[0].id;
         build_depth_chart(w, team);
-        // a slot with at least three players
+        // a slot with at least three players and an Auto starter (not one promised a start: a franchise tag, say)
+        auto promised = [&](const std::string& id) { const TagDef* t = w.depthData.tag(tag_of(w, id)); return t && t->promise == "start"; };
         for (const auto& pk : team_packages(w, team))
             if (pk.side == "offence")
                 for (const auto& sl : pk.slots)
-                    if (w.teams.at(team).depth.chart[pk.id][sl.id].size() >= 3 && slot.empty()) { pkg = pk.id; slot = sl.id; role = sl.role; }
+                    if (w.teams.at(team).depth.chart[pk.id][sl.id].size() >= 3 && slot.empty() && !promised(w.teams.at(team).depth.chart[pk.id][sl.id].front())) { pkg = pk.id; slot = sl.id; role = sl.role; }
     }
     const std::vector<std::string>& list() { return w.teams.at(team).depth.chart.at(pkg).at(slot); }
 };
@@ -125,8 +127,9 @@ TEST_CASE("#12 hysteresis: an Auto starter keeps his job against a challenger wi
     CHECK(inc.at(L.pkg + "/" + L.slot) == starter);
     // make the backup the incumbent: he keeps the job when the starter is within the margin
     const std::string backup = L.list()[1];
-    const double gs = staff_grade(L.w, L.team, *L.w.player(starter), L.role, "offence");
-    const double gb = staff_grade(L.w, L.team, *L.w.player(backup), L.role, "offence");
+    // (#80: a young player's start bonus on a rebuilding team counts too)
+    const double gs = staff_grade(L.w, L.team, *L.w.player(starter), L.role, "offence") + direction_young_bonus(L.w, L.team, *L.w.player(starter));
+    const double gb = staff_grade(L.w, L.team, *L.w.player(backup), L.role, "offence") + direction_young_bonus(L.w, L.team, *L.w.player(backup));
     inc[L.pkg + "/" + L.slot] = backup;
     build_depth_chart(L.w, L.team);
     if (gs - gb < 2.0) CHECK(L.list()[0] == backup);

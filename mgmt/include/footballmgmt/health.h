@@ -26,6 +26,8 @@ std::string injury_tier(const World& w, int games);
 // (+1 while playing hurt).
 double injury_pick_weight(const World& w, const Player& p, const PlayerFile& f);
 // #33 7c: "free" (Minor), "cleared" (Moderate, the doctor clears him) or "" (can't play hurt).
+// Queue 20: is this new injury nagging (a lingering Minor / Moderate type; chance by proneness and healing)?
+bool roll_nagging(const World& w, const Player& p, const std::string& type, const std::string& tier, Rng& r);
 std::string playing_hurt_eligibility(const World& w, const PlayerFile& f);
 // #33 7c: his willingness to play hurt (1-20: toughness, resilience, competitiveness; mood nudges it).
 double playing_hurt_will(const World& w, const Player& p);
@@ -39,6 +41,9 @@ void roll_prospect_injuries(World& w);
 void college_injuries_at_camp(World& w);
 // Weekly: treatment, ranges narrowing, re-injury windows, playing-hurt decisions, the Wednesday report.
 void health_week(World& w, const std::string& team, int week);
+// #94: game day, before inactives: the readiness roll for each Doubtful and Questionable player on this week's report.
+// Ready: he plays as called (playing hurt, with #33 7c's dip). Not ready: he sits. Out never plays.
+void health_game_day(World& w, const std::string& team, int week);
 // After a game: wear from snaps (x his group, rotation, toughness and prevention), aggravation for those who
 // played hurt.
 void health_after_game(World& w, const std::string& team, const std::map<std::string, double>& snapShares);

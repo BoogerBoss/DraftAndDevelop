@@ -112,9 +112,23 @@ struct Reputation {
     int credibility = 60;                                  // 0-100: how much his word is worth
 };
 struct Promise {
-    std::string team, playerId, kind; // start | no_trade | extension
+    std::string team, playerId, kind; // #7 the commitment: start | role | snap_share | start_next_season | start_when | extension_talks | extension | no_trade | keep_teammate
     int madeDay = 0, dueSeason = 0;
     bool resolved = false, kept = false;
+    // #7 (promises.h): the commitment's detail, the condition, progress and the outcome
+    std::string param;                 // role: the slot; start_when / keep_teammate: the other player
+    double share = 0;                  // snap_share
+    std::string measure;               // "" | grade | conduct
+    double target = 0;
+    int windowGames = 0;
+    int condGames = 0, hurtGames = 0;  // condition progress: graded games in the window, games missed hurt (extend it)
+    double condSum = 0;
+    std::string status = "open";       // open | met | kept | broken | broken_met | missed | void
+    int metDay = -1, deliverBy = -1;   // met: the delivery deadline
+    bool active = false;               // a start-like commitment being judged (unconditional, or met)
+    int baseActive = 0, baseStarted = 0; // the season line when judging began (games active, started)
+    double baseSnaps = 0;
+    double partial = 0;                // a partial break's share of the full cost (R9)
 };
 
 struct ContractFigures {
@@ -127,6 +141,7 @@ struct ContractFigures {
     int maxProration = 5, rookieMaxProration = 4, rookieYearsDrafted = 4, rookieYearsUndrafted = 3;
     double rookieRaiseCap = 0.25;
     std::vector<std::pair<int, double>> rookieScale, rookieBonusShare;
+    int rookieScaleTeams = 32; // the league size the rookie scale is written for
     Money udfaBonusMin = 5000, udfaBonusMax = 25000;
     int optionDeadlineDays = 53;
     int optionBaseRankFrom = 3, optionBaseRankTo = 25, optionPtRankFrom = 3, optionPtRankTo = 20;

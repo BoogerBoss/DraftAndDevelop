@@ -1,0 +1,57 @@
+// #80 Team direction (docs/design/proposals/80-team-direction.md; mgmt direction.h). Every number is a placeholder.
+// A direction is a label; under it only the horizon weights act (#9 value, so trades, free agency, cuts, the draft
+// board and the cap planner all follow). The hooks below (depth-chart starts, mood, owner and fan patience, the
+// deadline's buyers and sellers) read the same word.
+{
+  // The five directions (Rob 2026-11-22): horizon weights this season / next / 2 out / 3 out (they replace the GM's
+  // win-now lean; his lean still nudges them by leanNudge, a share of the lean's own row).
+  "directions": [
+    { "id": "win_now",    "label": "Win now",    "weights": [0.60, 0.25, 0.10, 0.05], "read": "all in" },
+    { "id": "contending", "label": "Contending", "weights": [0.45, 0.30, 0.15, 0.10], "read": "buyers" },
+    { "id": "retool",     "label": "Retool",     "weights": [0.25, 0.30, 0.30, 0.25], "read": "retooling" },
+    { "id": "rebuild",    "label": "Rebuild",    "weights": [0.15, 0.25, 0.30, 0.30], "read": "sellers" },
+    { "id": "blow_it_up", "label": "Blow it up", "weights": [0.05, 0.15, 0.35, 0.45], "read": "tearing it down" }
+  ],
+  "leanNudge": 0.2,
+
+  // How an AI team (and your staff's suggestion) picks: a score from
+  //   strength: (projected win share from its roster's strength - 0.5) / 0.4 x strengthPull;
+  //   at the deadline blended half with its playoff odds ((odds - 0.5) / 0.5);
+  //   age: starters' mean age over ageFrom pushes toward the extremes (an old good team goes all in, an old bad one
+  //   tears it down), agePull per year;
+  //   the GM's effective win-now lean ((lean - 10.5) / 9.5 x leanPull);
+  //   cap: next season's room as a share of the cap over capFrom x capPull.
+  // The score's bands: winNow and up, contending, retool, rebuild, below that blow it up. At most maxExtreme AI teams
+  // on each extreme (the strongest scores keep it; the rest step in one). At the deadline an AI team changes only when
+  // its score is past the band's edge by hold.
+  "pick": { "strengthPull": 1.0, "agePull": 0.25, "ageFrom": 27.0, "leanPull": 0.3, "capPull": 1.0, "capFrom": 0.08,
+            "bands": { "winNow": 0.7, "contending": 0.25, "retool": -0.2, "rebuild": -0.7 },
+            "maxExtreme": 3, "hold": 0.15 },
+
+  // The media's read of an AI team's direction: right except readError of the time (a neighbouring direction).
+  "readError": 0.15,
+
+  // Flip-flopping: more than flipsFree changes in a league year is noticed ("no plan"): owner standing flipOwner,
+  // fan satisfaction flipFans, a news item.
+  "flipsFree": 1, "flipOwner": -4.0, "flipFans": -3.0,
+
+  // Depth chart (#12 Auto choices): a young player (youngAge or under) gets this many points on his grade when the
+  // staff pick the starter (Rebuild and Blow it up: he starts when within 2 instead of being beaten by 2).
+  "youngAge": 25, "youngBonus": { "win_now": 0, "contending": 0, "retool": 2, "rebuild": 4, "blow_it_up": 4 },
+
+  // Players (mood.json reasons): when a team declares Rebuild or Blow it up, veterans (vetAge and over) get
+  // "direction_vet" (scaled vetScale by direction; their "winning" preference sizes it), young players (youngAge and
+  // under) get "direction_young" (their "playing time" preference).
+  "vetAge": 28, "vetScale": { "rebuild": 1.0, "blow_it_up": 1.6 },
+
+  // Owner and fans: a declared Rebuild buys patienceSeasons of smaller hits for losing (the shortfall against
+  // expectations x lossScale), Blow it up 3 seasons; Blow it up costs fan satisfaction declareFans when declared.
+  // Contending and Win now teams are judged harder on losing (lossScale over 1).
+  "owner": { "patienceSeasons": { "rebuild": 2, "blow_it_up": 3 },
+             "lossScale": { "win_now": 1.4, "contending": 1.2, "retool": 1.0, "rebuild": 0.6, "blow_it_up": 0.5 } },
+  "fans": { "declareFans": { "blow_it_up": -6.0, "rebuild": -2.0 }, "patienceShield": 0.6 },
+
+  // The deadline (MG24M): a Rebuild or Blow it up team sells, a Win now or Contending team buys, besides the old
+  // worth and odds tests.
+  "deadline": { "sellers": ["rebuild", "blow_it_up"], "buyers": ["win_now", "contending"] }
+}

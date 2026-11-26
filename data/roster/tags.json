@@ -7,13 +7,13 @@
   // player himself (Topic 5 reads it: + good, - bad, size in mood points). Breaking a promise costs
   // credibility (reputation, MG20): `breakCost`.
   "tags": [
-    { "id": "franchise_player", "label": "Franchise player", "promise": "start",   "ai": { "ask": 1.8,  "offerRate": 0.15 }, "mood": 3,  "breakCost": 6, "maxPerTeam": 1 },
-    { "id": "cornerstone",      "label": "Cornerstone",      "promise": "start",   "ai": { "ask": 1.45, "offerRate": 0.3 },  "mood": 2,  "breakCost": 4, "maxPerTeam": 3 },
-    { "id": "day1_starter",     "label": "Day 1 starter",    "promise": "start",   "ai": { "ask": 1.2,  "offerRate": 0.5 },  "mood": 2,  "breakCost": 3, "maxPerTeam": 4 },
-    { "id": "future_starter",   "label": "Future starter",   "promise": "develop", "ai": { "ask": 1.1,  "offerRate": 0.45 }, "mood": 1,  "breakCost": 2, "maxPerTeam": 4 },
-    { "id": "developing",       "label": "Developing",       "promise": "develop", "ai": { "ask": 1.05, "offerRate": 0.8 },  "mood": 0,  "breakCost": 1, "maxPerTeam": 6 },
-    { "id": "bridge",           "label": "Bridge",           "promise": "start",   "ai": { "ask": 0.95, "offerRate": 1.0 },  "mood": 0,  "breakCost": 2, "maxPerTeam": 2 },
-    { "id": "veteran_leader",   "label": "Veteran leader (mentor)", "promise": "mentor", "ai": { "ask": 1.1, "offerRate": 0.6 }, "mood": 2, "breakCost": 2, "maxPerTeam": 3 },
+    { "id": "franchise_player", "label": "Franchise player", "promise": "none",   "ai": { "ask": 1.8,  "offerRate": 0.15 }, "mood": 3,  "breakCost": 0, "maxPerTeam": 1 },
+    { "id": "cornerstone",      "label": "Cornerstone",      "promise": "none",   "ai": { "ask": 1.45, "offerRate": 0.3 },  "mood": 2,  "breakCost": 0, "maxPerTeam": 3 },
+    { "id": "day1_starter",     "label": "Day 1 starter",    "promise": "none",   "ai": { "ask": 1.2,  "offerRate": 0.5 },  "mood": 2,  "breakCost": 0, "maxPerTeam": 4 },
+    { "id": "future_starter",   "label": "Future starter",   "promise": "none", "ai": { "ask": 1.1,  "offerRate": 0.45 }, "mood": 1,  "breakCost": 0, "maxPerTeam": 4 },
+    { "id": "developing",       "label": "Developing",       "promise": "none", "ai": { "ask": 1.05, "offerRate": 0.8 },  "mood": 0,  "breakCost": 0, "maxPerTeam": 6 },
+    { "id": "bridge",           "label": "Bridge",           "promise": "none",   "ai": { "ask": 0.95, "offerRate": 1.0 },  "mood": 0,  "breakCost": 0, "maxPerTeam": 2 },
+    { "id": "veteran_leader",   "label": "Veteran leader (mentor)", "promise": "none", "ai": { "ask": 1.1, "offerRate": 0.6 }, "mood": 2, "breakCost": 0, "maxPerTeam": 3 },
     // #40 (Rob 2026-11-21): the four trade tags are messages to other GMs only (no cost to trade him): Untouchable asks
     // ~1.6x before an offer reaches you, Not for sale ~1.25x; Listening and For sale draw more calls.
     { "id": "untouchable",      "label": "Untouchable",      "promise": "none",    "ai": { "ask": 1.6,  "offerRate": 0.05 }, "mood": 1,  "breakCost": 0, "maxPerTeam": 3 },

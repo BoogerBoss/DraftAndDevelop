@@ -1,0 +1,16 @@
+// #82 Injured-list choices (docs/design/proposals/82-injured-list.md; mgmt injured_list.h). The rules themselves (IR
+// minimum games, returns a season, the practice window's days, PUP / NFI minimums) are in rules/*.json `roster`.
+// Every number here is a placeholder.
+{
+  // AI designations: designate a player once the doctor rates him ready inside the practice window at aiDesignateOdds
+  // or better, keeping keepBack returns in hand until week keepBackUntilWeek.
+  "aiDesignateOdds": 0.6, "keepBack": 1, "keepBackUntilWeek": 12,
+  // the cut-down: a player put on IR then gets one of the cut-down return designations if the doctor expects him back
+  // within cutdownBackWithin games
+  "cutdownBackWithin": 8,
+  // the staff warn when the season's returns are used more than warnAhead of the season's share, with warnWhenLeft or
+  // fewer left
+  "warnAhead": 0.25, "warnWhenLeft": 5,
+  // the At risk tab: flags at these levels (0-1), and the injury-proneness (1-20) worth a flag
+  "atRisk": { "wear": 0.6, "fatigue": 0.6, "proneness": 15 }
+}

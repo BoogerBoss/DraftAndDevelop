@@ -211,6 +211,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     engine_.threads = opt.threads;
     if (opt.simGames) engine_.install(w());
     w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
+    w().threeTeamGate = [this](World& world, const ThreeTeamDeal& d) { return gate3(world, d); };
     w().planHook = [this](World&, int week) { apply_plan(week); };
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && fa_held(id); };
     logCursor_ = w().log.size();
@@ -224,6 +225,7 @@ GameSession::~GameSession()
     if (fr_) {
         SimEngine::uninstall(w());
         w().tradeGate = nullptr;
+        w().threeTeamGate = nullptr;
         w().planHook = nullptr;
         w().faOfferHold = nullptr;
     }
@@ -477,6 +479,19 @@ void GameSession::after_day()
     // Old FYIs close themselves after a week
     for (auto& t : todos_)
         if (t.open && !t.decision && today - t.created > 7) { t.open = false; t.outcome = "expired"; }
+}
+
+// A three-team deal with your team in it is yours to make; the prototype has no three-team screen yet, so one the AI
+// puts together is noted as a staff idea and not made.
+bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
+{
+    if (userTrade_) return true;
+    if (std::find(d.teams.begin(), d.teams.end(), team_) == d.teams.end()) return true;
+    std::string with;
+    for (const auto& x : d.teams)
+        if (x != team_) with += (with.empty() ? "" : " and ") + W.L.team(x).fullName;
+    note("Staff idea (not made, trades are yours): a three-team trade with " + with);
+    return false;
 }
 
 bool GameSession::gate(World& W, const TradeProposal& t)

@@ -1,6 +1,7 @@
 // #74 tendencies, the management side (proposals/74-qb-styles.md). Settings: data/players/tendencies.json. Every
 // number is a placeholder to tune.
 #include "footballmgmt/tendencies.h"
+#include "footballmgmt/room.h"
 
 #include <algorithm>
 #include <cmath>
@@ -258,13 +259,8 @@ double coaching_influence_share(const World& w, const std::string& team, const s
     return share(v / wsum, 0.4);
 }
 
-// #87 hook: the player's buy-in (how far he buys into playing the coaches' way). #87 isn't built; 1.0 stands in.
-double player_buy_in(const World& w, const Player& p)
-{
-    (void)w;
-    (void)p;
-    return 1.0;
-}
+// #87 B: the player's buy-in (how far he buys into playing the coaches' way): 1.0 at Neutral.
+double player_buy_in(const World& w, const Player& p) { return coaching_buy_in_factor(w, p); }
 
 // ------------------------------------------------------------------ A7 scheme fit by style
 double believed_tendency(const World& w, const std::string& team, const Player& p, int idx)

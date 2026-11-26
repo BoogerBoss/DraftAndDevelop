@@ -1,4 +1,11 @@
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/relations.h"
+#include "footballmgmt/room.h"
+#include "footballmgmt/talks.h"
+#include "footballmgmt/mentoring.h"
+#include "footballmgmt/escalation.h"
+#include "footballmgmt/culture.h"
+#include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
@@ -606,6 +613,45 @@ void take_season_snapshot(World& w)
     churn["deadlineDeals"] = deadline;
     churn["capDumps"] = dumps;
     churn["pickTrades"] = pickTrades;
+    // #62 Part D: draft-day pick trades apart from pick-only deals; blockbusters (a first-round pick or a top-10 player
+    // at his group moving) and stars (top 5); trades within a division
+    {
+        std::map<std::string, int> roundOf;
+        for (const auto& pk : w.picks) roundOf[pk.id] = pk.round;
+        // ranked at his position (an OT among OTs), kickers, punters and long snappers left out
+        auto posOf = [](const Player& p) { return p.group == "OL" ? (p.position == "LT" || p.position == "RT" ? std::string("OT") : std::string("IOL")) : p.group; };
+        std::map<std::string, std::vector<int>> byGroup;
+        for (const auto& p : w.st.players)
+            if (!p.teamId.empty() && p.status == Status::Roster && p.group != "ST") byGroup[posOf(p)].push_back(p.overall);
+        for (auto& [g, v] : byGroup) std::sort(v.rbegin(), v.rend());
+        auto rankAt = [&](const Player& p) { if (p.group == "ST") return 999; const auto& v = byGroup[posOf(p)]; int r = 1; for (int x : v) r += x > p.overall; return r; };
+        int draftDay = 0, blockbusters = 0, stars = 0, division = 0, twoTeam = 0;
+        for (const auto& t : w.pickTrades) draftDay += t.day > from;
+        for (const auto& t : w.trades) {
+            if (t.day <= from || t.kind == "three_team") continue;
+            ++twoTeam;
+            division += w.L.same_division(t.from, t.to);
+            bool big = false, star = false;
+            for (const auto* ids : {&t.fromPicks, &t.toPicks})
+                for (const auto& id : *ids) big = big || (roundOf.count(id) && roundOf.at(id) == 1);
+            for (const auto* ids : {&t.fromPlayers, &t.toPlayers})
+                for (const auto& id : *ids)
+                    if (const Player* p = w.player(id)) {
+                        const int r = rankAt(*p);
+                        big = big || r <= 10;
+                        star = star || r <= 5;
+                    }
+            blockbusters += big;
+            stars += star;
+        }
+        churn["draftDayPickTrades"] = draftDay;
+        churn["blockbusters"] = blockbusters;
+        churn["starsTraded"] = stars;
+        churn["divisionTrades"] = division;
+        churn["twoTeamTrades"] = twoTeam;
+        churn["longShots"] = w.deadlineLongShots;
+        churn["longShotSellers"] = w.deadlineLongShotSellers;
+    }
     churn["transactions"] = [&] { int n = 0; for (const auto& t : w.log) n += t.day > from; return n; }();
     s["churn"] = churn;
 
@@ -674,6 +720,7 @@ void take_season_snapshot(World& w)
         gm["charHiGmRisk"] = hiRisk;
         gm["charLoGmPicks"] = loPicks;
         gm["charLoGmRisk"] = loRisk;
+        for (const auto& [k, v] : w.charDiag) gm["charDiag_" + k] = v; // running totals
         s["gm"] = gm;
     }
     // #72 grades: the signing grades' spread this league year, hindsight against signing for deals that locked, big deals
@@ -807,6 +854,242 @@ void take_season_snapshot(World& w)
         ag["leaksHonest"] = w.agentLeaksHonest;
         ag["leaksHonestAccurate"] = w.agentLeaksHonestAccurate;
         s["agents"] = ag;
+    }
+    // #54 Plan mode (running totals)
+    s["plan"] = Json{{"checks", w.planChecks}, {"mismatch", w.planCapMismatch}, {"diffMax", w.planCapDiffMax},
+                     {"delegated", w.planDelegated}, {"noReason", w.planDelegatedNoReason}, {"overLimit", w.planDelegatedOverLimit},
+                     {"compForecast", w.compForecastPicks}, {"compHits", w.compForecastHits}, {"compAwarded", w.compAwarded}};
+    // #58 poaching and roster games (running totals)
+    s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
+                            {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
+                            {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+    // #81 in-season free agents and tryouts (running totals)
+    s["faPool"] = Json{{"inSeason", w.inSeasonSignings}, {"tryouts", w.tryoutsRun}, {"tryHurt", w.tryoutsHurt}, {"tryCalm", w.tryoutsCalm},
+                       {"weeksHurt", w.tryoutTeamWeeksHurt}, {"weeksCalm", w.tryoutTeamWeeksCalm}, {"rustSignN", w.rustAtSignN}, {"rustSignSum", w.rustAtSignSum},
+                       {"rustAfterN", w.rustAfterN}, {"rustAfterSum", w.rustAfterSum}, {"shortSigned", w.shortSigned}, {"shortPromoted", w.shortPromoted},
+                       {"shortFromList", w.shortFromList}, {"retired", w.unsignedRetired}, {"retired31", w.unsignedRetired31},
+                       {"futures", w.futuresSigned}, {"futuresPool", w.futuresFromPool}, {"futuresTeams", w.futuresTeams}, {"teams", w.L.teams.size()}};
+    // #80 team direction: the mix now (AI teams), changes and flip-flops (running totals), each team's direction, and
+    // the young (25 and under) share of its starters' snaps this season
+    {
+        Json dj = Json::object();
+        Json mix = Json::object();
+        Json byTeam = Json::object();
+        for (const auto& t : w.L.teams) {
+            const std::string& d = w.teams.at(t.id).direction;
+            if (t.id != w.userTeam && !d.empty()) mix[d] = mix.value(d, 0) + 1;
+            byTeam[t.id] = d;
+        }
+        dj["mix"] = mix;
+        dj["byTeam"] = byTeam;
+        dj["changes"] = w.directionChangesMade;
+        dj["flips"] = w.directionFlipFlops;
+        dj["teams"] = w.L.teams.size();
+        dj["day"] = w.today;
+        s["direction"] = dj;
+    }
+    // queue 20 nagging injuries (running totals)
+    s["nagging"] = Json{{"minorMod", w.minorModInjuries}, {"rolled", w.nagRolled}, {"extensions", w.nagExtensions}, {"aggravated", w.nagAggravated},
+                        {"spellsPlayed", w.nagSpellsPlayed}, {"spellsRested", w.nagSpellsRested}, {"gamesPlayed", w.nagGamesPlayed}, {"gamesRested", w.nagGamesRested},
+                        {"startPlayed", w.nagStartPlayed}, {"startRested", w.nagStartRested}, {"minorModSpells", w.minorModSpells}, {"longest", w.longestMinorModSpell}};
+    // #5 relationships: fights (running totals); notable ties per player, Hostile pairs per roster and in one social group,
+    // agents' ties with front offices (now)
+    {
+        Json rj = Json::object();
+        rj["fights"] = w.practiceFights;
+        rj["escalations"] = w.fightEscalations;
+        double good = 0, bad = 0, players = 0, hostile = 0, hostileGroup = 0;
+        for (const auto& t : w.L.teams)
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                ++players;
+                for (const auto& n : notable_ties(w, p->id)) {
+                    (n.score > 0 ? good : bad) += 1;
+                    if (n.score <= -50 && p->id < n.other)
+                        if (const Player* o = w.player(n.other); o && o->teamId == t.id) {
+                            ++hostile;
+                            const int g = group_of(w, t.id, p->id);
+                            hostileGroup += g >= 0 && g == group_of(w, t.id, o->id);
+                        }
+                }
+            }
+        double agentAbs = 0, agents = 0;
+        for (const auto& [k, tie] : w.ties)
+            if (!tie.reasons.empty() || tie.seeded) {
+                const auto bar = k.find('|');
+                if (w.player(k.substr(0, bar))) continue; // (player ties)
+                agentAbs += std::abs(tie.score);
+                ++agents;
+            }
+        rj["goodPerPlayer"] = players ? good / players : 0.0;
+        rj["badPerPlayer"] = players ? bad / players : 0.0;
+        rj["hostilePerRoster"] = hostile / std::max<std::size_t>(1, w.L.teams.size());
+        rj["hostileSameGroup"] = hostileGroup / std::max<std::size_t>(1, w.L.teams.size());
+        rj["agentAbs"] = agents ? agentAbs / agents : 0.0;
+        rj["teams"] = w.L.teams.size();
+        s["relations"] = rj;
+    }
+    // #87 the room's measures (now; the Room's extremes as running totals from the log)
+    {
+        Json rm = Json::object();
+        double leaders = 0, rookieLeaders = 0, few = 0, ages = 0, agesIn = 0, stars = 0, qbs = 0, vets = 0;
+        double hiCont = 0, hiN = 0, loCont = 0, loN = 0, pts = 0, ptsMin = 1e9, ptsMax = -1e9;
+        std::map<std::string, double> levels;
+        double players = 0;
+        for (const auto& t : w.L.teams) {
+            int n = 0;
+            int startersOld = 0, startersAll = 0;
+            const auto& chart = w.teams.at(t.id).depth.chart;
+            for (const char* pk : {"base_off", "base_def"})
+                if (auto it = chart.find(pk); it != chart.end())
+                    for (const auto& [slot, ids] : it->second)
+                        if (!ids.empty())
+                            if (const Player* q = w.player(ids.front())) { ++startersAll; startersOld += q->yearsWithTeam >= 2; }
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                ++players;
+                levels[morale_level(w, p->id).at("id").get<std::string>()] += 1;
+                if (tier_of(w, t.id, p->id) != "leader") continue;
+                ++n;
+                rookieLeaders += p->yearsPro <= 0;
+                ages += 1;
+                agesIn += p->age >= 26 && p->age <= 32;
+                qbs += p->group == "QB";
+                vets += p->yearsWithTeam >= 4;
+                const auto st = w.teams.at(t.id).locker.standing;
+                stars += st.count(p->id) && p->overall >= 80;
+            }
+            leaders += n;
+            few += n <= 1;
+            const double side = 0.5 * (side_chemistry(w, t.id, "offence") + side_chemistry(w, t.id, "defence"));
+            const double cont = startersAll ? static_cast<double>(startersOld) / startersAll : 0.0;
+            if (cont >= 0.6) { hiCont += side; ++hiN; }
+            if (cont <= 0.35) { loCont += side; ++loN; }
+            const double p2 = room_strength(w, t.id) * w.placeholder.pointsPerStrength;
+            pts += p2;
+            ptsMin = std::min(ptsMin, p2);
+            ptsMax = std::max(ptsMax, p2);
+        }
+        const double teams = std::max<double>(1, w.L.teams.size());
+        rm["leadersPerTeam"] = leaders / teams;
+        rm["rookieLeaders"] = rookieLeaders;
+        rm["fewLeadersShare"] = 100.0 * few / teams;
+        rm["leaderAges2632"] = ages ? 100.0 * agesIn / ages : 0.0;
+        rm["leaderStarsQbVets"] = ages ? 100.0 * std::min(ages, stars + qbs + vets) / ages : 0.0;
+        rm["chemHighCont"] = hiN ? hiCont / hiN : -1.0;
+        rm["chemLowCont"] = loN ? loCont / loN : -1.0;
+        rm["pointsSpread"] = ptsMax - ptsMin;
+        for (const char* l : {"happy", "content", "unsettled", "unhappy", "checked_out"}) rm[std::string("level_") + l] = players ? 100.0 * levels[l] / players : 0.0;
+        int toxic = 0, electric = 0;
+        for (const auto& t : w.log) { toxic += t.kind == "room_toxic"; electric += t.kind == "room_electric"; }
+        rm["toxic"] = toxic;
+        rm["electric"] = electric;
+        s["room"] = rm;
+    }
+    // #7 promises (running totals by status; credibility now)
+    {
+        Json pj = Json::object();
+        std::map<std::string, double> by;
+        double conditional = 0, condMet = 0;
+        for (const auto& pr : w.promises) {
+            by["made"] += 1;
+            by[pr.status] += 1;
+            if (!pr.measure.empty()) {
+                conditional += pr.resolved || pr.status == "met";
+                condMet += pr.status == "met" || pr.status == "kept" || pr.status == "broken_met" || (pr.status == "broken" && pr.metDay >= 0);
+            }
+        }
+        for (const auto& [k, v] : by) pj[k] = v;
+        pj["conditional"] = conditional;
+        pj["conditionalMet"] = condMet;
+        std::vector<double> cred;
+        for (const auto& t : w.L.teams) cred.push_back(w.teams.at(t.id).reputation.credibility);
+        pj["credMin"] = cred.empty() ? 0.0 : *std::min_element(cred.begin(), cred.end());
+        pj["credMax"] = cred.empty() ? 0.0 : *std::max_element(cred.begin(), cred.end());
+        s["promises7"] = pj;
+    }
+    // #88 talks and meetings (running totals: the talk log keeps two seasons, so counts accumulate here)
+    {
+        Json tj = Json::object();
+        for (const auto& t : w.oneOnOnes)
+            if (!t.open && t.day > w.soakTalkCursor) {
+                w.soakTalks["offered"] += 1;
+                w.soakTalks[t.approach] += 1;
+                w.soakTalks[t.approach + "_" + t.outcome] += 1;
+            }
+        int last = w.soakTalkCursor;
+        for (const auto& t : w.oneOnOnes) if (!t.open) last = std::max(last, t.day);
+        w.soakTalkCursor = last;
+        for (const auto& [k, v] : w.soakTalks) tj[k] = v;
+        tj["meetings"] = static_cast<double>(w.meetings.size());
+        s["talks88"] = tj;
+    }
+    // #8 mentoring and drift (now): young players with a mentor (AI teams), the league's work ethic and
+    // professionalism means, the largest season drift against its limit
+    {
+        Json mj = Json::object();
+        double young = 0, mentored = 0, we = 0, pr = 0, n = 0, over = 0, used = 0, usedN = 0;
+        const int wi = w.pd.trait("work_ethic"), pi = w.pd.trait("professionalism");
+        for (const auto& p : w.st.players) {
+            if (p.status != Status::Roster && p.status != Status::PracticeSquad) continue;
+            if (p.teamId.empty()) continue;
+            if (p.teamId != w.userTeam && can_mentee(w, p) && !mentoring_room(w, p).empty()) {
+                ++young;
+                mentored += w.teams.at(p.teamId).locker.mentorOf.count(p.id);
+            }
+            if (wi >= 0) we += p.personality[static_cast<std::size_t>(wi)];
+            if (pi >= 0) pr += p.personality[static_cast<std::size_t>(pi)];
+            ++n;
+            if (const auto f = w.files.find(p.id); f != w.files.end())
+                for (double d : f->second.traitSeason) {
+                    over += std::abs(d) > drift_limit(w, p.age) + 1e-9;
+                    used += std::abs(d) / std::max(0.01, drift_limit(w, p.age));
+                    ++usedN;
+                }
+        }
+        mj["mentoredShare"] = young ? 100.0 * mentored / young : 0.0;
+        mj["workEthic"] = n ? we / n : 0.0;
+        mj["professionalism"] = n ? pr / n : 0.0;
+        mj["overLimit"] = over;
+        mj["limitUsed"] = usedN ? 100.0 * used / usedN : 0.0;
+        s["mentoring8"] = mj;
+    }
+    // #6 upside and escalation (running totals)
+    {
+        Json ej = Json::object();
+        for (const auto& [k, v] : w.soakEsc) ej[k] = v;
+        s["esc6"] = ej;
+    }
+    // #41 approval groups (now): each group's spread across the five words, players vs buy-in
+    {
+        Json aj = Json::object();
+        std::map<std::string, std::map<std::string, int>> words;
+        int split = 0, n = 0;
+        for (const auto& t : w.L.teams) {
+            const TeamFile& tf = w.teams.at(t.id);
+            for (const char* g : {"owner", "fans", "players", "staff", "media"})
+                if (tf.approval.count(g)) words[g][approval_label(w, tf.approval.at(g))]++;
+            if (tf.approval.count("players")) {
+                ++n;
+                split += approval_label(w, tf.approval.at("players")) != approval_label(w, tf.locker.buyIn);
+            }
+        }
+        for (const auto& [g, m] : words) aj[g + "Words"] = static_cast<double>(m.size());
+        aj["playersVsBuyIn"] = n ? 100.0 * split / n : 0.0;
+        s["approval41"] = aj;
+    }
+    // #82 injured-list choices (running totals)
+    s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
+                            {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
+    // #61 three-team deals (running totals): made, by reason, and deals where a team's own view was a loss
+    {
+        int salary = 0, asset = 0, other = 0, losing = 0;
+        for (const auto& d : w.threeTeamDeals) {
+            (d.why == "salary" ? salary : d.why == "asset" ? asset : other) += 1;
+            bool lose = false;
+            for (std::size_t i = 0; i < d.get.size() && i < d.give.size(); ++i) lose |= d.get[i] < d.give[i] * 0.99;
+            losing += lose;
+        }
+        s["threeTeam"] = Json{{"deals", w.threeTeamDeals.size()}, {"salary", salary}, {"asset", asset}, {"other", other}, {"losing", losing},
+                              {"searchSalary", w.threeTeamSearchSalary}, {"searchAsset", w.threeTeamSearchAsset}};
     }
 
     // free-agent prices by position since the last snapshot (APY as % of the cap; top 5 mean and median)
@@ -1231,6 +1514,245 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("agents", "Accurate agent leaks: honest over the rest (points)", 100.0 * (honest - others), 5, 60);
             }
         }
+        // #54 Plan mode
+        if (snaps.back()->contains("plan")) {
+            const Json& P = snaps.back()->at("plan");
+            if (P.value("checks", 0.0) >= 1) {
+                add("plan", "Plan vs reality: probes whose made-real cap differs from the plan", P.value("mismatch", 0.0), 0, 0, 0, 0);
+                add("plan", "Delegated lines reported without a reason", P.value("noReason", 0.0), 0, 0, 0, 0);
+                add("plan", "Delegated deals over your guarantee limit", P.value("overLimit", 0.0), 0, 0, 0, 0);
+            }
+            if (P.value("compForecast", 0.0) >= 10) {
+                // forecast picks that were awarded (the forecast is per team: it can't see the league's yearly total cut)
+                add("plan", "Comp-pick forecast (at the league year): forecast picks awarded (%)", 100.0 * P.value("compHits", 0.0) / P.value("compForecast", 1.0), 75, 100);
+                // awarded picks the plan had forecast (no surprises)
+                if (P.value("compAwarded", 0.0) >= 10)
+                    add("plan", "Comp-pick forecast: awarded picks that were forecast (%)", 100.0 * P.value("compHits", 0.0) / P.value("compAwarded", 1.0), 90, 100);
+            }
+        }
+        // #58 poaching and roster games: totals over the window (first snapshot to last)
+        if (snaps.size() >= 2 && snaps.back()->contains("rosterGames") && snaps.front()->contains("rosterGames")) {
+            const Json& A = snaps.front()->at("rosterGames");
+            const Json& B = snaps.back()->at("rosterGames");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            add("roster", "Poaching offers a season (league)", d("offers") / seasons, 10, 60);
+            if (d("kept") + d("taken") >= 10) {
+                add("roster", "Poaching offers where he stayed (%)", 100.0 * d("kept") / (d("kept") + d("taken")), 10, 45);
+                if (d("kept") >= 5) add("roster", "Kept by a promotion, of those who stayed (%)", 100.0 * d("keptPromoted") / d("kept"), 50, 100);
+            }
+            if (d("cutdownClaims") >= 10) add("roster", "Cut-down claims by top-half teams with a need (%)", 100.0 * d("cutdownTopNeed") / d("cutdownClaims"), 60, 100);
+            if (d("stashReturned") + d("stashLost") >= 10)
+                add("roster", "Stashed cuts who cleared and came back (%)", 100.0 * d("stashReturned") / (d("stashReturned") + d("stashLost")), 50, 95);
+            add("roster", "Stashes a season (league)", d("stashes") / seasons, 50, 200);
+            add("roster", "Blocking waiver claims a season (league)", d("blockClaims") / seasons, 0, 5, 0, 15);
+        }
+        // #81 in-season free agents and tryouts over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("faPool") && snaps.front()->contains("faPool")) {
+            const Json& A = snaps.front()->at("faPool");
+            const Json& B = snaps.back()->at("faPool");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            add("fapool", "In-season signings from the pool per team a season", d("inSeason") / seasons / teams, 2, 25);
+            const double wk = d("weeksHurt") + d("weeksCalm");
+            if (wk > 0) add("fapool", "Tryouts per team a week", d("tryouts") / wk, 0.2, 4, 0, 4.01);
+            if (d("weeksHurt") > 0 && d("weeksCalm") > 0 && d("tryCalm") > 0)
+                add("fapool", "Tryouts after an injury over a quiet week (ratio)", (d("tryHurt") / d("weeksHurt")) / (d("tryCalm") / d("weeksCalm")), 1.5, 50);
+            if (d("rustSignN") >= 10) add("fapool", "Rust when signed in season (0-1)", d("rustSignSum") / d("rustSignN"), 0.3, 1.0);
+            if (d("rustAfterN") >= 10) add("fapool", "Rust three weeks after an in-season signing (0-1)", d("rustAfterSum") / d("rustAfterN"), 0, 0.25, 0, 0.5);
+            add("fapool", "Veterans retiring unsigned a season (league)", d("retired") / seasons, 3, 80);
+            if (d("retired") >= 5) add("fapool", "Of them aged 31+ (%)", 100.0 * d("retired31") / d("retired"), 60, 100);
+            const double fills = d("shortSigned") + d("shortPromoted");
+            if (fills >= 10) add("fapool", "Short-roster fills by practice-squad promotion (%)", 100.0 * d("shortPromoted") / fills, 25, 85);
+            if (d("shortSigned") >= 10) add("fapool", "Short-roster signings off the emergency list (%)", 100.0 * d("shortFromList") / d("shortSigned"), 70, 100);
+            if (d("futuresTeams") > 0) add("fapool", "Futures deals per team", d("futures") / d("futuresTeams"), 5, 12);
+            if (d("futures") >= 10) add("fapool", "Futures deals from the pool, not the team's own squad (%)", 100.0 * d("futuresPool") / d("futures"), 5, 60);
+        }
+        // #80 team direction over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("direction") && snaps.front()->contains("direction")) {
+            double winNowMax = 0, blowMax = 0, kinds = 0, seasons = 0;
+            for (const Json* sn : snaps) {
+                if (!sn->contains("direction")) continue;
+                const Json& m = sn->at("direction").at("mix");
+                winNowMax = std::max(winNowMax, m.value("win_now", 0.0));
+                blowMax = std::max(blowMax, m.value("blow_it_up", 0.0));
+                kinds += static_cast<double>(m.size());
+                ++seasons;
+            }
+            add("direction", "Most AI teams on Win now in a season", winNowMax, 0, 3, 0, 5);
+            add("direction", "Most AI teams on Blow it up in a season", blowMax, 0, 3, 0, 5);
+            add("direction", "Directions in use a season (of 5)", seasons ? kinds / seasons : 0.0, 3.5, 5);
+            const Json& A = snaps.front()->at("direction");
+            const Json& B = snaps.back()->at("direction");
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            const double yrs = static_cast<double>(snaps.size() - 1);
+            add("direction", "Direction changes per AI team a season", (B.value("changes", 0.0) - A.value("changes", 0.0)) / yrs / teams, 0.1, 1.0, 0, 2);
+            add("direction", "Flip-flops (a second change in a league year) per team a season", (B.value("flips", 0.0) - A.value("flips", 0.0)) / yrs / teams, 0, 0.1, 0, 0.3);
+            // trades by direction: deadline deals from sellers (Rebuild / Blow it up) to buyers (Win now / Contending), and
+            // future firsts traded away by direction (per team-season on it)
+            double deadline = 0, sellerToBuyer = 0;
+            std::map<std::string, double> firsts, teamSeasons;
+            std::map<std::string, int> roundOf;
+            for (const auto& pk : w.picks) roundOf[pk.id] = pk.round;
+            for (std::size_t i = 1; i < snaps.size(); ++i) {
+                const Json& by = snaps[i - 1]->at("direction").at("byTeam");
+                for (auto it = by.begin(); it != by.end(); ++it) teamSeasons[it.value().get<std::string>()] += 1;
+                const int d0 = snaps[i - 1]->at("direction").value("day", 0), d1 = snaps[i]->at("direction").value("day", 0);
+                for (const auto& tr : w.trades) {
+                    if (tr.day < d0 || tr.day >= d1) continue;
+                    if (tr.kind == "deadline") {
+                        ++deadline;
+                        const std::string& sd = tr.toDirection; const std::string& bd = tr.fromDirection; // the seller receives the offer (t.to); directions on the day
+                        sellerToBuyer += (sd == "rebuild" || sd == "blow_it_up") && (bd == "win_now" || bd == "contending");
+                    }
+                    for (const auto& id : tr.fromPicks) firsts[tr.fromDirection] += roundOf.count(id) && roundOf.at(id) == 1;
+                    for (const auto& id : tr.toPicks) firsts[tr.toDirection] += roundOf.count(id) && roundOf.at(id) == 1;
+                }
+            }
+            if (deadline >= 5) add("direction", "Deadline deals from a Rebuild / Blow it up team to a Win now / Contending one (%)", 100.0 * sellerToBuyer / deadline, 50, 100);
+            auto rate = [&](const char* d) { return teamSeasons[d] > 0 ? firsts[d] / teamSeasons[d] : 0.0; };
+            double others = 0;
+            for (const char* d : {"contending", "retool", "rebuild", "blow_it_up"}) others = std::max(others, rate(d));
+            if (teamSeasons["win_now"] >= 2) add("direction", "Future firsts traded away per team-season: Win now over the next-highest direction (ratio)", others > 0 ? rate("win_now") / others : (rate("win_now") > 0 ? 9.0 : 1.0), 1.0, 1e9);
+        }
+        // queue 20 nagging injuries over the window (aggravation and nagging together: no endless loop)
+        if (snaps.size() >= 2 && snaps.back()->contains("nagging") && snaps.front()->contains("nagging")) {
+            const Json& A = snaps.front()->at("nagging");
+            const Json& B = snaps.back()->at("nagging");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            if (d("minorMod") >= 20) add("nagging", "Minor / Moderate injuries rolled nagging (%)", 100.0 * d("rolled") / d("minorMod"), 3, 40, 0, 60);
+            if (d("spellsPlayed") >= 5 && d("spellsRested") >= 5) {
+                // per game he was first expected out: a played-through spell should run longer than a rested one
+                const double played = d("gamesPlayed") / std::max(1.0, d("startPlayed")), rested = d("gamesRested") / std::max(1.0, d("startRested"));
+                add("nagging", "Nagging spell length per expected game, played through / rested (ratio)", rested > 0 ? played / rested : 0.0, 1.05, 3, 0.8, 1e18);
+            }
+            if (d("spellsPlayed") >= 5) add("nagging", "Extra games a nagging injury added when played on (mean)", d("extensions") / d("spellsPlayed"), 0.2, 3, 0, 6);
+            if (d("rolled") >= 10) add("nagging", "Nagging injuries that turned into an aggravation (%)", 100.0 * d("aggravated") / d("rolled"), 0, 30, 0, 60);
+            add("nagging", "Longest Minor / Moderate spell (his team's games, whole run)", B.value("longest", 0.0), 0, 12, 0, 20);
+        }
+        // #5 relationships over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("relations") && snaps.front()->contains("relations")) {
+            const Json& A = snaps.front()->at("relations");
+            const Json& B = snaps.back()->at("relations");
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            add("relations", "Practice fights per team a season", (B.value("fights", 0.0) - A.value("fights", 0.0)) / seasons / teams, 3, 6, 0, 15);
+            add("relations", "Escalated fights per team a season", (B.value("escalations", 0.0) - A.value("escalations", 0.0)) / seasons / teams, 0, 1, 0, 3);
+            add("relations", "Notable good ties per player", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("goodPerPlayer", 0.0) : 0.0; }), 1.5, 3);
+            add("relations", "Notable bad ties per player", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("badPerPlayer", 0.0) : 0.0; }), 0.3, 1);
+            add("relations", "Hostile pairs per roster", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("hostilePerRoster", 0.0) : 0.0; }), 0, 3, 0, 8);
+            add("relations", "Hostile pairs sharing a social group per roster", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("hostileSameGroup", 0.0) : 0.0; }), 0, 0.3, 0, 2);
+            add("relations", "Agents' ties with front offices, mean strength (0 = all Neutral)", avg([](const Json& s) { return s.contains("relations") ? s.at("relations").value("agentAbs", 0.0) : 0.0; }), 0, 30, 0, 60);
+        }
+        // #87 the room's measures
+        if (snaps.size() >= 2 && snaps.back()->contains("room") && snaps.front()->contains("room")) {
+            const Json& A = snaps.front()->at("room");
+            const Json& B = snaps.back()->at("room");
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            auto RM = [](const char* k) { return [k](const Json& s) { return s.contains("room") ? s.at("room").value(k, 0.0) : 0.0; }; };
+            add("room", "Team leaders per team", avg(RM("leadersPerTeam")), 1.2, 2.6, 0.3, 3);
+            add("room", "Rookies who are Team leaders", avg(RM("rookieLeaders")), 0, 0, 0, 0);
+            add("room", "Teams with one Team leader or none (%)", avg(RM("fewLeadersShare")), 5, 35, 0, 70);
+            add("room", "Team leaders aged 26-32 (%)", avg(RM("leaderAges2632")), 55, 100, 30, 100);
+            add("room", "Team leaders who are stars, QBs or 4+ season veterans (%)", avg(RM("leaderStarsQbVets")), 70, 100, 40, 100);
+            add("room", "Toxic rooms a season (league)", (B.value("toxic", 0.0) - A.value("toxic", 0.0)) / seasons, 1, 2, 0, 8);
+            add("room", "Electric rooms a season (league)", (B.value("electric", 0.0) - A.value("electric", 0.0)) / seasons, 1, 2, 0, 8);
+            add("room", "Chemistry share, high-continuity teams minus low", avg([](const Json& s) {
+                    if (!s.contains("room")) return 0.0;
+                    const double h = s.at("room").value("chemHighCont", -1.0), l = s.at("room").value("chemLowCont", -1.0);
+                    return h < 0 || l < 0 ? 0.0 : h - l; }), 0.08, 0.5);
+            add("room", "Room measures' points a game, best team minus worst", avg(RM("pointsSpread")), 2, 7, 0, 12);
+            add("room", "Players Happy (%)", avg(RM("level_happy")), 15, 35);
+            add("room", "Players Content (%)", avg(RM("level_content")), 35, 55);
+            add("room", "Players Unsettled (%)", avg(RM("level_unsettled")), 10, 26);
+            add("room", "Players Unhappy (%)", avg(RM("level_unhappy")), 4, 14);
+            add("room", "Players Checked out (%)", avg(RM("level_checked_out")), 1, 6);
+        }
+        // #7 promises over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("promises7") && snaps.front()->contains("promises7")) {
+            const Json& A = snaps.front()->at("promises7");
+            const Json& B = snaps.back()->at("promises7");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            add("promises", "Promises made per team a season", d("made") / seasons / teams, 0.5, 6);
+            add("promises", "Kept (% of judged)", 100.0 * d("kept") / std::max(1.0, d("kept") + d("broken") + d("broken_met") + d("missed")), 55, 95);
+            add("promises", "Broken after he met it (% of met conditional promises)", 100.0 * d("broken_met") / std::max(1.0, d("conditionalMet")), 0, 5, 0, 25);
+            add("promises", "Conditional promises met (%)", d("conditional") > 0 ? 100.0 * d("conditionalMet") / d("conditional") : 50.0, 40, 60);
+            add("promises", "Credibility, lowest team (now)", B.value("credMin", 0.0), 15, 70, 1, 100);
+            add("promises", "Credibility, highest team (now)", B.value("credMax", 0.0), 50, 99, 0, 100);
+        }
+        // #88 talks and meetings over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("talks88") && snaps.front()->contains("talks88")) {
+            const Json& A = snaps.front()->at("talks88");
+            const Json& B = snaps.back()->at("talks88");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const std::string& k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            add("talks", "One-on-ones per team a week", d("offered") / seasons / teams / 18.0, 1, 3, 0, 8);
+            for (const char* a : {"reassure", "explain", "praise", "challenge", "promise"})
+                if (d(a) >= 20) add("talks", std::string("Lands (%): ") + a, 100.0 * d(std::string(a) + "_land") / d(a), 40, 70, 15, 95);
+            add("talks", "Team meetings per team a season", d("meetings") / seasons / teams, 1, 6, 0, 15);
+        }
+        // #8 mentoring and drift over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("mentoring8") && snaps.front()->contains("mentoring8")) {
+            const Json& A = snaps.front()->at("mentoring8");
+            const Json& B = snaps.back()->at("mentoring8");
+            auto MG = [](const char* k) { return [k](const Json& s) { return s.contains("mentoring8") ? s.at("mentoring8").value(k, 0.0) : 0.0; }; };
+            add("mentoring", "Young players with a mentor, AI teams (%)", avg(MG("mentoredShare")), 40, 70, 10, 95);
+            add("mentoring", "League work ethic mean, change over the window", B.value("workEthic", 0.0) - A.value("workEthic", 0.0), -0.5, 0.5, -1.5, 1.5);
+            add("mentoring", "League professionalism mean, change over the window", B.value("professionalism", 0.0) - A.value("professionalism", 0.0), -0.5, 0.5, -1.5, 1.5);
+            add("mentoring", "Trait drifts past their season limit", avg(MG("overLimit")), 0, 0, 0, 0);
+            add("mentoring", "Season drift used, share of the limit at week 1 (%)", avg(MG("limitUsed")), 0, 60);
+        }
+        // #6 upside and escalation over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("esc6") && snaps.front()->contains("esc6")) {
+            const Json& A = snaps.front()->at("esc6");
+            const Json& B = snaps.back()->at("esc6");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const char* k) { return (B.value(k, 0.0) - A.value(k, 0.0)) / seasons / teams; };
+            add("escalation", "Minor breaks per team a season", d("break_minor"), 4, 8, 0, 20);
+            add("escalation", "Major breaks per team a season", d("break_major"), 1, 3, 0, 8);
+            add("escalation", "Extreme breaks per team a season", d("break_extreme"), 0, 0.5, 0, 2);
+            const double breaks = d("break_minor") + d("break_major") + d("break_extreme");
+            add("escalation", "Breaks by a player who broke in the last 6 weeks (%)", breaks > 0 ? 100.0 * d("break_repeat") / breaks : 0.0, 0, 15, 0, 40);
+            add("escalation", "Good events per team a season", d("good"), 2, 5, 0, 12);
+            add("escalation", "Ultimatums per team a season", d("ultimatum"), 0, 1, 0, 3);
+            add("escalation", "Holdouts turned public trade demands (league a season)", d("trade_demand") * teams, 0, 4, 0, 15);
+        }
+        // #41 approval groups
+        if (snaps.size() >= 2 && snaps.back()->contains("approval41")) {
+            auto AP = [](const char* k) { return [k](const Json& s) { return s.contains("approval41") ? s.at("approval41").value(k, 0.0) : 0.0; }; };
+            for (const char* g : {"players", "staff", "media"}) {
+                const std::string k = std::string(g) + "Words";
+                add("approval", std::string("Words in use league-wide: ") + g + " (of 5)", avg([k](const Json& s) { return s.contains("approval41") ? s.at("approval41").value(k, 0.0) : 0.0; }), 3, 5, 1, 5);
+            }
+            add("approval", "Teams whose Players word differs from buy-in's (%)", avg(AP("playersVsBuyIn")), 15, 60);
+        }
+        // #82 injured-list choices over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {
+            const Json& A = snaps.front()->at("injuredList");
+            const Json& B = snaps.back()->at("injuredList");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            add("injuredlist", "Return designations per team a season", d("designations") / seasons / teams, 1, 8, 0, 8.01);
+            if (d("designations") >= 10) add("injuredlist", "Practice windows that ran out (%)", 100.0 * d("expired") / d("designations"), 0, 30);
+            if (d("placements") >= 10) add("injuredlist", "IR placements where he'd have been back inside the minimum (doctor's read off, %)", 100.0 * d("trueShort") / d("placements"), 0, 20);
+            add("injuredlist", "IR placements refused (not hurt long enough) a season (league)", d("blocked") / seasons, 0, 5);
+            add("injuredlist", "Camp-list (PUP / NFI) placements per team at the cut-down", d("campLists") / seasons / teams, 0.1, 3);
+        }
+        // #61 three-team deals over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("threeTeam") && snaps.front()->contains("threeTeam")) {
+            const Json& A = snaps.front()->at("threeTeam");
+            const Json& B = snaps.back()->at("threeTeam");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            add("trades3", "Three-team deals a season (league)", d("deals") / seasons, 0.2, 3, 0, 6);
+            if (d("deals") >= 3) {
+                add("trades3", "Three-team deals made for salary or assets (%)", 100.0 * (d("salary") + d("asset")) / d("deals"), 90, 100);
+                add("trades3", "Three-team deals a team took at a loss in its own view (%)", 100.0 * d("losing") / d("deals"), 0, 5, 0, 20);
+            }
+        }
         // #44 GM philosophy
         if (snaps.back()->contains("gm")) {
             auto G = [&](const char* k) { return avg([k](const Json& s) { return s.contains("gm") ? s.at("gm").value(k, 0.0) : 0.0; }); };
@@ -1246,6 +1768,17 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             for (const Json* s : snaps)
                 if (s->contains("gm")) { hp += s->at("gm").value("charHiGmPicks", 0.0); hr += s->at("gm").value("charHiGmRisk", 0.0); lp += s->at("gm").value("charLoGmPicks", 0.0); lr += s->at("gm").value("charLoGmRisk", 0.0); }
             if (hp >= 20 && lp >= 20) add("gm", "Character-risk picks: high-professionalism GMs over low (ratio)", lr > 0 ? (hr / hp) / (lr / lp) : 1.0, 0.0, 0.95);
+            // diagnostic (Rob 2026-11-23: does a strict GM see the risk?): of risk picks, the drafting staff's character
+            // read and how many it showed as a risk at all (a penalty above 0); informational ranges
+            for (const char* band : {"early", "late"}) {
+                const std::string b = band;
+                const double n = last.value("charDiag_" + b + "Picks", 0.0);
+                if (n < 5) continue;
+                const std::string when = b == "early" ? "rounds 1-2" : "rounds 3-7";
+                add("gm", "Character-risk picks, " + when + ": the staff's character read at the pick (%)", last.value("charDiag_" + b + "Known", 0.0) / n, 0, 100);
+                add("gm", "Character-risk picks, " + when + ": shown as a risk (penalty above 0, %)", 100.0 * last.value("charDiag_" + b + "Seen", 0.0) / n, 0, 100);
+                add("gm", "Character-risk picks, " + when + ": mean penalty (board points)", last.value("charDiag_" + b + "Cost", 0.0) / n, 0, 100);
+            }
         }
         add("fa", "Visits declined (%)", avg([](const Json& s) {
                 const double v = s.at("churn").value("visit", 0.0), d = s.at("churn").value("visit_declined", 0.0);
@@ -1270,6 +1803,43 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("churn", "Pick trades a year (draft weekend and pick-only)", avg([](const Json& s) { return s.at("churn").value("pickTrades", 0.0); }), 25, 40);
     add("churn", "Cap dumps a year", avg([](const Json& s) { return s.at("churn").value("capDumps", 0.0); }), 2, 6);
     add("churn", "All trades a year", avg([](const Json& s) { return s.at("churn").value("playerTrades", 0.0) + s.at("churn").value("pickTrades", 0.0) + s.at("churn").value("capDumps", 0.0); }), 85, 110);
+    // #62 Part D (trade-logic review targets)
+    {
+        std::vector<double> pt, pk;
+        for (const Json* sn : snaps) {
+            if (!sn->contains("churn")) continue;
+            pt.push_back(sn->at("churn").value("playerTrades", 0.0));
+            pk.push_back(sn->at("churn").value("pickTrades", 0.0));
+        }
+        auto cv = [](const std::vector<double>& v) {
+            if (v.size() < 2) return 0.0;
+            double m = 0, s = 0;
+            for (double x : v) m += x;
+            m /= static_cast<double>(v.size());
+            for (double x : v) s += (x - m) * (x - m);
+            return m > 0 ? std::sqrt(s / static_cast<double>(v.size() - 1)) / m : 0.0;
+        };
+        if (pt.size() >= 3) {
+            add("trades62", "Player trades: season-to-season spread (coefficient of variation)", cv(pt), 0, 0.25, 0, 0.5);
+            add("trades62", "Pick trades vary by season (coefficient of variation; 0 = a fixed count)", cv(pk), 0.03, 0.4);
+        }
+        add("trades62", "Pick trades on draft day (% of pick trades)", 100.0 * avg([](const Json& s) { return s.at("churn").value("draftDayPickTrades", 0.0); }) /
+                                                                       std::max(1.0, avg([](const Json& s) { return s.at("churn").value("pickTrades", 0.0); })), 50, 100);
+        add("trades62", "Deadline deals a season", avg([](const Json& s) { return s.at("churn").value("deadlineDeals", 0.0); }), 6, 12, 0, 25);
+        // (watch only until the targets are re-sourced: the #62 review's open question 4)
+        add("trades62", "Blockbusters a season (a first or a top-10 player at his position moving)", avg([](const Json& s) { return s.at("churn").value("blockbusters", 0.0); }), 3, 8);
+        add("trades62", "Stars traded a season (top 5 at his position)", avg([](const Json& s) { return s.at("churn").value("starsTraded", 0.0); }), 0, 3);
+        const double tt = avg([](const Json& s) { return s.at("churn").value("twoTeamTrades", 0.0); });
+        const double chance = w.L.teams.size() > 1 ? (static_cast<double>(w.L.teams.size()) / std::max<std::size_t>(1, w.L.divisions.size()) - 1.0) / (static_cast<double>(w.L.teams.size()) - 1.0) : 0.0;
+        if (tt > 0 && chance > 0)
+            add("trades62", "Trades within a division against chance (ratio; under 1 = rarer)", avg([](const Json& s) { return s.at("churn").value("divisionTrades", 0.0); }) / tt / chance, 0, 0.9, 0, 1.5);
+        if (snaps.size() >= 2) {
+            const Json& A = snaps.front()->at("churn");
+            const Json& B = snaps.back()->at("churn");
+            const double ls = B.value("longShots", 0.0) - A.value("longShots", 0.0);
+            if (ls >= 5) add("trades62", "Teams under 10 % playoff odds that sell on deadline day (%)", 100.0 * (B.value("longShotSellers", 0.0) - A.value("longShotSellers", 0.0)) / ls, 50, 90);
+        }
+    }
     add("churn", "Free-agent signings a year", avg([](const Json& s) { return s.at("churn").at("sign").get<double>(); }), 300, 1200, -1e18, 3000);
     add("churn", "Holdouts and hold-ins a year", avg([](const Json& s) { return s.at("churn").at("holdout").get<double>() + s.at("churn").at("hold_in").get<double>(); }), 2, 6);
     // MG31-32: owners and the business (targets: about 5-7 coach / GM changes a year; real revenue spreads ~2x)
@@ -1408,8 +1978,12 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("league", "Moves with a reason code (%)", V.at("movesWithReasonPct").get<double>(), 99.9, 100, 90, 100);
             if (V.at("headlinesPerWeek").get<double>() >= 0) add("league", "Headlines a week in season", V.at("headlinesPerWeek").get<double>(), 6, 10, 1, 25);
             add("league", "Headlines naming a low-profile player (public profile under a starter's)", V.at("lowProfileHeadlines").get<double>(), 0, 0, -1e18, 50);
-            if (V.at("reportBentPct").get<double>() >= 0) add("league", "Injury-report bends, share of listed players (%; about 10)", V.at("reportBentPct").get<double>(), 6, 15, 1, 30);
-            add("league", "Out players listed healthy (never)", V.at("reportOutHealthy").get<double>(), 0, 0, -1e18, 0);
+            // #94: designations are chances, honest for every team
+            if (V.at("reportQPlayedPct").get<double>() >= 0) add("league", "Questionable players who play (%)", V.at("reportQPlayedPct").get<double>(), 65, 75, 45, 90);
+            if (V.at("reportDPlayedPct").get<double>() >= 0) add("league", "Doubtful players who play (%)", V.at("reportDPlayedPct").get<double>(), 20, 30, 5, 50);
+            add("league", "Out players who play (never)", V.at("reportOutPlayed").get<double>(), 0, 0, -1e18, 0);
+            if (V.at("reportPoorOffPct").get<double>() >= 0) add("league", "Designations a step off, poor doctor (Diagnosis 7 or less, %)", V.at("reportPoorOffPct").get<double>(), 15, 20, 5, 35);
+            if (V.at("reportGoodOffPct").get<double>() >= 0) add("league", "Designations a step off, good doctor (Diagnosis 14 or more, %)", V.at("reportGoodOffPct").get<double>(), 0, 5, -1e18, 12);
             add("league", "Needs filled twice in one week, in season (a season)", V.at("doubleFillsPerSeason").get<double>(), 0, 10, -1e18, 200);
         }
         // Answers (#9 section 3; Rob's soak check): the AI reads players at its GM's quantile of the band

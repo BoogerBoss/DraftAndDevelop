@@ -1,0 +1,38 @@
+// #6 Locker-room upside and escalation (group 7 G6; mgmt escalation.h). Every number is a placeholder.
+//
+// Good events (section 1, E3): a player Happy for happyWeeks+ weeks has `chance` a week (x leaderMult for Team leaders
+// and captains, x the storyteller's personality setting), lower for a team that just had one (x recent, recovering
+// over recoverWeeks). Goodwill while Happy: a role change lands x roleChange; he won't hold out.
+// Breaks (section 2): pressure is the storyteller's boiling point (vented reasons count less); his threshold shifts
+// with ego (x (1 - egoShift x (ego - 10)), 0.75-1.25). Tiers Minor / Major / Extreme at their pressure; a tier fires
+// with `odds` a week, cut after his last break at that tier or above (x (weeks since / coolWeeks)^2, so the odds
+// recover). A break vents every bad reason behind it (they count `vent` less for pressure from then on).
+// Causes (section 3): players unite behind a demand; clout = joiners' voice weight / the roster's; at fyiClout the
+// captains tell you; at ultimatumClout an ultimatum becomes possible, at ultimatumPer x clout a week, only with a Team leader or two
+// Locker room voices behind it; an answered cause rests coolWeeks. Holdouts (section 4): a holdout past
+// demandDays (or at once with a bad tie with you, <= badTie) by a player with ego or financial ambition demandTrait+
+// turns into a public trade demand.
+{
+  "good": { "happyWeeks": 2, "chance": 0.025, "leaderMult": 1.5, "recent": 0.2, "recoverWeeks": 2, "roleChange": 0.7,
+            "kinds": {
+              "breakthrough": { "label": "Film-room breakthrough", "maxAge": 26 },
+              "leader_moment": { "label": "Leader moment", "buyIn": 2 },
+              "under_wing":   { "label": "Takes a kid under his wing", "minSeasons": 5 },
+              "recruiter":    { "label": "Recruiter", "tie": 12 },
+              "team_first":   { "label": "Team-first", "minLoyalty": 12, "tie": 10 },
+              "community":    { "label": "Community favourite", "minMedia": 12, "fans": 2, "media": 2 } } },
+  "breaks": { "egoShift": 0.03,
+              "tiers": [ { "id": "minor", "label": "Minor", "pressure": 9, "odds": 0.35, "coolWeeks": 3, "vent": 0.5 },
+                         { "id": "major", "label": "Major", "pressure": 13, "odds": 0.4, "coolWeeks": 6, "vent": 0.75 },
+                         { "id": "extreme", "label": "Extreme", "pressure": 22, "odds": 0.2, "coolWeeks": 10, "vent": 1.0 } ],
+              "criticise": -25, "sulkGrade": -8, "walkoutFine": 50000 },
+  "causes": { "fyiClout": 0.15, "ultimatumClout": 0.35, "ultimatumPer": 0.3, "coolWeeks": 8, "joinStake": 0.4,
+              "stake": { "tiePer": 0.01, "sameGroup": 0.3, "matching": 0.3, "traits": 0.025 },
+              "heard": 2, "refused": -2, "tieHeard": 4, "tieRefused": -6, "highBuyIn": 30,
+              "kinds": {
+                "pay_him":       { "label": "Pay him",        "demand": "open extension talks" },
+                "keep_him":      { "label": "Keep him",       "demand": "take him off the block" },
+                "keep_coach":    { "label": "Keep the coach", "demand": "back the coach publicly" },
+                "treat_us_right":{ "label": "Treat us right", "demand": "a gesture" } } },
+  "holdout": { "demandDays": 14, "demandTrait": 14, "badTie": -30 }
+}

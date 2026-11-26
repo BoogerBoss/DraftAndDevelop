@@ -92,6 +92,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
         r.udfaPoolSd = j.at("udfaPool").value("sd", 4.0);
     }
     r.inSeasonSignMinimumValue = get_num(j, "inSeasonSignMinimumValue", p);
+    r.offseasonFloor = j.contains("offseasonFloor") ? j.at("offseasonFloor").get<int>() : 70;
     const Json& inj = j.at("placeholderInjuries");
     r.injuriesPerTeamPerGame = get_num(inj, "perTeamPerGame", p);
     for (const auto& x : inj.at("gamesOut")) r.injuryGamesOut.push_back({x[0].get<int>(), x[1].get<double>()});
@@ -100,13 +101,18 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     return r;
 }
 
+namespace {
+std::uint64_t worldSerials = 0;
+}
+
+void World::new_serial() { serial = ++worldSerials; }
+
 World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const GeneratorData& g)
     : dir(d), st(std::move(state)), pd(defs), gen(g), L(st.league), rules(st.league.rules), policy(load_roster_policy(d)), sd(load_staff_defs(d)),
       depthData(load_depth_data(d)), schemes(load_scheme_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), draftData(load_draft_data(d)), fog(load_fog_settings(d, defs)), dev(load_dev_settings(d, defs)),
       yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
 {
-    static std::uint64_t next = 0;
-    serial = ++next;
+    new_serial();
     reindex();
     negotiationData = d.load("contracts/negotiation.json");
     reputationData = d.load("contracts/reputation.json");

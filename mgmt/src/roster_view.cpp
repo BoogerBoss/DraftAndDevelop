@@ -1,5 +1,6 @@
 // #12 Part B: the cut-down table, daily waiver flags and the roster tabs' counter strip. Settings: roster/charts.json.
 #include "footballmgmt/roster_view.h"
+#include "footballmgmt/roster_games.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,6 +53,11 @@ std::vector<CutRow> cutdown_table(const World& w, const std::string& team)
         r.psEligible = !practice_squad_veteran(w, p->id);
         r.claimChance = claim_chance(w, team, *p);
         r.claimWord = label_for(w, "likelihood", r.claimChance, "0-1");
+        if (r.psEligible) {
+            r.comeBackChance = stash_return_chance(w, team, *p);
+            r.comeBackWord = label_for(w, "likelihood", r.comeBackChance, "0-1");
+        }
+        r.takers = likely_takers(w, team, *p);
         if (auto c = w.contracts.find(p->id); c != w.contracts.end()) {
             r.saving = release_saving(w, p->id);
             r.deadMoney = std::max<Money>(0, cap_hit(w, c->second, s) - r.saving);

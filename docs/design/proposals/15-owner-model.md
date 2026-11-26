@@ -1,7 +1,98 @@
 # #15 Owner model — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 9 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-25**). Group 9 of the implementation
+order. Not current until approved. The Refresh section fits it to what's been approved since and **overrides the
+older sections where they differ**. Every number is a placeholder to tune._
+
+## Refresh (2026-11-25)
+**Approved since 2026-11-18 that this builds on:** #5 relationships, #6 locker room, #7 promises, #13 staff loop, #14
+analytics, #16 your career, #24 wording, #40 trades and contracts, #41 approval groups, #44 GM philosophy, #63 rumours,
+#87 room measures, and the consistency review.
+
+**O1. Already settled elsewhere** (old questions 11–17 drop):
+- **Review timing:** each club's review is on the day after its last game (Black Monday if it misses the playoffs).
+  Goals and the expectation's first read are set there and fixed at camp opening. _#16 Q5, approved._
+- **Warnings:** you're fired only after a warning in your current spell at Low or Very low: the emergency meeting, or
+  a final warning at the review whose condition comes from §6's worst-area table. _#16 Q4, approved._
+- **Interest elsewhere** (listening, asking, declining) moves **Conduct and culture**. _#16 §6, approved._
+- **One "Fans" value**, on #24's attitude ladder; the Money area reads it. _#24 Q3._
+- **Personality words:** #24's two-ended ladder: Very [low end] · [low end] · **Balanced** · [high end] · Very [high
+  end], each scale naming its ends in data (e.g. Very impatient · Impatient · Balanced · Patient · Very patient).
+  §7's table becomes the scale-end data. _#24._
+- **Area importance words:** #24's amount ladder (None · Low · Some · Strong · Very strong), replacing "Matters most
+  …". _#24._
+- **Progress words:** On track · Behind · Met · Missed, the same as #7 (§3's "At risk / Off track" go). _#7 Q9._
+
+**O2. The Conduct and culture area's inputs**, updated to what's approved:
+- **Broken promises** (#7). Broken tags drop: tags are only messages to other GMs since #40 and cost nothing.
+- **Players** = #87's buy-in (the locker room's view of you, #41).
+- **Staff** = #41's staff approval (replaces "staff harmony").
+- **Media** = #41's media approval.
+- **League incidents; unhappy, checked-out or holdout players** (#6).
+- **Ignoring the owner on the interview panel** (09 5h).
+- **Interest in other jobs** (#16).
+- **Culture goals** (§4).
+
+**O3. Standing and the owner's tie with you are different things** (#5, #16). Standing is his judgement of your work
+this spell; it fires you. His tie with you is #5's memory ("fired him", "won us a title"); #16's hiring reads it.
+Neither feeds the other.
+
+**O4. The owner's money limits** (from #40, Rob 2026-11-21: "whether he will pay big signing bonuses and guarantees up
+front, limits on the size or length of guarantees, deals that need his OK, and how this sits with the league's cash
+floor").
+- **What it covers:** **cash paid up front**: signing bonuses and fully guaranteed money. Not the cap, which #40
+  already handles. Player cash is already one of the budget's areas (00 §14).
+- **No new rating.** It comes from his **spending** scale, his **motive** (a pride owner pays for stars) and the
+  club's **revenue** (big markets have more to spend), not from a wealth rating.
+- **His comfort line:** each deal's guaranteed money and length is measured against a line set by those three.
+  - **Inside the line:** you just do the deal. Nothing changes.
+  - **Over the line:** the deal needs **his OK** before you can offer it, as a to-do Decision. He answers **Yes · No ·
+    Yes, if** (a condition such as "only if we make the playoffs", which becomes a goal like any O2 condition).
+  - **The odds** of a yes rise with his spending scale, your standing, a pride owner and a star player, and fall after a
+    recent no on the same player. Odds, not a hard cap: even a tight-fisted owner sometimes says yes.
+  - Asking costs nothing. Going around him isn't possible: the deal can't be offered without the yes.
+- **Length:** a guarantee longer than his line (e.g. 3+ years for a frugal owner) also needs his OK.
+- **The cash floor** (the league's 90 % minimum spend): when the club is heading under the floor, his line rises by the
+  shortfall. He'd have to pay it anyway, the same logic as #40's planner.
+- **What you see:** the owner card and the contract screen show his line in words and money, e.g. "Comfortable up to
+  $40M guaranteed, 2 years". A deal over it shows **Needs the owner's OK**.
+- **AI teams:** the same rules. An AI GM's free-agency spending (#44) works inside his owner's line and asks the same
+  way.
+- **Delegation:** your delegated GM never asks the owner. Over-the-line deals come to you (#40's limits).
+
+**O5. Hot-seat news goes through rumours** (#63: only real leaks). "GM on the hot seat" appears when an owner's
+standing for his GM is Low or below and a leak happens. Other teams' standing is never shown (old Q9).
+
+**O6. Simplify the overall standing:** drop the **85 cap** on each area (§1 step 1). The worst-area rule alone stops one
+area hiding another, and one rule is easier to explain than two.
+
+**O7. AI pushback** uses #44's **aggressive ↔ cautious** scale (was 03 B9's "aggressive GMs").
+
+**O8. A new hire** includes you after taking a new job through #16 (approved). The grace period (§2) applies.
+
+### Questions (refreshed; these replace the old list at the end)
+1. **Standing by five areas** (Winning, Development, Conduct and culture, Goals, Money), each shown as a word and an
+   arrow with how much it matters to this owner. Overall is the weighted mean, **at most one step above the worst area
+   that matters**, and the 85 cap is dropped (O6)? _Recommend: yes._
+2. **The grace period:**
+   - in year 1 you're never fired, and misses count half;
+   - in year 2 only the review can fire you;
+   - your tenure at the start of a save is 0, while AI GMs are staggered.
+
+   _Recommend: yes._
+3. **A visible yearly expectation** ("8–9 wins: compete for the playoffs") with a Why?, from the **public power
+   ranking**, not true strength. A first read at the review, fixed at camp opening? _Recommend: yes._
+4. **Culture goals:** the owner sets 0–2 by personality ("Play young players", "Keep our stars"…), with small stakes in
+   their own area. Missing one never fires you on its own? _Recommend: yes._
+5. **Pushing back:** one goal a season at camp opening, with a reason. The owner agrees, meets you halfway or refuses,
+   by odds. A small cost is always paid, halved for a valid reason. The vision can be pushed back only when a new one is
+   drawn? _Recommend: yes._
+6. **The emergency meeting's condition comes from the worst area** (e.g. a bad locker room: no incident and no new
+   Unhappy player for 6 weeks)? _Recommend: yes._
+7. **Business layer Off:** the Money area is greyed and its weight spread over the others? _Recommend: yes._
+8. **The owner's money limits (O4):** a comfort line on guaranteed money and its length from his spending, motive and
+   the club's revenue. Over the line needs his OK, decided by odds. The cash floor raises the line, and AI teams follow
+   the same rules? _Recommend: yes._
 
 
 **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
@@ -364,7 +455,7 @@ Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme 
   Soak (`franchise_soak.cpp`): the checks above.
 - **Save migration:** every area starts at the old standing; the expectation is computed at the next camp.
 
-## Questions for Rob
+## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)
 1. **"Optional" culture goals:** owner-set (0–2 by personality, small stakes in their own area), or goals you opt
    into? _Recommend owner-set: it gives owners character, and small stakes keep them optional in effect._
 2. **Year-2 firing:** keep the built rule (in year 2 only the review can fire you; in-season firing from year 3)?

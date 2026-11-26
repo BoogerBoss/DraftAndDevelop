@@ -228,6 +228,7 @@ private:
     void after_day();                    // to-dos, expiring offers, the staff log
     void new_year_if_due();
     bool gate(World& w, const TradeProposal& t);
+    bool gate3(World& w, const ThreeTeamDeal& d);
     void add_todo(TodoItem item);
     std::string resolve_offer(TradeOffer& o, bool accept, const std::string& who);
     void note(const std::string& text);

@@ -1,4 +1,6 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/promises.h"
+#include "footballmgmt/relations.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/free_agency.h"
@@ -74,7 +76,14 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
         const double soft = trait_add(w, team, "morale") > 0 ? 1.0 : 0.0, hard = trait_add(w, team, "discipline") > 0 ? 1.0 : 0.0;
         return std::clamp(dir * (soft - hard), -1.0, 1.0);
     }
-    return 0.0; // friends: not modelled yet
+    if (key == "friends") { // #5 A6: friends on that roster (a Hostile teammate there counts against)
+        double v = std::min(1.0, friends_on_team(w, p.id, team) / 2.0);
+        for (const auto& n : notable_ties(w, p.id))
+            if (n.score <= -50)
+                if (const Player* o = w.player(n.other); o && o->teamId == team) v -= 1.0;
+        return std::clamp(v, -1.0, 1.0);
+    }
+    return 0.0;
 }
 
 } // namespace
@@ -166,9 +175,12 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
         }
     // promises are worth what the team's word is worth
     const Json& pv = neg(w).at("promises");
+    (void)pv;
     for (const auto& pr : promises)
-        if (pv.contains(pr)) {
-            const double v = -pv.at(pr).get<double>() * credibility(w, team) / 100.0;
+        if (pv.at("base").contains(pr)) {
+            PromiseSpec ps;
+            ps.commitment = pr;
+            const double v = -promise_value(w, team, id, ps); // #7: base x credibility x his belief (falls as you promise more)
             a.reasons.push_back({"promise:" + pr, v});
             mult += v;
         }
@@ -407,47 +419,13 @@ int credibility(const World& w, const std::string& team)
 // ------------------------------------------------------------------ promises
 std::string make_promise(World& w, const std::string& team, const std::string& id, const std::string& kind, int dueSeason)
 {
-    if (kind != "start" && kind != "no_trade" && kind != "extension") return "unknown promise " + kind;
-    const Player* p = w.player(id);
-    if (!p || p->teamId != team) return id + " is not on " + team;
-    w.promises.push_back({team, id, kind, w.today, dueSeason, false, false});
-    w.log_tx(team, "promise", id, kind + " (by " + std::to_string(dueSeason) + ")");
-    return "";
+    if (kind != "start" && kind != "no_trade" && kind != "extension") return "unknown promise " + kind; // (talks offer these three; promises.h has the rest)
+    PromiseSpec s;
+    s.commitment = kind;
+    s.dueSeason = dueSeason;
+    return make_promise(w, team, id, s);
 }
-
-void resolve_promises(World& w)
-{
-    const int s = w.year.season;
-    const Json& pv = w.negotiationData.at("promises");
-    for (auto& pr : w.promises) {
-        if (pr.resolved || pr.dueSeason > s) continue;
-        const Player* p = w.player(pr.playerId);
-        bool kept = false;
-        if (pr.kind == "start") {
-            const SeasonLine* l = w.files.count(pr.playerId) ? w.files.at(pr.playerId).line_of(s) : nullptr;
-            kept = !p || (l && l->gamesStarted * 2 >= std::max(1, l->gamesActive)); // gone or hurt: nothing to break
-        } else if (pr.kind == "no_trade") {
-            kept = !p || p->teamId == pr.team || w.files.at(pr.playerId).lastTeam == pr.team; // released is not a trade
-        } else if (pr.kind == "extension") {
-            auto c = w.contracts.find(pr.playerId);
-            kept = !p || (c != w.contracts.end() && c->second.teamId == pr.team && c->second.last_real_season() > s);
-        }
-        pr.resolved = true;
-        pr.kept = kept;
-        Reputation& rep = w.teams[pr.team].reputation;
-        if (kept) {
-            rep.credibility = std::min(100, rep.credibility + pv.at("keptGain").get<int>());
-            rep_event(w, pr.team, "keeps_word");
-            agent_event(w, pr.playerId, pr.team, "promise_kept"); // #42 A2
-        } else {
-            rep.credibility = std::max(0, rep.credibility - pv.at("brokenLoss").get<int>());
-            rep_event(w, pr.team, "breaks_promises");
-            agent_event(w, pr.playerId, pr.team, "promise_broken"); // #42 A2
-            w.teams[pr.team].brokenPromises += 3;
-        }
-        w.log_tx(pr.team, kept ? "promise_kept" : "promise_broken", pr.playerId, pr.kind);
-    }
-}
+// (resolve_promises: promises.cpp, #7)
 
 // ------------------------------------------------------------------ holdouts
 void holdouts_at_camp(World& w)
@@ -465,6 +443,7 @@ void holdouts_at_camp(World& w)
         const Money hit = std::max<Money>(1, cap_hit(w, c, s));
         if (static_cast<double>(market_apy(w, *p, s)) / static_cast<double>(hit) < H.at("marketRatio").get<double>()) continue;
         const std::string lvl = morale_level(w, id).at("id").get<std::string>(); // MG27: unhappy players hold out sooner
+        if (lvl == "happy") continue; // #6 goodwill: a Happy player won't hold out
         const int drop = lvl == "unhappy" || lvl == "checked_out" ? w.moodData.at("effects").value("holdoutAmbitionDrop", 2) : 0;
         // #42 A5: a tough or hardline agent talks him into it more easily (the player still decides)
         if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>() - drop - static_cast<int>(std::lround(agent_holdout_push(w, id)))) continue;
@@ -1007,13 +986,21 @@ bool ai_extend(World& w, const std::string& team, const std::string& id, int yea
     // a role term for a player who cares about playing time: the role he expects (it costs nothing extra)
     int ptDir = 1;
     const std::string role = preference_importance(*p, "playing_time", &ptDir) >= TK(w).at("ai").value("roleTermFrom", 14) ? team_role_term(w, *p, team) : "";
+    std::vector<std::string> promised;
     for (int round = 0; round < A.value("maxRounds", 6); ++round) {
-        const Offer o{years, offer, {}, shape, ai.voidYears, ai.escalator, role};
+        const Offer o{years, offer, promised, shape, ai.voidYears, ai.escalator, role};
         const TalkResult r = submit_offer(w, team, id, o);
         if (r.accepted) return negotiate_extension(w, team, id, o).accepted;
         if (r.kind == "walk" || r.kind == "cooling" || r.kind == "unwilling" || r.kind == "none") return false;
         const Money next = r.askNow <= limit ? r.askNow : limit;
-        if (next <= offer) return false; // nothing more to give
+        if (next <= offer) {
+            // #7: out of money, a promise instead: a start he'd get anyway, else no trade for a veteran (once)
+            if (!promised.empty() || !A.value("promiseAtLimit", true)) return false;
+            if (would_start(w, team, *p)) promised.push_back("start");
+            else if (p->age >= A.value("noTradeAge", 29)) promised.push_back("no_trade");
+            else return false;
+            continue;
+        }
         offer = next;
     }
     return false;

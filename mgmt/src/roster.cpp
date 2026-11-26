@@ -1,4 +1,7 @@
 #include "footballmgmt/roster.h"
+#include "footballmgmt/relations.h"
+#include "footballmgmt/injured_list.h"
+#include "footballmgmt/roster_games.h"
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
@@ -123,9 +126,17 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     if (!p) return "unknown player " + id;
     if (p->status != Status::FreeAgent && p->status != Status::DraftProspect) return p->name() + " is not a free agent";
     if (p->status == Status::DraftProspect && kind != "draft" && kind != "udfa") return p->name() + " is still a draft prospect";
+    if (settlement_blocks(w, team, id)) return p->name() + " took an injury settlement from " + team + ": he can't be re-signed yet"; // #5 A4
     if (to == Status::PracticeSquad) return sign_to_practice_squad(w, team, id);
     if (to != Status::Roster) return "players are signed to the roster or the practice squad";
-    if (limit_count(w, team) + 1 > roster_limit(w) && !(w.offseason_roster() && w.file(id).ipp)) { w.pendingContract.reset(); return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")"; }
+    // the offseason exemption covers one international player over the 90 (only while that slot is free)
+    auto ippSlotFree = [&]() {
+        if (!w.offseason_roster() || !w.file(id).ipp) return false;
+        int on = 0;
+        for (const Player* q : w.on_team(team, Status::Roster)) on += w.files.at(q->id).ipp;
+        return on < w.rules.roster.internationalOffseasonExemption;
+    };
+    if (limit_count(w, team) + 1 > roster_limit(w) && !ippSlotFree()) { w.pendingContract.reset(); return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")"; }
     Contract c = contract_for(w, team, *p, kind);
     if (!fits_under_cap(w, team, c)) return team + " has no cap room for " + p->name();
     p->teamId = team;
@@ -250,6 +261,24 @@ std::string promote_from_practice_squad(World& w, const std::string& team, const
     return "";
 }
 
+std::string poach_blocked(const World& w, const std::string& team, const std::string& id)
+{
+    const Player* p = w.player(id);
+    if (!p || p->status != Status::PracticeSquad) return id + " is not on a practice squad";
+    if (p->teamId == team) return "use a promotion for your own practice-squad player";
+    if (auto f = w.files.find(id); f != w.files.end() && f->second.psProtected) return p->name() + " is protected";
+    const int wk = w.current_week();
+    if (wk >= 1) {
+        const int gameDay = w.year.weekGames[static_cast<std::size_t>(wk - 1)];
+        if (gameDay - w.today <= w.rules.roster.poachNextOpponentBlockDays)
+            for (const auto& g : w.season.schedule.games)
+                if (g.week == wk && ((g.home == team && g.away == p->teamId) || (g.away == team && g.home == p->teamId)))
+                    return "can't sign a player off this week's opponent's practice squad";
+    }
+    // (a full 53 doesn't block the offer: the poaching team cuts to make room if he accepts)
+    return "";
+}
+
 std::string poach_player(World& w, const std::string& team, const std::string& id)
 {
     Player* p = w.player(id);
@@ -267,25 +296,7 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
                     return "can't sign a player off this week's opponent's practice squad";
     }
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
-    // #45 A9: his team may answer by promoting him to its 53 (the 53-man pay) when it values him over its worst player
-    // there and has room; then he stays
-    {
-        const std::string from = p->teamId;
-        const Json& Q = w.structureData.at("poaching");
-        double worst = 1e9;
-        for (const Player* q : w.on_team(from, Status::Roster)) worst = std::min(worst, w.value(*q, from));
-        if (w.value(*p, from) > worst + Q.value("keepMargin", 2.0) && limit_count(w, from) + 1 <= roster_limit(w)) {
-            Contract keep = minimum_contract(w, *p, from, cap_season(w));
-            if (fits_under_cap(w, from, keep)) {
-                w.contracts.erase(id);
-                p->status = Status::Roster;
-                f.elevated = false;
-                attach_contract(w, keep);
-                w.log_tx(from, "ps_promoted", id, "promoted to the 53 to keep him from " + w.L.team(team).fullName);
-                return p->name() + " was promoted to his team's 53";
-            }
-        }
-    }
+    // (#58 A1: his team's answer and his choice come first, in roster_games.h's keep window)
     // #45 A9: a real 53-man contract: at least the minimum, more years and money for a player the team values
     Contract c = contract_for(w, team, *p, "poach");
     if (!w.pendingContract) {
@@ -329,7 +340,15 @@ std::string place_on_reserve(World& w, const std::string& team, const std::strin
     if (list == Reserve::None) return "pick a reserve list";
     PlayerFile& f = w.file(id);
     const bool beforeCut = w.today < w.year.day_of("cutdown") && w.today >= w.year.start;
+    // #82: only a player the doctor expects to miss the IR minimum can go on IR (no stashing healthy players)
+    if (list == Reserve::IR && doctor_expected(f) < w.rules.roster.injuredReserveMinGames) {
+        ++w.irBlockedShort;
+        return p->name() + " isn't hurt long enough for IR (the doctor expects " + std::to_string(static_cast<int>(doctor_expected(f) + 0.5)) + " games)";
+    }
     if (list == Reserve::IR) {
+        ++w.irPlacements; // #82 soak: and how often the true time out was under the minimum (the doctor's read was off)
+        w.irPlacementsTrueShort += f.injuryGames < w.rules.roster.injuredReserveMinGames;
+        f.practiceWindowOpenedDay = -1;
         f.irPlacedDay = w.today;
         f.irSeasonOver = false;
         f.irDesignatedForReturn = false;
@@ -368,16 +387,11 @@ std::string activate_from_reserve(World& w, const std::string& team, const std::
     PlayerFile& f = w.file(id);
     if (f.reserve == Reserve::IR) {
         if (f.irSeasonOver || !f.irDesignatedForReturn) return p->name() + " is out for the season";
+        // #82 A2: the return designation (designate_for_return) opened his practice window and used the return
+        if (f.practiceWindowOpenedDay < 0) return p->name() + " needs a return designation first (it opens his practice window)";
         if (w.today < f.irEarliestReturnDay) return p->name() + " can't return before " + date_label(f.irEarliestReturnDay);
-        const bool playoffs = w.part() == "playoffs";
-        TeamFile& t = w.teams[team];
-        if (playoffs ? t.irPlayoffReturnsUsed + 1 > w.rules.roster.injuredReservePlayoffReturns
-                     : t.irReturnsUsed + 1 > w.rules.roster.injuredReserveReturns)
-            return team + " has no IR returns left";
-        if (f.irDesignations + 1 > w.rules.roster.injuredReserveReturnsPerPlayer) return p->name() + " has returned from IR the maximum times this season";
         if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
-        (playoffs ? t.irPlayoffReturnsUsed : t.irReturnsUsed)++;
-        f.irDesignations++;
+        ++w.irActivations;
     } else if ((f.reserve == Reserve::PUP || f.reserve == Reserve::NFI) && !w.offseason_roster() && w.today < f.irEarliestReturnDay) {
         return p->name() + " can't come off the list before " + date_label(f.irEarliestReturnDay);
     } else if (limit_count(w, team) + 1 > roster_limit(w)) {
@@ -386,6 +400,7 @@ std::string activate_from_reserve(World& w, const std::string& team, const std::
     p->status = Status::Roster;
     f.reserve = Reserve::None;
     f.irDesignatedForReturn = false;
+    f.practiceWindowOpenedDay = -1;
     w.log_tx(team, "activate", id);
     return "";
 }
@@ -553,6 +568,7 @@ void process_waivers(World& w)
                 if (limit_count(w, team) + 1 > roster_limit(w) && !(w.makeRoom && w.makeRoom(w, team, *p))) continue;
                 if (claim_player(w, team, id).empty()) { claimed = true; break; }
             }
+        if (claimed && w.stashes.erase(id)) ++w.stashClaimed; // #58 A2: a stash claimed away
         if (!claimed) {
             w.waivedContracts.erase(id);
             const std::string from = w.file(id).waivedBy;
@@ -560,6 +576,7 @@ void process_waivers(World& w)
             w.file(id).waivedBy.clear();
             w.file(id).waiverDay = -1;
             w.log_tx(from, "cleared_waivers", id);
+            stash_cleared(w, id); // #58 A2: a stash comes back by odds
         }
         w.waiverInterest.erase(id);
     }

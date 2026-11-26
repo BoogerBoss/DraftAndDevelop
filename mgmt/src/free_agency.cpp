@@ -1,4 +1,5 @@
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/relations.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
@@ -330,7 +331,7 @@ double offer_pull(const World& w, const FaOffer& o)
     const Player* pl = w.player(o.playerId);
     const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears, o.escalator, o.role}) : 1.0;
     // #40 A8: coaching quality and the depth chart's opportunity by the type of player; a visit's boost
-    const double reasons = pl ? signing_reasons_factor(w, o.team, *pl) : 1.0;
+    const double reasons = (pl ? signing_reasons_factor(w, o.team, *pl) : 1.0) * relation_interest(w, o.playerId, o.team); // #5 A6
     return static_cast<double>(o.apy) * factor * reasons / static_cast<double>(a.apy) * (1.0 + agent_steer(w, o.playerId, o.team) + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
 }
 
@@ -752,5 +753,7 @@ void fa_june1(World& w)
         w.log_tx(f.expiredFrom, "june1_tender", p.id, "110 % tender: exclusive rights after July 22 if unsigned");
     }
 }
+
+std::string sign_fa_offer(World& w, const FaOffer& o) { return sign_offer(w, o, "plan"); }
 
 } // namespace fmgmt

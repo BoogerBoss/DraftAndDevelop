@@ -55,6 +55,19 @@ add_library(footballmgmt
     src/gm_philosophy.cpp
     src/agents.cpp
     src/roster_view.cpp
+    src/plan_mode.cpp
+    src/roster_games.cpp
+    src/trade3.cpp
+    src/fa_pool.cpp
+    src/injured_list.cpp
+    src/direction.cpp
+    src/trade_review.cpp
+    src/relations.cpp
+    src/room.cpp
+    src/promises.cpp
+    src/talks.cpp
+    src/mentoring.cpp
+    src/escalation.cpp
     src/tendencies.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -167,6 +180,23 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_roster_mgmt.cpp
         tests/test_tendencies.cpp
         tests/test_contract_grades.cpp
+        tests/test_plan_mode.cpp
+        tests/test_roster_games.cpp
+        tests/test_trade3.cpp
+        tests/test_fa_pool.cpp
+        tests/test_injured_list.cpp
+        tests/test_nagging.cpp
+        tests/test_direction.cpp
+        tests/test_trade_probes.cpp
+        tests/test_relations.cpp
+        tests/test_room.cpp
+        tests/test_promises.cpp
+        tests/test_talks.cpp
+        tests/test_mentoring.cpp
+        tests/test_escalation.cpp
+        tests/test_approval41.cpp
+        tests/test_injury_report94.cpp
+        tests/test_rookie_scale.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

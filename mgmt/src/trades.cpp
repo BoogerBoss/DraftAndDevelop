@@ -1,4 +1,8 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/promises.h"
+#include "footballmgmt/trade_review.h"
+#include "footballmgmt/direction.h"
+#include "footballmgmt/trade3.h"
 #include "footballmgmt/contract_grades.h"
 #include "footballmgmt/trade_tools.h"
 #include "footballmgmt/class_tiers.h"
@@ -415,7 +419,7 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
         for (const auto* ids : {&t.fromPlayers, &t.toPlayers, &t.fromPicks, &t.toPicks})
             for (const auto& id : *ids) key += "/" + id;
         const double u = static_cast<double>(Rng::hash("judge/" + key) % 10000) / 10000.0 * 2.0 - 1.0;
-        v.get *= 1.0 + u * E.value("noiseAtOne", 0.08) * (20 - trades) / 19.0;
+        if (!w.fogOff) v.get *= 1.0 + u * E.value("noiseAtOne", 0.08) * (20 - trades) / 19.0; // (#62: judgement noise is fog)
     }
 
     const std::string other = answering ? t.from : t.to;
@@ -512,26 +516,20 @@ std::string execute_trade(World& w, const TradeProposal& t)
 {
     const std::string bad = check_trade(w, t);
     if (!bad.empty()) return bad;
-    if (w.tradeGate && !w.tradeGate(w, t)) return "held for the user"; // ui-prototype: a game session's gate
+    if (w.tradeGate && !w.tradeGate(w, t)) return "held for the user"; // ui-prototype: a game session's gate (once per trade)
+    return execute_trade_leg(w, t);
+}
+
+std::string execute_trade_leg(World& w, const TradeProposal& t)
+{
+    if ((w.tradeReview || w.tradeTraces) && t.kind != "three_team") review_record(w, t); // #62: the referee's views, before anything moves
     const TradeValuation vf = evaluate_trade(w, t.from, t), vt = evaluate_trade(w, t.to, t);
     auto move = [&](const std::string& from, const std::string& to, const std::vector<std::string>& ids) {
         for (const auto& id : ids) {
             Player* p = w.player(id);
             // promises and tags broken by trading him away
-            const std::string& tg = tag_of(w, id);
-            // #40 (Rob): trade tags (Not for sale, Untouchable, Listening, For sale) are messages only: no cost to trade him
-            if (tg == "franchise_player" || tg == "cornerstone") {
-                const TagDef* td = w.depthData.tag(tg);
-                w.teams[from].brokenPromises += td ? td->breakCost : 2;
-                rep_event(w, from, "breaks_promises");
-                w.log_tx(from, "tag_broken", id, (td ? td->label : tg) + ": traded");
-            }
-            for (auto& pr : w.promises)
-                if (pr.playerId == id && pr.team == from && pr.kind == "no_trade" && !pr.resolved) {
-                    pr.resolved = true;
-                    pr.kept = false;
-                    rep_event(w, from, "breaks_promises");
-                }
+            // #40 / #7 R1: tags are messages to other GMs only (no cost); a no-trade promise breaks when he's traded
+            promise_traded(w, from, id);
             if (p->age >= 30) rep_event(w, from, "trades_veterans");
             // #42 A2: his agent remembers a trade right after he signed, and a granted request
             if (auto c = w.contracts.find(id); c != w.contracts.end() && c->second.signedDay > 0 && w.today - c->second.signedDay < 180) agent_event(w, id, from, "traded_after_signing");
@@ -569,10 +567,12 @@ std::string execute_trade(World& w, const TradeProposal& t)
     rec.fromGet = vf.get;
     rec.toGive = vt.give;
     rec.toGet = vt.get;
-    rec.kind = t.fromPlayers.empty() && t.toPlayers.empty() ? "picks" : t.kind;
+    rec.kind = t.kind == "three_team" ? t.kind : t.fromPlayers.empty() && t.toPlayers.empty() ? "picks" : t.kind; // #61: every leg of a three-team deal is that
     rec.pickValues = pv;
+    rec.fromDirection = w.teams.at(t.from).direction; // #80
+    rec.toDirection = w.teams.at(t.to).direction;
     w.trades.push_back(rec);
-    w.log_tx(t.from, "trade", "", rec.kind + " trade with " + t.to, t.to);
+    if (t.kind != "three_team") w.log_tx(t.from, "trade", "", rec.kind + " trade with " + t.to, t.to); // #61: one log line per deal
     av_on_trade(w, t, vf.reason == "star_floor" || vt.reason == "star_floor"); // AV9 soak
     return "";
 }
@@ -636,10 +636,13 @@ int deadline_deals(World& w, Rng& r)
         if (games < D.at("minGames").get<int>()) continue;
         // #9 section 2 / #10 section 1: this season's worth decides, whatever the GM's lean
         const SeasonOutlook o = season_outlook(w, t.id);
-        if (o.worth <= D.value("sellerWorth", 0.25)) {
+        // #80: a Rebuild / Blow it up team sells, a Win now / Contending team buys
+        const bool seller = o.worth <= D.value("sellerWorth", 0.25) || direction_seller(w, t.id);
+        if (w.today == w.year.tradeDeadline && o.odds < 0.1) { ++w.deadlineLongShots; w.deadlineLongShotSellers += seller; } // #62 soak
+        if (seller) {
             sellers.push_back(t.id);
             w.teams.at(t.id).selling = true;
-        } else if (o.odds >= D.value("buyerOdds", 0.5)) buyers.push_back(t.id);
+        } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id)) buyers.push_back(t.id);
     }
     r.shuffle(sellers);
     int done = 0;
@@ -674,7 +677,10 @@ int deadline_deals(World& w, Rng& r)
             t.toPlayers = {best->id};
             t.kind = "deadline";
             add_throw_ins(w, t);
-            if (!counter_offer(w, t)) continue;
+            if (!counter_offer(w, t)) {
+                if (try_three_team(w, t)) { ++done; break; } // #61 A2: a third team unblocks it
+                continue;
+            }
             const TradeValuation mine = evaluate_trade(w, buyer, t);
             if (mine.get < mine.give * 0.9 || mine.reason == "star_floor" || mine.reason == "body_count") continue;
             if (!w.userTeam.empty() && t.to == w.userTeam) { offer_to_user(w, t); ++done; break; } // #40 A6: an offer to you
@@ -813,6 +819,7 @@ void ai_trade_week(World& w)
         t.toPlayers = {target->id};
         add_throw_ins(w, t);
         if (!counter_offer(w, t)) {
+            if (try_three_team(w, t)) { ++done; continue; } // #61 A2: a third team unblocks it
             // AV8 (#10 section 6): dead talks can leak
             add_rumour(w, team, target->id, "trade_talks", 0.1, w.L.team(team).fullName + " asked " + w.L.team(target->teamId).fullName + " about " + target->position + " " + target->name(), target->teamId);
             continue;

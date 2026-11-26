@@ -1,0 +1,27 @@
+// #81 In-season free agents and tryouts (docs/design/proposals/81-in-season-free-agents.md; mgmt fa_pool.h).
+// Every number is a placeholder to tune.
+{
+  // A1 the pool through the season. Unsigned players kept in shape on their own: at the cut-down their rust is at most
+  // rustAtCutdown (0-1, practice.json rust), then it grows rustWeekly each week unsigned. Practice and games clear it once
+  // he signs. The veteran's falling ask (contracts veteranAnchor) and unsigned veterans retiring (free agency
+  // veteranAnchor) were already built. rustCheckDays: the soak reads his rust this long after an in-season signing.
+  "pool": { "rustAtCutdown": 0.4, "rustWeekly": 0.08, "rustCheckDays": 21 },
+
+  // A2 tryouts, the Monday after each game: up to perWeek a team, no cost. A tryout sets the team's football % on him to
+  // floor if below it, never above (a second tryout adds nothing); his rust is exact on the day. AI teams try out
+  // perShoppingGroup players a group they're shopping at (a fresh injury, a group below its minimum), perGroup at most
+  // from each; in a quiet week one look with quietChance.
+  "tryouts": { "perWeek": 4, "floor": 50, "perShoppingGroup": 1.5, "perGroup": 2, "quietChance": 0.2 },
+
+  // A3 the emergency list (a default Staff shortlist): perGroup ready-to-sign free agents a position group by the team's
+  // own fogged value; pinned players stay. AI teams sign from it first when a group runs short.
+  "emergency": { "perGroup": 2 },
+  // Staff-managed default lists: the free-agent and prospect defaults when handed to the staff (top N by value).
+  "staffLists": { "freeAgents": 15, "prospects": 25 },
+
+  // A4 futures deals at season's end, from the team's practice squad and the pool: up to maxPerTeam, leaving keepForDraft
+  // of the 90 for the draft and undrafted signings; at most perGroup a position group; nobody over maxAge; worth it only
+  // within margin of the team's weakest keeper at his group. Score = value + needBonus at an open need + ownBonus for its
+  // own practice squad. Your team gets a to-do with the staff's picks (answerDays to answer, else they stand).
+  "futures": { "maxPerTeam": 12, "keepForDraft": 12, "perGroup": 3, "maxAge": 30, "margin": 6.0, "needBonus": 3.0, "ownBonus": 2.0, "answerDays": 3 }
+}

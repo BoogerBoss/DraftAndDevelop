@@ -1,6 +1,6 @@
 # #14 Analytics department — proposal
 
-_Status: **proposal for Rob's review; written 2026-11-18, refreshed 2026-11-24.** The Refresh section fits it to what's
+_Status: **approved by Rob 2026-11-25** (written 2026-11-18, refreshed 2026-11-24; data hub 2026-11-24; see Rob's answers). The Refresh section fits it to what's
 been approved since (#9, #13, #24, #30, #44, #52 merged in, #55, #72, #74, #89, the consistency review) and
 **simplifies it**; it **overrides the older sections where they differ**. Group 8. Every number is a placeholder to
 tune._
@@ -71,6 +71,28 @@ a game); everything else can be built without it. A sim request goes in `sim-int
 3. **Advanced player and team stats** (Rob, 2026-11-24): "advanced metrics for players like aDOT, WAR, DVOA etc. I want
    the analytics hub to be actually interesting and potentially useful", e.g. "this QB's average air yards is lowest in
    the league so they check down a ton". Then: a full player and team **data hub** (below, D1–D7).
+
+### Rob's answers (2026-11-25)
+- **Game-day advice (old Q2):** "only the director of analytics, no head coach, always accurate; analytics shouldn't
+  be a chance department; toggleable on and off." The advice comes only from the director of analytics, never the
+  head coach. Its numbers are always the true odds, whatever the department's quality. A setting turns it on or off.
+  Overrides A2 and section 3's quality-dependent odds.
+- **Public win probability and EPA (old Q3):** yes.
+- **Data hub (Q8–12):** yes, as drafted with D2b's percentile bars.
+- **AI GMs value players by their analytics scale (Q13):** yes.
+- **Team dashboard:** yes, the same percentile bars as the player card (teams against all 32; style metrics neutral).
+- **Analytics policy (old Q6): dropped.** "When I am simming, he will do what the head coach wants." No standing
+  order to the head coach. In games he runs, his own game management rating and Aggressive / Conservative lean make
+  the calls (00 §11). This matches the rest of the game: you choose who calls plays and set the game plan's focus,
+  but never script his game-day decisions. Overrides A2's policy and section 3's morale and tie cost.
+- **One analytics scale on the GM (old Q7): approved.** It's #44's existing analytics ↔ old school scale, not a new
+  rating. Everything it does goes in one list (A3).
+- **The director's quality** sets only **how insightful his tidbits are**: how many there are (about 2–5 a report),
+  how well they're picked for this opponent and your decisions, how often he mistakes luck for skill, and how much
+  context he gives. Game-day odds are always exact.
+- **WAR's range is fixed**, the same for everyone (overrides D5's "WAR's range narrows with quality").
+- **No director:** no game-day advice and no tidbits; the data hub still shows every number.
+- **#14 approved 2026-11-25.**
 
 ## The data hub (draft 2026-11-24, after the research; Rob's direction)
 Rob 2026-11-24: turn the analytics review into a **full player and team data hub** with **two separate areas**, one for

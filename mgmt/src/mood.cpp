@@ -1,4 +1,5 @@
 #include "footballmgmt/mood.h"
+#include "footballmgmt/room.h"
 
 #include <algorithm>
 #include <cmath>
@@ -62,17 +63,25 @@ void add_mood_reason(World& w, const std::string& id, const std::string& kind, c
         size *= std::max(0.2, 1.0 + P.value("badEgo", 0.04) * (trait_of(w, *p, "ego") - 10) - P.value("badResilience", 0.04) * (trait_of(w, *p, "resilience") - 10) -
                                   P.value("badProfessionalism", 0.03) * (trait_of(w, *p, "professionalism") - 10));
         size *= std::max(0.3, 1.0 - C.value("bad", 0.025) * inf);
+        size *= room_reason_scale(w, p->teamId, size); // #87 D: inside Toxic bad news counts double, inside Electric half
     } else {
         size *= std::max(0.3, 1.0 + P.value("goodEgo", 0.02) * (trait_of(w, *p, "ego") - 10));
         size *= std::max(0.3, 1.0 + C.value("good", 0.02) * inf);
     }
     PlayerFile& f = w.file(id);
-    if (R.value("standing", false))
+    double vented = 0; // #6: a standing grievance he already aired stays vented while it lasts
+    if (R.value("standing", false)) {
+        for (const auto& m : f.mood)
+            if (m.kind == kind) vented = std::max(vented, m.vented);
         f.mood.erase(std::remove_if(f.mood.begin(), f.mood.end(), [&](const MoodReason& m) { return m.kind == kind; }), f.mood.end());
+    }
+    if (size < 0 && (kind == "benched" || kind == "position_change" || kind == "demoted") && morale_level(w, id).value("id", std::string("")) == "happy")
+        size *= w.dir.cached("locker/escalation.json").at("good").value("roleChange", 0.7); // #6 goodwill
     MoodReason m;
     m.day = w.today;
     m.fadeDays = 7 * R.value("fadeWeeks", 4);
     m.kind = kind;
+    m.vented = vented;
     m.cause = cause;
     m.team = p->teamId;
     m.size = std::round(size * 100) / 100.0;
@@ -114,7 +123,7 @@ double loaf_chance(const World& w, const Player& p)
     return morale_level(w, p.id).value("loaf", 0.0);
 }
 
-double freelance_chance(const World& w, const Player& p) { return morale_level(w, p.id).value("freelance", 0.0); }
+double freelance_chance(const World& w, const Player& p) { return freelance_odds(w, p) / 100.0; } // #87: from buy-in now
 
 double coach_estimate(const World& w, const std::string& team, const Player& p, const MoodReason& r)
 {
@@ -157,6 +166,7 @@ void mood_refresh_fit(World& w, const std::string& id)
         int dir = 1;
         const int imp = preference_importance(*p, pr.key, &dir);
         if (pr.key == "money" || pr.key == "contract_length" || pr.key == "playing_time" || pr.key == "winning") continue; // their own reasons
+        if (pr.key == "coaching_style" || pr.key == "friends") continue; // #87 F2: coach fit is on his tie with the coach; friends are #5's
         fit += preference_fit(w, p->teamId, *p, pr.key, dir) * imp / 20.0;
     }
     const double scale = fit * M(w).value("fitPerPreference", 1.2) / std::max(0.01, M(w).at("reasons").at("fit").value("size", 1.0));
@@ -175,9 +185,8 @@ void mood_scan_log(World& w)
         const Transaction& t = w.log[w.moodLogCursor];
         if (t.playerId.empty()) continue;
         const std::string& k = t.kind;
-        if (k == "report_reaction") add_mood_reason(w, t.playerId, t.detail.find("left off") != std::string::npos ? "report_left_off" : "report_labelled", t.detail);
-        else if (k == "extension" || k == "core_extension" || k == "sign" || k == "offer_sheet_matched") { add_mood_reason(w, t.playerId, "new_contract", k); mood_refresh_fit(w, t.playerId); }
-        else if (k == "promise_kept" || k == "promise_broken") add_mood_reason(w, t.playerId, k, t.detail);
+        if (k == "extension" || k == "core_extension" || k == "sign" || k == "offer_sheet_matched") { add_mood_reason(w, t.playerId, "new_contract", k); mood_refresh_fit(w, t.playerId); }
+        else if (k == "promise_kept" || k == "promise_broken" || k == "promise_broken_met") add_mood_reason(w, t.playerId, k, t.detail);
         else if (k == "tag") {
             const bool shopped = t.detail == "For sale" || t.detail == "Listening";
             add_mood_reason(w, t.playerId, shopped ? "shopped" : "valued", t.detail);

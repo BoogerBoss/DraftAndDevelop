@@ -1,3 +1,14 @@
+#include "footballmgmt/trade3.h"
+#include "footballmgmt/injured_list.h"
+#include "footballmgmt/direction.h"
+#include "footballmgmt/relations.h"
+#include "footballmgmt/room.h"
+#include "footballmgmt/promises.h"
+#include "footballmgmt/talks.h"
+#include "footballmgmt/mentoring.h"
+#include "footballmgmt/escalation.h"
+#include "footballmgmt/negotiation.h"
+#include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
@@ -38,6 +49,7 @@
 #include "footballmgmt/staff.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
+#include "footballmgmt/plan_mode.h"
 
 namespace fmgmt {
 
@@ -198,9 +210,38 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             fo[id] = {{"tags", t.reputation.tags}, {"credibility", t.reputation.credibility}, {"patterns", counts}};
         }
         j["frontOffice"] = fo;
+        // #80 team direction: every team's (yours real, the rest as the media read them; the real one for the debug
+        // view), its history, and your staff's suggestion
+        {
+            OJson dir = OJson::object();
+            OJson labels = OJson::object();
+            for (const auto& id : direction_ids()) labels[id] = direction_label(w, id);
+            dir["labels"] = labels;
+            OJson teams = OJson::object();
+            for (const auto& t : w.L.teams) {
+                const TeamFile& tf = w.teams.at(t.id);
+                OJson hist = OJson::array();
+                for (const auto& h : tf.directionHistory) hist.push_back(OJson::array({iso_date(h.day), h.id, h.by}));
+                teams[t.id] = {{"direction", tf.direction}, {"read", tf.directionRead}, {"since", tf.directionSince}, {"history", hist}};
+            }
+            dir["teams"] = teams;
+            if (!w.userTeam.empty()) {
+                const DirectionSuggestion s = suggest_direction(w, w.userTeam);
+                dir["suggestion"] = {{"team", w.userTeam}, {"direction", s.id}, {"reason", s.reason}};
+            }
+            j["directions"] = dir;
+        }
         OJson prom = OJson::array();
-        for (const auto& p : w.promises) prom.push_back(OJson::array({p.team, p.playerId, p.kind, iso_date(p.madeDay), p.dueSeason, p.resolved, p.kept}));
+        // #7: every promise with its condition, status word, progress line and deadline (the Promises view, the to-do)
+        for (const auto& p : w.promises) {
+            std::string cond;
+            if (p.measure == "grade") cond = "grade " + std::to_string(static_cast<int>(p.target)) + "+ over " + std::to_string(p.windowGames) + " games";
+            else if (p.measure == "conduct") cond = "no fines for " + std::to_string(p.windowGames) + " weeks";
+            prom.push_back(OJson::array({p.team, p.playerId, p.kind, iso_date(p.madeDay), p.dueSeason, p.resolved, p.kept, p.param, cond,
+                                         promise_status_word(w, p), promise_progress(w, p), p.deliverBy >= 0 ? iso_date(p.deliverBy) : std::string("")}));
+        }
         j["promises"] = prom;
+        j["promiseColumns"] = OJson::array({"team", "playerId", "commitment", "made", "dueSeason", "resolved", "kept", "detail", "condition", "status", "progress", "deliverBy"});
         j["reputationDefs"] = OJson::parse(w.reputationData.at("patterns").dump());
         files["franchise.json"] = j;
     }
@@ -409,6 +450,17 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                           {"toGive", round1(t.toGive)}, {"toGet", round1(t.toGet)}});
         }
         j["trades"] = ts;
+        // #61 three-team deals: every leg, the reason and each team's own view when it was made
+        OJson t3 = OJson::array();
+        for (const auto& d : w.threeTeamDeals) {
+            OJson legs = OJson::array();
+            for (const auto& l : d.legs) legs.push_back({{"asset", l.asset}, {"pick", l.pick}, {"from", l.from}, {"to", l.to}});
+            OJson views = OJson::array();
+            for (std::size_t i = 0; i < d.teams.size(); ++i)
+                views.push_back({{"team", d.teams[i]}, {"get", round1(i < d.get.size() ? d.get[i] : 0.0)}, {"give", round1(i < d.give.size() ? d.give[i] : 0.0)}});
+            t3.push_back({{"date", iso_date(d.day)}, {"why", d.why}, {"teams", d.teams}, {"legs", legs}, {"views", views}});
+        }
+        j["threeTeamTrades"] = t3;
         OJson reports = OJson::object();
         for (const auto& t : w.L.teams) {
             OJson lines = OJson::array();
@@ -584,8 +636,10 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson reps = OJson::array();
             for (const auto& r : tf.injuryReports) {
                 OJson lines = OJson::array();
-                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call}));
-                reps.push_back({{"season", r.season}, {"week", r.week}, {"bent", r.bent}, {"fined", r.fined}, {"lines", lines}});
+                for (const auto& l : r.lines)
+                    lines.push_back(OJson::array({l.playerId, l.bodyPart, l.designation, l.days[0], l.days[1], l.days[2], l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call, l.nagging,
+                                                  l.note, l.timeline, l.played}));
+                reps.push_back({{"season", r.season}, {"week", r.week}, {"lines", lines}});
             }
             OJson players = OJson::array();
             for (const Player* p : w.on_team(t.id, Status::Roster)) {
@@ -593,7 +647,8 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 const auto band = season_band(w, t.id, *p);
                 const std::string typeLabel = f.injuryType.empty() ? "" : w.healthData.at("injuryTypes").at(f.injuryType).value("label", f.injuryType);
                 players.push_back(OJson::array({p->id, f.injuryGames, f.injuryPart, f.injurySeverity, f.injuryLo, f.injuryHi, f.playingThrough, round1(f.wear * 100),
-                                                round1(band.first), round1(band.second), p->overall, p->prevOverall, typeLabel, f.injuryTier, f.hurtLimited, f.hurtWish}));
+                                                round1(band.first), round1(band.second), p->overall, p->prevOverall, typeLabel, f.injuryTier, f.hurtLimited, f.hurtWish, f.injuryNagging,
+                                                f.injuryNagging && f.injuryNagExt > 0 ? w.healthData.at("nagging").value("doctorNote", std::string()) : std::string()}));
             }
             OJson coaches = OJson::array();
             for (const auto& s : w.st.staff)
@@ -604,9 +659,95 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             teams[t.id] = {{"reports", reps}, {"players", players}, {"coaches", coaches}, {"facilities", fac}};
         }
         j["teams"] = teams;
-        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish"});
+        // #94: the doctor's Injuries section, one line per hurt player (published for every team)
+        j["reportColumns"] = OJson::array({"id", "bodyPart", "designation", "wed", "thu", "fri", "practiceWed", "practiceThu", "practiceFri", "injuryType", "tier", "call", "nagging", "note",
+                                            "timeline", "playedSunday"});
+        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish", "nagging", "doctorNote"});
         j["hurtPolicy"] = OJson::object();
         for (const auto& t : w.L.teams) j["hurtPolicy"][t.id] = w.teams.at(t.id).hurtPolicy;
+        // #82 Part B: the Injuries and medical screen's four tabs, for the sample team
+        if (!w.L.teams.empty()) {
+            const std::string me = w.L.teams.front().id;
+            const Json& IL = w.dir.cached("health/injured_list.json");
+            auto typeLabel = [&](const PlayerFile& f) { return f.injuryType.empty() ? std::string() : w.healthData.at("injuryTypes").at(f.injuryType).value("label", f.injuryType); };
+            std::map<std::string, const InjuryReportLine*> myReport;
+            const auto& reps = w.teams.at(me).injuryReports;
+            if (!reps.empty())
+                for (const auto& l : reps.back().lines) myReport[l.playerId] = &l;
+            OJson inj;
+            // Day to day: hurt players on the active roster (the screen's check box adds the Reserve rows below)
+            OJson dtd = OJson::array();
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                if (f.injuryGames <= 0) continue;
+                const IrAdvice a = ir_advice(w, me, p->id);
+                const auto r = myReport.find(p->id);
+                dtd.push_back({{"playerId", p->id}, {"injury", typeLabel(f)}, {"bodyPart", f.injuryPart}, {"tier", f.injuryTier}, {"nagging", f.injuryNagging},
+                               {"doctorNote", f.injuryNagging && f.injuryNagExt > 0 ? w.healthData.at("nagging").value("doctorNote", std::string()) : std::string()},
+                               {"status", r != myReport.end() ? r->second->designation : std::string()},
+                               {"practice", r != myReport.end() ? OJson::array({r->second->practice[0], r->second->practice[1], r->second->practice[2]}) : OJson::array()},
+                               {"expected", OJson::array({round1(a.lo), round1(a.hi)})}, {"suggest", a.suggest}, {"canGoOnIr", a.canGoOnIr}, {"cost", a.cost}});
+            }
+            inj["dayToDay"] = dtd;
+            // Reserve lists: counters, then one row a player by earliest return
+            OJson counts = OJson::object();
+            std::vector<const Player*> res = w.on_team(me, Status::Reserve);
+            std::stable_sort(res.begin(), res.end(), [&](const Player* a, const Player* b) { return w.files.at(a->id).irEarliestReturnDay < w.files.at(b->id).irEarliestReturnDay; });
+            OJson rows = OJson::array();
+            for (const Player* p : res) {
+                const PlayerFile& f = w.files.at(p->id);
+                const std::string list = to_string(f.reserve);
+                counts[list] = counts.value(list, 0) + 1;
+                const WindowState ws = window_state(w, p->id);
+                const bool seasonOver = f.reserve == Reserve::IR && (f.irSeasonOver || !f.irDesignatedForReturn);
+                const bool nextWeek = !seasonOver && f.irEarliestReturnDay <= w.today + 7 && f.injuryLo <= 1;
+                rows.push_back({{"playerId", p->id}, {"list", list}, {"since", f.irPlacedDay >= 0 ? iso_date(f.irPlacedDay) : std::string()},
+                                {"firstEligible", f.irEarliestReturnDay >= 0 ? iso_date(f.irEarliestReturnDay) : std::string()},
+                                {"designation", ws.open ? "practice window: day " + std::to_string(ws.day) + " of " + std::to_string(ws.length) : seasonOver ? "out for the season" : "not designated"},
+                                {"readyOdds", ws.readyWord}, {"injury", typeLabel(f)}, {"expected", OJson::array({round1(f.injuryLo), round1(f.injuryHi)})},
+                                {"availableNextWeek", nextWeek}});
+            }
+            inj["reserve"] = {{"returnsLeft", returns_left(w, me)}, {"returnsTotal", w.rules.roster.injuredReserveReturns}, {"lists", counts}, {"rows", rows},
+                              {"warning", designation_warning(w, me)}};
+            // At risk: healthy players with high wear, fatigue or proneness, and the doctor's suggestion
+            OJson risk = OJson::array();
+            const Json& AR = IL.at("atRisk");
+            const int prIdx = w.pd.hidden_index("injury_proneness");
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                if (f.injuryGames > 0) continue;
+                std::vector<std::string> flags;
+                std::string suggest;
+                if (f.fatigue >= AR.value("fatigue", 0.6)) { flags.push_back("fatigue " + fatigue_word(w, f.fatigue)); suggest = "a rest day"; }
+                if (f.wear >= AR.value("wear", 0.6)) { flags.push_back("wear " + wear_word(w, f.wear)); if (suggest.empty()) suggest = "a lighter load"; }
+                if (p->hidden[static_cast<std::size_t>(prIdx)] >= AR.value("proneness", 15)) { flags.push_back("injury prone"); if (suggest.empty()) suggest = "watch his load"; }
+                if (!flags.empty()) risk.push_back({{"playerId", p->id}, {"flags", flags}, {"suggest", suggest}});
+            }
+            inj["atRisk"] = risk;
+            // League: every other team's published lines (#94: honest; name, body part, participation, designation, the
+            // timeline word). Your doctor's range and odds stay yours (dayToDay above).
+            auto published = [&](const std::string& team) {
+                const auto& last = w.teams.at(team).injuryReports.back();
+                OJson ls = OJson::array();
+                for (const auto& l : last.lines)
+                    ls.push_back({{"playerId", l.playerId}, {"bodyPart", l.bodyPart}, {"practice", OJson::array({l.practice[0], l.practice[1], l.practice[2]})},
+                                  {"designation", l.designation}, {"timeline", l.timeline}});
+                return OJson{{"team", team}, {"week", last.week}, {"lines", ls}};
+            };
+            OJson league = OJson::array();
+            for (const auto& t : w.L.teams)
+                if (t.id != me && !w.teams.at(t.id).injuryReports.empty()) league.push_back(published(t.id));
+            inj["league"] = league;
+            // the practice report's toggle: this week's opponent's lines beside yours (the same public lines)
+            {
+                const int wk = w.current_week();
+                std::string opp;
+                for (const auto& g : w.season.schedule.games)
+                    if (g.week == wk && (g.home == me || g.away == me)) opp = g.home == me ? g.away : g.home;
+                inj["opponentThisWeek"] = !opp.empty() && !w.teams.at(opp).injuryReports.empty() ? published(opp) : OJson();
+            }
+            j["injuries"] = inj;
+        }
         files["franchise-health.json"] = j;
     }
     // ---- franchise-locker.json: mood and morale (MG27; the locker room joins in MG28)
@@ -656,14 +797,177 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson requests = OJson::array();
             for (const Player* p : w.on_team(t.id, Status::Roster))
                 if (w.files.at(p->id).tradeRequested) requests.push_back(p->id);
-            OJson room = {{"tiers", tiers}, {"groups", groups}, {"loners", loners}, {"captains", R.captains}, {"chemistry", round1(R.chemistry)},
-                          {"buyIn", round1(R.buyIn)}, {"atmosphere", R.atmosphere}, {"duo", {{"qb", R.duoQb}, {"wr", R.duoWr}, {"seasons", R.duoSeasons}}},
-                          {"olGames", R.olGames}, {"bonded", R.bonded}, {"tradeRequests", requests}, {"chemistryStrength", round1(chemistry_strength(w, t.id))}};
+            // #87: the chemistry ladder (team, sides, groups: word, arrow, reasons), buy-in with its two lines, the voices
+            // ladder with what put each there, the Room with its trend. Words only.
+            auto arrow = [](double now, double before) { return before < 0 ? std::string("steady") : now > before + 0.02 ? std::string("up") : now < before - 0.02 ? std::string("down") : std::string("steady"); };
+            OJson chem = OJson::object(), sides = OJson::object(), gl = OJson::array();
+            const auto cg = chemistry_groups(w, t.id);
+            std::map<std::string, std::pair<double, int>> sideSum;
+            for (const auto& g : cg) {
+                gl.push_back({{"id", g.id}, {"label", g.label}, {"side", g.side}, {"word", chemistry_word(w, g.share, g.fresh)}, {"trend", arrow(g.share, g.before)}, {"reasons", g.reasons}});
+                sideSum[g.side].first += g.share;
+                sideSum[g.side].second += 1;
+            }
+            double teamShare = 0;
+            for (const auto& [sd, v] : sideSum) {
+                const double sh = v.second ? v.first / v.second : 0.0;
+                sides[sd] = chemistry_word(w, sh);
+                teamShare += sh * (sd == "special" ? 0.1 : 0.45);
+            }
+            chem["team"] = chemistry_word(w, teamShare);
+            chem["sides"] = sides;
+            chem["groups"] = gl;
+            double coachLine = 0, youLine = 0;
+            const double bi = team_buy_in(w, t.id, &coachLine, &youLine);
+            OJson buy = {{"word", tie_word(w, bi)}, {"withCoach", tie_word(w, coachLine)}, {"withYou", tie_word(w, youLine)}};
+            OJson voices = OJson::array();
+            for (const auto& [id, tr] : R.tier)
+                if (tr == "leader" || tr == "voice")
+                    if (const Player* vp = w.player(id)) {
+                        const double b = player_buy_in_score(w, *vp);
+                        voices.push_back({{"playerId", id}, {"tier", tier_label(tr)}, {"pulling", mood_score(w, id) >= 0 && b >= -15 ? "up" : "down"},
+                                          {"why", mood_score(w, id) < 0 ? "pulling the room's mood down" : b < -15 ? "turning the room against the coach" : ""}});
+                    }
+            OJson roomHist = OJson::array();
+            for (const auto& h : R.roomHist) roomHist.push_back(h);
+            OJson tierLabels = OJson::object();
+            for (const auto& [id, tr] : R.tier) tierLabels[id] = tier_label(tr);
+            OJson room = {{"tiers", tierLabels}, {"groups", groups}, {"loners", loners}, {"captains", R.captains}, {"chemistry", chem},
+                          {"buyIn", buy}, {"atmosphere", R.atmosphere}, {"roomTrend", roomHist}, {"voices", voices},
+                          {"bonded", R.bonded}, {"tradeRequests", requests}};
             teams[t.id] = {{"players", players}, {"moraleStrength", round1(morale_strength(w, t.id))}, {"room", room}};
         }
         j["teams"] = teams;
         j["playerColumns"] = OJson::array({"id", "level", "score", "coachLevel", "ratingDelta", "loafPct", "reasons"});
         j["reasonColumns"] = OJson::array({"kind", "sign", "coachEstimate", "trueSize", "date", "cause"});
+        // #5 relationships (player page: Relationships and With us; Team -> Locker room's ties; negotiation lines), for
+        // the sample team (yours when there is one): words only, your staff's read for ties between players
+        {
+            const std::string me = w.userTeam.empty() ? w.L.teams.front().id : w.userTeam;
+            const std::string dm = decision_maker(w, me);
+            OJson rel = OJson::object();
+            OJson players = OJson::array();
+            OJson pairs = OJson::array();
+            std::map<std::string, bool> starter;
+            for (const auto& [pk, slots] : w.teams.at(me).depth.chart)
+                if (pk == "base_off" || pk == "base_def")
+                    for (const auto& [sl, list] : slots)
+                        if (!list.empty()) starter[list.front()] = true;
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                OJson ties = OJson::array();
+                for (const auto& n : notable_ties(w, p->id)) {
+                    const Player* o = w.player(n.other);
+                    const bool mate = o && o->teamId == me;
+                    const std::string word = mate ? staff_tie_word(w, me, p->id, n.other) : n.word;
+                    ties.push_back({{"other", n.other}, {"word", word}, {"reasons", n.reasons}});
+                    if (mate && p->id < n.other)
+                        pairs.push_back({{"a", p->id}, {"b", n.other}, {"word", word}, {"bad", n.score < 0}, {"starters", starter.count(p->id) && starter.count(n.other)}});
+                }
+                OJson withUs = OJson::array();
+                for (const std::string& who : {dm, person_team(me)}) {
+                    const auto it = w.ties.find(p->id + "|" + who);
+                    if (it == w.ties.end()) continue;
+                    for (const auto& r : it->second.lasting) withUs.push_back(r.cause);
+                    break;
+                }
+                players.push_back({{"playerId", p->id}, {"ties", ties}, {"withUs", {{"word", tie_word(w, tie_score(w, p->id, dm))}, {"reasons", withUs}}}});
+            }
+            rel["team"] = me;
+            rel["players"] = players;
+            rel["pairs"] = pairs; // filters: "bad" (Bad ties only), "starters" (Starters only)
+            // negotiation lines for the free agents your staff list first (what matters to him)
+            OJson lines = OJson::object();
+            int shown = 0;
+            for (const auto& p : w.st.players) {
+                if (p.status != Status::FreeAgent || shown >= 60) continue;
+                OJson ls = OJson::array();
+                for (const auto& n : notable_ties(w, p.id)) {
+                    const Player* o = w.player(n.other);
+                    if (!o || o->teamId != me) continue;
+                    if (n.score <= -50) ls.push_back("Doesn't get on with " + o->name());
+                    else if (n.score >= 15) ls.push_back("Wants to play with " + o->name());
+                }
+                if (const auto it = w.ties.find(p.id + "|" + dm); it != w.ties.end())
+                    for (const auto& r : it->second.lasting)
+                        if (r.size < 0) ls.push_back("Remembers: " + r.cause);
+                if (!ls.empty()) { lines[p.id] = ls; ++shown; }
+            }
+            rel["negotiationLines"] = lines;
+            OJson fights = OJson::array();
+            for (const auto& t : w.log)
+                if ((t.kind == "practice_fight" || t.kind == "fight_leak") && t.teamId == me && t.day >= w.year.start) fights.push_back(OJson::array({iso_date(t.day), t.kind, t.detail}));
+            rel["fights"] = fights;
+            j["relationships"] = rel;
+            // #41 "How you're seen" (the Relationships screen's first tab): five words, arrows and Why? lines
+            {
+                OJson seen = OJson::object();
+                const TeamFile& tfm = w.teams.at(me);
+                for (const char* g : {"owner", "fans", "players", "staff", "media"}) {
+                    OJson why = OJson::array();
+                    for (const auto& [c, v] : approval_why(w, me, g)) why.push_back({{"reason", c}, {"sign", v >= 0 ? "+" : "-"}});
+                    const double v = tfm.approval.count(g) ? tfm.approval.at(g) : 50.0;
+                    seen[g] = {{"word", approval_label(w, v)}, {"trend", approval_trend(w, me, g)}, {"why", why},
+                               {"tab", std::string(g) == "players" ? "Locker room" : std::string(g) == "staff" ? "Staff" : ""}};
+                }
+                j["howYoureSeen"] = seen;
+                // the Staff tab: each staff member's tie with you as a word, with its reasons
+                OJson staffTab = OJson::array();
+                for (const auto& st : w.st.staff) {
+                    if (st.teamId != me || st.role == "General manager") continue;
+                    OJson rs = OJson::array();
+                    if (const auto it = w.ties.find(st.id + "|" + dm); it != w.ties.end())
+                        for (const auto& r : it->second.lasting) rs.push_back(r.cause);
+                    staffTab.push_back({{"staffId", st.id}, {"role", st.role}, {"word", tie_word(w, tie_score(w, st.id, dm))}, {"reasons", rs}});
+                }
+                j["staffTies"] = staffTab;
+                j["relationshipsScreen"] = OJson::array({"How you're seen: howYoureSeen", "Locker room: relationships.pairs", "Staff: staffTies", "Agents: franchise-agents.json"});
+            }
+            // #88: open talks (the to-do: the situation, the staff's recommendation and each option's line and
+            // likelihood word), the talk log and the meetings, for the sample team
+            OJson openTalks = OJson::array(), talkLog = OJson::array(), meet = OJson::array();
+            for (const auto& t : w.oneOnOnes) {
+                if (t.team != me) continue;
+                if (t.open) {
+                    OJson opts = OJson::array();
+                    for (const auto& o : talk_options(w, me, t.playerId, t.situation)) opts.push_back({{"approach", o.approach}, {"label", o.label}, {"line", o.line}, {"likelihood", o.likelihood}});
+                    openTalks.push_back({{"playerId", t.playerId}, {"situation", t.situation}, {"offered", iso_date(t.day)}, {"options", opts}});
+                } else
+                    talkLog.push_back(OJson::array({iso_date(t.day), t.playerId, t.situation, t.approach, t.speaker, t.outcome}));
+            }
+            for (const auto& m : w.meetings)
+                if (m.team == me) meet.push_back(OJson::array({iso_date(m.day), m.tone, m.why, m.stance, m.well, m.badly}));
+            // #6 the Pressure view (the coaches' read as words) and the Causes strip
+            {
+                OJson pres = OJson::object(), cs = OJson::array();
+                for (const Player* p : w.on_team(me, Status::Roster)) pres[p->id] = pressure_word(w, me, *p);
+                for (const auto& [k, c] : w.teams.at(me).locker.causes) {
+                    const char* stage = c.ultimatumDay >= 0 ? "Ready to act" : c.clout >= 0.25 ? "Growing" : "Talk in the room";
+                    cs.push_back({{"kind", c.kind}, {"subject", c.subject}, {"stage", stage}, {"answer", c.answer}, {"members", c.joiners}});
+                }
+                j["pressure"] = pres;
+                j["causes"] = cs;
+            }
+            // #8 the Mentoring view
+            {
+                OJson men = OJson::array();
+                const LockerRoom& LR = w.teams.at(me).locker;
+                for (const auto& [mentee, mentor] : LR.mentorOf) {
+                    const Player* e = w.player(mentee);
+                    const Player* m = w.player(mentor);
+                    if (!e || !m) continue;
+                    const double v = mentor_effectiveness(w, me, *m, *e) * mentor_dilution(w, me, mentor);
+                    const auto fl = LR.flagWeeks.find(mentee);
+                    men.push_back({{"room", mentoring_room(w, *e)}, {"mentor", mentor}, {"mentee", mentee}, {"fit", mentor_fit_word(w, v)},
+                                   {"since", LR.mentorSince.count(mentee) ? iso_date(LR.mentorSince.at(mentee)) : std::string("")},
+                                   {"rubbingOff", fl != LR.flagWeeks.end() && fl->second > 0 ? "watch: " + m->name() + "'s habits" : std::string("")},
+                                   {"growth", mentoring_room(w, *m) == mentoring_room(w, *e) ? "mental growth +" : "personality only"}});
+                }
+                j["mentoring"] = men;
+            }
+            j["talks"] = {{"open", openTalks}, {"log", talkLog}, {"logColumns", OJson::array({"date", "playerId", "situation", "approach", "speaker", "outcome"})},
+                          {"meetings", meet}, {"meetingColumns", OJson::array({"date", "tone", "why", "leaders", "tookItWell", "tookItBadly"})},
+                          {"leadersStance", leaders_stance(w, me)}};
+        }
         files["franchise-locker.json"] = j;
     }
     // ---- franchise-club.json: approval, identity, rivalries, discipline, meetings (MG29)
@@ -871,6 +1175,52 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson league = OJson::array();
         for (const auto& s : w.history) league.push_back({{"season", s.season}, {"start", iso_date(day_number(s.season, w.yearData.startMonth, w.yearData.startDay))}});
         j["leagueYears"] = league;
+        // #81: the in-season pool (weeks unsigned, rust word, ask, who tried him out), tryouts, the sample team's shortlists
+        // and its futures to-do
+        {
+            const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+            std::map<std::string, std::vector<std::string>> triedBy;
+            for (const auto& t : w.tryouts)
+                if (t.day >= w.year.start) {
+                    auto& v = triedBy[t.playerId];
+                    if (std::find(v.begin(), v.end(), t.team) == v.end()) v.push_back(t.team);
+                }
+            std::vector<std::pair<double, const Player*>> fas;
+            for (const auto& p : w.st.players)
+                if (p.status == Status::FreeAgent) fas.push_back({me.empty() ? 0.0 : w.value(p, me), &p});
+            std::stable_sort(fas.begin(), fas.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            OJson pool = OJson::array();
+            for (std::size_t i = 0; i < fas.size() && i < 150; ++i) {
+                const Player& p = *fas[i].second;
+                const PlayerFile* f = w.files.count(p.id) ? &w.files.at(p.id) : nullptr;
+                pool.push_back(OJson::array({p.id, p.position, p.age, f ? f->weeksUnsigned : 0, f ? rust_word(w, f->rust) : std::string(),
+                                             me.empty() ? 0 : player_ask(w, p.id, me).apy, triedBy.count(p.id) ? triedBy.at(p.id) : std::vector<std::string>()}));
+            }
+            j["pool"] = pool;
+            j["poolColumns"] = OJson::array({"playerId", "position", "age", "weeksUnsigned", "rust", "ask", "triedOutBy"});
+            OJson tr = OJson::array();
+            const std::size_t from = w.tryouts.size() > 300 ? w.tryouts.size() - 300 : 0;
+            for (std::size_t i = from; i < w.tryouts.size(); ++i) {
+                const auto& t = w.tryouts[i];
+                tr.push_back(OJson::array({iso_date(t.day), t.team, t.playerId, round1(t.pctBefore), round1(t.pctAfter), round1(t.rust * 100)}));
+            }
+            j["tryouts"] = tr;
+            j["tryoutColumns"] = OJson::array({"date", "team", "playerId", "scoutedBefore", "scoutedAfter", "rust"});
+            OJson lists = OJson::array();
+            for (const auto& l : w.shortlists) {
+                if (l.team != me) continue;
+                OJson es = OJson::array();
+                for (const auto& e : l.entries) {
+                    const Player* p = w.player(e.playerId);
+                    es.push_back({{"playerId", e.playerId}, {"position", p ? p->position : std::string()}, {"pinned", e.pinned},
+                                  {"available", p && (p->status == Status::FreeAgent || p->status == Status::DraftProspect)}});
+                }
+                lists.push_back({{"id", l.id}, {"name", l.name}, {"kind", l.kind}, {"managedBy", l.managedBy}, {"entries", es}});
+            }
+            j["shortlists"] = lists;
+            if (w.futuresTodo && w.futuresTodo->team == me)
+                j["futuresTodo"] = {{"decide", iso_date(w.futuresTodo->decideDay)}, {"staffPicks", w.futuresTodo->staffPicks}};
+        }
         files["franchise-fa.json"] = j;
     }
     // ---- franchise-contracts.json: #40 + #45 for the screens (headless): the cap planner, expiring contracts, the deal
@@ -980,6 +1330,18 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             offers.push_back({{"id", o.id}, {"from", o.from}, {"to", o.to}, {"fromPlayers", o.fromPlayers}, {"toPlayers", o.toPlayers}, {"fromPicks", o.fromPicks},
                               {"toPicks", o.toPicks}, {"date", iso_date(o.day)}, {"deadline", iso_date(o.deadline)}});
         j["incomingOffers"] = offers;
+        // #61 AI-built three-team deals waiting for your answer: the three columns and each team's likelihood word
+        OJson offers3 = OJson::array();
+        for (const auto& o : w.threeTeamOffers) {
+            OJson legs = OJson::array();
+            for (const auto& l : o.deal.legs) legs.push_back({{"asset", l.asset}, {"pick", l.pick}, {"from", l.from}, {"to", l.to}});
+            OJson verdicts = OJson::array();
+            for (const auto& v : three_team_verdicts(w, o.deal))
+                verdicts.push_back({{"team", v.team}, {"word", v.word}, {"get", round1(v.value.get)}, {"give", round1(v.value.give)}});
+            offers3.push_back({{"id", o.id}, {"why", o.deal.why}, {"teams", o.deal.teams}, {"legs", legs}, {"verdicts", verdicts},
+                               {"date", iso_date(o.day)}, {"deadline", iso_date(o.deadline)}});
+        }
+        j["threeTeamOffers"] = offers3;
         files["franchise-contracts.json"] = j;
     }
     // ---- franchise-agents.json: #42 the Agents list and each Agent page, as the sample team sees them (public facts
@@ -1014,7 +1376,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             if (!gm.empty()) {
                 const double sc = agent_relation_score(w, a.id, gm);
                 OJson why = OJson::array();
-                if (auto it = w.agentRelations.find(a.id + "|" + gm); it != w.agentRelations.end())
+                if (auto it = w.ties.find(a.id + "|" + gm); it != w.ties.end())
                     for (const auto& [day, r] : it->second.reasons) why.push_back(OJson::array({iso_date(day), r}));
                 rel = {{"score", std::round(sc)}, {"word", relation_word(w, sc)}, {"reasons", why}};
             }
@@ -1109,9 +1471,18 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             j["todos"] = todos;
             OJson cut = OJson::array();
             for (const auto& r : cutdown_table(w, me))
-                cut.push_back(OJson::array({r.playerId, r.position, r.keepRank, r.suggestedCut, r.bubble, r.psEligible, r.claimWord, r.deadMoney, r.saving}));
+                cut.push_back(OJson::array({r.playerId, r.position, r.keepRank, r.suggestedCut, r.bubble, r.psEligible, r.claimWord, r.deadMoney, r.saving,
+                                            r.comeBackWord, r.takers}));
             j["cutdown"] = cut;
-            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving"});
+            // #58 A2: comeBack = the chance he returns to your practice squad if he clears; takers = teams that might claim him
+            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving", "comeBack", "takers"});
+            // #58 A1: poaching offers for your practice-squad players (the keep window) and offers you made
+            OJson poach = OJson::array();
+            for (const auto& o : w.poachOffers)
+                if (o.from == me || o.team == me)
+                    poach.push_back({{"id", o.id}, {"player", o.playerId}, {"poachingTeam", o.team}, {"from", o.from}, {"decide", iso_date(o.decideDay)},
+                                     {"staffPick", o.staffPick}, {"staffWhy", o.staffWhy}, {"answer", o.answer}, {"todo", o.userTodo}});
+            j["poachOffers"] = poach;
             OJson counts = OJson::array();
             for (const auto& c : position_counts(w, me)) counts.push_back({{"group", c.group}, {"have", c.have}, {"minimum", c.minimum}, {"under", c.under}});
             j["positionCounts"] = counts;
@@ -1174,6 +1545,97 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         }
         j["offerGrades"] = offers;
         files["franchise-grades.json"] = j;
+    }
+    // ---- franchise-plan.json: #54 Plan mode for the sample team: a sample plan (its weakest cut, a restructure of its
+    // top base salary, the best free agent at his market price), the strip now -> planned, the Plan list (cap effect,
+    // odds word, flags, comp notes), previews of the next three free agents, and the team's real plan state (current
+    // plan, saved alternatives, queued to-do deals, the delegated GM's reports)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-plan", "Plan mode (#54): a sample plan for the sample team over a copy of the league: the strip now and planned, the Plan list, previews, and the team's saved plans, queued deals and delegated reports.");
+        const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+        j["sampleTeam"] = me;
+        auto strip = [](const PlanStrip& s) {
+            OJson o{{"roomNow", s.roomNow}, {"roomNext", s.roomNext}, {"deadNow", s.deadNow}, {"rosterCount", s.rosterCount}};
+            o["shortGroups"] = s.shortGroups;
+            o["compPicks"] = s.compPicks;
+            return o;
+        };
+        auto move = [](const World::PlanMove& m) {
+            return OJson{{"kind", m.kind}, {"playerId", m.playerId}, {"otherTeam", m.otherTeam}, {"years", m.years}, {"apy", m.apy},
+                         {"amount", m.amount}, {"who", m.who}, {"day", m.day}};
+        };
+        if (!me.empty()) {
+            World::Plan plan;
+            plan.team = me;
+            const Player* cut = nullptr;
+            const Player* top = nullptr;
+            Money topBase = 0;
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                auto c = w.contracts.find(p->id);
+                if (c == w.contracts.end()) continue;
+                if (release_saving(w, p->id) > 0 && (!cut || w.value(*p, me) < w.value(*cut, me))) cut = p;
+                if (const ContractYear* y = c->second.year(cap_season(w)); y && !y->isVoid && y->base > topBase) { topBase = y->base; top = p; }
+            }
+            if (cut) plan.moves.push_back({"cut", cut->id});
+            if (top && top != cut) { World::PlanMove m{"restructure", top->id}; m.amount = topBase / 2; plan.moves.push_back(m); }
+            std::vector<const Player*> fas;
+            for (const auto& p : w.st.players) if (p.status == Status::FreeAgent) fas.push_back(&p);
+            std::stable_sort(fas.begin(), fas.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
+            if (!fas.empty()) {
+                World::PlanMove m{"sign", fas[0]->id};
+                m.years = 2;
+                m.apy = market_apy(w, *fas[0], cap_season(w));
+                m.staffTerms = true;
+                plan.moves.push_back(m);
+            }
+            const PlanView v = plan_view(w, plan);
+            j["now"] = strip(v.now);
+            j["planned"] = strip(v.planned);
+            OJson lines = OJson::array();
+            for (const auto& l : v.lines) {
+                OJson o = move(l.move);
+                o["capNow"] = l.capNow;
+                o["capNext"] = l.capNext;
+                o["odds"] = l.odds;
+                o["oddsWord"] = l.oddsWord;
+                o["possible"] = l.possible;
+                o["flag"] = l.flag;
+                o["compNote"] = l.compNote;
+                lines.push_back(o);
+            }
+            j["lines"] = lines;
+            OJson prev = OJson::array();
+            for (std::size_t i = 1; i < fas.size() && i <= 3; ++i) {
+                World::PlanMove m{"sign", fas[i]->id};
+                m.years = 2;
+                m.apy = market_apy(w, *fas[i], cap_season(w));
+                prev.push_back({{"playerId", fas[i]->id}, {"strip", strip(plan_preview(w, plan, m))}});
+            }
+            j["previews"] = prev;
+            // the team's real plan state
+            OJson real = OJson::object();
+            real["planMode"] = w.planMode.count(me) > 0;
+            OJson cur = OJson::array();
+            if (auto it = w.plans.find(me); it != w.plans.end()) for (const auto& m : it->second.moves) cur.push_back(move(m));
+            real["current"] = cur;
+            OJson saved = OJson::array();
+            if (auto it = w.savedPlans.find(me); it != w.savedPlans.end())
+                for (const auto& s : it->second) {
+                    OJson mv = OJson::array();
+                    for (const auto& m : s.moves) mv.push_back(move(m));
+                    saved.push_back({{"name", s.name}, {"day", s.savedDay}, {"moves", mv}});
+                }
+            real["saved"] = saved;
+            OJson todos = OJson::array();
+            for (const auto& t : w.planTodos) if (t.team == me) todos.push_back({{"day", t.day}, {"due", t.due}, {"text", t.text}, {"isDue", t.isDue}, {"move", move(t.move)}});
+            real["todos"] = todos;
+            OJson reps = OJson::array();
+            for (const auto& r : w.planReports) if (r.team == me) reps.push_back({{"day", r.day}, {"playerId", r.playerId}, {"kind", r.kind}, {"who", r.who}, {"result", r.result}, {"why", r.why}});
+            real["reports"] = reps;
+            j["team"] = real;
+        }
+        files["franchise-plan.json"] = j;
     }
     return files;
 }

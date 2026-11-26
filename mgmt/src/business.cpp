@@ -1,5 +1,6 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/direction.h"
 
 #include <algorithm>
 #include <cmath>
@@ -506,7 +507,7 @@ void fans_week(World& w, const std::string& team)
     for (const char* k : kTypes) {
         const double t = fan_target(w, team, k);
         double p = pace;
-        if (t < b.sat[k]) p *= shield;
+        if (t < b.sat[k]) p *= shield * direction_fan_shield(w, team); // #80: a declared rebuild buys patience
         if (std::string(k) == "fairweather" && t < b.sat[k]) p *= trait_mult(w, team, "fairweatherHold");
         b.sat[k] += p * (t - b.sat[k]);
     }

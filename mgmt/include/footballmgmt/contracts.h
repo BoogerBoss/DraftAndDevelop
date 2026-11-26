@@ -23,6 +23,8 @@ Money market_apy(const World& w, const Player& p, int season);
 double market_cap_factor(const World& w, int season);
 // Pick value of the rookie scale: total 4-year value and the signing bonus.
 std::pair<Money, Money> rookie_scale(const World& w, int overallPick, int season);
+// A pick in this league priced on the rookie scale's league size: 1 + (pick - 1) x rookieScaleTeams / teams.
+int rookie_scale_pick(const World& w, int pick);
 
 // --- cap maths
 Money cap_hit(const World& w, const Contract& c, int season);
@@ -112,6 +114,9 @@ std::string free_agent_class(const World& w, const std::string& playerId);
 // --- yearly / daily processing
 void contracts_new_league_year(World& w);   // roll contracts, void years, expiries, PPE, rollover, incentive settlement
 void contracts_daily(World& w);             // vesting, June 2 relief, weekly pay (cash), cash-floor settlement
+// One game week of a team's practice-squad pay as pay_game_week charges it, with its call-ups (elevationsPerGame of the
+// squad at the 53-man weekly rate): the room an AI team keeps free before each game.
+Money practice_squad_week_cost(const World& w, const std::string& team);
 void pay_game_week(World& w);               // base salary and practice-squad pay for one regular-season week
 
 // --- legality (tests run it every day): every team cap-legal, every rostered player under one

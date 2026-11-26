@@ -100,6 +100,7 @@ ContractFigures load_contract_figures(const DataDir& dir)
     f.rookieRaiseCap = get_num(j, "rookieRaiseCap", p);
     f.rookieScale = anchors(j.at("rookieScale"));
     f.rookieBonusShare = anchors(j.at("rookieBonusShare"));
+    f.rookieScaleTeams = j.value("rookieScaleTeams", 32);
     f.udfaBonusMin = j.at("undraftedBonus")[0].get<Money>();
     f.udfaBonusMax = j.at("undraftedBonus")[1].get<Money>();
     const Json& o = j.at("fifthYearOption");

@@ -1,4 +1,5 @@
 #include "footballmgmt/practice.h"
+#include "footballmgmt/relations.h"
 
 #include "footballmgmt/duties.h"
 #include "footballmgmt/knowledge.h"
@@ -261,6 +262,7 @@ void run_session(World& w, TeamCtx& c, const PracticeSession& s, const std::map<
     const Json& ind = P(w).at("individual");
     const double profMult = trait_mult(w, c.team, "proficiency");
     if (padded) wk.fullPads++;
+    if (padded || s.level == "shells") practice_fights(w, c.team, inten, w.today < w.year.day_of("cutdown")); // #5 A5
     std::vector<double> wts;
     std::vector<Player*> pool;
     for (Player* p : c.people) {
@@ -748,7 +750,9 @@ void practice_week(World& w, const std::string& team, int week)
     for (Player* p : c.people) {
         PlayerFile& f = w.file(p->id);
         const auto& x = days[p->id];
-        const double grade = weekly_grade(w, team, *p, x[0], x[1]);
+        double grade = weekly_grade(w, team, *p, x[0], x[1]);
+        if (grade >= 0 && f.breakthroughUntil >= w.today) grade = std::min(100.0, grade + 10); // #6 a film-room breakthrough
+        if (grade >= 0 && f.sulkUntil >= w.today) grade = std::max(0.0, grade - 8);           // #6 a sulk at practice
         f.lastGrade = grade < 0 ? -1 : std::round(grade * 10) / 10.0;
         if (grade >= 0) { f.gradeFactorSum += practice_grade_factor(w, grade); ++f.gradeWeeks; }
     }
@@ -758,7 +762,7 @@ void practice_week(World& w, const std::string& team, int week)
         if (week <= R.earlyWeeks) tf.fullPadsEarly += wk.fullPads;
         if (wk.fullPads > R.fullPadsPerWeek) tf.doubleWeeksUsed++;
     }
-    // the Wednesday report gets the week's participation
+    // #94: the doctor's Injuries section gets the week's participation
     if (!tf.injuryReports.empty() && tf.injuryReports.back().week == week && tf.injuryReports.back().season == w.year.season)
         for (auto& l : tf.injuryReports.back().lines)
             if (w.files.count(l.playerId)) l.practice = w.files.at(l.playerId).lastParticipation;

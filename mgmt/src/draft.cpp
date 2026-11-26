@@ -13,6 +13,7 @@
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/scouting.h"
 
 namespace fmgmt {
@@ -39,6 +40,7 @@ DraftData load_draft_data(const DataDir& dir)
     d.tuOwnerGain = tu.at("ownerMinGain");
     d.tuMaxPicks = tu.at("maxPicksPackage");
     d.tuMaxTrades = tu.at("maxTradesPerDraft");
+    d.tuCallScale = tu.value("callScale", 1.0);
     d.tuLookAhead = tu.at("lookAhead");
     d.needPerStarter = j.at("need").at("perMissingStarter");
     d.scarcityPoints = j.at("need").value("scarcityPoints", 3.0);
@@ -411,6 +413,17 @@ namespace {
 
 void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const std::string& note)
 {
+    // soak diagnostic: what the drafting staff saw of a character risk when they took him
+    if (const Player* cp = w.player(playerId); cp && w.pd.trait("professionalism") >= 0 && cp->personality[static_cast<std::size_t>(w.pd.trait("professionalism"))] <= 7) {
+        const std::string band = pk.round <= 2 ? "early" : "late";
+        const double known = known_pct(w, pk.owner, *cp, TrCharacter);
+        const double cost = draft_character_cost(w, pk.owner, *cp);
+        auto& D = w.charDiag;
+        D[band + "Picks"] += 1;
+        D[band + "Known"] += known;
+        D[band + "Seen"] += cost > 0 ? 1 : 0;
+        D[band + "Cost"] += cost;
+    }
     Player* p = w.player(playerId);
     PlayerFile& f = w.file(playerId);
     f.draftRound = pk.round;
@@ -420,7 +433,7 @@ void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const st
         if (Player* c = cut_candidate(w, pk.owner, p->group)) release_player(w, pk.owner, c->id, "room for a draft pick");
     if (!sign_player(w, pk.owner, playerId, Status::Roster, "draft").empty()) {
         // no cap room for the rookie deal: make some and try again
-        const auto [total, bonus] = rookie_scale(w, pk.number, w.year.season);
+        const auto [total, bonus] = rookie_scale(w, rookie_scale_pick(w, pk.number), w.year.season);
         ai_make_cap_room(w, pk.owner, total / 4 + bonus);
         sign_player(w, pk.owner, playerId, Status::Roster, "draft");
     }
@@ -467,6 +480,7 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
     const auto& d = w.draftData;
     if (trades_this_draft >= d.tuMaxTrades) return;
     Rng r = w.rng((ownerShops ? "trade-down/" : "trade-up/") + pk.id);
+    if (!r.chance(d.tuCallScale)) return; // #62: is this pick in play at all (the count comes from odds, not the cap)
     const double ownerTop = kth_available(w, pk.owner, gone, 1), ownerNext = kth_available(w, pk.owner, gone, 4);
     if (!ownerShops && ownerTop - ownerNext > d.tuMinGap * 1.5) return; // the owner wants his man
     if (ownerShops) {

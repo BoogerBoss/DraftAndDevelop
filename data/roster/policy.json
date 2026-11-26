@@ -35,8 +35,9 @@
   // Practice squad: the AI keeps young players with the most growth; veterans only when they beat the
   // youngest by `veteranMargin`.
   "practiceSquadVeteranMargin": 3.0,
-  // Poaching another team's practice-squad player: when he would be a top-2 player at a position where
-  // the team has an injury or a weak spot, by `poachMargin`; at most one a week per team.
+  // Poaching risk on your practice squad (the display): the share of other teams whose bar he clears (their
+  // second keeper at his group + `poachMargin`). The AI's poaching itself is #58's (roster/roster_games.json);
+  // poachChancePerWeek is no longer read.
   "poachMargin": 4.0,
   "poachChancePerWeek": 0.35,
   // Elevations on game day: the AI elevates when a group is short of healthy players (minimumByGroup).
@@ -54,6 +55,10 @@
   "udfaPool": { "perTeam": 6, "mean": 50, "sd": 4 },
   // Free agents a team keeps an eye on when it needs a body in season (best available by value).
   "inSeasonSignMinimumValue": 52,
+  // London fix (UI session, 2044): a cap-tight AI team went from March to the cut-down at 33-38 players and filled only
+  // on Sep 1. From the day after the undrafted signings to the cut-down, once a week, an AI team below a group's
+  // minimum or under offseasonFloor players restructures for room and signs the best free agent it can afford there.
+  "offseasonFloor": 70,
 
   // Placeholder injuries until the health model (MG26): per team per game, and how long they last.
   "placeholderInjuries": { "perTeamPerGame": 2.6, "gamesOut": [[1, 0.42], [2, 0.2], [3, 0.12], [4, 0.08], [6, 0.08], [9, 0.05], [17, 0.05]] }

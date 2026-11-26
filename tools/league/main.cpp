@@ -6,10 +6,13 @@
 //   league --out docs/reports --seed 2027 [--config default-32|stage4-8 | --teams 32|8]
 //          [--fog-teams 3] [--no-viewer] [--soak-seasons 10] [--data DIR] [--viewer-dir DIR]
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <algorithm>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -19,6 +22,8 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/trade_review.h"
 #include "franchise_reports.h"
 #include "reports.h"
 #include "viewer_build.h"
@@ -35,7 +40,95 @@ struct Options {
     int franchiseYears = 10;
     bool viewer = true;
     bool checkDaily = true;
+    int tradeReview = 0;   // #62: league years with the referee on (0 = off)
+    bool cleanRoom = false;
+    bool tradeTrace = false; // #62 Part A: one league year with you on the first team; the first trade of each kind traced
 };
+
+int run_trade_trace(const fmgmt::DataDir& dir, const Options& o)
+{
+    fmgmt::Franchise fr(dir, fmgmt::LeagueGenOptions{o.config, o.seed});
+    fmgmt::World& w = fr.w();
+    w.userTeam = w.L.teams.front().id;
+    std::map<std::string, std::string> traces;
+    w.tradeTraces = &traces;
+    fr.run_league_year();
+    while (w.afterTradeDeadline) fr.advance_day(); // into the next trading window
+    fr.run_until(w.today + 30);
+    // an offer from you: the third-best player of the next team, your assets added until it would say yes
+    {
+        const std::string other = w.L.teams[1].id;
+        std::vector<fmgmt::Player*> ros = w.on_team(other, fmgmt::Status::Roster);
+        std::stable_sort(ros.begin(), ros.end(), [](const fmgmt::Player* a, const fmgmt::Player* b) { return a->overall > b->overall; });
+        fmgmt::TradeProposal t;
+        t.from = w.userTeam;
+        t.to = other;
+        t.toPlayers = {ros.size() > 2 ? ros[2]->id : ros.front()->id};
+        fmgmt::counter_offer(w, t);
+        traces["an offer from you"] = fmgmt::trace_trade(w, t, "an offer from you");
+    }
+    w.tradeTraces = nullptr;
+    std::string md = "# #62 Part A: trades end to end (" + o.config + ", seed " + std::to_string(o.seed) + ")\n\n";
+    for (const auto& [k, v] : traces) md += v + "\n";
+    std::filesystem::create_directories(o.out);
+    const std::string path = (std::filesystem::path(o.out) / "trade-traces.md").string();
+    if (FILE* f = std::fopen(path.c_str(), "wb")) { std::fwrite(md.data(), 1, md.size(), f); std::fclose(f); }
+    std::printf("trade trace: %zu traces; wrote %s\n", traces.size(), path.c_str());
+    return 0;
+}
+
+// #62 trade logic review: N league years with every trade valued three ways, the groups, and acceptance curves.
+int run_trade_review(const fmgmt::DataDir& dir, const Options& o)
+{
+    fmgmt::Franchise fr(dir, fmgmt::LeagueGenOptions{o.config, o.seed});
+    fmgmt::World& w = fr.w();
+    std::vector<fmgmt::TradeReviewRow> rows;
+    w.tradeReview = &rows;
+    if (o.cleanRoom) fmgmt::clean_room(w);
+    for (int y = 0; y < o.tradeReview; ++y) fr.run_league_year();
+    w.tradeReview = nullptr;
+    // acceptance curves at the start of the next league year (the trading window is open)
+    while (w.afterTradeDeadline) fr.advance_day(); // into the next trading window
+    fr.run_until(w.today + 30);
+    const std::vector<double> shares = {0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3};
+    const auto curves = fmgmt::acceptance_curves(w, shares);
+    const auto groups = fmgmt::review_groups(rows);
+    const std::string NL = "\n";
+    std::string md = std::string("# #62 trade review: ") + (o.cleanRoom ? "clean room" : "the league as it plays") + " (" + o.config + ", seed " + std::to_string(o.seed) + ", " +
+                     std::to_string(o.tradeReview) + " league years)" + NL + NL;
+    md += "Every executed two-team trade, each side valued three ways: its own view; its own weights and philosophy with true ratings (fog off); "
+          "true ratings with a neutral GM on Retool. As get / give: fog = own - fog-off, opinion = fog-off - true, logic = true against even. "
+          "Flag: the logic past +/- 5 % over 30+ sides, more than two standard errors from even." + NL + NL;
+    md += fmgmt::review_table(groups);
+    md += NL + "## Acceptance curves" + NL + NL + "The answering team's acceptance (own view) of picks worth this share of the player's true value to it." + NL + NL + "| Group |";
+    for (double s : shares) md += " " + std::to_string(static_cast<int>(s * 100 + 0.5)) + " % |";
+    md += NL + "|---|";
+    for (std::size_t i = 0; i < shares.size(); ++i) md += "---|";
+    md += NL;
+    for (const auto& [k, m] : curves) {
+        md += "| " + k + " |";
+        for (double s : shares) {
+            const auto it = m.find(s);
+            md += it == m.end() ? " - |" : " " + std::to_string(static_cast<int>(it->second * 100 + 0.5)) + " % |";
+        }
+        md += NL;
+    }
+    // round trips: buy at the asking price, sell at once elsewhere
+    md += NL + "## Round trips" + NL + NL + "Buy a player at his team's asking price plus the margin, sell him at once to another team at its value less the margin." + NL + NL +
+          "| Group | Pairs | Mean profit | Share that profit |" + NL + "|---|---|---|---|" + NL;
+    for (const auto& [k, r] : fmgmt::round_trips(w)) {
+        char b[160];
+        std::snprintf(b, sizeof b, "| %s | %d | %+.1f %% | %.0f %% |", k.c_str(), r.n, 100.0 * (std::exp(r.meanLog) - 1.0), 100.0 * r.profitShare);
+        md += b + NL;
+    }
+    std::filesystem::create_directories(o.out);
+    const std::string path = (std::filesystem::path(o.out) / (o.cleanRoom ? "trade-review-clean-room.md" : "trade-review.md")).string();
+    if (FILE* f = std::fopen(path.c_str(), "wb")) { std::fwrite(md.data(), 1, md.size(), f); std::fclose(f); }
+    int flagged = 0;
+    for (const auto& g : groups) flagged += g.flagged;
+    std::printf("trade review: %zu trade sides, %d groups flagged; wrote %s\n", rows.size(), flagged, path.c_str());
+    return 0;
+}
 
 void usage()
 {
@@ -51,6 +144,8 @@ void usage()
         "  --soak-seasons N   length of the development soak (default 10)\n"
         "  --franchise-years N  league years the franchise simulation runs day by day (default 10; 0 = skip)\n"
         "  --no-daily-checks  skip the roster and cap legality checks after every simulated day\n"
+        "  --trade-review N   #62: N league years with every trade valued three ways (fog, opinion, logic), acceptance\n"
+        "                     curves, written to DIR/trade-review.md; --clean-room: fog off, every GM neutral on Retool\n"
         "Exit code 3: the franchise run broke a roster or cap rule on some day (listed in franchise/soak.md).\n");
 }
 
@@ -93,12 +188,17 @@ int main(int argc, char** argv)
         else if (a == "--no-daily-checks") o.checkDaily = false;
         else if (a == "--data") o.data = val();
         else if (a == "--viewer-dir") o.viewerDir = val();
+        else if (a == "--trade-review") o.tradeReview = std::atoi(val().c_str());
+        else if (a == "--clean-room") o.cleanRoom = true;
+        else if (a == "--trade-trace") o.tradeTrace = true;
         else if (a == "--help" || a == "-h") { usage(); return 0; }
         else { std::fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 2; }
     }
     try {
         const auto t0 = std::chrono::steady_clock::now();
         const fmgmt::DataDir dir(o.data.empty() ? fmgmt::DataDir::default_root() : o.data);
+        if (o.tradeReview > 0) return run_trade_review(dir, o);
+        if (o.tradeTrace) return run_trade_trace(dir, o);
         fmgmt::ReportOptions ro;
         ro.config = o.config;
         ro.seed = o.seed;

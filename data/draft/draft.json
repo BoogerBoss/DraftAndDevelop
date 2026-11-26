@@ -26,7 +26,10 @@
   // up to maxTradesPerDraft draft-weekend trades (target 25-40, ~33). The GM's draft_lean scale (1-20,
   // data/ai/philosophies.json) tilts who moves up (high) and who moves down (low).
   "tradeUp": { "minBoardGap": 3.0, "premium": 0.06, "premiumMin": 0.05, "premiumMax": 0.25, "qbPremiumMax": 0.4, "ownerMinGain": 0.03,
-               "maxPicksPackage": 3, "maxTradesPerDraft": 36, "lookAhead": 12 },
+               "maxPicksPackage": 3, "maxTradesPerDraft": 60, "lookAhead": 12,
+               // #62: each pick is in play (shopped or called about) with callScale; uncapped, every pick in play made 90-110, a third in play 70-85
+               // trades a draft. The count comes from the odds and varies; maxTradesPerDraft is only a backstop now
+               "callScale": 0.1 },
   // How AI teams pick: board value + need bonus (points per missing starter at the position, scaled by
   // the GM's win-now scale) x the GM's positional value for the group.
   // scarcityPoints: board points added at most when a position is thin in this class (class strength).

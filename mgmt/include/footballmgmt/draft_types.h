@@ -96,6 +96,21 @@ struct TradeRecord {
     double fromGive = 0, fromGet = 0, toGive = 0, toGet = 0;
     std::string kind = "player";                                 // MG24M: player | deadline | cap_dump | picks
     std::vector<std::tuple<std::string, double, double>> pickValues; // pick id, value as `from` saw it, as `to` saw it
+    std::string fromDirection, toDirection;                       // #80: each side's direction on the day
+};
+
+// #61: a three-team trade (trade3.h): each asset goes from one of the three to another
+struct ThreeTeamDeal {
+    struct Leg {
+        std::string asset; // player or pick id
+        bool pick = false;
+        std::string from, to;
+    };
+    std::vector<std::string> teams; // the three teams
+    std::vector<Leg> legs;
+    std::string why;                // salary | asset | yours (built on Make a trade)
+    int day = 0;                    // when it was made (records)
+    std::vector<double> get, give;  // each team's own view when it was made (records; teams order)
 };
 
 struct Philosophy {
@@ -126,6 +141,7 @@ struct DraftData {
     double futureDiscount = 0.85;
     double tuMinGap = 3.0, tuPremium = 0.06, tuOwnerGain = 0.03;
     int tuMaxPicks = 3, tuMaxTrades = 26, tuLookAhead = 12;
+    double tuCallScale = 1.0; // #62: the odds of each trade-up call and trade-down (the count comes from odds, not the cap)
     double needPerStarter = 2.5, scarcityPoints = 3.0;
     std::map<std::string, int> depthGoal;
     double compMinApyShare = 0.006, compSnapBonus = 0.1, compProBowlBonus = 0.1;

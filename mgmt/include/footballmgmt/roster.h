@@ -17,7 +17,10 @@ std::string release_player(World& w, const std::string& team, const std::string&
 std::string claim_player(World& w, const std::string& team, const std::string& id);
 std::string sign_to_practice_squad(World& w, const std::string& team, const std::string& id);
 std::string promote_from_practice_squad(World& w, const std::string& team, const std::string& id); // PS -> active 53
-std::string poach_player(World& w, const std::string& team, const std::string& id);              // another team's PS -> our 53
+std::string poach_player(World& w, const std::string& team, const std::string& id);
+// #58: why `team` can't make a poaching offer for him now ("" when it can): protected, or next week's opponent (a full
+// roster doesn't block it: the poaching team cuts to make room if he accepts). (poach_player signs him; roster_games.h's poach_offer runs the keep window and his choice first.)
+std::string poach_blocked(const World& w, const std::string& team, const std::string& id);              // another team's PS -> our 53
 std::string elevate_player(World& w, const std::string& team, const std::string& id);            // PS -> game day
 std::string place_on_reserve(World& w, const std::string& team, const std::string& id, Reserve list, bool designateForReturn = false);
 std::string activate_from_reserve(World& w, const std::string& team, const std::string& id);

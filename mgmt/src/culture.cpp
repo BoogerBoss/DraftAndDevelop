@@ -1,4 +1,7 @@
 #include "footballmgmt/culture.h"
+#include "footballmgmt/relations.h"
+#include "footballmgmt/room.h"
+#include "footballmgmt/dates.h"
 #include "footballmgmt/ladders.h"
 #include "footballmgmt/business.h"
 
@@ -207,25 +210,119 @@ std::string approval_trend(const World& w, const std::string& team, const std::s
     return d > dead ? "up" : d < -dead ? "down" : "steady";
 }
 
+void media_reason(World& w, const std::string& team, double size, const std::string& cause, int fadeWeeks, const std::string& kind)
+{
+    if (size == 0 || !w.teams.count(team)) return;
+    auto& v = w.teams.at(team).mediaReasons;
+    if (kind != "event") v.erase(std::remove_if(v.begin(), v.end(), [&](const MoodReason& m) { return m.kind == kind; }), v.end()); // standing
+    MoodReason m;
+    m.day = w.today;
+    m.fadeDays = 7 * fadeWeeks;
+    m.kind = kind;
+    m.cause = cause;
+    m.size = size;
+    v.push_back(m);
+}
+
+double staff_tie_reading(const World& w, const std::string& team)
+{
+    // the staff's ties with you: head coach x3, coordinators x2, everyone else x1 (#13's mood joins later)
+    const std::string dm = decision_maker(w, team);
+    double s = 0, n = 0;
+    for (const auto& st : w.st.staff) {
+        if (st.teamId != team || st.role == "General manager" || st.role == "Assistant GM") continue;
+        const double wt = st.role == "Head coach" ? 3.0 : st.role.find("coordinator") != std::string::npos ? 2.0 : 1.0;
+        s += wt * tie_score(w, st.id, dm);
+        n += wt;
+    }
+    return n > 0 ? s / n : 0.0;
+}
+
+std::vector<std::pair<std::string, double>> approval_why(const World& w, const std::string& team, const std::string& group)
+{
+    std::vector<std::pair<std::string, double>> out;
+    if (group == "media") {
+        for (const auto& m : w.teams.at(team).mediaReasons)
+            if (const double now = reason_now(w, m); std::abs(now) >= 0.5) out.push_back({m.cause, now});
+    } else if (group == "players" || group == "staff") {
+        // the reasons on their ties with you, summed by cause line
+        const std::string dm = decision_maker(w, team);
+        std::map<std::string, double> by;
+        auto add = [&](const std::string& who) {
+            const auto it = w.ties.find(who + "|" + dm);
+            if (it == w.ties.end()) return;
+            for (const auto& r : it->second.lasting) {
+                const double y = std::max(0.0, (w.today - r.day) / 365.0);
+                double now = r.size;
+                if (!r.schedule.empty()) { const auto i = static_cast<std::size_t>(y); now = i < r.schedule.size() ? r.schedule[i] * (r.schedule.front() != 0 ? r.size / r.schedule.front() : 1.0) : 0.0; }
+                else if (r.seasons > 0) now = r.size * std::max(0.0, 1.0 - y / r.seasons);
+                std::string c = r.cause;
+                if (const auto comma = c.rfind(", 20"); comma != std::string::npos) c = c.substr(0, comma);
+                by[c] += now;
+            }
+        };
+        if (group == "players")
+            for (const Player* p : w.on_team(team, Status::Roster)) add(p->id);
+        else
+            for (const auto& st : w.st.staff)
+                if (st.teamId == team) add(st.id);
+        for (const auto& [c, v] : by)
+            if (std::abs(v) >= 1) out.push_back({c, v});
+    }
+    std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return std::abs(a.second) > std::abs(b.second); });
+    if (out.size() > 6) out.resize(6);
+    return out;
+}
+
 void approval_week(World& w, const std::string& team)
 {
+    // #41: each group is a reading of something that already exists (owner: his standing, owner.cpp; fans: fan
+    // confidence; players: buy-in's "you" line; staff: the staff's ties with you; media: its fading reasons)
     TeamFile& tf = w.teams.at(team);
     const Json& A = C(w).at("approval");
-    const double pace = A.value("pace", 0.15);
     const double ws = win_share(w, team);
-    const double expected = w.history.empty() ? 0.5 : std::clamp(w.history.back().standings.of(team).pct(), 0.3, 0.7);
-    std::map<std::string, double> target;
-    target["owner"] = 50 + 120 * (ws - expected);
-    target["fans"] = 50 + 90 * (ws - 0.5) + 4 * (tf.identity.count("perennial_loser") ? -tf.identity.at("perennial_loser") / 20.0 : 0.0);
-    target["media"] = 50 + 70 * (ws - 0.5) - A.value("incidentMedia", 4.0) * tf.incidentsThisSeason * pr_incident_shield(w, team) + pr_media_term(w, team); // MG32: the PR director
-    if (const double fc = fan_confidence(w, team); fc >= 0) target["fans"] = fc; // MG32: the fans' group is fan confidence
-    target["staff"] = 25 + 0.5 * tf.locker.buyIn + 30 * (ws - 0.5);
-    for (auto& [g, v] : target) v = std::clamp(v, 0.0, 100.0);
-    if (tf.approval.empty())
-        for (const auto& [g, v] : target) tf.approval[g] = 50;
+    int games = 0;
+    for (const auto& r : w.season.results) games += r.home == team || r.away == team;
+    if (tf.approval.empty()) for (const char* g : {"owner", "fans", "players", "staff", "media"}) tf.approval[g] = 50;
     tf.approvalWeekAgo = tf.approval;
-    for (const auto& [g, v] : target) tf.approval[g] += pace * (v - tf.approval[g]);
-    tf.approval["players"] = tf.locker.buyIn; // the players' group is the locker room's buy-in (F1)
+    // fans (unchanged): fan confidence, else the old results formula
+    if (const double fc = fan_confidence(w, team); fc >= 0) tf.approval["fans"] = fc;
+    else tf.approval["fans"] += A.value("pace", 0.15) * (std::clamp(50 + 90 * (ws - 0.5), 0.0, 100.0) - tf.approval["fans"]);
+    // players: what the room thinks of you (#87's "you" line)
+    double coachLine = 0, youLine = 0;
+    team_buy_in(w, team, &coachLine, &youLine);
+    tf.approval["players"] = std::clamp(50.0 + A.value("readingScale", 1.2) * youLine, 0.0, 100.0); // (ties sit near Neutral; the scale spreads the words)
+    // staff: results land on their ties with you weekly; firing a colleague costs with everyone left
+    const std::string dm = decision_maker(w, team);
+    const double conf = std::min(1.0, games / 6.0);
+    const double res = A.value("staffResults", 20.0) * conf * (ws - 0.5) * 2.0;
+    for (const auto& st : w.st.staff) {
+        if (st.teamId != team || st.role == "General manager" || st.role == "Assistant GM") continue;
+        auto& v = w.ties[st.id + "|" + dm].lasting;
+        v.erase(std::remove_if(v.begin(), v.end(), [](const TieReason& r) { return r.kind == "results"; }), v.end());
+        if (std::abs(res) >= 0.5) tie_reason(w, st.id, dm, "results", res, res >= 0 ? "Results: winning" : "Results: losing");
+    }
+    for (; tf.firingsSeen < w.firings.size(); ++tf.firingsSeen) {
+        const FiringRecord& f = w.firings[tf.firingsSeen];
+        if (f.team != team) continue;
+        for (const auto& st : w.st.staff)
+            if (st.teamId == team && st.role != "General manager" && st.role != "Assistant GM")
+                tie_reason(w, st.id, dm, "fired_colleague", A.value("firedColleague", -10.0), "Fired the " + f.role, {}, 2);
+    }
+    tf.approval["staff"] = std::clamp(50.0 + A.value("readingScale", 1.2) * staff_tie_reading(w, team), 0.0, 100.0);
+    // media: fading reasons (results and the PR director standing, incidents as they happen; press and stories add theirs)
+    media_reason(w, team, A.value("mediaResults", 35.0) * conf * (ws - 0.5) * 2.0, ws >= 0.5 ? "Results: winning" : "Results: losing", 2, "results");
+    media_reason(w, team, pr_media_term(w, team), "The PR director", 2, "pr");
+    for (; tf.mediaIncidentsSeen < tf.incidentsThisSeason; ++tf.mediaIncidentsSeen)
+        media_reason(w, team, -A.value("incidentMedia", 4.0) * pr_incident_shield(w, team), "A player incident", 10);
+    if (tf.mediaIncidentsSeen > tf.incidentsThisSeason) tf.mediaIncidentsSeen = tf.incidentsThisSeason; // (a new season)
+    double media = 50;
+    for (const auto& m : tf.mediaReasons) media += reason_now(w, m);
+    tf.mediaReasons.erase(std::remove_if(tf.mediaReasons.begin(), tf.mediaReasons.end(), [&](const MoodReason& m) { return reason_now(w, m) == 0.0; }), tf.mediaReasons.end());
+    tf.approval["media"] = std::clamp(media, 0.0, 100.0);
+    // media's slow nudge on the fans: a tenth of the gap each month (the first game week of a month)
+    if (const double fc = fan_confidence(w, team); fc >= 0 && civil(w.today).day <= 7)
+        tf.business.confidence = std::clamp(tf.business.confidence + A.value("mediaOnFans", 0.1) * (tf.approval["media"] - fc), 0.0, 100.0);
 }
 
 // ------------------------------------------------------------------ identity

@@ -144,6 +144,13 @@ Money market_apy(const World& w, const Player& p, int season)
     return std::max(static_cast<Money>(minS), round_to(v, 10000));
 }
 
+int rookie_scale_pick(const World& w, int pick)
+{
+    const int teams = std::max<int>(1, static_cast<int>(w.L.teams.size()));
+    if (pick <= 0 || teams == w.figures.rookieScaleTeams) return pick;
+    return 1 + static_cast<int>(std::lround(static_cast<double>(pick - 1) * w.figures.rookieScaleTeams / teams));
+}
+
 std::pair<Money, Money> rookie_scale(const World& w, int pick, int season)
 {
     const double share = interp(w.figures.rookieScale, pick, true);
@@ -349,7 +356,7 @@ Contract build_contract(const World& w, const Player& p, const std::string& team
 
 Contract rookie_contract(const World& w, const Player& p, const std::string& team, int round, int pick, int season)
 {
-    const auto [total, bonus0] = rookie_scale(w, pick, season);
+    const auto [total, bonus0] = rookie_scale(w, rookie_scale_pick(w, pick), season);
     Contract c;
     c.playerId = p.id;
     c.teamId = team;
@@ -1037,6 +1044,26 @@ int ppe_level(const World& w, const std::string& id)
 
 // ------------------------------------------------------------------ yearly and daily processing
 static Money practice_squad_veteran_pay(const World& w, const std::string& id);
+
+Money practice_squad_week_cost(const World& w, const std::string& team)
+{
+    const int weeks = std::max<int>(1, static_cast<int>(w.year.weekGames.size()));
+    const int s = cap_season(w);
+    Money total = 0;
+    std::vector<Money> callUp; // what an elevation adds over his squad pay
+    for (const auto& [id, c] : w.contracts) {
+        if (c.teamId != team || c.kind != "practice_squad") continue;
+        const Player* p = w.player(id);
+        if (!p || p->teamId != team) continue;
+        const Money pay = practice_squad_veteran_pay(w, id);
+        total += pay;
+        const auto f = w.files.find(id);
+        callUp.push_back(std::max<Money>(0, minimum_salary(w, f != w.files.end() ? f->second.credited : 0, s) / weeks - pay));
+    }
+    std::sort(callUp.rbegin(), callUp.rend());
+    for (std::size_t i = 0; i < callUp.size() && static_cast<int>(i) < w.rules.roster.elevationsPerGame; ++i) total += callUp[i];
+    return total;
+}
 
 void pay_game_week(World& w)
 {

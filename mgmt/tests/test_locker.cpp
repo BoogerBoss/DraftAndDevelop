@@ -32,10 +32,10 @@ TEST_CASE("locker: tiers, one group per player, captains")
         tiers[tier_of(L.w, L.A, p->id)]++;
         CHECK(R.group.count(p->id) == 1); // exactly one group (or a loner)
     }
-    MESSAGE("leaders " << tiers["leader"] << ", highly " << tiers["highly"] << ", influential " << tiers["influential"] << ", other " << tiers["other"]
+    MESSAGE("leaders " << tiers["leader"] << ", voices " << tiers["voice"] << ", core " << tiers["core"] << ", low sway " << tiers["low"]
                        << "; groups " << R.groupSeeds.size() << ", captains " << R.captains.size());
-    CHECK(tiers["leader"] >= 1);
-    CHECK(tiers["leader"] <= 3);
+    CHECK(tiers["leader"] <= 3); // #87 C2: by thresholds, so a young room can have none
+    CHECK(tiers["leader"] + tiers["voice"] >= 1);
     CHECK(R.groupSeeds.size() >= 3);
     CHECK(R.groupSeeds.size() <= 5);
     CHECK(R.captains.size() == 3);
@@ -51,7 +51,7 @@ TEST_CASE("locker: an unhappy player asks to be traded; buy-in and atmosphere fo
     locker_form(L.w, L.A);
     Player* p = nullptr;
     for (Player* q : L.w.on_team(L.A, Status::Roster))
-        if (tier_of(L.w, L.A, q->id) == "other") { p = q; break; }
+        if (tier_of(L.w, L.A, q->id) == "low") { p = q; break; }
     REQUIRE(p);
     p->personality[static_cast<std::size_t>(L.w.pd.trait("ego"))] = 16;
     for (int i = 0; i < 6; ++i) add_mood_reason(L.w, p->id, "promise_broken", "test");
@@ -62,11 +62,10 @@ TEST_CASE("locker: an unhappy player asks to be traded; buy-in and atmosphere fo
     for (const auto& t : L.w.log) requests += t.kind == "trade_request" && t.playerId == p->id;
     CHECK(requests == 1);
     const LockerRoom& R = L.w.teams.at(L.A).locker;
-    MESSAGE("buy-in " << before << " -> " << R.buyIn << ", chemistry " << R.chemistry << ", atmosphere " << R.atmosphere);
+    MESSAGE("buy-in " << before << " -> " << R.buyIn << ", atmosphere " << R.atmosphere);
     CHECK(R.buyIn >= 0);
     CHECK(R.buyIn <= 100);
     CHECK_FALSE(R.atmosphere.empty());
-    CHECK(R.chemistry > 50); // three weeks together
 }
 
 TEST_CASE("locker: a season of the room: chemistry, pairings and the placeholder effect stay small")
@@ -76,7 +75,7 @@ TEST_CASE("locker: a season of the room: chemistry, pairings and the placeholder
     World& w = f.w();
     for (const auto& t : w.L.teams) {
         const double s = chemistry_strength(w, t.id);
-        CHECK(std::abs(s) < 2.5);
+        CHECK(std::abs(s * w.placeholder.pointsPerStrength) < 6.0); // #87: the room's measures, points a game (budget about -10 .. +3)
         CHECK_FALSE(w.teams.at(t.id).locker.tier.empty());
     }
 }

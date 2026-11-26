@@ -1,6 +1,7 @@
 // #42 agents as people (proposals/42-agents-as-people.md). Settings: data/contracts/agents.json. Every number is a
 // placeholder to tune.
 #include "footballmgmt/agents.h"
+#include "footballmgmt/relations.h"
 
 #include <algorithm>
 #include <cmath>
@@ -174,8 +175,8 @@ double agent_price_read(const World& w, const std::string& playerId)
 // ------------------------------------------------------------------ A2 relationships
 double agent_relation_score(const World& w, const std::string& agentId, const std::string& personId)
 {
-    auto it = w.agentRelations.find(agentId + "|" + personId);
-    if (it != w.agentRelations.end() && it->second.seeded) return it->second.score;
+    auto it = w.ties.find(agentId + "|" + personId);
+    if (it != w.ties.end() && it->second.seeded) return it->second.score;
     const Agent* a = agent_by_id(w, agentId);
     return a ? seed_score(w, *a, personId) : 0.0;
 }
@@ -202,6 +203,16 @@ double agent_team_relation(const World& w, const std::string& playerId, const st
         ++n;
     }
     if (n > 0) s += AG(w).at("relationship").value("clientWeight", 0.15) * mood / n;
+    // #5 A4: his clients' ties with the team's decision-maker, at a quarter weight (a cut-while-hurt costs you with every
+    // client of that agent)
+    {
+        double ties = 0;
+        int m = 0;
+        const std::string dm = decision_maker(w, team);
+        for (const auto& [pid, aid] : w.agentOf)
+            if (aid == a->id && w.ties.count(pid + "|" + dm)) { ties += tie_score(w, pid, dm); ++m; }
+        if (m > 0) s += w.dir.cached("locker/relations.json").value("clientWeight", 0.25) * ties / m;
+    }
     return std::clamp(s, -100.0, 100.0);
 }
 
@@ -216,7 +227,7 @@ void agent_event(World& w, const std::string& playerId, const std::string& team,
     double d = R.at("events").at(event).get<double>();
     if (d < 0) d *= 1.0 + (a->trait(w.pd, "ego") - 10) / 20.0;
     else d *= 1.0 + (a->relationships - 10) / 20.0;
-    AgentRelation& rel = w.agentRelations[a->id + "|" + gm];
+    AgentRelation& rel = w.ties[a->id + "|" + gm];
     if (!rel.seeded) { rel.score = seed_score(w, *a, gm); rel.seeded = true; }
     rel.score = std::clamp(rel.score + d, -100.0, 100.0);
     rel.reasons.push_back({w.today, event + (d >= 0 ? " (+" : " (") + std::to_string(static_cast<int>(std::lround(d))) + ")"});
@@ -229,7 +240,7 @@ void agents_season_end(World& w)
     const Json& J = AG(w);
     // relationships fade toward neutral (grudges and favours both age)
     const double keep = 1.0 - J.at("relationship").value("fade", 0.33);
-    for (auto& [k, rel] : w.agentRelations) rel.score *= keep;
+    for (auto& [k, rel] : w.ties) rel.score *= keep;
     // careers: a year older; young agents learn; some retire, new ones enter (a few former players)
     const Json& C = J.at("careers");
     Rng r(w.seed ^ Rng::hash("agent-careers/" + std::to_string(w.year.season)), 29);
@@ -284,7 +295,7 @@ double agent_opening_factor(const World& w, const std::string& playerId, const s
         const int loyalty = p->personality[static_cast<std::size_t>(w.pd.trait("loyalty"))];
         f -= O.value("feeling", 0.03) * mood * (mood > 0 ? loyalty / 10.0 : 1.0);
     }
-    return 1.0 + f;
+    return (1.0 + f) * relation_ask_factor(w, playerId, team); // #5 A6: his ties with the team and with you
 }
 
 int agent_patience_rounds(const World& w, const std::string& playerId)

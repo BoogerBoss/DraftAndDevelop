@@ -23,6 +23,8 @@ double fa_ask_factor(const World& w, const Player& p); // M x his moving factor 
 // and a match window, and the unsigned-UFA June 1 tender.
 
 // Offers a team makes (AI or user). Returns "" or why not (cap, roster, not a free agent, ...).
+// Sign a free agent on these terms now (the normal signing path, offer shape and all), as when he accepts an offer.
+std::string sign_fa_offer(World& w, const FaOffer& o);
 std::string make_fa_offer(World& w, const std::string& team, const std::string& playerId, int years, Money apy);
 // How strongly an offer pulls him (offer APY / his ask from that team x reputation): the best pull within his
 // flexibility of 1 (ask.acceptWithin) signs at the end of the day (AV4).

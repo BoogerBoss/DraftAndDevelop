@@ -133,7 +133,8 @@ TEST_CASE("trades: AI teams trade during a season; every deal looked fair to the
     const World& w = f.w();
     MESSAGE("trades in a season (besides the draft): " << w.trades.size());
     CHECK(w.trades.size() >= 10);
-    for (const auto& t : w.trades) CHECK(t.toGet >= t.toGive);
+    for (const auto& t : w.trades)
+        if (t.kind != "three_team") CHECK(t.toGet >= t.toGive); // #61: a leg of a three-team deal is one-sided; the deal as a whole is checked in each team's view (soak)
     for (const auto& t : w.trades) CHECK(t.day <= w.year.tradeDeadline);
     const auto rep = pro_scout_report(w, w.L.teams[0].id);
     CHECK(std::any_of(rep.begin(), rep.end(), [](const ScoutReportLine& l) { return l.kind == "target"; }));

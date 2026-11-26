@@ -1,0 +1,82 @@
+// #5 Relationships and memory (group 7 G1; docs/design/proposals/05-player-relationships.md; mgmt relations.h).
+// One relationship model for every pair of people (players, coaches, GMs, agents, you, the team): an opinion each way
+// on -100..+100, not mutual, shown only as #42's words. Every change is a dated reason; a reason's size today comes
+// from its fade (a year-by-year schedule for the heaviest, else a share a season). Nothing is permanent. Every number
+// is a placeholder to tune.
+{
+  // #42's word scale (agents.json relationship.words reads the same bands)
+  "words": [[-100, "Hostile"], [-50, "Wary"], [-15, "Neutral"], [15, "Good"], [50, "Close"]],
+  // Only notable ties are kept: each player's strongest goodKept good and badKept bad player ties (the rest drop to
+  // Neutral); a tie under notable either way doesn't count as one.
+  "goodKept": 4, "badKept": 3, "notable": 15,
+
+  // A3 how ties form between players. Starts (seeded when two players first share a roster, a season's reasons at the
+  // season review, the monthly ones on the first of each month in season).
+  "form": {
+    "sameCollege": { "size": 30, "maxAgeGap": 3 },        // overlapping years: within maxAgeGap of each other's age
+    "countrymen": { "size": 25, "minorityShare": 0.1 },  // both from abroad, the same country, its players under minorityShare of the roster
+    "socialGroup": 10,                                      // a season in the same social group
+    "duo": 8,                                              // a season as a QB-WR duo or on a line that stayed together
+    "title": [20, 15, 10, 5],                              // a title together, by year
+    "jobRival": { "size": -4, "egoPerPoint": 0.1, "maxGap": 4 }, // a month competing for one starting job (the one losing out; overall within maxGap)
+    "clash": { "size": -3, "gap": 8 }                      // a month in the same social group with work ethic or professionalism gap+ apart
+  },
+  // Apart (not teammates), the formation reasons fade toward Neutral: good ties by goodFade, bad by badFade a season.
+  "apartFade": { "good": 5, "bad": 3 },
+
+  // A4 what you do to a player: a reason on his tie with you (the team's decision-maker) and with the team. Sizes and
+  // year-by-year schedules (absent: linear to nothing over `seasons`). Personality: a bad reason x (1 + badResilience
+  // x (10 - resilience) / 10), a good one x (1 + goodLoyalty x (loyalty - 10) / 10).
+  "you": {
+    "cut_hurt_serious":        { "label": "Cut while seriously hurt", "schedule": [-40, -30, -20, -15, -10, -5] },
+    "cut_hurt_serious_settled":{ "label": "Cut while seriously hurt, with an injury settlement", "schedule": [-20, -12, -6, -2] },
+    "cut_hurt_moderate":       { "label": "Cut while hurt", "schedule": [-15, -8, -3] },
+    "cut_hurt_moderate_settled": { "label": "Cut while hurt, with an injury settlement", "schedule": [-8, -3] },
+    "promise_broken_met":      { "label": "Broke a promise after he did his part", "schedule": [-40, -30, -20, -15, -10, -5] },
+    "promise_broken":          { "label": "Broke a promise", "schedule": [-25, -12, -6, -2] },
+    "role_broken":             { "label": "The role in his deal wasn't kept", "size": -15, "seasons": 3 },
+    "tagged_again":            { "label": "Tagged him again", "size": -8, "seasons": 3 },
+    "lowball":                 { "label": "An extreme lowball ended talks", "size": -8, "seasons": 3 },
+    "fined":                   { "label": "Fined or called out publicly", "size": -8, "seasons": 3 },
+    "friend_cut_hurt":         { "label": "Cut his close friend while he was hurt", "size": -8, "seasons": 3 },
+    "first_start":             { "label": "Drafted him and gave him his first start", "size": 8, "seasons": 3 },
+    "promise_kept":            { "label": "Kept a promise", "schedule": [20, 10, 5, 2] },
+    "extended_early":          { "label": "Extended him early", "schedule": [20, 10, 5, 2] },
+    "trade_granted":           { "label": "Traded him on request", "size": 8, "seasons": 3 },
+    "title":                   { "label": "A title together", "schedule": [30, 25, 20, 15, 10, 5] }
+  },
+  "badResilience": 0.3, "goodLoyalty": 0.3,
+  // Cut while hurt by the doctor's shown games out at the cut: serious from seriousGames (or on IR), moderate from
+  // moderateGames; under that it's an ordinary cut.
+  "cutHurt": { "seriousGames": 6, "moderateGames": 2 },
+  // The injury settlement: weekly pay x the doctor's games out (+ extraWeeks); the agent accepts with base odds,
+  // + per point of his tie with you / 100, - financial ambition; re-signing is blocked for the weeks + blockExtraWeeks.
+  // AI GMs settle with settleBase + settlePerLoyalty x (10 - ruthless) / 10.
+  "settlement": { "accept": 0.75, "tiePull": 0.3, "ambitionPull": 0.02, "blockExtraWeeks": 6, "settleBase": 0.5, "settlePerLoyalty": 0.3 },
+  // His agent counts his clients' ties with you at clientWeight (#42).
+  "clientWeight": 0.25,
+  // Trust spreads: when a Team leader's or Locker room voice's tie with you drops, his friends and the players in the
+  // tiers below take spread x the drop (a lasting reason, apart from morale spreading).
+  "spread": { "fromTiers": ["Team leaders", "Locker room voices"], "friends": 0.3, "below": 0.15 },
+
+  // A5 practice fights, on contact days (shells and full pads), camp and season. Odds a pair a day: base x tie
+  // (Wary x2, Hostile x4) x (1 + proPull x (10 - professionalism) / 10, the worse of the two) x (1 + egoPull x (ego -
+  // 10) / 10, the higher) x unhappy (either Unhappy or worse) x the day's intensity x camp, / (1 + coachPull x the
+  // head coach's Influence / 20) x a leader keeping the peace; after a fight the pair's odds x coolOff for
+  // coolOffDays. Hot heads (professionalism <= hotPro or ego >= hotEgo) can fight the man across from them (the same
+  // side's other group in camp drills) or a job rival without a bad tie.
+  "fights": { "base": 0.003, "wary": 2, "hostile": 3, "proPull": 0.6, "egoPull": 0.4, "unhappy": 1.5, "camp": 1.5,
+              "coachPull": 0.5, "leaderPeace": 0.6, "coolOff": 0.1, "coolOffDays": 21, "hotPro": 6, "hotEgo": 15,
+              "hotPairsPerTeam": 6,
+              // outcome odds, shifted by both players' professionalism (proShift per point from 10) and the coach
+              "clear": 0.35, "deepen": 0.5, "escalate": 0.15, "proShift": 0.02,
+              "clearSize": 20, "deepenSize": -20, "leakChance": 0.3, "fine": 25000 },
+
+  // A6 what ties change: morale reasons (mood.json), free agency and re-signing.
+  "morale": { "friendPer": 1.0, "friendMax": 3, "hostileGroup": -2, "hostileRoom": -1, "lostFriendWeeks": 8 },
+  "freeAgency": { "close": -0.04, "hostile": 0.06, "reasonPull": 0.05, "friendInterest": 0.05, "hostileTeammate": 0.6, "wantsBack": 0.03 },
+
+  // A6b voices: a Team leader Hostile with a teammate cools his group toward that teammate (sides x his voice); a
+  // Core / Low sway player Hostile with a Team leader gets "on the wrong side of" (morale) and drifts out of his group.
+  "voices": { "sides": -3, "wrongSide": -2 }
+}

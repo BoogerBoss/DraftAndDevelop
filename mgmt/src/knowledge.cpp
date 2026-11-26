@@ -273,7 +273,7 @@ std::pair<double, double> director_judging(const World& w, const std::string& te
 Belief believed(const World& w, const std::string& team, const Player& p)
 {
     Belief b{static_cast<double>(p.overall), p.overallPotential};
-    if (team.empty()) return b;
+    if (team.empty() || w.fogOff) return b; // #62: the referee's fog-off view
     const FogSettings& fs = w.fog;
     const double fb = known_pct(w, team, p, TrFootball) / 100.0;
     const KeyedNoise kn{w.seed ^ Rng::hash("belief/" + team + "/" + std::to_string(w.year.season))};
