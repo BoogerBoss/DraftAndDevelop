@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "FootballCoast.h"
 #include "FootballLookAhead.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/game.h"
@@ -104,6 +105,7 @@ private:
 	FSnapshot Prev, Curr;
 	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
 	FFootballLookAhead LookAhead;
+	FFootballCoast Coast; // after the whistle: men still up pull up over a second or two (presentation)
 	fsim::Input HeldInput;
 	bool bHeldHuman = false;
 	double Accumulator = 0.0;

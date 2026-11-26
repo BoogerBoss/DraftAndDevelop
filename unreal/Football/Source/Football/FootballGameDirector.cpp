@@ -470,16 +470,24 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	else if (bPaths && Stage == EStage::Kick && Kick && !Kick->over()) LookAhead.Predict(*Kick, NumBodies);
 	else bLooked = false;
 	bPaths = bPaths && (Stage == EStage::Live || Stage == EStage::Result || (Kick && (Stage == EStage::Kick || Stage == EStage::KickDone)));
+	// The world being shown: the kick's, the play's - none for a field goal (only the ball moves).
+	const bool bFieldGoal = (Stage == EStage::Kick || Stage == EStage::KickDone) && !Kick;
+	// After the whistle: men still on their feet pull up over a second or two instead of stopping dead (FFootballCoast).
+	const bool bWhistle = !bFieldGoal && (Stage == EStage::Result || Stage == EStage::KickDone);
+	if (!bWhistle) Coast.Stop();
+	else if (!Coast.IsActive())
+		Coast.Start(NumBodies, [&](int32 i) -> const FFootballBodyPose& { return Curr.Body[i]; }, Visuals, Kick ? Kick->world() : Play->world(), Curr.Holder);
+	Coast.Tick(DeltaSeconds * SimSpeed, Curr.Ball);
 	for (int32 i = 0; i < NumBodies; ++i)
 	{
-		const FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
+		FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
+		Coast.Apply(i, P, nullptr);
 		Visuals[i]->ApplyPose(P, DeltaSeconds);
 		FTransformTrajectory Path;
 		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);
+		if (bPath) Coast.Apply(i, P, &Path);
 		Visuals[i]->SetPath(Path, bPath);
 	}
-	// The world being shown: the kick's, the play's - none for a field goal (only the ball moves).
-	const bool bFieldGoal = (Stage == EStage::Kick || Stage == EStage::KickDone) && !Kick;
 	if (bFieldGoal) return;
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
@@ -512,7 +520,8 @@ void AFootballGameDirector::UpdateBall(float Alpha)
 
 void AFootballGameDirector::PlaceBall(float Alpha)
 {
-	if (Curr.BallState == fsim::BallState::Held && Curr.Holder >= 0)
+	// (After the whistle the ball stays in the hand of a carrier still on his feet as he pulls up.)
+	if (Curr.Holder >= 0 && (Curr.BallState == fsim::BallState::Held || Coast.Moving(Curr.Holder)))
 	{
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
 		BallMesh->SetWorldLocationAndRotation(V->GetHandLocation() + V->GetActorForwardVector() * 8.f, V->GetActorRotation());

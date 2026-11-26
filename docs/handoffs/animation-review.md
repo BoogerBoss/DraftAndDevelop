@@ -310,3 +310,23 @@ full speed, then at a third of the speed. The tackler engages, drives, and the t
 - **The get-up fix** was checked in the code and builds, but it's hard to see at the game camera's distance (the drill
   restarts before he gets up).
 - **Your controller:** nothing has been played with a controller.
+
+## After the whistle (2026-11-26, built, not committed)
+**Rob:** "can we have players move for a second or two after the tackle? currently everyone stops at once and it is
+jarring." **Why it stopped:** the sim stops stepping when the play is dead, so every man froze mid-stride.
+
+**Now** (`FootballCoast.h`, picture only; the next snap still places everyone where the sim says):
+- Every man still on his feet carries on the way he was going and pulls up: quickly at first, then jogging to a stop.
+  The pull-up lasts his speed / 6 m/s² seconds (a sprinter at 9 m/s: 1.5 s, about 4.5 m), at most 1.8 s.
+- As he slows he turns to face the ball.
+- Men on the ground, in a pair's clip, or holding the carrier stay put; two men locked in a block drift together;
+  men don't walk through each other (kept 65 cm apart).
+- A carrier still on his feet (a touchdown, out of bounds) keeps the ball in his hand as he pulls up.
+- The running animation gets the pull-up as its path, so it plays slowing strides and a stop.
+- After kicks too. Full games only (the pass and tackling modes restart the rep).
+
+**Counted** (AI game, seed 7): at the whistle 10 to 20 of the 22 men were still moving; the furthest pulled up
+3 to 5 m.
+
+**Video:** `docs/media/animation/after_whistle.mp4`: the end of a run and of a kickoff return, each before (everyone
+frozen) and after (pulling up).
