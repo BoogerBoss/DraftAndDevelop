@@ -142,24 +142,28 @@ _Safe (one is always offered):_
 _With a cost (two are drawn):_
 | # | Upside | Downside |
 |---|---|---|
-| C1 | A fixed discount (up to ~$10M) on one facility project started this year | Only if Facilities is set to at least ~110 % of its base this year |
-| C2 | +$15M Players | Controversial brand: odds of losing corporate or family fans |
+| C1 | A **fixed discount on a project of at least a fixed size**, sized above your base (e.g. Facilities base $20M: "$10M off a project of $40M or more") | You only gain if you commit to a project far bigger than the base, so you must move money into Facilities to use it |
+| C2 | +$15M Players | Controversial brand: **"a slight / some / a good chance"** of losing corporate or family fans, in the director's words only (no numbers shown); his wording hints at the size, and his quality sets how true it is. **Under the hood** the loss is **fan revenue** so it measures against the gain: e.g. a slight hit ≈ −$10M, a big one ≈ −$40M over the seasons it takes fans to come back |
 | C3 | +$8M Staff | Player appearances: a morale hit for low-media-trait players |
 | C4 | +$8M Players | Coach appearances add workload to the head coach and coordinators |
 | C5 | +$10M Facilities | That money and Facilities' base are locked: nothing moves out of Facilities this year |
-| C6 | +$12M to any area now | −$8M from next year's budget |
+| C6 | +$10M to any area now | −$12M from next year's budget (money now costs more later) |
 | C7 | Merchandise revenue up (next year's budget) | Higher jersey prices: casual-fan satisfaction down |
 | C8 | Ticket revenue up (next year's budget) | Family-fan satisfaction down |
 | C9 | +$8M Staff | An offseason programme slot goes to the sponsor's events |
 | C10 | +$10M Facilities | Training camp away at the sponsor's site: camp quality down that year |
 | C11 | Suite revenue up (next year's budget) | Hardcore fans grumble: home atmosphere down a little |
 | C12 | +$10M Players | A pride owner dislikes it (Culture, small) |
-| C13 | +$20M Players next year, **only if you make the playoffs** | Nothing if you don't |
+| C13 | +$20M Players next year if you make the playoffs | **−$8M from next year's budget if you miss them** (a real bet, not a free ticket) |
 | C14 | +$1.5M into next year's budget per win | Little if the season goes badly |
 | C15 | +$10M Staff | Media duties: odds of a media-approval dip if the team struggles |
-| C16 | +$18M to any area | Speculative firm: odds it folds mid-season and pays only half |
+| C16 | +$18M to any area from a shaky firm | Odds it doesn't pay the full amount; **how much it pays** (and how well the risk is read beforehand) depends on the marketing director |
 | C17 | +$10M Players | Alcohol brand: odds of losing family fans |
 | C18 | Family and core fans grow | Small money (+$2M one area) and one offseason programme slot for community events |
+
+**Every offer above is an example: amounts, odds, fan-revenue losses and the pool itself all need testing and
+tweaking against the economy later** (Rob 2026-11-26). The rule they share: every cost is measured in money or a
+known system, so it can be compared with the gain.
 
 **What #29 loses:** slots, the jersey patch, obligations in practice time beyond single offers, counters, deal lengths,
 mid-deal exits, stadium naming rights and the sponsor company system beyond a name. Stadium names stay fixed (lore).
