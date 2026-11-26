@@ -28,7 +28,7 @@ upkeep, aging and renovation are one mechanism you never see; no ranking anyone 
 1. **Few facilities, one clear job each, no overlap.** Every one must change something you can feel.
 2. **Words on screen, numbers underneath** (#24).
 3. **Small, stacking effects with diminishing returns:** no facility is a must-max, none a dead spend.
-4. **Money from #49's Facilities area only.** The stadium itself is the owner's.
+4. **Money from #49's Facilities area only.** A brand-new stadium also needs the owner and the city.
 
 ## The design
 
@@ -45,8 +45,16 @@ upkeep, aging and renovation are one mechanism you never see; no ranking anyone 
 **Dropped:** youth academy (no local-prospect system), team HQ and offices (business is out of sight, #49), scouting
 hubs (scouts have a hard cap, #49).
 
-**The stadium itself** (capacity, roof, surface, a new stadium) is **the owner's**, not a Facilities project: it
-changes only through him (a one-off talk, #79's pitch, or §1 relocation and city politics).
+**The stadium is yours too** (Rob 2026-11-26), as a seventh facility with its own projects, paid from Facilities:
+| Stadium project | What it changes |
+|---|---|
+| **Capacity** (expand or reduce seats) | ticket revenue and home atmosphere (more seats are harder to fill) |
+| **Surface** (grass ↔ turf) | the sim's traction already reads it; injury odds by surface (placeholder) |
+| **Roof** (open, retractable, dome) | weather at home games when the weather setting is on |
+| **Condition** | ages like the others; renovation resets it; its word shows on the stadium card |
+
+**A brand-new stadium** is too big for one year's Facilities money: it's a deal with the owner and the city (#79's
+pitch, §1 relocation, public money), and the result is yours to run.
 
 ### F2. Words, not levels
 Each facility shows a word on a ladder: **Outdated · Basic · Good · Excellent · State of the art** (final words with
@@ -111,14 +119,15 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 - Word ladder and rank in the export for the UI.
 
 ## Not in scope
-- The stadium itself (owner, §1).
+- Building a brand-new stadium outside the owner and city deal (§1).
 - New ratings, preferences or systems (weather in practice, youth academy).
 - 3D anything.
 
 ## Questions for Rob
 1. **Six facilities** (training complex, medical and rehab, strength and recovery, film and analytics, player
    amenities, stadium amenities), the rest folded or dropped? _Recommend yes._
-2. **The stadium itself is the owner's**, changed only through him? _Recommend yes._
+2. **The stadium is yours** (Rob 2026-11-26): capacity, surface and roof projects from Facilities; a new stadium
+   through the owner and the city? _Recommend yes._
 3. **Words with arrows** on screen, levels and condition underneath? _Recommend yes._
 4. **Upgrade any number of steps or renovate;** a 2+ step jump runs a step lower while built? _Recommend yes._
 5. **Everything ages**, upkeep slows it, renovation resets it? _Recommend yes._
