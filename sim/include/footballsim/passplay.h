@@ -9,6 +9,7 @@
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
 #include "footballsim/drill.h"
+#include "footballsim/owned.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -614,6 +615,8 @@ struct PassReport {
     std::array<Scalar, 4> rush_depth_15{-99, -99, -99, -99};
     std::array<Scalar, 4> rush_depth_25{-99, -99, -99, -99};
     std::array<bool, 4> rush_held_25{};
+    std::array<std::int8_t, 4> rush_blocker_25{-1, -1, -1, -1}; // ... who held him then: line slot 0-4, 5 + an eligible, -1 none (#14 A1)
+    std::uint8_t route_mask = 0;   // eligibles (bit = receiver slot) who ran a route on a pass, not kept in to block (#14 A1)
     Scalar pressure_qb_depth = 0, pressure_rusher_depth = 0; // ... and at the pressure, the QB's and the rusher's (yd)
     bool pressure_running = false; // ... he had already escaped the pocket or taken off to scramble
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
@@ -800,6 +803,9 @@ struct PassSetup {
 class PassPlay {
 public:
     explicit PassPlay(const PassSetup& setup);
+    // A copy of the play as it stands (the presentation's look-ahead: runs it a moment ahead to learn each body's
+    // path; the copy never feeds back). Same state, same random stream: given the same inputs it plays on exactly.
+    std::unique_ptr<PassPlay> clone() const;
 
     void step(const Input* human = nullptr);
     PassReport run();
@@ -1048,7 +1054,7 @@ private:
     std::array<bool, 5> tracking_{};            // receiver has gone for the ball in the air
     std::array<BodyId, 5> ol_{};
     std::array<BodyId, 4> dl_{};
-    std::vector<std::unique_ptr<RushPair>> pairs_;
+    std::vector<Owned<RushPair>> pairs_;
     bool line_released_ = false;                // blocks let go at the throw
     // Everyone's position over the last half second, for reaction lag.
     std::vector<std::array<Vec2, 32>> trail_;
@@ -1155,7 +1161,7 @@ private:
     bool ol_busted(BodyId b) const;
     Scalar boot_y_ = 0;                  // a bootleg: where the QB rolls out to (m across), 0 none
     std::array<bool, 5> seal_done_{};    // ... he lost his man (slipped): a receiver's stalk from there
-    std::array<std::unique_ptr<RushPair>, 5> seal_pair_; // ... his block once hands lock
+    std::array<Owned<RushPair>, 5> seal_pair_; // ... his block once hands lock
     std::array<int, 5> seal_def_{-1, -1, -1, -1, -1};
     std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
     void front_y(Front f, Scalar out[4]) const;  // the front's alignment across (m), strength from the tight end
@@ -1288,10 +1294,10 @@ private:
     int carrier_seek_ = 50;      // the carrier's seeks-contact tendency (#74)
     bool human_now_ = false;     // a human is driving this tick (the AI QB's slide doesn't apply)
     bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
-    std::unique_ptr<ContactSystem> contact_; // after the catch
+    Owned<ContactSystem> contact_; // after the catch
     // Blitz pickups: the center or the back on a blitzing defender.
     struct Pickup {
-        std::unique_ptr<RushPair> pair;
+        Owned<RushPair> pair;
         int defender;
         bool back;
     };

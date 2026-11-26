@@ -75,6 +75,8 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_qb_realism.cpp
         tests/test_ratings_wiring.cpp
         tests/test_player_stats.cpp
+        tests/test_play_record.cpp
+        tests/test_clone.cpp
         tests/test_tendencies.cpp
     tests/test_special_teams.cpp
         tests/test_fall.cpp

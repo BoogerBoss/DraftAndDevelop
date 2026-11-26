@@ -147,6 +147,7 @@ class RushPair;
 // re-engagement. Used by the M4 drill (one pair) and by 11-on-11 plays (one pair per rusher).
 class RushPair {
 public:
+    void rebind(World& w) { w_ = &w; } // a copied play's own World (PassPlay::clone)
     enum class Event : std::uint8_t { None, Shed, Hold };
 
     RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings& blocker_ratings,
@@ -212,13 +213,13 @@ public:
     }
     bool doubled() const { return double_; }
     // Run block: the roll's shed tick passed `after` ticks ago or more - he's clear of this blocker.
-    bool run_beaten(int after = 0) const { return run_ && run_shed_tick_ >= 0 && static_cast<int>(w_.tick()) >= run_shed_tick_ + after; }
+    bool run_beaten(int after = 0) const { return run_ && run_shed_tick_ >= 0 && static_cast<int>(w_->tick()) >= run_shed_tick_ + after; }
     // After the world stepped: re-engage, sheds, holding, random punches.
     Event after_step(Scalar t);
 
     BodyId blocker() const { return blocker_; }
     BodyId rusher() const { return rusher_; }
-    bool engaged() const { return w_.link_between(blocker_, rusher_) != kNoLink; }
+    bool engaged() const { return w_->link_between(blocker_, rusher_) != kNoLink; }
     const MoveState& move() const { return move_; }
     Counter active_counter() const { return counter_ticks_ > 0 ? counter_ : Counter::None; }
     bool blocker_hands_out() const { return hands_out_ticks_ > 0; }
@@ -238,9 +239,9 @@ private:
     void read_move();
     Input apply_move(Input in, Vec2 qb);
     void engage(Scalar at);
-    Scalar rng01() { return w_.rng().next_unit(); }
+    Scalar rng01() { return w_->rng().next_unit(); }
 
-    World& w_;
+    World* w_; // (a pointer, so a copied play can re-point it: rebind)
     BodyId blocker_;
     BodyId rusher_;
     LinemanRatings br_;

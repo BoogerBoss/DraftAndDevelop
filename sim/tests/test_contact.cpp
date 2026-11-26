@@ -200,3 +200,31 @@ TEST_CASE("hustle: a low-effort chaser eases off a carrier running away from him
     MESSAGE("gap after 3 s chasing from 8 m behind: hustle 20 " << loafer << " m, 99 " << motor << " m");
     CHECK(loafer > motor + 3);
 }
+
+// Animation step 3 (docs/handoffs/animation-review.md): the juke under way says which situation it was picked for,
+// so the hurdle can be shown as a jump. A read-out only: the same juke_rating the sim reads.
+TEST_CASE("the juke under way reports its kind: over a tackler going low, the hurdle")
+{
+    auto kind_of = [](int willingness, Vec2 tackler_at, Vec2 tackler_facing, Scalar speed) {
+        World w(9);
+        const BodyId carrier = w.add_body(Side::Offense, skill_params(SkillRatings{}), {0, 0}, {1, 0});
+        const BodyId tackler = w.add_body(Side::Defense, skill_params(SkillRatings{}), tackler_at, tackler_facing);
+        w.set_velocity(carrier, {speed, 0});
+        TacklerRatings tr;
+        tr.willingness = willingness;
+        ContactSystem cs(w, carrier, CarrierRatings{}, {{tackler, tr}}, 200);
+        for (int t = 0; t < 3; ++t) {
+            Input in = Input::from_stick({1, 0}, t == 2 ? kButtonJukeLeft : kButtonNone);
+            std::vector<BodyInput> frame;
+            frame.push_back({carrier, cs.carrier_input(&in, {1, 0})});
+            w.step(frame);
+            cs.after_step();
+        }
+        REQUIRE(cs.move() == CarrierMove::Juke);
+        return cs.juke_kind();
+    };
+    CHECK(kind_of(10, {4, 0}, {-1, 0}, 7) == JukeKind::Hurdle);
+    CHECK(kind_of(80, {4, 0}, {-1, 0}, 7) == JukeKind::DeadLeg);
+    CHECK(kind_of(80, {4, 0}, {-1, 0}, 2) == JukeKind::JumpCut);
+    CHECK(kind_of(80, {-2, 3}, {1, 0}, 7) == JukeKind::StopGo);
+}

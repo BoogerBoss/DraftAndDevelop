@@ -2082,6 +2082,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   spin 4.48 / 4.50, jump cut 4.47 / 4.44. The jump cut moves nothing: a tackler near the line arrives under control
   and the miss chance sits at its 2% floor, so how elusive the carrier is doesn't show. Its natural home is the cut in
   the hole, with the movement ratings (#89 13-15).
+- **Which juke it was** (animation step 3, 2026-11-25): the juke under way keeps the situation it was picked for
+  (`ContactSystem::juke_kind()`: dead leg, jump cut, hurdle, stop and go), so the game can show a hurdle as a jump.
+  It's a read-out only: the same choice as above, picked once as the juke starts, and nothing in the sim reads it.
 
   | Situation | Added to the miss chance |
   |---|---|
@@ -3427,6 +3430,42 @@ totals. The kicker and punter aren't on the game-day roster's people, so their l
 - **Returns** (2026-11-25): the returner's kickoff and punt returns (a kick he fielded and ran back, touchdowns
   included), the yards of the run after the catch (before any return-team flag) and touchdowns; his fair catches.
   A muff the kicking team recovers isn't a return. Tackles on the kick units aren't in the lines yet.
+
+**The play record** (2026-11-25; #14 Part A1, docs/handoffs/analytics-hub-brief.md; `Game::plays()`, `PlayRecord`):
+one record per snap, in order, filled where the stat lines are credited, so for every game the records add up to the
+lines and the team's totals (a test checks it). It's 104 bytes a snap, ints only, about 17 KB a game. It records the
+sim's own facts; the models and metrics on top are Management's.
+- **Kinds:**
+  - a pass (throwaways and interceptions included), a designed run, a scramble, a sack, a kneel;
+  - a punt, a field goal, an extra point, the two-point try, a kickoff, an onside kick;
+  - a fake punt or field goal (a roll: yards and the first down only);
+  - "no play" (a false start or offside: the flag only).
+  - A spike is a kind, but the sim doesn't call one yet.
+- **The situation** before the snap: quarter, clock, offence, down, distance, yard line, both scores and timeouts.
+  The *next* situation is the following record's.
+- **The call:**
+  - personnel; the pass or run called; under centre, play-action, motion;
+  - box count, rushers sent, blitz (5+);
+  - the coverage with its family: man (Cover 1, 2-Man, Cover 0) or zone; shell 0 (no deep safety), 1 (single-high:
+    Cover 1, 3, 3 Match, fire zone) or 2 (two-high).
+- **People** (Person ids):
+  - passer, intended receiver, ball carrier;
+  - tackler and assist, the defender covering the target, the first pressurer, sacker, interceptor, forced fumble,
+    pass breakup;
+  - kicker or punter, returner;
+  - the five eligibles, and which of them ran a route (not kept in to block).
+- **Pass detail:** where the ball came down past the line, time to throw, separation at the throw and at the catch,
+  the read he threw on, yards after the catch; pressured, contested, dropped, thrown away, a blind throw.
+- **Run detail:**
+  - yards before and after first contact; missed tackles (with the first three missers); bounced outside;
+  - stuffed (no gain or a loss).
+- **The line** (a dropback still going at 2.5 s): for each down rusher, who was blocking him then and whether he had
+  beaten his block by 2.5 s; each lineman still holding a rusher then.
+- **The result:** yards, first down, touchdown, turnover, safety.
+  - **A flag:** the foul, on which team, accepted or declined. An accepted flag's play isn't counted, and neither
+    are the two-point try's stats.
+- **Kicks:** distance (a punt's is the gross), made or blocked, the punt's net, inside the 20, touchback, the
+  result, the return's yards.
 
 **The soak** (tendencies step 7, 2026-11-22; `tune --soak N [--soak-games G]`, docs/tuning-tendencies.txt): every
 player on both teams gets random tendencies (10 + a bell-curve roll, sd about 3, kept to 1..20), ratings all 75;

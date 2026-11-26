@@ -51,6 +51,11 @@ const char* to_string(CarrierMove m);
 
 enum class ContactKind : std::uint8_t { Miss, ArmTackle, Wrap };
 
+// The juke a situation calls for (#89 T3-32, ContactSystem::juke_rating): over a tackler going low the hurdle, one
+// from the side or behind the stop-and-go, in front the jump cut (slow) or the dead leg (at speed). Read only by the
+// presentation (animation step 3: the hurdle is shown as a jump); the sim reads the rating it picks.
+enum class JukeKind : std::uint8_t { DeadLeg, JumpCut, Hurdle, StopGo };
+
 struct ContactStats {
     BodyId first_tackler = kNoBody; // who made the first attempt
     int attempts = 0;
@@ -87,6 +92,7 @@ struct ContactStats {
 // hit: an extra shove that can knock him straight down, and sometimes the ball out.
 class ContactSystem {
 public:
+    void rebind(World& w) { w_ = &w; } // a copied play's own World (PassPlay::clone, KickPlay::clone)
     ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
                   const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks = 0);
 
@@ -120,6 +126,8 @@ public:
     // recovery) and its side (+1 his left, -1 his right).
     Scalar move_progress() const;
     int move_side() const { return move_side_; }
+    // The juke under way (move() == Juke): the situation it was picked for at its start. Presentation only.
+    JukeKind juke_kind() const { return juke_kind_; }
     BodyId carrier() const { return carrier_; }
     int wrapped_by() const;
 
@@ -147,13 +155,15 @@ private:
 
     void start_move(CarrierMove m, int side);
     int juke_rating(const Tackler* t) const; // #89 T3-32
+    JukeKind juke_kind_for(const Tackler* t) const;
+    int juke_rating(JukeKind k) const;
     void attempt(Tackler& t, bool from_block = false);
     Vec2 seen_carrier(int lag) const;
     Vec2 forward() const;
     bool move_active() const;
-    Scalar rng01() { return w_.rng().next_unit(); }
+    Scalar rng01() { return w_->rng().next_unit(); }
 
-    World& w_;
+    World* w_; // (a pointer, so a copied play can re-point it: rebind)
     BodyId carrier_;
     CarrierRatings cr_;
     std::vector<Tackler> tacklers_;
@@ -163,6 +173,7 @@ private:
     int move_tick_ = 0;
     int move_side_ = 1;
     int juke_r_ = 75; // the juke under way reads this rating (#89 T3-32)
+    JukeKind juke_kind_ = JukeKind::DeadLeg; // ... picked for this situation (presentation: animation step 3)
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
     int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped

@@ -8,6 +8,7 @@
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
 #include "footballsim/hash.h"
+#include "footballsim/owned.h"
 #include "footballsim/passplay.h"
 #include "footballsim/world.h"
 
@@ -92,6 +93,7 @@ struct KickReport {
 class KickPlay {
 public:
     explicit KickPlay(const KickSetup& setup);
+    std::unique_ptr<KickPlay> clone() const; // a copy as it stands (the presentation's look-ahead; PassPlay::clone)
     void step();
     KickReport run();
     bool over() const { return over_; }
@@ -131,7 +133,7 @@ private:
     std::array<int, 10> freed_at_{};    // the tick his last block came off
     std::array<LinkId, 10> hands_{kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink}; // a coverer's blocker's hands on him
     std::array<Scalar, 10> lane_{};     // each coverer's lane (m across, relative to the ball)
-    std::unique_ptr<ContactSystem> contact_;
+    Owned<ContactSystem> contact_;
     Vec3 land_;                          // where the kick comes down
     Scalar kick_time_ = 0;               // when the ball is kicked (punt: after the snap and get-off)
     bool aimed_away_ = false; // a punt aimed at the sideline away from a dangerous returner
