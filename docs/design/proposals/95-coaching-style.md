@@ -1,6 +1,6 @@
 # #95 Coach tendencies (with the coaching style slider) — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26, **rewritten the same day**: Rob combined #95 with the full
+_Status: proposal for Rob's review (written 2026-11-26, **rewritten the same day**; Run ↔ pass and in-game patience added by Rob: Rob combined #95 with the full
 coach tendencies that #4 deferred on 2026-11-19, and asked that coaches use **the players' Aggression tendency**, not a
 new one). Group 8. Not current until approved. Every number is a placeholder to tune._
 
@@ -23,7 +23,7 @@ new one). Group 8. Not current until approved. Every number is a placeholder to 
 1. **One person, one list.** A coach's tendency uses the players' tendency of the same meaning wherever one exists
    (Rob: the same Aggression). A coach-only tendency is added only where no player tendency fits.
 2. **Tendencies say what he chooses, never how well.** Quality stays in ratings and the remaining traits.
-3. **Replace, don't add:** four traits become two tendencies.
+3. **Replace, don't add:** four traits become two of the tendencies.
 4. **Same model as players:** 1–20, seeded from personality as odds, slow capped drift, words on #24's ladder.
 
 ## The design
@@ -32,16 +32,18 @@ new one). Group 8. Not current until approved. Every number is a placeholder to 
 | Tendency | Shared with players? | Ends | What it decides for a coach |
 |---|---|---|---|
 | **Aggression** | **Yes: the same tendency** (QB, defenders) | commits early ↔ waits to confirm | Head coach: 4th downs, 2-point tries, onside kicks, how early he uses timeouts and challenges. Coordinators: where he sets his unit's game-plan dial when delegated (OC Take shots; DC Gamble; special teams Take chances). Replaces Aggressive / Conservative |
-| **Patience** | **Yes: the same tendency** (runners) | waits ↔ goes now | When he holds the depth chart (delegated): how long he sticks with a struggling starter and how slowly he brings a rookie in, vs a quick hook |
+| **Patience** | **Yes: the same tendency** (runners) | waits ↔ goes now | When he holds the depth chart (delegated): how long he sticks with a struggling starter and how slowly he brings a rookie in, vs a quick hook. **In games** (Rob 2026-11-26): how quickly he changes his game plan when it isn't working; a patient coach sticks with it longer, an impatient one switches early (how *well* he adjusts stays with ratings and #97) |
+| **Run ↔ pass** | No: coach-only (Rob 2026-11-26) | run first ↔ pass first | Play-callers: the run / pass balance of his calls in neutral situations, on top of his scheme. Defensive coordinators: built to stop the run (more in the box) ↔ built to stop the pass (more in coverage) |
 | **Coaching style** | No: coach-only | Player's coach ↔ Taskmaster | Practice intensity and fatigue, coach fit with players, team talks (demand or rally), a small growth vs morale lean. Replaces Taskmaster / Player's coach |
 
 The other coach traits (QB whisperer, Technician, Teacher, Motivator, Scheme guru, Evaluator, Innovator, Recruiter)
-stay as traits: they're about how well, not what he chooses. Play-calling by situation stays in **#97**.
+stay as traits: they're about how well, not what he chooses. Play-calling by situation stays in **#97**; Run ↔ pass is only his neutral-situation balance.
 
 ### T2. Where they come from (as #74 A3)
 10 plus a lean from personality, plus a roll. Placeholder leans:
 - **Aggression:** competitiveness and ego up; professionalism and resilience down (as players).
 - **Patience:** loyalty and resilience up; competitiveness and ego down.
+- **Run ↔ pass:** mostly from his scheme preference and his background on offence or defence; personality barely moves it.
 - **Coaching style:** professionalism, work ethic and competitiveness toward Taskmaster; loyalty and low ego toward
   Player's coach.
 - **Existing saves:** Taskmaster → 15–18, Player's coach → 3–6, Aggressive → aggression 15–18, Conservative → 3–6;
@@ -68,9 +70,14 @@ defenders more aggressive; a patient running-backs coach makes his runners more 
 | Practice fatigue (#32) | ×0.92 (style 1) to ×1.12 (style 20) |
 | Growth and morale (04 T1) | a small growth and discipline lean toward Taskmaster, a small morale lean toward Player's coach |
 | Team talks (#88) | demand or rally by odds leaning with his style |
+| In-game adjustments | patience sets how many bad drives before he changes the plan (#97 decides how good the change is) |
+| Play-calling (sim) | run ↔ pass shifts the neutral-situation run share by up to about ±8 % around his scheme's |
 
 ### T6. What you see
 - **The coach page** (#71): a Tendencies block in Profile, in the same place and look as players' tendencies.
+- **The ends shown depend on the job** (same tendency, his job's meaning): a QB's aggression reads "commits early ↔
+  waits to confirm", a head coach's "goes for it ↔ plays it safe". Next to the tendency is its word; the ends show
+  in More info.
 - **Words** (#24 two-ended ladder): e.g. Very cautious · Cautious · Balanced · Aggressive · Very aggressive; Quick
   hook · … · Very patient; Player's coach · Easygoing · Balanced · Demanding · Taskmaster.
 - **Fog:** your own staff show numbers; other coaches show words. An opponent's aggression is also visible in his
