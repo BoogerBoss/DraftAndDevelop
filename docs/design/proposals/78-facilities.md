@@ -32,28 +32,40 @@ upkeep, aging and renovation are one mechanism you never see; no ranking anyone 
 
 ## The design
 
-### F1. Nine facilities (Rob 2026-11-26: practice facility and recovery centre added, stadium yours)
-| Facility | Its one job | Folds in from the backlog list |
-|---|---|---|
-| **Training complex** | Player development (coaching resources) | meeting and install rooms, training-camp site |
-| **Practice facility** | Practice quality and practice injury risk; at Good and above it includes indoor fields, so bad weather doesn't cut practice (when the weather setting is on) | practice fields, indoor facility |
-| **Medical and rehab** | Injury recovery and treatment | sports science (the medical staff's reads) |
-| **Weight room** | Lifting wear and physical growth | strength and conditioning |
-| **Recovery centre** | Fatigue recovery between games | nutrition, hydrotherapy, sleep |
-| **Film and analytics** | Game prep, install speed, fog (report bands, #14) | — |
-| **Player amenities** | Free-agent and coach-candidate pull, a small morale lean | player lounge, family areas |
-| **Stadium amenities** | Fan revenue: suites, concessions, family and corporate fans | — (split out of today's Amenities) |
+### F1. Three groups with sub-facilities (Rob 2026-11-26)
+Each group shows one word (the mix of its parts); each **sub-facility** has its own word, projects and upkeep.
 
-**Dropped:** youth academy (no local-prospect system), team HQ and offices (business is out of sight, #49), scouting
-hubs (scouts have a hard cap, #49).
-
-**The stadium is yours too** (Rob 2026-11-26), as the ninth facility with its own projects, paid from Facilities:
-| Stadium project | What it changes |
+**Stadium**
+| Sub-facility | Its job |
 |---|---|
-| **Capacity** (expand or reduce seats) | ticket revenue and home atmosphere (more seats are harder to fill) |
-| **Surface** (grass ↔ turf) | the sim's traction already reads it; injury odds by surface (placeholder) |
-| **Roof** (open, retractable, dome) | weather at home games when the weather setting is on |
-| **Condition** | ages like the others; renovation resets it; its word shows on the stadium card |
+| **Field** | Grass or turf: the sim's traction already reads it; injury odds by surface |
+| **Seating** | Capacity: ticket revenue and home atmosphere (more seats are harder to fill) |
+| **Club seating** | Premium seats: corporate fans and premium revenue |
+| **Luxury boxes** | Suites: corporate revenue (a quieter crowd, as today) |
+| **Concourses and concessions** | Concession revenue and family-fan satisfaction |
+| **Roof** | Open, retractable or dome: weather at home games when the weather setting is on |
+| **Video board and sound** _(suggested)_ | A small home-atmosphere lift |
+| **Team store** _(suggested)_ | Merchandise revenue |
+
+**Training facilities**
+| Sub-facility | Its job |
+|---|---|
+| **Practice field** | Practice quality and player development; at Good and above it includes indoor fields, so bad weather doesn't cut practice (weather on) |
+| **Medical centre** | Injury recovery and treatment |
+| **Weight room** | Lifting wear and physical growth |
+| **Recovery centre** | Fatigue recovery between games (nutrition, hydrotherapy, sleep) |
+| **Team rooms** | Film and meeting rooms: game prep, install speed, the fog (#14) |
+| **Training-camp site** _(suggested)_ | Camp quality, family fans at camp (sponsor C10) |
+
+**Player amenities**
+| Sub-facility | Its job |
+|---|---|
+| **Locker room** _(suggested)_ | A small room-cohesion lean (#87) and free-agent pull |
+| **Player lounge** _(suggested)_ | A small morale lean |
+| **Family centre** _(suggested)_ | Pull for family-minded free agents and veterans (existing preferences) |
+| **Staff offices** _(suggested)_ | Coach and scout candidates' interest (#13) |
+
+**Dropped:** youth academy, team HQ (business is out of sight, #49), scouting hubs (scouts are capped, #49).
 
 **A brand-new stadium** is too big for one year's Facilities money: it's a deal with the owner and the city (#79's
 pitch, §1 relocation, public money), and the result is yours to run.
@@ -97,7 +109,7 @@ By owner spending and the GM's plan (#44, #54): contenders favour medical, stren
 player amenities; profit owners stadium amenities. They renovate before upgrading, and ask their owner the same way.
 
 ## What you see
-- **Club → Facilities:** nine cards, each with its word and arrow, what it does in one line, the league rank, upkeep,
+- **Club → Facilities:** three group cards (Stadium, Training facilities, Player amenities), each opening to its sub-facility cards, each with its word and arrow, what it does in one line, the league rank, upkeep,
   and the project buttons (Upgrade · Renovate) with cost, time and disruption shown before you commit.
 - **The budget screen** (#49) shows projects and upkeep as Facilities commitments.
 
@@ -126,8 +138,7 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 - 3D anything.
 
 ## Questions for Rob
-1. **Nine facilities** (training complex, practice facility, medical and rehab, weight room, recovery centre, film and analytics, player
-   amenities, stadium amenities, stadium), the rest folded or dropped? _Recommend yes._
+1. **Three groups with sub-facilities** (F1), the suggested ones included? _Recommend yes._
 2. **The stadium is yours** (Rob 2026-11-26): capacity, surface and roof projects from Facilities; a new stadium
    through the owner and the city? _Recommend yes._
 3. **Words with arrows** on screen, levels and condition underneath? _Recommend yes._
