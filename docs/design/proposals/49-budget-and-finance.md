@@ -89,14 +89,23 @@ floor.
   year's total is built from it.
 - **The owner's goodwill:** his standing in you at the review moves the total by about **−5 % (Very low) to +5 % (Very
   high)** and raises or lowers the ceilings by the same lean. A title run also adds the playoff money.
-- **Bad years shrink it**, but floors protect each area, and a new GM's first year uses neutral goodwill (#15 grace).
+- **Bad years shrink it, floors included** (Rob 2026-11-26): if the owner cuts the total 10 %, every floor and ceiling
+  drops 10 % too. A new GM's first year uses neutral goodwill (#15 grace).
+- **No endless downward loop** (Rob: needs testing): a smaller budget means weaker staff and facilities, more losses,
+  a smaller budget again. The soak checks that bad teams recover (B4's goodwill and revenue settle back toward the
+  market's level; the cap keeps rosters level).
 - **Big and small markets:** goodwill is a percentage of each club's own revenue, so a winning small market grows
   faster than it shrinks, but a big market still has more money. The cap keeps rosters level; cash only limits how
   fast you can spend.
 
 ### B5. Unspent money
-At the year's end, free money **goes back to the owner**, and nothing carries over. (Whether that pleases him is Q5,
-reopened.)
+At the year's end, free money **goes back to the owner** (Rob 2026-11-26):
+- **He keeps a share**, set by his personality (a profit owner keeps more, a pride owner less) and your performance
+  (placeholder: 20–60 %).
+- **What he keeps helps your Money standing** (#15).
+- **The rest is added to next year's budget**, split by his letter.
+- **Why:** spending nothing for a year can't bank enough to rebuild every facility the next; part of the saving is
+  always lost to him. Shares to be tested.
 
 ### B6. The owner's money limits (#15 O4, moved here)
 **Approved (Rob 2026-11-26: "yes, depending on owner"):** each owner's line differs by his personality. His comfort line on guaranteed money and its length from spending, motive and revenue; over it needs
@@ -138,6 +147,8 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
 | Budget after a title vs after a losing season | about +8 % vs about −5 %, then back toward the market's level |
 | Spread of totals, richest vs poorest, over 20 seasons | doesn't widen beyond today's by more than 10 % |
 | Teams stuck under a floor | none |
+| Downward loops (Rob) | a team with three losing seasons in a row gets back to about its market's budget level within about 4 seasons of better results; no team falls below about 70 % of its market's level |
+| Hoarding (Rob) | a team that spends nothing for a year can't fund more than about one big facility project from the carry-over |
 | Players cash vs the league floor | every team meets it |
 
 ## Build notes
@@ -164,20 +175,20 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
 7. **Sponsors:** #29's seven refreshed questions all as recommended? _Recommend yes._
 8. **O4 the comfort line** on guarantees as drafted, inside Players? _Recommend yes._
 
-**Backlog suggestions (cheap, visible):**
-- **Budget presets:** one click to "Win now", "Build", "Balanced" splits, within the limits.
-- **The owner's letter as a news story:** a line in the league news when an owner opens or tightens his wallet.
+**Backlog suggestions:** owner budget news (added as #103); budget presets (dropped by Rob).
 
 ## Rob's answers (2026-11-26)
 - **Three areas, not five:** Players, Staff, Facilities. Operations and business are handled by the owner out of sight.
 - **No count is a rule:** how many free agents fit depends on the situation.
 1. **Scouts:** a hard cap on the number of scouting personnel; specifics TBD.
 2. **Yes:** the owner's letter sets the total, floors, ceilings and starting split; free money moves any time.
-3. **Asked:** what "floors protecting bad years" means. _Open._
+3. **Floors move with the total:** a 10 % cut lowers every floor 10 %. Test that bad seasons don't become endless
+   downward loops (soak check added).
 4. **Yes, with two ways to ask:** straight up, or a share of next year's budget (up to 100 %); more from next year =
    better odds; he may counter with a bigger share. (B3.)
-5. **Asked:** what the Money area is. _Open._
+5. **Unspent money:** back to the owner; he keeps a share by personality and performance, which helps your Money
+   standing; the rest goes into next year's budget. To be tested (hoarding check added).
 6. **Yes:** Off keeps the areas and moves, with a simple success rule.
 7. **No:** #29's seven recommendations are not accepted as a block. _Open: which to change._
 8. **Yes, depending on owner.**
-- **Backlog:** owner budget news is in (#103). Budget presets: asked what they'd be. _Open._
+- **Backlog:** owner budget news is in (#103). **No budget presets.**
