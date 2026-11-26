@@ -1467,6 +1467,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     alert when a coordinator you like becomes available or changes jobs).
 102. **Compare staff** (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
     player compare (09 6d), on the shared page's ratings and history.
+103. **Owner budget news** (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
+    wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

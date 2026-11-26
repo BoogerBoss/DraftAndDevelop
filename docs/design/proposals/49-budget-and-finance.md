@@ -37,17 +37,18 @@ areas; growth with success is only indirect (last season's revenue).
 
 ## The design
 
-### B1. Five areas
-| Area | What it pays | Today's areas it replaces |
-|---|---|---|
-| **Players** | Cash paid to players this league year: salaries, **signing bonuses** (all up front), roster and option bonuses, guarantees that fall due, the practice squad, dead money paid | today's "player cash" block |
-| **Staff** | Every person's salary: coaches, scouts, doctors and trainers, analysts, front-office assistants; clinics (#13); buyouts of fired staff | football staff, scouting (people), medical (people) |
-| **Facilities** | Projects (paid over the build, not at once) and upkeep (#78) | facilities |
-| **Operations** | Travel, equipment, medical and performance supplies, scouting trips, analytics tools | travel, scouting (trips), medical (supplies) |
-| **Business** | Marketing campaigns and the business staff's pay | marketing, business staff |
+### B1. Three areas (Rob 2026-11-26)
+| Area | What it pays |
+|---|---|
+| **Players** | Cash paid to players this league year: salaries, **signing bonuses** (all up front), roster and option bonuses, guarantees that fall due, the practice squad, dead money paid |
+| **Staff** | Every football person's salary: coaches, scouts, doctors and trainers, analysts, front-office assistants; clinics (#13); buyouts of fired staff |
+| **Facilities** | Projects (paid over the build, not at once) and upkeep (#78) |
 
-- **The number of scouts** (up to 6 college + 2 pro) is now set by how many you can pay out of Staff, not a separate
-  scouting budget.
+- **Operations and business costs** (travel, equipment, supplies, scouting trips, marketing, business staff pay) are
+  **the owner's, out of sight** (Rob 2026-11-26). They come off before your budget and you never manage them. The
+  business layer's revenue levers (tickets, suites, merchandise) still run as 06 says.
+- **Scouts:** a **hard cap on the number of scouting personnel** (Rob 2026-11-26; specifics TBD, today's 6 college + 2
+  pro is the placeholder). Their pay comes from Staff.
 - Your own salary (#16) comes from the owner's side, not an area: it never competes with players or coaches.
 
 ### B2. The owner dictates the year's budget
@@ -56,7 +57,7 @@ At the **new league year**, right after his review (#15), the owner sends **"You
 - **Each area's floor and ceiling.** Floors protect a department (06's guardrail; the Players floor is at least what
   the league's cash floor requires this year). Ceilings come from his spending scale and motive: a pride owner's
   Players ceiling is high, a profit owner's low; a frugal owner keeps every ceiling tight.
-- **His starting split**, by his personality (a pride owner leans Players, a profit owner Business). You start there.
+- **His starting split**, by his personality (a pride owner leans Players, a profit owner Facilities, which hold their value). You start there.
 - It isn't negotiable then. The review's existing **one pitch** for extra money in one area is the place to argue.
 
 ### B3. Moving money
@@ -65,16 +66,23 @@ At the **new league year**, right after his review (#15), the owner sends **"You
 - **Committed vs free:** each area shows Committed (signed salaries, bonuses due, started projects) and Free.
 - **A deal that doesn't fit** can't be offered: the offer screen says "Players: $6M free, this needs $14M. Move money
   in, or ask the owner." The same for hiring a coach out of Staff and starting a project out of Facilities.
-- **Over a ceiling:** only the owner can lift it, once, for that deal: a to-do Decision answered **Yes · No · Yes, if**,
-  by odds (O4's rule: his spending, your standing, a pride owner and a star raise them; a recent no lowers them).
+- **Over a ceiling: ask the owner** (Rob 2026-11-26), for that deal, as a to-do Decision. Two ways to ask:
+  - **Straight up:** extra money this year. Lowest odds.
+  - **Out of next year's budget:** you choose how much of it comes back off next year, **any share up to 100 %**. The
+    more you take from next year, the better the odds; 100 % is the likeliest yes.
+  - **He answers Yes · No · Counter.** A counter asks for **a bigger share from next year** (e.g. you asked straight
+    up or for 25 %, he offers it at 60 %); you accept or walk away. Odds and counters by his personality (spending,
+    motive), your standing, a pride owner and a star; a recent no lowers them.
+  - Next year's letter shows the payback as its own line ("Repaying 2027's advance: −$9M from Players").
 - **Future years:** contracts and projects commit next years' money too. The screen shows the next 3 years'
   commitments per area against a forecast, so a bonus-heavy spree or a stack of elite coaches is visible before you
   sign. Next year's commitments over next year's ceiling just stand; that area takes nothing new until it fits.
 
-**Why it bites (the intent):** a top free agent's signing bonus is paid in full this year. With a Players ceiling of
-about 110–125 % of the cap (placeholder), a team can sign two or three big bonuses, not twenty, even with cap room.
-An elite coordinator might cost three times an average one; filling every role with elite coaches means moving most
-of Facilities and Operations into Staff, and those have floors.
+**Why it bites (the intent):** a top free agent's signing bonus is paid in full this year, so cap room alone isn't
+enough: how many big signings fit **depends on the situation** (the owner's ceiling, what's already committed, how
+much you move in, what you borrow from next year). **No count is a rule.** An elite coordinator might cost three times
+an average one; filling every role with elite coaches means moving Facilities money into Staff, and Facilities has a
+floor.
 
 ### B4. Growth with success
 - **Revenue** already grows with winning (ticket demand, merchandise, playoff gates, fan base and confidence); next
@@ -87,23 +95,22 @@ of Facilities and Operations into Staff, and those have floors.
   fast you can spend.
 
 ### B5. Unspent money
-At the year's end, free money **goes back to the owner** and counts as profit in his **Money** area (#15): a frugal year
-pleases a profit owner. Nothing carries over.
+At the year's end, free money **goes back to the owner**, and nothing carries over. (Whether that pleases him is Q5,
+reopened.)
 
 ### B6. The owner's money limits (#15 O4, moved here)
-Kept as drafted: his comfort line on guaranteed money and its length from spending, motive and revenue; over it needs
+**Approved (Rob 2026-11-26: "yes, depending on owner"):** each owner's line differs by his personality. His comfort line on guaranteed money and its length from spending, motive and revenue; over it needs
 his OK by odds; the cash floor raises it. It now sits inside the Players area: a deal must fit both the free money and
 his line.
 
 ### B7. Sponsors (#29 folded in)
-Sponsor money is revenue, so it grows next year's total; obligations cost team time and morale as #29 says. #29's
-refreshed design (proposals/29-sponsors.md, Refresh P1–P8 and its 7 questions) stands as recommended unless Rob
-says otherwise.
+Sponsor money is revenue, so it grows next year's total. **Rob said no to taking #29's seven recommendations as a block
+(2026-11-26)**: the sponsor design is open; see Rob's answers.
 
 ### B8. Business layer
 - **Full:** you run revenue levers and the budget. **Delegate:** the president of business operations runs the levers;
   **budget moves stay with you** unless you delegate them too (#66's rule).
-- **Off:** no revenue screens, but **the five areas, floors, ceilings and moves still apply** (the budget is the point).
+- **Off:** no revenue screens, but **the three areas, floors, ceilings and moves still apply** (the budget is the point).
   The total grows by a simple success rule instead of revenue (placeholder: +3 % a playoff season, +6 % a title, −3 %
   a losing season, inside a band).
 
@@ -113,7 +120,7 @@ plans): a contender moves into Players before free agency, a rebuilder into Staf
 outspend its cash either.
 
 ## What you see
-- **Club → Budget:** five bars, each with the floor and ceiling marks, Committed and Free, the Move control, and the
+- **Club → Budget:** three bars, each with the floor and ceiling marks, Committed and Free, the Move control, and the
   next 3 years' commitments. Why? on the total: revenue, his share, goodwill.
 - **The owner's budget letter** at the new league year, with his split and one line on why ("A good season: I'm giving
   you a little more").
@@ -134,7 +141,7 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
 | Players cash vs the league floor | every team meets it |
 
 ## Build notes
-- Replace the seven areas with five in `business.json`; keep `set_budget` as the owner's split, adding floor, ceiling
+- Replace the seven areas with three in `business.json` (the other four become the owner's operating costs); keep `set_budget` as the owner's split, adding floor, ceiling
   and goodwill; add committed/free and moves to `BusinessState`.
 - Check player cash against the Players area at every signing (`contracts.cpp`, free agency, extensions, UDFA,
   waivers); staff hires against Staff (#13's market); facility starts against Facilities.
@@ -145,7 +152,7 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
 - New ratings or owner scales.
 - Your own salary competing with areas.
 
-## Questions for Rob
+## Questions for Rob (first round; answered below)
 1. **Five areas** (Players · Staff · Facilities · Operations · Business) replacing today's seven, with the scout count
    set by Staff money? _Recommend yes._
 2. **The owner's letter** at the new league year sets the total, every floor and ceiling and his starting split; you
@@ -160,3 +167,17 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
 **Backlog suggestions (cheap, visible):**
 - **Budget presets:** one click to "Win now", "Build", "Balanced" splits, within the limits.
 - **The owner's letter as a news story:** a line in the league news when an owner opens or tightens his wallet.
+
+## Rob's answers (2026-11-26)
+- **Three areas, not five:** Players, Staff, Facilities. Operations and business are handled by the owner out of sight.
+- **No count is a rule:** how many free agents fit depends on the situation.
+1. **Scouts:** a hard cap on the number of scouting personnel; specifics TBD.
+2. **Yes:** the owner's letter sets the total, floors, ceilings and starting split; free money moves any time.
+3. **Asked:** what "floors protecting bad years" means. _Open._
+4. **Yes, with two ways to ask:** straight up, or a share of next year's budget (up to 100 %); more from next year =
+   better odds; he may counter with a bigger share. (B3.)
+5. **Asked:** what the Money area is. _Open._
+6. **Yes:** Off keeps the areas and moves, with a simple success rule.
+7. **No:** #29's seven recommendations are not accepted as a block. _Open: which to change._
+8. **Yes, depending on owner.**
+- **Backlog:** owner budget news is in (#103). Budget presets: asked what they'd be. _Open._
