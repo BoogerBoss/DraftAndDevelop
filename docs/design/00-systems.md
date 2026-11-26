@@ -1150,6 +1150,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **And the rest of the club's money:** revenue streams (tickets, suites, concessions, merchandise, TV share,
     playoffs), staff pay from the budget (#13's market), facility costs and upkeep (#78 reads its money from here),
     the owner's share and profit, and the club's books screen. Not player contracts, the cap or bonuses' cap side (#40).
+    **Rob's intent (2026-11-26):** separate areas (player bonuses, staff, facilities and others) with a floor and a
+    ceiling each; move money between them easily at any time; it must bite (no 20 big free agents in one offseason,
+    no elite coach in every role without committing the money); it grows with success; the owner dictates the budget
+    at the start of each year. **Draft:** proposals/49-budget-and-finance.md (2026-11-26).
 50. ~~**Player signing and cap planning engine**~~ **Merged into #40** (Rob 2026-11-20); the scope stays here for reference: the backend behind every way a player joins or
     stays, for AI teams and your delegated GM, in one model with #9's valuation: **multi-year cap planning**
     (when to extend, restructure, cut or accept dead money, June-1 timing, front-loading, using rollover; the GM's
