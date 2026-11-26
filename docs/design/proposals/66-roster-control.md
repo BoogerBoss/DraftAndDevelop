@@ -1,6 +1,7 @@
 # #66 Roster control: head coach vs GM — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26). Group 8 of the implementation order. Not current until
+_Status: **dropped 2026-11-26.** Rob: "The user has final say on everything for his own team unless delegated." The
+depth chart starts with you, not the head coach. Kept as a record only. (Written 2026-11-26.) Group 8 of the implementation order. Not current until
 approved. Every number is a placeholder to tune._
 
 ## What exists today

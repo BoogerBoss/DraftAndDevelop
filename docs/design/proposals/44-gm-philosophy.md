@@ -183,7 +183,7 @@ media have no page. Proposal: one layout for every person, the same header and s
    the trade card and hiring view? _Recommend yes._
 
 ## Suggested backlog items
-- **#66 Roster control: head coach vs GM.** Who has the final say on the 53 (some clubs give it to the head coach),
+- **#66 Roster control: head coach vs GM** (dropped 2026-11-26). Who has the final say on the 53 (some clubs give it to the head coach),
   how disagreements play out, and what happens when a power-coach is hired.
 - **#67 Front-office trees.** GMs' and executives' mentors and protégés, like coaching trees: who came from whose
   front office, philosophy passed down, and hiring from a tree.

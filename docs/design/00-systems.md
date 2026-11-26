@@ -771,7 +771,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   same-kind items roll up; a missed deadline is decided by the owning staff member.
 - **Suggestions (09 6g):** the one staff-advice feature (who, why, Accept); quality follows his ratings.
 - **Delegation (08 I2; 09 6g):** one Delegate button: owner, mode (Do it / Propose, I approve / Me), policies,
-  duration. Default owners in 08 I2. **Delegation never does anything stupid**: ratings set how well, never whether it
+  duration. Default owners in 08 I2. **You have the final say on everything for your own team unless you delegate
+  it** (Rob 2026-11-26, dropping #66); the depth chart starts with you. **Delegation never does anything stupid**: ratings set how well, never whether it
   is sensible.
 - **Why? and numbers (09 6e, 6g):** every explained number opens a Why? panel (definition, number and confidence,
   source, contributions, changes, history, suggestion). **Numbers for skill and quality scales; words for states,
@@ -1235,7 +1236,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     written, questions open: proposals/65-agency-business.md): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
-66. **Roster control: head coach vs GM** (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
+66. ~~**Roster control: head coach vs GM**~~ **Dropped 2026-11-26** (Rob: "The user has final say on everything for
+    his own team unless delegated"; no power coaches; proposals/66-roster-control.md kept as a record) (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
     it to the head coach), how disagreements play out, what a power coach demands when hired, and how it sits with
     your own role and delegation.
 67. **Front-office trees** (**folded into #16's refresh 2026-11-25**, R8) (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching

@@ -107,8 +107,8 @@ section's "#13 §5 definition", for executives too.
 
 **R12. Your page is #71's one person page:** the shared header and tabs, with Résumé and Job market as your job tabs.
 
-**R13. Roster control** (#66, not designed yet): the interview question "Our head coach?" stays. A power coach's
-demands come with #66.
+**R13. Roster control:** the interview question "Our head coach?" stays. #66 was dropped (Rob 2026-11-26): you have
+the final say on your own team unless you delegate, so there are no power-coach demands.
 
 **R14. #13 housekeeping:** #13's Control mood line listed "a game-management policy he dislikes (#14)". #14 dropped the
 policy (2026-11-25), so the line is removed from #13.
