@@ -1,6 +1,8 @@
 # #29 Sponsors — proposal
 
-_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-26**). Group 9 of the implementation
+_Status: **folded into #49 Budget and club finance** (Rob 2026-11-26: "I don't think this should be its own
+section"). Kept as the starting point for #49's sponsor part; its open questions are answered there. Written
+2026-11-18, refreshed 2026-11-26. Group 9 of the implementation
 order. Not current until approved. The Refresh overrides the older sections where they differ. Every number is a
 placeholder to tune._
 

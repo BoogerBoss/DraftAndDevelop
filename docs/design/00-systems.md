@@ -751,8 +751,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash). League 90 % cash
   floor applies whatever the owner.
 - **Revenue (06 O5):** tickets (demand model incl. atmosphere), suites, concessions, merchandise (stars sell), shared
-  TV deal, playoffs. Every lever has a real trade-off. **Sponsors are in**, to be designed with staff and
-  marketing (design backlog #29).
+  TV deal, playoffs. Every lever has a real trade-off. **Sponsors are in**, designed with the rest of the club's
+  money in design backlog #49 (#29 folded in, Rob 2026-11-26).
 - **Fans (06 O7):** 7 types (Hardcore, Core, Family, Fair-weather, Corporate, Casual, International); mix from market
   and history, shifted by your choices; fan confidence; home atmosphere from hardcore and core fans → home-field edge.
 - **Facilities (06 U5):** training (development) · medical centre (recovery, prevention) · film and analytics (game
@@ -1017,7 +1017,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 27. ~~**Align personality traits and hidden traits**~~ — **done:** approved 2026-11-19 as the **one person model**
     (header principle; §3; proposals/27-traits-alignment.md). Q6 (which hidden traits change) TBD.
 28. ~~**Practice-report accuracy as a duty**~~ — **done:** approved 2026-11-19 (§8; proposals/28-practice-report-duty.md).
-29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
+29. ~~**Sponsors**~~ **Folded into #49** (Rob 2026-11-26: not its own section). proposals/29-sponsors.md stays as
+    the starting point for #49's sponsor part.
 30. ~~**Why? scope**~~ — **done:** approved 2026-11-19 (§15 "What Why? may show"; proposals/30-why-scope.md).
 31. ~~**Consistency**~~ — **done:** approved 2026-11-19 (§11; proposals/31-consistency.md).
 32. ~~**Rust, fatigue and wear**~~ — **done:** approved 2026-11-19 (§9; proposals/32-rust-fatigue-wear.md).
@@ -1131,7 +1132,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     coordinators use each (04 game plans). The sim lists them as not built (rulebook §27 and §30).
 48. **Special teams units:** coverage and return units, who plays on them (backups, special-teams aces), how much
     they matter, and how the depth chart and practice cover them. #34 tests only K, P, LS and the returner.
-49. **Budget allocation and balance** (Rob 2026-11-20): go over the whole budget model in one pass: the areas
+49. **Budget and club finance** (Rob 2026-11-20; **widened 2026-11-26** to all the club's money except player
+    contracts, which stay in #40): go over the whole budget model in one pass: the areas
     (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash), what each dollar
     buys in each area (staff counts such as the scouting budget setting up to 6 college + 2 pro scouts, ratings,
     facilities), diminishing returns, how revenue and the owner's minimum and maximum per area shape it, how AI teams
@@ -1142,6 +1144,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     his OK, and the league's cash floor. #15's draft O4 is the starting point: a comfort line from his spending, motive
     and the club's revenue; over it needs his OK by odds; the floor raises the line. Your salary (#16) is in the budget
     too.
+    **Plus sponsors** (#29 folded in, Rob 2026-11-26): deal slots, generated fictional sponsors, offers and
+    obligations, fan reaction, the marketing staff, the owner's reaction; proposals/29-sponsors.md (its 2026-11-26
+    Refresh and 7 open questions) is the starting point.
+    **And the rest of the club's money:** revenue streams (tickets, suites, concessions, merchandise, TV share,
+    playoffs), staff pay from the budget (#13's market), facility costs and upkeep (#78 reads its money from here),
+    the owner's share and profit, and the club's books screen. Not player contracts, the cap or bonuses' cap side (#40).
 50. ~~**Player signing and cap planning engine**~~ **Merged into #40** (Rob 2026-11-20); the scope stays here for reference: the backend behind every way a player joins or
     stays, for AI teams and your delegated GM, in one model with #9's valuation: **multi-year cap planning**
     (when to extend, restructure, cut or accept dead money, June-1 timing, front-loading, using rollover; the GM's
