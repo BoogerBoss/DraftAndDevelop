@@ -69,6 +69,11 @@ private:
 	float ActionTime = 0.f, ActionWeight = 0.f;
 	bool bActionUpperNow = false;
 	float ActionRootZNow = 0.f;
+	// The pose to start from (BlendFromPose), fading out.
+	TArray<FTransform> FromPose;
+	float FromWeight = 0.f, FromSeconds = 0.3f;
+	uint32 FromSerial = 0;
+	void BlendFromPoseNow(FPoseContext& Output) const;
 
 	FClipState Current, Previous;
 	float BlendAlpha = 1.f, BlendSeconds = 0.15f;
@@ -116,6 +121,14 @@ public:
 		ActionClip = nullptr;
 		ActionBlend = BlendSeconds;
 	}
+	// Start from this pose (bone-local transforms in the mesh's bone order: a ragdoll's last pose) and fade it out
+	// over Seconds into whatever plays: a get-up begins exactly as he lies, with no pop.
+	void BlendFromPose(const TArray<FTransform>& MeshLocal, float Seconds)
+	{
+		FromPose = MeshLocal;
+		FromSeconds = FMath::Max(Seconds, 0.01f);
+		++FromSerial;
+	}
 	// Foot locking off while the body is ragdolled or doing a scripted move; a reset when he's teleported.
 	void SetFeetLocking(bool bOn) { bFeetOn = bOn; }
 	void ResetFeet() { bResetFeet = true; }
@@ -141,4 +154,7 @@ private:
 	bool bResetFeet = false;
 	bool bHavePath = false;
 	FTransformTrajectory Trajectory;
+	TArray<FTransform> FromPose;
+	float FromSeconds = 0.3f;
+	uint32 FromSerial = 0;
 };

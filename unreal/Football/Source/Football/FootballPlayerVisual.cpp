@@ -17,6 +17,8 @@ const FName UpperBodyRoot(TEXT("spine_01"));
 const FName ChestBone(TEXT("spine_04"));
 const FName NeckBone(TEXT("neck_01"));
 const FName HandL(TEXT("hand_l"));
+const float PairStayUp = 0.3f; // s past the hit an attacker the sim keeps on his feet plays before blending out
+const float GetUpFromRagdoll = 0.35f; // s: the ragdoll's pose fading into the get-up clip
 const FName HandR(TEXT("hand_r"));
 const FName ShoulderL(TEXT("upperarm_l"));
 const FName ShoulderR(TEXT("upperarm_r"));
@@ -154,7 +156,12 @@ void AFootballPlayerVisual::SetBodyScale(float Scale)
 
 FVector AFootballPlayerVisual::GetHandLocation() const
 {
-	return Mesh->GetBoneLocation(HandR);
+	// In the hurdle the clip's arms swing free: the ball stays tucked at his chest (right side) instead.
+	const FVector Hand = Mesh->GetBoneLocation(HandR);
+	if (BallTuck <= 0.f) return Hand;
+	const FTransform Chest = Mesh->GetBoneTransform(Mesh->GetBoneIndex(ChestBone));
+	const FVector Tuck = Chest.GetLocation() + GetActorForwardVector() * 14.f + GetActorRightVector() * 12.f - FVector(0, 0, 8.f);
+	return FMath::Lerp(Hand, Tuck, FMath::SmoothStep(0.f, 1.f, BallTuck));
 }
 
 void AFootballPlayerVisual::SetTeam(bool bOffense)
@@ -206,6 +213,7 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
+	PrevYaw = float(GetActorRotation().Yaw);
 	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f));
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	const bool bActions = A && !OldLook();
@@ -216,6 +224,8 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 		StopAction(0.f);
 		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
 	}
+	// The ball tucked at his chest through a hurdle, eased in and out (GetHandLocation).
+	BallTuck = FMath::Clamp(BallTuck + (Act.Kind == EAction::Hurdle ? 1.f : -1.f) * DeltaSeconds * 6.f, 0.f, 1.f);
 	// The hurdle lasts while ShowMove feeds it.
 	if (Act.Kind == EAction::Hurdle && !Act.bFed) StopAction(0.15f);
 	Act.bFed = false;
@@ -239,8 +249,10 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 		if (!bWasDown)
 		{
 			bWasDown = true;
-			bJustFell = Pose.Role == 0;
-			if (bActions && !bRagdoll && Act.Kind != EAction::GetUp) BeginFall(Pose);
+			bJustFell = true;
+			JustFellRole = Pose.Role;
+			bEarlyPairDropped = false; // the grip that dropped one is over
+			if (bActions && !bRagdoll && Act.Kind != EAction::GetUp && Act.Kind != EAction::Pair) BeginFall(Pose);
 		}
 		if (A) A->SetFeetLocking(false);
 		if (Act.Kind == EAction::Fall)
@@ -252,6 +264,18 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 				StopAction(0.f);
 				StartRagdoll(Push);
 			}
+			return;
+		}
+		if (Act.Kind == EAction::Pair)
+		{
+			// His half of the pair, then the ragdoll from where the recording leaves him.
+			if (!TickAction(DeltaSeconds))
+			{
+				const FVector Push = Pose.Velocity * 0.01f + FVector(0, 0, -1);
+				StopAction(0.f);
+				StartRagdoll(Push);
+			}
+			else TickPair(DeltaSeconds, true);
 			return;
 		}
 		if (Act.Kind == EAction::GetUp)
@@ -273,7 +297,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	const FVector LocalDrive = GetActorRotation().UnrotateVector(Pose.Drive);
 	const float Amount = FMath::Clamp(LocalDrive.Size() / FMath::Max(1.f, Pose.MaxDrive), 0.f, 1.f);
 	FQuat Target = FQuat::Identity;
-	if (Amount > 0.05f && Act.Kind != EAction::GetUp)
+	if (Amount > 0.05f && Act.Kind != EAction::GetUp && Act.Kind != EAction::Pair)
 	{
 		const FVector Axis = FVector::CrossProduct(FVector::UpVector, LocalDrive.GetSafeNormal2D()).GetSafeNormal();
 		Target = FQuat(Axis, FMath::DegreesToRadians(MaxLeanDegrees * Amount));
@@ -290,7 +314,25 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	PlayLocomotion(Pose);
 	if (Act.Kind == EAction::GetUp) TickGetUp(DeltaSeconds, false);
 	else if (Act.Kind == EAction::Shove && !TickAction(DeltaSeconds)) StopAction(0.2f);
-	if (A && (Act.Kind == EAction::GetUp || Act.Kind == EAction::Hurdle)) A->SetFeetLocking(false);
+	else if (Act.Kind == EAction::Pair)
+	{
+		// On his feet in the sim: his half plays to just past the hit (PlayPair set the end), then blends out.
+		// (A tackle row's attacker goes down with him, but only if the sim puts him down: kept up, he stops just past the hit.)
+		// (Started at the grip: just past the fall the look-ahead expected - he didn't go down then: back out.)
+		if (Act.bGoesDown && Act.T > Act.UpTo)
+		{
+			Act.bGoesDown = false;
+			Act.OutFrom = Act.T;
+			Act.End = Act.T + 0.2f; // the warp eases back out meanwhile (TickPair)
+		}
+		if (TickAction(DeltaSeconds)) TickPair(DeltaSeconds, false);
+		else
+		{
+			Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+			StopAction(0.25f);
+		}
+	}
+	if (A && (Act.Kind == EAction::GetUp || Act.Kind == EAction::Hurdle || (Act.Kind == EAction::Pair && !Act.bUpper))) A->SetFeetLocking(false);
 }
 
 void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float From, float To, float Rate, float Blend, bool bUpper, float RootZ)
@@ -304,7 +346,7 @@ void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float
 	Act.Blend = Blend;
 	Act.bUpper = bUpper;
 	Act.RootZ = RootZ;
-	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove")};
+	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair")};
 	UE_LOG(LogTemp, Verbose, TEXT("Football action: frame %llu %s %s %s"), uint64(GFrameCounter), *GetName(), Names[uint8(Act.Kind)], Clip ? *Clip->GetName() : TEXT("-"));
 }
 
@@ -382,6 +424,12 @@ void AFootballPlayerVisual::BeginGetUp(const FFootballBodyPose& Pose)
 	// The clips lie head along the mesh's +Y (face down) or -Y (face up); the mesh's +Y is its yaw + 90.
 	const float MeshYaw = bFaceDown ? HeadYaw - 90.f : HeadYaw + 90.f;
 
+	// The ragdoll's pose, bone by bone in the world, to start the clip from (no pop at the hand-over).
+	const int32 NumBones = Mesh->GetNumBones();
+	TArray<FTransform> WorldPose;
+	WorldPose.SetNum(NumBones);
+	for (int32 b = 0; b < NumBones; ++b) WorldPose[b] = Mesh->GetBoneTransform(b);
+
 	bRagdoll = false;
 	Mesh->SetSimulatePhysics(false);
 	Mesh->SetAllBodiesSimulatePhysics(false);
@@ -396,6 +444,27 @@ void AFootballPlayerVisual::BeginGetUp(const FFootballBodyPose& Pose)
 	Act.YawFrom = FRotator::NormalizeAxis(MeshYaw - float(GetActorRotation().Yaw));
 	Mesh->SetRelativeLocationAndRotation(Act.MeshFrom, FRotator(0.f, Act.YawFrom, 0.f));
 	Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()); A && Mesh->GetSkinnedAsset())
+	{
+		// Each bone relative to its parent, under the mesh where it now sits.
+		const FReferenceSkeleton& Ref = Mesh->GetSkinnedAsset()->GetRefSkeleton();
+		const FTransform Comp = Mesh->GetComponentTransform();
+		TArray<FTransform> CS, BoneLocal;
+		CS.SetNum(NumBones);
+		BoneLocal.SetNum(NumBones);
+		for (int32 b = 0; b < NumBones; ++b)
+		{
+			CS[b] = WorldPose[b].GetRelativeTransform(Comp);
+			CS[b].SetScale3D(FVector::OneVector);
+		}
+		for (int32 b = 0; b < NumBones; ++b)
+		{
+			const int32 P = Ref.GetParentIndex(b);
+			BoneLocal[b] = P >= 0 ? CS[b].GetRelativeTransform(CS[P]) : CS[b];
+			BoneLocal[b].SetScale3D(FVector::OneVector);
+		}
+		A->BlendFromPose(BoneLocal, GetUpFromRagdoll);
+	}
 	EnableUpperBodyPhysics();
 	PhysicalAnimation->SetStrengthMultiplyer(0.5f);
 	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()))
@@ -418,6 +487,55 @@ void AFootballPlayerVisual::TickGetUp(float DeltaSeconds, bool bHold)
 		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
 		if (!bHold) StopAction(0.2f); // held: standing at the clip's end until the sim stands him up
 	}
+}
+
+// Paired contact: his half of the pair from PairLead before the hit, both men started on the same frame.
+void AFootballPlayerVisual::PlayPair(UAnimSequence* Clip, float ContactTime, float EndTime, bool bGoesDown, const FVector& Warp, float WarpYaw, bool bUpper,
+								   float Rate, float Lead, float FallAt)
+{
+	if (!Clip || OldLook() || bRagdoll || Act.Kind == EAction::GetUp) return;
+	const float From = FMath::Max(0.f, ContactTime - Lead);
+	const float To = bGoesDown ? FMath::Max(EndTime, ContactTime + 0.1f) : FMath::Max(ContactTime, FallAt) + PairStayUp;
+	StartAction(EAction::Pair, Clip, From, FMath::Min(To, Clip->GetPlayLength()), Rate, 0.06f, bUpper);
+	Act.Fall = FallAt;
+	Act.UpTo = FallAt > 0.f ? FallAt + 0.1f : ContactTime + PairStayUp;
+	Act.Contact = ContactTime;
+	Act.Warp = Warp;
+	Act.WarpYaw = WarpYaw;
+	Act.bGoesDown = bGoesDown;
+	LeanQuat = FQuat::Identity;
+	LeanPivot->SetRelativeRotation(LeanQuat);
+	TickAction(0.f);
+	TickPair(0.f, bGoesDown);
+}
+
+// The warp: in by the hit (eased), held while he goes down; back out after the hit if he stays up.
+void AFootballPlayerVisual::TickPair(float /*DeltaSeconds*/, bool /*bDown*/)
+{
+	float W = FMath::SmoothStep(Act.Start, FMath::Max(Act.Contact, Act.Start + 0.01f), Act.T);
+	const float Out = Act.OutFrom >= 0.f ? Act.OutFrom : Act.Contact;
+	if (!Act.bGoesDown && Act.T > Out) W = 1.f - FMath::SmoothStep(Out, Act.End, Act.T);
+	Mesh->SetRelativeLocationAndRotation(Act.Warp * W, FRotator(0.f, -90.f + Act.WarpYaw * W, 0.f));
+}
+
+bool AFootballPlayerVisual::CanPair() const
+{
+	return !bRagdoll && Act.Kind != EAction::GetUp && Act.Kind != EAction::Pair && Act.Kind != EAction::Fall && !OldLook();
+}
+
+void AFootballPlayerVisual::SetPairWarp(const FVector& Warp, float WarpYaw)
+{
+	if (!InPair()) return;
+	Act.Warp = Warp;
+	Act.WarpYaw = WarpYaw;
+	TickPair(0.f, Act.bGoesDown);
+}
+
+void AFootballPlayerVisual::EndPair(float Blend)
+{
+	if (!InPair()) return;
+	Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+	StopAction(Blend);
 }
 
 void AFootballPlayerVisual::PlayShove(const FVector& ToVictim)
@@ -488,7 +606,7 @@ void AFootballPlayerVisual::PlayLocomotion(const FFootballBodyPose& Pose)
 
 void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds)
 {
-	if (bRagdoll || !Opponent) return;
+	if (bRagdoll || !Opponent || (Act.Kind == EAction::Pair && !Act.bUpper)) return;
 	const FVector Chest = Opponent->GetBodyMesh()->GetBoneLocation(ChestBone);
 	const FVector Right = GetActorRightVector();
 	for (const FName Hand : {HandL, HandR})
@@ -505,7 +623,7 @@ void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, floa
 void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds, uint8 JukeKind)
 {
 	if (bRagdoll || Move == 0) return;
-	if (Act.Kind == EAction::Fall || Act.Kind == EAction::GetUp || Act.Kind == EAction::Slide) return;
+	if (Act.Kind == EAction::Fall || Act.Kind == EAction::GetUp || Act.Kind == EAction::Slide || Act.Kind == EAction::Pair) return;
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	if (A) A->SetFeetLocking(false);
 	const float P = FMath::Clamp(Progress, 0.f, 1.f);

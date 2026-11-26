@@ -302,7 +302,7 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 		Visuals[i]->SetPath(Path, bPath);
 	}
 	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
-	FootballMoveCue::Shoves(Play->world(), Visuals, NumBodies); // animation step 3: who knocked a man down
+	FootballMoveCue::Shoves(Play->world(), Visuals, NumBodies, Play->contact(), bPaths && !Play->over() ? &LookAhead.Down() : nullptr); // animation step 3: who knocked a man down
 	// Hands on: tacklers wrapped around the carrier (and blockers on rushers) reach for the chest.
 	for (const fsim::Link& L : Play->world().links())
 	{

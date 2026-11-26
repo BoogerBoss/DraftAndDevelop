@@ -208,7 +208,7 @@ void AFootballTackleDirector::Tick(float RealDelta)
 	const float Alpha = Drill->over() ? 1.f : float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0));
 	for (int32 i = 0; i < NumBodies; ++i) Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
 	FootballMoveCue::Show(&Drill->contact(), Drill->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
-	FootballMoveCue::Shoves(Drill->world(), Visuals, NumBodies); // animation step 3
+	FootballMoveCue::Shoves(Drill->world(), Visuals, NumBodies, &Drill->contact()); // animation step 3
 	for (const fsim::Link& L : Drill->world().links())
 	{
 		const int32 Grabber = L.a == 0 ? int32(L.b) : int32(L.a);

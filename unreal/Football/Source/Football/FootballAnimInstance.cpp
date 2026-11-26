@@ -108,6 +108,13 @@ void FFootballAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSec
 	ActionBlendSeconds = A->ActionBlend;
 	bActionUpper = A->bActionUpper;
 	ActionRootZ = A->ActionRootZ;
+	if (A->FromSerial != FromSerial)
+	{
+		FromSerial = A->FromSerial;
+		FromPose = A->FromPose;
+		FromSeconds = A->FromSeconds;
+		FromWeight = 1.f;
+	}
 	const FDatabases& D = LoadedDatabases();
 	bMatching = D.bOk && A->bHavePath;
 	if (bMatching)
@@ -188,6 +195,7 @@ void FFootballAnimProxy::MotionMatch(float DeltaSeconds)
 void FFootballAnimProxy::Update(float DeltaSeconds)
 {
 	LastDelta = FMath::Max(DeltaSeconds, 1e-4f);
+	FromWeight = FMath::Max(0.f, FromWeight - DeltaSeconds / FromSeconds);
 	auto Advance = [&](FClipState& S) {
 		if (!S.Clip) return;
 		const double Len = FMath::Max(double(S.Clip->GetPlayLength()), 1e-3);
@@ -258,6 +266,7 @@ bool FFootballAnimProxy::Evaluate(FPoseContext& Output)
 	// The root stays where the sim puts the body: the clips' root motion is dropped.
 	if (Output.Pose.GetNumBones() > 0) Output.Pose[FCompactPoseBoneIndex(0)] = FTransform::Identity;
 	BlendAction(Output);
+	BlendFromPoseNow(Output);
 
 	// The pose history motion matching compares against (step 2).
 	if (bMatching || bHistoryInit)
@@ -311,6 +320,20 @@ void FFootballAnimProxy::BlendAction(FPoseContext& Output)
 			Upper[I.GetInt()] = bOn;
 		}
 		if (bOn) Output.Pose[I].BlendWith(Act.Pose[I], W);
+	}
+	Output.Pose.NormalizeRotations();
+}
+
+// A starting pose (a ragdoll's, at a get-up) over everything, fading out: the hand-over shows no jump.
+void FFootballAnimProxy::BlendFromPoseNow(FPoseContext& Output) const
+{
+	if (FromWeight <= 0.f || FromPose.IsEmpty() || Output.Pose.GetNumBones() == 0) return;
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	const float W = FMath::SmoothStep(0.f, 1.f, FromWeight);
+	for (FCompactPoseBoneIndex I : Output.Pose.ForEachBoneIndex())
+	{
+		const int32 M = Bones.MakeMeshPoseIndex(I).GetInt();
+		if (FromPose.IsValidIndex(M)) Output.Pose[I].BlendWith(FromPose[M], W);
 	}
 	Output.Pose.NormalizeRotations();
 }

@@ -10,6 +10,19 @@
 // second comes from what the sim did; the next second from a copy of the play run ahead (PassPlay::clone / KickPlay::
 // clone) with the human's stick held as it is now. The copy is thrown away: nothing goes back into the sim, and what
 // is shown stays live (no delay). A wrong guess (a new stick input, a juke) is corrected on the next look-ahead.
+// Paired contact's timing (animation-review.md, "Starting at the grip"): while the carrier is held, the same copy is
+// run on (up to ForecastTicks) to see whether and when the sim puts him down, and the facts as he goes. Presentation
+// only, like the paths.
+struct FFootballDownForecast
+{
+	bool bValid = false;   // the carrier is held now and this was looked at this frame
+	int32 Carrier = -1;
+	int32 DownIn = -1;     // sim ticks until he's down; -1: not within the look (he breaks free, or later)
+	fsim::ContactStats Stats; // as he goes down
+	fsim::CarrierMove Move = fsim::CarrierMove::None;
+	float Speed = 0.f;     // m/s as he goes down
+};
+
 class FFootballLookAhead
 {
 public:
@@ -17,13 +30,17 @@ public:
 	static constexpr int32 HistoryTicks = 60;    // 1 s of the past
 	static constexpr int32 AheadTicks = 36;      // 0.6 s run ahead; to 1 s by the last velocity
 	static constexpr float SampleStep = 0.1f;    // trajectory samples every 0.1 s, -1 s .. +1 s
+	static constexpr int32 ForecastTicks = 90;   // the carrier held: run on to 1.5 s to see him go down
 
 	void Reset()
 	{
 		Count = 0;
 		Head = 0;
 		for (FBodyFuture& F : Future) F = FBodyFuture();
+		Forecast = FFootballDownForecast();
 	}
+	// The carrier's fall as last looked ahead (bValid false: not held, or no look-ahead this frame).
+	const FFootballDownForecast& Down() const { return Forecast; }
 
 	// After each sim tick: where every body is now (UE units: cm, yaw in degrees).
 	void RecordTick(const fsim::World& W, int32 NumBodies);
@@ -53,4 +70,5 @@ private:
 	FSample History[HistoryTicks][MaxBodies];
 	int32 Count = 0, Head = 0;
 	FBodyFuture Future[MaxBodies];
+	FFootballDownForecast Forecast;
 };

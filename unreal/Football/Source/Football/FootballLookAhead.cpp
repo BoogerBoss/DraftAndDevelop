@@ -36,11 +36,34 @@ void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 Num
 		}
 	};
 	Take(0);
+	// The carrier held now (a grip on him): run on to see whether and when he goes down.
+	Forecast = FFootballDownForecast();
+	const fsim::ContactSystem* C0 = Play.contact();
+	if (C0 && !C0->over())
+	{
+		const fsim::BodyId Car = C0->carrier();
+		for (const fsim::Link& L : Play.world().links())
+			if ((L.a == Car || L.b == Car) && Play.world().body(L.a).side != Play.world().body(L.b).side) Forecast.bValid = true;
+		Forecast.Carrier = int32(Car);
+	}
 	int32 Slot = 0;
-	for (int32 t = 1; t <= AheadTicks; ++t)
+	const int32 Ticks = Forecast.bValid ? FMath::Max(AheadTicks, ForecastTicks) : AheadTicks;
+	for (int32 t = 1; t <= Ticks; ++t)
 	{
 		if (!Ahead->over()) Step(*Ahead);
-		if (t % 6 == 0) Take(++Slot);
+		if (t <= AheadTicks && t % 6 == 0) Take(++Slot);
+		if (Forecast.bValid && Forecast.DownIn < 0)
+		{
+			const fsim::ContactSystem* C = Ahead->contact();
+			if (C && C->down())
+			{
+				Forecast.DownIn = t;
+				Forecast.Stats = C->stats();
+				Forecast.Move = C->move();
+				Forecast.Speed = float(fsim::length(Ahead->world().body(C->carrier()).vel));
+			}
+		}
+		if (t >= AheadTicks && (!Forecast.bValid || Forecast.DownIn >= 0 || Ahead->over())) break;
 	}
 }
 

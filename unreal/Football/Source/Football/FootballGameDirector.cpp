@@ -147,6 +147,7 @@ void AFootballGameDirector::NewGame()
 {
 	fsim::GameSetup GS;
 	GS.seed = uint64(Seed);
+	FFootballPairPicker::Get().Seed(Seed); // paired contact: ties broken the same way in a replay
 	GS.teams[0].name = "Home";
 	GS.teams[1].name = "Away";
 	Game = MakeUnique<fsim::Game>(GS);
@@ -386,6 +387,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	const bool bKickStage = Stage == EStage::Kick || Stage == EStage::KickDone;
 	const bool bFast = (bKickStage || !HumanOnOffense()) && PC && (PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top) || PC->IsInputKeyDown(EKeys::F));
 	const float Speed = bFast ? 4.f : (bKickStage || HumanOnOffense() ? 1.f : SnapSpeed);
+	SimSpeed = Speed;
 
 	switch (Stage)
 	{
@@ -463,8 +465,10 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 {
 	// Animation step 2: the look-ahead (a copy of the play or kick run 0.6 s ahead; nothing goes back into the sim).
 	bool bPaths = UFootballAnimInstance::MatchingAvailable();
+	bool bLooked = true;
 	if (bPaths && Stage == EStage::Live && Play && !Play->over()) LookAhead.Predict(*Play, bHeldHuman ? &HeldInput : nullptr, NumBodies);
 	else if (bPaths && Stage == EStage::Kick && Kick && !Kick->over()) LookAhead.Predict(*Kick, NumBodies);
+	else bLooked = false;
 	bPaths = bPaths && (Stage == EStage::Live || Stage == EStage::Result || (Kick && (Stage == EStage::Kick || Stage == EStage::KickDone)));
 	for (int32 i = 0; i < NumBodies; ++i)
 	{
@@ -479,7 +483,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	if (bFieldGoal) return;
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
-	FootballMoveCue::Shoves(W, Visuals, NumBodies); // animation step 3: who knocked a man down
+	FootballMoveCue::Shoves(W, Visuals, NumBodies, Kick ? Kick->contact() : Play->contact(), bLooked ? &LookAhead.Down() : nullptr, SimSpeed); // animation step 3: who knocked a man down
 	for (const fsim::Link& L : W.links())
 	{
 		if (L.a < NumBodies && L.b < NumBodies)
@@ -733,6 +737,8 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 	FVector Focus = Curr.Body[0].Location;
 	if (Curr.BallState == fsim::BallState::InFlight) Focus = Curr.Ball;
 	else if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
+	// After the whistle stay on the ball where the play ended (a QB's slide, a man getting up), not the centre.
+	if (Stage == EStage::Result || Curr.BallState == fsim::BallState::Dead) Focus = Curr.Ball;
 	Focus.Z = 0.f;
 	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
 	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);

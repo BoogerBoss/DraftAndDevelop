@@ -57,13 +57,61 @@ public:
 	void ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds, uint8 JukeKind = 0);
 	// Step 3: he knocked a man down (a pancake, a shove): the two-hand shove at him, upper body. ToVictim world, cm.
 	void PlayShove(const FVector& ToVictim);
-	// Step 3: he went down this frame (not as the carrier): the director looks for who put him there.
-	bool TakeJustFell()
+	// Step 3: he went down this frame: the director looks for who put him there. Role: his FFootballBodyPose::Role then.
+	bool TakeJustFell(uint8* OutRole = nullptr)
 	{
 		const bool b = bJustFell;
 		bJustFell = false;
+		if (OutRole) *OutRole = JustFellRole;
 		return b;
 	}
+	// Paired contact: his half of a recorded pair (FFootballContactPair), started on the same frame as the other man's,
+	// from just before the hit. Warp (actor-local cm) and WarpYaw (degrees): how far the mesh slides and turns by the
+	// hit so the pair lines up (the attacker; zero for the victim); presentation only. bGoesDown: he plays to the end and
+	// the ragdoll takes him (else he plays to just past the hit and blends back out). bUpper: from the spine up.
+	// Started at the grip (Rate, Lead, FallAt; animation-review.md "Starting at the grip"): his half from Lead before the
+	// hit at Rate, timed so the clip reaches FallAt as the sim puts the carrier down; the director re-times it each frame.
+	void PlayPair(UAnimSequence* Clip, float ContactTime, float EndTime, bool bGoesDown, const FVector& Warp, float WarpYaw, bool bUpper,
+				  float Rate = 1.2f, float Lead = 0.3f, float FallAt = 0.f);
+	bool InPair() const { return Act.Kind == EAction::Pair; }
+	// A pair started at the grip, before the sim put him down: its clip time, the fall's, the other man; re-timing
+	// (clip seconds a second), the line-up as the sim turns him, and blending it out (the look-ahead changed its mind).
+	bool InEarlyPair() const { return InPair() && Act.Fall > 0.f; }
+	float PairTime() const { return Act.T; }
+	float PairFall() const { return Act.Fall; }
+	int32 PairWith() const { return InPair() ? PairPartner : -1; }
+	void SetPairPartner(int32 Other) { PairPartner = Other; }
+	void RetimePair(float Rate) { if (InPair()) Act.Rate = Rate; }
+	void SetPairWarp(const FVector& Warp, float WarpYaw);
+	void EndPair(float Blend);
+	// The fall came: from here his half plays at the usual pace (the early timing is done).
+	void PairFell(float Rate, float StayUp = 0.3f)
+	{
+		if (!InPair()) return;
+		Act.Rate = Rate;
+		Act.Fall = 0.f;
+		Act.UpTo = Act.T + StayUp;
+	}
+	// The carrier's facing when a grip on him formed (last frame's yaw, before the sim squared him up to the man
+	// holding him); GripYaw: that facing for the man By, else his facing now.
+	void NoteGrip(int32 By)
+	{
+		if (GripBy >= 0) return; // the first grip counts
+		GripBy = By;
+		GripFacing = PrevYaw;
+	}
+	void ClearGrip() { GripBy = -1; bEarlyPairDropped = false; }
+	// An early pair's line-up (the recording's offset, and the way he faced at the grip), kept to re-line it each frame
+	// as the sim turns and moves the two men; and whether one was dropped on this grip (no second try until it's let go).
+	void SetPairLineUp(const FVector& Offset, float OffsetYaw, float VictimYaw) { LineUpOffset = Offset; LineUpYaw = OffsetYaw; LineUpVictimYaw = VictimYaw; }
+	FVector PairOffset() const { return LineUpOffset; }
+	float PairOffsetYaw() const { return LineUpYaw; }
+	float PairVictimYaw() const { return LineUpVictimYaw; }
+	bool bEarlyPairDropped = false;
+	float GripYaw(int32 By) const { return By == GripBy ? GripFacing : float(GetActorRotation().Yaw); }
+	bool IsRagdolled() const { return bRagdoll; }
+	// Free to play a pair half now (not on the ground, not getting up, not already in one).
+	bool CanPair() const;
 
 	USkeletalMeshComponent* GetBodyMesh() const { return Mesh; }
 
@@ -76,7 +124,7 @@ private:
 	void EndRagdoll();
 	void PlayLocomotion(const FFootballBodyPose& Pose);
 	// Step 3's actions (docs/handoffs/animation-review.md): a clip over the locomotion on a timeline kept here.
-	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove };
+	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair };
 	struct FAction
 	{
 		EAction Kind = EAction::None;
@@ -88,7 +136,16 @@ private:
 		// A get-up: the mesh placed on the ragdoll's spot and heading, eased back under the body as he rises.
 		FVector MeshFrom = FVector::ZeroVector;
 		float YawFrom = -90.f, Start = 0.f;
+		// A pair: the hit's time in the clip, the warp (in by the hit; back out after it unless he goes down).
+		float Contact = 0.f;
+		FVector Warp = FVector::ZeroVector;
+		float WarpYaw = 0.f;
+		bool bGoesDown = true;
+		float OutFrom = -1.f; // the warp eases out from here (-1: from the hit)
+		float Fall = 0.f;     // started at the grip: the clip time the sim's knock-down should land on (0: started at it)
+		float UpTo = 0.f;     // the sim still has him up past this clip time: his half blends out (the hit's past, or the fall)
 	};
+	void TickPair(float DeltaSeconds, bool bDown); // false: ran out
 	void StartAction(EAction Kind, UAnimSequence* Clip, float From, float To, float Rate, float Blend, bool bUpper = false, float RootZ = 0.f);
 	bool TickAction(float DeltaSeconds); // advances and sends it; false when it ran out
 	void StopAction(float Blend);
@@ -125,6 +182,13 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
 	FAction Act;
 	bool bJustFell = false;
+	uint8 JustFellRole = 0;
+	int32 GripBy = -1;
+	int32 PairPartner = -1;
+	FVector LineUpOffset = FVector::ZeroVector;
+	float LineUpYaw = 0.f, LineUpVictimYaw = 0.f;
+	float GripFacing = 0.f, PrevYaw = 0.f;
+	float BallTuck = 0.f; // 0 the ball in his hand, 1 tucked at his chest (the hurdle)
 	bool bWasDown = false;
 	float RagdollTime = 0.f;
 	FVector LastLocation = FVector::ZeroVector;

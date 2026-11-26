@@ -124,6 +124,7 @@ private:
 	float ShotKickAt = 2.f;
 	bool bKickShotPending = false;
 	float ExitAt = -1.f;
+	float SimSpeed = 1.f;            // sim seconds a shown second this frame (fast-forward; paired contact paces by it)
 	float SnapSpeed = 1.f;           // -FootballSpeed: the watched snaps between kicks
 
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
