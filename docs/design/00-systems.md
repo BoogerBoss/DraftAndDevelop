@@ -1153,7 +1153,23 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **Rob's intent (2026-11-26):** separate areas (player bonuses, staff, facilities and others) with a floor and a
     ceiling each; move money between them easily at any time; it must bite (no 20 big free agents in one offseason,
     no elite coach in every role without committing the money); it grows with success; the owner dictates the budget
-    at the start of each year. **Draft:** proposals/49-budget-and-finance.md (2026-11-26).
+    at the start of each year. **Approved 2026-11-26** (proposals/49-budget-and-finance.md):
+    - **Three areas:** Players (cash paid this year, signing bonuses up front), Staff (every hire, business staff
+      included), Facilities (projects paid over the build, upkeep). Running costs are the owner's, out of sight.
+      Scouting personnel have a hard cap (TBD).
+    - **The owner's letter** at the new league year: total, every floor and ceiling, his starting split. You move free
+      money between areas any time; committed money can't move; a deal that doesn't fit can't be offered.
+    - **Over a ceiling:** ask the owner straight up, or for a share (up to 100 %) out of next year; more from next year
+      = better odds; he may counter with a bigger share.
+    - **Growth:** revenue plus his goodwill (−5 % to +5 %); floors and ceilings move with the total; soak checks for
+      downward loops and hoarding.
+    - **Unspent money:** the owner keeps a share by personality and performance (helps your Money standing); the rest
+      goes into next year's budget.
+    - **Owner's money limits (O4):** his comfort line on guarantees, by owner, inside Players.
+    - **Sponsors (B7, replaces #29):** each season after the letter the marketing director brings three one-year
+      offers (two with a cost, one safe) from a pool of 21; his quality scales the offers and his read of the risk;
+      costs are money or existing systems (fan losses as fan revenue, shown only in his words); all examples to test.
+    - **Business layer Off:** areas, moves and the sponsor choice stay; growth by a simple success rule.
 50. ~~**Player signing and cap planning engine**~~ **Merged into #40** (Rob 2026-11-20); the scope stays here for reference: the backend behind every way a player joins or
     stays, for AI teams and your delegated GM, in one model with #9's valuation: **multi-year cap planning**
     (when to extend, restructure, cut or accept dead money, June-1 timing, front-loading, using rollover; the GM's

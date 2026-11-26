@@ -1,6 +1,6 @@
 # #49 Budget and club finance — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26). Group 9. Covers all the club's money **except player
+_Status: **approved 2026-11-26** (Rob: "Yes, approve #49", C13 as drafted). Group 9. Covers all the club's money **except player
 contracts, the cap and the cap side of bonuses** (#40). #29 Sponsors is folded in (Rob 2026-11-26). Every number is a
 placeholder to tune._
 
@@ -247,3 +247,4 @@ cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a 
    to test); no naming rights; the marketing director is a hired employee paid from Staff; turning all down allowed.
 8. **Yes, depending on owner.**
 - **Backlog:** owner budget news is in (#103). **No budget presets.**
+- **Approved 2026-11-26** (Rob: "Yes, approve #49"), including C13 as drafted (−$8M next year if you miss the playoffs).
