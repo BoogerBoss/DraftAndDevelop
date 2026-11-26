@@ -1268,7 +1268,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     from #24, and **style labels for every position** (#74: read from tendencies only; Rob 2026-11-22 wants more
     names, so every position gets a fuller list covering its tendency mixes, including against-type ones). #24 set how things show (numbers, words, letters); this sets the lists themselves. Before #69.
 
-71. **One person page for everyone** (Rob 2026-11-21, from #44): one layout for every human (players, coaches, scouts,
+71. **One person page for everyone** **Approved 2026-11-26** (proposals/71-one-person-page.md: shared header with your tie,
+    four shared tabs, job tabs, old jobs fold into Career, quick card for everyone) (Rob 2026-11-21, from #44): one layout for every human (players, coaches, scouts,
     medical, executives, GMs, agents, owners, media): the same header (name, role, age, team, personality label,
     contract line, flags, actions by context) and shared tabs (Profile · Personality and relationships · Career and
     history · Reports), with job tabs added (players: Development and health, Stats, Contract; coaches: Duties and
@@ -1441,6 +1442,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
     summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
     coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
+101. **Follow anyone** (Rob 2026-11-26, from #71): the bell and "remind me" for any person, not just players (e.g. an
+    alert when a coordinator you like becomes available or changes jobs).
+102. **Compare staff** (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
+    player compare (09 6d), on the shared page's ratings and history.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
