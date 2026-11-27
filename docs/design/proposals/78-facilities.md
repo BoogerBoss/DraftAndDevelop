@@ -108,8 +108,15 @@ add **coach candidates' interest** (#13) and a small morale lean. **No new ratin
 
 ### F4. Projects
 Two kinds, both started from the Facilities page and paid from the Facilities area over the build:
-- **Upgrade one step at a time** (Rob 2026-11-26): each step costs more than the last (today's curve), about 10 weeks.
-  It works at its old level while it's built.
+- **Upgrade one step at a time** (Rob 2026-11-26): each step costs more than the last (today's curve). It works at its
+  old level while it's built.
+- **Build time varies** (Rob 2026-11-26) by the part and the step, and higher steps take longer. Placeholder bands:
+  | Size | Examples | Time per step |
+  |---|---|---|
+  | Small | restrooms, stadium tech, video board, stadium audio, player lounge, team store | 2–6 weeks |
+  | Medium | concessions, parking, family zone, fan plaza, hall of fame, team rooms, VR room, weight room, recovery suite, locker room | 2–4 months |
+  | Large | seating capacity, seat quality, club seating, loge and luxury boxes, party deck, season-ticket lounge, practice field, medical centre, sports science lab, training-camp site | 6–12 months |
+  | Services | team hotel, offseason travel, team charter, road hotels | 2–8 weeks (a new contract or fit-out) |
 - **Renovate:** resets the ageing clock (F5), cheap, a few weeks.
 - **One project per facility at a time;** several facilities at once if the money is there.
 - Sponsor C1's discount applies to one project that reaches its size.
@@ -178,7 +185,7 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 1. **Three groups with sub-facilities** (F1), the suggested ones included? _Recommend yes._
 2. **The stadium is yours** (Rob 2026-11-26): capacity, surface and roof projects from Facilities; a new stadium
    through the owner and the city? _Recommend yes._
-3. **Words with arrows** on screen, levels underneath? _Asked what it means; open._
+3. **Yes:** words with arrows on screen, levels underneath.
 4. **One step at a time** (Rob), or renovate.
 5. **Slow ageing** (Rob): a step lost every 5 years since the last renovation or upgrade, never below the lowest.
 6. **Yes:** a league facilities ranking on the Facilities and team pages.
