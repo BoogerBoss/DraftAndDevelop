@@ -41,6 +41,7 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **General seating** | Capacity: ticket revenue and home atmosphere (more seats are harder to fill) |
 | **Club seating** | Premium seats: corporate fans and premium revenue |
 | **Luxury boxes** | Suites: corporate revenue (a quieter crowd, as today) |
+| **Loge boxes** | Small 4–8 seat boxes between club seats and suites: small-business corporate fans, premium revenue |
 | **Video board and sound** | A small home-atmosphere lift and casual-fan growth |
 | **Concessions** | Concession revenue, family-fan satisfaction |
 | **Restrooms** | Family and casual fan satisfaction |
@@ -49,6 +50,9 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **Team store** | Merchandise revenue and core-fan growth |
 | **Season-ticket lounge** | Core-fan retention (season tickets: backlog #105) |
 | **Party deck** | Social standing areas: casual-fan growth |
+| **Fan plaza** | Pregame entertainment outside the gates: casual and family fans |
+| **Hall of fame** | The club's museum: hardcore and core fan loyalty, tied to league history |
+| **Stadium tech** | Wi-Fi, screens in seats, the team app: casual and international fan satisfaction |
 
 - **The field is a league standard:** every team plays on the same surface quality; not a project.
 - **Roofs are out:** each stadium's roof stays as it is in the league data.
