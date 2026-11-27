@@ -979,8 +979,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     - **Owner-side rules** settle with #15.
 
 **League over time** (design 17 and 18 together)
-17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
-    of different sizes at irregular intervals (extends 06 U8, 03 B1). No CBA or lockout.
+17. ~~**Cap changes**~~ **Done: approved 2026-11-27** (proposals/17-cap-changes.md). The cap follows league revenue
+    (no CBA, never falls). Each year draws a type as odds (Flat 0–2 %, Normal 3–6 %, Big 7–10 %; the last year's type
+    a little likelier) plus a local term (±1.5 points from the league's crowds and playoffs). TV deals of 5–11 seasons
+    jump the cap in full in their first season (Disappointing, Modest, Solid, Blockbuster); talks are news a year
+    ahead; a TV marker on the cap table. Pro timing: a December range (narrowed by your staff's cap management), the
+    exact cap on cap day in late February. Prices move with the year type. The cap floor is 90 % cash over 4-year
+    blocks with five guardrails (tracker, staff warning, the owner's Players floor covers it, Plan mode, a missed
+    floor paid by the owner against your Money standing); no league-wide 95 % rule. Minimum salary grows with the
+    cap; Fixed % growth is a Custom option. AI teams plan with the same information.
 18. **Changes between seasons:** specifics for committee votes and rule changes (01 #21, was C7), schedule changes
     (extra game, international games), scheme trends, coaching-carousel trends.
 
