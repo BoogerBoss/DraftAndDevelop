@@ -1486,6 +1486,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 103. **Owner budget news** (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
 104. **New stadium and relocation** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
+105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

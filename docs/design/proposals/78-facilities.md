@@ -47,6 +47,8 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **Parking** | Tailgating: hardcore-fan satisfaction, and parking revenue |
 | **Family zone** | Kids' areas: family-fan growth |
 | **Team store** | Merchandise revenue and core-fan growth |
+| **Season-ticket lounge** | Core-fan retention (season tickets: backlog #105) |
+| **Party deck** | Social standing areas: casual-fan growth |
 
 - **The field is a league standard:** every team plays on the same surface quality; not a project.
 - **Roofs are out:** each stadium's roof stays as it is in the league data.
@@ -59,6 +61,8 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **Weight room** | Lifting wear and physical growth |
 | **Recovery suite** | Physios, cold rooms, saunas, massage: fatigue recovery between games |
 | **Team rooms** | Film and meeting rooms: game prep, install speed, the fog (#14) |
+| **Sports science lab** | Load monitoring: lower injury odds (prevention; the medical centre treats) |
+| **VR room** | Mental growth: anticipation, play recognition, pre-snap |
 | **Training-camp site** | Camp quality, family fans at camp (sponsor C10) |
 
 **Player amenities**
