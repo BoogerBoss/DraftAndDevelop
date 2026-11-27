@@ -1485,11 +1485,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     player compare (09 6d), on the shared page's ratings and history.
 103. **Owner budget news** (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
-104. **New stadium and relocation** (Rob 2026-11-26, from #78): building a brand-new stadium and moving a team.
-    The deal with the owner and the city (public money, city politics, a vote or referendum), cost and who pays (owner,
-    city, a share from your Facilities budget, #79's pitch), years of construction, a temporary home, what carries over
-    (the stadium sub-facilities start new), relocation threats as leverage, moving to a new market (fans, rivalries,
-    identity, #23 rebrand), AI clubs doing the same, and league approval. Today it's listed as "Later" (§1).
+104. **New stadium and relocation** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

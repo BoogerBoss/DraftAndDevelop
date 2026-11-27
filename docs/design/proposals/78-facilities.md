@@ -66,13 +66,13 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 |---|---|
 | **Locker room** | A small room-cohesion lean (#87) and free-agent pull |
 | **Player lounge** | A small morale lean |
-| **Family centre** | Pull for family-minded free agents and veterans (existing preferences) |
+| **Family services** | Pull for family-minded free agents and veterans (existing preferences) |
 | **Staff offices** | Coach and scout candidates' interest (#13) |
 
 **Player services** (yearly services, not buildings: set on or off and a quality each year, no build time, no ageing)
 | Service | Its job |
 |---|---|
-| **Hotel accommodations** | A team hotel the night before home games (rest); housing for rookies and new signings (they settle faster) |
+| **Team hotel** | A team hotel the night before home games (rest); housing for rookies and new signings (they settle faster) |
 | **Offseason private travel** | Flights for players who live far away: better offseason programme attendance, pull with distant free agents |
 | **Team charter** | Better road-trip flights: less road fatigue |
 | **Road hotels** | Better road hotels: rest before away games |
