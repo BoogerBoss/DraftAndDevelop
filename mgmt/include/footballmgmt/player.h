@@ -39,6 +39,7 @@ struct NamedDef {
 };
 struct TendencyDef {
     std::string key, label, low, high;
+    bool coachOnly = false; // #95: a coach's tendency; a player carries it asleep (hidden, read by nothing)
 };
 struct TraitDef {
     std::string key, label, drives;

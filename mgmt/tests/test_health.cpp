@@ -257,16 +257,19 @@ TEST_CASE("health: seasonal fog bands are wide for rookies and lean toward last 
     CHECK(b.first > declined.overall); // the regression is hidden early in the season
 }
 
-TEST_CASE("health: every coach has 1-2 special traits; facilities are bought, built and felt")
+TEST_CASE("health: a coach has 0-2 special traits (most have one); facilities are bought, built and felt")
 {
     Lab L;
     std::set<std::string> roles;
+    int coaches = 0, withTrait = 0;
     for (const auto& r : L.w.traitData.at("coachRoles")) roles.insert(r.get<std::string>());
     for (const auto& s : L.w.st.staff) {
         if (!roles.count(s.role)) { CHECK(s.traits.empty()); continue; }
-        CHECK(s.traits.size() >= 1);
-        CHECK(s.traits.size() <= 2);
+        CHECK(s.traits.size() <= 2); // #95: four traits became tendencies, so a coach may have none
+        ++coaches;
+        withTrait += !s.traits.empty();
     }
+    CHECK(withTrait > coaches / 2);
     for (const Player* p : L.w.on_team(L.A, Status::Roster)) {
         const double c = coaching_input(L.w, L.A, *p);
         CHECK(c >= 0);

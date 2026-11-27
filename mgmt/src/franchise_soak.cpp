@@ -1984,6 +1984,19 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("league", "Out players who play (never)", V.at("reportOutPlayed").get<double>(), 0, 0, -1e18, 0);
             if (V.at("reportPoorOffPct").get<double>() >= 0) add("league", "Designations a step off, poor doctor (Diagnosis 7 or less, %)", V.at("reportPoorOffPct").get<double>(), 15, 20, 5, 35);
             if (V.at("reportGoodOffPct").get<double>() >= 0) add("league", "Designations a step off, good doctor (Diagnosis 14 or more, %)", V.at("reportGoodOffPct").get<double>(), 0, 5, -1e18, 12);
+            // #95 coach tendencies: about 1 in 6 coaches at each end of each; players' aggression not drifting to an end;
+            // practice fatigue from coaching about as before (the old traits' league mean, measured on main: oldFatigue)
+            for (auto it = V.at("coachEndsPct").begin(); it != V.at("coachEndsPct").end(); ++it) {
+                const std::string label = w.pd.tendencies[static_cast<std::size_t>(w.pd.tendency(it.key()))].label;
+                add("staff", "Coaches at the low end of " + label + " (5 or less, %)", it.value()[0].get<double>(), 11, 22, 5, 35);
+                add("staff", "Coaches at the high end of " + label + " (16 or more, %)", it.value()[1].get<double>(), 11, 22, 5, 35);
+            }
+            if (V.at("playerAggressionFirst").get<double>() >= 0)
+                add("league", "Players' mean aggression, last season minus first", V.at("playerAggressionLast").get<double>() - V.at("playerAggressionFirst").get<double>(), -0.5, 0.5, -1.5, 1.5);
+            if (V.at("coachFatigueMult").get<double>() >= 0) {
+                const double old = w.dir.cached("players/tendencies.json").at("coaches").value("oldFatigue", 1.0);
+                add("league", "Practice fatigue from coaching, league mean (x)", V.at("coachFatigueMult").get<double>(), old * 0.99, old * 1.01, old * 0.97, old * 1.03);
+            }
             add("league", "Needs filled twice in one week, in season (a season)", V.at("doubleFillsPerSeason").get<double>(), 0, 10, -1e18, 200);
         }
         // Answers (#9 section 3; Rob's soak check): the AI reads players at its GM's quantile of the band

@@ -6,11 +6,14 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <set>
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/valuation.h"
 
@@ -180,6 +183,38 @@ void av_season_end(World& w)
         nearMin += static_cast<double>(f.apy) <= 1.1 * static_cast<double>(minimum_salary(w, 4, cap_season(w)));
     }
     if (all > 0) s["nearMinimumPct"] = 100.0 * nearMin / all;
+    // #95: coaches at each end of each tendency (5 or less, 16 or more); players' mean aggression; practice fatigue
+    // from coaching (the head coach's style x the remaining traits), the league mean
+    {
+        std::set<std::string> roles;
+        for (const auto& r : w.traitData.at("coachRoles")) roles.insert(r.get<std::string>());
+        const Json& read = w.dir.cached("players/tendencies.json").at("coaches").at("read");
+        int n = 0;
+        std::map<std::string, std::array<int, 2>> ends;
+        for (const auto& st : w.st.staff) {
+            if (st.teamId.empty() || !roles.count(st.role) || st.tendencies.empty()) continue;
+            ++n;
+            for (const auto& k : read) {
+                const int v = coach_tendency(w, &st, k.get<std::string>());
+                ends[k.get<std::string>()][0] += v <= 5;
+                ends[k.get<std::string>()][1] += v >= 16;
+            }
+        }
+        if (n > 0) {
+            s["coachEndsN"] = n;
+            for (const auto& [k, e] : ends) s["coachEnds"][k] = Json::array({e[0], e[1]});
+        }
+        const int ai = w.pd.tendency("aggression");
+        double sum = 0;
+        int m = 0;
+        for (const auto& p : w.st.players)
+            if (p.status == Status::Roster && ai >= 0 && static_cast<std::size_t>(ai) < p.tendencies.size()) { sum += p.tendencies[static_cast<std::size_t>(ai)]; ++m; }
+        if (m > 0) s["playerAggression"] = sum / m;
+        double fat = 0;
+        for (const auto& t : w.L.teams)
+            fat += trait_mult(w, t.id, "fatigue") * coach_effect_mult(w, "practiceFatigue", coach_tendency(w, team_coach(w, t.id, "Head coach"), "coaching_style"));
+        if (!w.L.teams.empty()) s["coachFatigueMult"] = fat / static_cast<double>(w.L.teams.size());
+    }
     // #94: the doctor's designations against game day, and how often his read is a step off
     int lines = 0, qN = 0, qPlayed = 0, dN = 0, dPlayed = 0, outPlayed = 0, poorN = 0, poorOff = 0, goodN = 0, goodOff = 0;
     for (const auto& [id, tf] : w.teams)
@@ -289,6 +324,33 @@ Json av_report(const World& w)
     out["nearMinimumPct"] = mean("nearMinimumPct");
     auto pct = [&](const char* a, const char* b) { return sum(b) > 0 ? 100.0 * sum(a) / sum(b) : -1.0; };
     out["reportQPlayedPct"] = pct("reportQPlayed", "reportQ");
+    // #95: coaches at each end (share of coaches, all seasons), players' aggression first to last season
+    {
+        double n = 0;
+        std::map<std::string, std::array<double, 2>> e;
+        double first = -1, last = -1;
+        for (auto it = w.avStats.begin(); it != w.avStats.end(); ++it) {
+            const Json& v = it.value();
+            if (v.contains("coachEndsN")) {
+                n += v.at("coachEndsN").get<double>();
+                for (auto k = v.at("coachEnds").begin(); k != v.at("coachEnds").end(); ++k) {
+                    e[k.key()][0] += k.value()[0].get<double>();
+                    e[k.key()][1] += k.value()[1].get<double>();
+                }
+            }
+            if (v.contains("playerAggression")) {
+                if (first < 0) first = v.at("playerAggression").get<double>();
+                last = v.at("playerAggression").get<double>();
+            }
+        }
+        Json ce = Json::object();
+        if (n > 0)
+            for (const auto& [k, x] : e) ce[k] = Json::array({100.0 * x[0] / n, 100.0 * x[1] / n});
+        out["coachEndsPct"] = ce;
+        out["playerAggressionFirst"] = first;
+        out["playerAggressionLast"] = last;
+        out["coachFatigueMult"] = mean("coachFatigueMult");
+    }
     out["reportDPlayedPct"] = pct("reportDPlayed", "reportD");
     out["reportOutPlayed"] = sum("reportOutPlayed");
     out["reportPoorOffPct"] = pct("reportPoorOff", "reportPoor");

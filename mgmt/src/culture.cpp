@@ -1,4 +1,5 @@
 #include "footballmgmt/culture.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/dates.h"
@@ -57,7 +58,9 @@ void conduct_week(World& w, const std::string& team)
 {
     const Json& K = C(w).at("conduct");
     Rng r = w.rng("conduct/" + team);
-    const bool strict = trait_add(w, team, "discipline") > 0;
+    // #95: a demanding head coach (coaching style strictFrom+) runs a strict room (the Taskmaster trait's discipline)
+    const bool strict = trait_add(w, team, "discipline") > 0 ||
+                        coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style") >= w.dir.cached("players/tendencies.json").at("coaches").at("effects").value("strictFrom", 13);
     for (Player* p : w.on_team(team, Status::Roster)) {
         if (!r.chance(K.value("perWeek", 0.003) * prof_factor(w, *p, K.value("lowProf", 0.35)))) continue;
         std::vector<std::string> kinds;

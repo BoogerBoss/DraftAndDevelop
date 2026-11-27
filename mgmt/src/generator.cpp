@@ -320,7 +320,8 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
     // tendencies: #74 seeds them after his personality (below); the old rolls are drawn and dropped so every later
     // roll of the generator stays where it was
     p.tendencies.assign(D_.tendencies.size(), 10);
-    for (std::size_t i = 0; i < D_.tendencies.size(); ++i) (void)rng.gauss(50.0, G_.tendencySd);
+    for (std::size_t i = 0; i < D_.tendencies.size(); ++i)
+        if (!D_.tendencies[i].coachOnly) (void)rng.gauss(50.0, G_.tendencySd); // #95: not for the coach-only four (added later)
 
     // personality: archetype recipe first, then traits around it (P8); no link to talent (#2 section 7)
     {

@@ -5,9 +5,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 #include "footballmgmt/duties.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/staff.h"
 
 namespace fmgmt {
 
@@ -34,6 +36,41 @@ double body_z(const PlayerDefs& d, const Json& T, const Player& p, const std::st
 }
 
 double share(double v, double at1) { return at1 + (1.0 - at1) * (std::clamp(v, 1.0, 20.0) - 1.0) / 19.0; }
+
+bool defence_group(const std::string& g) { return g == "DL" || g == "Edge" || g == "LB" || g == "CB" || g == "S"; }
+
+// #95 T4 / T7: per tendency, the blended value of his coaches he drifts toward (-1 = none). Shared tendencies
+// (aggression, patience): head coach, side's coordinator, position coach (influenceBlend); asleep: run or pass and
+// tempo the side's coordinator; trick plays the play-caller and head coach; coaching style head coach and position
+// coach. A vacant coach's share goes to the others.
+std::vector<double> coach_targets(const World& w, const Player& p)
+{
+    std::vector<double> out(w.pd.tendencies.size(), -1.0);
+    if (p.teamId.empty() || !w.teams.count(p.teamId)) return out;
+    const Json& T = TD(w);
+    const Json& B = T.at("drift").at("influenceBlend");
+    const bool def = defence_group(p.group);
+    const Staff* hc = team_coach(w, p.teamId, "Head coach");
+    const Staff* coord = team_coach(w, p.teamId, def ? "Defensive coordinator" : "Offensive coordinator");
+    const Staff* caller = play_caller(w, p.teamId, !def);
+    const auto pos = duty_holders(w, p.teamId, "group_" + std::string(p.group == "CB" || p.group == "S" ? "DB" : p.group));
+    const Staff* poc = pos.empty() ? nullptr : pos.front();
+    auto blend = [&](const std::vector<std::pair<double, const Staff*>>& parts, const std::string& key) {
+        double ws = 0, v = 0;
+        for (const auto& [wt, s] : parts)
+            if (s && !s->tendencies.empty()) { ws += wt; v += wt * coach_tendency(w, s, key); }
+        return ws > 0 ? v / ws : -1.0;
+    };
+    const double h = B.value("headCoach", 0.4), co = B.value("coordinator", 0.4), po = B.value("positionCoach", 0.2);
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        const std::string& key = w.pd.tendencies[i].key;
+        if (key == "aggression" || key == "patience") out[i] = blend({{h, hc}, {co, coord}, {po, poc}}, key);
+        else if (key == "run_pass" || key == "tempo") out[i] = blend({{1.0, coord}}, key);
+        else if (key == "trick_plays") out[i] = blend({{0.5, caller}, {0.5, hc}}, key);
+        else if (key == "coaching_style") out[i] = blend({{0.6, hc}, {0.4, poc}}, key);
+    }
+    return out;
+}
 
 bool relevant(const Json& T, const std::string& group, const std::string& key)
 {
@@ -136,6 +173,8 @@ void tendencies_season_end(World& w)
             influenceShare = coaching_influence_share(w, p.teamId, p.group);
         }
         const double buyIn = player_buy_in(w, p);
+        // #95 T4 / T7: his coaches' own values of the tendencies they share with him (-1 = no coach to pull toward)
+        const std::vector<double> coachPull = coach_targets(w, p);
         // injuries this season
         int legGames = 0, headCount = 0;
         for (const auto& [part, games] : f.seasonInjuries) {
@@ -159,6 +198,8 @@ void tendencies_season_end(World& w)
                         push += std::clamp(mean * D.value("habitPer", 0.15) * u.value().at(key).get<int>(), -D.value("habitMax", 0.3), D.value("habitMax", 0.3));
                     }
             push += D.value("personalityPull", 0.1) * (tendency_lean(w.pd, T, p, static_cast<int>(i)) - p.tendencies[i]);
+            if (i < coachPull.size() && coachPull[i] >= 0)
+                push += T.at("coaches").value("playerPull", 0.4) * (coachPull[i] - p.tendencies[i]) / 9.5 * coachShare;
             if ((key == "scramble" || key == "bounce") && legGames >= D.value("legGames", 6) && r.chance(D.value("legChance", 0.5))) push -= 1.0;
             if ((key == "seeks_contact" || key == "over_the_middle") && headCount >= D.value("headCount", 2) && r.chance(D.value("headChance", 0.5))) push -= 1.0;
             push = std::clamp(push, -1.0, 1.0);
@@ -166,6 +207,7 @@ void tendencies_season_end(World& w)
         }
     }
     for (auto& [id, t] : w.teams) { t.dialSum.clear(); t.dialGames = 0; }
+    coach_tendencies_season_end(w);
 }
 
 // ------------------------------------------------------------------ A5 game plan
@@ -180,10 +222,13 @@ void ai_game_plan_dials(World& w, const std::string& team, const std::string& op
     if (strengthGap > A.value("bigGap", 8.0)) bold = 2;
     else if (strengthGap > A.value("underdogGap", 3.0)) bold = 1;
     else if (strengthGap < -A.value("underdogGap", 3.0)) bold = -1;
-    t.planDials.qb = bold;
-    t.planDials.defence = bold;
+    // #95 T5: each coordinator's aggression sets his unit's default (OC Take shots, DC Gamble, special teams Take
+    // chances); the matchup moves it from there
+    auto lean = [&](const char* role) { return static_cast<int>(std::lround(coach_effect(w, "dial", coach_tendency(w, team_coach(w, team, role), "aggression")))); };
+    t.planDials.qb = std::clamp(lean("Offensive coordinator") + bold, -3, 3);
+    t.planDials.defence = std::clamp(lean("Defensive coordinator") + bold, -3, 3);
     t.planDials.carriers = bold < 0 ? -1 : 0;
-    t.planDials.returners = bold > 0 ? 1 : 0;
+    t.planDials.returners = std::clamp(lean("Special teams coordinator") + (bold > 0 ? 1 : 0), -3, 3);
     t.dialSum["qb"] += t.planDials.qb;
     t.dialSum["defence"] += t.planDials.defence;
     t.dialSum["carriers"] += t.planDials.carriers;
@@ -286,6 +331,182 @@ double style_fit_points(const World& w, const std::string& team, const Player& p
         }
     }
     return n ? T.value("fitPoints", 1.5) * std::clamp(sum / n, -1.0, 1.0) : 0.0;
+}
+
+
+// ------------------------------------------------------------------ #95 coach tendencies
+namespace {
+
+const Json& CT(const World& w) { return TD(w).at("coaches"); }
+
+std::string side_of(const Staff& s)
+{
+    if (s.role == "Offensive coordinator") return "offence";
+    if (s.role == "Defensive coordinator") return "defence";
+    return s.side;
+}
+
+// his best-known scheme family on one side ("" = none known)
+std::string best_scheme(const Staff& s, const std::string& side)
+{
+    static const std::set<std::string> off = {"air_raid", "west_coast", "spread", "power_run", "zone_run"};
+    std::string best;
+    double top = -1;
+    for (const auto& [fam, prof] : s.schemes) {
+        if (side == "offence" && !off.count(fam)) continue;
+        if (side == "defence" && off.count(fam)) continue;
+        if (prof.value > top) { top = prof.value; best = fam; }
+    }
+    return best;
+}
+
+double coach_lean(const World& w, const Staff& s, const std::vector<int>& sofar, std::size_t idx)
+{
+    const Json& C = CT(w);
+    const std::string& key = w.pd.tendencies[idx].key;
+    const Json* src = C.at("sources").contains(key) ? &C.at("sources").at(key) : TD(w).at("sources").contains(key) ? &TD(w).at("sources").at(key) : nullptr;
+    double lean = 0;
+    if (src) {
+        const std::string offBest = best_scheme(s, "offence"), defBest = best_scheme(s, "defence");
+        for (auto it = src->begin(); it != src->end(); ++it) {
+            const std::string k = it.key();
+            const double wt = it.value().get<double>();
+            double x = 0;
+            if (k.rfind("scheme:", 0) == 0) x = (offBest == k.substr(7) || defBest == k.substr(7)) ? 1.0 : 0.0;
+            else if (k.rfind("side:", 0) == 0) x = side_of(s) == k.substr(5) ? 1.0 : 0.0;
+            else if (k.rfind("tendency:", 0) == 0) {
+                const int j = w.pd.tendency(k.substr(9));
+                x = j >= 0 && static_cast<std::size_t>(j) < idx ? (sofar[static_cast<std::size_t>(j)] - 10.0) / 4.5 : 0.0;
+            } else {
+                // a personality trait; body and background sources (a player's) don't apply to a coach
+                for (std::size_t t = 0; t < w.pd.traits.size() && t < s.personality.size(); ++t)
+                    if (w.pd.traits[t].key == k) x = (s.personality[t] - 10.5) / 4.5;
+            }
+            lean += wt * x;
+        }
+    }
+    const double mx = C.value("leanMax", 5.0);
+    const double base = C.value("base", 10.0) + (C.contains("baseBy") ? C.at("baseBy").value(key, 0.0) : 0.0);
+    return base + std::clamp(lean, -mx, mx);
+}
+
+bool read_by_coaches(const World& w, const std::string& key)
+{
+    for (const auto& k : CT(w).at("read"))
+        if (k.get<std::string>() == key) return true;
+    return false;
+}
+
+} // namespace
+
+void seed_coach_tendencies(World& w)
+{
+    const Json& C = CT(w);
+    const std::size_t n = w.pd.tendencies.size();
+    for (auto& s : w.st.staff) {
+        if (s.tendencies.size() == n) continue;
+        Rng r(w.seed ^ Rng::hash("coach-tendencies/" + s.id), 43);
+        s.tendencies.assign(n, 10);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const std::string& key = w.pd.tendencies[i].key;
+            const double sd = C.contains("rollSdBy") && C.at("rollSdBy").contains(key) ? C.at("rollSdBy").at(key).get<double>() : C.value("rollSd", 4.6);
+            s.tendencies[i] = std::clamp(static_cast<int>(std::lround(coach_lean(w, s, s.tendencies, i) + r.gauss(0.0, sd))), 1, 20);
+        }
+    }
+}
+
+int coach_tendency(const World& w, const Staff* s, const std::string& key)
+{
+    if (!s) return 10;
+    if (key == "aggression" && s->role == "General manager")
+        if (const auto it = w.gmPhilosophy.find(s->id); it != w.gmPhilosophy.end()) return it->second.get("aggressive");
+    const int i = w.pd.tendency(key);
+    if (i < 0 || static_cast<std::size_t>(i) >= s->tendencies.size()) return 10;
+    return s->tendencies[static_cast<std::size_t>(i)];
+}
+
+std::string coach_tendency_word(const World& w, const std::string& key, int value)
+{
+    const Json& C = CT(w);
+    if (!C.at("words").contains(key)) return "";
+    const auto& at = C.at("wordsAt");
+    std::size_t k = 0;
+    while (k < at.size() && value > at[k].get<int>()) ++k;
+    return C.at("words").at(key)[k].get<std::string>();
+}
+
+std::pair<std::string, std::string> coach_tendency_ends(const World& w, const std::string& key, const std::string& role)
+{
+    const Json& E = CT(w).at("ends");
+    if (E.contains(key) && E.at(key).contains(role)) return {E.at(key).at(role)[0].get<std::string>(), E.at(key).at(role)[1].get<std::string>()};
+    const int i = w.pd.tendency(key);
+    if (i < 0) return {"", ""};
+    return {w.pd.tendencies[static_cast<std::size_t>(i)].low, w.pd.tendencies[static_cast<std::size_t>(i)].high};
+}
+
+double coach_effect(const World& w, const std::string& name, double value)
+{
+    const Json& e = CT(w).at("effects").at(name);
+    const double v = std::clamp(value, 1.0, 20.0);
+    return v >= 10 ? e[1].get<double>() * (v - 10) / 10.0 : e[0].get<double>() * (10 - v) / 9.0;
+}
+
+double coach_effect_mult(const World& w, const std::string& name, double value)
+{
+    const Json& e = CT(w).at("effects").at(name);
+    const double v = std::clamp(value, 1.0, 20.0);
+    return v >= 10 ? 1.0 + (e[1].get<double>() - 1.0) * (v - 10) / 10.0 : 1.0 + (e[0].get<double>() - 1.0) * (10 - v) / 9.0;
+}
+
+const Staff* team_coach(const World& w, const std::string& team, const std::string& role)
+{
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == role) return &s;
+    return nullptr;
+}
+
+const Staff* play_caller(const World& w, const std::string& team, bool offence)
+{
+    // as the coaching record: the calls duty's holder, else the side's coordinator, else the head coach
+    const auto h = duty_holders(w, team, offence ? "calls_offence" : "calls_defence");
+    if (!h.empty()) return h.front();
+    if (const Staff* c = team_coach(w, team, offence ? "Offensive coordinator" : "Defensive coordinator")) return c;
+    return team_coach(w, team, "Head coach");
+}
+
+void coach_tendencies_season_end(World& w)
+{
+    seed_coach_tendencies(w);
+    const Json& D = CT(w).at("drift");
+    const int coach = w.pd.trait("coachability");
+    const std::size_t n = w.pd.tendencies.size();
+    for (auto& s : w.st.staff) {
+        if (s.tendencies.size() != n || s.role == "General manager") continue; // a GM's aggression drifts as his philosophy (#44)
+        Rng r(w.seed ^ Rng::hash("coach-tend-drift/" + s.id + "/" + std::to_string(w.year.season)), 47);
+        // a young assistant leans toward his head coach (and his side's coordinator)
+        const Staff* mentor = nullptr;
+        if (!s.teamId.empty() && s.role != "Head coach" && s.age < D.value("youngTo", 40)) {
+            mentor = team_coach(w, s.teamId, "Head coach");
+            if (s.role == "Position coach") {
+                const Staff* oc = team_coach(w, s.teamId, "Offensive coordinator");
+                const Staff* dc = team_coach(w, s.teamId, "Defensive coordinator");
+                mentor = s.side == "defence" && dc ? dc : s.side == "offence" && oc ? oc : mentor;
+            }
+        }
+        const double coachShare = share(coach >= 0 && static_cast<std::size_t>(coach) < s.personality.size() ? s.personality[static_cast<std::size_t>(coach)] : 10, 0.4);
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::string& key = w.pd.tendencies[i].key;
+            if (!read_by_coaches(w, key)) continue; // his player-only tendencies stay frozen
+            const int v = s.tendencies[i];
+            double push = r.gauss(0.0, D.value("roll", 0.15));
+            push += D.value("middle", 0.03) * (10 - v) / 4.75; // experience: a little toward the middle
+            push += D.value("personalityPull", 0.1) * (coach_lean(w, s, s.tendencies, i) - v);
+            if (mentor && mentor != &s && !mentor->tendencies.empty()) push += D.value("mentorPull", 0.04) * (coach_tendency(w, mentor, key) - v) * coachShare;
+            push = std::clamp(push, -1.0, 1.0);
+            if (r.chance(std::abs(push))) s.tendencies[i] = std::clamp(v + (push > 0 ? 1 : -1), 1, 20);
+        }
+    }
 }
 
 } // namespace fmgmt

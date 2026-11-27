@@ -1,4 +1,5 @@
 #include "footballmgmt/health.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/business.h"
 
 #include <algorithm>
@@ -743,13 +744,13 @@ void assign_coach_traits(World& w)
             if (ok) { pool.push_back(&t); wts.push_back(t.value("weight", 1.0)); }
         }
         if (pool.empty()) continue;
-        const int n = r.chance(D.value("secondTraitChance", 0.4)) ? 2 : 1;
+        // #95: four traits became tendencies; traitChance keeps the rest as common as before (a coach may have none)
+        const int n = !r.chance(D.value("traitChance", 1.0)) ? 0 : r.chance(D.value("secondTraitChance", 0.4)) ? 2 : 1;
         for (int k = 0; k < n; ++k) {
             const std::size_t i = static_cast<std::size_t>(r.weighted(wts));
             const std::string id = pool[i]->at("id").get<std::string>();
-            // no contradictions (aggressive and conservative) and no repeats
+            // no repeats
             if (std::find(s.traits.begin(), s.traits.end(), id) != s.traits.end()) continue;
-            if ((id == "aggressive" && std::count(s.traits.begin(), s.traits.end(), "conservative")) || (id == "conservative" && std::count(s.traits.begin(), s.traits.end(), "aggressive"))) continue;
             s.traits.push_back(id);
             wts[i] = 0;
         }
@@ -788,7 +789,8 @@ double coaching_input(const World& w, const std::string& team, const Player& p)
     const bool off = p.group == "QB" || p.group == "RB" || p.group == "FB" || p.group == "WR" || p.group == "TE" || p.group == "OL";
     const Staff* co = staff_of(w, team, p.group == "ST" ? "Special teams coordinator" : off ? "Offensive coordinator" : "Defensive coordinator");
     const double side = srating(w, co, p.group == "ST" ? "special_teams" : off ? "offence" : "defence");
-    return std::clamp(0.5 + 0.5 * (side / 20.0 - 0.5) + trait_add(w, team, "devCoaching", &p) + facility_effect(w, team, "training"), 0.0, 1.0);
+    const double style = coach_effect(w, "devCoaching", coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style")); // #95 T5: growth lean
+    return std::clamp(0.5 + 0.5 * (side / 20.0 - 0.5) + trait_add(w, team, "devCoaching", &p) + style + facility_effect(w, team, "training"), 0.0, 1.0);
 }
 
 // ------------------------------------------------------------------ facilities

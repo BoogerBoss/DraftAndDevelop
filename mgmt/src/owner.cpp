@@ -1,4 +1,5 @@
 #include "footballmgmt/owner.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/ladders.h"
@@ -712,6 +713,7 @@ void fire_gm(World& w, const std::string& team, const std::string& reason)
         }
     }
     assign_coach_traits(w);                              // a new head coach brings his traits
+    seed_coach_tendencies(w);                            // #95: and his tendencies
     OwnerState& o = w.teams.at(team).owner;
     o.standing = o.standingWeekAgo = O(w).at("standing").value("start", 55.0);
     o.veryLowWeeks = 0;

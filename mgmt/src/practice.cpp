@@ -1,4 +1,5 @@
 #include "footballmgmt/practice.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/relations.h"
 
 #include "footballmgmt/duties.h"
@@ -211,7 +212,8 @@ TeamCtx team_ctx(World& w, const std::string& team, const std::string& repPlan)
     c.scoutLook = SL.value("min", 0.8) + (SL.value("max", 1.1) - SL.value("min", 0.8)) * sq;
     c.installLook = SL.value("installMin", 0.9) + (SL.value("installMax", 1.1) - SL.value("installMin", 0.9)) * sq;
     c.runnerTeam = team_runner_quality(w, team);
-    c.coachStyle = trait_mult(w, team, "fatigue");
+    // #95 T5: the head coach's coaching style, x0.92 (Player's coach) to x1.12 (Taskmaster)
+    c.coachStyle = trait_mult(w, team, "fatigue") * coach_effect_mult(w, "practiceFatigue", coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style"));
     c.film = facility_effect(w, team, "film");
     c.prevention = prevention_mult(w, team);
     c.load = coach_load(w, team);

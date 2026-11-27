@@ -1,4 +1,5 @@
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
 
 #include "footballmgmt/duties.h"
@@ -283,7 +284,8 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
     g.target = passDef - runDef; // + = their run defence is the weaker one: run more
     const double maxTilt = G.value("maxTilt", 0.08);
     g.tilt = -std::clamp(g.target * G.value("tiltPerPoint", 0.008), -maxTilt, maxTilt);
-    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass"), 0.3, 0.8);
+    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass") +
+                                         coach_effect(w, "pass", coach_tendency(w, play_caller(w, team, true), "run_pass")), 0.3, 0.8); // #95
     g.playAction = tend(o, "playAction", 0.2);
     // pressure young quarterbacks; respect elite receivers
     const Player* qb = nullptr;
@@ -292,7 +294,8 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
         if (p->group == "QB" && (!qb || p->overall > qb->overall)) qb = p;
         if (p->group == "WR") bestWr = std::max(bestWr, p->overall);
     }
-    g.blitzRate = std::clamp(tend(d, "blitzRate", 0.25) + (qb && qb->yearsPro < 2 ? G.value("blitzVsYoungQb", 0.06) : 0.0) + kn.gauss("blitz") * noise + trait_add(w, team, "blitz"), 0.05, 0.6);
+    g.blitzRate = std::clamp(tend(d, "blitzRate", 0.25) + (qb && qb->yearsPro < 2 ? G.value("blitzVsYoungQb", 0.06) : 0.0) + kn.gauss("blitz") * noise + trait_add(w, team, "blitz") +
+                                         coach_effect(w, "blitz", coach_tendency(w, play_caller(w, team, false), "aggression")), 0.05, 0.6); // #95
     g.manRate = std::clamp((c ? c->manRate : 0.3) - (bestWr >= 85 ? G.value("manVsElite", 0.1) : 0.0) + kn.gauss("man") * noise, 0.05, 0.8);
     // featured: the best skill players among the base package's starters
     std::vector<std::pair<double, std::string>> skill;

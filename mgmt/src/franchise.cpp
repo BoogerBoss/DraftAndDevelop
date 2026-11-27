@@ -427,6 +427,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& p : W.st.players) // a generated veteran's career began before the simulation (#181)
         if (p.status != Status::DraftProspect) W.file(p.id).priorSeasons = p.yearsPro;
     assign_coach_traits(W); // MG26
+    seed_coach_tendencies(W); // #95
     reports_init_duties(W); // #28: the coordinators hold the practice-reports duty
     for (const auto& t : W.L.teams) reports_ai_layout(W, t.id);
     rivalry_init(W);        // MG29

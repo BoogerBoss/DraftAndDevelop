@@ -1,4 +1,5 @@
 #include "footballmgmt/duties.h"
+#include "footballmgmt/tendencies.h"
 
 #include <algorithm>
 #include <cmath>
@@ -433,10 +434,24 @@ CoachingRecord coaching_record(const World& w, const std::string& team)
     }
     const double st = duty_rating(w, team, "special_teams");
     r.specialTeams = st < 0 ? 10.0 : st;
+    // #95: the callers' tendencies (looked up by the record's caller ids)
+    auto staff_id = [&](const std::string& id) -> const Staff* {
+        for (const auto& s : w.st.staff)
+            if (s.id == id) return &s;
+        return nullptr;
+    };
+    const Staff* offC = staff_id(r.offCaller.staffId);
+    const Staff* defC = staff_id(r.defCaller.staffId);
+    r.offRunPass = coach_tendency(w, offC, "run_pass");
+    r.offTempo = coach_tendency(w, offC, "tempo");
+    r.defRunPass = coach_tendency(w, defC, "run_pass");
+    r.trickPlays = (coach_tendency(w, offC, "trick_plays") + coach_tendency(w, hc, "trick_plays")) / 2.0;
     if (hc) {
         r.influenceHc = effective_rating(w, *hc, "influence");
         r.hc = caller_of(hc);
         r.hcGameManagement = srating(w, *hc, "game_management");
+        r.hcAggression = coach_tendency(w, hc, "aggression");
+        r.hcPatience = coach_tendency(w, hc, "patience");
         r.hcPlayCalling = srating(w, *hc, "play_calling");
     }
     return r;

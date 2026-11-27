@@ -10,6 +10,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/roster_view.h"
@@ -651,8 +652,21 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                                                 f.injuryNagging && f.injuryNagExt > 0 ? w.healthData.at("nagging").value("doctorNote", std::string()) : std::string()}));
             }
             OJson coaches = OJson::array();
-            for (const auto& s : w.st.staff)
-                if (s.teamId == t.id && !s.traits.empty()) coaches.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"traits", s.traits}});
+            for (const auto& s : w.st.staff) {
+                if (s.teamId != t.id || s.tendencies.empty()) continue;
+                bool coachRole = s.role == "General manager";
+                for (const auto& r : w.traitData.at("coachRoles")) coachRole = coachRole || r.get<std::string>() == s.role;
+                if (!coachRole) continue;
+                OJson tends = OJson::array(); // #95: the six a coach's job reads
+                for (const auto& k : w.dir.cached("players/tendencies.json").at("coaches").at("read")) {
+                    const std::string key = k.get<std::string>();
+                    const int v = coach_tendency(w, &s, key);
+                    const auto [lo, hi] = coach_tendency_ends(w, key, s.role);
+                    tends.push_back({{"key", key}, {"label", w.pd.tendencies[static_cast<std::size_t>(w.pd.tendency(key))].label}, {"value", v},
+                                     {"word", coach_tendency_word(w, key, v)}, {"low", lo}, {"high", hi}});
+                }
+                coaches.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"traits", s.traits}, {"tendencies", tends}});
+            }
             OJson fac = OJson::object();
             for (const auto& [type, f] : tf.facilities)
                 fac[type] = {{"level", f.level}, {"condition", round1(f.condition * 100)}, {"building", f.target}, {"ready", f.readyDay >= 0 ? iso_date(f.readyDay) : ""}, {"spentM", round1(f.spentM)}};

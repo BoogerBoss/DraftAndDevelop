@@ -144,7 +144,13 @@
     { "key": "over_the_middle", "label": "Goes over the middle", "low": "Shies from contact",             "high": "Goes up for 50-50 balls" },
     { "key": "patience",        "label": "Patience",             "low": "Hits it downhill",               "high": "Waits for the hole" },
     { "key": "bounce",          "label": "Bounce",               "low": "Stays inside",                   "high": "Bounces runs outside" },
-    { "key": "goes_for_sack",   "label": "Goes for sack",        "low": "Stays in his rush lane",         "high": "Hunts sacks" }
+    { "key": "goes_for_sack",   "label": "Goes for sack",        "low": "Stays in his rush lane",         "high": "Hunts sacks" },
+    // #95 T1: the coach-only tendencies (coach: true). Everyone carries them (T7): a player's sleep (hidden, read by
+    // nothing) until he becomes a coach. Appended last so every player's other tendencies roll as before.
+    { "key": "run_pass",        "label": "Run or pass",          "low": "Run first",                      "high": "Pass first", "coach": true },
+    { "key": "tempo",           "label": "Tempo",                "low": "Huddles, uses the clock",        "high": "Hurry-up", "coach": true },
+    { "key": "trick_plays",     "label": "Trick plays",          "low": "Never",                          "high": "Loves gadgets", "coach": true },
+    { "key": "coaching_style",  "label": "Coaching style",       "low": "Player's coach",                 "high": "Taskmaster", "coach": true }
   ],
 
   // Personality traits, 1-20 (design 2b). Hidden, revealed by scouting and interviews.

@@ -1,4 +1,5 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -72,9 +73,9 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
     // #45 A8: five levels (none +1, low +0.5, medium 0, high -0.5, very high -1)
     if (key == "taxes") return c.tax == "none" ? 1.0 : c.tax == "low" ? 0.5 : c.tax == "high" ? -0.5 : c.tax == "very_high" ? -1.0 : 0.0;
     if (key == "scheme_fit") return std::clamp((scheme_fit(w, team, p) - p.overall) / 4.0, -1.0, 1.0); // MG27: MG24 schemes
-    if (key == "coaching_style") { // MG27: MG26 coach traits (1 = player's coach, -1 = disciplinarian)
-        const double soft = trait_add(w, team, "morale") > 0 ? 1.0 : 0.0, hard = trait_add(w, team, "discipline") > 0 ? 1.0 : 0.0;
-        return std::clamp(dir * (soft - hard), -1.0, 1.0);
+    if (key == "coaching_style") { // #95 T5: against the head coach's coaching style (dir 1 = wants a Player's coach)
+        const int style = coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style");
+        return std::clamp(dir * (10.0 - style) / 9.0, -1.0, 1.0);
     }
     if (key == "friends") { // #5 A6: friends on that roster (a Hostile teammate there counts against)
         double v = std::min(1.0, friends_on_team(w, p.id, team) / 2.0);

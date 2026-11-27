@@ -681,15 +681,20 @@
   };
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["coaches", "Coaches & facilities"]);
   VIEWS.coaches = (view, args) => {
-    intro(view, "Coaches and facilities", "Every coach has one or two special traits (QB whisperer, Technician, Teacher, ...) that shape development, practice, game plans and the locker room; five facilities, levels 1-5, are bought, built and kept up.");
+    intro(view, "Coaches and facilities", "Every coach carries six tendencies (#95): Aggression and Patience (the players' own), Run or pass, Tempo, Trick plays and Coaching style, 1-20, choices not quality; a GM's Aggression is his philosophy's scale. Most coaches also have a special trait (QB whisperer, Technician, Teacher, ...) that shapes development, practice, game plans and the locker room; five facilities, levels 1-5, are bought, built and kept up");
     if (!need(view, "franchise-health")) return;
     const X = DATA["franchise-health"];
     const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
     const T = X.teams[team];
     const tl = (id) => (X.traitDefs.find((t) => t.id === id) || { label: id }).label;
     view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "coaches/" + v)))));
-    view.append(card(`${teamName(team)} — coaches' traits`, UI.table([
-      { label: "Coach", get: (s) => s.name }, { label: "Role", get: (s) => s.role }, { label: "Traits", get: (s) => s.traits.map(tl).join(", ") }], T.coaches)));
+    const tend = (key) => ({ label: ((T.coaches[0] || { tendencies: [] }).tendencies.find((x) => x.key === key) || { label: key }).label,
+      get: (s) => { const x = (s.tendencies || []).find((y) => y.key === key); return x ? `${x.word} (${x.value})` : ""; },
+      title: (s) => { const x = (s.tendencies || []).find((y) => y.key === key); return x ? `${x.low} ↔ ${x.high}` : ""; } });
+    view.append(card(`${teamName(team)} — coaches' tendencies and traits`, UI.table([
+      { label: "Coach", get: (s) => s.name }, { label: "Role", get: (s) => s.role },
+      ...["aggression", "patience", "run_pass", "tempo", "trick_plays", "coaching_style"].map(tend),
+      { label: "Traits", get: (s) => s.traits.map(tl).join(", ") }], T.coaches)));
     view.append(card(`${teamName(team)} — facilities`, UI.table([
       { label: "Facility", get: (e) => X.facilityTypes[e[0]].label }, { label: "Level", get: (e) => e[1].level, num: true },
       { label: "Condition %", get: (e) => e[1].condition, num: true }, { label: "Building", get: (e) => (e[1].building ? `to ${e[1].building} (ready ${e[1].ready})` : "") },

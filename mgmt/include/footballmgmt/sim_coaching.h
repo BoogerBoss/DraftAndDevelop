@@ -22,8 +22,8 @@ inline int trait(double v) { return std::clamp(static_cast<int>(std::lround(v)),
 } // namespace sim_coaching_detail
 
 // Fill team's game-day coaching from management's record. What the record doesn't carry stays as it is
-// on the team: the head coach's aggression, the defensive coordinator's call dials (aggression, man
-// lean, disguise, ...). The special teams coordinator (CoachingContext::st_coach) is the special-teams duty's
+// on the team: the defensive coordinator's call dials (aggression, man lean, disguise, ...). The head coach's
+// aggression is his #95 Aggression tendency (1-20 x 5, as the ratings: 10, neither end, is the sim's 50). The special teams coordinator (CoachingContext::st_coach) is the special-teams duty's
 // rating x 5 (queue 1).
 inline void apply_coaching(const CoachingRecord& r, fsim::Team& team)
 {
@@ -47,6 +47,7 @@ inline void apply_coaching(const CoachingRecord& r, fsim::Team& team)
     // The head coach: game management and play calling (unstretched; the sim stretches them by effect_hc),
     // his mind traits.
     team.hc.game_management = x5(r.hcGameManagement);
+    team.hc.aggression = x5(r.hcAggression);
     team.hc.play_calling = x5(r.hcPlayCalling);
     team.hc.consistency = trait(r.hc.consistency);
     team.hc.concentration = trait(r.hc.concentration);
