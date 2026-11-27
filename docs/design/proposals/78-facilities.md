@@ -42,7 +42,8 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **Club seating** | Premium seats: corporate fans and premium revenue |
 | **Luxury boxes** | Suites: corporate revenue (a quieter crowd, as today) |
 | **Loge boxes** | Small 4–8 seat boxes between club seats and suites: small-business corporate fans, premium revenue |
-| **Video board and sound** | A small home-atmosphere lift and casual-fan growth |
+| **Video board** | Casual-fan growth |
+| **Stadium audio** | A small home-atmosphere lift |
 | **Concessions** | Concession revenue, family-fan satisfaction |
 | **Restrooms** | Family and casual fan satisfaction |
 | **Parking** | Tailgating: hardcore-fan satisfaction, and parking revenue |
@@ -77,13 +78,14 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **Family services** | Pull for family-minded free agents and veterans (existing preferences) |
 | **Staff offices** | Coach and scout candidates' interest (#13) |
 
-**Player services** (yearly services, not buildings: set on or off and a quality each year, no build time, no ageing)
+**Player services** (Rob 2026-11-26: framed as upgrades like the rest: a one-time major purchase per step, and a higher
+yearly upkeep at each step)
 | Service | Its job |
 |---|---|
-| **Team hotel** | A team hotel the night before home games (rest); housing for rookies and new signings (they settle faster) |
-| **Offseason private travel** | Flights for players who live far away: better offseason programme attendance, pull with distant free agents |
-| **Team charter** | Better road-trip flights: less road fatigue |
-| **Road hotels** | Better road hotels: rest before away games |
+| **Team hotel** | Upgrading the team hotel: rest the night before home games; housing for rookies and new signings (they settle faster) |
+| **Offseason private travel** | Upgrading the travel programme: flights for players who live far away: better offseason programme attendance, pull with distant free agents |
+| **Team charter** | Upgrading the charter: better road-trip flights: less road fatigue |
+| **Road hotels** | Upgrading road-hotel deals: better road hotels: rest before away games |
 
 Team charter and road hotels move from the owner's running costs (#49) into your Facilities money.
 
@@ -95,8 +97,8 @@ hubs.
 
 ### F2. Words, not levels
 Each facility shows a word on a ladder: **Outdated · Basic · Good · Excellent · State of the art** (final words with
-#70), with an arrow: ↑ being built, ↓ ageing. Underneath it's still levels 1–5 plus a hidden condition. Why? names the
-cause ("Ageing: no renovation for 4 years").
+#70), with an arrow: ↑ being built, ↓ due to lose a step soon (within a year of its next ageing step). Underneath
+it's levels 1–5. Why? names the cause ("4 years since its last renovation").
 
 ### F3. What each step does (diminishing)
 Effects as today's table, with the **last step the smallest** (e.g. training development: −0.04 · −0.02 · 0 · +0.035
@@ -105,19 +107,17 @@ add **coach candidates' interest** (#13) and a small morale lean. **No new ratin
 
 ### F4. Projects
 Two kinds, both started from the Facilities page and paid from the Facilities area over the build:
-- **Upgrade** by any number of steps: cost rises steeply with each step jumped (today's curve), about 10 weeks a step.
-- **Renovate:** restores condition (stops the ageing arrow), cheap, a few weeks.
-- **Disruption:** a one-step upgrade works at the old level while it's built. A jump of **two or more steps** works
-  **one step lower** during the build (a season of construction costs something).
+- **Upgrade one step at a time** (Rob 2026-11-26): each step costs more than the last (today's curve), about 10 weeks.
+  It works at its old level while it's built.
+- **Renovate:** resets the ageing clock (F5), cheap, a few weeks.
 - **One project per facility at a time;** several facilities at once if the money is there.
 - Sponsor C1's discount applies to one project that reaches its size.
 
 ### F5. Ageing and upkeep
-- **Upkeep** is committed automatically from Facilities at the new league year (#49: committed money), by level.
-- **Everything ages:** condition falls each year even with upkeep (slowly); skipping upkeep makes it fall fast. When
-  condition runs out the facility drops a step. Renovating resets condition. (06 U5: facilities decline whatever you
-  spend.)
-- **Can't pay upkeep:** that facility ages fast that year; the page warns before the budget letter is settled.
+- **Upkeep** is committed automatically from Facilities at the new league year (#49: committed money), higher at
+  each step.
+- **Ageing is slow** (Rob 2026-11-26): every **5 years** (placeholder) since its last renovation or upgrade, a
+  facility **loses a step**. It can't go below the lowest step. Renovating or upgrading resets the clock.
 
 ### F6. Who notices
 - **Free agents and coach candidates:** player amenities and training complex in their pull (existing free-agent
@@ -130,6 +130,18 @@ Two kinds, both started from the Facilities page and paid from the Facilities ar
 ### F7. AI teams
 By owner spending and the GM's plan (#44, #54): contenders favour medical, strength and film; rebuilders training and
 player amenities; profit owners stadium amenities. They renovate before upgrading, and ask their owner the same way.
+
+### F8. How facilities fit the budget (#49)
+1. Everything comes from the **Facilities area**; you can move money in from Players or Staff within the limits.
+2. **Upkeep first:** every part's upkeep is committed at the new league year; what's left is free for projects.
+3. **Projects are paid over the build** and show in the next 3 years' commitments.
+4. **Steep, diminishing:** each step costs more than the last and does less; "Good" in a few parts is cheap, State of
+   the art everywhere isn't affordable.
+5. **Slow ageing** (F5): a step lost every 5 years without renovation; renovating is the cheap reset.
+6. **Revenue parts have the potential to pay for themselves slowly** (Rob 2026-11-26): stadium parts raise fan
+   revenue, which can grow next year's budget. Training and amenity parts improve the team, not the books.
+7. **Short of money:** the owner's one pitch, borrowing from next year (#49 B3), or sponsor C1's discount.
+8. **Saving up works, at a loss:** the owner keeps a share of unspent money (#49 B5).
 
 ## What you see
 - **Club → Facilities:** three group cards (Stadium, Training facilities, Player amenities), each opening to its sub-facility cards, each with its word and arrow, what it does in one line, the league rank, upkeep,
@@ -165,10 +177,9 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 1. **Three groups with sub-facilities** (F1), the suggested ones included? _Recommend yes._
 2. **The stadium is yours** (Rob 2026-11-26): capacity, surface and roof projects from Facilities; a new stadium
    through the owner and the city? _Recommend yes._
-3. **Words with arrows** on screen, levels and condition underneath? _Recommend yes._
-4. **Upgrade any number of steps or renovate;** a 2+ step jump runs a step lower while built? _Recommend yes._
-5. **Everything ages**, upkeep slows it, renovation resets it? _Recommend yes._
-6. **A league facilities ranking** on the Facilities and team pages? _Recommend yes._
+3. **Words with arrows** on screen, levels underneath? _Asked what it means; open._
+4. **One step at a time** (Rob), or renovate.
+5. **Slow ageing** (Rob): a step lost every 5 years since the last renovation or upgrade, never below the lowest.
+6. **Yes:** a league facilities ranking on the Facilities and team pages.
 
-**Backlog suggestion (cheap, visible):** a **ribbon-cutting news story** when a big project opens (with #103's owner
-budget news).
+**Backlog:** the ribbon-cutting news story is in (#106).
