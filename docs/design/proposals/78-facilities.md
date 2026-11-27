@@ -41,24 +41,23 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **General seating** | Capacity: ticket revenue and home atmosphere (more seats are harder to fill) |
 | **Club seating** | Premium seats: corporate fans and premium revenue |
 | **Luxury boxes** | Suites: corporate revenue (a quieter crowd, as today) |
-| **Video board and sound** | A small home-atmosphere lift and **casual-fan growth** |
-| **Food and drink** | Concession revenue, family-fan satisfaction |
+| **Video board and sound** | A small home-atmosphere lift and casual-fan growth |
+| **Concessions** | Concession revenue, family-fan satisfaction |
 | **Restrooms** | Family and casual fan satisfaction |
-| **Concourses** _(suggested)_ | Crowd flow: all fans' game-day satisfaction a little |
-| **Parking and tailgating** _(suggested)_ | Hardcore-fan satisfaction and parking revenue |
-| **Family zone** _(suggested)_ | Kids' areas: family-fan growth |
-| **Team store** | Merchandise revenue and **core-fan growth** |
+| **Parking** | Tailgating: hardcore-fan satisfaction, and parking revenue |
+| **Family zone** | Kids' areas: family-fan growth |
+| **Team store** | Merchandise revenue and core-fan growth |
 
-- **The field is a league standard** (Rob 2026-11-26): every team plays on the same surface quality; not a project.
-- **Roofs are out** (Rob 2026-11-26): each stadium's roof stays as it is in the league data.
+- **The field is a league standard:** every team plays on the same surface quality; not a project.
+- **Roofs are out:** each stadium's roof stays as it is in the league data.
 
 **Training facilities**
 | Sub-facility | Its job |
 |---|---|
-| **Practice field** | Practice quality and player development; **indoor and outdoor by default** (no weather rule) |
+| **Practice field** | Practice quality and player development; indoor and outdoor by default (no weather rule) |
 | **Medical centre** | Injury recovery and treatment |
 | **Weight room** | Lifting wear and physical growth |
-| **Recovery centre** (name TBD) | Physios, cold rooms, saunas, massage: fatigue recovery between games |
+| **Recovery suite** | Physios, cold rooms, saunas, massage: fatigue recovery between games |
 | **Team rooms** | Film and meeting rooms: game prep, install speed, the fog (#14) |
 | **Training-camp site** | Camp quality, family fans at camp (sponsor C10) |
 
@@ -70,12 +69,21 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 | **Family centre** | Pull for family-minded free agents and veterans (existing preferences) |
 | **Staff offices** | Coach and scout candidates' interest (#13) |
 
-**Player services** (Rob 2026-11-26 asked for more like hotel stays and private travel; list under review)
+**Player services** (yearly services, not buildings: set on or off and a quality each year, no build time, no ageing)
+| Service | Its job |
+|---|---|
+| **Hotel accommodations** | A team hotel the night before home games (rest); housing for rookies and new signings (they settle faster) |
+| **Offseason private travel** | Flights for players who live far away: better offseason programme attendance, pull with distant free agents |
+| **Team charter** | Better road-trip flights: less road fatigue |
+| **Road hotels** | Better road hotels: rest before away games |
 
-**Dropped:** youth academy, team HQ (business is out of sight, #49), scouting hubs (scouts are capped, #49).
+Team charter and road hotels move from the owner's running costs (#49) into your Facilities money.
 
-**A brand-new stadium** is too big for one year's Facilities money: it's a deal with the owner and the city (#79's
-pitch, §1 relocation, public money), and the result is yours to run.
+**Cut** (Rob 2026-11-26): concourses, personal chefs and meal plans, relocation and concierge, player care and
+security, life and financial advisors, education programme, equipment room; earlier youth academy, team HQ, scouting
+hubs.
+
+**A brand-new stadium and relocation** are backlog **#104** (Rob 2026-11-26), not part of #78.
 
 ### F2. Words, not levels
 Each facility shows a word on a ladder: **Outdated · Basic · Good · Excellent · State of the art** (final words with
