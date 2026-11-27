@@ -38,7 +38,8 @@ Each group shows one word (the mix of its parts); each **sub-facility** has its 
 **Stadium**
 | Sub-facility | Its job |
 |---|---|
-| **General seating** | Capacity: ticket revenue and home atmosphere (more seats are harder to fill) |
+| **Seating capacity** | Number of general seats: ticket revenue and home atmosphere (more seats are harder to fill) |
+| **Seat quality** | Comfort of the general seats: satisfaction of all general-seat fans, and the ticket price they'll accept |
 | **Club seating** | Premium seats: corporate fans and premium revenue |
 | **Luxury boxes** | Suites: corporate revenue (a quieter crowd, as today) |
 | **Loge boxes** | Small 4–8 seat boxes between club seats and suites: small-business corporate fans, premium revenue |
