@@ -32,38 +32,45 @@ upkeep, aging and renovation are one mechanism you never see; no ranking anyone 
 
 ## The design
 
-### F1. Three groups with sub-facilities (Rob 2026-11-26)
+### F1. Groups with sub-facilities (Rob 2026-11-26)
 Each group shows one word (the mix of its parts); each **sub-facility** has its own word, projects and upkeep.
 
 **Stadium**
 | Sub-facility | Its job |
 |---|---|
-| **Field** | Grass or turf: the sim's traction already reads it; injury odds by surface |
-| **Seating** | Capacity: ticket revenue and home atmosphere (more seats are harder to fill) |
+| **General seating** | Capacity: ticket revenue and home atmosphere (more seats are harder to fill) |
 | **Club seating** | Premium seats: corporate fans and premium revenue |
 | **Luxury boxes** | Suites: corporate revenue (a quieter crowd, as today) |
-| **Concourses and concessions** | Concession revenue and family-fan satisfaction |
-| **Roof** | Open, retractable or dome: weather at home games when the weather setting is on |
-| **Video board and sound** _(suggested)_ | A small home-atmosphere lift |
-| **Team store** _(suggested)_ | Merchandise revenue |
+| **Video board and sound** | A small home-atmosphere lift and **casual-fan growth** |
+| **Food and drink** | Concession revenue, family-fan satisfaction |
+| **Restrooms** | Family and casual fan satisfaction |
+| **Concourses** _(suggested)_ | Crowd flow: all fans' game-day satisfaction a little |
+| **Parking and tailgating** _(suggested)_ | Hardcore-fan satisfaction and parking revenue |
+| **Family zone** _(suggested)_ | Kids' areas: family-fan growth |
+| **Team store** | Merchandise revenue and **core-fan growth** |
+
+- **The field is a league standard** (Rob 2026-11-26): every team plays on the same surface quality; not a project.
+- **Roofs are out** (Rob 2026-11-26): each stadium's roof stays as it is in the league data.
 
 **Training facilities**
 | Sub-facility | Its job |
 |---|---|
-| **Practice field** | Practice quality and player development; at Good and above it includes indoor fields, so bad weather doesn't cut practice (weather on) |
+| **Practice field** | Practice quality and player development; **indoor and outdoor by default** (no weather rule) |
 | **Medical centre** | Injury recovery and treatment |
 | **Weight room** | Lifting wear and physical growth |
-| **Recovery centre** | Fatigue recovery between games (nutrition, hydrotherapy, sleep) |
+| **Recovery centre** (name TBD) | Physios, cold rooms, saunas, massage: fatigue recovery between games |
 | **Team rooms** | Film and meeting rooms: game prep, install speed, the fog (#14) |
-| **Training-camp site** _(suggested)_ | Camp quality, family fans at camp (sponsor C10) |
+| **Training-camp site** | Camp quality, family fans at camp (sponsor C10) |
 
 **Player amenities**
 | Sub-facility | Its job |
 |---|---|
-| **Locker room** _(suggested)_ | A small room-cohesion lean (#87) and free-agent pull |
-| **Player lounge** _(suggested)_ | A small morale lean |
-| **Family centre** _(suggested)_ | Pull for family-minded free agents and veterans (existing preferences) |
-| **Staff offices** _(suggested)_ | Coach and scout candidates' interest (#13) |
+| **Locker room** | A small room-cohesion lean (#87) and free-agent pull |
+| **Player lounge** | A small morale lean |
+| **Family centre** | Pull for family-minded free agents and veterans (existing preferences) |
+| **Staff offices** | Coach and scout candidates' interest (#13) |
+
+**Player services** (Rob 2026-11-26 asked for more like hotel stays and private travel; list under review)
 
 **Dropped:** youth academy, team HQ (business is out of sight, #49), scouting hubs (scouts are capped, #49).
 
@@ -134,6 +141,7 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 
 ## Not in scope
 - Building a brand-new stadium outside the owner and city deal (§1).
+- Field surfaces (a league standard) and roofs (fixed in the league data); weather in practice.
 - New ratings, preferences or systems (weather in practice, youth academy).
 - 3D anything.
 
