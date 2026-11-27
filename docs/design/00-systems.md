@@ -1013,8 +1013,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **From the conflicts review (Rob, 2026-11-18)**
 22. ~~**Practice types and the weekly schedule**~~ — **done:** approved 2026-11-19 (§10; proposals/22-practice-types.md).
-23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
-    set history) and later expansion / relocation (§1).
+23. ~~**League identity**~~ **Done: approved 2026-11-27** (proposals/23-league-identity.md). The slot is the
+    franchise (history, division, rival, fans); name, colours and logo are a costume. **Build your own team** at
+    setup: any slot, type your own city name (the slot's place data stays), any name, colours, a library logo, the
+    stadium name; history Continue or Relaunch; optionally generate your team's players and staff fresh. **Rebrand**
+    in a save: your decision (no owner talk), offseason, unveiled on draft day, full naming freedom, ~$8M paid by the
+    owner, hardcore and core fans dip (more if again within 5 seasons), casual and international rise, a merchandise
+    bump; throwbacks at half cost; the stadium name changes only at creation or relocation (#104). AI rebrands rare,
+    from a fictional pool. No blockers on names you type. The shipped history is shown at setup, never generated;
+    the founding year stays the slot's.
 24. ~~**One wording standard across all rating displays**~~ — **done:** approved 2026-11-20
     (proposals/24-wording-standard.md): numbers for skills and qualities, words for states, attitudes, likelihoods and
     categories; **letters for everyone not on your team** (players, prospects, other clubs' staff), replacing the
