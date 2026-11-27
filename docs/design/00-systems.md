@@ -988,8 +988,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     blocks with five guardrails (tracker, staff warning, the owner's Players floor covers it, Plan mode, a missed
     floor paid by the owner against your Money standing); no league-wide 95 % rule. Minimum salary grows with the
     cap; Fixed % growth is a Custom option. AI teams plan with the same information.
-18. **Changes between seasons:** specifics for committee votes and rule changes (01 #21, was C7), schedule changes
-    (extra game, international games), scheme trends, coaching-carousel trends.
+18. ~~**Changes between seasons**~~ **Done: approved 2026-11-27** (proposals/18-between-seasons.md). Just a vote:
+    each offseason the top 3 proposals (raised by the league's state: scoring, injuries, dull kickoffs, overtime, a
+    dominant tactic) go on a ballot with a Yes / No toggle for you; AI teams vote by interest, the league office and
+    their owner; 3/4 to pass; in force the season after. No lobbying or setting; overriding a result switches the
+    save to Commissioner mode. Only rules the sim reads are votable; never the cap, contracts or sliders. Schedule
+    changes (an extra game only during TV talks, at most 20; international games by volunteers then rotation; a
+    bigger playoff field). Scheme trends (copied, then countered through coaches, hiring and the sim) and carousel
+    trends. New stadiums stay with #104.
 
 **Practice**
 19. ~~**Joint practices** in camp~~ — **done:** approved 2026-11-19 (§10; proposals/19-joint-practices.md). Cross-team
