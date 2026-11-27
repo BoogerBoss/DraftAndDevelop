@@ -55,9 +55,10 @@ Branch `mgmt/group8` (from main 9c6f05a)._
   - coaches at each end: 12–17 % on every end, all ok, in both runs;
   - practice fatigue from coaching: 1.01 and 1.00, ok;
   - players' mean aggression, last season minus first: −0.33 over 10 seasons (ok), −0.53 over 20 (**watch**, just past
-    ±0.5; −0.27 over 4). A slow slide of about 0.03 a season. Main has no such row to compare, so how much of it is
-    #95's pull toward coaches and how much was already there is not measured.
-  - Watch rows overall: 71 (20 seasons) and 72 (10 seasons), against 68 in the committed reports.
+    ±0.5; −0.27 over 4). A slow slide of about 0.03 a season, **and it was already there:** main before M1 (943db32,
+    with only this row added), the same seed and 20 seasons, slides −0.55. #95's pull toward coaches adds nothing to it.
+    The slide comes from the players' own drift (#74), not from group 8.
+  - Watch rows overall: 71 (20 seasons) and 72 (10 seasons), against 68 in the committed reports and 70 in main's own 20-season soak (with the aggression row).
 
 **For the 3d session (Part S):** the coaching record already carries the head coach's patience, the offence's
 caller's run or pass and tempo, the defence's caller's run or pass and trick plays. Management's game plan already
