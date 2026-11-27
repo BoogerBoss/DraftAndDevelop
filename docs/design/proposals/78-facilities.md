@@ -1,6 +1,6 @@
 # #78 Facilities — proposal
 
-_Status: proposal for Rob's review (written 2026-11-26). Group 9, after #49 (approved), which pays for it. Every
+_Status: **approved 2026-11-26** (Rob: "Yes approved"). Group 9, after #49 (approved), which pays for it. Every
 number is a placeholder to tune._
 
 ## What exists today
@@ -191,3 +191,6 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 6. **Yes:** a league facilities ranking on the Facilities and team pages.
 
 **Backlog:** the ribbon-cutting news story is in (#106).
+
+## Rob's answers (2026-11-26)
+- **Approved** (Rob: "Yes approved"): the groups and sub-facilities in F1 as revised in review; the field a league standard, roofs fixed; player services as upgrades; one step at a time with varying build time; slow ageing (a step every 5 years without renovation, never below the lowest); words with arrows; a league facilities ranking; revenue parts can pay for themselves. Backlog #104 new stadium and relocation, #105 season tickets, #106 ribbon-cutting news.

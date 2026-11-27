@@ -1331,33 +1331,23 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 77. **Front-office awards** (**folded into #16's refresh 2026-11-25**, R7) (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
 
-78. **Facilities: full scoping** (Rob 2026-11-22; expanded the same day). Today (§14, 06 U5) five types at levels 1–5
-    (training, medical centre, film and analytics, weight room, stadium amenities), bought at steep cost, about a
-    season to build, declining without reinvestment; nothing says what each level does. Scope, in full:
-    - **More facilities** (Rob): the full list, each with one clear job and no overlap. To consider: practice fields
-      and an indoor facility (practice quality, weather), weight room, nutrition and recovery (fatigue, wear), medical
-      centre and rehab (injury recovery, prevention), sports science (load management, the medical staff's reads),
-      film and analytics (game prep, fog, #14), meeting rooms and install space (scheme learning, #3), a player
-      lounge and family areas (mood, free agents' interest), a youth or academy programme (local prospects, fans),
-      team HQ and offices (business staff, staff interest), scouting offices or regional hubs (scouting reach), the
-      stadium itself (capacity, atmosphere, revenue) and stadium amenities (suites, concessions), a training-camp site
-      (camp quality, fans).
-    - **Words, not levels 1–5** (Rob): each facility shows a quality word on a ladder (placeholder: Outdated · Basic ·
-      Good · Excellent · State of the art; final words with #70), with an arrow while it ages or is being built. The
-      numbers stay under the hood (#24: labels describe, numbers act).
-    - **What each quality does** in numbers, small and stacking with staff and budget; **diminishing returns** so no
-      facility is a must-max and none is a dead spend.
-    - **Cost, build and upkeep:** build or upgrade cost and time, upkeep, aging and decline, partial upgrades vs a
-      full rebuild, building disruption (a season of construction).
-    - **Who pays and decides:** the owner (#15: spending, vision, one-off facility talks), the budget (#49), revenue
-      payback for stadium work, public money and city politics for a new stadium (§1 relocation).
-    - **Who notices:** a facilities preference for players and coaches (free-agent visits in #40, coach hiring #13),
-      media and fans, the league's facilities ranking.
-    - **AI teams:** how they invest by owner and GM type.
-    - **The screen:** a Facilities page (each facility, its word, what it does, upkeep, projects), and its place in
-      the owner's review.
-    - **Soak:** the spread of quality across the league over 20 seasons; rich and poor markets both viable.
-    With #49 (budget), group 9.
+78. **Facilities** — **approved 2026-11-26** (proposals/78-facilities.md). Paid from #49's Facilities area.
+    - **Four groups of sub-facilities**, each with its own word, upgrades and upkeep:
+      - **Stadium:** seating capacity, seat quality, club seating, loge boxes, luxury boxes, party deck, season-ticket
+        lounge, video board, stadium audio, stadium tech, concessions, restrooms, parking, family zone, fan plaza, team
+        store, hall of fame. The field is a league standard; roofs stay as in the league data.
+      - **Training facilities:** practice field (indoor and outdoor), medical centre, weight room, recovery suite, team
+        rooms, sports science lab, VR room, training-camp site.
+      - **Player amenities:** locker room, player lounge, family services, staff offices.
+      - **Player services** (upgrades like the rest): team hotel, offseason private travel, team charter, road hotels.
+    - **Words with arrows** (Outdated · Basic · Good · Excellent · State of the art; ↑ building, ↓ due to slip); levels
+      1–5 underneath. Small, diminishing effects; no new ratings.
+    - **One step at a time;** each step costs more; build time varies by part (weeks to a year); works at the old
+      level while built. Upkeep rises with each step and is committed first.
+    - **Slow ageing:** a step lost every 5 years since the last renovation or upgrade, never below the lowest.
+    - **A league facilities ranking.** Revenue parts can pay for themselves slowly.
+    - New stadium and relocation: #104.
+
 
 79. **Pitching a plan to the owner** (Rob 2026-11-22, from #54): take a saved plan to the owner's review or a one-off
     talk (#15) to argue for budget or patience ("rebuild for two years, then contend"); the owner judges it by his
