@@ -1349,9 +1349,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     - New stadium and relocation: #104.
 
 
-79. **Pitching a plan to the owner** (Rob 2026-11-22, from #54): take a saved plan to the owner's review or a one-off
-    talk (#15) to argue for budget or patience ("rebuild for two years, then contend"); the owner judges it by his
-    personality (patience, time horizon) and your track record (#72). Group 9.
+79. ~~**Pitching a plan to the owner**~~ **Dropped 2026-11-27** (Rob): covered by negotiating the owner's goals at the
+    start of the year (#15) and the budget asks (#49 B3).
 
 80. ~~**Multi-year team direction**~~ **Done: approved 2026-11-22** (§13; proposals/80-team-direction.md).
     (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
