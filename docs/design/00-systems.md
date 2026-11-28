@@ -1393,9 +1393,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     fines, contract disputes or tampering. Trouble odds by professionalism, steep at both ends (×0 at 20 … ×1.3 at 10
     … ×36 at 1: a 1 is in trouble about every other year), base rates halved, offseason weeks at half rate.
 
-84. **Other leagues** (Rob 2026-11-22, from #81): a spring league and leagues abroad (fictional names) where unsigned
-    players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
-    10 (league over time).
+84. ~~**Other leagues**~~ **Done: approved 2026-11-28** (proposals/84-other-leagues.md). One fictional spring league
+    (8 teams, March to June, entirely in the FLA offseason), results only. Undrafted and cut players go by age, ask
+    and playing time; reps count toward growth (late bloomers); new tape narrows scouts' reads; a pro scout can be
+    assigned. Players leave for an FLA deal at any time; the unsigned sit in the pool with fresh tape. No league
+    abroad, no allocating your own players.
 
 85. **Exploit and weakness pass** (Rob 2026-11-22, from #62): #62's weakness tests (a neutral referee splitting fog,
     opinion and logic; a clean-room league; acceptance curves by group; buy-and-sell round trips; an exploit bot;
