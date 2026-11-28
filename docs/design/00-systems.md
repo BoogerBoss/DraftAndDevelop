@@ -1078,7 +1078,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 37. **Confirm archetypes:** the play-style archetypes per group (positions.json; three names used by two groups:
     Field general, Playmaker, Power rusher) and the personality archetypes (personality.json's 12: Captain …
     Steady). Personality archetypes must be **derived from the 9 traits**, not a generation recipe nudged by prospect
-    type (#2 removed types); coach versions under the one person model (#27).
+    type (#2 removed types); coach versions under the one person model (#27). **Parked 2026-11-28** with Rob's
+    answers so far; to be finalised together with #108 (Rob).
 38. **Draft board, draft day, consensus movement, risers and fallers:** the public consensus board must **move a lot
     early in the season** (if its top 50 were the true top 50, you'd know exactly whom to scout) and settle toward the
     draft; draft moves (risers and fallers through the season, all-star games, the combine, pro days); a review of
@@ -1501,6 +1502,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 106. **Ribbon-cutting news** (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
 107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
+108. **Roles review** (Rob 2026-11-28, from #37): to be combined with #37's play styles. Scope to be set with Rob
+     before it's written.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
