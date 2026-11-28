@@ -1,3 +1,4 @@
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -648,7 +649,7 @@ void scheme_knowledge_week(World& w)
             const double now = std::max(sp.value, effective_scheme(w, p.schemes, scheme));
             if (now < cap) {
                 const Staff* pc = staff_on(w, p.teamId, "Position coach", off ? 0 : 1);
-                const double mental = pc ? pc->ratings[static_cast<std::size_t>(w.sd.rating("co_mental"))] : 10.0;
+                const double mental = pc ? group_teaching_factor(w, pc, p.group) * pc->ratings[static_cast<std::size_t>(w.sd.rating("co_mental"))] : 10.0; // #13: his group slider
                 const double teach = lerp3(K(w).at("teaching"), 0.5 * mental / 20.0 + 0.5 * cap / 20.0);
                 const double learn = lerp3(K(w).at("learning"), (p.trait_h(w.pd, "learning") - 1.0) / 19.0);
                 const double coach = lerp3(K(w).at("coachability"), (p.personality[static_cast<std::size_t>(w.pd.trait("coachability"))] - 1.0) / 19.0);

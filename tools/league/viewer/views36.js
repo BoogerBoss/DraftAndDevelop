@@ -693,6 +693,13 @@
       title: (s) => { const x = (s.tendencies || []).find((y) => y.key === key); return x ? `${x.low} ↔ ${x.high}` : ""; } });
     view.append(card(`${teamName(team)} — coaches' tendencies and traits`, UI.table([
       { label: "Coach", get: (s) => s.name }, { label: "Role", get: (s) => s.role },
+      { label: "Age", get: (s) => s.age ?? "" },
+      { label: "Reputation", get: (s) => s.reputation || "" },
+      { label: "Pay ($M)", get: (s) => s.salaryM ?? "" }, { label: "Through", get: (s) => s.contractEnd || "" },
+      { label: "Morale", get: (s) => (s.morale || "") + (s.leaving ? " (leaving)" : ""),
+        title: (s) => (s.moraleWhy || []).map((x) => `${x.sign} ${x.cause}`).join("
+") },
+      { label: "Career", get: (s) => (s.career || []).slice(-3).map((j) => `${j.role} ${j.team || j.place} ${j.from}-${j.to || "now"}`).join("; ") },
       ...["aggression", "patience", "run_pass", "tempo", "trick_plays", "coaching_style"].map(tend),
       { label: "Traits", get: (s) => s.traits.map(tl).join(", ") }], T.coaches)));
     view.append(card(`${teamName(team)} — facilities`, UI.table([

@@ -1,3 +1,5 @@
+#include "footballmgmt/duties.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
@@ -436,6 +438,12 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     generate_philosophies(W); // #44: before the schemes (the GM's leans pick them)
     generate_agents(W);       // #42: the agents and every player's agent
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
+    staff_add_qc_coaches(W); // #13: a QC coach a side (section 7's first rung)
+    staff_seed_pool(W);      // #13: men out of work at league start
+    assign_coach_traits(W); seed_coach_tendencies(W); // the new men get their traits and tendencies (both keep what exists)
+    staff_career_seed(W); // #13: group sliders, reputation, pay and contracts; #68 histories (a GM's follow his background)
+    staff_pool_jobs_ended(W);
+    for (const auto& t : W.L.teams) duties_ai_layout(W, t.id); // the QC coaches take their duties
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
     begin_league_year(W, season);
     generate_initial_contracts(W);
@@ -547,6 +555,7 @@ void begin_league_year(World& w, int season)
             Player* p = w.player(id);
             if (!p) continue;
             record_retirement(w, *p);
+            retired_player_to_coach(w, *p); // #13 / M0: the few the odds pick go into coaching, the same person
             if (!p->teamId.empty()) {
                 if (w.contracts.count(id)) on_release(w, p->teamId, id, false);
                 w.log_tx(p->teamId, "retire", id);
@@ -557,6 +566,7 @@ void begin_league_year(World& w, int season)
         w.st.players.erase(std::remove_if(w.st.players.begin(), w.st.players.end(), [&](const Player& p) { return gone.count(p.id) > 0; }), w.st.players.end());
         w.reindex();
         for (const auto& id : retiring) w.file(id).reserve = Reserve::None;
+        staff_new_league_year(w); // #13: staff age, grow and decline, retire; the pool thins
         for (auto it = w.files.begin(); it != w.files.end();) it = w.player(it->first) || !it->second.seasons.empty() ? std::next(it) : w.files.erase(it);
         ai_position_moves(w);
     }
@@ -860,6 +870,7 @@ void play_game_day(World& w)
         injuries_after_game(w, team);
         promises_week(w, team); // #7: progress, conditions met, deliveries
         mood_week(w, team); // MG27
+        staff_morale_week(w, team); // #13: the result lands on the staff's morale
         locker_week(w, team); // MG28
         relations_week(w, team); // #5 A6: the morale reasons ties carry
         talks_week(w, team);     // #88: one-on-ones when something changed
@@ -1069,6 +1080,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 agents_season_end(W);        // #42: relationships fade; agents' careers move
                 tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
+                staff_season_end(W);         // #13: reputation follows the record
+                staff_ties_season_end(W);    // #13 S3: players' ties with their coaches
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
                 record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
@@ -1077,6 +1090,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_season_end(W);
             }
         }
+        if (!W.year.weekGames.empty() && W.today == W.year.weekGames.back() + 1) { step = "staff_black_monday"; staff_black_monday(W); } // #13
+        step = "staff_carousel";
+        staff_carousel_daily(W); // #13: offers until every seat is filled
+        staff_requests_daily(W); // #13: your requests' deadlines
+        if (W.today == W.year.day_of("draft_day3") + 1) { staff_requests_window(W, "after_draft"); ai_book_clinics(W); } // #13: the second window; clinics open
         step = "directions_daily";
         directions_daily(W); // #80: a team without a direction picks one; the deadline weeks' re-pick
         // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason

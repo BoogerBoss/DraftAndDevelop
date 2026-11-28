@@ -108,3 +108,76 @@ tempo and trick plays.
 - The 4th-down go rate needs the sim, so it was measured with a probe: every pairing of an 8-team league, 6 games
   each, through the bridge, with the seeded head coaches against every head coach at 10 (today's 50). The go rate
   moved −4 % (18.8 % vs 19.6 %) and −1 % (18.9 % vs 19.0 %) in two leagues, inside the 5 %; the pass share didn't move.
+
+## M2: #13 staff loop
+
+**M0's one person, built.** A retiring player the odds pick (#13 section 7: base 4 %, ×2 leadership 75+, ×1.5 mental 75+,
+×1.5 eight seasons, ×1.3 competitiveness 15+, ×0.5 professionalism 8 or less) becomes a staff record **with his player
+id** at the retirement step, straight into the pool. Kept: name, age, personality, mind traits, schemes, the shared
+preferences, and the whole tendency list (the four asleep wake up). His ties need nothing: they're stored by id. New:
+job ratings from the generator, then teaching 5–10, his side's knowledge 7–11, influence +2 for a fine career; his
+group's slider 14–18 by seasons played and his side's other groups 8–12 (#95 T8); his career history gets his playing
+years club by club. Everyone else retires as before. The agent path stays out.
+
+**Group sliders: stored beside the 24 ratings, not added to them.** The design counts 33 ratings; the code keeps the
+9 sliders in their own map so nothing that reads ratings by index moves. Rolled on their own stream, keyed by his id.
+The design's rule (`teaching × (1 − (20 − slider) ÷ 30)`) would cut every coach's teaching by about a sixth and with it
+league-wide development. So it's measured from a **neutral of 15** (a typical position coach's own groups): a coach at
+15 or more teaches as before, below it less (×0.8 at 10, ×0.6 at 5). Never on game day. Read where teaching is read:
+the weekly practice grade, individual training, scheme learning.
+
+**QC coaches added:** one per side on every club, at league start on their own stream (the first rung, where most
+retired players start). Section 7's other new roles (8 position coaches, AGM, analytics) aren't added: more coaches
+change every club's workload and development, and that's a balance change for Rob to ask for.
+
+**Reputation and the market** as section 4. Reputation seeds from his perceived fit + 0.06 a year over 45 + a roll;
+each season it moves a third of the way to his record (head coaches and GMs: win share and playoff wins; coordinators:
+their unit's rank by points; the others hold until their records exist). The head coach's honeymoon with new players
+(#87) now reads his reputation. Pay: the role curve, money lean ±10 %, 62+ ×0.9, the carousel's demand ×0.85–1.2.
+Not built: the tax adjustment (clubs have no tax data) and "interest in you" (an offer is at his ask).
+Tuned: the head coach's top $16M and the GM's $8M (the table's $20M / $10M put the mean 25 % over the "typical").
+
+**League-start histories (#68):** 1–3 past jobs from the rung below his, oldest first, at other clubs (more often for a
+better man) or colleges; coordinators' jobs carry a unit rank from his reputation. A share of coaches played in the
+league first (head coaches 30 %, position coaches 45 %), their group's slider 14–18. A GM's past follows his #44
+background (scouting, coaching, cap, analytics) with the same effect as before. A **starting pool** of about 80 men out
+of work (their last job ended last season) so the first carousel isn't filled by generated people.
+
+**The carousel: no seat is ever empty.** A fired or leaving man stays in his seat until his replacement joins, then goes
+to the pool (paid what's left; offsets on). A man who leaves for another club is replaced the same day **from the pool
+only**, so one move can't set off a chain. Black Monday (the day after the last regular-season game): AI clubs fire
+(a head coach in his second season or later by results; a bottom-six unit's coordinator), decide expiring deals,
+the inflow arrives, the pool is topped up to the floor. Then one or two offers a club a day, the head coach first
+(a new head coach brings his own coordinators: each goes unless their tie is Good), until camp, when anything open is
+filled from the pool. A playoff club's man agrees and joins when its season is over. Your club: the AI never fires
+your staff; it fills your openings unless you hire first.
+- Readiness (section 5) reads his career history; a man who held the job before needs 1.5 less fit.
+- Lateral moves: permission with a 50 % chance (a refusal is a morale reason, once a season). Coach trades and
+  "ask for compensation" aren't built.
+- Staff-hire picks: three continuous seasons on a club, then a head coach or GM elsewhere: two 3rd-rounders to that
+  club (Rob 2026-11-24). `fire_gm` now hires from the pool.
+
+**The yearly life** (at the league year): age; his job's ratings grow toward his potential (0.2 a year by learning,
+age and room); decline from 60; play-calling and game preparation fall behind from 50 unless learning keeps him
+current; sliders grow by coaching a group and drift up toward the head coach's; clinics land. Retirement from 58;
+the pool thins after two seasons unhired.
+
+**Staff morale** (S1, S2, S11): dated reasons (results weekly, control, career, respect, pride, promises) plus standing
+ones read live (pay, last year of his deal, the hot seat, not running his scheme, overloaded or given too little, a
+Hostile colleague), each scaled by his matching preference. Control, respect and career reasons also land on his tie
+with you, three times the morale size, lasting a season or two. The chain's morale step (×0.88 to ×1.03, halved at
+professionalism 16+) multiplies every effective duty rating, so it reaches the sim's coaching record too. Location
+isn't a reason yet (clubs have no market or climate data a coach's preference can read). Staff approval: half the ties
+with you (3/2/1), half morale (3/2/1).
+
+**Requests, promises, clinics** (S5–S7, S10): raise requests on a trigger (outgrown pay at Black Monday, more
+responsibility, rival interest, a breakout) with odds that drop after any request and recover over half a year;
+release requests from the Checked out at Black Monday and after the draft. AI clubs answer by the GM's spending and
+ruthless scales (key men and a win-now club's coordinators more often paid). Yours stay open 14 days (7 in season),
+then your staff decide. Coach promises (play-calling, first in line, hiring control, a facility) are judged a season
+later, as #7. Talk (#88) for staff: lands by his tie with you. Clinics: from the day after the draft until camp; +0.6
+to the targets at the next league year by learning and age, a second in a year half; AI clubs book about 2–3.
+
+**Player ↔ coach ties** (S3 + scheme fit): played for him, developed him, fairness, a liked coach fired (on his tie with
+you), scheme fit (his coordinator). Position coach and coordinator ties feed his morale (a small standing reason) and
+his re-signing interest.

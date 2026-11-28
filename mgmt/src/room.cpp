@@ -584,7 +584,7 @@ void room_week(World& w, const std::string& team)
     // a new coach: a honeymoon from his reputation (the first time a player meets him)
     if (hc && L.coachId != hc->id) {
         L.coachId = hc->id;
-        const double rep = hc->roleFit.count("Head coach") ? hc->roleFit.at("Head coach") : 10.0;
+        const double rep = hc->reputation >= 0 ? hc->reputation : hc->roleFit.count("Head coach") ? hc->roleFit.at("Head coach") : 10.0; // #13: his reputation
         for (const Player* p : w.on_team(team, Status::Roster))
             if (!w.ties.count(p->id + "|" + hc->id))
                 tie_reason(w, p->id, hc->id, "honeymoon", num(B, "honeymoon", 12) * (rep - 6.0) / 10.0, "A new head coach (" + hc->name() + ")", {}, num(B, "honeymoonSeasons", 0.5));

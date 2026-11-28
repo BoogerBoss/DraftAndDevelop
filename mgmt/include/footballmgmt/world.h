@@ -98,13 +98,7 @@ struct JointBooking {
     std::vector<int> brawlDays;        // days a brawl ended the session early
 };
 
-// MG27: one dated mood reason (Topic 5 S3): a true size that fades to nothing over fadeDays.
-struct MoodReason {
-    int day = 0, fadeDays = 28;
-    std::string kind, cause, team;
-    double size = 0;
-    double vented = 0; // #6: the share that no longer counts toward pressure (a break aired it)
-};
+// MoodReason (MG27): person.h, shared with staff morale (#13).
 // #6: a cause players rally behind (Pay him, Keep him, Keep the coach, Treat us right).
 struct CauseState {
     std::string kind, subject, answer;
@@ -618,6 +612,7 @@ struct TeamFile {
     // MG26
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
     std::map<std::string, Facility> facilities;  // type -> facility
+    double clinicSpendM = 0;                     // #13 section 3: clinics booked this league year, $M
     LockerRoom locker;                           // MG28
     OwnerState owner;                            // MG31
     BusinessState business;                      // MG32
@@ -701,6 +696,22 @@ public:
     const Rules& rules;
     RosterPolicy policy;
     StaffDefs sd;
+    std::map<std::string, double> staffDemand; // #13 section 4: a role's demand on the coach market (1 = none set)
+    // #13: what a club still owes a man it let go with years left (fully guaranteed; offsets: his new pay reduces it)
+    struct StaffOwed { std::string team, staffId; long long perYear = 0; int lastSeason = 0; };
+    std::vector<StaffOwed> staffOwed;
+    // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
+    std::map<int, std::map<std::string, double>> staffSoak;
+    std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)
+    // #13 sections 2 and 6 (S6): raise and release requests, the shared cards; yours wait until the deadline
+    struct StaffRequest {
+        int id = 0, day = 0, deadline = 0;
+        std::string team, staffId, kind, trigger; // kind: raise | release
+        long long ask = 0;
+        std::string answer;                       // "" while open
+    };
+    std::vector<StaffRequest> staffRequests;
+    int nextStaffRequestId = 0;
     DepthData depthData;
     SchemeData schemes;
     ContractFigures figures;

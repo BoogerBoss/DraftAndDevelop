@@ -14,6 +14,7 @@
 #include "footballmgmt/news.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/tendencies.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/valuation.h"
 
@@ -215,6 +216,45 @@ void av_season_end(World& w)
             fat += trait_mult(w, t.id, "fatigue") * coach_effect_mult(w, "practiceFatigue", coach_tendency(w, team_coach(w, t.id, "Head coach"), "coaching_style"));
         if (!w.L.teams.empty()) s["coachFatigueMult"] = fat / static_cast<double>(w.L.teams.size());
     }
+    // #13: the staff loop - the season's carousel counts; head coaches' age and playing past; mean fit and pay by role;
+    // clubs over the football staff budget; seats short of the club's staff list
+    {
+        s["staffCounts"] = Json::object();
+        if (const auto it = w.staffSoak.find(w.year.season); it != w.staffSoak.end())
+            for (const auto& [k, v] : it->second) s["staffCounts"][k] = v;
+        const Json& M = w.dir.cached("staff/career.json").at("market");
+        double hcAge = 0, hcPro = 0, hcN = 0;
+        std::map<std::string, std::array<double, 3>> byRole; // fit sum, pay ratio sum, n
+        for (const auto& st : w.st.staff) {
+            if (st.teamId.empty()) continue;
+            if (st.role == "Head coach") { hcAge += st.age; hcPro += st.seasonsPlayed > 0; ++hcN; }
+            auto& b = byRole[st.role];
+            b[0] += fit_in(w, st, st.role);
+            if (M.at("typical").contains(st.role)) b[1] += static_cast<double>(st.salary) / 1e6 / M.at("typical").at(st.role).get<double>();
+            b[2] += 1;
+        }
+        if (hcN > 0) { s["staffHcAge"] = hcAge / hcN; s["staffHcProPct"] = 100.0 * hcPro / hcN; }
+        for (const auto& [role, b] : byRole) {
+            s["staffFit"][role] = b[0] / b[2];
+            if (M.at("typical").contains(role)) s["staffPay"][role] = b[1] / b[2];
+        }
+        int over = 0, short_ = 0;
+        for (const auto& t : w.L.teams) {
+            const auto& tf = w.teams.at(t.id);
+            const double budget = tf.business.budget.count("football_staff") ? tf.business.budget.at("football_staff") : 50.0;
+            if (staff_payroll_m(w, t.id) + staff_owed_m(w, t.id) > budget) ++over;
+            std::map<std::string, int> need, have;
+            for (const auto& r : w.sd.teamStaff) need[r]++;
+            for (const auto& st : w.st.staff)
+                if (st.teamId == t.id) have[st.role]++;
+            for (const auto& [r, n] : need) short_ += std::max(0, n - have[r]);
+        }
+        s["staffOverBudget"] = over;
+        s["staffShortSeats"] = short_;
+        int pool = 0;
+        for (const auto& st : w.st.staff) pool += st.teamId.empty();
+        s["staffPool"] = pool;
+    }
     // #94: the doctor's designations against game day, and how often his read is a step off
     int lines = 0, qN = 0, qPlayed = 0, dN = 0, dPlayed = 0, outPlayed = 0, poorN = 0, poorOff = 0, goodN = 0, goodOff = 0;
     for (const auto& [id, tf] : w.teams)
@@ -350,6 +390,50 @@ Json av_report(const World& w)
         out["playerAggressionFirst"] = first;
         out["playerAggressionLast"] = last;
         out["coachFatigueMult"] = mean("coachFatigueMult");
+    }
+    // #13: a year's carousel counts (mean over seasons), the life's levels, fit drift per season by role, pay vs the table
+    {
+        Json st = Json::object();
+        std::map<std::string, double> counts;
+        double n = 0, firstSeason = -1, lastSeason = -1;
+        std::map<std::string, double> fitFirst, fitLast;
+        std::map<std::string, std::pair<double, int>> pay;
+        double hcAge = 0, hcAgeN = 0, hcPro = -1, over = 0, shortSeats = 0, pool = 0;
+        for (auto it = w.avStats.begin(); it != w.avStats.end(); ++it) {
+            const Json& v = it.value();
+            if (!v.contains("staffCounts")) continue;
+            ++n;
+            for (auto k = v.at("staffCounts").begin(); k != v.at("staffCounts").end(); ++k) counts[k.key()] += k.value().get<double>();
+            if (v.contains("staffHcAge")) { hcAge += v.at("staffHcAge").get<double>(); ++hcAgeN; hcPro = v.at("staffHcProPct").get<double>(); }
+            if (v.contains("staffFit"))
+                for (auto k = v.at("staffFit").begin(); k != v.at("staffFit").end(); ++k) {
+                    if (!fitFirst.count(k.key())) fitFirst[k.key()] = k.value().get<double>();
+                    fitLast[k.key()] = k.value().get<double>();
+                }
+            if (v.contains("staffPay"))
+                for (auto k = v.at("staffPay").begin(); k != v.at("staffPay").end(); ++k) { pay[k.key()].first += k.value().get<double>(); pay[k.key()].second++; }
+            over = std::max(over, v.value("staffOverBudget", 0.0));
+            shortSeats = std::max(shortSeats, v.value("staffShortSeats", 0.0));
+            pool += v.value("staffPool", 0.0);
+            (void)firstSeason; (void)lastSeason;
+        }
+        if (n > 0) {
+            for (const auto& [k, v] : counts) st["perYear"][k] = v / n;
+            st["seasons"] = n;
+            st["hcAge"] = hcAgeN ? hcAge / hcAgeN : -1.0;
+            st["hcProPctLast"] = hcPro;
+            st["firstTimeHcAge"] = counts["hcFirstTime"] > 0 ? counts["hcFirstTimeAge"] / counts["hcFirstTime"] : -1.0;
+            for (const auto& [k, v] : fitFirst) st["fitDrift"][k] = n > 1 ? (fitLast[k] - v) / (n - 1) : 0.0;
+            for (const auto& [k, v] : pay) st["payRatio"][k] = v.first / v.second;
+            st["overBudgetMax"] = over;
+            st["shortSeatsMax"] = shortSeats;
+            st["pool"] = pool / n;
+            for (const char* r : {"Head coach", "Offensive coordinator", "Position coach"}) {
+                const std::string o = std::string("openings:") + r, q = std::string("poolPerOpening:") + r;
+                st["poolPerOpening"][r] = counts[o] > 0 ? counts[q] / std::max(1.0, static_cast<double>(n)) : -1.0;
+            }
+        }
+        out["staff"] = st;
     }
     out["reportDPlayedPct"] = pct("reportDPlayed", "reportD");
     out["reportOutPlayed"] = sum("reportOutPlayed");

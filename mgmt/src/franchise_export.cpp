@@ -1,3 +1,4 @@
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/direction.h"
@@ -665,7 +666,19 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                     tends.push_back({{"key", key}, {"label", w.pd.tendencies[static_cast<std::size_t>(w.pd.tendency(key))].label}, {"value", v},
                                      {"word", coach_tendency_word(w, key, v)}, {"low", lo}, {"high", hi}});
                 }
-                coaches.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"traits", s.traits}, {"tendencies", tends}});
+                // #13: reputation, pay and deal, morale (its biggest reasons), career lines, group sliders
+                OJson why = OJson::array();
+                for (const auto& [cause, v] : staff_morale_why(w, s))
+                    if (why.size() < 4) why.push_back({{"cause", cause}, {"sign", v >= 2 ? "++" : v > 0 ? "+" : v <= -2 ? "--" : "-"}});
+                OJson career = OJson::array();
+                for (const auto& j : s.career)
+                    career.push_back({{"from", j.from}, {"to", j.to}, {"team", j.team}, {"place", j.place}, {"role", j.role}, {"note", j.note}});
+                OJson groups = OJson::object();
+                for (const auto& [g, v] : s.groups) groups[g] = round1(v);
+                coaches.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"age", s.age}, {"traits", s.traits}, {"tendencies", tends},
+                                   {"reputation", reputation_word(w, s.reputation)}, {"salaryM", round1(static_cast<double>(s.salary) / 1e5) / 10.0},
+                                   {"contractEnd", s.contractEnd}, {"morale", staff_morale_word(w, s)}, {"moraleWhy", why}, {"career", career},
+                                   {"groups", groups}, {"formerPlayer", s.seasonsPlayed > 0}, {"leaving", s.leaving}});
             }
             OJson fac = OJson::object();
             for (const auto& [type, f] : tf.facilities)

@@ -1993,6 +1993,29 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             }
             if (V.at("playerAggressionFirst").get<double>() >= 0)
                 add("league", "Players' mean aggression, last season minus first", V.at("playerAggressionLast").get<double>() - V.at("playerAggressionFirst").get<double>(), -0.5, 0.5, -1.5, 1.5);
+            // #13 staff loop (proposal 13's soak checks)
+            if (V.contains("staff") && V.at("staff").contains("perYear")) {
+                const Json& S = V.at("staff");
+                auto py = [&](const char* k) { return S.at("perYear").value(k, 0.0); };
+                add("staff", "Head coach changes a year", py("hcChanges"), 4, 8, 1, 14);
+                add("staff", "Coordinator changes a year", py("coordChanges"), 15, 30, 5, 45);
+                add("staff", "Mean head coach age", S.value("hcAge", -1.0), 50, 56, 45, 62);
+                if (S.value("firstTimeHcAge", -1.0) > 0) add("staff", "First-time head coaches' mean age", S.value("firstTimeHcAge", -1.0), 42, 48, 38, 54);
+                add("staff", "Head coaches who were pro players, last season (%)", S.value("hcProPctLast", -1.0), 20, 40, 5, 60);
+                for (auto it = S.at("fitDrift").begin(); it != S.at("fitDrift").end(); ++it)
+                    if (it.key() == "Head coach" || it.key() == "Offensive coordinator" || it.key() == "Defensive coordinator" || it.key() == "Position coach")
+                        add("staff", "Mean role fit drift a season: " + it.key(), it.value().get<double>(), -0.05, 0.05, -0.15, 0.15);
+                add("staff", "Pool top-ups (generated fill) a year", py("topUps"), 0, 10, -1e18, 30);
+                add("staff", "Inflow: retired players a year", py("inflow:retiredPlayers"), 10, 20, 3, 35);
+                add("staff", "Inflow: college coaches a year", py("inflow:college"), 25, 35, 15, 45);
+                add("staff", "Inflow: young entrants a year", py("inflow:young"), 25, 35, 15, 45);
+                for (auto it = S.at("payRatio").begin(); it != S.at("payRatio").end(); ++it)
+                    add("staff", "Mean salary vs the table's typical: " + it.key() + " (x)", it.value().get<double>(), 0.8, 1.2, 0.6, 1.4);
+                add("staff", "Clubs over the football staff budget (most in a season)", S.value("overBudgetMax", 0.0), 0, 0, -1e18, 0.5);
+                add("staff", "Seats short of a club's staff list (most in a season)", S.value("shortSeatsMax", 0.0), 0, 0, -1e18, 0.5);
+                add("staff", "Staff-hire picks awarded a year (clubs)", py("staffHirePicks"), 2, 8, 0, 15);
+                add("staff", "People in the staff pool (mean)", S.value("pool", 0.0), 60, 250, 10, 600);
+            }
             if (V.at("coachFatigueMult").get<double>() >= 0) {
                 const double old = w.dir.cached("players/tendencies.json").at("coaches").value("oldFatigue", 1.0);
                 add("league", "Practice fatigue from coaching, league mean (x)", V.at("coachFatigueMult").get<double>(), old * 0.99, old * 1.01, old * 0.97, old * 1.03);

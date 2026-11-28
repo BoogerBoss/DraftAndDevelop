@@ -1,3 +1,4 @@
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/tendencies.h"
 
@@ -181,6 +182,17 @@ std::string set_duty(World& w, const std::string& team, const std::string& duty,
         if (!seen.insert(id).second) return id + " is listed twice";
     }
     auto& v = w.teams.at(team).duties[duty];
+    if (v != staffIds && (duty == "calls_offence" || duty == "calls_defence") && w.today > 0) { // #13 S2: control
+        for (const auto& id : v)
+            if (std::find(staffIds.begin(), staffIds.end(), id) == staffIds.end())
+                if (Staff* s = find_staff(w, id); s && s->teamId == team) staff_morale_event(w, *s, "playCallingTaken", "Play-calling taken away");
+        for (const auto& id : staffIds)
+            if (std::find(v.begin(), v.end(), id) == v.end())
+                if (Staff* s = find_staff(w, id); s && s->teamId == team && s->role != "Head coach") {
+                    staff_morale_event(w, *s, "playCallingGiven", "Given the play-calling");
+                    staff_raise_trigger(w, *s, "More responsibility"); // S6: a new duty can bring a raise request
+                }
+    }
     if (v != staffIds) {
         v = staffIds;
         std::string names;
@@ -240,7 +252,7 @@ std::string load_word(const World& w, const Staff& s)
 double effective_rating(const World& w, const Staff& s, const std::string& key)
 {
     const Json& S = D(w).at("stretch");
-    return srating(w, s, key) * (S[0].get<double>() + S[1].get<double>() * coach_effectiveness(w, s));
+    return srating(w, s, key) * (S[0].get<double>() + S[1].get<double>() * coach_effectiveness(w, s)) * staff_morale_mult(w, s); // #13 S11: the morale step
 }
 
 double duty_rating(const World& w, const std::string& team, const std::string& duty, bool* covered)

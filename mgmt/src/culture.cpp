@@ -1,3 +1,4 @@
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/relations.h"
@@ -312,7 +313,11 @@ void approval_week(World& w, const std::string& team)
             if (st.teamId == team && st.role != "General manager" && st.role != "Assistant GM")
                 tie_reason(w, st.id, dm, "fired_colleague", A.value("firedColleague", -10.0), "Fired the " + f.role, {}, 2);
     }
-    tf.approval["staff"] = std::clamp(50.0 + A.value("readingScale", 1.2) * staff_tie_reading(w, team), 0.0, 100.0);
+    { // #13 S4: the staff's ties with you (3/2/1) blended with their morale
+        const double ties = std::clamp(50.0 + A.value("readingScale", 1.2) * staff_tie_reading(w, team), 0.0, 100.0);
+        const double share = w.dir.cached("staff/career.json").at("morale").value("approvalWeight", 0.5);
+        tf.approval["staff"] = std::clamp((1.0 - share) * ties + share * staff_morale_reading(w, team), 0.0, 100.0);
+    }
     // media: fading reasons (results and the PR director standing, incidents as they happen; press and stories add theirs)
     media_reason(w, team, A.value("mediaResults", 35.0) * conf * (ws - 0.5) * 2.0, ws >= 0.5 ? "Results: winning" : "Results: losing", 2, "results");
     media_reason(w, team, pr_media_term(w, team), "The PR director", 2, "pr");

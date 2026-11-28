@@ -1,3 +1,4 @@
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/relations.h"
@@ -475,7 +476,7 @@ double weekly_grade(const World& w, const std::string& team, const Player& p, in
     const PlayerFile& f = w.files.at(p.id);
     const bool off = offence_group(p.group);
     const Staff* pc = staff_of(w, team, "Position coach", off ? 0 : 1);
-    const double coach = pc ? (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 60.0 : 0.5;
+    const double coach = pc ? group_teaching_factor(w, pc, p.group) * (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 60.0 : 0.5; // #13: his group slider
     const Staff* co = staff_of(w, team, p.group == "ST" ? "Special teams coordinator" : off ? "Offensive coordinator" : "Defensive coordinator");
     const double side = rating(w, co, p.group == "ST" ? "special_teams" : off ? "offence" : "defence") / 20.0;
     const double input = (coach + side + runner_quality(w, team, p)) / 3.0;
@@ -1296,7 +1297,7 @@ double individual_quality(const World& w, const std::string& team, const Player&
     const Json& ind = P(w).at("individual");
     const bool off = offence_group(p.group);
     const Staff* pc = staff_of(w, team, "Position coach", off ? 0 : 1);
-    const double coach = pc ? (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 3.0 : 10.0;
+    const double coach = pc ? group_teaching_factor(w, pc, p.group) * (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 3.0 : 10.0; // #13: his group slider
     const Staff* co = staff_of(w, team, p.group == "ST" ? "Special teams coordinator" : off ? "Offensive coordinator" : "Defensive coordinator");
     const double side = rating(w, co, p.group == "ST" ? "special_teams" : off ? "offence" : "defence");
     double q = ind.value("positionCoach", 0.6) * coach / 20.0 + ind.value("coordinator", 0.4) * side / 20.0;

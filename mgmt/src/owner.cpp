@@ -1,3 +1,4 @@
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/direction.h"
@@ -694,11 +695,10 @@ void fire_gm(World& w, const std::string& team, const std::string& reason)
     const bool coach = r.chance(O(w).at("firing").value("coachToo", 0.5));
     for (const char* role : {"General manager", "Head coach"}) {
         if (std::string(role) == "Head coach" && !coach) continue;
+        // #13: he joins the pool (fired staff stay as people); his successor is hired now from whoever can join today
         for (auto& s : w.st.staff)
-            if (s.teamId == team && s.role == role) s.teamId.clear(); // out of a job
-        Staff fresh = generate_staff(w.sd, w.pd, w.gen, w.fog, role, r.gauss(0, 1.0), team, w.st.nextStaffId, r);
-        if (std::string(role) == "General manager") w.gmPhilosophy[fresh.id] = roll_philosophy(w, fresh, team, r); // AV6 / #44: he brings his own, seeded from who he is
-        w.st.staff.push_back(fresh);
+            if (s.teamId == team && s.role == role) s.leaving = true;
+        fill_seat_now(w, team, role, "the owner fired his predecessor");
         w.firings.push_back({w.year.season, w.today, team, role, reason});
         w.log_tx(team, std::string(role) == "General manager" ? "gm_fired" : "hc_fired", "", reason);
     }
@@ -714,6 +714,7 @@ void fire_gm(World& w, const std::string& team, const std::string& reason)
     }
     assign_coach_traits(w);                              // a new head coach brings his traits
     seed_coach_tendencies(w);                            // #95: and his tendencies
+    staff_career_seed(w);                                // #13: his group sliders
     OwnerState& o = w.teams.at(team).owner;
     o.standing = o.standingWeekAgo = O(w).at("standing").value("start", 55.0);
     o.veryLowWeeks = 0;

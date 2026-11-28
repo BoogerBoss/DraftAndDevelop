@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/franchise.h"
 
@@ -96,7 +97,7 @@ TEST_CASE("duties: the stretch scales a duty's rating; a shared duty averages it
     set_rating(L.w, *oc, "game_preparation", 12);
     set_rating(L.w, *oc, "organisation", 10); // capacity 10
     const double eff = coach_effectiveness(L.w, *oc);
-    CHECK(duty_rating(L.w, L.A, "plan_offence") == doctest::Approx(14.0 * (0.6 + 0.4 * eff)));
+    CHECK(duty_rating(L.w, L.A, "plan_offence") == doctest::Approx(14.0 * (0.6 + 0.4 * eff) * staff_morale_mult(L.w, *oc))); // #13 S11: then his morale
     // overload him: effectiveness falls below 1 and the plan with it, never under 60 %
     REQUIRE(set_duty(L.w, L.A, "group_OL", {oc->id}).empty());
     REQUIRE(set_duty(L.w, L.A, "group_QB", {oc->id}).empty());

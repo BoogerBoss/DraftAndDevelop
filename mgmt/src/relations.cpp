@@ -1,4 +1,5 @@
 // #5 Relationships and memory (relations.h).
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/relations.h"
 
 #include <algorithm>
@@ -565,6 +566,7 @@ double relation_interest(const World& w, const std::string& playerId, const std:
             if (const Player* o = w.player(n.other); o && o->teamId == team) { f *= 1.0 - F.value("hostileTeammate", 0.6); break; }
     const double t = tie_score(w, playerId, person_team(team));
     f *= 1.0 + 0.1 * t / 100.0;
+    f *= staff_tie_interest(w, playerId, team); // #13 S3: his position coach and coordinator
     return std::max(0.05, f);
 }
 
