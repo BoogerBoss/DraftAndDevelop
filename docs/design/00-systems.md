@@ -1387,10 +1387,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     medical screen; no IR stashing** (§9; proposals/82-injured-list.md). (Rob 2026-11-22, from #58): the timing of return designations, keeping a player on IR
     to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
 
-83. **The league office** (Rob 2026-11-22, from #60): a commissioner and league staff as people who investigate
-    rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
-    and propose rule changes between seasons (#18), with their own consistency and leanings. No tampering (dropped
-    with #60). Group 10.
+83. ~~**The league office**~~ **Done: approved 2026-11-27** (proposals/83-league-office.md). One commissioner, a
+    person with two leanings in words (lenient ↔ strict, erratic ↔ consistent), who rules within each offence's range
+    (final, no appeals) and sets #18's ballot; he changes by retirement or an owners' vote. No appeals, coach or team
+    fines, contract disputes or tampering. Trouble odds by professionalism, steep at both ends (×0 at 20 … ×1.3 at 10
+    … ×36 at 1: a 1 is in trouble about every other year), base rates halved, offseason weeks at half rate.
 
 84. **Other leagues** (Rob 2026-11-22, from #81): a spring league and leagues abroad (fictional names) where unsigned
     players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
@@ -1497,6 +1498,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 104. **New stadium and relocation** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 106. **Ribbon-cutting news** (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
+107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
