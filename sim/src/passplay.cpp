@@ -44,6 +44,20 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
     return d / dist * min(Scalar(1), dist / slow_radius);
 }
 
+// The QB's drop (rulebook 12, "Drop"): to his spot and stopped on it - full speed until his legs must brake to stop
+// there (kArriveBrake of their push), then easing in, as a real drop plants at its depth. (It was steer_to's 1 m
+// slow-down: from 4-5 m/s he ran about 1.1 m past his depth and came back up.)
+constexpr Scalar kArriveBrake = Scalar(0.9);
+Vec2 steer_arrive(const Body& b, Vec2 to, bool sprint)
+{
+    const Vec2 d = to - b.pos;
+    const Scalar dist = length(d);
+    if (dist < Scalar(0.05)) return {};
+    const Scalar top = (sprint ? b.params.sprint_speed : b.params.max_speed) * b.speed_scale;
+    const Scalar brake = kArriveBrake * b.params.max_drive_force / b.params.mass;
+    return d / dist * min(Scalar(1), sqrt(2 * brake * dist) / top);
+}
+
 constexpr Scalar kSideline = Scalar(24.38); // half of 53 1/3 yards
 constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a lean, a dive
 constexpr Scalar kMaxCatchHeight = Scalar(2.6);
@@ -304,6 +318,9 @@ constexpr Scalar kSetGun[3] = {0.8, 1.2, 1.6}; // quick / rhythm / deep sets fro
 constexpr Scalar kSetUc[3] = {1.0, 1.5, 1.95};  // ... from under centre
 Scalar drop_set_time(Drop d) { return d == Drop::Quick ? kSetGun[0] : d == Drop::Rhythm ? kSetGun[1] : kSetGun[2]; }
 Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? kSetUc[0] : d == Drop::Rhythm ? kSetUc[1] : kSetUc[2]; }
+// Rulebook 12 "Stopping on the spot": yards past drop_depth the AI QB sets - where the old steering's overrun
+// carried him (measured 0.47 / 1.22 m on rhythm / deep drops), kept so the rush meets the pocket it was tuned on.
+Scalar drop_carry(Drop d) { return d == Drop::Quick ? Scalar(0) : d == Drop::Rhythm ? Scalar(0.5) : Scalar(1.3); }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
 const char* to_string(ThrowReason r)
@@ -1590,10 +1607,14 @@ Input PassPlay::pocket_move(Scalar depth_yards)
         if (heat < 4 && t > Scalar(0.6) && !setup_.classic_qb) drop.x -= yards(4) * max(Scalar(0), Scalar(0.75) - unit(setup_.qb.pocket));
         const Scalar wide = boot ? yards(7) : Scalar(3);
         drop.y = clamp(drop.y, -wide, wide);
-        drop.x = clamp(drop.x, -yards(9), -yards(kPocketFloor));
+        drop.x = clamp(drop.x, -yards(10), -yards(kPocketFloor));
     }
     const bool rolling = boot && length(drop - q.pos) > Scalar(1.5);
-    return Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 || rolling ? kButtonSprint : kButtonNone);
+    const bool sprint = heat < 3 || rolling;
+    // Braking into the drop's spot the first time; after that (slides, hitches, the roll) as before.
+    if (!dropped_ && length(drop - q.pos) < Scalar(0.3)) dropped_ = true;
+    const Vec2 stick = dropped_ ? steer_to(q.pos, drop, 1.0) : steer_arrive(q, drop, sprint);
+    return Input::from_stick(stick, sprint ? kButtonSprint : kButtonNone);
 }
 
 Input PassPlay::qb_ai()
@@ -1845,6 +1866,7 @@ void PassPlay::release()
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
         aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));
+        report_.miss = length(aim - intended_);
         sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
     }
 

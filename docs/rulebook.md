@@ -1175,6 +1175,23 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   at 0.9 s. (Pass timing step 4, 2026-11-23: the sets moved toward the coaching timings - release
   1.2-1.6 / 1.8-2.5 / 2.6-3.0 s, `reports/NFL pass play timing.md`; they were 0.65 / 0.95 / 1.35. T: deep
   sets of 1.9 s (2.25 under centre) took the average throw to 9.6 yd past the line, NFL 7.5-8.)
+  - **Stopping on the spot** (2026-11-28, from the QB's drawn drop): the AI QB runs his drop at
+    full speed until his legs must brake to stop on the spot (90% of his drive force: from 4.5 m/s
+    about 1.7 m out), then eases in, as a real drop plants at its depth (within 2 cm in the test).
+    Only the first arrival; his later moves in the pocket (slides, hitches, the roll) steer as
+    before. Before, he slowed only in the last metre and ran past his depth (0.47 m on rhythm drops,
+    1.22 m on deep ones, still moving 3-4 m/s) and came back up. The spot he stops on is where that
+    overrun used to take him (`drop_carry`: quick +0, rhythm +0.5, deep +1.3 yd - sets at 6 /
+    7.5 / 9.8 yd; the deepest pocket target goes 9 -> 10 yd), so the rush meets the pocket it was
+    tuned on. T (1000 games, before -> after): points 22.6 -> 22.5, pass att 36.0 -> 36.0, sacks
+    2.14 -> 2.04 a team-game (5.7% of dropbacks, was 6.0), scrambles 4.0 -> 4.1%, pressure 25.2 ->
+    21.4% (he no longer walks back up toward the rushers). Stopping at the bare 6 / 7 / 8.5 yd
+    took sacks to 1.93 and scrambles to 2.7%. Tried and dropped: planting at the deep spot and then
+    hitching up to the bare depth before his first read (the old overrun's walk back up) - the even and
+    wide 9 sack rates came out the same (5720 dropbacks each: 3.4% / 6.35% against braking only's 3.5% /
+    6.6%), but the average QB's throws dropped (completion 65.6 -> 62.0%, throwaways 4.1 -> 5.9% in the QB
+    realism test). With the braking the wide 9 sacks x1.87 the even front's rate (x1.58 before: the even
+    front's sacks fell 3.8 -> 3.5%, the wide 9's 6.0 -> 6.6%).
   - **The hitch** (pass timing step 4): on a rhythm or deep drop behind a line his first read
     starts 0.25 s after the set (`kHitch`): the ball comes out off the hitch, not as the back foot
     lands. The set itself (and what counts from it: checkdown, throwaway) is unchanged. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
@@ -1442,7 +1459,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     accuracy. The same rule applies to a human QB in Unreal. Today 42% of throws come out on the move
     (8% at 0.5-1 m/s, 17% at 1-2, 6% at 2-3, 10% at 3-5: quick throws off the drop and escapes). A 99
     completes 74.9% of his moving throws, a 40 72.5% (every play, Cover 1/2/3, fire zone): as with throw
-    under pressure, placement seldom decides the catch.
+    under pressure, placement seldom decides the catch. Since the QB brakes into his drop spot (12,
+    "Stopping on the spot") fewer throws come out of a drop still moving fast: 74.7% / 74.0% (about +1
+    point in a sample four times the size, +1.7 before). Where it does show: thrown above 2 m/s, a 40
+    puts the ball 0.43 m off the spot he meant on average, a 99 0.31 m (the test checks this).
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
 - **Arm:** ball speed 16 + 10 x arm m/s.
 

@@ -95,7 +95,8 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   `-FootballHomeOnly` plays only Home's offense; `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
-  `-FootballMode=tackle` tackling view. Screenshot
+  `-FootballMode=tackle` tackling view. Pass mode: `-FootballUnderCenter` (drops from under centre), `-FootballQbCam=1|2` (a
+  close camera on the QB, side / behind). QB clips: `art/qb/make_qb_anims.py` (Blender) -> `Scripts/import_qb_anims.py`. Screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`. Kicks (replayed from `Game::kicks()` before
   each snap): `-FootballShotKicks=N -FootballShotKickAt=<s> -FootballSpeed=8` shoots N kicks

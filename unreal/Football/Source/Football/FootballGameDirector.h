@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "FootballCoast.h"
 #include "FootballLookAhead.h"
+#include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
@@ -106,6 +107,8 @@ private:
 	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
 	FFootballLookAhead LookAhead;
 	FFootballCoast Coast; // after the whistle: men still up pull up over a second or two (presentation)
+	FFootballQbAnim QbAnim; // the QB's drop and throw clips (presentation)
+	FFootballBallHandOff BallHandOff; // the drawn ball leaves the drawn hand
 	fsim::Input HeldInput;
 	bool bHeldHuman = false;
 	double Accumulator = 0.0;

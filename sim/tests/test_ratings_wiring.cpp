@@ -195,7 +195,7 @@ TEST_CASE("#89 B: release speed: the ball comes out sooner")
 
 TEST_CASE("#89 B: throw under pressure: the pressured throws land")
 {
-    double c[2] = {0, 0}, a[2] = {0, 0};
+    double c[2] = {0, 0}, a[2] = {0, 0}, miss[2] = {0, 0}, fast[2] = {0, 0};
     for (int k = 0; k < 2; ++k)
         for (Coverage cov : {Coverage::Cover0, Coverage::FireZone, Coverage::Cover1})
             for (int play = 0; play < 13; ++play)
@@ -496,7 +496,7 @@ TEST_CASE("#89 E: throw on the run: unsupplied it plays as accuracy; a set throw
 
 TEST_CASE("#89 E: throw on the run: moving throws land for a good one")
 {
-    double c[2] = {0, 0}, a[2] = {0, 0};
+    double c[2] = {0, 0}, a[2] = {0, 0}, miss[2] = {0, 0}, fast[2] = {0, 0};
     for (int k = 0; k < 2; ++k)
         for (Coverage cov : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::FireZone})
             for (int play = 0; play < 13; ++play)
@@ -507,9 +507,19 @@ TEST_CASE("#89 E: throw on the run: moving throws land for a good one")
                     if (!r.moving_throw || (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception)) continue;
                     a[k] += 1;
                     c[k] += r.outcome == PassOutcome::Complete;
+                    if (r.throw_speed > 2) {
+                        fast[k] += 1;
+                        miss[k] += r.miss;
+                    }
                 }
-    MESSAGE("moving throws completed: throw on the run 40 " << c[0] / a[0] << " of " << a[0] << ", 99 " << c[1] / a[1] << " of " << a[1]);
-    CHECK(c[1] / a[1] > c[0] / a[0] + 0.02);
+    MESSAGE("moving throws completed: throw on the run 40 " << c[0] / a[0] << " of " << a[0] << ", 99 " << c[1] / a[1] << " of " << a[1]
+                                                          << "; over 2 m/s, aimed off the spot 40 " << miss[0] / fast[0] << " m, 99 " << miss[1] / fast[1]);
+    // The rating's own job: on the move a poor thrower misses his spot by more (x1.6 at full speed at 40, x1.01 at 99).
+    REQUIRE(fast[0] > 100);
+    CHECK(miss[0] / fast[0] > 1.2 * miss[1] / fast[1]);
+    // Completion moves little: most moving throws are drifts under 2 m/s or short dump-offs, caught at any placement
+    // (40 -> 99: about +1 point in a large sample; docs/tuning-ratingeffect.txt "throw on the run"). Not worse, at least.
+    CHECK(c[1] / a[1] > c[0] / a[0] - 0.01);
 }
 
 TEST_CASE("#89 F: play fake: unsupplied every fake is a 75; a good one keeps the box fooled and opens the play-action throws")
@@ -626,7 +636,7 @@ TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines u
         Tally t;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
             for (int play = 0; play < 13; ++play)
-                for (int i = 0; i < 60; ++i) {
+                for (int i = 0; i < 240; ++i) {
                     PassSetup s = setup(play, c, 85500 + std::uint64_t(i) * 43 + std::uint64_t(play) * 3 + std::uint64_t(c) * 257);
                     for (int k : {4, 5, 6}) s.defenders[std::size_t(k)].presnap = pre;
                     const PassReport rep = PassPlay(s).run();
@@ -644,7 +654,8 @@ TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines u
                                                      << poor.rate() << "; defenders lined up wrong " << e75 << " / " << e20);
     CHECK(e75 == 0);
     CHECK(e20 > 300);
-    CHECK(poor.ypa() > good.ypa() + 0.1);
+    // (240 reps a play: +0.09 yd an attempt, before and after the QB's drop braking (rulebook 12); 60 reps wandered +0.1 to +0.24.)
+    CHECK(poor.ypa() > good.ypa() + 0.05);
 }
 
 TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing line gets beaten; freelancers open the zones")

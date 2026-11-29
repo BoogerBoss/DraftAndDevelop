@@ -305,3 +305,33 @@ TEST_CASE("the back's swing is caught behind the line")
     CHECK(behind > to_back / 2);
     CHECK(caught > to_back * 6 / 10);
 }
+
+TEST_CASE("the drop: the AI QB stops on his depth, not past it")
+{
+    // Rulebook 12 "Stopping on the spot": he brakes in time to plant at the drop's depth (7-on-7: no rush to push him).
+    int checked[3] = {0, 0, 0};
+    double sum[3] = {0, 0, 0};
+    for (int play = 0; play < 13; ++play)
+        for (int i = 0; i < 6; ++i) {
+            PassSetup s = uc_setup(play, false, 7700 + std::uint64_t(play) * 31 + std::uint64_t(i));
+            s.full_line = false;
+            PassPlay p(s);
+            const PassConcept& c = p.pass_concept();
+            if (c.fake > 0 || c.set_time > 0 || p.setup().run >= 0) continue;
+            const Scalar depth = yards(drop_depth(c.drop) + drop_carry(c.drop));
+            Scalar deepest = 0;
+            while (p.phase() == PlayPhase::Dropback && !p.throwing() && p.world().time() < Scalar(4)) {
+                p.step();
+                deepest = max(deepest, -p.world().body(p.qb()).pos.x);
+            }
+            if (p.world().time() < Scalar(2)) continue; // out before he could have got there
+            CAPTURE(play);
+            CHECK(deepest < depth + Scalar(0.3));
+            CHECK(deepest > depth - Scalar(0.3));
+            ++checked[int(c.drop)];
+            sum[int(c.drop)] += double(deepest - depth);
+        }
+    MESSAGE("drops checked: quick " << checked[0] << ", rhythm " << checked[1] << ", deep " << checked[2]);
+    for (int d = 0; d < 3; ++d) MESSAGE("drop " << d << ": deepest past the spot " << (checked[d] ? sum[d] / checked[d] : 0.0) << " m");
+    CHECK(checked[1] + checked[2] > 10);
+}

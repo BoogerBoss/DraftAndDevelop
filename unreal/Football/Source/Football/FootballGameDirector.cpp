@@ -257,6 +257,7 @@ void AFootballGameDirector::ShowPlay()
 	Curr = Capture();
 	Prev = Curr;
 	Accumulator = 0.0;
+	QbAnim.Reset();
 }
 
 void AFootballGameDirector::PullLog(int32 UpTo)
@@ -492,6 +493,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(W, Visuals, NumBodies, Kick ? Kick->contact() : Play->contact(), bLooked ? &LookAhead.Down() : nullptr, SimSpeed); // animation step 3: who knocked a man down
+	if (!Kick && Stage == EStage::Live && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds * SimSpeed); // the QB's drop and throw
 	for (const fsim::Link& L : W.links())
 	{
 		if (L.a < NumBodies && L.b < NumBodies)
@@ -524,14 +526,17 @@ void AFootballGameDirector::PlaceBall(float Alpha)
 	if (Curr.Holder >= 0 && (Curr.BallState == fsim::BallState::Held || Coast.Moving(Curr.Holder)))
 	{
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
-		BallMesh->SetWorldLocationAndRotation(V->GetHandLocation() + V->GetActorForwardVector() * 8.f, V->GetActorRotation());
+		const FVector At = V->GetHandLocation() + V->GetActorForwardVector() * 8.f;
+		BallHandOff.Held(At);
+		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
 	}
 	else
 	{
 		const FVector Pos = FMath::Lerp(Prev.Ball, Curr.Ball, Alpha);
 		const FVector Vel = Curr.BallVelocity;
-		const FRotator Rot = Curr.BallState == fsim::BallState::InFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
-		BallMesh->SetWorldLocationAndRotation(Pos + FVector(0, 0, 9.f), Rot);
+		const bool bFlight = Curr.BallState == fsim::BallState::InFlight;
+		const FRotator Rot = bFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
+		BallMesh->SetWorldLocationAndRotation(BallHandOff.Free(Pos + FVector(0, 0, 9.f), bFlight, GetWorld()->GetDeltaSeconds() * SimSpeed), Rot);
 	}
 }
 

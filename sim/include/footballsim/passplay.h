@@ -350,6 +350,7 @@ Scalar drop_set_time(Drop d);  // s, from the gun
 // is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.15 = 1.70).
 Scalar drop_set_time_uc(Drop d);  // s
 Scalar drop_depth(Drop d);     // yards behind the line
+Scalar drop_carry(Drop d);     // yards past drop_depth the AI QB actually sets (rulebook 12, "Stopping on the spot")
 // The pocket's floor (pass timing rework, yd): sliding away from a rusher or stepping up never takes him
 // shallower than kPocketFloor, and his hitches on later reads not shallower than kHitchFloor. (At 4 and
 // 5.5 he climbed into the tackles: half the interior pressures came with him inside 5.5 yd.)
@@ -572,6 +573,7 @@ struct PassReport {
     Scalar time_to_throw = -1;     // s
     Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
     bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies
+    Scalar miss = 0;               // how far the throw was aimed off the spot he meant (m; placement error)
     int busts = 0;                 // #89 G: assignments busted this play (a route cut short, a fit out of its gap, contain
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
@@ -858,6 +860,10 @@ public:
     Vec3 ball_target() const { return ball_target_; }
     Vec2 intended() const { return intended_; } // where the QB meant to put it (before placement error)
     bool throwing() const { return release_ticks_ > 0; } // in the throwing motion
+    // For the game's QB animation (read only): ticks until the ball leaves his hand (0: not throwing), and whether
+    // this snap is from under centre (his 3 / 5 / 7-step drop) rather than the gun.
+    int release_ticks() const { return release_ticks_; }
+    bool under_center() const { return uc_; }
     // What the QB sees of receiver i right now (calibration and AI): out of his break yet,
     // the window he'll have when the ball arrives (m), and how far the throw would be (m).
     bool ready(int i) const { return route_ready(i); }
@@ -924,6 +930,7 @@ private:
 
     Input qb_ai();
     Input pocket_move(Scalar depth_yards);
+    bool dropped_ = false; // the AI QB has reached his drop's spot (pocket_move brakes into it the first time)
     // The read engine (qbread.cpp).
     Input read_qb_ai();
     void presnap_read();
