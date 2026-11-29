@@ -1154,7 +1154,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Dice-only line play (HANDOFF decision 25) is deferred. Revisit after the #34 fix pass and with C9: measure
     history generation on a typical 8-core PC, rerun the full-vs-fast check, and build dice-only line play only if
     setup is too slow.
-47. **Situational football and trick plays:** goal-line and short-yardage packages, jet sweeps, reverses and the
+47. ~~**Situational football and trick plays:**~~ **Done: approved 2026-11-29** (proposals/47-situational-football.md):
+    short-yardage and goal-line packages both sides (jumbo included); coverage mixes by package; small ball and
+    match-big leans read the split Run ↔ pass tendencies; trick plays (jet sweep, reverse, end-around, halfback and
+    receiver pass, flea flicker, QB throwback) by the Gadget role and the Trick plays tendency, losing effect once
+    shown, no install; pre-snap motion (jet, orbit, shifts; defenders adjust, can misalign); a build list for the sim.
+    Original: goal-line and short-yardage packages, jet sweeps, reverses and the
     gadget role, coverage calls that depend on the package, a coordinator's small-ball / big-on-big dial; when
     coordinators use each (04 game plans). The sim lists them as not built (rulebook §27 and §30).
 48. **Special teams units:** coverage and return units, who plays on them (backups, special-teams aces), how much
@@ -1477,7 +1482,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 95. **Coach tendencies** (was "Coaching style slider"; Rob 2026-11-24, from #13; **approved 2026-11-26**,
     proposals/95-coaching-style.md, combined with the coach tendencies #4 deferred).
     - **Six coach tendencies, 1–20 like players':** **Aggression** and **Patience** (the players' own tendencies; patience
-      also sets how quickly he changes a failing game plan) · **Run ↔ pass** · **Tempo** · **Trick plays** (read once
+      also sets how quickly he changes a failing game plan) · **Run ↔ pass** (split 2026-11-29, #47: **Offence run ↔ pass**, run first ↔ pass first; **Defence
+      run ↔ pass**, built to stop the run ↔ built to stop the pass; a coach can lean run on one and pass on the other) ·
+      **Tempo** · **Trick plays** (read once
       #47 adds them) · **Coaching style** (Player's coach ↔ Taskmaster). They replace the Aggressive, Conservative,
       Taskmaster and Player's coach traits.
     - Seeded from personality and scheme as odds; drift ±1 a season at most. Players drift toward their coach's value
