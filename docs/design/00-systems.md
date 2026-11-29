@@ -1162,7 +1162,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Original: goal-line and short-yardage packages, jet sweeps, reverses and the
     gadget role, coverage calls that depend on the package, a coordinator's small-ball / big-on-big dial; when
     coordinators use each (04 game plans). The sim lists them as not built (rulebook §27 and §30).
-48. **Special teams units:** coverage and return units, who plays on them (backups, special-teams aces), how much
+48. ~~**Special teams units:**~~ **Done: approved 2026-11-29** (proposals/48-special-teams-units.md): five units on
+    the depth chart (you or the special teams coordinator, delegated by default); graded roles Gunner, Returner,
+    Coverage, Return blocker, Vise, Personal protector; a core and aces valued by #9 with a Special teams ace role term;
+    a starters-on-units setting; special-teams play-calling as a third duty (returns, punt safe or block, kickoffs);
+    the head coach's gambles (real fake plays, onside kicks); #34 extended to units; a special-teams all-league spot.
+    Original: coverage and return units, who plays on them (backups, special-teams aces), how much
     they matter, and how the depth chart and practice cover them. #34 tests only K, P, LS and the returner.
 49. **Budget and club finance** (Rob 2026-11-20; **widened 2026-11-26** to all the club's money except player
     contracts, which stay in #40): go over the whole budget model in one pass: the areas
