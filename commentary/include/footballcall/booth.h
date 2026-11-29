@@ -30,7 +30,20 @@ struct BoothInfo {
     std::function<std::string(int team, int person)> full_name, last_name;
     int quarters = 4;
     double quarter_seconds = 900;
+    // Who a person is (#110 C3/C8; management fills these, all optional). Background facts the booth may use:
+    // rookie, years_pro, draft_round (0 undrafted), pro_bowls, contract_year, revenge (he played for the other team in
+    // the last three seasons), career_td / career_pass_td (before this game, -1 unknown), and reputation from his
+    // visible play (#74 style stats): rep_deep_thrower, rep_scrambler, rep_ball_hawk. Tokens: college, hometown,
+    // draft_words ("a third-round pick", "undrafted"). Never ratings, potential or hidden traits.
+    std::function<void(int team, int person, Facts& facts, Tokens& tokens)> background;
+    // Season memory (#110 C8): has the booth told this story (topic) about him this season? / it just did.
+    std::function<bool(int team, int person, const std::string& topic)> said_this_season;
+    std::function<void(int team, int person, const std::string& topic)> mark_said;
 };
+
+// Made-up names for games with no roster behind them (tuning, the 3D game before management feeds it): each
+// (team, person) its own surname. Fills info.full_name / last_name.
+void placeholder_names(BoothInfo& info);
 
 // The situation after a record (from the next record, or the game's final state).
 struct After {
@@ -112,6 +125,16 @@ private:
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);
+    struct Background {
+        Facts facts;
+        Tokens tokens;
+    };
+    const Background& background(int team, int p);
+    void role_background(Facts& f, const char* role, int team, int p);
+    std::map<std::pair<int, int>, Background> backgrounds_;
+    std::set<std::pair<int, int>> introduced_; // players the background angle has introduced this game
+    std::set<std::pair<int, int>> revenge_said_, rep_said_;
+    std::map<std::pair<int, int>, int> game_td_; // touchdowns this game, by (team, person)
     std::string position_name(int p) const;
     void base_situation(Facts& f, const fsim::PlayRecord& rec) const;
     void add_angles(Facts& f) const;

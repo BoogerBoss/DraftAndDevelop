@@ -47,7 +47,7 @@ const std::vector<std::string> kSnapFacts = {
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
     "wp_after", "wp_swing", "wp_swing_abs", "lead_change", "lead_taken", "tied_now", "margin_after", "next_down",
-    "next_distance", "possession_change", "points", "angle_top"};
+    "next_distance", "possession_change", "points", "angle_top", "rep_kind"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
     "coverer", "misser", "gain", "hedge", "air", "route", "zone", "side", "spot", "spot_end", "down_distance",
@@ -115,14 +115,33 @@ std::string over_words(int yards)
 
 // Each storyline's team and the other team: {lead_change_team}, {lead_change_other} ... (each needs its own angle).
 const std::vector<std::string> kAngleNames = {"lead_change", "tied", "comeback", "big_swing", "big_day", "qb_hot", "qb_cold", "drops",
-                                              "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out"};
+                                              "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out", "rookie_first",
+                                              "revenge", "contract_year", "reputation", "background"};
+// A person's background (BoothInfo::background), per role on the snap: carrier_rookie, catcher_college ...
+const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor"};
+const std::vector<std::string> kBgFacts = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
+                                           "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk", "known"};
+const std::vector<std::string> kBgTokens = {"college", "hometown", "draft_words"};
 EventDef with_angle_teams(EventDef e)
 {
     for (const std::string& a : kAngleNames) {
         e.tokens.push_back(a + "_team");
         e.tokens.push_back(a + "_other");
+        e.tokens.push_back(a + "_player");
         e.needs.push_back({a + "_team", "angle_" + a, 1, kAny});
         e.needs.push_back({a + "_other", "angle_" + a, 1, kAny});
+        e.needs.push_back({a + "_player", "angle_" + a, 1, kAny});
+    }
+    e.tokens.push_back("background_line");
+    e.needs.push_back({"background_line", "angle_background", 1, kAny});
+    // Background per role: facts carrier_rookie ...; tokens {carrier_college} ... (the role's person must be known
+    // and his background loaded: <role>_known = 1).
+    for (const std::string& r : kRoles) {
+        for (const std::string& f : kBgFacts) e.facts.push_back(r + "_" + f);
+        for (const std::string& t : kBgTokens) {
+            e.tokens.push_back(r + "_" + t);
+            e.needs.push_back({r + "_" + t, r + "_known", 1, 1});
+        }
     }
     return e;
 }
@@ -160,6 +179,27 @@ std::string Booth::person(int team, int p, bool full)
     const std::string name = full ? (info_.full_name ? info_.full_name(team, p) : std::string())
                                   : (info_.last_name ? info_.last_name(team, p) : std::string());
     return name.empty() ? position_name(p) : name;
+}
+
+const Booth::Background& Booth::background(int team, int p)
+{
+    const auto key = std::make_pair(team, p);
+    auto it = backgrounds_.find(key);
+    if (it != backgrounds_.end()) return it->second;
+    Background b;
+    if (info_.background) {
+        info_.background(team, p, b.facts, b.tokens);
+        b.facts["known"] = 1;
+    }
+    return backgrounds_.emplace(key, std::move(b)).first->second;
+}
+
+void Booth::role_background(Facts& f, const char* role, int team, int p)
+{
+    if (p == -1) return;
+    const Background& b = background(team, p);
+    for (const auto& [k, v] : b.facts) f[std::string(role) + "_" + k] = v;
+    for (const auto& [k, v] : b.tokens) tok_[std::string(role) + "_" + k] = v;
 }
 
 std::string Booth::token(const std::string& name)
@@ -538,6 +578,15 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         tok_["lead_score"] = score_words(after.score[0], after.score[1]);
     }
 
+    // Who's involved: their background (management), per role.
+    role_background(f, "qb", o, fsim::kPersonQB);
+    if (rec.carrier >= 0) role_background(f, "carrier", o, rec.carrier);
+    if (rec.completed && rec.target >= 0) role_background(f, "catcher", o, rec.target);
+    if (rec.target >= 0) role_background(f, "target", o, rec.intended >= 0 ? rec.intended : rec.target);
+    if (rec.tackler >= 0) role_background(f, "tackler", df, rec.tackler);
+    if (rec.sacker >= 0) role_background(f, "sacker", df, rec.sacker);
+    if (rec.interceptor >= 0) role_background(f, "interceptor", df, rec.interceptor);
+
     // The game's memory and this play's angles.
     update_angles(rec, after, f);
     add_angles(f);
@@ -656,6 +705,69 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
     } else if (f.at("wp_swing_abs") >= 0.15) {
         angles_.push_back({"big_swing", 6, f.at("wp_swing") > 0 ? o : df, -1, {}, {{"angle_big_swing", 6}}});
     }
+    // Who he is (management's background): a rookie's first touchdown, a revenge game, a contract year, his
+    // reputation showing, or an introduction the first time he makes a play. Season memory keeps them from
+    // repeating every week.
+    {
+        auto said = [&](int t, int p, const char* topic) { return info_.said_this_season && info_.said_this_season(t, p, topic); };
+        auto mark = [&](int t, int p, const char* topic) {
+            if (info_.mark_said) info_.mark_said(t, p, topic);
+        };
+        const bool notable = rec.touchdown || f.at("big_play") > 0 || rec.kind == PlayKind::Sack || rec.interceptor >= 0;
+        // The playmaker: the scorer or the man with the ball; on defence the sacker or the interceptor.
+        int pt = -1, pp = -1;
+        if (rec.interceptor >= 0) pt = df, pp = rec.interceptor;
+        else if (rec.kind == PlayKind::Sack && rec.sacker >= 0) pt = df, pp = rec.sacker;
+        else if (rec.completed && rec.target >= 0) pt = o, pp = rec.target;
+        else if (rec.carrier >= 0) pt = o, pp = rec.carrier;
+        if (pp >= 0 && rec.touchdown && rec.counted) ++game_td_[{pt, pp}];
+        if (pp >= 0 && notable) {
+            const Background& b = background(pt, pp);
+            auto bf = [&](const char* k) {
+                const auto it = b.facts.find(k);
+                return it == b.facts.end() ? 0.0 : it->second;
+            };
+            const auto who = std::make_pair(pt, pp);
+            if (bf("known") > 0) {
+                if (rec.touchdown && bf("rookie") > 0 && bf("career_td") == 0 && game_td_[who] == 1 && !said(pt, pp, "first_td")) {
+                    angles_.push_back({"rookie_first", 6, pt, pp, {}, {{"angle_rookie_first", 6}}});
+                    mark(pt, pp, "first_td");
+                }
+                if (bf("revenge") > 0 && !revenge_said_.count(who)) {
+                    angles_.push_back({"revenge", 5, pt, pp, {}, {{"angle_revenge", 5}}});
+                    revenge_said_.insert(who);
+                }
+                if (bf("contract_year") > 0 && (rec.touchdown || f.at("big_play") > 0) && !said(pt, pp, "contract_year")) {
+                    angles_.push_back({"contract_year", 3, pt, pp, {}, {{"angle_contract_year", 3}}});
+                    mark(pt, pp, "contract_year");
+                }
+                int rep = 0;
+                if (pp == fsim::kPersonQB && bf("rep_deep_thrower") > 0 && rec.completed && rec.air_yards >= 200) rep = 1;
+                if (pp == fsim::kPersonQB && bf("rep_scrambler") > 0 && rec.kind == PlayKind::Scramble && f.at("gain") >= 8) rep = 2;
+                if (rec.interceptor >= 0 && bf("rep_ball_hawk") > 0) rep = 3;
+                if (rep > 0 && !rep_said_.count(who)) {
+                    angles_.push_back({"reputation", 4, pt, pp, {}, {{"angle_reputation", 4}, {"rep_kind", double(rep)}}});
+                    rep_said_.insert(who);
+                }
+                if (!introduced_.count(who) && !said(pt, pp, "background")) {
+                    const auto tk = [&](const char* k) {
+                        const auto it = b.tokens.find(k);
+                        return it == b.tokens.end() ? std::string() : it->second;
+                    };
+                    std::string line;
+                    const std::string college = tk("college"), draft = tk("draft_words");
+                    if (bf("rookie") > 0) line = "a rookie" + (college.empty() ? std::string() : " out of " + college);
+                    else if (!draft.empty()) line = draft + (college.empty() ? std::string() : " out of " + college);
+                    else if (!college.empty()) line = "out of " + college;
+                    if (!line.empty()) {
+                        angles_.push_back({"background", 2, pt, pp, {{"background_line", line}}, {{"angle_background", 2}}});
+                        introduced_.insert(who);
+                        mark(pt, pp, "background");
+                    }
+                }
+            }
+        }
+    }
     // The top angle's people and teams are the angle tokens.
     const Angle* top = nullptr;
     for (const Angle& a : angles_)
@@ -664,6 +776,7 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
     for (const Angle& a : angles_) {
         tok_[a.name + "_team"] = info_.team[std::size_t(a.team)];
         tok_[a.name + "_other"] = info_.team[std::size_t(1 - a.team)];
+        if (a.person >= 0) tok_person_[a.name + "_player"] = {a.team, a.person};
         if (a.name == "big_day" && a.person >= 0) tok_person_["star"] = {a.team, a.person};
         for (const auto& [k, v] : a.tokens) tok_[k] = v;
     }

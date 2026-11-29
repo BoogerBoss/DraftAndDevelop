@@ -101,6 +101,22 @@ tied_now, margin_abs, playoff, overtime, late_close, blowout, points_total, has_
 has_rec_leader. Tokens: `{home} {away} {home_city} {away_city} {pbp} {analyst} {leader} {trailer} {lead_score}
 {quarter} {pass_leader} {pass_line} {rush_leader} {rush_line} {rec_leader} {rec_line} {key_play}`.
 
+## People (management's background; #110 C3/C8)
+In a managed game (management fills `BoothInfo::background`; tuning games have none) each person on a snap carries
+his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`, `sacker`, `interceptor`):
+facts `<role>_known` (1 when there is any), `<role>_rookie`, `_years_pro`, `_draft_round` (0 undrafted),
+`_pro_bowls`, `_contract_year`, `_revenge` (he played for the other team in the last three seasons), `_career_td`,
+`_career_pass_td` (before this game; -1 unknown), `_rep_deep_thrower`, `_rep_scrambler`, `_rep_ball_hawk` (his
+reputation from visible play, #74 style stats); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`
+("a third-round pick", "undrafted"), each needing `<role>_known: 1`. Never a rating, potential or hidden trait.
+
+Storylines from them (event `Angle`): `angle_rookie_first` (a rookie's first career touchdown; once a season),
+`angle_revenge` (a big play against his old team; once a game), `angle_contract_year` (a big play in his contract
+year; once a season), `angle_reputation` with `rep_kind` 1 deep thrower / 2 scrambler / 3 ball hawk (once a game),
+`angle_background` (his first notable play: `{background_line}`, "a third-round pick out of Ohio Central"; once a
+season). Each angle has tokens `{<angle>_player}`, `{<angle>_team}` and `{<angle>_other}` (for revenge, `_other` is
+his old team). "Once a season" is the season memory management keeps (`World::boothSaid`).
+
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 

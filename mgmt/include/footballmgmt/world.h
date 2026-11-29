@@ -964,6 +964,7 @@ public:
     std::vector<PowerWeek> powerRankings; // AV8
     Json reasonData;                      // AV8: data/ai/reasons.json
     Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h)
+    std::map<std::string, int> boothSaid; // #110 C8: the commentary booth's season memory, "player|topic" -> the season it was said
     std::map<std::string, int> lastMajorDay;
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood

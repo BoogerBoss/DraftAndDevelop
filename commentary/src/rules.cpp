@@ -5,11 +5,11 @@
 #include <limits>
 #include <sstream>
 
-#include <nlohmann/json.hpp>
+#include "footballcall/json.h"
 
 namespace fcall {
 
-using Json = nlohmann::json;
+using Json = JsonValue;
 
 bool Condition::holds(const Facts& f) const
 {
@@ -24,21 +24,21 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 bool read_range(const Json& v, double& lo, double& hi)
 {
     if (v.is_boolean()) {
-        lo = hi = v.get<bool>() ? 1 : 0;
+        lo = hi = v.as_bool() ? 1 : 0;
         return true;
     }
     if (v.is_number()) {
-        lo = hi = v.get<double>();
+        lo = hi = v.as_number();
         return true;
     }
-    if (v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number()) {
-        lo = v[0].get<double>();
-        hi = v[1].get<double>();
+    if (v.is_array() && v.size() == 2 && v.at(0).is_number() && v.at(1).is_number()) {
+        lo = v.at(0).as_number();
+        hi = v.at(1).as_number();
         return lo <= hi;
     }
     if (v.is_object()) {
-        lo = v.contains("min") ? v["min"].get<double>() : -kInf;
-        hi = v.contains("max") ? v["max"].get<double>() : kInf;
+        lo = v["min"].is_number() ? v["min"].as_number() : -kInf;
+        hi = v["max"].is_number() ? v["max"].as_number() : kInf;
         return (v.contains("min") || v.contains("max")) && lo <= hi;
     }
     return false;
@@ -65,12 +65,14 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         errors_.push_back(file + ": not valid JSON: " + e.what());
         return 0;
     }
-    if (!j.contains("rules") || !j["rules"].is_array()) {
+    if (!j["rules"].is_array()) {
         errors_.push_back(file + ": needs a \"rules\" list");
         return 0;
     }
     int n = 0;
-    for (const Json& r : j["rules"]) {
+    const Json& list = j["rules"];
+    for (std::size_t ri = 0; ri < list.size(); ++ri) {
+        const Json& r = list.at(ri);
         Rule rule;
         rule.file = file;
         rule.id = r.value("id", "");
@@ -85,16 +87,18 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         else if (sp == "analyst") rule.speaker = Speaker::Analyst;
         else errors_.push_back(where + ": speaker must be pbp or analyst");
         rule.slot = r.value("slot", "");
-        if (r.contains("when")) {
-            for (auto it = r["when"].begin(); it != r["when"].end(); ++it) {
-                Condition c;
-                c.key = it.key();
-                if (!read_range(it.value(), c.lo, c.hi)) errors_.push_back(where + ": condition " + c.key + " must be a number, true/false, [lo, hi] or {min, max}");
-                rule.when.push_back(c);
-            }
+        for (const auto& [key, val] : r["when"].items()) {
+            Condition c;
+            c.key = key;
+            if (!read_range(val, c.lo, c.hi)) errors_.push_back(where + ": condition " + c.key + " must be a number, true/false, [lo, hi] or {min, max}");
+            rule.when.push_back(c);
         }
         Response& resp = rule.response;
-        if (r.contains("lines")) resp.lines = r["lines"].get<std::vector<std::string>>();
+        const Json& lines = r["lines"];
+        for (std::size_t k = 0; k < lines.size(); ++k) {
+            if (lines.at(k).is_string()) resp.lines.push_back(lines.at(k).as_string());
+            else errors_.push_back(where + ": every line must be a string");
+        }
         resp.chance = r.value("chance", 100);
         resp.once_per_game = r.value("once_per_game", false);
         resp.max_per_game = r.value("max_per_game", 0);
@@ -102,22 +106,20 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         resp.cooldown = r.value("cooldown", 0);
         resp.priority = r.value("priority", 0);
         resp.then = r.value("then", "");
-        if (r.contains("set")) {
-            for (auto it = r["set"].begin(); it != r["set"].end(); ++it) {
-                Response::Set s;
-                s.key = it.key();
-                if (it.value().is_array() && it.value().size() == 2) {
-                    s.value = it.value()[0].get<double>();
-                    s.expire = it.value()[1].get<int>();
-                } else if (it.value().is_number()) {
-                    s.value = it.value().get<double>();
-                } else if (it.value().is_boolean()) {
-                    s.value = it.value().get<bool>() ? 1 : 0;
-                } else {
-                    errors_.push_back(where + ": set " + s.key + " must be a value or [value, snaps]");
-                }
-                resp.set.push_back(s);
+        for (const auto& [key, val] : r["set"].items()) {
+            Response::Set st;
+            st.key = key;
+            if (val.is_array() && val.size() == 2 && val.at(0).is_number() && val.at(1).is_number()) {
+                st.value = val.at(0).as_number();
+                st.expire = static_cast<int>(val.at(1).as_number());
+            } else if (val.is_number()) {
+                st.value = val.as_number();
+            } else if (val.is_boolean()) {
+                st.value = val.as_bool() ? 1 : 0;
+            } else {
+                errors_.push_back(where + ": set " + st.key + " must be a value or [value, snaps]");
             }
+            resp.set.push_back(st);
         }
         rules_.push_back(std::move(rule));
         ++n;

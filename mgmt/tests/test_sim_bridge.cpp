@@ -164,3 +164,42 @@ TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every b
     SimEngine::uninstall(L.w);
     CHECK(!L.w.gameEngine);
 }
+
+// #110 C8: the commentary booth's feed - real names, public background, season memory.
+#include "footballcall/broadcast.h"
+#include "footballmgmt/booth_feed.h"
+
+TEST_CASE("booth feed: real names and public background; the booth says them; season memory")
+{
+    Lab L;
+    const std::string home = L.w.L.teams[0].id, away = L.w.L.teams[1].id;
+    const SimMatch m = prepare_sim_match(L.w, req(L.w, home, away, 31), false);
+    fcall::BoothInfo info = booth_info(L.w, m);
+    CHECK(info.team[0] == L.w.L.team(home).name);
+    const Player* qb = L.w.player(m.lineups[0][fsim::kPersonQB]);
+    REQUIRE(qb != nullptr);
+    CHECK(info.full_name(0, fsim::kPersonQB) == qb->name());
+    CHECK(info.last_name(0, fsim::kPersonQB) == qb->last);
+    fcall::Facts f;
+    fcall::Tokens t;
+    info.background(0, fsim::kPersonQB, f, t);
+    CHECK(f["rookie"] == (qb->yearsPro == 0 ? 1 : 0));
+    CHECK(f["years_pro"] == qb->yearsPro);
+    CHECK(f["career_td"] == -1); // no engine: unknown
+    if (!qb->college.empty()) CHECK(t["college"] == qb->college);
+    // Nothing hidden: no rating, potential or personality crosses (only these keys).
+    const std::set<std::string> allowed = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
+                                           "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk"};
+    for (const auto& [k, v] : f) CHECK_MESSAGE(allowed.count(k) == 1, k);
+    // Season memory lives in the World.
+    CHECK_FALSE(info.said_this_season(0, fsim::kPersonQB, "background"));
+    info.mark_said(0, fsim::kPersonQB, "background");
+    CHECK(info.said_this_season(0, fsim::kPersonQB, "background"));
+    // A called game names real players.
+    const fcall::RuleSet rules = fcall::load_rules();
+    REQUIRE(rules.errors().empty());
+    const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, booth_info(L.w, m));
+    bool named = false;
+    for (const fcall::Line& l : b.booth->lines()) named = named || l.text.find(qb->last) != std::string::npos;
+    CHECK(named);
+}
