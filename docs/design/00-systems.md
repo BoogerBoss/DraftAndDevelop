@@ -1341,7 +1341,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     #62's trade pass). Check they agree with each other (a prospect and a pro of the same projected value price alike),
     with the market, and with sourced real-league patterns; tune in soak.
 
-70. **Labels and names: full review** (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
+70. **Labels and names: full review** (**parked 2026-11-29**, Rob: overlaps #37 and #108) (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
     from the numbers, never set; no word clashes; one tone): player personality archetypes (02 P8's list), coach
     personality labels, GM labels and theme words (#44), team identities, agent words (#42), front-office tags, ladders
     from #24, and **style labels for every position** (#74: read from tendencies only; Rob 2026-11-22 wants more
@@ -1474,7 +1474,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     the 3d session** with a wiring plan for Rob to approve; it replaces #87's piecemeal sim request. Already decided
     to carry in: hustle is moved by buy-in only (not mood); the goes-for-sack tendency's high end reads **"Hunts sacks"** ("freelancing" is buy-in's); morale's level effects (+1 … −10 key technical); chemistry's teamwork
     ratings. Tendencies stay separate (#74) but the review notes which ratings decide whether each tendency works.
-90. **Momentum** (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
+90. ~~**Momentum**~~ **Done: approved 2026-11-29** (proposals/90-momentum.md): a meter per game with levels −5 to +5
+    (hard to reach and hold at the extremes; a long drive reaches high level 2), moved by in-game events (no strings;
+    the defence +1 for each failed play; leader-made plays up to ×1.2; close and late counts more); ±1 to ±5 on a set
+    list of mental, hidden and technical ratings; leadership, resilience and consistency resist it (clutch out); the
+    home crowd scales it; no flat home bonus or away penalty (travel stays #32's fatigue); a timeout takes one level
+    off 3–5. Original (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
     scores) that lift or sink a side for a stretch; **leadership** dampens a bad swing and amplifies a good one. Odds
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
     **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
