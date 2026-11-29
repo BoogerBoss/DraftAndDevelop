@@ -1357,7 +1357,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 75. ~~**Tendencies for every position in the sim**~~ **Merged into #74** (Rob 2026-11-21): one model for all 15
     tendencies, so positions don't build in different directions.
 
-76. **Draft grades and hindsight** (Rob 2026-11-22, from #72): media, fans and your staff grade each team's draft on
+76. ~~**Draft grades and hindsight**~~ **Done: approved 2026-11-29** (proposals/76-draft-grades.md): draft-night
+    grades by staff, media and fans (instant on each pick's card; your staff's preview before you confirm); a slot curve
+    (fixed, then learned); a 3-year grade that locks plus a running career grade; class grades; undrafted steals; the
+    redraft; the media's track record, your scouts' hindsight report (exposing biases) and your board vs the consensus;
+    a Drafts section on the GM Deals tab. Original (Rob 2026-11-22, from #72): media, fans and your staff grade each team's draft on
     draft night; each pick re-graded after three seasons by what he became against his slot (#72's measured value);
     feeds GM deal records (#72's Deals tab), the job market (#16) and #69's valuation review.
 
@@ -1518,6 +1522,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      before it's written.
 109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
      and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
+111. **Scouting staff review** (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
+     hiring. Scope to be set with Rob before it's written.
 110. **Play events, play descriptions and the call** (Rob 2026-11-29, from the commentary feasibility note,
      docs/research/commentary-feasibility.md): the sim records each snap's moments (snap, throw, catch, tackle, flag...)
      and what kind of play it was (route, throw type, catch zone, run hole); a commentary library outside the sim turns
