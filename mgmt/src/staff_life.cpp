@@ -2,6 +2,7 @@
 // staff come from (inflow, retired players: M0), and the carousel (firings, expiring deals, hiring, permission,
 // staff-hire picks). Data: data/staff/career.json. See staff_career.h.
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/seat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -161,7 +162,13 @@ std::vector<Staff*> candidates(World& w, const std::string& team, const std::str
             else {
                 if (!open) continue;
                 if (today && !team_season_over(w, c.teamId)) continue;
-                if (!promo) {
+                if (!promo && !w.userTeam.empty() && c.teamId == w.userTeam) { // #16 R9: yours: you may refuse a sideways move
+                    if (interviews_refused(w, c.id)) {
+                        const std::string key = "refused|" + c.id + "|" + std::to_string(season_now(w));
+                        if (w.staffTried.insert(key).second) tie_reason(w, c.id, "you", "permission_refused", -8.0, "Refused permission to interview with " + team, {}, 1.0);
+                        continue;
+                    }
+                } else if (!promo) {
                     Rng r(w.seed ^ Rng::hash("staff-permission/" + c.teamId + "/" + c.id + "/" + std::to_string(season_now(w))), 71);
                     if (!r.chance(jv(CR(w).at("carousel"), "permission", 0.5))) {
                     // his club refused a lateral move (S2: career): once a season
@@ -196,6 +203,17 @@ bool accepts(World& w, const std::string& team, const Staff& c, const std::strin
     const auto& recs = w.season.standings.teams;
     for (const auto& t : recs)
         if (t.teamId == team && t.pct() >= 0.6) p += jv(A, "winningBonus", 0.1);
+    // #16 R9: passed over twice running, he's likelier to go; an AI club may counter for its man
+    if (!c.teamId.empty() && !is_promotion(w, c.role, role)) {
+        const Json& Am = w.dir.cached("owner/career.json").at("ambition");
+        if (c.passedOverRuns >= 2) p *= Am.value("passedOverTwice", 1.5);
+        if (c.teamId != w.userTeam) {
+            const std::string gm = gm_of(w, c.teamId);
+            const double spend = w.gmPhilosophy.count(gm) && w.gmPhilosophy.at(gm).scale.count("spending") ? w.gmPhilosophy.at(gm).scale.at("spending") / 10.0 : 1.0;
+            Rng rc(w.seed ^ Rng::hash("staff-counter/" + c.id + "/" + team + "/" + std::to_string(w.today)), 79);
+            if (rc.chance(std::clamp(Am.value("aiCounter", 0.3) * spend, 0.0, 0.9))) p *= 0.5;
+        }
+    }
     Rng r(w.seed ^ Rng::hash("staff-accept/" + team + "/" + role + "/" + c.id + "/" + std::to_string(w.today)), 73);
     return r.chance(std::clamp(p, 0.0, 1.0));
 }
@@ -248,6 +266,7 @@ void join_now(World& w, Staff& c, const std::string& team, const std::string& ro
     if (!oldTeam.empty() && oldTeam != team && (role == "Head coach" || role == "General manager") && c.teamSince > 0 && season_now(w) - c.teamSince + 1 >= 3) {
         award_staff_hire_picks(w, oldTeam, c.name() + " left to be " + team + "'s " + role);
         count(w, "staffHirePicks");
+        seat_hire_pick(w, oldTeam); // #16: the resume's Hires line
     }
     if (!c.career.empty() && c.career.back().to == 0) c.career.back().to = season_now(w);
     // offsets on: his new pay reduces what his old club still owes him
@@ -298,8 +317,15 @@ void join_now(World& w, Staff& c, const std::string& team, const std::string& ro
     if (!outId.empty()) swap_places(w, cId, outId);
     const std::string oldSlot = outId.empty() ? cId : outId;
     after_change(w, team, role);
+    // #16: a GM seat's new holder (a term, the owner's fresh start, trees), or an interim; a head coach on the
+    // resume's Hires line; R9: the coaches this club interviewed and didn't hire were passed over
+    if (role == "General manager") seat_gm_joined(w, team, cId, outId, oldRole, why == "interim");
+    if (role == "Head coach") seat_hc_hired(w, team, cId);
+    staff_hired_after_interviews(w, team, role, cId);
     std::string repl;
-    if (!oldTeam.empty() && oldTeam != team) repl = fill_seat_now(w, oldTeam, oldRole, name + " left for " + team, true);
+    // a GM who left an AI club for another seat: an interim from the pool, and that club's search (#16 AI section)
+    const bool gmVacancy = oldRole == "General manager" && !oldTeam.empty() && oldTeam != team && oldTeam != w.userTeam;
+    if (!oldTeam.empty() && oldTeam != team) repl = fill_seat_now(w, oldTeam, oldRole, gmVacancy ? "interim" : name + " left for " + team, true);
     else if (oldTeam == team && oldRole != role) repl = fill_seat_now(w, team, oldRole, name + " was promoted", true);
     if (!repl.empty()) {
         swap_places(w, repl, oldSlot);
@@ -393,6 +419,9 @@ std::string fire_staff(World& w, const std::string& team, const std::string& sta
     if (!s || s->teamId != team) return "not on this staff";
     s->leaving = true;
     s->fired = true;
+    // #16 section 4: you told the owner you'd keep him: firing him in your first season costs standing
+    if (!w.userTeam.empty() && team == w.userTeam && s->role == "Head coach" && w.you.active && w.you.conditions.count("keep_him") && season_now(w) <= w.you.seatSince)
+        owner_culture(w, team, w.dir.cached("owner/career.json").at("conditions").value("keepHimCost", -6.0), "Fired the head coach you promised to keep");
     staff_coach_fired(w, team, *s); // S3: players who liked him hold it against you
     w.log_tx(team, "staff_fired", s->id, s->role + ": " + why);
     count(w, "fired");
@@ -468,6 +497,7 @@ void staff_black_monday(World& w)
     const Json& E = K.at("expiring");
     for (auto& s : w.st.staff) {
         if (s.teamId.empty() || s.leaving || s.contractEnd > season) continue;
+        if (s.role == "General manager" && s.teamId != w.userTeam) continue; // #16: the owner's review decides the seat's deal
         Rng r = rng_for(w, "expiring/" + s.id);
         const auto& v = fits[s.role];
         const double median = v.empty() ? 10.0 : v[v.size() / 2];
@@ -549,6 +579,8 @@ void staff_carousel_daily(World& w)
         std::vector<std::pair<int, std::string>> open;
         for (const auto& s : w.st.staff)
             if (s.teamId == team && s.leaving) {
+                if (s.role == "General manager" && team != w.userTeam) continue; // #16: the owner's search
+                if (keep_him_open(w, team, s.role)) continue;                   // #16 R9: your coach is deciding
                 const int pri = s.role == "Head coach" ? 0 : s.role == "General manager" ? 1 : rung(w, s.role) >= 3 ? 2 : 3;
                 open.push_back({pri, s.role});
             }
@@ -570,6 +602,12 @@ void staff_carousel_daily(World& w)
             if (campPassed) { fill_seat_now(w, team, role, "camp"); ++offers; continue; }
             const auto list = candidates(w, team, role, false);
             if (list.empty()) { fill_seat_now(w, team, role, "nobody else"); ++offers; continue; }
+            // #16 R9: a promotion seat interviews its top three (a leak, a hot candidate; the rest passed over)
+            if (role == "Head coach" || role == "Offensive coordinator" || role == "Defensive coordinator" || role == "Special teams coordinator") {
+                std::vector<std::string> top;
+                for (std::size_t k = 0; k < list.size() && k < 3; ++k) top.push_back(list[k]->id);
+                staff_interviewed(w, team, role, top);
+            }
             Staff* c = list.front();
             ++offers;
             const long long ask = ask_of(w, *c, role);
@@ -581,7 +619,9 @@ void staff_carousel_daily(World& w)
             if (!accepts(w, team, *c, role)) { w.staffTried.insert(team + "|" + role + "|" + c->id); continue; }
             const auto [lo, hi] = contract_years(w, role);
             Rng r = rng_for(w, "years/" + c->id);
-            hire_staff(w, team, c->id, role, ask, r.range(lo, hi));
+            const int yrs = r.range(lo, hi);
+            if (keep_him_first(w, *c, team, role, ask, yrs)) continue; // #16 R9: a Good tie: he comes to you first
+            hire_staff(w, team, c->id, role, ask, yrs);
         }
     }
 }
@@ -606,7 +646,8 @@ void staff_season_end(World& w)
     for (auto& s : w.st.staff) {
         if (s.teamId.empty() || !pct.count(s.teamId)) continue;
         double rec = -1;
-        if (s.role == "Head coach" || s.role == "General manager") rec = std::clamp(10.0 + 20.0 * (pct[s.teamId] - 0.5) + 1.5 * wins[s.teamId], 1.0, 20.0);
+        if (s.role == "General manager") continue; // #16: the seat's reputation reads his resume (seat_season_end)
+        if (s.role == "Head coach") rec = std::clamp(10.0 + 20.0 * (pct[s.teamId] - 0.5) + 1.5 * wins[s.teamId], 1.0, 20.0);
         else if (s.role == "Offensive coordinator") rec = 20.0 - 19.0 * (rank(pf, s.teamId, true) - 1) / (n - 1);
         else if (s.role == "Defensive coordinator") rec = 20.0 - 19.0 * (rank(pa, s.teamId, false) - 1) / (n - 1);
         if (rec >= 0) s.reputation = std::clamp(std::round(10.0 * (s.reputation + pace * (rec - s.reputation))) / 10.0, 1.0, 20.0);
@@ -688,7 +729,7 @@ void staff_new_league_year(World& w)
         if (s.teamId.empty()) s.unhiredSeasons++;
         // retirement
         const Json& R = L.at("retire");
-        if (s.age >= R.value("from", 58)) {
+        if (s.age >= R.value("from", 58) && !(s.role == "General manager" && !s.teamId.empty() && s.teamId != w.userTeam)) {
             double p = std::min(R.value("max", 0.6), R.value("base", 0.04) + R.value("perYear", 0.035) * (s.age - R.value("from", 58)));
             if (!s.teamId.empty() && coach_capacity(w, s) > 0 && coach_load(w, s) / coach_capacity(w, s) > 1.5) p *= R.value("burnout", 1.5);
             if (s.teamId.empty()) p *= R.value("poolMult", 1.5);
@@ -707,7 +748,11 @@ void staff_new_league_year(World& w)
     // retirements and exits: a man on a club leaves his seat to a replacement now (every club's season is over)
     std::vector<std::pair<std::string, std::string>> seats;
     for (auto& s : w.st.staff)
-        if (s.retiring && !s.teamId.empty()) { s.leaving = true; seats.push_back({s.teamId, s.role}); }
+        if (s.retiring && !s.teamId.empty()) {
+            s.leaving = true;
+            if (s.role == "General manager" && s.teamId != w.userTeam && seat_search_open(w, s.teamId)) continue; // #16: the search fills it
+            seats.push_back({s.teamId, s.role});
+        }
     for (const auto& [team, role] : seats) fill_seat_now(w, team, role, "a retirement");
     for (const auto& s : w.st.staff)
         if (s.retiring && s.teamId.empty()) gone.push_back(s.id);

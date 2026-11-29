@@ -1,4 +1,5 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/relations.h"
@@ -377,6 +378,7 @@ void rep_event(World& w, const std::string& team, const std::string& pattern, do
 {
     if (!w.teams.count(team)) return;
     w.teams[team].reputation.bySeason[w.year.season][pattern] += amount;
+    seat_rep_event(w, team, pattern, amount); // #16: your personal patterns follow you to a new club
 }
 
 void update_reputation_tags(World& w)

@@ -211,6 +211,7 @@ int main(int argc, char** argv)
         fmgmt::FranchiseRun run{o.config, o.seed, o.franchiseYears};
         if (o.franchiseYears > 0) {
             fr = std::make_unique<fmgmt::Franchise>(dir, fmgmt::LeagueGenOptions{o.config, o.seed});
+            fr->w().you.proxy = true; // #16 soak: a scripted you goes through the job market (never takes a seat)
             long long days = 0, bad = 0;
             std::vector<std::string> samples;
             auto check = [&](const fmgmt::World& w) {

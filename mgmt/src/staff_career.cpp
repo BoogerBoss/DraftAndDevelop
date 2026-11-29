@@ -284,6 +284,8 @@ double staff_payroll_m(const World& w, const std::string& team)
     double m = 0;
     for (const auto& s : w.st.staff)
         if (s.teamId == team && !business_role(w, s.role)) m += static_cast<double>(s.salary) / 1e6;
+    // #16 (Q3 as Rob changed it): your salary is paid from the club's staff budget (the front-office line)
+    if (w.you.active && w.you.team == team) m += static_cast<double>(w.you.salary) / 1e6;
     return m;
 }
 

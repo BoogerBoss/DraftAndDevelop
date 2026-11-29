@@ -181,3 +181,201 @@ to the targets at the next league year by learning and age, a second in a year h
 **Player ↔ coach ties** (S3 + scheme fit): played for him, developed him, fairness, a liked coach fired (on his tie with
 you), scheme fit (his coordinator). Position coach and coordinator ties feed his morale (a small standing reason) and
 his re-signing interest.
+
+## M3: #16 your career
+
+**The seat.** One head of football per club: you on yours (President of Football Operations; your GM stays as your
+number two), the AI GM elsewhere. `fire_gm` now fires the seat holder, so on your club it fires you, not your GM. You
+are a `You` record (not a staff record): the person page (M4) reads it beside staff. The soaks play every club as AI, so
+"you" exists only when a save has a club of yours (or as the soak's scripted proxy, below).
+
+**Warnings (section 2, #15 section 6's rule).** A spell starts when standing reaches Low and ends when it climbs back
+above. The emergency meeting is a warning. A review that would fire with no warning in this spell gives a **final
+warning** instead: win 6 of the first 10 next season, judged at game 10 (missed: fired then). In-season firings need the
+warning too, and nothing fires while the club is already searching.
+
+**The review runs per club the day after its last game** (Black Monday for the clubs out of the playoffs, the day after
+the playoffs for the rest; the playoffs are one day in the code). It runs before Black Monday's staff step. The profit
+goal reads the season as the books will close (TV money, the season's cash, the operations budget), since the books
+still close at season_end.
+
+**The seat's contract (section 1).** At the review: High or better with two years or fewer left, 2–3 more years; at
+expiry, Neutral gives one year and Low or worse means not renewed (an opening, no reputation cost beyond the record). AI
+GMs follow the same rule; M2's Black Monday re-signing no longer touches an AI club's GM. **AI GMs retire at the review**
+from 60 (10 % + 5 % a year, ×1.5 after a title, ×1.3 at Low), not at the league year, so their seats join the carousel.
+
+**Your salary (Q3 as Rob changed it).** Your price is the GM curve at your reputation (the same curve as AI GMs:
+$1.5M–$8M, × the market's demand). An offer's years come from the owner's patience (3–5). You may take up to 10 % less,
+never more. Your pay counts in your club's football staff budget (the front-office line), so an expensive you leaves
+less for staff. Career earnings add up at each league year.
+
+**The search (section 4).** A fired AI GM stays on the books, marked fired, until the new man joins (M2's "no seat ever
+empty"). The interim (the director of player personnel; the clubs have no assistant GM) is recorded and shown, and the
+club's day-to-day carries on the old plan until the hire. The search opens when the club's season is over:
+- the owner ranks everyone;
+- he invites his top 3, plus you if you asked and rank in his top 6;
+- first interviews by day 3;
+- the top 2 meet him again by day 6;
+- an offer on day 7, 3 days to reply;
+- a refusal goes to the next man;
+- the day before the combine, any search still open hires its best man at once.
+
+Candidates:
+- the pool (former GMs and others ready for the job);
+- every club's director of player personnel (a promotion: no permission needed);
+- other clubs' GMs (a lateral move: their owner's permission: yes at Low or in his last year, else about 45 %, less for a
+  patient pride owner);
+- your number two (a promotion);
+- you.
+
+An owner never takes back a man he fired within the year.
+- **A GM hired away** leaves his old club an interim from the pool on a one-year deal (a promoted director would leave a
+  second hole) and opens that club's search; the interim is a candidate there.
+- **How owners rank** (the same formula for you and the AI):
+  - reputation, weighted up in big markets and by spenders;
+  - the resume read by the owner's leanings:
+    - impatient: recent win share, the playoffs, the turnaround;
+    - long-term: drafted starters and cap health;
+    - profit: cap health and goals met;
+    - pride: titles and the playoffs;
+  - interview fit;
+  - his tie with the man (owners remember);
+  - the tree's standing;
+  - minus "just fired" (fades over a season);
+  - minus "out of the game" (2+ seasons out).
+- **Interview questions** are data (`data/owner/interviews.json`). The plan question is always asked, then the two whose
+  scales this owner leans on most. The second interview re-asks one of the three; a different answer costs fit.
+  - Your plan answer becomes your first vision: Rebuild gives "Rebuild properly", 4 seasons; Win now gives "Build a
+    playoff team", 2 seasons.
+  - "Keep him" costs 6 standing if you fire the head coach in your first season.
+  - "Hire my own" sends the head coach to the carousel when you join.
+  - "Your say on big moves": a trade giving away a first-round pick needs the owner's yes (O2-style: likelier at good
+    standing, less likely for a meddling owner).
+- **AI candidates' interview fit** is a roll (about ±1). Their acceptance:
+  - out of work 92 %;
+  - a promotion 90 %;
+  - a lateral move 45 %.
+
+**The guarantee (Q2).**
+- **Interview:** two days after Black Monday, if no club has interviewed you this cycle, the search where you rank best
+  (among owners who don't hold a grudge) invites you.
+- **Direct offer:** in your second cycle out (the cycle you were fired in counts as the first), the least attractive
+  open seat offers you the job: the lowest last-season win share, a little for market size. If none is open, the next
+  seat to open does.
+
+This reads "after two cycles without a job" as "by the second cycle", so the soak's "hired within 2 cycles: 100 %" can
+hold.
+
+**While employed (section 6).**
+- A search whose owner ranks you in his top 3 asks your owner. He says yes:
+  - at Low or worse;
+  - in your last contract year;
+  - otherwise about 45 % (less for a patient pride owner).
+- **Listen:** −4 standing, ×1.5 for a pride owner, ×0.5 if already Low. It can leak (#63 rumour), costing a little
+  media approval. You join the interviews.
+- **Decline publicly:** +2 and a little media approval.
+- **No answer:** a quiet decline.
+- **Asking to apply yourself:** −6 (pride ×1.5), and he may still say no.
+
+These lines show on the owner's standing as "Culture" (#15's area name; until #15 they move standing directly).
+Taking a job elsewhere: you leave at once; the old owner remembers you walked out; your number two runs the old club as
+interim; no compensation.
+
+**Out of work (section 3).**
+- `sit_out` skips a cycle.
+- `retire_you` ends the career.
+- Reputation slips 1 point after 2 seasons out and 2 more after 4. A point, not a word step: a step is 4 points, too
+  harsh for a placeholder.
+- Your interviews, offers, approaches and your coaches' offers are exported as to-do items (`franchise-career.json`).
+- Greying the club screens, Continue stopping only on job events, and Fast-forward to the next cycle belong to Part U.
+  The data says you're out of work.
+
+**The resume (section 5, R6).** One row per seat, for you and every AI GM, updated at each review:
+- seasons, W–L, division titles, playoff trips and wins, conference and league titles, the turnaround against the
+  season before he arrived;
+- the owner's primary and secondary goals met, visions met, how it ended;
+- drafted starters (his club's own picks with 8+ starts, by season);
+- dead money (% of the cap), cap space, next year's commitments and roster age when he left;
+- Executive of the Year, staff-hire picks, head coaches hired;
+- Deals (#72): the share graded B or better, the best and the worst;
+- personal reputation patterns (yours).
+
+League-start GMs get their current seat's years and their past GM jobs (from M2's histories) as generated rows
+consistent with their reputation.
+- **Not built:** the head coaches' game-day decision review (#14): management has no per-coach decision grades yet
+  (#14 Part B).
+
+**Reputation (R2) for seat holders** moves 21 % of the way a season toward the season's read (a half-life of about 3
+seasons). The read is:
+- the win share;
+- the jump on last season;
+- playoff trips and wins, a title;
+- goals met;
+- Executive of the Year.
+
+Being fired costs a point. M2's head-coach-style GM reputation update no longer applies to GMs.
+
+**Personal tags (03 R4).** Every pattern your club records while you hold its seat is also counted for you, by season.
+On your first day at a new club its pattern counts become half yours, half the club's, so agents read the blend.
+
+**Owners remember (R5).** A lasting tie from "owner:TEAM" to the person:
+- fired him: −30 for 3 seasons;
+- walked out: the same;
+- won us a title: +25, for good.
+
+At 0.03 a point in the ranking, a grudge is about −1. The guarantee skips owners with a grudge.
+
+**Executive of the Year (R7).** 18 media voters in three leans (hot take, beat writer, analytics) rank the seat holders
+on:
+- the win jump;
+- the playoffs;
+- #72's staff grades of the year's deals;
+- drafted players (seasons 1–3) who started 8+.
+
+Ballots score 5-3-1; the most points wins. It's logged, on the resume, and adds to reputation.
+
+**Front-office trees (R8).** A new GM's mentor is the seat holder he served under longest as assistant GM or director of
+player personnel, at least 3 seasons (read from career histories and seat rows). A new AI GM brings a director from his
+tree half the time when one is out of work. An owner adds 0.12 a point the tree's GMs average over 10. Your tree is the
+executives who came up under you and became GMs. Staff-hire picks were already paid by M2's rule (three continuous
+seasons, then a head coach or GM job elsewhere), executives included.
+
+**Assistants' ambitions (R9).**
+- **Open to interviews:** a coordinator or position coach who is ready for the next rung and has ego or competitiveness
+  14+, once his club's season is over.
+- **Interviews:** a head coach or coordinator opening interviews its top three (other clubs' men, a promotion). That
+  makes each a hot candidate and can leak as a rumour. Those not hired take "Interviewed with X, not hired" (passed
+  over); twice running, ×1.5 on a sideways move's acceptance.
+- **Your refusal:** you may refuse a coach's sideways interviews for the season (`refuse_interviews`), at −8 on his tie
+  with you. A promotion can't be refused.
+- **Keep him (Rob's rule):** when a club offers your coach a job and his tie with you is Good or better (15+), he brings
+  it to you first (a 2-day to-do).
+  - Counter: a raise, extra years, a promise. He decides by odds: the raise (10 %+), the promise, his tie, his morale,
+    the pay gap. A promotion he takes 95 % of the time.
+  - Let him go, or no answer: he leaves.
+  - Without a Good tie he just goes (an FYI).
+- **AI clubs counter:** about 30 % of the time, scaled by the GM's spending; a sideways move's acceptance then halves.
+- **Not built:** "a loyal coach who stays gets a small + with the players". He gets +5 on his tie with you instead.
+
+**Inherited promises (section 7, Q7).** A promise made before the seat holder took the seat, broken in his first
+season, costs half the credibility. This applies to you and to AI GMs.
+
+**Soak.** The league tool's franchise run turns on a scripted "you" (the proxy):
+- At each Black Monday he may be "fired" (half the time, if not already out) with a median resume: four seasons at
+  .44, one playoff trip, a reputation a point under the median GM's.
+- He goes through the market, reading owners through the outsider's fog, and takes the first offer.
+- An accepted offer counts as hired; the seat then goes to the owner's next choice, so the league plays on as all-AI.
+- **"A GM's style carried with him":** measured as the share of moved GMs whose club now runs their philosophy (AV6
+  puts it on the person, so it should be 100 %). The trade- and draft-behaviour correlation needs per-GM season tallies
+  that don't exist yet.
+
+**Tuning after the first soaks (M3).**
+- **AI GMs' release:** an owner lets his AI GM talk to another club only at Low or worse or in the deal's last year
+  (`permission.aiBase` 0), never in the GM's first 2 seasons (`minSeasons`). The 45 % in my reading of section 6 is
+  kept for approaches to you only; applied to AI GMs it set off chains of poaching.
+- **Poaching costs:** another club's sitting GM loses 3 points in the owner's ranking (`rank.lateral`), for the
+  permission, compensation and bad blood the NFL attaches to it.
+- **Directors for GM searches:** any director of player personnel with GM fit 9.5 or more (`search.directorFit`),
+  below the carousel's 11.0 (which stays for M2's own readiness).
+- **Proven men:** the credit for having held a seat is 1.5 (`rank.seatBefore`, was 0.6).
+- **The combine deadline** never takes another club's GM (it would open that club's search past the deadline too).

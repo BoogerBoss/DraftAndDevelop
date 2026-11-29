@@ -13,7 +13,10 @@ namespace fmgmt {
 void owner_init(World& w);                                      // at the franchise start
 void owner_new_league_year(World& w);                           // goals for the year, talks reset
 void owner_week(World& w, const std::string& team);             // after a game: standing, meetings, firing
-void owner_review(World& w);                                    // season end: report card, verdict, pitch, firing
+void owner_review(World& w);                                    // season end: any club's review still due
+// #16 section 2: one club's review, the day after its last game: report card, verdict (a warning first), pitch,
+// the resume's season line, the seat's contract
+void owner_review_team(World& w, const std::string& team);
 std::string owner_talk(World& w, const std::string& team, const std::string& topic); // yes | no | yes_if:<goal> | "" (none left)
 std::string standing_label(const World& w, double standing);
 std::string standing_trend(const World& w, const std::string& team);

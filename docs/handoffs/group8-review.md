@@ -8,7 +8,7 @@ Branch `mgmt/group8` (from main 9c6f05a)._
 | M0 one person, one record | Built at the start of M2: a retiring player can become a coach with the same id |
 | M1 #95 coach tendencies | Built; tests green; full check 0 FAIL (20-season soak and 10-season league) |
 | M2 #13 staff loop | Built; tests green; full check 0 FAIL (20-season soak and 10-season league) |
-| M3 #16 your career | Not started |
+| M3 #16 your career | Built; tests green; full check 0 FAIL (20-season soak and 10-season league); three seat rows on watch |
 | M4 #71 person page data | Not started |
 | M5 #14 Part B | Waits for Rob's order |
 
@@ -124,3 +124,71 @@ record in management. There are no stored saves to migrate.
 **Not built:** coach trades and asking for compensation, the tax adjustment (clubs have no tax data), location as a
 morale reason (no market or climate data), the other new roles (8 position coaches, AGM, analytics: a balance change).
 The Part S pass-lean stacking question from M1 is still open.
+
+## M3: #16 your career
+
+**What changed for you**
+- **The seat.** Each club has one head of football: you on yours (President of Football Operations, with your GM as
+  your number two), the AI GM elsewhere. When an owner fires, he fires the seat holder, so on your club he fires you.
+- **Warnings first.** No one is fired without a warning in the current bad spell. A review that would fire with no
+  warning gives a final warning instead: win 6 of the first 10 next season or you're out at game 10.
+- **The owner's review** runs per club the day after its last game. It also decides the seat's contract: High or better
+  with two years or fewer left earns 2-3 more years; at expiry Neutral gets one, Low or worse is not renewed.
+- **Your pay** is the GM price at your reputation and comes out of the club's staff budget. You can take an offer up to
+  10 % under your price, never over.
+- **The GM search:** an interim runs the club; the search opens when the club's season is over. The owner ranks
+  everyone (you by the same formula), interviews his top 3, sees 2 again, offers on day 7 with 3 days to reply. The
+  day before the combine any search still open hires at once.
+- **Out of work:** at least one interview every hiring cycle, and by your second cycle a direct offer from the least
+  attractive open job. Sit a cycle out or retire if you like. An owner never re-hires a man he fired within the year.
+- **While employed:** another club can ask your owner to talk to you. Listening costs standing; declining publicly
+  earns a little. Your interview answers carry weight (Rebuild or Win now becomes your first goal; "keep him", "hire
+  my own" and "your say on big moves" become conditions).
+- **Also built:** a resume and reputation for every GM and for you, owners who remember, Executive of the Year,
+  mentors and front-office trees, coaches with a Good tie bringing rival offers to you first (counter or let go),
+  and inherited promises costing half in your first season.
+
+**Checks**
+- **Tests:** 444 management tests; all pass except #62's probe 4 (the known expected failure). New:
+  `test_seat16.cpp` (10 cases).
+- **Fixes on the way:**
+  - a crash when one club hired another's GM (a search record moved in memory while in use);
+  - a fired man could be re-hired by the owner who had just fired him;
+  - an endless loop: a search forced to hire before the combine could take another club's GM, whose club then had
+    to hire at once too, and so on (the soak ran almost four hours before I stopped it). The deadline hire now takes
+    only the interim, men out of work and promotions;
+  - GM poaching: owners let their GM talk to other clubs 45 % of the time, so searches kept hiring each other's GMs
+    (24 seats a year, tenure 2 seasons). Now an AI GM is released only when his owner is Low or worse or his deal is
+    in its last year, never in his first two seasons, and taking another club's GM costs 3 points in the ranking;
+  - directors almost never qualified for a GM job (1-3 of 32 met the carousel's bar). GM searches now take any
+    director with GM fit 9.5 or more (about half of them).
+- **The full check:** both runs have 0 days with a violation and 372 sanity checks, 0 FAIL.
+
+  | Row | 20 seasons | 10 seasons | Target |
+  |---|---|---|---|
+  | GMs fired a year | 3.8 | 4.8 | 2-7 |
+  | Seats opened a year | 8.65 | 8.0 | 3-9 |
+  | Warnings before every firing | 100 % | 100 % | 100 % |
+  | Final warnings a year | 1.9 | 2.3 | 0-6 |
+  | New GMs who held a GM job before | 56 % (watch) | 60 % (watch) | 20-45 % |
+  | New GMs promoted from assistant GM or director | 30 % (watch) | 26 % (watch) | 40-70 % |
+  | Mean GM tenure (seasons) | 3.4 (watch) | 3.6 (watch) | 4.5-8 |
+  | Fired GMs rehired within two cycles | 31 % | 21 % (watch) | 25-50 % |
+  | Interim past the combine | 0 | 0 | 0 |
+  | Your stand-in: interviewed the cycle he was fired / hired within two cycles | 100 % / 100 % | 100 % / 100 % | 95 %+ / 100 % |
+  | A moved GM's club runs his philosophy | 100 % | 100 % | 100 % |
+  | Executive of the Year named | 1 a season | 1 a season | 1 |
+  | Staff-hire picks a year | 3.55 (was 1.1) | 3.5 (was 1.0) | 2-8 |
+
+  - **The three watch rows** are one balance: owners favour men who've done the job. Raising that credit from 0.6 to
+    1.5 brought rehires into range but pushed retreads over. Somewhere near 1.0 should land both; each try costs a
+    2.5-hour full check.
+  - **GM style shows less:** "cap share where the GM's slider is high, over low" fell from 1.53 to 0.97 (watch). Likely
+    shorter GM tenures blur a slider that takes years to show; not proven.
+  - Watch rows overall: 82 (20 seasons, 3 of them the new seat rows) and 73 (10 seasons), against M2's 74 and 70.
+
+**Not built:** the head coaches' game-day decision record on the resume (waits on #14 Part B), the small morale lift
+with the players when a loyal coach stays (he gets +5 on his tie with you instead), greying the club screens while
+you're out of work and Fast-forward to the next cycle (Part U, the UI session), the trade- and draft-behaviour
+correlation for a moved GM (no per-GM season tallies yet), #15's grace period. The Part S pass-lean stacking question
+from M1 is still open.

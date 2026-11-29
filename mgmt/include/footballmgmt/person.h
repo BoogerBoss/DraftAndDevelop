@@ -4,6 +4,8 @@
 // who goes into coaching keeps his id; his person layer is copied once at retirement (staff_career.h). The pieces here
 // exist once, in one form, for players and staff alike.
 
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -24,6 +26,105 @@ struct CareerJob {
     int from = 0, to = 0;   // seasons
     std::string team, role, place;
     std::string note;       // a short line of what happened ("unit ranked 4th", "fired")
+};
+
+// ---- #16 your career (group 8 M3). Data: data/owner/career.json, data/owner/interviews.json. API: seat.h.
+
+// One head-of-football seat a person held (you, or an AI GM): the resume's row (section 5). Updated at each of the
+// club's reviews; `to` = 0 while he holds it. A league-start GM's past seats are generated (`generated`).
+struct SeatTerm {
+    std::string person, team;         // person: "you" or a staff id
+    int from = 0, to = 0;             // seasons
+    int fromDay = -1, endDay = -1;    // the days he took and left the seat (-1 unknown: a generated past)
+    int lastSeason = -1;              // the last season its review was counted
+    int devStarts = 0;                // the club's own draft picks who started 8+ games, summed by season
+    int seasons = 0, wins = 0, losses = 0, ties = 0, divTitles = 0, trips = 0, playoffWins = 0, confTitles = 0, titles = 0;
+    double baseShare = 0.5;           // the club's win share the season before he arrived (the turnaround's base)
+    std::vector<double> shares;       // his seasons' win shares, oldest first
+    int primaryMet = 0, primaryN = 0, secondaryMet = 0, secondaryN = 0, visionsMet = 0, visionsN = 0;
+    double deadSum = 0;               // dead money, % of the cap, summed by season
+    double capSpaceAtExit = -1, commitAtExit = -1, ageAtExit = -1; // cap space and next year's commitments ($M), roster age
+    int eoy = 0, hirePicks = 0;       // Executive of the Year; staff-hire picks earned
+    std::vector<std::string> hcHired; // head coaches he hired
+    std::string ended, endLine;       // fired | not_renewed | resigned | left | retired ("" while in the seat)
+    bool generated = false;
+};
+
+// You (#16): the President of Football Operations. `active` = a human career (false in the soaks, which play every
+// club as AI); `proxy` = the soak's scripted you (section Soak checks), who goes through the market but never takes a
+// seat. Your reputation uses the one ladder (R2); your pay comes from the club's staff budget (Q3 as Rob changed it).
+struct You {
+    bool active = false, proxy = false, retired = false;
+    std::string name = "You", background;  // background: a label only (R11)
+    std::string team;                      // "" out of work
+    double reputation = 6.5;
+    long long salary = 0;
+    int contractEnd = 0, seatSince = 0, seatSinceDay = 0; // seasons; the day you took the seat
+    double earningsM = 0;
+    int firedSeason = -1, outSince = -1;   // the season you were last fired; the first season out of work (-1 employed)
+    int cyclesOut = 0;                     // hiring cycles without a job
+    bool directDue = false;                // the guarantee: the next open seat (the least attractive) offers you the job
+    int slips = 0;                         // out-of-the-game reputation slips taken
+    bool interviewedThisCycle = false;
+    bool seeking = true;                   // out of work and looking (false: sitting the cycle out)
+    std::set<std::string> interest;        // openings you asked about this cycle
+    std::set<std::string> conditions;      // your offer's conditions at this club: keep_him | own_coach | owner_say
+    std::vector<CareerJob> career;
+    std::map<int, std::map<std::string, double>> tags; // personal reputation patterns by season (03 R4, across clubs)
+    // soak (the proxy): fired in a cycle, interviewed in it, hired within `cycles`
+    int proxyFiredCycle = -1, proxyCycles = 0;
+};
+
+// A club's search for its head of football (section 4): opens the day after its season ends; interviews, a
+// shortlist, an offer with a deadline, the next man on a refusal.
+struct SeatSearch {
+    int id = 0, season = 0, opened = -1;   // opened: the day interviews began (-1 waiting for the club's season to end)
+    std::string team, why, interim;        // why: fired | retired | not_renewed | left; interim: the acting head (a staff id)
+    int stage = 0;                         // 0 waiting, 1 first interviews, 2 second, 3 offer out, 4 done
+    std::vector<std::string> invited, shortlist, refused;
+    std::map<std::string, double> score, fit; // the owner's read before interviews; interview fit
+    std::string offerTo;
+    int offerDay = -1, offerDeadline = -1, offerYears = 0;
+    long long offerSalary = 0;
+    std::string hired;
+    int hiredDay = -1;
+    bool direct = false;                   // the guarantee's offer (no interviews)
+};
+
+// Your interviews (section 4): the owner's questions; you answer by the deadline.
+struct YouInterview {
+    int id = 0, search = 0, stage = 1, day = 0, deadline = 0;
+    std::string team;
+    std::vector<std::string> questions;
+    std::map<std::string, std::string> answers; // question -> reply
+    bool done = false;
+};
+
+// An offer to you (section 4): years, your price (you may take up to 10 % less), the first vision and conditions.
+struct SeatOffer {
+    int id = 0, search = 0, day = 0, deadline = 0, years = 0;
+    std::string team, vision, state = "open"; // open | accepted | declined | expired | withdrawn
+    int visionYears = 0;
+    long long ask = 0;
+    std::vector<std::string> conditions;
+};
+
+// While employed (section 6): a club asked your owner for permission to talk to you (or you asked to apply).
+struct YouApproach {
+    int id = 0, day = 0, deadline = 0;
+    std::string team;
+    bool granted = false, applied = false; // applied: you asked your owner to apply there
+    std::string answer;                    // "" open | listen | decline
+};
+
+// R9 (Rob's keep-him rule): another club offered your coach a job; with a Good tie he comes to you first.
+struct KeepHim {
+    int id = 0, day = 0, deadline = 0;
+    std::string staffId, team, role;       // team: the club offering
+    long long salary = 0;
+    int years = 0;
+    bool promotion = false;
+    std::string answer;                    // "" open | counter | let_go
 };
 
 } // namespace fmgmt

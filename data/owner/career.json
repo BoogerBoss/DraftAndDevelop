@@ -1,0 +1,110 @@
+{
+  // #16 your career (group 8 M3; docs/design/proposals/16-your-career.md, Refresh R1-R14, Rob's answers 2026-11-25).
+  // The seat (one head of football per club: you on yours, the AI GM elsewhere), its contract, the warning rule,
+  // the per-club owner review, the job market (searches, interviews, offers, the guarantee), the resume and its
+  // reputation, owners' memories, Executive of the Year, front-office trees, assistants' ambitions. Every number is a
+  // placeholder to tune.
+
+  // ---- You (section 1, 8; Q3 as Rob changed it): you start Unproven, newly hired, with a salary from the club's
+  // staff budget (the front-office line), set by your reputation and the market like an AI GM's.
+  "you": {
+    "startReputation": 6.5,          // the middle of Unproven (career.json reputation cuts 5 / 9)
+    "startYears": [4, 5],
+    "backgrounds": ["scouting", "coaching", "cap", "analytics"], // a label only (R11)
+    "offerCut": 0.10                 // you may take up to 10 % less than your price in an offer, never more
+  },
+
+  // ---- The seat's contract (section 1): extensions and expiry at the owner's review.
+  "contract": {
+    "years": [3, 5],                 // an offer's years, by the owner's patience (impatient 3, patient 5)
+    "extendWhenLeft": 2,             // High or better with this many years left: 2-3 more years
+    "extendYears": [2, 3],
+    "neutralYears": 1                // at expiry, Neutral: one more year; Low or worse: not renewed
+  },
+
+  // ---- Warning and firing (section 2; #15 section 6): fired only after a warning in this spell at Low or Very low.
+  // The emergency meeting is a warning; a review that would fire with no warning gives a final warning instead:
+  // win `wins` of the first `games` next season (or missed: fired then).
+  "warning": { "finalWins": 6, "finalGames": 10 },
+
+  // ---- AI GMs at the review (AI section): retire from 60 (more after a title, more when worn down at Low).
+  "gmRetire": { "from": 60, "base": 0.10, "perYear": 0.05, "afterTitle": 1.5, "low": 1.3, "max": 0.8 },
+
+  // ---- The job market (section 4). A search opens the day after the club's season ends (a mid-season firing: an
+  // interim runs the club until then). Day 0: the owner ranks every candidate and invites the top `invite` (and
+  // anyone who asked, ranked in the top `interestTop`); first interviews by day `firstBy`; the top `shortlist`
+  // meet him again by day `secondBy`; an offer on day `offerDay` with a `reply`-day deadline; a refusal goes to the
+  // next man. Any search still open the day before the combine hires its best remaining candidate at once.
+  "search": {
+    "invite": 3, "interestTop": 6, "firstBy": 3, "shortlist": 2, "secondBy": 6, "offerDay": 7, "reply": 3,
+    "readSd": 1.0,                   // the owner's read of a candidate (noise, points)
+    "aiInterviewSd": 1.0,            // an AI candidate's interview fit
+    "accept": { "unemployed": 0.92, "promotion": 0.9, "lateral": 0.45 },
+    "directorFit": 9.5,
+    "permission": { "base": 0.45, "aiBase": 0.0, "minSeasons": 2, "low": 1.0, "lastYear": 1.0, "patientPride": -0.25 }
+  },
+
+  // ---- How owners rank candidates (section 4): reputation (more in a big market) + the resume read by the owner's
+  // leanings + interview fit + a tree's standing + the owner's tie with him - just fired - out of the game.
+  "rank": {
+    "reputation": 0.35, "marketRep": 0.05,          // per point over 10; + marketRep x (market index - 3) per point
+    "recent": 1.6, "playoffs": 1.0, "turnaround": 1.2, "development": 1.0, "cap": 0.8, "titles": 1.2, "goals": 0.8,
+    "lean": 0.8,                                    // how far an owner's scale moves a weight (x (1 +/- lean))
+    "tie": 0.03,                                    // per tie point (an owner who fired you: about -1 for three seasons)
+    "justFired": 2.0,                               // fades to 0 over a season
+    "outOfGame": [[2, 0.8], [4, 1.6]],              // seasons out -> a penalty
+    "tree": 0.12,                                   // per point the tree's GMs average over 10
+    "interview": 1.0,
+    "seatBefore": 1.5, "lateral": -3.0                               // a man who held a seat before (the league reads him as proven)
+  },
+
+  // ---- The guarantee (Q2): every hiring cycle with an opening, at least one club interviews you (by `byDay` days
+  // after Black Monday, the search where you rank best among owners who don't hold a grudge); after `cycles`
+  // cycles without a job, the least attractive open seat offers you the job.
+  "guarantee": { "byDay": 2, "cycles": 2 },
+
+  // ---- Out of work (section 3): a season out clears the just-fired penalty; reputation slips after 2 and 4.
+  "outOfWork": { "slip": [[2, -1.0], [4, -2.0]] },
+
+  // ---- Reputation for seat holders (R2, section 5): the league's read of the resume, recent seasons most (a third
+  // of the way a season, a half-life of about 3). A season's read: 10 + win share and the playoffs, the turnaround,
+  // the owner's goals met; Executive of the Year adds.
+  "reputation": { "pace": 0.21, "share": 18.0, "playoffWin": 1.2, "trip": 0.8, "title": 2.5, "turnaround": 8.0, "goals": 2.0, "eoy": 1.5,
+                  "fired": -1.0 },
+
+  // ---- Interest elsewhere (section 6): moves the owner's Culture area (#15's name; standing until #15).
+  "interest": { "listen": -4.0, "ask": -6.0, "decline": 2.0, "pride": 1.5, "lowAlready": 0.5, "leakMedia": -3.0, "declineMedia": 1.0 },
+
+  // ---- Owners remember (R5): lasting ties from the owner ("owner:TEAM") to the person.
+  "memory": { "fired": -30.0, "walkedOut": -30.0, "title": 25.0, "seasons": 3.0 },
+
+  // ---- Executive of the Year (R7): a media panel, each voter weighing the season by a lean.
+  "eoy": {
+    "voters": [
+      { "id": "hot_take",  "n": 6, "winJump": 1.6, "playoffs": 1.2, "grades": 0.3, "draft": 0.3 },
+      { "id": "beat",      "n": 8, "winJump": 1.0, "playoffs": 1.0, "grades": 0.7, "draft": 0.6 },
+      { "id": "analytics", "n": 4, "winJump": 0.6, "playoffs": 0.5, "grades": 1.5, "draft": 1.0 }
+    ],
+    "sd": 0.6
+  },
+
+  // ---- Front-office trees (R8): a mentor is the seat holder he served under longest, at least 3 seasons, as
+  // assistant GM or director of player personnel. A new GM tends to bring a director from his own tree.
+  "trees": { "mentorSeasons": 3, "roles": ["Assistant GM", "Director of player personnel"], "bringOwn": 0.5 },
+
+  // ---- Assistants' ambitions (R9, Rob's keep-him rule): ready and ambitious (ego or competitiveness 14+) coaches are
+  // open to interviews once their season is over; with a Good tie or better to you, an offer comes to you first.
+  "ambition": {
+    "ambitious": 14, "goodTie": 15.0, "deadline": 2,
+    "passedOverTwice": 1.5,          // a coach passed over twice running: x this on his lateral acceptance
+    "loyalStays": 1.0,               // a loyal coach who stays: + with the players (a small team reason)
+    "counter": { "base": 0.45, "raise": 0.25, "promise": 0.15, "tie": 0.004, "morale": 0.1, "promotion": 0.05 },
+    "aiCounter": 0.3                 // an AI club counters a key man this often (by its GM's spending)
+  },
+
+  // ---- Interview conditions (section 4): "Keep him" costs standing to fire the head coach in your first season.
+  "conditions": { "keepHimCost": -6.0 },
+
+  // ---- Inherited promises (section 7): breaking one in your first season costs half.
+  "inherited": { "breakScale": 0.5 }
+}

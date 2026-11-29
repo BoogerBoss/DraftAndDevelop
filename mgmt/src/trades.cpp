@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/trade_review.h"
 #include "footballmgmt/direction.h"
@@ -516,6 +517,16 @@ std::string execute_trade(World& w, const TradeProposal& t)
 {
     const std::string bad = check_trade(w, t);
     if (!bad.empty()) return bad;
+    // #16 section 4: you told the owner he'd have his say on big moves: a trade giving away a first-round pick needs his yes
+    if (!w.userTeam.empty() && (t.from == w.userTeam || t.to == w.userTeam)) {
+        const auto& mine = t.from == w.userTeam ? t.fromPicks : t.toPicks;
+        for (const auto& id : mine)
+            for (const auto& pk : w.picks)
+                if (pk.id == id && pk.round == 1) {
+                    const std::string no = owner_big_move(w, w.userTeam, "trading away a first-round pick");
+                    if (!no.empty()) return no;
+                }
+    }
     return execute_trade_leg(w, t);
 }
 

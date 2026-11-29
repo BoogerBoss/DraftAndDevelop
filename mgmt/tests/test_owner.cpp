@@ -59,6 +59,8 @@ TEST_CASE("owner: a season of standing, meetings and a review; a very poor run g
     for (const auto& s : w.st.staff)
         if (s.teamId == A && s.role == "General manager") gmBefore = s.id;
     fire_gm(w, A, "test");
+    // #16: he stays on the books (fired) until the owner's search hires his successor (about a week in the offseason)
+    f.run_until(w.today + 14);
     std::string gmAfter;
     for (const auto& s : w.st.staff)
         if (s.teamId == A && s.role == "General manager") gmAfter = s.id;
@@ -116,8 +118,9 @@ TEST_CASE("owner visions (#179): varied and staggered; seasons count by mode; a 
     CHECK(b.vision.met == -1);
     CHECK(b.vision.progress == 1);
 
-    // a fired GM: the fog returns and the mandate is redrawn at the next league year
+    // a fired GM: the fog returns and the mandate is redrawn at the next league year (#16: when his successor joins)
     fire_gm(w, A, "test");
+    f.run_until(w.today + 14);
     CHECK(a.seasonsKnown == 0);
     CHECK(a.gmSeasons == 0);
     CHECK(a.visionDeadline == 0);

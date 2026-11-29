@@ -1,0 +1,36 @@
+{
+  // #16 section 4: the owner's interview questions (the press-conference model, 05 S6). Each reply leans on the
+  // owner's five scales (owner.json: patience, spending, horizon, involvement, motive; 1-20, high = the scale's
+  // second word: Patient, Spender, Long term, Meddling, Profit). A reply's fit = sum of weight x (scale - 10.5) /
+  // 9.5. The first interview asks 3 questions (the plan first, then two the owner cares about most); the second
+  // asks one of them again: a different answer costs `contradiction`.
+  "first": 3,
+  "contradiction": 1.0,
+  "questions": [
+    { "id": "plan", "text": "What's the plan for this roster?", "always": true,
+      "replies": [
+        { "id": "rebuild", "text": "Rebuild", "weights": { "patience": 0.8, "horizon": 1.0 }, "vision": "rebuild_core" },
+        { "id": "retool",  "text": "Retool",  "weights": { "patience": 0.2, "horizon": 0.2 } },
+        { "id": "win_now", "text": "Win now", "weights": { "patience": -0.8, "horizon": -1.0, "motive": -0.3 }, "vision": "playoff_team", "visionYears": 2 }
+      ] },
+    { "id": "coach", "text": "Our head coach?", "scales": ["patience", "involvement"],
+      "replies": [
+        { "id": "keep",     "text": "Keep him",                  "weights": { "patience": 0.6, "involvement": 0.4 }, "condition": "keep_him" },
+        { "id": "evaluate", "text": "Evaluate him for a season", "weights": { "patience": 0.2 } },
+        { "id": "own",      "text": "Hire my own",               "weights": { "patience": -0.4, "involvement": -0.6 }, "condition": "own_coach" }
+      ] },
+    { "id": "involved", "text": "How involved should I be?", "scales": ["involvement"],
+      "replies": [
+        { "id": "hands_off", "text": "Hands-off",              "weights": { "involvement": -1.0 } },
+        { "id": "updates",   "text": "Regular updates",        "weights": { "involvement": 0.2 } },
+        { "id": "say",       "text": "Your say on big moves",  "weights": { "involvement": 1.0 }, "condition": "owner_say" }
+      ] },
+    { "id": "need", "text": "What do you need from me?", "scales": ["spending", "motive", "patience"],
+      "replies": [
+        { "id": "patience",   "text": "Patience",                 "weights": { "patience": 0.8 } },
+        { "id": "facilities", "text": "Facilities money",         "weights": { "spending": 0.8, "motive": -0.4 } },
+        { "id": "staff",      "text": "A bigger staff budget",    "weights": { "spending": 1.0 } },
+        { "id": "nothing",    "text": "Nothing",                  "weights": { "spending": -0.6, "motive": 0.6 } }
+      ] }
+  ]
+}

@@ -341,6 +341,25 @@ double operating_result(const World& w, const std::string& team)
     return k.revenue() - k.playerCashM - k.operationsM;
 }
 
+double projected_operating_result(const World& w, const std::string& team)
+{
+    const TeamFile& tf = w.teams.at(team);
+    const BusinessState& b = tf.business;
+    if (b.books.season == w.year.season) return operating_result(w, team); // closed already
+    const double tv = business_layer(w) != "off" ? B(w).at("tvM").get<double>() * inflation(w) : 0.0;
+    const auto cash = tf.cap.cash.find(w.year.season);
+    const double playerCash = cash == tf.cap.cash.end() ? 0.0 : static_cast<double>(cash->second) / 1e6;
+    double ops = 0;
+    for (const auto& [area, v] : b.budget) {
+        if (area == "facilities") {
+            double spent = 0;
+            for (const auto& [ty, f] : tf.facilities) spent += f.spentM;
+            ops += std::min(v, spent);
+        } else ops += v * (1.0 - role_term(w, team, "President of business operations")) * trait_mult(w, team, "costs");
+    }
+    return b.books.revenue() + tv - playerCash - ops;
+}
+
 double facilities_budget(const World& w, const std::string& team)
 {
     const TeamFile& tf = w.teams.at(team);

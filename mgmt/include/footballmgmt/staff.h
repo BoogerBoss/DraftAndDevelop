@@ -106,6 +106,11 @@ struct Staff {
     // S5: promises to a coach (#7's model): play_calling | first_in_line | hiring_control | facility
     struct CoachPromise { std::string kind, param, state; int made = 0, dueSeason = 0, level = 0; bool broken = false; };
     std::vector<CoachPromise> promises;
+    // #16 (M3): R8 his front-office mentor ("you" or a staff id; "" none); the seat's interim (acting head of football
+    // while his club searches); R9 interviews elsewhere this cycle, passed over (in a row), a hot candidate's season
+    std::string mentor;
+    bool interimSeat = false;
+    int passedOverRuns = 0, passedOverSeason = -1, hotSeason = -1;
     std::string name() const { return first + " " + last; }
 };
 

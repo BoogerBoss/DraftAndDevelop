@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <map>
 #include <optional>
@@ -175,6 +176,16 @@ struct OwnerState {
     int gmSeasons = 0; // full seasons the current GM has had
     bool pitchAccepted = false;
     double extraBudgetM = 0; // from an accepted pitch (MG32 reads it)
+    // #16 section 2: the warning rule (a warning in this spell at Low or Very low before any firing), the final
+    // warning (win `finalWins` of the first `finalGames` next season), the per-club review (the season it ran)
+    bool inSpell = false, spellWarned = false;
+    int finalSeason = -1, finalWins = 0, finalGames = 0;
+    int reviewedSeason = -1;
+    std::string nextVision; // #16 section 4: your plan answer becomes the first vision (owner.json id; drawn at the league year)
+    int nextVisionYears = 0;
+    // the standing's Why? lines this proposal adds (Culture: interest elsewhere; a condition broken), newest last
+    struct Line { int day = 0; std::string area, text; double size = 0; };
+    std::vector<Line> lines;
 };
 // MG32 business (Topic 6): one home game's gate, a season's books, the team's business state.
 struct GateRecord {
@@ -712,6 +723,20 @@ public:
     };
     std::vector<StaffRequest> staffRequests;
     int nextStaffRequestId = 0;
+    // #16 your career (group 8 M3; seat.h): you, every seat holder's resume rows, the searches, your interviews,
+    // offers and approaches, your coaches' offers (keep him), Executive of the Year by season, soak counts by season
+    You you;
+    std::vector<SeatTerm> seatTerms;
+    std::deque<SeatSearch> seatSearches; // a deque: a hire can open another club's search while one is being read
+    std::vector<YouInterview> youInterviews;
+    std::vector<SeatOffer> seatOffers;
+    std::vector<YouApproach> youApproaches;
+    std::vector<KeepHim> keepHim;
+    int nextJobId = 0;
+    std::map<int, std::string> execOfYear;
+    std::map<int, std::map<std::string, double>> seatSoak;
+    std::map<std::string, std::vector<std::string>> staffInterviews; // R9: "team|role" -> coaches it interviewed this cycle
+    std::set<std::string> interviewsRefused;                         // R9: "staff|season" you refused sideways interviews for
     DepthData depthData;
     SchemeData schemes;
     ContractFigures figures;

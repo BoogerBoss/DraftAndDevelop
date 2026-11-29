@@ -11,6 +11,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
@@ -1093,7 +1094,11 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             for (const auto& x : w.log)
                 if (x.teamId == t.id && (x.kind == "owner_review" || x.kind == "owner_meeting" || x.kind == "owner_talk" || x.kind == "gm_fired" || x.kind == "hc_fired"))
                     log.push_back(OJson::array({iso_date(x.day), x.kind, x.detail}));
-            teams[t.id] = {{"scales", scales}, {"seen", seen}, {"seasonsKnown", o.seasonsKnown}, {"standing", round1(o.standing)}, {"standingLabel", standing_label(w, o.standing)},
+            // #16: the warning state (a spell at Low or Very low, warned in it, a final warning's condition) and Why? lines
+            OJson lines = OJson::array();
+            for (const auto& l : o.lines) lines.push_back(OJson::array({iso_date(l.day), l.area, l.text, round1(l.size)}));
+            OJson warning = {{"inSpell", o.inSpell}, {"warned", o.spellWarned}, {"finalSeason", o.finalSeason}, {"finalWins", o.finalWins}, {"finalGames", o.finalGames}};
+            teams[t.id] = {{"seat", seat_holder(w, t.id)}, {"warning", warning}, {"lines", lines}, {"scales", scales}, {"seen", seen}, {"seasonsKnown", o.seasonsKnown}, {"standing", round1(o.standing)}, {"standingLabel", standing_label(w, o.standing)},
                            {"trend", standing_trend(w, t.id)}, {"goals", goals}, {"vision", {{"id", o.vision.id}, {"label", o.vision.label}, {"kind", o.vision.kind}, {"mode", o.vision.mode}, {"deadline", o.visionDeadline}, {"met", o.vision.met}, {"progress", o.vision.progress}, {"need", o.vision.need}, {"since", o.vision.startSeason}}},
                            {"gmSeasons", o.gmSeasons}, {"talksThisSeason", o.talksThisSeason}, {"log", log}};
         }
@@ -1663,6 +1668,54 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             j["team"] = real;
         }
         files["franchise-plan.json"] = j;
+    }
+    // ---- franchise-career.json: #16 your career - you, the seat holders' resumes, the job market, the trees
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-career", "#16: you (status, reputation, pay, contract, career and resume), every club's head of football and his resume, open searches, your interviews, offers and approaches, your coaches' offers (keep him), Executive of the Year, front-office trees.");
+        const You& y = w.you;
+        OJson you = {{"active", y.active}, {"proxy", y.proxy}, {"name", y.name}, {"background", y.background}, {"team", y.team}, {"retired", y.retired},
+                     {"status", !y.active ? "none" : y.retired ? "retired" : y.team.empty() ? "out of work" : "employed"},
+                     {"reputation", round1(y.reputation)}, {"reputationWord", reputation_word(w, y.reputation)}, {"salaryM", round1(static_cast<double>(y.salary) / 1e6)},
+                     {"contractEnd", y.contractEnd}, {"seatSince", y.seatSince}, {"earningsM", round1(y.earningsM)}, {"cyclesOut", y.cyclesOut}, {"seeking", y.seeking},
+                     {"conditions", OJson(std::vector<std::string>(y.conditions.begin(), y.conditions.end()))}};
+        OJson career = OJson::array();
+        for (const auto& c : y.career) career.push_back({{"from", c.from}, {"to", c.to}, {"team", c.team}, {"role", c.role}, {"note", c.note}});
+        you["career"] = career;
+        if (y.active || y.proxy) you["resume"] = OJson::parse(resume_json(w, "you").dump());
+        j["you"] = you;
+        OJson seats = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const std::string h = seat_holder(w, t.id);
+            if (h.empty()) continue;
+            OJson r = OJson::parse(resume_json(w, h).dump());
+            if (const Staff* g = find_staff(w, h)) { r["name"] = g->name(); r["age"] = g->age; r["interim"] = g->interimSeat; r["leaving"] = g->leaving; }
+            seats[t.id] = r;
+        }
+        j["seats"] = seats;
+        OJson searches = OJson::array();
+        for (const auto& s : w.seatSearches)
+            searches.push_back({{"team", s.team}, {"season", s.season}, {"why", s.why}, {"interim", s.interim}, {"stage", s.stage}, {"opened", s.opened >= 0 ? iso_date(s.opened) : ""},
+                                {"invited", s.invited}, {"shortlist", s.shortlist}, {"hired", s.hired}, {"hiredOn", s.hiredDay >= 0 ? iso_date(s.hiredDay) : ""}, {"direct", s.direct}});
+        j["searches"] = searches;
+        OJson todo = OJson::array();
+        for (const auto& iv : w.youInterviews)
+            if (!iv.done) todo.push_back({{"kind", "interview"}, {"id", iv.id}, {"team", iv.team}, {"stage", iv.stage}, {"deadline", iso_date(iv.deadline)}, {"questions", iv.questions}});
+        for (const auto& o : w.seatOffers)
+            if (o.state == "open") todo.push_back({{"kind", "offer"}, {"id", o.id}, {"team", o.team}, {"years", o.years}, {"askM", round1(static_cast<double>(o.ask) / 1e6)}, {"deadline", iso_date(o.deadline)}, {"vision", o.vision}, {"conditions", o.conditions}});
+        for (const auto& a : w.youApproaches)
+            if (a.answer.empty()) todo.push_back({{"kind", "approach"}, {"id", a.id}, {"team", a.team}, {"granted", a.granted}, {"deadline", iso_date(a.deadline)}});
+        for (const auto& k : w.keepHim)
+            if (k.answer.empty()) todo.push_back({{"kind", "keep_him"}, {"id", k.id}, {"staffId", k.staffId}, {"team", k.team}, {"role", k.role}, {"salaryM", round1(static_cast<double>(k.salary) / 1e6)}, {"promotion", k.promotion}, {"deadline", iso_date(k.deadline)}});
+        j["todo"] = todo;
+        OJson eoy = OJson::object();
+        for (const auto& [season, id] : w.execOfYear) eoy[std::to_string(season)] = id;
+        j["execOfYear"] = eoy;
+        OJson trees = OJson::object();
+        for (const auto& st : w.st.staff)
+            if (!st.mentor.empty()) trees[st.id] = st.mentor;
+        j["mentors"] = trees;
+        files["franchise-career.json"] = j;
     }
     return files;
 }

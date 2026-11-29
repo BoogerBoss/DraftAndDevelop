@@ -216,6 +216,24 @@ void av_season_end(World& w)
             fat += trait_mult(w, t.id, "fatigue") * coach_effect_mult(w, "practiceFatigue", coach_tendency(w, team_coach(w, t.id, "Head coach"), "coaching_style"));
         if (!w.L.teams.empty()) s["coachFatigueMult"] = fat / static_cast<double>(w.L.teams.size());
     }
+    // #16: the seat - the season's counts (firings, openings, hires, warnings, the proxy), GMs' tenure now
+    {
+        s["seatCounts"] = Json::object();
+        if (const auto it = w.seatSoak.find(w.year.season); it != w.seatSoak.end())
+            for (const auto& [k, v] : it->second) s["seatCounts"][k] = v;
+        // a GM's philosophy went with him: of GMs on a club that isn't their first seat, the share whose club runs theirs
+        int moved = 0, carried = 0;
+        for (const auto& t : w.L.teams) {
+            const std::string gm = gm_of(w, t.id);
+            int seats = 0;
+            for (const auto& x : w.seatTerms) seats += x.person == gm;
+            if (seats < 2 || !w.gmPhilosophy.count(gm)) continue;
+            ++moved;
+            carried += w.gmPhilosophy.at(gm).scale == w.teams.at(t.id).philosophy.scale;
+        }
+        s["seatMoved"] = moved;
+        s["seatCarried"] = carried;
+    }
     // #13: the staff loop - the season's carousel counts; head coaches' age and playing past; mean fit and pay by role;
     // clubs over the football staff budget; seats short of the club's staff list
     {
@@ -434,6 +452,61 @@ Json av_report(const World& w)
             }
         }
         out["staff"] = st;
+    }
+    // #16 your career: per-year counts and the proposal's soak checks
+    {
+        Json se = Json::object();
+        std::map<int, std::map<std::string, double>> bySeason;
+        double n = 0, moved = 0, carried = 0;
+        std::set<int> soaked;
+        for (auto it = w.avStats.begin(); it != w.avStats.end(); ++it) {
+            const Json& v = it.value();
+            if (!v.contains("seatCounts")) continue;
+            ++n;
+            soaked.insert(std::atoi(it.key().c_str()));
+            moved += v.value("seatMoved", 0.0);
+            carried += v.value("seatCarried", 0.0);
+        }
+        // the counts themselves straight from the store (a search can finish after the season's snapshot); the
+        // proxy's and the rehires' are keyed by the season of the firing (later seasons add to them)
+        for (const auto& [season, m] : w.seatSoak) {
+            if (!soaked.count(season)) continue;
+            for (const auto& [k, v] : m) {
+                const bool byFiring = k == "proxyFired" || k == "proxyInterviewed" || k == "proxyHired" || k == "proxyFailed" || k == "firedRehired" || k == "proxyHiredCycles";
+                bySeason[season][byFiring ? "byFiring:" + k : k] = v;
+            }
+        }
+        if (n > 0) {
+            std::map<std::string, double> sum;
+            for (const auto& [season, m] : bySeason)
+                for (const auto& [k, v] : m) sum[k] += v;
+            for (const auto& [k, v] : sum)
+                if (k.rfind("byFiring:", 0) != 0) se["perYear"][k] = v / n;
+            se["seasons"] = n;
+            auto get = [&](const char* k) { return sum.count(k) ? sum.at(k) : 0.0; };
+            se["warnedPct"] = get("firings") > 0 ? 100.0 * get("firingsWarned") / get("firings") : 100.0;
+            se["retreadPct"] = get("seatHires") > 0 ? 100.0 * get("retreads") / get("seatHires") : -1.0;
+            se["promotedPct"] = get("seatHires") > 0 ? 100.0 * get("promoted") / get("seatHires") : -1.0;
+            se["tenure"] = get("termsEnded") > 0 ? get("tenureSum") / get("termsEnded") : -1.0;
+            double pc = 0;
+            for (const auto& [season, m] : bySeason) pc = std::max(pc, m.count("pastCombine") ? m.at("pastCombine") : 0.0);
+            se["pastCombineMax"] = pc;
+            // fired GMs rehired within two cycles: firings old enough to have had two cycles
+            int last = -1;
+            for (const auto& [season, m] : bySeason) last = std::max(last, season);
+            double fired = 0, rehired = 0, pf = 0, pi = 0, ph = 0, pfail = 0;
+            for (const auto& [season, m] : bySeason) {
+                auto g = [&](const std::string& k) { return m.count(k) ? m.at(k) : 0.0; };
+                if (season <= last - 2) { fired += g("gmFired"); rehired += g("byFiring:firedRehired"); }
+                if (season <= last - 2) { pf += g("byFiring:proxyFired"); pi += g("byFiring:proxyInterviewed"); ph += g("byFiring:proxyHired"); pfail += g("byFiring:proxyFailed"); }
+            }
+            se["rehiredPct"] = fired > 0 ? 100.0 * rehired / fired : -1.0;
+            se["proxyEpisodes"] = pf;
+            se["proxyInterviewedPct"] = pf > 0 ? 100.0 * pi / pf : -1.0;
+            se["proxyHiredPct"] = pf > 0 ? 100.0 * ph / pf : -1.0;
+            se["carriedPct"] = moved > 0 ? 100.0 * carried / moved : -1.0;
+        }
+        out["seat"] = se;
     }
     out["reportDPlayedPct"] = pct("reportDPlayed", "reportD");
     out["reportOutPlayed"] = sum("reportOutPlayed");

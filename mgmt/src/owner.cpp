@@ -16,6 +16,7 @@
 #include "footballmgmt/dates.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/health.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/staff.h"
 
 namespace fmgmt {
@@ -101,7 +102,9 @@ int goal_met(const World& w, const std::string& team, const OwnerGoal& g)
     if (g.kind == "profit") { // MG32: the books - the owner's share of revenue delivered (80% of it counts)
         if (business_layer(w) == "off") return true;
         const BusinessState& b = w.teams.at(team).business;
-        return operating_result(w, team) >= O(w).at("goals").value("profitDelivered", 0.8) * b.ownerShare * b.books.revenue();
+        // #16: the review runs before season_end closes the books, so it reads the season as they'll close
+        const double tv = b.books.season == w.year.season ? 0.0 : (business_layer(w) != "off" ? w.businessData.at("tvM").get<double>() : 0.0);
+        return projected_operating_result(w, team) >= O(w).at("goals").value("profitDelivered", 0.8) * b.ownerShare * (b.books.revenue() + tv);
     }
     if (g.kind == "develop_qb") {
         for (const Player* p : w.on_team(team, Status::Roster))
@@ -477,6 +480,16 @@ void choose_vision(World& w, const std::string& team, bool first)
             break;
         }
     }
+    // #16 section 4: your plan answer in the interview becomes your first vision
+    int forcedYears = 0;
+    if (!o.nextVision.empty()) {
+        for (const auto& v : V)
+            if (v.at("id").get<std::string>() == o.nextVision) chosen = &v;
+        forcedYears = o.nextVisionYears;
+        o.nextVision.clear();
+        o.nextVisionYears = 0;
+        first = false;
+    }
     const Json& v = *chosen;
     OwnerGoal g;
     g.tier = "vision";
@@ -485,7 +498,7 @@ void choose_vision(World& w, const std::string& team, bool first)
     g.mode = v.value("mode", std::string("any"));
     g.threshold = v.value("target", 1.0);
     g.need = v.value("need", 1);
-    g.years = v.value("years", 3);
+    g.years = forcedYears > 0 ? forcedYears : v.value("years", 3);
     int left = g.years;
     if (first && g.mode != "count" && g.mode != "average") left = 1 + static_cast<int>(r.unit() * g.years) % g.years;
     g.startSeason = w.year.season;
@@ -611,8 +624,12 @@ void owner_week(World& w, const std::string& team)
     o.standing = std::clamp(o.standing + pace * (target - o.standing), 0.0, 100.0);
     w.teams.at(team).approval["owner"] = o.standing; // the owner's approval group is his standing
     const std::string label = standing_label(w, o.standing);
+    // #16 section 2: a spell at Low or Very low; a warning in it comes before any firing
+    if (label == "Low" || label == "Very low") o.inSpell = true;
+    else o.inSpell = o.spellWarned = false;
     // an emergency meeting the first time it falls to Low
     if (!o.meetingThisSeason && (label == "Low" || label == "Very low")) {
+        o.spellWarned = true;
         o.meetingThisSeason = true;
         o.meetingUntilGames = r.games + S.value("meetingGames", 4);
         o.meetingWinsAtStart = r.wins;
@@ -624,17 +641,38 @@ void owner_week(World& w, const std::string& team)
         w.log_tx(team, "owner_meeting", "", met ? "the owner's condition met" : "the owner's condition missed");
         o.meetingUntilGames = -1;
     }
-    // a spell at Very low ends with the GM fired
+    // #16: the final warning's condition, judged once its games are played
+    if (o.finalSeason == w.year.season && o.finalGames > 0 && r.games >= o.finalGames) {
+        const bool met = r.wins >= o.finalWins;
+        w.log_tx(team, "owner_final_warning", "", met ? "the final warning's condition met" : "the final warning's condition missed");
+        o.finalSeason = -1;
+        if (!met && !seat_search_open(w, team)) {
+            o.spellWarned = true;
+            fire_gm(w, team, "missed the final warning (win " + std::to_string(o.finalWins) + " of the first " + std::to_string(o.finalGames) + ")");
+            return;
+        }
+    }
+    // a spell at Very low ends with the seat holder fired (only after a warning in this spell; none while a search runs)
     o.veryLowWeeks = standing_label(w, o.standing) == "Very low" ? o.veryLowWeeks + 1 : 0;
-    if (o.veryLowWeeks >= S.value("firedWeeks", 4) + o.scales["patience"] / 5 && o.gmSeasons >= O(w).at("firing").value("minSeasons", 2)) fire_gm(w, team, "a spell at Very low standing");
+    if (o.veryLowWeeks >= S.value("firedWeeks", 4) + o.scales["patience"] / 5 && o.gmSeasons >= O(w).at("firing").value("minSeasons", 2) && o.spellWarned && !seat_search_open(w, team))
+        fire_gm(w, team, "a spell at Very low standing");
 }
 
 void owner_review(World& w)
 {
+    // #16 section 2: each club's review runs the day after its last game (seat_reviews_due); any still due run now
+    for (const auto& t : w.L.teams)
+        if (w.teams.at(t.id).owner.reviewedSeason != w.year.season) owner_review_team(w, t.id);
+}
+
+void owner_review_team(World& w, const std::string& team)
+{
     const Json& G = O(w).at("goals");
     const Json& Rv = O(w).at("review");
-    for (const auto& t : w.L.teams) {
+    {
+        const auto& t = w.L.team(team);
         OwnerState& o = w.teams.at(t.id).owner;
+        o.reviewedSeason = w.year.season;
         double delta = 0;
         bool primaryMissed = false;
         std::string card;
@@ -645,7 +683,8 @@ void owner_review(World& w)
             primaryMissed = primaryMissed || (g.tier == "primary" && !g.met);
             card += (card.empty() ? "" : "; ") + g.label + ": " + (g.met ? "met" : "missed");
         }
-        if (const int vs = score_vision(w, t.id)) {
+        const int vs = score_vision(w, t.id);
+        if (vs) {
             delta += vs > 0 ? G.at("vision").value("met", 15.0) : G.at("vision").value("missed", -15.0);
             card += "; vision (" + o.vision.label + "): " + (vs > 0 ? "met" : "missed");
         }
@@ -657,7 +696,25 @@ void owner_review(World& w)
         o.pitchAccepted = r.chance(std::clamp(accept, 0.0, 0.95));
         if (!o.pitchAccepted) o.standing = std::clamp(o.standing + Rv.value("pitchRejected", -2.0), 0.0, 100.0);
         w.log_tx(t.id, "owner_review", "", card + " -> standing " + standing_label(w, o.standing) + (o.pitchAccepted ? "; pitch for facilities money accepted" : "; pitch rejected"));
-        if (standing_label(w, o.standing) == "Very low" && primaryMissed && o.gmSeasons + 1 >= O(w).at("firing").value("minSeasons", 2)) fire_gm(w, t.id, "the season review (" + card + ")");
+        seat_review(w, t.id, vs); // #16: the resume's season line
+        const std::string label = standing_label(w, o.standing);
+        if (label == "Low" || label == "Very low") o.inSpell = true;
+        else o.inSpell = o.spellWarned = false;
+        if (label == "Very low" && primaryMissed && o.gmSeasons + 1 >= O(w).at("firing").value("minSeasons", 2) && !seat_search_open(w, t.id)) {
+            if (o.spellWarned) {
+                fire_gm(w, t.id, "the season review (" + card + ")");
+                return;
+            }
+            // #16 section 2: no warning came in this spell: a final warning instead (a condition for next season)
+            const Json& F = w.dir.cached("owner/career.json").at("warning");
+            o.spellWarned = true;
+            o.finalSeason = w.year.season + 1;
+            o.finalWins = F.value("finalWins", 6);
+            o.finalGames = F.value("finalGames", 10);
+            w.log_tx(t.id, "owner_final_warning", "", "a final warning: win " + std::to_string(o.finalWins) + " of the first " + std::to_string(o.finalGames) + " next season");
+            seat_count(w, "finalWarnings");
+        }
+        seat_contract_review(w, t.id); // #16 section 1: extension, a year, or not renewed; an AI GM may retire
     }
 }
 
@@ -691,18 +748,26 @@ std::string owner_talk(World& w, const std::string& team, const std::string& top
 
 void fire_gm(World& w, const std::string& team, const std::string& reason)
 {
+    // #16: the owner fires the seat holder (you on your club, the AI GM elsewhere), only after a warning in this spell
+    OwnerState& ow = w.teams.at(team).owner;
+    seat_count(w, "firings");
+    if (ow.spellWarned) seat_count(w, "firingsWarned");
     Rng r(w.seed ^ Rng::hash("firing/" + team + "/" + std::to_string(w.today)), 31);
     const bool coach = r.chance(O(w).at("firing").value("coachToo", 0.5));
-    for (const char* role : {"General manager", "Head coach"}) {
-        if (std::string(role) == "Head coach" && !coach) continue;
-        // #13: he joins the pool (fired staff stay as people); his successor is hired now from whoever can join today
+    if (coach) { // coaches can be replaced any time (#16 Q6): his successor now, from whoever can join today
         for (auto& s : w.st.staff)
-            if (s.teamId == team && s.role == role) s.leaving = true;
-        fill_seat_now(w, team, role, "the owner fired his predecessor");
-        w.firings.push_back({w.year.season, w.today, team, role, reason});
-        w.log_tx(team, std::string(role) == "General manager" ? "gm_fired" : "hc_fired", "", reason);
+            if (s.teamId == team && s.role == "Head coach") s.leaving = true;
+        fill_seat_now(w, team, "Head coach", "the owner fired his predecessor");
+        w.firings.push_back({w.year.season, w.today, team, "Head coach", reason});
+        w.log_tx(team, "hc_fired", "", reason);
     }
-    sync_team_philosophy(w, team); // AV6: the new GM's philosophy (on him; #9 section 9)
+    // the seat: he leaves (an AI GM stays on the books until the new man joins); an interim runs the club until its
+    // season is over, then the search (seat.cpp)
+    w.firings.push_back({w.year.season, w.today, team, "General manager", reason});
+    w.log_tx(team, "gm_fired", "", reason);
+    seat_fired(w, team, reason);
+    ow.veryLowWeeks = 0;
+    ow.finalSeason = -1;
     if (coach) { // #44 A4: a new head coach brings schemes, picked toward the GM's leans
         pick_schemes_for_head_coach(w, team);
         const Philosophy& ph = w.teams.at(team).philosophy;
@@ -712,16 +777,7 @@ void fire_gm(World& w, const std::string& team, const std::string& reason)
             if ((!po.empty() && po == w.teams.at(team).offScheme) || (!pd.empty() && pd == w.teams.at(team).defFamily)) ++w.hcSchemeMatches[w.year.season];
         }
     }
-    assign_coach_traits(w);                              // a new head coach brings his traits
-    seed_coach_tendencies(w);                            // #95: and his tendencies
-    staff_career_seed(w);                                // #13: his group sliders
-    OwnerState& o = w.teams.at(team).owner;
-    o.standing = o.standingWeekAgo = O(w).at("standing").value("start", 55.0);
-    o.veryLowWeeks = 0;
-    o.gmSeasons = 0;
-    o.seasonsKnown = 0;   // a new GM reads the owner through the fog again (#179)
-    o.visionDeadline = 0; // and gets a fresh mandate at the next league year
-    o.vision.met = -1;
+    // the owner's fresh start (standing, the fog, a new mandate) comes with the new head of football (seat.cpp)
 }
 
 } // namespace fmgmt

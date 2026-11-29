@@ -50,6 +50,7 @@
 #include "footballmgmt/roster_games.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/staff.h"
+#include "footballmgmt/seat.h"
 
 namespace fmgmt {
 
@@ -451,6 +452,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     generate_classes(W);
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
+    seat_init(W);  // #16: league-start GMs' pasts and seats; you, when the save has a club of yours
     for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
         if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
@@ -567,6 +569,7 @@ void begin_league_year(World& w, int season)
         w.reindex();
         for (const auto& id : retiring) w.file(id).reserve = Reserve::None;
         staff_new_league_year(w); // #13: staff age, grow and decline, retire; the pool thins
+        seat_new_league_year(w);  // #16: your earnings; time out of work
         for (auto it = w.files.begin(); it != w.files.end();) it = w.player(it->first) || !it->second.seasons.empty() ? std::next(it) : w.files.erase(it);
         ai_position_moves(w);
     }
@@ -1080,6 +1083,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 agents_season_end(W);        // #42: relationships fade; agents' careers move
                 tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
+                seat_season_end(W);          // #16: Executive of the Year; seat holders' reputation; titles remembered
                 staff_season_end(W);         // #13: reputation follows the record
                 staff_ties_season_end(W);    // #13 S3: players' ties with their coaches
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
@@ -1090,7 +1094,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_season_end(W);
             }
         }
+        step = "seat_reviews";
+        seat_reviews_due(W); // #16: each club's owner review the day after its last game (before Black Monday's staff step)
         if (!W.year.weekGames.empty() && W.today == W.year.weekGames.back() + 1) { step = "staff_black_monday"; staff_black_monday(W); } // #13
+        step = "seat_daily";
+        seat_daily(W); // #16: the searches, your interviews and offers, approaches, the guarantee
         step = "staff_carousel";
         staff_carousel_daily(W); // #13: offers until every seat is filled
         staff_requests_daily(W); // #13: your requests' deadlines

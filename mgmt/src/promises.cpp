@@ -1,5 +1,6 @@
 // #7 Promises with conditions (promises.h).
 #include "footballmgmt/promises.h"
+#include "footballmgmt/seat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -84,7 +85,8 @@ void outcome(World& w, Promise& p, const std::string& status, double scale = 1.0
         w.log_tx(p.team, "promise_kept", p.playerId, what); // (morale: mood_scan_log)
     } else if (status == "broken" || status == "broken_met") {
         const bool met = status == "broken_met";
-        const double loss = num(V, "brokenLoss", 12) * (met ? num(V, "metMultiplier", 1.5) : 1.0) * scale;
+        // #16 section 7: the old regime's promise, broken in the new regime's first season, costs half
+        const double loss = num(V, "brokenLoss", 12) * (met ? num(V, "metMultiplier", 1.5) : 1.0) * scale * inherited_promise_scale(w, p.team, p.madeDay);
         rep.credibility = std::max(0, rep.credibility - static_cast<int>(std::lround(loss)));
         rep_event(w, p.team, "breaks_promises", scale);
         if (scale >= 0.5) agent_event(w, p.playerId, p.team, "promise_broken");

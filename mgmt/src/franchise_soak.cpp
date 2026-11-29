@@ -2016,6 +2016,25 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("staff", "Staff-hire picks awarded a year (clubs)", py("staffHirePicks"), 2, 8, 0, 15);
                 add("staff", "People in the staff pool (mean)", S.value("pool", 0.0), 60, 250, 10, 600);
             }
+            // #16 your career (proposal 16's soak checks)
+            if (V.contains("seat") && V.at("seat").contains("perYear")) {
+                const Json& S = V.at("seat");
+                auto py = [&](const char* k) { return S.at("perYear").value(k, 0.0); };
+                add("seat", "Seats opened a year (fired + retired + not renewed + left)", py("seatsOpened"), 3, 9, 1, 15);
+                add("seat", "Warnings before every firing (%)", S.value("warnedPct", 100.0), 99.999, 100.001, 99.999, 100.001);
+                if (S.value("retreadPct", -1.0) >= 0) add("seat", "New GMs who held a seat before (%)", S.value("retreadPct", -1.0), 20, 45, 5, 70);
+                if (S.value("promotedPct", -1.0) >= 0) add("seat", "New GMs promoted from assistant GM or director (%)", S.value("promotedPct", -1.0), 40, 70, 15, 90);
+                if (S.value("tenure", -1.0) >= 0) add("seat", "Mean GM tenure (seasons, terms that ended)", S.value("tenure", -1.0), 4.5, 8, 2.5, 11);
+                if (S.value("rehiredPct", -1.0) >= 0) add("seat", "Fired GMs rehired within two cycles (%)", S.value("rehiredPct", -1.0), 25, 50, 5, 75);
+                add("seat", "Seats left with an interim past the combine (most in a season)", S.value("pastCombineMax", 0.0), 0, 0, -1e18, 0.5);
+                if (S.value("proxyInterviewedPct", -1.0) >= 0) {
+                    add("seat", "User proxy: interviewed in the cycle he was fired (%)", S.value("proxyInterviewedPct", -1.0), 95, 100.001, 80, 100.001);
+                    add("seat", "User proxy: hired within two cycles (%)", S.value("proxyHiredPct", -1.0), 99.999, 100.001, 95, 100.001);
+                }
+                if (S.value("carriedPct", -1.0) >= 0) add("seat", "A moved GM's club runs his philosophy (%)", S.value("carriedPct", -1.0), 99.999, 100.001, 90, 100.001);
+                add("seat", "Final warnings a year", py("finalWarnings"), 0, 6, -1e18, 15);
+                add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
+            }
             if (V.at("coachFatigueMult").get<double>() >= 0) {
                 const double old = w.dir.cached("players/tendencies.json").at("coaches").value("oldFatigue", 1.0);
                 add("league", "Practice fatigue from coaching, league mean (x)", V.at("coachFatigueMult").get<double>(), old * 0.99, old * 1.01, old * 0.97, old * 1.03);
