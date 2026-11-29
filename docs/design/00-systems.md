@@ -1002,7 +1002,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     relationships from them: noted for #5.
 
 **Testing**
-20. **Enhanced soak test:** add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury
+20. ~~**Enhanced soak test:**~~ **Done: approved 2026-11-29** (proposals/20-enhanced-soak.md, refresh; register
+    proposals/20-soak-register.md): the register of every approved proposal's soak checks is the soak's to-do list (66
+    missing and 34 partly added next); every target carries its source and date; watch items sorted stale or real
+    before tuning; 90+ target reset to about 8–20; new checks for champion variety, draft outcomes, the rating-effect
+    test and a staff-effect test; the original's settled points kept. Original: add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury
     mix, coach pool size and quality, champion variety and dynasty length, long-run AI cap health; work through the
     current "watch" items.
 21. ~~**Draft soak**~~ — **done:** approved 2026-11-19 (proposals/21-draft-soak.md): follows every class through
@@ -1219,7 +1223,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     free-agent losses, holdouts as a signing outcome, and the **league's minimum spend** (the 90 % cash floor in
     force, shortfall paid to players). Starting evidence: management's 20-season soak drifts to 78 % cap use as
     cheap-roster teams pile up rollover (fog-scouting-review.md). Conditional picks stay in #9 §6. Screens are #40's.
-51. **Difficulty, full review** (Rob 2026-11-20): every setting difficulty touches, as presets plus custom sliders:
+51. **Difficulty, full review** (**the last item**, Rob 2026-11-29: build one base version first, then adjust for
+    difficulty; proposal written and parked, proposals/51-difficulty.md) (Rob 2026-11-20): every setting difficulty touches, as presets plus custom sliders:
     AI GM and AI scout skill distributions (never the truth, #9), on-field opponent AI (never your controls or
     ratings, 07 V4), owner patience and goals, fog width and scouting speed, injury and development rates if any,
     trade and negotiation leniency (or none: one AI, 03 #38), the money and cap, what changes mid-save, and what the
