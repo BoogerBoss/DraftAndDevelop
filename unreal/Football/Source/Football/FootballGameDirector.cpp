@@ -181,6 +181,8 @@ void AFootballGameDirector::NewGame()
 	}
 	Booth.Reset();
 	RecordsFed = KickRecordsFed = KicksShown = BoothLinesShown = 0;
+	BoothQueue.Reset();
+	BoothClock = 0.0;
 	SnapRecord = -1;
 	if (!bPlainTicker)
 	{
@@ -248,6 +250,13 @@ void AFootballGameDirector::ShowNextSnap()
 {
 	Kick.Reset();
 	PullLog();
+	if (Booth && !Game->over()) // the booth's set-up for the snap about to happen
+	{
+		for (const FBoothLine& L : BoothQueue) Ticker.Add(L.Text); // whatever the last play still had waiting goes now
+		BoothQueue.Reset();
+		Booth->presnap(Game->state());
+		FeedBooth();
+	}
 	if (Game->over())
 	{
 		Stage = EStage::Over;
@@ -383,16 +392,32 @@ void AFootballGameDirector::FeedBooth()
 		Booth->close(A);
 		BoothLinesShown = -BoothLinesShown - 1; // closed (the lines so far are still shown below)
 	}
-	// Its new lines into the ticker: "Quinn: ...".
+	// Its new lines, each at its moment: a line's time is from the snap, and the snap's record arrives as the play
+	// ends, so a line of the snap just played waits (its time - the play's length); everything else shows now.
+	double PlayEnd = 5.0;
+	if (!SnapEvents.empty()) PlayEnd = double(SnapEvents.back().tick - SnapEvents.front().tick) / 60.0 + 0.3;
 	const auto& Lines = Booth->lines();
 	const int32 Shown = BoothLinesShown >= 0 ? BoothLinesShown : -BoothLinesShown - 1;
+	double Last = BoothQueue.Num() > 0 ? BoothQueue.Last().ShowAt : BoothClock;
 	for (int32 k = Shown; k < int32(Lines.size()); ++k)
 	{
 		const fcall::Line& L = Lines[size_t(k)];
 		const std::string& Who = L.speaker == fcall::Speaker::PlayByPlay ? std::string("Quinn") : std::string("Harmon");
-		Ticker.Add(FString::Printf(TEXT("%s: %s"), UTF8_TO_TCHAR(Who.c_str()), UTF8_TO_TCHAR(L.text.c_str())));
+		// (The game leaves seconds between snaps, not a broadcast's 35: the waits are kept within 2 s.)
+		const double Wait = L.snap == SnapRecord && L.slot != "set-up" ? FMath::Clamp(L.at - PlayEnd, 0.0, 2.0) : 0.0;
+		Last = FMath::Max(Last, BoothClock + Wait); // (in order: never ahead of a line queued before it)
+		BoothQueue.Add({FString::Printf(TEXT("%s: %s"), UTF8_TO_TCHAR(Who.c_str()), UTF8_TO_TCHAR(L.text.c_str())), Last});
 	}
 	BoothLinesShown = BoothLinesShown >= 0 ? int32(Lines.size()) : -int32(Lines.size()) - 1;
+	PumpBooth(0.f);
+}
+
+void AFootballGameDirector::PumpBooth(float GameSeconds)
+{
+	BoothClock += GameSeconds;
+	int32 Due = 0;
+	while (Due < BoothQueue.Num() && BoothQueue[Due].ShowAt <= BoothClock) Ticker.Add(BoothQueue[Due++].Text);
+	if (Due > 0) BoothQueue.RemoveAt(0, Due);
 	while (Ticker.Num() > 5) Ticker.RemoveAt(0);
 }
 
@@ -600,6 +625,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	const bool bFast = (bKickStage || !bHuman) && PC && (PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top) || PC->IsInputKeyDown(EKeys::F));
 	const float Speed = bFast ? 4.f : (bKickStage || bHuman ? 1.f : SnapSpeed);
 	SimSpeed = Speed;
+	if (Booth) PumpBooth(DeltaSeconds * Speed);
 
 	switch (Stage)
 	{

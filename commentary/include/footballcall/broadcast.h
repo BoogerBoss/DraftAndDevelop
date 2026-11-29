@@ -19,7 +19,8 @@ struct Broadcast {
     std::unique_ptr<Booth> booth;
 };
 
-Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info);
+// live_presnap: call the booth's set-up before each snap, as the 3D game does (Booth::presnap).
+Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info, bool live_presnap = false);
 
 // Loads the line files (data/commentary) with the booth's events declared and checks them.
 RuleSet load_rules(const std::string& dir = FCALL_DATA_DIR);

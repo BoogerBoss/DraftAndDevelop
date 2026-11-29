@@ -362,7 +362,11 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   (`data/commentary/55-people.json`); `leaguesim --booth W` calls a league game after W weeks
   (`docs/sample-booth-league-game.txt`). The Unreal ticker shows the booth's lines (made-up names until the game is
   fed real rosters; `-FootballPlainTicker` keeps the old play-by-play); a kick's call waits until the kick is shown.
-- **Not yet:** the 3D game fed by management's rosters (it plays default teams today), the voice (stage 7).
+- **Ticker timing (2026-11-29):** the set-up line before the snap (`Booth::presnap`), then the call as the play ends,
+  the result and the analyst after it, each at its moment (waits kept within 2 s: the game leaves seconds between
+  snaps, not a broadcast's 35); anything still waiting goes up when the next snap is set.
+- **Not yet:** the 3D game fed by management's rosters (it plays default teams on main; the managed match exists on the
+  unmerged proto/ui branch: its game director then needs the booth feed), the voice (stage 7).
   Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
   set-up lines, drive facts every snap.
 

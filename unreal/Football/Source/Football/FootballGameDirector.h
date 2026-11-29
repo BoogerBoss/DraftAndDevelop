@@ -103,6 +103,7 @@ private:
 	void HandleCapture();
 	void PullLog(int32 UpTo = -1);   // the play-by-play into the ticker (up to a line index; -1 all)
 	void FeedBooth();                // the commentary booth (#110): new play records, a kick's once it has been shown
+	void PumpBooth(float GameSeconds); // the booth's lines into the ticker at their times
 	void ShowNextSnap();             // the prepared snap's field and formation, pre-snap
 	void StartKick();                // show PendingKicks[KickIndex]
 	void StepKick(float Dt);
@@ -149,6 +150,15 @@ private:
 	fsim::PassReport SnapReport;
 	std::vector<fsim::PlayEvent> SnapEvents;
 	FString SnapCallName;
+	// Each booth line waits for its moment (a broadcast's order: the set-up before the snap, the call as the play
+	// ends, the result a beat later, the analyst after): game seconds on the booth's own clock.
+	struct FBoothLine
+	{
+		FString Text;
+		double ShowAt = 0.0;
+	};
+	TArray<FBoothLine> BoothQueue;
+	double BoothClock = 0.0;
 	fsim::GameState SnapState;       // the situation at this snap (for the HUD and field)
 
 	FString ShotPath;

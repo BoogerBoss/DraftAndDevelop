@@ -390,6 +390,43 @@ void Booth::segments_before(const PlayRecord& rec)
     last_clock_ = rec.clock / 10.0;
 }
 
+void Booth::presnap(const fsim::GameState& s)
+{
+    if (s.over) return;
+    PlayRecord rec;
+    rec.quarter = std::uint8_t(s.quarter);
+    rec.offense = std::uint8_t(s.offense);
+    rec.down = std::uint8_t(s.down);
+    rec.distance = std::uint8_t(std::clamp(s.distance, 0, 255));
+    rec.yardline = std::uint8_t(std::clamp(s.yardline, 0, 100));
+    rec.score_off = std::uint8_t(std::clamp(s.score[std::size_t(s.offense)], 0, 255));
+    rec.score_def = std::uint8_t(std::clamp(s.score[std::size_t(1 - s.offense)], 0, 255));
+    rec.clock = std::int16_t(std::clamp(static_cast<int>(std::lround(double(s.clock) * 10)), 0, 32767));
+    segments_before(rec); // a quarter's end or the two-minute warning comes first
+    index_ = snaps_;
+    tok_.clear();
+    tok_person_.clear();
+    const int o = rec.offense;
+    Facts f;
+    base_situation(f, rec);
+    f["going_for_it"] = rec.down == 4;
+    tok_["off"] = info_.team[std::size_t(o)];
+    tok_["def"] = info_.team[std::size_t(1 - o)];
+    tok_["off_city"] = info_.city[std::size_t(o)];
+    tok_["def_city"] = info_.city[std::size_t(1 - o)];
+    tok_["pbp"] = info_.pbp_name;
+    tok_["analyst"] = info_.analyst_name;
+    tok_person_["qb"] = {o, fsim::kPersonQB};
+    tok_["spot"] = spot_words(rec.yardline, tok_["off"], tok_["def"]);
+    tok_["down_distance"] = down_distance_words(rec.down, rec.distance, rec.yardline);
+    tok_["clock"] = clock_words(rec.clock / 10.0);
+    tok_["quarter"] = ordinal_words(rec.quarter);
+    role_background(f, "qb", o, fsim::kPersonQB);
+    gap_ = f["hurry"] > 0 ? 22 : 38;
+    say("PreSnap", "set-up", f, -6, rec.quarter, rec.clock / 10.0);
+    presnap_said_ = true;
+}
+
 void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* detail)
 {
     segments_before(rec);
@@ -401,7 +438,10 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
     case PlayKind::Run:
     case PlayKind::Scramble:
     case PlayKind::Sack: scrimmage(rec, after, detail); break;
-    default: kick_play(rec, after); break;
+    default:
+        kick_play(rec, after);
+        presnap_said_ = false; // (a flag before the snap: the next snap gets its own set-up)
+        break;
     }
     score_ = after.score;
 }
@@ -596,7 +636,8 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     wp_samples_.push_back({f["wp"], o});
     double play_end = 5;
     if (d && d->events && !d->events->empty()) play_end = (d->events->back().tick - d->events->front().tick) / 60.0 + 0.3;
-    say("PreSnap", "set-up", f, -6, rec.quarter, clock);
+    if (!presnap_said_) say("PreSnap", "set-up", f, -6, rec.quarter, clock);
+    presnap_said_ = false;
     say("PlayCall", "live", f, 0.3, rec.quarter, clock);
     const bool big = rec.touchdown || rec.turnover || rec.safety;
     if (rec.foul) say("Flag", "flag", f, play_end + 0.7, rec.quarter, clock); // the flag before the result it changes

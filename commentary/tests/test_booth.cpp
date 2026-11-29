@@ -3,6 +3,7 @@
 // snaps, not all; the crowd gets room.
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -84,4 +85,26 @@ TEST_CASE("the same seed calls the same game")
     const Broadcast a = broadcast_game(setup(7), rs, info(7)), b = broadcast_game(setup(7), rs, info(7));
     REQUIRE(a.booth->lines().size() == b.booth->lines().size());
     for (std::size_t i = 0; i < a.booth->lines().size(); ++i) CHECK(a.booth->lines()[i].text == b.booth->lines()[i].text);
+}
+
+TEST_CASE("live set-up: the set-up line comes before the snap, once, and the rest of the snap follows")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    const Broadcast b = broadcast_game(setup(19), rs, info(19), true);
+    const auto& plays = b.game->plays();
+    std::map<int, std::vector<std::string>> slots;
+    for (const Line& l : b.booth->lines()) slots[l.snap].push_back(l.slot);
+    int snaps = 0;
+    for (std::size_t i = 0; i < plays.size(); ++i) {
+        const fsim::PlayKind k = plays[i].kind;
+        if (k != fsim::PlayKind::Pass && k != fsim::PlayKind::Run && k != fsim::PlayKind::Scramble && k != fsim::PlayKind::Sack) continue;
+        ++snaps;
+        const auto& s = slots[int(i)];
+        CHECK_MESSAGE(std::count(s.begin(), s.end(), std::string("set-up")) == 1, "snap " << i);
+        // The set-up before the live call.
+        const auto su = std::find(s.begin(), s.end(), std::string("set-up")), lv = std::find(s.begin(), s.end(), std::string("live"));
+        CHECK(su < lv);
+    }
+    CHECK(snaps > 100);
 }

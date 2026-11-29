@@ -44,7 +44,7 @@ After after_of(const fsim::Game& g, std::size_t i)
 }
 } // namespace
 
-Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info)
+Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info, bool live_presnap)
 {
     Broadcast b;
     b.game = std::make_unique<fsim::Game>(setup);
@@ -83,6 +83,10 @@ Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, con
         if (!g.pending()) {
             feed(false);
             continue;
+        }
+        if (live_presnap) {
+            feed(true); // everything before this snap first (kicks, flags), as the game shows them
+            booth.presnap(g.state());
         }
         fsim::PassPlay p(s);
         while (!p.over()) p.step();

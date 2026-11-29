@@ -82,6 +82,9 @@ public:
     static void declare(RuleSet& rules);
 
     void open();                                                        // the game's opening
+    // A live game's set-up line, before the snap (the 3D game): the situation as the snap is about to happen. The
+    // record() that follows for this snap then skips its own set-up. (Headless runs don't call it: record() says it.)
+    void presnap(const fsim::GameState& s);
     void record(const fsim::PlayRecord& rec, const After& after, const SnapDetail* detail = nullptr);
     void close(const After& final_state);                               // the final whistle
 
@@ -170,6 +173,7 @@ private:
     std::vector<std::pair<double, std::string>> swings_; // (|swing|, a short description) for the close
     // Timing within the current snap.
     double cursor_ = 0, gap_ = 38;
+    bool presnap_said_ = false; // presnap() spoke for the snap whose record is next
 };
 
 } // namespace fcall
