@@ -1080,7 +1080,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Steady). Personality archetypes must be **derived from the 9 traits**, not a generation recipe nudged by prospect
     type (#2 removed types); coach versions under the one person model (#27). **Parked 2026-11-28** with Rob's
     answers so far; to be finalised together with #108 (Rob).
-38. **Draft board, draft day, consensus movement, risers and fallers:** the public consensus board must **move a lot
+38. ~~**Draft board, draft day, consensus movement, risers and fallers:**~~ **Done: approved 2026-11-28**
+    (proposals/38-draft-board.md): the public consensus is a rolled gap per prospect (odds bands, tighter for top
+    talent; an August gap moving to a draft-day gap, the combine the biggest step; monthly wobble only); a public top
+    200, the rest Unranked and alphabetical; AI teams see only the top 200; the blind spots (production, measurables,
+    school) stay; risers and fallers monthly and after events; director's tiers, versus consensus, scout split, needs,
+    don't draft; a pausable draft clock; picks tagged against the consensus and your board; mock drafts in (#109).
+    Original: the public consensus board must **move a lot
     early in the season** (if its top 50 were the true top 50, you'd know exactly whom to scout) and settle toward the
     draft; draft moves (risers and fallers through the season, all-star games, the combine, pro days); a review of
     your director's board and the draft room (03 R3, 00 §8 and the draft section) after #2 and #36.
@@ -1504,6 +1510,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
 108. **Roles review** (Rob 2026-11-28, from #37): to be combined with #37's play styles. Scope to be set with Rob
      before it's written.
+109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
+     and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
