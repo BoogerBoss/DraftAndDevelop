@@ -1149,7 +1149,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
       never paid out).
     - AI teams: win-now GMs push money into later years; cap-tight teams use bonuses to lower this year's hit;
       cautious GMs prefer escalators and short deals, aggressive ones lock in long.
-46. **Fast mode: revisit and retest** (Rob 2026-11-20): fast mode is built as the coarse step only (sim 5bb6af3; it
+46. ~~**Fast mode: revisit and retest**~~ **Done: approved 2026-11-29** (proposals/46-fast-mode.md): the full engine
+    for every game in a save; budgets on a typical 8-core PC (a week 3 s, a season 60 s, 10 seasons 10 min); fast mode
+    only as a fallback and for tools; dice-only line play dropped unless needed; the sim session retests. Original
+    (Rob 2026-11-20): fast mode is built as the coarse step only (sim 5bb6af3; it
     matched the full engine on 4 of 5 samples, passing about 1.5 % hot, and may understate a great offensive line).
     Dice-only line play (HANDOFF decision 25) is deferred. Revisit after the #34 fix pass and with C9: measure
     history generation on a typical 8-core PC, rerun the full-vs-fast check, and build dice-only line play only if
