@@ -20,6 +20,7 @@ add_library(footballsim
     src/protect.cpp
     src/pressure.cpp
     src/pocket.cpp
+    src/userdef.cpp
     src/tackledrill.cpp
     src/kickplay.cpp
     src/energy.cpp
@@ -54,6 +55,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_rng.cpp
         tests/test_input.cpp
         tests/test_world.cpp
+        tests/test_userdef.cpp
         tests/test_contacts.cpp
         tests/test_links.cpp
         tests/test_balance.cpp

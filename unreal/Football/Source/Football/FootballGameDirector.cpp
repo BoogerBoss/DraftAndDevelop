@@ -84,13 +84,24 @@ AFootballGameDirector::AFootballGameDirector()
 	EyesRing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EyesRing->SetRelativeScale3D(FVector(1.6f, 1.6f, 0.01f));
 	EyesRing->SetCastShadow(false);
+
+	UserRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("UserRing"));
+	UserRing->SetupAttachment(RootComponent);
+	UserRing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	UserRing->SetRelativeScale3D(FVector(1.3f, 1.3f, 0.01f));
+	UserRing->SetCastShadow(false);
+	UserRing->SetVisibility(false);
 }
 
 void AFootballGameDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
-	if (FParse::Param(FCommandLine::Get(), TEXT("FootballHomeOnly"))) bPlayBothOffenses = false;
+	// (-FootballHomeOnly was the old way to play only Home: that's now the default, both ways.)
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
+	FParse::Value(FCommandLine::Get(), TEXT("FootballSwitchDelay="), SwitchDelay);
+	SwitchDelay = FMath::Clamp(SwitchDelay, 0.f, 2.f);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
 	// Frame sequences for review videos (as the pass viewer): -FootballGifDir=<dir> -FootballGifFrames=N -FootballGifStart=<s>.
@@ -113,6 +124,8 @@ void AFootballGameDirector::BeginPlay()
 		LandingRing->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(0.95f, 0.95f, 0.6f)));
 		EyesRing->SetStaticMesh(Cylinder);
 		EyesRing->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(1.f, 1.f, 1.f)));
+		UserRing->SetStaticMesh(Cylinder);
+		UserRing->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(1.f, 0.85f, 0.1f)));
 	}
 
 	FActorSpawnParameters Params;
@@ -160,7 +173,24 @@ void AFootballGameDirector::NewGame()
 
 bool AFootballGameDirector::HumanOnOffense() const
 {
-	return !bWatchAI && Game && (bPlayBothOffenses || Game->state().offense == 0);
+	return !bWatchAI && !bDefenceBot && Game && (bOffenseOnly || Game->state().offense == 0); // (the defence bot: Home's offense is AI)
+}
+
+// Home's defence (rulebook 38): the snap's offense is Away. (By the snap's state, so the camera and
+// the HUD hold through the result even when the ball changes hands.)
+bool AFootballGameDirector::HumanOnDefense() const
+{
+	return !bWatchAI && Game && !bOffenseOnly && SnapState.offense == 1;
+}
+
+// What the defender you play has on this call: his job (the back seven) or the rush.
+FString AFootballGameDirector::UserJob() const
+{
+	if (!Play) return FString();
+	const int32 Id = Stage == EStage::Live ? int32(Play->user_defender()) : UserDefender;
+	for (int32 i = 0; i < 7; ++i)
+		if (int32(Play->defender(i)) == Id) return ANSI_TO_TCHAR(fsim::to_string(Play->job(i)));
+	return TEXT("rush the passer");
 }
 
 FString AFootballGameDirector::CallName(int32 C) const
@@ -203,6 +233,13 @@ void AFootballGameDirector::ShowNextSnap()
 	Choice = Call.run >= 0 ? NumPass() + Call.run : Call.play;
 	Eyes = fsim::EyesStart::Middle;
 	Play = MakeUnique<fsim::PassPlay>(Call); // the formation, shown before the snap
+	// On defence: keep the man you played last snap (bodies keep their slots), else the middle linebacker.
+	if (HumanOnDefense())
+	{
+		const bool bValid = UserDefender >= 0 && UserDefender < int32(Play->world().bodies().size()) &&
+							Play->world().body(fsim::BodyId(UserDefender)).side == fsim::Side::Defense;
+		if (!bValid) UserDefender = int32(Play->default_user_defender());
+	}
 	BuildField();
 	ShowPlay();
 	Stage = EStage::PreSnap;
@@ -216,6 +253,7 @@ void AFootballGameDirector::Snap()
 		Call = Game->call_offense(Choice < NumPass() ? Choice : 0, Choice >= NumPass() ? Choice - NumPass() : -1, Eyes);
 	}
 	Play = MakeUnique<fsim::PassPlay>(Call);
+	if (HumanOnDefense() && UserDefender >= 0) Play->control_defender(fsim::BodyId(UserDefender), fsim::Scalar(SwitchDelay));
 	ShowPlay();
 	LookAhead.Reset();
 	LookAhead.RecordTick(Play->world(), NumBodies);
@@ -327,43 +365,112 @@ void AFootballGameDirector::PreSnapInput(APlayerController* PC)
 	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap();
 }
 
-void AFootballGameDirector::StepSim(APlayerController* PC)
+// Before the snap on defence: pick your man and the switch delay, then say you're ready.
+void AFootballGameDirector::PreSnapDefenceInput(APlayerController* PC)
 {
-	if (!HumanOnOffense() || !PC)
+	if (Pressed(PC, EKeys::Gamepad_FaceButton_Right, EKeys::K))
 	{
-		Play->step(nullptr);
-		bHeldHuman = false;
+		// B with the stick held: the nearest defender that way; alone: the next in line.
+		const fsim::Vec2 Stick = ReadPad(PC, true).move();
+		const fsim::BodyId From = fsim::BodyId(UserDefender);
+		const bool bAim = fsim::length(Stick) > 0.4;
+		const fsim::BodyId To = bAim ? Play->defender_toward(From, Stick) : Play->next_defender(From);
+		UserDefender = int32(To == From ? Play->next_defender(From) : To);
 	}
-	else
+	static const float Delays[] = {0.f, 0.15f, 0.3f, 0.5f};
+	int32 D = 0;
+	for (int32 k = 0; k < 4; ++k)
+		if (FMath::Abs(SwitchDelay - Delays[k]) < FMath::Abs(SwitchDelay - Delays[D])) D = k;
+	if (Pressed(PC, EKeys::Gamepad_DPad_Up, EKeys::Up)) SwitchDelay = Delays[FMath::Min(D + 1, 3)];
+	if (Pressed(PC, EKeys::Gamepad_DPad_Down, EKeys::Down)) SwitchDelay = Delays[FMath::Max(D - 1, 0)];
+	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap(); // ready: the offense snaps it
+}
+
+// The controller this tick as a sim input. Offense: the camera looks up the field (+x), so stick up
+// = downfield, stick right = sim -y. Defence: the camera looks back at the offense (-x), so stick up
+// = toward the line, stick right = sim +y.
+fsim::Input AFootballGameDirector::ReadPad(APlayerController* PC, bool bDefence) const
+{
+	if (!PC) return fsim::Input{};
+	float SX = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+	float SY = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
+	if (PC->IsInputKeyDown(EKeys::D)) SX += 1.f;
+	if (PC->IsInputKeyDown(EKeys::A)) SX -= 1.f;
+	if (PC->IsInputKeyDown(EKeys::W)) SY += 1.f;
+	if (PC->IsInputKeyDown(EKeys::S)) SY -= 1.f;
+	uint16 Buttons = fsim::kButtonNone;
+	if (PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftShift)) Buttons |= fsim::kButtonSprint;
+	if (PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftControl)) Buttons |= fsim::kButtonSixth;
+	const FKey Pads[5] = {EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_FaceButton_Left,
+						  EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_RightShoulder};
+	const FKey Keys[5] = {EKeys::J, EKeys::K, EKeys::L, EKeys::U, EKeys::I};
+	for (int32 i = 0; i < 5; ++i)
 	{
-		// The camera looks up the field (+x): stick up = downfield, stick right = sim -y.
-		float SX = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
-		float SY = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
-		if (PC->IsInputKeyDown(EKeys::D)) SX += 1.f;
-		if (PC->IsInputKeyDown(EKeys::A)) SX -= 1.f;
-		if (PC->IsInputKeyDown(EKeys::W)) SY += 1.f;
-		if (PC->IsInputKeyDown(EKeys::S)) SY -= 1.f;
-		uint16 Buttons = fsim::kButtonNone;
-		if (PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftShift)) Buttons |= fsim::kButtonSprint;
-		if (PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftControl)) Buttons |= fsim::kButtonSixth;
-		const FKey Pads[5] = {EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_FaceButton_Left,
-							  EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_RightShoulder};
-		const FKey Keys[5] = {EKeys::J, EKeys::K, EKeys::L, EKeys::U, EKeys::I};
-		for (int32 i = 0; i < 5; ++i)
-		{
-			if (PC->IsInputKeyDown(Pads[i]) || PC->IsInputKeyDown(Keys[i])) Buttons |= fsim::kReceiverButtons[i];
-		}
+		if (PC->IsInputKeyDown(Pads[i]) || PC->IsInputKeyDown(Keys[i])) Buttons |= fsim::kReceiverButtons[i];
+	}
+	if (!bDefence)
+	{
 		// Ball carrier: right stick left / right jukes, up trucks (keyboard Z / C, V).
 		Buttons |= fsim::carrier_gestures(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY));
 		if (PC->IsInputKeyDown(EKeys::Z)) Buttons |= fsim::kButtonJukeLeft;
 		if (PC->IsInputKeyDown(EKeys::C)) Buttons |= fsim::kButtonJukeRight;
 		if (PC->IsInputKeyDown(EKeys::V)) Buttons |= fsim::kButtonTruck;
-		fsim::Vec2 Stick(SY, -SX);
-		if (fsim::length(Stick) < 0.15) Stick = {};
-		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
+	}
+	fsim::Vec2 Stick = bDefence ? fsim::Vec2(-SY, SX) : fsim::Vec2(SY, -SX);
+	if (fsim::length(Stick) < 0.15) Stick = {};
+	return fsim::Input::from_stick(Stick, Buttons);
+}
+
+// -FootballDefenceBot (captures, no controller): your man plays his job for 0.8 s, then runs at the
+// ball; B the moment it's thrown (the man nearest it), Y as it comes down near him, X when he's
+// within a couple of metres of the carrier.
+fsim::Input AFootballGameDirector::DefenceBot()
+{
+	const fsim::BodyId Me = Play->user_defender();
+	if (Me == fsim::kNoBody) return fsim::Input{};
+	const fsim::World& W = Play->world();
+	const fsim::Body& B = W.body(Me);
+	const bool bAir = Play->phase() == fsim::PlayPhase::BallInAir;
+	fsim::Vec2 Spot = Play->ball().holder != fsim::kNoBody ? W.body(Play->ball().holder).pos : fsim::Vec2{Play->ball().pos.x, Play->ball().pos.y};
+	if (bAir) Spot = {Play->ball_target().x, Play->ball_target().y};
+	uint16 Buttons = fsim::kButtonSprint;
+	const int32 Tick = int32(W.tick());
+	if (Tick < 2) bBotSwitched = false;
+	if (bAir && !bBotSwitched)
+	{
+		bBotSwitched = true;
+		Buttons |= fsim::kButtonSecondary;
+	}
+	const fsim::Scalar Dist = fsim::length(Spot - B.pos);
+	if (bAir && Dist < 3 && Tick % 12 == 0) Buttons |= fsim::kButtonFourth;
+	if (!bAir && Play->contact() && Dist < 2.2 && Tick % 20 == 0) Buttons |= fsim::kButtonTertiary;
+	if (W.time() < 0.8 && Play->phase() == fsim::PlayPhase::Dropback) return fsim::Input{};
+	return fsim::Input::from_stick(Dist > 0.3 ? fsim::normalized_or(Spot - B.pos, {}) : fsim::Vec2{}, Buttons);
+}
+
+void AFootballGameDirector::StepSim(APlayerController* PC)
+{
+	const bool bOff = HumanOnOffense() && PC;
+	const bool bDef = HumanOnDefense() && (PC || bDefenceBot);
+	bHeldHuman = false;
+	bHeldDefence = false;
+	if (bDef)
+	{
+		const fsim::Input D = bDefenceBot ? DefenceBot() : ReadPad(PC, true);
+		Play->step(nullptr, &D);
+		HeldDefence = D;
+		bHeldDefence = true;
+	}
+	else if (bOff)
+	{
+		const fsim::Input In = ReadPad(PC, false);
 		Play->step(&In);
 		HeldInput = In;
 		bHeldHuman = true;
+	}
+	else
+	{
+		Play->step(nullptr);
 	}
 	LookAhead.RecordTick(Play->world(), NumBodies);
 	Prev = Curr;
@@ -386,14 +493,16 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	}
 	// Fast-forward while watching the AI (the Away team's drives, or the whole game).
 	const bool bKickStage = Stage == EStage::Kick || Stage == EStage::KickDone;
-	const bool bFast = (bKickStage || !HumanOnOffense()) && PC && (PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top) || PC->IsInputKeyDown(EKeys::F));
-	const float Speed = bFast ? 4.f : (bKickStage || HumanOnOffense() ? 1.f : SnapSpeed);
+	const bool bHuman = HumanOnOffense() || HumanOnDefense(); // (on defence Y is a ball button, not fast-forward)
+	const bool bFast = (bKickStage || !bHuman) && PC && (PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top) || PC->IsInputKeyDown(EKeys::F));
+	const float Speed = bFast ? 4.f : (bKickStage || bHuman ? 1.f : SnapSpeed);
 	SimSpeed = Speed;
 
 	switch (Stage)
 	{
 	case EStage::PreSnap:
 		if (HumanOnOffense()) PreSnapInput(PC);
+		else if (HumanOnDefense() && !bDefenceBot) PreSnapDefenceInput(PC);
 		else if (StageTime * Speed > 1.2f) Snap();
 		break;
 	case EStage::Live:
@@ -467,7 +576,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	// Animation step 2: the look-ahead (a copy of the play or kick run 0.6 s ahead; nothing goes back into the sim).
 	bool bPaths = UFootballAnimInstance::MatchingAvailable();
 	bool bLooked = true;
-	if (bPaths && Stage == EStage::Live && Play && !Play->over()) LookAhead.Predict(*Play, bHeldHuman ? &HeldInput : nullptr, NumBodies);
+	if (bPaths && Stage == EStage::Live && Play && !Play->over()) LookAhead.Predict(*Play, bHeldHuman ? &HeldInput : nullptr, NumBodies, bHeldDefence ? &HeldDefence : nullptr);
 	else if (bPaths && Stage == EStage::Kick && Kick && !Kick->over()) LookAhead.Predict(*Kick, NumBodies);
 	else bLooked = false;
 	bPaths = bPaths && (Stage == EStage::Live || Stage == EStage::Result || (Kick && (Stage == EStage::Kick || Stage == EStage::KickDone)));
@@ -518,6 +627,19 @@ void AFootballGameDirector::UpdateBall(float Alpha)
 	const bool bEyes = HumanOnOffense() && Stage == EStage::Live && Play->phase() == fsim::PlayPhase::Dropback && Call.run < 0;
 	EyesRing->SetVisibility(bEyes);
 	if (bEyes) EyesRing->SetWorldLocation(ToUE(Play->eye_spot(), 3.f));
+	// The defender you play: a gold ring - small while he's still finding his feet after a switch
+	// (the switch delay), full size once the stick has him.
+	const bool bUser = HumanOnDefense() && (Stage == EStage::PreSnap || Stage == EStage::Live);
+	const int32 Me = Stage == EStage::Live ? int32(Play->user_defender()) : UserDefender;
+	const bool bRing = bUser && Me >= 0 && Me < NumBodies;
+	UserRing->SetVisibility(bRing);
+	if (bRing)
+	{
+		const FVector At = FMath::Lerp(Prev.Body[Me].Location, Curr.Body[Me].Location, Alpha);
+		UserRing->SetWorldLocation(FVector(At.X, At.Y, 4.f));
+		const float S = Stage == EStage::Live && Play->user_waiting() ? 0.8f : (Stage == EStage::Live && Play->user_live() ? 1.5f : 1.2f);
+		UserRing->SetRelativeScale3D(FVector(S, S, 0.01f));
+	}
 }
 
 void AFootballGameDirector::PlaceBall(float Alpha)
@@ -756,8 +878,11 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 	Focus.Z = 0.f;
 	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
 	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
-	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
-	const FVector LookAt(CameraFocus.X + 1000.f, CameraFocus.Y * 0.6f, 0.f);
+	// On defence: further back and higher, behind the deepest safety, looking back at the offense.
+	const bool bD = HumanOnDefense();
+	const float Dir = bD ? -1.f : 1.f;
+	const FVector Loc(CameraFocus.X - Dir * (bD ? 2500.f : 1650.f), CameraFocus.Y * 0.5f, bD ? 1350.f : 950.f);
+	const FVector LookAt(CameraFocus.X + Dir * (bD ? 500.f : 1000.f), CameraFocus.Y * 0.6f, 0.f);
 	Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
 }
 
@@ -807,6 +932,17 @@ void AFootballGameDirector::ShowHud() const
 			if (Play && !Play->read_plan().empty())
 				GEngine->AddOnScreenDebugMessage(26, 0.f, FColor(160, 210, 255), FString::Printf(TEXT("Read: %s"), ANSI_TO_TCHAR(Play->read_plan().c_str())));
 		}
+		else if (HumanOnDefense())
+		{
+			FString DefCall = FString::Printf(TEXT("%s, %s front"), ANSI_TO_TCHAR(fsim::to_string(Call.coverage)), ANSI_TO_TCHAR(fsim::to_string(Call.front)));
+			if (Call.blitz) DefCall += TEXT(", robber blitz");
+			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(250, 199, 117),
+				FString::Printf(TEXT("YOUR DEFENCE (HOME): coach's call %s      you: %s      A / Space: ready"), *DefCall, *UserJob()),
+				true, FVector2D(1.8f, 1.8f));
+			const FString Delay = SwitchDelay <= 0.f ? FString(TEXT("off")) : FString::Printf(TEXT("%.2f s"), SwitchDelay);
+			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
+				FString::Printf(TEXT("B / K: next defender (hold the stick: the one that way)    D-pad up/down: switch delay %s    Start / T: watch    Back / R: new game"), *Delay));
+		}
 		else
 		{
 			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(200, 200, 200),
@@ -819,6 +955,12 @@ void AFootballGameDirector::ShowHud() const
 		{
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
 				TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)    With the ball: R-stick L/R juke, up truck   A stiff-arm  B spin  X dive"));
+		}
+		else if (HumanOnDefense())
+		{
+			const TCHAR* State = Play->user_waiting() ? TEXT("switching...") : (Play->user_live() ? TEXT("yours") : TEXT("on his job - move the stick to take him"));
+			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
+				FString::Printf(TEXT("You: %s (%s)    RT sprint   B switch to the ball   X dive   ball in the air: Y pick, A swat"), *UserJob(), State));
 		}
 		break;
 	case EStage::Result:
@@ -892,7 +1034,9 @@ void AFootballGameDirector::ShowHud() const
 
 void AFootballGameDirector::HandleCapture()
 {
-	if (!GifDir.IsEmpty() && PlayTime >= GifStart)
+	// (With -FootballDefenceBot frames are taken only on the defensive snaps.)
+	const bool bGifNow = !bDefenceBot || (HumanOnDefense() && (Stage == EStage::PreSnap || Stage == EStage::Live || Stage == EStage::Result));
+	if (!GifDir.IsEmpty() && PlayTime >= GifStart && bGifNow)
 	{
 		if (GifFramesTaken < GifFrames)
 		{

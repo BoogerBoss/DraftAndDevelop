@@ -90,9 +90,10 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
 - Characters use the engine's mannequin pack (`Content/Characters/Mannequins`) until the final
   character source is chosen.
 - Any map runs a full game via `AFootballDrillGameMode` (global default game mode) and
-  `AFootballGameDirector`: you call and play every offensive snap for both teams (pick the play
-  and the QB's eyes pre-snap, then play QB / ball carrier), the defences are AI;
-  `-FootballHomeOnly` plays only Home's offense; `-FootballWatch` watches AI vs AI,
+  `AFootballGameDirector`: you play Home both ways - on offense pick the play and the QB's eyes
+  pre-snap, then play QB / ball carrier; on defence the AI calls it and you play one defender
+  (rulebook 38; `-FootballSwitchDelay=<s>`, `-FootballDefenceBot` a scripted user for captures);
+  `-FootballOffenseOnly` the old way (every offense, both teams, defences AI); `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
   `-FootballMode=tackle` tackling view. Pass mode: `-FootballUnderCenter` (drops from under centre), `-FootballQbCam=1|2` (a

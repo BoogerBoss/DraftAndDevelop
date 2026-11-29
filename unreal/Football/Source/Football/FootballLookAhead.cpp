@@ -67,11 +67,13 @@ void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 Num
 	}
 }
 
-void FFootballLookAhead::Predict(const fsim::PassPlay& Play, const fsim::Input* Held, int32 NumBodies)
+void FFootballLookAhead::Predict(const fsim::PassPlay& Play, const fsim::Input* Held, int32 NumBodies, const fsim::Input* HeldDefence)
 {
 	const fsim::Input In = Held ? *Held : fsim::Input{};
+	const fsim::Input Def = HeldDefence ? *HeldDefence : fsim::Input{};
 	const bool bHuman = Held != nullptr;
-	PredictImpl(Play, [&](fsim::PassPlay& P) { P.step(bHuman ? &In : nullptr); }, NumBodies);
+	const bool bDef = HeldDefence != nullptr;
+	PredictImpl(Play, [&](fsim::PassPlay& P) { P.step(bHuman ? &In : nullptr, bDef ? &Def : nullptr); }, NumBodies);
 }
 
 void FFootballLookAhead::Predict(const fsim::KickPlay& Kick, int32 NumBodies)

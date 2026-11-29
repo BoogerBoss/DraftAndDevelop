@@ -819,8 +819,32 @@ public:
     // path; the copy never feeds back). Same state, same random stream: given the same inputs it plays on exactly.
     std::unique_ptr<PassPlay> clone() const;
 
-    void step(const Input* human = nullptr);
+    // `human` drives the offence (the QB, then the carrier); `defence` drives the user's defender
+    // (control_defender; rulebook 38).
+    void step(const Input* human = nullptr, const Input* defence = nullptr);
     PassReport run();
+
+    // User defence (rulebook 38). A human drives one defender - any of the eleven: the back seven or
+    // the four rushers - picked before the first step. Until he touches the stick (or presses dive or
+    // a ball button) the defender plays his own job (autopilot); from then on he's the human's for the
+    // snap and his job is left undone. In play, B switches to the defender nearest the ball; for
+    // `takeover` seconds after a switch the stick doesn't take him yet (0: at once) - time to find
+    // him. X dives at the ball carrier (or the QB in his drop); with the ball in the air Y goes for
+    // the interception, A swats it. RT sprints.
+    void control_defender(BodyId id, Scalar takeover = 0);
+    BodyId user_defender() const { return user_def_; }
+    bool user_live() const { return user_live_; }
+    bool user_waiting() const { return user_def_ != kNoBody && static_cast<int>(w_.tick()) < user_wait_until_; }
+    // Picking him (front ends, pre-snap): the eleven defenders left to right as the defence looks
+    // at the offence (-y first), the next one in that line, the nearest in a direction (field
+    // coordinates) from `from`, and the default - the middle linebacker.
+    std::vector<BodyId> defence_bodies() const;
+    BodyId next_defender(BodyId from, int step = 1) const;
+    BodyId defender_toward(BodyId from, Vec2 dir) const;
+    BodyId default_user_defender() const;
+    // The defender nearest the ball (the landing spot while it's in the air, else whoever has it),
+    // not `except` and not on the ground; `except` if there's nobody else.
+    BodyId nearest_to_ball(BodyId except) const;
 
     bool over() const { return phase_ == PlayPhase::Over; }
     PlayPhase phase() const { return phase_; }
@@ -1316,6 +1340,19 @@ private:
     int carrier_seek_ = 50;      // the carrier's seeks-contact tendency (#74)
     bool human_now_ = false;     // a human is driving this tick (the AI QB's slide doesn't apply)
     bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
+    // User defence (rulebook 38).
+    BodyId user_def_ = kNoBody;
+    bool user_live_ = false;       // the human has taken him over (his job is dropped)
+    int user_wait_until_ = 0;      // after a switch: the stick takes him from this tick
+    int takeover_ticks_ = 0;
+    std::uint16_t user_prev_buttons_ = 0;
+    bool user_seen_ = false;       // buttons held on the first tick (the snap) aren't presses
+    int user_ball_tick_ = -1;      // the last ball-button press while the ball was in the air
+    std::uint8_t user_ball_kind_ = 0; // 1 pick (Y), 2 swat (A)
+    void user_defence(const Input& in, std::vector<BodyInput>& frame);
+    void user_dive();
+    void user_ball(BodyId id, Scalar& f_int, Scalar& f_pbu) const;
+    void sack_by(BodyId d);
     Owned<ContactSystem> contact_; // after the catch
     // #110 play events: the list, and what log_events has already seen.
     std::vector<PlayEvent> events_;

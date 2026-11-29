@@ -26,7 +26,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing.
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence.
 
 ---
 
@@ -3709,3 +3709,54 @@ analytics (proposal #110, layers A and B). Source: `events.h`, `PassPlay::log_ev
 - **Known gap:** any eligible receiver within reach of the ball can catch it, not only the one it was thrown to (about
   15% of catches in two test games). The catch event names the man who caught it; the snap record and the stats
   still credit the target.
+
+## 38. User defence
+
+Rob 2026-11-29 (`userdef.cpp`; `PassPlay::control_defender`, `step(human, defence)`; `ContactSystem::dive`).
+In the full game you play the Home team both ways: on Away's snaps you play one defender. The AI
+coordinator still makes the call (shown before the snap); everything is decided by the same rolls the
+AI defenders get, with the user's input as one more factor. *S* throughout: Rob's design, not research.
+
+- **Who.** Any of the eleven: the back seven or the four rushers. Pre-snap the default is the middle
+  linebacker (the back-seven man nearest 4.5 yd deep in the middle); after that the last man you
+  picked. B alone moves to the next defender in line (left to right as the defence looks at the
+  offence); B with the left stick held moves to the nearest defender that way (within about 66° of
+  the stick, nearest first, angle weighting distance x (2 - cos)).
+- **Autopilot until you take him.** He plays his own job (zone, man, gap, rush) until the stick
+  moves past a quarter of its throw or you press X, Y or A. From then on he's yours for the snap and
+  his job is left undone - nobody rotates to cover it. Left alone all snap, the play is exactly the
+  AI's (tested: same yards, same outcome).
+- **Switching in play.** B switches to the defender nearest the ball (the landing spot while it's in
+  the air, else whoever has it; not someone on the ground). The new man plays his job for the
+  **switch delay** before the stick can take him - time to find him on screen. Settings: off, 0.15,
+  0.3 (default), 0.5 s; D-pad up/down before a defensive snap, or `-FootballSwitchDelay=<s>`.
+- **Moving.** The stick drives him with the same movement rules as everyone (RT sprints). While he
+  has hands on the carrier the tackle plays out as the sim has it (the stick doesn't pull him off);
+  gathering himself after a whiff or being shed he moves at half pace, as the AI does; on the ground
+  nothing moves him.
+- **Tackling.** Automatic in reach, the section 18 attempt (same reach, same rolls, same ratings: a
+  bad angle or flying in at full speed misses as it would for the AI).
+- **The dive (X).** At the carrier: within 2.0 m beyond touching (`kDiveReach`; the normal reach is
+  0.9) it's a section 18 attempt from where he is - the lunge's 0.22 a metre of extra miss for reach
+  past 0.45 m, plus 0.05 (`kDiveMiss`). Missed, or nothing in reach, he's on the ground (section 16's
+  get-up time). At the QB in his drop (not held by a blocker): within 2.0 m he brings him down with
+  chance 1 - 0.3 x the gap (m), 0.3 to 0.95 - a sack as section 10 credits it - else he's on the
+  ground. A user's defender who has been taken over is a pass rusher wherever he goes: getting to the
+  QB unblocked is a sack or pressure as for any rusher.
+- **The ball (Y pick, A swat).** A press with the ball in the air stays good for 0.5 s. When the ball
+  reaches him (the section 15 rolls - the throw's path past him, or the contest at the catch point
+  when he's the nearest defender):
+
+  | His input | Interception chance | Breakup chance |
+  |---|---|---|
+  | Y in time (go for the pick) | x 1.8 | x 0.5 |
+  | A in time (swat it) | none (a ricochet off the receiver neither) | x 1.6 |
+  | pressed earlier than 0.5 s (went up too soon) | none | x 0.5 |
+  | never pressed | x 1.0 (as the AI) | x 1.0 |
+
+  Test (a scripted user running at the landing spot, tapping every 0.2 s, 901 throws each): picks by
+  him none pressed 8, Y 14, A 0; breakups 42, 18, 64.
+- **Replays.** The user's input is part of the per-tick inputs; the same seed and inputs replay to
+  the same hash (tested). The look-ahead copy of the play holds the user's input as it holds the QB's.
+- **Not built yet:** choosing the defensive call yourself, rush-move buttons for a user lineman (the
+  stick only), a big-hit button, special teams.
