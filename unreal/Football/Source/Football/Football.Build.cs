@@ -25,5 +25,12 @@ public class Football : ModuleRules
 		string SimRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "sim"));
 		PublicIncludePaths.Add(Path.Combine(SimRoot, "include"));
 		PrivateIncludePaths.Add(Path.Combine(SimRoot, "src"));
+
+		// The commentary booth (#110, repo root commentary/): compiled in the same way, one wrapper each in
+		// Commentary/. Its JSON reader reports a bad line file by throwing, so exceptions are on here.
+		string CallRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "commentary"));
+		PublicIncludePaths.Add(Path.Combine(CallRoot, "include"));
+		PrivateIncludePaths.Add(Path.Combine(CallRoot, "src"));
+		bEnableExceptions = true;
 	}
 }

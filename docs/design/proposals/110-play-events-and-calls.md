@@ -355,8 +355,14 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   (`footballcall_tests`). A called game: `docs/sample-booth-game.txt`. Measured over 20 games: the analyst on 35% of
   snaps, no non-routine line heard more than 5 times; win probability calibrated over 200 games (each tenth within
   about 10 points).
-- **Not yet:** real names from management (tuning games use made-up names), season memory and the angles that need it
-  (firsts, revenge games, contract years, reputation from style stats), the Unreal ticker, the voice (stage 7).
+- **Step three built (2026-11-29):** management's feed (`mgmt booth_feed.h`): real names, public background (rookie,
+  years, draft round, college, hometown, Pro Bowls, contract year, a former team), career touchdowns from the box
+  scores, reputation from #74 style stats (deep thrower, scrambler, ball hawk), season memory (`World::boothSaid`);
+  storylines for a rookie's first touchdown, revenge games, contract years, reputation and introductions
+  (`data/commentary/55-people.json`); `leaguesim --booth W` calls a league game after W weeks
+  (`docs/sample-booth-league-game.txt`). The Unreal ticker shows the booth's lines (made-up names until the game is
+  fed real rosters; `-FootballPlainTicker` keeps the old play-by-play); a kick's call waits until the kick is shown.
+- **Not yet:** the 3D game fed by management's rosters (it plays default teams today), the voice (stage 7).
   Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
   set-up lines, drive facts every snap.
 

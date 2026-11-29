@@ -8,6 +8,10 @@
 
 #include "footballcall/booth.h"
 
+#ifndef FCALL_DATA_DIR
+#define FCALL_DATA_DIR "data/commentary" // (CMake sets the repo's; the game passes its own path)
+#endif
+
 namespace fcall {
 
 struct Broadcast {

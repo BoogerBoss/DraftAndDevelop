@@ -18,6 +18,7 @@
 
 #include "FootballField.h"
 #include "FootballMoveCue.h"
+#include "footballcall/broadcast.h"
 #include "footballsim/physics.h"
 
 using FootballField::ToUE;
@@ -97,6 +98,7 @@ void AFootballGameDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballPlainTicker"))) bPlainTicker = true;
 	// (-FootballHomeOnly was the old way to play only Home: that's now the default, both ways.)
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
@@ -168,6 +170,29 @@ void AFootballGameDirector::NewGame()
 	KicksSeen = 0;
 	Kick.Reset();
 	Ticker.Reset();
+	// The commentary booth (#110): the line files from the repo's data/commentary (loaded once), made-up names until
+	// management feeds real ones.
+	if (!BoothRules && !bPlainTicker)
+	{
+		const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../../data/commentary")));
+		BoothRules = MakeUnique<fcall::RuleSet>(fcall::load_rules(TCHAR_TO_UTF8(*Dir)));
+		for (const std::string& E : BoothRules->errors()) UE_LOG(LogTemp, Warning, TEXT("Commentary: %s"), UTF8_TO_TCHAR(E.c_str()));
+		if (BoothRules->rules().empty()) bPlainTicker = true; // no line files: the plain play-by-play
+	}
+	Booth.Reset();
+	RecordsFed = KickRecordsFed = KicksShown = BoothLinesShown = 0;
+	SnapRecord = -1;
+	if (!bPlainTicker)
+	{
+		fcall::BoothInfo Info;
+		Info.team = {"Home", "Away"};
+		Info.city = {"Home", "Away"};
+		Info.seed = uint64(Seed);
+		fcall::placeholder_names(Info);
+		Booth = MakeUnique<fcall::Booth>(*BoothRules, Info);
+		Booth->open();
+		FeedBooth();
+	}
 	NextSnap();
 }
 
@@ -298,8 +323,86 @@ void AFootballGameDirector::ShowPlay()
 	QbAnim.Reset();
 }
 
+// The booth's records, in order: each with the situation after it (the next record's, or the game's now). A kick's
+// record waits until the kick has been shown (FinishKick), so its call doesn't give the result away.
+void AFootballGameDirector::FeedBooth()
+{
+	if (!Booth) return;
+	const auto& Plays = Game->plays();
+	while (RecordsFed < int32(Plays.size()))
+	{
+		const fsim::PlayRecord& R = Plays[size_t(RecordsFed)];
+		const bool bShownKick = R.kind == fsim::PlayKind::Kickoff || R.kind == fsim::PlayKind::Punt || R.kind == fsim::PlayKind::FieldGoal ||
+								R.kind == fsim::PlayKind::ExtraPoint;
+		if (bShownKick && KickRecordsFed >= KicksShown) break;
+		fcall::After A;
+		if (RecordsFed + 1 < int32(Plays.size()))
+		{
+			const fsim::PlayRecord& N = Plays[size_t(RecordsFed + 1)];
+			A.quarter = N.quarter;
+			A.clock = N.clock / 10.0;
+			A.offense = N.offense;
+			A.down = N.down;
+			A.distance = N.distance;
+			A.yardline = N.yardline;
+			A.score[size_t(N.offense)] = N.score_off;
+			A.score[size_t(1 - N.offense)] = N.score_def;
+		}
+		else
+		{
+			const fsim::GameState& S = Game->state();
+			A.quarter = S.quarter;
+			A.clock = double(S.clock);
+			A.offense = S.offense;
+			A.down = S.down;
+			A.distance = S.distance;
+			A.yardline = S.yardline;
+			A.score = S.score;
+			A.over = S.over;
+		}
+		fcall::SnapDetail D;
+		const bool bSnap = RecordsFed == SnapRecord;
+		if (bSnap)
+		{
+			D.report = &SnapReport;
+			D.events = &SnapEvents;
+			D.play_name = TCHAR_TO_UTF8(*SnapCallName);
+		}
+		Booth->record(R, A, bSnap ? &D : nullptr);
+		KickRecordsFed += bShownKick ? 1 : 0;
+		++RecordsFed;
+	}
+	if (Game->over() && RecordsFed == int32(Plays.size()) && BoothLinesShown >= 0)
+	{
+		const fsim::GameState& S = Game->state();
+		fcall::After A;
+		A.quarter = S.quarter;
+		A.clock = double(S.clock);
+		A.score = S.score;
+		A.over = true;
+		Booth->close(A);
+		BoothLinesShown = -BoothLinesShown - 1; // closed (the lines so far are still shown below)
+	}
+	// Its new lines into the ticker: "Quinn: ...".
+	const auto& Lines = Booth->lines();
+	const int32 Shown = BoothLinesShown >= 0 ? BoothLinesShown : -BoothLinesShown - 1;
+	for (int32 k = Shown; k < int32(Lines.size()); ++k)
+	{
+		const fcall::Line& L = Lines[size_t(k)];
+		const std::string& Who = L.speaker == fcall::Speaker::PlayByPlay ? std::string("Quinn") : std::string("Harmon");
+		Ticker.Add(FString::Printf(TEXT("%s: %s"), UTF8_TO_TCHAR(Who.c_str()), UTF8_TO_TCHAR(L.text.c_str())));
+	}
+	BoothLinesShown = BoothLinesShown >= 0 ? int32(Lines.size()) : -int32(Lines.size()) - 1;
+	while (Ticker.Num() > 5) Ticker.RemoveAt(0);
+}
+
 void AFootballGameDirector::PullLog(int32 UpTo)
 {
+	if (Booth)
+	{
+		FeedBooth(); // the booth's lines instead of the plain play-by-play
+		return;
+	}
 	const auto& Log = Game->log();
 	const int32 End = UpTo < 0 ? int32(Log.size()) : FMath::Min(UpTo, int32(Log.size()));
 	for (int32 k = LogSeen; k < End; ++k)
@@ -514,6 +617,11 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		if (Play->over())
 		{
+			// The booth's detail for this snap's record (the first one apply makes).
+			SnapRecord = int32(Game->plays().size());
+			SnapReport = Play->report();
+			SnapEvents = Play->events();
+			SnapCallName = CallName(Choice);
 			Game->apply(Play->report());
 			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
 			// show when the kick is shown.
@@ -735,6 +843,7 @@ void AFootballGameDirector::FinishKick()
 	Accumulator = 0.0;
 	Stage = EStage::KickDone;
 	StageTime = 0.f;
+	++KicksShown; // the booth may call it now
 	PullLog(KickIndex + 1 < PendingKicks.Num() ? int32(PendingKicks[KickIndex + 1].log_begin) : -1);
 }
 

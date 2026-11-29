@@ -6,6 +6,7 @@
 #include "FootballLookAhead.h"
 #include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
+#include "footballcall/booth.h"
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
@@ -101,6 +102,7 @@ private:
 	void ShowHud() const;
 	void HandleCapture();
 	void PullLog(int32 UpTo = -1);   // the play-by-play into the ticker (up to a line index; -1 all)
+	void FeedBooth();                // the commentary booth (#110): new play records, a kick's once it has been shown
 	void ShowNextSnap();             // the prepared snap's field and formation, pre-snap
 	void StartKick();                // show PendingKicks[KickIndex]
 	void StepKick(float Dt);
@@ -138,6 +140,15 @@ private:
 	int32 NumBodies = 22;
 	int32 LogSeen = 0;
 	TArray<FString> Ticker;          // the last few play-by-play lines
+	// The commentary booth (#110): its lines replace the plain play-by-play in the ticker (-FootballPlainTicker keeps it).
+	bool bPlainTicker = false;
+	TUniquePtr<fcall::RuleSet> BoothRules;  // the line files (data/commentary), loaded once
+	TUniquePtr<fcall::Booth> Booth;
+	int32 RecordsFed = 0, KickRecordsFed = 0, KicksShown = 0, BoothLinesShown = 0;
+	int32 SnapRecord = -1;                  // the record of the snap just applied, and its detail
+	fsim::PassReport SnapReport;
+	std::vector<fsim::PlayEvent> SnapEvents;
+	FString SnapCallName;
 	fsim::GameState SnapState;       // the situation at this snap (for the HUD and field)
 
 	FString ShotPath;
