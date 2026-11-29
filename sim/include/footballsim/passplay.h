@@ -9,6 +9,7 @@
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
 #include "footballsim/drill.h"
+#include "footballsim/events.h"
 #include "footballsim/owned.h"
 #include "footballsim/world.h"
 
@@ -688,6 +689,15 @@ struct PassReport {
     std::array<BodyEffort, kEffortSlots> effort{}; // what each player did (energy)
     std::array<bool, 7> linebackers{};             // defender slots played by the base linebackers (2 / 3: backers 0 / 1)
     std::array<SnapRole, kEffortSlots> roles{};    // the role each player lined up in (snaps per role)
+    // The play described (#110 layer B), filled in full and fast mode alike.
+    ThrowType throw_type = ThrowType::Bullet; // the throw as it came out (a bullet he put air under is a touch)
+    int route = -1;                // the target's route at the throw (Route), -1 none (a throwaway, a run)
+    Scalar catch_y = 0;            // m across from the field's middle (+ the offense's left) where it was caught, or came down
+    Scalar cross_y = 0;            // a run or scramble: m across where the carrier crossed the line of scrimmage
+    bool crossed = false;          // ... he got back to the line
+    Scalar first_down_at = -1;     // m past the line where the carrier crossed the line to gain, -1 he didn't
+    std::array<std::int8_t, 3> moves{-1, -1, -1}; // the carrier's first three moves (CarrierMove), -1 none
+    std::array<bool, 3> moves_won{}; // ... a tackler missed him or he tore out of a grip during it
 };
 
 struct PassSetup {
@@ -815,6 +825,8 @@ public:
     bool over() const { return phase_ == PlayPhase::Over; }
     PlayPhase phase() const { return phase_; }
     const PassReport& report() const { return report_; }
+    // The play's moments so far, in order (#110 layer A; events.h). Empty in fast mode.
+    const std::vector<PlayEvent>& events() const { return events_; }
     // Receiver i's man-or-zone read (#89 A, tests): 1 man, 0 zone, -1 not read yet.
     int receiver_read(int i) const { return rcv_mz_[std::size_t(i)] ? (rcv_man_[std::size_t(i)] ? 1 : 0) : -1; }
     const PassSetup& setup() const { return setup_; }
@@ -899,6 +911,9 @@ public:
     std::uint64_t hash() const;
 
 private:
+    // #110: records this step's moments (events_, full mode only) and the play's description (report_, always).
+    void log_events();
+    void add_event(PlayEventKind k, BodyId actor, BodyId other, Vec2 at, int value = 0, int side = -1);
     enum class Leverage : std::uint8_t { None, Cushion, UnderOutside, UnderInside, Over, Drive, Soft, Trail };
     // A man defender's technique state (reports/NFL man coverage technique.md).
     enum class ManPhase : std::uint8_t { Read, Pedal, Turn, Run };
@@ -1302,6 +1317,13 @@ private:
     bool human_now_ = false;     // a human is driving this tick (the AI QB's slide doesn't apply)
     bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
     Owned<ContactSystem> contact_; // after the catch
+    // #110 play events: the list, and what log_events has already seen.
+    std::vector<PlayEvent> events_;
+    struct EventSeen {
+        bool snap = false, fake = false, pressure = false, unblocked = false, off_flag = false, def_flag = false;
+        bool carry = false, first_down = false, midfield = false, red_zone = false, crossed = false, over = false;
+        ContactWatch contact;
+    } seen_;
     // Blitz pickups: the center or the back on a blitzing defender.
     struct Pickup {
         Owned<RushPair> pair;

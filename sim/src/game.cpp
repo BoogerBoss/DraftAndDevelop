@@ -650,7 +650,20 @@ void Game::record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s,
         p.blind = rep.blind;
         p.completed = rep.outcome == PassOutcome::Complete;
         if (p.completed) p.yac = std::int16_t(g * 10 - p.air_yards);
+        // #110 layer B: the route, the throw, where it was caught or came down.
+        p.route = std::int8_t(rep.route);
+        p.throw_type = std::int8_t(rep.throw_type);
+        p.throw_reason = std::uint8_t(rep.throw_reason);
+        p.catch_y = tenths(rep.catch_y / kMetresPerYard);
     }
+    if (rep.crossed) {
+        p.crossed = true;
+        p.cross_y = tenths(rep.cross_y / kMetresPerYard);
+    }
+    p.first_down_at = rep.first_down_at >= 0 ? tenths(rep.first_down_at / kMetresPerYard) : std::int16_t(-1);
+    p.moves = rep.moves;
+    for (int m = 0; m < 3; ++m)
+        if (rep.moves_won[std::size_t(m)]) p.moves_won = std::uint8_t(p.moves_won | (1u << m));
     p.pressured = rep.pressured;
     // Run detail.
     if (rep.outcome == PassOutcome::Run) {

@@ -3688,3 +3688,24 @@ default, and until management sends them) nothing changes. Rolled once before th
     at the top for the play). Deep defenders don't freelance (that would be a different call). Every underneath
     zone defender freelancing every play (Cover 2/3/4): 8.4 -> 10.2 yards an attempt against them.
   - **On a run**, a defender with a gap fit shoots the next gap over (either way) - boom or bust.
+
+## 37. What the sim records (#110: play events and the play's description)
+
+Not a rule: nothing here changes a play. Each play records what happened, for the commentary, the debug view and
+analytics (proposal #110, layers A and B). Source: `events.h`, `PassPlay::log_events`, `KickPlay::log_events`.
+
+- **Events** (full mode only; a fast-mode play keeps none): the moments of a play in order, each with its tick, who,
+  and where. Snap, play fake (the middle of the fake), handoff, the QB's keep, pressure (the first rusher within 2 yd),
+  an unblocked blitzer, a scramble, the throw (with its type: bullet, touch, lob) or a throwaway, the catch (by the
+  man who caught it) or how it fell incomplete (incomplete, drop, breakup, tipped), an interception, a sack, first
+  contact, each missed and broken tackle, each move (juke, spin, stiff-arm...), crossing the line to gain, midfield
+  and the defence's 20, a fumble and who recovered, out of bounds, a slide, the tackle (and the assist), a
+  touchdown, each flag, and the whistle (with the gain). Kicks: the kick, the returner fielding it, then the
+  touchback, fair catch, downed, out of bounds, muff, block, return touchdown or the tackle.
+- **The play's description** (every play, fast mode too; on the snap record): the target's route, the throw type and
+  why he threw, where across the field it was caught or came down, where a run crossed the line of scrimmage, where
+  the carrier reached the line to gain, and his first three moves with which of them won (a tackler missed him or
+  he tore out of a grip during it).
+- **Known gap:** any eligible receiver within reach of the ball can catch it, not only the one it was thrown to (about
+  15% of catches in two test games). The catch event names the man who caught it; the snap record and the stats
+  still credit the target.

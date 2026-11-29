@@ -521,6 +521,16 @@ struct PlayRecord {
     std::int16_t air_yards = 0, time_to_throw = -1, sep_throw = -1, sep_catch = -1, yac = 0;
     std::int8_t read_step = -1;
     bool pressured = false, contested = false, dropped = false, throwaway = false, blind = false, completed = false;
+    // The play described (#110 layer B): the target's route (Route, -1 none), the throw (ThrowType, -1 none) and why
+    // he threw (ThrowReason); across the field (tenths of a yard from the middle, + the offense's left) where it was
+    // caught or came down, and where a run crossed the line of scrimmage (crossed: he got back to it); where the carrier
+    // crossed the line to gain (tenths of a yard past the line, -1 he didn't); his first three moves (CarrierMove, -1
+    // none) and which won (bit i: a tackler missed him or he tore out of a grip during move i).
+    std::int8_t route = -1, throw_type = -1;
+    std::uint8_t throw_reason = 0, moves_won = 0;
+    std::int16_t catch_y = 0, cross_y = 0, first_down_at = -1;
+    bool crossed = false;
+    std::array<std::int8_t, 3> moves{-1, -1, -1};
     // Run detail: yards before and after first contact (tenths), missed tackles and the first three missers
     // (Person), bounced outside, stuffed (no gain or a loss).
     std::int16_t before_contact = 0, after_contact = 0;

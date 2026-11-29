@@ -1307,6 +1307,7 @@ void PassPlay::step(const Input* human)
         }
     }
     after_step();
+    log_events();
 }
 
 // Second-level blocks (the center climbing, receivers stalking): a back-seven defender
@@ -1932,6 +1933,13 @@ void PassPlay::release()
         report_.separation_now = now;
     }
     report_.thrown_away = throw_away;
+    // #110: the throw as it came out, the route it went to, and the moment.
+    report_.throw_type = type;
+    report_.route = throw_away || target < 0 || target >= 5 ? -1 : static_cast<int>(route_of(target));
+    report_.catch_y = ball_target_.y;
+    add_event(throw_away ? PlayEventKind::Throwaway : PlayEventKind::Throw, qb_,
+              throw_away || target < 0 || target >= 5 ? kNoBody : receivers_[std::size_t(target)], {ball_target_.x, ball_target_.y},
+              static_cast<int>(type));
     // A dropped lineman in the lane (13 8.2): a throw passing within 1 m of him in the first 30% of
     // its flight is tipped with chance 0.25.
     for (int k = 0; k < 4 && !throw_away && phase_ != PlayPhase::Over; ++k) {
@@ -3484,6 +3492,146 @@ void PassPlay::after_step()
         return;
     }
     if (w_.time() > 15) end(PassOutcome::Complete);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Play events and the play's description (#110 layers A and B). Called once a step, after it: compares the play
+// with what it saw last step and records each new moment from the report's own fields, so the events and the
+// report always agree. The description fields are kept in fast mode too; the events only in full mode.
+void PassPlay::add_event(PlayEventKind k, BodyId actor, BodyId other, Vec2 at, int value, int side)
+{
+    if (w_.step_ticks() > 1) return; // fast mode: nobody watches
+    events_.push_back({static_cast<std::int32_t>(w_.tick()), k, static_cast<std::int8_t>(side), actor, other, at, static_cast<std::int16_t>(value)});
+}
+
+void PassPlay::log_events()
+{
+    // A defender slot 0-6 or a rusher 7-10 (interceptions, breakups, tackles) to his body.
+    auto slot_body = [&](int who) -> BodyId {
+        if (who >= 0 && who < 7) return defenders_[std::size_t(who)];
+        if (who >= 7 && who < 11) return dl_[std::size_t(who - 7)];
+        return kNoBody;
+    };
+    // pressure_by / sacked_by: 0-3 a down lineman, 4-10 a defender.
+    auto rush_body = [&](int who) -> BodyId {
+        if (who >= 0 && who < 4) return dl_[std::size_t(who)];
+        if (who >= 4 && who < 11) return defenders_[std::size_t(who - 4)];
+        return kNoBody;
+    };
+    const Vec2 qbp = w_.body(qb_).pos;
+    if (!seen_.snap) {
+        seen_.snap = true;
+        add_event(PlayEventKind::Snap, qb_, kNoBody, {0, 0});
+    }
+    const Scalar fake_t = is_run() ? Scalar(0) : pass_concept().fake;
+    if (!seen_.fake && fake_t > 0 && w_.time() >= fake_t * Scalar(0.5)) { // the middle of the fake
+        seen_.fake = true;
+        add_event(PlayEventKind::PlayFake, qb_, receivers_[4], qbp);
+    }
+    if (!seen_.pressure && report_.pressured) {
+        seen_.pressure = true;
+        const BodyId r = rush_body(report_.pressure_by);
+        add_event(PlayEventKind::Pressure, r, qb_, r != kNoBody ? w_.body(r).pos : qbp);
+    }
+    if (!seen_.unblocked && report_.unblocked) {
+        seen_.unblocked = true;
+        add_event(PlayEventKind::Unblocked, kNoBody, qb_, qbp);
+    }
+    if (!seen_.off_flag && report_.off_foul != Foul::None) {
+        seen_.off_flag = true;
+        add_event(PlayEventKind::Flag, kNoBody, kNoBody, {ball_.pos.x, ball_.pos.y}, static_cast<int>(report_.off_foul), 0);
+    }
+    if (!seen_.def_flag && report_.def_foul != Foul::None) {
+        seen_.def_flag = true;
+        add_event(PlayEventKind::Flag, kNoBody, kNoBody, {ball_.pos.x, ball_.pos.y}, static_cast<int>(report_.def_foul), 1);
+    }
+    // Someone has it: a catch, a handoff, the QB's keep or his scramble.
+    if (!seen_.carry && carrier_ != kNoBody) {
+        seen_.carry = true;
+        const Vec2 at = w_.body(carrier_).pos;
+        if (throw_tick_ >= 0 && carrier_ != qb_) {
+            report_.catch_y = at.y;
+            add_event(PlayEventKind::Catch, carrier_, slot_body(report_.covered_by), at, report_.contested ? 1 : 0);
+        } else if (report_.scramble) {
+            add_event(PlayEventKind::Scramble, qb_, kNoBody, at);
+        } else if (carrier_ == qb_) {
+            add_event(PlayEventKind::Keep, qb_, kNoBody, at);
+        } else {
+            add_event(PlayEventKind::Handoff, qb_, carrier_, at);
+        }
+    }
+    if (carrier_ != kNoBody && seen_.carry) {
+        const Body& c = w_.body(carrier_);
+        if (contact_) seen_.contact.step(*contact_, w_, w_.step_ticks() > 1 ? nullptr : &events_);
+        // Where a run or scramble crossed the line of scrimmage (designed runs start behind it).
+        if (!seen_.crossed && report_.run && c.pos.x + fall_x_ >= 0) {
+            seen_.crossed = true;
+            report_.crossed = true;
+            report_.cross_y = c.pos.y;
+        }
+        const Scalar ahead = c.pos.x + fall_x_;
+        if (!seen_.first_down && setup_.to_go > 0 && (ahead >= yards(Scalar(setup_.to_go)) || report_.touchdown)) {
+            seen_.first_down = true;
+            report_.first_down_at = yards(Scalar(setup_.to_go));
+            add_event(PlayEventKind::FirstDown, carrier_, kNoBody, c.pos);
+        }
+        // yards_to_goal is from the line of scrimmage to the goal: midfield is 50 short of the goal, the red zone 20.
+        if (!seen_.midfield && setup_.yards_to_goal > 50 && ahead >= yards(setup_.yards_to_goal - 50)) {
+            seen_.midfield = true;
+            add_event(PlayEventKind::Midfield, carrier_, kNoBody, c.pos);
+        }
+        if (!seen_.red_zone && setup_.yards_to_goal > 20 && ahead >= yards(setup_.yards_to_goal - 20)) {
+            seen_.red_zone = true;
+            add_event(PlayEventKind::RedZone, carrier_, kNoBody, c.pos);
+        }
+    }
+    if (phase_ != PlayPhase::Over || seen_.over) return;
+    seen_.over = true;
+    // The ending, from what end() recorded.
+    const BodyId target = report_.target >= 0 && report_.target < 5 && !report_.run ? receivers_[std::size_t(report_.target)] : kNoBody;
+    const Vec2 ball_at{ball_.pos.x, ball_.pos.y};
+    switch (report_.outcome) {
+    case PassOutcome::Sack:
+        add_event(PlayEventKind::Sack, rush_body(report_.sacked_by), qb_, qbp);
+        if (report_.fumbled) {
+            add_event(PlayEventKind::Fumble, slot_body(report_.ff_by), qb_, qbp);
+            add_event(PlayEventKind::Recovery, kNoBody, kNoBody, qbp, report_.defense_recovered ? 1 : 0);
+        }
+        break;
+    case PassOutcome::Interception:
+        report_.catch_y = ball_target_.y;
+        add_event(PlayEventKind::Interception, slot_body(report_.intercepted_by), target, {ball_target_.x, ball_target_.y});
+        break;
+    case PassOutcome::Incomplete: {
+        const Vec2 at{ball_target_.x, ball_target_.y};
+        if (report_.tipped) add_event(PlayEventKind::Tipped, slot_body(report_.pbu_by), target, ball_at);
+        else if (report_.dropped) add_event(PlayEventKind::Drop, target, kNoBody, at);
+        else if (report_.broken_up) add_event(PlayEventKind::BreakUp, slot_body(report_.pbu_by), target, at);
+        else add_event(PlayEventKind::Incomplete, target, kNoBody, at);
+        break;
+    }
+    case PassOutcome::Complete:
+    case PassOutcome::Run: {
+        const Vec2 at = carrier_ != kNoBody ? w_.body(carrier_).pos : ball_at;
+        if (report_.fumbled) {
+            add_event(PlayEventKind::Fumble, slot_body(report_.ff_by), carrier_, at);
+            add_event(PlayEventKind::Recovery, kNoBody, kNoBody, at, report_.defense_recovered ? 1 : 0);
+        } else if (report_.touchdown) {
+            add_event(PlayEventKind::Touchdown, carrier_, kNoBody, at);
+        } else if (report_.slid) {
+            add_event(PlayEventKind::Slide, carrier_, kNoBody, at);
+        } else if (report_.out_of_bounds) {
+            add_event(PlayEventKind::OutOfBounds, carrier_, kNoBody, at);
+        } else {
+            add_event(PlayEventKind::Tackle, slot_body(report_.tackle_by), slot_body(report_.assist_by), at);
+        }
+        break;
+    }
+    default: break;
+    }
+    report_.moves = seen_.contact.move_kind;
+    report_.moves_won = seen_.contact.move_won;
+    add_event(PlayEventKind::PlayOver, kNoBody, kNoBody, ball_at, static_cast<int>(std::clamp(std::lround(report_.yards * 10), -32000L, 32000L)));
 }
 
 std::unique_ptr<PassPlay> PassPlay::clone() const
