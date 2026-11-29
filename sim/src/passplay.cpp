@@ -1898,6 +1898,7 @@ void PassPlay::release()
     phase_ = PlayPhase::BallInAir;
     throw_tick_ = static_cast<int>(w_.tick());
     report_.target = target;
+    report_.intended = throw_away ? -1 : target;
     jumper_ = throw_away ? kNoBody : unseen_for(target);
     report_.blind = jumper_ != kNoBody;
     // The help he didn't see (#34 fix pass) was reading his eyes: if he can get to the ball's lane
@@ -2370,6 +2371,22 @@ void PassPlay::resolve_ball()
                     const Scalar diff_r = clamp(diff * stride, Scalar(0), Scalar(1));
                     report_.catch_difficulty = diff_r;
                     w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff_r) * b.params.mass), false);
+                }
+                // Caught by someone other than the man it was thrown to (any eligible within reach can): official
+                // scoring credits the catch, and the target, to him; his route, and the coverage on him at the catch
+                // (the nearest defender).
+                if (static_cast<int>(ri) != report_.target) {
+                    report_.target = static_cast<int>(ri);
+                    report_.route = static_cast<int>(route_of(static_cast<int>(ri)));
+                    Scalar near = 1e9;
+                    for (int k = 0; k < 7; ++k) {
+                        const Scalar dd = length(w_.body(defenders_[std::size_t(k)]).pos - b.pos);
+                        if (dd < near) {
+                            near = dd;
+                            report_.covered_by = k;
+                        }
+                    }
+                    report_.separation_catch = near;
                 }
                 start_carry(ch.id, setup_.receivers[ri]);
                 return;

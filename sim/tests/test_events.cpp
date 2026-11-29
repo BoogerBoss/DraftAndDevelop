@@ -71,10 +71,12 @@ void check_pass_play(const PassPlay& p, const PassSetup& s, Tally& t)
         const int th = first(ev, PlayEventKind::Throw), c = first(ev, PlayEventKind::Catch);
         REQUIRE(c > th);
         const PlayEvent& ce = ev[std::size_t(c)];
-        // The man who caught it (any eligible within reach can, not only the target: the record still credits the
-        // target, a known gap counted here).
+        // The man who caught it is the target (official scoring); any eligible within reach can catch it, so it
+        // may not be the man it was thrown to (intended).
         CHECK(ce.actor == p.carrier());
-        t.other_catcher += ce.actor != p.receiver(r.target);
+        CHECK(ce.actor == p.receiver(r.target));
+        REQUIRE(r.intended >= 0);
+        t.other_catcher += r.intended != r.target;
         // Where it was caught agrees with the report's air yards and its description.
         CHECK(std::abs(ce.at.x / kMetresPerYard - r.air_yards) < Scalar(1.0));
         CHECK(r.catch_y == ce.at.y);
@@ -173,7 +175,7 @@ TEST_CASE("play events: every snap of an AI game tells its story in order and ag
     }
     MESSAGE("plays " << t.plays << ": catches " << t.catches << ", incompletions " << t.incompletes << ", picks " << t.picks << ", sacks " << t.sacks
                      << ", handoffs " << t.handoffs << ", touchdowns " << t.tds << ", first downs " << t.first_downs << ", missed tackles "
-                     << t.misses << ", moves " << t.moves << ", flags " << t.flags << ", caught by someone other than the target " << t.other_catcher);
+                     << t.misses << ", moves " << t.moves << ", flags " << t.flags << ", caught by someone other than the man it was thrown to " << t.other_catcher);
     // The checks above ran on every kind of play.
     CHECK(t.catches > 20);
     CHECK(t.incompletes > 10);
@@ -287,6 +289,9 @@ TEST_CASE("the snap record carries the play's description")
         for (const PlayRecord& p : g.plays()) {
             if (p.kind == PlayKind::Pass && p.target >= 0) {
                 ++thrown;
+                CHECK(p.intended >= 0);
+                if (p.completed) CHECK(p.carrier == p.target);
+                else CHECK(p.intended == p.target);
                 CHECK(p.route >= 0);
                 CHECK(p.throw_type >= 0);
                 CHECK(p.throw_type <= static_cast<int>(ThrowType::Lob));

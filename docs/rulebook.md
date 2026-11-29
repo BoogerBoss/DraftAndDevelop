@@ -1513,6 +1513,14 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
+- **Who gets the credit** (Rob 2026-11-29, official scoring): a completion is the catcher's - his catch, his yards,
+  his target - even when the ball was thrown to someone else (any eligible within reach can catch it, nearest first).
+  The receiver it was thrown to is kept as the play's *intended* receiver; an incompletion or interception stays
+  his target. The coverage on a catcher who wasn't the intended man is the defender nearest him at the catch. (It
+  used to credit the man it was thrown to.) Measured (`--qbstats 400`): about 15% of catches are made by someone
+  other than the man it was thrown to, mostly the back: target shares outside WR 40.2% -> 37.5%, slot 17.3% ->
+  15.0%, tight end 19.8% -> 19.3%, back 17.0% -> 22.9% (his catch rate 76.7% -> 82.7%, 4.0 -> 2.9 yards a
+  target); passing unchanged (63.4% complete, 7.10 yards an attempt).
 - **Breakups and interceptions apart** (#89 C): a defender's ball skills below are two ratings -
   every pick chance reads **interceptions**, every knockdown and the contest at the catch point read
   **pass breakups**. Until sent, both play as ball skills. Measured (every play, Cover 1 / 2 / 3 / 4):
@@ -3706,9 +3714,8 @@ analytics (proposal #110, layers A and B). Source: `events.h`, `PassPlay::log_ev
   why he threw, where across the field it was caught or came down, where a run crossed the line of scrimmage, where
   the carrier reached the line to gain, and his first three moves with which of them won (a tackler missed him or
   he tore out of a grip during it).
-- **Known gap:** any eligible receiver within reach of the ball can catch it, not only the one it was thrown to (about
-  15% of catches in two test games). The catch event names the man who caught it; the snap record and the stats
-  still credit the target.
+- **Who caught it:** the catch event, the snap record's target and the stats all name the man who caught it; the
+  record's *intended* is the man it was thrown to (section 15, "Who gets the credit").
 
 ## 38. User defence
 

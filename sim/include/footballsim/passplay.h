@@ -570,7 +570,10 @@ struct PassReport {
     int ball_play = 0;
     Scalar catch_difficulty = -1; // how hard the catch was, 0..1 (sets the speed it cost him)
     bool thrown_away = false;
-    int target = -1;               // receiver index 0..4
+    // Receiver index 0..4: the receiver thrown to - and on a completion, the man who caught it (official scoring: any
+    // eligible within reach of the ball can catch it, not only the one it was thrown to; rulebook 37).
+    int target = -1;
+    int intended = -1;             // the receiver it was thrown to (0..4), -1 none (a throwaway, a run)
     Scalar time_to_throw = -1;     // s
     Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
     bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies

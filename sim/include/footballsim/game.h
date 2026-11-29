@@ -509,7 +509,7 @@ struct PlayRecord {
     std::uint8_t personnel = 0, box = 0, rushers = 0, coverage = 0, shell = 0;
     std::int8_t play_id = -1, run_id = -1;
     bool blitz = false, man = false, under_center = false, play_action = false, motion = false;
-    // People (Person ids): the passer, the intended receiver, the ball carrier (rusher or catcher), the tackle and the
+    // People (Person ids): the passer, the target (the man who caught a completion; see intended), the ball carrier (rusher or catcher), the tackle and the
     // assist, the defender covering the target, the first pressurer, the sacker, the interceptor, the forced
     // fumble, the pass breakup, the kicker (kKickerPerson / kPunterPerson) and the returner.
     std::int8_t passer = -1, target = -1, carrier = -1, tackler = -1, assist = -1, covered_by = -1, pressurer = -1, sacker = -1;
@@ -527,6 +527,7 @@ struct PlayRecord {
     // crossed the line to gain (tenths of a yard past the line, -1 he didn't); his first three moves (CarrierMove, -1
     // none) and which won (bit i: a tackler missed him or he tore out of a grip during move i).
     std::int8_t route = -1, throw_type = -1;
+    std::int8_t intended = -1; // the receiver it was thrown to (Person; target is the man who caught a completion)
     std::uint8_t throw_reason = 0, moves_won = 0;
     std::int16_t catch_y = 0, cross_y = 0, first_down_at = -1;
     bool crossed = false;

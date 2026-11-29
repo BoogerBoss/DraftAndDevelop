@@ -652,6 +652,7 @@ void Game::record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s,
         if (p.completed) p.yac = std::int16_t(g * 10 - p.air_yards);
         // #110 layer B: the route, the throw, where it was caught or came down.
         p.route = std::int8_t(rep.route);
+        if (rep.intended >= 0 && rep.intended < 5) p.intended = p.eligible[std::size_t(rep.intended)];
         p.throw_type = std::int8_t(rep.throw_type);
         p.throw_reason = std::uint8_t(rep.throw_reason);
         p.catch_y = tenths(rep.catch_y / kMetresPerYard);
