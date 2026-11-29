@@ -193,17 +193,17 @@ TEST_CASE("the plan's pre-snap edge: a well-planned disguise fools the QB more, 
 
 TEST_CASE("influence: a strong head coach and position coaches mean fewer penalties")
 {
-    auto strong = run_games(12, 9600, [](Team& t) {
+    auto strong = run_games(40, 9600, [](Team& t) {
         t.coaching.influence_hc = 100;
         t.coaching.influence_off = 100;
         t.coaching.influence_def = 100;
     });
-    auto weak = run_games(12, 9600, [](Team& t) {
+    auto weak = run_games(40, 9600, [](Team& t) {
         t.coaching.influence_hc = 0;
         t.coaching.influence_off = 0;
         t.coaching.influence_def = 0;
     });
-    MESSAGE("penalties a game a team: influence 100 " << double(strong.penalties) / 24 << ", 0 " << double(weak.penalties) / 24);
+    MESSAGE("penalties a game a team: influence 100 " << double(strong.penalties) / 80 << ", 0 " << double(weak.penalties) / 80);
     CHECK(strong.penalties < weak.penalties);
 }
 
@@ -418,8 +418,8 @@ TEST_CASE("the defensive play-caller's run <-> pass tendency moves the box a lit
 
 TEST_CASE("the head coach's aggression no longer moves the pass rate, only his 4th downs")
 {
-    const Lean timid = lean_games(24, 9900, [](Team& t) { t.hc.aggression = tendency_100(1); });
-    const Lean bold = lean_games(24, 9900, [](Team& t) { t.hc.aggression = tendency_100(20); });
+    const Lean timid = lean_games(60, 9900, [](Team& t) { t.hc.aggression = tendency_100(1); });
+    const Lean bold = lean_games(60, 9900, [](Team& t) { t.hc.aggression = tendency_100(20); });
     MESSAGE("neutral run share: timid " << timid.run_share() << ", bold " << bold.run_share() << "; 4th-down tries " << timid.go << " / " << bold.go);
     CHECK(std::abs(timid.run_share() - bold.run_share()) < 0.03);
     CHECK(bold.go > timid.go);

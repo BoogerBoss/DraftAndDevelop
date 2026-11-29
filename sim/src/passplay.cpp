@@ -60,6 +60,9 @@ Vec2 steer_arrive(const Body& b, Vec2 to, bool sprint)
 
 constexpr Scalar kSideline = Scalar(24.38); // half of 53 1/3 yards
 constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a lean, a dive
+// The catch roll's base (+ 0.05 x hands, less the costs). (Kept at 0.94 with the blocker rule, Rob 2026-11-29: 300 games
+// 66.1% complete, 7.19 yards an attempt.)
+constexpr Scalar kCatchBase = Scalar(0.94);
 constexpr Scalar kMaxCatchHeight = Scalar(2.6);
 constexpr int kReleaseTicks = 15; // at 75 release speed (#89 B: 15 - 16 x (release speed - 0.75) ticks, at least 6)
 constexpr Scalar kOlY[5] = {Scalar(2.8), Scalar(1.4), Scalar(0), Scalar(-1.4), Scalar(-2.8)}; // the line's spots across (m) // a quarter second from deciding to throw to the ball coming out
@@ -2181,9 +2184,20 @@ void PassPlay::resolve_ball()
     for (const Body& b : w_.bodies()) {
         if (b.id == qb_ || b.is_down() || tried_[b.id]) continue;
         // Only the five eligible receivers can catch it for the offense; linemen can't.
-        if (b.side == Side::Offense && std::find(receivers_.begin(), receivers_.end(), b.id) == receivers_.end()) continue;
-        const Scalar dh = length(Vec2{ball_.pos.x, ball_.pos.y} - b.pos);
-        if (dh < kReach) chances.push_back({b.id, dh});
+        const Scalar dh_raw = length(Vec2{ball_.pos.x, ball_.pos.y} - b.pos);
+        if (dh_raw >= kReach) continue;
+        Scalar dh = dh_raw; // (the order: nearest first, a teammate it wasn't thrown to after everyone else)
+        if (b.side == Side::Offense) {
+            const auto it = std::find(receivers_.begin(), receivers_.end(), b.id);
+            if (it == receivers_.end()) continue;
+            // Rob 2026-11-29: a man blocking (kept in, picking up a blitzer, stalking on a screen) doesn't catch it,
+            // and the ball is his who it was thrown to: a teammate within reach gets a try only if he can't (it
+            // reaches him first otherwise: the back caught about 20% of bubbles thrown to the slot).
+            const int ri = static_cast<int>(it - receivers_.begin());
+            if (blocking(ri) || stalk_[std::size_t(ri)]) continue;
+            if (ri != report_.target) dh += kReach;
+        }
+        chances.push_back({b.id, dh});
     }
     std::stable_sort(chances.begin(), chances.end(), [](const Chance& a, const Chance& b) { return a.dist < b.dist; });
 
@@ -2345,7 +2359,7 @@ void PassPlay::resolve_ball()
             // #89 17: once catch in traffic is sent, spectacular catch (ball skills) narrows to the acrobatic ball:
             // the off-target and adjust costs x(1 - kAcrobatic x (ball skills - 0.75)).
             const Scalar acro = setup_.receivers[ri].catch_traffic < 0 ? Scalar(1) : max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
-            const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
+            const Scalar p = kCatchBase + Scalar(0.05) * unit(setup_.receivers[ri].hands)
                 - min(air > 15 ? kDeepContestMax : Scalar(0.5), over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
                 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
                 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)

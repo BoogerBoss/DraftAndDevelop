@@ -1513,6 +1513,13 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
+- **Blockers don't catch it, and it's his who it was thrown to** (Rob 2026-11-29): an eligible who is blocking (kept
+  in, picking up a blitzer, stalking on a screen) never gets a try, and a teammate it wasn't thrown to only gets one
+  after everyone else within reach (in practice: when the man it was thrown to isn't there). Before, the nearest
+  went first: the back caught about 20% of bubbles thrown to the slot, and a teammate's failed try ended the play.
+  Measured (300 games, `--game 300`): 66.0% -> 66.1% complete, 6.95 -> 7.19 yards an attempt, interceptions 0.86 ->
+  0.88 a team-game; `--qbstats 400`: target shares outside WR 37.7%, slot 16.9%, tight end 19.4%, back 20.6%
+  (completions by someone it wasn't thrown to remain when the ball misses its man and lands by a teammate).
 - **Who gets the credit** (Rob 2026-11-29, official scoring): a completion is the catcher's - his catch, his yards,
   his target - even when the ball was thrown to someone else (any eligible within reach can catch it, nearest first).
   The receiver it was thrown to is kept as the play's *intended* receiver; an incompletion or interception stays
