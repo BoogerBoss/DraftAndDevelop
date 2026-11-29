@@ -1244,7 +1244,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     scale (99 at 4.29 or faster, 5 points per 0.1 s, from today's centres); typical, elite and ceiling by position;
     squeeze from the position's elite; about 1 in 50 past elite, 1 in 1,000 past the ceiling by at most 3; potentials
     the same; combine measurables in real units; off-position ceilings (arm strength 85, kick and punt power 70).
-    **Open:** the non-speed ranges after a measurables research pass. Original (Rob 2026-11-21, from #34 round 3): a realistic maximum (and typical range) for the key
+    Every physical rating mapped (2026-11-29): split → acceleration, 3-cone → agility, shuttle → change of direction,
+    vertical → jumping reach (headroom scales); broad jump and bench shown only; agility and change-of-direction centres
+    follow the drills; elite = the best 2.5 %; talent lifts physicals 0.2 a point (was 0.55). Original (Rob 2026-11-21, from #34 round 3): a realistic maximum (and typical range) for the key
     physical and skill ratings at each position, so a 99 at one position never carries another position's
     physicals (the grid's 99 tight end ran at speed 99, faster than any real tight end, which inflated his value).
     Sourced from real measurables (combine, tracking speeds) per position and archetype. Used by player generation
@@ -1516,6 +1518,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      before it's written.
 109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
      and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
+110. **Play events, play descriptions and the call** (Rob 2026-11-29, from the commentary feasibility note,
+     docs/research/commentary-feasibility.md): the sim records each snap's moments (snap, throw, catch, tackle, flag...)
+     and what kind of play it was (route, throw type, catch zone, run hole); a commentary library outside the sim turns
+     them into lines ("quick out to the sideline, about 5 yards"), text first, voice in stage 7. On the sim's timeline.
+     Proposal: proposals/110-play-events-and-calls.md.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
