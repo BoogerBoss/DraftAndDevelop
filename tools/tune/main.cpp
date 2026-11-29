@@ -115,6 +115,7 @@ int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
+int run_booth(int games, int argc, char** argv); // booth.cpp (#110: the commentary booth)
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
 int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
@@ -1068,6 +1069,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
         if (!std::strcmp(argv[i], "--separation")) separation = true;
         if (!std::strcmp(argv[i], "--running")) running = true;
+        if (!std::strcmp(argv[i], "--booth") && i + 1 < argc) return run_booth(std::atoi(argv[i + 1]), argc, argv);
         if (!std::strcmp(argv[i], "--game") && i + 1 < argc) games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--log")) game_log = true;
         if (!std::strcmp(argv[i], "--trace") && i + 3 < argc) {

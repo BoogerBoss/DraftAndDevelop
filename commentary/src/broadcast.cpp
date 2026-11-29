@@ -1,0 +1,109 @@
+#include "footballcall/broadcast.h"
+
+#include "footballsim/passplay.h"
+
+namespace fcall {
+
+RuleSet load_rules(const std::string& dir)
+{
+    RuleSet rs;
+    Booth::declare(rs);
+    rs.load_dir(dir);
+    rs.validate();
+    return rs;
+}
+
+namespace {
+// The situation after record i: the next record's "before", or the game as it stands for the last one.
+After after_of(const fsim::Game& g, std::size_t i)
+{
+    const auto& plays = g.plays();
+    After a;
+    if (i + 1 < plays.size()) {
+        const fsim::PlayRecord& n = plays[i + 1];
+        a.quarter = n.quarter;
+        a.clock = n.clock / 10.0;
+        a.offense = n.offense;
+        a.down = n.down;
+        a.distance = n.distance;
+        a.yardline = n.yardline;
+        a.score[std::size_t(n.offense)] = n.score_off;
+        a.score[std::size_t(1 - n.offense)] = n.score_def;
+        return a;
+    }
+    const fsim::GameState& s = g.state();
+    a.quarter = s.quarter;
+    a.clock = s.clock;
+    a.offense = s.offense;
+    a.down = s.down;
+    a.distance = s.distance;
+    a.yardline = s.yardline;
+    a.score = s.score;
+    a.over = s.over;
+    return a;
+}
+} // namespace
+
+Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info)
+{
+    Broadcast b;
+    b.game = std::make_unique<fsim::Game>(setup);
+    b.booth = std::make_unique<Booth>(rules, info);
+    fsim::Game& g = *b.game;
+    Booth& booth = *b.booth;
+    booth.open();
+    // Records wait for the next one (their "after" is its "before"); the snap's own record keeps its detail.
+    struct Held {
+        std::size_t index;
+        fsim::PassReport report;
+        std::vector<fsim::PlayEvent> events;
+        std::string name;
+        bool snap = false;
+    };
+    std::vector<Held> held;
+    std::size_t fed = 0;
+    auto feed = [&](bool all) {
+        const auto& plays = g.plays();
+        while (fed < plays.size() && (all || fed + 1 < plays.size())) {
+            SnapDetail d;
+            const SnapDetail* dp = nullptr;
+            for (const Held& h : held)
+                if (h.index == fed && h.snap) {
+                    d.report = &h.report;
+                    d.events = &h.events;
+                    d.play_name = h.name;
+                    dp = &d;
+                }
+            booth.record(plays[fed], after_of(g, fed), dp);
+            ++fed;
+        }
+    };
+    while (!g.over()) {
+        const fsim::PassSetup s = g.setup_for_next();
+        if (!g.pending()) {
+            feed(false);
+            continue;
+        }
+        fsim::PassPlay p(s);
+        while (!p.over()) p.step();
+        const std::size_t first_new = g.plays().size();
+        g.apply(p.report());
+        // The first record apply made is the snap's.
+        if (g.plays().size() > first_new) {
+            Held h;
+            h.index = first_new;
+            h.report = p.report();
+            h.events = p.events();
+            h.name = s.run >= 0 ? fsim::run_book()[std::size_t(s.run) % fsim::run_book().size()].name
+                                : fsim::playbook()[std::size_t(s.play) % fsim::playbook().size()].name;
+            h.snap = true;
+            held.push_back(std::move(h));
+        }
+        feed(false);
+    }
+    feed(true);
+    booth.close(after_of(g, g.plays().size()));
+    return b;
+}
+
+} // namespace fcall

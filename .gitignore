@@ -35,3 +35,6 @@ __pycache__/
 # OS
 Thumbs.db
 Desktop.ini
+
+# Commentary lines exported for editing in a spreadsheet (tools/commentary/lines_csv.py); the JSON is the source.
+data/commentary/lines.csv

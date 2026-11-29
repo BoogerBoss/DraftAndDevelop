@@ -38,6 +38,7 @@ docs/              HANDOFF.md, design notes, tuning reports
 sim/               pure C++20 sim (CMake): include/, src/, tests/ (doctest)
 tools/debugview/   2D debug viewer (raylib) — M3
 tools/tune/        headless tuning runner — M4
+commentary/        the commentary booth (#110, text): rules engine + booth; lines in data/commentary/*.json
 unreal/Football/   Football.uproject, Source/ (game module + sim sources), Content/, Scripts/
 football-helmet/   helmet source art (Fab), prep script, ue_ready FBX
 ```
@@ -49,9 +50,14 @@ Everything outside Unreal (sim, tests, debug view, tuner) from the repo root:
 cmake -S . -B build/all -G "Visual Studio 17 2022" -A x64
 cmake --build build/all --config Release
 build/all/sim/Release/footballsim_tests.exe
+build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 ```
+Commentary (#110): `tune --booth N [--booth-why]` plays N AI games called by the booth, prints game 1 as a broadcast
+(`--booth-why`: the rule behind each line) and the checks over all N (talk share, quiet, repetition, win-probability
+calibration). Lines: `data/commentary/*.json` (format and every fact/token in its README); spreadsheet editing:
+`py tools/commentary/lines_csv.py export|import`.
 Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11
 passes, judged on the NFL coverage mix), `--running` (designed runs), `--tackling`,
 `--separation` (how open each route gets per coverage), `--game N [--log]` (N full AI-vs-AI

@@ -1,0 +1,282 @@
+#include "footballcall/rules.h"
+
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <sstream>
+
+#include <nlohmann/json.hpp>
+
+namespace fcall {
+
+using Json = nlohmann::json;
+
+bool Condition::holds(const Facts& f) const
+{
+    const auto it = f.find(key);
+    const double v = it == f.end() ? 0.0 : it->second; // a fact nobody set is 0 (not said, not happened)
+    return v >= lo && v <= hi;
+}
+
+namespace {
+constexpr double kInf = std::numeric_limits<double>::infinity();
+
+bool read_range(const Json& v, double& lo, double& hi)
+{
+    if (v.is_boolean()) {
+        lo = hi = v.get<bool>() ? 1 : 0;
+        return true;
+    }
+    if (v.is_number()) {
+        lo = hi = v.get<double>();
+        return true;
+    }
+    if (v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number()) {
+        lo = v[0].get<double>();
+        hi = v[1].get<double>();
+        return lo <= hi;
+    }
+    if (v.is_object()) {
+        lo = v.contains("min") ? v["min"].get<double>() : -kInf;
+        hi = v.contains("max") ? v["max"].get<double>() : kInf;
+        return (v.contains("min") || v.contains("max")) && lo <= hi;
+    }
+    return false;
+}
+
+std::vector<std::string> tokens_in(const std::string& line)
+{
+    std::vector<std::string> out;
+    for (std::size_t i = line.find('{'); i != std::string::npos; i = line.find('{', i + 1)) {
+        const std::size_t e = line.find('}', i);
+        if (e == std::string::npos) break;
+        out.push_back(line.substr(i + 1, e - i - 1));
+    }
+    return out;
+}
+} // namespace
+
+int RuleSet::load_json(const std::string& text, const std::string& file)
+{
+    Json j;
+    try {
+        j = Json::parse(text);
+    } catch (const std::exception& e) {
+        errors_.push_back(file + ": not valid JSON: " + e.what());
+        return 0;
+    }
+    if (!j.contains("rules") || !j["rules"].is_array()) {
+        errors_.push_back(file + ": needs a \"rules\" list");
+        return 0;
+    }
+    int n = 0;
+    for (const Json& r : j["rules"]) {
+        Rule rule;
+        rule.file = file;
+        rule.id = r.value("id", "");
+        const std::string where = file + " rule " + (rule.id.empty() ? "?" : rule.id);
+        if (rule.id.empty()) {
+            errors_.push_back(where + ": no id");
+            continue;
+        }
+        rule.event = r.value("event", "");
+        const std::string sp = r.value("speaker", "pbp");
+        if (sp == "pbp") rule.speaker = Speaker::PlayByPlay;
+        else if (sp == "analyst") rule.speaker = Speaker::Analyst;
+        else errors_.push_back(where + ": speaker must be pbp or analyst");
+        rule.slot = r.value("slot", "");
+        if (r.contains("when")) {
+            for (auto it = r["when"].begin(); it != r["when"].end(); ++it) {
+                Condition c;
+                c.key = it.key();
+                if (!read_range(it.value(), c.lo, c.hi)) errors_.push_back(where + ": condition " + c.key + " must be a number, true/false, [lo, hi] or {min, max}");
+                rule.when.push_back(c);
+            }
+        }
+        Response& resp = rule.response;
+        if (r.contains("lines")) resp.lines = r["lines"].get<std::vector<std::string>>();
+        resp.chance = r.value("chance", 100);
+        resp.once_per_game = r.value("once_per_game", false);
+        resp.max_per_game = r.value("max_per_game", 0);
+        resp.topic = r.value("topic", "");
+        resp.cooldown = r.value("cooldown", 0);
+        resp.priority = r.value("priority", 0);
+        resp.then = r.value("then", "");
+        if (r.contains("set")) {
+            for (auto it = r["set"].begin(); it != r["set"].end(); ++it) {
+                Response::Set s;
+                s.key = it.key();
+                if (it.value().is_array() && it.value().size() == 2) {
+                    s.value = it.value()[0].get<double>();
+                    s.expire = it.value()[1].get<int>();
+                } else if (it.value().is_number()) {
+                    s.value = it.value().get<double>();
+                } else if (it.value().is_boolean()) {
+                    s.value = it.value().get<bool>() ? 1 : 0;
+                } else {
+                    errors_.push_back(where + ": set " + s.key + " must be a value or [value, snaps]");
+                }
+                resp.set.push_back(s);
+            }
+        }
+        rules_.push_back(std::move(rule));
+        ++n;
+    }
+    return n;
+}
+
+int RuleSet::load_dir(const std::string& dir)
+{
+    namespace fs = std::filesystem;
+    std::vector<fs::path> files;
+    std::error_code ec;
+    for (const auto& e : fs::directory_iterator(dir, ec))
+        if (e.is_regular_file() && e.path().extension() == ".json") files.push_back(e.path());
+    if (ec) {
+        errors_.push_back(dir + ": can't read the folder");
+        return 0;
+    }
+    std::sort(files.begin(), files.end()); // name order: stable load order on every machine
+    int n = 0;
+    for (const auto& p : files) {
+        std::ifstream in(p, std::ios::binary);
+        std::stringstream ss;
+        ss << in.rdbuf();
+        n += load_json(ss.str(), p.filename().string());
+    }
+    return n;
+}
+
+const EventDef* RuleSet::event(const std::string& name) const
+{
+    const auto it = events_.find(name);
+    return it == events_.end() ? nullptr : &it->second;
+}
+
+bool RuleSet::fact_known(const EventDef& e, const std::string& key) const
+{
+    for (const std::string& f : e.facts)
+        if (f == key) return true;
+    for (const std::string& g : global_) {
+        if (!g.empty() && g.back() == '*') {
+            if (key.compare(0, g.size() - 1, g, 0, g.size() - 1) == 0) return true;
+        } else if (g == key) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void RuleSet::validate()
+{
+    std::map<std::string, int> ids;
+    for (const Rule& r : rules_) {
+        const std::string where = r.file + " rule " + r.id;
+        if (++ids[r.id] == 2) errors_.push_back(where + ": the id is used twice");
+        const EventDef* e = event(r.event);
+        if (!e) {
+            errors_.push_back(where + ": unknown event \"" + r.event + "\"");
+            continue;
+        }
+        if (r.response.lines.empty()) errors_.push_back(where + ": no lines");
+        for (const Condition& c : r.when)
+            if (!fact_known(*e, c.key)) errors_.push_back(where + ": unknown fact \"" + c.key + "\" for " + r.event);
+        for (const Response::Set& s : r.response.set)
+            if (!fact_known(*e, s.key)) errors_.push_back(where + ": sets \"" + s.key + "\", which isn't a memory fact (said_* / mem_*)");
+        if (!r.response.then.empty() && !event(r.response.then)) errors_.push_back(where + ": follow-up to unknown event \"" + r.response.then + "\"");
+        for (const std::string& line : r.response.lines) {
+            for (const std::string& t : tokens_in(line)) {
+                bool known = false;
+                for (const std::string& k : e->tokens) known = known || k == t;
+                if (!known) {
+                    errors_.push_back(where + ": unknown token {" + t + "} for " + r.event);
+                    continue;
+                }
+                for (const TokenNeed& need : e->needs) {
+                    if (need.token != t) continue;
+                    bool ok = false;
+                    for (const Condition& c : r.when) ok = ok || (c.key == need.key && c.lo >= need.lo && c.hi <= need.hi);
+                    if (!ok) {
+                        std::ostringstream os;
+                        os << where << ": {" << t << "} needs the rule to require " << need.key << " in [" << need.lo << ", " << need.hi << "]";
+                        errors_.push_back(os.str());
+                    }
+                }
+            }
+        }
+    }
+}
+
+std::vector<const Rule*> RuleSet::for_event(const std::string& event) const
+{
+    std::vector<const Rule*> out;
+    for (const Rule& r : rules_)
+        if (r.event == event) out.push_back(&r);
+    return out;
+}
+
+void Memory::add_to(Facts& f, int snap) const
+{
+    for (const auto& [k, v] : facts_)
+        if (v.expire == 0 || v.expire > snap) f[k] = v.value;
+}
+
+int Memory::uses(const std::string& rule) const
+{
+    const auto it = uses_.find(rule);
+    return it == uses_.end() ? 0 : it->second;
+}
+
+int Memory::last_used(const std::string& rule) const
+{
+    const auto it = last_.find(rule);
+    return it == last_.end() ? -1 : it->second;
+}
+
+int Memory::topic_last(const std::string& topic) const
+{
+    const auto it = topic_.find(topic);
+    return it == topic_.end() ? -1 : it->second;
+}
+
+void Memory::used(const Rule& r, int snap)
+{
+    ++uses_[r.id];
+    last_[r.id] = snap;
+    if (!r.response.topic.empty()) topic_[r.response.topic] = snap;
+}
+
+int Memory::next_variant(const Rule& r, fsim::Pcg32& rng)
+{
+    std::vector<int>& bag = bags_[r.id];
+    const int n = static_cast<int>(r.response.lines.size());
+    if (bag.empty()) {
+        for (int i = 0; i < n; ++i) bag.push_back(i);
+        for (int i = n - 1; i > 0; --i) std::swap(bag[std::size_t(i)], bag[std::size_t(rng.next_below(static_cast<std::uint32_t>(i + 1)))]);
+    }
+    const int v = bag.back();
+    bag.pop_back();
+    return v;
+}
+
+std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& event, const Facts& query, const Memory& mem, int snap)
+{
+    std::vector<const Rule*> out;
+    for (const Rule* r : rules.for_event(event)) {
+        const Response& p = r->response;
+        if (p.lines.empty()) continue;
+        if (p.once_per_game && mem.uses(r->id) > 0) continue;
+        if (p.max_per_game > 0 && mem.uses(r->id) >= p.max_per_game) continue;
+        if (!p.topic.empty() && p.cooldown > 0) {
+            const int t = mem.topic_last(p.topic);
+            if (t >= 0 && snap - t < p.cooldown) continue;
+        }
+        bool ok = true;
+        for (const Condition& c : r->when) ok = ok && c.holds(query);
+        if (ok) out.push_back(r);
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Rule* a, const Rule* b) { return a->score() > b->score(); });
+    return out;
+}
+
+} // namespace fcall

@@ -1,0 +1,855 @@
+Booth: 345 rules, 2021 lines in data/commentary
+
+
+  -60.0s  Quinn   segment  Welcome in. The Freedom host the Founders today. I'm Quinn, alongside Harmon.
+  -55.1s  Harmon  follow   Should be a good one. Watch the quarterbacks early, and who takes care of the football.
+
+Q1 15:00  Founders 1&10 at own 25: kickoff, 0 yd
+   +0.5s  Quinn   kick     Booted through the end zone. Touchback.
+
+Q1 15:00  Freedom 1&10 at own 35: run, 0 yd
+   -6.0s  Quinn   set-up   Here's first and ten, Freedom at the Freedom thirty-five.
+   +0.3s  Quinn   live     Handoff to Javon Underwood... no gain.
+   +3.2s  Quinn   result   Okay, second and ten.
+
+Q1 14:19  Freedom 2&10 at own 35: pass intercepted, 0 yd
+   -6.0s  Quinn   set-up   Second and ten, the Freedom thirty-five. Set up a shorter third down.
+   +0.3s  Quinn   live     Mason Tremblay! Intercepted!
+   +7.9s  Quinn   result   Turnover. Founders take over.
+   +9.9s  Harmon  analyst  He locked onto Silas Yeager and never saw the defender sitting in the throwing lane.
+
+Q1 14:16  Founders 1&10 at own 65: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   First and ten. Founders at the Freedom thirty-five.
+   +0.3s  Quinn   live     Under pressure, Jalen Ostrowski for Brent Ekwueme. Incomplete.
+   +6.1s  Quinn   result   Second and ten next.
+
+Q1 14:11  Founders 2&10 at own 65: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten at the Freedom thirty-five.
+   +0.3s  Quinn   live     Ostrowski for Hollis Arceneaux... Hollis Vance knocks it away!
+   +4.1s  Quinn   result   Now third and ten.
+
+Q1 14:07  Founders 3&10 at own 65: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Third and ten. The defense can pin its ears back.
+   +0.3s  Quinn   live     Incomplete on third down. Isaiah Jankowski was the target.
+   +5.5s  Quinn   result   Fourth and ten. We'll see what they do.
+   +8.9s  Harmon  angle    Rough stretch for Ostrowski. Three incompletions in a row.
+
+Q1 14:03  Founders 4&10 at own 65: field goal, 0 yd
+   +0.5s  Quinn   kick     Fifty-two yards... it's long enough... good!
+   +3.2s  Harmon  follow   Fifty-two yards is a serious kick. He made it.
+
+Q1 13:58  Founders 4&10 at own 65: kickoff, 0 yd
+   +0.5s  Quinn   kick     Touchback. Freedom at the Freedom thirty-five.
+
+Q1 13:58  Freedom 1&10 at own 35: run, 2 yd
+   -6.0s  Quinn   set-up   New set of downs at the Freedom thirty-five.
+   +0.3s  Quinn   live     Underwood falls forward for about two.
+   +3.0s  Quinn   result   Sets up second and eight.
+
+Q1 13:18  Freedom 2&8 at own 37: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and eight. Freedom want a chunk here.
+   +0.3s  Quinn   live     Throw goes toward the left sideline, no one makes the catch.
+   +4.9s  Quinn   result   Third and eight. Uphill from here.
+
+Q1 13:15  Freedom 3&8 at own 37: sack, -8 yd
+   -6.0s  Quinn   set-up   Third and eight. A long way to go for Freedom.
+   +0.3s  Quinn   live     Kendall Boateng gets him on third down! A loss of about eight.
+   +5.2s  Quinn   result   Fourth and sixteen. What will they do?
+   +8.3s  Harmon  analyst  A four man rush beat the protection. That is winning one-on-ones.
+
+Q1 12:34  Freedom 4&16 at own 29: punt, 0 yd
+   +0.5s  Quinn   kick     No return. Fair catch at the Founders twenty-five.
+
+Q1 12:26  Founders 1&10 at own 25: pass complete, 0 yd
+   -6.0s  Quinn   set-up   Ostrowski and the offense, first and ten, the Founders twenty-five.
+   +0.3s  Quinn   live     In and out of Ostrowski's hands. Rashad Mbeki, no gain.
+   +4.8s  Quinn   result   And it's second and ten.
+
+Q1 11:45  Founders 2&10 at own 25: pass complete, 6 yd
+   -6.0s  Quinn   set-up   Second and long, the Founders twenty-five.
+   +0.3s  Quinn   live     Owen Lockhart the target, but Marcus Valentine makes the grab! About six.
+   +5.2s  Quinn   result   Third and four is next.
+   +7.6s  Harmon  analyst  Lockhart was the target, and Valentine came down with it. That's a heads-up play.
+
+Q1 11:04  Founders 3&4 at own 31: pass complete, 9 yd
+   -6.0s  Quinn   set-up   Third and four at the Founders thirty-one. Get it and keep going.
+   +0.3s  Quinn   live     Ostrowski hits Silas Cartwright on third down. Enough! About nine.
+   +4.5s  Quinn   result   Chains move.
+
+Q1 10:24  Founders 1&10 at own 40: run, 5 yd
+   -6.0s  Quinn   set-up   Founders with a first down at the Founders forty.
+   +0.3s  Quinn   live     Mbeki gets about five on the carry.
+   +3.4s  Quinn   result   That makes it second and five.
+
+Q1  9:44  Founders 2&5 at own 45: run, 11 yd
+   -6.0s  Quinn   set-up   Second and five, the Founders forty-five.
+   +0.3s  Quinn   live     Valentine... daylight... open field! Just over ten!
+   +4.0s  Quinn   result   New set of downs.
+   +5.9s  Harmon  analyst  The blocking up front made that run. The back just had to go.
+
+Q1  9:03  Founders 1&10 at own 56: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   First down and ten to go at the Freedom forty-four.
+   +0.3s  Quinn   live     Ostrowski fires for Lockhart... off target.
+   +4.4s  Quinn   result   Second and ten for Founders.
+
+Q1  9:00  Founders 2&10 at own 56: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten, Ostrowski back at it.
+   +0.3s  Quinn   live     Javon Zielinski drops it!
+   +2.3s  Quinn   result   Third and ten coming up. Passing down.
+   +5.4s  Harmon  analyst  The throw was there. He has to make that catch.
+
+Q1  8:58  Founders 3&10 at own 56: pass incomplete, 0 yd, flag
+   -6.0s  Quinn   set-up   Third and ten, the Freedom forty-four. Passing down, and everybody knows it.
+   +0.3s  Quinn   live     Ostrowski for Ekwueme on third down. Incomplete.
+   +5.1s  Quinn   flag     Pass interference, Freedom. That's a costly one.
+   +8.2s  Quinn   result   First and ten.
+   +9.8s  Harmon  analyst  The defense won the down that matters most.
+
+Q1  8:54  Founders 1&10 at own 65: run, -1 yd
+   -6.0s  Quinn   set-up   First and ten at the Freedom thirty-five.
+   +0.3s  Quinn   live     Terrell Brandt in the backfield, drops Mbeki. A loss of about a yard.
+   +5.6s  Quinn   result   Now second and eleven.
+
+Q1  8:14  Founders 2&11 at own 64: run, 1 yd
+   -6.0s  Quinn   set-up   Second and eleven. Founders want to make third down manageable.
+   +0.3s  Quinn   live     Not much there. Valentine, about a yard.
+   +3.4s  Quinn   result   That leaves third and ten.
+
+Q1  7:34  Founders 3&10 at own 65: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Third and ten at the Freedom thirty-five. Tough spot.
+   +0.3s  Quinn   live     Ostrowski for Valentine... broken up! Pierce Galloway gets a hand on it.
+   +5.4s  Quinn   result   Now it's fourth and ten.
+   +7.8s  Harmon  analyst  Good timing by Galloway. Didn't go early, didn't go late.
+  +12.0s  Harmon  angle    Ostrowski has not completed any of his last three. The defense has him out of sync.
+
+Q1  7:29  Founders 4&10 at own 65: field goal, 0 yd
+   +0.5s  Quinn   kick     Fifty-two yards... it has the leg... good!
+   +3.6s  Harmon  follow   Long field goals change the math. Get into range, and you get points.
+
+Q1  7:24  Founders 4&10 at own 65: kickoff, 0 yd
+   +0.5s  Quinn   kick     Mason Pettigrew with the return, nearly twenty on it.
+
+Q1  7:24  Freedom 1&10 at own 31: pass complete, 11 yd
+   -6.0s  Quinn   set-up   First and ten Freedom, from the Freedom thirty-one.
+   +0.3s  Quinn   live     Nate Ashby fights for it... about ten, maybe eleven. First down.
+   +5.3s  Quinn   result   First down Freedom.
+   +6.9s  Harmon  analyst  Man to man, and Ashby had room to spare when the ball got there.
+
+Q1  6:42  Freedom 1&10 at own 42: run, 3 yd
+   -6.0s  Quinn   set-up   Fresh set of downs, the Freedom forty-two.
+   +0.3s  Quinn   live     Trey Lindqvist lowers his shoulder, about three.
+   +3.4s  Quinn   result   That'll bring up second and seven.
+
+Q1  6:02  Freedom 2&7 at own 45: run, 3 yd
+   -6.0s  Quinn   set-up   Second and seven. Ball at the Freedom forty-five.
+   +0.3s  Quinn   live     Underwood looks inside, takes it outside. About three.
+   +3.8s  Quinn   result   Leaves them third and four.
+
+Q1  5:22  Freedom 3&4 at own 48: scramble, 3 yd, flag
+   -6.0s  Quinn   set-up   Third and four for Freedom, the Freedom forty-eight.
+   +0.3s  Quinn   live     Mason Nwosu leaves the pocket. About three.
+   +6.0s  Quinn   flag     Flag on the defense, defensive holding. That's a gift for the offense.
+  +10.9s  Quinn   result   So first and ten.
+
+Q1  4:39  Freedom 1&10 at own 53: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   First and ten for Freedom at the Founders forty-seven.
+   +0.3s  Quinn   live     Batted away by Ray Ulrich. Incomplete.
+   +4.0s  Quinn   result   Brings up second and ten.
+
+Q1  4:36  Freedom 2&10 at own 53: run, 11 yd
+   -6.0s  Quinn   set-up   Second and ten. Chip away at it.
+   +0.3s  Quinn   live     There goes Underwood! The Founders thirty-six! Just over ten!
+   +4.2s  Quinn   result   First down, Freedom.
+   +5.8s  Harmon  analyst  Running backs get paid for runs like that. Plan A was closed, plan B was better.
+
+Q1  3:54  Freedom 1&10 at own 64: pass intercepted, 0 yd
+   -6.0s  Quinn   set-up   Freedom start at the Founders thirty-six. First and ten.
+   +0.3s  Quinn   live     Nwosu throws... intercepted! Wade Falkner!
+   +8.1s  Quinn   result   And Founders have it.
+  +10.0s  Harmon  analyst  The defense showed him two high, then rotated. He threw it into a spot he thought was open.
+
+Q1  3:51  Founders 1&10 at own 36: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Ostrowski and Founders at the Founders thirty-six, first and ten.
+   +0.3s  Quinn   live     Ray Quintero breaks it up. Incomplete.
+   +5.1s  Quinn   result   Second and ten to follow.
+
+Q1  3:47  Founders 2&10 at own 36: pass complete, -1 yd
+   -6.0s  Quinn   set-up   Here's second and ten for Founders.
+   +0.3s  Quinn   live     Valentine has nowhere to go. A loss of about a yard.
+   +4.9s  Quinn   result   That makes it third and eleven.
+   +7.6s  Harmon  analyst  They came after him, and he had the answer ready.
+
+Q1  3:06  Founders 3&11 at own 35: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Third and eleven. Ostrowski will be throwing, you'd think.
+   +0.3s  Quinn   live     Ostrowski throws over the middle... incomplete. Third down falls short.
+   +4.5s  Quinn   result   Fourth and eleven. The special teams may be coming out.
+
+Q1  3:04  Founders 4&11 at own 35: punt, 0 yd
+   +0.5s  Quinn   kick     Punt fielded by Pettigrew, about five. Freedom at the Freedom twenty-one.
+
+Q1  2:56  Freedom 1&10 at own 21: run, 4 yd
+   -6.0s  Quinn   set-up   First and ten from the Freedom twenty-one.
+   +0.3s  Quinn   live     Handoff to Underwood, about four.
+   +3.3s  Quinn   result   Next up, second and six.
+
+Q1  2:15  Freedom 2&6 at own 25: pass intercepted, 0 yd
+   -6.0s  Quinn   set-up   Freedom with it, second and six at the Freedom twenty-five.
+   +0.3s  Quinn   live     Nwosu for Xavier Driscoll... picked off by Ulrich!
+   +7.3s  Quinn   result   Possession Founders.
+   +8.6s  Harmon  analyst  Eyes on Driscoll, and that's the problem. The help defender read the quarterback's eyes.
+
+Q1  2:12  Founders 1&10 at own 75: run, 3 yd
+   -6.0s  Quinn   set-up   Founders, first and ten, the Freedom twenty-five.
+   +0.3s  Quinn   live     Valentine grinds out about three.
+   +2.7s  Quinn   result   Second and seven on the way.
+
+Q1  1:32  Founders 2&7 at own 78: sack, -7 yd
+   -6.0s  Quinn   set-up   Second and seven. Ostrowski surveys the defense.
+   +0.3s  Quinn   live     Quincy Ogletree brings down Ostrowski. A loss of about seven.
+   +4.5s  Quinn   result   Third and fourteen. Long way to go.
+   +7.6s  Harmon  analyst  Just beat his man. Ogletree won his one-on-one and Ostrowski had nowhere to step.
+
+Q1  0:52  Founders 3&14 at own 71: pass complete, 17 yd
+   -6.0s  Quinn   set-up   Third and fourteen. Founders have to throw it here.
+   +0.3s  Quinn   live     Cartwright on the out, and he gets the first. Just over fifteen.
+   +6.2s  Quinn   result   And Founders pick up the first.
+   +8.9s  Harmon  analyst  The defense lost him. Cartwright caught it all alone.
+
+Q1  0:09  Founders 1&10 at own 88: pass intercepted, 0 yd
+   -6.0s  Quinn   set-up   Ostrowski at the line. First and ten, the Freedom twelve.
+   +0.3s  Quinn   live     Intercepted inside the twenty! Quintero!
+   +7.8s  Quinn   result   Freedom take over.
+
+Q1  0:05  Freedom 1&10 at own 12: scramble, 3 yd
+   -6.0s  Quinn   set-up   First and ten, ball on the Freedom twelve.
+   +0.3s  Quinn   live     Nwosu takes off, gets about three and gets down.
+   +4.8s  Quinn   result   Second and seven coming up.
+
+Q1  0:00  Freedom 2&7 at own 15: scramble, 8 yd
+  -40.0s  Quinn   segment  End of one. Founders on top, six to nothing.
+  -36.2s  Harmon  follow   Ostrowski leads the passers after one: five of fourteen for just over thirty yards.
+   -6.0s  Quinn   set-up   Nwosu brings them to the line. Second and seven.
+   +0.3s  Quinn   live     Nwosu runs for about eight, slides before contact.
+   +7.3s  Quinn   result   That's enough for a first.
+   +9.6s  Harmon  analyst  Coverage was good, but nobody accounted for the quarterback's legs.
+
+Q2 14:15  Freedom 1&10 at own 23: pass complete, 5 yd, flag
+   -6.0s  Quinn   set-up   First and ten, Freedom, at the Freedom twenty-three.
+   +0.3s  Quinn   live     Check down, Lindqvist. About five.
+   +6.5s  Quinn   flag     Flag on Founders, illegal contact. Declined.
+   +9.2s  Quinn   result   Second and five now for Freedom.
+
+Q2 13:32  Freedom 2&5 at own 28: run, 2 yd
+   -6.0s  Quinn   set-up   Freedom, second and five, from the Freedom twenty-eight.
+   +0.3s  Quinn   live     Underwood for about two, and he's wrapped up.
+   +3.8s  Quinn   result   Third and three on the way.
+
+Q2 12:51  Freedom 3&3 at own 30: pass complete, 9 yd
+   -6.0s  Quinn   set-up   Third and three. Both teams know what's at stake.
+   +0.3s  Quinn   live     Third down, Ashby on a slant... first down! About nine.
+   +4.5s  Quinn   result   First down.
+   +5.7s  Harmon  analyst  Nothing complicated. Short throw, first down.
+
+Q2 12:10  Freedom 1&10 at own 39: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Freedom with a first down at the Freedom thirty-nine.
+   +0.3s  Quinn   live     Nwosu flings it away with the rush closing.
+   +6.8s  Quinn   result   Second and ten.
+   +8.4s  Harmon  analyst  Good decision. The rush is closing and there's nothing there, so he throws it away.
+
+Q2 12:05  Freedom 2&10 at own 39: pass complete, 17 yd
+   -6.0s  Quinn   set-up   Second and ten for Freedom.
+   +0.3s  Quinn   live     Nwosu lets them come and dumps it over. Brent Pryce, just over fifteen.
+   +5.6s  Quinn   result   That'll be a fresh set of downs.
+   +8.7s  Harmon  analyst  That's yards after catch. Once he had it, nobody could get an angle on him.
+
+Q2 11:23  Freedom 1&10 at own 56: run, 1 yd
+   -6.0s  Quinn   set-up   First and ten at the Founders forty-four.
+   +0.3s  Quinn   live     Underwood, piled up after about a yard.
+   +3.4s  Quinn   result   Second and nine is next.
+
+Q2 10:43  Freedom 2&9 at own 57: pass complete, 6 yd
+   -6.0s  Quinn   set-up   Second and nine, Freedom at the Founders forty-three.
+   +0.3s  Quinn   live     Nwosu, short, Pryce. About six.
+   +5.4s  Quinn   result   Third and three coming up.
+   +7.7s  Harmon  analyst  Fire zone. Pressure up front, zone behind it, and that leaves holes underneath. Nwosu found one.
+
+Q2 10:01  Freedom 3&3 at own 63: pass complete, 4 yd
+   -6.0s  Quinn   set-up   Third down, third and three. Nwosu at the line.
+   +0.3s  Quinn   live     Third down converted. Driscoll, about four.
+   +3.9s  Quinn   result   First down there.
+   +5.5s  Harmon  angle    That's five straight for Nwosu. Everything is on target.
+
+Q2  9:20  Freedom 1&10 at own 67: run, 23 yd
+   -6.0s  Quinn   set-up   Here's first and ten, Freedom at the Founders thirty-three.
+   +0.3s  Quinn   live     Lindqvist is hit... and keeps churning! Nearly twenty-five.
+   +4.8s  Quinn   result   That's a first down.
+   +6.8s  Harmon  analyst  That's a runner who runs through contact, not around it.
+
+Q2  8:38  Freedom 1&10 at own 90: no play, 0 yd, flag
+   +0.5s  Quinn   flag     A false start on Freedom. First and goal.
+
+Q2  8:38  Freedom 1&15 at own 85: run, 2 yd
+   -6.0s  Quinn   set-up   First and goal. The defense backed up to its own goal line.
+   +0.3s  Quinn   live     Underwood bounces it wide... about two.
+   +3.1s  Quinn   result   Sets up second and goal.
+
+Q2  7:58  Freedom 2&13 at own 87: pass complete, 4 yd
+   -6.0s  Quinn   set-up   Second and goal from the Founders thirteen.
+   +0.3s  Quinn   live     Nwosu, three steps and out. Driscoll, about four.
+   +3.8s  Quinn   result   Third and goal next. The defense has the edge.
+   +7.6s  Harmon  analyst  That's a quarterback who knows his protection. He knew a man was coming free and got rid of it in time.
+
+Q2  7:17  Freedom 3&9 at own 91: pass complete, 9 yd, TOUCHDOWN
+   -6.0s  Quinn   set-up   Third and goal at the Founders nine. That's a lot of grass to cover.
+   +0.3s  Quinn   live     Caught! Driscoll in the end zone! Touchdown Freedom!
+   +8.0s  Quinn   result   Freedom pull even. Tied at six.
+  +10.8s  Harmon  angle    They kept the ball for seven minutes and forty-eight seconds. That's the other offense sitting on the bench.
+
+Q2  7:17  Freedom 3&9 at own 91: extra point, 0 yd
+   +0.5s  Quinn   kick     Extra point good.
+
+Q2  7:14  Freedom 3&9 at own 91: kickoff, 0 yd
+   +0.5s  Quinn   kick     Kicked deep, into the end zone. Touchback.
+
+Q2  7:14  Founders 1&10 at own 35: run, 5 yd
+   -6.0s  Quinn   set-up   Founders start at the Founders thirty-five. First and ten.
+   +0.3s  Quinn   live     Ostrowski to Valentine, and he gets about five.
+   +3.8s  Quinn   result   So second and five.
+
+Q2  6:34  Founders 2&5 at own 40: pass complete, 7 yd
+   -6.0s  Quinn   set-up   Second and five, Founders at the Founders forty.
+   +0.3s  Quinn   live     Ostrowski dumps it off, Mbeki, about seven.
+   +5.7s  Quinn   result   And that's a first down.
+
+Q2  5:51  Founders 1&10 at own 47: run, 0 yd
+   -6.0s  Quinn   set-up   First down and ten to go at the Founders forty-seven.
+   +0.3s  Quinn   live     Valentine runs it, no gain.
+   +2.7s  Quinn   result   Second and ten now for Founders.
+
+Q2  5:11  Founders 2&10 at own 47: run, 1 yd
+   -6.0s  Quinn   set-up   Founders need a good gain here. Second and ten.
+   +0.3s  Quinn   live     Handoff, Mbeki, nothing big. About a yard.
+   +3.4s  Quinn   result   Third and nine. Not where they wanted to be.
+
+Q2  4:31  Founders 3&9 at own 48: pass complete, 12 yd
+   -6.0s  Quinn   set-up   Third and nine. The pass rush is licking its chops.
+   +0.3s  Quinn   live     Cartwright runs the out and moves the chains. Just over ten.
+   +6.2s  Quinn   result   They'll move the sticks.
+
+Q2  3:48  Founders 1&10 at own 60: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   First and ten for Founders at the Freedom forty.
+   +0.3s  Quinn   live     Ostrowski gets rid of it. Throwaway.
+   +6.0s  Quinn   result   And it's second and ten.
+   +8.4s  Harmon  analyst  Nobody open, so he throws it away. That's a credit to the coverage.
+
+Q2  3:43  Founders 2&10 at own 60: run, 0 yd
+   -6.0s  Quinn   set-up   Second down, long yardage. The Freedom forty.
+   +0.3s  Quinn   live     Rashad Iwuchukwu with the stop! Mbeki, no gain.
+   +3.8s  Quinn   result   Leaves third and ten.
+   +5.7s  Harmon  analyst  That's quickness off the ball. The play was over before it started.
+
+Q2  3:03  Founders 3&10 at own 60: no play, 0 yd, flag
+   +0.5s  Quinn   flag     False start, Founders. Five yards.
+
+Q2  3:03  Founders 3&15 at own 55: pass complete, -2 yd
+   -6.0s  Quinn   set-up   Third and fifteen at the Freedom forty-five. Big ask.
+   +0.3s  Quinn   live     Valentine catches it behind the line... and he's dropped. A loss of about two.
+   +6.0s  Quinn   result   Fourth and seventeen. Decision time.
+
+Q2  2:21  Founders 4&17 at own 53: punt, 0 yd
+   +0.5s  Quinn   kick     Nice punt. Freedom start deep, the Freedom three.
+
+Q2  2:13  Freedom 1&10 at own 3: run, 0 yd
+   -6.0s  Quinn   set-up   First and ten, Freedom, at the Freedom three.
+   +0.3s  Quinn   live     Boateng knifes in and drops Underwood. No gain.
+   +3.8s  Quinn   result   Brings up second and ten.
+
+Q2  2:00  Freedom 2&10 at own 3: pass complete, 11 yd
+  -30.0s  Quinn   segment  First-half two-minute warning. Freedom seven to six.
+   -6.0s  Quinn   set-up   Second and ten, the Freedom three. Two minutes left.
+   +0.3s  Quinn   live     Snap and throw... Ashby on a slant. Just over ten.
+   +4.5s  Quinn   result   Moves the chains.
+
+Q2  1:43  Freedom 1&10 at own 14: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   First and ten. Freedom at the Freedom fourteen.
+   +0.3s  Quinn   live     Pass on the left, intended for Driscoll. Falls incomplete.
+   +5.1s  Quinn   result   Second and ten for Freedom.
+
+Q2  1:39  Freedom 2&10 at own 14: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten. Freedom want to make third down manageable.
+   +0.3s  Quinn   live     Thrown for Jalen Kilbride... Ulrich swats it down!
+   +3.8s  Quinn   result   Third and ten coming up. Tough one.
+
+Q2  1:36  Freedom 3&10 at own 14: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Quick snap here, third and ten, a minute and thirty-six seconds left.
+   +0.3s  Quinn   live     Deep shot for Malik Ybarra... incomplete.
+   +6.0s  Quinn   result   Fourth and ten, and a choice to make.
+
+Q2  1:31  Freedom 4&10 at own 14: punt, 0 yd
+   +0.5s  Quinn   kick     Fair catch called. Founders at the Founders thirty-three.
+
+Q2  1:23  Founders 1&10 at own 33: sack, 0 yd
+   -6.0s  Quinn   set-up   Ostrowski and the offense, first and ten, the Founders thirty-three.
+   +0.3s  Quinn   live     Ostrowski back to throw... sacked by Iwuchukwu!
+   +5.7s  Quinn   result   That makes it second and ten.
+
+Q2  1:04  Founders 2&10 at own 33: run, 2 yd
+   -6.0s  Quinn   set-up   Second and ten, Ostrowski back at it.
+   +0.3s  Quinn   live     Valentine into the line. About two.
+   +3.0s  Quinn   result   Third and eight. The defense likes that.
+
+Q2  0:48  Founders 3&8 at own 35: pass complete, 9 yd
+   -6.0s  Quinn   set-up   Founders at the line in a hurry. Third and eight.
+   +0.3s  Quinn   live     Arceneaux, about eight, maybe nine, and the spot gives him the first down.
+   +6.1s  Quinn   result   First down, and they keep it going.
+
+Q2  0:29  Founders 1&10 at own 44: run, 1 yd
+   -6.0s  Quinn   set-up   Ostrowski at the line. First and ten, the Founders forty-four.
+   +0.3s  Quinn   live     Mbeki finds a little, about a yard.
+   +3.4s  Quinn   result   Second and nine to follow.
+
+Q2  0:13  Founders 2&9 at own 45: run, -1 yd
+   -6.0s  Quinn   set-up   Here's second and nine for Founders.
+   +0.3s  Quinn   live     Danny Marchetti blows it up! Valentine a loss of about a yard.
+
+Q2  0:00  Freedom 3&10 at own 44: kickoff, 0 yd
+  -40.0s  Quinn   segment  At the break, Freedom seven to six.
+  -36.9s  Harmon  follow   Top receiver at the break: Cartwright, three catches and nearly forty yards.
+   +0.5s  Quinn   kick     Jalen Rutledge with nearly fifteen on the runback.
+
+Q3 15:00  Founders 1&10 at own 25: pass complete, 12 yd
+   -6.0s  Quinn   set-up   First and ten from the Founders twenty-five.
+   +0.3s  Quinn   live     Ostrowski catches the snap and fires. Cartwright, just over ten.
+   +4.5s  Quinn   result   They'll move the sticks.
+   +6.5s  Harmon  analyst  Blitz, picked up, and now the coverage is short a man.
+
+Q3 14:19  Founders 1&10 at own 37: pass complete, 6 yd
+   -6.0s  Quinn   set-up   Fresh set of downs, the Founders thirty-seven.
+   +0.3s  Quinn   live     Quick game, Mbeki on the swing route. About six.
+   +4.5s  Quinn   result   Okay, second and four.
+
+Q3 13:38  Founders 2&4 at own 43: pass complete, 6 yd
+   -6.0s  Quinn   set-up   Second and four. Founders line up at the Founders forty-three.
+   +0.3s  Quinn   live     Caleb Jeffcoat all over him... Cartwright still comes down with it! About six.
+   +5.6s  Quinn   result   First down Founders.
+   +7.2s  Harmon  analyst  Jeffcoat was right there, and Cartwright still took it away from him.
+
+Q3 12:56  Founders 1&10 at own 49: run, 4 yd
+   -6.0s  Quinn   set-up   First and ten Founders, from the Founders forty-nine.
+   +0.3s  Quinn   live     Mbeki cuts it to the edge, about four.
+   +3.8s  Quinn   result   Leaves them second and six.
+
+Q3 12:16  Founders 2&6 at own 53: run, -1 yd
+   -6.0s  Quinn   set-up   Second and six, the ball at the Freedom forty-seven.
+   +0.3s  Quinn   live     Valentine has nowhere to go, and Tobias Zamora brings him down. A loss of about a yard.
+   +7.1s  Quinn   result   Third and seven next.
+   +9.1s  Harmon  analyst  The defensive line got into the backfield. No chance for that run.
+
+Q3 11:36  Founders 3&7 at own 52: pass complete, 15 yd
+   -6.0s  Quinn   set-up   Third and seven. The middle distance, where anything goes.
+   +0.3s  Quinn   live     Ostrowski to Cartwright... past the sticks. About fifteen.
+   +5.0s  Quinn   result   That'll be a fresh set of downs.
+   +8.1s  Harmon  angle    Ostrowski has completed five in a row. He's seeing it well.
+
+Q3 10:54  Founders 1&10 at own 67: pass complete, 6 yd
+   -6.0s  Quinn   set-up   New set of downs at the Freedom thirty-three.
+   +0.3s  Quinn   live     Ostrowski gets rid of it quick. Cartwright, about six.
+   +4.1s  Quinn   result   Now second and four.
+   +6.1s  Harmon  analyst  Zone blitz. The rush got there late and the coverage behind it had a soft spot.
+
+Q3 10:13  Founders 2&4 at own 73: scramble, 11 yd
+   -6.0s  Quinn   set-up   Here's second and four, the Freedom twenty-seven.
+   +0.3s  Quinn   live     Ostrowski scrambles, gets down safely. Just over ten.
+   +6.8s  Quinn   result   Moves the chains.
+   +8.4s  Harmon  analyst  That's a quarterback who knows when to stop looking and start running.
+
+Q3  9:29  Founders 1&10 at own 84: run, -2 yd
+   -6.0s  Quinn   set-up   Ostrowski and Founders at the Freedom sixteen, first and ten.
+   +0.3s  Quinn   live     Ogletree stops Valentine cold. A loss of about two.
+   +4.1s  Quinn   result   That'll bring up second and twelve.
+   +6.9s  Harmon  angle    Valentine has hit a wall all day. That's three runs for nothing or worse.
+
+Q3  8:49  Founders 2&12 at own 82: pass complete, 15 yd
+   -6.0s  Quinn   set-up   Second and twelve for Founders.
+   +0.3s  Quinn   live     Cartwright goes up with Jeffcoat... and takes it away! About fifteen.
+   +5.7s  Quinn   result   First and goal coming up.
+
+Q3  8:07  Founders 1&3 at own 97: run, 0 yd
+   -6.0s  Quinn   set-up   Founders on the doorstep. First and goal.
+   +0.3s  Quinn   live     Valentine into the pile... no! Held out!
+   +3.4s  Quinn   result   Second and goal. Good spot.
+   +5.7s  Harmon  analyst  So close, and the defense says no. Great push from the front.
+
+Q3  7:27  Founders 2&3 at own 97: run, 3 yd, TOUCHDOWN
+   -6.0s  Quinn   set-up   Founders knocking at the door. Second and goal.
+   +0.3s  Quinn   live     Mbeki from close range. Touchdown!
+   +5.9s  Quinn   result   Lead change! Founders up twelve to seven.
+   +9.0s  Harmon  angle    That's a statement drive. Twelve plays, and the defense couldn't get off the field.
+
+Q3  7:27  Founders 2&3 at own 97: extra point, 0 yd
+   +0.5s  Quinn   kick     And the kick is good.
+
+Q3  7:25  Founders 2&3 at own 97: kickoff, 0 yd
+   +0.5s  Quinn   kick     Into the end zone. No return. Freedom start at the Freedom thirty-five.
+
+Q3  7:25  Freedom 1&10 at own 35: run, -1 yd
+   -6.0s  Quinn   set-up   First and ten, ball on the Freedom thirty-five.
+   +0.3s  Quinn   live     Falkner wraps up Underwood right away. A loss of about a yard.
+   +5.2s  Quinn   result   Next up, second and eleven.
+   +7.6s  Harmon  analyst  One man came through clean, and that's all it takes.
+
+Q3  6:45  Freedom 2&11 at own 34: run, 5 yd
+   -6.0s  Quinn   set-up   Second and eleven, Freedom at the Freedom thirty-four.
+   +0.3s  Quinn   live     Underwood uses the truck to get free. About five.
+   +4.1s  Quinn   result   Okay, third and six.
+
+Q3  6:05  Freedom 3&6 at own 39: run, 3 yd
+   -6.0s  Quinn   set-up   Third and six. Manageable, the Freedom thirty-nine.
+   +0.3s  Quinn   live     Lindqvist gets about three.
+   +2.4s  Quinn   result   Fourth and three. Kick, or go for it?
+
+Q3  5:25  Freedom 4&3 at own 42: punt, 0 yd
+   +0.5s  Quinn   kick     Inside the twenty. Founders at the Founders one.
+   +4.0s  Harmon  follow   Punts like that are worth a lot more than people think.
+
+Q3  5:17  Founders 1&10 at own 1: pass complete, 9 yd
+   -6.0s  Quinn   set-up   Founders, first and ten, the Founders one.
+   +0.3s  Quinn   live     Valentine shakes Dell Thibodeaux and keeps going. About nine.
+   +5.2s  Quinn   result   Second and one. Ahead of schedule.
+   +7.9s  Harmon  analyst  That's a receiver beating man coverage with a good route. Nobody near him at the catch.
+
+Q3  4:34  Founders 2&1 at own 10: pass complete, 21 yd
+   -6.0s  Quinn   set-up   Second and one for Founders at the Founders ten.
+   +0.3s  Quinn   live     Pressure coming... Ostrowski gets it off! Ekwueme, just over twenty.
+   +6.7s  Quinn   result   First down, and they keep it going.
+   +9.8s  Harmon  analyst  The play was designed for Ekwueme, and it worked exactly as drawn up.
+
+Q3  3:51  Founders 1&10 at own 31: pass complete, 39 yd
+   -6.0s  Quinn   set-up   Ostrowski and the offense, first and ten, the Founders thirty-one.
+   +0.3s  Quinn   live     Ostrowski to Zielinski, and he's got space! Down at the Freedom thirty. Nearly forty!
+   +6.7s  Quinn   result   First down there.
+   +8.3s  Harmon  analyst  When you're that open, it's a pitch and catch. Defense will want to look at that one.
+
+Q3  3:07  Founders 1&10 at own 70: pass complete, -3 yd
+   -6.0s  Quinn   set-up   Ostrowski and Founders at the Freedom thirty, first and ten.
+   +0.3s  Quinn   live     Valentine on the screen, swarmed. A loss of about three.
+   +4.5s  Quinn   result   That'll bring up second and thirteen.
+   +7.2s  Harmon  analyst  Screens only work if the defense doesn't read them. That one was read.
+
+Q3  2:26  Founders 2&13 at own 67: no play, 0 yd, flag
+   +0.5s  Quinn   flag     Offside on Freedom. Five yards.
+
+Q3  2:26  Founders 2&8 at own 72: run, 3 yd, flag
+   -6.0s  Quinn   set-up   Founders need a good gain here. Second and eight.
+   +0.3s  Quinn   live     Valentine pushes for about three.
+   +2.5s  Quinn   flag     Holding on the offense. Founders lose the play.
+   +6.0s  Quinn   result   Second and eighteen next.
+
+Q3  1:46  Founders 2&18 at own 62: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and eighteen at the Freedom thirty-eight.
+   +0.3s  Quinn   live     The rush is there, Ostrowski throws it out of bounds.
+   +7.5s  Quinn   result   Third and eighteen. Lot of work to do.
+
+Q3  1:40  Founders 3&18 at own 62: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Third and eighteen. Ostrowski has to find somebody past the sticks.
+   +0.3s  Quinn   live     The rush closes... Ostrowski throws... incomplete.
+   +5.3s  Quinn   result   Fourth and eighteen next.
+   +7.2s  Harmon  analyst  The coverage held up on third down. That's a win for the defense.
+
+Q3  1:36  Founders 4&18 at own 62: field goal, 0 yd
+   +0.5s  Quinn   kick     Fifty-five yards... missed!
+   +2.1s  Harmon  follow   Empty-handed after all that work. Tough.
+
+Q3  1:31  Freedom 1&10 at own 45: run, 0 yd
+   -6.0s  Quinn   set-up   First down and ten to go at the Freedom forty-five.
+   +0.3s  Quinn   live     Big stop by Falkner. Underwood, no gain.
+   +3.4s  Quinn   result   Now second and ten.
+
+Q3  0:50  Freedom 2&10 at own 45: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten. Freedom want a chunk here.
+   +0.3s  Quinn   live     Nwosu won't take the sack. Throws it away.
+   +7.1s  Quinn   result   Third and ten. Uphill from here.
+
+Q3  0:44  Freedom 3&10 at own 45: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Third and ten. They'll need a chunk here.
+   +0.3s  Quinn   live     Nwosu under pressure, throws it away.
+   +7.0s  Quinn   result   Fourth and ten. Let's see who comes out.
+
+Q3  0:38  Freedom 4&10 at own 45: punt, 0 yd
+   +0.5s  Quinn   kick     Devin Dellane pins them. The Founders ten.
+   +3.6s  Harmon  follow   The punter just won a battle for the defense. Pinned deep.
+
+Q3  0:30  Founders 1&10 at own 10: run, 0 yd
+   -6.0s  Quinn   set-up   First and ten from the Founders ten.
+   +0.3s  Quinn   live     Mbeki... Marchetti is waiting. No gain.
+   +3.0s  Quinn   result   Leaves them second and ten.
+   +5.4s  Harmon  analyst  Look up front. One of the defensive linemen beat his blocker and blew it up.
+
+Q3  0:00  Founders 2&10 at own 10: pass incomplete, 0 yd, flag
+  -40.0s  Quinn   segment  End of the third. Founders lead thirteen to seven, fifteen minutes to play.
+  -34.7s  Harmon  follow   Underwood has been grinding. Nearly thirty yards on twelve carries through three.
+   -6.0s  Quinn   set-up   Second and long, the Founders ten.
+   +0.3s  Quinn   live     Ostrowski looking for Ekwueme. Incomplete.
+   +4.4s  Quinn   flag     Interference called on Freedom. Big penalty.
+   +7.2s  Harmon  follow   Play the ball, not the man. That's a costly flag.
+  +11.4s  Quinn   result   And it's first and ten.
+
+Q4 14:56  Founders 1&10 at own 23: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   New set of downs at the Founders twenty-three.
+   +0.3s  Quinn   live     Deep ball for Jankowski... just out of reach.
+   +5.7s  Quinn   result   Sets up second and ten.
+
+Q4 14:51  Founders 2&10 at own 23: run, -1 yd
+   -6.0s  Quinn   set-up   Second and ten. Chip away at it.
+   +0.3s  Quinn   live     Mbeki... and Kendall Mercer is there to meet him. A loss of about a yard.
+   +6.4s  Quinn   result   Now third and eleven.
+
+Q4 14:11  Founders 3&11 at own 22: pass complete, 7 yd
+   -6.0s  Quinn   set-up   Third and eleven at the Founders twenty-two. Uphill for Founders.
+   +0.3s  Quinn   live     Ostrowski to Cartwright... tackled short of the sticks. About seven.
+   +5.5s  Quinn   result   That leaves fourth and four.
+   +7.8s  Harmon  analyst  That's a completion the defense is happy to allow.
+
+Q4 13:29  Founders 4&4 at own 29: punt, 0 yd
+   +0.5s  Quinn   kick     Punt is high, fair catch taken. Freedom start at the Freedom twenty-seven.
+
+Q4 13:21  Freedom 1&10 at own 27: pass complete, 5 yd
+   -6.0s  Quinn   set-up   Fresh set of downs, the Freedom twenty-seven.
+   +0.3s  Quinn   live     Blanket coverage from Luis Sandoval... and Pryce makes the catch! About five.
+   +5.8s  Quinn   result   Second and five for Freedom.
+   +8.1s  Harmon  analyst  Sandoval was right there, and it didn't matter. That's Pryce saying it's my ball.
+
+Q4 12:38  Freedom 2&5 at own 32: run, 14 yd
+   -6.0s  Quinn   set-up   Freedom at the Freedom thirty-two. Second and five.
+   +0.3s  Quinn   live     Lindqvist makes a man miss with the truck. Nearly fifteen.
+   +4.5s  Quinn   result   First down.
+
+Q4 11:57  Freedom 1&10 at own 46: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Freedom with a first down at the Freedom forty-six.
+   +0.3s  Quinn   live     Nwosu for Driscoll... not there.
+   +4.5s  Quinn   result   Brings up second and ten.
+
+Q4 11:53  Freedom 2&10 at own 46: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second down, long yardage. The Freedom forty-six.
+   +0.3s  Quinn   live     Pryce the target. Falls incomplete.
+   +3.3s  Quinn   result   Third and ten. The defense likes that.
+
+Q4 11:51  Freedom 3&10 at own 46: pass intercepted, 0 yd
+   -6.0s  Quinn   set-up   Long yardage. Third and ten, the Freedom forty-six.
+   +0.3s  Quinn   live     Nwosu... intercepted! Trey Pemberton! Oh, my!
+   +7.7s  Quinn   result   Change of possession. Founders on offense.
+  +10.4s  Harmon  analyst  He didn't see the help defender. Eyes on Ashby, and the defense read it.
+
+Q4 11:47  Founders 1&10 at own 54: run, 0 yd
+   -6.0s  Quinn   set-up   Founders start at the Freedom forty-six. First and ten.
+   +0.3s  Quinn   live     Mbeki... Devin Sorensen is waiting. No gain.
+   +3.4s  Quinn   result   Second and ten on the way.
+   +6.1s  Harmon  analyst  The tackler came through untouched. That run was done before it started.
+
+Q4 11:07  Founders 2&10 at own 54: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten, the Freedom forty-six. Set up a shorter third down.
+   +0.3s  Quinn   live     Pressure... Ostrowski gets rid of it. Throwaway.
+   +6.6s  Quinn   result   Third and ten coming up. Passing down.
+
+Q4 11:02  Founders 3&10 at own 54: pass complete, 9 yd
+   -6.0s  Quinn   set-up   Third and ten. They'll need a chunk here.
+   +0.3s  Quinn   live     Quick throw... Cartwright on the hitch, about nine.
+   +4.6s  Quinn   result   That brings up fourth and one.
+   +7.4s  Harmon  angle    Somebody has to account for Cartwright. Ten catches and over a hundred yards today.
+
+Q4 10:20  Founders 4&1 at own 63: run, 3 yd
+   -6.0s  Quinn   set-up   Fourth and one at the Freedom thirty-seven. They're going to try to pick it up.
+   +0.3s  Quinn   live     Mbeki drives forward... first down!
+   +3.5s  Quinn   result   Chains move.
+   +4.7s  Harmon  analyst  Lean on them and take it. That's what short yardage is.
+
+Q4  9:40  Founders 1&10 at own 66: no play, 0 yd, flag
+   +0.5s  Quinn   flag     Flag before the snap. A false start on Founders.
+
+Q4  9:40  Founders 1&15 at own 61: pass complete, 3 yd
+   -6.0s  Quinn   set-up   Fourth quarter, first and fifteen. Nine minutes and forty seconds left.
+   +0.3s  Quinn   live     Ostrowski looking for Lockhart, but it's Valentine who comes down with it. About three.
+   +6.0s  Quinn   result   So second and twelve.
+   +8.0s  Harmon  analyst  Not who he was looking for, but Valentine was there to make the play.
+
+Q4  8:59  Founders 2&12 at own 64: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Nine minutes left in the fourth. Second and twelve, the Freedom thirty-six.
+   +0.3s  Quinn   live     Dropped. Jankowski lets one get away.
+   +3.0s  Quinn   result   Leaves third and twelve.
+
+Q4  8:57  Founders 3&12 at own 64: pass complete, 24 yd
+   -6.0s  Quinn   set-up   Third and twelve. Eight minutes and fifty-eight seconds left, and it's tight.
+   +0.3s  Quinn   live     Lockhart on the shallow cross, and he gets the first. Nearly twenty-five.
+   +7.5s  Quinn   result   That's enough for a first.
+   +9.9s  Harmon  analyst  Hard to stay with a crosser in man. Traffic everywhere, and Lockhart came out of it open.
+
+Q4  8:13  Founders 1&10 at own 88: pass complete, 5 yd
+   -6.0s  Quinn   set-up   First and ten at the Freedom twelve. Eight minutes and thirteen seconds left, and every snap counts.
+   +0.3s  Quinn   live     Tight window, Tavon Winslow right there... Jankowski holds on! About five.
+   +4.9s  Quinn   result   Second and five.
+   +6.5s  Harmon  analyst  Tight coverage from Winslow, and it didn't matter. Jankowski won at the catch point.
+
+Q4  7:31  Founders 2&5 at own 93: pass complete, 7 yd, TOUCHDOWN
+   -6.0s  Quinn   set-up   Second and five at the Freedom seven. Founders would love to eat some clock.
+   +0.3s  Quinn   live     Ostrowski throws... Cartwright... yes! Touchdown!
+   +6.3s  Quinn   result   Founders score, and it's Founders nineteen to seven.
+   +9.8s  Harmon  analyst  The field shrinks down there, and they still found room for Cartwright.
+
+Q4  7:31  Founders 0&2 at own 98: two-point try, 1 yd
+   +0.5s  Quinn   kick     No good on the two-point try.
+
+Q4  7:29  Founders 2&5 at own 93: kickoff, 0 yd
+   +0.5s  Quinn   kick     Pettigrew takes it out to the Freedom nineteen.
+
+Q4  7:29  Freedom 1&10 at own 19: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Nwosu at the line. First and ten, the Freedom nineteen.
+   +0.3s  Quinn   live     Nwosu goes for it all... incomplete, intended for Pryce.
+   +4.8s  Quinn   result   That makes it second and ten.
+
+Q4  7:25  Freedom 2&10 at own 19: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten for Freedom.
+   +0.3s  Quinn   live     Thrown to Driscoll... and Ulrich gets there in time.
+   +4.1s  Quinn   result   That makes it third and ten.
+   +6.9s  Harmon  analyst  Ulrich closed fast and got a hand on it. Great play.
+
+Q4  7:23  Freedom 3&10 at own 19: pass complete, 20 yd
+   -6.0s  Quinn   set-up   Third and ten. Nwosu will be throwing, you'd think.
+   +0.3s  Quinn   live     Third down throw, the corner route, Pryce! Moves the chains. About twenty.
+   +5.2s  Quinn   result   That's a first down.
+   +7.2s  Harmon  analyst  The defense will hate that one. They had the offense in a long third down and let them off the hook.
+
+Q4  6:41  Freedom 1&10 at own 39: pass complete, 0 yd
+   -6.0s  Quinn   set-up   First and ten, ball on the Freedom thirty-nine.
+   +0.3s  Quinn   live     Thrown for Pryce... Underwood grabs it instead! No gain.
+   +5.1s  Quinn   result   Second and ten coming up.
+
+Q4  5:59  Freedom 2&10 at own 39: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten, Nwosu back at it.
+   +0.3s  Quinn   live     Nwosu throws for Ashby... incomplete.
+   +3.5s  Quinn   result   Third and ten. Lot of work to do.
+
+Q4  5:57  Freedom 3&10 at own 39: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Third and ten at the Freedom thirty-nine. Big ask.
+   +0.3s  Quinn   live     Nwosu hits Yeager on third down... and it's on the ground. Dropped.
+   +5.2s  Quinn   result   Fourth and ten next.
+   +7.2s  Harmon  analyst  The throw moved the chains. The catch didn't happen.
+
+Q4  5:54  Freedom 4&10 at own 39: punt, 0 yd
+   +0.5s  Quinn   kick     Fair catch, Founders at the Founders twenty.
+
+Q4  5:46  Founders 1&10 at own 20: pass complete, 5 yd
+   -6.0s  Quinn   set-up   First and ten, Founders, at the Founders twenty.
+   +0.3s  Quinn   live     Out fast, Cartwright, about five.
+   +4.3s  Quinn   result   Next up, second and five.
+
+Q4  5:04  Founders 2&5 at own 25: run, 5 yd
+   -6.0s  Quinn   set-up   From the Founders twenty-five, second and five.
+   +0.3s  Quinn   live     Mbeki stretches... about four, maybe five. Enough for the first down.
+   +4.9s  Quinn   result   And that's a first down.
+
+Q4  4:24  Founders 1&10 at own 30: run, 1 yd
+   -6.0s  Quinn   set-up   Founders, first and ten, the Founders thirty.
+   +0.3s  Quinn   live     Valentine, into the pile, about a yard.
+   +3.4s  Quinn   result   Second and nine now for Founders.
+
+Q4  3:43  Founders 2&9 at own 31: run, 14 yd
+   -6.0s  Quinn   set-up   Second and nine, the Founders thirty-one. Set up a shorter third down.
+   +0.3s  Quinn   live     Valentine breaks free... finally dragged down! Nearly fifteen!
+   +3.8s  Quinn   result   First down, Founders.
+
+Q4  3:01  Founders 1&10 at own 45: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Here's first and ten, Founders at the Founders forty-five.
+   +0.3s  Quinn   live     Ostrowski has to get rid of it quick... incomplete, Ekwueme the target.
+   +5.2s  Quinn   result   Second and ten is next.
+   +7.6s  Harmon  analyst  He never got set to throw. Pressure in his face, and the ball's off.
+
+Q4  2:59  Founders 2&10 at own 45: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Second and ten at the Founders forty-five.
+   +0.3s  Quinn   live     Ostrowski's pass for Cartwright, no good.
+   +4.0s  Quinn   result   Third and ten coming up. Tough one.
+
+Q4  2:56  Founders 3&10 at own 45: run, 7 yd
+   -6.0s  Quinn   set-up   Third and ten at the Founders forty-five. That's a lot of grass to cover.
+   +0.3s  Quinn   live     Mbeki... a juke... and he's free of one! About seven.
+   +4.5s  Quinn   result   Fourth and three. Decision time.
+
+Q4  2:54  Founders 4&3 at own 52: punt, 0 yd
+   +0.5s  Quinn   kick     Mason Rasmussen drops it inside the twenty. The Freedom one.
+
+Q4  2:46  Freedom 1&10 at own 1: pass complete, 88 yd
+   -6.0s  Quinn   set-up   Two minutes and forty-six seconds left. First and ten at the Freedom one.
+   +0.3s  Quinn   live     Kilbride and Xavier Hightower both go for it... Kilbride wins! Nearly ninety.
+  +11.5s  Quinn   result   And Freedom pick up the first.
+
+Q4  2:21  Freedom 1&10 at own 89: pass complete, 10 yd
+   -6.0s  Quinn   set-up   First and ten at the Founders eleven.
+   +0.3s  Quinn   live     Driscoll catches it, reaches... about ten, maybe eleven. He's got the first.
+   +6.2s  Quinn   result   And they're set up close. First and goal.
+
+Q4  2:16  Freedom 1&1 at own 99: run, -1 yd
+   -6.0s  Quinn   set-up   Freedom hurrying. First and goal, two minutes and sixteen seconds left.
+   +0.3s  Quinn   live     Stuffed! Underwood, a loss of about a yard. Still goal to go.
+   +5.2s  Quinn   result   Sets up second and goal.
+
+Q4  2:00  Freedom 2&2 at own 98: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Clock running, two minutes left. Second and goal.
+   +0.3s  Quinn   live     Incomplete. Intended for Lindqvist.
+   +5.7s  Quinn   result   Third and goal next.
+
+Q4  2:00  Freedom 3&2 at own 98: run, 2 yd, TOUCHDOWN
+  -30.0s  Quinn   segment  That's the two-minute warning, Founders up nineteen to seven.
+   -6.0s  Quinn   set-up   Clock is a factor. Third and goal, a minute and fifty-six seconds left.
+   +0.3s  Quinn   live     Underwood into the pile... he's in! Touchdown!
+   +5.8s  Quinn   result   Freedom get closer. Founders still lead, nineteen to thirteen.
+
+Q4  1:55  Freedom 3&2 at own 98: extra point, 0 yd
+   +0.5s  Quinn   kick     Kick is good.
+
+Q4  1:53  Freedom 3&2 at own 98: onside kick, 0 yd
+   +0.5s  Quinn   kick     Onside kick... Founders recover. They take over at the Freedom forty-five.
+
+Q4  1:53  Founders 1&10 at own 55: run, 8 yd
+   -6.0s  Quinn   set-up   A minute and fifty-four seconds left. Founders in front, first and ten at the Freedom forty-five.
+   +0.3s  Quinn   live     They hit Valentine, and he won't go down. About eight.
+   +4.5s  Quinn   result   Sets up second and two.
+
+Q4  1:51  Founders 2&2 at own 63: run, 0 yd
+   -6.0s  Quinn   set-up   Founders would love a long drive here. Second and two.
+   +0.3s  Quinn   live     Grant Esposito blows it up! Valentine no gain.
+   +3.8s  Quinn   result   Third and two. Short.
+   +5.7s  Harmon  analyst  Unblocked defender in the backfield. You can't run against that.
+
+Q4  1:49  Founders 3&2 at own 63: pass incomplete, 0 yd
+   -6.0s  Quinn   set-up   Tight game, a minute and fifty seconds left. Third and two.
+   +0.3s  Quinn   live     Third down pass... can't connect with Cartwright.
+   +4.2s  Quinn   result   Now it's fourth and two.
+
+Q4  1:46  Founders 4&2 at own 63: run, 6 yd
+   -6.0s  Quinn   set-up   A minute and forty-six seconds left in the fourth, fourth and two at the Freedom thirty-seven.
+   +0.3s  Quinn   live     Valentine moves the chains!
+   +3.8s  Quinn   result   New set of downs.
+   +5.8s  Harmon  analyst  Moving the chains late is just as good as points.
+
+Q4  1:04  Founders 1&10 at own 69: kneel, -1 yd
+   +0.5s  Quinn   kick     Another knee from Founders.
+
+Q4  0:23  Founders 2&11 at own 68: kneel, -1 yd
+   +0.5s  Quinn   kick     Kneel-down. The clock runs.
+
+   +0.0s  Quinn   segment  Founders hang on, nineteen to fourteen! A tight one to the end.
+   +4.9s  Harmon  follow   Give some credit to Cartwright. Twelve catches and over a hundred yards.
+
+Final: Freedom 14, Founders 19
+
+Over 1 games, 133 scrimmage snaps, 510 lines (3.8 a snap):
+  analyst on 38% of snaps (target 25-40%), a storyline on 6%, 11 follow-ups
+  talk 10.8 s a snap; quiet 72% of the time between snaps (target 40-60% of a 38 s gap, at least 10 s)
+  most-heard non-routine lines over 1 games (target: none more than 3 times in 10 games):
+      1 x  Zone blitz. The rush got there late and the coverage behind it had a soft spot.
+      1 x  When you're that open, it's a pitch and catch. Defense will want to look at that one.
+      1 x  Welcome in. The Freedom host the Founders today. I'm Quinn, alongside Harmon.
+      1 x  Valentine has hit a wall all day. That's three runs for nothing or worse.
+      1 x  Underwood has been grinding. Nearly thirty yards on twelve carries through three.
+  win probability stand-in (team with the ball, before the snap): predicted -> won
+    00%: 0% (11) 20%: 0% (11) 30%: 0% (17) 40%: 10% (10) 50%: 77% (30) 60%: 100% (15) 70%: 100% (9) 80%: 100% (13) 90%: 100% (17)
+  rules used at least once: 142 of 345

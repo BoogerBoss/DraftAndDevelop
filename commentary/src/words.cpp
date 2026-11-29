@@ -1,0 +1,169 @@
+#include "footballcall/words.h"
+
+#include <cmath>
+#include <cstdlib>
+
+namespace fcall {
+
+namespace {
+const char* const kOnes[] = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                             "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"};
+const char* const kTens[] = {"", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"};
+
+constexpr double kHalfWidth = 160.0 / 6.0; // 26.67 yd, the middle to a sideline
+constexpr double kHash = 3.08;            // pro hashes: 18 ft 6 in apart
+constexpr double kNumbers = 7.0;          // the numbers' bottoms, from the sideline
+} // namespace
+
+std::string number_words(int n)
+{
+    if (n < 0) return "minus " + number_words(-n);
+    if (n < 20) return kOnes[n];
+    if (n < 100) return std::string(kTens[n / 10]) + (n % 10 ? std::string("-") + kOnes[n % 10] : std::string());
+    if (n < 1000) return std::string(kOnes[n / 100]) + " hundred" + (n % 100 ? " and " + number_words(n % 100) : std::string());
+    return std::to_string(n);
+}
+
+std::string ordinal_words(int n)
+{
+    switch (n) {
+    case 1: return "first";
+    case 2: return "second";
+    case 3: return "third";
+    case 4: return "fourth";
+    default: return std::to_string(n);
+    }
+}
+
+std::string capitalise(std::string s)
+{
+    // The first letter, and the first letter after each sentence's end (". ", "! ", "? "; not an ellipsis): a token
+    // can start a sentence ("... Hightower. {gain}." -> "About two.").
+    bool start = true;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        char& c = s[i];
+        if (start) {
+            if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+            if (c != ' ' && c != '"' && c != '\'') start = false;
+        }
+        const bool ellipsis = i >= 2 && s[i - 1] == '.' && s[i - 2] == '.';
+        if ((c == '.' || c == '!' || c == '?') && i + 1 < s.size() && s[i + 1] == ' ' && !ellipsis) start = true;
+    }
+    return s;
+}
+
+Spotted spot_distance(double y)
+{
+    if (y < 1.5) return {"about a yard", 0.5, 1.5};
+    if (y < 9.5) {
+        const int n = static_cast<int>(std::lround(y));
+        return {"about " + number_words(n), n - 0.5, n + 0.5};
+    }
+    const int five = static_cast<int>(std::lround(y / 5)) * 5;
+    if (y < five - 0.5) return {"nearly " + number_words(five), five - 2.5, five - 0.5};
+    if (y < five + 0.5) return {"about " + number_words(five), five - 0.5, five + 0.5};
+    return {"just over " + number_words(five), five + 0.5, five + 2.5};
+}
+
+Spotted spot_gain(double y)
+{
+    if (y > -0.5 && y < 0.5) return {"no gain", -0.5, 0.5};
+    if (y > 0) return spot_distance(y);
+    Spotted s = spot_distance(-y);
+    return {"a loss of " + s.text, -s.hi, -s.lo};
+}
+
+Spotted hedge_gain(double y)
+{
+    const int lo = static_cast<int>(std::floor(y));
+    if (lo <= 0) return {"no more than a yard", y < 0 ? std::floor(y) : 0.0, 1.0};
+    const std::string a = lo == 1 ? "about a yard" : "about " + number_words(lo);
+    return {a + ", maybe " + number_words(lo + 1), double(lo), double(lo + 1)};
+}
+
+std::string spot_words(int yl, const std::string& offense, const std::string& defence)
+{
+    if (yl == 50) return "midfield";
+    if (yl < 50) return "the " + offense + " " + number_words(yl);
+    return "the " + defence + " " + number_words(100 - yl);
+}
+
+std::string down_distance_words(int down, int distance, int yardline)
+{
+    const bool goal = yardline + distance >= 100;
+    return ordinal_words(down) + " and " + (goal ? std::string("goal") : number_words(distance));
+}
+
+std::string clock_words(double seconds)
+{
+    const int s = static_cast<int>(std::lround(seconds));
+    if (s >= 120) {
+        const int m = s / 60, r = s % 60;
+        if (r < 5) return number_words(m) + " minutes left";
+        return number_words(m) + " minutes and " + number_words(r) + " seconds left";
+    }
+    if (s >= 60) return "a minute and " + number_words(s - 60) + " seconds left";
+    return number_words(s) + " seconds left";
+}
+
+std::string score_words(int a, int b)
+{
+    if (a == b) return "tied at " + number_words(a);
+    const std::string x = a == 0 ? "nothing" : number_words(a), y = b == 0 ? "nothing" : number_words(b);
+    return x + " to " + y;
+}
+
+int zone_of(double y)
+{
+    const double ay = std::abs(y);
+    if (ay <= kHash) return 0;
+    if (ay < kHalfWidth - kNumbers) return 1;
+    return 2;
+}
+
+std::string side_words(double y)
+{
+    if (std::abs(y) <= kHash) return "middle";
+    return y > 0 ? "left" : "right";
+}
+
+std::string zone_words(double y)
+{
+    switch (zone_of(y)) {
+    case 0: return "over the middle";
+    case 1: return "on the " + side_words(y);
+    default: return "toward the " + side_words(y) + " sideline";
+    }
+}
+
+std::string route_words(int r)
+{
+    static const char* const names[] = {"the go route", "a slant", "the out", "a dig", "the post", "the corner route", "a curl",
+                                        "the hitch", "the flat", "the seam", "a drag", "the shallow cross", "the deep dig",
+                                        "the option route", "the stick-nod", "the bubble screen", "the screen", "the screen",
+                                        "the swing route"};
+    return r >= 0 && r < static_cast<int>(sizeof names / sizeof names[0]) ? names[r] : "the route";
+}
+
+std::string coverage_words(int c)
+{
+    static const char* const names[] = {"man with a single safety", "cover two", "cover three", "cover three match",
+                                        "tampa two", "quarters", "a two-read look", "two-man", "cover zero", "a fire zone",
+                                        "cover six"};
+    return c >= 0 && c < static_cast<int>(sizeof names / sizeof names[0]) ? names[c] : "zone";
+}
+
+std::string move_words(int m)
+{
+    static const char* const names[] = {"move", "juke", "spin", "stiff-arm", "truck", "dive"};
+    return m >= 0 && m < static_cast<int>(sizeof names / sizeof names[0]) ? names[m] : "move";
+}
+
+std::string foul_words(int f)
+{
+    static const char* const names[] = {"a flag", "a false start", "offside", "holding on the offense", "defensive holding",
+                                        "illegal contact", "pass interference on the defense", "offensive pass interference"};
+    return f >= 0 && f < static_cast<int>(sizeof names / sizeof names[0]) ? names[f] : "a flag";
+}
+
+} // namespace fcall

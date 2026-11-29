@@ -346,6 +346,20 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
 7. Unreal: the ticker shows the booth; the debug view shows events. (Small.)
 8. Voice, crowd, cameras: stage 7, separate.
 
+## Build status (2026-11-29)
+- **Step one built** (commit 04ca425): play events (`events.h`) and the play's description on the snap record;
+  rulebook 37.
+- **Step two built (text booth):** `commentary/` (the rule database, the booth with its angles and broadcast order,
+  the win-probability stand-in), 2,021 lines in 345 rules in `data/commentary/` (Claude-drafted, over the 1,200 first
+  target; trim in the spreadsheet), `tune --booth N [--booth-why]`, `tools/commentary/lines_csv.py`, tests
+  (`footballcall_tests`). A called game: `docs/sample-booth-game.txt`. Measured over 20 games: the analyst on 35% of
+  snaps, no non-routine line heard more than 5 times; win probability calibrated over 200 games (each tenth within
+  about 10 points).
+- **Not yet:** real names from management (tuning games use made-up names), season memory and the angles that need it
+  (firsts, revenge games, contract years, reputation from style stats), the Unreal ticker, the voice (stage 7).
+  Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
+  set-up lines, drive facts every snap.
+
 ## Rob's answers (2026-11-29)
 1. **Left and right:** from the offense's view.
 2. **The analyst explains the why** from what the sim decided (disguise, unblocked blitzer, missed pickup, rub).

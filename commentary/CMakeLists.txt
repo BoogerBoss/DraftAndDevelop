@@ -1,0 +1,31 @@
+# The commentary booth (#110 layer C; docs/design/proposals/110-play-events-and-calls.md): turns the sim's play
+# records and events into a two-person broadcast, as text. Pure C++, no Unreal. Reads the sim's public records
+# (footballsim) and its line files (data/commentary/*.json, nlohmann/json, fetched by mgmt/CMakeLists.txt).
+add_library(footballcall
+    src/words.cpp
+    src/winprob.cpp
+    src/rules.cpp
+    src/booth.cpp
+    src/broadcast.cpp
+)
+target_include_directories(footballcall PUBLIC include)
+target_link_libraries(footballcall PUBLIC footballsim nlohmann_json::nlohmann_json)
+target_compile_definitions(footballcall PUBLIC FCALL_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../data/commentary")
+if(MSVC)
+    target_compile_options(footballcall PRIVATE /W4 /permissive- /utf-8)
+else()
+    target_compile_options(footballcall PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(FOOTBALLSIM_BUILD_TESTS)
+    add_executable(footballcall_tests
+        tests/main.cpp
+        tests/test_words.cpp
+        tests/test_rules.cpp
+        tests/test_booth.cpp
+    )
+    target_link_libraries(footballcall_tests PRIVATE footballcall doctest::doctest)
+    if(MSVC)
+        target_compile_options(footballcall_tests PRIVATE /W4 /permissive- /utf-8)
+    endif()
+endif()
