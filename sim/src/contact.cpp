@@ -417,6 +417,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
     if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
     if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
+    if (diving_) p_miss += kDiveMiss;       // laid out at him (rulebook 37)
     // Hit or wrap (#74): the hitter (100) goes for the big hit and misses more, the wrap-up man (0)
     // less - +-kHitMiss at the ends; his tackling decides how much it costs him.
     const Scalar hw = unit(t.r.hit_or_wrap) - Scalar(0.5);
@@ -515,6 +516,40 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
             stats_.down_x = c.pos.x;
         }
     }
+}
+
+bool ContactSystem::dive(BodyId id)
+{
+    for (Tackler& t : tacklers_) {
+        if (t.id != id) continue;
+        const Body& d = w_->body(id);
+        if (d.is_down() || t.link != kNoLink || t.blocked || over()) return false;
+        const Body& c = w_->body(carrier_);
+        const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
+        if (t.cooldown == 0 && gap <= kDiveReach) {
+            diving_ = true;
+            attempt(t);
+            diving_ = false;
+            if (t.link != kNoLink) return true;
+        }
+        w_->knock_down(id); // missed, or nothing there: he's on the ground
+        return false;
+    }
+    return false;
+}
+
+bool ContactSystem::gripping(BodyId id) const
+{
+    for (const Tackler& t : tacklers_)
+        if (t.id == id) return t.link != kNoLink;
+    return false;
+}
+
+bool ContactSystem::recovering(BodyId id) const
+{
+    for (const Tackler& t : tacklers_)
+        if (t.id == id) return t.cooldown > 0;
+    return false;
 }
 
 void ContactSystem::set_blocked(BodyId id, bool blocked, Scalar hold, BodyId blocker)

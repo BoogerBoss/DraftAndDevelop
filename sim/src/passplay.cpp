@@ -1078,7 +1078,7 @@ Vec2 PassPlay::predict_route(int i, Scalar t) const
 }
 
 // ---------------------------------------------------------------------------------------------
-void PassPlay::step(const Input* human)
+void PassPlay::step(const Input* human, const Input* defence)
 {
     if (over()) return;
     human_now_ = human != nullptr;
@@ -1249,6 +1249,7 @@ void PassPlay::step(const Input* human)
         help_inputs(frame);
     }
     if (setup_.full_line && !is_run() && !line_released_) screen_inputs(frame);
+    if (defence && user_def_ != kNoBody) user_defence(*defence, frame); // (last: the last input for a body wins)
 
     w_.step(frame);
     if (contact_) contact_->after_step();
@@ -2126,7 +2127,7 @@ void PassPlay::resolve_ball()
 {
     // A jumped throw (#34 fix pass): the unseen help defender meets it in its lane - picked with
     // chance kJumpInt x (0.5 + ball skills), knocked down with kJumpPbu x (0.5 + ball skills).
-    if (jump_ticks_ > 0 && --jump_ticks_ == 0 && !w_.body(jumper_).is_down()) {
+    if (jump_ticks_ > 0 && --jump_ticks_ == 0 && !w_.body(jumper_).is_down() && !(user_live_ && jumper_ == user_def_)) { // (a user's defender plays it himself)
         const auto k = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), jumper_) - defenders_.begin());
         const Scalar bs = k < 7 ? unit(setup_.defenders[k].int_r()) : Scalar(0.3); // #89 C: interceptions
         const Scalar bp = k < 7 ? unit(setup_.defenders[k].pbu_r()) : Scalar(0.3); // ... and breakups
@@ -2197,8 +2198,10 @@ void PassPlay::resolve_ball()
             // The help defender the QB didn't see (#34 fix pass) was reading his eyes: x kBlindInt.
             // Ball hawk (#74): x the hawk on the pick, x(2 - the hawk) on the swat (0.6 / 1.4 at 0, 1.4 / 0.6 at 100).
             const Scalar hk = di < 7 ? hawk(setup_.defenders[di].ball_hawk) : Scalar(1);
-            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed * (ch.id == jumper_ ? kBlindInt : Scalar(1)) * hk;
-            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bp) * placed * placed * (2 - hk);
+            Scalar u_int = 1, u_pbu = 1;
+            user_ball(ch.id, u_int, u_pbu); // the user's Y / A (rulebook 37)
+            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed * (ch.id == jumper_ ? kBlindInt : Scalar(1)) * hk * u_int;
+            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bp) * placed * placed * (2 - hk) * u_pbu;
             const Scalar roll = rng01();
             if (roll < p_int) {
                 report_.ball_play = 1;
@@ -2292,9 +2295,11 @@ void PassPlay::resolve_ball()
                 const Scalar bs = unit(setup_.defenders[closest_k].pbu_r()); // #89 C: the swat reads breakups...
                 const Scalar bi = unit(setup_.defenders[closest_k].int_r()); // ... the pick, interceptions
                 const Scalar hk = hawk(setup_.defenders[closest_k].ball_hawk); // ball hawk (#74), as above
-                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bi * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) * hk : Scalar(0);
+                Scalar u_int = 1, u_pbu = 1;
+                user_ball(defenders_[closest_k], u_int, u_pbu); // the user's Y / A (rulebook 37)
+                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bi * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) * hk * u_int : Scalar(0);
                 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
-                const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))); // (#89 17: catch in traffic) // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
+                const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * u_pbu; // (#89 17: catch in traffic) // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
                 if (roll < p_int * over) {
                     report_.ball_play = 2;
@@ -2370,7 +2375,9 @@ void PassPlay::resolve_ball()
                 // a sixth of interceptions come off tipped balls).
                 if (closest_k < 7) {
                     const Scalar w = (2 - closest) / 2;
-                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].int_r())) * w * Lm * Lm) { // (#89 C: interceptions) // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
+                    Scalar u_int = 1, u_pbu = 1;
+                    user_ball(defenders_[closest_k], u_int, u_pbu); // a user's swat (A) never catches the ricochet (rulebook 37)
+                    if (u_int > 0 && rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].int_r())) * w * Lm * Lm) { // (#89 C: interceptions) // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
                         report_.ball_play = 4;
                         report_.intercepted_by = int(closest_k);
                         report_.tipped = true;
@@ -3599,7 +3606,10 @@ void PassPlay::sample_pocket()
 void PassPlay::check_rush()
 {
     const Body& q = w_.body(qb_);
-    for (BodyId d : rush_bodies()) {
+    std::vector<BodyId> rushers = rush_bodies();
+    // The user's defender, taken over, is a rusher wherever he goes (rulebook 37).
+    if (user_live_ && setup_.full_line && std::find(rushers.begin(), rushers.end(), user_def_) == rushers.end()) rushers.push_back(user_def_);
+    for (BodyId d : rushers) {
         const Body& r = w_.body(d);
         if (r.is_down()) continue;
         const Scalar dist = length(r.pos - q.pos);
@@ -3625,27 +3635,33 @@ void PassPlay::check_rush()
         const bool engaged = held_by_blocker(d);
         if (!engaged && dist < r.params.radius + q.params.radius + Scalar(0.6)) { // arms out: he's got him
             if (slips_sack(d)) continue; // he slips it (12 7.3)
-            for (int k = 0; k < 4; ++k)
-                if (dl_[std::size_t(k)] == d) report_.sacked_by = k;
-            for (int i = 0; i < 7; ++i)
-                if (defenders_[std::size_t(i)] == d) report_.sacked_by = 4 + i;
-            for (const Pickup& pk : pickups_)
-                if (pk.pair->rusher() == d) report_.sack_pickup = (pk.pair->shed_time() >= 0 ? 2 : 1) + (pk.back ? 2 : 0);
-            w_.knock_down(qb_);
-            // The strip-sack (Rob 2026-11-22, evening the ends): kSackFumble x (0.6 + 0.8 x how long he held it,
-            // 2 s to 4 s after the snap) - the QB who holds it pays; half the loose balls go to the defence.
-            {
-                const Scalar held = clamp((w_.time() - 2) / 2, Scalar(0), Scalar(1));
-                if (rng01() < kSackFumble * (Scalar(0.6) + Scalar(0.8) * held)) {
-                    report_.fumbled = true;
-                    report_.defense_recovered = rng01() < Scalar(0.5);
-                    if (report_.sacked_by >= 4) report_.ff_by = report_.sacked_by - 4;
-                }
-            }
-            end(PassOutcome::Sack);
+            sack_by(d);
             return;
         }
     }
+}
+
+// The sack: credit, the QB down, the strip-sack roll.
+void PassPlay::sack_by(BodyId d)
+{
+    for (int k = 0; k < 4; ++k)
+        if (dl_[std::size_t(k)] == d) report_.sacked_by = k;
+    for (int i = 0; i < 7; ++i)
+        if (defenders_[std::size_t(i)] == d) report_.sacked_by = 4 + i;
+    for (const Pickup& pk : pickups_)
+        if (pk.pair->rusher() == d) report_.sack_pickup = (pk.pair->shed_time() >= 0 ? 2 : 1) + (pk.back ? 2 : 0);
+    w_.knock_down(qb_);
+    // The strip-sack (Rob 2026-11-22, evening the ends): kSackFumble x (0.6 + 0.8 x how long he held it,
+    // 2 s to 4 s after the snap) - the QB who holds it pays; half the loose balls go to the defence.
+    {
+        const Scalar held = clamp((w_.time() - 2) / 2, Scalar(0), Scalar(1));
+        if (rng01() < kSackFumble * (Scalar(0.6) + Scalar(0.8) * held)) {
+            report_.fumbled = true;
+            report_.defense_recovered = rng01() < Scalar(0.5);
+            if (report_.sacked_by >= 4) report_.ff_by = report_.sacked_by - 4;
+        }
+    }
+    end(PassOutcome::Sack);
 }
 
 // The line: four blocker/rusher pairs, the center helping inside; at the throw everyone lets go
@@ -4489,6 +4505,12 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(pending_away_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     h.add_u8(human_seen_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(user_def_));
+    h.add_u8(static_cast<std::uint8_t>((user_live_ ? 1 : 0) | (user_seen_ ? 2 : 0)));
+    h.add_u32(static_cast<std::uint32_t>(user_wait_until_));
+    h.add_u16(user_prev_buttons_);
+    h.add_u32(static_cast<std::uint32_t>(user_ball_tick_ + 1));
+    h.add_u8(user_ball_kind_);
     for (int wp : waypoint_) h.add_u32(static_cast<std::uint32_t>(wp));
     for (int m : zone_match_) h.add_u32(static_cast<std::uint32_t>(m + 1));
     for (int m : lock_) h.add_u32(static_cast<std::uint32_t>(m + 1));

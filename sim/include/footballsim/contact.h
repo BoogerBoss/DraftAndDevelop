@@ -120,6 +120,12 @@ public:
         for (Tackler& t : tacklers_)
             if (t.id == id && t.cooldown < ticks) t.cooldown = ticks;
     }
+    // User defence (rulebook 37): a human tackler's dive. Within kDiveReach of the carrier he lays
+    // out for him - an attempt like any other, from further out (the lunge costs, plus kDiveMiss);
+    // missed, or out of reach, he's on the ground. True if he got hands on him.
+    bool dive(BodyId id);
+    bool gripping(BodyId id) const;   // he has hands on the carrier
+    bool recovering(BodyId id) const; // gathering himself after a whiff or being shed
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
     // Presentation: how far through his current move he is (0..1 over windup, active and
@@ -196,7 +202,11 @@ private:
     int trail_pos_ = 0;
 
     bool down_ = false;
+    bool diving_ = false; // the attempt under way is a user's dive
     ContactStats stats_;
 };
+
+inline constexpr Scalar kDiveReach = Scalar(2.0); // m beyond touching: a dive's reach (rulebook 37)
+inline constexpr Scalar kDiveMiss = Scalar(0.05); // a dive's extra miss chance, on top of the lunge's
 
 } // namespace fsim
