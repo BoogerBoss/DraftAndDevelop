@@ -1522,13 +1522,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      before it's written.
 109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
      and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
+110. ~~**Play events, play descriptions and the commentary booth**~~ **Done: approved 2026-11-29**
+     (proposals/110-play-events-and-calls.md). The sim records each snap's moments (events) and what kind of play it
+     was (route, throw type, catch zone, run hole); a commentary library outside the sim runs a two-person named booth:
+     a rule database (most specific line wins), angles for what's worth saying (win-probability stand-in until #14),
+     broadcast pacing, spotted yardage (exact only for field goals), player character from reputation in visible play
+     (never hidden values). Text first (log, ticker), voice in stage 7; ~1,200 first lines, edited in a spreadsheet.
 111. **Scouting staff review** (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
      hiring. Scope to be set with Rob before it's written.
-110. **Play events, play descriptions and the call** (Rob 2026-11-29, from the commentary feasibility note,
-     docs/research/commentary-feasibility.md): the sim records each snap's moments (snap, throw, catch, tackle, flag...)
-     and what kind of play it was (route, throw type, catch zone, run hole); a commentary library outside the sim turns
-     them into lines ("quick out to the sideline, about 5 yards"), text first, voice in stage 7. On the sim's timeline.
-     Proposal: proposals/110-play-events-and-calls.md.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

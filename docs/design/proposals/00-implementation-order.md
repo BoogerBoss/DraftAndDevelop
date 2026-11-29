@@ -34,6 +34,10 @@ even-team games), the full grid once line-play and coverage tuning settle. Its r
 values and the market's position weights) and #2's draft position shifts; until then those use today's values.
 Proposal: 34-position-impact.md.
 
+**Added 2026-11-29:** #110 play events, play descriptions and the commentary booth (proposals/110-play-events-and-calls.md; **approved 2026-11-29**).
+On-field and presentation, so it runs on the sim's timeline like #34, not in a management group; its text track
+comes before stage 7's voice.
+
 **Position review (2026-11-19):** star shares by position (docs/research/position-tiers.md) added to #2 §9b (elite
 share, spread, class share per position), #9 §2 (value over replacement), #20 §2 (per-position watch bands) and
 progression.md open point 6 (TE prime, RB decline timing, OL creep, QB watch). Odds and watch items, never caps.
