@@ -364,6 +364,7 @@ bool three_team_accepted(const World& w, const ThreeTeamDeal& d)
 std::string execute_three_team(World& w, const ThreeTeamDeal& d)
 {
     if (const std::string e = check_three_team(w, d); !e.empty()) return e;
+    if (w.threeTeamGate && !w.threeTeamGate(w, d)) return "held for the user"; // ui-prototype: a game session's gate
     ThreeTeamDeal rec = d;
     rec.day = w.today;
     for (const auto& x : d.teams) {

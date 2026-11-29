@@ -1,5 +1,8 @@
 #include "footballmgmt/booth_feed.h"
 
+#include <memory>
+#include <set>
+
 #include "footballcall/words.h"
 
 namespace fmgmt {
@@ -107,6 +110,57 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         if (p) wp->boothSaid[p->id + "|" + topic] = season;
     };
     return info;
+}
+
+fcall::BoothInfo booth_snapshot(World& w, const SimMatch& m, const SimEngine* engine, std::shared_ptr<std::vector<std::string>> said)
+{
+    const fcall::BoothInfo live = booth_info(w, m, engine);
+    struct Person {
+        std::string full, last, id;
+        fcall::Facts facts;
+        fcall::Tokens tokens;
+        std::set<std::string> said; // topics already told this season
+    };
+    auto people = std::make_shared<std::map<std::pair<int, int>, Person>>();
+    const int season = w.year.season;
+    for (int side = 0; side < 2; ++side)
+        for (int p = fsim::kPunterPerson; p < fsim::kPeople; ++p) {
+            const Player* pl = who(w, m, side, p);
+            if (!pl) continue;
+            Person& x = (*people)[{side, p}];
+            x.full = pl->name();
+            x.last = pl->last;
+            x.id = pl->id;
+            live.background(side, p, x.facts, x.tokens);
+            for (const char* topic : {"first_td", "contract_year", "background"})
+                if (const auto it = w.boothSaid.find(pl->id + "|" + topic); it != w.boothSaid.end() && it->second == season) x.said.insert(topic);
+        }
+    fcall::BoothInfo info = live; // the teams, the seed, playoff
+    auto find = [people](int side, int p) -> const Person* {
+        const auto it = people->find({side, p});
+        return it == people->end() ? nullptr : &it->second;
+    };
+    info.full_name = [find](int side, int p) { const Person* x = find(side, p); return x ? x->full : std::string(); };
+    info.last_name = [find](int side, int p) { const Person* x = find(side, p); return x ? x->last : std::string(); };
+    info.background = [find](int side, int p, fcall::Facts& f, fcall::Tokens& t) {
+        if (const Person* x = find(side, p)) {
+            for (const auto& [k, v] : x->facts) f[k] = v;
+            for (const auto& [k, v] : x->tokens) t[k] = v;
+        }
+    };
+    info.said_this_season = [find](int side, int p, const std::string& topic) { const Person* x = find(side, p); return x && x->said.count(topic) > 0; };
+    info.mark_said = [people, said](int side, int p, const std::string& topic) {
+        const auto it = people->find({side, p});
+        if (it == people->end()) return;
+        it->second.said.insert(topic);
+        if (said) said->push_back(it->second.id + "|" + topic);
+    };
+    return info;
+}
+
+void apply_booth_said(World& w, const std::vector<std::string>& said)
+{
+    for (const std::string& k : said) w.boothSaid[k] = w.year.season;
 }
 
 } // namespace fmgmt

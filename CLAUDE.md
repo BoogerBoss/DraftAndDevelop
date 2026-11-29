@@ -39,6 +39,7 @@ sim/               pure C++20 sim (CMake): include/, src/, tests/ (doctest)
 tools/debugview/   2D debug viewer (raylib) — M3
 tools/tune/        headless tuning runner — M4
 commentary/        the commentary booth (#110, text): rules engine + booth; lines in data/commentary/*.json
+tools/proto/       UI prototype: Dear ImGui window over the game session (mgmt/…/game_session.h)
 unreal/Football/   Football.uproject, Source/ (game module + sim sources), Content/, Scripts/
 football-helmet/   helmet source art (Fab), prep script, ue_ready FBX
 ```
@@ -53,6 +54,8 @@ build/all/sim/Release/footballsim_tests.exe
 build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
+build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)
+build/all/tools/proto/Release/proto_cli.exe --soak 20 # 20 seasons, the sim playing every game; --walk 1: a season through Continue
 ```
 Commentary (#110): `tune --booth N [--booth-why]` plays N AI games called by the booth, prints game 1 as a broadcast
 (`--booth-why`: the rule behind each line) and the checks over all N (talk share, quiet, repetition, win-probability
@@ -102,8 +105,13 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   `-FootballOffenseOnly` the old way (every offense, both teams, defences AI); `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
-  `-FootballMode=tackle` tackling view. The ticker shows the commentary booth (#110; `-FootballPlainTicker`: the plain play-by-play). Pass mode: `-FootballUnderCenter` (drops from under centre), `-FootballQbCam=1|2` (a
-  close camera on the QB, side / behind). QB clips: `art/qb/make_qb_anims.py` (Blender) -> `Scripts/import_qb_anims.py`. Screenshot
+  `-FootballMode=tackle` tackling view. The ticker shows the commentary booth (#110; `-FootballPlainTicker`: the plain play-by-play). `-FootballMode=front`: the management front end (run a franchise; the sim plays every
+  game; `-FootballFrontAuto=N [-FootballLeague=default-32] [-FootballTeam=ID]` builds a league and presses Continue N
+  times, for screenshot checks; `-FootballFrontPlay` plays game day in 3D instead: a look, a `<png>_match.png` shot,
+  sim the rest, back to the screen). Game day's "Play the game" hands your game (as management built it) to the 3D
+  match and the finished game back (`Front::play_game` / `take_match` / `finish_match`). Management's data: the editor
+  reads the repo's `data/`; game builds stage it as `<project>/FootballData` and read that; `-FootballData=<dir>` overrides. Unreal includes only `mgmt/include/footballmgmt/front.h` and links the CMake-built
+  management libraries (`build/all/mgmt/Release`), built by the targets' pre-build step `Scripts/build_mgmt.bat`. Screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`. Kicks (replayed from `Game::kicks()` before
   each snap): `-FootballShotKicks=N -FootballShotKickAt=<s> -FootballSpeed=8` shoots N kicks

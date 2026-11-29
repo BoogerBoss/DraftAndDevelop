@@ -819,7 +819,8 @@ void play_game_day(World& w)
             ai_game_plan_dials(w, g.home, g.away, ga - gh);
             ai_game_plan_dials(w, g.away, g.home, gh - ga);
         }
-    // the sim bridge: an outside engine plays the week's games at once, in schedule order
+    if (w.planHook) w.planHook(w, wk); // ui-prototype: your game plan over your staff's
+    // ui-prototype: an outside engine (the sim bridge) plays the week's games at once, in schedule order
     std::vector<ScoreLine> engineScores;
     if (w.gameEngine) {
         std::vector<GameRequest> req;

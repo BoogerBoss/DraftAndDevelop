@@ -10,6 +10,7 @@
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
+#include "footballmgmt/sim_tracker.h"
 #include "FootballGameDirector.generated.h"
 
 class ACameraActor;
@@ -43,6 +44,10 @@ class UTextRenderComponent;
 // pick, A (J) swat it.
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
+// Game day (the franchise's handoff, FootballFrontDirector): Manage() before BeginPlay gives the director your game as
+// management built it - both real teams, your side, the names. You play your side (its offense, and its defence as
+// Home does in a plain game); Back (R) sims the rest of the game instead of starting a new one, and at the final
+// A (Space) hands the finished game back.
 // Command line: -FootballWatch, -FootballOffenseOnly, -FootballSeed=<n>, -FootballSwitchDelay=<s> (0 off),
 // -FootballShot=<png> -FootballShotTime=<s>. -FootballDefenceBot: a scripted user on defence (captures):
 // Home's offense is AI; your man runs at the ball after 0.8 s, switches when it's thrown, dives at
@@ -64,8 +69,24 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Game") float SwitchDelay = 0.3f;
 	UPROPERTY(EditAnywhere, Category = "Game") int64 Seed = 2026;
 
+	// Game day: play this game (spawn deferred, call before FinishSpawning). Done runs once the final is
+	// acknowledged (or straight away under -FootballFrontAuto); read the game and its tracker there.
+	void Manage(const fsim::GameSetup& Setup, int32 YourSide, const FString& HomeName, const FString& AwayName, TFunction<void()> Done);
+	// Game day: the commentary booth's knowledge of this game (real names, backgrounds, season memory; #110).
+	void ManageBooth(const fcall::BoothInfo& Info)
+	{
+		ManagedBooth = Info;
+		bManagedBooth = true;
+	}
+	const fsim::Game* GetGame() const { return Game.Get(); }
+	const fmgmt::SimGameTracker* GetTracker() const { return Tracker.Get(); }
+	// The AI plays the rest of the game at once (from wherever it stands); the final shows.
+	void SimRest();
+	bool IsOver() const { return Stage == EStage::Over; }
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
@@ -117,6 +138,14 @@ private:
 	FString CallName(int32 Choice) const;
 
 	TUniquePtr<fsim::Game> Game;
+	TUniquePtr<fmgmt::SimGameTracker> Tracker; // quarter scores and key plays for the box score
+	// Game day (Manage)
+	bool bManaged = false;
+	TUniquePtr<fsim::GameSetup> ManagedSetup; // (on the heap, like SnapReport)
+	TFunction<void()> OnDone;
+	bool bDoneSent = false;
+	int32 HumanTeam = 0;             // the side you play when not playing both
+	FString Names[2] = {TEXT("HOME"), TEXT("AWAY")};
 	TUniquePtr<fsim::PassPlay> Play;
 	fsim::PassSetup Call;
 	int32 Choice = 0;                // the human's pick (0-5 passes, 6-10 runs)
@@ -143,11 +172,13 @@ private:
 	TArray<FString> Ticker;          // the last few play-by-play lines
 	// The commentary booth (#110): its lines replace the plain play-by-play in the ticker (-FootballPlainTicker keeps it).
 	bool bPlainTicker = false;
+	fcall::BoothInfo ManagedBooth;          // game day: management's names and backgrounds (else made-up names)
+	bool bManagedBooth = false;
 	TUniquePtr<fcall::RuleSet> BoothRules;  // the line files (data/commentary), loaded once
 	TUniquePtr<fcall::Booth> Booth;
 	int32 RecordsFed = 0, KickRecordsFed = 0, KicksShown = 0, BoothLinesShown = 0;
 	int32 SnapRecord = -1;                  // the record of the snap just applied, and its detail
-	fsim::PassReport SnapReport;
+	TUniquePtr<fsim::PassReport> SnapReport; // (on the heap: the class stays under the 64 KB reflection limit)
 	std::vector<fsim::PlayEvent> SnapEvents;
 	FString SnapCallName;
 	// Each booth line waits for its moment (a broadcast's order: the set-up before the snap, the call as the play

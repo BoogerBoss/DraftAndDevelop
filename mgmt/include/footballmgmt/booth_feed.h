@@ -19,4 +19,9 @@ namespace fmgmt {
 // the booth's use of them.
 fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine = nullptr);
 
+// The same, taken now as a snapshot that never touches the World again (a game played on another thread: the 3D
+// match). What the booth marks as said is queued in `said` ("player|topic") for apply_booth_said once the game is in.
+fcall::BoothInfo booth_snapshot(World& w, const SimMatch& m, const SimEngine* engine, std::shared_ptr<std::vector<std::string>> said);
+void apply_booth_said(World& w, const std::vector<std::string>& said);
+
 } // namespace fmgmt

@@ -3,6 +3,7 @@ unreal/**/Binaries/
 unreal/**/Intermediate/
 unreal/**/Saved/
 unreal/**/DerivedDataCache/
+unreal/**/FootballData/
 unreal/**/.vs/
 unreal/**/*.sln
 unreal/**/*.slnx

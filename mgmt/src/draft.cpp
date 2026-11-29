@@ -552,7 +552,12 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
 void run_draft_rounds(World& w, int firstRound, int lastRound)
 {
     const int year = w.upcoming_draft_year();
-    if (firstRound == 1) {
+    // the draft's opening (once: a live draft runs the first round in several calls)
+    bool opening = firstRound == 1;
+    if (opening)
+        for (const DraftPick* pk : draft_order(w, year))
+            if (pk->round == 1 && !pk->usedOn.empty()) opening = false;
+    if (opening) {
         trades_this_draft = 0;
         w.classPundits[year] = pundit_view(w, year);
         // MG24M: each tier's truth and every team's (and the public's) view on draft day
@@ -577,6 +582,7 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
     for (const Player* p : cls) eligible.insert(p->id);
     for (DraftPick* pk : order) {
         if (pk->round < firstRound || pk->round > lastRound || !pk->usedOn.empty()) continue;
+        if (w.draftStop && w.draftStop(w, *pk)) break; // ui-prototype: the live draft stops here
         try_trade_up(w, *pk, order, gone);
         try_trade_up(w, *pk, order, gone, true); // MG24M: or the owner trades down
         // the owner's choice: best AI score among the available prospects on his board

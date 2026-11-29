@@ -516,6 +516,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
 {
     const std::string bad = check_trade(w, t);
     if (!bad.empty()) return bad;
+    if (w.tradeGate && !w.tradeGate(w, t)) return "held for the user"; // ui-prototype: a game session's gate (once per trade)
     return execute_trade_leg(w, t);
 }
 
