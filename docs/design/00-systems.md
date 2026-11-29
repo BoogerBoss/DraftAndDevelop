@@ -1240,7 +1240,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
-57. **Rating ranges by position** (Rob 2026-11-21, from #34 round 3): a realistic maximum (and typical range) for the key
+57. ~~**Rating ranges by position**~~ **Done: approved 2026-11-29** (proposals/57-rating-ranges.md): one real speed
+    scale (99 at 4.29 or faster, 5 points per 0.1 s, from today's centres); typical, elite and ceiling by position;
+    squeeze from the position's elite; about 1 in 50 past elite, 1 in 1,000 past the ceiling by at most 3; potentials
+    the same; combine measurables in real units; off-position ceilings (arm strength 85, kick and punt power 70).
+    **Open:** the non-speed ranges after a measurables research pass. Original (Rob 2026-11-21, from #34 round 3): a realistic maximum (and typical range) for the key
     physical and skill ratings at each position, so a 99 at one position never carries another position's
     physicals (the grid's 99 tight end ran at speed 99, faster than any real tight end, which inflated his value).
     Sourced from real measurables (combine, tracking speeds) per position and archetype. Used by player generation
