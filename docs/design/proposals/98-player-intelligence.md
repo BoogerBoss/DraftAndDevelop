@@ -82,6 +82,10 @@ say so.
      underneath coverage fooled by a dropback look; best against the blitz.
    - **RPOs beyond the bubble** (glance, stick, the QB run threat): the conflict defender reads run or pass.
    - **Pump fakes:** the defender on the faked route and the deep safety; the play-action bite's rule.
+   - **Look-offs join the model** (Rob 2026-11-30): the QB's decisions still set how often he looks off (20 % +
+     60 % × decisions, as now), but how far a defender follows his eyes now drops with the defender's **play
+     recognition** (today it's a fixed 35 % for everyone: the deep safety up to 4 yd, a free underneath defender up
+     to 3 yd), so a sharp safety stays home and a raw one drifts. Anticipation still sets how fast he sees the eyes.
    - **Double moves** (stop-and-go, out-and-up, sluggo, post-corner, whip): the defender sitting on the first break.
    - **Hard counts:** a defensive lineman jumping offside (already about 1 a game; the count raises it by penalty
      proneness and the snap's tempo).

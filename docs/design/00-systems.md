@@ -1537,7 +1537,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     by the evidence (situation, the fake, the defender, the coverage; man defenders never bite; runs help through the
     defence's heavier call; hard vs soft play-action per play, sold by pass block technique and scheme discipline);
     belief tallies for trick plays, kick fakes and disguise; new fakes by frequency (screens, RPOs, pump fakes, double
-    moves, hard counts); defensive disguise and simulated pressures; the offence's answers; no limit on checks (play
+    moves, hard counts; look-offs read the defender's play recognition, Rob 2026-11-30); defensive disguise and
+    simulated pressures; the offence's answers; no limit on checks (play
     clock and position decide); players noticing tells; scouting notes from the same model. Original (Rob 2026-11-24,
     from #14): the pre-snap battle as players
     play it. QB checks and audibles, protection calls and slides, hot routes and sight adjustments, receivers' option
@@ -1580,7 +1581,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (never hidden values). Text first (log, ticker), voice in stage 7; ~1,200 first lines, edited in a spreadsheet.
 111. **Scouting staff review** (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
      hiring. Scope to be set with Rob before it's written.
-112. **Unique coverage actions** (Rob 2026-11-29): the special jobs inside coverages, e.g. a linebacker collisioning
+112. ~~**Unique coverage actions**~~ **Done: approved 2026-11-30** (proposals/112-coverage-actions.md; research
+     fakes-disguise-coverage-actions.md Part B): named rules as data per coverage with existing ratings, by priority
+     (motion lock/bump/spin, collisions, stack and bunch rules; then Cover 1 hand-offs, match-quarters checks, cut,
+     wall and push; then spy, peel and hug, plaster, red-zone match, mesh under-over); break and drive for every zone
+     defender (break by anticipation; play the ball, hit the receiver or wrap up); coverage tags in the game plan; a
+     pair rule goes wrong by a lapse (late) or a bust (wrong man); in 3D your rule is shown before the snap, and with
+     the ball in the air Y picks, X swats, A hits. Original (Rob 2026-11-29): the special jobs inside coverages, e.g. a linebacker collisioning
      (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
      calls); Cover 1 hand-offs on crossers (the robber and the lurk passing a crosser on). **Step 0: research** more
      situations like these before the proposal is written. With the sim (coverage), beside #98.
