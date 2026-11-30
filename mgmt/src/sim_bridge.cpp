@@ -2,6 +2,7 @@
 // docs/handoffs/sim-integration-notes.md section 2; choices not settled there are logged in
 // docs/handoffs/ui-prototype-inferences.md.
 
+#include "footballmgmt/analytics_ingest.h"
 #include "footballmgmt/sim_bridge.h"
 
 #include <algorithm>
@@ -216,6 +217,9 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
     b.score = {s.score[0], s.score[1]};
     b.stats = game.stats();
     b.hash = game.hash();
+    b.plays = game.plays();
+    b.lineups = m.lineups;
+    b.specialists = m.specialists;
     if (b.score[0] == b.score[1] && !g.allowTie && !g.playoff) {
         // A playoff game never ends tied (the sim plays overtime periods until someone wins). A regular-season game
         // with ties off is settled by a seeded coin: three points to the winner (the sim's regular-season overtime
@@ -357,9 +361,16 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
                 add_stat_line(s.line, pl.line);
             }
         ++gamesPlayed;
+        analytics_ingest(w, b); // #14 Part B: the play records into the analytics counts
         const std::string id = b.gameId;
         boxes[id] = std::move(b);
     }
+    // #14: play records are kept for the current and last season only (older games keep their box scores)
+    for (auto& [gid, bx] : boxes)
+        if (bx.season < w.year.season - 1 && !bx.plays.empty()) {
+            bx.plays.clear();
+            bx.plays.shrink_to_fit();
+        }
     seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     return scores;
 }

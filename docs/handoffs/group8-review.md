@@ -10,7 +10,7 @@ Branch `mgmt/group8` (from main 9c6f05a)._
 | M2 #13 staff loop | Built; tests green; full check 0 FAIL (20-season soak and 10-season league) |
 | M3 #16 your career | Built; tests green; full check 0 FAIL (20-season soak and 10-season league); three seat rows on watch |
 | M4 #71 person page data | Built; tests green; full check 0 FAIL (20-season soak and 10-season league); league plays out identically to M3 |
-| M5 #14 Part B | Waits for Rob's order |
+| M5 #14 Part B analytics | Built; tests green; full check 0 FAIL (20-season soak, 10-season league, 8-season analytics soak); league plays out identically to M4; band table waits for Rob |
 
 ## M1: #95 coach tendencies
 
@@ -224,3 +224,50 @@ from M1 is still open.
 line is the archetype word), owner names (pages say "Owner of NY"), stat percentiles (#14 D2b), interview reports, a
 coach's growth by season, a medical caseload, the media coverage tab (#55). Each is listed in the page's `notBuilt`.
 Drawing the page is Part U.
+
+## M5: #14 Part B, the analytics
+
+**What changed for you**
+- **Every game is measured.** Each play the sim plays is turned into counts for every player and club: about 70
+  metrics (time to throw, completion % over expected, pass-block and pass-rush win rates, yards after contact,
+  separation, EPA a play, the decision review and more). Each metric has a percentile within its position group.
+- **The models** (expected points, win probability, expected completion, rush and YAC, field goals, 4th downs,
+  tries) are fitted from the sim's own games (801 games, 134,000 plays). A 1st and 10 at your 25 is worth 1.0
+  point, at their 20 4.7; 37 points of margin is a win; two-point tries succeed 61 %. Refit them with
+  `anfit --fit 3` whenever the sim is retuned.
+- **WAR** for every player, kickers and punters included. Team WAR tracks wins (correlation 0.90); the best
+  quarterback in the last soak season was worth 3.2 wins.
+- **A director of analytics** at every club, a new staff job. A better one writes more tidbits for your opponent and
+  practice reports (about 3 a report from a weak one, 4 from a good one), sorts by what matters, and misreads luck
+  as skill half as often (32 % against 16 %).
+- **Game-day advice** on 4th downs, tries and late timeouts, with each option's win probability, and a season
+  decision review of your head coach's calls (coaches agree with the model on 72 % of 4th downs).
+- **AI clubs value players with it.** An analytics-minded GM leans on the Skill metrics and WAR and sees through a
+  lucky season; an old-school GM leans on the box score and overpays it.
+- **The analytics writer** posts 2 public numbers a week and a hot-take host 1 box-score boast.
+- The person page's stats tab gains the analytics card and its reports tab the tidbits.
+
+**Checks**
+- **Tests:** 458 management tests; all pass except #62's probe 4 (the known expected failure). New:
+  `test_analytics14.cpp` (8 cases: the counts add up to the box score, the models, the metrics and percentiles,
+  WAR, the director's tidbits, advice, valuation, determinism and the page).
+- **The full check:** the 20-season soak and the 10-season league are 0 FAIL, 0 days with a violation, and identical
+  to M4 line for line (the league soak plays placeholder scores, so analytics only reads; the director has his own
+  random stream). Watch rows unchanged.
+- **The analytics soak** (`tools/analytics`, `anfit --soak 8`, 32 clubs, 2,136 sim games): 0 FAIL.
+  `docs/reports/analytics/analytics-soak.md`.
+- **Fixes on the way:** the soak counted the writer's posts from the news feed, which the game trims to 400 items,
+  so it read 0.46 a week (a harness bug; the soak now keeps the whole feed: 2.00). anfit now creates its output
+  folder.
+
+**For Rob to decide (B4: the bands are placeholders until you've seen the table)**
+- `docs/reports/analytics/analytics-stability.md` gives each metric's split-half and year-to-year correlation, the band
+  they point to (Skill / Production / Luck) and the sample it needs. 34 of 71 differ from the catalogue's placeholder
+  band, mostly Production metrics that measure as Skill in the sim (sack rate, EPA a dropback, missed-tackle rate).
+- **WAR's range:** one season's WAR measures good to +-0.19 wins; the shipped range is +-0.60.
+- **Heavy boxes:** the sim's box count runs low (the busiest club averages 5.6), so 8+ never happens and "yards a
+  carry against heavy boxes" never qualifies. A heavy box from 7 would make it read.
+
+**Not built:** challenges (no sim logic), line-combination splits, fumble recovery %, the time-near-half's-end EP
+adjustment, a point spread in WP, weather in field goals, the hub screens (Part C). Advice is wired into the 3D
+game session after the merge with main.

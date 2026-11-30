@@ -50,6 +50,10 @@ struct SimBoxScore {
     std::array<std::vector<SimPlayerLine>, 2> players;
     std::vector<std::string> keyPlays; // scoring plays and turnovers, in order ("Q2 7:14 ...")
     std::uint64_t seed = 0, hash = 0;
+    // #14 the play records (Game::plays(); kept for the current and last season) and who played whom
+    std::vector<fsim::PlayRecord> plays;
+    std::array<std::array<std::string, fsim::kPeople>, 2> lineups{};
+    std::array<std::array<std::string, 2>, 2> specialists{}; // [side][0 the kicker, 1 the punter]
 };
 
 // A player's season totals from the sim's box scores.

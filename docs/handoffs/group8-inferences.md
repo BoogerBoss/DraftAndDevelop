@@ -440,3 +440,114 @@ retires from coaching, with both careers. Generated veterans who retire before p
 - a coach's growth season by season (growth is applied in place);
 - a medical caseload (the health system is team-level);
 - the media coverage tab (#55).
+
+## M5: #14 Part B, the analytics
+
+Built on `mgmt/group8` before the merge with main (Rob 2026-11-29: "Build m5 then merge"), so the models are
+fitted from this branch's sim. Main's sim fixes (a catch credited to the catcher, blockers not catching) change the
+records a little: refit after the merge (`anfit --fit 3`).
+
+**Where it lives.** The management library stays free of the sim:
+- `analytics_ingest.cpp` (in `footballmgmt_play`, beside the bridge) turns each game's play records into plain counts;
+- `analytics.cpp` (management) does everything else from the counts: metrics, percentiles, WAR, tidbits, advice and
+  valuation;
+- the store is `World::analytics`: counts per player-season and team-season. Every metric is a ratio of counts, so a
+  half-season's metric (the stability harness) is the same formula.
+
+**Who's who on a play.** The record names the passer, target, carrier, tacklers, coverage man, pressurer and sacker,
+but not the four rushers or the five linemen by person. They're read from the slots (rushers persons 11-14, the line
+persons 6-10), so a swing lineman or a rotated rusher on a snap is credited to the starter he replaced.
+- A lineman is "holding" at 2.5 s when the record's bit says so.
+- When a rusher beat his block, the record doesn't say whose. The beat (and a sack) is shared among the linemen who
+  weren't holding anyone. Pass-block win rate is therefore biased down for every lineman alike (five block four, so
+  one is usually free), so it ranks fairly but reads low.
+- Coverage snaps are a defender's snaps times his side's dropback share that game (who's on the field isn't
+  recorded).
+
+**EPA.** Each scrimmage play's value is the expected points after the play minus before. A touchdown counts 7, a
+field goal 3 and a safety -2. The half's end counts 0. A kickoff is measured against a touchback at the 25.
+Expected points are "the next score in the half", fitted by down x distance x 5-yard bins, with thin bins shrunk
+toward a straight-line fit. Not built: the half-ending time and score adjustment the brief names.
+
+**Win probability.** A logistic fit on six inputs:
+- (score difference) and (expected points), each over the square root of the time left;
+- timeouts left;
+- home or away;
+- the raw score difference.
+
+There's no pre-game spread: the league has no betting line. The team-strength gap could stand in later.
+
+**Models with no data in the record:**
+- field goals have no weather term (the record doesn't carry the weather);
+- expected rush yards are by box count and distance, because the line's state at the handoff isn't recorded.
+
+**WAR.** Each play's EPA is shared by role. The splits and grades are in `analytics.json` `war`:
+- offence: pass 45/30/25 between passer, target and line;
+- defence: coverage man 45 %, rushers 25 %, the other seven 30 %;
+- run: carrier 55 %, line 45 %;
+- grades: a lineman holding at 2.5 s, a rusher winning, a missed tackle.
+
+Replacement level is each position group's 20th-percentile credit per play among players with 200+ plays (kickers
+and punters 20+ kicks). Points per win (37 points of margin a win) is fitted from the sim's seasons. The shipped range is the harness's
+measured one-season error (see the review).
+
+**Director of analytics.** He's a new staff job ("Director of analytics", from the 33 ratings: game management, game
+preparation and organisation; secondary scouting technique, mental, potential and cap management; paid by the
+existing table, $0.25-1.2M).
+- Every club gets one at league start on his own random stream, not in `teamStaff`, so the other staff generate as
+  before. He leans on the GM's analytics scale: an analytics GM's director is better.
+- He leaves, gets fired and is replaced through the usual staff loop.
+- His quality = his fit x the film facility, spread from fit 6 (0) to 16 (1). Fit/20 alone put every director
+  between 0.5 and 0.7, so a good director barely differed from a weak one.
+
+**Tidbits.** Candidates are metrics in a player's or team's top or bottom 10 % with enough sample, plus anything
+that moved 20+ percentile points in 4 weeks (your practice report).
+- Relevance: opponent reports favour style and Skill metrics (game-plan use); your own report favours Luck
+  (regression warnings) and change.
+- Quality sets:
+  - the count: round(2 + 3q);
+  - how far he sorts by relevance over flash;
+  - the chance he reads a Luck metric as skill: 0.6 x (1 - q), dropping the caveat;
+  - context: q 0.55+, "against some of the league's weakest defences so far".
+- At most two a subject.
+- There is no opponent scouting report object yet, so a report's tidbits are stored as `Tidbit` rows (where =
+  opponent | practice | player | writer) for the UI to put in those reports.
+- Player pages get up to three Scouting tidbits; Contract when his deal ends this season or he's a free agent.
+
+**Game-day advice.** It covers 4th downs (from the opponent's 45 in, or 4th and 3 or less past your own 30), the try
+after a touchdown, and late timeouts when you trail on defence.
+- Each option's WP comes from the models; no quality touches it.
+- There are no challenges: the sim has no challenge logic. That waits for the sim.
+- The decision review uses the same numbers on every 4th down and try the head coach called.
+- The 3D game session lives on main, so the wiring to `GameSession` comes with the merge.
+
+**AI valuation (B9).** The AV6 production signal now has two sources:
+- With a sim season, it blends a box-score percentile (per group: yards, touchdowns, sacks, tackles, interceptions,
+  passer rating...) with a Skill composite (Skill-band metrics, plus WAR at double weight) by the GM's analytics
+  scale, each against his rating's percentile.
+- Without one (the franchise soak plays placeholder scores), the old production line stands, so the league soak's
+  valuation is unchanged.
+- The Skill view also takes luck out: half of how far his Luck-band percentiles sit from the middle. Without that,
+  positions whose Skill read is mostly WAR (cornerbacks, for instance) gave the analytics GM the luck too, because
+  WAR is EPA.
+
+**The writer and the hot take (B10).** #55's media people aren't built yet.
+- The writer posts 1-2 news items a week ("The numbers: ...") from the league's most extreme qualified metrics; he
+  is always accurate.
+- The hot-take host posts the sacks or rushing-yards leader at face value.
+
+**Kept and pruned.**
+- Kept for the current and last season: play records (in the engine's box scores), game logs and half-season
+  counts.
+- Older seasons keep their counts and splits.
+- The engine's box map is keyed by game id, which repeats each season (the latest season's box wins). This is the
+  bridge's existing behaviour; the analytics read each game as it's played, so nothing is lost.
+
+**Not built:**
+- challenges (no sim logic);
+- line-combination splits;
+- fumble recovery % (the record has lost fumbles only);
+- the time-near-half's-end EP adjustment;
+- the spread in WP;
+- weather in FG %;
+- the hub screens (Part C, the UI session).

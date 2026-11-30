@@ -1,4 +1,5 @@
 // #71 one person page (group 8 M4). See person_page.h. Reads only; every slot comes from a system that holds it.
+#include "footballmgmt/analytics.h"
 #include "footballmgmt/person_page.h"
 
 #include <algorithm>
@@ -767,6 +768,11 @@ OJson reports_tab(const World& w, const std::string& id, const std::string& view
                                  {"notes", player_notes(w, *p, viewer)}};
     }
     t["media"] = media_about(w, id, 12);
+    // #14 B7: the director's Scouting and Contract tidbits on him
+    OJson tb = OJson::array();
+    if (w.player(id) && !viewer.empty() && is_team(w, viewer))
+        for (const Tidbit& x : player_tidbits(w, viewer, id)) tb.push_back({{"tag", x.tag}, {"text", x.text}});
+    t["tidbits"] = tb;
     OJson summary = OJson::array();
     if (t.contains("practice") && !t["practice"].empty()) summary.push_back("Practice: " + t["practice"].back()["verdict"].get<std::string>());
     if (!t["media"].empty()) summary.push_back("Latest: " + t["media"][0]["text"].get<std::string>());
@@ -784,7 +790,7 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
         if (const auto f = w.files.find(id); f != w.files.end())
             for (const auto& [season, st] : f->second.style)
                 style[std::to_string(season)] = {{"games", st.games}, {"throws", st.throws}, {"scrambles", st.scrambles}, {"missedTackles", st.missedTackles}, {"interceptions", st.interceptions}};
-        return {{"seasons", season_rows(w, id)}, {"style", style}};
+        return {{"seasons", season_rows(w, id)}, {"style", style}, {"advanced", analytics_player_card(w, id)}}; // #14: the Advanced pill
     }
     if (tab == "contract" && p) return player_contract(w, *p);
     if (tab == "duties" && s) return duties_tab(w, *s, viewer);
@@ -863,7 +869,8 @@ OJson person_page(const World& w, const std::string& id, const std::string& view
     }
     page["tabs"] = tabs;
     // slots whose systems aren't built yet (shown when they are)
-    page["notBuilt"] = OJson::array({"stats percentiles (#14 D2b)", "interview reports", "a coach's growth by season", "medical caseload", "media coverage tab (#55)"});
+    page["notBuilt"] = w.analytics.on ? OJson::array({"interview reports", "a coach's growth by season", "medical caseload", "media coverage tab (#55)"})
+                                      : OJson::array({"stats percentiles (#14 D2b: with the sim engine)", "interview reports", "a coach's growth by season", "medical caseload", "media coverage tab (#55)"});
     return page;
 }
 

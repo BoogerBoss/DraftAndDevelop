@@ -1,3 +1,4 @@
+#include "footballmgmt/analytics.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
@@ -442,6 +443,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     generate_agents(W);       // #42: the agents and every player's agent
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     staff_add_qc_coaches(W); // #13: a QC coach a side (section 7's first rung)
+    staff_add_analytics_directors(W); // #14: a director of analytics on every club
     staff_seed_pool(W);      // #13: men out of work at league start
     assign_coach_traits(W); seed_coach_tendencies(W); // the new men get their traits and tendencies (both keep what exists)
     staff_career_seed(W); // #13: group sliders, reputation, pay and contracts; #68 histories (a GM's follow his background)
@@ -466,6 +468,7 @@ static std::vector<std::string> retiring;
 
 void begin_league_year(World& w, int season)
 {
+    analytics_new_league_year(w); // #14: old game logs and halves go
     const bool first = w.year.season == 0;
     if (!first) {
         const int last = w.year.season;
@@ -896,6 +899,7 @@ void play_game_day(World& w)
     power_rankings_week(w, wk); // AV8 (#10 section 7): the media's power rankings
     rumour_week(w);             // AV8 (#10 section 6): shopped players leak
     av_week(w, wk);             // AV9 soak
+    analytics_week(w, wk);      // #14 Part B: percentiles, WAR, the reports' tidbits, the writer (with the sim engine)
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));

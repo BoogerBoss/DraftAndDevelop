@@ -41,7 +41,10 @@
     // Business staff (Topic 6 U1-U2, MG32): the 5 business ratings; strengths and drawbacks in data/business/business.json.
     "President of business operations": { "primary": ["organisation", "negotiation", "cap_management"], "secondary": ["relationships"] },
     "Marketing and sales director": { "primary": ["relationships", "negotiation", "organisation"], "secondary": [] },
-    "PR director":                  { "primary": ["relationships", "organisation"], "secondary": ["negotiation"] }
+    "PR director":                  { "primary": ["relationships", "organisation"], "secondary": ["negotiation"] },
+    // #14 (Rob 2026-11-24, answer 1): one director of analytics; his department isn't modelled as people. Added at
+    // league start on its own stream (analytics.h staff_add_analytics_directors), not in teamStaff.
+    "Director of analytics":        { "primary": ["game_management", "game_preparation", "organisation"], "secondary": ["sc_technique", "sc_mental", "sc_potential", "cap_management"] }
   },
 
   // Stage 4-5 staff per team (v1 scope): head coach, coordinators, GM, director of player personnel,
