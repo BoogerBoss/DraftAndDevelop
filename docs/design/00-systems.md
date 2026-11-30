@@ -1519,7 +1519,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 96. **Assistant coaches' own ambitions** (**folded into #16's refresh 2026-11-25**, R9) (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
     next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
     when he's passed over, and how it shows on his page. Group 8, with #16.
-97. **In-game coach and play-calling intelligence and tendencies** (Rob 2026-11-24, from #14): how play-callers think
+97. ~~**In-game coach and play-calling intelligence and tendencies**~~ **Done: approved 2026-11-29**
+    (proposals/97-play-calling-intelligence.md): each caller keeps an in-game read (the other side's tendencies by
+    situation, his own success); good calls go at what he's seen today, back to what works, dropping what doesn't at
+    his Patience's pace; halftime the biggest update (game preparation, your analytics); callers break their own
+    predictability (play calling, Innovator); tidbits, halftime notes, an adjustments section and the data hub's
+    opponent tendencies. No new ratings. Original (Rob 2026-11-24, from #14): how play-callers think
     during a game. Each coordinator and head coach has play-calling tendencies (by down, distance, score, field zone,
     personnel) that show up in the data hub and the tidbits; play-callers read the other side's tendencies as the game
     goes (an early read, halftime adjustments, going back to what works, abandoning what doesn't) and adapt to an
@@ -1532,6 +1537,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     players picking up the opponent's habits during a game. Read from existing ratings (#89's ratings review: anticipation, play
     recognition, pre-snap, scheme knowledge #3) and builds on what the sim already logs (Mike ID and slide errors, disguised
     shells, the QB fooled before the snap, run checks). Mostly sim (the 3d session), with #34's QB realism.
+    **Widened 2026-11-29 (Rob): fakes, misdirection and disguise.** Who falls for what, read the same way for every
+    kind of fake (play recognition, anticipation, scheme discipline, the aggressive and ball-hawk tendencies): pump
+    fakes; receivers' double moves (stop-and-go, out-and-up); the QB looking off a safety; run misdirection (counters,
+    cutbacks, boots pulling linebackers); and on defence **disguised coverages, disguised blitzes, stunts, simulated
+    pressures and rolled coverages** (the offence's reads and checks against them). Play-action's bite is built and
+    stays the model. **Step 0: research** more situations where fakes, misdirection and disguise happen before the
+    proposal is written.
 99. **A "just hired" start** (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
     interviewing for openings through #16's job market (interviews, offers, goals from your answers), instead of
     starting in the seat. A setup option beside the usual start (09 7b's later option).
@@ -1560,6 +1572,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (never hidden values). Text first (log, ticker), voice in stage 7; ~1,200 first lines, edited in a spreadsheet.
 111. **Scouting staff review** (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
      hiring. Scope to be set with Rob before it's written.
+112. **Unique coverage actions** (Rob 2026-11-29): the special jobs inside coverages, e.g. a linebacker collisioning
+     (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
+     calls); Cover 1 hand-offs on crossers (the robber and the lurk passing a crosser on). **Step 0: research** more
+     situations like these before the proposal is written. With the sim (coverage), beside #98.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
