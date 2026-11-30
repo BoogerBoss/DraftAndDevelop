@@ -39,6 +39,21 @@ struct BoothInfo {
     // Season memory (#110 C8): has the booth told this story (topic) about him this season? / it just did.
     std::function<bool(int team, int person, const std::string& topic)> said_this_season;
     std::function<void(int team, int person, const std::string& topic)> mark_said;
+    // The game's stories (#110 C3 stories; management fills these, all optional): what the booth knows away from the field.
+    // A team's season so far (facts, per team: wins, losses, ties, games, streak (+ won N straight, - lost N),
+    // last_result (1 won, -1 lost, 0.5 tied, 0 no game yet), last_pf / last_pa / last_home (its last game), div_rank,
+    // games_back, seed (the seed if the season ended today, 0 out), week, last_season_wins, last_season_playoff,
+    // champion (won it all last season); token last_opponent). The matchup, from the home team's side (facts
+    // division, rival (each other's named rival), rivalry (0-100, how heated), meetings, home_wins, away_wins (the
+    // last three seasons and this one), last (they have met), last_home_won (1, 0, 0.5 a tie), last_home_score,
+    // last_away_score, last_ago (seasons ago, 0 this one), last_playoff, streak (+ home won the last N, - away)).
+    // Plain data: safe to hand to another thread.
+    struct Story {
+        Facts facts;
+        Tokens tokens;
+    };
+    std::array<Story, 2> season;
+    Story matchup;
 };
 
 // Made-up names for games with no roster behind them (tuning, the 3D game before management feeds it): each
@@ -112,6 +127,14 @@ private:
         int team = -1, plays = 0, start_yl = 0, start_q = 1;
         double start_clock = 0;
         bool after_turnover = false;
+        bool red = false; // it has reached the red zone (the 20)
+    };
+    // A team's game in numbers (#110 group 1, the broadcast's graphics): third downs, red-zone trips, giveaways and
+    // the points scored off the other side's, accepted flags against it, yards, time of possession, field goals.
+    struct TeamGame {
+        int third_att = 0, third_conv = 0, red_trips = 0, red_td = 0, red_fg = 0, giveaways = 0, pts_off_to = 0, flags = 0;
+        int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0;
+        double top = 0; // seconds
     };
     struct Angle {
         std::string name;
@@ -125,6 +148,25 @@ private:
     void kick_play(const fsim::PlayRecord& rec, const After& after);
     void segments_before(const fsim::PlayRecord& rec);
     void update_angles(const fsim::PlayRecord& rec, const After& after, const Facts& f);
+    // Stories (#110 C3 stories): the matchup before kickoff, a quarterback's season before his first snap, a team's season,
+    // its last game and the last meeting at quiet drive starts, what's at stake late.
+    enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7 };
+    void before_snap(const fsim::PlayRecord& rec);
+    bool drive_story(const fsim::PlayRecord& rec, double at);
+    bool story(int kind, int team, const fsim::PlayRecord* rec, double at, int quarter, double clock);
+    bool has_season(int team) const { return !info_.season[std::size_t(team)].facts.empty(); }
+    // The game's numbers at a quiet drive start (a note: third downs, the red zone, turnovers, a scoring run ...).
+    enum NoteKind { kThird = 1, kRedZone = 2, kTurnovers = 3, kFlags = 4, kPossession = 5, kRun = 6, kRushing = 7 };
+    bool note(const fsim::PlayRecord& rec, double at);
+    void game_stats(Facts& f, const char* prefix, int team);
+    std::array<TeamGame, 2> game_{};
+    int run_team_ = -1, run_pts_ = 0, run_id_ = 0; // the current scoring run: who, how many unanswered points
+    std::set<std::string> notes_said_;
+    std::array<int, 2> drives_{};
+    std::array<bool, 2> qb_intro_{}, season_told_{}, last_week_told_{};
+    bool meeting_told_ = false, stakes_told_ = false;
+    int story_drive_team_ = -1; // the offense whose drive start the stories last looked at
+    std::set<std::pair<int, int>> form_said_; // players whose season form the booth has told this game
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);

@@ -26,13 +26,29 @@ std::string number_words(int n)
 
 std::string ordinal_words(int n)
 {
-    switch (n) {
-    case 1: return "first";
-    case 2: return "second";
-    case 3: return "third";
-    case 4: return "fourth";
-    default: return std::to_string(n);
-    }
+    static const char* const k[] = {"",        "first",      "second",     "third",       "fourth",     "fifth",     "sixth",
+                                    "seventh", "eighth",     "ninth",      "tenth",       "eleventh",   "twelfth",   "thirteenth",
+                                    "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"};
+    if (n >= 1 && n <= 20) return k[n];
+    if (n > 20 && n < 40 && n % 10 == 0) return n == 30 ? "thirtieth" : std::to_string(n);
+    if (n > 20 && n < 40) return std::string(n < 30 ? "twenty-" : "thirty-") + k[n % 10];
+    return std::to_string(n);
+}
+
+std::string record_words(int wins, int losses, int ties)
+{
+    auto n = [](int x) { return x == 0 ? std::string("oh") : number_words(x); }; // "nine and oh", "oh and four"
+    if (ties > 0) return n(wins) + ", " + n(losses) + " and " + n(ties);
+    return n(wins) + " and " + n(losses);
+}
+
+std::string season_yards_words(int yards)
+{
+    if (yards < 100) return spot_distance(yards).text + " yards";
+    const int h = yards / 100;
+    const std::string over = yards % 100 == 0 ? std::string() : std::string("over ");
+    if (h >= 10 && h % 10 == 0) return over + (h == 10 ? std::string("a") : number_words(h / 10)) + " thousand yards";
+    return over + (h == 1 ? std::string("a") : number_words(h)) + " hundred yards";
 }
 
 std::string capitalise(std::string s)

@@ -47,14 +47,15 @@ const std::vector<std::string> kSnapFacts = {
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
     "wp_after", "wp_swing", "wp_swing_abs", "lead_change", "lead_taken", "tied_now", "margin_after", "next_down",
-    "next_distance", "possession_change", "points", "angle_top", "rep_kind"};
+    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "form_kind", "timeouts_off", "timeouts_def"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
     "coverer", "misser", "gain", "hedge", "air", "route", "zone", "side", "spot", "spot_end", "down_distance",
     "next_down_distance", "play", "coverage", "move", "lead_score", "leader", "trailer", "clock", "quarter", "pbp", "analyst",
     "foul_words", "flagged",
     // angles
-    "star", "star_line", "hot_streak", "cold_streak", "drive_plays", "drive_yards", "drive_time", "sacks_count"};
+    "star", "star_line", "hot_streak", "cold_streak", "drive_plays", "drive_yards", "drive_time", "sacks_count", "season_line",
+    "timeouts_off_words", "timeouts_def_words"};
 const std::vector<TokenNeed> kSnapNeeds = {
     {"carrier", "has_carrier", 1, 1},     {"catcher", "completed", 1, 1},      {"target", "has_target", 1, 1},
     {"tackler", "has_tackler", 1, 1},     {"sacker", "sacked", 1, 1},          {"interceptor", "intercepted", 1, 1},
@@ -64,32 +65,74 @@ const std::vector<TokenNeed> kSnapNeeds = {
     {"trailer", "tied_now", 0, 0},        {"foul_words", "foul", 1, kAny},       {"flagged", "foul", 1, kAny},
     {"star", "angle_big_day", 1, kAny},     {"star_line", "angle_big_day", 1, kAny}, {"hot_streak", "angle_qb_hot", 1, kAny},
     {"cold_streak", "angle_qb_cold", 1, kAny}, {"drive_plays", "angle_drive", 1, kAny}, {"drive_yards", "angle_drive", 1, kAny},
-    {"drive_time", "angle_drive", 1, kAny}, {"sacks_count", "angle_sacks_allowed", 1, kAny}};
+    {"drive_time", "angle_drive", 1, kAny}, {"sacks_count", "angle_sacks_allowed", 1, kAny}, {"season_line", "angle_season_form", 1, kAny}};
 
 const std::vector<std::string> kKickFacts = {
     "quarter", "clock", "margin", "wp", "two_minute", "late_close", "blowout", "early", "playoff", "overtime", "kick_result",
     "touchback", "fair_catch", "returned", "return_td", "kick_out", "downed", "muffed", "blocked", "made", "short",
     "kick_distance", "net", "inside20", "return_yards", "big_return", "first_down", "td", "turnover", "points", "tied_now",
     "lead_change", "lead_taken", "foul", "foul_on_offense", "angle_top", "kind_kickoff", "kind_punt", "kind_fg", "kind_xp",
-    "kind_two", "kind_onside"};
+    "kind_two", "kind_onside", "kicker_game_fg_att", "kicker_game_fg_made", "kicker_known", "kicker_season_fg_att",
+    "kicker_season_fg_made", "kicker_season_fg_long", "kicker_season_fg50_att", "kicker_season_fg50_made", "kicker_beyond_long"};
 const std::vector<std::string> kKickTokens = {
     "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
-    "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time"};
+    "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time", "kicker_game",
+    "kicker_season_fg", "kicker_season_long", "kicker_fifty"};
 const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {"ret", "returned", 1, 1},
                                            {"leader", "tied_now", 0, 0},       {"trailer", "tied_now", 0, 0},
                                            {"foul_words", "foul", 1, kAny},      {"flagged", "foul", 1, kAny},
                                            {"drive_plays", "angle_drive", 1, kAny}, {"drive_yards", "angle_drive", 1, kAny},
-                                           {"drive_time", "angle_drive", 1, kAny}};
+                                           {"drive_time", "angle_drive", 1, kAny},
+                                           {"kicker_game", "kicker_game_fg_att", 1, kAny},
+                                           {"kicker_season_fg", "kicker_season_fg_att", 1, kAny},
+                                           {"kicker_season_long", "kicker_season_fg_long", 1, kAny},
+                                           {"kicker_fifty", "kicker_season_fg50_att", 1, kAny}};
 
 const std::vector<std::string> kSegmentFacts = {"quarter", "tied_now", "margin_abs", "playoff", "overtime", "has_pass_leader",
-                                                "has_rush_leader", "has_rec_leader", "late_close", "blowout", "points_total"};
+                                                "has_rush_leader", "has_rec_leader", "late_close", "blowout", "points_total",
+                                                // the teams' numbers (SegmentStats): home_ and away_ each
+                                                "home_yards", "away_yards", "yards_diff", "home_third_att", "home_third_conv",
+                                                "away_third_att", "away_third_conv", "home_giveaways", "away_giveaways",
+                                                "home_top", "away_top", "top_diff", "home_rush_yds", "away_rush_yds", "home_flags",
+                                                "away_flags", "home_leads"};
 const std::vector<std::string> kSegmentTokens = {"home", "away", "home_city", "away_city", "pbp", "analyst", "leader", "trailer",
                                                  "lead_score", "quarter", "pass_leader", "pass_line", "rush_leader", "rush_line",
-                                                 "rec_leader", "rec_line", "key_play"};
+                                                 "rec_leader", "rec_line", "key_play", "home_yards_words", "away_yards_words",
+                                                 "home_third", "away_third", "top_team", "top_words", "more_yards", "fewer_yards",
+                                                 "more_yards_words", "fewer_yards_words"};
 const std::vector<TokenNeed> kSegmentNeeds = {{"leader", "tied_now", 0, 0},          {"trailer", "tied_now", 0, 0},
                                               {"pass_leader", "has_pass_leader", 1, 1}, {"pass_line", "has_pass_leader", 1, 1},
                                               {"rush_leader", "has_rush_leader", 1, 1}, {"rush_line", "has_rush_leader", 1, 1},
-                                              {"rec_leader", "has_rec_leader", 1, 1},   {"rec_line", "has_rec_leader", 1, 1}};
+                                              {"rec_leader", "has_rec_leader", 1, 1},   {"rec_line", "has_rec_leader", 1, 1},
+                                              {"home_yards_words", "home_yards", 20, kAny}, {"away_yards_words", "away_yards", 20, kAny},
+                                              {"home_third", "home_third_att", 1, kAny},  {"away_third", "away_third_att", 1, kAny},
+                                              {"top_team", "top_diff", 120, kAny},        {"top_words", "top_diff", 120, kAny},
+                                              {"more_yards", "yards_diff", 1, kAny},      {"fewer_yards", "yards_diff", 1, kAny},
+                                              {"more_yards_words", "yards_diff", 1, kAny}, {"fewer_yards_words", "yards_diff", 1, kAny}};
+
+// The game's numbers (#110 group 1): event Note at a quiet drive start, for one team (note_).
+const std::vector<std::string> kNoteFacts = {"note", "note_offense", "note_home", "quarter", "clock", "margin", "late_close", "blowout",
+                                             "playoff", "third_att", "third_conv", "red_trips", "red_td", "red_fg", "giveaways",
+                                             "pts_off_to", "flags", "top", "top_other", "rush_yds", "pass_yds", "run_pts",
+                                             "other_giveaways", "third_rate"};
+const std::vector<std::string> kNoteTokens = {"team", "other", "pbp", "analyst", "third_conv", "third_att", "red_trips", "red_td",
+                                              "red_fg", "pts_off_to", "flags", "flags_nth", "top_words", "top_other_words",
+                                              "rush_words", "run_pts", "lead_score", "giveaways"};
+
+std::string timeout_words(int n)
+{
+    return n == 0 ? std::string("no timeouts") : n == 1 ? std::string("one timeout") : number_words(n) + " timeouts";
+}
+
+// Time of possession, approximate: "nearly twenty minutes", "over eighteen minutes", "about a minute".
+std::string minutes_words(double seconds)
+{
+    const double m = seconds / 60.0;
+    const int whole = static_cast<int>(m);
+    if (m < 1.5) return "about a minute";
+    if (m - whole >= 0.75) return "nearly " + number_words(whole + 1) + " minutes";
+    return "over " + number_words(whole) + " minutes";
+}
 
 std::string clock_span(double seconds)
 {
@@ -116,12 +159,56 @@ std::string over_words(int yards)
 // Each storyline's team and the other team: {lead_change_team}, {lead_change_other} ... (each needs its own angle).
 const std::vector<std::string> kAngleNames = {"lead_change", "tied", "comeback", "big_swing", "big_day", "qb_hot", "qb_cold", "drops",
                                               "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out", "rookie_first",
-                                              "revenge", "contract_year", "reputation", "background"};
+                                              "revenge", "contract_year", "reputation", "background", "season_form"};
 // A person's background (BoothInfo::background), per role on the snap: carrier_rookie, catcher_college ...
 const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor"};
 const std::vector<std::string> kBgFacts = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
-                                           "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk", "known"};
+                                           "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk", "known",
+                                           // his season so far and last season (#110 C3 stories; the sim's box scores)
+                                           "season_games", "season_att", "season_comp", "season_pass_yds", "season_pass_td", "season_int",
+                                           "season_rush", "season_rush_yds", "season_rush_td", "season_rec", "season_rec_yds",
+                                           "season_rec_td", "season_sacks", "season_picks", "season_tackles", "last_games",
+                                           "last_pass_yds", "last_pass_td", "last_int", "last_rush_yds", "last_rec", "last_rec_yds",
+                                           "last_sacks", "season_fg_att", "season_fg_made", "season_fg_long", "season_fg50_att",
+                                           "season_fg50_made"};
 const std::vector<std::string> kBgTokens = {"college", "hometown", "draft_words"};
+// Stories (#110 C3 stories): a team's season, the matchup, a quarterback's season.
+const std::vector<std::string> kTeamStoryFacts = {"wins", "losses", "ties", "games", "streak", "last_result", "last_margin", "last_home",
+                                                  "div_rank", "games_back", "seed", "week", "last_season_wins",
+                                                  "last_season_playoff", "champion"};
+const std::vector<std::string> kMatchFacts = {"division", "rival", "rivalry", "meetings", "wins", "losses", "last", "last_won",
+                                              "last_lost", "last_tied", "last_margin", "last_ago", "last_playoff", "streak"};
+EventDef story_event(const std::string& name)
+{
+    EventDef e{name,
+               {"story", "story_home", "quarter", "clock", "margin", "wp", "late_close", "blowout", "playoff", "overtime", "two_minute", "early"},
+               {"team", "other", "team_city", "other_city", "record", "other_record", "record_if_win", "record_if_loss", "win_streak",
+                "loss_streak", "last_opponent", "last_score", "seed_words", "div_place", "games_back", "meeting_score", "meeting_when",
+                "series_streak", "qb", "qb_season_line", "qb_last_line", "lead_score", "pbp", "analyst"},
+               {{"record", "team_games", 1, kAny},
+                {"record_if_win", "team_games", 1, kAny},
+                {"record_if_loss", "team_games", 1, kAny},
+                {"other_record", "other_games", 1, kAny},
+                {"win_streak", "team_streak", 2, kAny},
+                {"loss_streak", "team_streak", -kAny, -2},
+                {"last_opponent", "team_games", 1, kAny},
+                {"last_score", "team_games", 1, kAny},
+                {"seed_words", "team_seed", 1, kAny},
+                {"div_place", "team_div_rank", 1, kAny},
+                {"games_back", "team_games_back", 0.5, kAny},
+                {"meeting_score", "match_last", 1, 1},
+                {"meeting_when", "match_last", 1, 1},
+                {"series_streak", "match_streak", 2, kAny},
+                {"qb_season_line", "qb_season_games", 1, kAny},
+                {"qb_last_line", "qb_last_games", 1, kAny}}};
+    for (const std::string& k : kTeamStoryFacts) {
+        e.facts.push_back("team_" + k);
+        e.facts.push_back("other_" + k);
+    }
+    for (const std::string& k : kMatchFacts) e.facts.push_back("match_" + k);
+    return e;
+}
+
 EventDef with_angle_teams(EventDef e)
 {
     for (const std::string& a : kAngleNames) {
@@ -153,6 +240,19 @@ void Booth::declare(RuleSet& rules)
         rules.declare(with_angle_teams({e, kKickFacts, kKickTokens, kKickNeeds}));
     for (const char* e : {"GameOpen", "QuarterEnd", "Halftime", "TwoMinute", "GameEnd", "SegmentFollow"})
         rules.declare({e, kSegmentFacts, kSegmentTokens, kSegmentNeeds});
+    for (const char* e : {"Note", "NoteFollow"}) rules.declare({e, kNoteFacts, kNoteTokens, {}});
+    rules.declare(with_angle_teams({"ClockNote", kSnapFacts, kSnapTokens, kSnapNeeds}));
+    rules.declare(with_angle_teams({"KickSetup", kKickFacts, kKickTokens, kKickNeeds}));
+    rules.declare({"SegmentStats", kSegmentFacts, kSegmentTokens, kSegmentNeeds});
+    for (const char* e : {"Story", "StoryFollow"}) {
+        EventDef d = story_event(e);
+        for (const std::string& f : kBgFacts) d.facts.push_back("qb_" + f);
+        for (const std::string& t : kBgTokens) {
+            d.tokens.push_back("qb_" + t);
+            d.needs.push_back({"qb_" + t, "qb_known", 1, 1});
+        }
+        rules.declare(d);
+    }
     rules.declare_global_facts({"said_*", "mem_*", "angle_*"});
 }
 
@@ -279,6 +379,8 @@ void Booth::base_situation(Facts& f, const PlayRecord& rec) const
     f["overtime"] = rec.quarter > info_.quarters;
     f["playoff"] = info_.playoff;
     f["home_offense"] = rec.offense == 0;
+    f["timeouts_off"] = rec.timeouts_off;
+    f["timeouts_def"] = rec.timeouts_def;
     f["hurry"] = (rec.quarter == 2 && clock <= 120) || (rec.quarter >= 4 && clock <= 300 && margin <= 0);
 }
 
@@ -311,6 +413,10 @@ void Booth::open()
     f["quarter"] = 1;
     f["tied_now"] = 1;
     say("GameOpen", "segment", f, -60, 1, info_.quarter_seconds);
+    // The matchup before kickoff (a rivalry, a division game, the last meeting).
+    // With nothing between them, the two teams' records.
+    if (!info_.matchup.facts.empty() && !story(kMatchup, 0, nullptr, cursor_, 1, info_.quarter_seconds) && has_season(0))
+        story(kPreview, 0, nullptr, cursor_, 1, info_.quarter_seconds);
 }
 
 void Booth::segments_before(const PlayRecord& rec)
@@ -368,6 +474,36 @@ void Booth::segments_before(const PlayRecord& rec)
         leaders(f);
         tok_["quarter"] = ordinal_words(last_quarter_);
         say(last_quarter_ == 2 ? "Halftime" : "QuarterEnd", "segment", f, -40, last_quarter_, 0);
+        if (last_quarter_ == 1 || last_quarter_ == 2 || last_quarter_ == 3) {
+            // The teams' numbers (#110 group 1), after the score.
+            Facts g = f;
+            for (int t = 0; t < 2; ++t) {
+                const char* side = t == 0 ? "home_" : "away_";
+                const TeamGame& tg = game_[std::size_t(t)];
+                g[std::string(side) + "yards"] = tg.rush_yds + tg.pass_yds;
+                g[std::string(side) + "third_att"] = tg.third_att;
+                g[std::string(side) + "third_conv"] = tg.third_conv;
+                g[std::string(side) + "giveaways"] = tg.giveaways;
+                g[std::string(side) + "top"] = tg.top;
+                g[std::string(side) + "rush_yds"] = tg.rush_yds;
+                g[std::string(side) + "flags"] = tg.flags;
+                tok_[std::string(side) + "yards_words"] = over_words(tg.rush_yds + tg.pass_yds);
+                tok_[std::string(side) + "third"] = number_words(tg.third_conv) + " of " + number_words(tg.third_att);
+            }
+            const int hy = int(g["home_yards"]), ay = int(g["away_yards"]);
+            const int more = hy >= ay ? 0 : 1;
+            g["yards_diff"] = std::abs(hy - ay);
+            g["top_diff"] = std::abs(g["home_top"] - g["away_top"]);
+            g["home_leads"] = score_[0] > score_[1];
+            tok_["more_yards"] = info_.team[std::size_t(more)];
+            tok_["fewer_yards"] = info_.team[std::size_t(1 - more)];
+            tok_["more_yards_words"] = over_words(std::max(hy, ay));
+            tok_["fewer_yards_words"] = over_words(std::min(hy, ay));
+            const int top = g["home_top"] >= g["away_top"] ? 0 : 1;
+            tok_["top_team"] = info_.team[std::size_t(top)];
+            tok_["top_words"] = minutes_words(std::max(g["home_top"], g["away_top"]));
+            say("SegmentStats", "segment", g, cursor_, last_quarter_, 0);
+        }
         last_quarter_ = rec.quarter;
     }
     const int half = rec.quarter <= 2 ? 0 : 1;
@@ -404,6 +540,7 @@ void Booth::presnap(const fsim::GameState& s)
     rec.clock = std::int16_t(std::clamp(static_cast<int>(std::lround(double(s.clock) * 10)), 0, 32767));
     segments_before(rec); // a quarter's end or the two-minute warning comes first
     index_ = snaps_;
+    before_snap(rec);
     tok_.clear();
     tok_person_.clear();
     const int o = rec.offense;
@@ -422,8 +559,11 @@ void Booth::presnap(const fsim::GameState& s)
     tok_["clock"] = clock_words(rec.clock / 10.0);
     tok_["quarter"] = ordinal_words(rec.quarter);
     role_background(f, "qb", o, fsim::kPersonQB);
+    tok_["timeouts_off_words"] = timeout_words(rec.timeouts_off);
+    tok_["timeouts_def_words"] = timeout_words(rec.timeouts_def);
     gap_ = f["hurry"] > 0 ? 22 : 38;
     say("PreSnap", "set-up", f, -6, rec.quarter, rec.clock / 10.0);
+    if (f["two_minute"] > 0 || f["hurry"] > 0) say("ClockNote", "clock", f, cursor_, rec.quarter, rec.clock / 10.0, false);
     presnap_said_ = true;
 }
 
@@ -431,6 +571,8 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
 {
     segments_before(rec);
     index_ = snaps_++;
+    const bool scrimmage_kind = rec.kind == PlayKind::Pass || rec.kind == PlayKind::Run || rec.kind == PlayKind::Scramble || rec.kind == PlayKind::Sack;
+    if (scrimmage_kind && !presnap_said_) before_snap(rec);
     tok_.clear();
     tok_person_.clear();
     switch (rec.kind) {
@@ -442,6 +584,23 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
         kick_play(rec, after);
         presnap_said_ = false; // (a flag before the snap: the next snap gets its own set-up)
         break;
+    }
+    // Time of possession: the clock the offense's snaps used (to the next snap, or the quarter's end).
+    if (scrimmage_kind) {
+        const double used = after.quarter == rec.quarter ? rec.clock / 10.0 - after.clock : rec.clock / 10.0;
+        game_[rec.offense].top += std::max(0.0, used);
+    }
+    // Scoring runs and points off turnovers.
+    for (int t = 0; t < 2; ++t) {
+        const int d = after.score[std::size_t(t)] - score_[std::size_t(t)];
+        if (d <= 0) continue;
+        if (run_team_ == t) run_pts_ += d;
+        else {
+            run_team_ = t;
+            run_pts_ = d;
+            ++run_id_;
+        }
+        if ((drive_.team == t && drive_.after_turnover) || (rec.turnover && rec.offense != t)) game_[std::size_t(t)].pts_off_to += d;
     }
     score_ = after.score;
 }
@@ -636,7 +795,12 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     wp_samples_.push_back({f["wp"], o});
     double play_end = 5;
     if (d && d->events && !d->events->empty()) play_end = (d->events->back().tick - d->events->front().tick) / 60.0 + 0.3;
-    if (!presnap_said_) say("PreSnap", "set-up", f, -6, rec.quarter, clock);
+    tok_["timeouts_off_words"] = timeout_words(rec.timeouts_off);
+    tok_["timeouts_def_words"] = timeout_words(rec.timeouts_def);
+    if (!presnap_said_) {
+        say("PreSnap", "set-up", f, -6, rec.quarter, clock);
+        if (f["two_minute"] > 0 || f["hurry"] > 0) say("ClockNote", "clock", f, cursor_, rec.quarter, clock, false);
+    }
     presnap_said_ = false;
     say("PlayCall", "live", f, 0.3, rec.quarter, clock);
     const bool big = rec.touchdown || rec.turnover || rec.safety;
@@ -662,6 +826,26 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
         turnover_pending_ = false;
     }
     ++drive_.plays;
+    // The team's numbers (#110 group 1).
+    {
+        TeamGame& tg = game_[std::size_t(o)];
+        if (rec.counted) {
+            if (rec.down == 3) {
+                ++tg.third_att;
+                tg.third_conv += (rec.first_down || rec.touchdown) && !rec.turnover;
+            }
+            if (rec.yardline >= 80 && !drive_.red) {
+                drive_.red = true;
+                ++tg.red_trips;
+            }
+            if (rec.touchdown && !rec.turnover && drive_.red) ++tg.red_td;
+            if (rec.turnover) ++tg.giveaways;
+            const int g = static_cast<int>(std::lround(gain));
+            if ((rec.kind == PlayKind::Pass && rec.completed) || rec.kind == PlayKind::Sack) tg.pass_yds += g;
+            if (rec.kind == PlayKind::Run || rec.kind == PlayKind::Scramble) tg.rush_yds += g;
+        }
+        if (rec.foul && rec.foul_accepted) ++game_[std::size_t(rec.foul_team == 1 ? 1 : 0)].flags;
+    }
     // Tallies (a play wiped out by an accepted flag doesn't count).
     if (rec.counted) {
         if (rec.kind == PlayKind::Pass) {
@@ -809,6 +993,46 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
             }
         }
     }
+    // His season so far (#110 C3 stories): a back's, a receiver's or a pass rusher's year, the first time he touches the ball
+    // or makes a play this game (once a game).
+    {
+        const bool notable = rec.touchdown || f.at("big_play") > 0 || rec.kind == PlayKind::Sack || rec.interceptor >= 0;
+        int ft = -1, fp = -1;
+        if (rec.interceptor >= 0) ft = df, fp = rec.interceptor;
+        else if (rec.kind == PlayKind::Sack && rec.sacker >= 0) ft = df, fp = rec.sacker;
+        else if (rec.completed && rec.target >= 0 && (notable || tally(o, rec.target).catches == 1)) ft = o, fp = rec.target;
+        else if (rec.kind == PlayKind::Run && rec.carrier >= 0 && (notable || tally(o, rec.carrier).rush == 1)) ft = o, fp = rec.carrier;
+        if (fp >= 0 && fp != fsim::kPersonQB && form_said_.insert({ft, fp}).second) {
+            const Background& b = background(ft, fp);
+            auto bf = [&](const char* k) {
+                const auto it = b.facts.find(k);
+                return it == b.facts.end() ? 0.0 : it->second;
+            };
+            const double g = bf("season_games");
+            if (bf("known") > 0 && g >= 3) {
+                std::string line;
+                int kind = 0;
+                const int rush_td = int(bf("season_rush_td")), rec_td = int(bf("season_rec_td"));
+                if (bf("season_rush_yds") >= 65 * g) {
+                    kind = 1;
+                    line = season_yards_words(int(bf("season_rush_yds"))) + " on the ground" +
+                           (rush_td >= 3 ? " and " + number_words(rush_td) + " touchdowns" : std::string());
+                } else if (bf("season_rec_yds") >= 55 * g) {
+                    kind = 2;
+                    line = number_words(int(bf("season_rec"))) + " catches for " + season_yards_words(int(bf("season_rec_yds"))) +
+                           (rec_td >= 3 ? " and " + number_words(rec_td) + " touchdowns" : std::string());
+                } else if (bf("season_sacks") >= std::max(4.0, 0.6 * g)) {
+                    kind = 3;
+                    line = number_words(int(bf("season_sacks"))) + " sacks";
+                } else if (bf("season_picks") >= 3) {
+                    kind = 4;
+                    line = number_words(int(bf("season_picks"))) + " interceptions";
+                }
+                if (kind > 0)
+                    angles_.push_back({"season_form", 3, ft, fp, {{"season_line", line}}, {{"angle_season_form", 3}, {"form_kind", double(kind)}}});
+            }
+        }
+    }
     // The top angle's people and teams are the angle tokens.
     const Angle* top = nullptr;
     for (const Angle& a : angles_)
@@ -930,7 +1154,273 @@ void Booth::kick_play(const PlayRecord& rec, const After& after)
     case PlayKind::Kneel: ev = "Kneel"; break;
     default: ev = "Penalty"; break;
     }
-    say(ev, "kick", f, 0.5, rec.quarter, clock);
+    if (rec.kind == PlayKind::FieldGoal) {
+        // The kicker's numbers before the try (this game, and his season from management).
+        TeamGame& tg = game_[std::size_t(k)];
+        Facts g = f;
+        g["kicker_game_fg_att"] = tg.fg_att;
+        g["kicker_game_fg_made"] = tg.fg_made;
+        role_background(g, "kicker", k, fsim::kKickerPerson);
+        g["kicker_beyond_long"] = g["kicker_season_fg_long"] > 0 && rec.kick_distance > g["kicker_season_fg_long"];
+        tok_["kicker_game"] = number_words(tg.fg_made) + " for " + number_words(tg.fg_att);
+        tok_["kicker_season_fg"] = number_words(int(g["kicker_season_fg_made"])) + " of " + number_words(int(g["kicker_season_fg_att"]));
+        tok_["kicker_season_long"] = number_words(int(g["kicker_season_fg_long"]));
+        tok_["kicker_fifty"] = number_words(int(g["kicker_season_fg50_made"])) + " of " + number_words(int(g["kicker_season_fg50_att"]));
+        say("KickSetup", "kick", g, -3, rec.quarter, clock, false);
+        ++tg.fg_att;
+        tg.fg_made += rec.made;
+        if (drive_.team == k && drive_.red) ++tg.red_fg;
+    }
+    say(ev, "kick", f, std::max(0.5, cursor_), rec.quarter, clock);
+}
+
+namespace {
+// "twelve touchdowns", "one interception", "no interceptions".
+std::string count_words(int n, const std::string& one, const std::string& many)
+{
+    if (n == 0) return "no " + many;
+    return number_words(n) + " " + (n == 1 ? one : many);
+}
+// A quarterback's line: "over eighteen hundred yards, twelve touchdowns and four interceptions".
+std::string qb_line(double yards, double td, double ints)
+{
+    return season_yards_words(int(yards)) + ", " + count_words(int(td), "touchdown", "touchdowns") + " and " +
+           count_words(int(ints), "interception", "interceptions");
+}
+std::string ago_words(int ago, bool playoff)
+{
+    if (playoff) return ago == 0 ? "earlier in these playoffs" : ago == 1 ? "in last season's playoffs" : "in the playoffs " + number_words(ago) + " seasons ago";
+    return ago == 0 ? "earlier this season" : ago == 1 ? "last season" : number_words(ago) + " seasons ago";
+}
+} // namespace
+
+void Booth::before_snap(const PlayRecord& rec)
+{
+    const int o = rec.offense;
+    if (drive_.team == o || story_drive_team_ == o) return; // not a new drive (or already looked at)
+    story_drive_team_ = o;
+    ++drives_[std::size_t(o)];
+    const double clock = rec.clock / 10.0;
+    const double at = -16; // before the set-up (-6): the dead time while the offense comes out
+    if (!qb_intro_[std::size_t(o)]) {
+        qb_intro_[std::size_t(o)] = true;
+        if (story(kQbIntro, o, &rec, at, rec.quarter, clock)) return;
+    }
+    Facts f;
+    base_situation(f, rec);
+    if (f["hurry"] > 0 || f["two_minute"] > 0 || f["overtime"] > 0) return; // no time for stories
+    if (!drive_story(rec, at)) note(rec, at); // a story, else the game's numbers
+}
+
+bool Booth::drive_story(const PlayRecord& rec, double at)
+{
+    const int o = rec.offense;
+    const double clock = rec.clock / 10.0;
+    const int d = drives_[std::size_t(o)];
+    if (rec.quarter < info_.quarters) {
+        if (!has_season(o)) return false;
+        if (!season_told_[std::size_t(o)] && d >= 2) {
+            season_told_[std::size_t(o)] = true;
+            if (story(kSeason, o, &rec, at, rec.quarter, clock)) return true;
+        }
+        const auto last = info_.matchup.facts.find("last");
+        if (!meeting_told_ && last != info_.matchup.facts.end() && last->second > 0 && d >= 3) {
+            meeting_told_ = true;
+            if (story(kMeeting, o, &rec, at, rec.quarter, clock)) return true;
+        }
+        if (!last_week_told_[std::size_t(o)] && d >= 3) {
+            last_week_told_[std::size_t(o)] = true;
+            if (story(kLastWeek, o, &rec, at, rec.quarter, clock)) return true;
+        }
+    } else if (rec.quarter == info_.quarters && !stakes_told_ && clock <= 600) {
+        const int lead = score_[0] > score_[1] ? 0 : score_[1] > score_[0] ? 1 : -1;
+        if (lead >= 0 && (has_season(lead) || info_.playoff)) {
+            stakes_told_ = true;
+            if (story(kStakes, lead, &rec, at, rec.quarter, clock)) return true;
+        }
+    }
+    return false;
+}
+
+void Booth::game_stats(Facts& f, const char* prefix, int t)
+{
+    const TeamGame& g = game_[std::size_t(t)];
+    const std::string p = prefix;
+    f[p + "third_att"] = g.third_att;
+    f[p + "third_conv"] = g.third_conv;
+    f[p + "red_trips"] = g.red_trips;
+    f[p + "red_td"] = g.red_td;
+    f[p + "red_fg"] = g.red_fg;
+    f[p + "giveaways"] = g.giveaways;
+    f[p + "pts_off_to"] = g.pts_off_to;
+    f[p + "flags"] = g.flags;
+    f[p + "top"] = g.top;
+    f[p + "rush_yds"] = g.rush_yds;
+    f[p + "pass_yds"] = g.pass_yds;
+}
+
+bool Booth::note(const PlayRecord& rec, double at)
+{
+    // Each team's notable numbers, best first; each told once (a level: a bigger number can be told again).
+    struct Cand {
+        int kind, team;
+        std::string key;
+    };
+    std::vector<Cand> c;
+    const int half = rec.quarter <= 2 ? 1 : 2;
+    for (int t : {int(rec.offense), 1 - int(rec.offense)}) {
+        const TeamGame& g = game_[std::size_t(t)];
+        const TeamGame& h = game_[std::size_t(1 - t)];
+        const std::string ts = std::to_string(t);
+        if (run_team_ == t && run_pts_ >= 14) c.push_back({kRun, t, "run|" + std::to_string(run_id_)});
+        if (g.pts_off_to >= 10) c.push_back({kTurnovers, t, "pto|" + ts + "|" + std::to_string(g.pts_off_to / 7)});
+        else if (h.giveaways >= 3) c.push_back({kTurnovers, t, "give|" + ts + "|" + std::to_string(h.giveaways)});
+        if (g.red_trips >= 2 && (g.red_td == g.red_trips || g.red_td == 0)) c.push_back({kRedZone, t, "red|" + ts + "|" + std::to_string(g.red_trips)});
+        if (g.third_att >= 5 && (g.third_conv * 4 <= g.third_att || g.third_conv * 5 >= g.third_att * 3))
+            c.push_back({kThird, t, "third|" + ts + "|" + std::to_string(half)});
+        if (rec.quarter >= 2 && g.top - h.top >= 480) c.push_back({kPossession, t, "top|" + ts + "|" + std::to_string(half)});
+        if (g.rush_yds >= 150) c.push_back({kRushing, t, "rush|" + ts});
+        else if (rec.quarter >= 3 && g.rush_yds <= 40) c.push_back({kRushing, t, "rushlow|" + ts});
+        if (g.flags >= 6) c.push_back({kFlags, t, "flags|" + ts + "|" + std::to_string(g.flags >= 9 ? 9 : 6)});
+    }
+    std::stable_sort(c.begin(), c.end(), [](const Cand& a, const Cand& b) {
+        static const int rank[] = {0, 4, 3, 2, 7, 5, 1, 6}; // run, turnovers, red zone, third downs, possession, rushing, flags
+        return rank[a.kind] < rank[b.kind];
+    });
+    for (const Cand& x : c) {
+        if (notes_said_.count(x.key)) continue;
+        notes_said_.insert(x.key);
+        const int t = x.team;
+        const TeamGame& g = game_[std::size_t(t)];
+        tok_.clear();
+        tok_person_.clear();
+        Facts f;
+        game_stats(f, "", t);
+        f["top_other"] = game_[std::size_t(1 - t)].top;
+        f["other_giveaways"] = game_[std::size_t(1 - t)].giveaways;
+        f["note"] = x.kind;
+        f["third_rate"] = g.third_att > 0 ? 100.0 * g.third_conv / g.third_att : 0.0;
+        f["note_offense"] = rec.offense == t;
+        f["note_home"] = t == 0;
+        f["run_pts"] = run_team_ == t ? run_pts_ : 0;
+        const int margin = score_[std::size_t(t)] - score_[std::size_t(1 - t)];
+        f["quarter"] = rec.quarter;
+        f["clock"] = rec.clock / 10.0;
+        f["margin"] = margin;
+        f["late_close"] = rec.quarter >= info_.quarters && std::abs(margin) <= 8;
+        f["blowout"] = std::abs(margin) >= 21;
+        f["playoff"] = info_.playoff;
+        tok_["team"] = info_.team[std::size_t(t)];
+        tok_["other"] = info_.team[std::size_t(1 - t)];
+        tok_["pbp"] = info_.pbp_name;
+        tok_["analyst"] = info_.analyst_name;
+        tok_["third_conv"] = number_words(g.third_conv);
+        tok_["third_att"] = number_words(g.third_att);
+        tok_["red_trips"] = number_words(g.red_trips);
+        tok_["red_td"] = number_words(g.red_td);
+        tok_["red_fg"] = number_words(g.red_fg);
+        tok_["pts_off_to"] = number_words(g.pts_off_to);
+        tok_["giveaways"] = number_words(game_[std::size_t(1 - t)].giveaways);
+        tok_["flags"] = number_words(g.flags);
+        tok_["flags_nth"] = ordinal_words(g.flags);
+        tok_["top_words"] = minutes_words(g.top);
+        tok_["top_other_words"] = minutes_words(game_[std::size_t(1 - t)].top);
+        tok_["rush_words"] = over_words(g.rush_yds);
+        tok_["run_pts"] = number_words(run_team_ == t ? run_pts_ : 0);
+        tok_["lead_score"] = score_words(std::max(score_[0], score_[1]), std::min(score_[0], score_[1]));
+        const std::size_t before = lines_.size();
+        say("Note", "note", f, at, rec.quarter, rec.clock / 10.0);
+        if (lines_.size() > before) return true;
+    }
+    return false;
+}
+
+bool Booth::story(int kind, int t, const PlayRecord* rec, double at, int quarter, double clock)
+{
+    const BoothInfo::Story& me = info_.season[std::size_t(t)];
+    const BoothInfo::Story& them = info_.season[std::size_t(1 - t)];
+    const Facts& mf = info_.matchup.facts;
+    auto get = [](const Facts& fs, const std::string& k) {
+        const auto it = fs.find(k);
+        return it == fs.end() ? 0.0 : it->second;
+    };
+    tok_.clear();
+    tok_person_.clear();
+    Facts f;
+    for (const std::string& k : kTeamStoryFacts) {
+        f["team_" + k] = get(me.facts, k);
+        f["other_" + k] = get(them.facts, k);
+    }
+    f["team_last_margin"] = std::abs(get(me.facts, "last_pf") - get(me.facts, "last_pa"));
+    f["other_last_margin"] = std::abs(get(them.facts, "last_pf") - get(them.facts, "last_pa"));
+    // The matchup from this team's side.
+    const bool home = t == 0;
+    const bool met = get(mf, "last") > 0;
+    const double hw = get(mf, "last_home_won");
+    f["match_division"] = get(mf, "division");
+    f["match_rival"] = get(mf, "rival");
+    f["match_rivalry"] = get(mf, "rivalry");
+    f["match_meetings"] = get(mf, "meetings");
+    f["match_wins"] = get(mf, home ? "home_wins" : "away_wins");
+    f["match_losses"] = get(mf, home ? "away_wins" : "home_wins");
+    f["match_last"] = met;
+    f["match_last_tied"] = met && hw == 0.5;
+    f["match_last_won"] = met && hw == (home ? 1.0 : 0.0);
+    f["match_last_lost"] = met && hw == (home ? 0.0 : 1.0);
+    const int lh = int(get(mf, "last_home_score")), la = int(get(mf, "last_away_score"));
+    f["match_last_margin"] = std::abs(lh - la);
+    f["match_last_ago"] = get(mf, "last_ago");
+    f["match_last_playoff"] = get(mf, "last_playoff");
+    f["match_streak"] = home ? get(mf, "streak") : -get(mf, "streak");
+    // The situation.
+    const int margin = score_[std::size_t(t)] - score_[std::size_t(1 - t)];
+    f["story"] = kind;
+    f["story_home"] = home;
+    f["quarter"] = quarter;
+    f["clock"] = clock;
+    f["margin"] = margin;
+    f["playoff"] = info_.playoff;
+    f["overtime"] = quarter > info_.quarters;
+    f["early"] = quarter == 1;
+    f["late_close"] = quarter >= info_.quarters && std::abs(margin) <= 8;
+    f["blowout"] = std::abs(margin) >= 21;
+    f["two_minute"] = (quarter == 2 || quarter >= info_.quarters) && clock <= 120;
+    const int yl = rec ? (rec->offense == t ? rec->yardline : 100 - rec->yardline) : 25;
+    f["wp"] = win_prob(margin, game_seconds_left(quarter, clock, info_.quarters, info_.quarter_seconds), yl);
+    // The words.
+    tok_["team"] = info_.team[std::size_t(t)];
+    tok_["other"] = info_.team[std::size_t(1 - t)];
+    tok_["team_city"] = info_.city[std::size_t(t)];
+    tok_["other_city"] = info_.city[std::size_t(1 - t)];
+    tok_["pbp"] = info_.pbp_name;
+    tok_["analyst"] = info_.analyst_name;
+    for (const auto& [k, v] : me.tokens) tok_[k] = v;
+    const int w = int(f["team_wins"]), l = int(f["team_losses"]), ti = int(f["team_ties"]);
+    tok_["record"] = record_words(w, l, ti);
+    tok_["record_if_win"] = record_words(w + 1, l, ti);
+    tok_["record_if_loss"] = record_words(w, l + 1, ti);
+    tok_["other_record"] = record_words(int(f["other_wins"]), int(f["other_losses"]), int(f["other_ties"]));
+    const int streak = int(f["team_streak"]);
+    tok_["win_streak"] = number_words(std::abs(streak));
+    tok_["loss_streak"] = number_words(std::abs(streak));
+    const int pf = int(get(me.facts, "last_pf")), pa = int(get(me.facts, "last_pa"));
+    tok_["last_score"] = score_words(std::max(pf, pa), std::min(pf, pa));
+    tok_["seed_words"] = ordinal_words(int(f["team_seed"]));
+    tok_["div_place"] = ordinal_words(int(f["team_div_rank"]));
+    const double gb = f["team_games_back"];
+    tok_["games_back"] = gb == 0.5 ? "half a game" : gb == 1 ? "a game" : number_words(int(gb)) + (gb - int(gb) > 0 ? " and a half games" : " games");
+    tok_["meeting_score"] = score_words(std::max(lh, la), std::min(lh, la));
+    tok_["meeting_when"] = ago_words(int(f["match_last_ago"]), f["match_last_playoff"] > 0);
+    tok_["series_streak"] = number_words(int(std::abs(f["match_streak"])));
+    tok_["lead_score"] = score_words(std::max(score_[0], score_[1]), std::min(score_[0], score_[1]));
+    // His quarterback (a season line from the sim's box scores, through management's background).
+    tok_person_["qb"] = {t, fsim::kPersonQB};
+    role_background(f, "qb", t, fsim::kPersonQB);
+    tok_["qb_season_line"] = qb_line(f["qb_season_pass_yds"], f["qb_season_pass_td"], f["qb_season_int"]);
+    tok_["qb_last_line"] = qb_line(f["qb_last_pass_yds"], f["qb_last_pass_td"], f["qb_last_int"]);
+    const std::size_t before = lines_.size();
+    say("Story", "story", f, at, quarter, clock);
+    return lines_.size() > before;
 }
 
 void Booth::close(const After& fin)

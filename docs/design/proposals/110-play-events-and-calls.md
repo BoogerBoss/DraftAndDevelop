@@ -365,8 +365,21 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
 - **Ticker timing (2026-11-29):** the set-up line before the snap (`Booth::presnap`), then the call as the play ends,
   the result and the analyst after it, each at its moment (waits kept within 2 s: the game leaves seconds between
   snaps, not a broadcast's 35); anything still waiting goes up when the next snap is set.
-- **Not yet:** the 3D game fed by management's rosters (it plays default teams on main; the managed match exists on the
-  unmerged proto/ui branch: its game director then needs the booth feed), the voice (stage 7).
+- **Game day in 3D (2026-11-29, merge c4a0bce):** the managed match carries the booth's snapshot (real names,
+  backgrounds, season memory), taken on management's worker; what it says goes back when the game is handed back.
+- **Stories away from the field (C3, 2026-11-29):** management also hands the booth each team's season (record, streak,
+  last game, division place, games back, the seed if the season ended today, last season, champions), the matchup
+  (division, named rival, rivalry heat, the series over the last three seasons, the last meeting) and every player's
+  season and last-season line from the box scores. The booth tells them in the dead time: the matchup (or both
+  records) before kickoff, each quarterback's season before his first snap, a team's season, its last game and the
+  last meeting at quiet drive starts, what a win would mean late in the fourth; a back's, receiver's or pass rusher's
+  season the first time he touches the ball (`data/commentary/56-stories.json`; README "Stories").
+- **The game's own numbers (2026-11-29, group 1 of docs/research/commentary-stories-research.md):** every game keeps
+  each team's third downs, red-zone trips, giveaways and points off them, flags, yards, time of possession and the
+  scoring run; notes at quiet drive starts, timeouts in the two-minute drill, the kicker's numbers before a field goal,
+  the teams' numbers at the quarter breaks and halftime (`data/commentary/57-numbers.json`; README "The game's numbers").
+- **Not yet:** groups 2-6 of the research (injuries and roster firsts, ranks and milestones, the standings around the
+  game, coaches and places), the voice (stage 7).
   Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
   set-up lines, drive facts every snap.
 

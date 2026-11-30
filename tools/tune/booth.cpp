@@ -26,6 +26,9 @@ const char* slot_name(const std::string& s)
     if (s == "flag") return "flag   ";
     if (s == "kick") return "kick   ";
     if (s == "follow") return "follow ";
+    if (s == "story") return "story  ";
+    if (s == "note") return "note   ";
+    if (s == "clock") return "clock  ";
     return "segment";
 }
 
@@ -100,7 +103,7 @@ int run_booth(int games, int argc, char** argv)
             if (l.slot == "analyst") has_an[l.snap] = true;
             if (l.slot == "angle") has_ang[l.snap] = true;
             if (l.slot == "follow") ++follow;
-            if (l.slot == "analyst" || l.slot == "angle" || l.slot == "follow" || l.slot == "segment") ++text_count[l.text];
+            if (l.slot == "analyst" || l.slot == "angle" || l.slot == "follow" || l.slot == "segment" || l.slot == "note") ++text_count[l.text];
             ++rule_count[l.rule];
         }
         for (std::size_t i = 0; i < plays.size(); ++i) {

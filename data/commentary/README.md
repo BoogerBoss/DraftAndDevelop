@@ -117,6 +117,89 @@ year; once a season), `angle_reputation` with `rep_kind` 1 deep thrower / 2 scra
 season). Each angle has tokens `{<angle>_player}`, `{<angle>_team}` and `{<angle>_other}` (for revenge, `_other` is
 his old team). "Once a season" is the season memory management keeps (`World::boothSaid`).
 
+## Stories (away from the field; #110 C3 stories)
+In a managed game management also hands the booth each team's season so far, the matchup and every player's season
+line (`BoothInfo::season`, `::matchup`; tuning games have none, so they tell no stories). The booth decides when a
+story fits and raises event `Story` (follow-up `StoryFollow`) with fact `story` saying which:
+
+| `story` | when | about |
+|---|---|---|
+| 7 preview | before kickoff, when the matchup has nothing to say | both teams' records |
+| 2 matchup | before kickoff | a rivalry, a division game, a rematch, who has won the series lately |
+| 3 qb | before a team's first snap | its quarterback's season (or last season, or a rookie's debut) |
+| 1 season | before a team's second drive (quarters 1-3) | its record, streak, division place, playoff seed |
+| 6 meeting | a later drive start (quarters 1-3), unless the pregame told it | the last time these two met |
+| 5 last week | a later drive start (quarters 1-3) | its last game |
+| 4 stakes | a fourth-quarter drive start inside ten minutes | what a win would mean for the team in front |
+
+None in a hurry-up, the two-minute drill or overtime. Lines go before the set-up (16 s before the snap).
+
+Facts, for the story's team (`team_`) and the other (`other_`): `wins`, `losses`, `ties`, `games`, `streak` (+ won
+N straight, - lost N), `last_result` (1 won, -1 lost, 0.5 tied, 0 none), `last_margin`, `last_home`, `div_rank`,
+`games_back`, `seed` (if the season ended today; 0 out), `week`, `last_season_wins`, `last_season_playoff`,
+`champion` (won it all last season). The matchup from the story team's side: `match_division`, `match_rival`,
+`match_rivalry` (0-100), `match_meetings`, `match_wins`, `match_losses` (the last three seasons and this one),
+`match_last` (they have met), `match_last_won`, `match_last_lost`, `match_last_tied`, `match_last_margin`,
+`match_last_ago` (seasons ago), `match_last_playoff`, `match_streak` (+ the story team won the last N). Also
+`story_home`, `quarter`, `clock`, `margin`, `wp`, `late_close`, `blowout`, `playoff`, `overtime`, `two_minute`,
+`early`, and the quarterback's background as `qb_*` (below).
+
+Tokens: `{team} {other} {team_city} {other_city} {pbp} {analyst} {qb} {lead_score}`; `{record}`, `{record_if_win}`,
+`{record_if_loss}` ("six and two", "nine and oh"; need `team_games` >= 1), `{other_record}` (`other_games` >= 1),
+`{win_streak}` (`team_streak` >= 2), `{loss_streak}` (`team_streak` <= -2), `{last_opponent}`, `{last_score}`
+(`team_games` >= 1), `{seed_words}` ("fifth"; `team_seed` >= 1), `{div_place}` (`team_div_rank` >= 1),
+`{games_back}` ("half a game"; `team_games_back` >= 0.5), `{meeting_score}`, `{meeting_when}` ("earlier this
+season", "in last season's playoffs"; `match_last: 1`), `{series_streak}` (`match_streak` >= 2),
+`{qb_season_line}` ("over eighteen hundred yards, twelve touchdowns and four interceptions"; `qb_season_games` >= 1),
+`{qb_last_line}` (last season's; `qb_last_games` >= 1).
+
+A player's season (every role, as `<role>_season_games`, `_season_att`, `_season_comp`, `_season_pass_yds`,
+`_season_pass_td`, `_season_int`, `_season_rush`, `_season_rush_yds`, `_season_rush_td`, `_season_rec`,
+`_season_rec_yds`, `_season_rec_td`, `_season_sacks`, `_season_picks`, `_season_tackles`; last season
+`_last_games`, `_last_pass_yds`, `_last_pass_td`, `_last_int`, `_last_rush_yds`, `_last_rec`, `_last_rec_yds`,
+`_last_sacks`) comes from the sim's box scores. Season yards are said rounded down ("over six hundred yards").
+Angle `angle_season_form` (event `Angle`): the first time a back, receiver or defender touches the ball or makes a
+play this game, if his season stands out (3+ games and 65+ rushing yards a game, 55+ receiving yards a game, 4+
+sacks, or 3+ interceptions); `form_kind` 1 rushing / 2 receiving / 3 sacks / 4 interceptions, token
+`{season_line}` ("forty-two catches for over six hundred yards"), `{season_form_player}`. Once a game a player.
+
+## The game's numbers (#110 group 1; every game)
+The booth keeps each team's numbers as the game goes (a broadcast's graphics): third downs, red-zone trips (a drive
+that reaches the 20) and what came of them, giveaways and the points scored off the other side's, accepted flags,
+rushing and passing yards, time of possession (the clock its snaps used), field goals, and the current scoring run.
+
+**Notes** (event `Note`, follow-up `NoteFollow`, slot `note`): at a drive start with no story to tell (not in a
+hurry-up, the two-minute drill or overtime), the most notable number not yet told, 16 s before the snap. Fact `note`:
+6 a scoring run (14+ unanswered points), 3 turnovers (10+ points off them, or the other side has 3+ giveaways),
+2 the red zone (2+ trips, all touchdowns or none), 1 third downs (5+ tries, a quarter or less converted, or 60% or
+more; once a half), 5 possession (8+ minutes more than the other side, from the second quarter; once a half),
+7 rushing (150+ yards, or 40 or fewer from the third quarter), 4 flags (6+, again at 9+). Each is told once (a
+bigger number can be told again). Facts for the note's team: `third_att`, `third_conv`, `third_rate` (percent),
+`red_trips`, `red_td`, `red_fg`, `giveaways`, `other_giveaways`, `pts_off_to`, `flags`, `top`, `top_other` (s),
+`rush_yds`, `pass_yds`, `run_pts`, `note_offense`, `note_home`, `quarter`, `clock`, `margin`, `late_close`, `blowout`,
+`playoff`. Tokens: `{team} {other} {third_conv} {third_att} {red_trips} {red_td} {red_fg} {pts_off_to}
+{giveaways}` (the other side's) `{flags} {flags_nth} {top_words} {top_other_words}` ("nearly twenty minutes")
+`{rush_words}` (spotted: "over a hundred and fifty yards") `{run_pts} {lead_score} {pbp} {analyst}`.
+
+**Timeouts** (event `ClockNote`, slot `clock`): after the set-up in the two-minute drill or a hurry-up, with the snap
+facts plus `timeouts_off`, `timeouts_def`; tokens `{timeouts_off_words}`, `{timeouts_def_words}` ("two timeouts",
+"no timeouts"). Use a topic with a cooldown: it can speak on every late snap.
+
+**The kicker before a field goal** (event `KickSetup`, before the kick's line): the kick facts plus
+`kicker_game_fg_att`, `kicker_game_fg_made` (this game, before this kick), `kicker_known` and his season from
+management (`kicker_season_fg_att`, `_fg_made`, `_fg_long`, `_fg50_att`, `_fg50_made`), `kicker_beyond_long` (longer
+than his best this season). Tokens `{kicker_game}` ("two for two"), `{kicker_season_fg}` ("eighteen of twenty"),
+`{kicker_season_long}`, `{kicker_fifty}` ("four of five"), each needing its count >= 1.
+
+**At the breaks** (event `SegmentStats`, after the end of the first and third quarters and halftime): the segment
+facts plus `home_yards`, `away_yards`, `yards_diff`, `home_third_att`, `home_third_conv`, `away_...`,
+`home_giveaways`, `away_giveaways`, `home_top`, `away_top`, `top_diff` (s), `home_rush_yds`, `away_rush_yds`,
+`home_flags`, `away_flags`, `home_leads`. Tokens `{home_yards_words} {away_yards_words}` (spotted; need 20+),
+`{home_third} {away_third}` ("three of seven"), `{more_yards} {fewer_yards} {more_yards_words} {fewer_yards_words}`
+(need `yards_diff` >= 1), `{top_team} {top_words}` (need `top_diff` >= 120).
+
+Team names are plural or collective ("Harbormasters"): never write `{team}'s`.
+
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 

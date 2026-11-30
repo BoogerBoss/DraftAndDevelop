@@ -10,8 +10,13 @@ namespace fcall {
 
 // 0..999 in words: "seven", "twenty-one", "one hundred and four".
 std::string number_words(int n);
-// "first", "second" ... "fourth" (1..4), else the number.
+// "first", "second" ... "thirty-second" (1..39), else the number.
 std::string ordinal_words(int n);
+// A team's record: "six and two", "six, two and one" (wins, losses, ties); a zero is "oh" ("nine and oh").
+std::string record_words(int wins, int losses, int ties);
+// A season's yards, rounded down as a broadcast says them: "over eighteen hundred yards", "over two thousand
+// yards", "over three hundred yards"; under a hundred, spotted ("about seventy yards").
+std::string season_yards_words(int yards);
 // Upper-cases the first letter.
 std::string capitalise(std::string s);
 

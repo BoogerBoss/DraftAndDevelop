@@ -47,3 +47,17 @@ TEST_CASE("spots, downs, clock and score")
     CHECK(zone_words(-24) == "toward the right sideline");
     CHECK(zone_words(10) == "on the left");
 }
+
+TEST_CASE("records, ordinals and a season's yards (#110 C3 stories)")
+{
+    CHECK(record_words(6, 2, 0) == "six and two");
+    CHECK(record_words(6, 2, 1) == "six, two and one");
+    CHECK(record_words(9, 0, 0) == "nine and oh");
+    CHECK(ordinal_words(5) == "fifth");
+    CHECK(ordinal_words(23) == "twenty-third");
+    CHECK(season_yards_words(1850) == "over eighteen hundred yards");
+    CHECK(season_yards_words(2000) == "two thousand yards");
+    CHECK(season_yards_words(2075) == "over two thousand yards");
+    CHECK(season_yards_words(340) == "over three hundred yards");
+    CHECK(season_yards_words(160) == "over a hundred yards");
+}
