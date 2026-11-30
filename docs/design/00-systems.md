@@ -1583,7 +1583,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      Strong · specialists as today; full weights per role set with Rob (#92 tunes). Play styles: LB Green dot,
      safeties four, RB Pass-catching back and Between the tackles. Dime snaps by grade, adjustable in the game plan
      and depth chart. #45's playing-time terms renamed "Proposed snaps". The card shows overall, position, play
-     style; role grades on the depth chart and a Roles tab. Spectacular catch renamed Acrobatic catch.
+     style; role grades on the depth chart and a Roles tab. Spectacular catch renamed Acrobatic catch. Play-style weights reviewed for every group (styles only
+     choose the label; QB Field general renamed Conductor; Every down back is equal weights); end review added
+     scheme discipline to defenders, coverage recognition to TEs, anchor to the line, and kept hustle out of grades.
 109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
      and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
 110. ~~**Play events, play descriptions and the commentary booth**~~ **Done: approved 2026-11-29**
@@ -1604,6 +1606,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
      calls); Cover 1 hand-offs on crossers (the robber and the lurk passing a crosser on). **Step 0: research** more
      situations like these before the proposal is written. With the sim (coverage), beside #98.
+113. **Play style and role fit distribution check** (Rob 2026-11-30, from #108): generate large player pools and check
+     that each group's play styles and role fits come out in a good spread (no style empty or above about half the
+     group, every role with enough good fits), then tune the generator or the style weights.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

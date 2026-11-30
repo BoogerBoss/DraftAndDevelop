@@ -27,7 +27,7 @@ to tune. Weights per role stay #92's job (after every rating is wired)._
 ## Rob's decisions (2026-11-30)
 1. **TE roles: add H-back** (off the line, motion, lead and wham blocks, short routes): Inline · Flex · **H-back**.
 2. **LB play style Field general → Green dot** (the defensive signal caller; replaces #37's "Signal caller"). The
-   QB keeps Field general.
+   QB's Field general style is renamed Conductor (below).
 3. **Safety roles: Free safety and Strong safety** only (replacing Single high, Two high, Box, Big nickel). The sim
    still tags where he lines up each snap (single-high, two-high, box, big nickel; rulebook §27, §30); that's
    alignment, not his role.
@@ -44,8 +44,8 @@ to tune. Weights per role stay #92's job (after every rating is wired)._
      coverage recognition, pocket presence, release speed, play fake 3 · change of direction, pre-snap, leadership,
      throw under pressure 2 · break tackle, balance 1.
    - Play recognition drops out of both (the sim reads coverage recognition for the QB since #89).
-   - **QB play styles stay all five** (Rob 2026-11-30): Pocket passer, Field general, Gunslinger, Extender, Dual
-     threat, even though Pocket passer shares a role's name.
+   - **QB play styles stay all five** (Rob 2026-11-30): Pocket passer, Conductor (was Field general),
+     Gunslinger, Extender, Dual threat, even though Pocket passer shares a role's name.
 8. **RB weights** (Rob 2026-11-30; full lists):
    - **HB:** vision 5 · acceleration, ball security, break tackle 4 · speed, agility, change of direction, leg drive
      3 · balance, strength, stiff arm, spin, dead leg, jump cut, stop and go, catching, anticipation, toughness 2 ·
@@ -70,7 +70,7 @@ to tune. Weights per role stay #92's job (after every rating is wired)._
 12. **OL weights** (Rob 2026-11-30): **LT:** run block power and run block footwork swap (footwork 3, power 2).
    **Guard, scheme-neutral:** run block power, footwork and technique, pass block power and technique, strength 4 ·
    pass block footwork 3 · balance 2 · anticipation, blocking in space 1 (a zone or gap fit shows in his play style
-   and scheme proficiency, not his grade; role grades never change by scheme). C and RT as today.
+   and scheme proficiency, not his grade; role grades never change by scheme). C and RT as today. **Anchor added** (Rob 2026-11-30: the sim reads it in pass protection): Guard and C 3, LT and RT 2.
 13. **DL weights** (Rob 2026-11-30): anticipation 2 for NT, DT and DE. **DE:** speed rush 4 (was 3).
 14. **Edge weights** (Rob 2026-11-30; full lists):
    - **Edge:** get-off 5 · speed rush, technique rush, power rush, acceleration 4 · block shedding, speed, change of
@@ -100,6 +100,72 @@ to tune. Weights per role stay #92's job (after every rating is wired)._
      coverage, anticipation 3 · strength, coverage footwork, speed, change of direction, route squeeze 2.
 18. **Specialists and special-teams roles** as today (Rob 2026-11-30).
 9. **Rename: Spectacular catch → Acrobatic catch** (Rob 2026-11-30): the label only; the data key stays.
+
+## Play-style weights (with #37, started 2026-11-30)
+Style weights only choose the label (the closest match); they never add to a role grade or the overall.
+**A style may overlap a role** (Rob 2026-11-30): a Pocket passer style should be a good fit for the Pocket passer
+role; overlap is fine and expected. (This replaces the earlier "a style mustn't restate a role" idea.)
+- **QB:** Field general + coverage recognition 3; Pocket passer + coverage recognition 2; Gunslinger + *aggression*
+  2 (tight windows) (Rob 2026-11-30). **Field general renamed Conductor.** QB styles: Pocket passer · Conductor ·
+  Gunslinger · Extender · Dual threat.
+- **RB, Every down back** (Rob 2026-11-30, replacing #37's "close together" rule): catching, vision, break tackle,
+  leg drive, stamina 2 each: he wins the match when all five sit above his own average, so a back good at
+  everything. The other RB styles as today (Rob: approved).
+- **FB** (Rob 2026-11-30): **Lead blocker** lead block 3 · run block power, strength, run block technique,
+  *willingness* 2 · toughness 1. **Receiving fullback** catching 3 · short routes, catch in traffic, finding space 2
+  · speed 1. **Short-yardage runner** leg drive 3 · break tackle, ball security, strength, balance 2.
+- **WR** (Rob 2026-11-30): **Deep threat** speed 4 · deep routes 3 · ball tracking 2 · hand fighting, release 1.
+  **Possession** catching, catch in traffic, release 3 · short routes, *over the middle* 2. **Route runner** medium
+  routes 3 · short routes, release, change of direction, coverage recognition, agility 2 · deep routes 1.
+  **Contested catch** jumping reach, acrobatic catch 3 · strength, catch in traffic, hand fighting 2 · ball tracking
+  1 · speed −1. **YAC threat** agility, vision 3 · acceleration, break tackle, speed 2 · the jukes (spin, dead
+  leg, jump cut, stop and go) 1.
+- **TE** (Rob 2026-11-30): **Traditional TE** run block power, run block technique 3 · strength, catch in traffic 2 ·
+  catching 1. **Pass catcher** catching 3 · medium routes, release, finding space, coverage recognition 2 · catch in
+  traffic 1. **Move TE** agility, blocking in space, lead block, acceleration 2 · short routes 1 (speed dropped).
+- **OL** (Rob 2026-11-30): **Road grader** run block power 4 · strength 3 · run block technique 1. **Pass protector**
+  pass block technique, pass block footwork 3 · anchor 2 · pass block power, balance 1. **Zone mover** run block
+  footwork, blocking in space 3 · agility 2 · speed, run block technique 1. **Technician** as today.
+- **DL** (Rob 2026-11-30): **Run stuffer** anchor 4 · double teams 3 · block shedding, strength 2 · tackling, play
+  recognition 1. **Penetrator** get-off 4 · acceleration, technique rush, *shoots gaps*, anticipation 2. **Power
+  rusher** power rush 4 · strength 3 · get-off 1 (keeps the name Power rusher, as the Edge style does: Rob, #37 Q1 no).
+- **Edge** (Rob 2026-11-30): **Speed rusher** speed rush 4 · get-off, acceleration, speed, change of direction 2 ·
+  technique rush 1. **Power rusher** power rush 4 · strength 3 · get-off 1. **Edge setter** anchor, block shedding 3 · tackling,
+  strength, play recognition 2. **Outside linebacker** zone coverage 3 · pursuit, tackling, play recognition,
+  anticipation, block shedding 2 · coverage footwork 1.
+- **LB** (Rob 2026-11-30): **Run stopper** tackling, block shedding 3 · hit power, *willingness*, play recognition 2 ·
+  strength 1. **Coverage backer** zone coverage 3 · man coverage, coverage footwork, anticipation 2 · pass breakups
+  1. **Sideline chaser** pursuit, speed 3 · acceleration, tackling 2. **Green dot** pre-snap, play recognition 3 ·
+  leadership, anticipation, scheme discipline 2 · hustle 1 (more mental ratings, Rob). (Blitzer removed, #37.)
+- **CB** (Rob 2026-11-30; #37's five): **Press man corner** press, man coverage 3 · flip hips, route squeeze 2 ·
+  strength 1. **Off man corner** man coverage, coverage footwork 3 · anticipation 2 · press, flip hips −1 (flip hips
+  was −2). **Cover 2 corner** zone coverage 3 · press, tackling, play recognition 2 · flip hips −1. **Cover 3
+  corner** zone coverage 3 · anticipation, route squeeze, jumping reach, pass breakups 2 · press −1. **Cover 4
+  corner** zone coverage, man coverage, anticipation, play recognition 2 (zone coverage was 3).
+- **S** (Rob 2026-11-30; four styles): **Centre fielder** zone coverage, speed 3 · interceptions, anticipation 2 ·
+  ball tracking, play recognition 1. **Split safety** zone coverage 3 · play recognition, pass breakups,
+  anticipation 2 · speed, tackling 1. **Box safety** tackling 3 · hit power, block shedding, *willingness*, play
+  recognition, zone coverage 2 (the robber) · pursuit 1. **Big nickel** man coverage 3 · coverage footwork, tackling 2 · route squeeze, change
+  of direction 1.
+
+## End review (Rob 2026-11-30)
+1. **TE roles read coverage recognition, like receivers:** Inline play recognition 2 → coverage recognition 2; Flex
+   + coverage recognition 3; H-back + coverage recognition 1.
+2. **Scheme discipline in every defender's role** (the sim's busts): NT, DT, DE, Edge, OLB, MIKE, WILL, SAM 2; Free
+   and Strong safety 2; Outside and Nickel 1.
+3. **Hustle stays out of role grades** (Rob: it's how hard he tries, not how good he is; a high-ability player can
+   loaf). It also comes out of the Gunner role (was 3). Play styles may still use it (Green dot keeps hustle 1).
+4. **C:** + balance 2.
+5. Rush specialist unchanged.
+6. **Offence reads anticipation, not play recognition:** Third-down back play recognition 3 → anticipation 3; C
+   play recognition 3 → anticipation 3 (his anticipation 2 rises to 3).
+7. Stamina and recovery stay out of roles (energy has its own system); a note for #92.
+8. Flag: no CB style suits a ball hawk since Playmaker went; no sixth style for now.
+9. The DL and Edge Power rusher styles share weights; fine (different groups).
+10. Build: check the unused `juke`, `pass_block` and `run_block` keys in ratings.json are old combined ratings and
+    remove them.
+11. **Style ratings the roles should grade** (Rob 2026-11-30): Fullback + break tackle 1, balance 1; WILL + pass
+    breakups 1; Outside + strength 1. (RB stamina and OL speed stay out of roles.)
 
 ## Rob's answers on the open items (2026-11-30)
 - **Safety play styles: four,** Centre fielder · Split safety · Box safety · Big nickel (Robber and Playmaker go;

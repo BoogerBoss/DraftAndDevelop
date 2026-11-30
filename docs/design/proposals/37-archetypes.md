@@ -1,6 +1,6 @@
 # #37 Confirm archetypes — proposal
 
-_Status: **parked 2026-11-28; play styles settled by #108 (approved 2026-11-30**: QB five kept, RB Pass-catching back and Between the tackles, LB Green dot, safety four styles, Edge keeps Outside linebacker; see 108-roles-review.md). Still open here: Q1's DL Bull rusher, Q3, Q4 (personality types for players and staff). Group 10b. Answers so far are below._
+_Status: **parked 2026-11-28; play styles settled by #108 (approved 2026-11-30**: QB five kept, RB Pass-catching back and Between the tackles, LB Green dot, safety four styles, Edge keeps Outside linebacker; see 108-roles-review.md). Rob 2026-11-30: Q1 no (DL and Edge both keep Power rusher); Q3 already decided (types derived from the rolled traits, Balanced when none is close); Q4 yes (staff get the same personality types). **Done with #108.** Group 10b. Answers so far are below._
 
 ## What exists today
 - **Play-style archetypes** (`positions.json`): "how he plays", the closest match of his ratings and tendencies,
