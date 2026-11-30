@@ -445,7 +445,11 @@ retires from coaching, with both careers. Generated veterans who retire before p
 
 Built on `mgmt/group8` before the merge with main (Rob 2026-11-29: "Build m5 then merge"), so the models are
 fitted from this branch's sim. Main's sim fixes (a catch credited to the catcher, blockers not catching) change the
-records a little: refit after the merge (`anfit --fit 3`).
+records a little. Refitted after the merge (sim 3916f87, 801 games, 132,894 plays): EP 0.91 / 4.61, 35.2 points a
+win, extra point 97.0 %, two-point try 59.5 %. The fit now keeps expected points from ever falling toward their goal
+line (a weighted monotone fit of each down-and-distance row): the first refit had a 0.07-point dip near your own goal
+line from a thin bin. The fit's own league values players with the models already in data/, so each refit plays
+slightly different games.
 
 **Where it lives.** The management library stays free of the sim:
 - `analytics_ingest.cpp` (in `footballmgmt_play`, beside the bridge) turns each game's play records into plain counts;
@@ -488,7 +492,7 @@ There's no pre-game spread: the league has no betting line. The team-strength ga
 - grades: a lineman holding at 2.5 s, a rusher winning, a missed tackle.
 
 Replacement level is each position group's 20th-percentile credit per play among players with 200+ plays (kickers
-and punters 20+ kicks). Points per win (37 points of margin a win) is fitted from the sim's seasons. The shipped range is the harness's
+and punters 20+ kicks). Points per win (35-37 points of margin a win) is fitted from the sim's seasons. The shipped range is the harness's
 measured one-season error (see the review).
 
 **Director of analytics.** He's a new staff job ("Director of analytics", from the 33 ratings: game management, game
@@ -519,7 +523,9 @@ after a touchdown, and late timeouts when you trail on defence.
 - Each option's WP comes from the models; no quality touches it.
 - There are no challenges: the sim has no challenge logic. That waits for the sim.
 - The decision review uses the same numbers on every 4th down and try the head coach called.
-- The 3D game session lives on main, so the wiring to `GameSession` comes with the merge.
+- Wired after the merge with main: `GameSession::advice(situation, kind)` asks your director at a decision in your
+  live game; `set_advice_on` is your setting. It isn't journaled (it changes nothing in the league). Games played
+  outside the engine (`record_played`) go through the same analytics ingest as the sim's.
 
 **AI valuation (B9).** The AV6 production signal now has two sources:
 - With a sim season, it blends a box-score percentile (per group: yards, touchdowns, sacks, tackles, interceptions,

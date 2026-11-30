@@ -243,14 +243,35 @@ OJson fit_models(World& w, const std::vector<GameRec>& games)
         for (std::size_t di = 0; di < nd; ++di) {
             OJson row = OJson::array();
             const int distMid = di == 0 ? 1 : std::min(20, (distBins[di - 1] + 1 + std::min(distBins[di], 20)) / 2);
+            std::vector<double> val(ny), wt(ny);
             for (std::size_t yi = 0; yi < ny; ++yi) {
                 const std::size_t i = (static_cast<std::size_t>(d - 1) * nd + di) * ny + yi;
                 const auto x = feats(d, distMid, static_cast<int>(yi) * 5 + 3);
                 double l = 0;
                 for (std::size_t a = 0; a < 6; ++a) l += lin[a] * x[a];
                 const double k = 25;
-                row.push_back(std::round((sum[i] + k * l) / (cnt[i] + k) * 1000) / 1000);
+                val[yi] = (sum[i] + k * l) / (cnt[i] + k);
+                wt[yi] = cnt[i] + k;
             }
+            // expected points never fall toward their goal line: a weighted monotone fit (pool adjacent violators)
+            // takes the sample noise out of thin bins
+            std::vector<std::pair<double, double>> blocks; // mean, weight
+            std::vector<std::size_t> len;
+            for (std::size_t yi = 0; yi < ny; ++yi) {
+                blocks.push_back({val[yi], wt[yi]});
+                len.push_back(1);
+                while (blocks.size() > 1 && blocks[blocks.size() - 2].first > blocks.back().first) {
+                    auto [m1, w1] = blocks[blocks.size() - 2];
+                    auto [m2, w2] = blocks.back();
+                    const std::size_t n2 = len.back();
+                    blocks.pop_back();
+                    len.pop_back();
+                    blocks.back() = {(m1 * w1 + m2 * w2) / (w1 + w2), w1 + w2};
+                    len.back() += n2;
+                }
+            }
+            for (std::size_t b = 0; b < blocks.size(); ++b)
+                for (std::size_t j = 0; j < len[b]; ++j) row.push_back(std::round(blocks[b].first * 1000) / 1000);
             byDist.push_back(row);
         }
         table.push_back(byDist);

@@ -45,8 +45,9 @@ public:
 	// After each sim tick: where every body is now (UE units: cm, yaw in degrees).
 	void RecordTick(const fsim::World& W, int32 NumBodies);
 
-	// The look-ahead from this play (a copy is made and run AheadTicks; Held: the human's input, nullptr for AI).
-	void Predict(const fsim::PassPlay& Play, const fsim::Input* Held, int32 NumBodies);
+	// The look-ahead from this play (a copy is made and run AheadTicks; Held: the human's input, nullptr for AI;
+	// HeldDefence: the user defender's, held the same way).
+	void Predict(const fsim::PassPlay& Play, const fsim::Input* Held, int32 NumBodies, const fsim::Input* HeldDefence = nullptr);
 	void Predict(const fsim::KickPlay& Kick, int32 NumBodies);
 
 	// Body i's path, -1 s .. +1 s, around Now (the shown location and yaw). World space, the actor's (feet, yaw).

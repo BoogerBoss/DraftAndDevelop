@@ -9,6 +9,7 @@
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
 #include "footballsim/drill.h"
+#include "footballsim/events.h"
 #include "footballsim/owned.h"
 #include "footballsim/world.h"
 
@@ -350,6 +351,7 @@ Scalar drop_set_time(Drop d);  // s, from the gun
 // is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.15 = 1.70).
 Scalar drop_set_time_uc(Drop d);  // s
 Scalar drop_depth(Drop d);     // yards behind the line
+Scalar drop_carry(Drop d);     // yards past drop_depth the AI QB actually sets (rulebook 12, "Stopping on the spot")
 // The pocket's floor (pass timing rework, yd): sliding away from a rusher or stepping up never takes him
 // shallower than kPocketFloor, and his hitches on later reads not shallower than kHitchFloor. (At 4 and
 // 5.5 he climbed into the tackles: half the interior pressures came with him inside 5.5 yd.)
@@ -568,10 +570,14 @@ struct PassReport {
     int ball_play = 0;
     Scalar catch_difficulty = -1; // how hard the catch was, 0..1 (sets the speed it cost him)
     bool thrown_away = false;
-    int target = -1;               // receiver index 0..4
+    // Receiver index 0..4: the receiver thrown to - and on a completion, the man who caught it (official scoring: any
+    // eligible within reach of the ball can catch it, not only the one it was thrown to; rulebook 37).
+    int target = -1;
+    int intended = -1;             // the receiver it was thrown to (0..4), -1 none (a throwaway, a run)
     Scalar time_to_throw = -1;     // s
     Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
     bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies
+    Scalar miss = 0;               // how far the throw was aimed off the spot he meant (m; placement error)
     int busts = 0;                 // #89 G: assignments busted this play (a route cut short, a fit out of its gap, contain
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
@@ -686,6 +692,15 @@ struct PassReport {
     std::array<BodyEffort, kEffortSlots> effort{}; // what each player did (energy)
     std::array<bool, 7> linebackers{};             // defender slots played by the base linebackers (2 / 3: backers 0 / 1)
     std::array<SnapRole, kEffortSlots> roles{};    // the role each player lined up in (snaps per role)
+    // The play described (#110 layer B), filled in full and fast mode alike.
+    ThrowType throw_type = ThrowType::Bullet; // the throw as it came out (a bullet he put air under is a touch)
+    int route = -1;                // the target's route at the throw (Route), -1 none (a throwaway, a run)
+    Scalar catch_y = 0;            // m across from the field's middle (+ the offense's left) where it was caught, or came down
+    Scalar cross_y = 0;            // a run or scramble: m across where the carrier crossed the line of scrimmage
+    bool crossed = false;          // ... he got back to the line
+    Scalar first_down_at = -1;     // m past the line where the carrier crossed the line to gain, -1 he didn't
+    std::array<std::int8_t, 3> moves{-1, -1, -1}; // the carrier's first three moves (CarrierMove), -1 none
+    std::array<bool, 3> moves_won{}; // ... a tackler missed him or he tore out of a grip during it
 };
 
 struct PassSetup {
@@ -807,12 +822,38 @@ public:
     // path; the copy never feeds back). Same state, same random stream: given the same inputs it plays on exactly.
     std::unique_ptr<PassPlay> clone() const;
 
-    void step(const Input* human = nullptr);
+    // `human` drives the offence (the QB, then the carrier); `defence` drives the user's defender
+    // (control_defender; rulebook 38).
+    void step(const Input* human = nullptr, const Input* defence = nullptr);
     PassReport run();
+
+    // User defence (rulebook 38). A human drives one defender - any of the eleven: the back seven or
+    // the four rushers - picked before the first step. Until he touches the stick (or presses dive or
+    // a ball button) the defender plays his own job (autopilot); from then on he's the human's for the
+    // snap and his job is left undone. In play, B switches to the defender nearest the ball; for
+    // `takeover` seconds after a switch the stick doesn't take him yet (0: at once) - time to find
+    // him. X dives at the ball carrier (or the QB in his drop); with the ball in the air Y goes for
+    // the interception, A swats it. RT sprints.
+    void control_defender(BodyId id, Scalar takeover = 0);
+    BodyId user_defender() const { return user_def_; }
+    bool user_live() const { return user_live_; }
+    bool user_waiting() const { return user_def_ != kNoBody && static_cast<int>(w_.tick()) < user_wait_until_; }
+    // Picking him (front ends, pre-snap): the eleven defenders left to right as the defence looks
+    // at the offence (-y first), the next one in that line, the nearest in a direction (field
+    // coordinates) from `from`, and the default - the middle linebacker.
+    std::vector<BodyId> defence_bodies() const;
+    BodyId next_defender(BodyId from, int step = 1) const;
+    BodyId defender_toward(BodyId from, Vec2 dir) const;
+    BodyId default_user_defender() const;
+    // The defender nearest the ball (the landing spot while it's in the air, else whoever has it),
+    // not `except` and not on the ground; `except` if there's nobody else.
+    BodyId nearest_to_ball(BodyId except) const;
 
     bool over() const { return phase_ == PlayPhase::Over; }
     PlayPhase phase() const { return phase_; }
     const PassReport& report() const { return report_; }
+    // The play's moments so far, in order (#110 layer A; events.h). Empty in fast mode.
+    const std::vector<PlayEvent>& events() const { return events_; }
     // Receiver i's man-or-zone read (#89 A, tests): 1 man, 0 zone, -1 not read yet.
     int receiver_read(int i) const { return rcv_mz_[std::size_t(i)] ? (rcv_man_[std::size_t(i)] ? 1 : 0) : -1; }
     const PassSetup& setup() const { return setup_; }
@@ -858,6 +899,10 @@ public:
     Vec3 ball_target() const { return ball_target_; }
     Vec2 intended() const { return intended_; } // where the QB meant to put it (before placement error)
     bool throwing() const { return release_ticks_ > 0; } // in the throwing motion
+    // For the game's QB animation (read only): ticks until the ball leaves his hand (0: not throwing), and whether
+    // this snap is from under centre (his 3 / 5 / 7-step drop) rather than the gun.
+    int release_ticks() const { return release_ticks_; }
+    bool under_center() const { return uc_; }
     // What the QB sees of receiver i right now (calibration and AI): out of his break yet,
     // the window he'll have when the ball arrives (m), and how far the throw would be (m).
     bool ready(int i) const { return route_ready(i); }
@@ -893,6 +938,9 @@ public:
     std::uint64_t hash() const;
 
 private:
+    // #110: records this step's moments (events_, full mode only) and the play's description (report_, always).
+    void log_events();
+    void add_event(PlayEventKind k, BodyId actor, BodyId other, Vec2 at, int value = 0, int side = -1);
     enum class Leverage : std::uint8_t { None, Cushion, UnderOutside, UnderInside, Over, Drive, Soft, Trail };
     // A man defender's technique state (reports/NFL man coverage technique.md).
     enum class ManPhase : std::uint8_t { Read, Pedal, Turn, Run };
@@ -924,6 +972,7 @@ private:
 
     Input qb_ai();
     Input pocket_move(Scalar depth_yards);
+    bool dropped_ = false; // the AI QB has reached his drop's spot (pocket_move brakes into it the first time)
     // The read engine (qbread.cpp).
     Input read_qb_ai();
     void presnap_read();
@@ -1294,7 +1343,27 @@ private:
     int carrier_seek_ = 50;      // the carrier's seeks-contact tendency (#74)
     bool human_now_ = false;     // a human is driving this tick (the AI QB's slide doesn't apply)
     bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
+    // User defence (rulebook 38).
+    BodyId user_def_ = kNoBody;
+    bool user_live_ = false;       // the human has taken him over (his job is dropped)
+    int user_wait_until_ = 0;      // after a switch: the stick takes him from this tick
+    int takeover_ticks_ = 0;
+    std::uint16_t user_prev_buttons_ = 0;
+    bool user_seen_ = false;       // buttons held on the first tick (the snap) aren't presses
+    int user_ball_tick_ = -1;      // the last ball-button press while the ball was in the air
+    std::uint8_t user_ball_kind_ = 0; // 1 pick (Y), 2 swat (A)
+    void user_defence(const Input& in, std::vector<BodyInput>& frame);
+    void user_dive();
+    void user_ball(BodyId id, Scalar& f_int, Scalar& f_pbu) const;
+    void sack_by(BodyId d);
     Owned<ContactSystem> contact_; // after the catch
+    // #110 play events: the list, and what log_events has already seen.
+    std::vector<PlayEvent> events_;
+    struct EventSeen {
+        bool snap = false, fake = false, pressure = false, unblocked = false, off_flag = false, def_flag = false;
+        bool carry = false, first_down = false, midfield = false, red_zone = false, crossed = false, over = false;
+        ContactWatch contact;
+    } seen_;
     // Blitz pickups: the center or the back on a blitzing defender.
     struct Pickup {
         Owned<RushPair> pair;

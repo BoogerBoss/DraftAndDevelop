@@ -1,6 +1,7 @@
 # #17 Cap changes — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 10 of the implementation order. Not current until approved.
+_Status: **approved 2026-11-27** (Rob: "Yes"; written 2026-11-18, refreshed 2026-11-27 against #15, #44, #49, #80, #95).
+Group 10 of the implementation order. Not current until approved.
 Every number is a placeholder to tune._
 
 ## What exists today
@@ -79,8 +80,8 @@ climate: in-deal TV escalators, sponsors, prices.
 | **Normal** | 65 % | 3 – 6 % | The usual climb |
 | **Big** | 20 % | 7 – 10 % | Room appears; free agency heats up |
 
-- **Streaks:** the previous year's type has its chance ×1.5 (then renormalised), so eras form (two lean years, a
-  run of good ones). **Guard:** never 3 Flat or 3 Big in a row.
+- **Streaks are odds, not rules** (Rob 2026-11-27): the previous year's type has its chance ×1.5 (then
+  renormalised), so eras can form. No hard guard; the soak checks long runs stay rare.
 - **Never identical:** growth is a continuous draw within the band; the cap is rounded to $0.1M (as today).
 - Average base growth ≈ 4.8 %; with TV jumps (section 5) the long-run average is ≈ 6 %, matching today's data.
 - **The year type also drives prices.** The 6 % `revenueGrowth` used for every money figure (`business.json`,
@@ -96,8 +97,8 @@ of league revenue; from data.)
 
 ### 4. Smoothing and the floor
 - **The cap never falls.** Growth below 0 is set to 0.
-- **Phase-in:** total growth in one year is capped at **+15 %**; anything above carries into the next year's
-  growth (and the next, if needed). A blockbuster TV deal therefore lands over 2–3 seasons, as real ones have.
+- **No phase-in** (Rob 2026-11-27: "flooding teams with open space is a real thing"): a TV jump lands in full in
+  its first season.
 
 ### 5. TV deals
 The league holds **one national TV deal** (06 O5: shared equally, no lever).
@@ -112,17 +113,16 @@ The league holds **one national TV deal** (06 O5: shared equally, no lever).
 
 So every jump is known **at least a year before it hits**, and its rough size is rumoured a year before that.
 
-### 6. The announcement: when and what
-- **Cap day = the new league year** (data: `league_year` event in `league/year.json`, March 11). That day:
-  - **Season Y+1's cap is announced, exact**, with its year type ("2029 cap: $372.4M — a Normal year").
-    Season Y's cap was announced a year ago and doesn't change.
-  - **Season Y+2 gets a public projection range** (league office): the year-type spread, plus the TV deal if one
-    is signed or in talks.
-- Last season's revenue is closed by then (`business_season_end` runs after the playoffs), so the local term uses
-  real numbers.
-- **Change from today:** the code fixes two seasons ahead (s+2 at the start of s). This proposal fixes **one**
-  season ahead and projects the second, as Rob asked ("announced a year ahead"). See Q1.
-- **Your own projection:** your staff narrow the public range for Y+2. Width from the **best cap management rating**
+### 6. The announcement: when and what (pro timing, Rob 2026-11-27)
+- **December: the projection.** The league office sends every team a **range for next season's cap** (the year-type
+  spread, plus the TV deal if one is signed or in talks). Your staff narrow it (below).
+- **Cap day, late February** (a few weeks before the new league year and free agency): **next season's cap is
+  announced exact**, with its year type ("2029 cap: $372.4M — a Normal year"). Last season's revenue is closed by
+  then (`business_season_end` runs after the playoffs), so the local term uses real numbers.
+- **Further out:** the season after that is only a wide public projection until its own December.
+- **Change from today:** the code fixes two seasons ahead (s+2 at the start of s). Now nothing is exact until its
+  cap day; you plan next year's deals on a range.
+- **Your own projection:** your staff narrow the public range. Width from the **best cap management rating**
   (02 P9 business ratings, 1–20) among your GM, assistant GM and president of business operations: rating 20 →
   about a third of the public range, rating 1 → the public range. It can be wrong in the usual way of staff
   reads (a small bias, like scouts' biases, 02 P6). AI teams get the same from their own staff.
@@ -132,27 +132,37 @@ So every jump is known **at least a year before it hits**, and its rough size is
   that block's floor**. Because each cap is known a year ahead, a block's final-year floor is exact at the start of
   that year: no surprise shortfalls.
 - **The floor is cash**, so front-loading (bonuses, front-loaded base) is the natural way to meet it in a flat year.
-- **League-wide 95 % minimum:** enforce it at block end (today it is computed and ignored). If league-wide cash is
-  short, the teams below 95 % pay the gap in proportion to their own shortfall, to their players (Q6).
+- **No league-wide minimum** (Rob 2026-11-27: if you hit 90 % you're done; a league-wide rule only confuses).
+  Remove `leagueCashFloorPercent` (read today but never enforced).
 - **Rollover** (full): banked room carries forward, so teams that front-load before a flat year carry room into it.
+- **It's cash, not cap** (Rob asked 2026-11-27): the floor counts money actually paid in the block (salary, bonuses
+  paid that year), so a signing bonus counts in full the year it's paid even though its cap hit is spread.
+- **Guardrails so a rebuild can't trap you** (Rob 2026-11-27: add all five):
+  1. **Floor tracker** on the cap screen: cash so far vs the block's floor, the yearly spend still needed, and a word
+     (On track / Behind / Short).
+  2. **Staff warning** when you fall behind pace; a to-do at each new league year in the block's last two years.
+  3. **The owner's budget always covers it** (#49): the Players area's floor in the owner's letter is never below
+     what the cap floor needs.
+  4. **Plan mode** (#54) shows the floor when you plan a rebuild.
+  5. **A missed floor is paid by the owner** outside your budget, and counts against your Money standing with him.
 
 ## What you see
 Follows 09's layout rules: money is shown as numbers; year types and outlooks as words (09 6g).
 
 | Where | What |
 |---|---|
-| **Cap table** (Transactions → Contracts → Cap table, 09 Sections; the negotiation screen, 09 5a; the planner, #11) | Season columns read: "**2028** $346.2M · Normal" (announced) and "**2029** projected $359–371M" (your staff's range; Why? shows the public range and whose rating narrows it). Later columns: "projected, wide" |
-| **To-do (FYI)** on cap day | "2029 cap set at $372.4M (Normal year, +5.2 %). 2030 projected $384–402M." Rolls up with the new league year's other items (08 X3) |
-| **News** | Cap day; "TV talks open (deal ends after 2031)"; rumours during talks with a range; "New TV deal: 9 seasons, a Solid jump — the 2032 cap rises about 12 %"; phase-in notes |
+| **Cap table** (Transactions → Contracts → Cap table, 09 Sections; the negotiation screen, 09 5a; the planner, #11) | A **TV marker** on the column of a new deal's first season ("New TV deal", with its size once signed; "TV talks" while open) (Rob 2026-11-27). Season columns read: "**2028** $346.2M · Normal" (announced) and "**2029** projected $359–371M" (your staff's range; Why? shows the public range and whose rating narrows it). Later columns: "projected, wide" |
+| **To-do (FYI)** on cap day | "2029 cap set at $372.4M (Normal year, +5.2 %)." In December: "2029 cap projected $362–380M (your staff: $368–376M)." |
+| **News** | Cap day; "TV talks open (deal ends after 2031)"; rumours during talks with a range; "New TV deal: 9 seasons, a Solid jump — the 2032 cap rises about 12 %" |
 | **Front Office Handbook** (09 6f) | Key dates: cap day, the TV deal's end season, block years for the floor; a concept page "How the cap grows" (factors and direction, no formulas, 00 §15) |
 | **Cap floor** | Context column on the cap screen: "Block 2027–30: cash so far $X of the $Y floor" with a word state (On track / Behind / Short) |
 | **Pro report** (03 #37) | Cap-trouble hints now include "Team X is set up badly for a flat year" |
 
-No new screen; no new stop. Cap day is part of the existing new-league-year stop.
+No new screen; no new stop. Cap day and the December projection are to-do items.
 
 ## AI teams
 AI GMs plan with **this year's cap (exact), next year's (exact) and the year after (their staff's projection)**,
-the same information you have (principle 5). Their **aggressive ↔ cautious** scale (03 B9) picks where in the
+the same information you have (principle 5). Their **Aggression** tendency (#44's scale, now the person's tendency, #95) picks where in the
 projection they plan: cautious at the low end, aggressive at the midpoint.
 
 | Situation | AI behaviour (all exist as tools; this sets when they're used) |
@@ -175,10 +185,14 @@ management rating's accuracy.
   compounded (genre review, Madden lesson). A big year raises prices in proportion; a flat year makes the market
   tight.
 - **#11 Succession planner:** shows announced and projected caps beside future contracts.
-- **#15 Owner model / 06 U6:** TV money reaches team revenue in the same season as the cap jump, so budgets and the
-  90 % cash floor stay affordable. Owners see "the cap jumps next year" and may set a goal around it.
-- **#29 Sponsors:** team sponsors are local revenue (they feed the local term); league sponsors are "other league
-  revenue".
+- **#15 Owner model:** owners see "the cap jumps next year" and may set a season-start goal around it.
+- **#49 Budget (refresh 2026-11-27):** the owner's letter at the new league year, a few weeks after cap day, sets the club budget
+  knowing the cap; TV money
+  reaches revenue in the season the cap jumps, so the Players area and the 90 % cash floor stay affordable. A TV jump
+  is revenue, so it grows next year's budget through #49's growth rule. Team sponsors (#49 B7) are local revenue
+  (they feed the local term).
+- **#80 Team direction:** a contender spends into a big year; a rebuilder banks room before one.
+- **#83 League office:** cap day and the TV deal are its announcements (a commissioner quote in the news).
 - **#20 Enhanced soak:** adds the cap checks below.
 - **Rules (01 E20):** `capGrowthPercent` stays as the **Fixed** option of a new rule setting (below); the
   committee never votes on cap rules (#18).
@@ -189,8 +203,8 @@ management rating's accuracy.
 
 ## Soak checks (feed #20)
 Run 50 seasons × several seeds:
-- Mean cap growth 5–7 %; standard deviation 3–5 points; flat years 10–20 %; big years 15–25 %; never 3 of a kind
-  in a row; the cap never falls; no two consecutive seasons with the same growth to 0.1 %.
+- Mean cap growth 5–7 %; standard deviation 3–5 points; flat years 10–20 %; big years 15–25 %; 3 of a kind in a row
+  rare (under 2 % of runs); the cap never falls; no two consecutive seasons with the same growth to 0.1 %.
 - TV deals every 5–11 seasons; jump sizes spread across all four categories over the seeds.
 - AI cap health: teams over the cap after compliance = 0; teams paying a floor shortfall per block ≤ 2; dead money
   share of league cap stays in band through flat years (no "cap hell" spiral after a flat year).
@@ -199,15 +213,15 @@ Run 50 seasons × several seeds:
 
 ## Build notes
 - **Data:** `business.json`: replace `revenueGrowth` with `yearTypes` (chance, band), `streakFactor`,
-  `localTermMax`, `maxGrowth` (phase-in), `tvDeal` (length weights, jump categories and odds, odds shifters,
+  `localTermMax`, `tvDeal` (length weights, jump categories and odds, odds shifters,
   talks and signing windows). `rules leagueAndCap`: add `capGrowthModel` ("revenue" | "fixed").
 - **State (save):** league price index; per-season year type and growth; the TV deal (start, end, per-team value,
-  status, signed date); carried phase-in; projection ranges. Versioned save migration (09 7c).
+  status, signed date); projection ranges. Versioned save migration (09 7c).
 - **Code:** move the cap step out of the business layer check (it must run when your layer is Off);
   `league_cap` reads announced caps and returns the projection midpoint (or the AI's chosen end) beyond them;
   `inflation()` reads the index; `ai_front_load`, `ai_resign_standin`, market raises and length preferences read the
-  outlook; enforce the 95 % league-wide floor at block end.
-- **Events:** cap day (new league year), TV talks open, TV deal signed (dated, seeded per save).
+  outlook; remove the unused league-wide 95 % setting.
+- **Events:** December cap projection, cap day (late February), TV talks open, TV deal signed (dated, seeded per save).
 
 ## Questions for Rob
 1. **Next season's cap fixed one year ahead, the season after only projected** (today's code fixes two ahead)?
@@ -227,3 +241,13 @@ Run 50 seasons × several seeds:
    talks are open (March E−1) would start in season E, a year before the new deal's money (cap E+1). _Recommend: an
    extra-game vote is held while talks are open, raises the jump odds, and takes effect with the new deal's first
    season (E+1): the one exception to "the season after the vote"._
+
+## Rob's answers (2026-11-27)
+- Year types and streaks as odds only, no hard guard; the local term ±1.5 points (Q5) yes; a TV marker on the cap
+  table; the five floor guardrails; the floor is cash.
+- Q2 the cap never falls: yes. Q3 phase-in: **no**, jumps land in full. Q4 Disappointing deals: yes. Q7 the minimum
+  grows with the cap. Q8 Fixed % as a Custom option: yes.
+- Q1 **pro timing:** a December range, the exact cap on cap day in late February; nothing fixed further ahead.
+- Q6 **dropped:** no league-wide 95 % minimum; each team's 90 % is the only floor.
+- Q9 **dropped:** the extra game starts the season after its vote, as #18 has it; passing it during TV talks still
+  nudges the deal's odds.

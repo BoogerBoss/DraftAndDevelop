@@ -107,6 +107,7 @@ void FFootballAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSec
 	WantActionTime = A->ActionTime;
 	ActionBlendSeconds = A->ActionBlend;
 	bActionUpper = A->bActionUpper;
+	bActionCut = A->bActionCut;
 	ActionRootZ = A->ActionRootZ;
 	if (A->FromSerial != FromSerial)
 	{
@@ -229,7 +230,7 @@ void FFootballAnimProxy::Update(float DeltaSeconds)
 	// Step 3's action: follows the game thread's clip and time; blends out on the last one it had.
 	if (WantAction)
 	{
-		if (WantAction != ActionClip && ActionWeight > 0.5f) ActionWeight = 0.5f; // a new action over an old one: a quicker cut
+		if (WantAction != ActionClip && ActionWeight > 0.5f && bActionCut) ActionWeight = 0.5f; // a new action over an old one: a quicker cut
 		ActionClip = WantAction;
 		ActionTime = WantActionTime;
 		bActionUpperNow = bActionUpper;

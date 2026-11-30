@@ -1,0 +1,54 @@
+UI prototype soak: 20 seasons, default-32, seed 2027, games: the sim, fast mode
+  league setup 0.3 s; a season 178.9 s on average (games 7.2 s of it; 5340 sim games in all)
+  points per team-game 23.7 (sd 10.0; NFL ~22-23, sd ~10), TD per game 5.53 (NFL ~4.8), margin 11.3 (NFL ~11-12)
+  home win rate 0.505 (NFL ~0.53-0.56), ties 22, games the bridge settled (tied playoff games) 1
+  standings spread: win% sd 0.182 (NFL ~0.19-0.20), best 15 wins, worst 0 wins
+  roster-rule failures at season ends: 0; franchise sanity checks failing: 0 of 163
+
+Season by season:
+  2027: 256 games, 22.8 pts (sd 10.1), 5.18 TD/g, margin 11.6, home 0.539, ties 0, settled 0, win% sd 0.173, wins 13-2, 74.0 s (games 7.6 s), champion PIT
+  2028: 256 games, 22.7 pts (sd 9.5), 5.21 TD/g, margin 10.6, home 0.469, ties 0, settled 0, win% sd 0.152, wins 13-3, 108.8 s (games 6.9 s), champion HOU
+  2029: 256 games, 24.4 pts (sd 10.1), 5.80 TD/g, margin 12.5, home 0.506, ties 1, settled 0, win% sd 0.194, wins 14-1, 146.8 s (games 7.2 s), champion CAR
+  2030: 256 games, 24.5 pts (sd 10.5), 5.79 TD/g, margin 12.1, home 0.514, ties 3, settled 0, win% sd 0.184, wins 12-2, 159.4 s (games 7.1 s), champion MIA
+  2031: 256 games, 23.9 pts (sd 9.8), 5.55 TD/g, margin 10.4, home 0.535, ties 0, settled 0, win% sd 0.165, wins 12-3, 172.0 s (games 6.6 s), champion MEX
+  2032: 256 games, 23.2 pts (sd 9.3), 5.37 TD/g, margin 10.8, home 0.523, ties 0, settled 0, win% sd 0.182, wins 13-2, 186.6 s (games 7.1 s), champion MAD
+  2033: 256 games, 23.8 pts (sd 10.2), 5.58 TD/g, margin 11.7, home 0.524, ties 2, settled 0, win% sd 0.192, wins 15-1, 194.2 s (games 7.0 s), champion BAL
+  2034: 256 games, 24.2 pts (sd 9.4), 5.74 TD/g, margin 11.2, home 0.502, ties 1, settled 0, win% sd 0.180, wins 13-3, 210.9 s (games 6.9 s), champion HOU
+  2035: 256 games, 23.6 pts (sd 9.4), 5.48 TD/g, margin 10.5, home 0.453, ties 0, settled 0, win% sd 0.171, wins 15-2, 203.4 s (games 7.0 s), champion BOS
+  2036: 256 games, 24.1 pts (sd 10.1), 5.62 TD/g, margin 10.9, home 0.492, ties 2, settled 0, win% sd 0.186, wins 13-1, 204.0 s (games 6.6 s), champion MAD
+  2037: 256 games, 24.0 pts (sd 10.1), 5.63 TD/g, margin 11.0, home 0.498, ties 1, settled 0, win% sd 0.170, wins 14-4, 200.8 s (games 7.3 s), champion MAD
+  2038: 256 games, 23.9 pts (sd 10.3), 5.62 TD/g, margin 12.0, home 0.520, ties 2, settled 0, win% sd 0.222, wins 15-1, 193.5 s (games 7.1 s), champion DET
+  2039: 256 games, 24.4 pts (sd 10.0), 5.70 TD/g, margin 10.9, home 0.478, ties 1, settled 0, win% sd 0.175, wins 13-2, 190.4 s (games 7.1 s), champion BAL
+  2040: 256 games, 23.7 pts (sd 10.1), 5.46 TD/g, margin 11.1, home 0.514, ties 1, settled 1, win% sd 0.202, wins 15-1, 186.2 s (games 6.9 s), champion CHI
+  2041: 256 games, 22.8 pts (sd 10.6), 5.33 TD/g, margin 13.2, home 0.504, ties 2, settled 0, win% sd 0.191, wins 14-1, 201.8 s (games 8.1 s), champion LA
+  2042: 256 games, 23.8 pts (sd 10.1), 5.60 TD/g, margin 11.2, home 0.508, ties 2, settled 0, win% sd 0.160, wins 13-1, 224.3 s (games 11.0 s), champion SEA
+  2043: 256 games, 23.6 pts (sd 9.9), 5.47 TD/g, margin 10.1, home 0.478, ties 1, settled 0, win% sd 0.190, wins 14-3, 204.3 s (games 6.6 s), champion MUN
+  2044: 256 games, 22.9 pts (sd 9.5), 5.32 TD/g, margin 10.6, home 0.514, ties 1, settled 0, win% sd 0.183, wins 14-3, 182.3 s (games 6.5 s), champion KC
+  2045: 256 games, 23.7 pts (sd 10.4), 5.57 TD/g, margin 11.7, home 0.502, ties 1, settled 0, win% sd 0.199, wins 13-1, 165.9 s (games 6.5 s), champion LV
+  2046: 256 games, 24.0 pts (sd 10.4), 5.57 TD/g, margin 11.6, home 0.533, ties 1, settled 0, win% sd 0.179, wins 13-0, 168.5 s (games 7.1 s), champion BOS
+  sanity watch: ages / Oldest active = 37.80 (target 40-43)
+  sanity watch: ages / Players aged 40+ = 0.00 (target 1-4)
+  sanity watch: ages / LS mean age = 27.80 (target 30-31.5)
+  sanity watch: cap / Positions whose top contract is within 20 % of its share (last season) = 40.00 (target 80-100)
+  sanity watch: churn / Cap dumps a year = 1.40 (target 2-6)
+  sanity watch: churn / Holdouts and hold-ins a year = 1.60 (target 2-6)
+  sanity watch: wear / RB peak wear, full-time starters = 0.63 (target 0.65-0.95)
+  sanity watch: wear / WR peak wear, full-time starters = 0.29 (target 0.3-0.5)
+  sanity watch: fog / Coverage by draft day: fundamental (50-75 %), a team (~120) = 88.91 (target 90-150)
+  sanity watch: fog / Own year-4+ players (a season+ with you) exact by week 4 (%; 60-90) = 90.67 (target 60-90)
+  sanity watch: ai / Top-3 % players traded for a package whose two best assets are under half of him = 1.00 (target 0-0)
+  sanity watch: ai / Scripted hauls by GM: the wider acceptance gap between halves (win-now lean, picks lean; points) = 9.58 (target 10-70)
+  sanity watch: ai / Top-10 QB reaching free agency (%) = 5.50 (target 0-5)
+  sanity watch: league / Deadline-day trades = 11.20 (target 6-10)
+  sanity watch: health / Rostered players rated 90+ = 15.00 (target 20-80)
+  sanity watch: development / Arrives within 6 of potential, % of a class (about 20) = 27.13 (target 15-25)
+  sanity watch: development / A 95+ rating on a sub-75 overall, a class (about 1-2) = 21.15 (target 0.5-4)
+  sanity watch: stars / CB share of 85+ players / roster share (position-tiers.md) = 0.64 (target 0.8-1.2)
+  sanity watch: stars / Edge share of 85+ players / roster share (position-tiers.md) = 0.24 (target 0.8-1.2)
+  sanity watch: stars / LB share of 85+ players / roster share (position-tiers.md) = 0.40 (target 0.5-0.9)
+  sanity watch: stars / OL share of 85+ players / roster share (position-tiers.md) = 1.50 (target 0.8-1.2)
+  sanity watch: stars / QB share of 85+ players / roster share (position-tiers.md) = 2.02 (target 1.2-1.5)
+  sanity watch: stars / RB share of 85+ players / roster share (position-tiers.md) = 0.45 (target 1.2-1.5)
+  sanity watch: stars / S share of 85+ players / roster share (position-tiers.md) = 1.40 (target 0.65-1.05)
+  sanity watch: stars / WR share of 85+ players / roster share (position-tiers.md) = 0.68 (target 1.1-1.4)
+  sanity watch: outliers / Bloomer from nowhere (undrafted / round 5+ to top 10 at his group), per 10 seasons (3-6) = 15.00 (target 3-6)

@@ -115,11 +115,14 @@ int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
+int run_booth(int games, int argc, char** argv); // booth.cpp (#110: the commentary booth)
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
 int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
 int g_ratingeffect = 0; bool g_effect_unit = false;
 int run_soak(int qbs, int games_each); // impact.cpp
+int run_coachsoak(int games);        // coachsoak.cpp
+int g_coachsoak = 0;
 int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
 int run_pocketlab(int reps); // pocketlab.cpp
@@ -1045,6 +1048,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--coachsoak") && i + 1 < argc) g_coachsoak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
@@ -1065,6 +1069,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
         if (!std::strcmp(argv[i], "--separation")) separation = true;
         if (!std::strcmp(argv[i], "--running")) running = true;
+        if (!std::strcmp(argv[i], "--booth") && i + 1 < argc) return run_booth(std::atoi(argv[i + 1]), argc, argv);
         if (!std::strcmp(argv[i], "--game") && i + 1 < argc) games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--log")) game_log = true;
         if (!std::strcmp(argv[i], "--trace") && i + 3 < argc) {
@@ -1085,6 +1090,7 @@ int main(int argc, char** argv)
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
     if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
+    if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);

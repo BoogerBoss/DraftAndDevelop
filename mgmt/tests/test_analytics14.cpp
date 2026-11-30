@@ -8,6 +8,7 @@
 #include "footballmgmt/analytics_ingest.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/game_session.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/sim_bridge.h"
 
@@ -317,4 +318,41 @@ TEST_CASE("#14: the same seed gives the same analytics; the page shows them; a n
     run(b);
     REQUIRE(!a.empty());
     CHECK(a == b);
+}
+
+TEST_CASE("#14 B8: the game session asks your director at a decision in your live game; the setting turns it off")
+{
+    SessionOptions o;
+    o.config = "stage4-8";
+    o.seed = 1414;
+    o.simGames = false;
+    GameSession s(o);
+    REQUIRE(analytics_director(s.w(), s.team()) != nullptr);
+    AnSituation sit;
+    sit.quarter = 4;
+    sit.clock = 3000;
+    sit.down = 4;
+    sit.distance = 1;
+    sit.yardline = 60; // their 40
+    sit.scoreOff = 17;
+    sit.scoreDef = 21;
+    const Advice a = s.advice(sit, "fourth");
+    REQUIRE(a.available);
+    REQUIRE(!a.options.empty());
+    CHECK(!a.line.empty());
+    // the pick is the option with the best win probability, the same numbers the decision review uses
+    const AdviceOption* best = &a.options.front();
+    for (const auto& x : a.options)
+        if (x.wp > best->wp) best = &x;
+    CHECK(a.pick == best->option);
+    const Advice d = decision_options(s.w(), sit, "fourth");
+    REQUIRE(d.options.size() == a.options.size());
+    for (std::size_t i = 0; i < d.options.size(); ++i) CHECK(d.options[i].wp == doctest::Approx(a.options[i].wp));
+    // your setting off: no advice; the league is untouched (the fingerprint doesn't move)
+    const auto fp = s.fingerprint();
+    s.set_advice_on(false);
+    CHECK_FALSE(s.advice(sit, "fourth").available);
+    s.set_advice_on(true);
+    CHECK(s.advice(sit, "fourth").available);
+    CHECK(s.fingerprint() == fp);
 }

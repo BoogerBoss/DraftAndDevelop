@@ -262,12 +262,21 @@ Drawing the page is Part U.
 
 **For Rob to decide (B4: the bands are placeholders until you've seen the table)**
 - `docs/reports/analytics/analytics-stability.md` gives each metric's split-half and year-to-year correlation, the band
-  they point to (Skill / Production / Luck) and the sample it needs. 34 of 71 differ from the catalogue's placeholder
+  they point to (Skill / Production / Luck) and the sample it needs. 37 of 71 (after the merge's refit; 34 before) differ from the catalogue's placeholder
   band, mostly Production metrics that measure as Skill in the sim (sack rate, EPA a dropback, missed-tackle rate).
 - **WAR's range:** one season's WAR measures good to +-0.19 wins; the shipped range is +-0.60.
 - **Heavy boxes:** the sim's box count runs low (the busiest club averages 5.6), so 8+ never happens and "yards a
   carry against heavy boxes" never qualifies. A heavy box from 7 would make it read.
 
 **Not built:** challenges (no sim logic), line-combination splits, fumble recovery %, the time-near-half's-end EP
-adjustment, a point spread in WP, weather in field goals, the hub screens (Part C). Advice is wired into the 3D
-game session after the merge with main.
+adjustment, a point spread in WP, weather in field goals, the hub screens (Part C).
+
+**After the merge with main:** three conflicts (the build lists, both sides kept; a trade now passes the game
+session's gate first, then the owner's say on a first-round pick, so the owner is asked once). The models were refitted on
+main's sim (EP 0.91 at your 25, 4.61 at their 20; 35.2 points a win; extra point 97.0 %, two 59.5 %), with expected
+points now held to never fall toward the goal line. Checks after the merge: 480 management tests green except #62
+probe 4; the 20-season soak and 10-season league 0 FAIL (watch rows 79 and 80, main's changes included); the
+analytics soak 0 FAIL on the refitted models (`docs/reports/analytics`). The sim's own tests: 354 of 355; the one
+failure (`test_events`: a play's first-down event without the report's first down) is main's sim at 8bd4f22,
+untouched here. `GameSession::advice` gives the live game your director's advice (a new test). Saves replay commands, so
+the analytics rebuild on load.

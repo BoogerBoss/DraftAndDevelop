@@ -4,6 +4,10 @@ _Status: **approved 2026-11-26** (written 2026-11-26, **rewritten the same day**
 coach tendencies that #4 deferred on 2026-11-19, and asked that coaches use **the players' Aggression tendency**, not a
 new one). Group 8. Every number is a placeholder to tune._
 
+_Change 2026-11-29 (Rob, #47 Q3): **Run ↔ pass is split in two**: **Offence run ↔ pass** (run first ↔ pass first)
+and **Defence run ↔ pass** (built to stop the run ↔ built to stop the pass), each rolled on its own, so a coach can
+lean run on one side and pass on the other._
+
 ## What exists today
 - **Players' tendencies** (#74, approved): 1–20, 10 = neither end; choices, not quality; seeded as odds from
   personality; drift capped ±1 a season. One of their drift sources is "toward his position coach's and coordinator's

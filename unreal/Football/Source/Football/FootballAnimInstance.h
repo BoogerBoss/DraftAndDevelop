@@ -64,7 +64,7 @@ private:
 	// timeline (sends the clip and time each frame); here it blends in and out.
 	TObjectPtr<const UAnimSequence> WantAction = nullptr;
 	float WantActionTime = 0.f, ActionBlendSeconds = 0.15f, ActionRootZ = 0.f;
-	bool bActionUpper = false;
+	bool bActionUpper = false, bActionCut = true;
 	TObjectPtr<const UAnimSequence> ActionClip = nullptr;
 	float ActionTime = 0.f, ActionWeight = 0.f;
 	bool bActionUpperNow = false;
@@ -108,8 +108,11 @@ public:
 	// Step 3: an action clip over the locomotion this frame, at Time (s into the clip), blended in over BlendSeconds.
 	// bUpperOnly: from the spine up (the legs keep running). RootZ: how much of the clip's root height to keep (the
 	// hurdle's jump); otherwise the root stays where the sim puts the body. Not called in a frame: it blends out.
-	void SetAction(UAnimSequence* Clip, float Time, float BlendSeconds, bool bUpperOnly = false, float RootZ = 0.f)
+	// bCut: a new clip over an old action cuts quicker (half-way out at once); off when the change is faded otherwise
+	// (BlendFromPose: the QB's clips).
+	void SetAction(UAnimSequence* Clip, float Time, float BlendSeconds, bool bUpperOnly = false, float RootZ = 0.f, bool bCut = true)
 	{
+		bActionCut = bCut;
 		ActionClip = Clip;
 		ActionTime = Time;
 		ActionBlend = BlendSeconds;
@@ -148,7 +151,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> IdleClip = nullptr;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> ActionClip = nullptr;
 	float ActionTime = 0.f, ActionBlend = 0.15f, ActionRootZ = 0.f;
-	bool bActionUpper = false;
+	bool bActionUpper = false, bActionCut = true;
 	float Rate = 1.f;
 	bool bFeetOn = true;
 	bool bResetFeet = false;

@@ -310,3 +310,147 @@ full speed, then at a third of the speed. The tackler engages, drives, and the t
 - **The get-up fix** was checked in the code and builds, but it's hard to see at the game camera's distance (the drill
   restarts before he gets up).
 - **Your controller:** nothing has been played with a controller.
+
+## After the whistle (2026-11-26, built, not committed)
+**Rob:** "can we have players move for a second or two after the tackle? currently everyone stops at once and it is
+jarring." **Why it stopped:** the sim stops stepping when the play is dead, so every man froze mid-stride.
+
+**Now** (`FootballCoast.h`, picture only; the next snap still places everyone where the sim says):
+- Every man still on his feet carries on the way he was going and pulls up: quickly at first, then jogging to a stop.
+  The pull-up lasts his speed / 6 m/s² seconds (a sprinter at 9 m/s: 1.5 s, about 4.5 m), at most 1.8 s.
+- As he slows he turns to face the ball.
+- Men on the ground, in a pair's clip, or holding the carrier stay put; two men locked in a block drift together;
+  men don't walk through each other (kept 65 cm apart).
+- A carrier still on his feet (a touchdown, out of bounds) keeps the ball in his hand as he pulls up.
+- The running animation gets the pull-up as its path, so it plays slowing strides and a stop.
+- After kicks too. Full games only (the pass and tackling modes restart the rep).
+
+**Counted** (AI game, seed 7): at the whistle 10 to 20 of the 22 men were still moving; the furthest pulled up
+3 to 5 m.
+
+**Video:** `docs/media/animation/after_whistle.mp4`: the end of a run and of a kickoff return, each before (everyone
+frozen) and after (pulling up).
+
+## QB drops and the throw (2026-11-27, built, not committed)
+**Rob's call:** "Claude keys them" (no mocap, no bought pack). Research first (real drops and throws, sources in the
+reply to Rob): under centre the QB opens his hips and crosses over (3, 5, 7 steps), from the gun 1 or 3 steps; the
+throw goes stride, hips, shoulders, arm, with about 0.2 s from the front foot landing to the ball leaving his hand.
+
+**The clips** (`art/qb/make_qb_anims.py`, Blender, headless; keyed by numbers on the UE5 mannequin's skeleton, not by
+hand in the Blender UI):
+- **Six drops:** under centre 3 / 5 / 7 steps, from the gun 1 / 3 / 5, each as deep as the sim's drop for it
+  (4.2 / 5.56 / 7.69 m; 0.9 / 2.26 / 4.39 m: where the AI QB now stops, rulebook 12 "Stopping on the spot"). He opens to his right, the right foot leads, the left crosses over in front
+  of it, the last right step plants deep and brakes, the left gathers. The ball stays high at his right chest in both
+  hands; his head looks downfield.
+- **The throw** (0.95 s): from the set, sideways on, ball by the ear; the front foot strides at the target, the hips
+  then the shoulders come round, the arm goes back and whips through; release at 0.30 s (hand 1.81 m up); then the
+  follow-through across his body, the back foot swinging through.
+- **The shuffle** (0.6 s loop, 2026-11-28): set, the ball up, two short steps back (0.45 m a loop): the front foot
+  gathers back toward the back foot, then the back foot steps back to rebuild his base. Starts and ends in the set.
+  Played backwards it's stepping up.
+- **How they're built:** a few curves per frame (pelvis, chest, where the head looks, where each foot and wrist goes),
+  two-bone IK for the legs and arms. Every clip is in place (the sim moves the body).
+- **Preview:** `--preview DIR` draws each clip on a stick figure (side view and from above) into one mp4.
+- **In Unreal:** `Scripts/import_qb_anims.py` imports `art/qb/fbx/QB_*.fbx` into `Content/Animation/QB` (headless).
+  The skeleton came from `Scripts/export_mannequin.py` (the idle clip; exporting the mesh itself crashes the exporter).
+- The script also writes `Source/Football/FootballQbClips.h`: each drop's distance back by clip time.
+
+**How the game plays them** (`FootballQbAnim.h`, picture only):
+- **The drop:** from the snap, the clip for this snap's drop, at the clip time where the clip has gone as far back as the
+  sim has taken him. However the sim paces his drop, his planted feet stay planted. Once he's as deep as it goes, the
+  plant and the gather play at their own pace, and the gather ends exactly in the set (every drop's last frame is the
+  throw's first: the feet land on its stance, the ball comes up to the ear).
+- **Set:** the throw's first frame: sideways on, the ball up. While the sim eases him back (the rush pushing the
+  pocket: up to 2.5 m past the drop, under 4.5 m/s, under 1 m/s sideways) or hitches him up to his next read (up to
+  1.5 m, 2 m/s), he steps in it: the shuffle, played by how far he's moved (a step every 0.22 m, backwards when he steps
+  up), so his feet don't slide. Carried more than 0.15 m past the drop's depth before its plant ends, he goes from the
+  plant into the shuffle. Stopped with a foot in the air, he finishes the step. Later in the play, standing again
+  (under 0.8 m/s), he's set again.
+- **Sliding on ice** (fixed 2026-11-28, Rob: "when the QB stops his drop he still slides backwards like on ice"): the
+  sim's QB ran past his drop spot by 0.5-1.2 m at 3-4 m/s, while the clip stood still in its plant and set. The sim
+  now brakes him into his spot (rulebook 12 "Stopping on the spot": the same depth he used to end up at, so the game
+  plays the same: numbers there), the drops are keyed to those depths, and any later drift is stepped (the shuffle).
+- **The end of the throw** (fixed 2026-11-28, Rob: "at the very end of his throwing animation he snaps back to a
+  completely different position"): when the clip ended, his drawn body's turn (squared to downfield) jumped back to
+  the sim's facing (often back toward his own goal, the way he last moved) in one frame. Now the follow-through fades
+  into his stance over 0.3 s, and he stays squared where the throw left him while he stands (until he moves off over
+  1.5 m/s, then he turns to his run over a few tenths). Any change between his clips (drop, shuffle, throw), or a jump
+  in one, fades from the pose he's in over 0.12 s or more: no pops.
+- **Married drop and throw** (fixed 2026-11-28, Rob: "the throw animation and sideways stance of the drop back are not
+  married"): two causes. The drop's gather ended in a different pose from the throw's start (the ball at the chest,
+  shoulders turned less, the feet elsewhere); and when the sim took him past the clip's depth (most deep drops) the
+  running animation took over, so he stood up facing his run, then spun into the throw. Now drop, set and throw run
+  as one motion. A throw from the drop or the set is always the full body; from the waist up only when he's running.
+- **The throw:** from the sim's decision; paced so the clip's release lands on the tick the sim lets the ball go (0.25 s
+  at 75 release speed), then the follow-through. On the move (over 1.5 m/s) from the waist up only. The drawn body turns
+  to where his eyes went (the sim turns them to the receiver as he starts the motion): set, up to 110 degrees from
+  downfield; on the move, up to 70 from the way he's running.
+- **Which way he faces** (fixed 2026-11-28, Rob: "facing left from behind instead of right"): the clips are keyed
+  facing downfield, but the sim turns a player's body the way he moves, so on a drop it turns him back toward his own
+  goal, and the clip was spun round with it (he opened to his left). The drop, the set and a set throw are now drawn
+  from downfield whatever way the sim has him facing; a throw on the move still turns from his run.
+- **Legs passing through each other** (fixed 2026-11-28, Rob: "on the drop back the legs phase through each other"):
+  measured with each leg as capsules (thigh 8 cm, shin 6, foot 5 radius), every drop had the legs inside each other
+  for 10-44 frames, the thighs up to 15 cm deep. Three causes, three fixes in `art/qb/make_qb_anims.py`:
+  - the hips were only turned 60-75 degrees, so with the feet 90 cm apart along the drop line the crossed foot sat
+    behind the planted one in his own frame: the hips now run side on (90; the 1-step gun drop 75);
+  - real crossover drops swivel the hips into each crossover: the hips turn up to 20 degrees more while the left foot
+    is crossed past the right (smoothly, by how far it's crossed), the shoulders a third of that (first 60: Rob, "too
+    much hip turn, make it more subtle");
+  - a swinging foot went in a straight line through the planted leg: it now bows round it (at least 0.36 m in front
+    of it or behind it as it passes), and the swinging knee turns out round the hip-ankle line when the legs would
+    still touch (up to 70 degrees; the planted knee up to 25 only if that isn't enough).
+  Now: 8-25 frames a drop touch, at most 5.5-7.8 cm, all at the top of the thighs (shins and feet clear); the total
+  overlap across the drops went from about 850 cm-frames to 280 (36 with the 60-degree swivel Rob found too much). The script prints this check for every clip.
+- **Steps too big** (fixed 2026-11-28, Rob: "the steps back are all too big, forcing this big elongated motion"): the
+  steps were set by time, so the middle steps of a drop came 1.3-2.1 m apart (the 3-step from under centre: each foot
+  moving 3-3.6 m a step, a lunge). The steps are now laid out by distance, evenly spaced and at most 0.9 m apart
+  (`QB_STEP` / `STEP_MAX` in the script), so a drop that has to go deep takes more, quicker steps instead of longer
+  ones: under centre 5 / 7 / 9 steps to the set (0.83-0.88 m apart), the gun 1 / 3 / 7 (0.66-0.83 m). The depths and
+  the set times are the sim's, unchanged; the game still plays the drop by how far the sim has taken him, so his feet
+  stay planted. The feet also land a little wider apart (the crossed foot 4 cm past the other, was 12): with quicker
+  steps that keeps the thighs from pressing harder. Legs now: 5-21 frames a drop touch, at most 4.9-5.4 cm on the 5-
+  and 7-step and the 3-step gun, 8.5 on the 5-step gun and 10 cm on one frame of the 3-step's first crossover (all
+  tops of the thighs, shins and feet clear).
+- **The ball:** it leaves the drawn hand and eases onto the sim's flight over 0.15 s (the sim lets it go from his
+  body's centre).
+- **Not used:** runs, play-action and bootlegs (the fake isn't keyed), screens and the bubble (their own timing), and
+  once he leaves the drop (sideways or back up: a scramble, a slide in the pocket). The running animation plays then.
+
+**The sim changes:** read only, `PassPlay::release_ticks()` (ticks until the ball comes out) and
+`PassPlay::under_center()`; and one that changes play, the AI QB braking into his drop spot (rulebook 12 "Stopping on
+the spot", with a test).
+
+**New viewer options** (pass mode, `-FootballMode=pass -FootballEleven`): `-FootballUnderCenter` (passes from under
+centre) and `-FootballQbCam=1` (a long lens on the QB from the side) / `=2` (from behind him). The log line
+"Football QB:" (with `-LogCmds="LogTemp Verbose"`) says which drop played, when he set or left it, and each throw.
+
+**Seen in the game** (AI only, pass mode):
+- Under centre, Four verticals (7-step): the crossover drop, then he backs away past the clip's depth (the sim takes
+  him to about 10 yards on that play, with the line driven back) and the running animation takes over; set sideways
+  on with the ball up; the throw (ball out 14 ticks after the decision): arm back, the ball high over his head,
+  release, follow-through.
+- Shotgun (1-step): the quick drop and the throw from behind him.
+
+**Videos:**
+- `docs/media/animation/qb_drop_throw.mp4` (re-filmed 2026-11-28 after the legs fix, subtle hip turn, shorter steps): the under-centre play from
+  behind, then from the side, then the shotgun play from behind; each drop again at a third of the speed.
+- `docs/media/animation/qb_clips_preview.mp4`: all seven clips on a stick figure (side view and from above).
+
+**Not right yet / not checked:**
+- **Your controller:** nothing has been played with a controller. With you as QB the drop still plays by distance;
+  the throw is the same.
+- **Keyed by numbers, not captured:** it moves like a QB in outline, but stiffer than real motion; the hands don't
+  grip the ball (the fingers keep the idle's pose).
+- **The shuffle on film:** in the filmed plays he stops on his spot and throws, so the shuffle hardly shows; it plays
+  when the rush pushes the pocket or on his hitch-ups. Sideways drift (under 1 m/s) isn't stepped. Deeper than 2.5 m
+  past the drop, or faster, he runs (the running animation).
+- **Step count:** the drops now take more steps than their names (a "3-step" under centre is 5 quick steps) because
+  the sim's depths are deep for its set times (the 3-step goes 4.2 m in under 0.8 s). Shallower or slower drops in the
+  sim would let the count match the name; that changes play, so it's your call.
+- **Play-action, bootlegs, screens:** no clip yet (the running animation, as before).
+- **The hip swivel:** cut to a third (at most about 18 degrees a step) for a subtler look; the cost is the tops of the
+  thighs pressing into each other on the crossovers (see Steps too big for the numbers). If that shows, the swivel is one number
+  (`SWIVEL` in the script).
+- **Changing between clips** (drop to set to throw): the poses meet where the clips are made to, and elsewhere fade
+  from the pose he's in.

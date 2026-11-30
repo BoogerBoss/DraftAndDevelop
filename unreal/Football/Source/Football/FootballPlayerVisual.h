@@ -109,6 +109,18 @@ public:
 	float PairVictimYaw() const { return LineUpVictimYaw; }
 	bool bEarlyPairDropped = false;
 	float GripYaw(int32 By) const { return By == GripBy ? GripFacing : float(GetActorRotation().Yaw); }
+	// The QB's drop and throw (hand keyed, art/qb/make_qb_anims.py; FFootballQbAnim drives them): clip Which (QbClipThrow
+	// the throw, else a drop in QbDrops' order) at Time, sent by the director every frame it should show; a frame without
+	// it, it blends out. bUpper: from the spine up (he's moving). Turn: degrees the drawn body turns from the sim's
+	// facing (the throw squares him to the target; presentation only). A change of clip, or a jump in one, fades from the
+	// pose he's in (no pop); once no clip is sent the turn eases back to his facing.
+	static constexpr int32 QbClipThrow = 6;
+	static constexpr int32 QbClipShuffle = 7;
+	void ShowQb(int32 Which, float Time, bool bUpper, float Turn, float Blend = 0.15f);
+	// No clip, but the drawn body kept turned Turn degrees from his facing this frame (eased to it): he's stood still after
+	// the throw, still squared to where it went, while the sim's facing is still the way he last moved.
+	void HoldQbTurn(float Turn) { QbTurnHold = Turn; bQbTurnHeld = true; }
+	bool InQbClip() const { return Act.Kind == EAction::Qb; }
 	bool IsRagdolled() const { return bRagdoll; }
 	// Free to play a pair half now (not on the ground, not getting up, not already in one).
 	bool CanPair() const;
@@ -124,14 +136,14 @@ private:
 	void EndRagdoll();
 	void PlayLocomotion(const FFootballBodyPose& Pose);
 	// Step 3's actions (docs/handoffs/animation-review.md): a clip over the locomotion on a timeline kept here.
-	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair };
+	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair, Qb };
 	struct FAction
 	{
 		EAction Kind = EAction::None;
 		TObjectPtr<UAnimSequence> Clip = nullptr;
 		float T = 0.f, End = 0.f, Rate = 1.f, Blend = 0.15f, RootZ = 0.f;
 		bool bUpper = false;
-		bool bFed = false;            // the hurdle: ShowMove kept it going this frame
+		bool bFed = false;            // the hurdle: ShowMove kept it going this frame (the QB's clips: ShowQb)
 		FVector Push = FVector::ZeroVector; // a fall: the ragdoll's push when the clip runs out
 		// A get-up: the mesh placed on the ragdoll's spot and heading, eased back under the body as he rises.
 		FVector MeshFrom = FVector::ZeroVector;
@@ -180,6 +192,12 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceUp;
 	UPROPERTY() TObjectPtr<UAnimSequence> HurdleClip[2]; // off the left foot, the right
 	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
+	// The QB's clips (Content/Animation/QB): the drops in QbDrops' order, the throw, the set's shuffle.
+	UPROPERTY() TObjectPtr<UAnimSequence> QbClips[QbClipShuffle + 1];
+	float QbTurn = 0.f, QbTurnHold = 0.f, QbTurnFix = 0.f; // degrees the drawn body is turned from his facing now; held
+	                                                        // (HoldQbTurn); still to ease out (ShowQb)
+	bool bQbTurnHeld = false;
+	void FadeFromPoseNow(float Seconds);  // the anim instance fades from the pose drawn now (bone space)
 	FAction Act;
 	bool bJustFell = false;
 	uint8 JustFellRole = 0;

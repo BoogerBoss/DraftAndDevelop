@@ -1,6 +1,7 @@
 #include "FootballPlayerVisual.h"
 
 #include "FootballAnimInstance.h"
+#include "FootballQbClips.h"
 
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -126,6 +127,13 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	HurdleClip[0] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot"));
 	HurdleClip[1] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Rfoot"));
 	SlideClip = LoadClip(TEXT("M_Neutral_Slide_FootOut_Into_Lfoot"));
+	// The QB's drops and throw (art/qb/make_qb_anims.py, imported by Scripts/import_qb_anims.py).
+	for (int32 i = 0; i <= QbClipShuffle; ++i)
+	{
+		const FString Name = i < QbClipThrow ? FString(QbDrops[i].Name) : FString(i == QbClipThrow ? TEXT("QB_Throw") : TEXT("QB_Shuffle"));
+		ConstructorHelpers::FObjectFinder<UAnimSequence> F(*FString::Printf(TEXT("/Game/Animation/QB/%s.%s"), *Name, *Name));
+		QbClips[i] = F.Succeeded() ? F.Object : nullptr;
+	}
 }
 
 void AFootballPlayerVisual::BeginPlay()
@@ -223,12 +231,23 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	{
 		StopAction(0.f);
 		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+		QbTurn = QbTurnFix = 0.f;
 	}
 	// The ball tucked at his chest through a hurdle, eased in and out (GetHandLocation).
 	BallTuck = FMath::Clamp(BallTuck + (Act.Kind == EAction::Hurdle ? 1.f : -1.f) * DeltaSeconds * 6.f, 0.f, 1.f);
-	// The hurdle lasts while ShowMove feeds it.
+	// The hurdle lasts while ShowMove feeds it, the QB's clips while ShowQb does.
 	if (Act.Kind == EAction::Hurdle && !Act.bFed) StopAction(0.15f);
+	if (Act.Kind == EAction::Qb && !Act.bFed) StopAction(0.3f);
 	Act.bFed = false;
+	// Out of the QB's clips his drawn body turns back to his facing (or to a held turn) over a few tenths, not in a frame.
+	if (Act.Kind == EAction::None && (QbTurn != 0.f || bQbTurnHeld))
+	{
+		const float Goal = bQbTurnHeld ? QbTurnHold : 0.f;
+		QbTurn += FRotator::NormalizeAxis(Goal - QbTurn) * FMath::Min(1.f, DeltaSeconds * 7.f);
+		if (!bQbTurnHeld && FMath::Abs(QbTurn) < 0.5f) QbTurn = 0.f;
+		Mesh->SetRelativeRotation(FRotator(0.f, -90.f + QbTurn, 0.f));
+	}
+	bQbTurnHeld = false;
 
 	// Step 3: the slide (the play is over; he gives himself up feet first and stays down).
 	if (bActions && Pose.bSlid && Pose.Role == 1 && Pose.Posture != PostureFallen && !bRagdoll && SlideClip)
@@ -337,6 +356,8 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 
 void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float From, float To, float Rate, float Blend, bool bUpper, float RootZ)
 {
+	if (Act.Kind == EAction::Qb && Kind != EAction::Qb) Mesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f)); // the throw's turn
+	if (Kind != EAction::Qb) QbTurn = 0.f;
 	Act = FAction();
 	Act.Kind = Clip ? Kind : EAction::None;
 	Act.Clip = Clip;
@@ -346,8 +367,47 @@ void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float
 	Act.Blend = Blend;
 	Act.bUpper = bUpper;
 	Act.RootZ = RootZ;
-	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair")};
+	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair"), TEXT("qb")};
 	UE_LOG(LogTemp, Verbose, TEXT("Football action: frame %llu %s %s %s"), uint64(GFrameCounter), *GetName(), Names[uint8(Act.Kind)], Clip ? *Clip->GetName() : TEXT("-"));
+}
+
+void AFootballPlayerVisual::ShowQb(int32 Which, float Time, bool bUpper, float Turn, float Blend)
+{
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (!A || OldLook() || bRagdoll || Which < 0 || Which > QbClipShuffle || !QbClips[Which]) return;
+	// A fall, a pair, a get-up... wins (a shove from the waist up gives way).
+	if (Act.Kind != EAction::None && Act.Kind != EAction::Qb && Act.Kind != EAction::Shove) return;
+	const bool bWasQb = Act.Kind == EAction::Qb;
+	if (!bWasQb || Act.Clip != QbClips[Which] || Act.bUpper != bUpper)
+	{
+		// From one QB clip to the next (drop -> set -> shuffle -> throw...): the poses meet where the clips are made to,
+		// elsewhere the drawn pose fades into the new clip, never a cut.
+		if (bWasQb) FadeFromPoseNow(FMath::Max(Blend, 0.12f));
+		StartAction(EAction::Qb, QbClips[Which], Time, Time, 1.f, Blend, bUpper);
+	}
+	else
+	{
+		// A jump in the clip (the shuffle loops: round its end is no jump).
+		float Jump = FMath::Abs(Time - Act.T);
+		if (Which == QbClipShuffle) Jump = FMath::Min(Jump, QbShuffleLength - Jump);
+		if (Jump > 0.1f) FadeFromPoseNow(FMath::Max(Blend, 0.12f));
+	}
+	Act.T = Act.End = Time;
+	Act.bFed = true;
+	A->SetAction(Act.Clip, Time, Act.Blend, bUpper, 0.f, !bWasQb);
+	// In a clip the drawn body follows Turn; into one while still coming round from the last, the difference eases out.
+	if (!bWasQb) QbTurnFix = FRotator::NormalizeAxis(QbTurn - Turn);
+	QbTurnFix *= 1.f - FMath::Min(1.f, GetWorld()->GetDeltaSeconds() * 7.f);
+	QbTurn = Turn + QbTurnFix;
+	Mesh->SetRelativeRotation(FRotator(0.f, -90.f + QbTurn, 0.f));
+}
+
+void AFootballPlayerVisual::FadeFromPoseNow(float Seconds)
+{
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (!A) return;
+	const TArray<FTransform> Now = Mesh->GetBoneSpaceTransforms();
+	if (!Now.IsEmpty()) A->BlendFromPose(Now, Seconds);
 }
 
 bool AFootballPlayerVisual::TickAction(float DeltaSeconds)

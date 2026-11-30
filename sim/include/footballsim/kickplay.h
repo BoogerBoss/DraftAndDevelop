@@ -7,6 +7,7 @@
 
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
+#include "footballsim/events.h"
 #include "footballsim/hash.h"
 #include "footballsim/owned.h"
 #include "footballsim/passplay.h"
@@ -98,6 +99,8 @@ public:
     KickReport run();
     bool over() const { return over_; }
     const KickReport& report() const { return report_; }
+    // The play's moments so far, in order (#110 layer A; events.h). Empty in fast mode.
+    const std::vector<PlayEvent>& events() const { return events_; }
     const World& world() const { return w_; }
     const Ball& ball() const { return ball_; }
     BodyId returner() const { return returner_; }
@@ -110,6 +113,8 @@ public:
     std::uint64_t hash() const;
 
 private:
+    void advance(); // one step of the play (step() = advance + log_events)
+    void log_events();
     void kick();
     void finish(KickResult r, Scalar spot);
     void returner_ai(std::vector<BodyInput>& frame);
@@ -140,6 +145,10 @@ private:
     Scalar misjudge_ = 0;     // the returner's misjudging of the coverage on this punt, s (#89 T3-31)
     bool kicked_ = false, released_ = false, landed_ = false, fielded_ = false, fair_catch_ = false, let_go_ = false;
     bool over_ = false;
+    // #110 play events and what log_events has already seen.
+    std::vector<PlayEvent> events_;
+    bool seen_kick_ = false, seen_fielded_ = false, seen_over_ = false;
+    ContactWatch seen_contact_;
 };
 
 // A field goal or extra point, kicked live: the ball's flight from the hold (7 yd behind the line)

@@ -658,6 +658,7 @@ struct RosterPolicy {
 };
 RosterPolicy load_roster_policy(const DataDir& dir);
 
+struct TradeProposal; // trades.h
 // #81 A3 (fa_pool.h): a shortlist; the defaults are free_agents, prospects and emergency, plus lists you make (custom)
 struct Shortlist {
     struct Entry {
@@ -1003,6 +1004,7 @@ public:
     std::vector<PowerWeek> powerRankings; // AV8
     Json reasonData;                      // AV8: data/ai/reasons.json
     Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h)
+    std::map<std::string, int> boothSaid; // #110 C8: the commentary booth's season memory, "player|topic" -> the season it was said
     std::map<std::string, int> lastMajorDay;
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
@@ -1038,8 +1040,21 @@ public:
     // Called when a team is awarded a claim (or must make room) at the roster limit: frees one spot for
     // `incoming` and returns true, or false to pass. Set by the roster AI.
     std::function<bool(World&, const std::string& team, const Player& incoming)> makeRoom;
-    // The sim bridge (sim_bridge.h; empty = the placeholder results): an outside engine plays the league's games.
+    // ui-prototype hooks (empty = the plain AI league): an outside engine plays the league's games instead of the
+    // placeholder results (the sim bridge, sim_bridge.h), and a gate sees every trade before it executes (a game
+    // session holds offers to the user's team for him; false = not executed).
     std::function<std::vector<ScoreLine>(World&, const std::vector<GameRequest>&)> gameEngine;
+    std::function<bool(World&, const TradeProposal&)> tradeGate;
+    // ui-prototype: the same gate for a three-team deal (checked once, before its legs run; false = not executed)
+    std::function<bool(World&, const ThreeTeamDeal&)> threeTeamGate;
+    // ui-prototype: a human's game plan over the staff's, once every team's plan and dials are set for the week
+    std::function<void(World&, int week)> planHook;
+    // ui-prototype: the live draft - asked before each pick run_draft_rounds would make; true stops the run there
+    // (the rest of the range waits for the next call, or the day's own run)
+    std::function<bool(World&, const DraftPick&)> draftStop;
+    // ui-prototype: free-agent bidding - true = `team`'s own staff don't make or raise its offer to this player (the
+    // human has taken that bid over). Only that team: other teams still bid.
+    std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

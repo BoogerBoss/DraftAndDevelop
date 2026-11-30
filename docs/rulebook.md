@@ -26,7 +26,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing.
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence.
 
 ---
 
@@ -1037,8 +1037,9 @@ The read engine's steps per concept are in section 14.
     min) 80%; last 2 min of a half, not leading, 75% (2nd quarter) / 90% (4th); leading by 1-8 in
     the last 5 min (four-minute offense) 30%; leading by 9+ in the 4th 35%. Second half: leading by
     17+ -10 points, trailing by 17+ +12 points.
-  - **Head coach aggression** (`Team::hc`, 0-100, 50 = league average): +5 points of pass rate on
-    early downs at 100, -5 at 0.
+  - **The play-caller's run <-> pass tendency** (#95, section 28; replaced the head coach's aggression
+    here 2026-11-26): in neutral situations only (1st and 2nd down with none of the score-and-clock
+    lines above), +8 points of pass rate at 20 (pass first), -8 at 1 (run first), none at 10.
   - **Concepts by distance** (#34 step 2b; T): 3 or less to go: slant-flat x2, curl-flat, mesh,
     smash x2. 7 or more: four verticals, smash x2, dagger, mesh, curl-flat, outs x2. Otherwise
     slant-flat x2, smash x2, dagger, curl-flat, mesh, outs x2 (four verticals only on long
@@ -1174,6 +1175,23 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   at 0.9 s. (Pass timing step 4, 2026-11-23: the sets moved toward the coaching timings - release
   1.2-1.6 / 1.8-2.5 / 2.6-3.0 s, `reports/NFL pass play timing.md`; they were 0.65 / 0.95 / 1.35. T: deep
   sets of 1.9 s (2.25 under centre) took the average throw to 9.6 yd past the line, NFL 7.5-8.)
+  - **Stopping on the spot** (2026-11-28, from the QB's drawn drop): the AI QB runs his drop at
+    full speed until his legs must brake to stop on the spot (90% of his drive force: from 4.5 m/s
+    about 1.7 m out), then eases in, as a real drop plants at its depth (within 2 cm in the test).
+    Only the first arrival; his later moves in the pocket (slides, hitches, the roll) steer as
+    before. Before, he slowed only in the last metre and ran past his depth (0.47 m on rhythm drops,
+    1.22 m on deep ones, still moving 3-4 m/s) and came back up. The spot he stops on is where that
+    overrun used to take him (`drop_carry`: quick +0, rhythm +0.5, deep +1.3 yd - sets at 6 /
+    7.5 / 9.8 yd; the deepest pocket target goes 9 -> 10 yd), so the rush meets the pocket it was
+    tuned on. T (1000 games, before -> after): points 22.6 -> 22.5, pass att 36.0 -> 36.0, sacks
+    2.14 -> 2.04 a team-game (5.7% of dropbacks, was 6.0), scrambles 4.0 -> 4.1%, pressure 25.2 ->
+    21.4% (he no longer walks back up toward the rushers). Stopping at the bare 6 / 7 / 8.5 yd
+    took sacks to 1.93 and scrambles to 2.7%. Tried and dropped: planting at the deep spot and then
+    hitching up to the bare depth before his first read (the old overrun's walk back up) - the even and
+    wide 9 sack rates came out the same (5720 dropbacks each: 3.4% / 6.35% against braking only's 3.5% /
+    6.6%), but the average QB's throws dropped (completion 65.6 -> 62.0%, throwaways 4.1 -> 5.9% in the QB
+    realism test). With the braking the wide 9 sacks x1.87 the even front's rate (x1.58 before: the even
+    front's sacks fell 3.8 -> 3.5%, the wide 9's 6.0 -> 6.6%).
   - **The hitch** (pass timing step 4): on a rhythm or deep drop behind a line his first read
     starts 0.25 s after the set (`kHitch`): the ball comes out off the hitch, not as the back foot
     lands. The set itself (and what counts from it: checkdown, throwaway) is unchanged. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
@@ -1441,7 +1459,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     accuracy. The same rule applies to a human QB in Unreal. Today 42% of throws come out on the move
     (8% at 0.5-1 m/s, 17% at 1-2, 6% at 2-3, 10% at 3-5: quick throws off the drop and escapes). A 99
     completes 74.9% of his moving throws, a 40 72.5% (every play, Cover 1/2/3, fire zone): as with throw
-    under pressure, placement seldom decides the catch.
+    under pressure, placement seldom decides the catch. Since the QB brakes into his drop spot (12,
+    "Stopping on the spot") fewer throws come out of a drop still moving fast: 74.7% / 74.0% (about +1
+    point in a sample four times the size, +1.7 before). Where it does show: thrown above 2 m/s, a 40
+    puts the ball 0.43 m off the spot he meant on average, a 99 0.31 m (the test checks this).
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
 - **Arm:** ball speed 16 + 10 x arm m/s.
 
@@ -1492,6 +1513,21 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
+- **Blockers don't catch it, and it's his who it was thrown to** (Rob 2026-11-29): an eligible who is blocking (kept
+  in, picking up a blitzer, stalking on a screen) never gets a try, and a teammate it wasn't thrown to only gets one
+  after everyone else within reach (in practice: when the man it was thrown to isn't there). Before, the nearest
+  went first: the back caught about 20% of bubbles thrown to the slot, and a teammate's failed try ended the play.
+  Measured (300 games, `--game 300`): 66.0% -> 66.1% complete, 6.95 -> 7.19 yards an attempt, interceptions 0.86 ->
+  0.88 a team-game; `--qbstats 400`: target shares outside WR 37.7%, slot 16.9%, tight end 19.4%, back 20.6%
+  (completions by someone it wasn't thrown to remain when the ball misses its man and lands by a teammate).
+- **Who gets the credit** (Rob 2026-11-29, official scoring): a completion is the catcher's - his catch, his yards,
+  his target - even when the ball was thrown to someone else (any eligible within reach can catch it, nearest first).
+  The receiver it was thrown to is kept as the play's *intended* receiver; an incompletion or interception stays
+  his target. The coverage on a catcher who wasn't the intended man is the defender nearest him at the catch. (It
+  used to credit the man it was thrown to.) Measured (`--qbstats 400`): about 15% of catches are made by someone
+  other than the man it was thrown to, mostly the back: target shares outside WR 40.2% -> 37.5%, slot 17.3% ->
+  15.0%, tight end 19.8% -> 19.3%, back 17.0% -> 22.9% (his catch rate 76.7% -> 82.7%, 4.0 -> 2.9 yards a
+  target); passing unchanged (63.4% complete, 7.10 yards an attempt).
 - **Breakups and interceptions apart** (#89 C): a defender's ball skills below are two ratings -
   every pick chance reads **interceptions**, every knockdown and the contest at the catch point read
   **pass breakups**. Until sent, both play as ball skills. Measured (every play, Cover 1 / 2 / 3 / 4):
@@ -2214,7 +2250,8 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
 Data in `Rules` (game.h); decisions in game.cpp. T.
 - **Head coach** (`Team::hc`, 0-100, 50 = league average; R: 08 12.6): *aggression* shifts
-  preferences (4th downs, 2-point tries, pass rate); *game management* shifts accuracy. The league
+  preferences (4th downs, 2-point tries; the pass rate moved to the play-caller's run <-> pass tendency,
+  section 28); *game management* shifts accuracy. The league
   tables below already include an average coach's mistakes, so only a rating below 50 adds errors:
   chance 0.25 x (1 - GM)^1.5 - 0.088 (about 9% at 0, none at 50+). An error picks the conventional
   option (kick instead of going for it; the wrong side of the 2-point chart).
@@ -2254,6 +2291,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   (NFL ~10%, ~48%).
 - **Clock:** 38 s between snaps normally (with the play itself, about 41 s per running-clock
   snap; about 64 scrimmage snaps per team, NFL 60-66), 14 in a hurry-up, 39 when burning clock.
+  Hurry-up: the 4th quarter's last 5 min not ahead, the 2nd quarter's last 2; burning clock: the 4th
+  quarter's last 5 min ahead; otherwise the play-caller's tempo (section 28) picks the pace.
   - Out of bounds stops it only in the last 2 min of the 2nd and the last 5 min of the 4th.
   - Two-minute warning, three timeouts per half, a 10-minute overtime (two timeouts each; both teams get the ball,
     then the next score wins; still tied at its end, a tie).
@@ -2817,7 +2856,7 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   stamina - which it plays as until sent; stamina stays the cost of a play and the capacity). Measured:
   a line at recovery 40 bottoms out at 87 energy in a game, at 99 at 90:
   - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
-    minutes, not ahead; or the 2nd quarter's last 2);
+    minutes, not ahead; or the 2nd quarter's last 2; or the play-caller's tempo, section 28);
   - off the field (every play, the opponent's too): +5; a kick is a play with everyone off (the kick
     units themselves aren't tracked yet);
   - a timeout or the two-minute warning +4; the end of the 1st and 3rd quarter (and before overtime) +6;
@@ -2976,6 +3015,24 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
   holding and DPI) x (1 - 0.10 x edge), the edge from 0.6 x the head coach's influence + 0.4 x that
   side's position coach's. (T: 3.4 penalties a team a game with every influence at 100, 4.0 at 0; at
   0.15 it was 3.1 and 4.3 - more than "slightly".) Loafing and freelancing are played since #89 I (section 36) from odds management sends; until it does, influence touches only penalties.
+- **Coach tendencies** (#95, Part S, 2026-11-26; `CoachTendencies tend` on `hc`, `oc`, `dc`; 1..20 as
+  management keeps them, 10 = neither end and exactly as before). What a coach chooses, never how well.
+  The side's play-caller's count (the head coach's when he takes the side). Placeholders until tuned.
+  - **Aggression:** the head coach's `aggression` (0..100) is his aggression tendency through
+    `tendency_100` (1 -> 0, 10 -> 50, 20 -> 100): 4th downs, 2-point tries, fakes (section 19). It no
+    longer moves the pass rate.
+  - **Run <-> pass** (`pass_first`, 1 run first, 20 pass first). Calling the offence: in neutral
+    situations (1st and 2nd down, no score-and-clock override, section 13) the pass rate moves
+    0.08 x (t - 10) / 10 above 10 and / 9 below: up to 8 points either way. Calling the defence: built
+    to stop the run (1) weighs the run threat 0.6 higher (the box safety comes down more: single-high
+    calls x(1 + 0.8 k), two-high x(1 - 0.5 k), Sky over Cloud), built to stop the pass (20) 0.6 lower.
+  - **Tempo** (1 huddle and use the clock, 20 hurry-up). Calling the offence, outside the late-game paces
+    (section 19: the two-minute drill and protecting a lead still decide), each snap's pace: above 10 the
+    hurry-up (14 s, less energy back) on 0.4 x (t - 10) / 10 of snaps, below 10 burning the clock (39 s)
+    on 0.4 x (10 - t) / 9. One roll a play on its own random stream, so a tempo of 10 rolls nothing.
+  - **Patience** and **trick plays** are accepted and read nothing yet (in-game plan changes with #97;
+    gadgets with #47). **Coaching style** is management's (practice, fit, team talks).
+  - Measured: (T; `tune --coachsoak 400`, `docs/tuning-coachtendencies.txt`: 400 games with each team's run <-> pass, tempo, aggression and defensive lean rolled about 1 in 6 at each end, against the same seeds all at 10) - neutral run share 50% / 44% / 38% for run-first (1-5) / middle / pass-first (16-20) callers; hurry-up share of snaps 15% / 19% / 35% and burning the clock 25% / 7% / 4% by tempo; 4th-down go rate 16% / 21% / 23% by aggression; the box 5.58 / 5.53 / 5.49 by the defensive lean. League neutral run share and 4th-down go rate unchanged (43.7% -> 43.6%, 20.0% -> 20.2%), but snaps +2.6 and points +1.0 a team a game: the hurry-up end saves 24 s a snap, the burn end costs 1 s (39 against 38), so a spread league plays faster than an all-10 one. Rob accepted that (2026-11-26): real hurry-up teams run more snaps and score more. All at 10: 200 AI games identical to before.
 - **Shared duties** (management): up to three coaches on a duty; the sim gets their average.
 - **Measured** (T; 400 games, the home team's whole staff - play calling, game management, plans,
   situational, influence - at one value, the away team's at 50): staff 100: home wins 55.8%, margin
@@ -3646,3 +3703,74 @@ default, and until management sends them) nothing changes. Rolled once before th
     at the top for the play). Deep defenders don't freelance (that would be a different call). Every underneath
     zone defender freelancing every play (Cover 2/3/4): 8.4 -> 10.2 yards an attempt against them.
   - **On a run**, a defender with a gap fit shoots the next gap over (either way) - boom or bust.
+
+## 37. What the sim records (#110: play events and the play's description)
+
+Not a rule: nothing here changes a play. Each play records what happened, for the commentary, the debug view and
+analytics (proposal #110, layers A and B). Source: `events.h`, `PassPlay::log_events`, `KickPlay::log_events`.
+
+- **Events** (full mode only; a fast-mode play keeps none): the moments of a play in order, each with its tick, who,
+  and where. Snap, play fake (the middle of the fake), handoff, the QB's keep, pressure (the first rusher within 2 yd),
+  an unblocked blitzer, a scramble, the throw (with its type: bullet, touch, lob) or a throwaway, the catch (by the
+  man who caught it) or how it fell incomplete (incomplete, drop, breakup, tipped), an interception, a sack, first
+  contact, each missed and broken tackle, each move (juke, spin, stiff-arm...), crossing the line to gain, midfield
+  and the defence's 20, a fumble and who recovered, out of bounds, a slide, the tackle (and the assist), a
+  touchdown, each flag, and the whistle (with the gain). Kicks: the kick, the returner fielding it, then the
+  touchback, fair catch, downed, out of bounds, muff, block, return touchdown or the tackle.
+- **The play's description** (every play, fast mode too; on the snap record): the target's route, the throw type and
+  why he threw, where across the field it was caught or came down, where a run crossed the line of scrimmage, where
+  the carrier reached the line to gain, and his first three moves with which of them won (a tackler missed him or
+  he tore out of a grip during it).
+- **Who caught it:** the catch event, the snap record's target and the stats all name the man who caught it; the
+  record's *intended* is the man it was thrown to (section 15, "Who gets the credit").
+
+## 38. User defence
+
+Rob 2026-11-29 (`userdef.cpp`; `PassPlay::control_defender`, `step(human, defence)`; `ContactSystem::dive`).
+In the full game you play the Home team both ways: on Away's snaps you play one defender. The AI
+coordinator still makes the call (shown before the snap); everything is decided by the same rolls the
+AI defenders get, with the user's input as one more factor. *S* throughout: Rob's design, not research.
+
+- **Who.** Any of the eleven: the back seven or the four rushers. Pre-snap the default is the middle
+  linebacker (the back-seven man nearest 4.5 yd deep in the middle); after that the last man you
+  picked. B alone moves to the next defender in line (left to right as the defence looks at the
+  offence); B with the left stick held moves to the nearest defender that way (within about 66° of
+  the stick, nearest first, angle weighting distance x (2 - cos)).
+- **Autopilot until you take him.** He plays his own job (zone, man, gap, rush) until the stick
+  moves past a quarter of its throw or you press X, Y or A. From then on he's yours for the snap and
+  his job is left undone - nobody rotates to cover it. Left alone all snap, the play is exactly the
+  AI's (tested: same yards, same outcome).
+- **Switching in play.** B switches to the defender nearest the ball (the landing spot while it's in
+  the air, else whoever has it; not someone on the ground). The new man plays his job for the
+  **switch delay** before the stick can take him - time to find him on screen. Settings: off, 0.15,
+  0.3 (default), 0.5 s; D-pad up/down before a defensive snap, or `-FootballSwitchDelay=<s>`.
+- **Moving.** The stick drives him with the same movement rules as everyone (RT sprints). While he
+  has hands on the carrier the tackle plays out as the sim has it (the stick doesn't pull him off);
+  gathering himself after a whiff or being shed he moves at half pace, as the AI does; on the ground
+  nothing moves him.
+- **Tackling.** Automatic in reach, the section 18 attempt (same reach, same rolls, same ratings: a
+  bad angle or flying in at full speed misses as it would for the AI).
+- **The dive (X).** At the carrier: within 2.0 m beyond touching (`kDiveReach`; the normal reach is
+  0.9) it's a section 18 attempt from where he is - the lunge's 0.22 a metre of extra miss for reach
+  past 0.45 m, plus 0.05 (`kDiveMiss`). Missed, or nothing in reach, he's on the ground (section 16's
+  get-up time). At the QB in his drop (not held by a blocker): within 2.0 m he brings him down with
+  chance 1 - 0.3 x the gap (m), 0.3 to 0.95 - a sack as section 10 credits it - else he's on the
+  ground. A user's defender who has been taken over is a pass rusher wherever he goes: getting to the
+  QB unblocked is a sack or pressure as for any rusher.
+- **The ball (Y pick, A swat).** A press with the ball in the air stays good for 0.5 s. When the ball
+  reaches him (the section 15 rolls - the throw's path past him, or the contest at the catch point
+  when he's the nearest defender):
+
+  | His input | Interception chance | Breakup chance |
+  |---|---|---|
+  | Y in time (go for the pick) | x 1.8 | x 0.5 |
+  | A in time (swat it) | none (a ricochet off the receiver neither) | x 1.6 |
+  | pressed earlier than 0.5 s (went up too soon) | none | x 0.5 |
+  | never pressed | x 1.0 (as the AI) | x 1.0 |
+
+  Test (a scripted user running at the landing spot, tapping every 0.2 s, 901 throws each): picks by
+  him none pressed 8, Y 14, A 0; breakups 42, 18, 64.
+- **Replays.** The user's input is part of the per-tick inputs; the same seed and inputs replay to
+  the same hash (tested). The look-ahead copy of the play holds the user's input as it holds the QB's.
+- **Not built yet:** choosing the defensive call yourself, rush-move buttons for a user lineman (the
+  stick only), a big-hit button, special teams.

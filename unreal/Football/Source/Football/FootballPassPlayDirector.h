@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "FootballLookAhead.h"
+#include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/passplay.h"
 #include "FootballPassPlayDirector.generated.h"
@@ -42,6 +43,8 @@ private:
 	static constexpr int32 MaxBodies = 22; // QB, 5 receivers, 7 defenders, then 5 OL + 4 DL in 11-on-11
 	int32 NumBodies = 13;
 	bool bEleven = false;
+	int32 QbCam = 0; // -FootballQbCam=1 (side) / 2 (behind): a close camera on the QB (judging his drop and throw)
+	bool bUnderCenter = false; // -FootballUnderCenter: passes from under centre (11-on-11; the QB's 3 / 5 / 7-step drops)
 
 	struct FSnapshot
 	{
@@ -65,6 +68,8 @@ private:
 	FSnapshot Prev, Curr;
 	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
 	FFootballLookAhead LookAhead;
+	FFootballQbAnim QbAnim; // the QB's drop and throw clips (presentation)
+	FFootballBallHandOff BallHandOff; // the drawn ball leaves the drawn hand
 	fsim::Input HeldInput;
 	bool bHeldHuman = false;
 	double LookAheadMs = 0.0;

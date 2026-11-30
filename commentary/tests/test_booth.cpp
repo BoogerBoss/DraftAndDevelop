@@ -1,0 +1,234 @@
+// The booth over whole AI games (#110 C checks): the line files load cleanly; every scrimmage snap gets its set-up and
+// live call; every spotted number brackets the truth; the same seed says the same thing; the analyst speaks on some
+// snaps, not all; the crowd gets room.
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <map>
+#include <set>
+
+#include "footballcall/broadcast.h"
+
+using namespace fcall;
+
+namespace {
+BoothInfo info(std::uint64_t seed)
+{
+    BoothInfo b;
+    b.team = {"Freedom", "Founders"};
+    b.city = {"Boston", "Philadelphia"};
+    b.seed = seed;
+    b.full_name = [](int t, int p) { return std::string(t == 0 ? "Home" : "Away") + " Player" + std::to_string(p + 3); };
+    b.last_name = [](int t, int p) { return std::string(t == 0 ? "H" : "A") + std::to_string(p + 3); };
+    return b;
+}
+fsim::GameSetup setup(std::uint64_t seed)
+{
+    fsim::GameSetup s;
+    s.seed = seed;
+    s.teams[0].name = "Home";
+    s.teams[1].name = "Away";
+    return s;
+}
+} // namespace
+
+TEST_CASE("the line files load with no problems")
+{
+    const RuleSet rs = load_rules();
+    for (const std::string& e : rs.errors()) MESSAGE(e);
+    CHECK(rs.errors().empty());
+    CHECK(rs.rules().size() > 100);
+}
+
+TEST_CASE("a called game: every snap gets its set-up and its live call, the numbers are true, the analyst picks his spots")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int snaps = 0, analyst = 0, angle = 0, lines = 0;
+    double silent = 0, gaps = 0;
+    for (std::uint64_t seed : {41ull, 42ull, 43ull}) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        std::map<int, std::set<std::string>> by_snap;
+        std::map<int, double> spoken;
+        for (const Line& l : b.booth->lines()) {
+            by_snap[l.snap].insert(l.slot);
+            spoken[l.snap] += l.seconds;
+            ++lines;
+            CHECK(!l.text.empty());
+            CHECK(l.text.find('{') == std::string::npos);
+        }
+        for (std::size_t i = 0; i < plays.size(); ++i) {
+            const fsim::PlayKind k = plays[i].kind;
+            if (k != fsim::PlayKind::Pass && k != fsim::PlayKind::Run && k != fsim::PlayKind::Scramble && k != fsim::PlayKind::Sack) continue;
+            ++snaps;
+            const auto& s = by_snap[int(i)];
+            CHECK_MESSAGE(s.count("set-up") == 1, "snap " << i);
+            CHECK_MESSAGE(s.count("live") == 1, "snap " << i);
+            analyst += s.count("analyst") > 0;
+            angle += s.count("angle") > 0;
+            gaps += 38;
+            silent += std::max(0.0, 38 - spoken[int(i)]);
+        }
+        for (const Booth::Said& sd : b.booth->spotted()) CHECK_MESSAGE(sd.spoken.contains(sd.truth), sd.truth << " said as " << sd.spoken.text);
+    }
+    MESSAGE("snaps " << snaps << ", lines " << lines << ", analyst on " << 100.0 * analyst / snaps << "% of snaps, angles " << angle
+                     << ", quiet " << 100.0 * silent / gaps << "% of the time between snaps");
+    CHECK(analyst > snaps / 10);
+    CHECK(analyst < snaps * 3 / 4);
+    CHECK(silent / gaps > 0.4);
+}
+
+TEST_CASE("the same seed calls the same game")
+{
+    const RuleSet rs = load_rules();
+    const Broadcast a = broadcast_game(setup(7), rs, info(7)), b = broadcast_game(setup(7), rs, info(7));
+    REQUIRE(a.booth->lines().size() == b.booth->lines().size());
+    for (std::size_t i = 0; i < a.booth->lines().size(); ++i) CHECK(a.booth->lines()[i].text == b.booth->lines()[i].text);
+}
+
+TEST_CASE("live set-up: the set-up line comes before the snap, once, and the rest of the snap follows")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    const Broadcast b = broadcast_game(setup(19), rs, info(19), true);
+    const auto& plays = b.game->plays();
+    std::map<int, std::vector<std::string>> slots;
+    for (const Line& l : b.booth->lines()) slots[l.snap].push_back(l.slot);
+    int snaps = 0;
+    for (std::size_t i = 0; i < plays.size(); ++i) {
+        const fsim::PlayKind k = plays[i].kind;
+        if (k != fsim::PlayKind::Pass && k != fsim::PlayKind::Run && k != fsim::PlayKind::Scramble && k != fsim::PlayKind::Sack) continue;
+        ++snaps;
+        const auto& s = slots[int(i)];
+        CHECK_MESSAGE(std::count(s.begin(), s.end(), std::string("set-up")) == 1, "snap " << i);
+        // The set-up before the live call.
+        const auto su = std::find(s.begin(), s.end(), std::string("set-up")), lv = std::find(s.begin(), s.end(), std::string("live"));
+        CHECK(su < lv);
+    }
+    CHECK(snaps > 100);
+}
+
+// #110 C3 stories: the stories away from the field - the matchup before kickoff, each quarterback's season before his first
+// snap, a team's season, its last game, the last meeting and what's at stake late.
+TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, told once each and before a snap")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    BoothInfo b = info(23);
+    b.season[0].facts = {{"wins", 6}, {"losses", 2}, {"games", 8}, {"streak", 3}, {"last_result", 1}, {"last_pf", 31}, {"last_pa", 10},
+                         {"div_rank", 1}, {"week", 9}};
+    b.season[0].tokens = {{"last_opponent", "Comets"}};
+    b.season[1].facts = {{"wins", 2}, {"losses", 6}, {"games", 8}, {"streak", -4}, {"last_result", -1}, {"last_pf", 17}, {"last_pa", 20},
+                         {"div_rank", 3}, {"week", 9}};
+    b.season[1].tokens = {{"last_opponent", "Pilots"}};
+    b.matchup.facts = {{"division", 1}, {"rival", 1}, {"meetings", 3}, {"home_wins", 2}, {"away_wins", 1}, {"last", 1},
+                       {"last_home_won", 0}, {"last_home_score", 20}, {"last_away_score", 27}, {"last_ago", 0}};
+    b.background = [](int t, int p, Facts& f, Tokens&) {
+        if (p != fsim::kPersonQB) return;
+        f["season_games"] = 8;
+        f["season_pass_yds"] = t == 0 ? 2140 : 1530;
+        f["season_pass_td"] = t == 0 ? 15 : 7;
+        f["season_int"] = t == 0 ? 3 : 9;
+    };
+    const Broadcast g = broadcast_game(setup(23), rs, b);
+    std::map<std::string, int> said;
+    std::vector<const Line*> stories;
+    for (const Line& l : g.booth->lines()) {
+        if (l.slot != "story" && l.rule.rfind("story.", 0) != 0) continue;
+        stories.push_back(&l);
+        ++said[l.rule];
+        CHECK(l.text.find('{') == std::string::npos);
+        MESSAGE(l.rule << ": " << l.text);
+    }
+    REQUIRE(!stories.empty());
+    // Before kickoff: the matchup (a rivalry, the rematch).
+    CHECK(stories.front()->snap == -1);
+    bool rematch = false;
+    for (const Line* l : stories) rematch = rematch || (l->snap == -1 && l->text.find("twenty-seven to twenty") != std::string::npos);
+    CHECK(rematch);
+    // Each quarterback's season before his first snap, with his line.
+    bool qb_home = false, qb_away = false;
+    for (const Line* l : stories) {
+        qb_home = qb_home || l->text.find("over twenty-one hundred yards, fifteen touchdowns and three interceptions") != std::string::npos;
+        qb_away = qb_away || l->text.find("over fifteen hundred yards, seven touchdowns and nine interceptions") != std::string::npos;
+    }
+    CHECK(qb_home);
+    CHECK(qb_away);
+    // The teams' seasons: the home side's streak, the visitors' slide; the last game.
+    bool home_streak = false, away_slide = false;
+    for (const Line* l : stories) {
+        home_streak = home_streak || l->rule == "story.season.win_streak";
+        away_slide = away_slide || l->rule == "story.season.loss_streak";
+    }
+    CHECK(home_streak);
+    CHECK(away_slide);
+    // Each story once; all before the snap they belong to.
+    for (const auto& [rule, n] : said)
+        if (rule.find(".why") == std::string::npos && rule.find("probowl") == std::string::npos) CHECK_MESSAGE(n <= 2, rule);
+    for (const Line* l : stories) CHECK(l->at < 0);
+}
+
+TEST_CASE("stories: a game with no management behind it tells none")
+{
+    const RuleSet rs = load_rules();
+    const Broadcast g = broadcast_game(setup(23), rs, info(23));
+    for (const Line& l : g.booth->lines()) CHECK_MESSAGE(l.rule.rfind("story.", 0) != 0, l.rule);
+}
+
+// #110 group 1: the game's own numbers - notes at quiet drive starts (third downs, the red zone, turnovers, a scoring
+// run, possession, rushing, flags), timeouts in the two-minute drill, the teams' numbers at the quarter breaks.
+TEST_CASE("the game's numbers: notes before a snap, each once; timeouts only late; team numbers at the breaks")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int notes = 0, clocks = 0, stats = 0;
+    for (std::uint64_t seed : {41ull, 42ull, 43ull, 44ull}) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        std::set<std::string> said;
+        for (const Line& l : b.booth->lines()) {
+            if (l.slot == "note") {
+                ++notes;
+                CHECK(l.at < 0);
+                CHECK_MESSAGE(said.insert(l.text).second, l.text); // never the same note twice in a game
+            }
+            if (l.slot == "clock") {
+                ++clocks;
+                CHECK(((l.quarter == 2 || l.quarter >= 4) && l.clock <= 300));
+            }
+            if (l.rule.rfind("seg.stats", 0) == 0) ++stats;
+        }
+    }
+    MESSAGE("notes " << notes << ", timeout lines " << clocks << ", team numbers at breaks " << stats);
+    CHECK(notes >= 8);
+    CHECK(stats >= 4);
+}
+
+TEST_CASE("the game's numbers are true: third downs at the breaks match the plays")
+{
+    const RuleSet rs = load_rules();
+    int checked = 0;
+    for (std::uint64_t seed = 41; seed < 61; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule != "seg.stats.third") continue;
+            std::array<int, 2> att{}, conv{};
+            for (int i = 0; i < l.snap && i < int(plays.size()); ++i) {
+                const fsim::PlayRecord& r = plays[std::size_t(i)];
+                const bool scrim = r.kind == fsim::PlayKind::Pass || r.kind == fsim::PlayKind::Run || r.kind == fsim::PlayKind::Scramble ||
+                                   r.kind == fsim::PlayKind::Sack;
+                if (!scrim || !r.counted || r.down != 3) continue;
+                ++att[r.offense];
+                conv[r.offense] += (r.first_down || r.touchdown) && !r.turnover;
+            }
+            for (int t = 0; t < 2; ++t) {
+                const std::string want = number_words(conv[std::size_t(t)]) + " of " + number_words(att[std::size_t(t)]);
+                CHECK_MESSAGE(l.text.find(want) != std::string::npos, l.text << " / want " << want);
+            }
+            ++checked;
+        }
+    }
+    MESSAGE("third-down lines checked: " << checked);
+    CHECK(checked > 0);
+}

@@ -73,6 +73,8 @@ void AFootballPassPlayDirector::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("FootballPlay="), PlayIndex);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballRun="), RunIndex);
 	bEleven = FParse::Param(FCommandLine::Get(), TEXT("FootballEleven"));
+	bUnderCenter = FParse::Param(FCommandLine::Get(), TEXT("FootballUnderCenter"));
+	FParse::Value(FCommandLine::Get(), TEXT("FootballQbCam="), QbCam);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowTo="), ScriptThrowTo);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowAt="), ScriptThrowAt);
 	bScriptTouch = FParse::Param(FCommandLine::Get(), TEXT("FootballTouch"));
@@ -135,6 +137,7 @@ void AFootballPassPlayDirector::NewPlay()
 	S.seed = uint64(Seed) * 7919ull + uint64(PlayIndex);
 	S.full_line = bEleven || RunIndex >= 0;
 	if (RunIndex >= 0) S.run = RunIndex % int32(fsim::run_book().size());
+	S.under_center = bUnderCenter;
 	Play = MakeUnique<fsim::PassPlay>(S);
 	NumBodies = int32(Play->world().bodies().size());
 	for (int32 i = 0; i < MaxBodies; ++i) Visuals[i]->SetActorHiddenInGame(i >= NumBodies);
@@ -146,6 +149,7 @@ void AFootballPassPlayDirector::NewPlay()
 	OverTime = 0.f;
 	bScriptThrown = false;
 	BallTrail.Reset();
+	QbAnim.Reset();
 }
 
 AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
@@ -303,6 +307,7 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 	}
 	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(Play->world(), Visuals, NumBodies, Play->contact(), bPaths && !Play->over() ? &LookAhead.Down() : nullptr); // animation step 3: who knocked a man down
+	if (!Play->over() && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds); // the QB's drop and throw
 	// Hands on: tacklers wrapped around the carrier (and blockers on rushers) reach for the chest.
 	for (const fsim::Link& L : Play->world().links())
 	{
@@ -327,15 +332,18 @@ void AFootballPassPlayDirector::UpdateBall(float Alpha)
 	{
 		// In the carrier's hand, pointing the way he runs.
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
-		BallMesh->SetWorldLocationAndRotation(V->GetHandLocation() + V->GetActorForwardVector() * 8.f, V->GetActorRotation());
+		const FVector At = V->GetHandLocation() + V->GetActorForwardVector() * 8.f;
+		BallHandOff.Held(At);
+		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
 	}
 	else
 	{
-		// In flight (or where it fell): nose along the flight path.
+		// In flight (or where it fell): nose along the flight path (out of the drawn hand: BallHandOff).
 		const FVector Pos = FMath::Lerp(Prev.Ball, Curr.Ball, Alpha);
 		const FVector Vel = Curr.BallVelocity;
-		const FRotator Rot = Curr.BallState == fsim::BallState::InFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
-		BallMesh->SetWorldLocationAndRotation(Pos + FVector(0, 0, 9.f), Rot);
+		const bool bFlight = Curr.BallState == fsim::BallState::InFlight;
+		const FRotator Rot = bFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
+		BallMesh->SetWorldLocationAndRotation(BallHandOff.Free(Pos + FVector(0, 0, 9.f), bFlight, GetWorld()->GetDeltaSeconds()), Rot);
 	}
 
 	// Trace the flight so the arc stays on screen (throw demos only).
@@ -378,6 +386,18 @@ void AFootballPassPlayDirector::UpdateLabels()
 // Behind the QB, high enough to see the whole field; once the ball is out, drift with it.
 void AFootballPassPlayDirector::UpdateCamera(float DeltaSeconds)
 {
+	if (QbCam > 0 && Play)
+	{
+		// Close on the QB: from his right (1) or from behind him (2), following him.
+		const FVector Q = Curr.Body[int32(Play->qb())].Location;
+		CameraFocus = FMath::VInterpTo(CameraFocus.IsZero() ? Q : CameraFocus, Q, DeltaSeconds, 4.f);
+		// A long lens from a little above (over the linemen's heads at the snap).
+		const FVector LookAt = CameraFocus + FVector(QbCam == 1 ? 0.f : 300.f, 0.f, 90.f);
+		const FVector Loc = CameraFocus + (QbCam == 1 ? FVector(0.f, 2200.f, 650.f) : FVector(-2000.f, 0.f, 700.f));
+		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		Camera->GetCameraComponent()->SetFieldOfView(16.f);
+		return;
+	}
 	if (bSideCam)
 	{
 		// From the far sideline, square to the throw, to show the arc's height.

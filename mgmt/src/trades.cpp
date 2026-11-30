@@ -517,6 +517,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
 {
     const std::string bad = check_trade(w, t);
     if (!bad.empty()) return bad;
+    if (w.tradeGate && !w.tradeGate(w, t)) return "held for the user"; // ui-prototype: a game session's gate (once per trade)
     // #16 section 4: you told the owner he'd have his say on big moves: a trade giving away a first-round pick needs his yes
     if (!w.userTeam.empty() && (t.from == w.userTeam || t.to == w.userTeam)) {
         const auto& mine = t.from == w.userTeam ? t.fromPicks : t.toPicks;
