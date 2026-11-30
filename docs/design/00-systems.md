@@ -1484,8 +1484,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
     **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
     travel and altitude in `season.cpp`, plus the sim's crowd-noise false starts; the home crowd word isn't read yet).
-91. **Hidden traits review** (Rob 2026-11-23, from #89): consistency, concentration, clutch and penalty proneness
-    get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
+91. ~~**Hidden traits review**~~ **Done: approved 2026-11-30** (proposals/91-hidden-traits-review.md): consistency as
+    built plus a position coach's "looked off today" callout only when he notices; concentration means late (busts
+    are scheme discipline), lapses rise with low energy, momentum against and road noise; clutch moves technical and
+    mental ratings only, with two more big moments (a 2nd-half 4th down within 8, a late go-ahead or tying kick);
+    penalty proneness sets how often (a written 1–20 to 0–99 conversion; fatigue and momentum raise it; a head
+    coach's Influence cuts flags up to 10 %), dirtiness how severe (personal fouls, flagrant, ejections; no upside);
+    coaches' off games and blunders in the game report; traits learned from game evidence too. Original (Rob
+    2026-11-23, from #89): consistency, concentration, clutch and penalty proneness get #89's pass (what each moves
+    on the field, how often, who moves them), alongside #27.
 92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
     overall from the rating-effect test so overall, value and pay track what wins on the field.
 93. ~~**In-game injuries**~~ **Done: approved 2026-11-29** (proposals/93-in-game-injuries.md): injuries happen on a

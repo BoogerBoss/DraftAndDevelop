@@ -1,6 +1,6 @@
 # #91 Hidden traits review — proposal
 
-_Status: proposal for Rob's review (2026-11-30). Group 11b. Every number is a placeholder to tune. #89's pass for the
+_Status: **approved 2026-11-30** (Rob: "approve commit and next"). Group 11b. Every number is a placeholder to tune. #89's pass for the
 on-field hidden traits: what each moves, how often, and who moves it. With #27 (the one person model) as the frame;
 no new traits._
 
