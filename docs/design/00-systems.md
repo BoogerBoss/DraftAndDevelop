@@ -1488,7 +1488,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
 92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
     overall from the rating-effect test so overall, value and pay track what wins on the field.
-93. **In-game injuries** (Rob 2026-11-23, from #89): what happens on the field when a player gets hurt (§9 says only
+93. ~~**In-game injuries**~~ **Done: approved 2026-11-29** (proposals/93-in-game-injuries.md): injuries happen on a
+    play in the sim (contact forces and today's risk weights, at today's league rate); the sim hands over body area and
+    force, management rolls type and tier (#33); an "Injured on the play" pop-up and the next man in, then a medical
+    tent pop-up (out / questionable / probable), visuals built to grow later; returning hurt with a dip softened by
+    toughness (head coach or you); in-game aggravation puts him out for the game with #33's setback. Original (Rob
+    2026-11-23, from #89): what happens on the field when a player gets hurt (§9 says only
     "minor can return at higher risk; major can't"): the knock on the play, leaving the field, the medical check and
     return odds, **playing hurt** with a rating drop that **toughness** reduces (#89), the backup coming in, and how the
     sim hands it to management's injury model (#33). With the 3d session.
