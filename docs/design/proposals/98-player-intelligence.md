@@ -43,8 +43,13 @@ say so.
      like the run. Its bite comes from:
      - **the situation:** early downs and short yardage full; **3rd and long, none**;
      - **the fake on this snap:** the QB's **play fake** rating, the back's mesh, the run it fakes (outside zone draws
-       the most sideways bite; a pulling guard draws the guard-keying linebacker), under centre a little, and **the
+       the most sideways bite; a pulling guard draws the guard-keying linebacker), **the alignment** and **the
        line's sell** (point 1c);
+     - **the alignment** (Rob 2026-11-30, re-checked research): **under centre is a major factor.** The QB turns his
+       back and the mesh looks like the real run, so the fake adds far more than from the shotgun (about +2.5 yards
+       an attempt under centre vs +0.5 from the gun in normal personnel). In normal and light personnel a shotgun
+       fake bites about **a quarter** as much as one under centre; in **heavy personnel** (two tight ends or two
+       backs) the gap closes, since the heavy look already sells the run and shotgun play-action gains there too;
      - **the defender:** his commit timing (aggression) and play recognition; run-first linebackers bite most;
      - **the coverage:** zone underneath defenders and the run-fitting safety bite; **man defenders never bite**
        (Rob: a corner in man has his eyes on his man), nor deep players (as the sim does now).
@@ -139,6 +144,9 @@ The special coverage jobs (#112). New ratings. Trick plays (#47) and special-tea
   snap, with nothing extra built for busts or penalties.
 - **Q6** yes: scouting notes on biting or discipline come from how the player is actually fooled in games, fogged by
   your scouts.
+- **Later (2026-11-30):** look-offs read the defender's play recognition (from #112 Q6); **under centre is a major
+  play-action factor** (a shotgun fake about a quarter the bite in normal personnel, the gap closing in heavy
+  personnel), after the research re-check.
 
 ## Questions for Rob
 - **Q1.** One fooling model for every deception, extending play-action's bite (reading rating vs the trickster's;

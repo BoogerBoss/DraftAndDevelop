@@ -1542,7 +1542,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     (proposals/98-player-intelligence.md; research fakes-disguise-coverage-actions.md, play-action-and-fakes-evidence.md):
     one fooling model for every deception (reading rating vs the trickster, aggression as commit timing); play-action
     by the evidence (situation, the fake, the defender, the coverage; man defenders never bite; runs help through the
-    defence's heavier call; hard vs soft play-action per play, sold by pass block technique and scheme discipline);
+    defence's heavier call; hard vs soft play-action per play, sold by pass block technique and scheme discipline; under centre a major factor, a shotgun fake about a quarter
+    the bite in normal personnel, closer in heavy, Rob 2026-11-30);
     belief tallies for trick plays, kick fakes and disguise; new fakes by frequency (screens, RPOs, pump fakes, double
     moves, hard counts; look-offs read the defender's play recognition, Rob 2026-11-30); defensive disguise and
     simulated pressures; the offence's answers; no limit on checks (play
