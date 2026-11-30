@@ -34,6 +34,12 @@ Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * un
 // (T: 0.6 m with the pile measured at the first grip and half his own speed made 72% of 3rd-and-
 // 1-2 runs; the pile at the down and 0.75 / 0.25 make 65%, NFL 63%.)
 constexpr Scalar kFallPerSpeed = Scalar(0.75);
+// The hit drives the pile (rulebook 18): a wrap closing faster than kShockFrom m/s takes his legs - shock
+// (closing - kShockFrom) / kShockSpan (at most 1) x (0.4 + 0.6 x hit power) x (1.2 - 0.6 x balance), easing off over
+// kShockTime; his drive x (1 - shock) meanwhile.
+constexpr Scalar kShockFrom = Scalar(3);
+constexpr Scalar kShockSpan = Scalar(5);
+constexpr int kShockTicks = kTicksPerSecond * 4 / 10;
 constexpr Scalar kGangFall = Scalar(0.4);
 // A tackler in front of him holding on drives his legs: m/s against the pile per point of drive
 // over 0.7 (an average tackler 0.4 m/s, a square hard hitter 0.9, an ankle tackler none).
@@ -59,6 +65,10 @@ MoveTimingC timing(CarrierMove m)
 }
 
 constexpr Scalar kAttemptMargin = Scalar(0.9); // reach beyond touching: arms out, a lunge or a dive
+// Down by contact: a defender touching him (gap between bodies) as he goes down, or reaching a hand to him on the
+// ground; and how long a grip counts as the contact that put him down after it's gone.
+constexpr Scalar kTouchFalling = Scalar(0.15), kTouchGrounded = Scalar(0.5);
+constexpr int kTouchMemory = kTicksPerSecond / 2;
 constexpr Scalar kCloseMargin = Scalar(0.45);  // inside this it's a square-up tackle, beyond it a lunge
 constexpr Scalar kBlockReach = Scalar(0.6);    // a blocked defender's free arm
 
@@ -293,6 +303,8 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     const Scalar bt = unit(cr_.churn_r()) - Scalar(0.75); // (#89 T2-25: leg drive, once sent)
     base *= kK(1.1375) + kCarrierSoft * Scalar(0.25) * bt;
     drive *= kK(1.1) + kCarrierSoft * Scalar(0.2) * bt;
+    // A hard hit took his legs (rulebook 18): they come back over kShockTime.
+    if (shock_ticks_ > 0) drive *= 1 - shock_ * static_cast<Scalar>(shock_ticks_) / static_cast<Scalar>(kShockTicks);
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
     w_->set_modifiers(carrier_, drive, pad, base, traction);
     // A human carrier jogs unless he holds sprint (RT); the AI always runs flat out.
@@ -311,9 +323,11 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
             continue;
         }
         if (t.link != kNoLink) {
-            // Wrapped up: sit back and pull him down.
+            // Wrapped up: drive him back along the line he hit on (rulebook 18, "The hit drives the pile") - head-on
+            // straight back, from the side back and across; from behind, sit back and ride him down.
             w_->set_modifiers(t.id, t.arm ? Scalar(1.0) : Scalar(1.3), Scalar(-0.2), Scalar(1.2));
-            out.push_back({t.id, Input::from_stick(-forward(), kButtonSprint)});
+            const Vec2 line = dot(t.hit_dir, forward()) > Scalar(0.3) ? -forward() : normalized_or(t.hit_dir - forward(), -forward());
+            out.push_back({t.id, Input::from_stick(line, kButtonSprint)});
             continue;
         }
         w_->set_modifiers(t.id, 1, 0, 1);
@@ -479,6 +493,15 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
     t.link = l;
     t.arm = !wrap;
+    t.hit_dir = normalized_or(d.vel, normalized_or(c.pos - d.pos, -fwd)); // before the collision below
+    if (wrap && closing > kShockFrom) {
+        const Scalar sh = min(Scalar(1), (closing - kShockFrom) / kShockSpan) * (Scalar(0.4) + Scalar(0.6) * unit(t.r.hit_power))
+            * (Scalar(1.2) - Scalar(0.6) * unit(cr_.balance));
+        if (sh > shock_ * static_cast<Scalar>(shock_ticks_) / static_cast<Scalar>(kShockTicks)) {
+            shock_ = clamp(sh, Scalar(0), Scalar(1));
+            shock_ticks_ = kShockTicks;
+        }
+    }
     stats_.last_grip = t.id;
     (wrap ? stats_.wraps : stats_.arm_tackles)++;
     if (stats_.first_contact_x < -1e8) stats_.first_contact_x = c.pos.x;
@@ -572,6 +595,9 @@ void ContactSystem::after_step()
         trail_pos_ = (trail_pos_ + 1) % static_cast<int>(trail_.size());
     }
     if (over()) return;
+    shock_ticks_ = std::max(0, shock_ticks_ - w_->step_ticks());
+    // Forward progress (rulebook 18): the furthest he got while a defender had hold of him.
+    if (!c.is_down() && wrapped_by() > 0) progress_x_ = max(progress_x_, c.pos.x);
     if (!c.is_down()) {
         last_vx_ = c.vel.x;
         // The pile now: his momentum (x trucking) and everyone holding him - head-on, driving into
@@ -682,8 +708,9 @@ void ContactSystem::after_step()
         }
     }
 
-    // New attempts.
+    // New attempts (not on a man on the ground: a touch is enough there, below).
     for (Tackler& t : tacklers_) {
+        if (c.is_down()) break;
         const Body& d = w_->body(t.id);
         if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
         const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
@@ -718,12 +745,29 @@ void ContactSystem::after_step()
         stall_ticks_ = 0;
     }
 
-    // The dive: lay out, then he's down where he lands.
+    // The dive: lay out and land.
     if (dive_ticks_ > 0 && (dive_ticks_ = std::max(0, dive_ticks_ - w_->step_ticks())) == 0) w_->knock_down(carrier_);
+
+    // Down by contact (rulebook 7): on the ground he's down only if a defender put him there - one has hold of him, had
+    // in the last half second, or is touching him as he lands. Untouched (a dive in the open, tripping over his own
+    // blocker) he's down where a defender touches him on the ground; up first, he plays on.
+    since_touch_ = wrapped_by() > 0 ? 0 : std::min(since_touch_ + w_->step_ticks(), 1 << 20);
+    if (!c.is_down()) {
+        grounded_ = false;
+    } else if (!grounded_ && !stalled_ && since_touch_ > kTouchMemory && touching(kTouchFalling) == kNoBody) {
+        grounded_ = true;
+    }
+    BodyId toucher = kNoBody;
+    if (grounded_ && c.is_down()) {
+        toucher = touching(kTouchGrounded);
+        if (toucher == kNoBody) return;
+        grounded_ = false;
+    }
 
     if (c.is_down()) {
         down_ = true;
         stats_.down_x = c.pos.x;
+        if (toucher != kNoBody) stats_.tackle_by = toucher;
         // Who made the tackle (per-player stats): the first two still on him, else the last to grab him.
         for (const Tackler& t : tacklers_) {
             if (t.link == kNoLink) continue;
@@ -733,6 +777,16 @@ void ContactSystem::after_step()
         if (stats_.tackle_by == kNoBody) stats_.tackle_by = stats_.last_grip;
         finish_fall();
     }
+}
+
+BodyId ContactSystem::touching(Scalar reach) const
+{
+    const Body& c = w_->body(carrier_);
+    for (const Tackler& t : tacklers_) {
+        const Body& d = w_->body(t.id);
+        if (length(d.pos - c.pos) - (d.params.radius + c.params.radius) <= reach) return t.id;
+    }
+    return kNoBody;
 }
 
 // Falling forward (Rob 2026-11-18, the pile at the down 2026-11-19; T): the ball goes down ahead of
@@ -759,6 +813,11 @@ void ContactSystem::finish_fall()
     }
     if (last_vx_ < Scalar(-0.5)) fall = 0; // going backward: the ball is at his hips
     fall = min(fall, Scalar(2));
+    // Driven back while held: the ball goes where his forward progress was stopped (NFL rule; rulebook 18).
+    if (progress_x_ > c.pos.x + fall) {
+        stats_.driven_back = progress_x_ - (c.pos.x + fall);
+        fall = progress_x_ - c.pos.x;
+    }
     const Scalar target = min(line_x_, goal_x_);
     const Scalar short_by = target - (c.pos.x + fall);
     if (short_by > 0 && short_by < kMetresPerYard && rng01() < Scalar(0.8) * unit(cr_.reach_for_it)) {
@@ -802,11 +861,16 @@ void ContactSystem::hash_into(Hasher& h) const
     h.add_u16(prev_buttons_);
     for (Vec2 p : trail_) h.add(p);
     h.add_u8(down_ ? 1 : 0);
+    h.add_u8(grounded_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(since_touch_));
     h.add_u32(static_cast<std::uint32_t>(stats_.attempts));
     h.add_u32(static_cast<std::uint32_t>(stats_.misses));
     h.add_u32(static_cast<std::uint32_t>(stats_.broken));
     h.add_u8(stats_.fumbled ? 1 : 0);
     h.add(pile_p_);
+    h.add(shock_);
+    h.add_u32(static_cast<std::uint32_t>(shock_ticks_));
+    h.add(progress_x_);
     h.add(pile_m_);
     h.add(live_v_);
     h.add_u32(static_cast<std::uint32_t>(live_n_ * 16 + live_front_));

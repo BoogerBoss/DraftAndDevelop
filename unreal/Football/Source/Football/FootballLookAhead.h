@@ -5,6 +5,7 @@
 
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
+#include "footballsim/tackledrill.h"
 
 // Animation step 2 (docs/handoffs/animation-step1-plan.md, option B): each body's path for motion matching. The last
 // second comes from what the sim did; the next second from a copy of the play run ahead (PassPlay::clone / KickPlay::
@@ -49,6 +50,7 @@ public:
 	// HeldDefence: the user defender's, held the same way).
 	void Predict(const fsim::PassPlay& Play, const fsim::Input* Held, int32 NumBodies, const fsim::Input* HeldDefence = nullptr);
 	void Predict(const fsim::KickPlay& Kick, int32 NumBodies);
+	void Predict(const fsim::TackleDrill& Drill, const fsim::Input* Held, int32 NumBodies); // the tackle drill: the forecast is what it uses
 
 	// Body i's path, -1 s .. +1 s, around Now (the shown location and yaw). World space, the actor's (feet, yaw).
 	bool Trajectory(int32 Body, const FVector& NowLocation, float NowYaw, FTransformTrajectory& Out) const;

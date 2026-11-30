@@ -110,6 +110,8 @@ void AFootballTackleDirector::NewRep()
 	Prev = Curr;
 	Accumulator = 0.0;
 	OverTime = 0.f;
+	LookAhead.Reset();
+	bHeldHuman = false;
 }
 
 AFootballTackleDirector::FSnapshot AFootballTackleDirector::Capture() const
@@ -122,7 +124,7 @@ AFootballTackleDirector::FSnapshot AFootballTackleDirector::Capture() const
 		FFootballBodyPose& P = S.Body[i];
 		P.Location = ToUE(B.pos);
 		P.Yaw = YawOf(B.facing);
-		P.Velocity = ToUE(B.vel);
+		P.Velocity = ToUE(B.is_down() ? B.fall_vel : B.vel); // down: the way he fell (the hit's momentum)
 		P.Drive = ToUE(B.drive_force);
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);
@@ -136,6 +138,7 @@ void AFootballTackleDirector::StepSim(APlayerController* PC)
 {
 	if (bWatchAI || !PC)
 	{
+		bHeldHuman = false;
 		Drill->step(nullptr);
 	}
 	else
@@ -165,6 +168,8 @@ void AFootballTackleDirector::StepSim(APlayerController* PC)
 		fsim::Vec2 Stick(SX, SY);
 		if (fsim::length(Stick) < 0.15) Stick = {};
 		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
+		HeldInput = In;
+		bHeldHuman = true;
 		Drill->step(&In);
 	}
 	Prev = Curr;
@@ -208,7 +213,9 @@ void AFootballTackleDirector::Tick(float RealDelta)
 	const float Alpha = Drill->over() ? 1.f : float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0));
 	for (int32 i = 0; i < NumBodies; ++i) Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
 	FootballMoveCue::Show(&Drill->contact(), Drill->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
-	FootballMoveCue::Shoves(Drill->world(), Visuals, NumBodies, &Drill->contact()); // animation step 3
+	const bool bLooked = !Drill->over();
+	if (bLooked) LookAhead.Predict(*Drill, bHeldHuman ? &HeldInput : nullptr, NumBodies);
+	FootballMoveCue::Shoves(Drill->world(), Visuals, NumBodies, &Drill->contact(), bLooked ? &LookAhead.Down() : nullptr); // animation step 3
 	for (const fsim::Link& L : Drill->world().links())
 	{
 		const int32 Grabber = L.a == 0 ? int32(L.b) : int32(L.a);

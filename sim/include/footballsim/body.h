@@ -60,6 +60,10 @@ struct Body {
     Posture posture = Posture::Upright;
     Scalar stability = 1;            // balance reserve, 0..1
     std::uint32_t fallen_ticks = 0;  // ticks spent on the ground
+    // The way he went down (rulebook 18, "Falling with the hit"): his momentum and that of everyone holding him the tick
+    // he fell, over their weight, m/s. Presentation only (the fall's direction and speed); the sim leaves him where he
+    // fell and the ball is spotted by forward progress.
+    Vec2 fall_vel;
 
     // Forces from the last tick (state, so presentation and the debug view can show them).
     Vec2 drive_force;     // what the legs pushed with

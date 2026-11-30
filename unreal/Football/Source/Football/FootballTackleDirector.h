@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "FootballLookAhead.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/tackledrill.h"
 #include "FootballTackleDirector.generated.h"
@@ -53,6 +54,11 @@ private:
 	float SlowMo = 1.f;
 	float PlayTime = 0.f;
 	FVector CameraFocus = FVector::ZeroVector;
+	// The carrier held: a copy of the drill run on to see when he goes down, so the tackle's animation starts at the
+	// grip, as in the game (FootballMoveCue::EarlyPairs).
+	FFootballLookAhead LookAhead;
+	fsim::Input HeldInput;
+	bool bHeldHuman = false;
 
 	FString GifDir;
 	int32 GifFrames = 0;

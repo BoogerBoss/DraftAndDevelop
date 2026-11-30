@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/tackledrill.h"
 
@@ -132,18 +133,91 @@ TEST_CASE("a well-timed juke makes the tackler miss more")
     CHECK(with > without);
 }
 
-TEST_CASE("a dive ends the run where he lands")
+TEST_CASE("down by contact: a dive in the open isn't down until a defender touches him")
 {
-    TackleDrillSetup s;
-    s.tacklers.assign(1, TacklerRatings{});
-    TackleDrill d(s);
-    const Input run = Input::from_stick({1, 0}, kButtonSprint);
-    for (int i = 0; i < 30; ++i) d.step(&run);
-    const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonTertiary); // X: dive
-    d.step(&dive);
-    for (int i = 0; i < 40 && !d.over(); ++i) d.step(&run);
-    CHECK(d.report().outcome == TackleOutcome::Down);
-    CHECK(d.report().yards > 0);
+    // Nobody near: he lands, lies there untouched, gets up and runs it in.
+    {
+        TackleDrillSetup s;
+        s.tacklers.clear();
+        s.goal_yards = 15;
+        TackleDrill d(s);
+        const Input run = Input::from_stick({1, 0}, kButtonSprint);
+        for (int i = 0; i < 30; ++i) d.step(&run);
+        const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonTertiary); // X: dive
+        d.step(&dive);
+        bool lay = false;
+        for (int i = 0; i < 600 && !d.over(); ++i) {
+            d.step(&run);
+            lay = lay || d.contact().grounded();
+        }
+        CHECK(lay);
+        CHECK(d.report().outcome == TackleOutcome::Touchdown);
+    }
+    // One tackler coming: he dives well short of him, lands untouched, and is down where the tackler touches him
+    // on the ground - at the spot he landed, the tackler credited.
+    {
+        TackleDrillSetup s;
+        s.tacklers.assign(1, TacklerRatings{});
+        TackleDrill d(s);
+        const Input run = Input::from_stick({1, 0}, kButtonSprint);
+        for (int i = 0; i < 20; ++i) d.step(&run);
+        const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonTertiary);
+        d.step(&dive);
+        Scalar landed = -1;
+        const Input still{};
+        for (int i = 0; i < 200 && !d.over(); ++i) {
+            d.step(&still);
+            if (landed < 0 && d.contact().grounded()) {
+                landed = d.world().body(d.carrier()).pos.x;
+                CHECK_FALSE(d.over());
+            }
+        }
+        REQUIRE(landed > 0);
+        CHECK(d.report().outcome == TackleOutcome::Down);
+        CHECK(d.contact().stats().tackle_by != kNoBody);
+        CHECK(fsim::abs(d.report().yards * kMetresPerYard - landed) < Scalar(0.35)); // (where he lies, give or take the ball's reach)
+    }
+}
+
+TEST_CASE("down by contact: diving into a tackler he's down where he lands")
+{
+    int at_landing = 0, dives = 0;
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        TackleDrillSetup s;
+        s.seed = seed;
+        s.tacklers.assign(1, TacklerRatings{});
+        TackleDrill d(s);
+        const Input run = Input::from_stick({1, 0}, kButtonSprint);
+        const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonTertiary);
+        bool dove = false, grounded = false;
+        for (int i = 0; i < 600 && !d.over(); ++i) {
+            const Vec2 c = d.world().body(d.carrier()).pos, t = d.world().body(BodyId(1)).pos;
+            const bool go = !dove && length(t - c) < Scalar(1.8);
+            d.step(go ? &dive : &run);
+            dove = dove || go;
+            grounded = grounded || d.contact().grounded();
+        }
+        if (!dove) continue;
+        ++dives;
+        at_landing += d.report().outcome == TackleOutcome::Down && !grounded;
+    }
+    MESSAGE("dives into the tackler " << dives << ", down where he landed " << at_landing);
+    REQUIRE(dives >= 15);
+    CHECK(at_landing >= dives * 3 / 4);
+}
+
+TEST_CASE("down by contact replays the same")
+{
+    auto play = [] {
+        TackleDrillSetup s;
+        s.tacklers.assign(2, TacklerRatings{});
+        TackleDrill d(s);
+        const Input run = Input::from_stick({1, 0}, kButtonSprint);
+        const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonTertiary);
+        for (int i = 0; i < 600 && !d.over(); ++i) d.step(i == 25 ? &dive : &run);
+        return d.hash();
+    };
+    CHECK(play() == play());
 }
 
 TEST_CASE("ball security matters for fumbles")
@@ -227,4 +301,81 @@ TEST_CASE("the juke under way reports its kind: over a tackler going low, the hu
     CHECK(kind_of(80, {4, 0}, {-1, 0}, 7) == JukeKind::DeadLeg);
     CHECK(kind_of(80, {4, 0}, {-1, 0}, 2) == JukeKind::JumpCut);
     CHECK(kind_of(80, {-2, 3}, {1, 0}, 7) == JukeKind::StopGo);
+}
+
+// Falling with the hit (rulebook 18): every tackled carrier of an AI game goes down the way the pile was moving - mostly
+// on downfield, some driven back, some knocked sideways; never the dead stop he used to show.
+TEST_CASE("tackled carriers fall with the hit's momentum")
+{
+    int tackled = 0, forward = 0, back = 0, sideways = 0, still = 0;
+    GameSetup gs;
+    gs.seed = 21;
+    Game g(gs);
+    while (!g.over()) {
+        const PassSetup s = g.setup_for_next();
+        if (!g.pending()) continue;
+        PassPlay p(s);
+        while (!p.over()) p.step();
+        const PassReport& r = p.report();
+        if ((r.outcome == PassOutcome::Complete || r.outcome == PassOutcome::Run) && !r.touchdown && !r.out_of_bounds && !r.slid && !r.fumbled
+            && p.carrier() != kNoBody && p.world().body(p.carrier()).is_down()) {
+            const Vec2 v = p.world().body(p.carrier()).fall_vel;
+            ++tackled;
+            forward += v.x > Scalar(0.5);
+            back += v.x < Scalar(-0.3);
+            sideways += (v.y > Scalar(1) || v.y < Scalar(-1));
+            still += length(v) < Scalar(0.1);
+        }
+        g.apply(r);
+    }
+    MESSAGE("tackled " << tackled << ": falling forward " << forward << ", driven back " << back << ", knocked sideways " << sideways << ", dead stop " << still);
+    REQUIRE(tackled > 60);
+    CHECK(forward > tackled / 3);
+    CHECK(back > 0);
+    CHECK(sideways > 0);
+    CHECK(still < tackled / 10);
+}
+
+// The hit drives the pile (rulebook 18): a hard hitter head-on knocks the carrier back - the pile at the fall goes
+// backward more often, and faster, than off a soft one; and a carrier driven back keeps his forward progress.
+TEST_CASE("the hit drives the pile; a carrier driven back keeps his forward progress")
+{
+    auto drill = [](int hit_power, TackleLayout layout) {
+        struct Out {
+            int down = 0, back = 0, across = 0, given_back = 0;
+            double vx = 0;
+        } o;
+        for (std::uint64_t seed = 1; seed <= 200; ++seed) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.layout = layout;
+            if (layout != TackleLayout::HeadOn) s.tacklers.resize(2); // (one from an angle never gets there)
+            for (TacklerRatings& t : s.tacklers) t.hit_power = hit_power;
+            TackleDrill d(s);
+            while (!d.over()) d.step();
+            if (d.report().outcome != TackleOutcome::Down || d.report().contact.wraps == 0) continue;
+            const Vec2 v = d.world().body(d.carrier()).fall_vel;
+            ++o.down;
+            o.vx += v.x;
+            o.back += v.x < Scalar(-0.3);
+            o.across += v.y > Scalar(0.8) || v.y < Scalar(-0.8);
+            if (d.contact().stats().driven_back > 0) {
+                ++o.given_back;
+                CHECK(d.contact().stats().fall >= d.contact().stats().driven_back); // the spot is at least his progress
+            }
+        }
+        if (o.down) o.vx /= o.down;
+        return o;
+    };
+    const auto soft = drill(10, TackleLayout::HeadOn), hard = drill(99, TackleLayout::HeadOn), angle = drill(75, TackleLayout::Angle);
+    MESSAGE("head-on wraps, hit power 10: " << soft.down << " down, driven back " << soft.back << ", mean fall speed downfield " << soft.vx
+                                            << "; hit power 99: " << hard.down << " down, driven back " << hard.back << ", " << hard.vx
+                                            << "; from an angle: " << angle.down << " down, knocked across " << angle.across
+                                            << "; forward progress given back " << soft.given_back + hard.given_back + angle.given_back);
+    REQUIRE(soft.down > 40);
+    REQUIRE(hard.down > 40);
+    CHECK(hard.vx < soft.vx - 0.2);
+    CHECK(double(hard.back) / hard.down > double(soft.back) / soft.down);
+    CHECK(angle.across > angle.down / 4);
+    CHECK(soft.given_back + hard.given_back + angle.given_back > 0);
 }

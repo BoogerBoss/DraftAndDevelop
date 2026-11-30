@@ -76,6 +76,7 @@ struct ContactStats {
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
     Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt
     Scalar down_x = 0;
+    Scalar driven_back = 0;        // m: how far behind his forward progress he went down (the spot gives it back)
     Scalar fall = 0;               // m: how far the ball goes forward past his hips as he goes down
     bool reached = false;          // he stretched the ball out for the line to gain or the goal line
     int pile = 0;                  // tacklers holding him when he went down (2+ with one in front: a gang tackle)
@@ -106,6 +107,8 @@ public:
     void after_step();
 
     bool down() const { return down_; }
+    // On the ground but not down: he went down untouched (a dive, a stumble) and nobody has touched him yet.
+    bool grounded() const { return grounded_; }
     bool over() const { return down_ || stats_.fumbled; }
     // A tackler locked up with a blocker. He can't square up and tackle, but when the carrier
     // comes past within arm's reach he gets one roll to reach out of the block: an arm tackle at
@@ -155,8 +158,8 @@ private:
         Scalar hold = 1;           // how well the blocker has him, 0..1
         BodyId blocker = kNoBody;
         bool reach_rolled = false; // already had his chance to reach out on this pass
-        int hit_ticks = 0;
-        Vec2 hit_dir;
+        int hit_ticks = 0; // (unused)
+        Vec2 hit_dir;      // the line he hit on (rulebook 18, "The hit drives the pile"): he drives along it while he holds on
     };
 
     void start_move(CarrierMove m, int side);
@@ -184,6 +187,16 @@ private:
     int dive_ticks_ = 0;
     int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped
     bool stalled_ = false; // ... and downed for it
+    // The hit drives the pile (rulebook 18): a hard hit takes his legs for a moment - his drive x (1 - the shock), the
+    // shock easing to nothing over kShockTime; and the furthest he got while held is his forward progress.
+    Scalar shock_ = 0;
+    int shock_ticks_ = 0;
+    Scalar progress_x_ = -1e9;
+    // Down by contact (rulebook 7, "Down by contact"): on the ground untouched he isn't down - he's down when a defender
+    // touches him there, or he gets up and plays on.
+    bool grounded_ = false;   // on the ground, not down (nobody touched him)
+    int since_touch_ = 1 << 20; // ticks since a defender last had hold of him
+    BodyId touching(Scalar reach) const; // a defender within `reach` m of him (gap between bodies), else kNoBody
     // The collision (falling forward): the pile's forward momentum and mass since the first grip.
     Scalar pile_p_ = 0, pile_m_ = 0;
     Scalar grip_stop_ = 0; // how well the grips stop his fall (0 = an ankle tackle, 1 = a square wrap)

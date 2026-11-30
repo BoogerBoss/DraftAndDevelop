@@ -388,9 +388,10 @@ TEST_CASE("the play-caller's run <-> pass tendency moves his neutral run share b
 
 TEST_CASE("the play-caller's tempo sets his neutral hurry-up share; the late game still overrides it")
 {
-    const Lean fast = lean_games(16, 9700, [](Team& t) { t.oc.tend.tempo = 20; });
-    const Lean avg = lean_games(16, 9700, [](Team&) {});
-    const Lean slow = lean_games(16, 9700, [](Team& t) { t.oc.tend.tempo = 1; });
+    // (40 games each: at 16 the slow and average shares wandered 0.03 apart on noise alone)
+    const Lean fast = lean_games(40, 9700, [](Team& t) { t.oc.tend.tempo = 20; });
+    const Lean avg = lean_games(40, 9700, [](Team&) {});
+    const Lean slow = lean_games(40, 9700, [](Team& t) { t.oc.tend.tempo = 1; });
     MESSAGE("hurry-up share: tempo 20 " << fast.hurry_share() << ", 10 " << avg.hurry_share() << ", 1 " << slow.hurry_share()
                                         << "; burning the clock: " << fast.burn_share() << " / " << avg.burn_share() << " / "
                                         << slow.burn_share());

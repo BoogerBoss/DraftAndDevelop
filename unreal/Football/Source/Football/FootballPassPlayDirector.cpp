@@ -162,16 +162,18 @@ AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
 		FFootballBodyPose& P = S.Body[i];
 		P.Location = ToUE(B.pos);
 		P.Yaw = YawOf(B.facing);
-		P.Velocity = ToUE(B.vel);
+		P.Velocity = ToUE(B.is_down() ? B.fall_vel : B.vel); // down: the way he fell (the hit's momentum)
 		P.Drive = ToUE(B.drive_force);
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
-		// The tackled carrier falls forward (the sim's fall: the ball goes down ahead of his hips):
-		// his ragdoll starts with a downfield push sized to it.
-		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > 0)
+		// The tackled carrier falling forward past the ball's carry (the sim's fall: the ball goes down ahead of his
+		// hips): at least a downfield push sized to it, keeping the hit's sideways momentum. Stopped or driven back
+		// (the fall only the 0.3 m carry, or none), he goes the way the hit took him.
+		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > fsim::Scalar(0.31))
 		{
-			P.Velocity = ToUE(fsim::Vec2{fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward(), 0});
+			const fsim::Vec2 V = B.fall_vel;
+			P.Velocity = ToUE(fsim::Vec2{std::max<fsim::Scalar>(V.x, fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward()), V.y});
 		}
 	}
 	FootballMoveCue::FillContact(W, Play->contact() ? Play->contact()->carrier() : Play->carrier(), Play->over() && Play->report().slid, S.Body, NumBodies); // animation step 3

@@ -103,7 +103,7 @@ AFootballDrillDirector::FSnapshot AFootballDrillDirector::Capture() const
 		FFootballBodyPose& P = S.Body[i];
 		P.Location = ToUE(B.pos);
 		P.Yaw = YawOf(B.facing);
-		P.Velocity = ToUE(B.vel);
+		P.Velocity = ToUE(B.is_down() ? B.fall_vel : B.vel); // down: the way he fell (the hit's momentum)
 		P.Drive = ToUE(B.drive_force);
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);

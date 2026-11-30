@@ -141,8 +141,25 @@ void World::knock_down(BodyId id)
     release_links_of_fallen();
 }
 
+// Falling with the hit (rulebook 18): his momentum at `own_vel` and that of everyone still holding him (the links go
+// after a fall), over their weight.
+Vec2 World::fall_momentum(const Body& b, Vec2 own_vel) const
+{
+    Vec2 p = own_vel * b.params.mass;
+    Scalar m = b.params.mass;
+    for (const Link& l : links_) {
+        if (l.a != b.id && l.b != b.id) continue;
+        const Body& o = bodies_[l.a == b.id ? l.b : l.a];
+        if (o.is_down()) continue;
+        p += o.vel * o.params.mass;
+        m += o.params.mass;
+    }
+    return p * (Scalar(1) / m);
+}
+
 void World::fall(Body& b)
 {
+    b.fall_vel = fall_momentum(b, b.vel);
     b.posture = Posture::Fallen;
     b.stability = 0;
     b.fallen_ticks = 0;
@@ -338,7 +355,9 @@ void World::update_balance_and_posture()
             continue;
         }
 
+        const Vec2 v_before = b.vel;
         const BalanceChange c = update_balance(b, b.external_force, phys_dt_);
+        if (c.fell) b.fall_vel = fall_momentum(b, v_before);
         if (c.stumbled) events_.push_back({EventType::Stumbled, tick_, b.id});
         if (c.recovered) events_.push_back({EventType::Recovered, tick_, b.id});
         if (c.fell) events_.push_back({EventType::Fell, tick_, b.id});
