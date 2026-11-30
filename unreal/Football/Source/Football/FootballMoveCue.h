@@ -205,6 +205,15 @@ inline bool StartPair(AFootballPlayerVisual* VVis, AFootballPlayerVisual* AVis, 
 }
 
 // The facts for picking a tackle pair: the victim V brought down by A, with the contact system's stats and move.
+// Whether a row's line-up (the recording's attacker from the victim) can be reached from where the two are drawn now.
+inline TFunction<bool(const FVector&, float)> LinesUpFn(const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis, float VictimYaw)
+{
+	return [VVis, AVis, VictimYaw](const FVector& Offset, float OffsetYaw) {
+		const FPairGap G = PairGapNow(VVis, AVis, Offset, OffsetYaw, VictimYaw);
+		return G.Gap.Size() <= PairTuning::MaxWarpCm && FMath::Abs(G.YawGap) <= PairTuning::MaxWarpYaw;
+	};
+}
+
 // The hit's direction (world, flat): the way the tackler was going as he got hold (moving), else from him to his man.
 inline FVector HitDirection(const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis, int32 Ai)
 {
@@ -318,18 +327,14 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 	float OffYaw = 0.f;
 	// (A look first: too far apart at the grip, try again next frame - the sim squares them up - without spending a pick.)
 	// (The side he came from too far from where he stands now: the side he stands on.)
-	auto Fits = [&](const FFootballPairFacts& Facts) {
-		const FFootballContactPair* R = FFootballPairPicker::Get().Pick(Facts, Off, OffYaw, false);
-		if (!R) return false;
-		const FPairGap G = PairGapNow(VVis, AVis, Off, OffYaw, VictimYaw);
-		return G.Gap.Size() <= PairTuning::MaxWarpCm && FMath::Abs(G.YawGap) <= PairTuning::MaxWarpYaw;
-	};
+	const auto LinesUp = LinesUpFn(VVis, AVis, VictimYaw);
+	auto Fits = [&](const FFootballPairFacts& Facts) { return FFootballPairPicker::Get().Pick(Facts, Off, OffYaw, false, LinesUp) != nullptr; };
 	if (!Fits(F))
 	{
 		F.Direction = PairDirectionAt(VVis->GetActorLocation(), VictimYaw, AVis->GetActorLocation());
 		if (!Fits(F)) return;
 	}
-	const FFootballContactPair* Row = FFootballPairPicker::Get().Pick(F, Off, OffYaw);
+	const FFootballContactPair* Row = FFootballPairPicker::Get().Pick(F, Off, OffYaw, true, LinesUp);
 	if (!Row) return;
 	// The lead: at pace 1 if the fall allows (GripLead at most, a little at least), then the pace that lands the fall.
 	const float Lead = FMath::Clamp(Left - PairTuning::FallAfter, 0.05f, FMath::Min(PairTuning::GripLead, Row->ContactTime));
@@ -419,13 +424,14 @@ inline void Shoves(const fsim::World& W, const TArray<TObjectPtr<AFootballPlayer
 			FVector Off;
 			float OffYaw = 0.f;
 			bool bStarted = false;
-			if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw))
+			const auto LinesUp = LinesUpFn(Visuals[i], Visuals[By], VictimYaw);
+			if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw, true, LinesUp))
 				bStarted = StartPair(Visuals[i], Visuals[By], *Row, Off, OffYaw, false, VictimYaw, 1.2f, 0.3f, 0.f, HitDir);
 			if (!bStarted)
 			{
 				// The side he came from too far from where he stands: the side he stands on.
 				F.Direction = PairDirectionAt(Visuals[i]->GetActorLocation(), VictimYaw, Visuals[By]->GetActorLocation());
-				if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw))
+				if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw, true, LinesUp))
 					bStarted = StartPair(Visuals[i], Visuals[By], *Row, Off, OffYaw, false, VictimYaw, 1.2f, 0.3f, 0.f, HitDir);
 			}
 			if (bStarted) Visuals[By]->PairPartnerDown(); // he stays down with him

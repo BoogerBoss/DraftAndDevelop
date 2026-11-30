@@ -115,14 +115,17 @@ int32 FFootballPairPicker::Score(const FFootballContactPair& Row, const FFootbal
 	return S;
 }
 
-const FFootballContactPair* FFootballPairPicker::Pick(const FFootballPairFacts& Facts, FVector& Offset, float& OffsetYaw, bool bCommit)
+const FFootballContactPair* FFootballPairPicker::Pick(const FFootballPairFacts& Facts, FVector& Offset, float& OffsetYaw, bool bCommit,
+													   TFunction<bool(const FVector&, float)> Fits)
 {
 	int32 Best = -1;
 	TArray<const FFootballContactPair*, TInlineAllocator<16>> Tied;
-	for (const FFootballContactPair* R : Rows)
+	for (int32 i = 0; i < Rows.Num(); ++i)
 	{
+		const FFootballContactPair* R = Rows[i];
 		const int32 S = Score(*R, Facts);
 		if (S < 0 || S < Best) continue;
+		if (Fits && !Fits(Offsets[i], Yaws[i])) continue;
 		if (S > Best)
 		{
 			Best = S;

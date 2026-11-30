@@ -139,7 +139,10 @@ public:
 	// The chosen pair, or null (nothing fits: the unpaired clips play). Offset / OffsetYaw: the row's lining up (from
 	// the clips when the row leaves it at zero).
 	// bCommit false: a look only (the chance and the recent picks untouched; the same call committed picks the same row).
-	const FFootballContactPair* Pick(const FFootballPairFacts& Facts, FVector& Offset, float& OffsetYaw, bool bCommit = true);
+	// Fits (optional): only rows whose line-up (Offset, OffsetYaw) passes it are considered - a mirrored tackle puts
+	// the tackler on the other shoulder, so of a row and its mirror only the one on his side can be lined up.
+	const FFootballContactPair* Pick(const FFootballPairFacts& Facts, FVector& Offset, float& OffsetYaw, bool bCommit = true,
+									 TFunction<bool(const FVector&, float)> Fits = nullptr);
 	// The attacker's root from the victim's at ContactTime in the recording (victim's frame; X front, Y right).
 	static void RecordedOffset(const FFootballContactPair& Row, FVector& Offset, float& Yaw);
 	// The game's table (Content/Animation/Contact/DT_ContactPairs), loaded once.

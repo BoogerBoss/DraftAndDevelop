@@ -2288,6 +2288,15 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   tackler was coming as he got hold, not from where he stands then (by then the sim has squared the two up,
   so he nearly always stood in front, and every tackle played the front clip); if that clip can't be lined
   up from where the two are, the side he stands on.
+  *Tackle variants* (Rob 2026-11-30; `art/tackle/make_tackle_variants.py`, both halves changed together): each
+  of the four recorded tackles comes in six versions (24 in all). A **mirror** swaps left and right: from
+  the left becomes from the right, a head-on one comes off the other shoulder. A **big hit** plays 1.3x
+  faster past the hit; the man hit is driven 1.35x as far, his upper body snapping back up to 14°. A
+  **drag-down** plays at 0.8x past the hit; both men travel 0.55x as far, and the man hit folds forward
+  up to 10°. Then the mirrors of those two. The sim's big hits always play a big-hit version, its arm
+  tackles a drag-down; every other tackle plays the original or its mirror, by chance (seeded per game,
+  passing over the last three picks). Only versions that can be lined up from where the two are drawn
+  are picked: a mirror puts the tackler on the other shoulder, so of the pair, the one on his side.
   *Down together* (Rob 2026-11-30: "the end of the tackle animation the player immediately is standing
   again but should remain on the ground"): a tackler whose half of the clip goes down, with the man he
   tackled down, stays down when the clip ends even though the sim has him on his feet (the play's
