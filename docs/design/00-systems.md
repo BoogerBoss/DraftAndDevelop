@@ -1576,8 +1576,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 106. **Ribbon-cutting news** (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
 107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
-108. **Roles review** (Rob 2026-11-28, from #37): to be combined with #37's play styles. Scope to be set with Rob
-     before it's written.
+108. ~~**Roles review**~~ **Done: approved 2026-11-30** (proposals/108-roles-review.md): a role is a graded spot
+     on the depth chart, a play style how he plays. Roles: QB Pocket passer, Mobile QB · RB HB, Third-down,
+     Goal-line · FB · WR Boundary, Slot, Gadget · TE Inline, H-back, Flex · OL LT, Guard, C, RT (scheme-neutral
+     grades) · DL NT, DT, DE · Edge Edge, OLB, Rush specialist · LB MIKE, WILL, SAM · CB Outside, Nickel · S Free,
+     Strong · specialists as today; full weights per role set with Rob (#92 tunes). Play styles: LB Green dot,
+     safeties four, RB Pass-catching back and Between the tackles. Dime snaps by grade, adjustable in the game plan
+     and depth chart. #45's playing-time terms renamed "Proposed snaps". The card shows overall, position, play
+     style; role grades on the depth chart and a Roles tab. Spectacular catch renamed Acrobatic catch.
 109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
      and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
 110. ~~**Play events, play descriptions and the commentary booth**~~ **Done: approved 2026-11-29**
