@@ -225,7 +225,7 @@ Q2 12:01
   Quinn (set-up): Third and ten at the Chrome twenty-four. Uphill for Chrome.
   Quinn (live): Quentin Dotson makes the catch... about nine, maybe ten... just short.
   Quinn (result): That leaves fourth and one.
-  Harmon (angle): No surprise they look for Dotson. Twenty-four catches for over two hundred yards so far.
+  Quinn (angle): Dotson was the twenty-eighth overall pick in this year's draft.
 
 Q2 11:19
   Quinn (kick): Kelwood with the punt... about eight on the return.
@@ -236,26 +236,28 @@ Q2 11:11
   Quinn (live): Wadman on the out, wrapped up. About seven.
   Quinn (result): Sets up second and three.
   Harmon (analyst): The safeties are deep in quarters, so the short area is there.
-  Harmon (angle): Wadman has been a go-to target this year: twenty catches for over three hundred yards.
+  Harmon (angle): That's Wadman. Twenty catches for over three hundred yards this season.
 
 Q2 10:28
   Quinn (set-up): Second and three at the Skyline twenty-nine. Nice spot for Skyline.
-  Quinn (live): Redfield carries, no gain.
+  Quinn (live): Redfield with the ball, no gain.
   Quinn (result): That makes it third and three.
 
 Q2  9:48
   Quinn (set-up): Third and three for Skyline, the Skyline twenty-nine.
   Quinn (live): Third down, Wadman on the out... first down! About five.
   Quinn (result): New set of downs.
+  Harmon (analyst): That's good situational football. Get the yards you need, nothing fancy.
 
 Q2  9:08
   Quinn (set-up): Skyline, first and ten, the Skyline thirty-four.
   Quinn (live): Redfield is hit... and keeps churning! Just over fifteen.
   Quinn (result): They'll move the sticks.
+  Harmon (analyst): Hit at the line, and he still made something of it.
 
 Q2  8:26
   Quinn (set-up): Crawbrook and the offense, first and ten, midfield.
-  Quinn (live): Wadman, about ten, maybe eleven, and the spot gives him the first down.
+  Quinn (live): Caught by Wadman, about ten, maybe eleven... just enough.
   Quinn (result): First down.
 
 Q2  7:46
@@ -265,12 +267,13 @@ Q2  7:46
 
 Q2  7:06
   Quinn (set-up): Second and long, the Chrome thirty-eight.
-  Quinn (live): Thrown to Kelwood... and Cooper Rockford gets there in time.
+  Quinn (live): Crawbrook for Kelwood... broken up! Cooper Rockford gets a hand on it.
   Quinn (result): Now third and eight.
+  Harmon (analyst): Rockford got a hand in at just the right moment.
 
 Q2  7:03
   Quinn (set-up): Third and eight. The defense can pin its ears back.
-  Quinn (live): Crawbrook brought down deep. Cason Quinn! A loss of about ten.
+  Quinn (live): Cason Quinn drops Crawbrook way back! A loss of about ten!
   Quinn (result): Fourth and eighteen. Decision time.
   Harmon (analyst): They dropped seven into coverage and still got the sack. That's the dream for a defense.
 
@@ -282,7 +285,6 @@ Q2  6:13
   Quinn (set-up): Chrome start at the Chrome eleven. First and ten.
   Quinn (live): Kareem Fenwood wraps up Marson right away. A loss of about a yard.
   Quinn (result): Second and eleven to follow.
-  Harmon (analyst): Running east and west doesn't gain yards. The defense rallied to the sideline.
 
 Q2  5:33
   Quinn (set-up): Second and eleven, the Chrome ten. Set up a shorter third down.
@@ -291,8 +293,8 @@ Q2  5:33
 
 Q2  5:30
   Quinn (set-up): Third and eleven, the Chrome ten. Passing down, and everybody knows it.
-  Quinn (live): Thacksley to Barkman... about eleven, maybe twelve... and that's enough. First down.
-  Quinn (flag): There was a flag, defensive holding on Skyline, but it'll be declined.
+  Quinn (live): Barkman fights for it... about eleven, maybe twelve. First down.
+  Quinn (flag): Defensive holding on Skyline. They'll decline it and take the play.
   Quinn (result): That's enough for a first.
   Harmon (analyst): The defense will hate that one. They had the offense in a long third down and let them off the hook.
 
@@ -309,13 +311,14 @@ Q2  4:08
 
 Q2  3:26
   Quinn (set-up): Third and three. Manageable, the Chrome twenty-nine.
-  Quinn (live): Barkman fights for it... about three, maybe four. First down.
+  Quinn (live): Barkman, about three, maybe four, and the spot gives him the first down.
   Quinn (result): That'll be a fresh set of downs.
 
 Q2  2:44
   Quinn (set-up): Here's first and ten, Chrome at the Chrome thirty-three.
   Quinn (live): Barkman had it... and lets it get away. Incomplete.
   Quinn (result): That'll bring up second and ten.
+  Harmon (analyst): Good throw, good route, and then the ball hits the ground. That's frustrating.
   Harmon (angle): Another drop for Barkman. Concentration is letting him down.
 
 Q2  2:42
@@ -325,41 +328,40 @@ Q2  2:42
 
 Q2  2:00
   Quinn (set-up): Third and six at the Chrome thirty-seven. Get it and keep going.
-  Quinn (live): Kingswood into the pile... about five, maybe six... short of the marker.
+  Quinn (live): Kingswood, about five, maybe six. They stop him just shy.
   Quinn (flag): There's a hold. Chrome will be backed up.
   Harmon (follow): He got beat to the outside and reached. That's the flag.
   Quinn (result): Third and sixteen. The defense likes that.
 
 Q2  2:00
   Quinn (segment): Skyline ahead three to nothing at the two-minute warning of the half.
-  Quinn (set-up): A minute and fifty-nine seconds left. Third and sixteen, Chrome at the Chrome twenty-seven.
-  Quinn (clock): Chrome still have three timeouts.
-  Quinn (live): Caught, but not enough. Dotson, about seven.
+  Quinn (set-up): Hurry-up. Third and sixteen, a minute and fifty-nine seconds left.
+  Quinn (live): Dotson is brought down shy of the marker. About seven.
   Quinn (result): That brings up fourth and nine.
 
 Q2  1:41
   Quinn (kick): Punt fielded by Kelwood, about seven. Skyline at the Skyline twenty-one.
 
 Q2  1:33
-  Quinn (set-up): Skyline, first and ten, the Skyline twenty-one.
+  Quinn (set-up): New set of downs at the Skyline twenty-one.
+  Quinn (clock): Chrome have three timeouts to work with.
   Quinn (live): Crawbrook catches the snap and fires. Belham, about five.
   Quinn (result): Sets up second and five.
 
 Q2  1:15
-  Quinn (set-up): A minute and fifteen seconds left. Second and five at the Skyline twenty-six.
+  Quinn (set-up): Clock running, a minute and fifteen seconds left. Second and five.
   Quinn (live): Check down, Sherhurst. About eight.
-  Quinn (result): That's enough for a first.
+  Quinn (result): And that's a first down.
 
 Q2  0:56
-  Quinn (set-up): First down and ten to go at the Skyline thirty-four.
-  Quinn (clock): Chrome have three timeouts to work with.
-  Quinn (live): Fake handoff, Crawbrook throws on the left... caught, Huxworth. Just over twenty-five.
-  Quinn (result): That'll be a fresh set of downs.
+  Quinn (set-up): Crawbrook and the offense, first and ten, the Skyline thirty-four.
+  Quinn (live): Crawbrook to Huxworth, and he gets out of bounds. Just over twenty-five.
+  Quinn (result): Chains move.
 
 Q2  0:49
-  Quinn (set-up): Skyline at the line in a hurry. First and ten.
+  Quinn (set-up): Clock is a factor. First and ten, fifty seconds left.
   Quinn (live): Not much there. Redfield, about two.
-  Quinn (result): Now second and eight.
+  Quinn (result): That'll bring up second and eight.
 
 Q2  0:33
   Quinn (set-up): Second and eight, Crawbrook back at it.
@@ -367,31 +369,32 @@ Q2  0:33
   Quinn (result): Third and ten. Lot of work to do.
 
 Q2  0:17
-  Quinn (set-up): Clock is a factor. Third and ten, eighteen seconds left.
-  Quinn (live): Crawbrook gets it out fast, Sherhurst toward the left sideline, about seven.
+  Quinn (set-up): Quick snap here, third and ten, eighteen seconds left.
+  Quinn (live): Quick out... Sherhurst at the sideline, about seven.
   Quinn (result): Fourth and three. What will they do?
 
 Q2  0:00
-  Quinn (segment): We go to the break with Skyline on top, three to nothing.
+  Quinn (segment): That'll do it for the first half. Skyline three to nothing.
   Harmon (follow): Crawbrook leads everybody through the air: twelve of seventeen for over a hundred yards in the first half.
-  Harmon (segment): At the half, Skyline have over a hundred yards, Chrome over a hundred yards.
-  Quinn (kick): Big runback by Dalden! Nearly forty-five!
+  Harmon (segment): First-half yards: Skyline, over a hundred yards. Chrome, over a hundred yards.
+  Quinn (kick): Dalden breaks into the open! Nearly forty-five on the return!
 
 Q3 15:00
-  Quinn (set-up): Chrome with a first down at the Skyline forty-eight.
+  Quinn (set-up): Here's first and ten, Chrome at the Skyline forty-eight.
   Quinn (live): Nothing inside, so Marson takes it wide. No gain.
   Quinn (flag): Holding on the offense. Chrome lose the play.
   Harmon (follow): He couldn't keep up with his man and held. Easy call.
-  Quinn (result): And it's first and twenty.
+  Quinn (result): First and twenty is next.
+  Harmon (analyst): He tried to take it outside, and the defense beat him there.
 
 Q3 14:20
   Quinn (set-up): First and twenty after the flag. The Chrome forty-two.
   Quinn (live): Marson squeezes out about three.
-  Quinn (result): Leaves them second and seventeen.
+  Quinn (result): And it's second and seventeen.
 
 Q3 13:40
   Quinn (set-up): Chrome need a good gain here. Second and seventeen.
-  Quinn (live): Marson catches it behind the line... and he's dropped. A loss of about three.
+  Quinn (live): Marson has nowhere to go. A loss of about three.
   Quinn (result): That makes it third and twenty.
 
 Q3 12:57
@@ -400,22 +403,23 @@ Q3 12:57
 Q3 12:57
   Quinn (set-up): Third and twenty-five at the Chrome thirty-seven. Big ask.
   Quinn (live): Thacksley goes to his outlet, Kingswood, about five.
-  Quinn (flag): Defensive holding, Skyline. That keeps the drive going.
-  Quinn (result): Next up, first and ten.
-  Harmon (analyst): That's a completion, but on third down it's a stop.
+  Quinn (flag): Defensive holding on Skyline. First down, offense.
+  Quinn (result): First and ten coming up.
+  Harmon (analyst): Short of the line to gain. The coverage took away everything past the sticks.
 
 Q3 12:15
-  Quinn (set-up): Thacksley at the line. First and ten, the Chrome forty-two.
+  Quinn (set-up): First and ten, Chrome, at the Chrome forty-two.
   Quinn (live): Thacksley looks... and Lorenzo Stockbrook has him! Sack!
-  Quinn (result): So second and eighteen.
-  Harmon (analyst): Good pickup on the blitz, but Stockbrook shed the block and got there anyway.
+  Quinn (result): Second and eighteen on the way.
+  Harmon (analyst): Everybody was blocked. Stockbrook just beat his man.
+  Harmon (angle): Nice play from Stockbrook, undrafted out of Kittatinny University.
 
 Q3 11:35
   Quinn (set-up): Here's second and eighteen for Chrome.
   Quinn (live): Fenwood stops Marson cold. No gain.
   Quinn (flag): Flag. Holding on Chrome. That'll bring it back.
   Harmon (follow): He was beaten on the play and held on. Costly.
-  Quinn (result): Second and twenty-eight is next.
+  Quinn (result): Second and twenty-eight next.
 
 Q3 10:55
   Quinn (set-up): Second and twenty-eight. Chrome want a chunk here.
@@ -424,32 +428,31 @@ Q3 10:55
 
 Q3 10:52
   Quinn (set-up): Long yardage. Third and twenty-eight, the Chrome twenty-four.
-  Quinn (live): Pressure on Thacksley... he throws for Bridgehurst... incomplete.
+  Quinn (live): Thacksley throws on the left... incomplete. Third down falls short.
   Quinn (result): Fourth and twenty-eight, and a choice to make.
 
 Q3 10:47
-  Quinn (kick): Waves for the fair catch. The Skyline twenty-nine.
+  Quinn (kick): Fair catch, Skyline at the Skyline twenty-nine.
 
 Q3 10:39
-  Quinn (set-up): First and ten, ball on the Skyline twenty-nine.
-  Quinn (live): Crawbrook fires on the right... Wadman on the deep dig! Just over twenty.
-  Quinn (result): First down, Skyline.
-  Harmon (analyst): When you run the ball well, play action works. That's the payoff.
+  Quinn (set-up): First and ten for Skyline at the Skyline twenty-nine.
+  Quinn (live): Crawbrook sets, throws on the right... Wadman! Just over twenty.
+  Quinn (result): Moves the chains.
+  Harmon (analyst): Play action. Make the linebackers think run for a second, and the space behind them gets bigger.
 
 Q3  9:55
-  Quinn (set-up): Crawbrook and the offense, first and ten, the Chrome forty-nine.
-  Quinn (live): Caught by Belham, about ten, maybe eleven... just enough.
-  Quinn (result): Moves the chains.
-  Harmon (analyst): Look at Crawbrook work through the progression. He didn't force it.
+  Quinn (set-up): Crawbrook at the line. First and ten, the Chrome forty-nine.
+  Quinn (live): Belham catches it, reaches... about ten, maybe eleven. He's got the first.
+  Quinn (result): That'll be a fresh set of downs.
 
 Q3  9:12
-  Quinn (set-up): First and ten, Skyline, at the Chrome thirty-nine.
-  Quinn (live): Sherhurst on the swing route, and the defense is waiting. A loss of about a yard.
-  Quinn (result): Okay, second and eleven.
+  Quinn (set-up): Skyline, first and ten, the Chrome thirty-nine.
+  Quinn (live): Sherhurst catches it behind the line... and he's dropped. A loss of about a yard.
+  Quinn (result): Second and eleven to follow.
   Harmon (analyst): Not who he was looking for, but Sherhurst was there to make the play.
 
 Q3  8:32
-  Quinn (set-up): Second and eleven. Skyline want to make third down manageable.
+  Quinn (set-up): Second and eleven, Skyline at the Chrome forty.
   Quinn (live): Huxworth the target, but Redfield makes the grab! About two.
   Quinn (result): Third and nine. Uphill from here.
 
@@ -457,10 +460,9 @@ Q3  7:50
   Quinn (set-up): Third and nine. Crawbrook will be throwing, you'd think.
   Quinn (live): Crawbrook reads it and keeps it himself. About two.
   Quinn (result): Fourth and seven. The special teams may be coming out.
-  Harmon (analyst): Running on third and medium is a gamble. The defense held up.
 
 Q3  7:09
-  Quinn (set-up): Skyline are going for it. Fourth and seven at the Chrome thirty-six.
+  Quinn (set-up): No punt team. Skyline go for it on fourth and seven.
   Quinn (live): Redfield breaks free... finally dragged down! About ten!
   Quinn (flag): Holding, offense. Skyline get backed up.
   Quinn (result): Fourth and seventeen. Let's see who comes out.
@@ -470,27 +472,25 @@ Q3  6:29
   Quinn (kick): DeSean Tubbs drops it inside the twenty. The Chrome thirteen.
 
 Q3  6:21
-  Quinn (set-up): First and ten for Chrome at the Chrome thirteen.
+  Quinn (set-up): First and ten at the Chrome thirteen.
   Quinn (live): Shanron Talridge in the backfield, drops Marson. A loss of about a yard.
-  Quinn (result): Second and eleven coming up.
+  Quinn (result): Second and eleven.
 
 Q3  5:41
-  Quinn (set-up): Second and eleven, Thacksley back at it.
-  Quinn (live): Thacksley sells the run, then hits Temcombe. Nearly twenty.
-  Quinn (result): They'll move the sticks.
-  Harmon (analyst): That's wide open. Easy throw, easy catch.
+  Quinn (set-up): Second and eleven at the Chrome twelve.
+  Quinn (live): Fake handoff, Thacksley throws on the left... caught, Temcombe. Nearly twenty.
+  Quinn (result): That's enough for a first.
 
 Q3  4:58
-  Quinn (set-up): New set of downs at the Chrome thirty.
-  Quinn (live): Kingswood, about four.
-  Quinn (result): Second and six on the way.
+  Quinn (set-up): First and ten, ball on the Chrome thirty.
+  Quinn (live): Kingswood with a solid gain. About four.
+  Quinn (result): Second and six now for Chrome.
 
 Q3  4:18
   Quinn (set-up): Next snap: second and six, the Chrome thirty-four.
   Quinn (live): Thacksley goes for it all... incomplete, intended for Temcombe.
-  Quinn (flag): Defensive holding on Skyline. First down, offense.
-  Quinn (result): That'll bring up first and ten.
-  Harmon (analyst): The pressure forced that one. Thacksley had to throw it before he wanted to.
+  Quinn (flag): Flag. Defensive holding on Skyline. Automatic first down.
+  Quinn (result): Leaves them first and ten.
 
 Q3  4:13
   Quinn (flag): Hold on, there's a flag. A false start, Chrome.
@@ -498,35 +498,36 @@ Q3  4:13
 Q3  4:13
   Quinn (set-up): First and fifteen, the Chrome thirty-four. The penalty hurts.
   Quinn (live): Thacksley takes what's there. Dotson, just over fifteen.
-  Quinn (result): Chains move.
+  Quinn (result): First down, Chrome.
+  Harmon (analyst): Nobody near him. Somebody lost track of Dotson on that play.
 
 Q3  3:29
-  Quinn (set-up): First and ten at the Skyline forty-nine.
+  Quinn (set-up): First and ten. Chrome at the Skyline forty-nine.
   Quinn (live): Thacksley flings it away with the rush closing.
-  Quinn (result): Brings up second and ten.
-  Harmon (analyst): Under pressure, nobody open. That throwaway is the smart play.
+  Quinn (result): Now second and ten.
 
 Q3  3:24
-  Quinn (set-up): Here's second and ten for Chrome.
-  Quinn (live): Caught, and Jasper Elmcott can't bring him down! Marson, just over twenty.
-  Quinn (flag): Defensive holding on Skyline. They'll decline it and take the play.
-  Quinn (result): First down Chrome.
+  Quinn (set-up): Second and ten. Chrome want a chunk here.
+  Quinn (live): Caught, Marson... Jasper Elmcott misses... more yards! Just over twenty.
+  Quinn (flag): There was a flag, defensive holding on Skyline, but it'll be declined.
+  Quinn (result): First down there.
 
 Q3  2:39
-  Quinn (set-up): Fresh set of downs, the Skyline twenty-seven.
+  Quinn (set-up): First and ten from the Skyline twenty-seven.
   Quinn (live): Screen pass, Hazeler, picks his way. About three.
-  Quinn (result): That makes it second and seven.
+  Quinn (result): Next up, second and seven.
 
 Q3  1:58
   Quinn (set-up): Chrome with it, second and seven at the Skyline twenty-four.
   Quinn (live): Dotson and Tyjuan Temwell both go for it... Dotson wins! About fifteen.
-  Quinn (result): First and goal. Chrome right on the doorstep.
-  Harmon (analyst): Cover six, quarters on one side and cover two on the other. Thacksley picked the right side to attack.
+  Quinn (result): First and goal.
+  Harmon (analyst): That's a split-field coverage. Find the weaker half and throw there. He did.
+  Harmon (angle): Five in a row for Thacksley, and that wasn't a short one. He's seeing the whole field.
 
 Q3  1:16
   Quinn (set-up): First and goal from the Skyline nine.
-  Quinn (live): Kingswood through a crease, about five.
-  Quinn (result): Second and goal to follow.
+  Quinn (live): Thacksley to Kingswood, and he gets about five.
+  Quinn (result): Brings up second and goal.
 
 Q3  0:36
   Quinn (set-up): Chrome on the doorstep. Second and goal.
@@ -536,86 +537,87 @@ Q3  0:36
 Q3  0:00
   Quinn (segment): That's the end of the third, and it's Skyline three to nothing.
   Harmon (follow): Dotson has been the go-to target. Four catches and nearly fifty yards.
-  Quinn (segment): On third down, Skyline are four of nine, Chrome four of eight.
+  Quinn (segment): Third downs: Skyline four of nine, Chrome four of eight.
   Quinn (flag): Somebody jumped. Chrome move back five. Third and goal.
 
 Q4 15:00
   Quinn (set-up): Third down, Chrome. Third and goal at the Skyline seven.
-  Quinn (live): Thacksley... in the end zone... Dotson! Touchdown!
-  Quinn (result): Just like that, Chrome are in front. Six to three.
-  Harmon (analyst): That's how you finish. Get to the red zone, come away with a touchdown.
+  Quinn (live): Dotson, in the end zone! Touchdown!
+  Quinn (result): And Chrome take the lead, six to three!
+  Quinn (angle): What a drive. Twelve plays, six minutes and twenty-one seconds off the clock.
 
 Q4 15:00
-  Quinn (kick): Extra point good.
+  Quinn (kick): The extra point is through.
 
 Q4 14:56
   Quinn (kick): Kelwood takes it out to the Skyline twenty.
 
 Q4 14:56
-  Quinn (set-up): Here's first and ten, Skyline at the Skyline twenty.
+  Quinn (set-up): Fresh set of downs, the Skyline twenty.
   Quinn (live): Sherhurst catches it short and runs away from it. Just over fifteen!
-  Quinn (result): That's a first down.
-  Harmon (analyst): The defense lost him. Sherhurst caught it all alone.
+  Quinn (result): New set of downs.
 
 Q4 14:11
-  Quinn (set-up): Skyline start at the Skyline thirty-six. First and ten.
-  Quinn (live): Redfield through the line... about seven.
+  Quinn (set-up): First down and ten to go at the Skyline thirty-six.
+  Quinn (live): Redfield finds a crease... about seven.
   Quinn (result): Second and three. Ahead of schedule.
   Harmon (analyst): The run was designed inside, but it was clogged. Redfield had the patience to see it and the speed to get outside.
 
 Q4 13:30
   Quinn (set-up): Second and three for Skyline at the Skyline forty-three.
-  Quinn (live): Thrown for Wadman... Will Atherton swats it down!
-  Quinn (flag): Flag on the defender. Interference, Chrome.
-  Harmon (follow): The defender was a step late and grabbed. That's the call.
-  Quinn (result): First and ten now for Skyline.
+  Quinn (live): The rush closes... Crawbrook throws... incomplete.
+  Quinn (flag): Flag downfield. Pass interference on Chrome.
+  Harmon (follow): Play the ball, not the man. That's a costly flag.
+  Quinn (result): That makes it first and ten.
 
 Q4 13:26
-  Quinn (set-up): Crawbrook and Skyline at the Chrome forty-seven, first and ten.
+  Quinn (set-up): Skyline with a first down at the Chrome forty-seven.
   Quinn (live): Clogged in the middle, Sherhurst heads for the edge. About four.
-  Quinn (result): Second and six next.
+  Quinn (result): Okay, second and six.
 
 Q4 12:46
   Quinn (set-up): Skyline at the Chrome forty-three. Second and six.
-  Quinn (live): Redfield... fumble! Ball's loose! Chrome have it!
+  Quinn (live): It's out! Redfield coughs it up, and Chrome recover!
   Quinn (result): And Chrome have it.
 
 Q4 12:44
-  Quinn (set-up): First and ten from the Chrome forty.
-  Quinn (live): Dotson catches it, reaches... about ten, maybe eleven. He's got the first.
-  Quinn (result): New set of downs.
+  Quinn (set-up): First and ten Chrome, from the Chrome forty.
+  Quinn (live): Thacksley to Dotson... about ten, maybe eleven... and that's enough. First down.
+  Quinn (result): First down Chrome.
 
 Q4 12:02
-  Quinn (set-up): First and ten Chrome, from midfield.
+  Quinn (set-up): Thacksley and Chrome at midfield, first and ten.
   Quinn (live): Thacksley won't take the sack. Throws it away.
-  Quinn (result): Second and ten.
+  Quinn (result): So second and ten.
 
 Q4 11:56
-  Quinn (set-up): Second and ten at midfield.
+  Quinn (set-up): Second down, long yardage. Midfield.
   Quinn (live): Thacksley to Dotson, the deep dig, nice throw. About fifteen.
-  Quinn (result): First down there.
+  Quinn (result): They'll move the sticks.
+  Harmon (analyst): The team with the lead wants first downs, not big plays. That's one.
 
 Q4 11:13
-  Quinn (set-up): First and ten. Chrome at the Skyline thirty-five.
+  Quinn (set-up): Chrome start at the Skyline thirty-five. First and ten.
   Quinn (live): Cristian Caldridge blows it up! Marson no gain.
   Quinn (result): Second and ten for Chrome.
-  Harmon (angle): The Skyline front keeps meeting Marson at the line. Third time now.
+  Harmon (angle): That's the third time Marson has been stopped for nothing or worse. Skyline are winning the run game.
 
 Q4 10:33
-  Quinn (set-up): Second and long, the Skyline thirty-five.
+  Quinn (set-up): Chrome need a good gain here. Second and ten.
   Quinn (live): Kingswood, contact, and he keeps going. Just over twenty-five.
-  Quinn (result): That sets up first and goal.
+  Quinn (result): First and goal coming up.
+  Harmon (analyst): He took the hit and kept driving. Those are the hidden yards.
 
 Q4  9:51
-  Quinn (set-up): First and goal. Nine minutes and fifty-two seconds left, and it's tight.
-  Quinn (live): Handoff to Marson, about five.
-  Quinn (result): Second and goal. Good spot.
+  Quinn (set-up): First and goal at the Skyline eight. Nine minutes and fifty-two seconds left, and every snap counts.
+  Quinn (live): Marson slashes ahead for about five.
+  Quinn (result): Sets up second and goal.
 
 Q4  9:10
-  Quinn (set-up): Nine minutes and eleven seconds left in the fourth. Second and goal, the Skyline three.
-  Quinn (live): Thacksley... Dotson... touchdown! Oh, what a time for it!
-  Quinn (result): Six for Chrome. Chrome in front, thirteen to three.
-  Harmon (analyst): Short field, small windows, and they still got it done.
+  Quinn (set-up): Nine minutes and eleven seconds left in the fourth, second and goal at the Skyline three.
+  Quinn (live): Caught! Touchdown Dotson! A huge, huge score!
+  Quinn (result): Chrome cash in. Chrome thirteen to three.
+  Harmon (analyst): Red zone touchdowns win games. They finished the drive.
 
 Q4  9:10
   Quinn (kick): And the kick is good.
@@ -625,36 +627,33 @@ Q4  9:07
 
 Q4  9:07
   Quinn (story): Chrome are closing in on a win that would make them three and two.
-  Quinn (set-up): First and ten Skyline, from the Skyline thirty-five.
+  Quinn (set-up): First down and ten to go at the Skyline thirty-five.
   Quinn (live): Redfield carries a tackler with him. Nearly thirty-five.
-  Quinn (result): And that's a first down.
-  Harmon (analyst): He took the hit and kept driving. Those are the hidden yards.
+  Quinn (result): First down, and they keep it going.
 
 Q4  8:24
-  Quinn (set-up): Crawbrook at the line. First and ten, the Chrome thirty-one.
+  Quinn (set-up): New set of downs at the Chrome thirty-one.
   Quinn (live): Crawbrook goes long for Huxworth... no connection.
-  Quinn (flag): Pass interference, Skyline. That's a costly one.
-  Harmon (follow): He got there early. You can't make contact before the ball arrives.
-  Quinn (result): First and ten to follow.
+  Quinn (flag): Flag on the defender. Interference, Skyline.
+  Quinn (result): Brings up first and ten.
 
 Q4  8:19
-  Quinn (set-up): New set of downs at the Chrome thirty-one.
+  Quinn (set-up): Here's first and ten, Skyline at the Chrome thirty-one.
   Quinn (live): Sherhurst has nowhere to go, and Greyby brings him down. A loss of about two.
-  Quinn (result): Second and twelve.
+  Quinn (result): That makes it second and twelve.
 
 Q4  7:39
-  Quinn (set-up): Second and twelve, Skyline at the Chrome thirty-three.
+  Quinn (set-up): Second and twelve, Crawbrook back at it.
   Quinn (live): Snap and throw... Huxworth on the seam. About four.
-  Quinn (result): That makes it third and eight.
+  Quinn (result): Now third and eight.
   Harmon (analyst): That's a quarterback who knows his protection. He knew a man was coming free and got rid of it in time.
 
 Q4  6:59
   Quinn (set-up): Third and eight at the Chrome twenty-nine. Tough spot.
-  Quinn (live): Third down throw for Huxworth... incomplete.
+  Quinn (live): Third down pass... can't connect with Huxworth.
   Quinn (result): Now it's fourth and eight.
 
 Q4  6:57
-  Quinn (kick): A long one for Selwin, who's six of six on the year.
   Quinn (kick): Selwin's forty-six-yarder... good.
 
 Q4  6:52
@@ -662,42 +661,41 @@ Q4  6:52
 
 Q4  6:52
   Quinn (set-up): First and ten. Run the clock, move the chains, that's the plan for Chrome.
-  Quinn (live): Thacksley to Kingswood, and he gets about four.
-  Quinn (result): And it's second and six.
+  Quinn (live): Kingswood, good push, about four.
+  Quinn (result): Sets up second and six.
 
 Q4  6:12
-  Quinn (set-up): Chrome out front, six minutes and twelve seconds left. Second and six.
+  Quinn (set-up): Second and six at the Chrome thirty-nine. Chrome would love to eat some clock.
   Quinn (live): Thacksley picks up about two and slides down.
-  Quinn (flag): Skyline called for defensive holding. The drive continues.
-  Quinn (result): Brings up first and ten.
+  Quinn (flag): Defensive holding, Skyline. That keeps the drive going.
+  Quinn (result): And it's first and ten.
 
 Q4  5:30
-  Quinn (set-up): Five minutes and thirty-one seconds left. Chrome in front, first and ten at the Chrome forty-four.
+  Quinn (set-up): Five minutes and thirty-one seconds left in the fourth. Chrome protecting a lead. First and ten.
   Quinn (live): Off the hands of Kingswood. Should have been a catch.
-  Quinn (result): That makes it second and ten.
-  Harmon (analyst): Good throw, good route, and then the ball hits the ground. That's frustrating.
+  Quinn (result): Okay, second and ten.
 
 Q4  5:26
   Quinn (set-up): Chrome would love a long drive here. Second and ten.
   Quinn (live): Thacksley, three steps and out. Dotson, about six.
-  Quinn (result): That'll bring up third and four.
+  Quinn (result): Now third and four.
 
 Q4  4:45
-  Quinn (set-up): Four minutes and forty-five seconds left, fourth quarter. Third and four at midfield.
-  Quinn (live): Thacksley to Marson, and they swarm him. A loss of about five.
-  Quinn (flag): Flag on the defense, defensive holding. That's a gift for the offense.
-  Quinn (result): First and ten on the way.
+  Quinn (set-up): Fourth quarter, third and four. Four minutes and forty-five seconds left.
+  Quinn (live): Marson on the swing route, and the defense is waiting. A loss of about five.
+  Quinn (flag): Skyline called for defensive holding. The drive continues.
+  Quinn (result): First and ten to follow.
 
 Q4  4:03
-  Quinn (set-up): Chrome ahead, four minutes left. First and ten at the Skyline forty-five.
+  Quinn (set-up): Four minutes left. Chrome in front, first and ten at the Skyline forty-five.
   Quinn (live): Little throw, big gain! Hazeler, nearly twenty!
-  Quinn (result): First down.
+  Quinn (result): And Chrome pick up the first.
 
 Q4  3:57
-  Quinn (set-up): First and ten at the Skyline twenty-six. Chrome would love to eat some clock.
+  Quinn (set-up): Chrome ahead, three minutes and fifty-seven seconds left. First and ten at the Skyline twenty-six.
   Quinn (live): Thacksley to Marson, about nine, maybe ten. Not quite to the marker.
-  Quinn (result): Sets up second and one.
-  Harmon (analyst): The deep stuff was covered. Good decision to dump it off.
+  Quinn (result): Second and one. Good spot.
+  Harmon (analyst): Nothing downfield, so he checks it down, and Marson makes something out of it.
 
 Q4  3:13
   Quinn (flag): A false start on Chrome. Second and six.
@@ -709,154 +707,152 @@ Q4  3:13
   Quinn (flag): Flag before the snap. A false start, on Chrome.
 
 Q4  3:13
-  Quinn (set-up): Three minutes and fourteen seconds left in the fourth. Chrome protecting a lead. Second and sixteen.
-  Quinn (live): Thacksley launches it... Bridgehurst... all alone... touchdown!
+  Quinn (set-up): Chrome out front, three minutes and fourteen seconds left. Second and sixteen.
+  Quinn (live): Deep ball... Bridgehurst has it... he's gone! Touchdown!
   Quinn (result): That stretches it. Chrome twenty to six.
-  Harmon (analyst): Not a fastball, a placed ball. Thacksley dropped it in the bucket.
+  Harmon (analyst): That's touch. He took a little off it and let it drop in.
 
 Q4  3:13
-  Quinn (kick): Point after, good.
+  Quinn (kick): Kick is good.
 
 Q4  3:09
   Quinn (kick): Deep kick, touchback. Skyline start at the Skyline thirty-five.
 
 Q4  3:09
-  Quinn (set-up): Crawbrook gets them set. First and ten, three minutes and nine seconds left.
+  Quinn (set-up): Skyline hurrying. First and ten, three minutes and nine seconds left.
   Quinn (live): Crawbrook throws on the left... incomplete.
-  Quinn (result): Second and ten next.
+  Quinn (result): Second and ten coming up.
 
 Q4  3:05
-  Quinn (set-up): Skyline need a good gain here. Second and ten.
+  Quinn (set-up): Second and ten for Skyline.
   Quinn (live): Blanket coverage from Greyby... and Stockdale makes the catch! About six.
-  Quinn (result): Third and four coming up.
+  Quinn (result): Third and four on the way.
 
 Q4  2:48
   Quinn (set-up): Third and four. The middle distance, where anything goes.
   Quinn (live): Selcombe gets him on third down! A loss of about seven.
-  Quinn (result): Fourth and eleven next.
+  Quinn (result): Fourth and eleven. Let's see who comes out.
 
 Q4  2:32
   Quinn (flag): False start on Skyline. Back five.
 
 Q4  2:32
-  Quinn (set-up): Quick snap here, fourth and sixteen, two minutes and thirty-two seconds left.
+  Quinn (set-up): Two minutes and thirty-two seconds left. Fourth and sixteen at the Skyline twenty-nine.
   Quinn (live): Crawbrook throws on fourth down... no good! Incomplete!
   Quinn (flag): Flag on Skyline, holding on the offense. Declined.
-  Quinn (result): Stopped on fourth down. Chrome ball.
+  Quinn (result): Not enough. Chrome get the ball.
 
 Q4  2:29
-  Harmon (note): Chrome have had it for nearly thirty-three minutes. That keeps the Skyline offense on the sideline.
-  Quinn (set-up): Chrome with a first down at the Skyline twenty-nine.
-  Quinn (live): Thacksley throws long... caught by Temcombe... and he's in! Touchdown!
-  Quinn (result): Chrome widen the gap, twenty-seven to six.
-  Harmon (analyst): That's a catch in traffic. Daonte Thackwin did everything right.
-
-Q4  2:29
-  Quinn (kick): Point after is good.
+  Harmon (note): Nearly thirty-three minutes of possession for Chrome. That's how you protect a lead: keep the ball.
+  Quinn (set-up): First and ten at the Skyline twenty-nine.
+  Quinn (live): Here it comes... Temcombe runs under it... touchdown!
+  Quinn (result): Chrome pull away. Twenty-seven to six.
+  Harmon (angle): Temcombe, a third-round pick out of Choptank University, with a big play there.
 
 Q4  2:25
   Quinn (kick): Touchback. Skyline at the Skyline thirty-five.
 
 Q4  2:25
-  Quinn (set-up): Hurry-up. First and ten, two minutes and twenty-five seconds left.
+  Quinn (set-up): Crawbrook gets them set. First and ten, two minutes and twenty-five seconds left.
   Quinn (live): Crawbrook, looking for Belham... can't connect.
   Quinn (result): Second and ten is next.
 
 Q4  2:22
-  Quinn (set-up): Second and ten, the Skyline thirty-five. Set up a shorter third down.
+  Quinn (set-up): Second and long, the Skyline thirty-five.
   Quinn (live): In and out of Crawbrook's hands. Huxworth, about nine.
   Quinn (result): Third and one. Short.
 
 Q4  2:03
-  Quinn (set-up): Clock running, two minutes left. Third and one.
-  Quinn (live): Batted away by Selcombe. Incomplete.
-  Quinn (result): Fourth and one. What will they do?
+  Quinn (set-up): Two minutes left. Third and one, Skyline at the Skyline forty-four.
+  Quinn (live): Thrown to Huxworth... and Selcombe gets there in time.
+  Quinn (result): Fourth and one. The special teams may be coming out.
 
 Q4  2:01
   Quinn (set-up): Fourth and one, the Skyline forty-four. Two minutes left.
   Quinn (live): Out fast, Huxworth, about six.
-  Quinn (result): And Skyline pick up the first.
+  Quinn (result): First down.
 
 Q4  2:00
-  Quinn (segment): Two-minute warning. Chrome lead twenty-eight to six.
-  Quinn (set-up): Here's first and ten, Skyline at midfield.
-  Quinn (clock): Three timeouts left for Skyline.
+  Quinn (segment): We stop for the two-minute warning. Chrome ahead, twenty-eight to six.
+  Quinn (set-up): First and ten. Skyline at midfield.
+  Quinn (clock): Skyline have three timeouts left.
   Quinn (live): Belham can't pull it in. Incomplete.
-  Quinn (flag): Interference! Chrome flagged on that one.
-  Quinn (result): Next up, first and ten.
+  Quinn (flag): Interference called on Chrome. Big penalty.
+  Quinn (result): Leaves them first and ten.
 
 Q4  1:56
-  Quinn (set-up): Skyline hurrying. First and ten, a minute and fifty-seven seconds left.
+  Quinn (set-up): Skyline at the line in a hurry. First and ten.
   Quinn (live): Dalden all over him... Kelwood still comes down with it! Just over ten.
-  Quinn (result): First down, and they keep it going.
+  Quinn (result): That's a first down.
 
 Q4  1:38
-  Quinn (set-up): Crawbrook and Skyline at the Chrome thirty-seven, first and ten.
-  Quinn (live): Redfield gets about four on the carry.
-  Quinn (result): Sets up second and six.
+  Quinn (set-up): Crawbrook at the line. First and ten, the Chrome thirty-seven.
+  Quinn (live): Redfield through a crease, about four.
+  Quinn (result): Second and six.
 
 Q4  1:21
-  Quinn (set-up): Quick snap here, second and six, a minute and twenty-two seconds left.
-  Quinn (live): Tyandre Wilkinson gets a piece of it. Incomplete.
-  Quinn (result): Third and six now for Skyline.
+  Quinn (set-up): A minute and twenty-two seconds left. Second and six at the Chrome thirty-three.
+  Quinn (live): Thrown for Wadman... Tyandre Wilkinson swats it down!
+  Quinn (result): Third and six next.
 
 Q4  1:18
   Quinn (set-up): Third and six at the Chrome thirty-three. Skyline have options.
-  Quinn (clock): Skyline have three timeouts left.
   Quinn (live): Alofa Rutson stays with him and gets a hand in. Incomplete.
-  Quinn (result): Now it's fourth and six.
+  Quinn (result): Fourth and six. What will they do?
 
 Q4  1:14
   Quinn (set-up): Fourth and six, the Chrome thirty-three. A minute and fifteen seconds left.
+  Quinn (clock): Three timeouts left for Skyline.
   Quinn (live): Quick throw to the sideline, Huxworth. About ten.
-  Quinn (result): And Skyline pick up the first.
+  Quinn (result): First down.
 
 Q4  0:56
-  Quinn (set-up): Crawbrook and the offense, first and ten, the Chrome twenty-three.
+  Quinn (set-up): Skyline with a first down at the Chrome twenty-three.
   Quinn (live): Crawbrook dumps it off, Wadman, about six.
-  Quinn (result): Okay, second and four.
+  Quinn (result): So second and four.
 
 Q4  0:37
-  Quinn (set-up): Thirty-eight seconds left. Second and four at the Chrome seventeen.
-  Quinn (live): Huxworth, in the end zone! Touchdown!
-  Quinn (result): Skyline get closer. Chrome still lead, twenty-eight to twelve.
+  Quinn (set-up): Clock is a factor. Second and four, thirty-eight seconds left.
+  Quinn (live): Crawbrook... in the end zone... Huxworth! Touchdown!
+  Quinn (result): Still Chrome, but now it's twenty-eight to twelve.
 
 Q4  0:37
-  Quinn (kick): Kick is good.
+  Quinn (kick): Extra point is good.
 
 Q4  0:32
-  Quinn (kick): Onside kick! Chrome take over at the Skyline forty-five.
+  Quinn (kick): The onside try... and Chrome have it.
 
 Q4  0:32
-  Quinn (set-up): First and ten, ball on the Skyline forty-five.
+  Quinn (set-up): First and ten Chrome, from the Skyline forty-five.
+  Quinn (clock): Skyline have three timeouts left to stop the clock.
   Quinn (live): Thacksley checks it down to Marson. About two.
-  Quinn (result): Leaves them second and eight.
+  Quinn (result): Next up, second and eight.
 
 Q4  0:28
   Quinn (flag): Skyline jump the snap. Offside, five free yards.
 
 Q4  0:28
   Quinn (set-up): Second and three. Plenty of options for Thacksley.
-  Quinn (clock): Skyline have two timeouts left to stop the clock.
-  Quinn (live): Kingswood keeps the legs going. About four.
-  Quinn (result): First down there.
+  Quinn (live): Kingswood gets about four on the carry.
+  Quinn (result): And Chrome pick up the first.
 
 Q4  0:26
-  Quinn (set-up): First and ten from the Skyline thirty-four.
-  Quinn (live): Marson, good push, about four.
+  Quinn (set-up): Thacksley and the offense, first and ten, the Skyline thirty-four.
+  Quinn (live): Handoff to Marson, about four.
   Quinn (flag): There's a hold called on Chrome.
   Harmon (follow): He lost his feet and grabbed. The official was right there.
-  Quinn (result): Now first and twenty.
+  Quinn (result): That'll bring up first and twenty.
 
 Q4  0:23
   Quinn (set-up): First and twenty now, Chrome backed up a little.
-  Quinn (live): Kingswood picks up about five.
+  Quinn (clock): Skyline have no timeouts left to stop the clock.
+  Quinn (live): Kingswood, about five.
   Quinn (flag): Flag for holding, Chrome. That wipes it out.
   Harmon (follow): The defender had him beat, and he grabbed to stop it.
-  Quinn (result): So first and thirty.
+  Quinn (result): First and thirty now for Chrome.
 
 Q4  0:00
-  Quinn (segment): The final: Chrome twenty-eight to thirteen.
-  Harmon (follow): Thacksley finished twenty-seven of thirty-seven for over two hundred yards. That's a full day's work.
+  Quinn (segment): And Chrome hold on. Final, twenty-eight to thirteen.
+  Harmon (follow): Give some credit to Dotson. Nine catches and nearly ninety yards.
 
 Final: Skyline 13, Chrome 28

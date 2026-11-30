@@ -282,3 +282,130 @@ TEST_CASE("booth feed: each team's season, the matchup and a quarterback's seaso
     CHECK(rematch);
     w.season.results.clear();
 }
+
+// #110 group 2: who's missing from this week's injury report (notable: a regular starter), who's playing hurt, and
+// the roster firsts on a player's background: a debut, a first start, a new team (signed or traded), a new deal, a
+// high draft pick.
+TEST_CASE("booth feed: the injury report's missing starters, playing hurt and roster firsts")
+{
+    Lab L;
+    World& w = L.w;
+    const std::string home = w.L.teams[0].id, away = w.L.teams[1].id, third = w.L.teams[2].id;
+    const int season = w.year.season;
+    w.season.results.clear();
+    w.season.results.push_back({"g1", 1, home, third, 20, 10, 2, 1});
+    w.season.results.push_back({"g2", 2, third, home, 13, 17, 1, 2});
+    SimEngine engine;
+    const SimMatch m = prepare_sim_match(w, req(w, home, away, 43), false);
+    std::set<std::string> playing(m.lineups[0].begin(), m.lineups[0].end());
+    playing.insert(m.specialists[0][0]);
+    playing.insert(m.specialists[0][1]);
+    // A home player not dressed today who has started both games, out with an ankle; a bench player not notable.
+    const Player* starter = nullptr;
+    const Player* bench = nullptr;
+    for (const Player* p : w.on_team(home, Status::Roster))
+        if (!playing.count(p->id) && p->group != "ST") {
+            if (!starter) starter = p;
+            else if (!bench) bench = p;
+        }
+    REQUIRE(starter != nullptr);
+    REQUIRE(bench != nullptr);
+    for (const Player* p : {starter, bench}) {
+        w.file(p->id).seasons.clear();
+        w.file(p->id).proBowls = 0;
+    }
+    w.file(starter->id).line(season, home).gamesStarted = 2;
+    // Playing hurt: the home quarterback, questionable with a hamstring.
+    const Player* qb = w.player(m.lineups[0][fsim::kPersonQB]);
+    REQUIRE(qb != nullptr);
+    InjuryReportWeek rep;
+    rep.season = season;
+    rep.week = 1;
+    rep.lines.push_back({});
+    rep.lines.back().playerId = starter->id;
+    rep.lines.back().bodyPart = "ankle";
+    rep.lines.back().designation = "Out";
+    rep.lines.back().timeline = "Week to week";
+    rep.lines.push_back({});
+    rep.lines.back().playerId = bench->id;
+    rep.lines.back().bodyPart = "knee";
+    rep.lines.back().designation = "Out";
+    rep.lines.push_back({});
+    rep.lines.back().playerId = qb->id;
+    rep.lines.back().bodyPart = "hamstring";
+    rep.lines.back().designation = "Questionable";
+    w.teams.at(home).injuryReports = {rep};
+    // Roster firsts on the away side's receivers: a debut (and so a first start), a signing from the third team, a
+    // trade from it, a new deal this week, this year's third overall pick.
+    std::array<const Player*, 5> r{};
+    for (int i = 0; i < 5; ++i) {
+        r[std::size_t(i)] = w.player(m.lineups[1][std::size_t(fsim::kPersonReceiver + i)]);
+        REQUIRE(r[std::size_t(i)] != nullptr);
+        PlayerFile& f = w.file(r[std::size_t(i)]->id);
+        f.seasons.clear();
+        f.priorSeasons = 1; // a veteran: no debut
+        f.draftRound = 0;
+        f.line(season - 1, away).gamesActive = 16; // here last season
+    }
+    w.file(r[0]->id).priorSeasons = 0;
+    w.file(r[0]->id).seasons.clear();
+    for (int i : {1, 2}) {
+        PlayerFile& f = w.file(r[std::size_t(i)]->id);
+        f.seasons.clear();
+        f.line(season - 1, third).gamesActive = 16;
+    }
+    TradeRecord tr;
+    tr.day = w.today;
+    tr.from = third;
+    tr.to = away;
+    tr.fromPlayers = {r[2]->id};
+    w.trades.push_back(tr);
+    w.log_tx(away, "extension", r[3]->id, "Extension");
+    PlayerFile& pick = w.file(r[4]->id);
+    pick.draftRound = 1;
+    pick.draftPick = 3;
+    pick.draftYear = season;
+
+    const fcall::BoothInfo info = booth_info(w, m, &engine);
+    REQUIRE(info.missing[0].size() == 1); // the starter; the bench player isn't notable; the quarterback is playing
+    const fcall::BoothInfo::Story& out = info.missing[0][0];
+    CHECK(out.tokens.at("out_name") == starter->name());
+    CHECK(out.tokens.at("out_injury") == "an ankle injury");
+    CHECK(out.tokens.at("out_role").rfind("their starting ", 0) == 0);
+    CHECK(out.facts.at("out_rank") == 1);
+    CHECK(out.facts.at("out_timeline") == 1);
+    CHECK(info.missing[1].empty());
+    auto bg = [&](int side, int person) {
+        fcall::Facts f;
+        fcall::Tokens t;
+        info.background(side, person, f, t);
+        return std::make_pair(f, t);
+    };
+    const auto q = bg(0, fsim::kPersonQB);
+    CHECK(q.first.at("inj_status") == 1);
+    CHECK(q.second.at("inj_injury") == "a hamstring injury");
+    const auto d = bg(1, fsim::kPersonReceiver);
+    CHECK(d.first.at("debut") == 1);
+    CHECK(d.first.at("first_start") == 1);
+    const auto s1 = bg(1, fsim::kPersonReceiver + 1);
+    CHECK(s1.first.at("new_team") == 2);
+    CHECK(s1.second.at("old_team") == w.L.team(third).name);
+    CHECK(s1.first.count("debut") == 0);
+    const auto s2 = bg(1, fsim::kPersonReceiver + 2);
+    CHECK(s2.first.at("new_team") == 1);
+    const auto s3 = bg(1, fsim::kPersonReceiver + 3);
+    CHECK(s3.first.at("new_deal") == 1);
+    CHECK(s3.first.count("new_team") == 0); // here last season
+    const auto s4 = bg(1, fsim::kPersonReceiver + 4);
+    CHECK(s4.first.at("draft_pick") == 3);
+    CHECK(s4.second.at("pick_words") == "the third overall pick in this year's draft");
+    // The snapshot carries the missing list; a called game tells it before kickoff.
+    const fcall::BoothInfo snap = booth_snapshot(w, m, &engine, nullptr);
+    REQUIRE(snap.missing[0].size() == 1);
+    const fcall::RuleSet rules = fcall::load_rules();
+    const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, snap);
+    bool told = false;
+    for (const fcall::Line& l : b.booth->lines()) told = told || (l.snap == -1 && l.text.find(starter->name()) != std::string::npos);
+    CHECK(told);
+    w.season.results.clear();
+}

@@ -378,8 +378,13 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   each team's third downs, red-zone trips, giveaways and points off them, flags, yards, time of possession and the
   scoring run; notes at quiet drive starts, timeouts in the two-minute drill, the kicker's numbers before a field goal,
   the teams' numbers at the quarter breaks and halftime (`data/commentary/57-numbers.json`; README "The game's numbers").
-- **Not yet:** groups 2-6 of the research (injuries and roster firsts, ranks and milestones, the standings around the
-  game, coaches and places), the voice (stage 7).
+- **Injuries and roster firsts (2026-11-30, group 2):** who's missing from this week's public injury report (a leader,
+  a Pro Bowler or a regular starter; before kickoff, a second key one later), the backup quarterback's introduction,
+  and on a player's first touch his debut, first start, first game for a new team (traded or signed), playing through
+  a questionable or doubtful injury, a new extension, or a high draft pick (`data/commentary/58-roster.json`; README
+  "Injuries and roster firsts").
+- **Not yet:** groups 3-6 of the research (ranks and milestones, the standings around the game, coaches and places),
+  the voice (stage 7).
   Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
   set-up lines, drive facts every snap.
 

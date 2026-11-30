@@ -169,6 +169,65 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
     for (const Line* l : stories) CHECK(l->at < 0);
 }
 
+// #110 group 2: who's missing (the injury report) before kickoff and later, the backup quarterback's introduction, and
+// the roster firsts on a player's first touch (a debut, a new team, playing hurt, the draft).
+TEST_CASE("injuries and roster firsts: who's out before kickoff, the backup's start, firsts on first touch")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    BoothInfo b = info(23);
+    auto out = [](int group, int rank, const char* name, const char* role, const char* inj, int timeline, int weeks) {
+        BoothInfo::Story s;
+        s.facts = {{"out_group", group}, {"out_rank", rank}, {"out_leader", rank == 2}, {"out_timeline", timeline}, {"out_weeks", weeks}};
+        s.tokens = {{"out_name", name}, {"out_last", name}, {"out_pos", "x"}, {"out_role", role}, {"out_injury", inj},
+                    {"out_timeline_words", "x"}};
+        return s;
+    };
+    b.missing[0] = {out(1, 2, "Ray Okafor", "their starting quarterback", "an ankle injury", 1, 0),
+                    out(3, 2, "Lee Banks", "their leading receiver", "a hamstring injury", 2, 0)};
+    b.missing[1] = {out(8, 1, "Tom Vance", "their starting cornerback", "a knee injury", 3, 0)};
+    // Every skill player at home has a first to tell; the away side's are veterans with nothing new.
+    b.background = [](int t, int p, Facts& f, Tokens& k) {
+        if (t != 0) return;
+        if (p == fsim::kPersonQB) f["first_start"] = 1;
+        else if (p == fsim::kPersonReceiver) f["debut"] = 1;
+        else if (p == fsim::kPersonReceiver + 1) f["new_team"] = 1, k["old_team"] = "Pilots";
+        else if (p == fsim::kPersonReceiver + 2) f["inj_status"] = 1, k["inj_injury"] = "a groin injury";
+        else if (p == fsim::kPersonReceiver + 3) f["draft_pick"] = 3, k["pick_words"] = "the third overall pick in this year's draft";
+    };
+    const Broadcast g = broadcast_game(setup(23), rs, b);
+    std::map<std::string, int> said;
+    bool qb_out = false, receiver_out = false, corner_out = false, backup = false;
+    for (const Line& l : g.booth->lines()) {
+        if (l.rule.rfind("missing", 0) == 0 || l.rule.rfind("ang.roster", 0) == 0 || l.rule.rfind("story.qb.", 0) == 0) {
+            ++said[l.rule];
+            MESSAGE(l.rule << ": " << l.text);
+            CHECK(l.text.find('{') == std::string::npos);
+        }
+        if (l.rule.rfind("missing", 0) == 0 && l.rule.find(".why") == std::string::npos) {
+            qb_out = qb_out || (l.snap == -1 && l.text.find("Ray Okafor") != std::string::npos && l.text.find("ankle") != std::string::npos);
+            receiver_out = receiver_out || l.text.find("Lee Banks") != std::string::npos;
+            corner_out = corner_out || (l.snap == -1 && l.text.find("Tom Vance") != std::string::npos);
+            CHECK(l.at < 0);
+        }
+        if (l.rule.rfind("story.qb.backup", 0) == 0) backup = l.text.find("Ray Okafor") != std::string::npos;
+    }
+    CHECK(qb_out);       // the most notable one before kickoff
+    CHECK(corner_out);   // the other team's too
+    CHECK(said["missing.season"] == 1); // the corner is out for the season
+    CHECK(receiver_out); // the second key player at a later drive start
+    CHECK(said["missing.also"] == 1);
+    CHECK(backup);       // the backup's introduction names the starter he replaces
+    // Roster firsts: each player's once, on his first touch; nothing about the away side's veterans.
+    int firsts = 0;
+    for (const auto& [rule, n] : said)
+        if (rule.rfind("ang.roster", 0) == 0) {
+            CHECK_MESSAGE(n == 1, rule);
+            firsts += n;
+        }
+    CHECK(firsts >= 3);
+}
+
 TEST_CASE("stories: a game with no management behind it tells none")
 {
     const RuleSet rs = load_rules();

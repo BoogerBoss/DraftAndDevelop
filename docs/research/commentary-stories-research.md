@@ -3,7 +3,8 @@
 Rob asked (2026-11-29): research more things that make sense to say and that real broadcasts say. This lists what a
 pro football broadcast talks about beyond the play, checks each against what the game already knows, and ranks what
 to build next. The first batch (records, streaks, the matchup, quarterbacks' and players' season lines, last game,
-late stakes) is built: `data/commentary/56-stories.json`.
+late stakes) is built: `data/commentary/56-stories.json`. Group 1 (the game's numbers, `57-numbers.json`) and group 2
+(injuries and roster firsts, `58-roster.json`) are built too.
 
 ## How broadcasts use stories (what the research says)
 

@@ -54,6 +54,12 @@ struct BoothInfo {
     };
     std::array<Story, 2> season;
     Story matchup;
+    // Who's missing (#110 group 2, the week's public injury report): each team's notable players not playing today,
+    // most notable first. Facts: out_rank (2 a team leader or a Pro Bowler, 1 a regular starter), out_group (1 QB, 2 RB,
+    // 3 WR, 4 TE, 5 OL, 6 DL, 7 LB, 8 CB, 9 S, 10 K/P), out_leader, out_pro_bowl, out_timeline (0 none given, 1 week to
+    // week, 2 out some weeks, 3 season-ending). Tokens: out_name, out_last, out_pos ("receiver"), out_role ("their
+    // leading receiver"), out_injury ("hamstring"), out_timeline_words ("for the season").
+    std::array<std::vector<Story>, 2> missing;
 };
 
 // Made-up names for games with no roster behind them (tuning, the 3D game before management feeds it): each
@@ -150,7 +156,9 @@ private:
     void update_angles(const fsim::PlayRecord& rec, const After& after, const Facts& f);
     // Stories (#110 C3 stories): the matchup before kickoff, a quarterback's season before his first snap, a team's season,
     // its last game and the last meeting at quiet drive starts, what's at stake late.
-    enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7 };
+    enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7, kMissing = 8 };
+    std::array<int, 2> missing_told_{}; // how many of each team's missing players the booth has told
+    int missing_pick_ = 0;              // the one story(kMissing) tells
     void before_snap(const fsim::PlayRecord& rec);
     bool drive_story(const fsim::PlayRecord& rec, double at);
     bool story(int kind, int team, const fsim::PlayRecord* rec, double at, int quarter, double clock);
@@ -166,7 +174,8 @@ private:
     std::array<bool, 2> qb_intro_{}, season_told_{}, last_week_told_{};
     bool meeting_told_ = false, stakes_told_ = false;
     int story_drive_team_ = -1; // the offense whose drive start the stories last looked at
-    std::set<std::pair<int, int>> form_said_; // players whose season form the booth has told this game
+    std::set<std::pair<int, int>> form_said_;
+    std::set<std::pair<int, int>> roster_said_; // players whose roster first (debut, new team, playing hurt ...) was looked at // players whose season form the booth has told this game
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);

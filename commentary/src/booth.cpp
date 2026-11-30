@@ -47,7 +47,7 @@ const std::vector<std::string> kSnapFacts = {
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
     "wp_after", "wp_swing", "wp_swing_abs", "lead_change", "lead_taken", "tied_now", "margin_after", "next_down",
-    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "form_kind", "timeouts_off", "timeouts_def"};
+    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
     "coverer", "misser", "gain", "hedge", "air", "route", "zone", "side", "spot", "spot_end", "down_distance",
@@ -55,7 +55,7 @@ const std::vector<std::string> kSnapTokens = {
     "foul_words", "flagged",
     // angles
     "star", "star_line", "hot_streak", "cold_streak", "drive_plays", "drive_yards", "drive_time", "sacks_count", "season_line",
-    "timeouts_off_words", "timeouts_def_words"};
+    "timeouts_off_words", "timeouts_def_words", "roster_old_team", "roster_injury", "roster_pick"};
 const std::vector<TokenNeed> kSnapNeeds = {
     {"carrier", "has_carrier", 1, 1},     {"catcher", "completed", 1, 1},      {"target", "has_target", 1, 1},
     {"tackler", "has_tackler", 1, 1},     {"sacker", "sacked", 1, 1},          {"interceptor", "intercepted", 1, 1},
@@ -65,7 +65,8 @@ const std::vector<TokenNeed> kSnapNeeds = {
     {"trailer", "tied_now", 0, 0},        {"foul_words", "foul", 1, kAny},       {"flagged", "foul", 1, kAny},
     {"star", "angle_big_day", 1, kAny},     {"star_line", "angle_big_day", 1, kAny}, {"hot_streak", "angle_qb_hot", 1, kAny},
     {"cold_streak", "angle_qb_cold", 1, kAny}, {"drive_plays", "angle_drive", 1, kAny}, {"drive_yards", "angle_drive", 1, kAny},
-    {"drive_time", "angle_drive", 1, kAny}, {"sacks_count", "angle_sacks_allowed", 1, kAny}, {"season_line", "angle_season_form", 1, kAny}};
+    {"drive_time", "angle_drive", 1, kAny}, {"sacks_count", "angle_sacks_allowed", 1, kAny}, {"season_line", "angle_season_form", 1, kAny},
+    {"roster_old_team", "angle_roster", 1, kAny}, {"roster_injury", "angle_roster", 1, kAny}, {"roster_pick", "angle_roster", 1, kAny}};
 
 const std::vector<std::string> kKickFacts = {
     "quarter", "clock", "margin", "wp", "two_minute", "late_close", "blowout", "early", "playoff", "overtime", "kick_result",
@@ -159,7 +160,7 @@ std::string over_words(int yards)
 // Each storyline's team and the other team: {lead_change_team}, {lead_change_other} ... (each needs its own angle).
 const std::vector<std::string> kAngleNames = {"lead_change", "tied", "comeback", "big_swing", "big_day", "qb_hot", "qb_cold", "drops",
                                               "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out", "rookie_first",
-                                              "revenge", "contract_year", "reputation", "background", "season_form"};
+                                              "revenge", "contract_year", "reputation", "background", "season_form", "roster"};
 // A person's background (BoothInfo::background), per role on the snap: carrier_rookie, catcher_college ...
 const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor"};
 const std::vector<std::string> kBgFacts = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
@@ -170,8 +171,13 @@ const std::vector<std::string> kBgFacts = {"rookie", "years_pro", "draft_round",
                                            "season_rec_td", "season_sacks", "season_picks", "season_tackles", "last_games",
                                            "last_pass_yds", "last_pass_td", "last_int", "last_rush_yds", "last_rec", "last_rec_yds",
                                            "last_sacks", "season_fg_att", "season_fg_made", "season_fg_long", "season_fg50_att",
-                                           "season_fg50_made"};
-const std::vector<std::string> kBgTokens = {"college", "hometown", "draft_words"};
+                                           "season_fg50_made",
+                                           // roster firsts and the injury report (#110 group 2)
+                                           "inj_status", "new_team", "debut", "first_start", "draft_pick", "draft_ago", "new_deal"};
+const std::vector<std::string> kBgTokens = {"college", "hometown", "draft_words", "inj_injury", "old_team", "pick_words"};
+// A missing player (BoothInfo::missing), told as a story (kMissing).
+const std::vector<std::string> kMissingFacts = {"out_rank", "out_group", "out_leader", "out_pro_bowl", "out_timeline", "out_weeks", "out_nth"};
+const std::vector<std::string> kMissingTokens = {"out_name", "out_last", "out_pos", "out_role", "out_injury", "out_timeline_words"};
 // Stories (#110 C3 stories): a team's season, the matchup, a quarterback's season.
 const std::vector<std::string> kTeamStoryFacts = {"wins", "losses", "ties", "games", "streak", "last_result", "last_margin", "last_home",
                                                   "div_rank", "games_back", "seed", "week", "last_season_wins",
@@ -184,7 +190,7 @@ EventDef story_event(const std::string& name)
                {"story", "story_home", "quarter", "clock", "margin", "wp", "late_close", "blowout", "playoff", "overtime", "two_minute", "early"},
                {"team", "other", "team_city", "other_city", "record", "other_record", "record_if_win", "record_if_loss", "win_streak",
                 "loss_streak", "last_opponent", "last_score", "seed_words", "div_place", "games_back", "meeting_score", "meeting_when",
-                "series_streak", "qb", "qb_season_line", "qb_last_line", "lead_score", "pbp", "analyst"},
+                "series_streak", "qb", "qb_season_line", "qb_last_line", "lead_score", "pbp", "analyst", "missing_qb"},
                {{"record", "team_games", 1, kAny},
                 {"record_if_win", "team_games", 1, kAny},
                 {"record_if_loss", "team_games", 1, kAny},
@@ -200,7 +206,16 @@ EventDef story_event(const std::string& name)
                 {"meeting_when", "match_last", 1, 1},
                 {"series_streak", "match_streak", 2, kAny},
                 {"qb_season_line", "qb_season_games", 1, kAny},
-                {"qb_last_line", "qb_last_games", 1, kAny}}};
+                {"qb_last_line", "qb_last_games", 1, kAny},
+                {"missing_qb", "team_missing_qb", 1, kAny}}};
+    for (const std::string& k : kMissingFacts) e.facts.push_back(k);
+    for (const std::string& k : kMissingTokens) {
+        e.tokens.push_back(k);
+        e.needs.push_back({k, "story", 8, 8}); // (a missing-player story)
+    }
+    e.facts.push_back("team_missing_qb");
+    e.facts.push_back("other_missing_qb");
+    e.facts.push_back("team_missing");
     for (const std::string& k : kTeamStoryFacts) {
         e.facts.push_back("team_" + k);
         e.facts.push_back("other_" + k);
@@ -417,6 +432,12 @@ void Booth::open()
     // With nothing between them, the two teams' records.
     if (!info_.matchup.facts.empty() && !story(kMatchup, 0, nullptr, cursor_, 1, info_.quarter_seconds) && has_season(0))
         story(kPreview, 0, nullptr, cursor_, 1, info_.quarter_seconds);
+    // Who's missing today (the injury report): each team's most notable absence.
+    for (int t : {0, 1})
+        if (!info_.missing[std::size_t(t)].empty()) {
+            missing_pick_ = missing_told_[std::size_t(t)]++;
+            story(kMissing, t, nullptr, cursor_, 1, info_.quarter_seconds);
+        }
 }
 
 void Booth::segments_before(const PlayRecord& rec)
@@ -1032,6 +1053,36 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
                     angles_.push_back({"season_form", 3, ft, fp, {{"season_line", line}}, {{"angle_season_form", 3}, {"form_kind", double(kind)}}});
             }
         }
+        // Roster firsts and the injury report (#110 group 2), once a game, at the same moment: his first game, first
+        // start, first game for a new team, playing through an injury, a new contract, a high draft pick. Season memory
+        // keeps the ones that would repeat every week (a new deal, the draft) to once a season.
+        if (fp >= 0 && fp != fsim::kPersonQB && roster_said_.insert({ft, fp}).second) {
+            const Background& b = background(ft, fp);
+            auto bf = [&](const char* k) {
+                const auto it = b.facts.find(k);
+                return it == b.facts.end() ? 0.0 : it->second;
+            };
+            auto tk = [&](const char* k) {
+                const auto it = b.tokens.find(k);
+                return it == b.tokens.end() ? std::string() : it->second;
+            };
+            auto said = [&](const char* topic) { return info_.said_this_season && info_.said_this_season(ft, fp, topic); };
+            int kind = 0;
+            const char* topic = nullptr;
+            if (bf("known") > 0) {
+                if (bf("debut") > 0) kind = 1, topic = "debut";
+                else if (bf("first_start") > 0) kind = 2, topic = "first_start";
+                else if (bf("new_team") > 0 && !said("new_team")) kind = 3, topic = "new_team";
+                else if (bf("inj_status") > 0) kind = 4;
+                else if (bf("new_deal") > 0 && !said("new_deal")) kind = 5, topic = "new_deal";
+                else if (bf("draft_pick") > 0 && !said("draft_pick")) kind = 6, topic = "draft_pick";
+            }
+            if (kind > 0) {
+                angles_.push_back({"roster", 4, ft, fp, {{"roster_old_team", tk("old_team")}, {"roster_injury", tk("inj_injury")}, {"roster_pick", tk("pick_words")}},
+                                   {{"angle_roster", 4}, {"roster_kind", double(kind)}, {"roster_via", bf("new_team")}, {"roster_status", bf("inj_status")}}});
+                if (topic && info_.mark_said) info_.mark_said(ft, fp, topic);
+            }
+        }
     }
     // The top angle's people and teams are the angle tokens.
     const Angle* top = nullptr;
@@ -1218,6 +1269,15 @@ bool Booth::drive_story(const PlayRecord& rec, double at)
     const double clock = rec.clock / 10.0;
     const int d = drives_[std::size_t(o)];
     if (rec.quarter < info_.quarters) {
+        // Another key player missing (a leader or a Pro Bowler; the first was told before kickoff).
+        const auto& out = info_.missing[std::size_t(o)];
+        const int next = missing_told_[std::size_t(o)];
+        if (d >= 4 && next < 2 && next < int(out.size())) {
+            const auto r = out[std::size_t(next)].facts.find("out_rank");
+            ++missing_told_[std::size_t(o)];
+            missing_pick_ = next;
+            if (r != out[std::size_t(next)].facts.end() && r->second >= 2 && story(kMissing, o, &rec, at, rec.quarter, clock)) return true;
+        }
         if (!has_season(o)) return false;
         if (!season_told_[std::size_t(o)] && d >= 2) {
             season_told_[std::size_t(o)] = true;
@@ -1372,6 +1432,20 @@ bool Booth::story(int kind, int t, const PlayRecord* rec, double at, int quarter
     f["match_last_ago"] = get(mf, "last_ago");
     f["match_last_playoff"] = get(mf, "last_playoff");
     f["match_streak"] = home ? get(mf, "streak") : -get(mf, "streak");
+    // Who's missing: the quarterback (for the backup's introduction), or the one this story tells.
+    for (int s : {0, 1})
+        for (const BoothInfo::Story& x : info_.missing[std::size_t(s)])
+            if (get(x.facts, "out_group") == 1) {
+                f[s == t ? "team_missing_qb" : "other_missing_qb"] = 1;
+                if (s == t) tok_["missing_qb"] = x.tokens.count("out_name") ? x.tokens.at("out_name") : std::string();
+            }
+    f["team_missing"] = double(info_.missing[std::size_t(t)].size());
+    if (kind == kMissing && missing_pick_ < int(info_.missing[std::size_t(t)].size())) {
+        const BoothInfo::Story& x = info_.missing[std::size_t(t)][std::size_t(missing_pick_)];
+        for (const std::string& k : kMissingFacts) f[k] = get(x.facts, k);
+        f["out_nth"] = missing_pick_;
+        for (const auto& [k, v] : x.tokens) tok_[k] = v;
+    }
     // The situation.
     const int margin = score_[std::size_t(t)] - score_[std::size_t(1 - t)];
     f["story"] = kind;

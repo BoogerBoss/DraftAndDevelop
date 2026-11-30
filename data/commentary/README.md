@@ -200,6 +200,37 @@ facts plus `home_yards`, `away_yards`, `yards_diff`, `home_third_att`, `home_thi
 
 Team names are plural or collective ("Harbormasters"): never write `{team}'s`.
 
+## Injuries and roster firsts (#110 group 2; league games)
+Public only: the week's injury report (the designation, the body part, the public timeline), games played and started,
+transactions, the draft. Never a player's real chance to play. Lines: `58-roster.json`.
+
+**Who's missing** (event `Story`, `story` 8, slot `story`): each team's notable players on this week's report who
+aren't playing today, most notable first, at most three. Notable: a team leader in his group's stat (150+ rushing or
+receiving yards, 300+ passing, 2+ sacks or interceptions), a Pro Bowler, or a regular starter (half his team's games
+started; last season 8+ in week 1). Not told after he has missed 3 weeks in a row (old news). The first is told
+before kickoff for each team; a second key one (a leader or Pro Bowler) at that team's 4th drive start or later. No
+reports in the playoffs. Facts: `out_rank` (2 leader or Pro Bowler, 1 starter), `out_group` (1 QB, 2 RB, 3 WR, 4 TE,
+5 OL, 6 DL or edge, 7 LB, 8 CB, 9 S, 10 K/P), `out_leader`, `out_pro_bowl`, `out_timeline` (0 none given, 1 week to
+week, 2 some weeks, 3 season-ending), `out_weeks` (games missed in a row before today), `out_nth` (0 the first told,
+1 the second). Tokens: `{out_name} {out_last} {out_pos}` ("left tackle") `{out_role}` ("their leading receiver",
+"their starting cornerback") `{out_injury}` ("an ankle injury") `{out_timeline_words}`, all needing `story` 8.
+Every story also has `team_missing_qb` / `other_missing_qb` and `team_missing` (how many), and the token
+`{missing_qb}` (the missing quarterback's name): the backup's introduction (`story` 3).
+
+**His background** (people facts, per role: `qb_`, `carrier_` ...): `debut` (no game yet in his career),
+`first_start` (no start yet, and today he plays half the snaps or more), `new_team` (his first game for this team:
+1 traded here, 2 signed or claimed; token `{old_team}`), `inj_status` (1 questionable, 2 doubtful on this week's
+report, and playing; token `{inj_injury}` "a hamstring injury"), `new_deal` (an extension in the last 10 days),
+`draft_pick` (a first-round pick this year or last: his overall number; `draft_ago` 0 or 1; token `{pick_words}`
+"the third overall pick in this year's draft"). Quarterbacks get these in their introduction (`story` 3, with
+`qb_known` 1 for the tokens).
+
+**The roster angle** (event `Angle`, angle `roster`, priority 4): on a player's first touch or first big play (not
+the quarterback), once a game. `roster_kind`: 1 debut, 2 first start, 3 new team (`roster_via` 1 trade, 2 signed),
+4 playing hurt (`roster_status` 1 questionable, 2 doubtful), 5 a new deal, 6 a high draft pick. Tokens
+`{roster_player} {roster_team} {roster_old_team} {roster_injury} {roster_pick}`. Season memory: a new team, a new
+deal and the draft once a season each.
+
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 
