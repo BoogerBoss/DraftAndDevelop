@@ -3,6 +3,7 @@
 // staff-hire picks). Data: data/staff/career.json. See staff_career.h.
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/person_page.h"
 
 #include <algorithm>
 #include <cmath>
@@ -759,6 +760,7 @@ void staff_new_league_year(World& w)
     if (!gone.empty()) {
         std::set<std::string> g(gone.begin(), gone.end());
         for (const auto& id : gone) {
+            if (const Staff* st = find_staff(w, id)) archive_retired_staff(w, *st); // #71: his page lives on
             w.gmPhilosophy.erase(id);
             w.log_tx("", "staff_retired", id);
         }

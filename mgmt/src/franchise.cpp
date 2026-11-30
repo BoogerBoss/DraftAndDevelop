@@ -1,6 +1,7 @@
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/person_page.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
@@ -280,6 +281,7 @@ void unsigned_veterans_retire(World& w)
         const double chance = (A.value("weeklyBase", 0.06) + A.value("perYearOver", 0.01) * (p.age - minAge)) * std::max(0.1, 1.0 - A.value("competitivenessPull", 0.3) * (comp - 10) / 10.0);
         if (!r.chance(chance)) continue;
         record_retirement(w, p);
+        archive_retired_player(w, p); // #71: his page lives on
         w.log_tx("", "retire", p.id, "unsigned veteran");
         ++w.unsignedRetired; // #81 soak
         w.unsignedRetired31 += p.age >= 31;
@@ -557,7 +559,7 @@ void begin_league_year(World& w, int season)
             Player* p = w.player(id);
             if (!p) continue;
             record_retirement(w, *p);
-            retired_player_to_coach(w, *p); // #13 / M0: the few the odds pick go into coaching, the same person
+            if (!retired_player_to_coach(w, *p)) archive_retired_player(w, *p); // #13 / M0: the few the odds pick go into coaching, the same person; #71: the rest keep their page
             if (!p->teamId.empty()) {
                 if (w.contracts.count(id)) on_release(w, p->teamId, id, false);
                 w.log_tx(p->teamId, "retire", id);

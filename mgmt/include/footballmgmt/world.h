@@ -735,6 +735,7 @@ public:
     int nextJobId = 0;
     std::map<int, std::string> execOfYear;
     std::map<int, std::map<std::string, double>> seatSoak;
+    std::vector<RetiredPerson> retiredPeople;  // #71: everyone who retired, so his page lives on (person_page.h)
     std::map<std::string, std::vector<std::string>> staffInterviews; // R9: "team|role" -> coaches it interviewed this cycle
     std::set<std::string> interviewsRefused;                         // R9: "staff|season" you refused sideways interviews for
     DepthData depthData;

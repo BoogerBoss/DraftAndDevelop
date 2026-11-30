@@ -2035,6 +2035,13 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("seat", "Final warnings a year", py("finalWarnings"), 0, 6, -1e18, 15);
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
+            // #71 one person page
+            if (V.contains("people")) {
+                const Json& P = V.at("people");
+                add("people", "Quick cards that build, every person (%)", P.value("cardsPct", -1.0), 99.999, 100.001, 99.999, 100.001);
+                add("people", "Full pages that build, an even sample (%)", P.value("pagesPct", -1.0), 99.999, 100.001, 99.999, 100.001);
+                if (P.value("retiredKeptPct", -1.0) >= 0) add("people", "Retired players who keep a page (%)", P.value("retiredKeptPct", -1.0), 99.999, 100.001, 99.999, 100.001);
+            }
             if (V.at("coachFatigueMult").get<double>() >= 0) {
                 const double old = w.dir.cached("players/tendencies.json").at("coaches").value("oldFatigue", 1.0);
                 add("league", "Practice fatigue from coaching, league mean (x)", V.at("coachFatigueMult").get<double>(), old * 0.99, old * 1.01, old * 0.97, old * 1.03);

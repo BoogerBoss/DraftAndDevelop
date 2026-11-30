@@ -75,6 +75,7 @@ add_library(footballmgmt
     src/staff_requests.cpp
     src/staff_ties.cpp
     src/seat.cpp
+    src/person_page.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -205,6 +206,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_rookie_scale.cpp tests/test_coach_tendencies95.cpp
         tests/test_staff_loop13.cpp
         tests/test_seat16.cpp
+        tests/test_person_page71.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

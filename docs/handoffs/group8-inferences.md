@@ -379,3 +379,64 @@ season, costs half the credibility. This applies to you and to AI GMs.
   below the carousel's 11.0 (which stays for M2's own readiness).
 - **Proven men:** the credit for having held a seat is 1.5 (`rank.seatBefore`, was 0.6).
 - **The combine deadline** never takes another club's GM (it would open that club's search past the deadline too).
+
+## M4: #71 the person page's data
+
+**What it is.** `person_page.h`: `person_page(w, id, viewer)` and `quick_card(w, id, viewer)` return the page model as
+JSON for any id (a player, a staff member, an agent, "owner:TEAM", "you", or someone retired); `person_kind`,
+`person_jobs` and `person_tabs` say what he is and which tabs show. The UI prototype calls management directly, so
+the model is a function, not a file; `franchise-people.json` exports a quick card for everyone and one full page of
+each kind for review.
+
+**The fog (09 6b, principle 3).**
+- **Players:**
+  - his own club sees numbers: overall, potential and the ratings by group, his best role's key ratings marked;
+  - everyone else sees letter ranges from their own knowledge (`believed`: the belief plus or minus its spread);
+  - the public view (no viewer) sees only his role.
+- **Personality:** his own club sees his archetype; another club sees it once its character work reaches 50 %.
+- **Traits as words:** the fog notes the viewer's people have found.
+- **Staff:** your own staff show numbers (fit, ratings, salary, group sliders, load); everyone else's show the
+  quality ladder's word and no salary.
+- **Morale and its reasons** show only for your own people.
+- **Your owner:** his scale words as your GM has read them (fogged by time known), and standing and goals; other
+  clubs' owners show neither ("standing is never shown").
+
+**Slots read as built (nothing new computed).**
+- **The personality label** is the one archetype word the game already derives ("Captain", "Steady"): #24's two-word
+  pair needs end words for the nine traits, which the data doesn't have. Agents and staff use the same derivation.
+- **Your tie** reads #5's tie from the person to the viewer's decision maker (you on your club, the GM elsewhere),
+  in #5's words; "None" when no tie exists either way.
+- **Grade lines:**
+  - players: overall and potential;
+  - staff: fit for his role (yours) or the quality word (others), with reputation;
+  - GMs and you: reputation.
+- **Contract lines:**
+  - players: cap hit and years (public);
+  - staff: through which season, and salary for your own;
+  - you: salary and years.
+- **Flags:**
+  - injured, wants a trade, expiring, unrest (your own players' pressure word);
+  - hot candidate and open to interviews (#16 R9);
+  - burnout risk (your own coaches at Overloaded);
+  - on the hot seat (only when a hot-seat story named him this season);
+  - leaving, interim.
+- **Actions** are labels by context (extend, release, trade, offer, interview, promote, fire); the UI wires them.
+
+**Two jobs.** Two cases hold two jobs:
+- a head coach who calls his side's plays holds "coach" twice (the same tabs, shown once);
+- a director running the club as the interim GM while a search is open adds the GM tabs (the club's philosophy until
+  the hire).
+
+**Retired people (P5).** Players and staff were erased when they retired, so `World::retiredPeople` now archives
+each: name, last job and club, the season and his age, the personality word and his career (a player's built from his
+file's seasons, labelled "Player (GROUP)" as the staff loop writes a former player's years). His player file, with
+season lines and honours, already survived. A player who goes into coaching isn't archived; he's archived when he
+retires from coaching, with both careers. Generated veterans who retire before playing a simulated season show their
+"seasons before the league".
+
+**Not built (the slots stay empty until their systems exist):**
+- stats percentiles (#14 D2b);
+- interview reports (nothing stores them);
+- a coach's growth season by season (growth is applied in place);
+- a medical caseload (the health system is team-level);
+- the media coverage tab (#55).

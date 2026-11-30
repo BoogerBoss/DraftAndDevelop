@@ -9,7 +9,7 @@ Branch `mgmt/group8` (from main 9c6f05a)._
 | M1 #95 coach tendencies | Built; tests green; full check 0 FAIL (20-season soak and 10-season league) |
 | M2 #13 staff loop | Built; tests green; full check 0 FAIL (20-season soak and 10-season league) |
 | M3 #16 your career | Built; tests green; full check 0 FAIL (20-season soak and 10-season league); three seat rows on watch |
-| M4 #71 person page data | Not started |
+| M4 #71 person page data | Built; tests green; full check 0 FAIL (20-season soak and 10-season league); league plays out identically to M3 |
 | M5 #14 Part B | Waits for Rob's order |
 
 ## M1: #95 coach tendencies
@@ -192,3 +192,35 @@ with the players when a loyal coach stays (he gets +5 on his tie with you instea
 you're out of work and Fast-forward to the next cycle (Part U, the UI session), the trade- and draft-behaviour
 correlation for a moved GM (no per-GM season tallies yet), #15's grace period. The Part S pass-lean stacking question
 from M1 is still open.
+
+## M4: #71 the person page's data
+
+**What changed for you**
+- **Everyone has a page:** players (yours, other clubs', free agents, draft prospects), coaches, scouts and other
+  staff, GMs, you, agents, owners, and anyone retired. The UI asks for a page by id and draws what comes back.
+- **One shape:** a header (name, club, job, personality word, your tie, grade line, contract line, flags, actions),
+  the four shared tabs (Profile, Personality and relationships, Career and history, Reports), then the tabs of each
+  job the person holds now. Past jobs fold into Career and history.
+- **Two jobs at once:** a head coach who calls his own plays, or a director running the club as interim GM, shows
+  both jobs' tabs.
+- **The quick card** (the (i) after any name): the header line, up to six job lines, flags, "open".
+- **The fog:** your own players and staff show numbers; others show words or letter ranges ("A- to A") from your
+  scouts' knowledge. Other clubs' staff show a quality word and no pay. Morale shows only for your own people.
+  Another club's player shows only his ties with your people. Only your own owner shows his standing and goals.
+- **Retired people keep their page.** Retirement used to delete them; an archive now keeps name, last club, role,
+  age, personality and career timeline. A retired player who becomes a coach keeps one page with both careers.
+
+**Checks**
+- **Tests:** 450 management tests; all pass except #62's probe 4 (the known expected failure). New:
+  `test_person_page71.cpp` (6 cases: one page for everyone, the fog, your tie, two jobs, a card for every person,
+  retired pages).
+- **Fixes on the way:** a former player's role reads "Player (GROUP)"; the owner test read a temporary (fixed).
+- **The full check:** both runs 0 days with a violation, 375 sanity checks, 0 FAIL. The three new rows (cards that
+  build for every person, full pages for an even sample, retired players who keep a page) are 100 % in both.
+  Every other row is identical to M3 to the last digit: the page only reads, so the league plays out the same.
+  Watch rows 82 and 73, unchanged. The 4-season export (`franchise-people.json`) is 1.3 MB: 6,597 cards.
+
+**Not built:** the two-word personality pair ("Very patient · Driven"; the nine traits have no end-words yet, so the
+line is the archetype word), owner names (pages say "Owner of NY"), stat percentiles (#14 D2b), interview reports, a
+coach's growth by season, a medical caseload, the media coverage tab (#55). Each is listed in the page's `notBuilt`.
+Drawing the page is Part U.

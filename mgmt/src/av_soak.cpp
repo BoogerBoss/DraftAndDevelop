@@ -15,6 +15,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/person_page.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/valuation.h"
 
@@ -507,6 +508,30 @@ Json av_report(const World& w)
             se["carriedPct"] = moved > 0 ? 100.0 * carried / moved : -1.0;
         }
         out["seat"] = se;
+    }
+    // #71: every person's quick card builds (and a full page for an even sample of them); every retired player keeps
+    // a page (archived, or the coach he became)
+    {
+        const auto ids = people_ids(w);
+        const std::string me = w.userTeam.empty() ? w.L.teams.front().id : w.userTeam;
+        int cards = 0, pages = 0, sampled = 0;
+        const std::size_t step = std::max<std::size_t>(1, ids.size() / 60);
+        for (std::size_t i = 0; i < ids.size(); ++i) {
+            const OJson c = quick_card(w, ids[i], me);
+            cards += !c.empty() && !c.value("name", std::string()).empty();
+            if (i % step == 0) {
+                ++sampled;
+                const OJson pg = person_page(w, ids[i], me);
+                pages += !pg.empty() && pg.at("tabs").size() >= 4;
+            }
+        }
+        int retired = 0, kept = 0;
+        for (const auto& r : w.retirements) {
+            ++retired;
+            kept += !person_kind(w, r.playerId).empty();
+        }
+        out["people"] = {{"people", static_cast<int>(ids.size())}, {"cardsPct", ids.empty() ? -1.0 : 100.0 * cards / static_cast<double>(ids.size())},
+                         {"pagesPct", sampled ? 100.0 * pages / sampled : -1.0}, {"retiredKeptPct", retired ? 100.0 * kept / retired : -1.0}, {"archived", static_cast<int>(w.retiredPeople.size())}};
     }
     out["reportDPlayedPct"] = pct("reportDPlayed", "reportD");
     out["reportOutPlayed"] = sum("reportOutPlayed");

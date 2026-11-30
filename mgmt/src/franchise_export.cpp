@@ -11,6 +11,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
+#include "footballmgmt/person_page.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -1716,6 +1717,48 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             if (!st.mentor.empty()) trees[st.id] = st.mentor;
         j["mentors"] = trees;
         files["franchise-career.json"] = j;
+    }
+    // ---- franchise-people.json: #71 one person page - a quick card for everyone and one full page of each kind, as
+    // the sample team sees them (its own people numbers, everyone else words)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-people", "#71: the person page model (header, four shared tabs, job tabs) and the quick card, as the sample team sees them; a quick card for every person and a sample page of each kind.");
+        const std::string me = w.userTeam.empty() ? w.L.teams.front().id : w.userTeam;
+        j["viewer"] = me;
+        OJson cards = OJson::array();
+        for (const auto& id : people_ids(w)) cards.push_back(quick_card(w, id, me));
+        j["cards"] = cards;
+        // one page of each kind
+        std::vector<std::pair<std::string, std::string>> sample;
+        auto add = [&](const std::string& label, const std::string& id) { if (!id.empty() && !person_kind(w, id).empty()) sample.push_back({label, id}); };
+        auto staff_of = [&](const std::string& team, const std::string& role) {
+            for (const auto& x : w.st.staff) if (x.teamId == team && x.role == role) return x.id;
+            return std::string();
+        };
+        const std::string other = w.L.teams.size() > 1 ? (w.L.teams[0].id == me ? w.L.teams[1].id : w.L.teams[0].id) : me;
+        for (const Player* p : w.on_team(me, Status::Roster)) { add("your player", p->id); break; }
+        for (const Player* p : w.on_team(other, Status::Roster)) { add("another club's player", p->id); break; }
+        for (const auto& p : w.st.players) if (p.status == Status::FreeAgent) { add("a free agent", p.id); break; }
+        for (const auto& p : w.st.players) if (p.status == Status::DraftProspect) { add("a draft prospect", p.id); break; }
+        add("your head coach", staff_of(me, "Head coach"));
+        add("your GM", staff_of(me, "General manager"));
+        add("another club's GM", staff_of(other, "General manager"));
+        add("another club's coordinator", staff_of(other, "Offensive coordinator"));
+        for (const auto& x : w.st.staff) if (x.teamId == me && !is_coach_role(w, x.role) && x.role != "General manager") { add("your scout or other staff", x.id); break; }
+        for (const auto& x : w.st.staff) if (x.seasonsPlayed > 0 && !x.teamId.empty()) { add("a former player who coaches", x.id); break; }
+        for (const auto& x : w.st.staff) if (x.teamId.empty()) { add("a coach out of work", x.id); break; }
+        for (const auto& q : w.seatSearches) if (q.stage < 4 && !q.interim.empty()) { add("an interim GM", q.interim); break; }
+        if (!w.agents.empty()) add("an agent", w.agents.front().id);
+        add("your owner", "owner:" + me);
+        add("another club's owner", "owner:" + other);
+        if (w.you.active) add("you", "you");
+        for (auto it = w.retiredPeople.rbegin(); it != w.retiredPeople.rend(); ++it) if (it->kind == "player") { add("a retired player", it->id); break; }
+        for (auto it = w.retiredPeople.rbegin(); it != w.retiredPeople.rend(); ++it) if (it->kind == "staff") { add("a retired coach or executive", it->id); break; }
+        OJson pages = OJson::array();
+        for (const auto& [label, id] : sample) pages.push_back({{"label", label}, {"page", person_page(w, id, me)}});
+        j["pages"] = pages;
+        j["retired"] = w.retiredPeople.size();
+        files["franchise-people.json"] = j;
     }
     return files;
 }

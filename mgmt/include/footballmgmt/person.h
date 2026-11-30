@@ -127,4 +127,20 @@ struct KeepHim {
     std::string answer;                    // "" open | counter | let_go
 };
 
+// #71 (group 8 M4): a retired person's page outlives him. Players and staff are erased when they retire, so the
+// archive keeps what his page shows: who he was, his last job, his personality word and his career (his player file,
+// season lines and honours, stays in World::files). One row per person; a player who went into coaching is archived
+// when he retires from coaching, with both careers.
+struct RetiredPerson {
+    std::string id, first, last;
+    std::string kind;                      // player | staff
+    std::string role, group, position;     // last job ("Player" for players), a player's group and position
+    std::string lastTeam;                  // "" = out of the league when he retired
+    int season = 0, age = 0;               // the season he retired, his age then
+    std::string personality;               // the archetype word (#24's label as built)
+    std::vector<CareerJob> career;         // staff: his jobs (playing years included); players: built from his file
+    int seasonsPlayed = 0;
+    std::string name() const { return first + " " + last; }
+};
+
 } // namespace fmgmt
