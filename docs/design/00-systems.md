@@ -1531,7 +1531,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     aggressive 4th-down team; how good they are at it comes from existing ratings (game preparation, game management;
     which ones is part of the proposal) with no new ratings. Builds on #4's coaches' tendencies, 04 P7 (being read), #74's game-plan dials,
     #90 momentum and #14's research gap on opponent adaptation. Sim and mgmt together.
-98. **In-game player intelligence and the line of scrimmage** (Rob 2026-11-24, from #14): the pre-snap battle as players
+98. ~~**In-game player intelligence and the line of scrimmage**~~ **Done: approved 2026-11-29**
+    (proposals/98-player-intelligence.md; research fakes-disguise-coverage-actions.md, play-action-and-fakes-evidence.md):
+    one fooling model for every deception (reading rating vs the trickster, aggression as commit timing); play-action
+    by the evidence (situation, the fake, the defender, the coverage; man defenders never bite; runs help through the
+    defence's heavier call; hard vs soft play-action per play, sold by pass block technique and scheme discipline);
+    belief tallies for trick plays, kick fakes and disguise; new fakes by frequency (screens, RPOs, pump fakes, double
+    moves, hard counts); defensive disguise and simulated pressures; the offence's answers; no limit on checks (play
+    clock and position decide); players noticing tells; scouting notes from the same model. Original (Rob 2026-11-24,
+    from #14): the pre-snap battle as players
     play it. QB checks and audibles, protection calls and slides, hot routes and sight adjustments, receivers' option
     routes, the defence's disguises, checks and stunt calls, a veteran linebacker recognising a formation tell, and
     players picking up the opponent's habits during a game. Read from existing ratings (#89's ratings review: anticipation, play
