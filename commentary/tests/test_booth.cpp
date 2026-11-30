@@ -166,7 +166,8 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
     // Each story once; all before the snap they belong to.
     for (const auto& [rule, n] : said)
         if (rule.find(".why") == std::string::npos && rule.find("probowl") == std::string::npos) CHECK_MESSAGE(n <= 2, rule);
-    for (const Line* l : stories) CHECK(l->at < 0);
+    for (const Line* l : stories)
+        if (l->rule.rfind("final.", 0) != 0) CHECK_MESSAGE(l->at < 0, l->rule); // (the final word comes after the last play)
 }
 
 // #110 group 2: who's missing (the injury report) before kickoff and later, the backup quarterback's introduction, and
@@ -226,6 +227,93 @@ TEST_CASE("injuries and roster firsts: who's out before kickoff, the backup's st
             firsts += n;
         }
     CHECK(firsts >= 3);
+}
+
+// #110 groups 3-5: the league's ranks, the coach, the place and the trip, the analyst's key (told and checked), the
+// day's other scores at the breaks, the final word on the race, a milestone reached live and ties across the field.
+TEST_CASE("the league around the game: ranks, coach, place, the key, scores elsewhere, the final word, milestones, ties")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    BoothInfo b = info(29);
+    for (int t : {0, 1}) {
+        Facts& f = b.season[std::size_t(t)].facts;
+        f = {{"wins", 9}, {"losses", 3}, {"games", 12}, {"week", 13}, {"team_count", 32}, {"rank_rush", t == 0 ? 1 : 20},
+             {"rank_rush_def", t == 0 ? 10 : 30}, {"low_rush_def", t == 0 ? 23 : 3}, {"rank_scoring", 12}, {"rank_scoring_def", 15},
+             {"rank_pass", 14}, {"rank_pass_def", 16}, {"rank_sacks", 18}, {"rank_takeaways", 19}, {"coach_known", 1}, {"coach_new", t},
+             {"coach_side", 2}, {"clinch_div_if_win", 1}, {"power_rank", t == 0 ? 2 : 9}};
+        Tokens& k = b.season[std::size_t(t)].tokens;
+        k = {{"rank_rush_nth", t == 0 ? "first" : "twentieth"}, {"rush_pg_words", "about a hundred and fifty yards a game"},
+             {"rush_def_pg_words", "about a hundred and forty yards a game"}, {"coach", t == 0 ? "Dale Marlow" : "Ike Brandt"},
+             {"coach_last", t == 0 ? "Marlow" : "Brandt"}, {"power_nth", t == 0 ? "second" : "ninth"}, {"last_opponent", "Comets"}};
+    }
+    b.place.facts = {{"roof", 2}, {"named", 1}, {"capacity", 70000}, {"tz_diff", 3}};
+    b.place.tokens = {{"stadium", "Harbor Dome"}, {"surface_words", "artificial turf"}};
+    // The day's other games: a division rival of the home team lost; one more from the conference.
+    int asked = 0;
+    b.elsewhere = [&asked]() {
+        ++asked;
+        BoothInfo::Story a, c;
+        a.facts = {{"rival_side", 0}, {"rival_lost", 1}, {"margin", 7}, {"tie", 0}, {"same_conf", 1}};
+        a.tokens = {{"game_id", "G7"}, {"winner", "Pilots"}, {"loser", "Monarchs"}, {"final_score", "twenty-four to seventeen"}, {"rival_team", "Freedom"}};
+        c.facts = {{"rival_side", -1}, {"rival_lost", 0}, {"margin", 3}, {"tie", 0}, {"same_conf", 1}};
+        c.tokens = {{"game_id", "G8"}, {"winner", "Comets"}, {"loser", "Larks"}, {"final_score", "twenty to seventeen"}};
+        return std::vector<BoothInfo::Story>{a, c};
+    };
+    // The home quarterback is ten yards from three thousand; a home receiver played with an away player elsewhere.
+    b.background = [](int t, int p, Facts& f, Tokens& k) {
+        if (t == 0 && p == fsim::kPersonQB) {
+            f["season_games"] = 12;
+            f["season_pass_yds"] = 2990;
+            f["season_pass_td"] = 18;
+            f["season_int"] = 6;
+        }
+        if (t == 0 && p >= fsim::kPersonReceiver && p < fsim::kPersonReceiver + 5) {
+            f["tie_kind"] = 1;
+            f["tie_ago"] = 1;
+            k["tie_name"] = "Tom Vance";
+            k["tie_team"] = "Pilots";
+        }
+    };
+    const Broadcast g = broadcast_game(setup(29), rs, b);
+    std::map<std::string, int> said;
+    std::vector<const Line*> keychecks, elsewhere;
+    bool place = false, key = false, ranks = false, coach = false, milestone = false, ties = false, near = false;
+    std::string final_line;
+    for (const Line& l : g.booth->lines()) {
+        ++said[l.rule];
+        CHECK(l.text.find('{') == std::string::npos);
+        if (l.rule.rfind("place", 0) == 0) place = l.snap == -1 && l.text.find("Harbor Dome") != std::string::npos;
+        if (l.rule.rfind("key.", 0) == 0) key = l.snap == -1 && l.text.find("Freedom") != std::string::npos;
+        if (l.rule.rfind("keycheck", 0) == 0) keychecks.push_back(&l);
+        if (l.rule.rfind("elsewhere", 0) == 0) elsewhere.push_back(&l);
+        if (l.rule.rfind("ranks.", 0) == 0) ranks = true;
+        if (l.rule.rfind("coach", 0) == 0) coach = true;
+        if (l.rule.rfind("final.", 0) == 0 && final_line.empty()) final_line = l.text;
+        if (l.rule == "ang.milestone" || l.rule == "ang.milestone.career") milestone = milestone || l.text.find("three thousand passing yards") != std::string::npos;
+        if (l.rule.rfind("ang.ties", 0) == 0) ties = l.text.find("Tom Vance") != std::string::npos && l.text.find("Pilots") != std::string::npos;
+        if (l.rule == "story.qb.near") near = l.text.find("ten yards from three thousand") != std::string::npos;
+        if (l.rule.rfind("place", 0) == 0 || l.rule.rfind("key.", 0) == 0 || l.rule.rfind("keycheck", 0) == 0 || l.rule.rfind("elsewhere", 0) == 0 ||
+            l.rule.rfind("ranks.", 0) == 0 || l.rule.rfind("coach", 0) == 0 || l.rule.rfind("final.", 0) == 0 || l.rule.rfind("ang.milestone", 0) == 0 ||
+            l.rule.rfind("ang.ties", 0) == 0 || l.rule.rfind("story.qb.near", 0) == 0 || l.rule.rfind("travel", 0) == 0)
+            MESSAGE(l.rule << ": " << l.text);
+    }
+    CHECK(place);          // the stadium before kickoff
+    CHECK(said["travel.tz"] == 1); // the visitors' trip across three time zones
+    CHECK(key);            // the key: the home side, the league's best run game, against a bottom-three run defence
+    CHECK(keychecks.size() == 2); // checked at the half and after the third
+    CHECK(near);           // the quarterback comes in ten yards from three thousand
+    CHECK(milestone);      // and gets there
+    CHECK(ranks);
+    CHECK(coach);
+    CHECK(ties);
+    // Scores from elsewhere at the breaks: the division rival's loss first, each game once.
+    REQUIRE(elsewhere.size() == 2);
+    CHECK(elsewhere[0]->rule == "elsewhere.rival_lost");
+    CHECK(elsewhere[0]->text.find("Monarchs") != std::string::npos);
+    CHECK(asked >= 2);
+    // The final word: the winner clinches the division.
+    CHECK(final_line.find("division") != std::string::npos);
 }
 
 TEST_CASE("stories: a game with no management behind it tells none")

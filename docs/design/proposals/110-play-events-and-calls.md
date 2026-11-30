@@ -383,8 +383,16 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   and on a player's first touch his debut, first start, first game for a new team (traded or signed), playing through
   a questionable or doubtful injury, a new extension, or a high draft pick (`data/commentary/58-roster.json`; README
   "Injuries and roster firsts").
-- **Not yet:** groups 3-6 of the research (ranks and milestones, the standings around the game, coaches and places),
-  the voice (stage 7).
+- **The league around the game (2026-11-30, groups 3-5):** the league's ranks from the box scores and the power
+  rankings, league leaders, milestones within reach and reached live (season marks; career touchdown marks for careers
+  the league has seen whole); the race (a win that clinches the division or a playoff spot, a loss that ends a division
+  hope; only what is certain), the final word on the record, the day's other scores at the breaks (the 3D game: the
+  engine's scoreboard as the other games finish); the head coach, the stadium and the visitors' trip, a bye, the
+  analyst's key to the game told before kickoff and checked at the half and after the third, ties across the field
+  (hometown, former and college teammates) (`data/commentary/59-league.json`; README "The league around the game").
+- **Not yet:** group 6 (in-game injuries #93, momentum #90, weather, award races), a coach against his old team or
+  another coach (coaches don't move between teams; no tenure kept), franchise records, back from injury, a player
+  against his own season (game logs), the voice (stage 7).
   Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
   set-up lines, drive facts every snap.
 
