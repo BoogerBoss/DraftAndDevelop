@@ -1457,7 +1457,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **promises and mood** (promising playing time to everyone, then breaking it). Each finding becomes a fix and a
     permanent test. Group 12, with #69's valuation review, once everything it checks is built.
 
-86. **Trade history between teams** (Rob 2026-11-22, from #62): a view on each team page of every trade between your
+86. **Trade history between teams** (**approved 2026-12-01**, proposals/86-trade-history.md: the Transaction log as a team page tab with type and other-team filters; history line in the trade screen; lopsided trades cost a step with that GM) (Rob 2026-11-22, from #62): a view on each team page of every trade between your
     team and that team, with #72's grades (staff, media, fans; season and whole-deal), so you can see which GMs have
     fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
 
@@ -1548,7 +1548,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     aggressive 4th-down team; how good they are at it comes from existing ratings (game preparation, game management;
     which ones is part of the proposal) with no new ratings. Builds on #4's coaches' tendencies, 04 P7 (being read), #74's game-plan dials,
     #90 momentum and #14's research gap on opponent adaptation. Sim and mgmt together.
-98. ~~**In-game player intelligence and the line of scrimmage**~~ **Done: approved 2026-11-29**
+98. ~~**In-game player intelligence and the line of scrimmage**~~ **Done: approved 2026-11-29; built 2026-12-01 (sim 7eb8f29: look-offs, play-action bite by alignment, AI pump fakes; concept fixes parked as #120)**
     (proposals/98-player-intelligence.md; research fakes-disguise-coverage-actions.md, play-action-and-fakes-evidence.md):
     one fooling model for every deception (reading rating vs the trickster, aggression as commit timing); play-action
     by the evidence (situation, the fake, the defender, the coverage; man defenders never bite; runs help through the
@@ -1671,6 +1671,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 119. **Executive Hall of Fame rules** (Rob 2026-12-01, from #100): who votes, when an executive becomes eligible,
      how many go in a year and what the case reads (the résumé, #77 awards, titles); #51 names the hall and #100
      shows your case on the legacy page. Players' and coaches' halls follow #27.
+120. **Play-action concepts** (**parked 2026-12-01**, Rob: too few play-action concepts to tune to the research;
+     the in-game lift, +0.92 a dropback, is on target): when more play-action concepts are added, fix what the 3d
+     session found in #98's drill (rulebook §40): the TE cross runs toward the fake into the biters' flow; the boot's
+     QB takes the short routes before the deep over; PA cross's outside reads are poor; straight dropbacks gain about
+     a yard more under centre than from the gun (research: about equal). Targets then: +2.5 yards an attempt under
+     centre, +0.5 from the gun (11 personnel).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
