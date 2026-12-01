@@ -283,7 +283,10 @@ TEST_CASE("booth feed: each team's season, the matchup and a quarterback's seaso
     for (const fcall::Line& l : b.booth->lines()) {
         intro = intro || (l.rule.rfind("story.qb", 0) == 0 && l.text.find(qb->last) != std::string::npos &&
                           l.text.find("over a thousand yards, seven touchdowns and two interceptions") != std::string::npos);
-        rematch = rematch || l.rule == "story.match.rematch_lost";
+        // the earlier meeting, told before kickoff or with the record (Rob 2026-12-01: the series behind the record)
+        rematch = rematch || ((l.rule == "story.match.rematch_lost" || l.rule == "story.season.series.met_lost" ||
+                               l.rule == "story.match.heated.last") &&
+                              l.text.find("twenty-seven to twenty") != std::string::npos);
     }
     CHECK(intro);
     CHECK(rematch);

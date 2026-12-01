@@ -31,6 +31,24 @@ TEST_CASE("every gain is spotted, and the words claim a range that holds the tru
     CHECK(spot_gain(27.0).text == "just over twenty-five");
     CHECK(spot_gain(-3.2).text == "a loss of about three");
     CHECK(hedge_gain(1.4).text == "about a yard, maybe two");
+    // By size, no number (Rob 2026-12-01).
+    CHECK(size_gain(3, 0).text == "a short gain");
+    CHECK(size_gain(7, 0).text == "a decent gain");
+    CHECK(size_gain(14, 1).text == "a good gain");
+    CHECK(size_gain(25, 0).text == "a big gain");
+    CHECK(size_gain(48, 0).text == "a huge gain");
+    CHECK(size_gain(-2, 0).text == "a loss");
+    for (double y = -15; y <= 80; y += 0.25) CHECK(size_gain(y, int(y * 4) & 1).contains(y));
+    CHECK(throw_where_words(32, 22) == "deep down the left sideline");
+    CHECK(throw_where_words(4, -22) == "out to the right");
+    CHECK(throw_where_words(14, 0) == "over the middle");
+    // A team's own half (Rob 2026-12-01).
+    CHECK(own_side("Statesmen at the Statesmen twenty-four.", "Statesmen", "Freedom") == "Statesmen at their own twenty-four.");
+    CHECK(own_side("Fair catch. Freedom at the Freedom twenty-one.", "Statesmen", "Freedom") == "Fair catch. Freedom at their own twenty-one.");
+    CHECK(own_side("First and ten, the Freedom thirty-one.", "Statesmen", "Freedom") == "First and ten, the Freedom thirty-one.");
+    CHECK(own_side("Statesmen at the Freedom forty-one.", "Statesmen", "Freedom") == "Statesmen at the Freedom forty-one.");
+    CHECK(own_side("Freedom score. Statesmen at the Statesmen goal line.", "Statesmen", "Freedom") ==
+          "Freedom score. Statesmen at the Statesmen goal line.");
 }
 
 TEST_CASE("spots, downs, clock and score")

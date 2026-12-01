@@ -34,9 +34,22 @@ Spotted spot_distance(double yards);
 // A hedge for a gain near the line to gain: "about a yard, maybe two" - the two whole yards around it.
 Spotted hedge_gain(double yards);
 
+// A gain by its size, no number (Rob 2026-12-01: "for a huge gain", "tackled after a short gain"): "a loss", "no gain",
+// "a short gain" (to 4), "a decent gain" (5-9), "a nice gain" / "a good gain" (10-19), "a big gain" (20-34),
+// "a huge gain" (35 and up). variant picks between the wordings of a band. lo/hi: the band.
+Spotted size_gain(double yards, int variant);
+// Where a pass went, with its depth: "deep down the left sideline", "deep over the middle", "down the right sideline",
+// "over the middle", "out to the right", "short to the left", "short over the middle". air: air yards; y: the catch's
+// lateral spot (zone_of).
+std::string throw_where_words(double air, double y);
+
 // The spot: a yard line (yards from the offense's own goal, 1..99) named by the team whose half it's in, "the
 // Freedom thirty-five"; 50 is "midfield".
 std::string spot_words(int yardline, const std::string& offense, const std::string& defence);
+// A broadcast says a team's own half as "their own": in each sentence where a team is named, a later "the <team>
+// <yard line>" becomes "their own <yard line>" ("Statesmen at the Statesmen twenty-four" -> "Statesmen at their own
+// twenty-four"; Rob 2026-12-01).
+std::string own_side(const std::string& text, const std::string& team_a, const std::string& team_b);
 // "first and ten", "third and four", "second and goal", "fourth and one".
 std::string down_distance_words(int down, int distance, int yardline);
 // "eleven minutes left", "two minutes and ten seconds left", "forty seconds left".

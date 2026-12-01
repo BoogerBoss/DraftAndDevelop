@@ -405,30 +405,38 @@ struct Picker {
 
 } // namespace sim_team_detail
 
-// Fill a sim team from a management team's game-day roster. Slots nobody healthy can fill keep the sim's default
-// body (SimRoster says "" there).
+// Fill a sim team from a management team's game-day roster. A chart slot whose listed men are all hurt or taken goes
+// to the best healthy man at the position, then at a related one (Rob 2026-12-01: never a nameless body on the field);
+// only a slot nobody healthy on the roster can fill keeps the sim's default body (SimRoster says "" there).
 inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Team& t)
 {
     using namespace sim_team_detail;
     const MoveMeansScope means(w); // #89 13-15: the league's means at each position, once for this team
     SimRoster out;
     Picker pick{w, team, {}};
+    // the chart's man, else the best healthy one at the position, else at a related one
+    auto chart_or = [&](const char* package, const char* slot, std::initializer_list<const char*> groups,
+                        std::initializer_list<const char*> wider) -> const Player* {
+        if (const Player* p = pick.chart(package, slot)) return p;
+        if (const Player* p = pick.best(groups)) return p;
+        return pick.best(wider);
+    };
     auto put = [&](int person, const Player* p) {
         if (p) out.person[static_cast<std::size_t>(person)] = p->id;
         return p;
     };
     t.name = team;
     // offence (11 personnel's chart; the tight end and fullback from their packages)
-    if (const Player* p = put(fsim::kPersonQB, pick.chart("base_off", "QB"))) t.qb = quarterback(w, *p);
+    if (const Player* p = put(fsim::kPersonQB, chart_or("base_off", "QB", {"QB"}, {"QB"}))) t.qb = quarterback(w, *p);
     const char* lineSlots[5] = {"LT", "LG", "C", "RG", "RT"};
     for (int i = 0; i < 5; ++i)
-        if (const Player* p = put(fsim::kPersonLine + i, pick.chart("base_off", lineSlots[i]))) t.line[static_cast<std::size_t>(i)] = blocker(w, *p);
-    if (const Player* p = put(fsim::kPersonReceiver + 0, pick.chart("base_off", "WR1"))) t.receivers[0] = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonReceiver + 3, pick.chart("base_off", "WR2"))) t.receivers[3] = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonReceiver + 1, pick.chart("base_off", "SLOT"))) t.receivers[1] = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonReceiver + 2, pick.best({"WR"}))) t.receivers[2] = skill(w, *p); // the other slot
-    if (const Player* p = put(fsim::kPersonReceiver + 4, pick.chart("base_off", "RB"))) t.receivers[4] = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonTE, pick.chart("base_off", "TE"))) {
+        if (const Player* p = put(fsim::kPersonLine + i, chart_or("base_off", lineSlots[i], {"OL"}, {"TE", "DL"}))) t.line[static_cast<std::size_t>(i)] = blocker(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 0, chart_or("base_off", "WR1", {"WR"}, {"TE", "RB"}))) t.receivers[0] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 3, chart_or("base_off", "WR2", {"WR"}, {"TE", "RB"}))) t.receivers[3] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 1, chart_or("base_off", "SLOT", {"WR"}, {"TE", "RB"}))) t.receivers[1] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 2, chart_or("", "", {"WR"}, {"TE", "RB"}))) t.receivers[2] = skill(w, *p); // the other slot
+    if (const Player* p = put(fsim::kPersonReceiver + 4, chart_or("base_off", "RB", {"RB"}, {"WR", "TE"}))) t.receivers[4] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonTE, chart_or("base_off", "TE", {"TE"}, {"OL", "WR"}))) {
         t.tight_end = skill(w, *p);
         t.te_block = blocker(w, *p);
     }
@@ -436,14 +444,16 @@ inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Te
     // defence: the 4-3's front, the nickel's back seven, the dime's sixth back
     const char* rushSlots[4] = {"DE1", "DT1", "DT2", "DE2"};
     for (int i = 0; i < 4; ++i)
-        if (const Player* p = put(fsim::kPersonRush + i, pick.chart("nickel", rushSlots[i]))) t.rush[static_cast<std::size_t>(i)] = rusher(w, *p);
+        if (const Player* p = put(fsim::kPersonRush + i, chart_or("nickel", rushSlots[i], {"Edge", "DL"}, {"LB"}))) t.rush[static_cast<std::size_t>(i)] = rusher(w, *p);
     const std::pair<const char*, const char*> defSlots[7] = {{"nickel", "CB1"}, {"nickel", "CB2"}, {"nickel", "NCB"}, {"dime", "DIME"},
                                                              {"nickel", "MIKE"}, {"nickel", "FS"}, {"nickel", "SS"}};
     for (int i = 0; i < 7; ++i)
-        if (const Player* p = put(fsim::kPersonDefender + i, pick.chart(defSlots[i].first, defSlots[i].second)))
+        if (const Player* p = put(fsim::kPersonDefender + i, i == 4   ? chart_or(defSlots[i].first, defSlots[i].second, {"LB"}, {"S", "DL"})
+                                                             : i >= 5 ? chart_or(defSlots[i].first, defSlots[i].second, {"S", "DB"}, {"CB", "LB"})
+                                                                      : chart_or(defSlots[i].first, defSlots[i].second, {"CB", "DB"}, {"S", "LB"})))
             t.defenders[static_cast<std::size_t>(i)] = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonBacker + 0, pick.chart("base_def", "SAM"))) t.backers[0] = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonBacker + 1, pick.chart("nickel", "WILL"))) t.backers[1] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBacker + 0, chart_or("base_def", "SAM", {"LB"}, {"S", "Edge"}))) t.backers[0] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBacker + 1, chart_or("nickel", "WILL", {"LB"}, {"S", "Edge"}))) t.backers[1] = skill(w, *p);
     // the returner: the chart's kick returner if he isn't already a starter, else the next man there. Picked before
     // the bench, so a backup who returns kicks keeps the job (the bench takes the next man at his position).
     {
@@ -468,13 +478,16 @@ inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Te
         }
     }
     // the bench: one backup per rotating group and the swing lineman
-    if (const Player* p = put(fsim::kPersonBenchRB, pick.best({"RB"}))) t.bench.rb = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonBenchWR, pick.best({"WR"}))) t.bench.wr = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonBenchEdge, pick.best({"Edge"}))) t.bench.edge = rusher(w, *p);
-    if (const Player* p = put(fsim::kPersonBenchDT, pick.best({"DL"}))) t.bench.tackle = rusher(w, *p);
-    if (const Player* p = put(fsim::kPersonBenchDB, pick.best({"CB", "S", "DB"}))) t.bench.db = skill(w, *p);
-    if (const Player* p = put(fsim::kPersonBenchLB, pick.best({"LB"}))) t.bench.lb = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchRB, chart_or("", "", {"RB"}, {"WR", "TE"}))) t.bench.rb = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchWR, chart_or("", "", {"WR"}, {"TE", "RB"}))) t.bench.wr = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchEdge, chart_or("", "", {"Edge"}, {"DL", "LB"}))) t.bench.edge = rusher(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchDT, chart_or("", "", {"DL"}, {"Edge"}))) t.bench.tackle = rusher(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchDB, chart_or("", "", {"CB", "S", "DB"}, {"LB"}))) t.bench.db = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchLB, chart_or("", "", {"LB"}, {"S", "Edge"}))) t.bench.lb = skill(w, *p);
     if (const Player* p = put(fsim::kPersonBenchOL, pick.best({"OL"}))) t.bench.ol = blocker(w, *p);
+    // #93: the backup quarterback (in when the starter is hurt); nobody: the sim's own, a step below the starter
+    t.backup_qb = fsim::backup_of(t.qb, 10);
+    if (const Player* p = put(fsim::kPersonQB2, pick.best({"QB"}))) t.backup_qb = quarterback(w, *p);
     // specialists (not people on the sim's energy list)
     if (const Player* p = pick.chart("special", "K")) t.kicker = kicker(w, *p);
     if (const Player* p = pick.chart("special", "P")) t.punter = punter(w, *p);

@@ -150,6 +150,7 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
     mf["rival"] = home.rivalId == ids[1] || away.rivalId == ids[0];
     mf["rivalry"] = std::round(rivalry(w, ids[0], ids[1]));
     int meetings = 0, hw = 0, aw = 0, streak = 0;
+    int sm = 0, shw = 0, saw = 0, lm = 0, lhw = 0, law = 0; // this season's meetings, last season's (Rob 2026-12-01: more why)
     const Meeting* lastMeet = nullptr;
     for (const Meeting& g : all) {
         const bool fwd = g.home == ids[0] && g.away == ids[1], rev = g.home == ids[1] && g.away == ids[0];
@@ -159,6 +160,8 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
         const int r = h > a ? 1 : h < a ? -1 : 0;
         hw += r > 0;
         aw += r < 0;
+        if (g.season == season) ++sm, shw += r > 0, saw += r < 0;
+        if (g.season == season - 1) ++lm, lhw += r > 0, law += r < 0;
         streak = r == 0 ? 0 : (r > 0 ? (streak > 0 ? streak + 1 : 1) : (streak < 0 ? streak - 1 : -1));
         lastMeet = &g;
     }
@@ -166,6 +169,12 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
     mf["home_wins"] = hw;
     mf["away_wins"] = aw;
     mf["streak"] = streak;
+    mf["season_meetings"] = sm;
+    mf["season_home_wins"] = shw;
+    mf["season_away_wins"] = saw;
+    mf["ls_meetings"] = lm;
+    mf["ls_home_wins"] = lhw;
+    mf["ls_away_wins"] = law;
     if (lastMeet) {
         const bool fwd = lastMeet->home == ids[0];
         const int h = fwd ? lastMeet->hs : lastMeet->as, a = fwd ? lastMeet->as : lastMeet->hs;

@@ -37,8 +37,26 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 ## Writing rules (Rob 2026-11-29)
 - **Play-by-play**: clipped present tense, name first, result-led ("Okafor, up the middle, about three."). Live
   calls in beats with "...". **Analyst**: full sentences with a cause.
-- **Yardage is spotted** (`{gain}`: "about seven", "nearly forty"); near the line to gain use `{hedge}` ("about a
-  yard, maybe two") with `near_line: 1`. Field goal distances are exact (`{distance}`).
+- **Yardage is spotted, with its unit** (`{gain}`: "about seven yards", "nearly forty yards", "no gain", "a loss of
+  about two yards"); near the line to gain use `{hedge}` ("about five, maybe six yards") with `near_line: 1`. Say a
+  gain the way a broadcast does (Rob 2026-12-01): in the sentence, "{catcher} for {gain}", "picks up {gain}"; as its own
+  sentence, `{gain_said}` ("Picks up about five yards." / "Good for nearly thirty yards." / "A catch for..." /
+  "Dropped for a loss of about two yards." / "Down for a loss..." on a sack), never a bare "{gain}." Returns (`{ret}`)
+  carry "yards" too. Field goal distances are exact (`{distance}`).
+- **Every line says why** (Rob 2026-12-01: "more context across the board, more why"). An opinion carries its reason
+  from the facts ("I want to see which quarterback settles in first. {careless_qb} has thrown {careless_int}
+  interceptions..."), a record carries its story (the streak, who they beat last, this season's and last season's
+  meetings), and a line that could be said in any game ("should be a great one", "we're about ready to go") is not
+  written. With no fact to give, say nothing: silence beats filler. A test keeps the analyst's first word unsaid when
+  nothing is known.
+- **The analyst's take is an opinion or a game plan, never stated as fact** (Rob 2026-12-01): "If I'm the {dog}, I try
+  to make it ugly early", "I think one stop could decide it", "My game plan for the {dog} would be...".
+- **A team's own half is "their own"**: every line goes through `own_side`, so "Statesmen at the Statesmen
+  twenty-four" is said "Statesmen at their own twenty-four" (when the team is named earlier in the sentence).
+- **The crew say who they are at the open**: `{pbp_bio}` ("calling the play-by-play"), `{analyst_bio}` ("who played
+  eleven seasons at linebacker in this league").
+- **A flag before the snap is called as one**: the flag first, then where it looks to be ("somebody on the {flagged}
+  line moved"), then the call. The sim doesn't record which player, so no name.
 - Never claim more than the conditions guarantee. Never a rating, potential, personality or hidden trait.
 - Left / right are the offense's. Short sentences (a line can be cut at a sentence end). At most about 40 words.
 - No real broadcasters' catchphrases or phrasing; no NFL names.
@@ -83,12 +101,16 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 | roll, roll2 | two seeded rolls for the snap, 0-99 (the same for its set-up and its play): `"roll": [0, 39]` gives a detail line 40% of the snaps and leaves the plainer lines the rest (a `chance` would leave silence) |
 
 Tokens: `{off} {def} {off_city} {def_city} {qb} {carrier} {catcher} {target} {tackler} {sacker} {interceptor}
-{breaker} {coverer} {misser} {gain} {hedge} {air} {route} {zone} {side} {spot} {spot_end} {down_distance}
+{breaker} {coverer} {misser} {gain} {gain_said} {hedge} {air} {route} {zone} {side} {spot} {spot_end} {down_distance}
 {next_down_distance} {play} {coverage} {move} {lead_score} {leader} {trailer} {clock} {quarter} {pbp} {analyst}
 {foul_words} {flagged} {star} {star_line} {hot_streak} {cold_streak} {drive_plays} {drive_yards} {drive_time}
 {sacks_count} {angle_team} {angle_other} {run_side} {run_gap} {run_scheme} {foul_yards} {margin_words} {score_before}
-{leader_before} {trailer_before} {drive_count} {drive_gained} {drive_clock}`. People are named in full the first time,
-by surname after. The line writer's (#110): `{run_gap}` "off left tackle", "up the middle"; `{run_side}` "the left";
+{leader_before} {trailer_before} {drive_count} {drive_gained} {drive_clock}`. People are named by surname in the game action
+(Rob 2026-12-01); the full name only the first time a story, segment, note or angle introduces him. At the open
+(`GameOpen`) `{pbp}` / `{analyst}` are the crew's full names ("Quinn Marlow", "Dale Harmon"); after it, the short ones.
+`{gain_size}`: a gain by size, no number ("a short gain", "a decent gain", "a nice gain", "a big gain", "a huge gain",
+"no gain", "a loss"); `{throw_where}` (completions): the throw's depth and side ("deep down the left sideline",
+"over the middle", "out to the right"). The line writer's (#110): `{run_gap}` "off left tackle", "up the middle"; `{run_side}` "the left";
 `{run_scheme}` "power", "the counter"; `{foul_yards}` "fifteen yards"; `{margin_words}` the offense's "up four",
 "down ten", "level"; `{score_before}` "fourteen to ten" (the leader first); `{drive_count}` "seven plays";
 `{drive_gained}` "about forty-five yards"; `{drive_clock}` "nearly five minutes". The drive set-ups set `said_drive` for 8 snaps.
@@ -202,7 +224,9 @@ N straight, - lost N), `last_result` (1 won, -1 lost, 0.5 tied, 0 none), `last_m
 `champion` (won it all last season). The matchup from the story team's side: `match_division`, `match_rival`,
 `match_rivalry` (0-100), `match_meetings`, `match_wins`, `match_losses` (the last three seasons and this one),
 `match_last` (they have met), `match_last_won`, `match_last_lost`, `match_last_tied`, `match_last_margin`,
-`match_last_ago` (seasons ago), `match_last_playoff`, `match_streak` (+ the story team won the last N). Also
+`match_last_ago` (seasons ago), `match_last_playoff`, `match_streak` (+ the story team won the last N),
+`match_season_meetings` (met already this season), `match_ls_meetings`, `match_ls_wins`, `match_ls_losses` (last
+season's meetings from the story team's side). Also
 `story_home`, `quarter`, `clock`, `margin`, `wp`, `late_close`, `blowout`, `playoff`, `overtime`, `two_minute`,
 `early`, and the quarterback's background as `qb_*` (below).
 
@@ -213,7 +237,27 @@ Tokens: `{team} {other} {team_city} {other_city} {pbp} {analyst} {qb} {lead_scor
 `{games_back}` ("half a game"; `team_games_back` >= 0.5), `{meeting_score}`, `{meeting_when}` ("earlier this
 season", "in last season's playoffs"; `match_last: 1`), `{series_streak}` (`match_streak` >= 2),
 `{qb_season_line}` ("over eighteen hundred yards, twelve touchdowns and four interceptions"; `qb_season_games` >= 1),
-`{qb_last_line}` (last season's; `qb_last_games` >= 1).
+`{qb_last_line}` (last season's; `qb_last_games` >= 1), `{ls_series_words}` ("they beat the Statesmen twice last
+season", "they split two meetings last season", "the Statesmen won the only meeting last season"; `match_ls_meetings`
+>= 1).
+
+The record (story 1, Rob 2026-12-01) is never said alone: `story.season.won_last` / `won_streak` / `lost_last` /
+`lost_streak` / `tied_last` give the record with the streak and the last game (`.after_preview`: the records were
+given before kickoff, so the streak and the last game alone; either way the separate last-game story is skipped for
+that team), then `StoryFollow` gives the series: met already this season (won or lost, the score), else
+the first meeting this year with last season's series, else a series streak of 3+. Said once (`said_meeting`; the
+matchup lines before kickoff set it too).
+
+The open (`GameOpen`, then the analyst's `SegmentFollow`): facts `home_games`, `away_games`, `home_streak`,
+`away_streak`, `home_last_result`, `away_last_result`, `home_ls_games`, `away_ls_games`, and the analyst's reason, one
+of: `open_careless` (3+ games each; one quarterback has 6+ interceptions and 4+ more than the other; tokens
+`{careless_qb} {careless_int} {careful_qb} {careful_int}`), `open_streaks` (one team has won 3+ straight, the other lost
+2+; `{hot_team} {hot_n} {cold_team} {cold_n}`), `open_gap` (4+ games each, records 3+ games apart; `{fav} {fav_record}
+{dog} {dog_record}`), `open_shootout` / `open_defences` (both top six in scoring / scoring defense; `{home_scoring_nth}`
+...), `open_opener` (week one, last season's records `{home_ls_record} {away_ls_record}`). Tokens also `{home_record}
+{away_record} {home_last_opponent} {away_last_opponent} {home_last_score} {away_last_score}` (`home_games` >= 1 ...).
+No reason, no analyst line. The crew introduce themselves by full name; players introduced in a story, segment, note,
+angle or follow-up are named in full the first time.
 
 A player's season (every role, as `<role>_season_games`, `_season_att`, `_season_comp`, `_season_pass_yds`,
 `_season_pass_td`, `_season_int`, `_season_rush`, `_season_rush_yds`, `_season_rush_td`, `_season_rec`,

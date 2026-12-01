@@ -25,6 +25,9 @@ struct BoothInfo {
     std::array<std::string, 2> team;   // nicknames as said: "Freedom", "Founders" (0 home, 1 away)
     std::array<std::string, 2> city;   // "Boston", "Philadelphia"
     std::string pbp_name = "Quinn", analyst_name = "Harmon";
+    std::string pbp_full = "Quinn Marlow", analyst_full = "Dale Harmon"; // as they introduce themselves at the open
+    // Who they are (Rob 2026-12-01: "who are these people and why are they here?"), said at the open.
+    std::string pbp_bio = "calling the play-by-play", analyst_bio = "who played eleven seasons at linebacker in this league";
     bool playoff = false;
     std::uint64_t seed = 1;
     // A person's name (team, fsim Person): full and last. Empty: the booth uses his position ("the back").
@@ -252,6 +255,8 @@ private:
     Tokens tok_;
     std::map<std::string, std::pair<int, int>> tok_person_;
     std::set<std::pair<int, int>> mentioned_;
+    void open_context(Facts& f);
+    bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::vector<Said> spotted_;
     std::vector<WpSample> wp_samples_;
     // The game so far.

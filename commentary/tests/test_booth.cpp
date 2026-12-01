@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <map>
+#include <regex>
 #include <set>
 
 #include "footballcall/broadcast.h"
@@ -60,6 +61,20 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             ++lines;
             CHECK(!l.text.empty());
             CHECK(l.text.find('{') == std::string::npos);
+            // Rob 2026-12-01: surnames only in the game action (the full name only when a story or segment introduces
+            // him), and a gain is said with its unit, never a bare "Nearly thirty."
+            if (l.slot != "story" && l.slot != "segment" && l.slot != "note" && l.slot != "angle" && l.rule.rfind("seg.", 0) != 0 &&
+                l.rule.rfind("story.", 0) != 0)
+                CHECK_MESSAGE(l.text.find(" Player") == std::string::npos, l.text);
+            // the crew by full name, and who they are (Rob 2026-12-01)
+            if (l.rule == "seg.open") {
+                const bool who = l.text.find("Quinn Marlow") != std::string::npos && l.text.find("linebacker") != std::string::npos;
+                CHECK_MESSAGE(who, l.text);
+            }
+            // a false start: the flag before the snap, and where it looks to be
+            if (l.rule == "pen.false_start") CHECK_MESSAGE(l.text.find("before the") != std::string::npos, l.text);
+            static const std::regex bare(R"((^|[.!] )(About|Nearly|Just over) [a-z-]+[.!])");
+            if (l.slot == "live") CHECK_MESSAGE(!std::regex_search(l.text, bare), l.text);
         }
         for (std::size_t i = 0; i < plays.size(); ++i) {
             const fsim::PlayKind k = plays[i].kind;
@@ -153,19 +168,32 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
     // Each quarterback's season before his first snap, with his line.
     bool qb_home = false, qb_away = false;
     for (const Line* l : stories) {
-        qb_home = qb_home || l->text.find("over twenty-one hundred yards, fifteen touchdowns and three interceptions") != std::string::npos;
-        qb_away = qb_away || l->text.find("over fifteen hundred yards, seven touchdowns and nine interceptions") != std::string::npos;
+        qb_home = qb_home || l->text.find("twenty-one hundred yards, fifteen touchdowns and three interceptions") != std::string::npos;
+        qb_away = qb_away || l->text.find("fifteen hundred yards, seven touchdowns and nine interceptions") != std::string::npos;
     }
     CHECK(qb_home);
     CHECK(qb_away);
     // The teams' seasons: the home side's streak, the visitors' slide; the last game.
     bool home_streak = false, away_slide = false;
     for (const Line* l : stories) {
-        home_streak = home_streak || l->rule == "story.season.win_streak";
-        away_slide = away_slide || l->rule == "story.season.loss_streak";
+        home_streak = home_streak || l->rule == "story.season.won_streak";
+        away_slide = away_slide || l->rule == "story.season.lost_streak";
     }
     CHECK(home_streak);
     CHECK(away_slide);
+    // The record comes with its story (Rob 2026-12-01): the streak and who they beat, and the analyst's first word is
+    // the reason to watch - the visiting quarterback's nine interceptions against the home side's three.
+    bool record_why = false, open_why = false;
+    for (const Line& l : g.booth->lines()) {
+        record_why = record_why || (l.rule.rfind("story.season.won_streak", 0) == 0 && l.text.find("Comets") != std::string::npos &&
+                                    (l.text.find("three straight") != std::string::npos || l.text.find("Three wins in a row") != std::string::npos));
+        if (l.rule.rfind("seg.open.analyst", 0) == 0) {
+            MESSAGE(l.rule << ": " << l.text);
+            open_why = l.rule == "seg.open.analyst.qbs" && l.text.find("nine") != std::string::npos && l.text.find("three") != std::string::npos;
+        }
+    }
+    CHECK(record_why);
+    CHECK(open_why);
     // Each story once; all before the snap they belong to.
     for (const auto& [rule, n] : said)
         if (rule.find(".why") == std::string::npos && rule.find("probowl") == std::string::npos) CHECK_MESSAGE(n <= 2, rule);
@@ -309,6 +337,12 @@ TEST_CASE("the league around the game: ranks, coach, place, the key, scores else
     CHECK(milestone);      // and gets there
     CHECK(ranks);
     CHECK(coach);
+    // A tie is an angle: said only when there's room after the play it belongs to, so look over a few games for it.
+    for (std::uint64_t seed = 30; !ties && seed < 36; ++seed) {
+        const Broadcast more = broadcast_game(setup(seed), rs, b);
+        for (const Line& l : more.booth->lines())
+            if (l.rule.rfind("ang.ties", 0) == 0) ties = ties || (l.text.find("Tom Vance") != std::string::npos && l.text.find("Pilots") != std::string::npos);
+    }
     CHECK(ties);
     // Scores from elsewhere at the breaks: the division rival's loss first, each game once.
     REQUIRE(elsewhere.size() == 2);
@@ -323,7 +357,11 @@ TEST_CASE("stories: a game with no management behind it tells none")
 {
     const RuleSet rs = load_rules();
     const Broadcast g = broadcast_game(setup(23), rs, info(23));
-    for (const Line& l : g.booth->lines()) CHECK_MESSAGE(l.rule.rfind("story.", 0) != 0, l.rule);
+    for (const Line& l : g.booth->lines()) {
+        CHECK_MESSAGE(l.rule.rfind("story.", 0) != 0, l.rule);
+        // Rob 2026-12-01 "more why": the analyst's first word needs a reason; with nothing known, it isn't said.
+        CHECK_MESSAGE(l.rule.rfind("seg.open.analyst", 0) != 0, l.rule << ": " << l.text);
+    }
 }
 
 // #110 group 1: the game's own numbers - notes at quiet drive starts (third downs, the red zone, turnovers, a scoring

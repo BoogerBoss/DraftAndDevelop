@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 
 namespace fcall {
 
@@ -97,6 +98,53 @@ Spotted hedge_gain(double y)
     return {a + ", maybe " + number_words(lo + 1), double(lo), double(lo + 1)};
 }
 
+Spotted size_gain(double y, int variant)
+{
+    if (y <= -0.5) return {"a loss", -1e9, -0.5};
+    if (y < 0.5) return {"no gain", -0.5, 0.5};
+    if (y < 4.5) return {variant % 2 ? "a little gain" : "a short gain", 0.5, 4.5};
+    if (y < 9.5) return {"a decent gain", 4.5, 9.5};
+    if (y < 19.5) return {variant % 2 ? "a good gain" : "a nice gain", 9.5, 19.5};
+    if (y < 34.5) return {"a big gain", 19.5, 34.5};
+    return {"a huge gain", 34.5, 1e9};
+}
+
+std::string own_side(const std::string& text, const std::string& team_a, const std::string& team_b)
+{
+    static const char* const kSpotNumbers[] = {"one",      "two",     "three",     "four",     "five",     "six",     "seven",
+                                           "eight",    "nine",    "ten",       "eleven",   "twelve",   "thirteen", "fourteen",
+                                           "fifteen",  "sixteen", "seventeen", "eighteen", "nineteen", "twenty",  "thirty",
+                                           "forty"};
+    std::string out = text;
+    for (const std::string& team : {team_a, team_b}) {
+        if (team.empty()) continue;
+        const std::string spot = "the " + team + " ";
+        std::size_t sentence = 0;
+        for (std::size_t i = 0; i < out.size();) {
+            const std::size_t at = out.find(spot, i);
+            if (at == std::string::npos) break;
+            // the sentence this spot is in starts after the last ". ", "! " or "? " before it
+            sentence = 0;
+            for (std::size_t k = at; k-- > 1;)
+                if ((out[k - 1] == '.' || out[k - 1] == '!' || out[k - 1] == '?') && out[k] == ' ') {
+                    sentence = k + 1;
+                    break;
+                }
+            const std::size_t named = out.find(team, sentence);
+            bool number = false;
+            for (const char* n : kSpotNumbers)
+                number = number || out.compare(at + spot.size(), std::strlen(n), n) == 0;
+            if (number && named < at) {
+                out.replace(at, spot.size(), "their own ");
+                i = at + 10;
+            } else {
+                i = at + spot.size();
+            }
+        }
+    }
+    return out;
+}
+
 std::string spot_words(int yl, const std::string& offense, const std::string& defence)
 {
     if (yl == 50) return "midfield";
@@ -150,6 +198,15 @@ std::string zone_words(double y)
     case 1: return "on the " + side_words(y);
     default: return "toward the " + side_words(y) + " sideline";
     }
+}
+
+std::string throw_where_words(double air, double y)
+{
+    const int z = zone_of(y);
+    const std::string side = side_words(y);
+    if (air >= 20) return z == 0 ? "deep over the middle" : z == 1 ? "deep to the " + side : "deep down the " + side + " sideline";
+    if (air >= 10) return z == 0 ? "over the middle" : z == 1 ? "downfield to the " + side : "down the " + side + " sideline";
+    return z == 0 ? "short over the middle" : z == 1 ? "short to the " + side : "out to the " + side;
 }
 
 std::string route_words(int r)
