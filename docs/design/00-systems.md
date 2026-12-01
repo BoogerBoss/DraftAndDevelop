@@ -1583,8 +1583,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     player compare (09 6d), on the shared page's ratings and history.
 103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
-104. **New stadium and relocation** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
-105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
+104. **New stadium and relocation** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
+105. **Season tickets** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
 106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
 107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
 108. ~~**Roles review**~~ **Done: approved 2026-11-30** (proposals/108-roles-review.md): a role is a graded spot
