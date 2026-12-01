@@ -1,3 +1,4 @@
+#include "footballmgmt/budget.h"
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
@@ -1084,6 +1085,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 knowledge_meeting(W);    // FS3 (#36): the exit interview
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
+                budget_season_end(W);    // #49 B5: unspent money back to the owner (his share moves Money)
                 owner_review(W);         // MG31
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
@@ -1138,6 +1140,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
+        budget_daily(W);     // #49: Staff commitments that must be paid are covered (moves first, then the owner)
         practice_daily(W);   // #22: camp, day by day
         if (development_day(W)) { step = "development_week"; development_week(W); mentoring_week(W); /* #8: drift, bonds, flags */ knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
         {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft

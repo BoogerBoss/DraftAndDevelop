@@ -79,3 +79,46 @@ Branch `mgmt/group9-10` (from `mgmt/group8`, main eb22c71 merged)._
 
 **Not built in M1:** the screens (Part U), the vision adding a culture goal, the interview-panel input to Culture
 (waits for 09 5h).
+
+## M2: #49 the budget
+
+**What it does now**
+- **The owner's letter:** each new league year the owner splits the money into three areas: Players, Staff and
+  Facilities. Each area has a floor (never less) and a ceiling (never more), and the total grows after a title and
+  shrinks after a losing season.
+- **Committed and free:** each area shows what's already committed (pay signed, money owed to fired staff, projects
+  under way) and what's free. A 3-year outlook reads the contracts and staff pay already signed.
+- **Your club is held to it:** a signing, hire or project bigger than the area's free money is refused, with a line
+  saying which area and by how much. AI clubs make room first and ask their owner when short.
+- **Asking the owner:** you can ask for more in one area. A short Staff area during the year is covered by the owner
+  (counted, it should be rare).
+- **Carry-over:** money not spent carries a little into next year.
+
+**A fix found by the soak: tags can't be restructured**
+- In the 20-season soak, Cleveland stayed over the cap for all of 2045, about $74M over. Their QB had been tagged
+  five years running and they had restructured his 2044 tag, pushing money into later years. He retired in March 2045
+  and all of it landed at once.
+- In the NFL a tag is a one-year tender and can't be restructured. Now neither your club nor the AI can: the
+  contract screen says "a tag is a one-year tender: it can't be restructured". A test covers it.
+
+**How it was checked**
+- New tests (`test_budget49.cpp`, 4 cases; one new case in `test_contracts.cpp` for the tag).
+- All 500 management tests pass (the known #62 probe 4 may-fail aside).
+- 10-season league: 0 FAIL, 0 days with a roster or cap violation. Analytics 8-season soak: 0 FAIL.
+- The 20-season soak with the tag fix was still running at commit time (Rob asked to commit); its first run found
+  only the Cleveland case.
+
+**The budget rows (10-season league)**
+
+| Check | Result | Target | |
+|---|---|---|---|
+| Budget after a title | +5.4 % | +4 to +12 % | ok |
+| Budget after a losing season | -2.7 % | -9 to -1 % | ok |
+| Richest club's total / poorest's | 1.38 | 1-2 | ok |
+| Areas under their floor at the letter | 0 | 0 | ok |
+| Biggest carry-over, in level-4 projects | 0.34 | 0-1 | ok |
+| Owner covers a short Staff area (league, a season) | 0 | 0-12 | ok |
+| Big signing bonuses (3 %+ of the cap), a club a season | 0.41 | 1-2 | watch |
+
+**On watch:** big signing bonuses are rarer than the target. The Players area's cash floor makes AI clubs careful
+with up-front money; it's a feel number, not a fault.

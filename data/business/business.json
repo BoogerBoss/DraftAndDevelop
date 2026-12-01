@@ -35,25 +35,53 @@
   "merch": { "perThousandFans": 0.012, "typeWeight": { "hardcore": 1.2, "core": 1.0, "family": 0.9, "fairweather": 0.8, "corporate": 0.6, "casual": 1.4, "international": 1.6 },
              "perStar": 0.06, "winShare": 0.6, "elasticity": 1.2, "priceMin": 0.8, "priceMax": 1.4 },
 
-  // ---- Budget (O3-O4, U6). Revenue x (1 - the owner's share) = the total budget. The owner's share runs
-  // from `ownerShare[0]` (pride) to `[1]` (profit) with motive. Player cash comes first (it must meet the
-  // league's 90% cash floor, contracts.cpp); the rest is operations, split into areas with a minimum and a
-  // maximum each (the owner's spending scale moves the maximums). AI teams split by weight.
+  // ---- Budget (#49, group 9 M2). At the new league year the owner's letter sets the total, three areas
+  // (Players, Staff, Facilities) with a floor and a ceiling each, and his starting split. Total = (forecast revenue
+  // x (1 - his share) - his running costs) x goodwill + last year's carry-over - an advance being repaid. His
+  // share runs from `ownerShare[0]` (pride) to `[1]` (profit) with motive. Running costs (travel, equipment,
+  // supplies, scouting trips, marketing campaigns) are his, out of sight (`runningCostsM`, 2027 prices).
+  // Players: what the club pays players this league year (salaries, signing bonuses up front, roster bonuses,
+  // guarantees falling due, the practice squad). Its floor is at least what the league's cash floor needs this
+  // year; its ceiling is the cap x `ceiling` (by his spending scale, low to high) + pride / - profit. Its starting
+  // share is the cap x `start`. Staff: every hired person's salary (coaches, scouts, doctors, analysts, the
+  // business staff; your own salary is its front-office line, #16), clinics, buyouts. Facilities: projects and
+  // upkeep (#78). Floors and ceilings in 2027 $M grow with prices; goodwill moves every floor and ceiling too.
   "ownerShare": [0.15, 0.32],
+  "runningCostsM": 45,
   "areas": {
-    "football_staff": { "label": "Football staff",         "min": 35, "max": 80, "weight": 0.36 },
-    "scouting":       { "label": "Scouting",               "min": 6,  "max": 20, "weight": 0.08 },
-    "medical":        { "label": "Medical and performance", "min": 8, "max": 25, "weight": 0.10 },
-    "facilities":     { "label": "Facilities",             "min": 10, "max": 45, "weight": 0.17 },
-    "travel":         { "label": "Travel and operations",  "min": 10, "max": 22, "weight": 0.10 },
-    "marketing":      { "label": "Marketing",              "min": 5,  "max": 30, "weight": 0.11 },
-    "business_staff": { "label": "Business staff",         "min": 5,  "max": 15, "weight": 0.08 }
+    "players":    { "label": "Players", "ceiling": [1.25, 1.45], "pride": 0.08, "profit": -0.05, "start": 1.10, "startPride": 0.05, "startProfit": -0.04 },
+    "staff":      { "label": "Staff", "floor": 22, "ceiling": [42, 70], "start": 1.12, "startSpender": 0.08 },
+    "facilities": { "label": "Facilities", "floor": 15, "ceiling": [55, 90], "start": 45, "startProfit": 6 }
   },
-  "spenderMaxBonus": 0.4,
-  // Marketing (#13): spend above the reference grows casual and family fans and their satisfaction.
-  "marketing": { "refM": 12, "casualGrowth": 0.03, "familyGrowth": 0.03, "satisfaction": 12 },
-  // The fixed budget when the layer is off.
-  "offBudgetM": { "football_staff": 50, "scouting": 10, "medical": 12, "facilities": 18, "travel": 14, "marketing": 12, "business_staff": 8 },
+  // B4 goodwill: his standing at the review moves the total, floors and ceilings (a new GM's first year: neutral).
+  "goodwill": { "Very low": -0.05, "Low": -0.025, "Neutral": 0.0, "High": 0.025, "Very high": 0.05 },
+  // B5 unspent money goes back to him: he keeps `keep`[0] (pride, a good season) to `[1]` (profit, a poor one); what he
+  // keeps moves your Money area (`moneyPoints` per 1 % of the total); the rest is next year's carry-over.
+  // `carryMax`: the carry-over is at most this share of the total (no hoarding); anything past it is his.
+  "unspent": { "keep": [0.2, 0.6], "moneyPoints": 0.6, "moneyMax": 6, "carryMax": 0.06 },
+  // B3 asking over a ceiling: yes with chance `base` + spending + pride (Players) + a star + standing + the share
+  // of next year you offer back x `share`, - a recent no on the same player (`recentDays`); a no may come as a
+  // counter (`counter` of the no's) at your share + `counterStep`.
+  "ask": { "base": 0.15, "spending": 0.02, "pride": 0.08, "star": 0.08, "standing": 0.3, "share": 0.45, "recentNo": -0.2, "recentDays": 180,
+           "counter": 0.4, "counterStep": 0.35, "clamp": [0.03, 0.95] },
+  // B6 the owner's comfort line on a deal's guaranteed money (signing bonus + guaranteed salary) and its length:
+  // the cap x (`cap` + `spending` x (spending - 10.5) / 9.5 + `pride` + `market` x (market - 3)), years from
+  // `years`[0] (frugal) to [1] (free-spending). The cash floor raises it by the shortfall. Over the line needs his OK:
+  // chance `base` + spending + pride + a star + standing, - a recent no.
+  "comfort": { "cap": 0.10, "spending": 0.05, "pride": 0.02, "market": 0.01, "years": [2, 4],
+               "ok": { "base": 0.35, "spending": 0.02, "pride": 0.1, "star": 0.15, "standing": 0.3, "clamp": [0.05, 0.95] } },
+  // A deal whose cash this year is at most `cheapDeal` x the minimum salary never waits on the budget (rosters fill).
+  "cheapDeal": 1.2,
+  // B8 Off: no revenue model; the total grows by a simple success rule (a playoff season, a title, a losing season)
+  // inside a band, from the areas' starting shares.
+  "offRule": { "playoff": 0.03, "title": 0.06, "losing": -0.03, "band": [0.85, 1.2] },
+  // B9 AI moves before free agency (#44 philosophy): a contender (win-now 13+) moves this share of Facilities' and
+  // Staff's free money into Players; a rebuilder (win-now 8 or less) moves Players' free money into Staff and
+  // Facilities.
+  "aiMoves": { "contender": 0.5, "rebuilder": 0.4, "winNowFrom": 13, "rebuildTo": 8 },
+  // Marketing (#13; group 9: the fan lean follows the marketing director's rating, there is no marketing money of
+  // yours): growth = `casualGrowth` / `familyGrowth` x `directorK` x his role term.
+  "marketing": { "casualGrowth": 0.03, "familyGrowth": 0.03, "directorK": 2.5, "satisfaction": 12 },
 
   // ---- Fans (O7). Fan base size (thousands) = `basePerMarket` x marketIndex, x `europeMexico` for the
   // international teams. The mix starts from `mix`, adjusted by market and region; each type has a

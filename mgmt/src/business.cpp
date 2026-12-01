@@ -1,5 +1,6 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
 
 #include <algorithm>
@@ -193,49 +194,7 @@ void set_levers(World& w, const std::string& team)
 
 void set_budget(World& w, const std::string& team, double revenueM, int season)
 {
-    TeamFile& tf = w.teams.at(team);
-    BusinessState& b = tf.business;
-    const Json& J = B(w);
-    const double idx = inflation(w, season);
-    if (business_layer(w) == "off") {
-        b.budget.clear();
-        for (const auto& [k, v] : J.at("offBudgetM").items()) b.budget[k] = v.get<double>() * idx;
-        b.totalBudgetM = 0;
-        for (const auto& [k, v] : b.budget) b.totalBudgetM += v;
-        return;
-    }
-    auto ms = tf.owner.scales.find("motive");
-    const double motive = ms == tf.owner.scales.end() ? 10.5 : ms->second;
-    const auto& os = J.at("ownerShare");
-    b.ownerShare = std::clamp(os[0].get<double>() + (os[1].get<double>() - os[0].get<double>()) * (motive - 1) / 19.0 + trait_add(w, team, "ownerShare") -
-                                  0.5 * role_term(w, team, "President of business operations"),
-                              0.05, 0.5);
-    b.totalBudgetM = revenueM * (1.0 - b.ownerShare);
-    // player cash first: the cap's worth (the 90% floor applies over the block), then operations by area
-    const double playerCash = static_cast<double>(league_cap(w, season)) / 1e6;
-    double ops = std::max(0.0, b.totalBudgetM - playerCash);
-    auto sp = tf.owner.scales.find("spending");
-    const double spending = sp == tf.owner.scales.end() ? 10.5 : sp->second;
-    const double maxBonus = 1.0 + J.value("spenderMaxBonus", 0.4) * (spending - 10.5) / 9.5;
-    b.budget.clear();
-    double sumMin = 0;
-    for (const auto& [k, a] : J.at("areas").items()) sumMin += a.at("min").get<double>() * idx;
-    ops = std::max(ops, sumMin); // the owner's minimums are guaranteed
-    double left = ops;
-    for (const auto& [k, a] : J.at("areas").items()) {
-        const double mn = a.at("min").get<double>() * idx, mx = std::max(mn, a.at("max").get<double>() * idx * maxBonus);
-        b.budget[k] = std::clamp(ops * a.at("weight").get<double>(), mn, mx);
-        left -= b.budget[k];
-    }
-    // spread what's left (or take back an overshoot) across the areas with room, within their limits
-    for (int pass = 0; pass < 4 && std::abs(left) > 0.01; ++pass)
-        for (const auto& [k, a] : J.at("areas").items()) {
-            const double mn = a.at("min").get<double>() * idx, mx = std::max(mn, a.at("max").get<double>() * idx * maxBonus);
-            const double nv = std::clamp(b.budget[k] + left * a.at("weight").get<double>(), mn, mx);
-            left -= nv - b.budget[k];
-            b.budget[k] = nv;
-        }
-    b.budget["facilities"] += tf.owner.pitchAccepted ? w.ownerData.at("review").value("pitchAmountM", 10.0) : 0.0; // an accepted pitch (MG31)
+    budget_letter(w, team, revenueM, season); // #49: the owner's letter (budget.cpp)
 }
 
 // What a season should bring in at today's state: the first budget and the owner's forecast.
@@ -349,21 +308,17 @@ double projected_operating_result(const World& w, const std::string& team)
     const double tv = business_layer(w) != "off" ? B(w).at("tvM").get<double>() * inflation(w) : 0.0;
     const auto cash = tf.cap.cash.find(w.year.season);
     const double playerCash = cash == tf.cap.cash.end() ? 0.0 : static_cast<double>(cash->second) / 1e6;
-    double ops = 0;
-    for (const auto& [area, v] : b.budget) {
-        if (area == "facilities") {
-            double spent = 0;
-            for (const auto& [ty, f] : tf.facilities) spent += f.spentM;
-            ops += std::min(v, spent);
-        } else ops += v * (1.0 - role_term(w, team, "President of business operations")) * trait_mult(w, team, "costs");
-    }
+    // #49: staff and facilities as committed, plus the owner's running costs (out of sight)
+    const double ops = area_committed_m(w, team, "staff") + area_committed_m(w, team, "facilities") +
+                       b.runningM * (1.0 - role_term(w, team, "President of business operations")) * trait_mult(w, team, "costs");
     return b.books.revenue() + tv - playerCash - ops;
 }
 
 double facilities_budget(const World& w, const std::string& team)
 {
     const TeamFile& tf = w.teams.at(team);
-    if (business_layer(w) == "off" || !tf.business.budget.count("facilities")) return w.facilityData.value("placeholderBudgetM", 18.0) + (tf.owner.pitchAccepted ? w.ownerData.at("review").value("pitchAmountM", 10.0) : tf.owner.extraBudgetM);
+    // #49: the Facilities area's free money (Off keeps the areas too; no letter yet: the placeholder)
+    if (!tf.business.budget.count("facilities")) return w.facilityData.value("placeholderBudgetM", 18.0);
     return tf.business.budget.at("facilities");
 }
 
@@ -460,6 +415,7 @@ void business_new_league_year(World& w, int season)
         b.gates.clear();
         set_budget(w, t.id, lastRevenue, s);
     }
+    budget_ai_moves(w); // #49 B9: AI clubs move money by their plan before free agency
 }
 
 void business_home_game(World& w, const std::string& home, const std::string& away, bool playoff)
@@ -548,15 +504,9 @@ void business_season_end(World& w)
         k.season = w.year.season;
         if (business_layer(w) != "off") k.tvM = J.at("tvM").get<double>() * inflation(w);
         k.playerCashM = static_cast<double>(tf.cap.cash[w.year.season]) / 1e6;
-        double ops = 0;
-        for (const auto& [area, v] : b.budget) {
-            if (area == "facilities") {
-                double spent = 0;
-                for (const auto& [ty, f] : tf.facilities) spent += f.spentM;
-                ops += std::min(v, spent);
-            } else ops += v * (area == "facilities" ? 1.0 : (1.0 - role_term(w, t.id, "President of business operations")) * trait_mult(w, t.id, "costs"));
-        }
-        k.operationsM = ops;
+        // #49: staff and facilities as committed, plus the owner's running costs
+        k.operationsM = area_committed_m(w, t.id, "staff") + area_committed_m(w, t.id, "facilities") +
+                        b.runningM * (1.0 - role_term(w, t.id, "President of business operations")) * trait_mult(w, t.id, "costs");
         k.confidence = b.confidence;
         k.atmosphere = b.atmosphere;
         k.mix = b.mix;
@@ -573,7 +523,8 @@ void business_season_end(World& w)
         m["core"] -= toHard;
         m["hardcore"] += toHard;
         m["corporate"] *= 1.0 + Sh.at("corporateSuites").get<double>() * (b.suiteShare / J.at("suites").at("shareDefault").get<double>() - 1.0) * 0.2;
-        const double mk = std::clamp(b.budget.count("marketing") ? b.budget.at("marketing") / (J.at("marketing").value("refM", 12.0) * inflation(w)) - 1.0 : 0.0, -0.5, 1.0);
+        // #49 settled 2: the fan lean follows the marketing director's rating (no marketing money of yours)
+        const double mk = std::clamp(J.at("marketing").value("directorK", 2.5) * role_term(w, t.id, "Marketing and sales director"), -0.5, 1.0);
         const double growth = trait_mult(w, t.id, "marketing") * marketing_mult(w, t.id);
         m["casual"] *= 1.0 + J.at("marketing").value("casualGrowth", 0.06) * mk * growth + 0.01 * stars(w, t.id, false);
         m["family"] *= 1.0 + J.at("marketing").value("familyGrowth", 0.03) * mk * growth;

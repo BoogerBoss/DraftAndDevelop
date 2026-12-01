@@ -37,8 +37,9 @@ TEST_CASE("business: budget areas stay within the owner's minimums and maximums;
         const BusinessState& b = w.teams.at(t.id).business;
         CHECK(b.totalBudgetM > 0);
         for (const auto& [k, a] : A.items()) {
-            REQUIRE(b.budget.count(k));
-            CHECK(b.budget.at(k) >= a.at("min").get<double>() - 1e-6);
+            REQUIRE(b.budget.count(k)); // #49: each area inside the owner's floor and ceiling
+            CHECK(b.budget.at(k) >= b.floor.at(k) - 1e-6);
+            CHECK(b.budget.at(k) <= b.ceiling.at(k) + 1e-6);
         }
         for (const char* r : {"President of business operations", "Marketing and sales director", "PR director"}) CHECK_FALSE(business_trait(w, t.id, r).empty());
         double mix = 0;

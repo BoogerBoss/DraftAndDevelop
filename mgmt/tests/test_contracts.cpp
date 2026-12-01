@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/franchise.h"
 
@@ -305,4 +306,22 @@ TEST_CASE("contracts: two league years stay legal every day (rosters and the cap
     CHECK(ext > 32);
     CHECK(honours > 50);
     CHECK(rollover > 0);
+}
+
+TEST_CASE("contracts: a tag is a one-year tender - it can't be restructured (the 2045 CLE soak case)")
+{
+    Lab L;
+    Contract& c = L.sign(1, 60 * M, 0.0);
+    c.kind = "franchise";
+    CHECK_FALSE(restructure(L.w, L.team, L.p->id, 20 * M, 2).empty());
+    CHECK(L.w.contracts.at(L.p->id).bonuses.empty());
+    bool offered = false;
+    for (const auto& k : deal_kinds(L.w, L.team, L.p->id))
+        if (k.kind == "restructure") offered = k.allowed;
+    CHECK_FALSE(offered);
+    // the AI's cap planner never offers it either
+    for (const auto& m : price_cap_moves(L.w, L.team)) CHECK_FALSE((m.kind == "restructure" && m.playerId == L.p->id));
+    // the same deal untagged still restructures
+    L.w.contracts.at(L.p->id).kind = "veteran";
+    CHECK(restructure(L.w, L.team, L.p->id, 20 * M, 2).empty());
 }

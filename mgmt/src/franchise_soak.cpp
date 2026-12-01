@@ -2057,6 +2057,21 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 if (py("owner:cultureN") > 0) add("owner", "Culture goals met (%)", pct("owner:cultureMet", "owner:cultureN"), 40, 65, 20, 85);
                 add("owner", "Emergency meetings a season", py("owner:meetings"), 4, 10, 1, 18);
                 add("owner", "Area meetings a season (one area Very low, overall not Low)", py("owner:areaMeetings"), 0, 8, -1e18, 16);
+                // #49 the budget (group 9 M2)
+                if (py("budget:seasons") > 0) {
+                    const double teams = 32.0;
+                    add("budget", "Big signing bonuses (3 %+ of the cap) a club, a season", py("budget:bigBonus") / teams, 1, 2, 0.2, 4);
+                    double mx = 0;
+                    for (auto it = S.at("perYear").begin(); it != S.at("perYear").end(); ++it)
+                        if (it.key().rfind("budget:bigBonus:", 0) == 0) mx = std::max(mx, it.value().get<double>());
+                    add("budget", "Big signing bonuses, the busiest club a season", mx, 0, 4, -1e18, 6);
+                    if (py("budget:afterTitleN") > 0) add("budget", "Budget after a title (% on last year)", py("budget:afterTitleSum") / py("budget:afterTitleN"), 4, 12, -2, 20);
+                    if (py("budget:afterLosingN") > 0) add("budget", "Budget after a losing season (% on last year)", py("budget:afterLosingSum") / py("budget:afterLosingN"), -9, -1, -15, 5);
+                    add("budget", "Richest club's total / poorest's", py("budget:spread") / py("budget:seasons"), 1.0, 2.0, 1.0, 3.0);
+                    add("budget", "Areas under their floor at the letter (a season)", py("budget:underFloor"), 0, 0, -1e18, 2);
+                    add("budget", "Biggest carry-over, in level-4 projects", py("budget:carryProjects") / py("budget:seasons"), 0, 1, -1e18, 2);
+                    add("budget", "Owner covers a short Staff area (a season, league)", py("budget:ownerCoveredSeat"), 0, 12, -1e18, 40);
+                }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

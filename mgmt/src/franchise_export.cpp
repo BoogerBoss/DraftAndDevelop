@@ -1,3 +1,4 @@
+#include "footballmgmt/budget.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
@@ -1116,7 +1117,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         const Json& BD = w.businessData;
         j["layer"] = business_layer(w);
         OJson areas = OJson::object();
-        for (const auto& [k, a] : BD.at("areas").items()) areas[k] = {{"label", a.at("label").get<std::string>()}, {"min", a.at("min").get<double>()}, {"max", a.at("max").get<double>()}};
+        for (const auto& [k, a] : BD.at("areas").items()) areas[k] = {{"label", a.at("label").get<std::string>()}}; // #49: each team's floor and ceiling are in its budget view
         j["areas"] = areas;
         OJson caps = OJson::array();
         for (const auto& [s, c] : w.capBySeason) caps.push_back(OJson::array({s, round1(static_cast<double>(c) / 1e6)}));
@@ -1132,6 +1133,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             const BusinessState& b = w.teams.at(t.id).business;
             OJson budget = OJson::object();
             for (const auto& [k, v] : b.budget) budget[k] = round1(v);
+            budget["view"] = OJson::parse(budget_view(w, t.id).dump()); // #49: letter, areas, outlook, the ask
             OJson mix = OJson::object(), sat = OJson::object();
             for (const auto& [k, v] : b.mix) mix[k] = round1(100.0 * v);
             for (const auto& [k, v] : b.sat) sat[k] = round1(v);

@@ -94,20 +94,24 @@ TEST_CASE("answers 2: claims and trades are logged with the acquiring team's rea
     CHECK(acquisition_report(L.w).value("seasons", -1) == 0); // no season-end records yet
 }
 
-TEST_CASE("answers 1: the scouting budget sets the scouts a team carries (up to 6 college + 2 pro; the director always)")
+TEST_CASE("answers 1 (#49 B1): scouting is a hard cap - 6 college + 2 pro scouts, the director always; a scout past it can't take a job")
 {
     Lab L;
-    for (auto& [id, tf] : L.w.teams) tf.business.budget["scouting"] = 10.0;
     CHECK(scouts_funded(L.w, L.A, true) == 6);
     CHECK(scouts_funded(L.w, L.A, false) == 2);
-    CHECK(team_scouts(L.w, L.A, true).size() == 7); // six college scouts and the director
-    L.w.teams.at(L.A).business.budget["scouting"] = 5.0; // half the league's: the minimums
-    CHECK(scouts_funded(L.w, L.A, true) == 3);
-    CHECK(scouts_funded(L.w, L.A, false) == 1);
+    L.w.teams.at(L.A).business.budget["staff"] = 1.0; // a short Staff area stops hires; it never unfunds a scout
+    CHECK(scouts_funded(L.w, L.A, true) == 6);
     const auto cols = team_scouts(L.w, L.A, true);
-    CHECK(cols.size() == 4);
+    CHECK(cols.size() <= 7);
     CHECK(std::count_if(cols.begin(), cols.end(), [](const Staff* s) { return s->role == "Director of player personnel"; }) == 1);
-    // an unfunded scout can't take a job
+    // a seventh college scout on the books is past the cap: he can't take a job
+    int have = 0;
+    for (const auto& s : L.w.st.staff) have += s.teamId == L.A && s.role == "College scout";
+    Staff extra = *std::find_if(L.w.st.staff.begin(), L.w.st.staff.end(), [&](const Staff& s) { return s.teamId == L.A && s.role == "College scout"; });
+    for (int i = have; i < 7; ++i) {
+        extra.id = "test-scout-" + std::to_string(i);
+        L.w.st.staff.push_back(extra);
+    }
     const Staff* unfunded = nullptr;
     for (const auto& s : L.w.st.staff)
         if (s.teamId == L.A && s.role == "College scout" && !scout_funded(L.w, s)) { unfunded = &s; break; }

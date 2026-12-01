@@ -204,21 +204,11 @@ void sweep(World& w, const std::string& team, const Staff& s, ScoutJob& job)
 
 int scouts_funded(const World& w, const std::string& team, bool college)
 {
+    // #49 B1: a hard cap on scouting personnel (placeholder 6 college + 2 pro), paid from the Staff area; a short
+    // Staff area stops new scout hires (staff_life's room check), it never fires a scout
+    (void)team;
     const Json B = TR(w).value("scoutBudget", Json::object());
-    const int mx = B.value(college ? "collegeMax" : "proMax", college ? 6 : 2), mn = B.value(college ? "collegeMin" : "proMin", college ? 3 : 1);
-    const auto it = w.teams.find(team);
-    if (it == w.teams.end()) return mx;
-    const auto b = it->second.business.budget.find("scouting");
-    if (b == it->second.business.budget.end()) return mx; // no budget set (the business layer off): fully staffed
-    double sum = 0;
-    int n = 0;
-    for (const auto& [id, tf] : w.teams)
-        if (auto x = tf.business.budget.find("scouting"); x != tf.business.budget.end()) { sum += x->second; ++n; }
-    if (n == 0 || sum <= 0) return mx;
-    const double rel = b->second / (sum / n);
-    const double lo = B.value("minAt", 0.7), hi = B.value("fullAt", 0.9);
-    const double t = std::clamp((rel - lo) / std::max(1e-6, hi - lo), 0.0, 1.0);
-    return std::clamp(static_cast<int>(std::floor(mn + (mx - mn) * t + 1e-9)), mn, mx);
+    return B.value(college ? "collegeMax" : "proMax", college ? 6 : 2);
 }
 
 std::vector<const Staff*> team_scouts(const World& w, const std::string& team, bool prospects)

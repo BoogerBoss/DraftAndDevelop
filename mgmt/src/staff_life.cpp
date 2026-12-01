@@ -1,6 +1,7 @@
 // #13 staff loop (group 8 M2), sections 5-7: the yearly life (age, growth, decline, retirement, the pool), where new
 // staff come from (inflow, retired players: M0), and the carousel (firings, expiring deals, hiring, permission,
 // staff-hire picks). Data: data/staff/career.json. See staff_career.h.
+#include "footballmgmt/budget.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/person_page.h"
@@ -138,9 +139,8 @@ long long ask_of(const World& w, const Staff& c, const std::string& role)
 
 double budget_room_m(const World& w, const std::string& team, const Staff* outgoing)
 {
-    const auto& tf = w.teams.at(team);
-    const double budget = tf.business.budget.count("football_staff") ? tf.business.budget.at("football_staff") : w.businessData.at("offBudgetM").value("football_staff", 50.0);
-    return budget - staff_payroll_m(w, team) - staff_owed_m(w, team) + (outgoing ? static_cast<double>(outgoing->salary) / 1e6 : 0.0);
+    // #49: the Staff area's free money (every hired person's pay, buyouts, clinics), plus the man leaving
+    return area_free_m(w, team, "staff") + (outgoing ? static_cast<double>(outgoing->salary) / 1e6 : 0.0);
 }
 
 // Who could take this seat: the pool any time; another club's staff only after the regular season (a promotion
@@ -441,6 +441,7 @@ std::string fill_seat_now(World& w, const std::string& team, const std::string& 
         Rng r = rng_for(w, "years/" + c->id);
         const std::string id = c->id;
         join_now(w, *c, team, role, ask, r.range(lo, hi), why, vacated);
+        budget_cover_staff(w, team, role); // #49: a seat that must be filled is filled; the owner covers a short Staff area
         return id;
     }
     // nobody can join today: a generated man from the pool (the soak watches how often)
@@ -451,6 +452,7 @@ std::string fill_seat_now(World& w, const std::string& team, const std::string& 
     const std::string id = n.id;
     Staff* np = find_staff(w, id);
     join_now(w, *np, team, role, ask_of(w, *np, role), r.range(lo, hi), why, vacated);
+    budget_cover_staff(w, team, role);
     return id;
 }
 

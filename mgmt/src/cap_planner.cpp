@@ -163,7 +163,7 @@ std::vector<CapMove> price_cap_moves(const World& w, const std::string& team)
     if (full && !(w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek)) {
         std::vector<std::pair<Money, std::string>> bases;
         for (const auto& [id, c] : w.contracts) {
-            if (c.teamId != team || c.kind == "practice_squad" || c.kind == "rookie" || c.vetBenefit) continue;
+            if (c.teamId != team || c.kind == "practice_squad" || c.kind == "rookie" || c.kind == "franchise" || c.kind == "transition" || c.vetBenefit) continue;
             const ContractYear* y = c.year(s);
             if (!y || y->isVoid) continue;
             const Money minS = minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s);

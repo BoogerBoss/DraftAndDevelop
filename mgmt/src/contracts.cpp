@@ -1,4 +1,5 @@
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/budget.h"
 #include "footballmgmt/contract_grades.h"
 
 #include <algorithm>
@@ -497,6 +498,8 @@ std::string attach_contract(World& w, Contract c)
     const auto bad = check_contract_shape(w, c);
     if (!bad.empty()) return bad.front();
     if (!fits_under_cap(w, c.teamId, c)) return c.teamId + " is over the cap with this contract";
+    // #49: the club must also have the cash this league year (the Players area; the owner's comfort line)
+    if (const std::string cash = budget_check_contract(w, c); !cash.empty()) return cash;
     c.id = "C" + std::to_string(w.nextContractId++);
     if (c.signedDay == 0) c.signedDay = w.today;
     // #45 A9: signed in season, the first year's base counts (and is paid) only for the weeks left
@@ -611,6 +614,9 @@ std::string restructure(World& w, const std::string& team, const std::string& id
     auto it = w.contracts.find(id);
     if (it == w.contracts.end() || it->second.teamId != team) return id + " has no contract with " + team;
     Contract& c = it->second;
+    // a tag is a one-year tender: no bonus, no void years (extend him instead). Without this a tagged star's money
+    // could be pushed into later years and land as dead money if he retired (the 2045 CLE soak case).
+    if (c.kind == "franchise" || c.kind == "transition") return "a tag is a one-year tender: it can't be restructured";
     const int s = cap_season(w);
     ContractYear* y = c.year(s);
     if (!y || y->isVoid) return "no salary this season";
@@ -731,6 +737,12 @@ std::string extend_contract(World& w, const std::string& team, const std::string
         c = before;
         return team + " has no cap room for that extension this season";
     }
+    // #49: the extension's bonus is cash now (the Players area)
+    if (bonus > 0)
+        if (const std::string cash = budget_check_cash(w, team, static_cast<double>(bonus) / 1e6, c.playerId); !cash.empty()) {
+            c = before;
+            return cash;
+        }
     if (bonus > 0) add_cash(w, team, bonus);
     ++c.renegotiations;
     c.lastRaiseDay = w.today;
@@ -811,6 +823,7 @@ std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const 
     DealKind rs{"restructure", true, "base salary into a signing bonus for cap room now (spread over the years left, up to 5)"};
     const ContractYear* y = c.year(cap_season(w));
     if (!full_model(w)) rs = {"restructure", false, "restructures need the full cap model"};
+    else if (tagged) rs = {"restructure", false, "a tag is a one-year tender: it can't be restructured"};
     else if (!y || y->isVoid) rs = {"restructure", false, "no salary this season"};
     else if (late) rs = {"restructure", false, "too late in the season to restructure"};
     else if (y->base <= minimum_salary(w, credited_of(w, id), cap_season(w))) rs = {"restructure", false, "his base is already the minimum"};

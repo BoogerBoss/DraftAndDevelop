@@ -77,6 +77,7 @@ add_library(footballmgmt
     src/seat.cpp
     src/person_page.cpp
     src/analytics.cpp
+    src/budget.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -176,6 +177,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_story.cpp
         tests/test_owner.cpp
         tests/test_owner15.cpp
+        tests/test_budget49.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp

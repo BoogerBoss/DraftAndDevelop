@@ -259,7 +259,7 @@ struct BusinessState {
     // advance must repay; his running costs (out of sight); the unspent money he kept; the Off layer's scale
     std::map<std::string, double> floor, ceiling, letterSplit;
     double goodwill = 1.0, carryM = 0, paybackM = 0, nextPaybackM = 0, keptM = 0, runningM = 0, offScale = 1.0;
-    double lastTotalM = 0, lastCarryM = 0;
+    double lastTotalM = 0, lastCarryM = 0, prevTotalM = 0;
     int letterSeason = -1;
     std::string letterWhy;
     // B3 asking the owner over a ceiling: the open ask (a counter waits for your answer), his last no by player, and

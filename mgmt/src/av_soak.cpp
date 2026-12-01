@@ -1,3 +1,4 @@
+#include "footballmgmt/budget.h"
 #include "footballmgmt/av_soak.h"
 
 #include <algorithm>
@@ -260,8 +261,7 @@ void av_season_end(World& w)
         int over = 0, short_ = 0;
         for (const auto& t : w.L.teams) {
             const auto& tf = w.teams.at(t.id);
-            const double budget = tf.business.budget.count("football_staff") ? tf.business.budget.at("football_staff") : 50.0;
-            if (staff_payroll_m(w, t.id) + staff_owed_m(w, t.id) > budget) ++over;
+            if (tf.business.budget.count("staff") && area_free_m(w, t.id, "staff") < -0.5) ++over; // #49: the Staff area
             std::map<std::string, int> need, have;
             for (const auto& r : w.sd.teamStaff) need[r]++;
             for (const auto& st : w.st.staff)

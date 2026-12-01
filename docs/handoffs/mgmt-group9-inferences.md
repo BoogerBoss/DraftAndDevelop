@@ -82,3 +82,71 @@ draft or young -> young starters; anything else -> win half + 1.
 replaces the budget readers.
 
 **Saves** replay commands, so there is no migration step: a loaded save rebuilds the areas as it plays.
+
+## M2: #49 the budget
+
+**Three areas replace seven.** Players, Staff and Facilities live in `business.json` `areas`. Ticket operations,
+travel, equipment, scouting trips and marketing campaigns become the owner's running costs (`runningCostsM` 45 in 2027
+prices, out of sight). The marketing money's fan lean moved to the marketing director's rating (settled point 2).
+
+**The letter** (`budget_letter`, at the start and at each new league year): total = (forecast revenue x (1 - his
+share) - running costs) x goodwill + last year's carry-over - an advance being repaid. His share runs 15-35 % by
+motive (pride low, profit high). Each area's floor and ceiling come from his spending scale and grow with prices:
+- **Players:** the floor is what the league's cash floor still needs this year. The ceiling is the cap x 1.25-1.45
+  (+8 % pride, -5 % profit). The starting share is the cap x 1.10.
+- **Staff:** floor $22M, ceiling $42-70M. The starting share is what's signed x 1.12 (+8 % for a free spender). Your
+  salary is its front-office line (settled point 1).
+- **Facilities:** floor $15M, ceiling $55-90M, starting share $45M (+6 for a profit owner).
+- The Staff and Facilities floors never sit under what's already signed (contracts, money owed to fired staff,
+  upkeep); without that, a short year could hand Staff less than its own payroll.
+- His starting split is scaled to the total and fitted inside the floors and ceilings. Floors win a short year (he
+  pays). A total over every ceiling stays with him.
+
+**Committed and free** are worked out, not stored:
+- **Players:** cash paid so far + what's still due this league year (salaries, bonuses, guarantees, the practice
+  squad).
+- **Staff:** every hired person's pay (business staff too), money owed to fired staff, clinics.
+- **Facilities:** spent so far.
+- **Free:** the area's money minus what's committed. The 3-year outlook reads each year's contract cash and staff pay
+  against a forecast total (revenue growing at the price rate).
+
+**Every money action checks its area.** A signing, extension bonus, undrafted signing or claim checks Players' free
+money. A deal whose cash this year is at most 1.2 x the minimum salary never waits on the budget, so rosters always
+fill. Staff hires and raises check Staff. An AI club that's short first moves free money in, then asks its owner for
+the rest with half out of next year, then gives up. Your club gets the "Players: $6M free, this needs $14M. Move
+money in, or ask the owner." line.
+
+**A seat that must be filled is filled.** A fired person's buyout, a replacement head coach or GM, a re-signing: these
+are paid even when Staff is short. Each day the club makes room the usual way, and the owner covers whatever is still
+short (logged as "the owner covers $XM in Staff"). This keeps "no area overspent" true without leaving a seat empty;
+the soak counts how often he covers.
+
+**Asking the owner** (B3): the chance of a yes is 15 % + spending + standing + the share of next year you offer back
+(x 0.45) + pride (Players only) + a star (85+), minus a recent no on the same player within 180 days, clamped to
+3-95 %. A no comes as a counter 40 % of the time, at your share + 35 points. The payback is its own line in next
+year's letter.
+
+**The comfort line** (B6): a deal needs his OK, by odds, when its guaranteed money is over the cap x (10 % + spending
++ pride + market) or it runs longer than 2-4 years (frugal to free-spending). The cash floor raises the line by its
+shortfall. Your delegated GM never asks: such a deal comes to you.
+
+**Goodwill** (B4): -5 % (Very low) to +5 % (Very high) on the total, floors and ceilings; neutral in a new GM's first
+year.
+
+**Unspent money** (B5): he keeps 20-60 %: less for a pride owner after a good season, more for a profit owner after a
+poor one. What he keeps moves your Money area (0.6 points per 1 % of the total, at most 6). The rest carries over,
+**capped at 6 % of the total** (Rob's hoarding check: a year of no spending funds at most about one big project).
+Past the cap it's his too.
+
+**Scouts** (B1, settled point 3): a hard cap of 6 college and 2 pro scouts plus the director, paid from Staff. A short
+Staff area stops new hires; it never unfunds a scout already there. A scout past the cap can't take a job.
+
+**Off** (B8): the areas, floors, ceilings and moves stay. The total grows +3 % a playoff season and +6 % a title, and
+falls 3 % after a losing season, inside 85-120 % of its starting level.
+
+**AI moves** (B9), before free agency, by #44 philosophy: a win-now 13+ club moves half of Staff's and Facilities'
+free money into Players; a win-now 8-or-less club moves 40 % of Players' free money into Staff and Facilities.
+
+**The soak's budget change after a title or a losing season** is read against the league's mean change that year, so
+revenue growth and prices are taken out.
+

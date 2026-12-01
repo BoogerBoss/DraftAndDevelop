@@ -1018,9 +1018,10 @@
       { label: "Team", get: (r) => teamName(r.id) }, { label: "Revenue $M", get: (r) => r.last.revenue, num: true }, { label: "Tickets", get: (r) => r.last.tickets, num: true },
       { label: "Merch", get: (r) => r.last.merch, num: true }, { label: "Player cash", get: (r) => r.last.playerCash, num: true }, { label: "Result $M", get: (r) => r.last.result, num: true },
       { label: "Fill %", get: (r) => r.last.fill, num: true }, { label: "Fans (dev value)", get: (r) => r.last.confidence, num: true }, { label: "Home-field advantage (dev value)", get: (r) => r.last.atmosphere, num: true }], rows)));
-    view.append(card(`${teamName(team)} — budget $${T.totalBudget}M (owner keeps ${T.ownerShare}%; priority: ${label(T.priority)})`, UI.table([
-      { label: "Area", get: (e) => X.areas[e[0]].label }, { label: "$M", get: (e) => e[1], num: true },
-      { label: "Min (2027 $)", get: (e) => X.areas[e[0]].min, num: true }, { label: "Max (2027 $)", get: (e) => X.areas[e[0]].max, num: true }], Object.entries(T.budget))));
+    const BV = (T.budget && T.budget.view) || { areas: [] };
+    view.append(card(`${teamName(team)} — budget $${T.totalBudget}M (owner keeps ${T.ownerShare}%; priority: ${label(T.priority)})${BV.letter ? " — " + BV.letter : ""}`, UI.table([
+      { label: "Area", get: (a) => a.label }, { label: "$M", get: (a) => a.money, num: true }, { label: "Floor", get: (a) => a.floor, num: true },
+      { label: "Ceiling", get: (a) => a.ceiling, num: true }, { label: "Committed", get: (a) => a.committed, num: true }, { label: "Free", get: (a) => a.free, num: true }], BV.areas || [])));
     view.append(card(`Fan base ${T.fanBaseK}K — Fans: ${T.fansWord || T.confidence} · Home-field advantage: ${T.homeFieldWord || T.atmosphere} (#24 words; dev values ${T.confidence} / ${T.atmosphere})`, UI.table([
       { label: "Type", get: (e) => label(e[0]) }, { label: "Share %", get: (e) => e[1], num: true }, { label: "Satisfaction", get: (e) => T.satisfaction[e[0]], num: true }], Object.entries(T.mix))));
     view.append(card("Ticket demand curve (price vs the market reference)", UI.table([

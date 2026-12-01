@@ -91,6 +91,7 @@ TEST_CASE("#16 the warning rule: a review that would fire with no warning gives 
     o.spellWarned = false;
     for (auto& g : o.goals) g.kind = "title"; // every goal missed
     o.standing = 0;
+    for (auto& [a, v] : o.areas) v = 0; // #15: overall standing is the areas' weighted mean
     L.gm(L.A)->contractEnd = L.w.year.season + 3; // not an expiring deal (that's the contract rule's case)
     const std::string gm = L.gm(L.A)->id;
     owner_review_team(L.w, L.A);
@@ -101,6 +102,7 @@ TEST_CASE("#16 the warning rule: a review that would fire with no warning gives 
     // next time (the warning came in this spell) the review fires him
     o.reviewedSeason = -1;
     o.standing = 0;
+    for (auto& [a, v] : o.areas) v = 0;
     for (auto& g : o.goals) g.kind = "title";
     owner_review_team(L.w, L.A);
     CHECK(seat_search_open(L.w, L.A));
