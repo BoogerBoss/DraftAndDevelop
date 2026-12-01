@@ -1,0 +1,151 @@
+"""The broadcast checker (#110; Rob 2026-12-01: "we need to do this smarter").
+
+Every commentary line is checked against the phrasebook in docs/research/broadcast-transcripts.md ("How they say
+it", patterns P1-P22): what a real crew does, turned into rules a line can break.
+
+    py tools/commentary/lint_lines.py                 every line file: the count per check, then the lines
+    py tools/commentary/lint_lines.py --game FILE     a called game (leaguesim --booth / tune --booth output):
+                                                      what was actually said, per check
+    py tools/commentary/lint_lines.py --max N         list at most N lines per check (default 12; 0 = counts only)
+
+Exit code 0 always (it's a report); tests/README say which counts must stay at zero.
+
+Checks (each names the pattern it comes from):
+  take      P13  an analyst take ("have to", "need to", "should", "must", "the key is") with no opinion marker
+                 ("I think", "if I'm", "I'd", "my", "for me", ...): said as fact, not as an opinion or a plan
+  nobody    P14  an analyst line that names no one and no number (no token at all): could be said in any game
+  record    P17  a record said alone: {record} / {other_record} / {home_record} / {away_record} with no other fact
+                 in the line and no follow-up
+  bare      P7   a spotted gain as its own sentence ("Nearly thirty.")
+  filler   P2/P13 a phrase from the filler list ("should be a great one", "we're about ready to go", ...)
+  flag      P9   a pre-snap penalty line that never says there's a flag before the snap
+  nameless  P5   a live call that names no player
+"""
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data", "commentary"))
+
+# A team's plan said as fact: "{team} have to...", "they need to...", "the defense must..." ("you have to" and "the
+# defender has to chase" are the analyst explaining the game, which real crews do freely, so they aren't counted).
+PRESCRIBE = re.compile(r"(\{(team|other|off|def|home|away|dog|fav|cold_team|hot_team|kicking|receiving|leader|trailer|"
+                       r"lead_change_other|three_out_team)\}|\bthey|\b[Tt]he (defense|offense)|\bsomebody|\bsomething)\s+"
+                       r"(have to|has to|need to|needs to|must|should|just need to|can't afford)\b|\bthe key is\b|"
+                       r"\bit comes down to\b|\bsomething has to give\b")
+OPINION = re.compile(r"\b(I think|I'd|I would|I like|I love|I want|I'm|if I'm|if you're|for me|my |in my|you'd|I'll|"
+                     r"I don't|I wouldn't|I'm curious|I expect|I'd expect|my guess|I believe|I bet)\b", re.I)
+RECORD = re.compile(r"\{(record|other_record|home_record|away_record)\}")
+TOKEN = re.compile(r"\{[a-z_0-9]+\}")
+BARE = re.compile(r"(^|[.!?] |\.\.\. )\{(gain|hedge)\}[.!]")
+FILLER = [
+    "should be a great one", "about ready to go", "let's see who blinks", "see who blinks", "that's the risk you take",
+    "the defense did its job", "anything can happen", "anyone's game", "it's going to be a good one", "buckle up",
+    "here we go", "they're doing the little things", "don't happen by accident", "every mistake feels bigger",
+    "that's football", "you love to see it", "what a game", "both teams know", "it always comes down to",
+    "whoever wants it more", "it's a game of inches",
+]
+PEOPLE = ("{qb}", "{carrier}", "{catcher}", "{target}", "{tackler}", "{sacker}", "{interceptor}", "{breaker}",
+          "{coverer}", "{misser}", "{returner}", "{kicker}")
+
+
+def rules():
+    for name in sorted(os.listdir(DATA)):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(DATA, name), encoding="utf-8") as f:
+            for r in json.load(f)["rules"]:
+                yield name, r
+
+
+def check_line(rule, line):
+    """The checks a line breaks, as (check, why)."""
+    out = []
+    spk = rule.get("speaker", "")
+    ev = rule.get("event", "")
+    low = line.lower()
+    if spk == "analyst" and PRESCRIBE.search(line) and not OPINION.search(line):
+        out.append(("take", "said as fact: make it an opinion or a plan (P13)"))
+    if spk == "analyst" and not TOKEN.search(line) and not re.search(r"\d", line):
+        out.append(("nobody", "names no one and nothing from this game (P14)"))
+    toks = set(TOKEN.findall(line))
+    rec = {t for t in toks if RECORD.fullmatch(t)}
+    if rec and not (toks - rec - {"{team}", "{other}", "{home}", "{away}", "{pbp}", "{analyst}"}) and not rule.get("then"):
+        out.append(("record", "a record with nothing behind it (P17)"))
+    if BARE.search(line):
+        out.append(("bare", "a gain as a bare sentence (P7)"))
+    for f in FILLER:
+        if f in low:
+            out.append(("filler", f'filler: "{f}"'))
+    if ev == "Penalty" and rule["id"].startswith("pen.") and ("false_start" in rule["id"] or "offside" in rule["id"]
+                                                               or rule["id"] == "pen.presnap"):
+        if "flag" not in low:
+            out.append(("flag", "a pre-snap foul with no flag (P9)"))
+    if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE):
+        out.append(("nameless", "a live call that names nobody (P5)"))
+    return out
+
+
+def lint_files(limit):
+    found = {}
+    total = 0
+    for name, r in rules():
+        for line in r.get("lines", []):
+            total += 1
+            for check, why in check_line(r, line):
+                found.setdefault(check, []).append(f"{name} {r['id']}: {line}  <- {why}")
+    print(f"{total} lines checked")
+    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless"):
+        hits = found.get(check, [])
+        print(f"  {check:9s} {len(hits)}")
+    if limit:
+        for check, hits in found.items():
+            print(f"\n[{check}]")
+            for h in hits[:limit]:
+                print("  " + h)
+            if len(hits) > limit:
+                print(f"  ... and {len(hits) - limit} more")
+    return found
+
+
+def lint_game(path, limit):
+    """A called game: each said line, its speaker, checked on its words (tokens are filled in by now)."""
+    said = []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for raw in f:
+            m = re.match(r"\s+(?:[+-]?\d+\.\ds\s+)?(\w+)\s*(?:\(([\w-]+)\)|([\w-]+))\s*:?\s+(.*)$", raw.rstrip())
+            if not m:
+                continue
+            who, slot, slot2, text = m.groups()
+            said.append((who, slot or slot2, text))
+    analyst = [s for s in said if s[0] in ("Harmon",)]
+    takes = [s for s in analyst if PRESCRIBE.search(s[2])]
+    marked = [s for s in takes if OPINION.search(s[2])]
+    fill = [s for s in said if any(f in s[2].lower() for f in FILLER)]
+    print(f"{len(said)} lines said, {len(analyst)} by the analyst")
+    print(f"  analyst takes {len(takes)}, said as opinion or plan {len(marked)} ({100 * len(marked) // max(1, len(takes))}%)")
+    print(f"  filler said {len(fill)}")
+    for s in fill[:limit]:
+        print(f"    {s[0]} ({s[1]}): {s[2]}")
+    unmarked = [s for s in takes if not OPINION.search(s[2])]
+    if limit and unmarked:
+        print("  takes said as fact:")
+        for s in unmarked[:limit]:
+            print(f"    {s[2]}")
+
+
+def main():
+    args = sys.argv[1:]
+    limit = 12
+    if "--max" in args:
+        limit = int(args[args.index("--max") + 1])
+    if "--game" in args:
+        lint_game(args[args.index("--game") + 1], limit)
+    else:
+        lint_files(limit)
+
+
+if __name__ == "__main__":
+    main()

@@ -115,6 +115,64 @@ minutes of the 2018 overtime. Then comes one summary line: "the exclamation poin
 **13. Atmosphere and setting.** The weather at the open (a 60-degree, rainy afternoon), the crowd ("this Denver crowd
 has a knack for letting their presence be felt"), and the stakes ("winner leaves here top of the division").
 
+## How they say it: the phrasebook (Rob 2026-12-01)
+
+Rob: "we need to do this smarter, me looking at each line and suggesting rewrites is not it". So, back to the games
+for *how* things are said, situation by situation. Patterns are paraphrased; quotes are a few words at most. The
+uploads start at the kickoff or just before, so the full pre-game show is cut (games 4 and 5 keep the crew's roll
+call). Each pattern carries an id (P1...) that the line checker (`tools/commentary/lint_lines.py`) and the reviews
+refer to.
+
+**The open**
+- P1. The crew is named in full at the start, the sideline reporter too ("Jim Nantz, J.J. Watt, Tracy Wolfson").
+  Real crews are famous, so no biography; ours are not, so one clause on who they are stands in for that.
+- P2. The first thing after the names is the stakes, said as one fact: whoever wins leaves top of the division; a
+  big one before the bye; the meeting already decided something.
+- P3. Then the sideline reporter with what a player or coach said this week (the cold, the trip, a player back).
+- P4. The first possession is tied straight to last week: the quarterback's bad game, the back who ran all over
+  this defense in week one, the receiver back from a hamstring.
+
+**The live call**
+- P5. Down and distance first, then name, action, target: "third down and one, [QB] to the air, looking for [WR]".
+- P6. The tackle and the spot: "brought down by [name] after a gain of two", "to the 18, gain of five", "marked down
+  just inside the 20", "about two yards shy". The spot is the yard-line number when the side is obvious, the team's
+  name when it isn't ("at the Ravens 46"); "their own" is rare (2 in game 4).
+- P7. Yardage is "a gain of N", "picks up N", "loss of N", "only got a couple", "nowhere to go". Never a bare
+  number as a sentence.
+- P8. Then the next down, then a fact on the man who made the play: his first catch today, up to 78 on the ground,
+  his fifth catch of the season, a native returning home, held under 60 the last few weeks.
+
+**Flags**
+- P9. The play-by-play sees it first, often in the middle of the call: "there is a flag", "flag down on the far
+  sideline", "flag came in from way in the back" (18 flag mentions in game 1).
+- P10. The analyst guesses what and who, hedged: "facemask there, I think", "maybe too many men".
+- P11. The referee announces it: the foul, offense or defense, the player's number, the yards (7 times in game 1).
+- P12. Then the analyst judges it on the replay: "that'll be called every time", "I think that's the right call",
+  "he did hold a little".
+
+**The analyst**
+- P13. Takes are opinions or plans, marked as such: "I think", "I like", "I love", "I would like to see", "what they
+  need to do is", "if you're the Panthers you don't change anything" (game 1: 11 "I like/I think" in 17,000 words;
+  game 4: one every few turns).
+- P14. Every take names someone: the player, the coordinator by name, the coach; and a reason from this season or
+  last week (the trade, the injury, the stats last week).
+- P15. He walks the replay: "watch", "look at", "here is [name]", "take a look at [name]" (game 2: often after a
+  big play or a flag).
+- P16. He predicts before the snap (game 5 most): they're going to blitz up the middle; watch out for the fake;
+  they'll run behind those two.
+
+**Records and the league**
+- P17. A record is never alone: "now 4-6 with five straight defeats", "up 4-0 in the division", "19-5 since the
+  start of last season, best in the league".
+- P18. Other games are brought in when they matter to this one: division rivals losing right now.
+- P19. A player's history against this opponent or here: the kicker went five for five here last year.
+
+**Around the game**
+- P20. The week's interviews, said when that man is in the play ("we spoke to [coach]... he said").
+- P21. Injuries as a story: down, trainers, blue tent, locker room, protocol, back or out, what it means.
+- P22. The drive as a story: "on that first drive they put themselves in third and long", "[name] didn't have a
+  catch before this drive".
+
 ## What this means for our booth
 
 In order of how much they'd change the feel. **Built (Rob 2026-12-01): 1 and 2** (`42-breakdowns.json`,
