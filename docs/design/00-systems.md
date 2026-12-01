@@ -1503,7 +1503,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     coaches' off games and blunders in the game report; traits learned from game evidence too. Original (Rob
     2026-11-23, from #89): consistency, concentration, clutch and penalty proneness get #89's pass (what each moves
     on the field, how often, who moves them), alongside #27.
-92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
+92. **Overall formula review** (**approved 2026-12-01**, proposals/92-overall-formula-review.md: Rob's #108 weights as the start; measure in points with group rows and the sim's own expected points; bins agrees / weight off / sim off / not on a play; same scale; changes after the remaining wiring) (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
     overall from the rating-effect test so overall, value and pay track what wins on the field.
 93. ~~**In-game injuries**~~ **Done: approved 2026-11-29** (proposals/93-in-game-injuries.md): injuries happen on a
     play in the sim (contact forces and today's risk weights, at today's league rate); the sim hands over body area and
@@ -1659,6 +1659,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
         coordinators' (run-pass mix, 4th downs, two-minute, coverage and blitz mix), with no repeated-call exploits.
      10. **Game planning** (#97): each AI team's weekly game plan answers its opponent and its own roster (attacks a
          weak corner, protects a weak tackle, leans on its strengths), and changes in the game when it isn't working.
+116. **Faster rating-effect test** (Rob 2026-12-01, from #92): one player's +20 is mostly lost in the noise at 4,000
+     games a row, so most single-player rows can't be read. A faster test mode (or a smarter paired design: shared
+     seeds, only the plays he's in, variance reduction) so every rating's effect reads clearly in a sensible run
+     time; #92's report and every later tuning check use it. With the 3d session (tools/tune).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
