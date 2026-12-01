@@ -163,6 +163,7 @@ private:
     struct TeamGame {
         int third_att = 0, third_conv = 0, red_trips = 0, red_td = 0, red_fg = 0, giveaways = 0, pts_off_to = 0, flags = 0;
         int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0, sacks = 0; // sacks: made by its defence
+        int fg50_att = 0, fg50_made = 0, fg_long = 0;                         // today's kicks, added to his season
         double top = 0; // seconds
     };
     struct Angle {
@@ -257,6 +258,7 @@ private:
     std::set<std::pair<int, int>> mentioned_;
     void open_context(Facts& f);
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
+    std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::vector<Said> spotted_;
     std::vector<WpSample> wp_samples_;
     // The game so far.

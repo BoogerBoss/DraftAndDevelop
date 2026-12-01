@@ -59,3 +59,37 @@ minutes into this drive"); kick set-ups with a fact ("two of two from fifty this
 booth today hedges every gain ("about seven yards") because of the 2026-11-28 rule "spotted, not measured". The
 reviews put this as the most noticeable difference. Options: (a) spot as fact from the sim ("to the 31, a gain of
 seven"), hedging only near the line to gain; (b) keep the hedge.
+
+## Progress (2026-12-01, same day)
+
+Rob chose **spot as fact**. Built since the reviews:
+
+- **Tier 1 (wrong facts, contradictions):** half the distance only where it applies; the clock as the screen shows it
+  and rounded above two minutes ("just over nine minutes left"), no "left left"; a kicker's numbers count today's
+  kicks; no analyst take on a play an accepted flag wiped out; the analyst rules the reviews caught contradicting the
+  play now require the matching result (gain, no touchdown, no drop, a short gain for "not big plays"); a defense's
+  rankings only while it's on defense, an offense's game notes only when it has the ball; a "big return" only past
+  the touchback line; the stadium first in the open; "offensive holding" / "defensive pass interference"; the punt
+  returner fields the punt; "start at" only on a drive's first play; no "take a shot" when the game is decided;
+  "decision time" only from midfield on; a pre-snap foul counts in the day's flags; "short of ten on the season".
+- **Tier 2 (structure, repetition):** a long line (14+ words) once a game; tackle-detail lines twice a game; one
+  "dropped" a line; kicks name the kicker and give the score; every extra point called; the checker's counts at zero
+  except `nobody` (266 analyst lines still name no one).
+- **The spot:** exact gains ("A gain of thirty."), the result line gives the spot ("First down Freedom, at the
+  Blizzard thirty-eight.") instead of repeating the down.
+
+Measured (20 AI games, `tune --booth 20`): analyst on 39% of snaps (was 42%), quiet 66% of the gap between snaps
+(target 40-60%: incompletions no longer get a result line). Re-review of the same matchup before the spot change:
+problems 2, 4, 6, 7, 9 better or fixed; it found a new batch of false facts (all fixed above).
+
+Still to do (Tier 3): the referee's voice and verdicts on flags, wiped-out plays called as such, game management late
+(kneels, timeouts on air, fourth-down decisions judged), callbacks to the pre-game threads, pre-snap reads, and the
+266 analyst lines that name no one.
+
+**Second re-review (after the spot change):** every spot and running total it checked on clean plays added up. It
+found the spot after a flag wrong (the play's end, not the penalty's spot; 7-8 a game) and the spot said twice
+(result, then set-up). Both fixed: no result spot after an accepted flag; the set-up leaves out a spot just given (0
+repeats in 177 set-ups over four games, and a test). Also: third-down records judged by the rate, long touchdowns
+called with their length, interceptions name the passer, "jump cut" / "lowered shoulder" for the move names, "hold
+on" only in a close finish. Quiet between snaps is 67% (target 40-60%) now that incompletions have no result line
+and the set-up is shorter; worth tuning with Tier 3's added voices (referee, verdicts).

@@ -3,7 +3,7 @@
    "lines": ["That's {run_pts} straight points for {team}.", "{team} have scored the last {run_pts} points.", "{run_pts} unanswered points for {team}.",
              "{team} have rattled off {run_pts} in a row."]},
   {"id": "note.run.why", "event": "NoteFollow", "speaker": "analyst", "when": {"note": 6}, "chance": 60,
-   "lines": ["{other} need a stop, or a score, to slow this down.", "Everything has gone right for {team} in this stretch.", "{other} have to find a way to answer."]},
+   "lines": ["{other} need a stop, or a score, to slow this down.", "Everything has gone right for {team} in this stretch.", "I think {other} need a long drive here, just to settle things down."]},
   {"id": "note.run.comeback", "event": "Note", "speaker": "pbp", "when": {"note": 6, "margin": {"max": 0}}, "priority": 1, "then": "NoteFollow",
    "lines": ["{run_pts} straight points for {team}, and they've climbed right back into it.", "{team} have scored the last {run_pts}. This is a different game now."]},
 

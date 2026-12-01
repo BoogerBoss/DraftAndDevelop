@@ -248,16 +248,40 @@ void Memory::used(const Rule& r, int snap)
     if (!r.response.topic.empty()) topic_[r.response.topic] = snap;
 }
 
+namespace {
+bool long_line(const std::string& s)
+{
+    int words = 1;
+    for (char c : s) words += c == ' ';
+    return words >= Memory::kWornWords;
+}
+std::string worn_key(const Rule& r, int v) { return r.id + "|" + std::to_string(v); }
+} // namespace
+
+bool Memory::spent(const Rule& r) const
+{
+    for (std::size_t i = 0; i < r.response.lines.size(); ++i)
+        if (!long_line(r.response.lines[i]) || !worn_.count(worn_key(r, int(i)))) return false;
+    return true;
+}
+
 int Memory::next_variant(const Rule& r, fsim::Pcg32& rng)
 {
     std::vector<int>& bag = bags_[r.id];
     const int n = static_cast<int>(r.response.lines.size());
-    if (bag.empty()) {
-        for (int i = 0; i < n; ++i) bag.push_back(i);
-        for (int i = n - 1; i > 0; --i) std::swap(bag[std::size_t(i)], bag[std::size_t(rng.next_below(static_cast<std::uint32_t>(i + 1)))]);
+    auto fresh = [&](int i) { return !long_line(r.response.lines[std::size_t(i)]) || !worn_.count(worn_key(r, i)); };
+    for (int round = 0; round < 2; ++round) {
+        while (!bag.empty() && !fresh(bag.back())) bag.pop_back();
+        if (!bag.empty()) break;
+        for (int i = 0; i < n; ++i)
+            if (fresh(i)) bag.push_back(i);
+        for (int i = int(bag.size()) - 1; i > 0; --i)
+            std::swap(bag[std::size_t(i)], bag[std::size_t(rng.next_below(static_cast<std::uint32_t>(i + 1)))]);
     }
+    if (bag.empty()) return 0; // (spent rules aren't candidates)
     const int v = bag.back();
     bag.pop_back();
+    if (long_line(r.response.lines[std::size_t(v)])) worn_.insert(worn_key(r, v));
     return v;
 }
 
@@ -269,6 +293,7 @@ std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& eve
         if (p.lines.empty()) continue;
         if (p.once_per_game && mem.uses(r->id) > 0) continue;
         if (p.max_per_game > 0 && mem.uses(r->id) >= p.max_per_game) continue;
+        if (mem.spent(*r)) continue;
         if (!p.topic.empty() && p.cooldown > 0) {
             const int t = mem.topic_last(p.topic);
             if (t >= 0 && snap - t < p.cooldown) continue;

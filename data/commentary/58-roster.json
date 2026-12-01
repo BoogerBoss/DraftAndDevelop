@@ -12,7 +12,7 @@
   {"id": "missing.why.qb", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "out_group": 1}, "chance": 80, "priority": 1,
    "lines": ["That changes everything for {team}. The whole offense runs through the quarterback.", "Losing your quarterback is the hardest thing in this game to cover."]},
   {"id": "missing.why.leader", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "out_leader": 1}, "chance": 60,
-   "lines": ["That's a lot of production to replace.", "{team} have to find those plays somewhere else today.", "Somebody else has to step up for {team}."]},
+   "lines": ["That's a lot of production to replace.", "I think {team} will look for those plays somewhere else today.", "I'll be watching who steps up for {team} without him."]},
   {"id": "missing.why.line", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "out_group": 5}, "chance": 60,
    "lines": ["Watch the protection on that side. That's where {other} will go after them.", "When you lose a starter up front, everybody around him has to help."]},
   {"id": "missing.why.corner", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "out_group": 8}, "chance": 60,

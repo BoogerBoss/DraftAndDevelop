@@ -47,6 +47,9 @@ std::string season_yards_words(int yards)
 {
     if (yards < 100) return spot_distance(yards).text + " yards";
     const int h = yards / 100;
+    // close to the next hundred, a crew says "nearly" (290: "nearly three hundred", not "over two hundred")
+    if (yards % 100 >= 80 && h + 1 < 20 && h + 1 != 10) return "nearly " + number_words(h + 1) + " hundred yards";
+    if (yards % 100 >= 80 && h + 1 == 10) return "nearly a thousand yards";
     const std::string over = yards % 100 == 0 ? std::string() : std::string("over ");
     if (h >= 10 && h % 10 == 0) return over + (h == 10 ? std::string("a") : number_words(h / 10)) + " thousand yards";
     return over + (h == 1 ? std::string("a") : number_words(h)) + " hundred yards";
@@ -88,6 +91,16 @@ Spotted spot_gain(double y)
     if (y > 0) return spot_distance(y);
     Spotted s = spot_distance(-y);
     return {"a loss of " + s.text, -s.hi, -s.lo};
+}
+
+Spotted exact_gain(double y)
+{
+    const int n = static_cast<int>(std::lround(y));
+    if (n == 0) return {"no gain", -0.5, 0.5};
+    const int a = std::abs(n);
+    const std::string yards = a == 1 ? "a yard" : number_words(a) + " yards";
+    if (n > 0) return {yards, n - 0.5, n + 0.5};
+    return {"a loss of " + yards, n - 0.5, n + 0.5};
 }
 
 Spotted hedge_gain(double y)
@@ -160,11 +173,15 @@ std::string down_distance_words(int down, int distance, int yardline)
 
 std::string clock_words(double seconds)
 {
-    const int s = static_cast<int>(std::lround(seconds));
+    // The clock as the screen shows it (whole seconds, down), and as a crew says it: rounded above two minutes
+    // ("just over nine minutes left"; reviews 2026-12-01), to the second under them.
+    const int s = static_cast<int>(std::floor(seconds));
     if (s >= 120) {
         const int m = s / 60, r = s % 60;
-        if (r < 5) return number_words(m) + " minutes left";
-        return number_words(m) + " minutes and " + number_words(r) + " seconds left";
+        if (r < 10) return number_words(m) + " minutes left";
+        if (r < 25) return "just over " + number_words(m) + " minutes left";
+        if (r < 40) return number_words(m) + " and a half minutes left";
+        return "just under " + number_words(m + 1) + " minutes left";
     }
     if (s >= 60) return "a minute and " + number_words(s - 60) + " seconds left";
     return number_words(s) + " seconds left";
@@ -228,14 +245,14 @@ std::string coverage_words(int c)
 
 std::string move_words(int m)
 {
-    static const char* const names[] = {"move", "juke", "spin", "stiff-arm", "truck", "dive"};
+    static const char* const names[] = {"move", "jump cut", "spin move", "stiff-arm", "lowered shoulder", "dive"};
     return m >= 0 && m < static_cast<int>(sizeof names / sizeof names[0]) ? names[m] : "move";
 }
 
 std::string foul_words(int f)
 {
-    static const char* const names[] = {"a flag", "a false start", "offside", "holding on the offense", "defensive holding",
-                                        "illegal contact", "pass interference on the defense", "offensive pass interference"};
+    static const char* const names[] = {"a flag", "a false start", "offside", "offensive holding", "defensive holding",
+                                        "illegal contact", "defensive pass interference", "offensive pass interference"};
     return f >= 0 && f < static_cast<int>(sizeof names / sizeof names[0]) ? names[f] : "a flag";
 }
 

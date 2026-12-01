@@ -37,12 +37,17 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 ## Writing rules (Rob 2026-11-29)
 - **Play-by-play**: clipped present tense, name first, result-led ("Okafor, up the middle, about three."). Live
   calls in beats with "...". **Analyst**: full sentences with a cause.
-- **Yardage is spotted, with its unit** (`{gain}`: "about seven yards", "nearly forty yards", "no gain", "a loss of
-  about two yards"); near the line to gain use `{hedge}` ("about five, maybe six yards") with `near_line: 1`. Say a
-  gain the way a broadcast does (Rob 2026-12-01): in the sentence, "{catcher} for {gain}", "picks up {gain}"; as its own
-  sentence, `{gain_said}` ("Picks up about five yards." / "Good for nearly thirty yards." / "A catch for..." /
-  "Dropped for a loss of about two yards." / "Down for a loss..." on a sack), never a bare "{gain}." Returns (`{ret}`)
-  carry "yards" too. Field goal distances are exact (`{distance}`).
+- **The spot is a fact** (Rob 2026-12-01: "spot as fact"; it was "spotted, not measured"). `{gain}` is the whole
+  yards once he's down: "seven yards", "a yard", "no gain", "a loss of three yards"; `{gain_said}` is its own sentence
+  the way the crews say it: "A gain of seven." / "Picks up seven." / "A catch for seven yards." / "A loss of three." /
+  "Down for a loss of eight" on a sack. Only near the line to gain is it hedged: `{hedge}` ("about five, maybe six
+  yards") with `near_line: 1`. The result line gives where he went down, not the next down again (the set-up says the
+  down): `{spot_down}` ("the thirty-four" when the play stayed on one side of midfield, "the Blizzard thirty-eight"
+  when it crossed, "midfield"; `spot_play: 1`). Third and fourth down results still give the down, for emphasis. An
+  incompletion has no result line, and after an accepted flag the flag's own line gives the new spot (`spot_play`
+  is 0). The next set-up knows the spot was just said (`spot_said: 1`): a set-up rule with `{spot}` lines needs
+  `spot_said: 0`, and its other lines are copied to `<id>.after_spot` with `spot_said: 1`. Returns (`{ret}`) are spotted ("just over ten yards"). Field goal distances are
+  exact (`{distance}`).
 - **Every line says why** (Rob 2026-12-01: "more context across the board, more why"). An opinion carries its reason
   from the facts ("I want to see which quarterback settles in first. {careless_qb} has thrown {careless_int}
   interceptions..."), a record carries its story (the streak, who they beat last, this season's and last season's
@@ -57,6 +62,12 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   eleven seasons at linebacker in this league").
 - **A flag before the snap is called as one**: the flag first, then where it looks to be ("somebody on the {flagged}
   line moved"), then the call. The sim doesn't record which player, so no name.
+- **Check every change against the broadcast phrasebook**: `py tools/commentary/lint_lines.py` (P1-P22 in
+  `docs/research/broadcast-transcripts.md`). `take`, `record`, `bare`, `filler`, `flag` and `nameless` stay at zero;
+  `nobody` (analyst lines naming no one) is being worked down. `--game FILE` checks a called game.
+- **A long line (14+ words) is said once a game**: when a rule's long variants are used up it steps aside for the next
+  rule (short lines repeat freely). Detail lines about the tackle (`call.*.down.*`) are capped at two a game.
+- **No take on a play a flag wiped out**: an accepted flag on the play means no analyst line about the play.
 - Never claim more than the conditions guarantee. Never a rating, potential, personality or hidden trait.
 - Left / right are the offense's. Short sentences (a line can be cut at a sentence end). At most about 40 words.
 - No real broadcasters' catchphrases or phrasing; no NFL names.

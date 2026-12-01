@@ -60,7 +60,10 @@ TEST_CASE("spots, downs, clock and score")
     CHECK(down_distance_words(1, 6, 94) == "first and goal");
     CHECK(score_words(14, 0) == "fourteen to nothing");
     CHECK(score_words(10, 10) == "tied at ten");
-    CHECK(clock_words(130) == "two minutes and ten seconds left");
+    CHECK(clock_words(130) == "just over two minutes left");
+    CHECK(clock_words(551.4) == "just over nine minutes left");
+    CHECK(clock_words(588) == "just under ten minutes left");
+    CHECK(clock_words(77.9) == "a minute and seventeen seconds left"); // the screen's 1:17, not 1:18
     CHECK(zone_words(0.5) == "over the middle");
     CHECK(zone_words(-24) == "toward the right sideline");
     CHECK(zone_words(10) == "on the left");
@@ -78,4 +81,6 @@ TEST_CASE("records, ordinals and a season's yards (#110 C3 stories)")
     CHECK(season_yards_words(2075) == "over two thousand yards");
     CHECK(season_yards_words(340) == "over three hundred yards");
     CHECK(season_yards_words(160) == "over a hundred yards");
+    CHECK(season_yards_words(290) == "nearly three hundred yards");
+    CHECK(season_yards_words(985) == "nearly a thousand yards");
 }

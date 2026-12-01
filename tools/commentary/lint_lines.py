@@ -72,7 +72,8 @@ def check_line(rule, line):
         out.append(("nobody", "names no one and nothing from this game (P14)"))
     toks = set(TOKEN.findall(line))
     rec = {t for t in toks if RECORD.fullmatch(t)}
-    if rec and not (toks - rec - {"{team}", "{other}", "{home}", "{away}", "{pbp}", "{analyst}"}) and not rule.get("then"):
+    # (a rule whose conditions pick out the story - 4 or more - carries its meaning in the words around the record)
+    if rec and not (toks - rec - {"{team}", "{other}", "{home}", "{away}", "{pbp}", "{analyst}"}) and not rule.get("then")             and len(rule.get("when", {})) < 4:
         out.append(("record", "a record with nothing behind it (P17)"))
     if BARE.search(line):
         out.append(("bare", "a gain as a bare sentence (P7)"))
@@ -83,7 +84,7 @@ def check_line(rule, line):
                                                                or rule["id"] == "pen.presnap"):
         if "flag" not in low:
             out.append(("flag", "a pre-snap foul with no flag (P9)"))
-    if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE):
+    if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE + ("{off}", "{def}")):
         out.append(("nameless", "a live call that names nobody (P5)"))
     return out
 

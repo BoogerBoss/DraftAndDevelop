@@ -29,6 +29,9 @@ struct Spotted {
 // A gain (or loss, negative) as the booth says it: no gain under half a yard either way; "about a yard"; "about N"
 // to nine; from ten, to the nearest five with "nearly" (short of it), "about" (within half a yard) or "just over".
 Spotted spot_gain(double yards);
+// The gain as the spot gives it, once the man is down (Rob 2026-12-01: "spot as fact"): the whole yards, "seven
+// yards", "a yard", "no gain", "a loss of three yards". Its range is the half yard either side.
+Spotted exact_gain(double yards);
 // The same, as a bare distance ("about forty", "nearly twenty"): for air yards and drives.
 Spotted spot_distance(double yards);
 // A hedge for a gain near the line to gain: "about a yard, maybe two" - the two whole yards around it.

@@ -89,6 +89,30 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             silent += std::max(0.0, 38 - spoken[int(i)]);
         }
         for (const Booth::Said& sd : b.booth->spotted()) CHECK_MESSAGE(sd.spoken.contains(sd.truth), sd.truth << " said as " << sd.spoken.text);
+        // The spot (Rob 2026-12-01: "spot as fact"): the result's yard line is where the play ended.
+        for (const Line& l : b.booth->lines()) {
+            if (l.slot != "result" || l.snap < 0 || l.snap >= int(plays.size())) continue;
+            if (l.rule != "res.next" && l.rule != "res.first.spot" && l.rule != "res.second.short") continue;
+            const fsim::PlayRecord& p = plays[std::size_t(l.snap)];
+            const int end = std::clamp(int(p.yardline) + int(p.yards), 1, 99);
+            const std::string want = end == 50 ? "midfield" : number_words(end < 50 ? end : 100 - end);
+            CHECK_MESSAGE(l.text.find(want) != std::string::npos, l.text << " (ended at " << end << ")");
+        }
+        // ...and the next set-up doesn't say that spot again (the down, yes; the yard line, no)
+        std::string spot_words_said;
+        for (const Line& l : b.booth->lines()) {
+            if (l.slot == "result") {
+                const std::size_t at = l.text.find(" the ");
+                spot_words_said = (l.rule == "res.next" || l.rule == "res.first.spot" || l.rule == "res.second.short") && at != std::string::npos
+                                      ? l.text.substr(at + 5, l.text.find_first_of(".,", at + 5) - at - 5)
+                                      : std::string();
+            } else if (l.slot == "set-up" && !spot_words_said.empty()) {
+                const bool again = l.text.find(" " + spot_words_said + ".") != std::string::npos ||
+                                   l.text.find(" " + spot_words_said + ",") != std::string::npos;
+                CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ")");
+                spot_words_said.clear();
+            }
+        }
     }
     MESSAGE("snaps " << snaps << ", lines " << lines << ", analyst on " << 100.0 * analyst / snaps << "% of snaps, angles " << angle
                      << ", quiet " << 100.0 * silent / gaps << "% of the time between snaps");

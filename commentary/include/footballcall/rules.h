@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -102,8 +103,11 @@ public:
     int last_used(const std::string& rule) const;  // snap, -1 never
     int topic_last(const std::string& topic) const;  // snap, -1 never
     void used(const Rule& r, int snap);
-    // The next variant of a rule (a shuffle bag).
+    // The next variant of a rule (a shuffle bag). A long variant (kWornWords words or more) is said once a game
+    // (reviews 2026-12-01: one analyst paragraph six times in a game); spent() when a rule has nothing left to say.
     int next_variant(const Rule& r, fsim::Pcg32& rng);
+    bool spent(const Rule& r) const;
+    static constexpr int kWornWords = 14;
 
 private:
     struct Fact {
@@ -113,6 +117,7 @@ private:
     std::map<std::string, Fact> facts_;
     std::map<std::string, int> uses_, last_, topic_;
     std::map<std::string, std::vector<int>> bags_;
+    std::set<std::string> worn_; // "rule|variant" of long lines already said
 };
 
 // A chosen line.

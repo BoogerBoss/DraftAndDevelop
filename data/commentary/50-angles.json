@@ -5,12 +5,12 @@
      "Back and forth we go. {lead_change_team} answer and take the lead.",
      "That's a momentum changer. {lead_change_team} punch back and the lead is theirs.",
      "That lead didn't last. {lead_change_team} are back on top.",
-     "Now {lead_change_other} have to answer. This one's swinging back and forth.",
+     "This one's swinging back and forth. I'd expect {lead_change_other} to come right back at them.",
      "The lead changes hands. {lead_change_team} grab it."]},
   {"id": "ang.lead_taken", "event": "Angle", "speaker": "analyst", "when": {"angle_lead_change": [1, 7]}, "chance": 60, "topic": "angle:lead_change",
    "lines": [
      "{lead_change_team} draw first blood.",
-     "{lead_change_team} break the tie. Now {lead_change_other} have to answer.",
+     "{lead_change_team} break the tie. Let's see how {lead_change_other} answer.",
      "First points of the day go to {lead_change_team}.",
      "{lead_change_team} strike first.",
      "{lead_change_team} break through. {lead_change_other} are chasing now.",
@@ -47,18 +47,11 @@
      "{star} again. {star_line} so far.",
      "Keep an eye on {star}. {star_line} already, and the game isn't over.",
      "It's been {star}'s day. {star_line}."]},
-  {"id": "ang.qb_hot", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}}, "topic": "angle:qb_hot", "cooldown": 12,
-   "lines": [
-     "That's {hot_streak} straight completions for {qb}. He's in a rhythm.",
-     "{qb} has completed {hot_streak} in a row. He's seeing it well.",
-     "{hot_streak} in a row now. The defense hasn't found an answer.",
-     "{qb} is dialed in. {hot_streak} completions in a row.",
-     "That's {hot_streak} straight for {qb}. Everything is on target.",
-     "{hot_streak} completions in a row. {off} are moving it at will through the air."]},
+  {"id": "ang.qb_hot", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}, "completed": 1, "gain": {"min": 1}}, "topic": "angle:qb_hot", "cooldown": 12, "lines": ["That's {hot_streak} straight completions for {qb}. He's in a rhythm.", "{qb} has completed {hot_streak} in a row. He's seeing it well.", "{hot_streak} in a row now. The defense hasn't found an answer.", "{qb} is dialed in. {hot_streak} completions in a row.", "That's {hot_streak} straight for {qb}. Everything is on target.", "{hot_streak} completions in a row. {off} are moving it at will through the air."]},
   {"id": "ang.qb_cold", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_cold": {"min": 1}}, "topic": "angle:qb_cold", "cooldown": 12,
    "lines": [
-     "That's {cold_streak} straight incompletions. {qb} needs to get something going.",
-     "{cold_streak} incompletions in a row now. {off} have to find a rhythm.",
+     "That's {cold_streak} straight incompletions. If I'm {off}, I get {qb} an easy throw or two to find a rhythm.",
+     "{cold_streak} incompletions in a row now. I'd go back to the run for a series and take some pressure off {qb}.",
      "Rough stretch for {qb}. {cold_streak} incompletions in a row.",
      "{qb} has not completed any of his last {cold_streak}. The defense has him out of sync.",
      "Nothing's connecting. {cold_streak} straight incompletions for {qb}.",
@@ -67,8 +60,8 @@
    "lines": [
      "That's {sacks_count} sacks now. {off} are having real trouble protecting.",
      "{sacks_count} sacks. The {def} front is winning this game up front.",
-     "Sack number {sacks_count}. Something has to change in that protection.",
-     "{sacks_count} sacks against {off} now. They have to keep {qb} upright.",
+     "Sack number {sacks_count}. I'd want to see {off} keep a back in to help that protection.",
+     "{sacks_count} sacks against {off} now. I think the plan has to change: quicker throws, or more help for the tackles.",
      "The {def} front has {sacks_count} sacks. That's the story up front.",
      "{sacks_count} times {qb} has gone down. That pass rush is relentless."]},
   {"id": "ang.drive", "event": "Angle", "speaker": "pbp", "when": {"angle_drive": {"min": 1}}, "topic": "angle:drive",
@@ -96,7 +89,7 @@
      "{target} again. That's his second drop of the day."]},
   {"id": "ang.stuffed", "event": "Angle", "speaker": "analyst", "when": {"angle_stuffed": {"min": 1}, "has_carrier": 1}, "once_per_game": true, "topic": "angle:stuffed",
    "lines": [
-     "That's the third time {carrier} has been stopped for nothing or worse. {def} are winning the run game.",
+     "Another stop at or behind the line for {carrier}. {def} are winning the run game.",
      "Third time {carrier} has gone nowhere. They're ready for him.",
      "{carrier} has hit a wall all day. That's three runs for nothing or worse.",
      "The {def} front keeps meeting {carrier} at the line. Third time now.",
@@ -120,7 +113,7 @@
   {"id": "ang.lead_change.late", "event": "Angle", "speaker": "analyst", "when": {"angle_lead_change": {"min": 8}, "said_lead_change": 0, "late_close": 1}, "topic": "angle:lead_change",
    "lines": [
      "Late in the fourth, and the lead flips. {lead_change_team} in front.",
-     "What a time for it. {lead_change_team} take the lead, and {lead_change_other} have to answer now.",
+     "What a time for it. {lead_change_team} take the lead, and the ball goes back to {lead_change_other} needing an answer.",
      "The lead changes hands this late. {lead_change_other} need a response."]},
   {"id": "ang.tied.late", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}, "late_close": 1}, "topic": "angle:tied",
    "lines": [
@@ -129,7 +122,7 @@
      "Tied up late. Whoever makes the next big play probably wins it."]},
   {"id": "kf.three_out.early", "event": "KickFollow", "speaker": "analyst", "when": {"angle_three_out": {"min": 1}, "quarter": [1, 2]},
    "lines": [
-     "Two quick punts for {three_out_team}. They need to find something that works.",
+     "Two quick punts for {three_out_team}. I'd like to see them get the ball out quick and find some easy completions.",
      "{three_out_team} haven't been able to get going. The defense is in control.",
      "Another three and out for {three_out_team}. They're giving the ball back too quickly."]}
 ]}
