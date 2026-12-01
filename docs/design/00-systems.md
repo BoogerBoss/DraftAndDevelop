@@ -609,7 +609,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   staff-hire picks; **supplemental draft** for prospects knocked out of the main draft by story events (about 0–2 a
   year; bid a round, forfeit it next year), **in** (Rob 2026-11-18); UDFA scramble after the last pick.
 - **Contracts and cap (03 #22, B1–B10, R11–R13):** two cap models (full pro-style / simple). Cap ~$325M in 2027
-  (placeholder), rising with revenue; floor 90 % cash per team over blocks + 95 % league-wide; full rollover; top-51
+  (placeholder), rising with revenue; floor 90 % cash per team over blocks (no league-wide rule, #17); full rollover; top-51
   offseason rule. Minimum salaries by credited seasons; signing bonus prorated over max 5 years; rookie deals slotted
   (4 years, 5th-year option for first-rounders); franchise and transition tags; RFA tenders; incentives (LTBE / NLTBE);
   holdouts or hold-ins by personality. Full figures in 03 B1–B8.
@@ -740,24 +740,30 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
 
 ## 14. Owner, money and fans
-- **Owner (06 U3, U4, O1, O2):** personality on 5 scales (patience, spending, time horizon, involvement, motive).
-  Goals tiered primary / secondary / stretch each season, plus a multi-year vision (06 #2); **standing** as a 5-step
-  label + arrow; fired after a spell at "very low" or a severe miss. End-of-season
-  review (report card, verdict, next goals, budget, one pitch for extra money). Max 2 one-off conversations a season.
-  An emergency meeting comes at **low** standing. Owner personality is stored 1–20 and **shown as words**.
+- **Owner (06 U3, U4, O1, O2; current design #15, refreshed 2026-11-30):** personality on 5 scales (patience,
+  spending, time horizon, involvement, motive), stored 1–20, shown as words on #24's two-ended ladder. Goals tiered
+  primary / secondary / stretch each season (scaled), culture goals, a multi-year vision; **standing in five areas**
+  (Winning, Development, Culture, Goals, Money; overall the weighted mean, Winning about 0.55), each a 5-step label +
+  arrow; a yearly expectation; one goal swap a season at camp. End-of-season review (report card by area, verdict,
+  next goals; no pitch, #79 dropped: the swap and #49's asks cover it). Max 2 one-off conversations a season. A
+  meeting at **low** overall or any area **very low**. Firing: any year, always after a warning (#16).
 - **Your career (02 #25):** reputation; a warning before firing; being fired continues the save; rival approaches;
   interest elsewhere hurts your standing. How the job market works after a firing is not designed yet.
-- **Budget (06 O3, O4, U6):** revenue minus the owner's share = budget; owner sets a minimum and maximum per area
-  (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash). League 90 % cash
-  floor applies whatever the owner.
+- **Budget (#49, refreshed 2026-11-30):** the owner's letter each year: a total (revenue less his share, × goodwill
+  from standing) over **three areas** (Players, Staff, Facilities), each with a floor and ceiling; money moves freely
+  between areas within them; every signing, hire and project checks its area; ask the owner above a ceiling; unspent
+  money partly returns to him. Running costs (travel, equipment, scouting trips, marketing campaigns) are the
+  owner's. The 90 % cash floor applies whatever the owner (#17).
 - **Revenue (06 O5):** tickets (demand model incl. atmosphere), suites, concessions, merchandise (stars sell), shared
-  TV deal, playoffs. Every lever has a real trade-off. **Sponsors are in**, designed with the rest of the club's
-  money in design backlog #49 (#29 folded in, Rob 2026-11-26).
+  TV deal, playoffs. Every lever has a real trade-off. **Sponsors:** one choice a season (#49 B7): the marketing
+  director brings three one-year offers; no naming rights.
 - **Fans (06 O7):** 7 types (Hardcore, Core, Family, Fair-weather, Corporate, Casual, International); mix from market
   and history, shifted by your choices; fan confidence; home atmosphere from hardcore and core fans → home-field edge.
-- **Facilities (06 U5):** training (development) · medical centre (recovery, prevention) · film and analytics (game
-  prep, fog) · weight room (physical growth, wear) · stadium amenities (revenue). Levels 1–5, any level bought directly
-  at steep cost, about a season to build, decline without reinvestment.
+- **Facilities (#78, refreshed 2026-11-30):** four groups (Stadium, Training facilities, Player amenities, Player
+  services) of sub-facilities, each with its own level shown as a word and a league rank; upgraded one step at a
+  time (each dearer, build time by size, works at its old level while built), paid from the Facilities area;
+  renovation resets ageing (a step lost every 5 years without it); upkeep yearly. Field surface a league standard,
+  roofs fixed.
 - **Taxes (06 O9):** each city none / low / medium / high; a player and coach preference.
 - **Business layer (06 U7; 09 7a):** **Off / Delegate / Full, switchable any time.** The Business section always shows; when
   Off, the parts that are off are greyed out (owner and facilities stay usable) (Rob 2026-11-18).
@@ -1622,7 +1628,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 113. **Play style and role fit distribution check** (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
-114. **AI roster cuts check** (Rob 2026-11-30, from #109): the same sense check for AI cut-downs to 53 and practice
+114. ~~**AI roster cuts check**~~ **Done: approved 2026-11-30** (proposals/114-ai-roster-cuts.md, research
+     ai-roster-cuts.md): a cuts report first; usual position ranges by odds, moved by scheme; round 1–3 picks
+     protected into years 2–3, fading; special teams breaks ties for the last spots, weighted by the ST
+     coordinator's Influence and the head coach's background; cut-down trades; veteran timing around week 1; a
+     reason on every move. Original (Rob 2026-11-30, from #109): the same sense check for AI cut-downs to 53 and practice
      squads: who gets cut and kept by position, value and contract, how often a team keeps too few or too many at a
      position, practice-squad stashing and waiver claims; a report with odd moves and their reasons, tuned to real
      cut-down patterns (research first).
