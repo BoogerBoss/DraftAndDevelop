@@ -665,6 +665,10 @@ void owner_fresh_start(World& w, const std::string& team)
 {
     OwnerState& o = w.teams.at(team).owner;
     o.standing = o.standingWeekAgo = w.ownerData.at("standing").value("start", 55.0);
+    o.areas.clear(); // #15: every area starts fresh with the new man
+    o.areasWeekAgo.clear();
+    o.finalCondition = OwnerCondition{};
+    o.meeting = OwnerCondition{};
     o.veryLowWeeks = 0;
     o.gmSeasons = 0;
     o.seasonsKnown = 0;
@@ -924,11 +928,7 @@ void start_your_career(World& w, const std::string& team, const std::string& nam
 
 void owner_culture(World& w, const std::string& team, double size, const std::string& text)
 {
-    OwnerState& o = w.teams.at(team).owner;
-    o.standing = std::clamp(o.standing + size, 0.0, 100.0);
-    o.lines.push_back({w.today, "Culture", text, size});
-    if (o.lines.size() > 40) o.lines.erase(o.lines.begin());
-    w.teams.at(team).approval["owner"] = o.standing;
+    owner_add_area(w, team, "culture", size, text); // #15: the Culture area (overall follows)
 }
 
 std::string owner_big_move(World& w, const std::string& team, const std::string& what)
@@ -1281,7 +1281,8 @@ void seat_season_end(World& w)
             for (const auto& g : rd.games) rec += jv(R, "playoffWin", 1.2) * (g.winner == t->team);
         rec += jv(R, "title", 2.5) * (w.season.bracket.champion == t->team);
         int met = 0, n = 0;
-        for (const auto& g : w.teams.at(t->team).owner.goals)
+        const OwnerState& ow = w.teams.at(t->team).owner; // #15: the review has drawn next season's goals; read the judged ones
+        for (const auto& g : ow.lastGoalsSeason == season ? ow.lastGoals : ow.goals)
             if (g.tier == "primary" || g.tier == "secondary") { ++n; met += g.met > 0; }
         if (n) rec += jv(R, "goals", 2.0) * (static_cast<double>(met) / n - 0.5);
         if (w.execOfYear.count(season) && w.execOfYear.at(season) == t->person) rec += jv(R, "eoy", 1.5) / jv(R, "pace", 0.21) * 0.5;

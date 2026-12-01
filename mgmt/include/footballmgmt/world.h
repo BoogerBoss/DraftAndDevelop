@@ -163,6 +163,29 @@ struct OwnerGoal {
     double threshold = 0, base = 0, sum = 0;
     int need = 0, years = 0, progress = 0, startSeason = 0;
     bool below = false; // the metric must stay at or under the threshold (dead money, rank, incidents)
+    // #15: the area its stakes land in (goals; a culture goal's own area), the band's top (the win goal: wins up to
+    // it are "met", above it taper), the review's result word and its points
+    std::string area = "goals";
+    int top = 0;
+    std::string result;
+    double points = 0;
+    bool swapped = false; // #15 Q5: it came in a swap at camp
+};
+// #15 section 3: the owner's yearly expectation (first read at the review, fixed at camp)
+struct OwnerExpectation {
+    int season = 0;
+    double share = 0.5;
+    int low = 0, high = 0;
+    std::string headline;
+    bool fixed = false;
+    std::vector<std::pair<std::string, int>> why; // factor, +1 / -1
+};
+// #15 section 6: a meeting's (or the final warning's) condition about one area, judged after `untilGames`
+struct OwnerCondition {
+    std::string area, text;
+    int season = -1, untilGames = -1, need = 0;
+    double base = 0, base2 = 0;
+    bool warning = false; // it is the pre-firing warning (overall Low or Very low)
 };
 struct OwnerState {
     std::map<std::string, int> scales; // patience, spending, horizon, involvement, motive (1-20)
@@ -187,6 +210,18 @@ struct OwnerState {
     // the standing's Why? lines this proposal adds (Culture: interest elsewhere; a condition broken), newest last
     struct Line { int day = 0; std::string area, text; double size = 0; };
     std::vector<Line> lines;
+    // #15: standing by five areas (winning, development, culture, goals, money; 0-100 each); `standing` is their
+    // weighted mean (derived, kept for saves and the approval group)
+    std::map<std::string, double> areas, areasWeekAgo;
+    OwnerExpectation expectation;
+    OwnerCondition meeting, finalCondition;
+    int swapSeason = -1;      // the season the camp swap was used
+    bool swapOpen = false;    // camp opening until the first game
+    int reopenedSeason = -1;  // the owner eased a goal himself
+    int meetingsThisSeason = 0;
+    // the goals the last review judged (results kept: the review now draws next season's goals at once)
+    std::vector<OwnerGoal> lastGoals;
+    int lastGoalsSeason = -1;
 };
 // MG32 business (Topic 6): one home game's gate, a season's books, the team's business state.
 struct GateRecord {
@@ -219,6 +254,20 @@ struct BusinessState {
     BusinessBooks books;                                  // this season so far
     std::vector<BusinessBooks> history;
     std::vector<GateRecord> gates;                        // this season's home games
+    // #49 (group 9 M2): the owner's letter - three areas (players, staff, facilities; `budget` holds each area's
+    // money now), each with a floor and a ceiling; goodwill from his standing, last year's carry-over and what an
+    // advance must repay; his running costs (out of sight); the unspent money he kept; the Off layer's scale
+    std::map<std::string, double> floor, ceiling, letterSplit;
+    double goodwill = 1.0, carryM = 0, paybackM = 0, nextPaybackM = 0, keptM = 0, runningM = 0, offScale = 1.0;
+    double lastTotalM = 0, lastCarryM = 0;
+    int letterSeason = -1;
+    std::string letterWhy;
+    // B3 asking the owner over a ceiling: the open ask (a counter waits for your answer), his last no by player, and
+    // B6 his OK over his comfort line ("player|season" -> 1 yes / 0 no)
+    struct Ask { int day = -1; std::string area, playerId, answer; double amountM = 0, share = 0, counterShare = -1; };
+    Ask ask;
+    std::map<std::string, int> lastNo;
+    std::map<std::string, int> dealOk;
 };
 struct FiringRecord {
     int season = 0, day = 0;

@@ -10,6 +10,7 @@
 #include "footballmgmt/dates.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/owner.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/talks.h"
 
@@ -92,6 +93,8 @@ void outcome(World& w, Promise& p, const std::string& status, double scale = 1.0
         if (scale >= 0.5) agent_event(w, p.playerId, p.team, "promise_broken");
         you_reason(w, p.team, p.playerId, met ? "promise_broken_met" : "promise_broken", "", scale);
         w.teams[p.team].brokenPromises += 3;
+        // #15 O2: a broken promise moves the owner's Culture area
+        owner_add_area(w, p.team, "culture", w.ownerData.at("areas").at("culture").value("brokenPromise", -3.0) * scale * (met ? 1.5 : 1.0), "Broke a promise");
         if (scale >= 0.999) w.log_tx(p.team, met ? "promise_broken_met" : "promise_broken", p.playerId, what);
         else {
             add_mood_reason(w, p.playerId, "promise_broken", "a promise only partly kept", scale);

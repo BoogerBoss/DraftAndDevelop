@@ -331,7 +331,7 @@ void gm_philosophy_season_end(World& w)
         const double res = static_cast<double>(expRank[t.id] - finRank[t.id]) / std::max(1, n);
         add("win_now", D.value("results", 1.2) * res, "results");
         bool missed = false;
-        for (const auto& g : owner.goals) missed = missed || (g.tier == "primary" && g.met == 0);
+        for (const auto& g : owner.lastGoalsSeason >= 0 ? owner.lastGoals : owner.goals) missed = missed || (g.tier == "primary" && g.met == 0); // #15: the judged goals
         if (missed) add("win_now", D.value("ownerMiss", 0.3) * ((21.0 - os("horizon")) > ph.get("win_now") ? 1.0 : -1.0), "owner");
         // the owner's pull
         add("fa_spender", D.value("ownerPull", 0.03) * (os("spending") - ph.get("fa_spender")), "owner");

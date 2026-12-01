@@ -2033,6 +2033,30 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 }
                 if (S.value("carriedPct", -1.0) >= 0) add("seat", "A moved GM's club runs his philosophy (%)", S.value("carriedPct", -1.0), 99.999, 100.001, 90, 100.001);
                 add("seat", "Final warnings a year", py("finalWarnings"), 0, 6, -1e18, 15);
+                // #15 the owner model (group 9 M1; the brief's soak checks)
+                auto pct = [&](const char* num, const char* den) { return py(den) > 0 ? 100.0 * py(num) / py(den) : -1.0; };
+                if (py("firings") > 0) {
+                    add("owner", "Mean GM tenure at firing (seasons)", py("owner:firedTenure") / py("firings"), 3, 6, 1.5, 9);
+                    add("owner", "Firings where the worst area was not Winning (%)", pct("owner:firedWorstNotWinning", "firings"), 10, 35, 0, 60);
+                    add("owner", "GMs fired in their first season (% of firings)", pct("owner:firedFirstSeason", "firings"), 0, 5, -1e18, 15);
+                }
+                if (py("owner:labels") > 0) {
+                    add("owner", "End-of-season overall: Very high (%)", pct("owner:label:Very high", "owner:labels"), 5, 15, 1, 30);
+                    add("owner", "End-of-season overall: High (%)", pct("owner:label:High", "owner:labels"), 20, 35, 10, 50);
+                    add("owner", "End-of-season overall: Neutral (%)", pct("owner:label:Neutral", "owner:labels"), 30, 45, 15, 60);
+                    add("owner", "End-of-season overall: Low (%)", pct("owner:label:Low", "owner:labels"), 10, 20, 3, 35);
+                    add("owner", "End-of-season overall: Very low (%)", pct("owner:label:Very low", "owner:labels"), 3, 10, 0, 20);
+                }
+                if (py("owner:expN") > 0) {
+                    add("owner", "Expectation accuracy: mean |wins - band middle|", py("owner:expAbs") / py("owner:expN"), 0, 2.5, -1e18, 3.5);
+                    add("owner", "Teams above their band (%)", pct("owner:expAbove", "owner:expN"), 25, 45, 10, 60);
+                    add("owner", "Teams in their band (%)", pct("owner:expIn", "owner:expN"), 15, 35, 5, 50);
+                    add("owner", "Teams below their band (%)", pct("owner:expBelow", "owner:expN"), 30, 50, 15, 65);
+                }
+                if (py("owner:swapAsked") > 0) add("owner", "Swaps accepted (%)", pct("owner:swapAccepted", "owner:swapAsked"), 35, 60, 15, 80);
+                if (py("owner:cultureN") > 0) add("owner", "Culture goals met (%)", pct("owner:cultureMet", "owner:cultureN"), 40, 65, 20, 85);
+                add("owner", "Emergency meetings a season", py("owner:meetings"), 4, 10, 1, 18);
+                add("owner", "Area meetings a season (one area Very low, overall not Low)", py("owner:areaMeetings"), 0, 8, -1e18, 16);
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

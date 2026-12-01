@@ -50,7 +50,9 @@ TEST_CASE("owner: a season of standing, meetings and a review; a very poor run g
         const OwnerState& o = w.teams.at(t.id).owner;
         CHECK(o.standing >= 0);
         CHECK(o.standing <= 100);
-        for (const auto& g : o.goals) CHECK(g.met != -1); // every goal was judged
+        for (const auto& g : o.lastGoals) CHECK(g.met != -1); // every goal was judged (#15: next season's are drawn at the review)
+        CHECK_FALSE(o.lastGoals.empty());
+        CHECK(o.expectation.season >= w.year.season);        // #15: the expectation's first read for next season
         CHECK_FALSE(standing_label(w, o.standing).empty());
     }
     // force a team to Very low for long enough: the GM goes

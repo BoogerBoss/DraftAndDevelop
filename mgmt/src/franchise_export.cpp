@@ -1082,8 +1082,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
     {
         OJson j;
         j["meta"] = meta(w, run, "franchise-owner", "Each team's owner: personality (the truth and the GM's fogged read), this year's goals and the vision, standing (a label and a trend), reviews, meetings and talks; every firing.");
-        OJson labels = OJson::parse(w.ownerData.at("scaleLabels").dump());
-        j["scaleLabels"] = labels;
+        j["scaleWords"] = OJson::parse(w.ownerData.at("scaleWords").dump());
         OJson teams = OJson::object();
         for (const auto& t : w.L.teams) {
             const OwnerState& o = w.teams.at(t.id).owner;
@@ -1093,15 +1092,16 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             for (const auto& g : o.goals) goals.push_back({{"tier", g.tier}, {"label", g.label}, {"met", g.met}});
             OJson log = OJson::array();
             for (const auto& x : w.log)
-                if (x.teamId == t.id && (x.kind == "owner_review" || x.kind == "owner_meeting" || x.kind == "owner_talk" || x.kind == "gm_fired" || x.kind == "hc_fired"))
+                if (x.teamId == t.id && (x.kind == "owner_review" || x.kind == "owner_meeting" || x.kind == "owner_talk" || x.kind == "owner_swap" || x.kind == "owner_season_start" || x.kind == "owner_final_warning" || x.kind == "owner_reopen" || x.kind == "gm_fired" || x.kind == "hc_fired"))
                     log.push_back(OJson::array({iso_date(x.day), x.kind, x.detail}));
             // #16: the warning state (a spell at Low or Very low, warned in it, a final warning's condition) and Why? lines
             OJson lines = OJson::array();
             for (const auto& l : o.lines) lines.push_back(OJson::array({iso_date(l.day), l.area, l.text, round1(l.size)}));
-            OJson warning = {{"inSpell", o.inSpell}, {"warned", o.spellWarned}, {"finalSeason", o.finalSeason}, {"finalWins", o.finalWins}, {"finalGames", o.finalGames}};
+            OJson warning = {{"inSpell", o.inSpell}, {"warned", o.spellWarned}, {"finalSeason", o.finalSeason}, {"finalCondition", o.finalCondition.text}};
             teams[t.id] = {{"seat", seat_holder(w, t.id)}, {"warning", warning}, {"lines", lines}, {"scales", scales}, {"seen", seen}, {"seasonsKnown", o.seasonsKnown}, {"standing", round1(o.standing)}, {"standingLabel", standing_label(w, o.standing)},
                            {"trend", standing_trend(w, t.id)}, {"goals", goals}, {"vision", {{"id", o.vision.id}, {"label", o.vision.label}, {"kind", o.vision.kind}, {"mode", o.vision.mode}, {"deadline", o.visionDeadline}, {"met", o.vision.met}, {"progress", o.vision.progress}, {"need", o.vision.need}, {"since", o.vision.startSeason}}},
                            {"gmSeasons", o.gmSeasons}, {"talksThisSeason", o.talksThisSeason}, {"log", log}};
+            teams[t.id]["view"] = OJson::parse(owner_view(w, t.id).dump()); // #15: areas, expectation, culture goals, swaps, warnings
         }
         j["teams"] = teams;
         OJson fired = OJson::array();

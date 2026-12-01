@@ -158,11 +158,18 @@ TEST_CASE("#16 you fired: out of work, your club is AI with your number two as i
     const Json r = resume_json(L.w, "you");
     REQUIRE(r.at("rows").size() == 1);
     CHECK(r.at("rows")[0].at("ended") == "fired");
-    // play the market for up to two league years: you're hired (the guarantee)
+    // play the market for up to two league years: you're hired (the guarantee). A seat opens once each regular season
+    // ends (an 8-club league can go two cycles without one, and the guarantee needs an opening)
     const int until = L.w.year.nextStart + 400;
     bool interviewed = false;
+    std::size_t opened = 0;
     while (L.w.today < until && L.w.you.team.empty()) {
         L.f.advance_day();
+        if (opened < 2 && L.w.today == L.w.year.weekGames.back() + 2) {
+            const std::string t = L.w.L.teams[1 + opened++].id;
+            L.w.teams.at(t).owner.spellWarned = true;
+            fire_gm(L.w, t, "test");
+        }
         interviewed = interviewed || !L.w.youInterviews.empty();
         L.play_market();
     }
@@ -239,10 +246,12 @@ TEST_CASE("#16 interest elsewhere moves the owner's Culture area: asking to appl
     L.w.teams.at(L.B).owner.spellWarned = true;
     fire_gm(L.w, L.B, "test");
     OwnerState& o = L.w.teams.at(L.A).owner;
-    o.standing = 60;
+    o.areas["culture"] = 60; // #15: interest elsewhere moves the Culture area; overall follows by its weight
+    const double before = o.standing;
     const bool pride = o.scales["motive"] <= 8;
     express_interest(L.w, L.B);
-    CHECK(o.standing == doctest::Approx(60 - 6.0 * (pride ? 1.5 : 1.0)));
+    CHECK(o.areas.at("culture") == doctest::Approx(60 - 6.0 * (pride ? 1.5 : 1.0)));
+    CHECK(o.standing < before);
     REQUIRE_FALSE(o.lines.empty());
     CHECK(o.lines.back().area == "Culture");
 }

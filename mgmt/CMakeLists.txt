@@ -175,6 +175,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_culture.cpp
         tests/test_story.cpp
         tests/test_owner.cpp
+        tests/test_owner15.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp

@@ -1023,6 +1023,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
                 camp_opening_meetings(W);  // MG29
+                owner_season_start(W);     // #15: the expectation fixed, culture goals, the swap opens
                 knowledge_meeting(W);      // FS3 (#36): the camp-opening meeting reads character
                 record_fog_reopen(W);      // FS10 (#25): is the offseason's change still hidden at camp?
                 ai_front_load(W);          // MG24P
