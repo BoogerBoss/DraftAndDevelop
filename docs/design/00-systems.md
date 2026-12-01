@@ -1613,7 +1613,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      a rule database (most specific line wins), angles for what's worth saying (win-probability stand-in until #14),
      broadcast pacing, spotted yardage (exact only for field goals), player character from reputation in visible play
      (never hidden values). Text first (log, ticker), voice in stage 7; ~1,200 first lines, edited in a spreadsheet.
-111. **Scouting staff review** (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
+111. **Scouting staff review** (**approved 2026-12-01**, proposals/111-scouting-staff-review.md: your scouts' records side by side, pro scouts too, a season-end review with the director's advice, records move pay and the market) (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
      hiring. Scope to be set with Rob before it's written.
 112. ~~**Unique coverage actions**~~ **Done: approved 2026-11-30** (proposals/112-coverage-actions.md; research
      fakes-disguise-coverage-actions.md Part B): named rules as data per coverage with existing ratings, by priority
