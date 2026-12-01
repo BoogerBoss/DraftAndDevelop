@@ -1571,10 +1571,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     pressures and rolled coverages** (the offence's reads and checks against them). Play-action's bite is built and
     stays the model. **Step 0: research** more situations where fakes, misdirection and disguise happen before the
     proposal is written.
-99. **A "just hired" start** (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
+99. **A "just hired" start** (**approved 2026-12-01**, proposals/99-just-hired-and-legacy.md) (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
     interviewing for openings through #16's job market (interviews, offers, goals from your answers), instead of
     starting in the seat. A setup option beside the usual start (09 7b's later option).
-100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
+100. **Your legacy page at retirement** (**approved 2026-12-01**, proposals/99-just-hired-and-legacy.md) (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
     summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
     coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
 101. **Follow anyone** (**approved 2026-12-01**, proposals/101-small-extras.md; teams too: a bell on the team page) (Rob 2026-11-26, from #71): the bell and "remind me" for any person, not just players (e.g. an
@@ -1668,6 +1668,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      generator first, as in #113.
 118. **News filters** (Rob 2026-12-01, from #101): the news feed filtered by kind (moves, staff, business,
      facilities, injuries) and by the people and teams you follow, as the news grows.
+119. **Executive Hall of Fame rules** (Rob 2026-12-01, from #100): who votes, when an executive becomes eligible,
+     how many go in a year and what the case reads (the résumé, #77 awards, titles); #51 names the hall and #100
+     shows your case on the legacy page. Players' and coaches' halls follow #27.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
