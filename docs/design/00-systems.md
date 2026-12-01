@@ -1636,7 +1636,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      squads: who gets cut and kept by position, value and contract, how often a team keeps too few or too many at a
      position, practice-squad stashing and waiver claims; a report with odd moves and their reasons, tuned to real
      cut-down patterns (research first).
-115. **AI sense audit** (Rob 2026-11-30, from #109): one pass checking that every AI team's decisions read as
+115. **AI sense audit** (**approved 2026-12-01**; tuning fixes to Rob first; play-by-play count approved; proposals/115-ai-sense-audit.md; research
+     ai-sense-front-office.md, ai-sense-play-calling.md) (Rob 2026-11-30, from #109): one pass checking that every AI team's decisions read as
      sensible to a fan, the way #109 does for the draft and #114 for cuts. For each area, a report of what AI teams
      do, odd moves flagged with their reasons, checked against real patterns (research first), tuned in soak:
      1. **Free agency:** who signs whom, at what price, by position (no starter money for a second QB behind a young
