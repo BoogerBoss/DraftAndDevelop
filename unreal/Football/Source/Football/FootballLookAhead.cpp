@@ -5,6 +5,13 @@
 
 using namespace FootballField;
 
+namespace
+{
+const fsim::ContactSystem* ContactOf(const fsim::PassPlay& P) { return P.contact(); }
+const fsim::ContactSystem* ContactOf(const fsim::KickPlay& K) { return K.contact(); }
+const fsim::ContactSystem* ContactOf(const fsim::TackleDrill& D) { return &D.contact(); }
+} // namespace
+
 void FFootballLookAhead::RecordTick(const fsim::World& W, int32 NumBodies)
 {
 	const int32 N = FMath::Min(NumBodies, MaxBodies);
@@ -38,7 +45,7 @@ void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 Num
 	Take(0);
 	// The carrier held now (a grip on him): run on to see whether and when he goes down.
 	Forecast = FFootballDownForecast();
-	const fsim::ContactSystem* C0 = Play.contact();
+	const fsim::ContactSystem* C0 = ContactOf(Play);
 	if (C0 && !C0->over())
 	{
 		const fsim::BodyId Car = C0->carrier();
@@ -54,7 +61,7 @@ void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 Num
 		if (t <= AheadTicks && t % 6 == 0) Take(++Slot);
 		if (Forecast.bValid && Forecast.DownIn < 0)
 		{
-			const fsim::ContactSystem* C = Ahead->contact();
+			const fsim::ContactSystem* C = ContactOf(*Ahead);
 			if (C && C->down())
 			{
 				Forecast.DownIn = t;
@@ -79,6 +86,13 @@ void FFootballLookAhead::Predict(const fsim::PassPlay& Play, const fsim::Input* 
 void FFootballLookAhead::Predict(const fsim::KickPlay& Kick, int32 NumBodies)
 {
 	PredictImpl(Kick, [](fsim::KickPlay& K) { K.step(); }, NumBodies);
+}
+
+void FFootballLookAhead::Predict(const fsim::TackleDrill& Drill, const fsim::Input* Held, int32 NumBodies)
+{
+	const fsim::Input In = Held ? *Held : fsim::Input{};
+	const bool bHuman = Held != nullptr;
+	PredictImpl(Drill, [&](fsim::TackleDrill& D) { D.step(bHuman ? &In : nullptr); }, NumBodies);
 }
 
 bool FFootballLookAhead::Trajectory(int32 Body, const FVector& NowLocation, float NowYaw, FTransformTrajectory& Out) const

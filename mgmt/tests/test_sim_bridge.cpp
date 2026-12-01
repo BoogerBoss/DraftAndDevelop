@@ -189,7 +189,11 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
     if (!qb->college.empty()) CHECK(t["college"] == qb->college);
     // Nothing hidden: no rating, potential or personality crosses (only these keys).
     const std::set<std::string> allowed = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
-                                           "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk"};
+                                           "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk",
+                                           // public too (#110 groups 2-5): roster firsts, the injury report, league leaders, ties
+                                           "debut", "first_start", "new_team", "inj_status", "new_deal", "draft_pick", "draft_ago",
+                                           "lg_rank_pass_yds", "lg_rank_pass_td", "lg_rank_rush_yds", "lg_rank_rec_yds", "lg_rank_sacks",
+                                           "lg_rank_picks", "hometown_game", "tie_kind", "tie_ago"};
     for (const auto& [k, v] : f) CHECK_MESSAGE(allowed.count(k) == 1, k);
     // Season memory lives in the World.
     CHECK_FALSE(info.said_this_season(0, fsim::kPersonQB, "background"));
@@ -280,5 +284,213 @@ TEST_CASE("booth feed: each team's season, the matchup and a quarterback's seaso
     }
     CHECK(intro);
     CHECK(rematch);
+    w.season.results.clear();
+}
+
+// #110 group 2: who's missing from this week's injury report (notable: a regular starter), who's playing hurt, and
+// the roster firsts on a player's background: a debut, a first start, a new team (signed or traded), a new deal, a
+// high draft pick.
+TEST_CASE("booth feed: the injury report's missing starters, playing hurt and roster firsts")
+{
+    Lab L;
+    World& w = L.w;
+    const std::string home = w.L.teams[0].id, away = w.L.teams[1].id, third = w.L.teams[2].id;
+    const int season = w.year.season;
+    w.season.results.clear();
+    w.season.results.push_back({"g1", 1, home, third, 20, 10, 2, 1});
+    w.season.results.push_back({"g2", 2, third, home, 13, 17, 1, 2});
+    SimEngine engine;
+    const SimMatch m = prepare_sim_match(w, req(w, home, away, 43), false);
+    std::set<std::string> playing(m.lineups[0].begin(), m.lineups[0].end());
+    playing.insert(m.specialists[0][0]);
+    playing.insert(m.specialists[0][1]);
+    // A home player not dressed today who has started both games, out with an ankle; a bench player not notable.
+    const Player* starter = nullptr;
+    const Player* bench = nullptr;
+    for (const Player* p : w.on_team(home, Status::Roster))
+        if (!playing.count(p->id) && p->group != "ST") {
+            if (!starter) starter = p;
+            else if (!bench) bench = p;
+        }
+    REQUIRE(starter != nullptr);
+    REQUIRE(bench != nullptr);
+    for (const Player* p : {starter, bench}) {
+        w.file(p->id).seasons.clear();
+        w.file(p->id).proBowls = 0;
+    }
+    w.file(starter->id).line(season, home).gamesStarted = 2;
+    // Playing hurt: the home quarterback, questionable with a hamstring.
+    const Player* qb = w.player(m.lineups[0][fsim::kPersonQB]);
+    REQUIRE(qb != nullptr);
+    InjuryReportWeek rep;
+    rep.season = season;
+    rep.week = 1;
+    rep.lines.push_back({});
+    rep.lines.back().playerId = starter->id;
+    rep.lines.back().bodyPart = "ankle";
+    rep.lines.back().designation = "Out";
+    rep.lines.back().timeline = "Week to week";
+    rep.lines.push_back({});
+    rep.lines.back().playerId = bench->id;
+    rep.lines.back().bodyPart = "knee";
+    rep.lines.back().designation = "Out";
+    rep.lines.push_back({});
+    rep.lines.back().playerId = qb->id;
+    rep.lines.back().bodyPart = "hamstring";
+    rep.lines.back().designation = "Questionable";
+    w.teams.at(home).injuryReports = {rep};
+    // Roster firsts on the away side's receivers: a debut (and so a first start), a signing from the third team, a
+    // trade from it, a new deal this week, this year's third overall pick.
+    std::array<const Player*, 5> r{};
+    for (int i = 0; i < 5; ++i) {
+        r[std::size_t(i)] = w.player(m.lineups[1][std::size_t(fsim::kPersonReceiver + i)]);
+        REQUIRE(r[std::size_t(i)] != nullptr);
+        PlayerFile& f = w.file(r[std::size_t(i)]->id);
+        f.seasons.clear();
+        f.priorSeasons = 1; // a veteran: no debut
+        f.draftRound = 0;
+        f.line(season - 1, away).gamesActive = 16; // here last season
+    }
+    w.file(r[0]->id).priorSeasons = 0;
+    w.file(r[0]->id).seasons.clear();
+    for (int i : {1, 2}) {
+        PlayerFile& f = w.file(r[std::size_t(i)]->id);
+        f.seasons.clear();
+        f.line(season - 1, third).gamesActive = 16;
+    }
+    TradeRecord tr;
+    tr.day = w.today;
+    tr.from = third;
+    tr.to = away;
+    tr.fromPlayers = {r[2]->id};
+    w.trades.push_back(tr);
+    w.log_tx(away, "extension", r[3]->id, "Extension");
+    PlayerFile& pick = w.file(r[4]->id);
+    pick.draftRound = 1;
+    pick.draftPick = 3;
+    pick.draftYear = season;
+
+    const fcall::BoothInfo info = booth_info(w, m, &engine);
+    REQUIRE(info.missing[0].size() == 1); // the starter; the bench player isn't notable; the quarterback is playing
+    const fcall::BoothInfo::Story& out = info.missing[0][0];
+    CHECK(out.tokens.at("out_name") == starter->name());
+    CHECK(out.tokens.at("out_injury") == "an ankle injury");
+    CHECK(out.tokens.at("out_role").rfind("their starting ", 0) == 0);
+    CHECK(out.facts.at("out_rank") == 1);
+    CHECK(out.facts.at("out_timeline") == 1);
+    CHECK(info.missing[1].empty());
+    auto bg = [&](int side, int person) {
+        fcall::Facts f;
+        fcall::Tokens t;
+        info.background(side, person, f, t);
+        return std::make_pair(f, t);
+    };
+    const auto q = bg(0, fsim::kPersonQB);
+    CHECK(q.first.at("inj_status") == 1);
+    CHECK(q.second.at("inj_injury") == "a hamstring injury");
+    const auto d = bg(1, fsim::kPersonReceiver);
+    CHECK(d.first.at("debut") == 1);
+    CHECK(d.first.at("first_start") == 1);
+    const auto s1 = bg(1, fsim::kPersonReceiver + 1);
+    CHECK(s1.first.at("new_team") == 2);
+    CHECK(s1.second.at("old_team") == w.L.team(third).name);
+    CHECK(s1.first.count("debut") == 0);
+    const auto s2 = bg(1, fsim::kPersonReceiver + 2);
+    CHECK(s2.first.at("new_team") == 1);
+    const auto s3 = bg(1, fsim::kPersonReceiver + 3);
+    CHECK(s3.first.at("new_deal") == 1);
+    CHECK(s3.first.count("new_team") == 0); // here last season
+    const auto s4 = bg(1, fsim::kPersonReceiver + 4);
+    CHECK(s4.first.at("draft_pick") == 3);
+    CHECK(s4.second.at("pick_words") == "the third overall pick in this year's draft");
+    // The snapshot carries the missing list; a called game tells it before kickoff.
+    const fcall::BoothInfo snap = booth_snapshot(w, m, &engine, nullptr);
+    REQUIRE(snap.missing[0].size() == 1);
+    const fcall::RuleSet rules = fcall::load_rules();
+    const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, snap);
+    bool told = false;
+    for (const fcall::Line& l : b.booth->lines()) told = told || (l.snap == -1 && l.text.find(starter->name()) != std::string::npos);
+    CHECK(told);
+    w.season.results.clear();
+}
+
+// #110 groups 3-5: the race (clinching and elimination, certain whatever else happens), the league's ranks from the box
+// scores, the place, and the day's other scores from the engine's board.
+TEST_CASE("booth feed: the race, the league's ranks, the place and scores from elsewhere")
+{
+    Lab L;
+    World& w = L.w;
+    const std::string home = w.L.teams[0].id;
+    std::vector<std::string> mates, others;
+    for (const Team& t : w.L.teams)
+        if (t.id != home) (w.L.same_division(t.id, home) ? mates : others).push_back(t.id);
+    REQUIRE(mates.size() >= 1);
+    REQUIRE(others.size() >= 5 + mates.size());
+    const std::string away = mates[0];
+    const int season = w.year.season;
+    // Three weeks. Home and away (division mates) won both games; the rest of the division lost both. Week 3 today.
+    w.season.results.clear();
+    std::size_t k = 0;
+    auto beat = [&](const std::string& a, const std::string& b, int week) { w.season.results.push_back({"r" + std::to_string(k++), week, a, b, 24, 10, 3, 1}); };
+    for (int wk : {1, 2}) {
+        beat(home, others[std::size_t(wk)], wk);
+        beat(away, others[std::size_t(2 + wk)], wk);
+        for (std::size_t i = 1; i < mates.size(); ++i) beat(others[5 + i], mates[i], wk);
+    }
+    w.season.schedule.games.clear();
+    std::vector<std::string> rest;
+    for (const Team& t : w.L.teams)
+        if (t.id != home && t.id != away) rest.push_back(t.id);
+    w.season.schedule.games.push_back({"T3", 3, home, away});
+    for (std::size_t i = 0; i + 1 < rest.size(); i += 2) w.season.schedule.games.push_back({"W3-" + std::to_string(i), 3, rest[i], rest[i + 1]});
+    // Box scores: home ran for 200 a game three times; two other teams 50.
+    SimEngine engine;
+    for (int i = 0; i < 3; ++i) {
+        SimBoxScore b;
+        b.gameId = "B" + std::to_string(i);
+        b.home = home;
+        b.away = others[0];
+        b.season = season;
+        b.score = {24, 10};
+        b.stats[0].rush_yards = 200;
+        b.stats[1].rush_yards = 50;
+        engine.boxes[b.gameId] = b;
+        b.gameId = "C" + std::to_string(i);
+        b.home = others[1];
+        b.away = others[2];
+        b.stats[0].rush_yards = 50;
+        engine.boxes[b.gameId] = b;
+    }
+    const GameRequest r{"T3", season, 3, home, away, false, false, true, 47};
+    const SimMatch m = prepare_sim_match(w, r, false);
+    const fcall::BoothInfo info = booth_info(w, m, &engine);
+    const fcall::Facts& h = info.season[0].facts;
+    CHECK(h.at("clinch_div_if_win") == 1); // 3 wins; nobody else in the division can reach 3
+    CHECK(h.at("div_clinched") == 0);
+    CHECK(h.at("elim_div_if_loss") == 1);  // a loss and the away side has 3, more than home can reach
+    CHECK(h.at("div_out") == 0);
+    CHECK(info.season[1].facts.at("clinch_div_if_win") == 1);
+    CHECK(h.at("rank_rush") == 1);
+    CHECK(h.at("low_rush") == 4); // the best of four teams with games
+    CHECK(info.season[0].tokens.at("rush_pg_words") == "about two hundred yards a game");
+    CHECK(info.season[0].tokens.at("rank_rush_nth") == "first");
+    CHECK(info.season[1].facts.count("rank_rush") == 0); // no games in the box scores
+    // The place: the home stadium, the time zones between the cities.
+    const Team& ht = w.L.team(home);
+    CHECK(info.place.tokens.at("stadium") == ht.stadium.name);
+    CHECK(info.place.facts.at("tz_diff") == std::abs(w.L.city_of(home).utcOffset - w.L.city_of(away).utcOffset));
+    // Scores from elsewhere: a game a division team lost (the visitors here, as if from another day's board); our own
+    // game is left out.
+    engine.board = std::make_shared<Scoreboard>();
+    engine.board->add({"W3-x", others[3], away, 27, 13});
+    engine.board->add({"T3", home, away, 10, 7});
+    const fcall::BoothInfo snap = booth_snapshot(w, m, &engine, nullptr);
+    REQUIRE(snap.elsewhere);
+    const std::vector<fcall::BoothInfo::Story> games = snap.elsewhere();
+    REQUIRE(games.size() == 1);
+    CHECK(games[0].facts.at("rival_side") == 0);
+    CHECK(games[0].facts.at("rival_lost") == 1);
+    CHECK(games[0].tokens.at("loser") == w.L.team(away).name);
+    CHECK(games[0].tokens.at("final_score") == "twenty-seven to thirteen");
     w.season.results.clear();
 }

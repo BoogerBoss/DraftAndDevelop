@@ -196,6 +196,8 @@ private:
 	FString GifDir;
 	int32 GifFrames = 0, GifFramesTaken = 0;
 	float GifStart = 0.f;
+	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
+	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
 	float ShotTime = 3.f;
 	bool bShotTaken = false;
 	int32 ShotKicks = 0;             // kick checks: shots wanted, one per kick

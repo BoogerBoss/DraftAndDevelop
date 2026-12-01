@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include "footballsim/game.h"
+#include "footballsim/tackledrill.h"
 
 using namespace fsim;
 
@@ -67,4 +68,29 @@ TEST_CASE("a cloned kick plays on exactly like the original")
         CHECK(play.hash() == ref.hash());
     }
     CHECK(checked > 10);
+}
+
+TEST_CASE("a cloned tackle drill plays on exactly like the original")
+{
+    int checked = 0;
+    for (std::uint64_t seed = 1; seed <= 12; ++seed) {
+        TackleDrillSetup s;
+        s.seed = seed;
+        s.layout = TackleLayout(seed % 3);
+        s.tacklers.resize(1 + seed % 3);
+        TackleDrill ref(s);
+        ref.run();
+        TackleDrill drill(s);
+        for (int t = 0; !drill.over(); ++t) {
+            if (t % 15 == 5) {
+                auto copy = drill.clone();
+                copy->run();
+                CHECK(copy->hash() == ref.hash());
+                ++checked;
+            }
+            drill.step();
+        }
+        CHECK(drill.hash() == ref.hash());
+    }
+    CHECK(checked > 20);
 }

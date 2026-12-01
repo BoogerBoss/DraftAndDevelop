@@ -278,5 +278,12 @@ points now held to never fall toward the goal line. Checks after the merge: 480 
 probe 4; the 20-season soak and 10-season league 0 FAIL (watch rows 79 and 80, main's changes included); the
 analytics soak 0 FAIL on the refitted models (`docs/reports/analytics`). The sim's own tests: 354 of 355; the one
 failure (`test_events`: a play's first-down event without the report's first down) is main's sim at 8bd4f22,
-untouched here. `GameSession::advice` gives the live game your director's advice (a new test). Saves replay commands, so
+untouched here.
+
+**Second merge with main (fcffe8e: the new tackling, commentary groups 2-5):** no conflicts. Models refitted on sim
+c253db3 (EP 0.96 / 4.68, 35.3 points a win, extra point 97.1 %, two 63.0 %). Checks: 482 management tests green
+except #62 probe 4; the sim's 361 tests all pass (main fixed the first-down event); the 20-season soak and 10-season
+league 0 FAIL, 0 days with a violation (watch rows 79 and 80, unchanged by the second merge); the analytics soak 0 FAIL.
+40 of 71 metrics now measure in a different band from the catalogue's placeholder (the table in
+`docs/reports/analytics/analytics-stability.md`). `GameSession::advice` gives the live game your director's advice (a new test). Saves replay commands, so
 the analytics rebuild on load.

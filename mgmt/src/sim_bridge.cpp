@@ -316,9 +316,13 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     const std::size_t n = std::min<std::size_t>(games.size(), threads > 0 ? static_cast<std::size_t>(threads) : hw);
     std::atomic<std::size_t> next{0};
+    board = std::make_shared<Scoreboard>();
     auto worker = [&] {
         for (std::size_t i = next++; i < games.size(); i = next++)
-            if (!theirs[i]) out[i] = run(prep[i]);
+            if (!theirs[i]) {
+                out[i] = run(prep[i]);
+                board->add({out[i].gameId, out[i].home, out[i].away, out[i].score[0], out[i].score[1]});
+            }
     };
     std::vector<std::thread> pool;
     if (n > 1)

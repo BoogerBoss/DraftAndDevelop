@@ -58,10 +58,15 @@ inline void FillContact(const fsim::World& W, fsim::BodyId Carrier, bool bSlid, 
 			}
 		}
 		P.Role = 0;
+		P.bHeld = false;
 		if (Carrier != fsim::kNoBody && int32(Carrier) < N)
 		{
 			const fsim::Body& C = W.body(Carrier);
-			if (B.id == Carrier) P.Role = 1;
+			if (B.id == Carrier)
+			{
+				P.Role = 1;
+				for (const fsim::Link& L : W.links()) P.bHeld = P.bHeld || L.a == Carrier || L.b == Carrier;
+			}
 			else if (B.side != C.side)
 			{
 				bool bHolding = fsim::length(B.pos - C.pos) < 1.5;
@@ -87,10 +92,15 @@ constexpr double ShoverRunning = 150.0; // cm/s: a shover moving faster plays hi
 // Started at the grip (the sim's grip, struggle and fall take 0.5-1 s; the look-ahead says when he goes down):
 constexpr float GripLead = 0.3f;   // s of clip before the hit at most (the approach and line-up)
 constexpr float FallAfter = 0.25f; // the clip time past the hit the sim's knock-down lands on (the victim tipping over)
-constexpr float MinRate = 0.7f;    // the clips' pace, clip seconds a second: no slower (if the fall is further off, start later)
+constexpr float MinRate = 0.7f;    // the clips' pace, clip seconds a second: no slower (if the fall is further off, the wrap holds)
 constexpr float MaxRate = 1.4f;    // ... and no faster
 constexpr float HoldRate = 0.2f;   // at the clip's fall, the sim's not yet: nearly hold (0.1 s of clip past it, it blends out)
-constexpr float AtFallRate = 1.2f; // once he's down: the rest of the fall at this pace
+constexpr float WrapRate = 0.12f;  // a long struggle (the fall further off than MinRate covers): the clip just past the hit, nearly held
+constexpr float WrapAt = 0.06f;    // ... this far past the hit (the two wrapped up)
+constexpr float AtFallRate = 1.2f; // once he's down: the rest of the fall at this pace, at least ...
+constexpr float ClipRunCm = 450.f; // ... and faster for a faster hit: the clips' tackles were recorded at a jog (the tackler
+								   // about 4 m/s, the victim standing): his drawn speed over this, the pace ...
+constexpr float FastFallRate = 1.7f; // ... up to this
 constexpr float DropOver = 2.f;    // the sim moves them further than the caps x this mid-struggle: the pair blends out (short of it: held at the caps)
 }
 
@@ -147,7 +157,8 @@ inline FPairGap PairGapNow(const AFootballPlayerVisual* VVis, const AFootballPla
 }
 
 inline bool StartPair(AFootballPlayerVisual* VVis, AFootballPlayerVisual* AVis, const FFootballContactPair& Row, const FVector& Offset,
-					  float OffsetYaw, bool bAttackerUpper, float VictimYaw, float Rate = 1.2f, float Lead = 0.3f, float FallAt = 0.f)
+					  float OffsetYaw, bool bAttackerUpper, float VictimYaw, float Rate = 1.2f, float Lead = 0.3f, float FallAt = 0.f,
+					  const FVector& HitDir = FVector::ZeroVector)
 {
 	// Where the recording has the attacker, from the victim (actor frame: X his front, Y his right).
 	const FTransform VT(FRotator(0.f, VictimYaw, 0.f), VVis->GetActorLocation()), AT = AVis->GetActorTransform();
@@ -165,10 +176,27 @@ inline bool StartPair(AFootballPlayerVisual* VVis, AFootballPlayerVisual* AVis, 
 		return false;
 	}
 	const float End = Row.EndTime > 0.f ? Row.EndTime : Row.ContactTime + 0.55f;
-	VVis->PlayPair(Row.Victim, Row.ContactTime, End, true, FVector::ZeroVector, VictimTurn, false, Rate, Lead, FallAt);
+	// The victim's half was recorded standing still until the hit (Rob 2026-11-30: "is the animation slow compared to the
+	// running?"): his own run fades into it over the lead, reaching the clip at the hit.
+	const float VictimBlend = FMath::Clamp(FMath::Min(Lead, Row.ContactTime) / FMath::Max(Rate, 0.1f), 0.06f, PairTuning::GripLead);
+	VVis->PlayPair(Row.Victim, Row.ContactTime, End, true, FVector::ZeroVector, VictimTurn, false, Rate, Lead, FallAt, VictimBlend);
 	AVis->PlayPair(Row.Attacker, Row.ContactTime, End, Row.bAttackerGoesDown && !bAttackerUpper, AT.InverseTransformVector(Gap),
 				   bAttackerUpper ? 0.f : YawGap, bAttackerUpper, Rate, Lead, FallAt);
+	if (!bAttackerUpper) AVis->SetPairPartnerClip(Row.Victim); // through contact he travels with the man he hit
+	if (!HitDir.IsNearlyZero())
+	{
+		// The push the way the tackler was really going: the recording's run in, the tackler's root over the 0.15 s to the hit.
+		const FVector In = AFootballPlayerVisual::RootAt(Row.Attacker, Row.ContactTime) - AFootballPlayerVisual::RootAt(Row.Attacker, Row.ContactTime - 0.15f);
+		if (In.Size2D() > 1.f)
+		{
+			const float ClipYaw = float(In.GetSafeNormal2D().Rotation().Yaw);
+			VVis->SetPairHit(ClipYaw, HitDir);
+			if (!bAttackerUpper) AVis->SetPairHit(ClipYaw, HitDir);
+		}
+	}
 	VVis->SetPairLineUp(Offset, OffsetYaw, VictimYaw);
+	VVis->SetSlideLeader(nullptr);
+	AVis->SetSlideLeader(bAttackerUpper ? nullptr : VVis); // his half rides the victim's carry (rulebook 18); a shove from the spine up: his legs stay on the sim
 	const FVector From = VT.InverseTransformPosition(AT.GetLocation()); // the attacker from the victim (X his front, Y his right)
 	UE_LOG(LogTemp, Verbose, TEXT("Football pair: frame %llu %s <- %s  %s / %s  gap %.0f cm %.0f deg  (attacker at %.0f front, %.0f right)%s"),
 		   uint64(GFrameCounter), *VVis->GetName(), *AVis->GetName(), *Row.Victim->GetName(), *Row.Attacker->GetName(), Gap.Size(), YawGap,
@@ -177,12 +205,34 @@ inline bool StartPair(AFootballPlayerVisual* VVis, AFootballPlayerVisual* AVis, 
 }
 
 // The facts for picking a tackle pair: the victim V brought down by A, with the contact system's stats and move.
+// Whether a row's line-up (the recording's attacker from the victim) can be reached from where the two are drawn now.
+inline TFunction<bool(const FVector&, float)> LinesUpFn(const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis, float VictimYaw)
+{
+	return [VVis, AVis, VictimYaw](const FVector& Offset, float OffsetYaw) {
+		const FPairGap G = PairGapNow(VVis, AVis, Offset, OffsetYaw, VictimYaw);
+		return G.Gap.Size() <= PairTuning::MaxWarpCm && FMath::Abs(G.YawGap) <= PairTuning::MaxWarpYaw;
+	};
+}
+
+// The hit's direction (world, flat): the way the tackler was going as he got hold (moving), else from him to his man.
+inline FVector HitDirection(const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis, int32 Ai)
+{
+	const FVector V = VVis->GripVel(Ai);
+	if (V.Size2D() > 150.0) return V.GetSafeNormal2D();
+	return (VVis->GetActorLocation() - AVis->GetActorLocation()).GetSafeNormal2D();
+}
+
+// HitDir (non-zero): the side picked from where the tackler came from (Rob 2026-11-30: "the person being tackled doesn't
+// change direction based on where he is hit from" - by the grip the sim has squared the two up, so where the tackler
+// stands then is nearly always in front); zero: from where he stands.
 inline FFootballPairFacts TackleFacts(const fsim::Body& V, const fsim::Body& A, const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis,
-									  float VictimYaw, const fsim::ContactStats& St, fsim::CarrierMove Move, float Speed)
+									  float VictimYaw, const fsim::ContactStats& St, fsim::CarrierMove Move, float Speed,
+									  const FVector& HitDir = FVector::ZeroVector)
 {
 	FFootballPairFacts F;
 	F.Kind = EFootballPairKind::Tackle;
-	F.Direction = PairDirectionAt(VVis->GetActorLocation(), VictimYaw, AVis->GetActorLocation());
+	F.Direction = HitDir.IsNearlyZero() ? PairDirectionAt(VVis->GetActorLocation(), VictimYaw, AVis->GetActorLocation())
+										: PairDirectionAt(VVis->GetActorLocation(), VictimYaw, VVis->GetActorLocation() - HitDir * 100.0);
 	F.Speed = Speed;
 	F.Result = St.pile >= 2 ? EFootballPairResult::Gang
 			 : St.big_hits > 0 ? EFootballPairResult::BigHit
@@ -205,7 +255,7 @@ inline bool Holding(const fsim::World& W, fsim::BodyId A, fsim::BodyId B)
 // takes 0.5-1 s from the grip to the fall (the struggle, the tackle rolls, forward progress), so a pair started at the
 // fall arrives late. While the carrier is held, the look-ahead (Fc) runs the play on to see whether and when he goes
 // down; the pair is picked from those facts and started now, paced (MinRate..MaxRate) so the clip reaches its fall as
-// the sim puts him down, started later if the fall is further off than the slowest pace covers. Re-paced every frame
+// the sim puts him down; the fall further off than the slowest pace covers, the hit plays and the wrap holds. Re-paced every frame
 // from a fresh look; the look says he breaks free (or the two drift too far apart), both halves blend out. The picture
 // never shows a fall the sim didn't make: past its fall, still up, the halves blend out (PlayerVisual) and the fall,
 // when it comes, pairs the old way. TimeScale: sim seconds a shown second (the director's fast-forward).
@@ -244,8 +294,14 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 		AVis->SetPairWarp(AVis->GetActorTransform().InverseTransformVector(G.Gap), G.YawGap);
 		// Re-pace: the clip's fall on the sim's.
 		// (At the clip's fall and he's still up - a late fall: nearly hold there; just past it, the halves blend out.)
+		// (The fall further off than the slowest pace covers - a long struggle: the hit at full pace, then held wrapped up
+		// just past it until the fall is near enough to pace.)
 		const float ToGo = VVis->PairFall() - VVis->PairTime();
-		const float Rate = ToGo > 0.f ? FMath::Clamp(ToGo / FMath::Max(Left, 1e-3f), PairTuning::MinRate, PairTuning::MaxRate) : PairTuning::HoldRate;
+		const float Need = ToGo / FMath::Max(Left, 1e-3f);
+		const float Wrap = VVis->PairFall() - PairTuning::FallAfter + PairTuning::WrapAt;
+		const float Rate = ToGo <= 0.f ? PairTuning::HoldRate
+						 : Need >= PairTuning::MinRate ? FMath::Min(Need, PairTuning::MaxRate)
+						 : VVis->PairTime() < Wrap ? 1.f : PairTuning::WrapRate;
 		VVis->RetimePair(Rate);
 		AVis->RetimePair(Rate);
 		return;
@@ -253,9 +309,8 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 	if (bLook) UE_LOG(LogTemp, VeryVerbose, TEXT("Football pair: frame %llu %s held, down in %d ticks (%.2f s)%s%s"), uint64(GFrameCounter), *VVis->GetName(),
 					  Fc->DownIn, Left, VVis->InPair() ? TEXT(" in pair") : TEXT(""), VVis->bEarlyPairDropped ? TEXT(" dropped") : TEXT(""));
 	if (VVis->InPair() || VVis->bEarlyPairDropped || Left < 0.f) return;
-	// The clip from Lead before the hit to the fall, FallAfter past it, at MinRate at the slowest: the fall further off
-	// than that covers, wait (no pick yet: a pick counts against repeats).
-	if ((PairTuning::GripLead + PairTuning::FallAfter) / Left < PairTuning::MinRate) return;
+	// Started at the grip however far off the fall is (Rob 2026-11-30: "they slow down and wander for a second then the
+	// animation kicks in"): a long struggle holds the clip wrapped up just past the hit (re-pace above).
 	// Who brings him down: of the men holding him now, the one the sim credits (the tackle, else the assist), else the
 	// first holding him.
 	int32 Ai = -1;
@@ -266,21 +321,26 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 	if (Ai < 0 || !Visuals[Ai] || !Visuals[Ai]->CanPair() || !VVis->CanPair() || W.body(fsim::BodyId(Ai)).is_down()) return;
 	AFootballPlayerVisual* AVis = Visuals[Ai];
 	const float VictimYaw = VVis->GripYaw(Ai);
-	const FFootballPairFacts F = TackleFacts(V, W.body(fsim::BodyId(Ai)), VVis, AVis, VictimYaw, Fc->Stats, Fc->Move, Fc->Speed);
+	const FVector HitDir = HitDirection(VVis, AVis, Ai);
+	FFootballPairFacts F = TackleFacts(V, W.body(fsim::BodyId(Ai)), VVis, AVis, VictimYaw, Fc->Stats, Fc->Move, Fc->Speed, HitDir);
 	FVector Off;
 	float OffYaw = 0.f;
 	// (A look first: too far apart at the grip, try again next frame - the sim squares them up - without spending a pick.)
-	const FFootballContactPair* Row = FFootballPairPicker::Get().Pick(F, Off, OffYaw, false);
-	if (!Row) return;
+	// (The side he came from too far from where he stands now: the side he stands on.)
+	const auto LinesUp = LinesUpFn(VVis, AVis, VictimYaw);
+	auto Fits = [&](const FFootballPairFacts& Facts) { return FFootballPairPicker::Get().Pick(Facts, Off, OffYaw, false, LinesUp) != nullptr; };
+	if (!Fits(F))
 	{
-		const FPairGap G = PairGapNow(VVis, AVis, Off, OffYaw, VictimYaw);
-		if (G.Gap.Size() > PairTuning::MaxWarpCm || FMath::Abs(G.YawGap) > PairTuning::MaxWarpYaw) return;
+		F.Direction = PairDirectionAt(VVis->GetActorLocation(), VictimYaw, AVis->GetActorLocation());
+		if (!Fits(F)) return;
 	}
-	Row = FFootballPairPicker::Get().Pick(F, Off, OffYaw);
+	const FFootballContactPair* Row = FFootballPairPicker::Get().Pick(F, Off, OffYaw, true, LinesUp);
+	if (!Row) return;
 	// The lead: at pace 1 if the fall allows (GripLead at most, a little at least), then the pace that lands the fall.
 	const float Lead = FMath::Clamp(Left - PairTuning::FallAfter, 0.05f, FMath::Min(PairTuning::GripLead, Row->ContactTime));
-	const float Rate = FMath::Clamp((Lead + PairTuning::FallAfter) / Left, PairTuning::MinRate, PairTuning::MaxRate);
-	if (StartPair(VVis, AVis, *Row, Off, OffYaw, false, VictimYaw, Rate, Lead, Row->ContactTime + PairTuning::FallAfter))
+	const float Need = (Lead + PairTuning::FallAfter) / Left;
+	const float Rate = Need < PairTuning::MinRate ? 1.f : FMath::Min(Need, PairTuning::MaxRate);
+	if (StartPair(VVis, AVis, *Row, Off, OffYaw, false, VictimYaw, Rate, Lead, Row->ContactTime + PairTuning::FallAfter, HitDir))
 	{
 		VVis->SetPairPartner(Ai);
 		AVis->SetPairPartner(Vi);
@@ -303,9 +363,14 @@ inline void Shoves(const fsim::World& W, const TArray<TObjectPtr<AFootballPlayer
 		{
 			if (L.a != Cid && L.b != Cid) continue;
 			bLinked = true;
-			CV->NoteGrip(int32(L.a == Cid ? L.b : L.a));
+			const fsim::BodyId By = L.a == Cid ? L.b : L.a;
+			CV->NoteGrip(int32(By), FootballField::ToUE(W.body(By).vel));
 		}
 		if (!bLinked && !W.body(Cid).is_down()) CV->ClearGrip();
+		// Everyone holding him rides his carry through the hit and the fall (rulebook 18), until he's limp on the ground
+		// or up and free (PlayerVisual lets go then).
+		for (int32 j = 0; j < N; ++j)
+			if (j != int32(Cid) && Visuals[j] && !Visuals[j]->InPair() && Holding(W, Cid, fsim::BodyId(j))) Visuals[j]->SetSlideLeader(CV);
 	}
 	EarlyPairs(W, Visuals, N, C, Fc, TimeScale);
 	for (int32 i = 0; i < N; ++i)
@@ -322,10 +387,15 @@ inline void Shoves(const fsim::World& W, const TArray<TObjectPtr<AFootballPlayer
 			if (Visuals[i]->InEarlyPair())
 			{
 				const int32 Ai = Visuals[i]->PairWith();
-				Visuals[i]->PairFell(PairTuning::AtFallRate);
-				if (Ai >= 0 && Ai < N && Visuals[Ai] && Visuals[Ai]->PairWith() == i) Visuals[Ai]->PairFell(PairTuning::AtFallRate);
-				UE_LOG(LogTemp, Verbose, TEXT("Football pair: frame %llu %s down, clip at %.2f (fall at %.2f)"), uint64(GFrameCounter),
-					   *Visuals[i]->GetName(), Visuals[i]->PairTime(), Visuals[i]->PairFall());
+				const float FallRate = FMath::Clamp(Visuals[i]->CarrySpeed() / PairTuning::ClipRunCm, PairTuning::AtFallRate, PairTuning::FastFallRate);
+				Visuals[i]->PairFell(FallRate);
+				if (Ai >= 0 && Ai < N && Visuals[Ai] && Visuals[Ai]->PairWith() == i)
+				{
+					Visuals[Ai]->PairFell(FallRate);
+					Visuals[Ai]->PairPartnerDown(); // he stays down with him
+				}
+				UE_LOG(LogTemp, Verbose, TEXT("Football pair: frame %llu %s down, clip at %.2f, %.0f cm/s, pace %.2f"), uint64(GFrameCounter),
+					   *Visuals[i]->GetName(), Visuals[i]->PairTime(), Visuals[i]->CarrySpeed(), FallRate);
 				continue;
 			}
 			if (Visuals[i]->InPair()) continue;
@@ -349,10 +419,22 @@ inline void Shoves(const fsim::World& W, const TArray<TObjectPtr<AFootballPlayer
 			if (By < 0 || !Visuals[By] || Visuals[By]->IsRagdolled() || Visuals[By]->InPair()) continue;
 			const fsim::Body& A = W.body(fsim::BodyId(By));
 			const float VictimYaw = Visuals[i]->GripYaw(By);
-			const FFootballPairFacts F = TackleFacts(V, A, Visuals[i], Visuals[By], VictimYaw, C->stats(), C->move(), float(fsim::length(V.vel)));
+			const FVector HitDir = HitDirection(Visuals[i], Visuals[By], By);
+			FFootballPairFacts F = TackleFacts(V, A, Visuals[i], Visuals[By], VictimYaw, C->stats(), C->move(), float(fsim::length(V.vel)), HitDir);
 			FVector Off;
 			float OffYaw = 0.f;
-			if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw)) StartPair(Visuals[i], Visuals[By], *Row, Off, OffYaw, false, VictimYaw);
+			bool bStarted = false;
+			const auto LinesUp = LinesUpFn(Visuals[i], Visuals[By], VictimYaw);
+			if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw, true, LinesUp))
+				bStarted = StartPair(Visuals[i], Visuals[By], *Row, Off, OffYaw, false, VictimYaw, 1.2f, 0.3f, 0.f, HitDir);
+			if (!bStarted)
+			{
+				// The side he came from too far from where he stands: the side he stands on.
+				F.Direction = PairDirectionAt(Visuals[i]->GetActorLocation(), VictimYaw, Visuals[By]->GetActorLocation());
+				if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw, true, LinesUp))
+					bStarted = StartPair(Visuals[i], Visuals[By], *Row, Off, OffYaw, false, VictimYaw, 1.2f, 0.3f, 0.f, HitDir);
+			}
+			if (bStarted) Visuals[By]->PairPartnerDown(); // he stays down with him
 			continue;
 		}
 		// Anyone else knocked down: the nearest opponent on his feet within 1.8 m shoved him.

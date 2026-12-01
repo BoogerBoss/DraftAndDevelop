@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "footballsim/contact.h"
+#include "footballsim/owned.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -57,6 +58,7 @@ public:
     Scalar goal_x() const;
 
     std::uint64_t hash() const;
+    std::unique_ptr<TackleDrill> clone() const; // a copy as it stands (the presentation's look-ahead; PassPlay::clone)
 
 private:
     Vec2 carrier_ai() const;
@@ -66,7 +68,7 @@ private:
     World w_;
     BodyId carrier_ = 0;
     std::vector<BodyId> tacklers_;
-    std::unique_ptr<ContactSystem> contact_;
+    Owned<ContactSystem> contact_;
     TackleReport report_;
 };
 

@@ -2222,8 +2222,93 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   - 400 games: 3.93 yards a carry (3.69 with no fall, 4.20 with the first version), 21.8 points,
     first downs 18.6, touchdowns 2.47, punts 3.65; passes 7.56 yards an attempt; 3rd downs 41.9%
     (3rd-and-1-2 64.7%, NFL 63; 3-6 52.2%, NFL 47 - passes, not the fall).
-  - Presentation: the tackled carrier's ragdoll starts with a downfield push of 1.5 + 1.5 m/s per
-    m of fall.
+  - Presentation: falling forward past the ball's 0.3 m carry, the tackled carrier's ragdoll goes
+    downfield at least 1.5 + 1.5 m/s per m of fall (keeping the hit's sideways speed); otherwise as
+    below.
+- **The hit drives the pile** (Rob 2026-11-29: "when a player is hit he falls straight down, he is not
+  pushed in the direction of the tackle's momentum"; `ContactSystem::attempt`, `tackler_inputs`; T):
+  - **The shock:** a wrap closing faster than 3 m/s takes the carrier's legs for a moment: shock
+    (closing - 3) / 5 (at most 1) x (0.4 + 0.6 x hit power) x (1.2 - 0.6 x balance); his drive x
+    (1 - shock), easing back to full over 0.4 s. (An arm tackle doesn't.)
+  - **Driving through:** a tackler with hold of him drives along the line he hit on, turned back
+    toward the line of scrimmage: head-on straight back, from the side back and across, so the pile
+    goes where the hit sent it. From behind he sits back and rides him down, as before. (Before: every
+    tackler sat back toward the line of scrimmage, so a hit from the side lost its sideways push and
+    every pile stalled where they met.)
+  - **Forward progress** (NFL rule): the ball is spotted at least at the furthest point he reached
+    while a defender had hold of him; driven back, he gets those yards back (`ContactStats::
+    driven_back`). Falling forward past it still counts (above).
+  - T (one head-on tackler, 12 reps): the pile at the fall 0.2-1.1 m/s before, now 0.6-2.1 m/s,
+    backward or across. 400 drill reps a layout: yards after contact 3.40 -> 3.17, missed + broken
+    28.9 -> 27.5%. 1000 games: 4.07 -> 3.99 yards a carry (NFL 4.2-4.6, short before and after),
+    3rd-and-1-2 65.9 -> 66.5% (NFL 63), points 23.3 -> 23.1. Drill test (200 head-on reps): hit
+    power 99 drives him back on 86% of wraps, 10 on 65%; from an angle 63% go down knocked across.
+- **Falling with the hit** (Rob 2026-11-29: "when a player is hit he falls straight down, he is not
+  pushed in the direction of the tackle's momentum"; `World::fall_momentum`; presentation only): the
+  tick anyone goes down - tackled, knocked over by a block or a shove, a dive - the sim records the
+  way he was going: his momentum plus that of everyone holding him at that moment, over their weight
+  (a heavier man coming the other way drives him back; caught from behind he goes on downfield; hit
+  from the side he goes sideways). The sim stops him where he fell, and the ball is spotted by
+  forward progress (above): this sets how the fall is drawn; the pile's motion before it is the
+  sim's (the hit drives the pile, above).
+  *Carried through the hit (Unreal, presentation only; Rob 2026-11-30: "a complete and blatant stop of
+  momentum").* The sim takes about half the carrier's speed on the tick he's grabbed (the collision)
+  and has him down about 0.2 s later, so drawn as the sim has him, a sprinting back stopped dead. From
+  the grab on - held, in a tackle clip, or going down - his drawn body's speed only comes down at
+  28 m/s² (a full sprint of 8 m/s to nothing in 0.29 s, about 1.1 m), and the drawn body runs ahead of
+  the sim's by the difference (at most 1.3 m; Rob 2026-11-30: 20 m/s² and 1.8 m were "a little too much movement"). Everyone holding him, and the
+  tackler in the tackle clip with him, moves with him. The ragdoll starts at that speed, where the
+  drawn body is; the get-up eases him back over the spot the sim has him. A man who's up and free
+  closes any gap as he moves (half his speed goes into it, at least 0.25 m/s), never by sliding back
+  standing still. (Before: the drawn body was always on the sim's, so the run stopped on the grab and
+  only the fall's own momentum, mostly spent by then, carried him.)
+  *The tackle clip starts at the grab* (Rob 2026-11-30: "they slow down and wander for a second then
+  the animation kicks in"): while the carrier is held, a copy of the play runs on up to 1.5 s to see
+  when the sim puts him down, and the two-man tackle clip starts on the grab, paced (0.7-1.4x) so its
+  fall lands on the sim's. A struggle longer than the slowest pace covers plays the hit at full pace,
+  then holds the two wrapped up (0.12x) until the fall is close enough to pace. (Before: the game waited
+  until the fall was within about 0.8 s, and the tackle drill had no look-ahead at all, so there the
+  clip only started once he was down.) T, tackle drill in slow motion, 7 reps: every clip started at
+  the grab, none at the fall.
+  *Pace* (Rob 2026-11-30: "is the animation slow compared to the running?"): the tackle clips were
+  recorded at a jog, the tackler at about 3.9 m/s into a man standing still. So the carrier's own run
+  fades into his half over the lead-in and reaches it at the hit, instead of his legs stopping into
+  the clip's standing pose. Once he's down, the rest of the clip plays at his drawn speed over 4.5 m/s,
+  between 1.2x and 1.7x. Each player's team circle stays under his drawn body (under his hips in a tackle
+  clip, a fall, on the ground and getting up), not on the sim's spot.
+  *The hit's push* (Rob 2026-11-30: "the player being hit still isn't pushed anywhere, he falls straight
+  down, even though the defender is flying in"): from the hit on, each half of the tackle clip moves
+  as the recording does, on top of the sim's spot and the run's carry. The man hit is driven about 0.85 m
+  (0.6 of the recording's 1.4 m, Rob: "a little too much movement") the way the tackler was going as he
+  got hold: the recording's push is turned from its tackler's run-in to the game's tackler's direction. The tackler travels with him, plus a quarter of his own recorded travel
+  past him (Rob 2026-11-30: "the tackler goes right through the ball carrier, not slowing down at all
+  through contact": the recordings' tackler flies about 2 m past a man standing still), so he lands on
+  him, not beyond him.
+  *Which side he's hit from*: the tackle clip (front, back, left, right) is picked from the way the
+  tackler was coming as he got hold, not from where he stands then (by then the sim has squared the two up,
+  so he nearly always stood in front, and every tackle played the front clip); if that clip can't be lined
+  up from where the two are, the side he stands on.
+  *Tackle variants* (Rob 2026-11-30; `art/tackle/make_tackle_variants.py`, both halves changed together): each
+  of the four recorded tackles comes in six versions (24 in all). A **mirror** swaps left and right: from
+  the left becomes from the right, a head-on one comes off the other shoulder. A **big hit** plays 1.3x
+  faster past the hit; the man hit is driven 1.35x as far, his upper body snapping back up to 14°. A
+  **drag-down** plays at 0.8x past the hit; both men travel 0.55x as far, and the man hit folds forward
+  up to 10°. Then the mirrors of those two. The sim's big hits always play a big-hit version, its arm
+  tackles a drag-down; every other tackle plays the original or its mirror, by chance (seeded per game,
+  passing over the last three picks). Only versions that can be lined up from where the two are drawn
+  are picked: a mirror puts the tackler on the other shoulder, so of the pair, the one on his side.
+  *Down together* (Rob 2026-11-30: "the end of the tackle animation the player immediately is standing
+  again but should remain on the ground"): a tackler whose half of the clip goes down, with the man he
+  tackled down, stays down when the clip ends even though the sim has him on his feet (the play's
+  over). He lies limp for 1 s, then gets up. A limp body slides freely for the fall itself (0.25 s),
+  then the turf damps it (speed down by about 1/e every 0.25 s: from 5 m/s, about 1.2 m more). (Rob:
+  "limp bodies carry speed too long"; before, they slid on for several metres.) When the clip
+  hands him to the ragdoll, he goes limp still moving at the push's speed as well as the run's. A man
+  the sim keeps on his feet stays where the push left him as the clip blends out, and closes the gap as
+  he moves, like the run's carry (Rob 2026-11-30, "heads and arms glitching": sliding the push back
+  out in 0.2 s spun a diving tackler 2-3 m backward). (Before: the clips' own movement was
+  thrown away, so the hit looked like a fall on the spot.) T, one AI game (71 tackled carriers): going on downfield 36, driven
+  back 21, knocked sideways 46, a dead stop none.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
   move: juke 45%, spin 10%, stiff-arm 30%, truck 15%, the same for every carrier, so each rating
   only helps its own moves (#34 the back, T). (It was a switch - elusiveness at least break tackle:
@@ -2239,6 +2324,16 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   cross, and a fall that carried the ball over was spotted on the goal line with no score.) Runs
   from the 1 (12 personnel, 4 coverages): scored 71%, lost yards 21%; from the 2 56-65%; NFL from
   the 1 about 55-60%.
+- **Down by contact** (Rob 2026-11-29: "the play shouldn't end until I am touched by a defender even if I
+  dive"; NFL rule): a ball carrier on the ground is down only if a defender put him there. At the moment he goes
+  down he's down if a defender has hold of him, had hold of him in the last 0.5 s, stopped his forward progress, or
+  is touching him (the gap between their bodies 0.15 m or less). Otherwise - a dive in the open, tripping over his
+  own blocker - he lies there and the play goes on: he's down where a defender comes within 0.5 m of him on the
+  ground (that defender gets the tackle), or he gets up after 1.5 s (every body's get-up time) and plays on. Nobody
+  tries to tackle a man on the ground; the touch is enough. (Before, the dive ended the run where he landed,
+  touched or not.) Measured: diving at a tackler 1.8 m away he was down where he landed on 18 of 20 (the tackler
+  got hands on him in the dive); runs from the 1 score 70% (lost yards 21%), as before; 400 games: points 22.7,
+  yards a carry 4.09, completion 66.0%, against 22.5, 4.04 and 66.3% in 1000 games before.
 - **Human carrier controls** (Rob, 2026-11-17): right stick left / right jukes to the runner's
   left / right, right stick up trucks (keyboard Z / C, V); A stiff-arm, B spin, X dive. He jogs
   (his cruising speed, 1.5 m/s under his sprint) unless RT (Shift) is held; AI carriers always

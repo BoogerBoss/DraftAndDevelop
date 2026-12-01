@@ -104,6 +104,13 @@ void TackleDrill::step(const Input* human)
     else if (w_.time() >= setup_.time_limit) finish(TackleOutcome::Timeout);
 }
 
+std::unique_ptr<TackleDrill> TackleDrill::clone() const
+{
+    auto c = std::make_unique<TackleDrill>(*this);
+    if (c->contact_) c->contact_->rebind(c->w_);
+    return c;
+}
+
 void TackleDrill::finish(TackleOutcome o)
 {
     report_.outcome = o;

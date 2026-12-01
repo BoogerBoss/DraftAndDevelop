@@ -200,6 +200,96 @@ facts plus `home_yards`, `away_yards`, `yards_diff`, `home_third_att`, `home_thi
 
 Team names are plural or collective ("Harbormasters"): never write `{team}'s`.
 
+## Injuries and roster firsts (#110 group 2; league games)
+Public only: the week's injury report (the designation, the body part, the public timeline), games played and started,
+transactions, the draft. Never a player's real chance to play. Lines: `58-roster.json`.
+
+**Who's missing** (event `Story`, `story` 8, slot `story`): each team's notable players on this week's report who
+aren't playing today, most notable first, at most three. Notable: a team leader in his group's stat (150+ rushing or
+receiving yards, 300+ passing, 2+ sacks or interceptions), a Pro Bowler, or a regular starter (half his team's games
+started; last season 8+ in week 1). Not told after he has missed 3 weeks in a row (old news). The first is told
+before kickoff for each team; a second key one (a leader or Pro Bowler) at that team's 4th drive start or later. No
+reports in the playoffs. Facts: `out_rank` (2 leader or Pro Bowler, 1 starter), `out_group` (1 QB, 2 RB, 3 WR, 4 TE,
+5 OL, 6 DL or edge, 7 LB, 8 CB, 9 S, 10 K/P), `out_leader`, `out_pro_bowl`, `out_timeline` (0 none given, 1 week to
+week, 2 some weeks, 3 season-ending), `out_weeks` (games missed in a row before today), `out_nth` (0 the first told,
+1 the second). Tokens: `{out_name} {out_last} {out_pos}` ("left tackle") `{out_role}` ("their leading receiver",
+"their starting cornerback") `{out_injury}` ("an ankle injury") `{out_timeline_words}`, all needing `story` 8.
+Every story also has `team_missing_qb` / `other_missing_qb` and `team_missing` (how many), and the token
+`{missing_qb}` (the missing quarterback's name): the backup's introduction (`story` 3).
+
+**His background** (people facts, per role: `qb_`, `carrier_` ...): `debut` (no game yet in his career),
+`first_start` (no start yet, and today he plays half the snaps or more), `new_team` (his first game for this team:
+1 traded here, 2 signed or claimed; token `{old_team}`), `inj_status` (1 questionable, 2 doubtful on this week's
+report, and playing; token `{inj_injury}` "a hamstring injury"), `new_deal` (an extension in the last 10 days),
+`draft_pick` (a first-round pick this year or last: his overall number; `draft_ago` 0 or 1; token `{pick_words}`
+"the third overall pick in this year's draft"). Quarterbacks get these in their introduction (`story` 3, with
+`qb_known` 1 for the tokens).
+
+**The roster angle** (event `Angle`, angle `roster`, priority 4): on a player's first touch or first big play (not
+the quarterback), once a game. `roster_kind`: 1 debut, 2 first start, 3 new team (`roster_via` 1 trade, 2 signed),
+4 playing hurt (`roster_status` 1 questionable, 2 doubtful), 5 a new deal, 6 a high draft pick. Tokens
+`{roster_player} {roster_team} {roster_old_team} {roster_injury} {roster_pick}`. Season memory: a new team, a new
+deal and the draft once a season each.
+
+## The league around the game (#110 groups 3-5; league games)
+Lines: `59-league.json`. All public: results, box scores, the media's power rankings, the staff list, the schedule,
+stadiums and cities, careers.
+
+**Team facts** (every story, `team_` and `other_`): the league's ranks from this season's box scores (3+ games):
+`rank_scoring`, `rank_scoring_def`, `rank_rush`, `rank_rush_def`, `rank_pass`, `rank_pass_def`, `rank_sacks`,
+`rank_takeaways` (1 the best) and `low_...` the same counted from the bottom (1 the worst; use these, not a number
+like 30, so lines work in any size of league), `team_count`, the values `ppg`, `papg`, `rush_pg`, `rush_def_pg`,
+`pass_pg`, `pass_def_pg`, `sacks`, `takeaways`; `power_rank`, `power_prev`, `power_move` (+ climbed); the head coach:
+`coach_known`, `coach_new` (in his first full season), `coach_side` (1 offence, 2 defence); `off_bye` (no game last
+week); the race, each certain whatever else happens (ties in the standings and tiebreakers leave a case out, never
+in): `div_clinched`, `berth_clinched`, `div_out`, `clinch_div_if_win`, `clinch_berth_if_win`, `elim_div_if_loss`.
+Tokens (with `other_` too, each needing its fact): `{rank_rush_nth}` ("third") and the same for every rank,
+`{rush_pg_words}` ("about a hundred and forty yards a game"), `{ppg_words}`, `{papg_words}`, `{rush_def_pg_words}`,
+`{pass_pg_words}`, `{pass_def_pg_words}`, `{sacks_words}`, `{takeaways_words}`, `{power_nth}`, `{coach}`,
+`{coach_last}`.
+
+**The place** (`place_` facts in every story): `roof` (1 open, 2 dome, 3 retractable, 4 canopy), `surface` (1 grass,
+2 turf, 3 hybrid), `capacity`, `sellout` (the home games so far were full), `altitude`, `high_altitude`, `neutral`,
+`travel_km`, `tz_diff`, `transatlantic`, `named`; tokens `{stadium}` (needs `place_named`), `{surface_words}`,
+`{tz_words}` ("three time zones").
+
+**New stories** (`story`): 9 the ranks and the power rankings (a drive start, the 4th or later), 11 the head coach
+(the 5th drive start or later), 12 the place (before kickoff, the home side), 13 the trip and rest (before kickoff,
+the visitors; `other_off_bye` for the home side), 14 the analyst's key to the game (before kickoff; fact `key_kind`:
+1 run the ball, 2 stop the run, 3 get after the quarterback, 4 take the ball away; the booth picks the matchup that
+stands out most from the ranks), 10 the final word (after the game: the winner, then the loser; fact `result` 1 / -1
+/ 0, tokens `{record_after}` "ten and two", `{final_score}`). The quarterback's introduction also has
+`qb_milestone_near` (1 yards, 2 touchdown passes) with `{qb_to_go}` ("a hundred and twenty yards from four thousand on
+the season") and his league ranks `qb_lg_rank_pass_yds` etc.
+
+**The key, checked** (event `KeyCheck`, slot `segment`, at the half and after the third quarter): `key_kind`,
+`key_good` (going to plan), `key_stat`, `key_home`, `quarter`, `margin`; tokens `{key_team} {key_other}
+{key_stat_words}` ("over a hundred yards", "two sacks", "no takeaways").
+
+**Scores from elsewhere** (event `Elsewhere`, slot `segment`, one at each break, a division rival's first): the
+day's other games that have finished (the 3D game only: they finish on the engine's other threads while you play).
+Facts `rival_side` (0 the home team's division, 1 the visitors', -1 neither), `rival_lost`, `margin`, `tie`,
+`same_conf`, `quarter`; tokens `{winner} {loser} {final_score} {rival_team}` (needs `rival_side` 0 or 1).
+
+**Milestones** (event `Milestone`, slot `story`, before the snap after the play that reached it): fact
+`milestone_kind` (1 rushing yards 1,000 / 1,500 / 2,000; 2 receiving 1,000 / 1,500; 3 passing 3,000 / 4,000 / 5,000;
+4 sacks 10 / 15 / 20; 5 touchdown passes 20 / 30 / 40 in a season; 6 career touchdown passes every 25; 7 career
+touchdowns every 25; careers only when the league has seen all of it), tokens `{milestone_player}
+{milestone_words}` ("a thousand yards rushing on the season", "his fiftieth career touchdown pass").
+
+**Season form, more** (angle `season_form`): `form_league_rank` (his place in the league in that stat; 1 leads it),
+`form_near` with `{form_to_go}` ("forty yards from a thousand on the season", counting his game so far).
+
+**Ties** (angle `ties`, a player's first touch or play, once a game): `ties_kind` 1 a hometown game (once a season),
+2 former teammates across the field (the last three seasons, another team; `ties_ago` 1 last season), 3 college
+teammates (drafted within three years); tokens `{ties_player} {ties_name} {ties_place}` (the city, the team or the
+college). Each pair is told once, from one side. People facts behind it: `hometown_game`, `tie_kind`, `tie_ago`;
+tokens `{tie_name} {tie_team} {tie_college}`; league leaders `lg_rank_pass_yds`, `lg_rank_pass_td`,
+`lg_rank_rush_yds`, `lg_rank_rec_yds`, `lg_rank_sacks`, `lg_rank_picks` (3+ games).
+
+Not here: a coach against his old team or another coach's record (coaches don't move between teams yet, and no
+tenure is kept), franchise records (no history per team kept), weather (none in the sim).
+
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 

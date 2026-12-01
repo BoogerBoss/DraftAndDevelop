@@ -2,232 +2,232 @@
  {
   "metric": "adot",
   "band": "Skill",
-  "splitHalf": 0.40622936974420965,
-  "splitN": 193,
-  "yearToYear": 0.31108524581484975,
-  "yearN": 114,
-  "measured": "Production",
-  "sampleFor05": 344.8048979304134
+  "splitHalf": 0.3087409701488904,
+  "splitN": 197,
+  "yearToYear": 0.4873140210292211,
+  "yearN": 115,
+  "measured": "Skill",
+  "sampleFor05": 520.8539589645549
  },
  {
   "metric": "ttt",
   "band": "Skill",
-  "splitHalf": 0.3345444469450121,
-  "splitN": 193,
-  "yearToYear": 0.5092584900279504,
-  "yearN": 114,
+  "splitHalf": 0.39453385655041173,
+  "splitN": 197,
+  "yearToYear": 0.4704066140549503,
+  "yearN": 115,
   "measured": "Skill",
-  "sampleFor05": 469.2359320500909
+  "sampleFor05": 357.00557823036553
  },
  {
   "metric": "deep_rate",
   "band": "Skill",
-  "splitHalf": 0.13542668674354832,
-  "splitN": 193,
-  "yearToYear": -0.01363981880781889,
-  "yearN": 114,
+  "splitHalf": 0.04317974149150911,
+  "splitN": 197,
+  "yearToYear": 0.18606997776402942,
+  "yearN": 115,
   "measured": "Luck",
-  "sampleFor05": 1505.9952626066781
+  "sampleFor05": 5154.894014205582
  },
  {
   "metric": "short_rate",
   "band": "Skill",
-  "splitHalf": 0.27867528310847456,
-  "splitN": 193,
-  "yearToYear": 0.27789516565418665,
-  "yearN": 114,
+  "splitHalf": 0.30198510346944785,
+  "splitN": 197,
+  "yearToYear": 0.3776665285468801,
+  "yearN": 115,
   "measured": "Production",
-  "sampleFor05": 610.6022440523467
+  "sampleFor05": 537.7105869503007
  },
  {
   "metric": "short_of_sticks",
   "band": "Skill",
-  "splitHalf": 0.029223229517575684,
-  "splitN": 192,
-  "yearToYear": 0.07641461170007494,
-  "yearN": 113,
+  "splitHalf": 0.10956638084683891,
+  "splitN": 196,
+  "yearToYear": 0.08603503954091135,
+  "yearN": 116,
   "measured": "Luck",
-  "sampleFor05": 1957.000516689903
+  "sampleFor05": 475.50582920711065
  },
  {
   "metric": "first_read",
   "band": "Skill",
-  "splitHalf": 0.35511320830987236,
-  "splitN": 184,
-  "yearToYear": 0.20145155524121772,
-  "yearN": 113,
+  "splitHalf": 0.46770430679997554,
+  "splitN": 187,
+  "yearToYear": 0.3748152336277377,
+  "yearN": 112,
   "measured": "Production",
-  "sampleFor05": 351.8013097483788
+  "sampleFor05": 218.67402252724364
  },
  {
   "metric": "cpoe",
   "band": "Skill",
-  "splitHalf": 0.5415317134503436,
-  "splitN": 193,
-  "yearToYear": 0.38874875853941576,
-  "yearN": 114,
-  "measured": "Production",
-  "sampleFor05": 199.71534632996358
+  "splitHalf": 0.5268710266324093,
+  "splitN": 197,
+  "yearToYear": 0.46224092745254136,
+  "yearN": 115,
+  "measured": "Skill",
+  "sampleFor05": 208.9029841501619
  },
  {
   "metric": "sack_rate",
   "band": "Production",
-  "splitHalf": 0.5705353841577769,
-  "splitN": 191,
-  "yearToYear": 0.6435486371564658,
-  "yearN": 113,
+  "splitHalf": 0.4472017660375079,
+  "splitN": 192,
+  "yearToYear": 0.6028086083236057,
+  "yearN": 112,
   "measured": "Skill",
-  "sampleFor05": 206.1600250789588
+  "sampleFor05": 335.63426745971725
  },
  {
   "metric": "sacks_per_pressure",
   "band": "Production",
-  "splitHalf": 0.5013327548574323,
-  "splitN": 182,
-  "yearToYear": 0.6873160408248697,
-  "yearN": 110,
+  "splitHalf": 0.3674528304677044,
+  "splitN": 183,
+  "yearToYear": 0.6390352833249743,
+  "yearN": 107,
   "measured": "Skill",
-  "sampleFor05": 55.357943150989605
+  "sampleFor05": 93.87950071854758
  },
  {
   "metric": "risky_rate",
   "band": "Skill",
-  "splitHalf": 0.7562233243533891,
-  "splitN": 193,
-  "yearToYear": 0.817915387779413,
-  "yearN": 114,
+  "splitHalf": 0.731274029911378,
+  "splitN": 197,
+  "yearToYear": 0.848353341964873,
+  "yearN": 115,
   "measured": "Skill",
-  "sampleFor05": 76.04455365865634
+  "sampleFor05": 85.4867694739104
  },
  {
   "metric": "int_per_risky",
   "band": "Luck",
-  "splitHalf": -0.15940479036026622,
-  "splitN": 74,
-  "yearToYear": -0.317729059926607,
-  "yearN": 38,
+  "splitHalf": 0.08410938013165335,
+  "splitN": 69,
+  "yearToYear": -0.09153012538289777,
+  "yearN": 37,
   "measured": "Luck",
-  "sampleFor05": -1.0
+  "sampleFor05": 222.52007660807462
  },
  {
   "metric": "great_rate",
   "band": "Skill",
-  "splitHalf": 0.07380006933471243,
-  "splitN": 193,
-  "yearToYear": 0.019928794927394296,
-  "yearN": 114,
-  "measured": "Luck",
-  "sampleFor05": 2960.5609563905764
+  "splitHalf": 0.13200058938439713,
+  "splitN": 197,
+  "yearToYear": 0.2247673113704701,
+  "yearN": 115,
+  "measured": "Production",
+  "sampleFor05": 1529.7236338691946
  },
  {
   "metric": "epa_db",
   "band": "Production",
-  "splitHalf": 0.655217096342424,
-  "splitN": 191,
-  "yearToYear": 0.5999622620965793,
-  "yearN": 113,
+  "splitHalf": 0.5110106703645666,
+  "splitN": 192,
+  "yearToYear": 0.4845178172120641,
+  "yearN": 112,
   "measured": "Skill",
-  "sampleFor05": 144.1186406294561
+  "sampleFor05": 259.81999588971246
  },
  {
   "metric": "success_db",
   "band": "Production",
-  "splitHalf": 0.6045759930618876,
-  "splitN": 191,
-  "yearToYear": 0.5671825208989186,
-  "yearN": 113,
+  "splitHalf": 0.45263789906566954,
+  "splitN": 192,
+  "yearToYear": 0.41597681796810243,
+  "yearN": 112,
   "measured": "Skill",
-  "sampleFor05": 179.1314287044532
+  "sampleFor05": 328.3423992722523
  },
  {
   "metric": "scramble_rate",
   "band": "Skill",
-  "splitHalf": 0.6147153464393448,
-  "splitN": 191,
-  "yearToYear": 0.7101718842478653,
-  "yearN": 113,
+  "splitHalf": 0.6860108993981286,
+  "splitN": 192,
+  "yearToYear": 0.7109946938675424,
+  "yearN": 112,
   "measured": "Skill",
-  "sampleFor05": 171.65928938107803
+  "sampleFor05": 124.27584215907065
  },
  {
   "metric": "ybc",
   "band": "Production",
-  "splitHalf": 0.2721740130290368,
-  "splitN": 301,
-  "yearToYear": 0.27783162284557217,
-  "yearN": 160,
-  "measured": "Production",
-  "sampleFor05": 206.4047550223647
+  "splitHalf": 0.2162850717946644,
+  "splitN": 304,
+  "yearToYear": 0.08947969244719467,
+  "yearN": 157,
+  "measured": "Luck",
+  "sampleFor05": 278.0819046891739
  },
  {
   "metric": "yaco",
   "band": "Production",
-  "splitHalf": 0.3837943779118029,
-  "splitN": 301,
-  "yearToYear": 0.5534007169487498,
-  "yearN": 160,
+  "splitHalf": 0.3825886463034182,
+  "splitN": 304,
+  "yearToYear": 0.45792375129702395,
+  "yearN": 157,
   "measured": "Skill",
-  "sampleFor05": 123.92697377697436
+  "sampleFor05": 123.84648613392133
  },
  {
   "metric": "mtf",
   "band": "Production",
-  "splitHalf": 0.16891185676614484,
-  "splitN": 301,
-  "yearToYear": 0.19512648059365584,
-  "yearN": 160,
+  "splitHalf": 0.11255256598270129,
+  "splitN": 304,
+  "yearToYear": 0.19363035863964217,
+  "yearN": 157,
   "measured": "Luck",
-  "sampleFor05": 379.77445341639356
+  "sampleFor05": 605.1017273238757
  },
  {
   "metric": "ryoe",
   "band": "Production",
-  "splitHalf": 0.4291658671489178,
-  "splitN": 301,
-  "yearToYear": 0.4852937772714501,
-  "yearN": 160,
-  "measured": "Skill",
-  "sampleFor05": 102.66527070611542
+  "splitHalf": 0.36380202692631075,
+  "splitN": 304,
+  "yearToYear": 0.36751148868207606,
+  "yearN": 157,
+  "measured": "Production",
+  "sampleFor05": 134.20488426886737
  },
  {
   "metric": "stuff_rate",
   "band": "Production",
-  "splitHalf": 0.22338030070351808,
-  "splitN": 301,
-  "yearToYear": 0.3942042646730983,
-  "yearN": 160,
-  "measured": "Production",
-  "sampleFor05": 268.3504500752991
+  "splitHalf": 0.20487276918676167,
+  "splitN": 304,
+  "yearToYear": 0.17650845174051275,
+  "yearN": 157,
+  "measured": "Luck",
+  "sampleFor05": 297.8472156496644
  },
  {
   "metric": "explosive_rate",
   "band": "Luck",
-  "splitHalf": 0.2340576523520337,
-  "splitN": 301,
-  "yearToYear": 0.3245261049756674,
-  "yearN": 160,
+  "splitHalf": 0.24131668833657458,
+  "splitN": 304,
+  "yearToYear": 0.2642412004765067,
+  "yearN": 157,
   "measured": "Production",
-  "sampleFor05": 252.58760427906049
+  "sampleFor05": 241.2761141135161
  },
  {
   "metric": "bounce_rate",
   "band": "Skill",
-  "splitHalf": 0.4344235193682872,
-  "splitN": 301,
-  "yearToYear": 0.5824522754494946,
-  "yearN": 160,
+  "splitHalf": 0.3003754844796453,
+  "splitN": 304,
+  "yearToYear": 0.4187850119809031,
+  "yearN": 157,
   "measured": "Skill",
-  "sampleFor05": 100.48860292693668
+  "sampleFor05": 178.7482053215309
  },
  {
   "metric": "light_ypc",
   "band": "Production",
-  "splitHalf": 0.34326154014232463,
-  "splitN": 373,
-  "yearToYear": 0.37879995324304605,
-  "yearN": 198,
+  "splitHalf": 0.27871031278186015,
+  "splitN": 367,
+  "yearToYear": 0.2524585366748606,
+  "yearN": 204,
   "measured": "Production",
-  "sampleFor05": 105.76369169541925
+  "sampleFor05": 144.19209650191456
  },
  {
   "metric": "heavy_ypc",
@@ -242,399 +242,399 @@
  {
   "metric": "rush_epa",
   "band": "Production",
-  "splitHalf": 0.3751107874146765,
-  "splitN": 301,
-  "yearToYear": 0.37095828503124323,
-  "yearN": 160,
-  "measured": "Production",
-  "sampleFor05": 128.58261997649544
+  "splitHalf": 0.3414943158377907,
+  "splitN": 304,
+  "yearToYear": 0.4179682238487514,
+  "yearN": 157,
+  "measured": "Skill",
+  "sampleFor05": 147.98483207906793
  },
  {
   "metric": "target_share",
   "band": "Skill",
-  "splitHalf": 0.5824202607682083,
-  "splitN": 1231,
-  "yearToYear": 0.47443320800538846,
-  "yearN": 704,
+  "splitHalf": 0.6332658633576939,
+  "splitN": 1229,
+  "yearToYear": 0.5839257320769212,
+  "yearN": 714,
   "measured": "Skill",
-  "sampleFor05": 116.29847553628194
+  "sampleFor05": 93.12687657614623
  },
  {
   "metric": "yprr",
   "band": "Skill",
-  "splitHalf": 0.6555387850731779,
-  "splitN": 1338,
-  "yearToYear": 0.647514460484014,
-  "yearN": 801,
+  "splitHalf": 0.7043890416533463,
+  "splitN": 1329,
+  "yearToYear": 0.680400699601743,
+  "yearN": 790,
   "measured": "Skill",
-  "sampleFor05": 82.94358871442162
+  "sampleFor05": 65.85914040983079
  },
  {
   "metric": "sep_catch",
   "band": "Skill",
-  "splitHalf": 0.6722676816042467,
-  "splitN": 984,
-  "yearToYear": 0.7874559999259144,
-  "yearN": 607,
+  "splitHalf": 0.7085741492590854,
+  "splitN": 979,
+  "yearToYear": 0.748951752782869,
+  "yearN": 612,
   "measured": "Skill",
-  "sampleFor05": 12.293342032369878
+  "sampleFor05": 10.399122434819636
  },
  {
   "metric": "radot",
   "band": "Skill",
-  "splitHalf": 0.8815913314142605,
-  "splitN": 1139,
-  "yearToYear": 0.9237236221424685,
-  "yearN": 683,
+  "splitHalf": 0.8814577909463237,
+  "splitN": 1138,
+  "yearToYear": 0.9186184543245233,
+  "yearN": 680,
   "measured": "Skill",
-  "sampleFor05": 4.613555111081102
+  "sampleFor05": 4.624935375595276
  },
  {
   "metric": "yacoe",
   "band": "Production",
-  "splitHalf": 0.18586697870560365,
-  "splitN": 984,
-  "yearToYear": 0.24511542001280995,
-  "yearN": 607,
-  "measured": "Production",
-  "sampleFor05": 110.45517269698352
+  "splitHalf": 0.24221754075819224,
+  "splitN": 979,
+  "yearToYear": 0.16598521015229956,
+  "yearN": 612,
+  "measured": "Luck",
+  "sampleFor05": 79.10298648386308
  },
  {
   "metric": "contested_rate",
   "band": "Luck",
-  "splitHalf": 0.08859423511523261,
-  "splitN": 898,
-  "yearToYear": 0.146457584990939,
-  "yearN": 564,
-  "measured": "Luck",
-  "sampleFor05": 134.42949307443243
+  "splitHalf": 0.1101078470993395,
+  "splitN": 896,
+  "yearToYear": 0.21928344147956236,
+  "yearN": 561,
+  "measured": "Production",
+  "sampleFor05": 106.73929045116442
  },
  {
   "metric": "drop_rate",
   "band": "Luck",
-  "splitHalf": 0.07816890087302134,
-  "splitN": 912,
-  "yearToYear": 0.035695924564512885,
-  "yearN": 540,
+  "splitHalf": 0.13051048558472902,
+  "splitN": 909,
+  "yearToYear": 0.1921241750359517,
+  "yearN": 546,
   "measured": "Luck",
-  "sampleFor05": 320.2162056371082
+  "sampleFor05": 181.17352835924123
  },
  {
   "metric": "pbwr",
   "band": "Skill",
-  "splitHalf": 0.9175282289055589,
-  "splitN": 726,
-  "yearToYear": 0.7179851659833932,
-  "yearN": 484,
+  "splitHalf": 0.9187283461707426,
+  "splitN": 737,
+  "yearToYear": 0.7001833573027485,
+  "yearN": 489,
   "measured": "Skill",
-  "sampleFor05": 10.982774168089545
+  "sampleFor05": 10.809469493600853
  },
  {
   "metric": "beat_rate",
   "band": "Production",
-  "splitHalf": 0.8445804440377509,
-  "splitN": 726,
-  "yearToYear": 0.6641597554456717,
-  "yearN": 484,
+  "splitHalf": 0.8438893032794401,
+  "splitN": 737,
+  "yearToYear": 0.6709163326934807,
+  "yearN": 489,
   "measured": "Skill",
-  "sampleFor05": 22.484892195447358
+  "sampleFor05": 22.604743264934832
  },
  {
   "metric": "sacks_allowed",
   "band": "Production",
-  "splitHalf": 0.513865027679775,
-  "splitN": 726,
-  "yearToYear": 0.34225745552663295,
-  "yearN": 484,
+  "splitHalf": 0.38705400670315465,
+  "splitN": 737,
+  "yearToYear": 0.31253025120419964,
+  "yearN": 489,
   "measured": "Production",
-  "sampleFor05": 115.59364819523867
+  "sampleFor05": 193.5098346566984
  },
  {
   "metric": "stuff_behind",
   "band": "Production",
-  "splitHalf": 0.2942148482101401,
-  "splitN": 877,
-  "yearToYear": 0.2746851351433042,
-  "yearN": 621,
-  "measured": "Production",
-  "sampleFor05": 368.31374004692515
+  "splitHalf": 0.37427458112722983,
+  "splitN": 882,
+  "yearToYear": 0.14395068630406002,
+  "yearN": 615,
+  "measured": "Luck",
+  "sampleFor05": 257.2929729918218
  },
  {
   "metric": "prwr",
   "band": "Skill",
-  "splitHalf": 0.8663894672116276,
-  "splitN": 638,
-  "yearToYear": 0.9366618471791321,
-  "yearN": 379,
+  "splitHalf": 0.870224911513216,
+  "splitN": 635,
+  "yearToYear": 0.9143528035327614,
+  "yearN": 388,
   "measured": "Skill",
-  "sampleFor05": 17.20371048160849
+  "sampleFor05": 16.839276322467576
  },
  {
   "metric": "pressure_rate",
   "band": "Skill",
-  "splitHalf": 0.6016653229653962,
-  "splitN": 638,
-  "yearToYear": 0.5841573282358097,
-  "yearN": 379,
+  "splitHalf": 0.5681274275265222,
+  "splitN": 635,
+  "yearToYear": 0.581137039597723,
+  "yearN": 388,
   "measured": "Skill",
-  "sampleFor05": 73.85633068429702
+  "sampleFor05": 85.83679009984726
  },
  {
   "metric": "sacks_per_pressure_d",
   "band": "Luck",
-  "splitHalf": 0.5788439888035474,
-  "splitN": 255,
-  "yearToYear": 0.7187900397746545,
-  "yearN": 199,
+  "splitHalf": 0.5935624503733814,
+  "splitN": 259,
+  "yearToYear": 0.6119810176742362,
+  "yearN": 206,
   "measured": "Skill",
-  "sampleFor05": 9.160390127801707
+  "sampleFor05": 8.585721580956875
  },
  {
   "metric": "run_stop_rate",
   "band": "Production",
-  "splitHalf": 0.6563738046689537,
-  "splitN": 2315,
-  "yearToYear": 0.7197705794006732,
-  "yearN": 1494,
+  "splitHalf": 0.6546120536500541,
+  "splitN": 2291,
+  "yearToYear": 0.701383156291071,
+  "yearN": 1498,
   "measured": "Skill",
-  "sampleFor05": 165.08890764166088
+  "sampleFor05": 168.421151677834
  },
  {
   "metric": "missed_tackle_rate",
   "band": "Production",
-  "splitHalf": 0.5202678969981404,
-  "splitN": 1607,
-  "yearToYear": 0.6956710894622163,
-  "yearN": 1053,
+  "splitHalf": 0.5012391909368968,
+  "splitN": 1669,
+  "yearToYear": 0.6680870460291309,
+  "yearN": 1109,
   "measured": "Skill",
-  "sampleFor05": 22.513374838043667
+  "sampleFor05": 24.17823868616154
  },
  {
   "metric": "tgt_per_cov",
   "band": "Production",
-  "splitHalf": 0.8027617391869172,
-  "splitN": 1867,
-  "yearToYear": 0.6505960968644692,
-  "yearN": 1264,
+  "splitHalf": 0.7922967665690802,
+  "splitN": 1912,
+  "yearToYear": 0.6793343276212133,
+  "yearN": 1287,
   "measured": "Skill",
-  "sampleFor05": 53.47724460624645
+  "sampleFor05": 57.940444900562326
  },
  {
   "metric": "yds_per_cov",
   "band": "Production",
-  "splitHalf": 0.5427802736332875,
-  "splitN": 1867,
-  "yearToYear": 0.4478519661817287,
-  "yearN": 1264,
+  "splitHalf": 0.5321181273482722,
+  "splitN": 1912,
+  "yearToYear": 0.47527857591879613,
+  "yearN": 1287,
   "measured": "Skill",
-  "sampleFor05": 183.3434616561828
+  "sampleFor05": 194.3366075321945
  },
  {
   "metric": "sep_allowed",
   "band": "Production",
-  "splitHalf": 0.46508127365196955,
-  "splitN": 1493,
-  "yearToYear": 0.4669239478487363,
-  "yearN": 1028,
+  "splitHalf": 0.4760500380172866,
+  "splitN": 1567,
+  "yearToYear": 0.5447132463150942,
+  "yearN": 1082,
   "measured": "Skill",
-  "sampleFor05": 28.55336433519382
+  "sampleFor05": 27.67527788245484
  },
  {
   "metric": "rating_allowed",
   "band": "Luck",
-  "splitHalf": 0.06887057566509379,
-  "splitN": 1345,
-  "yearToYear": 0.16421873045312219,
-  "yearN": 855,
+  "splitHalf": 0.07907899207181361,
+  "splitN": 1400,
+  "yearToYear": 0.14173133630332904,
+  "yearN": 909,
   "measured": "Luck",
-  "sampleFor05": 356.9880214042054
+  "sampleFor05": 312.80453285048753
  },
  {
   "metric": "fg_poe",
   "band": "Production",
-  "splitHalf": 0.24688624605056733,
-  "splitN": 126,
-  "yearToYear": 0.38495450462639125,
-  "yearN": 80,
-  "measured": "Production",
-  "sampleFor05": 39.910033217566394
+  "splitHalf": 0.14364466044918217,
+  "splitN": 103,
+  "yearToYear": 0.17530524178609241,
+  "yearN": 65,
+  "measured": "Luck",
+  "sampleFor05": 75.50424716201422
  },
  {
   "metric": "net_punt",
   "band": "Production",
-  "splitHalf": 0.23531325636877662,
-  "splitN": 173,
-  "yearToYear": 0.20875278042037798,
-  "yearN": 126,
+  "splitHalf": 0.3912610904496883,
+  "splitN": 167,
+  "yearToYear": 0.3400882540123508,
+  "yearN": 111,
   "measured": "Production",
-  "sampleFor05": 99.84703825118183
+  "sampleFor05": 49.2324934861235
  },
  {
   "metric": "in20_rate",
   "band": "Production",
-  "splitHalf": 0.06501394764788977,
-  "splitN": 173,
-  "yearToYear": 0.12156461927648413,
-  "yearN": 126,
-  "measured": "Luck",
-  "sampleFor05": 441.8721341900422
+  "splitHalf": 0.23757937224682574,
+  "splitN": 167,
+  "yearToYear": 0.26352509587848666,
+  "yearN": 111,
+  "measured": "Production",
+  "sampleFor05": 101.54845926898739
  },
  {
   "metric": "war",
   "band": "Production",
-  "splitHalf": 0.6106144841939228,
-  "splitN": 3294,
-  "yearToYear": 0.6732946512409125,
-  "yearN": 2071,
+  "splitHalf": 0.5163168366287052,
+  "splitN": 3378,
+  "yearToYear": 0.581384238636712,
+  "yearN": 2140,
   "measured": "Skill",
-  "sampleFor05": 249.46091139972575
+  "sampleFor05": 367.7623007321097
  },
  {
   "metric": "adj_off",
   "band": "Production",
-  "splitHalf": 0.6460717665465534,
+  "splitHalf": 0.5817670341072094,
   "splitN": 256,
-  "yearToYear": 0.4605827641901247,
+  "yearToYear": 0.2839441167867397,
   "yearN": 224,
-  "measured": "Skill",
-  "sampleFor05": 271.96158820660906
+  "measured": "Production",
+  "sampleFor05": 356.8010106734145
  },
  {
   "metric": "adj_def",
   "band": "Production",
-  "splitHalf": 0.3647558810429883,
+  "splitHalf": 0.3599022864396925,
   "splitN": 256,
-  "yearToYear": 0.43559366097382657,
+  "yearToYear": 0.39105083415462066,
   "yearN": 224,
-  "measured": "Skill",
-  "sampleFor05": 864.59251858753
+  "measured": "Production",
+  "sampleFor05": 882.7111097152781
  },
  {
   "metric": "pass_epa",
   "band": "Production",
-  "splitHalf": 0.6506977235748356,
+  "splitHalf": 0.5526176784854526,
   "splitN": 256,
-  "yearToYear": 0.42042568764399785,
+  "yearToYear": 0.2811379719757798,
   "yearN": 224,
-  "measured": "Skill",
-  "sampleFor05": 170.64641954743095
+  "measured": "Production",
+  "sampleFor05": 257.409840680368
  },
  {
   "metric": "run_epa",
   "band": "Production",
-  "splitHalf": 0.4324896939421613,
+  "splitHalf": 0.42229903645180283,
   "splitN": 256,
-  "yearToYear": 0.3244743628997741,
+  "yearToYear": 0.2535162390814139,
   "yearN": 224,
   "measured": "Production",
-  "sampleFor05": 234.3034842394917
+  "sampleFor05": 243.988541903114
  },
  {
   "metric": "def_pass_epa",
   "band": "Production",
-  "splitHalf": 0.23718273597037604,
+  "splitHalf": 0.19781413169301126,
   "splitN": 256,
-  "yearToYear": 0.33829538143650095,
+  "yearToYear": 0.3020038651261499,
   "yearN": 224,
   "measured": "Production",
-  "sampleFor05": 1022.3803429604816
+  "sampleFor05": 1289.4033494164105
  },
  {
   "metric": "def_run_epa",
   "band": "Production",
-  "splitHalf": 0.3325579614319321,
+  "splitHalf": 0.43367523873965247,
   "splitN": 256,
-  "yearToYear": 0.3609425516285789,
+  "yearToYear": 0.4053014348928034,
   "yearN": 224,
-  "measured": "Production",
-  "sampleFor05": 358.3661365471195
+  "measured": "Skill",
+  "sampleFor05": 232.9095812637773
  },
  {
   "metric": "st_epa",
   "band": "Production",
-  "splitHalf": 0.2626889247692683,
+  "splitHalf": 0.20524292091109436,
   "splitN": 256,
-  "yearToYear": 0.25984013226863556,
+  "yearToYear": 0.08876072470366958,
   "yearN": 224,
-  "measured": "Production",
-  "sampleFor05": 23.419104133758008
+  "measured": "Luck",
+  "sampleFor05": 32.3092964629973
  },
  {
   "metric": "success_d1",
   "band": "Production",
-  "splitHalf": 0.43488597414405816,
+  "splitHalf": 0.2692768824068301,
   "splitN": 256,
-  "yearToYear": 0.3365311218573521,
+  "yearToYear": 0.15823911248465566,
   "yearN": 224,
-  "measured": "Production",
-  "sampleFor05": 294.25765264856153
+  "measured": "Luck",
+  "sampleFor05": 615.5267618324893
  },
  {
   "metric": "success_d3",
   "band": "Production",
-  "splitHalf": 0.43547832750828436,
+  "splitHalf": 0.26481383942182624,
   "splitN": 256,
-  "yearToYear": 0.22140854649452327,
+  "yearToYear": 0.10997722217057398,
   "yearN": 224,
-  "measured": "Production",
-  "sampleFor05": 127.31587721737132
+  "measured": "Luck",
+  "sampleFor05": 271.44230180377224
  },
  {
   "metric": "rz_td",
   "band": "Luck",
-  "splitHalf": 0.07106206579014647,
+  "splitHalf": 0.09773345324035436,
   "splitN": 256,
-  "yearToYear": 0.06931505273491669,
+  "yearToYear": 0.14664988357512784,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 339.2390542526284
+  "sampleFor05": 239.16419559542132
  },
  {
   "metric": "early_pass_rate",
   "band": "Skill",
-  "splitHalf": 0.35748250870017073,
+  "splitHalf": 0.32504122064885826,
   "splitN": 256,
-  "yearToYear": 0.28609801819206176,
+  "yearToYear": 0.31980835428829496,
   "yearN": 224,
   "measured": "Production",
-  "sampleFor05": 697.5117163828879
+  "sampleFor05": 806.5099556203436
  },
  {
   "metric": "pace",
   "band": "Skill",
-  "splitHalf": 0.14975286316073957,
+  "splitHalf": 0.14757144325862737,
   "splitN": 256,
-  "yearToYear": 0.20911123536377885,
+  "yearToYear": 0.023633398955750087,
   "yearN": 224,
-  "measured": "Production",
-  "sampleFor05": 47.37304782204969
+  "measured": "Luck",
+  "sampleFor05": 48.196660636067996
  },
  {
   "metric": "blitz_rate",
   "band": "Skill",
-  "splitHalf": 0.6832609476860049,
+  "splitHalf": 0.6325188876427501,
   "splitN": 256,
-  "yearToYear": 0.6458475447398292,
+  "yearToYear": 0.6222504147371746,
   "yearN": 224,
   "measured": "Skill",
-  "sampleFor05": 147.36354684405802
+  "sampleFor05": 184.72795602603486
  },
  {
   "metric": "box_avg",
   "band": "Skill",
-  "splitHalf": 0.3741812151899269,
+  "splitHalf": 0.5021801984731101,
   "splitN": 256,
-  "yearToYear": 0.3497389238146033,
+  "yearToYear": 0.2658156377091706,
   "yearN": 224,
   "measured": "Production",
-  "sampleFor05": 830.3089836779301
+  "sampleFor05": 492.00498805180257
  },
  {
   "metric": "pers_11",
   "band": "Skill",
-  "splitHalf": -0.18860948135185546,
+  "splitHalf": -0.07819495134184802,
   "splitN": 256,
-  "yearToYear": 0.046832401228031846,
+  "yearToYear": -0.014033363822158553,
   "yearN": 224,
   "measured": "Luck",
   "sampleFor05": -1.0
@@ -642,81 +642,81 @@
  {
   "metric": "pers_12",
   "band": "Skill",
-  "splitHalf": 0.03744808637335649,
+  "splitHalf": 0.007257615840461356,
   "splitN": 256,
-  "yearToYear": -0.07734925657090956,
+  "yearToYear": -0.1066671550565778,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 12760.498915160664
+  "sampleFor05": -1.0
  },
  {
   "metric": "play_action_rate",
   "band": "Skill",
-  "splitHalf": 0.03642329256390065,
+  "splitHalf": 0.0636374908388606,
   "splitN": 256,
-  "yearToYear": 0.11111596689712813,
+  "yearToYear": 0.10377562657638814,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 8409.731746221452
+  "sampleFor05": 4678.450839200831
  },
  {
   "metric": "exp_wins",
   "band": "Production",
-  "splitHalf": 0.6289988595092166,
+  "splitHalf": 0.5831314048179442,
   "splitN": 256,
-  "yearToYear": 0.44327678041293156,
+  "yearToYear": 0.3255561965080598,
   "yearN": 224,
-  "measured": "Skill",
-  "sampleFor05": 4.921377390708314
+  "measured": "Production",
+  "sampleFor05": 5.964774512763893
  },
  {
   "metric": "one_score",
   "band": "Luck",
-  "splitHalf": 0.0849025262875977,
-  "splitN": 251,
-  "yearToYear": 0.09879195419644606,
+  "splitHalf": 0.11365750187138464,
+  "splitN": 252,
+  "yearToYear": -0.0017092438822291856,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 90.00451589171438
+  "sampleFor05": 65.07919898839238
  },
  {
   "metric": "luck",
   "band": "Luck",
-  "splitHalf": 0.0865189502351642,
+  "splitHalf": 0.031001366310107945,
   "splitN": 256,
-  "yearToYear": 0.027025346341973292,
+  "yearToYear": 0.04518122020885891,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 88.09466005145275
+  "sampleFor05": 260.7976135301465
  },
  {
   "metric": "fourth_go_rate",
   "band": "Skill",
-  "splitHalf": 0.1734966977142005,
+  "splitHalf": 0.13571272406612453,
   "splitN": 256,
-  "yearToYear": 0.18589115778973023,
+  "yearToYear": 0.2383827075937359,
   "yearN": 224,
-  "measured": "Luck",
-  "sampleFor05": 270.76425612380166
+  "measured": "Production",
+  "sampleFor05": 360.89028999064067
  },
  {
   "metric": "fourth_agree",
   "band": "Skill",
-  "splitHalf": 0.16060041100708816,
+  "splitHalf": 0.09555511569497949,
   "splitN": 256,
-  "yearToYear": 0.11991485756448972,
+  "yearToYear": 0.08451781600098636,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 297.07085885193277
+  "sampleFor05": 536.3716433926847
  },
  {
   "metric": "decision_wp",
   "band": "Skill",
-  "splitHalf": 0.12775904684182787,
+  "splitHalf": 0.11162375924374618,
   "splitN": 256,
-  "yearToYear": 0.03507364080480945,
+  "yearToYear": -0.022570400988615475,
   "yearN": 224,
   "measured": "Luck",
-  "sampleFor05": 542.4851075637432
+  "sampleFor05": 629.4341226168267
  }
 ]

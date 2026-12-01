@@ -18,6 +18,8 @@
 #include "footballmgmt/booth_feed.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/practice.h"
 #include "footballmgmt/sim_team.h"
 #include "footballmgmt/tendencies.h"
 
@@ -95,6 +97,13 @@ int call_game(Franchise& f, int weeks, const std::string& out)
             break;
         }
     if (!g) return 1;
+    // Game day's own steps for the two teams (the week's injury report, practice, the readiness roll), as the day would run
+    // them before kickoff: the booth reads this week's report.
+    for (const std::string& team : {g->home, g->away}) {
+        health_week(w, team, weeks + 1);
+        practice_week(w, team, weeks + 1);
+        health_game_day(w, team, weeks + 1);
+    }
     const GameRequest req{g->id, season, weeks + 1, g->home, g->away, g->neutral, false, false, w.seed ^ Rng::hash("booth/" + g->id)};
     const SimMatch m = prepare_sim_match(w, req, false);
     const fcall::RuleSet rules = fcall::load_rules();

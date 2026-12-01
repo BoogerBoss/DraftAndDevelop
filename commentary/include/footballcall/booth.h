@@ -9,6 +9,7 @@
 #include <array>
 #include <functional>
 #include <map>
+#include <tuple>
 #include <optional>
 #include <set>
 #include <string>
@@ -54,6 +55,29 @@ struct BoothInfo {
     };
     std::array<Story, 2> season;
     Story matchup;
+    // Who's missing (#110 group 2, the week's public injury report): each team's notable players not playing today,
+    // most notable first. Facts: out_rank (2 a team leader or a Pro Bowler, 1 a regular starter), out_group (1 QB, 2 RB,
+    // 3 WR, 4 TE, 5 OL, 6 DL, 7 LB, 8 CB, 9 S, 10 K/P), out_leader, out_pro_bowl, out_timeline (0 none given, 1 week to
+    // week, 2 out some weeks, 3 season-ending). Tokens: out_name, out_last, out_pos ("receiver"), out_role ("their
+    // leading receiver"), out_injury ("hamstring"), out_timeline_words ("for the season").
+    std::array<std::vector<Story>, 2> missing;
+    // Each team's season facts also carry (#110 groups 3-5, when management has them): the league's ranks from the
+    // box scores (3+ games): rank_scoring, rank_scoring_def, rank_rush, rank_rush_def, rank_pass, rank_pass_def,
+    // rank_sacks, rank_takeaways (1 the best), team_count, with ppg, papg, rush_pg, rush_def_pg, pass_pg, pass_def_pg,
+    // sacks, takeaways and tokens <stat>_words ("about a hundred and forty yards a game") and <rank>_nth ("third");
+    // power_rank / power_prev (the media's power rankings, token power_nth); the head coach (token coach, coach_last;
+    // facts coach_new (in his first full season), coach_side (1 offence, 2 defence)); off_bye (no game last week);
+    // the race (regular season): div_clinched, berth_clinched, div_out (can't win the division), clinch_div_if_win,
+    // clinch_berth_if_win, elim_div_if_loss (each certain whatever else happens; ties left out).
+    // The place (#110 group 5): facts roof (1 open, 2 dome, 3 retractable, 4 canopy), surface (1 grass, 2 turf, 3
+    // hybrid), capacity, sellout (the home games so far were full), altitude (m), high_altitude, neutral, travel_km
+    // (the visitors' trip), tz_diff (time zones crossed), transatlantic; tokens stadium, surface_words.
+    Story place;
+    // Scores from elsewhere (#110 group 4): the day's other games that have finished, read at the quarter breaks
+    // (thread-safe; empty when nothing is known). Facts: rival_side (0 the home team's division, 1 the visitors',
+    // -1 neither), rival_lost (that division team lost), margin, tie, same_conf; tokens game_id, winner, loser,
+    // final_score, rival_team (our team it matters to).
+    std::function<std::vector<Story>()> elsewhere;
 };
 
 // Made-up names for games with no roster behind them (tuning, the 3D game before management feeds it): each
@@ -133,7 +157,7 @@ private:
     // the points scored off the other side's, accepted flags against it, yards, time of possession, field goals.
     struct TeamGame {
         int third_att = 0, third_conv = 0, red_trips = 0, red_td = 0, red_fg = 0, giveaways = 0, pts_off_to = 0, flags = 0;
-        int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0;
+        int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0, sacks = 0; // sacks: made by its defence
         double top = 0; // seconds
     };
     struct Angle {
@@ -150,7 +174,28 @@ private:
     void update_angles(const fsim::PlayRecord& rec, const After& after, const Facts& f);
     // Stories (#110 C3 stories): the matchup before kickoff, a quarterback's season before his first snap, a team's season,
     // its last game and the last meeting at quiet drive starts, what's at stake late.
-    enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7 };
+    enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7, kMissing = 8,
+                     kRanks = 9, kFinal = 10, kCoach = 11, kPlace = 12, kTravel = 13, kKey = 14 };
+    // #110 groups 3-5: the league's ranks and the coach at drive starts, the place and the trip before kickoff, the
+    // analyst's key to the game (told before kickoff, checked at the half and after the third), the final word on the
+    // standings, the day's other scores at the breaks, milestones and ties to the other side.
+    std::array<bool, 2> ranks_told_{}, coach_told_{};
+    int key_kind_ = 0, key_team_ = -1; // the key: 1 run the ball, 2 stop the run, 3 get after the quarterback, 4 take it away
+    std::set<std::string> elsewhere_told_;
+    std::map<std::tuple<int, int, int>, int> ms_prev_; // (team, person, milestone stat) -> the total last seen
+    std::set<std::pair<int, int>> ties_said_;
+    std::set<std::string> ties_names_; // the players a tie has been told about (one story per pair)
+    struct Milestone {
+        int team, person, kind;
+        std::string words;
+    };
+    std::vector<Milestone> milestones_; // reached on a play, told before the next snap
+    void choose_key();
+    void key_check(int quarter);
+    void elsewhere(int quarter);
+    void final_stories(int quarter);
+    std::array<int, 2> missing_told_{}; // how many of each team's missing players the booth has told
+    int missing_pick_ = 0;              // the one story(kMissing) tells
     void before_snap(const fsim::PlayRecord& rec);
     bool drive_story(const fsim::PlayRecord& rec, double at);
     bool story(int kind, int team, const fsim::PlayRecord* rec, double at, int quarter, double clock);
@@ -167,6 +212,7 @@ private:
     bool meeting_told_ = false, stakes_told_ = false;
     int story_drive_team_ = -1; // the offense whose drive start the stories last looked at
     std::set<std::pair<int, int>> form_said_; // players whose season form the booth has told this game
+    std::set<std::pair<int, int>> roster_said_; // players whose roster first (debut, new team, playing hurt ...) was looked at
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);

@@ -449,7 +449,8 @@ records a little. Refitted after the merge (sim 3916f87, 801 games, 132,894 play
 win, extra point 97.0 %, two-point try 59.5 %. The fit now keeps expected points from ever falling toward their goal
 line (a weighted monotone fit of each down-and-distance row): the first refit had a 0.07-point dip near your own goal
 line from a thin bin. The fit's own league values players with the models already in data/, so each refit plays
-slightly different games.
+slightly different games. Refitted again after merging main at fcffe8e (sim c253db3, the new tackling: 801 games, 133,561 plays): EP 0.96 /
+4.68, 35.3 points a win, extra point 97.1 %, two-point try 63.0 %.
 
 **Where it lives.** The management library stays free of the sim:
 - `analytics_ingest.cpp` (in `footballmgmt_play`, beside the bridge) turns each game's play records into plain counts;

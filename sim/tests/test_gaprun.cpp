@@ -112,7 +112,7 @@ TEST_CASE("gap runs gain yards and are stuffed more often than zone (11 10.1)")
         const int k = run_index(name);
         double yards = 0;
         int stuffs = 0;
-        const int n = 300;
+        const int n = 900; // (300 left the stuff rates within a standard error of each other: counter 15.7 vs zone 18.3%)
         for (int i = 0; i < n; ++i) {
             const PassReport r = PassPlay(run_setup(k, Coverage(i % kCoverageCount), 5000 + std::uint64_t(i))).run();
             yards += r.yards;
