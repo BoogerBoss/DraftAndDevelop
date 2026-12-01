@@ -7,6 +7,8 @@
 #include "FootballPlayerVisual.h"
 #include "footballsim/contact.h"
 #include "footballsim/world.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 
 // Shows the ball carrier's current move (juke, spin, stiff-arm, truck, dive) on his visual as a
 // procedural cue, until real animations exist. The sim decides the move and its timing; this only
@@ -206,6 +208,14 @@ inline bool StartPair(AFootballPlayerVisual* VVis, AFootballPlayerVisual* AVis, 
 
 // The facts for picking a tackle pair: the victim V brought down by A, with the contact system's stats and move.
 // Whether a row's line-up (the recording's attacker from the victim) can be reached from where the two are drawn now.
+// (Review logs) where an actor is on screen, in viewport pixels.
+inline FVector2D ScreenOf(const AActor* A)
+{
+	FVector2D P(-1.0, -1.0);
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(A, 0)) PC->ProjectWorldLocationToScreen(A->GetActorLocation(), P);
+	return P;
+}
+
 inline TFunction<bool(const FVector&, float)> LinesUpFn(const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis, float VictimYaw)
 {
 	return [VVis, AVis, VictimYaw](const FVector& Offset, float OffsetYaw) {
@@ -336,6 +346,8 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 	}
 	const FFootballContactPair* Row = FFootballPairPicker::Get().Pick(F, Off, OffYaw, true, LinesUp);
 	if (!Row) return;
+	UE_LOG(LogTemp, Log, TEXT("Football tackle facts at %llu: result %d dir %d (pile %d hits %d wraps %d arms %d) -> %s screen %.0f %.0f"), uint64(GFrameCounter), int32(F.Result), int32(F.Direction),
+		   Fc->Stats.pile, Fc->Stats.big_hits, Fc->Stats.wraps, Fc->Stats.arm_tackles, *Row->Victim->GetName(), ScreenOf(VVis).X, ScreenOf(VVis).Y);
 	// The lead: at pace 1 if the fall allows (GripLead at most, a little at least), then the pace that lands the fall.
 	const float Lead = FMath::Clamp(Left - PairTuning::FallAfter, 0.05f, FMath::Min(PairTuning::GripLead, Row->ContactTime));
 	const float Need = (Lead + PairTuning::FallAfter) / Left;
@@ -434,6 +446,7 @@ inline void Shoves(const fsim::World& W, const TArray<TObjectPtr<AFootballPlayer
 				if (const FFootballContactPair* Row = Picker.Pick(F, Off, OffYaw, true, LinesUp))
 					bStarted = StartPair(Visuals[i], Visuals[By], *Row, Off, OffYaw, false, VictimYaw, 1.2f, 0.3f, 0.f, HitDir);
 			}
+			if (bStarted) UE_LOG(LogTemp, Log, TEXT("Football tackle facts at %llu: late, result %d -> %s screen %.0f %.0f"), uint64(GFrameCounter), int32(F.Result), *Visuals[i]->ActClipName(), ScreenOf(Visuals[i]).X, ScreenOf(Visuals[i]).Y);
 			if (bStarted) Visuals[By]->PairPartnerDown(); // he stays down with him
 			continue;
 		}

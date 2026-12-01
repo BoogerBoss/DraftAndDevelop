@@ -80,6 +80,7 @@ public:
 	bool InEarlyPair() const { return InPair() && Act.Fall > 0.f; }
 	float PairTime() const { return Act.T; }
 	float PairFall() const { return Act.Fall; }
+	FString ActClipName() const { return Act.Clip ? Act.Clip->GetName() : FString(); } // (review logs)
 	void SetPairPartnerClip(UAnimSequence* Clip) { if (InPair()) Act.Partner = Clip; } // the attacker: travel with the victim's half
 	void PairPartnerDown() { if (InPair()) Act.bPartnerDown = true; } // the attacker: the man he tackled is down
 	// The hit's direction (world, flat) and the recording's (clip-space yaw of the tackler's run in): the clip's push

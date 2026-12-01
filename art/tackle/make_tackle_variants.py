@@ -69,10 +69,22 @@ def upd(): bpy.context.view_layer.update()
 # Loading a pair and sampling it
 
 SOURCE = {}
+MODES = {}  # each half's rotation modes as imported (use_source)
 
 
 def use_source(arms):
-    for h, a in arms.items(): a.animation_data.action = SOURCE[h]
+    """Back to the source clip, with the rotation modes it was imported with (write_action switches the rig and its
+    bones to quaternions; left so, the source's Euler keys would be ignored and every later variant lose the rig's
+    turn - the man hit facing the tackler's way), and every bone back at rest first: the source doesn't key the added
+    "root" bone, so the last variant's root pose would stay on it and be counted twice (each later variant's body left
+    at the clip's start, the two men never meeting)."""
+    for h, a in arms.items():
+        for pb in a.pose.bones:
+            pb.location, pb.rotation_quaternion, pb.scale = (0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+            pb.rotation_euler = (0.0, 0.0, 0.0)
+        a.animation_data.action = SOURCE[h]
+        a.rotation_mode = MODES[h][0]
+        for pb in a.pose.bones: pb.rotation_mode = MODES[h][1].get(pb.name, pb.rotation_mode)
 
 
 def add_root_bone(arm):
@@ -101,6 +113,7 @@ def load_pair(d):
         arms[half] = arm
         SOURCE[half] = arm.animation_data.action  # every variant samples this, not what the last one wrote
         add_root_bone(arm)
+        MODES[half] = (arm.rotation_mode, {pb.name: pb.rotation_mode for pb in arm.pose.bones})
     sc = bpy.context.scene
     sc.render.fps = FPS
     return arms

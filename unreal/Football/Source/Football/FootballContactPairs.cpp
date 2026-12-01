@@ -118,12 +118,23 @@ int32 FFootballPairPicker::Score(const FFootballContactPair& Row, const FFootbal
 const FFootballContactPair* FFootballPairPicker::Pick(const FFootballPairFacts& Facts, FVector& Offset, float& OffsetYaw, bool bCommit,
 													   TFunction<bool(const FVector&, float)> Fits)
 {
+	// (Review) -FootballPairOnly=<text>: tackles play only the rows whose victim clip's name holds the text (e.g. BigHit,
+	// _Mirror_, relaxed for the originals), to film each version on its own.
+	static const FString Only = [] { FString O; FParse::Value(FCommandLine::Get(), TEXT("FootballPairOnly="), O); return O; }();
 	int32 Best = -1;
 	TArray<const FFootballContactPair*, TInlineAllocator<16>> Tied;
 	for (int32 i = 0; i < Rows.Num(); ++i)
 	{
 		const FFootballContactPair* R = Rows[i];
-		const int32 S = Score(*R, Facts);
+		if (!Only.IsEmpty() && IsTackleKind(R->Kind) && !R->Victim->GetName().Contains(Only)) continue;
+		int32 S = Score(*R, Facts);
+		if (!Only.IsEmpty() && S < 0 && IsTackleKind(R->Kind) && IsTackleKind(Facts.Kind))
+		{
+			// (forced: whatever the result, so long as the side agrees)
+			FFootballPairFacts Any = Facts;
+			Any.Result = R->Result == EFootballPairResult::Any ? Facts.Result : R->Result;
+			S = Score(*R, Any);
+		}
 		if (S < 0 || S < Best) continue;
 		if (Fits && !Fits(Offsets[i], Yaws[i])) continue;
 		if (S > Best)
