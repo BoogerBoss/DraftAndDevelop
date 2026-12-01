@@ -53,6 +53,8 @@ constexpr Scalar kSideline = Scalar(24.38);   // half of 53 1/3 yards
 constexpr Scalar kHash = yards(Scalar(3.08));   // NFL hashes: 70'9" in from each sideline
 constexpr Scalar kNumbers = yards(Scalar(17.67)); // top of the numbers: 9 yards in from the sideline
 constexpr int kClassifyTicks = 40;              // about 4 steps
+// #98 look-offs: the eye lean (eye_follow).
+constexpr Scalar kEyeLean = Scalar(0.35), kEyeFollowK = Scalar(2.0), kEyeFollowMin = Scalar(0.4), kEyeFollowMax = Scalar(1.7);
 constexpr Scalar kThirdCushion = Scalar(7);     // the deep-third corner's cushion over #1 at the snap (yd)
 constexpr Scalar kThirdDrive = Scalar(12);      // ... he drives on #1's short break at this depth or less (yd)
 constexpr Scalar kZoneGap = Scalar(2.4);        // #89 A: zone coverage's pull on how far over a route he sits
@@ -1131,6 +1133,16 @@ Vec2 PassPlay::lock_target(int i, int lag) const
     return p;
 }
 
+// #98 look-offs (Rob 2026-11-30): a defender reading the QB's eyes moves kEyeLean of the way toward where he looks
+// (at most 4 yd deep, 3 yd underneath), times this: 1 + kEyeFollowK x (0.75 - play recognition), within
+// [kEyeFollowMin, kEyeFollowMax] - x0.52 at 99 (a sharp safety stays home), x1.7 at 40 (a raw one drifts). Was a
+// fixed 0.35 for everyone (= 75 now).
+Scalar PassPlay::eye_follow(int i) const
+{
+    const Scalar pr = unit(setup_.defenders[std::size_t(i)].play_recognition);
+    return clamp(Scalar(1) + kEyeFollowK * (Scalar(0.75) - pr), kEyeFollowMin, kEyeFollowMax);
+}
+
 // Deep players: deeper than the deepest threat in the zone, positioned between threats by rule.
 Vec2 PassPlay::deep_target(int i, int lag) const
 {
@@ -1160,9 +1172,11 @@ Vec2 PassPlay::deep_target(int i, int lag) const
     const Scalar s = r.side;
     // The middle-of-the-field safety reads the quarterback: he leans toward where he's looking
     // (what a look-off exploits).
+    // #98: how far he follows them reads his play recognition (eye_follow: x1 at 75).
+    const Scalar follow = eye_follow(i);
     auto eye_lean = [&](Vec2 tgt) {
         const Vec2 eyes = seen_eyes(lag);
-        if (eyes.x > yards(6)) tgt.y += clamp((eyes.y - tgt.y) * Scalar(0.35), -yards(4), yards(4));
+        if (eyes.x > yards(6)) tgt.y += clamp((eyes.y - tgt.y) * kEyeLean * follow, -yards(4) * follow, yards(4) * follow);
         return tgt;
     };
 
@@ -1352,7 +1366,9 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         target = home + (nearest_pos - home) * Scalar(0.3);
         // Nobody in his area: he plays the quarterback's eyes, drifting toward where he's looking.
         const Vec2 eyes = seen_eyes(lag);
-        if (eyes.x > 0 && abs(eyes.y - home.y) < yards(12)) target.y += clamp((eyes.y - target.y) * Scalar(0.35), -yards(3), yards(3));
+        // (#98: as far as his play recognition lets him - eye_follow.)
+        const Scalar follow = eye_follow(i);
+        if (eyes.x > 0 && abs(eyes.y - home.y) < yards(12)) target.y += clamp((eyes.y - target.y) * kEyeLean * follow, -yards(3) * follow, yards(3) * follow);
     }
     // The plain middle-hole player lives at 10 yards: completions 3-5 yards behind him are the
     // price of Cover 2 (the Tampa Mike's deeper drop is what closes it).

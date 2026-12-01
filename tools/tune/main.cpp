@@ -115,6 +115,8 @@ int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
+int run_pacheck(int reps);                                // impact.cpp (#98)
+int g_pacheck = 0;
 int run_booth(int games, int argc, char** argv); // booth.cpp (#110: the commentary booth)
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
@@ -133,6 +135,7 @@ bool g_line_drill = false;
 int g_targets = 0;
 int g_qbstats = 0, g_te_level = 0, g_qbrealism = 0;
 bool g_uc = false; // --uc: the trace's pass from under centre
+double g_pabite = 1; // --pabite X: the play-action bite x X (PassSetup::pa_bite; #98)
 const char* g_probe = nullptr; const char* g_levels = "60,99";
 int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
 int g_fastcheck = -1;                      // --fastcheck N: N games a mode, full vs fast (section 29)
@@ -233,6 +236,8 @@ int run_passing(int reps, bool eleven)
                 s.protection_menu = g_menu;
                 s.front = g_front;
                 s.personnel = g_personnel;
+                s.under_center = g_uc; // --uc: every pass from under centre (#98)
+                s.pa_bite = Scalar(g_pabite);
                 if (g_hustle >= 0) {
                     for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
                     for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
@@ -607,6 +612,7 @@ int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool 
     s.full_line = eleven || run;
     s.protection = g_protection; // --protection / --personnel apply to the trace too
     s.under_center = g_uc;
+    s.pa_bite = Scalar(g_pabite);
     s.personnel = g_personnel;
     if (g_exchange) s.exotic = Exotic::ZoneExchange;
     if (run) { s.run = play; ai = true; }
@@ -1043,7 +1049,9 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--kicks") && i + 1 < argc) g_kicks = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--targets") && i + 1 < argc) g_targets = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--uc")) g_uc = true;
+        if (!std::strcmp(argv[i], "--pabite") && i + 1 < argc) g_pabite = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--pacheck") && i + 1 < argc) g_pacheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
@@ -1093,6 +1101,7 @@ int main(int argc, char** argv)
     if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
+    if (g_pacheck > 0) return run_pacheck(g_pacheck);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);

@@ -792,6 +792,10 @@ R (zone defender rules: eye rules), numbers T.
     more than 6 yd downfield.
   - **Underneath zone player with nobody to cover:** drifts 35% of the way toward them, at most
     3 yd, when they are within 12 yd of his spot.
+  - **How far he follows them** (#98, Rob 2026-11-30; section 40): both the share and the cap above are
+    multiplied by 1 + 2 x (0.75 - play recognition), kept within x0.4 to x1.7. That is x0.52 at 99 (a sharp
+    safety stays home), x1 at 75 (as before), x1.7 at 40 (a raw one drifts). How fast he sees the eyes is still
+    his lag (anticipation).
 
 ## 12. Defensive call sheet
 
@@ -986,6 +990,11 @@ Routes stay 3 m inside the sidelines and short of the end line.
       recognition) s after the fake ends (0.8 s at 75). Man defenders on a receiver and deep players
       don't bite. Measured: the Cover 3 hooks are a yard shallower at 0.85 s (7.7 yd vs 8.7 on a
       dropback); the bite is worth about 0.6 yards a dropback to PA cross (10.4 vs 9.8 without).
+    - **The alignment** (#98, Rob 2026-11-30; `docs/research/play-action-and-fakes-evidence.md`): under centre
+      the QB turns his back and the mesh looks like the real run, so the bite above is the full bite. From the
+      gun the bite (from his read of run to his read of pass) is **a quarter** as long in 10 and 11 personnel,
+      and **three quarters** with two tight ends or two backs (12, 21, 13, 22: the heavy look sells the run by
+      itself). The rush's read below is the line's sell and isn't changed. Measured (section 40).
     - **His play fake** (#89 F): every read of the fake - the biters' and the rush's below - lasts
       0.4 x (play fake - 0.75) s longer (+0.1 s at 99, -0.14 s at 40); the rush's half that. Until sent
       every QB fakes as a 75. Measured (PA cross and the boot, Cover 1/2/3/4): play fake 40, 9.0 yards
@@ -3684,7 +3693,7 @@ not on its own.
 | 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
-| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. No QB job since #89 B (coverage recognition took his post-snap read) |
+| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17; 11 and 40 (how far he follows the QB's eyes, how long a pump fools him; #98). No QB job since #89 B (coverage recognition took his post-snap read) |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Read in 34 (busts, under 75) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). The Mike and the safeties: read in 35 (alignment, #89 H) |
 | 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
@@ -3695,7 +3704,7 @@ not on its own.
 | 20 | Deep accuracy | Placement 20+ yd | Read in 14 |
 | 21 | Throw on the run | Accuracy with his feet moving, any throw | Read in 14 (the moving throw: placement and velocity) |
 | 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Read in 14 (the pressure factor on placement) |
-| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Read in 14 (how long the play-action bite and the rush's read last). Pump fakes: not built (a design call, #89 F) |
+| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Read in 14 (how long the play-action bite and the rush's read last) and 40 (how long a pump fools its biters, #98) |
 | 24 | Break sack | Shaking a rusher with a hand on him | Read in 14: the slip roll at arm's reach (#89 T2-24) |
 | 25 | Release speed | Time from decision to ball out | Read in 14 (the release) |
 | 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 (the pocket: step up, escape, bailing, lanes; the pressure throwaway). Still slipping a sack until break sack (#89 T2-24) |
@@ -3925,3 +3934,72 @@ acceleration +0.09 yards a carry (t 4.1), his change of direction +0.06 (t 2.7),
 opponent yards an attempt (t 2.0); every receiver's change of direction +0.14 to +0.31 yards an attempt, both ends'
 acceleration +0.13 sacks (unit rows). A back's agility moves his yards by +0.02 (t 0.7): few tackles turn on the
 low-speed step.
+
+## 40. Player intelligence: look-offs, the play-action alignment, pump fakes (#98)
+
+`docs/design/proposals/98-player-intelligence.md` (approved 2026-11-29; the look-off and alignment points
+2026-11-30). One fooling model for every deception. A trick shows a defender a false look for a short time; how long
+he is fooled comes from his reading rating against the trickster's skill. Aggression is when he commits, not how
+much he bites. The first three pieces are built:
+
+- **Look-offs** (section 11): the QB's decisions still set how often he looks off on his drop (20% + 60% x
+  decisions). How far a defender follows his eyes now reads the defender's **play recognition**: x(1 + 2 x (0.75 -
+  play recognition)), within x0.4 to x1.7, on both the share (35% at 75) and the cap (4 yd deep, 3 yd underneath).
+  Measured (`test_player_intelligence.cpp`, Cover 3, the QB's eyes held left vs right on his drop, 40 reps): the post
+  safety's drift between the two at 0.9 s is 4.1 yd at play recognition 40, 2.6 yd at 75, 1.4 yd at 99.
+- **The play-action alignment** (section 14): the full bite under centre; from the gun a quarter of it in 10 and 11
+  personnel, three quarters in heavy personnel (two tight ends or two backs). Measured:
+  - The Cover 3 hooks at 1.0 s on PA cross: 7.6 yd deep under centre, 8.4 from the gun (60 reps).
+  - What the bite is worth, `tune --pacheck 300`: PA cross and the boot against every coverage, 300 reps a cell,
+    the bite as designed and with none on the same seeds (yards a dropback, sacks in; standard error 0.10-0.19):
+
+    | | bite | none | lift |
+    |---|---|---|---|
+    | under centre, 11 personnel | 8.13 | 7.68 | +0.45 |
+    | the gun, 11 personnel | 7.67 | 7.45 | +0.22 |
+    | under centre, 12 personnel | 8.01 | 8.60 | -0.60 |
+    | the gun, 12 personnel | 7.24 | 8.43 | -1.19 |
+
+    Under centre the bite's lift is about 2x the gun's in 11 personnel (a second run at 200 reps: 3.8x). Single cells
+    swing by up to 10 yards between runs: one defender a step off sends the whole play another way.
+  - **Against the research** (`docs/tuning-pacheck.txt`, the same check against the straight dropbacks - every concept
+    without a fake or its own set time - from the same alignment, personnel and coverages): play-action makes
+    **less** than a straight dropback, -1.35 yards under centre and -0.83 from the gun in 11 personnel, about -2 in
+    12 (the research: +2.5 and +0.5 in 11, NFL 2019). Looked into (2026-12-01):
+    - **The bite is the right size.** The biters (box, curl-flat, quarters safety) are 1.3-1.7 yd closer to the line
+      than on a straight drop from 1.0 s, still 0.7-2.5 yd at 2.5 s, and they flow toward the fake; NFL tracking puts
+      the linebacker's bite toward an outside-zone fake at 1.07 yd downhill and 2.29 yd sideways. A longer bite
+      would buy yards (x3: PA cross 9.0 -> 11.2 yards an attempt, the boot 6.5 -> 13.3) but bite further than the
+      tracking data, so it stays.
+    - **The two play-action concepts are where it's lost.** PA cross: when the tight end's cross isn't the throw, the
+      outside routes are caught 11-20% of the time and the back's checkdown makes about 3 yards. In 12 personnel the
+      cross runs toward the fake side, into the biters' flow: with the bite he's thrown to more (77% of the play vs
+      58%), earlier, and makes 4.5 yards after the catch instead of 8.5. The boot: the bite opens its short
+      routes early and the QB takes them (5.5 yards) instead of the deep over (15-17).
+    - **Straight dropbacks gain about a yard more from under centre** than from the gun in this check (9.48 vs 8.50
+      in 11 personnel); the research has them about equal.
+    These are route and concept design (a design call), not the fooling model.
+  - In games (`tune --qbstats 400`, even teams): play-action 15.3% of dropbacks (under centre on 49% of them); its
+    lift over the straight dropbacks, all situations, +0.92 yards a dropback (+0.83 before; soak target about +1).
+    The AI never calls play-action on 3rd or 4th and 7+, so "no gain on 3rd and long" can't be seen in games. The
+    split by alignment in games mixes in where each is called (under centre's straight dropbacks average 7.3 yards,
+    the gun's 6.1).
+- **Pump fakes** (new; the AI QB; a human QB's pump needs a controller button, not built): when the QB moves off a
+  read he saw covered (section 14's covered rule), with a defender within 2.5 yd of that receiver, a read still to
+  come and no free rusher within 2 yd, he pumps at it with chance 50%, once a play (one look a play: a pass on that
+  roll is final). The next read waits for the pump: he holds the ball 0.3 s, his eyes on that receiver.
+  - **Its victims:** the nearest defender to that receiver (zone or man), and the deep safety nearest across the
+    field and deeper than him (post, free, deep half, quarters or palms safety). A man defender or match player
+    locked on **another** receiver never bites (his eyes are on his man); nor does a blitzer, or the defender you
+    control.
+  - **Each victim** commits 0.12 x (1.2 - 0.4 x aggression) s after the pump (the impulsive sooner), then plays
+    the throw - full speed at where the receiver will be in 0.25 s - for 0.05 + 0.6 x (1 - play recognition) + the
+    QB's play fake (0.4 x (play fake - 0.75), as play-action) + 0.1 x (ball hawk - 0.5) (he sees a pick) + 0.1 x
+    (aggression - 0.5) s: 0.20 s at 75 across the board.
+  - Measured: pumps on 2.9% of dropbacks in games, 1.6 biters a pump, 0.21 s fooled each, 5.97 yards a pumped
+    dropback (they come off covered reads; the average dropback 6.3). With every defender's play recognition at 40,
+    a biter is fooled 0.41 s, at 99 0.06 s; the QB's play fake 40 0.06 s, 99 0.30 s (Cover 2 / 3 / 4, 10 reps a
+    play). Rating effect (`docs/tuning-ratingeffect.txt`, 2,000 games): the QB's play fake +20 lengthens a pump biter's
+    fooled time by +0.046 s (t 12.8); it still doesn't move his yards an attempt over a season of games (t -0.1).
+- Not built yet from #98: screens and RPOs beyond the bubble, double moves, hard counts, the line's hard / soft sell,
+  disguise and simulated pressures, belief tallies for trick plays, players noticing tells, the scouting notes.

@@ -643,6 +643,8 @@ struct TeamStats {
     std::array<int, kDefPackageCount> def_packages{}, def_packages_long{};
     int te_flex_snaps = 0;
     Scalar possession_time = 0;
+    int pumps = 0, pump_bites = 0; // #98: this offence's pump fakes and the defenders who bit on them
+    Scalar pump_fooled = 0;        // ... their seconds fooled, summed
 };
 
 // Where the game stands before a snap.

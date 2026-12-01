@@ -2329,6 +2329,11 @@ void Game::apply(const PassReport& rep)
         return;
     }
     const bool lost_fumble = rep.fumbled && rep.defense_recovered;
+    if (rep.pumped) { // #98
+        ++st.pumps;
+        st.pump_bites += rep.pump_bit;
+        st.pump_fooled += rep.pump_fooled;
+    }
 
     bool stop = false;
     switch (rep.outcome) {

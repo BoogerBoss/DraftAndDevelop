@@ -131,6 +131,8 @@ constexpr Scalar kMovingPlace = Scalar(0.25), kMovingPlaceK = Scalar(1.0); // pl
 constexpr Scalar kMovingVelo = Scalar(0.08), kMovingVeloK = Scalar(0.2);   // velocity x(1 - m x (0.08 - 0.2 x (r - 0.75)))
 // #89 F: the QB's play fake: seconds a biter stays fooled per unit of rating around 75 (the rush half as much).
 constexpr Scalar kPlayFake = Scalar(0.4), kPlayFakeRush = Scalar(0.5);
+// #98: the play-action bite from the gun, as a share of the bite under centre: normal and light personnel / heavy.
+constexpr Scalar kPaGunLight = Scalar(0.25), kPaGunHeavy = Scalar(0.75);
 // #89 G: scheme discipline. Under 75 a player busts his assignment with chance kBust x (75 - r) / 35 a play (8% at
 // 40, 3.4% at 60, none at 75 and up); a busted route breaks at kBustCut of its stem, a busted fit takes the gap
 // kBustGap off his own (away from the hole), a busted end stays on the boot's fake kBustContain s longer.
@@ -931,6 +933,13 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
             const Scalar read = Scalar(0.3) + Scalar(0.35) * (1 - unit(setup.rush[std::size_t(k)].anticipation)) + Scalar(0.15) + kPlayFakeRush * fake_sell;
             pa_read_tick_[std::size_t(k)] = static_cast<int>(std::lround(read * kTicksPerSecond));
         }
+        // #98 the alignment (Rob 2026-11-30; docs/research/play-action-and-fakes-evidence.md): under centre the QB turns
+        // his back and the mesh looks like the real run - the full bite; from the gun the bite (from his read of run
+        // to his read of pass) is kPaGunLight of it in normal and light personnel, kPaGunHeavy with two tight ends or
+        // two backs (the heavy look sells the run by itself).
+        const int backs = setup.personnel / 10, tes = setup.personnel % 10;
+        const Scalar align = (uc_ ? Scalar(1) : (backs >= 2 || tes >= 2) ? kPaGunHeavy : kPaGunLight) * setup.pa_bite;
+        report_.pa_align = align;
         for (int i = 0; i < 7; ++i) {
             const std::size_t u = std::size_t(i);
             const Job j = roles_[u].job;
@@ -943,8 +952,10 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
             // (0.2 s less at 0).
             const Scalar ag = unit(setup_.defenders[u].aggression);
             const Scalar from = (box ? Scalar(0.3) + Scalar(0.25) * (1 - pr) : Scalar(0.45) + Scalar(0.3) * (1 - pr)) * (Scalar(1.2) - Scalar(0.4) * ag);
-            const Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr) + Scalar(0.1) * (ag - Scalar(0.5)) + fake_sell;
+            Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr) + Scalar(0.1) * (ag - Scalar(0.5)) + fake_sell;
             if (to <= from) continue;
+            to = from + (to - from) * align; // #98: the alignment (from the gun, a shorter bite)
+            if (to - from < kTickDt) continue;
             pa_bite_from_[u] = static_cast<int>(std::lround(from * kTicksPerSecond));
             pa_bite_to_[u] = static_cast<int>(std::lround(to * kTicksPerSecond));
         }
@@ -1251,6 +1262,7 @@ void PassPlay::step(const Input* human, const Input* defence)
             for (BodyInput& bi : frame)
                 if (bi.id == defenders_[u]) bi.input = Input::from_stick(steer_to(d.pos, to, Scalar(0.4)), kButtonSprint);
         }
+        if (phase_ == PlayPhase::Dropback) pump_inputs(frame); // #98
     }
     if (setup_.full_line) line_inputs(frame);
     if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) {
@@ -4306,6 +4318,83 @@ void PassPlay::stay_in_inputs(std::vector<BodyInput>& frame)
 // #89 G: each player's bust, rolled once at the snap on its own stream (so the play's other draws don't move):
 // 5 receivers, 5 linemen, 7 defenders, 4 rushers, always 21 draws. A bust only counts where he has that
 // assignment this play.
+// #98 the pump fake (Rob 2026-11-29/30; docs/design/proposals/98-player-intelligence.md, the fooling model): off a
+// read he saw covered by a defender sitting on it (within kPumpSit), the AI QB pumps at it with chance kPumpRate,
+// once a play, and holds the ball kPumpTime. Its victims: the defender on that route (the nearest one, or the man
+// defender on that receiver) and the deep safety nearest it (deep middle, deep half, quarters / palms safeties).
+// Man defenders and match players locked on another receiver never bite (eyes on their man); blitzers don't.
+// Each victim commits kPumpReact x (1.2 - 0.4 x aggression) s after it (aggression is when he commits) and plays
+// the throw for kPumpFool0 + kPumpFoolK x (1 - play recognition) + the QB's play fake (kPlayFake x (fake - 0.75), as
+// play-action) + kPumpHawk x (ball hawk - 0.5) (he sees a pick) + kPumpAgg x (aggression - 0.5) s - 0.20 s at 75.
+constexpr Scalar kPumpRate = Scalar(0.5), kPumpTime = Scalar(0.3), kPumpSit = yards(Scalar(2.5));
+constexpr Scalar kPumpReact = Scalar(0.12), kPumpFool0 = Scalar(0.05), kPumpFoolK = Scalar(0.6), kPumpHawk = Scalar(0.1), kPumpAgg = Scalar(0.1);
+bool PassPlay::pump_fake(int k)
+{
+    if (pump_done_ || k < 0 || k > 4 || blocking(k) || phase_ != PlayPhase::Dropback) return false;
+    const Vec2 rp = w_.body(receivers_[std::size_t(k)]).pos;
+    if (rp.x < yards(2)) return false; // nothing to sell at the line
+    int on = -1;
+    Scalar on_d = kPumpSit;
+    for (int u = 0; u < 7; ++u) {
+        const std::size_t i = std::size_t(u);
+        if (roles_[i].job == Job::Blitz) continue;
+        const Scalar d = length(w_.body(defenders_[i]).pos - rp);
+        if (d < on_d) { on_d = d; on = u; }
+    }
+    if (on < 0) return false;                 // nobody sitting on it: nothing to pump at
+    pump_done_ = true;                        // (one look at it a play, pumped or not)
+    if (kPumpRate <= 0 || rng01() >= kPumpRate) return false;
+    const int now = static_cast<int>(w_.tick());
+    pump_rcv_ = k;
+    pump_until_ = now + static_cast<int>(std::lround(kPumpTime * kTicksPerSecond));
+    report_.pumped = true;
+    report_.pump_target = k;
+    // The deep safety nearest the route (across the field), deeper than the receiver.
+    int deep = -1;
+    Scalar deep_d = 1e9;
+    for (int u = 0; u < 7; ++u) {
+        const Job j = roles_[std::size_t(u)].job;
+        if (j != Job::PostSafety && j != Job::FreeSafety && j != Job::DeepHalf && j != Job::QuarterSafety && j != Job::PalmsSafety) continue;
+        const Vec2 dp = w_.body(defenders_[std::size_t(u)]).pos;
+        if (dp.x <= rp.x || abs(dp.y - rp.y) >= deep_d) continue;
+        deep_d = abs(dp.y - rp.y);
+        deep = u;
+    }
+    const Scalar sell = kPlayFake * (unit(setup_.qb.play_fake_r()) - Scalar(0.75));
+    for (int u : {on, deep}) {
+        if (u < 0 || (u == deep && deep == on)) continue;
+        const std::size_t i = std::size_t(u);
+        if (defenders_[i] == user_def_) continue;                                      // the user plays his own eyes
+        if ((roles_[i].job == Job::Man && man_[i] != k) || (lock_[i] >= 0 && lock_[i] != k)) continue; // eyes on his man
+        const SkillRatings& d = setup_.defenders[i];
+        const Scalar pr = unit(d.play_recognition), ag = unit(d.aggression), hk = unit(d.ball_hawk);
+        const Scalar from = kPumpReact * (Scalar(1.2) - Scalar(0.4) * ag);
+        const Scalar len = kPumpFool0 + kPumpFoolK * (1 - pr) + sell + kPumpHawk * (hk - Scalar(0.5)) + kPumpAgg * (ag - Scalar(0.5));
+        if (len <= 0) continue;
+        pump_from_[i] = now + static_cast<int>(std::lround(from * kTicksPerSecond));
+        pump_to_[i] = pump_from_[i] + std::max(1, static_cast<int>(std::lround(len * kTicksPerSecond)));
+        ++report_.pump_bit;
+        report_.pump_fooled += len;
+    }
+    return true;
+}
+
+// The pump's biters break on the throw they saw: full speed at where the receiver will be.
+void PassPlay::pump_inputs(std::vector<BodyInput>& frame)
+{
+    if (pump_rcv_ < 0) return;
+    const int tk = static_cast<int>(w_.tick());
+    const Body& r = w_.body(receivers_[std::size_t(pump_rcv_)]);
+    for (int u = 0; u < 7; ++u) {
+        const std::size_t i = std::size_t(u);
+        if (pump_to_[i] == 0 || tk < pump_from_[i] || tk >= pump_to_[i]) continue;
+        const Body& d = w_.body(defenders_[i]);
+        const Vec2 to = r.pos + r.vel * Scalar(0.25);
+        for (BodyInput& bi : frame)
+            if (bi.id == defenders_[i]) bi.input = Input::from_stick(steer_to(d.pos, to, Scalar(0.3)), kButtonSprint);
+    }
+}
+
 void PassPlay::roll_busts()
 {
     Pcg32 b(setup_.seed * 0xD1B54A32D192ED03ULL + 0x632BE59BD9B4E019ULL, 0x8CB92BA72F3D8DD7ULL);
@@ -4658,6 +4747,11 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(screen_thrown_ ? 1 : 0);
     h.add_u8(option_read_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(keep_fooled_until_));
+    if (pump_rcv_ >= 0) { // #98 (only once he's pumped: earlier hashes unchanged)
+        h.add_u32(static_cast<std::uint32_t>(pump_rcv_));
+        h.add_u32(static_cast<std::uint32_t>(pump_until_));
+        for (int v : pump_to_) h.add_u32(static_cast<std::uint32_t>(v));
+    }
     for (bool b : lb_) h.add_u8(b ? 1 : 0);
     for (bool b : seals_) h.add_u8(b ? 1 : 0);
     for (bool b : released_) h.add_u8(b ? 1 : 0);

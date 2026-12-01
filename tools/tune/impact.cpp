@@ -237,6 +237,7 @@ struct GameRow {
     double ypa = 0, ypc = 0, comp = 0, opp_ypa = 0, opp_ypc = 0;  // per game ratios
     double to = 0, opp_to = 0;                                    // turnovers
     double opp_comp = 0, fg_made = 0, fg_miss = 0, punt_net = 0, kr_start = 0, opp_punt_net = 0; // the rating-effect check's measures (#89)
+    double pump_fooled = 0;                                       // #98: seconds a pump fooled its biters (this offence, a game)
 };
 
 GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::function<void(Team&)>& mod)
@@ -272,6 +273,7 @@ GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::funct
     r.punt_net = sa.punts ? double(sa.punt_net_sum) / sa.punts : 0;
     r.kr_start = sa.kick_returns ? double(sa.kick_return_start_sum) / sa.kick_returns : 0;
     r.opp_punt_net = sb.punts ? double(sb.punt_net_sum) / sb.punts : 0;
+    r.pump_fooled = sa.pump_bites ? double(sa.pump_fooled) / sa.pump_bites : 0;
     return r;
 }
 
@@ -915,6 +917,104 @@ int run_targets(int games)
 // own). te_level > 0 sets the home tight end to that level (the #34 grid's setter) and counts only
 // the home offense; otherwise both teams, even.
 extern int g_fast; // main.cpp: --fast N (qbstats plays the game's default fast mode)
+// #98 soak (`tune --pacheck N`): what the play-action bite is worth by alignment. The play-action concepts (PA cross,
+// the boot) against every coverage, N reps a cell, with the bite as designed and with none (PassSetup::pa_bite 0), on
+// the same seeds: yards a dropback (sacks in), from under centre and the gun, in 11 and 12 personnel.
+int run_pacheck(int reps)
+{
+    const auto& book = playbook();
+    std::vector<int> plays;
+    for (int c = 0; c < int(book.size()); ++c)
+        if (book[std::size_t(c)].fake > 0) plays.push_back(c);
+    struct Cell { const char* name; int personnel; bool uc; };
+    const Cell cells[4] = {{"under centre, 11 personnel", 11, true}, {"the gun, 11 personnel", 11, false},
+                           {"under centre, 12 personnel", 12, true}, {"the gun, 12 personnel", 12, false}};
+    std::printf("Play-action by alignment (#98): %d play-action concepts x %d coverages x %d reps a cell, the bite as designed / none, same seeds\n\n",
+                int(plays.size()), kCoverageCount, reps);
+    // The straight dropbacks (no fake, no set time of their own) from the same alignment: play-action's lift as the
+    // research measures it - play-action dropbacks against the rest.
+    std::vector<int> straight;
+    for (int c = 0; c < int(book.size()); ++c)
+        if (book[std::size_t(c)].fake <= 0 && book[std::size_t(c)].set_time <= 0) straight.push_back(c);
+    const int sreps = std::max(1, reps * int(plays.size()) / std::max(1, int(straight.size())));
+    std::printf("  %-28s %9s %9s %8s %7s   %-34s %9s %s\n", "", "bite", "none", "lift", "(se)", "completion, sacks: bite / none", "straight", "PA - straight (bite / none)");
+    double lift[4] = {}, plift[4] = {};
+    for (int ci = 0; ci < 4; ++ci) {
+        const Cell& cell = cells[ci];
+        const int n = int(plays.size()) * kCoverageCount * reps;
+        std::vector<double> y(std::size_t(n) * 2), cm(std::size_t(n) * 2), sk(std::size_t(n) * 2), at(std::size_t(n) * 2);
+        par_for(n, [&](int j) {
+            const int c = plays[std::size_t(j / (kCoverageCount * reps))];
+            const int cov = (j / reps) % kCoverageCount, i = j % reps;
+            for (int b = 0; b < 2; ++b) {
+                PassSetup s;
+                if (g_fast > 0) s.step_ticks = g_fast;
+                s.play = c;
+                s.coverage = static_cast<Coverage>(cov);
+                s.full_line = true;
+                s.personnel = cell.personnel;
+                s.under_center = cell.uc;
+                s.te_side = (i & 1) ? 1 : -1;
+                s.pa_bite = b == 0 ? Scalar(1) : Scalar(0);
+                s.seed = 98000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
+                const PassReport r = PassPlay(s).run();
+                const std::size_t k = std::size_t(j) * 2 + std::size_t(b);
+                y[k] = double(r.yards) / kMetresPerYard;
+                sk[k] = r.outcome == PassOutcome::Sack;
+                at[k] = r.outcome == PassOutcome::Complete || r.outcome == PassOutcome::Incomplete || r.outcome == PassOutcome::Interception;
+                cm[k] = r.outcome == PassOutcome::Complete;
+            }
+        });
+        double s0 = 0, s1 = 0, d = 0, dd = 0, c0 = 0, c1 = 0, a0 = 0, a1 = 0, k0 = 0, k1 = 0;
+        for (int j = 0; j < n; ++j) {
+            const double v0 = y[std::size_t(j) * 2], v1 = y[std::size_t(j) * 2 + 1];
+            s0 += v0; s1 += v1; d += v0 - v1; dd += (v0 - v1) * (v0 - v1);
+            c0 += cm[std::size_t(j) * 2]; c1 += cm[std::size_t(j) * 2 + 1]; a0 += at[std::size_t(j) * 2]; a1 += at[std::size_t(j) * 2 + 1];
+            k0 += sk[std::size_t(j) * 2]; k1 += sk[std::size_t(j) * 2 + 1];
+        }
+        const double m = d / n, se = std::sqrt(std::max(0.0, dd / n - m * m) / n);
+        lift[ci] = m;
+        const int sn = int(straight.size()) * kCoverageCount * sreps;
+        std::vector<double> stv(static_cast<std::size_t>(sn), 0.0);
+        par_for(sn, [&](int j) {
+            const int c = straight[std::size_t(j / (kCoverageCount * sreps))];
+            const int cov = (j / sreps) % kCoverageCount, i = j % sreps;
+            PassSetup s;
+            if (g_fast > 0) s.step_ticks = g_fast;
+            s.play = c;
+            s.coverage = static_cast<Coverage>(cov);
+            s.full_line = true;
+            s.personnel = cell.personnel;
+            s.under_center = cell.uc;
+            s.te_side = (i & 1) ? 1 : -1;
+            s.seed = 98500ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
+            stv[std::size_t(j)] = double(PassPlay(s).run().yards) / kMetresPerYard;
+        });
+        double st = 0;
+        for (double v : stv) st += v;
+        st /= std::max(1, sn);
+        plift[ci] = s0 / n - st;
+        if (std::getenv("FSIM_PACHECK_DETAIL")) { // (by concept x coverage: the lift)
+            for (std::size_t pi = 0; pi < plays.size(); ++pi) {
+                std::printf("      %-10s", book[std::size_t(plays[pi])].name);
+                for (int cov = 0; cov < kCoverageCount; ++cov) {
+                    double a = 0;
+                    for (int i = 0; i < reps; ++i) { const std::size_t j = (pi * kCoverageCount + std::size_t(cov)) * std::size_t(reps) + std::size_t(i); a += y[j * 2] - y[j * 2 + 1]; }
+                    std::printf(" %s %+.1f", to_string(Coverage(cov)), a / reps);
+                }
+                std::printf("\n");
+            }
+        }
+        std::printf("  %-28s %9.2f %9.2f %+8.2f %7.2f   %5.1f%% / %5.1f%%, %4.1f%% / %4.1f%%      %9.2f %+.2f / %+.2f\n", cell.name, s0 / n, s1 / n, m, se,
+                    100 * c0 / std::max(1.0, a0), 100 * c1 / std::max(1.0, a1), 100 * k0 / n, 100 * k1 / n, st, s0 / n - st, s1 / n - st);
+    }
+    std::printf("\n  the bite's lift, under centre over the gun: 11 personnel x%.1f, 12 personnel x%.1f\n",
+                lift[1] != 0 ? lift[0] / lift[1] : 0.0, lift[3] != 0 ? lift[2] / lift[3] : 0.0);
+    std::printf("  play-action over straight dropbacks: under centre %+.2f / the gun %+.2f in 11 personnel, %+.2f / %+.2f in 12 (#98 soak: about +2.5 / +0.5 in 11, the gap closing in heavy)\n",
+                plift[0], plift[1], plift[2], plift[3]);
+    return 0;
+}
+
 int run_qbstats(int games, int te_level, const char* id)
 {
     const auto& book = playbook();
@@ -939,6 +1039,8 @@ int run_qbstats(int games, int te_level, const char* id)
         double air = 0, air_n = 0;
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
+        double pa_t[2][3][2][2] = {}; // #98: [play-action][gun light / gun heavy / under centre][early down / 3rd-4th and 7+][dropbacks, yards]
+        double pump[4] = {};          // #98: pumps, biters, seconds fooled, yards on pumped dropbacks
         double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
         double tb[5] = {0, 0, 0, 0, 0}; // throws released <2.0, 2.0-2.5, 2.5-3.0, 3.0-4.0, 4.0+ s
         double sep = 0, sep_n = 0, sep_tight = 0, sep_open = 0, sack_t = 0, sack_early = 0, press = 0, press_t = 0, press_early = 0, unbl = 0, blitz = 0, rd[3] = {0, 0, 0}, long_drop = 0, sk_n[3] = {0, 0, 0}, sk_t[3] = {0, 0, 0}, sk_e[3] = {0, 0, 0}, sk_unbl = 0, sk_knew = 0;
@@ -965,6 +1067,7 @@ int run_qbstats(int games, int te_level, const char* id)
             if (game.over()) break;
             if (!game.pending()) continue;
             const int off = game.state().offense;
+            const int down = game.state().down, dist = game.state().distance;
             PassPlay pp(ps);
             const PassReport r = pp.run();
             game.apply(r);
@@ -988,6 +1091,13 @@ int run_qbstats(int games, int te_level, const char* id)
             if (std::size_t(ps.play) < 32) { auto& c = a.cs[ps.play]; c[r.under_center ? 2 : 0] += 1; c[r.under_center ? 3 : 1] += r.outcome == PassOutcome::Sack; }
             if (std::size_t(ps.play) < 32) { auto& y = a.cy[ps.play]; const double yd = double(r.yards) / kMetresPerYard; y[0] += 1; y[1] += yd; y[2] += r.mirrored; y[3] += r.mirrored ? yd : 0.0; }
             a.uc += r.under_center;
+            {
+                const int pa = book[std::size_t(ps.play)].fake > 0 ? 1 : 0;
+                const int al = r.under_center ? 2 : (ps.personnel / 10 >= 2 || ps.personnel % 10 >= 2) ? 1 : 0;
+                const int sit = down <= 2 ? 0 : dist >= 7 ? 1 : -1;
+                if (sit >= 0) { a.pa_t[pa][al][sit][0] += 1; a.pa_t[pa][al][sit][1] += double(r.yards) / kMetresPerYard; }
+                if (r.pumped) { a.pump[0] += 1; a.pump[1] += r.pump_bit; a.pump[2] += double(r.pump_fooled); a.pump[3] += double(r.yards) / kMetresPerYard; }
+            }
             a.uc_sack += r.under_center && r.outcome == PassOutcome::Sack;
             a.pa_sack += book[std::size_t(ps.play)].fake > 0 && r.outcome == PassOutcome::Sack;
             a.pa += book[std::size_t(ps.play)].fake > 0;
@@ -1100,6 +1210,8 @@ int run_qbstats(int games, int te_level, const char* id)
         t.prs_eng += a.prs_eng; t.prs_end += a.prs_end; t.prs_tk += a.prs_tk; t.prs_blz += a.prs_blz; t.sk_gap += a.sk_gap; t.sk_gap_n += a.sk_gap_n; t.sk_eng += a.sk_eng; t.sk_p += a.sk_p;
         t.press += a.press; t.press_t += a.press_t; t.press_early += a.press_early; t.unbl += a.unbl; t.blitz += a.blitz; t.long_drop += a.long_drop;
         t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
+        for (int x = 0; x < 2; ++x) for (int y = 0; y < 3; ++y) for (int z = 0; z < 2; ++z) for (int w = 0; w < 2; ++w) t.pa_t[x][y][z][w] += a.pa_t[x][y][z][w];
+        for (int k = 0; k < 4; ++k) t.pump[k] += a.pump[k];
         t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.thrown += a.thrown;
         for (int k = 0; k < 6; ++k) t.tgt[k] += a.tgt[k];
         for (int k = 0; k < 5; ++k) t.by_rcv[std::size_t(k)] += a.by_rcv[std::size_t(k)];
@@ -1181,6 +1293,25 @@ int run_qbstats(int games, int te_level, const char* id)
                 100 * t.pa / t.drop, 100 * t.uc_pa / std::max(1.0, t.pa));
     std::printf("sack rate: from the gun %.1f%%, from under centre %.1f%%; on play-action %.1f%%\n", 100 * (t.sack - t.uc_sack) / std::max(1.0, t.drop - t.uc),
                 100 * t.uc_sack / std::max(1.0, t.uc), 100 * t.pa_sack / std::max(1.0, t.pa));
+    // #98: play-action's lift (yards a dropback, sacks and scrambles in) over the straight dropbacks from the same
+    // alignment and situation.
+    std::printf("play-action lift (yards a dropback, PA vs straight; #98 soak: under centre ~4-5x the gun's in light personnel, ~none on 3rd and long):\n");
+    const char* an[3] = {"gun, 10/11 personnel", "gun, heavy (2 TE or 2 backs)", "under centre"};
+    for (int z = 0; z < 2; ++z)
+        for (int y = 0; y < 3; ++y) {
+            const double* p = t.pa_t[1][y][z];
+            const double* q = t.pa_t[0][y][z];
+            const double pa = p[1] / std::max(1.0, p[0]), st = q[1] / std::max(1.0, q[0]);
+            std::printf("  %-14s %-30s PA %6.2f (%5.0f)  straight %6.2f (%6.0f)  lift %+5.2f\n", z == 0 ? "early downs" : "3rd/4th & 7+", an[y], pa, p[0], st, q[0], pa - st);
+        }
+    {
+        double pn = 0, py = 0, sn = 0, sy = 0;
+        for (int y = 0; y < 3; ++y)
+            for (int z = 0; z < 2; ++z) { pn += t.pa_t[1][y][z][0]; py += t.pa_t[1][y][z][1]; sn += t.pa_t[0][y][z][0]; sy += t.pa_t[0][y][z][1]; }
+        std::printf("  all: PA %.2f, straight %.2f, lift %+.2f (#98 soak: about +1)\n", py / std::max(1.0, pn), sy / std::max(1.0, sn), py / std::max(1.0, pn) - sy / std::max(1.0, sn));
+    }
+    std::printf("pump fakes: %.1f%% of dropbacks; %.2f biters a pump, %.2f s fooled each; %.2f yards a pumped dropback\n", 100 * t.pump[0] / std::max(1.0, t.drop),
+                t.pump[1] / std::max(1.0, t.pump[0]), t.pump[2] / std::max(1.0, t.pump[1]), t.pump[3] / std::max(1.0, t.pump[0]));
     std::printf("by drop:\n");
     const char* dn[3] = {"quick (1-step)", "rhythm (3-step)", "deep (5-step)"};
     for (int d = 0; d < 3; ++d) row(dn[d], t.ttt[nc + std::size_t(d)]);
@@ -1776,6 +1907,7 @@ std::vector<Row> rows()
     add("throw on the run", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.on_run = t.qb.on_run_r() + 20; });
     add("break sack", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.break_sack = t.qb.break_sack_r() + 20; });
     add("play fake", "QB", "yards an attempt", &G::ypa, 1, [](Team& t, bool) { t.qb.play_fake = t.qb.play_fake_r() + 20; });
+    add("play fake (pumps, #98)", "QB", "s a pump biter is fooled", &G::pump_fooled, 1, [](Team& t, bool) { t.qb.play_fake = t.qb.play_fake_r() + 20; });
     add("pre-snap (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.presnap = t.qb.decisions + 20; });
     add("coverage recognition (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.recognition = t.qb.decisions + 20; });
     add("progressions", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.progressions = t.qb.decisions + 20; });

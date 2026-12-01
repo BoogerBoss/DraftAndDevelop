@@ -158,7 +158,10 @@ TEST_CASE("aggression: the impulsive get to the run first and bite longer on the
                 s.cover3 = m <= 2 || m == 6 ? Cover3Call::Buzz : m <= 5 ? Cover3Call::Sky : Cover3Call::Cloud;
                 s.side = m == 5 || m == 6 ? CallSide::Weak : CallSide::Strong;
                 for (auto& d : s.defenders) d.aggression = ag;
-                if (pa) s.play = 8; // PA cross
+                if (pa) {
+                    s.play = 8;            // PA cross
+                    s.under_center = true; // (#98: the full bite - from the gun it's a quarter)
+                }
                 else s.run = k % int(run_book().size());
                 y += PassPlay(s).run().yards;
                 n += 1;

@@ -667,6 +667,11 @@ struct PassReport {
     DefPackage package = DefPackage::Auto; // the defence's package as played (Base / Nickel / Dime / BigNickel)
     bool te_flex = false;          // the tight end was flexed into the slot
     bool under_center = false;     // the pass was from under centre (QB realism step 2)
+    Scalar pa_align = 0;           // #98: play-action's bite share for the alignment (1 under centre; 0 = no fake)
+    bool pumped = false;           // #98: the QB pump-faked (at pump_target)
+    int pump_target = -1;          // ... the receiver he pumped at
+    int pump_bit = 0;              // ... how many defenders bit on it
+    Scalar pump_fooled = 0;        // ... their seconds fooled, summed
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant played (#34 round 4)
     Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant played
     Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant played
@@ -716,6 +721,7 @@ struct PassSetup {
     Scalar read_ahead = 0;            // ... and its read-ahead (FastMode::read_ahead)
     Scalar hold_scale = 1;            // ... and its hold scale (FastMode::hold_scale)
     Scalar scramble_scale = 1;        // ... and its scramble scale (FastMode::scramble_scale)
+    Scalar pa_bite = 1;               // tuning (#98 `tune --pacheck`): the play-action bite x this (1 = as designed, 0 = none)
     int play = 0;                  // index into playbook()
     int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;
@@ -1009,6 +1015,7 @@ private:
     void man_technique();
     void assign_zone_matches();
     Vec2 lock_target(int i, int lag) const;
+    Scalar eye_follow(int i) const; // #98: how far he follows the QB's eyes, by play recognition (x1 at 75)
     Vec2 deep_target(int i, int lag) const;
     Vec2 zone_target(int i, int lag) const;
     Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare
@@ -1131,6 +1138,7 @@ private:
     int first_read_ = -1;
     int star_ = -1;              // his star receiver this play (QB realism Q3), -1 none
     Scalar covered_seen_ = -1;   // when he first saw this read open-time pass with no window (QB realism Q2)
+    int covered_rcv_ = -1;       // ... the receiver he saw covered (#98: the one he may pump at)
     bool fooled_ = false;        // reading the shown shell of a disguise
     bool never_reid_ = false;    // ... and won't see the rotation
     Scalar move_time_ = -1;      // when a pre-snap deep defender had moved 3 yd (the rotation)
@@ -1201,6 +1209,13 @@ private:
     std::array<int, 7> pa_bite_to_{};     // ... and sees it's a pass (tick); 0 = he doesn't bite
     Scalar pa_hole_y_ = 0;               // play-action: where the fake goes (m across)
     std::array<int, 4> pa_read_tick_{};  // play-action: when each defensive lineman reads pass (tick)
+    // #98 the pump fake (pump_fake): once a play; the QB's pump lasts until pump_until_ (tick), at pump_rcv_; the
+    // defenders who bite play the throw from pump_from_ to pump_to_ (ticks; 0 = he doesn't bite).
+    bool pump_done_ = false;
+    int pump_rcv_ = -1, pump_until_ = 0;
+    std::array<int, 7> pump_from_{}, pump_to_{};
+    bool pump_fake(int k);               // the QB pumps at receiver k (if he will): sets the victims; true = he pumped
+    void pump_inputs(std::vector<BodyInput>& frame); // the biters break on the faked throw
     // #89 G: this play's busts (rolled once, on their own stream - roll_busts).
     std::array<bool, 5> bust_route_{};   // a receiver who breaks his route short
     std::array<bool, 5> bust_ol_{};      // a lineman who misses his pickup
