@@ -27,8 +27,9 @@ One pass that checks every kind of AI decision reads as sensible to a fan. For e
 | 9 | **Play-calling** (#97) | the 32 measures in the research: pass rate by down, distance, score and time (trailing late passes ~70–80 %, leading late runs ~65–75 %); 4th-down go rates by the decision model (definite go ~76 %+, 4th-and-1 ~70 %, in plus territory ~88 %); two-point tries ~10 % of touchdowns; blitz 17–70 % by team; man ~23 %; two-high ~40 %+; play-action, shotgun, motion and tempo spreads | kneeling while trailing late; punting on 4th-and-1 in plus territory; going for it when the model says "definitely kick"; prevent while trailing |
 | 10 | **Game planning** (#97) | plans answer the opponent: fewer blitzes against an elite QB, a weak corner targeted more (~20–24 % vs 15 %), help against an elite rusher, more runs against a weak run defence; coverage mix moves week to week; no exploit from repeating calls beyond what tells give away | the same plan every week whatever the opponent |
 
-**Run-pass mix by exact down and distance:** no published table; the targets are estimates until a one-time count
-from public play-by-play data (Q6).
+**Run-pass mix by exact down and distance:** counted 2026-12-01 from public play-by-play (2021–25, 167,618 plays);
+the down × distance, field zone, score and clock tables are in ai-sense-play-calling.md and are area 9's targets
+(e.g. neutral 1st-and-10 49 % pass, 3rd-and-4–6 93 %, 4th quarter trailing 9+ 81 %).
 
 ## How it's built
 - **One sense report** beside #109's draft report and #114's cuts report, one section per area, run in the soak;

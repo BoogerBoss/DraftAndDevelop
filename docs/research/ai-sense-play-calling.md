@@ -258,3 +258,35 @@ second-half call mix when trailing; a run/pass predictability score (a simple cl
 [S6] SumerSports, pass-rusher context: https://sumersports.com/the-zone/using-play-level-context-to-adjust-pass-rusher-scouting ; PFF sack-artist study: https://www.pff.com/news/nfl-pff-data-study-sack-artist-pass-rushers [S7] Sharp, blitz rates faced by QB (2021): https://www.sharpfootballanalysis.com/analysis/nfl-defense-blitzes-mahomes-brady-prescott-jackson-2021/ ; The Ringer, blitzing Mahomes: https://www.theringer.com/2021/10/14/nfl/blitzing-coverage-patrick-mahomes-defense-strategy ; NFL.com NGS (Mahomes 12%, season not shown in excerpt)
 [S8] NFL.com, shutdown corners 2025 (15.1% average target rate, 2024): https://www.nfl.com/news/ranking-the-top-10-shutdown-cornerbacks-of-the-2025-nfl-season-so-far [S9] SI, Vikings vs Garrett (NGS chip rate): https://www.si.com/nfl/vikings/news/butchered-vikings-o-line-gave-browns-superstar-his-worst-game-in-years ; Browns.com on double teams: https://www.clevelandbrowns.com/news/myles-garrett-continues-to-dominate-despite-facing-extra-double-teams
 [S10] Awful Announcing, Saints timeout-then-kneel trailing 16-3 (2024): https://awfulannouncing.com/amazon/saints-timeout-baffles-al-michaels-kirk-herbstreit-thursday-night-football.html
+
+## Run-pass mix by down and distance (count, 2026-12-01)
+Source: nflverse public play-by-play, regular seasons 2021–2025, 167,618 plays (runs and dropbacks; dropbacks
+include sacks and scrambles; kneels, spikes and two-point tries left out). Cells with under 200 plays shown as "-".
+These are the targets for #115 area 9; they replace the estimates.
+
+**Pass rate, all situations (down × yards to go)**
+| Down | 1 | 2 | 3 | 4–6 | 7–10 | 11–15 | 16+ |
+|---|---|---|---|---|---|---|---|
+| 1st | 24% | 34% | 34% | 37% | 50% | 64% | 77% |
+| 2nd | 30% | 37% | 43% | 53% | 69% | 80% | 83% |
+| 3rd | 25% | 61% | 78% | 91% | 94% | 93% | 84% |
+| 4th | 28% | 80% | 95% | 95% | 96% | - | - |
+
+**Pass rate, neutral (win probability 20–80 %, quarters 1–3)**
+| Down | 1 | 2 | 3 | 4–6 | 7–10 | 11–15 | 16+ |
+|---|---|---|---|---|---|---|---|
+| 1st | 21% | - | 31% | 33% | 49% | 64% | 76% |
+| 2nd | 27% | 35% | 40% | 52% | 68% | 82% | 81% |
+| 3rd | 24% | 62% | 80% | 93% | 97% | 95% | 84% |
+| 4th | 25% | 79% | - | - | - | - | - |
+
+**Neutral 1st and 2nd down by field zone:** open field 55 % pass · red zone 49 % · goal to go 42 % · backed up inside
+own 10 44 %.
+
+**Score and clock:** 4th quarter trailing by 9+ 81 % pass · trailing 1–8 71 % · tied 62 % · leading 1–8 46 % ·
+leading 9+ 34 % · last two minutes of the first half 80 %.
+
+**Formation and tempo, neutral early downs:** shotgun 61 %, no huddle 9 %.
+
+Notes: 3rd-and-16+ drops to 84 % because teams give up and run (draws, screens count as passes). 1st-and-10 in
+neutral is about even (49 %). Leading late runs ~66 % at 9+, inside #115's 65–75 % target.
