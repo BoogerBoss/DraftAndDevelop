@@ -305,7 +305,9 @@ Sources: R (zone defender rules), with T on the distances.
   5 yd) to 20 yd, preferring his lean side. Otherwise he settles at 12 (never past 13), opened
   3 yd to his lean side.
 - **Matching the rest:** zone players without a lock share the remaining receivers:
-  - **Eligible pairs:** the receiver is inside his band (±3 yd, shifted if his spot moved),
+  - **Eligible pairs:** the receiver is inside his band (±3 yd, shifted if his spot moved; #112: ±(3 + 4 x (zone
+    coverage - 0.75)) yd, at least 0.5 - 3.96 at 99, 2 at 50, his reach past his landmarks; his spot is held to the
+    same band),
     between 6 yd behind the line and 15 yd deep, and not a vertical past his carry depth.
   - **Cost:** 0.7 x distance from his spot + 0.3 x distance from him, minus 2 yd if it's the
     receiver he had last tick (stickiness).
@@ -321,7 +323,8 @@ Sources: R (zone defender rules), with T on the distances.
   | Apex | 1.5 yd deeper |
   | Middle hole, robber, Tampa Mike, bracket-in | level, no gap |
 
-  Each gap x(1 + 2.4 x (0.75 - zone coverage)), at least 0 (#89 A): 0.42 at 99, 1.6 at 50. (Tried and
+  Each gap x(1 + 2.4 x (0.75 - zone coverage)), at least 0 (#89 A): 0.42 at 99, 1.6 at 50 - not for the curl-flat and
+  apex players since #112 (their leverage rules set where they sit; section 41). (Tried and
   dropped: a poor zone player dropping short of his landmark, or late out of his stance - both made the
   defence *better*: an underneath player near the line chokes the short game, and the QB doesn't punish
   the space behind him. Logged for the pass-timing work.)
@@ -1563,9 +1566,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   53% even, 69% at 90 against 45. Batted balls at the line and kick blocks aren't contests in the sim yet (kicks
   block at a flat rate), so they don't read it.
 - **Receiver at the ball:**
-  - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man). The closest gets a swipe first:
+  - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man - his man coverage, or, a zone defender, his zone coverage: section 41). The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's catch in traffic - 0.75))
-    (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass);
+    (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass). A zone defender may go for
+    the hit instead (section 41): the same odds with his hit power in place of pass breakups;
     interception 0.053 x weight x interceptions if within 1 m. weight = (2 - his distance) / 2.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
     defender: interception with chance 0.045 x (0.5 + interceptions) x weight.
@@ -3736,11 +3740,11 @@ not on its own.
 | 60 | Double teams | Holding up against two blockers; a gate on power rush against a double | Read in 10 (the gate under a pass double) and 16 (the run combo) (#89 T2-21) |
 | 61 | Block shedding | Getting off blocks | Read in 16, 17, 24 |
 | 62 | Tackling | Making the tackle | Read in 18 |
-| 63 | Hit power | Big hits, forced fumbles | Read in 18 |
+| 63 | Hit power | Big hits, forced fumbles | Read in 18; 41 (a zone defender's hit at the catch, #112) |
 | 64 | Pursuit | Angles to the carrier | Read in 2, 18 |
 | 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16 (the hold). Blockers: read in 16 (the pass-block anchor; #89 D) |
 | 66 | Man coverage | Positioning and trail in man | Read in 7 (the trail distance) and 8 (rubs) |
-| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route) and 6 (breaking on the throw). Landmarks and hand-offs: not yet (a short or late drop helped the defence; see 4) |
+| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route; how far past his area he reaches - his landmarks), 6 (breaking on the throw) and 15 / 41 (a zone defender contests the catch by it, #112). Hand-offs: with #112's named rules (section 41) |
 | 68 | Press | The jam | Read in 7 |
 | 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Read in 7 (the pedal, the bucket step) |
 | 70 | Flip hips | Turning to run with verticals and double moves | Read in 7 (the hip turn) |
@@ -4003,3 +4007,65 @@ much he bites. The first three pieces are built:
     fooled time by +0.046 s (t 12.8); it still doesn't move his yards an attempt over a season of games (t -0.1).
 - Not built yet from #98: screens and RPOs beyond the bubble, double moves, hard counts, the line's hard / soft sell,
   disguise and simulated pressures, belief tallies for trick plays, players noticing tells, the scouting notes.
+
+## 41. Coverage actions: zone landmarks, hand-offs, break and drive (#112)
+
+`docs/design/proposals/112-coverage-actions.md` (approved 2026-11-30). This step makes zone coverage fully read and
+gives every zone defender break and drive's finish. A zone defender here: not in man, not a blitzer, not locked on a
+receiver by a match read. Every change plays as before at a zone coverage of 75.
+
+- **Landmarks** (section 4): how far past his area's edge he reaches for a receiver - 3 + 4 x (zone coverage - 0.75)
+  yd, at least 0.5 (was 3 for everyone): 3.96 at 99, 2 at 50. Not for the curl-flat and apex players (below).
+- **Curl-flat and apex keep their leverage** (Rob asked for every position checked, 2026-12-01): those two play by
+  section 4's leverage rules (over the top of #2's stem; walling #2). The generic pieces - how tight he sits (#89 A)
+  and how far he reaches - pulled a good one off them: the slot defender at zone coverage 95 against 55 gave up +0.45
+  yards a dropback as Cover 3's curl-flat, +0.32 in Cover 3 Match, +0.51 as Cover 4's apex. For them both stay fixed
+  (the 75 values); they still read zone coverage at the catch and on the break.
+- **Hand-offs: tried and taken out.** As how hard he holds the receiver he has against the next one into his area (2
+  x (1 + 2 x (0.75 - zone coverage)) yd off that pairing, 2 for everyone before): a poor zone Mike holding on made
+  Cover 4 *better* - the whole defence 48.8% complete, 5.4 yards an attempt with the Mike at 55, against 59.6% and
+  7.7 at 95 - since in a matching coverage holding on to your man is right. Hand-offs come with #112's named rules
+  (Cover 1 hand-offs, cut calls), where who passes whom is explicit.
+- **Break and drive:** the break (section 6: 3 - 12 x (zone coverage - 0.75) ticks after he sees the throw, his lag
+  set by anticipation) and the drive at full speed were already built. New: at the catch a zone defender **contests
+  it by his zone coverage** (section 15's catch window, + 3.0 x (zone coverage - 0.75); it read his man coverage,
+  whatever he was playing).
+- **The finish:** the closest zone defender at the catch plays the ball (the swat, by his pass breakups) or the man
+  (the hit, by his **hit power**, with the same odds), the hit with chance 0.5 + 0.6 x (hit or wrap - 0.5): 0.2 at
+  0, 0.8 at 100. A hit that lands knocks it loose (an incompletion, `PassReport::ball_play` 6). The defender you
+  control doesn't hit on his own (rulebook 38; the 3D buttons for it - A hit, X swat - aren't built yet).
+- **Why the contest** (tested 2026-12-01): landmarks, the hand-off, how tight he sits and the break each move the play
+  by about 0.2 yards an attempt at most, even made two to three times stronger (every defender at 50 against 99;
+  `tune --eleven --zone N`): the AI QB reads the windows, so a tighter or looser zone moves which receiver he throws
+  to and when, not what he gets. At the catch the QB can't adapt.
+
+**Measured:**
+- `test_coverage_actions.cpp` (zone calls, 24 reps a play): every defender's zone coverage 50: 69.7% complete, 9.9
+  yards an attempt; 99: 62.5%, 8.4. Hits tried 3% of plays at hit or wrap 0, 14% at 100; knocked loose 7% of tries at
+  hit power 40, 12% at 99.
+- Passing drill (`tune --eleven --reps 60 --zone N`, 11 personnel, every coverage): zone coverage 55: 64.5% complete,
+  7.8 yards an attempt; 95: 61.0%, 6.9.
+- Rating effect (`docs/tuning-ratingeffect.txt`, 4,000 games, +20; single row / group row): all seven defenders' zone
+  coverage -0.19 opponent yards an attempt (t 5.9); a safety -0.08 (t 5.7), both -0.14 (t 6.4); the Mike -0.00 (the
+  score moves, mt 2.1), the Mike and the base linebackers -0.05 (t 1.8; the score, mt 3.1); a corner -0.03 (t 1.4),
+  all three -0.06 (t 2.0, margin 1.4: just short). The corners are mostly the deep-third and flat players, rarely the
+  closest at a catch over the middle. Hit power +20 for the whole defence moves the score (+0.45 margin, t 2.1), not
+  opponent completion (t 1.4).
+- In a league (`mgmt/tests/test_movement_league.cpp`, "zone coverage league check": default-32, 256 games each way,
+  every defender's zone coverage set to his man coverage as the before): points 22.43 / 22.41 a team-game, yards a
+  carry 4.58 / 4.52, completion 64.5% / 65.2%, yards an attempt 7.37 / 7.23, sacks 2.72 / 2.68. Linebackers' and
+  safeties' zone ratings sit 9-10 points above their man ratings on the rosters; the league numbers barely move.
+- Fast mode (`tune --fastcheck 400 --reps 20`): matches (0 checks failed).
+- **Every position checked** (each of the seven defenders alone at zone coverage 95 against 55, in Cover 2, Tampa 2,
+  Cover 3, Cover 3 Match, Cover 4, Palms, Cover 6, the fire zone and Cover 1; 100 reps a play on paired seeds, yards a
+  dropback): after the curl-flat and apex fix, none of the 63 is worse by 2 standard errors; 21 are better by more
+  (the biggest: the hook beside the Mike in Cover 2 -1.0, Tampa 2 -1.7, Cover 6 -0.8; the Mike in Cover 3 -0.7 and
+  the fire zone -0.7; the deep-half safeties in Tampa 2 -0.6 / -0.7), the rest within noise (Palms and Cover 1 barely
+  read it: those defenders are matched or in man).
+- **The Mike at the catch** (60 reps a play, his zone coverage 55 -> 95): he's the nearest defender on 19% of
+  attempts in Cover 2 (the middle hole: often outside the 2 m contest, 90% -> 86% caught on him), 9% in Tampa 2 (66%
+  -> 62%, 9.1 -> 6.9 yards an attempt on him), 13% in Cover 3 (94% -> 87%, 9.7 -> 7.5) and Cover 3 Match (81% -> 71%,
+  10.2 -> 8.0), 14-16% in Cover 4 (91% -> 83%; the whole defence 62.8% complete either way).
+- Not built from #112 yet: the named coverage rules (motion, collisions, stack and bunch, Cover 1 hand-offs,
+  match-quarters checks, cut / wall / push, spy, peel, plaster, red-zone match, mesh under-over), coverage tags, and
+  the 3D hit button.

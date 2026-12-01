@@ -136,6 +136,7 @@ int g_targets = 0;
 int g_qbstats = 0, g_te_level = 0, g_qbrealism = 0;
 bool g_uc = false; // --uc: the trace's pass from under centre
 double g_pabite = 1; // --pabite X: the play-action bite x X (PassSetup::pa_bite; #98)
+int g_zone = -1;     // --zone N: every defender's zone coverage at N in the passing tuner (#112)
 const char* g_probe = nullptr; const char* g_levels = "60,99";
 int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
 int g_fastcheck = -1;                      // --fastcheck N: N games a mode, full vs fast (section 29)
@@ -238,6 +239,8 @@ int run_passing(int reps, bool eleven)
                 s.personnel = g_personnel;
                 s.under_center = g_uc; // --uc: every pass from under centre (#98)
                 s.pa_bite = Scalar(g_pabite);
+                if (g_zone >= 0)
+                    for (SkillRatings& d : s.defenders) d.zone_coverage = g_zone;
                 if (g_hustle >= 0) {
                     for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
                     for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
@@ -1050,6 +1053,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--targets") && i + 1 < argc) g_targets = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--uc")) g_uc = true;
         if (!std::strcmp(argv[i], "--pabite") && i + 1 < argc) g_pabite = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--zone") && i + 1 < argc) g_zone = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--pacheck") && i + 1 < argc) g_pacheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);

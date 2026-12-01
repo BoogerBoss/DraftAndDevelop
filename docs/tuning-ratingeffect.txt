@@ -115,3 +115,12 @@ Unit rows (--unit, 2000 games): change of direction, all receivers: yards an att
 #98 (2026-12-01, 2,000 games, --effectonly "play fake"):
 play fake                          QB            yards an attempt              6.881    6.879   -0.003   -0.1   -0.25  -0.7  FAIL: moves nothing
 play fake (pumps, #98)             QB            s a pump biter is fooled      0.130    0.176   +0.046   12.8   -0.25  -0.7  moves
+
+#112 (2026-12-01, 4,000 games, --effectonly "zone coverage"; zone players contest the catch by zone coverage; the hand-off tried and dropped;
+curl-flat and apex keep their leverage):
+zone coverage                      Mike          opponent yards an attempt     6.801    6.799   -0.002    0.1   +0.39   2.1  moves the score
+zone coverage                      safety        opponent yards an attempt     6.801    6.721   -0.081    5.7   +0.39   3.7  moves
+zone coverage (#112)               corner        opponent yards an attempt     6.801    6.775   -0.027    1.4   +0.16   1.1  FAIL: moves nothing
+zone coverage (#112), all seven    defence       opponent yards an attempt     6.801    6.608   -0.194    5.9   +1.21   4.7  moves
+Unit rows (--unit): the Mike and base linebackers -0.052 (t 1.8; score mt 3.1, moves the score); both safeties -0.142 (t 6.4, moves); the three corners -0.057 (t 2.0, mt 1.4: fails, just short).
+hit power (#112 the hit at the catch), unit (all seven and the backers): opponent completion 0.640 -> 0.638 (t 1.4); margin +0.45 (mt 2.1): moves the score.

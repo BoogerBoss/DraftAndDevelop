@@ -2066,6 +2066,20 @@ std::vector<Row> rows()
     add("zone coverage", "safety", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
         for (int i = 5; i < (u ? 7 : 6); ++i) t.defenders[std::size_t(i)].zone_coverage = t.defenders[std::size_t(i)].zone_r() + 20;
     });
+    // #112: zone landmarks and hand-offs (corner; unit: the three corners) and the whole defence's zone play (one row:
+    // all seven either way); the hit at the catch reads hit power (a safety; unit: all seven).
+    add("zone coverage (#112)", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].zone_coverage = t.defenders[std::size_t(i)].zone_r() + 20;
+    });
+    add("zone coverage (#112), all seven", "defence", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool) {
+        for (SkillRatings& r : t.defenders) r.zone_coverage = r.zone_r() + 20;
+        for (SkillRatings& r : t.backers) r.zone_coverage = r.zone_r() + 20;
+    });
+    add("hit power (#112 the hit at the catch)", "safety", "opponent completion", &G::opp_comp, -1, [](Team& t, bool u) {
+        for (int i = (u ? 0 : 5); i < (u ? 7 : 6); ++i) t.defenders[std::size_t(i)].hit_power += 20;
+        if (u)
+            for (SkillRatings& r : t.backers) r.hit_power += 20;
+    });
     // The Mike (unit: and the base linebackers).
     add("tackling", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::tackling));
     add("block shedding", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::block_shedding));

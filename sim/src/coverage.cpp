@@ -59,6 +59,12 @@ constexpr Scalar kThirdCushion = Scalar(7);     // the deep-third corner's cushi
 constexpr Scalar kThirdDrive = Scalar(12);      // ... he drives on #1's short break at this depth or less (yd)
 constexpr Scalar kZoneGap = Scalar(2.4);        // #89 A: zone coverage's pull on how far over a route he sits
 constexpr Scalar kZoneBreak = Scalar(12);       // #89 A: zone coverage's ticks on the break on a throw in his zone
+// #112 landmarks: how far past his area's edge a zone player reaches for a receiver - kZoneSlack + kZoneReach x (zone
+// coverage - 0.75) yd (3 at 75, 3.96 at 99, 2 at 50). (Tried and dropped, 2026-12-01: hand-offs as how hard he holds the
+// receiver he has, 2 x (1 + 2 x (0.75 - zone coverage)) yd - a poor zone Mike holding on made Cover 4 better, 48.8%
+// complete against 59.6% with a good one: in a matching coverage holding on is right. Hand-offs come with #112's named
+// rules.)
+constexpr Scalar kZoneSlack = Scalar(3), kZoneReach = Scalar(4);
 
 bool deep_job(Job j)
 {
@@ -1037,12 +1043,13 @@ void PassPlay::assign_zone_matches()
         const int lag = defender_lag(i);
         const Vec2 home = anchor(i, lag);
         const Scalar widen = home.y - z.landmark.y; // how far his area has shifted
+        const Scalar slack = zone_slack(i);
         for (int k = 0; k < 5; ++k) {
             if (taken[std::size_t(k)]) continue;
             const BodyId rid = receivers_[std::size_t(k)];
             const Vec2 rp = seen(rid, lag);
             const Vec2 rv = seen_vel(rid, lag);
-            if (rp.y < z.y_min + min(widen, Scalar(0)) - yards(3) || rp.y > z.y_max + max(widen, Scalar(0)) + yards(3)) continue;
+            if (rp.y < z.y_min + min(widen, Scalar(0)) - slack || rp.y > z.y_max + max(widen, Scalar(0)) + slack) continue;
             if (rp.x < -yards(6) || rp.x > yards(15)) continue; // a swing behind the line counts too
             // A vertical past his hand-off depth belongs to the deep players.
             const bool vertical = rv.x > Scalar(5) && abs(rv.y) < rv.x;
@@ -1141,6 +1148,18 @@ Scalar PassPlay::eye_follow(int i) const
 {
     const Scalar pr = unit(setup_.defenders[std::size_t(i)].play_recognition);
     return clamp(Scalar(1) + kEyeFollowK * (Scalar(0.75) - pr), kEyeFollowMin, kEyeFollowMax);
+}
+
+// #112: the curl-flat and apex players play by leverage rules (section 4: over the top of #2's stem, walling #2); the
+// generic zone pieces - how tight he sits, how far he reaches - pulled a good one off them (the slot defender at 95
+// against 55: Cover 3 +0.45 yards a dropback, Cover 4 +0.51), so for them those stay fixed.
+bool PassPlay::zone_leverage_job(Job j) { return j == Job::CurlFlat || j == Job::Apex; }
+
+// #112 landmarks: how far past his area's edge he reaches (kZoneSlack + kZoneReach x (zone coverage - 0.75) yd).
+Scalar PassPlay::zone_slack(int i) const
+{
+    if (zone_leverage_job(roles_[std::size_t(i)].job)) return yards(kZoneSlack); // (#112: his leverage rules, as the gap)
+    return yards(max(Scalar(0.5), kZoneSlack + kZoneReach * (unit(setup_.defenders[std::size_t(i)].zone_r()) - Scalar(0.75))));
 }
 
 // Deep players: deeper than the deepest threat in the zone, positioned between threats by rule.
@@ -1342,7 +1361,9 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         if (z.job == Job::Apex) gap = yards(1.5);
         if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike || z.job == Job::BracketIn) gap = 0;
         // #89 A: how tight he sits under it is his zone coverage: x(1 + 2.4 x (0.75 - zone coverage)), at least 0.
-        gap *= max(Scalar(0), 1 + kZoneGap * (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].zone_r())));
+        // #112: not the curl-flat and apex players - their leverage rules (over the top of #2's stem, walling #2) set
+        // where they sit, and a tighter good one gave up more yards (zone_leverage_job).
+        if (!zone_leverage_job(z.job)) gap *= max(Scalar(0), 1 + kZoneGap * (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].zone_r())));
         // 3rd and 4th down: squeeze anything short of the line to gain - sit on it, tackle it short.
         if (setup_.down >= 3 && setup_.to_go >= 3 && pp.x < yards(static_cast<Scalar>(setup_.to_go))) gap = min(gap, yards(0.5));
         target.x = max(target.x, min(z.landmark.x, pp.x + gap));
@@ -1376,7 +1397,8 @@ Vec2 PassPlay::zone_target(int i, int lag) const
     const Scalar cap = z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::BracketIn ? yards(10) : (z.job == Job::TampaMike ? yards(13) : yards(15));
     target.x = min(target.x, cap);
     const Scalar widen = anchor(i, lag).y - z.landmark.y;
-    target.y = clamp(target.y, z.y_min + min(widen, Scalar(0)) - yards(3), z.y_max + max(widen, Scalar(0)) + yards(3));
+    const Scalar slack = zone_slack(i);
+    target.y = clamp(target.y, z.y_min + min(widen, Scalar(0)) - slack, z.y_max + max(widen, Scalar(0)) + slack);
     return target;
 }
 

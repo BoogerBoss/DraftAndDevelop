@@ -573,7 +573,8 @@ struct PassReport {
     int squeezes = 0; // #89 T3-28/29: downfield contests a man defender won (tuning)
     // How the ball was played (Rob 2026-11-18): 1 a defender got to it first, 2 a defender's swipe at
     // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball, 5 a jumped
-    // throw (the help defender the QB didn't see, #34). 0 otherwise.
+    // throw (the help defender the QB didn't see, #34), 6 a zone defender's hit at the catch knocked it
+    // loose (#112). 0 otherwise.
     int ball_play = 0;
     Scalar catch_difficulty = -1; // how hard the catch was, 0..1 (sets the speed it cost him)
     bool thrown_away = false;
@@ -672,6 +673,8 @@ struct PassReport {
     int pump_target = -1;          // ... the receiver he pumped at
     int pump_bit = 0;              // ... how many defenders bit on it
     Scalar pump_fooled = 0;        // ... their seconds fooled, summed
+    int hit_loose_by = -1;         // #112: the zone defender whose hit at the catch knocked it loose (defender index)
+    int zone_hits = 0;             // #112: hits tried at the catch by a zone defender (0 or 1)
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant played (#34 round 4)
     Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant played
     Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant played
@@ -1016,6 +1019,8 @@ private:
     void assign_zone_matches();
     Vec2 lock_target(int i, int lag) const;
     Scalar eye_follow(int i) const; // #98: how far he follows the QB's eyes, by play recognition (x1 at 75)
+    Scalar zone_slack(int i) const; // #112: how far past his area's edge a zone player reaches (m)
+    static bool zone_leverage_job(Job j); // #112: curl-flat and apex - leverage rules, not the generic zone pieces
     Vec2 deep_target(int i, int lag) const;
     Vec2 zone_target(int i, int lag) const;
     Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare

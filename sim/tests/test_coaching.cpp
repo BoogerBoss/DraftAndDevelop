@@ -376,16 +376,16 @@ TEST_CASE("coach tendencies at 10 play exactly as a coach without them")
 
 TEST_CASE("the play-caller's run <-> pass tendency moves his neutral run share by up to about 8 points")
 {
-    const Lean run = lean_games(24, 9600, [](Team& t) { t.oc.tend.pass_first = 1; });
-    const Lean avg = lean_games(24, 9600, [](Team&) {});
-    const Lean pass = lean_games(24, 9600, [](Team& t) { t.oc.tend.pass_first = 20; });
+    const Lean run = lean_games(40, 9600, [](Team& t) { t.oc.tend.pass_first = 1; });
+    const Lean avg = lean_games(40, 9600, [](Team&) {});
+    const Lean pass = lean_games(40, 9600, [](Team& t) { t.oc.tend.pass_first = 20; });
     MESSAGE("neutral run share: run first " << run.run_share() << ", average " << avg.run_share() << ", pass first " << pass.run_share()
                                             << " (" << avg.neutral << " neutral snaps)");
     CHECK(run.run_share() > avg.run_share() + 0.03);
     CHECK(pass.run_share() < avg.run_share() - 0.03);
     CHECK(run.run_share() - pass.run_share() < 0.25);
     // The head coach's lean when he takes the offence; the coordinator's is then ignored.
-    const Lean hc = lean_games(24, 9600, [](Team& t) {
+    const Lean hc = lean_games(40, 9600, [](Team& t) {
         t.coaching.hc_calls_offence = true;
         t.hc.tend.pass_first = 1;
         t.oc.tend.pass_first = 20;

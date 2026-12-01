@@ -139,3 +139,62 @@ TEST_CASE("movement ratings league check (#89 13-15)" * doctest::skip())
     with.print("with (as the bridge sends)");
     CHECK(with.games > 0);
 }
+
+// #112: what zone coverage at the catch point does to a league. The same league games twice on the same seeds: as the
+// bridge sends them, and with every defender's zone coverage set to his man coverage (the contest as it read before
+// #112, when a zone defender at the catch played it by his man coverage). Skipped in the normal run:
+//   footballmgmt_tests -tc="*zone coverage league check*" --no-skip     (MOVE_GAMES=N sets the games, default 128)
+namespace {
+void zone_as_man(fsim::SkillRatings& r) { r.zone_coverage = r.man_coverage; }
+void zone_as_man(fsim::Team& t)
+{
+    for (auto& r : t.defenders) zone_as_man(r);
+    for (auto& r : t.backers) zone_as_man(r);
+    for (auto& r : t.st_core) zone_as_man(r);
+    zone_as_man(t.bench.db);
+    zone_as_man(t.bench.lb);
+}
+} // namespace
+
+TEST_CASE("zone coverage league check (#112)" * doctest::skip())
+{
+#pragma warning(suppress : 4996)
+    const char* env = std::getenv("MOVE_GAMES");
+    const int games = env ? std::atoi(env) : 128;
+    Franchise f{DataDir(), {"default-32", 2027}};
+    World& w = f.w();
+    build_all_depth_charts(w);
+    const auto& teams = w.L.teams;
+    {
+        std::map<std::string, std::array<double, 3>> m; // group -> zone, man, count (as sent)
+        for (const auto& t : teams)
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const sim_team_detail::Reader x{w, *p};
+                auto& a = m[p->group];
+                a[0] += x.r("zone_coverage");
+                a[1] += x.r("man_coverage");
+                a[2] += 1;
+            }
+        for (const auto& [g, a] : m)
+            std::printf("  %-5s sent: zone coverage %5.1f  man coverage %5.1f  (%d players)\n", g.c_str(), a[0] / a[2], a[1] / a[2], int(a[2]));
+    }
+    Totals with, without;
+    for (int i = 0; i < games; ++i) {
+        const std::string& home = teams[std::size_t(i) % teams.size()].id;
+        const std::string& away = teams[(std::size_t(i) * 7 + 3) % teams.size()].id;
+        if (home == away) continue;
+        LeagueGame lg = league_game_setup(w, home, away, 9000 + std::uint64_t(i), false);
+        fsim::Game a(lg.setup);
+        a.play_all();
+        with.add(a);
+        zone_as_man(lg.setup.teams[0]);
+        zone_as_man(lg.setup.teams[1]);
+        fsim::Game b(lg.setup);
+        b.play_all();
+        without.add(b);
+    }
+    std::printf("Zone coverage league check: default-32, %d games each way, the same seeds\n", int(with.games));
+    without.print("zone as man (before #112)");
+    with.print("with (as the bridge sends)");
+    CHECK(with.games > 0);
+}
