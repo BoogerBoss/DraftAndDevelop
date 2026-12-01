@@ -1634,8 +1634,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      closest one at the catch swats or hits by his hit-or-wrap tendency; landmarks set how far past his area he
      reaches. Hand-offs as "hold your man" backfired (helped a poor Mike in Cover 4) and wait for the named rules;
      curl-flat and apex keep a fixed sit and reach. All 63 position × zone-call cells checked, none worse. +20 zone
-     coverage: −0.19 opponent yards per attempt for all seven, safeties −0.14; corners just short (t 2.0). Not built:
-     the 3D hit and swat buttons.
+     coverage: −0.19 opponent yards per attempt for all seven, safeties −0.14; corners just short (t 2.0; to recheck
+     with #92 and #116). **Then (sim 31b6aba, Rob):** the 3D buttons (A hits, X swats) and zone hand-offs (a lapse
+     leaves the new defender a step late; a bust leaves both on one man).
 113. **Play style and role fit distribution check** (**approved 2026-12-01**, proposals/113-style-and-role-spread.md; runs once #108 is built) (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
@@ -1676,7 +1677,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      games a row, so most single-player rows can't be read. A faster test mode (or a smarter paired design: shared
      seeds, only the plays he's in, variance reduction) so every rating's effect reads clearly in a sensible run
      time; #92's report and every later tuning check use it. With the 3d session (tools/tune).
-117. **Scheme supply check** (Rob 2026-12-01, from #113): across generated leagues, every scheme (#4) can find
+117. **Scheme supply check** (**approved 2026-12-01**, proposals/117-scheme-supply-check.md: each scheme fed under a
+     third of the league, cover ratio 1.2×, fit cost, price premium, draft flow; college trends drift toward pro
+     demand; staff mention scarce roles; runs with #113) (Rob 2026-12-01, from #113): across generated leagues, every scheme (#4) can find
      enough players of the styles and roles it wants, so no scheme is unplayable in some leagues; fixes go to the
      generator first, as in #113.
 118. ~~**News filters**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #101; proposals/118-news-filters.md: ten grouped kinds, a Following filter, headline muting, remembered filters, and one search box over news, transactions and history): the news feed filtered by kind (moves, staff, business,
@@ -1700,6 +1703,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      offseason slot, a "Community club" identity, goodwill softening fans' reaction to bad news): players' charity and community events (a camp, a hospital
      visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
      players; a counterweight to the negative news.
+123. **Scheme eras** (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
+     spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
