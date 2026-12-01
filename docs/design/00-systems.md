@@ -1317,8 +1317,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     move morale, fans, AI calls and free agents' asks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
-65. **Agency business** (Rob 2026-11-21, from #42; **nice to have, end of the line**, Rob 2026-11-22; proposal
-    written, questions open: proposals/65-agency-business.md): agents recruiting draft prospects and poaching each other's
+65. ~~**Agency business**~~ **Done: approved 2026-12-01** (Rob 2026-11-21, from #42; nice to have, end of the line;
+    proposals/65-agency-business.md; no agent discipline; endorsements are part of a player's interest in money): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
 66. ~~**Roster control: head coach vs GM**~~ **Dropped 2026-11-26** (Rob: "The user has final say on everything for
@@ -1677,7 +1677,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 117. **Scheme supply check** (Rob 2026-12-01, from #113): across generated leagues, every scheme (#4) can find
      enough players of the styles and roles it wants, so no scheme is unplayable in some leagues; fixes go to the
      generator first, as in #113.
-118. **News filters** (Rob 2026-12-01, from #101): the news feed filtered by kind (moves, staff, business,
+118. ~~**News filters**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #101; proposals/118-news-filters.md: ten grouped kinds, a Following filter, headline muting, remembered filters, and one search box over news, transactions and history): the news feed filtered by kind (moves, staff, business,
      facilities, injuries) and by the people and teams you follow, as the news grows.
 119. **Executive Hall of Fame rules** (Rob 2026-12-01, from #100): who votes, when an executive becomes eligible,
      how many go in a year and what the case reads (the résumé, #77 awards, titles); #51 names the hall and #100
