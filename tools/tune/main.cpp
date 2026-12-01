@@ -120,6 +120,7 @@ int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
 int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
 int g_ratingeffect = 0; bool g_effect_unit = false;
+std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
 int g_coachsoak = 0;
@@ -1046,6 +1047,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--coachsoak") && i + 1 < argc) g_coachsoak = std::atoi(argv[i + 1]);

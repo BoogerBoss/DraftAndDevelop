@@ -104,6 +104,10 @@ struct SkillRatings {
     int hand_r() const { return hand_fighting < 0 ? 75 : hand_fighting; }
     // #89 tier 3 (32): the five jukes apart (CarrierRatings, contact.h); -1 = not supplied: elusiveness.
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
+    // #89 13-15: the movement ratings (rulebook 33): getting to speed, a sideways step at low speed, a cut at full
+    // speed. -1 = not supplied: as before (his speed rating carries his push off the mark; no cut is better or worse).
+    int acceleration = -1, agility = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
     template <class F> void each_physical_split(F f)
     {
         for (int* v : {&stiff_arm, &leg_drive})
@@ -198,6 +202,9 @@ struct QbRatings {
     // -1 = not supplied: 75 (every QB slipped at the same odds, his pocket presence aside).
     int break_sack = -1;
     int break_sack_r() const { return break_sack < 0 ? 75 : break_sack; }
+    // #89 13-15: the movement ratings (rulebook 33; SkillRatings). -1 = not supplied: as before.
+    int acceleration = -1, agility = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
     int presnap_r() const { return presnap < 0 ? decisions : presnap; }
     int recognition_r() const { return recognition < 0 ? decisions : recognition; }
     int progressions_r() const { return progressions < 0 ? decisions : progressions; }

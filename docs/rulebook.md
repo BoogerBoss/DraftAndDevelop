@@ -2105,7 +2105,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   terms ("c") are back to full, c = 1 (#34 the back, Rob 2026-11-21: step 3's 0.4 flattened every
   carrier, returners too).
 - **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
-  2% and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The jukes apart** (#89
+  the floor and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The floor** (#89 13-15)
+  moves with the two men: 2% + 0.1 x (c x (elusiveness - 0.75) - k x (tackling - 0.75)), kept 0.5%-6% (2% at even
+  ratings, as before; 4% for a 95 juke against a 75 tackler). **The jukes apart** (#89
   T3-32): "elusiveness" in every attempt is the juke the situation calls for, or the spin while he's spinning:
   - a tackler going low (his willingness under 30): **hurdle**;
   - one from the side or behind (more than 60 degrees off the carrier's heading): **stop and go**, letting him
@@ -2117,7 +2119,10 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   contact 20), yards a carry at 40 / 99: all the jukes 4.41 / 4.76, dead leg 4.50 / 4.63, stop and go 4.42 / 4.66,
   spin 4.48 / 4.50, jump cut 4.47 / 4.44. The jump cut moves nothing: a tackler near the line arrives under control
   and the miss chance sits at its 2% floor, so how elusive the carrier is doesn't show. Its natural home is the cut in
-  the hole, with the movement ratings (#89 13-15).
+  the hole, with the movement ratings (#89 13-15): since then the floor moves with the juke (above), and once agility
+  is sent the jump cut reads jump cut + (agility - 75) / 2 (agility against his position, section 39). Measured at
+  +20 for one back over 4,000 games, both still move his yards a carry by under 0.03 (t under 1): the jump cut decides
+  few tackles.
 - **Which juke it was** (animation step 3, 2026-11-25): the juke under way keeps the situation it was picked for
   (`ContactSystem::juke_kind()`: dead leg, jump cut, hurdle, stop and go), so the game can show a hurdle as a jump.
   It's a read-out only: the same choice as above, picked once as the juke starts, and nothing in the sim reads it.
@@ -3669,9 +3674,9 @@ not on its own.
 | # | Rating | Meaning | In the sim |
 |---|---|---|---|
 | 1 | Speed | Top speed | Read: everyone's top speed (14, 16, 17, 18, 24) |
-| 2 | Acceleration | Burst to top speed | Rushers only, blended with speed (16). For everyone: not wired yet (#89 T2-15) |
-| 3 | Agility | Quick feet in tight spaces at low speed: a jump cut in the hole, a stutter at the line, mirroring a release, a pocket side step, a DT's lateral step | Not wired yet (#89 T2-13) |
-| 4 | Change of direction | Turning hard at full speed: a cutback, a deep out, a safety reversing, a returner zig-zagging | Not wired yet (#89 T2-14) |
+| 2 | Acceleration | Burst to top speed | Read in 39: everyone's push the way he's going, running free (#89 13-15). No longer blended into rushers' speed |
+| 3 | Agility | Quick feet in tight spaces at low speed: a jump cut in the hole, a stutter at the line, mirroring a release, a pocket side step, a DT's lateral step | Read in 39: everyone's sideways and braking push at low speed (#89 13-15) |
+| 4 | Change of direction | Turning hard at full speed: a cutback, a deep out, a safety reversing, a returner zig-zagging | Read in 39: everyone's sideways and braking push at full speed (#89 13-15) |
 | 5 | Balance | Staying up in contact | Read in 16, 18 |
 | 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
 | 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point (#89 T2-16). Batted balls and kick blocks: not built |
@@ -3869,3 +3874,54 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
   the same hash (tested). The look-ahead copy of the play holds the user's input as it holds the QB's.
 - **Not built yet:** choosing the defensive call yourself, rush-move buttons for a user lineman (the
   stick only), a big-hit button, special teams.
+
+## 39. Movement: acceleration, agility, change of direction (#89 13-15)
+
+Every player's legs push toward the speed and direction he wants, at most his drive force (strength, leverage and
+his cleats, section 16). Running free - no hands on him, nobody's hands on his - the three movement ratings shape
+that limit by direction (`World::free_running_force`):
+
+- **Acceleration**: the push the way he's going (from a stand, the way he faces). Getting to speed.
+- **Agility**: the push sideways or braking, at low speed. A juke's side step, a stutter, mirroring a release, a
+  pocket side step, a tackle's lateral step.
+- **Change of direction**: the push sideways or braking, at full speed. A cut, a cutback, a deep out, a safety
+  turning. Agility owns the sideways push up to 40% of his sprint speed, change of direction from 85%, blended between.
+
+Each rating is a scale on its part of the push: **1 + 0.57 x (rating - 75) / 100** (99: x1.137, 75: x1, 50: x0.857),
+never more than his cleats hold. In a block (hands on him, or his on someone) none of them counts: that push is
+strength, and the rush's first step stays get-off. Everyone reads them, linemen included (a pull, a mirror before
+the hands, a lateral step); the linemen's pull toward 75 above 75 (section 16) applies to them as to speed.
+
+**Against his position.** Management sends each movement rating against his position across the league: 75 + (his
+rating - the mean over every rostered player in his group, worked out for each game). An average corner, guard or
+quarterback moves exactly as before; (`positions.json`'s starter means were tried first: they sit 7-16 points above
+the rosters, unevenly by group - corners furthest - which made every defence slower than its offence, +2 points a
+team-game); a 99 and a 50 at the same position stay 49 points apart (Rob: about 0.15 s on 10 yards). The differences
+between positions stay where they were: a skill player's push off the mark from his speed (6.5 + 3 x speed m/s per
+kg), a lineman's from his strength. A rusher's speed is no longer averaged with acceleration (acceleration is its own).
+
+**What it measures** (`test_movement_ratings.cpp`, a 95 kg back at speed 75):
+
+| | 99 | 75 | 50 |
+|---|---|---|---|
+| 10 yards from a stand (acceleration) | 1.45 s | 1.52 s | 1.60 s |
+| Out of a 90-degree cut at full speed, back to 90% speed (change of direction) | 1.22 s | - | 1.57 s |
+| Side step out of a jog, 0.3 s (agility) | 0.43 m | - | 0.36 m |
+
+The width: Rob asked for about 0.15 s on 10 yards between a 99 and a 50 at a position. The research
+(`docs/research/measurables-by-position.md`) puts the rating scale at 1 point per 0.01 s on the split, which would
+be 0.49 s for 49 points - but that scale is across positions (a 50 is slower than an average lineman), and the
+sim's speed rating is already about 2.7 times narrower than its research scale on the 40 (0.36 s against 0.98 s),
+which puts the matching acceleration width at about 0.18 s. Kept at 0.15 s.
+
+Not supplied (-1), or 75: the body moves exactly as before. They tire as speed does (section 25), and off days
+leave them alone, like speed. Agility also folds into the jump cut (section 18).
+
+**In a league** (`mgmt/tests/test_movement_league.cpp`: default-32, 256 games played twice on the same seeds, with
+and without the three): points 22.26 / 22.28 a team-game, yards a carry 4.37 / 4.46, sacks 2.32 / 2.60 a team-game
+(6.3% / 7.1% of dropbacks), completion 66.3% / 65.0%, yards an attempt 7.36 / 7.26, separation at the throw 5.44 /
+5.46 yd - all inside the NFL ranges. **One player at +20** (`docs/tuning-ratingeffect.txt`, 4,000 games): a back's
+acceleration +0.09 yards a carry (t 4.1), his change of direction +0.06 (t 2.7), a corner's acceleration -0.07
+opponent yards an attempt (t 2.0); every receiver's change of direction +0.14 to +0.31 yards an attempt, both ends'
+acceleration +0.13 sacks (unit rows). A back's agility moves his yards by +0.02 (t 0.7): few tackles turn on the
+low-speed step.

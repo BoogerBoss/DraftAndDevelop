@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -28,9 +30,16 @@ struct CarrierRatings {
     // #89 T3-32: the five jukes apart (the card's; elusiveness is their average). A move reads its own: the spin the
     // spin; a juke the one its situation calls for (ContactSystem::juke_rating). -1 = not supplied: elusiveness.
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
+    // #89 13-15: agility (rulebook 39; sent against his position's mean, 75 = average). The jump cut is the cut in the
+    // hole, its home: once agility is sent the jump cut moves half his agility's way. -1 = not supplied: the jump cut.
+    int agility = -1;
     int spin_r() const { return spin < 0 ? elusiveness : spin; }
     int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
-    int jump_cut_r() const { return jump_cut < 0 ? elusiveness : jump_cut; }
+    int jump_cut_r() const
+    {
+        const int j = jump_cut < 0 ? elusiveness : jump_cut;
+        return agility < 0 ? j : std::clamp(j + (agility - 75) / 2, 0, 100);
+    }
     int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
     int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }
 };

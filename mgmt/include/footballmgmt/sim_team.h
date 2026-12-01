@@ -22,6 +22,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -42,6 +43,50 @@ struct SimRoster {
 namespace sim_team_detail {
 
 inline int clamp100(double v) { return std::clamp(static_cast<int>(std::lround(v)), 0, 100); }
+
+// #89 13-15: the league's mean of a rating over the rostered players of a group (Reader::move). fill_sim_team works
+// them out once for the team it fills (MoveMeansScope); outside it, each call walks the league.
+struct MoveMeans {
+    std::map<std::pair<std::string, int>, double> mean; // (group, rating index) -> mean
+};
+inline thread_local const MoveMeans* g_move_means = nullptr;
+inline double league_mean(const World& w, const std::string& group, int idx)
+{
+    if (g_move_means) {
+        const auto it = g_move_means->mean.find({group, idx});
+        if (it != g_move_means->mean.end()) return it->second;
+    }
+    double sum = 0;
+    int n = 0;
+    for (const auto& t : w.L.teams)
+        for (const Player* q : w.on_team(t.id, Status::Roster))
+            if (q->group == group) {
+                sum += q->rating_i(idx);
+                ++n;
+            }
+    return n == 0 ? -1 : sum / n;
+}
+struct MoveMeansScope {
+    MoveMeans m;
+    const MoveMeans* prev = g_move_means;
+    explicit MoveMeansScope(const World& w)
+    {
+        std::map<std::pair<std::string, int>, std::pair<double, int>> acc;
+        const int keys[3] = {w.pd.rating("acceleration"), w.pd.rating("agility"), w.pd.rating("change_of_direction")};
+        for (const auto& t : w.L.teams)
+            for (const Player* q : w.on_team(t.id, Status::Roster))
+                for (int k : keys) {
+                    auto& a = acc[{q->group, k}];
+                    a.first += q->rating_i(k);
+                    ++a.second;
+                }
+        for (const auto& [key, a] : acc) m.mean[key] = a.first / a.second;
+        g_move_means = &m;
+    }
+    ~MoveMeansScope() { g_move_means = prev; }
+    MoveMeansScope(const MoveMeansScope&) = delete;
+    MoveMeansScope& operator=(const MoveMeansScope&) = delete;
+};
 
 struct Reader {
     const World& w;
@@ -71,6 +116,17 @@ struct Reader {
         const int i = w.pd.trait(key);
         return i >= 0 && static_cast<std::size_t>(i) < p.personality.size() ? std::clamp(p.personality[static_cast<std::size_t>(i)], 1, 20) : 10;
     }
+    // #89 13-15: a movement rating (acceleration, agility, change of direction) against his position across the
+    // league: 75 + (his - the mean of every rostered player in his group). The sim's scale is within a position (Rob:
+    // a 99 and a 50 at the same position about 0.15 s apart over 10 yards); the differences between positions stay
+    // in speed and strength. (Against the whole roster, not positions.json's starter means: those sit 7-16 points
+    // above the rosters by group, and unevenly, which tilted the league toward the offence.)
+    int move(const char* key) const
+    {
+        const int i = w.pd.rating(key);
+        const double mean = league_mean(w, p.group, i);
+        return mean < 0 ? p.rating_i(i) : clamp100(75 + p.rating_i(i) - mean);
+    }
     fsim::Scalar kg() const { return fsim::Scalar(p.body.weightLb * 0.4536); }
     int penalties() const { return clamp100(100 - 5 * hidden("penalty_proneness")); } // 1-20 hidden, reversed
 };
@@ -85,6 +141,9 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     const Reader x{w, p};
     fsim::SkillRatings s;
     s.speed = x.r("speed");
+    s.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
+    s.agility = x.move("agility");
+    s.change_of_direction = x.move("change_of_direction");
     s.route_running = clamp100(x.avg({"short_routes", "medium_routes", "deep_routes"}));
     // #89 C: each depth on its own (a route reads its depth's rating; the mean stays for the blends).
     s.short_routes = x.r("short_routes");
@@ -175,6 +234,9 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.pursuit = x.r("pursuit");
     l.hustle = x.r("hustle");
     l.speed = x.r("speed");
+    l.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
+    l.agility = x.move("agility");
+    l.change_of_direction = x.move("change_of_direction");
     l.power_moves = x.r("pass_block_power"); // the punch (#89 D)
     l.anchor = x.r("anchor"); // sitting down on a bull rush: the card's Anchor (#89 D; was pass block power)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
@@ -202,7 +264,10 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.anticipation = x.r("play_recognition");
     l.pursuit = x.r("pursuit");
     l.hustle = x.r("hustle");
-    l.speed = clamp100(x.avg({"speed", "acceleration"}));
+    l.speed = x.r("speed"); // #89 13-15: acceleration is its own now (it was averaged in)
+    l.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
+    l.agility = x.move("agility");
+    l.change_of_direction = x.move("change_of_direction");
     l.power_moves = x.r("power_rush");
     l.anchor = x.r("anchor");
     l.goes_for_sack = x.tend("goes_for_sack");
@@ -226,6 +291,9 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     const Reader x{w, p};
     fsim::QbRatings q;
     q.arm = x.r("arm_strength");
+    q.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
+    q.agility = x.move("agility");
+    q.change_of_direction = x.move("change_of_direction");
     q.accuracy = clamp100(x.avg({"short_accuracy", "medium_accuracy", "deep_accuracy"}));
     // #89 B: coverage recognition is the QB's post-snap read (play recognition until the cards carry it; it no
     // longer does a QB job once they do).
@@ -342,6 +410,7 @@ struct Picker {
 inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Team& t)
 {
     using namespace sim_team_detail;
+    const MoveMeansScope means(w); // #89 13-15: the league's means at each position, once for this team
     SimRoster out;
     Picker pick{w, team, {}};
     auto put = [&](int person, const Player* p) {

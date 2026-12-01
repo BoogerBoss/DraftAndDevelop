@@ -76,6 +76,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_variants.cpp
         tests/test_qb_realism.cpp
         tests/test_ratings_wiring.cpp
+        tests/test_movement_ratings.cpp
         tests/test_player_stats.cpp
         tests/test_play_record.cpp
         tests/test_events.cpp

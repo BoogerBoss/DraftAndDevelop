@@ -1902,7 +1902,7 @@ std::vector<Row> rows()
     });
     add("anchor", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anchor));
     add("play recognition", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anticipation));
-    add("speed + acceleration", "left end", "sacks made", &G::sacks_made, 1, end(&LinemanRatings::speed));
+    add("speed (acceleration its own, #89 13-15)", "left end", "sacks made", &G::sacks_made, 1, end(&LinemanRatings::speed));
     add("pursuit", "left end", "opponent yards a carry", &G::opp_ypc, -1, end(&LinemanRatings::pursuit));
     // A corner (unit: the three corners).
     add("man coverage", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::man_coverage));
@@ -1951,6 +1951,22 @@ std::vector<Row> rows()
     for (auto [name, f] : {std::pair<const char*, int SkillRatings::*>{"dead leg (#89 T3-32)", &SkillRatings::dead_leg}, {"stop and go", &SkillRatings::stop_go},
                            {"jump cut", &SkillRatings::jump_cut}, {"spin", &SkillRatings::spin}})
         add(name, "back", "yards a carry", &G::ypc, 1, [f = f](Team& t, bool) { t.receivers[4].*f = t.receivers[4].elusiveness + 20; });
+    // #89 13-15: the movement ratings (unsent, they play as before: start from 75)
+    add("acceleration (#89 13-15)", "back", "yards a carry", &G::ypc, 1, [](Team& t, bool) { t.receivers[4].acceleration = 95; });
+    add("agility (#89 13-15)", "back", "yards a carry", &G::ypc, 1, [](Team& t, bool) { t.receivers[4].agility = 95; });
+    add("change of direction (#89 13-15)", "back", "yards a carry", &G::ypc, 1, [](Team& t, bool) { t.receivers[4].change_of_direction = 95; });
+    add("change of direction (#89 13-15)", "X receiver", "yards an attempt", &G::ypa, 1, [](Team& t, bool u) {
+        if (!u) { t.receivers[2].change_of_direction = 95; return; }
+        for (int i = 0; i < 4; ++i) t.receivers[std::size_t(i)].change_of_direction = 95;
+        t.tight_end.change_of_direction = 95;
+    });
+    add("acceleration (#89 13-15)", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].acceleration = 95;
+    });
+    add("acceleration (#89 13-15)", "left end", "sacks made", &G::sacks_made, 1, [](Team& t, bool u) {
+        t.rush[0].acceleration = 95;
+        if (u) t.rush[3].acceleration = 95;
+    });
     add("returns (#89 T3-31)", "returner", "net a punt (theirs)", &G::opp_punt_net, -1, [](Team& t, bool) { t.returner.returns = t.returner.returns_r() + 20; });
     add("vision, elusiveness", "kick returner", "kick return start", &G::kr_start, 1, [](Team& t, bool) {
         t.returner.vision += 20;
@@ -1964,7 +1980,12 @@ int run_ratingeffect(int games, bool fast, bool unit)
 {
     using clock = std::chrono::steady_clock;
     const auto t0 = clock::now();
-    const std::vector<effect::Row> rows = effect::rows();
+    std::vector<effect::Row> rows = effect::rows();
+    // --effectonly TEXT: just the rows whose card rating(s) hold TEXT (a step's own rows; the written file is skipped
+    // so the full table stays as it is).
+    extern std::string g_effect_only;
+    if (!g_effect_only.empty())
+        std::erase_if(rows, [](const effect::Row& r) { return std::string(r.cards).find(g_effect_only) == std::string::npos; });
     const std::vector<GameRow> base = run(games, fast, nullptr);
     std::string out;
     char buf[1024];
@@ -2022,7 +2043,8 @@ int run_ratingeffect(int games, bool fast, bool unit)
                   std::chrono::duration<double>(clock::now() - t0).count());
     out += buf;
     std::fputs(buf, stdout);
-    if (FILE* f = std::fopen(unit ? "docs/tuning-ratingeffect-unit.txt" : "docs/tuning-ratingeffect.txt", "w")) {
+    extern std::string g_effect_only;
+    if (FILE* f = g_effect_only.empty() ? std::fopen(unit ? "docs/tuning-ratingeffect-unit.txt" : "docs/tuning-ratingeffect.txt", "w") : nullptr) {
         std::fputs(out.c_str(), f);
         std::fclose(f);
     }

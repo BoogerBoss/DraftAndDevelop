@@ -176,9 +176,14 @@ BodyParams skill_params(const SkillRatings& r)
     p.radius = Scalar(0.33);
     p.sprint_speed = Scalar(7.8) + 2 * unit(r.speed);
     p.max_speed = p.sprint_speed - Scalar(1.5);
+    // His push off the mark from his speed (a fast position pushes harder); acceleration, against his position's mean,
+    // scales it running free (#89 13-15, rulebook 39).
     p.max_drive_force = r.weight * (Scalar(6.5) + 3 * unit(r.speed));
     p.traction = Scalar(1.1);
     p.turn_rate = 10 + 6 * unit(r.routes_avg_r()); // (#89 C: the three route depths' mean)
+    p.accel_scale = movement_scale(r.acceleration);
+    p.agility_scale = movement_scale(r.agility);
+    p.cod_scale = movement_scale(r.change_of_direction);
     return p;
 }
 
@@ -191,6 +196,9 @@ BodyParams qb_params(const QbRatings& r)
     p.max_speed = Scalar(5.5);
     p.max_drive_force = 650;
     p.traction = Scalar(1.1);
+    p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33)
+    p.agility_scale = movement_scale(r.agility);
+    p.cod_scale = movement_scale(r.change_of_direction);
     return p;
 }
 
@@ -2462,7 +2470,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
                                                CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                                                              rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go},
+                                                                              rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility},
                                                tacklers, yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
     if (setup_.to_go > 0) contact_->set_line_to_gain(yards(Scalar(setup_.to_go)));
 }

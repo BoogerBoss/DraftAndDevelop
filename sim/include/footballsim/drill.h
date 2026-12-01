@@ -63,6 +63,11 @@ struct LinemanRatings {
     // -1 = not supplied: the mean of his footwork and technique (the old lead).
     int lead_block = -1;
     int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
+    // #89 13-15: the movement ratings (rulebook 33): his push running free - to speed, a sideways step, a cut (a
+    // pull, mirroring a rusher before the hands, a tackle's lateral step). Not his push in a block (strength) nor
+    // the rush's first step (get-off). -1 = not supplied: as before.
+    int acceleration = -1, agility = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.
