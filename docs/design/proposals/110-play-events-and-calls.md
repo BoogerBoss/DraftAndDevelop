@@ -396,6 +396,11 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   (`data/commentary/22-details.json`); each player's game log from the season's box scores (a season high told before
   the next snap) and back from an injury (out on the public reports of the weeks before; roster angle 7). A roster
   first now goes before the analyst's line, and one the play left no time for comes back on his next touch.
+- **More flavour (Rob 2026-11-30):** records say what they mean (`56-records.json`: the division race, the .500
+  line, point margins, one-score games, last season, home and road, and the analyst's "so what"); vague set-ups
+  ("both teams know what's at stake") replaced by concrete ones (third downs today, field-goal range, the score and
+  the time); live calls describe how the runner or catcher went down before the yards (wrapped up, a crowd, a big
+  hit, dragged down, driven back, falling forward).
 - **Not yet:** group 6 (in-game injuries #93, momentum #90, weather), award races (no MVP or player-of-the-year
   awards exist; Pro Bowl picks use a hidden placeholder score), a coach against his old team or another coach
   (coaches don't move between teams; no tenure kept), franchise records, the voice (stage 7).

@@ -77,6 +77,9 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 | foul_yards, foul_first_down | an accepted flag's yards (half the distance included; 0 none or offsetting); it gave a first down |
 | tied_before | the score was level before the snap |
 | drive_count, drive_gained, drive_secs | the drive before this snap: plays, yards from its start, seconds (0 on its first snap) |
+| off_third_att, off_third_conv | the offense's third downs today before this snap (token `{off_third}` "two of five", "oh for three") |
+| fg_range_now, fg_range_if | in field-goal range (the opponent's 37 or closer) now; not yet, but a conversion gets there |
+| tackle_how, has_assist | how he went down on a run or a catch: 1 wrapped up, 2 a crowd (an assist; token `{assister}`), 3 a big hit that stopped him dead, 4 dragged down by an arm tackle, 5 driven back (the spot gives him his forward progress), 6 falling forward for more; 0 none (a touchdown, out of bounds) |
 | roll, roll2 | two seeded rolls for the snap, 0-99 (the same for its set-up and its play): `"roll": [0, 39]` gives a detail line 40% of the snaps and leaves the plainer lines the rest (a `chance` would leave silence) |
 
 Tokens: `{off} {def} {off_city} {def_city} {qb} {carrier} {catcher} {target} {tackler} {sacker} {interceptor}
@@ -99,7 +102,12 @@ star, star_line `angle_big_day: {min: 1}` · hot_streak `angle_qb_hot` · cold_s
 `run_crossed: 1` · run_scheme `run_scheme: [1, 6]` · foul_yards `foul_yards: {min: 1}` · leader_before,
 trailer_before `tied_before: 0` · drive_count, drive_gained, drive_clock `drive_count` / `drive_gained` /
 `drive_secs: {min: 1}`. Kick events carry foul_yards, foul_first_down, tied_before, roll and roll2 too, with the same
-score tokens. Lines: `22-details.json`.
+score tokens. Lines: `22-details.json`. off_third `off_third_att: {min: 1}` · assister `has_assist: 1`.
+
+**Say something concrete (Rob 2026-11-30).** "Both teams know what's at stake" says nothing; say what is at stake:
+their third downs today, field-goal range, the score and the time, who gets the ball if they're stopped. A live call
+can describe the play before the yards ("Handoff to Redfield, up the middle, wrestled to the ground by Norwell. Looks
+like he picked up about five."), and a record needs its "so what" (below).
 
 **Kick events** - `Kickoff`, `Onside`, `Punt`, `FieldGoal`, `ExtraPoint`, `TwoPoint`, `Fake`, `Kneel`, `Penalty`
 (a pre-snap flag), `KickFollow`. Facts: quarter, clock, margin, wp, two_minute, late_close, blowout, early, playoff,
@@ -133,6 +141,15 @@ season). Each angle has tokens `{<angle>_player}`, `{<angle>_team}` and `{<angle
 his old team). "Once a season" is the season memory management keeps (`World::boothSaid`).
 
 ## Stories (away from the field; #110 C3 stories)
+
+**Records mean something (Rob 2026-11-30: "three and one... so what?").** Team facts behind the preview
+(`56-records.json`; `team_` and `other_`): `point_diff`, `diff_abs` (token `{diff_words}` "forty-one points"),
+`games_over` (wins minus losses), `home_wins`, `home_losses`, `home_games` (`{home_record}`), `road_wins`,
+`road_losses`, `road_games` (`{road_record}`), `close_wins`, `close_losses`, `close_games` (one-score games, 8 or
+fewer; `{close_record}`), `prev_result` (the game before the last), `last_season_losses`, `last_season_games`
+(`{last_season_record}`); and `rec_gap` (how many games apart the records are, + this team ahead). The preview says
+the records with what they mean (the division race, the .500 line, a point margin the record hides, one-score games,
+last season, home and road); a plain preview gets the analyst's "so what" (`StoryFollow`).
 In a managed game management also hands the booth each team's season so far, the matchup and every player's season
 line (`BoothInfo::season`, `::matchup`; tuning games have none, so they tell no stories). The booth decides when a
 story fits and raises event `Story` (follow-up `StoryFollow`) with fact `story` saying which:

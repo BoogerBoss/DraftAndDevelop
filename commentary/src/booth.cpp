@@ -51,7 +51,13 @@ const std::vector<std::string> kSnapFacts = {
     "form_league_rank", "form_near", "ties_kind", "ties_ago",
     // the line writer's (#110): where a run went, the flag's yards, the score before the snap, the drive so far
     "run_crossed", "run_side", "run_gap", "run_scheme", "run_design_side", "cutback", "foul_yards", "foul_first_down",
-    "tied_before", "drive_count", "drive_gained", "drive_secs", "roll", "roll2", "roster_back_games"};
+    "tied_before", "drive_count", "drive_gained", "drive_secs", "roll", "roll2", "roster_back_games",
+    // what's at stake, concretely (Rob: "both teams know what's at stake" says nothing): the offense's third downs
+    // today before this snap, field-goal range (the opponent's 37 or closer) now or if they convert
+    "off_third_att", "off_third_conv", "fg_range_now", "fg_range_if",
+    // how he went down (a run or a catch): 1 wrapped up, 2 a crowd (an assist), 3 a big hit, 4 dragged down by an arm
+    // tackle, 5 driven back, 6 falling forward for more; has_assist
+    "tackle_how", "has_assist"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
     "coverer", "misser", "gain", "hedge", "air", "route", "zone", "side", "spot", "spot_end", "down_distance",
@@ -63,7 +69,7 @@ const std::vector<std::string> kSnapTokens = {
     "ties_place",
     // the line writer's
     "run_side", "run_gap", "run_scheme", "foul_yards", "margin_words", "score_before", "leader_before", "trailer_before",
-    "drive_count", "drive_gained", "drive_clock", "roster_back"};
+    "drive_count", "drive_gained", "drive_clock", "roster_back", "off_third", "assister"};
 const std::vector<TokenNeed> kSnapNeeds = {
     {"run_side", "run_crossed", 1, 1}, {"run_gap", "run_crossed", 1, 1}, {"run_scheme", "run_scheme", 1, 6},
     {"foul_yards", "foul_yards", 1, kAny}, {"leader_before", "tied_before", 0, 0}, {"trailer_before", "tied_before", 0, 0},
@@ -77,7 +83,7 @@ const std::vector<TokenNeed> kSnapNeeds = {
     {"star", "angle_big_day", 1, kAny},     {"star_line", "angle_big_day", 1, kAny}, {"hot_streak", "angle_qb_hot", 1, kAny},
     {"cold_streak", "angle_qb_cold", 1, kAny}, {"drive_plays", "angle_drive", 1, kAny}, {"drive_yards", "angle_drive", 1, kAny},
     {"drive_time", "angle_drive", 1, kAny}, {"sacks_count", "angle_sacks_allowed", 1, kAny}, {"season_line", "angle_season_form", 1, kAny},
-    {"roster_old_team", "angle_roster", 1, kAny}, {"roster_injury", "angle_roster", 1, kAny}, {"roster_pick", "angle_roster", 1, kAny}, {"roster_back", "roster_back_games", 1, kAny},
+    {"roster_old_team", "angle_roster", 1, kAny}, {"roster_injury", "angle_roster", 1, kAny}, {"roster_pick", "angle_roster", 1, kAny}, {"roster_back", "roster_back_games", 1, kAny}, {"off_third", "off_third_att", 1, kAny}, {"assister", "has_assist", 1, 1},
     {"form_to_go", "form_near", 1, kAny}, {"ties_name", "ties_kind", 2, 3},
     {"ties_place", "ties_kind", 1, 3}};
 
@@ -270,7 +276,11 @@ const std::vector<std::string> kTeamStoryFacts = {"wins", "losses", "ties", "gam
                                                   "power_prev", "coach_known", "coach_side", "coach_new", "off_bye", "div_clinched",
                                                   "berth_clinched", "div_out", "clinch_div_if_win", "clinch_berth_if_win",
                                                   "elim_div_if_loss", "low_scoring", "low_scoring_def", "low_rush", "low_rush_def",
-                                                  "low_pass", "low_pass_def", "low_sacks", "low_takeaways", "power_move"};
+                                                  "low_pass", "low_pass_def", "low_sacks", "low_takeaways", "power_move",
+                                                  // what the record is made of (#110, Rob: "so what?")
+                                                  "point_diff", "diff_abs", "games_over", "home_wins", "home_losses", "home_games",
+                                                  "road_wins", "road_losses", "road_games", "close_wins", "close_losses",
+                                                  "close_games", "prev_result", "last_season_losses", "last_season_games"};
 // A team's tokens (management's), said for the story's team and, prefixed other_, the other team. Each needs its fact.
 const std::vector<std::pair<std::string, std::string>> kTeamStoryTokens = {
     {"rank_scoring_nth", "rank_scoring"}, {"rank_scoring_def_nth", "rank_scoring_def"}, {"rank_rush_nth", "rank_rush"},
@@ -278,7 +288,9 @@ const std::vector<std::pair<std::string, std::string>> kTeamStoryTokens = {
     {"rank_sacks_nth", "rank_sacks"}, {"rank_takeaways_nth", "rank_takeaways"}, {"ppg_words", "rank_scoring"},
     {"papg_words", "rank_scoring_def"}, {"rush_pg_words", "rank_rush"}, {"rush_def_pg_words", "rank_rush_def"},
     {"pass_pg_words", "rank_pass"}, {"pass_def_pg_words", "rank_pass_def"}, {"sacks_words", "rank_sacks"},
-    {"takeaways_words", "rank_takeaways"}, {"power_nth", "power_rank"}, {"coach", "coach_known"}, {"coach_last", "coach_known"}};
+    {"takeaways_words", "rank_takeaways"}, {"power_nth", "power_rank"}, {"coach", "coach_known"}, {"coach_last", "coach_known"},
+    {"diff_words", "diff_abs"}, {"home_record", "home_games"}, {"road_record", "road_games"}, {"close_record", "close_games"},
+    {"last_season_record", "last_season_games"}};
 // The place (BoothInfo::place), place_ facts in every story.
 const std::vector<std::string> kPlaceFacts = {"roof", "surface", "capacity", "sellout", "altitude", "high_altitude", "neutral",
                                               "travel_km", "tz_diff", "transatlantic", "named"};
@@ -321,7 +333,7 @@ EventDef story_event(const std::string& name)
         e.needs.push_back({"other_" + tk, "other_" + fact, 1, kAny});
     }
     for (const std::string& k : kPlaceFacts) e.facts.push_back("place_" + k);
-    for (const char* k : {"result", "key_kind", "qb_milestone_near"}) e.facts.push_back(k);
+    for (const char* k : {"result", "key_kind", "qb_milestone_near", "rec_gap"}) e.facts.push_back(k);
     for (const std::string& k : kMissingFacts) e.facts.push_back(k);
     for (const std::string& k : kMissingTokens) {
         e.tokens.push_back(k);
@@ -516,6 +528,11 @@ void Booth::base_situation(Facts& f, const PlayRecord& rec) const
     f["timeouts_off"] = rec.timeouts_off;
     f["timeouts_def"] = rec.timeouts_def;
     f["hurry"] = (rec.quarter == 2 && clock <= 120) || (rec.quarter >= 4 && clock <= 300 && margin <= 0);
+    const TeamGame& tg = game_[std::size_t(rec.offense)];
+    f["off_third_att"] = tg.third_att;
+    f["off_third_conv"] = tg.third_conv;
+    f["fg_range_now"] = rec.yardline >= 63;
+    f["fg_range_if"] = rec.yardline < 63 && rec.yardline + rec.distance >= 63;
     // Two seeded rolls for this snap (0-99; the same for its set-up and its play): a detail line takes a share of
     // the snaps ("roll": [0, 39]) and the plainer lines speak on the rest (a rule's chance would leave silence).
     std::uint64_t h = info_.seed * 0x9E3779B97F4A7C15ULL + std::uint64_t(index_) * 0xBF58476D1CE4E5B9ULL + 0x5EED;
@@ -531,6 +548,8 @@ void Booth::before_facts(Facts& f, const PlayRecord& rec, const After* after)
     const int margin = int(rec.score_off) - int(rec.score_def);
     f["tied_before"] = margin == 0;
     tok_["margin_words"] = margin_words(margin);
+    const TeamGame& tg = game_[std::size_t(o)];
+    if (tg.third_att > 0) tok_["off_third"] = tg.third_conv == 0 ? "oh for " + number_words(tg.third_att) : number_words(tg.third_conv) + " of " + number_words(tg.third_att);
     tok_["score_before"] = score_words(std::max(rec.score_off, rec.score_def), std::min(rec.score_off, rec.score_def));
     if (margin != 0) {
         tok_["leader_before"] = info_.team[std::size_t(margin > 0 ? o : 1 - o)];
@@ -1015,6 +1034,21 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     f["run"] = run;
     f["sneak"] = r && r->sneak;
     f["qb_keep"] = r && r->qb_keep;
+    // How he went down (a tackle on a run or after a catch): the report's contact when the snap was played live.
+    {
+        int how = 0;
+        if (rec.tackler >= 0 && !rec.touchdown && !(r && r->out_of_bounds)) {
+            const fsim::ContactStats* c = r ? &r->tackling : nullptr;
+            if (c && c->big_hits > 0 && (rec.completed ? rec.yac <= 10 : rec.after_contact <= 5)) how = 3; // a big hit that stopped him dead
+            else if (c && c->driven_back > 0.9) how = 5;
+            else if (rec.assist >= 0) how = 2;
+            else if (c && c->arm_tackles > 0 && rec.after_contact >= 20) how = 4;
+            else if (rec.after_contact >= 25) how = 6;
+            else how = 1;
+        }
+        f["tackle_how"] = how;
+        f["has_assist"] = rec.assist >= 0 && rec.tackler >= 0;
+    }
     // After the play.
     const int margin_after = after.score[std::size_t(o)] - after.score[std::size_t(df)];
     const int points = after.score[std::size_t(o)] - int(rec.score_off);
@@ -1056,6 +1090,7 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     if (rec.completed && rec.target >= 0) tok_person_["catcher"] = {o, rec.target};
     if (rec.target >= 0) tok_person_["target"] = {o, rec.intended >= 0 ? rec.intended : rec.target};
     if (rec.tackler >= 0) tok_person_["tackler"] = {df, rec.tackler};
+    if (rec.assist >= 0) tok_person_["assister"] = {df, rec.assist};
     if (rec.sacker >= 0) tok_person_["sacker"] = {df, rec.sacker};
     if (rec.interceptor >= 0) tok_person_["interceptor"] = {df, rec.interceptor};
     if (rec.breakup >= 0) tok_person_["breaker"] = {df, rec.breakup};
@@ -1946,6 +1981,8 @@ bool Booth::story(int kind, int t, const PlayRecord* rec, double at, int quarter
     const int tz = int(f["place_tz_diff"]);
     tok_["tz_words"] = tz == 1 ? "one time zone" : number_words(tz) + " time zones";
     const int w = int(f["team_wins"]), l = int(f["team_losses"]), ti = int(f["team_ties"]);
+    // How far apart the records are, in games (+ this team ahead): two and two against three and one is -1.
+    f["rec_gap"] = (f["team_games_over"] - f["other_games_over"]) / 2.0;
     // The final word (kFinal): the result and the record it makes.
     if (kind == kFinal) {
         const int r = score_[std::size_t(t)] > score_[std::size_t(1 - t)] ? 1 : score_[std::size_t(t)] < score_[std::size_t(1 - t)] ? -1 : 0;
