@@ -1679,7 +1679,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      generator first, as in #113.
 118. ~~**News filters**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #101; proposals/118-news-filters.md: ten grouped kinds, a Following filter, headline muting, remembered filters, and one search box over news, transactions and history): the news feed filtered by kind (moves, staff, business,
      facilities, injuries) and by the people and teams you follow, as the news grows.
-119. **Executive Hall of Fame rules** (Rob 2026-12-01, from #100): who votes, when an executive becomes eligible,
+119. ~~**Executive Hall of Fame rules**~~ **Done: approved 2026-12-01** as one Hall of Fame for players, coaches and
+     contributors (proposals/119-hall-of-fame.md: reporters vote by their lean, 5 seasons after retiring, at most 4 a
+     year at 95 %, era-defining only; the set history comes with its hall) (Rob 2026-12-01, from #100): who votes, when an executive becomes eligible,
      how many go in a year and what the case reads (the résumé, #77 awards, titles); #51 names the hall and #100
      shows your case on the legacy page. Players' and coaches' halls follow #27.
 120. **Play-action concepts** (**parked 2026-12-01**, Rob: too few play-action concepts to tune to the research;
