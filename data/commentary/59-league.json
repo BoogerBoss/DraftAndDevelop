@@ -136,8 +136,12 @@
   {"id": "ang.season_form.near", "event": "Angle", "speaker": "analyst", "when": {"angle_season_form": {"min": 1}, "form_near": 1}, "topic": "angle:season_form", "priority": 2,
    "lines": ["{season_form_player} is {form_to_go}.", "Keep an eye on {season_form_player}: {form_to_go}."]},
 
-  {"id": "ang.milestone", "event": "Milestone", "speaker": "pbp", "when": {"milestone_kind": {"min": 1}},
+  {"id": "ang.milestone", "event": "Milestone", "speaker": "pbp", "when": {"milestone_kind": [1, 7]},
    "lines": ["A milestone for {milestone_player}: {milestone_words}.", "That's {milestone_words} for {milestone_player}."]},
+  {"id": "ang.season_high", "event": "Milestone", "speaker": "pbp", "when": {"milestone_kind": [8, 11]},
+   "lines": ["That's {milestone_words} for {milestone_player}.", "{milestone_player} already has {milestone_words}."]},
+  {"id": "ang.season_high.an", "event": "Milestone", "speaker": "analyst", "when": {"milestone_kind": [8, 10], "quarter": [1, 3]}, "priority": 1,
+   "lines": ["And {milestone_player} is having his best day of the year. That's {milestone_words}, with time to add to it.", "Already {milestone_words} for {milestone_player}, and there's plenty of game left."]},
   {"id": "ang.milestone.career", "event": "Milestone", "speaker": "pbp", "when": {"milestone_kind": [5, 7]}, "priority": 1,
    "lines": ["A milestone for {milestone_player}: {milestone_words}.", "{milestone_player} reaches a milestone: {milestone_words}."]},
 

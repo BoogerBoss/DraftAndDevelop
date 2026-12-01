@@ -4,10 +4,13 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 #include <set>
 
 #include "footballcall/broadcast.h"
+#include "footballcall/words.h"
+#include "footballsim/passplay.h"
 
 using namespace fcall;
 
@@ -378,4 +381,112 @@ TEST_CASE("the game's numbers are true: third downs at the breaks match the play
     }
     MESSAGE("third-down lines checked: " << checked);
     CHECK(checked > 0);
+}
+
+// The line writer's facts (#110): where a run went, a flag's yards, the score before the snap and the drive so far are
+// true to the plays.
+TEST_CASE("the line writer's facts are true: run gaps, flag yards, the score before the snap, the drive so far")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    std::map<std::string, int> checked;
+    using fsim::PlayKind;
+    auto scrimmage = [](PlayKind k) { return k == PlayKind::Pass || k == PlayKind::Run || k == PlayKind::Scramble || k == PlayKind::Sack; };
+    for (std::uint64_t seed = 41; seed <= 48; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        for (const Line& l : b.booth->lines()) {
+            if (l.snap < 0 || std::size_t(l.snap) >= plays.size()) continue;
+            const fsim::PlayRecord& r = plays[std::size_t(l.snap)];
+            std::string low = l.text;
+            for (char& c : low) c = char(std::tolower(static_cast<unsigned char>(c)));
+            const auto has = [&](const std::string& w) { return low.find(w) != std::string::npos; };
+            if (l.rule.rfind("call.run.gap", 0) == 0) {
+                const double y = r.cross_y / 10.0;
+                REQUIRE(r.crossed);
+                if (has("up the middle")) CHECK_MESSAGE(std::abs(y) <= 1.2, l.text);
+                else if (has("left")) CHECK_MESSAGE(y > 1.2, l.text);
+                else CHECK_MESSAGE((has("right") && y < -1.2), l.text);
+                ++checked["gap"];
+            }
+            if (l.rule == "call.run.cutback") {
+                const double hole = double(fsim::run_book()[std::size_t(r.run_id)].hole_y), y = r.cross_y / 10.0;
+                CHECK_MESSAGE(hole * y < 0, l.text);
+                ++checked["cutback"];
+            }
+            if (l.rule == "flag.yards" || l.rule == "flag.dpi.big" || l.rule == "flag.half_distance" || l.rule == "pen.false_start.half" ||
+                l.rule == "pen.offside.half") {
+                // The next record starts from the enforced spot.
+                // (the next snap's: a half's end leaves a kickoff next, nothing to check against)
+                if (std::size_t(l.snap) + 1 >= plays.size()) continue;
+                const fsim::PlayRecord& n = plays[std::size_t(l.snap) + 1];
+                if (n.offense != r.offense || !scrimmage(n.kind)) continue;
+                const int yards = std::abs(int(n.yardline) - int(r.yardline));
+                if (has("yard")) // (a half-the-distance line may leave the number out)
+                    CHECK_MESSAGE(has(number_words(yards) + (yards == 1 ? " yard" : " yards")), l.text << " (" << yards << ")");
+                ++checked["flag"];
+            }
+            if (l.rule.rfind("pre.score", 0) == 0) {
+                // The score itself, or the offense's margin ("up four").
+                const int m = int(r.score_off) - int(r.score_def);
+                const std::string score = score_words(std::max(r.score_off, r.score_def), std::min(r.score_off, r.score_def));
+                const std::string margin = m == 0 ? "level" : (m > 0 ? "up " : "down ") + number_words(std::abs(m));
+                CHECK_MESSAGE((has(score) || has(margin + ",") || has(margin + ".") || has(margin + " with")), l.text);
+                ++checked["score"];
+            }
+            if (l.rule.rfind("pre.drive", 0) == 0 && l.rule != "pre.drive.stalled" && has(" plays")) {
+                // The drive's snaps so far: back to the possession's start (another offense, or a kickoff).
+                int n = 0;
+                for (int j = l.snap - 1; j >= 0; --j) {
+                    const fsim::PlayRecord& p = plays[std::size_t(j)];
+                    if (p.offense != r.offense || p.kind == PlayKind::Kickoff || p.kind == PlayKind::Onside) break;
+                    n += scrimmage(p.kind);
+                }
+                CHECK_MESSAGE(has(number_words(n) + " plays"), l.text << " (" << n << ")");
+                ++checked["drive"];
+            }
+        }
+    }
+    for (const auto& [k, n] : checked) MESSAGE(k << ": " << n);
+    CHECK(checked["gap"] > 10);
+    CHECK(checked["flag"] > 0);
+    CHECK(checked["score"] > 5);
+    CHECK(checked["drive"] > 0);
+}
+
+// #110 game logs: a season high told before the next snap, once a stat; back from an injury on his first touch.
+TEST_CASE("game logs: season highs once each, back from an injury")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int highs = 0, backs = 0;
+    for (std::uint64_t seed = 31; seed <= 34; ++seed) {
+        BoothInfo b = info(seed);
+        b.background = [](int t, int p, Facts& f, Tokens& k) {
+            f["known"] = 1;
+            f["games_logged"] = 4;
+            f["best_rush_yds"] = 60;
+            f["best_rec_yds"] = 60;
+            f["best_pass_yds"] = 200;
+            f["best_sacks"] = 2;
+            if (t == 0 && p == fsim::kPersonReceiver + 1) f["back_games"] = 3, k["back_words"] = "after missing three games with a knee injury";
+        };
+        const Broadcast g = broadcast_game(setup(seed), rs, b);
+        std::map<std::string, int> told;
+        for (const Line& l : g.booth->lines()) {
+            if (l.rule.rfind("ang.season_high", 0) == 0) {
+                CHECK(l.at < 0); // before the next snap
+                CHECK_MESSAGE(++told[l.text] == 1, l.text);
+                ++highs;
+            }
+            if (l.rule.rfind("ang.roster.back", 0) == 0) {
+                CHECK(l.text.find("after missing three games with a knee injury") != std::string::npos);
+                ++backs;
+            }
+            CHECK(l.text.find('{') == std::string::npos);
+        }
+    }
+    MESSAGE("season highs " << highs << ", back from injury " << backs);
+    CHECK(highs > 0);
+    CHECK(backs > 0);
 }

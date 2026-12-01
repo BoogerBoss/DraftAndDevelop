@@ -390,11 +390,15 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   engine's scoreboard as the other games finish); the head coach, the stadium and the visitors' trip, a bye, the
   analyst's key to the game told before kickoff and checked at the half and after the third, ties across the field
   (hometown, former and college teammates) (`data/commentary/59-league.json`; README "The league around the game").
-- **Not yet:** group 6 (in-game injuries #93, momentum #90, weather, award races), a coach against his old team or
-  another coach (coaches don't move between teams; no tenure kept), franchise records, back from injury, a player
-  against his own season (game logs), the voice (stage 7).
-  Wanted facts the line writer listed: run direction, penalty yards, timeouts left, the score before the snap in
-  set-up lines, drive facts every snap.
+- **The line writer's facts and game logs (2026-11-30):** where a run crossed the line (side, gap, the scheme called,
+  a cutback), an accepted flag's yards (half the distance too), the score before the snap in set-up lines, the drive
+  so far on every snap, two seeded rolls a snap so a detail line takes a share without leaving silence
+  (`data/commentary/22-details.json`); each player's game log from the season's box scores (a season high told before
+  the next snap) and back from an injury (out on the public reports of the weeks before; roster angle 7). A roster
+  first now goes before the analyst's line, and one the play left no time for comes back on his next touch.
+- **Not yet:** group 6 (in-game injuries #93, momentum #90, weather), award races (no MVP or player-of-the-year
+  awards exist; Pro Bowl picks use a hidden placeholder score), a coach against his old team or another coach
+  (coaches don't move between teams; no tenure kept), franchise records, the voice (stage 7).
 
 ## Rob's answers (2026-11-29)
 1. **Left and right:** from the offense's view.

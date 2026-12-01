@@ -5,7 +5,8 @@ pro football broadcast talks about beyond the play, checks each against what the
 to build next. The first batch (records, streaks, the matchup, quarterbacks' and players' season lines, last game,
 late stakes) is built: `data/commentary/56-stories.json`. Group 1 (the game's numbers, `57-numbers.json`), group 2
 (injuries and roster firsts, `58-roster.json`) and groups 3-5 (the league around the game, `59-league.json`) are built
-too; what's left is in the #110 proposal's build status.
+too, and so are the season highs and back from injury (game logs, 2026-11-30); what's left is in the #110 proposal's
+build status.
 
 ## How broadcasts use stories (what the research says)
 

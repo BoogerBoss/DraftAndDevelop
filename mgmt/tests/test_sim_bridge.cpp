@@ -193,7 +193,10 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
                                            // public too (#110 groups 2-5): roster firsts, the injury report, league leaders, ties
                                            "debut", "first_start", "new_team", "inj_status", "new_deal", "draft_pick", "draft_ago",
                                            "lg_rank_pass_yds", "lg_rank_pass_td", "lg_rank_rush_yds", "lg_rank_rec_yds", "lg_rank_sacks",
-                                           "lg_rank_picks", "hometown_game", "tie_kind", "tie_ago"};
+                                           "lg_rank_picks", "hometown_game", "tie_kind", "tie_ago",
+                                           // the game log (box scores) and the public injury reports
+                                           "games_logged", "best_rush_yds", "best_rec_yds", "best_pass_yds", "best_sacks", "best_catches",
+                                           "back_games"};
     for (const auto& [k, v] : f) CHECK_MESSAGE(allowed.count(k) == 1, k);
     // Season memory lives in the World.
     CHECK_FALSE(info.said_this_season(0, fsim::kPersonQB, "background"));
@@ -493,4 +496,80 @@ TEST_CASE("booth feed: the race, the league's ranks, the place and scores from e
     CHECK(games[0].tokens.at("loser") == w.L.team(away).name);
     CHECK(games[0].tokens.at("final_score") == "twenty-seven to thirteen");
     w.season.results.clear();
+}
+
+// #110: a player's game log (his best game this season, from the box scores) and back from an injury (out on the public
+// reports of the weeks just before).
+TEST_CASE("booth feed: season highs from the game log, back from an injury")
+{
+    Lab L;
+    World& w = L.w;
+    const std::string home = w.L.teams[0].id, away = w.L.teams[1].id;
+    const int season = w.year.season;
+    w.season.schedule.games.clear();
+    w.season.schedule.games.push_back({"T3", 3, home, away});
+    const GameRequest r{"T3", season, 3, home, away, false, false, true, 47};
+    const SimMatch m = prepare_sim_match(w, r, false);
+    const std::string qb = m.lineups[0][std::size_t(fsim::kPersonQB)];
+    const std::string wr = m.lineups[0][std::size_t(fsim::kPersonReceiver)];
+    REQUIRE(!qb.empty());
+    REQUIRE(!wr.empty());
+    SimEngine engine;
+    const int yards[] = {180, 265, 220};
+    for (int i = 0; i < 3; ++i) {
+        SimBoxScore b;
+        b.gameId = "G" + std::to_string(i);
+        b.home = home;
+        b.away = away;
+        b.season = season;
+        b.week = i + 1;
+        SimPlayerLine pl;
+        pl.playerId = qb;
+        pl.snaps = 60;
+        pl.line.pass_yards = yards[i];
+        b.players[0].push_back(pl);
+        engine.boxes[b.gameId] = b;
+    }
+    SimBoxScore old;
+    old.gameId = "OLD";
+    old.season = season - 1;
+    SimPlayerLine big;
+    big.playerId = qb;
+    big.snaps = 60;
+    big.line.pass_yards = 450; // last season: not this season's log
+    old.players[0].push_back(big);
+    engine.boxes[old.gameId] = old;
+    // The receiver was out the last two weeks with a hamstring (the public reports); week 0 he played through it.
+    auto& reps = w.teams.at(home).injuryReports;
+    reps.clear();
+    for (int wk : {1, 2}) {
+        InjuryReportWeek rw;
+        rw.season = season;
+        rw.week = wk;
+        InjuryReportLine l;
+        l.playerId = wr;
+        l.bodyPart = "hamstring";
+        l.designation = "Out";
+        l.played = false;
+        rw.lines.push_back(l);
+        reps.push_back(rw);
+    }
+    const fcall::BoothInfo info = booth_info(w, m, &engine);
+    fcall::Facts f;
+    fcall::Tokens t;
+    info.background(0, fsim::kPersonQB, f, t);
+    CHECK(f["games_logged"] == 3);
+    CHECK(f["best_pass_yds"] == 265);
+    fcall::Facts g;
+    fcall::Tokens u;
+    info.background(0, fsim::kPersonReceiver, g, u);
+    CHECK(g["back_games"] == 2);
+    CHECK(u["back_words"] == "after missing two games with a hamstring injury");
+    // He played in week 2 after all: only week 1's absence, and that's not the week just before.
+    reps[1].lines[0].played = true;
+    const fcall::BoothInfo again = booth_info(w, m, &engine);
+    fcall::Facts h;
+    fcall::Tokens v;
+    again.background(0, fsim::kPersonReceiver, h, v);
+    CHECK(h.count("back_games") == 0);
 }

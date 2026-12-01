@@ -183,6 +183,7 @@ private:
     int key_kind_ = 0, key_team_ = -1; // the key: 1 run the ball, 2 stop the run, 3 get after the quarterback, 4 take it away
     std::set<std::string> elsewhere_told_;
     std::map<std::tuple<int, int, int>, int> ms_prev_; // (team, person, milestone stat) -> the total last seen
+    std::set<std::tuple<int, int, int>> season_high_; // (team, person, kind) season highs told
     std::set<std::pair<int, int>> ties_said_;
     std::set<std::string> ties_names_; // the players a tie has been told about (one story per pair)
     struct Milestone {
@@ -228,6 +229,12 @@ private:
     std::map<std::pair<int, int>, int> game_td_; // touchdowns this game, by (team, person)
     std::string position_name(int p) const;
     void base_situation(Facts& f, const fsim::PlayRecord& rec) const;
+    // The line writer's facts (#110): the score before the snap (tied_before; tokens margin_words from the offense's
+    // side, score_before, leader_before, trailer_before) and an accepted flag's yards (foul_yards, foul_first_down)
+    // when after is given; drive_facts: the drive before this snap (drive_count plays, drive_gained yards, drive_secs;
+    // tokens drive_count, drive_gained, drive_clock), all 0 on its first snap.
+    void before_facts(Facts& f, const fsim::PlayRecord& rec, const After* after);
+    void drive_facts(Facts& f, const fsim::PlayRecord& rec);
     void add_angles(Facts& f) const;
     Tally& tally(int team, int p) { return tally_[std::size_t(team)][p]; }
 
