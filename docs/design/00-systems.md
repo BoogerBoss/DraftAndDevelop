@@ -149,8 +149,8 @@ last section.**_
 
 ## 4. Players: positions, roles, proficiency
 - **Groups, roles, archetypes (02 2a):** players listed by group; each role has its own overall (role grade). Archetype
-  = a two-word, derived "how he plays" label, display only, fogged. **The on-field style label is read from tendencies
-  only, shown as just the name** (#74, 2026-11-22; fuller name lists in #70).
+  = a two-word, derived "how he plays" label, display only, fogged. **One play style per player: #108's (ratings,
+  with the tendencies Rob put in them), on the card;** #74's tendency-only style label is retired (#70, 2026-11-30).
 - **Proficiency (02 2a; #26, approved 2026-11-19; proposals/26-proficiency-position-or-role.md):** 1–100 **per
   position** (25 positions; roles nest inside with their own grades and weights; MIKE, WILL, SAM and sub are one
   position, off-ball LB; returner, gunner, holder have none). Proficiency = knows the spot; role weights = suits the
@@ -1341,7 +1341,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     #62's trade pass). Check they agree with each other (a prospect and a pro of the same projected value price alike),
     with the market, and with sourced real-league patterns; tune in soak.
 
-70. **Labels and names: full review** (**parked 2026-11-29**, Rob: overlaps #37 and #108) (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
+70. ~~**Labels and names: full review**~~ **Done: approved 2026-11-30** (proposals/70-labels-and-names.md): one play
+    style per player, #108's as Rob defined it (the separate #74 tendency style list goes; tendencies still show as
+    words and scout notes, no habits); Pro Bowl → All-Conference, All-Pro → All-League everywhere; coach trait
+    Technician → Mr. Fundamentals, tag Veteran leader (mentor) → Veteran leader; duplicate lists merged; each label
+    family in one place (card: overall · position · play style). Original (unparked after #108) (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
     from the numbers, never set; no word clashes; one tone): player personality archetypes (02 P8's list), coach
     personality labels, GM labels and theme words (#44), team identities, agent words (#42), front-office tags, ladders
     from #24, and **style labels for every position** (#74: read from tendencies only; Rob 2026-11-22 wants more
