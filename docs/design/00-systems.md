@@ -1670,7 +1670,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
         coordinators' (run-pass mix, 4th downs, two-minute, coverage and blitz mix), with no repeated-call exploits.
      10. **Game planning** (#97): each AI team's weekly game plan answers its opponent and its own roster (attacks a
          weak corner, protects a weak tackle, leans on its strengths), and changes in the game when it isn't working.
-116. **Faster rating-effect test** (Rob 2026-12-01, from #92): one player's +20 is mostly lost in the noise at 4,000
+116. **Faster rating-effect test** (**approved 2026-12-01**, proposals/116-faster-rating-effect-test.md: paired plays
+     from a library of game states, measured in expected points on the plays each rating can touch, adaptive run
+     length, three doses; built by the 3d session after its wiring list, before #92's weight changes) (Rob 2026-12-01, from #92): one player's +20 is mostly lost in the noise at 4,000
      games a row, so most single-player rows can't be read. A faster test mode (or a smarter paired design: shared
      seeds, only the plays he's in, variance reduction) so every rating's effect reads clearly in a sensible run
      time; #92's report and every later tuning check use it. With the 3d session (tools/tune).
@@ -1690,10 +1692,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      QB takes the short routes before the deep over; PA cross's outside reads are poor; straight dropbacks gain about
      a yard more under centre than from the gun (research: about equal). Targets then: +2.5 yards an attempt under
      centre, +0.5 from the gun (11 personnel).
-121. **Fans' reactions feed** (Rob 2026-12-01, from #56): fans reacting to moves and results (a signing, a cut
+121. ~~**Fans' reactions feed**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #56;
+     proposals/121-fans-voice-and-community.md; Monday talk radio for your market): fans reacting to moves and results (a signing, a cut
      favourite, a losing streak, a new stadium), by fan type (06 O7) and mood, beside players' posts in News; with
      #55's talk radio suggestion. Shows the fans' side of what MG32's fan confidence already measures.
-122. **Community work** (Rob 2026-12-01, from #56): players' charity and community events (a camp, a hospital
+122. ~~**Community work**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #56; with #121: a club programme in an
+     offseason slot, a "Community club" identity, goodwill softening fans' reaction to bad news): players' charity and community events (a camp, a hospital
      visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
      players; a counterweight to the negative news.
 
