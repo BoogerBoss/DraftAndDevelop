@@ -1625,7 +1625,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
      calls); Cover 1 hand-offs on crossers (the robber and the lurk passing a crosser on). **Step 0: research** more
      situations like these before the proposal is written. With the sim (coverage), beside #98.
-113. **Play style and role fit distribution check** (Rob 2026-11-30, from #108): generate large player pools and check
+113. **Play style and role fit distribution check** (**approved 2026-12-01**, proposals/113-style-and-role-spread.md; runs once #108 is built) (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
 114. ~~**AI roster cuts check**~~ **Done: approved 2026-11-30** (proposals/114-ai-roster-cuts.md, research
@@ -1663,6 +1663,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      games a row, so most single-player rows can't be read. A faster test mode (or a smarter paired design: shared
      seeds, only the plays he's in, variance reduction) so every rating's effect reads clearly in a sensible run
      time; #92's report and every later tuning check use it. With the 3d session (tools/tune).
+117. **Scheme supply check** (Rob 2026-12-01, from #113): across generated leagues, every scheme (#4) can find
+     enough players of the styles and roles it wants, so no scheme is unplayable in some leagues; fixes go to the
+     generator first, as in #113.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
