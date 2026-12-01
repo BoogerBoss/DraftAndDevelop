@@ -1587,8 +1587,16 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      style; role grades on the depth chart and a Roles tab. Spectacular catch renamed Acrobatic catch. Play-style weights reviewed for every group (styles only
      choose the label; QB Field general renamed Conductor; Every down back is equal weights); end review added
      scheme discipline to defenders, coverage recognition to TEs, anchor to the line, and kept hustle out of grades.
-109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
-     and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
+109. ~~**AI draft logic and mock drafts**~~ **Done: approved 2026-11-30** (proposals/109-ai-draft-logic.md; research
+     ai-draft-logic.md): a draft report first (positions by round, need hit rate, QBs onto good starters, doubling
+     up, specialists, odd picks with reasons), tuned to the research; the pick score uses #34's position values (no
+     second scoring; specialists pushed down by them), need as a one-tier tiebreak and an age tiebreak; settled
+     positions push away by odds (a young starter or recent high pick; the minus fades as the starter ages and an
+     old one becomes a need, no cap); needs refresh after every pick (today's audit is cached for the day), with a
+     minus at a position just picked, small at multi-starter positions; tier cliffs make reaches, trade-ups and runs;
+     trades tuned to real counts; mocks from the consensus board plus this logic, several outlets; each AI pick's
+     reason in the ticker and a post-draft page per team. Original (Rob 2026-11-28, from #38; widened 2026-11-30):
+     look at the drafting logic as a whole so teams actually draft logical players.
 110. ~~**Play events, play descriptions and the commentary booth**~~ **Done: approved 2026-11-29**
      (proposals/110-play-events-and-calls.md). The sim records each snap's moments (events) and what kind of play it
      was (route, throw type, catch zone, run hole); a commentary library outside the sim runs a two-person named booth:
@@ -1610,6 +1618,32 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 113. **Play style and role fit distribution check** (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
+114. **AI roster cuts check** (Rob 2026-11-30, from #109): the same sense check for AI cut-downs to 53 and practice
+     squads: who gets cut and kept by position, value and contract, how often a team keeps too few or too many at a
+     position, practice-squad stashing and waiver claims; a report with odd moves and their reasons, tuned to real
+     cut-down patterns (research first).
+115. **AI sense audit** (Rob 2026-11-30, from #109): one pass checking that every AI team's decisions read as
+     sensible to a fan, the way #109 does for the draft and #114 for cuts. For each area, a report of what AI teams
+     do, odd moves flagged with their reasons, checked against real patterns (research first), tuned in soak:
+     1. **Free agency:** who signs whom, at what price, by position (no starter money for a second QB behind a young
+        starter; spending within the cap plan).
+     2. **Re-signings, tags and extensions:** who is kept, tagged or let walk; young stars extended before the market.
+     3. **AI-to-AI player trades:** they read sensibly (a contender doesn't sell its starter mid-season); #85 covers
+        exploits against you.
+     4. **Depth charts and starters:** the best players start; a high rookie QB sits or starts for a reason; a
+        struggling starter is benched.
+     5. **Cap health over years:** dead money, pushed-forward restructures, cap trouble that lasts; teams don't all
+        drift to one cap shape.
+     6. **Rebuild or contend:** each team's direction matches its roster and record (sellers and buyers at the
+        deadline).
+     7. **In-season replacements:** injury signings, IR, practice-squad call-ups and waiver claims fill the right
+        positions quickly.
+     8. **Staff hires and firings:** owners fire and hire coaches and GMs for believable reasons at real rates; hires
+        fit the team.
+     9. **Offensive and defensive play-calling** (#97): calls by down, distance, score and time look like real
+        coordinators' (run-pass mix, 4th downs, two-minute, coverage and blitz mix), with no repeated-call exploits.
+     10. **Game planning** (#97): each AI team's weekly game plan answers its opponent and its own roster (attacks a
+         weak corner, protects a weak tackle, leans on its strengths), and changes in the game when it isn't working.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
