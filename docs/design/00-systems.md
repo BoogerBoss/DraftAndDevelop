@@ -1577,15 +1577,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
     summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
     coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
-101. **Follow anyone** (Rob 2026-11-26, from #71): the bell and "remind me" for any person, not just players (e.g. an
+101. **Follow anyone** (**approved 2026-12-01**, proposals/101-small-extras.md; teams too: a bell on the team page) (Rob 2026-11-26, from #71): the bell and "remind me" for any person, not just players (e.g. an
     alert when a coordinator you like becomes available or changes jobs).
-102. **Compare staff** (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
+102. **Compare staff** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
     player compare (09 6d), on the shared page's ratings and history.
-103. **Owner budget news** (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
+103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
 104. **New stadium and relocation** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
 105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
-106. **Ribbon-cutting news** (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
+106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
 107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
 108. ~~**Roles review**~~ **Done: approved 2026-11-30** (proposals/108-roles-review.md): a role is a graded spot
      on the depth chart, a play style how he plays. Roles: QB Pocket passer, Mobile QB · RB HB, Third-down,
@@ -1666,6 +1666,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 117. **Scheme supply check** (Rob 2026-12-01, from #113): across generated leagues, every scheme (#4) can find
      enough players of the styles and roles it wants, so no scheme is unplayable in some leagues; fixes go to the
      generator first, as in #113.
+118. **News filters** (Rob 2026-12-01, from #101): the news feed filtered by kind (moves, staff, business,
+     facilities, injuries) and by the people and teams you follow, as the news grows.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
