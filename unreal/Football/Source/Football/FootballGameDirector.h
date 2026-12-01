@@ -197,6 +197,7 @@ private:
 	int32 GifFrames = 0, GifFramesTaken = 0;
 	float GifStart = 0.f;
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
+	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
 	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
 	float ShotTime = 3.f;
 	bool bShotTaken = false;

@@ -70,7 +70,7 @@
    "lines": ["{other} have had the better of {team} lately. They've won every one of the last few meetings.", "{other} have owned this matchup recently."]},
 
   {"id": "story.preview", "event": "Story", "speaker": "pbp", "when": {"story": 7, "team_games": {"min": 1}, "other_games": {"min": 1}},
-   "set": {"said_preview": 1},
+   "set": {"said_preview": 1}, "then": "StoryFollow",
    "lines": ["{other} come in at {other_record}. {team} are {record}.", "It's {other}, {other_record}, against {team}, {record}.",
              "{team} are {record} on the year, {other} {other_record}."]},
   {"id": "story.preview.unbeaten", "event": "Story", "speaker": "pbp", "when": {"story": 7, "team_games": {"min": 1}, "other_games": {"min": 3}, "other_losses": 0, "other_ties": 0},

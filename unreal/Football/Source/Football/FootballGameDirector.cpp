@@ -119,6 +119,13 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
 		// -FootballGifCarries: only the runs (and the carries after catches) to their tackles, for reviewing contact.
 		bGifCarries = FParse::Param(FCommandLine::Get(), TEXT("FootballGifCarries"));
+		FString Around;
+		if (FParse::Value(FCommandLine::Get(), TEXT("FootballGifAround="), Around, false))
+		{
+			TArray<FString> Parts;
+			Around.ParseIntoArray(Parts, TEXT(","));
+			for (const FString& P : Parts) GifAround.Add(FCString::Strtoui64(*P, nullptr, 10));
+		}
 		FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballShotKicks="), ShotKicks);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballShotKickAt="), ShotKickAt);
@@ -1266,11 +1273,18 @@ void AFootballGameDirector::HandleCapture()
 		else if (Stage != EStage::Result) GifTail = -1.f; // nothing carried this snap: no tail
 		bGifNow = bGifNow && (bCarry || (Stage == EStage::Result && GifTail >= 0.f && GifTail < 1.f));
 	}
+	if (!GifAround.IsEmpty())
+	{
+		bGifNow = false;
+		for (uint64 F : GifAround) bGifNow = bGifNow || (GFrameCounter + 45 >= F && GFrameCounter <= F + 105);
+		if (GFrameCounter > FMath::Max(GifAround) + 120) FPlatformMisc::RequestExit(false, TEXT("FootballGif"));
+	}
 	if (!GifDir.IsEmpty() && PlayTime >= GifStart && bGifNow)
 	{
 		if (GifFramesTaken < GifFrames)
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%05d.png"), GifFramesTaken)), true, false);
+			UE_LOG(LogTemp, Log, TEXT("Football gif frame %d at %llu"), GifFramesTaken, uint64(GFrameCounter));
 			++GifFramesTaken;
 		}
 		else

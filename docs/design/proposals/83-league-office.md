@@ -63,4 +63,6 @@ Tampering (dropped with #60); appeals; coach and team fines; contract disputes (
 ## Rob's answers (2026-11-27)
 - Just a commissioner. No appeals. No small coach or team fines. No contract disputes.
 - The commissioner changes only by retirement or an owners' vote (Q5 yes).
+- **The owners' vote (Rob 2026-11-30):** called at the annual meeting only when the owners' approval of him is very
+  low (unpopular rulings, falling revenue, a long tenure); 3/4 of owners to remove him; at most once every 3 seasons.
 - Steeper on both tails: a 20 never, a 1 about every other year; base rates halved; offseason risk in.

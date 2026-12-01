@@ -149,8 +149,8 @@ last section.**_
 
 ## 4. Players: positions, roles, proficiency
 - **Groups, roles, archetypes (02 2a):** players listed by group; each role has its own overall (role grade). Archetype
-  = a two-word, derived "how he plays" label, display only, fogged. **The on-field style label is read from tendencies
-  only, shown as just the name** (#74, 2026-11-22; fuller name lists in #70).
+  = a two-word, derived "how he plays" label, display only, fogged. **One play style per player: #108's (ratings,
+  with the tendencies Rob put in them), on the card;** #74's tendency-only style label is retired (#70, 2026-11-30).
 - **Proficiency (02 2a; #26, approved 2026-11-19; proposals/26-proficiency-position-or-role.md):** 1–100 **per
   position** (25 positions; roles nest inside with their own grades and weights; MIKE, WILL, SAM and sub are one
   position, off-ball LB; returner, gunner, holder have none). Proficiency = knows the spot; role weights = suits the
@@ -609,7 +609,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   staff-hire picks; **supplemental draft** for prospects knocked out of the main draft by story events (about 0–2 a
   year; bid a round, forfeit it next year), **in** (Rob 2026-11-18); UDFA scramble after the last pick.
 - **Contracts and cap (03 #22, B1–B10, R11–R13):** two cap models (full pro-style / simple). Cap ~$325M in 2027
-  (placeholder), rising with revenue; floor 90 % cash per team over blocks + 95 % league-wide; full rollover; top-51
+  (placeholder), rising with revenue; floor 90 % cash per team over blocks (no league-wide rule, #17); full rollover; top-51
   offseason rule. Minimum salaries by credited seasons; signing bonus prorated over max 5 years; rookie deals slotted
   (4 years, 5th-year option for first-rounders); franchise and transition tags; RFA tenders; incentives (LTBE / NLTBE);
   holdouts or hold-ins by personality. Full figures in 03 B1–B8.
@@ -740,24 +740,30 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
 
 ## 14. Owner, money and fans
-- **Owner (06 U3, U4, O1, O2):** personality on 5 scales (patience, spending, time horizon, involvement, motive).
-  Goals tiered primary / secondary / stretch each season, plus a multi-year vision (06 #2); **standing** as a 5-step
-  label + arrow; fired after a spell at "very low" or a severe miss. End-of-season
-  review (report card, verdict, next goals, budget, one pitch for extra money). Max 2 one-off conversations a season.
-  An emergency meeting comes at **low** standing. Owner personality is stored 1–20 and **shown as words**.
+- **Owner (06 U3, U4, O1, O2; current design #15, refreshed 2026-11-30):** personality on 5 scales (patience,
+  spending, time horizon, involvement, motive), stored 1–20, shown as words on #24's two-ended ladder. Goals tiered
+  primary / secondary / stretch each season (scaled), culture goals, a multi-year vision; **standing in five areas**
+  (Winning, Development, Culture, Goals, Money; overall the weighted mean, Winning about 0.55), each a 5-step label +
+  arrow; a yearly expectation; one goal swap a season at camp. End-of-season review (report card by area, verdict,
+  next goals; no pitch, #79 dropped: the swap and #49's asks cover it). Max 2 one-off conversations a season. A
+  meeting at **low** overall or any area **very low**. Firing: any year, always after a warning (#16).
 - **Your career (02 #25):** reputation; a warning before firing; being fired continues the save; rival approaches;
   interest elsewhere hurts your standing. How the job market works after a firing is not designed yet.
-- **Budget (06 O3, O4, U6):** revenue minus the owner's share = budget; owner sets a minimum and maximum per area
-  (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash). League 90 % cash
-  floor applies whatever the owner.
+- **Budget (#49, refreshed 2026-11-30):** the owner's letter each year: a total (revenue less his share, × goodwill
+  from standing) over **three areas** (Players, Staff, Facilities), each with a floor and ceiling; money moves freely
+  between areas within them; every signing, hire and project checks its area; ask the owner above a ceiling; unspent
+  money partly returns to him. Running costs (travel, equipment, scouting trips, marketing campaigns) are the
+  owner's. The 90 % cash floor applies whatever the owner (#17).
 - **Revenue (06 O5):** tickets (demand model incl. atmosphere), suites, concessions, merchandise (stars sell), shared
-  TV deal, playoffs. Every lever has a real trade-off. **Sponsors are in**, designed with the rest of the club's
-  money in design backlog #49 (#29 folded in, Rob 2026-11-26).
+  TV deal, playoffs. Every lever has a real trade-off. **Sponsors:** one choice a season (#49 B7): the marketing
+  director brings three one-year offers; no naming rights.
 - **Fans (06 O7):** 7 types (Hardcore, Core, Family, Fair-weather, Corporate, Casual, International); mix from market
   and history, shifted by your choices; fan confidence; home atmosphere from hardcore and core fans → home-field edge.
-- **Facilities (06 U5):** training (development) · medical centre (recovery, prevention) · film and analytics (game
-  prep, fog) · weight room (physical growth, wear) · stadium amenities (revenue). Levels 1–5, any level bought directly
-  at steep cost, about a season to build, decline without reinvestment.
+- **Facilities (#78, refreshed 2026-11-30):** four groups (Stadium, Training facilities, Player amenities, Player
+  services) of sub-facilities, each with its own level shown as a word and a league rank; upgraded one step at a
+  time (each dearer, build time by size, works at its old level while built), paid from the Facilities area;
+  renovation resets ageing (a step lost every 5 years without it); upkeep yearly. Field surface a league standard,
+  roofs fixed.
 - **Taxes (06 O9):** each city none / low / medium / high; a player and coach preference.
 - **Business layer (06 U7; 09 7a):** **Off / Delegate / Full, switchable any time.** The Business section always shows; when
   Off, the parts that are off are greyed out (owner and facilities stay usable) (Rob 2026-11-18).
@@ -1341,7 +1347,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     #62's trade pass). Check they agree with each other (a prospect and a pro of the same projected value price alike),
     with the market, and with sourced real-league patterns; tune in soak.
 
-70. **Labels and names: full review** (**parked 2026-11-29**, Rob: overlaps #37 and #108) (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
+70. ~~**Labels and names: full review**~~ **Done: approved 2026-11-30** (proposals/70-labels-and-names.md): one play
+    style per player, #108's as Rob defined it (the separate #74 tendency style list goes; tendencies still show as
+    words and scout notes, no habits); Pro Bowl → All-Conference, All-Pro → All-League everywhere; coach trait
+    Technician → Mr. Fundamentals, tag Veteran leader (mentor) → Veteran leader; duplicate lists merged; each label
+    family in one place (card: overall · position · play style). Original (unparked after #108) (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
     from the numbers, never set; no word clashes; one tone): player personality archetypes (02 P8's list), coach
     personality labels, GM labels and theme words (#44), team identities, agent words (#42), front-office tags, ladders
     from #24, and **style labels for every position** (#74: read from tendencies only; Rob 2026-11-22 wants more
@@ -1542,7 +1552,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     (proposals/98-player-intelligence.md; research fakes-disguise-coverage-actions.md, play-action-and-fakes-evidence.md):
     one fooling model for every deception (reading rating vs the trickster, aggression as commit timing); play-action
     by the evidence (situation, the fake, the defender, the coverage; man defenders never bite; runs help through the
-    defence's heavier call; hard vs soft play-action per play, sold by pass block technique and scheme discipline);
+    defence's heavier call; hard vs soft play-action per play, sold by pass block technique and scheme discipline; under centre a major factor, a shotgun fake about a quarter
+    the bite in normal personnel, closer in heavy, Rob 2026-11-30);
     belief tallies for trick plays, kick fakes and disguise; new fakes by frequency (screens, RPOs, pump fakes, double
     moves, hard counts; look-offs read the defender's play recognition, Rob 2026-11-30); defensive disguise and
     simulated pressures; the offence's answers; no limit on checks (play
@@ -1586,8 +1597,16 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      style; role grades on the depth chart and a Roles tab. Spectacular catch renamed Acrobatic catch. Play-style weights reviewed for every group (styles only
      choose the label; QB Field general renamed Conductor; Every down back is equal weights); end review added
      scheme discipline to defenders, coverage recognition to TEs, anchor to the line, and kept hustle out of grades.
-109. **Mock drafts** (Rob 2026-11-28, from #38): how the draft analyst's mocks pick, with a focus on positional value
-     and team need, so a team with a starting QB doesn't get mocked a QB. Scope to be set with Rob before it's written.
+109. ~~**AI draft logic and mock drafts**~~ **Done: approved 2026-11-30** (proposals/109-ai-draft-logic.md; research
+     ai-draft-logic.md): a draft report first (positions by round, need hit rate, QBs onto good starters, doubling
+     up, specialists, odd picks with reasons), tuned to the research; the pick score uses #34's position values (no
+     second scoring; specialists pushed down by them), need as a one-tier tiebreak and an age tiebreak; settled
+     positions push away by odds (a young starter or recent high pick; the minus fades as the starter ages and an
+     old one becomes a need, no cap); needs refresh after every pick (today's audit is cached for the day), with a
+     minus at a position just picked, small at multi-starter positions; tier cliffs make reaches, trade-ups and runs;
+     trades tuned to real counts; mocks from the consensus board plus this logic, several outlets; each AI pick's
+     reason in the ticker and a post-draft page per team. Original (Rob 2026-11-28, from #38; widened 2026-11-30):
+     look at the drafting logic as a whole so teams actually draft logical players.
 110. ~~**Play events, play descriptions and the commentary booth**~~ **Done: approved 2026-11-29**
      (proposals/110-play-events-and-calls.md). The sim records each snap's moments (events) and what kind of play it
      was (route, throw type, catch zone, run hole); a commentary library outside the sim runs a two-person named booth:
@@ -1609,6 +1628,36 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 113. **Play style and role fit distribution check** (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
+114. ~~**AI roster cuts check**~~ **Done: approved 2026-11-30** (proposals/114-ai-roster-cuts.md, research
+     ai-roster-cuts.md): a cuts report first; usual position ranges by odds, moved by scheme; round 1–3 picks
+     protected into years 2–3, fading; special teams breaks ties for the last spots, weighted by the ST
+     coordinator's Influence and the head coach's background; cut-down trades; veteran timing around week 1; a
+     reason on every move. Original (Rob 2026-11-30, from #109): the same sense check for AI cut-downs to 53 and practice
+     squads: who gets cut and kept by position, value and contract, how often a team keeps too few or too many at a
+     position, practice-squad stashing and waiver claims; a report with odd moves and their reasons, tuned to real
+     cut-down patterns (research first).
+115. **AI sense audit** (Rob 2026-11-30, from #109): one pass checking that every AI team's decisions read as
+     sensible to a fan, the way #109 does for the draft and #114 for cuts. For each area, a report of what AI teams
+     do, odd moves flagged with their reasons, checked against real patterns (research first), tuned in soak:
+     1. **Free agency:** who signs whom, at what price, by position (no starter money for a second QB behind a young
+        starter; spending within the cap plan).
+     2. **Re-signings, tags and extensions:** who is kept, tagged or let walk; young stars extended before the market.
+     3. **AI-to-AI player trades:** they read sensibly (a contender doesn't sell its starter mid-season); #85 covers
+        exploits against you.
+     4. **Depth charts and starters:** the best players start; a high rookie QB sits or starts for a reason; a
+        struggling starter is benched.
+     5. **Cap health over years:** dead money, pushed-forward restructures, cap trouble that lasts; teams don't all
+        drift to one cap shape.
+     6. **Rebuild or contend:** each team's direction matches its roster and record (sellers and buyers at the
+        deadline).
+     7. **In-season replacements:** injury signings, IR, practice-squad call-ups and waiver claims fill the right
+        positions quickly.
+     8. **Staff hires and firings:** owners fire and hire coaches and GMs for believable reasons at real rates; hires
+        fit the team.
+     9. **Offensive and defensive play-calling** (#97): calls by down, distance, score and time look like real
+        coordinators' (run-pass mix, 4th downs, two-minute, coverage and blitz mix), with no repeated-call exploits.
+     10. **Game planning** (#97): each AI team's weekly game plan answers its opponent and its own roster (attacks a
+         weak corner, protects a weak tackle, leans on its strengths), and changes in the game when it isn't working.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

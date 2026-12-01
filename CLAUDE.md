@@ -115,7 +115,11 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`. Kicks (replayed from `Game::kicks()` before
   each snap): `-FootballShotKicks=N -FootballShotKickAt=<s> -FootballSpeed=8` shoots N kicks
-  (`<png>_k1.png`...).
+  (`<png>_k1.png`...). Tackle review: `-FootballGifDir=<dir> -FootballGifFrames=N` frames, `-FootballGifCarries` (only
+  carries), `-UseFixedTimeStep -FPS=60` (a game replays frame for frame), `-FootballGifAround=f1,f2,...` (only around those
+  engine frames, from the log's "tackle facts at <frame>" lines), `-FootballPairOnly=<text>` (tackles play only clips
+  whose name holds it: BigHit, _Mirror_, relaxed = the originals). Variants: `art/tackle/make_tackle_variants.py` (Blender)
+  then `Scripts/import_tackle_variants.py`.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 
