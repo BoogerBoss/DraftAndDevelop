@@ -609,3 +609,16 @@ group 7 overview.
 | Practice fatigue within 1 % | built | g8 league "Practice fatigue from coaching" |
 | Coaches at each end ~1 in 6 | built | coachsoak PASS; g8 staff "low / high end" rows |
 | Players' aggression no drift after 10 seasons | built | g8 league "Players' mean aggression, last minus first" |
+
+### #20 Staff-effect test (coach quality; added 2026-12-01, Rob)
+One team's coach at 5 vs 15 on his key ratings, same league, paired seeds, several seasons (20-enhanced-soak.md R3).
+A row fails if it moves nothing; a watch item if a coach is worth more than a star player.
+| Check (target) | Status | Row · verdict / note |
+|---|---|---|
+| Head coach (game management, influence): about +1 to +2 wins a season | missing | to build (management session) |
+| Coordinators (play-calling, game preparation): about +1.5 to +3 points a game | missing | to build; play-calling can also be read per play with #116 when built |
+| Position coaches (teaching, group sliders): about +2 to +4 overall for his group's young players over 3 seasons | missing | to build (group8 staff) |
+| Strength and medical staff: about 10–20 % fewer days lost | missing | to build |
+| Special teams coordinator: about +0.5 points a game | missing | to build |
+| Scouts and director: a clear edge over the consensus over 5 drafts (#38) | missing | to build |
+| No coach worth more than a star player | missing | to build |

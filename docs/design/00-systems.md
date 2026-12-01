@@ -582,7 +582,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   cash-floor shortfall is nearly free; the GM's cap-management rating blurs years 2–4. **Extension** (replaces and
   adds years, shown as new money), **Rework** (no new years) and **Restructure**, each with an ⓘ; renegotiation by the
   real rule (first any time, a later raise 12 months after the last); rookie deals locked until after the 3rd
-  season's last regular-season game. **Expiring-contracts hard stop** the day before the negotiating window (reminders
+  season's last regular-season game. **Pay cuts** (Rob 2026-12-01) are a Rework (no new years); in a Rework or
+  Extension that pays less, he won't take less than what he expects to keep (guarantees + unguaranteed pay × his
+  chance of not being cut), and being asked stings by ego and money focus. **Expiring-contracts hard stop** the day before the negotiating window (reminders
   every two weeks from the trade deadline, then weekly). Tags and tenders by price; the 5th-year option by the team's
   view. Free agency: opening day in hours, verbal agreements that can fall through (rival gap, personality, agent),
   a fogged "considering" list, visits players can decline. Trades: **Make a trade** from any screen, a finder on your
@@ -1714,6 +1716,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      staff position (head coach, coordinators, GM); milestones; farewells (retirements and the Hall of Fame class,
      #119); the champion's story; trends (schemes and eras, #123, and next year's rule ballot, #18); the media's
      preseason predictions graded (#55); your team's chapter.
+125. **GM hot-seat behaviour** (Rob 2026-12-01): as an AI GM's standing with his owner falls (#15), his horizon
+     shortens by his personality and by odds: some go all-in (future picks for veterans, older free agents, deadline
+     buys), most hold steady, a few play it safe. It shows in his moves' public why lines (#10) and in hot-seat news;
+     a desperate GM is one you can trade with.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
