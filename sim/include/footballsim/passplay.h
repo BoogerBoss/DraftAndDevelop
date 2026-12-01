@@ -571,6 +571,7 @@ struct PassReport {
     bool broken_up = false;
     bool contested = false;
     int squeezes = 0; // #89 T3-28/29: downfield contests a man defender won (tuning)
+    int handoffs = 0, handoff_late = 0, handoff_bust = 0; // #112: zone hand-offs, picked up late (a lapse), busted (both on him)
     // How the ball was played (Rob 2026-11-18): 1 a defender got to it first, 2 a defender's swipe at
     // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball, 5 a jumped
     // throw (the help defender the QB didn't see, #34), 6 a zone defender's hit at the catch knocked it
@@ -675,6 +676,7 @@ struct PassReport {
     Scalar pump_fooled = 0;        // ... their seconds fooled, summed
     int hit_loose_by = -1;         // #112: the zone defender whose hit at the catch knocked it loose (defender index)
     int zone_hits = 0;             // #112: hits tried at the catch by a zone defender (0 or 1)
+    int user_hit_missed = 0;       // #112: your A hit didn't knock it loose - 1 on your feet, 2 lunged onto the ground
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant played (#34 round 4)
     Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant played
     Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant played
@@ -820,6 +822,9 @@ struct PassSetup {
                                        LinemanRatings::overall(75, 135), LinemanRatings::edge_rusher(75)};
 };
 
+// #89 G: the chance a player busts his assignment this play by his scheme discipline (passplay.cpp).
+Scalar scheme_bust_odds(int scheme);
+
 // Build stage 1: one 7-on-7 passing play (QB + 5 receivers vs 7 defenders, no line). The
 // offense attacks +x from a line of scrimmage at x = 0. Receivers run their routes, defenders
 // play man or zone off what they *see* (with a reaction lag set by anticipation), the QB reads his
@@ -849,7 +854,7 @@ public:
     // snap and his job is left undone. In play, B switches to the defender nearest the ball; for
     // `takeover` seconds after a switch the stick doesn't take him yet (0: at once) - time to find
     // him. X dives at the ball carrier (or the QB in his drop); with the ball in the air Y goes for
-    // the interception, A swats it. RT sprints.
+    // the interception, X swats it and A hits the receiver as it gets there (#112). RT sprints.
     void control_defender(BodyId id, Scalar takeover = 0);
     BodyId user_defender() const { return user_def_; }
     bool user_live() const { return user_live_; }
@@ -1106,6 +1111,14 @@ private:
     std::array<int, 7> prev_lock_{};            // last tick's locks and zone matches: reads stick
     std::array<Leverage, 7> prev_lever_{};
     std::array<int, 7> prev_match_{};
+    // #112 hand-offs: a receiver passed from one zone defender to the next. Late: the new man picks him up from this
+    // tick; bust: the passer keeps him (to hand_bust_until_, receiver hand_bust_k_) and his own area goes empty;
+    // hand_cool_: a receiver's next hand-off rolls from this tick (a match that flickers rolls once).
+    std::array<int, 7> hand_late_until_{};
+    std::array<int, 7> hand_bust_until_{};
+    std::array<int, 7> hand_bust_k_{};
+    std::array<int, 5> hand_cool_{};
+    void roll_handoffs();
     std::array<Vec2, 7> prev_target_{};         // where each defender was heading last tick
     std::array<Vec2, 7> target_vel_{};          // and how fast that spot is moving (smoothed)
     std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
@@ -1378,10 +1391,12 @@ private:
     std::uint16_t user_prev_buttons_ = 0;
     bool user_seen_ = false;       // buttons held on the first tick (the snap) aren't presses
     int user_ball_tick_ = -1;      // the last ball-button press while the ball was in the air
-    std::uint8_t user_ball_kind_ = 0; // 1 pick (Y), 2 swat (A)
+    std::uint8_t user_ball_kind_ = 0; // 1 pick (Y), 2 swat (X), 3 hit (A, #112)
     void user_defence(const Input& in, std::vector<BodyInput>& frame);
     void user_dive();
     void user_ball(BodyId id, Scalar& f_int, Scalar& f_pbu) const;
+    Scalar user_hit(BodyId id) const;    // #112: his A at the catch - the knock-loose factor, 0 if he isn't hitting
+    void user_hit_after(BodyId receiver); // #112: his hit didn't knock it loose - on his feet, or on the ground from a lunge
     void sack_by(BodyId d);
     Owned<ContactSystem> contact_; // after the catch
     // #110 play events: the list, and what log_events has already seen.

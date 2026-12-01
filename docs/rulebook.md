@@ -3744,7 +3744,7 @@ not on its own.
 | 64 | Pursuit | Angles to the carrier | Read in 2, 18 |
 | 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16 (the hold). Blockers: read in 16 (the pass-block anchor; #89 D) |
 | 66 | Man coverage | Positioning and trail in man | Read in 7 (the trail distance) and 8 (rubs) |
-| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route; how far past his area he reaches - his landmarks), 6 (breaking on the throw) and 15 / 41 (a zone defender contests the catch by it, #112). Hand-offs: with #112's named rules (section 41) |
+| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route; how far past his area he reaches - his landmarks), 6 (breaking on the throw) and 15 / 41 (a zone defender contests the catch by it, #112). Hand-offs: a lapse on one picks the man up late, by concentration and zone coverage (section 41) |
 | 68 | Press | The jam | Read in 7 |
 | 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Read in 7 (the pedal, the bucket step) |
 | 70 | Flip hips | Turning to run with verticals and double moves | Read in 7 (the hip turn) |
@@ -3870,23 +3870,32 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
   chance 1 - 0.3 x the gap (m), 0.3 to 0.95 - a sack as section 10 credits it - else he's on the
   ground. A user's defender who has been taken over is a pass rusher wherever he goes: getting to the
   QB unblocked is a sack or pressure as for any rusher.
-- **The ball (Y pick, A swat).** A press with the ball in the air stays good for 0.5 s. When the ball
-  reaches him (the section 15 rolls - the throw's path past him, or the contest at the catch point
-  when he's the nearest defender):
+- **The ball (Y pick, X swat, A hit him; #112, Rob 2026-12-01).** With the ball in the air X is the swat, not the
+  dive (X dives again once it's caught or down). A press with the ball in the air stays good for 0.5 s. When the ball
+  reaches him (the section 15 rolls - the throw's path past him, or the contest at the catch point when he's the
+  nearest defender):
 
   | His input | Interception chance | Breakup chance |
   |---|---|---|
   | Y in time (go for the pick) | x 1.8 | x 0.5 |
-  | A in time (swat it) | none (a ricochet off the receiver neither) | x 1.6 |
-  | pressed earlier than 0.5 s (went up too soon) | none | x 0.5 |
+  | X in time (swat it) | none (a ricochet off the receiver neither) | x 1.6 |
+  | A in time (hit the receiver) | none; nothing as the ball passes him | knocked loose x 1.6, by his **hit power** in place of pass breakups (section 41's hit) |
+  | pressed earlier than 0.5 s (went up too soon) | none | x 0.5 (a hit: by hit power) |
   | never pressed | x 1.0 (as the AI) | x 1.0 |
 
-  Test (a scripted user running at the landing spot, tapping every 0.2 s, 901 throws each): picks by
-  him none pressed 8, Y 14, A 0; breakups 42, 18, 64.
+  A hit (A) plays the man, not the ball: it only counts in the contest at the catch, when he's the nearest
+  defender to the receiver. **A hit that didn't knock it loose:** within 2 m of the receiver as the ball got there
+  he stays on his feet and gathers at half pace for 0.5 s (a whiffed tackle's, `ContactSystem::hold_off`); further
+  out, up to a dive's reach (2.0 m beyond touching), he lunged and is on the ground (section 16's get-up time);
+  further still the press did nothing. (`PassReport::user_hit_missed` 1 / 2.)
+
+  Test (a scripted user running at the landing spot, tapping every 0.2 s, 897 throws each): picks by him none
+  pressed 8, Y 18, X 0, A 0; breakups 50, 25, 76, A none; knocked loose by A's hit 59 (138 whiffed on his feet, 50
+  lunges on the ground). Every defender's hit power 40 against 99: 47 against 73 knocked loose.
 - **Replays.** The user's input is part of the per-tick inputs; the same seed and inputs replay to
   the same hash (tested). The look-ahead copy of the play holds the user's input as it holds the QB's.
 - **Not built yet:** choosing the defensive call yourself, rush-move buttons for a user lineman (the
-  stick only), a big-hit button, special teams.
+  stick only), special teams.
 
 ## 39. Movement: acceleration, agility, change of direction (#89 13-15)
 
@@ -4021,11 +4030,21 @@ receiver by a match read. Every change plays as before at a zone coverage of 75.
   and how far he reaches - pulled a good one off them: the slot defender at zone coverage 95 against 55 gave up +0.45
   yards a dropback as Cover 3's curl-flat, +0.32 in Cover 3 Match, +0.51 as Cover 4's apex. For them both stay fixed
   (the 75 values); they still read zone coverage at the catch and on the break.
-- **Hand-offs: tried and taken out.** As how hard he holds the receiver he has against the next one into his area (2
-  x (1 + 2 x (0.75 - zone coverage)) yd off that pairing, 2 for everyone before): a poor zone Mike holding on made
-  Cover 4 *better* - the whole defence 48.8% complete, 5.4 yards an attempt with the Mike at 55, against 59.6% and
-  7.7 at 95 - since in a matching coverage holding on to your man is right. Hand-offs come with #112's named rules
-  (Cover 1 hand-offs, cut calls), where who passes whom is explicit.
+- **Hand-offs** (Rob 2026-12-01): a receiver leaving one zone defender's area for the next one's (a crosser, a drag,
+  a dig) is passed on - the zone matching gives him to the new man. The pair can get it wrong through the two rolls a
+  communication rule has (the proposal's Q4), no new one:
+  - **late** (a lapse): the new man picks him up 0.3 s late (a step behind - he holds his spot first), chance 0.10 x
+    the concentration curve (x3 at 1, x1 at 10, x0.25 at 20: the game's lapse curve, section 26) x (1 + 2 x (0.75 -
+    his zone coverage)), at least 0: 10% at concentration 10 and zone 75, 1% at 20 and 90, 42% at 1 and 55;
+  - **bust** (the passer's scheme discipline under 75, #89 G's bust_odds: 8% at 40, 3.4% at 60): the passer doesn't
+    let him go - both take him for 1 s and the passer's own area is left open.
+  A receiver passed isn't rolled again for 0.75 s (a match that flickers rolls once). Never on the defender you
+  control: your choices are his communication (proposal point 6). `PassReport::handoffs`, `handoff_late`,
+  `handoff_bust`.
+  *First tried and taken out (2026-12-01):* hand-offs as how hard he holds the receiver he has against the next one
+  into his area (2 x (1 + 2 x (0.75 - zone coverage)) yd off that pairing): a poor zone Mike holding on made Cover 4
+  *better* (48.8% complete against 59.6% with a good one), since in a matching coverage holding on is right. The
+  hand-off now never holds a man longer by rating; a lapse makes the new man late, a bust leaves both on him.
 - **Break and drive:** the break (section 6: 3 - 12 x (zone coverage - 0.75) ticks after he sees the throw, his lag
   set by anticipation) and the drive at full speed were already built. New: at the catch a zone defender **contests
   it by his zone coverage** (section 15's catch window, + 3.0 x (zone coverage - 0.75); it read his man coverage,
@@ -4033,7 +4052,7 @@ receiver by a match read. Every change plays as before at a zone coverage of 75.
 - **The finish:** the closest zone defender at the catch plays the ball (the swat, by his pass breakups) or the man
   (the hit, by his **hit power**, with the same odds), the hit with chance 0.5 + 0.6 x (hit or wrap - 0.5): 0.2 at
   0, 0.8 at 100. A hit that lands knocks it loose (an incompletion, `PassReport::ball_play` 6). The defender you
-  control doesn't hit on his own (rulebook 38; the 3D buttons for it - A hit, X swat - aren't built yet).
+  control doesn't hit on his own: in 3D A hits and X swats (rulebook 38).
 - **Why the contest** (tested 2026-12-01): landmarks, the hand-off, how tight he sits and the break each move the play
   by about 0.2 yards an attempt at most, even made two to three times stronger (every defender at 50 against 99;
   `tune --eleven --zone N`): the AI QB reads the windows, so a tighter or looser zone moves which receiver he throws
@@ -4066,6 +4085,10 @@ receiver by a match read. Every change plays as before at a zone coverage of 75.
   attempts in Cover 2 (the middle hole: often outside the 2 m contest, 90% -> 86% caught on him), 9% in Tampa 2 (66%
   -> 62%, 9.1 -> 6.9 yards an attempt on him), 13% in Cover 3 (94% -> 87%, 9.7 -> 7.5) and Cover 3 Match (81% -> 71%,
   10.2 -> 8.0), 14-16% in Cover 4 (91% -> 83%; the whole defence 62.8% complete either way).
+- Hand-offs (`test_coverage_actions.cpp`, Cover 2 / 3 / Tampa 2 / 3 Match, 24 reps a play): 0.83 hand-offs a play;
+  late on 1.2% of them with every defender's concentration 20 and zone coverage 90, 42% at 1 and 55; busted never at
+  scheme 90, 8.0% at 40. Completion 65.9% (sharp) against 72.0% (lapsing, with the poorer zone rating) and 66.2%
+  (busting).
 - Not built from #112 yet: the named coverage rules (motion, collisions, stack and bunch, Cover 1 hand-offs,
   match-quarters checks, cut / wall / push, spy, peel, plaster, red-zone match, mesh under-over), coverage tags, and
-  the 3D hit button.
+  your rule shown before the snap in 3D.

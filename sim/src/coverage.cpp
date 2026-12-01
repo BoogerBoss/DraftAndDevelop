@@ -65,6 +65,22 @@ constexpr Scalar kZoneBreak = Scalar(12);       // #89 A: zone coverage's ticks 
 // complete against 59.6% with a good one: in a matching coverage holding on is right. Hand-offs come with #112's named
 // rules.)
 constexpr Scalar kZoneSlack = Scalar(3), kZoneReach = Scalar(4);
+// #112 hand-offs: a receiver leaving one zone defender's area for the next one's (a crosser, a drag, a dig) is passed on.
+// The pair can get it wrong through the two rolls a communication rule has (proposal Q4), no new one:
+// - late (a lapse, concentration): the new man picks him up kHandLateTicks late (a step behind), chance kHandLate x
+//   the concentration curve (x3 at 1, x1 at 10, x0.25 at 20, the game's lapse curve) x (1 + kHandZone x (0.75 - his
+//   zone coverage)), at least 0;
+// - bust (the passer's scheme discipline, under 75: bust_odds): the passer doesn't let him go - both take him for
+//   kHandBustTicks and the passer's own area is left open.
+// Once a receiver's been passed he isn't rolled again for kHandCool ticks (a match that flickers rolls once). Not on
+// the defender you control (your choices are his communication).
+constexpr Scalar kHandLate = Scalar(0.10), kHandZone = Scalar(2);
+constexpr int kHandLateTicks = 18, kHandBustTicks = 60, kHandCool = 45;
+Scalar conc_curve(int c)
+{
+    const Scalar x = clamp(Scalar(c), Scalar(1), Scalar(20));
+    return x <= 10 ? Scalar(3) - Scalar(2) * (x - 1) / 9 : Scalar(1) - Scalar(0.75) * (x - 10) / 10;
+}
 
 bool deep_job(Job j)
 {
@@ -1035,10 +1051,15 @@ void PassPlay::assign_zone_matches()
     for (int i = 0; i < 7; ++i) {
         if (lock_[std::size_t(i)] >= 0) taken[std::size_t(lock_[std::size_t(i)])] = true;
     }
+    const int tick = static_cast<int>(w_.tick());
     std::vector<Pair> pairs;
     for (int i = 0; i < 7; ++i) {
         const Role& z = roles_[std::size_t(i)];
         if (z.job == Job::Man || deep_job(z.job) || lock_[std::size_t(i)] >= 0) continue;
+        if (tick < hand_bust_until_[std::size_t(i)]) { // #112: a busted hand-off - he's still on the man he should have passed
+            zone_match_[std::size_t(i)] = hand_bust_k_[std::size_t(i)];
+            continue;
+        }
         const Body& d = w_.body(defenders_[std::size_t(i)]);
         const int lag = defender_lag(i);
         const Vec2 home = anchor(i, lag);
@@ -1065,6 +1086,36 @@ void PassPlay::assign_zone_matches()
         if (zone_match_[std::size_t(p.d)] >= 0 || taken[std::size_t(p.r)]) continue;
         zone_match_[std::size_t(p.d)] = p.r;
         taken[std::size_t(p.r)] = true;
+    }
+    roll_handoffs();
+}
+
+void PassPlay::roll_handoffs()
+{
+    const int tick = static_cast<int>(w_.tick());
+    for (int i = 0; i < 7; ++i) {
+        const int k = zone_match_[std::size_t(i)];
+        if (k < 0 || prev_match_[std::size_t(i)] == k || tick < hand_cool_[std::size_t(k)]) continue;
+        // Who had him: a zone defender (no lock now) whose match he was last tick.
+        int j = -1;
+        for (int q = 0; q < 7; ++q)
+            if (q != i && prev_match_[std::size_t(q)] == k && lock_[std::size_t(q)] < 0 && zone_match_[std::size_t(q)] != k) j = q;
+        if (j < 0) continue;
+        hand_cool_[std::size_t(k)] = tick + kHandCool;
+        ++report_.handoffs;
+        const bool mine_i = user_live_ && defenders_[std::size_t(i)] == user_def_, mine_j = user_live_ && defenders_[std::size_t(j)] == user_def_;
+        const SkillRatings& ri = setup_.defenders[std::size_t(i)];
+        const SkillRatings& rj = setup_.defenders[std::size_t(j)];
+        if (!mine_j && rng01() < scheme_bust_odds(rj.scheme_r())) {
+            hand_bust_until_[std::size_t(j)] = tick + kHandBustTicks;
+            hand_bust_k_[std::size_t(j)] = k;
+            zone_match_[std::size_t(j)] = k;
+            ++report_.handoff_bust;
+        }
+        if (!mine_i && rng01() < kHandLate * conc_curve(ri.concentration) * max(Scalar(0), 1 + kHandZone * (Scalar(0.75) - unit(ri.zone_r())))) {
+            hand_late_until_[std::size_t(i)] = tick + kHandLateTicks;
+            ++report_.handoff_late;
+        }
     }
 }
 
@@ -1348,6 +1399,8 @@ Vec2 PassPlay::zone_target(int i, int lag) const
     if (t < Scalar(0.6)) return z.landmark; // the drop comes first: get to your spot
 
     Vec2 target;
+    // #112: a hand-off picked up late - he holds his spot a step longer before he goes to the man.
+    if (static_cast<int>(w_.tick()) < hand_late_until_[std::size_t(i)]) return prev_target_[std::size_t(i)];
     const int pick = zone_match_[std::size_t(i)];
     if (pick >= 0) {
         // Sit on the route between him and the QB, inside, without giving up depth: a soft flat

@@ -1,7 +1,8 @@
 // #112 coverage actions (docs/design/proposals/112-coverage-actions.md; rulebook sections 4 and 41): zone coverage reads
 // his landmarks (how far past his area he reaches), hand-offs (how hard he holds his receiver) and the catch point (a
 // zone defender who drove on the ball contests it by his zone coverage), and break and drive's finish (the hit at the
-// catch, by hit power and the hit-or-wrap tendency).
+// catch, by hit power and the hit-or-wrap tendency), and hand-offs between zone defenders (late on a lapse, busted on
+// scheme discipline).
 #include <doctest/doctest.h>
 
 #include <cmath>
@@ -26,7 +27,7 @@ PassSetup setup(int play, Coverage cov, std::uint64_t seed)
 }
 
 struct Tally {
-    double plays = 0, att = 0, comp = 0, yards = 0, tries = 0, loose = 0;
+    double plays = 0, att = 0, comp = 0, yards = 0, tries = 0, loose = 0, hand = 0, late = 0, bust = 0;
     double rate() const { return att > 0 ? comp / att : 0; }
 };
 
@@ -43,6 +44,9 @@ template <class F> Tally zone_passes(std::initializer_list<Coverage> covs, int r
                 t.plays += 1;
                 t.tries += r.zone_hits;
                 t.loose += r.hit_loose_by >= 0;
+                t.hand += r.handoffs;
+                t.late += r.handoff_late;
+                t.bust += r.handoff_bust;
                 if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
                 t.att += 1;
                 t.comp += r.outcome == PassOutcome::Complete;
@@ -100,4 +104,28 @@ TEST_CASE("#112 the hit at the catch: zone defenders only, chosen by hit or wrap
                                                 << soft.loose / soft.tries << ", 99 " << heavy.loose / heavy.tries);
     CHECK(hitter.tries > 2 * wrap.tries);
     CHECK(heavy.loose / heavy.tries > soft.loose / soft.tries + 0.03);
+}
+
+TEST_CASE("#112 hand-offs: zone defenders pass crossers on; a lapse picks him up late, a bust leaves both on him")
+{
+    auto run = [](int conc, int zone, int scheme) {
+        return zone_passes({Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2, Coverage::Cover3Match}, 24, 112500, [=](PassSetup& s) {
+            for (SkillRatings& d : s.defenders) {
+                d.concentration = conc;
+                d.zone_coverage = zone;
+                d.scheme = scheme;
+            }
+        });
+    };
+    const Tally sharp = run(20, 90, 90), lapsing = run(1, 55, 90), busting = run(20, 90, 40);
+    MESSAGE("hand-offs a play " << sharp.hand / sharp.plays << "; late a hand-off: sharp " << sharp.late / sharp.hand << ", lapsing "
+                                << lapsing.late / lapsing.hand << "; busted: sharp " << sharp.bust / sharp.hand << ", scheme 40 "
+                                << busting.bust / busting.hand << "; complete " << sharp.rate() << " / " << lapsing.rate() << " / "
+                                << busting.rate());
+    CHECK(sharp.hand / sharp.plays > 0.3);
+    CHECK(sharp.bust == 0); // scheme 90: never busts
+    CHECK(lapsing.late / lapsing.hand > 4 * sharp.late / sharp.hand);
+    CHECK(busting.bust / busting.hand > 0.04);
+    CHECK(busting.rate() > sharp.rate());
+    CHECK(lapsing.rate() > sharp.rate());
 }

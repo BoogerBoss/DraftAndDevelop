@@ -1188,7 +1188,7 @@ void AFootballGameDirector::ShowHud() const
 		{
 			const TCHAR* State = Play->user_waiting() ? TEXT("switching...") : (Play->user_live() ? TEXT("yours") : TEXT("on his job - move the stick to take him"));
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
-				FString::Printf(TEXT("You: %s (%s)    RT sprint   B switch to the ball   X dive   ball in the air: Y pick, A swat"), *UserJob(), State));
+				FString::Printf(TEXT("You: %s (%s)    RT sprint   B switch to the ball   X dive   ball in the air: Y pick, X swat, A hit him"), *UserJob(), State));
 		}
 		break;
 	case EStage::Result:

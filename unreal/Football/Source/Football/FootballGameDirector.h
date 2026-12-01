@@ -41,7 +41,7 @@ class UTextRenderComponent;
 // nearest defender that way; D-pad up/down (arrows) set the switch delay (off / 0.15 / 0.3 / 0.5 s);
 // A (Space) ready. Live: he plays his job until you touch the stick, then he's yours; RT (Shift)
 // sprint, B (K) switch to the man nearest the ball, X (L) dive, ball in the air: Y (U) go for the
-// pick, A (J) swat it.
+// pick, X (L) swat it, A (J) hit the receiver as it gets there (#112).
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
 // Game day (the franchise's handoff, FootballFrontDirector): Manage() before BeginPlay gives the director your game as

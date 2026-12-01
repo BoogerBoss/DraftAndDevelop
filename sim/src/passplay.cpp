@@ -174,6 +174,8 @@ constexpr Scalar kTeRouteShare = Scalar(0.5); // #34 round 3: a tight end gets t
 
 } // namespace
 
+Scalar scheme_bust_odds(int scheme) { return bust_odds(scheme); }
+
 // ---------------------------------------------------------------------------------------------
 BodyParams skill_params(const SkillRatings& r)
 {
@@ -2355,7 +2357,10 @@ const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bi * (defen
 // hit or wrap tendency; the hit reads his hit power where the swat reads breakups.
 const std::size_t ck = closest_k;
 const bool zone_d = roles_[ck].job != Job::Man && roles_[ck].job != Job::Blitz && lock_[ck] < 0 && !(defenders_[ck] == user_def_ && user_live_) && ball_target_.x >= 0;
-const bool hit = zone_d && rng01() < clamp(kHitTry + kHitLean * (unit(setup_.defenders[ck].hit_or_wrap) - Scalar(0.5)), Scalar(0), Scalar(1));
+// Yours (rulebook 38): A hits him, by the same odds (user_hit's timing in place of the swat's).
+const Scalar u_hit = user_hit(defenders_[ck]);
+if (u_hit > 0) u_pbu = u_hit;
+const bool hit = u_hit > 0 || (zone_d && rng01() < clamp(kHitTry + kHitLean * (unit(setup_.defenders[ck].hit_or_wrap) - Scalar(0.5)), Scalar(0), Scalar(1)));
 if (hit) report_.zone_hits = 1;
 const Scalar skill = hit ? unit(setup_.defenders[ck].hit_power) : bs;
 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
@@ -2441,6 +2446,7 @@ if (static_cast<int>(ri) != report_.target) {
     report_.separation_catch = near;
 }
 start_carry(ch.id, setup_.receivers[ri]);
+user_hit_after(ch.id); // your A hit didn't knock it loose (#112)
 return;
             }
             // Uncontested: a drop if it was a catchable ball, otherwise just a difficult catch not
@@ -4810,6 +4816,10 @@ std::uint64_t PassPlay::hash() const
     h.add_u16(user_prev_buttons_);
     h.add_u32(static_cast<std::uint32_t>(user_ball_tick_ + 1));
     h.add_u8(user_ball_kind_);
+    for (int v : hand_late_until_) h.add_u32(static_cast<std::uint32_t>(v));
+    for (int v : hand_bust_until_) h.add_u32(static_cast<std::uint32_t>(v));
+    for (int v : hand_bust_k_) h.add_u32(static_cast<std::uint32_t>(v + 1));
+    for (int v : hand_cool_) h.add_u32(static_cast<std::uint32_t>(v));
     for (int wp : waypoint_) h.add_u32(static_cast<std::uint32_t>(wp));
     for (int m : zone_match_) h.add_u32(static_cast<std::uint32_t>(m + 1));
     for (int m : lock_) h.add_u32(static_cast<std::uint32_t>(m + 1));
