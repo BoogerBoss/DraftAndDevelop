@@ -38,6 +38,8 @@ _Status: **approved 2026-12-01** (Rob set the scope, answered Q1–Q7 and approv
      any cell.
    - **Your staff advise:** the head coach proposes a code by his coaching style (a Taskmaster's is stricter, a
      players' coach's softer), and you can accept it, edit it or hand it to him.
+   - **A social media line** (#56 Q6, Rob 2026-12-01): Open · Careful (default) · Locked down. Under Locked down,
+     a post against the team is an infraction with its own code row; the line's trade-off follows point 5.
    - **The code is announced at camp and stays fixed for the season** (Q6). The per-case adjustment is where you
      flex.
 2. **When an infraction happens,** a decision card says: "Marcus Webb missed practice (2nd this season). The code

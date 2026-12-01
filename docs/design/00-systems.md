@@ -1260,7 +1260,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     per-reporter track records (accuracy = the leak × the reporter). The three graders grade and rank, with a consensus.
     Light ties with you (headline wording, question difficulty); media approval reads them weighted by reach. Press
     conferences: post-game and big-move, big moments only, separate and delegable, both yours by default.
-56. **Player social posts and reactions** (Rob 2026-11-21, from #10; **nice to have, moved to group 13**, Rob 2026-11-24; proposal proposals/56-players-posts.md, questions open): players react publicly to trades, signings,
+56. ~~**Player social posts and reactions**~~ **Done: approved 2026-12-01** (Rob 2026-11-21, from #10; nice to have, group 13; proposals/56-players-posts.md: posts only from real events, the media trait sets how often, #6 breaks shown as posts, small effects through existing channels, a Posts feed with follow alerts, and a social media line in #107's code of conduct): players react publicly to trades, signings,
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
@@ -1688,6 +1688,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      QB takes the short routes before the deep over; PA cross's outside reads are poor; straight dropbacks gain about
      a yard more under centre than from the gun (research: about equal). Targets then: +2.5 yards an attempt under
      centre, +0.5 from the gun (11 personnel).
+121. **Fans' reactions feed** (Rob 2026-12-01, from #56): fans reacting to moves and results (a signing, a cut
+     favourite, a losing streak, a new stadium), by fan type (06 O7) and mood, beside players' posts in News; with
+     #55's talk radio suggestion. Shows the fans' side of what MG32's fan confidence already measures.
+122. **Community work** (Rob 2026-12-01, from #56): players' charity and community events (a camp, a hospital
+     visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
+     players; a counterweight to the negative news.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
