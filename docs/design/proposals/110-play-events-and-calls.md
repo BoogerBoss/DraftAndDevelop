@@ -401,6 +401,14 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   ("both teams know what's at stake") replaced by concrete ones (third downs today, field-goal range, the score and
   the time); live calls describe how the runner or catcher went down before the yards (wrapped up, a crowd, a big
   hit, dragged down, driven back, falling forward).
+- **Broadcast research (Rob 2026-12-01; `docs/research/broadcast-transcripts.md`):** five real broadcasts read: the
+  analyst has 42-55% of the words, two to four sentences a turn. Built from it: the analyst's breakdowns
+  (`42-breakdowns.json`: the coverage and the man who won or lost, by name and position; where a sack came from and
+  what the offense must change; disguises, pump fakes, a loaded box, the run's blocking; cover three explained the
+  first time) and today's numbers on the result line (`32-today.json`: catches, yards, carries, receivers hit, a
+  passer's line, tackles, sacks). League sample game: the analyst's share of words 17% -> 21%, 13 -> 17 words a
+  line. The research's other eight changes (callbacks, clock talk, pre-snap reads, the week's interviews, the
+  referee's voice, in-game injuries, a sideline voice) are not built.
 - **Not yet:** group 6 (in-game injuries #93, momentum #90, weather), award races (no MVP or player-of-the-year
   awards exist; Pro Bowl picks use a hidden placeholder score), a coach against his old team or another coach
   (coaches don't move between teams; no tenure kept), franchise records, the voice (stage 7).

@@ -146,6 +146,8 @@ private:
     struct Tally {
         int comp = 0, att = 0, pass_yds = 0, pass_td = 0, ints = 0;
         int rush = 0, rush_yds = 0, rush_td = 0, catches = 0, rec_yds = 0, rec_td = 0, sacks = 0, picks = 0, drops = 0, stuffed = 0;
+        int tackles = 0;       // a tackle or an assist
+        std::uint64_t hit = 0; // a quarterback's: the receivers (bit = Person) he has completed a pass to today
     };
     struct Drive {
         int team = -1, plays = 0, start_yl = 0, start_q = 1;
@@ -235,6 +237,7 @@ private:
     // tokens drive_count, drive_gained, drive_clock), all 0 on its first snap.
     void before_facts(Facts& f, const fsim::PlayRecord& rec, const After* after);
     void drive_facts(Facts& f, const fsim::PlayRecord& rec);
+    void today_facts(Facts& f, const fsim::PlayRecord& rec);
     void add_angles(Facts& f) const;
     Tally& tally(int team, int p) { return tally_[std::size_t(team)][p]; }
 

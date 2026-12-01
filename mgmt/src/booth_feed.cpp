@@ -586,6 +586,13 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         if (!p) return;
         World& W = *wp;
         const PlayerFile& file = W.file(p->id);
+        // His position group, for the analyst's breakdown ("the safety bit on the fake").
+        static const std::pair<const char*, const char*> kGroups[] = {{"CB", "cornerback"}, {"S", "safety"}, {"LB", "linebacker"}, {"DL", "defensive lineman"}};
+        for (int g = 0; g < 4; ++g)
+            if (p->group == kGroups[g].first) {
+                f["pos_group"] = g + 1;
+                t["pos_words"] = kGroups[g].second;
+            }
         f["rookie"] = p->yearsPro == 0;
         f["years_pro"] = p->yearsPro;
         f["draft_round"] = file.draftRound;

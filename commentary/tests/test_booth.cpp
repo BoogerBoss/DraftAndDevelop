@@ -333,7 +333,8 @@ TEST_CASE("the game's numbers: notes before a snap, each once; timeouts only lat
     const RuleSet rs = load_rules();
     REQUIRE(rs.errors().empty());
     int notes = 0, clocks = 0, stats = 0;
-    for (std::uint64_t seed : {41ull, 42ull, 43ull, 44ull}) {
+    // (eight games: the team numbers at the breaks are chance-gated, so four games' count swung with any new rule)
+    for (std::uint64_t seed : {41ull, 42ull, 43ull, 44ull, 45ull, 46ull, 47ull, 48ull}) {
         const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
         std::set<std::string> said;
         for (const Line& l : b.booth->lines()) {
@@ -350,8 +351,8 @@ TEST_CASE("the game's numbers: notes before a snap, each once; timeouts only lat
         }
     }
     MESSAGE("notes " << notes << ", timeout lines " << clocks << ", team numbers at breaks " << stats);
-    CHECK(notes >= 8);
-    CHECK(stats >= 4);
+    CHECK(notes >= 16);
+    CHECK(stats >= 8);
 }
 
 TEST_CASE("the game's numbers are true: third downs at the breaks match the plays")
@@ -452,6 +453,109 @@ TEST_CASE("the line writer's facts are true: run gaps, flag yards, the score bef
     CHECK(checked["flag"] > 0);
     CHECK(checked["score"] > 5);
     CHECK(checked["drive"] > 0);
+}
+
+// Broadcast research (docs/research/broadcast-transcripts.md): today's numbers on the result line are true to the
+// plays so far; the analyst's breakdowns speak, name the lane a sack came from truly, and name a position only when
+// the man's is known.
+TEST_CASE("today's numbers are true; the analyst's breakdowns")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    using fsim::PlayKind;
+    std::map<std::string, int> checked;
+    int breakdowns = 0, analyst_words = 0, analyst_lines = 0;
+    for (std::uint64_t seed = 41; seed <= 48; ++seed) {
+        BoothInfo bi = info(seed);
+        // A management-like background: every defender's position group (by slot), receivers with a season behind them.
+        bi.background = [](int, int p, Facts& f, Tokens& k) {
+            f["known"] = 1;
+            f["season_rec"] = 20;
+            if (p >= fsim::kPersonDefender && p < fsim::kPersonDefender + 7) {
+                static const char* const words[] = {"cornerback", "safety", "linebacker"};
+                const int g = (p - fsim::kPersonDefender) % 3;
+                f["pos_group"] = g + 1;
+                k["pos_words"] = words[g];
+            }
+        };
+        const Broadcast b = broadcast_game(setup(seed), rs, bi);
+        const auto& plays = b.game->plays();
+        for (const Line& l : b.booth->lines()) {
+            if (l.speaker == Speaker::Analyst) {
+                ++analyst_lines;
+                analyst_words += int(std::count(l.text.begin(), l.text.end(), ' ')) + 1;
+            }
+            CHECK(l.text.find('{') == std::string::npos);
+            if (l.snap < 0 || std::size_t(l.snap) >= plays.size()) continue;
+            const fsim::PlayRecord& r = plays[std::size_t(l.snap)];
+            std::string low = l.text;
+            for (char& c : low) c = char(std::tolower(static_cast<unsigned char>(c)));
+            const auto has = [&](const std::string& w) { return low.find(w) != std::string::npos; };
+            // Today so far, recounted from the plays (a flagged-off play doesn't count).
+            int catches = 0, rec_yds = 0, carries = 0, rush_yds = 0, tackles = 0;
+            std::set<int> hit;
+            for (int j = 0; j <= l.snap; ++j) {
+                const fsim::PlayRecord& p = plays[std::size_t(j)];
+                if (!p.counted || p.offense != r.offense) continue;
+                if (p.kind == PlayKind::Pass && p.completed) {
+                    hit.insert(p.target);
+                    if (p.target == r.target) ++catches, rec_yds += p.yards;
+                }
+                const int carrier = p.carrier >= 0 ? p.carrier : fsim::kPersonQB;
+                if ((p.kind == PlayKind::Run || p.kind == PlayKind::Scramble) && r.carrier >= 0 && carrier == r.carrier) ++carries, rush_yds += p.yards;
+                if (r.tackler >= 0 && (p.tackler == r.tackler || p.assist == r.tackler)) ++tackles;
+            }
+            if (l.rule == "res.today.rec.cross" || (l.rule == "res.today.catches" && has(" yards on the day"))) {
+                CHECK_MESSAGE(has(number_words(rec_yds) + " yards"), l.text << " (" << rec_yds << ")");
+                ++checked["rec_yds"];
+            } else if (l.rule == "res.today.catches") {
+                CHECK_MESSAGE(has(ordinal_words(catches) + " catch"), l.text << " (" << catches << ")");
+                ++checked["catches"];
+            }
+            if (l.rule == "res.today.first_catch") {
+                CHECK(catches == 1);
+                ++checked["first_catch"];
+            }
+            if (l.rule == "res.today.qb.receivers") {
+                CHECK_MESSAGE(has(number_words(int(hit.size())) + " different"), l.text << " (" << hit.size() << ")");
+                ++checked["receivers"];
+            }
+            if (l.rule.rfind("res.today.rush", 0) == 0) {
+                CHECK_MESSAGE(has(number_words(rush_yds) + " yards"), l.text << " (" << rush_yds << ")");
+                if (has("carries")) CHECK_MESSAGE(has(number_words(carries) + " carries"), l.text << " (" << carries << ")");
+                ++checked["rush"];
+            }
+            if (l.rule == "res.today.tackles") {
+                CHECK_MESSAGE(has(number_words(tackles) + " tackles"), l.text << " (" << tackles << ")");
+                ++checked["tackles"];
+            }
+            if (l.rule.rfind("bd.", 0) == 0) {
+                ++breakdowns;
+                ++checked[l.rule.substr(0, l.rule.find('.', 3))];
+                if (has("off the edge")) CHECK((r.sacker == fsim::kPersonRush || r.sacker == fsim::kPersonDefender - 1));
+                if (has("up the middle") && l.rule.rfind("bd.sack", 0) == 0)
+                    CHECK((r.sacker > fsim::kPersonRush && r.sacker < fsim::kPersonDefender - 1));
+                // A position named is the named defender's (the man in coverage, or the breakup man).
+                if (l.rule == "bd.breakup" || l.rule == "bd.cov.soft" || l.rule == "bd.man.lb" || l.rule == "bd.man.safety.deep") {
+                    const int who = l.rule == "bd.breakup" ? r.breakup : r.covered_by;
+                    const int g = who >= fsim::kPersonDefender ? (who - fsim::kPersonDefender) % 3 : -1;
+                    static const char* const words[] = {"cornerback", "safety", "linebacker"};
+                    for (int k = 0; k < 3; ++k)
+                        if ((has(std::string("the ") + words[k]) || has(std::string("a ") + words[k])) && !(l.rule == "bd.man.lb" && k == 2))
+                            CHECK_MESSAGE(g == k, l.text); // ("man with a single safety" is the coverage, not him)
+                    if (l.rule == "bd.man.lb") CHECK(g == 2);
+                    ++checked["positions"];
+                }
+            }
+        }
+    }
+    for (const auto& [k, n] : checked) MESSAGE(k << ": " << n);
+    MESSAGE("breakdowns " << breakdowns << ", analyst words per line " << (analyst_lines ? analyst_words / analyst_lines : 0));
+    CHECK(checked["rec_yds"] + checked["catches"] > 5);
+    CHECK(checked["rush"] > 3);
+    CHECK(breakdowns > 40);
+    CHECK(checked["bd.sack"] > 0);
+    CHECK(checked["bd.run"] > 0);
 }
 
 // #110 game logs: a season high told before the next snap, once a stat; back from an injury on his first touch.

@@ -109,6 +109,35 @@ their third downs today, field-goal range, the score and the time, who gets the 
 can describe the play before the yards ("Handoff to Redfield, up the middle, wrestled to the ground by Norwell. Looks
 like he picked up about five."), and a record needs its "so what" (below).
 
+**The analyst's breakdown (research: `docs/research/broadcast-transcripts.md`).** On a real broadcast the analyst
+has about half the words and explains the play from the replay in two to four sentences: the coverage, the man who
+won or lost, why, and what the coach will do about it. Lines: `42-breakdowns.json` (ids `bd.*`, priority 3-5 over
+the one-line `an.*` reads, topic `breakdown`). Facts:
+
+| Fact | Meaning |
+|---|---|
+| sack_lane | where a sack or the pressure came from: 1 off the edge, 2 up the middle (the rusher's spot in the four-man line; 0 a blitzer or none). Token `{lane_words}` "off the edge" / "up the middle" |
+| fooled, press_bail, mugged | before the snap: a disguise fooled the QB; the corners showed press and bailed; A-gap pressure shown (1 single, 2 double) |
+| box, align_errors | defenders in the box at the snap; defenders lined up wrong |
+| pump_bit | defenders who bit on the QB's pump fake (0 no pump) |
+| ttt, blockers, chipped | time to throw (s, -1 none); who blocked (the line plus anyone kept in); the back's chip landed |
+| coverer_pos_group, breaker_pos_group | (managed games) the man in coverage's / the breakup man's position: 1 cornerback, 2 safety, 3 linebacker, 4 defensive lineman; tokens `{coverer_pos_words}`, `{breaker_pos_words}` (need `<role>_known: 1`). Every role has `_pos_group` and `{_pos_words}` |
+
+Memory: `said_def_cov3` (the first cover-three breakdown in a game says what cover three is; later ones don't).
+
+**Today's numbers (the result line).** "That's the fifth catch of the day for Wadman", "Redfield has fifty-two yards
+on fourteen carries", "Halsley has hit eight different receivers today". Lines: `32-today.json` (ids `res.today.*`;
+never on fourth down, where the decision is the story). The tallies hold this play; a play wiped out by a flag says
+none.
+
+| Fact | Meaning |
+|---|---|
+| today_catches, today_rec_yds, today_rec_cross | the catcher today; `_cross` the mark this catch passed (50, 100, 150; 0 none). Tokens `{today_catch_ord}` "fifth" (`today_catches: {min: 1}`), `{today_rec_yds_words}` "sixty-two yards" (`today_rec_yds: {min: 1}`) |
+| today_rush, today_rush_yds, today_rush_cross | the carrier today (a scramble: the QB). Tokens `{today_carries}` "fourteen" (`today_rush: {min: 1}`), `{today_rush_words}` "fifty-two yards" (`today_rush_yds: {min: 1}`) |
+| qb_today_comp, qb_today_att, qb_today_yds, qb_today_cross | the passer today (a pass play); `_cross` 200, 300, 400. Tokens `{qb_today_line}` "fourteen of twenty for one hundred and eighty yards" (`qb_today_att: {min: 1}`), `{qb_today_yds_words}` (`qb_today_yds: {min: 1}`) |
+| qb_receivers, qb_receiver_new | different receivers he has completed a pass to today; this catch was a new one. Token `{qb_receivers_words}` (`qb_receivers: {min: 1}`) |
+| tackler_today_tackles, sacker_today_sacks | tackles (with assists) and sacks today. Tokens `{tackles_words}` "six tackles", `{sacks_today_words}` "two sacks" |
+
 **Kick events** - `Kickoff`, `Onside`, `Punt`, `FieldGoal`, `ExtraPoint`, `TwoPoint`, `Fake`, `Kneel`, `Penalty`
 (a pre-snap flag), `KickFollow`. Facts: quarter, clock, margin, wp, two_minute, late_close, blowout, early, playoff,
 overtime, kick_result, touchback, fair_catch, returned, return_td, kick_out, downed, muffed, blocked, made, short,
@@ -126,8 +155,9 @@ has_rec_leader. Tokens: `{home} {away} {home_city} {away_city} {pbp} {analyst} {
 
 ## People (management's background; #110 C3/C8)
 In a managed game (management fills `BoothInfo::background`; tuning games have none) each person on a snap carries
-his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`, `sacker`, `interceptor`):
-facts `<role>_known` (1 when there is any), `<role>_rookie`, `_years_pro`, `_draft_round` (0 undrafted),
+his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`, `sacker`, `interceptor`, `coverer`,
+`breaker`): facts `<role>_known` (1 when there is any), `<role>_pos_group` (1 CB, 2 S, 3 LB, 4 DL; token
+`{<role>_pos_words}`), `<role>_rookie`, `_years_pro`, `_draft_round` (0 undrafted),
 `_pro_bowls`, `_contract_year`, `_revenge` (he played for the other team in the last three seasons), `_career_td`,
 `_career_pass_td` (before this game; -1 unknown), `_rep_deep_thrower`, `_rep_scrambler`, `_rep_ball_hawk` (his
 reputation from visible play, #74 style stats); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`

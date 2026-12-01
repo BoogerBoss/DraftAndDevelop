@@ -57,7 +57,19 @@ const std::vector<std::string> kSnapFacts = {
     "off_third_att", "off_third_conv", "fg_range_now", "fg_range_if",
     // how he went down (a run or a catch): 1 wrapped up, 2 a crowd (an assist), 3 a big hit, 4 dragged down by an arm
     // tackle, 5 driven back, 6 falling forward for more; has_assist
-    "tackle_how", "has_assist"};
+    "tackle_how", "has_assist",
+    // The analyst's breakdown (research: broadcast-transcripts.md): where the sack or the pressure came from (sack_lane
+    // 1 off the edge, 2 up the middle: the rusher's spot in the four-man line), the defence's look before the snap
+    // (fooled: a disguise fooled the QB; press_bail: showed press and bailed; mugged: showed A-gap pressure; box:
+    // defenders in the box; align_errors: defenders lined up wrong), the QB's pump fake (pump_bit: defenders who bit),
+    // time to throw (ttt, s), the protection (blockers, chipped: the back's chip landed)
+    "sack_lane", "fooled", "press_bail", "mugged", "box", "align_errors", "pump_bit", "ttt", "blockers", "chipped",
+    // Today's numbers for the man with the ball (the result line: "his fifth catch today"): the catcher's catches and
+    // yards, the carrier's carries and yards, the quarterback's completions, attempts, yards and receivers hit, a
+    // tackler's tackles, a sacker's sacks; *_cross the mark this play passed (yards: 50, 100, 150; passing 200, 300, 400)
+    "today_catches", "today_rec_yds", "today_rec_cross", "today_rush", "today_rush_yds", "today_rush_cross",
+    "qb_today_comp", "qb_today_att", "qb_today_yds", "qb_today_cross", "qb_receivers", "qb_receiver_new",
+    "tackler_today_tackles", "sacker_today_sacks"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
     "coverer", "misser", "gain", "hedge", "air", "route", "zone", "side", "spot", "spot_end", "down_distance",
@@ -69,7 +81,10 @@ const std::vector<std::string> kSnapTokens = {
     "ties_place",
     // the line writer's
     "run_side", "run_gap", "run_scheme", "foul_yards", "margin_words", "score_before", "leader_before", "trailer_before",
-    "drive_count", "drive_gained", "drive_clock", "roster_back", "off_third", "assister"};
+    "drive_count", "drive_gained", "drive_clock", "roster_back", "off_third", "assister",
+    // the analyst's breakdown; today's numbers
+    "lane_words", "today_catch_ord", "today_rec_yds_words", "today_carries", "today_rush_words", "qb_today_line",
+    "qb_today_yds_words", "qb_receivers_words", "tackles_words", "sacks_today_words"};
 const std::vector<TokenNeed> kSnapNeeds = {
     {"run_side", "run_crossed", 1, 1}, {"run_gap", "run_crossed", 1, 1}, {"run_scheme", "run_scheme", 1, 6},
     {"foul_yards", "foul_yards", 1, kAny}, {"leader_before", "tied_before", 0, 0}, {"trailer_before", "tied_before", 0, 0},
@@ -84,6 +99,10 @@ const std::vector<TokenNeed> kSnapNeeds = {
     {"cold_streak", "angle_qb_cold", 1, kAny}, {"drive_plays", "angle_drive", 1, kAny}, {"drive_yards", "angle_drive", 1, kAny},
     {"drive_time", "angle_drive", 1, kAny}, {"sacks_count", "angle_sacks_allowed", 1, kAny}, {"season_line", "angle_season_form", 1, kAny},
     {"roster_old_team", "angle_roster", 1, kAny}, {"roster_injury", "angle_roster", 1, kAny}, {"roster_pick", "angle_roster", 1, kAny}, {"roster_back", "roster_back_games", 1, kAny}, {"off_third", "off_third_att", 1, kAny}, {"assister", "has_assist", 1, 1},
+    {"lane_words", "sack_lane", 1, 2}, {"today_catch_ord", "today_catches", 1, kAny}, {"today_rec_yds_words", "today_rec_yds", 1, kAny},
+    {"today_carries", "today_rush", 1, kAny}, {"today_rush_words", "today_rush_yds", 1, kAny}, {"qb_today_line", "qb_today_att", 1, kAny},
+    {"qb_today_yds_words", "qb_today_yds", 1, kAny}, {"qb_receivers_words", "qb_receivers", 1, kAny},
+    {"tackles_words", "tackler_today_tackles", 1, kAny}, {"sacks_today_words", "sacker_today_sacks", 1, kAny},
     {"form_to_go", "form_near", 1, kAny}, {"ties_name", "ties_kind", 2, 3},
     {"ties_place", "ties_kind", 1, 3}};
 
@@ -241,8 +260,8 @@ const std::vector<std::string> kAngleNames = {"lead_change", "tied", "comeback",
                                               "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out", "rookie_first",
                                               "revenge", "contract_year", "reputation", "background", "season_form", "roster", "ties"};
 // A person's background (BoothInfo::background), per role on the snap: carrier_rookie, catcher_college ...
-const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor"};
-const std::vector<std::string> kBgFacts = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
+const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "coverer", "breaker"};
+const std::vector<std::string> kBgFacts = {"pos_group", "rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
                                            "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk", "known",
                                            // his season so far and last season (#110 C3 stories; the sim's box scores)
                                            "season_games", "season_att", "season_comp", "season_pass_yds", "season_pass_td", "season_int",
@@ -260,7 +279,7 @@ const std::vector<std::string> kBgFacts = {"rookie", "years_pro", "draft_round",
                                            // from an injury (the public reports: listed out last week)
                                            "games_logged", "best_rush_yds", "best_rec_yds", "best_pass_yds", "best_sacks", "best_catches",
                                            "back_games"};
-const std::vector<std::string> kBgTokens = {"college", "hometown", "draft_words", "inj_injury", "old_team", "pick_words", "tie_name",
+const std::vector<std::string> kBgTokens = {"pos_words", "college", "hometown", "draft_words", "inj_injury", "old_team", "pick_words", "tie_name",
                                             "tie_team", "tie_college", "back_words"};
 // A missing player (BoothInfo::missing), told as a story (kMissing).
 const std::vector<std::string> kMissingFacts = {"out_rank", "out_group", "out_leader", "out_pro_bowl", "out_timeline", "out_weeks", "out_nth"};
@@ -1049,6 +1068,23 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         f["tackle_how"] = how;
         f["has_assist"] = rec.assist >= 0 && rec.tackler >= 0;
     }
+    // The analyst's breakdown: where the rush came from, the look before the snap, the pump, the protection.
+    {
+        const int rusher = sack ? rec.sacker : rec.pressured ? rec.pressurer : -1;
+        int lane = 0;
+        if (rusher >= fsim::kPersonRush && rusher < fsim::kPersonDefender) lane = (rusher == fsim::kPersonRush || rusher == fsim::kPersonDefender - 1) ? 1 : 2;
+        f["sack_lane"] = lane;
+        if (lane) tok_["lane_words"] = lane == 1 ? "off the edge" : "up the middle";
+        f["fooled"] = r && r->fooled;
+        f["press_bail"] = r && r->press_bail;
+        f["mugged"] = r ? int(r->mugged) : 0;
+        f["box"] = rec.box;
+        f["align_errors"] = r ? r->align_errors : 0;
+        f["pump_bit"] = r && r->pumped ? r->pump_bit : 0;
+        f["ttt"] = rec.time_to_throw >= 0 ? rec.time_to_throw / 10.0 : -1;
+        f["blockers"] = r ? r->blockers : 5;
+        f["chipped"] = r && r->chipped;
+    }
     // After the play.
     const int margin_after = after.score[std::size_t(o)] - after.score[std::size_t(df)];
     const int points = after.score[std::size_t(o)] - int(rec.score_off);
@@ -1143,10 +1179,13 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     if (rec.tackler >= 0) role_background(f, "tackler", df, rec.tackler);
     if (rec.sacker >= 0) role_background(f, "sacker", df, rec.sacker);
     if (rec.interceptor >= 0) role_background(f, "interceptor", df, rec.interceptor);
+    if (pass && rec.covered_by >= 0) role_background(f, "coverer", df, rec.covered_by);
+    if (rec.breakup >= 0) role_background(f, "breaker", df, rec.breakup);
 
     // The game's memory and this play's angles.
     update_angles(rec, after, f);
     add_angles(f);
+    today_facts(f, rec);
 
     // The snap, in a broadcast's order.
     gap_ = f["hurry"] > 0 ? 22 : 38;
@@ -1190,6 +1229,61 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     last_wp_ = wp_after;
 }
 
+// Today's numbers for the men in the play (the tallies already hold this play): the result line's "his fifth catch
+// today", "over a hundred yards now", "he's hit eight different receivers". A flagged-off play says none.
+void Booth::today_facts(Facts& f, const PlayRecord& rec)
+{
+    if (!rec.counted) return;
+    const int o = rec.offense, df = 1 - o;
+    const int g = static_cast<int>(std::lround(f["gain"]));
+    auto crossed = [](int before, int now, std::initializer_list<int> marks) {
+        int m = 0;
+        for (int k : marks)
+            if (before < k && now >= k) m = k;
+        return m;
+    };
+    if (rec.kind == PlayKind::Pass) {
+        const Tally& q = tally(o, fsim::kPersonQB);
+        f["qb_today_comp"] = q.comp;
+        f["qb_today_att"] = q.att;
+        f["qb_today_yds"] = q.pass_yds;
+        tok_["qb_today_line"] = number_words(q.comp) + " of " + number_words(q.att) + " for " + number_words(std::max(0, q.pass_yds)) + " yards";
+        if (q.pass_yds > 0) tok_["qb_today_yds_words"] = number_words(q.pass_yds) + " yards";
+        if (rec.completed) {
+            f["qb_today_cross"] = crossed(q.pass_yds - g, q.pass_yds, {200, 300, 400});
+            int n = 0;
+            for (std::uint64_t h = q.hit; h; h &= h - 1) ++n;
+            f["qb_receivers"] = n;
+            tok_["qb_receivers_words"] = number_words(n);
+            if (rec.target >= 0) {
+                const Tally& c = tally(o, rec.target);
+                f["qb_receiver_new"] = c.catches == 1;
+                f["today_catches"] = c.catches;
+                f["today_rec_yds"] = c.rec_yds;
+                f["today_rec_cross"] = crossed(c.rec_yds - g, c.rec_yds, {50, 100, 150});
+                tok_["today_catch_ord"] = ordinal_words(c.catches);
+                if (c.rec_yds > 0) tok_["today_rec_yds_words"] = number_words(c.rec_yds) + (c.rec_yds == 1 ? " yard" : " yards");
+            }
+        }
+    } else if ((rec.kind == PlayKind::Run || rec.kind == PlayKind::Scramble)) {
+        const Tally& c = tally(o, rec.carrier >= 0 ? rec.carrier : fsim::kPersonQB);
+        f["today_rush"] = c.rush;
+        f["today_rush_yds"] = c.rush_yds;
+        f["today_rush_cross"] = crossed(c.rush_yds - g, c.rush_yds, {50, 100, 150});
+        tok_["today_carries"] = number_words(c.rush);
+        if (c.rush_yds > 0) tok_["today_rush_words"] = number_words(c.rush_yds) + (c.rush_yds == 1 ? " yard" : " yards");
+    } else if (rec.kind == PlayKind::Sack && rec.sacker >= 0) {
+        const Tally& s = tally(df, rec.sacker);
+        f["sacker_today_sacks"] = s.sacks;
+        tok_["sacks_today_words"] = s.sacks == 1 ? "one sack" : number_words(s.sacks) + " sacks";
+    }
+    if (rec.tackler >= 0) {
+        const Tally& t = tally(df, rec.tackler);
+        f["tackler_today_tackles"] = t.tackles;
+        tok_["tackles_words"] = number_words(t.tackles) + (t.tackles == 1 ? " tackle" : " tackles");
+    }
+}
+
 void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts& f)
 {
     angles_.clear();
@@ -1224,12 +1318,15 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
     }
     // Tallies (a play wiped out by an accepted flag doesn't count).
     if (rec.counted) {
+        if (rec.tackler >= 0) ++tally(df, rec.tackler).tackles;
+        if (rec.assist >= 0) ++tally(df, rec.assist).tackles;
         if (rec.kind == PlayKind::Pass) {
             Tally& q = tally(o, fsim::kPersonQB);
             const int before = q.pass_yds;
             ++q.att;
             if (rec.completed) {
                 ++q.comp;
+                if (rec.target >= 0 && rec.target < 64) q.hit |= std::uint64_t(1) << rec.target;
                 q.pass_yds += static_cast<int>(std::lround(gain));
                 q.pass_td += rec.touchdown;
                 Tally& c = tally(o, rec.target);
