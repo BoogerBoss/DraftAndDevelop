@@ -1703,8 +1703,17 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      offseason slot, a "Community club" identity, goodwill softening fans' reaction to bad news): players' charity and community events (a camp, a hospital
      visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
      players; a counterweight to the negative news.
-123. **Scheme eras** (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
+123. **Scheme eras** (**approved 2026-12-01**, proposals/123-scheme-eras.md: no new trend engine; eras detected and
+     named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras)
+     (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
      spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
+124. **Season in review** (Rob 2026-12-01, from #123): a yearly review article at season end, by a reporter (#55), in
+     the news and kept in the almanac per season. Rob's sections: stand-out players, coaches, teams and schemes; the
+     highest-scoring game; records set; the game of the year (biggest win-probability swings); biggest upsets;
+     breakouts and disappointments; the rookie class; best and worst moves (#72 grades); the best hire at each major
+     staff position (head coach, coordinators, GM); milestones; farewells (retirements and the Hall of Fame class,
+     #119); the champion's story; trends (schemes and eras, #123, and next year's rule ballot, #18); the media's
+     preseason predictions graded (#55); your team's chapter.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
