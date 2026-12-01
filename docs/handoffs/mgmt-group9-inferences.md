@@ -149,4 +149,62 @@ free money into Players; a win-now 8-or-less club moves 40 % of Players' free mo
 
 **The soak's budget change after a title or a losing season** is read against the league's mean change that year, so
 revenue growth and prices are taken out.
+## M3: #49 B7 sponsors
 
+**The draw.** Right after the letter (after the facilities' upkeep, before free agency), each club's marketing
+director brings three offers: one safe (S1-S3) and two with a cost (C1-C18), all different, in a random order, each
+from a generated two-word firm. The pool, amounts and odds are in `data/business/sponsors.json`.
+
+**His quality** is his fit for the role, read 0-1 (no director reads as a weak one, 0.25):
+- the money x 0.85-1.15;
+- a downside's size and odds x 1.15-0.85;
+- his risk word reads the true odds plus noise (sd 0.22 for a weak director, 0.02 for a great one): under 0.20 "a
+  slight chance", under 0.42 "some chance", else "a good chance". Only fan hits (C2, C17) and the shaky firm (C16)
+  carry a word; the other costs are certain and described plainly.
+
+**Your choice** waits 7 days; then the director takes his own pick. "Delegate to the marketing director" makes it at
+once. Turning all three down is allowed. AI clubs pick at once.
+
+**How a club (or your director) picks.** Each offer gets a value in $M: the money, plus a stream's rise priced
+against last season's stream, less each cost priced in money:
+- a fan hit: its odds x its revenue over the three seasons;
+- a programme slot $3M, camp away $4M, player appearances $3M, coach appearances $2.5M;
+- media duties $2M x how badly the club is doing;
+- a pride owner's displeasure $3M;
+- C6's repayment at face value.
+
+Costs are weighed 1.5x (a sure thing is worth more). An aggressive GM (#44) or a pride owner shrugs off risk a
+little; a profit owner minds it more. The highest value wins. An "any area" offer goes to Players for a contender and
+to Facilities for a rebuilder (win-now 8 or less).
+
+**Each cost runs through an existing system:**
+- **Fan hits** (C2, C17): fans of that type stay away. The club loses that share of its fan revenue (tickets, suites,
+  concessions, merchandise) in full the first season, two-thirds the next and a third the third. That makes the cost
+  money you can weigh against the gain (C2 about $23M if it lands, C17 about $13M, in 2027 prices).
+- **C3**, player appearances: a "Sponsor appearances" mood reason (-2, fading over 12 weeks) for players whose media
+  trait is under 9.
+- **C4**, coach appearances: +3 duty load on the head coach and both coordinators for the year.
+- **C5:** nothing moves out of Facilities this year.
+- **C6:** +$10M now, $12M off next year's letter.
+- **C7, C8, C11:** merchandise +12 %, tickets +4 %, suites +10 % this year, so next year's letter is bigger. The
+  grumble: casual fans' satisfaction -8, family -10, home atmosphere -3 points.
+- **C9, C18:** a programme slot: offseason programme attendance x 0.88.
+- **C10:** the training facility counts two levels lower during camp (development's training factor).
+- **C12:** a pride owner (motive 8 or under) loses 3 in Culture; others don't care.
+- **C13:** +$20M into next year's letter if you make the playoffs, -$8M if not.
+- **C14:** +$1.5M a win into next year's letter. C13 and C14 settle at the season's end; the letter shows "last
+  year's sponsor adds / takes $XM".
+- **C15:** from week 4, each week the team's win share is under .400, a 25 % chance of a -4 media-approval reason
+  (fading over 6 weeks).
+- **C16:** a 40 % chance the firm pays only 25-40 % (by his quality).
+- **C1:** a fixed $10M off a project of $40M or more (both grow with prices), used once. Today it applies to
+  `buy_facility_level`; M4's projects take it over.
+- **C18:** family and core fans' share x 1.03, the fan base x 1.009, +$2M to one area.
+
+**Sponsor money sits on top of the owner's limits:** the area's ceiling rises by the same amount.
+
+**Off:** the choice still happens. Stream rises and fan hits change nothing without the revenue model, so the money
+and the football costs are what count.
+
+**Not built:** the screen. Part U reads `sponsor_view` in the business export: the three offers with what each pays
+and the director's word, the choice, and its terms.

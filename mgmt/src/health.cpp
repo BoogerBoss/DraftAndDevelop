@@ -1,3 +1,4 @@
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/business.h"
@@ -829,9 +830,10 @@ std::string buy_facility_level(World& w, const std::string& team, const std::str
     if (level <= f.level || level > 5) return "level must be above the current one and at most 5";
     if (f.target > 0) return "already building";
     const double cost = facility_cost_mult(w, team) * (F.value("cost", 12.0) * std::pow(static_cast<double>(level), F.value("costExponent", 1.6)) - F.value("cost", 12.0) * std::pow(static_cast<double>(f.level), F.value("costExponent", 1.6)));
+    const double paid = sponsor_discount(w, team, cost, true); // #49 B7 C1: a fixed discount on a project of its size
     f.target = level;
     f.readyDay = w.today + 7 * F.value("buildWeeks", 10) * (level - f.level);
-    f.spentM += cost;
+    f.spentM += paid;
     char buf[96];
     std::snprintf(buf, sizeof buf, "%s to level %d ($%.0fM, ready %s)", type.c_str(), level, cost, iso_date(f.readyDay).c_str());
     w.log_tx(team, "facility_order", "", buf);

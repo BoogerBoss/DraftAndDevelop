@@ -1,3 +1,4 @@
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/tendencies.h"
@@ -1380,7 +1381,7 @@ void offseason_programme_end(World& w)
         double adherence = A.value("base", 0.62) + A.value("work_ethic", 0.03) * (tr("work_ethic") - 10) + A.value("professionalism", 0.02) * (tr("professionalism") - 10) +
                            A.value("coachability", 0.015) * (tr("coachability") - 10);
         if (f.accrued >= O.value("vetAccrued", 4) && tr("professionalism") < O.value("skipBelow", 9)) adherence *= O.value("skipFactor", 0.6);
-        adherence = std::clamp(adherence, 0.0, 1.0);
+        adherence = std::clamp(adherence * sponsor_programme_mult(w, p.teamId), 0.0, 1.0); // #49 B7: a slot given to a sponsor
         f.offseasonFocus = focus;
         f.offseasonAdherence = std::round(adherence * 100) / 100.0;
         f.offseasonGain = 0; // the programme's growth runs through the weekly step (progression section 8)

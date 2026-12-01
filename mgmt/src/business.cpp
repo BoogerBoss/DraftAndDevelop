@@ -2,6 +2,7 @@
 #include "footballmgmt/business.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
+#include "footballmgmt/sponsors.h"
 
 #include <algorithm>
 #include <cmath>
@@ -239,6 +240,7 @@ double fan_target(const World& w, const std::string& team, const std::string& ty
     else if (type == "corporate") t = 50 + 6 * (amenities(w, team) - 3) + 4 * (mi - 3) + 40 * (ws - 0.5);
     else if (type == "casual") t = 45 + 4 * stars(w, team, false) + mk + 40 * (ws - 0.5) + trait_add(w, team, "casualSat");
     else if (type == "international") t = 45 + 3 * international_players(w, team) + 10 * stars(w, team, true) + 20 * (ws - 0.5);
+    t -= sponsor_sat_down(w, team, type); // #49 B7: a sponsor's grumble (C7, C8)
     return std::clamp(t, 0.0, 100.0);
 }
 
@@ -458,15 +460,18 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     g.ticketsM = q.revenueM;
     g.suitesM = suitesM;
     g.concessionsM = concM;
-    b.atmosphere = atmosphere_at(w, home, q.fill * (playoff ? 1.08 : 1.0));
+    b.atmosphere = std::max(0.0, atmosphere_at(w, home, q.fill * (playoff ? 1.08 : 1.0)) - sponsor_atmosphere_down(w, home)); // #49 B7 C11
     g.atmosphere = b.atmosphere;
     b.gates.push_back(g);
     BusinessBooks& k = b.books;
-    if (playoff) k.playoffsM += q.revenueM + suitesM + concM;
+    // #49 B7: a sponsor's stream (C8 tickets, C11 suites) and fans kept away by a sponsor (every fan stream)
+    const double tk = q.revenueM * sponsor_stream_mult(w, home, "tickets"), su = suitesM * sponsor_stream_mult(w, home, "suites"),
+                 co = concM * sponsor_stream_mult(w, home, "concessions");
+    if (playoff) k.playoffsM += tk + su + co;
     else {
-        k.ticketsM += q.revenueM;
-        k.suitesM += suitesM;
-        k.concessionsM += concM;
+        k.ticketsM += tk;
+        k.suitesM += su;
+        k.concessionsM += co;
         k.attendance += q.attendance;
         k.capacity += g.capacity;
         ++k.homeGames;
@@ -490,7 +495,7 @@ void fans_week(World& w, const std::string& team)
     double c = 0;
     for (const auto& [k, v] : b.mix) c += v * b.sat[k];
     b.confidence = c;
-    b.books.merchM += merch_week(w, team);
+    b.books.merchM += merch_week(w, team) * sponsor_stream_mult(w, team, "merch"); // #49 B7 C7
 }
 
 void business_season_end(World& w)

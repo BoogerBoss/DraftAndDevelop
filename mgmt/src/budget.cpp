@@ -8,6 +8,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/staff_career.h"
 
 namespace fmgmt {
@@ -190,7 +191,8 @@ void budget_letter(World& w, const std::string& team, double revenueM, int seaso
         total = (revenueM * (1.0 - b.ownerShare) - b.runningM) * b.goodwill;
     }
     b.lastCarryM = b.carryM;
-    total += b.carryM - b.nextPaybackM;
+    const double sponsorM = sponsor_take_next_year(w, team); // #49 B7: C6's repayment, C13's bet, C14's wins
+    total += b.carryM - b.nextPaybackM + sponsorM;
     b.paybackM = b.nextPaybackM;
     b.nextPaybackM = 0;
     const double carried = b.carryM;
@@ -231,7 +233,8 @@ void budget_letter(World& w, const std::string& team, double revenueM, int seaso
     // one line on why
     const std::string gw = b.goodwill > 1.001 ? "a good season: I'm giving you a little more" : b.goodwill < 0.999 ? "a poor season: there's a little less this year" : "the same terms as before";
     b.letterWhy = "Your budget for " + std::to_string(season) + ": " + money(b.totalBudgetM) + " (" + gw + ")" + (carried > 0.05 ? "; carried over " + money(carried) : "") +
-                  (b.paybackM > 0.05 ? "; repaying last year's advance " + money(b.paybackM) : "");
+                  (b.paybackM > 0.05 ? "; repaying last year's advance " + money(b.paybackM) : "") +
+                  (std::abs(sponsorM) > 0.05 ? std::string("; last year's sponsor ") + (sponsorM > 0 ? "adds " : "takes ") + money(std::abs(sponsorM)) : "");
 }
 
 double area_committed_m(const World& w, const std::string& team, const std::string& area)
@@ -284,6 +287,7 @@ std::string budget_move(World& w, const std::string& team, const std::string& fr
     BusinessState& b = w.teams.at(team).business;
     if (!b.budget.count(from) || !b.budget.count(to) || from == to) return "no such area";
     if (amountM <= 0) return "nothing to move";
+    if (from == "facilities" && sponsor_facilities_locked(w, team)) return "Facilities are locked this year (a sponsor's terms)";
     if (b.budget[from] - amountM < b.floor[from] - 1e-6) return "that would take " + from + " under its floor (" + money(b.floor[from]) + ")";
     const double free = area_free_m(w, team, from);
     if (amountM > free + 1e-6) return b.floor.count(from) ? from + " has " + money(std::max(0.0, free)) + " free" : "not free";

@@ -122,3 +122,34 @@ Branch `mgmt/group9-10` (from `mgmt/group8`, main eb22c71 merged)._
 
 **On watch:** big signing bonuses are rarer than the target. The Players area's cash floor makes AI clubs careful
 with up-front money; it's a feel number, not a fault.
+
+## M3: #49 B7 sponsors
+
+**What it does now**
+- **Offers each year:** a few sponsors make offers at the new league year. Each pays money and asks for something
+  back: fans of one type staying away, player or coach appearances, a practice slot, camp at a worse site, results
+  bonuses, and so on. Three offers a year; one of them is always a safe offer (less money, no catch).
+- **The costs are real:** a fan hit costs fan revenue for a few seasons, appearances cost mood and coach time, a
+  programme slot lowers attendance. Results deals settle at the season's end into next year's letter.
+- **The money** goes into the owner's areas (M2), so sponsors are how a club adds to its budget beyond the owner.
+- **AI clubs choose** by their owner and situation.
+
+**How it was checked**
+- New tests (`test_sponsors_b7.cpp`, 6 cases).
+- Same full check as M2 (they were checked together): 500 tests pass, 10-season league and analytics soak 0 FAIL.
+
+**The sponsor rows (10-season league)**
+
+| Check | Result | Target | |
+|---|---|---|---|
+| Sponsor money a club, a season | $8.9M | $4-20M | ok |
+| Offer types taken over the run | 17 of 21 | 15-21 | ok |
+| A fan hit's cost over its seasons | $17.7M | $8-40M | ok |
+| No offer taken | 0 % | 0-5 % | ok |
+| The safe offer taken | 11 % | 20-60 % | watch |
+
+**On watch:** AI clubs take the safe offer less than the target (8-11 % across runs). They weigh the money against
+the catch and the catch usually looks small next to it. Raising the safe offer's money or weighing the catch more
+would fix it; I left it for your read of how sponsors should feel.
+
+**Not built in M3:** a pride owner's Culture lean on finished projects (F6) waits for M4 facilities.

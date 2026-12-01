@@ -1,4 +1,5 @@
 #include "footballmgmt/budget.h"
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
@@ -1134,6 +1135,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson budget = OJson::object();
             for (const auto& [k, v] : b.budget) budget[k] = round1(v);
             budget["view"] = OJson::parse(budget_view(w, t.id).dump()); // #49: letter, areas, outlook, the ask
+            budget["sponsor"] = OJson::parse(sponsor_view(w, t.id).dump()); // #49 B7: the three offers, the choice, its terms
             OJson mix = OJson::object(), sat = OJson::object();
             for (const auto& [k, v] : b.mix) mix[k] = round1(100.0 * v);
             for (const auto& [k, v] : b.sat) sat[k] = round1(v);

@@ -2072,6 +2072,17 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     add("budget", "Biggest carry-over, in level-4 projects", py("budget:carryProjects") / py("budget:seasons"), 0, 1, -1e18, 2);
                     add("budget", "Owner covers a short Staff area (a season, league)", py("budget:ownerCoveredSeat"), 0, 12, -1e18, 40);
                 }
+                // #49 B7 sponsors (group 9 M3)
+                if (py("sponsor:choices") > 0) {
+                    add("sponsor", "Sponsor choices: the safe offer (%)", pct("sponsor:safe", "sponsor:choices"), 20, 60, 5, 85);
+                    add("sponsor", "Sponsor choices: none taken (%)", pct("sponsor:none", "sponsor:choices"), 0, 5, -1e18, 15);
+                    add("sponsor", "Sponsor money a club, a season ($M)", py("sponsor:moneyM") / 32.0, 4, 20, 1, 35);
+                    int kinds = 0;
+                    for (auto it = S.at("perYear").begin(); it != S.at("perYear").end(); ++it) kinds += it.key().rfind("sponsor:took:", 0) == 0 && it.value().get<double>() > 0;
+                    add("sponsor", "Offer types taken over the run (of 21)", kinds, 15, 21, 10, 21);
+                    if (py("sponsor:fanHits") > 0)
+                        add("sponsor", "A fan hit's cost over its seasons (2027 $M)", py("sponsor:fanCostM") / py("sponsor:fanHits"), 8, 40, 2, 60);
+                }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

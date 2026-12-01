@@ -241,6 +241,31 @@ struct BusinessBooks {
     double revenue() const { return ticketsM + suitesM + concessionsM + merchM + tvM + playoffsM; }
     double result() const { return revenue() - playerCashM - operationsM; }
 };
+// #49 B7 (group 9 M3): one sponsor offer (the director's three a season) and what the club took
+struct SponsorOffer {
+    std::string id, name, label, kind;   // pool id (S1-S3, C1-C18), the generated firm, what it is, safe | cost
+    std::map<std::string, double> upM;    // area (or "any" / "each") -> $M as offered (the director's quality in it)
+    std::string word;                     // the director's risk word ("" for none); never a number
+    double chance = 0, size = 0;          // the truth under the word (hidden): odds and size of the downside
+    std::string fanType;                  // where a fan hit would land
+};
+struct SponsorState {
+    int season = -1, offerDay = -1;
+    std::vector<SponsorOffer> offers;
+    int taken = -2;                       // -2 open, -1 turned down, else the offer's index
+    bool delegated = false;               // the marketing director chooses (you: off by default)
+    std::string by, area;                 // you | director | ai; the area an "any" offer paid into
+    // this league year's terms
+    bool lockFacilities = false, campAway = false, media = false;
+    int slots = 0;
+    double coachLoad = 0, discountM = 0, discountMinM = 0, atmosphereDown = 0, perWinM = 0, betWinM = 0, betLoseM = 0;
+    std::map<std::string, double> streamUp, satDown;
+    double nextYearM = 0;                 // next year's letter: + or - (C6, C13, C14)
+    // fan revenue lost to a fan hit, coming back (each: this year's cut, then less each season)
+    struct FanCut { std::string type; double cut = 0; int left = 0, of = 0; };
+    std::vector<FanCut> fanCuts;
+    std::vector<std::string> past;        // "2028: Summit Motors (C2), you"
+};
 struct BusinessState {
     std::string priority = "balanced";                    // fill_seats | balanced | profit (the delegate layer)
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
@@ -268,6 +293,7 @@ struct BusinessState {
     Ask ask;
     std::map<std::string, int> lastNo;
     std::map<std::string, int> dealOk;
+    SponsorState sponsor;                                 // #49 B7
 };
 struct FiringRecord {
     int season = 0, day = 0;

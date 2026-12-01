@@ -1,4 +1,5 @@
 #include "footballmgmt/budget.h"
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
@@ -517,6 +518,7 @@ void begin_league_year(World& w, int season)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
         business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
         facilities_new_league_year(w);
+        sponsor_new_league_year(w); // #49 B7: the marketing director's three offers, after the letter and before free agency
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
         mentoring_new_league_year(w); // #8: the per-season drift budget resets
@@ -893,6 +895,7 @@ void play_game_day(World& w)
         fans_week(w, team);     // MG32: fan types, confidence, merchandise
         approval_week(w, team);
         owner_week(w, team); // MG31: standing, the emergency meeting, firing
+        sponsor_week(w, team); // #49 B7 C15: media duties while losing
     }
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
@@ -1086,6 +1089,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 budget_season_end(W);    // #49 B5: unspent money back to the owner (his share moves Money)
+                sponsor_season_end(W);   // #49 B7: C13 and C14 settle into next year's letter; fans come back a step
                 owner_review(W);         // MG31
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
@@ -1141,6 +1145,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
         budget_daily(W);     // #49: Staff commitments that must be paid are covered (moves first, then the owner)
+        sponsor_daily(W);    // #49 B7: your sponsor choice, if unanswered, goes to the director
         practice_daily(W);   // #22: camp, day by day
         if (development_day(W)) { step = "development_week"; development_week(W); mentoring_week(W); /* #8: drift, bonds, flags */ knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
         {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft

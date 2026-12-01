@@ -1,3 +1,4 @@
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/mentoring.h"
 
@@ -28,7 +29,10 @@ int facility_level(const World& w, const std::string& team, const char* type)
     const auto t = w.teams.find(team);
     if (t == w.teams.end()) return 3;
     auto it = t->second.facilities.find(type);
-    return it == t->second.facilities.end() ? 3 : std::clamp(it->second.level, 1, 5);
+    const int lv = it == t->second.facilities.end() ? 3 : std::clamp(it->second.level, 1, 5);
+    // #49 B7 C10: camp at the sponsor's site - the training facility counts lower during camp
+    if (std::string(type) == "training" && sponsor_camp_away(w, team)) return std::max(1, lv - w.dir.cached("business/sponsors.json").value("campLevels", 2));
+    return lv;
 }
 
 double lerp(double a, double b, double t) { return a + (b - a) * std::clamp(t, 0.0, 1.0); }
