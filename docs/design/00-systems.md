@@ -1586,7 +1586,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 104. **New stadium and relocation** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
 105. **Season tickets** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
 106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
-107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
+107. ~~**Team discipline decisions**~~ **Done: approved 2026-12-01** (Rob 2026-11-27, from #83;
+     proposals/107-team-discipline.md): within-team issues only (league matters stay #83); the code
+     of conduct at camp states a fine and an optional benching (quarters or games) per infraction, with repeat-
+     offender scaling; when one happens you stick to the code or adjust up or down, delegable to the head coach. The
+     code's strictness and going easier than it move morale by personality (professionalism, ego); a double standard
+     between players of different standing costs buy-in.
 108. ~~**Roles review**~~ **Done: approved 2026-11-30** (proposals/108-roles-review.md): a role is a graded spot
      on the depth chart, a play style how he plays. Roles: QB Pocket passer, Mobile QB · RB HB, Third-down,
      Goal-line · FB · WR Boundary, Slot, Gadget · TE Inline, H-back, Flex · OL LT, Guard, C, RT (scheme-neutral
@@ -1625,6 +1630,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
      calls); Cover 1 hand-offs on crossers (the robber and the lurk passing a crosser on). **Step 0: research** more
      situations like these before the proposal is written. With the sim (coverage), beside #98.
+     **Step 1 built (sim ff074f1, 2026-12-01):** zone defenders contest catches by zone coverage (was man); the
+     closest one at the catch swats or hits by his hit-or-wrap tendency; landmarks set how far past his area he
+     reaches. Hand-offs as "hold your man" backfired (helped a poor Mike in Cover 4) and wait for the named rules;
+     curl-flat and apex keep a fixed sit and reach. All 63 position × zone-call cells checked, none worse. +20 zone
+     coverage: −0.19 opponent yards per attempt for all seven, safeties −0.14; corners just short (t 2.0). Not built:
+     the 3D hit and swat buttons.
 113. **Play style and role fit distribution check** (**approved 2026-12-01**, proposals/113-style-and-role-spread.md; runs once #108 is built) (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
