@@ -140,7 +140,7 @@ TEST_CASE("#13 contact: no hiring another club's coach in the regular season; a 
     CHECK(L.seats_full());
 }
 
-TEST_CASE("#13 the carousel through an offseason: every seat filled at camp; changes, inflow and the pool happen")
+TEST_CASE("#13 the carousel through an offseason: every seat filled at camp; changes, inflow and the pool happen [slow]")
 {
     Lab L;
     L.f.run_until(L.w.year.nextStart + 60);
@@ -162,7 +162,7 @@ TEST_CASE("#13 the carousel through an offseason: every seat filled at camp; cha
     MESSAGE("head coach and coordinator hires: " << hires << ", inflow " << inflow << ", pool " << pool);
 }
 
-TEST_CASE("#13 staff-hire picks: three seasons on a staff, then a head coach elsewhere - two 3rd-rounders")
+TEST_CASE("#13 staff-hire picks: three seasons on a staff, then a head coach elsewhere - two 3rd-rounders [slow]")
 {
     Lab L;
     L.f.run_until(L.w.year.nextStart - 1); // the offseason (after the regular season)
@@ -232,7 +232,7 @@ TEST_CASE("#13 requests: an AI club answers at once; yours waits for you, then y
     CHECK(mineCount == 1);
 }
 
-TEST_CASE("#13 clinics: booked only after the draft until camp; growth lands at the next league year")
+TEST_CASE("#13 clinics: booked only after the draft until camp; growth lands at the next league year [slow]")
 {
     Lab L;
     Staff* pc = L.holder(L.A, "Position coach");
@@ -254,7 +254,7 @@ TEST_CASE("#13 clinics: booked only after the draft until camp; growth lands at 
     }
 }
 
-TEST_CASE("#13 S3: a season together builds a player's tie with his head coach; firing a coach he liked costs you")
+TEST_CASE("#13 S3: a season together builds a player's tie with his head coach; firing a coach he liked costs you [slow]")
 {
     Lab L;
     L.f.run_until(L.w.year.day_of("season_end") + 1);

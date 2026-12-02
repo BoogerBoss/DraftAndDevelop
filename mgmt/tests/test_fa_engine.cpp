@@ -24,7 +24,7 @@ Franchise& fa_lab()
 }
 } // namespace
 
-TEST_CASE("#40 A5 opening day ran in hours; verbal agreements fall through more with a big rival gap")
+TEST_CASE("#40 A5 opening day ran in hours; verbal agreements fall through more with a big rival gap [slow]")
 {
     Franchise& f = fa_lab();
     World& w = f.w();

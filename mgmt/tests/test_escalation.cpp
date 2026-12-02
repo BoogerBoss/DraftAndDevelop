@@ -75,7 +75,7 @@ TEST_CASE("#6 a cause needs a Team leader or two Locker room voices behind it to
     CHECK(L.w.teams.at(L.team).locker.causes.at(key).answeredDay == L.w.today);
 }
 
-TEST_CASE("#6 a season: breaks, good events and causes happen at sensible rates")
+TEST_CASE("#6 a season: breaks, good events and causes happen at sensible rates [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2027}};
     World& w = f.w();

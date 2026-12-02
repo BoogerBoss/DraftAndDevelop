@@ -66,7 +66,7 @@ TEST_CASE("committee18: the catalogue - only rules the engine or the schedule re
     CHECK_FALSE(rule_votable("kicking.kickoffTouchbackYardLine"));
 }
 
-TEST_CASE("committee18: proposals at the combine, the vote at the annual meeting (3/4), in force the season after; your vote counts; override = Commissioner mode")
+TEST_CASE("committee18: proposals at the combine, the vote at the annual meeting (3/4), in force the season after; your vote counts; override = Commissioner mode [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 1802});
     World& w = f.w();
@@ -114,7 +114,7 @@ TEST_CASE("committee18: proposals at the combine, the vote at the annual meeting
     CHECK(committee_view(w).at("commissionerMode").get<bool>());
 }
 
-TEST_CASE("committee18: the extra game is proposed only during TV talks, never past 20")
+TEST_CASE("committee18: the extra game is proposed only during TV talks, never past 20 [slow]")
 {
     Franchise f(DataDir(), {"default-32", 1803});
     World& w = f.w();
@@ -204,7 +204,7 @@ TEST_CASE("committee18: international games - North American hosts by rotation, 
     CHECK(international_refuse(w, host, "again") != "");
 }
 
-TEST_CASE("committee18: AI value follows a passed change - analytics GMs at the announcement, old-school GMs a season later")
+TEST_CASE("committee18: AI value follows a passed change - analytics GMs at the announcement, old-school GMs a season later [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 1806});
     World& w = f.w();
@@ -258,7 +258,7 @@ TEST_CASE("committee18: trends - a winning family's pick weight rises; a family 
     CHECK(coach_trend_term(w, *c, "Head coach") >= 1.5);
 }
 
-TEST_CASE("committee18: the State of the League report after the awards; scoring and ties; the almanac's eras")
+TEST_CASE("committee18: the State of the League report after the awards; scoring and ties; the almanac's eras [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 1808});
     World& w = f.w();
@@ -278,7 +278,7 @@ TEST_CASE("committee18: the State of the League report after the awards; scoring
 
 #include "footballmgmt/game_session.h"
 
-TEST_CASE("committee18: your to-dos - the ballot when the proposals are published")
+TEST_CASE("committee18: your to-dos - the ballot when the proposals are published [slow]")
 {
     SessionOptions o;
     o.config = "stage4-8";
@@ -294,7 +294,7 @@ TEST_CASE("committee18: your to-dos - the ballot when the proposals are publishe
     CHECK_FALSE(committee_ballot(w).empty());
 }
 
-TEST_CASE("committee18: override keeps a passed change out (and forces a failed one in)")
+TEST_CASE("committee18: override keeps a passed change out (and forces a failed one in) [slow]")
 {
     for (const bool passed : {true, false}) {
         Franchise f(DataDir(), {"stage4-8", 1810});
@@ -328,7 +328,7 @@ TEST_CASE("committee18: override keeps a passed change out (and forces a failed 
     }
 }
 
-TEST_CASE("committee18: override keeps a passed extra game out")
+TEST_CASE("committee18: override keeps a passed extra game out [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 1811});
     World& w = f.w();

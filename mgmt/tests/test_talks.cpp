@@ -98,7 +98,7 @@ TEST_CASE("#88 B team meetings: leaders first, a Toxic room's demand can backfir
     CHECK_FALSE(leaders_stance(L.w, L.team).empty());
 }
 
-TEST_CASE("#88 a season: talks are offered when something changed, never a flood; AI head coaches hold them")
+TEST_CASE("#88 a season: talks are offered when something changed, never a flood; AI head coaches hold them [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2027}};
     World& w = f.w();

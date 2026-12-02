@@ -121,7 +121,7 @@ TEST_CASE("sim bridge: each player's stat line, and the lines add up to the team
     }
 }
 
-TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every box score")
+TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every box score [slow]")
 {
     Lab L;
     SimEngine e;

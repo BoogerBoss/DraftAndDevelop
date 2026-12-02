@@ -116,7 +116,7 @@ TEST_CASE("#14 B2: the models read sensibly (fitted or the placeholders)")
     CHECK(an_points_per_win(w) > 20);
 }
 
-TEST_CASE("#14 B3-B5: the catalogue, its metrics and the percentiles")
+TEST_CASE("#14 B3-B5: the catalogue, its metrics and the percentiles [slow]")
 {
     Lab L;
     const World& w = L.w;
@@ -163,7 +163,7 @@ TEST_CASE("#14 B3-B5: the catalogue, its metrics and the percentiles")
     CHECK(tc["splits"].contains("home"));
 }
 
-TEST_CASE("#14 B6: WAR - replacement level near zero, the starters above it, a fixed range")
+TEST_CASE("#14 B6: WAR - replacement level near zero, the starters above it, a fixed range [slow]")
 {
     Lab L;
     L.through_week(6);
@@ -183,7 +183,7 @@ TEST_CASE("#14 B6: WAR - replacement level near zero, the starters above it, a f
     CHECK(an_war_range(L.w) > 0);
 }
 
-TEST_CASE("#14 B7: tidbits come from the director, by his quality; none without one")
+TEST_CASE("#14 B7: tidbits come from the director, by his quality; none without one [slow]")
 {
     Lab L;
     L.through_week(4);
@@ -292,7 +292,7 @@ TEST_CASE("#14 B9: the AI's valuation blends box score and Skill metrics by the 
     CHECK(so == doctest::Approx(0.6));  // the old-school GM the box score
 }
 
-TEST_CASE("#14: the same seed gives the same analytics; the page shows them; a new year trims the logs")
+TEST_CASE("#14: the same seed gives the same analytics; the page shows them; a new year trims the logs [slow]")
 {
     auto run = [](std::vector<float>& sig) {
         Lab L;

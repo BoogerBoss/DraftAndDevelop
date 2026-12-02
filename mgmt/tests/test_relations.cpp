@@ -181,7 +181,7 @@ TEST_CASE("#5 free agency: friends there raise his interest, a Hostile teammate 
     CHECK(relation_ask_factor(L.w, fa->id, L.team) < 1.0);
 }
 
-TEST_CASE("#5 a season: ties form, the store holds #42's agent relations, fights happen in camp")
+TEST_CASE("#5 a season: ties form, the store holds #42's agent relations, fights happen in camp [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

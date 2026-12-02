@@ -79,7 +79,7 @@ TEST_CASE("#16 league start: every AI GM has a seat row (his tenure behind him);
     CHECK(seat_ask(L.w, 18) > seat_ask(L.w, 6)); // a bigger name costs more
 }
 
-TEST_CASE("#16 the warning rule: a review that would fire with no warning gives a final warning; with one, he's fired")
+TEST_CASE("#16 the warning rule: a review that would fire with no warning gives a final warning; with one, he's fired [slow]")
 {
     Lab L;
     L.f.run_until(L.w.year.weekGames.back()); // the last regular-season game
@@ -142,7 +142,7 @@ TEST_CASE("#16 an AI GM fired: he stays on the books with an interim until the s
     CHECK(L.w.gmPhilosophy.count(now->id));
 }
 
-TEST_CASE("#16 you fired: out of work, your club is AI with your number two as interim; the guarantee interviews you and an offer comes within two cycles")
+TEST_CASE("#16 you fired: out of work, your club is AI with your number two as interim; the guarantee interviews you and an offer comes within two cycles [slow]")
 {
     Lab L;
     start_your_career(L.w, L.A);
@@ -268,7 +268,7 @@ TEST_CASE("#16 inherited promises: broken in the new regime's first season they 
     CHECK(inherited_promise_scale(L.w, L.B, madeBefore) == doctest::Approx(1.0)); // an AI GM in his seat from before
 }
 
-TEST_CASE("#16 R9 keep him: with a Good tie your coach brings the offer to you; Let him go and he leaves")
+TEST_CASE("#16 R9 keep him: with a Good tie your coach brings the offer to you; Let him go and he leaves [slow]")
 {
     Lab L;
     start_your_career(L.w, L.A);
@@ -299,7 +299,7 @@ TEST_CASE("#16 R9 keep him: with a Good tie your coach brings the offer to you; 
     CHECK_FALSE(keep_him_first(L.w, *dc, L.B, "Defensive coordinator", 3000000, 3));
 }
 
-TEST_CASE("#16 a season: every club reviewed the day after its last game; resume lines; reputation moves; Executive of the Year; every firing warned")
+TEST_CASE("#16 a season: every club reviewed the day after its last game; resume lines; reputation moves; Executive of the Year; every firing warned [slow]")
 {
     Lab L;
     std::map<std::string, int> reviewDay;

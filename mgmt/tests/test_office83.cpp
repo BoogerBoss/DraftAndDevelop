@@ -142,7 +142,7 @@ TEST_CASE("office83: the commissioner is in office from the start, with his two 
     CHECK(v.at("rulings").size() == 1);
 }
 
-TEST_CASE("office83: a league of 18+ professionals has no league incidents and no flagrant fouls; a league of 1s has plenty, offseason too")
+TEST_CASE("office83: a league of 18+ professionals has no league incidents and no flagrant fouls; a league of 1s has plenty, offseason too [slow]")
 {
     auto season = [](int prof) {
         Franchise f(DataDir(), {"stage4-8", 8304});
@@ -171,7 +171,7 @@ TEST_CASE("office83: a league of 18+ professionals has no league incidents and n
     CHECK(c1 > 0);
 }
 
-TEST_CASE("office83: he retires at his age and a new commissioner takes office; the era is kept")
+TEST_CASE("office83: he retires at his age and a new commissioner takes office; the era is kept [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 8305});
     World& w = f.w();

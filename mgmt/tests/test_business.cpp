@@ -49,7 +49,7 @@ TEST_CASE("business: budget areas stay within the owner's minimums and maximums;
     }
 }
 
-TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap follows league revenue")
+TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap follows league revenue [slow]")
 {
     Franchise f{DataDir(), {"default-32", 4343}};
     f.run_league_year();
@@ -103,7 +103,7 @@ TEST_CASE("business: the layer off gives a fixed budget, no atmosphere edge and 
     CHECK(business_layer(w) == "delegate");
 }
 
-TEST_CASE("business: years of losing empty seats - the season price can't go below the floor (#178)")
+TEST_CASE("business: years of losing empty seats - the season price can't go below the floor (#178) [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 4545}};
     f.run_league_year();

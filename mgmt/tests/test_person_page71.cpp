@@ -221,7 +221,7 @@ TEST_CASE("#71 a quick card for every person; the page of every kind builds")
     for (const char* k : {"player", "staff", "agent", "owner", "you"}) CHECK_MESSAGE(kinds.count(k), k);
 }
 
-TEST_CASE("#71 retired people keep their page: the shared tabs only, their career and season lines")
+TEST_CASE("#71 retired people keep their page: the shared tabs only, their career and season lines [slow]")
 {
     Lab L;
     std::set<std::string> before;

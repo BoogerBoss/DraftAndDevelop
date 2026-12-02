@@ -148,7 +148,7 @@ TEST_CASE("timeline10: a rule change waits for its season, then takes effect at 
     CHECK(v.at("engineRules").size() == engine_rules().size());
 }
 
-TEST_CASE("timeline10: the calendar's league days are on the timeline in order (annual meeting, December projection, cap day)")
+TEST_CASE("timeline10: the calendar's league days are on the timeline in order (annual meeting, December projection, cap day) [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 7103});
     World& w = f.w();

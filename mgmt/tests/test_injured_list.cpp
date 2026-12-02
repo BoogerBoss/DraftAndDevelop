@@ -141,7 +141,7 @@ TEST_CASE("#82 camp lists: hurt since before camp goes on PUP (a college injury 
     CHECK(w.files.at(c).reserve == Reserve::IR);
 }
 
-TEST_CASE("#82 a season of AI choices: designations within the limit, nobody healthy on IR")
+TEST_CASE("#82 a season of AI choices: designations within the limit, nobody healthy on IR [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

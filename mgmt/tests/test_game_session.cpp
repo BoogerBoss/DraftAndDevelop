@@ -22,7 +22,7 @@ SessionOptions opts(std::uint64_t seed, bool sim = true)
 
 } // namespace
 
-TEST_CASE("game session: a league year stops at every default and hard stop, and nowhere else")
+TEST_CASE("game session: a league year stops at every default and hard stop, and nowhere else [slow]")
 {
     GameSession s(opts(7201));
     const World& w = s.w();
@@ -58,7 +58,7 @@ TEST_CASE("game session: a league year stops at every default and hard stop, and
     CHECK(s.w().history.size() >= 1);
 }
 
-TEST_CASE("game session: the sim plays the games; the placeholder stays available")
+TEST_CASE("game session: the sim plays the games; the placeholder stays available [slow]")
 {
     GameSession sim(opts(7202, true));
     GameSession ph(opts(7202, false));

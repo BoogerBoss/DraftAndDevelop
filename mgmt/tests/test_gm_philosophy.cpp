@@ -158,7 +158,7 @@ TEST_CASE("#44 A3 the draft method: a high-professionalism GM marks character ri
     CHECK(strict > loose);
 }
 
-TEST_CASE("#44 A7 drift: at most one step a season on each scale, and it is logged")
+TEST_CASE("#44 A7 drift: at most one step a season on each scale, and it is logged [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

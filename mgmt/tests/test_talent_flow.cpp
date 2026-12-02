@@ -43,7 +43,7 @@ TEST_CASE("talent flow: a generated veteran is rolled young and aged forward: on
     CHECK(gapOld / n < gapYoung / n);
     CHECK(physOld / n < physYoung / n);
 }
-TEST_CASE("talent flow: the starting league has real ages; value for money; the flow adds up")
+TEST_CASE("talent flow: the starting league has real ages; value for money; the flow adds up [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 31}};
     World& w = f.w();

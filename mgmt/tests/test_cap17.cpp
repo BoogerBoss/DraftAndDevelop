@@ -86,7 +86,7 @@ TEST_CASE("cap17: at the start this season's cap is exact, next season's only pr
     CHECK(wide.hi > league_cap(w, s + 2));
 }
 
-TEST_CASE("cap17: December gives a range (each staff narrows it by cap management), cap day sets the cap inside it")
+TEST_CASE("cap17: December gives a range (each staff narrows it by cap management), cap day sets the cap inside it [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 7203});
     World& w = f.w();
@@ -124,7 +124,7 @@ TEST_CASE("cap17: December gives a range (each staff narrows it by cap managemen
     CHECK(cd[0]->text.find("year") != std::string::npos); // "a Normal year"
 }
 
-TEST_CASE("cap17: a signed TV deal's jump lands in full on its first season's cap, and TV money rises with it")
+TEST_CASE("cap17: a signed TV deal's jump lands in full on its first season's cap, and TV money rises with it [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 7204});
     World& w = f.w();
@@ -150,7 +150,7 @@ TEST_CASE("cap17: a signed TV deal's jump lands in full on its first season's ca
     CHECK(ce.tv.status == "running");
 }
 
-TEST_CASE("cap17: talks open the league year before the deal's last season; the deal is signed between October and cap day")
+TEST_CASE("cap17: talks open the league year before the deal's last season; the deal is signed between October and cap day [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 7205});
     World& w = f.w();
@@ -170,7 +170,7 @@ TEST_CASE("cap17: talks open the league year before the deal's last season; the 
     CHECK_FALSE(tv_jump_in(w, s + 1));
 }
 
-TEST_CASE("cap17: the cap never falls; the Fixed model grows by its percent; the league sets the cap with the business layer off")
+TEST_CASE("cap17: the cap never falls; the Fixed model grows by its percent; the league sets the cap with the business layer off [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 7206});
     World& w = f.w();
@@ -197,7 +197,7 @@ TEST_CASE("cap17: the cap never falls; the Fixed model grows by its percent; the
     CHECK(price_index(x, t + 1) == doctest::Approx(price_index(x, t) * (1.0 + x.rules.leagueAndCap.capGrowthPercent / 100.0)));
 }
 
-TEST_CASE("cap17: AI clubs plan with their staff's read - cautious at its low end, aggressive at its midpoint; raises follow the projected growth")
+TEST_CASE("cap17: AI clubs plan with their staff's read - cautious at its low end, aggressive at its midpoint; raises follow the projected growth [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 7208});
     World& w = f.w();

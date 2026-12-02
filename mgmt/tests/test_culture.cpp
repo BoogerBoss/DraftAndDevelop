@@ -20,7 +20,7 @@ int count_kind(const World& w, const std::string& k)
 
 } // namespace
 
-TEST_CASE("culture: a league year brings conduct fines, league rulings, meetings, approval, identity and rivalries")
+TEST_CASE("culture: a league year brings conduct fines, league rulings, meetings, approval, identity and rivalries [slow]")
 {
     Franchise f{DataDir(), {"default-32", 2929}};
     f.run_league_year();

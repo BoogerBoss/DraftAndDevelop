@@ -280,7 +280,7 @@ TEST_CASE("contracts: worked example — the cash floor is settled at the end of
     CHECK(paid == static_cast<int>(L.w.teams.size()));
 }
 
-TEST_CASE("contracts: two league years stay legal every day (rosters and the cap), with expiries, re-signings and rollover")
+TEST_CASE("contracts: two league years stay legal every day (rosters and the cap), with expiries, re-signings and rollover [slow]")
 {
     Franchise f(DataDir(), {"default-32", 2027});
     std::vector<std::string> problems;

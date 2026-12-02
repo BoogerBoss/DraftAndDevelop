@@ -38,7 +38,7 @@ TEST_CASE("owner: personality on five scales, read through a fog that clears; ti
     for (const auto& [k, v] : w.teams.at(w.L.teams[0].id).owner.scales) CHECK(owner_scale_seen(w, w.L.teams[0].id, k) == v);
 }
 
-TEST_CASE("owner: a season of standing, meetings and a review; a very poor run gets the GM fired")
+TEST_CASE("owner: a season of standing, meetings and a review; a very poor run gets the GM fired [slow]")
 {
     Franchise f{DataDir(), {"default-32", 3232}};
     f.run_league_year();
@@ -129,7 +129,7 @@ TEST_CASE("owner visions (#179): varied and staggered; seasons count by mode; a 
     for (const auto& [k, v] : a.scales) CHECK(std::abs(owner_scale_seen(w, A, k) - v) <= 3);
 }
 
-TEST_CASE("owner visions (#180): every kind in owner.json has a scoring rule; parked ones are never drawn")
+TEST_CASE("owner visions (#180): every kind in owner.json has a scoring rule; parked ones are never drawn [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 3535}};
     World& w = f.w();
