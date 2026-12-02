@@ -867,7 +867,7 @@ end_spot_y_ = ey - (ey > 0 ? 1 : -1) * yards(1);
     eye_spot_ = start_eyes();
     eye_trail_.fill(eye_spot_);
     // A good quarterback holds the middle safety with his eyes before he opens to his first read.
-    look_off_ = w_.rng().next_unit() < Scalar(0.2) + Scalar(0.6) * unit(setup.qb.decisions);
+    look_off_ = w_.rng().next_unit() < Scalar(0.2) + Scalar(0.6) * unit(setup.qb.anticipation_r()); // (#89 one owner, Rob 2026-12-02: anticipation)
     report_.rushers = setup.full_line && setup.run < 0 ? 4 : 0;
     for (int i = 0; i < 7; ++i) {
         if (roles_[std::size_t(i)].job == Job::Blitz && setup.run < 0) ++report_.rushers;
@@ -1581,7 +1581,7 @@ rpo_key_ = k;
 bool PassPlay::option_mesh()
 {
     option_read_ = true;
-    const bool right = rng01() < Scalar(0.6) + Scalar(0.35) * unit(setup_.qb.decisions);
+    const bool right = rng01() < Scalar(0.6) + Scalar(0.35) * unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: coverage recognition)
     if (rpo_rcv_ >= 0 && rpo_key_ >= 0) {
         const Body& k = w_.body(defenders_[std::size_t(rpo_key_)]);
         const Scalar in = (abs(rpo_key_start_.y) - abs(k.pos.y));
@@ -1700,8 +1700,8 @@ if (sp > best_sep && (route_ready(i) || w_.body(receivers_[std::size_t(i)]).pos.
     best = i;
 }
             }
-            const Scalar needed = Scalar(1.2) - Scalar(0.5) * unit(setup_.qb.decisions);
-            if (best >= 0 && best_sep > needed && rng01() < w_.chance(Scalar(0.15) + Scalar(0.25) * unit(setup_.qb.decisions))) {
+            const Scalar needed = Scalar(1.2) - Scalar(0.5) * unit(setup_.qb.presnap_r()); // (#89 one owner, Rob 2026-12-02: pre-snap: the hot)
+            if (best >= 0 && best_sep > needed && rng01() < w_.chance(Scalar(0.15) + Scalar(0.25) * unit(setup_.qb.presnap_r()))) {
 set_eyes(w_.body(receivers_[std::size_t(best)]).pos);
 report_.throw_reason = ThrowReason::Hot;
 throw_to(best, ThrowType::Bullet);
@@ -1722,16 +1722,16 @@ best_sep = s;
 best = i;
             }
         }
-        const Scalar needed = Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.decisions); // good QBs don't force it
+        const Scalar needed = Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket); // good QBs don't force it // (#89 one owner, Rob 2026-12-02: pocket presence)
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
+        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.pocket) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
             throw_to(pass_concept().progression[0], ThrowType::Bullet, true); // throw it away (the lean: #74)
         return move;
     }
 
-    const Scalar d = unit(setup_.qb.decisions);
+    const Scalar d = unit(setup_.qb.progressions_r()); // (#89 one owner, Rob 2026-12-02: progressions: judging each window)
     const PassConcept& c = pass_concept();
 
     // Opening the read: the coverage tells him which side to start on. If his second read is
@@ -3848,6 +3848,14 @@ void PassPlay::end(PassOutcome o)
     report_.end_time = w_.time();
     if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
     if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).pos.x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
+    // He crossed the line to gain but gave the ground back on his own (not driven back: forward progress keeps that):
+    // the spot is short, so no first down - the event called as he crossed comes back out (2026-12-02).
+    if ((o == PassOutcome::Complete || o == PassOutcome::Run) && seen_.first_down && !report_.touchdown && !report_.fumbled &&
+        report_.yards < Scalar(setup_.to_go) - Scalar(1e-4)) {
+        seen_.first_down = false;
+        report_.first_down_at = -1;
+        events_.erase(std::remove_if(events_.begin(), events_.end(), [](const PlayEvent& e) { return e.kind == PlayEventKind::FirstDown; }), events_.end());
+    }
     if (contact_) {
         report_.tackling = contact_->stats();
         // Who missed, who forced it (#74 style stats): body ids to defender slots.

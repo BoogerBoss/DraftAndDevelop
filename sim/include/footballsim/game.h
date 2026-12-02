@@ -397,7 +397,7 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
 }
 inline QbRatings backup_of(QbRatings r, int d = 7)
 {
-    for (int* v : {&r.arm, &r.accuracy, &r.decisions, &r.pocket}) *v -= d;
+    for (int* v : {&r.arm, &r.accuracy, &r.pocket}) *v -= d; // (decisions is in each_mental: it was lowered twice)
     r.each_mental([&](int& v) { v -= d; });
     r.each_accuracy([&](int& v) { v -= d; });
     return r;

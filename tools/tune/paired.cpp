@@ -191,10 +191,21 @@ std::vector<Row> rows()
     add("throw on the run", "QB", "completion", O, 1, qb(&QbRatings::on_run), drops, complete);
     add("break sack", "QB", "sacked", O, 1, qb(&QbRatings::break_sack), drops, sack);
     add("play fake", "QB", "yards", O, 1, qb(&QbRatings::play_fake), drops, yds);
-    add("pre-snap (QB)", "QB", "yards", O, 1, qb(&QbRatings::presnap), drops, yds);
-    add("coverage recognition (QB)", "QB", "yards", O, 1, qb(&QbRatings::recognition), drops, yds);
-    add("progressions", "QB", "yards", O, 1, qb(&QbRatings::progressions), drops, yds);
-    add("anticipation (QB)", "QB", "completion", O, 1, qb(&QbRatings::anticipation), drops, complete);
+    // The QB's four mental ratings, as management sends them: each also moves decisions (their mean) a quarter of
+    // its change. "Mental, all four" moves them together (decisions with them).
+    auto qm = [](QF f) {
+        return [f](PassSetup& s, int d) {
+            const int old = s.qb.*f >= 0 ? s.qb.*f : s.qb.decisions;
+            s.qb.*f = d;
+            s.qb.decisions = std::clamp(s.qb.decisions + static_cast<int>(std::lround((d - old) / 4.0)), 1, 99);
+        };
+    };
+    add("pre-snap (QB)", "QB", "yards", O, 1, qm(&QbRatings::presnap), drops, yds);
+    add("coverage recognition (QB)", "QB", "yards", O, 1, qm(&QbRatings::recognition), drops, yds);
+    add("progressions", "QB", "yards", O, 1, qm(&QbRatings::progressions), drops, yds);
+    add("anticipation (QB)", "QB", "completion", O, 1, qm(&QbRatings::anticipation), drops, complete);
+    add("mental, all four (QB)", "QB", "yards", O, 1,
+        [](PassSetup& s, int d) { s.qb.presnap = s.qb.recognition = s.qb.progressions = s.qb.anticipation = s.qb.decisions = d; }, drops, yds);
     // The X receiver: ball-in-hand ratings on his targets (either run); the ones that decide whether he's thrown to,
     // every dropback (he runs a route on all of them).
     const auto xt = targeted([](const PassSetup& s) { return x_slot(s); });
@@ -278,6 +289,7 @@ struct Acc {
 } // namespace
 
 std::string g_paired_only; // --pairedonly TEXT: only the rows whose rating holds TEXT
+int g_paired_min = 2000;    // --pairedmin N: no row stops before N plays (stopping early on a lucky run inflates it)
 
 // tune --paired GAMES [--cap PLAYS] [--pairedonly TEXT]: the library from GAMES even-team games (fast mode); each row
 // replays it (and again with fresh random numbers, up to the cap) until |t| >= 3. Writes docs/tuning-paired.txt.
@@ -381,7 +393,7 @@ int run_paired(int games, int cap)
                 if (o[3] > -1e8) lo.add(o[3]);
             }
             const double se = hi.se();
-            if (hi.n >= 2000 && se > 0 && std::abs(hi.mean() / se) >= 3) break;
+            if (hi.n >= g_paired_min && se > 0 && std::abs(hi.mean() / se) >= 3) break;
         }
         // His plays a game: the counted share of the library's snaps x the snaps a team-game.
         const double per_game = seen > 0 ? eligible / seen * double(lib.size()) / team_games : 0;

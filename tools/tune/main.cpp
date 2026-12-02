@@ -124,6 +124,7 @@ int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
 int g_ratingeffect = 0; bool g_effect_unit = false;
 int run_paired(int games, int cap); // paired.cpp (#116)
 extern std::string g_paired_only;
+extern int g_paired_min;
 int g_paired = 0, g_paired_cap = 200000;
 std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
@@ -1149,6 +1150,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--paired") && i + 1 < argc) g_paired = std::atoi(argv[i + 1]); // #116
         if (!std::strcmp(argv[i], "--cap") && i + 1 < argc) g_paired_cap = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--pairedonly") && i + 1 < argc) g_paired_only = argv[i + 1];
+        if (!std::strcmp(argv[i], "--pairedmin") && i + 1 < argc) g_paired_min = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);

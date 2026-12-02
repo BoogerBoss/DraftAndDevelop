@@ -373,7 +373,8 @@ void PassPlay::start_step(Scalar at)
     step_start_ = at;
     covered_seen_ = -1; // (QB realism Q2: a new read, not yet seen covered)
     covered_rcv_ = -1;
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.progressions_r()); // (#89 one owner, Rob 2026-12-02: progressions: judging the window; the help
+    // he misses is coverage recognition's, below)
     // His judging error for this step (12 7.4): N(-0.5 s, s). #34 fix pass: s = 0.7 + 1.6 x (0.75 -
     // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
     // (1 - decisions): 0.51 to 0.82, too flat for the QB to lead the position values).
@@ -384,7 +385,8 @@ void PassPlay::start_step(Scalar at)
     // (unseen_for) and judges the window as if that man weren't there.
     // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
     // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
-    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
+    const Scalar rc = unit(setup_.qb.recognition_r());
+    const Scalar p_blind = kBlindRate * (1 - rc) * (1 - rc) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -467,7 +469,7 @@ int PassPlay::choose_side()
 // At the snap: the shell from the safeties' spots, the disguise check, the side, the first read.
 void PassPlay::presnap_read()
 {
-    const Scalar r = unit(setup_.qb.decisions), pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
+    const Scalar pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
     int deep = 0, left = 0, right = 0;
     for (int i = 0; i < 7; ++i) {
         const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
@@ -522,10 +524,10 @@ void PassPlay::presnap_read()
             report_.mirrored = mirror_;
         }
     }
-    sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * r;
+    sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * pre; // (#89 one owner, Rob 2026-12-02: pre-snap - the down and distance at the line)
     // His guess until he sees them move: man against no safety deep - or (Rob 2026-11-20, the press
     // alert) sometimes against one deep with both #1s pressed (within 2 yd of them at the snap): on
-    // 0.35 + 0.45 x decisions of those looks (35% to 80%), so press-bail can't count on him biting.
+    // 0.35 + 0.45 x pre-snap of those looks (35% to 80%), so press-bail can't count on him biting.
     bool press_look = true;
     for (int k = 0; k < 2; ++k) {
         const int cb = cb1_[std::size_t(k)];
@@ -606,7 +608,7 @@ Input PassPlay::read_qb_ai()
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
     Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) + drop_carry(c.drop) - hitch));
     const Scalar t = w_.time();
-    const Scalar r = unit(setup_.qb.decisions), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r());
+    const Scalar r = unit(setup_.qb.presnap_r()), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: r: pre-snap, the hot)
     const Scalar set = set_time(c) + set_delay_;
     // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
     // drops.
@@ -712,7 +714,7 @@ Input PassPlay::read_qb_ai()
         }
         // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
         // (throw away - 0.5) x 2; below 50 he forces it as before.)
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
+        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket) + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
         } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {

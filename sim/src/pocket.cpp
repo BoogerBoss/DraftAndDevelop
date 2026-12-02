@@ -168,7 +168,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
 // yd of the spot and he's inside the tackle box (no penalty yet).
 bool PassPlay::maybe_throw_away()
 {
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.pocket); // (#89 one owner, Rob 2026-12-02: pocket presence: throwing it away)
     // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
     // few hundredths and sacks fell to 4.5%.)
     if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away)) /* half the lean: evening the ends */) return false;

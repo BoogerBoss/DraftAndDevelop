@@ -385,7 +385,7 @@ bool PassPlay::presnap_hot()
     // Still free (blitzer_free): a blitzer picked up a moment after he crossed the line isn't the
     // hot any more.
     if (hot_blitzer_ >= 0 && !blitzer_free(hot_blitzer_)) return false;
-    const Scalar d = unit(setup_.qb.decisions);
+    const Scalar d = unit(setup_.qb.presnap_r()); // (#89 one owner, Rob 2026-12-02: pre-snap: he knew the hot)
     const int i = hot_rcv_;
     if (window_of(i) < Scalar(0.9) - Scalar(0.4) * d || w_.body(receivers_[std::size_t(i)]).pos.x < yards(1)) return false;
     if (rng01() >= w_.chance(Scalar(0.3) + Scalar(0.4) * d)) return false;
