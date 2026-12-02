@@ -464,6 +464,16 @@ void GameSession::after_day()
                                                         "elevate", "activate", "position_change", "fifth_year_option", "offer_sheet", "offer_sheet_matched",
                                                         "offer_sheet_not_matched", "verbal_agreement", "udfa", "cut", "draft"};
         auto starts = [&](const char* p) { return t.kind.rfind(p, 0) == 0; };
+        // #83: the commissioner's rulings on your players are to-dos
+        if (t.teamId == team_ && t.kind == "league_ruling") {
+            const Player* p = W.player(t.playerId);
+            TodoItem td;
+            td.kind = "league_ruling";
+            td.playerId = t.playerId;
+            td.text = "League ruling: " + (p ? p->position + " " + p->name() : t.playerId) + ", " + t.detail;
+            td.recommendation = "rulings are final (no appeals): plan the depth chart around any suspension";
+            add_todo(td);
+        }
         if (t.teamId != team_ || !(decisions.count(t.kind) || starts("reserve_") || starts("sign") || starts("release") || starts("draft"))) continue;
         std::string line = t.line;
         if (line.empty()) {
@@ -475,7 +485,9 @@ void GameSession::after_day()
     // #17: the league's cap and TV news (FYI); in December, your staff's read of next season's cap
     for (; timelineCursor_ < W.timeline.size(); ++timelineCursor_) {
         const LeagueEvent& e = W.timeline[timelineCursor_];
-        if (e.kind != "cap_projection" && e.kind != "cap_day" && e.kind != "tv_talks" && e.kind != "tv_deal") continue;
+        if (e.kind != "cap_projection" && e.kind != "cap_day" && e.kind != "tv_talks" && e.kind != "tv_deal" && e.kind != "commissioner" &&
+            e.kind != "commissioner_retires" && e.kind != "commissioner_vote")
+            continue;
         TodoItem t;
         t.kind = "league";
         t.text = e.text;

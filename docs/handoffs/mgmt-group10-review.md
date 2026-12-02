@@ -6,9 +6,9 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 | Step | State |
 |---|---|
 | M1 timeline and rules by season | Built; tests green; full check 0 FAIL (20-season soak, 10-season league, analytics soak); watch set unchanged from group 9 |
-| M2 #17 cap changes | Built; tests green; full check 0 FAIL in the 10-season league and analytics soak, 20-season soak 0 FAIL but one soak-bookkeeping row (fixed, below) |
-| M3 #83 league office | Next |
-| M4 #18 votes | - |
+| M2 #17 cap changes | Built; tests green; full check 0 FAIL in the 10-season league and analytics soak, 20-season soak 0 FAIL but one soak-bookkeeping row (fixed, below; 100 % in M3's check) |
+| M3 #83 league office | Built; tests green; 20-season soak and analytics soak 0 FAIL; 10-season league 1 FAIL, a facilities row that sits on its fail line (below) |
+| M4 #18 votes | Next |
 | M5 #84 spring league | - |
 | M6 #23 identity | - |
 
@@ -119,3 +119,55 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
   day the exact cap; when TV talks open and the deal is signed, the news says its size.
 - `franchise-cap.json` `capEconomy`: year types and growth parts by season, the TV deal, your staff's ranges, and
   the cash floor tracker.
+
+## M3: #83 the league office
+
+**What changed for you**
+- **The league has a commissioner.** One person, in office from the start (up to 12 seasons in already), with a name,
+  an age and two words on his card: how strict he is (lenient ... strict) and how consistent (steady ... erratic).
+  He retires at 70-77; the league names a successor that day (news: who, why, his two words).
+- **He rules on every league incident** (conduct, recreational substances, performance drugs), on the day the 14-day
+  investigation ends, with a short quote. No appeals. Conduct: 1-3 games, longer under a strict commissioner, for a
+  repeat offender and for a well-known player; an erratic one varies a lot from case to case, a steady one hardly.
+  Recreational: a fine ($25-75k), no games. Performance drugs: the fixed 6 / 10 / 17-game ladder, whoever is in office.
+- **Who gets in trouble follows professionalism, steeply.** A 1 averages about one league incident every two years; a
+  10 rarely; 18 and up never (flagrant fouls and team fines follow the same curve). Offseason weeks count too, at
+  half rate, so about half of incidents happen away from games.
+- **The owners can vote him out.** Their approval falls with unpopular and high-profile rulings, a drop in league
+  revenue and a long tenure, and drifts back toward 60. Below 25 they vote at the annual meeting (at most once every
+  3 seasons); 3/4 of the clubs must agree. Surviving a vote lifts his approval.
+- **A ruling on your player is a to-do**; commissioner news (new, retiring, votes) is in FYI. The League office card
+  in the export lists him, his era history and every ruling.
+- **The ballot hook for M4:** the commissioner picks the top 3 proposals for the owners' vote, a strict one leaning
+  to safety items, and says whether he supports, is neutral or opposes each.
+
+**How it was checked**
+- 8 new tests (`mgmt/tests/test_office83.cpp`): the professionalism curve (a 1 has 0.50 league incidents a season);
+  rulings stay in range (lenient 1.31 games on average, strict 2.61; erratic ones vary over twice as much; repeat and
+  famous offenders get more; the substance ladder and fine fixed); in office from the start and a ruling recorded and
+  served; a league of 18+ players has no incidents, fouls or team fines in a season, a league of 1s 211 (120 in the
+  offseason); retirement and the new era; the vote (only when approval is very low, 3/4, not again within 3 seasons);
+  the ballot; the to-do.
+- Full check (529 tests pass, the known #62 probe may-fail only): 20-season soak 0 FAIL, analytics soak 0 FAIL.
+  #83's rows: 68 league incidents a season (20 seasons; 69 in 10), 1.00 of the curve's expectation, none at 18+,
+  51-54 % in the offseason; strict eras give 1.26x the conduct games of lenient ones; in 20 seasons one vote (2040:
+  22 for removal, 24 needed) and one retirement after 23 seasons (2045). M2's proxy row: 100 %.
+- **The 10-season league: 1 FAIL**, "Poor-market clubs with half their parts Good or better" 0 % (fail line 10 %).
+  It counts about 3 clubs over the last 5 seasons (27 club-seasons); it read 11-19 % in every check since group 9 M4
+  (3-5 clubs just over the half-Good line) and here none. Every other facilities row is unchanged to a decimal
+  (parts at each level, upkeep, upgrades), and M3 moves no club money: noise around a line it already sat on (it was
+  already on the 4-season FAIL list). A call for you below.
+- **Watch: the least-used conduct length in a run** (4 % of suspensions in 20 seasons, under 1 % in 10): the
+  commissioner in office leans one way for decades, so one end of 1-3 games is rare in a given run. Across
+  commissioners the model spreads all three (18 % for the least-used at an even-handed one).
+- **Watch-ish: owners' approval** averages 38 in 20 seasons (35-80): a long-serving commissioner loses some each
+  season after 12, so the one 23-season era ended near the vote line.
+
+**Calls for you**
+- The poor-market facilities row: lower its fail line (for example 0, a watch only), or give poor clubs a bit more
+  facilities money so the row clears its target.
+- One commissioner can stay 20+ seasons (he took office at 50-68 and retires at 70-77): fine, or shorten tenures.
+
+**For you to try**
+- Run a franchise and read the League office card in the export: the commissioner's words and his rulings. When one
+  of your low-professionalism players is in trouble, the to-do gives the ruling and the quote.

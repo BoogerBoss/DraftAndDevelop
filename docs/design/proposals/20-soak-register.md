@@ -566,9 +566,9 @@ group 7 overview.
 ### #83 League office
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Suspension lengths spread; strict eras longer | no system | older suspensions only (culture.cpp); eras not built |
-| League incidents a season in band | missing | incidents exist; no row |
-| No incident at 18+ professionalism | missing | |
+| Suspension lengths spread; strict eras longer | built | office · model strict/lenient ok 1.85, least-used length ok 18.4; eras ok 1.26; this run's least-used **watch** 4.1 (10-60) |
+| League incidents a season in band | built | office · ok 68.3 (30-110); vs curve ok 1.01; offseason ok 51.2 % |
+| No incident at 18+ professionalism | built | office · ok 0 |
 
 ### #84 Other leagues
 | Check (target) | Status | Row · verdict / note |

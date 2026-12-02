@@ -56,6 +56,7 @@
 #include "footballmgmt/staff.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/league_office.h"
 #include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
@@ -563,6 +564,7 @@ void begin_league_year(World& w, int season)
     w.today = w.year.start;
     w.log_tx("", "league_year", "", "League year " + std::to_string(season) + " begins");
     cap_economy_new_league_year(w, season); // group 10 M2 (#17): the save's TV deal at the start; then a new deal, talks
+    office_new_league_year(w, season);      // group 10 M3 (#83): the commissioner in office; approval; retirement
     if (!first) {
         contracts_new_league_year(w);
         // retirements: a retiring player's remaining bonus proration accelerates (pre-June 1 rules)
@@ -1159,6 +1161,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         budget_daily(W);     // #49: Staff commitments that must be paid are covered (moves first, then the owner)
         sponsor_daily(W);    // #49 B7: your sponsor choice, if unanswered, goes to the director
         cap_economy_daily(W); // #17: the TV deal signed on its day
+        if (development_day(W) && (W.year.part(W.today) == "offseason" || W.year.part(W.today) == "postseason") && W.cultureData.at("league").value("enabled", true))
+            office_offseason_week(W); // #83: offseason weeks roll league incidents at half rate
         practice_daily(W);   // #22: camp, day by day
         if (development_day(W)) { step = "development_week"; development_week(W); mentoring_week(W); /* #8: drift, bonds, flags */ knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
         {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft

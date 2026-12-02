@@ -110,3 +110,43 @@ season's room. Rob's rule of 2026-11-21 ("tagged when the tag is at most tagMult
 negotiation.json) was in the data but no longer read since #40 A3 priced tags. Now applied: a premium star's tag at
 most 1.6x his market value in the club's eyes; another star's at most 1.25x (`starRetention.limitMultiplier`, the
 re-sign limit: the inference). The user's own tags are unchanged.
+
+## M3: #83 the league office
+
+**The commissioner as a person.** Built like #42's agents (the person layer's shape): a name from the name pools,
+age, the 9 personality traits and a mind (consistency, clutch, learning). His **Consistency is his mind's
+consistency**; Strictness is his own 1-20 (no player trait fits it). Words come from a ladder in `office.json`.
+He's in `World::office`, not the staff list (he works for no club).
+
+**18 and 19 professionalism.** The approved curve gives x0.1 at 17 and x0 at 20; "smooth between" would leave 18-19 a
+sliver, but the soak check says no 18+ player ever has an incident. The curve has a point at 18 = 0.
+
+**Smooth between.** Log-linear between positive points (the points fall roughly by a constant factor: 36, 20, 10,
+5), linear into the zero.
+
+**Offseason weeks.** The weekly tick (`development_day`) on days the calendar calls offseason or postseason; every
+team's rostered players at half rate. Playoff teams' game weeks roll after their games as before; teams out of the
+playoffs don't roll until the season is over (the calendar's postseason) - a small gap, left.
+
+**Rulings.** "Strictness picks the point, history and heat push it, consistency adds noise" as one sum: strictness
+spans 0.15-0.85 of the range; each earlier league incident +0.2 (at most +0.4); heat up to +0.2; noise sd 0.35
+(erratic) to 0.05 (consistent). Conduct's 1-3 games: each a third of the range. **The substance ladder stays fixed
+by offence** (it's a policy, not a judgment); **the recreational fine became a range** ($25,000-$75,000 around the old
+$50,000) so it has a point to pick. **Heat:** #55 isn't built; the player's public profile (news.cpp: contract share,
+Pro Bowls, All-Pro, starting role, QB) stands in, full at 20 (a starter on a 10 % deal with a couple of Pro Bowls).
+
+**Who commits a flagrant foul.** Was weighted 20 - professionalism (a 20 at a sliver); now the curve, so a 20 never.
+How often a team has one (a quarter of games) is unchanged.
+
+**Owners' approval.** The brief names what lowers it (unpopular rulings, falling revenue, a long tenure) without
+numbers. Unpopular = a ruling more than 0.3 of the range from where the owners expected it (the same sum without
+the noise), so an erratic commissioner is the unpopular one; double on a high-profile player. Falling revenue =
+league revenue grew less than the price index (needs the business layer; with it Off, never). The vote: each owner
+votes with a chance from approval; a profit-driven owner (motive 13+) is likelier while revenue falls. Survived:
++12 approval.
+
+**Ballot hook.** `office_ballot(items)` takes M4's proposals with a score and a safety flag; returns the top 3 with a
+stance. M4 fills the scores from its triggers.
+
+**Where you see it.** `leagueOffice` in `franchise.json` (the card's data). The almanac isn't built; the eras list is
+its data. Rulings on your players: a `league_ruling` to-do; commissioner news (new, retired, a vote): `league` FYI.

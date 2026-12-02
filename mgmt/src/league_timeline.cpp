@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/league_office.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/rules.h"
 #include "footballmgmt/seat.h"
@@ -149,6 +150,7 @@ void timeline_calendar_event(World& w, const std::string& eventId)
         Json pending = Json::object();
         for (const auto& [ps, patch] : pending_rule_changes(w)) pending[std::to_string(ps)] = patch;
         league_event(w, "annual_meeting", "The league's annual meeting", {{"pending", pending}});
+        office_annual_meeting(w); // #83: the owners' vote on the commissioner when their approval is very low
     }
 }
 

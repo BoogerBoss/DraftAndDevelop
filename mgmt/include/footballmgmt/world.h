@@ -542,6 +542,7 @@ struct PlayerFile {
     bool tradeRequested = false;       // MG28
     // MG29 discipline
     int suspendedGames = 0, pedOffences = 0, flagrants = 0;
+    int leagueIncidents = 0;           // #83: league incidents ruled on (repeat offenders get more)
     std::string pendingIncident;       // under investigation: conduct | recreational | ped
     int rulingDay = -1;
     double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
@@ -801,6 +802,38 @@ struct CapEconomy {
     std::vector<Json> deals;          // past and running deals (start, end, category, jump)
     std::map<std::string, std::map<int, std::pair<Money, Money>>> staffRange; // team -> season -> its staff's read
 };
+// Group 10 M3 (#83): the league office - one person, the commissioner (league_office.h).
+struct Commissioner {
+    std::string id, first, last;
+    int age = 60, since = 0, retireAge = 72; // since: the season he took office
+    std::vector<int> personality;            // the 9 player traits, 1-20 (the one person model, #27)
+    std::map<std::string, int> mind;         // consistency, clutch, learning (1-20): his Consistency is mind consistency
+    int strictness = 10;                     // lenient 1 <-> strict 20
+    std::string name() const { return first + " " + last; }
+};
+// One ruling (news; yours are to-dos).
+struct OfficeRuling {
+    int day = 0, season = 0;
+    std::string playerId, team, kind, detail, quote, commissioner;
+    int games = 0;
+    Money fine = 0;
+    double point = 0;        // where in the offence's range it landed (0 = its low end, 1 = its top)
+    double expected = 0;     // where the owners expected it (no noise)
+};
+// One commissioner's time in office (the almanac's eras).
+struct CommissionerEra {
+    std::string commissioner, name, ended; // ended: retired | voted_out | "" (in office)
+    int from = 0, to = 0, strictness = 10, consistency = 10;
+    int rulings = 0, conductRulings = 0, conductGames = 0;
+};
+struct LeagueOffice {
+    bool ready = false;
+    Commissioner current;
+    std::vector<CommissionerEra> eras;
+    std::vector<OfficeRuling> rulings;   // every ruling (the export shows the recent ones)
+    double approval = 60;                // the owners' approval of him, 0-100
+    int lastVoteSeason = -100, nextId = 1;
+};
 
 class World {
 public:
@@ -834,6 +867,7 @@ public:
     std::map<int, Json> rulesPatches;                // effective season -> the change (a preset's shape; merged)
     std::map<int, std::vector<std::string>> rulesChanged; // season -> what changed ("group.setting: a -> b")
     CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
+    LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

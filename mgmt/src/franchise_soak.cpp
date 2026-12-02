@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/league_office.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/talks.h"
@@ -2165,6 +2166,46 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                         add("cap", "League: front-load moves a team, flat year ahead / otherwise", (py("cap:flatMoves") / py("cap:flatTeams")) / std::max(1e-9, py("cap:otherMoves") / py("cap:otherTeams")), 1.0, 10, 0.5, 1e18);
                     if (py("cap:seasonBeforeJump") > 0 && py("cap:seasonAfterJump") > 0)
                         add("cap", "League: core extensions in the season before a TV jump / the season after", (py("cap:coreExtBefore") / py("cap:seasonBeforeJump")) / std::max(1e-9, py("cap:coreExtAfter") / py("cap:seasonAfterJump")), 1.0, 10, 0.5, 1e18);
+                }
+                // group 10 M3 (#83): the league office. The ruling model alone (strict vs lenient, the range used), then this league
+                if (w.office.ready) {
+                    const Json& O = w.dir.cached("league/office.json");
+                    auto model = [&](int strict, std::map<int, int>* lengths) {
+                        Rng r(8300 + static_cast<std::uint64_t>(strict), 1);
+                        double sum = 0;
+                        for (int i = 0; i < 2000; ++i) {
+                            RulingInput in;
+                            in.kind = "conduct";
+                            in.strictness = strict;
+                            in.consistency = 10;
+                            const RulingOutcome o = office_ruling(O, in, r);
+                            sum += o.games;
+                            if (lengths) (*lengths)[o.games]++;
+                        }
+                        return sum / 2000.0;
+                    };
+                    std::map<int, int> lens;
+                    const double lenient = model(4, nullptr), strict = model(17, nullptr);
+                    model(10, &lens);
+                    int least = 2000;
+                    for (int g = 1; g <= 3; ++g) least = std::min(least, lens.count(g) ? lens.at(g) : 0);
+                    add("office", "Model: conduct games, a strict commissioner (17) over a lenient one (4)", strict / std::max(1e-9, lenient), 1.3, 3, 1.05, 1e18);
+                    add("office", "Model: the least-used conduct length (1-3 games) at an even-handed one (% of rulings)", 100.0 * least / 2000.0, 10, 60, 3, 1e18);
+                    // the band: Rob's rates over this league's professionalism spread (about 80 a season, near 3 % of rostered players)
+                    add("office", "League incidents a season", py("office:incidents"), 30, 110, 10, 170);
+                    if (py("office:expected") > 0) add("office", "League incidents over the professionalism curve's expectation", py("office:incidents") / py("office:expected"), 0.8, 1.2, 0.6, 1.5);
+                    add("office", "League incidents by players at professionalism 18+", py("office:incidents18"), 0, 0, -1e18, 0);
+                    if (py("office:incidents") > 0) add("office", "League incidents in the offseason (%)", 100.0 * py("office:offseasonIncidents") / py("office:incidents"), 30, 60, 15, 75);
+                    const double c1 = py("office:conductGames1"), c2 = py("office:conductGames2"), c3 = py("office:conductGames3"), cn = c1 + c2 + c3;
+                    // one commissioner may skip an end of the range (a strict one rarely gives 1 game): watched, never failed; the
+                    // model row above checks the spread
+                    if (cn > 0) add("office", "Conduct suspensions this run: the least-used length of 1-3 games (% of them)", 100.0 * std::min({c1, c2, c3}) / cn, 10, 60, -1e18, 1e18);
+                    const double nSeasons = static_cast<double>(std::max<std::size_t>(1, w.history.size()));
+                    if (py("office:conductStrictN") * nSeasons >= 10 && py("office:conductLenientN") * nSeasons >= 10)
+                        add("office", "Conduct games: strict eras (11+) over lenient (10 or less)", (py("office:conductStrictGames") / py("office:conductStrictN")) / std::max(1e-9, py("office:conductLenientGames") / py("office:conductLenientN")), 1.1, 3, 0.95, 1e18);
+                    add("office", "New commissioners a season", py("office:newCommissioner"), 0, 0.2, -1e18, 0.5);
+                    add("office", "Owners' votes on the commissioner a season", py("office:votes"), 0, 0.15, -1e18, 0.4);
+                    if (py("office:approvalN") > 0) add("office", "Owners' approval of the commissioner, mean (0-100)", py("office:approvalSum") / py("office:approvalN"), 35, 80, 20, 95);
                 }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }

@@ -26,7 +26,8 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence.
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence ·
+39 Rules from the league · 40 How the cap grows · 41 The league office.
 
 ---
 
@@ -3972,3 +3973,53 @@ In the block's last season an AI club that would miss front-loads the gap into t
 your to-do): cash paid in the block so far, this season's cash (paid and still due), the floor, the yearly spend still
 needed, and a word by pace: On track (100 %+ of the floor's share to date), Behind (93 %+), Short. A to-do comes at
 each new league year in a block's last two seasons when you're not On track.
+
+## 41. The league office (group 10 M3, #83)
+
+Source: `docs/design/proposals/83-league-office.md` (Rob 2026-11-27, 2026-11-30). Code: `league_office.cpp`, the rolls
+in `culture.cpp`. Data: `data/league/office.json`.
+
+**The commissioner.** One person runs the league office: a name, an age, a personality like any person, and two
+leanings shown as words. **Strictness** 1-20 (very lenient, lenient, even-handed, strict, very strict) and
+**Consistency** 1-20, his mind's consistency (erratic, unpredictable, fairly consistent, consistent, very
+consistent). At the save's start he is 50-68 and has been in office up to 12 seasons. He changes only when he
+retires (at an age drawn 70-77) or the owners vote him out; a new commissioner is news.
+
+**Who gets in trouble.** Each week every rostered player may have a league incident, with chance base rate x the
+professionalism curve:
+
+| Professionalism | 1 | 3 | 5 | 7 | 10 | 12 | 15 | 17 | 18-20 |
+|---|---|---|---|---|---|---|---|---|---|
+| Odds x | 36 | 20 | 10 | 5 | 1.3 | 0.9 | 0.4 | 0.1 | 0 |
+
+Smooth between the points (log-linear; 16 is x0.2). 18 and 19 are 0, not a sliver, so no 18+ player ever has an
+incident. Base rates a player-week: conduct (a minor arrest) 0.0125 %, recreational 0.02 %, performance-enhancing
+0.0075 %. After each game for the teams that played; in offseason weeks (the weekly tick outside the regular season
+and playoffs) for every team at half those rates. A professionalism-1 player averages about 0.5 incidents a season,
+a 10 about 0.02. Team conduct fines (late, missed meeting, missed practice) are 0.15 % a player-week on the same curve,
+after games only (in-season and preseason). Who commits a flagrant foul (a quarter of teams a game) is picked by the
+same curve, so a 20 never does.
+
+**Rulings.** Each incident is investigated for 14 days, then the commissioner rules. Where it lands in the offence's
+range (0 its bottom, 1 its top): 0.15 for a strictness of 1 up to 0.85 for 20, plus 0.2 for each earlier league
+incident (at most 0.4), plus up to 0.2 for how public the player is (his public profile from contract, honours and
+starting role: #55's media heat isn't built), plus noise with an sd from 0.35 (consistency 1) to 0.05 (20).
+- Conduct: 1-3 games, a third of the range each.
+- Performance-enhancing: the policy's ladder by offence, 6, 10 then 17 games (fixed; the commissioner doesn't move it).
+- Recreational: the treatment programme and a fine of $25,000-$75,000.
+- **No appeals**: a ruling is final (the old 30 % appeal that cut a game is gone).
+Every ruling is news with a quote from him; a ruling on one of your players is a to-do.
+
+**The owners' approval** (0-100, starts about 62): a ruling more than 0.3 away from where the owners expected it (his
+point without the noise) costs 1.5 (3 on a high-profile player); each new league year it drifts a quarter of the way
+back to 60, loses 6 when league revenue grew less than the price index, and 2 a season beyond 12 in office.
+**The owners' vote** comes at the annual meeting only when approval is under 25, at most once every 3 seasons. Each
+owner votes to remove him with chance 0.5 + (25 - approval) / 30 (+0.15 for a profit-driven owner while revenue
+falls); 3/4 of the owners (24 of 32) remove him. If he survives, approval +12.
+
+**The ballot (for #18's votes).** He puts the top 3 proposals on the ballot by how strongly the league's numbers call
+for them; a strict commissioner leans toward player-safety items (+0.3 at 20, -0.3 at 1), and each gets his stance:
+supports, neutral or opposes.
+
+**Where you see it.** The export's `leagueOffice`: the commissioner, his two words, the owners' approval word, the
+recent rulings (with the quote) and each commissioner's era (seasons, rulings, mean conduct games).
