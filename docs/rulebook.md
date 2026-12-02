@@ -2413,11 +2413,13 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - **Kickoffs:** 28% aimed through the end zone (`Rules::kickoff_deep_rate`), the rest into the
     landing zone. **Punts:** from his own 42 on (`Rules::punt_pin_from`) he aims inside the 10.
   - **Field goals and extra points** (the extra point a 33-yard kick) are kicked live from the hash
-    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`; more from 46+), x the block unit's leap
+    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`) x the kick's length - x0.5 under 35 yd, every
+    extra point (a short kick gets up fast; Rob 2026-12-02), x1.5 from 46 - x the block unit's leap
     (#89 T2-16): 1 + 3 x (the mean jumping reach of the defence's two best jumpers on the line - 0.75), between
     x0.4 and x2 (x1 at 75, x1.6 at 95, x0.4 at 55 and under; `kick_block_factor`). Punt blocks stay at their flat
-    rate (speed off the edge, not the leap). Measured (600 AI games, even teams): field goals blocked 1.7% (NFL about
-    1.5-2%), extra points 1.4% (about 0.7%), punts 0.4% (about 0.4%). The 57-yard limit above and the make table in Rules (now only the
+    rate (speed off the edge, not the leap). Measured (400 AI games, even teams, with the length rule): field goals
+    blocked 1.3% of 1409 (NFL about 1.5-2%; 18 blocks, within the noise - 1.7% of 2078 before the short-kick half),
+    extra points 0.7% (about 0.7%; 1.4% before), punts 0.5% (about 0.4%). The 57-yard limit above and the make table in Rules (now only the
     decision's guide) stay.
 - **Two-point tries** (R: 07 4.4, 08 6): the 4th-quarter chart by margin after the touchdown: go
   when down 2 or 5 or up 1, 5 or 12; down 8 at 45% (+35 points x aggression); otherwise kick (4%).
