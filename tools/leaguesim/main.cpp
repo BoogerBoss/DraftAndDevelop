@@ -4,6 +4,8 @@
 // style label, the against-type share and how often the plan was followed.
 //
 //   leaguesim [--data DIR] [--seed N] [--weeks W] [--config NAME] [--out FILE]
+//   leaguesim --booth W [--out FILE]: plays the first W weeks through the sim (full engine, box scores kept), then
+//     calls week W+1's first game with the commentary booth (#110): real names, backgrounds, season memory.
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -12,8 +14,12 @@
 #include <string>
 #include <vector>
 
+#include "footballcall/broadcast.h"
+#include "footballmgmt/booth_feed.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/practice.h"
 #include "footballmgmt/sim_team.h"
 #include "footballmgmt/tendencies.h"
 
@@ -76,11 +82,58 @@ double per(double a, double b) { return b > 0 ? a / b : 0.0; }
 
 } // namespace
 
+// --booth W: a league game called by the booth, after W weeks played through the sim.
+int call_game(Franchise& f, int weeks, const std::string& out)
+{
+    World& w = f.w();
+    SimEngine engine;
+    engine.install(w);
+    f.run_until(w.year.weekGames.at(std::size_t(weeks)) - 1);
+    const int season = w.year.season;
+    const Game* g = nullptr;
+    for (const auto& sg : w.season.schedule.games)
+        if (sg.week == weeks + 1) {
+            g = &sg;
+            break;
+        }
+    if (!g) return 1;
+    // Game day's own steps for the two teams (the week's injury report, practice, the readiness roll), as the day would run
+    // them before kickoff: the booth reads this week's report.
+    for (const std::string& team : {g->home, g->away}) {
+        health_week(w, team, weeks + 1);
+        practice_week(w, team, weeks + 1);
+        health_game_day(w, team, weeks + 1);
+    }
+    const GameRequest req{g->id, season, weeks + 1, g->home, g->away, g->neutral, false, false, w.seed ^ Rng::hash("booth/" + g->id)};
+    const SimMatch m = prepare_sim_match(w, req, false);
+    const fcall::RuleSet rules = fcall::load_rules();
+    const fcall::BoothInfo info = booth_info(w, m, &engine);
+    const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, info);
+    std::ostringstream o;
+    o << "Week " << weeks + 1 << ", " << w.L.team(g->away).fullName << " at " << w.L.team(g->home).fullName << " (after " << weeks
+      << " weeks through the sim; names, backgrounds and season memory from management)\n";
+    int shown = -2;
+    for (const fcall::Line& l : b.booth->lines()) {
+        if (l.snap != shown) {
+            shown = l.snap;
+            const int c = static_cast<int>(l.clock);
+            char head[32];
+            std::snprintf(head, sizeof head, "Q%d %2d:%02d", l.quarter, c / 60, c % 60);
+            o << "\n" << head << "\n";
+        }
+        o << "  " << fcall::speaker_name(info, l.speaker) << " (" << l.slot << "): " << l.text << "\n";
+    }
+    o << "\nFinal: " << info.team[0] << " " << b.game->state().score[0] << ", " << info.team[1] << " " << b.game->state().score[1] << "\n";
+    std::printf("%s", o.str().c_str());
+    if (!out.empty()) std::ofstream(out) << o.str();
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     std::string data = "data", config = "default-32", out = "docs/tuning-tendencies-mgmt.txt";
     std::uint64_t seed = 2027;
-    int weeks = 4;
+    int weeks = 4, booth = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto next = [&]() { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
@@ -89,8 +142,10 @@ int main(int argc, char** argv)
         else if (a == "--weeks") weeks = std::atoi(next().c_str());
         else if (a == "--config") config = next();
         else if (a == "--out") out = next();
+        else if (a == "--booth") booth = std::atoi(next().c_str());
     }
     Franchise f(DataDir(data), {config, seed});
+    if (booth > 0) return call_game(f, booth, out == "docs/tuning-tendencies-mgmt.txt" ? std::string("docs/sample-booth-league-game.txt") : out);
     World& w = f.w();
     f.run_until(w.year.weekGames.front() - 1);
     // the league's tendencies: the against-type share and each group's styles

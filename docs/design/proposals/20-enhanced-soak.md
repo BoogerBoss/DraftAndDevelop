@@ -1,7 +1,109 @@
 # #20 Enhanced soak test — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 11 of the implementation order. Not current until approved.
-An enhancement for the management session, not a new system. Every target is a placeholder to tune._
+_Status: **approved 2026-11-29** (refresh; Rob: R-Q1 to R-Q7 yes) (the original 2026-11-18 proposal is kept below the refresh; its
+questions are replaced by R-Q1 to R-Q7). Group 11. An enhancement for the management session. Every target is a
+placeholder to tune._
+
+
+## Refresh 2026-11-29
+
+### Where things stand
+- **The register:** `proposals/20-soak-register.md` lists every approved proposal's soak checks (313 from 57
+  proposals) against what the soak runs: **155 built, 34 partly, 66 missing** (the system is in code but nothing
+  checks it), **58 waiting** (the system isn't built yet).
+- **Two reports:** `soak.md` (10 seasons, 2026-11-25, 320 rows: **69 watch**, 0 FAIL) and `soak-20-seasons.md`
+  (20 seasons, 2026-11-22, older code: **26 watch**, 0 FAIL). 19 checks exist only on the unmerged `mgmt/group8`.
+- **Some targets are older than the design they check.** "Rostered players rated 90+: 20–80" was set 2026-11-17;
+  the overall-potential cap of 92 came 2026-11-19 (progression.md §2), so a capped league reads as "watch" (14.8). The
+  generator's "35+ players at 90+ at league start" comment is just as stale.
+- **The old sections:** elite per position partly built (no DL, K/P/LS or 94+ rows); injury mix partly (no body
+  part, tier or re-injury shares); coach pool partly (group8 only); champion variety and dynasties **not built**;
+  AI cap health partly (no committed-over-100 %, cash-floor or rollover rows).
+- **Biggest gaps:** #21 draft outcomes (starter, star and bust rates by round, bust causes, scouting quality); champion
+  variety; #26 proficiency; #3 scheme learning; #89's rating-effect test lives only in the tuner, where **52 of 91 rows
+  FAIL** ("moves nothing": ratings the sim doesn't read).
+
+### R1. The register is the soak's to-do list
+- `20-soak-register.md` stays as a living file: every approved proposal's checks, each **built / partly / missing /
+  waiting**. Each proposal approved from now on adds its rows; each build that lands moves its rows to built.
+- **Now:** add the **66 missing** checks (their systems exist) and finish the **34 partly** ones, as the management
+  session's next soak pass. The 58 waiting checks are added with their systems.
+
+### R2. Every target says where it came from
+- Each check carries its source and date (proposal, research note, Rob's ruling). When a design change moves what a
+  check measures, **the proposal making the change updates the target** in the register, so targets can't go stale.
+- **Target review now** (before any tuning), sorting each watch item into **stale target** or **real problem**:
+  | Watch item | Value | Target | Call |
+  |---|---|---|---|
+  | Rostered 90+ | 14.8 | 20–80 | **Stale** (set before the 92 cap): reset to about 8–20 |
+  | Oldest active, 40+ players, 35+ share | 37.6 · 0 · 0.94 % | 40–43 · 1–4 · 1–2.5 % | Likely real: specialists and QBs retire early; diagnose |
+  | LS mean age | 27.9 | 30–31.5 | Real (the old Q5: the roster AI's specialist valuation) |
+  | A 95+ rating on a sub-75 player | 21 a class | 0.5–4 | Real; #57's per-position squeeze should fix it — re-measure after #57 |
+  | 85+ share by position | 8 of 9 groups out | position-tiers.md | Re-measure after #57 (ranges) and #34 (position values) |
+  | Top contract within 20 % of share | 40 % | 80–100 % | Real (market tuning), after the 85+ shares settle (old Q6) |
+  | Revenue spread | 1.29 | 1.3–2.6 | Re-measure after #49 and #78 (budget, facilities) |
+  | Room: Content | 95 % | 35–55 % | Real (#87 tuning) |
+  | Promises | 19.6 a team-season | 0.5–6 | Real (#88 tuning) |
+  | Contract grades in B–C | 33 % | 50–85 % | Real (#72 grade bands) |
+  | Blockbuster trades · stars traded | 31.8 · 9 | 3–8 · 0–3 | Real (#62 tuning) |
+  | Talks landing on three approaches | 76–91 % | 40–70 % | Real (#40 tuning) |
+  The rest of the 69 get the same call in the first pass; each real one gets a diagnosis table before a fix (the
+  original principle 2).
+
+### R3. New checks the register shows are missing everywhere
+- **Champion variety and dynasties** (old §5, and #18): different champions per decade, longest title run, repeat
+  rates; watch-only (old Q3). Targets from the real league's last two 20-season windows (2006–2025: 13 different
+  champions, one back-to-back; 1986–2005: about 12, four back-to-backs): **about 11–14 different champions in 20
+  seasons, so 55–65 % of teams have none**; 6–9 different champions in 10 seasons; 1–4 back-to-backs in 20 seasons.
+  **Worst to first in a division** (last one season, division winner the next): about one a season in the real league,
+  so roughly 0.5–1.5 a season. **Bottom five to champion** the next season: almost never (a handful of times in
+  decades), so rare-to-never.
+- **Draft outcomes (#21):** starter, star and bust rates by round; bust causes; good scouting departments beat the
+  consensus (#38) and draft-night grades predict hindsight only weakly (#76).
+- **Coaching quality: does a better coach make a difference?** (Rob 2026-11-29.) The pool checks (old §4) count
+  coaches; nothing measures what a good one does. A **staff-effect test** like #89's rating test: the same league,
+  paired seeds, one team's coach set to poor (5) and elite (15) on his key ratings, everything else equal, over several
+  seasons:
+  | Coach | Measure | Target (placeholder) |
+  |---|---|---|
+  | Head coach (game management, influence) | wins a season | elite vs poor about +1 to +2 wins: real, not dominant |
+  | Coordinators (play-calling, game preparation) | points scored / allowed a game | about +1.5 to +3 points |
+  | Position coaches (teaching, group sliders) | young players' growth over 3 seasons | about +2 to +4 overall points for his group |
+  | Strength and medical staff | days lost to injury; wear | about 10–20 % fewer days lost |
+  | Special teams coordinator | points from special teams | about +0.5 a game (the sim's measured figure) |
+  | Scouts and director | draft value against the consensus over 5 drafts | a clear edge (#38) |
+  Each row fails if it moves nothing, and is a watch item if it dominates (a coach worth more than a star player).
+  The sim session's game-day rows (rulebook §28) and #95's coach soak are the starting point; this adds the
+  season-long management effects.
+- **Ratings that move nothing (#89):** the tuner's rating-effect test joins the soak's report as a section, so a
+  rating the sim doesn't read shows up beside the league checks. Fixing those rows is the sim session's.
+
+### R4. Run settings (unchanged from the original)
+3 seeds × 20 seasons, "unsettled" when seeds disagree; a 30-season run before milestones; the full engine (#46's
+budgets apply to the run's speed). The group8 rows join when that branch merges.
+
+### R5. What you see
+The two reports merge into one (`soak.md` with a 20-season section), with a top table: watch and FAIL by area, stale
+targets fixed this pass, and checks added since the last run.
+
+### Refresh questions (R-Q1 to R-Q6; the original questions below are replaced)
+- **R-Q1.** The register as the soak's living to-do list, with the 66 missing and 34 partly checks added in the next
+  soak pass? _Recommend yes._
+- **R-Q2.** Every target carries its source and date, and the proposal that changes a design updates its targets?
+  _Recommend yes._
+- **R-Q3.** A target review first, sorting each watch item into stale or real before any tuning (the table above as
+  the start)? _Recommend yes._
+- **R-Q4.** The 90+ target reset to about 8–20 a season to fit the 92 cap? _Recommend yes._
+- **R-Q5.** Champion variety, draft outcomes and the rating-effect test added to the soak? _Recommend yes._
+- **R-Q7.** The staff-effect test (poor vs elite coach, paired seeds, by role) with "moves nothing" and "dominates"
+  limits? _Recommend yes._
+- **R-Q6.** Keep the original's settled points (3 seeds, extend `franchise_soak.cpp`, champion checks watch-only,
+  an injury-rate research note, the LS fix through valuation, contract tuning after the 85+ shares, ~9 first-years a
+  team)? _Recommend yes._
+
+---
+
+## Original proposal (2026-11-18)
 
 ## What exists today
 - **00 backlog #20:** add to the existing 20-season soak: elite players per position, injury mix, coach pool size and

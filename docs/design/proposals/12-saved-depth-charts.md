@@ -58,7 +58,7 @@ is a placeholder to tune._
   the player type in a slot; play-callers bring signature presets; **you can make, name and edit presets**, and they appear
   in the depth chart like any package. The matching table picks the package family; the preset decides the variant.
 - **Rotation (04 #21; 00 §9):** "keep fresh" vs "grind it out" per position group.
-- **Ownership (08 I2):** the depth chart's default owner is the **head coach**; modes Do it / Propose, I approve / Me;
+- **Ownership (08 I2):** the depth chart starts with **you** (Rob 2026-11-26: it doesn't start delegated); delegable to the head coach; modes Do it / Propose, I approve / Me;
   policies; "Delegate for X days" (09 Seg 4). **Delegation never does anything stupid** (09 6g): a weak delegate never
   leaves a starter's slot empty or breaks a policy you set.
 - **Game day (09 Seg 3):** inactives suggested by staff from the doctor's Friday recommendations; halftime adjustments link

@@ -16,6 +16,8 @@ public class Football : ModuleRules
 			"Engine",
 			"InputCore",
 			"EnhancedInput",
+			"AnimationCore",
+			"PoseSearch",
 			"Slate",
 			"SlateCore"
 		});
@@ -26,6 +28,15 @@ public class Football : ModuleRules
 		PublicIncludePaths.Add(Path.Combine(SimRoot, "include"));
 		PrivateIncludePaths.Add(Path.Combine(SimRoot, "src"));
 
+		// The commentary booth (#110, repo root commentary/): compiled in the same way, one wrapper each in
+		// Commentary/. Its JSON reader reports a bad line file by throwing, so exceptions are on here.
+		string CallRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "commentary"));
+		PublicIncludePaths.Add(Path.Combine(CallRoot, "include"));
+		PrivateIncludePaths.Add(Path.Combine(CallRoot, "src"));
+		bEnableExceptions = true;
+
+		// The commentary booth (#110) is compiled here too (Commentary/); footballmgmt_play's booth feed uses its symbols,
+		// as management uses the sim's, so footballcall.lib is not linked either.
 		// Management (repo root mgmt/) is linked as CMake-built static libraries, not compiled here: the module sees
 		// only footballmgmt/front.h (plain view structs, no exceptions leave it, its own worker thread owns the World).
 		// The targets' pre-build step (Scripts/build_mgmt.bat) builds them; the sim symbols they need come from the

@@ -1,0 +1,182 @@
+[
+ {
+  "Name": "Tackle_Front_Mirror",
+  "Attacker": "M_tackle_F_Mirror_A",
+  "Victim": "M_tackle_F_Mirror_V",
+  "Direction": "Front",
+  "ContactTime": 0.95,
+  "EndTime": 1.5,
+  "Length": 1.633
+ },
+ {
+  "Name": "Tackle_Front_BigHit",
+  "Attacker": "M_tackle_F_BigHit_A",
+  "Victim": "M_tackle_F_BigHit_V",
+  "Direction": "Front",
+  "ContactTime": 0.95,
+  "EndTime": 1.373,
+  "Length": 1.483
+ },
+ {
+  "Name": "Tackle_Front_DragDown",
+  "Attacker": "M_tackle_F_DragDown_A",
+  "Victim": "M_tackle_F_DragDown_V",
+  "Direction": "Front",
+  "ContactTime": 0.95,
+  "EndTime": 1.637,
+  "Length": 1.8
+ },
+ {
+  "Name": "Tackle_Front_MirrorBigHit",
+  "Attacker": "M_tackle_F_MirrorBigHit_A",
+  "Victim": "M_tackle_F_MirrorBigHit_V",
+  "Direction": "Front",
+  "ContactTime": 0.95,
+  "EndTime": 1.373,
+  "Length": 1.483
+ },
+ {
+  "Name": "Tackle_Front_MirrorDragDown",
+  "Attacker": "M_tackle_F_MirrorDragDown_A",
+  "Victim": "M_tackle_F_MirrorDragDown_V",
+  "Direction": "Front",
+  "ContactTime": 0.95,
+  "EndTime": 1.637,
+  "Length": 1.8
+ },
+ {
+  "Name": "Tackle_Back_Mirror",
+  "Attacker": "M_tackle_B_Mirror_A",
+  "Victim": "M_tackle_B_Mirror_V",
+  "Direction": "Back",
+  "ContactTime": 0.95,
+  "EndTime": 1.5,
+  "Length": 1.5
+ },
+ {
+  "Name": "Tackle_Back_BigHit",
+  "Attacker": "M_tackle_B_BigHit_A",
+  "Victim": "M_tackle_B_BigHit_V",
+  "Direction": "Back",
+  "ContactTime": 0.95,
+  "EndTime": 1.373,
+  "Length": 1.367
+ },
+ {
+  "Name": "Tackle_Back_DragDown",
+  "Attacker": "M_tackle_B_DragDown_A",
+  "Victim": "M_tackle_B_DragDown_V",
+  "Direction": "Back",
+  "ContactTime": 0.95,
+  "EndTime": 1.637,
+  "Length": 1.633
+ },
+ {
+  "Name": "Tackle_Back_MirrorBigHit",
+  "Attacker": "M_tackle_B_MirrorBigHit_A",
+  "Victim": "M_tackle_B_MirrorBigHit_V",
+  "Direction": "Back",
+  "ContactTime": 0.95,
+  "EndTime": 1.373,
+  "Length": 1.367
+ },
+ {
+  "Name": "Tackle_Back_MirrorDragDown",
+  "Attacker": "M_tackle_B_MirrorDragDown_A",
+  "Victim": "M_tackle_B_MirrorDragDown_V",
+  "Direction": "Back",
+  "ContactTime": 0.95,
+  "EndTime": 1.637,
+  "Length": 1.633
+ },
+ {
+  "Name": "Tackle_Left_Mirror",
+  "Attacker": "M_tackle_L_Mirror_A",
+  "Victim": "M_tackle_L_Mirror_V",
+  "Direction": "Right",
+  "ContactTime": 0.95,
+  "EndTime": 1.5,
+  "Length": 1.6
+ },
+ {
+  "Name": "Tackle_Left_BigHit",
+  "Attacker": "M_tackle_L_BigHit_A",
+  "Victim": "M_tackle_L_BigHit_V",
+  "Direction": "Left",
+  "ContactTime": 0.95,
+  "EndTime": 1.373,
+  "Length": 1.45
+ },
+ {
+  "Name": "Tackle_Left_DragDown",
+  "Attacker": "M_tackle_L_DragDown_A",
+  "Victim": "M_tackle_L_DragDown_V",
+  "Direction": "Left",
+  "ContactTime": 0.95,
+  "EndTime": 1.637,
+  "Length": 1.767
+ },
+ {
+  "Name": "Tackle_Left_MirrorBigHit",
+  "Attacker": "M_tackle_L_MirrorBigHit_A",
+  "Victim": "M_tackle_L_MirrorBigHit_V",
+  "Direction": "Right",
+  "ContactTime": 0.95,
+  "EndTime": 1.373,
+  "Length": 1.45
+ },
+ {
+  "Name": "Tackle_Left_MirrorDragDown",
+  "Attacker": "M_tackle_L_MirrorDragDown_A",
+  "Victim": "M_tackle_L_MirrorDragDown_V",
+  "Direction": "Right",
+  "ContactTime": 0.95,
+  "EndTime": 1.637,
+  "Length": 1.767
+ },
+ {
+  "Name": "Tackle_Right_Mirror",
+  "Attacker": "M_tackle_R_Mirror_A",
+  "Victim": "M_tackle_R_Mirror_V",
+  "Direction": "Left",
+  "ContactTime": 1.05,
+  "EndTime": 1.6,
+  "Length": 1.7
+ },
+ {
+  "Name": "Tackle_Right_BigHit",
+  "Attacker": "M_tackle_R_BigHit_A",
+  "Victim": "M_tackle_R_BigHit_V",
+  "Direction": "Right",
+  "ContactTime": 1.05,
+  "EndTime": 1.473,
+  "Length": 1.55
+ },
+ {
+  "Name": "Tackle_Right_DragDown",
+  "Attacker": "M_tackle_R_DragDown_A",
+  "Victim": "M_tackle_R_DragDown_V",
+  "Direction": "Right",
+  "ContactTime": 1.05,
+  "EndTime": 1.738,
+  "Length": 1.867
+ },
+ {
+  "Name": "Tackle_Right_MirrorBigHit",
+  "Attacker": "M_tackle_R_MirrorBigHit_A",
+  "Victim": "M_tackle_R_MirrorBigHit_V",
+  "Direction": "Left",
+  "ContactTime": 1.05,
+  "EndTime": 1.473,
+  "Length": 1.55
+ },
+ {
+  "Name": "Tackle_Right_MirrorDragDown",
+  "Attacker": "M_tackle_R_MirrorDragDown_A",
+  "Victim": "M_tackle_R_MirrorDragDown_V",
+  "Direction": "Left",
+  "ContactTime": 1.05,
+  "EndTime": 1.738,
+  "Length": 1.867
+ }
+]

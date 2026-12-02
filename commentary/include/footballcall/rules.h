@@ -1,0 +1,184 @@
+#pragma once
+
+// The booth's rule database (#110 C2), after Valve's dialogue rules (Ruskin, GDC 2012) and OOTP's text engine:
+// a query is every fact at once; a rule is a list of conditions (a range on one fact) that must all hold; the rule
+// that holds with the most conditions wins (ties: the least recently used, then a seeded roll). A rule's response
+// holds its variants (a shuffle bag: each once before any repeats), how often it may speak, a topic that rests
+// after it speaks, facts it writes back, and a follow-up for the other speaker. Rules and lines are data
+// (data/commentary/*.json); see data/commentary/README.md for the format and every fact and token.
+
+#include <algorithm>
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "footballcall/words.h"
+#include "footballsim/rng.h"
+
+namespace fcall {
+
+using Facts = std::map<std::string, double>;
+using Tokens = std::map<std::string, std::string>;
+
+enum class Speaker : std::uint8_t { PlayByPlay, Analyst, Referee }; // the referee: his announcement on a flag (P11)
+
+struct Condition {
+    std::string key;
+    double lo = 0, hi = 0; // inclusive
+    bool holds(const Facts& f) const;
+};
+
+struct Response {
+    std::vector<std::string> lines;
+    int chance = 100;            // % it speaks when it wins (below 100: sometimes silence)
+    bool once_per_game = false;
+    int max_per_game = 0;        // 0 = no cap
+    std::string topic;           // a topic rests `cooldown` snaps once any rule on it speaks
+    int cooldown = 0;
+    int priority = 0;            // added to the rule's score (a hierarchy step, used sparingly)
+    struct Set {
+        std::string key;
+        double value = 1;
+        int expire = 0;          // snaps it lasts (0: the rest of the game)
+    };
+    std::vector<Set> set;
+    std::string then;            // a follow-up event, looked up when this line ends
+};
+
+struct Rule {
+    std::string id, event, file;
+    Speaker speaker = Speaker::PlayByPlay;
+    std::string slot;            // where it goes in the snap (set-up, live, result, analyst, segment)
+    std::vector<Condition> when;
+    Response response;
+    int score() const { return static_cast<int>(when.size()) + response.priority; }
+};
+
+// What an event's queries carry: the facts a rule may test and the tokens a line may use. A token can need a
+// condition (e.g. {catcher} only on a rule that requires completed = 1), so a line never names someone who isn't
+// there.
+struct TokenNeed {
+    std::string token, key;
+    double lo = 1, hi = 1;
+};
+struct EventDef {
+    std::string name;
+    std::vector<std::string> facts, tokens;
+    std::vector<TokenNeed> needs;
+};
+
+class RuleSet {
+public:
+    // Every event the booth raises, with its facts and tokens (booth.cpp declares them).
+    void declare(const EventDef& e) { events_[e.name] = e; }
+    // Facts any event's rules may test (memory, angles, situation): exact keys, or prefixes ending in '*'.
+    void declare_global_facts(const std::vector<std::string>& keys) { global_.insert(global_.end(), keys.begin(), keys.end()); }
+    // Loads one file's rules (JSON text); problems go to errors(). Returns the rules loaded.
+    int load_json(const std::string& text, const std::string& file);
+    // Loads every *.json in a directory, in name order.
+    int load_dir(const std::string& dir);
+    // Checks every rule against the declared events: known event, known facts, tokens it may use, at least one line.
+    void validate();
+    const std::vector<std::string>& errors() const { return errors_; }
+    const std::vector<Rule>& rules() const { return rules_; }
+    std::vector<const Rule*> for_event(const std::string& event) const;
+    const EventDef* event(const std::string& name) const;
+
+private:
+    bool fact_known(const EventDef& e, const std::string& key) const;
+    std::vector<Rule> rules_;
+    std::map<std::string, EventDef> events_;
+    std::vector<std::string> global_;
+    std::vector<std::string> errors_;
+};
+
+// What the booth has said: per-rule use (shuffle bags, counts, last snap), topics, written-back facts.
+class Memory {
+public:
+    void set(const std::string& key, double value, int expire_snap) { facts_[key] = {value, expire_snap}; }
+    void add_to(Facts& f, int snap) const; // live facts into a query
+    int uses(const std::string& rule) const;
+    int last_used(const std::string& rule) const;  // snap, -1 never
+    int topic_last(const std::string& topic) const;  // snap, -1 never
+    void used(const Rule& r, int snap);
+    // The next variant of a rule (a shuffle bag). A long variant (kWornWords words or more) is said once a game
+    // (reviews 2026-12-01: one analyst paragraph six times in a game); spent() when a rule has nothing left to say.
+    int next_variant(const Rule& r, fsim::Pcg32& rng);
+    bool spent(const Rule& r) const;
+    static constexpr int kWornWords = 14;
+
+private:
+    struct Fact {
+        double value = 0;
+        int expire = 0; // the snap it ends (0: never)
+    };
+    std::map<std::string, Fact> facts_;
+    std::map<std::string, int> uses_, last_, topic_;
+    std::map<std::string, std::vector<int>> bags_;
+    std::set<std::string> worn_; // "rule|variant" of long lines already said
+};
+
+// A chosen line.
+struct Pick {
+    const Rule* rule = nullptr;
+    std::string text;
+    int score = 0;
+    explicit operator bool() const { return rule != nullptr; }
+};
+
+// The best rule for an event that holds and isn't resting; its next variant, its tokens filled. Records the use and
+// writes back its facts. An empty pick is silence (nothing fits, or the winner's chance roll said no).
+// `fill` turns a token name into its words (booth: names on first mention in full, numbers spotted ...).
+template <class Fill>
+Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, fsim::Pcg32& rng, int snap, Fill&& fill);
+
+// Replaces each {token} in a line using fill(token).
+template <class Fill>
+std::string fill_line(const std::string& line, Fill&& fill)
+{
+    std::string out;
+    out.reserve(line.size() + 16);
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        if (line[i] == '{') {
+            const std::size_t e = line.find('}', i);
+            if (e != std::string::npos) {
+                out += fill(line.substr(i + 1, e - i - 1));
+                i = e;
+                continue;
+            }
+        }
+        out += line[i];
+    }
+    return out;
+}
+
+// The rules for an event that hold now and aren't resting or used up, best first (used by choose, and by tools
+// that explain a pick).
+std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& event, const Facts& query, const Memory& mem, int snap);
+
+template <class Fill>
+Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, fsim::Pcg32& rng, int snap, Fill&& fill)
+{
+    const std::vector<const Rule*> c = candidates(rules, event, query, mem, snap);
+    if (c.empty()) return {};
+    // The top score's rules: least recently used first, then a roll.
+    const int top = c.front()->score();
+    std::vector<const Rule*> best;
+    for (const Rule* r : c)
+        if (r->score() == top) best.push_back(r);
+    int oldest = 1 << 30;
+    for (const Rule* r : best) oldest = std::min(oldest, mem.last_used(r->id));
+    std::vector<const Rule*> pool;
+    for (const Rule* r : best)
+        if (mem.last_used(r->id) == oldest) pool.push_back(r);
+    const Rule* win = pool[pool.size() == 1 ? 0 : rng.next_below(static_cast<std::uint32_t>(pool.size()))];
+    if (win->response.chance < 100 && static_cast<int>(rng.next_below(100)) >= win->response.chance) return {};
+    const int v = mem.next_variant(*win, rng);
+    mem.used(*win, snap);
+    for (const Response::Set& s : win->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
+    return {win, capitalise(fill_line(win->response.lines[static_cast<std::size_t>(v)], fill)), top};
+}
+
+} // namespace fcall

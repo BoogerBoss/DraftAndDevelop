@@ -38,6 +38,7 @@ docs/              HANDOFF.md, design notes, tuning reports
 sim/               pure C++20 sim (CMake): include/, src/, tests/ (doctest)
 tools/debugview/   2D debug viewer (raylib) — M3
 tools/tune/        headless tuning runner — M4
+commentary/        the commentary booth (#110, text): rules engine + booth; lines in data/commentary/*.json
 tools/proto/       UI prototype: Dear ImGui window over the game session (mgmt/…/game_session.h)
 unreal/Football/   Football.uproject, Source/ (game module + sim sources), Content/, Scripts/
 football-helmet/   helmet source art (Fab), prep script, ue_ready FBX
@@ -50,11 +51,16 @@ Everything outside Unreal (sim, tests, debug view, tuner) from the repo root:
 cmake -S . -B build/all -G "Visual Studio 17 2022" -A x64
 cmake --build build/all --config Release
 build/all/sim/Release/footballsim_tests.exe
+build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)
 build/all/tools/proto/Release/proto_cli.exe --soak 20 # 20 seasons, the sim playing every game; --walk 1: a season through Continue
 ```
+Commentary (#110): `tune --booth N [--booth-why]` plays N AI games called by the booth, prints game 1 as a broadcast
+(`--booth-why`: the rule behind each line) and the checks over all N (talk share, quiet, repetition, win-probability
+calibration). Lines: `data/commentary/*.json` (format and every fact/token in its README); spreadsheet editing:
+`py tools/commentary/lines_csv.py export|import`.
 Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11
 passes, judged on the NFL coverage mix), `--running` (designed runs), `--tackling`,
 `--separation` (how open each route gets per coverage), `--game N [--log]` (N full AI-vs-AI
@@ -63,13 +69,17 @@ games vs NFL per-team averages; `--log` prints one game's play-by-play), `--cali
 under centre), `--qbstats N [--te L] [--probe ID]` (time to throw, how dropbacks end, target shares by position, the
 home slot ID (default TE; any `--probe` id, e.g. QBdeep / QBscr / QBaway / QBagg on 1-20) set to L; `--te -1`
 splits a 99 tight end's value into catching and blocking), `--ratingeffect N` (#89: one player's rating +20, N
-paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--qbrealism N` (a QB's stat line against real
+paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--paired N [--cap P] [--pairedonly TEXT]` (#116: the faster
+rating-effect test - paired plays from N games' snaps, each rating at 55 / 75 / 95 on the plays it can touch, in expected
+points, until clear or P plays; `docs/tuning-paired.txt`), `--qbrealism N` (a QB's stat line against real
 ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambler beside it; `docs/tuning-qbrealism.txt`), `--soak N [--soak-games G]` (tendencies: random tendencies for every player, the #74
-soak checks; `docs/tuning-tendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
-matchup: how far the guard is walked back each half second, rulebook 16). Passing
+soak checks; `docs/tuning-tendencies.txt`), `--coachsoak N` (coach tendencies #95: N games with play-callers' run <-> pass, tempo and aggression rolled
+vs all at 10; `docs/tuning-coachtendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
+matchup: how far the guard is walked back each half second, rulebook 16), `--pacheck N` (#98: play-action's bite by alignment,
+PA concepts with and without it on the same seeds; `docs/tuning-pacheck.txt`; `--pabite X` scales the bite). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
 `--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,
-`--disguise X`, `--hustle N`, `--exchange` (a rusher drops, the slot defender blitzes); games: `--staff N` (home staff at N vs average); `--trace` takes `--protection`, `--personnel`, `--exchange`;
+`--disguise X`, `--hustle N`, `--zone N` (every defender's zone coverage, #112), `--uc`, `--exchange` (a rusher drops, the slot defender blitzes); games: `--staff N` (home staff at N vs average); `--trace` takes `--protection`, `--personnel`, `--exchange`;
 games: `--no-menu` (Jet and the half slide only). Fast mode (rulebook 29): `--fast 2` runs any mode in fast mode
 (`--substeps S --arm M --ahead X --hold X` override its settings); `--fastcheck N [--reps R] [--seeds B]` plays N games
 a mode and R reps a call in full and fast mode on the same seeds, on every core, and judges the match
@@ -92,12 +102,13 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
 - Characters use the engine's mannequin pack (`Content/Characters/Mannequins`) until the final
   character source is chosen.
 - Any map runs a full game via `AFootballDrillGameMode` (global default game mode) and
-  `AFootballGameDirector`: you call and play every offensive snap for both teams (pick the play
-  and the QB's eyes pre-snap, then play QB / ball carrier), the defences are AI;
-  `-FootballHomeOnly` plays only Home's offense; `-FootballWatch` watches AI vs AI,
+  `AFootballGameDirector`: you play Home both ways - on offense pick the play and the QB's eyes
+  pre-snap, then play QB / ball carrier; on defence the AI calls it and you play one defender
+  (rulebook 38; `-FootballSwitchDelay=<s>`, `-FootballDefenceBot` a scripted user for captures);
+  `-FootballOffenseOnly` the old way (every offense, both teams, defences AI); `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
-  `-FootballMode=tackle` tackling view. `-FootballMode=front`: the management front end (run a franchise; the sim plays every
+  `-FootballMode=tackle` tackling view. The ticker shows the commentary booth (#110; `-FootballPlainTicker`: the plain play-by-play). `-FootballMode=front`: the management front end (run a franchise; the sim plays every
   game; `-FootballFrontAuto=N [-FootballLeague=default-32] [-FootballTeam=ID]` builds a league and presses Continue N
   times, for screenshot checks; `-FootballFrontPlay` plays game day in 3D instead: a look, a `<png>_match.png` shot,
   sim the rest, back to the screen). Game day's "Play the game" hands your game (as management built it) to the 3D
@@ -107,7 +118,11 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`. Kicks (replayed from `Game::kicks()` before
   each snap): `-FootballShotKicks=N -FootballShotKickAt=<s> -FootballSpeed=8` shoots N kicks
-  (`<png>_k1.png`...).
+  (`<png>_k1.png`...). Tackle review: `-FootballGifDir=<dir> -FootballGifFrames=N` frames, `-FootballGifCarries` (only
+  carries), `-UseFixedTimeStep -FPS=60` (a game replays frame for frame), `-FootballGifAround=f1,f2,...` (only around those
+  engine frames, from the log's "tackle facts at <frame>" lines), `-FootballPairOnly=<text>` (tackles play only clips
+  whose name holds it: BigHit, _Mirror_, relaxed = the originals). Variants: `art/tackle/make_tackle_variants.py` (Blender)
+  then `Scripts/import_tackle_variants.py`.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 

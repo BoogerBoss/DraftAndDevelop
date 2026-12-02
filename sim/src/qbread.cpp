@@ -372,6 +372,7 @@ void PassPlay::start_step(Scalar at)
 {
     step_start_ = at;
     covered_seen_ = -1; // (QB realism Q2: a new read, not yet seen covered)
+    covered_rcv_ = -1;
     const Scalar r = unit(setup_.qb.decisions);
     // His judging error for this step (12 7.4): N(-0.5 s, s). #34 fix pass: s = 0.7 + 1.6 x (0.75 -
     // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
@@ -603,7 +604,7 @@ Input PassPlay::read_qb_ai()
     // The drop (12 4.1-4.2): his set depth, and a hitch (a yard up) each time he moves to the next
     // read on a rhythm or deep drop.
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
-    Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) - hitch));
+    Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) + drop_carry(c.drop) - hitch));
     const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r());
     const Scalar set = set_time(c) + set_delay_;
@@ -649,6 +650,7 @@ Input PassPlay::read_qb_ai()
     } else if (c.checkdown[0] >= 0) {
         set_eyes(pos(read_receiver(c.checkdown[0])));
     }
+    if (pump_rcv_ >= 0 && static_cast<int>(w_.tick()) < pump_until_) set_eyes(pos(pump_rcv_)); // #98: mid-pump
 
     // The pre-snap hot (13 5.2): he knew the count left one unaccounted; once that side's blitzer
     // is through unblocked, the sight receiver.
@@ -838,7 +840,10 @@ Input PassPlay::read_qb_ai()
             // Covered (QB realism Q2; timing reads only, as above): the read's time has come and his man is on him (window under
             // kCoveredWindow m) - he sees it
             // and moves on after kSeeCovered x (1 - progressions) + 0.1 s, not waiting for the route to close.
-            if (timing_read && t >= open && covered_seen_ < 0 && window_of(ch) < kCoveredWindow) covered_seen_ = t;
+            if (timing_read && t >= open && covered_seen_ < 0 && window_of(ch) < kCoveredWindow) {
+                covered_seen_ = t;
+                covered_rcv_ = ch;
+            }
         }
         const Scalar step_len = Scalar(0.55) - Scalar(0.25) * pr;
         // Nothing there by the commit and no default: he's off it now (12 5.9).
@@ -846,9 +851,15 @@ Input PassPlay::read_qb_ai()
         const Scalar close = cur->close + max(te_late(read_receiver(cur->a)), te_late(read_receiver(cur->b)));
         const bool seen_covered = covered_seen_ >= 0 && t >= covered_seen_ + Scalar(0.1) + kSeeCovered * (1 - pr);
         if (nothing || seen_covered || t >= max(close, step_start_ + step_len)) {
+            // #98 the pump: off a read he saw covered, with a read still to come and no rusher on him, he may pump at
+            // it (pump_fake) - the next read waits until the pump is done.
+            const bool more = step_ + 1 < c.step_count && steps_used_ + 1 < max_steps;
+            Scalar next = t + Scalar(0.30) - Scalar(0.15) * pr;
+            if (seen_covered && more && covered_rcv_ >= 0 && pump_fake(covered_rcv_))
+                next = max(next, static_cast<Scalar>(pump_until_) * kTickDt + Scalar(0.05));
             ++step_;
             ++steps_used_;
-            start_step(t + Scalar(0.30) - Scalar(0.15) * pr); // the switch to the next read
+            start_step(next); // the switch to the next read
         }
     }
 

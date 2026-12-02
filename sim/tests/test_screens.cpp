@@ -40,8 +40,8 @@ Tally screen(int play, int reps)
                 t.att += 1;
                 t.thrown_at += r.time_to_throw;
                 t.comp += r.outcome == PassOutcome::Complete ? 1 : 0;
-                t.to_back += r.target == 4 ? 1 : 0;
-                t.to_slot += r.target == 1 || r.target == 2 ? 1 : 0;
+                t.to_back += r.intended == 4 ? 1 : 0; // where it was thrown (target is the man who caught a completion)
+                t.to_slot += r.intended == 1 || r.intended == 2 ? 1 : 0;
             }
         }
     return t;

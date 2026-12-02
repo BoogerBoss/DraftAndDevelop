@@ -53,9 +53,10 @@ One-page summary: [SCOPE.md](SCOPE.md).
 - **Claude writes all C++.** Rob reviews by building, running and playing, not by reading code.
   Explain each manual step Rob must do (installs, editor clicks, project settings) as numbered
   steps with exact menu paths.
-- Keep the **sim free of Unreal** (section 4.1) so it builds and tests in seconds outside the editor.
+- Keep the **sim free of Unreal** (section 4.1) so it builds and tests outside the editor.
 - Every sim feature gets tests, and where it applies a headless tuning run (section 8) with numbers
-  compared to the targets.
+  compared to the targets, **by the test tiers** (Rob 2026-12-02; docs/design/proposals/20-soak-register.md "Test
+  tiers"): fast tests each step, the full card at a batch end, long soaks at merges and milestones.
 - Show work visually: the 2D debug view or short screen captures, so Rob can judge feel.
 - Ask before destructive actions (deleting files, rewriting history, overwriting assets).
 - Commit only when Rob asks. Never commit build output (section 6.2).

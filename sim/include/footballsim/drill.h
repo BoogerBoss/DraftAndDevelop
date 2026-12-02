@@ -27,6 +27,8 @@ struct LinemanRatings {
                             // (75 = the league norm the line is tuned at; the cards' pass block power / anchor)
     int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
+    int resilience = 10, toughness = 75, leadership = 10;  // #27 / #93 / #90 (as SkillRatings)
+    Scalar injury_risk = 1;                                // #93 (as SkillRatings)
     int stamina = 75;       // in-game energy (energy.h)
     // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
     int presnap = -1;       // the line's calls before the snap (the centre's protection call)
@@ -63,6 +65,15 @@ struct LinemanRatings {
     // -1 = not supplied: the mean of his footwork and technique (the old lead).
     int lead_block = -1;
     int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
+    // #89 tier 2 (16): jumping reach, against his position (75 = his position's average) - a rusher batting the
+    // pass at the line, a kick block's leap. -1 = not supplied: 75.
+    int jumping_reach = -1;
+    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
+    // #89 13-15: the movement ratings (rulebook 33): his push running free - to speed, a sideways step, a cut (a
+    // pull, mirroring a rusher before the hands, a tackle's lateral step). Not his push in a block (strength) nor
+    // the rush's first step (get-off). -1 = not supplied: as before.
+    int acceleration = -1, agility = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.
@@ -147,6 +158,7 @@ class RushPair;
 // re-engagement. Used by the M4 drill (one pair) and by 11-on-11 plays (one pair per rusher).
 class RushPair {
 public:
+    void rebind(World& w) { w_ = &w; } // a copied play's own World (PassPlay::clone)
     enum class Event : std::uint8_t { None, Shed, Hold };
 
     RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings& blocker_ratings,
@@ -212,13 +224,13 @@ public:
     }
     bool doubled() const { return double_; }
     // Run block: the roll's shed tick passed `after` ticks ago or more - he's clear of this blocker.
-    bool run_beaten(int after = 0) const { return run_ && run_shed_tick_ >= 0 && static_cast<int>(w_.tick()) >= run_shed_tick_ + after; }
+    bool run_beaten(int after = 0) const { return run_ && run_shed_tick_ >= 0 && static_cast<int>(w_->tick()) >= run_shed_tick_ + after; }
     // After the world stepped: re-engage, sheds, holding, random punches.
     Event after_step(Scalar t);
 
     BodyId blocker() const { return blocker_; }
     BodyId rusher() const { return rusher_; }
-    bool engaged() const { return w_.link_between(blocker_, rusher_) != kNoLink; }
+    bool engaged() const { return w_->link_between(blocker_, rusher_) != kNoLink; }
     const MoveState& move() const { return move_; }
     Counter active_counter() const { return counter_ticks_ > 0 ? counter_ : Counter::None; }
     bool blocker_hands_out() const { return hands_out_ticks_ > 0; }
@@ -238,9 +250,9 @@ private:
     void read_move();
     Input apply_move(Input in, Vec2 qb);
     void engage(Scalar at);
-    Scalar rng01() { return w_.rng().next_unit(); }
+    Scalar rng01() { return w_->rng().next_unit(); }
 
-    World& w_;
+    World* w_; // (a pointer, so a copied play can re-point it: rebind)
     BodyId blocker_;
     BodyId rusher_;
     LinemanRatings br_;

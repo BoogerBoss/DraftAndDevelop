@@ -159,7 +159,7 @@ TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in
 {
     int c3 = 0, buzz = 0, sky = 0, cloud = 0, weak = 0, c0 = 0, c6 = 0, c8 = 0, calls = 0;
     int c0v[3] = {0, 0, 0};
-    for (int g = 0; g < 30; ++g) {
+    for (int g = 0; g < 120; ++g) { // (30 games put Cloud anywhere from 0.128 to 0.151; 120 say 0.146)
         GameSetup gs;
         gs.seed = 7700 + std::uint64_t(g);
         Game game(gs);
@@ -186,7 +186,7 @@ TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in
             game.apply(PassPlay(s).run());
         }
     }
-    REQUIRE(c3 > 300);
+    REQUIRE(c3 > 1200);
     const double b = double(buzz) / c3, sk = double(sky) / c3, cl = double(cloud) / c3, w = double(weak) / c3;
     MESSAGE("Cover 3 calls " << c3 << ": buzz " << b << ", sky " << sk << ", cloud " << cl << ", weak " << w << "; Cover 0 calls " << c0
                              << ": safeties " << c0v[0] << ", double A " << c0v[1] << ", nickel edge " << c0v[2]);

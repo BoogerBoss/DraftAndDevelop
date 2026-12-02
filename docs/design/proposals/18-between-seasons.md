@@ -1,6 +1,7 @@
 # #18 Changes between seasons — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 10 of the implementation order. Not current until approved.
+_Status: **approved 2026-11-27** (Rob: "Yes"; written 2026-11-18, refreshed 2026-11-27 against #7, #13, #15, #16, #17, #44,
+#95, #104). Group 10 of the implementation order. Not current until approved.
 Every number is a placeholder to tune._
 
 ## What exists today
@@ -47,7 +48,7 @@ Every number is a placeholder to tune._
 4. **Rules only, never sliders** (01 "Rules vs sliders"). Contract and cap rules are never voted (there is no CBA).
 5. **The sim decides what a rule change does.** A change only flips values the sim already reads; effects on
    positions emerge from play, with AI valuation nudged at the announcement and corrected by results.
-6. **No spendable points.** Lobbying uses a few calls a year; your reputation sets how well they land.
+6. **Just a vote** (Rob 2026-11-27): the top proposals, a yes/no for each, no lobbying.
 7. **No chores.** One offseason meeting, one report; a stop only when there's a vote that touches you.
 
 ## The design
@@ -56,8 +57,7 @@ Every number is a placeholder to tune._
 | When (pro order, 09 Seg 4) | What |
 |---|---|
 | **Black Monday → combine** | The league office drafts proposals from its triggers (section 2); teams submit theirs |
-| **Combine** | **Proposals published** (News, to-do FYI). AI leanings start to show |
-| **Re-signings → free agency** | **Lobbying window**: your calls (section 4) |
+| **Combine** | **Proposals published** (News, to-do FYI) |
 | **Annual meeting** (late March, after the new league year; dated in `year.json`) | **Vote.** A stop only if a proposal is on the ballot |
 | **Same day** | **Passed changes announced, effective from the next league year's season** (passed March Y → in force for season Y+1). So you have a full draft, free agency and season to adapt |
 | **New league year Y+1** | Changes take effect; the Front Office Handbook's rulebook (09 6f) updates; "New this season" card |
@@ -76,38 +76,21 @@ Every number is a placeholder to tune._
 | Replay controversies (overturn rate high or low) | Challenge count, booth review scope, replay assist |
 | Revenue items (owners, usually during TV talks, #17) | Extra regular-season game, international games, playoff field |
 
-- **Team proposals:** an AI team may sponsor one (about 1 a year league-wide) that suits **its own roster**.
-- **Your proposal:** you may sponsor **one a year** from the catalogue (you can't invent rules; the sim must already
-  support them).
+- **The ballot is the top 3** (placeholder) by trigger strength; the rest wait.
 - **Ratchets and cooldowns:** safety rules are rarely repealed (a repeal proposal needs a trigger the other way and
   starts with a heavy league-office "against"); a failed proposal waits 2 years, but one that failed narrowly
   returns more likely.
 
-### 3. The vote
+### 3. The vote (Rob 2026-11-27: just a vote)
+- **The ballot:** the top 3 proposals, each with a **Yes / No toggle** for your team. That's the whole decision.
 - **Supermajority: 3/4 of teams** (24 of 32; `ceil(0.75 × teams)` for other sizes; rules data).
-- **Each AI team's vote = interest + league view + owner + noise + lobbying:**
-  - **Interest:** the proposal's "who benefits" tags against the team: roster strength at affected roles (a team
-    with an elite returner opposes touchbacks moving up), scheme (a press-man defence opposes an illegal-contact
-    emphasis), head coach traits (Aggressive coaches like rules that reward going for it), its own record (a
-    dynasty's edge is everyone else's target).
-  - **League view:** the league office's stance (safety items get a strong "for").
-  - **Owner:** owners vote, advised by their GM. Profit-minded owners (06 U3 motive) favour revenue items; patient
-    owners resist change for its own sake.
-  - **Noise:** small.
-- **Your vote:** you cast it as President of Football Operations. On revenue items a meddling owner (involvement
-  scale) may tell you how to vote; going against him costs a little standing (06 U4).
-- **AI leanings** are shown as words: For · Leaning for · Undecided · Leaning against · Against, fogged (your pro
-  report's quality, 03 #37, and your relationship with that team decide how sure each read is).
+- **AI teams vote** by their own interest (roster and scheme at the affected roles, the head coach's Aggression, a
+  dynasty's edge is everyone else's target), the league office's stance (safety items a strong "for"), their owner's
+  motive (#15: profit owners favour revenue items), and a little noise. No lobbying, no leanings shown before the vote.
+- **Overriding the result:** if a vote goes against you, you can override it (force a change in, or keep it out).
+  **Doing so switches the save to Commissioner mode** (00 §15, the permanent badge); the game asks before it does.
 
-### 4. Lobbying (no points)
-- **3 calls per year** (placeholder; the same for everyone). A call targets one team on one proposal.
-- **Chance to move them one step** (e.g. Undecided → Leaning for) comes from **your reputation** (00 §14, your
-  career reputation; titles and tenure), **credibility** (03 #26) and the **relationship** with that team (trade
-  partners and former colleagues help; division rivals resist).
-- **Vote swap:** you can promise your vote on another proposal (now or next year). It is a tracked promise; breaking
-  it costs credibility with that team (03 R4), exactly like player promises.
-- AI teams lobby too (one or two calls each, by aggressive ↔ cautious, 03 B9), including you: an AI call is a
-  to-do item ("Bay Area asks for your vote on the kickoff change; they'd back your overtime proposal").
+### 4. ~~Lobbying~~ (cut, Rob 2026-11-27)
 
 ### 5. What can change (the catalogue)
 **A catalogue entry is votable only when the sim reads that rule and docs/rulebook.md documents it** (rules
@@ -133,8 +116,8 @@ upkeep). Each entry names the rule key(s), the step (from → to), the trigger, 
 (they turn the pro game into the college one; Custom or Commissioner only), anything the sim doesn't read yet.
 
 **How a change reaches AI valuation:** each entry carries small **positional value nudges** (03 B9 already makes
-positional values data). **Analytics GMs apply them at the announcement; old-school GMs after one season of
-results.** After the first season under the rule, the league's measured effect (returns per game, PI yards, two-point
+positional values data). **GMs toward the analytics end of #44's analytics ↔ old school scale apply them at the announcement; old-school GMs
+after one season of results.** After the first season under the rule, the league's measured effect (returns per game, PI yards, two-point
 tries) replaces the nudge, so valuation follows what actually happened in the sim. The free-agent market follows AI
 demand (#9).
 
@@ -143,13 +126,13 @@ Voted like rules, usually as **owner revenue items** tied to TV talks (#17).
 
 | Change | Rule | Effects |
 |---|---|---|
-| **An extra regular-season game** | +1 game (Classic 16 → 17, Modern 17 → 18; hard limit 18), preseason −1, all at once (01 A3 data, 01 A7). Proposed only during TV talks | +1 game of gate revenue for half the teams, the TV jump moves up a category (#17); more season wear and injuries, so depth matters more; per-game pay and contract weeks follow; **the almanac marks the era** (records per game and per season shown side by side) |
-| **A second bye** | Only with 18 games | Rest, less wear |
+| **An extra regular-season game** | +1 game (Classic 16 → 17, Modern 17 → 18; at most 20, Rob 2026-11-27), preseason −1, all at once (01 A3 data, 01 A7). Proposed only during TV talks | +1 game of gate revenue for half the teams, the TV jump moves up a category (#17); more season wear and injuries, so depth matters more; per-game pay and contract weeks follow; **the almanac marks the era** (records per game and per season shown side by side) |
+| **A second bye** | With 18 or more games | Rest, less wear |
 | **International games** | A number per season (data, default placeholder 2), at neutral cities from the international pool (real cities with no league team: e.g. the Europe pool cities not in the league, Mexico City when not in the league) | Grows **international fans** (06 O7) for both teams and the league, which feeds the next TV deal (#17); travel tiers apply (01 C13a, transatlantic worst, you pick the flight day, 00 §1) |
 | **Who hosts abroad** | The league asks for volunteers first, then assigns by rotation (no team more than once in 4 seasons; the 4 European teams' home games already count as international) | The host gives up a home gate (paid a league fee that roughly covers it), loses the home edge, gains international fans. You can volunteer or accept; refusing an assignment needs a reason (a stadium opening, a playoff race) once in 4 years |
 | **Playoff field** | 12 → 14 teams; byes 2 → 1 per conference | More playoff games (revenue); the top seed's bye matters more |
 | **Bye week spread** | Division-wide byes (01 Q3b) ↔ per-team byes | Schedule fairness; this is Rob's open revisit, so a catalogue entry once Q3b is settled |
-| **New stadiums** | Later with stadium projects (01 C14, 06 D16). Hook: a stadium opening is a dated league event; its team hosts the World Championship within a few seasons; capacity, roof and surface change home edge and revenue | — |
+| **New stadiums** | Backlog #104 (new stadium and relocation). Hook: a stadium opening is a dated league event; its team hosts the World Championship within a few seasons; capacity, roof and surface change home edge and revenue | — |
 
 ### 7. Scheme trends
 **What wins gets copied, then countered.**
@@ -202,24 +185,22 @@ plays differently from 2027.
 - TV money is per team = deal ÷ teams, so expansion dilutes it unless the deal grows (#17 math already per team).
 - Set history is per slot (01 F23), so an expansion team is a new slot with an empty past.
 
-### 11. Settings
-- **Rule changes: Off / Slow / Normal (default)** on the League tab (09 7a). Off = rules never change except by
-  Commissioner; Slow = fewer proposals and a higher bar. **Locks at save start; changing it later means Commissioner
-  mode** (00 §15).
-- **Commissioner mode** can also force a change or veto a passed one (08 8.15).
+### 11. Settings (Rob 2026-11-27: cut)
+- **No Off / Slow / Normal setting.** The league always votes; you vote Yes or No. Overriding any result switches
+  the save to **Commissioner mode** (00 §15), which can also force a change or veto a passed one (08 8.15).
 
 ## What you see
 | Where | What |
 |---|---|
-| **To-do** | "Committee proposals published (3)" FYI at the combine; "Annual meeting: vote on 3 proposals" Decision (a stop only when there is a vote); AI lobbying calls |
-| **Committee card** (one page, opened from the to-do or League → News) | Each proposal: plain-English change, the rule from → to, the trigger ("returns fell to 31 %"), **what it would change for you** (your affected players with their roles), league office stance, AI leanings in words with confidence meters (09 6g), sponsor, your vote. Lobby buttons beside each undecided team |
-| **Results** | Tally per proposal, how each team voted, and "in force from the 2029 season" |
+| **To-do** | "Committee proposals published (3)" FYI at the combine; "Annual meeting: vote on 3 proposals" Decision (a stop only when there is a vote) |
+| **Ballot** (one page, opened from the to-do or League → News) | Each proposal: plain-English change, the rule from → to, the trigger ("returns fell to 31 %"), **what it would change for you** (your affected players), and a **Yes / No toggle** |
+| **Results** | Tally per proposal, how each team voted, "in force from the 2029 season", and an **Override** button (warns that it switches the save to Commissioner mode) |
 | **Front Office Handbook** (09 6f) | The rulebook from the active rules, a **"Coming next season"** section, and rule history by season |
 | **State of the League report** (offseason, after awards; one report a year) | Rule changes and their measured effect, scheme shares and success, carousel trends, the cap outlook (#17), schedule changes. FYI only |
 | **Almanac** (00 §16) | Eras marked: games per season, kickoff and overtime rules in force |
 
 ## AI teams
-- Vote, propose and lobby as in sections 2–4, with the same calls and promises.
+- Vote as in section 3.
 - Re-value roles at the announcement (analytics GMs) or after a season (old school) (section 5).
 - Plan for changes a season ahead: an AI team facing a kickoff change that favours returns drafts or signs a
   returner; one facing a press-coverage crackdown stops paying press corners.
@@ -230,9 +211,11 @@ plays differently from 2027.
 - **#17 Cap changes:** revenue proposals ride with TV talks; extra games and international games feed the TV jump.
 - **#9 AI valuation:** positional value nudges and scheme-fit demand change prices.
 - **#10 League moves and news:** committee results, trends and carousel lines become news.
-- **#13 Staff loop:** coach salaries for hot profiles.
+- **#13 Staff loop:** coach salaries for hot profiles; the carousel is #13's live event.
+- **#83 League office:** the commissioner and league office draft proposals and take the league stance.
+- **#78 Facilities / #104:** stadium openings are dated events on the same timeline.
 - **#20 Enhanced soak:** checks below.
-- **06 owner (U3, U4):** owners vote on revenue items; a meddling owner can instruct you.
+- **#15 owner model:** owners vote on revenue items; a meddling owner can instruct you.
 - **Rulebook upkeep:** each catalogue entry points to its rulebook.md section; a rule enters the catalogue only when
   the sim reads it.
 
@@ -251,9 +234,9 @@ Over 30 seasons × several seeds:
 - **Data:** `rules/committee.json`: the catalogue (rule keys, steps, triggers, who-benefits tags, role nudges,
   league stance, ratchet flag, cooldown), supermajority, calls per year, proposals per year. `schemes.json`: a
   counter table. Calendar events: proposals published, annual meeting, effective date.
-- **State:** active rules by season (the `Rules` data gets a dated history), pending changes, votes and
-  promises, scheme share and success history, hiring fashion terms.
-- **Code:** triggers from league stats (season stats already exist for the soak), AI vote and lobbying, applying
+- **State:** active rules by season (the `Rules` data gets a dated history), pending changes, votes,
+  scheme share and success history, hiring fashion terms.
+- **Code:** triggers from league stats (season stats already exist for the soak), AI vote, applying
   the `Rules` patch at the new league year (the same mechanism Modern pro uses: a patch over a base), schedule
   generator reading the season's games and international slots, hiring score terms (with the carousel build).
 - Rule changes need no new sim code by design.
@@ -262,20 +245,21 @@ Over 30 seasons × several seeds:
 1. **Changes take effect the season after the vote** (voted March Y, in force season Y+1)? _Recommended: yes —
    "announced a season ahead" (01 E21) and time to adapt._
 2. **Supermajority 3/4 of teams?** _Recommended: yes (24 of 32), scaled for other sizes._
-3. **Lobbying = 3 calls a year plus vote-swap promises, success from reputation, credibility and relationship
-   (no points)?** _Recommended: yes._
-4. **You may sponsor one proposal a year from the catalogue?** _Recommended: yes._
+3. ~~Lobbying~~ cut (Rob 2026-11-27).
+4. ~~Your own proposal~~ cut: the ballot is the top 3.
 5. **Cap and contract rules never voted?** _Recommended: yes — no CBA, so nobody can agree them._
-6. **An extra regular-season game only through TV talks, hard limit 18?** _Recommended: yes._
+6. **An extra regular-season game only through TV talks, at most 20 (Rob)?** _Recommended: yes._
 7. **International games: league asks for volunteers, then rotates (once in 4 seasons max)?** _Recommended: yes._
 8. **Scheme counters only through coach preferences, hiring and the sim (no hidden "league familiarity"
    modifier)?** _Recommended: yes — keeps results from the sim; revisit if the soak shows one scheme stuck on top._
-9. **Setting "Rule changes: Off / Slow / Normal", default Normal, locked at start?** _Recommended: yes._
-10. **New stadiums stay with stadium projects (later), with only the dated-event hook now?** _Recommended: yes._
-11. **Consistency:** extra regular-season game timing: #17 says the extra game is "sold with" the TV deal and shifts
-   its jump odds; #18 votes it at the annual meeting and applies it the season after the vote, so a game voted while
-   talks are open (March E−1) would start in season E, a year before the new deal's money (cap E+1). _Recommend: an
-   extra-game vote is held while talks are open, raises the jump odds, and takes effect with the new deal's first
-   season (E+1): the one exception to "the season after the vote"._
-12. **Consistency:** analytics GMs applying rule-change nudges at the announcement (§5) is a third definition of the
-   analytics scale (#9, #14). _Recommend: one combined list (see #9 / #14)._
+9. ~~Rule-change setting~~ cut (Rob 2026-11-27): overriding means Commissioner mode.
+10. **New stadiums stay with #104, with only the dated-event hook now?** _Recommended: yes._
+11. ~~Extra-game timing~~ **settled by #17 (Rob 2026-11-27):** the extra game starts the season after its vote like
+   any change; passing it during TV talks nudges the deal's odds.
+12. ~~Analytics scale~~ **settled:** it is #44's analytics ↔ old school scale, one definition.
+
+## Rob's answers (2026-11-27)
+- **Cut to just a vote:** the top 3 proposals, a Yes / No toggle each; no lobbying, swaps, leanings or own proposals;
+  no Off / Slow / Normal setting. Overriding a result switches the save to Commissioner mode.
+- Q1 yes (the season after the vote). Q6 yes, **at most 20 games**. Q2, Q5, Q7, Q8, Q10 yes.
+- **Votable rules (Rob 2026-11-30):** the voting list grows as the sim reads more rules; no minimum list mapped first.

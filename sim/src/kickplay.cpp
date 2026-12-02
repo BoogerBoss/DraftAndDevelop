@@ -161,6 +161,7 @@ KickPlay::KickPlay(const KickSetup& setup) : setup_(setup), w_(setup.seed)
             }
         }
     }
+    if (over_) log_events(); // blocked before it was kicked: the play ends here
 }
 
 // The kick (research 07 1.4, 2.3-2.4; T): where it's aimed, how far and how long it hangs, and how
@@ -492,7 +493,7 @@ void KickPlay::catch_or_land()
         }
         SkillRatings& rr = setup_.returner;
         const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go};
+                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});
@@ -567,6 +568,58 @@ void KickPlay::catch_or_land()
 void KickPlay::step()
 {
     if (over_) return;
+    advance();
+    log_events();
+}
+
+// Play events (#110 layer A): each new moment since the last step, from the play's own state. Full mode only.
+void KickPlay::log_events()
+{
+    if (w_.step_ticks() > 1) return; // fast mode: nobody watches
+    const auto tick = static_cast<std::int32_t>(w_.tick());
+    auto add = [&](PlayEventKind k, BodyId a, BodyId o, Vec2 at, int v = 0) {
+        events_.push_back({tick, k, -1, a, o, at, static_cast<std::int16_t>(v)});
+    };
+    if (!seen_kick_ && kicked_) {
+        seen_kick_ = true;
+        add(PlayEventKind::Kick, kicker_, kNoBody, w_.body(kicker_).pos);
+    }
+    if (!seen_fielded_ && fielded_ && !fair_catch_) {
+        seen_fielded_ = true;
+        add(PlayEventKind::Fielded, returner_, kNoBody, w_.body(returner_).pos);
+    }
+    if (contact_) seen_contact_.step(*contact_, w_, &events_);
+    if (!over_ || seen_over_) return;
+    seen_over_ = true;
+    const Vec2 rp = w_.body(returner_).pos;
+    const ContactStats& st = report_.tackling;
+    switch (report_.result) {
+    case KickResult::Touchback: add(PlayEventKind::Touchback, kNoBody, kNoBody, {land_.x, land_.y}); break;
+    case KickResult::ReturnTD: add(PlayEventKind::Touchdown, returner_, kNoBody, rp); break;
+    case KickResult::FairCatch: add(PlayEventKind::FairCatch, returner_, kNoBody, rp); break;
+    case KickResult::Downed: add(PlayEventKind::Downed, kNoBody, kNoBody, {ball_.pos.x, ball_.pos.y}); break;
+    case KickResult::OutOfBounds: add(PlayEventKind::OutOfBounds, kNoBody, kNoBody, {ball_.pos.x, ball_.pos.y}); break;
+    case KickResult::Blocked: add(PlayEventKind::Blocked, kNoBody, kicker_, w_.body(kicker_).pos); break;
+    case KickResult::MuffLost:
+        if (report_.fumble_lost) add(PlayEventKind::Fumble, st.fumble_by, returner_, rp);
+        else add(PlayEventKind::Muff, returner_, kNoBody, rp);
+        add(PlayEventKind::Recovery, kNoBody, kNoBody, rp, 1);
+        break;
+    case KickResult::Returned:
+        if (st.fumbled) {
+            add(PlayEventKind::Fumble, st.fumble_by, returner_, rp);
+            add(PlayEventKind::Recovery, kNoBody, kNoBody, rp, 0);
+        }
+        if (report_.return_end == 1) add(PlayEventKind::OutOfBounds, returner_, kNoBody, rp);
+        else add(PlayEventKind::Tackle, st.tackle_by, st.assist_by, rp);
+        break;
+    default: break; // Short: a kickoff that came down short (the spot says where)
+    }
+    add(PlayEventKind::PlayOver, kNoBody, kNoBody, {ball_.pos.x, ball_.pos.y}, static_cast<int>(std::lround(report_.spot * 10)));
+}
+
+void KickPlay::advance()
+{
     const Scalar t = w_.time();
     if (!kicked_ && t >= kick_time_) {
         kick();
@@ -636,6 +689,13 @@ void KickPlay::step()
         report_.return_end = 2;
         finish(KickResult::Returned, w_.body(returner_).pos.x / kMetresPerYard);
     }
+}
+
+std::unique_ptr<KickPlay> KickPlay::clone() const
+{
+    auto c = std::make_unique<KickPlay>(*this);
+    if (c->contact_) c->contact_->rebind(c->w_);
+    return c;
 }
 
 KickReport KickPlay::run()

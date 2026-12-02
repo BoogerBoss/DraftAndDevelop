@@ -115,6 +115,8 @@ TEST_CASE("clutch: a big moment lifts the clutch and takes from the rest")
     for (int g = 0; g < 40 && checked < 3; ++g) {
         GameSetup gs;
         gs.seed = 9700 + std::uint64_t(g);
+        gs.rules.momentum.on = false; // (clutch alone: momentum moves hands too, #90)
+        gs.rules.injuries.on = false; // (and a hurt man plays with a dip, #93)
         for (Team& t : gs.teams) {
             every_player(t, [](auto& r) { r.concentration = 20; }); // few lapses: see clutch alone
             t.qb.clutch = 1;
@@ -158,7 +160,10 @@ TEST_CASE("aggression: the impulsive get to the run first and bite longer on the
                 s.cover3 = m <= 2 || m == 6 ? Cover3Call::Buzz : m <= 5 ? Cover3Call::Sky : Cover3Call::Cloud;
                 s.side = m == 5 || m == 6 ? CallSide::Weak : CallSide::Strong;
                 for (auto& d : s.defenders) d.aggression = ag;
-                if (pa) s.play = 8; // PA cross
+                if (pa) {
+                    s.play = 8;            // PA cross
+                    s.under_center = true; // (#98: the full bite - from the gun it's a quarter)
+                }
                 else s.run = k % int(run_book().size());
                 y += PassPlay(s).run().yards;
                 n += 1;

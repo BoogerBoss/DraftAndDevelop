@@ -15,6 +15,7 @@ add_subdirectory(tools/tune)
 add_subdirectory(mgmt)
 add_subdirectory(tools/league)
 add_subdirectory(tools/leaguesim) # #74: league games through the sim (scoring and style stats)
+add_subdirectory(commentary)       # #110: the commentary booth (text)
 
 # The UI prototype (docs/handoffs/ui-prototype.md): a Dear ImGui window over the game session.
 add_subdirectory(tools/proto)

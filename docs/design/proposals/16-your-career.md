@@ -15,7 +15,7 @@ approved since and **overrides the older sections where they differ**. Every num
 with it:
 - the warning rule;
 - the review timing;
-- the "Conduct and culture" area that interest elsewhere moves.
+- the "Culture" area that interest elsewhere moves.
 
 **R1. Philosophy on the person: already approved** (#44: "the philosophy moves with the GM"). §1's and the AI section's
 "moves onto the person" now just points to #44. Build: check what the code does today.
@@ -107,8 +107,8 @@ section's "#13 §5 definition", for executives too.
 
 **R12. Your page is #71's one person page:** the shared header and tabs, with Résumé and Job market as your job tabs.
 
-**R13. Roster control** (#66, not designed yet): the interview question "Our head coach?" stays. A power coach's
-demands come with #66.
+**R13. Roster control:** the interview question "Our head coach?" stays. #66 was dropped (Rob 2026-11-26): you have
+the final say on your own team unless you delegate, so there are no power-coach demands.
 
 **R14. #13 housekeeping:** #13's Control mood line listed "a game-management policy he dislikes (#14)". #14 dropped the
 policy (2026-11-25), so the line is removed from #13.
@@ -405,7 +405,7 @@ public candidate rumours, and your **interest in them** as you see it.
   - Granted when standing is Low or worse ("go ahead") or you're in your last year.
   - Otherwise by personality: a patient, pride-driven owner refuses more often.
   - If granted, you **Listen** or **Decline**.
-- **Listening** costs standing: **−4** to #15's **Conduct and culture** area (placeholder), ×1.5 for a pride owner, ×0.5 when standing is already Low. A
+- **Listening** costs standing: **−4** to #15's **Culture** area (placeholder), ×1.5 for a pride owner, ×0.5 when standing is already Low. A
   leak to the media also costs media approval (chance by the owner's involvement and your PR director, 06 U2).
 - **Declining publicly** ("I'm staying"): +2 in that area and a small media +.
 - **Applying elsewhere** (expressing interest yourself): you must **ask your owner's permission** first. Asking costs
@@ -537,7 +537,7 @@ would use §4's interview as its intro.
    worst-area table ("standing set to the top of Very low" dropped, since #15 derives overall standing). _Recommend:
    #15's rule._
 11. **Consistency:** "interest elsewhere" needed an area in #15's breakdown: listening, asking and declining now move
-   #15's **Conduct and culture** area (added to #15's table). _Recommend: yes._
+   #15's **Culture** area (added to #15's table). _Recommend: yes._
 12. **Consistency:** two proposals make exceptions to 03 R2 "breaking a tag costs credibility": #6 Q5 (no cost with
    him and his agent when he publicly demanded the trade) and #16 §7 (a new regime clears any tag in its first 30
    days at no cost; inherited promises at half credibility in year one). _Recommend: approve both together, each

@@ -120,3 +120,51 @@ TEST_CASE("inputs for unknown bodies are ignored; last input for a body wins")
     w.step(frame);
     CHECK(w.body(id).vel.x < 0);
 }
+
+// Falling with the hit (rulebook 18): a man going down keeps, for the fall's presentation, the way he and everyone
+// holding him were going - momentum over weight. The sim itself leaves him where he fell.
+TEST_CASE("a fall keeps the momentum of him and the men holding him")
+{
+    SUBCASE("alone: his own speed and direction")
+    {
+        World w(1);
+        const BodyId id = w.add_body(Side::Offense, {}, {});
+        w.set_velocity(id, {3, -2});
+        w.knock_down(id);
+        CHECK(w.body(id).is_down());
+        CHECK(w.body(id).vel == Vec2{});
+        CHECK(w.body(id).fall_vel == Vec2{3, -2});
+    }
+    SUBCASE("held: the pile's momentum - a heavier man coming the other way drives him back")
+    {
+        World w(1);
+        BodyParams light, heavy;
+        light.mass = 90;
+        heavy.mass = 120;
+        const BodyId c = w.add_body(Side::Offense, light, {0, 0});
+        const BodyId d = w.add_body(Side::Defense, heavy, {0.9f, 0}, {-1, 0});
+        w.set_velocity(c, {2, 0});
+        w.set_velocity(d, {-4, 1});
+        REQUIRE(w.add_link(c, d) != kNoLink);
+        w.knock_down(c);
+        const Vec2 want = (Vec2{2, 0} * Scalar(90) + Vec2{-4, 1} * Scalar(120)) * (Scalar(1) / 210);
+        CHECK(w.body(c).fall_vel.x == doctest::Approx(want.x));
+        CHECK(w.body(c).fall_vel.y == doctest::Approx(want.y));
+        CHECK(w.body(c).fall_vel.x < 0); // driven back
+    }
+    SUBCASE("knocked over by a push: the way he was going as it put him down")
+    {
+        World w(1);
+        BodyParams p;
+        const BodyId id = w.add_body(Side::Defense, p, {});
+        w.set_velocity(id, {0, 2});
+        // A shove far past his balance, from his side, every tick until he goes.
+        for (int t = 0; t < 120 && !w.body(id).is_down(); ++t) {
+            w.apply_force(id, {0, 6000});
+            w.step(std::vector<BodyInput>{});
+        }
+        REQUIRE(w.body(id).is_down());
+        CHECK(w.body(id).fall_vel.y > 0);
+        CHECK(w.body(id).vel == Vec2{});
+    }
+}

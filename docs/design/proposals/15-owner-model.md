@@ -1,8 +1,8 @@
 # #15 Owner model — proposal
 
-_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-25**). Group 9 of the implementation
-order. Not current until approved. The Refresh section fits it to what's been approved since and **overrides the
-older sections where they differ**. Every number is a placeholder to tune._
+_Status: **approved 2026-11-25** (written 2026-11-18, refreshed 2026-11-25). Group 9 of the implementation order.
+Rob's answers override the Refresh, and the Refresh overrides the older sections where they differ. The money limits
+(O4) moved to #49. Every number is a placeholder to tune._
 
 ## Refresh (2026-11-25)
 **Approved since 2026-11-18 that this builds on:** #5 relationships, #6 locker room, #7 promises, #13 staff loop, #14
@@ -93,6 +93,60 @@ area hiding another, and one rule is easier to explain than two.
 8. **The owner's money limits (O4):** a comfort line on guaranteed money and its length from his spending, motive and
    the club's revenue. Over the line needs his OK, decided by odds. The cash floor raises the line, and AI teams follow
    the same rules? _Recommend: yes._
+
+### Rob's answers (2026-11-25)
+- **Q1, the areas: changed.**
+  - **"Conduct and culture" is renamed Culture** (name only; same inputs, O2). The rename also applies in #16.
+  - **"Winning cures all"**: Winning outweighs the others, in both directions. A winning season keeps you safe with
+    poor other areas; a losing season sinks you with good ones.
+    - Winning's weight is **more than the other four combined** (about 0.55 against 0.45; tune). Personality still
+      shifts the other four among themselves and nudges Winning only a little.
+    - **The worst-area rule is dropped**, along with the 85 cap (O6). Overall is the weighted mean.
+  - **The emergency meeting** is called when overall falls to Low (as before), **and also when any single area falls
+    to Very low.** That second kind is a warning about that area, with its condition from §6's table and the usual −8
+    in that area if missed. It carries no firing risk: it isn't the pre-firing warning unless overall is also Low or
+    Very low.
+- **Q2, the grace period: changed.** One grace rule (no slower area pace):
+  - **You can be fired in any year** (always after a warning, #16).
+  - **Missed goals count less**, by the owner's patience:
+    - year 1: 25 % (very patient) to 75 % (very impatient);
+    - year 2: 60 % to 100 %;
+    - year 3 on: 100 % for everyone.
+  - **Met goals always count in full.**
+  - **You start a save as a new hire** (tenure 0); AI GMs stay staggered.
+  - This replaces §2's table (no "never fired in year 1", no review-only year 2, no pace multipliers). The expectation's
+    first-season basis (§3: judged on the inherited roster) stays.
+- **Q6, the meeting's condition from the area:** yes. **Q7, business layer Off:** yes.
+- **Q8, money limits: moved to backlog #49** (budget allocation and balance), which needs more detail. O4 is kept
+  here as the starting point only.
+- **Q3, the expectation: yes, with scaled outcomes** (Rob 2026-11-25). Every goal is measured in **steps** from its
+  target, and each step counts.
+  - **The win goal:** one step = one win outside the band. Each step below costs **4** points of standing (tune) and
+    keeps counting at full size. Above the band, success **tapers** (Rob's example, band 8–9):
+
+    | Wins | Result | Extra above "met" |
+    |---|---|---|
+    | 9 | Met (full) | 0 |
+    | 10 | Above | +2 (half a step) |
+    | 11 | Well above | +3 (+1 more) |
+    | 12+ | Same as 11 | +3 |
+
+  - **Playoff wins** add on top (about +1 step each; tune).
+  - **Grace** discounts misses only (Q2).
+  - **The review shows it in words:** Well above · Above · Met · Just short · Short · Well short.
+  - **Other goals** use the same shape (a full miss per step below; half, then a quarter, then flat above) with their
+    own steps and **smaller amounts** (confirmed by Rob 2026-11-25): the win goal 4 points a step, secondary and
+    stretch goals 2, culture goals 1. Winning stays what matters most.
+- **Q4, culture goals: approved.** They come from his personality (which kinds he cares about; involvement sets how
+  many: 0–2) filtered by the club's situation (e.g. "Develop a quarterback" only with a young QB, "Keep the room
+  together" after a season with unhappy players). Picked at the review, fixed at camp; his vision can add one.
+- **Q5, pushback: agreed, as a swap.** At camp, for one goal a season, you may ask to swap it:
+  - **one for one:** he offers 2–3 replacements he'd accept, built from his personality and your situation;
+  - **one for two:** two smaller goals that together ask about as much.
+
+  He agrees by odds: higher when the replacement fits what he cares about and when your standing is good. A refusal
+  keeps the original and costs a little; an accepted swap costs nothing. It never applies to conditions agreed in
+  meetings or talks. This replaces §5's reasons and easing.
 
 
 **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on

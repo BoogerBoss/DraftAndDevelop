@@ -15,6 +15,11 @@
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },
 		{ "Name": "ModelingToolsEditorMode", "Enabled": true, "TargetAllowList": [ "Editor" ] },
 		{ "Name": "MetaHumanCharacter", "Enabled": true },
-		{ "Name": "EnhancedInput", "Enabled": true }
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "PoseSearch", "Enabled": true },
+		{ "Name": "Chooser", "Enabled": true },
+		{ "Name": "AnimationWarping", "Enabled": true },
+		{ "Name": "MotionWarping", "Enabled": true },
+		{ "Name": "AnimationLocomotionLibrary", "Enabled": true }
 	]
 }

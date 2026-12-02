@@ -13,6 +13,7 @@
 #include <set>
 #include <thread>
 
+#include "footballmgmt/business.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/mood.h"
@@ -125,6 +126,18 @@ void add_stat_line(fsim::StatLine& a, const fsim::StatLine& b)
 
 namespace {
 
+// #90: the home crowd for the sim, 0..1: the stadium's atmosphere / 75 (a full, loud house is 1); 0.8 with the business
+// layer off (no atmosphere kept).
+double home_crowd(const World& w, const std::string& team)
+{
+    if (business_layer(w) == "off" || !w.teams.count(team)) return 0.8;
+    return w.teams.at(team).business.atmosphere / 75.0;
+}
+
+} // namespace
+
+namespace {
+
 // The kicker or punter the team adapter picks (sim_team.h: the first healthy man on the special chart's slot who is on
 // the roster or an elevated practice-squad player), for his stat line.
 std::string specialist(const World& w, const std::string& team, const char* slot)
@@ -155,6 +168,9 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
     }
     m.setup.seed = g.seed;
     m.setup.playoff = g.playoff;
+    // #90: home-field advantage is the crowd (the stadium's atmosphere; 75 and up a full house); none at a neutral site.
+    m.setup.neutral = g.neutral;
+    m.setup.crowd = fsim::Scalar(std::clamp(home_crowd(w, g.home), 0.0, 1.0));
     m.setup.fast.on = fast;
     return m;
 }
@@ -216,6 +232,21 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
     b.score = {s.score[0], s.score[1]};
     b.stats = game.stats();
     b.hash = game.hash();
+    // #93: the injuries, by player (a stand-in's has no player: management has nobody to record it on)
+    for (const fsim::GameInjury& gi : game.injuries()) {
+        GameInjuryReport r;
+        r.team = gi.team == 0 ? g.home : g.away;
+        r.playerId = gi.person >= 0 && gi.person < fsim::kPeople ? m.lineups[std::size_t(gi.team)][std::size_t(gi.person)] : "";
+        r.part = fsim::to_string(gi.area);
+        r.cls = fsim::to_string(gi.severity);
+        r.force = double(gi.force);
+        r.contact = gi.contact;
+        r.returned = gi.returned;
+        r.aggravated = gi.aggravated;
+        r.hurtSnaps = gi.hurt_snaps;
+        r.quarter = gi.quarter;
+        b.injuries.push_back(r);
+    }
     if (b.score[0] == b.score[1] && !g.allowTie && !g.playoff) {
         // A playoff game never ends tied (the sim plays overtime periods until someone wins). A regular-season game
         // with ties off is settled by a seeded coin: three points to the winner (the sim's regular-season overtime
@@ -312,9 +343,13 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     const std::size_t n = std::min<std::size_t>(games.size(), threads > 0 ? static_cast<std::size_t>(threads) : hw);
     std::atomic<std::size_t> next{0};
+    board = std::make_shared<Scoreboard>();
     auto worker = [&] {
         for (std::size_t i = next++; i < games.size(); i = next++)
-            if (!theirs[i]) out[i] = run(prep[i]);
+            if (!theirs[i]) {
+                out[i] = run(prep[i]);
+                board->add({out[i].gameId, out[i].home, out[i].away, out[i].score[0], out[i].score[1]});
+            }
     };
     std::vector<std::thread> pool;
     if (n > 1)
@@ -335,7 +370,7 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
     if (failed) std::rethrow_exception(failed);
     std::vector<ScoreLine> scores;
     for (auto& b : out) {
-        scores.push_back({b.score[0], b.score[1], b.stats[0].touchdowns, b.stats[1].touchdowns});
+        scores.push_back({b.score[0], b.score[1], b.stats[0].touchdowns, b.stats[1].touchdowns, true, b.injuries}); // (#93: its injuries)
         for (std::size_t side = 0; side < 2; ++side)
             for (const SimPlayerLine& pl : b.players[side]) {
                 if (pl.playerId.empty()) continue; // the stand-ins' row (no player)

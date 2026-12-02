@@ -144,6 +144,14 @@ the most work. The rest are mostly an existing rule reading a new number.
   3. **How wide:** how much faster to top speed is a 99 than a 50 (e.g. 0.3 s over 10 yd)?
   4. **The retune:** today speed and "speed + acceleration" (rushers) carry all of it. Splitting them means
      re-tuning yards a carry, separation and sacks afterwards - one step on its own, with a full league check.
+- **Movement step status (2026-11-30): built** (Rob's four answers via the design session). Acceleration, agility and
+  change of direction shape everyone's push running free (rulebook 39); management sends them against the league's
+  mean at his position; the jump cut folds in agility; the tackle miss floor moves with the carrier's juke and the
+  tackling (rulebook 18). League check (`mgmt/tests/test_movement_league.cpp`, 256 games each way): points level, yards
+  a carry 4.37 -> 4.46, sacks 2.32 -> 2.60 a team-game, completion 66.3% -> 65.0% - all inside the NFL ranges.
+  Agility and the jump cut still move a back's yards by under 0.03 at +20 (few tackles turn on them). The fast-mode
+  check fails on passing (yards an attempt 7.35 full / 7.07 fast) with or without this step: it drifted since
+  2026-11-22, a look of its own.
 - **Not built, found in tier 2:** batted balls at the line and kick blocks as contests (jumping reach reads only the
   catch point; kicks block at a flat rate); a tight end's lead (H-back iso, kick-out: tight ends seal, so lead
   block is the fullback's only).

@@ -1,5 +1,6 @@
 // The front (front.h): a worker thread owns the GameSession; callers queue commands and read snapshots.
 #include "footballmgmt/front.h"
+#include "footballmgmt/booth_feed.h"
 
 #include <algorithm>
 #include <atomic>
@@ -47,9 +48,10 @@ struct Front::Impl {
     }
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
-    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title)
+    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {})
     {
         auto fm = std::make_shared<FrontMatch>();
+        fm->booth = std::move(booth);
         fm->setup = sm.setup;
         fm->you = sm.request.home == me ? 0 : 1;
         fm->home = sm.setup.teams[0].name;
@@ -263,7 +265,14 @@ void Front::play_game()
         const std::string me = s.team(), title = p_->matchup(ng);
         SimEngine& e = s.engine();
         e.mine = [me](const GameRequest& r) { return r.home == me || r.away == me; };
-        e.human = [this, me, title](const SimMatch& m) { return p_->hand_over(m, me, title); };
+        e.human = [this, me, title, &s](const SimMatch& m) {
+            // The booth's snapshot (#110), taken here on the worker that owns the World; what it says comes back after.
+            auto said = std::make_shared<std::vector<std::string>>();
+            fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth));
+            apply_booth_said(s.w(), *said);
+            return box;
+        };
         struct Unhook {
             SimEngine& e;
             ~Unhook()

@@ -1,6 +1,7 @@
 #include "FootballPassPlayDirector.h"
 
 #include "Camera/CameraActor.h"
+#include "FootballAnimInstance.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -70,7 +71,10 @@ void AFootballPassPlayDirector::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballPlay="), PlayIndex);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballRun="), RunIndex);
 	bEleven = FParse::Param(FCommandLine::Get(), TEXT("FootballEleven"));
+	bUnderCenter = FParse::Param(FCommandLine::Get(), TEXT("FootballUnderCenter"));
+	FParse::Value(FCommandLine::Get(), TEXT("FootballQbCam="), QbCam);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowTo="), ScriptThrowTo);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowAt="), ScriptThrowAt);
 	bScriptTouch = FParse::Param(FCommandLine::Get(), TEXT("FootballTouch"));
@@ -131,16 +135,21 @@ void AFootballPassPlayDirector::NewPlay()
 	S.play = PlayIndex % Book;
 	S.coverage = static_cast<fsim::Coverage>((PlayIndex / Book + PlayIndex) % fsim::kCoverageCount);
 	S.seed = uint64(Seed) * 7919ull + uint64(PlayIndex);
-	S.full_line = bEleven;
+	S.full_line = bEleven || RunIndex >= 0;
+	if (RunIndex >= 0) S.run = RunIndex % int32(fsim::run_book().size());
+	S.under_center = bUnderCenter;
 	Play = MakeUnique<fsim::PassPlay>(S);
 	NumBodies = int32(Play->world().bodies().size());
 	for (int32 i = 0; i < MaxBodies; ++i) Visuals[i]->SetActorHiddenInGame(i >= NumBodies);
 	Curr = Capture();
 	Prev = Curr;
+	LookAhead.Reset();
+	LookAhead.RecordTick(Play->world(), NumBodies);
 	Accumulator = 0.0;
 	OverTime = 0.f;
 	bScriptThrown = false;
 	BallTrail.Reset();
+	QbAnim.Reset();
 }
 
 AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
@@ -153,18 +162,21 @@ AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
 		FFootballBodyPose& P = S.Body[i];
 		P.Location = ToUE(B.pos);
 		P.Yaw = YawOf(B.facing);
-		P.Velocity = ToUE(B.vel);
+		P.Velocity = ToUE(B.is_down() ? B.fall_vel : B.vel); // down: the way he fell (the hit's momentum)
 		P.Drive = ToUE(B.drive_force);
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
-		// The tackled carrier falls forward (the sim's fall: the ball goes down ahead of his hips):
-		// his ragdoll starts with a downfield push sized to it.
-		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > 0)
+		// The tackled carrier falling forward past the ball's carry (the sim's fall: the ball goes down ahead of his
+		// hips): at least a downfield push sized to it, keeping the hit's sideways momentum. Stopped or driven back
+		// (the fall only the 0.3 m carry, or none), he goes the way the hit took him.
+		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > fsim::Scalar(0.31))
 		{
-			P.Velocity = ToUE(fsim::Vec2{fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward(), 0});
+			const fsim::Vec2 V = B.fall_vel;
+			P.Velocity = ToUE(fsim::Vec2{std::max<fsim::Scalar>(V.x, fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward()), V.y});
 		}
 	}
+	FootballMoveCue::FillContact(W, Play->contact() ? Play->contact()->carrier() : Play->carrier(), Play->over() && Play->report().slid, S.Body, NumBodies); // animation step 3
 	const fsim::Ball& Ball = Play->ball();
 	S.Ball = ToUE3(Ball.pos);
 	S.BallVelocity = ToUE3(Ball.vel);
@@ -187,10 +199,13 @@ void AFootballPassPlayDirector::StepSim(APlayerController* PC)
 		}
 		const fsim::Input In = fsim::Input::from_stick({}, Buttons);
 		Play->step(&In);
+		HeldInput = In;
+		bHeldHuman = true;
 	}
 	else if (bWatchAI || !PC)
 	{
 		Play->step(nullptr);
+		bHeldHuman = false;
 	}
 	else
 	{
@@ -220,7 +235,10 @@ void AFootballPassPlayDirector::StepSim(APlayerController* PC)
 		if (fsim::length(Stick) < 0.15) Stick = {};
 		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
 		Play->step(&In);
+		HeldInput = In;
+		bHeldHuman = true;
 	}
+	LookAhead.RecordTick(Play->world(), NumBodies);
 	Prev = Curr;
 	Curr = Capture();
 }
@@ -267,11 +285,31 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 	}
 
 	const float Alpha = Play->over() ? 1.f : float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0));
+	// Animation step 2: the look-ahead (a copy of the play run 0.6 s ahead; nothing goes back into the sim).
+	const bool bPaths = UFootballAnimInstance::MatchingAvailable();
+	if (bPaths && !Play->over())
+	{
+		const double T0 = FPlatformTime::Seconds();
+		LookAhead.Predict(*Play, bHeldHuman ? &HeldInput : nullptr, NumBodies);
+		LookAheadMs += (FPlatformTime::Seconds() - T0) * 1000.0;
+		if (++LookAheadFrames == 300)
+		{
+			UE_LOG(LogTemp, Log, TEXT("Football look-ahead: %.2f ms a frame (300 frames); %s"), LookAheadMs / 300.0, *UFootballAnimInstance::TakeStats());
+			LookAheadMs = 0.0;
+			LookAheadFrames = 0;
+		}
+	}
 	for (int32 i = 0; i < NumBodies; ++i)
 	{
-		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
+		const FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
+		Visuals[i]->ApplyPose(P, DeltaSeconds);
+		FTransformTrajectory Path;
+		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);
+		Visuals[i]->SetPath(Path, bPath);
 	}
 	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
+	FootballMoveCue::Shoves(Play->world(), Visuals, NumBodies, Play->contact(), bPaths && !Play->over() ? &LookAhead.Down() : nullptr); // animation step 3: who knocked a man down
+	if (!Play->over() && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds); // the QB's drop and throw
 	// Hands on: tacklers wrapped around the carrier (and blockers on rushers) reach for the chest.
 	for (const fsim::Link& L : Play->world().links())
 	{
@@ -296,15 +334,18 @@ void AFootballPassPlayDirector::UpdateBall(float Alpha)
 	{
 		// In the carrier's hand, pointing the way he runs.
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
-		BallMesh->SetWorldLocationAndRotation(V->GetHandLocation() + V->GetActorForwardVector() * 8.f, V->GetActorRotation());
+		const FVector At = V->GetHandLocation() + V->GetActorForwardVector() * 8.f;
+		BallHandOff.Held(At);
+		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
 	}
 	else
 	{
-		// In flight (or where it fell): nose along the flight path.
+		// In flight (or where it fell): nose along the flight path (out of the drawn hand: BallHandOff).
 		const FVector Pos = FMath::Lerp(Prev.Ball, Curr.Ball, Alpha);
 		const FVector Vel = Curr.BallVelocity;
-		const FRotator Rot = Curr.BallState == fsim::BallState::InFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
-		BallMesh->SetWorldLocationAndRotation(Pos + FVector(0, 0, 9.f), Rot);
+		const bool bFlight = Curr.BallState == fsim::BallState::InFlight;
+		const FRotator Rot = bFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
+		BallMesh->SetWorldLocationAndRotation(BallHandOff.Free(Pos + FVector(0, 0, 9.f), bFlight, GetWorld()->GetDeltaSeconds()), Rot);
 	}
 
 	// Trace the flight so the arc stays on screen (throw demos only).
@@ -347,6 +388,18 @@ void AFootballPassPlayDirector::UpdateLabels()
 // Behind the QB, high enough to see the whole field; once the ball is out, drift with it.
 void AFootballPassPlayDirector::UpdateCamera(float DeltaSeconds)
 {
+	if (QbCam > 0 && Play)
+	{
+		// Close on the QB: from his right (1) or from behind him (2), following him.
+		const FVector Q = Curr.Body[int32(Play->qb())].Location;
+		CameraFocus = FMath::VInterpTo(CameraFocus.IsZero() ? Q : CameraFocus, Q, DeltaSeconds, 4.f);
+		// A long lens from a little above (over the linemen's heads at the snap).
+		const FVector LookAt = CameraFocus + FVector(QbCam == 1 ? 0.f : 300.f, 0.f, 90.f);
+		const FVector Loc = CameraFocus + (QbCam == 1 ? FVector(0.f, 2200.f, 650.f) : FVector(-2000.f, 0.f, 700.f));
+		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		Camera->GetCameraComponent()->SetFieldOfView(16.f);
+		return;
+	}
 	if (bSideCam)
 	{
 		// From the far sideline, square to the throw, to show the arc's height.
@@ -371,8 +424,8 @@ void AFootballPassPlayDirector::ShowHud() const
 	if (!GEngine) return;
 	const fsim::PassReport& R = Play->report();
 	GEngine->AddOnScreenDebugMessage(11, 0.f, FColor(250, 199, 117),
-		FString::Printf(TEXT("%s   play %d: %s vs %s   %d/%d, %.0f yds   %s"), bEleven ? TEXT("11-ON-11") : TEXT("7-ON-7"), PlayIndex + 1,
-			ANSI_TO_TCHAR(Play->pass_concept().name), ANSI_TO_TCHAR(fsim::to_string(Play->setup().coverage)), Completions, Attempts,
+		FString::Printf(TEXT("%s   play %d: %s vs %s   %d/%d, %.0f yds   %s"), Play->setup().full_line ? TEXT("11-ON-11") : TEXT("7-ON-7"), PlayIndex + 1,
+			Play->setup().run >= 0 ? ANSI_TO_TCHAR(fsim::run_book()[std::size_t(Play->setup().run)].name) : ANSI_TO_TCHAR(Play->pass_concept().name), ANSI_TO_TCHAR(fsim::to_string(Play->setup().coverage)), Completions, Attempts,
 			TotalYards, bWatchAI ? TEXT("[watching AI - Start/T to play]") : TEXT("[you're the QB - Start/T to watch]")));
 	GEngine->AddOnScreenDebugMessage(12, 0.f, FColor::White,
 		TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)   With the ball: R-stick L/R juke, up truck   A stiff-arm  B spin  X dive   Back: restart"));
@@ -404,6 +457,7 @@ void AFootballPassPlayDirector::ShowHud() const
 		if (R.touchdown) { Big = TEXT("TOUCHDOWN!"); C = FColor(93, 202, 165); }
 		else if (R.fumbled) { Big = R.defense_recovered ? TEXT("FUMBLE - DEFENSE BALL") : TEXT("FUMBLE - OFFENSE RECOVERS"); C = FColor(226, 75, 74); }
 		else if (R.outcome == fsim::PassOutcome::Complete) { Big = FString::Printf(TEXT("COMPLETE  %+.0f YARDS"), float(R.yards)); C = FColor(93, 202, 165); }
+		else if (R.outcome == fsim::PassOutcome::Run) { Big = FString::Printf(TEXT("RUN  %+.0f YARDS"), float(R.yards)); C = FColor(93, 202, 165); }
 		else if (R.outcome == fsim::PassOutcome::Interception) { Big = TEXT("INTERCEPTED"); C = FColor(226, 75, 74); }
 		else if (R.outcome == fsim::PassOutcome::Sack) { Big = FString::Printf(TEXT("SACK  %+.0f YARDS"), float(R.yards)); C = FColor(226, 75, 74); }
 		else if (R.dropped) { Big = TEXT("DROPPED"); C = FColor(239, 159, 39); }

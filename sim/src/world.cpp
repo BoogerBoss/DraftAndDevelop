@@ -141,8 +141,25 @@ void World::knock_down(BodyId id)
     release_links_of_fallen();
 }
 
+// Falling with the hit (rulebook 18): his momentum at `own_vel` and that of everyone still holding him (the links go
+// after a fall), over their weight.
+Vec2 World::fall_momentum(const Body& b, Vec2 own_vel) const
+{
+    Vec2 p = own_vel * b.params.mass;
+    Scalar m = b.params.mass;
+    for (const Link& l : links_) {
+        if (l.a != b.id && l.b != b.id) continue;
+        const Body& o = bodies_[l.a == b.id ? l.b : l.a];
+        if (o.is_down()) continue;
+        p += o.vel * o.params.mass;
+        m += o.params.mass;
+    }
+    return p * (Scalar(1) / m);
+}
+
 void World::fall(Body& b)
 {
+    b.fall_vel = fall_momentum(b, b.vel);
     b.posture = Posture::Fallen;
     b.stability = 0;
     b.fallen_ticks = 0;
@@ -216,6 +233,32 @@ void World::apply_link_forces()
     }
 }
 
+// Agility owns the sideways push up to kAgileUpTo of his sprint speed (a jump cut in the hole, a juke), change of
+// direction from kCodFrom (a cut at full speed), blended between.
+constexpr Scalar kAgileUpTo = Scalar(0.4), kCodFrom = Scalar(0.85);
+
+// The legs' push toward `wanted`, at most `most`. Running free (no hands on him) the movement ratings shape the
+// limit (rulebook 33): the push the way he's going (getting to speed) x accel_scale; sideways or braking x the
+// cut scale - agility at low speed blending into change of direction (kAgileUpTo, kCodFrom). An ellipse
+// round his line of running; never more than his cleats hold. All three at 1: the plain limit, as before.
+Vec2 World::free_running_force(const Body& b, Vec2 wanted, Scalar most, Vec2 ext) const
+{
+    const BodyParams& p = b.params;
+    if ((p.accel_scale == 1 && p.agility_scale == 1 && p.cod_scale == 1) || length_sq(ext) > 0) return clamp_length(wanted, most);
+    const Scalar speed = length(b.vel);
+    const Vec2 fwd = speed > Scalar(0.5) ? b.vel / speed : b.facing; // (standing: off his stance - a side step is agility)
+    const Scalar t = clamp((speed - kAgileUpTo * p.sprint_speed) / ((kCodFrom - kAgileUpTo) * p.sprint_speed), Scalar(0), Scalar(1));
+    const Scalar cut = p.agility_scale + (p.cod_scale - p.agility_scale) * t;
+    const Scalar along = dot(wanted, fwd);
+    const Vec2 side = wanted - fwd * along;
+    const Scalar s_along = along >= 0 ? p.accel_scale : cut;
+    // Squash into the unit circle, clamp, stretch back.
+    const Vec2 n = clamp_length(fwd * (along / s_along) + side / cut, most);
+    const Scalar n_along = dot(n, fwd);
+    const Vec2 f = fwd * (n_along * s_along) + (n - fwd * n_along) * cut;
+    return clamp_length(f, max(most, max_ground_force(p) * b.traction_scale));
+}
+
 // The stick sets a target velocity. The legs push to reach it, also bracing against the hands
 // on them, but only as hard as strength x leverage and traction allow.
 void World::drive_and_move()
@@ -241,7 +284,7 @@ void World::drive_and_move()
             // (Still no more than his cleats can hold: traction caps it as it caps the push.)
             if (losing > 0) most = min(most * (1 + b.anchor * min(Scalar(1), losing / kAnchorSpeed)), max_ground_force(b.params) * b.traction_scale * b.anchor_grip);
         }
-        b.drive_force = clamp_length(wanted, most);
+        b.drive_force = free_running_force(b, wanted, most, ext);
         b.vel += (b.drive_force + ext) * (phys_dt_ / b.params.mass);
         b.pos += b.vel * phys_dt_;
     }
@@ -338,7 +381,9 @@ void World::update_balance_and_posture()
             continue;
         }
 
+        const Vec2 v_before = b.vel;
         const BalanceChange c = update_balance(b, b.external_force, phys_dt_);
+        if (c.fell) b.fall_vel = fall_momentum(b, v_before);
         if (c.stumbled) events_.push_back({EventType::Stumbled, tick_, b.id});
         if (c.recovered) events_.push_back({EventType::Recovered, tick_, b.id});
         if (c.fell) events_.push_back({EventType::Fell, tick_, b.id});
@@ -372,6 +417,11 @@ std::uint64_t World::state_hash() const
         for (Scalar v : {p.mass, p.radius, p.max_speed, p.sprint_speed, p.max_drive_force, p.traction,
                          p.pad_level, p.base_width, p.turn_rate, p.get_up_time}) {
             h.add(v);
+        }
+        if (p.accel_scale != 1 || p.agility_scale != 1 || p.cod_scale != 1) { // (only when set: older hashes stand)
+            h.add(p.accel_scale);
+            h.add(p.agility_scale);
+            h.add(p.cod_scale);
         }
         h.add(b.pos);
         h.add(b.vel);

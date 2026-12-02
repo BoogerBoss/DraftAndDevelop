@@ -116,6 +116,7 @@ void AFootballFrontDirector::StartMatch(std::shared_ptr<const fmgmt::FrontMatch>
 	D->Manage(M->setup, M->you, UTF8_TO_TCHAR(M->home.c_str()), UTF8_TO_TCHAR(M->away.c_str()), [Self]() {
 		if (Self.IsValid()) Self->EndMatch(true);
 	});
+	D->ManageBooth(M->booth); // the commentary booth's names and backgrounds (#110)
 	if (AutoStops >= 0) D->bWatchAI = true; // the check: the AI plays your side too
 	D->FinishSpawning(At);
 	Match = D;

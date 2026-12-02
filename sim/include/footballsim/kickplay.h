@@ -7,7 +7,9 @@
 
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
+#include "footballsim/events.h"
 #include "footballsim/hash.h"
+#include "footballsim/owned.h"
 #include "footballsim/passplay.h"
 #include "footballsim/world.h"
 
@@ -92,10 +94,13 @@ struct KickReport {
 class KickPlay {
 public:
     explicit KickPlay(const KickSetup& setup);
+    std::unique_ptr<KickPlay> clone() const; // a copy as it stands (the presentation's look-ahead; PassPlay::clone)
     void step();
     KickReport run();
     bool over() const { return over_; }
     const KickReport& report() const { return report_; }
+    // The play's moments so far, in order (#110 layer A; events.h). Empty in fast mode.
+    const std::vector<PlayEvent>& events() const { return events_; }
     const World& world() const { return w_; }
     const Ball& ball() const { return ball_; }
     BodyId returner() const { return returner_; }
@@ -108,6 +113,8 @@ public:
     std::uint64_t hash() const;
 
 private:
+    void advance(); // one step of the play (step() = advance + log_events)
+    void log_events();
     void kick();
     void finish(KickResult r, Scalar spot);
     void returner_ai(std::vector<BodyInput>& frame);
@@ -131,13 +138,17 @@ private:
     std::array<int, 10> freed_at_{};    // the tick his last block came off
     std::array<LinkId, 10> hands_{kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink}; // a coverer's blocker's hands on him
     std::array<Scalar, 10> lane_{};     // each coverer's lane (m across, relative to the ball)
-    std::unique_ptr<ContactSystem> contact_;
+    Owned<ContactSystem> contact_;
     Vec3 land_;                          // where the kick comes down
     Scalar kick_time_ = 0;               // when the ball is kicked (punt: after the snap and get-off)
     bool aimed_away_ = false; // a punt aimed at the sideline away from a dangerous returner
     Scalar misjudge_ = 0;     // the returner's misjudging of the coverage on this punt, s (#89 T3-31)
     bool kicked_ = false, released_ = false, landed_ = false, fielded_ = false, fair_catch_ = false, let_go_ = false;
     bool over_ = false;
+    // #110 play events and what log_events has already seen.
+    std::vector<PlayEvent> events_;
+    bool seen_kick_ = false, seen_fielded_ = false, seen_over_ = false;
+    ContactWatch seen_contact_;
 };
 
 // A field goal or extra point, kicked live: the ball's flight from the hold (7 yd behind the line)

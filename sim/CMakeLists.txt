@@ -20,9 +20,12 @@ add_library(footballsim
     src/protect.cpp
     src/pressure.cpp
     src/pocket.cpp
+    src/userdef.cpp
     src/tackledrill.cpp
     src/kickplay.cpp
     src/energy.cpp
+    src/injury.cpp
+    src/momentum.cpp
     src/physics.cpp
     src/world.cpp
 )
@@ -54,6 +57,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_rng.cpp
         tests/test_input.cpp
         tests/test_world.cpp
+        tests/test_userdef.cpp
         tests/test_contacts.cpp
         tests/test_links.cpp
         tests/test_balance.cpp
@@ -74,7 +78,15 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_variants.cpp
         tests/test_qb_realism.cpp
         tests/test_ratings_wiring.cpp
+        tests/test_movement_ratings.cpp
+        tests/test_player_intelligence.cpp
+        tests/test_coverage_actions.cpp
+        tests/test_injuries.cpp
+        tests/test_momentum.cpp
         tests/test_player_stats.cpp
+        tests/test_play_record.cpp
+        tests/test_events.cpp
+        tests/test_clone.cpp
         tests/test_tendencies.cpp
     tests/test_special_teams.cpp
         tests/test_fall.cpp

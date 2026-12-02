@@ -73,6 +73,7 @@ TEST_CASE("in games the rotation hits the planned shares; QBs and linemen play e
     for (int g = 0; g < 12; ++g) {
         GameSetup gs;
         gs.seed = 7100 + std::uint64_t(g) * 13;
+        gs.rules.injuries.on = false; // (the rotation alone: an injured man leaves, #93)
         Game game(gs);
         game.play_all();
         for (int t = 0; t < 2; ++t) {
@@ -110,6 +111,7 @@ TEST_CASE("the swing lineman: in only for a spent lineman (under 50), who sits u
             GameSetup gs;
             gs.seed = 7300 + std::uint64_t(g);
             gs.rules.energy.ol_out_at = out_at;
+            gs.rules.injuries.on = false; // (the rotation alone, #93)
             for (Team& t : gs.teams) {
                 t.line[0].stamina = 1;
                 t.fatigue[std::size_t(kPersonLine)] = 1;

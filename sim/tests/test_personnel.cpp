@@ -189,9 +189,12 @@ TEST_CASE("play-action: the QB and the back carry out the fake, and the box bite
         // The fake: the QB has met the back, the back is heading into the line.
         CHECK(length(p.world().body(p.qb()).pos - p.world().body(p.receiver(4)).pos) < yards(2));
         CHECK(p.world().body(p.receiver(4)).pos.x > -yards(4.5));
-        while (p.world().time() < Scalar(0.85)) p.step();
+        // The bite, under centre (#98: the full bite - from the gun it's a quarter), against the same dropback.
+        s.under_center = true;
+        PassPlay u(s);
+        while (u.world().time() < Scalar(0.85)) u.step();
         for (int d = 0; d < 7; ++d)
-            if (p.job(d) == Job::Hook) hook_pa += p.world().body(p.defender(d)).pos.x;
+            if (u.job(d) == Job::Hook) hook_pa += u.world().body(u.defender(d)).pos.x;
         s.play = 3; // dagger: a straight dropback
         PassPlay q(s);
         while (q.world().time() < Scalar(0.85)) q.step();

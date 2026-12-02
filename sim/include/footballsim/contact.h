@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -28,9 +30,16 @@ struct CarrierRatings {
     // #89 T3-32: the five jukes apart (the card's; elusiveness is their average). A move reads its own: the spin the
     // spin; a juke the one its situation calls for (ContactSystem::juke_rating). -1 = not supplied: elusiveness.
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
+    // #89 13-15: agility (rulebook 39; sent against his position's mean, 75 = average). The jump cut is the cut in the
+    // hole, its home: once agility is sent the jump cut moves half his agility's way. -1 = not supplied: the jump cut.
+    int agility = -1;
     int spin_r() const { return spin < 0 ? elusiveness : spin; }
     int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
-    int jump_cut_r() const { return jump_cut < 0 ? elusiveness : jump_cut; }
+    int jump_cut_r() const
+    {
+        const int j = jump_cut < 0 ? elusiveness : jump_cut;
+        return agility < 0 ? j : std::clamp(j + (agility - 75) / 2, 0, 100);
+    }
     int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
     int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }
 };
@@ -50,6 +59,11 @@ enum class CarrierMove : std::uint8_t { None, Juke, Spin, StiffArm, Truck, Dive 
 const char* to_string(CarrierMove m);
 
 enum class ContactKind : std::uint8_t { Miss, ArmTackle, Wrap };
+
+// The juke a situation calls for (#89 T3-32, ContactSystem::juke_rating): over a tackler going low the hurdle, one
+// from the side or behind the stop-and-go, in front the jump cut (slow) or the dead leg (at speed). Read only by the
+// presentation (animation step 3: the hurdle is shown as a jump); the sim reads the rating it picks.
+enum class JukeKind : std::uint8_t { DeadLeg, JumpCut, Hurdle, StopGo };
 
 struct ContactStats {
     BodyId first_tackler = kNoBody; // who made the first attempt
@@ -71,6 +85,7 @@ struct ContactStats {
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
     Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt
     Scalar down_x = 0;
+    Scalar driven_back = 0;        // m: how far behind his forward progress he went down (the spot gives it back)
     Scalar fall = 0;               // m: how far the ball goes forward past his hips as he goes down
     bool reached = false;          // he stretched the ball out for the line to gain or the goal line
     int pile = 0;                  // tacklers holding him when he went down (2+ with one in front: a gang tackle)
@@ -87,6 +102,7 @@ struct ContactStats {
 // hit: an extra shove that can knock him straight down, and sometimes the ball out.
 class ContactSystem {
 public:
+    void rebind(World& w) { w_ = &w; } // a copied play's own World (PassPlay::clone, KickPlay::clone)
     ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
                   const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks = 0);
 
@@ -100,6 +116,8 @@ public:
     void after_step();
 
     bool down() const { return down_; }
+    // On the ground but not down: he went down untouched (a dive, a stumble) and nobody has touched him yet.
+    bool grounded() const { return grounded_; }
     bool over() const { return down_ || stats_.fumbled; }
     // A tackler locked up with a blocker. He can't square up and tackle, but when the carrier
     // comes past within arm's reach he gets one roll to reach out of the block: an arm tackle at
@@ -114,12 +132,20 @@ public:
         for (Tackler& t : tacklers_)
             if (t.id == id && t.cooldown < ticks) t.cooldown = ticks;
     }
+    // User defence (rulebook 38): a human tackler's dive. Within kDiveReach of the carrier he lays
+    // out for him - an attempt like any other, from further out (the lunge costs, plus kDiveMiss);
+    // missed, or out of reach, he's on the ground. True if he got hands on him.
+    bool dive(BodyId id);
+    bool gripping(BodyId id) const;   // he has hands on the carrier
+    bool recovering(BodyId id) const; // gathering himself after a whiff or being shed
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
     // Presentation: how far through his current move he is (0..1 over windup, active and
     // recovery) and its side (+1 his left, -1 his right).
     Scalar move_progress() const;
     int move_side() const { return move_side_; }
+    // The juke under way (move() == Juke): the situation it was picked for at its start. Presentation only.
+    JukeKind juke_kind() const { return juke_kind_; }
     BodyId carrier() const { return carrier_; }
     int wrapped_by() const;
 
@@ -141,19 +167,21 @@ private:
         Scalar hold = 1;           // how well the blocker has him, 0..1
         BodyId blocker = kNoBody;
         bool reach_rolled = false; // already had his chance to reach out on this pass
-        int hit_ticks = 0;
-        Vec2 hit_dir;
+        int hit_ticks = 0; // (unused)
+        Vec2 hit_dir;      // the line he hit on (rulebook 18, "The hit drives the pile"): he drives along it while he holds on
     };
 
     void start_move(CarrierMove m, int side);
     int juke_rating(const Tackler* t) const; // #89 T3-32
+    JukeKind juke_kind_for(const Tackler* t) const;
+    int juke_rating(JukeKind k) const;
     void attempt(Tackler& t, bool from_block = false);
     Vec2 seen_carrier(int lag) const;
     Vec2 forward() const;
     bool move_active() const;
-    Scalar rng01() { return w_.rng().next_unit(); }
+    Scalar rng01() { return w_->rng().next_unit(); }
 
-    World& w_;
+    World* w_; // (a pointer, so a copied play can re-point it: rebind)
     BodyId carrier_;
     CarrierRatings cr_;
     std::vector<Tackler> tacklers_;
@@ -163,10 +191,21 @@ private:
     int move_tick_ = 0;
     int move_side_ = 1;
     int juke_r_ = 75; // the juke under way reads this rating (#89 T3-32)
+    JukeKind juke_kind_ = JukeKind::DeadLeg; // ... picked for this situation (presentation: animation step 3)
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
     int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped
     bool stalled_ = false; // ... and downed for it
+    // The hit drives the pile (rulebook 18): a hard hit takes his legs for a moment - his drive x (1 - the shock), the
+    // shock easing to nothing over kShockTime; and the furthest he got while held is his forward progress.
+    Scalar shock_ = 0;
+    int shock_ticks_ = 0;
+    Scalar progress_x_ = -1e9;
+    // Down by contact (rulebook 7, "Down by contact"): on the ground untouched he isn't down - he's down when a defender
+    // touches him there, or he gets up and plays on.
+    bool grounded_ = false;   // on the ground, not down (nobody touched him)
+    int since_touch_ = 1 << 20; // ticks since a defender last had hold of him
+    BodyId touching(Scalar reach) const; // a defender within `reach` m of him (gap between bodies), else kNoBody
     // The collision (falling forward): the pile's forward momentum and mass since the first grip.
     Scalar pile_p_ = 0, pile_m_ = 0;
     Scalar grip_stop_ = 0; // how well the grips stop his fall (0 = an ankle tackle, 1 = a square wrap)
@@ -185,7 +224,11 @@ private:
     int trail_pos_ = 0;
 
     bool down_ = false;
+    bool diving_ = false; // the attempt under way is a user's dive
     ContactStats stats_;
 };
+
+inline constexpr Scalar kDiveReach = Scalar(2.0); // m beyond touching: a dive's reach (rulebook 38)
+inline constexpr Scalar kDiveMiss = Scalar(0.05); // a dive's extra miss chance, on top of the lunge's
 
 } // namespace fsim

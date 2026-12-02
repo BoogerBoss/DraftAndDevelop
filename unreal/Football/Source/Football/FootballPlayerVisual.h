@@ -5,6 +5,7 @@
 #include "FootballPlayerVisual.generated.h"
 
 class UAnimSequence;
+struct FTransformTrajectory;
 class UPhysicalAnimationComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
@@ -19,6 +20,12 @@ struct FFootballBodyPose
 	float MaxDrive = 1.f;                   // N
 	float Stability = 1.f;                  // 0..1
 	uint8 Posture = 0;                      // fsim::Posture
+	// Animation step 3 (what the contact clips need; read from the sim, nothing goes back):
+	FVector ToOpponent = FVector::ZeroVector; // cm, world: to the nearest opponent on his feet (zero: none)
+	uint8 Role = 0;                           // 0 anyone, 1 the ball carrier, 2 a tackler on him (holding him, or within 1.5 m)
+	float GetUpIn = -1.f;                     // s until the sim stands him up (down only; -1 unknown)
+	bool bSlid = false;                       // the carrier slid (a QB giving himself up; the play is over)
+	bool bHeld = false;                       // the carrier, and a defender has hold of him
 };
 
 // Presentation of one sim body (HANDOFF 5.3). It only shows what the sim decided:
@@ -37,6 +44,9 @@ public:
 	void SetBodyScale(float Scale);
 	FVector GetHandLocation() const;
 	void ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds);
+	// Animation step 2: the body's path for motion matching (world space, -1 s .. +1 s: the actor's location and yaw;
+	// FootballLookAhead). bValid false: no path (pre-snap): step 1's clips play.
+	void SetPath(const FTransformTrajectory& Path, bool bValid);
 	// Hands on the opponent's chest while the sim says the hands are locked.
 	void ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds);
 	// A jolt to the upper body (a punch landing, a move hitting), world-space impulse in N*s.
@@ -44,7 +54,87 @@ public:
 	// The ball carrier's move as a procedural cue (until real animations): Move is fsim::CarrierMove
 	// (1 juke, 2 spin, 3 stiff-arm, 4 truck, 5 dive), Progress 0..1 through it, Side +1 his left,
 	// ToTackler the world direction to the nearest opponent. Call after ApplyPose each frame.
-	void ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds);
+	// JukeKind (fsim::JukeKind: 0 dead leg, 1 jump cut, 2 hurdle, 3 stop and go): a hurdle plays the jump (step 3).
+	void ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds, uint8 JukeKind = 0);
+	// Step 3: he knocked a man down (a pancake, a shove): the two-hand shove at him, upper body. ToVictim world, cm.
+	void PlayShove(const FVector& ToVictim);
+	// Step 3: he went down this frame: the director looks for who put him there. Role: his FFootballBodyPose::Role then.
+	bool TakeJustFell(uint8* OutRole = nullptr)
+	{
+		const bool b = bJustFell;
+		bJustFell = false;
+		if (OutRole) *OutRole = JustFellRole;
+		return b;
+	}
+	// Paired contact: his half of a recorded pair (FFootballContactPair), started on the same frame as the other man's,
+	// from just before the hit. Warp (actor-local cm) and WarpYaw (degrees): how far the mesh slides and turns by the
+	// hit so the pair lines up (the attacker; zero for the victim); presentation only. bGoesDown: he plays to the end and
+	// the ragdoll takes him (else he plays to just past the hit and blends back out). bUpper: from the spine up.
+	// Started at the grip (Rate, Lead, FallAt; animation-review.md "Starting at the grip"): his half from Lead before the
+	// hit at Rate, timed so the clip reaches FallAt as the sim puts the carrier down; the director re-times it each frame.
+	void PlayPair(UAnimSequence* Clip, float ContactTime, float EndTime, bool bGoesDown, const FVector& Warp, float WarpYaw, bool bUpper,
+				  float Rate = 1.2f, float Lead = 0.3f, float FallAt = 0.f, float BlendIn = 0.06f);
+	bool InPair() const { return Act.Kind == EAction::Pair; }
+	// A pair started at the grip, before the sim put him down: its clip time, the fall's, the other man; re-timing
+	// (clip seconds a second), the line-up as the sim turns him, and blending it out (the look-ahead changed its mind).
+	bool InEarlyPair() const { return InPair() && Act.Fall > 0.f; }
+	float PairTime() const { return Act.T; }
+	float PairFall() const { return Act.Fall; }
+	FString ActClipName() const { return Act.Clip ? Act.Clip->GetName() : FString(); } // (review logs)
+	void SetPairPartnerClip(UAnimSequence* Clip) { if (InPair()) Act.Partner = Clip; } // the attacker: travel with the victim's half
+	void PairPartnerDown() { if (InPair()) Act.bPartnerDown = true; } // the attacker: the man he tackled is down
+	// The hit's direction (world, flat) and the recording's (clip-space yaw of the tackler's run in): the clip's push
+	// is turned from the one to the other.
+	void SetPairHit(float ClipYaw, const FVector& Dir) { if (InPair()) { Act.ClipHitYaw = ClipYaw; Act.HitDir = Dir.GetSafeNormal2D(); } }
+	static FVector RootAt(const UAnimSequence* Clip, float T); // a clip's root at T (clip space, cm)
+	int32 PairWith() const { return InPair() ? PairPartner : -1; }
+	void SetPairPartner(int32 Other) { PairPartner = Other; }
+	void RetimePair(float Rate) { if (InPair()) Act.Rate = Rate; }
+	void SetPairWarp(const FVector& Warp, float WarpYaw);
+	void EndPair(float Blend);
+	// The fall came: from here his half plays at the usual pace (the early timing is done).
+	void PairFell(float Rate, float StayUp = 0.3f)
+	{
+		if (!InPair()) return;
+		Act.Rate = Rate;
+		Act.Fall = 0.f;
+		Act.UpTo = Act.T + StayUp;
+	}
+	// The carrier's facing when a grip on him formed (last frame's yaw, before the sim squared him up to the man
+	// holding him); GripYaw: that facing for the man By, else his facing now.
+	void NoteGrip(int32 By, const FVector& ByVelocity)
+	{
+		if (GripBy >= 0) return; // the first grip counts
+		GripBy = By;
+		GripFacing = PrevYaw;
+		GripHitVel = ByVelocity;
+	}
+	// The way the man By was going as he got hold (world cm/s, flat; zero if it wasn't him): the hit's direction.
+	FVector GripVel(int32 By) const { return By == GripBy ? GripHitVel : FVector::ZeroVector; }
+	void ClearGrip() { GripBy = -1; bEarlyPairDropped = false; }
+	// An early pair's line-up (the recording's offset, and the way he faced at the grip), kept to re-line it each frame
+	// as the sim turns and moves the two men; and whether one was dropped on this grip (no second try until it's let go).
+	void SetPairLineUp(const FVector& Offset, float OffsetYaw, float VictimYaw) { LineUpOffset = Offset; LineUpYaw = OffsetYaw; LineUpVictimYaw = VictimYaw; }
+	FVector PairOffset() const { return LineUpOffset; }
+	float PairOffsetYaw() const { return LineUpYaw; }
+	float PairVictimYaw() const { return LineUpVictimYaw; }
+	bool bEarlyPairDropped = false;
+	float GripYaw(int32 By) const { return By == GripBy ? GripFacing : float(GetActorRotation().Yaw); }
+	// The QB's drop and throw (hand keyed, art/qb/make_qb_anims.py; FFootballQbAnim drives them): clip Which (QbClipThrow
+	// the throw, else a drop in QbDrops' order) at Time, sent by the director every frame it should show; a frame without
+	// it, it blends out. bUpper: from the spine up (he's moving). Turn: degrees the drawn body turns from the sim's
+	// facing (the throw squares him to the target; presentation only). A change of clip, or a jump in one, fades from the
+	// pose he's in (no pop); once no clip is sent the turn eases back to his facing.
+	static constexpr int32 QbClipThrow = 6;
+	static constexpr int32 QbClipShuffle = 7;
+	void ShowQb(int32 Which, float Time, bool bUpper, float Turn, float Blend = 0.15f);
+	// No clip, but the drawn body kept turned Turn degrees from his facing this frame (eased to it): he's stood still after
+	// the throw, still squared to where it went, while the sim's facing is still the way he last moved.
+	void HoldQbTurn(float Turn) { QbTurnHold = Turn; bQbTurnHeld = true; }
+	bool InQbClip() const { return Act.Kind == EAction::Qb; }
+	bool IsRagdolled() const { return bRagdoll; }
+	// Free to play a pair half now (not on the ground, not getting up, not already in one).
+	bool CanPair() const;
 
 	USkeletalMeshComponent* GetBodyMesh() const { return Mesh; }
 
@@ -53,9 +143,60 @@ protected:
 
 private:
 	void EnableUpperBodyPhysics();
-	void StartRagdoll(const FVector& Push);
+	// Push: the chest's shove (m/s, the way he's toppling); Carry: the whole body's speed as it goes limp (cm/s).
+	void StartRagdoll(const FVector& Push, const FVector& Carry = FVector::ZeroVector);
+	// Carried through the hit (rulebook 18): from the grab his drawn speed only comes down at a tackle's rate, so his run
+	// carries into the hit and the fall (the drawn body ahead of the sim's by the difference); handed to the ragdoll,
+	// eased back once he's up and free. SimVel: how fast the sim moved him this frame.
+	void TickCarry(const FFootballBodyPose& Pose, const FVector& SimVel, float Dt);
+	void ClearCarry();
+	void TickDisc(bool bTeleported, float Dt);
+public:
+	// The man in a pair with Leader rides Leader's carry (his half stays on him); null: his own.
+	float CarrySpeed() const { return float(CarryVel.Size()); } // cm/s, his drawn speed through a hit (TickCarry)
+	void SetSlideLeader(AFootballPlayerVisual* Leader) { SlideLeader = Leader; }
+private:
 	void EndRagdoll();
 	void PlayLocomotion(const FFootballBodyPose& Pose);
+	// Step 3's actions (docs/handoffs/animation-review.md): a clip over the locomotion on a timeline kept here.
+	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair, Qb };
+	struct FAction
+	{
+		EAction Kind = EAction::None;
+		TObjectPtr<UAnimSequence> Clip = nullptr;
+		float T = 0.f, End = 0.f, Rate = 1.f, Blend = 0.15f, RootZ = 0.f;
+		bool bUpper = false;
+		bool bFed = false;            // the hurdle: ShowMove kept it going this frame (the QB's clips: ShowQb)
+		FVector Push = FVector::ZeroVector; // a fall: the ragdoll's push when the clip runs out
+		// A get-up: the mesh placed on the ragdoll's spot and heading, eased back under the body as he rises.
+		FVector MeshFrom = FVector::ZeroVector;
+		float YawFrom = -90.f, Start = 0.f;
+		// A pair: the hit's time in the clip, the warp (in by the hit; back out after it unless he goes down).
+		float Contact = 0.f;
+		FVector Warp = FVector::ZeroVector;
+		float WarpYaw = 0.f;
+		bool bGoesDown = true;
+		float OutFrom = -1.f; // the warp eases out from here (-1: from the hit)
+		float Fall = 0.f;     // started at the grip: the clip time the sim's knock-down should land on (0: started at it)
+		float UpTo = 0.f;     // the sim still has him up past this clip time: his half blends out (the hit's past, or the fall)
+		TObjectPtr<UAnimSequence> Partner = nullptr; // the tackler's half: the man he hit's clip (they travel as one through contact)
+		bool bPartnerDown = false; // the tackler's half: the man he brought down is down (the play's over under him): he stays down too
+		bool bPushBanked = false;
+		float ClipHitYaw = 0.f;               // the recording's hit direction (clip-space yaw)
+		FVector HitDir = FVector::ZeroVector; // the game's (world); zero: the push as recorded, turned with the mesh // the clip's push handed to the carry (he's blending out on his feet): no longer on the mesh
+	};
+	void TickPair(float DeltaSeconds, bool bDown); // false: ran out
+	FVector ClipRoot(float T) const; // the clip's root at T (clip space, cm)
+	FVector PairPush(float Turn) const; // the clip's root travel since the hit (LeanPivot frame, flat), the mesh turned Turn
+	FVector PairPushVelocity() const;   // ... how fast it's going now (world cm/s, flat)
+	void BankPairPush(); // the push so far into the carry's slide (world), off the mesh: blending out, he stays where it put him
+	void StartAction(EAction Kind, UAnimSequence* Clip, float From, float To, float Rate, float Blend, bool bUpper = false, float RootZ = 0.f);
+	bool TickAction(float DeltaSeconds); // advances and sends it; false when it ran out
+	void StopAction(float Blend);
+	void BeginFall(const FFootballBodyPose& Pose);
+	void BeginGetUp(const FFootballBodyPose& Pose);
+	UAnimSequence* ByDirection(const TObjectPtr<UAnimSequence> (&Clips)[4], const FVector& ToOpponent) const; // F, B, L, R
+	void TickGetUp(float DeltaSeconds, bool bHold);
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> LeanPivot;
@@ -72,6 +213,46 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> JogBwd;
 	UPROPERTY() TObjectPtr<UAnimSequence> JogLeft;
 	UPROPERTY() TObjectPtr<UAnimSequence> JogRight;
+
+	// Step 3's clips (Content/Animation/Contact, from the Game Animation Sample, retargeted): by where the other man is,
+	// F (in front) B (behind) L (his left) R (his right).
+	UPROPERTY() TObjectPtr<UAnimSequence> TackledBy[4];  // the carrier hit and going down
+	UPROPERTY() TObjectPtr<UAnimSequence> ShovedBy[4];   // anyone else knocked down
+	UPROPERTY() TObjectPtr<UAnimSequence> TackleDive;    // the tackler going down with him
+	UPROPERTY() TObjectPtr<UAnimSequence> ShoveAt;       // the two-hand shove
+	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceDown;
+	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceUp;
+	UPROPERTY() TObjectPtr<UAnimSequence> HurdleClip[2]; // off the left foot, the right
+	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
+	// The QB's clips (Content/Animation/QB): the drops in QbDrops' order, the throw, the set's shuffle.
+	UPROPERTY() TObjectPtr<UAnimSequence> QbClips[QbClipShuffle + 1];
+	float QbTurn = 0.f, QbTurnHold = 0.f, QbTurnFix = 0.f; // degrees the drawn body is turned from his facing now; held
+	                                                        // (HoldQbTurn); still to ease out (ShowQb)
+	bool bQbTurnHeld = false;
+	void FadeFromPoseNow(float Seconds);  // the anim instance fades from the pose drawn now (bone space)
+	FAction Act;
+	bool bJustFell = false;
+	uint8 JustFellRole = 0;
+	int32 GripBy = -1;
+	int32 PairPartner = -1;
+	FVector LineUpOffset = FVector::ZeroVector;
+	float LineUpYaw = 0.f, LineUpVictimYaw = 0.f;
+	float GripFacing = 0.f, PrevYaw = 0.f;
+	FVector GripHitVel = FVector::ZeroVector;
+	float BallTuck = 0.f; // 0 the ball in his hand, 1 tucked at his chest (the hurdle)
+	bool bWasDown = false;
+	FVector CarryVel = FVector::ZeroVector;   // cm/s, flat: the drawn body's speed
+	FVector CarrySlide = FVector::ZeroVector; // cm, world: the drawn body ahead of the sim's
+	TWeakObjectPtr<AFootballPlayerVisual> SlideLeader;
+	FVector DiscOffset = FVector::ZeroVector; // the team disc from the actor (world, flat): under the drawn body
+	bool bCarrying = false; // this frame his run is carrying him on (held, in a contact clip, going down)
+	float RagdollTime = 0.f;
+	bool bDrawnDown = false;      // limp on the ground though the sim has him up: a tackler who went down with his man
+	bool bRagdollDamped = false;  // the slide along the turf damped (TickRagdollDamping)
+	TArray<float> SavedDamping;   // the bodies' own linear damping, put back when he's up
+	void TickRagdollDamping();
+	void RestoreDamping();
+	FVector LastLocation = FVector::ZeroVector;
 
 	UAnimSequence* CurrentAnim = nullptr;
 	FQuat LeanQuat = FQuat::Identity;

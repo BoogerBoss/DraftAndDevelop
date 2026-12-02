@@ -14,6 +14,8 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -49,6 +51,7 @@ struct SimBoxScore {
     std::array<fsim::TeamStats, 2> stats{};
     std::array<std::vector<SimPlayerLine>, 2> players;
     std::vector<std::string> keyPlays; // scoring plays and turnovers, in order ("Q2 7:14 ...")
+    std::vector<GameInjuryReport> injuries; // #93: the game's injuries, on the plays they happened
     std::uint64_t seed = 0, hash = 0;
 };
 
@@ -81,6 +84,29 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast);
 // The box score of a finished match (the score, a tie the request can't keep settled, players' lines).
 SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const SimGameTracker& tracker);
 
+// The day's finished games as they finish (#110 group 4, scores from elsewhere): the pool's games end while you are still
+// playing yours, and the booth reads them at the quarter breaks. Thread-safe.
+struct Scoreboard {
+    struct Final {
+        std::string gameId, home, away;
+        int homeScore = 0, awayScore = 0;
+    };
+    std::vector<Final> finals() const
+    {
+        std::lock_guard<std::mutex> lock(m);
+        return list;
+    }
+    void add(Final f)
+    {
+        std::lock_guard<std::mutex> lock(m);
+        list.push_back(std::move(f));
+    }
+
+private:
+    mutable std::mutex m;
+    std::vector<Final> list;
+};
+
 class SimEngine {
 public:
     bool fast = true; // fast mode (sim-integration-notes 3.8) for every game nobody watches - all of them here
@@ -95,6 +121,8 @@ public:
     // it returns as that game's. human must return a finished game's box (finish_sim_match).
     std::function<bool(const GameRequest&)> mine;
     std::function<SimBoxScore(const SimMatch&)> human;
+    // The games of the current play() call as they finish (a new board each call; read it from `human`).
+    std::shared_ptr<Scoreboard> board;
 
     // Plays the requests (in parallel), keeps their box scores and returns the scores in request order.
     std::vector<ScoreLine> play(World& w, const std::vector<GameRequest>& games);

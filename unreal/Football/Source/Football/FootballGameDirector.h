@@ -2,7 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "FootballCoast.h"
+#include "FootballLookAhead.h"
+#include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
+#include "footballcall/booth.h"
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
@@ -22,21 +26,32 @@ class UTextRenderComponent;
 // same play: the sim is deterministic), a field goal as the ball's flight from the hold. All AI;
 // hold Y (F) to fast-forward, A (Space) to skip.
 //
-// You play offense: before each snap pick the play (the AI's call is the default) and where the QB
-// starts his eyes, then snap it; you're the QB, then the ball carrier. Until defence control
-// exists you call and play every offensive snap, for both teams; the defences are AI.
-// -FootballHomeOnly: you only play the Home team's (blue) offense and watch the Away drives.
+// You play the Home team (blue), both ways (rulebook 38). On offense: before each snap pick the play
+// (the AI's call is the default) and where the QB starts his eyes, then snap it; you're the QB, then
+// the ball carrier. On defence the AI coordinator makes the call (shown); you pick the defender you
+// play and say when you're ready, the AI offense snaps it, and you play him.
+// -FootballOffenseOnly: the old way - you call and play every offensive snap for both teams, the
+// defences are AI.
 //
-// Pre-snap: D-pad left/right (or arrows) change the play, LB (or Q) cycles the eyes
+// Offense pre-snap: D-pad left/right (or arrows) change the play, LB (or Q) cycles the eyes
 // (middle / left / right), A (or Space) snaps it. Live: as the pass-play view - stick moves,
 // tap A/B/X/Y/RB (J K L U I) to throw (LT touch, RT lob); with the ball right stick left / right
 // jukes that way, right stick up trucks (Z / C, V), A stiff-arm, B spin, X dive.
+// Defence pre-snap: B (K) alone - the next defender in line; B with the left stick held - the
+// nearest defender that way; D-pad up/down (arrows) set the switch delay (off / 0.15 / 0.3 / 0.5 s);
+// A (Space) ready. Live: he plays his job until you touch the stick, then he's yours; RT (Shift)
+// sprint, B (K) switch to the man nearest the ball, X (L) dive, ball in the air: Y (U) go for the
+// pick, X (L) swat it, A (J) hit the receiver as it gets there (#112).
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
 // Game day (the franchise's handoff, FootballFrontDirector): Manage() before BeginPlay gives the director your game as
-// management built it - both real teams, your side, the names. You play your side's offense only; Back (R) sims the
-// rest of the game instead of starting a new one, and at the final A (Space) hands the finished game back.
-// Command line: -FootballWatch, -FootballHomeOnly, -FootballSeed=<n>, -FootballShot=<png> -FootballShotTime=<s>.
+// management built it - both real teams, your side, the names. You play your side (its offense, and its defence as
+// Home does in a plain game); Back (R) sims the rest of the game instead of starting a new one, and at the final
+// A (Space) hands the finished game back.
+// Command line: -FootballWatch, -FootballOffenseOnly, -FootballSeed=<n>, -FootballSwitchDelay=<s> (0 off),
+// -FootballShot=<png> -FootballShotTime=<s>. -FootballDefenceBot: a scripted user on defence (captures):
+// Home's offense is AI; your man runs at the ball after 0.8 s, switches when it's thrown, dives at
+// the carrier; review frames (-FootballGifDir) are taken only on the defensive snaps.
 // Kick checks: -FootballShotKicks=<n> -FootballShotKickAt=<s> take a shot <s> into each of the first
 // n kicks (<png> gets _k1, _k2...), then quit; -FootballSpeed=<x> runs the snaps between faster.
 UCLASS()
@@ -48,13 +63,21 @@ public:
 	AFootballGameDirector();
 
 	UPROPERTY(EditAnywhere, Category = "Game") bool bWatchAI = false;
-	// You play both teams' offense (true) or only Home's (false).
-	UPROPERTY(EditAnywhere, Category = "Game") bool bPlayBothOffenses = true;
+	// You play every offense for both teams, defences AI (true), or Home both ways (false, the default).
+	UPROPERTY(EditAnywhere, Category = "Game") bool bOffenseOnly = false;
+	// After a switch in play: seconds before the stick takes the new man (0: at once). Pre-snap D-pad up/down.
+	UPROPERTY(EditAnywhere, Category = "Game") float SwitchDelay = 0.3f;
 	UPROPERTY(EditAnywhere, Category = "Game") int64 Seed = 2026;
 
 	// Game day: play this game (spawn deferred, call before FinishSpawning). Done runs once the final is
 	// acknowledged (or straight away under -FootballFrontAuto); read the game and its tracker there.
 	void Manage(const fsim::GameSetup& Setup, int32 YourSide, const FString& HomeName, const FString& AwayName, TFunction<void()> Done);
+	// Game day: the commentary booth's knowledge of this game (real names, backgrounds, season memory; #110).
+	void ManageBooth(const fcall::BoothInfo& Info)
+	{
+		ManagedBooth = Info;
+		bManagedBooth = true;
+	}
 	const fsim::Game* GetGame() const { return Game.Get(); }
 	const fmgmt::SimGameTracker* GetTracker() const { return Tracker.Get(); }
 	// The AI plays the rest of the game at once (from wherever it stands); the final shows.
@@ -86,6 +109,11 @@ private:
 	void Snap();                     // build the play from the call and go live
 	void StepSim(APlayerController* PC);
 	void PreSnapInput(APlayerController* PC);
+	void PreSnapDefenceInput(APlayerController* PC);
+	fsim::Input ReadPad(APlayerController* PC, bool bDefence) const; // the controller as a sim input this tick
+	fsim::Input DefenceBot();        // -FootballDefenceBot: a scripted user defender
+	bool HumanOnDefense() const;
+	FString UserJob() const;
 	FSnapshot Capture() const;
 	void BuildField();
 	void ShowPlay();                 // pose the visuals for a new play
@@ -95,6 +123,8 @@ private:
 	void ShowHud() const;
 	void HandleCapture();
 	void PullLog(int32 UpTo = -1);   // the play-by-play into the ticker (up to a line index; -1 all)
+	void FeedBooth();                // the commentary booth (#110): new play records, a kick's once it has been shown
+	void PumpBooth(float GameSeconds); // the booth's lines into the ticker at their times
 	void ShowNextSnap();             // the prepared snap's field and formation, pre-snap
 	void StartKick();                // show PendingKicks[KickIndex]
 	void StepKick(float Dt);
@@ -111,7 +141,7 @@ private:
 	TUniquePtr<fmgmt::SimGameTracker> Tracker; // quarter scores and key plays for the box score
 	// Game day (Manage)
 	bool bManaged = false;
-	fsim::GameSetup ManagedSetup;
+	TUniquePtr<fsim::GameSetup> ManagedSetup; // (on the heap, like SnapReport)
 	TFunction<void()> OnDone;
 	bool bDoneSent = false;
 	int32 HumanTeam = 0;             // the side you play when not playing both
@@ -123,14 +153,57 @@ private:
 	EStage Stage = EStage::PreSnap;
 	float StageTime = 0.f;
 	FSnapshot Prev, Curr;
+	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
+	FFootballLookAhead LookAhead;
+	FFootballCoast Coast; // after the whistle: men still up pull up over a second or two (presentation)
+	FFootballQbAnim QbAnim; // the QB's drop and throw clips (presentation)
+	FFootballBallHandOff BallHandOff; // the drawn ball leaves the drawn hand
+	fsim::Input HeldInput;
+	bool bHeldHuman = false;
+	fsim::Input HeldDefence;
+	bool bHeldDefence = false;
+	int32 UserDefender = -1;         // the body you play on defence (picked pre-snap; the sim switches it in play)
+	bool bDefenceBot = false;
+	bool bBotSwitched = false;
 	double Accumulator = 0.0;
 	float PlayTime = 0.f;
 	int32 NumBodies = 22;
 	int32 LogSeen = 0;
+	// #93: the injury pop-up - the game log's injury lines (on the play, the tent's call, aggravated), each shown for a few
+	// seconds; how far through the log it has looked.
+	mutable int32 PopupSeen = 0;
+	mutable FString PopupText;
+	mutable double PopupUntil = 0;
 	TArray<FString> Ticker;          // the last few play-by-play lines
+	// The commentary booth (#110): its lines replace the plain play-by-play in the ticker (-FootballPlainTicker keeps it).
+	bool bPlainTicker = false;
+	fcall::BoothInfo ManagedBooth;          // game day: management's names and backgrounds (else made-up names)
+	bool bManagedBooth = false;
+	TUniquePtr<fcall::RuleSet> BoothRules;  // the line files (data/commentary), loaded once
+	TUniquePtr<fcall::Booth> Booth;
+	int32 RecordsFed = 0, KickRecordsFed = 0, KicksShown = 0, BoothLinesShown = 0;
+	int32 SnapRecord = -1;                  // the record of the snap just applied, and its detail
+	TUniquePtr<fsim::PassReport> SnapReport; // (on the heap: the class stays under the 64 KB reflection limit)
+	std::vector<fsim::PlayEvent> SnapEvents;
+	FString SnapCallName;
+	// Each booth line waits for its moment (a broadcast's order: the set-up before the snap, the call as the play
+	// ends, the result a beat later, the analyst after): game seconds on the booth's own clock.
+	struct FBoothLine
+	{
+		FString Text;
+		double ShowAt = 0.0;
+	};
+	TArray<FBoothLine> BoothQueue;
+	double BoothClock = 0.0;
 	fsim::GameState SnapState;       // the situation at this snap (for the HUD and field)
 
 	FString ShotPath;
+	FString GifDir;
+	int32 GifFrames = 0, GifFramesTaken = 0;
+	float GifStart = 0.f;
+	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
+	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
+	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
 	float ShotTime = 3.f;
 	bool bShotTaken = false;
 	int32 ShotKicks = 0;             // kick checks: shots wanted, one per kick
@@ -138,6 +211,7 @@ private:
 	float ShotKickAt = 2.f;
 	bool bKickShotPending = false;
 	float ExitAt = -1.f;
+	float SimSpeed = 1.f;            // sim seconds a shown second this frame (fast-forward; paired contact paces by it)
 	float SnapSpeed = 1.f;           // -FootballSpeed: the watched snaps between kicks
 
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
@@ -146,6 +220,7 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BallMesh;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> LandingRing;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> EyesRing;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> UserRing; // under the defender you play
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	FVector CameraFocus = FVector::ZeroVector;
 
