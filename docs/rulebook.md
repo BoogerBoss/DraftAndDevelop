@@ -3953,7 +3953,9 @@ on the cap of the new deal's first season (so it's known at least a year ahead).
   projection. A rookie deal's yearly raise is capped at 25 % of year one, but a year lifted to its season's minimum when
   signed is exempt (as in the pro rule: a raise up to the minimum is always allowed) and stays exempt when the
   projection later drops below it. Found in the M4 20-season soak: a pre-December projection with a TV jump, revised
-  down on 10 December 2045, made 91 days of 2045 rookies' second years look like 25 % breaches.
+  down on 10 December 2045, made 91 days of 2045 rookies' second years look like 25 % breaches. The same check runs at
+  signing, so before the fix a draft held ahead of a TV jump refused most late-round deals (2031 in a 5-season run:
+  147 of 262 picks signed); now every pick signs.
 
 **Clubs planning.** A club plans next season with its staff's range: a cautious GM (aggression 1) at the low end, an
 aggressive one (20) at the midpoint, in between by aggression. Next season's re-sign budget (`next_cap_budget`) and

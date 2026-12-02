@@ -210,7 +210,12 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
   at a minimum projected with the coming TV jump, and the 10 December projection came in a little lower, so the
   checker saw a raise above 25 % that was really the minimum. The pro rule allows a raise up to the minimum: a year
   lifted to the minimum when signed is now marked and exempt (a test, rulebook 40). Committed on your word while
-  the re-run of the tests and the 20-season soak was still going; its result is noted with the next step.
+  the re-run of the tests and the 20-season soak was still going.
+- **The re-run: 541 tests pass; 20-season soak 0 FAIL, 0 days with a violation.** It played differently from the
+  first run, which led to a real bug: the same check runs when a contract is signed, so before the fix a draft held
+  while a TV jump was projected refused most late-round rookie deals (in a 5-season run, 2031's draft signed 147 of
+  262 picks; the rest went unsigned). Now every pick signs. Two runs of the same build match byte for byte, so the
+  league is still repeatable.
 - 20 seasons otherwise: 11 changes (5.5 a decade), scoring 23.0, 1.7 international games a season, longest title
   run 2. The regular season went 16 -> 17 -> 18 -> 19 games over the 20 seasons (a call below).
 - **Watch: proposals drafted 1.6-1.8 a year** (2-4): once the money items pass they leave the list, so later years
