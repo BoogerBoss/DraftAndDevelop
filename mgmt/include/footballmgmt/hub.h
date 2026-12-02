@@ -70,6 +70,34 @@ std::vector<HubRecord> hub_records(const World& w, bool game, const std::string&
 // ones. Filters ("" = any): the subject's team, the subject (a player id or "team:XXX"), the tag.
 std::vector<const Tidbit*> hub_tidbits(const World& w, const std::string& viewer, const std::string& subjectTeam = "",
                                        const std::string& subject = "", const std::string& tag = "");
+// C5: a report's latest tidbits - `viewer`'s director's `where` ("opponent" | "practice") reports, the newest week
+// that has any (on `subjectTeam` when given). `week` (out): that report's week, 0 none.
+std::vector<const Tidbit*> hub_report(const World& w, const std::string& viewer, const std::string& where,
+                                      const std::string& subjectTeam, int* week = nullptr);
+
+// C7: the searchable numbers - every catalogue metric (with its percentile) and the box-score season counts.
+struct HubStat {
+    std::string key;   // "m:<metric id>" | "c:<count name>"
+    std::string name;  // "EPA per dropback" | "Passing yards"
+    std::string group; // the metric's group | "Box score"
+    bool metric = false, lowBetter = false;
+};
+const std::vector<HubStat>& hub_stats(const World& w);
+// A player's value of `key` in `season` (a metric from `P`, that season's ranking, with its percentile; a count from
+// his season line). False when he has none (no snaps, not in the metric's groups).
+bool hub_stat_value(const World& w, const AnPercentiles& P, int season, const std::string& playerId, const std::string& key,
+                    double& value, float& pct);
+// A filter: `key` at least `min` (or at most, `atMost`) - or, for a metric, a percentile of at least `minPct`
+// (>= 0; then a metric below its sample fails).
+struct HubFilter {
+    std::string key;
+    double min = 0;
+    bool atMost = false;
+    float minPct = -1;
+    bool on() const { return !key.empty(); }
+};
+bool hub_passes(const World& w, const AnPercentiles& P, int season, const std::string& playerId, const HubFilter& f);
+
 // The subject's team for a tidbit ("team:XXX" -> XXX, a player -> his team now).
 std::string hub_subject_team(const World& w, const std::string& subject);
 

@@ -370,10 +370,68 @@ Shot command: `proto.exe --team CLE --to-week 8 --screen "Data hub/Advanced" --v
 (`--view` is the tab: Leaders, Team stats, Splits, Game logs, Records, Box scores; Player card, Team dashboard,
 Leaderboards, Tidbits). Week 1: `--stops 45` instead of `--to-week 8`.
 
-Not built here (C5-C7, with management's B7-B8 in): the tidbits sections in the scouting and practice reports, game
-day's win-probability graph and advice line, search filters by metric in free agency and trades. Saved views were
-checked by build only (clicking can't be scripted in the screenshot check).
+Saved views were checked by build only (clicking can't be scripted in the screenshot check). C5-C7 (reports, game
+day, search) are the next section.
 
 What I noticed in the numbers (for management, not changed): **Win probability lost by decisions** reads 0 % for
 Cleveland in both seasons I looked at (2027 week 8, 2028 week 3), while its 4th-down calls agree with the model only
 72-87 % of the time; a disagreement that costs nothing may be worth a look.
+
+## The data hub in the rest of the game (#14 Part C, C5-C7)
+
+Your **director of analytics** writes tidbits after each week's games; his quality (his fit x the film and analytics
+facility) sets how many (about 2-5 a report), how well they're picked, how often he reads luck as skill and how much
+context he adds. Every screen below says who he is and his quality, or, with no director, that there are no tidbits and
+no advice (every number stays public).
+
+**Reports (C5)**, a new screen under **Team → Reports**, two buttons:
+- **Opponent**: the next opponent's eight most striking team numbers (public: every club sees them; percentile bar
+  and band), then the **Tidbits** your director wrote on them after the last games (tag, who, the line; Regression =
+  a luck number he expects to fall back).
+- **Practice**: the **Tendencies** he wrote on your own team (Self-scout and Regression), then the latest practice
+  notes on your players (#25: participation and the reader's note, notable ones in gold).
+- **Player pages** show his Scouting and Contract tidbits under the header (up to three), and free agency's offer
+  panel shows them for the player you're bidding on.
+
+**Game day (C6)**, a new **Win probability** button on Home → Recap:
+- A **graph** of your win probability before every play of your last game (the public model: blue above 50 %, red
+  below; the quarters marked), the **eight plays that swung it most** numbered on it and listed (when, who had the
+  ball, the play, your WP before and after).
+- **4th downs: the call against the model**: every 4th-down call in the game, both teams, with each option's win
+  probability and conversion / make chance (* the model's pick) and the WP the call cost.
+- **The advice setting** ("Game-day advice from your director, in games you run"). With it on, your calls get the
+  director's line in gold ("Director: Go for it: 58 % to convert, WP 47 % -> 46 %"): what he'd have said, since your
+  head coach ran this game. Off, or with no director (the box greyed out), no lines; the numbers stay.
+
+**Search (C7)**: a **"Filter by any stat or metric"** box: 16 box-score season counts (passing yards ... snaps) and
+every player metric in the catalogue, grouped. Pick one, then "at least" / "at most" a number, or (a metric)
+"percentile at least" (75 to start). A player with no numbers that season (a rookie, no snaps) is left out.
+- **Free agency**: on the filter line under Position; a Filter column shows each player's value and percentile bar.
+  The season is the hub's default (last season's in the offseason).
+- **Trades**: a new **Trade finder** section (fold it open) searches every other club's roster, with a position
+  choice; the best percentile first, a row each with his value, bar and your director's first tidbit on him (hover
+  for all). Click his team button to open the proposal with that club, him ticked on the get side.
+
+How to try it: Continue to week 8 (or load a mid-season save). Team → Reports (Opponent, then Practice); click a player
+in a tidbit for his page. Home → Recap → Win probability; untick the advice box and watch the gold lines go. Then
+Transactions → Trades, open the Trade finder, pick "Wins above replacement" and slide the percentile; click a team
+button. For free agency, play to the next March and filter the list the same way.
+
+Shots (`ui-proto-shots/`, Cleveland, seed 2027, week 8 unless said): `hub-c5-opponent.png` (vs Chicago, week 9),
+`hub-c5-practice.png`, `hub-c5-player-page.png` (Boston TE Clifford Granfield: two Contract tidbits),
+`hub-c6-recap-wp.png` (the 7-28 loss at Boston), `hub-c6-no-director.png` (the same with no director),
+`hub-c7-trade-finder.png` (WAR, 80th percentile and up: 27 players), `hub-c7-free-agency.png` (2028 free agency, day 1,
+WAR 60th and up: 8 players).
+Shot commands: `--screen "Team/Reports" --view Opponent|Practice`; `--screen "Home/Recap" --view "Win probability"`;
+`--view filter:<key>:<percentile>` on Trades or Free agency (e.g. `filter:m:war:80`; `--to-fa` for the market);
+`--view tidbits:Card` opens the best player your director has tidbits on; `--no-director` removes your director for the
+shot only.
+
+Not built: the advice line inside a game you run. The ImGui window has no live game (your head coach plays them), and
+the 3D game doesn't read `GameSession::advice` yet (management exposes it; Unreal's game day is the next step for
+whoever wires it). The recap shows what the line would have said instead. Two-point tries and timeouts have advice
+in management but no review here (the recap reviews 4th downs only, as management's decision review does).
+
+What I noticed in the numbers (for management, not changed): the director's line puts the snap's WP before the arrow
+and the chosen option's after, so his best call can read as a loss ("Go for it ... WP 47 % -> 46 %": going is still
+the best option, the punt is 46 % too). Comparing against the next-best option might read better.

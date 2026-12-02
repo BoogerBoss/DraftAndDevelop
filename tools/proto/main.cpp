@@ -35,6 +35,7 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/hub.h"
+#include "footballmgmt/hub_play.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/trades.h"
 
@@ -71,7 +72,7 @@ struct Section {
 };
 const std::vector<Section> kSections = {
     {"Home", {"Calendar", "To-do", "Recap"}},
-    {"Team", {"Roster", "Depth chart", "Game plan", "Injuries"}},
+    {"Team", {"Roster", "Depth chart", "Game plan", "Injuries", "Reports"}}, // Reports: the opponent and practice reports (#14 C5)
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
     {"Transactions", {"Expiring contracts", "Negotiation", "Free agency", "Trades", "Transaction log"}},
@@ -274,6 +275,11 @@ struct App {
     int faGroup = 0, schedWeek = 1, tradeTeam = 1;
     std::set<std::string> giveSel, getSel;
     std::string tradeResult, confirmRelease;
+    // #14 C5-C7: the reports, the recap's win probability, search by any stat or metric
+    std::string reportView = "Opponent";
+    HubFilter faFilter, tradeFilter;
+    int tradeFindGroup = 0;
+    bool tradeFindOpen = false;
     // standings cache (computed per day, not per frame)
     int standingsDay = -1;
     std::size_t standingsGames = 0;
@@ -507,6 +513,12 @@ struct App {
     void dh_team_dashboard();
     void dh_leaderboards();
     void dh_tidbits();
+    void reports_screen();
+    void recap_wp();
+    void director_note(bool brief = false);
+    bool stat_filter(const char* id, HubFilter& f);
+    void stat_cell(const HubFilter& f, int season, const AnPercentiles& P, const std::string& playerId);
+    void player_tidbit_lines(const std::string& playerId, std::size_t most);
     void negotiation();
     void injuries();
     void staff_chart();
@@ -853,6 +865,7 @@ void App::main_area()
     else if (screen == "Depth chart") depth();
     else if (screen == "Game plan") game_plan();
     else if (screen == "Injuries") injuries();
+    else if (screen == "Reports") reports_screen();
     else if (screen == "Staff chart") staff_chart();
     else if (screen == "Staff log") staff_log();
     else if (screen == "Draft room") draft_room();
@@ -1062,7 +1075,7 @@ void App::todo()
 void App::recap()
 {
     stop_banner();
-    for (const char* v : {"Our game", "Scores", "Standings", "Around the league"}) {
+    for (const char* v : {"Our game", "Win probability", "Scores", "Standings", "Around the league"}) {
         const bool cur = recapView == v;
         if (cur) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.40f, 0.65f, 1));
         if (ImGui::Button(v)) recapView = v;
@@ -1076,6 +1089,8 @@ void App::recap()
         const GameResult* g = s->last_game();
         if (!g) ImGui::TextColored(kDim, "No game yet.");
         else box_score(g->gameId);
+    } else if (recapView == "Win probability") {
+        recap_wp();
     } else if (recapView == "Scores") {
         ImGui::Text("Week %d", week);
         if (ImGui::BeginTable("scores", 4, kTable)) {
@@ -1924,9 +1939,14 @@ void App::free_agency()
             if (ImGui::Selectable(groups[static_cast<std::size_t>(i)].c_str(), i == faGroup)) faGroup = i;
         ImGui::EndCombo();
     }
+    // #14 C7: search by any stat or metric (the season the data hub opens on: last season's in the offseason)
+    const int fSeason = hub_season();
+    const AnPercentiles& fP = hub_pct(fSeason);
     std::vector<const Player*> fas;
     for (const auto& p : w().st.players)
-        if (p.status == Status::FreeAgent && (faGroup == 0 || p.group == groups[static_cast<std::size_t>(faGroup)])) fas.push_back(&p);
+        if (p.status == Status::FreeAgent && (faGroup == 0 || p.group == groups[static_cast<std::size_t>(faGroup)]) &&
+            (!faFilter.on() || hub_passes(w(), fP, fSeason, p.id, faFilter)))
+            fas.push_back(&p);
     std::stable_sort(fas.begin(), fas.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
     Money out = 0;
     int nOut = 0;
@@ -1938,10 +1958,17 @@ void App::free_agency()
     ImGui::SameLine(0, 24);
     ImGui::Text("%zu free agents   Cap room %s; %d offer%s out (%s)", fas.size(), money(cap_room(w(), me(), cap_season(w()))).c_str(), nOut, nOut == 1 ? "" : "s",
                 money(out).c_str());
+    stat_filter("fafilter", faFilter);
     const float panel = day >= 0 ? 300.0f : 0.0f;
-    if (ImGui::BeginTable("fa", 8, kTable, ImVec2(0, std::max(160.0f, ImGui::GetContentRegionAvail().y - panel)))) {
+    if (faFilter.on()) {
+        ImGui::SameLine();
+        ImGui::TextColored(kDim, "on %d's numbers (a player with none - a rookie, no snaps - is left out)", fSeason);
+    }
+    if (ImGui::BeginTable("fa", 9, kTable, ImVec2(0, std::max(160.0f, ImGui::GetContentRegionAvail().y - panel)))) {
         ImGui::TableSetupScrollFreeze(0, 1);
-        for (const char* c : {"Name", "Pos", "Age", "Ovr", "Last team", "His ask (from you)", "Your offer", ""}) ImGui::TableSetupColumn(c);
+        for (const char* c : {"Name", "Pos", "Age", "Ovr", "Last team"}) ImGui::TableSetupColumn(c);
+        ImGui::TableSetupColumn(faFilter.on() ? fmt("Filter (%d)", fSeason).c_str() : "Filter");
+        for (const char* c : {"His ask (from you)", "Your offer", ""}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         ImGuiListClipper clip;
         clip.Begin(static_cast<int>(fas.size()));
@@ -1959,6 +1986,8 @@ void App::free_agency()
                 ImGui::Text("%d", p->overall);
                 ImGui::TableNextColumn();
                 ImGui::TextColored(kDim, "%s", w().files.at(p->id).lastTeam.c_str());
+                ImGui::TableNextColumn();
+                stat_cell(faFilter, fSeason, fP, p->id);
                 ImGui::TableNextColumn();
                 const Ask a = s->ask(p->id);
                 if (a.apy > 0) ImGui::Text("%s x %d", money(a.apy).c_str(), std::max(1, a.years));
@@ -2007,6 +2036,7 @@ void App::free_agency()
         if (a.apy > 0) ImGui::Text("His ask from you: %s a year for %d year%s", money(a.apy).c_str(), std::max(1, a.years), a.years == 1 ? "" : "s");
         if (!a.why.empty()) ImGui::TextColored(kDim, "%s", a.why.c_str());
         ImGui::Text("Fit with you: %s   Interest: %s", overall_fit(w(), me(), cur->id).c_str(), interest_word(w(), me(), cur->id).c_str());
+        player_tidbit_lines(cur->id, 2); // #14 C5: Scouting and Contract tidbits in the search
         const auto teams = teams_considering(w(), me(), cur->id);
         if (teams.empty()) ImGui::TextColored(kDim, "No offers in for him that you know of.");
         else {
@@ -2088,10 +2118,111 @@ void App::trades()
         ImGui::PopID();
     }
     if (!any) ImGui::TextColored(kDim, "No offers.");
-    ImGui::SeparatorText("Propose a trade");
     std::vector<std::string> others;
     for (const auto& t : w().L.teams)
         if (t.id != me()) others.push_back(t.id);
+    // #14 C7: the trade finder - every other club's players by any stat or metric
+    ImGui::SetNextItemOpen(tradeFindOpen, ImGuiCond_Always);
+    tradeFindOpen = ImGui::CollapsingHeader("Trade finder: search the league by any stat or metric");
+    if (tradeFindOpen) {
+        std::vector<std::string> groups = {"All"};
+        for (const auto& g : w().pd.groupOrder) groups.push_back(g);
+        tradeFindGroup = std::clamp(tradeFindGroup, 0, static_cast<int>(groups.size()) - 1);
+        ImGui::SetNextItemWidth(120);
+        if (ImGui::BeginCombo("##tfpos", groups[static_cast<std::size_t>(tradeFindGroup)].c_str())) {
+            for (int i = 0; i < static_cast<int>(groups.size()); ++i)
+                if (ImGui::Selectable(groups[static_cast<std::size_t>(i)].c_str(), i == tradeFindGroup)) tradeFindGroup = i;
+            ImGui::EndCombo();
+        }
+        ImGui::SameLine();
+        stat_filter("tradefilter", tradeFilter);
+        const int fSeason = hub_season();
+        const AnPercentiles& fP = hub_pct(fSeason);
+        struct Hit {
+            const Player* p;
+            double v;
+            float pct;
+        };
+        std::vector<Hit> hits;
+        if (tradeFilter.on()) {
+            bool low = false;
+            for (const auto& st : hub_stats(w()))
+                if (st.key == tradeFilter.key) low = st.lowBetter;
+            for (const auto& p : w().st.players) {
+                if (p.status != Status::Roster || p.teamId.empty() || p.teamId == me()) continue;
+                if (tradeFindGroup > 0 && p.group != groups[static_cast<std::size_t>(tradeFindGroup)]) continue;
+                if (!hub_passes(w(), fP, fSeason, p.id, tradeFilter)) continue;
+                Hit h{&p, 0, -1};
+                hub_stat_value(w(), fP, fSeason, p.id, tradeFilter.key, h.v, h.pct);
+                hits.push_back(h);
+            }
+            std::stable_sort(hits.begin(), hits.end(), [&](const Hit& a, const Hit& b) {
+                if (a.pct != b.pct) return a.pct > b.pct;
+                return low ? a.v < b.v : a.v > b.v;
+            });
+            ImGui::SameLine();
+            ImGui::TextColored(kDim, "%zu player%s (%d's numbers)", hits.size(), hits.size() == 1 ? "" : "s", fSeason);
+        } else ImGui::TextColored(kDim, "Pick a stat or metric to search every other club's roster.");
+        const float rows = std::min(9.0f, static_cast<float>(hits.size()) + 1.0f);
+        if (!hits.empty() && ImGui::BeginTable("tfind", 7, kTable | ImGuiTableFlags_SizingStretchProp, ImVec2(0, rows * ImGui::GetFrameHeight() + 6))) {
+            ImGui::TableSetupScrollFreeze(0, 1);
+            ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 190);
+            ImGui::TableSetupColumn("Pos", ImGuiTableColumnFlags_WidthFixed, 70);
+            ImGui::TableSetupColumn("Age", ImGuiTableColumnFlags_WidthFixed, 35);
+            ImGui::TableSetupColumn("Ovr", ImGuiTableColumnFlags_WidthFixed, 35);
+            ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 45);
+            ImGui::TableSetupColumn("Filter", ImGuiTableColumnFlags_WidthFixed, 150);
+            ImGui::TableSetupColumn("Your director", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableHeadersRow();
+            const bool director = director_quality(w(), me()) >= 0;
+            ImGuiListClipper clip;
+            clip.Begin(static_cast<int>(hits.size()));
+            while (clip.Step())
+                for (int i = clip.DisplayStart; i < clip.DisplayEnd; ++i) {
+                    const Player* p = hits[static_cast<std::size_t>(i)].p;
+                    ImGui::TableNextRow();
+                    ImGui::PushID(p->id.c_str());
+                    ImGui::TableNextColumn();
+                    player_link(p->id);
+                    ImGui::TableNextColumn();
+                    ImGui::TextUnformatted(p->position.c_str());
+                    ImGui::TableNextColumn();
+                    ImGui::Text("%d", p->age);
+                    ImGui::TableNextColumn();
+                    ImGui::Text("%d", p->overall);
+                    ImGui::TableNextColumn();
+                    if (ImGui::SmallButton(p->teamId.c_str())) {
+                        // open the proposal with his club, him on the get side
+                        for (int k = 0; k < static_cast<int>(others.size()); ++k)
+                            if (others[static_cast<std::size_t>(k)] == p->teamId) tradeTeam = k;
+                        getSel = {p->id};
+                        tradeResult.clear();
+                    }
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Propose a trade for him with %s", tname(p->teamId).c_str());
+                    ImGui::TableNextColumn();
+                    stat_cell(tradeFilter, fSeason, fP, p->id);
+                    ImGui::TableNextColumn();
+                    if (!director) ImGui::TextColored(kDim, "no director");
+                    else {
+                        const auto tb = player_tidbits(w(), me(), p->id);
+                        if (tb.empty()) ImGui::TextColored(kDim, "-");
+                        else {
+                            ImGui::TextColored(kGold, "%s:", tb.front().tag.c_str());
+                            ImGui::SameLine();
+                            ImGui::TextUnformatted(tb.front().text.c_str());
+                            if (ImGui::IsItemHovered()) {
+                                std::string all;
+                                for (const auto& t : tb) all += t.tag + ": " + t.text + "\n";
+                                ImGui::SetTooltip("%s", all.c_str());
+                            }
+                        }
+                    }
+                    ImGui::PopID();
+                }
+            ImGui::EndTable();
+        }
+    }
+    ImGui::SeparatorText("Propose a trade");
     tradeTeam = std::clamp(tradeTeam, 0, static_cast<int>(others.size()) - 1);
     const std::string them = others[static_cast<std::size_t>(tradeTeam)];
     ImGui::SetNextItemWidth(300);
@@ -2294,6 +2425,7 @@ void App::player_page()
     ImGui::Text("  %s · %d · %s · overall %d (potential %d) · %s", p->position.c_str(), p->age, p->teamId.empty() ? "no team" : tname(p->teamId).c_str(), p->overall,
                 p->overallPotential, to_string(p->status));
     ImGui::TextColored(kDim, "%d'%d\" %d lb · %s · %s · %d years pro", p->body.heightIn / 12, p->body.heightIn % 12, p->body.weightLb, p->college.c_str(), p->archetype.c_str(), p->yearsPro);
+    player_tidbit_lines(p->id, 3); // #14 C5: his Scouting and Contract tidbits, as your director sees them
     for (const char* v : {"Ratings", "Contract", "Stats", "Game log", "Card", "Injuries"}) {
         const bool cur = playerView == v;
         if (cur) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.40f, 0.65f, 1));
@@ -3512,6 +3644,391 @@ void App::dh_tidbits()
     }
 }
 
+// ---------------------------------------------------------------- #14 C5-C7: reports, game day, search
+
+// C6: who writes your reports and gives game-day advice (or that nobody does).
+void App::director_note(bool brief)
+{
+    const double q = director_quality(w(), me());
+    if (q < 0) {
+        ImGui::PushStyleColor(ImGuiCol_Text, kGold);
+        ImGui::TextWrapped("No director of analytics: no tidbits and no game-day advice. Every number is still public (hire one on the staff chart).");
+        ImGui::PopStyleColor();
+        return;
+    }
+    const Staff* d = analytics_director(w(), me());
+    if (brief) {
+        ImGui::TextColored(kDim, "Director of analytics: %s, quality %.0f %%.", d ? d->name().c_str() : "?", 100 * q);
+        return;
+    }
+    ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+    ImGui::TextWrapped("Director of analytics: %s, quality %.0f %% (his fit x the film and analytics facility). Quality sets how many tidbits "
+                       "he writes (about 2-5 a report), how well he picks them, how often he reads luck as skill, and how much context he adds.",
+                       d ? d->name().c_str() : "?", 100 * q);
+    ImGui::PopStyleColor();
+}
+
+void App::player_tidbit_lines(const std::string& playerId, std::size_t most)
+{
+    if (!w().analytics.on) return;
+    auto dim = [](const char* t) {
+        ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+        ImGui::TextWrapped("%s", t);
+        ImGui::PopStyleColor();
+    };
+    if (director_quality(w(), me()) < 0) {
+        dim("No director of analytics: no scouting or contract tidbits on him.");
+        return;
+    }
+    const auto tb = player_tidbits(w(), me(), playerId);
+    if (tb.empty()) {
+        dim("Your director has nothing on him (no number of his stands out).");
+        return;
+    }
+    for (std::size_t i = 0; i < tb.size() && i < most; ++i) {
+        ImGui::TextColored(kGold, "Director (%s):", tb[i].tag.c_str());
+        ImGui::SameLine();
+        ImGui::TextWrapped("%s", tb[i].text.c_str());
+    }
+}
+
+// C5: the opponent report's Tidbits and the practice report's Tendencies.
+void App::reports_screen()
+{
+    stop_banner();
+    for (const char* v : {"Opponent", "Practice"}) {
+        const bool cur = reportView == v;
+        if (cur) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.40f, 0.65f, 1));
+        if (ImGui::Button(v)) reportView = v;
+        if (cur) ImGui::PopStyleColor();
+        ImGui::SameLine();
+    }
+    ImGui::NewLine();
+    director_note();
+    const bool director = director_quality(w(), me()) >= 0;
+    auto tidbit_table = [&](const char* id, const std::vector<const Tidbit*>& list) {
+        if (!ImGui::BeginTable(id, 3, (kTable & ~ImGuiTableFlags_ScrollY) | ImGuiTableFlags_SizingStretchProp)) return;
+        ImGui::TableSetupColumn("Tag", ImGuiTableColumnFlags_WidthFixed, 90);
+        ImGui::TableSetupColumn("On", ImGuiTableColumnFlags_WidthFixed, 190);
+        ImGui::TableSetupColumn("Tidbit", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableHeadersRow();
+        int n = 0;
+        for (const Tidbit* t : list) {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(t->tag == "Regression" ? ImVec4(0.85f, 0.55f, 0.70f, 1) : kGold, "%s", t->tag.c_str());
+            ImGui::TableNextColumn();
+            ImGui::PushID(n++);
+            if (t->subject.rfind("team:", 0) == 0) ImGui::TextUnformatted(tname(t->subject.substr(5)).c_str());
+            else player_link(t->subject);
+            ImGui::PopID();
+            ImGui::TableNextColumn();
+            ImGui::TextWrapped("%s", t->text.c_str());
+        }
+        ImGui::EndTable();
+    };
+    if (reportView == "Opponent") {
+        const auto ng = s->next_game();
+        if (ng.opponent.empty()) {
+            ImGui::TextColored(kDim, "No game ahead: the opponent report comes with the next game on the schedule.");
+            return;
+        }
+        ImGui::SeparatorText(fmt("Opponent report: %s %s, week %d", ng.home ? "vs" : "at", tname(ng.opponent).c_str(), ng.week).c_str());
+        // the public numbers: the opponent's most striking team metrics
+        if (w().analytics.on) {
+            const int season = hub_season();
+            const AnPercentiles& P = hub_pct(season);
+            const std::string key = "team:" + ng.opponent;
+            const auto v = P.val.find(key);
+            if (v != P.val.end()) {
+                const auto& defs = an_metrics(w());
+                const auto& pc = P.pct.at(key);
+                std::vector<std::size_t> idx;
+                for (std::size_t i = 0; i < defs.size() && i < v->second.size(); ++i)
+                    if (defs[i].team && !std::isnan(v->second[i]) && pc[i] >= 0) idx.push_back(i);
+                std::stable_sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) { return std::abs(pc[a] - 50) > std::abs(pc[b] - 50); });
+                if (idx.size() > 8) idx.resize(8);
+                ImGui::TextColored(kDim, "Their most striking numbers, %d (public: every club sees these):", season);
+                if (ImGui::BeginTable("oppnums", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg)) {
+                    ImGui::TableSetupColumn("Metric", ImGuiTableColumnFlags_WidthFixed, 400);
+                    ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed, 80);
+                    ImGui::TableSetupColumn("Percentile", ImGuiTableColumnFlags_WidthFixed, 115);
+                    ImGui::TableSetupColumn("Band", ImGuiTableColumnFlags_WidthFixed, 100);
+                    for (std::size_t i : idx) {
+                        const MetricDef& m = defs[i];
+                        ImGui::TableNextRow();
+                        ImGui::TableNextColumn();
+                        ImGui::TextUnformatted(m.name.c_str());
+                        ImGui::TableNextColumn();
+                        ImGui::TextUnformatted(an_format(m, v->second[i]).c_str());
+                        ImGui::TableNextColumn();
+                        pct_bar(pc[i], m.better == "style", 110);
+                        ImGui::TableNextColumn();
+                        ImGui::TextColored(band_colour(m.band), "%s", m.band.c_str());
+                    }
+                    ImGui::EndTable();
+                }
+            }
+        }
+        ImGui::SeparatorText("Tidbits");
+        if (!director) {
+            ImGui::TextColored(kDim, "No director: no tidbits.");
+            return;
+        }
+        int week = 0;
+        const auto list = hub_report(w(), me(), "opponent", ng.opponent, &week);
+        if (list.empty()) ImGui::TextColored(kDim, "None yet: your director writes it after each week's games, on the next opponent.");
+        else {
+            ImGui::TextColored(kDim, "Written after week %d. Regression: a luck number he flags as likely to fall back.", week);
+            tidbit_table("opptid", list);
+        }
+    } else {
+        ImGui::SeparatorText("Practice report: Tendencies (your own team, as your director reads the numbers)");
+        int week = 0;
+        if (!director) ImGui::TextColored(kDim, "No director: no tendencies.");
+        else {
+            const auto list = hub_report(w(), me(), "practice", "", &week);
+            if (list.empty()) ImGui::TextColored(kDim, "None yet: your director writes it after each week's games.");
+            else {
+                ImGui::TextColored(kDim, "Written after week %d.", week);
+                tidbit_table("practid", list);
+            }
+        }
+        // the practice notes (#25): the latest week's reads on your players, the notable first
+        int latest = -1;
+        for (const auto& n : w().teams.at(me()).practiceNotes)
+            if (n.season == w().year.season) latest = std::max(latest, n.week);
+        std::vector<const PracticeNote*> notes;
+        for (const auto& n : w().teams.at(me()).practiceNotes) {
+            const Player* p = w().player(n.playerId);
+            if (n.season == w().year.season && n.week == latest && p && p->teamId == me()) notes.push_back(&n);
+        }
+        std::stable_sort(notes.begin(), notes.end(), [](const PracticeNote* a, const PracticeNote* b) { return a->notable > b->notable; });
+        ImGui::SeparatorText(latest < 0 ? "Practice notes" : latest == 0 ? "Practice notes (camp)" : fmt("Practice notes, week %d", latest).c_str());
+        if (notes.empty()) ImGui::TextColored(kDim, "No practice notes yet this season.");
+        else if (ImGui::BeginTable("pnotes", 3, kTable | ImGuiTableFlags_SizingStretchProp, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+            ImGui::TableSetupScrollFreeze(0, 1);
+            ImGui::TableSetupColumn("Player", ImGuiTableColumnFlags_WidthFixed, 200);
+            ImGui::TableSetupColumn("Practice", ImGuiTableColumnFlags_WidthFixed, 230);
+            ImGui::TableSetupColumn("Note", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableHeadersRow();
+            int n = 0;
+            for (const PracticeNote* x : notes) {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::PushID(n++);
+                player_link(x->playerId);
+                ImGui::PopID();
+                ImGui::TableNextColumn();
+                ImGui::TextColored(kDim, "%s", x->participation.c_str());
+                ImGui::TableNextColumn();
+                ImGui::TextColored(x->notable ? kGold : ImVec4(1, 1, 1, 1), "%s", x->note.c_str());
+            }
+            ImGui::EndTable();
+        }
+    }
+}
+
+// C6: the last game's win probability, the plays that swung it and the 4th-down calls against the model.
+void App::recap_wp()
+{
+    const GameResult* gr = s->last_game();
+    const SimBoxScore* b = gr ? s->engine().box(gr->gameId) : nullptr;
+    if (!b) {
+        ImGui::TextColored(kDim, "No game yet.");
+        return;
+    }
+    const GameWp g = hub_game_wp(w(), *b, 8);
+    if (g.home.empty()) {
+        ImGui::TextColored(kDim, "No play records for this game (seasons before last keep only the box score).");
+        return;
+    }
+    const bool homeMe = b->home == me();
+    auto mine = [&](double home) { return homeMe ? home : 1.0 - home; };
+    ImGui::Text("%s %d, %s %d", tname(b->away).c_str(), b->score[1], tname(b->home).c_str(), b->score[0]);
+    ImGui::SameLine();
+    ImGui::TextColored(kDim, "  your win probability before every play (the public model%s)", g.fitted ? "" : "; not fitted yet: placeholders");
+    // the graph: 50 % across the middle, the quarters marked, the key plays numbered
+    {
+        const float W = ImGui::GetContentRegionAvail().x - 10, H = 160;
+        const ImVec2 o = ImGui::GetCursorScreenPos();
+        ImDrawList* d = ImGui::GetWindowDrawList();
+        d->AddRectFilled(o, ImVec2(o.x + W, o.y + H), IM_COL32(30, 32, 38, 255), 4);
+        const float x0 = o.x + 34, x1 = o.x + W - 8;
+        const std::size_t n = g.home.size();
+        auto X = [&](std::size_t i) { return x0 + (x1 - x0) * (n > 1 ? static_cast<float>(i) / static_cast<float>(n - 1) : 0.f); };
+        auto Y = [&](double p) { return o.y + 8 + (H - 16) * static_cast<float>(1.0 - p); };
+        for (double t : {0.25, 0.5, 0.75}) d->AddLine(ImVec2(x0, Y(t)), ImVec2(x1, Y(t)), t == 0.5 ? IM_COL32(120, 120, 130, 255) : IM_COL32(60, 62, 70, 255));
+        d->AddText(ImVec2(o.x + 4, Y(1) - 2), IM_COL32(150, 150, 160, 255), "100");
+        d->AddText(ImVec2(o.x + 8, Y(0.5) - 7), IM_COL32(150, 150, 160, 255), "50");
+        d->AddText(ImVec2(o.x + 14, Y(0) - 12), IM_COL32(150, 150, 160, 255), "0");
+        for (std::size_t i = 1; i < n; ++i)
+            if (g.quarter[i] != g.quarter[i - 1]) {
+                d->AddLine(ImVec2(X(i), o.y + 4), ImVec2(X(i), o.y + H - 4), IM_COL32(70, 72, 82, 255));
+                const std::string q = g.quarter[i] >= 5 ? "OT" : fmt("Q%d", g.quarter[i]);
+                d->AddText(ImVec2(X(i) + 3, o.y + 4), IM_COL32(150, 150, 160, 255), q.c_str());
+            }
+        for (std::size_t i = 1; i < n; ++i) {
+            const double a = mine(g.home[i - 1]), c = mine(g.home[i]);
+            const ImU32 col = c >= 0.5 ? IM_COL32(90, 150, 240, 255) : IM_COL32(225, 95, 85, 255);
+            d->AddLine(ImVec2(X(i - 1), Y(a)), ImVec2(X(i), Y(c)), col, 2.0f);
+        }
+        for (std::size_t k = 0; k < g.swings.size(); ++k) {
+            const auto i = static_cast<std::size_t>(g.swings[k].play) + 1;
+            const ImVec2 c(X(i), Y(mine(g.home[i])));
+            d->AddCircleFilled(c, 7, IM_COL32(230, 190, 80, 255));
+            const std::string lbl = std::to_string(k + 1);
+            d->AddText(ImVec2(c.x - 3.5f, c.y - 7), IM_COL32(20, 20, 20, 255), lbl.c_str());
+        }
+        ImGui::Dummy(ImVec2(W, H));
+    }
+    auto clk = [](int q, int c) { return fmt("%s %d:%02d", q >= 5 ? "OT" : fmt("Q%d", q).c_str(), c / 600, (c / 10) % 60); };
+    ImGui::SeparatorText("Key plays (by how far they swung your win probability)");
+    if (ImGui::BeginTable("swings", 5, (kTable & ~ImGuiTableFlags_ScrollY) | ImGuiTableFlags_SizingStretchProp)) {
+        ImGui::TableSetupColumn("#", ImGuiTableColumnFlags_WidthFixed, 22);
+        ImGui::TableSetupColumn("When", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 45);
+        ImGui::TableSetupColumn("Play", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("Your WP", ImGuiTableColumnFlags_WidthFixed, 160);
+        ImGui::TableHeadersRow();
+        for (std::size_t k = 0; k < g.swings.size(); ++k) {
+            const WpSwing& x = g.swings[k];
+            const double a = mine(x.before), c = mine(x.after);
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kGold, "%zu", k + 1);
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", clk(x.quarter, x.clock).c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(x.team.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextWrapped("%s", x.text.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(c > a ? kGreen : kRed, "%.0f %% -> %.0f %% (%+.0f)", 100 * a, 100 * c, 100 * (c - a));
+        }
+        ImGui::EndTable();
+    }
+    // the advice setting and the 4th-down review
+    ImGui::SeparatorText("4th downs: the call against the model");
+    director_note(true);
+    const bool director = director_quality(w(), me()) >= 0;
+    ImGui::BeginDisabled(!director);
+    bool on = director && s->advice_on();
+    if (ImGui::Checkbox("Game-day advice from your director, in games you run", &on)) s->set_advice_on(on);
+    ImGui::EndDisabled();
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+        ImGui::SetTooltip("The 3D game shows his line at each of your 4th downs, 2-point tries and timeouts. Your head coach ran this game\n"
+                          "(his own judgement decided), so the gold lines are what your director would have said.");
+    ImGui::SameLine();
+    ImGui::TextColored(kDim, "(gold: what he'd have said on your calls; * the model's pick)");
+    if (g.decisions.empty()) {
+        ImGui::TextColored(kDim, "No 4th-down calls in this game.");
+        return;
+    }
+    if (ImGui::BeginTable("fourths", 6, kTable | ImGuiTableFlags_SizingStretchProp, ImVec2(0, std::max(120.0f, ImGui::GetContentRegionAvail().y)))) {
+        ImGui::TableSetupScrollFreeze(0, 1);
+        ImGui::TableSetupColumn("When", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 45);
+        ImGui::TableSetupColumn("Situation", ImGuiTableColumnFlags_WidthFixed, 160);
+        ImGui::TableSetupColumn("Call", ImGuiTableColumnFlags_WidthFixed, 75);
+        ImGui::TableSetupColumn("The model: each option's win probability for the side with the ball", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("WP lost", ImGuiTableColumnFlags_WidthFixed, 60);
+        ImGui::TableHeadersRow();
+        for (const WpDecision& x : g.decisions) {
+            const bool ours = x.team == me();
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", clk(x.quarter, x.clock).c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(ours ? kGold : ImVec4(1, 1, 1, 1), "%s", x.team.c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("4th & %d, %s %d", x.distance, x.yardline < 50 ? "own" : "their", x.yardline < 50 ? x.yardline : 100 - x.yardline);
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(x.chose.c_str());
+            ImGui::TableNextColumn();
+            std::string opts;
+            for (const auto& o : x.model.options) {
+                const std::string ch = o.chance >= 0 ? fmt(" (%.0f %% to %s)", 100 * o.chance, o.option == "go" ? "convert" : "make") : "";
+                opts += fmt("%s%s%s %.0f %%%s", opts.empty() ? "" : "    ", o.option == x.model.pick ? "* " : "", o.option.c_str(), 100 * o.wp, ch.c_str());
+            }
+            ImGui::TextUnformatted(opts.c_str());
+            if (ours && director && s->advice_on()) ImGui::TextColored(kGold, "%s", x.line.c_str());
+            ImGui::TableNextColumn();
+            if (x.wpLost > 0.0005) ImGui::TextColored(x.wpLost >= 0.02 ? kRed : kGold, "%.1f %%", 100 * x.wpLost);
+            else ImGui::TextColored(kGreen, "-");
+        }
+        ImGui::EndTable();
+    }
+}
+
+// C7: a stat or metric filter (free agency, the trade finder): pick the number, the test, the bar.
+bool App::stat_filter(const char* id, HubFilter& f)
+{
+    ImGui::PushID(id);
+    bool changed = false;
+    const auto& stats = hub_stats(w());
+    const HubStat* cur = nullptr;
+    for (const auto& st : stats)
+        if (st.key == f.key) cur = &st;
+    ImGui::SetNextItemWidth(260);
+    if (ImGui::BeginCombo("##stat", cur ? cur->name.c_str() : "Filter by any stat or metric", ImGuiComboFlags_HeightLarge)) {
+        if (ImGui::Selectable("No filter", !cur)) {
+            f = HubFilter{};
+            changed = true;
+        }
+        std::string group;
+        for (const auto& st : stats) {
+            if (st.group != group) {
+                group = st.group;
+                ImGui::SeparatorText(group.c_str());
+            }
+            ImGui::PushID(st.key.c_str());
+            if (ImGui::Selectable(st.name.c_str(), cur == &st)) {
+                f.key = st.key;
+                f.atMost = false;
+                f.min = 0;
+                f.minPct = st.metric ? 75.0f : -1.0f;
+                changed = true;
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    if (cur) {
+        ImGui::SameLine();
+        int mode = f.minPct >= 0 ? 2 : f.atMost ? 1 : 0;
+        const char* modes[] = {"at least", "at most", "percentile at least"};
+        ImGui::SetNextItemWidth(205);
+        if (ImGui::Combo("##mode", &mode, modes, cur->metric ? 3 : 2)) {
+            f.atMost = mode == 1;
+            f.minPct = mode == 2 ? std::max(f.minPct, 75.0f) : -1.0f;
+            changed = true;
+        }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(110);
+        if (f.minPct >= 0) changed |= ImGui::SliderFloat("##pct", &f.minPct, 0, 99, "%.0f");
+        else changed |= ImGui::InputDouble("##min", &f.min, 0, 0, "%.2f");
+    }
+    ImGui::PopID();
+    return changed;
+}
+
+void App::stat_cell(const HubFilter& f, int season, const AnPercentiles& P, const std::string& playerId)
+{
+    double v = 0;
+    float pct = -1;
+    if (!f.on() || !hub_stat_value(w(), P, season, playerId, f.key, v, pct)) {
+        ImGui::TextColored(kDim, "-");
+        return;
+    }
+    if (f.key.rfind("m:", 0) == 0) {
+        const MetricDef& m = an_metrics(w())[static_cast<std::size_t>(an_metric_index(w(), f.key.substr(2)))];
+        ImGui::TextUnformatted(an_format(m, v).c_str());
+        ImGui::SameLine(0, 6);
+        pct_bar(pct, m.better == "style", 60);
+    } else ImGui::Text("%.0f", v);
+}
+
 // ---------------------------------------------------------------- main
 
 struct Args {
@@ -3520,6 +4037,7 @@ struct Args {
     int stops = 0, width = 1600, height = 900, picks = 0, toWeek = 0;
     bool toMine = false, planShot = false, toExpiring = false, toFa = false;
     bool shotMode = false;
+    bool noDirector = false; // the shot check: your director of analytics gone (the "no director" states, #14 C6)
 };
 
 void style()
@@ -3553,6 +4071,7 @@ int main(int argc, char** argv)
         else if (k == "--plan") a.planShot = true;
         else if (k == "--to-expiring") a.toExpiring = true;
         else if (k == "--to-fa") a.toFa = true;
+        else if (k == "--no-director") a.noDirector = true;
         else if (k == "--to-week") a.toWeek = std::atoi(val().c_str());
         else if (k == "--load") a.load = val();
         else if (k == "--size") { a.width = std::atoi(val().c_str()); a.height = std::atoi(val().c_str()); }
@@ -3642,13 +4161,39 @@ int main(int argc, char** argv)
             }
         }
         app.stopTime = -10;
+        if (a.noDirector)
+            for (auto& st : app.s->w().st.staff)
+                if (st.teamId == app.me() && st.role == "Director of analytics") st.leaving = true;
         if (!a.screen.empty()) {
             const auto slash = a.screen.find('/');
             app.go(a.screen.substr(0, slash), slash == std::string::npos ? "" : a.screen.substr(slash + 1));
             if (app.screen.empty()) app.screen = "Calendar";
         }
         if (!a.view.empty()) {
-            if (app.screen == "Recap") app.recapView = a.view;
+            if (a.view.rfind("tidbits:", 0) == 0) {
+                // the best-rated player your director has tidbits on (the C5 page check)
+                const Player* best = nullptr;
+                for (const auto& p : app.w().st.players)
+                    if (p.status == Status::Roster && (!best || p.overall > best->overall) && !player_tidbits(app.w(), app.me(), p.id).empty()) best = &p;
+                if (best) app.player = best->id;
+                app.playerView = a.view.substr(8);
+            } else if (a.view.rfind("player:", 0) == 0) {
+                // the starting QB's page (over whatever screen the stop opened)
+                const auto& chart = app.w().teams.at(app.me()).depth.chart;
+                app.player = chart.at("base_off").at("QB").front();
+                app.playerView = a.view.substr(7);
+            } else if (app.screen == "Recap") app.recapView = a.view;
+            else if (app.screen == "Reports") app.reportView = a.view;
+            else if (a.view.rfind("filter:", 0) == 0) {
+                // filter:<key>:<min percentile>, e.g. filter:m:epa_db:75 (free agency and the trade finder)
+                const std::string rest = a.view.substr(7);
+                const auto c = rest.rfind(':');
+                HubFilter f;
+                f.key = rest.substr(0, c);
+                f.minPct = std::stof(rest.substr(c + 1));
+                app.faFilter = app.tradeFilter = f;
+                app.tradeFindOpen = true;
+            }
             else if (app.screen == "Stats") app.hubStats = a.view;
             else if (app.screen == "Advanced") app.hubAdv = a.view;
             else if (a.view.rfind("player:", 0) == 0) {

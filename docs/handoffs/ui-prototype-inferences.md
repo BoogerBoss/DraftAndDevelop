@@ -329,3 +329,23 @@ its branch lands.
     group); small samples follow by sample size. The list stops at 200 rows.
 74. **Saved views** live beside the saves (`saves/hub-views.cfg`, JSON; not a save, so the save list ignores it):
     the tab, season (or the default), career, team, player, metric, group and filters.
+75. **C5-C7's reads are management files too**: `hub_report` (a report's newest week of tidbits), `hub_stats`,
+    `hub_stat_value`, `hub_passes` (the search) in `hub.h`; the game's win probability, swings and 4th-down review in
+    a new play-layer file (`hub_play.h`, footballmgmt_play: it reads the sim's play records). Tests in `test_hub.cpp`.
+76. **Where the reports live**: the ImGui window had no opponent or practice report screen, so Team → Reports holds
+    both. The opponent report is on the next game's opponent (the director writes it after each week's games, for
+    the next week); the practice report on your own team, with #25's practice notes under it.
+77. **The win-probability line**: the public model's WP at each snap (and each pre-snap flag), carried across
+    kickoffs and tries, ending on the result (1, 0 or 0.5). A swing is the change across one play record; kickoffs
+    count (a fumbled kickoff is a swing). Eight shown.
+78. **The 4th-down review** counts the same calls as management's decision review (a play a flag wiped out isn't a
+    call); both teams' calls are listed, yours in gold; the director's line only on yours, only with a director and
+    the setting on. "WP lost" is the best option's WP minus the call's.
+79. **The advice setting** is the game's `adviceOn` (GameSession::set_advice_on); it isn't a journaled command, so a
+    loaded save starts with management's default (on). With no director the box is greyed and shown off.
+80. **Search values**: a metric's value and percentile come from that season's ranking (the hub's default season:
+    last season's in the offseason and week 1); a box count is his season line. "Percentile at least" drops a metric
+    below its sample. The trade finder lists rostered players on every other club, best percentile first, then value.
+81. **Shot flags** (screenshot checks only): `--view filter:<key>:<pct>`, `--view tidbits:<tab>`, `--no-director`
+    (marks your director as leaving for that run; nothing saved). `--view player:<tab>` now wins over the stop's
+    screen (it had been read as the recap's view when the stop opened the recap).

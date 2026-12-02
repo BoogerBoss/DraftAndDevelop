@@ -8,6 +8,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/hub.h"
+#include "footballmgmt/hub_play.h"
 #include "footballmgmt/sim_bridge.h"
 
 using namespace fmgmt;
@@ -134,5 +135,104 @@ TEST_CASE("#14 C3: any season's ranking matches the weekly one; leaderboards; th
             }
         }
         for (const HubRecord& r : hub_records(w, game, me)) CHECK(r.team == me);
+    }
+}
+
+TEST_CASE("#14 C6: a game's win probability, its swings and its 4th-down calls against the model")
+{
+    HubLab L;
+    L.through_week(2);
+    const World& w = L.w;
+    const int season = w.year.season;
+    int games = 0;
+    for (const auto& [id, b] : L.e.boxes) {
+        if (b.season != season) continue;
+        ++games;
+        REQUIRE(!b.plays.empty());
+        const GameWp g = hub_game_wp(w, b, 8);
+        REQUIRE(g.home.size() == b.plays.size() + 1);
+        CHECK(g.quarter.size() == g.home.size());
+        for (double p : g.home) CHECK((p >= 0 && p <= 1));
+        // it ends on the result
+        CHECK(g.home.back() == (b.score[0] > b.score[1] ? 1.0 : b.score[0] < b.score[1] ? 0.0 : 0.5));
+        // the swings: the biggest first, at most 8, each the move across its play
+        CHECK(g.swings.size() <= 8);
+        CHECK(!g.swings.empty());
+        for (std::size_t i = 0; i < g.swings.size(); ++i) {
+            const WpSwing& s = g.swings[i];
+            CHECK(s.before == doctest::Approx(g.home[static_cast<std::size_t>(s.play)]));
+            CHECK(s.after == doctest::Approx(g.home[static_cast<std::size_t>(s.play) + 1]));
+            CHECK(!s.text.empty());
+            if (i > 0) CHECK(std::abs(g.swings[i - 1].after - g.swings[i - 1].before) >= std::abs(s.after - s.before) - 1e-12);
+        }
+        // the 4th downs: one per call, each against the model's options; the call's cost is never negative
+        std::map<std::string, int> calls;
+        for (const WpDecision& d : g.decisions) {
+            ++calls[d.team];
+            CHECK(d.down == 4);
+            CHECK(!d.model.options.empty());
+            CHECK(d.wpLost >= -1e-12);
+            CHECK(d.line.rfind("Director: ", 0) == 0);
+            CHECK((d.chose == "go" || d.chose == "punt" || d.chose == "field goal"));
+            if (d.chose == d.model.pick) CHECK(d.wpLost == doctest::Approx(0));
+        }
+        // the same calls the decision review counted for this game
+        for (const std::string& t : {b.home, b.away}) {
+            const auto& log = w.analytics.teams.at(season).at(t).log;
+            for (const AnTeamGame& tg : log)
+                if (tg.week == b.week && (tg.opp == (t == b.home ? b.away : b.home))) CHECK(at(tg.c, TC::fourth_n) == calls[t]);
+        }
+    }
+    CHECK(games == 8);
+}
+
+TEST_CASE("#14 C5/C7: the reports' latest tidbits; searching by any stat or metric")
+{
+    HubLab L;
+    L.through_week(3);
+    const World& w = L.w;
+    const int season = w.year.season;
+    const std::string me = w.L.teams.front().id;
+    // the practice report: this club's own director's, the newest week, on its own team
+    int week = -1;
+    const auto practice = hub_report(w, me, "practice", "", &week);
+    REQUIRE(!practice.empty());
+    CHECK(week == 3);
+    for (const Tidbit* t : practice) {
+        CHECK(t->team == me);
+        CHECK(t->where == "practice");
+        CHECK(t->week == week);
+        CHECK(hub_subject_team(w, t->subject) == me);
+    }
+    // the opponent report on a team it played: its own director's, never another club's
+    for (const Tidbit* t : hub_report(w, me, "opponent", "", &week)) {
+        CHECK(t->team == me);
+        CHECK(t->where == "opponent");
+    }
+
+    // search: every stat has a value for the players it covers; filters keep exactly the players that pass
+    const AnPercentiles& P = w.analytics.now;
+    const auto& stats = hub_stats(w);
+    CHECK(stats.size() > 50);
+    const auto& ps = w.analytics.players.at(season);
+    std::string qb;
+    for (const auto& [id, p] : ps)
+        if (an_group_of(w, id) == "QB" && at(p.c, PC::pass_att) > 60) qb = id;
+    REQUIRE(!qb.empty());
+    double v = 0;
+    float pct = -1;
+    REQUIRE(hub_stat_value(w, P, season, qb, "c:pass_yards", v, pct));
+    CHECK(v == doctest::Approx(at(ps.at(qb).c, PC::pass_yards)));
+    CHECK(pct == -1);
+    REQUIRE(hub_stat_value(w, P, season, qb, "m:epa_db", v, pct));
+    CHECK(hub_passes(w, P, season, qb, {"c:pass_yards", v - 1e9, false, -1}));
+    CHECK(hub_passes(w, P, season, qb, {"c:pass_yards", at(ps.at(qb).c, PC::pass_yards), false, -1}));
+    CHECK(!hub_passes(w, P, season, qb, {"c:pass_yards", at(ps.at(qb).c, PC::pass_yards) + 1, false, -1}));
+    CHECK(hub_passes(w, P, season, qb, {"c:pass_yards", at(ps.at(qb).c, PC::pass_yards), true, -1}));
+    CHECK(hub_passes(w, P, season, qb, {}));
+    CHECK(!hub_passes(w, P, season, qb, {"m:not_a_metric", 0, false, -1}));
+    if (pct >= 0) {
+        CHECK(hub_passes(w, P, season, qb, {"m:epa_db", 0, false, pct}));
+        CHECK(!hub_passes(w, P, season, qb, {"m:epa_db", 0, false, pct + 0.5f}));
     }
 }

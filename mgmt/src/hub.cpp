@@ -201,4 +201,93 @@ std::vector<const Tidbit*> hub_tidbits(const World& w, const std::string& viewer
     return out;
 }
 
+std::vector<const Tidbit*> hub_report(const World& w, const std::string& viewer, const std::string& where,
+                                      const std::string& subjectTeam, int* week)
+{
+    // the newest (season, week) with any of this report's tidbits
+    int bestSeason = -1, bestWeek = -1;
+    for (const Tidbit& t : w.analytics.tidbits) {
+        if (t.team != viewer || t.where != where) continue;
+        if (!subjectTeam.empty() && hub_subject_team(w, t.subject) != subjectTeam) continue;
+        if (t.season > bestSeason || (t.season == bestSeason && t.week > bestWeek)) {
+            bestSeason = t.season;
+            bestWeek = t.week;
+        }
+    }
+    std::vector<const Tidbit*> out;
+    if (week) *week = bestWeek < 0 ? 0 : bestWeek;
+    if (bestSeason < 0) return out;
+    for (const Tidbit& t : w.analytics.tidbits)
+        if (t.team == viewer && t.where == where && t.season == bestSeason && t.week == bestWeek &&
+            (subjectTeam.empty() || hub_subject_team(w, t.subject) == subjectTeam))
+            out.push_back(&t);
+    return out;
+}
+
+namespace {
+
+int count_index(const std::string& name)
+{
+    for (int i = 0; i < kPlayerCounts; ++i)
+        if (name == player_count_name(i)) return i;
+    return -1;
+}
+
+} // namespace
+
+const std::vector<HubStat>& hub_stats(const World& w)
+{
+    static std::vector<HubStat> out;
+    static std::size_t forDefs = static_cast<std::size_t>(-1);
+    if (forDefs == an_metrics(w).size()) return out;
+    out.clear();
+    static const std::vector<std::pair<const char*, const char*>> box = {
+        {"pass_yards", "Passing yards"}, {"pass_td", "Passing touchdowns"}, {"ints_thrown", "Interceptions thrown"},
+        {"rush_yards", "Rushing yards"}, {"rush_td", "Rushing touchdowns"}, {"receptions", "Receptions"},
+        {"rec_yards", "Receiving yards"}, {"rec_td", "Receiving touchdowns"}, {"tackles", "Tackles"}, {"sacks", "Sacks"},
+        {"pressures", "Pressures"}, {"interceptions", "Interceptions"}, {"pass_breakups", "Passes broken up"},
+        {"fg_made", "Field goals made"}, {"games", "Games"}, {"snaps", "Snaps"}};
+    for (const auto& [k, n] : box) out.push_back({std::string("c:") + k, n, "Box score", false, k == std::string("ints_thrown")});
+    for (const MetricDef& m : an_metrics(w))
+        if (!m.team) out.push_back({"m:" + m.id, m.name, m.group, true, m.better == "low"});
+    forDefs = an_metrics(w).size();
+    return out;
+}
+
+bool hub_stat_value(const World& w, const AnPercentiles& P, int season, const std::string& playerId, const std::string& key,
+                    double& value, float& pct)
+{
+    pct = -1;
+    if (key.rfind("m:", 0) == 0) {
+        const int mi = an_metric_index(w, key.substr(2));
+        const auto it = P.val.find(playerId);
+        if (mi < 0 || it == P.val.end()) return false;
+        const float v = it->second[static_cast<std::size_t>(mi)];
+        if (std::isnan(v)) return false;
+        value = v;
+        pct = P.pct.at(playerId)[static_cast<std::size_t>(mi)];
+        return true;
+    }
+    if (key.rfind("c:", 0) == 0) {
+        const int ci = count_index(key.substr(2));
+        const auto ps = w.analytics.players.find(season);
+        if (ci < 0 || ps == w.analytics.players.end()) return false;
+        const auto it = ps->second.find(playerId);
+        if (it == ps->second.end()) return false;
+        value = it->second.c[static_cast<std::size_t>(ci)];
+        return true;
+    }
+    return false;
+}
+
+bool hub_passes(const World& w, const AnPercentiles& P, int season, const std::string& playerId, const HubFilter& f)
+{
+    if (!f.on()) return true;
+    double v = 0;
+    float pct = -1;
+    if (!hub_stat_value(w, P, season, playerId, f.key, v, pct)) return false;
+    if (f.minPct >= 0) return pct >= f.minPct;
+    return f.atMost ? v <= f.min : v >= f.min;
+}
+
 } // namespace fmgmt
