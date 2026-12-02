@@ -121,7 +121,7 @@ int call_game(Franchise& f, int weeks, const std::string& out)
             std::snprintf(head, sizeof head, "Q%d %2d:%02d", l.quarter, c / 60, c % 60);
             o << "\n" << head << "\n";
         }
-        o << "  " << (l.speaker == fcall::Speaker::PlayByPlay ? info.pbp_name : info.analyst_name) << " (" << l.slot << "): " << l.text << "\n";
+        o << "  " << fcall::speaker_name(info, l.speaker) << " (" << l.slot << "): " << l.text << "\n";
     }
     o << "\nFinal: " << info.team[0] << " " << b.game->state().score[0] << ", " << info.team[1] << " " << b.game->state().score[1] << "\n";
     std::printf("%s", o.str().c_str());

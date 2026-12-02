@@ -41,7 +41,7 @@ class UTextRenderComponent;
 // nearest defender that way; D-pad up/down (arrows) set the switch delay (off / 0.15 / 0.3 / 0.5 s);
 // A (Space) ready. Live: he plays his job until you touch the stick, then he's yours; RT (Shift)
 // sprint, B (K) switch to the man nearest the ball, X (L) dive, ball in the air: Y (U) go for the
-// pick, A (J) swat it.
+// pick, X (L) swat it, A (J) hit the receiver as it gets there (#112).
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
 // Game day (the franchise's handoff, FootballFrontDirector): Manage() before BeginPlay gives the director your game as
@@ -169,6 +169,11 @@ private:
 	float PlayTime = 0.f;
 	int32 NumBodies = 22;
 	int32 LogSeen = 0;
+	// #93: the injury pop-up - the game log's injury lines (on the play, the tent's call, aggravated), each shown for a few
+	// seconds; how far through the log it has looked.
+	mutable int32 PopupSeen = 0;
+	mutable FString PopupText;
+	mutable double PopupUntil = 0;
 	TArray<FString> Ticker;          // the last few play-by-play lines
 	// The commentary booth (#110): its lines replace the plain play-by-play in the ticker (-FootballPlainTicker keeps it).
 	bool bPlainTicker = false;
@@ -197,6 +202,7 @@ private:
 	int32 GifFrames = 0, GifFramesTaken = 0;
 	float GifStart = 0.f;
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
+	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
 	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
 	float ShotTime = 3.f;
 	bool bShotTaken = false;

@@ -1,6 +1,6 @@
 # #65 Agency business — proposal
 
-_Status: **parked as a nice to have, end of the line (Rob 2026-11-22)**; questions still open. Written 2026-11-22. Builds on #42 (agents as people). Not
+_Status: **approved 2026-12-01** (Rob: Q1–Q8 yes). A nice to have, end of the line (Rob 2026-11-22). Written 2026-11-22, brought up to date 2026-12-01 (#101, #118). Builds on #42 (agents as people). Not
 current until approved. Every number is a placeholder to tune; real-league figures still to source._
 
 ## Where things stand
@@ -94,9 +94,10 @@ current until approved. Every number is a placeholder to tune; real-league figur
   rival agent's recruiting pitch to one of your players (sometimes).
 
 ## Part B: screens
-- **News:** big switches and agency moves ("star edge rusher switches agents before his contract year"), read as a
+- **News:** big switches and agency moves (a kind in #118's filters) ("star edge rusher switches agents before his contract year"), read as a
   signal by you and the AI (he wants a big deal).
-- **Agent page (#42):** client history (gained, lost, why), agency history.
+- **Agent page (#42):** client history (gained, lost, why), agency history, and #101's follow bell (switches and
+  agency moves as FYI alerts; public news only).
 - **Agents list:** agency sizes and their trend.
 - **Player page, contract tab:** his agent and since when; a note when he's in a notice period.
 - **Negotiation:** bundles as above.
@@ -117,21 +118,27 @@ current until approved. Every number is a placeholder to tune; real-league figur
 - Bundle offers through #9 §8's TalkState as one package.
 - Export: agencies, client histories with reasons, bundle offers. Headless first.
 
+## Rob's answers (2026-12-01)
+- **Q1–Q8** yes.
+- **Agent discipline:** no (not a backlog item).
+- **Endorsements:** not their own system; they're part of a player's interest in money when he signs (financial
+  ambition and #45's preferences already weigh it).
+
 ## Questions for Rob
-1. **Prospects choose agents by odds** (track record, the agent's Relationships, ties, the prospect's personality)?
-   _Recommend yes._
-2. **Players can switch agents any time**, after a short notice period, mostly before a big contract? _Recommend yes._
-3. **Switch reasons** as listed in A2 (poor deal, left unsigned, a rival's pitch, a Hostile relationship with the team
-   he wants to stay with, his agent leaving, his personality)? _Recommend yes._
-4. **Statement deals:** a newly switched agent asks a little higher on his first deal? _Recommend yes._
-5. **Poaching** driven by competitiveness and ambition, held back by professionalism? _Recommend yes._
-6. **Agencies emerge** (grow, shrink, start, fold, rarely merge), with agents moving and clients following by
-   loyalty? _Recommend yes._
-7. **Bundles:** a small discount for doing both, and leverage bundles from tough agents? _Recommend yes._
-8. **Nothing new to manage:** news, the Agent page and bundles in talks only? _Recommend yes._
+- **Q1.** **Prospects choose agents by odds** (track record, the agent's Relationships, ties, the prospect's personality)?
+  _Recommend yes._
+- **Q2.** **Players can switch agents any time**, after a short notice period, mostly before a big contract? _Recommend yes._
+- **Q3.** **Switch reasons** as listed in A2 (poor deal, left unsigned, a rival's pitch, a Hostile relationship with the team
+  he wants to stay with, his agent leaving, his personality)? _Recommend yes._
+- **Q4.** **Statement deals:** a newly switched agent asks a little higher on his first deal? _Recommend yes._
+- **Q5.** **Poaching** driven by competitiveness and ambition, held back by professionalism? _Recommend yes._
+- **Q6.** **Agencies emerge** (grow, shrink, start, fold, rarely merge), with agents moving and clients following by
+  loyalty? _Recommend yes._
+- **Q7.** **Bundles:** a small discount for doing both, and leverage bundles from tough agents? _Recommend yes._
+- **Q8.** **Nothing new to manage:** news, the Agent page and bundles in talks only? _Recommend yes._
 
 ## Suggested backlog items
-- **Agent discipline:** the league suspending or fining agents for tampering, misleading teams or breaking rules
+- ~~**Agent discipline**~~ Rob: no. The league suspending or fining agents for tampering, misleading teams or breaking rules
   (with #60 tampering), and a player's agent being suspended mid-negotiation.
-- **Endorsements and player brand:** sponsorship deals agents bring in, which make some players care less about
+- ~~**Endorsements and player brand**~~ Rob: covered by his interest in money when signing. Sponsorship deals agents bring in, which make some players care less about
   salary and more about market size (feeds #73 player finances and #45's preferences).

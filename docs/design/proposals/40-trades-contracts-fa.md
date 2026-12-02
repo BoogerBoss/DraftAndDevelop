@@ -60,6 +60,19 @@ Agreed so far; these override the sections below where they differ.
   negotiation lever** (offer starter, backup, star) are #45, which also scopes incentive types and contract options.
 - **Renegotiation:** the real rule replaces the 26-week block: a veteran's first renegotiation any time; after that,
   a raise only 12 months after the last one.
+  **Checked against the pro rule 2026-12-01** (the league's contract-language page and the CBA text): the first
+  renegotiation of a veteran contract any time, a later raise only 12 months after the most recent renegotiation;
+  terms from a prior league year can't be renegotiated; after the last regular-season game the current season's
+  terms can't be. **Rob 2026-12-01: match the pros:** extensions, reworks and restructures are allowed in season up
+  to the last regular-season game (the build's week-10 block, figures.json `inSeasonChangeDeadlineWeek`, goes).
+- **Pay cuts and taking less (Rob 2026-12-01):** a pay cut is a **Rework** (no new years, nothing added; no
+  separate option and no forced extra year). An **Extension** can also pay less than his current deal. In both, **he
+  won't take less than what he expects to keep from his current deal**: his guaranteed money plus his unguaranteed
+  money × his chance of not being cut (his place on the depth chart, his value against his pay). So a depth player
+  with nothing guaranteed and a real cut risk takes a cut near his market value; a needed starter or a guaranteed one
+  refuses. **Being asked stings:** an offer below his current pay is a mood reason, bigger with ego and financial
+  ambition, smaller when the cut is plainly fair; it runs through the agent (#42) and the lowball rules (#9). If he
+  says no, you keep him or cut him.
 - **Engine questions:** Q1–Q9 yes (Q4 by the real rule above; Q9 adds incentives and contract options to #45's
   scope). Q10 yes, with the owner's side moved to #15 and delegation limits kept for your GM. Backlog #60 tampering and early contact, #61 multi-team trades added.
 

@@ -40,7 +40,7 @@ TEST_CASE("11 personnel puts a tight end in-line next to the tackle")
     CHECK(PassPlay(ten).tight_end() == -1);
 }
 
-TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward the tight end")
+TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward the tight end" * doctest::test_suite("slow"))
 {
     double y10 = 0, y_ps = 0, y_bs = 0;
     int n = 0;
@@ -65,7 +65,7 @@ TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward 
     CHECK(y_ps / n > y_bs / n - 0.15);
 }
 
-TEST_CASE("the tight end releases outside the end: passes from 11 personnel aren't sacked more")
+TEST_CASE("the tight end releases outside the end: passes from 11 personnel aren't sacked more" * doctest::test_suite("slow"))
 {
     int sacks10 = 0, sacks11 = 0, n = 0, te_targets = 0;
     for (int k = 0; k < 12; ++k) {
@@ -189,9 +189,12 @@ TEST_CASE("play-action: the QB and the back carry out the fake, and the box bite
         // The fake: the QB has met the back, the back is heading into the line.
         CHECK(length(p.world().body(p.qb()).pos - p.world().body(p.receiver(4)).pos) < yards(2));
         CHECK(p.world().body(p.receiver(4)).pos.x > -yards(4.5));
-        while (p.world().time() < Scalar(0.85)) p.step();
+        // The bite, under centre (#98: the full bite - from the gun it's a quarter), against the same dropback.
+        s.under_center = true;
+        PassPlay u(s);
+        while (u.world().time() < Scalar(0.85)) u.step();
         for (int d = 0; d < 7; ++d)
-            if (p.job(d) == Job::Hook) hook_pa += p.world().body(p.defender(d)).pos.x;
+            if (u.job(d) == Job::Hook) hook_pa += u.world().body(u.defender(d)).pos.x;
         s.play = 3; // dagger: a straight dropback
         PassPlay q(s);
         while (q.world().time() < Scalar(0.85)) q.step();
@@ -222,7 +225,7 @@ TEST_CASE("play-action: the tight end's cross is the first read")
     CHECK(targets > n * 4 / 10);
 }
 
-TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't drag on")
+TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't drag on" * doctest::test_suite("slow"))
 {
     // Rulebook sections 15 (the catch: distance) and 18 (tackling: arm tackles and wraps resolve).
     int deep = 0, caught = 0;
@@ -258,7 +261,7 @@ TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't 
     CHECK(after_first / std::max(1, with_attempt) < 9);
 }
 
-TEST_CASE("ball tracking decides deep catches")
+TEST_CASE("ball tracking decides deep catches" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: on a deep ball the distance and adjustment penalties scale with ball
     // tracking, and it sets how far he can adjust to it.
@@ -285,7 +288,7 @@ TEST_CASE("ball tracking decides deep catches")
     CHECK(elite > poor + 8);
 }
 
-TEST_CASE("a wide-open receiver holds an on-target ball, short or deep")
+TEST_CASE("a wide-open receiver holds an on-target ball, short or deep" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: deep difficulty is placement and coverage, not dropping open balls.
     int n_short = 0, held_short = 0, n_deep = 0, held_deep = 0;
@@ -317,7 +320,7 @@ TEST_CASE("a wide-open receiver holds an on-target ball, short or deep")
     CHECK(held_deep > n_deep * 80 / 100);
 }
 
-TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement and ball skills")
+TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement and ball skills" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: a defender at the ball first (placed by how close the flight passes him),
     // the swipe at the catch point, and balls tipped off a receiver's hands in traffic.
@@ -359,7 +362,7 @@ TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement
     CHECK(elite.touched > poor.touched);
 }
 
-TEST_CASE("a hard catch costs the receiver more speed than an easy one")
+TEST_CASE("a hard catch costs the receiver more speed than an easy one" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: the catch costs 35-95% of his velocity by how hard it was.
     double easy_yac = 0, hard_yac = 0;
@@ -488,7 +491,7 @@ TEST_CASE("against Cover 3, runs from 12 and 21 make about what 11 does")
     CHECK(y21 > y11 - 0.5);
 }
 
-TEST_CASE("the play caller picks personnel by situation")
+TEST_CASE("the play caller picks personnel by situation" * doctest::test_suite("slow"))
 {
     int short_heavy = 0, short_n = 0, long_ten = 0, long_n = 0, normal_11 = 0, normal_n = 0;
     for (int g = 0; g < 20; ++g) {
@@ -518,7 +521,7 @@ TEST_CASE("the play caller picks personnel by situation")
     CHECK(double(normal_11) / normal_n > 0.5);
 }
 
-TEST_CASE("the defensive tackles' anchor rating holds up runs at them")
+TEST_CASE("the defensive tackles' anchor rating holds up runs at them" * doctest::test_suite("slow"))
 {
     // The run roll reads a defender's hold - his strength and his anchor, half each - against the blocker's
     // strength (rulebook 16): two anchor-99 tackles give up less on the inside runs than two anchor-40s.

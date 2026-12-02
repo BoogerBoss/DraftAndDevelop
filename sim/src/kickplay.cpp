@@ -493,7 +493,7 @@ void KickPlay::catch_or_land()
         }
         SkillRatings& rr = setup_.returner;
         const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go};
+                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});
@@ -724,7 +724,8 @@ std::uint64_t KickPlay::hash() const
 // middle of the uprights from the hash with a line error of (1.25 + 1.6 x (1 - accuracy)) x (0.5 +
 // distance / 40 m) degrees, x (1 + hash offset / 20 yd). Good if it crosses the goal
 // line at the back of the end zone (the uprights, 18.5 ft apart, 10 ft crossbar) between them and
-// above the bar. Blocked first with chance block_rate (a little more from long range: a lower ball).
+// above the bar. Blocked first with chance block_rate x the kick's length: x0.5 under 35 yd (every extra point; a
+// short kick gets up fast - Rob 2026-12-02, NFL extra points blocked about 0.7%), x1.5 over 45 yd (a lower ball).
 Scalar long_snap_time(int r) { return r < 0 ? kSnapBase : kSnapBase + kSnapSpread * (Scalar(0.75) - unit(r)); }
 Scalar long_snap_block(int r) { return r < 0 ? Scalar(1) : clamp(1 + kSnapBlock * (Scalar(0.75) - unit(r)), Scalar(0.5), Scalar(2)); }
 Scalar long_snap_bad(int r) { return r < 0 ? Scalar(0) : kBadSnap * max(Scalar(0), Scalar(0.75) - unit(r)); }
@@ -733,7 +734,8 @@ FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, S
 {
     FieldGoalResult r;
     const Scalar pw = unit(k.power), acc = unit(k.accuracy);
-    if (rng.next_unit() < block_rate * (distance_yards > 45 ? Scalar(1.5) : Scalar(1)) * long_snap_block(long_snap)) {
+    const Scalar by_length = distance_yards > 45 ? Scalar(1.5) : distance_yards < 35 ? Scalar(0.5) : Scalar(1);
+    if (rng.next_unit() < block_rate * by_length * long_snap_block(long_snap)) {
         r.blocked = true;
         return r;
     }

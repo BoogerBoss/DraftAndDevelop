@@ -60,6 +60,10 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
         fcall::Facts& f = info.season[s].facts;
         fcall::Tokens& t = info.season[s].tokens;
         int wins = 0, losses = 0, ties = 0, streak = 0;
+        // What the record is made of (#110, Rob 2026-11-30 "so what?"): points for and against, home and road, one-score
+        // games (8 points or fewer), the result before the last one.
+        int pf = 0, pa = 0, hw = 0, hl = 0, hg = 0, rw = 0, rl = 0, rg = 0, cw = 0, cl = 0, cg = 0;
+        double prev = 0, lastR = 0;
         const Meeting* lastGame = nullptr;
         for (const Meeting& g : all) {
             if (g.season != season || (g.home != id && g.away != id)) continue;
@@ -69,10 +73,40 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
                 wins += r > 0;
                 losses += r < 0;
                 ties += r == 0;
+                pf += mine;
+                pa += theirs;
+                const bool home = g.home == id;
+                (home ? hg : rg) += 1;
+                if (r > 0) (home ? hw : rw) += 1;
+                if (r < 0) (home ? hl : rl) += 1;
+                if (std::abs(mine - theirs) <= 8) {
+                    ++cg;
+                    cw += r > 0;
+                    cl += r < 0;
+                }
             }
             streak = r == 0 ? 0 : (r > 0 ? (streak > 0 ? streak + 1 : 1) : (streak < 0 ? streak - 1 : -1));
+            prev = lastR;
+            lastR = r == 0 ? 0.5 : r;
             lastGame = &g;
         }
+        f["point_diff"] = pf - pa;
+        f["diff_abs"] = std::abs(pf - pa);
+        f["games_over"] = wins - losses;
+        f["home_wins"] = hw;
+        f["home_losses"] = hl;
+        f["home_games"] = hg;
+        f["road_wins"] = rw;
+        f["road_losses"] = rl;
+        f["road_games"] = rg;
+        f["close_wins"] = cw;
+        f["close_losses"] = cl;
+        f["close_games"] = cg;
+        f["prev_result"] = prev; // the game before the last (1 won, -1 lost, 0.5 tied, 0 none)
+        if (pf != pa) t["diff_words"] = fcall::number_words(std::abs(pf - pa)) + " points";
+        if (hg > 0) t["home_record"] = fcall::record_words(hw, hl, hg - hw - hl);
+        if (rg > 0) t["road_record"] = fcall::record_words(rw, rl, rg - rw - rl);
+        if (cg > 0) t["close_record"] = fcall::record_words(cw, cl, cg - cw - cl);
         f["wins"] = wins;
         f["losses"] = losses;
         f["ties"] = ties;
@@ -81,10 +115,10 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
         f["week"] = m.request.week;
         if (lastGame) {
             const bool home = lastGame->home == id;
-            const int pf = home ? lastGame->hs : lastGame->as, pa = home ? lastGame->as : lastGame->hs;
-            f["last_result"] = pf > pa ? 1 : pf < pa ? -1 : 0.5;
-            f["last_pf"] = pf;
-            f["last_pa"] = pa;
+            const int lpf = home ? lastGame->hs : lastGame->as, lpa = home ? lastGame->as : lastGame->hs;
+            f["last_result"] = lpf > lpa ? 1 : lpf < lpa ? -1 : 0.5;
+            f["last_pf"] = lpf;
+            f["last_pa"] = lpa;
             f["last_home"] = home;
             t["last_opponent"] = w.L.team(home ? lastGame->away : lastGame->home).name;
         }
@@ -101,6 +135,9 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
         if (last) {
             const TeamRecord& r = last->standings.of(id);
             f["last_season_wins"] = r.w;
+            f["last_season_losses"] = r.l;
+            f["last_season_games"] = r.w + r.l + r.t;
+            t["last_season_record"] = fcall::record_words(r.w, r.l, r.t);
             f["last_season_playoff"] = r.seed > 0;
             f["champion"] = last->bracket.champion == id;
         }
@@ -113,6 +150,7 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
     mf["rival"] = home.rivalId == ids[1] || away.rivalId == ids[0];
     mf["rivalry"] = std::round(rivalry(w, ids[0], ids[1]));
     int meetings = 0, hw = 0, aw = 0, streak = 0;
+    int sm = 0, shw = 0, saw = 0, lm = 0, lhw = 0, law = 0; // this season's meetings, last season's (Rob 2026-12-01: more why)
     const Meeting* lastMeet = nullptr;
     for (const Meeting& g : all) {
         const bool fwd = g.home == ids[0] && g.away == ids[1], rev = g.home == ids[1] && g.away == ids[0];
@@ -122,6 +160,8 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
         const int r = h > a ? 1 : h < a ? -1 : 0;
         hw += r > 0;
         aw += r < 0;
+        if (g.season == season) ++sm, shw += r > 0, saw += r < 0;
+        if (g.season == season - 1) ++lm, lhw += r > 0, law += r < 0;
         streak = r == 0 ? 0 : (r > 0 ? (streak > 0 ? streak + 1 : 1) : (streak < 0 ? streak - 1 : -1));
         lastMeet = &g;
     }
@@ -129,6 +169,12 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
     mf["home_wins"] = hw;
     mf["away_wins"] = aw;
     mf["streak"] = streak;
+    mf["season_meetings"] = sm;
+    mf["season_home_wins"] = shw;
+    mf["season_away_wins"] = saw;
+    mf["ls_meetings"] = lm;
+    mf["ls_home_wins"] = lhw;
+    mf["ls_away_wins"] = law;
     if (lastMeet) {
         const bool fwd = lastMeet->home == ids[0];
         const int h = fwd ? lastMeet->hs : lastMeet->as, a = fwd ? lastMeet->as : lastMeet->hs;
@@ -522,13 +568,40 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
             }
         }
     }
+    // Game logs (#110): each player's best game this season so far, from the season's earlier box scores.
+    struct Log {
+        int games = 0, rush = 0, rec = 0, pass = 0, sacks = 0, catches = 0;
+    };
+    auto logs = std::make_shared<std::map<std::string, Log>>();
+    if (engine)
+        for (const auto& [gid, b] : engine->boxes) {
+            if (b.season != season || gid == m.request.id) continue;
+            for (const auto& side : b.players)
+                for (const SimPlayerLine& pl : side) {
+                    if (pl.playerId.empty() || pl.snaps <= 0) continue;
+                    Log& g = (*logs)[pl.playerId];
+                    ++g.games;
+                    g.rush = std::max(g.rush, pl.line.rush_yards);
+                    g.rec = std::max(g.rec, pl.line.rec_yards);
+                    g.pass = std::max(g.pass, pl.line.pass_yards);
+                    g.sacks = std::max(g.sacks, pl.line.sacks);
+                    g.catches = std::max(g.catches, pl.line.receptions);
+                }
+        }
     const std::string homeCity = w.L.team(ids[0]).city;
     const bool neutral = m.request.neutral;
-    info.background = [wp, mc, ids, season, engine, shares, leaders, homeCity, neutral](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
+    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
         const Player* p = who(*wp, mc, side, person);
         if (!p) return;
         World& W = *wp;
         const PlayerFile& file = W.file(p->id);
+        // His position group, for the analyst's breakdown ("the safety bit on the fake").
+        static const std::pair<const char*, const char*> kGroups[] = {{"CB", "cornerback"}, {"S", "safety"}, {"LB", "linebacker"}, {"DL", "defensive lineman"}};
+        for (int g = 0; g < 4; ++g)
+            if (p->group == kGroups[g].first) {
+                f["pos_group"] = g + 1;
+                t["pos_words"] = kGroups[g].second;
+            }
         f["rookie"] = p->yearsPro == 0;
         f["years_pro"] = p->yearsPro;
         f["draft_round"] = file.draftRound;
@@ -619,6 +692,27 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
                     f["new_deal"] = 1;
                     break;
                 }
+            // Back from an injury (#110): out on the public reports of the weeks just before this one (he didn't play).
+            if (mc.request.week > 0)
+                if (const auto ti = W.teams.find(p->teamId); ti != W.teams.end()) {
+                    const auto& reps = ti->second.injuryReports;
+                    int out = 0, expect = mc.request.week - 1;
+                    std::string part;
+                    for (auto r = reps.rbegin(); r != reps.rend(); ++r) {
+                        if (r->season != season || r->week >= mc.request.week) continue;
+                        if (r->week < expect - 1) break; // (a bye week has no report; a longer gap ends the run)
+                        const InjuryReportLine* x = report_line(&*r, p->id);
+                        if (!x || x->played) break;
+                        if (out == 0) part = x->bodyPart;
+                        ++out;
+                        expect = r->week - 1;
+                    }
+                    if (out > 0) {
+                        f["back_games"] = out;
+                        t["back_words"] = "after missing " + (out == 1 ? std::string("last week") : fcall::number_words(out) + " games") + " with " +
+                                          injury_words(part);
+                    }
+                }
             if (const InjuryReportLine* l = report_line(report_of(W, p->teamId, mc.request.week), p->id)) {
                 if (l->designation == "Questionable" || l->designation == "Doubtful") {
                     f["inj_status"] = l->designation == "Doubtful" ? 2 : 1;
@@ -645,6 +739,14 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
             f["career_pass_td"] = file.priorSeasons > 0 ? -1 : ptd;
             for (const auto& [k, ranks] : *leaders)
                 if (const auto it = ranks.find(p->id); it != ranks.end()) f["lg_rank_" + k] = it->second;
+            if (const auto it = logs->find(p->id); it != logs->end()) {
+                f["games_logged"] = it->second.games;
+                f["best_rush_yds"] = it->second.rush;
+                f["best_rec_yds"] = it->second.rec;
+                f["best_pass_yds"] = it->second.pass;
+                f["best_sacks"] = it->second.sacks;
+                f["best_catches"] = it->second.catches;
+            }
             // His season so far and last season (#110 C3 stories).
             if (const auto it = engine->seasonStats.find(p->id); it != engine->seasonStats.end()) {
                 if (const auto y = it->second.find(season); y != it->second.end()) {

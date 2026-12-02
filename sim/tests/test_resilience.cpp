@@ -101,7 +101,7 @@ TEST_CASE("an interception dips the QB and the play-caller; a poor play-caller m
     CHECK(bad > 0.08); // 0.25 x 0.9^1.5 - 0.088, offence and defence each
 }
 
-TEST_CASE("the coaches' minds: off games follow consistency; blunders come in big moments, more with poor concentration")
+TEST_CASE("the coaches' minds: off games follow consistency; blunders come in big moments, more with poor concentration" * doctest::test_suite("slow"))
 {
     auto off_share = [](int consistency) {
         int off = 0, n = 0;
@@ -145,7 +145,7 @@ TEST_CASE("the coaches' minds: off games follow consistency; blunders come in bi
     CHECK(sloppy > 0);
 }
 
-TEST_CASE("a clutch coach calls better in big moments, a shaky one worse (only below an average caller's)")
+TEST_CASE("a clutch coach calls better in big moments, a shaky one worse (only below an average caller's)" * doctest::test_suite("slow"))
 {
     auto poor_late = [](int clutch) {
         int calls = 0;

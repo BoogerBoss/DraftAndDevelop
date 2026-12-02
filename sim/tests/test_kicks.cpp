@@ -122,6 +122,21 @@ TEST_CASE("field goals: make rates fall with distance; the better kicker makes m
     CHECK(rate(elite, 52) > rate(weak, 52) + 0.2);
 }
 
+TEST_CASE("blocked kicks by length: half under 35 yards (every extra point), x1.5 over 45")
+{
+    auto blocked = [](Scalar d) {
+        Pcg32 rng(29);
+        int b = 0;
+        for (int i = 0; i < 20000; ++i) b += kick_field_goal(KickerRatings{}, d, 0, Scalar(0.1), rng).blocked ? 1 : 0;
+        return b / 20000.0;
+    };
+    const double xp = blocked(33), mid = blocked(40), lng = blocked(50);
+    MESSAGE("blocked at a 10% rate: 33 yd " << xp << ", 40 yd " << mid << ", 50 yd " << lng);
+    CHECK(xp == doctest::Approx(0.05).epsilon(0.1));
+    CHECK(mid == doctest::Approx(0.10).epsilon(0.1));
+    CHECK(lng == doctest::Approx(0.15).epsilon(0.1));
+}
+
 TEST_CASE("kicks replay the same, and games play them live")
 {
     KickSetup s;

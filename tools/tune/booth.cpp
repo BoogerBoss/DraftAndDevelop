@@ -29,6 +29,9 @@ const char* slot_name(const std::string& s)
     if (s == "story") return "story  ";
     if (s == "note") return "note   ";
     if (s == "clock") return "clock  ";
+    if (s == "referee") return "referee";
+    if (s == "timeout") return "timeout";
+    if (s == "injury") return "injury ";
     return "segment";
 }
 
@@ -88,7 +91,7 @@ int run_booth(int games, int argc, char** argv)
                     else
                         std::printf("\n");
                 }
-                std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, l.speaker == Speaker::PlayByPlay ? info.pbp_name.c_str() : info.analyst_name.c_str(),
+                std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, speaker_name(info, l.speaker).c_str(),
                             slot_name(l.slot), l.text.c_str());
                 if (why) std::printf("                         [%s, score %d: %s]\n", l.rule.c_str(), l.score, l.why.c_str());
             }
@@ -123,7 +126,7 @@ int run_booth(int games, int argc, char** argv)
         }
     }
     std::printf("Over %d games, %d scrimmage snaps, %d lines (%.1f a snap):\n", games, snaps, total_lines, double(total_lines) / std::max(1, snaps));
-    std::printf("  analyst on %.0f%% of snaps (target 25-40%%), a storyline on %.0f%%, %d follow-ups\n", 100.0 * analyst / std::max(1, snaps),
+    std::printf("  analyst on %.0f%% of snaps (target 25-45%%), a storyline on %.0f%%, %d follow-ups\n", 100.0 * analyst / std::max(1, snaps),
                 100.0 * angles / std::max(1, snaps), follow);
     std::printf("  talk %.1f s a snap; quiet %.0f%% of the time between snaps (target 40-60%% of a 38 s gap, at least 10 s)\n", spoken / std::max(1, snaps),
                 100.0 * room / std::max(1.0, 38.0 * snaps));

@@ -19,7 +19,15 @@ namespace fmgmt {
 // games out from the type's outcomes (x proneness and wear), its tier, injury rust, the team's fogged
 // recovery range; from Severe the permanent loss (until the progression rebuild), the cliff chance and
 // proneness. 0 games = a knock (logged as "knock", no time lost).
-void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& type = "");
+void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& type = "",
+                    const std::string& tierClass = "");
+// #93: an injury the sim had on a play: the type drawn from #33's table limited to that body area, the games out limited
+// to the class the game played it as (minor: up to 1 game, moderate: 2-3, serious: 4 and up), then inflicted as any
+// other; an aggravation in the game adds #33's setback.
+void inflict_game_injury(World& w, const std::string& team, const GameInjuryReport& g, Rng& r);
+// #93: his in-game injury-chance weight for the sim (1 = average): injury_weight x the re-injury window x the team's
+// prevention (the position's risk comes from his contacts in the sim).
+double in_game_injury_risk(const World& w, const Player& p, const PlayerFile& f, const std::string& team);
 // #33: the tier for true games out (Minor 0-1, Moderate 2-3, Serious 4-8, Severe 9-16, Major 17+).
 std::string injury_tier(const World& w, int games);
 // #33: how likely he is to be the one hurt: injury_weight x his position's rate / 20 x the re-injury window

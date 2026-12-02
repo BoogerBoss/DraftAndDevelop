@@ -90,7 +90,8 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams})
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
+                   &r.acceleration, &r.agility, &r.change_of_direction})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
@@ -111,6 +112,9 @@ BodyParams body_params_from(const LinemanRatings& in)
     p.max_speed = Scalar(4.5) + 2 * unit(r.speed);
     p.sprint_speed = p.max_speed + 1;
     p.turn_rate = 6 + 8 * unit(r.footwork);
+    p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33): running free only
+    p.agility_scale = movement_scale(r.agility);
+    p.cod_scale = movement_scale(r.change_of_direction);
     return p;
 }
 

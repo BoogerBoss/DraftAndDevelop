@@ -53,10 +53,34 @@ constexpr Scalar kSideline = Scalar(24.38);   // half of 53 1/3 yards
 constexpr Scalar kHash = yards(Scalar(3.08));   // NFL hashes: 70'9" in from each sideline
 constexpr Scalar kNumbers = yards(Scalar(17.67)); // top of the numbers: 9 yards in from the sideline
 constexpr int kClassifyTicks = 40;              // about 4 steps
+// #98 look-offs: the eye lean (eye_follow).
+constexpr Scalar kEyeLean = Scalar(0.35), kEyeFollowK = Scalar(2.0), kEyeFollowMin = Scalar(0.4), kEyeFollowMax = Scalar(1.7);
 constexpr Scalar kThirdCushion = Scalar(7);     // the deep-third corner's cushion over #1 at the snap (yd)
 constexpr Scalar kThirdDrive = Scalar(12);      // ... he drives on #1's short break at this depth or less (yd)
 constexpr Scalar kZoneGap = Scalar(2.4);        // #89 A: zone coverage's pull on how far over a route he sits
 constexpr Scalar kZoneBreak = Scalar(12);       // #89 A: zone coverage's ticks on the break on a throw in his zone
+// #112 landmarks: how far past his area's edge a zone player reaches for a receiver - kZoneSlack + kZoneReach x (zone
+// coverage - 0.75) yd (3 at 75, 3.96 at 99, 2 at 50). (Tried and dropped, 2026-12-01: hand-offs as how hard he holds the
+// receiver he has, 2 x (1 + 2 x (0.75 - zone coverage)) yd - a poor zone Mike holding on made Cover 4 better, 48.8%
+// complete against 59.6% with a good one: in a matching coverage holding on is right. Hand-offs come with #112's named
+// rules.)
+constexpr Scalar kZoneSlack = Scalar(3), kZoneReach = Scalar(4);
+// #112 hand-offs: a receiver leaving one zone defender's area for the next one's (a crosser, a drag, a dig) is passed on.
+// The pair can get it wrong through the two rolls a communication rule has (proposal Q4), no new one:
+// - late (a lapse, concentration): the new man picks him up kHandLateTicks late (a step behind), chance kHandLate x
+//   the concentration curve (x3 at 1, x1 at 10, x0.25 at 20, the game's lapse curve) x (1 + kHandZone x (0.75 - his
+//   zone coverage)), at least 0;
+// - bust (the passer's scheme discipline, under 75: bust_odds): the passer doesn't let him go - both take him for
+//   kHandBustTicks and the passer's own area is left open.
+// Once a receiver's been passed he isn't rolled again for kHandCool ticks (a match that flickers rolls once). Not on
+// the defender you control (your choices are his communication).
+constexpr Scalar kHandLate = Scalar(0.10), kHandZone = Scalar(2);
+constexpr int kHandLateTicks = 18, kHandBustTicks = 60, kHandCool = 45;
+Scalar conc_curve(int c)
+{
+    const Scalar x = clamp(Scalar(c), Scalar(1), Scalar(20));
+    return x <= 10 ? Scalar(3) - Scalar(2) * (x - 1) / 9 : Scalar(1) - Scalar(0.75) * (x - 10) / 10;
+}
 
 bool deep_job(Job j)
 {
@@ -836,6 +860,9 @@ Vec2 PassPlay::anchor(int i, int lag) const
 // The downfield contest's constants (#89 T3-28/29; PassPlay::squeeze, below).
 constexpr Scalar kSqueezeCap = Scalar(0.93), kSqueezeNear = Scalar(1.6), kSqueezeVertical = Scalar(0.7), kSqueezeBase = Scalar(0.4), kSqueezeSlope = Scalar(1.5);
 constexpr int kSqueezeEvery = 30;
+// The sideline pin (#89 T3-29): a squeeze won with the receiver within kPinZone of his sideline and the defender on his
+// inside pins him there - no room to stack or fade: his speed cap tightens to kPinCap (the catch point's cost: passplay.cpp).
+constexpr Scalar kPinZone = Scalar(9 * 0.9144), kPinCap = Scalar(0.88), kPinSideline = Scalar(24.38);
 
 // Man technique, each tick before the throw: the jam at the line, the pedal and the hip turn, and
 // the reaction to the break. These are what cost a man defender ground (reports/NFL man coverage
@@ -855,6 +882,7 @@ void PassPlay::man_technique()
         for (int k = 0; k < 5; ++k)
             if (squeeze_by_[std::size_t(k)] >= 0) w_.set_speed_scale(receivers_[std::size_t(k)], 1);
         squeeze_by_.fill(-1);
+        pinned_.fill(false);
         return;
     }
     for (int i = 0; i < 7; ++i) {
@@ -959,10 +987,13 @@ void PassPlay::man_technique()
     // The squeeze (#89 T3-28/29): while the man defender wins it, the receiver runs no faster than kSqueezeCap of him.
     for (int k = 0; k < 5; ++k) {
         const int by = squeeze_by_[std::size_t(k)];
+        pinned_[std::size_t(k)] = false;
         if (by < 0 || jam_until_[std::size_t(k)] > 0) continue;
         const Body& d = w_.body(defenders_[std::size_t(by)]);
         const Body& r = w_.body(receivers_[std::size_t(k)]);
-        w_.set_speed_scale(receivers_[std::size_t(k)], min(Scalar(1), kSqueezeCap * d.params.sprint_speed / r.params.sprint_speed));
+        const bool pin = abs(r.pos.y) > kPinSideline - kPinZone && abs(d.pos.y) < abs(r.pos.y) && d.pos.y * r.pos.y >= 0; // inside him, his side
+        pinned_[std::size_t(k)] = pin;
+        w_.set_speed_scale(receivers_[std::size_t(k)], min(Scalar(1), (pin ? kPinCap : kSqueezeCap) * d.params.sprint_speed / r.params.sprint_speed));
     }
     for (int k = 0; k < 5; ++k) {
         if (jam_until_[std::size_t(k)] == 0) continue;
@@ -1008,6 +1039,8 @@ void PassPlay::squeeze(int i, int k, const ManTech& m, int tick)
     if (rng01() < p) {
         by = i;
         ++report_.squeezes;
+        rode_by_[std::size_t(k)] = i; // (#89 T3-29: the pin reads it)
+        rode_tick_[std::size_t(k)] = tick;
     } else if (by == i) {
         by = -1;
         w_.set_speed_scale(receivers_[std::size_t(k)], 1);
@@ -1027,20 +1060,26 @@ void PassPlay::assign_zone_matches()
     for (int i = 0; i < 7; ++i) {
         if (lock_[std::size_t(i)] >= 0) taken[std::size_t(lock_[std::size_t(i)])] = true;
     }
+    const int tick = static_cast<int>(w_.tick());
     std::vector<Pair> pairs;
     for (int i = 0; i < 7; ++i) {
         const Role& z = roles_[std::size_t(i)];
         if (z.job == Job::Man || deep_job(z.job) || lock_[std::size_t(i)] >= 0) continue;
+        if (tick < hand_bust_until_[std::size_t(i)]) { // #112: a busted hand-off - he's still on the man he should have passed
+            zone_match_[std::size_t(i)] = hand_bust_k_[std::size_t(i)];
+            continue;
+        }
         const Body& d = w_.body(defenders_[std::size_t(i)]);
         const int lag = defender_lag(i);
         const Vec2 home = anchor(i, lag);
         const Scalar widen = home.y - z.landmark.y; // how far his area has shifted
+        const Scalar slack = zone_slack(i);
         for (int k = 0; k < 5; ++k) {
             if (taken[std::size_t(k)]) continue;
             const BodyId rid = receivers_[std::size_t(k)];
             const Vec2 rp = seen(rid, lag);
             const Vec2 rv = seen_vel(rid, lag);
-            if (rp.y < z.y_min + min(widen, Scalar(0)) - yards(3) || rp.y > z.y_max + max(widen, Scalar(0)) + yards(3)) continue;
+            if (rp.y < z.y_min + min(widen, Scalar(0)) - slack || rp.y > z.y_max + max(widen, Scalar(0)) + slack) continue;
             if (rp.x < -yards(6) || rp.x > yards(15)) continue; // a swing behind the line counts too
             // A vertical past his hand-off depth belongs to the deep players.
             const bool vertical = rv.x > Scalar(5) && abs(rv.y) < rv.x;
@@ -1056,6 +1095,36 @@ void PassPlay::assign_zone_matches()
         if (zone_match_[std::size_t(p.d)] >= 0 || taken[std::size_t(p.r)]) continue;
         zone_match_[std::size_t(p.d)] = p.r;
         taken[std::size_t(p.r)] = true;
+    }
+    roll_handoffs();
+}
+
+void PassPlay::roll_handoffs()
+{
+    const int tick = static_cast<int>(w_.tick());
+    for (int i = 0; i < 7; ++i) {
+        const int k = zone_match_[std::size_t(i)];
+        if (k < 0 || prev_match_[std::size_t(i)] == k || tick < hand_cool_[std::size_t(k)]) continue;
+        // Who had him: a zone defender (no lock now) whose match he was last tick.
+        int j = -1;
+        for (int q = 0; q < 7; ++q)
+            if (q != i && prev_match_[std::size_t(q)] == k && lock_[std::size_t(q)] < 0 && zone_match_[std::size_t(q)] != k) j = q;
+        if (j < 0) continue;
+        hand_cool_[std::size_t(k)] = tick + kHandCool;
+        ++report_.handoffs;
+        const bool mine_i = user_live_ && defenders_[std::size_t(i)] == user_def_, mine_j = user_live_ && defenders_[std::size_t(j)] == user_def_;
+        const SkillRatings& ri = setup_.defenders[std::size_t(i)];
+        const SkillRatings& rj = setup_.defenders[std::size_t(j)];
+        if (!mine_j && rng01() < scheme_bust_odds(rj.scheme_r())) {
+            hand_bust_until_[std::size_t(j)] = tick + kHandBustTicks;
+            hand_bust_k_[std::size_t(j)] = k;
+            zone_match_[std::size_t(j)] = k;
+            ++report_.handoff_bust;
+        }
+        if (!mine_i && rng01() < kHandLate * conc_curve(ri.concentration) * max(Scalar(0), 1 + kHandZone * (Scalar(0.75) - unit(ri.zone_r())))) {
+            hand_late_until_[std::size_t(i)] = tick + kHandLateTicks;
+            ++report_.handoff_late;
+        }
     }
 }
 
@@ -1131,6 +1200,28 @@ Vec2 PassPlay::lock_target(int i, int lag) const
     return p;
 }
 
+// #98 look-offs (Rob 2026-11-30): a defender reading the QB's eyes moves kEyeLean of the way toward where he looks
+// (at most 4 yd deep, 3 yd underneath), times this: 1 + kEyeFollowK x (0.75 - play recognition), within
+// [kEyeFollowMin, kEyeFollowMax] - x0.52 at 99 (a sharp safety stays home), x1.7 at 40 (a raw one drifts). Was a
+// fixed 0.35 for everyone (= 75 now).
+Scalar PassPlay::eye_follow(int i) const
+{
+    const Scalar pr = unit(setup_.defenders[std::size_t(i)].play_recognition);
+    return clamp(Scalar(1) + kEyeFollowK * (Scalar(0.75) - pr), kEyeFollowMin, kEyeFollowMax);
+}
+
+// #112: the curl-flat and apex players play by leverage rules (section 4: over the top of #2's stem, walling #2); the
+// generic zone pieces - how tight he sits, how far he reaches - pulled a good one off them (the slot defender at 95
+// against 55: Cover 3 +0.45 yards a dropback, Cover 4 +0.51), so for them those stay fixed.
+bool PassPlay::zone_leverage_job(Job j) { return j == Job::CurlFlat || j == Job::Apex; }
+
+// #112 landmarks: how far past his area's edge he reaches (kZoneSlack + kZoneReach x (zone coverage - 0.75) yd).
+Scalar PassPlay::zone_slack(int i) const
+{
+    if (zone_leverage_job(roles_[std::size_t(i)].job)) return yards(kZoneSlack); // (#112: his leverage rules, as the gap)
+    return yards(max(Scalar(0.5), kZoneSlack + kZoneReach * (unit(setup_.defenders[std::size_t(i)].zone_r()) - Scalar(0.75))));
+}
+
 // Deep players: deeper than the deepest threat in the zone, positioned between threats by rule.
 Vec2 PassPlay::deep_target(int i, int lag) const
 {
@@ -1160,9 +1251,11 @@ Vec2 PassPlay::deep_target(int i, int lag) const
     const Scalar s = r.side;
     // The middle-of-the-field safety reads the quarterback: he leans toward where he's looking
     // (what a look-off exploits).
+    // #98: how far he follows them reads his play recognition (eye_follow: x1 at 75).
+    const Scalar follow = eye_follow(i);
     auto eye_lean = [&](Vec2 tgt) {
         const Vec2 eyes = seen_eyes(lag);
-        if (eyes.x > yards(6)) tgt.y += clamp((eyes.y - tgt.y) * Scalar(0.35), -yards(4), yards(4));
+        if (eyes.x > yards(6)) tgt.y += clamp((eyes.y - tgt.y) * kEyeLean * follow, -yards(4) * follow, yards(4) * follow);
         return tgt;
     };
 
@@ -1315,6 +1408,8 @@ Vec2 PassPlay::zone_target(int i, int lag) const
     if (t < Scalar(0.6)) return z.landmark; // the drop comes first: get to your spot
 
     Vec2 target;
+    // #112: a hand-off picked up late - he holds his spot a step longer before he goes to the man.
+    if (static_cast<int>(w_.tick()) < hand_late_until_[std::size_t(i)]) return prev_target_[std::size_t(i)];
     const int pick = zone_match_[std::size_t(i)];
     if (pick >= 0) {
         // Sit on the route between him and the QB, inside, without giving up depth: a soft flat
@@ -1328,7 +1423,9 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         if (z.job == Job::Apex) gap = yards(1.5);
         if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike || z.job == Job::BracketIn) gap = 0;
         // #89 A: how tight he sits under it is his zone coverage: x(1 + 2.4 x (0.75 - zone coverage)), at least 0.
-        gap *= max(Scalar(0), 1 + kZoneGap * (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].zone_r())));
+        // #112: not the curl-flat and apex players - their leverage rules (over the top of #2's stem, walling #2) set
+        // where they sit, and a tighter good one gave up more yards (zone_leverage_job).
+        if (!zone_leverage_job(z.job)) gap *= max(Scalar(0), 1 + kZoneGap * (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].zone_r())));
         // 3rd and 4th down: squeeze anything short of the line to gain - sit on it, tackle it short.
         if (setup_.down >= 3 && setup_.to_go >= 3 && pp.x < yards(static_cast<Scalar>(setup_.to_go))) gap = min(gap, yards(0.5));
         target.x = max(target.x, min(z.landmark.x, pp.x + gap));
@@ -1352,7 +1449,9 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         target = home + (nearest_pos - home) * Scalar(0.3);
         // Nobody in his area: he plays the quarterback's eyes, drifting toward where he's looking.
         const Vec2 eyes = seen_eyes(lag);
-        if (eyes.x > 0 && abs(eyes.y - home.y) < yards(12)) target.y += clamp((eyes.y - target.y) * Scalar(0.35), -yards(3), yards(3));
+        // (#98: as far as his play recognition lets him - eye_follow.)
+        const Scalar follow = eye_follow(i);
+        if (eyes.x > 0 && abs(eyes.y - home.y) < yards(12)) target.y += clamp((eyes.y - target.y) * kEyeLean * follow, -yards(3) * follow, yards(3) * follow);
     }
     // The plain middle-hole player lives at 10 yards: completions 3-5 yards behind him are the
     // price of Cover 2 (the Tampa Mike's deeper drop is what closes it).
@@ -1360,7 +1459,8 @@ Vec2 PassPlay::zone_target(int i, int lag) const
     const Scalar cap = z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::BracketIn ? yards(10) : (z.job == Job::TampaMike ? yards(13) : yards(15));
     target.x = min(target.x, cap);
     const Scalar widen = anchor(i, lag).y - z.landmark.y;
-    target.y = clamp(target.y, z.y_min + min(widen, Scalar(0)) - yards(3), z.y_max + max(widen, Scalar(0)) + yards(3));
+    const Scalar slack = zone_slack(i);
+    target.y = clamp(target.y, z.y_min + min(widen, Scalar(0)) - slack, z.y_max + max(widen, Scalar(0)) + slack);
     return target;
 }
 

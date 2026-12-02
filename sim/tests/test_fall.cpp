@@ -47,7 +47,7 @@ Carry carries(F edit, int reps = 40, int down = 1, int to_go = 10)
 
 } // namespace
 
-TEST_CASE("a big, trucking back falls forward further than a small one")
+TEST_CASE("a big, trucking back falls forward further than a small one" * doctest::test_suite("slow"))
 {
     const Carry avg = carries([](PassSetup&) {});
     const Carry power = carries([](PassSetup& s) {
@@ -70,7 +70,7 @@ TEST_CASE("a big, trucking back falls forward further than a small one")
     CHECK(power.fall / power.n > scat.fall / scat.n + 0.15);
 }
 
-TEST_CASE("trucking alone moves the pile; a square, willing tackler stops it")
+TEST_CASE("trucking alone moves the pile; a square, willing tackler stops it" * doctest::test_suite("slow"))
 {
     const Carry lo = carries([](PassSetup& s) { s.receivers[4].trucking = 40; });
     const Carry hi = carries([](PassSetup& s) { s.receivers[4].trucking = 99; });
@@ -89,7 +89,7 @@ TEST_CASE("trucking alone moves the pile; a square, willing tackler stops it")
     CHECK(ankles.fall / ankles.n > square.fall / square.n + 0.1);
 }
 
-TEST_CASE("balance keeps him up and falling forward")
+TEST_CASE("balance keeps him up and falling forward" * doctest::test_suite("slow"))
 {
     const Carry lo = carries([](PassSetup& s) { s.receivers[4].balance = 40; });
     const Carry hi = carries([](PassSetup& s) { s.receivers[4].balance = 99; });
@@ -128,7 +128,7 @@ TEST_CASE("a gang tackle stops his fall")
     CHECK(gang / ng < one / n1 - 0.25);
 }
 
-TEST_CASE("he reaches for the line to gain on 3rd and short, by his tendency")
+TEST_CASE("he reaches for the line to gain on 3rd and short, by his tendency" * doctest::test_suite("slow"))
 {
     const Carry never = carries([](PassSetup& s) { s.receivers[4].reach_for_it = 0; }, 40, 3, 2);
     const Carry always = carries([](PassSetup& s) { s.receivers[4].reach_for_it = 100; }, 40, 3, 2);

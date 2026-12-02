@@ -56,6 +56,12 @@ is a placeholder to tune; real-league counts still to source._
   (#36's tracks), so they claim the right players more often.
 - **Blocking claims:** a team occasionally claims a player mainly to keep him from a division rival just behind it in
   the order. Rare: only when he's cheap, the rival clearly wants him, and the GM is competitive (odds by #44).
+  - **The blocker guesses, it never knows** (Rob 2026-12-02; the build read the rival's real claim decision, which
+    broke A4): it judges "the rival wants him" the way your staff would, from the rival's visible needs (#11's
+    projection of the rival's roster: depth at his position, injuries) and its own pro scouts' read of him (#36; a
+    team that knows him badly misjudges more), and blocks only when that guess reads **likely** or better. So a team
+    sometimes blocks a player the rival never wanted (a wasted roster spot, shown as a misjudgement) and sometimes
+    misses a real one. Your own claims are never visible to AI teams before the wire clears.
 - **For you:** as #12: waivers stop when a scout flags a player; delegated claims follow your rules.
 
 ### A4. Fog
@@ -82,6 +88,10 @@ is a placeholder to tune; real-league counts still to source._
 - A poach becomes an offer with a short keep window; the original team's AI chooses promote, raise or let go by value;
   the player chooses by #45's value and opportunity.
 - Waiver interest from value, contract cost and need, with knowledge from #36; blocking claims as rare odds.
+- **Blocking claims fix (Rob 2026-12-02):** `register_waiver_interest` / `blocking_claim` stop reading the rival's entry in
+  `waiverInterest`; the blocker estimates the rival's want from the rival's visible needs and its own pro-scouting
+  read, and blocks at "likely" or better. Check that the human team's claims are never read by AI. Soak: blocks a
+  season stay 0–5, with some wasted (the rival never wanted him).
 - Stash odds on the cut-down export. Headless first.
 
 ## Questions for Rob

@@ -31,7 +31,24 @@ struct BodyParams {
     Scalar base_width = 1;              // balance: scales the force needed to unbalance
     Scalar turn_rate = 12;              // rad/s
     Scalar get_up_time = Scalar(1.5);   // s on the ground after a fall
+    // The movement ratings (#89 13-15, rulebook 33), as scales on the legs' push while he runs free (no hands on
+    // him): acceleration the push the way he's going (getting to speed); agility (at low speed) and change of
+    // direction (at full speed) the push sideways or braking (a lateral step, a cut). 1 = as before (75, or the
+    // rating not supplied). movement_scale() turns a rating into one.
+    Scalar accel_scale = 1;
+    Scalar agility_scale = 1;
+    Scalar cod_scale = 1;
 };
+
+// A movement rating (0..100) as a push scale: 1 at 75, +-kMovementSpread a whole rating unit (99 -> 1.137,
+// 50 -> 0.857: a skill player's 10-yard time about 0.15 s apart, rulebook 33). -1 = not supplied: 1.
+inline constexpr Scalar kMovementSpread = Scalar(0.57);
+inline Scalar movement_scale(int rating)
+{
+    if (rating < 0) return 1;
+    const Scalar u = static_cast<Scalar>(rating < 0 ? 0 : (rating > 100 ? 100 : rating)) / 100;
+    return 1 + kMovementSpread * (u - Scalar(0.75));
+}
 
 // One player on the field: a 2D body. Position and velocity are on the field plane;
 // facing is a unit vector.

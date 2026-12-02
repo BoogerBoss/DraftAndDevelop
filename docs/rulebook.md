@@ -305,7 +305,9 @@ Sources: R (zone defender rules), with T on the distances.
   5 yd) to 20 yd, preferring his lean side. Otherwise he settles at 12 (never past 13), opened
   3 yd to his lean side.
 - **Matching the rest:** zone players without a lock share the remaining receivers:
-  - **Eligible pairs:** the receiver is inside his band (±3 yd, shifted if his spot moved),
+  - **Eligible pairs:** the receiver is inside his band (±3 yd, shifted if his spot moved; #112: ±(3 + 4 x (zone
+    coverage - 0.75)) yd, at least 0.5 - 3.96 at 99, 2 at 50, his reach past his landmarks; his spot is held to the
+    same band),
     between 6 yd behind the line and 15 yd deep, and not a vertical past his carry depth.
   - **Cost:** 0.7 x distance from his spot + 0.3 x distance from him, minus 2 yd if it's the
     receiver he had last tick (stickiness).
@@ -321,7 +323,8 @@ Sources: R (zone defender rules), with T on the distances.
   | Apex | 1.5 yd deeper |
   | Middle hole, robber, Tampa Mike, bracket-in | level, no gap |
 
-  Each gap x(1 + 2.4 x (0.75 - zone coverage)), at least 0 (#89 A): 0.42 at 99, 1.6 at 50. (Tried and
+  Each gap x(1 + 2.4 x (0.75 - zone coverage)), at least 0 (#89 A): 0.42 at 99, 1.6 at 50 - not for the curl-flat and
+  apex players since #112 (their leverage rules set where they sit; section 41). (Tried and
   dropped: a poor zone player dropping short of his landmark, or late out of his stance - both made the
   defence *better*: an underneath player near the line chokes the short game, and the QB doesn't punish
   the space behind him. Logged for the pass-timing work.)
@@ -453,6 +456,16 @@ R (man coverage technique), parameters T against measured separation.
   - **Measured** (test, four verticals against Cover 1, 2-Man and Cover 0, receivers at speed 97 against corners
     at 72; squeeze / hands 40 / 95 against 95 / 40): 16.5 against 15.7 yards an attempt; contests won 0.24 against
     4.3 a play. The QB mostly throws to the man who isn't squeezed, so separation at the throw barely moves.
+- **The sideline pin** (#89 T3-29; Rob 2026-12-02). A man defender who's won the contest from his receiver's inside
+  rides him toward his sideline: the receiver's stick leans 0.5 outward while he's more than 6 m from the middle and
+  more than 1.5 m from the sideline (`PassPlay::pin_lean`). Within 9 yd of the sideline, with the defender inside or
+  on top of him (up to 0.5 m outside), the squeeze caps him at 0.88 of the defender's speed (not 0.93). At the catch
+  point the pin costs the catch: his man won the squeeze within 2.5 s before the throw, is within 3 m and inside or
+  on top of him, and the ball comes down within 9 yd of the sideline: the catch chance - 0.25 x how deep into those
+  9 yd (full from 3 yd in) - no room to get his feet down (`PassReport::pinned`). A corner playing outside leverage
+  (Cover 1's) doesn't pin: he's not inside. Measured (test, four verticals against Cover 1, 2-Man and Cover 0):
+  route squeeze 40 / 95, throws to a pinned receiver 0.2 / 1.0%, a third of them caught; the contest test's yards an
+  attempt 16.6 against 14.8 (was 16.5 / 15.7 before the ride).
 
 ## 8. Rubs and mesh against man
 
@@ -792,6 +805,10 @@ R (zone defender rules: eye rules), numbers T.
     more than 6 yd downfield.
   - **Underneath zone player with nobody to cover:** drifts 35% of the way toward them, at most
     3 yd, when they are within 12 yd of his spot.
+  - **How far he follows them** (#98, Rob 2026-11-30; section 40): both the share and the cap above are
+    multiplied by 1 + 2 x (0.75 - play recognition), kept within x0.4 to x1.7. That is x0.52 at 99 (a sharp
+    safety stays home), x1 at 75 (as before), x1.7 at 40 (a raw one drifts). How fast he sees the eyes is still
+    his lag (anticipation).
 
 ## 12. Defensive call sheet
 
@@ -986,6 +1003,11 @@ Routes stay 3 m inside the sidelines and short of the end line.
       recognition) s after the fake ends (0.8 s at 75). Man defenders on a receiver and deep players
       don't bite. Measured: the Cover 3 hooks are a yard shallower at 0.85 s (7.7 yd vs 8.7 on a
       dropback); the bite is worth about 0.6 yards a dropback to PA cross (10.4 vs 9.8 without).
+    - **The alignment** (#98, Rob 2026-11-30; `docs/research/play-action-and-fakes-evidence.md`): under centre
+      the QB turns his back and the mesh looks like the real run, so the bite above is the full bite. From the
+      gun the bite (from his read of run to his read of pass) is **a quarter** as long in 10 and 11 personnel,
+      and **three quarters** with two tight ends or two backs (12, 21, 13, 22: the heavy look sells the run by
+      itself). The rush's read below is the line's sell and isn't changed. Measured (section 40).
     - **His play fake** (#89 F): every read of the fake - the biters' and the rush's below - lasts
       0.4 x (play fake - 0.75) s longer (+0.1 s at 99, -0.14 s at 40); the rush's half that. Until sent
       every QB fakes as a 75. Measured (PA cross and the boot, Cover 1/2/3/4): play fake 40, 9.0 yards
@@ -1548,15 +1570,25 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   receiver +20, 4000 paired games): catch in traffic moves completion (t 5.9); spectacular catch alone doesn't
   show at game level (t 0.2) - off-target balls to one receiver are too few.
 - **Jumping reach** (#89 T2-16): who gets his hands higher at the catch point. h = the receiver's jumping reach -
-  the closest defender's (within 2 m); the defender's pick and breakup chances (the swipe below) and the contest's
-  cost to the catch are each x max(0.3, 1 - h). Unsent: 75 for everyone (h = 0, as before). Measured (contested
+  the closest defender's (within 2 m); the defender's pick chance (the swipe below) and the contest's cost to the
+  catch are each x max(0.3, 1 - h), his swat (the breakup) x max(0.3, 1 - 2h) - the long, high-jumping defender gets
+  his hand to it (Rob 2026-12-02; a hit at the man stays on the pick's). Unsent: 75 for everyone (h = 0, as before). Measured (contested
   throws, every play, Cover 1 / 2 / 3 / 2-Man): completion 40% with the receivers at 45 against defenders at 90,
-  53% even, 69% at 90 against 45. Batted balls at the line and kick blocks aren't contests in the sim yet (kicks
-  block at a flat rate), so they don't read it.
+  53% even, 69% at 90 against 45.
+- **Batted at the line** (#89 T2-16, Rob 2026-12-02; `PassPlay` after the throw, `kBat*`). A rusher still on his
+  feet (not dropped into coverage) whom the throw passes within arm's reach - 0.9 m to his side, 1 to 8 m out from
+  the release - gets his hands up. His hands reach 2.2 m + 1.0 m x his jumping reach (a lineman's is sent against
+  his position, 75 = his position's average: 2.95 m); the ball's height as it passes him is its flight's. Chance
+  0.33 x (1 - how far to his side / 0.9 m) x (how far under his reach / 1 m, at most 1), x0.6 with a lineman still
+  on him (within 1.1 m). Batted: incomplete, his breakup (`PassReport::batted`, also tipped; `TeamStats::batted`).
+  A dropped lineman's tip in the lane (section 10) is apart. Measured (test, every concept, Cover 1 / 2 / 3, the
+  four rushers' jumping reach 40 / 75 / 99): 0.9 / 1.6 / 1.9% of throws. Games (600 AI games): 0.67 a team-game batted at the line, 1.9% of attempts (NFL about 1.5-2%); passes defensed
+  4.58 a team-game (breakups 3.74, picks 0.84; NFL about 4.5; 400 AI games).
 - **Receiver at the ball:**
-  - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man). The closest gets a swipe first:
+  - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man - his man coverage, or, a zone defender, his zone coverage: section 41). The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's catch in traffic - 0.75))
-    (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass);
+    (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass). A zone defender may go for
+    the hit instead (section 41): the same odds with his hit power in place of pass breakups;
     interception 0.053 x weight x interceptions if within 1 m. weight = (2 - his distance) / 2.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
     defender: interception with chance 0.045 x (0.5 + interceptions) x weight.
@@ -1596,7 +1628,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
   | Situation | Counted as |
   |---|---|
-  | Contested | broken up (`ball_play` 3: nobody touched it - the tuner's "contested") |
+  | Contested | broken up (`ball_play` 3); nobody touched it (the tuner's "contested"; a swat is the defender's swipe above) |
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
 - **Interceptions and passes defensed** (11-on-11, every concept and coverage, ball skills 75):
@@ -2105,7 +2137,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   terms ("c") are back to full, c = 1 (#34 the back, Rob 2026-11-21: step 3's 0.4 flattened every
   carrier, returners too).
 - **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
-  2% and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The jukes apart** (#89
+  the floor and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The floor** (#89 13-15)
+  moves with the two men: 2% + 0.1 x (c x (elusiveness - 0.75) - k x (tackling - 0.75)), kept 0.5%-6% (2% at even
+  ratings, as before; 4% for a 95 juke against a 75 tackler). **The jukes apart** (#89
   T3-32): "elusiveness" in every attempt is the juke the situation calls for, or the spin while he's spinning:
   - a tackler going low (his willingness under 30): **hurdle**;
   - one from the side or behind (more than 60 degrees off the carrier's heading): **stop and go**, letting him
@@ -2117,7 +2151,10 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   contact 20), yards a carry at 40 / 99: all the jukes 4.41 / 4.76, dead leg 4.50 / 4.63, stop and go 4.42 / 4.66,
   spin 4.48 / 4.50, jump cut 4.47 / 4.44. The jump cut moves nothing: a tackler near the line arrives under control
   and the miss chance sits at its 2% floor, so how elusive the carrier is doesn't show. Its natural home is the cut in
-  the hole, with the movement ratings (#89 13-15).
+  the hole, with the movement ratings (#89 13-15): since then the floor moves with the juke (above), and once agility
+  is sent the jump cut reads jump cut + (agility - 75) / 2 (agility against his position, section 39). Measured at
+  +20 for one back over 4,000 games, both still move his yards a carry by under 0.03 (t under 1): the jump cut decides
+  few tackles.
 - **Which juke it was** (animation step 3, 2026-11-25): the juke under way keeps the situation it was picked for
   (`ContactSystem::juke_kind()`: dead leg, jump cut, hurdle, stop and go), so the game can show a hurdle as a jump.
   It's a read-out only: the same choice as above, picked once as the juke starts, and nothing in the sim reads it.
@@ -2376,8 +2413,14 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - **Kickoffs:** 28% aimed through the end zone (`Rules::kickoff_deep_rate`), the rest into the
     landing zone. **Punts:** from his own 42 on (`Rules::punt_pin_from`) he aims inside the 10.
   - **Field goals and extra points** (the extra point a 33-yard kick) are kicked live from the hash
-    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`; more from 46+). The 57-yard limit
-    above and the make table in Rules (now only the decision's guide) stay.
+    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`) x the kick's length - x0.5 under 35 yd, every
+    extra point (a short kick gets up fast; Rob 2026-12-02), x1.5 from 46 - x the block unit's leap
+    (#89 T2-16): 1 + 3 x (the mean jumping reach of the defence's two best jumpers on the line - 0.75), between
+    x0.4 and x2 (x1 at 75, x1.6 at 95, x0.4 at 55 and under; `kick_block_factor`). Punt blocks stay at their flat
+    rate (speed off the edge, not the leap). Measured (400 AI games, even teams, with the length rule): field goals
+    blocked 1.3% of 1409 (NFL about 1.5-2%; 18 blocks, within the noise - 1.7% of 2078 before the short-kick half),
+    extra points 0.7% (about 0.7%; 1.4% before), punts 0.5% (about 0.4%). The 57-yard limit above and the make table in Rules (now only the
+    decision's guide) stay.
 - **Two-point tries** (R: 07 4.4, 08 6): the 4th-quarter chart by margin after the touchdown: go
   when down 2 or 5 or up 1, 5 or 12; down 8 at 45% (+35 points x aggression); otherwise kick (4%).
   Earlier in the game 6% of touchdowns (x(1 + 1.5a) for aggressive coaches, x(1 - 0.7a)
@@ -2600,8 +2643,13 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
   side.
   - **Lead block** (#89 T2-23): his side of that contest (and the late shed) reads his **lead block** in place
     of the mean of his footwork and technique. Unsent: that mean, as before. Measured (21 personnel, every
-    designed run, Cover 1 / 2 / 3): 4.13 yards a carry at lead block 40, 4.25 at 99 - one block in the run. A
-    tight end leading (an H-back's iso or kick-out) isn't built: tight ends seal (above), so they don't read it.
+    designed run, Cover 1 / 2 / 3): 4.13 yards a carry at lead block 40, 4.25 at 99 - one block in the run.
+  - **A tight end's insert** (#89 T2-23; Rob 2026-12-02). With two tight ends and no fullback (12, 13 personnel), on
+    an inside zone, power or the dive, the tight end on the side away from the hole leads through it onto the
+    linebacker filling it, the fullback's way, reading his lead block. Outside zone, counter and trap keep both
+    sealing (above). Measured (the tuner, `--running --personnel N`, 300 reps a cell): 12 personnel 3.85 -> 3.88 a
+    carry with the insert, 13 personnel 4.04 -> 4.07 (neutral, as a lead block should be at even ratings); the test,
+    12 personnel, every designed run: 4.16 a carry at lead block 40, 4.30 at 99.
 - **The block:** Within 1.6 m of him the pickup contest (section 16)
   decides it with his footwork and technique - the defender slips it, or the hands lock (a real
   block, the line's hand fight) and he's held until a late shed: 0.15 + 0.5 x (his block shedding
@@ -3003,9 +3051,9 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   runs; a normal snap costs about what the time between snaps gives back.
 - **Review note** (Rob 2026-11-20): accepted for now - energy shouldn't be a big problem for a player
   who isn't fatigued or worn. The costs and recovery may need tuning once it's played.
-- **Not built:** injuries (the proposal's x (1 + (80 - E) / 40) below 80), the kick units' energy,
-  the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60, back at 92 / 88 /
-  85) and snap limits, a backup QB, a second backup per group, heat and altitude.
+- **Injuries** (#93, section 42): a tired man is hurt more - his injury chance x (1 + (80 - energy) / 40) below 80.
+- **Not built:** the kick units' energy, the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60,
+  back at 92 / 88 / 85) and snap limits, a second backup per group, heat and altitude. (The backup QB came with #93.)
 
 ## 26. Resilience and the coaches' minds
 
@@ -3669,20 +3717,20 @@ not on its own.
 | # | Rating | Meaning | In the sim |
 |---|---|---|---|
 | 1 | Speed | Top speed | Read: everyone's top speed (14, 16, 17, 18, 24) |
-| 2 | Acceleration | Burst to top speed | Rushers only, blended with speed (16). For everyone: not wired yet (#89 T2-15) |
-| 3 | Agility | Quick feet in tight spaces at low speed: a jump cut in the hole, a stutter at the line, mirroring a release, a pocket side step, a DT's lateral step | Not wired yet (#89 T2-13) |
-| 4 | Change of direction | Turning hard at full speed: a cutback, a deep out, a safety reversing, a returner zig-zagging | Not wired yet (#89 T2-14) |
+| 2 | Acceleration | Burst to top speed | Read in 39: everyone's push the way he's going, running free (#89 13-15). No longer blended into rushers' speed |
+| 3 | Agility | Quick feet in tight spaces at low speed: a jump cut in the hole, a stutter at the line, mirroring a release, a pocket side step, a DT's lateral step | Read in 39: everyone's sideways and braking push at low speed (#89 13-15) |
+| 4 | Change of direction | Turning hard at full speed: a cutback, a deep out, a safety reversing, a returner zig-zagging | Read in 39: everyone's sideways and braking push at full speed (#89 13-15) |
 | 5 | Balance | Staying up in contact | Read in 16, 18 |
 | 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
-| 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point (#89 T2-16). Batted balls and kick blocks: not built |
+| 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point and batted balls at the line (a lineman's against his position); in 19: field goal and extra point blocks (#89 T2-16) |
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
-| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
+| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management (wear, injuries) and the game (#93, section 42): lowers his injury chance on a play, x(1 + 1.2 x (0.75 - toughness / 99)), and the dip when he plays hurt, x(1.25 - 0.75 x toughness / 99) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
-| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. No QB job since #89 B (coverage recognition took his post-snap read) |
+| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17; 11 and 40 (how far he follows the QB's eyes, how long a pump fools him; #98). No QB job since #89 B (coverage recognition took his post-snap read) |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Read in 34 (busts, under 75) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). The Mike and the safeties: read in 35 (alignment, #89 H) |
-| 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
+| 15 | Leadership | Management voices; on the field, momentum swings | Management (voices) and the game (#90, section 43): a swing against him moves his ratings up to half as much (at 20); the plays he makes push the meter up to x1.2 (from 12) |
 | 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away) and 17 (finishing a block: the late shed and the wall; #89 T2-26) |
 | 17 | Arm strength | Throw speed | Read in 14 |
 | 18 | Short accuracy | Placement under 10 yd | Read in 14 |
@@ -3690,7 +3738,7 @@ not on its own.
 | 20 | Deep accuracy | Placement 20+ yd | Read in 14 |
 | 21 | Throw on the run | Accuracy with his feet moving, any throw | Read in 14 (the moving throw: placement and velocity) |
 | 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Read in 14 (the pressure factor on placement) |
-| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Read in 14 (how long the play-action bite and the rush's read last). Pump fakes: not built (a design call, #89 F) |
+| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Read in 14 (how long the play-action bite and the rush's read last) and 40 (how long a pump fools its biters, #98) |
 | 24 | Break sack | Shaking a rusher with a hand on him | Read in 14: the slip roll at arm's reach (#89 T2-24) |
 | 25 | Release speed | Time from decision to ball out | Read in 14 (the release) |
 | 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 (the pocket: step up, escape, bailing, lanes; the pressure throwaway). Still slipping a sack until break sack (#89 T2-24) |
@@ -3713,7 +3761,7 @@ not on its own.
 | 49-50 | Pass block technique, footwork | Pass protection | Read in 16 on pass plays (#89 D) |
 | 51 | Run block power | Driving a defender off the ball | Read in 16, 17 on designed runs (the win roll's drive, the punch; #89 D) |
 | 52-53 | Run block technique, footwork | Run blocking | Read in 16, 17 on designed runs (#89 D) |
-| 54 | Lead block | The fullback or tight end leading through the hole | Read in 22: the fullback's lead (#89 T2-23; no tight-end lead is built) |
+| 54 | Lead block | The fullback or tight end leading through the hole | Read in 22: the fullback's lead and a tight end's insert (#89 T2-23) |
 | 55 | Blocking in space | Stalk blocks, return blocks | Read in 17 (a receiver's wall on runs and screens; #89 T2-27) and 24 |
 | 56 | Speed rush | Speed and bend | Read in 16: the edge's arc and the corner (#89 T2-22) |
 | 57 | Power rush | Power moves | Read in 16 |
@@ -3722,17 +3770,17 @@ not on its own.
 | 60 | Double teams | Holding up against two blockers; a gate on power rush against a double | Read in 10 (the gate under a pass double) and 16 (the run combo) (#89 T2-21) |
 | 61 | Block shedding | Getting off blocks | Read in 16, 17, 24 |
 | 62 | Tackling | Making the tackle | Read in 18 |
-| 63 | Hit power | Big hits, forced fumbles | Read in 18 |
+| 63 | Hit power | Big hits, forced fumbles | Read in 18; 41 (a zone defender's hit at the catch, #112) |
 | 64 | Pursuit | Angles to the carrier | Read in 2, 18 |
 | 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16 (the hold). Blockers: read in 16 (the pass-block anchor; #89 D) |
 | 66 | Man coverage | Positioning and trail in man | Read in 7 (the trail distance) and 8 (rubs) |
-| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route) and 6 (breaking on the throw). Landmarks and hand-offs: not yet (a short or late drop helped the defence; see 4) |
+| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route; how far past his area he reaches - his landmarks), 6 (breaking on the throw) and 15 / 41 (a zone defender contests the catch by it, #112). Hand-offs: a lapse on one picks the man up late, by concentration and zone coverage (section 41) |
 | 68 | Press | The jam | Read in 7 |
 | 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Read in 7 (the pedal, the bucket step) |
 | 70 | Flip hips | Turning to run with verticals and double moves | Read in 7 (the hip turn) |
 | 71 | Pass breakups | The breakup chance | Read in 14, 15 (every knockdown and the contest at the catch point) |
 | 72 | Interceptions | The pick chance | Read in 14, 15 (every pick chance) |
-| 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Read in 7: the downfield contest, capping a vertical's speed at 0.93 of the defender's (#89 T3-29; no sideline pin: anywhere downfield) |
+| 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Read in 7: the downfield contest, capping a vertical's speed at 0.93 of the defender's, and the sideline pin (0.88, the ride outward, the catch's cost; #89 T3-29) |
 | 74 | Kick power | Distance | Read in 24 |
 | 75 | Kick accuracy | Accuracy | Read in 24 |
 | 76 | Punt power | Distance | Read in 24 |
@@ -3852,20 +3900,328 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
   chance 1 - 0.3 x the gap (m), 0.3 to 0.95 - a sack as section 10 credits it - else he's on the
   ground. A user's defender who has been taken over is a pass rusher wherever he goes: getting to the
   QB unblocked is a sack or pressure as for any rusher.
-- **The ball (Y pick, A swat).** A press with the ball in the air stays good for 0.5 s. When the ball
-  reaches him (the section 15 rolls - the throw's path past him, or the contest at the catch point
-  when he's the nearest defender):
+- **The ball (Y pick, X swat, A hit him; #112, Rob 2026-12-01).** With the ball in the air X is the swat, not the
+  dive (X dives again once it's caught or down). A press with the ball in the air stays good for 0.5 s. When the ball
+  reaches him (the section 15 rolls - the throw's path past him, or the contest at the catch point when he's the
+  nearest defender):
 
   | His input | Interception chance | Breakup chance |
   |---|---|---|
   | Y in time (go for the pick) | x 1.8 | x 0.5 |
-  | A in time (swat it) | none (a ricochet off the receiver neither) | x 1.6 |
-  | pressed earlier than 0.5 s (went up too soon) | none | x 0.5 |
+  | X in time (swat it) | none (a ricochet off the receiver neither) | x 1.6 |
+  | A in time (hit the receiver) | none; nothing as the ball passes him | knocked loose x 1.6, by his **hit power** in place of pass breakups (section 41's hit) |
+  | pressed earlier than 0.5 s (went up too soon) | none | x 0.5 (a hit: by hit power) |
   | never pressed | x 1.0 (as the AI) | x 1.0 |
 
-  Test (a scripted user running at the landing spot, tapping every 0.2 s, 901 throws each): picks by
-  him none pressed 8, Y 14, A 0; breakups 42, 18, 64.
+  A hit (A) plays the man, not the ball: it only counts in the contest at the catch, when he's the nearest
+  defender to the receiver. **A hit that didn't knock it loose:** within 2 m of the receiver as the ball got there
+  he stays on his feet and gathers at half pace for 0.5 s (a whiffed tackle's, `ContactSystem::hold_off`); further
+  out, up to a dive's reach (2.0 m beyond touching), he lunged and is on the ground (section 16's get-up time);
+  further still the press did nothing. (`PassReport::user_hit_missed` 1 / 2.)
+
+  Test (a scripted user running at the landing spot, tapping every 0.2 s, 897 throws each): picks by him none
+  pressed 8, Y 18, X 0, A 0; breakups 50, 25, 76, A none; knocked loose by A's hit 59 (138 whiffed on his feet, 50
+  lunges on the ground). Every defender's hit power 40 against 99: 47 against 73 knocked loose.
 - **Replays.** The user's input is part of the per-tick inputs; the same seed and inputs replay to
   the same hash (tested). The look-ahead copy of the play holds the user's input as it holds the QB's.
 - **Not built yet:** choosing the defensive call yourself, rush-move buttons for a user lineman (the
-  stick only), a big-hit button, special teams.
+  stick only), special teams.
+
+## 39. Movement: acceleration, agility, change of direction (#89 13-15)
+
+Every player's legs push toward the speed and direction he wants, at most his drive force (strength, leverage and
+his cleats, section 16). Running free - no hands on him, nobody's hands on his - the three movement ratings shape
+that limit by direction (`World::free_running_force`):
+
+- **Acceleration**: the push the way he's going (from a stand, the way he faces). Getting to speed.
+- **Agility**: the push sideways or braking, at low speed. A juke's side step, a stutter, mirroring a release, a
+  pocket side step, a tackle's lateral step.
+- **Change of direction**: the push sideways or braking, at full speed. A cut, a cutback, a deep out, a safety
+  turning. Agility owns the sideways push up to 40% of his sprint speed, change of direction from 85%, blended between.
+
+Each rating is a scale on its part of the push: **1 + 0.57 x (rating - 75) / 100** (99: x1.137, 75: x1, 50: x0.857),
+never more than his cleats hold. In a block (hands on him, or his on someone) none of them counts: that push is
+strength, and the rush's first step stays get-off. Everyone reads them, linemen included (a pull, a mirror before
+the hands, a lateral step); the linemen's pull toward 75 above 75 (section 16) applies to them as to speed.
+
+**Against his position.** Management sends each movement rating against his position across the league: 75 + (his
+rating - the mean over every rostered player in his group, worked out for each game). An average corner, guard or
+quarterback moves exactly as before; (`positions.json`'s starter means were tried first: they sit 7-16 points above
+the rosters, unevenly by group - corners furthest - which made every defence slower than its offence, +2 points a
+team-game); a 99 and a 50 at the same position stay 49 points apart (Rob: about 0.15 s on 10 yards). The differences
+between positions stay where they were: a skill player's push off the mark from his speed (6.5 + 3 x speed m/s per
+kg), a lineman's from his strength. A rusher's speed is no longer averaged with acceleration (acceleration is its own).
+
+**What it measures** (`test_movement_ratings.cpp`, a 95 kg back at speed 75):
+
+| | 99 | 75 | 50 |
+|---|---|---|---|
+| 10 yards from a stand (acceleration) | 1.45 s | 1.52 s | 1.60 s |
+| Out of a 90-degree cut at full speed, back to 90% speed (change of direction) | 1.22 s | - | 1.57 s |
+| Side step out of a jog, 0.3 s (agility) | 0.43 m | - | 0.36 m |
+
+The width: Rob asked for about 0.15 s on 10 yards between a 99 and a 50 at a position. The research
+(`docs/research/measurables-by-position.md`) puts the rating scale at 1 point per 0.01 s on the split, which would
+be 0.49 s for 49 points - but that scale is across positions (a 50 is slower than an average lineman), and the
+sim's speed rating is already about 2.7 times narrower than its research scale on the 40 (0.36 s against 0.98 s),
+which puts the matching acceleration width at about 0.18 s. Kept at 0.15 s.
+
+Not supplied (-1), or 75: the body moves exactly as before. They tire as speed does (section 25), and off days
+leave them alone, like speed. Agility also folds into the jump cut (section 18).
+
+**In a league** (`mgmt/tests/test_movement_league.cpp`: default-32, 256 games played twice on the same seeds, with
+and without the three): points 22.26 / 22.28 a team-game, yards a carry 4.37 / 4.46, sacks 2.32 / 2.60 a team-game
+(6.3% / 7.1% of dropbacks), completion 66.3% / 65.0%, yards an attempt 7.36 / 7.26, separation at the throw 5.44 /
+5.46 yd - all inside the NFL ranges. **One player at +20** (`docs/tuning-ratingeffect.txt`, 4,000 games): a back's
+acceleration +0.09 yards a carry (t 4.1), his change of direction +0.06 (t 2.7), a corner's acceleration -0.07
+opponent yards an attempt (t 2.0); every receiver's change of direction +0.14 to +0.31 yards an attempt, both ends'
+acceleration +0.13 sacks (unit rows). A back's agility moves his yards by +0.02 (t 0.7): few tackles turn on the
+low-speed step.
+
+## 40. Player intelligence: look-offs, the play-action alignment, pump fakes (#98)
+
+`docs/design/proposals/98-player-intelligence.md` (approved 2026-11-29; the look-off and alignment points
+2026-11-30). One fooling model for every deception. A trick shows a defender a false look for a short time; how long
+he is fooled comes from his reading rating against the trickster's skill. Aggression is when he commits, not how
+much he bites. The first three pieces are built:
+
+- **Look-offs** (section 11): the QB's decisions still set how often he looks off on his drop (20% + 60% x
+  decisions). How far a defender follows his eyes now reads the defender's **play recognition**: x(1 + 2 x (0.75 -
+  play recognition)), within x0.4 to x1.7, on both the share (35% at 75) and the cap (4 yd deep, 3 yd underneath).
+  Measured (`test_player_intelligence.cpp`, Cover 3, the QB's eyes held left vs right on his drop, 40 reps): the post
+  safety's drift between the two at 0.9 s is 4.1 yd at play recognition 40, 2.6 yd at 75, 1.4 yd at 99.
+- **The play-action alignment** (section 14): the full bite under centre; from the gun a quarter of it in 10 and 11
+  personnel, three quarters in heavy personnel (two tight ends or two backs). Measured:
+  - The Cover 3 hooks at 1.0 s on PA cross: 7.6 yd deep under centre, 8.4 from the gun (60 reps).
+  - What the bite is worth, `tune --pacheck 300`: PA cross and the boot against every coverage, 300 reps a cell,
+    the bite as designed and with none on the same seeds (yards a dropback, sacks in; standard error 0.10-0.19):
+
+    | | bite | none | lift |
+    |---|---|---|---|
+    | under centre, 11 personnel | 8.13 | 7.68 | +0.45 |
+    | the gun, 11 personnel | 7.67 | 7.45 | +0.22 |
+    | under centre, 12 personnel | 8.01 | 8.60 | -0.60 |
+    | the gun, 12 personnel | 7.24 | 8.43 | -1.19 |
+
+    Under centre the bite's lift is about 2x the gun's in 11 personnel (a second run at 200 reps: 3.8x). Single cells
+    swing by up to 10 yards between runs: one defender a step off sends the whole play another way.
+  - **Against the research** (`docs/tuning-pacheck.txt`, the same check against the straight dropbacks - every concept
+    without a fake or its own set time - from the same alignment, personnel and coverages): play-action makes
+    **less** than a straight dropback, -1.35 yards under centre and -0.83 from the gun in 11 personnel, about -2 in
+    12 (the research: +2.5 and +0.5 in 11, NFL 2019). Looked into (2026-12-01):
+    - **The bite is the right size.** The biters (box, curl-flat, quarters safety) are 1.3-1.7 yd closer to the line
+      than on a straight drop from 1.0 s, still 0.7-2.5 yd at 2.5 s, and they flow toward the fake; NFL tracking puts
+      the linebacker's bite toward an outside-zone fake at 1.07 yd downhill and 2.29 yd sideways. A longer bite
+      would buy yards (x3: PA cross 9.0 -> 11.2 yards an attempt, the boot 6.5 -> 13.3) but bite further than the
+      tracking data, so it stays.
+    - **The two play-action concepts are where it's lost.** PA cross: when the tight end's cross isn't the throw, the
+      outside routes are caught 11-20% of the time and the back's checkdown makes about 3 yards. In 12 personnel the
+      cross runs toward the fake side, into the biters' flow: with the bite he's thrown to more (77% of the play vs
+      58%), earlier, and makes 4.5 yards after the catch instead of 8.5. The boot: the bite opens its short
+      routes early and the QB takes them (5.5 yards) instead of the deep over (15-17).
+    - **Straight dropbacks gain about a yard more from under centre** than from the gun in this check (9.48 vs 8.50
+      in 11 personnel); the research has them about equal.
+    These are route and concept design (a design call), not the fooling model.
+  - In games (`tune --qbstats 400`, even teams): play-action 15.3% of dropbacks (under centre on 49% of them); its
+    lift over the straight dropbacks, all situations, +0.92 yards a dropback (+0.83 before; soak target about +1).
+    The AI never calls play-action on 3rd or 4th and 7+, so "no gain on 3rd and long" can't be seen in games. The
+    split by alignment in games mixes in where each is called (under centre's straight dropbacks average 7.3 yards,
+    the gun's 6.1).
+- **Pump fakes** (new; the AI QB; a human QB's pump needs a controller button, not built): when the QB moves off a
+  read he saw covered (section 14's covered rule), with a defender within 2.5 yd of that receiver, a read still to
+  come and no free rusher within 2 yd, he pumps at it with chance 50%, once a play (one look a play: a pass on that
+  roll is final). The next read waits for the pump: he holds the ball 0.3 s, his eyes on that receiver.
+  - **Its victims:** the nearest defender to that receiver (zone or man), and the deep safety nearest across the
+    field and deeper than him (post, free, deep half, quarters or palms safety). A man defender or match player
+    locked on **another** receiver never bites (his eyes are on his man); nor does a blitzer, or the defender you
+    control.
+  - **Each victim** commits 0.12 x (1.2 - 0.4 x aggression) s after the pump (the impulsive sooner), then plays
+    the throw - full speed at where the receiver will be in 0.25 s - for 0.05 + 0.6 x (1 - play recognition) + the
+    QB's play fake (0.4 x (play fake - 0.75), as play-action) + 0.1 x (ball hawk - 0.5) (he sees a pick) + 0.1 x
+    (aggression - 0.5) s: 0.20 s at 75 across the board.
+  - Measured: pumps on 2.9% of dropbacks in games, 1.6 biters a pump, 0.21 s fooled each, 5.97 yards a pumped
+    dropback (they come off covered reads; the average dropback 6.3). With every defender's play recognition at 40,
+    a biter is fooled 0.41 s, at 99 0.06 s; the QB's play fake 40 0.06 s, 99 0.30 s (Cover 2 / 3 / 4, 10 reps a
+    play). Rating effect (`docs/tuning-ratingeffect.txt`, 2,000 games): the QB's play fake +20 lengthens a pump biter's
+    fooled time by +0.046 s (t 12.8); it still doesn't move his yards an attempt over a season of games (t -0.1).
+- Not built yet from #98: screens and RPOs beyond the bubble, double moves, hard counts, the line's hard / soft sell,
+  disguise and simulated pressures, belief tallies for trick plays, players noticing tells, the scouting notes.
+
+## 41. Coverage actions: zone landmarks, hand-offs, break and drive (#112)
+
+`docs/design/proposals/112-coverage-actions.md` (approved 2026-11-30). This step makes zone coverage fully read and
+gives every zone defender break and drive's finish. A zone defender here: not in man, not a blitzer, not locked on a
+receiver by a match read. Every change plays as before at a zone coverage of 75.
+
+- **Landmarks** (section 4): how far past his area's edge he reaches for a receiver - 3 + 4 x (zone coverage - 0.75)
+  yd, at least 0.5 (was 3 for everyone): 3.96 at 99, 2 at 50. Not for the curl-flat and apex players (below).
+- **Curl-flat and apex keep their leverage** (Rob asked for every position checked, 2026-12-01): those two play by
+  section 4's leverage rules (over the top of #2's stem; walling #2). The generic pieces - how tight he sits (#89 A)
+  and how far he reaches - pulled a good one off them: the slot defender at zone coverage 95 against 55 gave up +0.45
+  yards a dropback as Cover 3's curl-flat, +0.32 in Cover 3 Match, +0.51 as Cover 4's apex. For them both stay fixed
+  (the 75 values); they still read zone coverage at the catch and on the break.
+- **Hand-offs** (Rob 2026-12-01): a receiver leaving one zone defender's area for the next one's (a crosser, a drag,
+  a dig) is passed on - the zone matching gives him to the new man. The pair can get it wrong through the two rolls a
+  communication rule has (the proposal's Q4), no new one:
+  - **late** (a lapse): the new man picks him up 0.3 s late (a step behind - he holds his spot first), chance 0.10 x
+    the concentration curve (x3 at 1, x1 at 10, x0.25 at 20: the game's lapse curve, section 26) x (1 + 2 x (0.75 -
+    his zone coverage)), at least 0: 10% at concentration 10 and zone 75, 1% at 20 and 90, 42% at 1 and 55;
+  - **bust** (the passer's scheme discipline under 75, #89 G's bust_odds: 8% at 40, 3.4% at 60): the passer doesn't
+    let him go - both take him for 1 s and the passer's own area is left open.
+  A receiver passed isn't rolled again for 0.75 s (a match that flickers rolls once). Never on the defender you
+  control: your choices are his communication (proposal point 6). `PassReport::handoffs`, `handoff_late`,
+  `handoff_bust`.
+  *First tried and taken out (2026-12-01):* hand-offs as how hard he holds the receiver he has against the next one
+  into his area (2 x (1 + 2 x (0.75 - zone coverage)) yd off that pairing): a poor zone Mike holding on made Cover 4
+  *better* (48.8% complete against 59.6% with a good one), since in a matching coverage holding on is right. The
+  hand-off now never holds a man longer by rating; a lapse makes the new man late, a bust leaves both on him.
+- **Break and drive:** the break (section 6: 3 - 12 x (zone coverage - 0.75) ticks after he sees the throw, his lag
+  set by anticipation) and the drive at full speed were already built. New: at the catch a zone defender **contests
+  it by his zone coverage** (section 15's catch window, + 3.0 x (zone coverage - 0.75); it read his man coverage,
+  whatever he was playing).
+- **The finish:** the closest zone defender at the catch plays the ball (the swat, by his pass breakups) or the man
+  (the hit, by his **hit power**, with the same odds), the hit with chance 0.5 + 0.6 x (hit or wrap - 0.5): 0.2 at
+  0, 0.8 at 100. A hit that lands knocks it loose (an incompletion, `PassReport::ball_play` 6). The defender you
+  control doesn't hit on his own: in 3D A hits and X swats (rulebook 38).
+- **Why the contest** (tested 2026-12-01): landmarks, the hand-off, how tight he sits and the break each move the play
+  by about 0.2 yards an attempt at most, even made two to three times stronger (every defender at 50 against 99;
+  `tune --eleven --zone N`): the AI QB reads the windows, so a tighter or looser zone moves which receiver he throws
+  to and when, not what he gets. At the catch the QB can't adapt.
+
+**Measured:**
+- `test_coverage_actions.cpp` (zone calls, 24 reps a play): every defender's zone coverage 50: 69.7% complete, 9.9
+  yards an attempt; 99: 62.5%, 8.4. Hits tried 3% of plays at hit or wrap 0, 14% at 100; knocked loose 7% of tries at
+  hit power 40, 12% at 99.
+- Passing drill (`tune --eleven --reps 60 --zone N`, 11 personnel, every coverage): zone coverage 55: 64.5% complete,
+  7.8 yards an attempt; 95: 61.0%, 6.9.
+- Rating effect (`docs/tuning-ratingeffect.txt`, 4,000 games, +20; single row / group row): all seven defenders' zone
+  coverage -0.19 opponent yards an attempt (t 5.9); a safety -0.08 (t 5.7), both -0.14 (t 6.4); the Mike -0.00 (the
+  score moves, mt 2.1), the Mike and the base linebackers -0.05 (t 1.8; the score, mt 3.1); a corner -0.03 (t 1.4),
+  all three -0.06 (t 2.0, margin 1.4: just short). The corners are mostly the deep-third and flat players, rarely the
+  closest at a catch over the middle. Hit power +20 for the whole defence moves the score (+0.45 margin, t 2.1), not
+  opponent completion (t 1.4).
+- In a league (`mgmt/tests/test_movement_league.cpp`, "zone coverage league check": default-32, 256 games each way,
+  every defender's zone coverage set to his man coverage as the before): points 22.43 / 22.41 a team-game, yards a
+  carry 4.58 / 4.52, completion 64.5% / 65.2%, yards an attempt 7.37 / 7.23, sacks 2.72 / 2.68. Linebackers' and
+  safeties' zone ratings sit 9-10 points above their man ratings on the rosters; the league numbers barely move.
+- Fast mode (`tune --fastcheck 400 --reps 20`): matches (0 checks failed).
+- **Every position checked** (each of the seven defenders alone at zone coverage 95 against 55, in Cover 2, Tampa 2,
+  Cover 3, Cover 3 Match, Cover 4, Palms, Cover 6, the fire zone and Cover 1; 100 reps a play on paired seeds, yards a
+  dropback): after the curl-flat and apex fix, none of the 63 is worse by 2 standard errors; 21 are better by more
+  (the biggest: the hook beside the Mike in Cover 2 -1.0, Tampa 2 -1.7, Cover 6 -0.8; the Mike in Cover 3 -0.7 and
+  the fire zone -0.7; the deep-half safeties in Tampa 2 -0.6 / -0.7), the rest within noise (Palms and Cover 1 barely
+  read it: those defenders are matched or in man).
+- **The Mike at the catch** (60 reps a play, his zone coverage 55 -> 95): he's the nearest defender on 19% of
+  attempts in Cover 2 (the middle hole: often outside the 2 m contest, 90% -> 86% caught on him), 9% in Tampa 2 (66%
+  -> 62%, 9.1 -> 6.9 yards an attempt on him), 13% in Cover 3 (94% -> 87%, 9.7 -> 7.5) and Cover 3 Match (81% -> 71%,
+  10.2 -> 8.0), 14-16% in Cover 4 (91% -> 83%; the whole defence 62.8% complete either way).
+- Hand-offs (`test_coverage_actions.cpp`, Cover 2 / 3 / Tampa 2 / 3 Match, 24 reps a play): 0.83 hand-offs a play;
+  late on 1.2% of them with every defender's concentration 20 and zone coverage 90, 42% at 1 and 55; busted never at
+  scheme 90, 8.0% at 40. Completion 65.9% (sharp) against 72.0% (lapsing, with the poorer zone rating) and 66.2%
+  (busting).
+- Not built from #112 yet: the named coverage rules (motion, collisions, stack and bunch, Cover 1 hand-offs,
+  match-quarters checks, cut / wall / push, spy, peel, plaster, red-zone match, mesh under-over), coverage tags, and
+  your rule shown before the snap in 3D.
+
+## 42. In-game injuries (#93)
+
+`docs/design/proposals/93-in-game-injuries.md` (approved 2026-11-29); `sim/src/injury.cpp`, `InjuryRules` and
+`GameInjury` in game.h. An injury now happens **on a play**, to the man in that contact, and the game reacts. The sim
+decides only the game: management (#33) still decides what it was and how long he's out. Every number a placeholder.
+*S*: the proposal; the rates and mixes from `data/health/health.json` (#33's research).
+
+- **The force** (`BodyEffort`): each tick, a man's **jolt** is how much his velocity changed beyond what his own legs
+  can do (0.25 m/s a tick). A hit runs from the first tick over 1.5 m/s to the first under it; its peak counts. His
+  play's contact load is the sum over his hits of (jolt / 4 m/s)^2, + 0.35 a fall, + 0.08 an engagement.
+- **The chance**, each man on the field after each scrimmage play: 1 - exp(-L), L = his risk x toughness x tired x
+  (0.0041 x contact load + 0.0097 x his sprint metres (over 6 m/s) / 100).
+  - **Toughness:** x(1 + 1.2 x (0.75 - toughness / 99)): 1.0 at 74, 0.7 at 99, 1.3 at 50.
+  - **His risk** (`injury_risk`, from management): fatigue, wear, rust (#32's injury weight), a re-injury window and
+    the team's prevention staff. The position's risk is not in it: it comes from what each position does on the
+    field.
+  - **Tired** (#32): x(1 + (80 - energy) / 40) below 80.
+- **What it was:** a contact injury takes its body area from #33's contact shares (knee 13, ankle 13.5, a bruise 16,
+  shoulder 4.5, hand 4.5, back 3.3, hip pointer 3, torso 2.9, neck 2, foot 1.7, arm 1.2; the head 7 only from a hit
+  over 2 m/s); a non-contact one (the sprint's share) from the hamstring and quad 15, groin 5.5, calf and Achilles 3.6,
+  foot 0.4. Then the class from that area's mix of #33's tiers (Minor: up to 1 game; Moderate: 2-3; Serious and up);
+  a head is always a concussion.
+- **The tent** (proposal point 4):
+  - Minor: **probable**, back after 4-14 plays.
+  - Moderate: **questionable**: the doctor's read after 18-36 plays, cleared half the time.
+  - Serious and up, every concussion: **out for the game**.
+  - Going back in (point 5): the head coach sends him with chance 0.85 (Minor) / 0.55 (Moderate) + 0.25 x
+    (aggression - 50) / 50.
+- **Playing hurt:** the ratings the injury touches drop 4 (Minor) / 8 (Moderate) points x (1.25 - 0.75 x toughness /
+  99). A leg (thigh, knee, lower leg, ankle, foot): speed, the movement ratings, route running, elusiveness, pursuit,
+  man coverage, break tackle (a lineman's footwork and speed; a QB's pocket presence, throw on the run and movement).
+  The upper body (shoulder, arm, hand): hands, tackling, shedding, hit power, press, release, blocking, ball security
+  (a lineman's strength, technique, power and finesse moves and anchor; a QB's arm and accuracy). The trunk (neck,
+  torso, back, hip, a bruise): half of both. Each split that stands in for one of those drops with it when
+  supplied: the route depths, coverage footwork, flip hips, the five jukes, returns, throw under pressure (fixed
+  2026-12-02: a hurt man's supplied splits had played at full).
+- **Aggravation** (point 5b): each snap he plays hurt, #33's chance a game (0.2 Minor, 0.35 Moderate) / 62. If it hits:
+  out for the game; management adds #33's setback.
+- **The next man in** (rulebook 25's rotation): the group's bench man; then the next group over or the special-teams
+  core (receivers and backs; defensive backs and linebackers; ends and tackles for each other); the backup QB
+  (`Team::backup_qb`, person `kPersonQB2`) for the QB. The tight end hurt: the receiver in his slot plays it, with a
+  backup's blocking. Nobody healthy left (a second QB hurt, a second lineman): the hurt man plays on. The kick units
+  swap a hurt man for the freshest healthy core or bench man.
+- **What you see:** the game log's lines ("Injured on the play: ... (knee), questionable to return", "... is back in,
+  playing hurt", "... won't return", "Aggravated: ..."), shown in 3D as a pop-up for 5 s. `Game::injuries()`.
+- **Management** (`ScoreLine::injuries`, `inflict_game_injury`): each injury the sim played is recorded as it happened:
+  the type drawn from #33's table limited to that body area (a bruise: the contusion), the games out limited to the
+  class the game played it as, an in-game aggravation adds #33's setback. Illness, which no play causes, still rolls
+  after the game at its share (3 of #33's 101). Games management plays without the sim (the placeholder) keep the old
+  roll after the game.
+- **Measured** (`tune --game 600`, even teams): 2.62 injuries a team-game (management's 2.6, illness aside), 73% from
+  contact; by unit a team-game QB 0.02, receivers and backs 0.87, line 0.35, rushers 0.39, defensive backs 0.64,
+  linebackers 0.35 (the NFL's position rates give 31 / 15 / 15 / 27 / 9 / 3%; the sim 33 / 13 / 15 / 24 / 13 / 1%);
+  classes minor 59%, moderate 22%, serious 14%, concussion 6%; half come back in hurt, 4% of those aggravate it; the
+  backup QB plays in 1.8% of team-games. Toughness 40 against 99 for everyone: 3.5 against 1.9 injuries a team-game.
+- **Not built:** injuries on kicks (the units' efforts are placeholders), a third QB, the doctor's diagnosis fogging
+  the read, your own return call when you hold game-day decisions (the head coach decides), the medical tent scene.
+
+## 43. Momentum (#90)
+
+`docs/design/proposals/90-momentum.md` (approved 2026-11-29); `sim/src/momentum.cpp`, `MomentumRules` in game.h. One
+meter a game, -100 (the away team rolling) to +100 (home). Small and by odds. Every number a placeholder; the level cuts
+set so the level shares come out as the proposal's targets. *S*: the proposal.
+
+- **What moves it:** each play's events, base points to the side that made the play:
+  - offence: a successful play +2 (40% of the distance on 1st, 60% on 2nd, a conversion on 3rd and 4th), a 3rd-down
+    conversion +4, a 4th-down conversion +8, a big play +8 (a catch of 20-39, a run of 15-39), a huge play +10 (40+,
+    instead), a touchdown +10, a field goal +4 (+6 from 50), a 2-point try +5, a long scoring drive (10+ plays or 6+
+    minutes) +6;
+  - defence: a failed play +1, a sack +5, a tackle for loss +3, a run stuffed for 0 +2, "not even close" +2 (5+ to go,
+    a run or catch under a quarter of it, 1 yard or less after contact or the catch), a big hit +5 (a tackle that jolts
+    the carrier over 6.5 m/s: about 2 a game), a breakup on 3rd down +3, a three-and-out +6, a takeaway +15, a defensive
+    touchdown +20 more, a safety +12, a 4th-down stop +12 (a goal-line stand inside the 5 +15);
+  - special teams: a long return (40+) +8, a return touchdown +15, a blocked kick +15, an onside kick recovered +12, a
+    fake converted +10;
+  - mistakes (to the other side): a drop +3, a defensive flag that gives a 3rd or 4th down a fresh set +5, a pre-snap
+    flag on 3rd or 4th down or in the red zone +3, a missed field goal or extra point +5.
+- **Multipliers:** x0.9 to the meter; the crowd (a side's good plays x1.25 at home, x0.9 away; its mistakes x0.8 at home,
+  x1.2 away; x the crowd, 0..1; a neutral site none); close and late (the 4th quarter within 8, up to x1.5 at the end;
+  overtime x1.5); a blowout (21+) x0.4; the trailing side's good plays x1.15; a leader's play (the catch, the carry,
+  the sack, the pick, the tackle) up to x1.2 at leadership 20, from 12.
+- **Hard to hold at the top:** a push outward x(1 - 0.75 x |meter| / 100); every snap it fades by 3% + 15% x
+  (|meter| / 100)^2 (3% near the middle, 18% at the top); halftime halves it.
+- **Levels** by |meter|: 11 / 20 / 27 / 34 / 41 for levels 1-5 (Stirring, Building, Rolling, Surging, On fire).
+- **What a level does** (point 5): L rating points, up with it, down against it, on hustle, play recognition,
+  anticipation, pre-snap, scheme discipline, vision, hands and tackling (a QB's decisions and mental ratings, pocket
+  presence, throw under pressure; a lineman's hustle, anticipation, footwork, technique, power, scheme discipline; the
+  kicker's accuracy). Against it also: lapses x(1 + 0.15 x L) and the side's live-ball fouls x(1 + 0.05 x L) (never
+  cleaner than he is). Never physical ratings.
+- **Who feels it less** (point 6), each man: x(1 - 0.3 x (consistency - 10) / 10) both ways; against him also x(1 - 0.5
+  x (leadership - 10) / 10, from 10 up) x(1 - 0.3 x (resilience - 10) / 10), at least x0.3. Clutch is out of it.
+- **A timeout** (point 7): the side it's against at level 3 or more, with 2 or more timeouts, not in a half's last two
+  minutes, calls one with chance 0.08 a snap; the meter goes to the middle of the level below.
+- **Home-field advantage** (point 8): only the crowd, through the meter, and the visitors' false starts (section 21).
+  Management sends the crowd as the stadium's atmosphere / 75 (0.8 with the business layer off).
+- **What you see:** 3D shows a momentum line under the scoreboard (who it's with, the level's word, a bar). Each play
+  record carries the level and meter before the snap (`PlayRecord::momentum`, `meter`; the swings chart).
+- **Measured** (`tune --game 600`): snaps at levels 0-5 40.0 / 26.4 / 16.3 / 9.7 / 5.1 / 2.5% (targets 40 / 25 / 17 /
+  10 / 6 / 2); home teams win 54.6% (53-56), by 1.53 points (1.5-2); big hits 2.25 a game; momentum timeouts 1.3 a game. A man at leadership 20 moves
+  0.56 points a level against him, 1.0 with it (tested).
+- **Not built:** the crowd's sound and animation, celebrations, the swings chart and analytics screens; personal and
+  unsportsmanlike fouls (the sim has none yet); your own momentum timeout (the head coach calls it).

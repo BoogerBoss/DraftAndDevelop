@@ -88,7 +88,7 @@ TEST_CASE("fast mode leaves the full engine alone: a play with step 1 is the pla
     CHECK(p.hash() == q.hash());
 }
 
-TEST_CASE("fast mode plays a normal game, about as the full engine does (small sample)")
+TEST_CASE("fast mode plays a normal game, about as the full engine does (small sample)" * doctest::test_suite("slow"))
 {
     double pts[2] = {}, plays[2] = {}, sacks[2] = {};
     const int games = 24;

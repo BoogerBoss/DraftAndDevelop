@@ -152,10 +152,14 @@ Json box_json(const SimBoxScore& b)
                              {"interceptions", l.interceptions}, {"sacks", l.sacks}, {"line", bytes_hex(l.line)}});
         players.push_back(lines);
     }
+    Json injuries = Json::array(); // #93: the game's injuries (the week records them after a load too)
+    for (const GameInjuryReport& g : b.injuries)
+        injuries.push_back({{"team", g.team}, {"player", g.playerId}, {"part", g.part}, {"cls", g.cls}, {"force", g.force}, {"contact", g.contact},
+                            {"returned", g.returned}, {"aggravated", g.aggravated}, {"hurtSnaps", g.hurtSnaps}, {"quarter", g.quarter}});
     return {{"op", "played"}, {"gameId", b.gameId}, {"home", b.home}, {"away", b.away}, {"season", b.season}, {"week", b.week},
             {"playoff", b.playoff}, {"fast", b.fast}, {"tieBroken", b.tieBroken}, {"score", b.score}, {"quarters", b.quarters},
             {"stats", Json::array({bytes_hex(b.stats[0]), bytes_hex(b.stats[1])})}, {"players", players}, {"keyPlays", b.keyPlays},
-            {"seed", std::to_string(b.seed)}, {"hash", std::to_string(b.hash)}};
+            {"seed", std::to_string(b.seed)}, {"hash", std::to_string(b.hash)}, {"injuries", injuries}};
 }
 
 bool box_from(const Json& j, SimBoxScore& b)
@@ -195,6 +199,22 @@ bool box_from(const Json& j, SimBoxScore& b)
     b.keyPlays = j.value("keyPlays", std::vector<std::string>{});
     b.seed = std::stoull(j.value("seed", std::string("0")));
     b.hash = std::stoull(j.value("hash", std::string("0")));
+    b.injuries.clear();
+    if (j.contains("injuries"))
+        for (const auto& x : j.at("injuries")) {
+            GameInjuryReport g;
+            g.team = x.value("team", "");
+            g.playerId = x.value("player", "");
+            g.part = x.value("part", "");
+            g.cls = x.value("cls", "");
+            g.force = x.value("force", 0.0);
+            g.contact = x.value("contact", true);
+            g.returned = x.value("returned", false);
+            g.aggravated = x.value("aggravated", false);
+            g.hurtSnaps = x.value("hurtSnaps", 0);
+            g.quarter = x.value("quarter", 1);
+            b.injuries.push_back(g);
+        }
     return true;
 }
 

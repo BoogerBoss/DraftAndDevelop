@@ -98,7 +98,7 @@ template <class F> Tally play_passes(int only, std::initializer_list<Coverage> c
     return t;
 }
 
-TEST_CASE("#89 A: zone coverage tightens zone calls")
+TEST_CASE("#89 A: zone coverage tightens zone calls" * doctest::test_suite("slow"))
 {
     // Measured at 150 reps: 8.69 yd an attempt at 40, 8.28 at 99.
     auto at = [](int v) {
@@ -111,7 +111,7 @@ TEST_CASE("#89 A: zone coverage tightens zone calls")
     CHECK(hi.ypa() < lo.ypa() - 0.2);
 }
 
-TEST_CASE("#89 A: coverage footwork tightens man; flip hips shows on the verticals")
+TEST_CASE("#89 A: coverage footwork tightens man; flip hips shows on the verticals" * doctest::test_suite("slow"))
 {
     auto at = [](int only, int reps, void (*set)(SkillRatings&, int), int v) {
         return play_passes(only, {Coverage::Cover1, Coverage::Man2}, reps, 98000, [=](PassSetup& s) {
@@ -193,7 +193,7 @@ TEST_CASE("#89 B: release speed: the ball comes out sooner")
     CHECK(t[0] / n - t[1] / n > 0.08);
 }
 
-TEST_CASE("#89 B: throw under pressure: the pressured throws land")
+TEST_CASE("#89 B: throw under pressure: the pressured throws land" * doctest::test_suite("slow"))
 {
     double c[2] = {0, 0}, a[2] = {0, 0}, miss[2] = {0, 0}, fast[2] = {0, 0};
     for (int k = 0; k < 2; ++k)
@@ -211,7 +211,7 @@ TEST_CASE("#89 B: throw under pressure: the pressured throws land")
     CHECK(c[1] / a[1] > c[0] / a[0] + 0.012); // a small effect: placement seldom decides a pressured catch (#89 B finding)
 }
 
-TEST_CASE("#89 B: pocket presence: a poor one bails into the rush, a good one feels it and finds the lane")
+TEST_CASE("#89 B: pocket presence: a poor one bails into the rush, a good one feels it and finds the lane" * doctest::test_suite("slow"))
 {
     double sacks[2] = {0, 0}, drops[2] = {0, 0};
     for (int k = 0; k < 2; ++k)
@@ -284,7 +284,7 @@ TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the
     }
 }
 
-TEST_CASE("#89 C: routes by depth, against man: deep routes stretch the field, short routes keep the chains")
+TEST_CASE("#89 C: routes by depth, against man: deep routes stretch the field, short routes keep the chains" * doctest::test_suite("slow"))
 {
     // Against man (route running barely moves zone, section 13). Deep routes on four verticals (play 0), short
     // routes over every play.
@@ -305,13 +305,13 @@ TEST_CASE("#89 C: routes by depth, against man: deep routes stretch the field, s
     CHECK(short_hi.rate() > short_lo.rate() + 0.02);
 }
 
-TEST_CASE("#89 C: breakups and interceptions apart: picks read interceptions, knockdowns read breakups")
+TEST_CASE("#89 C: breakups and interceptions apart: picks read interceptions, knockdowns read breakups" * doctest::test_suite("slow"))
 {
     auto at = [](int pbu, int ints) {
         double att = 0, inc = 0, in = 0;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
             for (int play = 0; play < 13; ++play)
-                for (int i = 0; i < 60; ++i) {
+                for (int i = 0; i < 120; ++i) {
                     PassSetup s = setup(play, c, 98700 + std::uint64_t(i) * 23 + std::uint64_t(play) * 7 + std::uint64_t(c) * 307);
                     for (SkillRatings& d : s.defenders) {
                         d.pass_breakups = pbu;
@@ -445,7 +445,7 @@ TEST_CASE("#89 D: run block power drives the defender off the ball; the run set 
     CHECK(pass_only == doctest::Approx(base)); // a run never reads the pass set's power
 }
 
-TEST_CASE("#89 D: pass block power is the punch: rushers knocked off their path")
+TEST_CASE("#89 D: pass block power is the punch: rushers knocked off their path" * doctest::test_suite("slow"))
 {
     double p[2] = {0, 0}, s[2] = {0, 0}, n = 0;
     for (int k = 0; k < 2; ++k)
@@ -494,7 +494,7 @@ TEST_CASE("#89 E: throw on the run: unsupplied it plays as accuracy; a set throw
     CHECK(moving > 0);
 }
 
-TEST_CASE("#89 E: throw on the run: moving throws land for a good one")
+TEST_CASE("#89 E: throw on the run: moving throws land for a good one" * doctest::test_suite("slow"))
 {
     double c[2] = {0, 0}, a[2] = {0, 0}, miss[2] = {0, 0}, fast[2] = {0, 0};
     for (int k = 0; k < 2; ++k)
@@ -522,7 +522,7 @@ TEST_CASE("#89 E: throw on the run: moving throws land for a good one")
     CHECK(c[1] / a[1] > c[0] / a[0] - 0.01);
 }
 
-TEST_CASE("#89 F: play fake: unsupplied every fake is a 75; a good one keeps the box fooled and opens the play-action throws")
+TEST_CASE("#89 F: play fake: unsupplied every fake is a 75; a good one keeps the box fooled and opens the play-action throws" * doctest::test_suite("slow"))
 {
     QbRatings q;
     CHECK(q.play_fake_r() == 75);
@@ -574,7 +574,7 @@ TEST_CASE("#89 G: scheme discipline: unsupplied (75) nobody busts and nothing ch
             }
 }
 
-TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a leaky fit costs the run defence")
+TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a leaky fit costs the run defence" * doctest::test_suite("slow"))
 {
     // Passes: receivers and the line at scheme 30 (16% each a play where it applies) against the even blitz mix.
     auto passing = [](int sc, int& busts) {
@@ -617,7 +617,7 @@ TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a 
     CHECK(leaky > tight + 0.1);
 }
 
-TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines up wrong; poor callers misalign and it costs")
+TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines up wrong; poor callers misalign and it costs" * doctest::test_suite("slow"))
 {
     SkillRatings r;
     CHECK(r.presnap_r() == 75);
@@ -658,7 +658,7 @@ TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines u
     CHECK(poor.ypa() > good.ypa() + 0.05);
 }
 
-TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing line gets beaten; freelancers open the zones")
+TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing line gets beaten; freelancers open the zones" * doctest::test_suite("slow"))
 {
     for (int i = 0; i < 16; ++i) {
         PassSetup a = setup(i % 13, i % 2 ? Coverage::Cover3 : Coverage::Cover2, 84500 + std::uint64_t(i) * 11);
@@ -729,7 +729,7 @@ TEST_CASE("#89 17: catch in traffic: unsupplied it plays as ball skills; supplie
             }
 }
 
-TEST_CASE("#89 17: catch in traffic wins the contested ball; spectacular catch the off-target one")
+TEST_CASE("#89 17: catch in traffic wins the contested ball; spectacular catch the off-target one" * doctest::test_suite("slow"))
 {
     // contested throws only: completion by catch in traffic; every throw: completion by spectacular catch (traffic 75)
     auto at = [](int traffic, int spectacular, bool contested_only) {
@@ -777,7 +777,7 @@ TEST_CASE("#89 T2-24: break sack: unsupplied it plays as 75; supplied so, nothin
             }
 }
 
-TEST_CASE("#89 T2-24: break sack: a QB who shakes the hand off takes fewer sacks")
+TEST_CASE("#89 T2-24: break sack: a QB who shakes the hand off takes fewer sacks" * doctest::test_suite("slow"))
 {
     auto at = [](int bs) {
         double plays = 0, sacks = 0, slips = 0;
@@ -823,7 +823,7 @@ TEST_CASE("#89 T2-25: stiff arm and leg drive: unsupplied they play as break tac
             }
 }
 
-TEST_CASE("#89 T2-25: the back's power moves: leg drive and stiff arm each gain yards, break tackle still breaks the wraps")
+TEST_CASE("#89 T2-25: the back's power moves: leg drive and stiff arm each gain yards, break tackle still breaks the wraps" * doctest::test_suite("slow"))
 {
     auto at = [](int sa, int ld, int bt) {
         return carries(40, 99900, [=](PassSetup& s) {
@@ -862,7 +862,7 @@ TEST_CASE("#89 T2-22: speed rush: unsupplied it plays as 75; supplied so, nothin
             }
 }
 
-TEST_CASE("#89 T2-22: speed rush: the edges' arc gets home")
+TEST_CASE("#89 T2-22: speed rush: the edges' arc gets home" * doctest::test_suite("slow"))
 {
     auto at = [](int sr) {
         double plays = 0, sacks = 0;
@@ -900,7 +900,7 @@ TEST_CASE("#89 T2-21: double teams: unsupplied, no gate; supplied at 75 over a p
             }
 }
 
-TEST_CASE("#89 T2-21: double teams: a power rusher who can't take a double gets crushed by one; on runs he splits the combo")
+TEST_CASE("#89 T2-21: double teams: a power rusher who can't take a double gets crushed by one; on runs he splits the combo" * doctest::test_suite("slow"))
 {
     auto pass = [](int dbl) {
         double plays = 0, sacks = 0, pres = 0;
@@ -962,7 +962,7 @@ TEST_CASE("#89 T2-23: lead block: a fullback who leads well opens the hole")
     CHECK(hi > lo + 0.08); // (measured +0.12: one block in the run)
 }
 
-TEST_CASE("#89 T2-26/27: hustle finishes the run block; a receiver's blocking in space holds his man on the bubble")
+TEST_CASE("#89 T2-26/27: hustle finishes the run block; a receiver's blocking in space holds his man on the bubble" * doctest::test_suite("slow"))
 {
     auto runs = [](int line_hustle) {
         return carries(40, 98400, [=](PassSetup& s) {
@@ -1010,7 +1010,7 @@ TEST_CASE("#89 T2-16: jumping reach: unsupplied everyone is 75; supplied so, not
             }
 }
 
-TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the contested ball")
+TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the contested ball" * doctest::test_suite("slow"))
 {
     auto at = [](int rcv, int def) {
         double att = 0, comp = 0;
@@ -1032,6 +1032,29 @@ TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the conte
     MESSAGE("contested completion, receivers' / defenders' jumping reach 45/90, 75/75, 90/45: " << low << " / " << even << " / " << high);
     CHECK(high > even + 0.04);
     CHECK(low < even - 0.04);
+}
+
+TEST_CASE("#89 T2-16: jumping reach: the long, high-jumping defender swats more (Rob 2026-12-02)" * doctest::test_suite("slow"))
+{
+    auto at = [](int def) {
+        double att = 0, swats = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Man2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 99600 + std::uint64_t(i) * 31 + std::uint64_t(play) * 7 + std::uint64_t(c) * 409);
+                    for (SkillRatings& d : s.defenders) d.jumping_reach = def;
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    if (!r.contested) continue;
+                    att += 1;
+                    swats += r.ball_play == 2 && r.pbu_by >= 0;
+                }
+        return swats / att;
+    };
+    const double lo = at(55), mid = at(75), hi = at(95);
+    MESSAGE("defenders' swats a contested target, jumping reach 55 / 75 / 95: " << lo << " / " << mid << " / " << hi);
+    CHECK(hi > mid * 1.2);
+    CHECK(lo < mid * 0.85);
 }
 
 TEST_CASE("#89 T3-30: long snap: unsupplied is today's snap (0.8 s, no bad snaps); 75 the same rule")
@@ -1057,7 +1080,7 @@ TEST_CASE("#89 T3-30: long snap: unsupplied is today's snap (0.8 s, no bad snaps
     }
 }
 
-TEST_CASE("#89 T3-30: long snap: a poor snapper gets punts and kicks blocked and snaps the odd one away")
+TEST_CASE("#89 T3-30: long snap: a poor snapper gets punts and kicks blocked and snaps the odd one away" * doctest::test_suite("slow"))
 {
     auto punts = [](int ls) {
         int blocked = 0, bad = 0;
@@ -1114,7 +1137,7 @@ TEST_CASE("#89 T3-31: returns: unsupplied it's his hands; supplied at his hands,
     }
 }
 
-TEST_CASE("#89 T3-31: returns: a poor returner muffs more and misjudges the fair catch")
+TEST_CASE("#89 T3-31: returns: a poor returner muffs more and misjudges the fair catch" * doctest::test_suite("slow"))
 {
     auto punts = [](int ret) {
         int muffs = 0, fielded = 0, fair = 0;
@@ -1166,7 +1189,7 @@ TEST_CASE("#89 T3-32: jukes: unsupplied every move reads elusiveness; supplied a
             }
 }
 
-TEST_CASE("#89 T3-32: jukes: each move reads its own rating")
+TEST_CASE("#89 T3-32: jukes: each move reads its own rating" * doctest::test_suite("slow"))
 {
     auto at = [](int spin, int dl, int jc, int sg) {
         return carries(40, 370000, [=](PassSetup& s) {
@@ -1247,4 +1270,138 @@ TEST_CASE("#89 T3-28/29: the downfield contest: a squeezing corner keeps a faste
     MESSAGE("four verticals, fast receivers, squeeze/hands 40/95 vs 95/40: yards an attempt " << lo << " / " << hi << "; contests won a play " << w_lo << " / " << w_hi);
     CHECK(w_hi > w_lo * 5);
     CHECK(hi < lo - 0.3);
+}
+
+TEST_CASE("#89 T2-16: jumping reach at the line: unsupplied a rusher is 75; supplied so, nothing changes")
+{
+    LinemanRatings l;
+    CHECK(l.jump_r() == 75);
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+        for (int play : {0, 3, 7})
+            for (int i = 0; i < 6; ++i) {
+                PassSetup a = setup(play, c, 99700 + std::uint64_t(i) * 13 + std::uint64_t(play));
+                PassSetup b = a;
+                for (LinemanRatings& r : b.rush) r.jumping_reach = 75;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T2-16: jumping reach at the line: a line that gets its hands higher bats more passes down" * doctest::test_suite("slow"))
+{
+    auto batted = [](int jr) {
+        double att = 0, bat = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 50; ++i) {
+                    PassSetup s = setup(play, c, 99800 + std::uint64_t(i) * 31 + std::uint64_t(play) * 7 + std::uint64_t(c) * 409);
+                    for (LinemanRatings& r : s.rush) r.jumping_reach = jr;
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    att += 1;
+                    bat += r.batted;
+                    if (r.batted) {
+                        CHECK(r.outcome == PassOutcome::Incomplete);
+                        CHECK(r.pbu_by >= 7);
+                    }
+                }
+        return bat / att;
+    };
+    const double lo = batted(40), even = batted(75), hi = batted(99);
+    MESSAGE("batted at the line, the rushers' jumping reach 40 / 75 / 99: " << lo << " / " << even << " / " << hi);
+    CHECK(even > 0.005);
+    CHECK(even < 0.04);
+    CHECK(hi > lo * 1.5);
+}
+
+TEST_CASE("#89 T2-16: jumping reach on kick blocks: the line's two best jumpers set the block rate's factor")
+{
+    std::array<LinemanRatings, 4> r{};
+    CHECK(double(kick_block_factor(r)) == doctest::Approx(1));
+    for (LinemanRatings& l : r) l.jumping_reach = 75;
+    CHECK(double(kick_block_factor(r)) == doctest::Approx(1));
+    r[1].jumping_reach = 95;
+    r[2].jumping_reach = 95;
+    CHECK(double(kick_block_factor(r)) == doctest::Approx(1.6));
+    for (LinemanRatings& l : r) l.jumping_reach = 30;
+    CHECK(double(kick_block_factor(r)) == doctest::Approx(0.4));
+    for (LinemanRatings& l : r) l.jumping_reach = 99;
+    CHECK(double(kick_block_factor(r)) == doctest::Approx(1.72));
+}
+
+TEST_CASE("#89 T3-29: the sideline pin: a squeeze won near the sideline pins him; the pinned outside ball is caught less")
+{
+    int verts = -1;
+    for (int play = 0; play < int(playbook().size()); ++play)
+        if (std::string(playbook()[std::size_t(play)].name) == "Four verticals") verts = play;
+    REQUIRE(verts >= 0);
+    struct Out { double pinned = 0, throws = 0, pin_att = 0, pin_comp = 0, sq_att = 0, sq_comp = 0; };
+    auto at = [&](int squeeze) {
+        Out o;
+        for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0})
+            for (int i = 0; i < 400; ++i) {
+                PassSetup p = setup(verts, c, 420000 + std::uint64_t(i) * 17 + std::uint64_t(c) * 983);
+                for (SkillRatings& d : p.defenders) d.route_squeeze = squeeze;
+                const PassReport r = PassPlay(p).run();
+                if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                o.throws += 1;
+                o.pinned += r.pinned;
+                if (r.pinned) {
+                    o.pin_att += 1;
+                    o.pin_comp += r.outcome == PassOutcome::Complete;
+                }
+            }
+        return o;
+    };
+    // Unsupplied: no squeeze, so never a pin.
+    {
+        int pins = 0;
+        for (int i = 0; i < 200; ++i) {
+            PassSetup p = setup(verts, Coverage::Cover1, 421000 + std::uint64_t(i) * 7);
+            pins += PassPlay(p).run().pinned;
+        }
+        CHECK(pins == 0);
+    }
+    const Out lo = at(40), hi = at(95);
+    MESSAGE("four verticals vs man, route squeeze 40 / 95: throws to a pinned receiver " << 100 * lo.pinned / lo.throws << "% / " << 100 * hi.pinned / hi.throws
+                                                                                          << "%; completed when pinned " << (hi.pin_att ? hi.pin_comp / hi.pin_att : 0));
+    CHECK(hi.pinned > lo.pinned * 2);
+    CHECK(hi.pin_att > 5);
+}
+
+TEST_CASE("#89 T2-23: lead block: with two tight ends and no fullback, the backside tight end inserts on inside zone, power and the dive")
+{
+    int leads = 0, eligible = 0, others = 0;
+    for (int run = 0; run < int(run_book().size()); ++run)
+        for (int i = 0; i < 8; ++i) {
+            PassSetup s = setup(0, Coverage::Cover3, 98300 + std::uint64_t(i) * 17 + std::uint64_t(run) * 101);
+            s.personnel = 12;
+            s.run = run;
+            const PassReport r = PassPlay(s).run();
+            const RunScheme sc = run_book()[std::size_t(run)].scheme;
+            if (sc == RunScheme::InsideZone || sc == RunScheme::Power || sc == RunScheme::Dive) {
+                ++eligible;
+                leads += r.te_lead;
+            } else {
+                others += r.te_lead;
+            }
+            s.personnel = 21; // a fullback leads instead
+            CHECK_FALSE(PassPlay(s).run().te_lead);
+        }
+    CHECK(leads == eligible);
+    CHECK(others == 0);
+}
+
+TEST_CASE("#89 T2-23: lead block: a tight end who inserts well opens the hole")
+{
+    auto at = [](int lead) {
+        return carries(40, 98250, [=](PassSetup& s) {
+            s.personnel = 12;
+            s.te_block.lead_block = lead;
+        });
+    };
+    const double lo = at(40), hi = at(99);
+    MESSAGE("12 personnel, the tight ends' lead block 40 / 99: " << lo << " / " << hi << " yards a carry");
+    CHECK(hi > lo + 0.04); // (the insert is on inside zone, power and the dive only)
 }

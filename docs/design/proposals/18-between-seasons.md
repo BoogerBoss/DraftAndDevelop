@@ -262,3 +262,4 @@ Over 30 seasons × several seeds:
 - **Cut to just a vote:** the top 3 proposals, a Yes / No toggle each; no lobbying, swaps, leanings or own proposals;
   no Off / Slow / Normal setting. Overriding a result switches the save to Commissioner mode.
 - Q1 yes (the season after the vote). Q6 yes, **at most 20 games**. Q2, Q5, Q7, Q8, Q10 yes.
+- **Votable rules (Rob 2026-11-30):** the voting list grows as the sim reads more rules; no minimum list mapped first.

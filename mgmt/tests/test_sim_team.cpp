@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 
 #include "footballmgmt/depth.h"
@@ -22,6 +23,19 @@ struct SimLab {
     SimLab() { build_all_depth_charts(w); }
 };
 int rating(const World& w, const Player& p, const char* key) { return p.rating_i(w.pd.rating(key)); }
+// #89 13-15: a movement rating as the bridge sends it, against the league's rostered players at his position
+int moved(const World& w, const Player& p, const char* key)
+{
+    double sum = 0;
+    int n = 0;
+    for (const auto& t : w.L.teams)
+        for (const Player* q : w.on_team(t.id, Status::Roster))
+            if (q->group == p.group) {
+                sum += rating(w, *q, key);
+                ++n;
+            }
+    return std::clamp(static_cast<int>(std::lround(75 + rating(w, p, key) - sum / n)), 0, 100);
+}
 const Player* chart_first(const World& w, const std::string& team, const char* package, const char* slot)
 {
     for (const auto& id : w.teams.at(team).depth.chart.at(package).at(slot)) {
@@ -49,6 +63,10 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     CHECK(t.qb.on_run == rating(L.w, *qb, "throw_on_run"));
     CHECK(t.qb.play_fake == rating(L.w, *qb, "play_fake"));
     CHECK(t.qb.break_sack == rating(L.w, *qb, "break_sack")); // #89 T2-24
+    // #89 13-15: the movement ratings against his position's starter mean (75 = an average QB's)
+    CHECK(t.qb.acceleration == moved(L.w, *qb, "acceleration"));
+    CHECK(t.qb.agility == moved(L.w, *qb, "agility"));
+    CHECK(t.qb.change_of_direction == moved(L.w, *qb, "change_of_direction"));
     CHECK(t.qb.progressions == rating(L.w, *qb, "progressions"));
     CHECK(t.qb.anticipation == rating(L.w, *qb, "anticipation"));
     CHECK(t.qb.acc_short == rating(L.w, *qb, "short_accuracy"));
@@ -96,6 +114,8 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.rush[0].goes_for_sack == tend(r.person[fsim::kPersonRush], "goes_for_sack"));
     CHECK(t.rush[0].speed_rush == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "speed_rush")); // #89 T2-22
     CHECK(t.rush[0].double_teams == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "double_teams")); // #89 T2-21
+    CHECK(t.rush[0].acceleration == moved(L.w, *L.w.player(r.person[fsim::kPersonRush]), "acceleration")); // #89 13-15
+    CHECK(t.rush[0].speed == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "speed")); // (no longer averaged with it)
     CHECK(t.rush[0].finesse_moves == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "technique_rush"));
     CHECK(t.qb.seeks_contact == tend(r.person[fsim::kPersonQB], "seeks_contact"));
     CHECK(t.returner.fair_catch == tend(r.person[fsim::kPersonRET], "fair_catch"));
