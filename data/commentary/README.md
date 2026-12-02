@@ -459,6 +459,35 @@ careless throws an interception), `cb_turnover` (a turnover after the open said 
 happening: 1 a 10+ run by the team that should run, 2 a stuffed run by the defense that should stop it, 3 a sack, 4 a
 takeaway), `cb_giveaways` (a team a note called out for its giveaways gives it away again).
 
+## In-game injuries (P21; #93, 2026-12-02)
+
+The game's injuries come with each record (`After::injuries`, from `injuries_of(game)`; a feeder that leaves them out
+gets no injury talk). `Injury` (play-by-play, slot `injury`): the man down on his snap, after the play's lines (then
+`InjuryFollow`, the analyst). `InjuryUpdate`: before a later snap, the news (back in, ruled out, hurt again; then
+`InjuryUpdateFollow`, what it means). Facts: `inj_group` (1 QB, 2 RB, 3 WR, 4 TE, 5 OL, 6 DL, 7 LB, 8 DB, 9 other),
+`inj_qb`, `inj_severity` (0 minor, 1 moderate, 2 serious, 3 concussion), `inj_head`, `inj_contact`, `inj_status` (0
+being looked at, 1 back in, 2 out, 3 out after aggravating it), `inj_home`, `inj_off` (his team has the ball),
+`inj_margin`, `inj_backup_qb` (the starting quarterback: `{backup_qb}` is the man coming in), `inj_team_qb_other` (not
+the quarterback: `{inj_team_qb}` is his team's), his background `hurt_*` (`hurt_pro_bowls` ...). Tokens
+`{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee").
+
+## The week's interviews (P20; 2026-12-02)
+
+`Interview` (slot `interview`): what a player told the crew this week, on his first touch today (the catch, the
+carry, the sack, the pick), from his background (`iv_*`: `iv_back_games` / `{iv_back_words}`, `iv_inj_status` /
+`{iv_inj_injury}`, `iv_revenge`, `iv_new_team`, `iv_first_start`, `iv_contract_year`, `iv_rookie`, `iv_pro_bowls`;
+tokens `{iv_player} {iv_team} {iv_other}`). At most three a game; each man once a season (season memory topic
+`interview`). `CoachInterview`: the head coach's plan as his team first takes the ball, from the team's season facts
+and public ranks (`coach_known`, `coach_new`, `streak`, `rank_*` with `{rank_*_nth}`, `team_count`; tokens `{coach}`
+`{coach_last}` `{team}` `{other}` `{team_qb}`). Coach lines use no pronouns. The quotes are written as the crew's
+paraphrase of what was said; they never claim a rating or a hidden trait.
+
+## The look before the snap in a live game
+
+The 3D game passes the formation's look (`PreSnapLook`: box, personnel, the shell shown, a mug look; `look_of(setup,
+report)`) to `presnap()`, so `Read` rules speak there too. When you call the offense yourself the look isn't passed
+(your call can change the personnel after it).
+
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 

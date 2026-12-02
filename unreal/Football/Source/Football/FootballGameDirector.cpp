@@ -334,13 +334,6 @@ void AFootballGameDirector::ShowNextSnap()
 {
 	Kick.Reset();
 	PullLog();
-	if (Booth && !Game->over()) // the booth's set-up for the snap about to happen
-	{
-		for (const FBoothLine& L : BoothQueue) Ticker.Add(L.Text); // whatever the last play still had waiting goes now
-		BoothQueue.Reset();
-		Booth->presnap(Game->state());
-		FeedBooth();
-	}
 	if (Game->over())
 	{
 		Stage = EStage::Over;
@@ -351,6 +344,16 @@ void AFootballGameDirector::ShowNextSnap()
 	Choice = Call.run >= 0 ? NumPass() + Call.run : Call.play;
 	Eyes = fsim::EyesStart::Middle;
 	Play = MakeUnique<fsim::PassPlay>(Call); // the formation, shown before the snap
+	if (Booth) // the booth's set-up for the snap about to happen
+	{
+		for (const FBoothLine& L : BoothQueue) Ticker.Add(L.Text); // whatever the last play still had waiting goes now
+		BoothQueue.Reset();
+		// What the defense shows, for the analyst's read: only when the AI's call stands (you calling the offense can
+		// change the personnel after this).
+		const fcall::PreSnapLook Look = fcall::look_of(Call, Play->report());
+		Booth->presnap(Game->state(), HumanOnOffense() ? nullptr : &Look);
+		FeedBooth();
+	}
 	// On defence: keep the man you played last snap (bodies keep their slots), else the middle linebacker.
 	if (HumanOnDefense())
 	{
@@ -453,6 +456,7 @@ void AFootballGameDirector::FeedBooth()
 			A.score = S.score;
 			A.over = S.over;
 		}
+		A.injuries = fcall::injuries_of(*Game); // who went down, and whether he's back (#93)
 		fcall::SnapDetail D;
 		const bool bSnap = RecordsFed == SnapRecord;
 		if (bSnap)

@@ -647,6 +647,7 @@ struct PlayRecord {
     std::int8_t meter = 0;     // #90: the meter before the snap (-100..100; the swings chart)
     std::uint8_t foul = 0;
     std::int8_t foul_team = -1;
+    std::int8_t foul_by = -1; // the man flagged (Person on foul_team; -1 not known or offsetting)
     bool foul_accepted = false, counted = true;
     // The next snap's situation (the following record's, filled when it starts; 0 for the game's last).
     std::uint8_t next_offense = 0, next_down = 0, next_distance = 0, next_yardline = 0;

@@ -1298,7 +1298,8 @@ if (bi.id == defenders_[u]) bi.input = Input::from_stick(steer_to(d.pos, to, Sca
         for (std::size_t k = 0; k < pairs_.size(); ++k) {
             if (pairs_[k]->after_step(w_.time()) == RushPair::Event::Hold) {
 report_.holding = true;
-if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding);
+if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called)
+    flag_offense(Foul::OffensiveHolding, k < 4 ? (pair_ol_[k] == 5 ? 5 + std::max(0, te_) : pair_ol_[k]) : -1);
             }
         }
         if (gap_scheme_) gap_contests();
@@ -1308,7 +1309,7 @@ if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offens
         for (auto& pk : pickups_) {
             if (pk.pair->after_step(w_.time()) == RushPair::Event::Hold) {
 report_.holding = true;
-if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding);
+if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding, pk.back ? 5 + 4 : 2);
             }
         }
     }
@@ -2404,12 +2405,12 @@ contest *= max(Scalar(0.3), f);
             bool dpi_roll = false;
             if (tangled) {
 const Scalar opi = setup_.foul_rates.opi * foul_proneness(setup_.receivers[ri].penalties) + (report_.picks > 0 ? setup_.foul_rates.opi_rub : 0);
-if (rng01() < opi) flag_offense(Foul::OffensivePI);
+if (rng01() < opi) flag_offense(Foul::OffensivePI, 5 + static_cast<int>(ri));
 dpi_roll = rng01() < setup_.foul_rates.dpi * foul_proneness(setup_.defenders[closest_k].penalties);
             }
             auto flag_dpi = [&]() {
 if (!dpi_roll) return;
-flag_defense(Foul::DefensivePI);
+flag_defense(Foul::DefensivePI, static_cast<int>(closest_k));
 report_.def_foul_x = max(Scalar(1), ball_target_.x / kMetresPerYard);
             };
             const Scalar hgt = closest_k < 7 ? unit(setup_.receivers[ri].jump_r()) - unit(setup_.defenders[closest_k].jump_r()) : Scalar(0);
@@ -3457,7 +3458,7 @@ void PassPlay::check_fouls()
             if (!p.engaged()) continue;
             const LinemanRatings& br = pair_blocker(k);
             if (rng01() < fr.run_holding * foul_proneness(br.penalties)) {
-flag_offense(Foul::OffensiveHolding);
+flag_offense(Foul::OffensiveHolding, pair_ol_[k] == 5 ? 5 + std::max(0, te_) : pair_ol_[k]);
 report_.holding = true;
 p.decide_run(tick + 18);
             }
@@ -3482,7 +3483,7 @@ if (length(w_.body(defenders_[std::size_t(k)]).pos - r.pos) < Scalar(1.0)) {
         if (length(w_.body(defenders_[k]).pos - r.pos) < Scalar(1.8)) continue;
         cov_checked_[u] = true;
         if (rng01() < fr.coverage_holding * foul_proneness(setup_.defenders[k].penalties)) {
-            flag_defense(rng01() < fr.illegal_contact_share ? Foul::IllegalContact : Foul::DefensiveHolding);
+            flag_defense(rng01() < fr.illegal_contact_share ? Foul::IllegalContact : Foul::DefensiveHolding, static_cast<int>(k));
             w_.apply_impulse(receivers_[u], -r.vel * (Scalar(0.35) * r.params.mass), false);
         }
     }

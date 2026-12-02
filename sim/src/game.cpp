@@ -2442,6 +2442,13 @@ void Game::apply_play(const PassReport& rep)
         const bool both = rep.off_foul != Foul::None && rep.def_foul != Foul::None;
         plays_[ri].foul = std::uint8_t(rep.def_foul != Foul::None ? rep.def_foul : rep.off_foul);
         plays_[ri].foul_team = std::int8_t(both ? -1 : (rep.def_foul != Foul::None ? d : o));
+        if (!both) { // who (the booth names him)
+            if (rep.def_foul != Foul::None && rep.def_foul_by >= 0)
+                plays_[ri].foul_by = std::int8_t(rep.def_foul_by < 7 ? def_person(rep, rep.def_foul_by) : def_lineup_.rush[std::size_t(rep.def_foul_by - 7) % 4]);
+            else if (rep.off_foul != Foul::None && rep.off_foul_by >= 0)
+                plays_[ri].foul_by = std::int8_t(rep.off_foul_by < 5 ? off_lineup_.line[std::size_t(rep.off_foul_by)]
+                                                                     : off_lineup_.rec[std::size_t(rep.off_foul_by - 5) % 5]);
+        }
         if (live_foul(rep, elapsed)) {
             plays_[ri].foul_accepted = true;
             plays_[ri].counted = false;
@@ -2661,6 +2668,31 @@ bool Game::presnap_foul()
         plays_[ni].foul = std::uint8_t(roll < p_fs ? Foul::FalseStart : Foul::Offside);
         plays_[ni].foul_team = std::int8_t(roll < p_fs ? o : d);
         plays_[ni].foul_accepted = true;
+        // Who jumped (the booth names him): a lineman, weighted by his proneness, picked from a hash of the snap (no
+        // draw from the game's dice, so the game plays the same).
+        {
+            const bool fs = roll < p_fs;
+            const int t = fs ? o : d, n = fs ? 5 : 4;
+            std::array<Scalar, 5> w{};
+            Scalar total = 0;
+            for (int i = 0; i < n; ++i) {
+                const int person = (fs ? kPersonLine : kPersonRush) + i;
+                const LinemanRatings& l = fs ? setup_.teams[std::size_t(t)].line[std::size_t(i)] : setup_.teams[std::size_t(t)].rush[std::size_t(i)];
+                w[std::size_t(i)] = unavailable(t, person) ? Scalar(0) : foul_proneness(l.penalties);
+                total += w[std::size_t(i)];
+            }
+            std::uint64_t h = setup_.seed * 0x9E3779B97F4A7C15ULL + std::uint64_t(plays_.size()) * 0xBF58476D1CE4E5B9ULL + 0xF0u;
+            h = (h ^ (h >> 31)) * 0x94D049BB133111EBULL;
+            h ^= h >> 29;
+            Scalar x = total * Scalar(static_cast<int>(h % 10000)) / Scalar(10000);
+            for (int i = 0; i < n && total > 0; ++i) {
+                if (x < w[std::size_t(i)]) {
+                    plays_[ni].foul_by = std::int8_t((fs ? kPersonLine : kPersonRush) + i);
+                    break;
+                }
+                x -= w[std::size_t(i)];
+            }
+        }
         plays_[ni].counted = false;
     }
     if (roll < p_fs) {

@@ -148,4 +148,17 @@ down after a flag checked out, third-down tallies, drive summaries and running y
   side hadn't scored: dropped. "Points were hard to come by" for a 20-0 winner: only 16 points or fewer. "Only nearly
   twenty-five yards": reworded. "Over a hundred and fifty" for 190: "nearly two hundred".
 - Repetition: third-down set-ups on a 20-snap cooldown; six more plain set-ups; more verdict variants.
+**Injuries, interviews, live reads (2026-12-02).** In-game injuries are a story now (P21): the man down on his snap
+("That collision left Newfield down. The trainers are checking his knee"; the cart and the players kneeling on a
+serious one; a concussion evaluation), then before a later snap the news ("Newfield is back in. He's playing through
+that knee" / "Knapp won't return"), and the analyst on what it means by position (the backup quarterback, a target
+gone, the new man in the secondary). The week's interviews (P20): a player on his first touch (back from an injury,
+new here, his old team, a contract year, a first start, a rookie, a star), once a season each, and the head coach's
+plan at his team's first drive from the public ranks. The analyst's read before the snap now works in the 3D game too
+(when the AI calls the offense). Tests: commentary 24/24 (an injury told on its snap and its news after; interviews
+once a season, the coach once a game; live reads before the snap). A test fix along the way: the live-read check
+looped over a destroyed game's lines (it found none).
+
+**The analyst's share (2026-12-02):** the target is now 25-45% of snaps (was 25-40%). The extra share is the
+voices the reviews asked for (verdicts, decisions, reads, timeouts); real crews' analyst is about 45% of the words.
 Left as is: the referee gives no player number (the sim doesn't record who fouled); garbage time is once a game.

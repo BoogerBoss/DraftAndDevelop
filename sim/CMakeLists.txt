@@ -55,6 +55,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_version.cpp
         tests/test_vec.cpp
         tests/test_rng.cpp
+        tests/test_foul_by.cpp
         tests/test_input.cpp
         tests/test_world.cpp
         tests/test_userdef.cpp

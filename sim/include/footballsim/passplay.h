@@ -655,6 +655,9 @@ struct PassReport {
     Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
     Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
     Scalar def_foul_x = 0;         // DPI: the spot, yards past the line of scrimmage
+    // Who was flagged (the booth names him, Rob 2026-12-02): the offense's as rush_blocker_25 (line slot 0-4, 5 + an
+    // eligible), the defence's as intercepted_by (0-6 a defender, 7 + a down lineman); -1 not known.
+    int off_foul_by = -1, def_foul_by = -1;
     int rushers = 0;               // pass rushers: four, or more on a blitz
     bool unblocked = false;        // a blitzer came through untouched (nobody picked him up)
     int picks = 0;                 // man defenders knocked off their man by traffic (rubs)
@@ -1059,8 +1062,14 @@ private:
     void resolve_ball();
     void after_step();
     void check_fouls();             // live-ball fouls this tick (holding downfield, run holding)
-    void flag_offense(Foul f) { if (report_.off_foul == Foul::None) report_.off_foul = f; }
-    void flag_defense(Foul f) { if (report_.def_foul == Foul::None) report_.def_foul = f; }
+    void flag_offense(Foul f, int by = -1)
+    {
+        if (report_.off_foul == Foul::None) report_.off_foul = f, report_.off_foul_by = by;
+    }
+    void flag_defense(Foul f, int by = -1)
+    {
+        if (report_.def_foul == Foul::None) report_.def_foul = f, report_.def_foul_by = by;
+    }
     void end(PassOutcome o);
     Scalar separation_of(int i) const;
     Scalar separation_seen(int i) const; // separation_of as the QB judges it: without a defender he didn't see

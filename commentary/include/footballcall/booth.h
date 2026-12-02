@@ -94,6 +94,18 @@ inline const std::string& speaker_name(const BoothInfo& info, Speaker s)
 // (team, person) its own surname. Fills info.full_name / last_name.
 void placeholder_names(BoothInfo& info);
 
+// An injury in the game (#93), as the booth hears it (P21): who, when (the snap's quarter and clock), what (BodyArea,
+// InjuryClass: 0 minor, 1 moderate, 2 serious, 3 concussion), contact or not, and where it stands now: 0 being looked
+// at (in the tent), 1 back in (playing hurt), 2 out for the game, 3 out after aggravating it.
+struct InjuryNote {
+    int team = 0, person = 0, quarter = 1;
+    double clock = 0;
+    int area = 0, severity = 0, status = 0;
+    bool contact = true;
+};
+// The game's injuries so far, as the booth wants them.
+std::vector<InjuryNote> injuries_of(const fsim::Game& g);
+
 // The situation after a record (from the next record, or the game's final state).
 struct After {
     int quarter = 1;
@@ -101,6 +113,7 @@ struct After {
     int offense = 0, down = 1, distance = 10, yardline = 25;
     std::array<int, 2> score{};
     bool over = false;
+    std::vector<InjuryNote> injuries; // the game's injuries as they stand now (optional: none, no injury talk)
 };
 
 // What only a live snap has: its report, its events and its call's name.
@@ -109,6 +122,16 @@ struct SnapDetail {
     const std::vector<fsim::PlayEvent>* events = nullptr;
     std::string play_name;
 };
+
+// What the defense shows before the snap, for the analyst's read in a live game (the 3D game knows it once the
+// formation is on the field): defenders in the box, the offense's personnel (10, 11, 12 ...), the shell shown (0 nobody
+// deep, 1 single-high, 2 two-high, -1 disguised or unknown), a mug look (1 single, 2 double). -1: not known.
+struct PreSnapLook {
+    int box = -1, personnel = -1, shell = -1, mugged = 0;
+};
+
+// The look of a play just set up (its formation on the field, before the snap).
+PreSnapLook look_of(const fsim::PassSetup& setup, const fsim::PassReport& at_setup);
 
 struct Line {
     int snap = 0;                // the record's index
@@ -133,7 +156,7 @@ public:
     void open();                                                        // the game's opening
     // A live game's set-up line, before the snap (the 3D game): the situation as the snap is about to happen. The
     // record() that follows for this snap then skips its own set-up. (Headless runs don't call it: record() says it.)
-    void presnap(const fsim::GameState& s);
+    void presnap(const fsim::GameState& s, const PreSnapLook* look = nullptr);
     void record(const fsim::PlayRecord& rec, const After& after, const SnapDetail* detail = nullptr);
     void close(const After& final_state);                               // the final whistle
 
@@ -271,6 +294,21 @@ private:
     void flag_facts(Facts& f, const fsim::PlayRecord& rec, const After& after);
     void timeouts_before(const fsim::PlayRecord& rec);
     void before_the_snap();
+    // In-game injuries (P21): the man down on the play, then before a later snap whether he's back or out and what it
+    // means (the backup quarterback, the next man up).
+    void injury_on_play(const fsim::PlayRecord& rec, double at);
+    void injury_updates(const fsim::PlayRecord& rec, double at);
+    void injury_facts(Facts& f, const InjuryNote& n, const fsim::PlayRecord& rec);
+    std::vector<InjuryNote> injuries_;
+    std::vector<int> injury_told_; // per injury: -1 not yet, else the status last told
+    // The week's interviews (P20): what a player told the crew this week, said on his first touch (from what
+    // management knows of him: back from an injury, new here, his old team, a contract year, a first start, a star);
+    // the head coach's plan at his team's first drive (from the public ranks). Each man once a season.
+    void interview(int team, int person, const fsim::PlayRecord& rec, double at);
+    void coach_interview(int team, const fsim::PlayRecord& rec, double at);
+    std::set<std::pair<int, int>> touched_;
+    int interviews_ = 0;
+    std::array<bool, 2> coach_told_iv_{};
     std::array<int, 2> to_seen_{-1, -1}, to_used_{};
     int to_half_ = -1;
     std::string open_take_;                       // the analyst's first word: qbs, streaks, gap, shootout, defences ...
