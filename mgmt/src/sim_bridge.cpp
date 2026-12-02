@@ -154,10 +154,38 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
         const std::string& team = side == 0 ? g.home : g.away;
         m.specialists[side] = {specialist(w, team, "K"), specialist(w, team, "P")};
     }
+    m.setup.rules = sim_rules(w.rules); // group 10 M1: this season's rules
     m.setup.seed = g.seed;
     m.setup.playoff = g.playoff;
     m.setup.fast.on = fast;
     return m;
+}
+
+fsim::Rules sim_rules(const Rules& r)
+{
+    fsim::Rules s; // the engine's defaults for everything it doesn't take from the league
+    s.quarter_seconds = fsim::Scalar(r.timing.quarterMinutes * 60);
+    s.two_minute_warning = r.timing.twoMinuteWarning ? fsim::Scalar(120) : fsim::Scalar(0);
+    s.timeouts_per_half = r.timing.timeoutsPerHalf;
+    s.overtime_seconds = fsim::Scalar(r.overtime.lengthMinutes * 60);
+    s.playoff_overtime_seconds = fsim::Scalar(r.overtime.playoffLengthMinutes * 60);
+    s.first_down_yards = r.downsAndField.yardsToGain;
+    s.punt_touchback = r.downsAndField.puntTouchbackYardLine;
+    s.touchdown_points = r.scoring.touchdown;
+    s.field_goal_points = r.scoring.fieldGoal;
+    s.safety_points = r.scoring.safety;
+    s.extra_point_points = r.scoring.pointAfter;
+    s.two_point_points = r.scoring.twoPoint;
+    s.two_point_from = fsim::Scalar(r.scoring.twoPointYardLine);
+    auto yards = [&](const char* key, int& field) {
+        if (const PenaltyRule* p = r.penalty(key)) field = p->yards;
+    };
+    yards("false_start", s.false_start_yards);
+    yards("offside", s.offside_yards);
+    yards("offensive_holding", s.holding_yards);
+    yards("defensive_holding", s.defensive_holding_yards);
+    yards("offensive_pass_interference", s.opi_yards);
+    return s;
 }
 
 SimGameTracker::SimGameTracker(const fsim::Game& game) : last_(game.state()), logSeen_(game.log().size()) {}

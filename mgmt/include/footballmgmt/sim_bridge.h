@@ -84,6 +84,10 @@ struct SimMatch {
 };
 SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast);
 
+// Group 10 M1: the season's rules for the engine. Starts from the engine's defaults and sets every key the engine reads
+// (league_timeline.h engine_rules: the same list). With the shipped presets it equals the engine's defaults.
+fsim::Rules sim_rules(const Rules& r);
+
 // The box score of a finished match (the score, a tie the request can't keep settled, players' lines).
 SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const SimGameTracker& tracker);
 

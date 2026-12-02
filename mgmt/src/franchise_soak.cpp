@@ -2097,6 +2097,12 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     add("facilities", "Parts that aged a step, a club a season", py("fac:aged") / 32.0, 0.5, 6, -1e18, 10);
                     add("facilities", "Upkeep a club, a season (2027 $M)", py("fac:upkeepM") / 32.0, 20, 45, 10, 60);
                 }
+                // group 10 M1: the league timeline (one of each calendar event a league year; no rule changes until #18's votes)
+                add("timeline", "Annual meetings a season", py("tl:annual_meeting"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Cap projections (December) a season", py("tl:cap_projection"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Cap days a season", py("tl:cap_day"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Black Mondays a season", py("tl:black_monday"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Rule changes in force a season (none before #18's votes)", py("tl:rules_in_force"), 0, 0, -1e18, 0.001);
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

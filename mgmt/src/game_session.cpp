@@ -68,7 +68,27 @@ bool has_event(const World& w, int day, const char* id)
 
 // ---- the save's pieces (save and load)
 
-constexpr int kSaveVersion = 1;
+// Versions (09 7c: saves never break; an old save migrates forward, one step at a time):
+//   1  options + journal + check
+//   2  group 10 M1: the league timeline and rules by season. Both are rebuilt by the replay (a rule change is a
+//      journalled command), so a version-1 save steps up unchanged.
+constexpr int kSaveVersion = 2;
+
+// Steps a save up to kSaveVersion; "" or why not (a save from a newer game).
+std::string migrate_save(Json& j)
+{
+    int v = j.value("version", 0);
+    if (v < 1) return "a save without a version";
+    if (v > kSaveVersion) return "a save from a newer version (" + std::to_string(v) + ")";
+    while (v < kSaveVersion) {
+        switch (v) {
+        case 1: break; // -> 2: nothing to change (see above)
+        default: return "no migration from version " + std::to_string(v);
+        }
+        j["version"] = ++v;
+    }
+    return "";
+}
 
 Json condition_json(const PickCondition& c)
 {
@@ -1180,8 +1200,8 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
         error = "not a football save";
         return nullptr;
     }
-    if (j.value("version", 0) != kSaveVersion) {
-        error = "a save from another version (" + std::to_string(j.value("version", 0)) + ")";
+    if (const std::string why = migrate_save(j); !why.empty()) {
+        error = why;
         return nullptr;
     }
     std::unique_ptr<GameSession> s;

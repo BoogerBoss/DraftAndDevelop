@@ -56,6 +56,7 @@
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 #include "footballmgmt/plan_mode.h"
+#include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
 
@@ -249,6 +250,11 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["promises"] = prom;
         j["promiseColumns"] = OJson::array({"team", "playerId", "commitment", "made", "dueSeason", "resolved", "kept", "detail", "condition", "status", "progress", "deliverBy"});
         j["reputationDefs"] = OJson::parse(w.reputationData.at("patterns").dump());
+        // group 10 M1: the league timeline (dated league events), rules changed by season, pending changes, and which
+        // rules the game engine reads (only those are votable)
+        OJson tl = OJson::parse(timeline_view(w).dump());
+        for (auto& e : tl["events"]) e["date"] = iso_date(e.at("day").get<int>());
+        j["leagueTimeline"] = tl;
         files["franchise.json"] = j;
     }
     // ---- franchise-cap.json: contracts and cap books (true), and what other teams see

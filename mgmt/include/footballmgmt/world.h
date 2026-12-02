@@ -766,6 +766,13 @@ struct FuturesTodo {
     int decideDay = 0;
 };
 
+// Group 10 M1: one dated league event (league_timeline.h)
+struct LeagueEvent {
+    int season = 0, day = 0;
+    std::string kind, text;
+    Json data;
+};
+
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
@@ -792,6 +799,11 @@ public:
     // #13: what a club still owes a man it let go with years left (fully guaranteed; offsets: his new pay reduces it)
     struct StaffOwed { std::string team, staffId; long long perYear = 0; int lastSeason = 0; };
     std::vector<StaffOwed> staffOwed;
+    // Group 10 M1 (league_timeline.h): the league timeline and rules by season
+    std::vector<LeagueEvent> timeline;
+    Json rulesBase;                                  // the league's rules as it began (resolved)
+    std::map<int, Json> rulesPatches;                // effective season -> the change (a preset's shape; merged)
+    std::map<int, std::vector<std::string>> rulesChanged; // season -> what changed ("group.setting: a -> b")
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

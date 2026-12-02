@@ -269,6 +269,8 @@ group 7 overview.
 | Scheme diversity (no family > 50 % for 5+ seasons, 3 families with 3+ teams) | missing | schemes in code; no row |
 | Dynasties: longest title run, titles by top team | missing | |
 | International / extra games never break travel rules | no system | |
+| League days on the timeline once a season (annual meeting, December projection, cap day, Black Monday) | built | timeline · ok 1.00 each (group 10 M1) |
+| No rule changes in force before votes exist | built | timeline "Rule changes in force" · ok 0 (until M4) |
 
 ### #19 Joint practices
 | Check (target) | Status | Row · verdict / note |

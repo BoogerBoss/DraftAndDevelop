@@ -3869,3 +3869,42 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
   the same hash (tested). The look-ahead copy of the play holds the user's input as it holds the QB's.
 - **Not built yet:** choosing the defensive call yourself, rush-move buttons for a user lineman (the
   stick only), a big-hit button, special teams.
+
+## 39. Rules from the league (group 10 M1)
+
+Until group 10 every league game played the engine's own default rules (`fsim::Rules`), whatever the league's preset
+said. Now management hands each game its season's rules (`sim_bridge.cpp` `sim_rules`, called in
+`prepare_sim_match`). It starts from the engine's defaults and sets the keys below; with the shipped presets (Classic
+pro, Modern pro) every one equals the engine's default, so today's games are unchanged (a test plays a game both ways
+and compares it snap for snap). Only keys the engine reads can be put to a vote (#18 section 5); the list is
+`league_timeline.cpp` `engine_rules` and lands in the export (`franchise.json` `leagueTimeline.engineRules`).
+
+**Read by the engine (votable):**
+
+| League setting | Engine field | Default |
+|---|---|---|
+| `timing.quarterMinutes` | `quarter_seconds` (x 60) | 15 min |
+| `timing.twoMinuteWarning` | `two_minute_warning` (120 s or none) | on |
+| `timing.timeoutsPerHalf` | `timeouts_per_half` | 3 |
+| `overtime.lengthMinutes` | `overtime_seconds` (x 60) | 10 min |
+| `overtime.playoffLengthMinutes` | `playoff_overtime_seconds` (x 60) | 15 min |
+| `downsAndField.yardsToGain` | `first_down_yards` | 10 |
+| `downsAndField.puntTouchbackYardLine` | `punt_touchback` | 20 |
+| `scoring.touchdown` / `fieldGoal` / `safety` / `pointAfter` / `twoPoint` | `touchdown_points` / `field_goal_points` / `safety_points` / `extra_point_points` / `two_point_points` | 6 / 3 / 2 / 1 / 2 |
+| `scoring.twoPointYardLine` | `two_point_from` | 2 |
+| `penalties.false_start.yards` / `offside` / `offensive_holding` / `defensive_holding` / `offensive_pass_interference` | `false_start_yards` / `offside_yards` / `holding_yards` / `defensive_holding_yards` / `opi_yards` | 5 / 5 / 10 / 5 / 10 |
+| `leagueAndCap.seasonGames` | not the engine: the schedule | 16 (Modern pro 17) |
+
+**Not read by the engine (not votable):**
+- `timing.playClockSeconds`: the engine has a `play_clock` field but nothing reads it (no delay of game).
+- `kicking.kickoffTouchbackYardLine`: the engine always plays the modern kickoff (touchback at the 35). **Classic pro
+  says the 25**, so a Classic league's kickoffs don't follow its preset. Left as it is: changing it would change
+  every Classic game.
+- `overtime.regularSeasonFormat` / `playoffFormat`: the engine's overtime is always both-possess (Classic pro says
+  modified first possession).
+- `kicking.patSnapYardLine`: the engine reads a make rate, not the kick's distance.
+- `kicking.onsideKick`, `downsAndField.downs`: not read.
+
+**Rules by season:** a rule change is dated. It waits until its season's new league year, then applies over the
+rules in force (the same merge as a preset's `extends`), before that season's schedule is made. The history keeps
+each season's rules (`rules_for_season`).

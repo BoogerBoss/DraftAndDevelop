@@ -55,6 +55,7 @@
 #include "footballmgmt/trades.h"
 #include "footballmgmt/staff.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
 
@@ -549,6 +550,8 @@ void begin_league_year(World& w, int season)
     }
     w.st.season = season;
     w.afterTradeDeadline = false;
+    // group 10 M1: rule changes due this season take effect before the schedule is made (it reads the season's games)
+    rules_new_league_year(w, season);
     // schedule and dates
     Rng srng(w.seed ^ Rng::hash("schedule"));
     SeasonResult s;
@@ -1026,6 +1029,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 W.boardCache.clear();
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
+            else if (e->id == "december_projection" || e->id == "cap_day" || e->id == "annual_meeting") timeline_calendar_event(W, e->id); // group 10 M1
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
                 camp_opening_meetings(W);  // MG29
@@ -1112,7 +1116,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         step = "seat_reviews";
         seat_reviews_due(W); // #16: each club's owner review the day after its last game (before Black Monday's staff step)
-        if (!W.year.weekGames.empty() && W.today == W.year.weekGames.back() + 1) { step = "staff_black_monday"; staff_black_monday(W); } // #13
+        if (!W.year.weekGames.empty() && W.today == W.year.weekGames.back() + 1) {
+            step = "staff_black_monday";
+            league_event(W, "black_monday", "Black Monday: the day after the regular season"); // group 10 M1: the timeline
+            staff_black_monday(W); // #13
+        }
         step = "seat_daily";
         seat_daily(W); // #16: the searches, your interviews and offers, approaches, the guarantee
         step = "staff_carousel";
