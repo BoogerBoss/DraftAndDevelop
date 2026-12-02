@@ -1437,3 +1437,33 @@ TEST_CASE("#89 one owner (Rob 2026-12-02): the QB's jobs read their own ratings 
     CHECK(std::abs(pr_lo.blind - pr_hi.blind) < 0.35 * (pr_lo.blind + pr_hi.blind) + 10); // progressions isn't that job
     CHECK(pk_hi.away > pk_lo.away * 1.3);                                          // the calm pocket QB gets rid of it
 }
+
+TEST_CASE("#14 B4 (Rob 2026-12-02): a QB's style and his great throws are his - throws deep steers his depth, placement wins the tight window" * doctest::test_suite("slow"))
+{
+    struct Out {
+        double aimed = 0, deep = 0, contested = 0, contested_caught = 0;
+    };
+    auto run = [](auto set) {
+        Out o;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 10; ++play)
+                for (int i = 0; i < 80; ++i) {
+                    PassSetup s = setup(play, c, 99700 + std::uint64_t(i) * 41 + std::uint64_t(play) * 13 + std::uint64_t(c) * 509);
+                    set(s.qb);
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    if (r.thrown_away) continue;
+                    o.aimed += 1;
+                    o.deep += r.air_yards >= 20;
+                    o.contested += r.contested;
+                    o.contested_caught += r.contested && r.outcome == PassOutcome::Complete;
+                }
+        return o;
+    };
+    const Out safe = run([](QbRatings& q) { q.throws_deep = 10; }), shots = run([](QbRatings& q) { q.throws_deep = 90; });
+    const Out poor = run([](QbRatings& q) { q.accuracy = 55; q.anticipation = 55; }), good = run([](QbRatings& q) { q.accuracy = 95; q.anticipation = 95; });
+    MESSAGE("deep share, throws deep 10 / 90: " << safe.deep / safe.aimed << " / " << shots.deep / shots.aimed << "; contested balls caught, accuracy and anticipation 55 / 95: "
+                                                << poor.contested_caught / poor.contested << " / " << good.contested_caught / good.contested);
+    CHECK(shots.deep / shots.aimed > 1.4 * safe.deep / safe.aimed);
+    CHECK(good.contested_caught / good.contested > poor.contested_caught / poor.contested + 0.08);
+}

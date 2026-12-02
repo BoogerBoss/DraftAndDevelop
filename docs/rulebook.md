@@ -1178,8 +1178,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   The **lean** of a tendency t (0-100) is x(0.2 + 1.6 t/100): x0.2 at 1, x1 at 10, x1.8 at 20.
   - **Aggression** (as before, section 23): the window he'll throw into, 0.2 m tighter at 20, 0.2 m wider
     at 1.
-  - **Throws deep:** the checkdown waits 1.5 + 0.8 x (t/100 - 0.5) s after the set (1.1 s at 1, 1.9 at
-    20), and the deep (20+ yd) window bar is 1.6 - 0.6 x (t/100 - 0.5) m (1.9 at 1, 1.3 at 20). His deep
+  - **Throws deep:** the checkdown waits 1.5 + 1.6 x (t/100 - 0.5) s after the set (0.7 s at 1, 2.3 at
+    20), and the deep (20+ yd) window bar is 1.6 - 1.4 x (t/100 - 0.5) m (2.3 at 1, 0.9 at 20) (Rob 2026-12-02, #14 B4:
+    his style has to repeat season to season - 0.8 and 0.6 before; `tune --stability`: his deep-throw rate's r 0.30 ->
+    0.61, 3rd-down throws short of the sticks 0.43 -> 0.62). His deep
     accuracy and arm decide whether it works.
   - **Scramble:** the scramble lean scales the per-check chance; above and below 10 the early look (once his
     first read is gone) scales again with the tendency, x(t/100). The full rule is under "The pocket" below.
@@ -1599,6 +1601,11 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass). A zone defender may go for
     the hit instead (section 41): the same odds with his hit power in place of pass breakups;
     interception 0.053 x weight x interceptions if within 1 m. weight = (2 - his distance) / 2.
+  - **The QB's placement** (Rob 2026-12-02, #14 B4: a great throw is the QB's own act): placement = 0.7 x his accuracy
+    for the throw (by its depth) + 0.3 x anticipation; the contest's cost to the catch and the closest man's swat are
+    x(1 - 1.0 x (placement - 0.75)), between x0.5 and x1.5 (a defender's hit stays as it was). Contested balls caught
+    (test, every concept, Cover 1 / 2 / 3 / 4): 38% at accuracy and anticipation 55, 58% at 95; `tune --stability`:
+    great throws' r 0.21 -> 0.47. 400 AI games: 22.4 points, 64.5% complete, 7.04 yards an attempt (as before).
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
     defender: interception with chance 0.045 x (0.5 + interceptions) x weight.
   - (#34 fix pass: these three interception chances are x0.75 of what they were - 0.015 + 0.08,
@@ -1607,7 +1614,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     throws are coverage recognition's now, 2026-12-02.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
     - Contest: contest x (0.18 + 0.3 x the best contester's pass breakups - 0.35 x (his own catch
-      in traffic - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
+      in traffic - 0.75), at least 0.03; his share is the #34 fix pass) x the QB's placement (below), up to 0.5 (contest = the
       sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
       to 0.7. (T: 0.15 + 0.25, up to 0.45: 67.1% complete and 7.59 yards an attempt in games.)
     - Distance: 0.001 per m of air beyond 15 m, at most 0.03.
