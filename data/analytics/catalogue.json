@@ -30,7 +30,7 @@
       "high": "he throws into tight windows and blind: chances for picks", "low": "he protects the ball" },
     { "id": "int_per_risky", "name": "Interceptions per risky throw", "group": "Passing", "band": "Luck", "better": "low", "who": ["QB"], "sample": "risky", "threshold": 25, "fmt": "pct",
       "high": "his risky throws have been picked", "low": "his risky throws haven't been punished" },
-    { "id": "great_rate", "name": "Great throws", "group": "Passing", "band": "Production", "better": "high", "who": ["QB"], "sample": "aimed", "threshold": 120, "fmt": "pct",
+    { "id": "great_rate", "name": "Great throws", "group": "Passing", "band": "Skill", "better": "high", "who": ["QB"], "sample": "aimed", "threshold": 120, "fmt": "pct",
       "high": "he completes contested balls", "low": "few of his completions beat tight coverage" },
     { "id": "epa_db", "name": "EPA per dropback", "group": "Passing", "band": "Skill", "better": "high", "who": ["QB"], "sample": "dropbacks", "threshold": 150, "fmt": "n2",
       "high": "his dropbacks gain the most", "low": "his dropbacks cost his team points" },
