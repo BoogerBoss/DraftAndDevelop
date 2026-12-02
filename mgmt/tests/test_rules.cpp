@@ -70,7 +70,7 @@ TEST_CASE("rules: catch-up items from the pro rules review are in the data with 
     CHECK_FALSE(c.leagueAndCap.offseasonOverCapWindow);
     CHECK(c.leagueAndCap.capAmount == 325000000);
     CHECK(c.leagueAndCap.capFloorPercent == doctest::Approx(90.0));
-    CHECK(c.leagueAndCap.leagueCashFloorPercent == doctest::Approx(95.0));
+    CHECK(c.leagueAndCap.capGrowthModel == "revenue"); // #17 (the league-wide 95 % line is gone)
     CHECK(c.leagueAndCap.maxContractYears == 0);
     CHECK(c.leagueAndCap.tradeFutureDrafts == 3); // A3
     CHECK(c.leagueAndCap.playoffReseed);

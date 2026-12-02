@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
@@ -91,7 +92,7 @@ const CapPlan& cap_plan(const World& w, const std::string& team)
     for (int y = 0; y < 4; ++y) {
         CapSeasonPlan& c = plan.seasons[static_cast<std::size_t>(y)];
         c.season = s + y;
-        const Money cap = league_cap(w, c.season);
+        const Money cap = y == 0 ? league_cap(w, c.season) : planning_cap(w, team, c.season); // #17: the staff's read beyond the announced cap
         if (y == 0) {
             auto ro = tc.rollover.find(s);
             c.rollover = ro == tc.rollover.end() ? 0 : ro->second;

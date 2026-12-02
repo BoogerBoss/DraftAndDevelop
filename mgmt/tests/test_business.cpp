@@ -76,11 +76,13 @@ TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap
     f.run_league_year();
     f.run_league_year();
     const int s = w.year.season;
-    CHECK(w.capBySeason.count(s + 2) == 1);
-    const double g = static_cast<double>(league_cap(w, s + 2)) / static_cast<double>(league_cap(w, s + 1)) - 1.0;
+    // #17: caps are set on cap day for the next season only (pro timing): nothing two seasons ahead
+    CHECK(w.capBySeason.count(s) == 1);
+    CHECK(w.capBySeason.count(s + 2) == 0);
+    const double g = static_cast<double>(league_cap(w, s)) / static_cast<double>(league_cap(w, s - 1)) - 1.0;
     MESSAGE("cap growth " << g);
     CHECK(g >= 0.0);
-    CHECK(g <= 0.10 + 1e-9);
+    CHECK(g <= 0.10 + 0.28 + 0.015 + 1e-9);
 }
 
 TEST_CASE("business: the layer off gives a fixed budget, no atmosphere edge and no fan confidence")

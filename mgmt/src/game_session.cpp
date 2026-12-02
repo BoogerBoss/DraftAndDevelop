@@ -10,6 +10,7 @@
 #include <sstream>
 #include <type_traits>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/fa_engine.h"
@@ -235,6 +236,8 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     w().planHook = [this](World&, int week) { apply_plan(week); };
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && fa_held(id); };
     logCursor_ = w().log.size();
+    timelineCursor_ = w().timeline.size();
+    floorSeason_ = w().year.season;
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
     stop_ = {StopKind::Start, w().today, false, day_name(w().today) + ": your league begins (" + w().L.team(team_).fullName + ")"};
@@ -468,6 +471,37 @@ void GameSession::after_day()
             line = t.kind + (p ? " " + p->position + " " + p->name() : "") + (t.detail.empty() ? "" : " (" + t.detail + ")");
         }
         staffLog_.push_back({t.day, line});
+    }
+    // #17: the league's cap and TV news (FYI); in December, your staff's read of next season's cap
+    for (; timelineCursor_ < W.timeline.size(); ++timelineCursor_) {
+        const LeagueEvent& e = W.timeline[timelineCursor_];
+        if (e.kind != "cap_projection" && e.kind != "cap_day" && e.kind != "tv_talks" && e.kind != "tv_deal") continue;
+        TodoItem t;
+        t.kind = "league";
+        t.text = e.text;
+        if (e.kind == "cap_projection" && W.capEco.ready) {
+            const CapRange r = staff_cap_range(W, team_, e.data.value("forSeason", W.year.season + 1));
+            char buf[96];
+            std::snprintf(buf, sizeof buf, " (your staff: $%.1fM-$%.1fM)", static_cast<double>(r.lo) / 1e6, static_cast<double>(r.hi) / 1e6);
+            if (r.lo != r.hi) t.text += buf;
+        }
+        add_todo(t);
+    }
+    // #17: the cash floor - a to-do at each new league year in a block's last two seasons when behind its pace
+    if (W.capEco.ready && floorSeason_ != W.year.season && W.teams.count(team_)) {
+        floorSeason_ = W.year.season;
+        const FloorTracker f = floor_tracker(W, team_);
+        if (f.last - W.year.season <= 1 && f.word != "On track") {
+            char buf[256];
+            std::snprintf(buf, sizeof buf, "Cash floor %d-%d: %s. $%.1fM paid and $%.1fM due this season of the $%.1fM floor; $%.1fM a season still needed after this one",
+                          f.first, f.last, f.word.c_str(), static_cast<double>(f.cashSoFar) / 1e6, static_cast<double>(f.dueThisSeason) / 1e6,
+                          static_cast<double>(f.floor) / 1e6, static_cast<double>(f.yearlyNeed) / 1e6);
+            TodoItem t;
+            t.kind = "cap_floor";
+            t.text = buf;
+            t.recommendation = "spend inside the block: front-load deals or pay bonuses (a missed floor is paid by the owner and costs your standing with him)";
+            add_todo(t);
+        }
     }
     // New injuries on your roster (FYI)
     std::set<std::string> now;

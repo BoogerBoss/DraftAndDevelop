@@ -43,7 +43,7 @@ struct Stop {
 // recommendation; Delegate = let the staff handle this item and every later one of its kind.
 struct TodoItem {
     int id = 0;
-    std::string kind;            // trade_offer | injury | roster
+    std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal) | cap_floor
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
@@ -252,6 +252,8 @@ private:
     std::set<std::string> delegated_;
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
+    std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;
     bool userTrade_ = false;             // a trade you made or accepted is executing (the gate lets it through)
     Json journal_ = Json::array();       // every command since the league began (save and load)

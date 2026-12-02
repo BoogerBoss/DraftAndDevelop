@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/owner.h"
@@ -19,7 +20,7 @@ const Json& S(const World& w) { return w.dir.cached("business/sponsors.json"); }
 
 double idx(const World& w, int season)
 {
-    return std::pow(1.0 + w.businessData.value("revenueGrowth", 0.06), season - w.figures.baseSeason);
+    return price_index(w, season); // #17
 }
 
 std::string money(double m)

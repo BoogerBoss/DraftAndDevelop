@@ -382,6 +382,7 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         l.capComplianceDate = g.s("capComplianceDate", {});
         l.capAmount = g.ll("capAmount", 0, 10000000000LL);
         l.capGrowthPercent = g.d("capGrowthPercent", -50, 100);
+        l.capGrowthModel = g.s("capGrowthModel", {"revenue", "fixed"});
         l.capFloorPercent = g.d("capFloorPercent", 0, 100);
         {
             g.see("capFloorBlockYears");
@@ -395,7 +396,6 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
                 }
         }
         l.capFloorBlockLength = g.i("capFloorBlockLength", 1, 10);
-        l.leagueCashFloorPercent = g.d("leagueCashFloorPercent", 0, 100);
         l.capRollover = g.b("capRollover");
         l.rookieScale = g.b("rookieScale");
         l.franchiseTag = g.b("franchiseTag");

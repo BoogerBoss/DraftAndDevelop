@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/franchise.h"
@@ -23,10 +24,10 @@ const Json& B(const World& w) { return w.businessData; }
 const char* kTypes[] = {"hardcore", "core", "family", "fairweather", "corporate", "casual", "international"};
 const char* kRoles[] = {"President of business operations", "Marketing and sales director", "PR director"};
 
-double inflation(const World& w, int season = 0)
-{
-    return std::pow(1.0 + B(w).value("revenueGrowth", 0.06), (season ? season : w.year.season) - w.figures.baseSeason);
-}
+// #17: the league price index (each season's base growth), not a fixed 6 %
+double inflation(const World& w, int season = 0) { return price_index(w, season ? season : w.year.season); }
+// TV money: the index and the TV deals' jumps
+double tv_money(const World& w, int season = 0) { return league_tv_money_m(w, season ? season : w.year.season); }
 
 const Staff* staff_in(const World& w, const std::string& team, const std::string& role)
 {
@@ -203,7 +204,7 @@ double projected_revenue(const World& w, const std::string& team)
     const GateQuote q = ticket_quote(w, team, "", b.ticketPrice);
     const double perGame = q.revenueM + q.attendance * B(w).at("concessions").at("perFan").get<double>() * inflation(w) / 1e6 +
                            capacity_of(w, team) * b.suiteShare * B(w).at("suites").at("pricePerSeat").get<double>() * inflation(w) / 1e6 * 0.9;
-    return B(w).at("tvM").get<double>() * inflation(w) + homeGames * perGame + 40.0 * inflation(w);
+    return tv_money(w) + homeGames * perGame + 40.0 * inflation(w);
 }
 
 double merch_week(const World& w, const std::string& team)
@@ -304,7 +305,7 @@ double projected_operating_result(const World& w, const std::string& team)
     const TeamFile& tf = w.teams.at(team);
     const BusinessState& b = tf.business;
     if (b.books.season == w.year.season) return operating_result(w, team); // closed already
-    const double tv = business_layer(w) != "off" ? B(w).at("tvM").get<double>() * inflation(w) : 0.0;
+    const double tv = business_layer(w) != "off" ? tv_money(w) : 0.0;
     const auto cash = tf.cap.cash.find(w.year.season);
     const double playerCash = cash == tf.cap.cash.end() ? 0.0 : static_cast<double>(cash->second) / 1e6;
     // #49: staff and facilities as committed, plus the owner's running costs (out of sight)
@@ -385,30 +386,14 @@ void business_init(World& w)
 void business_new_league_year(World& w, int season)
 {
     const int s = season;
-    // the cap two seasons out follows league revenue growth (U8); this season's and next season's are fixed
-    if (business_layer(w) != "off") {
-        if (!w.capBySeason.count(s)) w.capBySeason[s] = league_cap(w, s);
-        if (!w.capBySeason.count(s + 1)) w.capBySeason[s + 1] = league_cap(w, s + 1);
-        double now = 0, before = 0;
-        int n = 0;
-        for (const auto& t : w.L.teams) {
-            const auto& h = w.teams.at(t.id).business.history;
-            if (h.size() >= 2) { now += h.back().revenue(); before += h[h.size() - 2].revenue(); ++n; }
-        }
-        if (n > 0 && before > 0) {
-            const Json& G = B(w).at("capGrowth");
-            const double g = std::clamp(now / before - 1.0, G.at("min").get<double>(), G.at("max").get<double>());
-            w.capBySeason[s + 2] = static_cast<Money>(std::llround(static_cast<double>(w.capBySeason[s + 1]) * (1.0 + g) / 1e5)) * 100000;
-            char buf[96];
-            std::snprintf(buf, sizeof buf, "league revenue %+.1f%%: the %d cap is $%.1fM", 100.0 * (now / before - 1.0), s + 2, static_cast<double>(w.capBySeason[s + 2]) / 1e6);
-            w.log_tx("", "cap_set", "", buf);
-        }
-    }
+    // #17: the cap is set on cap day by the league (cap_economy.cpp), whatever the business layer is
     for (const auto& t : w.L.teams) {
         BusinessState& b = w.teams.at(t.id).business;
         set_levers(w, t.id);
         set_season_price(w, t.id);
-        const double lastRevenue = b.history.empty() ? projected_revenue(w, t.id) : b.history.back().revenue() * (1.0 + B(w).value("revenueGrowth", 0.06));
+        // last season's revenue at this season's prices, TV at this season's deal
+        const double lastRevenue = b.history.empty() ? projected_revenue(w, t.id)
+                                                     : (b.history.back().revenue() - b.history.back().tvM) * inflation(w, s) / inflation(w, b.history.back().season) + tv_money(w, s);
         b.books = BusinessBooks{};
         b.books.season = s;
         b.gates.clear();
@@ -504,7 +489,8 @@ void business_season_end(World& w)
         BusinessState& b = tf.business;
         BusinessBooks& k = b.books;
         k.season = w.year.season;
-        if (business_layer(w) != "off") k.tvM = J.at("tvM").get<double>() * inflation(w);
+        if (business_layer(w) != "off") k.tvM = tv_money(w);
+        if (auto fp = b.floorPaidM.find(w.year.season); fp != b.floorPaidM.end()) k.operationsM += fp->second; // #17: a missed cash floor, the owner's
         k.playerCashM = static_cast<double>(tf.cap.cash[w.year.season]) / 1e6;
         // #49: staff and facilities as committed, plus the owner's running costs
         k.operationsM = area_committed_m(w, t.id, "staff") + area_committed_m(w, t.id, "facilities") +

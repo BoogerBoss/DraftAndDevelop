@@ -348,6 +348,36 @@ TEST_CASE("contracts: an AI club tags only what next year's cap can carry (the g
     CHECK(run(true) == "veteran");  // no room for the tender: no tag
 }
 
+TEST_CASE("contracts: an AI club stops tagging once the tag runs past his worth (a repeat tag grows 44 % a year)")
+{
+    // Rob, 2026-11-21: a star is tagged only while the tag is at most a multiple of his market value (premium 1.6x,
+    // others 1.25x). The group 10 M2 soak's 5th tag ran to 55 % of the cap because only room was checked.
+    auto run = [](double lastTimesWorth) {
+        Lab L;
+        L.p->overall = 97;
+        L.p->age = 27;
+        const Money worth = market_apy(L.w, *L.p, 2028);
+        Contract& c = L.sign(1, static_cast<Money>(lastTimesWorth * static_cast<double>(worth)), 0.0);
+        c.kind = "franchise";
+        c.tagCount = 2; // the next tag is his 3rd: 144 % of this season's salary
+        for (auto& [id, k] : L.w.contracts)
+            if (k.teamId == L.team && id != L.p->id && k.last_real_season() == 2027)
+                if (Player* q = L.w.player(id)) q->overall = std::min(q->overall, 60);
+        L.w.teams.at(L.team).cap.adjustments[2028] -= 2000 * M; // room is never the reason
+        L.w.today = L.w.year.day_of("tag_window");
+        const Money amt = tag_amount_for(L.w, L.p->id, "franchise");
+        ai_tags(L.w);
+        return std::make_pair(L.w.contracts.at(L.p->id).tagCount, static_cast<double>(amt) / static_cast<double>(worth));
+    };
+    const auto cheap = run(0.6);
+    const auto dear = run(2.0);
+    MESSAGE("3rd tag at " << cheap.second << " x his worth: tags " << cheap.first << "; at " << dear.second << " x: tags " << dear.first);
+    CHECK(dear.second > 1.6);
+    CHECK(dear.first == 2); // not tagged again
+    CHECK(cheap.second <= 1.25);
+    CHECK(cheap.first == 3); // tagged a 3rd time
+}
+
 TEST_CASE("contracts: a tag's salary is not a comparable - a star's ask reads negotiated deals only")
 {
     Lab L;

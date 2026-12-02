@@ -1,4 +1,5 @@
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/contract_grades.h"
 
@@ -81,13 +82,7 @@ Money league_cap(const World& w, int season)
 {
     auto it = w.capBySeason.find(season);
     if (it != w.capBySeason.end()) return it->second;
-    const auto& lc = w.rules.leagueAndCap;
-    if (!w.capBySeason.empty() && w.capBySeason.begin()->first < season) { // MG32: project from the last cap set (league revenue, U8)
-        auto last = w.capBySeason.lower_bound(season);
-        --last;
-        return round_to(static_cast<double>(last->second) * std::pow(1.0 + lc.capGrowthPercent / 100.0, season - last->first), 100000);
-    }
-    return round_to(static_cast<double>(lc.capAmount) * std::pow(1.0 + lc.capGrowthPercent / 100.0, season - w.figures.baseSeason), 100000);
+    return cap_projection(w, season); // #17: not announced yet - the public projection (the December range's midpoint)
 }
 
 Money minimum_salary(const World& w, int credited, int season)
@@ -220,7 +215,7 @@ std::pair<int, int> cap_floor_block(const World& w, int season)
 Money next_cap_budget(const World& w, const std::string& team)
 {
     const int s = cap_season(w);
-    Money b = league_cap(w, s + 1);
+    Money b = planning_cap(w, team, s + 1); // #17: next season's cap as the club's staff read it (exact after cap day)
     if (w.rules.leagueAndCap.capRollover && full_model(w)) b += std::max<Money>(0, cap_room(w, team, s));
     return b;
 }
@@ -276,6 +271,8 @@ ContractTerms market_terms(const World& w, const Player& p, Money apy)
     t.fullGuaranteedYears = star ? m.fullGuarStar : starter ? m.fullGuarStarter : m.fullGuarDepth;
     t.injuryGuaranteedYears = star ? m.injGuarStar : starter ? m.injGuarStarter : m.injGuarDepth;
     t.raisePerYear = m.raisePerYear;
+    // #17: raises follow the projected cap growth over the deal's years, so its share of the cap stays steady
+    if (w.capEco.ready && t.years > 1) t.raisePerYear = std::clamp(planned_cap_growth(w, "", cap_season(w), t.years + 1), 0.0, 0.15);
     // #45 A11 (soak: guaranteed share by position value): the market guarantees less at lower-value positions
     if (w.structureData.contains("guaranteeByValue")) {
         const Json& G = w.structureData.at("guaranteeByValue");
@@ -1217,51 +1214,9 @@ void contracts_new_league_year(World& w)
             w.log_tx(c.teamId, "escalator", id, "proven performance escalator level " + std::to_string(lvl) + ": $" + std::to_string(amt / 1000) + "K");
         }
     }
-    // cash floor: settled at the start of a new block for the block that just ended (per team 90 %, then the
-    // league as a whole 95 %; blocks repeat every capFloorBlockLength years after the last listed start)
-    const auto& lc = w.rules.leagueAndCap;
-    if (!lc.capFloorBlockYears.empty() && s > lc.capFloorBlockYears.front() && cap_floor_block(w, s).first == s) {
-        const int from = cap_floor_block(w, s - 1).first;
-        Money leagueCash = 0, leagueCaps = 0;
-        std::map<std::string, Money> teamCash, teamCaps;
-        for (auto& [team, t] : w.teams) {
-            Money cash = 0, caps = 0;
-            for (int y = std::max(from, w.figures.baseSeason); y < s; ++y) {
-                cash += t.cap.cash[y];
-                caps += league_cap(w, y);
-            }
-            const Money floor = static_cast<Money>(static_cast<double>(caps) * lc.capFloorPercent / 100.0);
-            if (cash < floor && caps > 0) {
-                t.cap.cash[s] += floor - cash;
-                w.log_tx(team, "cash_floor", "", "paid its players the $" + std::to_string((floor - cash) / 1000) + "K shortfall under the cash floor");
-                cash = floor; // the shortfall payment counts toward the league's total
-            }
-            teamCash[team] = cash;
-            teamCaps[team] = caps;
-            leagueCash += cash;
-            leagueCaps += caps;
-        }
-        // the league floor: a league-wide shortfall is paid to the players, split among the teams in proportion to
-        // how far each sat below the league line (inference F69: the CBA leaves the split to the league and the union)
-        const Money leagueFloor = static_cast<Money>(static_cast<double>(leagueCaps) * lc.leagueCashFloorPercent / 100.0);
-        if (leagueCash < leagueFloor && leagueCaps > 0) {
-            const Money short_ = leagueFloor - leagueCash;
-            std::map<std::string, Money> under;
-            Money underSum = 0;
-            for (const auto& [team, caps] : teamCaps) {
-                const Money line = static_cast<Money>(static_cast<double>(caps) * lc.leagueCashFloorPercent / 100.0);
-                under[team] = std::max<Money>(0, line - teamCash[team]);
-                underSum += under[team];
-            }
-            for (auto& [team, t] : w.teams) {
-                const Money pay = underSum > 0 ? static_cast<Money>(static_cast<double>(short_) * static_cast<double>(under[team]) / static_cast<double>(underSum))
-                                               : short_ / static_cast<Money>(w.teams.size());
-                if (pay <= 0) continue;
-                t.cap.cash[s] += pay;
-                w.log_tx(team, "league_cash_floor", "", "paid its share ($" + std::to_string(pay / 1000) + "K) of the league's shortfall under the league cash floor");
-            }
-        }
-    }
+    // cash floor (#17): settled at the start of a new block for the block that just ended; a short team's owner pays
+    // the shortfall to the players (outside the budget). No league-wide line (Rob 2026-11-27).
+    cap_floor_settle(w, s);
 }
 
 // ------------------------------------------------------------------ legality

@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/talks.h"
@@ -2103,6 +2104,68 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("timeline", "Cap days a season", py("tl:cap_day"), 0.9, 1.1, 0.8, 1.2);
                 add("timeline", "Black Mondays a season", py("tl:black_monday"), 0.9, 1.1, 0.8, 1.2);
                 add("timeline", "Rule changes in force a season (none before #18's votes)", py("tl:rules_in_force"), 0, 0, -1e18, 0.001);
+                // group 10 M2 (#17): how the cap grows. The model alone over 50 seasons x 20 seeds (its shape), then this league
+                if (w.businessData.contains("capEconomy") && w.capEco.ready) {
+                    const Json& CE = w.businessData.at("capEconomy");
+                    std::vector<double> gs;
+                    int flat = 0, big = 0, third = 0, repeats = 0, pairs = 0, falls = 0;
+                    std::set<std::string> cats;
+                    std::vector<int> lens;
+                    for (int seed = 1; seed <= 20; ++seed) {
+                        const auto run = cap_model_run(CE, static_cast<std::uint64_t>(seed) * 7919u, 50, &lens);
+                        for (std::size_t i = 0; i < run.size(); ++i) {
+                            gs.push_back(run[i].growth);
+                            flat += run[i].type == "flat";
+                            big += run[i].type == "big";
+                            falls += run[i].growth < 0;
+                            if (!run[i].tvCategory.empty()) cats.insert(run[i].tvCategory);
+                            if (i >= 2 && run[i].type != "normal" && run[i].type == run[i - 1].type && run[i].type == run[i - 2].type) ++third;
+                            if (i >= 1) {
+                                ++pairs;
+                                repeats += std::lround(run[i].growth * 1000) == std::lround(run[i - 1].growth * 1000);
+                            }
+                        }
+                    }
+                    double m = 0, v = 0;
+                    for (double g : gs) m += g;
+                    m /= static_cast<double>(gs.size());
+                    for (double g : gs) v += (g - m) * (g - m);
+                    const double sd = std::sqrt(v / static_cast<double>(gs.size()));
+                    const double n = static_cast<double>(gs.size());
+                    add("cap", "Model: mean cap growth (%, 50 seasons x 20 seeds)", 100 * m, 5, 7, 4, 8);
+                    add("cap", "Model: growth's standard deviation (points)", 100 * sd, 3, 5, 2, 7);
+                    add("cap", "Model: flat years (%)", 100 * flat / n, 10, 20, 5, 30);
+                    add("cap", "Model: big years (%)", 100 * big / n, 15, 25, 8, 35);
+                    add("cap", "Model: a 3rd flat or big year in a row (% of seasons)", 100 * third / n, 0, 2.5, -1e18, 6);
+                    add("cap", "Model: seasons the cap fell", falls, 0, 0, -1e18, 0);
+                    add("cap", "Model: back-to-back seasons with the same growth to 0.1 % (% of pairs)", 100.0 * repeats / std::max(1, pairs), 0, 3, -1e18, 10);
+                    int lmin = 99, lmax = 0;
+                    double lsum = 0;
+                    for (int l : lens) { lmin = std::min(lmin, l); lmax = std::max(lmax, l); lsum += l; }
+                    if (!lens.empty()) {
+                        add("cap", "Model: TV deal length, mean seasons (5-11 each)", lsum / static_cast<double>(lens.size()), 7, 9, 5, 11);
+                        add("cap", "Model: TV deals outside 5-11 seasons", (lmin < 5) + (lmax > 11), 0, 0, -1e18, 0);
+                    }
+                    add("cap", "Model: TV jump categories seen (of 4)", static_cast<double>(cats.size()), 4, 4, 3, 4);
+                    // this league's run
+                    int fell = 0, seasons = 0;
+                    double runSum = 0;
+                    for (auto it = w.capBySeason.begin(); it != w.capBySeason.end(); ++it) {
+                        auto nx = std::next(it);
+                        if (nx == w.capBySeason.end()) break;
+                        fell += nx->second < it->second;
+                        runSum += static_cast<double>(nx->second) / static_cast<double>(it->second) - 1.0;
+                        ++seasons;
+                    }
+                    add("cap", "League: seasons the cap fell", fell, 0, 0, -1e18, 0);
+                    if (seasons > 0) add("cap", "League: mean cap growth over the run (%)", 100.0 * runSum / seasons, 3.5, 9, 0, 15);
+                    add("cap", "League: TV deals signed a season", py("tl:tv_deal"), 0.05, 0.25, -1e18, 0.5);
+                    add("cap", "League: teams short of the cash floor, a 4-season block", 4.0 * py("capFloorMiss"), 0, 2, -1e18, 6);
+                    if (py("cap:flatTeams") > 0 && py("cap:otherTeams") > 0)
+                        add("cap", "League: front-load moves a team, flat year ahead / otherwise", (py("cap:flatMoves") / py("cap:flatTeams")) / std::max(1e-9, py("cap:otherMoves") / py("cap:otherTeams")), 1.0, 10, 0.5, 1e18);
+                    if (py("cap:seasonBeforeJump") > 0 && py("cap:seasonAfterJump") > 0)
+                        add("cap", "League: core extensions in the season before a TV jump / the season after", (py("cap:coreExtBefore") / py("cap:seasonBeforeJump")) / std::max(1e-9, py("cap:coreExtAfter") / py("cap:seasonAfterJump")), 1.0, 10, 0.5, 1e18);
+                }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

@@ -1,4 +1,5 @@
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/direction.h"
@@ -130,7 +131,7 @@ int goal_met(const World& w, const std::string& team, const OwnerGoal& g)
         if (business_layer(w) == "off") return true;
         const BusinessState& b = w.teams.at(team).business;
         // #16: the review runs before season_end closes the books, so it reads the season as they'll close
-        const double tv = b.books.season == w.year.season ? 0.0 : (business_layer(w) != "off" ? w.businessData.at("tvM").get<double>() : 0.0);
+        const double tv = b.books.season == w.year.season ? 0.0 : (business_layer(w) != "off" ? league_tv_money_m(w, w.year.season) : 0.0); // #17: this season's TV money
         return projected_operating_result(w, team) >= O(w).at("goals").value("profitDelivered", 0.8) * b.ownerShare * (b.books.revenue() + tv);
     }
     if (g.kind == "develop_qb") {
@@ -1625,7 +1626,7 @@ void owner_review_team(World& w, const std::string& team)
     if (business_layer(w) != "off") {
         const Json& M = A.at("money");
         const BusinessState& b = w.teams.at(team).business;
-        const double tv = b.books.season == w.year.season ? 0.0 : w.businessData.at("tvM").get<double>();
+        const double tv = b.books.season == w.year.season ? 0.0 : league_tv_money_m(w, w.year.season);
         const double want = b.ownerShare * (b.books.revenue() + tv);
         if (want > 1e-9) {
             const double ratio = projected_operating_result(w, team) / want;

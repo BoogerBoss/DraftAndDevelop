@@ -56,6 +56,7 @@
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 #include "footballmgmt/plan_mode.h"
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
@@ -270,6 +271,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson caps = OJson::object();
         for (int y = s - 2; y <= s + 3; ++y) caps[std::to_string(y)] = league_cap(w, y);
         j["leagueCap"] = caps;
+        j["capEconomy"] = OJson::parse(cap_economy_view(w, "").dump()); // #17: announced and projected caps, the TV deal
         j["minimumSalary"] = minimum_salary(w, 0, s);
         OJson teams = OJson::array();
         for (const auto& t : w.L.teams) {
@@ -284,7 +286,10 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if (d.season >= s - 1) dead.push_back(OJson::array({d.season, iso_date(d.day), d.playerId, d.reason, d.amount}));
             OJson cash = OJson::object();
             for (const auto& [y, m] : tc.cash) cash[std::to_string(y)] = m;
-            teams.push_back({{"id", t.id}, {"books", books}, {"dead", dead}, {"cashBySeason", cash}, {"top51", top51_now(w)}});
+            const Json ce = cap_economy_view(w, t.id); // #17: the staff's projection and the cash-floor tracker
+            teams.push_back({{"id", t.id}, {"books", books}, {"dead", dead}, {"cashBySeason", cash}, {"top51", top51_now(w)},
+                             {"capColumns", OJson::parse(ce.at("columns").dump())}, {"projectionBy", ce.value("projectionBy", std::string())},
+                             {"cashFloor", OJson::parse(ce.at("floor").dump())}});
         }
         j["teams"] = teams;
         // every contract: years [season, base, proration, rosterBonus, workoutBonus, ltbe, nltbe, capHit, guaranteed, guarantee, void, option]

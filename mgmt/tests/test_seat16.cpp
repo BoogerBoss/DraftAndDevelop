@@ -356,3 +356,28 @@ TEST_CASE("#16 interview conditions: Your say on big moves (the owner's yes or n
     CHECK(fire_staff(L.w, L.A, hc, "a test").empty());
     CHECK(o.standing < 60);
 }
+
+TEST_CASE("#16 the soak's proxy: a cycle in which no seat opens doesn't count against the guarantee (group 10 soak)")
+{
+    auto cycle = [](int seatsLastCycle) {
+        Lab L;
+        You& y = L.w.you;
+        y.active = false;
+        y.proxy = true;
+        y.proxyFiredCycle = 2027;
+        y.proxyCycles = 1; // his second cycle ends now
+        y.proxySeatsInCycle = seatsLastCycle;
+        y.proxySeatsNext = 0;
+        y.directDue = true;
+        L.w.userTeam.clear();
+        L.w.today = L.w.year.weekGames.back() + 1; // Black Monday: the next cycle starts
+        seat_daily(L.w);
+        return std::make_pair(y.proxyFiredCycle, L.w.seatSoak[2027]["proxyFailed"]);
+    };
+    const auto none = cycle(0);
+    CHECK(none.first == 2027);   // still looking; the guarantee's offer still due
+    CHECK(none.second == 0);
+    const auto some = cycle(3);
+    CHECK(some.first == -1);     // seats opened and none came to him: the episode failed
+    CHECK(some.second == 1);
+}

@@ -252,13 +252,13 @@ group 7 overview.
 ### #17 Cap changes
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Cap growth 5–7 %, sd 3–5, flat 10–20 %, big 15–25 %, never falls, no repeats | no system | #17 growth model not built |
-| TV deals every 5–11 seasons, spread of jump sizes | no system | |
+| Cap growth 5–7 %, sd 3–5, flat 10–20 %, big 15–25 %, never falls, no repeats | built | cap "Model: …" rows (50 seasons × 20 seeds): mean 6.24 ok; sd **watch** 5.15; flat 13.1 ok; big 18.1 ok; 3rd in a row 1.0 % ok; never falls ok; repeats 1.0 % of pairs ok. League: 5.27 % ok, never fell ok |
+| TV deals every 5–11 seasons, spread of jump sizes | built | Model: mean 8.1 seasons ok, none outside 5–11 ok, all 4 sizes ok; League: deals 0.15 a season ok |
 | Over the cap after compliance: 0 | built | cap "Teams over the cap at week 1" ok 0; invariants ok 0 |
-| Floor shortfall ≤ 2 teams a block | missing | cash floor in code |
-| Dead money in band through flat years; no cap-hell spiral | partly | "Mean dead money" **watch** 14.3 [20s ok 12.0]; cap hell ok 0; flat years don't exist yet |
-| Top-5 FA APY share of cap ±15 % across jumps | no system | |
-| More extensions before a jump, front-loading before flat years | no system | |
+| Floor shortfall ≤ 2 teams a block | built | cap "League: teams short of the cash floor, a 4-season block" ok 1.0 [10s 1.2] |
+| Dead money in band through flat years; no cap-hell spiral | partly | "Mean dead money" **watch** 13.4 [20s ok 11.9]; cap hell ok 0; dead money by flat vs other years missing |
+| Top-5 FA APY share of cap ±15 % across jumps | missing | jumps exist (#17 M2); no row |
+| More extensions before a jump, front-loading before flat years | partly | core extensions before / after a jump ok 2.17 [20s ok 1.37]; the front-load row needs a flat year read ahead and a normal one in the run (not shown in either run) |
 
 ### #18 Between seasons
 | Check (target) | Status | Row · verdict / note |
@@ -443,7 +443,7 @@ group 7 overview.
 | No team stuck under a floor | no system | |
 | Downward loops recover in ~4 seasons; none below ~70 % | no system | |
 | Hoarding funds ≤ one big project | no system | |
-| Players' cash meets the league floor | missing | cash floor in code |
+| Players' cash meets the league floor | built | #17 removed the league-wide floor; each team's floor: cap "teams short of the cash floor" ok 1.0 |
 
 ### #54 Plan mode
 | Check (target) | Status | Row · verdict / note |

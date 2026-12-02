@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/rules.h"
 #include "footballmgmt/seat.h"
@@ -136,7 +137,9 @@ void rules_new_league_year(World& w, int season)
 void timeline_calendar_event(World& w, const std::string& eventId)
 {
     const int s = w.year.season;
-    if (eventId == "december_projection") {
+    if (w.capEco.ready && eventId == "december_projection") cap_economy_december(w); // group 10 M2 (#17)
+    else if (w.capEco.ready && eventId == "cap_day") cap_economy_cap_day(w);
+    else if (eventId == "december_projection") {
         const Money cap = league_cap(w, s + 1);
         league_event(w, "cap_projection", "The league's cap projection for " + std::to_string(s + 1) + ": " + cap_text(cap), {{"forSeason", s + 1}, {"cap", cap}});
     } else if (eventId == "cap_day") {

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/business.h"
 #include "footballmgmt/dates.h"
@@ -19,7 +20,7 @@ const Json& F(const World& w) { return w.facilityData; }
 
 double prices(const World& w, int season = 0)
 {
-    return std::pow(1.0 + w.businessData.value("revenueGrowth", 0.06), (season ? season : w.year.season) - w.figures.baseSeason);
+    return price_index(w, season ? season : w.year.season); // #17
 }
 
 std::string money(double m)

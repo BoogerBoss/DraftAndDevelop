@@ -1,4 +1,5 @@
 #include "footballmgmt/budget.h"
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/facilities.h"
 
 #include <algorithm>
@@ -20,7 +21,7 @@ const Json& B(const World& w) { return w.businessData; }
 
 double infl(const World& w, int season)
 {
-    return std::pow(1.0 + B(w).value("revenueGrowth", 0.06), season - w.figures.baseSeason);
+    return price_index(w, season); // #17
 }
 
 double scale_of(const World& w, const std::string& team, const char* k)
@@ -263,11 +264,10 @@ std::vector<BudgetYear> budget_outlook(const World& w, const std::string& team, 
     std::vector<BudgetYear> out;
     const int s = cap_season(w);
     const BusinessState& b = w.teams.at(team).business;
-    const double growth = B(w).value("revenueGrowth", 0.06);
     for (int k = 1; k <= years; ++k) {
         BudgetYear y;
         y.season = s + k;
-        y.forecastM = b.totalBudgetM * std::pow(1.0 + growth, k);
+        y.forecastM = b.totalBudgetM * price_index(w, s + k) * tv_factor(w, s + k) / (price_index(w, s) * tv_factor(w, s)); // #17: prices and the TV deal
         double pl = 0;
         for (const auto& [id, c] : w.contracts)
             if (c.teamId == team)

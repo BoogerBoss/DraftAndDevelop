@@ -333,6 +333,7 @@ void open_search(World& w, const std::string& team, const std::string& why, cons
     w.seatSearches.push_back(s);
     w.log_tx(team, "seat_open", interim, why);
     seat_count(w, "seatsOpened");
+    if (w.you.proxy) (!w.year.weekGames.empty() && w.today == w.year.weekGames.back() + 1 ? w.you.proxySeatsNext : w.you.proxySeatsInCycle)++;
     seat_count(w, "open:" + why);
 }
 
@@ -735,6 +736,15 @@ void proxy_cycle_start(World& w)
     if (!y.proxy) return;
     const int season = season_now(w);
     if (y.proxyFiredCycle >= 0) {
+        // a cycle in which no seat opened doesn't count: the guarantee is the next open seat, and there was none (as
+        // for you: your direct offer stays due until one opens). Found in group 10's soak: a season with no GM change.
+        const int seats = y.proxySeatsInCycle;
+        y.proxySeatsInCycle = y.proxySeatsNext;
+        y.proxySeatsNext = 0;
+        if (seats == 0) {
+            seat_count(w, "proxyNoSeatCycles");
+            return;
+        }
         // a cycle passed without an offer: count it; after two, the episode failed
         if (++y.proxyCycles >= SC(w).at("guarantee").value("cycles", 2)) {
             w.seatSoak[y.proxyFiredCycle]["proxyFailed"] += 1;
@@ -744,6 +754,8 @@ void proxy_cycle_start(World& w)
         else if (y.proxyCycles + 1 >= SC(w).at("guarantee").value("cycles", 2)) y.directDue = true;
         return;
     }
+    y.proxySeatsInCycle = y.proxySeatsNext; // this cycle's Black Monday seats
+    y.proxySeatsNext = 0;
     Rng r = rng_of(w, "proxy/" + std::to_string(season));
     if (!r.chance(0.5)) return;
     // a median fired GM: four seasons a little under .500, fired last winter

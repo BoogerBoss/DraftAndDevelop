@@ -271,6 +271,7 @@ struct BusinessState {
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
     double seasonPrice = 1;                               // the ticket price set before the season (season tickets); games move within a band of it
     double totalBudgetM = 0, ownerShare = 0.25;
+    std::map<int, double> floorPaidM;                     // #17: a missed cash floor, paid by the owner (outside the budget), by league year
     std::map<std::string, double> budget;                 // area -> $M this league year
     double fanBaseK = 0;                                  // thousands
     std::map<std::string, double> mix, sat;               // fan type -> share / satisfaction 0-100
@@ -772,6 +773,34 @@ struct LeagueEvent {
     std::string kind, text;
     Json data;
 };
+// Group 10 M2 (#17): how the cap grows. One season's draw: the year type and its growth parts (drawn in December,
+// hidden until cap day), the December public range, and the cap once announced.
+struct CapSeason {
+    std::string type;                 // flat | normal | big ("" before December)
+    double base = 0, local = 0, tv = 0, growth = 0; // growth = max(0, base + local + tv)
+    Money lo = 0, hi = 0;             // the December public range (0 before it)
+    bool announced = false;           // cap day has set it
+    std::string tvCategory;           // the new TV deal's category when its jump lands this season
+};
+// The league's one national TV deal (#17 section 5).
+struct TvDeal {
+    int start = 0, end = 0;           // seasons the running deal covers
+    std::string status = "running";   // running | talks | signed (the next deal agreed, not started)
+    int talksDay = -1, signDay = -1;  // when talks opened; the (drawn) signing day, then the day it was signed
+    std::string category;             // the next deal: modest | solid | blockbuster | disappointing
+    double jump = 0;                  // extra cap growth in the next deal's first season
+    int nextLength = 0;               // the next deal's seasons
+};
+struct CapEconomy {
+    bool ready = false;
+    std::string model = "revenue";    // revenue | fixed (locked at save start)
+    std::map<int, CapSeason> seasons;
+    std::map<int, double> index;      // the league price index (1 at the figures' base season): every money figure
+    std::map<int, double> tvFactor;   // TV money's multiplier from the deals' jumps (1 before the first new deal)
+    TvDeal tv;
+    std::vector<Json> deals;          // past and running deals (start, end, category, jump)
+    std::map<std::string, std::map<int, std::pair<Money, Money>>> staffRange; // team -> season -> its staff's read
+};
 
 class World {
 public:
@@ -804,6 +833,7 @@ public:
     Json rulesBase;                                  // the league's rules as it began (resolved)
     std::map<int, Json> rulesPatches;                // effective season -> the change (a preset's shape; merged)
     std::map<int, std::vector<std::string>> rulesChanged; // season -> what changed ("group.setting: a -> b")
+    CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

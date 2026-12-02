@@ -1,6 +1,7 @@
 // #40 A1 the cap planner: four seasons of cap, the price of every move, and cap compliance by price.
 #include <doctest/doctest.h>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/franchise.h"
@@ -32,8 +33,10 @@ TEST_CASE("Cap planner: four seasons, room is cap less committed, dead and must-
     for (int y = 0; y < 4; ++y) {
         const CapSeasonPlan& c = p.seasons[static_cast<std::size_t>(y)];
         CHECK(c.season == s + y);
-        CHECK(c.cap >= league_cap(L.w, c.season));
-        const Money blur = static_cast<Money>(c.blur * static_cast<double>(league_cap(L.w, c.season)));
+        // #17: seasons ahead plan with the staff's read of the cap, not the public projection
+        const Money base = y == 0 ? league_cap(L.w, c.season) : planning_cap(L.w, team, c.season);
+        CHECK(c.cap >= base);
+        const Money blur = static_cast<Money>(c.blur * static_cast<double>(base));
         CHECK(c.room == c.cap - c.committed - c.dead - c.mustSpend + blur);
         CHECK(c.pressure >= 0.2 - 1e-9);
         CHECK(c.pressure == doctest::Approx(std::max(0.2, 1.0 + 5.0 * c.tightness)));
