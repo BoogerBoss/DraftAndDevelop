@@ -268,10 +268,17 @@ void ai_tags(World& w)
         const Json& X = w.valuationData.at("expiring");
         const double margin = bestPremium ? X.value("premiumTagMargin", 15.0) : X.value("tagMargin", 3.0);
         auto price = [&](const char* kind) { return price_deal(w, t.id, *best, tag_amount_for(w, best->id, kind), 1, s + 1); };
+        // a tag is a one-year tender that can't be restructured: the club tags only what next year's cap can carry,
+        // short by at most tagRoomShort of the cap (cleared by ordinary moves). Without this a repeat tag ($200M+)
+        // ended in a forced dump of the star days later (group 9 soak, NSH 2037, LA 2042, LV 2045, DC 2046).
+        const Money room = cap_room(w, t.id, s + 1);
+        const Money shortOk = static_cast<Money>(X.value("tagRoomShort", 0.05) * static_cast<double>(cap_limit(w, t.id, s + 1)));
+        auto fits = [&](const char* kind) { return tag_amount_for(w, best->id, kind) <= room + shortOk; };
+        auto ok = [&](const char* kind) { return fits(kind) && price(kind) >= -margin; };
         std::string kind;
-        if (best->group == "QB" && seen_overall(w, t.id, *best) >= X.value("exclusiveFrom", 85) && price("exclusive") >= -margin) kind = "exclusive";
-        else if (price("franchise") >= -margin) kind = "franchise";
-        else if (price("transition") >= -margin) kind = "transition";
+        if (best->group == "QB" && seen_overall(w, t.id, *best) >= X.value("exclusiveFrom", 85) && ok("exclusive")) kind = "exclusive";
+        else if (ok("franchise")) kind = "franchise";
+        else if (ok("transition")) kind = "transition";
         if (kind.empty()) continue;
         // the decision is recorded first: the tag replaces the expiring contract
         if (decide_expiring(w, t.id, best->id, "tag").empty() && !apply_tag(w, t.id, best->id, kind).empty()) w.teams.at(t.id).expiringDecisions.erase(best->id);

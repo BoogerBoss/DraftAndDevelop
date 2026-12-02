@@ -153,3 +153,34 @@ the catch and the catch usually looks small next to it. Raising the safe offer's
 would fix it; I left it for your read of how sponsors should feel.
 
 **Not built in M3:** a pride owner's Culture lean on finished projects (F6) waits for M4 facilities.
+
+## Fix: stars tagged at half the cap (found in the M3 soak)
+
+**What was wrong**
+- In the 20-season soak, four clubs (NSH 2037, LA 2042, LV 2045, DC 2046) put a repeat tag of $220-475M (35-60 % of
+  the cap) on a star, then had to dump him with a first-round pick days later to get under the cap.
+- **Why they tagged instead of re-signing:** a star's asking price is set by the biggest deals at his position. Tag
+  salaries counted as those deals. A repeat tag climbs fast (by design: you asked for it to get ridiculous), so the
+  asks kept climbing past what any club would pay. The talks failed and the club tagged him again.
+
+**What it does now**
+- **Only negotiated deals set the market.** Tag salaries no longer count as comparables. Repeat tags still get
+  ridiculous; they just don't push everyone else's price up.
+- **An AI club tags only what next year's cap can carry**, short by at most 5 % of the cap (cleared by ordinary
+  moves). A tag can't be restructured, so a tag that can't fit is a forced dump.
+
+**How it was checked**
+- Two new tests: a star is tagged with cap room and not when next year's room is squeezed to $1M; an inflated deal
+  counts as a comparable as a veteran deal but not as a tag, and the star's ask doesn't move.
+- Checked together with M4 (below): 505 tests pass, 20-season soak, 10-season league and analytics soak all 0 FAIL.
+
+| 20 seasons | Before | After |
+|---|---|---|
+| Tags a season | 15.9 | 13.2 |
+| Re-tags a season (share of tags) | 5.1 (32 %) | 3.5 (26 %) |
+| Tags turned into long deals a season | 5.5 | 5.4 |
+| On a tag at the end | 18 | 10 |
+| Biggest tag (% of cap) | 48 | 21 |
+| Top 5 negotiated deals (% of cap) | 18.4, 15.4, 15.2, 14.9, 14.2 | 17.6, 17.6, 16.6, 12.1, 11.1 |
+| Talks that ended with the agent walking, a season | 89.4 | 83.0 |
+| Star-floor FAIL (stars dumped) | 4 | 0 |

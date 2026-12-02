@@ -208,3 +208,13 @@ and the football costs are what count.
 
 **Not built:** the screen. Part U reads `sponsor_view` in the business export: the three offers with what each pays
 and the director's word, the choice, and its terms.
+
+## Fix: tags and the market
+
+- **Comparables:** `market_table` reads veteran and extension deals only. Franchise and transition tags (and
+  tenders, already left out) are formulas, not prices.
+- **Tag fit:** `ai_tags` takes a tag only when its amount is at most next year's cap room plus `tagRoomShort` (0.05)
+  of next year's cap, in `data/ai/valuation.json` expiring. The 5 % is what ordinary moves (cuts, restructures of
+  others) clear without dumping anyone. It holds for each kind (exclusive, franchise, transition), checked in that
+  order.
+- **Your club** is not limited: you may tag past your room and deal with it.

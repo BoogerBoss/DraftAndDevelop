@@ -4,6 +4,8 @@
 
 #include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/contract_value.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/franchise.h"
 
 using namespace fmgmt;
@@ -324,4 +326,49 @@ TEST_CASE("contracts: a tag is a one-year tender - it can't be restructured (the
     // the same deal untagged still restructures
     L.w.contracts.at(L.p->id).kind = "veteran";
     CHECK(restructure(L.w, L.team, L.p->id, 20 * M, 2).empty());
+}
+
+TEST_CASE("contracts: an AI club tags only what next year's cap can carry (the group 9 soak's forced star dumps)")
+{
+    auto run = [](bool squeeze) {
+        Lab L;
+        L.p->overall = 97;
+        L.p->age = 27;
+        L.sign(1, 30 * M, 0.0);
+        // no other expiring star competes for the club's one tag
+        for (auto& [id, c] : L.w.contracts)
+            if (c.teamId == L.team && id != L.p->id && c.last_real_season() == 2027)
+                if (Player* q = L.w.player(id)) q->overall = std::min(q->overall, 60);
+        if (squeeze) L.w.teams.at(L.team).cap.adjustments[2028] += cap_room(L.w, L.team, 2028) - 1 * M; // next year: $1M of room
+        L.w.today = L.w.year.day_of("tag_window");
+        ai_tags(L.w);
+        return L.w.contracts.at(L.p->id).kind;
+    };
+    CHECK(run(false) != "veteran"); // room: the star is tagged
+    CHECK(run(true) == "veteran");  // no room for the tender: no tag
+}
+
+TEST_CASE("contracts: a tag's salary is not a comparable - a star's ask reads negotiated deals only")
+{
+    Lab L;
+    const std::string key = position_key(*L.p);
+    // another player at his position, on a deal: inflate it ten times
+    Player* q = nullptr;
+    for (const auto& [id, c] : L.w.contracts)
+        if (id != L.p->id && (c.kind == "veteran" || c.kind == "extension"))
+            if (Player* x = L.w.player(id); x && position_key(*x) == key) { q = x; break; }
+    REQUIRE(q);
+    const Money before = player_ask(L.w, L.p->id, L.team).apy;
+    Contract& qc = L.w.contracts.at(q->id);
+    for (auto& y : qc.years) y.base *= 10;
+    auto inTable = [&] {
+        ++L.w.serial; // the table is cached by day and serial
+        for (const auto& r : market_table(L.w, key))
+            if (r.playerId == q->id) return true;
+        return false;
+    };
+    CHECK(inTable()); // a negotiated deal is a comparable
+    qc.kind = "franchise";
+    CHECK_FALSE(inTable()); // the same money as a tag is not
+    CHECK(player_ask(L.w, L.p->id, L.team).apy == before);
 }
