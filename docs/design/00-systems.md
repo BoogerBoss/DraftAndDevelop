@@ -1766,7 +1766,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      approved (QB shell and disguise reads, the press alert, side choice, hot throws, run checks, protection and Mike
      ID, the Mike's and safeties' calls, #98's audibles, alerts and tells, #97's tendencies), against research, to
      find what's missing (e.g. no defender adjusts to motion yet, so there's no check to miss).
-131. **Drops and offensive line sets** (Rob 2026-12-02): a review and build of the QB's 3-, 5- and 7-step drops (and
+131. **Drops and offensive line sets** (Rob 2026-12-02; **approved 2026-12-02**, proposals/131-drops-and-line-sets.md: the set
+     follows the drop; four play-action looks drawn in the play; ineligible downfield checked; no bonuses, all from
+     the play itself): a review and build of the QB's 3-, 5- and 7-step drops (and
      shotgun equivalents) timed to the routes, and of the line's sets by play: pass sets (vertical, angle, jump or
      quick sets), run blocking (zone, gap, power), play-action looks (run-like first steps, and **pulling linemen on
      play action**, e.g. a pulling guard on a boot or counter fake), and how each sells the fake (#98's play-action
@@ -1779,6 +1781,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
      technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
      moves and how fast, and how they read on the screens.
+134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131): linemen cutting rushers on quick throws (hands down,
+     fewer batted passes), the defender's injury risk, and the rules on where cuts are legal.
+135. **Linebackers reading the guards** (Rob 2026-12-02, from #131): a run key for linebackers (a pulling guard pulls
+     them, a high hat says pass), on runs and play-action, read by play recognition, and exploited by pull play-action.
+136. **Protection calls by front** (Rob 2026-12-02, from #131): the slide toward the threat, man protection when the
+     centre and both guards are covered, and the calls against overloads, read by the centre's and QB's pre-snap.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
