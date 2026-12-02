@@ -11,6 +11,31 @@ on main and on `mgmt/group8` (not merged; its new staff / seat rows have no repo
 missing is said). **missing** = the system is in code but no row checks it. **no system** = the system it tests isn't
 built yet, so the check can't be added yet.
 
+## Test tiers (Rob 2026-12-02; applies to every build session)
+Long runs happen at batch ends, merges and milestones, never after every step. Today's costs (management build, run
+alone): unit tests about 38 min, 10-season league about 1 h, analytics soak about 37 min, 20-season soak about
+2 h 46 min; sim tests 16–23 min, full rating-effect card about 33 min, paired card about 14 min.
+
+| Tier | When | Sim (3d session) | Management |
+|---|---|---|---|
+| **1. Every step** (minutes) | each change | build; the fast tests (`[slow]` excluded, replay and hash tests kept); commentary tests; a short fast-mode run on the numbers the step touches | build; the fast tests (`[slow]` excluded); a 2–3 season soak printing only the step's areas (a `--rows` flag; any FAIL anywhere still shows), `--no-daily-checks` where the step doesn't touch the day loop |
+| **2. Batch or group end** | once per proposal's wiring list or mgmt group | the `[slow]` tests; the full tuning card; rulebook "Measured" numbers filled in for the batch | the `[slow]` tests; the full check, with the 20-season soak replaced by **4 seeds × 5 seasons in parallel** |
+| **3. Merge into main or a milestone** | the gate | the long soaks and the full rating-effect card, overnight or in the background | the full check with **one 20-season soak** (long-run drift); 30+ season saves only before major milestones |
+
+**Rules:**
+1. Long runs go in the background and never block the next step unless they fail.
+2. **Straight to the full check** when a step changes a shared core (the day loop or calendar, the cap engine,
+   valuation, the save format; the sim's contact, physics, read engine or RNG order) or a short-run number leaves its
+   target band.
+3. **The rulebook's "Measured" numbers** are filled in at the batch end; a step's entry says "measured at batch end".
+4. **Visual captures** (debug view, Unreal shots) only when feel changes: movement, animation, camera, UI.
+5. **The fast-vs-full mode check** (`--fastcheck`) runs only when a change touches fast mode, physics or the read
+   engine.
+6. **Soak rows carry their area** (committee, schemes, timeline …), so step soaks print only their own; long-run rows
+   (decade drift, eras, careers) run only in tier 3.
+7. **One-off speed-up:** profile the management day loop. A season takes about 179 s, of which games are about 7 s,
+   so nearly every soak minute is daily bookkeeping; caching the hot spots shortens every tier.
+
 ## Summary
 
 **Counts (313 checks over 57 approved proposals, #02 and #21 in one table):** built **155** · partly **34** ·
