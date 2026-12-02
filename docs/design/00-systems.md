@@ -1786,7 +1786,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
      technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
      moves and how fast, and how they read on the screens.
-134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131): linemen cutting rushers on quick throws (hands down,
+134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/134-cut-blocks.md: drawn with a cut shape in the play;
+     the rusher knocked over, staggered or hindered; rules as data, no ban option; a small injury chance): linemen cutting rushers on quick throws (hands down,
      fewer batted passes), the defender's injury risk, and the rules on where cuts are legal.
 135. **Linebackers reading the guards** (Rob 2026-12-02, from #131): a run key for linebackers (a pulling guard pulls
      them, a high hat says pass), on runs and play-action, read by play recognition, and exploited by pull play-action.
