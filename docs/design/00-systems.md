@@ -669,7 +669,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   sellers), free agency, the draft and depth-chart starts (Rebuild and Blow it up start a young player within 2).
   **You set yours any time** (staff suggest one with a reason; flipping back and forth more than once a season is
   noticed as "no plan"); the delegated GM follows it. Reactions: veterans' mood (worst on Blow it up), owner and fan
-  patience for a declared rebuild (Rebuild 2 seasons, Blow it up 3; Blow it up costs the most fan confidence at
+  patience for a declared rebuild (Rebuild 2 seasons, Blow it up 3; declared at Low standing it counts half, at Very low a quarter, #125; Blow it up costs the most fan confidence at
   first), Win now judged hardest for missing the playoffs. **AI teams** pick theirs at the season review and the
   deadline, shown as the media's read (fogged); **0–3 a season on each extreme**. Public on team pages, power
   rankings and the trade finder.
@@ -1718,7 +1718,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      staff position (head coach, coordinators, GM); milestones; farewells (retirements and the Hall of Fame class,
      #119); the champion's story; trends (schemes and eras, #123, and next year's rule ballot, #18); the media's
      preseason predictions graded (#55); your team's chapter.
-125. **GM hot-seat behaviour** (Rob 2026-12-01): as an AI GM's standing with his owner falls (#15), his horizon
+125. **GM hot-seat behaviour** (Rob 2026-12-01; **approved 2026-12-02**, proposals/125-gm-hot-seat.md: pressure at Low or
+     below; All in, Hold steady or Play it safe, each a valuation shift scaled by pressure × his lean; a rare reset into
+     a rebuild that slows the fall but buys less under pressure, for you too): as an AI GM's standing with his owner falls (#15), his horizon
      shortens by his personality and by odds: some go all-in (future picks for veterans, older free agents, deadline
      buys), most hold steady, a few play it safe. It shows in his moves' public why lines (#10) and in hot-seat news;
      a desperate GM is one you can trade with.
