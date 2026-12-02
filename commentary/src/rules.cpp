@@ -85,7 +85,8 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         const std::string sp = r.value("speaker", "pbp");
         if (sp == "pbp") rule.speaker = Speaker::PlayByPlay;
         else if (sp == "analyst") rule.speaker = Speaker::Analyst;
-        else errors_.push_back(where + ": speaker must be pbp or analyst");
+        else if (sp == "referee") rule.speaker = Speaker::Referee;
+        else errors_.push_back(where + ": speaker must be pbp, analyst or referee");
         rule.slot = r.value("slot", "");
         for (const auto& [key, val] : r["when"].items()) {
             Condition c;

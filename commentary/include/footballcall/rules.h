@@ -22,7 +22,7 @@ namespace fcall {
 using Facts = std::map<std::string, double>;
 using Tokens = std::map<std::string, std::string>;
 
-enum class Speaker : std::uint8_t { PlayByPlay, Analyst };
+enum class Speaker : std::uint8_t { PlayByPlay, Analyst, Referee }; // the referee: his announcement on a flag (P11)
 
 struct Condition {
     std::string key;

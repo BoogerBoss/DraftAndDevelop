@@ -15,14 +15,7 @@
      "{lead_change_team} strike first.",
      "{lead_change_team} break through. {lead_change_other} are chasing now.",
      "Somebody had to blink. It's {lead_change_other}, and {lead_change_team} lead."]},
-  {"id": "ang.tied", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}}, "topic": "angle:tied",
-   "lines": [
-     "And we're all square. It's a brand new game.",
-     "{tied_team} have tied it. Whoever blinks first loses this one.",
-     "Level again. {tied_team} answer.",
-     "{tied_team} draw even. We've got a ballgame.",
-     "That evens it up. Nobody's going to run away with this one.",
-     "{tied_team} pull level. Start the clock over."]},
+  {"id": "ang.tied", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}}, "topic": "angle:tied", "lines": ["And {tied_team} have us all square. It's a brand new game.", "{tied_team} have tied it. Whoever blinks first loses this one.", "Level again. {tied_team} answer.", "{tied_team} draw even. We've got a ballgame.", "{tied_team} even it up. I don't think anybody runs away with this one.", "{tied_team} pull level. Start the clock over."]},
   {"id": "ang.comeback", "event": "Angle", "speaker": "analyst", "when": {"angle_comeback": {"min": 1}}, "once_per_game": true, "topic": "angle:comeback",
    "lines": [
      "Remember where {comeback_team} were earlier in this game. Nobody gave them a chance, and now they're leading.",
@@ -87,13 +80,7 @@
      "{target} has dropped two now. That's going to be on his mind.",
      "Two drops for {target}. Those are plays the offense needs.",
      "{target} again. That's his second drop of the day."]},
-  {"id": "ang.stuffed", "event": "Angle", "speaker": "analyst", "when": {"angle_stuffed": {"min": 1}, "has_carrier": 1}, "once_per_game": true, "topic": "angle:stuffed",
-   "lines": [
-     "Another stop at or behind the line for {carrier}. {def} are winning the run game.",
-     "Third time {carrier} has gone nowhere. They're ready for him.",
-     "{carrier} has hit a wall all day. That's three runs for nothing or worse.",
-     "The {def} front keeps meeting {carrier} at the line. Third time now.",
-     "{def} are reading the run game. {carrier} stopped at the line again."]},
+  {"id": "ang.stuffed", "event": "Angle", "speaker": "analyst", "when": {"angle_stuffed": {"min": 1}, "has_carrier": 1}, "once_per_game": true, "topic": "angle:stuffed", "lines": ["Another stop at or behind the line for {carrier}. {def} are winning the run game.", "Third time {carrier} has gone nowhere. They're ready for him.", "That's three of {carrier}'s runs stopped for nothing or worse today. The {def} front keeps finding him.", "The {def} front keeps meeting {carrier} at the line. Third time now.", "{def} are reading the run game. {carrier} stopped at the line again."]},
   {"id": "ang.drive.analyst", "event": "Angle", "speaker": "analyst", "when": {"angle_drive": {"min": 1}, "quarter": [1, 3]}, "topic": "angle:drive",
    "lines": [
      "That's a statement drive. {drive_plays} plays, and the defense couldn't get off the field.",
@@ -115,11 +102,7 @@
      "Late in the fourth, and the lead flips. {lead_change_team} in front.",
      "What a time for it. {lead_change_team} take the lead, and the ball goes back to {lead_change_other} needing an answer.",
      "The lead changes hands this late. {lead_change_other} need a response."]},
-  {"id": "ang.tied.late", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}, "late_close": 1}, "topic": "angle:tied",
-   "lines": [
-     "{tied_team} tie it, late. We could be headed for a finish.",
-     "All even in the fourth. {tied_team} wouldn't go away.",
-     "Tied up late. Whoever makes the next big play probably wins it."]},
+  {"id": "ang.tied.late", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}, "late_close": 1}, "topic": "angle:tied", "lines": ["{tied_team} tie it, late. We could be headed for a finish.", "All even in the fourth. {tied_team} wouldn't go away.", "{tied_team} have it tied late. I think whoever makes the next big play wins it."]},
   {"id": "kf.three_out.early", "event": "KickFollow", "speaker": "analyst", "when": {"angle_three_out": {"min": 1}, "quarter": [1, 2]},
    "lines": [
      "Two quick punts for {three_out_team}. I'd like to see them get the ball out quick and find some easy completions.",

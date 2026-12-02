@@ -486,7 +486,9 @@ void AFootballGameDirector::FeedBooth()
 	for (int32 k = Shown; k < int32(Lines.size()); ++k)
 	{
 		const fcall::Line& L = Lines[size_t(k)];
-		const std::string& Who = L.speaker == fcall::Speaker::PlayByPlay ? std::string("Quinn") : std::string("Harmon");
+		const std::string Who = L.speaker == fcall::Speaker::PlayByPlay ? std::string("Quinn")
+		                        : L.speaker == fcall::Speaker::Analyst  ? std::string("Harmon")
+		                                                                 : std::string("Referee");
 		// (The game leaves seconds between snaps, not a broadcast's 35: the waits are kept within 2 s.)
 		const double Wait = L.snap == SnapRecord && L.slot != "set-up" ? FMath::Clamp(L.at - PlayEnd, 0.0, 2.0) : 0.0;
 		Last = FMath::Max(Last, BoothClock + Wait); // (in order: never ahead of a line queued before it)

@@ -64,6 +64,9 @@ TEST_CASE("spots, downs, clock and score")
     CHECK(clock_words(551.4) == "just over nine minutes left");
     CHECK(clock_words(588) == "just under ten minutes left");
     CHECK(clock_words(77.9) == "a minute and seventeen seconds left"); // the screen's 1:17, not 1:18
+    CHECK(clock_words(1.5) == "one second left");
+    CHECK(clock_words(60.2) == "a minute left");
+    CHECK(clock_words(61) == "a minute and one second left");
     CHECK(zone_words(0.5) == "over the middle");
     CHECK(zone_words(-24) == "toward the right sideline");
     CHECK(zone_words(10) == "on the left");

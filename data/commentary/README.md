@@ -10,7 +10,7 @@ rule can't guarantee, a duplicate id).
 ```json
 { "id": "pass.complete.deep",          // unique
   "event": "PlayCall",                  // when it can speak (below)
-  "speaker": "pbp",                     // pbp (play-by-play) or analyst
+  "speaker": "pbp",                     // pbp (play-by-play), analyst or referee
   "when": { "completed": 1,             // conditions: a number (exact), true/false, [lo, hi], {"min": x} / {"max": x}
             "air_yards": {"min": 20} },
   "lines": ["{qb} lets it fly... caught, {catcher}!", "..."],
@@ -60,11 +60,16 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   twenty-four" is said "Statesmen at their own twenty-four" (when the team is named earlier in the sentence).
 - **The crew say who they are at the open**: `{pbp_bio}` ("calling the play-by-play"), `{analyst_bio}` ("who played
   eleven seasons at linebacker in this league").
-- **A flag before the snap is called as one**: the flag first, then where it looks to be ("somebody on the {flagged}
-  line moved"), then the call. The sim doesn't record which player, so no name.
+- **A flag is three voices** (P9-P12, Tier 3): the play-by-play sees it and guesses who (`Flag` / `Penalty`: "Flag down,
+  back at the line. Looks like it's on the {flagged} line"; no yards, no down), the referee announces it (`Referee` /
+  `PenaltyRef`, speaker `referee`: `{ref_head}. {ref_call}` = "Holding, offense. Ten-yard penalty. Repeat second
+  down."), the analyst judges it (`Verdict` / `PenaltyVerdict`: a repeat, the crowd noise, what it cost). A play the
+  flag took away gets `FlagResult` (the down it leaves) instead of a result, and no other analyst take. The sim
+  doesn't record which player, so no name or number.
 - **Check every change against the broadcast phrasebook**: `py tools/commentary/lint_lines.py` (P1-P22 in
-  `docs/research/broadcast-transcripts.md`). `take`, `record`, `bare`, `filler`, `flag` and `nameless` stay at zero;
-  `nobody` (analyst lines naming no one) is being worked down. `--game FILE` checks a called game.
+  `docs/research/broadcast-transcripts.md`). Every count stays at zero: `take`, `nobody`, `record`, `bare`,
+  `filler`, `flag`, `nameless`, `clock` (`{clock}` already ends in "left": never "{clock} left", "{clock} to go" or
+  "at {clock}"). `--game FILE` checks a called game.
 - **A long line (14+ words) is said once a game**: when a rule's long variants are used up it steps aside for the next
   rule (short lines repeat freely). Detail lines about the tackle (`call.*.down.*`) are capped at two a game.
 - **No take on a play a flag wiped out**: an accepted flag on the play means no analyst line about the play.
@@ -414,6 +419,45 @@ tokens `{tie_name} {tie_team} {tie_college}`; league leaders `lg_rank_pass_yds`,
 Not here: a coach against his old team or another coach's record (coaches don't move between teams yet, and no
 tenure is kept), franchise records (no history per team kept), weather (none in the sim), award races (the league
 gives no MVP or player-of-the-year awards, and the Pro Bowl's picks use a hidden placeholder score).
+
+## Tier 3: flags, game management, reads, callbacks (reviews 2026-12-01)
+
+Snap events, with the snap facts and tokens above:
+- `Flag` (play-by-play sees it), `Referee` (speaker `referee`), `Verdict` (the analyst on it), `FlagResult` (the down a
+  wiped-out play leaves; tokens `{next_down_distance}`, `{spot_next}`).
+- `Decision`: the analyst before a fourth-down try (`going_for_it`), with a reason (the distance, field position,
+  the score and clock, `off_rush_today` / `{off_rush_words}`).
+- `Read`: the analyst before the snap on what the defense **shows** (fog: its look, never its call): `box` /
+  `{box_words}`, `personnel`, `heavy` (12, 13, 21, 22), `shown_shell` (0 nobody deep, 1 single-high, 2 two-high, -1
+  disguised: don't say it), `mugged`, the down and distance. Only pre-snap facts in a `Read` rule's conditions: it
+  can't know the play.
+
+Kick events (`Punt`, `FieldGoal`, `Kneel`, `Penalty`, ...) add: `down`, `distance`, `yardline`, `to_goal`,
+`fg_range_now`, `timeouts_off`, `timeouts_def`, `ends_game` (this snap ends the game), `kneel_first` (not after a
+kneel), tokens `{qb}`, `{clock}`, `{spot}`, `{down_distance}`, `{timeouts_off_words}`, `{timeouts_def_words}`.
+- `PenaltyRef`, `PenaltyVerdict`: the referee and the analyst on a flag before the snap.
+- `KickDecision`: the analyst as a punt or a field goal team comes on, on fourth down (a punt in going-for-it country,
+  a field goal down late): the second guess.
+
+Flag facts (snap and kick events): `offsetting`; `foul_repeat` (this foul by this team today, this one included;
+`{foul_nth}` "third"); `flag_count_team` (its accepted flags today; `{flag_nth}`); `flagged_home`; `next_first` (the
+flag gave a first down); snap only: `wiped_td`, `wiped_pick` (the flag took a touchdown or an interception away),
+`wiped_gain` (an offensive flag took 15+ yards away), `wiped_stop` (a defensive flag undid a stop). Referee tokens:
+`{ref_head}` ("Holding, offense" / "Defensive holding"), `{ref_call}` ("Ten-yard penalty. Repeat second down." / "Spot
+of the foul. Automatic first down." / "The penalty is declined. Third down." / "Replay second down."), `{ref_foul}`,
+`{ref_foul_lower}`, `{ref_side}`, `{ref_side_cap}`.
+
+`Timeout` / `TimeoutFollow`: a timeout taken since the last snap (a team's count dropped within the half), said before
+the next snap. Facts `caller_off` (the team about to snap called it), `caller_margin`, `caller_left`, `kick_next` (a
+field goal is next: icing), `quarter`, `clock`, `two_minute`, `late_close`, `down`, `distance`, `to_goal`; tokens
+`{caller}`, `{other}`, `{caller_left_words}` ("They have one left" / "That's their last one"), `{caller_nth}`
+("second", of the half), `{clock}`, `{down_distance}`.
+
+Callbacks (snap facts, for `Analyst` rules, once a game each): `cb_careless` (the quarterback the open's take called
+careless throws an interception), `cb_turnover` (a turnover after the open said a turnover could decide it),
+`cb_upset` (the open's underdog or cold team takes the lead in the second half), `cb_key` (the key to the game
+happening: 1 a 10+ run by the team that should run, 2 a stuffed run by the defense that should stop it, 3 a sack, 4 a
+takeaway), `cb_giveaways` (a team a note called out for its giveaways gives it away again).
 
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).

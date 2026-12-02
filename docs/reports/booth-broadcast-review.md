@@ -93,3 +93,59 @@ repeats in 177 set-ups over four games, and a test). Also: third-down records ju
 called with their length, interceptions name the passer, "jump cut" / "lowered shoulder" for the move names, "hold
 on" only in a close finish. Quiet between snaps is 67% (target 40-60%) now that incompletions have no result line
 and the set-up is shorter; worth tuning with Tier 3's added voices (referee, verdicts).
+
+## Tier 3 (2026-12-02)
+
+Rob: "do it". Built:
+
+- **Flags in three voices (P9-P12).** The play-by-play sees the flag and guesses who ("Flag down, back at the line.
+  Looks like it's on the Skyline line"), the **referee** announces it (a new speaker: "Holding, offense. Ten-yard
+  penalty. Repeat second down." / "Pass interference, defense. Spot of the foul. Automatic first down." / "Defensive
+  holding. The penalty is declined. Third down." / offsetting fouls), and the analyst gives a **verdict** (a repeat
+  foul counted: "the third false start on the Sol today... they've got to go to a silent count"; the crowd noise on
+  the road; a touchdown or an interception taken off the board; a stop undone). A play the flag took away is called
+  as such ("No touchdown. Instead it's second and twenty, back at...") and gets no ordinary take. The day's flags
+  count no longer puts offsetting fouls on the home team.
+- **Game management (P7).** Timeouts are called on air before the next snap (who, which of the half, how many left,
+  why: saving the clock, before fourth down, icing the kicker), with the analyst's word on the late ones. The kneel:
+  victory formation with the other side's timeouts, the final knee with the score; a knee into halftime. Fourth-down
+  tries are framed by the analyst before the snap with a reason (field position, field-goal range, the run game today,
+  the score and clock); punts and kicks in going-for-it country get a second guess as the kicking team comes on.
+  Garbage time once a game.
+- **Pre-snap reads (P16).** The analyst on what the defense shows (the box against the personnel, nobody deep, two
+  high on third and long, a double A-gap look), only from pre-snap facts (fog: the look, never the call). The set-up
+  and the read end before the snap.
+- **Callbacks (P22).** The open's take comes back when it happens (the careless quarterback's interception, the
+  turnover in a defensive game, the underdog taking the lead), as does the key to the game (the run, the stuffed run,
+  the sack, the takeaway) and a note on a team's giveaways.
+- **The 266 analyst lines that named no one**: all rewritten with a name or a number from the game (four parallel
+  rewriters, each given the token rules; the checker and the token validator passed every line). The checker is now
+  at zero on every count, with a new `clock` check (three "{clock} left" lines said "left left").
+
+Measured (20 AI games, `tune --booth 20`): analyst on 45% of snaps (was 39%; target 25-40%): the new voices are mostly
+the analyst's (verdicts on wiped-out plays, fourth-down decisions, reads, timeouts). Real crews' analyst share is
+about this (the research's ~45% of words voiced); the text target may want raising, or the reads trimming further.
+Quiet 64% of the time between snaps. Tests: commentary 22/22, including a new Tier 3 case (the referee on every flag,
+declined said only when declined, no result or ordinary take on a wiped-out play, every timeout called, reads and
+decisions before the snap and never on the wrong down, the final kneel names the winner).
+
+**Tier 3 review (independent reader, Sol at Skyline, week 10).** Verdict: "a real step up"; every penalty spot and
+down after a flag checked out, third-down tallies, drive summaries and running yards all true, the flag sequence
+"reads like TV". Its problems, and what was done:
+- A gain said as reaching the goal line with no score ("picks up eighteen" from the 18): the spoken gain now stops at
+  the one when there's no touchdown (the stats keep the sim's figure).
+- "One seconds left": fixed. Clock notes no longer in a blowout or with under ten seconds left.
+- The careful quarterback's first interception had no callback: `cb.careful` ("Before the game I said Thacksley
+  takes care of the ball. Not this time").
+- A holding verdict about pass protection on a run: holding on a run has its own verdict.
+- "The Skyline had the stop" on a first-down throwaway: a flag "undoes a stop" only on third or fourth down short of
+  the line.
+- "Down down twenty": the decision lines say the margin once; a punt's second guess no longer says "punting" before
+  the punt is called; a field goal far behind on fourth and short gets a second guess.
+- A timeout with no reason early in the game: a hedged reason ("didn't like what they saw from the formation", the
+  play clock).
+- "Has hit a wall all day" for a back with 112 yards: says the three stuffed runs instead. "Unanswered" when the other
+  side hadn't scored: dropped. "Points were hard to come by" for a 20-0 winner: only 16 points or fewer. "Only nearly
+  twenty-five yards": reworded. "Over a hundred and fifty" for 190: "nearly two hundred".
+- Repetition: third-down set-ups on a 20-snap cooldown; six more plain set-ups; more verdict variants.
+Left as is: the referee gives no player number (the sim doesn't record who fouled); garbage time is once a game.

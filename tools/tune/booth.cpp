@@ -29,6 +29,8 @@ const char* slot_name(const std::string& s)
     if (s == "story") return "story  ";
     if (s == "note") return "note   ";
     if (s == "clock") return "clock  ";
+    if (s == "referee") return "referee";
+    if (s == "timeout") return "timeout";
     return "segment";
 }
 
@@ -88,7 +90,7 @@ int run_booth(int games, int argc, char** argv)
                     else
                         std::printf("\n");
                 }
-                std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, l.speaker == Speaker::PlayByPlay ? info.pbp_name.c_str() : info.analyst_name.c_str(),
+                std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, speaker_name(info, l.speaker).c_str(),
                             slot_name(l.slot), l.text.c_str());
                 if (why) std::printf("                         [%s, score %d: %s]\n", l.rule.c_str(), l.score, l.why.c_str());
             }

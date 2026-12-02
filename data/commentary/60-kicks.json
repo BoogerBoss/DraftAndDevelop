@@ -185,18 +185,10 @@
      "It's a fake... and they get the first down!",
      "Fake! And it works!",
      "Fake! And they get the first down!"]},
-  {"id": "kneel.any", "event": "Kneel", "speaker": "pbp", "slot": "kick",
-   "lines": [
-     "The quarterback takes a knee.",
-     "Victory formation. Kneel-down.",
-     "And a knee to run the clock.",
-     "{kicking} take a knee.",
-     "Kneel-down. The clock runs.",
-     "The snap, and a knee.",
-     "Another knee from {kicking}."]},
-  {"id": "pen.presnap", "event": "Penalty", "speaker": "pbp", "slot": "flag", "when": {"foul": {"min": 1}}, "lines": ["Flag before the snap. {foul_words}, on {flagged}.", "Hold on, there's a flag before the snap. {foul_words}, {flagged}.", "A flag before the play. {foul_words} on {flagged}. {next_down_distance}."]},
-  {"id": "pen.false_start", "event": "Penalty", "speaker": "pbp", "slot": "flag", "when": {"foul": 1}, "lines": ["Flag down before the snap. Looks like somebody on the {flagged} line moved early. False start, five yards.", "Hold on, a flag before the snap... it's on the offense. One of the {flagged} linemen flinched. False start.", "There's a flag before the ball is snapped. Looks like it's on the {flagged} offensive line: false start. {next_down_distance}.", "Yellow flag before the snap. Somebody on the {flagged} line jumped. False start, and that's {next_down_distance}.", "Flag before the snap, and the officials are pointing at the {flagged} line. False start, back five."]},
-  {"id": "pen.offside", "event": "Penalty", "speaker": "pbp", "slot": "flag", "when": {"foul": 2}, "lines": ["Flag before the snap, and it's on the defense. Looks like one of the {flagged} linemen jumped. Offside, five free yards.", "Hold on, a flag before the snap... somebody on the {flagged} front was across early. Offside. {next_down_distance}.", "Yellow flag before the ball is snapped. The {flagged} defensive line jumped it: offside, five yards.", "A flag before the snap. It looks like a {flagged} lineman lined up across the ball. Offside, {next_down_distance}."]},
+  {"id": "kneel.any", "event": "Kneel", "speaker": "pbp", "slot": "kick", "lines": ["{qb} takes a knee.", "Another knee from {qb}.", "And {qb} goes down to run the clock.", "{kicking} take a knee.", "Kneel-down from {qb}. The clock runs.", "The snap, and {qb} goes to a knee."]},
+  {"id": "pen.presnap", "event": "Penalty", "speaker": "pbp", "slot": "flag", "when": {"foul": {"min": 1}}, "lines": ["Flag before the snap. Looks like it's on the {flagged}.", "Hold on, there's a flag before the snap, on the {flagged} it looks like.", "A flag before the play. Somebody on the {flagged} moved."]},
+  {"id": "pen.false_start", "event": "Penalty", "speaker": "pbp", "slot": "flag", "when": {"foul": 1}, "lines": ["Flag down before the snap. Somebody on the {flagged} line moved early.", "Hold on, a flag before the snap... it's on the offense. One of the {flagged} linemen flinched.", "There's a flag before the ball is snapped. Looks like it's on the {flagged} offensive line.", "Yellow flag before the snap. Somebody on the {flagged} line jumped.", "Flag before the snap, and the officials are pointing at the {flagged} line."]},
+  {"id": "pen.offside", "event": "Penalty", "speaker": "pbp", "slot": "flag", "when": {"foul": 2}, "lines": ["Flag before the snap, and it's on the defense. Looks like one of the {flagged} linemen jumped.", "Hold on, a flag before the snap... somebody on the {flagged} front was across early.", "Yellow flag before the ball is snapped. The {flagged} defensive line jumped it.", "A flag before the snap. It looks like a {flagged} lineman lined up across the ball."]},
   {"id": "fg.good.late", "event": "FieldGoal", "speaker": "pbp", "slot": "kick", "when": {"made": 1, "late_close": 1}, "set": {"mem_fg_kick": [1, 1]}, "then": "KickFollow",
    "lines": [
      "From {distance}... it's good! Big kick!",
@@ -217,12 +209,7 @@
    "lines": [
      "{kicking} got all the way down there and settle for a {distance}-yard kick. That was a chance for seven.",
      "Three points from {distance} yards, but the touchdown was right there and the {kicking} offense stalled."]},
-  {"id": "kf.fg.long", "event": "KickFollow", "speaker": "analyst", "when": {"made": 1, "kick_distance": {"min": 50}, "mem_fg_kick": 1},
-   "lines": [
-     "That's a big leg. From {distance}, that's not easy.",
-     "Long field goals change the math. Get into range, and you get points.",
-     "{distance} yards is a serious kick. He made it.",
-     "Not many kickers make that one. {distance} yards."]},
+  {"id": "kf.fg.long", "event": "KickFollow", "speaker": "analyst", "when": {"made": 1, "kick_distance": {"min": 50}, "mem_fg_kick": 1}, "lines": ["That's a big leg. From {distance}, that's not easy.", "With {kicker} making from {distance}, the {kicking} don't need much field to get points.", "{distance} yards is a serious kick. He made it.", "Not many kickers make that one. {distance} yards."]},
   {"id": "kf.fg.miss", "event": "KickFollow", "speaker": "analyst", "when": {"made": 0, "blocked": 0, "mem_fg_kick": 1},
    "lines": [
      "{kicker} misses from {distance}, and {kicking} come away from that drive with nothing.",
@@ -236,18 +223,7 @@
    "lines": [
      "{kicker} from {distance} with the game this close, and he makes it look routine.",
      "Big points late from {kicker}, {distance} yards. I think the {kicking} defense will play it safe now and keep everything in front."]},
-  {"id": "kf.punt.pinned", "event": "KickFollow", "speaker": "analyst", "when": {"inside20": 1, "returned": 0}, "chance": 50,
-   "lines": [
-     "Field position matters. That's a long way to go for {receiving}.",
-     "Great punt. {receiving} are looking at the length of the field now.",
-     "The punter just won a battle for the defense. Pinned deep.",
-     "That's a hidden yardage play. {receiving} start with their backs to the wall.",
-     "That's a long field now. {receiving} have a lot of work to do.",
-     "The punt team did its job. Backed up deep.",
-     "That is a field position win with one kick.",
-     "Punts like that are worth a lot more than people think.",
-     "Now the defense gets to play with {receiving} looking at a long field.",
-     "Deep in their own end. Not where {receiving} want to start."]},
+  {"id": "kf.punt.pinned", "event": "KickFollow", "speaker": "analyst", "when": {"inside20": 1, "returned": 0}, "chance": 50, "lines": ["Field position matters. That's a long way to go for {receiving}.", "Great punt. {receiving} are looking at the length of the field now.", "{kicker} just won a battle for the defense. {receiving} are pinned deep.", "That's a hidden yardage play. {receiving} start with their backs to the wall.", "That's a long field now. {receiving} have a lot of work to do.", "Nice work by {kicker} and the {kicking} cover team. {receiving} are backed up.", "That is a field position win with one kick from {kicker}.", "I think {kicker} gets overlooked on a punt like that. It's worth a lot to the {kicking}.", "Now the defense gets to play with {receiving} looking at a long field.", "Deep in their own end. Not where {receiving} want to start."]},
   {"id": "kf.punt.return.big", "event": "KickFollow", "speaker": "analyst", "when": {"returned": 1, "big_return": 1},
    "lines": [
      "Special teams just handed {receiving} great field position. {returner} made that.",

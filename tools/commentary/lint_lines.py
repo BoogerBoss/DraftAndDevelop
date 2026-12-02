@@ -20,6 +20,7 @@ Checks (each names the pattern it comes from):
   filler   P2/P13 a phrase from the filler list ("should be a great one", "we're about ready to go", ...)
   flag      P9   a pre-snap penalty line that never says there's a flag before the snap
   nameless  P5   a live call that names no player
+  clock          "{clock} left" / "{clock} to go" / "at {clock}": the clock words already end in "left"
 """
 import json
 import os
@@ -84,6 +85,8 @@ def check_line(rule, line):
                                                                or rule["id"] == "pen.presnap"):
         if "flag" not in low:
             out.append(("flag", "a pre-snap foul with no flag (P9)"))
+    if re.search(r"\{clock\} (left|to go)|\bat \{clock\}", line):
+        out.append(("clock", '"left" twice: {clock} already says it'))
     if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE + ("{off}", "{def}")):
         out.append(("nameless", "a live call that names nobody (P5)"))
     return out
@@ -98,7 +101,7 @@ def lint_files(limit):
             for check, why in check_line(r, line):
                 found.setdefault(check, []).append(f"{name} {r['id']}: {line}  <- {why}")
     print(f"{total} lines checked")
-    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless"):
+    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless", "clock"):
         hits = found.get(check, [])
         print(f"  {check:9s} {len(hits)}")
     if limit:

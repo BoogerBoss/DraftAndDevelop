@@ -183,8 +183,9 @@ std::string clock_words(double seconds)
         if (r < 40) return number_words(m) + " and a half minutes left";
         return "just under " + number_words(m + 1) + " minutes left";
     }
-    if (s >= 60) return "a minute and " + number_words(s - 60) + " seconds left";
-    return number_words(s) + " seconds left";
+    if (s == 60) return "a minute left";
+    if (s >= 60) return "a minute and " + number_words(s - 60) + (s == 61 ? " second left" : " seconds left");
+    return s == 1 ? std::string("one second left") : number_words(s) + " seconds left";
 }
 
 std::string score_words(int a, int b)

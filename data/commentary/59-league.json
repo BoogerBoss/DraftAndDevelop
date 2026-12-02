@@ -36,8 +36,7 @@
    "lines": ["Another full house at {stadium}.", "Every seat taken again here at {stadium}."]},
   {"id": "place.altitude", "event": "Story", "speaker": "pbp", "when": {"story": 12, "place_named": 1, "place_high_altitude": 1}, "priority": 3, "then": "StoryFollow",
    "lines": ["We're at {stadium}, a mile up.", "Welcome to {stadium}, and the thin air."]},
-  {"id": "place.altitude.why", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 12, "place_high_altitude": 1}, "chance": 80,
-   "lines": ["The altitude can wear on a visiting team late in the game.", "Watch the visitors in the fourth quarter. The thin air catches up with you."]},
+  {"id": "place.altitude.why", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 12, "place_high_altitude": 1}, "chance": 80, "lines": ["I think the altitude can wear on {other} late in the game. {team} are used to it.", "Watch {other} in the fourth quarter. The thin air catches up with a visiting team."]},
 
   {"id": "travel.tz", "event": "Story", "speaker": "pbp", "when": {"story": 13, "place_tz_diff": {"min": 2}, "place_neutral": 0},
    "lines": ["A long trip for {team}, across {tz_words}.", "{team} came across {tz_words} for this one."]},

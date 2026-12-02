@@ -102,13 +102,17 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
         std::string spot_words_said;
         for (const Line& l : b.booth->lines()) {
             if (l.slot == "result") {
-                const std::size_t at = l.text.find(" the ");
+                const std::size_t at = l.text.rfind(" the "); // (the spot is last: "That moves the chains, to the forty.")
                 spot_words_said = (l.rule == "res.next" || l.rule == "res.first.spot" || l.rule == "res.second.short") && at != std::string::npos
                                       ? l.text.substr(at + 5, l.text.find_first_of(".,", at + 5) - at - 5)
                                       : std::string();
             } else if (l.slot == "set-up" && !spot_words_said.empty()) {
-                const bool again = l.text.find(" " + spot_words_said + ".") != std::string::npos ||
-                                   l.text.find(" " + spot_words_said + ",") != std::string::npos;
+                // (a yard line, not a distance: "second and ten" is the down)
+                bool again = false;
+                for (const char* end : {".", ","})
+                    for (std::size_t at = l.text.find(" " + spot_words_said + end); at != std::string::npos;
+                         at = l.text.find(" " + spot_words_said + end, at + 1))
+                        again = again || !(at >= 4 && l.text.compare(at - 4, 4, " and") == 0);
                 CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ")");
                 spot_words_said.clear();
             }
@@ -477,16 +481,16 @@ TEST_CASE("the line writer's facts are true: run gaps, flag yards, the score bef
                 CHECK_MESSAGE(hole * y < 0, l.text);
                 ++checked["cutback"];
             }
-            if (l.rule == "flag.yards" || l.rule == "flag.dpi.big" || l.rule == "flag.half_distance" || l.rule == "pen.false_start.half" ||
-                l.rule == "pen.offside.half") {
+            if (l.rule == "ref.call" || l.rule == "ref.presnap") {
                 // The next record starts from the enforced spot.
                 // (the next snap's: a half's end leaves a kickoff next, nothing to check against)
                 if (std::size_t(l.snap) + 1 >= plays.size()) continue;
                 const fsim::PlayRecord& n = plays[std::size_t(l.snap) + 1];
                 if (n.offense != r.offense || !scrimmage(n.kind)) continue;
                 const int yards = std::abs(int(n.yardline) - int(r.yardline));
-                if (has("yard")) // (a half-the-distance line may leave the number out)
-                    CHECK_MESSAGE(has(number_words(yards) + (yards == 1 ? " yard" : " yards")), l.text << " (" << yards << ")");
+                // the referee's yards are the enforced distance (half the distance and a spot foul say no number)
+                if (!r.foul_accepted || r.foul_team < 0 || !has("-yard penalty")) continue;
+                CHECK_MESSAGE(has(number_words(yards) + "-yard penalty"), l.text << " (" << yards << ")");
                 ++checked["flag"];
             }
             if (l.rule.rfind("pre.score", 0) == 0) {
@@ -567,8 +571,8 @@ TEST_CASE("today's numbers are true; the analyst's breakdowns")
                 if ((p.kind == PlayKind::Run || p.kind == PlayKind::Scramble) && r.carrier >= 0 && carrier == r.carrier) ++carries, rush_yds += p.yards;
                 if (r.tackler >= 0 && (p.tackler == r.tackler || p.assist == r.tackler)) ++tackles;
             }
-            if (l.rule == "res.today.rec.cross" || (l.rule == "res.today.catches" && has(" yards on the day"))) {
-                CHECK_MESSAGE(has(number_words(rec_yds) + " yards"), l.text << " (" << rec_yds << ")");
+            if (l.rule == "res.today.rec.cross" || (l.rule == "res.today.catches" && has(" on the day"))) {
+                CHECK_MESSAGE(has(number_words(rec_yds) + (rec_yds == 1 ? " yard" : " yards")), l.text << " (" << rec_yds << ")");
                 ++checked["rec_yds"];
             } else if (l.rule == "res.today.catches") {
                 CHECK_MESSAGE(has(ordinal_words(catches) + " catch"), l.text << " (" << catches << ")");
@@ -655,4 +659,91 @@ TEST_CASE("game logs: season highs once each, back from an injury")
     MESSAGE("season highs " << highs << ", back from injury " << backs);
     CHECK(highs > 0);
     CHECK(backs > 0);
+}
+
+TEST_CASE("Tier 3: the referee on every flag, plays a flag took away, timeouts on air, the kneel, reads before the snap")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    using fsim::PlayKind;
+    std::map<std::string, int> seen;
+    for (std::uint64_t seed = 51; seed <= 60; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        const auto& lines = b.booth->lines();
+        std::map<int, std::vector<const Line*>> by_snap;
+        for (const Line& l : lines)
+            if (l.snap >= 0) by_snap[l.snap].push_back(&l);
+        int prev_half = -1;
+        std::array<int, 2> prev_to{-1, -1};
+        for (std::size_t i = 0; i < plays.size(); ++i) {
+            const fsim::PlayRecord& r = plays[i];
+            const auto& ls = by_snap[int(i)];
+            auto said = [&](const std::string& prefix) {
+                for (const Line* l : ls)
+                    if (l->rule.rfind(prefix, 0) == 0) return l;
+                return static_cast<const Line*>(nullptr);
+            };
+            // a timeout taken since the last snap (a team's count dropped within the half) is called on air
+            const int half = r.quarter <= 2 ? 1 : r.quarter <= 4 ? 2 : r.quarter;
+            std::array<int, 2> to{};
+            to[r.offense] = r.timeouts_off;
+            to[1 - r.offense] = r.timeouts_def;
+            if (half == prev_half)
+                for (int t : {0, 1})
+                    if (to[std::size_t(t)] < prev_to[std::size_t(t)]) {
+                        bool called = false;
+                        for (const Line* l : ls) called = called || l->slot == "timeout";
+                        CHECK_MESSAGE(called, "a timeout before snap " << i << " went unsaid");
+                        ++seen["timeout"];
+                    }
+            prev_half = half;
+            prev_to = to;
+            const bool scrim = r.kind == PlayKind::Pass || r.kind == PlayKind::Run || r.kind == PlayKind::Scramble || r.kind == PlayKind::Sack;
+            if (r.foul && (scrim || r.kind == PlayKind::NoPlay)) {
+                // every flag gets the referee, after the play-by-play saw it
+                const Line* ref = said("ref.");
+                CHECK_MESSAGE(ref != nullptr, "flag at snap " << i << " with no referee");
+                if (ref) {
+                    CHECK(ref->speaker == Speaker::Referee);
+                    if (r.foul_accepted && r.foul_team >= 0) CHECK(ref->text.find("declined") == std::string::npos);
+                    if (!r.foul_accepted && r.foul_team >= 0) CHECK(ref->text.find("declined") != std::string::npos);
+                    ++seen["referee"];
+                }
+            }
+            if (scrim && r.foul && r.foul_accepted) {
+                // a play the flag took away: no result line from the play, no ordinary analyst take on it
+                for (const Line* l : ls) {
+                    CHECK_MESSAGE(l->rule.rfind("res.", 0) != 0, l->text);
+                    if (l->speaker == Speaker::Analyst && l->at > 0)
+                        CHECK_MESSAGE((l->rule.rfind("verdict.", 0) == 0 || l->rule.rfind("flag.", 0) == 0), l->rule << ": " << l->text);
+                }
+                if (said("verdict.")) ++seen["verdict"];
+                if (said("flagres.")) ++seen["flag_result"];
+            }
+            // a read is said before the snap, and only when it's not fourth down
+            if (const Line* rd = said("read.")) {
+                CHECK(rd->at < 0.3);
+                CHECK(r.down != 4);
+                ++seen["read"];
+            }
+            if (const Line* d = said("dec.")) {
+                CHECK(r.down == 4);
+                CHECK(d->at < 0.3);
+                ++seen["decision"];
+            }
+            if (r.kind == PlayKind::Kneel && said("kneel.final")) {
+                const Line* k = said("kneel.final");
+                const int winner = b.game->state().score[0] > b.game->state().score[1] ? 0 : 1;
+                CHECK_MESSAGE(k->text.find(winner == 0 ? "Freedom" : "Founders") != std::string::npos, k->text);
+                ++seen["kneel_final"];
+            }
+        }
+    }
+    for (const auto& [k, n] : seen) MESSAGE(k << ": " << n);
+    CHECK(seen["referee"] > 50);
+    CHECK(seen["verdict"] > 5);
+    CHECK(seen["flag_result"] > 10);
+    CHECK(seen["timeout"] > 0);
+    CHECK(seen["read"] > 0);
 }

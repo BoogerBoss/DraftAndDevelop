@@ -83,6 +83,13 @@ struct BoothInfo {
     std::function<std::vector<Story>()> elsewhere;
 };
 
+// Who said a line, as the ticker labels it ("Quinn", "Harmon", "Referee").
+inline const std::string& speaker_name(const BoothInfo& info, Speaker s)
+{
+    static const std::string ref = "Referee";
+    return s == Speaker::PlayByPlay ? info.pbp_name : s == Speaker::Analyst ? info.analyst_name : ref;
+}
+
 // Made-up names for games with no roster behind them (tuning, the 3D game before management feeds it): each
 // (team, person) its own surname. Fills info.full_name / last_name.
 void placeholder_names(BoothInfo& info);
@@ -164,6 +171,7 @@ private:
         int third_att = 0, third_conv = 0, red_trips = 0, red_td = 0, red_fg = 0, giveaways = 0, pts_off_to = 0, flags = 0;
         int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0, sacks = 0; // sacks: made by its defence
         int fg50_att = 0, fg50_made = 0, fg_long = 0;                         // today's kicks, added to his season
+        std::array<int, 8> fouls{}; // flags thrown on it today by foul (fsim::Foul), accepted or declined
         double top = 0; // seconds
     };
     struct Angle {
@@ -257,6 +265,18 @@ private:
     std::map<std::string, std::pair<int, int>> tok_person_;
     std::set<std::pair<int, int>> mentioned_;
     void open_context(Facts& f);
+    // Tier 3 (reviews 2026-12-01): the referee and the verdict on a flag; timeouts called on air; the analyst on the
+    // big decisions (fourth down, a punt or a kick in going-for-it country) and before the snap on what the defense
+    // shows; callbacks to the pre-game threads (the analyst's first word, the key to the game, a note on giveaways).
+    void flag_facts(Facts& f, const fsim::PlayRecord& rec, const After& after);
+    void timeouts_before(const fsim::PlayRecord& rec);
+    void before_the_snap();
+    std::array<int, 2> to_seen_{-1, -1}, to_used_{};
+    int to_half_ = -1;
+    std::string open_take_;                       // the analyst's first word: qbs, streaks, gap, shootout, defences ...
+    int careless_team_ = -1, dog_team_ = -1, cold_team_ = -1;
+    std::array<bool, 2> giveaway_told_{};          // a note told this team's giveaways
+    int last_kind_ = -1;                           // the last record's PlayKind
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::vector<Said> spotted_;
