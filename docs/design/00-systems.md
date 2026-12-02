@@ -681,7 +681,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   can poach from any practice squad. **Stashing** through the cut-down risks a waiver claim and, if he clears, another
   team's practice-squad offer; the cut-down screen shows both chances and who might take him. **Waiver claims** by
   value over the weakest at the position after the contract's cost and need; teams that know him better (#36) claim
-  better; **blocking claims** against a rival are rare (cheap player, competitive GM). Your staff estimate others'
+  better; **blocking claims** against a rival are rare (cheap player, competitive GM), and the blocker **guesses** the rival's
+  want from its visible needs and its own scouting, never reads it (Rob 2026-12-02), so some blocks are wasted. Your staff estimate others'
   interest; you never see it directly.
 - **Plan mode (#54, approved 2026-11-22; proposals/54-scenarios.md):** a switch in the top bar on every screen; while
   on, every move (cut, sign, trade, claim, draft, extend, rework, restructure, tag, let walk) is **pencilled** through

@@ -63,9 +63,8 @@ Agreed so far; these override the sections below where they differ.
   **Checked against the pro rule 2026-12-01** (the league's contract-language page and the CBA text): the first
   renegotiation of a veteran contract any time, a later raise only 12 months after the most recent renegotiation;
   terms from a prior league year can't be renegotiated; after the last regular-season game the current season's
-  terms can't be. **Mismatch to check:** the build blocks every change after week 10 (figures.json
-  `inSeasonChangeDeadlineWeek`, whose note says such changes should only count from next year), which is stricter
-  than the pro rule.
+  terms can't be. **Rob 2026-12-01: match the pros:** extensions, reworks and restructures are allowed in season up
+  to the last regular-season game (the build's week-10 block, figures.json `inSeasonChangeDeadlineWeek`, goes).
 - **Pay cuts and taking less (Rob 2026-12-01):** a pay cut is a **Rework** (no new years, nothing added; no
   separate option and no forced extra year). An **Extension** can also pay less than his current deal. In both, **he
   won't take less than what he expects to keep from his current deal**: his guaranteed money plus his unguaranteed
