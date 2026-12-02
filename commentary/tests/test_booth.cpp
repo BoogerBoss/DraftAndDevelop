@@ -221,8 +221,8 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
     // The teams' seasons: the home side's streak, the visitors' slide; the last game.
     bool home_streak = false, away_slide = false;
     for (const Line* l : stories) {
-        home_streak = home_streak || l->rule == "story.season.won_streak";
-        away_slide = away_slide || l->rule == "story.season.lost_streak";
+        home_streak = home_streak || l->rule.rfind("story.season.won_streak", 0) == 0; // (after the open's records: .after_preview)
+        away_slide = away_slide || l->rule.rfind("story.season.lost_streak", 0) == 0;
     }
     CHECK(home_streak);
     CHECK(away_slide);
@@ -302,7 +302,7 @@ TEST_CASE("injuries and roster firsts: who's out before kickoff, the backup's st
             CHECK_MESSAGE(n == 1, rule);
             firsts += n;
         }
-    CHECK(firsts >= 3);
+    CHECK(firsts >= 2); // (the draft pick's angle is a 70% chance)
 }
 
 // #110 groups 3-5: the league's ranks, the coach, the place and the trip, the analyst's key (told and checked), the

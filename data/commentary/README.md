@@ -35,6 +35,14 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 **Topic `angle:<name>`** marks a line as using an angle; it is then spent for this snap.
 
 ## Writing rules (Rob 2026-11-29)
+- **Sound like people** (Rob 2026-12-02: the open was "inhuman"). Full, warm sentences that carry their meaning
+  ("so you know the Founders have had this date circled"), each one making sense on its own. Teams take "the": "the
+  Freedom are", "If I'm the Founders" - except where crews drop it: "Touchdown Freedom", "First down Freedom",
+  "Timeout, Founders", "Freedom ball", a score call, or as an adjective ("a Freedom lineman"). The line checker's `the`
+  check holds it.
+- **The open is one segment, in order**: the welcome, the place, the headline (the records and what they mean:
+  unbeaten first), the history between them, who's missing and what it changes, then `OpenHandoff` (the play-by-play
+  hands to the analyst by first name, `{analyst_first}`) and his key to the game with a reason.
 - **Play-by-play**: clipped present tense, name first, result-led ("Okafor, up the middle, about three."). Live
   calls in beats with "...". **Analyst**: full sentences with a cause.
 - **The spot is a fact** (Rob 2026-12-01: "spot as fact"; it was "spotted, not measured"). `{gain}` is the whole

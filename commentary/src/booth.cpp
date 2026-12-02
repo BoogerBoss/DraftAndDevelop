@@ -461,6 +461,8 @@ void Booth::declare(RuleSet& rules)
         rules.declare(with_angle_teams({e, kKickFacts, kKickTokens, kKickNeeds}));
     for (const char* e : {"GameOpen", "QuarterEnd", "Halftime", "TwoMinute", "GameEnd", "SegmentFollow"})
         rules.declare({e, kSegmentFacts, kSegmentTokens, kSegmentNeeds});
+    // The play-by-play hands the open to the analyst before his key to the game (Rob 2026-12-02: the open "inhuman").
+    rules.declare({"OpenHandoff", {"quarter", "playoff", "key_kind"}, {"analyst_first", "pbp", "home", "away"}, {}});
     for (const char* e : {"Note", "NoteFollow"}) rules.declare({e, kNoteFacts, kNoteTokens, {}});
     rules.declare(with_angle_teams({"ClockNote", kSnapFacts, kSnapTokens, kSnapNeeds}));
     rules.declare(with_angle_teams({"KickSetup", kKickFacts, kKickTokens, kKickNeeds}));
@@ -825,7 +827,7 @@ void Booth::add_angles(Facts& f) const
 void Booth::open()
 {
     index_ = -1;
-    cursor_ = -60;
+    cursor_ = -90;
     gap_ = 60;
     tok_.clear();
     tok_person_.clear();
@@ -843,16 +845,16 @@ void Booth::open()
     f["quarter"] = 1;
     f["tied_now"] = 1;
     open_context(f);
-    say("GameOpen", "segment", f, -60, 1, info_.quarter_seconds);
-    // The place and the visitors' trip (#110 group 5), then the analyst's key to the game.
+    say("GameOpen", "segment", f, -90, 1, info_.quarter_seconds);
+    // A broadcast's order (Rob 2026-12-02: the open read as a list): the welcome, the place, the headline (the two
+    // records and what they mean), the history between them, who's missing, then the hand-off to the analyst for his
+    // key to the game.
     if (!info_.place.facts.empty()) {
         story(kPlace, 0, nullptr, cursor_, 1, info_.quarter_seconds);
         story(kTravel, 1, nullptr, cursor_, 1, info_.quarter_seconds);
     }
-    // The matchup before kickoff (a rivalry, a division game, the last meeting).
-    // With nothing between them, the two teams' records.
-    if (!info_.matchup.facts.empty() && !story(kMatchup, 0, nullptr, cursor_, 1, info_.quarter_seconds) && has_season(0))
-        story(kPreview, 0, nullptr, cursor_, 1, info_.quarter_seconds);
+    if (has_season(0)) story(kPreview, 0, nullptr, cursor_, 1, info_.quarter_seconds);
+    if (!info_.matchup.facts.empty()) story(kMatchup, 0, nullptr, cursor_, 1, info_.quarter_seconds);
     // Who's missing today (the injury report): each team's most notable absence.
     for (int t : {0, 1})
         if (!info_.missing[std::size_t(t)].empty()) {
@@ -860,7 +862,21 @@ void Booth::open()
             story(kMissing, t, nullptr, cursor_, 1, info_.quarter_seconds);
         }
     choose_key();
-    if (key_kind_ > 0 && !story(kKey, key_team_, nullptr, cursor_, 1, info_.quarter_seconds)) key_kind_ = 0;
+    if (key_kind_ > 0) {
+        tok_.clear();
+        tok_person_.clear();
+        const std::string& full = info_.analyst_full.empty() ? info_.analyst_name : info_.analyst_full;
+        tok_["analyst_first"] = full.substr(0, full.find(' '));
+        tok_["pbp"] = info_.pbp_name;
+        tok_["home"] = info_.team[0];
+        tok_["away"] = info_.team[1];
+        Facts h;
+        h["quarter"] = 1;
+        h["playoff"] = info_.playoff;
+        h["key_kind"] = key_kind_;
+        say("OpenHandoff", "segment", h, cursor_, 1, info_.quarter_seconds);
+        if (!story(kKey, key_team_, nullptr, cursor_, 1, info_.quarter_seconds)) key_kind_ = 0;
+    }
     // what the analyst's first word was about, for the callbacks (P22)
     for (const Line& l : lines_)
         if (l.rule.rfind("seg.open.analyst.", 0) == 0) open_take_ = l.rule.substr(17);

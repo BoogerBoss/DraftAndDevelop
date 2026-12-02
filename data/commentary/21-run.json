@@ -134,7 +134,7 @@
      "{carrier} punches it in! Touchdown {off}!",
      "Touchdown, {carrier}!",
      "{carrier} into the end zone! Touchdown!",
-     "{carrier}... touchdown, {off}!",
+     "{carrier}... touchdown, the {off}!",
      "{carrier} finds the end zone! Touchdown!",
      "Handoff... {carrier}... he scores!",
      "{carrier} runs it in! Touchdown!",
@@ -179,8 +179,8 @@
      "{carrier} gets {hedge}, and they hold him up short."]},
   {"id": "call.run.fumble", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"kind_run": 1, "has_carrier": 1, "fumble_lost": 1}, "priority": 6,
    "lines": [
-     "{carrier}... fumble! Ball's loose! {def} have it!",
-     "It's out! {carrier} coughs it up, and {def} recover!"]},
+     "{carrier}... fumble! Ball's loose! The {def} have it!",
+     "It's out! {carrier} coughs it up, and the {def} recover!"]},
   {"id": "call.run.sneak", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"kind_run": 1, "sneak": 1}, "priority": 6,
    "lines": [
      "{qb} keeps it, sneaks ahead. {gain_said}.",
@@ -258,8 +258,8 @@
      "{sacker} untouched... sack!"]},
   {"id": "call.sack.fumble", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"sacked": 1, "fumble_lost": 1}, "priority": 6,
    "lines": [
-     "{sacker} hits him... the ball's out! {def} recover!",
-     "Strip sack! {sacker}! And {def} have the ball!"]},
+     "{sacker} hits him... the ball's out! The {def} recover!",
+     "Strip sack! {sacker}! And the {def} have the ball!"]},
   {"id": "call.sack.late", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"sacked": 1, "late_close": 1},
    "lines": [
      "{qb} drops back... {sacker}! Sacked! Huge play!",
@@ -268,10 +268,10 @@
      "{sacker} gets to {qb}! Sacked, and what a moment for it!"]},
   {"id": "call.safety", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"safety": 1}, "priority": 7,
    "lines": [
-     "Down in the end zone! That's a safety, two points for {def}!",
-     "{qb}'s caught in the end zone... safety! Two points for {def}!",
-     "Tackled in the end zone! Safety, and {def} get two.",
-     "Brought down behind the goal line! Safety, {def}!"]},
+     "Down in the end zone! That's a safety, two points for the {def}!",
+     "{qb}'s caught in the end zone... safety! Two points for the {def}!",
+     "Tackled in the end zone! Safety, and the {def} get two.",
+     "Brought down behind the goal line! Safety, the {def}!"]},
   {"id": "call.run.sneak.td", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"kind_run": 1, "sneak": 1, "td": 1}, "priority": 8,
    "lines": [
      "{qb} sneaks it in! Touchdown!",
