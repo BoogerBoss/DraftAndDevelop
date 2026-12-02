@@ -1710,8 +1710,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras)
      (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
      spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
-124. **Season in review** (Rob 2026-12-01, from #123): a yearly review article at season end, by a reporter (#55), in
-     the news and kept in the almanac per season. Rob's sections: stand-out players, coaches, teams and schemes; the
+124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md): a **Year in review page with tabs** at season end
+     (Rob 2026-12-02: not an article; **your team is the first tab, with a team picker for any other team**; eight tabs of
+     cards picked by data rules, blurbs bylined by #55's national voices), linked from the news and kept in the almanac per season. Rob's sections: stand-out players, coaches, teams and schemes; the
      highest-scoring game; records set; the game of the year (biggest win-probability swings); biggest upsets;
      breakouts and disappointments; the rookie class; best and worst moves (#72 grades); the best hire at each major
      staff position (head coach, coordinators, GM); milestones; farewells (retirements and the Hall of Fame class,
