@@ -445,7 +445,14 @@ flag gave a first down); snap only: `wiped_td`, `wiped_pick` (the flag took a to
 `wiped_gain` (an offensive flag took 15+ yards away), `wiped_stop` (a defensive flag undid a stop). Referee tokens:
 `{ref_head}` ("Holding, offense" / "Defensive holding"), `{ref_call}` ("Ten-yard penalty. Repeat second down." / "Spot
 of the foul. Automatic first down." / "The penalty is declined. Third down." / "Replay second down."), `{ref_foul}`,
-`{ref_foul_lower}`, `{ref_side}`, `{ref_side_cap}`.
+`{ref_foul_lower}`, `{ref_side}`, `{ref_side_cap}`. The man flagged, when the sim knows him: `has_fouler` / `{fouler}`,
+`has_fouler_pos` / `{fouler_pos}` ("left tackle"), `fouler_nth` / `{fouler_nth}` (his flags today, this one included:
+"third").
+
+`Tally` (play-by-play, slot `tally`; snap facts and tokens): on a snap the analyst let go by (no analyst, angle or
+interview line, and the result didn't already give a running total), a man's running line or the score or the
+drive so far, in the dead time (`today_*`, `qb_today_*`, `tackler_today_tackles`, `drive_count`, `drive_gained`,
+`tied_now`). Keep each rule's `max_per_game` low: these are the lines that repeat.
 
 `Timeout` / `TimeoutFollow`: a timeout taken since the last snap (a team's count dropped within the half), said before
 the next snap. Facts `caller_off` (the team about to snap called it), `caller_margin`, `caller_left`, `kick_next` (a
@@ -465,11 +472,12 @@ The game's injuries come with each record (`After::injuries`, from `injuries_of(
 gets no injury talk). `Injury` (play-by-play, slot `injury`): the man down on his snap, after the play's lines (then
 `InjuryFollow`, the analyst). `InjuryUpdate`: before a later snap, the news (back in, ruled out, hurt again; then
 `InjuryUpdateFollow`, what it means). Facts: `inj_group` (1 QB, 2 RB, 3 WR, 4 TE, 5 OL, 6 DL, 7 LB, 8 DB, 9 other),
-`inj_qb`, `inj_severity` (0 minor, 1 moderate, 2 serious, 3 concussion), `inj_head`, `inj_contact`, `inj_status` (0
+`inj_qb`, `inj_severity` (0 minor, 1 moderate, 2 serious, 3 concussion), `inj_head`, `inj_contact`, `inj_on_ball` (he
+had the ball, was thrown to, or made the stop; 0: hurt away from it, in a block or the traffic), `inj_status` (0
 being looked at, 1 back in, 2 out, 3 out after aggravating it), `inj_home`, `inj_off` (his team has the ball),
 `inj_margin`, `inj_backup_qb` (the starting quarterback: `{backup_qb}` is the man coming in), `inj_team_qb_other` (not
 the quarterback: `{inj_team_qb}` is his team's), his background `hurt_*` (`hurt_pro_bowls` ...). Tokens
-`{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee").
+`{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee"), `{inj_area_that}` ("those ribs"), `{inj_area_injury}` ("an ankle injury").
 
 ## The week's interviews (P20; 2026-12-02)
 

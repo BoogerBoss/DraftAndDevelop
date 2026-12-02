@@ -32,6 +32,8 @@ const char* slot_name(const std::string& s)
     if (s == "referee") return "referee";
     if (s == "timeout") return "timeout";
     if (s == "injury") return "injury ";
+    if (s == "tally") return "tally  ";
+    if (s == "interview") return "intervw";
     return "segment";
 }
 

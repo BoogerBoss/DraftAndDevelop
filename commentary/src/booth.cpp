@@ -79,7 +79,7 @@ const std::vector<std::string> kSnapFacts = {
     // takes the lead; cb_key: the key to the game happening (its kind); cb_giveaways: a team the booth noted for its
     // giveaways gives it away again)
     "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "wiped_td", "wiped_pick", "wiped_gain", "wiped_stop",
-    "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "personnel", "heavy", "shown_shell", "cb_careless", "cb_turnover", "cb_upset", "cb_key",
+    "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "personnel", "heavy", "shown_shell", "cb_careless", "cb_turnover", "cb_upset", "cb_key",
     "cb_giveaways", "cb_careful"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
@@ -99,7 +99,7 @@ const std::vector<std::string> kSnapTokens = {
     // Tier 3: the referee's call (ref_foul "Holding", ref_side "offense", ref_call "Ten-yard penalty. Repeat second
     // down."), the count (foul_nth "third", flag_nth), the spot after the play, the offense's rushing today, the box
     "ref_foul", "ref_foul_lower", "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "spot_next",
-    "off_rush_words", "box_words", "fouler", "fouler_pos"};
+    "off_rush_words", "box_words", "fouler", "fouler_pos", "fouler_nth"};
 const std::vector<TokenNeed> kSnapNeeds = {
     {"run_side", "run_crossed", 1, 1}, {"run_gap", "run_crossed", 1, 1}, {"run_scheme", "run_scheme", 1, 6},
     {"foul_yards", "foul_yards", 1, kAny}, {"leader_before", "tied_before", 0, 0}, {"trailer_before", "tied_before", 0, 0},
@@ -122,7 +122,7 @@ const std::vector<TokenNeed> kSnapNeeds = {
     {"ties_place", "ties_kind", 1, 3}, {"ref_foul", "foul", 1, kAny}, {"ref_foul_lower", "foul", 1, kAny},
     {"ref_side", "foul", 1, kAny}, {"ref_side_cap", "foul", 1, kAny}, {"ref_call", "foul", 1, kAny}, {"ref_head", "foul", 1, kAny},
     {"foul_nth", "foul_repeat", 1, kAny}, {"flag_nth", "flag_count_team", 1, kAny}, {"off_rush_words", "off_rush_today", 1, kAny},
-    {"box_words", "box", 1, kAny}, {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}};
+    {"box_words", "box", 1, kAny}, {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}};
 
 const std::vector<std::string> kKickFacts = {
     "quarter", "clock", "margin", "wp", "two_minute", "late_close", "blowout", "early", "playoff", "overtime", "kick_result",
@@ -134,13 +134,13 @@ const std::vector<std::string> kKickFacts = {
     "foul_yards", "foul_first_down", "tied_before", "roll", "roll2",
     // Tier 3: the down before a kick (a punt or a kick in going-for-it country), the flag's count, the kneel
     "down", "distance", "yardline", "to_goal", "fg_range_now", "timeouts_off", "timeouts_def", "ends_game", "kneel_first",
-    "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos"};
+    "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth"};
 const std::vector<std::string> kKickTokens = {
     "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
     "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time", "kicker_game",
     "kicker_season_fg", "kicker_season_long", "kicker_fifty", "foul_yards", "margin_words", "score_before", "leader_before",
     "trailer_before", "qb", "timeouts_def_words", "timeouts_off_words", "clock", "spot", "down_distance", "ref_foul", "ref_foul_lower",
-    "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "off_rush_words", "fouler", "fouler_pos"};
+    "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "off_rush_words", "fouler", "fouler_pos", "fouler_nth"};
 const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {"ret", "returned", 1, 1},
                                            {"leader", "tied_now", 0, 0},       {"trailer", "tied_now", 0, 0},
                                            {"foul_words", "foul", 1, kAny},      {"flagged", "foul", 1, kAny},
@@ -156,7 +156,7 @@ const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {
                                            {"ref_side", "foul", 1, kAny}, {"ref_side_cap", "foul", 1, kAny},
                                            {"ref_call", "foul", 1, kAny}, {"ref_head", "foul", 1, kAny}, {"foul_nth", "foul_repeat", 1, kAny},
                                            {"flag_nth", "flag_count_team", 1, kAny}, {"off_rush_words", "off_rush_today", 1, kAny},
-                                           {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}};
+                                           {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}};
 
 const std::vector<std::string> kSegmentFacts = {"quarter", "tied_now", "margin_abs", "playoff", "overtime", "has_pass_leader",
                                                 "has_rush_leader", "has_rec_leader", "late_close", "blowout", "points_total",
@@ -452,7 +452,7 @@ void Booth::declare(RuleSet& rules)
     // Referee: his announcement; Verdict: the analyst on the flag; FlagResult: the down after a flag took the play
     // away; Decision: the analyst before a fourth-down try; Read: the analyst before the snap on the defense's look.
     for (const char* e : {"PreSnap", "PlayCall", "Result", "Analyst", "Angle", "Flag", "Follow", "Referee", "Verdict", "FlagResult",
-                          "Decision", "Read"})
+                          "Decision", "Read", "Tally"})
         rules.declare(with_angle_teams({e, kSnapFacts, kSnapTokens, kSnapNeeds}));
     // PenaltyRef / PenaltyVerdict: the same for a flag before the snap; KickDecision: the analyst on a punt or a kick
     // in going-for-it country.
@@ -467,11 +467,11 @@ void Booth::declare(RuleSet& rules)
     rules.declare({"SegmentStats", kSegmentFacts, kSegmentTokens, kSegmentNeeds});
     // In-game injuries (P21): Injury (down on the play), InjuryUpdate (back, out, hurt again); their follow-ups.
     {
-        std::vector<std::string> facts = {"inj_group", "inj_qb", "inj_severity", "inj_head", "inj_contact", "inj_status", "inj_home",
+        std::vector<std::string> facts = {"inj_group", "inj_qb", "inj_severity", "inj_head", "inj_contact", "inj_on_ball", "inj_status", "inj_home",
                                           "inj_off", "inj_margin", "quarter", "inj_backup_qb", "inj_team_qb_other", "hurt_known"};
         for (const std::string& b : kBgFacts) facts.push_back("hurt_" + b);
         for (const char* e : {"Injury", "InjuryFollow", "InjuryUpdate", "InjuryUpdateFollow"})
-            rules.declare({e, facts, {"inj_player", "inj_team", "inj_other", "inj_pos", "inj_area", "backup_qb", "inj_team_qb", "pbp", "analyst"},
+            rules.declare({e, facts, {"inj_player", "inj_team", "inj_other", "inj_pos", "inj_area", "inj_area_that", "inj_area_injury", "backup_qb", "inj_team_qb", "pbp", "analyst"},
                            {{"backup_qb", "inj_backup_qb", 1, 1}, {"inj_team_qb", "inj_team_qb_other", 1, 1}}});
     }
     // The week's interviews (P20): a player on his first touch (his background, iv_*), the head coach at his team's
@@ -750,6 +750,9 @@ void Booth::flag_facts(Facts& f, const PlayRecord& rec, const After& after)
         const int by = rec.foul_by;
         f["has_fouler"] = 1;
         tok_person_["fouler"] = {ft, by};
+        const int nth = ++fouls_by_[{ft, by}]; // (review 2026-12-02: one man's four false starts unremarked)
+        f["fouler_nth"] = nth;
+        tok_["fouler_nth"] = ordinal_words(nth);
         static const char* const line_pos[] = {"left tackle", "left guard", "center", "right guard", "right tackle"};
         std::string pos;
         if (by >= fsim::kPersonLine && by < fsim::kPersonRush) pos = line_pos[by - fsim::kPersonLine];
@@ -1196,6 +1199,9 @@ void Booth::injury_facts(Facts& f, const InjuryNote& n, const PlayRecord& rec)
     f["inj_status"] = n.status;
     f["inj_home"] = n.team == 0;
     f["inj_off"] = n.team == int(rec.offense);
+    // he had the ball, was thrown to, or made the stop (else he was hurt away from it: a block, the traffic)
+    f["inj_on_ball"] = n.team == int(rec.offense) ? (n.person == rec.carrier || n.person == rec.target || (n.person == fsim::kPersonQB && rec.kind != PlayKind::Run))
+                                                  : (n.person == rec.tackler || n.person == rec.sacker || n.person == rec.interceptor || n.person == rec.covered_by);
     f["inj_margin"] = score_[std::size_t(n.team)] - score_[std::size_t(1 - n.team)];
     f["quarter"] = rec.quarter;
     f["inj_backup_qb"] = group == 1 && p == fsim::kPersonQB;
@@ -1207,6 +1213,13 @@ void Booth::injury_facts(Facts& f, const InjuryNote& n, const PlayRecord& rec)
     tok_["inj_other"] = info_.team[std::size_t(1 - n.team)];
     tok_["inj_pos"] = pos[group];
     tok_["inj_area"] = n.area >= 0 && n.area < 14 ? areas[n.area] : "leg";
+    {
+        // "that knee" / "those ribs"; "a knee injury" / "an ankle injury" / "a rib injury" (review 2026-12-02)
+        const std::string& a = tok_["inj_area"];
+        tok_["inj_area_that"] = (a == "ribs" ? "those " : "that ") + a;
+        const std::string kind = a == "ribs" ? "rib" : a;
+        tok_["inj_area_injury"] = (std::string("aeiou").find(kind[0]) != std::string::npos ? "an " : "a ") + kind + " injury";
+    }
     tok_["pbp"] = info_.pbp_name;
     tok_["analyst"] = info_.analyst_name;
     role_background(f, "hurt", n.team, p);
@@ -1258,7 +1271,9 @@ void Booth::coach_interview(int team, const PlayRecord& rec, double at)
 // A man hurt on this play: he's down, the trainers come out (said after the play's own lines).
 void Booth::injury_on_play(const PlayRecord& rec, double at)
 {
-    if (rec.kind == PlayKind::NoPlay) return;
+    // (the sim hurts men only on scrimmage snaps: a kick at the same clock isn't it; review 2026-12-02: "that collision"
+    // on a touchback)
+    if (rec.kind != PlayKind::Pass && rec.kind != PlayKind::Run && rec.kind != PlayKind::Scramble && rec.kind != PlayKind::Sack) return;
     injury_told_.resize(injuries_.size(), -1);
     for (std::size_t i = 0; i < injuries_.size(); ++i) {
         const InjuryNote& n = injuries_[i];
@@ -1792,7 +1807,13 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         before_the_snap();
     }
     presnap_said_ = false;
-    say("PlayCall", "live", f, 0.3, rec.quarter, clock);
+    {
+        // The live call says what happened on the field: a flag it hasn't seen yet can't make a run that reached the
+        // marker "short" (review 2026-12-02).
+        Facts live = f;
+        if (rec.foul && rec.foul_accepted && !rec.first_down && f["gain"] >= rec.distance && f["possession_change"] == 0) live["first_down"] = 1;
+        say("PlayCall", "live", live, 0.3, rec.quarter, clock);
+    }
     const bool big = rec.touchdown || rec.turnover || rec.safety;
     // A flag (P9-P12): the play-by-play sees it, the referee announces it, the analyst judges it; a play it took away
     // gets the down it left instead of a result.
@@ -1825,6 +1846,15 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         if (who >= 0) interview(o, who, rec, cursor_);
         else if (rec.sacker >= 0) interview(df, rec.sacker, rec, cursor_);
         else if (rec.interceptor >= 0) interview(df, rec.interceptor, rec, cursor_);
+    }
+    // The tally (quiet 63% over 20 games, target 40-60): a snap the analyst let go by, the play-by-play gives a man's
+    // running line (his carries, his catches, the quarterback's day, a tackler's count), as crews fill the dead time;
+    // not when the result line just did.
+    if (!wiped && cursor_ + 8 <= gap_ - kSpace) {
+        bool spoke = false;
+        for (auto it = lines_.rbegin(); it != lines_.rend() && it->snap == index_; ++it)
+            spoke = spoke || it->slot == "analyst" || it->slot == "angle" || it->slot == "interview" || it->rule.rfind("res.today", 0) == 0;
+        if (!spoke) say("Tally", "tally", f, cursor_ + 0.5, rec.quarter, clock);
     }
     // A roster first the play left no time for waits for his next touch.
     for (const Angle& a : angles_)

@@ -99,21 +99,26 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             CHECK_MESSAGE(l.text.find(want) != std::string::npos, l.text << " (ended at " << end << ")");
         }
         // ...and the next set-up doesn't say that spot again (the down, yes; the yard line, no)
-        std::string spot_words_said;
+        std::string spot_words_said, spot_rule;
+        int spot_snap = -1;
         for (const Line& l : b.booth->lines()) {
             if (l.slot == "result") {
+                spot_rule = l.rule + " snap " + std::to_string(l.snap);
+                spot_snap = l.snap;
                 const std::size_t at = l.text.rfind(" the "); // (the spot is last: "That moves the chains, to the forty.")
                 spot_words_said = (l.rule == "res.next" || l.rule == "res.first.spot" || l.rule == "res.second.short") && at != std::string::npos
                                       ? l.text.substr(at + 5, l.text.find_first_of(".,", at + 5) - at - 5)
                                       : std::string();
-            } else if (l.slot == "set-up" && !spot_words_said.empty()) {
-                // (a yard line, not a distance: "second and ten" is the down)
+            } else if (l.slot == "set-up" && !spot_words_said.empty() && l.snap == spot_snap + 1) {
+                // (a yard line, not a distance: "second and ten" is the down; not a margin: "up six"; the very next
+                // snap only: a flag or a timeout between may say the spot again)
                 bool again = false;
                 for (const char* end : {".", ","})
                     for (std::size_t at = l.text.find(" " + spot_words_said + end); at != std::string::npos;
                          at = l.text.find(" " + spot_words_said + end, at + 1))
-                        again = again || !(at >= 4 && l.text.compare(at - 4, 4, " and") == 0);
-                CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ")");
+                        again = again || !((at >= 4 && l.text.compare(at - 4, 4, " and") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " up") == 0) ||
+                                           (at >= 5 && l.text.compare(at - 5, 5, " down") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " by") == 0));
+                CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ", " << spot_rule << "; " << l.rule << " snap " << l.snap << ")");
                 spot_words_said.clear();
             }
         }
