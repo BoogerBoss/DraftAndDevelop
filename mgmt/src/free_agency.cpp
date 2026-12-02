@@ -332,7 +332,8 @@ double offer_pull(const World& w, const FaOffer& o)
     const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears, o.escalator, o.role}) : 1.0;
     // #40 A8: coaching quality and the depth chart's opportunity by the type of player; a visit's boost
     const double reasons = (pl ? signing_reasons_factor(w, o.team, *pl) : 1.0) * relation_interest(w, o.playerId, o.team); // #5 A6
-    return static_cast<double>(o.apy) * factor * reasons / static_cast<double>(a.apy) * (1.0 + agent_steer(w, o.playerId, o.team) + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
+    return static_cast<double>(o.apy) * factor * reasons / static_cast<double>(a.apy) * (1.0 + agent_steer(w, o.playerId, o.team) + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0) +
+                                                    (pl ? (pl->age >= 28 ? facility_value(w, o.team, "familyPull") : 0.0) + facility_value(w, o.team, "farPull") * preference_importance(*pl, "hometown") / 20.0 : 0.0)); // #78
 }
 
 std::string make_fa_offer(World& w, const std::string& team, const std::string& id, int years, Money apy)

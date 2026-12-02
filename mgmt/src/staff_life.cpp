@@ -216,6 +216,7 @@ bool accepts(World& w, const std::string& team, const Staff& c, const std::strin
         }
     }
     Rng r(w.seed ^ Rng::hash("staff-accept/" + team + "/" + role + "/" + c.id + "/" + std::to_string(w.today)), 73);
+    p += facility_value(w, team, "staffInterest"); // #78: staff offices
     return r.chance(std::clamp(p, 0.0, 1.0));
 }
 

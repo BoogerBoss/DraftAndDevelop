@@ -1,5 +1,6 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/facilities.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/sponsors.h"
@@ -146,12 +147,6 @@ int international_players(const World& w, const std::string& team)
     return n;
 }
 
-int amenities(const World& w, const std::string& team)
-{
-    const auto& fs = w.teams.at(team).facilities;
-    auto it = fs.find("amenities");
-    return it == fs.end() ? 3 : it->second.level;
-}
 
 bool rival_game(const World& w, const std::string& team, const std::string& opp)
 {
@@ -164,7 +159,7 @@ bool rival_game(const World& w, const std::string& team, const std::string& opp)
 int capacity_of(const World& w, const std::string& team)
 {
     const int c = w.L.team(team).stadium.capacity;
-    return c > 0 ? c : 65000;
+    return static_cast<int>(std::lround((c > 0 ? c : 65000) * (1.0 + facility_value(w, team, "capacity")))); // #78: seating capacity
 }
 
 std::string priority_for(const World& w, const std::string& team)
@@ -235,11 +230,12 @@ double fan_target(const World& w, const std::string& team, const std::string& ty
     double t = 50;
     if (type == "hardcore") t = 55 + 30 * (tf.locker.buyIn - 50) / 50 + 10 * (ws - 0.5) + trait_add(w, team, "hardcoreSat");
     else if (type == "core") t = 50 + 70 * (multi_year_share(w, team) - 0.5) - 30 * over;
-    else if (type == "family") t = 60 - 50 * over - 40 * (b.concessionPrice - 1.0) + 3 * (amenities(w, team) - 3) + 0.5 * mk + trait_add(w, team, "familySat");
+    else if (type == "family") t = 60 - 50 * over - 40 * (b.concessionPrice - 1.0) + 0.5 * mk + trait_add(w, team, "familySat");
     else if (type == "fairweather") t = 50 + 120 * (recent_share(w, team, 4) - 0.5);
-    else if (type == "corporate") t = 50 + 6 * (amenities(w, team) - 3) + 4 * (mi - 3) + 40 * (ws - 0.5);
+    else if (type == "corporate") t = 50 + 4 * (mi - 3) + 40 * (ws - 0.5);
     else if (type == "casual") t = 45 + 4 * stars(w, team, false) + mk + 40 * (ws - 0.5) + trait_add(w, team, "casualSat");
     else if (type == "international") t = 45 + 3 * international_players(w, team) + 10 * stars(w, team, true) + 20 * (ws - 0.5);
+    t += facility_value(w, team, "fans", type);  // #78: the stadium parts (seat quality, boxes, restrooms, ...)
     t -= sponsor_sat_down(w, team, type); // #49 B7: a sponsor's grumble (C7, C8)
     return std::clamp(t, 0.0, 100.0);
 }
@@ -250,7 +246,8 @@ double atmosphere_at(const World& w, const std::string& team, double fill)
     const Json& A = B(w).at("atmosphere");
     double loud = 0;
     for (const auto& [k, v] : b.mix) loud += v * A.at("loud").value(k, 1.0);
-    return std::clamp(100.0 * fill * loud * (0.5 + 0.5 * b.confidence / 100.0) - B(w).at("suites").value("quiet", 2.5) * b.suiteShare * 100.0, 0.0, 100.0);
+    return std::clamp(100.0 * fill * loud * (0.5 + 0.5 * b.confidence / 100.0) - B(w).at("suites").value("quiet", 2.5) * b.suiteShare * 100.0 +
+                          facility_value(w, team, "atmosphere"), 0.0, 100.0); // #78: stadium audio
 }
 
 } // namespace
@@ -445,7 +442,7 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     const Json& S = B(w).at("suites");
     const double seats = capacity_of(w, home) * b.suiteShare;
     const double corporate = b.mix.count("corporate") ? b.mix.at("corporate") : 0.08;
-    const double suiteDemand = (corporate / 0.08) * (0.7 + 0.1 * amenities(w, home)) * (1.0 + 0.15 * (w.L.city_of(home).marketIndex - 3)) * trait_mult(w, home, "suites") *
+    const double suiteDemand = (corporate / 0.08) * (1.0 + facility_value(w, home, "suites")) * (1.0 + 0.15 * (w.L.city_of(home).marketIndex - 3)) * trait_mult(w, home, "suites") *
                                marketing_mult(w, home) * std::sqrt(S.at("shareDefault").get<double>() / std::max(0.005, b.suiteShare));
     const double suitesM = seats * std::min(1.0, suiteDemand) * S.at("pricePerSeat").get<double>() * inflation(w) / 1e6;
     const Json& C = B(w).at("concessions");
@@ -533,6 +530,7 @@ void business_season_end(World& w)
         const double growth = trait_mult(w, t.id, "marketing") * marketing_mult(w, t.id);
         m["casual"] *= 1.0 + J.at("marketing").value("casualGrowth", 0.06) * mk * growth + 0.01 * stars(w, t.id, false);
         m["family"] *= 1.0 + J.at("marketing").value("familyGrowth", 0.03) * mk * growth;
+        for (const char* k : kTypes) m[k] *= 1.0 + facility_value(w, t.id, "growth", k); // #78: video board, family zone, store, party deck
         int abroadGames = 0;
         for (const auto& g : w.season.schedule.games) abroadGames += g.neutral && (g.home == t.id || g.away == t.id);
         m["international"] *= 1.0 + Sh.at("internationalPerPlayer").get<double>() * international_players(w, t.id) / 5.0 + Sh.at("internationalAbroadGame").get<double>() * abroadGames;

@@ -276,13 +276,15 @@ TEST_CASE("health: a coach has 0-2 special traits (most have one); facilities ar
         CHECK(c <= 1);
     }
     auto& fac = L.w.teams.at(L.A).facilities;
-    REQUIRE(fac.size() == 5);
-    fac["training"].level = 2;
+    REQUIRE(fac.size() == L.w.facilityData.at("subs").size()); // #78: every sub-facility
+    // the old "training" type is now the practice field; #78 builds one step at a time
+    fac["practice_field"].level = 2;
     const double before = facility_effect(L.w, L.A, "training");
-    REQUIRE(buy_facility_level(L.w, L.A, "training", 5).empty());
-    CHECK_FALSE(buy_facility_level(L.w, L.A, "training", 5).empty()); // already building
-    L.w.today = fac["training"].readyDay;
+    CHECK_FALSE(buy_facility_level(L.w, L.A, "practice_field", 5).empty()); // two steps at once: refused
+    REQUIRE(buy_facility_level(L.w, L.A, "practice_field", 3).empty());
+    CHECK_FALSE(buy_facility_level(L.w, L.A, "practice_field", 3).empty()); // already building
+    L.w.today = fac["practice_field"].readyDay;
     facilities_daily(L.w);
-    CHECK(fac["training"].level == 5);
+    CHECK(fac["practice_field"].level == 3);
     CHECK(facility_effect(L.w, L.A, "training") > before);
 }

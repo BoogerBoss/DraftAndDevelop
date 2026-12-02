@@ -516,8 +516,9 @@ void begin_league_year(World& w, int season)
         coach_personality_season(w); // #27: coaches' personality drift
         // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
+        facilities_year_start(w); // #78: ageing, then upkeep committed first (the letter's Facilities floor covers it)
         business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
-        facilities_new_league_year(w);
+        facilities_new_league_year(w); // #78 F7: the AI's renovations and upgrades
         sponsor_new_league_year(w); // #49 B7: the marketing director's three offers, after the letter and before free agency
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
@@ -865,6 +866,7 @@ void play_game_day(World& w)
             withPlans[*side] += morale_strength(w, *side); // MG27: the starters' morale
             withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
             if (*side == g.home && !g.neutral) withPlans[*side] += atmosphere_edge(w, *side); // MG32: the home crowd
+            if (*side == g.home && !g.neutral) withPlans[*side] += w.facilityData.value("homeRestEdge", 0.3) * facility_value(w, *side, "homeRest"); // #78: the team hotel
         }
         const ScoreLine sc = w.gameEngine ? engineScores.at(engineNext++)
                                           : placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);

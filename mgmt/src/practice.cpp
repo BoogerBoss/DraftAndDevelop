@@ -388,7 +388,7 @@ void nightly(World& w, const std::string& team, bool dayOff)
         if (p.teamId != team) continue;
         PlayerFile& f = w.file(p.id);
         const double rec = prating(w, p, "recovery");
-        const double n = FA.value("nightly", 0.08) * (0.7 + 0.6 * rec / 99.0) * (0.9 + 0.2 * staff / 20.0) * med;
+        const double n = FA.value("nightly", 0.08) * (0.7 + 0.6 * rec / 99.0) * (0.9 + 0.2 * staff / 20.0) * med * (1.0 + facility_value(w, team, "recovery")); // #78
         f.fatigue = std::clamp(f.fatigue * (1.0 - n) - (dayOff ? FA.value("dayOff", 0.3) : 0.0), 0.0, 1.0);
     }
 }
@@ -1381,7 +1381,7 @@ void offseason_programme_end(World& w)
         double adherence = A.value("base", 0.62) + A.value("work_ethic", 0.03) * (tr("work_ethic") - 10) + A.value("professionalism", 0.02) * (tr("professionalism") - 10) +
                            A.value("coachability", 0.015) * (tr("coachability") - 10);
         if (f.accrued >= O.value("vetAccrued", 4) && tr("professionalism") < O.value("skipBelow", 9)) adherence *= O.value("skipFactor", 0.6);
-        adherence = std::clamp(adherence * sponsor_programme_mult(w, p.teamId), 0.0, 1.0); // #49 B7: a slot given to a sponsor
+        adherence = std::clamp(adherence * sponsor_programme_mult(w, p.teamId) * (1.0 + facility_value(w, p.teamId, "programme")), 0.0, 1.0); // #49 B7 slot; #78 private travel
         f.offseasonFocus = focus;
         f.offseasonAdherence = std::round(adherence * 100) / 100.0;
         f.offseasonGain = 0; // the programme's growth runs through the weekly step (progression section 8)

@@ -1,4 +1,5 @@
 #include "footballmgmt/budget.h"
+#include "footballmgmt/facilities.h"
 
 #include <algorithm>
 #include <cmath>
@@ -245,7 +246,7 @@ double area_committed_m(const World& w, const std::string& team, const std::stri
         return (it == cash.end() ? 0.0 : static_cast<double>(it->second) / 1e6) + players_due_m(w, team);
     }
     if (area == "staff") return staff_committed_m(w, team);
-    if (area == "facilities") return facilities_spent_m(w, team);
+    if (area == "facilities") return facilities_committed_m(w, team); // #78: upkeep, project payments so far and still due
     return 0;
 }
 
@@ -276,7 +277,7 @@ std::vector<BudgetYear> budget_outlook(const World& w, const std::string& team, 
             if (x.teamId == team && x.contractEnd >= s + k) st += static_cast<double>(x.salary) / 1e6;
         y.committed["players"] = pl;
         y.committed["staff"] = st;
-        y.committed["facilities"] = 0; // projects arrive with #78 (M4)
+        y.committed["facilities"] = facilities_due_in_m(w, team, s + k); // #78: projects' payments and upkeep
         out.push_back(y);
     }
     return out;
@@ -456,6 +457,14 @@ std::string budget_check_staff(World& w, const std::string& team, double salaryM
     if (salaryM <= area_free_m(w, team, "staff") + 1e-6) return "";
     if (!you_run(w, team) && ai_make_room(w, team, "staff", salaryM, "")) return "";
     return "Staff: " + money(std::max(0.0, area_free_m(w, team, "staff"))) + " free, this needs " + money(salaryM) + ". Move money in, or ask the owner.";
+}
+
+std::string budget_check_facilities(World& w, const std::string& team, double needM)
+{
+    if (!w.teams.count(team) || !w.teams.at(team).business.budget.count("facilities")) return "";
+    if (needM <= area_free_m(w, team, "facilities") + 1e-6) return "";
+    if (!you_run(w, team) && ai_make_room(w, team, "facilities", needM, "")) return "";
+    return "Facilities: " + money(std::max(0.0, area_free_m(w, team, "facilities"))) + " free, this needs " + money(needM) + ". Move money in, or ask the owner.";
 }
 
 void budget_cover_staff(World& w, const std::string& team, const std::string& why)

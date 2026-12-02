@@ -47,11 +47,11 @@
   // business staff; your own salary is its front-office line, #16), clinics, buyouts. Facilities: projects and
   // upkeep (#78). Floors and ceilings in 2027 $M grow with prices; goodwill moves every floor and ceiling too.
   "ownerShare": [0.15, 0.32],
-  "runningCostsM": 45,
+  "runningCostsM": 39,
   "areas": {
     "players":    { "label": "Players", "ceiling": [1.25, 1.45], "pride": 0.08, "profit": -0.05, "start": 1.10, "startPride": 0.05, "startProfit": -0.04 },
     "staff":      { "label": "Staff", "floor": 22, "ceiling": [42, 70], "start": 1.12, "startSpender": 0.08 },
-    "facilities": { "label": "Facilities", "floor": 15, "ceiling": [55, 90], "start": 45, "startProfit": 6 }
+    "facilities": { "label": "Facilities", "floor": 21, "ceiling": [61, 96], "start": 51, "startProfit": 6 }
   },
   // B4 goodwill: his standing at the review moves the total, floors and ceilings (a new GM's first year: neutral).
   "goodwill": { "Very low": -0.05, "Low": -0.025, "Neutral": 0.0, "High": 0.025, "Very high": 0.05 },

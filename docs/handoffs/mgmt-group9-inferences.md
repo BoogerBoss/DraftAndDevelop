@@ -218,3 +218,27 @@ and the director's word, the choice, and its terms.
   others) clear without dumping anyone. It holds for each kind (exclusive, franchise, transition), checked in that
   order.
 - **Your club** is not limited: you may tag past your room and deal with it.
+
+## M4: #78 facilities
+
+- **Parts and groups** are data (`data/facilities/facilities.json` `subs`, `groups`). Each part has a size (small,
+  medium, large, services) that sets its build weeks, cost and upkeep, and a list of effects.
+- **A step's effect:** size x `steps[level-1]` = -0.8, -0.4, 0, 0.7, 1.0 (Good is neutral; the last step the
+  smallest).
+- **Cost:** `cost` 12 x size costScale x ((L+1)^1.6 - L^1.6), in 2027 $M, x prices and the club's cost terms. Build
+  weeks run from the size band's low end (the first step) to its high end (the last). One project per part.
+- **Renovate:** 12 % of the next step's cost (the last step's at the top), 3 weeks; it resets the ageing clock.
+- **Ageing:** a step lost every `ageYears` (5) since the last upgrade or renovation, never below Outdated.
+- **Upkeep:** 1.5 x the size's upkeep x level ($M), committed at the new league year before the owner's letter.
+- **Start:** a new league rolls each part 2-4; stadium parts +1 in a size-5 market, -1 in a size-1 market, half the
+  time. An old save takes each part from the old type in its `from`.
+- **AI:** up to 2 projects a year, renovations first (parts due to age), then the weakest part of the plan's list
+  when this year's share fits Free money, asking the owner at half.
+- **The old five effects** (`facility_effect`: training, medical, film, strength, amenities) still read the same
+  way, from the part each became, so practice, health and free agency didn't change their formulas.
+- **Sponsor C1** ($10M off a $40M+ project) now applies to M4's projects.
+- **Seating capacity** scales the stadium's seats (+6 % at the top step); suites and concessions add to their
+  revenue shares.
+- **Still not built:** the pride owner's Culture lean on finished projects (F6, held over from M3).
+- **Not built:** the screen. Part U reads `facilities_view` in the health export: groups, words, arrows, ranks,
+  projects with their cost and weeks, upkeep.

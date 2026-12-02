@@ -162,8 +162,8 @@ std::string make_coach_promise(World& w, const std::string& team, const std::str
     p.dueSeason = w.year.season + 1;
     if (kind == "facility") {
         int best = 99;
-        for (const auto& [type, f] : w.teams.at(team).facilities)
-            if (f.level < best) { best = f.level; p.param = type; }
+        for (const auto& [type, f] : w.teams.at(team).facilities) // #78: the training parts are a coach's
+            if (f.level < best && w.facilityData.at("subs").contains(type) && w.facilityData.at("subs").at(type).value("group", std::string()) == "training") { best = f.level; p.param = type; }
         p.level = best;
     }
     s->promises.push_back(p);

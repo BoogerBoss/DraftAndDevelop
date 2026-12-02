@@ -96,6 +96,7 @@ double mood_score(const World& w, const std::string& id)
     if (f == w.files.end()) return 0;
     double s = 0;
     for (const auto& r : f->second.mood) s += reason_now(w, r);
+    if (const Player* p = w.player(id); p && !p->teamId.empty()) s += facility_value(w, p->teamId, "morale"); // #78: the player lounge
     return s;
 }
 

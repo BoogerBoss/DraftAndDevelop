@@ -57,6 +57,8 @@ std::string budget_check_contract(World& w, const Contract& c);
 std::string budget_check_cash(World& w, const std::string& team, double needM, const std::string& playerId);
 // A staff hire or raise against Staff (the same, for `salaryM` a year)
 std::string budget_check_staff(World& w, const std::string& team, double salaryM);
+// A facility project's share this league year against Facilities (#78; an AI club moves money in first)
+std::string budget_check_facilities(World& w, const std::string& team, double needM);
 // A seat that must be filled (a firing's replacement, a departure) left Staff short: the club makes room the usual way
 // (an AI club moves money and asks); what's still short the owner covers, so no seat stays empty and no area overspends
 void budget_cover_staff(World& w, const std::string& team, const std::string& why);

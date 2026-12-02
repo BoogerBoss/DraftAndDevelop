@@ -28,10 +28,12 @@ int facility_level(const World& w, const std::string& team, const char* type)
 {
     const auto t = w.teams.find(team);
     if (t == w.teams.end()) return 3;
-    auto it = t->second.facilities.find(type);
-    const int lv = it == t->second.facilities.end() ? 3 : std::clamp(it->second.level, 1, 5);
+    // #78: the old types are parts now (camp runs at the training-camp site)
+    const std::string ty = type;
+    const bool camp = ty == "training" && w.today >= w.year.day_of("camp") && !w.year.weekGames.empty() && w.today < w.year.weekGames.front();
+    const int lv = facility_part_level(w, team, ty == "strength" ? "weight_room" : ty == "film" ? "team_rooms" : camp ? "camp_site" : "practice_field");
     // #49 B7 C10: camp at the sponsor's site - the training facility counts lower during camp
-    if (std::string(type) == "training" && sponsor_camp_away(w, team)) return std::max(1, lv - w.dir.cached("business/sponsors.json").value("campLevels", 2));
+    if (ty == "training" && sponsor_camp_away(w, team)) return std::max(1, lv - w.dir.cached("business/sponsors.json").value("campLevels", 2));
     return lv;
 }
 
@@ -74,13 +76,14 @@ std::array<double, kColumns> development_multipliers(const World& w, const Playe
     const double weight = lerp(0.9, 1.15, (facility_level(w, p.teamId, "strength") - 1) / 4.0);
     const double training = lerp(0.95, 1.08, (facility_level(w, p.teamId, "training") - 1) / 4.0);
     const double film = lerp(0.95, 1.08, (facility_level(w, p.teamId, "film") - 1) / 4.0);
-    const double stab = s.stability[static_cast<std::size_t>(std::clamp(p.yearsWithTeam, 0, 2))];
+    double stab = s.stability[static_cast<std::size_t>(std::clamp(p.yearsWithTeam, 0, 2))];
+    if (p.yearsWithTeam == 0) stab += (1.0 - stab) * std::clamp(facility_value(w, p.teamId, "settle"), -1.0, 1.0); // #78: the team hotel
     double wear = 1.0;
     if (auto it = w.files.find(p.id); it != w.files.end()) wear = wear_mult(w, it->second.wear);
     m[ColSize] = snc * weight * training * wear;
     m[ColSpeed] = snc * (1.0 + (weight - 1.0) / 2.0) * training * wear;
     m[ColTechnical] = training * stab;
-    m[ColMental] = training * stab * film * mentoring_mental_mult(w, p); // #8: his mentor (same room; up to x1.1)
+    m[ColMental] = training * stab * film * mentoring_mental_mult(w, p) * (1.0 + facility_value(w, p.teamId, "growMental")); // #8 mentor; #78 VR room
     return m;
 }
 

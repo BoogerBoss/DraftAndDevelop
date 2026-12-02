@@ -184,3 +184,56 @@ would fix it; I left it for your read of how sponsors should feel.
 | Top 5 negotiated deals (% of cap) | 18.4, 15.4, 15.2, 14.9, 14.2 | 17.6, 17.6, 16.6, 12.1, 11.1 |
 | Talks that ended with the agent walking, a season | 89.4 | 83.0 |
 | Star-floor FAIL (stars dumped) | 4 | 0 |
+
+## M4: #78 facilities
+
+**What it does now**
+- **Four groups, 33 parts.** Stadium (17 parts: seats, boxes, concessions, parking, video board and so on),
+  Training facilities (8: practice field, medical centre, weight room, recovery suite, camp site and so on), Player
+  amenities (4) and Player services (4: team hotel, charter, road hotels, offseason travel). Each part has its own
+  level, shown as a word: Outdated, Basic, Good, Excellent, State of the art. A group shows the word of its parts'
+  average, with an arrow when a part is about to slip.
+- **Each part does one job.** Stadium parts move fans and revenue (seat quality, suites, concessions, family and
+  casual fans). Training parts are the old five facilities split up: the practice field is the old "training",
+  the medical centre the old "medical", and so on, plus new ones (recovery, mental growth, camp quality). Services
+  give rest before games and less road-travel penalty.
+- **Projects go one step at a time.** Each step costs more and takes longer than the last; small parts take
+  weeks, big stadium parts up to a year. The money comes out of the owner's Facilities area (M2) day by day while
+  it's built, and the part works at its old level until it's done.
+- **Parts age.** A part loses a step every 5 years without an upgrade or a renovation. A renovation is cheap (12 %
+  of the next step) and short, and resets the clock.
+- **Upkeep** is paid first at each new league year, so the owner's Facilities floor always covers it. The charter
+  and road hotels moved from the owner's running costs into Facilities ($6M a year).
+- **AI clubs** renovate what's due, then upgrade the weakest part on their list (a contender: medical and weight
+  room; a rebuilder: practice field and VR room; a profit owner: suites and concessions), asking the owner when short.
+- **Old saves** carry over: each part starts at the level of the old facility it came from; stadium parts lean
+  with the market size.
+
+**How it was checked**
+- New tests (`test_facilities78.cpp`, 3 cases): words and effects, one step at a time, building and paying,
+  ageing and renovating, upkeep and ranks. The older health test now upgrades the practice field one step.
+- Full check (with the tag fix): 505 tests pass; 20-season soak, 10-season league and 8-season analytics soak all
+  0 FAIL; no day with a violation.
+
+**The facilities rows**
+
+| Check | 20 seasons | 10 seasons | Target | |
+|---|---|---|---|---|
+| Parts at Outdated / Basic / Good / Excellent / State of the art (%) | 17 / 33 / 34 / 8 / 9 | 24 / 32 / 35 / 7 / 2 | 3-45 each | 10 seasons: State of the art watch |
+| League average level (Good = 3) | 2.60 | 2.29 | 2.6-3.6 | watch |
+| Poor-market clubs with half their parts Good or better | 47 % | 11 % | 30-100 % | 10 seasons: watch |
+| Win share, best 8 facilities minus worst 8 | 1.8 points | 3.2 points | 0-15 | ok |
+| Clubs overspent on Facilities at the new year | 0 | 0 | 0 | ok |
+| Upgrades a club, a season | 1.9 | 1.8 | 0.5-3 | ok |
+| Renovations a club, a season | 4.8 | 4.3 | 1-8 | ok |
+| Parts that lost a step, a club a season | 1.7 | 3.3 | 0.5-6 | ok |
+| Upkeep a club, a season | $23.8M | $19.9M | $20-45M | 10 seasons: just under |
+
+**On watch:** facilities slide down in the first ten years. The starting levels are spread 2-4, so many parts
+start old and age out together, faster (3.3 a club a season) than AI clubs upgrade (1.8). By 20 seasons the
+renovations catch up and the average climbs back to 2.6, but poor markets fall behind early. Fixes would be AI
+clubs renovating more or ageing every 6-7 years instead of 5; I left it for your read of how fast facilities
+should wear.
+
+**Facilities matter but don't decide seasons:** the best 8 clubs win 1.8-3.2 points more of their games than the
+worst 8.

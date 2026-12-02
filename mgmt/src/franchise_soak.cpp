@@ -2083,6 +2083,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     if (py("sponsor:fanHits") > 0)
                         add("sponsor", "A fan hit's cost over its seasons (2027 $M)", py("sponsor:fanCostM") / py("sponsor:fanHits"), 8, 40, 2, 60);
                 }
+                // #78 facilities (group 9 M4)
+                if (py("fac:parts") > 0) {
+                    static const char* kWords[] = {"Outdated", "Basic", "Good", "Excellent", "State of the art"};
+                    for (int lv = 1; lv <= 5; ++lv)
+                        add("facilities", std::string("Parts at ") + kWords[lv - 1] + " (%)", pct(("fac:word:" + std::to_string(lv)).c_str(), "fac:parts"), 3, 45, 0.5, 70);
+                    if (py("fac:meanN") > 0) add("facilities", "League mean level (1-5; Good = 3)", py("fac:mean") / py("fac:meanN"), 2.6, 3.6, 2.0, 4.2);
+                    if (py("fac:poorN") > 0) add("facilities", "Poor-market clubs with half their parts Good or better (%)", pct("fac:poorGood", "fac:poorN"), 30, 100, 10, 100);
+                    if (py("fac:winGapN") > 0) add("facilities", "Win share, best 8 facilities minus worst 8 (points)", 100.0 * py("fac:winGap") / py("fac:winGapN"), 0, 15, -15, 25);
+                    add("facilities", "Clubs overspent on Facilities at the new year (a season)", py("fac:overspent"), 0, 0, -1e18, 2);
+                    add("facilities", "Upgrades a club, a season", py("fac:upgrades") / 32.0, 0.5, 3, 0.1, 5);
+                    add("facilities", "Renovations a club, a season", py("fac:renovations") / 32.0, 1, 8, 0.2, 12);
+                    add("facilities", "Parts that aged a step, a club a season", py("fac:aged") / 32.0, 0.5, 6, -1e18, 10);
+                    add("facilities", "Upkeep a club, a season (2027 $M)", py("fac:upkeepM") / 32.0, 20, 45, 10, 60);
+                }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

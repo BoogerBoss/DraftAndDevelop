@@ -634,7 +634,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         for (const auto& t : w.traitData.at("traits")) traits.push_back({{"id", t.at("id")}, {"label", t.at("label")}});
         j["traitDefs"] = traits;
         OJson ftypes = OJson::object();
-        for (auto it = w.facilityData.at("types").begin(); it != w.facilityData.at("types").end(); ++it) ftypes[it.key()] = {{"label", it.value().at("label")}, {"effect", it.value().at("effect")}};
+        // #78: the sub-facilities (each with its group, label and job)
+        for (auto it = w.facilityData.at("subs").begin(); it != w.facilityData.at("subs").end(); ++it)
+            ftypes[it.key()] = {{"group", it.value().at("group")}, {"label", it.value().at("label")}, {"effect", it.value().value("job", std::string())}};
         j["facilityTypes"] = ftypes;
         OJson teams = OJson::object();
         for (const auto& t : w.L.teams) {
@@ -684,9 +686,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                                    {"contractEnd", s.contractEnd}, {"morale", staff_morale_word(w, s)}, {"moraleWhy", why}, {"career", career},
                                    {"groups", groups}, {"formerPlayer", s.seasonsPlayed > 0}, {"leaving", s.leaving}});
             }
-            OJson fac = OJson::object();
-            for (const auto& [type, f] : tf.facilities)
-                fac[type] = {{"level", f.level}, {"condition", round1(f.condition * 100)}, {"building", f.target}, {"ready", f.readyDay >= 0 ? iso_date(f.readyDay) : ""}, {"spentM", round1(f.spentM)}};
+            const OJson fac = OJson::parse(facilities_view(w, t.id).dump()); // #78: words, arrows, ranks, projects, upkeep
             teams[t.id] = {{"reports", reps}, {"players", players}, {"coaches", coaches}, {"facilities", fac}};
         }
         j["teams"] = teams;

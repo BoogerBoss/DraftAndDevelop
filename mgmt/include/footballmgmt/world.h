@@ -417,13 +417,17 @@ struct InjuryReportWeek {
     int season = 0, week = 0;
     std::vector<InjuryReportLine> lines;
 };
-// MG26: a facility (Topic 4 C).
+// MG26: a facility (Topic 4 C); #78 (group 9 M4): one part of a group (facilities.h), keyed by its part id.
 struct Facility {
     int level = 3;
-    double condition = 1.0; // falls without upkeep; at 0 the level drops
-    int target = 0;         // a level being built (0 = none)
+    double condition = 1.0; // before #78 (condition decline); unused since ageing replaced it
+    int target = 0;         // the level an upgrade builds (0 = none)
     int readyDay = -1;
-    double spentM = 0;      // this league year
+    double spentM = 0;      // this league year: upkeep + project payments so far
+    int clockDay = 0;       // #78 F5: the ageing clock (the last upgrade or renovation)
+    std::string project;    // "" | upgrade | renovate
+    int startDay = -1;
+    double costM = 0, paidM = 0; // the project's price and what's paid of it
 };
 
 // MG23: a retirement, for the soak's career and retirement-age figures.
