@@ -137,7 +137,7 @@ last section.**_
     disciplined), body measurables (speed, height, weight) and background (#68: college scheme), capped ±5, + his own
     bell-curve roll (two in three within ±3). **Never from his ratings or best role.** About 1 in 4 players ends up
     clearly against type somewhere, by chance.
-  - **Drift** each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
+  - **Drift** each off-season, capped ±1 a tendency (under review: backlog #137): experience (toward disciplined), body (speed falling → scramble
     and bounce down; weight → contact), coaching toward his schemes' styles (his coachability × his buy-in × the staff's **Influence**, blended head coach 40 % ·
     coordinator 40 % · position coach 20 %; Rob 2026-11-23: buying in to playing the way the coaches want), habit from the season's
     game-plan dials, a small pull toward his current personality's lean (about 10 % of the gap), injuries (one step,
@@ -183,7 +183,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   a boost, just more opportunity (no games). Ratings are stored as decimals.
 - **Rating columns:** size, strength and power (incl. arm strength, kick and punt power, hit power, **leg drive**,
   formerly trucking) and speed and movement have **hard** potentials; technical and mental (processing) have **soft**
-  potentials (+3 per rating at steep cost). Leadership and hustle sit outside (personality, age, experience).
+  potentials (+3 per rating at steep cost). Hustle sits outside (personality, age, experience); **leadership also grows by training** (Rob 2026-12-02, #133's Leadership option).
 - **Potential:** every rating has a hidden potential; **overall potential is derived from the main ratings'
   potentials**. Natural growth gets ~80 % of the way (varied per player, to tune); practice and games the rest.
   Overall never ends more than +3 above overall potential.
@@ -222,7 +222,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **How it changes (02 #19, 2b):** slowly, within a per-season cap: drift toward staff personality (head coach first,
   then coordinators, then position coaches) if he takes coaching (coachability, staff Influence); team culture and
   composition; age (young change fast). **Events change mood and behaviour, never personality.** **Limits (Rob
-  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no career limit. Mentors, the position room and the team
+  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no separate career limit: the caps add up to **about 6 points at most over a career** (a player at 21 drifting the same way every
+  season to 35), so no trait can move 10 in a career. Mentors, the position room and the team
   pull (#8).
 - **Preferences (05 L1, S1, S2):** every player has the full list, importance 1–20 (some with a direction): winning,
   playing time / role, money, contract length, hometown, loyalty, climate, market, scheme fit, home country, taxes,
@@ -1779,7 +1780,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      pro rotation, division twice, one division in each conference, the rest by last season's finish, the extra game,
      international and neutral-site games, byes) against the real league's formula and its fairness (strength of
      schedule, travel, short weeks, primetime spread), and what's built against what's designed.
-133. **Individual training review** (Rob 2026-12-02, from #128): pick the individual training options, one list for
+133. **Individual training review** (Rob 2026-12-02, from #128; **approved 2026-12-02**, proposals/133-individual-training.md: small
+     options of 1–3 ratings, Leadership trainable, physical gains all year, the shift capped at 2×, growth shown openly;
+     tendency work moved to #137): pick the individual training options, one list for
      in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
      technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
      moves and how fast, and how they read on the screens.
@@ -1789,6 +1792,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      them, a high hat says pass), on runs and play-action, read by play recognition, and exploited by pull play-action.
 136. **Protection calls by front** (Rob 2026-12-02, from #131): the slide toward the threat, man protection when the
      centre and both guards are covered, and the calls against overloads, read by the centre's and QB's pre-snap.
+137. **Tendency drift and training review** (Rob 2026-12-02, from #133): a finer pass on how tendencies change over a
+     career, especially how older players naturally drift (experience, a body slowing down, habits settling), then
+     tendency training on top. To settle: drift **continuous** (decimals, weekly) instead of one offseason roll; the
+     yearly size by age; injuries and weight as they happen; a **career limit** (no tendency moving 10 points; a
+     placeholder of 6 from where he entered the league); and **Tendency work** as an individual training option
+     (#133's draft: one tendency toward one end, his answer by coachability and ego, up to about 1 point a year
+     beyond drift, less with age).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
