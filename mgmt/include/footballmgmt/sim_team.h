@@ -284,6 +284,7 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.power_moves = x.r("power_rush");
     l.anchor = x.r("anchor");
     l.goes_for_sack = x.tend("goes_for_sack");
+    l.jumping_reach = x.move("jumping_reach"); // #89 T2-16: batted balls, kick blocks (against his position)
     l.finesse_moves = x.r("technique_rush"); // #89 T2-22: the moves read technique rush alone ...
     l.speed_rush = x.r("speed_rush");        // ... the arc and the corner, speed rush
     l.double_teams = x.r("double_teams");    // #89 T2-21: the gate on power rush under a double; the run combo

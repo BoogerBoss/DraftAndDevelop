@@ -783,6 +783,17 @@ void Game::record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s,
     p.turnover = rep.outcome == PassOutcome::Interception || (rep.fumbled && rep.defense_recovered);
 }
 
+// #89 T2-16: a field goal or extra point block's leap - the block rate x (1 + 3 x (the mean of the defence's two best
+// jumpers on the line, against their position - 0.75)), between x0.4 and x2 (x1 at 75).
+Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush)
+{
+    std::array<int, 4> j{};
+    for (int k = 0; k < 4; ++k) j[std::size_t(k)] = rush[std::size_t(k)].jump_r();
+    std::sort(j.begin(), j.end());
+    const Scalar m = Scalar(j[2] + j[3]) / 200;
+    return clamp(1 + 3 * (m - Scalar(0.75)), Scalar(0.4), Scalar(2));
+}
+
 // Per-player stats: the play's lines, credited where the team's stats are (apply, after a flag that wipes it out), so
 // they add up to the team's totals. The QB: attempts, completions, yards and touchdowns, interceptions, sacks; the
 // carrier (the QB on a scramble, keep or sneak, else the back): rushing; the target: receiving; the defence: the
@@ -839,6 +850,7 @@ void Game::credit_players(const PassReport& rep, int g)
     if (rep.tackle_by >= 0) ++def[std::size_t(dp(rep.tackle_by))].tackles;
     if (rep.assist_by >= 0) ++def[std::size_t(dp(rep.assist_by))].assists;
     if (rep.pbu_by >= 0) ++def[std::size_t(dp(rep.pbu_by))].pass_breakups;
+    stats_[std::size_t(d)].batted += rep.batted; // #89 T2-16
     if (rep.pressured && rep.pressure_by >= 0)
         ++def[std::size_t(rep.pressure_by < 4 ? def_lineup_.rush[std::size_t(rep.pressure_by)] : def_person(rep, rep.pressure_by - 4))].pressures;
     for (int k = 0; k < 7; ++k) def[std::size_t(def_person(rep, k))].missed_tackles += rep.def_missed[std::size_t(k)];
@@ -1510,7 +1522,7 @@ void Game::try_after_touchdown()
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
         const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
-        const FieldGoalResult xp = kick_field_goal(kicker_now(o), Scalar(33), xp_hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
+        const FieldGoalResult xp = kick_field_goal(kicker_now(o), Scalar(33), xp_hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
         {
             const std::size_t xi = begin_record(PlayKind::ExtraPoint); // (#14 A1)
             plays_[xi].kicker = kKickerPerson;
@@ -1705,7 +1717,7 @@ bool Game::fourth_down_kick()
         stats_[std::size_t(o)].fg_att++;
         ++stats_[std::size_t(o)].plays;
         const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
+        const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
         if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
         {
             const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)

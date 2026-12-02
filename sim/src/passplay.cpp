@@ -16,6 +16,17 @@ Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1);
 
 // Fronts (section 16, *Fronts*; Rob 2026-11-19). A slant's first step: flat at 1 m/s, into the
 // gap 1.45 m over (T).
+// Batted balls at the line (#89 T2-16): his arm's reach to the side, his hands' height (2.2 m + 1.0 m x jumping reach),
+// the chance at full reach.
+constexpr Scalar kBatSide = Scalar(0.9);
+constexpr Scalar kBatReach0 = Scalar(2.2);
+constexpr Scalar kBatReachK = Scalar(1.0);
+constexpr Scalar kBatWindow = Scalar(1.0); // how far under his top reach before the chance is full (m)
+constexpr Scalar kBat = Scalar(0.33);
+// The ride toward the sideline (#89 T3-29; PassPlay::pin_lean).
+constexpr Scalar kPinLean = Scalar(0.5), kPinFrom = Scalar(6), kPinStop = Scalar(1.5);
+// A contested ball not caught is the nearest defender's breakup within this distance (m).
+constexpr Scalar kSwatCredit = Scalar(0.9);
 constexpr Scalar kSlantStep = Scalar(1.0);
 constexpr Scalar kSlantGap = Scalar(1.45);
 // The goal-line front's gap charge: everyone fires low into a gap (T: +0.05 converted 66.6% of 3rd-and-1
@@ -1181,6 +1192,7 @@ if (pk.back) in = pk.pair->blocker_input(w_.body(qb_).pos);
             }
         } else {
             in = receiver_ai(i);
+            pin_lean(i, in);
         }
         frame.push_back({id, in});
     }
@@ -1971,6 +1983,41 @@ report_.covered_by = k;
     add_event(throw_away ? PlayEventKind::Throwaway : PlayEventKind::Throw, qb_,
               throw_away || target < 0 || target >= 5 ? kNoBody : receivers_[std::size_t(target)], {ball_target_.x, ball_target_.y},
               static_cast<int>(type));
+    // Batted at the line (#89 T2-16, jumping reach): a rusher still on his feet whom the throw passes within arm's
+    // reach (0.9 m to the side), 1 to 8 m out from the release, gets his hands up. He can reach as high as 2.2 m +
+    // 1.0 m x his jumping reach (against his position: 2.95 m at 75); a throw passing lower than that is batted with
+    // chance kBat x (1 - how far to his side / 0.9) x (how far under his reach / 1 m, at most 1), x0.6 while a
+    // blocker is still on him (a lineman within 1.1 m). Placeholder numbers, tuned to about 1.5-2% of throws (NFL).
+    for (int k = 0; k < 4 && !throw_away && phase_ != PlayPhase::Over; ++k) {
+        if (dropping(k)) continue;
+        const Body& rb = w_.body(dl_[std::size_t(k)]);
+        if (rb.is_down()) continue;
+        const Vec2 a = throw_from_;
+        const Vec2 h{ball_.vel.x, ball_.vel.y};
+        const Scalar vh = length(h);
+        if (vh < Scalar(1)) continue;
+        const Vec2 dir = h / vh;
+        const Scalar along = dot(rb.pos - a, dir);
+        if (along < Scalar(1) || along > Scalar(8)) continue;
+        const Scalar side = abs(cross(rb.pos - a, dir));
+        if (side > kBatSide) continue;
+        const Scalar t = along / vh;
+        const Scalar z = ball_.pos.z + ball_.vel.z * t - Scalar(0.5) * kGravity * t * t;
+        const Scalar reach = kBatReach0 + kBatReachK * unit(setup_.rush[std::size_t(k)].jump_r());
+        if (z >= reach) continue;
+        bool held = false; // (the blocks are let go at the throw: a lineman still on him)
+        for (BodyId o : ol_)
+            if (o != kNoBody && length(w_.body(o).pos - rb.pos) < Scalar(1.1)) held = true;
+        const Scalar p = kBat * (1 - side / kBatSide) * min(Scalar(1), (reach - z) / kBatWindow) * (held ? Scalar(0.6) : Scalar(1));
+        if (rng01() < p) {
+            report_.broken_up = true;
+            report_.tipped = true;
+            report_.batted = true;
+            report_.ball_play = 4;
+            report_.pbu_by = 7 + k;
+            end(PassOutcome::Incomplete);
+        }
+    }
     // A dropped lineman in the lane (13 8.2): a throw passing within 1 m of him in the first 30% of
     // its flight is tipped with chance 0.25.
     for (int k = 0; k < 4 && !throw_away && phase_ != PlayPhase::Over; ++k) {
@@ -1986,6 +2033,23 @@ report_.covered_by = k;
             end(PassOutcome::Incomplete);
         }
     }
+}
+
+// The squeeze toward the sideline (#89 T3-29): a man defender who's won the downfield contest from the receiver's inside
+// rides him toward his sideline - the receiver's stick leans kPinLean outward while he's outside the numbers' side of the
+// hash (kPinFrom from the middle) and more than kPinStop from the sideline. Within kPinZone of it he's pinned
+// (coverage.cpp).
+void PassPlay::pin_lean(int i, Input& in) const
+{
+    const int by = squeeze_by_[std::size_t(i)];
+    if (by < 0 || phase_ != PlayPhase::Dropback) return;
+    const Vec2 st = in.move();
+    const Scalar len = length(st);
+    if (len < Scalar(0.3)) return;
+    const Vec2 r = w_.body(receivers_[std::size_t(i)]).pos, d = w_.body(defenders_[std::size_t(by)]).pos;
+    if (abs(r.y) < kPinFrom || abs(r.y) > kSideline - kPinStop || abs(d.y) >= abs(r.y) || d.y * r.y < 0) return;
+    const Vec2 lean = normalized_or(st + Vec2{0, (r.y > 0 ? 1 : -1) * kPinLean}, st) * len;
+    in = Input::from_stick(lean, in.buttons);
 }
 
 Input PassPlay::receiver_ai(int i)
@@ -2161,6 +2225,11 @@ bool PassPlay::route_ready(int i) const
 // Who gets the ball? Everyone within reach gets one chance, nearest first: defenders can pick
 // it or knock it away, receivers catch or drop (worse when contested and on hard throws).
 constexpr Scalar kSqueezeAt = Scalar(0.8), kSqueezeReach = Scalar(3); // the downfield contest at the catch point (#89 T3-28/29)
+// The sideline pin at the catch point (#89 T3-29): a pinned receiver's catch chance - kPinCatch x how far the ball comes
+// down into the last 9 yd to the sideline (0 at 9 yd in, full from 3 yd in): no room to get his feet down.
+constexpr Scalar kPinCatch = Scalar(0.25), kPinRoom = Scalar(9 * 0.9144), kPinFull = Scalar(3 * 0.9144);
+constexpr int kPinRecent = 150; // ticks: a squeeze won this recently before the throw still has him ridden
+constexpr Scalar kPinOver = Scalar(0.5); // m: his man no more than this outside him (on top of him counts)
 void PassPlay::resolve_ball()
 {
     // A jumped throw (#34 fix pass): the unseen help defender meets it in its lane - picked with
@@ -2402,7 +2471,20 @@ if (roll < (p_int + p_pbu) * over) {
             // #89 17: once catch in traffic is sent, spectacular catch (ball skills) narrows to the acrobatic ball:
             // the off-target and adjust costs x(1 - kAcrobatic x (ball skills - 0.75)).
             const Scalar acro = setup_.receivers[ri].catch_traffic < 0 ? Scalar(1) : max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
-            const Scalar p = kCatchBase + Scalar(0.05) * unit(setup_.receivers[ri].hands)
+            // The sideline pin (#89 T3-29): his man rode him (won the squeeze within kPinRecent ticks of the throw), is on
+            // his inside or on top of him (kPinOver) within kSqueezeReach at the catch, the ball coming down within kPinRoom of his sideline - no room
+            // to get his feet down.
+            Scalar pin_cost = 0;
+            if (const int by = rode_by_[ri]; by >= 0 && throw_tick_ - rode_tick_[ri] <= kPinRecent) {
+                const Body& pd = w_.body(defenders_[std::size_t(by)]);
+                const Scalar dy = pd.pos.y, ry = ball_target_.y;
+                const Scalar room = clamp((abs(ry) - (kSideline - kPinRoom)) / (kPinRoom - kPinFull), Scalar(0), Scalar(1));
+                if (room > 0 && abs(dy) < abs(ry) + kPinOver && dy * ry >= 0 && length(pd.pos - b.pos) < kSqueezeReach) {
+                    report_.pinned = true;
+                    pin_cost = kPinCatch * room;
+                }
+            }
+            const Scalar p = kCatchBase - pin_cost + Scalar(0.05) * unit(setup_.receivers[ri].hands)
 - min(air > 15 ? kDeepContestMax : Scalar(0.5), over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
@@ -2470,6 +2552,13 @@ if (closest_k < 7) {
 }
 report_.broken_up = true;
 report_.ball_play = 3;
+// Swatted in coverage (Rob 2026-12-02): the nearest defender, within 0.9 m, got a hand to it - his breakup (he's
+// credited, and it shows as his swat). Farther off, it's a contested ball nobody touched.
+if (closest_k < 7 && closest < kSwatCredit) {
+    Scalar u_int = 1, u_pbu = 1;
+    user_ball(defenders_[closest_k], u_int, u_pbu); // your A plays the man, not the ball: no swat to his name (rulebook 38)
+    if (u_pbu > 0) report_.pbu_by = int(closest_k);
+}
             }
             else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
             if (contested) flag_dpi();
@@ -2854,6 +2943,15 @@ void PassPlay::setup_te_run()
     // tackle free to climb - ran worse: 11 personnel 3.8 a carry; 12 personnel 2.4-3.8.)
     for (int i : {te_, te2_, fb_, wing_})
         if (i >= 0) seals_[std::size_t(i)] = true;
+    // The tight end's lead (#89 T2-23; an insert, the H-back's iso): with two tight ends and no fullback, on an inside
+    // zone, power or the dive, the tight end on the side away from the hole leads through it onto the linebacker
+    // filling it, as a fullback does - his lead block. (Outside zone, counter and trap keep both sealing.)
+    const RunConcept& rc = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
+    if (fb_ < 0 && te2_ >= 0 && (rc.scheme == RunScheme::InsideZone || rc.scheme == RunScheme::Power || rc.scheme == RunScheme::Dive)) {
+        for (int t : {te_, te2_})
+            if (t >= 0 && start_[std::size_t(t)].y * rc.hole_y < 0) te_lead_ = t;
+        report_.te_lead = te_lead_ >= 0;
+    }
 }
 
 // A tight end's man (Rob 2026-11-18; T): the nearest defender outside him (wider than a yard
@@ -2868,9 +2966,9 @@ int PassPlay::seal_target(int i) const
             if (o != i && seal_def_[std::size_t(o)] == k) return true;
         return false;
     };
-    // The fullback's lead (21 personnel; Rob 2026-11-18): the second-level defender nearest the
-    // hole (a yard past the line at the hole), within 8 yd - the linebacker filling it.
-    if (i == fb_) {
+    // The fullback's lead (21 personnel; Rob 2026-11-18) - and a tight end's insert (#89 T2-23): the second-level
+    // defender nearest the hole (a yard past the line at the hole), within 8 yd - the linebacker filling it.
+    if (i == fb_ || i == te_lead_) {
         const Vec2 hole{yards(1), yards(run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()].hole_y)};
         int best = -1;
         Scalar bd = 1e9;
@@ -2948,8 +3046,9 @@ return;
         const Body& d = w_.body(defenders_[std::size_t(k)]);
         if (length(d.pos - tb.pos) > Scalar(1.6)) continue; // still getting there (receiver_ai leads him)
         const SkillRatings& dr = setup_.defenders[std::size_t(k)];
-        // #89 T2-23: the fullback's lead reads his lead block (unsent: footwork and technique, as a seal does).
-        const Scalar mine = i == fb_ && tr.lead_block >= 0 ? unit(tr.lead_block) : Scalar(0.5) * (unit(tr.footwork) + unit(tr.technique));
+        // #89 T2-23: the fullback's lead - and a tight end's insert - reads his lead block (unsent: footwork and
+        // technique, as a seal does).
+        const Scalar mine = (i == fb_ || i == te_lead_) && tr.lead_block >= 0 ? unit(tr.lead_block) : Scalar(0.5) * (unit(tr.footwork) + unit(tr.technique));
         const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - mine;
         const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * max(Scalar(0), -d.vel.x) + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
         if (rng01() < p_slip) {
@@ -4772,6 +4871,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(te2_ + 1));
     h.add_u32(static_cast<std::uint32_t>(fb_ + 1));
     h.add_u32(static_cast<std::uint32_t>(wing_ + 1));
+    h.add_u32(static_cast<std::uint32_t>(te_lead_ + 1));
     h.add_u32(static_cast<std::uint32_t>(motion_ + 1));
     for (int v : stay_pick_) h.add_u32(static_cast<std::uint32_t>(v + 1));
     for (int v : stay_assign_) h.add_u32(static_cast<std::uint32_t>(v + 1));

@@ -107,6 +107,12 @@ TEST_CASE("#93 the tent: Serious and concussions never come back; a man out play
         for (const auto& [k, s] : snaps_out) {
             // (The backup QB hurt too plays on: no third quarterback in the sim - the fallback when nobody healthy is left.)
             if (k.second == kPersonQB2 && game.load(k.first, kPersonQB).hurt == 2) continue;
+            // (Likewise the line: one swing lineman, so a second lineman out for good plays on.)
+            if ((k.second >= kPersonLine && k.second < kPersonLine + 5) || k.second == kPersonBenchOL) {
+                int ol_out = game.load(k.first, kPersonBenchOL).hurt == 2;
+                for (int p = kPersonLine; p < kPersonLine + 5; ++p) ol_out += game.load(k.first, p).hurt == 2;
+                if (ol_out > 1) continue;
+            }
             INFO("team " << k.first << " " << person_name(k.second) << " seed " << gs.seed);
             CHECK(game.load(k.first, k.second).snaps == s);
             ++checked;

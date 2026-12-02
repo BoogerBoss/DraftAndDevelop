@@ -700,6 +700,10 @@ struct FastMode {
     Scalar scramble_scale = Scalar(0.65);
 };
 
+// #89 T2-16: a field goal or extra point block's factor from the defence's line: 1 + 3 x (the mean jumping reach of its
+// two best jumpers - 0.75), between 0.4 and 2 (1 at 75).
+Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush);
+
 struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
@@ -762,6 +766,7 @@ struct TeamStats {
     int te_flex_snaps = 0;
     Scalar possession_time = 0;
     int injuries = 0, injury_returns = 0, aggravated = 0; // #93: in-game injuries, men back playing hurt, aggravated
+    int batted = 0; // #89 T2-16: passes this defence batted down at the line
     int pumps = 0, pump_bites = 0; // #98: this offence's pump fakes and the defenders who bit on them
     Scalar pump_fooled = 0;        // ... their seconds fooled, summed
 };

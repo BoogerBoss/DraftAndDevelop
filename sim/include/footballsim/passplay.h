@@ -587,6 +587,7 @@ struct PassReport {
     bool broken_up = false;
     bool contested = false;
     int squeezes = 0; // #89 T3-28/29: downfield contests a man defender won (tuning)
+    bool pinned = false; // #89 T3-29: the receiver was pinned to the sideline at the catch point
     int handoffs = 0, handoff_late = 0, handoff_bust = 0; // #112: zone hand-offs, picked up late (a lapse), busted (both on him)
     // How the ball was played (Rob 2026-11-18): 1 a defender got to it first, 2 a defender's swipe at
     // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball, 5 a jumped
@@ -715,6 +716,8 @@ struct PassReport {
     bool exchange = false;         // a zone exchange: a rusher dropped, an underneath defender blitzed
     int doubles = 0;               // ticks a spare blocker was doubling a rusher (/ 60: seconds of help)
     bool tipped = false;           // a dropped lineman tipped the pass
+    bool te_lead = false;          // #89 T2-23: a tight end led through the hole (an insert)
+    bool batted = false;           // a rusher batted it down at the line (#89 T2-16; tipped is set too)
     // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
     bool escaped = false;
     bool sack_avoided = false;
@@ -1033,6 +1036,7 @@ private:
     std::array<bool, 5> rcv_man_{};
     int choose_side();
     Input receiver_ai(int i);
+    void pin_lean(int i, Input& in) const; // #89 T3-29: the squeeze rides him toward his sideline
     Input defender_ai(int i);
     void setup_coverage(Vec2 (&spots)[7]);
     void read_coverage();
@@ -1146,6 +1150,9 @@ private:
     std::array<ManTech, 7> man_tech_{};
     std::array<int, 5> jam_until_{};            // receiver held up at the line until this tick
     std::array<int, 5> squeeze_by_{-1, -1, -1, -1, -1}; // #89 T3-28/29: the man defender who has him squeezed (-1 none)
+    std::array<bool, 5> pinned_{};                      // #89 T3-29: ... squeezed against the sideline (the pin)
+    std::array<int, 5> rode_by_{-1, -1, -1, -1, -1};    // #89 T3-29: the last man to win the squeeze on him ...
+    std::array<int, 5> rode_tick_{};                    // ... and when
     std::array<int, 5> squeeze_roll_{};         // ... and the tick of the next contest
     std::array<bool, 32> tried_{};              // body already had his chance at this ball
     std::array<bool, 5> tracking_{};            // receiver has gone for the ball in the air
@@ -1225,6 +1232,7 @@ private:
     Scalar back_side_ = -1;              // the back's side on a pass (+1 left; #34 round 3)
     int fb_ = -1;                        // 21 / 22 personnel: the fullback
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
+    int te_lead_ = -1;                   // #89 T2-23: the tight end inserting through the hole on a run (-1 none)
     int flex_ = -1;                      // 11 personnel, flexed: the tight end in the slot (not in-line: te_ is -1)
     bool big_nickel_ = false;            // defender 2 is the big nickel (a third safety)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass

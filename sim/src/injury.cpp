@@ -65,11 +65,16 @@ void dip_legs(SkillRatings& r, int d)
 {
     for (int* v : {&r.speed, &r.route_running, &r.elusiveness, &r.pursuit, &r.man_coverage, &r.break_tackle}) *v = drop(*v, d);
     r.each_movement([&](int& v) { v = drop(v, d); });
+    // The splits that stand in for those, when supplied (supplied at their old values, the same play hurt or not).
+    for (int* v : {&r.short_routes, &r.medium_routes, &r.deep_routes, &r.coverage_footwork, &r.flip_hips, &r.spin, &r.dead_leg, &r.jump_cut,
+                   &r.hurdle, &r.stop_go})
+        if (*v >= 0) *v = drop(*v, d);
 }
 void dip_upper(SkillRatings& r, int d)
 {
     for (int* v : {&r.hands, &r.tackling, &r.block_shedding, &r.hit_power, &r.press, &r.release, &r.blocking, &r.ball_security}) *v = drop(*v, d);
     r.each_physical_split([&](int& v) { v = drop(v, d); });
+    if (r.returns >= 0) r.returns = drop(r.returns, d); // (hands' split)
 }
 void dip_legs(LinemanRatings& r, int d)
 {
@@ -85,6 +90,7 @@ void dip_upper(LinemanRatings& r, int d)
 void dip_legs(QbRatings& r, int d)
 {
     r.pocket = drop(r.pocket, d);
+    if (r.under_pressure >= 0) r.under_pressure = drop(r.under_pressure, d); // (pocket's split)
     r.each_movement([&](int& v) { v = drop(v, d); });
     if (r.on_run >= 0) r.on_run = drop(r.on_run, d);
 }

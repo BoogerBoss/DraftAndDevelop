@@ -860,6 +860,9 @@ Vec2 PassPlay::anchor(int i, int lag) const
 // The downfield contest's constants (#89 T3-28/29; PassPlay::squeeze, below).
 constexpr Scalar kSqueezeCap = Scalar(0.93), kSqueezeNear = Scalar(1.6), kSqueezeVertical = Scalar(0.7), kSqueezeBase = Scalar(0.4), kSqueezeSlope = Scalar(1.5);
 constexpr int kSqueezeEvery = 30;
+// The sideline pin (#89 T3-29): a squeeze won with the receiver within kPinZone of his sideline and the defender on his
+// inside pins him there - no room to stack or fade: his speed cap tightens to kPinCap (the catch point's cost: passplay.cpp).
+constexpr Scalar kPinZone = Scalar(9 * 0.9144), kPinCap = Scalar(0.88), kPinSideline = Scalar(24.38);
 
 // Man technique, each tick before the throw: the jam at the line, the pedal and the hip turn, and
 // the reaction to the break. These are what cost a man defender ground (reports/NFL man coverage
@@ -879,6 +882,7 @@ void PassPlay::man_technique()
         for (int k = 0; k < 5; ++k)
             if (squeeze_by_[std::size_t(k)] >= 0) w_.set_speed_scale(receivers_[std::size_t(k)], 1);
         squeeze_by_.fill(-1);
+        pinned_.fill(false);
         return;
     }
     for (int i = 0; i < 7; ++i) {
@@ -983,10 +987,13 @@ void PassPlay::man_technique()
     // The squeeze (#89 T3-28/29): while the man defender wins it, the receiver runs no faster than kSqueezeCap of him.
     for (int k = 0; k < 5; ++k) {
         const int by = squeeze_by_[std::size_t(k)];
+        pinned_[std::size_t(k)] = false;
         if (by < 0 || jam_until_[std::size_t(k)] > 0) continue;
         const Body& d = w_.body(defenders_[std::size_t(by)]);
         const Body& r = w_.body(receivers_[std::size_t(k)]);
-        w_.set_speed_scale(receivers_[std::size_t(k)], min(Scalar(1), kSqueezeCap * d.params.sprint_speed / r.params.sprint_speed));
+        const bool pin = abs(r.pos.y) > kPinSideline - kPinZone && abs(d.pos.y) < abs(r.pos.y) && d.pos.y * r.pos.y >= 0; // inside him, his side
+        pinned_[std::size_t(k)] = pin;
+        w_.set_speed_scale(receivers_[std::size_t(k)], min(Scalar(1), (pin ? kPinCap : kSqueezeCap) * d.params.sprint_speed / r.params.sprint_speed));
     }
     for (int k = 0; k < 5; ++k) {
         if (jam_until_[std::size_t(k)] == 0) continue;
@@ -1032,6 +1039,8 @@ void PassPlay::squeeze(int i, int k, const ManTech& m, int tick)
     if (rng01() < p) {
         by = i;
         ++report_.squeezes;
+        rode_by_[std::size_t(k)] = i; // (#89 T3-29: the pin reads it)
+        rode_tick_[std::size_t(k)] = tick;
     } else if (by == i) {
         by = -1;
         w_.set_speed_scale(receivers_[std::size_t(k)], 1);

@@ -122,6 +122,9 @@ int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
 int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
 int g_ratingeffect = 0; bool g_effect_unit = false;
+int run_paired(int games, int cap); // paired.cpp (#116)
+extern std::string g_paired_only;
+int g_paired = 0, g_paired_cap = 200000;
 std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
@@ -783,6 +786,7 @@ int run_games(int games, bool show_log)
     // #93 in-game injuries: count, contact, by unit (QB, receivers and backs, line, rushers, defensive backs, linebackers),
     // by class, by area, returned, aggravated, the backup QB's games.
     double inj_n = 0, inj_contact = 0, inj_ret = 0, inj_agg = 0, inj_qb2 = 0;
+    double pd_pbu = 0, pd_int = 0, pd_bat = 0, k_fg = 0, k_fgb = 0, k_xp = 0, k_xpb = 0, k_pu = 0, k_pub = 0; // #89 T2-16
     double inj_unit[6] = {}, inj_class[4] = {}, inj_area[kBodyAreaCount] = {};
     // #90 momentum: home wins and margin, snaps by level, big hits, momentum timeouts.
     double mo_home_w = 0, mo_margin = 0, mo_lvl[11] = {}, mo_hits = 0, mo_to = 0, mo_games = 0;
@@ -878,6 +882,17 @@ int run_games(int games, bool show_log)
                 g_pk_long[k] += st.def_packages_long[std::size_t(k)];
             }
             g_flex += st.te_flex_snaps;
+            pd_bat += st.batted;
+            for (int p = 0; p < kPeople; ++p) {
+                pd_pbu += game.player_line(t, p).pass_breakups;
+                pd_int += game.player_line(t, p).interceptions;
+            }
+            if (t == 0)
+                for (const PlayRecord& pr : game.plays()) {
+                    if (pr.kind == PlayKind::FieldGoal) { ++k_fg; k_fgb += pr.blocked; }
+                    if (pr.kind == PlayKind::ExtraPoint) { ++k_xp; k_xpb += pr.blocked; }
+                    if (pr.kind == PlayKind::Punt) { ++k_pu; k_pub += pr.blocked; }
+                }
             if (t == 0)
                 for (const GameInjury& gi : game.injuries()) {
                     ++inj_n;
@@ -1003,6 +1018,11 @@ int run_games(int games, bool show_log)
         std::printf("In-game injuries (#93): %.2f a team-game (target 2.5: management's 2.6 less illness), contact %.0f%%, back in hurt %.0f%%, "
                     "aggravated %.0f%%; the backup QB played in %.1f%% of team-games\n",
                     inj_n / tg, 100 * inj_contact / ni, 100 * inj_ret / ni, 100 * inj_agg / ni, 100 * inj_qb2 / tg);
+        std::printf("Passes defensed (#89 T2-16): %.2f a team-game (NFL about 4.5: breakups + picks), breakups %.2f, of them batted at the line %.2f "
+                    "(%.1f%% of attempts; NFL about 1.5-2%%), picks %.2f\n",
+                    (pd_pbu + pd_int) / tg, pd_pbu / tg, pd_bat / tg, att ? 100 * pd_bat / att : 0, pd_int / tg);
+        std::printf("Blocked kicks: field goals %.1f%% of %.0f (NFL about 1.5-2%%), extra points %.1f%% of %.0f (about 0.7%%), punts %.1f%% of %.0f (about 0.4%%)\n",
+                    k_fg ? 100 * k_fgb / k_fg : 0, k_fg, k_xp ? 100 * k_xpb / k_xp : 0, k_xp, k_pu ? 100 * k_pub / k_pu : 0, k_pu);
         std::printf("  by unit a team-game: QB %.3f, receivers and backs %.2f, line %.2f, rushers %.2f, defensive backs %.2f, linebackers %.2f\n",
                     inj_unit[0] / tg, inj_unit[1] / tg, inj_unit[2] / tg, inj_unit[3] / tg, inj_unit[4] / tg, inj_unit[5] / tg);
         double tl = 0;
@@ -1126,6 +1146,9 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--paired") && i + 1 < argc) g_paired = std::atoi(argv[i + 1]); // #116
+        if (!std::strcmp(argv[i], "--cap") && i + 1 < argc) g_paired_cap = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--pairedonly") && i + 1 < argc) g_paired_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
@@ -1170,6 +1193,7 @@ int main(int argc, char** argv)
     if (g_targets > 0) return run_targets(g_targets);
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
     if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
+    if (g_paired > 0) return run_paired(g_paired, g_paired_cap);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
     if (g_pacheck > 0) return run_pacheck(g_pacheck);

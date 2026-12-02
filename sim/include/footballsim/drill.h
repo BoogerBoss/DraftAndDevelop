@@ -65,6 +65,10 @@ struct LinemanRatings {
     // -1 = not supplied: the mean of his footwork and technique (the old lead).
     int lead_block = -1;
     int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
+    // #89 tier 2 (16): jumping reach, against his position (75 = his position's average) - a rusher batting the
+    // pass at the line, a kick block's leap. -1 = not supplied: 75.
+    int jumping_reach = -1;
+    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
     // #89 13-15: the movement ratings (rulebook 33): his push running free - to speed, a sideways step, a cut (a
     // pull, mirroring a rusher before the hands, a tackle's lateral step). Not his push in a block (strength) nor
     // the rush's first step (get-off). -1 = not supplied: as before.

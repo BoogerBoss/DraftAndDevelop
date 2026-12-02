@@ -238,6 +238,7 @@ struct GameRow {
     double to = 0, opp_to = 0;                                    // turnovers
     double opp_comp = 0, fg_made = 0, fg_miss = 0, punt_net = 0, kr_start = 0, opp_punt_net = 0; // the rating-effect check's measures (#89)
     double pump_fooled = 0;                                       // #98: seconds a pump fooled its biters (this offence, a game)
+    double injuries = 0;                                          // #93: the test team's in-game injuries
 };
 
 GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::function<void(Team&)>& mod)
@@ -274,6 +275,7 @@ GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::funct
     r.kr_start = sa.kick_returns ? double(sa.kick_return_start_sum) / sa.kick_returns : 0;
     r.opp_punt_net = sb.punts ? double(sb.punt_net_sum) / sb.punts : 0;
     r.pump_fooled = sa.pump_bites ? double(sa.pump_fooled) / sa.pump_bites : 0;
+    r.injuries = sa.injuries;
     return r;
 }
 
@@ -2118,6 +2120,18 @@ std::vector<Row> rows()
         t.returner.vision += 20;
         t.returner.elusiveness += 20;
     });
+    // #93 / #90: read across a game, not on a play (the paired-play test can't see them): the whole team either way.
+    auto everyone = [](Team& t, auto f) {
+        f(t.qb);
+        for (SkillRatings& r : t.receivers) f(r);
+        f(t.tight_end);
+        for (SkillRatings& r : t.backers) f(r);
+        for (SkillRatings& r : t.defenders) f(r);
+        for (LinemanRatings& r : t.line) f(r);
+        for (LinemanRatings& r : t.rush) f(r);
+    };
+    add("toughness (#93)", "whole team", "in-game injuries", &G::injuries, -1, [everyone](Team& t, bool) { everyone(t, [](auto& r) { r.toughness += 20; }); });
+    add("leadership (#90, 10 -> 20)", "whole team", "points", &G::pf, 1, [everyone](Team& t, bool) { everyone(t, [](auto& r) { r.leadership = 20; }); });
     return v;
 }
 } // namespace effect
