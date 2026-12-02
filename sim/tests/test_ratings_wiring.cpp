@@ -1405,3 +1405,35 @@ TEST_CASE("#89 T2-23: lead block: a tight end who inserts well opens the hole")
     MESSAGE("12 personnel, the tight ends' lead block 40 / 99: " << lo << " / " << hi << " yards a carry");
     CHECK(hi > lo + 0.04); // (the insert is on inside zone, power and the dive only)
 }
+
+TEST_CASE("#89 one owner (Rob 2026-12-02): the QB's jobs read their own ratings - coverage recognition the help he misses, pocket presence the throw-away" * doctest::test_suite("slow"))
+{
+    struct Out {
+        double plays = 0, blind = 0, away = 0;
+    };
+    auto run = [](auto set) {
+        Out o;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 99900 + std::uint64_t(i) * 37 + std::uint64_t(play) * 11 + std::uint64_t(c) * 503);
+                    s.qb.decisions = s.qb.presnap = s.qb.recognition = s.qb.progressions = s.qb.anticipation = s.qb.pocket = 75;
+                    set(s.qb);
+                    const PassReport r = PassPlay(s).run();
+                    o.plays += 1;
+                    o.blind += r.blind;
+                    o.away += r.thrown_away;
+                }
+        return o;
+    };
+    const Out rec_lo = run([](QbRatings& q) { q.recognition = 40; }), rec_hi = run([](QbRatings& q) { q.recognition = 99; });
+    const Out pr_lo = run([](QbRatings& q) { q.progressions = 40; }), pr_hi = run([](QbRatings& q) { q.progressions = 99; });
+    const Out pk_lo = run([](QbRatings& q) { q.pocket = 40; }), pk_hi = run([](QbRatings& q) { q.pocket = 99; });
+    MESSAGE("blind throws a play, coverage recognition 40 / 99: " << rec_lo.blind / rec_lo.plays << " / " << rec_hi.blind / rec_hi.plays
+                                                                   << "; progressions 40 / 99: " << pr_lo.blind / pr_lo.plays << " / " << pr_hi.blind / pr_hi.plays
+                                                                   << "; thrown away, pocket presence 40 / 99: " << pk_lo.away / pk_lo.plays << " / "
+                                                                   << pk_hi.away / pk_hi.plays);
+    CHECK(rec_lo.blind > 3 * rec_hi.blind + 5);                                    // his read of the coverage sees the help
+    CHECK(std::abs(pr_lo.blind - pr_hi.blind) < 0.35 * (pr_lo.blind + pr_hi.blind) + 10); // progressions isn't that job
+    CHECK(pk_hi.away > pk_lo.away * 1.3);                                          // the calm pocket QB gets rid of it
+}

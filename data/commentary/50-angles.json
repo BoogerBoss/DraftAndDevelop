@@ -40,10 +40,10 @@
      "{star} again. {star_line} so far.",
      "Keep an eye on {star}. {star_line} already, and the game isn't over.",
      "It's been {star}'s day. {star_line}."]},
-  {"id": "ang.qb_hot", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}, "completed": 1, "gain": {"min": 1}}, "topic": "angle:qb_hot", "cooldown": 12, "lines": ["That's {hot_streak} straight completions for {qb}. He's in a rhythm.", "{qb} has completed {hot_streak} in a row. He's seeing it well.", "{hot_streak} in a row now. The defense hasn't found an answer.", "{qb} is dialed in. {hot_streak} completions in a row.", "That's {hot_streak} straight for {qb}. Everything is on target.", "{hot_streak} completions in a row. {off} are moving it at will through the air."]},
+  {"id": "ang.qb_hot", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}, "completed": 1, "gain": {"min": 1}}, "topic": "angle:qb_hot", "cooldown": 12, "lines": ["That's {hot_streak} straight completions for {qb}. He's in a rhythm.", "{qb} has completed {hot_streak} in a row. He's seeing it well.", "{hot_streak} in a row now. The defense hasn't found an answer.", "{qb} is dialed in. {hot_streak} completions in a row.", "That's {hot_streak} straight for {qb}. Everything is on target.", "{hot_streak} completions in a row. The {off} are moving it at will through the air."]},
   {"id": "ang.qb_cold", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_cold": {"min": 1}}, "topic": "angle:qb_cold", "cooldown": 12,
    "lines": [
-     "That's {cold_streak} straight incompletions. If I'm {off}, I get {qb} an easy throw or two to find a rhythm.",
+     "That's {cold_streak} straight incompletions. If I'm the {off}, I get {qb} an easy throw or two to find a rhythm.",
      "{cold_streak} incompletions in a row now. I'd go back to the run for a series and take some pressure off {qb}.",
      "Rough stretch for {qb}. {cold_streak} incompletions in a row.",
      "{qb} has not completed any of his last {cold_streak}. The defense has him out of sync.",
@@ -51,10 +51,10 @@
      "{cold_streak} incompletions in a row. They need an easy one to get going again."]},
   {"id": "ang.sacks", "event": "Angle", "speaker": "analyst", "when": {"angle_sacks_allowed": {"min": 1}}, "topic": "angle:sacks_allowed", "cooldown": 12,
    "lines": [
-     "That's {sacks_count} sacks now. {off} are having real trouble protecting.",
+     "That's {sacks_count} sacks now. The {off} are having real trouble protecting.",
      "{sacks_count} sacks. The {def} front is winning this game up front.",
-     "Sack number {sacks_count}. I'd want to see {off} keep a back in to help that protection.",
-     "{sacks_count} sacks against {off} now. I think the plan has to change: quicker throws, or more help for the tackles.",
+     "Sack number {sacks_count}. I'd want to see the {off} keep a back in to help that protection.",
+     "{sacks_count} sacks against the {off} now. I think the plan has to change: quicker throws, or more help for the tackles.",
      "The {def} front has {sacks_count} sacks. That's the story up front.",
      "{sacks_count} times {qb} has gone down. That pass rush is relentless."]},
   {"id": "ang.drive", "event": "Angle", "speaker": "pbp", "when": {"angle_drive": {"min": 1}}, "topic": "angle:drive",
@@ -80,7 +80,7 @@
      "{target} has dropped two now. That's going to be on his mind.",
      "Two drops for {target}. Those are plays the offense needs.",
      "{target} again. That's his second drop of the day."]},
-  {"id": "ang.stuffed", "event": "Angle", "speaker": "analyst", "when": {"angle_stuffed": {"min": 1}, "has_carrier": 1}, "once_per_game": true, "topic": "angle:stuffed", "lines": ["Another stop at or behind the line for {carrier}. {def} are winning the run game.", "Third time {carrier} has gone nowhere. They're ready for him.", "That's three of {carrier}'s runs stopped for nothing or worse today. The {def} front keeps finding him.", "The {def} front keeps meeting {carrier} at the line. Third time now.", "{def} are reading the run game. {carrier} stopped at the line again."]},
+  {"id": "ang.stuffed", "event": "Angle", "speaker": "analyst", "when": {"angle_stuffed": {"min": 1}, "has_carrier": 1}, "once_per_game": true, "topic": "angle:stuffed", "lines": ["Another stop at or behind the line for {carrier}. The {def} are winning the run game.", "Third time {carrier} has gone nowhere. They're ready for him.", "That's three of {carrier}'s runs stopped for nothing or worse today. The {def} front keeps finding him.", "The {def} front keeps meeting {carrier} at the line. Third time now.", "The {def} are reading the run game. {carrier} stopped at the line again."]},
   {"id": "ang.drive.analyst", "event": "Angle", "speaker": "analyst", "when": {"angle_drive": {"min": 1}, "quarter": [1, 3]}, "topic": "angle:drive",
    "lines": [
      "That's a statement drive. {drive_plays} plays, and the defense couldn't get off the field.",
@@ -90,7 +90,7 @@
   {"id": "ang.sacks.many", "event": "Angle", "speaker": "analyst", "when": {"angle_sacks_allowed": {"min": 1}, "quarter": 4}, "topic": "angle:sacks_allowed", "cooldown": 12,
    "lines": [
      "{sacks_count} sacks, and that's the difference in this game.",
-     "Sack number {sacks_count}. {off} haven't solved that front all day.",
+     "Sack number {sacks_count}. The {off} haven't solved that front all day.",
      "{sacks_count} sacks. The offensive line has had a long afternoon."]},
   {"id": "ang.qb_hot.long", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}, "completed": 1, "air_yards": {"min": 10}, "has_target": 1}, "topic": "angle:qb_hot", "cooldown": 12,
    "lines": [

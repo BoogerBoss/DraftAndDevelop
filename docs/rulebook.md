@@ -688,7 +688,7 @@ middle as a robber instead.
   - **Pre-snap hot throw:** once a hot-side blitzer is through the line (inside half a yard) with
     nobody on him for 0.25 s - and he's still free when the QB would throw (*free blitzer*, below)
     - from 0.35 s, the QB throws the hot receiver if he's past 1 yd and his
-    window is over 0.9 - 0.4 x decisions m, with chance 0.3 + 0.4 x decisions per tick.
+    window is over 0.9 - 0.4 x pre-snap m, with chance 0.3 + 0.4 x pre-snap per tick.
   - **Sight routes:** a receiver whose key - a blitzer lined up within 4 yd across of him - is
     coming at the line faster than 2 m/s as he sees it (his lag + 6 ticks) converts, before 0.6 s and
     while he's shallower than 5 yd, with chance 0.5 + 0.45 x anticipation: a quick slant, (2, 0) then
@@ -789,7 +789,7 @@ middle as a robber instead.
 R (zone defender rules: eye rules), numbers T.
 - The eyes are a spot on the field. Defenders see it with their own lag.
 - **AI QB:**
-  - **On his drop:** he holds the middle (a look-off) with chance 20% + 60% x decisions;
+  - **On his drop:** he holds the middle (a look-off) with chance 20% + 60% x anticipation;
     otherwise he stares at his first read.
   - **Reading:** his eyes go to the step's primary receiver (the high route of a high-low, the
     outside route of an out-in: that's what pulls the key), then to whoever the key picks.
@@ -1134,9 +1134,18 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   | **Play recognition** | seeing the rotation after the snap (0.15 + 0.35 (1 - r) s; never, 0.10 (1 - r)), the switch to the new read, man or zone (decided at 0.5 + 0.3 (1 - r) s, wrong 0.20 - 0.15 r) |
   | **Progressions** | how late he sees the field (2 + 8 (1 - r) ticks), time per read (0.55 - 0.25 r s), the switch to the next read (0.30 - 0.15 r s), how many reads he gets to (2 + 2 r, rounded) |
   | **Anticipation** | throwing before the break: up to 0.30 r s early |
-  | **Decisions** (the judgement) | misjudging a window, missing the help, 3rd-down sticks, the pressure throw and throwaway bars, the early open throw, the mesh read, looking off the safety |
+  | **Decisions** | no longer read on the field (#89 one owner, Rob 2026-12-02): management's mean of the four mental ratings, the stand-in for any of them not supplied. Its jobs, each to one owner: |
+  | ... to **progressions** | misjudging a window (the judging error, 0.7 + 1.6 x (0.75 - r) m; the classic QB's spread) |
+  | ... to **coverage recognition** | missing the help (the blind step, kBlindRate x (1 - r)^2), the read option's give or keep |
+  | ... to **pre-snap** | 3rd-down sticks, the early hot and the pre-snap hot throw (bar 0.9 - 0.4 r m, chance 0.3 + 0.4 r) |
+  | ... to **anticipation** | looking off the safety on his drop (20% + 60% x r) |
+  | ... to **pocket presence** | the pressure throw's bar (good QBs don't force it), the throwaway (classic and read engine) |
   | **Short / medium / deep accuracy** | placement error and placing it away from the defender, by where the throw is aimed: short under 9 m (10 yd) past the line, medium 9-18 m, deep from 18 m (20 yd), blended over 2 m either side of each boundary (from 7 to 11 m and from 16 to 20 m) |
 
+  Measured (one owner, 2026-12-02; `tune --paired 400 --pairedmin 60000`, 75 -> 95, points a game, each mental rating
+  moving decisions a quarter as management does): coverage recognition +1.5, progressions +0.9, anticipation +0.6,
+  pre-snap +0.3 (unclear), all four +2.2 (+3.1 when decisions held them all); pocket presence +0.4. 400 AI games:
+  22.1 points (22.9 before), the rest of the card as before.
   Part 2 (release speed, throw under pressure, throw on the run, break sack, play fake) comes later
   the same way; until then pocket presence and accuracy stand in as before.
   - Measured (the #34 grid's probe, one rating at 60 / 99, the rest 75, 2,000 fast-mode games a cell,
@@ -1409,7 +1418,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     hit) when a defender closes within 3 yd (T: without it a scramble made 13 yards, NFL 7-8). A human
     QB isn't made to slide. The "seeks contact" tendency will move this (tendencies step 4).
   - **Throwaway:** every 0.1 s (T: the research's per-tick roll threw away nearly every long hold within
-    a few hundredths) with chance 1.3 x (0.06 + 0.15 x decisions) x the throw-away lean, when: a rusher
+    a few hundredths) with chance 1.3 x (0.06 + 0.15 x pocket presence) x the throw-away lean, when: a rusher
     is within 1.6 m and nobody is past the pressure bar; or his reads are done and it's 2 s since the
     set; or (Rob 2026-11-22) it's 1.2 s since the set and a free rusher is within 3.5 yd - the pocket
     closing with nothing there. To the sideline past the receiver nearest it, out of bounds and over
@@ -1594,7 +1603,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     defender: interception with chance 0.045 x (0.5 + interceptions) x weight.
   - (#34 fix pass: these three interception chances are x0.75 of what they were - 0.015 + 0.08,
     0.07, 0.06 - since the QB's blind throws (section 14) now make a share of the picks; the league
-    rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99.)
+    rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99 - the blind
+    throws are coverage recognition's now, 2026-12-02.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
     - Contest: contest x (0.18 + 0.3 x the best contester's pass breakups - 0.35 x (his own catch
       in traffic - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
@@ -3985,8 +3995,8 @@ low-speed step.
 he is fooled comes from his reading rating against the trickster's skill. Aggression is when he commits, not how
 much he bites. The first three pieces are built:
 
-- **Look-offs** (section 11): the QB's decisions still set how often he looks off on his drop (20% + 60% x
-  decisions). How far a defender follows his eyes now reads the defender's **play recognition**: x(1 + 2 x (0.75 -
+- **Look-offs** (section 11): the QB's anticipation sets how often he looks off on his drop (20% + 60% x
+  anticipation; decisions until 2026-12-02). How far a defender follows his eyes now reads the defender's **play recognition**: x(1 + 2 x (0.75 -
   play recognition)), within x0.4 to x1.7, on both the share (35% at 75) and the cap (4 yd deep, 3 yd underneath).
   Measured (`test_player_intelligence.cpp`, Cover 3, the QB's eyes held left vs right on his drop, 40 reps): the post
   safety's drift between the two at 0.9 s is 4.1 yd at play recognition 40, 2.6 yd at 75, 1.4 yd at 99.

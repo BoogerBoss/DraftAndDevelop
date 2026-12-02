@@ -99,21 +99,26 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             CHECK_MESSAGE(l.text.find(want) != std::string::npos, l.text << " (ended at " << end << ")");
         }
         // ...and the next set-up doesn't say that spot again (the down, yes; the yard line, no)
-        std::string spot_words_said;
+        std::string spot_words_said, spot_rule;
+        int spot_snap = -1;
         for (const Line& l : b.booth->lines()) {
             if (l.slot == "result") {
+                spot_rule = l.rule + " snap " + std::to_string(l.snap);
+                spot_snap = l.snap;
                 const std::size_t at = l.text.rfind(" the "); // (the spot is last: "That moves the chains, to the forty.")
                 spot_words_said = (l.rule == "res.next" || l.rule == "res.first.spot" || l.rule == "res.second.short") && at != std::string::npos
                                       ? l.text.substr(at + 5, l.text.find_first_of(".,", at + 5) - at - 5)
                                       : std::string();
-            } else if (l.slot == "set-up" && !spot_words_said.empty()) {
-                // (a yard line, not a distance: "second and ten" is the down)
+            } else if (l.slot == "set-up" && !spot_words_said.empty() && l.snap == spot_snap + 1) {
+                // (a yard line, not a distance: "second and ten" is the down; not a margin: "up six"; the very next
+                // snap only: a flag or a timeout between may say the spot again)
                 bool again = false;
                 for (const char* end : {".", ","})
                     for (std::size_t at = l.text.find(" " + spot_words_said + end); at != std::string::npos;
                          at = l.text.find(" " + spot_words_said + end, at + 1))
-                        again = again || !(at >= 4 && l.text.compare(at - 4, 4, " and") == 0);
-                CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ")");
+                        again = again || !((at >= 4 && l.text.compare(at - 4, 4, " and") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " up") == 0) ||
+                                           (at >= 5 && l.text.compare(at - 5, 5, " down") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " by") == 0));
+                CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ", " << spot_rule << "; " << l.rule << " snap " << l.snap << ")");
                 spot_words_said.clear();
             }
         }
@@ -216,8 +221,8 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
     // The teams' seasons: the home side's streak, the visitors' slide; the last game.
     bool home_streak = false, away_slide = false;
     for (const Line* l : stories) {
-        home_streak = home_streak || l->rule == "story.season.won_streak";
-        away_slide = away_slide || l->rule == "story.season.lost_streak";
+        home_streak = home_streak || l->rule.rfind("story.season.won_streak", 0) == 0; // (after the open's records: .after_preview)
+        away_slide = away_slide || l->rule.rfind("story.season.lost_streak", 0) == 0;
     }
     CHECK(home_streak);
     CHECK(away_slide);
@@ -297,7 +302,7 @@ TEST_CASE("injuries and roster firsts: who's out before kickoff, the backup's st
             CHECK_MESSAGE(n == 1, rule);
             firsts += n;
         }
-    CHECK(firsts >= 3);
+    CHECK(firsts >= 2); // (the draft pick's angle is a 70% chance)
 }
 
 // #110 groups 3-5: the league's ranks, the coach, the place and the trip, the analyst's key (told and checked), the

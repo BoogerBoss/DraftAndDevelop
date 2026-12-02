@@ -606,9 +606,8 @@ void AFootballGameDirector::PreSnapDefenceInput(APlayerController* PC)
 	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap(); // ready: the offense snaps it
 }
 
-// The controller this tick as a sim input. Offense: the camera looks up the field (+x), so stick up
-// = downfield, stick right = sim -y. Defence: the camera looks back at the offense (-x), so stick up
-// = toward the line, stick right = sim +y.
+// The controller this tick as a sim input. The camera looks up the field (+x) on offense and defence
+// alike (behind the QB), so stick up = the offense's downfield, stick right = sim -y.
 fsim::Input AFootballGameDirector::ReadPad(APlayerController* PC, bool bDefence) const
 {
 	if (!PC) return fsim::Input{};
@@ -636,7 +635,7 @@ fsim::Input AFootballGameDirector::ReadPad(APlayerController* PC, bool bDefence)
 		if (PC->IsInputKeyDown(EKeys::C)) Buttons |= fsim::kButtonJukeRight;
 		if (PC->IsInputKeyDown(EKeys::V)) Buttons |= fsim::kButtonTruck;
 	}
-	fsim::Vec2 Stick = bDefence ? fsim::Vec2(-SY, SX) : fsim::Vec2(SY, -SX);
+	fsim::Vec2 Stick(SY, -SX);
 	if (fsim::length(Stick) < 0.15) Stick = {};
 	return fsim::Input::from_stick(Stick, Buttons);
 }
@@ -1113,11 +1112,9 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 	Focus.Z = 0.f;
 	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
 	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
-	// On defence: further back and higher, behind the deepest safety, looking back at the offense.
-	const bool bD = HumanOnDefense();
-	const float Dir = bD ? -1.f : 1.f;
-	const FVector Loc(CameraFocus.X - Dir * (bD ? 2500.f : 1650.f), CameraFocus.Y * 0.5f, bD ? 1350.f : 950.f);
-	const FVector LookAt(CameraFocus.X + Dir * (bD ? 500.f : 1000.f), CameraFocus.Y * 0.6f, 0.f);
+	// Offense and defence alike (Rob 2026-12-02): behind the QB, looking up the field.
+	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
+	const FVector LookAt(CameraFocus.X + 1000.f, CameraFocus.Y * 0.6f, 0.f);
 	Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
 }
 

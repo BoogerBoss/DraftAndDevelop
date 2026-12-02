@@ -204,7 +204,6 @@ template <class R> void Game::momentum_shift(int team, R& r) const
     const int d = static_cast<int>(std::lround(Scalar(lvl) * f));
     if (d == 0) return;
     if constexpr (std::is_same_v<R, QbRatings>) {
-        r.decisions = nudge(r.decisions, d);
         r.each_mental([&](int& v) { v = nudge(v, d); });
         r.pocket = nudge(r.pocket, d);
         if (r.under_pressure >= 0) r.under_pressure = nudge(r.under_pressure, d);

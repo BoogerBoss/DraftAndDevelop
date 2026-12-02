@@ -21,6 +21,7 @@ Checks (each names the pattern it comes from):
   flag      P9   a pre-snap penalty line that never says there's a flag before the snap
   nameless  P5   a live call that names no player
   clock          "{clock} left" / "{clock} to go" / "at {clock}": the clock words already end in "left"
+  the            a team named without "the" ("Freedom need a gain"), except "Touchdown Freedom", "Freedom ball", scores
 """
 import json
 import os
@@ -50,6 +51,14 @@ FILLER = [
 ]
 PEOPLE = ("{qb}", "{carrier}", "{catcher}", "{target}", "{tackler}", "{sacker}", "{interceptor}", "{breaker}",
           "{coverer}", "{misser}", "{returner}", "{kicker}")
+
+
+# A team named the way crews say it (Rob 2026-12-02): "the Freedom", except "Touchdown Freedom", "First down Freedom",
+# "Timeout, Founders", "Freedom ball", a score call, or as an adjective ("a Freedom lineman").
+TEAM = re.compile(r"(?<![{\w])\{(team|other|off|def|home|away|flagged|leader|trailer|caller|iv_team|iv_other|inj_team|"
+                  r"inj_other|fav|dog|hot_team|cold_team|kicking|receiving|leader_before|trailer_before)\}")
+TEAM_OK_BEFORE = re.compile(r"(?:[Tt]ouchdown|[Ff]irst down|[Tt]imeout,?|\{lead_score\},|\{score_before\},|[Tt]he|[Aa]n?|that|[Vv]ersus|vs\.?) $")
+TEAM_OK_AFTER = re.compile(r"^(?: ball\b| \{lead_score\}| \{score_before\}| \d)")
 
 
 def rules():
@@ -87,6 +96,10 @@ def check_line(rule, line):
             out.append(("flag", "a pre-snap foul with no flag (P9)"))
     if re.search(r"\{clock\} (left|to go)|\bat \{clock\}", line):
         out.append(("clock", '"left" twice: {clock} already says it'))
+    for m in TEAM.finditer(line):
+        if not (TEAM_OK_BEFORE.search(line[:m.start()]) or TEAM_OK_AFTER.search(line[m.end():])):
+            out.append(("the", 'a team without "the": "the Freedom are", not "Freedom are" (Rob 2026-12-02)'))
+            break
     if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE + ("{off}", "{def}")):
         out.append(("nameless", "a live call that names nobody (P5)"))
     return out
@@ -101,7 +114,7 @@ def lint_files(limit):
             for check, why in check_line(r, line):
                 found.setdefault(check, []).append(f"{name} {r['id']}: {line}  <- {why}")
     print(f"{total} lines checked")
-    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless", "clock"):
+    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless", "clock", "the"):
         hits = found.get(check, [])
         print(f"  {check:9s} {len(hits)}")
     if limit:

@@ -76,9 +76,9 @@ games vs NFL per-team averages; `--log` prints one game's play-by-play), `--cali
 under centre), `--qbstats N [--te L] [--probe ID]` (time to throw, how dropbacks end, target shares by position, the
 home slot ID (default TE; any `--probe` id, e.g. QBdeep / QBscr / QBaway / QBagg on 1-20) set to L; `--te -1`
 splits a 99 tight end's value into catching and blocking), `--ratingeffect N` (#89: one player's rating +20, N
-paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--paired N [--cap P] [--pairedonly TEXT]` (#116: the faster
+paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--paired N [--cap P] [--pairedonly TEXT] [--pairedmin M]` (#116: the faster
 rating-effect test - paired plays from N games' snaps, each rating at 55 / 75 / 95 on the plays it can touch, in expected
-points, until clear or P plays; `docs/tuning-paired.txt`), `--qbrealism N` (a QB's stat line against real
+points, until clear (not before M plays, default 2000 - stopping early inflates) or P plays; `docs/tuning-paired.txt`), `--qbrealism N` (a QB's stat line against real
 ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambler beside it; `docs/tuning-qbrealism.txt`), `--soak N [--soak-games G]` (tendencies: random tendencies for every player, the #74
 soak checks; `docs/tuning-tendencies.txt`), `--coachsoak N` (coach tendencies #95: N games with play-callers' run <-> pass, tempo and aggression rolled
 vs all at 10; `docs/tuning-coachtendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a

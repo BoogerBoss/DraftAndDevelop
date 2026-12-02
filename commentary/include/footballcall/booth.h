@@ -307,6 +307,7 @@ private:
     void interview(int team, int person, const fsim::PlayRecord& rec, double at);
     void coach_interview(int team, const fsim::PlayRecord& rec, double at);
     std::set<std::pair<int, int>> touched_;
+    std::map<std::pair<int, int>, int> fouls_by_; // flags on each man today (team, person)
     int interviews_ = 0;
     std::array<bool, 2> coach_told_iv_{};
     std::array<int, 2> to_seen_{-1, -1}, to_used_{};
