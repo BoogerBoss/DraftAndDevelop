@@ -176,6 +176,9 @@ constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is pic
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
 constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate QB leads it away from the nearest defender (m)
+// Great throws (Rob 2026-12-02): a contest's cost to the catch and the defender's swat x(1 - kPlaceTight x (placement - 0.75)),
+// between x0.5 and x1.5 - a good passer's tight-window ball is caught more and swatted less.
+constexpr Scalar kPlaceTight = Scalar(1.0);
 constexpr Scalar kRouteWindow = Scalar(2.5); // #34 round 2: a short throw's contest, less for a route runner
 constexpr Scalar kStrideCatch = Scalar(2.5); // #34 round 2: the catch's slowdown, less for a route runner
 constexpr Scalar kCoverWindow = Scalar(3.0); // #34 round 2: the contest, more for a good cover man
@@ -1864,6 +1867,10 @@ type = ThrowType::Touch;
             const Scalar s = unit(q.acc_short_r()), m = unit(q.acc_medium_r()), d = unit(q.acc_deep_r());
             return x < Scalar(13.5) ? blend(s, m, (x - 7) / 4) : blend(m, d, (x - 16) / 4);
         }();
+        // Great throws are the QB's (Rob 2026-12-02, #14 B4): his placement into a tight window - the accuracy for this
+        // throw and his timing (anticipation) - sets how much a contest costs the catch and how often the defender gets a
+        // hand to it (kPlaceTight, at the catch point).
+        throw_place_ = Scalar(0.7) * accuracy + Scalar(0.3) * unit(setup_.qb.anticipation_r());
         // Ball placement (#34 fix pass): he puts it on the receiver's far side from the nearest
         // defender at the catch (where that man will be halfway through the flight), by up to
         // kPlaceAway x 2 x (accuracy - 0.5) m - 0.3 m at 75, 0.6 at 99 - less the farther the man
@@ -2230,6 +2237,8 @@ constexpr Scalar kSqueezeAt = Scalar(0.8), kSqueezeReach = Scalar(3); // the dow
 constexpr Scalar kPinCatch = Scalar(0.25), kPinRoom = Scalar(9 * 0.9144), kPinFull = Scalar(3 * 0.9144);
 constexpr int kPinRecent = 150; // ticks: a squeeze won this recently before the throw still has him ridden
 constexpr Scalar kPinOver = Scalar(0.5); // m: his man no more than this outside him (on top of him counts)
+Scalar PassPlay::place_tight() const { return clamp(1 - kPlaceTight * (throw_place_ - Scalar(0.75)), Scalar(0.5), Scalar(1.5)); }
+
 void PassPlay::resolve_ball()
 {
     // A jumped throw (#34 fix pass): the unseen help defender meets it in its lane - picked with
@@ -2443,7 +2452,7 @@ if (roll < p_int * over) {
 }
 // The swat reads the reach edge harder than the pick (Rob 2026-12-02: the long, high-jumping defender gets his hand
 // to it): x(1 - kJumpSwat x h), at least x0.3; a hit at the man stays on the pick's.
-const Scalar over_pbu = hit ? over : max(Scalar(0.3), 1 - kJumpSwat * hgt);
+const Scalar over_pbu = hit ? over : max(Scalar(0.3), 1 - kJumpSwat * hgt) * place_tight();
 if (roll < p_int * over + p_pbu * over_pbu) {
     report_.ball_play = hit ? 6 : 2;
     report_.broken_up = true;
@@ -2488,7 +2497,7 @@ if (roll < p_int * over + p_pbu * over_pbu) {
                 }
             }
             const Scalar p = kCatchBase - pin_cost + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-- min(air > 15 ? kDeepContestMax : Scalar(0.5), over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
+- min(air > 15 ? kDeepContestMax : Scalar(0.5), place_tight() * over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
 // A ball he had to adjust to (behind him, away from his path) is harder to hold.

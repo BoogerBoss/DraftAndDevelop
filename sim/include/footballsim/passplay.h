@@ -1040,6 +1040,7 @@ private:
     int choose_side();
     Input receiver_ai(int i);
     void pin_lean(int i, Input& in) const; // #89 T3-29: the squeeze rides him toward his sideline
+    Scalar place_tight() const;            // the QB's placement against a contest (kPlaceTight)
     Input defender_ai(int i);
     void setup_coverage(Vec2 (&spots)[7]);
     void read_coverage();
@@ -1242,6 +1243,7 @@ private:
     int fb_ = -1;                        // 21 / 22 personnel: the fullback
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
     int te_lead_ = -1;                   // #89 T2-23: the tight end inserting through the hole on a run (-1 none)
+    Scalar throw_place_ = Scalar(0.75);  // the QB's placement on this throw: 0.7 x his accuracy there + 0.3 x anticipation (Rob 2026-12-02)
     int flex_ = -1;                      // 11 personnel, flexed: the tight end in the slot (not in-line: te_ is -1)
     bool big_nickel_ = false;            // defender 2 is the big nickel (a third safety)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass

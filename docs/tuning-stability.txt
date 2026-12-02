@@ -1,0 +1,20 @@
+Stability (tune --stability 6 --stab-shuffle): a 32-team league, fixed varied ratings, 6 17-game seasons; r = season against season
+(mean over consecutive pairs), players past the floor. Ratings never change, so r is the share of the stat the
+man decides: a real league's year-to-year r sits under it. Points of margin per win over .500: 30.3 (real mid-to-high 30s).
+
+stat                                           sim r   in role  real r      n
+pass rusher: sacks per pressure                 0.69     -0.03    0.00    112
+coverage: yards per coverage snap               0.69      0.40    0.28    251
+back: EPA per carry                             0.31      0.22    0.05     64
+receiver: contested-catch rate                  0.19      0.07    0.00    192
+QB: great throws (Rob: skill)                   0.47      0.47    0.40     32
+QB: deep-throw rate (real est.)                 0.61      0.61    0.65     32
+QB: 3rd-down short of the sticks (real est.)    0.62      0.62    0.50     32
+QB: EPA per dropback (control)                  0.72      0.72    0.50     32
+QB: sacks per pressure faced (real est.)        0.57      0.57    0.60     32
+
+By role (all seasons pooled; rate / sample):
+  pass rusher: sacks per pressure: rush 0 0.37/5254; rush 1 0.12/4360; rush 2 0.13/3782; rush 3 0.37/5094; defender 2 0.49/500; defender 3 0.43/67; defender 4 0.35/1605; defender 5 0.53/249; defender 6 0.41/1879; backer 0 0.45/88; backer 1 0.42/219; bench edge 0.37/1962; bench tackle 0.14/2997; bench defensive back 0.41/263; bench linebacker 0.31/410; special teams 0 0.36/33;
+  coverage: yards per coverage snap: defender 0 0.87/127624; defender 1 0.87/127481; defender 2 1.25/99482; defender 3 0.88/34334; defender 4 0.46/118291; defender 5 0.58/129092; defender 6 0.67/125808; backer 0 0.62/37908; backer 1 0.93/117116;
+  back: EPA per carry: receiver 4 0.02/36867; bench back -0.04/31867; bench receiver -0.12/244;
+  receiver: contested-catch rate: receiver 0 0.53/5480; receiver 1 0.56/5010; receiver 2 0.58/5118; receiver 3 0.52/5567; receiver 4 0.69/2670; bench back 0.65/2242; bench receiver 0.51/2408; tight end 0.60/7004; special teams 0 0.50/12;

@@ -126,6 +126,9 @@ int run_paired(int games, int cap); // paired.cpp (#116)
 extern std::string g_paired_only;
 extern int g_paired_min;
 int g_paired = 0, g_paired_cap = 200000;
+int run_stability(int seasons); // stability.cpp
+extern bool g_stab_no_momentum, g_stab_no_injuries, g_stab_shuffle;
+int g_stability = 0;
 std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
@@ -1149,6 +1152,10 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--paired") && i + 1 < argc) g_paired = std::atoi(argv[i + 1]); // #116
         if (!std::strcmp(argv[i], "--cap") && i + 1 < argc) g_paired_cap = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--stab-nomomentum")) g_stab_no_momentum = true;
+        if (!std::strcmp(argv[i], "--stab-noinjuries")) g_stab_no_injuries = true;
+        if (!std::strcmp(argv[i], "--stab-shuffle")) g_stab_shuffle = true;
+        if (!std::strcmp(argv[i], "--stability")) g_stability = i + 1 < argc && std::atoi(argv[i + 1]) > 0 ? std::atoi(argv[i + 1]) : 2;
         if (!std::strcmp(argv[i], "--pairedonly") && i + 1 < argc) g_paired_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--pairedmin") && i + 1 < argc) g_paired_min = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
@@ -1196,6 +1203,7 @@ int main(int argc, char** argv)
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
     if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
     if (g_paired > 0) return run_paired(g_paired, g_paired_cap);
+    if (g_stability > 0) return run_stability(g_stability);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
     if (g_pacheck > 0) return run_pacheck(g_pacheck);

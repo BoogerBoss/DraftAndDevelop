@@ -72,9 +72,9 @@ constexpr Scalar kTrust = Scalar(1.6);   // the window bar: - x (receiver qualit
 constexpr Scalar kHotDepth = Scalar(2.0); // pass timing step 4: a hot candidate this far past the line will do (yd; was 3)
 constexpr Scalar kHitch = Scalar(0.25);       // pass timing step 4: rhythm / deep drops throw the first read off a hitch this long after the set (s)
 constexpr Scalar kCheckdownWait = Scalar(1.5); // #34 step 2b: the checkdown waits this long after the set (s; was 1.1)
-constexpr Scalar kDeepLook = Scalar(0.8);      // #74: throws deep moves that wait by up to 0.4 s either way (research 0.4 x r; est. wider)
+constexpr Scalar kDeepLook = Scalar(1.6);      // #74: throws deep moves that wait by up to 0.8 s either way (research 0.4 x r; est. wider; 0.8 until Rob 2026-12-02: style must repeat)
 constexpr Scalar kDeepBar = Scalar(1.6); // the window bar for 20+ air yards (#34 step 2b tried 1.2: sacks fell to 1.9 a game)
-constexpr Scalar kDeepTakes = Scalar(0.6); // #74: throws deep takes a deep window up to 0.3 m tighter (at 100) or waits 0.3 m wider (at 0)
+constexpr Scalar kDeepTakes = Scalar(1.4); // #74: throws deep takes a deep window up to 0.7 m tighter (at 100) or waits 0.7 m wider (at 0) (0.6 until 2026-12-02)
 constexpr Scalar kAwayLate = Scalar(1.2); // s after the set: from here a closing pocket can mean a throwaway (Rob 2026-11-22)
 constexpr Scalar kAwayNear = Scalar(3.5); // yd: ...a free rusher this close
 
