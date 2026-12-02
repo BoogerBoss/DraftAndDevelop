@@ -452,7 +452,7 @@ void Booth::declare(RuleSet& rules)
     // Referee: his announcement; Verdict: the analyst on the flag; FlagResult: the down after a flag took the play
     // away; Decision: the analyst before a fourth-down try; Read: the analyst before the snap on the defense's look.
     for (const char* e : {"PreSnap", "PlayCall", "Result", "Analyst", "Angle", "Flag", "Follow", "Referee", "Verdict", "FlagResult",
-                          "Decision", "Read", "Tally"})
+                          "Decision", "Read", "Tally", "AnalystMore"})
         rules.declare(with_angle_teams({e, kSnapFacts, kSnapTokens, kSnapNeeds}));
     // PenaltyRef / PenaltyVerdict: the same for a flag before the snap; KickDecision: the analyst on a punt or a kick
     // in going-for-it country.
@@ -1834,7 +1834,13 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     if (!wiped && roster_first && cursor_ + kLongLine <= gap_ - kSpace) say("Angle", "angle", f, cursor_, rec.quarter, clock);
     // A flag that took the play away (accepted): no take on a play that didn't count (reviews 2026-12-01: "had all day"
     // on a hold, a run judged that holding wiped out); the verdict judges the call.
-    if (!wiped && cursor_ + kLongLine <= gap_ - kSpace) say("Analyst", "analyst", f, cursor_, rec.quarter, clock);
+    if (!wiped && cursor_ + kLongLine <= gap_ - kSpace) {
+        const std::size_t before = lines_.size();
+        say("Analyst", "analyst", f, cursor_, rec.quarter, clock);
+        // His second beat (quiet 61%; reviews: one-sentence analyst turns, P13/P16): what the play means next - the
+        // down it leaves, the man's day, the drive, the game - straight on from his take, when there's room.
+        if (lines_.size() > before && cursor_ + 8 <= gap_ - kSpace) say("AnalystMore", "analyst", f, cursor_ + 0.2, rec.quarter, clock);
+    }
     if (!wiped && !roster_first && f["angle_top"] > 0 && cursor_ + kLongLine <= gap_ - kSpace) {
         Facts g = f;
         add_angles(g); // (an angle the analyst just used is spent)

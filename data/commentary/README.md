@@ -454,6 +454,11 @@ interview line, and the result didn't already give a running total), a man's run
 drive so far, in the dead time (`today_*`, `qb_today_*`, `tackler_today_tackles`, `drive_count`, `drive_gained`,
 `tied_now`). Keep each rule's `max_per_game` low: these are the lines that repeat.
 
+`AnalystMore` (the analyst, slot `analyst`; snap facts and tokens): his second beat, straight on from an `Analyst` line
+when there's room - what the play means next (the down it leaves: `next_down`, `next_distance`,
+`{next_down_distance}`), the man's day, the drive, third downs today (`off_third_*`), the game late. Always his
+opinion or plan; topic `more`, a low `max_per_game`.
+
 `Timeout` / `TimeoutFollow`: a timeout taken since the last snap (a team's count dropped within the half), said before
 the next snap. Facts `caller_off` (the team about to snap called it), `caller_margin`, `caller_left`, `kick_next` (a
 field goal is next: icing), `quarter`, `clock`, `two_minute`, `late_close`, `down`, `distance`, `to_goal`; tokens
