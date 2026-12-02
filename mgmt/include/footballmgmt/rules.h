@@ -183,6 +183,7 @@ struct LeagueAndCapRules {
     int seasonGames = 16;
     int playoffTeams = 12;
     int playoffByes = 2;
+    int internationalGames = 0; // #18: regular-season games a year at neutral sites abroad
     bool playoffReseed = true;
     bool divisionWinnersGuaranteedTopSeeds = true;
 };

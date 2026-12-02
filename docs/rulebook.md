@@ -27,7 +27,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
 34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence ·
-39 Rules from the league · 40 How the cap grows · 41 The league office.
+39 Rules from the league · 40 How the cap grows · 41 The league office · 42 Changes between seasons.
 
 ---
 
@@ -3895,6 +3895,7 @@ and compares it snap for snap). Only keys the engine reads can be put to a vote 
 | `scoring.twoPointYardLine` | `two_point_from` | 2 |
 | `penalties.false_start.yards` / `offside` / `offensive_holding` / `defensive_holding` / `offensive_pass_interference` | `false_start_yards` / `offside_yards` / `holding_yards` / `defensive_holding_yards` / `opi_yards` | 5 / 5 / 10 / 5 / 10 |
 | `leagueAndCap.seasonGames` | not the engine: the schedule | 16 (Modern pro 17) |
+| `leagueAndCap.preseasonGames` / `playoffTeams` / `playoffByes` / `internationalGames` | not the engine: the calendar, the bracket, the schedule (rule 42) | 4 / 12 / 2 / 0 |
 
 **Not read by the engine (not votable):**
 - `timing.playClockSeconds`: the engine has a `play_clock` field but nothing reads it (no delay of game).
@@ -3948,6 +3949,11 @@ on the cap of the new deal's first season (so it's known at least a year ahead).
   last cap grown at the expected base growth (plus a signed deal's jump, or the expected jump of about 11 % where a
   deal is due to start).
 - All of it runs whatever the business layer is (Off included).
+- **Minimum salaries follow the cap**, so a season not yet announced has a projected minimum that moves with the
+  projection. A rookie deal's yearly raise is capped at 25 % of year one, but a year lifted to its season's minimum when
+  signed is exempt (as in the pro rule: a raise up to the minimum is always allowed) and stays exempt when the
+  projection later drops below it. Found in the M4 20-season soak: a pre-December projection with a TV jump, revised
+  down on 10 December 2045, made 91 days of 2045 rookies' second years look like 25 % breaches.
 
 **Clubs planning.** A club plans next season with its staff's range: a cautious GM (aggression 1) at the low end, an
 aggressive one (20) at the midpoint, in between by aggression. Next season's re-sign budget (`next_cap_budget`) and
@@ -4023,3 +4029,99 @@ supports, neutral or opposes.
 
 **Where you see it.** The export's `leagueOffice`: the commissioner, his two words, the owners' approval word, the
 recent rulings (with the quote) and each commissioner's era (seasons, rulings, mean conduct games).
+
+## 42. Changes between seasons (group 10 M4, #18)
+
+The league changes its own rules a little each year, by a vote of the owners. Data: `data/league/committee.json`
+(the catalogue, triggers, the vote), `data/league/international-sites.json`, `data/schemes/schemes.json` `counters`.
+
+**The calendar.** At the combine (mid-February) the competition committee publishes its proposals (a to-do). The
+owners vote at the annual meeting (late March, 17 days into the new league year). A passed change takes effect the
+season after the vote: voted in March 2029, in force for the 2030 season (rule 39: it waits for its new league year).
+
+**What can be voted.** Only rules the engine or the schedule reads (rule 39). A rule the engine ignores would change
+nothing, so it stays off until the engine reads it. Never voted: the cap and every contract rule, sliders. Today's
+catalogue:
+
+| Item | Steps | Pushes scoring | AI value (analytics GMs at once, old-school a season later) |
+|---|---|---|---|
+| Two-point tries from the 1 | 2 -> 1 | up (+0.25 points a team-game) | RB +1 %, TE +0.5 % |
+| Defensive holding / illegal contact | 5 -> 10 yards | up (+0.6) | CB -2 %, WR +1.5 %, S -0.5 % |
+| Offensive pass interference | 10 -> 15 yards | down (-0.3) | WR -1 %, CB +0.5 % |
+| Punt touchbacks | the 20 -> the 25 | up (+0.3) | P -3 % |
+| Regular-season overtime | 10 -> 15 minutes | - (fewer ties) | - |
+| One more regular-season game | +1 game, -1 preseason game; at most 20 | - | - |
+| Playoff field | 12 teams, 2 byes -> 14 teams, 1 bye a conference | - | - |
+| International games | 0 -> 2 a season | - | - |
+
+Each item can also be proposed back a step (a repeal), except the last three (owners never give back revenue).
+
+**Where proposals come from.** Each item gets a strength each year:
+- 0.2 routine interest, plus a little noise (sd 0.1);
+- **scoring**: league points a team-game over the last two seasons against 23 (band 20-26): every 3 points below adds
+  1 to the items that raise scoring (and to repeals of those that lower it); above, the other way;
+- **overtime**: ties a season (two-season mean) / 1.5;
+- **the extra game**: +0.8, and **only while TV talks are open** (rule 40); other revenue items +0.35;
+- a narrowly failed item (missed by under a tenth of the clubs) comes back next year +0.3 stronger.
+
+2-4 items are drafted a year (those at 0.25 or more first); the commissioner puts the top 3 on the ballot and takes a
+stance on each (rule 41: supports at 0.65 or more, opposes at 0.35 or less).
+
+**Waits.** A failed item waits 2 years (a narrow fail: none). A changed item (either way) isn't proposed again for 5
+seasons, so nothing flips straight back.
+
+**The vote.** 3/4 of the clubs (24 of 32). An AI club votes yes when this is above 0:
+- -0.3 (every change starts behind), + 0.35 x the trigger strength (at most 2), + the room's mood on that proposal
+  (shared by every club, sd 0.3), + its own noise (sd 0.45);
+- the commissioner's stance: +0.35 supports, -0.35 opposes;
+- scoring items: 0.06 per point of its own scoring lean (its games' points last season over the league's) and 0.04
+  per point of its head coach's Aggression above 10.5, in the item's direction; other items half the Aggression term;
+- revenue items: +0.35, +0.08 per point of its owner's motive toward Profit;
+- a dynasty (2 titles in 4 seasons): every other club leans 0.5 against what the dynasty does best (its own lean),
+  the dynasty 0.5 the other way.
+
+Your club: your Yes / No (`committee_cast`); if you don't vote, your staff vote as an AI club would.
+
+**Override (Commissioner mode).** You can reverse a vote of this league year (`committee_override`): force a failed
+change in or keep a passed one out. The save switches to Commissioner mode for good (`commissionerMode` in the export).
+
+**Schedule changes.**
+- 18 or more games bring a second bye (the bye window widens to the season's 3rd-last week).
+- A longer season starts a week earlier for every week its playoffs would otherwise reach the season's end (a
+  20-game season opens a week or two early); the preseason loses a game with each extra game.
+- **International games:** each season's games go to North American clubs (the European clubs' home games are
+  international already): volunteers first (an AI club volunteers 15 % of the time, more with a profit owner), then
+  the clubs that hosted longest ago; no club hosts twice in 4 seasons. The game is one of the host's home games after
+  week 1, at a neutral city with no league team (Mexico City, Dublin, Frankfurt, Berlin, Barcelona, Sao Paulo). No
+  club makes transatlantic trips in consecutive games (an international game is a trip for both clubs). No home
+  edge; the host's gate is paid as the league's fee; both clubs' international fans grow (the fan model's abroad game).
+  A club may refuse once in 4 seasons with a reason; the league moves the game to the next club.
+  (The 11v11 engine still gives the host its home side; a neutral-site flag is the sim session's work.)
+
+**League scoring in the placeholder engine.** Without the 11v11 sim, league scoring drifts by era (each season
+0.85 x last season's drift + a normal step, sd 0.5) and each change in force moves it by its points estimate. Overtime
+ties scale with overtime's length (10 minutes = the data's 12 %). With the sim, the rules themselves play.
+
+**AI value after a change.** A passed change nudges AI value by position (table above): GMs at analytics 11+ at the
+announcement, the rest from the next league year. After its first season the league's measured scoring change
+(against the season before) rescales the nudge (measured / expected, 0-2).
+
+**Scheme trends.**
+- Each season the clubs' offensive and defensive families, their wins and the champion's are kept.
+- Hot: a family's win share over the last two seasons minus 0.5, the champion's games counted twice. A new head
+  coach's scheme pick (and a new coach's main family) is weighted x exp(3 x hot), between 1/3 and 3.
+- Counters: when an offensive family passes 35 % of the clubs, its counters (schemes.json) get x exp(1.5 x
+  (share - 35 %) / 15 %), at most e^2.
+- It fades by itself: the two-season window moves on.
+
+**The coaching carousel.**
+- A club's read of a coordinator or head-coach candidate adds 3 x hot of his main family.
+- Fashion: the profiles (offence / defence / other; under 45 or not) of head coaches hired in the last 3 seasons who
+  won 55 % since or a title; a head-coach candidate adds 1.5 x his profile's share, and asks x (1 + 0.15 x share).
+- A champion's head coach, coordinators and position coaches: +1 in every club's read (asked for first).
+
+**The State of the League report** (after the awards, once a year, FYI): scoring and ties, the changes in force with
+their measured effect, next season's changes, scheme shares and wins, the carousel's line ("5 of 7 head coach hires
+came from offence"), the cap outlook, next season's games, playoff field and international games. The export's
+`committee`: proposals and votes (each club's vote), changes, the trends, the reports and the almanac's eras (runs of
+seasons with the same voted rules).

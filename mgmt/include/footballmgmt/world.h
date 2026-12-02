@@ -834,6 +834,49 @@ struct LeagueOffice {
     double approval = 60;                // the owners' approval of him, 0-100
     int lastVoteSeason = -100, nextId = 1;
 };
+// Group 10 M4 (#18): the competition committee (committee.h). A proposal moves one catalogue entry a step.
+struct CommitteeProposal {
+    std::string id, entry;               // "P2031-1"; the catalogue entry
+    int published = 0, voteSeason = 0;   // the day it was published; the league year of its vote (the annual meeting)
+    Json from, to;                       // the values (one per key) before and after
+    int direction = 0;                   // +1 more scoring, -1 less, 0 neither
+    std::string kind, trigger, stance;   // rule | revenue; why it was raised; the commissioner's stance
+    double strength = 0;
+    bool repeal = false;                 // a step back toward an earlier value
+    bool voted = false, passed = false, overridden = false;
+    int yes = 0, need = 0;
+    std::map<std::string, bool> votes;   // team -> yes
+};
+// A passed change and how the league read it.
+struct CommitteeChange {
+    std::string proposal, entry;
+    int announced = 0, effective = 0;    // league year of the vote; the season it takes effect
+    int direction = 0;
+    double expectPoints = 0;             // the catalogue's estimate (points a team-game)
+    double measured = 0, scale = 1;      // after its first season: points change measured, and the nudges' rescale
+    bool measuredDone = false;
+    std::map<std::string, double> nudges; // position key -> % of AI value
+};
+struct LeagueCommittee {
+    bool ready = false;
+    std::vector<CommitteeProposal> proposals;
+    std::vector<CommitteeChange> changes;
+    std::map<std::string, int> waitUntil, lockedUntil; // entry -> first league year it may be proposed again
+    std::map<std::string, double> carry;               // entry -> extra strength next year (a narrow fail)
+    std::map<std::string, bool> userVotes;             // proposal id -> your vote (unset: your staff vote)
+    bool commissionerMode = false;                     // the save's permanent badge (an overridden vote)
+    double basePoints = 22, drift = 0;                 // the placeholder engine's league scoring: base and era drift
+    std::map<std::string, std::map<std::string, double>> roleFactor; // team -> position key -> AI value factor
+    std::map<std::string, double> hot;                 // scheme family -> trend (success over two seasons; + champion)
+    std::map<std::string, double> counter;             // defensive family -> counter pull (an offensive family past 35 %)
+    std::map<std::string, double> fashion;             // coach profile -> share of recent successful head-coach hires
+    std::map<int, Json> schemeSeasons;                 // season -> shares and wins per family, the champion's
+    std::map<int, Json> reports;                       // season -> the State of the League report
+    std::map<std::string, int> hosted, refused;        // team -> last season it hosted an international game / refused
+    double baseTie = 0.12;                             // the placeholder engine's overtime tie chance at the league's start
+    int baseByes = -1, baseWindowLast = 0;             // the league's own byes a team and bye window (a second bye at 18+ games)
+    int nextId = 1;
+};
 
 class World {
 public:
@@ -868,6 +911,7 @@ public:
     std::map<int, std::vector<std::string>> rulesChanged; // season -> what changed ("group.setting: a -> b")
     CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
     LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
+    LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

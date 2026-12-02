@@ -263,14 +263,14 @@ group 7 overview.
 ### #18 Between seasons
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Proposals 2–4 a year, 3–8 passed a decade, rare flip-backs | no system | committee not built |
-| Scoring stays in band over 30 seasons | no system | |
-| Return rate moves with the kickoff rule | no system | |
-| Scheme diversity (no family > 50 % for 5+ seasons, 3 families with 3+ teams) | missing | schemes in code; no row |
-| Dynasties: longest title run, titles by top team | missing | |
-| International / extra games never break travel rules | no system | |
+| Proposals 2–4 a year, 3–8 passed a decade, rare flip-backs | built | committee · drafted **watch** 1.8 [20s 1.6] (ratchets shrink the list); passed ok 6.0 [20s 5.5]; meetings with none ok 56 %; flip-backs ok 0 [20s **watch** 1.5: one, the punt touchback back after exactly 5 seasons] (group 10 M4) |
+| Scoring stays in band over 30 seasons | built | committee · ok 22.0 [20s 23.0]; seasons outside 20–26 ok 0 % (placeholder engine: era drift + each change's estimate) |
+| Return rate moves with the kickoff rule | no system | kickoffs aren't read by the engine; no kickoff item to vote on |
+| Scheme diversity (no family > 50 % for 5+ seasons, 3 families with 3+ teams) | built | schemes · largest family ok 28.1 % [20s 29.4]; 50 %+ runs ok 0; under 3 families ok 0 %; champion's family 3 seasons on **watch** −0.9 [20s −0.2] (0–15) |
+| Dynasties: longest title run, titles by top team | built | dynasty · longest run ok 2 [20s 2]; top club ok 20 % [20s 15] |
+| International / extra games never break travel rules | built | committee · ok 0 [20s 0]; international games 1.4 a season [20s 1.7] |
 | League days on the timeline once a season (annual meeting, December projection, cap day, Black Monday) | built | timeline · ok 1.00 each (group 10 M1) |
-| No rule changes in force before votes exist | built | timeline "Rule changes in force" · ok 0 (until M4) |
+| New league years with voted rule changes in force | built | timeline · ok 0.40 a season [20s 0.40] (M4's votes; 0–1) |
 
 ### #19 Joint practices
 | Check (target) | Status | Row · verdict / note |

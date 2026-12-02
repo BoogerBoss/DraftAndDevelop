@@ -150,3 +150,78 @@ stance. M4 fills the scores from its triggers.
 
 **Where you see it.** `leagueOffice` in `franchise.json` (the card's data). The almanac isn't built; the eras list is
 its data. Rulings on your players: a `league_ruling` to-do; commissioner news (new, retired, a vote): `league` FYI.
+
+## M4: #18 changes between seasons
+
+**The catalogue file.** The brief names `rules/committee.json`, but every `.json` in `data/rules/` is read as a rules
+preset (`rule_presets`), so it is `data/league/committee.json` (beside the league office's file).
+
+**What's votable today.** Rob's rule: only what the engine reads. Of the engine-read keys, the ones that are real
+rule debates: the two-point spot (2 -> 1; the engine's line is a whole yard), defensive holding yards (5 -> 10, the
+"illegal contact emphasis" row: the engine has no separate illegal contact foul), offensive pass interference yards,
+the punt touchback spot (25 is a real proposal; kickoffs aren't read), regular-season overtime length. Plus the
+schedule items management reads: games, the playoff field, international games (a new rules key,
+`leagueAndCap.internationalGames`, 0 in both presets). Not in: kickoff style and touchback, onside rules, overtime
+format, PAT distance, roughing, safety rules, replay, roster sizes, play clock: the engine doesn't read them (rule 39).
+So **no safety items exist yet**: the commissioner's safety lean has nothing to act on; the injury, kick-return,
+replay and "dominant tactic" triggers wait for those rules. Timeouts and quarter length are read but have no trigger
+and no real debate: left out.
+
+**Triggers from what exists.** Game results carry scores only (the soak's placeholder engine), so the triggers are
+league scoring (two-season points a team-game against 23, band 20-26) and ties (for overtime). Strength: every 3
+points from 23 = 1. Routine interest 0.2 and a little noise so there is always a list (2-4 a year), and the
+committee's own read moves year to year.
+
+**Scoring needs to move for the loop to mean anything.** The placeholder engine plays a fixed 22 points, so nothing
+would ever trigger and no change would ever show. Two additions, placeholder only: an era drift (sd 0.5 a season,
+pulled back 15 % a year: about +-1 point over time) and each change in force moving scoring by its catalogue
+estimate. Ties scale with overtime's length. With the 11v11 sim neither applies: the rules play.
+
+**The vote's terms.** #18 lists the terms (roster and scheme at the affected roles, the head coach's Aggression, the
+dynasty, the stance, owner motive, noise) without numbers. A club's "interest" in a scoring change is its own scoring
+lean: the points in its games last season over the league's (offence-heavy clubs like more scoring). A status-quo
+pull (-0.3), a shared mood of the room per proposal (sd 0.3: some items carry the room, most don't) and a 3/4 bar
+aim at 3-8 passed a decade from 2-4 proposals a year; the soak checks it (a first pull of -0.55 passed nothing: the
+best item got 17 of 24 votes).
+Revenue items: owners like money (+0.35), profit owners more.
+
+**Cooldowns.** "A failed proposal waits 2 years": skips the next two meetings. "Narrowly" = within a tenth of the
+clubs of passing: back next year, +0.3. "Flip-backs rare": a changed item isn't proposed again for 5 seasons (either
+way), which makes a flip-back inside 5 seasons impossible; the soak row stays as the check.
+
+**Ratchets.** Revenue items (extra game, playoff field, international games) are never proposed back. No safety
+items exist to ratchet.
+
+**Your vote.** Unset = your staff vote as an AI club (the same terms). The vote happens on the meeting day whether or
+not you looked at the ballot (a to-do at publication). Override: only this league year's votes, before they take
+effect; the reverse patch is scheduled for the same season (it wins the merge).
+
+**Second bye and dates.** At 18+ games the league's bye count goes to 2 and the bye window ends at the 3rd-last week
+(32 teams x 2 byes need more than the 10-week window at 6 a week). The calendar's season end is fixed in the data
+(a month before the new league year); a season long enough to push its playoffs past it opens a week earlier per
+week. Only a 19-20-game season does today.
+
+**International games.** "Volunteers, then rotation": an AI club volunteers with 15 % (+10 % per point of owner
+motive toward Profit), your club only by the rotation. Hosts are North American clubs (the 4 European clubs' home games
+already count). The pool is real cities with no league team (data). The travel rule ("no back-to-back transatlantic
+trips") was an away-trip rule; an international game counts as a trip for both clubs, and the schedule check reads
+it. The league's fee "roughly covers" the gate: the host's gate is counted as usual. Refusal reasons are free text
+(the brief's examples: a stadium opening, a playoff race); AI clubs don't refuse. **The 11v11 engine has no neutral
+site** (Part S): a simmed international game still has a home side.
+
+**AI value nudges.** On the trade and roster valuation's position factor (the AI's own value), per club, not the
+market table (`market.json` topShare is league-wide; a per-club factor lets analytics GMs move first). "Analytics" =
+#44's analytics scale 11+. The measured effect is the league's scoring change in the rule's first season against the
+season before (noisy: one season), rescaling the nudge 0-2; items with no scoring estimate keep their nudge.
+
+**Scheme trends.** A team's scheme changes only with a new head coach (group 8), so the trend works through his pick:
+a weight x exp(3 x hot), hot = the family's two-season win share - 0.5 with the champion's games doubled; newly
+generated coaches' main family uses the same weights (they "learned what wins"). Counters: the table in
+`schemes.json` from 09-counters (offence families mapped to our defensive families by my reading). Role demand by
+scheme share (#9) is **not built**: the market is league-wide and a scheme-to-role table doesn't exist yet.
+
+**Carousel fashion.** Profile = side (his last coordinator job) and age (under 45). A successful hire: 55 %+ win
+share since, or a title. Champions' staff: +1 in every club's read (the read ranks who gets interviewed first).
+
+**The report and the almanac.** The State of the League report's data is kept per season (`committee.reports`); the
+almanac's eras are runs of seasons with the same voted rules (from the rules history). The UI pages are Part U.

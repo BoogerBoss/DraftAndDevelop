@@ -411,6 +411,7 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         l.seasonGames = g.i("seasonGames", 1, 30);
         l.playoffTeams = g.i("playoffTeams", 2, 40);
         l.playoffByes = g.i("playoffByes", 0, 20);
+        l.internationalGames = g.i("internationalGames", 0, 8);
         l.playoffReseed = g.b("playoffReseed");
         l.divisionWinnersGuaranteedTopSeeds = g.b("divisionWinnersGuaranteedTopSeeds");
         if (l.tradeDeadlineWeek > l.seasonGames + 4) p.add("leagueAndCap.tradeDeadlineWeek is after the season ends");

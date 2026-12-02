@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/rules.h"
@@ -151,6 +152,7 @@ void timeline_calendar_event(World& w, const std::string& eventId)
         for (const auto& [ps, patch] : pending_rule_changes(w)) pending[std::to_string(ps)] = patch;
         league_event(w, "annual_meeting", "The league's annual meeting", {{"pending", pending}});
         office_annual_meeting(w); // #83: the owners' vote on the commissioner when their approval is very low
+        committee_annual_meeting(w); // #18: the owners vote on the committee's ballot
     }
 }
 
@@ -178,6 +180,10 @@ const std::vector<EngineRule>& engine_rules()
         {"penalties.defensive_holding.yards", true, "defensive holding yards"},
         {"penalties.offensive_pass_interference.yards", true, "offensive pass interference yards"},
         {"leagueAndCap.seasonGames", true, "games a season (the schedule, not the engine)"},
+        {"leagueAndCap.preseasonGames", true, "preseason games (the calendar, not the engine)"},
+        {"leagueAndCap.playoffTeams", true, "the playoff field (the bracket, not the engine)"},
+        {"leagueAndCap.playoffByes", true, "first-round byes a conference (the bracket, not the engine)"},
+        {"leagueAndCap.internationalGames", true, "games a year at neutral sites abroad (the schedule; the engine still gives the host its home side)"},
         {"timing.playClockSeconds", false, "the engine doesn't model the play clock (no delay of game)"},
         {"kicking.kickoffTouchbackYardLine", false, "the engine plays the modern kickoff (touchback at the 35) under any preset"},
         {"overtime.regularSeasonFormat", false, "the engine's overtime is always both-possess"},

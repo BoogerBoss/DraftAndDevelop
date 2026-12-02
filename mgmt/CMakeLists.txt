@@ -83,6 +83,7 @@ add_library(footballmgmt
     src/league_timeline.cpp
     src/cap_economy.cpp
     src/league_office.cpp
+    src/committee.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -188,6 +189,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_timeline10.cpp
     tests/test_cap17.cpp
     tests/test_office83.cpp
+    tests/test_committee18.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp

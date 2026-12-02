@@ -57,6 +57,7 @@
 #include "footballmgmt/export.h"
 #include "footballmgmt/plan_mode.h"
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
 #include "footballmgmt/league_timeline.h"
 
@@ -262,6 +263,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         if (off.contains("rulings"))
             for (auto& r : off["rulings"]) r["date"] = iso_date(r.at("day").get<int>());
         j["leagueOffice"] = off;
+        // group 10 M4 (#18): the committee - ballots and votes, changes and their measured effects, Commissioner mode,
+        // the trends, the State of the League reports, the almanac's eras
+        j["committee"] = OJson::parse(committee_view(w).dump());
         files["franchise.json"] = j;
     }
     // ---- franchise-cap.json: contracts and cap books (true), and what other teams see

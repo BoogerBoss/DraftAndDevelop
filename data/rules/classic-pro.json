@@ -422,6 +422,7 @@
     "seasonGames": 16,
     "playoffTeams": 12,
     "playoffByes": 2,                       // per conference: the top seeds skip the first round
+    "internationalGames": 0,                // regular-season games a year at neutral sites abroad (#18; league/international-sites.json)
     "playoffReseed": true,
     "divisionWinnersGuaranteedTopSeeds": true
   },

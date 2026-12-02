@@ -376,7 +376,10 @@ Contract rookie_contract(const World& w, const Player& p, const std::string& tea
         y.season = season + i;
         y.base = std::max(minimum_salary(w, i, y.season), round_to(static_cast<double>(b1) * (1.0 + w.figures.rookieRaiseCap * i), 1000));
         y.base = std::min<Money>(y.base, b1 + static_cast<Money>(w.figures.rookieRaiseCap * static_cast<double>(b1) * i));
+        const Money capped = y.base;
         y.base = std::max(y.base, minimum_salary(w, i, y.season));
+        // the minimum, not the raise, set this year: legal at signing, even if the projected minimum moves later
+        y.atMinimum = y.base > capped;
         // first-rounders fully guaranteed; second-rounders the first two years
         if (round == 1 || (round == 2 && i < 2)) { y.guaranteed = y.base; y.guarantee = Guarantee::Full; }
         c.years.push_back(y);
@@ -481,7 +484,7 @@ std::vector<std::string> check_contract_shape(const World& w, const Contract& c)
         for (std::size_t i = 0; i < c.years.size(); ++i)
             if (!c.years[i].option && !c.years[i].isVoid && c.years[i].base > minimum_salary(w, static_cast<int>(i), c.years[i].season)) allMin = false;
         for (std::size_t i = 1; i < c.years.size(); ++i) {
-            if (c.years[i].option || c.years[i].isVoid || c.years[i].season > c.first_season() + 3) continue;
+            if (c.years[i].option || c.years[i].isVoid || c.years[i].atMinimum || c.years[i].season > c.first_season() + 3) continue;
             if (!allMin && c.ppeLevel == 0 && c.years[i].base - c.years[i - 1].base > static_cast<Money>(w.figures.rookieRaiseCap * static_cast<double>(b1)) + 1000)
                 out.push_back(who + "rookie raise above 25 % of year one in " + std::to_string(c.years[i].season));
         }

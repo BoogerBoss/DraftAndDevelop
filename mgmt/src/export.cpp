@@ -232,6 +232,8 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         for (const auto& g : s.games)
             games.push_back({{"id", g.id}, {"week", g.week}, {"home", g.home}, {"away", g.away}, {"neutral", g.neutral}, {"travelKm", g.travelKm},
                              {"travelTier", g.travelTier}, {"transatlantic", g.transatlantic}, {"kind", g.kind}});
+        for (std::size_t i = 0; i < s.games.size(); ++i)
+            if (!s.games[i].site.empty()) { games[i]["site"] = s.games[i].site; games[i]["siteName"] = s.games[i].siteName; }
         j["games"] = games;
         OJson byes = OJson::object(), byeWeeks = OJson::object();
         for (const auto& [t, w] : s.byes) {

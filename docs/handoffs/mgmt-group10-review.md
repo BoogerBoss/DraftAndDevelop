@@ -8,8 +8,8 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 | M1 timeline and rules by season | Built; tests green; full check 0 FAIL (20-season soak, 10-season league, analytics soak); watch set unchanged from group 9 |
 | M2 #17 cap changes | Built; tests green; full check 0 FAIL in the 10-season league and analytics soak, 20-season soak 0 FAIL but one soak-bookkeeping row (fixed, below; 100 % in M3's check) |
 | M3 #83 league office | Built; tests green; 20-season soak and analytics soak 0 FAIL; 10-season league 1 FAIL, a facilities row that sits on its fail line (below) |
-| M4 #18 votes | Next |
-| M5 #84 spring league | - |
+| M4 #18 votes | Built; tests green; 10-season league and analytics soak 0 FAIL; 20-season soak 1 FAIL, a contract checker false alarm (fixed, below) |
+| M5 #84 spring league | Next |
 | M6 #23 identity | - |
 
 ## M1: the league timeline, rules by season, the rules handed to the engine, save versions
@@ -171,3 +171,60 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 **For you to try**
 - Run a franchise and read the League office card in the export: the commissioner's words and his rulings. When one
   of your low-professionalism players is in trouble, the to-do gives the ruling and the quote.
+
+## M4: #18 changes between seasons
+
+**What changed for you**
+- **The owners vote on rule changes every spring.** At the combine the competition committee drafts 2-4 proposals
+  from what it sees (league scoring off 23 points a team-game, too many ties, the TV talks, revenue). The commissioner
+  puts the top 3 on the ballot and says whether he supports each. At the annual meeting every club votes and 3/4
+  must agree. Votes lean on the status quo, the club's own interest (an offence-heavy club likes more scoring), its
+  head coach's aggression, its owner's motive (money items), whether it's the reigning dynasty, the commissioner's
+  stance and a shared mood of the room. A passed change takes effect the next season.
+- **What can be voted on:** only what the game engine actually plays: the two-point spot, defensive holding yards,
+  offensive pass interference yards, the punt touchback spot, regular-season overtime length, the number of games
+  (only while TV talks are open), the playoff field (12 -> 14) and international games (0 -> 2). Money items never go
+  back once passed. A failed item waits two years (back next year if it missed narrowly); a changed item isn't
+  proposed again for 5 seasons.
+- **Your vote:** the ballot is a to-do when it's published; unset, your staff vote as an AI club would. In
+  Commissioner mode you can overrule a result before it takes effect.
+- **18+ games bring a second bye** and the season opens a week earlier if the playoffs would run past the calendar.
+- **International games:** hosts volunteer (profit-minded owners more often), then a rotation; the cities are real
+  ones with no team (Mexico City, Dublin, Frankfurt, Berlin, Barcelona, Sao Paulo). An international game counts as a
+  long trip for both clubs, so the schedule never gives anyone back-to-back ones. Yours is a to-do; you may refuse one
+  in four.
+- **The league reacts:** analytics GMs adjust how they value positions first when a rule changes; schemes that win
+  become fashionable (new head coaches lean to them, and defences to their counters); coaches from the champion's
+  staff move up the interview lists, and a hot profile asks a bit more pay.
+- **State of the League** at the awards: what changed, what it did to scoring, and the eras in the almanac.
+
+**How it was checked**
+- 11 new tests (`mgmt/tests/test_committee18.cpp`): the catalogue; proposals, the vote and the override; the extra
+  game only during TV talks; the second bye and the dates; international games and the travel rule; analytics vs
+  old-school GMs' value nudges; scheme trends; the report; your to-do; overrides both ways.
+- Full check (541 tests pass, the known #62 probe may-fail only). 10-season league 0 FAIL; analytics soak 0 FAIL.
+  10 seasons: 6 changes passed (international games, 14-team playoffs, 15-minute overtime, 17 games, holding 10
+  yards, two-point from the 1), scoring 22.0, 1.4 international games a season, none breaking the travel rule.
+- **The 20-season soak first read 1 FAIL**: 91 days in which 2045 rookie deals looked like 25 % raise breaches. Not
+  M4's doing and no deal was wrong: minimum salaries follow the projected cap, a 2045 rookie's second year was set
+  at a minimum projected with the coming TV jump, and the 10 December projection came in a little lower, so the
+  checker saw a raise above 25 % that was really the minimum. The pro rule allows a raise up to the minimum: a year
+  lifted to the minimum when signed is now marked and exempt (a test, rulebook 40). Committed on your word while
+  the re-run of the tests and the 20-season soak was still going; its result is noted with the next step.
+- 20 seasons otherwise: 11 changes (5.5 a decade), scoring 23.0, 1.7 international games a season, longest title
+  run 2. The regular season went 16 -> 17 -> 18 -> 19 games over the 20 seasons (a call below).
+- **Watch: proposals drafted 1.6-1.8 a year** (2-4): once the money items pass they leave the list, so later years
+  draft fewer.
+- **Watch: one flip-back in 20 seasons** (the punt touchback to the 25 in 2037, back to the 20 in 2042): exactly 5
+  seasons in force, on the counter's line.
+- **Watch: the champion's scheme isn't copied more** (-0.2 to -0.9 points three seasons on; target 0-15). Schemes
+  only change with a new head coach, about 5 a year, so a title moves few clubs inside three seasons.
+
+**Calls for you**
+- Games a season: the extra-game item can climb to 20 (each step only while TV talks are open). 19 games by year 20
+  is a lot; cap it at 18 or keep it.
+- The flip-back lock: 5 seasons (as now), or 6 so a change always gets a full 5 seasons before it can be reversed.
+
+**For you to try**
+- Run a franchise to the combine: the ballot to-do shows the 3 proposals and the commissioner's stance. Leave your
+  vote to your staff or set it, then read the annual meeting's result and next season's State of the League.

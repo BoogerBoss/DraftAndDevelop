@@ -485,12 +485,25 @@ void GameSession::after_day()
     // #17: the league's cap and TV news (FYI); in December, your staff's read of next season's cap
     for (; timelineCursor_ < W.timeline.size(); ++timelineCursor_) {
         const LeagueEvent& e = W.timeline[timelineCursor_];
-        if (e.kind != "cap_projection" && e.kind != "cap_day" && e.kind != "tv_talks" && e.kind != "tv_deal" && e.kind != "commissioner" &&
-            e.kind != "commissioner_retires" && e.kind != "commissioner_vote")
-            continue;
+        static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
+                                                  "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
+                                                  "international_refused"};
+        if (!fyi.count(e.kind)) continue;
+        // #18: international games only when your club plays one
+        if ((e.kind == "international_game") && e.data.value("home", "") != team_ && e.data.value("away", "") != team_) continue;
+        if (e.kind == "international_refused" && e.data.value("team", "") != team_) continue;
         TodoItem t;
         t.kind = "league";
         t.text = e.text;
+        if (e.kind == "committee_proposals") {
+            t.kind = "committee_ballot";
+            t.text = "Committee proposals published (" + std::to_string(e.data.value("proposals", Json::array()).size()) + "): vote at the annual meeting. " + e.text;
+            t.recommendation = "a Yes / No on each (committee_cast); if you don't vote, your staff vote for the club; 3/4 of the clubs pass a change, in force the season after";
+        } else if (e.kind == "committee_vote") {
+            t.kind = "committee_result";
+            t.recommendation = "overriding a result (committee_override) switches the save to Commissioner mode for good";
+        } else if (e.kind == "international_game")
+            t.recommendation = "a home game abroad: no home edge, the league's fee covers the gate, international fans grow; refusing needs a reason (once in 4 seasons)";
         if (e.kind == "cap_projection" && W.capEco.ready) {
             const CapRange r = staff_cap_range(W, team_, e.data.value("forSeason", W.year.season + 1));
             char buf[96];

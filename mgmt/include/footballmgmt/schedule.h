@@ -26,6 +26,7 @@ struct Game {
     std::string travelTier;
     bool transatlantic = false;
     std::string kind;   // division | conference_rotation | interconference_rotation | same_place | balanced
+    std::string site, siteName, siteRegion; // #18: an international game's neutral city (the home team hosts it)
 };
 
 struct Schedule {

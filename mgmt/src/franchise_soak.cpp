@@ -2104,7 +2104,7 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("timeline", "Cap projections (December) a season", py("tl:cap_projection"), 0.9, 1.1, 0.8, 1.2);
                 add("timeline", "Cap days a season", py("tl:cap_day"), 0.9, 1.1, 0.8, 1.2);
                 add("timeline", "Black Mondays a season", py("tl:black_monday"), 0.9, 1.1, 0.8, 1.2);
-                add("timeline", "Rule changes in force a season (none before #18's votes)", py("tl:rules_in_force"), 0, 0, -1e18, 0.001);
+                add("timeline", "New league years with rule changes in force (a season; #18's votes)", py("tl:rules_in_force"), 0, 1, -1e18, 1.001);
                 // group 10 M2 (#17): how the cap grows. The model alone over 50 seasons x 20 seeds (its shape), then this league
                 if (w.businessData.contains("capEconomy") && w.capEco.ready) {
                     const Json& CE = w.businessData.at("capEconomy");
@@ -2206,6 +2206,83 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     add("office", "New commissioners a season", py("office:newCommissioner"), 0, 0.2, -1e18, 0.5);
                     add("office", "Owners' votes on the commissioner a season", py("office:votes"), 0, 0.15, -1e18, 0.4);
                     if (py("office:approvalN") > 0) add("office", "Owners' approval of the commissioner, mean (0-100)", py("office:approvalSum") / py("office:approvalN"), 35, 80, 20, 95);
+                }
+                // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
+                if (w.committee.ready) {
+                    const std::size_t nS = w.history.size();
+                    const bool longRun = nS >= 10; // short runs: watched only (a few meetings)
+                    if (py("cm:publish") > 0) add("committee", "Proposals drafted a year", py("cm:drafted") / py("cm:publish"), 2, 4, 1, 5);
+                    add("committee", "Changes passed a decade", 10.0 * py("cm:passed"), 3, 8, longRun ? 0.5 : -1e18, longRun ? 14 : 1e18);
+                    if (py("cm:meetings") > 0) add("committee", "Annual meetings with no change passed (%)", 100.0 * py("cm:noPass") / py("cm:meetings"), 10, 90, -1e18, 1e18);
+                    add("committee", "Flip-backs within 5 seasons (per 30 seasons)", 30.0 * py("cm:flipBack"), 0, 1, -1e18, 2);
+                    if (py("cm:ppgSeasons") > 0) {
+                        add("committee", "League scoring, points a team-game", py("cm:ppgSum") / py("cm:ppgSeasons"), 20, 26, 17, 29);
+                        add("committee", "Seasons with league scoring outside 20-26 (%)", 100.0 * py("cm:ppgOut") / py("cm:ppgSeasons"), 0, 20, -1e18, 50);
+                        add("committee", "Regular-season ties a season", py("cm:ties") / py("cm:ppgSeasons"), 0, 3, -1e18, 6);
+                    }
+                    add("committee", "International games a season", py("cm:intl"), 0, 4, -1e18, 8);
+                    add("committee", "International games breaking the travel rule", py("cm:travelBad"), 0, 0, -1e18, 0);
+                    // scheme families by season (the State of the League's counts)
+                    std::vector<std::pair<int, std::map<std::string, int>>> shares;
+                    std::map<int, std::string> champOff;
+                    for (const auto& [s, j] : w.committee.schemeSeasons) {
+                        if (!j.contains("offence")) continue;
+                        std::map<std::string, int> m;
+                        for (const auto& [f, x] : j.at("offence").items()) m[f] = x.value("teams", 0);
+                        shares.push_back({s, m});
+                        if (j.contains("champOff")) champOff[s] = j.at("champOff").get<std::string>();
+                    }
+                    if (!shares.empty()) {
+                        const double teams = static_cast<double>(w.L.teams.size());
+                        int streak = 0, longHeld = 0, thin = 0;
+                        std::string held;
+                        double topSum = 0;
+                        for (const auto& [s, m] : shares) {
+                            auto top = std::max_element(m.begin(), m.end(), [](const auto& a, const auto& b) { return a.second < b.second; });
+                            topSum += top->second / teams;
+                            if (top->second / teams > 0.5) {
+                                streak = top->first == held ? streak + 1 : 1;
+                                held = top->first;
+                                if (streak > 5) ++longHeld;
+                            } else streak = 0, held.clear();
+                            int big = 0;
+                            for (const auto& [f, n] : m) big += n >= 3;
+                            thin += big < 3;
+                        }
+                        add("schemes", "Largest offensive family's share, mean (%)", 100.0 * topSum / shares.size(), 20, 45, 10, 60);
+                        add("schemes", "Seasons an offensive family held 50 %+ past its 5th straight season", longHeld, 0, 0, -1e18, 2);
+                        if (teams >= 24) add("schemes", "Seasons with fewer than 3 offensive families at 3+ clubs (%)", 100.0 * thin / shares.size(), 0, 0, -1e18, 10);
+                        double rise = 0;
+                        int rn = 0;
+                        for (const auto& [s, f] : champOff) {
+                            const auto at = [&](int season) -> double {
+                                for (const auto& [x, m] : shares)
+                                    if (x == season) return m.count(f) ? m.at(f) / teams : 0.0;
+                                return -1;
+                            };
+                            const double a = at(s), b = at(s + 3);
+                            if (a >= 0 && b >= 0) { rise += 100.0 * (b - a); ++rn; }
+                        }
+                        if (rn) add("schemes", "Champion's offensive family: share 3 seasons later minus at the title (points)", rise / rn, 0, 15, -1e18, 1e18);
+                    }
+                    // dynasties (#18 section 9; targets with #20)
+                    if (!w.history.empty()) {
+                        int run = 0, longest = 0;
+                        std::string prev;
+                        std::map<std::string, int> titles;
+                        for (const auto& h : w.history) {
+                            const std::string& c = h.bracket.champion;
+                            if (c.empty()) continue;
+                            titles[c]++;
+                            run = c == prev ? run + 1 : 1;
+                            prev = c;
+                            longest = std::max(longest, run);
+                        }
+                        int most = 0;
+                        for (const auto& [t, n] : titles) most = std::max(most, n);
+                        add("dynasty", "Longest run of titles by one club", longest, 1, 3, -1e18, 5);
+                        if (nS >= 10) add("dynasty", "Titles by the most successful club (% of seasons)", 100.0 * most / nS, 5, 30, -1e18, 50);
+                    }
                 }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }

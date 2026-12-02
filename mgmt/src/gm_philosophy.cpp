@@ -1,6 +1,7 @@
 // #44 GM philosophy (proposals/44-gm-philosophy.md). Settings: data/ai/philosophies.json (seed, positional, themes,
 // schemes, draft, drift). Every number is a placeholder to tune.
 #include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/committee.h"
 
 #include <algorithm>
 #include <cmath>
@@ -241,11 +242,11 @@ void pick_schemes_for_head_coach(World& w, const std::string& team)
     const Staff* hc = role_holder(w, team, "Head coach");
     Rng r(w.seed ^ Rng::hash("scheme/hire/" + team + "/" + (hc ? hc->id : "") + "/" + std::to_string(w.year.season)), 13);
     std::vector<double> ow;
-    for (const auto& s : w.schemes.offence) ow.push_back(scheme_pick_weight(w, team, s.id, s.weight));
+    for (const auto& s : w.schemes.offence) ow.push_back(scheme_pick_weight(w, team, s.id, s.weight) * scheme_trend_mult(w, s.id)); // #18 trends
     const std::string off = w.schemes.offence.empty() ? std::string() : w.schemes.offence[static_cast<std::size_t>(r.weighted(ow))].id;
     if (!w.schemes.families.empty()) {
         std::vector<double> fw;
-        for (const auto& f : w.schemes.families) fw.push_back(scheme_pick_weight(w, team, f.id, f.weight));
+        for (const auto& f : w.schemes.families) fw.push_back(scheme_pick_weight(w, team, f.id, f.weight) * scheme_trend_mult(w, f.id)); // #18: trends, counters
         const DefFamily& f = w.schemes.families[static_cast<std::size_t>(r.weighted(fw))];
         w.teams.at(team).defFamily = f.id;
         set_team_schemes(w, team, off, f.front, f.coverage);

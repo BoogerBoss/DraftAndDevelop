@@ -56,6 +56,7 @@
 #include "footballmgmt/staff.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
 #include "footballmgmt/league_timeline.h"
 
@@ -211,6 +212,7 @@ void injuries_after_game(World& w, const std::string& team)
 
 void register_waiver_interest(World& w)
 {
+    std::set<std::string> blockedToday; // #58 A3 "rare": one blocking claim a club a day (a cut-down day has dozens of players)
     for (auto& p : w.st.players) {
         if (p.status != Status::Waivers || w.files.at(p.id).waiverDay != w.today) continue;
         for (const auto& t : w.L.teams) {
@@ -227,8 +229,9 @@ void register_waiver_interest(World& w)
             const auto order = waiver_order(w);
             const std::vector<std::string> wants(it->second.begin(), it->second.end());
             for (const auto& t : order)
-                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && blocking_claim(w, t, p, wants, order)) {
+                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, wants, order)) {
                     it->second.insert(t);
+                    blockedToday.insert(t);
                     ++w.blockClaims;
                     w.log_tx(t, "blocking_claim", p.id, "claims him ahead of a division rival");
                     break;
@@ -554,17 +557,20 @@ void begin_league_year(World& w, int season)
     w.afterTradeDeadline = false;
     // group 10 M1: rule changes due this season take effect before the schedule is made (it reads the season's games)
     rules_new_league_year(w, season);
+    committee_before_schedule(w, season); // group 10 M4 (#18): a second bye at 18+ games
     // schedule and dates
     Rng srng(w.seed ^ Rng::hash("schedule"));
     SeasonResult s;
     s.season = season;
     s.schedule = make_schedule(w.L, season, w.lastFinish, srng);
     w.season = s;
+    committee_after_schedule(w, season); // #18: international games; the placeholder engine's league scoring
     w.year = resolve_year(w.yearData, season, w.rules.leagueAndCap.preseasonGames, s.schedule.weeks, playoff_rounds(w.L), w.rules.leagueAndCap.tradeDeadlineWeek);
     w.today = w.year.start;
     w.log_tx("", "league_year", "", "League year " + std::to_string(season) + " begins");
     cap_economy_new_league_year(w, season); // group 10 M2 (#17): the save's TV deal at the start; then a new deal, talks
     office_new_league_year(w, season);      // group 10 M3 (#83): the commissioner in office; approval; retirement
+    committee_new_league_year(w, season);   // group 10 M4 (#18): scheme trends, coaching fashion, AI value after changes
     if (!first) {
         contracts_new_league_year(w);
         // retirements: a retiring player's remaining bonus proration accelerates (pre-June 1 rules)
@@ -882,7 +888,7 @@ void play_game_day(World& w)
         res.awayTd = sc.awayTd;
         w.season.results.push_back(res);
         rivalry_after_game(w, res, false); // MG29
-        if (!g.neutral) business_home_game(w, g.home, g.away, false); // MG32: the gate
+        if (!g.neutral || !g.site.empty()) business_home_game(w, g.home, g.away, false); // MG32: the gate (#18: abroad, the league's fee equals it)
     }
     for (const auto& team : playing) {
         record_game(w, team);
@@ -1071,7 +1077,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "june1") fa_june1(W);
             else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
-            else if (e->id == "awards") award_honours(W);
+            else if (e->id == "awards") { award_honours(W); committee_report(W); } // #18: the State of the League report
+            else if (e->id == "combine") committee_publish(W); // #18: the committee's proposals published
             else if (e->id == "udfa") {
                 ai_offseason_fill(W);
                 ensure_picks(W);

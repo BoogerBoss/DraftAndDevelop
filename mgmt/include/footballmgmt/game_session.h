@@ -43,7 +43,8 @@ struct Stop {
 // recommendation; Delegate = let the staff handle this item and every later one of its kind.
 struct TodoItem {
     int id = 0;
-    std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner) | cap_floor | league_ruling
+    std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
+                                 // committee_ballot | committee_result
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
