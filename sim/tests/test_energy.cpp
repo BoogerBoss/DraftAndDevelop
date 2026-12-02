@@ -258,7 +258,7 @@ TEST_CASE("snaps per role: each play tags the role every player lined up in")
     CHECK(slot.role_snaps[int(SnapRole::TightEnd)] > 0);
 }
 
-TEST_CASE("#34 the back: a high-stamina bell cow carries more, a pass-down back plays 3rd and long, touches count")
+TEST_CASE("#34 the back: a high-stamina bell cow carries more, a pass-down back plays 3rd and long, touches count" * doctest::test_suite("slow"))
 {
     // Snap share and carries for home's starting back over 12 games, with his stamina and the
     // third-down rule set.

@@ -11,14 +11,19 @@ holds every design decision, the architecture, the milestones (M0–M5) and the 
 - Explain every manual step Rob must do (installs, editor clicks, project settings) as numbered
   steps with exact menu paths.
 - **Keep the sim free of Unreal.** Nothing under `sim/` may include an Unreal header or depend on
-  `unreal/`. The sim builds and tests in seconds on its own.
+  `unreal/`. The sim builds and tests outside the editor.
 - **Keep the rulebook current.** `docs/rulebook.md` is the as-built rulebook (every football rule
   the sim plays, with the numbers as coded and its source). Any change that adds or changes a sim
   rule (coverage, routes, QB, line, runs, tackling, game management) updates its entry in the
-  same change; new areas get a new section. Rob reads this instead of the C++.
+  same change; new areas get a new section. Rob reads this instead of the C++. Its "Measured" numbers are
+  filled in at a batch end; a step's entry says "measured at batch end".
 - Every sim feature gets tests; where it applies, a headless tuning run (`tools/tune`) with
-  numbers compared to the targets in HANDOFF section 9.
-- Show work visually (the 2D debug view or short screen captures) so Rob can judge feel.
+  numbers compared to the targets in HANDOFF section 9, by the test tiers
+  (`docs/design/proposals/20-soak-register.md`): every step the quick tests, a batch end the slow tests and the
+  full card, a merge or milestone the long soaks. `--fastcheck` only when a change touches fast mode, physics or
+  the read engine.
+- Show work visually (the 2D debug view or short screen captures) so Rob can judge feel - when feel changes
+  (movement, animation, camera, UI).
 - Ask before destructive actions (deleting files, rewriting history, overwriting assets).
 - **Commit only when Rob asks.** Never commit build output.
 
@@ -50,8 +55,10 @@ Everything outside Unreal (sim, tests, debug view, tuner) from the repo root:
 ```
 cmake -S . -B build/all -G "Visual Studio 17 2022" -A x64
 cmake --build build/all --config Release
-build/all/sim/Release/footballsim_tests.exe
-build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly
+build/all/sim/Release/footballsim_tests.exe -tse=slow   # tier 1, every step (~1.5 min; replay and hash tests included)
+build/all/sim/Release/footballsim_tests.exe -ts=slow    # the slow set (~20 min): batch ends, with the full card; a test over ~3 s gets `* doctest::test_suite("slow")`
+build/all/sim/Release/footballsim_tests.exe             # everything
+build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly (tier 1)
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)

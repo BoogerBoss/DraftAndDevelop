@@ -71,7 +71,7 @@ TEST_CASE("#112 zone coverage unsupplied plays as anticipation: supplied at that
         }
 }
 
-TEST_CASE("#112 zone coverage moves the zone game: a good zone defence allows fewer completions and yards")
+TEST_CASE("#112 zone coverage moves the zone game: a good zone defence allows fewer completions and yards" * doctest::test_suite("slow"))
 {
     auto zone = [](int z) {
         return zone_passes({Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2, Coverage::Cover3Match, Coverage::Cover4}, 24, 112200,
@@ -86,7 +86,7 @@ TEST_CASE("#112 zone coverage moves the zone game: a good zone defence allows fe
     CHECK(good.yards / good.att < poor.yards / poor.att);
 }
 
-TEST_CASE("#112 the hit at the catch: zone defenders only, chosen by hit or wrap, knocked loose by hit power")
+TEST_CASE("#112 the hit at the catch: zone defenders only, chosen by hit or wrap, knocked loose by hit power" * doctest::test_suite("slow"))
 {
     // Cover 0: every defender in man - nobody plays the zone hit.
     const Tally man = zone_passes({Coverage::Cover0}, 20, 112300, [](PassSetup&) {});
@@ -106,7 +106,7 @@ TEST_CASE("#112 the hit at the catch: zone defenders only, chosen by hit or wrap
     CHECK(heavy.loose / heavy.tries > soft.loose / soft.tries + 0.03);
 }
 
-TEST_CASE("#112 hand-offs: zone defenders pass crossers on; a lapse picks him up late, a bust leaves both on him")
+TEST_CASE("#112 hand-offs: zone defenders pass crossers on; a lapse picks him up late, a bust leaves both on him" * doctest::test_suite("slow"))
 {
     auto run = [](int conc, int zone, int scheme) {
         return zone_passes({Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2, Coverage::Cover3Match}, 24, 112500, [=](PassSetup& s) {

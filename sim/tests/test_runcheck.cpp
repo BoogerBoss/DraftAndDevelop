@@ -64,7 +64,7 @@ TEST_CASE("the line look: the robber's side, Cover 0's empty middle, nothing ext
     }
 }
 
-TEST_CASE("in games the QB checks runs only against walked-up pressure, and it pays")
+TEST_CASE("in games the QB checks runs only against walked-up pressure, and it pays" * doctest::test_suite("slow"))
 {
     int checks = 0, quiet_checks = 0, runs = 0, pass_checks = 0, short_pass_checks = 0;
     double checked_yards = 0, pass_yards = 0, toward_yards = 0, toward = 0;

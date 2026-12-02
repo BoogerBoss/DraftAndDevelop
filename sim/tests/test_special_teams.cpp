@@ -45,7 +45,7 @@ TEST_CASE("the default special-teams depth chart: ten different men a unit, star
         for (int a = 0; a < t.st_aces; ++a) CHECK(std::find(unit->begin(), unit->end(), kPersonST0 + a) != unit->end());
 }
 
-TEST_CASE("each man on a unit plays with his own ratings: a poor core makes worse coverage")
+TEST_CASE("each man on a unit plays with his own ratings: a poor core makes worse coverage" * doctest::test_suite("slow"))
 {
     // The same kicks, a strong and a weak core on the kicking team: the weak one gives up more.
     auto kick_returns = [](int core) {
@@ -109,7 +109,7 @@ TEST_CASE("units snap and tire: special teamers get unit snaps in their roles, k
     CHECK(game.load(0, kPersonST0).workload > 0);
 }
 
-TEST_CASE("the special teams coordinator: a strong one's returns go further than a weak one's")
+TEST_CASE("the special teams coordinator: a strong one's returns go further than a weak one's" * doctest::test_suite("slow"))
 {
     auto returns = [](int coach) {
         double yards = 0, n = 0;
@@ -134,7 +134,7 @@ TEST_CASE("the special teams coordinator: a strong one's returns go further than
     CHECK(good > poor + 0.5);
 }
 
-TEST_CASE("fakes and return fouls happen, rarely")
+TEST_CASE("fakes and return fouls happen, rarely" * doctest::test_suite("slow"))
 {
     int fakes = 0, made = 0, fouls = 0;
     for (int g = 0; g < 400; ++g) {

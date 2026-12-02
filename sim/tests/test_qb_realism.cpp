@@ -58,7 +58,7 @@ TEST_CASE("under centre: the drop takes longer, sacks stay near the gun's")
     CHECK(uc_s < gun_s * 1.5 + 0.02);
 }
 
-TEST_CASE("the play caller goes under centre on about a fifth of passes, more from heavy sets and on play-action")
+TEST_CASE("the play caller goes under centre on about a fifth of passes, more from heavy sets and on play-action" * doctest::test_suite("slow"))
 {
     int passes = 0, uc = 0, heavy = 0, heavy_uc = 0, light = 0, light_uc = 0;
     for (int g = 0; g < 30; ++g) {
@@ -149,7 +149,7 @@ TEST_CASE("split QB ratings: deep accuracy shows on deep throws, not short ones"
     CHECK(std::abs(s1 - s0) < 0.03);
 }
 
-TEST_CASE("split QB ratings: each mental one reaches the play")
+TEST_CASE("split QB ratings: each mental one reaches the play" * doctest::test_suite("slow"))
 {
     // [0] the rating at 20, [1] at 99; the rest 75. Measures what each one drives.
     struct Probe {
@@ -237,7 +237,7 @@ void qb_all(QbRatings& q, int v) { q.arm = q.accuracy = q.decisions = q.pocket =
 
 } // namespace
 
-TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profiles order as they should")
+TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profiles order as they should" * doctest::test_suite("slow"))
 {
     const QbLine avg = qb_games(40, [](QbRatings& q) { qb_all(q, 75); });
     const QbLine elite = qb_games(40, [](QbRatings& q) { qb_all(q, 90); });

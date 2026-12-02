@@ -79,7 +79,7 @@ TEST_CASE("fronts line up where they should, strength to the tight end")
     }
 }
 
-TEST_CASE("the shifted fronts rush the passer about like the even front")
+TEST_CASE("the shifted fronts rush the passer about like the even front" * doctest::test_suite("slow"))
 {
     const Rush even = rush(Front::Even, 0, 20), over = rush(Front::Over, 0, 20), wide = rush(Front::Wide, 0, 20), slant = rush(Front::Even, 1, 20);
     MESSAGE("sacks: even " << even.sacks / even.n << ", over " << over.sacks / over.n << ", wide 9 " << wide.sacks / wide.n << ", even slanting "
@@ -95,7 +95,7 @@ TEST_CASE("the shifted fronts rush the passer about like the even front")
     }
 }
 
-TEST_CASE("the goal-line front stops 3rd and 1 more often; a slant into the run stops it, away it opens")
+TEST_CASE("the goal-line front stops 3rd and 1 more often; a slant into the run stops it, away it opens" * doctest::test_suite("slow"))
 {
     double conv[2] = {}, n[2] = {}, toward = 0, nt = 0, away = 0, na = 0;
     for (int k = 0; k < 20; ++k)

@@ -261,7 +261,7 @@ BallTally ball_buttons(std::uint16_t button, int hp = -1, int seeds = 40)
 
 } // namespace
 
-TEST_CASE("the ball buttons: X swats (never picks), Y picks more than the AI, A hits the receiver")
+TEST_CASE("the ball buttons: X swats (never picks), Y picks more than the AI, A hits the receiver" * doctest::test_suite("slow"))
 {
     const BallTally none = ball_buttons(0), y = ball_buttons(kButtonFourth), x = ball_buttons(kButtonTertiary), a = ball_buttons(kButtonPrimary);
     MESSAGE("plays " << none.plays << "; picks none " << none.ints << " Y " << y.ints << " X " << x.ints << " A " << a.ints << "; breakups none "
@@ -279,7 +279,7 @@ TEST_CASE("the ball buttons: X swats (never picks), Y picks more than the AI, A 
     CHECK(a.whiffs > 0); // in reach and it held: he's still on his feet
 }
 
-TEST_CASE("#112 your hit reads hit power; a lunge from out of reach puts you on the ground")
+TEST_CASE("#112 your hit reads hit power; a lunge from out of reach puts you on the ground" * doctest::test_suite("slow"))
 {
     const BallTally soft = ball_buttons(kButtonPrimary, 40), heavy = ball_buttons(kButtonPrimary, 99);
     MESSAGE("knocked loose: hit power 40 " << soft.hits << ", 99 " << heavy.hits << " (of " << soft.plays << " plays); lunges " << soft.lunges

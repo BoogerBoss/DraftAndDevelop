@@ -155,7 +155,7 @@ TEST_CASE("Sky puts the force on the rotation side: outside runs at it gain less
     CHECK(at < at_weak);
 }
 
-TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in about the planned shares")
+TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in about the planned shares" * doctest::test_suite("slow"))
 {
     int c3 = 0, buzz = 0, sky = 0, cloud = 0, weak = 0, c0 = 0, c6 = 0, c8 = 0, calls = 0;
     int c0v[3] = {0, 0, 0};

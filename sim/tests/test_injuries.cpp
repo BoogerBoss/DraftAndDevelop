@@ -57,7 +57,7 @@ template <class F> void every_player(Team& t, F f)
 
 } // namespace
 
-TEST_CASE("#93 injuries happen on plays at about management's league rate; off, none")
+TEST_CASE("#93 injuries happen on plays at about management's league rate; off, none" * doctest::test_suite("slow"))
 {
     const Tally on = play(60, 93100, [](GameSetup&) {});
     MESSAGE("injuries a team-game " << on.rate() << "; back in hurt " << on.returned / on.injuries << ", aggravated " << on.aggravated / on.injuries
@@ -68,7 +68,7 @@ TEST_CASE("#93 injuries happen on plays at about management's league rate; off, 
     CHECK(off.injuries == 0);
 }
 
-TEST_CASE("#93 toughness and the risk weight move the injury rate")
+TEST_CASE("#93 toughness and the risk weight move the injury rate" * doctest::test_suite("slow"))
 {
     auto tough = [](int v) {
         return play(80, 93200, [=](GameSetup& gs) {
@@ -86,7 +86,7 @@ TEST_CASE("#93 toughness and the risk weight move the injury rate")
     CHECK(high.rate() > 2.5 * low.rate());
 }
 
-TEST_CASE("#93 the tent: Serious and concussions never come back; a man out plays no more snaps; the backup QB comes in")
+TEST_CASE("#93 the tent: Serious and concussions never come back; a man out plays no more snaps; the backup QB comes in" * doctest::test_suite("slow"))
 {
     int checked = 0, back = 0, qb2 = 0;
     for (int g = 0; g < 30; ++g) {
@@ -107,11 +107,15 @@ TEST_CASE("#93 the tent: Serious and concussions never come back; a man out play
         for (const auto& [k, s] : snaps_out) {
             // (The backup QB hurt too plays on: no third quarterback in the sim - the fallback when nobody healthy is left.)
             if (k.second == kPersonQB2 && game.load(k.first, kPersonQB).hurt == 2) continue;
-            // (Likewise the line: one swing lineman, so a second lineman out for good plays on.)
+            // (Likewise the line: one swing lineman, so with another lineman hurt - the swing man himself or one he went
+            // in for - the man out for good can be the one left to play on.)
             if ((k.second >= kPersonLine && k.second < kPersonLine + 5) || k.second == kPersonBenchOL) {
-                int ol_out = game.load(k.first, kPersonBenchOL).hurt == 2;
-                for (int p = kPersonLine; p < kPersonLine + 5; ++p) ol_out += game.load(k.first, p).hurt == 2;
-                if (ol_out > 1) continue;
+                bool other_ol = false;
+                for (const GameInjury& gi : game.injuries())
+                    if (gi.team == k.first && gi.person != k.second &&
+                        ((gi.person >= kPersonLine && gi.person < kPersonLine + 5) || gi.person == kPersonBenchOL))
+                        other_ol = true;
+                if (other_ol) continue;
             }
             INFO("team " << k.first << " " << person_name(k.second) << " seed " << gs.seed);
             CHECK(game.load(k.first, k.second).snaps == s);
@@ -129,7 +133,7 @@ TEST_CASE("#93 the tent: Serious and concussions never come back; a man out play
     CHECK(qb2 > 20);
 }
 
-TEST_CASE("#93 playing hurt: a man back in plays snaps hurt and can aggravate it")
+TEST_CASE("#93 playing hurt: a man back in plays snaps hurt and can aggravate it" * doctest::test_suite("slow"))
 {
     // Everyone fragile, so plenty come back hurt.
     const Tally t = play(40, 93400, [](GameSetup& gs) {

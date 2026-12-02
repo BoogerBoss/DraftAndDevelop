@@ -202,7 +202,7 @@ TEST_CASE("a front end can call the offense's play, and the play-by-play shows i
     CHECK(runs == 0);
 }
 
-TEST_CASE("the head coach's aggression drives 4th downs and 2-point tries; kicks follow modern numbers")
+TEST_CASE("the head coach's aggression drives 4th downs and 2-point tries; kicks follow modern numbers" * doctest::test_suite("slow"))
 {
     struct Totals {
         int go = 0, two = 0, td = 0, kr = 0, kr_start = 0, punts = 0, punt_net = 0;
@@ -422,7 +422,7 @@ TEST_CASE("a lineman's pickup is a contest: speed and block shedding against foo
     CHECK(good_line > poor_line + 15);
 }
 
-TEST_CASE("playoff overtime: a playoff game never ends tied; a regular-season game can")
+TEST_CASE("playoff overtime: a playoff game never ends tied; a regular-season game can" * doctest::test_suite("slow"))
 {
     int playoff_ot = 0, playoff_ot2 = 0, regular_ties = 0, regular_ot = 0;
     for (std::uint64_t seed = 1; seed <= 400; ++seed) {

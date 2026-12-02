@@ -224,14 +224,16 @@ std::vector<Row> rows()
     add("ball security", "back", "turnovers", O, 1, bk(&SkillRatings::ball_security), runs, turnover);
     // The left guard: pass sets on dropbacks, the run set on runs.
     add("strength", "left guard", "sacked", O, 1, lg(&LinemanRatings::strength), drops, sack);
-    add("pass block footwork", "left guard", "sacked", O, 1, lg(&LinemanRatings::footwork), drops, sack);
-    add("pass block technique", "left guard", "sacked", O, 1, lg(&LinemanRatings::technique), drops, sack);
+    // (As management sends them: a blocker's finesse is the mean of his pass block technique and footwork.)
+    add("pass block footwork", "left guard", "sacked", O, 1, [](PassSetup& s, int d) { LinemanRatings& l = s.line[1]; l.footwork = d; l.finesse_moves = (l.technique + d) / 2; }, drops, sack);
+    add("pass block technique", "left guard", "sacked", O, 1, [](PassSetup& s, int d) { LinemanRatings& l = s.line[1]; l.technique = d; l.finesse_moves = (l.footwork + d) / 2; }, drops, sack);
     add("anchor", "left guard", "sacked", O, 1, lg(&LinemanRatings::anchor), drops, sack);
     add("run block power", "left guard", "yards", O, 1, lg(&LinemanRatings::run_power), runs, yds);
     add("run block technique", "left guard", "yards", O, 1, lg(&LinemanRatings::run_technique), runs, yds);
     // The defensive tackle and the left end: their rushes (dropbacks), their run fits (runs).
     add("power rush", "tackle", "pressure", D, -1, dt(&LinemanRatings::power_moves), drops, pressure);
-    add("technique rush", "tackle", "pressure", D, -1, dt(&LinemanRatings::technique), drops, pressure);
+    // (Technique rush is two fields, as management sends it: technique and the moves, finesse.)
+    add("technique rush", "tackle", "pressure", D, -1, [](PassSetup& s, int d) { s.rush[1].technique = s.rush[1].finesse_moves = d; }, drops, pressure);
     add("get-off", "tackle", "pressure", D, -1, dt(&LinemanRatings::footwork), drops, pressure);
     add("jumping reach (#89 T2-16: batted balls)", "tackle", "completion", D, -1, dt(&LinemanRatings::jumping_reach), drops, complete);
     add("strength", "tackle", "yards", D, -1, dt(&LinemanRatings::strength), runs, yds);

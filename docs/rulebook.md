@@ -1570,8 +1570,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   receiver +20, 4000 paired games): catch in traffic moves completion (t 5.9); spectacular catch alone doesn't
   show at game level (t 0.2) - off-target balls to one receiver are too few.
 - **Jumping reach** (#89 T2-16): who gets his hands higher at the catch point. h = the receiver's jumping reach -
-  the closest defender's (within 2 m); the defender's pick and breakup chances (the swipe below) and the contest's
-  cost to the catch are each x max(0.3, 1 - h). Unsent: 75 for everyone (h = 0, as before). Measured (contested
+  the closest defender's (within 2 m); the defender's pick chance (the swipe below) and the contest's cost to the
+  catch are each x max(0.3, 1 - h), his swat (the breakup) x max(0.3, 1 - 2h) - the long, high-jumping defender gets
+  his hand to it (Rob 2026-12-02; a hit at the man stays on the pick's). Unsent: 75 for everyone (h = 0, as before). Measured (contested
   throws, every play, Cover 1 / 2 / 3 / 2-Man): completion 40% with the receivers at 45 against defenders at 90,
   53% even, 69% at 90 against 45.
 - **Batted at the line** (#89 T2-16, Rob 2026-12-02; `PassPlay` after the throw, `kBat*`). A rusher still on his
@@ -1582,7 +1583,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   on him (within 1.1 m). Batted: incomplete, his breakup (`PassReport::batted`, also tipped; `TeamStats::batted`).
   A dropped lineman's tip in the lane (section 10) is apart. Measured (test, every concept, Cover 1 / 2 / 3, the
   four rushers' jumping reach 40 / 75 / 99): 0.9 / 1.6 / 1.9% of throws. Games (600 AI games): 0.67 a team-game batted at the line, 1.9% of attempts (NFL about 1.5-2%); passes defensed
-  6.31 a team-game (breakups 5.48, picks 0.83; NFL about 4.5) - more than the NFL by Rob's call for more swats.
+  4.58 a team-game (breakups 3.74, picks 0.84; NFL about 4.5; 400 AI games).
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man - his man coverage, or, a zone defender, his zone coverage: section 41). The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's catch in traffic - 0.75))
@@ -1627,7 +1628,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
   | Situation | Counted as |
   |---|---|
-  | Contested | broken up (`ball_play` 3); the nearest defender's breakup - a swat, credited to him - if he's within 0.9 m (Rob 2026-12-02: more swats in coverage; not yours after an A - you played the man), else nobody touched it (the tuner's "contested") |
+  | Contested | broken up (`ball_play` 3); nobody touched it (the tuner's "contested"; a swat is the defender's swipe above) |
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
 - **Interceptions and passes defensed** (11-on-11, every concept and coverage, ball skills 75):

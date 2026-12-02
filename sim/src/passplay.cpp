@@ -25,8 +25,6 @@ constexpr Scalar kBatWindow = Scalar(1.0); // how far under his top reach before
 constexpr Scalar kBat = Scalar(0.33);
 // The ride toward the sideline (#89 T3-29; PassPlay::pin_lean).
 constexpr Scalar kPinLean = Scalar(0.5), kPinFrom = Scalar(6), kPinStop = Scalar(1.5);
-// A contested ball not caught is the nearest defender's breakup within this distance (m).
-constexpr Scalar kSwatCredit = Scalar(0.9);
 constexpr Scalar kSlantStep = Scalar(1.0);
 constexpr Scalar kSlantGap = Scalar(1.45);
 // The goal-line front's gap charge: everyone fires low into a gap (T: +0.05 converted 66.6% of 3rd-and-1
@@ -165,6 +163,7 @@ constexpr Scalar kAcrobatic = Scalar(1.2);
 // -1..1): the defender's breakup and pick x(1 - kJumpEdge x h), the contest's cost to the catch x(1 - kJumpEdge x h),
 // each at least x0.3.
 constexpr Scalar kJumpEdge = Scalar(1.0);
+constexpr Scalar kJumpSwat = Scalar(2.0); // ... the swat itself x(1 - kJumpSwat x h) (Rob 2026-12-02)
 // #89 T2-26/27: a blocker downfield finishes his block - its hold x(1 + kFinish x (hustle - 0.75)), at least 0.5 -
 // and a receiver's block in space holds x(1 + kSpace x (blocking in space - 0.6)) and never lets him go with
 // chance + kSpaceNever x (blocking in space - 0.6) (0.6: the sim's default blocking, so an unsent one plays as before).
@@ -2442,7 +2441,10 @@ if (roll < p_int * over) {
     end(PassOutcome::Interception);
     return;
 }
-if (roll < (p_int + p_pbu) * over) {
+// The swat reads the reach edge harder than the pick (Rob 2026-12-02: the long, high-jumping defender gets his hand
+// to it): x(1 - kJumpSwat x h), at least x0.3; a hit at the man stays on the pick's.
+const Scalar over_pbu = hit ? over : max(Scalar(0.3), 1 - kJumpSwat * hgt);
+if (roll < p_int * over + p_pbu * over_pbu) {
     report_.ball_play = hit ? 6 : 2;
     report_.broken_up = true;
     report_.pbu_by = int(closest_k);
@@ -2553,13 +2555,6 @@ if (closest_k < 7) {
 }
 report_.broken_up = true;
 report_.ball_play = 3;
-// Swatted in coverage (Rob 2026-12-02): the nearest defender, within 0.9 m, got a hand to it - his breakup (he's
-// credited, and it shows as his swat). Farther off, it's a contested ball nobody touched.
-if (closest_k < 7 && closest < kSwatCredit) {
-    Scalar u_int = 1, u_pbu = 1;
-    user_ball(defenders_[closest_k], u_int, u_pbu); // your A plays the man, not the ball: no swat to his name (rulebook 38)
-    if (u_pbu > 0) report_.pbu_by = int(closest_k);
-}
             }
             else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
             if (contested) flag_dpi();

@@ -91,7 +91,7 @@ TEST_CASE("the same game replays the same: off days, lapses and all")
     CHECK(a.stats()[0].lapses == b.stats()[0].lapses);
 }
 
-TEST_CASE("lapses follow concentration")
+TEST_CASE("lapses follow concentration" * doctest::test_suite("slow"))
 {
     double lapses[2] = {}, snaps[2] = {};
     const int conc[2] = {1, 20};

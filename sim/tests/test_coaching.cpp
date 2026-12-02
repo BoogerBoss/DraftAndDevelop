@@ -191,7 +191,7 @@ TEST_CASE("the plan's pre-snap edge: a well-planned disguise fools the QB more, 
     CHECK(sharp_o < base - 0.03);
 }
 
-TEST_CASE("influence: a strong head coach and position coaches mean fewer penalties")
+TEST_CASE("influence: a strong head coach and position coaches mean fewer penalties" * doctest::test_suite("slow"))
 {
     auto strong = run_games(40, 9600, [](Team& t) {
         t.coaching.influence_hc = 100;
@@ -207,7 +207,7 @@ TEST_CASE("influence: a strong head coach and position coaches mean fewer penalt
     CHECK(strong.penalties < weak.penalties);
 }
 
-TEST_CASE("#34 the back: a strong run game draws a safety into the box (more single-high), which stops runs better")
+TEST_CASE("#34 the back: a strong run game draws a safety into the box (more single-high), which stops runs better" * doctest::test_suite("slow"))
 {
     auto single_high = [](Coverage c) { return c == Coverage::Cover1 || c == Coverage::Cover3 || c == Coverage::Cover3Match; };
     double run_yds[2] = {0, 0}, run_sq[2] = {0, 0};
@@ -253,7 +253,7 @@ TEST_CASE("#34 the back: a strong run game draws a safety into the box (more sin
     CHECK(run_yds[1] / runs[1] < run_yds[0] / runs[0] + 2 * std::sqrt(se2(0) + se2(1)));
 }
 
-TEST_CASE("#34 round 4: Cover 1 Robber and Rat - the coordinator leans to Rat against a star tight end")
+TEST_CASE("#34 round 4: Cover 1 Robber and Rat - the coordinator leans to Rat against a star tight end" * doctest::test_suite("slow"))
 {
     // Rat: the box safety has the in-line tight end in man, the linebacker who had him is the rat; with no
     // tight end, the safety has the back and the Mike is the rat. Robber: the safety robs, as before.
@@ -374,7 +374,7 @@ TEST_CASE("coach tendencies at 10 play exactly as a coach without them")
     CHECK(ga.log().size() == gb.log().size());
 }
 
-TEST_CASE("the play-caller's run <-> pass tendency moves his neutral run share by up to about 8 points")
+TEST_CASE("the play-caller's run <-> pass tendency moves his neutral run share by up to about 8 points" * doctest::test_suite("slow"))
 {
     const Lean run = lean_games(40, 9600, [](Team& t) { t.oc.tend.pass_first = 1; });
     const Lean avg = lean_games(40, 9600, [](Team&) {});
@@ -393,7 +393,7 @@ TEST_CASE("the play-caller's run <-> pass tendency moves his neutral run share b
     CHECK(hc.run_share() > avg.run_share() + 0.03);
 }
 
-TEST_CASE("the play-caller's tempo sets his neutral hurry-up share; the late game still overrides it")
+TEST_CASE("the play-caller's tempo sets his neutral hurry-up share; the late game still overrides it" * doctest::test_suite("slow"))
 {
     // (40 games each: at 16 the slow and average shares wandered 0.03 apart on noise alone)
     const Lean fast = lean_games(40, 9700, [](Team& t) { t.oc.tend.tempo = 20; });
@@ -411,7 +411,7 @@ TEST_CASE("the play-caller's tempo sets his neutral hurry-up share; the late gam
     CHECK(fast.snaps > avg.snaps);
 }
 
-TEST_CASE("the defensive play-caller's run <-> pass tendency moves the box a little")
+TEST_CASE("the defensive play-caller's run <-> pass tendency moves the box a little" * doctest::test_suite("slow"))
 {
     const Lean stop_run = lean_games(40, 9800, [](Team& t) { t.dc.tend.pass_first = 1; });
     const Lean avg = lean_games(40, 9800, [](Team&) {});
@@ -426,7 +426,7 @@ TEST_CASE("the defensive play-caller's run <-> pass tendency moves the box a lit
     CHECK(stop_run.box_avg() - stop_pass.box_avg() < 0.6);
 }
 
-TEST_CASE("the head coach's aggression no longer moves the pass rate, only his 4th downs")
+TEST_CASE("the head coach's aggression no longer moves the pass rate, only his 4th downs" * doctest::test_suite("slow"))
 {
     const Lean timid = lean_games(60, 9900, [](Team& t) { t.hc.aggression = tendency_100(1); });
     const Lean bold = lean_games(60, 9900, [](Team& t) { t.hc.aggression = tendency_100(20); });
