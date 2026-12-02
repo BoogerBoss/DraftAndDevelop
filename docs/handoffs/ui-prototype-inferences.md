@@ -308,3 +308,24 @@ its branch lands.
     cross-references (`data/league/committee.json`, the group 10 review and inferences) renumbered; (b) group9-10's
     test list had dropped main's `test_movement_league.cpp`; both it and `test_analytics14.cpp` build. Management will
     meet the same two conflicts merging main.
+68. **The data hub's reads are a new management file** (`mgmt/include/footballmgmt/hub.h`, `mgmt/src/hub.cpp`,
+    tests `test_hub.cpp`) so they're tested; the ImGui screens only draw. One small hook in management's own file:
+    `analytics_percentiles_of` (analytics.cpp) ranks any stored season without touching the weekly ranking;
+    `analytics_percentiles` now calls it (same numbers, tested).
+69. **When the hub switches to this season (C4)**: once the median team has played 2 games (`kHubOpenGames`), i.e.
+    from week 2's games. Before that (week 1 and the offseason after the league year turns) it opens on last season's,
+    when there is one. A season you pick yourself sticks until you press "Back to the default".
+70. **Records**: season bests over every stored season, playoffs included (the store's season counts include them; the
+    splits don't). Single-game bests come only from the games whose logs are kept (this season and last; management
+    drops older game logs at the new league year), and the screen says so. A permanent record book would need
+    management to keep one.
+71. **Card blocks**: the hub mirrors management's card (`analytics_player_card`): a player's metric below its sample
+    goes to Small sample; a team's stays in its block, greyed. The band tag shows Skill / Production / Luck only; a
+    style metric is shown by its bar's neutral colour (D2b), not a word.
+72. **Tidbits you see**: your own director's (opponent and practice reports) and the writer's public ones, never
+    another club's. The card adds this week's Scouting / Contract read on the player (`player_tidbits`) when it shows
+    this season, then your reports' tidbits on him from the season shown.
+73. **Leaderboards order** qualified players by value across position groups (the percentile column is within his
+    group); small samples follow by sample size. The list stops at 200 rows.
+74. **Saved views** live beside the saves (`saves/hub-views.cfg`, JSON; not a save, so the save list ignores it):
+    the tab, season (or the default), career, team, player, metric, group and filters.

@@ -310,12 +310,70 @@ lines) reach the window:
 - A save keeps every player's line in the box scores of games you played.
 - No 3D work: the stats come from the results-only games, as everywhere else in the prototype.
 
-Not built from D2 yet: splits, records, the shared table's saved views, and the advanced area (metrics, percentile
-bars, tidbits).
+Leaders and Team stats now live under Data hub → Stats (next section).
 
-How to try it: Continue through a few weeks, then Data hub → Leaders; click a name for his page, then Stats and Game
-log; Recap → Our game opens the box score.
+How to try it: Continue through a few weeks, then Data hub → Stats → Leaders; click a name for his page, then Stats
+and Game log; Recap → Our game opens the box score.
 Shots: `ui-proto-shots/stats-leaders.png` (after week 8), `team-stats.png`, `box-score.png` (New York 34, Los
 Angeles 17), `player-stats.png` and `game-log.png` (New York's QB Sawyer Wynwood).
-Shot command: `proto.exe --to-week 8 --screen "Data hub/Leaders" --shot <png>`.
+Shot command: `proto.exe --to-week 8 --screen "Data hub/Stats" --view Leaders --shot <png>`.
 
+## The data hub (#14 Part C, C1-C4)
+
+proto/ui now has management's analytics (#14 Part B, merged from mgmt/group9-10): every sim play is counted, the
+models give each play its expected points, and each week ranks every player in his position group and every team
+against the league. The hub shows it in one menu, **Data hub**, with two tabs.
+
+**Stats** (the traditional numbers), each a button row under the tab:
+- **Leaders** and **Team stats** as before, now with a **Career** choice in Leaders' season list (every season added
+  up).
+- **Splits**: a team's offence by situation (home / away, each quarter, each down, 3rd and short / medium / long, red
+  zone, in wins / losses, against each opponent): plays, yards a play, EPA a play (expected points added: how much a
+  play changed the expected score), its rank against the league's same split, success rate, first downs, touchdowns.
+- **Game logs**: a team's games, a row each (result, plays, pass share, EPA a play on offence and allowed, success,
+  3rd downs, giveaways, takeaways); click one for the box score. A player's game log stays on his page.
+- **Records**: the best season (every season played in the sim, playoffs included) and the best single game (the games
+  the league keeps logs for: this season and last) in twelve categories; "Your team only" for the club's own.
+- **Box scores**: a week's games (or the playoffs); click one to open it.
+
+**Advanced** (the catalogue's ~70 metrics):
+- **Player card**: pick a team, then a player (grouped QB first). Four blocks: Style, Efficiency, Value (wins above
+  replacement), Small sample. Each metric has its number, a **percentile bar** (red low, grey the middle, blue high;
+  already flipped where lower is better; a style metric's bar is a neutral purple), its rank in his position group
+  ("2nd of 8") and its band tag (Skill / Production / Luck, from your 2026-12-02 bands). Hover a name for what it
+  measures and its sample. Under the card: your director's tidbits on him. The same card is on every player page
+  (**Card**, next to Game log).
+- **Team dashboard**: the same layout for a team against all 8 (32): Efficiency, Tendencies, Luck, Coaching (the head
+  coach's 4th-down calls against the model).
+- **Leaderboards**: any metric (picked by group), any position group, "Small samples" to show who's short of the
+  minimum, "Your team only".
+- **Tidbits**: everything your director of analytics wrote in your opponent and practice reports, and the analytics
+  writer's public ones; filter by the team it's about, the tag (Game plan, Self-scout, Scouting, Contract,
+  Regression) and a player's name. Never another club's reports. No director: the writer's only, and a line saying so.
+
+**Filling in (C4)**: in week 1 (and through the offseason) the hub opens on **last season's** numbers, with a line
+saying why and a **Show 2028** button; from week 2 this season leads. A metric below its sample is greyed and unranked
+(the card puts a player's in Small sample; the dashboard greys them in place).
+
+**Saved views**: every hub tab has a Saved views list and a name box: Save view keeps the tab, season, team, metric,
+group and filters under that name (beside the saves, `hub-views.cfg`); picking it puts them all back.
+
+How to try it: Continue to week 8 (or load a mid-season save), open Data hub → Advanced → Player card and click through
+your players; then Leaderboards, pick "EPA per dropback" or "Separation allowed"; Tidbits; then Stats → Splits and Game
+logs. For filling in, play into the next season and open the hub in week 1.
+
+Shots (`ui-proto-shots/`, Cleveland, seed 2027): `hub-player-card.png` (week 8, QB Casey Birchwick),
+`hub-team-dashboard.png`, `hub-leaderboard.png` (average depth of target), `hub-tidbits.png`, `hub-splits.png`,
+`hub-game-log.png`, `hub-records.png`, `hub-box-scores.png`, `hub-week1.png` (2028 week 1: last season's card, the
+filling-in line), `hub-player-page-card.png`.
+Shot command: `proto.exe --team CLE --to-week 8 --screen "Data hub/Advanced" --view "Player card" --shot <png>`
+(`--view` is the tab: Leaders, Team stats, Splits, Game logs, Records, Box scores; Player card, Team dashboard,
+Leaderboards, Tidbits). Week 1: `--stops 45` instead of `--to-week 8`.
+
+Not built here (C5-C7, with management's B7-B8 in): the tidbits sections in the scouting and practice reports, game
+day's win-probability graph and advice line, search filters by metric in free agency and trades. Saved views were
+checked by build only (clicking can't be scripted in the screenshot check).
+
+What I noticed in the numbers (for management, not changed): **Win probability lost by decisions** reads 0 % for
+Cleveland in both seasons I looked at (2027 week 8, 2028 week 3), while its 4th-down calls agree with the model only
+72-87 % of the time; a disagreement that costs nothing may be worth a look.

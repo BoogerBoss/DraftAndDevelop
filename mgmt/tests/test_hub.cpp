@@ -1,0 +1,138 @@
+// #14 Part C: the data hub's reads (hub.h) - the season it opens on, any season's ranking, leaderboards, career
+// lines, records and the tidbits you may see. Built with the sim (footballmgmt_play).
+#include <doctest/doctest.h>
+
+#include <cmath>
+#include <set>
+
+#include "footballmgmt/depth.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/hub.h"
+#include "footballmgmt/sim_bridge.h"
+
+using namespace fmgmt;
+
+namespace {
+
+struct HubLab {
+    Franchise f{DataDir(), {"stage4-8", 7101}};
+    World& w = f.w();
+    SimEngine e;
+    HubLab()
+    {
+        build_all_depth_charts(w);
+        e.install(w);
+    }
+    void through_week(int n) { f.run_until(w.year.weekGames.at(static_cast<std::size_t>(n - 1)) + 1); }
+};
+
+} // namespace
+
+TEST_CASE("#14 C4: the hub opens on last season until this one's second week is in")
+{
+    HubLab L;
+    L.through_week(1);
+    World& w = L.w;
+    const int season = w.year.season;
+    REQUIRE(w.analytics.on);
+    CHECK(hub_seasons(w) == std::vector<int>{season});
+    CHECK(hub_games_in(w, season) == 1);
+    CHECK(hub_default_season(w) == season); // no last season: this one, filling in
+
+    // a stored last season (this one's counts copied back a year): week 1 opens on it
+    w.analytics.players[season - 1] = w.analytics.players.at(season);
+    w.analytics.teams[season - 1] = w.analytics.teams.at(season);
+    CHECK(hub_seasons(w) == std::vector<int>{season, season - 1});
+    CHECK(hub_default_season(w) == season - 1);
+    // its ranking is computed (the stored one is this season's) and leaves the stored one alone
+    const AnPercentiles before = w.analytics.now;
+    const AnPercentiles last = hub_percentiles(w, season - 1);
+    CHECK(last.season == season - 1);
+    CHECK(!last.val.empty());
+    CHECK(w.analytics.now.season == before.season);
+    CHECK(w.analytics.now.pct == before.pct);
+    // the career line adds the seasons up
+    const auto& ps = w.analytics.players.at(season);
+    REQUIRE(!ps.empty());
+    const std::string id = ps.begin()->first;
+    CHECK(hub_player_seasons(w, id) == std::vector<int>{season - 1, season});
+    CHECK(at(hub_career(w, id), PC::snaps) == doctest::Approx(2 * at(ps.begin()->second.c, PC::snaps)));
+
+    L.through_week(2);
+    CHECK(hub_games_in(w, season) == 2);
+    CHECK(hub_default_season(w) == season); // week 2 in: this season leads
+}
+
+TEST_CASE("#14 C3: any season's ranking matches the weekly one; leaderboards; the tidbits you may see; records")
+{
+    HubLab L;
+    L.through_week(3);
+    const World& w = L.w;
+    const int season = w.year.season;
+    const AnPercentiles& now = w.analytics.now;
+    REQUIRE(now.season == season);
+    // the same ranking from the read-only computation
+    const AnPercentiles again = analytics_percentiles_of(w, season, now.week);
+    CHECK(again.pct == now.pct);
+    CHECK(again.rank == now.rank);
+
+    // leaderboards: qualified rows first, best first, every row in the metric's groups; the unqualified only on request
+    int boards = 0;
+    for (const MetricDef& m : an_metrics(w)) {
+        const auto q = hub_leaderboard(w, now, m, season, "", false);
+        const auto all = hub_leaderboard(w, now, m, season, "", true);
+        CHECK(all.size() >= q.size());
+        for (std::size_t i = 0; i < q.size(); ++i) {
+            CHECK(q[i].qualified);
+            CHECK(q[i].pct >= 0);
+            CHECK(q[i].sample >= m.threshold - 1e-6);
+            if (m.team) CHECK(q[i].group == "team");
+            else CHECK(std::find(m.who.begin(), m.who.end(), q[i].group) != m.who.end());
+            if (i > 0) {
+                if (m.better == "low") CHECK(q[i - 1].value <= q[i].value);
+                else CHECK(q[i - 1].value >= q[i].value);
+            }
+        }
+        for (std::size_t i = q.size(); i < all.size(); ++i) CHECK(!all[i].qualified);
+        boards += !q.empty();
+        if (!m.team && !q.empty()) {
+            const auto g = hub_leaderboard(w, now, m, season, q.front().group, true);
+            for (const auto& r : g) CHECK(r.group == q.front().group);
+        }
+        // the card blocks: players' small samples apart, teams' in their four blocks
+        const auto& blocks = m.team ? hub_team_blocks() : hub_player_blocks();
+        CHECK(std::find(blocks.begin(), blocks.end(), hub_block(m, true)) != blocks.end());
+        if (!m.team) CHECK(hub_block(m, false) == "Small sample");
+    }
+    CHECK(boards > 20);
+
+    // tidbits: your director's and the writer's, never another club's reports
+    const std::string me = w.L.teams.front().id;
+    const auto mine = hub_tidbits(w, me);
+    std::size_t others = 0;
+    for (const Tidbit& t : w.analytics.tidbits) others += !t.team.empty() && t.team != me;
+    CHECK(others > 0);
+    CHECK(!mine.empty());
+    for (const Tidbit* t : mine) CHECK((t->team == me || (t->team.empty() && t->where == "writer")));
+    for (std::size_t i = 1; i < mine.size(); ++i) CHECK(mine[i - 1]->week >= mine[i]->week);
+    for (const Tidbit* t : hub_tidbits(w, me, "", "", "Self-scout")) CHECK(t->tag == "Self-scout");
+    for (const Tidbit* t : hub_tidbits(w, me, me)) CHECK(hub_subject_team(w, t->subject) == me);
+
+    // records: the season best is at least every season line, the game best at least every game; a team's are its own
+    const auto& ps = w.analytics.players.at(season);
+    for (bool game : {false, true}) {
+        const auto rec = hub_records(w, game);
+        CHECK(rec.size() >= 8);
+        for (const HubRecord& r : rec) {
+            CHECK(r.game == game);
+            CHECK(w.player(r.playerId) != nullptr);
+            if (r.stat != "Passing yards") continue;
+            for (const auto& [id, p] : ps) {
+                if (!game) CHECK(at(p.c, PC::pass_yards) <= r.value);
+                else
+                    for (const auto& g : p.log) CHECK(at(g.c, PC::pass_yards) <= r.value);
+            }
+        }
+        for (const HubRecord& r : hub_records(w, game, me)) CHECK(r.team == me);
+    }
+}

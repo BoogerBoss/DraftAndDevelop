@@ -534,7 +534,7 @@ void ensure(AnPercentiles& P, const std::string& id, std::size_t n)
 
 } // namespace
 
-void analytics_percentiles(World& w, int season, int week)
+AnPercentiles analytics_percentiles_of(const World& w, int season, int week)
 {
     AnPercentiles P;
     P.season = season;
@@ -571,8 +571,10 @@ void analytics_percentiles(World& w, int season, int week)
         }
         for (auto& [g, v] : byGroup) rank_group(v, m, mi, P);
     }
-    w.analytics.now = std::move(P);
+    return P;
 }
+
+void analytics_percentiles(World& w, int season, int week) { w.analytics.now = analytics_percentiles_of(w, season, week); }
 
 double an_pct(const World& w, const std::string& id, const std::string& metric)
 {
