@@ -1724,14 +1724,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      shortens by his personality and by odds: some go all-in (future picks for veterans, older free agents, deadline
      buys), most hold steady, a few play it safe. It shows in his moves' public why lines (#10) and in hot-seat news;
      a desperate GM is one you can trade with.
-126. **Betting odds** (Rob 2026-12-02): a fictional sportsbook's lines for every game (spread, total, moneyline), set in
+126. **Betting odds** (Rob 2026-12-02; **approved 2026-12-02**, proposals/126-betting-odds.md: the line shown on every
+     upcoming game as real coverage shows it; futures beside the experts' preseason picks; no analytics comparison; a
+     league on/off setting; no effect on anything): a fictional sportsbook's lines for every game (spread, total, moneyline), set in
      the week of the game from the teams' strength, injuries and form, moving through the week (the injury report,
      weather, public money), a closing line at kick-off and live odds during the game (from the sim's win probability,
      #14). Shown on the game preview, the scoreboard and the broadcast; reporters and fans quote them (#55, #121);
      results graded against the spread in the season's records. Also: season futures (title, division, awards).
      Nothing in the game bets; it's the world's read on the game. Scope first: how close the line is to the truth
      (the market can be fooled by fog, like everyone else).
-127. **Training camp focuses** (Rob 2026-12-02): a camp-wide plan set when camp opens, on top of #22's daily sessions
+127. **Camp theme** (was training camp focuses; Rob 2026-12-02 reworked it: one theme at camp opening, a team-wide buff
+     separate from practice, for weeks 1–4 or a scheme, morale or scouting boost; **approved 2026-12-02**: ten themes
+     (Install, Conditioning, 1 on 1s, Marathon not a race, Ground and pound, Red zone, Drop back pass, Turnover battle,
+     The You You Could Be, Business as usual), rating themes two-sided, every number set by #116 testing; position
+     battles every camp;
+     proposals/127-training-camp-focuses.md). Original: a camp-wide plan set when camp opens, on top of #22's daily sessions
      and 04 #8's development-against-injury-risk choice: what camp is for this year (install a new scheme, conditioning,
      toughness, position battles, youth development, rest the veterans), which shapes the default session mix, rep
      plans, how hard the bubble players are pushed, and the mood and news around camp. Builds on #22, #19 joint
@@ -1761,6 +1768,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      quick sets), run blocking (zone, gap, power), play-action looks (run-like first steps, and **pulling linemen on
      play action**, e.g. a pulling guard on a boot or counter fake), and how each sells the fake (#98's play-action
      bite reads pass block technique).
+132. **Schedule opponent review** (Rob 2026-12-02): a review of how each team's opponents are chosen (01 A1–A6: the
+     pro rotation, division twice, one division in each conference, the rest by last season's finish, the extra game,
+     international and neutral-site games, byes) against the real league's formula and its fairness (strength of
+     schedule, travel, short weeks, primetime spread), and what's built against what's designed.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
