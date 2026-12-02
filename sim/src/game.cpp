@@ -144,6 +144,7 @@ std::string person_name(int p)
     case kPersonBenchOL: return "bench lineman";
     case kPersonTE: return "tight end";
     case kPersonRET: return "returner";
+    case kPersonQB2: return "backup qb";
     default: return p >= kPersonST0 && p < kPeople ? "special teams " + std::to_string(p - kPersonST0) : "?";
     }
 }
@@ -151,7 +152,8 @@ std::string person_name(int p)
 Game::Game(const GameSetup& setup)
     : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
       lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL),
-      pace_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x9ace5ULL)
+      pace_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x9ace5ULL), injury_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a93ULL),
+      mom_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x90e1ULL)
 {
     roll_form();
     for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
@@ -255,7 +257,10 @@ void Game::snap_conditions(PassSetup& s, int offense)
     const int d = 1 - offense;
     const Scalar edge_o = clamp((Scalar(plan_rating(offense, true)) - 50) / 50, -1, 1);
     const Scalar edge_d = clamp((Scalar(plan_rating(d, false)) - 50) / 50, -1, 1);
-    Scalar plan_k = 1 - r.plan_lapse * edge_o;
+    // #90: against the momentum, lapses x(1 + lapse_k x level).
+    const MomentumRules& mr = r.momentum;
+    auto mom_k = [&](int t) { return mr.on ? 1 + mr.lapse_k * Scalar(std::max(0, -team_level(t))) : Scalar(1); };
+    Scalar plan_k = (1 - r.plan_lapse * edge_o) * mom_k(offense);
     auto each = [&](auto& rr, int hands) {
         if (s.big_moment) take(rr, comp(rr.clutch));
         if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate) * plan_k) {
@@ -268,7 +273,7 @@ void Game::snap_conditions(PassSetup& s, int offense)
     for (auto& x : s.line) each(x, 0);
     each(s.te_block, 0);
     each(s.fb_block, 0);
-    plan_k = 1 - r.plan_lapse * edge_d;
+    plan_k = (1 - r.plan_lapse * edge_d) * mom_k(d);
     for (auto& x : s.defenders) each(x, 0);
     for (auto& x : s.backers) each(x, 0);
     for (auto& x : s.rush) each(x, 0);
@@ -283,7 +288,9 @@ void Game::snap_conditions(PassSetup& s, int offense)
         const Scalar v = Scalar(0.6) * Scalar(c.influence_hc) + Scalar(0.4) * Scalar(off_side ? c.influence_off : c.influence_def);
         return 1 - r.influence_fouls * clamp((v - 50) / 50, -1, 1);
     };
-    const Scalar ko = inf_k(offense, true), kd = inf_k(d, false);
+    // #90: against the momentum, the side's fouls x(1 + foul_k x level) (never cleaner than he is).
+    auto foul_m = [&](int t) { return mr.on ? 1 + mr.foul_k * Scalar(std::max(0, -team_level(t))) : Scalar(1); };
+    const Scalar ko = inf_k(offense, true) * foul_m(offense), kd = inf_k(d, false) * foul_m(d);
     s.foul_rates.pass_holding_called *= ko;
     s.foul_rates.run_holding *= ko;
     s.foul_rates.opi *= ko;
@@ -301,6 +308,7 @@ int Game::stamina_of(int t, int p) const
 {
     const Team& tm = day_[std::size_t(t)];
     if (p == kPersonQB) return tm.qb.stamina;
+    if (p == kPersonQB2) return tm.backup_qb.stamina;
     if (p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].stamina;
     if (p < kPersonRush) return tm.line[std::size_t(p - kPersonLine)].stamina;
     if (p < kPersonDefender) return tm.rush[std::size_t(p - kPersonRush)].stamina;
@@ -324,6 +332,7 @@ int Game::recovery_of(int t, int p) const
 {
     const Team& tm = day_[std::size_t(t)];
     if (p == kPersonQB) return tm.qb.recovery_r();
+    if (p == kPersonQB2) return tm.backup_qb.recovery_r();
     if (p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].recovery_r();
     if (p < kPersonRush) return tm.line[std::size_t(p - kPersonLine)].recovery_r();
     if (p < kPersonDefender) return tm.rush[std::size_t(p - kPersonRush)].recovery_r();
@@ -359,6 +368,51 @@ void Game::prepare_snap(PassSetup& s, int o)
     for (int k = 0; k < 4; ++k) def.rush[std::size_t(k)] = kPersonRush + k;
     for (int k = 0; k < 7; ++k) def.def[std::size_t(k)] = kPersonDefender + k;
     for (int k = 0; k < 2; ++k) def.backers[std::size_t(k)] = kPersonBacker + k;
+    // #93: the tent's calls, then the hurt out of the lineup - the depth chart's next man in each spot: his group's
+    // bench man, then the next group over or the special-teams core (receivers, backs, defensive backs, linebackers).
+    // Nobody healthy left: the hurt man plays on (a stand-in would need a deeper roster than the sim keeps).
+    tent_check();
+    std::array<bool, 2> fill_wr{}, fill_rb{}, fill_ol{}, fill_edge{}, fill_dt{}, fill_db{}, fill_lb{}; // (a bench man went in for a hurt one)
+    {
+        const std::initializer_list<int> core{kPersonST0, kPersonST0 + 1, kPersonST0 + 2, kPersonST0 + 3,
+                                              kPersonST0 + 4, kPersonST0 + 5, kPersonST0 + 6, kPersonST0 + 7};
+        std::vector<int> wr{kPersonBenchWR, kPersonBenchRB}, rb{kPersonBenchRB, kPersonBenchWR}, db{kPersonBenchDB}, lb{kPersonBenchLB};
+        for (int c : core) {
+            wr.push_back(c);
+            rb.push_back(c);
+            db.push_back(c);
+            lb.push_back(c);
+        }
+        db.push_back(kPersonBenchLB);
+        lb.push_back(kPersonBenchDB);
+        auto fill_v = [&](int t, std::initializer_list<int*> slots, const std::vector<int>& extra, bool& used) {
+            std::vector<int> on;
+            const Lineup& L = t == o ? off : def;
+            for (int v : L.rec) on.push_back(v);
+            for (int v : L.line) on.push_back(v);
+            for (int v : L.rush) on.push_back(v);
+            for (int v : L.def) on.push_back(v);
+            for (int v : L.backers) on.push_back(v);
+            for (int* sl : slots) {
+                if (!unavailable(t, *sl)) continue;
+                for (int c : extra) {
+                    if (unavailable(t, c) || std::find(on.begin(), on.end(), c) != on.end()) continue;
+                    *sl = c;
+                    on.push_back(c);
+                    used = true;
+                    break;
+                }
+            }
+        };
+        if (unavailable(o, kPersonQB)) off.qb = kPersonQB2;
+        fill_v(o, {&off.rec[0], &off.rec[1], &off.rec[2], &off.rec[3]}, wr, fill_wr[0]);
+        fill_v(o, {&off.rec[4]}, rb, fill_rb[0]);
+        fill_v(o, {&off.line[0], &off.line[1], &off.line[2], &off.line[3], &off.line[4]}, {kPersonBenchOL}, fill_ol[0]);
+        fill_v(d, {&def.rush[0], &def.rush[3]}, {kPersonBenchEdge, kPersonBenchDT}, fill_edge[1]);
+        fill_v(d, {&def.rush[1], &def.rush[2]}, {kPersonBenchDT, kPersonBenchEdge}, fill_dt[1]);
+        fill_v(d, {&def.def[0], &def.def[1], &def.def[2], &def.def[3], &def.def[5], &def.def[6]}, db, fill_db[1]);
+        fill_v(d, {&def.def[4], &def.backers[0], &def.backers[1]}, lb, fill_lb[1]);
+    }
     if (er.on) {
         for (auto& team : load_)
             for (int p = 0; p < kPeople; ++p) {
@@ -377,6 +431,13 @@ void Game::prepare_snap(PassSetup& s, int o)
                     pick = sl;
                 }
             }
+            // #93: a backup who's hurt, or already in for a hurt man, doesn't rotate in.
+            for (int v : off.rec) if (v == backup) return;
+            for (int v : off.line) if (v == backup) return;
+            for (int v : def.rush) if (v == backup) return;
+            for (int v : def.def) if (v == backup) return;
+            for (int v : def.backers) if (v == backup) return;
+            if (unavailable(&L == &load_[std::size_t(o)] ? o : d, backup)) return;
             if (pick && L[std::size_t(backup)].energy > lowest + 10) {
                 L[std::size_t(*pick)].out = true;
                 *pick = backup;
@@ -403,7 +464,9 @@ void Game::prepare_snap(PassSetup& s, int o)
         auto pass_down = [](const SkillRatings& r) { return Scalar(0.4) * Scalar(r.hands) + Scalar(0.3) * Scalar(r.route_running) + Scalar(0.3) * Scalar(r.blocking); };
         const bool passing_down = state_.down >= 3 && state_.distance >= 5;
         const bool bench_third = OT.third_down_back == 1 || (OT.third_down_back < 0 && pass_down(OT.bench.rb) > pass_down(OT.receivers[4]) + 3);
-        if (passing_down && bench_third && lo[std::size_t(kPersonBenchRB)].energy >= er.out_at) off.rec[4] = kPersonBenchRB;
+        const bool rb_free = !unavailable(o, kPersonBenchRB) && std::find(off.rec.begin(), off.rec.end(), int(kPersonBenchRB)) == off.rec.end();
+        if (passing_down && bench_third && rb_free && !unavailable(o, kPersonReceiver + 4) && lo[std::size_t(kPersonBenchRB)].energy >= er.out_at)
+            off.rec[4] = kPersonBenchRB;
         else {
             const Scalar share_rb = OT.rb_share >= 0 ? clamp(Scalar(OT.rb_share) / 100, Scalar(0), Scalar(1))
                                                      : clamp(er.share_rb + Scalar(0.012) * Scalar(OT.receivers[4].stamina - 75), Scalar(0.35), Scalar(0.95));
@@ -418,7 +481,8 @@ void Game::prepare_snap(PassSetup& s, int o)
     }
     // The tight end (#34 step 2b) takes the tight end's slot whenever one is on the field (no bench
     // tight end: he doesn't rotate).
-    if (s.personnel != 10) off.rec[s.te_side > 0 ? 1 : 2] = kPersonTE;
+    const bool te_out = unavailable(o, kPersonTE); // #93: hurt - the receiver in his slot plays it, a backup's blocking
+    if (s.personnel != 10 && !te_out) off.rec[s.te_side > 0 ? 1 : 2] = kPersonTE;
     const Team& T = day_[std::size_t(o)];
     const Team& D = day_[std::size_t(d)];
     auto skill = [](const Team& tm, int p) -> SkillRatings {
@@ -430,12 +494,13 @@ void Game::prepare_snap(PassSetup& s, int o)
         case kPersonBenchWR: return tm.bench.wr;
         case kPersonBenchDB: return tm.bench.db;
         case kPersonTE: return tm.tight_end;
-        default: return tm.bench.lb;
+        case kPersonBenchLB: return tm.bench.lb;
+        default: return p >= kPersonST0 && p < kPeople ? tm.st_core[std::size_t(p - kPersonST0)] : tm.bench.lb;
         }
     };
     auto energy = [&](int t, int p) { return load_[std::size_t(t)][std::size_t(p)].energy; };
-    s.qb = T.qb;
-    if (er.on) tire(s.qb, energy(o, kPersonQB), er);
+    s.qb = off.qb == kPersonQB2 ? T.backup_qb : T.qb;
+    if (er.on) tire(s.qb, energy(o, off.qb), er);
     for (int i = 0; i < 5; ++i) {
         s.receivers[std::size_t(i)] = skill(T, off.rec[std::size_t(i)]);
         s.line[std::size_t(i)] = off.line[std::size_t(i)] == kPersonBenchOL ? T.bench.ol : T.line[std::size_t(i)];
@@ -444,7 +509,7 @@ void Game::prepare_snap(PassSetup& s, int o)
         tire(s.line[std::size_t(i)], energy(o, off.line[std::size_t(i)]), er);
     }
     // The tight end and fullback block with their own ratings, at the energy of the man in their slot.
-    s.te_block = T.te_block;
+    s.te_block = te_out ? backup_of(T.te_block, 10) : T.te_block;
     s.fb_block = T.fb_block;
     if (er.on) {
         tire(s.te_block, energy(o, off.rec[s.te_side > 0 ? 1 : 2]), er);
@@ -463,6 +528,15 @@ void Game::prepare_snap(PassSetup& s, int o)
         s.backers[std::size_t(k)] = skill(D, def.backers[std::size_t(k)]);
         if (er.on) tire(s.backers[std::size_t(k)], energy(d, def.backers[std::size_t(k)]), er);
     }
+    // #93: playing hurt - the ratings his injury touches.
+    hurt_dip(o, off.qb, s.qb);
+    for (int i = 0; i < 5; ++i) {
+        hurt_dip(o, off.rec[std::size_t(i)], s.receivers[std::size_t(i)]);
+        hurt_dip(o, off.line[std::size_t(i)], s.line[std::size_t(i)]);
+    }
+    for (int k = 0; k < 4; ++k) hurt_dip(d, def.rush[std::size_t(k)], s.rush[std::size_t(k)]);
+    for (int k = 0; k < 7; ++k) hurt_dip(d, def.def[std::size_t(k)], s.defenders[std::size_t(k)]);
+    for (int k = 0; k < 2; ++k) hurt_dip(d, def.backers[std::size_t(k)], s.backers[std::size_t(k)]);
     // Resilience: a dip still running takes his technical and mental ratings down.
     {
         auto pts = [&](int p) { return dip_snaps_[std::size_t(o)][std::size_t(p)] > 0 ? dip_pts_[std::size_t(o)][std::size_t(p)] : 0; };
@@ -571,6 +645,8 @@ std::size_t Game::begin_record(PlayKind kind, int offense)
     PlayRecord p;
     const int o = offense >= 0 ? offense : state_.offense, d = 1 - o;
     p.kind = kind;
+    p.momentum = std::int8_t(momentum_level()); // #90
+    p.meter = std::int8_t(std::lround(meter_));
     p.quarter = std::uint8_t(state_.quarter);
     p.offense = std::uint8_t(o);
     p.down = std::uint8_t(state_.down);
@@ -630,6 +706,12 @@ void Game::record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s,
     else if (rep.outcome == PassOutcome::Complete) p.carrier = p.target;
     else if (rep.outcome == PassOutcome::Sack) p.carrier = qb;
     p.tackler = dp(rep.tackle_by);
+    // #90: a big hit - the tackle jolted the ball carrier (any of the offence's skill players) over big_hit_jolt.
+    if (p.tackler >= 0 && !rep.touchdown) {
+        Scalar j = 0;
+        for (int k = 0; k < 6; ++k) j = max(j, rep.effort[std::size_t(k)].jolt);
+        p.big_hit = j >= setup_.rules.momentum.big_hit_jolt;
+    }
     p.assist = dp(rep.assist_by);
     p.covered_by = thrown && rep.covered_by >= 0 ? dp(rep.covered_by) : std::int8_t(-1);
     p.pressurer = rep.pressured ? rp(rep.pressure_by) : std::int8_t(-1);
@@ -817,6 +899,7 @@ int Game::resilience_of(int t, int p) const
 {
     const Team& tm = day_[std::size_t(t)];
     if (p == kPersonQB) return tm.qb.resilience;
+    if (p == kPersonQB2) return tm.backup_qb.resilience;
     if (p >= kPersonReceiver && p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].resilience;
     if (p == kPersonBenchRB) return tm.bench.rb.resilience;
     if (p == kPersonBenchWR) return tm.bench.wr.resilience;
@@ -1151,6 +1234,33 @@ void Game::st_units(KickSetup& ks, int kicking)
         rotate(st_cover_, kicking);
         rotate(st_block_, receiving);
     }
+    // #93: nobody hurt on a unit - the freshest healthy man not on it takes his place (the core first, then the bench).
+    auto heal = [&](std::array<int, 10>& unit, int t) {
+        for (int& p : unit) {
+            if (!unavailable(t, p)) continue;
+            int best = -1;
+            Scalar be = -1;
+            for (int q : {int(kPersonST0), kPersonST0 + 1, kPersonST0 + 2, kPersonST0 + 3, kPersonST0 + 4, kPersonST0 + 5, kPersonST0 + 6,
+                          kPersonST0 + 7, int(kPersonBenchWR), int(kPersonBenchDB), int(kPersonBenchLB), int(kPersonBenchRB)}) {
+                if (unavailable(t, q) || std::find(unit.begin(), unit.end(), q) != unit.end()) continue;
+                const Scalar eq = load_[std::size_t(t)][std::size_t(q)].energy;
+                if (eq > be) {
+                    be = eq;
+                    best = q;
+                }
+            }
+            if (best >= 0) p = best;
+        }
+    };
+    heal(st_cover_, kicking);
+    heal(st_block_, receiving);
+    if (unavailable(receiving, st_returner_)) {
+        for (int q : {int(kPersonRET), int(kPersonBenchWR), int(kPersonBenchDB), int(kPersonBenchRB), int(kPersonReceiver)})
+            if (!unavailable(receiving, q) && std::find(st_block_.begin(), st_block_.end(), q) == st_block_.end()) {
+                st_returner_ = q;
+                break;
+            }
+    }
     auto rated = [&](int t, int p) {
         SkillRatings s = person_skill(t, p);
         if (er.on) tire(s, load_[std::size_t(t)][std::size_t(p)].energy, er);
@@ -1400,7 +1510,7 @@ void Game::try_after_touchdown()
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
         const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
-        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
+        const FieldGoalResult xp = kick_field_goal(kicker_now(o), Scalar(33), xp_hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
         {
             const std::size_t xi = begin_record(PlayKind::ExtraPoint); // (#14 A1)
             plays_[xi].kicker = kKickerPerson;
@@ -1448,6 +1558,7 @@ void Game::try_after_touchdown()
     s.coverage = u01() < Scalar(0.6) ? Coverage::Cover1 : (u01() < Scalar(0.5) ? Coverage::Cover0 : Coverage::Cover3Match);
     prepare_snap(s, o);
     snap_conditions(s, o);
+    momentum_snap(s, o); // #90
     const PassReport rep = PassPlay(s).run();
     {
         const std::size_t ti = begin_record(PlayKind::TwoPoint); // (#14 A1): the try's detail; not in the stats
@@ -1467,6 +1578,7 @@ void Game::try_after_touchdown()
     style_play(rep);
     energy_play(rep, false);
     resilience_after(rep);
+    injuries_after(rep); // #93
     const bool good = rep.touchdown;
     if (good) {
         state_.score[std::size_t(o)] += r.two_point_points;
@@ -1593,7 +1705,7 @@ bool Game::fourth_down_kick()
         stats_[std::size_t(o)].fg_att++;
         ++stats_[std::size_t(o)].plays;
         const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
+        const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
         if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
         {
             const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)
@@ -1733,11 +1845,12 @@ PassSetup Game::setup_for_next()
             stats_[std::size_t(o)].rush_yards -= 1;
             {
                 const std::size_t ki = begin_record(PlayKind::Kneel); // (#14 A1)
-                plays_[ki].passer = plays_[ki].carrier = std::int8_t(kPersonQB);
+                plays_[ki].passer = plays_[ki].carrier = std::int8_t(unavailable(o, kPersonQB) ? kPersonQB2 : kPersonQB);
                 plays_[ki].yards = -1;
             }
-            ++line_[std::size_t(o)][kPersonQB].rush_att; // (the QB's kneel is a carry for -1, as in the NFL's books)
-            --line_[std::size_t(o)][kPersonQB].rush_yards;
+            const std::size_t kq = std::size_t(unavailable(o, kPersonQB) ? kPersonQB2 : kPersonQB); // (#93: the backup if he's in)
+            ++line_[std::size_t(o)][kq].rush_att; // (the QB's kneel is a carry for -1, as in the NFL's books)
+            --line_[std::size_t(o)][kq].rush_yards;
             note(setup_.teams[std::size_t(o)].name + " kneel");
             state_.yardline = std::max(1, state_.yardline - 1);
             ++state_.down;
@@ -2251,8 +2364,11 @@ PassSetup Game::setup_for_next()
         s.sneak = true;
         s.run_check = RunCheck::None;
     }
+    momentum_update();  // #90: the kicks since the last play
+    momentum_timeout(); // ... and a timeout to break it
     prepare_snap(s, o);
     snap_conditions(s, o);
+    momentum_snap(s, o); // #90
     (void)r;
     pending_ = s;
     pending_valid_ = true;
@@ -2262,6 +2378,15 @@ PassSetup Game::setup_for_next()
 // ---------------------------------------------------------------------------------------------
 // The result of a scrimmage play.
 void Game::apply(const PassReport& rep)
+{
+    apply_play(rep);
+    momentum_update(); // #90: this play's events (and any kick after it)
+    // #93: the injury lines after the play's own.
+    for (const std::string& n : injury_notes_) note(n);
+    injury_notes_.clear();
+}
+
+void Game::apply_play(const PassReport& rep)
 {
     if (state_.over || !pending_valid_) return;
     pending_valid_ = false;
@@ -2285,6 +2410,7 @@ void Game::apply(const PassReport& rep)
         style_play(rep);
         energy_play(rep, hurry);
         resilience_after(rep);
+        injuries_after(rep); // #93
     }
     TeamStats& st = stats_[std::size_t(o)];
     const std::string& name = setup_.teams[std::size_t(o)].name;
@@ -2760,10 +2886,12 @@ std::uint64_t Game::hash() const
         h.add(t.possession_time);
     }
     h.add_u32(static_cast<std::uint32_t>(log_.size()));
+    h.add_u32(static_cast<std::uint32_t>(injuries_.size()));
     for (const auto& team : load_)
         for (const PlayerLoad& pl : team) {
             h.add(pl.energy);
             h.add_u32(static_cast<std::uint32_t>(pl.snaps));
+            h.add_u32(static_cast<std::uint32_t>(pl.hurt));
         }
     return h.value();
 }

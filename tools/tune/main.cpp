@@ -780,6 +780,13 @@ int run_games(int games, bool show_log)
     static double e_roles[kPeople][kSnapRoleCount] = {};
     int e_n = 0;
     double m_dips = 0, m_cdips = 0, m_poor = 0, m_good = 0; // resilience and play-calling (sections 26, 28)
+    // #93 in-game injuries: count, contact, by unit (QB, receivers and backs, line, rushers, defensive backs, linebackers),
+    // by class, by area, returned, aggravated, the backup QB's games.
+    double inj_n = 0, inj_contact = 0, inj_ret = 0, inj_agg = 0, inj_qb2 = 0;
+    double inj_unit[6] = {}, inj_class[4] = {}, inj_area[kBodyAreaCount] = {};
+    // #90 momentum: home wins and margin, snaps by level, big hits, momentum timeouts.
+    double mo_home_w = 0, mo_margin = 0, mo_lvl[11] = {}, mo_hits = 0, mo_to = 0, mo_games = 0;
+    std::vector<int> mo_abs; // |meter| before each snap
     double g_pk[kDefPackageCount] = {}, g_pk_long[kDefPackageCount] = {}, g_flex = 0; // packages (section 30)
     double staff_w = 0, staff_margin = 0;
     for (int g = 0; g < games; ++g) {
@@ -803,6 +810,19 @@ int run_games(int games, bool show_log)
         }
         Game game(s);
         game.play_all();
+        {
+            const int a = game.state().score[0], b = game.state().score[1];
+            mo_home_w += a > b ? 1 : a == b ? 0.5 : 0;
+            mo_margin += a - b;
+            for (int k = 0; k < 11; ++k) mo_lvl[k] += game.level_snaps()[std::size_t(k)];
+            for (const PlayRecord& pr : game.plays()) {
+                mo_hits += pr.big_hit;
+                if (pr.kind == PlayKind::Pass || pr.kind == PlayKind::Run || pr.kind == PlayKind::Scramble || pr.kind == PlayKind::Sack)
+                    mo_abs.push_back(std::abs(int(pr.meter)));
+            }
+            mo_to += game.momentum_timeouts(0) + game.momentum_timeouts(1);
+            ++mo_games;
+        }
         if (g_staff >= 0) {
             const int a = game.state().score[0], b = game.state().score[1];
             staff_w += a > b ? 1 : a == b ? 0.5 : 0;
@@ -850,6 +870,7 @@ int run_games(int games, bool show_log)
             const TeamStats& st = game.stats()[std::size_t(t)];
             m_dips += st.dips;
             m_cdips += st.coach_dips;
+            if (game.load(t, kPersonQB2).snaps > 0) ++inj_qb2;
             m_poor += st.poor_calls;
             m_good += st.good_calls;
             for (int k = 0; k < kDefPackageCount; ++k) {
@@ -857,6 +878,23 @@ int run_games(int games, bool show_log)
                 g_pk_long[k] += st.def_packages_long[std::size_t(k)];
             }
             g_flex += st.te_flex_snaps;
+            if (t == 0)
+                for (const GameInjury& gi : game.injuries()) {
+                    ++inj_n;
+                    inj_contact += gi.contact;
+                    inj_ret += gi.returned;
+                    inj_agg += gi.aggravated;
+                    ++inj_class[int(gi.severity)];
+                    ++inj_area[int(gi.area)];
+                    const int p = gi.person;
+                    const int u = p == kPersonQB || p == kPersonQB2 ? 0
+                                  : (p >= kPersonReceiver && p < kPersonLine) || p == kPersonTE || p == kPersonBenchRB || p == kPersonBenchWR ? 1
+                                  : (p >= kPersonLine && p < kPersonRush) || p == kPersonBenchOL                                             ? 2
+                                  : (p >= kPersonRush && p < kPersonDefender) || p == kPersonBenchEdge || p == kPersonBenchDT                ? 3
+                                  : p == kPersonDefender + 4 || (p >= kPersonBacker && p < kPersonBenchRB) || p == kPersonBenchLB            ? 5
+                                                                                                                                              : 4;
+                    ++inj_unit[u];
+                }
             pts += game.state().score[std::size_t(t)];
             plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
             rush += st.rush_att;
@@ -960,6 +998,35 @@ int run_games(int games, bool show_log)
     std::printf("\nResilience: %.2f player dips a team a game, %.2f play-caller dips, %.2f situation-blind calls\n", m_dips / std::max(1, e_n),
                 m_cdips / std::max(1, e_n), m_poor / std::max(1, e_n));
     std::printf("Coaching: %.2f good calls a team a game\n", m_good / std::max(1, e_n));
+    {
+        const double tg = std::max(1, e_n), ni = std::max(1.0, inj_n);
+        std::printf("In-game injuries (#93): %.2f a team-game (target 2.5: management's 2.6 less illness), contact %.0f%%, back in hurt %.0f%%, "
+                    "aggravated %.0f%%; the backup QB played in %.1f%% of team-games\n",
+                    inj_n / tg, 100 * inj_contact / ni, 100 * inj_ret / ni, 100 * inj_agg / ni, 100 * inj_qb2 / tg);
+        std::printf("  by unit a team-game: QB %.3f, receivers and backs %.2f, line %.2f, rushers %.2f, defensive backs %.2f, linebackers %.2f\n",
+                    inj_unit[0] / tg, inj_unit[1] / tg, inj_unit[2] / tg, inj_unit[3] / tg, inj_unit[4] / tg, inj_unit[5] / tg);
+        double tl = 0;
+        for (double v : mo_lvl) tl += v;
+        tl = std::max(1.0, tl);
+        const double mg = std::max(1.0, mo_games);
+        std::printf("Momentum (#90): home wins %.1f%% (target 53-56), home margin %+.2f (1.5-2); big hits %.2f a game, momentum timeouts %.2f a game\n",
+                    100 * mo_home_w / mg, mo_margin / mg, mo_hits / mg, mo_to / mg);
+        std::printf("  snaps by level (either team; targets 0 40%%, 1 25%%, 2 17%%, 3 10%%, 4 6%%, 5 2%%): 0 %.1f%%, 1 %.1f%%, 2 %.1f%%, 3 %.1f%%, 4 %.1f%%, 5 %.1f%%"
+                    " (home side %.1f%%)\n",
+                    100 * mo_lvl[5] / tl, 100 * (mo_lvl[4] + mo_lvl[6]) / tl, 100 * (mo_lvl[3] + mo_lvl[7]) / tl, 100 * (mo_lvl[2] + mo_lvl[8]) / tl,
+                    100 * (mo_lvl[1] + mo_lvl[9]) / tl, 100 * (mo_lvl[0] + mo_lvl[10]) / tl,
+                    100 * (mo_lvl[6] + mo_lvl[7] + mo_lvl[8] + mo_lvl[9] + mo_lvl[10]) / tl);
+        if (!mo_abs.empty()) {
+            std::sort(mo_abs.begin(), mo_abs.end());
+            auto q = [&](double f) { return mo_abs[std::min(mo_abs.size() - 1, std::size_t(f * double(mo_abs.size())))]; };
+            std::printf("  |meter| at the target shares' cuts (40/65/82/92/98%%): %d %d %d %d %d; max %d\n", q(0.40), q(0.65), q(0.82), q(0.92), q(0.98),
+                        mo_abs.back());
+        }
+        std::printf("  class: minor %.0f%%, moderate %.0f%%, serious %.0f%%, concussion %.0f%%; area:", 100 * inj_class[0] / ni, 100 * inj_class[1] / ni,
+                    100 * inj_class[2] / ni, 100 * inj_class[3] / ni);
+        for (int a = 0; a < kBodyAreaCount; ++a) std::printf(" %s %.0f%%", to_string(static_cast<BodyArea>(a)), 100 * inj_area[a] / ni);
+        std::printf("\n");
+    }
     {
         // Packages (section 30): NFL 2023-25 base 21-30%, nickel 59-67% (with the big nickel), dime 9.4-9.9%; dime 43% on 3rd and 7-10.
         double pn = 0, pnl = 0;

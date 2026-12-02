@@ -239,6 +239,8 @@ void AFootballGameDirector::NewGame()
 		GS.teams[1].name = "Away";
 	}
 	Game = MakeUnique<fsim::Game>(GS);
+	PopupSeen = 0; // #93
+	PopupText.Reset();
 	Tracker = MakeUnique<fmgmt::SimGameTracker>(*Game);
 	LogSeen = 0;
 	KicksSeen = 0;
@@ -1251,6 +1253,36 @@ void AFootballGameDirector::ShowHud() const
 		GEngine->AddOnScreenDebugMessage(27, 0.f, FColor(200, 200, 200), bManaged ? TEXT("A / Space: back to the season") : TEXT("Back / R: new game"));
 		break;
 	}
+	}
+
+	// #90 momentum: who it's with, the level's word and a bar (left: the away team, right: home).
+	if (Game)
+	{
+		static const TCHAR* Words[6] = {TEXT("Even"), TEXT("Stirring"), TEXT("Building"), TEXT("Rolling"), TEXT("Surging"), TEXT("On fire")};
+		const int32 Lvl = Game->momentum_level();
+		const int32 M = FMath::Clamp(int32(FMath::RoundToInt(float(Game->momentum()) / 10.f)), -10, 10);
+		FString Bar;
+		for (int32 k = -10; k <= 10; ++k) Bar += k == 0 ? TEXT("|") : ((M < 0 && k >= M && k < 0) || (M > 0 && k <= M && k > 0)) ? TEXT("=") : TEXT("-");
+		const FString Who = Lvl == 0 ? FString(TEXT("Momentum: even")) : FString::Printf(TEXT("Momentum: %s, %s (%d)"), *Names[Lvl > 0 ? 0 : 1], Words[FMath::Abs(Lvl)], FMath::Abs(Lvl));
+		GEngine->AddOnScreenDebugMessage(19, 0.f, Lvl == 0 ? FColor(200, 200, 200) : FColor(255, 214, 120),
+			FString::Printf(TEXT("%s   %s [%s] %s"), *Who, *Names[1], *Bar, *Names[0]), true, FVector2D(1.2f, 1.2f));
+	}
+	// #93 the injury pop-up: the newest injury line in the log, held for 5 s.
+	if (Game)
+	{
+		const auto& Log = Game->log();
+		for (; PopupSeen < int32(Log.size()); ++PopupSeen)
+		{
+			const std::string& T = Log[size_t(PopupSeen)].text;
+			if (T.rfind("Injured on the play", 0) == 0 || T.rfind("Aggravated", 0) == 0 || T.find("playing hurt") != std::string::npos ||
+				T.find("won't return") != std::string::npos)
+			{
+				PopupText = UTF8_TO_TCHAR(T.c_str());
+				PopupUntil = GetWorld() ? GetWorld()->GetRealTimeSeconds() + 5.0 : 0.0;
+			}
+		}
+		if (!PopupText.IsEmpty() && GetWorld() && GetWorld()->GetRealTimeSeconds() < PopupUntil)
+			GEngine->AddOnScreenDebugMessage(18, 0.f, FColor(255, 110, 110), PopupText, true, FVector2D(1.6f, 1.6f));
 	}
 
 	// Play-by-play: the last few lines.

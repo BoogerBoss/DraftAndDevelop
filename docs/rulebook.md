@@ -3021,9 +3021,9 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   runs; a normal snap costs about what the time between snaps gives back.
 - **Review note** (Rob 2026-11-20): accepted for now - energy shouldn't be a big problem for a player
   who isn't fatigued or worn. The costs and recovery may need tuning once it's played.
-- **Not built:** injuries (the proposal's x (1 + (80 - E) / 40) below 80), the kick units' energy,
-  the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60, back at 92 / 88 /
-  85) and snap limits, a backup QB, a second backup per group, heat and altitude.
+- **Injuries** (#93, section 42): a tired man is hurt more - his injury chance x (1 + (80 - energy) / 40) below 80.
+- **Not built:** the kick units' energy, the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60,
+  back at 92 / 88 / 85) and snap limits, a second backup per group, heat and altitude. (The backup QB came with #93.)
 
 ## 26. Resilience and the coaches' minds
 
@@ -3694,13 +3694,13 @@ not on its own.
 | 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
 | 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point (#89 T2-16). Batted balls and kick blocks: not built |
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
-| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
+| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management (wear, injuries) and the game (#93, section 42): lowers his injury chance on a play, x(1 + 1.2 x (0.75 - toughness / 99)), and the dip when he plays hurt, x(1.25 - 0.75 x toughness / 99) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17; 11 and 40 (how far he follows the QB's eyes, how long a pump fools him; #98). No QB job since #89 B (coverage recognition took his post-snap read) |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Read in 34 (busts, under 75) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). The Mike and the safeties: read in 35 (alignment, #89 H) |
-| 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
+| 15 | Leadership | Management voices; on the field, momentum swings | Management (voices) and the game (#90, section 43): a swing against him moves his ratings up to half as much (at 20); the plays he makes push the meter up to x1.2 (from 12) |
 | 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away) and 17 (finishing a block: the late shed and the wall; #89 T2-26) |
 | 17 | Arm strength | Throw speed | Read in 14 |
 | 18 | Short accuracy | Placement under 10 yd | Read in 14 |
@@ -4092,3 +4092,104 @@ receiver by a match read. Every change plays as before at a zone coverage of 75.
 - Not built from #112 yet: the named coverage rules (motion, collisions, stack and bunch, Cover 1 hand-offs,
   match-quarters checks, cut / wall / push, spy, peel, plaster, red-zone match, mesh under-over), coverage tags, and
   your rule shown before the snap in 3D.
+
+## 42. In-game injuries (#93)
+
+`docs/design/proposals/93-in-game-injuries.md` (approved 2026-11-29); `sim/src/injury.cpp`, `InjuryRules` and
+`GameInjury` in game.h. An injury now happens **on a play**, to the man in that contact, and the game reacts. The sim
+decides only the game: management (#33) still decides what it was and how long he's out. Every number a placeholder.
+*S*: the proposal; the rates and mixes from `data/health/health.json` (#33's research).
+
+- **The force** (`BodyEffort`): each tick, a man's **jolt** is how much his velocity changed beyond what his own legs
+  can do (0.25 m/s a tick). A hit runs from the first tick over 1.5 m/s to the first under it; its peak counts. His
+  play's contact load is the sum over his hits of (jolt / 4 m/s)^2, + 0.35 a fall, + 0.08 an engagement.
+- **The chance**, each man on the field after each scrimmage play: 1 - exp(-L), L = his risk x toughness x tired x
+  (0.0041 x contact load + 0.0097 x his sprint metres (over 6 m/s) / 100).
+  - **Toughness:** x(1 + 1.2 x (0.75 - toughness / 99)): 1.0 at 74, 0.7 at 99, 1.3 at 50.
+  - **His risk** (`injury_risk`, from management): fatigue, wear, rust (#32's injury weight), a re-injury window and
+    the team's prevention staff. The position's risk is not in it: it comes from what each position does on the
+    field.
+  - **Tired** (#32): x(1 + (80 - energy) / 40) below 80.
+- **What it was:** a contact injury takes its body area from #33's contact shares (knee 13, ankle 13.5, a bruise 16,
+  shoulder 4.5, hand 4.5, back 3.3, hip pointer 3, torso 2.9, neck 2, foot 1.7, arm 1.2; the head 7 only from a hit
+  over 2 m/s); a non-contact one (the sprint's share) from the hamstring and quad 15, groin 5.5, calf and Achilles 3.6,
+  foot 0.4. Then the class from that area's mix of #33's tiers (Minor: up to 1 game; Moderate: 2-3; Serious and up);
+  a head is always a concussion.
+- **The tent** (proposal point 4):
+  - Minor: **probable**, back after 4-14 plays.
+  - Moderate: **questionable**: the doctor's read after 18-36 plays, cleared half the time.
+  - Serious and up, every concussion: **out for the game**.
+  - Going back in (point 5): the head coach sends him with chance 0.85 (Minor) / 0.55 (Moderate) + 0.25 x
+    (aggression - 50) / 50.
+- **Playing hurt:** the ratings the injury touches drop 4 (Minor) / 8 (Moderate) points x (1.25 - 0.75 x toughness /
+  99). A leg (thigh, knee, lower leg, ankle, foot): speed, the movement ratings, route running, elusiveness, pursuit,
+  man coverage, break tackle (a lineman's footwork and speed; a QB's pocket presence, throw on the run and movement).
+  The upper body (shoulder, arm, hand): hands, tackling, shedding, hit power, press, release, blocking, ball security
+  (a lineman's strength, technique, power and finesse moves and anchor; a QB's arm and accuracy). The trunk (neck,
+  torso, back, hip, a bruise): half of both.
+- **Aggravation** (point 5b): each snap he plays hurt, #33's chance a game (0.2 Minor, 0.35 Moderate) / 62. If it hits:
+  out for the game; management adds #33's setback.
+- **The next man in** (rulebook 25's rotation): the group's bench man; then the next group over or the special-teams
+  core (receivers and backs; defensive backs and linebackers; ends and tackles for each other); the backup QB
+  (`Team::backup_qb`, person `kPersonQB2`) for the QB. The tight end hurt: the receiver in his slot plays it, with a
+  backup's blocking. Nobody healthy left (a second QB hurt, a second lineman): the hurt man plays on. The kick units
+  swap a hurt man for the freshest healthy core or bench man.
+- **What you see:** the game log's lines ("Injured on the play: ... (knee), questionable to return", "... is back in,
+  playing hurt", "... won't return", "Aggravated: ..."), shown in 3D as a pop-up for 5 s. `Game::injuries()`.
+- **Management** (`ScoreLine::injuries`, `inflict_game_injury`): each injury the sim played is recorded as it happened:
+  the type drawn from #33's table limited to that body area (a bruise: the contusion), the games out limited to the
+  class the game played it as, an in-game aggravation adds #33's setback. Illness, which no play causes, still rolls
+  after the game at its share (3 of #33's 101). Games management plays without the sim (the placeholder) keep the old
+  roll after the game.
+- **Measured** (`tune --game 600`, even teams): 2.62 injuries a team-game (management's 2.6, illness aside), 73% from
+  contact; by unit a team-game QB 0.02, receivers and backs 0.87, line 0.35, rushers 0.39, defensive backs 0.64,
+  linebackers 0.35 (the NFL's position rates give 31 / 15 / 15 / 27 / 9 / 3%; the sim 33 / 13 / 15 / 24 / 13 / 1%);
+  classes minor 59%, moderate 22%, serious 14%, concussion 6%; half come back in hurt, 4% of those aggravate it; the
+  backup QB plays in 1.8% of team-games. Toughness 40 against 99 for everyone: 3.5 against 1.9 injuries a team-game.
+- **Not built:** injuries on kicks (the units' efforts are placeholders), a third QB, the doctor's diagnosis fogging
+  the read, your own return call when you hold game-day decisions (the head coach decides), the medical tent scene.
+
+## 43. Momentum (#90)
+
+`docs/design/proposals/90-momentum.md` (approved 2026-11-29); `sim/src/momentum.cpp`, `MomentumRules` in game.h. One
+meter a game, -100 (the away team rolling) to +100 (home). Small and by odds. Every number a placeholder; the level cuts
+set so the level shares come out as the proposal's targets. *S*: the proposal.
+
+- **What moves it:** each play's events, base points to the side that made the play:
+  - offence: a successful play +2 (40% of the distance on 1st, 60% on 2nd, a conversion on 3rd and 4th), a 3rd-down
+    conversion +4, a 4th-down conversion +8, a big play +8 (a catch of 20-39, a run of 15-39), a huge play +10 (40+,
+    instead), a touchdown +10, a field goal +4 (+6 from 50), a 2-point try +5, a long scoring drive (10+ plays or 6+
+    minutes) +6;
+  - defence: a failed play +1, a sack +5, a tackle for loss +3, a run stuffed for 0 +2, "not even close" +2 (5+ to go,
+    a run or catch under a quarter of it, 1 yard or less after contact or the catch), a big hit +5 (a tackle that jolts
+    the carrier over 6.5 m/s: about 2 a game), a breakup on 3rd down +3, a three-and-out +6, a takeaway +15, a defensive
+    touchdown +20 more, a safety +12, a 4th-down stop +12 (a goal-line stand inside the 5 +15);
+  - special teams: a long return (40+) +8, a return touchdown +15, a blocked kick +15, an onside kick recovered +12, a
+    fake converted +10;
+  - mistakes (to the other side): a drop +3, a defensive flag that gives a 3rd or 4th down a fresh set +5, a pre-snap
+    flag on 3rd or 4th down or in the red zone +3, a missed field goal or extra point +5.
+- **Multipliers:** x0.9 to the meter; the crowd (a side's good plays x1.25 at home, x0.9 away; its mistakes x0.8 at home,
+  x1.2 away; x the crowd, 0..1; a neutral site none); close and late (the 4th quarter within 8, up to x1.5 at the end;
+  overtime x1.5); a blowout (21+) x0.4; the trailing side's good plays x1.15; a leader's play (the catch, the carry,
+  the sack, the pick, the tackle) up to x1.2 at leadership 20, from 12.
+- **Hard to hold at the top:** a push outward x(1 - 0.75 x |meter| / 100); every snap it fades by 3% + 15% x
+  (|meter| / 100)^2 (3% near the middle, 18% at the top); halftime halves it.
+- **Levels** by |meter|: 11 / 20 / 27 / 34 / 41 for levels 1-5 (Stirring, Building, Rolling, Surging, On fire).
+- **What a level does** (point 5): L rating points, up with it, down against it, on hustle, play recognition,
+  anticipation, pre-snap, scheme discipline, vision, hands and tackling (a QB's decisions and mental ratings, pocket
+  presence, throw under pressure; a lineman's hustle, anticipation, footwork, technique, power, scheme discipline; the
+  kicker's accuracy). Against it also: lapses x(1 + 0.15 x L) and the side's live-ball fouls x(1 + 0.05 x L) (never
+  cleaner than he is). Never physical ratings.
+- **Who feels it less** (point 6), each man: x(1 - 0.3 x (consistency - 10) / 10) both ways; against him also x(1 - 0.5
+  x (leadership - 10) / 10, from 10 up) x(1 - 0.3 x (resilience - 10) / 10), at least x0.3. Clutch is out of it.
+- **A timeout** (point 7): the side it's against at level 3 or more, with 2 or more timeouts, not in a half's last two
+  minutes, calls one with chance 0.08 a snap; the meter goes to the middle of the level below.
+- **Home-field advantage** (point 8): only the crowd, through the meter, and the visitors' false starts (section 21).
+  Management sends the crowd as the stadium's atmosphere / 75 (0.8 with the business layer off).
+- **What you see:** 3D shows a momentum line under the scoreboard (who it's with, the level's word, a bar). Each play
+  record carries the level and meter before the snap (`PlayRecord::momentum`, `meter`; the swings chart).
+- **Measured** (`tune --game 600`): snaps at levels 0-5 40.0 / 26.4 / 16.3 / 9.7 / 5.1 / 2.5% (targets 40 / 25 / 17 /
+  10 / 6 / 2); home teams win 54.6% (53-56), by 1.53 points (1.5-2); big hits 2.25 a game; momentum timeouts 1.3 a game. A man at leadership 20 moves
+  0.56 points a level against him, 1.0 with it (tested).
+- **Not built:** the crowd's sound and animation, celebrations, the swings chart and analytics screens; personal and
+  unsportsmanlike fouls (the sim has none yet); your own momentum timeout (the head coach calls it).

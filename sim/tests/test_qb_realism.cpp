@@ -204,6 +204,7 @@ QbLine qb_games(int games, void (*set)(QbRatings&))
     for (int g = 0; g < games; ++g) {
         GameSetup gs;
         gs.seed = 61000 + std::uint64_t(g) * 7919;
+        gs.rules.injuries.on = false; // (his own line: a hurt starter's snaps would go to the backup, #93)
         set(gs.teams[0].qb);
         Game game(gs);
         for (int guard = 0; guard < 2000 && !game.over(); ++guard) {

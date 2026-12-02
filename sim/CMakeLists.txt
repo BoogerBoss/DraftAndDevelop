@@ -24,6 +24,8 @@ add_library(footballsim
     src/tackledrill.cpp
     src/kickplay.cpp
     src/energy.cpp
+    src/injury.cpp
+    src/momentum.cpp
     src/physics.cpp
     src/world.cpp
 )
@@ -79,6 +81,8 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_movement_ratings.cpp
         tests/test_player_intelligence.cpp
         tests/test_coverage_actions.cpp
+        tests/test_injuries.cpp
+        tests/test_momentum.cpp
         tests/test_player_stats.cpp
         tests/test_play_record.cpp
         tests/test_events.cpp

@@ -176,7 +176,7 @@ void record_game(World& w, const std::string& team)
     }
 }
 
-void injuries_after_game(World& w, const std::string& team)
+void injuries_after_game(World& w, const std::string& team, const std::vector<GameInjuryReport>* fromGame)
 {
     // the game just played counts as one missed for everyone already hurt
     for (auto& p : w.st.players)
@@ -188,6 +188,17 @@ void injuries_after_game(World& w, const std::string& team)
     if (!w.rules.sliders.injuries) return;
     Rng r = w.rng("injury/" + team);
     const GameDay gd = game_day_actives(w, team);
+    if (fromGame) {
+        // #93: the game engine (the sim) had them on plays: each recorded as it happened (its body area and class), the
+        // injury slider thinning them; illness, which no play causes, still rolls here at its share of the rate.
+        for (const GameInjuryReport& g : *fromGame)
+            if (g.team == team && !g.playerId.empty() && (w.rules.sliders.injuryRate >= 1.0 || r.chance(w.rules.sliders.injuryRate)))
+                inflict_game_injury(w, team, g, r);
+        const double ill = w.policy.injuriesPerTeamPerGame * w.rules.sliders.injuryRate * 3.0 / 101.0; // illness: 3 of #33's 101 shares
+        for (int k = poisson(r, ill); k > 0 && !gd.actives.empty(); --k)
+            inflict_injury(w, team, gd.actives[static_cast<std::size_t>(r.range(0, static_cast<int>(gd.actives.size()) - 1))], "illness", r, "illness");
+        return;
+    }
     const int n = poisson(r, w.policy.injuriesPerTeamPerGame * w.rules.sliders.injuryRate * prevention_mult(w, team)); // #32: prevention
     // MG26 / #32 / #33: the tired, the worn, the rusty, those in a re-injury window and the high-risk positions
     // are hurt more often
@@ -831,6 +842,7 @@ void play_game_day(World& w)
         engineScores = w.gameEngine(w, req);
     }
     std::size_t engineNext = 0;
+    std::map<std::string, std::vector<GameInjuryReport>> gameInjured; // #93: by team, from the game engine
     for (const auto& g : w.season.schedule.games) {
         if (g.week != wk) continue;
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(w.year.season) + "/" + g.id), Rng::hash(g.id) | 1u);
@@ -844,8 +856,13 @@ void play_game_day(World& w)
             withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
             if (*side == g.home && !g.neutral) withPlans[*side] += atmosphere_edge(w, *side); // MG32: the home crowd
         }
-        const ScoreLine sc = w.gameEngine ? engineScores.at(engineNext++)
+        ScoreLine sc = w.gameEngine ? engineScores.at(engineNext++)
                                           : placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
+        if (sc.engine) { // #93: the game's injuries, for after the game
+            gameInjured[g.home];
+            gameInjured[g.away];
+            for (auto& gi : sc.injuries) gameInjured[gi.team].push_back(gi);
+        }
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
         res.homeTd = sc.homeTd;
         res.awayTd = sc.awayTd;
@@ -857,7 +874,10 @@ void play_game_day(World& w)
         record_game(w, team);
         chemistry_after_game(w, team); // #87 A1: starts together (before injuries take anyone out)
         record_game_grades(w, team);   // #7: the placeholder game grades (conditions read them)
-        injuries_after_game(w, team);
+        {
+            const auto it = gameInjured.find(team);
+            injuries_after_game(w, team, it == gameInjured.end() ? nullptr : &it->second); // #93: the sim's, when it played it
+        }
         promises_week(w, team); // #7: progress, conditions met, deliveries
         mood_week(w, team); // MG27
         locker_week(w, team); // MG28

@@ -27,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include "footballmgmt/health.h"
 #include "footballmgmt/sim_coaching.h"
 #include "footballmgmt/tendencies.h"
 #include "footballsim/tendency.h"
@@ -133,6 +134,15 @@ struct Reader {
 
 // The cards' defensive backs are "CB" and "S" ("DB" was the old single group; kept so old saves still read).
 inline bool defensive_back(const std::string& g) { return g == "CB" || g == "S" || g == "DB"; }
+// #93 / #90: toughness (0-99), leadership (management's 0-99 to the sim's 1-20) and his in-game injury risk.
+template <class R> void game_traits(const World& w, const Player& p, R& r)
+{
+    const Reader x{w, p};
+    r.toughness = x.r("toughness");
+    r.leadership = std::clamp(static_cast<int>(std::lround(1 + 19.0 * x.r("leadership") / 99.0)), 1, 20);
+    const auto f = w.files.find(p.id);
+    r.injury_risk = f == w.files.end() ? fsim::Scalar(1) : fsim::Scalar(in_game_injury_risk(w, p, f->second, p.teamId));
+}
 inline bool defensive_group(const std::string& g) { return g == "DL" || g == "Edge" || g == "LB" || defensive_back(g); }
 
 // A skill player (receivers, backs, tight ends, defenders, returners, the core).
@@ -212,6 +222,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.stamina = x.r("stamina");
     s.recovery = x.r("recovery"); // #89 C: energy back between plays
     s.resilience = x.personality("resilience");
+    game_traits(w, p, s); // #93 / #90
     return s;
 }
 
@@ -249,6 +260,8 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.stamina = x.r("stamina");
     l.recovery = x.r("recovery");
     l.weight = x.kg();
+    l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
+    game_traits(w, p, l);                               // #93 / #90
     return l;
 }
 
@@ -282,6 +295,8 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.stamina = x.r("stamina");
     l.recovery = x.r("recovery");
     l.weight = x.kg();
+    l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
+    game_traits(w, p, l);                               // #93 / #90
     return l;
 }
 
@@ -323,6 +338,7 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.stamina = x.r("stamina");
     q.recovery = x.r("recovery");
     q.resilience = x.personality("resilience");
+    game_traits(w, p, q); // #93 / #90
     q.weight = x.kg();
     return q;
 }

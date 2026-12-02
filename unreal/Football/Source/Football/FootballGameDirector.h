@@ -169,6 +169,11 @@ private:
 	float PlayTime = 0.f;
 	int32 NumBodies = 22;
 	int32 LogSeen = 0;
+	// #93: the injury pop-up - the game log's injury lines (on the play, the tent's call, aggravated), each shown for a few
+	// seconds; how far through the log it has looked.
+	mutable int32 PopupSeen = 0;
+	mutable FString PopupText;
+	mutable double PopupUntil = 0;
 	TArray<FString> Ticker;          // the last few play-by-play lines
 	// The commentary booth (#110): its lines replace the plain play-by-play in the ticker (-FootballPlainTicker keeps it).
 	bool bPlainTicker = false;

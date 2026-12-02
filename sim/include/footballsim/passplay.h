@@ -142,6 +142,13 @@ struct SkillRatings {
     int fair_catch = 50;    // returners: fair-catches it <-> returns everything
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
     int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
+    // #93 / #90 (Game): toughness 0..99 lowers his in-game injury chance and the dip when he plays hurt; leadership
+    // (personality 1..20) - a swing against him hurts him less, and the plays he makes move the momentum more;
+    // injury_risk - management's weight for how likely he is to get hurt (fatigue, wear, rust, proneness, a re-injury
+    // window; 1 = average).
+    int toughness = 75;
+    int leadership = 10;
+    Scalar injury_risk = 1;
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -227,6 +234,8 @@ struct QbRatings {
     int recovery = -1;   // #89 C: energy back between plays (-1: stamina)
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     int resilience = 10; // personality, 1..20 (#27)
+    int toughness = 75, leadership = 10; // #93 / #90 (as SkillRatings)
+    Scalar injury_risk = 1;
     Scalar weight = 102;
 };
 
@@ -530,7 +539,14 @@ struct BodyEffort {
     Scalar engaged = 0;
     int engagements = 0;
     int falls = 0;
+    // #93: the hits he took - a jolt is the change in his velocity in one tick beyond what his own legs can do
+    // (kEffortLegs m/s a tick); a hit is a jolt over kEffortHit (counted once per contact), `jolt` the play's hardest
+    // and `impact` the sum over his hits of (jolt / kEffortJoltRef)^2 (the injury chance's contact load).
+    Scalar jolt = 0;
+    int hits = 0;
+    Scalar impact = 0;
 };
+constexpr Scalar kEffortLegs = Scalar(0.25), kEffortHit = Scalar(1.5), kEffortJoltRef = Scalar(4);
 // The players in a play's effort: 0 the QB, 1-5 the receivers (4 the back), 6-10 the line, 11-14 the
 // rushers, 15-21 the defenders.
 constexpr int kEffortSlots = 22;
@@ -1350,6 +1366,8 @@ private:
     int slipped_until_ = 0;
     std::array<bool, 32> sack_rolled_{};
     std::array<bool, kEffortSlots> linked_prev_{}; // energy: in a block or grip last tick
+    std::array<Vec2, kEffortSlots> vel_prev_{};     // #93: each player's velocity last step (his jolts)
+    std::array<Scalar, kEffortSlots> jolt_run_{};   // #93: the hit under way (its peak so far; 0 = none)
     void track_effort();
     void tag_roles();                               // report_.roles, at the snap
     void setup_pressure();

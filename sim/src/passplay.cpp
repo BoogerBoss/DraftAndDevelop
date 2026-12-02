@@ -3472,6 +3472,19 @@ void PassPlay::track_effort()
         if (linked[id] && !linked_prev_[std::size_t(slot)]) ++ef.engagements;
         linked_prev_[std::size_t(slot)] = linked[id];
         ef.falls += fell[id];
+        // #93: a jolt - his velocity changed by more than his own legs can do this step. One hit runs from the first
+        // tick over kEffortHit to the first tick back under it; its peak is what counts.
+        const std::size_t si = std::size_t(slot);
+        if (static_cast<int>(w_.tick()) <= w_.step_ticks()) vel_prev_[si] = b.vel; // (the first step: motion isn't a hit)
+        const Scalar dv = max(Scalar(0), length(b.vel - vel_prev_[si]) - kEffortLegs * Scalar(w_.step_ticks()));
+        vel_prev_[si] = b.vel;
+        if (dv > kEffortHit) jolt_run_[si] = max(jolt_run_[si], dv);
+        else if (jolt_run_[si] > 0) {
+            ++ef.hits;
+            ef.jolt = max(ef.jolt, jolt_run_[si]);
+            ef.impact += (jolt_run_[si] / kEffortJoltRef) * (jolt_run_[si] / kEffortJoltRef);
+            jolt_run_[si] = 0;
+        }
     };
     add(0, qb_);
     for (int i = 0; i < 5; ++i) add(1 + i, receivers_[std::size_t(i)]);

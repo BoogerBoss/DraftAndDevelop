@@ -27,6 +27,8 @@ struct LinemanRatings {
                             // (75 = the league norm the line is tuned at; the cards' pass block power / anchor)
     int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
+    int resilience = 10, toughness = 75, leadership = 10;  // #27 / #93 / #90 (as SkillRatings)
+    Scalar injury_risk = 1;                                // #93 (as SkillRatings)
     int stamina = 75;       // in-game energy (energy.h)
     // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
     int presnap = -1;       // the line's calls before the snap (the centre's protection call)
