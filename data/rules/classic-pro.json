@@ -402,11 +402,11 @@
     "offseasonOverCapWindow": false,        // only with offseasonCapRule "window"
     "capComplianceDate": "free_agency",     // calendar phase id when teams must be under the cap ("window" rule)
     "capAmount": 325000000,                 // USD, 2027 (B1 placeholder: 2026 was $301.2M)
-    "capGrowthPercent": 6.0,                // until league revenue drives it (Topic 6 U8)
+    "capGrowthModel": "revenue",            // #17: revenue (year types and TV deals, business.json capEconomy) | fixed (Custom only: capGrowthPercent a year; locks at save start)
+    "capGrowthPercent": 6.0,                // the Fixed option's growth (and the cap's growth before the save)
     "capFloorPercent": 90.0,                // cash, per team, over fixed blocks
     "capFloorBlockYears": [2024, 2027, 2031], // block starts: 2024-26, 2027-30, 2031-34
     "capFloorBlockLength": 4,               // then blocks of this many years, for ever (2035-38, 2039-42 ...)
-    "leagueCashFloorPercent": 95.0,
     "capRollover": true,
     "rookieScale": true,
     "franchiseTag": true,
@@ -422,6 +422,7 @@
     "seasonGames": 16,
     "playoffTeams": 12,
     "playoffByes": 2,                       // per conference: the top seeds skip the first round
+    "internationalGames": 0,                // regular-season games a year at neutral sites abroad (#18; league/international-sites.json)
     "playoffReseed": true,
     "divisionWinnersGuaranteedTopSeeds": true
   },

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "footballmgmt/facilities.h"
+
 // Health, seasonal fog bands, coach traits and facilities (Topic 4 C-D, #11, T1, P3, P5, P6; MG26).
 //
 // Injuries remain a placeholder generator (sim-integration-notes 3.4): the sim will supply contact events;
@@ -83,11 +85,6 @@ double trait_mult(const World& w, const std::string& team, const std::string& fi
 // Development's coaching input for a player (side coordinator, traits, training facilities).
 double coaching_input(const World& w, const std::string& team, const Player& p);
 
-// --- facilities
-void init_facilities(World& w);
-void facilities_new_league_year(World& w); // decline / upkeep, the AI's upgrade from the placeholder budget
-void facilities_daily(World& w);           // builds finishing
-double facility_effect(const World& w, const std::string& team, const std::string& type);
-std::string buy_facility_level(World& w, const std::string& team, const std::string& type, int level); // "" = ordered
+// --- facilities: #78 (group 9 M4) moved them to facilities.h (included here for the readers)
 
 } // namespace fmgmt

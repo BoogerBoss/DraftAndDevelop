@@ -277,23 +277,25 @@ group 7 overview.
 ### #17 Cap changes
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Cap growth 5–7 %, sd 3–5, flat 10–20 %, big 15–25 %, never falls, no repeats | no system | #17 growth model not built |
-| TV deals every 5–11 seasons, spread of jump sizes | no system | |
+| Cap growth 5–7 %, sd 3–5, flat 10–20 %, big 15–25 %, never falls, no repeats | built | cap "Model: …" rows (50 seasons × 20 seeds): mean 6.24 ok; sd **watch** 5.15; flat 13.1 ok; big 18.1 ok; 3rd in a row 1.0 % ok; never falls ok; repeats 1.0 % of pairs ok. League: 5.27 % ok, never fell ok |
+| TV deals every 5–11 seasons, spread of jump sizes | built | Model: mean 8.1 seasons ok, none outside 5–11 ok, all 4 sizes ok; League: deals 0.15 a season ok |
 | Over the cap after compliance: 0 | built | cap "Teams over the cap at week 1" ok 0; invariants ok 0 |
-| Floor shortfall ≤ 2 teams a block | missing | cash floor in code |
-| Dead money in band through flat years; no cap-hell spiral | partly | "Mean dead money" **watch** 14.3 [20s ok 12.0]; cap hell ok 0; flat years don't exist yet |
-| Top-5 FA APY share of cap ±15 % across jumps | no system | |
-| More extensions before a jump, front-loading before flat years | no system | |
+| Floor shortfall ≤ 2 teams a block | built | cap "League: teams short of the cash floor, a 4-season block" ok 1.0 [10s 1.2] |
+| Dead money in band through flat years; no cap-hell spiral | partly | "Mean dead money" **watch** 13.4 [20s ok 11.9]; cap hell ok 0; dead money by flat vs other years missing |
+| Top-5 FA APY share of cap ±15 % across jumps | missing | jumps exist (#17 M2); no row |
+| More extensions before a jump, front-loading before flat years | partly | core extensions before / after a jump ok 2.17 [20s ok 1.37]; the front-load row needs a flat year read ahead and a normal one in the run (not shown in either run) |
 
 ### #18 Between seasons
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Proposals 2–4 a year, 3–8 passed a decade, rare flip-backs | no system | committee not built |
-| Scoring stays in band over 30 seasons | no system | |
-| Return rate moves with the kickoff rule | no system | |
-| Scheme diversity (no family > 50 % for 5+ seasons, 3 families with 3+ teams) | missing | schemes in code; no row |
-| Dynasties: longest title run, titles by top team | missing | |
-| International / extra games never break travel rules | no system | |
+| Proposals 2–4 a year, 3–8 passed a decade, rare flip-backs | built | committee · drafted **watch** 1.8 [20s 1.6] (ratchets shrink the list); passed ok 6.0 [20s 5.5]; meetings with none ok 56 %; flip-backs ok 0 [20s **watch** 1.5: one, the punt touchback back after exactly 5 seasons] (group 10 M4) |
+| Scoring stays in band over 30 seasons | built | committee · ok 22.0 [20s 23.0]; seasons outside 20–26 ok 0 % (placeholder engine: era drift + each change's estimate) |
+| Return rate moves with the kickoff rule | no system | kickoffs aren't read by the engine; no kickoff item to vote on |
+| Scheme diversity (no family > 50 % for 5+ seasons, 3 families with 3+ teams) | built | schemes · largest family ok 28.1 % [20s 29.4]; 50 %+ runs ok 0; under 3 families ok 0 %; champion's family 3 seasons on **watch** −0.9 [20s −0.2] (0–15) |
+| Dynasties: longest title run, titles by top team | built | dynasty · longest run ok 2 [20s 2]; top club ok 20 % [20s 15] |
+| International / extra games never break travel rules | built | committee · ok 0 [20s 0]; international games 1.4 a season [20s 1.7] |
+| League days on the timeline once a season (annual meeting, December projection, cap day, Black Monday) | built | timeline · ok 1.00 each (group 10 M1) |
+| New league years with voted rule changes in force | built | timeline · ok 0.40 a season [20s 0.40] (M4's votes; 0–1) |
 
 ### #19 Joint practices
 | Check (target) | Status | Row · verdict / note |
@@ -466,7 +468,7 @@ group 7 overview.
 | No team stuck under a floor | no system | |
 | Downward loops recover in ~4 seasons; none below ~70 % | no system | |
 | Hoarding funds ≤ one big project | no system | |
-| Players' cash meets the league floor | missing | cash floor in code |
+| Players' cash meets the league floor | built | #17 removed the league-wide floor; each team's floor: cap "teams short of the cash floor" ok 1.0 |
 
 ### #54 Plan mode
 | Check (target) | Status | Row · verdict / note |
@@ -589,9 +591,9 @@ group 7 overview.
 ### #83 League office
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Suspension lengths spread; strict eras longer | no system | older suspensions only (culture.cpp); eras not built |
-| League incidents a season in band | missing | incidents exist; no row |
-| No incident at 18+ professionalism | missing | |
+| Suspension lengths spread; strict eras longer | built | office · model strict/lenient ok 1.85, least-used length ok 18.4; eras ok 1.26; this run's least-used **watch** 4.1 (10-60) |
+| League incidents a season in band | built | office · ok 68.3 (30-110); vs curve ok 1.01; offseason ok 51.2 % |
+| No incident at 18+ professionalism | built | office · ok 0 |
 
 ### #84 Other leagues
 | Check (target) | Status | Row · verdict / note |

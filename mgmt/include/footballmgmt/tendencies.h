@@ -39,6 +39,29 @@ double coaching_influence_share(const World& w, const std::string& team, const s
 // #87 hook: his buy-in, multiplying the coaching pull. 1.0 until #87 is built.
 double player_buy_in(const World& w, const Player& p);
 
+// ------------------------------------------------------------------ #95 coach tendencies
+// (proposals/95-coaching-style.md; data players/tendencies.json "coaches"). One list for everyone: a coach carries
+// every tendency, the players' Aggression and Patience among them; his job reads six.
+
+// T2: seeds every coach (and GM) with no tendencies yet: 10 + lean from personality, scheme and side + a roll. Keyed
+// by his id (its own stream). Called once the league's staff exist, and again for new staff.
+void seed_coach_tendencies(World& w);
+// A coach's value (1-20; 10 for nobody). A general manager's Aggression is his philosophy's aggressive scale (#44:
+// the same tendency, read where it lives).
+int coach_tendency(const World& w, const Staff* s, const std::string& key);
+// The word on #24's ladder for a coach's value, and the ends his job shows (More info; the list's ends otherwise).
+std::string coach_tendency_word(const World& w, const std::string& key, int value);
+std::pair<std::string, std::string> coach_tendency_ends(const World& w, const std::string& key, const std::string& role);
+// T5: a value's effect on a straight line, 0 at 10 (neither end), effects[name][0] at 1 and [1] at 20 (a
+// multiplier's ends are its values: 1 at 10).
+double coach_effect(const World& w, const std::string& name, double value);
+double coach_effect_mult(const World& w, const std::string& name, double value);
+// The team's coach in a role (the first holder; nullptr = vacant), and whoever calls one side's plays.
+const Staff* team_coach(const World& w, const std::string& team, const std::string& role);
+const Staff* play_caller(const World& w, const std::string& team, bool offence);
+// T3: coaches' six read tendencies drift every off-season (in tendencies_season_end).
+void coach_tendencies_season_end(World& w);
+
 // A7: how his style fits his team's schemes, as the team reads his tendencies: about -1.5..+1.5 role-overall points.
 double style_fit_points(const World& w, const std::string& team, const Player& p);
 // The team's read of a tendency (own players exact; others toward 10 by how little the scouts know).

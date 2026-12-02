@@ -559,6 +559,7 @@ TEST_CASE("AV6 GMs as people: the philosophy is the GM's; a new GM brings his ow
     REQUIRE(L.w.gmPhilosophy.count(gm));
     CHECK(L.w.gmPhilosophy.at(gm).scale == L.w.teams.at(L.A).philosophy.scale);
     fire_gm(L.w, L.A, "test");
+    L.f.run_until(L.w.today + 14); // #16: the owner's search hires his successor
     const std::string fresh = gm_of(L.w, L.A);
     CHECK(fresh != gm);
     REQUIRE(L.w.gmPhilosophy.count(fresh));

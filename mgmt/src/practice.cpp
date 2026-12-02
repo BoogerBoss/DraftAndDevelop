@@ -1,4 +1,7 @@
+#include "footballmgmt/sponsors.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/practice.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/relations.h"
 
 #include "footballmgmt/duties.h"
@@ -211,7 +214,8 @@ TeamCtx team_ctx(World& w, const std::string& team, const std::string& repPlan)
     c.scoutLook = SL.value("min", 0.8) + (SL.value("max", 1.1) - SL.value("min", 0.8)) * sq;
     c.installLook = SL.value("installMin", 0.9) + (SL.value("installMax", 1.1) - SL.value("installMin", 0.9)) * sq;
     c.runnerTeam = team_runner_quality(w, team);
-    c.coachStyle = trait_mult(w, team, "fatigue");
+    // #95 T5: the head coach's coaching style, x0.92 (Player's coach) to x1.12 (Taskmaster)
+    c.coachStyle = trait_mult(w, team, "fatigue") * coach_effect_mult(w, "practiceFatigue", coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style"));
     c.film = facility_effect(w, team, "film");
     c.prevention = prevention_mult(w, team);
     c.load = coach_load(w, team);
@@ -384,7 +388,7 @@ void nightly(World& w, const std::string& team, bool dayOff)
         if (p.teamId != team) continue;
         PlayerFile& f = w.file(p.id);
         const double rec = prating(w, p, "recovery");
-        const double n = FA.value("nightly", 0.08) * (0.7 + 0.6 * rec / 99.0) * (0.9 + 0.2 * staff / 20.0) * med;
+        const double n = FA.value("nightly", 0.08) * (0.7 + 0.6 * rec / 99.0) * (0.9 + 0.2 * staff / 20.0) * med * (1.0 + facility_value(w, team, "recovery")); // #78
         f.fatigue = std::clamp(f.fatigue * (1.0 - n) - (dayOff ? FA.value("dayOff", 0.3) : 0.0), 0.0, 1.0);
     }
 }
@@ -473,7 +477,7 @@ double weekly_grade(const World& w, const std::string& team, const Player& p, in
     const PlayerFile& f = w.files.at(p.id);
     const bool off = offence_group(p.group);
     const Staff* pc = staff_of(w, team, "Position coach", off ? 0 : 1);
-    const double coach = pc ? (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 60.0 : 0.5;
+    const double coach = pc ? group_teaching_factor(w, pc, p.group) * (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 60.0 : 0.5; // #13: his group slider
     const Staff* co = staff_of(w, team, p.group == "ST" ? "Special teams coordinator" : off ? "Offensive coordinator" : "Defensive coordinator");
     const double side = rating(w, co, p.group == "ST" ? "special_teams" : off ? "offence" : "defence") / 20.0;
     const double input = (coach + side + runner_quality(w, team, p)) / 3.0;
@@ -1294,7 +1298,7 @@ double individual_quality(const World& w, const std::string& team, const Player&
     const Json& ind = P(w).at("individual");
     const bool off = offence_group(p.group);
     const Staff* pc = staff_of(w, team, "Position coach", off ? 0 : 1);
-    const double coach = pc ? (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 3.0 : 10.0;
+    const double coach = pc ? group_teaching_factor(w, pc, p.group) * (rating(w, pc, "co_technical") + rating(w, pc, "co_mental") + rating(w, pc, "co_physical")) / 3.0 : 10.0; // #13: his group slider
     const Staff* co = staff_of(w, team, p.group == "ST" ? "Special teams coordinator" : off ? "Offensive coordinator" : "Defensive coordinator");
     const double side = rating(w, co, p.group == "ST" ? "special_teams" : off ? "offence" : "defence");
     double q = ind.value("positionCoach", 0.6) * coach / 20.0 + ind.value("coordinator", 0.4) * side / 20.0;
@@ -1377,7 +1381,7 @@ void offseason_programme_end(World& w)
         double adherence = A.value("base", 0.62) + A.value("work_ethic", 0.03) * (tr("work_ethic") - 10) + A.value("professionalism", 0.02) * (tr("professionalism") - 10) +
                            A.value("coachability", 0.015) * (tr("coachability") - 10);
         if (f.accrued >= O.value("vetAccrued", 4) && tr("professionalism") < O.value("skipBelow", 9)) adherence *= O.value("skipFactor", 0.6);
-        adherence = std::clamp(adherence, 0.0, 1.0);
+        adherence = std::clamp(adherence * sponsor_programme_mult(w, p.teamId) * (1.0 + facility_value(w, p.teamId, "programme")), 0.0, 1.0); // #49 B7 slot; #78 private travel
         f.offseasonFocus = focus;
         f.offseasonAdherence = std::round(adherence * 100) / 100.0;
         f.offseasonGain = 0; // the programme's growth runs through the weekly step (progression section 8)

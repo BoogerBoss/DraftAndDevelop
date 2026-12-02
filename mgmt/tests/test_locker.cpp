@@ -68,7 +68,7 @@ TEST_CASE("locker: an unhappy player asks to be traded; buy-in and atmosphere fo
     CHECK_FALSE(R.atmosphere.empty());
 }
 
-TEST_CASE("locker: a season of the room: chemistry, pairings and the placeholder effect stay small")
+TEST_CASE("locker: a season of the room: chemistry, pairings and the placeholder effect stay small [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 3030}};
     f.run_league_year();

@@ -32,7 +32,7 @@ TEST_CASE("#72 letters: value over cost; an overpay grades worse than a bargain"
     CHECK(cheap.reason.find("paid like a top-") != std::string::npos);
 }
 
-TEST_CASE("#72 every signing gets three graders; a season later each deal has a season grade and a running grade")
+TEST_CASE("#72 every signing gets three graders; a season later each deal has a season grade and a running grade [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();
@@ -60,7 +60,7 @@ TEST_CASE("#72 every signing gets three graders; a season later each deal has a 
     CHECK(r.deals > 0);
 }
 
-TEST_CASE("#72 a deal locks its final grade when it ends; signing grades never change")
+TEST_CASE("#72 a deal locks its final grade when it ends; signing grades never change [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

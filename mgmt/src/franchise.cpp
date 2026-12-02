@@ -1,4 +1,10 @@
+#include "footballmgmt/budget.h"
+#include "footballmgmt/sponsors.h"
+#include "footballmgmt/analytics.h"
+#include "footballmgmt/duties.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/person_page.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
@@ -48,6 +54,11 @@
 #include "footballmgmt/roster_games.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/staff.h"
+#include "footballmgmt/seat.h"
+#include "footballmgmt/cap_economy.h"
+#include "footballmgmt/committee.h"
+#include "footballmgmt/league_office.h"
+#include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
 
@@ -212,6 +223,7 @@ void injuries_after_game(World& w, const std::string& team, const std::vector<Ga
 
 void register_waiver_interest(World& w)
 {
+    std::set<std::string> blockedToday; // #58 A3 "rare": one blocking claim a club a day (a cut-down day has dozens of players)
     for (auto& p : w.st.players) {
         if (p.status != Status::Waivers || w.files.at(p.id).waiverDay != w.today) continue;
         for (const auto& t : w.L.teams) {
@@ -228,8 +240,9 @@ void register_waiver_interest(World& w)
             const auto order = waiver_order(w);
             const std::vector<std::string> wants(it->second.begin(), it->second.end());
             for (const auto& t : order)
-                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && blocking_claim(w, t, p, wants, order)) {
+                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, wants, order)) {
                     it->second.insert(t);
+                    blockedToday.insert(t);
                     ++w.blockClaims;
                     w.log_tx(t, "blocking_claim", p.id, "claims him ahead of a division rival");
                     break;
@@ -288,6 +301,7 @@ void unsigned_veterans_retire(World& w)
         const double chance = (A.value("weeklyBase", 0.06) + A.value("perYearOver", 0.01) * (p.age - minAge)) * std::max(0.1, 1.0 - A.value("competitivenessPull", 0.3) * (comp - 10) / 10.0);
         if (!r.chance(chance)) continue;
         record_retirement(w, p);
+        archive_retired_player(w, p); // #71: his page lives on
         w.log_tx("", "retire", p.id, "unsigned veteran");
         ++w.unsignedRetired; // #81 soak
         w.unsignedRetired31 += p.age >= 31;
@@ -438,6 +452,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& p : W.st.players) // a generated veteran's career began before the simulation (#181)
         if (p.status != Status::DraftProspect) W.file(p.id).priorSeasons = p.yearsPro;
     assign_coach_traits(W); // MG26
+    seed_coach_tendencies(W); // #95
     reports_init_duties(W); // #28: the coordinators hold the practice-reports duty
     for (const auto& t : W.L.teams) reports_ai_layout(W, t.id);
     rivalry_init(W);        // MG29
@@ -446,6 +461,13 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     generate_philosophies(W); // #44: before the schemes (the GM's leans pick them)
     generate_agents(W);       // #42: the agents and every player's agent
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
+    staff_add_qc_coaches(W); // #13: a QC coach a side (section 7's first rung)
+    staff_add_analytics_directors(W); // #14: a director of analytics on every club
+    staff_seed_pool(W);      // #13: men out of work at league start
+    assign_coach_traits(W); seed_coach_tendencies(W); // the new men get their traits and tendencies (both keep what exists)
+    staff_career_seed(W); // #13: group sliders, reputation, pay and contracts; #68 histories (a GM's follow his background)
+    staff_pool_jobs_ended(W);
+    for (const auto& t : W.L.teams) duties_ai_layout(W, t.id); // the QC coaches take their duties
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
     begin_league_year(W, season);
     generate_initial_contracts(W);
@@ -453,6 +475,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     generate_classes(W);
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
+    seat_init(W);  // #16: league-start GMs' pasts and seats; you, when the save has a club of yours
     for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
         if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
@@ -464,6 +487,7 @@ static std::vector<std::string> retiring;
 
 void begin_league_year(World& w, int season)
 {
+    analytics_new_league_year(w); // #14: old game logs and halves go
     const bool first = w.year.season == 0;
     if (!first) {
         const int last = w.year.season;
@@ -509,8 +533,10 @@ void begin_league_year(World& w, int season)
         coach_personality_season(w); // #27: coaches' personality drift
         // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
+        facilities_year_start(w); // #78: ageing, then upkeep committed first (the letter's Facilities floor covers it)
         business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
-        facilities_new_league_year(w);
+        facilities_new_league_year(w); // #78 F7: the AI's renovations and upgrades
+        sponsor_new_league_year(w); // #49 B7: the marketing director's three offers, after the letter and before free agency
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
         mentoring_new_league_year(w); // #8: the per-season drift budget resets
@@ -540,15 +566,22 @@ void begin_league_year(World& w, int season)
     }
     w.st.season = season;
     w.afterTradeDeadline = false;
+    // group 10 M1: rule changes due this season take effect before the schedule is made (it reads the season's games)
+    rules_new_league_year(w, season);
+    committee_before_schedule(w, season); // group 10 M4 (#18): a second bye at 18+ games
     // schedule and dates
     Rng srng(w.seed ^ Rng::hash("schedule"));
     SeasonResult s;
     s.season = season;
     s.schedule = make_schedule(w.L, season, w.lastFinish, srng);
     w.season = s;
+    committee_after_schedule(w, season); // #18: international games; the placeholder engine's league scoring
     w.year = resolve_year(w.yearData, season, w.rules.leagueAndCap.preseasonGames, s.schedule.weeks, playoff_rounds(w.L), w.rules.leagueAndCap.tradeDeadlineWeek);
     w.today = w.year.start;
     w.log_tx("", "league_year", "", "League year " + std::to_string(season) + " begins");
+    cap_economy_new_league_year(w, season); // group 10 M2 (#17): the save's TV deal at the start; then a new deal, talks
+    office_new_league_year(w, season);      // group 10 M3 (#83): the commissioner in office; approval; retirement
+    committee_new_league_year(w, season);   // group 10 M4 (#18): scheme trends, coaching fashion, AI value after changes
     if (!first) {
         contracts_new_league_year(w);
         // retirements: a retiring player's remaining bonus proration accelerates (pre-June 1 rules)
@@ -557,6 +590,7 @@ void begin_league_year(World& w, int season)
             Player* p = w.player(id);
             if (!p) continue;
             record_retirement(w, *p);
+            if (!retired_player_to_coach(w, *p)) archive_retired_player(w, *p); // #13 / M0: the few the odds pick go into coaching, the same person; #71: the rest keep their page
             if (!p->teamId.empty()) {
                 if (w.contracts.count(id)) on_release(w, p->teamId, id, false);
                 w.log_tx(p->teamId, "retire", id);
@@ -567,6 +601,8 @@ void begin_league_year(World& w, int season)
         w.st.players.erase(std::remove_if(w.st.players.begin(), w.st.players.end(), [&](const Player& p) { return gone.count(p.id) > 0; }), w.st.players.end());
         w.reindex();
         for (const auto& id : retiring) w.file(id).reserve = Reserve::None;
+        staff_new_league_year(w); // #13: staff age, grow and decline, retire; the pool thins
+        seat_new_league_year(w);  // #16: your earnings; time out of work
         for (auto it = w.files.begin(); it != w.files.end();) it = w.player(it->first) || !it->second.seasons.empty() ? std::next(it) : w.files.erase(it);
         ai_position_moves(w);
     }
@@ -855,6 +891,7 @@ void play_game_day(World& w)
             withPlans[*side] += morale_strength(w, *side); // MG27: the starters' morale
             withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
             if (*side == g.home && !g.neutral) withPlans[*side] += atmosphere_edge(w, *side); // MG32: the home crowd
+            if (*side == g.home && !g.neutral) withPlans[*side] += w.facilityData.value("homeRestEdge", 0.3) * facility_value(w, *side, "homeRest"); // #78: the team hotel
         }
         ScoreLine sc = w.gameEngine ? engineScores.at(engineNext++)
                                           : placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
@@ -868,7 +905,7 @@ void play_game_day(World& w)
         res.awayTd = sc.awayTd;
         w.season.results.push_back(res);
         rivalry_after_game(w, res, false); // MG29
-        if (!g.neutral) business_home_game(w, g.home, g.away, false); // MG32: the gate
+        if (!g.neutral || !g.site.empty()) business_home_game(w, g.home, g.away, false); // MG32: the gate (#18: abroad, the league's fee equals it)
     }
     for (const auto& team : playing) {
         record_game(w, team);
@@ -880,6 +917,7 @@ void play_game_day(World& w)
         }
         promises_week(w, team); // #7: progress, conditions met, deliveries
         mood_week(w, team); // MG27
+        staff_morale_week(w, team); // #13: the result lands on the staff's morale
         locker_week(w, team); // MG28
         relations_week(w, team); // #5 A6: the morale reasons ties carry
         talks_week(w, team);     // #88: one-on-ones when something changed
@@ -892,6 +930,7 @@ void play_game_day(World& w)
         fans_week(w, team);     // MG32: fan types, confidence, merchandise
         approval_week(w, team);
         owner_week(w, team); // MG31: standing, the emergency meeting, firing
+        sponsor_week(w, team); // #49 B7 C15: media duties while losing
     }
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
@@ -900,6 +939,7 @@ void play_game_day(World& w)
     power_rankings_week(w, wk); // AV8 (#10 section 7): the media's power rankings
     rumour_week(w);             // AV8 (#10 section 6): shopped players leak
     av_week(w, wk);             // AV9 soak
+    analytics_week(w, wk);      // #14 Part B: percentiles, WAR, the reports' tidbits, the writer (with the sim engine)
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));
@@ -1019,9 +1059,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 W.boardCache.clear();
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
+            else if (e->id == "december_projection" || e->id == "cap_day" || e->id == "annual_meeting") timeline_calendar_event(W, e->id); // group 10 M1
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
                 camp_opening_meetings(W);  // MG29
+                owner_season_start(W);     // #15: the expectation fixed, culture goals, the swap opens
                 knowledge_meeting(W);      // FS3 (#36): the camp-opening meeting reads character
                 record_fog_reopen(W);      // FS10 (#25): is the offseason's change still hidden at camp?
                 ai_front_load(W);          // MG24P
@@ -1055,7 +1097,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "june1") fa_june1(W);
             else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
-            else if (e->id == "awards") award_honours(W);
+            else if (e->id == "awards") { award_honours(W); committee_report(W); } // #18: the State of the League report
+            else if (e->id == "combine") committee_publish(W); // #18: the committee's proposals published
             else if (e->id == "udfa") {
                 ai_offseason_fill(W);
                 ensure_picks(W);
@@ -1082,6 +1125,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 knowledge_meeting(W);    // FS3 (#36): the exit interview
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
+                budget_season_end(W);    // #49 B5: unspent money back to the owner (his share moves Money)
+                sponsor_season_end(W);   // #49 B7: C13 and C14 settle into next year's letter; fans come back a step
                 owner_review(W);         // MG31
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
@@ -1089,6 +1134,9 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 agents_season_end(W);        // #42: relationships fade; agents' careers move
                 tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
+                seat_season_end(W);          // #16: Executive of the Year; seat holders' reputation; titles remembered
+                staff_season_end(W);         // #13: reputation follows the record
+                staff_ties_season_end(W);    // #13 S3: players' ties with their coaches
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
                 record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
@@ -1097,6 +1145,19 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_season_end(W);
             }
         }
+        step = "seat_reviews";
+        seat_reviews_due(W); // #16: each club's owner review the day after its last game (before Black Monday's staff step)
+        if (!W.year.weekGames.empty() && W.today == W.year.weekGames.back() + 1) {
+            step = "staff_black_monday";
+            league_event(W, "black_monday", "Black Monday: the day after the regular season"); // group 10 M1: the timeline
+            staff_black_monday(W); // #13
+        }
+        step = "seat_daily";
+        seat_daily(W); // #16: the searches, your interviews and offers, approaches, the guarantee
+        step = "staff_carousel";
+        staff_carousel_daily(W); // #13: offers until every seat is filled
+        staff_requests_daily(W); // #13: your requests' deadlines
+        if (W.today == W.year.day_of("draft_day3") + 1) { staff_requests_window(W, "after_draft"); ai_book_clinics(W); } // #13: the second window; clinics open
         step = "directions_daily";
         directions_daily(W); // #80: a team without a direction picks one; the deadline weeks' re-pick
         // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason
@@ -1124,6 +1185,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
+        budget_daily(W);     // #49: Staff commitments that must be paid are covered (moves first, then the owner)
+        sponsor_daily(W);    // #49 B7: your sponsor choice, if unanswered, goes to the director
+        cap_economy_daily(W); // #17: the TV deal signed on its day
+        if (development_day(W) && (W.year.part(W.today) == "offseason" || W.year.part(W.today) == "postseason") && W.cultureData.at("league").value("enabled", true))
+            office_offseason_week(W); // #83: offseason weeks roll league incidents at half rate
         practice_daily(W);   // #22: camp, day by day
         if (development_day(W)) { step = "development_week"; development_week(W); mentoring_week(W); /* #8: drift, bonds, flags */ knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
         {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft

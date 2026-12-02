@@ -7,6 +7,7 @@
 
 #include "footballmgmt/fog.h"
 #include "footballmgmt/generator.h"
+#include "footballmgmt/person.h"
 
 namespace fmgmt {
 
@@ -71,6 +72,7 @@ struct Staff {
     std::vector<std::string> expertise; // scouts: position groups
     std::vector<std::string> biases;    // scouts / director: hidden
     std::vector<std::string> traits;    // MG26: coach special traits (data/staff/traits.json)
+    std::vector<int> tendencies;        // #95: every tendency on the one list (PlayerDefs::tendencies), 1-20; empty until seeded
     std::string side;              // offence | defence for head coaches (their side of the ball)
     std::map<std::string, double> roleFit; // every role -> 1-20 (1 decimal)
     std::string scoutGrade;        // Poor ... Elite, from the 5 scouting ratings
@@ -81,6 +83,34 @@ struct Staff {
     std::map<std::string, SchemeProf> schemes; // #3: scheme family -> knowledge 1-20 (players and coaches share it)
     int mind_of(const char* k) const { auto it = mind.find(k); return it == mind.end() ? 10 : it->second; }
     std::vector<double> personalityCarry; // #27: fractional personality drift not yet a whole point
+    // ---- #13 staff loop (group 8 M2; data/staff/career.json)
+    std::map<std::string, double> groups; // the 9 group sliders (QB RB WR TE OL DL Edge LB DB), 1-20 (00 section 7); empty until seeded
+    std::vector<double> exact;            // his ratings' decimal truth (growth); `ratings` are these rounded; empty until seeded
+    double reputation = -1;               // 1-20, #16's ladder in words; -1 until seeded
+    long long salary = 0;                 // dollars a year (off the cap: the Football staff budget)
+    int contractEnd = 0;                  // the last season of his deal (0 = none: out of contract)
+    std::vector<CareerJob> career;        // #68: past and present jobs (the playing years of a former player too)
+    std::vector<MoodReason> morale;       // S1: staff morale, dated reasons
+    struct Clinic { int season = 0; std::string kind, target; };
+    std::vector<Clinic> clinics;          // section 3
+    int teamSince = 0;                    // the season he joined this club (continuous; staff-hire picks)
+    int unhiredSeasons = 0;               // seasons in the pool without a job (pool exits)
+    int seasonsPlayed = 0;                // a former player: his playing seasons (0 = never played in the league)
+    std::vector<std::string> playedGroups; // a former player: the groups he played
+    // the carousel: his seat opens when a replacement joins (he stays in it until then, so no seat is ever empty)
+    bool leaving = false, retiring = false, fired = false;
+    std::string pendingTeam, pendingRole; // agreed to join this club once his own club's season is over
+    long long pendingSalary = 0;
+    int pendingYears = 0;
+    int lastRequestDay = -1;              // S7: his odds of asking again recover after a request
+    // S5: promises to a coach (#7's model): play_calling | first_in_line | hiring_control | facility
+    struct CoachPromise { std::string kind, param, state; int made = 0, dueSeason = 0, level = 0; bool broken = false; };
+    std::vector<CoachPromise> promises;
+    // #16 (M3): R8 his front-office mentor ("you" or a staff id; "" none); the seat's interim (acting head of football
+    // while his club searches); R9 interviews elsewhere this cycle, passed over (in a row), a hot candidate's season
+    std::string mentor;
+    bool interimSeat = false;
+    int passedOverRuns = 0, passedOverSeason = -1, hotSeason = -1;
     std::string name() const { return first + " " + last; }
 };
 

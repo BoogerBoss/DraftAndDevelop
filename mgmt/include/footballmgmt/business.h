@@ -35,6 +35,9 @@ struct GateQuote {
 GateQuote ticket_quote(const World& w, const std::string& team, const std::string& opponent, double priceIndex);
 // This season's operating result so far ($M): revenue less player cash and operations.
 double operating_result(const World& w, const std::string& team);
+// #16 (M3): the season's result as the books will close it (TV money, the season's cash and the operations
+// budget), for an owner's review the day after the club's last game, before season_end closes the books.
+double projected_operating_result(const World& w, const std::string& team);
 // A business staff member's trait id for a role ("" when the role is vacant).
 std::string business_trait(const World& w, const std::string& team, const std::string& role);
 // The facilities budget this league year ($M; the placeholder with the layer off) and the cost multiplier on

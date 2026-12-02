@@ -38,7 +38,7 @@ TEST_CASE("owner: personality on five scales, read through a fog that clears; ti
     for (const auto& [k, v] : w.teams.at(w.L.teams[0].id).owner.scales) CHECK(owner_scale_seen(w, w.L.teams[0].id, k) == v);
 }
 
-TEST_CASE("owner: a season of standing, meetings and a review; a very poor run gets the GM fired")
+TEST_CASE("owner: a season of standing, meetings and a review; a very poor run gets the GM fired [slow]")
 {
     Franchise f{DataDir(), {"default-32", 3232}};
     f.run_league_year();
@@ -50,7 +50,9 @@ TEST_CASE("owner: a season of standing, meetings and a review; a very poor run g
         const OwnerState& o = w.teams.at(t.id).owner;
         CHECK(o.standing >= 0);
         CHECK(o.standing <= 100);
-        for (const auto& g : o.goals) CHECK(g.met != -1); // every goal was judged
+        for (const auto& g : o.lastGoals) CHECK(g.met != -1); // every goal was judged (#15: next season's are drawn at the review)
+        CHECK_FALSE(o.lastGoals.empty());
+        CHECK(o.expectation.season >= w.year.season);        // #15: the expectation's first read for next season
         CHECK_FALSE(standing_label(w, o.standing).empty());
     }
     // force a team to Very low for long enough: the GM goes
@@ -59,6 +61,8 @@ TEST_CASE("owner: a season of standing, meetings and a review; a very poor run g
     for (const auto& s : w.st.staff)
         if (s.teamId == A && s.role == "General manager") gmBefore = s.id;
     fire_gm(w, A, "test");
+    // #16: he stays on the books (fired) until the owner's search hires his successor (about a week in the offseason)
+    f.run_until(w.today + 14);
     std::string gmAfter;
     for (const auto& s : w.st.staff)
         if (s.teamId == A && s.role == "General manager") gmAfter = s.id;
@@ -116,15 +120,16 @@ TEST_CASE("owner visions (#179): varied and staggered; seasons count by mode; a 
     CHECK(b.vision.met == -1);
     CHECK(b.vision.progress == 1);
 
-    // a fired GM: the fog returns and the mandate is redrawn at the next league year
+    // a fired GM: the fog returns and the mandate is redrawn at the next league year (#16: when his successor joins)
     fire_gm(w, A, "test");
+    f.run_until(w.today + 14);
     CHECK(a.seasonsKnown == 0);
     CHECK(a.gmSeasons == 0);
     CHECK(a.visionDeadline == 0);
     for (const auto& [k, v] : a.scales) CHECK(std::abs(owner_scale_seen(w, A, k) - v) <= 3);
 }
 
-TEST_CASE("owner visions (#180): every kind in owner.json has a scoring rule; parked ones are never drawn")
+TEST_CASE("owner visions (#180): every kind in owner.json has a scoring rule; parked ones are never drawn [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 3535}};
     World& w = f.w();

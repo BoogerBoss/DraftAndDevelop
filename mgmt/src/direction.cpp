@@ -1,5 +1,6 @@
 // #80 Team direction (direction.h).
 #include "footballmgmt/direction.h"
+#include "footballmgmt/owner.h"
 
 #include <algorithm>
 #include <cmath>
@@ -151,7 +152,7 @@ std::string set_direction(World& w, const std::string& team, const std::string& 
         ++w.directionChangesMade;
         if (t.directionChanges > num(J, "flipsFree", 1)) {
             ++w.directionFlipFlops;
-            t.owner.standing = std::clamp(t.owner.standing + num(J, "flipOwner", -4.0), 0.0, 100.0);
+            owner_add_area(w, team, "goals", num(J, "flipOwner", -4.0), "Changed direction again"); // #15: the plan he agreed to
             for (auto& [k, v] : t.business.sat) v = std::clamp(v + num(J, "flipFans", -3.0), 0.0, 100.0);
             w.log_tx(team, "direction_flip", "", "changed direction again (" + direction_label(w, before) + " to " + direction_label(w, id) + "): no plan");
         }

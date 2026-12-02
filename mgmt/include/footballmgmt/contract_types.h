@@ -28,6 +28,7 @@ struct ContractYear {
     int vestDay = -1;        // injury guarantee becomes full on this day
     bool isVoid = false;     // dummy year: voids at its league-year start, its proration accelerates
     bool option = false;     // team option year not (yet) exercised
+    bool atMinimum = false;  // a rookie year lifted to that season's minimum when signed (exempt from the 25 % raise cap)
     double payShare = 1.0;   // #45 A9: the share of the base he's paid this year (a mid-season signing: the weeks left)
 };
 

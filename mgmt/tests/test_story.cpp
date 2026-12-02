@@ -9,7 +9,7 @@
 
 using namespace fmgmt;
 
-TEST_CASE("story: a season makes stories with causes, a news feed, recaps and press conferences")
+TEST_CASE("story: a season makes stories with causes, a news feed, recaps and press conferences [slow]")
 {
     Franchise f{DataDir(), {"default-32", 3030}};
     f.run_league_year();
@@ -32,7 +32,7 @@ TEST_CASE("story: a season makes stories with causes, a news feed, recaps and pr
         if (!e.card.empty()) CHECK_FALSE(e.choice.empty());
 }
 
-TEST_CASE("story: pacing spaces a team's major events")
+TEST_CASE("story: pacing spaces a team's major events [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 3131}};
     World& w = f.w();

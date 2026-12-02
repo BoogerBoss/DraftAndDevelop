@@ -528,6 +528,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     // strong tendencies from football 40 % (#36 section 2)
     if (pct >= fs.tendencyStrongAt)
         for (std::size_t i = 0; i < d.tendencies.size(); ++i) {
+            if (d.tendencies[i].coachOnly) continue; // #95 T7: asleep in a player, hidden
             const int v = truth.tendencies[i];
             // #74: tendencies are 1-20; the threshold (0-99 points in the data) at the same share of the scale
             const int t20 = std::max(1, (fs.tendencyNoteThreshold + 2) / 5);

@@ -681,15 +681,27 @@
   };
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["coaches", "Coaches & facilities"]);
   VIEWS.coaches = (view, args) => {
-    intro(view, "Coaches and facilities", "Every coach has one or two special traits (QB whisperer, Technician, Teacher, ...) that shape development, practice, game plans and the locker room; five facilities, levels 1-5, are bought, built and kept up.");
+    intro(view, "Coaches and facilities", "Every coach carries six tendencies (#95): Aggression and Patience (the players' own), Run or pass, Tempo, Trick plays and Coaching style, 1-20, choices not quality; a GM's Aggression is his philosophy's scale. Most coaches also have a special trait (QB whisperer, Technician, Teacher, ...) that shapes development, practice, game plans and the locker room; five facilities, levels 1-5, are bought, built and kept up");
     if (!need(view, "franchise-health")) return;
     const X = DATA["franchise-health"];
     const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
     const T = X.teams[team];
     const tl = (id) => (X.traitDefs.find((t) => t.id === id) || { label: id }).label;
     view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "coaches/" + v)))));
-    view.append(card(`${teamName(team)} — coaches' traits`, UI.table([
-      { label: "Coach", get: (s) => s.name }, { label: "Role", get: (s) => s.role }, { label: "Traits", get: (s) => s.traits.map(tl).join(", ") }], T.coaches)));
+    const tend = (key) => ({ label: ((T.coaches[0] || { tendencies: [] }).tendencies.find((x) => x.key === key) || { label: key }).label,
+      get: (s) => { const x = (s.tendencies || []).find((y) => y.key === key); return x ? `${x.word} (${x.value})` : ""; },
+      title: (s) => { const x = (s.tendencies || []).find((y) => y.key === key); return x ? `${x.low} ↔ ${x.high}` : ""; } });
+    view.append(card(`${teamName(team)} — coaches' tendencies and traits`, UI.table([
+      { label: "Coach", get: (s) => s.name }, { label: "Role", get: (s) => s.role },
+      { label: "Age", get: (s) => s.age ?? "" },
+      { label: "Reputation", get: (s) => s.reputation || "" },
+      { label: "Pay ($M)", get: (s) => s.salaryM ?? "" }, { label: "Through", get: (s) => s.contractEnd || "" },
+      { label: "Morale", get: (s) => (s.morale || "") + (s.leaving ? " (leaving)" : ""),
+        title: (s) => (s.moraleWhy || []).map((x) => `${x.sign} ${x.cause}`).join("
+") },
+      { label: "Career", get: (s) => (s.career || []).slice(-3).map((j) => `${j.role} ${j.team || j.place} ${j.from}-${j.to || "now"}`).join("; ") },
+      ...["aggression", "patience", "run_pass", "tempo", "trick_plays", "coaching_style"].map(tend),
+      { label: "Traits", get: (s) => s.traits.map(tl).join(", ") }], T.coaches)));
     view.append(card(`${teamName(team)} — facilities`, UI.table([
       { label: "Facility", get: (e) => X.facilityTypes[e[0]].label }, { label: "Level", get: (e) => e[1].level, num: true },
       { label: "Condition %", get: (e) => e[1].condition, num: true }, { label: "Building", get: (e) => (e[1].building ? `to ${e[1].building} (ready ${e[1].ready})` : "") },
@@ -1006,9 +1018,10 @@
       { label: "Team", get: (r) => teamName(r.id) }, { label: "Revenue $M", get: (r) => r.last.revenue, num: true }, { label: "Tickets", get: (r) => r.last.tickets, num: true },
       { label: "Merch", get: (r) => r.last.merch, num: true }, { label: "Player cash", get: (r) => r.last.playerCash, num: true }, { label: "Result $M", get: (r) => r.last.result, num: true },
       { label: "Fill %", get: (r) => r.last.fill, num: true }, { label: "Fans (dev value)", get: (r) => r.last.confidence, num: true }, { label: "Home-field advantage (dev value)", get: (r) => r.last.atmosphere, num: true }], rows)));
-    view.append(card(`${teamName(team)} — budget $${T.totalBudget}M (owner keeps ${T.ownerShare}%; priority: ${label(T.priority)})`, UI.table([
-      { label: "Area", get: (e) => X.areas[e[0]].label }, { label: "$M", get: (e) => e[1], num: true },
-      { label: "Min (2027 $)", get: (e) => X.areas[e[0]].min, num: true }, { label: "Max (2027 $)", get: (e) => X.areas[e[0]].max, num: true }], Object.entries(T.budget))));
+    const BV = (T.budget && T.budget.view) || { areas: [] };
+    view.append(card(`${teamName(team)} — budget $${T.totalBudget}M (owner keeps ${T.ownerShare}%; priority: ${label(T.priority)})${BV.letter ? " — " + BV.letter : ""}`, UI.table([
+      { label: "Area", get: (a) => a.label }, { label: "$M", get: (a) => a.money, num: true }, { label: "Floor", get: (a) => a.floor, num: true },
+      { label: "Ceiling", get: (a) => a.ceiling, num: true }, { label: "Committed", get: (a) => a.committed, num: true }, { label: "Free", get: (a) => a.free, num: true }], BV.areas || [])));
     view.append(card(`Fan base ${T.fanBaseK}K — Fans: ${T.fansWord || T.confidence} · Home-field advantage: ${T.homeFieldWord || T.atmosphere} (#24 words; dev values ${T.confidence} / ${T.atmosphere})`, UI.table([
       { label: "Type", get: (e) => label(e[0]) }, { label: "Share %", get: (e) => e[1], num: true }, { label: "Satisfaction", get: (e) => T.satisfaction[e[0]], num: true }], Object.entries(T.mix))));
     view.append(card("Ticket demand curve (price vs the market reference)", UI.table([

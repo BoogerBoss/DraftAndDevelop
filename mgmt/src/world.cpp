@@ -1,3 +1,4 @@
+#include "footballmgmt/analytics.h"
 #include "footballmgmt/world.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/contracts.h"
@@ -133,6 +134,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     ownerData = d.load("owner/owner.json");
     ladders = d.exists("display/ladders.json") ? d.load("display/ladders.json") : Json::object(); // #24
     businessData = d.load("business/business.json");
+    analytics_load(*this); // #14 Part B
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;

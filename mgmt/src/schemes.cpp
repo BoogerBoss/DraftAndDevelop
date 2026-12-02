@@ -1,4 +1,7 @@
+#include "footballmgmt/staff_career.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
 
 #include "footballmgmt/duties.h"
@@ -283,7 +286,8 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
     g.target = passDef - runDef; // + = their run defence is the weaker one: run more
     const double maxTilt = G.value("maxTilt", 0.08);
     g.tilt = -std::clamp(g.target * G.value("tiltPerPoint", 0.008), -maxTilt, maxTilt);
-    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass"), 0.3, 0.8);
+    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass") +
+                                         coach_effect(w, "pass", coach_tendency(w, play_caller(w, team, true), "run_pass")), 0.3, 0.8); // #95
     g.playAction = tend(o, "playAction", 0.2);
     // pressure young quarterbacks; respect elite receivers
     const Player* qb = nullptr;
@@ -292,7 +296,8 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
         if (p->group == "QB" && (!qb || p->overall > qb->overall)) qb = p;
         if (p->group == "WR") bestWr = std::max(bestWr, p->overall);
     }
-    g.blitzRate = std::clamp(tend(d, "blitzRate", 0.25) + (qb && qb->yearsPro < 2 ? G.value("blitzVsYoungQb", 0.06) : 0.0) + kn.gauss("blitz") * noise + trait_add(w, team, "blitz"), 0.05, 0.6);
+    g.blitzRate = std::clamp(tend(d, "blitzRate", 0.25) + (qb && qb->yearsPro < 2 ? G.value("blitzVsYoungQb", 0.06) : 0.0) + kn.gauss("blitz") * noise + trait_add(w, team, "blitz") +
+                                         coach_effect(w, "blitz", coach_tendency(w, play_caller(w, team, false), "aggression")), 0.05, 0.6); // #95
     g.manRate = std::clamp((c ? c->manRate : 0.3) - (bestWr >= 85 ? G.value("manVsElite", 0.1) : 0.0) + kn.gauss("man") * noise, 0.05, 0.8);
     // featured: the best skill players among the base package's starters
     std::vector<std::pair<double, std::string>> skill;
@@ -580,7 +585,13 @@ void init_scheme_knowledge(World& w)
             const bool mine = hc || (oc && off) || (dc && !off) || pc;
             if (!mine) continue;
             // his main family (the one his team runs if he calls it) and one he ran before
-            const std::string main = !s.teamId.empty() && (hc || (oc && off) || (dc && !off)) ? team_scheme(w, s.teamId, off) : list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
+            std::string main;
+            if (!s.teamId.empty() && (hc || (oc && off) || (dc && !off))) main = team_scheme(w, s.teamId, off);
+            else if (!list.empty()) { // #18: newcomers learned what wins (the trends' weights; even before any trend)
+                std::vector<double> wt;
+                for (const auto& id : list) wt.push_back(scheme_trend_mult(w, id));
+                main = list[static_cast<std::size_t>(r.weighted(wt))];
+            }
             const std::string other = list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
             if (!other.empty() && other != main) s.schemes[other].value = grow_seasons(w, s.schemes[other].value, years * 0.35, coachYear, coachWeeks, learn, know);
             if (!main.empty()) {
@@ -645,7 +656,7 @@ void scheme_knowledge_week(World& w)
             const double now = std::max(sp.value, effective_scheme(w, p.schemes, scheme));
             if (now < cap) {
                 const Staff* pc = staff_on(w, p.teamId, "Position coach", off ? 0 : 1);
-                const double mental = pc ? pc->ratings[static_cast<std::size_t>(w.sd.rating("co_mental"))] : 10.0;
+                const double mental = pc ? group_teaching_factor(w, pc, p.group) * pc->ratings[static_cast<std::size_t>(w.sd.rating("co_mental"))] : 10.0; // #13: his group slider
                 const double teach = lerp3(K(w).at("teaching"), 0.5 * mental / 20.0 + 0.5 * cap / 20.0);
                 const double learn = lerp3(K(w).at("learning"), (p.trait_h(w.pd, "learning") - 1.0) / 19.0);
                 const double coach = lerp3(K(w).at("coachability"), (p.personality[static_cast<std::size_t>(w.pd.trait("coachability"))] - 1.0) / 19.0);

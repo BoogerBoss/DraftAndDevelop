@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 
 #include "footballmgmt/export.h"
@@ -42,6 +43,7 @@ struct Options {
     bool checkDaily = true;
     int tradeReview = 0;   // #62: league years with the referee on (0 = off)
     bool cleanRoom = false;
+    std::string rows; // test tiers: print these soak areas' rows (comma-separated; "all"), plus every FAIL
     bool tradeTrace = false; // #62 Part A: one league year with you on the first team; the first trade of each kind traced
 };
 
@@ -134,7 +136,8 @@ void usage()
 {
     std::printf(
         "usage: league [--out DIR] [--seed N] [--config default-32|stage4-8] [--teams 32|8] [--fog-teams N]\n"
-        "              [--no-viewer] [--soak-seasons N] [--franchise-years N] [--no-daily-checks] [--data DIR] [--viewer-dir DIR]\n"
+        "              [--no-viewer] [--soak-seasons N] [--franchise-years N] [--no-daily-checks] [--rows A,B]\n"
+        "              [--data DIR] [--viewer-dir DIR]\n"
         "  --out DIR          where reports go (default docs/reports)\n"
         "  --seed N           league seed (default 2027); same seed = same league, byte for byte\n"
         "  --config ID        league configuration in data/league/configs (default default-32)\n"
@@ -144,6 +147,8 @@ void usage()
         "  --soak-seasons N   length of the development soak (default 10)\n"
         "  --franchise-years N  league years the franchise simulation runs day by day (default 10; 0 = skip)\n"
         "  --no-daily-checks  skip the roster and cap legality checks after every simulated day\n"
+        "  --rows A,B         print the franchise soak's rows in these areas (e.g. committee,schemes; all = every row),\n"
+        "                     plus every FAIL in any area\n"
         "  --trade-review N   #62: N league years with every trade valued three ways (fog, opinion, logic), acceptance\n"
         "                     curves, written to DIR/trade-review.md; --clean-room: fog off, every GM neutral on Retool\n"
         "Exit code 3: the franchise run broke a roster or cap rule on some day (listed in franchise/soak.md).\n");
@@ -186,6 +191,7 @@ int main(int argc, char** argv)
         else if (a == "--franchise-years") o.franchiseYears = std::atoi(val().c_str());
         else if (a == "--no-viewer") o.viewer = false;
         else if (a == "--no-daily-checks") o.checkDaily = false;
+        else if (a == "--rows") o.rows = val();
         else if (a == "--data") o.data = val();
         else if (a == "--viewer-dir") o.viewerDir = val();
         else if (a == "--trade-review") o.tradeReview = std::atoi(val().c_str());
@@ -211,6 +217,7 @@ int main(int argc, char** argv)
         fmgmt::FranchiseRun run{o.config, o.seed, o.franchiseYears};
         if (o.franchiseYears > 0) {
             fr = std::make_unique<fmgmt::Franchise>(dir, fmgmt::LeagueGenOptions{o.config, o.seed});
+            fr->w().you.proxy = true; // #16 soak: a scripted you goes through the job market (never takes a seat)
             long long days = 0, bad = 0;
             std::vector<std::string> samples;
             auto check = [&](const fmgmt::World& w) {
@@ -259,6 +266,19 @@ int main(int argc, char** argv)
             for (const auto& c : checks) soakFails += c.verdict == "FAIL";
             std::printf("  franchise: %d league year(s) day by day, %zu transactions; %lld days checked, %lld with a violation; %zu sanity checks, %d FAIL\n",
                         o.franchiseYears, fr->w().log.size(), fr->w().invariantDays, fr->w().invariantViolations, checks.size(), soakFails);
+            if (!o.rows.empty()) {
+                std::set<std::string> want;
+                for (std::size_t a = 0; a <= o.rows.size();) {
+                    const std::size_t b = std::min(o.rows.find(',', a), o.rows.size());
+                    if (b > a) want.insert(o.rows.substr(a, b - a));
+                    a = b + 1;
+                }
+                for (const auto& c : checks)
+                    if (want.count("all") || want.count(c.group) || c.verdict == "FAIL") {
+                        const std::string v = c.verdict == "ok" ? c.verdict : "**" + c.verdict + "**";
+                        std::printf("  | %s | %s | %.2f | %s | %s |\n", c.group.c_str(), c.check.c_str(), c.value, c.target.c_str(), v.c_str());
+                    }
+            }
         }
         std::printf("  wrote %s: Markdown reports, %zu JSON files (%.1f MB)%s\n", o.out.c_str(), files.size(), bytes / 1e6,
                     o.viewer ? (", index.html (" + std::to_string(html / 100000 / 10.0).substr(0, 4) + " MB)").c_str() : "");

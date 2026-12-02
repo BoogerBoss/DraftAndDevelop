@@ -74,7 +74,7 @@ TEST_CASE("dates: civil date maths and the league year")
     }
 }
 
-TEST_CASE("roster: a full league year stays legal every day")
+TEST_CASE("roster: a full league year stays legal every day [slow]")
 {
     auto& r = run();
     CHECK(r.days >= 365);
@@ -202,7 +202,7 @@ TEST_CASE("roster: waiver order is the draft order early, then the standings")
     CHECK(order.back() == w.history[0].bracket.champion); // the offseason order = next draft order: the champion last
 }
 
-TEST_CASE("roster: same seed, same year (determinism)")
+TEST_CASE("roster: same seed, same year (determinism) [slow]")
 {
     Franchise a(DataDir(), {"stage4-8", 99});
     Franchise b(DataDir(), {"stage4-8", 99});

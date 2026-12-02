@@ -99,7 +99,7 @@ TEST_CASE("queue 20: each game played on a nagging injury may add a game; the ta
     CHECK(found);
 }
 
-TEST_CASE("queue 20: over a season nobody is stuck in an endless Minor / Moderate injury")
+TEST_CASE("queue 20: over a season nobody is stuck in an endless Minor / Moderate injury [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

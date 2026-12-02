@@ -1,4 +1,5 @@
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/direction.h"
 
 #include <algorithm>
@@ -211,6 +212,7 @@ PlayerValue player_value(const World& w, const std::string& team, const Player& 
     auto ts = w.market.topShare.find(p.group == "OL" ? (p.position == "LT" || p.position == "RT" ? "OT" : "IOL") : p.group == "ST" ? p.position : p.group);
     out.positionFactor = std::pow((ts == w.market.topShare.end() ? 0.05 : ts->second) / w.tradeData.at("position").at("reference").get<double>(), w.tradeData.at("position").at("exponent").get<double>());
     if (w.teams.count(team)) out.positionFactor *= std::max(0.5, 1.0 + J.value("positionalPerPoint", 0.03) * w.teams.at(team).philosophy.pos(p.group));
+    if (ts != w.market.topShare.end()) out.positionFactor *= committee_role_factor(w, team, ts->first); // #18: passed rule changes
     // his role here each season: how many of the players the team expects to hold project better
     const Json& R = w.tradeData.at("roleScale");
     const ProjectedDepth* depth = nullptr;
@@ -299,6 +301,7 @@ double roster_value(const World& w, const std::string& team, const std::vector<c
         auto ts = w.market.topShare.find(p->group == "OL" ? (p->position == "LT" || p->position == "RT" ? "OT" : "IOL") : p->group == "ST" ? p->position : p->group);
         double pos = std::pow((ts == w.market.topShare.end() ? 0.05 : ts->second) / w.tradeData.at("position").at("reference").get<double>(), w.tradeData.at("position").at("exponent").get<double>());
         if (w.teams.count(team)) pos *= std::max(0.5, 1.0 + J.value("positionalPerPoint", 0.03) * w.teams.at(team).philosophy.pos(p->group));
+        if (ts != w.market.topShare.end()) pos *= committee_role_factor(w, team, ts->first); // #18: passed rule changes
         const Money mkt = market_apy(w, *p, cap_season(w));
         for (std::size_t y = 0; y < 4 && y < pr.seasons.size(); ++y) {
             const SeasonProjection& sp = pr.seasons[y];

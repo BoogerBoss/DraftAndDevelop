@@ -1,5 +1,6 @@
 // #88 Talking to players and team meetings (talks.h).
 #include "footballmgmt/talks.h"
+#include "footballmgmt/tendencies.h"
 
 #include <algorithm>
 #include <cmath>
@@ -368,10 +369,14 @@ void meetings_week(World& w, const std::string& team)
     else if (any && margin >= num(M, "bigMargin", 21)) { tone = "praise"; why = "a big win"; }
     else if (L.atmosphere == "Tense" && L.roomHist.size() >= 2 && L.roomHist[L.roomHist.size() - 2] != "Tense") { tone = "calm"; why = "a Tense room"; }
     if (!tone.empty()) {
-        // the head coach's choice: a Taskmaster demands where another would rally; nobody demands from a Toxic room
+        // the head coach's choice (#95 T5, odds by his coaching style): a demanding coach may demand where another would
+        // rally, an easygoing one rally after a heavy loss; nobody demands from a Toxic room
         const Staff* hc = staff_in(w, team, "Head coach");
-        const bool task = hc && std::find(hc->traits.begin(), hc->traits.end(), "taskmaster") != hc->traits.end();
-        if (tone == "rally" && task && L.atmosphere != "Toxic") tone = "demand";
+        const int style = coach_tendency(w, hc, "coaching_style");
+        Rng tr = w.rng("talk-style/" + team);
+        const double sw = hc ? coach_effect(w, "talkSwitch", style) : 0.0;
+        if (tone == "rally" && style > 10 && L.atmosphere != "Toxic" && tr.chance(sw)) tone = "demand";
+        else if (tone == "demand" && style < 10 && tr.chance(sw)) tone = "rally";
         if (tone == "demand" && L.atmosphere == "Toxic") tone = "calm";
         if (team == w.userTeam) w.log_tx(team, "meeting_offered", "", why + ": the head coach held it (" + tone + ")"); // (a stop for you; headless: the coach)
         team_meeting(w, team, tone, why);

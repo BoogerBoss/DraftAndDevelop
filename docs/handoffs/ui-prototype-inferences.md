@@ -301,3 +301,10 @@ its branch lands.
     one "Stand-ins (no backup on the roster)" row so the players add up to the team; it's kept out of season stats
     and leaders. Over a test season: 53 stand-in games, one with carries (14 yards).
 
+67. **Merging mgmt/group9-10 for the data hub (2026-12-02, Rob's word)**: group9-10 brings #14 Part B (analytics) and
+    groups 9-10, on an older main. Two things fixed in the merge: (a) the rulebook - main numbers its new sections
+    39-43 (movement, player intelligence, coverage actions, injuries, momentum) and group 10 had used 39-42 for the
+    league's rules, the cap, the league office and changes between seasons; group 10's are now 44-47, with their
+    cross-references (`data/league/committee.json`, the group 10 review and inferences) renumbered; (b) group9-10's
+    test list had dropped main's `test_movement_league.cpp`; both it and `test_analytics14.cpp` build. Management will
+    meet the same two conflicts merging main.

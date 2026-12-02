@@ -1,3 +1,4 @@
+#include "footballmgmt/budget.h"
 #include "footballmgmt/av_soak.h"
 
 #include <algorithm>
@@ -6,11 +7,16 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <set>
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/tendencies.h"
+#include "footballmgmt/staff_career.h"
+#include "footballmgmt/person_page.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/valuation.h"
 
@@ -180,6 +186,94 @@ void av_season_end(World& w)
         nearMin += static_cast<double>(f.apy) <= 1.1 * static_cast<double>(minimum_salary(w, 4, cap_season(w)));
     }
     if (all > 0) s["nearMinimumPct"] = 100.0 * nearMin / all;
+    // #95: coaches at each end of each tendency (5 or less, 16 or more); players' mean aggression; practice fatigue
+    // from coaching (the head coach's style x the remaining traits), the league mean
+    {
+        std::set<std::string> roles;
+        for (const auto& r : w.traitData.at("coachRoles")) roles.insert(r.get<std::string>());
+        const Json& read = w.dir.cached("players/tendencies.json").at("coaches").at("read");
+        int n = 0;
+        std::map<std::string, std::array<int, 2>> ends;
+        for (const auto& st : w.st.staff) {
+            if (st.teamId.empty() || !roles.count(st.role) || st.tendencies.empty()) continue;
+            ++n;
+            for (const auto& k : read) {
+                const int v = coach_tendency(w, &st, k.get<std::string>());
+                ends[k.get<std::string>()][0] += v <= 5;
+                ends[k.get<std::string>()][1] += v >= 16;
+            }
+        }
+        if (n > 0) {
+            s["coachEndsN"] = n;
+            for (const auto& [k, e] : ends) s["coachEnds"][k] = Json::array({e[0], e[1]});
+        }
+        const int ai = w.pd.tendency("aggression");
+        double sum = 0;
+        int m = 0;
+        for (const auto& p : w.st.players)
+            if (p.status == Status::Roster && ai >= 0 && static_cast<std::size_t>(ai) < p.tendencies.size()) { sum += p.tendencies[static_cast<std::size_t>(ai)]; ++m; }
+        if (m > 0) s["playerAggression"] = sum / m;
+        double fat = 0;
+        for (const auto& t : w.L.teams)
+            fat += trait_mult(w, t.id, "fatigue") * coach_effect_mult(w, "practiceFatigue", coach_tendency(w, team_coach(w, t.id, "Head coach"), "coaching_style"));
+        if (!w.L.teams.empty()) s["coachFatigueMult"] = fat / static_cast<double>(w.L.teams.size());
+    }
+    // #16: the seat - the season's counts (firings, openings, hires, warnings, the proxy), GMs' tenure now
+    {
+        s["seatCounts"] = Json::object();
+        if (const auto it = w.seatSoak.find(w.year.season); it != w.seatSoak.end())
+            for (const auto& [k, v] : it->second) s["seatCounts"][k] = v;
+        // a GM's philosophy went with him: of GMs on a club that isn't their first seat, the share whose club runs theirs
+        int moved = 0, carried = 0;
+        for (const auto& t : w.L.teams) {
+            const std::string gm = gm_of(w, t.id);
+            int seats = 0;
+            for (const auto& x : w.seatTerms) seats += x.person == gm;
+            if (seats < 2 || !w.gmPhilosophy.count(gm)) continue;
+            ++moved;
+            carried += w.gmPhilosophy.at(gm).scale == w.teams.at(t.id).philosophy.scale;
+        }
+        s["seatMoved"] = moved;
+        s["seatCarried"] = carried;
+    }
+    // #13: the staff loop - the season's carousel counts; head coaches' age and playing past; mean fit and pay by role;
+    // clubs over the football staff budget; seats short of the club's staff list
+    {
+        s["staffCounts"] = Json::object();
+        if (const auto it = w.staffSoak.find(w.year.season); it != w.staffSoak.end())
+            for (const auto& [k, v] : it->second) s["staffCounts"][k] = v;
+        const Json& M = w.dir.cached("staff/career.json").at("market");
+        double hcAge = 0, hcPro = 0, hcN = 0;
+        std::map<std::string, std::array<double, 3>> byRole; // fit sum, pay ratio sum, n
+        for (const auto& st : w.st.staff) {
+            if (st.teamId.empty()) continue;
+            if (st.role == "Head coach") { hcAge += st.age; hcPro += st.seasonsPlayed > 0; ++hcN; }
+            auto& b = byRole[st.role];
+            b[0] += fit_in(w, st, st.role);
+            if (M.at("typical").contains(st.role)) b[1] += static_cast<double>(st.salary) / 1e6 / M.at("typical").at(st.role).get<double>();
+            b[2] += 1;
+        }
+        if (hcN > 0) { s["staffHcAge"] = hcAge / hcN; s["staffHcProPct"] = 100.0 * hcPro / hcN; }
+        for (const auto& [role, b] : byRole) {
+            s["staffFit"][role] = b[0] / b[2];
+            if (M.at("typical").contains(role)) s["staffPay"][role] = b[1] / b[2];
+        }
+        int over = 0, short_ = 0;
+        for (const auto& t : w.L.teams) {
+            const auto& tf = w.teams.at(t.id);
+            if (tf.business.budget.count("staff") && area_free_m(w, t.id, "staff") < -0.5) ++over; // #49: the Staff area
+            std::map<std::string, int> need, have;
+            for (const auto& r : w.sd.teamStaff) need[r]++;
+            for (const auto& st : w.st.staff)
+                if (st.teamId == t.id) have[st.role]++;
+            for (const auto& [r, n] : need) short_ += std::max(0, n - have[r]);
+        }
+        s["staffOverBudget"] = over;
+        s["staffShortSeats"] = short_;
+        int pool = 0;
+        for (const auto& st : w.st.staff) pool += st.teamId.empty();
+        s["staffPool"] = pool;
+    }
     // #94: the doctor's designations against game day, and how often his read is a step off
     int lines = 0, qN = 0, qPlayed = 0, dN = 0, dPlayed = 0, outPlayed = 0, poorN = 0, poorOff = 0, goodN = 0, goodOff = 0;
     for (const auto& [id, tf] : w.teams)
@@ -289,6 +383,156 @@ Json av_report(const World& w)
     out["nearMinimumPct"] = mean("nearMinimumPct");
     auto pct = [&](const char* a, const char* b) { return sum(b) > 0 ? 100.0 * sum(a) / sum(b) : -1.0; };
     out["reportQPlayedPct"] = pct("reportQPlayed", "reportQ");
+    // #95: coaches at each end (share of coaches, all seasons), players' aggression first to last season
+    {
+        double n = 0;
+        std::map<std::string, std::array<double, 2>> e;
+        double first = -1, last = -1;
+        for (auto it = w.avStats.begin(); it != w.avStats.end(); ++it) {
+            const Json& v = it.value();
+            if (v.contains("coachEndsN")) {
+                n += v.at("coachEndsN").get<double>();
+                for (auto k = v.at("coachEnds").begin(); k != v.at("coachEnds").end(); ++k) {
+                    e[k.key()][0] += k.value()[0].get<double>();
+                    e[k.key()][1] += k.value()[1].get<double>();
+                }
+            }
+            if (v.contains("playerAggression")) {
+                if (first < 0) first = v.at("playerAggression").get<double>();
+                last = v.at("playerAggression").get<double>();
+            }
+        }
+        Json ce = Json::object();
+        if (n > 0)
+            for (const auto& [k, x] : e) ce[k] = Json::array({100.0 * x[0] / n, 100.0 * x[1] / n});
+        out["coachEndsPct"] = ce;
+        out["playerAggressionFirst"] = first;
+        out["playerAggressionLast"] = last;
+        out["coachFatigueMult"] = mean("coachFatigueMult");
+    }
+    // #13: a year's carousel counts (mean over seasons), the life's levels, fit drift per season by role, pay vs the table
+    {
+        Json st = Json::object();
+        std::map<std::string, double> counts;
+        double n = 0, firstSeason = -1, lastSeason = -1;
+        std::map<std::string, double> fitFirst, fitLast;
+        std::map<std::string, std::pair<double, int>> pay;
+        double hcAge = 0, hcAgeN = 0, hcPro = -1, over = 0, shortSeats = 0, pool = 0;
+        for (auto it = w.avStats.begin(); it != w.avStats.end(); ++it) {
+            const Json& v = it.value();
+            if (!v.contains("staffCounts")) continue;
+            ++n;
+            for (auto k = v.at("staffCounts").begin(); k != v.at("staffCounts").end(); ++k) counts[k.key()] += k.value().get<double>();
+            if (v.contains("staffHcAge")) { hcAge += v.at("staffHcAge").get<double>(); ++hcAgeN; hcPro = v.at("staffHcProPct").get<double>(); }
+            if (v.contains("staffFit"))
+                for (auto k = v.at("staffFit").begin(); k != v.at("staffFit").end(); ++k) {
+                    if (!fitFirst.count(k.key())) fitFirst[k.key()] = k.value().get<double>();
+                    fitLast[k.key()] = k.value().get<double>();
+                }
+            if (v.contains("staffPay"))
+                for (auto k = v.at("staffPay").begin(); k != v.at("staffPay").end(); ++k) { pay[k.key()].first += k.value().get<double>(); pay[k.key()].second++; }
+            over = std::max(over, v.value("staffOverBudget", 0.0));
+            shortSeats = std::max(shortSeats, v.value("staffShortSeats", 0.0));
+            pool += v.value("staffPool", 0.0);
+            (void)firstSeason; (void)lastSeason;
+        }
+        if (n > 0) {
+            for (const auto& [k, v] : counts) st["perYear"][k] = v / n;
+            st["seasons"] = n;
+            st["hcAge"] = hcAgeN ? hcAge / hcAgeN : -1.0;
+            st["hcProPctLast"] = hcPro;
+            st["firstTimeHcAge"] = counts["hcFirstTime"] > 0 ? counts["hcFirstTimeAge"] / counts["hcFirstTime"] : -1.0;
+            for (const auto& [k, v] : fitFirst) st["fitDrift"][k] = n > 1 ? (fitLast[k] - v) / (n - 1) : 0.0;
+            for (const auto& [k, v] : pay) st["payRatio"][k] = v.first / v.second;
+            st["overBudgetMax"] = over;
+            st["shortSeatsMax"] = shortSeats;
+            st["pool"] = pool / n;
+            for (const char* r : {"Head coach", "Offensive coordinator", "Position coach"}) {
+                const std::string o = std::string("openings:") + r, q = std::string("poolPerOpening:") + r;
+                st["poolPerOpening"][r] = counts[o] > 0 ? counts[q] / std::max(1.0, static_cast<double>(n)) : -1.0;
+            }
+        }
+        out["staff"] = st;
+    }
+    // #16 your career: per-year counts and the proposal's soak checks
+    {
+        Json se = Json::object();
+        std::map<int, std::map<std::string, double>> bySeason;
+        double n = 0, moved = 0, carried = 0;
+        std::set<int> soaked;
+        for (auto it = w.avStats.begin(); it != w.avStats.end(); ++it) {
+            const Json& v = it.value();
+            if (!v.contains("seatCounts")) continue;
+            ++n;
+            soaked.insert(std::atoi(it.key().c_str()));
+            moved += v.value("seatMoved", 0.0);
+            carried += v.value("seatCarried", 0.0);
+        }
+        // the counts themselves straight from the store (a search can finish after the season's snapshot); the
+        // proxy's and the rehires' are keyed by the season of the firing (later seasons add to them)
+        for (const auto& [season, m] : w.seatSoak) {
+            if (!soaked.count(season)) continue;
+            for (const auto& [k, v] : m) {
+                const bool byFiring = k == "proxyFired" || k == "proxyInterviewed" || k == "proxyHired" || k == "proxyFailed" || k == "firedRehired" || k == "proxyHiredCycles";
+                bySeason[season][byFiring ? "byFiring:" + k : k] = v;
+            }
+        }
+        if (n > 0) {
+            std::map<std::string, double> sum;
+            for (const auto& [season, m] : bySeason)
+                for (const auto& [k, v] : m) sum[k] += v;
+            for (const auto& [k, v] : sum)
+                if (k.rfind("byFiring:", 0) != 0) se["perYear"][k] = v / n;
+            se["seasons"] = n;
+            auto get = [&](const char* k) { return sum.count(k) ? sum.at(k) : 0.0; };
+            se["warnedPct"] = get("firings") > 0 ? 100.0 * get("firingsWarned") / get("firings") : 100.0;
+            se["retreadPct"] = get("seatHires") > 0 ? 100.0 * get("retreads") / get("seatHires") : -1.0;
+            se["promotedPct"] = get("seatHires") > 0 ? 100.0 * get("promoted") / get("seatHires") : -1.0;
+            se["tenure"] = get("termsEnded") > 0 ? get("tenureSum") / get("termsEnded") : -1.0;
+            double pc = 0;
+            for (const auto& [season, m] : bySeason) pc = std::max(pc, m.count("pastCombine") ? m.at("pastCombine") : 0.0);
+            se["pastCombineMax"] = pc;
+            // fired GMs rehired within two cycles: firings old enough to have had two cycles
+            int last = -1;
+            for (const auto& [season, m] : bySeason) last = std::max(last, season);
+            double fired = 0, rehired = 0, pf = 0, pi = 0, ph = 0, pfail = 0;
+            for (const auto& [season, m] : bySeason) {
+                auto g = [&](const std::string& k) { return m.count(k) ? m.at(k) : 0.0; };
+                if (season <= last - 2) { fired += g("gmFired"); rehired += g("byFiring:firedRehired"); }
+                if (season <= last - 2) { pf += g("byFiring:proxyFired"); pi += g("byFiring:proxyInterviewed"); ph += g("byFiring:proxyHired"); pfail += g("byFiring:proxyFailed"); }
+            }
+            se["rehiredPct"] = fired > 0 ? 100.0 * rehired / fired : -1.0;
+            se["proxyEpisodes"] = pf;
+            se["proxyInterviewedPct"] = pf > 0 ? 100.0 * pi / pf : -1.0;
+            se["proxyHiredPct"] = pf > 0 ? 100.0 * ph / pf : -1.0;
+            se["carriedPct"] = moved > 0 ? 100.0 * carried / moved : -1.0;
+        }
+        out["seat"] = se;
+    }
+    // #71: every person's quick card builds (and a full page for an even sample of them); every retired player keeps
+    // a page (archived, or the coach he became)
+    {
+        const auto ids = people_ids(w);
+        const std::string me = w.userTeam.empty() ? w.L.teams.front().id : w.userTeam;
+        int cards = 0, pages = 0, sampled = 0;
+        const std::size_t step = std::max<std::size_t>(1, ids.size() / 60);
+        for (std::size_t i = 0; i < ids.size(); ++i) {
+            const OJson c = quick_card(w, ids[i], me);
+            cards += !c.empty() && !c.value("name", std::string()).empty();
+            if (i % step == 0) {
+                ++sampled;
+                const OJson pg = person_page(w, ids[i], me);
+                pages += !pg.empty() && pg.at("tabs").size() >= 4;
+            }
+        }
+        int retired = 0, kept = 0;
+        for (const auto& r : w.retirements) {
+            ++retired;
+            kept += !person_kind(w, r.playerId).empty();
+        }
+        out["people"] = {{"people", static_cast<int>(ids.size())}, {"cardsPct", ids.empty() ? -1.0 : 100.0 * cards / static_cast<double>(ids.size())},
+                         {"pagesPct", sampled ? 100.0 * pages / sampled : -1.0}, {"retiredKeptPct", retired ? 100.0 * kept / retired : -1.0}, {"archived", static_cast<int>(w.retiredPeople.size())}};
+    }
     out["reportDPlayedPct"] = pct("reportDPlayed", "reportD");
     out["reportOutPlayed"] = sum("reportOutPlayed");
     out["reportPoorOffPct"] = pct("reportPoorOff", "reportPoor");

@@ -1,4 +1,7 @@
+#include "footballmgmt/sponsors.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/duties.h"
+#include "footballmgmt/tendencies.h"
 
 #include <algorithm>
 #include <cmath>
@@ -180,6 +183,17 @@ std::string set_duty(World& w, const std::string& team, const std::string& duty,
         if (!seen.insert(id).second) return id + " is listed twice";
     }
     auto& v = w.teams.at(team).duties[duty];
+    if (v != staffIds && (duty == "calls_offence" || duty == "calls_defence") && w.today > 0) { // #13 S2: control
+        for (const auto& id : v)
+            if (std::find(staffIds.begin(), staffIds.end(), id) == staffIds.end())
+                if (Staff* s = find_staff(w, id); s && s->teamId == team) staff_morale_event(w, *s, "playCallingTaken", "Play-calling taken away");
+        for (const auto& id : staffIds)
+            if (std::find(v.begin(), v.end(), id) == v.end())
+                if (Staff* s = find_staff(w, id); s && s->teamId == team && s->role != "Head coach") {
+                    staff_morale_event(w, *s, "playCallingGiven", "Given the play-calling");
+                    staff_raise_trigger(w, *s, "More responsibility"); // S6: a new duty can bring a raise request
+                }
+    }
     if (v != staffIds) {
         v = staffIds;
         std::string names;
@@ -216,7 +230,7 @@ double coach_load(const World& w, const Staff& s)
 {
     const TeamDuties& c = team_duties(w, s.teamId);
     const auto it = c.load.find(&s);
-    return it == c.load.end() ? 0.0 : it->second;
+    return (it == c.load.end() ? 0.0 : it->second) + sponsor_coach_load(w, s); // #49 B7 C4: sponsor appearances
 }
 
 double coach_effectiveness(const World& w, const Staff& s)
@@ -239,7 +253,7 @@ std::string load_word(const World& w, const Staff& s)
 double effective_rating(const World& w, const Staff& s, const std::string& key)
 {
     const Json& S = D(w).at("stretch");
-    return srating(w, s, key) * (S[0].get<double>() + S[1].get<double>() * coach_effectiveness(w, s));
+    return srating(w, s, key) * (S[0].get<double>() + S[1].get<double>() * coach_effectiveness(w, s)) * staff_morale_mult(w, s); // #13 S11: the morale step
 }
 
 double duty_rating(const World& w, const std::string& team, const std::string& duty, bool* covered)
@@ -433,10 +447,24 @@ CoachingRecord coaching_record(const World& w, const std::string& team)
     }
     const double st = duty_rating(w, team, "special_teams");
     r.specialTeams = st < 0 ? 10.0 : st;
+    // #95: the callers' tendencies (looked up by the record's caller ids)
+    auto staff_id = [&](const std::string& id) -> const Staff* {
+        for (const auto& s : w.st.staff)
+            if (s.id == id) return &s;
+        return nullptr;
+    };
+    const Staff* offC = staff_id(r.offCaller.staffId);
+    const Staff* defC = staff_id(r.defCaller.staffId);
+    r.offRunPass = coach_tendency(w, offC, "run_pass");
+    r.offTempo = coach_tendency(w, offC, "tempo");
+    r.defRunPass = coach_tendency(w, defC, "run_pass");
+    r.trickPlays = (coach_tendency(w, offC, "trick_plays") + coach_tendency(w, hc, "trick_plays")) / 2.0;
     if (hc) {
         r.influenceHc = effective_rating(w, *hc, "influence");
         r.hc = caller_of(hc);
         r.hcGameManagement = srating(w, *hc, "game_management");
+        r.hcAggression = coach_tendency(w, hc, "aggression");
+        r.hcPatience = coach_tendency(w, hc, "patience");
         r.hcPlayCalling = srating(w, *hc, "play_calling");
     }
     return r;

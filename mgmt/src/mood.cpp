@@ -1,4 +1,5 @@
 #include "footballmgmt/mood.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/room.h"
 
 #include <algorithm>
@@ -38,6 +39,7 @@ double influence(const World& w, const std::string& team, const Player& p)
     double inf = srating(w, staff_of(w, team, "Head coach"), "influence") - 10.0;
     inf += C.value("positionCoachWeight", 0.5) * (srating(w, staff_of(w, team, "Position coach", offence_group(p.group) ? 0 : 1), "influence") - 10.0);
     inf += trait_add(w, team, "morale") > 0 ? C.value("motivator", 2.0) : 0.0;
+    inf += coach_effect(w, "morale", coach_tendency(w, staff_of(w, team, "Head coach"), "coaching_style")); // #95: a Player's coach
     return inf;
 }
 
@@ -94,6 +96,7 @@ double mood_score(const World& w, const std::string& id)
     if (f == w.files.end()) return 0;
     double s = 0;
     for (const auto& r : f->second.mood) s += reason_now(w, r);
+    if (const Player* p = w.player(id); p && !p->teamId.empty()) s += facility_value(w, p->teamId, "morale"); // #78: the player lounge
     return s;
 }
 

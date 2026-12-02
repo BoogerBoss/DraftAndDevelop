@@ -63,6 +63,10 @@ struct CoachingRecord {
     double influenceHc = 10, influenceOff = 10, influenceDef = 10;
     Caller offCaller, defCaller;                     // whoever calls each side (head coach or coordinator), unstretched
     double hcGameManagement = 10, hcPlayCalling = 10;
+    // #95 coach tendencies (1-20): the head coach's aggression (to the sim now) and the rest for Part S (the sim
+    // accepts them when its fields exist): his patience, the offence's caller's run or pass and tempo, the defence's
+    // caller's run or pass, trick plays (the offence's caller and the head coach, averaged)
+    double hcAggression = 10, hcPatience = 10, offRunPass = 10, offTempo = 10, defRunPass = 10, trickPlays = 10;
     double specialTeams = 10;                        // the special-teams duty's effective rating (queue 1; 10 nobody)
     Caller hc;
 };

@@ -10,6 +10,7 @@
 #include <sstream>
 #include <type_traits>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/fa_engine.h"
@@ -68,7 +69,27 @@ bool has_event(const World& w, int day, const char* id)
 
 // ---- the save's pieces (save and load)
 
-constexpr int kSaveVersion = 1;
+// Versions (09 7c: saves never break; an old save migrates forward, one step at a time):
+//   1  options + journal + check
+//   2  group 10 M1: the league timeline and rules by season. Both are rebuilt by the replay (a rule change is a
+//      journalled command), so a version-1 save steps up unchanged.
+constexpr int kSaveVersion = 2;
+
+// Steps a save up to kSaveVersion; "" or why not (a save from a newer game).
+std::string migrate_save(Json& j)
+{
+    int v = j.value("version", 0);
+    if (v < 1) return "a save without a version";
+    if (v > kSaveVersion) return "a save from a newer version (" + std::to_string(v) + ")";
+    while (v < kSaveVersion) {
+        switch (v) {
+        case 1: break; // -> 2: nothing to change (see above)
+        default: return "no migration from version " + std::to_string(v);
+        }
+        j["version"] = ++v;
+    }
+    return "";
+}
 
 Json condition_json(const PickCondition& c)
 {
@@ -235,6 +256,8 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     w().planHook = [this](World&, int week) { apply_plan(week); };
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && fa_held(id); };
     logCursor_ = w().log.size();
+    timelineCursor_ = w().timeline.size();
+    floorSeason_ = w().year.season;
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
     stop_ = {StopKind::Start, w().today, false, day_name(w().today) + ": your league begins (" + w().L.team(team_).fullName + ")"};
@@ -461,6 +484,16 @@ void GameSession::after_day()
                                                         "elevate", "activate", "position_change", "fifth_year_option", "offer_sheet", "offer_sheet_matched",
                                                         "offer_sheet_not_matched", "verbal_agreement", "udfa", "cut", "draft"};
         auto starts = [&](const char* p) { return t.kind.rfind(p, 0) == 0; };
+        // #83: the commissioner's rulings on your players are to-dos
+        if (t.teamId == team_ && t.kind == "league_ruling") {
+            const Player* p = W.player(t.playerId);
+            TodoItem td;
+            td.kind = "league_ruling";
+            td.playerId = t.playerId;
+            td.text = "League ruling: " + (p ? p->position + " " + p->name() : t.playerId) + ", " + t.detail;
+            td.recommendation = "rulings are final (no appeals): plan the depth chart around any suspension";
+            add_todo(td);
+        }
         if (t.teamId != team_ || !(decisions.count(t.kind) || starts("reserve_") || starts("sign") || starts("release") || starts("draft"))) continue;
         std::string line = t.line;
         if (line.empty()) {
@@ -468,6 +501,52 @@ void GameSession::after_day()
             line = t.kind + (p ? " " + p->position + " " + p->name() : "") + (t.detail.empty() ? "" : " (" + t.detail + ")");
         }
         staffLog_.push_back({t.day, line});
+    }
+    // #17: the league's cap and TV news (FYI); in December, your staff's read of next season's cap
+    for (; timelineCursor_ < W.timeline.size(); ++timelineCursor_) {
+        const LeagueEvent& e = W.timeline[timelineCursor_];
+        static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
+                                                  "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
+                                                  "international_refused"};
+        if (!fyi.count(e.kind)) continue;
+        // #18: international games only when your club plays one
+        if ((e.kind == "international_game") && e.data.value("home", "") != team_ && e.data.value("away", "") != team_) continue;
+        if (e.kind == "international_refused" && e.data.value("team", "") != team_) continue;
+        TodoItem t;
+        t.kind = "league";
+        t.text = e.text;
+        if (e.kind == "committee_proposals") {
+            t.kind = "committee_ballot";
+            t.text = "Committee proposals published (" + std::to_string(e.data.value("proposals", Json::array()).size()) + "): vote at the annual meeting. " + e.text;
+            t.recommendation = "a Yes / No on each (committee_cast); if you don't vote, your staff vote for the club; 3/4 of the clubs pass a change, in force the season after";
+        } else if (e.kind == "committee_vote") {
+            t.kind = "committee_result";
+            t.recommendation = "overriding a result (committee_override) switches the save to Commissioner mode for good";
+        } else if (e.kind == "international_game")
+            t.recommendation = "a home game abroad: no home edge, the league's fee covers the gate, international fans grow; refusing needs a reason (once in 4 seasons)";
+        if (e.kind == "cap_projection" && W.capEco.ready) {
+            const CapRange r = staff_cap_range(W, team_, e.data.value("forSeason", W.year.season + 1));
+            char buf[96];
+            std::snprintf(buf, sizeof buf, " (your staff: $%.1fM-$%.1fM)", static_cast<double>(r.lo) / 1e6, static_cast<double>(r.hi) / 1e6);
+            if (r.lo != r.hi) t.text += buf;
+        }
+        add_todo(t);
+    }
+    // #17: the cash floor - a to-do at each new league year in a block's last two seasons when behind its pace
+    if (W.capEco.ready && floorSeason_ != W.year.season && W.teams.count(team_)) {
+        floorSeason_ = W.year.season;
+        const FloorTracker f = floor_tracker(W, team_);
+        if (f.last - W.year.season <= 1 && f.word != "On track") {
+            char buf[256];
+            std::snprintf(buf, sizeof buf, "Cash floor %d-%d: %s. $%.1fM paid and $%.1fM due this season of the $%.1fM floor; $%.1fM a season still needed after this one",
+                          f.first, f.last, f.word.c_str(), static_cast<double>(f.cashSoFar) / 1e6, static_cast<double>(f.dueThisSeason) / 1e6,
+                          static_cast<double>(f.floor) / 1e6, static_cast<double>(f.yearlyNeed) / 1e6);
+            TodoItem t;
+            t.kind = "cap_floor";
+            t.text = buf;
+            t.recommendation = "spend inside the block: front-load deals or pay bonuses (a missed floor is paid by the owner and costs your standing with him)";
+            add_todo(t);
+        }
     }
     // New injuries on your roster (FYI)
     std::set<std::string> now;
@@ -1200,8 +1279,8 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
         error = "not a football save";
         return nullptr;
     }
-    if (j.value("version", 0) != kSaveVersion) {
-        error = "a save from another version (" + std::to_string(j.value("version", 0)) + ")";
+    if (const std::string why = migrate_save(j); !why.empty()) {
+        error = why;
         return nullptr;
     }
     std::unique_ptr<GameSession> s;

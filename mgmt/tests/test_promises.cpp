@@ -39,7 +39,7 @@ PromiseSpec start() { PromiseSpec s; s.commitment = "start"; return s; }
 
 } // namespace
 
-TEST_CASE("#7 R4/R9 a start promise is judged over the window: close enough is kept, a bigger shortfall a partial break, far short the full break")
+TEST_CASE("#7 R4/R9 a start promise is judged over the window: close enough is kept, a bigger shortfall a partial break, far short the full break [slow]")
 {
     for (const auto& [started, want] : std::vector<std::pair<int, std::string>>{{15, "kept"}, {11, "broken"}, {2, "broken"}}) {
         Lab L;
@@ -66,7 +66,7 @@ TEST_CASE("#7 injuries never decide a promise: no games available makes it void"
     CHECK(L.w.teams.at(L.team).reputation.credibility == cred);
 }
 
-TEST_CASE("#7 conditions: missing his own target costs nothing; breaking it after he met it costs 1.5x")
+TEST_CASE("#7 conditions: missing his own target costs nothing; breaking it after he met it costs 1.5x [slow]")
 {
     // missed
     {
@@ -149,7 +149,7 @@ TEST_CASE("#7 the staff start a promised player; trading him breaks a no-trade p
     CHECK(L.w.teams.at(L.team).reputation.credibility == cred - 12);
 }
 
-TEST_CASE("#7 a season: placeholder grades are stored, open promises show progress words")
+TEST_CASE("#7 a season: placeholder grades are stored, open promises show progress words [slow]")
 {
     Lab L;
     PromiseSpec s = start();

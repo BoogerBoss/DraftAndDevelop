@@ -1,3 +1,4 @@
+#include "footballmgmt/analytics.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/tendencies.h"
@@ -74,11 +75,17 @@ Projection build(const World& w, const std::string& team, const Player& p)
     // against what his rating predicts) rather than the scouts' eye; analytics GMs also read steeper age curves
     const Json& A = w.valuationData.at("value").at("analytics");
     const double an = w.teams.count(team) ? (w.teams.at(team).philosophy.get("analytics") - 10) / 10.0 : 0.0;
-    if (const auto fl = w.files.find(p.id); fl != w.files.end())
-        if (const SeasonLine* l = fl->second.line_of(w.year.season - 1); l && l->gamesActive >= A.value("minGames", 4) && l->snaps > 1) {
-            const double signal = std::clamp(l->production / l->snaps - (p.overall - 50) / 25.0, -1.0, 1.0);
-            r += std::clamp(A.value("productionBase", 0.5) + A.value("productionPerScale", 0.5) * an, 0.0, 1.0) * A.value("productionPoints", 3.0) * signal;
-        }
+    // #14 B9: with the sim's numbers (an analytics season), the signal blends box-score production (scale 1) with
+    // Skill metrics and WAR (scale 20) by the GM's analytics scale; without them, the placeholder production line
+    double signal = 0;
+    bool have = analytics_value_signal(w, team, p, signal);
+    if (!have)
+        if (const auto fl = w.files.find(p.id); fl != w.files.end())
+            if (const SeasonLine* l = fl->second.line_of(w.year.season - 1); l && l->gamesActive >= A.value("minGames", 4) && l->snaps > 1) {
+                signal = std::clamp(l->production / l->snaps - (p.overall - 50) / 25.0, -1.0, 1.0);
+                have = true;
+            }
+    if (have) r += std::clamp(A.value("productionBase", 0.5) + A.value("productionPerScale", 0.5) * an, 0.0, 1.0) * A.value("productionPoints", 3.0) * signal;
     const double steeper = 1.0 + A.value("agePerScale", 0.3) * an;
     const double pot = std::max(b.potential + fit, r);
     const int first = horizon_first_season(w);

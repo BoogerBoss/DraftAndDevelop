@@ -50,7 +50,7 @@ int first_game_day(const GameSession& s)
 
 } // namespace
 
-TEST_CASE("save and load: a league comes back exactly as it was saved")
+TEST_CASE("save and load: a league comes back exactly as it was saved [slow]")
 {
     GameSession s(opts(8101));
     const std::string me = s.w().L.teams[1].id;
@@ -110,7 +110,7 @@ TEST_CASE("save and load: a league comes back exactly as it was saved")
     std::remove(path.c_str());
 }
 
-TEST_CASE("save and load: a game you played comes back with its score, not the sim's")
+TEST_CASE("save and load: a game you played comes back with its score, not the sim's [slow]")
 {
     GameSession s(opts(8102));
     const std::string me = s.team();
@@ -185,7 +185,7 @@ TEST_CASE("save and load: a save that doesn't match this game is refused, and sa
     std::remove(path.c_str());
 }
 
-TEST_CASE("game plan: yours goes over the staff's, the sim's defence reads it, and a save keeps it")
+TEST_CASE("game plan: yours goes over the staff's, the sim's defence reads it, and a save keeps it [slow]")
 {
     GameSession s(opts(8104));
     const std::string me = s.team();
@@ -314,7 +314,7 @@ TEST_CASE("draft room: one pick at a time, yours when you're on the clock, and a
     CHECK(round1 == static_cast<int>(s.w().L.teams.size())); // every first-round pick made (comp picks start in round 3)
 }
 
-TEST_CASE("expiring contracts: a hard stop, your decisions, the staff's word for the rest, and a save keeps them")
+TEST_CASE("expiring contracts: a hard stop, your decisions, the staff's word for the rest, and a save keeps them [slow]")
 {
     GameSession s(opts(8106));
     const int stopDay = expiring_stop_day(s.w());
@@ -351,7 +351,7 @@ TEST_CASE("expiring contracts: a hard stop, your decisions, the staff's word for
     std::remove(path.c_str());
 }
 
-TEST_CASE("negotiation: his ask, a check that changes nothing, an offer he signs, and a save keeps the deal")
+TEST_CASE("negotiation: his ask, a check that changes nothing, an offer he signs, and a save keeps the deal [slow]")
 {
     GameSession s(opts(8107));
     const std::string me = s.team();
@@ -393,7 +393,7 @@ TEST_CASE("negotiation: his ask, a check that changes nothing, an offer he signs
     std::remove(path.c_str());
 }
 
-TEST_CASE("free-agent bidding: a stop the day after opening day, your offer against the AI's, and a save keeps it")
+TEST_CASE("free-agent bidding: a stop the day after opening day, your offer against the AI's, and a save keeps it [slow]")
 {
     // the team with the most cap room booked for next season (most teams open free agency with little room)
     SessionOptions so = opts(8108);
@@ -472,7 +472,7 @@ TEST_CASE("free-agent bidding: a stop the day after opening day, your offer agai
     std::remove(path.c_str());
 }
 
-TEST_CASE("free agency's opening: real cap room, and the best free agents draw bids from several teams")
+TEST_CASE("free agency's opening: real cap room, and the best free agents draw bids from several teams [slow]")
 {
     // After the rookie-scale fix (rookie deals at the pick's 32-team price) the 8-team league opens free agency with room
     GameSession s(opts(2027));

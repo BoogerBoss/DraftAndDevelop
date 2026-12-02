@@ -35,7 +35,7 @@ TEST_CASE("player model: the full lists from the design load")
     CHECK(d.ratings.size() == 79); // 77 + route squeeze + hand fighting (2026-11-16)
     CHECK(d.derived.size() == 3);
     CHECK(d.hidden.size() == 10); // #27: potential left the hidden traits
-    CHECK(d.tendencies.size() == 15);
+    CHECK(d.tendencies.size() == 19); // #74 15, + #95 the four coach-only (appended last)
     CHECK(d.traits.size() == 9);
     CHECK(d.groups.size() == 12);
     CHECK(d.groupOrder.front() == "QB");

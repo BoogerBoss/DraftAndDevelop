@@ -1,4 +1,6 @@
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/cap_economy.h"
+#include "footballmgmt/budget.h"
 #include "footballmgmt/contract_grades.h"
 
 #include <algorithm>
@@ -80,13 +82,7 @@ Money league_cap(const World& w, int season)
 {
     auto it = w.capBySeason.find(season);
     if (it != w.capBySeason.end()) return it->second;
-    const auto& lc = w.rules.leagueAndCap;
-    if (!w.capBySeason.empty() && w.capBySeason.begin()->first < season) { // MG32: project from the last cap set (league revenue, U8)
-        auto last = w.capBySeason.lower_bound(season);
-        --last;
-        return round_to(static_cast<double>(last->second) * std::pow(1.0 + lc.capGrowthPercent / 100.0, season - last->first), 100000);
-    }
-    return round_to(static_cast<double>(lc.capAmount) * std::pow(1.0 + lc.capGrowthPercent / 100.0, season - w.figures.baseSeason), 100000);
+    return cap_projection(w, season); // #17: not announced yet - the public projection (the December range's midpoint)
 }
 
 Money minimum_salary(const World& w, int credited, int season)
@@ -219,7 +215,7 @@ std::pair<int, int> cap_floor_block(const World& w, int season)
 Money next_cap_budget(const World& w, const std::string& team)
 {
     const int s = cap_season(w);
-    Money b = league_cap(w, s + 1);
+    Money b = planning_cap(w, team, s + 1); // #17: next season's cap as the club's staff read it (exact after cap day)
     if (w.rules.leagueAndCap.capRollover && full_model(w)) b += std::max<Money>(0, cap_room(w, team, s));
     return b;
 }
@@ -275,6 +271,8 @@ ContractTerms market_terms(const World& w, const Player& p, Money apy)
     t.fullGuaranteedYears = star ? m.fullGuarStar : starter ? m.fullGuarStarter : m.fullGuarDepth;
     t.injuryGuaranteedYears = star ? m.injGuarStar : starter ? m.injGuarStarter : m.injGuarDepth;
     t.raisePerYear = m.raisePerYear;
+    // #17: raises follow the projected cap growth over the deal's years, so its share of the cap stays steady
+    if (w.capEco.ready && t.years > 1) t.raisePerYear = std::clamp(planned_cap_growth(w, "", cap_season(w), t.years + 1), 0.0, 0.15);
     // #45 A11 (soak: guaranteed share by position value): the market guarantees less at lower-value positions
     if (w.structureData.contains("guaranteeByValue")) {
         const Json& G = w.structureData.at("guaranteeByValue");
@@ -378,7 +376,10 @@ Contract rookie_contract(const World& w, const Player& p, const std::string& tea
         y.season = season + i;
         y.base = std::max(minimum_salary(w, i, y.season), round_to(static_cast<double>(b1) * (1.0 + w.figures.rookieRaiseCap * i), 1000));
         y.base = std::min<Money>(y.base, b1 + static_cast<Money>(w.figures.rookieRaiseCap * static_cast<double>(b1) * i));
+        const Money capped = y.base;
         y.base = std::max(y.base, minimum_salary(w, i, y.season));
+        // the minimum, not the raise, set this year: legal at signing, even if the projected minimum moves later
+        y.atMinimum = y.base > capped;
         // first-rounders fully guaranteed; second-rounders the first two years
         if (round == 1 || (round == 2 && i < 2)) { y.guaranteed = y.base; y.guarantee = Guarantee::Full; }
         c.years.push_back(y);
@@ -483,7 +484,7 @@ std::vector<std::string> check_contract_shape(const World& w, const Contract& c)
         for (std::size_t i = 0; i < c.years.size(); ++i)
             if (!c.years[i].option && !c.years[i].isVoid && c.years[i].base > minimum_salary(w, static_cast<int>(i), c.years[i].season)) allMin = false;
         for (std::size_t i = 1; i < c.years.size(); ++i) {
-            if (c.years[i].option || c.years[i].isVoid || c.years[i].season > c.first_season() + 3) continue;
+            if (c.years[i].option || c.years[i].isVoid || c.years[i].atMinimum || c.years[i].season > c.first_season() + 3) continue;
             if (!allMin && c.ppeLevel == 0 && c.years[i].base - c.years[i - 1].base > static_cast<Money>(w.figures.rookieRaiseCap * static_cast<double>(b1)) + 1000)
                 out.push_back(who + "rookie raise above 25 % of year one in " + std::to_string(c.years[i].season));
         }
@@ -497,6 +498,8 @@ std::string attach_contract(World& w, Contract c)
     const auto bad = check_contract_shape(w, c);
     if (!bad.empty()) return bad.front();
     if (!fits_under_cap(w, c.teamId, c)) return c.teamId + " is over the cap with this contract";
+    // #49: the club must also have the cash this league year (the Players area; the owner's comfort line)
+    if (const std::string cash = budget_check_contract(w, c); !cash.empty()) return cash;
     c.id = "C" + std::to_string(w.nextContractId++);
     if (c.signedDay == 0) c.signedDay = w.today;
     // #45 A9: signed in season, the first year's base counts (and is paid) only for the weeks left
@@ -611,6 +614,9 @@ std::string restructure(World& w, const std::string& team, const std::string& id
     auto it = w.contracts.find(id);
     if (it == w.contracts.end() || it->second.teamId != team) return id + " has no contract with " + team;
     Contract& c = it->second;
+    // a tag is a one-year tender: no bonus, no void years (extend him instead). Without this a tagged star's money
+    // could be pushed into later years and land as dead money if he retired (the 2045 CLE soak case).
+    if (c.kind == "franchise" || c.kind == "transition") return "a tag is a one-year tender: it can't be restructured";
     const int s = cap_season(w);
     ContractYear* y = c.year(s);
     if (!y || y->isVoid) return "no salary this season";
@@ -731,6 +737,12 @@ std::string extend_contract(World& w, const std::string& team, const std::string
         c = before;
         return team + " has no cap room for that extension this season";
     }
+    // #49: the extension's bonus is cash now (the Players area)
+    if (bonus > 0)
+        if (const std::string cash = budget_check_cash(w, team, static_cast<double>(bonus) / 1e6, c.playerId); !cash.empty()) {
+            c = before;
+            return cash;
+        }
     if (bonus > 0) add_cash(w, team, bonus);
     ++c.renegotiations;
     c.lastRaiseDay = w.today;
@@ -811,6 +823,7 @@ std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const 
     DealKind rs{"restructure", true, "base salary into a signing bonus for cap room now (spread over the years left, up to 5)"};
     const ContractYear* y = c.year(cap_season(w));
     if (!full_model(w)) rs = {"restructure", false, "restructures need the full cap model"};
+    else if (tagged) rs = {"restructure", false, "a tag is a one-year tender: it can't be restructured"};
     else if (!y || y->isVoid) rs = {"restructure", false, "no salary this season"};
     else if (late) rs = {"restructure", false, "too late in the season to restructure"};
     else if (y->base <= minimum_salary(w, credited_of(w, id), cap_season(w))) rs = {"restructure", false, "his base is already the minimum"};
@@ -1204,51 +1217,9 @@ void contracts_new_league_year(World& w)
             w.log_tx(c.teamId, "escalator", id, "proven performance escalator level " + std::to_string(lvl) + ": $" + std::to_string(amt / 1000) + "K");
         }
     }
-    // cash floor: settled at the start of a new block for the block that just ended (per team 90 %, then the
-    // league as a whole 95 %; blocks repeat every capFloorBlockLength years after the last listed start)
-    const auto& lc = w.rules.leagueAndCap;
-    if (!lc.capFloorBlockYears.empty() && s > lc.capFloorBlockYears.front() && cap_floor_block(w, s).first == s) {
-        const int from = cap_floor_block(w, s - 1).first;
-        Money leagueCash = 0, leagueCaps = 0;
-        std::map<std::string, Money> teamCash, teamCaps;
-        for (auto& [team, t] : w.teams) {
-            Money cash = 0, caps = 0;
-            for (int y = std::max(from, w.figures.baseSeason); y < s; ++y) {
-                cash += t.cap.cash[y];
-                caps += league_cap(w, y);
-            }
-            const Money floor = static_cast<Money>(static_cast<double>(caps) * lc.capFloorPercent / 100.0);
-            if (cash < floor && caps > 0) {
-                t.cap.cash[s] += floor - cash;
-                w.log_tx(team, "cash_floor", "", "paid its players the $" + std::to_string((floor - cash) / 1000) + "K shortfall under the cash floor");
-                cash = floor; // the shortfall payment counts toward the league's total
-            }
-            teamCash[team] = cash;
-            teamCaps[team] = caps;
-            leagueCash += cash;
-            leagueCaps += caps;
-        }
-        // the league floor: a league-wide shortfall is paid to the players, split among the teams in proportion to
-        // how far each sat below the league line (inference F69: the CBA leaves the split to the league and the union)
-        const Money leagueFloor = static_cast<Money>(static_cast<double>(leagueCaps) * lc.leagueCashFloorPercent / 100.0);
-        if (leagueCash < leagueFloor && leagueCaps > 0) {
-            const Money short_ = leagueFloor - leagueCash;
-            std::map<std::string, Money> under;
-            Money underSum = 0;
-            for (const auto& [team, caps] : teamCaps) {
-                const Money line = static_cast<Money>(static_cast<double>(caps) * lc.leagueCashFloorPercent / 100.0);
-                under[team] = std::max<Money>(0, line - teamCash[team]);
-                underSum += under[team];
-            }
-            for (auto& [team, t] : w.teams) {
-                const Money pay = underSum > 0 ? static_cast<Money>(static_cast<double>(short_) * static_cast<double>(under[team]) / static_cast<double>(underSum))
-                                               : short_ / static_cast<Money>(w.teams.size());
-                if (pay <= 0) continue;
-                t.cap.cash[s] += pay;
-                w.log_tx(team, "league_cash_floor", "", "paid its share ($" + std::to_string(pay / 1000) + "K) of the league's shortfall under the league cash floor");
-            }
-        }
-    }
+    // cash floor (#17): settled at the start of a new block for the block that just ended; a short team's owner pays
+    // the shortfall to the players (outside the budget). No league-wide line (Rob 2026-11-27).
+    cap_floor_settle(w, s);
 }
 
 // ------------------------------------------------------------------ legality

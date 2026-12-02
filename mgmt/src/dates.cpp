@@ -121,6 +121,10 @@ LeagueYearDates resolve_year(const YearData& yd, int season, int preseasonGames,
     int d = day_number(season, 9, 1);
     while (weekday(d) != 1) ++d;
     L.opener = d + 6;
+    // #18: a longer season (more games, a second bye) starts earlier so its playoffs come before the season's end
+    for (const auto& e : yd.events)
+        if (e.id == "season_end" && e.anchor == "nextLeagueYear")
+            while (regularWeeks > 0 && L.opener + 7 * regularWeeks >= L.nextStart + e.offset) L.opener -= 7;
     for (const auto& e : yd.events) {
         int day = 0;
         if (e.anchor == "leagueYear") day = L.start + e.offset;

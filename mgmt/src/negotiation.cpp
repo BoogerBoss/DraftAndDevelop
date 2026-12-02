@@ -1,4 +1,6 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/seat.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -13,6 +15,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
@@ -72,9 +75,9 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
     // #45 A8: five levels (none +1, low +0.5, medium 0, high -0.5, very high -1)
     if (key == "taxes") return c.tax == "none" ? 1.0 : c.tax == "low" ? 0.5 : c.tax == "high" ? -0.5 : c.tax == "very_high" ? -1.0 : 0.0;
     if (key == "scheme_fit") return std::clamp((scheme_fit(w, team, p) - p.overall) / 4.0, -1.0, 1.0); // MG27: MG24 schemes
-    if (key == "coaching_style") { // MG27: MG26 coach traits (1 = player's coach, -1 = disciplinarian)
-        const double soft = trait_add(w, team, "morale") > 0 ? 1.0 : 0.0, hard = trait_add(w, team, "discipline") > 0 ? 1.0 : 0.0;
-        return std::clamp(dir * (soft - hard), -1.0, 1.0);
+    if (key == "coaching_style") { // #95 T5: against the head coach's coaching style (dir 1 = wants a Player's coach)
+        const int style = coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style");
+        return std::clamp(dir * (10.0 - style) / 9.0, -1.0, 1.0);
     }
     if (key == "friends") { // #5 A6: friends on that roster (a Hostile teammate there counts against)
         double v = std::min(1.0, friends_on_team(w, p.id, team) / 2.0);
@@ -228,6 +231,22 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
     const int lenImp = pref_importance(*p, "contract_length", &dir);
     a.years = t.years;
     if (lenImp >= 12) a.years = dir > 0 ? t.years + neg(w).at("lengthPreferenceYears").get<int>() : std::min(2, t.years);
+    // #17: before a known TV jump a money-minded player wants a shorter deal (back on the market after it); before a
+    // flat year a security-minded one wants a longer one
+    if (w.capEco.ready) {
+        const Json& P = w.businessData.at("capEconomy").at("planning");
+        const int amb = trait(w, *p, "financial_ambition");
+        const auto dec = w.capEco.seasons.find(s + 1);
+        const bool flatAhead = dec != w.capEco.seasons.end() && !dec->second.announced && dec->second.lo > 0 &&
+                               (static_cast<double>(dec->second.lo + dec->second.hi) / 2.0) / static_cast<double>(std::max<Money>(1, league_cap(w, s))) - 1.0 < P.value("flatBelow", 0.025);
+        if ((tv_jump_in(w, s + 1) || tv_jump_in(w, s + 2)) && amb >= P.value("ambitionFrom", 12) && a.years > 1) {
+            a.years = std::max(1, a.years - P.value("lengthShorterBeforeJump", 1));
+            a.reasons.push_back({"tv_jump_ahead", 0.0});
+        } else if (flatAhead && amb <= P.value("securityTo", 9)) {
+            a.years += P.value("lengthLongerBeforeFlat", 1);
+            a.reasons.push_back({"flat_year_ahead", 0.0});
+        }
+    }
     // #45 A3: a young player who believes he's much better than today: ego asks for a short "prove it" deal (the higher
     // price is already in his ask)
     {
@@ -376,6 +395,7 @@ void rep_event(World& w, const std::string& team, const std::string& pattern, do
 {
     if (!w.teams.count(team)) return;
     w.teams[team].reputation.bySeason[w.year.season][pattern] += amount;
+    seat_rep_event(w, team, pattern, amount); // #16: your personal patterns follow you to a new club
 }
 
 void update_reputation_tags(World& w)
@@ -619,7 +639,9 @@ void ai_core_extensions(World& w)
             double cm = 10;
             for (const auto& st : w.st.staff)
                 if (st.teamId == t.id && st.role == "General manager") cm = st.ratings[static_cast<std::size_t>(w.sd.rating("cap_management"))];
-            const double chance = E.value("chance", 0.7) * (1.0 - E.value("ruthlessPerPoint", 0.04) * (ph.get("ruthless") - 10)) * (1.0 + E.value("capPlanningPerPoint", 0.02) * (cm - 10));
+            double chance = E.value("chance", 0.7) * (1.0 - E.value("ruthlessPerPoint", 0.04) * (ph.get("ruthless") - 10)) * (1.0 + E.value("capPlanningPerPoint", 0.02) * (cm - 10));
+            // #17: a big year or a TV jump ahead: extend the core before the cap (and his share-of-cap ask) rises
+            if (cap_outlook(w, t.id, s + 1) == "big" || tv_jump_in(w, s + 2)) chance = std::min(1.0, chance * w.businessData.at("capEconomy").at("planning").value("bigCoreChance", 1.5));
             std::vector<std::string> ids;
             for (const auto& [id, c] : w.contracts)
                 if (c.teamId == t.id && c.kind == "rookie") ids.push_back(id);
@@ -631,8 +653,11 @@ void ai_core_extensions(World& w)
                 if (!r.chance(chance)) continue;
                 const Ask a = player_ask(w, id, t.id);
                 if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
-                if (ai_extend(w, t.id, id, a.years, a.apy))
+                if (ai_extend(w, t.id, id, a.years, a.apy)) {
                     w.log_tx(t.id, "core_extension", id, "extended early (season " + std::to_string(s - w.contracts.at(id).signedSeason + 1) + " of his rookie deal)");
+                    if (tv_jump_in(w, s + 1)) seat_count(w, "cap:coreExtBefore"); // the soak: extensions before / after a TV jump
+                    else if (tv_jump_in(w, s - 1) || (w.capEco.seasons.count(s - 1) && !w.capEco.seasons.at(s - 1).tvCategory.empty())) seat_count(w, "cap:coreExtAfter");
+                }
             }
         }
     }

@@ -1,6 +1,6 @@
 {
-  // Coach special traits (Topic 4 T1, MG26): every coach (head coach, coordinators, position coaches, S&C)
-  // has 1-2. `roles` = who can have it (empty = any coach); `weight` = how often. Effects (all data):
+  // Coach special traits (Topic 4 T1, MG26): a coach (head coach, coordinators, position coaches, S&C)
+  // has 0-2 (traitChance, secondTraitChance). `roles` = who can have it (empty = any coach); `weight` = how often. Effects (all data):
   //   devCoaching   + to development's coaching input for the players he coaches (filter: group / maxAge)
   //   proficiency   x retraining / proficiency gains
   //   fatigue       x practice fatigue
@@ -14,15 +14,14 @@
     { "id": "technician",   "label": "Technician",    "roles": [], "weight": 1.0, "devCoaching": 0.06 },
     { "id": "teacher",      "label": "Teacher",       "roles": [], "weight": 1.0, "devCoaching": 0.1, "maxAge": 24 },
     { "id": "motivator",    "label": "Motivator",     "roles": [], "weight": 1.0, "morale": 2 },
-    { "id": "taskmaster",   "label": "Taskmaster",    "roles": [], "weight": 0.8, "devCoaching": 0.06, "fatigue": 1.12, "discipline": 2, "friction": 2 },
-    { "id": "players_coach","label": "Player's coach","roles": [], "weight": 0.9, "morale": 2, "discipline": -2, "fatigue": 0.92 },
     { "id": "scheme_guru",  "label": "Scheme guru",   "roles": ["Head coach", "Offensive coordinator", "Defensive coordinator"], "weight": 0.7, "proficiency": 1.3 },
     { "id": "evaluator",    "label": "Evaluator",     "roles": [], "weight": 0.8, "bandShrink": 1.5 },
-    { "id": "aggressive",   "label": "Aggressive",    "roles": ["Head coach", "Offensive coordinator", "Defensive coordinator"], "weight": 0.7, "blitz": 0.05, "pass": 0.03 },
-    { "id": "conservative", "label": "Conservative",  "roles": ["Head coach", "Offensive coordinator", "Defensive coordinator"], "weight": 0.7, "blitz": -0.05, "pass": -0.03 },
     { "id": "innovator",    "label": "Innovator",     "roles": ["Head coach", "Offensive coordinator", "Defensive coordinator"], "weight": 0.5, "readTaken": 0.6 },
     { "id": "recruiter",    "label": "Recruiter",     "roles": ["Head coach", "Position coach"], "weight": 0.6, "faPull": 0.05 }
   ],
   "coachRoles": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "Position coach", "Strength and conditioning coach"],
+  // #95: Taskmaster, Player's coach, Aggressive and Conservative became the coaching style and aggression tendencies.
+  // traitChance keeps each remaining trait as common as it was with twelve (a coach may now have none)
+  "traitChance": 0.67,
   "secondTraitChance": 0.4
 }

@@ -23,6 +23,7 @@ TEST_CASE("the coaching adapter: 1-20 staff ratings x 5 into the sim's coaching,
     r.influenceDef = 3;
     r.hcGameManagement = 17;
     r.hcPlayCalling = 13;
+    r.hcAggression = 17; // #95: his Aggression tendency, x 5 as the ratings
     r.hc.consistency = 16;
     r.offCaller.playCalling = 12;
     r.defCaller.playCalling = 19;
@@ -45,6 +46,7 @@ TEST_CASE("the coaching adapter: 1-20 staff ratings x 5 into the sim's coaching,
     CHECK(t.coaching.st_coach == 50); // the record's default special-teams rating (10) x 5
     CHECK(t.hc.game_management == 85);
     CHECK(t.hc.play_calling == 65);
+    CHECK(t.hc.aggression == 85);
     CHECK(t.hc.consistency == 16);
     CHECK(t.oc.play_calling == 60);
     CHECK(t.dc.play_calling == 95);

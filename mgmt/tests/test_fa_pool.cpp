@@ -134,7 +134,7 @@ TEST_CASE("#81 AI teams sign from the emergency list first")
     if (w.shortSigned > 0) CHECK(w.shortFromList > 0);
 }
 
-TEST_CASE("#81 futures: by value and need from the practice squad and the pool, up to the limit; your to-do")
+TEST_CASE("#81 futures: by value and need from the practice squad and the pool, up to the limit; your to-do [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

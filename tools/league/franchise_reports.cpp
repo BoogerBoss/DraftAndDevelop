@@ -400,12 +400,12 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
         }
     }
     // MG24M: trades by kind, free-agent prices, stars and veterans
-    md << "\n## Trades by kind and holdouts (MG24M)\n\n| Season | Player trades | Deadline deals | Cap dumps | Pick trades | Holdouts | Hold-ins | Early core extensions | Room extensions | Cash-floor payments (team, league share) |\n|---|---|---|---|---|---|---|---|---|---|\n";
+    md << "\n## Trades by kind and holdouts (MG24M)\n\n| Season | Player trades | Deadline deals | Cap dumps | Pick trades | Holdouts | Hold-ins | Early core extensions | Room extensions | Cash-floor misses (the owner pays, #17) |\n|---|---|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : w.seasonSnapshots) {
         const auto& ch = s.at("churn");
         md << "| " << s.at("season").get<int>() << " | " << ch.value("playerTrades", 0) << " | " << ch.value("deadlineDeals", 0) << " | " << ch.value("capDumps", 0) << " | "
            << ch.value("pickTrades", 0) << " | " << ch.value("holdout", 0) << " | " << ch.value("hold_in", 0) << " | " << ch.value("core_extension", 0) << " | "
-           << ch.value("room_extension", 0) << " | " << ch.value("cash_floor", 0) << ", " << ch.value("league_cash_floor", 0) << " |\n";
+           << ch.value("room_extension", 0) << " | " << ch.value("cash_floor", 0) << " |\n";
     }
     {
         const Json M = market_report(w);

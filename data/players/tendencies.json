@@ -31,7 +31,84 @@
     "over_the_middle": { "competitiveness": 2.0, "height": 1.0, "weight": 1.0 },
     "patience":        { "professionalism": 1.0, "resilience": 1.0, "bg:zone": 2.0, "bg:gap": -2.0 },
     "bounce":          { "speed": 2.5, "ego": 0.5, "bg:gap": -1.5 },
-    "goes_for_sack":   { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5 }
+    "goes_for_sack":   { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5 },
+    // #95 T7: the coach-only four, asleep in a player (seeded the same way; nothing reads them while he plays)
+    "run_pass":        { "bg:air_raid": 2.0, "bg:spread": 1.0, "bg:gap": -2.0, "bg:zone": -1.0, "ego": 0.3 },
+    "tempo":           { "bg:spread": 2.0, "bg:air_raid": 1.0, "competitiveness": 1.0, "professionalism": -0.5 },
+    "trick_plays":     { "ego": 1.5, "competitiveness": 1.0, "professionalism": -1.5 },
+    "coaching_style":  { "professionalism": 1.0, "work_ethic": 1.0, "competitiveness": 0.5, "loyalty": -1.0, "ego": 0.5 }
+  },
+
+  // #95 coach tendencies (proposals/95-coaching-style.md). Coaches carry every tendency on the one list; the six a
+  // coach's job reads: aggression and patience (the players' own) and the coach-only four. Every number a placeholder.
+  "coaches": {
+    "read": ["aggression", "patience", "run_pass", "tempo", "trick_plays", "coaching_style"],
+    // T2 seeding: base + lean (capped at leanMax) + N(0, rollSd, or rollSdBy[key]), 1-20. base 10.5 centres the ends
+    // (5 or less, 16 or more: five values each) so about as many coaches sit at each. A source is a personality trait ((t - 10.5) / 4.5),
+    // "scheme:<family>" (1 when it is his best-known scheme), "side:offence" / "side:defence" (his side of the ball:
+    // a head coach's side, a coordinator's role), or "tendency:<key>" (another of his tendencies - 10, / 4.5, seeded
+    // first in list order). Tendencies with no entry here seed from the players' sources (personality parts only).
+    "leanMax": 5.0,
+    "base": 10.5,
+    // coaches' personalities aren't centred (they run competitive and professional), so two tendencies are re-centred
+    "baseBy": { "patience": 1.0, "coaching_style": -1.0 },
+    "rollSd": 4.6,
+    "rollSdBy": { "run_pass": 5.2, "tempo": 5.0 },
+    "sources": {
+      "aggression":     { "competitiveness": 1.5, "ego": 1.5, "professionalism": -1.0, "resilience": -0.5 },
+      "patience":       { "loyalty": 1.5, "resilience": 1.5, "competitiveness": -0.6, "ego": -0.6 },
+      "run_pass":       { "scheme:air_raid": 3.0, "scheme:spread": 2.0, "scheme:west_coast": 1.5, "scheme:power_run": -3.0, "scheme:zone_run": -2.0, "side:defence": -0.5, "ego": 0.3 },
+      "tempo":          { "scheme:spread": 3.0, "scheme:air_raid": 1.5, "scheme:power_run": -1.5, "competitiveness": 1.0, "tendency:patience": -0.8 },
+      "trick_plays":    { "ego": 1.5, "competitiveness": 1.0, "professionalism": -1.5, "tendency:aggression": 0.5 },
+      "coaching_style": { "professionalism": 1.2, "work_ethic": 1.2, "competitiveness": 0.8, "loyalty": -1.2, "ego": -0.8 }
+    },
+    // T6 words (#24's two-ended ladder: 1-5, 6-8, 9-12, 13-15, 16-20) and the ends by job (More info)
+    "wordsAt": [5, 8, 12, 15],
+    "words": {
+      "aggression":     ["Very cautious", "Cautious", "Balanced", "Aggressive", "Very aggressive"],
+      "patience":       ["Quick hook", "Impatient", "Balanced", "Patient", "Very patient"],
+      "run_pass":       ["Run first", "Leans run", "Balanced", "Leans pass", "Pass first"],
+      "tempo":          ["Huddles, uses the clock", "Deliberate", "Balanced", "Up-tempo", "Hurry-up"],
+      "trick_plays":    ["Never", "Rarely", "Now and then", "Likes them", "Loves gadgets"],
+      "coaching_style": ["Player's coach", "Easygoing", "Balanced", "Demanding", "Taskmaster"]
+    },
+    "ends": {
+      "aggression": { "Head coach": ["Plays it safe", "Goes for it"], "Offensive coordinator": ["Plays it safe", "Takes shots"],
+                      "Defensive coordinator": ["Disciplined", "Gambles"], "Special teams coordinator": ["Safe", "Takes chances"],
+                      "General manager": ["Cautious", "Aggressive"] },
+      "patience":   { "Head coach": ["Quick hook", "Sticks with his starters"] },
+      "run_pass":   { "Defensive coordinator": ["Built to stop the run", "Built to stop the pass"] }
+    },
+    // T3 drift, every off-season, capped at +/-1 (moved a whole step with that chance), the six read tendencies only
+    // (a coach's player-only tendencies stay frozen): experience toward the middle, his personality's lean now, and a
+    // young assistant (under youngTo, not the head coach) toward his head coach's value (and his side's
+    // coordinator's), x his coachability share. Results (a gamble that cost or won a game) waits for the sim's
+    // 4th-down record in management.
+    // (personalityPull is small: a coach's roll is his own, and a strong pull back to his lean would empty the ends
+    // within a few seasons; it follows his personality's slow change instead)
+    "drift": { "roll": 0.15, "middle": 0.005, "personalityPull": 0.01, "youngTo": 40, "mentorPull": 0.04 },
+    // T5 readers, scaled: a value's effect is a straight line from 0 at 10 (neither end) to atLow at 1 and atHigh at 20
+    "effects": {
+      "practiceFatigue": [0.92, 1.12],     // x the week's practice fatigue (head coach's style)
+      "devCoaching": [0.0, 0.06],          // + development's coaching input (head coach's style: growth lean)
+      "discipline": [-2.0, 2.0],           // the old traits' discipline (head coach's style)
+      "morale": [2.0, 0.0],                // + the coaches' influence on reactions (head coach's style: morale lean)
+      "strictFrom": 13, "softTo": 8,       // a strict room (conduct) from style strictFrom; a soft coach to softTo
+      "blitz": [-0.05, 0.05],              // + the game plan's blitz rate (the defence's play-caller's aggression)
+      "pass": [-0.03, 0.03],               // + the game plan's pass rate (the offence's play-caller's run or pass)
+      "dial": [-1.5, 1.5],                 // the delegated coordinator's default dial (rounded), before the matchup
+      "talkSwitch": [1.0, 1.0],            // chance a rally becomes a demand (high style) or a demand a rally (low)
+      "hookMargin": [0.4, 2.0],            // x the depth chart's keep-the-starter margin (head coach's patience)
+      "rookieWait": [-1.0, 2.0]            // - a rookie's grade for a starting job (head coach's patience)
+    },
+    // T4 / T7: a player drifts toward his coaches' own values of the tendencies they share with him: shared
+    // (aggression, patience): his head coach, side's coordinator and position coach (influenceBlend); asleep:
+    // run or pass and tempo toward his side's coordinator, trick plays toward the play-caller and head coach,
+    // coaching style toward his head coach and position coach. push = pull x gap / 9.5 x his coachability share.
+    "playerPull": 0.4,
+    // the soak's practice-fatigue check: the old Taskmaster / Player's coach traits' league mean of the coaching
+    // multiplier, measured on main before #95 (32 teams; seeds 2027, 11, 12: 1.001, 1.019, 1.009)
+    "oldFatigue": 1.01
   },
   // the tendencies that matter for each group (A2's "who"): the against-type check and the style labels read these
   "relevant": {

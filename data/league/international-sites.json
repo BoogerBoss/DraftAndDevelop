@@ -1,0 +1,18 @@
+{
+  // Group 10 M4 (#18 section 6): neutral sites for international games - real cities with no league team. A site
+  // whose id is a league city is skipped (a custom league may have a team there). region: north_america | europe |
+  // south_america (a trip between north_america and europe is transatlantic, as in cities.json).
+  // The host club is paid a league fee equal to the home gate it gives up (its gate is counted as usual); both clubs'
+  // international fans grow by business.json's internationalAbroadGame for each neutral-site game.
+  "sites": [
+    { "id": "mexico_city", "name": "Mexico City", "country": "Mexico",  "region": "north_america", "lat": 19.43, "lon": -99.13, "utcOffset": -6, "altitudeM": 2240 },
+    { "id": "dublin",      "name": "Dublin",      "country": "Ireland", "region": "europe",        "lat": 53.35, "lon": -6.26,  "utcOffset": 0,  "altitudeM": 20 },
+    { "id": "frankfurt",   "name": "Frankfurt",   "country": "Germany", "region": "europe",        "lat": 50.11, "lon": 8.68,   "utcOffset": 1,  "altitudeM": 112 },
+    { "id": "berlin",      "name": "Berlin",      "country": "Germany", "region": "europe",        "lat": 52.52, "lon": 13.40,  "utcOffset": 1,  "altitudeM": 34 },
+    { "id": "barcelona",   "name": "Barcelona",   "country": "Spain",   "region": "europe",        "lat": 41.39, "lon": 2.17,   "utcOffset": 1,  "altitudeM": 12 },
+    { "id": "sao_paulo",   "name": "Sao Paulo",   "country": "Brazil",  "region": "south_america", "lat": -23.55, "lon": -46.63, "utcOffset": -3, "altitudeM": 760 }
+  ],
+  "rotationSeasons": 4,       // no club hosts (or plays a home game abroad) more than once in this many seasons
+  "refuseEvery": 4,           // a club may refuse an assignment once in this many seasons, with a reason
+  "volunteerBase": 0.15       // an AI club volunteers with this chance, more with a Profit owner and fewer travel worries
+}

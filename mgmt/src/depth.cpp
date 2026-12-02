@@ -1,4 +1,5 @@
 #include "footballmgmt/depth.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/schemes.h"
@@ -212,7 +213,10 @@ void build_depth_chart(World& w, const std::string& team)
     td.chart.clear();
     const auto pool = available(w, team);
     auto in_pool = [&](const Player* p) { return p && std::find(pool.begin(), pool.end(), p) != pool.end(); };
-    const double margin = CH(w).value("hysteresis", 2.0);
+    // #95 T5: the head coach's patience: how long a starter keeps his job, how slowly a rookie gets one
+    const int patience = coach_tendency(w, team_coach(w, team, "Head coach"), "patience");
+    const double margin = CH(w).value("hysteresis", 2.0) * coach_effect_mult(w, "hookMargin", patience);
+    const double rookieWait = coach_effect(w, "rookieWait", patience);
     const auto bases = base_packages(w, team);
     // players promised a start: their best package role in the base packages
     std::vector<const Player*> promised;
@@ -283,7 +287,7 @@ void build_depth_chart(World& w, const std::string& team)
                 const Player* bestP = nullptr;
                 for (const auto& [g0, p] : cands) {
                     if (pk.side != "special" && starters.count(p->id)) continue;
-                    const double g = g0 + (pk.side == "special" ? 0.0 : direction_young_bonus(w, team, *p)); // #80
+                    const double g = g0 + (pk.side == "special" ? 0.0 : direction_young_bonus(w, team, *p) - (p->yearsPro == 0 ? rookieWait : 0.0)); // #80, #95
                     if (!bestP || g > bestG) { bestP = p; bestG = g; }
                     if (p == incP) incG = g;
                 }

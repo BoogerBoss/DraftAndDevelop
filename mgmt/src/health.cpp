@@ -1,4 +1,6 @@
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/health.h"
+#include "footballmgmt/tendencies.h"
 #include "footballmgmt/business.h"
 
 #include <algorithm>
@@ -712,7 +714,7 @@ double injury_weight(const World& w, const PlayerFile& f)
 double prevention_mult(const World& w, const std::string& team)
 {
     const double prev = (srating(w, staff_of(w, team, "Head athletic trainer"), "prevention") + srating(w, staff_of(w, team, "Strength and conditioning coach"), "prevention")) / 2.0;
-    return 1.1 - 0.2 * prev / 20.0;
+    return (1.1 - 0.2 * prev / 20.0) * std::max(0.0, 1.0 - facility_value(w, team, "injury")); // #78: the sports science lab
 }
 
 double toughness_mult(const World& w, const Player& p) { return 1.2 - 0.4 * p.ratings[static_cast<std::size_t>(w.pd.rating("toughness"))] / 99.0; }
@@ -765,7 +767,7 @@ double travel_penalty(const World& w, const std::string& home, const std::string
     const TravelTier& tier = w.L.tier_for(km);
     double pen = T.at("tierPenalty").value(tier.id, 0.0);
     if (h.utcOffset - a.utcOffset >= T.value("eastHours", 2)) pen *= T.value("eastBound", 1.25);
-    return pen;
+    return pen * std::max(0.0, 1.0 - facility_value(w, away, "roadRest")); // #78: the team charter and road hotels
 }
 
 double rotation_backup_share(const World& w, const std::string& team, const std::string& group)
@@ -819,13 +821,13 @@ void assign_coach_traits(World& w)
             if (ok) { pool.push_back(&t); wts.push_back(t.value("weight", 1.0)); }
         }
         if (pool.empty()) continue;
-        const int n = r.chance(D.value("secondTraitChance", 0.4)) ? 2 : 1;
+        // #95: four traits became tendencies; traitChance keeps the rest as common as before (a coach may have none)
+        const int n = !r.chance(D.value("traitChance", 1.0)) ? 0 : r.chance(D.value("secondTraitChance", 0.4)) ? 2 : 1;
         for (int k = 0; k < n; ++k) {
             const std::size_t i = static_cast<std::size_t>(r.weighted(wts));
             const std::string id = pool[i]->at("id").get<std::string>();
-            // no contradictions (aggressive and conservative) and no repeats
+            // no repeats
             if (std::find(s.traits.begin(), s.traits.end(), id) != s.traits.end()) continue;
-            if ((id == "aggressive" && std::count(s.traits.begin(), s.traits.end(), "conservative")) || (id == "conservative" && std::count(s.traits.begin(), s.traits.end(), "aggressive"))) continue;
             s.traits.push_back(id);
             wts[i] = 0;
         }
@@ -864,93 +866,8 @@ double coaching_input(const World& w, const std::string& team, const Player& p)
     const bool off = p.group == "QB" || p.group == "RB" || p.group == "FB" || p.group == "WR" || p.group == "TE" || p.group == "OL";
     const Staff* co = staff_of(w, team, p.group == "ST" ? "Special teams coordinator" : off ? "Offensive coordinator" : "Defensive coordinator");
     const double side = srating(w, co, p.group == "ST" ? "special_teams" : off ? "offence" : "defence");
-    return std::clamp(0.5 + 0.5 * (side / 20.0 - 0.5) + trait_add(w, team, "devCoaching", &p) + facility_effect(w, team, "training"), 0.0, 1.0);
-}
-
-// ------------------------------------------------------------------ facilities
-
-void init_facilities(World& w)
-{
-    const Json& F = w.facilityData;
-    for (const auto& t : w.L.teams) {
-        Rng r(w.seed ^ Rng::hash("facilities/" + t.id), 19);
-        auto& fs = w.teams.at(t.id).facilities;
-        for (auto it = F.at("types").begin(); it != F.at("types").end(); ++it) {
-            Facility f;
-            f.level = r.range(F.at("startLevel")[0].get<int>(), F.at("startLevel")[1].get<int>());
-            f.condition = 0.5 + 0.5 * r.unit();
-            fs[it.key()] = f;
-        }
-    }
-}
-
-double facility_effect(const World& w, const std::string& team, const std::string& type)
-{
-    const Json& F = w.facilityData;
-    const auto t = w.teams.find(team);
-    const bool mult = type == "film" || type == "strength";
-    if (t == w.teams.end() || !F.at("types").contains(type)) return mult ? 1.0 : 0.0;
-    auto it = t->second.facilities.find(type);
-    const int level = it == t->second.facilities.end() ? 3 : std::clamp(it->second.level, 1, 5);
-    return F.at("types").at(type).at("effects")[static_cast<std::size_t>(level - 1)].get<double>();
-}
-
-std::string buy_facility_level(World& w, const std::string& team, const std::string& type, int level)
-{
-    const Json& F = w.facilityData;
-    if (!F.at("types").contains(type)) return "unknown facility " + type;
-    Facility& f = w.teams.at(team).facilities[type];
-    if (level <= f.level || level > 5) return "level must be above the current one and at most 5";
-    if (f.target > 0) return "already building";
-    const double cost = facility_cost_mult(w, team) * (F.value("cost", 12.0) * std::pow(static_cast<double>(level), F.value("costExponent", 1.6)) - F.value("cost", 12.0) * std::pow(static_cast<double>(f.level), F.value("costExponent", 1.6)));
-    f.target = level;
-    f.readyDay = w.today + 7 * F.value("buildWeeks", 10) * (level - f.level);
-    f.spentM += cost;
-    char buf[96];
-    std::snprintf(buf, sizeof buf, "%s to level %d ($%.0fM, ready %s)", type.c_str(), level, cost, iso_date(f.readyDay).c_str());
-    w.log_tx(team, "facility_order", "", buf);
-    return "";
-}
-
-void facilities_daily(World& w)
-{
-    for (auto& [id, tf] : w.teams)
-        for (auto& [type, f] : tf.facilities)
-            if (f.target > 0 && w.today >= f.readyDay) {
-                f.level = f.target;
-                f.target = 0;
-                f.condition = 1.0;
-                w.log_tx(id, "facility_ready", "", type + " now level " + std::to_string(f.level));
-            }
-}
-
-void facilities_new_league_year(World& w)
-{
-    const Json& F = w.facilityData;
-    for (const auto& t : w.L.teams) {
-        auto& fs = w.teams.at(t.id).facilities;
-        double budget = facilities_budget(w, t.id); // MG32: the facilities area of the budget (with an accepted pitch, MG31)
-        // upkeep, best first, else decline
-        for (auto& [type, f] : fs) {
-            f.spentM = 0;
-            const double up = F.value("upkeep", 1.5) * f.level;
-            if (budget >= up) { budget -= up; f.spentM += up; f.condition = std::min(1.0, f.condition + 0.1); }
-            else f.condition -= F.value("declinePerYear", 0.25);
-            if (f.condition <= 0 && f.level > 1) { f.level--; f.condition = 0.6; w.log_tx(t.id, "facility_decline", "", type + " fell to level " + std::to_string(f.level)); }
-        }
-        // the AI upgrades its weakest facility one level when what's left covers it
-        std::string weakest;
-        int lowest = 6;
-        for (const auto& [type, f] : fs)
-            if (f.target == 0 && f.level < lowest) { lowest = f.level; weakest = type; }
-        if (weakest.empty() || lowest >= 5) continue;
-        const double cost = facility_cost_mult(w, t.id) * F.value("cost", 12.0) * (std::pow(lowest + 1.0, F.value("costExponent", 1.6)) - std::pow(static_cast<double>(lowest), F.value("costExponent", 1.6)));
-        if (budget >= cost) buy_facility_level(w, t.id, weakest, lowest + 1);
-        else if (budget >= cost * 0.5) { // MG31: a facility opportunity - a one-off talk with the owner
-            const std::string ans = owner_talk(w, t.id, "a facility opportunity (" + weakest + ")");
-            if (ans == "yes" || ans.rfind("yes_if", 0) == 0) buy_facility_level(w, t.id, weakest, lowest + 1);
-        }
-    }
+    const double style = coach_effect(w, "devCoaching", coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style")); // #95 T5: growth lean
+    return std::clamp(0.5 + 0.5 * (side / 20.0 - 0.5) + trait_add(w, team, "devCoaching", &p) + style + facility_effect(w, team, "training"), 0.0, 1.0);
 }
 
 } // namespace fmgmt

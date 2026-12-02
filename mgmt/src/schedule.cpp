@@ -870,12 +870,17 @@ std::vector<std::string> check_schedule(const League& L, const Schedule& s)
             if (w < S.byeWindowFirst || w > S.byeWindowLast) out.push_back(t.id + " has a bye in week " + std::to_string(w) + ", outside the bye window");
         }
         if (byes != s.weeks - G) out.push_back(t.id + " has " + std::to_string(byes) + " byes");
-        // no back-to-back transatlantic away trips
+        // no back-to-back transatlantic away trips (an international game is a trip for both teams, #18)
         if (S.noBackToBackTransatlantic) {
+            const std::string& reg = L.city_of(t.id).region;
+            auto trip = [&](const Game* g) {
+                if (!g->site.empty()) return reg != g->siteRegion && (reg == "europe" || g->siteRegion == "europe");
+                return g->away == t.id && g->transatlantic;
+            };
             for (std::size_t i = 1; i < games.size(); ++i) {
                 const Game* a = games[i - 1];
                 const Game* b = games[i];
-                if (a->away == t.id && a->transatlantic && b->away == t.id && b->transatlantic)
+                if (trip(a) && trip(b))
                     out.push_back(t.id + " makes back-to-back transatlantic trips in weeks " + std::to_string(a->week) + " and " + std::to_string(b->week));
             }
         }

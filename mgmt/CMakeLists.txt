@@ -69,6 +69,21 @@ add_library(footballmgmt
     src/mentoring.cpp
     src/escalation.cpp
     src/tendencies.cpp
+    src/staff_career.cpp
+    src/staff_life.cpp
+    src/staff_morale.cpp
+    src/staff_requests.cpp
+    src/staff_ties.cpp
+    src/seat.cpp
+    src/person_page.cpp
+    src/analytics.cpp
+    src/budget.cpp
+    src/sponsors.cpp
+    src/facilities.cpp
+    src/league_timeline.cpp
+    src/cap_economy.cpp
+    src/league_office.cpp
+    src/committee.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -105,7 +120,7 @@ target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_S
 # (stops, to-dos, commands), the front, and the commentary booth's feed (#110). Its own library so the
 # management library stays free of the sim.
 if(TARGET footballsim)
-    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp)
+    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp)
     target_link_libraries(footballmgmt_play PUBLIC footballmgmt footballsim footballcall)
     if(MSVC)
         target_compile_options(footballmgmt_play PRIVATE /W4 /permissive- /utf-8 /fp:precise)
@@ -167,6 +182,14 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_culture.cpp
         tests/test_story.cpp
         tests/test_owner.cpp
+        tests/test_owner15.cpp
+        tests/test_budget49.cpp
+        tests/test_sponsors_b7.cpp
+        tests/test_facilities78.cpp
+        tests/test_timeline10.cpp
+    tests/test_cap17.cpp
+    tests/test_office83.cpp
+    tests/test_committee18.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
@@ -197,7 +220,10 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_escalation.cpp
         tests/test_approval41.cpp
         tests/test_injury_report94.cpp
-        tests/test_rookie_scale.cpp
+        tests/test_rookie_scale.cpp tests/test_coach_tendencies95.cpp
+        tests/test_staff_loop13.cpp
+        tests/test_seat16.cpp
+        tests/test_person_page71.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp
@@ -206,7 +232,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play footballcall)
     endif()
     if(MSVC)

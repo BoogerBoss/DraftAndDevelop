@@ -94,20 +94,24 @@ TEST_CASE("answers 2: claims and trades are logged with the acquiring team's rea
     CHECK(acquisition_report(L.w).value("seasons", -1) == 0); // no season-end records yet
 }
 
-TEST_CASE("answers 1: the scouting budget sets the scouts a team carries (up to 6 college + 2 pro; the director always)")
+TEST_CASE("answers 1 (#49 B1): scouting is a hard cap - 6 college + 2 pro scouts, the director always; a scout past it can't take a job")
 {
     Lab L;
-    for (auto& [id, tf] : L.w.teams) tf.business.budget["scouting"] = 10.0;
     CHECK(scouts_funded(L.w, L.A, true) == 6);
     CHECK(scouts_funded(L.w, L.A, false) == 2);
-    CHECK(team_scouts(L.w, L.A, true).size() == 7); // six college scouts and the director
-    L.w.teams.at(L.A).business.budget["scouting"] = 5.0; // half the league's: the minimums
-    CHECK(scouts_funded(L.w, L.A, true) == 3);
-    CHECK(scouts_funded(L.w, L.A, false) == 1);
+    L.w.teams.at(L.A).business.budget["staff"] = 1.0; // a short Staff area stops hires; it never unfunds a scout
+    CHECK(scouts_funded(L.w, L.A, true) == 6);
     const auto cols = team_scouts(L.w, L.A, true);
-    CHECK(cols.size() == 4);
+    CHECK(cols.size() <= 7);
     CHECK(std::count_if(cols.begin(), cols.end(), [](const Staff* s) { return s->role == "Director of player personnel"; }) == 1);
-    // an unfunded scout can't take a job
+    // a seventh college scout on the books is past the cap: he can't take a job
+    int have = 0;
+    for (const auto& s : L.w.st.staff) have += s.teamId == L.A && s.role == "College scout";
+    Staff extra = *std::find_if(L.w.st.staff.begin(), L.w.st.staff.end(), [&](const Staff& s) { return s.teamId == L.A && s.role == "College scout"; });
+    for (int i = have; i < 7; ++i) {
+        extra.id = "test-scout-" + std::to_string(i);
+        L.w.st.staff.push_back(extra);
+    }
     const Staff* unfunded = nullptr;
     for (const auto& s : L.w.st.staff)
         if (s.teamId == L.A && s.role == "College scout" && !scout_funded(L.w, s)) { unfunded = &s; break; }
@@ -266,7 +270,7 @@ TEST_CASE("watch item: a healthy young starter (80+, 27 or under) rarely retires
     CHECK(retirement_chance(L.w.pd, s, p, false) == doctest::Approx(olderPlain * s.retireHighMult)); // no extra cut past the age
 }
 
-TEST_CASE("cap fix: cash-floor blocks continue every 4 years after the listed starts; both floors settle")
+TEST_CASE("cap fix: cash-floor blocks continue every 4 years after the listed starts; a team short of its floor is settled (#17: no league line)")
 {
     Lab L;
     World& w = L.w;
@@ -286,27 +290,27 @@ TEST_CASE("cap fix: cash-floor blocks continue every 4 years after the listed st
     w.year.season = 2035;
     contracts_new_league_year(w);
     CHECK(count("cash_floor") == static_cast<int>(w.teams.size()));
-    CHECK(count("league_cash_floor") == static_cast<int>(w.teams.size())); // 90 % each is still under the league's 95 %
-    // the 2035-38 block: every team at 92 % clears its own 90 % but the league misses 95 %: the league shortfall is paid
-    std::map<std::string, Money> before;
+    CHECK(count("league_cash_floor") == 0); // #17: no league-wide line
+    // the owner pays the shortfall (outside the budget), not the club's cash for the new block
+    Money caps31 = 0;
+    for (int s = 2031; s <= 2034; ++s) caps31 += league_cap(w, s);
     for (auto& [id, t] : w.teams) {
-        for (int s = 2035; s <= 2038; ++s) t.cap.cash[s] = league_cap(w, s) * 92 / 100;
-        before[id] = t.cap.cash[2039];
+        CHECK(t.cap.cash[2035] == 0);
+        REQUIRE(t.business.floorPaidM.count(2035));
+        CHECK(t.business.floorPaidM.at(2035) * 1e6 == doctest::Approx(0.4 * static_cast<double>(caps31)).epsilon(0.01));
     }
-    const int floorsBefore = count("cash_floor"), leagueBefore = count("league_cash_floor");
+    // the 2035-38 block: every team at 92 % clears its 90 %: nothing is paid
+    for (auto& [id, t] : w.teams)
+        for (int s = 2035; s <= 2038; ++s) t.cap.cash[s] = league_cap(w, s) * 92 / 100;
+    const int floorsBefore = count("cash_floor");
     w.year.season = 2039;
     contracts_new_league_year(w);
     CHECK(count("cash_floor") == floorsBefore);
-    CHECK(count("league_cash_floor") - leagueBefore == static_cast<int>(w.teams.size()));
-    Money caps = 0, paid = 0;
-    for (int s = 2035; s <= 2038; ++s) caps += league_cap(w, s);
-    for (auto& [id, t] : w.teams) paid += t.cap.cash[2039] - before[id];
-    CHECK(static_cast<double>(paid) == doctest::Approx(0.03 * static_cast<double>(caps) * static_cast<double>(w.teams.size())).epsilon(0.01));
     // a mid-block year settles nothing
-    const int all = count("cash_floor") + count("league_cash_floor");
+    const int all = count("cash_floor");
     w.year.season = 2040;
     contracts_new_league_year(w);
-    CHECK(count("cash_floor") + count("league_cash_floor") == all);
+    CHECK(count("cash_floor") == all);
 }
 
 TEST_CASE("cap fix: a room-rich team extends young players early and front-loads the new money into this season")

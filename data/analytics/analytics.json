@@ -1,0 +1,43 @@
+// #14 Part B settings (docs/handoffs/analytics-hub-brief.md). Every number is a placeholder to tune.
+{
+  // Play classification (B1-B3): a deep throw from 20 air yards, short under 10; an explosive run 12+; a light box 6
+  // or fewer, heavy 8 or more; a risky throw: separation at the throw under riskySep yards, or blind; a great throw:
+  // a completion with separation at the throw under greatSep yards (or contested and caught).
+  "plays": { "deep": 20, "short": 10, "explosive": 12, "lightBox": 6, "heavyBox": 8, "riskySep": 1.0, "greatSep": 1.0,
+             "redZone": 80, "touchdownPoints": 7 },
+
+  // B6 WAR: each play's EPA shared by role (offence) and by the defence's roles (defence's share of -EPA), plus
+  // grades for linemen and the rush (EPA points a snap), against a replacement level (the repPct percentile of the
+  // credit a play among qualified players at the position), in wins (pointsPerWin from models.json). The range is
+  // fixed (+- range wins, the harness's split-half spread).
+  "war": {
+    "pass": { "passer": 0.45, "target": 0.30, "line": 0.25 },
+    "sack": { "passer": 0.35, "line": 0.65 },
+    "run":  { "carrier": 0.55, "line": 0.45 },
+    "scramble": { "passer": 1.0 },
+    "defPass": { "coverage": 0.45, "rush": 0.25, "rest": 0.30 },
+    "defSack": { "sacker": 0.50, "rush": 0.25, "rest": 0.25 },
+    "defRun":  { "tackler": 0.35, "rest": 0.65 },
+    "grades": { "olHeld": 0.03, "olBeat": -0.15, "rushWin": 0.10, "missedTackle": -0.15 },
+    "repPct": 20, "minSnaps": 200, "minKicks": 20, "range": 0.6
+  },
+
+  // B7 tidbits (D4, D5): candidates from metrics in the top or bottom `tail` percent with enough sample. The
+  // director's quality q (0-1: his fit x the film and analytics facility, from qualityFrom = 0 to qualityTo = 1) sets
+  // the count (countLow at q 0 to
+  // countHigh at q 1), how far he sorts by relevance over flash, the chance he reads a Luck metric as skill
+  // (luckMisread x (1 - q)) and the chance he adds context (contextAt: q above it).
+  "tidbits": { "qualityFrom": 6, "qualityTo": 16, "tail": 10, "countLow": 2, "countHigh": 5, "luckMisread": 0.6, "contextAt": 0.55, "keep": 4000,
+               "changeWeeks": 4, "changePoints": 20 },
+
+  // B8 game-day advice: offered on 4th downs from the opponent's 45 in (or 4th and 3 or less anywhere past your own
+  // 30), 2-point tries, and late timeouts (4th quarter, under timeoutAt seconds, trailing, the other side's ball).
+  "advice": { "fourthFrom": 55, "shortFrom": 30, "short": 3, "timeoutAt": 150, "timeoutSaves": 35 },
+
+  // B9 AI valuation: the analytics scale's blend of box-score production (1) and Skill metrics with WAR (20). The
+  // Skill view takes luck out: luckDiscount x how far his Luck-band percentiles sit from the middle.
+  "valuation": { "minSnaps": 200, "luckDiscount": 0.5 },
+
+  // B10 the analytics writer: 1-2 public tidbits a week; the hot-take host quotes a box-score leader.
+  "writer": { "perWeek": 2, "hotTakes": 1 }
+}

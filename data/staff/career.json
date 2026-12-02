@@ -1,0 +1,253 @@
+{
+  // #13 staff loop (docs/design/proposals/13-staff-loop.md; group 8 M2). Every number is a placeholder to tune.
+
+  // Group sliders (00 section 7; 02 P9; 04 A4): 9, 1-20, one per position group. They pull a coach's teaching down for
+  // a group he knows less: effective = teaching x (10 + slider) / (10 + neutral), at most x1 (the design's
+  // 1 - (20 - slider) / 30, measured from `neutral` so a typical position coach teaches as before). Never on game day.
+  // Rolled on their own stream (keyed by his id), so the rest of the league generates as before.
+  "groupSliders": {
+    "groups": ["QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "DB"],
+    "offence": ["QB", "RB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "DB"],
+    "neutral": 15,
+    // [mean, sd] on his own side's groups by role; the other side's groups; non-coaches (scouts, doctors, GMs)
+    "ownSide": { "Position coach": [16.5, 2.2], "Offensive coordinator": [14.5, 2.5], "Defensive coordinator": [14.5, 2.5],
+                 "Head coach": [13.5, 2.5], "Quality control coach": [12.5, 2.5], "default": [12, 2.5] },
+    "special": [10, 2.5],
+    "otherSide": [7, 2.5],
+    "nonCoach": [5, 2],
+    // a former player (#95 T8): every group he played 14-18 by seasons played (14 at 1 season, 18 at `fullAt`), nearby
+    // groups 8-12
+    "played": { "low": 14, "high": 18, "fullAt": 12, "nearby": [8, 12] }
+  },
+
+  // Reputation (section 4; #16's ladder, one for every person): 1-20 stored, shown as words. Seeded at league start
+  // from his fit for his job, his years in the game and a roll; each season it moves `pace` of the way toward his record.
+  "reputation": {
+    "words": ["Tarnished", "Unproven", "Respected", "Highly rated", "Elite"], "cuts": [0, 5, 9, 13, 16.5],
+    "seedSd": 2.0, "perYearOver45": 0.06, "pace": 0.33
+  },
+
+  // The coach market (section 4). Market rating = 0.5 x perceived fit (the middle of his word band for the role) +
+  // 0.5 x reputation. Value = floor + (top - floor) x ((M - 1) / 19)^exponent, $M a year (2027 dollars).
+  "market": {
+    "exponent": 2.2,
+    "curve": {
+      "Head coach": [3.0, 16], "General manager": [1.5, 8], "Offensive coordinator": [0.8, 6], "Defensive coordinator": [0.8, 6],
+      "Special teams coordinator": [0.6, 2.5], "Assistant GM": [0.5, 2.0], "Director of player personnel": [0.4, 1.5],
+      "Position coach": [0.25, 1.6], "Strength and conditioning coach": [0.3, 1.2], "Team doctor": [0.2, 1.0],
+      "Head athletic trainer": [0.2, 1.0], "Director of team operations": [0.2, 0.6], "Director of analytics": [0.25, 1.2],
+      "Quality control coach": [0.06, 0.3], "College scout": [0.06, 0.25], "Pro scout": [0.06, 0.3], "Physio": [0.06, 0.3],
+      "Analyst": [0.06, 0.3], "President of business operations": [1.0, 4.0], "Marketing and sales director": [0.3, 1.2],
+      "PR director": [0.2, 0.8], "default": [0.1, 0.5]
+    },
+    // the table's "typical" (M about 12), for the soak's mean-salary check
+    "typical": { "Head coach": 8, "General manager": 4, "Offensive coordinator": 2.3, "Defensive coordinator": 2.3,
+                 "Special teams coordinator": 1.2, "Director of player personnel": 0.8, "Position coach": 0.6,
+                 "Strength and conditioning coach": 0.6, "Team doctor": 0.45, "Head athletic trainer": 0.45,
+                 "College scout": 0.12, "Pro scout": 0.12 },
+    // adjustments (multiply): money preference and financial ambition +-moneyLean; age; the carousel's demand (set at
+    // Black Monday, 1 otherwise) within demandRange
+    "moneyLean": 0.10, "oldFrom": 62, "oldMult": 0.9, "demandRange": [0.85, 1.2],
+    // contract lengths (years) by role
+    "years": { "Head coach": [4, 5], "General manager": [4, 5], "Offensive coordinator": [2, 3], "Defensive coordinator": [2, 3],
+               "Special teams coordinator": [2, 3], "default": [1, 3] },
+    // league start: a salary within +-startSpread of his value; business staff are paid from the Business staff area
+    "startSpread": 0.08,
+    "businessRoles": ["President of business operations", "Marketing and sales director", "PR director"],
+    // offsets on (Rob 2026-11-24): a fired coach's new salary reduces what his old club still owes him
+    "offsets": true
+  },
+
+  // League-start histories (#68): 1-3 past jobs matching his rolled numbers. Each job lasts `jobYears`; he started at
+  // `startAge`. `previous`: the rung below each role ("a|b" = either). A job is at another club with chance
+  // proChance[0] at fit 1 to proChance[1] at fit 20, else at a college. Coordinators' and head coaches' jobs carry a
+  // line from his reputation (a unit's rank, a record).
+  "history": {
+    "startAge": [24, 29], "jobYears": [2, 6], "maxJobs": 3, "proChance": [0.2, 0.85],
+    // a playing career before coaching: the share of each job's holders who played in the league, and for how long
+    "played": { "Head coach": 0.3, "Offensive coordinator": 0.35, "Defensive coordinator": 0.35, "Special teams coordinator": 0.3,
+                "Position coach": 0.45, "Quality control coach": 0.3, "seasons": [2, 11] },
+    "previous": {
+      "Head coach": ["Offensive coordinator|Defensive coordinator", "Position coach", "Quality control coach"],
+      "Offensive coordinator": ["Position coach", "Quality control coach"],
+      "Defensive coordinator": ["Position coach", "Quality control coach"],
+      "Special teams coordinator": ["Assistant special teams coach", "Quality control coach"],
+      "Position coach": ["Quality control coach", "Graduate assistant"],
+      "Quality control coach": ["Graduate assistant"],
+      "Director of player personnel": ["College scout", "Scouting assistant"],
+      "Assistant GM": ["Director of player personnel", "College scout"],
+      "College scout": ["Scouting assistant"], "Pro scout": ["College scout", "Scouting assistant"],
+      "Team doctor": ["Team physician (college)"], "Head athletic trainer": ["Assistant athletic trainer"],
+      "Strength and conditioning coach": ["Assistant strength coach"],
+      "President of business operations": ["Vice president of business"], "Marketing and sales director": ["Marketing manager"],
+      "PR director": ["Media relations manager"]
+    },
+    // a GM's past jobs follow his background (#44's stand-in, now his real history; the same effect)
+    "gm": { "scouting": ["Director of player personnel", "College scout"], "coaching": ["Offensive coordinator|Defensive coordinator", "Position coach"],
+            "cap": ["Director of football administration", "Salary cap analyst"], "analytics": ["Director of analytics", "Analyst"] }
+  },
+
+  // The yearly life (02 P9, #21), at each new league year. Growth: his job's ratings grow toward his potential,
+  // perYear x his learning (x0.8 at 1 to x1.2 at 20) x age (full to fullTo, half at halfAt, nothing from noneAt) x the
+  // room left (all of it 4 points below his potential). Decline from `from`: knowledge barely fades, teaching more,
+  // Organisation slips. Play-calling and game preparation fall behind from `behindFrom` unless learning keeps him
+  // current (nothing at learning 20). Sliders grow by coaching the group (a group duty) and young coaches' drift up
+  // toward the head coach's and his side's coordinator's (only upward), both by learning and age.
+  "life": {
+    "growth": { "perYear": 0.12, "learning": [0.8, 1.2], "fullTo": 35, "halfAt": 50, "noneAt": 62, "roomFull": 4 },
+    "decline": { "from": 60, "knowledge": 0.05, "teaching": 0.15, "organisation": 0.2, "other": 0.1 },
+    "behind": { "from": 50, "perYear": 0.2, "keys": ["play_calling", "game_preparation"] },
+    "knowledgeKeys": ["offence", "defence", "special_teams"], "teachingKeys": ["co_technical", "co_mental", "co_physical"],
+    "sliders": { "coaching": 0.4, "drift": 0.15 },
+    // retirement: a yearly chance from `from`, rising perYear, at most `max`; x burnout when overloaded (load over
+    // 150 % of capacity); people in the pool x poolMult
+    "retire": { "from": 58, "base": 0.04, "perYear": 0.035, "max": 0.6, "burnout": 1.5, "poolMult": 1.5 },
+    // the pool: after exitAfter seasons unhired, a yearly chance to drop out (more with age); a few take college jobs
+    "pool": { "exitAfter": 2, "exitChance": 0.65, "exitPerYearOver55": 0.04, "collegeJobs": 0.03 }
+  },
+
+  // Where new staff come from (section 7), at Black Monday, into the pool. [min, max] people a year; roles by weight;
+  // `quality` shifts the generator's rating means (0 = a typical staff member), with qualitySd between people.
+  "inflow": {
+    "college": { "n": [25, 35], "age": [30, 60], "quality": -1.0, "qualitySd": 1.3,
+                 "roles": { "Quality control coach": 0.3, "Position coach": 0.35, "Offensive coordinator": 0.1, "Defensive coordinator": 0.1,
+                            "Special teams coordinator": 0.05, "Head coach": 0.1 } },
+    "young": { "n": [25, 35], "age": [24, 29], "quality": -3.5, "qualitySd": 1.5,
+               "roles": { "Quality control coach": 0.55, "College scout": 0.35, "Pro scout": 0.1 } },
+    "other": { "n": [5, 10], "age": [30, 55], "quality": -0.3, "qualitySd": 1.0,
+               "roles": { "Team doctor": 0.2, "Head athletic trainer": 0.2, "Strength and conditioning coach": 0.3, "Director of player personnel": 0.15,
+                          "General manager": 0.15 } },
+    // the pool floor at Black Monday: at least this many eligible candidates per opening (topped up with generated people)
+    "floor": { "Head coach": 3, "default": 2 }
+  },
+
+  // Retired players into coaching (section 7; #95 T8; M0): base chance at retirement, multiplied for leadership 75+,
+  // mental 75+, eightSeasons or more, competitiveness 15+; halved at professionalism 8 or less. He enters the pool
+  // as a QC coach (most), a position coach (a veteran leader, rarely) or a scout, keeping his id and person layer.
+  "retiredPlayers": {
+    "base": 0.04, "leadership": [75, 2.0], "mental": [75, 1.5], "seasons": [8, 1.5], "competitiveness": [15, 1.3], "professionalism": [8, 0.5],
+    "roles": { "Quality control coach": 0.75, "College scout": 0.15, "Position coach": 0.1 },
+    "positionCoachNeeds": { "leadership": 80, "seasons": 10 },
+    "teaching": [5, 10], "knowledge": [7, 11], "influenceForSuccess": 2
+  },
+
+  // Ready for the next rung (section 5): his fit for the job, years in the rung below (from his history), an age cap.
+  // A man who has held the job before needs `again` less fit and no rung years. Roles not listed: anyone.
+  "ready": {
+    "Head coach": { "fit": 11.0, "from": ["Offensive coordinator", "Defensive coordinator", "Special teams coordinator"], "years": 2, "ageCap": 65 },
+    "Offensive coordinator": { "fit": 10.5, "from": ["Position coach", "Quality control coach", "Offensive coordinator", "Defensive coordinator"], "years": 3, "ageCap": 62 },
+    "Defensive coordinator": { "fit": 10.5, "from": ["Position coach", "Quality control coach", "Offensive coordinator", "Defensive coordinator"], "years": 3, "ageCap": 62 },
+    "Special teams coordinator": { "fit": 10.0, "from": ["Position coach", "Quality control coach", "Assistant special teams coach"], "years": 2, "ageCap": 64 },
+    "Position coach": { "fit": 8.5, "from": ["Quality control coach", "Graduate assistant"], "years": 2, "ageCap": 50 },
+    "General manager": { "fit": 11.0, "from": ["Assistant GM", "Director of player personnel"], "years": 2, "ageCap": 65 },
+    "Director of player personnel": { "fit": 11.0, "from": ["College scout", "Pro scout", "Scouting assistant"], "years": 4, "ageCap": 62 },
+    "again": 1.5
+  },
+  // the rungs, for telling a promotion (can't be refused) from a lateral move
+  "rungs": {
+    "coaching": { "Graduate assistant": 0, "Quality control coach": 1, "Assistant special teams coach": 1, "Position coach": 2, "Special teams coordinator": 3,
+                  "Offensive coordinator": 3, "Defensive coordinator": 3, "Head coach": 4 },
+    "office": { "Scouting assistant": 0, "College scout": 1, "Pro scout": 1, "Director of player personnel": 2, "Assistant GM": 3, "General manager": 4 }
+  },
+
+  // The carousel (sections 4-6). Black Monday: the day after the last regular-season game. AI clubs fire, decide on
+  // expiring deals, and hire day by day until camp. No contact with another club's staff in the regular season; after
+  // it, any club's staff with permission (a promotion can't be refused), and a man whose team is still playing joins
+  // when its season is over.
+  "carousel": {
+    // a head coach in his minSeasons-th season or later: fire chance (cut - results) x slope, at most max; results =
+    // this season's win share x thisWeight + last season's x (1 - thisWeight)
+    "hcFire": { "minSeasons": 2, "cut": 0.42, "slope": 2.0, "max": 0.85, "thisWeight": 0.65 },
+    // a coordinator whose unit ranked in the bottom `bottom` (points for / against) after his first season
+    "coordFire": { "bottom": 6, "chance": 0.35, "minSeasons": 2 },
+    // a new head coach brings his own: each coordinator stays only if their tie is Good or better, else goes with this chance
+    "newHcSweep": 0.4,
+    // expiring deals: re-signed when he's at least the league's typical fit for the job less `fitMargin`, under
+    // `maxAge`, with chance `keep`
+    "expiring": { "fitMargin": 1.5, "maxAge": 64, "keep": 0.9 },
+    // an offer's acceptance: out of work, a promotion, a lateral move; plus winning team
+    "accept": { "unemployed": 0.9, "promotion": 0.8, "lateral": 0.25, "winningBonus": 0.1 },
+    // another club allows a lateral move with this chance
+    "permission": 0.5,
+    // the club's fogged read of a candidate (sd on the 1-20 market rating), and its head coach's pull toward his tree
+    "readSd": 1.0, "treeBonus": 1.0, "tieWeight": 0.02,
+    // asks: an unemployed man takes `unemployedAsk` of his value, an employed one wants `employedAsk`
+    "unemployedAsk": 0.95, "employedAsk": 1.1,
+    // offers a day per club, and the deadline for AI clubs (camp): any seat still open is filled from the pool
+    "offersPerDay": 2
+  },
+  // League start: men out of work (fired or between jobs, their last job ended last season), so the first carousel
+  // needn't be filled by generated people
+  "startPool": { "Head coach": 8, "Offensive coordinator": 8, "Defensive coordinator": 8, "Special teams coordinator": 4,
+                 "Position coach": 16, "Quality control coach": 10, "General manager": 6, "Director of player personnel": 4,
+                 "College scout": 6, "Pro scout": 3, "Team doctor": 2, "Head athletic trainer": 2, "Strength and conditioning coach": 3 },
+  // QC coaches (section 7's first rung): one per side on every club, added at league start on their own stream
+  "qcCoaches": { "perSide": 1, "quality": -1.5 },
+
+  // Staff morale (section 1; S1 one word for players and staff; S2; S11). The level is the sum of his reasons now:
+  // dated ones that fade (results, control, career, respect, pride) and standing ones read live (pay, security,
+  // scheme freedom, workload, colleagues), each scaled by the matching coach preference (importance / 10).
+  // `mult`: the effective-rating chain's morale step (group slider -> workload stretch -> morale), halved at
+  // professionalism `professionalismFrom`+.
+  "morale": {
+    "levels": { "words": ["Checked out", "Unhappy", "Unsettled", "Content", "Happy"], "cuts": [-1e9, -10, -4, 3, 10],
+                "mult": [0.88, 0.94, 0.98, 1.0, 1.03] },
+    "professionalismFrom": 16,
+    // staff approval (S4): the ties with you (3/2/1) and morale (3/2/1, 50 + approvalScale x the score), this share each
+    "approvalWeight": 0.5, "approvalScale": 2.5,
+    "results": { "win": 1.0, "loss": -1.0, "fade": 42 },
+    "pay": { "under": 0.85, "over": 1.15, "size": 3 },
+    "security": { "lastYear": -2, "hotSeat": -3 },
+    "scheme": { "size": -2 },
+    "workload": { "over": -3, "light": -1, "lightFrom": 0.8, "ambitionFrom": 14 },
+    "colleagues": { "hostileBelow": -40, "size": -2 },
+    // dated events: [size, fade days]
+    "events": { "passedOver": [-3, 365], "promoted": [3, 365], "blocked": [-2, 180], "extension": [2, 240], "raiseGiven": [3, 240],
+                "raiseRefused": [-4, 365], "playCallingGiven": [2, 56], "playCallingTaken": [-3, 56], "clinic": [1.5, 365],
+                "pride": [2, 365], "keptAgainstWill": [-4, 365], "promiseKept": [2, 240], "promiseBroken": [-5, 365] },
+    // control, respect and career land on his tie with you too (S2, #87's rule: sized together): x tieScale, lasting
+    // this many seasons
+    "onTie": { "passedOver": 1, "promoted": 1, "blocked": 1, "extension": 1, "raiseGiven": 1, "raiseRefused": 1.5,
+               "playCallingGiven": 0.5, "playCallingTaken": 1, "keptAgainstWill": 1, "promiseKept": 1, "promiseBroken": 2 },
+    "tieScale": 3.0
+  },
+
+  // Requests (section 2; S6, S7). A trigger (outgrown pay: value 125 % of salary at Black Monday; more responsibility;
+  // rival interest; a breakout) asks with askChance x his financial ambition and ego; after any request the odds
+  // recover over `recover` days (no caps). Your club's requests stay open offseasonDays / inSeasonDays, then your
+  // staff decide. A Checked out man asks to be released at each window (Black Monday, after the draft) with
+  // releaseChance. AI answers by the GM's philosophy (S10).
+  "requests": {
+    "askChance": 0.6, "recover": 182, "outgrown": 1.25, "offseasonDays": 14, "inSeasonDays": 7, "releaseChance": 0.6,
+    "negotiateAccept": 0.6, "talkBase": 0.35,
+    "ai": { "payBase": 0.5, "spender": 0.02, "ruthless": 0.02, "keyMan": 0.15, "winNowCoordinator": 0.15, "keepKeyMan": 0.5 }
+  },
+
+  // Clinics (section 3; S7): from the day after the draft until camp. About +growth on each target rating over the next
+  // 12 months (applied at the league year) by learning (x0.8-1.2), age (full to 35, half at 50, little after 60) and
+  // a second clinic in a year growing him half as much. Paid from the football staff budget. AI clubs book about
+  // aiMean a year by the owner's spending and the GM's horizon (a rebuilding club sends young coaches).
+  "clinics": {
+    "growth": 0.6, "aiMean": 2.5, "aiMax": 5,
+    "kinds": {
+      "position":   { "ratings": [], "costM": 0.05 },
+      "scheme":     { "ratings": ["offence", "defence"], "costM": 0.06 },
+      "game":       { "ratings": ["play_calling", "game_preparation", "game_management"], "costM": 0.08 },
+      "leadership": { "ratings": ["influence"], "costM": 0.07 },
+      "medical":    { "ratings": ["diagnosis", "treatment", "prevention", "conditioning"], "costM": 0.05 },
+      "scouting":   { "ratings": ["sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"], "costM": 0.04 }
+    }
+  },
+
+  // Player <-> coach ties (S3; scheme fit from S3b), at season end on #5's scale. Played for him: a slow + each season
+  // together (x startedMult if he started), lasting `lasting` seasons; his position coach 0.75 of it, his coordinator
+  // half. Developed him: grew `grewBy`+ overall in the season. Fairness: among his group's best (no more than
+  // `starters` teammates `fairMargin`+ better) yet starting under a quarter of `fairGames`+ games: on his tie with whoever
+  // set the chart. A coach he liked (`likedFrom`+) fired: on his tie with you x closeness. Scheme fit: his grade in the
+  // team's schemes against his overall (`fitGood` or better +, `fitBad` or worse -) on his coordinator.
+  "ties": {
+    "playedFor": 2.0, "startedMult": 2.0, "lasting": 3, "grewBy": 3, "developed": 6.0,
+    "fairMargin": 2, "fairGames": 8, "fairness": -8.0, "likedFrom": 30, "coachFired": -10.0,
+    "schemeFit": 4.0, "fitGood": -1.0, "fitBad": -5.0, "moraleFrom": 30, "interest": 0.08
+  }
+}

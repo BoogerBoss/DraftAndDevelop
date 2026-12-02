@@ -2,6 +2,7 @@
 // docs/handoffs/sim-integration-notes.md section 2; choices not settled there are logged in
 // docs/handoffs/ui-prototype-inferences.md.
 
+#include "footballmgmt/analytics_ingest.h"
 #include "footballmgmt/sim_bridge.h"
 
 #include <algorithm>
@@ -166,6 +167,7 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
         const std::string& team = side == 0 ? g.home : g.away;
         m.specialists[side] = {specialist(w, team, "K"), specialist(w, team, "P")};
     }
+    m.setup.rules = sim_rules(w.rules); // group 10 M1: this season's rules
     m.setup.seed = g.seed;
     m.setup.playoff = g.playoff;
     // #90: home-field advantage is the crowd (the stadium's atmosphere; 75 and up a full house); none at a neutral site.
@@ -173,6 +175,33 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
     m.setup.crowd = fsim::Scalar(std::clamp(home_crowd(w, g.home), 0.0, 1.0));
     m.setup.fast.on = fast;
     return m;
+}
+
+fsim::Rules sim_rules(const Rules& r)
+{
+    fsim::Rules s; // the engine's defaults for everything it doesn't take from the league
+    s.quarter_seconds = fsim::Scalar(r.timing.quarterMinutes * 60);
+    s.two_minute_warning = r.timing.twoMinuteWarning ? fsim::Scalar(120) : fsim::Scalar(0);
+    s.timeouts_per_half = r.timing.timeoutsPerHalf;
+    s.overtime_seconds = fsim::Scalar(r.overtime.lengthMinutes * 60);
+    s.playoff_overtime_seconds = fsim::Scalar(r.overtime.playoffLengthMinutes * 60);
+    s.first_down_yards = r.downsAndField.yardsToGain;
+    s.punt_touchback = r.downsAndField.puntTouchbackYardLine;
+    s.touchdown_points = r.scoring.touchdown;
+    s.field_goal_points = r.scoring.fieldGoal;
+    s.safety_points = r.scoring.safety;
+    s.extra_point_points = r.scoring.pointAfter;
+    s.two_point_points = r.scoring.twoPoint;
+    s.two_point_from = fsim::Scalar(r.scoring.twoPointYardLine);
+    auto yards = [&](const char* key, int& field) {
+        if (const PenaltyRule* p = r.penalty(key)) field = p->yards;
+    };
+    yards("false_start", s.false_start_yards);
+    yards("offside", s.offside_yards);
+    yards("offensive_holding", s.holding_yards);
+    yards("defensive_holding", s.defensive_holding_yards);
+    yards("offensive_pass_interference", s.opi_yards);
+    return s;
 }
 
 SimGameTracker::SimGameTracker(const fsim::Game& game) : last_(game.state()), logSeen_(game.log().size()) {}
@@ -247,6 +276,9 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
         r.quarter = gi.quarter;
         b.injuries.push_back(r);
     }
+    b.plays = game.plays();
+    b.lineups = m.lineups;
+    b.specialists = m.specialists;
     if (b.score[0] == b.score[1] && !g.allowTie && !g.playoff) {
         // A playoff game never ends tied (the sim plays overtime periods until someone wins). A regular-season game
         // with ties off is settled by a seeded coin: three points to the winner (the sim's regular-season overtime
@@ -392,9 +424,16 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
                 add_stat_line(s.line, pl.line);
             }
         ++gamesPlayed;
+        analytics_ingest(w, b); // #14 Part B: the play records into the analytics counts
         const std::string id = b.gameId;
         boxes[id] = std::move(b);
     }
+    // #14: play records are kept for the current and last season only (older games keep their box scores)
+    for (auto& [gid, bx] : boxes)
+        if (bx.season < w.year.season - 1 && !bx.plays.empty()) {
+            bx.plays.clear();
+            bx.plays.shrink_to_fit();
+        }
     seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     return scores;
 }

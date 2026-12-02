@@ -88,7 +88,8 @@ OJson player_json(const LeagueReport& r, const Player& p)
     for (std::size_t i = 0; i < d.hidden.size(); ++i) hidden[d.hidden[i].key] = p.hidden[i];
     j["hidden"] = hidden;
     OJson tend = OJson::object();
-    for (std::size_t i = 0; i < d.tendencies.size(); ++i) tend[d.tendencies[i].key] = p.tendencies[i];
+    for (std::size_t i = 0; i < d.tendencies.size(); ++i)
+        if (!d.tendencies[i].coachOnly) tend[d.tendencies[i].key] = p.tendencies[i]; // #95 T7: the coach-only four stay hidden
     j["tendencies"] = tend; // #74: 1-20
     OJson prof = OJson::object();
     for (const auto& role : d.graded_roles(p.group)) prof[role] = p.proficiency.count(role) ? p.proficiency.at(role) : d.floor(p.position, role);
@@ -231,6 +232,8 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         for (const auto& g : s.games)
             games.push_back({{"id", g.id}, {"week", g.week}, {"home", g.home}, {"away", g.away}, {"neutral", g.neutral}, {"travelKm", g.travelKm},
                              {"travelTier", g.travelTier}, {"transatlantic", g.transatlantic}, {"kind", g.kind}});
+        for (std::size_t i = 0; i < s.games.size(); ++i)
+            if (!s.games[i].site.empty()) { games[i]["site"] = s.games[i].site; games[i]["siteName"] = s.games[i].siteName; }
         j["games"] = games;
         OJson byes = OJson::object(), byeWeeks = OJson::object();
         for (const auto& [t, w] : s.byes) {
@@ -294,7 +297,8 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         for (const auto& x : d.hidden) hd.push_back({{"key", x.key}, {"label", x.label}, {"scale", {1, 20}}}); // #27: hidden traits 1-20
         j["hiddenDefs"] = hd;
         OJson td = OJson::array();
-        for (const auto& x : d.tendencies) td.push_back({{"key", x.key}, {"label", x.label}, {"low", x.low}, {"high", x.high}});
+        for (const auto& x : d.tendencies)
+            if (!x.coachOnly) td.push_back({{"key", x.key}, {"label", x.label}, {"low", x.low}, {"high", x.high}});
         j["tendencyDefs"] = td;
         OJson trd = OJson::array();
         for (const auto& x : d.traits) trd.push_back({{"key", x.key}, {"label", x.label}, {"scale", {1, 20}}, {"drives", x.drives}});

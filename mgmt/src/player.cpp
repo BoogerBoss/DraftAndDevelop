@@ -144,7 +144,7 @@ PlayerDefs load_player_defs(const DataDir& dir)
         for (const char* need : {"learning", "healing", "injury_proneness", "clutch", "consistency", "concentration", "adaptability", "dirtiness"})
             if (!d.hiddenIdx_.count(need)) p.add(std::string("hidden traits must include '") + need + "'");
         for (const auto& x : j.at("tendencies")) {
-            TendencyDef td{get_str(x, "key", p), get_str(x, "label", p), get_str(x, "low", p), get_str(x, "high", p)};
+            TendencyDef td{get_str(x, "key", p), get_str(x, "label", p), get_str(x, "low", p), get_str(x, "high", p), x.value("coach", false)};
             d.tendencyIdx_[td.key] = static_cast<int>(d.tendencies.size());
             d.tendencies.push_back(td);
         }

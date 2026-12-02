@@ -37,7 +37,7 @@ int count_kind(const World& w, const std::string& k)
 
 } // namespace
 
-TEST_CASE("free agency: the market runs in days — verbal deals, signings, tenders; stars go first")
+TEST_CASE("free agency: the market runs in days — verbal deals, signings, tenders; stars go first [slow]")
 {
     const World& w = run2().f.w();
     std::vector<const FaSigning*> y2028;
@@ -135,7 +135,7 @@ TEST_CASE("free agency: an RFA offer sheet — matched keeps him, not matched se
     CHECK_FALSE(offer_sheet(w, newer, ros[5]->id, 3, 2000000).empty()); // too late
 }
 
-TEST_CASE("free agency: a late market signs veterans after the main period, one-year deals; the star report adds up (#184-185)")
+TEST_CASE("free agency: a late market signs veterans after the main period, one-year deals; the star report adds up (#184-185) [slow]")
 {
     Franchise f{DataDir(), {"default-32", 5151}};
     f.run_league_year();
@@ -155,7 +155,7 @@ TEST_CASE("free agency: a late market signs veterans after the main period, one-
     }
 }
 
-TEST_CASE("free agency: in season a veteran must beat the team's own practice-squad player once system knowledge and money count (#184)")
+TEST_CASE("free agency: in season a veteran must beat the team's own practice-squad player once system knowledge and money count (#184) [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 6161}};
     f.run_league_year();

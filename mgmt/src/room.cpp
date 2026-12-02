@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+#include "footballmgmt/facilities.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
@@ -584,12 +585,12 @@ void room_week(World& w, const std::string& team)
     // a new coach: a honeymoon from his reputation (the first time a player meets him)
     if (hc && L.coachId != hc->id) {
         L.coachId = hc->id;
-        const double rep = hc->roleFit.count("Head coach") ? hc->roleFit.at("Head coach") : 10.0;
+        const double rep = hc->reputation >= 0 ? hc->reputation : hc->roleFit.count("Head coach") ? hc->roleFit.at("Head coach") : 10.0; // #13: his reputation
         for (const Player* p : w.on_team(team, Status::Roster))
             if (!w.ties.count(p->id + "|" + hc->id))
                 tie_reason(w, p->id, hc->id, "honeymoon", num(B, "honeymoon", 12) * (rep - 6.0) / 10.0, "A new head coach (" + hc->name() + ")", {}, num(B, "honeymoonSeasons", 0.5));
     }
-    L.buyIn = std::clamp(50.0 + team_buy_in(w, team) / 2.0, 0.0, 100.0);
+    L.buyIn = std::clamp(50.0 + team_buy_in(w, team) / 2.0 + facility_value(w, team, "cohesion"), 0.0, 100.0); // #78: the locker room
 
     // the Room: both measures past their extreme lines for weeks; sticky once there
     const Json& D = R(w).at("room");

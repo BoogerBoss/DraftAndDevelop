@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <map>
 #include <optional>
@@ -10,6 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "footballmgmt/analytics_types.h"
 #include "footballmgmt/contract_types.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/depth_types.h"
@@ -98,13 +100,7 @@ struct JointBooking {
     std::vector<int> brawlDays;        // days a brawl ended the session early
 };
 
-// MG27: one dated mood reason (Topic 5 S3): a true size that fades to nothing over fadeDays.
-struct MoodReason {
-    int day = 0, fadeDays = 28;
-    std::string kind, cause, team;
-    double size = 0;
-    double vented = 0; // #6: the share that no longer counts toward pressure (a break aired it)
-};
+// MoodReason (MG27): person.h, shared with staff morale (#13).
 // #6: a cause players rally behind (Pay him, Keep him, Keep the coach, Treat us right).
 struct CauseState {
     std::string kind, subject, answer;
@@ -167,6 +163,29 @@ struct OwnerGoal {
     double threshold = 0, base = 0, sum = 0;
     int need = 0, years = 0, progress = 0, startSeason = 0;
     bool below = false; // the metric must stay at or under the threshold (dead money, rank, incidents)
+    // #15: the area its stakes land in (goals; a culture goal's own area), the band's top (the win goal: wins up to
+    // it are "met", above it taper), the review's result word and its points
+    std::string area = "goals";
+    int top = 0;
+    std::string result;
+    double points = 0;
+    bool swapped = false; // #15 Q5: it came in a swap at camp
+};
+// #15 section 3: the owner's yearly expectation (first read at the review, fixed at camp)
+struct OwnerExpectation {
+    int season = 0;
+    double share = 0.5;
+    int low = 0, high = 0;
+    std::string headline;
+    bool fixed = false;
+    std::vector<std::pair<std::string, int>> why; // factor, +1 / -1
+};
+// #15 section 6: a meeting's (or the final warning's) condition about one area, judged after `untilGames`
+struct OwnerCondition {
+    std::string area, text;
+    int season = -1, untilGames = -1, need = 0;
+    double base = 0, base2 = 0;
+    bool warning = false; // it is the pre-firing warning (overall Low or Very low)
 };
 struct OwnerState {
     std::map<std::string, int> scales; // patience, spending, horizon, involvement, motive (1-20)
@@ -181,6 +200,28 @@ struct OwnerState {
     int gmSeasons = 0; // full seasons the current GM has had
     bool pitchAccepted = false;
     double extraBudgetM = 0; // from an accepted pitch (MG32 reads it)
+    // #16 section 2: the warning rule (a warning in this spell at Low or Very low before any firing), the final
+    // warning (win `finalWins` of the first `finalGames` next season), the per-club review (the season it ran)
+    bool inSpell = false, spellWarned = false;
+    int finalSeason = -1, finalWins = 0, finalGames = 0;
+    int reviewedSeason = -1;
+    std::string nextVision; // #16 section 4: your plan answer becomes the first vision (owner.json id; drawn at the league year)
+    int nextVisionYears = 0;
+    // the standing's Why? lines this proposal adds (Culture: interest elsewhere; a condition broken), newest last
+    struct Line { int day = 0; std::string area, text; double size = 0; };
+    std::vector<Line> lines;
+    // #15: standing by five areas (winning, development, culture, goals, money; 0-100 each); `standing` is their
+    // weighted mean (derived, kept for saves and the approval group)
+    std::map<std::string, double> areas, areasWeekAgo;
+    OwnerExpectation expectation;
+    OwnerCondition meeting, finalCondition;
+    int swapSeason = -1;      // the season the camp swap was used
+    bool swapOpen = false;    // camp opening until the first game
+    int reopenedSeason = -1;  // the owner eased a goal himself
+    int meetingsThisSeason = 0;
+    // the goals the last review judged (results kept: the review now draws next season's goals at once)
+    std::vector<OwnerGoal> lastGoals;
+    int lastGoalsSeason = -1;
 };
 // MG32 business (Topic 6): one home game's gate, a season's books, the team's business state.
 struct GateRecord {
@@ -200,11 +241,37 @@ struct BusinessBooks {
     double revenue() const { return ticketsM + suitesM + concessionsM + merchM + tvM + playoffsM; }
     double result() const { return revenue() - playerCashM - operationsM; }
 };
+// #49 B7 (group 9 M3): one sponsor offer (the director's three a season) and what the club took
+struct SponsorOffer {
+    std::string id, name, label, kind;   // pool id (S1-S3, C1-C18), the generated firm, what it is, safe | cost
+    std::map<std::string, double> upM;    // area (or "any" / "each") -> $M as offered (the director's quality in it)
+    std::string word;                     // the director's risk word ("" for none); never a number
+    double chance = 0, size = 0;          // the truth under the word (hidden): odds and size of the downside
+    std::string fanType;                  // where a fan hit would land
+};
+struct SponsorState {
+    int season = -1, offerDay = -1;
+    std::vector<SponsorOffer> offers;
+    int taken = -2;                       // -2 open, -1 turned down, else the offer's index
+    bool delegated = false;               // the marketing director chooses (you: off by default)
+    std::string by, area;                 // you | director | ai; the area an "any" offer paid into
+    // this league year's terms
+    bool lockFacilities = false, campAway = false, media = false;
+    int slots = 0;
+    double coachLoad = 0, discountM = 0, discountMinM = 0, atmosphereDown = 0, perWinM = 0, betWinM = 0, betLoseM = 0;
+    std::map<std::string, double> streamUp, satDown;
+    double nextYearM = 0;                 // next year's letter: + or - (C6, C13, C14)
+    // fan revenue lost to a fan hit, coming back (each: this year's cut, then less each season)
+    struct FanCut { std::string type; double cut = 0; int left = 0, of = 0; };
+    std::vector<FanCut> fanCuts;
+    std::vector<std::string> past;        // "2028: Summit Motors (C2), you"
+};
 struct BusinessState {
     std::string priority = "balanced";                    // fill_seats | balanced | profit (the delegate layer)
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
     double seasonPrice = 1;                               // the ticket price set before the season (season tickets); games move within a band of it
     double totalBudgetM = 0, ownerShare = 0.25;
+    std::map<int, double> floorPaidM;                     // #17: a missed cash floor, paid by the owner (outside the budget), by league year
     std::map<std::string, double> budget;                 // area -> $M this league year
     double fanBaseK = 0;                                  // thousands
     std::map<std::string, double> mix, sat;               // fan type -> share / satisfaction 0-100
@@ -213,6 +280,21 @@ struct BusinessState {
     BusinessBooks books;                                  // this season so far
     std::vector<BusinessBooks> history;
     std::vector<GateRecord> gates;                        // this season's home games
+    // #49 (group 9 M2): the owner's letter - three areas (players, staff, facilities; `budget` holds each area's
+    // money now), each with a floor and a ceiling; goodwill from his standing, last year's carry-over and what an
+    // advance must repay; his running costs (out of sight); the unspent money he kept; the Off layer's scale
+    std::map<std::string, double> floor, ceiling, letterSplit;
+    double goodwill = 1.0, carryM = 0, paybackM = 0, nextPaybackM = 0, keptM = 0, runningM = 0, offScale = 1.0;
+    double lastTotalM = 0, lastCarryM = 0, prevTotalM = 0;
+    int letterSeason = -1;
+    std::string letterWhy;
+    // B3 asking the owner over a ceiling: the open ask (a counter waits for your answer), his last no by player, and
+    // B6 his OK over his comfort line ("player|season" -> 1 yes / 0 no)
+    struct Ask { int day = -1; std::string area, playerId, answer; double amountM = 0, share = 0, counterShare = -1; };
+    Ask ask;
+    std::map<std::string, int> lastNo;
+    std::map<std::string, int> dealOk;
+    SponsorState sponsor;                                 // #49 B7
 };
 struct FiringRecord {
     int season = 0, day = 0;
@@ -336,13 +418,17 @@ struct InjuryReportWeek {
     int season = 0, week = 0;
     std::vector<InjuryReportLine> lines;
 };
-// MG26: a facility (Topic 4 C).
+// MG26: a facility (Topic 4 C); #78 (group 9 M4): one part of a group (facilities.h), keyed by its part id.
 struct Facility {
     int level = 3;
-    double condition = 1.0; // falls without upkeep; at 0 the level drops
-    int target = 0;         // a level being built (0 = none)
+    double condition = 1.0; // before #78 (condition decline); unused since ageing replaced it
+    int target = 0;         // the level an upgrade builds (0 = none)
     int readyDay = -1;
-    double spentM = 0;      // this league year
+    double spentM = 0;      // this league year: upkeep + project payments so far
+    int clockDay = 0;       // #78 F5: the ageing clock (the last upgrade or renovation)
+    std::string project;    // "" | upgrade | renovate
+    int startDay = -1;
+    double costM = 0, paidM = 0; // the project's price and what's paid of it
 };
 
 // MG23: a retirement, for the soak's career and retirement-age figures.
@@ -456,6 +542,7 @@ struct PlayerFile {
     bool tradeRequested = false;       // MG28
     // MG29 discipline
     int suspendedGames = 0, pedOffences = 0, flagrants = 0;
+    int leagueIncidents = 0;           // #83: league incidents ruled on (repeat offenders get more)
     std::string pendingIncident;       // under investigation: conduct | recreational | ped
     int rulingDay = -1;
     double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
@@ -618,6 +705,7 @@ struct TeamFile {
     // MG26
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
     std::map<std::string, Facility> facilities;  // type -> facility
+    double clinicSpendM = 0;                     // #13 section 3: clinics booked this league year, $M
     LockerRoom locker;                           // MG28
     OwnerState owner;                            // MG31
     BusinessState business;                      // MG32
@@ -680,6 +768,116 @@ struct FuturesTodo {
     int decideDay = 0;
 };
 
+// Group 10 M1: one dated league event (league_timeline.h)
+struct LeagueEvent {
+    int season = 0, day = 0;
+    std::string kind, text;
+    Json data;
+};
+// Group 10 M2 (#17): how the cap grows. One season's draw: the year type and its growth parts (drawn in December,
+// hidden until cap day), the December public range, and the cap once announced.
+struct CapSeason {
+    std::string type;                 // flat | normal | big ("" before December)
+    double base = 0, local = 0, tv = 0, growth = 0; // growth = max(0, base + local + tv)
+    Money lo = 0, hi = 0;             // the December public range (0 before it)
+    bool announced = false;           // cap day has set it
+    std::string tvCategory;           // the new TV deal's category when its jump lands this season
+};
+// The league's one national TV deal (#17 section 5).
+struct TvDeal {
+    int start = 0, end = 0;           // seasons the running deal covers
+    std::string status = "running";   // running | talks | signed (the next deal agreed, not started)
+    int talksDay = -1, signDay = -1;  // when talks opened; the (drawn) signing day, then the day it was signed
+    std::string category;             // the next deal: modest | solid | blockbuster | disappointing
+    double jump = 0;                  // extra cap growth in the next deal's first season
+    int nextLength = 0;               // the next deal's seasons
+};
+struct CapEconomy {
+    bool ready = false;
+    std::string model = "revenue";    // revenue | fixed (locked at save start)
+    std::map<int, CapSeason> seasons;
+    std::map<int, double> index;      // the league price index (1 at the figures' base season): every money figure
+    std::map<int, double> tvFactor;   // TV money's multiplier from the deals' jumps (1 before the first new deal)
+    TvDeal tv;
+    std::vector<Json> deals;          // past and running deals (start, end, category, jump)
+    std::map<std::string, std::map<int, std::pair<Money, Money>>> staffRange; // team -> season -> its staff's read
+};
+// Group 10 M3 (#83): the league office - one person, the commissioner (league_office.h).
+struct Commissioner {
+    std::string id, first, last;
+    int age = 60, since = 0, retireAge = 72; // since: the season he took office
+    std::vector<int> personality;            // the 9 player traits, 1-20 (the one person model, #27)
+    std::map<std::string, int> mind;         // consistency, clutch, learning (1-20): his Consistency is mind consistency
+    int strictness = 10;                     // lenient 1 <-> strict 20
+    std::string name() const { return first + " " + last; }
+};
+// One ruling (news; yours are to-dos).
+struct OfficeRuling {
+    int day = 0, season = 0;
+    std::string playerId, team, kind, detail, quote, commissioner;
+    int games = 0;
+    Money fine = 0;
+    double point = 0;        // where in the offence's range it landed (0 = its low end, 1 = its top)
+    double expected = 0;     // where the owners expected it (no noise)
+};
+// One commissioner's time in office (the almanac's eras).
+struct CommissionerEra {
+    std::string commissioner, name, ended; // ended: retired | voted_out | "" (in office)
+    int from = 0, to = 0, strictness = 10, consistency = 10;
+    int rulings = 0, conductRulings = 0, conductGames = 0;
+};
+struct LeagueOffice {
+    bool ready = false;
+    Commissioner current;
+    std::vector<CommissionerEra> eras;
+    std::vector<OfficeRuling> rulings;   // every ruling (the export shows the recent ones)
+    double approval = 60;                // the owners' approval of him, 0-100
+    int lastVoteSeason = -100, nextId = 1;
+};
+// Group 10 M4 (#18): the competition committee (committee.h). A proposal moves one catalogue entry a step.
+struct CommitteeProposal {
+    std::string id, entry;               // "P2031-1"; the catalogue entry
+    int published = 0, voteSeason = 0;   // the day it was published; the league year of its vote (the annual meeting)
+    Json from, to;                       // the values (one per key) before and after
+    int direction = 0;                   // +1 more scoring, -1 less, 0 neither
+    std::string kind, trigger, stance;   // rule | revenue; why it was raised; the commissioner's stance
+    double strength = 0;
+    bool repeal = false;                 // a step back toward an earlier value
+    bool voted = false, passed = false, overridden = false;
+    int yes = 0, need = 0;
+    std::map<std::string, bool> votes;   // team -> yes
+};
+// A passed change and how the league read it.
+struct CommitteeChange {
+    std::string proposal, entry;
+    int announced = 0, effective = 0;    // league year of the vote; the season it takes effect
+    int direction = 0;
+    double expectPoints = 0;             // the catalogue's estimate (points a team-game)
+    double measured = 0, scale = 1;      // after its first season: points change measured, and the nudges' rescale
+    bool measuredDone = false;
+    std::map<std::string, double> nudges; // position key -> % of AI value
+};
+struct LeagueCommittee {
+    bool ready = false;
+    std::vector<CommitteeProposal> proposals;
+    std::vector<CommitteeChange> changes;
+    std::map<std::string, int> waitUntil, lockedUntil; // entry -> first league year it may be proposed again
+    std::map<std::string, double> carry;               // entry -> extra strength next year (a narrow fail)
+    std::map<std::string, bool> userVotes;             // proposal id -> your vote (unset: your staff vote)
+    bool commissionerMode = false;                     // the save's permanent badge (an overridden vote)
+    double basePoints = 22, drift = 0;                 // the placeholder engine's league scoring: base and era drift
+    std::map<std::string, std::map<std::string, double>> roleFactor; // team -> position key -> AI value factor
+    std::map<std::string, double> hot;                 // scheme family -> trend (success over two seasons; + champion)
+    std::map<std::string, double> counter;             // defensive family -> counter pull (an offensive family past 35 %)
+    std::map<std::string, double> fashion;             // coach profile -> share of recent successful head-coach hires
+    std::map<int, Json> schemeSeasons;                 // season -> shares and wins per family, the champion's
+    std::map<int, Json> reports;                       // season -> the State of the League report
+    std::map<std::string, int> hosted, refused;        // team -> last season it hosted an international game / refused
+    double baseTie = 0.12;                             // the placeholder engine's overtime tie chance at the league's start
+    int baseByes = -1, baseWindowLast = 0;             // the league's own byes a team and bye window (a second bye at 18+ games)
+    int nextId = 1;
+};
+
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
@@ -702,6 +900,46 @@ public:
     const Rules& rules;
     RosterPolicy policy;
     StaffDefs sd;
+    std::map<std::string, double> staffDemand; // #13 section 4: a role's demand on the coach market (1 = none set)
+    // #13: what a club still owes a man it let go with years left (fully guaranteed; offsets: his new pay reduces it)
+    struct StaffOwed { std::string team, staffId; long long perYear = 0; int lastSeason = 0; };
+    std::vector<StaffOwed> staffOwed;
+    // Group 10 M1 (league_timeline.h): the league timeline and rules by season
+    std::vector<LeagueEvent> timeline;
+    Json rulesBase;                                  // the league's rules as it began (resolved)
+    std::map<int, Json> rulesPatches;                // effective season -> the change (a preset's shape; merged)
+    std::map<int, std::vector<std::string>> rulesChanged; // season -> what changed ("group.setting: a -> b")
+    CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
+    LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
+    LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
+    // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
+    std::map<int, std::map<std::string, double>> staffSoak;
+    std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)
+    // #13 sections 2 and 6 (S6): raise and release requests, the shared cards; yours wait until the deadline
+    struct StaffRequest {
+        int id = 0, day = 0, deadline = 0;
+        std::string team, staffId, kind, trigger; // kind: raise | release
+        long long ask = 0;
+        std::string answer;                       // "" while open
+    };
+    std::vector<StaffRequest> staffRequests;
+    int nextStaffRequestId = 0;
+    // #16 your career (group 8 M3; seat.h): you, every seat holder's resume rows, the searches, your interviews,
+    // offers and approaches, your coaches' offers (keep him), Executive of the Year by season, soak counts by season
+    You you;
+    std::vector<SeatTerm> seatTerms;
+    std::deque<SeatSearch> seatSearches; // a deque: a hire can open another club's search while one is being read
+    std::vector<YouInterview> youInterviews;
+    std::vector<SeatOffer> seatOffers;
+    std::vector<YouApproach> youApproaches;
+    std::vector<KeepHim> keepHim;
+    int nextJobId = 0;
+    std::map<int, std::string> execOfYear;
+    std::map<int, std::map<std::string, double>> seatSoak;
+    AnalyticsStore analytics;                  // #14 Part B (analytics.h): counts, percentiles, WAR, tidbits
+    std::vector<RetiredPerson> retiredPeople;  // #71: everyone who retired, so his page lives on (person_page.h)
+    std::map<std::string, std::vector<std::string>> staffInterviews; // R9: "team|role" -> coaches it interviewed this cycle
+    std::set<std::string> interviewsRefused;                         // R9: "staff|season" you refused sideways interviews for
     DepthData depthData;
     SchemeData schemes;
     ContractFigures figures;

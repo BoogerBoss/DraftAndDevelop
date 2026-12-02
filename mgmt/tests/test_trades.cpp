@@ -118,7 +118,7 @@ TEST_CASE("trades: \"what would make this work?\" adds picks until the other sid
     }
 }
 
-TEST_CASE("trades: AI teams trade during a season; every deal looked fair to the side that accepted; scout report")
+TEST_CASE("trades: AI teams trade during a season; every deal looked fair to the side that accepted; scout report [slow]")
 {
     Franchise f(DataDir(), {"default-32", 2027});
     std::vector<std::string> problems;

@@ -19,6 +19,7 @@
 #include <string>
 #include <vector>
 
+#include "footballmgmt/analytics.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/franchise.h"
@@ -42,7 +43,8 @@ struct Stop {
 // recommendation; Delegate = let the staff handle this item and every later one of its kind.
 struct TodoItem {
     int id = 0;
-    std::string kind;            // trade_offer | injury | roster
+    std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
+                                 // committee_ballot | committee_result
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
@@ -217,6 +219,12 @@ public:
     const PlanChoice& plan_choice() const { return plan_; }
     std::string set_plan(const PlanChoice& c);           // "" or why not (values out of range)
     const std::vector<PlanRecord>& plan_records() const { return planRecords_; } // your games' plans, oldest first
+    // --- #14 B8 game-day advice: your director of analytics at a decision in your live game (kind: fourth | two |
+    // timeout); not available without a director, with the setting off, or when it isn't a decision point. The
+    // setting is yours and changes nothing in the league, so it isn't journaled.
+    Advice advice(const AnSituation& s, const std::string& kind) const { return game_day_advice(w(), team_, s, kind); }
+    bool advice_on() const { return w().analytics.adviceOn; }
+    void set_advice_on(bool on) { w().analytics.adviceOn = on; }
     // A game played outside the engine: its box score goes in the journal, so a load replays it as played.
     void record_played(const SimBoxScore& box);
     std::size_t journal_size() const { return journal_.size(); }
@@ -245,6 +253,8 @@ private:
     std::set<std::string> delegated_;
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
+    std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;
     bool userTrade_ = false;             // a trade you made or accepted is executing (the gate lets it through)
     Json journal_ = Json::array();       // every command since the league began (save and load)

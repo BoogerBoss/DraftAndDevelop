@@ -189,7 +189,7 @@ TEST_CASE("#87 E the points budget: chemistry about -2 to +1 a side, buy-in abou
     CHECK(buy_in_points(L.w, L.team) == doctest::Approx(1));
 }
 
-TEST_CASE("#87 a season: groups gel, buy-in moves with results, the room has words")
+TEST_CASE("#87 a season: groups gel, buy-in moves with results, the room has words [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2027}};
     World& w = f.w();
