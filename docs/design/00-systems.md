@@ -1789,9 +1789,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/134-cut-blocks.md: drawn with a cut shape in the play;
      the rusher knocked over, staggered or hindered; rules as data, no ban option; a small injury chance): linemen cutting rushers on quick throws (hands down,
      fewer batted passes), the defender's injury risk, and the rules on where cuts are legal.
-135. **Linebackers reading the guards** (Rob 2026-12-02, from #131): a run key for linebackers (a pulling guard pulls
+135. **Defensive keys and run fits** (was linebackers reading the guards; Rob 2026-12-02, from #131; widened after research;
+     **approved 2026-12-02**, proposals/135-linebacker-keys.md: front gap rules; one key per defender with a pre-snap read;
+     false keys and sideways / downhill bite from existing ratings; run-fit roles by call; rush lanes, contain, spy;
+     outcomes from the play, measured curves as checks): a run key for linebackers (a pulling guard pulls
      them, a high hat says pass), on runs and play-action, read by play recognition, and exploited by pull play-action.
-136. **Protection calls by front** (Rob 2026-12-02, from #131): the slide toward the threat, man protection when the
+136. **Protection calls by front** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/136-protection-calls.md: slide size from the
+     first uncovered lineman; the Mike call, redirects, kick-inside, back-only flip, squeeze; the back's two-man read,
+     hot and sight; slide away from the first read by default; a pre-snap protection view toggle and sack blame): the slide toward the threat, man protection when the
      centre and both guards are covered, and the calls against overloads, read by the centre's and QB's pre-snap.
 137. **Tendency drift and training review** (Rob 2026-12-02, from #133): a finer pass on how tendencies change over a
      career, especially how older players naturally drift (experience, a body slowing down, habits settling), then
@@ -1800,6 +1805,23 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      placeholder of 6 from where he entered the league); and **Tendency work** as an individual training option
      (#133's draft: one tendency toward one end, his answer by coachability and ego, up to about 1 point a year
      beyond drift, less with age).
+138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135): move the offence's plays out of the sim's
+     code into data with a play format carrying every new tag: motion and shifts (#130: type, who moves, snap after set
+     or at the snap), the four play-action looks and who pulls (#131), drawn option routes and their branches (#129),
+     cut shapes (#134), two-play calls (#130), and each concept's false-key tags (#135). Then fill each scheme's stock
+     playbook to realistic volumes (motion about 70–85 % for wide-zone teams down to 40–50 % for tempo teams;
+     play-action about 25 % overall), since Rob ruled those rates come from the playbook, not a dial.
+139. **Defensive call sheets as data** (Rob 2026-12-02, from #130, #135): each coordinator's sheet by scheme: fronts
+     with their gap rules (#135), coverages, pressures and Cover 0, simulated pressures, stunts by style, and coverage
+     checks against trips, empty, crossers and stacks (#112, #130), with the spill or box call and the safety fit
+     style; Cover 0 and blitz rates then come from what's called.
+140. **Option offence** (Rob 2026-12-02, from #135): read option and its family as plays: dive, QB and pitch
+     assignments, the read player left unblocked; the edge's answers (squeeze, slow-play, a safety rolled onto the QB,
+     make the give) and the scrape exchange; QB run risk and injuries.
+141. **Calibrating estimates from public tracking data** (Rob 2026-12-02, from #129–#135): the public tracking data
+     released for the annual analytics competitions, mined to replace estimates: how often each key and tell tells
+     the truth, read and reaction times, safety trigger depth and time, the man-or-zone read from motion, option-route
+     and play-action outcomes. Downloads need Rob's OK when it starts.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
