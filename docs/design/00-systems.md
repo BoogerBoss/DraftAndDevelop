@@ -1773,7 +1773,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      quick sets), run blocking (zone, gap, power), play-action looks (run-like first steps, and **pulling linemen on
      play action**, e.g. a pulling guard on a boot or counter fake), and how each sells the fake (#98's play-action
      bite reads pass block technique).
-132. **Schedule opponent review** (Rob 2026-12-02): a review of how each team's opponents are chosen (01 A1–A6: the
+132. **Schedule opponent review** (Rob 2026-12-02; **approved 2026-12-02**, proposals/132-schedule-review.md: the rotation for 17+ games;
+     game days and primetime slots; weeks 1–2 and the last two always division games; flex; fairness checks; a
+     schedule release day; 2-game European road blocks replacing the no-back-to-back-transatlantic rule): a review of how each team's opponents are chosen (01 A1–A6: the
      pro rotation, division twice, one division in each conference, the rest by last season's finish, the extra game,
      international and neutral-site games, byes) against the real league's formula and its fairness (strength of
      schedule, travel, short weeks, primetime spread), and what's built against what's designed.
