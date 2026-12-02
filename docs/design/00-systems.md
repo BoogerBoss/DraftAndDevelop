@@ -1721,6 +1721,43 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      shortens by his personality and by odds: some go all-in (future picks for veterans, older free agents, deadline
      buys), most hold steady, a few play it safe. It shows in his moves' public why lines (#10) and in hot-seat news;
      a desperate GM is one you can trade with.
+126. **Betting odds** (Rob 2026-12-02): a fictional sportsbook's lines for every game (spread, total, moneyline), set in
+     the week of the game from the teams' strength, injuries and form, moving through the week (the injury report,
+     weather, public money), a closing line at kick-off and live odds during the game (from the sim's win probability,
+     #14). Shown on the game preview, the scoreboard and the broadcast; reporters and fans quote them (#55, #121);
+     results graded against the spread in the season's records. Also: season futures (title, division, awards).
+     Nothing in the game bets; it's the world's read on the game. Scope first: how close the line is to the truth
+     (the market can be fooled by fog, like everyone else).
+127. **Training camp focuses** (Rob 2026-12-02): a camp-wide plan set when camp opens, on top of #22's daily sessions
+     and 04 #8's development-against-injury-risk choice: what camp is for this year (install a new scheme, conditioning,
+     toughness, position battles, youth development, rest the veterans), which shapes the default session mix, rep
+     plans, how hard the bubble players are pushed, and the mood and news around camp. Builds on #22, #19 joint
+     practices, #32 conditioning and #107's code of conduct (camp opens with it).
+128. **Individual offseason plans** (Rob 2026-12-02): widen the offseason programme (04 P2, §10) into a per-player plan:
+     goals (add 10 lb, lose weight, speed, a new move, a position change, rehab, film on a new scheme), where he does it
+     (facility, his own trainer, a private camp), check-ins through the spring, and the result at camp (met, partly,
+     missed) by work ethic, professionalism and coachability. Players can ask for their own plan (#56 posts, agents);
+     ties to #107 (missed voluntary work isn't an infraction; a missed weight clause can be, B8).
+     **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves.** A weight goal (gain or
+     lose, in lb) is met, partly met or missed by his adherence, the S&C coach and his body (age; young bodies still
+     filling out toward his settled weight); the new weight then moves his physical ratings (more strength and
+     contact, less speed and agility, or the reverse) and is how a position change gets its body (a safety bulking
+     to linebacker). It's fixed from camp to the end of the season; #32's "out of shape" stays the camp-time miss.
+129. **Route conversions by coverage technique** (Rob 2026-12-02; **needs a full research pass first**): receivers
+     converting routes against what the defender in front of them does, not only man or zone and the safeties (as
+     built): a comeback or hitch to a go against a cloud or squatting corner, a go to a stop against a bailing corner,
+     an out to a fade against press, others the research finds. The QB and receiver must read it the same way
+     (route running, coverage recognition, chemistry); misreads are interceptions. Builds on rulebook §14's
+     conversions and #98's option routes and sight adjustments.
+130. **Pre-snap reads review** (Rob 2026-12-02): a review of everything before the snap, both sides, built and
+     approved (QB shell and disguise reads, the press alert, side choice, hot throws, run checks, protection and Mike
+     ID, the Mike's and safeties' calls, #98's audibles, alerts and tells, #97's tendencies), against research, to
+     find what's missing (e.g. no defender adjusts to motion yet, so there's no check to miss).
+131. **Drops and offensive line sets** (Rob 2026-12-02): a review and build of the QB's 3-, 5- and 7-step drops (and
+     shotgun equivalents) timed to the routes, and of the line's sets by play: pass sets (vertical, angle, jump or
+     quick sets), run blocking (zone, gap, power), play-action looks (run-like first steps, and **pulling linemen on
+     play action**, e.g. a pulling guard on a boot or counter fake), and how each sells the fake (#98's play-action
+     bite reads pass block technique).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
