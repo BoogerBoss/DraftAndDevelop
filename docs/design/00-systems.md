@@ -1760,7 +1760,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      an out to a fade against press, others the research finds. The QB and receiver must read it the same way
      (route running, coverage recognition, chemistry); misreads are interceptions. Builds on rulebook §14's
      conversions and #98's option routes and sight adjustments.
-130. **Pre-snap reads review** (Rob 2026-12-02): a review of everything before the snap, both sides, built and
+130. **Pre-snap reads review** (Rob 2026-12-02; **approved 2026-12-02**: gaps folded into #47, #98, #112 and the rules; two-play
+     calls; identifiers with honesty rates; motion as a playbook tag; off-target tuning waits for fuller playbooks; proposals/130-pre-snap-reads-review.md; research
+     research_notes/Pre-snap reads catalogue): a review of everything before the snap, both sides, built and
      approved (QB shell and disguise reads, the press alert, side choice, hot throws, run checks, protection and Mike
      ID, the Mike's and safeties' calls, #98's audibles, alerts and tells, #97's tendencies), against research, to
      find what's missing (e.g. no defender adjusts to motion yet, so there's no check to miss).
