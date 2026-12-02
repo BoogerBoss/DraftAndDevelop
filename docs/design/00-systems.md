@@ -1752,7 +1752,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves,** and only when a weight
      option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and agility (reverse for a
      loss); fixed from camp to the end of the season; #32's out of shape stays the camp-time miss.
-129. **Route conversions by coverage technique** (Rob 2026-12-02; **needs a full research pass first**): receivers
+129. **Route conversions by coverage technique** (Rob 2026-12-02; research done 2026-12-02, reports/Route conversions by
+     coverage technique.md; **approved 2026-12-02**, proposals/129-route-conversions.md; Rob: **a route converts only when the play design draws it as an option
+     route**, no scheme-wide freedom): receivers
      converting routes against what the defender in front of them does, not only man or zone and the safeties (as
      built): a comeback or hitch to a go against a cloud or squatting corner, a go to a stop against a bailing corner,
      an out to a fade against press, others the research finds. The QB and receiver must read it the same way
