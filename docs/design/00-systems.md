@@ -1743,16 +1743,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      toughness, position battles, youth development, rest the veterans), which shapes the default session mix, rep
      plans, how hard the bubble players are pushed, and the mood and news around camp. Builds on #22, #19 joint
      practices, #32 conditioning and #107's code of conduct (camp opens with it).
-128. **Individual offseason plans** (Rob 2026-12-02): widen the offseason programme (04 P2, §10) into a per-player plan:
-     goals (add 10 lb, lose weight, speed, a new move, a position change, rehab, film on a new scheme), where he does it
-     (facility, his own trainer, a private camp), check-ins through the spring, and the result at camp (met, partly,
-     missed) by work ethic, professionalism and coachability. Players can ask for their own plan (#56 posts, agents);
-     ties to #107 (missed voluntary work isn't an infraction; a missed weight clause can be, B8).
-     **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves.** A weight goal (gain or
-     lose, in lb) is met, partly met or missed by his adherence, the S&C coach and his body (age; young bodies still
-     filling out toward his settled weight); the new weight then moves his physical ratings (more strength and
-     contact, less speed and agility, or the reverse) and is how a position change gets its body (a safety bulking
-     to linebacker). It's fixed from camp to the end of the season; #32's "out of shape" stays the camp-time miss.
+128. **Individual offseason plans** (Rob 2026-12-02; **approved 2026-12-02**, proposals/128-offseason-plans.md): a
+     per-player plan set at the end of your season **after your futures signings** (#81 A4), applied to the whole team
+     or a position group at once then edited per player (or delegated), running through programme phases 1–3: on his
+     own until phase 1 (work ethic counts double), then with your coaches. One goal from the individual training
+     options (#133 picks the list); **Put on weight** and **Cut weight** are two of them, in 3 / 6 / 9 lb steps limited by
+     position and frame (a cornerback only 3 lb). Check-ins at the start of phase 1 and of camp (Met / Partly / Missed).
+     **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves,** and only when a weight
+     option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and agility (reverse for a
+     loss); fixed from camp to the end of the season; #32's out of shape stays the camp-time miss.
 129. **Route conversions by coverage technique** (Rob 2026-12-02; **needs a full research pass first**): receivers
      converting routes against what the defender in front of them does, not only man or zone and the safeties (as
      built): a comeback or hitch to a go against a cloud or squatting corner, a go to a stop against a bailing corner,
@@ -1772,6 +1771,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      pro rotation, division twice, one division in each conference, the rest by last season's finish, the extra game,
      international and neutral-site games, byes) against the real league's formula and its fairness (strength of
      schedule, travel, short weeks, primetime spread), and what's built against what's designed.
+133. **Individual training review** (Rob 2026-12-02, from #128): pick the individual training options, one list for
+     in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
+     technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
+     moves and how fast, and how they read on the screens.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
