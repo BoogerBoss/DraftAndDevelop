@@ -1,0 +1,83 @@
+# Public charting rates (#141, first pass)
+
+Source: FTN Data via nflverse (ftn_charting release, CC-BY-SA 4.0; credit "FTN Data via nflverse").
+Files: research_data/ftn_charting/ftn_charting_2022–2026.csv (2026 is the season so far), downloaded 2026-12-03
+with Rob's OK. FLA will be sold, so the competition tracking data on Kaggle (non-commercial only) is not used.
+Script: `rates.py` in this folder (stdlib csv only). 169,257 charted plays (rows with no box count and no
+rushers dropped: kicks and the like).
+
+## League rates, 2022–2026 pooled
+| Measure | Rate | Compare with our earlier sources |
+|---|---|---|
+| Dropbacks (any pass rusher charted) | 61.0 % of plays | |
+| Motion (before or at the snap) | 48.5 % of plays; **37.3 % (2022) → 45.8 → 49.8 → 55.1 → 58.4 % (2026)** | NGS 2026 65 %, "known league ~62 %": FTN counts less, but the rise is clear |
+| Play-action | 21.9 % of dropbacks (13.4 % of plays) | PFF 2024 ~25 % of dropbacks |
+| RPO | 5.0 % of plays (3.6–6.0 % by year) | |
+| Screen pass | 5.3 % of plays | |
+| No huddle | 9.9 % | |
+| Trick play | 0.7 % | |
+| QB sneak | 0.9 % | |
+| QB out of pocket | 11.5 % of plays | |
+| Throw away | 2.2 % of plays (about 3.6 % of dropbacks) | |
+| Interception-worthy pass | 2.1 % of plays | |
+| Receiver drop | 2.0 % of plays | |
+| QB-fault sack | 1.6 % of plays | |
+| Catchable ball | 38.2 % of plays | |
+| Contested ball | 7.9 % of plays | |
+
+## Pass rush on dropbacks
+- **Rushers:** 3: 3.9 % · **4: 70.0 %** · 5: 19.6 % · 6: 5.2 % · 7: 0.9 % · 8: 0.1 %. Five or more: about 25.8 %.
+- **Blitzers** (FTN's count): 0: 71.8 % · 1: 20.8 % · 2: 6.3 % · 3: 1.0 % · 4: 0.1 %. Any blitzer: about 28 %
+  (24.1 % in 2022 rising to 31.1 % in 2026). Our #139 target was 32–34 % (other source, other definition).
+
+## Pre-snap structure (all plays)
+- **Defenders in the box:** 4: 3.2 % · 5: 13.3 % · **6: 49.4 %** · 7: 26.0 % · 8: 6.1 % · 9: 1.0 %.
+- **Offensive backfield at the snap:** 0 (empty): 7.4 % · **1: 74.6 %** · 2: 16.1 % · 3: 1.2 %.
+
+## Read the ball was thrown to (dropbacks)
+1: 47.3 % · 2: 10.5 % · CHK 12.4 % · DES 9.0 % · SD 9.8 % · 0: 8.4 %. **The codes aren't defined in the public
+dictionary:** our reading (unverified) is 1 = first read, 2 = second, CHK = checkdown, DES = designed (screen or
+single-read), SD = scramble drill, 0 = no throw. Treat as approximate until confirmed.
+
+## What this data can't give
+No down, distance, yards or result (that needs a join to play-by-play), and no timings (reaction times, trigger
+depth, read speed): those come from published papers and public write-ups.
+
+## Outcomes (charting joined to play-by-play)
+Play-by-play: nflverse-data `pbp` release (repository licence CC-BY 4.0; credit nflverse), 2022–2026 csv.gz,
+downloaded 2026-12-03 with Rob's OK. 162,079 runs and dropbacks (no two-point tries, kneels or spikes), **100 %
+joined** to the charting on game and play id. EPA is nflverse's expected points added for the offence; success is
+its success flag. **Raw splits, not causal:** play callers choose these by situation (play-action mostly on early
+downs, blitzes on passing downs), so differences mix the tactic with when it's called. Script: `outcomes.py` in this folder.
+
+| Split (dropbacks unless marked) | Plays | EPA a play | Success | Yards | Sack | Int |
+|---|---|---|---|---|---|---|
+| All dropbacks | 97,977 | +0.028 | 45.7 % | 6.22 | 6.6 % | 2.0 % |
+| Play-action / not | 21,399 / 76,578 | **+0.096 / +0.010** | 49.4 / 44.6 % | 7.18 / 5.95 | 5.9 / 6.7 % | 1.7 / 2.1 % |
+| Motion / not | 45,351 / 52,626 | +0.039 / +0.020 | 46.5 / 45.0 % | 6.29 / 6.16 | 6.2 / 6.9 % | 1.9 / 2.1 % |
+| Screen / not | 8,615 / 89,362 | −0.044 / +0.035 | 41.3 / 46.1 % | 5.42 / 6.30 | 0.1 / 7.2 % | 0.6 / 2.1 % |
+| Blitzers 0 / 1 / 2 / 3+ | 70,691 / 20,128 / 6,081 / 1,077 | +0.037 / +0.017 / −0.020 / −0.033 | 46.0 / 45.6 / 43.4 / 39.4 % | 6.27 / 6.21 / 5.79 / 5.39 | **5.9 / 7.8 / 9.8 / 8.4 %** | 2.0 / 1.8 / 2.0 / 2.4 % |
+| Rushers 3 / 4 / 5 / 6 / 7 | 3,807 / 68,305 / 19,022 / 4,971 / 983 | +0.015 / +0.031 / +0.026 / −0.005 / +0.022 | 43.0 / 45.8 / 46.2 / 44.1 / 41.4 % | 6.19 / 6.24 / 6.30 / 5.71 / 5.46 | 5.8 / 6.1 / 7.6 / 9.6 / 7.2 % | |
+| Empty backfield / not | 11,509 / 86,468 | +0.024 / +0.029 | 44.2 / 45.9 % | | 6.7 / 6.5 % | |
+| 3rd down: short (1–3) / medium (4–6) / long (7+) | 4,846 / 7,544 / 14,361 | −0.046 / +0.024 / −0.082 | 52.8 / 45.8 / 30.9 % | | 7.4 / 9.5 / 10.4 % | |
+| 3rd and long, blitz / no blitz | 4,629 / 9,732 | −0.089 / −0.079 | 32.9 / 29.9 % | | 12.5 / 9.4 % | |
+
+**By read thrown** (codes as read above, unverified): first read 47 % of dropbacks, +0.235 EPA, 54 % success, 2.7 %
+int; second read 10 %, +0.110, 48 %, 3.3 % int; checkdown 12 %, −0.031; designed 9 %, −0.020; scramble drill 9 %,
++0.018; "0" and blank are almost all sacks and no-throws.
+
+**Runs** (64,102): −0.025 EPA, 42.8 % success, 4.27 yards. Motion / not: no difference (4.29 / 4.24 yards). RPO run
+/ not: no difference. **Box count 5 / 6 / 7 / 8+: 4.99 / 4.55 / 4.13 / 3.40 yards a carry**, with EPA flat
+(heavy boxes come in short yardage, where fewer yards still succeed).
+
+**By down:** play-action's edge is largest on 1st down (+0.114 vs +0.040) and rare on 3rd (4 % of 3rd-down
+dropbacks); motion's dropback edge is small on every down.
+
+## What this means for our numbers (first read)
+- Play-action is worth about +0.09 EPA a dropback and +1.2 yards league-wide (raw), mostly on early downs.
+- Each extra blitzer raises the sack rate (about 6 → 8 → 10 %) and lowers offence EPA slightly; blitz doesn't help
+  much on 3rd and long in EPA terms but adds sacks.
+- Motion's raw passing edge is small (+0.02 EPA); on runs, none. Its value in our design should come through the
+  defence's read (#130), not a flat bonus.
+- Heavy boxes cost about 0.4–0.6 yards a carry for each extra defender.
+- QBs throw to the first read about half the time; second-read throws gain less and are intercepted more.

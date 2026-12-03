@@ -1832,13 +1832,20 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      against the end's aggression and play recognition; defensive answers as game-plan and in-game toggles): read option and its family as plays: dive, QB and pitch
      assignments, the read player left unblocked; the edge's answers (squeeze, slow-play, a safety rolled onto the QB,
      make the give) and the scrape exchange; QB run risk and injuries.
-141. **Calibrating estimates from public tracking data** (Rob 2026-12-02, from #129–#135): the public tracking data
+141. **Calibrating estimates from public data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-03**, proposals/141-public-data-calibration.md: FLA will be sold, so commercially licensed open charting and play-by-play data replace the non-commercial competition tracking data; timings from published findings): the public tracking data
      released for the annual analytics competitions, mined to replace estimates: how often each key and tell tells
      the truth, read and reaction times, safety trigger depth and time, the man-or-zone read from motion, option-route
      and play-action outcomes. Downloads need Rob's OK when it starts.
 142. **In-game play creator** (Rob 2026-12-02, **future nice to have**, from #138): design your own plays in the
      game on #138's play format (formation, routes and option branches, blocks, motion, play-action look, protection,
      hot routes), checked by #138's playbook checker; the 04 #2 "full play designer later".
+143. **Situation-adjusted effects** (Rob 2026-12-03, from #141): a model over the open charting and play-by-play data
+     that controls for down, distance, field position, score and time, so each tactic's own effect (play-action,
+     motion, blitz, box count, screens, reads) is separated from when it gets called. Replaces #141's raw splits as
+     the soak checks' shapes where they differ.
+144. **Confirm the read-thrown codes** (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
+     mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
+     #141 are used.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
