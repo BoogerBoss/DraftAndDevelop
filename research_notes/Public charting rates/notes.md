@@ -139,3 +139,40 @@ holds.
 down; motion has no flat edge on passes or runs; box count costs about **0.3 yards a carry for the 7th defender and
 about 0.55 for 8+** against 6 (raw 0.4–0.6 per defender overstated it); each blitzer adds about 1.5–2 sack points and
 costs the offence about 0.02–0.03 EPA. Screens and reads hold as raw.
+
+## Play-calling rates by situation (#147, 2026-12-03)
+Script `calling.py` (stdlib only; `py -I calling.py <research_data folder>`). Regular season 2022–2026, charting
+joined to play-by-play. Offensive calls are per offence; blitz, rushers and box per defence. Dropback rate counts
+passes, sacks and scrambles. Rates pooled over five seasons (motion, blitz, shotgun and RPO rose over them; see #141).
+
+| Situation | Dropback | Play-action (of dropbacks) | Screen (of dropbacks) | Motion | No huddle | Shotgun | Empty (of dropbacks) | RPO | Blitz (of dropbacks) | 5+ rushers | 8+ box | Box 5 or fewer |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **All** | 60 % | 22 % | 9 % | 48 % | 10 % | 68 % | 12 % | 5 % | 28 % | 26 % | 7.5 % | 17 % |
+| 1st & 1–2 | 27 % | **52 %** | 2 % | 50 % | 12 % | 33 % | 5 % | 3 % | **55 %** | 73 % | **53 %** | 2 % |
+| 1st & 3–6 | 35 % | 38 % | 7 % | 55 % | 10 % | 54 % | 7 % | 5 % | 33 % | 38 % | 22 % | 6 % |
+| 1st & 7–10 | 50 % | 37 % | 10 % | 51 % | 10 % | 56 % | 8 % | 6 % | 25 % | 25 % | 8 % | 11 % |
+| 1st & 11+ | 70 % | 18 % | **15 %** | 48 % | 1 % | 81 % | 15 % | 7 % | 17 % | 14 % | 3 % | 19 % |
+| 2nd & 1–2 | 34 % | 31 % | 9 % | 45 % | **20 %** | 51 % | 7 % | 7 % | 32 % | 34 % | 15 % | 9 % |
+| 2nd & 3–6 | 50 % | 32 % | 9 % | 50 % | 15 % | 60 % | 8 % | 6 % | 31 % | 30 % | 9 % | 12 % |
+| 2nd & 7–10 | 69 % | 20 % | 10 % | 49 % | 8 % | 77 % | 12 % | 6 % | 27 % | 23 % | 4 % | 17 % |
+| 2nd & 11+ | 82 % | 12 % | 11 % | 45 % | 8 % | 88 % | 15 % | 4 % | 20 % | 15 % | 2 % | 23 % |
+| 3rd & 1–2 | 39 % | 23 % | 4 % | 47 % | 14 % | 57 % | 11 % | 6 % | 35 % | 35 % | 21 % | 9 % |
+| 3rd & 3–6 | 87 % | 3 % | 3 % | 49 % | 8 % | 96 % | 15 % | 2 % | 31 % | 25 % | 3 % | 27 % |
+| 3rd & 7–10 | 94 % | 1 % | 5 % | 42 % | 5 % | 98 % | 14 % | 1 % | **40 %** | 36 % | 2 % | 36 % |
+| 3rd & 11+ | 90 % | 2 % | 14 % | 35 % | 5 % | 98 % | 22 % | 2 % | 20 % | 17 % | 1 % | **51 %** |
+| 4th & 1–2 | 41 % | 22 % | 3 % | 47 % | 10 % | 44 % | 13 % | 3 % | 39 % | 42 % | 30 % | 8 % |
+| 4th & 3+ | 95 % | 1–2 % | 1 % | 17–43 % | 7–9 % | 94 % | 17–25 % | 0 % | 22–32 % | 19–30 % | 2–4 % | 30–64 % |
+| Red zone | 54 % | 21 % | 8 % | 51 % | 9 % | 65 % | 13 % | 5 % | 26 % | 28 % | 15 % | 14 % |
+| Own 10 | 53 % | 17 % | 8 % | 45 % | 3 % | 62 % | 12 % | 5 % | 25 % | 23 % | 10 % | 15 % |
+| Last 2 min of half | 77 % | 5 % | 5 % | 34 % | 16 % | 87 % | 12 % | 3 % | 21 % | 18 % | 5 % | 33 % |
+| Tied | 58 % | 25 % | 10 % | 53 % | 7 % | 65 % | 12 % | 6 % | 29 % | 27 % | 8 % | 15 % |
+| Down 9+ | 72 % | 16 % | 7 % | 40 % | 18 % | 78 % | 11 % | 5 % | 24 % | 21 % | 5 % | 22 % |
+| Up 9+ | 48 % | 25 % | 11 % | 50 % | 5 % | 58 % | 11 % | 5 % | 31 % | 29 % | 11 % | 12 % |
+| 4th qtr, down 9+ | 81 % | 9 % | 5 % | 30 % | **28 %** | 88 % | 11 % | 4 % | 21 % | 17 % | 3 % | 27 % |
+| 4th qtr, up 9+ | 34 % | 28 % | 12 % | 49 % | 2 % | 47 % | 10 % | 5 % | 37 % | 37 % | 17 % | 8 % |
+
+**How much teams differ** (team-seasons, 10th / median / 90th percentile; n = 160): dropback 55 / 60 / 66 % ·
+play-action 16 / 22 / 27 % · screen 5 / 9 / 12 % · motion 33 / 50 / 66 % (partly the era rise) · no huddle 3 / 8 /
+17 % · shotgun 54 / 67 / 82 % · empty 6 / 11 / 18 % · RPO 2 / 5 / 9 % · blitz 19 / 28 / 37 % · 5+ rushers 17 / 25 /
+35 % · 8+ box 4 / 7 / 12 % · light box 10 / 16 / 23 %. With about 1,000 plays a team-season, sampling noise is about
+±2 points on these, so most of the spread is real caller difference.
