@@ -19,10 +19,10 @@
    "lines": ["The {team} are {red_td} for {red_trips} in the red zone, touchdowns every time.", "Every time the {team} get inside the twenty, they score a touchdown. {red_td} for {red_trips}.",
              "The {team} have been perfect in the red zone. {red_trips} trips, {red_td} touchdowns."]},
 
-  {"id": "note.third.low", "event": "Note", "speaker": "pbp", "when": {"note": 1, "third_rate": {"max": 25}}, "then": "NoteFollow",
+  {"id": "note.third.low", "event": "Note", "speaker": "pbp", "when": {"note": 1, "third_rate": {"max": 25}, "said_third_rec": 0}, "set": {"said_third_rec": [1, 8]}, "then": "NoteFollow",
    "lines": ["The {team} are {third_conv} of {third_att} on third down.", "Third down has been a problem for the {team}: {third_conv} for {third_att}.",
              "{third_conv} of {third_att} on third down for the {team}. They can't stay on the field."]},
-  {"id": "note.third.high", "event": "Note", "speaker": "pbp", "when": {"note": 1, "third_rate": {"min": 60}}, "then": "NoteFollow",
+  {"id": "note.third.high", "event": "Note", "speaker": "pbp", "when": {"note": 1, "third_rate": {"min": 60}, "said_third_rec": 0}, "set": {"said_third_rec": [1, 8]}, "then": "NoteFollow",
    "lines": ["The {team} are {third_conv} of {third_att} on third down.", "The {team} keep moving the chains. {third_conv} for {third_att} on third down.",
              "{third_conv} of {third_att} on third down. The {team} have been excellent there."]},
   {"id": "note.third.low.why", "event": "NoteFollow", "speaker": "analyst", "when": {"note": 1, "third_rate": {"max": 25}}, "chance": 40, "lines": ["{third_conv} of {third_att} on third down for the {team}. That's why drives keep dying.", "The {team} keep leaving themselves third and long. I think winning first down changes that number.", "You can't live on third down like the {team} have today. The {other} know what's coming.", "That's why the {team} keep punting. {third_conv} of {third_att}, and third down has been a wall.", "If I'm the {team}, I want easier third downs, and that starts with first and second down."]},

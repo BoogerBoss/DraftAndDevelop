@@ -246,10 +246,10 @@
      "Caught, {catcher}... {misser} misses... more yards! {gain_said}."]},
   {"id": "call.pass.caught_by_other", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "caught_by_other": 1}, "priority": 2,
    "lines": [
-     "Thrown for {target}... {catcher} grabs it instead! {gain_said}.",
+     "Thrown for {target}, and it's {catcher} who catches it. {gain_said}.",
      "{qb} looking for {target}, but it's {catcher} who comes down with it. {gain_said}.",
-     "Intended for {target}... {catcher} catches it instead. {gain_said}.",
-     "{target} the target, but {catcher} makes the grab! {gain_said}."]},
+     "Intended for {target}... {catcher} ends up with it. {gain_said}.",
+     "{target} the target, but {catcher} is the one who catches it. {gain_said}."]},
   {"id": "call.pass.td.late.home", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "td": 1, "late_close": 1, "home_offense": 1}, "priority": 6,
    "lines": [
      "{qb}... into the end zone... {catcher}! Touchdown! Listen to this place!",

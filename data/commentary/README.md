@@ -143,7 +143,7 @@ Tokens that need a condition (the rule must require it): catcher `completed: 1` 
 air, zone `has_target: 1` · route `has_route: 1` · tackler `has_tackler: 1` · sacker `sacked: 1` · interceptor
 `intercepted: 1` · breaker `has_breakup: 1` · coverer `has_coverer: 1` · misser `missed: {min: 1}` · hedge
 `near_line: 1` · move `moves: {min: 1}` · leader, trailer `tied_now: 0` · foul_words, flagged `foul: {min: 1}` ·
-star, star_line `angle_big_day: {min: 1}` · hot_streak `angle_qb_hot` · cold_streak `angle_qb_cold` · drive_*
+star, star_line `angle_big_day: {min: 1}` (6: a hundred-yard day, two picks, three sacks ...; 7: two hundred yards rushing, `ang.huge_day`) · hot_streak `angle_qb_hot` · cold_streak `angle_qb_cold` · drive_*
 `angle_drive` · sacks_count `angle_sacks_allowed` · angle_team, angle_other `angle_top: {min: 1}` · run_side, run_gap
 `run_crossed: 1` · run_scheme `run_scheme: [1, 6]` · foul_yards `foul_yards: {min: 1}` · leader_before,
 trailer_before `tied_before: 0` · drive_count, drive_gained, drive_clock `drive_count` / `drive_gained` /
@@ -481,7 +481,8 @@ field goal is next: icing), `quarter`, `clock`, `two_minute`, `late_close`, `dow
 `TimeoutsLeft` (the analyst, review 2026-12-02: "the timeouts Freedom never used"): after the halftime line, the team
 with the ball when the half ran out, if it scored less than a touchdown in the last two minutes and kept two or more;
 after the final whistle, the loser by eight or fewer with any left. Facts `tl_end` (0 the half, 1 the game),
-`tl_left`, `tl_had_ball` (it had the ball in the last two minutes), `tl_points` (its points in them), `tl_margin`;
+`tl_left`, `tl_had_ball` (it had the ball in the last two minutes), `tl_points` (its points in them), `tl_margin`,
+`tl_fg_range` (the half ran out with its ball inside the 38 and no points: review 2026-12-03, `tl.half.range`);
 tokens `{tl_team}`, `{tl_other}`, `{tl_left_words}` ("two timeouts").
 
 `Personnel` (play-by-play, slot `personnel`, review 2026-12-02: personnel never named): after the set-up, when the
@@ -507,7 +508,8 @@ being looked at, 1 back in, 2 out, 3 out after aggravating it), `inj_home`, `inj
 the quarterback: `{inj_team_qb}` is his team's), his background `hurt_*` (`hurt_pro_bowls` ...). Tokens
 `{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee"), `{inj_area_that}` ("those ribs"), `{inj_area_injury}` ("an ankle injury"). Once he's ruled out (`inj_status` 2 or 3, not the quarterback): `has_inj_sub`,
 token `{inj_sub}`, the man going in for him (the sim's next man for his spot: his group's bench man, then the next
-group's or the special-teams core; review 2026-12-02).
+group's or the special-teams core; review 2026-12-02); `inj_sub_seen` (he has made a play today already: not "cold
+off the bench"; review 2026-12-03). `blowout` (21 or more either way) is an injury fact too.
 
 ## The week's interviews (P20; 2026-12-02)
 
@@ -532,3 +534,11 @@ Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 ## Editing in a spreadsheet
 `py tools/commentary/lines_csv.py export` writes `data/commentary/lines.csv` (one row a line); edit it in Excel and
 `py tools/commentary/lines_csv.py import` writes the JSON back.
+
+## Said once in a stretch (review 2026-12-03)
+
+Memory facts shared by rules that say the same thing in different places: `said_third_rec` (the third-down record:
+`pre.third.record*`, `more.third.struggle/good`, `note.third.low/high`; 8 snaps), `said_drive` (the drive's length:
+`pre.drive*`, `tally.drive`), `said_contract` (a contract: `iv.contract`, `ang.contract_year`; the game), `said_meeting`
+(the last meeting's score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
+(`angle_big_day: 0`), and on a first down the `.first` twin says the first down with them.

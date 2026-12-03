@@ -100,6 +100,9 @@ def check_line(rule, line):
         if not (TEAM_OK_BEFORE.search(line[:m.start()]) or TEAM_OK_AFTER.search(line[m.end():])):
             out.append(("the", 'a team without "the": "the Freedom are", not "Freedom are" (Rob 2026-12-02)'))
             break
+    # "the" after a word that already picks the team out: "Every the Freedom defender" (review 2026-12-03)
+    if re.search(r"\b(?:[Ee]very|[Ee]ach|[Ww]hole|[Mm]any|[Aa]nother|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Aa]ny|[Hh]is|[Tt]heir) the \{", line):
+        out.append(("the", 'a doubled article: "every the Freedom defender"'))
     if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE + ("{off}", "{def}")):
         out.append(("nameless", "a live call that names nobody (P5)"))
     return out

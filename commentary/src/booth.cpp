@@ -487,7 +487,8 @@ void Booth::declare(RuleSet& rules)
     // In-game injuries (P21): Injury (down on the play), InjuryUpdate (back, out, hurt again); their follow-ups.
     {
         std::vector<std::string> facts = {"inj_group", "inj_qb", "inj_severity", "inj_head", "inj_contact", "inj_on_ball", "inj_status", "inj_home",
-                                          "inj_off", "inj_margin", "quarter", "inj_backup_qb", "inj_team_qb_other", "hurt_known", "has_inj_sub"};
+                                          "inj_off", "inj_margin", "quarter", "inj_backup_qb", "inj_team_qb_other", "hurt_known", "has_inj_sub",
+                                          "inj_sub_seen", "blowout"};
         for (const std::string& b : kBgFacts) facts.push_back("hurt_" + b);
         for (const char* e : {"Injury", "InjuryFollow", "InjuryUpdate", "InjuryUpdateFollow"})
             rules.declare({e, facts, {"inj_player", "inj_team", "inj_other", "inj_pos", "inj_area", "inj_area_that", "inj_area_injury", "backup_qb", "inj_team_qb", "inj_sub", "pbp", "analyst"},
@@ -522,7 +523,7 @@ void Booth::declare(RuleSet& rules)
         rules.declare({e, {"caller_off", "caller_margin", "caller_left", "kick_next", "quarter", "clock", "two_minute", "down", "distance",
                            "late_close", "to_goal", "roll"},
                        {"caller", "other", "caller_left_words", "caller_nth", "clock", "down_distance", "pbp", "analyst", "quarter"}, {}});
-    rules.declare({"TimeoutsLeft", {"tl_end", "tl_left", "tl_had_ball", "tl_points", "tl_margin"}, {"tl_team", "tl_other", "tl_left_words", "pbp", "analyst"}, {}});
+    rules.declare({"TimeoutsLeft", {"tl_end", "tl_left", "tl_had_ball", "tl_points", "tl_margin", "tl_fg_range"}, {"tl_team", "tl_other", "tl_left_words", "pbp", "analyst"}, {}});
     rules.declare({"Milestone", {"milestone_kind", "quarter", "margin"}, {"milestone_player", "milestone_words", "pbp", "analyst"}, {}});
     rules.declare({"KeyCheck", {"key_kind", "key_good", "key_stat", "key_home", "quarter", "margin"},
                    {"key_team", "key_other", "key_stat_words", "pbp", "analyst"}, {}});
@@ -804,7 +805,9 @@ void Booth::flag_facts(Facts& f, const PlayRecord& rec, const After& after)
         call = "Replay " + ordinal_words(rec.down) + " down.";
     } else if (!acc) {
         call = "The penalty is declined.";
-        if (after.offense == o && !after.over) call += after.down == 1 ? " First down." : " " + cap(ordinal_words(after.down)) + " down.";
+        // a declined flag on a scoring play: the score stands (review 2026-12-03: "declined. Second down." after a touchdown)
+        if (rec.touchdown) call += " The touchdown stands.";
+        else if (after.offense == o && !after.over) call += after.down == 1 ? " First down." : " " + cap(ordinal_words(after.down)) + " down.";
     } else {
         const int yards = after.offense == o ? std::abs(after.yardline - int(rec.yardline)) : 0;
         if (k == 6) call = "Spot of the foul.";
@@ -1247,6 +1250,7 @@ void Booth::injury_facts(Facts& f, const InjuryNote& n, const PlayRecord& rec)
     f["inj_on_ball"] = n.team == int(rec.offense) ? (n.person == rec.carrier || n.person == rec.target || (n.person == fsim::kPersonQB && rec.kind != PlayKind::Run))
                                                   : (n.person == rec.tackler || n.person == rec.sacker || n.person == rec.interceptor || n.person == rec.covered_by);
     f["inj_margin"] = score_[std::size_t(n.team)] - score_[std::size_t(1 - n.team)];
+    f["blowout"] = std::abs(f["inj_margin"]) >= 21;
     f["quarter"] = rec.quarter;
     f["inj_backup_qb"] = group == 1 && p == fsim::kPersonQB;
     tok_person_["inj_player"] = {n.team, p};
@@ -1276,6 +1280,10 @@ void Booth::injury_facts(Facts& f, const InjuryNote& n, const PlayRecord& rec)
             if (hurt || !info_.full_name || info_.full_name(n.team, c).empty()) continue;
             tok_person_["inj_sub"] = {n.team, c};
             f["has_inj_sub"] = 1;
+            // he has made a play today already (a tackle, a catch, a carry): not "cold off the bench" (review 2026-12-03)
+            const auto seen = tally_[std::size_t(n.team)].find(c);
+            f["inj_sub_seen"] = seen != tally_[std::size_t(n.team)].end() &&
+                                (seen->second.tackles + seen->second.catches + seen->second.rush + seen->second.att + seen->second.sacks + seen->second.picks) > 0;
             break;
         }
     }
@@ -1420,6 +1428,7 @@ void Booth::timeouts_before(const PlayRecord& rec)
         }
         late_ball_[std::size_t(rec.offense)] = true;
         late_last_ = rec.offense;
+        late_yl_ = int(rec.yardline) + std::max(0, int(rec.yards)); // where the half's last snap left the ball
     }
     const int half = rec.quarter <= 2 ? 1 : rec.quarter <= info_.quarters ? 2 : rec.quarter;
     std::array<int, 2> now{};
@@ -1911,6 +1920,10 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         say("PlayCall", "live", live, 0.3, rec.quarter, clock);
     }
     const bool big = rec.touchdown || rec.turnover || rec.safety;
+    // A score or a turnover stops the game longer (the celebration, the kick, the change of sides): room for the
+    // analyst after a long play's crowd (review 2026-12-03: an 80-yard touchdown run with no word on it).
+    if (big) gap_ = std::max(gap_, play_end + 40.0);
+    if (f["angle_top"] >= 7) gap_ += 10; // a day the league sees once a season (200 yards rushing): room to say so
     // A flag (P9-P12): the play-by-play sees it, the referee announces it, the analyst judges it; a play it took away
     // gets the down it left instead of a result.
     const bool wiped = rec.foul && rec.foul_accepted;
@@ -1926,7 +1939,9 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     else say("Result", "result", f, std::max(cursor_, play_end + (big ? 4.0 : 0.7)), rec.quarter, clock); // a score or a turnover: the crowd first
     // A roster first (his first touch: a debut, a new team, playing hurt) can't wait for a later snap the way the
     // analyst's read can: it goes first.
-    const bool roster_first = f["angle_top"] > 0 && f["angle_roster"] >= f["angle_top"];
+    // (on a score or a turnover the analyst's take on the play comes first: review 2026-12-03, an interception with no
+    // word on it - the angle had the room)
+    const bool roster_first = !big && f["angle_top"] > 0 && f["angle_roster"] >= f["angle_top"];
     if (!wiped && roster_first && cursor_ + kLongLine <= gap_ - kSpace) say("Angle", "angle", f, cursor_, rec.quarter, clock);
     // A flag that took the play away (accepted): no take on a play that didn't count (reviews 2026-12-01: "had all day"
     // on a hold, a run judged that holding wiped out); the verdict judges the call.
@@ -2115,7 +2130,12 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
             c.rush_td += rec.touchdown;
             if (before < 100 && c.rush_yds >= 100)
                 angles_.push_back({"big_day", 6, o, rec.carrier, {{"star_line", over_words(c.rush_yds) + " on " + number_words(c.rush) + " carries"}}, {{"angle_big_day", 6}}});
-            if (rec.kind == PlayKind::Run && gain <= 0 && rec.carrier == fsim::kPersonReceiver + 4 && ++c.stuffed == 3)
+            // two hundred on the ground: a day the league sees once or twice a season (review 2026-12-03: nearly three
+            // hundred yards, and only "his most this season")
+            if (before < 200 && c.rush_yds >= 200)
+                angles_.push_back({"big_day", 7, o, rec.carrier, {{"star_line", over_words(c.rush_yds) + " on " + number_words(c.rush) + " carries"}}, {{"angle_big_day", 7}}});
+            // (not for a back having a big day: three stops on a 100-yard day isn't the defence winning; review 2026-12-03)
+            if (rec.kind == PlayKind::Run && gain <= 0 && rec.carrier == fsim::kPersonReceiver + 4 && ++c.stuffed == 3 && c.rush_yds < 4 * c.rush)
                 angles_.push_back({"stuffed", 4, o, rec.carrier, {}, {{"angle_stuffed", 4}}});
         } else if (rec.kind == PlayKind::Sack) {
             if (rec.sacker >= 0) {
@@ -2725,7 +2745,8 @@ bool Booth::note(const PlayRecord& rec, double at)
         const TeamGame& g = game_[std::size_t(t)];
         const TeamGame& h = game_[std::size_t(1 - t)];
         const std::string ts = std::to_string(t);
-        if (run_team_ == t && run_pts_ >= 14) c.push_back({kRun, t, "run|" + std::to_string(run_id_)});
+        // (not while the other side has scored nothing: "the last seventeen points" at seventeen to nothing; review 2026-12-03)
+        if (run_team_ == t && run_pts_ >= 14 && score_[std::size_t(1 - t)] > 0) c.push_back({kRun, t, "run|" + std::to_string(run_id_)});
         if (g.pts_off_to >= 10) c.push_back({kTurnovers, t, "pto|" + ts + "|" + std::to_string(g.pts_off_to / 7)});
         else if (h.giveaways >= 3) c.push_back({kTurnovers, t, "give|" + ts + "|" + std::to_string(h.giveaways)});
         // the offense's numbers only for the team about to have the ball (reviews 2026-12-01: one team's red zone
@@ -3016,6 +3037,8 @@ void Booth::timeouts_left(bool game_end)
     f["tl_had_ball"] = late_ball_[std::size_t(team)];
     f["tl_points"] = score_[std::size_t(team)] - late_score_[std::size_t(team)];
     f["tl_margin"] = score_[std::size_t(team)] - score_[std::size_t(1 - team)];
+    // the half ran out with the ball in field-goal range (inside the 38) and no kick (review 2026-12-03)
+    f["tl_fg_range"] = !game_end && late_last_ == team && late_yl_ >= 62 && f["tl_points"] == 0;
     tok_["tl_team"] = info_.team[std::size_t(team)];
     tok_["tl_other"] = info_.team[std::size_t(1 - team)];
     tok_["tl_left_words"] = timeout_words(left);

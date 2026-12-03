@@ -318,7 +318,8 @@ private:
     bool late_seen_ = false;
     std::array<bool, 2> late_ball_{};
     std::array<int, 2> late_score_{};
-    int late_last_ = -1; // the offense on the last snap of that stretch
+    int late_last_ = -1;       // the offense on the last snap of that stretch
+    int late_yl_ = 0;          // where that last snap left the ball (own yardline)
     std::string open_take_;                       // the analyst's first word: qbs, streaks, gap, shootout, defences ...
     int careless_team_ = -1, dog_team_ = -1, cold_team_ = -1;
     std::array<bool, 2> giveaway_told_{};          // a note told this team's giveaways

@@ -873,6 +873,50 @@ TEST_CASE("personnel on a change, the replacement named, timeouts left unused")
     CHECK(subs > 0);
 }
 
+// Review 2026-12-03 (week 13): a declined flag on a touchdown said "Second down."; a man's numbers took the result's
+// place and the first down went unsaid; the third-down record four times in six snaps; long touchdown runs with no word.
+TEST_CASE("a touchdown stands, the first down said with the numbers, the third-down record once in a stretch")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    const std::set<std::string> third = {"pre.third.record", "pre.third.record.after_spot", "pre.third.record.bad", "pre.third.record.bad.after_spot",
+                                         "pre.third.record.good", "pre.third.record.good.after_spot", "more.third.struggle", "more.third.good",
+                                         "note.third.low", "note.third.high"};
+    int stats_first = 0, long_td = 0, long_td_said = 0;
+    for (std::uint64_t seed = 61; seed <= 76; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        int last_third = -100;
+        std::set<int> analyst_snaps;
+        for (const Line& l : b.booth->lines())
+            if (l.slot == "analyst") analyst_snaps.insert(l.snap);
+        for (const Line& l : b.booth->lines()) {
+            CHECK_MESSAGE(l.text.find("Every the ") == std::string::npos, l.text);
+            if (l.snap < 0 || l.snap >= static_cast<int>(plays.size())) continue;
+            const fsim::PlayRecord& r = plays[std::size_t(l.snap)];
+            if (l.speaker == Speaker::Referee && r.touchdown && l.text.find("declined") != std::string::npos)
+                CHECK_MESSAGE(l.text.find("touchdown stands") != std::string::npos, l.text);
+            const bool stat = l.rule.rfind("res.today.", 0) == 0 && l.rule != "res.today.tackles" && l.rule != "res.today.sacks";
+            if (stat && r.first_down && !r.touchdown && !r.foul) {
+                ++stats_first;
+                CHECK_MESSAGE(l.rule.size() > 6, l.rule);
+                CHECK_MESSAGE(l.rule.compare(l.rule.size() - 6, 6, ".first") == 0, l.rule << ": " << l.text);
+            }
+            if (third.count(l.rule)) {
+                CHECK_MESSAGE(l.snap - last_third >= 8, l.rule << ": " << l.text);
+                last_third = l.snap;
+            }
+        }
+        for (std::size_t i = 0; i < plays.size(); ++i)
+            if (plays[i].kind == fsim::PlayKind::Run && plays[i].touchdown && plays[i].yards >= 20 && !plays[i].foul) {
+                ++long_td;
+                long_td_said += analyst_snaps.count(int(i)) > 0;
+            }
+    }
+    MESSAGE("stat results on a first down " << stats_first << "; touchdown runs of 20+ yards " << long_td << ", the analyst on " << long_td_said);
+    CHECK(long_td_said * 2 >= long_td);
+}
+
 TEST_CASE("the week's interviews (P20): a player on his first touch, once a season; the coach's plan at the first drive")
 {
     const RuleSet rs = load_rules();
