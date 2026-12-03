@@ -242,6 +242,7 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.balance = x.r("balance");
     l.anticipation = x.r("anticipation"); // #89 C: alone; pre-snap is its own
     l.presnap = x.r("pre_snap");
+    l.recognition = x.r("play_recognition"); // #92: seeing the stunt and the blitzer (the pickup)
     l.pursuit = x.r("pursuit");
     l.hustle = x.r("hustle");
     l.speed = x.r("speed");
@@ -288,6 +289,8 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.finesse_moves = x.r("technique_rush"); // #89 T2-22: the moves read technique rush alone ...
     l.speed_rush = x.r("speed_rush");        // ... the arc and the corner, speed rush
     l.double_teams = x.r("double_teams");    // #89 T2-21: the gate on power rush under a double; the run combo
+    l.tackling = x.r("tackling");            // #92: his tackle off the block (was technique rush)
+    l.block_shedding = x.r("block_shedding"); // #92: getting off a run block (was technique rush)
     l.penalties = x.penalties();
     l.scheme = x.r("scheme_discipline"); // #89 G
     l.consistency = x.hidden("consistency");

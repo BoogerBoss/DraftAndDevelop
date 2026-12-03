@@ -86,6 +86,8 @@ void dip_upper(LinemanRatings& r, int d)
     for (int* v : {&r.strength, &r.technique, &r.power_moves, &r.finesse_moves, &r.anchor}) *v = drop(*v, d);
     if (r.run_technique >= 0) r.run_technique = drop(r.run_technique, d);
     if (r.run_power >= 0) r.run_power = drop(r.run_power, d);
+    if (r.tackling >= 0) r.tackling = drop(r.tackling, d);             // (#92)
+    if (r.block_shedding >= 0) r.block_shedding = drop(r.block_shedding, d);
 }
 void dip_legs(QbRatings& r, int d)
 {

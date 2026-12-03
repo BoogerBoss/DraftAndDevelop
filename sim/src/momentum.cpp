@@ -210,7 +210,7 @@ template <class R> void Game::momentum_shift(int team, R& r) const
     } else if constexpr (std::is_same_v<R, LinemanRatings>) {
         for (int* v : {&r.hustle, &r.anticipation, &r.footwork, &r.technique, &r.power_moves}) *v = nudge(*v, d);
         r.scheme = nudge(r.scheme_r(), d);
-        if (r.presnap >= 0) r.presnap = nudge(r.presnap, d);
+        r.each_mental_split([&](int& v) { v = nudge(v, d); }); // (pre-snap, play recognition)
     } else {
         for (int* v : {&r.hustle, &r.play_recognition, &r.anticipation, &r.vision, &r.hands, &r.tackling}) *v = nudge(*v, d);
         r.scheme = nudge(r.scheme_r(), d);

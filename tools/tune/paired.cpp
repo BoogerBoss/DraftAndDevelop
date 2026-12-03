@@ -17,6 +17,9 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <deque>
+#include <map>
+#include <set>
 #include <functional>
 #include <string>
 #include <thread>
@@ -221,10 +224,411 @@ struct Acc {
     double se() const { return n > 1 ? std::sqrt(std::max(0.0, (s2 - s * s / n) / (n - 1)) / n) : 0; }
 };
 
+// ---------------------------------------------------------------------------------------------
+// #92 the overall card (tune --paired G --overall): every card rating a role weights (data/players/positions.json),
+// set on the sim slot that role plays, the way management sends it (sim_team.h: a card rating's own field, and the
+// means it feeds - route running, elusiveness, a defender's ball skills, a blocker's finesse, the QB's accuracy and
+// decisions). A card rating management doesn't send to the sim gets no row (the report lists it as not sent).
+// Group rows ("position, all of it"): every slot of a position with all its card ratings at the dose - the
+// position's value per +20, beside #34's.
+
+std::deque<std::string>& names()
+{
+    static std::deque<std::string> n;
+    return n;
+}
+const char* keep(const std::string& s)
+{
+    names().push_back(s);
+    return names().back().c_str();
+}
+
+int avg_i(std::initializer_list<int> v)
+{
+    double t = 0;
+    for (int x : v) t += x;
+    return std::clamp(int(std::lround(t / double(v.size()))), 1, 99);
+}
+
+// The card's setters by kind of player. Returns false if the card rating isn't sent to the sim for this kind.
+bool set_skill(SkillRatings& s, const std::string& c, int d, bool defender)
+{
+    static const std::map<std::string, int SkillRatings::*> direct = {
+        {"speed", &SkillRatings::speed}, {"acceleration", &SkillRatings::acceleration}, {"agility", &SkillRatings::agility},
+        {"change_of_direction", &SkillRatings::change_of_direction}, {"catching", &SkillRatings::hands}, {"anticipation", &SkillRatings::anticipation},
+        {"play_recognition", &SkillRatings::play_recognition}, {"pursuit", &SkillRatings::pursuit}, {"hustle", &SkillRatings::hustle},
+        {"route_squeeze", &SkillRatings::route_squeeze}, {"catch_in_traffic", &SkillRatings::catch_traffic}, {"hand_fighting", &SkillRatings::hand_fighting},
+        {"ball_tracking", &SkillRatings::ball_tracking}, {"jumping_reach", &SkillRatings::jumping_reach}, {"break_tackle", &SkillRatings::break_tackle},
+        {"stiff_arm", &SkillRatings::stiff_arm}, {"balance", &SkillRatings::balance}, {"vision", &SkillRatings::vision},
+        {"ball_security", &SkillRatings::ball_security}, {"tackling", &SkillRatings::tackling}, {"block_shedding", &SkillRatings::block_shedding},
+        {"hit_power", &SkillRatings::hit_power}, {"man_coverage", &SkillRatings::man_coverage}, {"press", &SkillRatings::press},
+        {"release", &SkillRatings::release}, {"zone_coverage", &SkillRatings::zone_coverage}, {"coverage_footwork", &SkillRatings::coverage_footwork},
+        {"flip_hips", &SkillRatings::flip_hips}, {"finding_space", &SkillRatings::coverage_recognition},
+        {"coverage_recognition", &SkillRatings::coverage_recognition}, {"scheme_discipline", &SkillRatings::scheme}, {"pre_snap", &SkillRatings::presnap},
+        {"blocking_in_space", &SkillRatings::blocking}, {"returns", &SkillRatings::returns}};
+    if (const auto it = direct.find(c); it != direct.end()) {
+        s.*(it->second) = d;
+        return true;
+    }
+    if (c == "short_routes" || c == "medium_routes" || c == "deep_routes") {
+        (c == "short_routes" ? s.short_routes : c == "medium_routes" ? s.medium_routes : s.deep_routes) = d;
+        s.route_running = avg_i({s.routes_r(0), s.routes_r(1), s.routes_r(2)});
+        return true;
+    }
+    if (c == "spectacular_catch" && !defender) {
+        s.ball_skills = d;
+        return true;
+    }
+    if ((c == "interceptions" || c == "pass_breakups") && defender) {
+        (c == "interceptions" ? s.interceptions : s.pass_breakups) = d;
+        s.ball_skills = avg_i({s.int_r(), s.pbu_r()});
+        return true;
+    }
+    if (c == "spin" || c == "dead_leg" || c == "jump_cut" || c == "hurdle" || c == "stop_and_go") {
+        auto r = [&](int v) { return v < 0 ? s.elusiveness : v; };
+        const int sp = r(s.spin), dl = r(s.dead_leg), jc = r(s.jump_cut), hu = r(s.hurdle), sg = r(s.stop_go);
+        s.spin = sp, s.dead_leg = dl, s.jump_cut = jc, s.hurdle = hu, s.stop_go = sg;
+        (c == "spin" ? s.spin : c == "dead_leg" ? s.dead_leg : c == "jump_cut" ? s.jump_cut : c == "hurdle" ? s.hurdle : s.stop_go) = d;
+        s.elusiveness = avg_i({s.spin, s.dead_leg, s.jump_cut, s.hurdle, s.stop_go});
+        return true;
+    }
+    if (c == "trucking") {
+        s.trucking = s.leg_drive = d;
+        return true;
+    }
+    return false;
+}
+
+bool set_blocker(LinemanRatings& l, const std::string& c, int d)
+{
+    static const std::map<std::string, int LinemanRatings::*> direct = {
+        {"strength", &LinemanRatings::strength}, {"run_block_footwork", &LinemanRatings::run_footwork},
+        {"run_block_technique", &LinemanRatings::run_technique}, {"run_block_power", &LinemanRatings::run_power}, {"balance", &LinemanRatings::balance},
+        {"anticipation", &LinemanRatings::anticipation}, {"pre_snap", &LinemanRatings::presnap}, {"pursuit", &LinemanRatings::pursuit},
+        {"speed", &LinemanRatings::speed}, {"acceleration", &LinemanRatings::acceleration}, {"agility", &LinemanRatings::agility},
+        {"change_of_direction", &LinemanRatings::change_of_direction}, {"pass_block_power", &LinemanRatings::power_moves},
+        {"anchor", &LinemanRatings::anchor}, {"lead_block", &LinemanRatings::lead_block}, {"scheme_discipline", &LinemanRatings::scheme}};
+    if (const auto it = direct.find(c); it != direct.end()) {
+        l.*(it->second) = d;
+        return true;
+    }
+    if (c == "pass_block_footwork" || c == "pass_block_technique") {
+        (c == "pass_block_footwork" ? l.footwork : l.technique) = d;
+        l.finesse_moves = avg_i({l.footwork, l.technique});
+        return true;
+    }
+    return false;
+}
+
+bool set_rusher(LinemanRatings& l, const std::string& c, int d)
+{
+    static const std::map<std::string, int LinemanRatings::*> direct = {
+        {"strength", &LinemanRatings::strength}, {"get_off", &LinemanRatings::footwork}, {"balance", &LinemanRatings::balance},
+        {"play_recognition", &LinemanRatings::anticipation}, {"pursuit", &LinemanRatings::pursuit}, {"speed", &LinemanRatings::speed},
+        {"acceleration", &LinemanRatings::acceleration}, {"agility", &LinemanRatings::agility}, {"change_of_direction", &LinemanRatings::change_of_direction},
+        {"power_rush", &LinemanRatings::power_moves}, {"anchor", &LinemanRatings::anchor}, {"jumping_reach", &LinemanRatings::jumping_reach},
+        {"speed_rush", &LinemanRatings::speed_rush}, {"double_teams", &LinemanRatings::double_teams}, {"scheme_discipline", &LinemanRatings::scheme}};
+    if (const auto it = direct.find(c); it != direct.end()) {
+        l.*(it->second) = d;
+        return true;
+    }
+    if (c == "technique_rush") {
+        l.technique = l.finesse_moves = d;
+        return true;
+    }
+    return false;
+}
+
+bool set_qb(QbRatings& q, const std::string& c, int d)
+{
+    // The four mental ratings move decisions (their mean) a quarter of their change; the accuracies move accuracy.
+    auto mental = [&](int QbRatings::*f) {
+        const int old = q.*f >= 0 ? q.*f : q.decisions;
+        q.*f = d;
+        q.decisions = std::clamp(q.decisions + int(std::lround((d - old) / 4.0)), 1, 99);
+    };
+    if (c == "arm_strength") q.arm = d;
+    else if (c == "short_accuracy" || c == "medium_accuracy" || c == "deep_accuracy") {
+        const int s = q.acc_short_r(), m = q.acc_medium_r(), dp = q.acc_deep_r();
+        q.acc_short = s, q.acc_medium = m, q.acc_deep = dp;
+        (c == "short_accuracy" ? q.acc_short : c == "medium_accuracy" ? q.acc_medium : q.acc_deep) = d;
+        q.accuracy = avg_i({q.acc_short, q.acc_medium, q.acc_deep});
+    } else if (c == "pocket_presence") q.pocket = d;
+    else if (c == "pre_snap") mental(&QbRatings::presnap);
+    else if (c == "coverage_recognition" || c == "play_recognition") mental(&QbRatings::recognition);
+    else if (c == "progressions") mental(&QbRatings::progressions);
+    else if (c == "anticipation") mental(&QbRatings::anticipation);
+    else if (c == "throw_under_pressure") q.under_pressure = d;
+    else if (c == "release_speed") q.release_speed = d;
+    else if (c == "throw_on_run") q.on_run = d;
+    else if (c == "play_fake") q.play_fake = d;
+    else if (c == "break_sack") q.break_sack = d;
+    else if (c == "acceleration") q.acceleration = d;
+    else if (c == "agility") q.agility = d;
+    else if (c == "change_of_direction") q.change_of_direction = d;
+    else return false;
+    return true;
+}
+
+// The pass-only and run-only card ratings (read on those plays; the rest on every snap he's on the field).
+bool pass_card(const std::string& c)
+{
+    static const std::set<std::string> p = {"catching", "short_routes", "medium_routes", "deep_routes", "release", "catch_in_traffic", "hand_fighting",
+                                            "spectacular_catch", "ball_tracking", "finding_space", "coverage_recognition", "pass_block_footwork",
+                                            "pass_block_technique", "pass_block_power", "man_coverage", "zone_coverage", "press", "coverage_footwork",
+                                            "flip_hips", "route_squeeze", "pass_breakups", "interceptions", "speed_rush", "technique_rush", "get_off",
+                                            "power_rush", "short_accuracy", "medium_accuracy", "deep_accuracy", "arm_strength", "progressions",
+                                            "throw_under_pressure", "pocket_presence", "release_speed", "throw_on_run", "break_sack", "play_fake",
+                                            "jumping_reach"};
+    return p.count(c) > 0;
+}
+bool run_card(const std::string& c)
+{
+    static const std::set<std::string> r = {"run_block_footwork", "run_block_technique", "run_block_power", "lead_block", "vision", "double_teams"};
+    return r.count(c) > 0;
+}
+
+// The base package's linebacker plays (defender slot 2 is backers[0]): the package called Base, or left Auto against
+// heavy personnel (a tight end or fullback more: 12, 13, 21, 22).
+bool base_lb(const PassSetup& s)
+{
+    return s.package == DefPackage::Base || (s.package == DefPackage::Auto && (s.personnel == 12 || s.personnel == 13 || s.personnel == 21 || s.personnel == 22));
+}
+
+bool g_paired_real = false; // --realistic (below)
+
+// A sim slot: which kind of player, how to reach him in a snap's setup, and on which snaps he's on the field.
+enum class Kind { Skill, Defender, Blocker, Rusher, Qb };
+struct Slot {
+    const char* name;
+    Kind kind;
+    RowSide side;
+    std::function<void*(PassSetup&)> at; // the ratings (nullptr: not on this snap)
+    std::function<bool(const PassSetup&)> on;
+};
+
+bool apply(const Slot& sl, PassSetup& s, const std::string& c, int d)
+{
+    void* p = sl.at(s);
+    if (!p) return false;
+    switch (sl.kind) {
+    case Kind::Skill: return set_skill(*static_cast<SkillRatings*>(p), c, d, false);
+    case Kind::Defender: return set_skill(*static_cast<SkillRatings*>(p), c, d, true);
+    case Kind::Blocker: return set_blocker(*static_cast<LinemanRatings*>(p), c, d);
+    case Kind::Rusher: return set_rusher(*static_cast<LinemanRatings*>(p), c, d);
+    case Kind::Qb: return set_qb(*static_cast<QbRatings*>(p), c, d);
+    }
+    return false;
+}
+
+const std::vector<Slot>& slots()
+{
+    const auto O = RowSide::Offense, D = RowSide::Defense;
+    auto always = [](const PassSetup&) { return true; };
+    static const std::vector<Slot> v = {
+        {"QB", Kind::Qb, O, [](PassSetup& s) -> void* { return &s.qb; }, always},
+        {"back", Kind::Skill, O, [](PassSetup& s) -> void* { return &s.receivers[4]; }, always},
+        {"outside WR", Kind::Skill, O, [](PassSetup& s) -> void* { return &s.receivers[std::size_t(x_slot(s))]; }, always},
+        {"slot WR", Kind::Skill, O, [](PassSetup& s) -> void* { return &s.receivers[std::size_t(s.te_side > 0 ? 2 : 1)]; }, always},
+        {"TE (catching)", Kind::Skill, O, [](PassSetup& s) -> void* { const int k = te_slot(s); return k >= 0 ? &s.receivers[std::size_t(k)] : nullptr; },
+         [](const PassSetup& s) { return te_slot(s) >= 0; }},
+        {"TE (blocking)", Kind::Blocker, O, [](PassSetup& s) -> void* { return &s.te_block; }, [](const PassSetup& s) { return s.personnel >= 11; }},
+        {"fullback", Kind::Blocker, O, [](PassSetup& s) -> void* { return &s.fb_block; },
+         [](const PassSetup& s) { return s.personnel == 21 || s.personnel == 22; }},
+        {"left tackle", Kind::Blocker, O, [](PassSetup& s) -> void* { return &s.line[0]; }, always},
+        {"left guard", Kind::Blocker, O, [](PassSetup& s) -> void* { return &s.line[1]; }, always},
+        {"centre", Kind::Blocker, O, [](PassSetup& s) -> void* { return &s.line[2]; }, always},
+        {"defensive tackle", Kind::Rusher, D, [](PassSetup& s) -> void* { return &s.rush[1]; }, always},
+        {"edge", Kind::Rusher, D, [](PassSetup& s) -> void* { return &s.rush[0]; }, always},
+        {"Mike", Kind::Defender, D, [](PassSetup& s) -> void* { return &s.defenders[4]; }, always},
+        {"base linebacker", Kind::Defender, D, [](PassSetup& s) -> void* { return base_lb(s) ? &s.backers[0] : nullptr; },
+         [](const PassSetup& s) { return base_lb(s); }},
+        {"outside CB", Kind::Defender, D, [](PassSetup& s) -> void* { return &s.defenders[0]; }, always},
+        {"nickel CB", Kind::Defender, D, [](PassSetup& s) -> void* { return base_lb(s) ? nullptr : &s.defenders[2]; },
+         [](const PassSetup& s) { return !base_lb(s); }},
+        {"deep safety", Kind::Defender, D, [](PassSetup& s) -> void* { return &s.defenders[5]; }, always},
+        {"box safety", Kind::Defender, D, [](PassSetup& s) -> void* { return &s.defenders[6]; }, always},
+    };
+    return v;
+}
+
+// Every card rating the roles on a slot weight (the report maps roles to slots; it reads the same list).
+const std::vector<std::pair<std::string, std::vector<std::string>>>& slot_cards()
+{
+    static const std::vector<std::pair<std::string, std::vector<std::string>>> v = {
+        {"QB", {"short_accuracy", "medium_accuracy", "deep_accuracy", "arm_strength", "progressions", "throw_under_pressure", "pocket_presence",
+                "anticipation", "release_speed", "throw_on_run", "play_recognition", "pre_snap", "break_sack", "play_fake", "acceleration", "agility"}},
+        {"back", {"acceleration", "vision", "speed", "agility", "change_of_direction", "balance", "ball_security", "break_tackle", "trucking", "stiff_arm",
+                  "spin", "dead_leg", "jump_cut", "stop_and_go", "hurdle", "catching", "short_routes", "anticipation", "play_recognition",
+                  "finding_space"}},
+        {"outside WR", {"speed", "catching", "release", "hand_fighting", "deep_routes", "medium_routes", "short_routes", "ball_tracking", "acceleration",
+                        "catch_in_traffic", "spectacular_catch", "jumping_reach", "anticipation", "finding_space", "agility", "change_of_direction",
+                        "vision", "ball_security", "blocking_in_space"}},
+        {"slot WR", {"short_routes", "catching", "finding_space", "agility", "change_of_direction", "acceleration", "medium_routes", "catch_in_traffic",
+                     "speed", "release", "vision", "play_recognition", "ball_security", "deep_routes"}},
+        {"TE (catching)", {"catching", "catch_in_traffic", "short_routes", "medium_routes", "finding_space", "release", "speed", "acceleration",
+                           "jumping_reach", "spectacular_catch", "deep_routes", "hand_fighting", "blocking_in_space"}},
+        {"TE (blocking)", {"run_block_power", "run_block_technique", "run_block_footwork", "pass_block_power", "pass_block_technique", "strength",
+                           "lead_block"}},
+        {"fullback", {"lead_block", "run_block_power", "strength", "run_block_technique", "pass_block_power", "pass_block_technique"}},
+        {"left tackle", {"pass_block_technique", "pass_block_footwork", "pass_block_power", "run_block_power", "run_block_technique", "strength", "balance",
+                         "run_block_footwork", "agility", "anticipation", "anchor"}},
+        {"left guard", {"run_block_power", "run_block_technique", "pass_block_power", "pass_block_technique", "strength", "run_block_footwork",
+                        "pass_block_footwork", "balance", "anticipation", "anchor"}},
+        {"centre", {"pre_snap", "run_block_technique", "pass_block_technique", "run_block_power", "run_block_footwork", "pass_block_power",
+                    "pass_block_footwork", "strength", "anticipation", "anchor"}},
+        {"defensive tackle", {"anchor", "double_teams", "strength", "power_rush", "get_off", "technique_rush", "acceleration", "play_recognition",
+                              "pursuit", "speed_rush", "speed"}},
+        {"edge", {"speed_rush", "get_off", "technique_rush", "acceleration", "power_rush", "speed", "pursuit", "agility", "strength", "anchor",
+                  "play_recognition", "jumping_reach"}},
+        {"Mike", {"tackling", "play_recognition", "block_shedding", "pursuit", "pre_snap", "zone_coverage", "speed", "anticipation", "hit_power",
+                  "acceleration", "man_coverage", "coverage_footwork", "change_of_direction", "pass_breakups"}},
+        {"base linebacker", {"tackling", "pursuit", "block_shedding", "zone_coverage", "play_recognition", "speed", "man_coverage", "hit_power",
+                             "acceleration", "change_of_direction"}},
+        {"outside CB", {"man_coverage", "flip_hips", "speed", "press", "route_squeeze", "zone_coverage", "pass_breakups", "acceleration", "interceptions",
+                        "jumping_reach", "anticipation", "ball_tracking", "tackling"}},
+        {"nickel CB", {"coverage_footwork", "man_coverage", "zone_coverage", "change_of_direction", "agility", "acceleration", "tackling", "pass_breakups",
+                       "play_recognition", "speed"}},
+        {"deep safety", {"zone_coverage", "speed", "play_recognition", "anticipation", "interceptions", "pass_breakups", "pursuit", "tackling",
+                         "flip_hips", "route_squeeze", "man_coverage", "coverage_footwork", "pre_snap"}},
+        {"box safety", {"tackling", "block_shedding", "pursuit", "play_recognition", "hit_power", "zone_coverage", "man_coverage", "speed",
+                        "coverage_footwork", "change_of_direction"}},
+    };
+    return v;
+}
+
+// --realistic (Rob 2026-12-02): every slot at its position's level for the ratings management sends as they are -
+// speed, balance, strength, a skill player's jumping reach and his weight (data/players/positions.json's group means;
+// the movement ratings already come as 75 for an average man at his position). Each card rating is then dosed 10
+// either side of its position's level (reported per 20).
+struct Level {
+    int speed, balance, strength, jump;
+    Scalar kg;
+};
+const std::map<std::string, Level>& levels()
+{
+    static const std::map<std::string, Level> m = {
+        {"QB", {68, 70, 65, 60, Scalar(101)}}, {"RB", {89, 83, 70, 74, Scalar(97)}},  {"FB", {72, 80, 82, 60, Scalar(111)}},
+        {"WR", {90, 75, 60, 82, Scalar(91)}},  {"TE", {78, 78, 76, 74, Scalar(114)}}, {"OL", {55, 80, 88, 45, Scalar(0)}},
+        {"DL", {64, 80, 88, 58, Scalar(0)}},   {"Edge", {80, 78, 80, 70, Scalar(0)}}, {"LB", {80, 78, 76, 70, Scalar(108)}},
+        {"CB", {91, 75, 58, 82, Scalar(88)}},  {"S", {87, 76, 68, 78, Scalar(93)}}};
+    return m;
+}
+const char* slot_group(const std::string& slot)
+{
+    if (slot == "QB") return "QB";
+    if (slot == "back") return "RB";
+    if (slot == "outside WR" || slot == "slot WR") return "WR";
+    if (slot == "TE (catching)" || slot == "TE (blocking)") return "TE";
+    if (slot == "fullback") return "FB";
+    if (slot == "left tackle" || slot == "left guard" || slot == "centre") return "OL";
+    if (slot == "defensive tackle") return "DL";
+    if (slot == "edge") return "Edge";
+    if (slot == "Mike" || slot == "base linebacker") return "LB";
+    if (slot == "outside CB" || slot == "nickel CB") return "CB";
+    return "S";
+}
+int centre(const Slot& sl, const std::string& c)
+{
+    if (!g_paired_real) return 75;
+    const Level& lv = levels().at(slot_group(sl.name));
+    if (c == "speed") return lv.speed;
+    if (c == "balance") return lv.balance;
+    if (c == "strength") return lv.strength;
+    if (c == "jumping_reach" && (sl.kind == Kind::Skill || sl.kind == Kind::Defender)) return lv.jump; // (a rusher's is against his position)
+    return 75;
+}
+// The dose 55 / 75 / 95 as this slot's value: 55 / 75 / 95 flat, or (realistic) its centre -10 / 0 / +10.
+int dosed(const Slot& sl, const std::string& c, int d) { return g_paired_real ? std::clamp(centre(sl, c) + (d - 75) / 2, 1, 99) : d; }
+
+// A team at its positions' levels (--realistic).
+void realistic(Team& t)
+{
+    auto skill = [](SkillRatings& r, const char* g) {
+        const Level& lv = levels().at(g);
+        r.speed = lv.speed;
+        r.balance = lv.balance;
+        r.jumping_reach = lv.jump;
+        r.weight = lv.kg;
+    };
+    auto line = [](LinemanRatings& r, const char* g) {
+        const Level& lv = levels().at(g);
+        r.speed = lv.speed;
+        r.balance = lv.balance;
+        r.strength = lv.strength;
+    };
+    for (int k = 0; k < 4; ++k) skill(t.receivers[std::size_t(k)], "WR");
+    skill(t.receivers[4], "RB");
+    skill(t.tight_end, "TE");
+    for (int k : {0, 1, 2}) skill(t.defenders[std::size_t(k)], "CB");
+    for (int k : {3, 5, 6}) skill(t.defenders[std::size_t(k)], "S");
+    skill(t.defenders[4], "LB");
+    for (SkillRatings& b : t.backers) skill(b, "LB");
+    for (LinemanRatings& l : t.line) line(l, "OL");
+    line(t.rush[0], "Edge");
+    line(t.rush[3], "Edge");
+    line(t.rush[1], "DL");
+    line(t.rush[2], "DL");
+    line(t.te_block, "TE");
+    line(t.fb_block, "FB");
+}
+
+std::vector<Row> card_rows()
+{
+    std::vector<Row> v;
+    auto yds = [](const PassReport& r) { return double(r.yards); };
+    for (const Slot& sl : slots()) {
+        const auto it = std::find_if(slot_cards().begin(), slot_cards().end(), [&](const auto& p) { return p.first == sl.name; });
+        if (it == slot_cards().end()) continue;
+        for (const std::string& c : it->second) {
+            // Only card ratings management sends to the sim for this kind of player.
+            PassSetup probe;
+            probe.personnel = 11;
+            if (sl.name == std::string("base linebacker")) probe.personnel = 12;
+            if (!apply(sl, probe, c, 60)) continue;
+            const bool pass = pass_card(c), run = run_card(c);
+            const Slot* slp = &sl;
+            v.push_back({keep(c), sl.name, "yards", sl.side, 1, [slp, c](PassSetup& s, int d) { apply(*slp, s, c, dosed(*slp, c, d)); },
+                         [slp, pass, run](const PassSetup& s, const PassReport&, const PassReport&) {
+                             return slp->on(s) && (!pass || dropback(s)) && (!run || designed_run(s));
+                         },
+                         yds});
+        }
+    }
+    // Whole positions: every slot of it, all its card ratings at the dose.
+    struct Group {
+        const char* name;
+        std::vector<std::string> slots;
+    };
+    static const std::vector<Group> groups = {{"QB", {"QB"}}, {"RB", {"back"}}, {"WR", {"outside WR", "slot WR"}}, {"TE", {"TE (catching)", "TE (blocking)"}},
+                                              {"OL", {"left tackle", "left guard", "centre"}}, {"DL", {"defensive tackle"}}, {"Edge", {"edge"}},
+                                              {"LB", {"Mike", "base linebacker"}}, {"CB", {"outside CB", "nickel CB"}}, {"S", {"deep safety", "box safety"}}};
+    for (const Group& g : groups) {
+        std::vector<std::string> gs = g.slots;
+        v.push_back({keep(std::string("position, all of it: ") + g.name), keep(g.name), "yards",
+                     std::string(g.name) == "DL" || std::string(g.name) == "Edge" || std::string(g.name) == "LB" || std::string(g.name) == "CB" ||
+                             std::string(g.name) == "S"
+                         ? RowSide::Defense
+                         : RowSide::Offense,
+                     1,
+                     [gs](PassSetup& s, int d) {
+                         for (const Slot& sl : slots()) {
+                             if (std::find(gs.begin(), gs.end(), sl.name) == gs.end()) continue;
+                             const auto it = std::find_if(slot_cards().begin(), slot_cards().end(), [&](const auto& p) { return p.first == sl.name; });
+                             for (const std::string& c : it->second) apply(sl, s, c, dosed(sl, c, d));
+                         }
+                     },
+                     [](const PassSetup&, const PassReport&, const PassReport&) { return true; }, yds});
+    }
+    return v;
+}
+
 } // namespace
 
 std::string g_paired_only; // --pairedonly TEXT: only the rows whose rating holds TEXT
 int g_paired_min = 2000;    // --pairedmin N: no row stops before N plays (stopping early on a lucky run inflates it)
+bool g_paired_overall = false; // --overall: #92's card (every card rating a role weights, by slot; every row runs the cap)
+void g_paired_set_real() { g_paired_real = true; } // --realistic
 
 // tune --paired GAMES [--cap PLAYS] [--pairedonly TEXT]: the library from GAMES even-team games (fast mode); each row
 // replays it (and again with fresh random numbers, up to the cap) until |t| >= 3. Writes docs/tuning-paired.txt.
@@ -240,6 +644,8 @@ int run_paired(int games, int cap)
         gs.teams[0].name = "Home";
         gs.teams[1].name = "Away";
         for (Team& t : gs.teams) t.qb.arm = t.qb.accuracy = t.qb.decisions = t.qb.pocket = 75;
+        if (g_paired_real)
+            for (Team& t : gs.teams) realistic(t);
         gs.seed = 116000ULL + std::uint64_t(g) * 7919ULL;
         gs.fast.on = true;
         Game game(gs);
@@ -281,7 +687,9 @@ int run_paired(int games, int cap)
                   "pts/g", "slope", "his stat", "at 75", "at 95", "verdict");
     out += buf;
     std::fputs(buf, stdout);
-    std::vector<Row> rs = rows();
+    std::vector<Row> rs = g_paired_overall ? card_rows() : rows();
+    if (g_paired_overall) g_paired_min = cap; // the same plays for every row: no early stop
+    std::string csv = "slot,card,plays_per_game,effect,se,t,pts_per_game,slope\n";
     if (!g_paired_only.empty())
         std::erase_if(rs, [](const Row& r) { return std::string(r.rating).find(g_paired_only) == std::string::npos; });
     int clear = 0, flat = 0, wrong = 0, unread = 0;
@@ -332,8 +740,9 @@ int run_paired(int games, int cap)
         }
         // His plays a game: the counted share of the library's snaps x the snaps a team-game.
         const double per_game = seen > 0 ? eligible / seen * double(lib.size()) / team_games : 0;
-        const double eff = hi.mean(), se = hi.se(), t = se > 0 ? eff / se : 0;
-        const double slope = std::abs(lo.mean()) > 1e-9 ? eff / lo.mean() : 0;
+        const double per20 = g_paired_real ? 2.0 : 1.0; // (realistic: dosed +-10, reported per 20)
+        const double eff = per20 * hi.mean(), se = per20 * hi.se(), t = se > 0 ? eff / se : 0;
+        const double slope = std::abs(lo.mean()) > 1e-9 ? hi.mean() / lo.mean() : 0;
         const bool identical = hi.s2 == 0 && lo.s2 == 0;
         char verdict[160];
         if (identical) std::snprintf(verdict, sizeof verdict, "not read (identical runs)");
@@ -349,12 +758,23 @@ int run_paired(int games, int cap)
         out += buf;
         std::fputs(buf, stdout);
         std::fflush(stdout);
+        std::snprintf(buf, sizeof buf, "%s,\"%s\",%.2f,%.6f,%.6f,%.2f,%.4f,%.3f\n", row.who, row.rating, per_game, eff, se, t, eff * per_game, slope);
+        csv += buf;
     }
     std::snprintf(buf, sizeof buf, "\n%zu rows: %d move, %d unclear, %d the wrong way, %d not read on a play. (%.0f s)\n", rs.size(), clear, flat, wrong, unread,
                   std::chrono::duration<double>(clock::now() - t0).count());
     out += buf;
     std::fputs(buf, stdout);
-    if (g_paired_only.empty())
+    if (g_paired_overall) {
+        if (FILE* f = std::fopen(g_paired_real ? "docs/tuning-overall-real.csv" : "docs/tuning-overall.csv", "w")) {
+            std::fputs(csv.c_str(), f);
+            std::fclose(f);
+        }
+        if (FILE* f = std::fopen(g_paired_real ? "docs/tuning-overall-real.txt" : "docs/tuning-overall.txt", "w")) {
+            std::fputs(out.c_str(), f);
+            std::fclose(f);
+        }
+    } else if (g_paired_only.empty())
         if (FILE* f = std::fopen("docs/tuning-paired.txt", "w")) {
             std::fputs(out.c_str(), f);
             std::fclose(f);

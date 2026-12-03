@@ -125,6 +125,9 @@ int g_ratingeffect = 0; bool g_effect_unit = false;
 int run_paired(int games, int cap); // paired.cpp (#116)
 extern std::string g_paired_only;
 extern int g_paired_min;
+extern bool g_paired_overall;
+void g_paired_set_real(); // paired.cpp: --realistic
+
 int g_paired = 0, g_paired_cap = 200000;
 int run_stability(int seasons); // stability.cpp
 extern bool g_stab_no_momentum, g_stab_no_injuries, g_stab_shuffle;
@@ -1158,6 +1161,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--stability")) g_stability = i + 1 < argc && std::atoi(argv[i + 1]) > 0 ? std::atoi(argv[i + 1]) : 2;
         if (!std::strcmp(argv[i], "--pairedonly") && i + 1 < argc) g_paired_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--pairedmin") && i + 1 < argc) g_paired_min = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--overall")) g_paired_overall = true;
+        if (!std::strcmp(argv[i], "--realistic")) g_paired_set_real();
         if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);

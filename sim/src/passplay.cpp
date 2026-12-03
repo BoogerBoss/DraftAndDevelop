@@ -2595,7 +2595,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
             const LinemanRatings& lr = setup_.rush[k];
-            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60, lr.hustle}); // linemen take him on square
+            tacklers.emplace_back(dl_[k], TacklerRatings{lr.tackle_r(), lr.pursuit, lr.strength, 60, lr.hustle}); // linemen take him on square (#92: tackling, was technique)
         }
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
@@ -4061,7 +4061,7 @@ continue;
 // How well the blocker has him: technique and strength, his against the defender's.
 const LinemanRatings& br = pair_blocker(k);
 const LinemanRatings& rr = setup_.rush[k];
-const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.technique)) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength));
+const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.shed_r())) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength)); // (#92: his shed)
 contact_->set_blocked(p->rusher(), p->engaged(), clamp(Scalar(0.6) + edge, 0, 1), p->blocker());
             }
             // A puller on his way: gap_line_inputs. A blocker who's been beaten is still in the way

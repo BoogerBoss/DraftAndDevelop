@@ -572,7 +572,9 @@ middle as a robber instead.
     backside end - outside the backside tackle - is the back's, unless the backside tackle's own gap
     is empty: then the tackle takes the end and the back checks the backside edge (the first
     backside blitzer to declare, until 0.6 s). The linemen left with nobody are free zone blockers:
-    each picks up the first blitzer into his gap (half a yard either side), the first also helps
+    each picks up the first blitzer into his gap (half a yard either side; he sees him 4 + 12 x (0.70 - his play
+    recognition) ticks late, at least 1 - 4 at 70 as before, 8 at 40, 1 at 99; the half slide's helper and BOB's
+    centre the same; #92), the first also helps
     inside as the half slide's guard does, the second sits on the inside of the nearest rusher. A
     back on an end blocks with the back's pickup ratings and reaches for him from 2 m. (T: the back
     on the end against a plain four-man rush gave up 20% sacks; the tackle taking him when his gap
@@ -707,9 +709,11 @@ middle as a robber instead.
     t_loop = 0.40 - 0.15 x his speed.
   - **The pick:** the tackle within 1.05 m of both blockers for 4+ ticks.
   - **The pass-off** rolls at t_loop: clean with 0.80 (the slide side of a half slide: both zone) or
-    0.50 (man: Jet or the man side) + 0.30 x (the two blockers' mean anticipation - 0.70) - 0.25 x
+    0.50 (man: Jet or the man side) + 0.30 x (the two blockers' mean play recognition - 0.70; #92, Rob 2026-12-02:
+    seeing the stunt - anticipation until it's sent, which keeps reacting to the rusher's moves) - 0.25 x
     (the end's speed - 0.70) - 0.15 if picked, clamped 0.10-0.95. Clean: the line absorbs it, everyone
-    keeps his man (T: the research swaps the two blockers; swapping hands mid-rush in our physics
+    keeps his man (#92 test: a Tex stunt passed off clean 37% / 54% at the line's play recognition 40 / 99) (T: the
+    research swaps the two blockers; swapping hands mid-rush in our physics
     leaked a rusher every way we tried). Otherwise 60% **late** - the end loops free inside (through
     the B gap at 0.3 yd behind the line, 2.2 out, then at the QB) for 0.15-0.30 s, then his tackle
     reaches for him again (hands from 2 m) - and 40% **free**: loose until the free blocker (the
@@ -1738,6 +1742,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Run blocking (zone):**
   - **Fit:** until the back is through the line, each blocker works to the side of his man that
     faces the hole (playside); after that, the side the ball is on. He drives through his man.
+  - **The defender's block shedding** (#92, Rob 2026-12-02): every run-block contest reads the defensive lineman's
+    **block shedding** where it read his technique - the win roll and the double below, a run's hand fight, how firmly
+    an engaged defender is held as the carrier passes, and a puller's block; his pass rush keeps technique. Unsent:
+    technique, as before. Yards a carry against four rushers at block shedding 40 / 99: 5.6 / 3.8 (test).
   - **Win roll:** one roll when hands lock, edge = half technique difference + half the hold
     difference (defender minus blocker) - 0.5 x (the blocker's run block power - 0.75) (#89 D: his
     drive; also in the double's e2, with the two blockers' mean, and in the roll after a double). His **hold** is half his strength and half his **anchor**
@@ -2264,7 +2272,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
     and the ball comes out with chance 0.004 + 0.016 x (1 - ball security).
   - New ratings (design 02's list): **trucking** and **balance** (carriers, default 75);
     tendencies **reach for it** (carriers) and **willingness** (tacklers: square and head-on <->
-    at the ankles), default 50; defensive linemen tackle at willingness 60.
+    at the ankles), default 50; defensive linemen tackle at willingness 60, with their **tackling** (#92, Rob
+    2026-12-02; technique until it's sent) and strength as hit power. Yards a carry against four rushers at
+    tackling 40 / 99: 5.2 / 4.0 (test).
   - Measured (T, designed runs from 11 personnel, all coverages): yards after the first tackle
     attempt 2.07 before falling forward, 2.3 now (NFL ~2.9); the fall 0.8 yd - 0.89 with one
     tackler on him, 0.49 in a gang tackle. An average back (95 kg, 75s) 2.3 after contact; a power

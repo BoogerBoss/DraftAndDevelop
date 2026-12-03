@@ -78,7 +78,9 @@ home slot ID (default TE; any `--probe` id, e.g. QBdeep / QBscr / QBaway / QBagg
 splits a 99 tight end's value into catching and blocking), `--ratingeffect N` (#89: one player's rating +20, N
 paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--paired N [--cap P] [--pairedonly TEXT] [--pairedmin M]` (#116: the faster
 rating-effect test - paired plays from N games' snaps, each rating at 55 / 75 / 95 on the plays it can touch, in expected
-points, until clear (not before M plays, default 2000 - stopping early inflates) or P plays; `docs/tuning-paired.txt`), `--stability [S] [--stab-shuffle] [--stab-nomomentum] [--stab-noinjuries]` (#14 B4: a 32-team league with fixed varied ratings plays S
+points, until clear (not before M plays, default 2000 - stopping early inflates) or P plays; `docs/tuning-paired.txt`), `--paired N --overall --cap P` (#92: every card rating a role weights, by slot, as
+management sends it, plus whole positions, P plays each; `docs/tuning-overall.csv`; `py tools/tune/overall_report.py` writes
+`docs/reports/overall-formula-review.md`), `--stability [S] [--stab-shuffle] [--stab-nomomentum] [--stab-noinjuries]` (#14 B4: a 32-team league with fixed varied ratings plays S
 17-game seasons; each stat's season-to-season r beside real football's, within role, and by role; `--stab-shuffle` deals
 every starter to another team each season; `docs/tuning-stability.txt`), `--qbrealism N` (a QB's stat line against real
 ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambler beside it; `docs/tuning-qbrealism.txt`), `--soak N [--soak-games G]` (tendencies: random tendencies for every player, the #74

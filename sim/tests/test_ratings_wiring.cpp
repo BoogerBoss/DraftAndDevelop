@@ -1467,3 +1467,65 @@ TEST_CASE("#14 B4 (Rob 2026-12-02): a QB's style and his great throws are his - 
     CHECK(shots.deep / shots.aimed > 1.4 * safe.deep / safe.aimed);
     CHECK(good.contested_caught / good.contested > poor.contested_caught / poor.contested + 0.08);
 }
+
+TEST_CASE("#92 (Rob 2026-12-02): a defensive lineman's tackling and block shedding - unsent they play as technique; shedding stops the run")
+{
+    // Unsent, or sent at his technique: the same plays.
+    for (int run = 0; run < 4; ++run)
+        for (int i = 0; i < 8; ++i) {
+            PassSetup a = setup(0, Coverage::Cover3, 92100 + std::uint64_t(i) * 13 + std::uint64_t(run) * 101);
+            a.run = run;
+            PassSetup b = a;
+            for (LinemanRatings& r : b.rush) r.tackling = r.block_shedding = r.technique;
+            const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+            CHECK(ra.yards == rb.yards);
+            CHECK(ra.outcome == rb.outcome);
+        }
+    auto at = [](int shed, int tackle) {
+        return carries(25, 92200, [=](PassSetup& s) {
+            for (LinemanRatings& x : s.rush) {
+                x.block_shedding = shed;
+                x.tackling = tackle;
+            }
+        });
+    };
+    const double weak = at(40, 75), strong = at(99, 75), tk_lo = at(75, 40), tk_hi = at(75, 99);
+    MESSAGE("yards a carry against the four rushers' block shedding 40 / 99: " << weak << " / " << strong << "; tackling 40 / 99: " << tk_lo << " / " << tk_hi);
+    CHECK(weak > strong + 0.25);
+    CHECK(tk_lo > tk_hi);
+}
+
+TEST_CASE("#92 (Rob 2026-12-02): a blocker's play recognition sees the stunt and the blitzer - unsent it plays as anticipation" * doctest::test_suite("slow"))
+{
+    for (int play = 0; play < 6; ++play)
+        for (int i = 0; i < 6; ++i) {
+            PassSetup a = setup(play, Coverage::Cover0, 92300 + std::uint64_t(i) * 17 + std::uint64_t(play) * 5);
+            a.protection = i % 2 ? Protection::SlideL : Protection::BOB;
+            a.stunt = i % 3 == 0;
+            PassSetup b = a;
+            for (LinemanRatings& l : b.line) l.recognition = l.anticipation;
+            const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+            CHECK(ra.outcome == rb.outcome);
+            CHECK(ra.yards == rb.yards);
+        }
+    // The pass-off on a Tex stunt: clean (1) more often for a line that sees it.
+    auto clean = [](int rec) {
+        double n = 0, c = 0;
+        for (int play = 0; play < 10; ++play)
+            for (int i = 0; i < 120; ++i) {
+                PassSetup s = setup(play, Coverage::Cover3, 92400 + std::uint64_t(i) * 19 + std::uint64_t(play) * 7);
+                s.stunt = true;
+                s.stunt_kind = StuntKind::Tex;
+                for (LinemanRatings& l : s.line) l.recognition = rec;
+                const PassReport r = PassPlay(s).run();
+                if (r.passoff == 0) continue;
+                n += 1;
+                c += r.passoff == 1;
+            }
+        return c / n;
+    };
+    const double lo = clean(40), hi = clean(99);
+    MESSAGE("Tex stunt passed off clean, the line's play recognition 40 / 99: " << lo << " / " << hi);
+    CHECK(hi > lo + 0.08);
+}
+
