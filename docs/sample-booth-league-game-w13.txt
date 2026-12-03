@@ -5,9 +5,9 @@ Q1 15:00
   Quinn (story): We're at Five Boroughs Stadium this afternoon, the home of the Skyline, and it's a great setting for a football game.
   Quinn (story): At oh and eleven, the Skyline can't catch the Founders in the division anymore. A win today would at least spoil somebody's afternoon.
   Quinn (story): And folks, this one's a rematch. The Founders ran away with the first meeting, thirty-one to thirteen, so you know the Skyline have had this date circled.
-  Quinn (story): Still no Vernon Curtis for the Skyline. Their starting linebacker is out again with a knee injury, so they'll have to find a way without him once more.
+  Quinn (story): Still no Curtis for the Skyline. Their starting linebacker is out again with a knee injury, so they'll have to find a way without him once more.
   Harmon (follow): So Cletus Branford gets his first start in the Football League of America. Big day for him, and I'd expect the Founders to find out what he's got.
-  Quinn (story): And Calvin Sandton misses another game for the Founders. He's still out with a hip injury.
+  Quinn (story): And Sandton misses another game for the Founders. He's still out with a hip injury.
   Harmon (follow): Landon Harings gets the start instead. He's been waiting for this, and the Skyline will make him earn it.
   Quinn (segment): Before we kick it off, Dale, give me the key.
   Harmon (segment): I'd keep an eye on the football today. Jemal Halsley has given it away twelve times through the air; Nathaniel Sherford has only six. In my experience, the team that protects it usually wins.
@@ -16,7 +16,7 @@ Q1 15:00
   Quinn (kick): Stanwick with just over twenty yards on the runback, and the Founders start at their own thirty.
 
 Q1 15:00
-  Quinn (story): Sherford takes over. Over twenty-six hundred yards, twenty-one touchdowns and six interceptions on the year.
+  Quinn (story): Nathaniel Sherford takes over. Over twenty-six hundred yards, twenty-one touchdowns and six interceptions on the year.
   Quinn (set-up): A new set of downs at the Founders thirty, and Sherford brings them to the line.
   Quinn (live): Quick one short over the middle to Sloan, wrapped up by Caldridge after a little gain.
   Quinn (result): He's brought down at the thirty-four.
@@ -26,163 +26,167 @@ Q1 14:19
   Quinn (set-up): The Founders break the huddle. Second and six.
   Quinn (live): Handoff to Woodwick, up the middle. Good for five yards.
   Quinn (result): So it's third and one, and they're close.
-  Harmon (analyst): Good, honest football. Inside zone, Woodwick up the middle, and third and one is manageable. I think the Skyline have to respect the run now.
-  Harmon (analyst): Third and short, and I think the Founders can do anything from there: run it, play-action, a quick throw.
+  Harmon (analyst): Good, honest football. Inside zone, Woodwick up the middle, and third and one is manageable. The Skyline have to respect the run now.
+  Harmon (analyst): Third and short, and the Founders can do anything from there: run it, play-action, a quick throw.
 
 Q1 13:39
   Referee (referee): Foul before the snap. False start, number seventy-one, offense. Five-yard penalty. Repeat third down.
 
 Q1 13:39
-  Quinn (set-up): Third and six for the Founders. Get it here and the drive keeps going.
-  Quinn (personnel): A heavy look from the Founders: two tight ends.
-  Quinn (live): Sherford takes off on third down... he's got it!
-  Quinn (result): He's down at the forty-one, and that moves the chains.
-  Harmon (analyst): That's the risk of man coverage for the Skyline. When Sherford runs, nobody is watching him.
+  Quinn (set-up): It's third and six, and Sherford walks up to the line.
+  Quinn (personnel): The Founders bring in two tight ends. That usually means they want to run it.
+  Quinn (live): Sherford scrambles for the first down!
+  Quinn (result): That's a first down, at the forty-one.
+  Harmon (analyst): The Skyline are in man, every defender has his back to Sherford, and nobody saw him take off.
 
 Q1 12:57
   Quinn (set-up): Up next for the Founders, first and ten.
-  Quinn (live): Handoff to Sloan, up the middle, wrestled to the ground by Benton. He picked up four yards.
+  Quinn (live): Sloan takes the handoff up the middle, finds a little room, and Benton brings him down. That's four yards.
   Quinn (result): He's stopped at the forty-five.
-  Quinn (interview): Sloan is playing for his next contract. He told us this week he doesn't think about it; the money takes care of itself.
+  Quinn (interview): We asked Sloan about his contract this week. He told us the only thing on his mind this week was beating the Skyline.
 
 Q1 12:17
   Quinn (set-up): Sherford checks the play clock. Second and six coming up.
-  Quinn (live): Woodwick, contact, and he keeps going. A gain of eleven.
-  Quinn (result): That's a first down, at the Skyline forty-four.
-  Harmon (analyst): Watch the line on this one, power. Every man wins his block, Woodwick goes up the middle, and by the time a defender gets a hand on him it's a big gain.
+  Quinn (live): Woodwick is hit... and keeps churning! A gain of eleven.
+  Quinn (result): He's down at the Skyline forty-four, and that moves the chains.
+  Harmon (analyst): That's power blocked the way you draw it up. Everybody moves together, the hole opens up the middle, and Woodwick isn't touched for five yards. The line earned that one.
 
 Q1 11:36
   Quinn (set-up): First and ten now, and Sherford takes a look at the Skyline front.
-  Quinn (live): Sloan takes the handoff up the middle, finds a little room, and Ramman brings him down. That's four yards.
+  Quinn (live): Handoff to Sloan, up the middle, wrestled to the ground by Ramman. He picked up four yards.
   Quinn (result): That takes them to the forty.
   Quinn (tally): The Founders have put together five plays here, and just over twenty-five yards of field.
 
 Q1 10:56
   Quinn (set-up): Sherford brings them to the line. Second and six.
-  Quinn (live): Sherford to Picklow... can't make the catch.
+  Quinn (live): Sherford for Picklow... not there.
   Quinn (flag): There's a flag near Picklow. Contact on that route.
-  Referee (referee): Foul on the play. Illegal contact, number twenty-eight, defense. Five-yard penalty. Automatic first down.
+  Referee (referee): Illegal contact, number twenty-eight, defense. Five-yard penalty. Automatic first down.
   Harmon (analyst): Watch Benton. Hands on the receiver after the break; that's an easy call.
   Quinn (result): That flag gives the Founders a first down, at the Skyline thirty-five.
 
 Q1 10:52
-  Quinn (set-up): Sherford checks the play clock. First and ten, from the Skyline thirty-five.
-  Quinn (live): Woodwick... and Crawford is there to meet him. A loss of one.
+  Quinn (set-up): Sherford takes a look at the Skyline front. First and ten from the Skyline thirty-five.
+  Harmon (analyst): The Founders come out heavy and the Skyline stay light, six in the box. I'd hand it off.
+  Quinn (live): Crawford knifes in and drops Woodwick. A loss of one.
   Quinn (result): And he's down at the thirty-six.
-  Harmon (analyst): A Skyline lineman knifed through untouched, and that run was dead before Woodwick reached the line.
-  Harmon (analyst): That's a credit to the Skyline front. I'd look at a quick throw next to slow them down.
 
 Q1 10:12
-  Quinn (set-up): It's second and eleven. Anything here makes third down shorter.
-  Quinn (live): Sherford goes for it all... incomplete, intended for Sandsley.
+  Quinn (set-up): Second and eleven now for the Founders.
+  Quinn (live): Sherford takes a deep shot for Sandsley. Incomplete.
   Quinn (flag): Flag down. They're looking at Benton, again.
   Referee (referee): We have a foul. Illegal contact, number twenty-eight, defense. Five-yard penalty. Automatic first down.
-  Harmon (analyst): That's the second flag on Benton today. At some point the coaches have to get in his ear.
+  Harmon (analyst): Benton again. That's the second time he's been flagged today, and it's costing the Skyline.
   Quinn (result): So the Founders get a first down out of it, at the Skyline thirty-one.
 
 Q1 10:07
-  Quinn (set-up): First and ten now, and the Founders are at the Skyline thirty-one.
+  Quinn (set-up): First and ten coming up for the Founders, at the Skyline thirty-one.
   Quinn (live): Sloan takes it around left end for a yard.
   Quinn (result): They'll spot it at the thirty.
-  Quinn (injury): Pickdale is down away from the ball. He got caught up in the traffic, and he's holding his ankle.
+  Quinn (injury): Iosefa Pickdale is down away from the ball. He got caught up in the traffic, and he's holding his ankle.
 
 Q1  9:27
-  Quinn (set-up): Second and nine now, and the Founders need a good gain.
-  Quinn (live): Nobody picks him up! Caldridge with the sack!
+  Quinn (set-up): Sherford back to work, second and nine.
+  Quinn (live): Caldridge drops Sherford way back! Down for a loss of ten!
   Quinn (result): That makes it third and nineteen. Uphill from here.
   Harmon (analyst): They sent more than the offense picked up. Nobody touched Caldridge, which means somebody blocked the wrong man. That's a conversation on the sideline right now.
+  Harmon (analyst): If I'm the Founders, I want something safe that gets back half of it, and then you think about fourth down.
 
 Q1  8:47
   Quinn (set-up): Third and nineteen. A conversion puts them within range of a kick. Come up short and they are probably punting.
-  Quinn (live): Sherford gets rid of it quick. Bridgemore for nine yards.
-  Quinn (result): Fourth and ten. We'll see what the Founders want to do.
-  Harmon (analyst): A catch for nine yards on third down. The Founders needed more than that from Bridgemore.
+  Quinn (live): Quick game, Bridgemore on the hitch. A catch for nine yards.
+  Quinn (result): That brings up fourth and ten, and now there's a decision to make.
+  Harmon (analyst): Good tackling by the Skyline. Bridgemore catches it and he's on the ground before the marker.
 
 Q1  8:05
-  Quinn (kick): Brookworth from forty-eight... it's good. The Founders lead three to nothing.
+  Quinn (kick): Brookworth is twenty-seven of twenty-seven on the season.
+  Quinn (kick): Brookworth knocks it through from forty-eight. The Founders are up three to nothing.
+  Quinn (follow): Twelve plays, six minutes and fifty-five seconds, and points at the end of it.
 
 Q1  8:00
   Quinn (kick): Redfield with the return, just over twenty-five yards on it.
 
 Q1  8:00
-  Quinn (interview): We spoke with Ted Dalward about the skid. The message: the Skyline have to start fast today and stop beating themselves.
+  Quinn (interview): Ted Dalward told us this week the Skyline are closer than the record says. Losing streaks are about the details, according to Dalward.
   Quinn (story): Halsley: over twenty-two hundred yards, fifteen touchdowns and twelve interceptions. He has to take care of the football today.
   Quinn (set-up): The Skyline have a fresh set of downs, first and ten at their own twenty.
-  Quinn (live): Halsley takes what's there. Stockdale for thirteen yards.
-  Quinn (result): First down Skyline, at the thirty-three.
+  Quinn (live): Throw out to the right to Stockdale. A catch for thirteen yards.
+  Quinn (result): That moves the chains, out to the thirty-three.
   Harmon (analyst): That's cover three: three deep, four underneath. The corners bail to protect the deep thirds, so the throw underneath them along the sideline is there all day. Halsley took it.
-  Quinn (injury): Nobody touched him. Blackham pulls up and grabs at his hip.
+  Quinn (injury): Nobody touched him. Mike Blackham pulls up and grabs at his hip.
 
 Q1  7:17
-  Quinn (set-up): Halsley brings them to the line. First and ten.
+  Quinn (set-up): The Skyline break the huddle. First and ten.
+  Quinn (personnel): A heavy look from the Skyline: two tight ends.
   Quinn (live): Sherhurst hits it up the middle. Good for two yards.
   Quinn (result): That gets them to the thirty-five.
-  Quinn (tally): It's three to nothing, Founders, as this drive goes on.
+  Quinn (interview): The rookie, Alofa Sherhurst. He told us this week the speed of the Football League of America is the biggest change from college.
 
 Q1  6:37
-  Quinn (set-up): Halsley is back at it, second and eight. The Skyline want a chunk here.
-  Quinn (live): Halsley for Wadman... broken up! Thackstone gets a hand on it.
-  Referee (referee): Holding, number sixty-eight, offense. Ten-yard penalty. Repeat second down.
+  Quinn (set-up): Here's second and eight.
+  Quinn (live): Thackstone with the pass breakup!
+  Quinn (flag): There's a flag in the trenches, and they're looking at number sixty-eight. That's Newden.
+  Referee (referee): Foul on the play. Holding, number sixty-eight, offense. Ten-yard penalty. Repeat second down.
   Harmon (analyst): Watch Newden. He gets beat to the outside and reaches. That's a hold every time.
-  Quinn (result): So it'll be second and eighteen, at the Skyline twenty-five.
+  Quinn (result): After the penalty, it's second and eighteen from the Skyline twenty-five.
 
 Q1  6:34
-  Quinn (set-up): Second and eighteen from the Skyline twenty-five, and the Skyline need a good gain.
-  Quinn (live): Redfield with a lowered shoulder... and he's past one. Picks up eleven.
-  Quinn (result): That takes them to the thirty-six.
-  Harmon (analyst): Redfield used the lowered shoulder at the right moment. Good feet.
-  Harmon (analyst): If I'm the Skyline, I want something safe that gets back half of it, and then you think about fourth down.
+  Quinn (set-up): Second and eighteen, and the Skyline have dug themselves a little hole.
+  Quinn (live): Redfield... a lowered shoulder... and he's free of one! Picks up eleven.
+  Quinn (result): And he's down at the thirty-six.
+  Harmon (analyst): Look at the lowered shoulder from Redfield. That's a man in space making a defender miss.
+  Harmon (analyst): For me, that's a passing down now, and the Founders can pin their ears back.
 
 Q1  5:53
-  Quinn (injury): Good news for the Founders: Pickdale is back in. He's playing through that ankle.
-  Quinn (set-up): Third and seven for the Skyline. Get it here and the drive keeps going.
-  Quinn (live): Sherhurst catches it behind the line... and he's dropped. A loss of two.
+  Quinn (injury): Pickdale is back out there for the Founders, after a trip to the medical tent.
+  Quinn (set-up): It's third and seven, and Halsley walks up to the line.
+  Quinn (live): Caught by Sherhurst, buried right away. A loss of two.
   Quinn (result): He's stopped at the thirty-four.
-  Harmon (analyst): Halsley throws it short of the sticks on third down. If I'm the Founders, I'll take that every time.
+  Quinn (tally): The Founders still lead it, three to nothing.
 
 Q1  5:12
   Quinn (kick): Punt blocked! Founders ball!
+  Harmon (follow): That's a huge special-teams play. The Skyline protection broke down, and I think the Founders saw something on film this week.
 
 Q1  5:04
-  Quinn (injury): And Blackham has returned. The Founders get him back.
-  Harmon (story): They're in playoff position, the third seed as it stands. A loss today and that can change fast.
+  Quinn (injury): Good news for the Founders: Blackham is back in. He's playing through that hip.
+  Quinn (story): The Founders lost to the Pines last week, forty-seven to forty-two.
   Quinn (set-up): First and ten for the Founders, with the ball at the Skyline twenty-six.
-  Harmon (analyst): The Founders come out heavy and the Skyline stay light, five in the box. I'd hand it off.
-  Quinn (live): Melard knifes in and drops Sloan. A loss of one.
-  Quinn (result): That gets them to the twenty-seven.
+  Quinn (live): Melard stops Sloan cold. A loss of one.
+  Quinn (result): They'll spot it at the twenty-seven.
 
 Q1  4:24
-  Quinn (set-up): Second and eleven for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Picklow on the deep dig, caught. Picks up nineteen.
-  Quinn (result): Now they're set up close: first and goal.
-  Quinn (angle): That's DaRon Picklow, the seventh overall pick in this year's draft, and you can see why they liked him.
+  Quinn (set-up): Here's second and eleven.
+  Quinn (live): Sherford sets, throws over the middle... Picklow! Picks up nineteen.
+  Quinn (result): Goal to go now. First and goal.
+  Harmon (analyst): Zone coverage, and Picklow sat down in the hole behind the linebackers. Stockbrook got too shallow, and Sherford threw it right over his head. Middle of the field, between the levels: that's where you beat zone.
 
 Q1  3:41
   Quinn (set-up): First and goal, and the Founders are close enough to smell it.
-  Quinn (personnel): The Founders go big here, two tight ends in the game.
   Quinn (live): Sherford gives to Woodwick, inside, off the left guard... a gain of seven.
-  Quinn (result): He's down at the one, and they're ahead of schedule.
-  Harmon (analyst): That's outside zone inside, off the left guard. The line gets a body on a body, Woodwick takes what's blocked, and they're on schedule. Nothing fancy, and it doesn't need to be.
+  Quinn (result): He's brought down at the one, and that's a manageable second down coming.
+  Quinn (tally): Woodwick keeps getting the call: four carries, twenty-two yards so far.
 
 Q1  3:01
-  Quinn (set-up): It's second and goal, and they're a long arm away from the end zone.
+  Quinn (set-up): The Founders are knocking on the door. Second and goal.
   Quinn (live): Sloan has nowhere to go. A loss of three.
-  Quinn (result): They'll spot it at the four.
-  Harmon (analyst): The ball ended up with Sloan. The offense won't complain.
+  Quinn (result): That gets them to the four.
 
 Q1  2:21
-  Quinn (set-up): Third down, third and goal, and this is a big snap.
+  Quinn (set-up): Third and goal, and the New York crowd is up on its feet.
+  Quinn (personnel): A new look from the Founders: three receivers.
   Quinn (live): Throw short over the middle, Sandsley makes the catch and is quickly tackled after a short gain.
   Quinn (result): So it's fourth and goal. Kick it, or go for it?
+  Quinn (interview): Gavin Sandsley is a rookie. We spoke to him this week; he told us the veterans on the Founders have been on him every day, in a good way.
 
 Q1  1:40
-  Quinn (set-up): Fourth and goal, and the Founders are going for it.
-  Harmon (analyst): Going for the touchdown. If they don't get it, the Skyline are backed up on their own goal line anyway.
-  Quinn (live): Fourth down... Sherford for Bridgemore... incomplete!
-  Quinn (flag): Flag down! The Skyline had the stop, but there's yellow on the field.
+  Quinn (set-up): No kicker coming on. The Founders are going for it on fourth and goal.
+  Harmon (analyst): I like the aggression from the Founders. Inside the three, I'd go for it every time; three points doesn't scare anybody.
+  Quinn (live): Sherford throws on fourth down... no good! Incomplete!
+  Quinn (flag): But there's a flag, and it's on the defense. That could bail the Founders out.
   Referee (referee): Pass interference, number six, defense. Spot of the foul. Automatic first down.
-  Harmon (analyst): The Skyline had them stopped, and the flag gives the Founders a new set of downs. That's a drive extended.
-  Quinn (result): So the Founders get a first down out of it, at the Skyline one.
+  Harmon (analyst): The Skyline won that down and lost it to the flag. Sherford and the Founders get a fresh set.
+  Quinn (result): That flag gives the Founders a first down, at the Skyline one.
 
 Q1  1:37
   Quinn (flag): Flag before the snap... and it's Wescombe again.
@@ -195,15 +199,15 @@ Q1  1:37
   Quinn (tally): This drive keeps rolling: six plays, about twenty yards.
 
 Q1  0:56
-  Quinn (set-up): The Founders are knocking at the door now. Second and goal.
-  Quinn (live): Sherford fires... Bridgemore! Got it! Touchdown!
+  Quinn (set-up): Six points are right there for the Founders. Second and goal.
+  Quinn (live): Sherford throws downfield to the right... Bridgemore, in the end zone! Touchdown!
   Quinn (flag): Another flag... and I think it's Stockbrook again.
-  Referee (referee): We have a foul. Defensive holding, number six. The penalty is declined. The touchdown stands.
+  Referee (referee): Foul on the play. Defensive holding, number six. The penalty is declined. The touchdown stands.
   Harmon (analyst): Easy decision. The Founders keep the play; it was worth more than the flag.
   Quinn (result): Touchdown Founders! The Founders lead it, nine to nothing.
 
 Q1  0:56
-  Quinn (kick): The point after by Brookworth is good.
+  Quinn (kick): And Brookworth adds the extra point.
 
 Q1  0:51
   Quinn (kick): Redfield takes it out... and he's brought down at the Skyline twenty-eight.
@@ -211,126 +215,126 @@ Q1  0:51
 Q1  0:51
   Quinn (story): The Skyline have lost eleven in a row, the latest thirty-four to sixteen to the Lumière.
   Quinn (set-up): The Skyline go to work, first and ten at their own twenty-eight.
-  Quinn (live): Blanket coverage from Ragland... and Stockdale makes the catch! A gain of nineteen.
-  Quinn (result): That moves the chains, out to the forty-seven.
-  Harmon (analyst): That's tight coverage. Ragland is right on him, and Stockdale catches it anyway. You can't defend that much better: sometimes the receiver just wins.
+  Quinn (live): Tight window, Ragland right there... Stockdale holds on! A gain of nineteen.
+  Quinn (result): First down Skyline, at the forty-seven.
+  Harmon (analyst): Not much more Ragland could have done. The coverage was there and the throw was better, and Stockdale held on through the contact.
 
 Q1  0:10
-  Quinn (set-up): Halsley checks the play clock. First and ten coming up.
-  Quinn (live): Keeper, Halsley. Picks up two.
-  Quinn (result): And he's down at the forty-nine.
-  Quinn (tally): The Founders still lead it, ten to nothing.
+  Quinn (set-up): Halsley brings them to the line. First and ten.
+  Quinn (live): Halsley pulls it and goes himself. Picks up two.
+  Quinn (result): He's brought down at the forty-nine.
+  Quinn (tally): It's ten to nothing, Founders, as this drive goes on.
 
 Q1  0:00
   Quinn (segment): The first quarter is in the books, and it's Founders ten to nothing.
-  Harmon (follow): Sherford leads the passers after one: six of six for nearly thirty-five yards.
-  Quinn (set-up): Second and eight for the Skyline, and they'd like to make third down manageable.
-  Quinn (live): Nobody open. Halsley sails it out of bounds.
-  Quinn (result): Third and eight coming up. That's a passing down.
+  Harmon (follow): Graham Woodwick has been the workhorse early. Just over twenty yards on four carries.
+  Harmon (segment): The Founders have had the ball for over eleven minutes. That's control.
+  Quinn (set-up): Halsley back to work, second and eight.
+  Quinn (live): Halsley gets rid of it. Throwaway.
+  Quinn (result): So it's third and eight, and the defense likes that.
 
 Q2 14:54
-  Quinn (set-up): Third and eight. The Founders pass rush can pin its ears back now.
+  Quinn (set-up): Third and eight at the Skyline forty-nine. This is a passing down, and everybody in the building knows it.
   Quinn (live): Halsley under pressure, throws it away.
-  Quinn (result): That brings up fourth and eight, and now there's a decision to make.
+  Quinn (result): Fourth and eight. We'll see what the Skyline want to do.
+  Harmon (analyst): If I'm the Founders, that's exactly the snap I want. Make the Skyline punt it away.
 
 Q2 14:49
-  Quinn (kick): Tubbs drops it inside the twenty. The Founders will start at their own nine.
+  Quinn (kick): Great punt by Tubbs. The Founders are pinned at their own nine.
 
 Q2 14:41
   Quinn (set-up): Sherford and the offense back out there, first and ten from the Founders nine.
   Quinn (live): Handoff to Sloan, off right tackle. Newham gets to him, but Sloan drags him for a few extra. That's eight yards.
-  Quinn (result): He's brought down at the seventeen, and that's a manageable second down coming.
-  Quinn (tally): Sloan is up to nineteen yards on the ground today, on six carries.
+  Quinn (result): He's down at the seventeen, and they're ahead of schedule.
+  Harmon (analyst): The run was designed inside, but it was clogged. Sloan had the patience to see it and the speed to get outside.
 
 Q2 14:00
   Quinn (set-up): Second and two, and this is almost a free play. The Founders could take a shot here.
-  Quinn (live): Woodwick bounces it outside... a gain of eleven.
-  Quinn (result): He's down at the twenty-eight, and that moves the chains.
-  Harmon (analyst): That's outside zone blocked the way you draw it up. Everybody moves together, the hole opens around right end, and Woodwick isn't touched for five yards. The line earned that one.
+  Quinn (live): Nothing inside, so Woodwick takes it wide. A gain of eleven.
+  Quinn (result): That moves the chains, out to the twenty-eight.
+  Harmon (analyst): Watch the line on this one, outside zone. Every man wins his block, Woodwick goes around right end, and by the time a defender gets a hand on him it's a big gain.
 
 Q2 13:18
-  Quinn (flag): Hold on, a flag before the snap. It's number sixty-two for the Founders, Pickdale.
-  Referee (referee): False start, number sixty-two, offense. Five-yard penalty. Repeat first down.
+  Referee (referee): Foul before the snap. False start, number sixty-two, offense. Five-yard penalty. Repeat first down.
 
 Q2 13:18
   Quinn (set-up): The Founders are up ten to nothing and have it at their own twenty-three. It's first and fifteen.
-  Quinn (live): Thrown for Picklow... Caldridge swats it down!
-  Quinn (tally): Let's check in on Sherford: he's six of seven for thirty-four yards so far.
+  Quinn (live): Thrown to Picklow... and Caldridge gets there in time.
+  Harmon (analyst): That's how you defend a pass. Caldridge played through the hands.
 
 Q2 13:16
-  Quinn (set-up): Second and fifteen for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Sloan bursts around left end... a gain of fourteen!
+  Quinn (set-up): Sherford back to work, second and fifteen at the Founders twenty-three.
+  Quinn (personnel): The Founders send in three receivers for this one.
+  Quinn (live): Sloan around left end, and he's into the open! A gain of fourteen.
   Quinn (result): That leaves third and one. Just a short one.
-  Harmon (analyst): Sloan was hit near the line and still turned it into a gain of fourteen.
-  Harmon (analyst): That's the third down you want, and I'd bet the Skyline sell out against the run.
+  Harmon (angle): Somebody's agent is smiling. Fred Sloan is in a contract year.
 
 Q2 12:34
-  Quinn (injury): Pickdale tried to play through that ankle, but he's out now. Radings is the next man up.
-  Quinn (set-up): Here's third and one. The Founders have struggled on this down today: one of three.
-  Quinn (personnel): The Founders bring in two tight ends. Everybody in the building knows what they want to do.
-  Quinn (live): Sneak, Sherford for about a yard, maybe two. Enough.
-  Quinn (result): That moves the chains, out to the thirty-eight.
+  Quinn (injury): Pickdale tried to play through that ankle, but he's out now. Quinton Radings is the next man up.
+  Quinn (set-up): Third and one. The Founders are just one of three on third down today, and they need one here.
+  Quinn (live): Sherford on the sneak... for about a yard, maybe two. Got it.
+  Quinn (result): That's a first down, at the thirty-eight.
   Harmon (analyst): The Skyline knew it was a run and still couldn't stop Sherford. That's winning at the line of scrimmage.
 
 Q2 11:54
-  Quinn (set-up): Up next for the Founders, first and ten.
+  Quinn (set-up): First and ten now, and Sherford takes a look at the Skyline front.
   Quinn (live): Sloan off left tackle for four yards.
-  Quinn (result): He's brought down at the forty-two.
-  Harmon (analyst): Watch the line on this one, inside zone. They move the defense a yard or two, and that's all Sloan needs. That's how you set up the play-action later.
+  Quinn (result): That takes them to the forty-two.
+  Harmon (analyst): That's inside zone off left tackle. The line gets a body on a body, Sloan takes what's blocked, and they're on schedule. Nothing fancy, and it doesn't need to be.
 
 Q2 11:14
-  Quinn (set-up): The Founders break the huddle. Second and six.
-  Quinn (live): Sloan... spin move... and more yards! A gain of twenty-seven.
+  Quinn (set-up): Sherford checks the play clock. Second and six coming up.
+  Quinn (live): Sloan uses the spin move to get free. A gain of twenty-seven.
   Quinn (result): That moves the chains. Sloan is up to sixty-four yards on the day, and they keep giving it to him.
 
 Q2 10:30
-  Referee (referee): Foul before the snap. False start, number fifty-seven, offense. Five-yard penalty. Repeat first down.
+  Referee (referee): False start, number fifty-seven, offense. Five-yard penalty. Repeat first down.
 
 Q2 10:30
   Quinn (set-up): The Founders lead it ten to nothing, with the ball at the Skyline thirty-six. First and fifteen.
-  Quinn (live): Handoff to Sloan, up the middle. Good for one yard.
-  Quinn (result): That gets them to the thirty-five.
-  Quinn (tally): That's ten carries for Sloan now, sixty-five yards, and they keep giving it to him.
+  Quinn (live): Sloan up the middle for a yard.
+  Quinn (result): And he's down at the thirty-five.
+  Quinn (tally): Sloan has sixty-five yards on ten carries today.
 
 Q2  9:50
-  Quinn (set-up): It's second and fourteen. Anything here makes third down shorter.
+  Quinn (set-up): Second and fourteen. They'll want to get some of that back.
   Quinn (live): Picklow and Morridge both go for it... Picklow wins! A gain of seven.
-  Quinn (result): They'll spot it at the twenty-eight.
-  Harmon (analyst): Watch his eyes. First look covered, second look covered, and he stays calm and finds Picklow coming open. Morridge was a step late to close. That's a quarterback who trusts his protection.
+  Quinn (result): That takes them to the twenty-eight.
+  Quinn (angle): That's DaRon Picklow, the seventh overall pick in this year's draft, and you can see why they liked him.
 
 Q2  9:08
   Quinn (set-up): Third and seven. Convert and they keep going for a touchdown. Miss and it's probably a field goal try.
-  Quinn (live): Third down converted. Harings for nine yards.
-  Quinn (result): That's a first down, at the nineteen.
-  Harmon (analyst): I think Sherford saw man before the snap and knew Harings on the crosser was his matchup.
-  Harmon (analyst): The Founders keep moving the chains. Nine plays into this drive, and I'd say the Skyline look tired.
+  Quinn (live): Harings on the shallow cross, and he gets the first. A catch for nine yards.
+  Quinn (result): First down Founders, at the nineteen.
+  Harmon (analyst): That's a route man coverage hates. Harings kept running and the defender never caught up.
+  Harmon (analyst): Nine plays, nearly sixty-five yards on this drive. For me, the Skyline need a stop soon or this game changes.
 
 Q2  8:26
   Quinn (set-up): This drive is up to ten plays and just over seventy yards, and the Founders aren't done. First and ten.
   Quinn (live): Sloan around right end, hit by Blake but he keeps his legs churning. Falls forward for three yards.
-  Quinn (result): He's stopped at the sixteen.
-  Quinn (tally): Sloan has sixty-eight yards on eleven carries today.
+  Quinn (result): They'll spot it at the sixteen.
+  Quinn (tally): That's eleven carries for Sloan now, sixty-eight yards, and they keep giving it to him.
 
 Q2  7:46
   Quinn (set-up): Second and seven, and the Founders are in scoring range. They'd like seven, not three.
-  Quinn (live): Woodwick up the middle for two yards.
-  Quinn (result): And he's down at the fourteen.
-  Quinn (tally): Woodwick keeps getting the call: six carries, thirty-five yards so far.
+  Quinn (live): Woodwick takes it up the middle for two yards.
+  Quinn (result): That gets them to the fourteen.
+  Quinn (tally): Woodwick is up to thirty-five yards on the ground today, on six carries.
 
 Q2  7:06
-  Quinn (set-up): It's third and five, and Sherford walks up to the line.
-  Quinn (live): Sherford runs... for about five, maybe six yards... right around the marker.
-  Quinn (result): First and goal coming up, and the Founders are right on the doorstep.
-  Harmon (analyst): Sherford saw the room and took it. That's a first down on his own legs.
+  Quinn (set-up): Third and five. Sherford looks over the defense.
+  Quinn (live): Sherford takes off for about five, maybe six yards. That'll be tight.
+  Quinn (result): Now they're set up close: first and goal.
+  Harmon (analyst): The Skyline had the receivers covered. Sherford beat them with his feet.
 
 Q2  6:23
-  Quinn (set-up): First and goal. The Skyline are backed up to their own goal line.
-  Quinn (live): Sherford throws downfield to the right... Sandsley, in the end zone! Touchdown!
-  Quinn (result): The Founders are pulling away. It's sixteen to nothing.
+  Quinn (set-up): The Founders are knocking at the door now. First and goal.
+  Quinn (live): Sherford... in the end zone... Sandsley! Touchdown!
+  Quinn (result): That stretches the lead. The Founders are up sixteen to nothing.
   Harmon (analyst): Watch the linebacker. Ramman reads the quarterback, takes a step up, and that opens the window behind him. Sandsley found it.
 
 Q2  6:23
-  Quinn (kick): Brookworth knocks through the extra point.
+  Quinn (kick): The point after by Brookworth is good.
 
 Q2  6:19
   Quinn (kick): Redfield fields it and gets nearly twenty yards. The Skyline will start at their own twenty-one.
@@ -338,45 +342,41 @@ Q2  6:19
 Q2  6:19
   Harmon (note): The Founders have had it for over nineteen minutes. That keeps the Skyline offense on the sideline.
   Quinn (set-up): It's seventeen to nothing, the Founders in front, and the Skyline have it, first and ten.
-  Quinn (live): Sherhurst plants and cuts back across the grain. Good for eight yards.
-  Quinn (result): He's down at the twenty-nine, and they're ahead of schedule.
-  Harmon (analyst): The play went one way and Sherhurst went the other. Everybody flows with the blocking, the backside opens up, and he's patient enough to see it. Somebody didn't stay home.
+  Quinn (live): Sherhurst inside, off the right guard... Blackham gets an arm on him and finally drags him down. That's eight yards.
+  Quinn (result): He's brought down at the twenty-nine, and that's a manageable second down coming.
+  Quinn (tally): If you're just joining us, it's the Founders on top, seventeen to nothing.
 
 Q2  5:38
   Quinn (set-up): It's second and two, and Halsley has plenty of options.
-  Quinn (live): Halsley gives to Redfield, up the middle... a gain of five.
-  Quinn (result): First down Skyline, at the thirty-four.
-  Quinn (tally): If you're just joining us, it's the Founders on top, seventeen to nothing.
+  Quinn (live): Redfield hits it up the middle. A gain of five.
+  Quinn (result): He's down at the thirty-four, and that moves the chains.
 
 Q2  4:58
-  Quinn (set-up): First and ten now, and Halsley takes a look at the Founders front.
-  Quinn (live): Thrown to Ramby... and Norley gets there in time.
-  Harmon (analyst): Great play by Norley. The cornerback stays with Ramby the whole way and gets his hand in at the last second, without grabbing. That's textbook.
+  Quinn (set-up): Up next for the Skyline, first and ten.
+  Quinn (live): Knocked away by Norley!
+  Harmon (analyst): Watch Norley. He doesn't panic, he doesn't turn his back to the ball. He plays through the receiver's hands and knocks it away. That's how a cornerback should play it.
 
 Q2  4:56
-  Quinn (set-up): Halsley is back at it, second and ten. The Skyline want a chunk here.
-  Quinn (live): Melburn all over him... Huxworth still comes down with it! Picks up thirty-eight.
-  Quinn (result): That moves the chains. First catch of the day for Huxworth.
+  Quinn (set-up): It's second and ten at the Skyline thirty-four.
+  Quinn (live): Huxworth goes up with Melburn... and takes it away! Picks up thirty-eight.
+  Quinn (result): That's a first down, and his first catch today.
 
 Q2  4:14
   Quinn (set-up): First and ten now, and Halsley takes a look at the Founders front.
-  Quinn (live): Caught by Redfield, buried right away. A loss of two.
-  Quinn (result): His first catch today.
-  Harmon (analyst): Not who he was looking for, but Redfield was there to make the play.
-  Harmon (analyst): Lost yardage on first down, and I think the Founders just took the run out of the playbook.
+  Quinn (live): Redfield on the swing route, and the defense is waiting. A loss of two.
+  Quinn (result): First catch of the day for Redfield.
 
 Q2  3:33
-  Quinn (set-up): Halsley is back at it, second and twelve. The Skyline want a chunk here.
-  Quinn (live): Redfield off left tackle... Edmore gets an arm on him and finally drags him down. That's five yards.
-  Quinn (result): That takes them to the twenty-five.
-  Quinn (tally): That's five plays on this drive now, nearly fifty yards gained.
+  Quinn (set-up): Second and twelve now for the Skyline.
+  Quinn (live): Redfield bounces off contact off left tackle, and Edmore hangs on to bring him down. That's five yards.
+  Quinn (result): He's brought down at the twenty-five.
+  Harmon (analyst): Watch the line on this one, the counter. They move the defense a yard or two, and that's all Redfield needs. That's how you set up the play-action later.
 
 Q2  2:52
-  Quinn (set-up): Third and seven, so Halsley needs a throw past the sticks.
-  Quinn (personnel): The Skyline spread it out with four receivers.
+  Quinn (set-up): Here's third and seven for the Skyline.
   Quinn (live): Picker blows it up! Sherhurst for a loss of a yard.
-  Quinn (result): That leaves fourth and eight, and the special teams may be on their way out.
-  Harmon (analyst): A run on third down, and the Founders saw it coming. That's a stop that gets them off the field.
+  Quinn (result): Fourth and eight. Let's see who comes out for the Skyline.
+  Quinn (tally): That's six plays on this drive now, nearly fifty-five yards gained.
 
 Q2  2:12
   Quinn (kick): Selwin's forty-three-yarder is good, and it's Founders seventeen to three.
@@ -385,19 +385,18 @@ Q2  2:07
   Quinn (kick): Stanwick brings it out... and he's down at the Founders thirty-two.
 
 Q2  2:07
-  Harmon (story): The Skyline have struggled on defense. They give up about thirty-five points a game, among the most in the league.
+  Harmon (story): The Skyline defense gives up about thirty-five points a game. That's been the problem.
   Quinn (set-up): The Founders start this set of downs at their own thirty-two. First and ten.
-  Quinn (live): Woodwick bounces off contact up the middle, and Millton hangs on to bring him down. That's three yards.
-  Quinn (flag): Flag down at the line. Looks like number sixty-six, Lamberg, got caught.
-  Referee (referee): Foul on the play. Holding, number sixty-six, offense. Ten-yard penalty. Repeat first down.
+  Quinn (live): Woodwick into the line. Good for three yards.
+  Referee (referee): We have a foul. Holding, number sixty-six, offense. Ten-yard penalty. Repeat first down.
   Harmon (analyst): Lamberg couldn't sustain the block and pulled his man down. On a run, that's the call.
-  Quinn (result): After the penalty, it's first and twenty from the Founders twenty-two.
+  Quinn (result): That makes it first and twenty, from the Founders twenty-two.
 
 Q2  2:00
   Quinn (segment): The Founders are ahead seventeen to three at the two-minute warning of the half.
   Quinn (set-up): First and twenty now, and the Founders are backed up a little.
   Quinn (clock): The Skyline have three timeouts left to stop the clock.
-  Quinn (live): Nice jump cut by Sloan. A gain of ten.
+  Quinn (live): A jump cut by Sloan, and he keeps going. A gain of ten.
   Quinn (result): Sloan has seventy-eight yards on twelve carries, and he's starting to wear on them.
 
 Q2  1:43
@@ -408,7 +407,7 @@ Q2  1:43
 Q2  1:39
   Quinn (set-up): Sherford is waving everybody up to the line. First and ten, a minute and thirty-nine seconds left.
   Quinn (live): Screen set... Sloan takes it for three yards.
-  Quinn (result): He's brought down at the forty-five.
+  Quinn (result): He's stopped at the forty-five.
 
 Q2  1:22
   Quinn (set-up): A minute and twenty-two seconds left, and the Founders are hurrying. Second and seven.
@@ -418,295 +417,297 @@ Q2  1:22
 Q2  1:04
   Quinn (set-up): No huddle for the Founders. First and ten, a minute and four seconds left.
   Quinn (clock): The Skyline have three timeouts to work with, and they'll need them.
-  Quinn (live): Big stop by Ramman. Sloan for no gain.
+  Quinn (live): Sloan has nowhere to go, and Ramman brings him down. No gain.
   Quinn (result): That gets them to the forty-one.
 
 Q2  0:48
-  Quinn (set-up): Second and ten now, and the Founders need a good gain.
-  Quinn (live): Sack, Melard! Down for a loss of six.
-  Quinn (result): So it's third and sixteen, and the defense likes that.
+  Quinn (set-up): Second and ten now for the Founders.
+  Quinn (live): Sacked! Melard brings him down.
+  Quinn (result): Now it's third and sixteen, and the Skyline have the edge.
 
 Q2  0:31
   Quinn (set-up): The clock is running, thirty-one seconds left. Third and sixteen, and Sherford gets them set.
-  Quinn (live): Sherford dumps it off, Woodwick for five yards.
-  Quinn (flag): Another flag... and I think it's Benton again.
+  Quinn (live): Sherford checks it down to Woodwick. A gain of five.
+  Quinn (flag): Flag down. They're looking at Benton, again.
   Referee (referee): Defensive holding, number twenty-eight. Five-yard penalty. Automatic first down.
-  Quinn (result): That flag gives the Founders a first down, at the Skyline forty-two.
+  Quinn (result): So the Founders get a first down out of it, at the Skyline forty-two.
 
 Q2  0:11
-  Quinn (set-up): Sherford is waving everybody up to the line. First and ten, eleven seconds left.
-  Quinn (live): Picklow makes the catch on the left, and Morridge is right there to rock him. A catch for six yards.
+  Quinn (set-up): Eleven seconds left, and the Founders are hurrying. First and ten at the Skyline forty-two.
+  Quinn (live): Sherford throws on the left... caught by Picklow, and Morridge lays a big hit on him. That's six yards.
   Quinn (result): And he's down at the thirty-six.
 
 Q2  0:00
-  Quinn (segment): That's halftime. The Founders lead seventeen to three.
-  Harmon (follow): On the ground, Sloan leads the way. Nearly ninety yards on fourteen carries.
-  Harmon (analyst): The Founders sat in field goal range, three timeouts in their pocket, and never stopped the clock. For me, you have to at least try the kick there.
-  Quinn (kick): Redfield fields it and gets about fifteen yards. The Skyline will start at their own twenty-five.
+  Quinn (segment): That'll do it for the first half. The Founders are up seventeen to three.
+  Harmon (follow): On the ground, Fred Sloan leads the way. Nearly ninety yards on fourteen carries.
+  Harmon (analyst): I have to say something about the end of that half. The Founders were in field goal range with three timeouts and let the clock run out. That's three points they just gave away.
+  Harmon (segment): First-half yards: the Skyline, nearly one hundred yards. The Founders, over two hundred yards.
+  Quinn (kick): Redfield brings it out... and he's down at the Skyline twenty-five.
 
 Q3 15:00
   Harmon (note): Over twenty-one minutes of possession for the Founders. That's how you protect a lead: keep the ball.
   Quinn (set-up): First and ten, the Skyline at their own twenty-five, and they've got some room to work with.
-  Quinn (live): Eastcombe with the stop! Sherhurst for a loss of a yard.
+  Quinn (live): Eastcombe wraps up Sherhurst right away. A loss of one.
   Quinn (result): That takes them to the twenty-four.
-  Harmon (analyst): Disruption at the point of attack. Sherhurst had nowhere to go.
-  Harmon (analyst): If I'm the Skyline, I go play-action next. The Founders are going to be sitting on the run now.
+  Harmon (analyst): The Founders got a lineman into the backfield, and Sherhurst was wrapped up before he could plant a foot.
+  Harmon (analyst): The Founders won the line of scrimmage on that one. The Skyline have to find another way.
 
 Q3 14:20
-  Quinn (set-up): Second and eleven for the Skyline, and they'd like to make third down manageable.
-  Quinn (live): Halsley gives up on the play and throws it away.
-  Quinn (result): That leaves third and eleven. Not where they wanted to be.
+  Quinn (set-up): Second and eleven, and the Skyline have dug themselves a little hole.
+  Quinn (live): Halsley throws it away.
+  Quinn (result): Third and eleven coming up. That's a passing down.
   Harmon (analyst): Halsley had all day and nobody open, so he throws it away. The Founders secondary won that one.
 
 Q3 14:15
-  Quinn (set-up): Nothing doing on this drive so far, and it's third and eleven for the Skyline.
-  Quinn (live): Halsley for Wadman on third down. Incomplete.
-  Quinn (flag): But there's a flag, and it's on the defense. That could bail the Skyline out.
+  Quinn (set-up): The Skyline have gone nowhere on this series. Third and eleven, and they need something.
+  Quinn (live): Halsley throws on the left... incomplete. Third down falls short.
+  Quinn (flag): Flag down! The Founders had the stop, but there's yellow on the field.
   Referee (referee): We have a foul. Defensive holding, number thirty-nine. Five-yard penalty. Automatic first down.
-  Harmon (analyst): That's the frustrating one for the Founders. They get the stop and give it right back.
+  Harmon (analyst): The Founders had them stopped, and the flag gives the Skyline a new set of downs. That's a drive extended.
   Quinn (result): That flag gives the Skyline a first down, at their own twenty-nine.
 
 Q3 14:11
   Quinn (set-up): The Founders lead it seventeen to three, and the Skyline have the ball at their own twenty-nine.
-  Quinn (live): Halsley takes the short one, Kelwood toward the left sideline for eight yards.
-  Quinn (result): He's brought down at the thirty-seven, and that's a manageable second down coming.
-  Harmon (angle): Amir Kelwood is back after missing three games with a thigh injury, and it's good to see him out there again.
+  Quinn (live): Kelwood on a drag. Brought down after eight yards.
+  Quinn (result): He's down at the thirty-seven, and they're ahead of schedule.
+  Harmon (angle): That's Amir Kelwood, back in the lineup after missing three games with a thigh injury, and he hasn't missed a beat.
 
 Q3 13:28
   Quinn (set-up): Second and two. That's a nice spot for the Skyline.
-  Quinn (personnel): Short yardage, and the Skyline load up: two backs.
-  Quinn (live): Redfield gets five yards on the carry.
+  Quinn (live): Redfield, good push for five yards.
   Quinn (result): First down Skyline, at the forty-two.
-  Quinn (tally): Redfield has twenty-six yards on four carries today.
+  Quinn (tally): Redfield is up to twenty-six yards on the ground today, on four carries.
 
 Q3 12:48
-  Quinn (set-up): The Skyline break the huddle. First and ten.
-  Quinn (live): Halsley for Huxworth... not there.
-  Quinn (tally): Through the air today, Halsley is six of eleven for seventy-four yards.
+  Quinn (set-up): Up next for the Skyline, first and ten.
+  Quinn (personnel): Substitution for the Skyline. They'll go with three receivers.
+  Quinn (live): Halsley's throw goes on the right, and no one makes the catch.
+  Quinn (tally): Halsley is six of eleven for seventy-four yards so far today.
 
 Q3 12:43
-  Quinn (set-up): It's second and ten at the Skyline forty-two. Anything here makes third down shorter.
-  Quinn (live): Sherhurst kicks it outside. No gain.
-  Quinn (result): Now it's third and ten, and the Founders have the edge.
-  Quinn (tally): It's seventeen to three, Founders, as this drive goes on.
+  Quinn (set-up): Second and ten for the Skyline, from their own forty-two.
+  Quinn (live): Sherhurst bounces it wide... no gain.
+  Quinn (result): That leaves third and ten. Not where they wanted to be.
+  Quinn (tally): The Founders still lead it, seventeen to three.
 
 Q3 12:03
-  Quinn (set-up): Third and ten. The Skyline are just oh for three on third down today, and they need one here.
-  Quinn (live): Out fast, Redfield for two yards.
-  Quinn (result): Fourth and eight. Let's see who comes out for the Skyline.
-  Quinn (tally): Halsley is seven of twelve for seventy-six yards so far today.
+  Quinn (set-up): Here's third and ten. The Skyline have struggled on this down today: oh for three.
+  Quinn (live): In and out of Halsley's hands. Redfield for two yards.
+  Quinn (result): That leaves fourth and eight, and the special teams may be on their way out.
+  Quinn (tally): Let's check in on Halsley: he's seven of twelve for seventy-six yards so far.
 
 Q3 11:22
   Quinn (kick): That one sails into the end zone for a touchback.
 
 Q3 11:14
-  Quinn (story): The Founders are seven and four under Terlen Marcombe.
-  Quinn (set-up): The Founders go to work, first and ten at their own twenty.
+  Quinn (story): The Founders are seven and four under Marcombe.
+  Quinn (set-up): First and ten for the Founders, with the ball at their own twenty.
   Quinn (live): Sloan around left end, and Morridge meets him with a big hit! That'll be three yards.
   Quinn (result): He's brought down at the twenty-three.
   Quinn (tally): Sloan keeps getting the call: fifteen carries, ninety-one yards so far.
 
 Q3 10:34
-  Quinn (set-up): Sherford checks the play clock. Second and seven coming up.
-  Quinn (live): Woodwick takes it around left end for two yards.
+  Quinn (set-up): Sherford brings them to the line. Second and seven.
+  Quinn (live): Handoff to Woodwick, around left end. Picks up two.
   Quinn (result): He's stopped at the twenty-five.
 
 Q3  9:54
-  Quinn (set-up): Third and five for the Founders. Get it here and the drive keeps going.
+  Quinn (set-up): Third and five. Sherford looks over the defense.
   Quinn (live): Sandsley catches it, reaches... for about five, maybe six yards. He's got the first.
   Quinn (result): He's down at the thirty, and that moves the chains.
-  Harmon (analyst): Third down, and they called the hitch for Sandsley. He gets just past the sticks before Ramman can close. Good call, good throw, and they keep the drive alive.
+  Harmon (analyst): Know where the sticks are. Sandsley ran the hitch to the right depth, Ramman couldn't get there in time, and that's a new set of downs.
 
 Q3  9:13
-  Quinn (set-up): Up next for the Founders, first and ten.
-  Quinn (live): Short gain, Sloan. A gain of two.
+  Quinn (set-up): The Founders break the huddle. First and ten.
+  Quinn (live): Sloan finds a little for two yards.
   Quinn (result): They'll spot it at the thirty-two.
-  Quinn (tally): If you're just joining us, it's the Founders on top, seventeen to three.
+  Quinn (tally): It's seventeen to three, Founders, as this drive goes on.
 
 Q3  8:33
   Quinn (flag): Another one before the snap, and it's Wescombe again. That's the third time today.
-  Referee (referee): False start, number seventy-one, offense. Five-yard penalty. Repeat second down.
+  Referee (referee): Foul before the snap. False start, number seventy-one, offense. Five-yard penalty. Repeat second down.
 
 Q3  8:33
-  Quinn (set-up): Second and thirteen from the Founders twenty-seven, and the Founders need a good gain.
+  Quinn (set-up): Second and thirteen at the Founders twenty-seven, and the Founders are behind schedule now.
   Quinn (live): The screen to Sumworth. Picks up sixteen.
   Quinn (result): He's down at the forty-three, and that moves the chains.
-  Harmon (analyst): That's what quarters gives you, and Sherford will take that throw to Sumworth all day.
-  Harmon (analyst): Fourteen of fifteen for one hundred and three yards for Sherford now. I think he's playing within himself, taking what's there.
+  Harmon (analyst): With quarters, the safeties stay back. Sherford took the easy throw underneath.
+  Harmon (analyst): Fourteen of fifteen for one hundred and three yards for Sherford now. He's playing within himself, taking what's there.
 
 Q3  7:51
-  Quinn (set-up): Sherford brings them to the line. First and ten.
+  Quinn (set-up): Sherford checks the play clock. First and ten coming up.
   Quinn (live): Sumworth on a drag... finds room... the Skyline thirty-three! A gain of twenty-four!
-  Quinn (result): That's a first down, at the Skyline thirty-three.
-  Harmon (angle): Jett Sumworth, a fifth-round pick out of Cacapon Tech, with a big play there.
-  Quinn (injury): Sumworth went down on his own, and that's never a good sign. He's holding the lower leg.
+  Quinn (result): That moves the chains, out to the Skyline thirty-three.
+  Quinn (tally): Sumworth is having himself a day. That's forty yards so far.
+  Quinn (injury): Jett Sumworth went down on his own, and that's never a good sign. He's holding the lower leg.
 
 Q3  7:06
   Quinn (flag): Flag before the snap... and it's Wescombe again.
-  Referee (referee): Foul before the snap. False start, number seventy-one, offense. Five-yard penalty. Repeat first down.
+  Referee (referee): False start, number seventy-one, offense. Five-yard penalty. Repeat first down.
 
 Q3  7:06
   Quinn (set-up): The penalty hurts. First and fifteen from the Skyline thirty-eight, and some ground to make up.
-  Quinn (personnel): The Founders bring in two tight ends. That usually means they want to run it.
-  Quinn (live): Sherford to Sloan, and he gets five yards.
-  Quinn (result): And he's down at the thirty-three.
-  Quinn (tally): The Founders have put together six plays here, and just over forty yards of field.
+  Quinn (personnel): The Founders go big here, two tight ends in the game.
+  Quinn (live): Handoff to Sloan for five yards.
+  Quinn (result): That takes them to the thirty-three.
+  Quinn (tally): This drive keeps rolling: six plays, just over forty yards.
 
 Q3  6:26
-  Quinn (set-up): Sherford is back at it, second and ten. The Founders want a chunk here.
-  Quinn (live): Sloan... a spin move... and he's free of one! A gain of eight.
+  Quinn (set-up): Here's second and ten.
+  Quinn (live): The spin move from Sloan works! A gain of eight.
   Quinn (result): That sets up third and two. Very manageable.
-  Harmon (analyst): The Skyline got a hand on Sloan early, and he kept going anyway.
-  Quinn (injury): There's a man down behind the play: Blake. Looks like the leg.
+  Harmon (analyst): First contact didn't stop Sloan. Those extra yards are all his own.
+  Harmon (analyst): The Founders have been good on third down today, five of seven. Sherford likes this down.
+  Quinn (injury): There's a man down behind the play: Trevin Blake. Looks like the leg.
 
 Q3  5:46
   Quinn (set-up): Third and two, and the Skyline are crowding the line. They know what's coming.
   Quinn (live): Woodwick pushes past the marker!
-  Quinn (result): That moves the chains, out to the fifteen.
+  Quinn (result): That's a first down, at the fifteen.
   Harmon (analyst): Short yardage is about the men up front, and the Founders got the push. Woodwick just had to fall forward.
-  Harmon (analyst): Eight plays, about fifty-five yards on this drive. For me, the Skyline need a stop soon or this game changes.
 
 Q3  5:04
   Quinn (set-up): The Founders are inside the twenty now. First and ten.
   Quinn (live): Not much there. Sloan for a yard.
   Quinn (result): That gets them to the fourteen.
-  Quinn (tally): That's Cross again, four tackles on the day.
+  Quinn (tally): Cross makes another one. That's four tackles for him today.
 
 Q3  4:24
-  Quinn (set-up): It's second and nine. Anything here makes third down shorter.
-  Quinn (live): Cross in the backfield, drops Sloan. No gain.
-  Quinn (result): That leaves third and nine. Not where they wanted to be.
-  Quinn (tally): Cross makes another one. That's five tackles for him today.
+  Quinn (set-up): Sherford back to work, second and nine.
+  Quinn (live): Big stop by Cross. Sloan for no gain.
+  Quinn (result): Third and nine coming up. That's a passing down.
+  Quinn (tally): Cross is around the ball all afternoon. Five tackles now.
 
 Q3  3:43
   Quinn (flag): Flag before the snap... and it's Benwood again.
   Referee (referee): Foul before the snap. False start, number fifty-seven, offense. Five-yard penalty. Repeat third down.
 
 Q3  3:43
-  Quinn (set-up): The Founders are six of eight on third down, and the defense hasn't found an answer. Third and fourteen at the Skyline nineteen.
-  Quinn (live): Sloan finds the end zone! Touchdown!
-  Quinn (result): That stretches the lead. The Founders are up twenty-three to three.
-  Harmon (analyst): I love that call. Everybody in the building expected a pass on third and long, the Skyline dropped into coverage, and Sloan walked in.
+  Quinn (set-up): Third and fourteen from the Skyline nineteen, and the field gets tight down here.
+  Quinn (live): Touchdown! Sloan on the ground!
+  Quinn (result): The Founders add to it, and now it's twenty-three to three.
+  Harmon (analyst): Third and long, and they run it. The Skyline were sitting back waiting for a throw, and Sloan ran right past all of them.
 
 Q3  3:43
-  Quinn (kick): And Brookworth adds the extra point.
+  Quinn (kick): Brookworth's extra point is good.
 
 Q3  3:39
   Quinn (kick): Redfield breaks into the open! Nearly thirty-five yards on the return!
 
 Q3  3:39
+  Quinn (flag): Flag before the snap. Number fifty-seven, Marshburn, moved early on the Skyline line.
   Referee (referee): False start, number fifty-seven, offense. Five-yard penalty. Repeat first down.
 
 Q3  3:39
   Quinn (story): Ted Dalward has the Skyline at oh and eleven.
   Quinn (set-up): It's first and fifteen after the flag, back at the Skyline thirty-eight.
-  Quinn (live): Halsley has to get rid of it quick... incomplete, Stockdale the target.
-  Quinn (tally): Through the air today, Halsley is seven of thirteen for seventy-six yards.
+  Quinn (live): The rush closes... Halsley throws... incomplete.
+  Harmon (analyst): Halsley never got his feet set with a rusher in his face, so he let it go early toward Stockdale.
+  Harmon (analyst): Lost yardage on first down, and the Founders just took the run out of the playbook.
 
 Q3  3:36
-  Quinn (set-up): It's second and fifteen at the Skyline thirty-eight. Anything here makes third down shorter.
-  Quinn (live): Halsley, looking for Kelwood... can't connect.
+  Quinn (set-up): It's second and fifteen at the Skyline thirty-eight.
+  Quinn (live): Kelwood can't pull it in. Incomplete.
   Quinn (flag): There's a flag down the field, right where Ragland was.
   Referee (referee): Foul on the play. Pass interference, number thirty-two, defense. Spot of the foul. Automatic first down.
-  Harmon (analyst): That's the tenth accepted flag against the Founders today. I'd be talking about discipline at the next break if I'm their coach.
+  Harmon (analyst): The Founders keep hurting themselves: the tenth flag today. You can't beat a good team and yourself.
   Quinn (result): So the Skyline get a first down out of it, at their own thirty-nine.
 
 Q3  3:34
-  Quinn (set-up): Up next for the Skyline, first and ten from their own thirty-nine.
-  Quinn (live): Long ball for Huxworth... picked off by Granson!
-  Quinn (result): The ball goes the other way. The Founders have it.
+  Quinn (set-up): First and ten now, and the Skyline are at their own thirty-nine.
+  Quinn (live): Deep shot... and Granson is there! Intercepted!
+  Quinn (result): The Founders have the ball now, and that's a big swing.
   Harmon (analyst): That's what I was worried about before kickoff. Halsley and the football: Granson takes this one away.
-  Harmon (angle): Huck Granson was listed as doubtful with a neck injury, and here he is, making plays.
 
 Q3  3:30
   Harmon (note): The Founders have been perfect in the red zone. Three trips, three touchdowns.
-  Quinn (set-up): Sherford and the offense back out there, first and ten from the Skyline thirty-nine.
-  Quinn (personnel): The Founders go big here, two tight ends in the game.
-  Quinn (live): Cross wraps up Woodwick right away. A loss of two.
-  Quinn (result): That takes them to the forty-one.
-  Harmon (analyst): I'd have liked Woodwick to just take the short gain inside. The bounce got him nothing.
-  Harmon (analyst): I'd want the ball out of Sherford's hands quickly on this next one.
+  Quinn (set-up): The Founders have a fresh set of downs, first and ten at the Skyline thirty-nine.
+  Quinn (live): Woodwick... Cross is waiting. A loss of two.
+  Quinn (result): And he's down at the forty-one.
+  Harmon (analyst): Woodwick gambled on the bounce, but the Skyline had the edge set, and he got nothing for it.
+  Harmon (analyst): For me, the Founders got outnumbered at the point of attack. The Skyline just had too many bodies in there.
 
 Q3  2:50
-  Quinn (set-up): Second and twelve now, and the Founders need a good gain.
-  Quinn (live): Sloan squeezes out two yards.
+  Quinn (set-up): Second and twelve. They'll want to get some of that back.
+  Quinn (live): Sloan pushes for two yards.
   Quinn (result): That makes it third and ten. Uphill from here.
-  Quinn (tally): Another stop for Stockbrook, and he's up to four tackles on the day.
+  Quinn (tally): Stockbrook seems to be everywhere today. He's got four tackles already.
 
 Q3  2:10
-  Quinn (set-up): Third and ten. The Skyline pass rush can pin its ears back now.
-  Quinn (live): Westton gets a piece of it. Incomplete.
+  Quinn (set-up): Third and ten. The Founders have been good on this down today: seven of nine.
+  Quinn (live): Batted away by Westton. Incomplete.
   Quinn (result): That brings up fourth and ten, and now there's a decision to make.
-  Harmon (analyst): Watch the safeties before the snap. They show one look, and at the snap they spin into something else. Sherford was throwing against the coverage he saw, not the one they played.
+  Harmon (analyst): Quarters on third down, and it held up. Everybody was where they belonged, Sherford had to fit it into a tight window, and it didn't get there. Give the defense that one.
 
 Q3  2:06
   Quinn (kick): Brookworth is seven of seven from fifty and beyond this year.
-  Quinn (kick): Brookworth knocks it through from fifty-six. The Founders are up twenty-seven to three.
+  Quinn (kick): Brookworth from fifty-six... it's good. The Founders lead twenty-seven to three.
   Harmon (follow): With Brookworth making from fifty-six, the Founders don't need much field to get points.
 
 Q3  2:01
-  Quinn (kick): Redfield takes it out... and he's brought down at the Skyline twenty-eight.
+  Quinn (kick): Redfield fields it and gets nearly twenty yards. The Skyline will start at their own twenty-eight.
 
 Q3  2:01
   Harmon (note): The Skyline have run for just over thirty-five yards all day. They can't get the ground game going.
-  Quinn (set-up): The Skyline start this set of downs at their own twenty-eight. First and ten.
-  Quinn (live): Pressure coming... Halsley gets it off! Wadman for seventeen yards.
-  Quinn (result): That's a first down, and his first catch today.
+  Quinn (set-up): Halsley and the offense back out there, first and ten from the Skyline twenty-eight.
+  Quinn (live): Halsley with a man in his face... complete to Wadman. Picks up seventeen.
+  Quinn (result): That moves the chains. First catch of the day for Wadman.
   Harmon (angle): Quinrius Wadman has been a go-to target this year: fifty-one catches for over seven hundred yards and four touchdowns.
 
 Q3  1:18
-  Quinn (set-up): The Skyline break the huddle. First and ten.
-  Quinn (live): Under pressure, Halsley for Wadman. Incomplete.
-  Quinn (tally): The Founders still lead it, twenty-seven to three.
+  Quinn (set-up): First and ten now, and Halsley takes a look at the Founders front.
+  Quinn (live): Halsley has to get rid of it quick... incomplete, Wadman the target.
+  Quinn (tally): Through the air today, Halsley is eight of sixteen for ninety-three yards.
 
 Q3  1:13
-  Referee (referee): False start, number fifty-five, offense. Five-yard penalty. Repeat second down.
-  Harmon (analyst): Crane jumps, the second time the Skyline have done that today. Those are free yards.
+  Referee (referee): Foul before the snap. False start, number fifty-five, offense. Five-yard penalty. Repeat second down.
 
 Q3  1:13
-  Quinn (injury): Blake is back out there for the Skyline, after a trip to the medical tent.
-  Quinn (set-up): Halsley is back at it, second and fifteen. The Skyline want a chunk here.
+  Quinn (injury): And Blake has returned. The Skyline get him back.
+  Quinn (set-up): Halsley back to work, second and fifteen at the Skyline forty.
+  Quinn (personnel): The Skyline change it up, three receivers on the field now.
   Quinn (live): Halsley out to the left to Caldbrook, and Norley is right there. Only a little gain.
   Quinn (result): Halsley has now completed passes to seven different receivers today. He's spreading it around.
-  Harmon (angle): Adam Caldbrook and Jason Eastcombe were teammates at Ironbelt University.
+  Harmon (analyst): Norley had a hand in there, and Caldbrook held on through it.
+  Harmon (analyst): I'd expect the Founders to drop eight on this next one and make Halsley throw it underneath.
 
 Q3  0:32
-  Quinn (set-up): Here's third and eleven. The Skyline have struggled on this down today: oh for four.
-  Quinn (live): Halsley goes long for Huxworth... no connection.
-  Quinn (result): Fourth and eleven. We'll see what the Skyline want to do.
-  Harmon (analyst): Cover three match on third down, and it held up. Everybody was where they belonged, Halsley had to fit it into a tight window, and it didn't get there. Give the defense that one.
+  Quinn (set-up): Third and eleven, and the New York fans hold their breath.
+  Quinn (live): Halsley goes long on the right... falls incomplete.
+  Quinn (result): That leaves fourth and eleven, and the special teams may be on their way out.
+  Harmon (analyst): The Founders got the stop on third and eleven, and that's the down they'll be happiest about today.
 
 Q3  0:28
-  Quinn (kick): Great punt by Tubbs. The Founders are pinned at their own ten.
+  Quinn (kick): Nice punt. The Founders start deep, at their own ten.
 
 Q3  0:20
-  Quinn (note): Nearly two hundred yards on the ground for the Founders.
-  Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own ten.
-  Harmon (analyst): Linebackers walked up in the A gaps. The Skyline are showing pressure, and Sherford has to sort out who's really coming.
-  Quinn (live): Melard stops Woodwick cold. A loss of one.
-  Referee (referee): Foul on the play. Holding, number seventy, offense. Half the distance to the goal. Repeat first down.
+  Quinn (note): The Founders are seven of ten on third down.
+  Quinn (set-up): The Founders start this set of downs at their own ten. First and ten.
+  Quinn (live): Melard with the stop! Woodwick for a loss of a yard.
+  Referee (referee): We have a foul. Holding, number seventy, offense. Half the distance to the goal. Repeat first down.
   Harmon (analyst): Another one on the Founders: the second holding today. Langwick this time.
-  Quinn (result): That makes it first and fifteen, from the Founders five.
+  Quinn (result): So it'll be first and fifteen, at the Founders five.
 
 Q3  0:00
-  Quinn (segment): The Founders carry a twenty-seven to three lead into the fourth.
-  Harmon (follow): The ground game belongs to Sloan: over a hundred yards on twenty-two carries.
+  Quinn (segment): That's the end of the third. The Founders lead twenty-seven to three, with fifteen minutes to play.
+  Harmon (follow): Sloan has been grinding. Over a hundred yards on twenty-two carries through three.
   Quinn (segment): Here's a big one: third downs. The Skyline are zero of five, the Founders seven of ten.
-  Quinn (set-up): First and fifteen now, and the Founders are backed up a little.
+  Quinn (set-up): It's first and fifteen after the flag, back at the Founders five.
   Quinn (live): They hit Sloan, and he won't go down. A gain of seventeen.
   Quinn (result): First down Founders, at the twenty-two.
-  Harmon (analyst): For me, Sloan is a back who runs through contact, not around it.
+  Quinn (tally): Another stop for Temwell, and he's up to four tackles on the day.
 
 Q4 14:18
-  Quinn (set-up): Sherford brings them to the line. First and ten.
-  Quinn (live): Sloan hits it around right end. Picks up two.
+  Quinn (set-up): Sherford checks the play clock. First and ten coming up.
+  Quinn (live): Sherford gives to Sloan, around right end... picks up two.
   Quinn (result): He's brought down at the twenty-four.
-  Quinn (tally): It's twenty-seven to three, Founders, as this drive goes on.
+  Quinn (tally): If you're just joining us, it's the Founders on top, twenty-seven to three.
 
 Q4 13:38
-  Quinn (set-up): Second and eight for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Woodwick around left end for seven yards.
-  Quinn (result): Woodwick is up to fifty-two yards on the day, and they keep giving it to him.
+  Quinn (set-up): Here's second and eight.
+  Quinn (live): Sherford gives to Woodwick, around left end... good for seven yards.
+  Quinn (result): That's fifty-two yards on ten carries for Woodwick.
+  Harmon (analyst): When the inside closes, you need the speed to get outside, and Woodwick has it.
 
 Q4 12:58
   Quinn (set-up): It's third and one. The Founders just need a yard or two.
@@ -714,59 +715,61 @@ Q4 12:58
   Quinn (result): First down. That's one hundred and fifty yards on twenty-five carries for Sloan.
 
 Q4 12:18
-  Quinn (set-up): Sherford checks the play clock. First and ten coming up.
-  Quinn (live): Sloan around right end, and he's into the open! Picks up eighteen.
-  Quinn (result): That's a first down, at the Skyline forty-eight.
-  Quinn (tally): That's five plays on this drive now, nearly twenty-five yards gained.
+  Quinn (set-up): The Founders break the huddle. First and ten.
+  Quinn (live): Sloan bursts around right end... picks up eighteen!
+  Quinn (result): First down Founders, at the Skyline forty-eight.
+  Quinn (tally): The Founders have put together five plays here, and nearly twenty-five yards of field.
 
 Q4 11:36
-  Quinn (story): That's his most rushing yards in a game this season for Sloan.
-  Quinn (set-up): First and ten now, and Sherford takes a look at the Skyline front.
-  Quinn (live): Deep shot for Wenstone... incomplete.
-  Quinn (tally): Let's check in on Sherford: he's fifteen of eighteen for one hundred and twenty-seven yards so far.
+  Quinn (story): Sloan already has his most rushing yards in a game this season.
+  Quinn (set-up): Sherford brings them to the line. First and ten.
+  Quinn (live): Sherford goes for it all... incomplete, intended for Wenstone.
+  Quinn (tally): Through the air today, Sherford is fifteen of eighteen for one hundred and twenty-seven yards.
 
 Q4 11:32
-  Quinn (set-up): Second and ten for the Founders, and they'd like to make third down manageable.
+  Quinn (set-up): Second and ten for the Founders, from the Skyline forty-eight.
   Quinn (live): Big hole up the middle, Woodwick through it. A gain of ten.
-  Quinn (result): He's down at the thirty-eight, and that moves the chains.
-  Quinn (tally): Cross is around the ball all afternoon. Seven tackles now.
+  Quinn (result): That moves the chains, out to the thirty-eight.
+  Quinn (tally): That's Cross again, seven tackles on the day.
 
 Q4 10:51
   Quinn (set-up): Up next for the Founders, first and ten.
-  Quinn (live): Sloan bounces it wide... picks up two.
+  Quinn (live): Clogged in the middle, Sloan heads for the edge. Picks up two.
   Quinn (result): They'll spot it at the thirty-six.
-  Quinn (tally): Benton seems to be everywhere today. He's got four tackles already.
+  Quinn (tally): Benton is around the ball all afternoon. Four tackles now.
 
 Q4 10:11
-  Quinn (set-up): It's second and eight. Anything here makes third down shorter.
-  Quinn (live): Sherford to Picklow... for about seven, maybe eight yards... and that's enough. First down.
-  Quinn (flag): Flag down. They're looking at Benton, again.
-  Referee (referee): We have a foul. Defensive holding, number twenty-eight. The penalty is declined. First down.
-  Quinn (result): First down Founders, at the twenty-eight.
-  Quinn (tally): That's the fourth catch today for Picklow, and he's up to forty yards.
+  Quinn (set-up): Sherford back to work, second and eight.
+  Quinn (live): Picklow fights for it... for about seven, maybe eight yards. First down.
+  Quinn (flag): Another flag... and I think it's Benton again.
+  Referee (referee): Defensive holding, number twenty-eight. The penalty is declined. First down.
+  Quinn (result): That's a first down, at the twenty-eight.
+  Quinn (tally): There's Picklow again. That's his fourth catch, forty yards in all.
 
 Q4  9:27
-  Quinn (injury): And Sumworth has returned. The Founders get him back.
+  Quinn (injury): Good news for the Founders: Jett Sumworth is back in. He's playing through that lower leg.
   Quinn (set-up): Sherford checks the play clock. First and ten coming up.
-  Quinn (live): Woodwick... Stockbrook is waiting. A loss of two.
-  Quinn (result): Stockbrook again. That's six tackles today, and he's been everywhere.
+  Harmon (analyst): Watch the middle. The Skyline have two guys standing over the center; Sherford needs his protection set right.
+  Quinn (live): Woodwick... and Stockbrook is there to meet him. A loss of two.
+  Quinn (result): Stockbrook has been all over the field: six tackles today.
   Harmon (analyst): Nobody blocked Stockbrook. Watch the line at the snap: two men take the same defender, and Stockbrook comes through clean. That's a missed assignment.
+  Harmon (analyst): Keep an eye on Woodwick. Twelve carries, sixty yards, and he's getting stronger.
 
 Q4  8:47
-  Quinn (set-up): Sherford is back at it, second and twelve. The Founders want a chunk here.
-  Quinn (live): Sloan gets loose for six yards.
+  Quinn (set-up): Second and twelve, and the Founders have dug themselves a little hole.
+  Quinn (personnel): The Founders go big here, two tight ends in the game.
+  Quinn (live): Sloan through the hole for six yards.
   Quinn (result): That's twenty-eight carries for Sloan now, good for one hundred and seventy-six yards.
-  Harmon (analyst): At twenty-seven to three, this one's decided. If I'm the Founders, I'm getting Sherford out of there before somebody lands on him.
-  Harmon (analyst): The Founders have been good on third down today, eight of eleven. I think Sherford likes this down.
+  Harmon (analyst): This is about getting out healthy now. I'd expect the Founders to keep it on the ground and run the clock.
 
 Q4  8:07
   Quinn (set-up): It's third and six, and Sherford walks up to the line.
-  Quinn (live): Incomplete on third down. Picklow was the target.
-  Quinn (result): Fourth and six. Let's see who comes out for the Founders.
-  Harmon (analyst): This time the Skyline win third down. Sherford never found a clean look.
+  Quinn (live): Sherford on third down, for Picklow... no good.
+  Quinn (result): Fourth and six. We'll see what the Founders want to do.
+  Quinn (tally): If you're just joining us, it's the Founders on top, twenty-seven to three.
 
 Q4  8:04
-  Quinn (kick): Brookworth is twenty-nine of twenty-nine on the season.
+  Quinn (kick): A long one for Brookworth, who's twenty-nine of twenty-nine on the year.
   Quinn (kick): Brookworth from forty-one... it's good. The Founders lead thirty to three.
   Quinn (follow): Thirteen plays, just over sixty-five yards, seven minutes and sixteen seconds on that drive.
 
@@ -774,173 +777,176 @@ Q4  7:59
   Quinn (kick): Big runback by Redfield! Just over forty-five yards!
 
 Q4  7:59
-  Quinn (story): The Founders are closing in on a win that would make them eight and four.
+  Quinn (story): Hold on here and the Founders move to eight and four.
   Quinn (set-up): The Founders lead it thirty to three, and the Skyline have the ball at their own forty-eight.
-  Quinn (live): Halsley looking for Huxworth. Incomplete.
-  Harmon (analyst): The Skyline are playing for pride now. I'd like to see the young guys get some snaps.
+  Quinn (live): Halsley to Huxworth... can't make the catch.
+  Harmon (analyst): Halsley is still throwing it, down twenty-seven. The yards count, but the game's gone.
 
 Q4  7:56
-  Quinn (set-up): Second and ten from the Skyline forty-eight, and the Skyline need a good gain.
-  Quinn (live): Halsley has nothing... throws it away.
-  Quinn (result): Now it's third and ten, and the Founders have the edge.
+  Quinn (set-up): Halsley back to work, second and ten at the Skyline forty-eight.
+  Quinn (live): Halsley throws it out of bounds, nobody near it. Throwaway.
+  Quinn (result): So it's third and ten, and the defense likes that.
   Harmon (analyst): Clean pocket, and Halsley still had nothing. That's a credit to the Founders coverage.
 
 Q4  7:50
-  Quinn (set-up): It's third and ten, a long way to go for the Skyline.
-  Quinn (live): Edmore ends it! Third down sack.
-  Quinn (result): That leaves fourth and eighteen, and the special teams may be on their way out.
+  Quinn (set-up): Third and ten. The Skyline are just oh for five on third down today. They need one.
+  Quinn (live): Halsley on third down... sacked! Edmore!
+  Quinn (result): Fourth and eighteen. Let's see who comes out for the Skyline.
   Harmon (analyst): Four-man rush, seven in coverage, and Edmore wins anyway. That's what every defense wants.
 
 Q4  7:10
-  Quinn (kick): Stanwick fields it and picks up about two yards. The Founders take over at their own twenty-one.
+  Quinn (kick): Stanwick fields the punt... and gets about two yards on the return.
 
 Q4  7:02
-  Quinn (note): That's eleven accepted penalties against the Founders today.
-  Quinn (set-up): First and ten for the Founders, with the ball at their own twenty-one.
-  Quinn (live): Woodwick takes it around right end for five yards.
+  Quinn (note): The Founders are running all over them. Over two hundred yards rushing.
+  Quinn (set-up): The Founders go to work, first and ten at their own twenty-one.
+  Quinn (live): Woodwick around right end for five yards.
   Quinn (result): He's stopped at the twenty-six.
-  Quinn (tally): Cross seems to be everywhere today. He's got nine tackles already.
 
 Q4  6:21
   Quinn (set-up): It's second and five, with just over six minutes left in the fourth.
-  Quinn (live): A spin move by Sloan, and he keeps going. Picks up six.
-  Quinn (result): First down. Sloan has one hundred and eighty-two yards on twenty-nine carries, and he's starting to wear on them.
+  Quinn (live): Sloan... spin move... and more yards! Picks up six.
+  Quinn (result): That moves the chains. That's twenty-nine carries for Sloan now, good for one hundred and eighty-two yards.
+  Harmon (analyst): Look at Sloan fall forward through the contact. That's a physical runner.
 
 Q4  5:41
   Quinn (set-up): Just under six minutes left in this one. First and ten.
-  Quinn (live): Sloan picks up a chunk. Good for eight yards.
-  Quinn (result): Cross has been all over the field: ten tackles today.
-  Harmon (analyst): Good design. Power, the defense flowed one step too far, and the lane was there.
+  Quinn (live): Sloan finds room. Good for eight yards.
+  Quinn (result): Cross again. That's ten tackles today, and he's been everywhere.
+  Harmon (analyst): They called power and the line sold it. Everybody got a body on somebody.
+  Harmon (analyst): That's thirty carries for Sloan now. The Skyline are starting to feel him.
 
 Q4  5:01
   Quinn (set-up): It's second and two, with five minutes left in the fourth.
-  Quinn (live): Free rusher! Cross buries Sherford!
-  Quinn (result): So it's third and ten, and the defense likes that.
+  Quinn (live): Nobody picks him up! Cross with the sack!
+  Quinn (result): Now it's third and ten, and the Skyline have the edge.
   Harmon (analyst): Count the rushers and count the blockers. The Skyline brought one more than they could handle, and Cross came free. Sherford needed to see it and throw hot.
-  Harmon (analyst): Third down for the Founders, and they're eight of twelve today. The Skyline haven't solved them yet, I think.
 
 Q4  4:20
   Quinn (set-up): Just over four minutes left in this one. Third and ten.
-  Quinn (live): Sumworth goes up with Ramman... and takes it away! A catch for eight yards.
+  Quinn (live): Blanket coverage from Ramman... and Sumworth makes the catch! A catch for eight yards.
   Quinn (result): He's brought down at the forty.
-  Quinn (tally): There's Sumworth again. That's his third catch, forty-eight yards in all.
+  Harmon (analyst): Extra rushers mean fewer defenders in coverage. Sherford saw it and threw it before the blitz got there.
 
 Q4  3:38
-  Quinn (set-up): Three and a half minutes left in this one. Fourth and two.
+  Quinn (set-up): It's fourth and two, with three and a half minutes left in the fourth.
+  Quinn (personnel): The Founders bring in two backs and two tight ends. Everybody in the building knows what they want to do.
   Harmon (analyst): The Founders have run for over two hundred yards today. I'd keep it on the ground and lean on that line.
   Quinn (live): Sloan can't find it. Stopped. No gain.
-  Quinn (result): They don't get it! The Skyline take over on downs.
+  Quinn (result): Stopped on fourth down, and the Skyline get the ball back.
   Harmon (analyst): The Founders tried to run it right at them, and Branford said no.
 
 Q4  2:57
-  Quinn (set-up): The Skyline go to work, first and ten at the Founders forty.
-  Quinn (live): Knocked away by Edmore!
-  Quinn (tally): The Founders still lead it, thirty to three.
+  Quinn (set-up): The Skyline have a fresh set of downs, first and ten at the Founders forty.
+  Quinn (live): Halsley for Kelwood... Edmore knocks it away!
+  Quinn (tally): Let's check in on Halsley: he's nine of twenty-one for ninety-seven yards so far.
 
 Q4  2:55
-  Quinn (flag): Yellow flag before the snap. Everfield of the Founders jumped it.
-  Referee (referee): Foul before the snap. Offside, number fifty-six, defense. Five-yard penalty. Repeat second down.
+  Quinn (flag): Hold on, a flag before the snap... Everfield was across the line early.
+  Referee (referee): Offside, number fifty-six, defense. Five-yard penalty. Repeat second down.
 
 Q4  2:55
   Quinn (set-up): The Skyline have it at the Founders thirty-five, second and five, and we're getting late in this one.
-  Quinn (live): Halsley goes long on the left... falls incomplete.
+  Quinn (live): Deep ball for Huxworth... just out of reach.
   Quinn (flag): Flag downfield, right where Huxworth was running.
-  Referee (referee): Pass interference, number eight, defense. Spot of the foul. Automatic first down.
-  Quinn (result): That flag gives the Skyline a first down, at the Founders nine.
+  Referee (referee): Foul on the play. Pass interference, number eight, defense. Spot of the foul. Automatic first down.
+  Quinn (result): So the Skyline get a first down out of it, at the Founders nine.
 
 Q4  2:50
   Quinn (set-up): No huddle for the Skyline. First and goal from the Founders nine, just under three minutes left.
-  Quinn (live): Snap and throw... Sherhurst on the screen. No gain.
-  Quinn (result): They'll spot it at the nine.
+  Quinn (live): Halsley, three steps and out. Sherhurst for no gain.
+  Quinn (result): He's stopped at the nine.
 
 Q4  2:33
   Quinn (set-up): Two and a half minutes left, and the Skyline are hurrying. Second and goal.
-  Quinn (live): Eastcombe breaks it up. Incomplete.
-  Quinn (result): Third and goal coming up. That's a passing down.
+  Quinn (live): Thrown for Wadman... Eastcombe swats it down!
+  Quinn (result): That leaves third and goal. Not where they wanted to be.
 
 Q4  2:30
   Quinn (set-up): There's two and a half minutes left in the fourth. Third and goal, at the Founders nine.
-  Quinn (live): Caldbrook on the flat, quick, and he gets five yards before he's down.
-  Quinn (result): Fourth and goal. We'll see what the Skyline want to do.
-  Quinn (injury): Away from the play, Edmore is slow to get up. The trainers are checking his leg.
+  Quinn (live): Quick out... Caldbrook at the sideline for five yards.
+  Quinn (result): That leaves fourth and goal, and the special teams may be on their way out.
+  Quinn (injury): Away from the play, Ramar Edmore is slow to get up. The trainers are checking his leg.
 
 Q4  2:13
-  Quinn (set-up): It's fourth and goal, with just over two minutes left in the fourth.
-  Quinn (live): Halsley finds Stockdale for the score! Touchdown!
-  Quinn (result): That cuts it to thirty to nine, with the Founders still in front.
-  Harmon (analyst): The Skyline finish the drive with seven, not three. Stockdale makes the catch in the end zone.
+  Quinn (set-up): Just over two minutes left in this one. Fourth and goal.
+  Harmon (analyst): Going for it on fourth and goal. If I'm the Skyline, I want the ball in Halsley's hands here.
+  Quinn (live): Halsley fires... Stockdale! Got it! Touchdown!
+  Quinn (result): The Skyline get closer. The Founders still lead, but it's thirty to nine now.
+  Harmon (analyst): That red zone trip ends the right way for the Skyline. Halsley finds Stockdale for the touchdown, not a field goal.
 
 Q4  2:13
-  Quinn (kick): Selwin's extra point is good.
+  Quinn (kick): Selwin knocks through the extra point.
 
 Q4  2:09
-  Quinn (kick): Stanwick brings it out... and he's down at the Founders twenty.
+  Quinn (kick): Stanwick takes it out... and he's brought down at the Founders twenty.
 
 Q4  2:09
-  Quinn (note): Seven penalties on the Skyline. They're hurting themselves.
-  Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own twenty.
-  Quinn (live): Sloan through the line... and he's off! All the way! Eighty yards for the touchdown!
-  Quinn (result): The Founders widen the gap, thirty-six to ten, and this one is getting away.
+  Quinn (note): Thirteen penalties on the Founders. They're hurting themselves.
+  Quinn (set-up): The Founders go to work, first and ten at their own twenty.
+  Quinn (live): Handoff, Sloan... he's into the clear... touchdown Founders! That's eighty yards!
+  Quinn (result): The Founders are pulling away. It's thirty-six to ten.
   Harmon (analyst): Sloan got through the line clean, and I don't think anybody on the Skyline was going to catch him from there. Eighty yards for the score.
-  Harmon (angle): Two hundred yards rushing. Sloan is at over two hundred yards on thirty-two carries, and I think you see a day like this maybe once or twice a season in this whole league.
-  Quinn (injury): There's a man down behind the play: Morridge. Looks like the leg.
+  Harmon (angle): Two hundred yards rushing. Fred Sloan is at over two hundred yards on thirty-two carries, and you see a day like this maybe once or twice a season in this whole league.
+  Quinn (injury): There's a man down behind the play: Quinrick Morridge. Looks like the leg.
 
 Q4  2:09
-  Quinn (kick): They go for two... and don't get it.
+  Quinn (kick): Two-point try... stopped!
 
 Q4  2:00
-  Quinn (segment): We stop for the two-minute warning in the fourth. The Founders are ahead, thirty-six to ten.
-  Quinn (kick): Redfield with the return, nearly fifteen yards on it.
+  Quinn (segment): Two-minute warning, and the Founders lead thirty-six to ten.
+  Quinn (kick): Redfield with nearly fifteen yards on the runback, and the Skyline start at their own twenty-five.
 
 Q4  1:59
-  Quinn (set-up): The Skyline start this set of downs at their own twenty-five. First and ten.
-  Quinn (live): Incomplete. Intended for Wadman.
-  Quinn (tally): Halsley is twelve of twenty-six for one hundred and six yards so far today.
+  Quinn (set-up): Halsley and the offense back out there, first and ten from the Skyline twenty-five.
+  Quinn (live): Halsley throws toward the left sideline... nobody there. Incomplete.
 
 Q4  1:55
-  Quinn (set-up): Halsley is back at it, second and ten. The Skyline want a chunk here.
-  Quinn (live): Caught, Wadman for about nine, maybe ten yards... they stop him a hair short.
+  Quinn (set-up): Second and ten for the Skyline, from their own twenty-five.
+  Quinn (live): Wadman makes the catch... for about nine, maybe ten yards... just short.
   Quinn (result): That leaves third and one. Just a short one.
 
 Q4  1:51
   Quinn (set-up): Halsley is waving everybody up to the line. Third and one, a minute and fifty-one seconds left.
-  Quinn (live): Handoff to Redfield, around left end. Good for four yards.
-  Quinn (result): That moves the chains, out to the thirty-eight.
+  Quinn (live): Redfield hits it around left end. Good for four yards.
+  Quinn (result): He's down at the thirty-eight, and that moves the chains.
 
 Q4  1:35
   Quinn (set-up): It's first and ten, with a minute and thirty-five seconds left in the fourth.
-  Quinn (live): The rush closes... Halsley throws... incomplete.
+  Quinn (live): Under pressure, Halsley for Stockdale. Incomplete.
+  Quinn (tally): It's thirty-six to ten, Founders, as this drive goes on.
 
 Q4  1:31
-  Quinn (set-up): A minute and thirty-one seconds left, and the Skyline are hurrying. Second and ten at the Skyline thirty-eight.
-  Quinn (live): Ramby on the out. Brought down after six yards.
+  Quinn (set-up): The clock is running, a minute and thirty-one seconds left. Second and ten, and Halsley gets them set.
+  Quinn (live): Halsley to Ramby, the out. A catch for six yards.
   Quinn (result): That's eight different receivers Halsley has found today. Everybody's eating.
 
 Q4  1:14
-  Quinn (set-up): Third and four, so Halsley needs a throw past the sticks.
+  Quinn (set-up): Here's third and four for the Skyline.
   Quinn (live): Thrown for Wadman, and it's Redfield who catches it. No gain.
   Quinn (result): That brings up fourth and four, and now there's a decision to make.
 
 Q4  0:56
   Quinn (set-up): No huddle for the Skyline. Fourth and four, fifty-six seconds left.
-  Quinn (live): Fourth down... Caldbrook... can't make it! Incomplete!
-  Quinn (result): They come up short, and it's a turnover on downs.
+  Quinn (live): The fourth down throw for Caldbrook... falls incomplete!
+  Quinn (result): The Founders hold on fourth down. What a stand by that defense.
 
 Q4  0:54
-  Quinn (injury): The Skyline have ruled Morridge out, a leg injury. That means more snaps for Newham.
-  Harmon (follow): The Skyline are thin in the back end now. Watch where the Founders line up their best receiver.
+  Quinn (injury): Quinrick Morridge won't come back for the Skyline; it's his leg. Daryl Newham is in for him.
   Quinn (set-up): The Founders lead it thirty-six to ten, with the ball at the Skyline forty-four. First and ten.
-  Quinn (live): Sloan hits it off right tackle. Picks up four.
-  Quinn (result): That gets them to the forty.
+  Quinn (live): Handoff to Sloan, off right tackle. Picks up four.
+  Quinn (result): That takes them to the forty.
 
 Q4  0:12
   Quinn (set-up): Twelve seconds left in this one. Second and six.
   Quinn (live): Sloan digs... for about six, maybe seven yards... that's a first.
   Quinn (result): He's down at the thirty-four, and that moves the chains.
+  Harmon (analyst): Sloan was hit near the line and still turned it into good for six yards.
+  Harmon (analyst): Sloan has two hundred and eighty yards today. I'd keep feeding him: this is how you win in the fourth quarter.
 
 Q4  0:00
-  Quinn (segment): The Founders cruise, thirty-six to ten.
-  Harmon (follow): Sherford finished seventeen of twenty-one for over a hundred yards. That's a full day's work.
-  Quinn (story): With the win, the Founders go to eight and four.
+  Quinn (segment): The Founders roll, thirty-six to ten. Never really in doubt.
+  Harmon (follow): On the ground, Sloan had nearly three hundred yards on thirty-four carries.
+  Quinn (story): The Founders improve to eight and four.
 
 Final: Skyline 10, Founders 36

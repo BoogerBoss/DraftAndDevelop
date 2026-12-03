@@ -255,6 +255,7 @@ private:
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);
+    bool coin(int who) const;
     struct Background {
         Facts facts;
         Tokens tokens;
@@ -288,6 +289,7 @@ private:
     Tokens tok_;
     std::map<std::string, std::pair<int, int>> tok_person_;
     std::set<std::pair<int, int>> mentioned_;
+    std::set<std::pair<int, int>> line_named_; // the men already named in the line being filled
     void open_context(Facts& f);
     // Tier 3 (reviews 2026-12-01): the referee and the verdict on a flag; timeouts called on air; the analyst on the
     // big decisions (fourth down, a punt or a kick in going-for-it country) and before the snap on what the defense

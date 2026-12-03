@@ -11,8 +11,8 @@ it", patterns P1-P22): what a real crew does, turned into rules a line can break
 Exit code 0 always (it's a report); tests/README say which counts must stay at zero.
 
 Checks (each names the pattern it comes from):
-  take      P13  an analyst take ("have to", "need to", "should", "must", "the key is") with no opinion marker
-                 ("I think", "if I'm", "I'd", "my", "for me", ...): said as fact, not as an opinion or a plan
+  ithink         "I think" on a plain football opinion (Rob 2026-12-03: "he doesn't have to say I think"): it's kept
+                 for a prediction or a guess at what isn't confirmed yet (a flag's man, a spot, what the QB saw)
   nobody    P14  an analyst line that names no one and no number (no token at all): could be said in any game
   record    P17  a record said alone: {record} / {other_record} / {home_record} / {away_record} with no other fact
                  in the line and no follow-up
@@ -39,6 +39,10 @@ PRESCRIBE = re.compile(r"(\{(team|other|off|def|home|away|dog|fav|cold_team|hot_
                        r"\bit comes down to\b|\bsomething has to give\b")
 OPINION = re.compile(r"\b(I think|I'd|I would|I like|I love|I want|I'm|if I'm|if you're|for me|my |in my|you'd|I'll|"
                      r"I don't|I wouldn't|I'm curious|I expect|I'd expect|my guess|I believe|I bet)\b", re.I)
+# "I think" earns its place on a prediction or a guess (Rob 2026-12-03): words that say the sentence is one.
+GUESS = re.compile(r"\b(will|'ll|going to|could|might|may|would|wins?|lose|go after|saw|coming|getting to|guessing|test|"
+                   r"decide|matter|wear|changes|throw it more|happy to|is a run|again|has a shot|both sides|fight|if|moves on)\b|"
+                   r"\bI think,? (it's|that's) (on|against|\{)", re.I)
 RECORD = re.compile(r"\{(record|other_record|home_record|away_record)\}")
 TOKEN = re.compile(r"\{[a-z_0-9]+\}")
 BARE = re.compile(r"(^|[.!?] |\.\.\. )\{(gain|hedge)\}[.!]")
@@ -76,8 +80,10 @@ def check_line(rule, line):
     spk = rule.get("speaker", "")
     ev = rule.get("event", "")
     low = line.lower()
-    if spk == "analyst" and PRESCRIBE.search(line) and not OPINION.search(line):
-        out.append(("take", "said as fact: make it an opinion or a plan (P13)"))
+    for sentence in re.split(r"(?<=[.!?])\s+", line):
+        if "I think" in sentence and not GUESS.search(sentence):
+            out.append(("ithink", '"I think" on an opinion: say it straight; keep it for a prediction or a guess'))
+            break
     if spk == "analyst" and not TOKEN.search(line) and not re.search(r"\d", line):
         out.append(("nobody", "names no one and nothing from this game (P14)"))
     toks = set(TOKEN.findall(line))
@@ -117,7 +123,7 @@ def lint_files(limit):
             for check, why in check_line(r, line):
                 found.setdefault(check, []).append(f"{name} {r['id']}: {line}  <- {why}")
     print(f"{total} lines checked")
-    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless", "clock", "the"):
+    for check in ("ithink", "nobody", "record", "bare", "filler", "flag", "nameless", "clock", "the"):
         hits = found.get(check, [])
         print(f"  {check:9s} {len(hits)}")
     if limit:

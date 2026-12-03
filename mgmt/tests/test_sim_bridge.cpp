@@ -481,7 +481,9 @@ TEST_CASE("booth feed: the injury report's missing starters, playing hurt and ro
     const fcall::RuleSet rules = fcall::load_rules();
     const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, snap);
     bool told = false;
-    for (const fcall::Line& l : b.booth->lines()) told = told || (l.snap == -1 && l.text.find(starter->name()) != std::string::npos);
+    // by his full name or his surname (off the field it's about half and half, Rob 2026-12-03)
+    const std::string full = starter->name(), surname = full.substr(full.rfind(' ') + 1);
+    for (const fcall::Line& l : b.booth->lines()) told = told || (l.snap == -1 && l.text.find(surname) != std::string::npos);
     CHECK(told);
     w.season.results.clear();
 }

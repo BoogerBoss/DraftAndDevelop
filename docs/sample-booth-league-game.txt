@@ -22,7 +22,7 @@ Q1 15:00
   Harmon (analyst): That puts the Founders behind the chains. For me, you get half of it back and make third down manageable.
 
 Q1 14:19
-  Quinn (set-up): Second and twenty for the Founders, and they'd like to make third down manageable.
+  Quinn (set-up): Here's second and twenty.
   Quinn (live): The rush closes... Sherford throws... incomplete.
   Quinn (result): Third and twenty coming up. That's a passing down.
 
@@ -44,16 +44,15 @@ Q1 13:25
   Harmon (analyst): Clean pocket, and Goldsley still had nothing. That's a credit to the Founders coverage.
 
 Q1 13:21
-  Quinn (set-up): It's second and ten at the Freedom nine. Anything here makes third down shorter.
-  Quinn (personnel): Now the Freedom go with four receivers. They're thinking pass.
-  Quinn (live): Out fast, Dalard for five yards.
+  Quinn (set-up): Goldsley back to work, second and ten at the Freedom nine.
+  Quinn (live): Goldsley, three steps and out. Dalard for five yards.
   Quinn (result): They'll spot it at the fourteen.
 
 Q1 12:39
-  Quinn (set-up): Third and five, so Goldsley needs a throw past the sticks.
-  Quinn (live): Holell runs the swing route and moves the chains. A catch for nine yards.
-  Quinn (result): That moves the chains, out to the twenty-three.
-  Harmon (analyst): There's the matchup they wanted. A linebacker, Archer, trying to run with Holell in man coverage. That's a mismatch every time, and Goldsley found it.
+  Quinn (set-up): It's third and five, and Goldsley walks up to the line.
+  Quinn (live): Goldsley to Holell... past the sticks. A catch for nine yards.
+  Quinn (result): That's a first down, at the twenty-three.
+  Harmon (analyst): Third down, and they called the swing route for Holell. He gets just past the sticks before Archer can close. Good call, good throw, and they keep the drive alive.
 
 Q1 11:56
   Quinn (set-up): Goldsley brings them to the line. First and ten.
@@ -63,40 +62,41 @@ Q1 11:56
 Q1 11:08
   Harmon (story): Already his most receiving yards in a game this season for Buck Goldham, and there's plenty of game left.
   Quinn (set-up): The Freedom are knocking on the door. First and goal.
+  Quinn (personnel): Short yardage, and the Freedom load up: two backs and two tight ends.
   Quinn (live): Goldsley... in the end zone... Highmont! Touchdown!
-  Quinn (flag): A flag on that one. We'll see if they take it.
+  Quinn (flag): Flag down, on the Founders, but the play may be better.
   Referee (referee): Foul on the play. Illegal contact, number thirty-five, defense. The penalty is declined. The touchdown stands.
-  Harmon (analyst): The Freedom take the result. I'd do the same; the play beat the penalty.
-  Quinn (result): Touchdown Freedom! The Freedom lead it, six to nothing.
-  Harmon (angle): Long drive, just over ninety yards. The defense will feel that one in the fourth quarter.
+  Quinn (result): And that makes it six to nothing, Freedom.
+  Harmon (analyst): The Freedom finish the drive with seven, not three. Highmont makes the catch in the end zone.
+  Harmon (angle): They kept the ball for two minutes and seventeen seconds. That's the other offense sitting on the bench.
 
 Q1 11:08
   Quinn (kick): Morley knocks through the extra point.
 
 Q1 11:05
-  Quinn (kick): Stanwick takes it out... and he's brought down at the Founders twenty-two.
+  Quinn (kick): Stanwick with the return, about fifteen yards on it.
 
 Q1 11:05
-  Quinn (story): Goldsley reaches a milestone: his twentieth touchdown pass of the season.
+  Quinn (story): A milestone for Tevita Goldsley: his twentieth touchdown pass of the season.
   Quinn (story): The Founders lost to the Iron last week, twenty-one to fourteen.
   Quinn (set-up): The Founders start this set of downs at their own twenty-two. First and ten.
-  Quinn (live): Sherford goes long for Greyell... no connection.
-  Quinn (tally): The Freedom still lead it, seven to nothing.
+  Quinn (live): Sherford goes for it all... incomplete, intended for Greyell.
+  Harmon (analyst): The Freedom rush got home, and the throw to Greyell paid for it.
 
 Q1 11:00
-  Quinn (set-up): Second and ten for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Ashward... Bramfield is waiting. A loss of one.
+  Quinn (set-up): Second and ten for the Founders, from their own twenty-two.
+  Quinn (live): Ashward... and Bramfield is there to meet him. A loss of one.
   Quinn (result): So it's third and eleven, and the defense likes that.
   Harmon (analyst): Watch Bramfield. He reads the guard, sees run, and fills the hole before the back gets there. That's a linebacker playing downhill.
-  Harmon (analyst): The Freedom had that one sniffed out. I think the Founders have to stay patient with the run, though.
+  Harmon (analyst): The Freedom won the line of scrimmage on that one. The Founders have to find another way.
 
 Q1 10:20
-  Quinn (set-up): Third and eleven, and this is a passing down. Everybody in the building knows it.
-  Quinn (live): Sherford under pressure, throws it away.
+  Quinn (set-up): Third and eleven. The Freedom pass rush can pin its ears back now.
+  Quinn (live): Sherford flings it away with the rush closing.
+  Harmon (analyst): I'd call that a win for the Freedom. They get the ball back, and the Founders have to kick it away.
 
 Q1 10:14
   Quinn (kick): Thacker fields it and picks up about a yard. The Freedom take over at their own thirty-five.
-  Harmon (follow): The Founders haven't been able to get going. The defense is in control.
 
 Q1 10:06
   Quinn (timeout): Timeout, Founders. Looks like they didn't like what they saw from the Freedom formation. They have two left.
@@ -107,748 +107,739 @@ Q1 10:06
   Harmon (analyst): Watch the line on this one, outside zone. Every man wins his block, Holell goes around right end, and by the time a defender gets a hand on him it's a big gain.
 
 Q1 10:06
-  Quinn (kick): The point after by Morley is good.
+  Quinn (kick): And Morley adds the extra point.
 
 Q1  9:57
-  Quinn (kick): Stanwick fields it and gets about fifteen yards. The Founders will start at their own twenty-two.
+  Quinn (kick): Stanwick takes it out... and he's brought down at the Founders twenty-two.
 
 Q1  9:57
   Quinn (set-up): First and ten for the Founders, with the ball at their own twenty-two.
-  Quinn (live): Sherford catches the snap and fires. Bridgemore for twelve yards.
-  Quinn (result): First down Founders, at the thirty-four.
-  Harmon (analyst): Quarters, and the underneath throws are there. Sherford took one.
-  Quinn (interview): We asked Bridgemore about an injury this week. He told us it's sore, but he wasn't missing this one.
+  Quinn (live): Quick throw... Bridgemore on the hitch for twelve yards.
+  Quinn (result): He's down at the thirty-four, and that moves the chains.
+  Quinn (interview): Darmar Bridgemore was on the injury report this week with an injury. He told us there was never a doubt he'd play.
 
 Q1  9:15
   Quinn (set-up): Sherford checks the play clock. First and ten coming up.
-  Quinn (live): Ashward takes the handoff up the middle, finds a little room, and Burham brings him down. That's two yards.
+  Quinn (live): Handoff to Ashward, up the middle, wrestled to the ground by Burham. He picked up two yards.
   Quinn (result): He's brought down at the thirty-six.
-  Quinn (interview): Ashward is playing for his next contract. He told us this week he doesn't think about it; the money takes care of itself.
+  Quinn (interview): We asked Marion Ashward about his contract this week. He told us the only thing on his mind this week was beating the Freedom.
 
 Q1  8:35
-  Quinn (set-up): Sherford is back at it, second and eight. The Founders want a chunk here.
+  Quinn (set-up): Second and eight now for the Founders.
   Quinn (live): Bridgemore goes up with Oakwick... and takes it away! A gain of six.
-  Quinn (result): That leaves third and two. Just a short one.
+  Quinn (result): So it's third and two, and they're close.
   Harmon (analyst): Watch his eyes. First look covered, second look covered, and he stays calm and finds Bridgemore coming open. Oakwick was a step late to close. That's a quarterback who trusts his protection.
 
 Q1  7:52
-  Quinn (set-up): Third down again for the Founders: they've converted oh for two so far. Third and two.
-  Quinn (live): Handoff to Sloan, inside, off the left guard, wrestled to the ground by Harris. He picked up two yards.
-  Quinn (result): That's a first down, at the forty-four.
-  Harmon (analyst): The Freedom knew it was a run and still couldn't stop Sloan. That's winning at the line of scrimmage.
+  Quinn (set-up): Third and two. The Founders have been oh for two on third down. This is where drives live or die for them.
+  Quinn (personnel): The Founders bring in two backs and two tight ends. Everybody in the building knows what they want to do.
+  Quinn (live): Sherford gives it to Sloan. He goes inside, off the left guard... and Harris wraps him up. That's two yards.
+  Quinn (result): First down Founders, at the forty-four.
+  Harmon (analyst): Short yardage is about the men up front, and the Founders got the push. Sloan just had to fall forward.
 
 Q1  7:12
-  Quinn (set-up): The Founders break the huddle. First and ten.
-  Quinn (personnel): The Founders send in three receivers for this one.
+  Quinn (set-up): Up next for the Founders, first and ten.
   Quinn (live): Ashward up the middle... Hammore gets an arm on him and finally drags him down. That's four yards.
   Quinn (result): That takes them to the forty-eight.
+  Quinn (tally): It's fourteen to nothing, Freedom, as this drive goes on.
 
 Q1  6:32
-  Referee (referee): Foul before the snap. False start, number fifty-eight, offense. Five-yard penalty. Repeat second down.
+  Referee (referee): False start, number fifty-eight, offense. Five-yard penalty. Repeat second down.
 
 Q1  6:32
-  Quinn (set-up): Second and eleven from the Founders forty-three, and the Founders need a good gain.
-  Quinn (live): Ashward looks inside, takes it outside. Picks up one.
+  Quinn (set-up): Second and eleven at the Founders forty-three, and the Founders are behind schedule now.
+  Quinn (live): Ashward gets what he can for a yard.
   Quinn (result): Now it's third and ten, and the Freedom have the edge.
-  Quinn (tally): This drive keeps rolling: five plays, just over twenty yards.
+  Harmon (analyst): Ashward ran sideways looking for room, and the Freedom rallied to the sideline to meet him.
+  Harmon (analyst): That's a credit to the Freedom front. I'd look at a quick throw next to slow them down.
 
 Q1  5:52
-  Quinn (set-up): Third and ten, so Sherford is going to have to find somebody past the sticks.
-  Quinn (live): Atherwin stays with him and gets a hand in. Incomplete.
+  Quinn (set-up): Third and ten, and the Philadelphia fans hold their breath.
+  Quinn (live): Long throw... Atherwin is there! Broken up!
   Quinn (result): Fourth and ten. Let's see who comes out for the Founders.
-  Harmon (analyst): Watch Atherwin. He doesn't panic, he doesn't turn his back to the ball. He plays through the receiver's hands and knocks it away. That's how a safety should play it.
+  Harmon (analyst): Great play by Atherwin. The safety stays with Greyell the whole way and gets his hand in at the last second, without grabbing. That's textbook.
 
 Q1  5:48
   Quinn (kick): Thacker fields the punt... and gets about three yards on the return.
 
 Q1  5:40
   Quinn (set-up): A new set of downs at the Freedom eleven, and Goldsley brings them to the line.
-  Quinn (live): Hutchins on the carry. No gain.
+  Quinn (live): Goldsley turns and hands to Hutchins. No gain.
   Quinn (result): He's stopped at the eleven.
-  Quinn (tally): It's fourteen to nothing, Freedom, as this drive goes on.
 
 Q1  5:00
-  Quinn (set-up): It's second and ten. Anything here makes third down shorter.
-  Quinn (live): Holell, good push for four yards.
+  Quinn (set-up): Goldsley back to work, second and ten.
+  Quinn (live): Holell gets four yards on the carry.
   Quinn (result): And he's down at the fifteen.
+  Quinn (tally): If you're just joining us, it's the Freedom on top, fourteen to nothing.
 
 Q1  4:20
-  Quinn (set-up): It's third and six, and Goldsley walks up to the line.
-  Quinn (live): Caught by Hutchins, buried right away. A loss of four.
-  Quinn (result): He's brought down at the eleven.
+  Quinn (set-up): Here's third and six for the Freedom.
+  Quinn (live): Hutchins has nowhere to go. A loss of four.
+  Quinn (result): He's stopped at the eleven.
   Harmon (analyst): Goldsley checks it down to Hutchins on third down. It's safe, but it's short of the sticks.
 
 Q1  3:38
-  Quinn (kick): The punt is high, and he calls for the fair catch. The Founders start at their own thirty-seven.
+  Quinn (kick): Fair catch. The Founders will start at their own thirty-seven.
 
 Q1  3:30
   Harmon (story): Good luck running on the Freedom. They give up about sixty yards a game.
   Quinn (set-up): First and ten, the Founders at their own thirty-seven, and they've got some room to work with.
-  Quinn (personnel): Substitution for the Founders. They'll go with three receivers.
-  Quinn (live): Sherford for Sandton... not there.
-  Quinn (flag): Another flag... and I think it's Benwood again.
-  Referee (referee): Holding, number fifty-eight, offense. Ten-yard penalty. Repeat first down.
-  Harmon (analyst): Benwood again. That's the second time he's been flagged today, and it's costing the Founders.
-  Quinn (result): That makes it first and twenty, from the Founders twenty-seven.
+  Quinn (live): Sherford to Sandton... can't make the catch.
+  Quinn (flag): Flag down. They're looking at Benwood, again.
+  Referee (referee): We have a foul. Holding, number fifty-eight, offense. Ten-yard penalty. Repeat first down.
+  Harmon (analyst): You can't keep giving them free yards. Benwood, the second flag on him today.
+  Quinn (result): So it'll be first and twenty, at the Founders twenty-seven.
 
 Q1  3:27
-  Quinn (set-up): It's first and twenty after the flag, back at the Founders twenty-seven.
+  Quinn (set-up): First and twenty now, and the Founders are backed up a little.
   Quinn (live): Running room for Ashward. A gain of six.
-  Quinn (result): They'll spot it at the thirty-three.
+  Quinn (result): That takes them to the thirty-three.
   Harmon (analyst): A puller leading the way on power. The linebacker never had a chance to fill.
   Harmon (analyst): If I'm Sherford, I'm happy to check it down and live with third and medium.
 
 Q1  2:46
-  Quinn (set-up): Second and fourteen now, and the Founders need a good gain.
-  Quinn (live): Sloan... and Harris is there to meet him. A loss of one.
+  Quinn (set-up): Sherford back to work, second and fourteen.
+  Quinn (live): Harris with the stop! Sloan for a loss of a yard.
   Quinn (result): That leaves third and fifteen. Not where they wanted to be.
   Harmon (analyst): Sloan gambled on the bounce, but the Freedom had the edge set, and he got nothing for it.
 
 Q1  2:06
-  Quinn (set-up): Third and fifteen. The Freedom pass rush can pin its ears back now.
-  Quinn (live): Sherford to Sandton... tackled short of the sticks. Picks up six.
-  Quinn (result): He's stopped at the thirty-eight.
-  Harmon (analyst): The corner was guarding the deep ball, so Sherford hit Sandton short to the outside.
+  Quinn (set-up): Third and fifteen, and this is a passing down. Everybody in the building knows it.
+  Quinn (live): Sherford with a man in his face... complete to Sandton. Picks up six.
+  Quinn (result): That gets them to the thirty-eight.
+  Harmon (analyst): Cover three gives up the flat and the curl. Sherford isn't going to argue.
 
 Q1  1:22
   Quinn (kick): Great punt by Matthews. The Freedom are pinned at their own fourteen.
 
 Q1  1:14
-  Quinn (story): The media have the Freedom fifth in this week's power rankings.
-  Quinn (set-up): First and ten for the Freedom, with the ball at their own fourteen.
-  Quinn (live): Goldsley flings it away with the rush closing.
+  Quinn (story): The Freedom are scoring about thirty-five points a game, third in the league.
+  Quinn (set-up): The Freedom have a fresh set of downs, first and ten at their own fourteen.
+  Quinn (live): Pressure... Goldsley gets rid of it. Throwaway.
   Quinn (tally): Goldsley is five of seven for eighty-seven yards so far today.
 
 Q1  1:08
-  Quinn (set-up): Goldsley is back at it, second and ten. The Freedom want a chunk here.
-  Quinn (live): Holell on the swing route, and the defense is waiting. A loss of three.
+  Quinn (set-up): It's second and ten at the Freedom fourteen.
+  Quinn (live): Holell catches it behind the line... and he's dropped. A loss of three.
   Quinn (result): That makes it third and thirteen. Uphill from here.
-  Harmon (analyst): Dalard was the target, and Holell came down with it. That's a heads-up play.
-  Harmon (analyst): Third and long is exactly where the Founders want Goldsley. I'd watch for pressure here.
+  Harmon (analyst): Goldsley wanted Dalard, the ball found Holell, and it worked anyway. A little luck for the Freedom.
+  Harmon (analyst): If I'm the Freedom, I want something safe that gets back half of it, and then you think about fourth down.
 
 Q1  0:27
-  Quinn (set-up): It's third and thirteen, a long way to go for the Freedom.
-  Quinn (live): Chandler on a drag, and he gets the first. A gain of nineteen.
-  Quinn (result): He's down at the thirty, and that moves the chains.
-  Harmon (analyst): Watch Warford, the safety. Chandler runs a drag right at him, gets him turned, and the throw arrives before he can close. That's timing against a two-read look.
+  Quinn (set-up): Third and thirteen, and the Philadelphia crowd is up on its feet.
+  Quinn (live): Goldsley hits Chandler on third down. Enough! A gain of nineteen.
+  Quinn (result): That moves the chains, out to the thirty.
+  Harmon (analyst): They were in a two-read look. Chandler ran a drag, and the nearest man, Warford, was a couple of steps off when the ball got there. Throw it on time into that soft spot and it's a completion every time.
 
 Q1  0:00
-  Quinn (segment): The Freedom have the early edge, fourteen to nothing, after one.
+  Quinn (segment): After the first quarter, the Freedom lead fourteen to nothing.
   Harmon (follow): On the ground so far, Darrick Holell: nearly seventy yards on two carries.
-  Harmon (segment): Freedom have outgained Founders, over a hundred and fifty yards to nearly forty yards.
-  Quinn (set-up): Up next for the Freedom, first and ten.
-  Quinn (live): Handoff to Holell, around right end. Blackham gets to him, but Holell drags him for a few extra. That's eight yards.
+  Harmon (segment): Freedom have moved it much better. Over a hundred and fifty yards to nearly forty yards.
+  Quinn (set-up): The Freedom break the huddle. First and ten.
+  Quinn (personnel): The Freedom go big here, three tight ends in the game.
+  Quinn (live): Holell around right end, hit by Blackham but he keeps his legs churning. Falls forward for eight yards.
   Quinn (result): That takes them to the thirty-eight, a good first down play.
-  Quinn (tally): If you're just joining us, it's the Freedom on top, fourteen to nothing.
+  Harmon (analyst): The counter, blocked the way it's meant to be. Look at that hole.
 
 Q2 14:18
-  Harmon (story): And Holell is having his best day of the year. That's his most rushing yards in a game this season, with time to add to it.
+  Harmon (story): And Darrick Holell is having his best day of the year. That's his most rushing yards in a game this season, with time to add to it.
   Quinn (set-up): Second and two. That's a nice spot for the Freedom.
-  Quinn (live): Eastcombe with the stop! Holell for no gain.
+  Quinn (live): Holell has nowhere to go, and Eastcombe brings him down. No gain.
   Quinn (result): That sets up third and two. Very manageable.
-  Quinn (tally): Holell is up to seventy-seven yards on the ground today, on four carries.
+  Quinn (tally): That's four carries for Holell now, seventy-seven yards, and they keep giving it to him.
 
 Q2 13:38
   Quinn (set-up): It's third and two. The Freedom just need a yard or two.
-  Quinn (personnel): A new look from the Freedom: three receivers.
-  Quinn (live): Norley comes clean! Sacked!
-  Quinn (result): That takes them to the thirty.
+  Quinn (live): Norley ends it! Third down sack.
+  Quinn (result): He's brought down at the thirty.
   Harmon (analyst): Count the rushers and count the blockers. The Founders brought one more than they could handle, and Norley came free. Goldsley needed to see it and throw hot.
 
 Q2 12:58
-  Quinn (kick): Stanwick fields it and picks up about nine yards. The Founders take over at their own thirty-five.
+  Quinn (kick): Stanwick fields the punt... and gets about nine yards on the return.
 
 Q2 12:50
-  Quinn (story): Terlen Marcombe has the Founders at three and three.
-  Quinn (set-up): The Founders go to work, first and ten at their own thirty-five.
-  Quinn (live): Ashward... fumble! Ball's loose! The Freedom have it!
-  Quinn (result): The Freedom have the ball now, and that's a big swing.
-  Harmon (analyst): Good, honest football. The trap, Ashward around right end, and first and ten is manageable. I think the Freedom have to respect the run now.
+  Quinn (story): The Founders are three and three under Marcombe.
+  Quinn (set-up): Sherford and the offense back out there, first and ten from the Founders thirty-five.
+  Quinn (live): It's out! Ashward coughs it up, and the Freedom recover!
+  Quinn (result): The Freedom come away with it, and they'll have a chance to make it count.
+  Harmon (analyst): They called the trap, and Ashward hit it around right end without hesitating. Running backs who trust the blocking get these yards.
 
 Q2 12:46
-  Quinn (story): The Freedom are five and one under Montrell Blackmore.
-  Quinn (set-up): The Freedom start this set of downs at the Founders forty-one. First and ten.
+  Quinn (story): Montrell Blackmore has the Freedom at five and one.
+  Quinn (set-up): First and ten for the Freedom, with the ball at the Founders forty-one.
   Quinn (live): Goldsley throws it away.
   Harmon (analyst): Goldsley had all day and nobody open, so he throws it away. The Founders secondary won that one.
 
 Q2 12:40
-  Quinn (set-up): Second and ten from the Founders forty-one, and the Freedom need a good gain.
-  Quinn (live): Goldsley looking for Hutchins. Incomplete.
-  Quinn (result): Now it's third and ten, and the Founders have the edge.
-  Quinn (tally): Let's check in on Goldsley: he's seven of eleven for one hundred and three yards so far.
+  Quinn (set-up): Goldsley back to work, second and ten at the Founders forty-one.
+  Quinn (live): Goldsley's pass for Hutchins, no good.
+  Quinn (result): That makes it third and ten. Uphill from here.
+  Quinn (tally): The Freedom still lead it, fourteen to nothing.
 
 Q2 12:36
-  Quinn (set-up): Third and ten. The Freedom have been two of four on third down. This is where drives live or die for them.
-  Quinn (live): Goldsley escapes and runs. Good for two yards.
+  Quinn (set-up): Third and ten at the Founders forty-one. The Freedom are two of four on third down today.
+  Quinn (live): Goldsley scrambles. Good for two yards.
   Quinn (result): That brings up fourth and eight, and now there's a decision to make.
-  Quinn (tally): It's fourteen to nothing, Freedom, as this drive goes on.
 
 Q2 11:54
-  Quinn (kick): Morley's long this year is forty-nine. This one is farther.
-  Quinn (kick): Morley knocks it through from fifty-six. The Freedom are up seventeen to nothing.
-  Harmon (follow): Fifty-six yards is a serious kick. He made it.
+  Quinn (kick): This would be his longest of the season. His best so far is forty-nine.
+  Quinn (kick): Morley's fifty-six-yarder is good, and it's Freedom seventeen to nothing.
+  Harmon (follow): That's a big leg. From fifty-six, that's not easy.
 
 Q2 11:49
-  Quinn (kick): Stanwick with just over twenty-five yards on the runback, and the Founders start at their own thirty-five.
+  Quinn (kick): Stanwick brings it out... and he's down at the Founders thirty-five.
 
 Q2 11:49
-  Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own thirty-five.
-  Quinn (live): Harris knifes in and drops Ashward. A loss of one.
-  Quinn (result): That gets them to the thirty-four.
+  Quinn (set-up): The Founders go to work, first and ten at their own thirty-five.
+  Quinn (live): Harris in the backfield, drops Ashward. A loss of one.
+  Quinn (result): They'll spot it at the thirty-four.
   Harmon (analyst): The hole was there. Ashward went somewhere else.
 
 Q2 11:09
-  Quinn (set-up): Second and eleven for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Sherford with a man in his face... complete to Ashward. A gain of six.
+  Quinn (set-up): Second and eleven, and the Founders have dug themselves a little hole.
+  Quinn (live): Short throw, Ashward for six yards.
   Quinn (result): And he's down at the forty.
   Quinn (tally): Through the air today, Sherford is five of nine for forty-two yards.
 
 Q2 10:27
-  Quinn (set-up): Third and five for the Founders. Get it here and the drive keeps going.
-  Quinn (live): Sherford throws toward the right sideline... incomplete. Third down falls short.
+  Quinn (set-up): Third and five. Sherford looks over the defense.
+  Quinn (live): Incomplete on third down. Sandton was the target.
   Quinn (result): That leaves fourth and five, and the special teams may be on their way out.
-  Harmon (analyst): That drive dies right there. Sherford couldn't move the chains on third and five.
 
 Q2 10:24
-  Quinn (set-up): No punt team out there. The Founders go for it on fourth and five, at their own forty.
-  Quinn (live): Quick throw to the sideline, Greyell. Picks up four.
-  Quinn (result): They come up short, and it's a turnover on downs.
-  Harmon (analyst): Sherford knows his protection. He knew a man was coming free and got it to Greyell in time.
+  Quinn (set-up): It's fourth down, and the offense is staying on the field. Fourth and five.
+  Harmon (analyst): Going for it on fourth and five. If I'm the Founders, I want the ball in Sherford's hands here.
+  Quinn (live): Quick out... Greyell at the sideline for four yards.
+  Quinn (result): No first down. The gamble doesn't pay off, and the Freedom take it over.
 
 Q2  9:43
-  Quinn (set-up): Goldsley and the offense back out there, first and ten from the Founders forty-four.
+  Quinn (set-up): The Freedom start this set of downs at the Founders forty-four. First and ten.
   Quinn (personnel): The Freedom bring in two tight ends. That usually means they want to run it.
-  Quinn (live): Holell carries a tackler with him. A gain of eighteen.
-  Quinn (result): That moves the chains, out to the twenty-six.
+  Harmon (analyst): The Founders are light up front, four in the box. The Freedom should take that run all day.
+  Quinn (live): Holell drags them for extra. A gain of eighteen.
+  Quinn (result): That's a first down, at the twenty-six.
   Harmon (analyst): That's inside zone blocked the way you draw it up. Everybody moves together, the hole opens up the middle, and Holell isn't touched for five yards. The line earned that one.
 
 Q2  9:01
   Quinn (set-up): First and ten now, and Goldsley takes a look at the Founders front.
   Quinn (live): Big stop by Archer. Hutchins for a loss of a yard.
-  Quinn (result): He's stopped at the twenty-seven.
+  Quinn (result): They'll spot it at the twenty-seven.
   Quinn (tally): If you're just joining us, it's the Freedom on top, seventeen to nothing.
 
 Q2  8:21
-  Quinn (set-up): It's second and eleven. Anything here makes third down shorter.
-  Harmon (analyst): The Freedom come out heavy and the Founders stay light, five in the box. I'd hand it off.
-  Quinn (live): Holell, into the pile for a yard.
-  Quinn (result): Third and ten coming up. That's a passing down.
+  Quinn (set-up): Here's second and eleven.
+  Quinn (live): Holell gets a yard.
+  Quinn (result): That leaves third and ten. Not where they wanted to be.
+  Quinn (tally): Holell keeps getting the call: six carries, ninety-six yards so far.
 
 Q2  7:41
-  Quinn (set-up): Here's third and ten, and the Freedom have to throw it here.
-  Quinn (live): Goldsley runs for eight yards, slides before contact.
+  Quinn (set-up): Tough spot for the Freedom. Third and ten.
+  Quinn (live): Goldsley scrambles... and slides. A gain of eight.
   Quinn (result): Fourth and two. Close enough that the Freedom have to think about going for it.
   Harmon (analyst): Defenders chasing receivers, and Goldsley running free behind them.
 
 Q2  6:58
-  Quinn (kick): Morley is one for one today.
   Quinn (kick): Morley from thirty-five... it's good. The Freedom lead twenty to nothing.
 
 Q2  6:53
-  Quinn (kick): Stanwick with the return, about fifteen yards on it.
+  Quinn (kick): Stanwick fields it and gets about fifteen yards. The Founders will start at their own twenty-four.
 
 Q2  6:53
   Quinn (set-up): It's twenty to nothing, the Freedom in front, and the Founders have it, first and ten.
-  Quinn (live): Pressure... Sherford gets rid of it. Throwaway.
-  Harmon (analyst): Sherford feels the rush and throws it away. No sack, no turnover. That's a smart play.
+  Quinn (live): Sherford under pressure, throws it away.
+  Quinn (tally): Let's check in on Sherford: he's six of twelve for forty-six yards so far.
 
 Q2  6:48
-  Quinn (set-up): Sherford is back at it, second and ten. The Founders want a chunk here.
-  Quinn (live): Snap and throw... Sandton on the hitch. A catch for six yards.
-  Quinn (flag): A flag comes in, around Sandton. Somebody got tangled up.
-  Referee (referee): We have a foul. Offensive pass interference, number twenty-five. Ten-yard penalty. Repeat second down.
+  Quinn (set-up): It's second and ten at the Founders twenty-four.
+  Quinn (live): In and out of Sherford's hands. Sandton for six yards.
+  Quinn (flag): Flag downfield, and it looks like it's on Sandton.
+  Referee (referee): Offensive pass interference, number twenty-five. Ten-yard penalty. Repeat second down.
   Harmon (analyst): Sandton extends the arm to create space. You can't push off like that downfield.
-  Quinn (result): So it'll be second and twenty, at the Founders fourteen.
+  Quinn (result): After the penalty, it's second and twenty from the Founders fourteen.
 
 Q2  6:07
-  Quinn (set-up): Second and twenty for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Beck wraps up Ashward right away. A loss of one.
-  Quinn (result): So it's third and twenty-one, and the defense likes that.
+  Quinn (set-up): Second and twenty, and the Founders have dug themselves a little hole.
+  Quinn (live): Beck knifes in and drops Ashward. A loss of one.
+  Quinn (result): Now it's third and twenty-one, and the Freedom have the edge.
   Harmon (analyst): Nothing inside, nothing outside. Ashward tried to find something and the edge closed.
-  Harmon (analyst): And the Founders have struggled on third down today: one of six. I'd keep it simple here.
 
 Q2  5:27
-  Quinn (set-up): It's third and twenty-one, a long way to go for the Founders.
-  Quinn (live): Third down... Beck sacks Sherford!
-  Quinn (result): That gets them to the five.
+  Quinn (set-up): Here's third and twenty-one. The Founders have struggled on this down today: one of six.
+  Quinn (live): Sherford on third down... sacked! Beck!
+  Quinn (result): That takes them to the five.
   Harmon (analyst): The Freedom only rushed four, and Beck still got there. When you can do that, everybody else drops into coverage.
 
 Q2  4:46
-  Quinn (kick): Thacker fields the punt... and gets about two yards on the return.
+  Quinn (kick): Thacker fields it and picks up about two yards. The Freedom take over at their own forty-nine.
 
 Q2  4:38
   Quinn (set-up): Goldsley and the offense back out there, first and ten from the Freedom forty-nine.
-  Quinn (live): Short throw, Goldham for five yards.
+  Quinn (live): Goldsley dumps it out to the right to Goldham for a decent gain.
   Quinn (result): And he's down at the Founders forty-six.
-  Quinn (angle): That's Goldham, the twenty-fourth overall pick a year ago, and you can see why they liked him.
+  Quinn (angle): Buck Goldham was the twenty-fourth overall pick a year ago, and plays like that are the reason.
 
 Q2  3:55
-  Quinn (set-up): The Freedom break the huddle. Second and five.
-  Quinn (live): The rush is there, Goldsley throws it out of bounds.
-  Quinn (tally): Let's check in on Goldsley: he's eight of thirteen for one hundred and eight yards so far.
+  Quinn (set-up): Goldsley brings them to the line. Second and five.
+  Quinn (live): Goldsley won't take the sack. Throws it away.
+  Harmon (analyst): Goldsley feels the rush and throws it away. No sack, no turnover. That's a smart play.
 
 Q2  3:50
-  Quinn (set-up): Third and five for the Freedom. Get it here and the drive keeps going.
-  Quinn (live): Goldsley scrambles for the first down!
-  Quinn (flag): Flag down, on the Founders, but the play may be better.
-  Referee (referee): We have a foul. Illegal contact, number forty-one, defense. The penalty is declined. First down.
-  Quinn (result): That's a first down, at the thirty-eight.
+  Quinn (set-up): It's third and five at the Founders forty-six.
+  Quinn (live): Nobody open, so Goldsley runs for it... and gets it!
+  Quinn (flag): There was a flag on the play, but I don't think it'll matter.
+  Referee (referee): Illegal contact, number forty-one, defense. The penalty is declined. First down.
+  Quinn (result): That moves the chains, out to the thirty-eight.
 
 Q2  3:08
-  Quinn (set-up): First and ten now, and Goldsley takes a look at the Founders front.
-  Quinn (live): Holell for about ten, maybe eleven yards... and he's past the marker.
-  Quinn (result): First down Freedom, at the twenty-eight.
-  Harmon (angle): What a day for Holell. That's over a hundred yards on seven carries already.
+  Quinn (set-up): The Freedom break the huddle. First and ten.
+  Quinn (live): Holell falls forward... for about ten, maybe eleven yards. Got it.
+  Quinn (result): He's down at the twenty-eight, and that moves the chains.
+  Harmon (angle): Holell again. Over a hundred yards on seven carries so far.
 
 Q2  2:27
-  Quinn (set-up): Goldsley checks the play clock. First and ten coming up.
-  Quinn (personnel): The Freedom change it up, three receivers on the field now.
+  Quinn (set-up): First and ten now, and Goldsley takes a look at the Founders front.
   Quinn (live): Holell bounces off contact inside, off the left guard, and Norley hangs on to bring him down. That's nine yards.
-  Quinn (result): They keep feeding Holell: eight carries, one hundred and fifteen yards.
-  Harmon (analyst): The dive, blocked the way it's meant to be. Look at that hole.
-  Harmon (analyst): Second and short. This is where I'd let Goldsley take a shot down the field; it's a free play.
+  Quinn (result): Holell again. He's up to one hundred and fifteen yards on eight carries.
 
 Q2  2:00
-  Quinn (segment): The Freedom are ahead twenty to nothing at the two-minute warning of the half.
-  Quinn (set-up): The Freedom are inside the twenty now. Second and one.
-  Quinn (clock): The Founders have two timeouts to work with, and they'll need them.
-  Quinn (live): Hutchins... looks like about a yard, maybe two... he's got the first.
-  Quinn (result): He's down at the eighteen, and that moves the chains.
-  Quinn (injury): Away from the play, Andrews is slow to get up. The trainers are checking his neck.
+  Quinn (segment): Two minutes to go before the half, and the Freedom are up twenty to nothing.
+  Quinn (set-up): Second and one, and the Freedom are in scoring range. They'd like seven, not three.
+  Quinn (live): Hutchins digs... for about a yard, maybe two... that's a first.
+  Quinn (result): First down Freedom, at the eighteen.
+  Quinn (injury): Away from the play, Damon Andrews is slow to get up. The trainers are checking his neck.
 
 Q2  1:43
-  Quinn (set-up): No huddle for the Freedom. First and ten, a minute and forty-three seconds left.
-  Quinn (live): Holell up the middle, hit by Picker but he keeps his legs churning. Falls forward for five yards.
-  Referee (referee): Foul on the play. Holding, number sixty-four, offense. Ten-yard penalty. Repeat first down.
-  Quinn (result): After the penalty, it's first and twenty from the Founders twenty-eight.
+  Quinn (set-up): A minute and forty-three seconds left, and the Freedom are hurrying. First and ten.
+  Quinn (clock): The Founders have two timeouts to work with, and they'll need them.
+  Quinn (live): Handoff to Holell, up the middle. Picker gets to him, but Holell drags him for a few extra. That's five yards.
+  Referee (referee): We have a foul. Holding, number sixty-four, offense. Ten-yard penalty. Repeat first down.
+  Quinn (result): That makes it first and twenty, from the Founders twenty-eight.
 
 Q2  1:27
   Quinn (set-up): Goldsley is waving everybody up to the line. First and twenty, a minute and twenty-seven seconds left.
-  Quinn (live): Granfield with the catch... breaks free... he's in! Touchdown!
-  Quinn (flag): There was a flag on the play, but I don't think it'll matter.
-  Referee (referee): Defensive holding, number forty-five. The penalty is declined. The touchdown stands.
-  Harmon (analyst): Easy decision. The Freedom keep the play; it was worth more than the flag.
-  Quinn (result): That stretches the lead. The Freedom are up twenty-six to nothing.
+  Quinn (live): Granfield catches it... he's loose... nobody's going to catch him! Touchdown!
+  Quinn (flag): A flag on that one. We'll see if they take it.
+  Referee (referee): Foul on the play. Defensive holding, number forty-five. The penalty is declined. The touchdown stands.
+  Quinn (result): The Freedom add to it, and now it's twenty-six to nothing.
 
 Q2  1:27
   Quinn (kick): Morley's extra point is good.
 
 Q2  1:22
-  Quinn (kick): Stanwick brings it out... and he's down at the Founders twenty-two.
+  Quinn (kick): Stanwick with just over fifteen yards on the runback, and the Founders start at their own twenty-two.
 
 Q2  1:22
-  Quinn (set-up): The Founders start this set of downs at their own twenty-two. First and ten.
-  Quinn (live): Sandton makes the catch... for about nine, maybe ten yards... just short.
-  Quinn (flag): Flag down. They're looking at Benwood, again.
-  Referee (referee): Holding, number fifty-eight, offense. Ten-yard penalty. Repeat first down.
+  Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own twenty-two.
+  Quinn (live): Caught, Sandton for about nine, maybe ten yards... they stop him a hair short.
+  Quinn (flag): Another flag... and I think it's Benwood again.
+  Referee (referee): We have a foul. Holding, number fifty-eight, offense. Ten-yard penalty. Repeat first down.
   Quinn (result): After the penalty, it's first and twenty from the Founders twelve.
 
 Q2  1:03
-  Quinn (set-up): First and twenty now, and the Founders are backed up a little.
+  Quinn (set-up): The penalty hurts. First and twenty from the Founders twelve, and some ground to make up.
   Quinn (live): Harings and Ramsley both go for it... Harings wins! A catch for forty-three yards.
-  Quinn (result): That moves the chains, out to the Freedom forty-five.
+  Quinn (result): That's a first down, at the Freedom forty-five.
 
 Q2  0:44
-  Quinn (set-up): Sherford is waving everybody up to the line. First and ten, forty-four seconds left.
+  Quinn (set-up): No huddle for the Founders. First and ten, forty-four seconds left.
   Quinn (live): Under pressure, Sherford for Harings. Incomplete.
   Quinn (tally): The Freedom still lead it, twenty-seven to nothing.
 
 Q2  0:40
-  Quinn (set-up): It's second and ten at the Freedom forty-five. Anything here makes third down shorter.
-  Quinn (live): Sherford lets the rush come, flips it to Ashward. A gain of five.
-  Quinn (result): They'll spot it at the forty.
+  Quinn (set-up): Second and ten for the Founders, from the Freedom forty-five.
+  Quinn (live): Sherford lets them come and dumps it over. Ashward for five yards.
+  Quinn (result): He's stopped at the forty.
 
 Q2  0:22
-  Quinn (injury): And Andrews has returned. The Founders get him back.
-  Quinn (set-up): Third and five for the Founders. Get it here and the drive keeps going.
-  Quinn (live): Sherford can't find anyone... runs... first down!
-  Quinn (result): That's a first down, at the thirty-two.
+  Quinn (injury): Andrews is back out there for the Founders, after a trip to the medical tent.
+  Quinn (set-up): Here's third and five for the Founders.
+  Quinn (live): Sherford scrambles for the first down!
+  Quinn (result): That moves the chains, out to the thirty-two.
 
 Q2  0:03
-  Quinn (set-up): The clock is running, three seconds left. First and ten, and Sherford gets them set.
+  Quinn (set-up): Sherford is waving everybody up to the line. First and ten, three seconds left.
   Quinn (live): Sherford to Ashward, and they swarm him. A loss of one.
-  Quinn (injury): Clayward is down away from the ball. He got caught up in the traffic, and he's holding his leg.
+  Quinn (injury): There's a man down behind the play: Sawyer Clayward. Looks like the leg.
 
 Q2  0:00
-  Quinn (segment): Halftime, and the Freedom are rolling. Twenty-seven to nothing.
-  Harmon (follow): Holell has been effective: over a hundred yards on eight carries in the first half.
-  Harmon (analyst): I have to say something about the end of that half. The Founders were in field goal range with two timeouts and let the clock run out. That's three points they just gave away.
-  Quinn (kick): Stanwick with the return, just over ten yards on it.
+  Quinn (segment): A big first half for the Freedom. Twenty-seven to nothing.
+  Harmon (follow): Goldham keeps making plays. Two catches and about eighty yards already.
+  Harmon (analyst): The Founders sat in field goal range, two timeouts in their pocket, and never stopped the clock. For me, you have to at least try the kick there.
+  Harmon (segment): First-half yards: the Founders, over a hundred yards. The Freedom, over two hundred yards.
+  Quinn (kick): Stanwick takes it out... and he's brought down at the Founders twenty-three.
 
 Q3 15:00
-  Quinn (set-up): The Founders go to work, first and ten at their own twenty-three.
-  Quinn (personnel): A new look from the Founders: three receivers.
-  Quinn (live): Harris stops Sloan cold. A loss of one.
+  Quinn (set-up): The Founders start this set of downs at their own twenty-three. First and ten.
+  Quinn (live): Harris blows it up! Sloan for a loss of a yard.
   Quinn (result): He's brought down at the twenty-two.
-  Quinn (tally): Harris makes another one. That's four tackles for him today.
+  Harmon (analyst): The edge was sealed by the defense. Sloan had to cut back into trouble.
 
 Q3 14:20
-  Quinn (set-up): Sherford is back at it, second and eleven. The Founders want a chunk here.
-  Quinn (live): Sherford, three steps and out. Ashward for no gain.
-  Quinn (result): That leaves third and eleven. Not where they wanted to be.
-  Harmon (analyst): The screen is only good if the defense doesn't see it. Burham did.
+  Quinn (set-up): Second and eleven. They'll want to get some of that back.
+  Quinn (live): Snap and throw... Ashward on the screen. No gain.
+  Quinn (result): Third and eleven coming up. That's a passing down.
+  Quinn (tally): Through the air today, Sherford is ten of seventeen for ninety-three yards.
 
 Q3 13:39
-  Quinn (flag): Another one before the snap, and it's Benwood again. That's the fourth time today.
-  Referee (referee): False start, number fifty-eight, offense. Five-yard penalty. Repeat third down.
+  Quinn (flag): Flag before the snap... and it's Benwood again.
+  Referee (referee): Foul before the snap. False start, number fifty-eight, offense. Five-yard penalty. Repeat third down.
 
 Q3 13:39
   Quinn (set-up): Nothing doing on this drive so far, and it's third and sixteen for the Founders.
-  Quinn (live): Sherford runs, then slides. Picks up thirteen.
-  Quinn (result): That takes them to the thirty.
-  Harmon (analyst): The Freedom are in man, every defender has his back to Sherford, and nobody saw him take off.
+  Quinn (live): Sherford runs for thirteen yards, slides before contact.
+  Quinn (result): That gets them to the thirty.
+  Harmon (analyst): That's the risk of man coverage for the Freedom. When Sherford runs, nobody is watching him.
 
 Q3 12:56
-  Quinn (kick): Fake! They're not kicking!
+  Quinn (kick): Wait... it's a fake!
 
 Q3 12:50
-  Harmon (note): The Freedom have been perfect in the red zone. Two trips, two touchdowns.
+  Harmon (note): Every time the Freedom get inside the twenty, they score a touchdown. Two for two.
   Quinn (set-up): First and ten for the Freedom, with the ball at the Founders thirty-two.
-  Quinn (live): Handoff, Holell, through the line... and gone! A gain of thirteen!
-  Quinn (flag): There's a flag in the trenches, and they're looking at number sixty-nine. That's Temson.
-  Referee (referee): Foul on the play. Holding, number sixty-nine, offense. Ten-yard penalty. Repeat first down.
+  Quinn (live): Holell into the secondary! Still going! A gain of thirteen!
+  Quinn (flag): Flag down at the line. Looks like number sixty-nine, Temson, got caught.
+  Referee (referee): Holding, number sixty-nine, offense. Ten-yard penalty. Repeat first down.
   Harmon (analyst): That's the second holding on the Freedom today, this one on Temson. I'd be looking at that at the break.
-  Quinn (result): So it'll be first and twenty, at the Founders forty-two.
+  Quinn (result): That makes it first and twenty, from the Founders forty-two.
 
 Q3 12:09
-  Quinn (set-up): The penalty hurts. First and twenty from the Founders forty-two, and some ground to make up.
-  Quinn (live): Holell up the middle for five yards.
-  Quinn (result): He's brought down at the thirty-seven.
-  Quinn (tally): That's nine carries for Holell now, one hundred and twenty yards, and they keep giving it to him.
+  Quinn (set-up): It's first and twenty after the flag, back at the Founders forty-two.
+  Quinn (live): Goldsley gives to Holell, up the middle... picks up five.
+  Quinn (result): That gets them to the thirty-seven.
+  Quinn (tally): Holell is up to one hundred and twenty yards on the ground today, on nine carries.
 
 Q3 11:29
-  Quinn (set-up): Second and fifteen now, and the Freedom need a good gain.
-  Quinn (live): Off his hands! Dalard can't hold on.
-  Quinn (result): That makes it third and fifteen. Uphill from here.
+  Quinn (set-up): Second and fifteen now for the Freedom.
+  Quinn (live): Should have had it. Dalard drops the ball.
+  Quinn (result): So it's third and fifteen, and the defense likes that.
   Harmon (analyst): Dalard will want that one back. It hit him right in the hands.
-  Harmon (analyst): For me, that's a passing down now, and the Founders can pin their ears back.
 
 Q3 11:26
   Quinn (set-up): Third down again for the Freedom: they've converted three of seven so far. Third and fifteen.
-  Quinn (live): Holell gets what he can for two yards.
+  Quinn (live): Holell for two yards, and he's wrapped up.
   Quinn (result): Fourth and thirteen. We'll see what the Freedom want to do.
-  Quinn (tally): Holell has one hundred and twenty-two yards on ten carries today.
+  Harmon (analyst): The Freedom ran it on third and fifteen, and Holell came up short. The Founders were ready for it.
 
 Q3 10:46
-  Quinn (kick): From this range, Morley is one of four this season.
-  Quinn (kick): Morley's fifty-two-yarder is good, and it's Freedom thirty to nothing.
-  Harmon (follow): That's a big leg. From fifty-two, that's not easy.
+  Quinn (kick): Morley is one of four from fifty and beyond this year.
+  Quinn (kick): Morley knocks it through from fifty-two. The Freedom are up thirty to nothing.
+  Harmon (follow): Fifty-two yards is a serious kick. He made it.
 
 Q3 10:41
-  Quinn (kick): Stanwick fields it and gets nearly fifteen yards. The Founders will start at their own twenty-two.
+  Quinn (kick): Stanwick with nearly fifteen yards on the runback, and the Founders start at their own twenty-two.
 
 Q3 10:41
-  Harmon (note): The Founders have run for just over thirty-five yards all day. They can't get the ground game going.
-  Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own twenty-two.
-  Quinn (personnel): Substitution for the Founders. They'll go with three receivers.
-  Quinn (live): Greyell on the flat, quick, and he gets six yards before he's down.
-  Quinn (result): He's stopped at the twenty-eight.
-  Quinn (tally): Sherford is eleven of eighteen for ninety-nine yards so far today.
+  Harmon (note): There's no running game for the Founders today. Just over thirty-five yards.
+  Quinn (set-up): The Founders go to work, first and ten at their own twenty-two.
+  Quinn (live): Quick throw to the sideline, Greyell. A gain of six.
+  Quinn (result): He's brought down at the twenty-eight.
+  Harmon (analyst): When the blitz comes, somebody is open quick. Sherford knew who.
+  Harmon (analyst): Sherford is eleven of eighteen for ninety-nine yards today. For me, he looks comfortable, and that's the protection's doing too.
 
 Q3 10:00
   Quinn (set-up): Up next for the Founders, second and four.
-  Quinn (live): Sherford to Ashward, and he gets six yards.
+  Quinn (live): Ashward for six yards.
   Quinn (result): First down Founders, at the thirty-four.
   Quinn (tally): It's been tough going for Ashward today: nine carries, twenty-two yards.
 
 Q3  9:20
-  Quinn (set-up): Sherford brings them to the line. First and ten.
-  Quinn (live): Nothing deep. Sherford dumps it to Greyell for four yards.
-  Quinn (result): Let's check in on Sherford: he's twelve of nineteen for one hundred and three yards.
-  Harmon (analyst): Rutmore had a hand in there, and Greyell held on through it.
-  Harmon (analyst): Sherford is twelve of nineteen for one hundred and three yards today. For me, he looks comfortable, and that's the protection's doing too.
+  Quinn (set-up): Sherford checks the play clock. First and ten coming up.
+  Quinn (live): Sherford settles for the short one. Greyell for four yards.
+  Quinn (result): Sherford is twelve of nineteen for one hundred and three yards so far.
+  Harmon (analyst): Tight coverage by Rutmore. You can't play it much better, and he still caught it.
 
 Q3  8:37
   Quinn (set-up): Sherford brings them to the line. Second and six.
-  Quinn (live): Harris blows it up! Sloan for no gain.
+  Quinn (live): Harris stops Sloan cold. No gain.
   Quinn (result): Harris has been all over the field: five tackles today.
+  Harmon (analyst): I'd have liked Sloan to just take the short gain inside. The bounce got him nothing.
 
 Q3  7:57
-  Quinn (injury): Clayward is back out there for the Freedom, after a trip to the medical tent.
-  Quinn (set-up): Third and six, so Sherford needs a throw past the sticks.
-  Quinn (live): Third down throw for Sandton... incomplete.
+  Quinn (injury): And Sawyer Clayward has returned. The Freedom get him back.
+  Quinn (set-up): It's third and six, and Sherford walks up to the line.
+  Quinn (live): Sherford throws toward the right sideline... incomplete. Third down falls short.
   Harmon (analyst): Cover three on third down, and it held up. Everybody was where they belonged, Sherford had to fit it into a tight window, and it didn't get there. Give the defense that one.
 
 Q3  7:53
-  Quinn (kick): Thacker fields it and picks up about two yards. The Freedom take over at their own sixteen.
+  Quinn (kick): Thacker fields the punt... and gets about two yards on the return.
 
 Q3  7:45
   Quinn (set-up): The Freedom go to work, first and ten at their own sixteen.
-  Harmon (analyst): Look at the Founders crowding the line: eight in the box. They want the Freedom to throw it.
-  Quinn (live): Goldsley throws over the middle... caught by Goldham, and Coleham lays a big hit on him. That's five yards.
-  Quinn (result): Goldsley is ten of sixteen for one hundred and forty-one yards so far.
+  Quinn (live): Goldham makes the catch over the middle, and Coleham is right there to rock him. A gain of five.
+  Quinn (result): Let's check in on Goldsley: he's ten of sixteen for one hundred and forty-one yards.
 
 Q3  7:04
-  Quinn (set-up): Goldsley checks the play clock. Second and five coming up.
-  Quinn (live): Here's the shot downfield... Granfield! He's got it! A catch for thirty-six yards!
+  Quinn (set-up): The Freedom break the huddle. Second and five.
+  Quinn (live): Goldsley with the long ball... caught! Granfield! A catch for thirty-six yards!
   Quinn (result): That moves the chains. Granfield is up to sixty-four yards today.
   Harmon (analyst): They had the safety, Warford, in man on Granfield. Safeties are used to playing the ball from deep, not running stride for stride, and Granfield got a step on him.
 
 Q3  6:22
-  Quinn (set-up): Up next for the Freedom, first and ten.
-  Quinn (live): Goldsley gives to Holell, up the middle... good for four yards.
-  Quinn (result): That takes them to the thirty-nine.
-  Quinn (tally): Holell keeps getting the call: eleven carries, one hundred and twenty-six yards so far.
+  Quinn (set-up): First and ten now, and Goldsley takes a look at the Founders front.
+  Quinn (live): Handoff to Holell, up the middle. Good for four yards.
+  Quinn (result): They'll spot it at the thirty-nine.
+  Quinn (tally): Holell has one hundred and twenty-six yards on eleven carries today.
 
 Q3  5:42
-  Quinn (set-up): The Freedom break the huddle. Second and six.
-  Quinn (live): Incomplete, intended for Dalard.
-  Quinn (tally): If you're just joining us, it's the Freedom on top, thirty to nothing.
+  Quinn (set-up): Goldsley checks the play clock. Second and six coming up.
+  Quinn (live): Dalard can't pull it in. Incomplete.
+  Quinn (tally): It's thirty to nothing, Freedom, as this drive goes on.
 
 Q3  5:39
-  Quinn (set-up): Third and six. A conversion puts them within range of a kick. Come up short and they are probably punting.
-  Quinn (live): Goldsley goes to his outlet, Holell for five yards.
+  Quinn (set-up): Third and six at the Founders thirty-nine. Pick this up and the Freedom are in field-goal range.
+  Quinn (live): Goldsley checks it down to Holell. A catch for five yards.
   Quinn (result): So it's fourth and one. Kick it, or go for it?
   Harmon (analyst): Third down and Goldsley takes the checkdown. Holell needed more, and the Founders rallied to him.
-  Harmon (analyst): Twelve of nineteen for one hundred and eighty-two yards for Goldsley now. I think he's playing within himself, taking what's there.
+  Harmon (analyst): Twelve of nineteen for one hundred and eighty-two yards for Goldsley now. He's playing within himself, taking what's there.
 
 Q3  4:57
   Referee (referee): False start, number seventy-four, offense. Five-yard penalty. Repeat fourth down.
 
 Q3  4:57
-  Quinn (kick): Morley is two of five from fifty and beyond this year.
-  Quinn (kick): Morley knocks it through from fifty-six. The Freedom are up thirty-three to nothing.
-  Harmon (follow): Not many kickers make that one. Fifty-six yards.
+  Quinn (kick): From this range, Morley is two of five this season.
+  Quinn (kick): Morley's fifty-six-yarder is good, and it's Freedom thirty-three to nothing.
+  Harmon (follow): With Morley making from fifty-six, the Freedom don't need much field to get points.
 
 Q3  4:52
-  Quinn (kick): Stanwick takes it out... and he's brought down at the Founders twenty-one.
+  Quinn (kick): Stanwick fields it and gets just over fifteen yards. The Founders will start at their own twenty-one.
 
 Q3  4:52
-  Quinn (set-up): The Founders start this set of downs at their own twenty-one. First and ten.
+  Quinn (set-up): Sherford and the offense back out there, first and ten from the Founders twenty-one.
   Quinn (live): Ashward hits it around left end. Good for four yards.
-  Quinn (result): They'll spot it at the twenty-five.
-  Harmon (analyst): They called the counter, and Ashward hit it around left end without hesitating. Running backs who trust the blocking get these yards.
+  Quinn (result): That takes them to the twenty-five.
+  Harmon (analyst): Good, honest football. The counter, Ashward around left end, and second and six is manageable. The Freedom have to respect the run now.
 
 Q3  4:11
-  Quinn (set-up): Second and six now, and Sherford takes a look at the Freedom front.
+  Quinn (set-up): Up next for the Founders, second and six.
   Quinn (live): Pass for Sandton on the right, incomplete.
-  Quinn (tally): Through the air today, Sherford is twelve of twenty-one for one hundred and three yards.
+  Quinn (tally): Sherford is twelve of twenty-one for one hundred and three yards so far today.
 
 Q3  4:08
-  Quinn (set-up): Third and six, so Sherford needs a throw past the sticks.
-  Quinn (live): Sherford hits Harings on third down. Enough! A catch for sixteen yards.
+  Quinn (set-up): The crowd settles down so the Founders can hear the call. Third and six.
+  Harmon (analyst): Zero deep for the Freedom. That's a blitz look, and Sherford has to know where his hot throw is.
+  Quinn (live): Third down converted. Harings for sixteen yards.
   Quinn (result): First down. That's fifty-nine yards for Harings today, and he's having himself a game.
-  Harmon (analyst): They were in cover zero. Harings ran the shallow cross, and the nearest man, Ramsley, was a couple of steps off when the ball got there. Throw it on time into that soft spot and it's a completion every time.
+  Harmon (analyst): Watch Ramsley, the cornerback. Harings runs the shallow cross right at him, gets him turned, and the throw arrives before he can close. That's timing against cover zero.
 
 Q3  3:25
-  Quinn (set-up): It's thirty-three to nothing, the Freedom in front, and the Founders have it. First and ten.
-  Quinn (live): Sherford looking for Bridgemore, but it's Ashward who comes down with it. Picks up five.
-  Quinn (result): That gets them to the forty-six.
-  Harmon (analyst): Bramfield was right there, and Ashward still took it away from him.
+  Quinn (set-up): The Founders are chasing, thirty-three to nothing. Here's first and ten.
+  Quinn (live): Bridgemore the target, but Ashward is the one who catches it. Picks up five.
+  Quinn (result): And he's down at the forty-six.
+  Quinn (tally): There's Ashward again. That's his fifth catch, fifteen yards in all.
 
 Q3  2:44
-  Quinn (set-up): Up next for the Founders, second and five.
-  Quinn (live): Ashward into the pile... for about five, maybe six yards. Enough.
+  Quinn (set-up): Sherford checks the play clock. Second and five coming up.
+  Quinn (live): Ashward for about five, maybe six yards. That should do it.
   Quinn (result): He's down at the Freedom forty-eight, and that moves the chains.
   Quinn (tally): Ashward keeps getting the call: eleven carries, thirty-two yards so far.
 
 Q3  2:04
-  Quinn (set-up): The Founders break the huddle. First and ten.
-  Quinn (personnel): The Founders change it up, three receivers on the field now.
+  Quinn (set-up): Up next for the Founders, first and ten.
   Quinn (live): Oakwick gets a piece of it. Incomplete.
-  Harmon (analyst): Good timing by Oakwick. Didn't go early, didn't go late.
+  Quinn (tally): This drive keeps rolling: five plays, just over thirty yards.
 
 Q3  2:01
-  Quinn (flag): Flag before the snap... and it's Benwood again.
+  Quinn (flag): Another one before the snap, and it's Benwood again. That's the fifth time today.
   Referee (referee): Foul before the snap. False start, number fifty-eight, offense. Five-yard penalty. Repeat second down.
 
 Q3  2:01
-  Quinn (set-up): Sherford is back at it, second and fifteen. The Founders want a chunk here.
-  Quinn (live): Sherford's pass for Harings, no good.
-  Quinn (result): So it's third and fifteen, and the defense likes that.
-  Quinn (tally): The Founders have put together six plays here, and just over twenty-five yards of field.
+  Quinn (set-up): Second and fifteen. They'll want to get some of that back.
+  Quinn (live): Harings the target. Falls incomplete.
+  Quinn (result): Third and fifteen coming up. That's a passing down.
+  Quinn (tally): The Freedom still lead it, thirty-three to nothing.
 
 Q3  1:59
-  Quinn (set-up): Third and fifteen at the Founders forty-seven. This is a passing down, and everybody in the building knows it.
-  Quinn (live): Sherford goes for it all... incomplete, intended for Harings.
+  Quinn (set-up): Third and fifteen. The Freedom pass rush can pin its ears back now.
+  Quinn (live): Sherford goes long for Harings... no connection.
   Quinn (flag): Yellow on both sides of the ball.
   Referee (referee): We have fouls on both teams. They offset. Replay third down.
-  Quinn (result): That makes it third and fifteen, from the Founders forty-seven.
+  Harmon (analyst): That one's a wash. The Founders and the Freedom both got caught, and we do it over.
+  Quinn (result): So it'll be third and fifteen, at the Founders forty-seven.
 
 Q3  1:55
-  Quinn (set-up): Third and fifteen at the Founders forty-seven. The Founders are three of eleven on third down today.
-  Quinn (live): In and out of Sherford's hands. Sandton for eight yards.
+  Quinn (set-up): Third and fifteen. The Founders have been three of eleven on third down. This is where drives live or die for them.
+  Quinn (live): Sherford gets rid of it quick. Sandton for eight yards.
   Quinn (result): That brings up fourth and seven, and now there's a decision to make.
   Harmon (analyst): Against cover three, Sandton found the space. Rutmore was the closest defender and he never got there. Sherford saw it before the snap, I'd bet.
-  Harmon (analyst): Fifteen of twenty-six for one hundred and thirty-two yards for Sherford now. I think he's playing within himself, taking what's there.
+  Harmon (analyst): Fifteen of twenty-six for one hundred and thirty-two yards for Sherford now. He's playing within himself, taking what's there.
 
 Q3  1:13
-  Quinn (set-up): It's fourth down, and the offense is staying on the field. Fourth and seven.
-  Quinn (live): Clayward wraps up Sherford. Sacked. Down for a loss of eight.
-  Quinn (result): They don't get it! The Freedom take over on downs.
-  Harmon (analyst): The Founders come up short of the line to gain. They'll second-guess that call if it costs them.
+  Quinn (set-up): Fourth and seven, and the Founders aren't kicking.
+  Quinn (live): Sack, Clayward! Down for a loss of eight.
+  Quinn (result): Stopped on fourth down, and the Freedom get the ball back.
+  Harmon (analyst): Huge stop by the Freedom. Fourth down is a coin flip, and they won it at the Freedom forty-five.
 
 Q3  0:32
-  Quinn (note): That's six accepted penalties against the Founders today.
+  Quinn (note): Six penalties on the Founders. They're hurting themselves.
   Quinn (set-up): The Freedom lead it thirty-three to nothing, with the ball at the Founders forty-seven. First and ten.
-  Quinn (live): Holell kicks it outside. Picks up two.
-  Quinn (result): And he's down at the forty-five.
-  Quinn (tally): Holell has one hundred and twenty-eight yards on twelve carries today.
+  Quinn (live): Holell cuts it to the edge for two yards.
+  Quinn (result): He's stopped at the forty-five.
+  Quinn (tally): Holell is up to one hundred and twenty-eight yards on the ground today, on twelve carries.
 
 Q3  0:00
-  Quinn (segment): The Freedom carry a thirty-three to nothing lead into the fourth.
-  Harmon (follow): The ground game belongs to Holell: over a hundred yards on twelve carries.
-  Quinn (set-up): Second and eight now, and the Freedom need a good gain.
-  Quinn (live): Eastcombe in the backfield, drops Hutchins. A loss of one.
-  Quinn (result): That makes it third and nine. Uphill from here.
-  Harmon (analyst): Watch the Founders up front. A lineman beat his man off the snap and met Hutchins in the backfield.
-  Harmon (analyst): I think the Founders have won the line of scrimmage on that one. The Freedom have to find another way.
+  Quinn (segment): Three quarters are gone, and the Freedom are up thirty-three to nothing.
+  Harmon (follow): The ground game belongs to Darrick Holell: over a hundred yards on twelve carries.
+  Quinn (segment): On third down, the Founders are three of twelve, the Freedom three of nine.
+  Quinn (set-up): Second and eight now for the Freedom.
+  Quinn (live): Eastcombe wraps up Hutchins right away. A loss of one.
+  Quinn (result): Now it's third and nine, and the Founders have the edge.
+  Harmon (analyst): The Founders front won its one-on-ones, and Hutchins got hit before he could choose a hole.
+  Harmon (analyst): For me, that's a passing down now, and the Founders can pin their ears back.
 
 Q4 14:20
   Quinn (set-up): Third and nine. A conversion puts them within range of a kick. Come up short and they are probably punting.
+  Quinn (personnel): Now the Freedom go with four receivers. They're thinking pass.
   Quinn (live): Goldsley has to get rid of it quick... incomplete, Chandler the target.
   Quinn (result): That leaves fourth and nine, and the special teams may be on their way out.
-  Harmon (analyst): I'd call that a win for the Founders. They get the ball back, and the Freedom have to kick it away.
+  Harmon (analyst): No conversion for Goldsley, and that's a well-played series by the Founders start to finish.
 
 Q4 14:17
   Quinn (kick): Huxwick drops it inside the twenty. The Founders will start at their own thirteen.
 
 Q4 14:09
   Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own thirteen.
-  Quinn (live): Sandton catches it, reaches... for about nine, maybe ten yards. He's got the first.
-  Quinn (result): First down Founders, at the twenty-three.
+  Quinn (live): Caught by Sandton for about nine, maybe ten yards... just enough.
+  Quinn (result): He's down at the twenty-three, and that moves the chains.
   Harmon (analyst): Rutmore did everything right there. He's in position, he's on the hip, and Sandton still comes down with it. That's a big-time catch.
 
 Q4 13:27
-  Quinn (set-up): The Founders are chasing, thirty-three to nothing. Here's first and ten.
-  Quinn (live): Ashward makes the catch... Hammore misses him... a gain of five!
-  Quinn (result): He's brought down at the twenty-eight.
-  Quinn (tally): Ashward is having himself a day. That's twenty yards so far.
+  Quinn (set-up): It's thirty-three to nothing, the Freedom in front, and the Founders have it. First and ten.
+  Quinn (live): Caught, and Hammore can't bring him down! Ashward for five yards.
+  Quinn (result): He's stopped at the twenty-eight.
+  Quinn (tally): That's the sixth catch today for Ashward, and he's up to twenty yards.
 
 Q4 12:46
-  Quinn (set-up): Second and five now, and Sherford takes a look at the Freedom front.
-  Quinn (live): Sherford to Ashward... for about five, maybe six yards... and that's enough. First down.
-  Quinn (result): That moves the chains, out to the thirty-four.
-  Quinn (tally): That's the seventh catch today for Ashward, and he's up to twenty-six yards.
+  Quinn (set-up): The Founders break the huddle. Second and five.
+  Quinn (live): Ashward fights for it... for about five, maybe six yards. First down.
+  Quinn (result): First down Founders, at the thirty-four.
+  Harmon (analyst): Cranberg had a hand in there, and Ashward held on through it.
 
 Q4 12:01
-  Quinn (set-up): The Founders are chasing, thirty-three to nothing. Here's first and ten.
-  Quinn (live): Screen set... Ashward takes it for no gain.
-  Quinn (result): He's stopped at the thirty-four.
-  Harmon (analyst): Oakwick saw the screen coming and was waiting for Ashward. That play never had a chance.
+  Quinn (set-up): It's thirty-three to nothing, the Freedom in front, and the Founders have it. First and ten.
+  Quinn (live): Screen pass to Ashward... no gain.
+  Quinn (result): They'll spot it at the thirty-four.
+  Harmon (analyst): The screen is only good if the defense doesn't see it. Oakwick did.
 
 Q4 11:20
-  Quinn (set-up): Sherford is back at it, second and ten. The Founders want a chunk here.
-  Quinn (live): Sherford has nowhere to go... Elmwick drops him. Down for a loss of one.
-  Quinn (flag): Flag downfield, and it looks like it's on Ramsley.
-  Referee (referee): We have a foul. Defensive holding, number forty-seven. Five-yard penalty. Automatic first down.
-  Harmon (analyst): Watch Ramsley. Hands on the receiver after the break; that's an easy call.
+  Quinn (set-up): Here's second and ten.
+  Quinn (live): Sacked! Elmwick brings him down.
+  Quinn (flag): A flag comes in from the back judge. I think that's Ramsley.
+  Referee (referee): Foul on the play. Defensive holding, number forty-seven. Five-yard penalty. Automatic first down.
+  Harmon (analyst): Ramsley got beat off the line and grabbed. You can't do that past five yards.
   Quinn (result): That flag gives the Founders a first down, at their own thirty-nine.
 
 Q4 10:39
-  Quinn (set-up): Sherford brings them to the line. First and ten, ball at the Founders thirty-nine.
-  Quinn (live): Ashward catches it behind the line... and he's dropped. A loss of five.
-  Quinn (result): Ashward is up to twenty-one yards on the day.
+  Quinn (set-up): It's first and ten for the Founders, with the ball at their own thirty-nine.
+  Quinn (live): Caught by Ashward, buried right away. A loss of five.
+  Quinn (result): That's the ninth catch of the day for Ashward.
+  Harmon (analyst): Not who he was looking for, but Ashward was there to make the play.
 
 Q4  9:59
-  Quinn (set-up): Second and fifteen for the Founders, and they'd like to make third down manageable.
-  Quinn (live): Sherford's pass is picked off! Hammore jumps it!
-  Quinn (result): The ball goes the other way. The Freedom have it.
-  Harmon (analyst): There's the turnover. In a game like this one, I think the Freedom just got the biggest play of the day.
+  Quinn (set-up): Second and fifteen, and the Founders have dug themselves a little hole.
+  Quinn (live): Sherford throws... picked! Hammore!
+  Quinn (result): And that's a turnover. The Freedom take over.
+  Harmon (analyst): Before the game I said a turnover could be the whole thing between these two defenses. The Freedom just got one.
 
 Q4  9:55
-  Quinn (story): A win here would put the Freedom at six and one.
+  Quinn (story): Hold on here and the Freedom move to six and one.
   Quinn (set-up): First and ten for the Freedom, with the ball at the Founders thirty-four.
-  Quinn (live): Holell bounces it outside... no gain.
-  Quinn (result): That gets them to the thirty-four.
-  Harmon (analyst): Holell ran sideways looking for room, and the Founders rallied to the sideline to meet him.
-  Harmon (analyst): Holell has one hundred and twenty-eight yards today. I'd keep feeding him: this is how you win in the fourth quarter.
+  Quinn (live): Holell looks inside, takes it outside. No gain.
+  Quinn (result): And he's down at the thirty-four.
 
 Q4  9:15
-  Quinn (set-up): It's second and ten. Anything here makes third down shorter.
-  Quinn (live): Hutchins around left end, and he's into the open! Picks up twelve.
-  Quinn (result): He's down at the twenty-two, and that moves the chains.
-  Harmon (analyst): At thirty-three to nothing, this one's decided. If I'm the Freedom, I'm getting Goldsley out of there before somebody lands on him.
+  Quinn (set-up): Goldsley back to work, second and ten.
+  Quinn (live): Big hole around left end, Hutchins through it. Picks up twelve.
+  Quinn (result): That moves the chains, out to the twenty-two.
+  Harmon (analyst): This is about getting out healthy now. I'd expect the Freedom to keep it on the ground and run the clock.
+  Harmon (analyst): And now they're knocking on the door. The Founders have to tighten up, because the field gets short.
 
 Q4  8:34
   Quinn (set-up): Goldsley brings them to the line. First and ten.
-  Quinn (personnel): The Freedom go big here, two tight ends in the game.
-  Quinn (live): Holell has nowhere to go, and Coleham brings him down. A loss of one.
-  Quinn (result): And he's down at the twenty-three.
+  Quinn (live): Holell... Coleham is waiting. A loss of one.
+  Quinn (result): That takes them to the twenty-three.
   Harmon (analyst): Nobody blocked Coleham. Watch the line at the snap: two men take the same defender, and Coleham comes through clean. That's a missed assignment.
 
 Q4  7:54
-  Quinn (set-up): It's second and eleven. Anything here makes third down shorter.
-  Quinn (live): Goldsley settles for the short one. Hutchins for a yard.
-  Quinn (result): Third and ten coming up. That's a passing down.
-  Harmon (analyst): Not who he was looking for, but Hutchins was there to make the play.
-  Harmon (analyst): Third down again, and the Freedom are three of ten today. For me, that's the number that's hurting them.
+  Quinn (set-up): Second and eleven now for the Freedom.
+  Quinn (live): Goldsley goes to his outlet, Hutchins for a yard.
+  Quinn (result): That leaves third and ten. Not where they wanted to be.
+  Quinn (tally): Let's check in on Goldsley: he's thirteen of twenty-one for one hundred and eighty-three yards so far.
 
 Q4  7:11
-  Quinn (set-up): Third and ten, and this is a passing down. Everybody in the building knows it.
-  Quinn (live): Goldsley to Highmont... past the sticks. A catch for seventeen yards.
-  Quinn (result): That moves the chains. That gets Goldsley up to two hundred yards for the day.
-  Harmon (analyst): Third down, and they called the hitch for Highmont. He gets just past the sticks before Ragland can close. Good call, good throw, and they keep the drive alive.
+  Quinn (set-up): Listen to this place. Third and ten, and the Freedom can barely hear themselves.
+  Quinn (personnel): A lighter look from the Freedom: four receivers out there.
+  Quinn (live): Highmont on the hitch, and he gets the first. A catch for seventeen yards.
+  Quinn (result): First down. Goldsley is fourteen of twenty-two for two hundred yards now.
+  Harmon (analyst): Know where the sticks are. Highmont ran the hitch to the right depth, Ragland couldn't get there in time, and that's a new set of downs.
 
 Q4  6:28
   Quinn (set-up): It's first and goal, with six and a half minutes left in the fourth.
-  Quinn (live): Holell grinds out two yards.
-  Quinn (result): That takes them to the three.
+  Quinn (live): Holell, piled up after two yards.
+  Quinn (result): That gets them to the three.
   Quinn (tally): That's five plays on this drive now, nearly thirty yards gained.
 
 Q4  5:48
-  Quinn (flag): Yellow flag before the snap. Halings of the Founders jumped it.
-  Referee (referee): Offside, number twenty-six, defense. Half the distance to the goal. Repeat second down.
+  Quinn (flag): Flag before the snap, on the defense. Looks like Halings jumped.
+  Referee (referee): Foul before the snap. Offside, number twenty-six, defense. Half the distance to the goal. Repeat second down.
 
 Q4  5:48
   Quinn (set-up): It's second and goal at the Founders two, with just under six minutes left.
-  Quinn (live): Hutchins from close range. Touchdown!
-  Quinn (result): The Freedom add to it, and now it's thirty-nine to nothing.
-  Harmon (angle): That turnover turned straight into a touchdown for the Freedom.
+  Quinn (live): Hutchins gets the ball across! Touchdown Freedom!
+  Quinn (result): The Freedom widen the gap, thirty-nine to nothing, and this one is getting away.
+  Harmon (analyst): Short distance, and the Freedom muscled it in against a stacked the Founders front.
 
 Q4  5:48
-  Quinn (kick): And Morley adds the extra point.
+  Quinn (kick): The point after by Morley is good.
 
 Q4  5:46
-  Quinn (kick): Stanwick with just over fifteen yards on the runback, and the Founders start at their own nineteen.
+  Quinn (kick): Stanwick brings it out... and he's down at the Founders nineteen.
 
 Q4  5:46
-  Referee (referee): Foul before the snap. False start, number seventy-nine, offense. Five-yard penalty. Repeat first down.
+  Quinn (flag): Hold on, a flag before the snap. It's number seventy-nine for the Founders, Newer.
+  Referee (referee): False start, number seventy-nine, offense. Five-yard penalty. Repeat first down.
 
 Q4  5:46
-  Harmon (note): Ten points off turnovers for the Freedom. You can't give a team extra chances like that.
+  Harmon (note): The Freedom have turned turnovers into ten points today. That's the difference so far.
   Quinn (set-up): The Freedom lead it forty to nothing, and the Founders have the ball at their own fourteen.
-  Harmon (analyst): Linebackers walked up in the A gaps. The Freedom are showing pressure, and Sherford has to sort out who's really coming.
-  Quinn (live): It's picked! Thacker comes away with Sherford's throw!
-  Quinn (result): And that's a turnover. The Freedom take over.
-  Harmon (analyst): The Founders keep handing it over. We talked about the turnovers earlier, and they've done it again.
-  Quinn (interview): The rookie, Thacker. He told us this week the speed of the Football League of America is the biggest change from college.
+  Harmon (analyst): Watch the middle. The Freedom have two guys standing over the center; Sherford needs his protection set right.
+  Quinn (live): Sherford for Sandton... picked off by Thacker!
+  Quinn (result): Just like that, the Freedom have the football.
+  Harmon (analyst): And there it is again. The giveaways have been the story for the Founders today, and here's another one.
+  Harmon (angle): Keep an eye on Rafael Thacker. A rookie out of Redwood Coast University, and he's making plays.
 
 Q4  5:42
-  Harmon (note): The Freedom are three for three in the red zone, touchdowns every time.
-  Quinn (set-up): Goldsley and the offense back out there, first and ten from the Founders fourteen.
-  Quinn (live): Coleham wraps up Holell right away. A loss of two.
-  Quinn (result): They'll spot it at the sixteen.
-  Harmon (analyst): Penetration. A lineman shot the gap and blew it up before Holell could get going.
-  Harmon (analyst): That's sixteen carries for Holell now. I think the Founders are starting to feel him.
+  Harmon (note): The Freedom have been perfect in the red zone. Three trips, three touchdowns.
+  Quinn (set-up): The Freedom start this set of downs at the Founders fourteen. First and ten.
+  Quinn (live): Holell has nowhere to go, and Coleham brings him down. A loss of two.
+  Quinn (result): He's brought down at the sixteen.
+  Quinn (tally): It's forty to nothing, Freedom, as this drive goes on.
 
 Q4  5:02
-  Quinn (set-up): Second and twelve, and the Freedom are in scoring range. They'd like seven, not three.
-  Quinn (live): Goldsley checks it down to Holell. A catch for seven yards.
-  Quinn (result): He's stopped at the nine.
-  Quinn (tally): There's Holell again. That's his fourth catch, eighteen yards in all.
+  Quinn (set-up): The Freedom are inside the twenty now. Second and twelve.
+  Quinn (live): Nothing deep. Goldsley dumps it to Holell for seven yards.
+  Quinn (result): And he's down at the nine.
+  Quinn (tally): Holell is having himself a day. That's eighteen yards so far.
 
 Q4  4:18
-  Quinn (set-up): It's third and five, and Goldsley walks up to the line.
-  Quinn (live): Hutchins with the catch... stripped! The Founders recover!
-  Quinn (result): Just like that, the Founders have the football.
-  Harmon (analyst): The Founders sat deep, let Hutchins have the catch, and tackled him before the marker.
+  Quinn (set-up): Third and five. Goldsley looks over the defense.
+  Quinn (live): Hutchins has it... ball's out! Founders ball!
+  Quinn (result): The Founders have the ball now, and that's a big swing.
 
 Q4  4:16
-  Quinn (set-up): The Founders have a fresh set of downs, first and ten at their own eleven.
+  Quinn (set-up): Sherford and the offense back out there, first and ten from the Founders eleven.
   Quinn (live): Sherford throws toward the right sideline... incomplete.
-  Quinn (tally): The Freedom still lead it, forty to nothing.
-  Quinn (injury): There's a man down behind the play: Stonemore. Looks like the ankle.
+  Quinn (injury): Jemal Stonemore is down away from the ball. He got caught up in the traffic, and he's holding his ankle.
 
 Q4  4:12
-  Quinn (set-up): No huddle for the Founders. Second and ten from the Founders eleven, just over four minutes left.
-  Quinn (live): Sherford takes off, gets five yards and gets down.
-  Quinn (result): They'll spot it at the sixteen.
+  Quinn (set-up): Just over four minutes left, and the Founders are hurrying. Second and ten at the Founders eleven.
+  Quinn (live): Sherford scrambles, gets down safely. Picks up five.
+  Quinn (result): He's brought down at the sixteen.
 
 Q4  3:53
-  Quinn (set-up): Just under four minutes left, and the Founders are hurrying. Third and five.
-  Quinn (live): Sandton makes the catch on the right, and Bramfield is right there to rock him. Picks up four.
-  Quinn (result): That gets them to the twenty.
+  Quinn (set-up): The clock is running, just under four minutes left. Third and five, and Sherford gets them set.
+  Quinn (live): Sherford throws on the right... caught by Sandton, and Bramfield lays a big hit on him. That's four yards.
+  Quinn (result): They'll spot it at the twenty.
 
 Q4  3:36
   Quinn (set-up): Three and a half minutes left in this one. Fourth and one.
@@ -861,87 +852,89 @@ Q4  3:20
   Quinn (live): Sherford hurried... the pass is off. Incomplete.
 
 Q4  3:18
-  Quinn (set-up): It's second and ten at the Founders twenty-one. Anything here makes third down shorter.
-  Quinn (live): Short one to Sandton... and he takes off! Picks up twenty-five!
-  Quinn (result): First down. That's fifty-three yards for Sandton today, and he's having himself a game.
+  Quinn (set-up): Second and ten for the Founders, from their own twenty-one.
+  Quinn (live): Sandton turns upfield after the out... into the clear! Picks up twenty-five!
+  Quinn (result): That moves the chains. Sandton is up to fifty-three yards today.
 
 Q4  2:57
   Quinn (set-up): It's first and ten, with just under three minutes left in the fourth.
-  Quinn (live): Off the hands of Greyell. Should have been a catch.
+  Quinn (live): Off his hands! Greyell can't hold on.
+  Quinn (tally): The Founders have put together six plays here, and about thirty-five yards of field.
 
 Q4  2:55
   Quinn (set-up): There's just under three minutes left in the fourth. Second and ten, at the Founders forty-six.
-  Quinn (live): Harings for about nine, maybe ten yards. Close, but not enough.
-  Quinn (result): So it's third and one, and they're close.
+  Quinn (live): Harings lunges... for about nine, maybe ten yards. Short.
+  Quinn (result): That leaves third and one. Just a short one.
 
 Q4  2:51
   Quinn (set-up): The clock is running, just under three minutes left. Third and one, and Sherford gets them set.
-  Quinn (live): Ashward into the pile... for no more than a yard... short of the marker.
-  Referee (referee): Holding, number seventy, offense. The penalty is declined. Fourth down.
-  Quinn (result): Fourth and one. Close enough that the Founders have to think about going for it.
+  Quinn (live): Ashward gets no more than a yard, and they hold him up short.
+  Referee (referee): We have a foul. Holding, number seventy, offense. The penalty is declined. Fourth down.
+  Quinn (result): So it's fourth and one. Kick it, or go for it?
 
 Q4  2:35
   Quinn (set-up): Two and a half minutes left in this one. Fourth and one.
-  Harmon (analyst): This is the right call for me. Fourth and one, around midfield: the punt doesn't buy the Freedom much.
+  Harmon (analyst): I'm going for it there too. Fourth and one near midfield beats a punt that only flips the field forty yards.
   Quinn (live): Sneak, Sherford for no more than a yard. Enough.
-  Quinn (result): First down Founders, at the forty-four.
+  Quinn (result): That moves the chains, out to the forty-four.
 
 Q4  2:19
-  Quinn (injury): Good news for the Freedom: Stonemore is back in. He's playing through that ankle.
+  Quinn (injury): Good news for the Freedom: Jemal Stonemore is back in. He's playing through that ankle.
   Quinn (set-up): Just over two minutes left, and the Founders are hurrying. First and ten.
   Quinn (live): Sherford is down. Elmwick with the sack.
-  Quinn (result): And he's down at the forty-five.
+  Quinn (result): That takes them to the forty-five.
 
 Q4  2:01
-  Quinn (set-up): Second and eleven now, and the Founders need a good gain.
-  Quinn (live): Sherford for Sandton... Stonemore knocks it away!
-  Quinn (result): Now it's third and eleven, and the Freedom have the edge.
+  Quinn (set-up): Second and eleven. They'll want to get some of that back.
+  Quinn (live): Sherford for Sandton... broken up! Stonemore gets a hand on it.
+  Quinn (result): So it's third and eleven, and the defense likes that.
 
 Q4  2:00
   Quinn (segment): That's the two-minute warning, the Freedom up forty to nothing.
-  Quinn (set-up): A minute and fifty-eight seconds left, and the Founders are hurrying. Third and eleven at the Freedom forty-five.
+  Quinn (set-up): No huddle for the Founders. Third and eleven from the Freedom forty-five, a minute and fifty-eight seconds left.
   Quinn (live): Third down sack! Beck! Down for a loss of eight.
   Quinn (result): Fourth and nineteen. Let's see who comes out for the Founders.
 
 Q4  1:41
-  Quinn (set-up): It's fourth and nineteen, with a minute and forty-one seconds left in the fourth.
+  Quinn (set-up): A minute and forty-one seconds left in this one. Fourth and nineteen.
   Harmon (analyst): This is the game right here. Fourth and nineteen, and if Sherford doesn't convert, the Freedom can start running the clock.
   Quinn (live): Shot deep to the right... caught by Sandton for a big gain!
-  Quinn (result): First down. Sherford is twenty-four of forty-one for two hundred and twenty yards now.
+  Quinn (result): That moves the chains. That gets Sherford up to two hundred and twenty yards for the day.
 
 Q4  1:22
   Quinn (story): Calvin Sandton already has his most receiving yards in a game this season.
-  Quinn (set-up): The Founders are inside the twenty now. First and ten.
-  Quinn (live): Ashward has nowhere to go. A loss of five.
-  Quinn (result): That takes them to the twenty-four.
+  Quinn (set-up): First and ten, and the Founders are in scoring range. They'd like seven, not three.
+  Quinn (live): Ashward on the swing route, and the defense is waiting. A loss of five.
+  Quinn (result): He's stopped at the twenty-four.
 
 Q4  1:06
-  Quinn (set-up): No huddle for the Founders. Second and fifteen, a minute and six seconds left.
-  Quinn (live): Sherford dumps it off, Ashward for seven yards.
-  Quinn (result): Ashward has been busy. That's his eleventh catch today.
+  Quinn (set-up): Here's second and fifteen.
+  Quinn (live): Check down, Ashward. A gain of seven.
+  Quinn (result): Ashward is up to twenty-three yards on the day.
 
 Q4  0:47
-  Quinn (set-up): Forty-seven seconds left in this one. Third and eight.
-  Quinn (live): Third down, Sloan on the swing route... first down! A catch for eleven yards.
-  Quinn (result): Now they're set up close: first and goal.
+  Quinn (set-up): No huddle for the Founders. Third and eight, forty-seven seconds left.
+  Quinn (live): Sloan runs the swing route and moves the chains. A catch for eleven yards.
+  Quinn (result): First and goal coming up, and the Founders are right on the doorstep.
 
 Q4  0:27
-  Quinn (set-up): Twenty-seven seconds left, and the Founders are hurrying. First and goal.
-  Quinn (live): Handoff to Ashward, around left end. Good for one yard.
-  Quinn (result): He's brought down at the five.
+  Quinn (set-up): It's first and goal, with twenty-seven seconds left in the fourth.
+  Quinn (live): Ashward around left end for a yard.
+  Quinn (result): That gets them to the five.
 
 Q4  0:11
   Quinn (flag): Flag before the snap... and it's Benwood again.
   Referee (referee): False start, number fifty-eight, offense. Five-yard penalty. Repeat second down.
+  Harmon (analyst): Benwood again. When one man keeps doing it, the coaches have to think about taking him out for a series.
 
 Q4  0:11
   Quinn (set-up): The Founders have it at the Freedom ten, second and goal, and we're getting late in this one.
-  Quinn (live): Intended for Sandton... Allen ends up with it. A catch for four yards.
-  Quinn (result): That's seven different receivers Sherford has found today. Everybody's eating.
+  Quinn (live): Thrown for Sandton, and it's Allen who catches it. A catch for four yards.
+  Quinn (result): Sherford has now completed passes to seven different receivers today. He's spreading it around.
 
 Q4  0:00
-  Quinn (segment): Final, Freedom forty to nothing. That one was over early.
-  Harmon (follow): Holell kept the chains moving. Over a hundred yards on sixteen carries.
+  Quinn (segment): The Freedom roll, forty to nothing. Never really in doubt.
+  Harmon (follow): Calvin Sandton was the top target all day. Six catches and just over eighty-five yards.
   Quinn (story): The Freedom improve to six and one.
 
 Final: Founders 0, Freedom 40

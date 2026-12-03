@@ -40,7 +40,7 @@
      "{star} again. {star_line} so far.",
      "Keep an eye on {star}. {star_line} already, and the game isn't over.",
      "It's been {star}'s day. {star_line}."]},
-  {"id": "ang.huge_day", "event": "Angle", "speaker": "analyst", "when": {"angle_big_day": {"min": 7}}, "priority": 2, "topic": "angle:big_day", "lines": ["Two hundred yards rushing. {star} is at {star_line}, and I think you see a day like this maybe once or twice a season in this whole league.", "Stop and appreciate what {star} is doing: {star_line}. For me, that's one of the best games by a back you'll see all year.", "{star_line} for {star}. That's rare air for a running back, and there's still football left."]},
+  {"id": "ang.huge_day", "event": "Angle", "speaker": "analyst", "when": {"angle_big_day": {"min": 7}}, "priority": 2, "topic": "angle:big_day", "lines": ["Two hundred yards rushing. {star} is at {star_line}, and you see a day like this maybe once or twice a season in this whole league.", "Stop and appreciate what {star} is doing: {star_line}. For me, that's one of the best games by a back you'll see all year.", "{star_line} for {star}. That's rare air for a running back, and there's still football left."]},
   {"id": "ang.qb_hot", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}, "completed": 1, "gain": {"min": 1}}, "topic": "angle:qb_hot", "cooldown": 12, "lines": ["That's {hot_streak} straight completions for {qb}. He's in a rhythm.", "{qb} has completed {hot_streak} in a row. He's seeing it well.", "{hot_streak} in a row now. The defense hasn't found an answer.", "{qb} is dialed in. {hot_streak} completions in a row.", "That's {hot_streak} straight for {qb}. Everything is on target.", "{hot_streak} completions in a row. The {off} are moving it at will through the air."]},
   {"id": "ang.qb_cold", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_cold": {"min": 1}}, "topic": "angle:qb_cold", "cooldown": 12,
    "lines": [
@@ -55,7 +55,7 @@
      "That's {sacks_count} sacks now. The {off} are having real trouble protecting.",
      "{sacks_count} sacks. The {def} front is winning this game up front.",
      "Sack number {sacks_count}. I'd want to see the {off} keep a back in to help that protection.",
-     "{sacks_count} sacks against the {off} now. I think the plan has to change: quicker throws, or more help for the tackles.",
+     "{sacks_count} sacks against the {off} now. The plan has to change: quicker throws, or more help for the tackles.",
      "The {def} front has {sacks_count} sacks. That's the story up front.",
      "{sacks_count} times {qb} has gone down. That pass rush is relentless."]},
   {"id": "ang.drive", "event": "Angle", "speaker": "pbp", "when": {"angle_drive": {"min": 1}}, "topic": "angle:drive",

@@ -573,6 +573,17 @@ std::string Booth::person(int team, int p, bool full)
     return name.empty() ? position_name(p) : name;
 }
 
+// Half and half, the same for a seed, a snap and a man (not drawn from the line roll, so it moves no other line).
+bool Booth::coin(int who) const
+{
+    std::uint64_t h = info_.seed * 0x9E3779B97F4A7C15ull + static_cast<std::uint64_t>(index_) * 0xBF58476D1CE4E5B9ull +
+                      static_cast<std::uint64_t>(who + 1) * 0x94D049BB133111EBull + lines_.size();
+    h ^= h >> 31;
+    h *= 0xD6E8FEB86659FD39ull;
+    h ^= h >> 29;
+    return (h & 1) != 0;
+}
+
 const Booth::Background& Booth::background(int team, int p)
 {
     const auto key = std::make_pair(team, p);
@@ -599,9 +610,21 @@ std::string Booth::token(const std::string& name)
     const auto pit = tok_person_.find(name);
     if (pit != tok_person_.end()) {
         const auto key = pit->second;
-        // Rob 2026-12-01: in the game action only the surname; the full name once, when a story or segment introduces him.
-        const bool first = full_names_ && mentioned_.insert(key).second;
-        return person(key.first, key.second, first);
+        // Rob 2026-12-03: a man in the game action is his surname. Off the field (an introduction, a story, an injury, an
+        // interview) about half the time his full name: always the first time the game hears of him, and never twice
+        // in one line ("Vernon Curtis ... Curtis").
+        if (!full_names_) return person(key.first, key.second, false);
+        const bool intro = mentioned_.insert(key).second;
+        const bool in_line = !line_named_.insert(key).second;
+        return person(key.first, key.second, !in_line && (intro || coin(key.first * 64 + key.second)));
+    }
+    // A coach or a missing man by name: the same half and half (the lines that hold them are all off the field).
+    if (name == "coach" || name == "out_name") {
+        const auto it = tok_.find(name), last = tok_.find(name == "coach" ? "coach_last" : "out_last");
+        if (it == tok_.end()) return "";
+        if (last != tok_.end() && !last->second.empty() && !coin(1000 + static_cast<int>(it->second.size())))
+            return last->second;
+        return it->second;
     }
     const auto it = tok_.find(name);
     if (it == tok_.end()) return name == "league" ? info_.league : "";
@@ -623,8 +646,9 @@ std::string Booth::token(const std::string& name)
 void Booth::say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow)
 {
     mem_.add_to(facts, index_);
-    full_names_ = slot == "story" || slot == "segment" || slot == "note" || slot == "angle" || event == "SegmentFollow" ||
-                  event == "StoryFollow"; // introductions
+    full_names_ = slot == "story" || slot == "segment" || slot == "note" || slot == "angle" || slot == "injury" || slot == "interview" ||
+                  event == "SegmentFollow" || event == "StoryFollow" || event == "InjuryUpdateFollow"; // off the field
+    line_named_.clear();
     const Pick p = choose(rules_, event, facts, mem_, rng_, index_, [&](const std::string& t) { return token(t); });
     if (!p) return;
     Line l;

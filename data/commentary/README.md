@@ -62,8 +62,16 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   meetings), and a line that could be said in any game ("should be a great one", "we're about ready to go") is not
   written. With no fact to give, say nothing: silence beats filler. A test keeps the analyst's first word unsaid when
   nothing is known.
-- **The analyst's take is an opinion or a game plan, never stated as fact** (Rob 2026-12-01): "If I'm the {dog}, I try
-  to make it ugly early", "I think one stop could decide it", "My game plan for the {dog} would be...".
+- **The analyst says his football opinion straight** (Rob 2026-12-03): "The Skyline have to respect the run now", not
+  "I think the Skyline have to respect the run now". "I think" is for a prediction ("I think one stop could decide
+  it") or a guess at what isn't confirmed yet (who the flag is on, a spot, what the quarterback saw). A game plan
+  still sounds like one: "If I'm the {dog}, I try to make it ugly early".
+- **A set-up doesn't explain the down** (Rob 2026-12-03): "Third and four, so Halsley needs a throw past the sticks"
+  says what everyone knows. Say the down plainly ("Third and four at the forty"), or give it something human: the
+  crowd, the drive, the score, the day he's having.
+- **Names** (Rob 2026-12-03): a man in the game action is his surname. Off the field (an introduction, a story, an
+  injury, an interview, a coach) it's about half and half: the full name the first time the game hears of him, then
+  either; never both in one line.
 - **A team's own half is "their own"**: every line goes through `own_side`, so "Statesmen at the Statesmen
   twenty-four" is said "Statesmen at their own twenty-four" (when the team is named earlier in the sentence).
 - **The crew say who they are at the open**: `{pbp_bio}` ("calling the play-by-play"), `{analyst_bio}` ("who played
@@ -77,7 +85,7 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   flag took away gets `FlagResult` (the down it leaves) instead of a result, and no other analyst take. The sim
   doesn't record which player, so no name or number.
 - **Check every change against the broadcast phrasebook**: `py tools/commentary/lint_lines.py` (P1-P22 in
-  `docs/research/broadcast-transcripts.md`). Every count stays at zero: `take`, `nobody`, `record`, `bare`,
+  `docs/research/broadcast-transcripts.md`). Every count stays at zero: `ithink`, `nobody`, `record`, `bare`,
   `filler`, `flag`, `nameless`, `clock` (`{clock}` already ends in "left": never "{clock} left", "{clock} to go" or
   "at {clock}"). `--game FILE` checks a called game.
 - **A long line (14+ words) is said once a game**: when a rule's long variants are used up it steps aside for the next
@@ -132,7 +140,8 @@ Tokens: `{off} {def} {off_city} {def_city} {qb} {carrier} {catcher} {target} {ta
 {foul_words} {flagged} {star} {star_line} {hot_streak} {cold_streak} {drive_plays} {drive_yards} {drive_time}
 {sacks_count} {angle_team} {angle_other} {run_side} {run_gap} {run_scheme} {foul_yards} {margin_words} {score_before}
 {leader_before} {trailer_before} {drive_count} {drive_gained} {drive_clock}`. People are named by surname in the game action
-(Rob 2026-12-01); the full name only the first time a story, segment, note or angle introduces him. At the open
+(Rob 2026-12-01); off the field (story, segment, note, angle, injury, interview) the full name the first time, then
+about half the time (Rob 2026-12-03); `{coach}` and `{out_name}` go half and half with their surnames too. At the open
 (`GameOpen`) `{pbp}` / `{analyst}` are the crew's full names ("Quinn Marlow", "Dale Harmon"); after it, the short ones.
 `{gain_size}`: a gain by size, no number ("a short gain", "a decent gain", "a nice gain", "a big gain", "a huge gain",
 "no gain", "a loss"); `{throw_where}` (completions): the throw's depth and side ("deep down the left sideline",

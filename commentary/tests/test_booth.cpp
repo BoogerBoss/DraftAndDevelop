@@ -61,10 +61,10 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             ++lines;
             CHECK(!l.text.empty());
             CHECK(l.text.find('{') == std::string::npos);
-            // Rob 2026-12-01: surnames only in the game action (the full name only when a story or segment introduces
-            // him), and a gain is said with its unit, never a bare "Nearly thirty."
-            if (l.slot != "story" && l.slot != "segment" && l.slot != "note" && l.slot != "angle" && l.rule.rfind("seg.", 0) != 0 &&
-                l.rule.rfind("story.", 0) != 0)
+            // Rob 2026-12-01: surnames only in the game action (full names off the field: stories, segments, injuries,
+            // interviews; 2026-12-03), and a gain is said with its unit, never a bare "Nearly thirty."
+            if (l.slot != "story" && l.slot != "segment" && l.slot != "note" && l.slot != "angle" && l.slot != "injury" &&
+                l.slot != "interview" && l.rule.rfind("seg.", 0) != 0 && l.rule.rfind("story.", 0) != 0 && l.rule.rfind("injuf.", 0) != 0)
                 CHECK_MESSAGE(l.text.find(" Player") == std::string::npos, l.text);
             // the crew by full name, and who they are (Rob 2026-12-01)
             if (l.rule == "seg.open") {
@@ -960,4 +960,29 @@ TEST_CASE("the week's interviews (P20): a player on his first touch, once a seas
     int player2 = 0;
     for (const Line& l : b2.booth->lines()) player2 += l.rule.rfind("iv.", 0) == 0;
     CHECK(int(said.size()) == player + player2); // every interview a new man (none told twice)
+}
+
+// Rob 2026-12-03: "if it is part of the game, a player on the field, it's just the last name. If it's an introduction,
+// an off field mention like an injury, and coaches it's about 50/50."
+TEST_CASE("names: the surname in the game action; off the field the full name about half the time")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    const std::regex full("(Home|Away) Player[0-9]+"), last("(^|[^A-Za-z0-9])[HA][0-9]+([^A-Za-z0-9]|$)");
+    int off_full = 0, off_last = 0;
+    for (std::uint64_t seed = 91; seed <= 102; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        for (const Line& l : b.booth->lines()) {
+            const bool on_field = l.slot == "live" || l.slot == "result" || l.slot == "set-up" || l.slot == "analyst" ||
+                                  l.slot == "tally" || l.slot == "flag";
+            if (on_field) CHECK_MESSAGE(!std::regex_search(l.text, full), l.slot << ": " << l.text);
+            if (l.slot == "injury") {
+                off_full += std::regex_search(l.text, full);
+                off_last += !std::regex_search(l.text, full) && std::regex_search(l.text, last);
+            }
+        }
+    }
+    MESSAGE("injury lines: full name " << off_full << ", surname only " << off_last);
+    CHECK(off_full > 0);
+    CHECK(off_last > 0);
 }
