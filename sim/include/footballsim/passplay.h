@@ -1,5 +1,6 @@
 #pragma once
 
+#include "footballsim/card.h"
 #include <array>
 #include <memory>
 #include <string>
@@ -149,6 +150,7 @@ struct SkillRatings {
     int toughness = 75;
     int leadership = 10;
     Scalar injury_risk = 1;
+    RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -237,6 +239,7 @@ struct QbRatings {
     int toughness = 75, leadership = 10; // #93 / #90 (as SkillRatings)
     Scalar injury_risk = 1;
     Scalar weight = 102;
+    RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
 BodyParams skill_params(const SkillRatings& r);

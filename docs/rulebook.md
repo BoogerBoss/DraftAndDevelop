@@ -3815,6 +3815,26 @@ not on its own.
 | 78 | Long snap | Operation time, the odd bad snap | Read in 24: the snap's time, the block odds, bad snaps (#89 T3-30) |
 | 79 | Returns | Fielding cleanly, the fair-catch decision | Read in 24 (the muff) and 32 (judging the fair catch) (#89 T3-31; it was averaged into the returner's vision and elusiveness, which are now his own) |
 
+**The full card** (#92, Rob 2026-12-02: "all players should have all ratings"). Every player in the sim carries all
+79 on-field ratings (`RatingCard`, `sim/include/footballsim/card.h`, generated from `data/players/ratings.json` by
+`tools/tune/gen_card.py`); management sends all of them for every player (`full_card`, the movement ratings against his
+position as everywhere). His kind's own fields (above) stay what his usual jobs read; the card is read when he does
+another position's job, and falls back to what the sim played before when a rating isn't sent:
+
+| Who, doing what | Reads from his card | Before (and unsent) |
+|---|---|---|
+| A linebacker or defensive back blitzing, engaged by a blocker | power rush, technique rush (his moves and hands), speed rush, get-off, strength - 15 | power = hit power - 10, moves 60, hands 55, strength (hit power + tackling) / 2 - 15 |
+| A linebacker or safety taking on a lead or seal block | strength - 15, anchor - 15 | strength (hit power + block shedding) / 2 - 15, no anchor of his own |
+| The back picking up a blitzer | (strength + pass block power) / 2 + 5, pass block technique + 5, pass block footwork + 5, the punch | strength (break tackle + blocking in space) / 2 + 5, technique blocking in space + 5 |
+| The QB carrying it (a keep, a sneak, a scramble) | break tackle, ball security, trucking (leg drive), stiff arm, balance, vision, the five jukes | elusiveness 40-60, break tackle 50-55, ball security 65-75, trucking 70, balance 80 |
+| The QB running | speed: top speed 7.8 + 4 x (speed - 0.70) m/s (8.6 at 90, 7.2 at 55); the scramble chance's speed term 0.25 + (speed - 0.70) | every QB 7.8 m/s (speed 70) |
+| A dropped lineman in the throwing lane | the tip x(0.5 + zone coverage); a hand on the ball: his interceptions and pass breakups | tip 0.25; picks and breakups 30 |
+
+The card tires, has off days and lapses, plays hurt, rides momentum and steps down for a backup as his fields do (by
+area: physical, technical, mental). Measured (test, each rating 40 / 99 or as shown): QB speed 50 / 95 scrambles 10.6 /
+14.0% of dropbacks; the back's pass blocking, pressure against Cover 0 and fire zones 18.0 / 17.6%; blitzers' rush 17.3 /
+18.6%; the QB's ball carrying 5.9 / 6.0 yards a scramble; defenders' strength and anchor 4.74 / 4.73 yards a carry.
+
 **Tendencies** (section 32) are what a player chooses, not how well. Since #89 step 0, management sends every one the
 sim plays: aggression, shoots gaps, reach for it, willingness, throws deep, scramble, throw away, ball hawk, hit or
 wrap, seeks contact, bounce, patience, fair catch, over the middle and goes for sack (its high end reads "Hunts

@@ -208,13 +208,36 @@ BodyParams skill_params(const SkillRatings& r)
     return p;
 }
 
+// The QB as a ball carrier (a keep, a sneak, a scramble): the stand-ins below, or his own ball-carrying ratings from the
+// full card when they're sent (#92, Rob 2026-12-02).
+static void qb_carries(SkillRatings& q, const RatingCard& c)
+{
+    q.break_tackle = c.get(Rating::BreakTackle, q.break_tackle);
+    q.ball_security = c.get(Rating::BallSecurity, q.ball_security);
+    q.trucking = c.get(Rating::Trucking, q.trucking);
+    q.leg_drive = c.get(Rating::Trucking, q.leg_drive);
+    q.stiff_arm = c.get(Rating::StiffArm, q.stiff_arm);
+    q.balance = c.get(Rating::Balance, q.balance);
+    q.vision = c.get(Rating::Vision, q.vision);
+    q.spin = c.get(Rating::Spin, q.spin);
+    q.dead_leg = c.get(Rating::DeadLeg, q.dead_leg);
+    q.jump_cut = c.get(Rating::JumpCut, q.jump_cut);
+    q.hurdle = c.get(Rating::Hurdle, q.hurdle);
+    q.stop_go = c.get(Rating::StopAndGo, q.stop_go);
+    if (c.has(Rating::Spin) || c.has(Rating::JumpCut))
+        q.elusiveness = (c.get(Rating::Spin, q.elusiveness) + c.get(Rating::DeadLeg, q.elusiveness) + c.get(Rating::JumpCut, q.elusiveness) +
+                         c.get(Rating::Hurdle, q.elusiveness) + c.get(Rating::StopAndGo, q.elusiveness)) / 5;
+}
+
 BodyParams qb_params(const QbRatings& r)
 {
     BodyParams p;
     p.mass = r.weight;
     p.radius = Scalar(0.35);
-    p.sprint_speed = Scalar(7.8);
-    p.max_speed = Scalar(5.5);
+    // His speed (the full card, #92, Rob 2026-12-02): 7.8 m/s at 70 (as for every QB before), 4 m/s across the
+    // scale - a 90 scrambler 8.6, a 55 statue 7.2. Unsent: 7.8.
+    p.sprint_speed = Scalar(7.8) + 4 * (unit(r.card.get(Rating::Speed, 70)) - Scalar(0.70));
+    p.max_speed = p.sprint_speed - Scalar(2.3);
     p.max_drive_force = 650;
     p.traction = Scalar(1.1);
     p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33)
@@ -1142,6 +1165,7 @@ if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offens
         q.trucking = 70;
         q.balance = 80;
         q.reach_for_it = 90;
+        qb_carries(q, setup_.qb.card);
         start_carry(qb_, q);
     }
     if (is_run() && phase_ == PlayPhase::Dropback && !option_read_ && (rpo_rcv_ >= 0 || setup_.zone_read) &&
@@ -1424,6 +1448,7 @@ bool PassPlay::option_mesh()
             q.elusiveness = 60;
             q.break_tackle = 50;
             q.ball_security = 65;
+            qb_carries(q, setup_.qb.card);
             start_carry(qb_, q);
             // The end who crashed has committed to the back: no try at the QB for 0.6 s. The QB was riding
             // the mesh: he pulls it already moving, 4 m/s out the backside (T: from a standstill he made
@@ -1838,7 +1863,8 @@ report_.covered_by = k;
         const Vec2 a = throw_from_, b{ball_target_.x, ball_target_.y};
         const Vec2 d = w_.body(dl_[std::size_t(k)]).pos;
         const Scalar u = clamp(dot(d - a, b - a) / max(length_sq(b - a), Scalar(1e-6)), Scalar(0), Scalar(0.3));
-        if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25)) {
+        // (The full card, #92: x(0.5 + his zone coverage), 0.25 at 50 and unsent - as before.)
+        if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25) * (Scalar(0.5) + unit(setup_.rush[std::size_t(k)].card.get(Rating::ZoneCoverage, 50)))) {
             report_.broken_up = true;
             report_.tipped = true;
             report_.ball_play = 4;
@@ -2118,8 +2144,10 @@ if (dropping(k)) now = min(now, length(w_.body(dl_[std::size_t(k)]).pos - tr.pos
         const Body& b = w_.body(ch.id);
         if (b.side == Side::Defense) {
             const auto di = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), ch.id) - defenders_.begin());
-            const Scalar bs = di < 7 ? unit(setup_.defenders[di].int_r()) : Scalar(0.3); // a rusher getting a hand on it (#89 C: picks...
-            const Scalar bp = di < 7 ? unit(setup_.defenders[di].pbu_r()) : Scalar(0.3); // ... and breakups apart)
+            const std::size_t lk = di < 7 ? 0 : std::size_t(std::find(dl_.begin(), dl_.end(), ch.id) - dl_.begin()); // (a dropped lineman: his card, #92)
+            const RatingCard* lc = di < 7 || lk >= 4 ? nullptr : &setup_.rush[lk].card;
+            const Scalar bs = di < 7 ? unit(setup_.defenders[di].int_r()) : unit(lc ? lc->get(Rating::Interceptions, 30) : 30); // a rusher getting a hand on it (#89 C: picks...
+            const Scalar bp = di < 7 ? unit(setup_.defenders[di].pbu_r()) : unit(lc ? lc->get(Rating::PassBreakups, 30) : 30); // ... and breakups apart)
             // How well he's placed: how close the ball's flight passes him - he may meet it on its
             // way, undercutting the route, not where it comes down (Rob 2026-11-18). It was his
             // distance on the first tick it came within reach (always near the edge of it). T: by the
@@ -2871,6 +2899,10 @@ return;
         rr.speed = dr.speed;
         rr.strength = std::max(30, (dr.hit_power + dr.block_shedding) / 2 - 15);
         rr.technique = std::max(30, dr.block_shedding - 20);
+        // (The full card, #92, Rob 2026-12-02: taking on the block with his own strength and anchor when they're sent -
+        // 15 under a lineman's scale, as the stand-in.)
+        if (dr.card.has(Rating::Strength)) rr.strength = std::max(30, dr.card.get(Rating::Strength, 75) - 15);
+        if (dr.card.has(Rating::Anchor)) rr.anchor = std::max(30, dr.card.get(Rating::Anchor, 75) - 15);
         rr.anticipation = dr.anticipation;
         rr.pursuit = dr.pursuit;
         const Scalar ts = start_[u].y >= 0 ? Scalar(1) : Scalar(-1);
@@ -3076,6 +3108,7 @@ void PassPlay::scramble()
     q.elusiveness = 60;
     q.break_tackle = 50;
     q.ball_security = 65;
+    qb_carries(q, setup_.qb.card);
     start_carry(qb_, q);
 }
 
@@ -4486,10 +4519,15 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRat
     // A linebacker or safety as a rusher: quick, lighter, less hand technique than a lineman.
     LinemanRatings rr = LinemanRatings::overall(60, dr.weight);
     rr.speed = dr.speed;
-    rr.strength = std::max(30, (dr.hit_power + dr.tackling) / 2 - 15);
-    rr.technique = 55;
-    rr.power_moves = std::max(30, dr.hit_power - 10);
-    rr.finesse_moves = 60;
+    // (The full card, #92: his own strength and pass-rush ratings when they're sent - his strength 15 under a lineman's
+    // scale, as the stand-in was; otherwise the stand-ins.)
+    const RatingCard& dc = dr.card;
+    rr.strength = std::max(30, dc.has(Rating::Strength) ? dc.get(Rating::Strength, 75) - 15 : (dr.hit_power + dr.tackling) / 2 - 15);
+    rr.technique = dc.get(Rating::TechniqueRush, 55);
+    rr.power_moves = std::max(30, dc.get(Rating::PowerRush, dr.hit_power - 10));
+    rr.finesse_moves = dc.get(Rating::TechniqueRush, 60);
+    rr.footwork = dc.get(Rating::GetOff, rr.footwork);
+    rr.speed_rush = dc.get(Rating::SpeedRush, -1);
     rr.anticipation = dr.anticipation;
     rr.pursuit = dr.pursuit;
     LinemanRatings br = ratings ? *ratings : setup_.line[2];
@@ -4501,6 +4539,14 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRat
         br = LinemanRatings::overall(55, rb.weight);
         br.strength = std::max(30, (rb.break_tackle + rb.blocking) / 2 + kBackPickup);
         br.technique = std::max(30, rb.blocking + kBackPickup);
+        // (The full card, #92, Rob 2026-12-02: his own pass-block ratings and strength when they're sent.)
+        const RatingCard& bc = rb.card;
+        if (bc.has(Rating::PassBlockPower) || bc.has(Rating::Strength))
+            br.strength = std::max(30, (bc.get(Rating::Strength, br.strength) + bc.get(Rating::PassBlockPower, br.strength)) / 2 + kBackPickup);
+        if (bc.has(Rating::PassBlockTechnique)) br.technique = std::max(30, bc.get(Rating::PassBlockTechnique, 55) + kBackPickup);
+        if (bc.has(Rating::PassBlockFootwork)) br.footwork = std::max(30, bc.get(Rating::PassBlockFootwork, 55) + kBackPickup);
+        if (bc.has(Rating::PassBlockPower)) br.power_moves = bc.get(Rating::PassBlockPower, br.power_moves);
+        br.finesse_moves = (br.footwork + br.technique) / 2;
         br.anticipation = rb.anticipation;
         br.speed = rb.speed;
         back_blocking_ = true;

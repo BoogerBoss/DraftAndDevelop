@@ -60,6 +60,30 @@ TEST_CASE("sim bridge: the depth chart's starters fill the sim's slots, each onc
     CHECK(t.qb.weight == doctest::Approx(qb->body.weightLb * 0.4536).epsilon(0.01));
 }
 
+TEST_CASE("sim bridge: every player carries the full rating card (#92, Rob 2026-12-02)")
+{
+    Lab L;
+    const std::string team = L.w.L.teams[0].id;
+    SimLineup lineup;
+    const fsim::Team t = build_sim_team(L.w, team, lineup);
+    auto full = [](const fsim::RatingCard& c) {
+        int n = 0;
+        for (int i = 0; i < fsim::kRatingCount; ++i) n += c.has(static_cast<fsim::Rating>(i));
+        return n;
+    };
+    // A QB, a receiver, a lineman, a rusher and a defender: all 79 on-field ratings, whatever his position.
+    CHECK(full(t.qb.card) == fsim::kRatingCount);
+    CHECK(full(t.receivers[0].card) == fsim::kRatingCount);
+    CHECK(full(t.line[0].card) == fsim::kRatingCount);
+    CHECK(full(t.rush[0].card) == fsim::kRatingCount);
+    CHECK(full(t.defenders[0].card) == fsim::kRatingCount);
+    // The card is his card: an edge's zone coverage and a guard's catching are his own ratings.
+    const Player* edge = L.w.player(lineup[fsim::kPersonRush]);
+    CHECK(t.rush[0].card.get(fsim::Rating::ZoneCoverage, -1) == edge->rating_i(L.w.pd.rating("zone_coverage")));
+    const Player* lg = L.w.player(lineup[fsim::kPersonLine + 1]);
+    CHECK(t.line[1].card.get(fsim::Rating::Catching, -1) == lg->rating_i(L.w.pd.rating("catching")));
+}
+
 TEST_CASE("sim bridge: a game is deterministic from its seed, fast and full differ")
 {
     Lab L;

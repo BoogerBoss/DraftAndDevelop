@@ -69,17 +69,20 @@ void dip_legs(SkillRatings& r, int d)
     for (int* v : {&r.short_routes, &r.medium_routes, &r.deep_routes, &r.coverage_footwork, &r.flip_hips, &r.spin, &r.dead_leg, &r.jump_cut,
                    &r.hurdle, &r.stop_go})
         if (*v >= 0) *v = drop(*v, d);
+    card_dip_legs(r.card, d); // (the card)
 }
 void dip_upper(SkillRatings& r, int d)
 {
     for (int* v : {&r.hands, &r.tackling, &r.block_shedding, &r.hit_power, &r.press, &r.release, &r.blocking, &r.ball_security}) *v = drop(*v, d);
     r.each_physical_split([&](int& v) { v = drop(v, d); });
     if (r.returns >= 0) r.returns = drop(r.returns, d); // (hands' split)
+    card_dip_upper(r.card, d); // (the card)
 }
 void dip_legs(LinemanRatings& r, int d)
 {
     for (int* v : {&r.footwork, &r.speed, &r.pursuit}) *v = drop(*v, d);
     if (r.run_footwork >= 0) r.run_footwork = drop(r.run_footwork, d);
+    card_dip_legs(r.card, d); // (the card)
 }
 void dip_upper(LinemanRatings& r, int d)
 {
@@ -88,6 +91,7 @@ void dip_upper(LinemanRatings& r, int d)
     if (r.run_power >= 0) r.run_power = drop(r.run_power, d);
     if (r.tackling >= 0) r.tackling = drop(r.tackling, d);             // (#92)
     if (r.block_shedding >= 0) r.block_shedding = drop(r.block_shedding, d);
+    card_dip_upper(r.card, d); // (the card)
 }
 void dip_legs(QbRatings& r, int d)
 {
@@ -95,11 +99,13 @@ void dip_legs(QbRatings& r, int d)
     if (r.under_pressure >= 0) r.under_pressure = drop(r.under_pressure, d); // (pocket's split)
     r.each_movement([&](int& v) { v = drop(v, d); });
     if (r.on_run >= 0) r.on_run = drop(r.on_run, d);
+    card_dip_legs(r.card, d); // (the card)
 }
 void dip_upper(QbRatings& r, int d)
 {
     r.arm = drop(r.arm, d);
     r.each_accuracy([&](int& v) { v = drop(v, d); });
+    card_dip_upper(r.card, d); // (the card)
 }
 
 } // namespace

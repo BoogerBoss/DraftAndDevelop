@@ -203,6 +203,7 @@ template <class R> void Game::momentum_shift(int team, R& r) const
     }
     const int d = static_cast<int>(std::lround(Scalar(lvl) * f));
     if (d == 0) return;
+    card_nudge(r.card, -d); // (the card: his mental ratings, as the fields below)
     if constexpr (std::is_same_v<R, QbRatings>) {
         r.each_mental([&](int& v) { v = nudge(v, d); });
         r.pocket = nudge(r.pocket, d);
