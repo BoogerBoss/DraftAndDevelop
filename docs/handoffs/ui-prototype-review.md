@@ -435,3 +435,30 @@ in management but no review here (the recap reviews 4th downs only, as managemen
 What I noticed in the numbers (for management, not changed): the director's line puts the snap's WP before the arrow
 and the chosen option's after, so his best call can read as a loss ("Go for it ... WP 47 % -> 46 %": going is still
 the best option, the punt is 46 % too). Comparing against the next-best option might read better.
+
+## The look (style mock-up, 2026-12-02)
+
+Chosen with Rob over a few rounds (FM26's sleek tiles as the starting point, not its purple). The prototype opens in it;
+**F2** switches to the first mock-up (the sidebar layout with the same colours), `--classic` starts there.
+
+- **Layout**: the sections across a top bar (club badge, record and place on the left; the date, the next stop, save,
+  the to-do bell and Continue on the right), each section's screens as pills under it, a trail when a player or box
+  score is open over a screen, the staff's ticker along the bottom. No sidebar, no right-hand panel: the screen gets
+  the whole width.
+- **Tiles**: one dark ground, tiles a step lighter with a thin bevel (a light top edge, a dark bottom edge), small-caps
+  titles with an icon, a link to the screen behind each tile. Segoe UI in three weights with Font Awesome icons.
+- **Colour = one meaning each.** Ratings and every status use a stoplight: red below 60, yellow 60-69, green 70-84
+  (bad, average, good: health, contracts ending, morale, results). Elite (85+) is the **diamond** pill: icy white to
+  pale blue with a thin cyan edge. The accent, **cobalt**, marks "you / act here" (Continue, the current section and
+  screen, links, tile titles) and stays out of all five. Position chips are neutral slates.
+- **Built in the look so far**: Home → Overview (the next game as a matchup, what needs you, the club in four numbers,
+  the week, last game, division, your director, the league), the **player page** (who he is down a left column with
+  overall and potential rings; health, morale, season and practice tiles, your director's lines, then the tabs) and
+  **Team → Roster** (search, position-group pills with counts, five numbers, the players grouped by position; each
+  row's ... menu opens his page or releases him). Every other screen keeps its layout inside the new frame.
+- **Trying colours**: `--accent cobalt|indigo|fuchsia|steel|ice|platinum|magenta|violet|teal|blue|cyan|gold|softgold|champagne|brass|coral`,
+  `--elite violet|cyan|blue` (a flat elite pill instead of the diamond). `--screen "Home/Pill sheet"` shows the rating
+  pills against nine elite styles.
+
+Shots (`ui-proto-shots/`, Cleveland, seed 2027, week 8): `style-home.png`, `style-roster.png`, `style-player.png`,
+`style-pills.png`. Checked by screenshot only (clicking can't be scripted in the screenshot check).

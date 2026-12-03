@@ -27,6 +27,9 @@
 #include "imgui.h"
 #include "raylib.h"
 #include "rlImGui.h"
+#include "imgui_internal.h" // ShadeVertsLinearColorGradientKeepAlpha: the pill sheet's gradients
+#include "extras/FA6FreeSolidFontData.h" // Font Awesome 6 (free, solid): the tiles' icons
+#include "extras/IconsFontAwesome6.h"
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
@@ -36,6 +39,7 @@
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/hub.h"
 #include "footballmgmt/hub_play.h"
+#include "footballmgmt/mood.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/trades.h"
 
@@ -66,12 +70,202 @@ const ImVec4 kRed{0.90f, 0.35f, 0.30f, 1}, kGreen{0.45f, 0.80f, 0.45f, 1}, kDim{
 
 constexpr ImGuiTableFlags kTable = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY;
 
+// ---------------------------------------------------------------- the look (style mock-ups, 2026-12-02)
+// Sleek, modern, organised: one dark ground, tiles a step lighter with a thin bevel (a light top edge, a dark
+// bottom edge), one accent (violet) for "you / act here", small-caps tile titles, chips and pills for what you read
+// by colour. Everything here is the mock-up's vocabulary; the screens use it through tile_begin / chip / tabs.
+namespace look {
+const ImVec4 ground{0.051f, 0.059f, 0.082f, 1}, tile{0.086f, 0.098f, 0.133f, 1}, raised{0.118f, 0.133f, 0.176f, 1};
+const ImVec4 edge{0.176f, 0.196f, 0.255f, 1}, text{0.91f, 0.92f, 0.95f, 1}, muted{0.56f, 0.58f, 0.66f, 1};
+// the accent (--accent picks another for the mock-ups); onAccent: text on a filled accent
+ImVec4 accent{0.26f, 0.47f, 0.96f, 1}, accentSoft{0.60f, 0.73f, 1.0f, 1}, accentDeep{0.12f, 0.21f, 0.46f, 1}, onAccent{1, 1, 1, 1}; // cobalt (Rob, 2026-12-02)
+// the stoplight (Rob, 2026-12-02): red bad, yellow average, green good; one more colour for elite. Ratings, health,
+// contracts and every status read by these; the accent stays out of all four.
+const ImVec4 good{0.27f, 0.72f, 0.44f, 1}, warn{0.93f, 0.77f, 0.22f, 1}, bad{0.88f, 0.33f, 0.33f, 1};
+ImVec4 elite{0.62f, 0.86f, 0.98f, 1}; // the diamond's ice (Rob, 2026-12-02); --elite picks a flat colour instead
+bool eliteDiamond = true;             // elite pills drawn as the diamond: icy white to ice, a cyan edge
+ImFont* body = nullptr; // Segoe UI (+ Font Awesome icons merged)
+ImFont* semi = nullptr; // Segoe UI Semibold
+ImFont* bold = nullptr; // Segoe UI Bold
+} // namespace look
+
+ImU32 u32(const ImVec4& c, float a = -1) { return ImGui::ColorConvertFloat4ToU32(ImVec4(c.x, c.y, c.z, a < 0 ? c.w : a)); }
+ImVec4 mix(const ImVec4& a, const ImVec4& b, float t) { return ImVec4(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, 1); }
+
+void push_font(ImFont* f, float size) { ImGui::PushFont(f ? f : ImGui::GetFont(), size); }
+void pop_font() { ImGui::PopFont(); }
+
+// "#A23B2C" -> a colour (the team's primary)
+ImVec4 hex_colour(const std::string& h, ImVec4 fallback = look::accentDeep)
+{
+    if (h.size() != 7 || h[0] != '#') return fallback;
+    const unsigned v = static_cast<unsigned>(std::strtoul(h.c_str() + 1, nullptr, 16));
+    return ImVec4(((v >> 16) & 255) / 255.f, ((v >> 8) & 255) / 255.f, (v & 255) / 255.f, 1);
+}
+
+// A tile: a bevelled panel with a small-caps title. Always pair with tile_end().
+void tile_begin(const char* id, const char* title, ImVec2 size, const char* icon = nullptr)
+{
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, look::tile);
+    ImGui::PushStyleColor(ImGuiCol_Border, look::edge);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14, 10));
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6);
+    ImGui::BeginChild(id, size, ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    const ImVec2 p = ImGui::GetWindowPos(), s = ImGui::GetWindowSize();
+    d->PushClipRect(p, ImVec2(p.x + s.x, p.y + s.y), false);
+    d->AddLine(ImVec2(p.x + 5, p.y + 1.5f), ImVec2(p.x + s.x - 5, p.y + 1.5f), IM_COL32(255, 255, 255, 26)); // the bevel's light edge
+    d->AddLine(ImVec2(p.x + 5, p.y + s.y - 1.5f), ImVec2(p.x + s.x - 5, p.y + s.y - 1.5f), IM_COL32(0, 0, 0, 150));
+    d->PopClipRect();
+    if (title) {
+        std::string t = title;
+        for (auto& ch : t) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        push_font(look::semi, 13);
+        if (icon) {
+            ImGui::TextColored(look::accent, "%s", icon);
+            ImGui::SameLine(0, 7);
+        }
+        ImGui::TextColored(look::accentSoft, "%s", t.c_str());
+        pop_font();
+        ImGui::Dummy(ImVec2(0, 2));
+    }
+}
+void tile_end()
+{
+    ImGui::EndChild();
+    ImGui::PopStyleVar(2);
+    ImGui::PopStyleColor(2);
+}
+
+// A rounded chip with centred text (a pill when `round`).
+void chip(const char* text, ImVec4 bg, ImVec4 fg = look::text, float minW = 0, bool round = true)
+{
+    const ImVec2 ts = ImGui::CalcTextSize(text);
+    const float h = ts.y + 4, w = std::max(ts.x + 14, minW);
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    d->AddRectFilled(p, ImVec2(p.x + w, p.y + h), u32(bg), round ? h * 0.5f : 4);
+    d->AddText(ImVec2(p.x + (w - ts.x) * 0.5f, p.y + 2), u32(fg), text);
+    ImGui::Dummy(ImVec2(w, h));
+}
+
+// A rating's colour: the stoplight (below 60 red, 60-69 yellow, 70-84 green) and the elite colour at 85+.
+ImVec4 rating_colour(int v)
+{
+    if (v >= 85) return look::elite; // elite
+    if (v >= 70) return look::good;  // good: a starter
+    if (v >= 60) return look::warn;  // average
+    return look::bad;                // below the bar
+}
+// the elite pill: icy white fading to ice from the top, a thin cyan edge, dark number
+void diamond_pill(const char* text, float minW)
+{
+    const ImVec2 ts = ImGui::CalcTextSize(text);
+    const float h = ts.y + 4, w = std::max(ts.x + 14, minW), r = h * 0.5f;
+    const ImVec2 p = ImGui::GetCursorScreenPos(), q(p.x + w, p.y + h);
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    const int v0 = d->VtxBuffer.Size;
+    d->AddRectFilled(p, q, IM_COL32_WHITE, r);
+    ImGui::ShadeVertsLinearColorGradientKeepAlpha(d, v0, d->VtxBuffer.Size, p, ImVec2(p.x, q.y), IM_COL32(242, 252, 255, 255), IM_COL32(158, 219, 250, 255));
+    d->AddRect(p, q, IM_COL32(115, 224, 255, 255), r, 0, 1.5f);
+    d->AddText(ImVec2(p.x + (w - ts.x) * 0.5f, p.y + 2), IM_COL32(20, 24, 31, 255), text);
+    ImGui::Dummy(ImVec2(w, h));
+}
+
+void rating_pill(int v, float w = 40)
+{
+    char b[8];
+    std::snprintf(b, sizeof b, "%d", v);
+    if (v >= 85 && look::eliteDiamond) {
+        diamond_pill(b, w);
+        return;
+    }
+    chip(b, rating_colour(v), v >= 60 && v < 70 ? ImVec4(0.12f, 0.10f, 0.02f, 1) : ImVec4(1, 1, 1, 1), w); // dark text on yellow
+}
+
+// A position group's chip colour: quiet slates (offence cool, defence warm, kicking grey); red and green mean good and bad.
+ImVec4 group_colour(const std::string& g)
+{
+    static const std::set<std::string> off = {"QB", "RB", "FB", "WR", "TE", "OL", "OT", "OG", "C"};
+    static const std::set<std::string> st = {"K", "P", "LS", "ST"};
+    if (off.count(g)) return ImVec4(0.20f, 0.26f, 0.36f, 1);
+    if (st.count(g)) return ImVec4(0.26f, 0.27f, 0.30f, 1);
+    return ImVec4(0.33f, 0.26f, 0.29f, 1);
+}
+
+// A dot and a word (health, morale).
+void status_dot(ImVec4 c, const char* word)
+{
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    const float h = ImGui::GetTextLineHeight();
+    ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(p.x + 5, p.y + h * 0.5f), 4.5f, u32(c));
+    ImGui::Dummy(ImVec2(13, h));
+    ImGui::SameLine(0, 2);
+    ImGui::TextUnformatted(word);
+}
+
+// A thin bar (wear, a share).
+void thin_bar(float t, ImVec4 c, float w, float h = 5)
+{
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    d->AddRectFilled(p, ImVec2(p.x + w, p.y + h), u32(look::raised), h * 0.5f);
+    d->AddRectFilled(p, ImVec2(p.x + w * std::clamp(t, 0.f, 1.f), p.y + h), u32(c), h * 0.5f);
+    ImGui::Dummy(ImVec2(w, h));
+}
+
+// Underlined tabs: the current one bright with a violet bar under it. True when `cur` changed.
+bool tabs(const std::vector<const char*>& items, std::string& cur)
+{
+    bool changed = false;
+    push_font(look::semi, 0);
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        const bool on = cur == items[i];
+        if (i) ImGui::SameLine(0, 22);
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        const ImVec2 ts = ImGui::CalcTextSize(items[i]);
+        ImGui::PushStyleColor(ImGuiCol_Text, on ? look::text : look::muted);
+        if (ImGui::InvisibleButton(items[i], ImVec2(ts.x, ts.y + 8))) {
+            cur = items[i];
+            changed = true;
+        }
+        const bool hov = ImGui::IsItemHovered();
+        ImDrawList* d = ImGui::GetWindowDrawList();
+        d->AddText(p, u32(on || hov ? look::text : look::muted), items[i]);
+        if (on) d->AddRectFilled(ImVec2(p.x, p.y + ts.y + 4), ImVec2(p.x + ts.x, p.y + ts.y + 7), u32(look::accent), 1.5f);
+        ImGui::PopStyleColor();
+    }
+    pop_font();
+    const ImVec2 q = ImGui::GetCursorScreenPos();
+    ImGui::GetWindowDrawList()->AddLine(ImVec2(q.x, q.y - 1), ImVec2(q.x + ImGui::GetContentRegionAvail().x, q.y - 1), u32(look::edge));
+    ImGui::Dummy(ImVec2(0, 4));
+    return changed;
+}
+
+// A link-style button in the accent ("Opponent report >").
+bool link_button(const char* label)
+{
+    ImGui::PushStyleColor(ImGuiCol_Text, look::accentSoft);
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(look::accent.x, look::accent.y, look::accent.z, 0.18f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(look::accent.x, look::accent.y, look::accent.z, 0.30f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4, 1));
+    const bool r = ImGui::Button(label);
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(4);
+    return r;
+}
+
+namespace {
+void pct_bar(float pct, bool style, float width = 130); // defined with the data hub's helpers
+} // namespace
+
 struct Section {
     const char* name;
     std::vector<const char*> screens;
 };
 const std::vector<Section> kSections = {
-    {"Home", {"Calendar", "To-do", "Recap"}},
+    {"Home", {"Overview", "Calendar", "To-do", "Recap"}}, // Overview: the tiled home (style mock-up)
     {"Team", {"Roster", "Depth chart", "Game plan", "Injuries", "Reports"}}, // Reports: the opponent and practice reports (#14 C5)
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
@@ -216,7 +410,7 @@ struct App {
     bool building = false;
     std::vector<double> strengths; // the team picker's starters' quality (once)
     // navigation
-    std::string section = "Home", screen = "Calendar";
+    std::string section = "Home", screen = "Overview";
     std::map<std::string, std::string> lastScreen;
     std::string player;     // a player page is open (over the screen), "" = none
     std::string boxGame;    // a box score is open (over the screen)
@@ -275,6 +469,9 @@ struct App {
     int faGroup = 0, schedWeek = 1, tradeTeam = 1;
     std::set<std::string> giveSel, getSel;
     std::string tradeResult, confirmRelease;
+    bool v2 = true;              // the second layout (F2 switches; --classic starts in the first)
+    std::string rosterGroup;     // the roster's group filter ("" = all)
+    char rosterSearch[64] = "";
     // #14 C5-C7: the reports, the recap's win probability, search by any stat or metric
     std::string reportView = "Opponent";
     HubFilter faFilter, tradeFilter;
@@ -513,6 +710,22 @@ struct App {
     void dh_team_dashboard();
     void dh_leaderboards();
     void dh_tidbits();
+    void overview();
+    void player_header(const Player& p);
+    void roster_table();
+    // the second layout (style mock-up): top navigation, no side panes
+    void top_bar2();
+    void subnav2();
+    void main_area2();
+    void ticker2();
+    void dispatch();
+    void pill_sheet();
+    void home2();
+    void roster2();
+    void player_side(const Player& p);
+    void player_strip(const Player& p, bool directorTile);
+    void player_body(const Player& p);
+    void director_callout(const Player& p);
     void reports_screen();
     void recap_wp();
     void director_note(bool brief = false);
@@ -745,11 +958,14 @@ void App::top_bar()
         ImGui::EndPopup();
     }
     ImGui::SameLine();
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.45f, 0.25f, 1));
+    ImGui::PushStyleColor(ImGuiCol_Button, look::accent);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, mix(look::accent, ImVec4(1, 1, 1, 1), 0.15f));
+    push_font(look::semi, 0);
     if (clock.live) {
         if (ImGui::Button(clock.yours ? "Staff pick" : "Next pick", ImVec2(120, 32))) start_job("The next pick", [this] { s->draft_next(); });
-    } else if (ImGui::Button("Continue", ImVec2(120, 32))) start_continue();
-    ImGui::PopStyleColor();
+    } else if (ImGui::Button("Continue  " ICON_FA_FORWARD, ImVec2(120, 32))) start_continue();
+    pop_font();
+    ImGui::PopStyleColor(2);
     ImGui::End();
 }
 
@@ -789,9 +1005,14 @@ void App::stop_banner()
 {
     const Stop& st = s->stop();
     if (st.kind == StopKind::None && st.label.empty()) return;
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, st.hard ? ImVec4(0.30f, 0.14f, 0.12f, 1) : ImVec4(0.14f, 0.20f, 0.28f, 1));
-    ImGui::BeginChild("##stop", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
-    ImGui::TextColored(kGold, "%s", st.label.c_str());
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, v2 ? (st.hard ? mix(look::tile, look::bad, 0.18f) : look::tile) : (st.hard ? ImVec4(0.30f, 0.14f, 0.12f, 1) : ImVec4(0.14f, 0.20f, 0.28f, 1)));
+    if (v2) ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18, 8));
+    ImGui::BeginChild("##stop", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | (v2 ? ImGuiChildFlags_AlwaysUseWindowPadding : 0));
+    if (v2) {
+        const ImVec2 o = ImGui::GetWindowPos(), z = ImGui::GetWindowSize();
+        ImGui::GetWindowDrawList()->AddRectFilled(o, ImVec2(o.x + 4, o.y + z.y), u32(st.hard ? look::bad : look::accent), 6, ImDrawFlags_RoundCornersLeft);
+    }
+    ImGui::TextColored(v2 ? look::accentSoft : kGold, "%s", st.label.c_str());
     switch (st.kind) {
     case StopKind::GameDay: ImGui::TextWrapped("Game day. Check the depth chart; Continue plays the game (the sim, fast mode) and stops at Monday's recap."); break;
     case StopKind::MondayRecap: ImGui::TextWrapped("The week's recap: your game, the scores, the standings and the league's news."); break;
@@ -810,8 +1031,12 @@ void App::stop_banner()
     case StopKind::Start: ImGui::TextWrapped("Your league is ready. Continue sims to the next stop; your staff handle what the prototype doesn't hand you."); break;
     default: break;
     }
-    for (const auto& l : s->last_sim) ImGui::TextColored(kDim, "%s", l.c_str());
+    for (const auto& l : s->last_sim) ImGui::TextColored(v2 ? look::muted : kDim, "%s", l.c_str());
     ImGui::EndChild();
+    if (v2) {
+        ImGui::PopStyleVar();
+        ImGui::Dummy(ImVec2(0, 2));
+    }
     ImGui::PopStyleColor();
 }
 
@@ -837,16 +1062,9 @@ void App::main_area()
     // the screen row (underlined tabs)
     for (const auto& sec : kSections) {
         if (section != sec.name) continue;
-        for (const char* scr : sec.screens) {
-            const bool cur = screen == scr;
-            if (cur) ImGui::PushStyleColor(ImGuiCol_Text, kGold);
-            if (ImGui::Button(scr)) go(section, scr);
-            if (cur) ImGui::PopStyleColor();
-            ImGui::SameLine();
-        }
+        std::string cur = screen;
+        if (tabs(sec.screens, cur)) go(section, cur);
     }
-    ImGui::NewLine();
-    ImGui::Separator();
     if (!message.empty()) {
         ImGui::TextColored(kGold, "%s", message.c_str());
         ImGui::SameLine();
@@ -858,10 +1076,27 @@ void App::main_area()
     } else if (!boxGame.empty()) {
         if (ImGui::SmallButton(("< " + screen).c_str())) boxGame.clear();
         else box_score(boxGame);
-    } else if (screen == "Calendar") calendar();
+    } else dispatch();
+    ImGui::End();
+}
+
+void App::dispatch()
+{
+    if (screen == "Pill sheet") pill_sheet(); // the elite-colour comparison (--screen "Home/Pill sheet")
+    else if (screen == "Overview") {
+        if (v2) home2();
+        else overview();
+    }
+    else if (screen == "Calendar") calendar();
     else if (screen == "To-do") todo();
     else if (screen == "Recap") recap();
-    else if (screen == "Roster") roster();
+    else if (screen == "Roster") {
+        if (v2) roster2();
+        else {
+            stop_banner();
+            roster_table(); // the style mock-up's table
+        }
+    }
     else if (screen == "Depth chart") depth();
     else if (screen == "Game plan") game_plan();
     else if (screen == "Injuries") injuries();
@@ -880,7 +1115,6 @@ void App::main_area()
     else if (screen == "Advanced") dh_advanced();
     else if (screen == "Schedule and results") schedule();
     else if (screen == "News") news();
-    ImGui::End();
 }
 
 void App::context()
@@ -949,6 +1183,13 @@ void App::frame()
     poll_worker();
     if (!s || building) {
         new_league();
+        return;
+    }
+    if (ImGui::IsKeyPressed(ImGuiKey_F2, false)) v2 = !v2;
+    if (v2) {
+        if (!busy) clock = has_draft_today() ? s->draft_clock() : DraftClock{};
+        top_bar2();
+        main_area2();
         return;
     }
     top_bar();
@@ -2420,20 +2661,24 @@ void App::player_page()
 {
     const Player* p = w().player(player);
     if (!p) { ImGui::TextColored(kRed, "Unknown player %s", player.c_str()); return; }
-    ImGui::TextColored(kGold, "%s", p->name().c_str());
-    ImGui::SameLine();
-    ImGui::Text("  %s · %d · %s · overall %d (potential %d) · %s", p->position.c_str(), p->age, p->teamId.empty() ? "no team" : tname(p->teamId).c_str(), p->overall,
-                p->overallPotential, to_string(p->status));
-    ImGui::TextColored(kDim, "%d'%d\" %d lb · %s · %s · %d years pro", p->body.heightIn / 12, p->body.heightIn % 12, p->body.weightLb, p->college.c_str(), p->archetype.c_str(), p->yearsPro);
-    player_tidbit_lines(p->id, 3); // #14 C5: his Scouting and Contract tidbits, as your director sees them
-    for (const char* v : {"Ratings", "Contract", "Stats", "Game log", "Card", "Injuries"}) {
-        const bool cur = playerView == v;
-        if (cur) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.40f, 0.65f, 1));
-        if (ImGui::Button(v)) playerView = v;
-        if (cur) ImGui::PopStyleColor();
-        ImGui::SameLine();
+    if (!v2) {
+        player_header(*p); // the style mock-up: header band and status strip (#14 C5's director line is its last tile)
+        player_body(*p);
+        return;
     }
-    ImGui::NewLine();
+    player_side(*p);
+    ImGui::SameLine(0, 14);
+    ImGui::BeginChild("##pright", ImVec2(0, 0));
+    player_strip(*p, false);
+    director_callout(*p);
+    player_body(*p);
+    ImGui::EndChild();
+}
+
+void App::player_body(const Player& pp)
+{
+    const Player* p = &pp;
+    tabs({"Ratings", "Contract", "Stats", "Game log", "Card", "Injuries"}, playerView);
     if (playerView == "Ratings") {
         ImGui::TextColored(kDim, "True ratings (the prototype shows the truth; the fogged view is the real game's).");
         std::map<std::string, std::vector<int>> groups;
@@ -2884,7 +3129,7 @@ ImVec4 pct_colour(float pct, bool style)
 }
 
 // A percentile bar: the track, the filled share, the number on it. Below the threshold: an empty track.
-void pct_bar(float pct, bool style, float width = 130)
+void pct_bar(float pct, bool style, float width)
 {
     ImDrawList* d = ImGui::GetWindowDrawList();
     const ImVec2 p = ImGui::GetCursorScreenPos();
@@ -4029,6 +4274,1630 @@ void App::stat_cell(const HubFilter& f, int season, const AnPercentiles& P, cons
     } else ImGui::Text("%.0f", v);
 }
 
+// ---------------------------------------------------------------- the style mock-ups (2026-12-02): home, card, table
+
+// Home: the tiled overview (one screen, a tile a job).
+void App::overview()
+{
+    stop_banner();
+    const float gap = 10, W = ImGui::GetContentRegionAvail().x;
+    const float col = (W - 2 * gap) / 3, H = ImGui::GetContentRegionAvail().y;
+    const float r1 = 196, r2 = 178, r3 = std::max(170.0f, H - r1 - r2 - 2 * gap - 4);
+
+    // --- next game
+    const auto ng = s->next_game();
+    tile_begin("##next", "Next game", ImVec2(col, r1), ICON_FA_FOOTBALL);
+    if (ng.opponent.empty()) ImGui::TextColored(look::muted, "No game on the schedule.");
+    else {
+        const Standings& st = table();
+        push_font(look::bold, 24);
+        ImGui::TextUnformatted(tname(ng.opponent).c_str());
+        pop_font();
+        ImGui::TextColored(look::muted, "Week %d  ·  %s  ·  %s", ng.week, date_label(ng.day).c_str(), ng.home ? "home" : "away");
+        ImGui::Dummy(ImVec2(0, 4));
+        auto rec = [&](const std::string& t) {
+            const TeamRecord& r = st.of(t);
+            return fmt("%d-%d%s", r.w, r.l, r.t ? fmt("-%d", r.t).c_str() : "");
+        };
+        chip(fmt("%s  %s", abbr(me()).c_str(), rec(me()).c_str()).c_str(), look::accentDeep, look::text, 0, false);
+        ImGui::SameLine(0, 8);
+        ImGui::TextColored(look::muted, "vs");
+        ImGui::SameLine(0, 8);
+        chip(fmt("%s  %s", abbr(ng.opponent).c_str(), rec(ng.opponent).c_str()).c_str(), hex_colour(w().L.team(ng.opponent).primary), look::text, 0, false);
+        const TeamRecord& o = st.of(ng.opponent);
+        if (o.w + o.l + o.t > 0) ImGui::TextColored(look::muted, "They score %.1f and allow %.1f a game", static_cast<double>(o.pf) / (o.w + o.l + o.t), static_cast<double>(o.pa) / (o.w + o.l + o.t));
+        ImGui::SetCursorPosY(r1 - 34);
+        if (link_button("Opponent report  >")) {
+            go("Team", "Reports");
+            reportView = "Opponent";
+        }
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- last game: the score and its win-probability line
+    tile_begin("##last", "Last game", ImVec2(col, r1), ICON_FA_CHART_LINE);
+    const GameResult* g = s->last_game();
+    const SimBoxScore* b = g ? s->engine().box(g->gameId) : nullptr;
+    if (!b) ImGui::TextColored(look::muted, "No game yet.");
+    else {
+        const bool home = b->home == me();
+        const int us = b->score[home ? 0 : 1], them = b->score[home ? 1 : 0];
+        push_font(look::bold, 24);
+        ImGui::TextColored(us > them ? look::good : us < them ? look::bad : look::text, "%s %d-%d", us > them ? "W" : us < them ? "L" : "T", us, them);
+        pop_font();
+        ImGui::SameLine(0, 10);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+        ImGui::TextColored(look::muted, "%s %s", home ? "vs" : "at", tname(home ? b->away : b->home).c_str());
+        const GameWp wp = hub_game_wp(w(), *b, 1);
+        if (wp.home.size() > 1) {
+            const ImVec2 o = ImGui::GetCursorScreenPos();
+            const float gw = col - 30, gh = 70;
+            ImDrawList* d = ImGui::GetWindowDrawList();
+            d->AddLine(ImVec2(o.x, o.y + gh * 0.5f), ImVec2(o.x + gw, o.y + gh * 0.5f), u32(look::edge));
+            const std::size_t n = wp.home.size();
+            for (std::size_t i = 1; i < n; ++i) {
+                const double a = home ? wp.home[i - 1] : 1 - wp.home[i - 1], c = home ? wp.home[i] : 1 - wp.home[i];
+                d->AddLine(ImVec2(o.x + gw * (i - 1) / (n - 1), o.y + gh * static_cast<float>(1 - a)), ImVec2(o.x + gw * i / (n - 1), o.y + gh * static_cast<float>(1 - c)),
+                           u32(c >= 0.5 ? look::accent : look::bad), 2.0f);
+            }
+            ImGui::Dummy(ImVec2(gw, gh));
+            ImGui::TextColored(look::muted, "Your win probability, kickoff to the final whistle");
+        }
+        ImGui::SetCursorPosY(r1 - 34);
+        if (link_button("Win probability  >")) {
+            go("Home", "Recap");
+            recapView = "Win probability";
+        }
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- standings: your division
+    tile_begin("##stand", "Your division", ImVec2(col, r1), ICON_FA_TROPHY);
+    {
+        const Standings& st = table();
+        const std::string div = w().L.team(me()).divisionId;
+        std::vector<const TeamRecord*> rows;
+        for (const auto& r : st.teams)
+            if (w().L.team(r.teamId).divisionId == div) rows.push_back(&r);
+        std::stable_sort(rows.begin(), rows.end(), [](const TeamRecord* a, const TeamRecord* c) { return a->divRank < c->divRank; });
+        if (ImGui::BeginTable("##div", 4, ImGuiTableFlags_SizingStretchProp)) {
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 44);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 44);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 44);
+            ImGui::TableNextRow();
+            for (const char* h : {"Team", "W-L", "PF", "PA"}) {
+                ImGui::TableNextColumn();
+                ImGui::TextColored(look::muted, "%s", h);
+            }
+            for (const TeamRecord* r : rows) {
+                const bool mine = r->teamId == me();
+                ImGui::TableNextRow(ImGuiTableRowFlags_None, 26);
+                if (mine) ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, u32(look::accent, 0.16f));
+                ImGui::TableNextColumn();
+                const ImVec2 p = ImGui::GetCursorScreenPos();
+                ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(p.x, p.y + 2), ImVec2(p.x + 4, p.y + ImGui::GetTextLineHeight() - 2), u32(hex_colour(w().L.team(r->teamId).primary)));
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+                ImGui::TextColored(mine ? look::text : look::text, "%s", w().L.team(r->teamId).fullName.c_str());
+                ImGui::TableNextColumn();
+                ImGui::Text("%d-%d", r->w, r->l);
+                ImGui::TableNextColumn();
+                ImGui::TextColored(look::muted, "%d", r->pf);
+                ImGui::TableNextColumn();
+                ImGui::TextColored(look::muted, "%d", r->pa);
+            }
+            ImGui::EndTable();
+        }
+    }
+    tile_end();
+
+    // --- this week: seven days from today
+    tile_begin("##week", "This week", ImVec2(col * 2 + gap, r2), ICON_FA_CALENDAR);
+    {
+        const float cw = (col * 2 + gap - 28 - 6 * 6) / 7;
+        static const char* wd[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+        for (int i = 0; i < 7; ++i) {
+            const int d = w().today + i;
+            if (i) ImGui::SameLine(0, 6);
+            ImGui::PushID(i);
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, i == 0 ? mix(look::raised, look::accentDeep, 0.55f) : look::raised);
+            ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 5);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8, 6));
+            ImGui::BeginChild("##day", ImVec2(cw, r2 - 50), ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoScrollbar);
+            push_font(look::semi, 12);
+            ImGui::TextColored(i == 0 ? look::accentSoft : look::muted, "%s", wd[weekday(d)]);
+            pop_font();
+            push_font(look::bold, 22);
+            ImGui::Text("%d", civil(d).day);
+            pop_font();
+            const int wk = w().year.week_of(d);
+            if (wk > 0 && w().year.weekGames[static_cast<std::size_t>(wk - 1)] == d)
+                for (const auto& gm : w().season.schedule.games)
+                    if (gm.week == wk && (gm.home == me() || gm.away == me()))
+                        chip(((gm.home == me() ? "vs " : "@ ") + abbr(gm.home == me() ? gm.away : gm.home)).c_str(), look::accent, ImVec4(1, 1, 1, 1), 0, false);
+            for (const YearEvent* e : w().year.on(d)) {
+                push_font(look::body, 13);
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + cw - 16);
+                ImGui::TextColored(look::warn, "%s", e->name.c_str());
+                ImGui::PopTextWrapPos();
+                pop_font();
+            }
+            if (i > 0) {
+                const Stop stp = s->stop_on(d, true);
+                if (stp.kind != StopKind::None && stp.kind != StopKind::GameDay) {
+                    push_font(look::body, 13);
+                    ImGui::TextColored(look::muted, "%s", stp.kind == StopKind::MondayRecap ? "recap" : stp.kind == StopKind::Saturday ? "decisions" : "stop");
+                    pop_font();
+                }
+            }
+            ImGui::EndChild();
+            ImGui::PopStyleVar(2);
+            ImGui::PopStyleColor();
+            ImGui::PopID();
+        }
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- to-do
+    tile_begin("##todo", "To-do", ImVec2(col, r2), ICON_FA_LIST_CHECK);
+    {
+        int open = 0, decisions = 0;
+        std::vector<const TodoItem*> top;
+        const auto& items = s->todos();
+        for (std::size_t i = items.size(); i > 0; --i)
+            if (items[i - 1].open) {
+                ++open;
+                decisions += items[i - 1].decision;
+                if (top.size() < 3) top.push_back(&items[i - 1]);
+            }
+        push_font(look::bold, 24);
+        ImGui::Text("%d", open);
+        pop_font();
+        ImGui::SameLine(0, 8);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+        ImGui::TextColored(look::muted, "open  ·  %d decision%s", decisions, decisions == 1 ? "" : "s");
+        if (top.empty()) ImGui::TextColored(look::muted, "Nothing waiting on you.");
+        for (const TodoItem* t : top) {
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + col - 30);
+            ImGui::TextColored(t->decision ? look::warn : look::text, "%s", t->text.c_str());
+            ImGui::PopTextWrapPos();
+        }
+        ImGui::SetCursorPosY(r2 - 34);
+        if (link_button("Open your list  >")) go("Home", "To-do");
+    }
+    tile_end();
+
+    // --- headlines
+    tile_begin("##news", "Headlines", ImVec2(col, r3), ICON_FA_NEWSPAPER);
+    {
+        int n = 0;
+        for (std::size_t i = w().news.size(); i > 0 && n < 7; --i) {
+            const NewsItem& it = w().news[i - 1];
+            if (it.tier != "headline" && it.team != me()) continue;
+            ++n;
+            ImGui::TextColored(look::muted, "%s", date_label(it.day).substr(0, 6).c_str());
+            ImGui::SameLine(64);
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + col - 92);
+            ImGui::TextUnformatted(it.headline.c_str());
+            ImGui::PopTextWrapPos();
+        }
+        if (!n) ImGui::TextColored(look::muted, "Quiet week.");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- the club: cap, roster, health, morale
+    tile_begin("##club", "Your club", ImVec2(col, r3), ICON_FA_SACK_DOLLAR);
+    {
+        const auto ros = w().on_team(me(), Status::Roster);
+        int hurt = 0, unhappy = 0;
+        for (const Player* p : ros) {
+            hurt += w().files.at(p->id).injuryGames > 0;
+            unhappy += mood_score(w(), p->id) < -8;
+        }
+        const Money room = cap_room(w(), me(), cap_season(w()));
+        auto fact = [&](const char* k, const std::string& v, ImVec4 c) {
+            ImGui::TextColored(look::muted, "%s", k);
+            ImGui::SameLine(col * 0.48f);
+            push_font(look::semi, 0);
+            ImGui::TextColored(c, "%s", v.c_str());
+            pop_font();
+        };
+        fact("Cap room", money(room), room < 0 ? look::bad : look::text);
+        fact("Roster", fmt("%zu / 53", ros.size()), look::text);
+        fact("Injured", fmt("%d", hurt), hurt ? look::warn : look::good);
+        fact("Unsettled or worse", fmt("%d", unhappy), unhappy ? look::warn : look::good);
+        const double q = director_quality(w(), me());
+        fact("Director of analytics", q < 0 ? std::string("none") : fmt("%.0f %%", 100 * q), q < 0 ? look::muted : look::text);
+        ImGui::SetCursorPosY(r3 - 34);
+        if (link_button("Roster  >")) go("Team", "Roster");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- your director: this week's top line
+    tile_begin("##dir", "Your director", ImVec2(col, r3), ICON_FA_BRAIN);
+    {
+        if (director_quality(w(), me()) < 0) ImGui::TextColored(look::muted, "No director of analytics: no reports.");
+        else {
+            int wk = 0;
+            auto list = hub_report(w(), me(), "practice", "", &wk);
+            const auto opp = ng.opponent.empty() ? std::vector<const Tidbit*>{} : hub_report(w(), me(), "opponent", ng.opponent, &wk);
+            list.insert(list.end(), opp.begin(), opp.end());
+            int n = 0;
+            for (const Tidbit* t : list) {
+                if (++n > 2 || ImGui::GetCursorPosY() > r3 - 110) break;
+                chip(t->tag.c_str(), t->tag == "Regression" ? ImVec4(0.45f, 0.24f, 0.36f, 1) : look::accentDeep, look::text, 0, false);
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + col - 30);
+                ImGui::TextUnformatted(t->text.c_str());
+                ImGui::PopTextWrapPos();
+            }
+            if (!n) ImGui::TextColored(look::muted, "Nothing yet this week.");
+        }
+        ImGui::SetCursorPosY(r3 - 34);
+        if (link_button("Reports  >")) go("Team", "Reports");
+    }
+    tile_end();
+}
+
+// The player page's header band and status strip (the card's top).
+void App::player_header(const Player& p)
+{
+    const float W = ImGui::GetContentRegionAvail().x;
+    const ImVec4 team = p.teamId.empty() ? look::raised : hex_colour(w().L.team(p.teamId).primary);
+    tile_begin("##phead", nullptr, ImVec2(W, 112));
+    {
+        ImDrawList* d = ImGui::GetWindowDrawList();
+        const ImVec2 wp = ImGui::GetWindowPos();
+        // the team's colour as a soft wash on the left
+        d->AddRectFilledMultiColor(ImVec2(wp.x + 1, wp.y + 1), ImVec2(wp.x + W * 0.45f, wp.y + 111), u32(team, 0.45f), u32(team, 0.0f), u32(team, 0.0f), u32(team, 0.45f));
+        // the badge: initials in a ring
+        const ImVec2 c(wp.x + 58, wp.y + 56);
+        d->AddCircleFilled(c, 40, u32(mix(team, look::ground, 0.35f)));
+        d->AddCircle(c, 40, u32(look::accentSoft, 0.55f), 0, 2);
+        std::string ini = p.first.empty() ? "" : std::string(1, p.first[0]);
+        ini += p.last.empty() ? "" : std::string(1, p.last[0]);
+        push_font(look::bold, 28);
+        const ImVec2 ts = ImGui::CalcTextSize(ini.c_str());
+        d->AddText(ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), u32(look::text), ini.c_str());
+        pop_font();
+        ImGui::SetCursorPos(ImVec2(116, 12));
+        ImGui::BeginGroup();
+        push_font(look::bold, 28);
+        ImGui::TextUnformatted(p.name().c_str());
+        pop_font();
+        ImGui::TextColored(look::muted, "%s  ·  age %d  ·  %s  ·  %s", p.position.c_str(), p.age, p.teamId.empty() ? "no team" : tname(p.teamId).c_str(), p.archetype.c_str());
+        ImGui::Dummy(ImVec2(0, 2));
+        chip("OVR", look::raised, look::muted, 0, false);
+        ImGui::SameLine(0, 4);
+        rating_pill(p.overall);
+        ImGui::SameLine(0, 14);
+        chip("POT", look::raised, look::muted, 0, false);
+        ImGui::SameLine(0, 4);
+        rating_pill(p.overallPotential);
+        ImGui::SameLine(0, 14);
+        chip(to_string(p.status), look::raised, look::text, 0, false);
+        ImGui::EndGroup();
+        // the facts, right
+        const float fx = W * 0.58f;
+        auto fact = [&](float x, float y, const char* k, const std::string& v) {
+            ImGui::SetCursorPos(ImVec2(x, y));
+            ImGui::TextColored(look::muted, "%s", k);
+            ImGui::SetCursorPos(ImVec2(x, y + 19));
+            push_font(look::semi, 0);
+            ImGui::TextUnformatted(v.c_str());
+            pop_font();
+        };
+        fact(fx, 14, "Height / weight", fmt("%d'%d\"  ·  %d lb", p.body.heightIn / 12, p.body.heightIn % 12, p.body.weightLb));
+        fact(fx, 60, "College", p.college);
+        const auto ct = w().contracts.find(p.id);
+        fact(fx + W * 0.2f, 14, "Contract", ct == w().contracts.end() ? std::string("none") : fmt("%s x %d", money(ct->second.apy()).c_str(), static_cast<int>(ct->second.years.size())));
+        fact(fx + W * 0.2f, 60, "Experience", fmt("%d year%s pro", p.yearsPro, p.yearsPro == 1 ? "" : "s"));
+    }
+    tile_end();
+    player_strip(p, true);
+}
+
+// the status strip: a tile a question (the director's tile only when asked)
+void App::player_strip(const Player& p, bool directorTile)
+{
+    const float W = ImGui::GetContentRegionAvail().x;
+    const float gap = 8, tw = directorTile ? (W - 4 * gap) / 5 : (W - 3 * gap) / 4, th = 104;
+    const PlayerFile& f = w().files.at(p.id);
+    tile_begin("##health", "Health", ImVec2(tw, th), ICON_FA_HEART_PULSE);
+    if (f.injuryGames > 0) status_dot(look::bad, fmt("Out %.0f-%.0f games", f.injuryLo, f.injuryHi).c_str());
+    else if (f.playingThrough) status_dot(look::warn, "Playing hurt");
+    else status_dot(look::good, "Healthy");
+    ImGui::TextColored(look::muted, "Season wear %.0f %%", 100 * f.wear);
+    thin_bar(static_cast<float>(f.wear), f.wear > 0.6 ? look::warn : look::accent, tw - 30);
+    tile_end();
+    ImGui::SameLine(0, gap);
+    tile_begin("##morale", "Morale", ImVec2(tw, th), ICON_FA_FACE_SMILE);
+    {
+        const double m = mood_score(w(), p.id);
+        const std::string lab = morale_level(w(), p.id).value("label", std::string("?"));
+        status_dot(m >= 5 ? look::good : m >= -3 ? look::accentSoft : m >= -8 ? look::warn : look::bad, lab.c_str());
+        ImGui::TextColored(look::muted, "%s", f.tradeRequested ? "Has asked for a trade" : f.unhappyWeeks ? fmt("%d unhappy weeks", f.unhappyWeeks).c_str() : "No complaints");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+    tile_begin("##season", "This season", ImVec2(tw, th), ICON_FA_CHART_LINE);
+    {
+        double v = 0;
+        float pct = -1;
+        const int season = hub_season();
+        const AnPercentiles& P = hub_pct(season);
+        double games = 0, snaps = 0;
+        hub_stat_value(w(), P, season, p.id, "c:games", games, pct);
+        hub_stat_value(w(), P, season, p.id, "c:snaps", snaps, pct);
+        ImGui::TextColored(look::muted, "%.0f games  ·  %.0f snaps", games, snaps);
+        if (hub_stat_value(w(), P, season, p.id, "m:war", v, pct)) {
+            ImGui::TextColored(look::muted, "WAR %.1f", v);
+            if (pct >= 0) pct_bar(pct, false, tw - 30);
+            else ImGui::TextColored(look::muted, "too few snaps to rank");
+        } else ImGui::TextColored(look::muted, "No value yet");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+    tile_begin("##practice", "Practice", ImVec2(tw, th), ICON_FA_CLIPBOARD);
+    {
+        const PracticeNote* last = nullptr;
+        if (!p.teamId.empty())
+            for (const auto& n : w().teams.at(p.teamId).practiceNotes)
+                if (n.playerId == p.id && (!last || n.season > last->season || (n.season == last->season && n.week >= last->week))) last = &n;
+        if (!last || p.teamId != me()) ImGui::TextColored(look::muted, p.teamId == me() ? "No notes yet." : "Not your player.");
+        else {
+            ImGui::TextColored(look::muted, "Week %d  ·  %s", last->week, last->participation.substr(0, 12).c_str());
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + tw - 30);
+            ImGui::TextColored(last->notable ? look::accentSoft : look::text, "%s", last->note.c_str());
+            ImGui::PopTextWrapPos();
+        }
+    }
+    tile_end();
+    if (!directorTile) {
+        ImGui::Dummy(ImVec2(0, 4));
+        return;
+    }
+    ImGui::SameLine(0, gap);
+    tile_begin("##director", "Your director", ImVec2(tw, th), ICON_FA_BRAIN);
+    {
+        if (director_quality(w(), me()) < 0) ImGui::TextColored(look::muted, "No director.");
+        else {
+            const auto tb = player_tidbits(w(), me(), p.id);
+            if (tb.empty()) ImGui::TextColored(look::muted, "Nothing stands out.");
+            else {
+                push_font(look::body, 14);
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + tw - 30);
+                ImGui::TextUnformatted(tb.front().text.c_str());
+                ImGui::PopTextWrapPos();
+                pop_font();
+                if (ImGui::IsItemHovered() && tb.size() > 1) {
+                    std::string all;
+                    for (const auto& t : tb) all += t.tag + ": " + t.text + "\n";
+                    ImGui::SetTooltip("%s", all.c_str());
+                }
+            }
+        }
+    }
+    tile_end();
+    ImGui::Dummy(ImVec2(0, 4));
+}
+
+// The roster as the table reference: tall rows, chips and pills you read by colour.
+void App::roster_table()
+{
+    auto players = w().on_team(me(), Status::Roster);
+    std::stable_sort(players.begin(), players.end(), [&](const Player* a, const Player* b) {
+        const auto& o = w().pd.groupOrder;
+        const auto ia = std::find(o.begin(), o.end(), a->group) - o.begin(), ib = std::find(o.begin(), o.end(), b->group) - o.begin();
+        return ia != ib ? ia < ib : a->overall > b->overall;
+    });
+    push_font(look::semi, 0);
+    ImGui::Text("%zu players", players.size());
+    pop_font();
+    ImGui::SameLine(0, 10);
+    ImGui::TextColored(look::muted, "Cap room %s", money(cap_room(w(), me(), cap_season(w()))).c_str());
+    ImGui::PushStyleColor(ImGuiCol_TableRowBg, look::tile);
+    ImGui::PushStyleColor(ImGuiCol_TableRowBgAlt, mix(look::tile, look::raised, 0.35f));
+    ImGui::PushStyleColor(ImGuiCol_TableHeaderBg, look::ground);
+    ImGui::PushStyleColor(ImGuiCol_TableBorderLight, look::ground);
+    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(8, 6));
+    const int season = hub_season();
+    const AnPercentiles& P = hub_pct(season);
+    if (ImGui::BeginTable("rosterx", 10, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit,
+                          ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        ImGui::TableSetupScrollFreeze(0, 1);
+        ImGui::TableSetupColumn("POS", ImGuiTableColumnFlags_WidthFixed, 52);
+        ImGui::TableSetupColumn("PLAYER", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("AGE", ImGuiTableColumnFlags_WidthFixed, 34);
+        ImGui::TableSetupColumn("OVR", ImGuiTableColumnFlags_WidthFixed, 44);
+        ImGui::TableSetupColumn("POT", ImGuiTableColumnFlags_WidthFixed, 44);
+        ImGui::TableSetupColumn("HEALTH", ImGuiTableColumnFlags_WidthFixed, 110);
+        ImGui::TableSetupColumn("MORALE", ImGuiTableColumnFlags_WidthFixed, 96);
+        ImGui::TableSetupColumn("CONTRACT", ImGuiTableColumnFlags_WidthFixed, 84);
+        ImGui::TableSetupColumn("ENDS", ImGuiTableColumnFlags_WidthFixed, 54);
+        ImGui::TableSetupColumn(fmt("WAR %d", season).c_str(), ImGuiTableColumnFlags_WidthFixed, 104);
+        // a quiet header: small caps, muted
+        ImGui::TableNextRow(ImGuiTableRowFlags_Headers, 28);
+        for (int c = 0; c < 10; ++c) {
+            ImGui::TableSetColumnIndex(c);
+            push_font(look::semi, 12);
+            ImGui::TextColored(look::muted, "%s", ImGui::TableGetColumnName(c));
+            pop_font();
+        }
+        for (const Player* p : players) {
+            ImGui::TableNextRow(ImGuiTableRowFlags_None, 44);
+            ImGui::PushID(p->id.c_str());
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+            chip(p->group.c_str(), group_colour(p->group), look::text, 40, false);
+            ImGui::TableNextColumn();
+            push_font(look::semi, 0);
+            player_link(p->id);
+            pop_font();
+            push_font(look::body, 13);
+            ImGui::TextColored(look::muted, "%s  ·  %s", p->position.c_str(), p->archetype.c_str());
+            pop_font();
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 9);
+            ImGui::Text("%d", p->age);
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+            rating_pill(p->overall);
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+            const ImVec4 pc = rating_colour(p->overallPotential);
+            chip(fmt("%d", p->overallPotential).c_str(), ImVec4(pc.x, pc.y, pc.z, 0.28f), pc, 40);
+            ImGui::TableNextColumn();
+            const PlayerFile& f = w().files.at(p->id);
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 3);
+            if (f.injuryGames > 0) status_dot(look::bad, fmt("Out %.0f-%.0f", f.injuryLo, f.injuryHi).c_str());
+            else if (f.playingThrough) status_dot(look::warn, "Playing hurt");
+            else status_dot(look::good, "Healthy");
+            thin_bar(static_cast<float>(f.wear), f.wear > 0.6 ? look::warn : look::accent, 96, 4);
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 9);
+            const double m = mood_score(w(), p->id);
+            status_dot(m >= 5 ? look::good : m >= -3 ? look::accentSoft : m >= -8 ? look::warn : look::bad, morale_level(w(), p->id).value("label", std::string("?")).c_str());
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 9);
+            const auto c = w().contracts.find(p->id);
+            if (c != w().contracts.end()) ImGui::TextUnformatted(money(c->second.apy()).c_str());
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+            if (c != w().contracts.end()) {
+                const int end = c->second.last_real_season();
+                const bool soon = end <= w().year.season;
+                chip(fmt("%d", end).c_str(), soon ? ImVec4(0.45f, 0.30f, 0.10f, 1) : look::raised, soon ? look::warn : look::muted, 50, false);
+            }
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 9);
+            double v = 0;
+            float pct = -1;
+            if (hub_stat_value(w(), P, season, p->id, "m:war", v, pct) && pct >= 0) pct_bar(pct, false, 96);
+            else ImGui::TextColored(look::muted, "small sample");
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(4);
+}
+
+// ---------------------------------------------------------------- the second layout (style mock-up, 2026-12-02)
+// "Free from the sidebar": the sections across the top, the screens as pills under them, the club on the left of the
+// bar, the date, the next stop and Continue on the right, the staff's ticker along the bottom. The screen gets the
+// whole width. F2 switches between this and the first layout (--classic starts in the first).
+
+static const char* kWdName[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+constexpr float kTop2 = 64, kTicker2 = 30;
+
+static const char* v2_section_icon(const std::string& s)
+{
+    if (s == "Home") return ICON_FA_HOUSE;
+    if (s == "Team") return ICON_FA_USERS;
+    if (s == "Staff") return ICON_FA_USER_TIE;
+    if (s == "Scouting") return ICON_FA_BINOCULARS;
+    if (s == "Transactions") return ICON_FA_RIGHT_LEFT;
+    if (s == "League") return ICON_FA_TROPHY;
+    return ICON_FA_DATABASE;
+}
+
+static std::string v2_ordinal(int n)
+{
+    const char* suf = (n % 100 >= 11 && n % 100 <= 13) ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th";
+    return fmt("%d%s", n, suf);
+}
+
+// "Nov 7 2027" -> "Nov 7"
+static std::string v2_short_date(int day)
+{
+    const std::string s = date_label(day);
+    const auto k = s.rfind(' ');
+    return k == std::string::npos ? s : s.substr(0, k);
+}
+
+static void v2_centre_text(ImDrawList* d, float cx, float y, ImVec4 c, const char* t)
+{
+    const ImVec2 ts = ImGui::CalcTextSize(t);
+    d->AddText(ImVec2(cx - ts.x * 0.5f, y), u32(c), t);
+}
+
+// small capitals
+static void v2_caps(const char* t, ImVec4 c = look::muted, float size = 12)
+{
+    std::string u = t;
+    for (auto& ch : u) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    push_font(look::semi, size);
+    ImGui::TextColored(c, "%s", u.c_str());
+    pop_font();
+}
+
+// an open ring (the gap at the bottom) filled to t, the number in it and a label in the gap
+static void v2_ring(ImVec2 c, float r, float t, ImVec4 col, const char* big, const char* label)
+{
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    const float pi = 3.14159265f, a0 = 0.75f * pi, a1 = 2.25f * pi;
+    d->PathArcTo(c, r, a0, a1, 48);
+    d->PathStroke(u32(look::raised), ImDrawFlags_None, 6);
+    d->PathArcTo(c, r, a0, a0 + (a1 - a0) * std::clamp(t, 0.f, 1.f), 48);
+    d->PathStroke(u32(col), ImDrawFlags_None, 6);
+    push_font(look::bold, 28);
+    const ImVec2 ts = ImGui::CalcTextSize(big);
+    d->AddText(ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f - 3), u32(look::text), big);
+    pop_font();
+    push_font(look::semi, 11);
+    v2_centre_text(d, c.x, c.y + r - 8, look::muted, label);
+    pop_font();
+}
+
+// a rounded pill (the screens under a section, filters)
+static bool v2_pill(const char* label, bool on, bool outline = false)
+{
+    push_font(look::semi, 14);
+    const ImVec2 ts = ImGui::CalcTextSize(label);
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    const ImVec2 sz(ts.x + 28, ts.y + 12);
+    const bool clicked = ImGui::InvisibleButton(label, sz);
+    const bool hov = ImGui::IsItemHovered();
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    const ImVec2 q(p.x + sz.x, p.y + sz.y);
+    if (on) {
+        d->AddRectFilled(p, q, u32(look::accentDeep), sz.y * 0.5f);
+        d->AddRect(p, q, u32(look::accent, 0.75f), sz.y * 0.5f);
+    } else if (hov) d->AddRectFilled(p, q, u32(look::raised), sz.y * 0.5f);
+    else if (outline) d->AddRect(p, q, u32(look::edge), sz.y * 0.5f);
+    d->AddText(ImVec2(p.x + 14, p.y + 6), u32(on || hov ? look::text : look::muted), label);
+    pop_font();
+    return clicked;
+}
+
+static bool v2_icon_button(const char* label, ImVec2 size)
+{
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, look::raised);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, look::accentDeep);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8);
+    push_font(look::body, 18);
+    const bool r = ImGui::Button(label, size);
+    pop_font();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(3);
+    return r;
+}
+
+void App::top_bar2()
+{
+    const float W = ImGui::GetIO().DisplaySize.x;
+    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowSize(ImVec2(W, kTop2));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, look::tile);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    ImGui::Begin("##top2", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor();
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    d->AddLine(ImVec2(0, kTop2 - 2), ImVec2(W, kTop2 - 2), u32(look::edge));
+    d->AddLine(ImVec2(0, kTop2 - 1), ImVec2(W, kTop2 - 1), IM_COL32(0, 0, 0, 170));
+    if (busy) {
+        ImGui::SetCursorPos(ImVec2(24, 22));
+        if (loading) {
+            ImGui::TextColored(look::accentSoft, "Loading %s...", loadName.c_str());
+            ImGui::SameLine();
+            ImGui::TextColored(look::muted, "replaying the league, now at %s", date_label(loadDay.load()).c_str());
+        } else {
+            ImGui::TextColored(look::accentSoft, "Simulating...");
+            ImGui::SameLine();
+            ImGui::TextColored(look::muted, "%s", busyLine.c_str());
+            ImGui::SetCursorPos(ImVec2(W - 126, 12));
+            if (ImGui::Button("Stop", ImVec2(110, 40))) s->stop_request = true;
+        }
+        ImGui::End();
+        return;
+    }
+
+    // the club: badge, name, record and place
+    const ImVec4 tc = hex_colour(w().L.team(me()).primary);
+    d->AddRectFilled(ImVec2(18, 12), ImVec2(58, 52), u32(tc), 8);
+    d->AddLine(ImVec2(22, 13), ImVec2(54, 13), IM_COL32(255, 255, 255, 70));
+    push_font(look::bold, 15);
+    v2_centre_text(d, 38, 22, ImVec4(1, 1, 1, 1), abbr(me()).c_str());
+    pop_font();
+    ImGui::SetCursorPos(ImVec2(70, 11));
+    push_font(look::semi, 17);
+    ImGui::TextUnformatted(tname(me()).c_str());
+    pop_font();
+    ImGui::SetCursorPos(ImVec2(70, 34));
+    push_font(look::body, 13);
+    const TeamRecord& rec = table().of(me());
+    ImGui::TextColored(look::muted, "%s  ·  %s in the %s", record(me()).c_str(), v2_ordinal(rec.divRank).c_str(), w().L.division(w().L.team(me()).divisionId).name.c_str());
+    pop_font();
+
+    // the sections
+    float x = 290;
+    for (const auto& sec : kSections) {
+        const bool cur = section == sec.name;
+        ImGui::PushID(sec.name);
+        push_font(look::semi, 15);
+        const std::string label = std::string(v2_section_icon(sec.name)) + "  " + sec.name;
+        const ImVec2 ts = ImGui::CalcTextSize(label.c_str());
+        ImGui::SetCursorPos(ImVec2(x - 10, 0));
+        if (ImGui::InvisibleButton("##sec", ImVec2(ts.x + 20, kTop2 - 2))) {
+            auto it = lastScreen.find(sec.name);
+            go(sec.name, it != lastScreen.end() ? it->second : sec.screens.front());
+        }
+        const bool hov = ImGui::IsItemHovered();
+        if (hov && !cur) d->AddRectFilled(ImVec2(x - 10, 10), ImVec2(x + ts.x + 10, kTop2 - 10), u32(look::raised), 6);
+        d->AddText(ImVec2(x, (kTop2 - ts.y) * 0.5f - 1), u32(cur || hov ? look::text : look::muted), label.c_str());
+        if (cur) d->AddRectFilled(ImVec2(x - 2, kTop2 - 5), ImVec2(x + ts.x + 2, kTop2 - 2), u32(look::accent), 1.5f);
+        pop_font();
+        ImGui::PopID();
+        x += ts.x + 26;
+    }
+
+    // right: Continue, the to-do bell, save / load, the date and the next stop
+    float rx = W - 16 - 156;
+    ImGui::SetCursorPos(ImVec2(rx, 12));
+    ImGui::PushStyleColor(ImGuiCol_Button, mix(look::tile, look::accentDeep, 0.75f)); // the week strip's today box
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, mix(look::tile, look::accentDeep, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, mix(look::accentDeep, look::accent, 0.35f));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(look::accent.x, look::accent.y, look::accent.z, 0.55f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1);
+    push_font(look::semi, 17);
+    ImGui::PushStyleColor(ImGuiCol_Text, look::accentSoft);
+    if (clock.live) {
+        if (ImGui::Button(clock.yours ? "Staff pick" : "Next pick", ImVec2(156, 40))) start_job("The next pick", [this] { s->draft_next(); });
+    } else if (ImGui::Button("Continue  " ICON_FA_FORWARD, ImVec2(156, 40))) start_continue();
+    pop_font();
+    ImGui::PopStyleVar(2);
+    ImGui::PopStyleColor(5);
+
+    rx -= 52;
+    ImGui::SetCursorPos(ImVec2(rx, 14));
+    if (v2_icon_button(ICON_FA_BELL "##todo2", ImVec2(40, 36))) go("Home", "To-do");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Your to-do list");
+    if (const int n = s->open_todos()) {
+        d->AddCircleFilled(ImVec2(rx + 32, 18), 9, u32(look::bad));
+        push_font(look::semi, 11);
+        v2_centre_text(d, rx + 32, 11, ImVec4(1, 1, 1, 1), fmt("%d", n).c_str());
+        pop_font();
+    }
+    rx -= 46;
+    ImGui::SetCursorPos(ImVec2(rx, 14));
+    if (v2_icon_button(ICON_FA_FLOPPY_DISK "##save2", ImVec2(40, 36)) || saveOpen) {
+        ImGui::OpenPopup("##saveload");
+        if (!saveOpen || saveName.empty()) saveName = default_save_name();
+        saveOpen = keepSaves;
+        savesListed = -100;
+    }
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Save / Load");
+    ImGui::SetNextWindowPos(ImVec2(W - 900, kTop2 + 2));
+    ImGui::SetNextWindowSize(ImVec2(880, 0));
+    if (ImGui::BeginPopup("##saveload")) {
+        save_load_panel(true);
+        ImGui::EndPopup();
+    }
+
+    const float bw = 300, x0 = rx - 12 - bw;
+    const Stop nx = s->next_stop();
+    std::string line = s->next_stop_line();
+    if (line.rfind("Next stop: ", 0) == 0) line = line.substr(11);
+    ImGui::SetCursorPos(ImVec2(x0, 0));
+    if (ImGui::InvisibleButton("##stopbox", ImVec2(bw, kTop2 - 2)) || keepDetail) ImGui::OpenPopup("##nextdetail");
+    if (ImGui::IsItemHovered()) d->AddRectFilled(ImVec2(x0, 9), ImVec2(x0 + bw, kTop2 - 9), u32(look::raised), 6);
+    std::string part = w().part();
+    if (!part.empty()) part[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(part[0])));
+    ImGui::PushClipRect(ImVec2(x0, 0), ImVec2(x0 + bw, kTop2), true);
+    push_font(look::semi, 15);
+    const std::string top = fmt("%s %s  ·  %s", kWdName[weekday(w().today)], date_label(w().today).c_str(), part.c_str());
+    d->AddText(ImVec2(x0 + bw - 10 - ImGui::CalcTextSize(top.c_str()).x, 12), u32(look::text), top.c_str());
+    pop_font();
+    push_font(look::body, 13);
+    const std::string nxt = "Next: " + line;
+    d->AddText(ImVec2(x0 + bw - 10 - ImGui::CalcTextSize(nxt.c_str()).x, 34), u32(nx.hard ? look::warn : look::muted), nxt.c_str());
+    pop_font();
+    ImGui::PopClipRect();
+    ImGui::SetNextWindowPos(ImVec2(W - 660, kTop2 + 2));
+    ImGui::SetNextWindowSize(ImVec2(640, 0));
+    if (ImGui::BeginPopup("##nextdetail")) {
+        v2_caps("What will be simmed", look::accentSoft, 13);
+        for (const auto& l : s->next_stop_detail()) {
+            ImGui::Bullet();
+            ImGui::TextWrapped("%s", l.c_str());
+        }
+        if (nx.hard) ImGui::TextColored(look::bad, "A major event: Continue always stops there.");
+        ImGui::EndPopup();
+    }
+    ImGui::End();
+}
+
+void App::subnav2()
+{
+    const Section* sec = nullptr;
+    for (const auto& sc : kSections)
+        if (section == sc.name) sec = &sc;
+    if (!sec) return;
+    for (std::size_t i = 0; i < sec->screens.size(); ++i) {
+        const char* scr = sec->screens[i];
+        if (i) ImGui::SameLine(0, 6);
+        if (v2_pill(scr, screen == scr && player.empty() && boxGame.empty())) go(section, scr);
+    }
+    if (!player.empty() || !boxGame.empty()) { // the trail: a page open over the screen
+        const Player* p = player.empty() ? nullptr : w().player(player);
+        ImGui::SameLine(0, 18);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6);
+        ImGui::TextColored(look::muted, ICON_FA_CHEVRON_RIGHT);
+        ImGui::SameLine(0, 10);
+        push_font(look::semi, 15);
+        ImGui::TextUnformatted(p ? p->name().c_str() : "Box score");
+        pop_font();
+    }
+    ImGui::Dummy(ImVec2(0, 4));
+}
+
+void App::ticker2()
+{
+    if (busy) return;
+    const ImVec2 D = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowPos(ImVec2(0, D.y - kTicker2));
+    ImGui::SetNextWindowSize(ImVec2(D.x, kTicker2));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, look::tile);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16, 5));
+    ImGui::Begin("##ticker2", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor();
+    ImGui::GetWindowDrawList()->AddLine(ImVec2(0, D.y - kTicker2), ImVec2(D.x, D.y - kTicker2), u32(look::edge));
+    push_font(look::semi, 11);
+    chip("STAFF", look::accentDeep, look::accentSoft, 0, false);
+    pop_font();
+    ImGui::SameLine(0, 12);
+    const auto& log = s->staff_log();
+    std::string t;
+    for (std::size_t i = log.size(), k = 0; i > 0 && k < 6; --i, ++k) {
+        if (k) t += "      •      ";
+        t += v2_short_date(log[i - 1].day) + "   " + log[i - 1].text;
+    }
+    push_font(look::body, 14);
+    ImGui::TextColored(look::muted, "%s", t.c_str());
+    pop_font();
+    ImGui::End();
+}
+
+void App::main_area2()
+{
+    const ImVec2 D = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowPos(ImVec2(0, kTop2));
+    ImGui::SetNextWindowSize(ImVec2(D.x, D.y - kTop2 - (busy ? 0 : kTicker2)));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(24, 14));
+    ImGui::Begin("##main2", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::PopStyleVar();
+    if (busy) {
+        ImGui::TextColored(look::accentSoft, loading ? "Loading a save..." : "Simulating to the next stop...");
+        ImGui::TextColored(look::muted, loading ? "The league is replayed from its seed with every command you gave; the window comes back when it's there."
+                                                : "The window comes back at the stop (Stop returns control at the end of the day).");
+        ImGui::End();
+        return;
+    }
+    subnav2();
+    if (!message.empty()) {
+        ImGui::TextColored(look::accentSoft, "%s", message.c_str());
+        ImGui::SameLine();
+        if (ImGui::SmallButton("x")) message.clear();
+    }
+    if (!player.empty()) player_page();
+    else if (!boxGame.empty()) box_score(boxGame);
+    else dispatch();
+    ImGui::End();
+    ticker2();
+}
+
+
+// ---- the pill sheet (style mock-up): the stoplight tiers and the elite candidates side by side
+void App::pill_sheet()
+{
+    struct E {
+        const char* name;
+        const char* note;
+        ImVec4 fill, sheen, border, text;
+        bool gem;
+    };
+    const ImVec4 dark{0.08f, 0.09f, 0.12f, 1}, none{0, 0, 0, 0}, white{1, 1, 1, 1};
+    const E es[] = {
+        {"Platinum", "flat silver-white", {0.86f, 0.88f, 0.92f, 1}, none, none, dark, false},
+        {"Platinum sheen", "two-tone, like polished metal", {0.70f, 0.73f, 0.80f, 1}, {0.96f, 0.97f, 1.0f, 1}, {1, 1, 1, 0.9f}, dark, false},
+        {"Diamond", "icy white, cyan edge, a gem", {0.62f, 0.86f, 0.98f, 1}, {0.95f, 0.99f, 1.0f, 1}, {0.45f, 0.88f, 1.0f, 1}, dark, true},
+        {"Pearl", "warm white", {0.94f, 0.91f, 0.85f, 1}, none, none, dark, false},
+        {"White ring", "dark pill, white ring and number", {0.10f, 0.11f, 0.15f, 1}, none, {0.95f, 0.96f, 1.0f, 1}, white, false},
+        {"Violet", "games' usual top tier", {0.62f, 0.42f, 0.98f, 1}, none, none, white, false},
+        {"Cobalt", "deep blue", {0.25f, 0.45f, 0.95f, 1}, none, none, white, false},
+        {"Cyan", "bright, broadcast", {0.16f, 0.78f, 0.90f, 1}, none, none, dark, false},
+        {"Holo", "violet over blue, two-tone", {0.30f, 0.50f, 0.98f, 1}, {0.68f, 0.48f, 1.0f, 1}, none, white, false},
+    };
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    auto pill = [&](ImVec2 p, float w, float h, const std::string& txt, ImVec4 fill, ImVec4 sheen, ImVec4 border, ImVec4 tc, bool gem, float fs) {
+        const float r = h * 0.5f;
+        const ImVec2 q(p.x + w, p.y + h);
+        if (sheen.w > 0) { // a smooth top-to-bottom gradient, sheen to fill
+            const int v0 = d->VtxBuffer.Size;
+            d->AddRectFilled(p, q, IM_COL32_WHITE, r);
+            ImGui::ShadeVertsLinearColorGradientKeepAlpha(d, v0, d->VtxBuffer.Size, p, ImVec2(p.x, q.y), u32(sheen), u32(fill));
+        } else if (fill.w > 0) d->AddRectFilled(p, q, u32(fill), r);
+        if (border.w > 0) d->AddRect(p, q, u32(border), r, 0, h > 30 ? 2.0f : 1.5f);
+        push_font(gem ? look::semi : look::bold, fs); // the bold face carries no icons
+        const std::string t = gem ? std::string(ICON_FA_GEM " ") + txt : txt;
+        const ImVec2 ts = ImGui::CalcTextSize(t.c_str());
+        d->AddText(ImVec2(p.x + (w - ts.x) * 0.5f, p.y + (h - ts.y) * 0.5f), u32(tc), t.c_str());
+        pop_font();
+    };
+    auto tier = [&](ImVec2 p, int v) {
+        const ImVec4 c = rating_colour(v);
+        pill(p, 50, 24, fmt("%d", v), c, ImVec4(0, 0, 0, 0), ImVec4(0, 0, 0, 0), v >= 60 && v < 70 ? ImVec4(0.12f, 0.10f, 0.02f, 1) : white, false, 15);
+    };
+
+    push_font(look::bold, 24);
+    ImGui::TextUnformatted("Rating pills: the stoplight and an elite colour");
+    pop_font();
+    ImGui::TextColored(look::muted, "Red below 60, yellow 60-69, green 70-84; the elite colour at 85 and up. Each row: the four tiers as they sit in a table, the potential chip (the faint version), a large one, and a roster row.");
+    ImGui::Dummy(ImVec2(0, 6));
+    const ImVec2 o = ImGui::GetCursorScreenPos();
+    const float colX[] = {300, 370, 440, 520, 610, 700, 840};
+    push_font(look::semi, 11);
+    const char* heads[] = {"BELOW 60", "60-69", "70-84", "ELITE", "POTENTIAL", "LARGE", "IN A ROW"};
+    for (int k = 0; k < 7; ++k) d->AddText(ImVec2(o.x + colX[k], o.y), u32(look::muted), heads[k]);
+    pop_font();
+    const float rowH = 66;
+    for (int i = 0; i < static_cast<int>(sizeof es / sizeof es[0]); ++i) {
+        const E& e = es[i];
+        const float y = o.y + 24 + i * rowH;
+        d->AddRectFilled(ImVec2(o.x, y), ImVec2(o.x + 1240, y + rowH - 8), u32(look::tile), 6);
+        d->AddLine(ImVec2(o.x + 6, y + 1), ImVec2(o.x + 1234, y + 1), IM_COL32(255, 255, 255, 22));
+        push_font(look::semi, 16);
+        d->AddText(ImVec2(o.x + 16, y + 10), u32(look::text), fmt("%d.  %s", i + 1, e.name).c_str());
+        pop_font();
+        push_font(look::body, 13);
+        d->AddText(ImVec2(o.x + 38, y + 32), u32(look::muted), e.note);
+        pop_font();
+        const float py = y + (rowH - 8 - 24) * 0.5f;
+        tier(ImVec2(o.x + colX[0], py), 52);
+        tier(ImVec2(o.x + colX[1], py), 64);
+        tier(ImVec2(o.x + colX[2], py), 77);
+        pill(ImVec2(o.x + colX[3], py), e.gem ? 62 : 50, 24, "88", e.fill, e.sheen, e.border, e.text, e.gem, 15);
+        // the potential chip: the colour faint behind, the number in the colour
+        const ImVec4 hue = e.sheen.w > 0 ? mix(e.fill, e.sheen, 0.5f) : (e.border.w > 0 && e.fill.x < 0.2f ? e.border : e.fill);
+        pill(ImVec2(o.x + colX[4], py), 50, 24, "93", ImVec4(hue.x, hue.y, hue.z, 0.22f), ImVec4(0, 0, 0, 0), e.border.w > 0 ? ImVec4(e.border.x, e.border.y, e.border.z, 0.45f) : ImVec4(0, 0, 0, 0), hue, false, 15);
+        pill(ImVec2(o.x + colX[5], y + (rowH - 8 - 40) * 0.5f), e.gem ? 104 : 84, 40, "94", e.fill, e.sheen, e.border, e.text, e.gem, 24);
+        // a roster row
+        const float rx = o.x + colX[6];
+        push_font(look::semi, 15);
+        d->AddText(ImVec2(rx, py + 2), u32(look::text), "Casey Birchwick");
+        pop_font();
+        tier(ImVec2(rx + 150, py), 71);
+        pill(ImVec2(rx + 210, py), e.gem ? 62 : 50, 24, "87", e.fill, e.sheen, e.border, e.text, e.gem, 15);
+        tier(ImVec2(rx + (e.gem ? 282 : 270), py), 63);
+    }
+    ImGui::Dummy(ImVec2(1240, 24 + rowH * (sizeof es / sizeof es[0])));
+}
+
+// ---- Home: the next game across the top, what needs you and the club beside it, the week, then four reads
+void App::home2()
+{
+    stop_banner();
+    const float gap = 12, W = ImGui::GetContentRegionAvail().x;
+    const float rA = 230, rB = 118;
+    const float rC = std::max(250.0f, ImGui::GetContentRegionAvail().y - rA - rB - 2 * gap - 2);
+    const float wM = std::floor(W * 0.5f - gap * 0.5f), wQ = std::floor((W - wM - 2 * gap) / 2);
+    const auto ng = s->next_game();
+    const Standings& st = table();
+
+    // --- the matchup
+    tile_begin("##match", nullptr, ImVec2(wM, rA));
+    if (ng.opponent.empty()) ImGui::TextColored(look::muted, "No game on the schedule.");
+    else {
+        ImDrawList* d = ImGui::GetWindowDrawList();
+        const ImVec2 o = ImGui::GetWindowPos();
+        const ImVec4 us = hex_colour(w().L.team(me()).primary), them = hex_colour(w().L.team(ng.opponent).primary);
+        const float mid = o.x + wM * 0.5f;
+        d->AddRectFilledMultiColor(ImVec2(o.x + 2, o.y + 2), ImVec2(mid, o.y + rA - 2), u32(us, 0.55f), u32(us, 0.0f), u32(us, 0.0f), u32(us, 0.55f));
+        d->AddRectFilledMultiColor(ImVec2(mid, o.y + 2), ImVec2(o.x + wM - 2, o.y + rA - 2), u32(them, 0.0f), u32(them, 0.55f), u32(them, 0.55f), u32(them, 0.0f));
+        push_font(look::semi, 12);
+        v2_centre_text(d, mid, o.y + 14, look::muted, fmt("WEEK %d  ·  %s %s  ·  %s", ng.week, kWdName[weekday(ng.day)], v2_short_date(ng.day).c_str(), ng.home ? "HOME" : "AWAY").c_str());
+        pop_font();
+        auto side = [&](const std::string& t, bool left) {
+            const TeamRecord& r = st.of(t);
+            const float x = left ? o.x + 28 : o.x + wM - 28;
+            push_font(look::bold, 54);
+            const std::string ab = abbr(t);
+            d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(ab.c_str()).x, o.y + 28), u32(look::text), ab.c_str());
+            pop_font();
+            push_font(look::semi, 15);
+            const std::string nm = w().L.team(t).fullName;
+            d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(nm.c_str()).x, o.y + 98), u32(look::text), nm.c_str());
+            pop_font();
+            push_font(look::body, 13);
+            const std::string rs = fmt("%d-%d%s  ·  %s in division", r.w, r.l, r.t ? fmt("-%d", r.t).c_str() : "", v2_ordinal(r.divRank).c_str());
+            d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(rs.c_str()).x, o.y + 120), u32(look::muted), rs.c_str());
+            pop_font();
+        };
+        side(me(), true);
+        side(ng.opponent, false);
+        const int days = ng.day - w().today;
+        push_font(look::bold, 34);
+        v2_centre_text(d, mid, o.y + 42, look::text, days <= 0 ? "TODAY" : fmt("%d", days).c_str());
+        pop_font();
+        push_font(look::semi, 11);
+        v2_centre_text(d, mid, o.y + 86, look::muted, days <= 0 ? "GAME DAY" : days == 1 ? "DAY TO KICKOFF" : "DAYS TO KICKOFF");
+        pop_font();
+        // points for and against a game, mirrored from the middle (the better side in violet)
+        auto per = [&](const std::string& t, bool pf) {
+            const TeamRecord& r = st.of(t);
+            const int g = r.w + r.l + r.t;
+            return g ? (pf ? r.pf : r.pa) / static_cast<double>(g) : 0.0;
+        };
+        const char* labs[] = {"POINTS SCORED", "POINTS ALLOWED"};
+        for (int k = 0; k < 2; ++k) {
+            const double a = per(me(), k == 0), b = per(ng.opponent, k == 0);
+            const float y = o.y + 150 + k * 24, half = wM * 0.25f, inner = 64;
+            const double mx = std::max(1.0, std::max(a, b));
+            const float la = half * static_cast<float>(a / mx), lb = half * static_cast<float>(b / mx);
+            const bool aBetter = k == 0 ? a > b : a < b;
+            push_font(look::semi, 11);
+            v2_centre_text(d, mid, y, look::muted, labs[k]);
+            pop_font();
+            d->AddRectFilled(ImVec2(mid - inner - half, y + 4), ImVec2(mid - inner, y + 10), u32(look::raised), 3);
+            d->AddRectFilled(ImVec2(mid - inner - la, y + 4), ImVec2(mid - inner, y + 10), u32(aBetter ? look::accent : look::muted), 3);
+            d->AddRectFilled(ImVec2(mid + inner, y + 4), ImVec2(mid + inner + half, y + 10), u32(look::raised), 3);
+            d->AddRectFilled(ImVec2(mid + inner, y + 4), ImVec2(mid + inner + lb, y + 10), u32(aBetter ? look::muted : look::accent), 3);
+            push_font(look::semi, 14);
+            const std::string sa = fmt("%.1f", a), sb = fmt("%.1f", b);
+            d->AddText(ImVec2(mid - inner - half - 10 - ImGui::CalcTextSize(sa.c_str()).x, y - 2), u32(look::text), sa.c_str());
+            d->AddText(ImVec2(mid + inner + half + 10, y - 2), u32(look::text), sb.c_str());
+            pop_font();
+        }
+        ImGui::SetCursorPos(ImVec2(12, rA - 34));
+        if (link_button("Game plan  >")) go("Team", "Game plan");
+        const float lw = ImGui::CalcTextSize("Opponent report  >").x + 10;
+        ImGui::SetCursorPos(ImVec2(wM - 12 - lw, rA - 34));
+        if (link_button("Opponent report  >")) {
+            go("Team", "Reports");
+            reportView = "Opponent";
+        }
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- what needs you
+    tile_begin("##needs", "Needs you", ImVec2(wQ, rA), ICON_FA_BELL);
+    {
+        int open = 0, decisions = 0;
+        std::vector<const TodoItem*> top;
+        const auto& items = s->todos();
+        for (std::size_t i = items.size(); i > 0; --i)
+            if (items[i - 1].open) {
+                ++open;
+                decisions += items[i - 1].decision;
+                if (top.size() < 3) top.push_back(&items[i - 1]);
+            }
+        if (!open) {
+            ImGui::Dummy(ImVec2(0, 12));
+            push_font(look::body, 38);
+            ImGui::TextColored(look::good, ICON_FA_CIRCLE_CHECK);
+            pop_font();
+            ImGui::SameLine(0, 14);
+            ImGui::BeginGroup();
+            push_font(look::semi, 19);
+            ImGui::TextUnformatted("All clear");
+            pop_font();
+            ImGui::TextColored(look::muted, "Nothing is waiting on you.");
+            ImGui::EndGroup();
+        } else {
+            push_font(look::bold, 30);
+            ImGui::Text("%d", open);
+            pop_font();
+            ImGui::SameLine(0, 8);
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 11);
+            ImGui::TextColored(look::muted, "open  ·  %d decision%s", decisions, decisions == 1 ? "" : "s");
+            for (const TodoItem* t : top) {
+                if (ImGui::GetCursorPosY() > rA - 70) break;
+                if (t->decision) {
+                    push_font(look::semi, 12);
+                    chip("DECISION", ImVec4(0.45f, 0.30f, 0.10f, 1), look::warn, 0, false);
+                    pop_font();
+                }
+                ImGui::PushTextWrapPos(0);
+                ImGui::TextUnformatted(t->text.c_str());
+                ImGui::PopTextWrapPos();
+            }
+        }
+        ImGui::SetCursorPos(ImVec2(12, rA - 34));
+        if (link_button("To-do list  >")) go("Home", "To-do");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    // --- the club in four numbers
+    tile_begin("##club2", "Your club", ImVec2(wQ, rA), ICON_FA_SACK_DOLLAR);
+    {
+        const auto ros = w().on_team(me(), Status::Roster);
+        int hurt = 0, unsettled = 0;
+        for (const Player* p : ros) {
+            hurt += w().files.at(p->id).injuryGames > 0;
+            unsettled += mood_score(w(), p->id) < -3;
+        }
+        const int cs = cap_season(w());
+        const Money room = cap_room(w(), me(), cs);
+        const float cw = (wQ - 28) / 2;
+        auto kpi = [&](float x, float y, const char* k, const std::string& v, const std::string& sub, ImVec4 c) {
+            ImGui::SetCursorPos(ImVec2(x, y));
+            v2_caps(k);
+            ImGui::SetCursorPos(ImVec2(x, y + 16));
+            push_font(look::bold, 26);
+            ImGui::TextColored(c, "%s", v.c_str());
+            pop_font();
+            ImGui::SetCursorPos(ImVec2(x, y + 50));
+            push_font(look::body, 13);
+            ImGui::TextColored(look::muted, "%s", sub.c_str());
+            pop_font();
+        };
+        kpi(14, 38, "Cap room", money(room), "of " + money(league_cap(w(), cs)), room < 0 ? look::bad : look::text);
+        kpi(14 + cw, 38, "Roster", fmt("%zu / %d", ros.size(), roster_limit(w())), fmt("practice squad %d", w().count(me(), Status::PracticeSquad)), look::text);
+        kpi(14, 114, "Injured", fmt("%d", hurt), "on the roster", hurt ? look::warn : look::good);
+        kpi(14 + cw, 114, "Unsettled", fmt("%d", unsettled), "unsettled or worse", unsettled ? look::warn : look::good);
+        ImGui::SetCursorPos(ImVec2(12, rA - 34));
+        if (link_button("Roster  >")) go("Team", "Roster");
+    }
+    tile_end();
+
+    // --- the week: today and the six days after it
+    tile_begin("##week2", nullptr, ImVec2(W, rB));
+    {
+        ImDrawList* d = ImGui::GetWindowDrawList();
+        const ImVec2 o = ImGui::GetWindowPos();
+        ImGui::SetCursorPos(ImVec2(14, 12));
+        ImGui::TextColored(look::accent, ICON_FA_CALENDAR);
+        ImGui::SameLine(0, 7);
+        v2_caps("This week", look::accentSoft, 13);
+        ImGui::SetCursorPos(ImVec2(12, rB - 34));
+        if (link_button("Calendar  >")) go("Home", "Calendar");
+        const float x0 = 150, cw = (W - x0 - 10) / 7;
+        for (int i = 0; i < 7; ++i) {
+            const int dd = w().today + i;
+            const float x = o.x + x0 + i * cw;
+            if (i == 0) d->AddRectFilled(ImVec2(x + 2, o.y + 8), ImVec2(x + cw - 4, o.y + rB - 8), u32(look::accentDeep, 0.6f), 6);
+            else d->AddLine(ImVec2(x, o.y + 14), ImVec2(x, o.y + rB - 14), u32(look::edge));
+            ImGui::PushClipRect(ImVec2(x, o.y), ImVec2(x + cw - 6, o.y + rB - 8), true);
+            ImGui::SetCursorScreenPos(ImVec2(x + 12, o.y + 10));
+            push_font(look::bold, 22);
+            ImGui::Text("%d", civil(dd).day);
+            pop_font();
+            ImGui::SameLine(0, 7);
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+            v2_caps(i == 0 ? "today" : kWdName[weekday(dd)], i == 0 ? look::accentSoft : look::muted);
+            ImGui::SetCursorScreenPos(ImVec2(x + 12, o.y + 46));
+            ImGui::BeginGroup();
+            ImGui::PushTextWrapPos(x + cw - 14 - o.x);
+            const int wk = w().year.week_of(dd);
+            if (wk > 0 && w().year.weekGames[static_cast<std::size_t>(wk - 1)] == dd)
+                for (const auto& gm : w().season.schedule.games)
+                    if (gm.week == wk && (gm.home == me() || gm.away == me())) {
+                        push_font(look::semi, 14);
+                        chip(((gm.home == me() ? "vs " : "@ ") + abbr(gm.home == me() ? gm.away : gm.home)).c_str(), look::accent, look::onAccent, 0, false);
+                        pop_font();
+                    }
+            push_font(look::body, 13);
+            if (dd == w().year.tradeDeadline) ImGui::TextColored(look::warn, "Trade deadline");
+            for (const YearEvent* e : w().year.on(dd)) ImGui::TextColored(look::warn, "%s", e->name.c_str());
+            if (i > 0) {
+                const Stop stp = s->stop_on(dd, true);
+                if (stp.kind == StopKind::MondayRecap) ImGui::TextColored(look::muted, "Recap");
+                else if (stp.kind == StopKind::Saturday) ImGui::TextColored(look::muted, "Decisions due");
+                else if (stp.kind != StopKind::None && stp.kind != StopKind::GameDay) ImGui::TextColored(stp.hard ? look::bad : look::muted, "Stop");
+            }
+            pop_font();
+            ImGui::PopTextWrapPos();
+            ImGui::EndGroup();
+            ImGui::PopClipRect();
+        }
+    }
+    tile_end();
+
+    // --- four reads: the last game, the division, your director, the league
+    const float wC = std::floor((W - 3 * gap) / 4);
+    tile_begin("##last2", "Last game", ImVec2(wC, rC), ICON_FA_CHART_LINE);
+    {
+        const GameResult* g = s->last_game();
+        const SimBoxScore* b = g ? s->engine().box(g->gameId) : nullptr;
+        if (!b) ImGui::TextColored(look::muted, "No game yet.");
+        else {
+            const bool home = b->home == me();
+            const int us = b->score[home ? 0 : 1], them = b->score[home ? 1 : 0];
+            push_font(look::bold, 30);
+            ImGui::TextColored(us > them ? look::good : us < them ? look::bad : look::text, "%s %d-%d", us > them ? "W" : us < them ? "L" : "T", us, them);
+            pop_font();
+            ImGui::SameLine(0, 10);
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 11);
+            ImGui::TextColored(look::muted, "%s %s", home ? "vs" : "at", tname(home ? b->away : b->home).c_str());
+            const GameWp wp = hub_game_wp(w(), *b, 1);
+            if (wp.home.size() > 1) {
+                ImGui::Dummy(ImVec2(0, 6));
+                const ImVec2 o = ImGui::GetCursorScreenPos();
+                const float gw = wC - 30, gh = std::max(60.0f, rC - 190);
+                ImDrawList* d = ImGui::GetWindowDrawList();
+                d->AddRectFilled(o, ImVec2(o.x + gw, o.y + gh), u32(look::ground, 0.6f), 4);
+                d->AddLine(ImVec2(o.x, o.y + gh * 0.5f), ImVec2(o.x + gw, o.y + gh * 0.5f), u32(look::edge));
+                for (int q = 1; q < 4; ++q) d->AddLine(ImVec2(o.x + gw * q / 4, o.y), ImVec2(o.x + gw * q / 4, o.y + gh), u32(look::edge, 0.5f));
+                const std::size_t n = wp.home.size();
+                for (std::size_t i = 1; i < n; ++i) {
+                    const double a = home ? wp.home[i - 1] : 1 - wp.home[i - 1], c = home ? wp.home[i] : 1 - wp.home[i];
+                    d->AddLine(ImVec2(o.x + gw * (i - 1) / (n - 1), o.y + 4 + (gh - 8) * static_cast<float>(1 - a)), ImVec2(o.x + gw * i / (n - 1), o.y + 4 + (gh - 8) * static_cast<float>(1 - c)),
+                               u32(c >= 0.5 ? look::accent : look::bad), 2.0f);
+                }
+                ImGui::Dummy(ImVec2(gw, gh));
+                push_font(look::body, 13);
+                ImGui::TextColored(look::muted, "Your win probability, play by play (quarters marked)");
+                pop_font();
+            }
+            ImGui::SetCursorPos(ImVec2(12, rC - 34));
+            if (link_button("Win probability  >")) {
+                go("Home", "Recap");
+                recapView = "Win probability";
+            }
+            ImGui::SameLine(0, 10);
+            if (link_button("Box score  >")) boxGame = g->gameId;
+        }
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    tile_begin("##div2", "Your division", ImVec2(wC, rC), ICON_FA_TROPHY);
+    {
+        const std::string div = w().L.team(me()).divisionId;
+        push_font(look::body, 13);
+        ImGui::TextColored(look::muted, "%s", w().L.division(div).name.c_str());
+        pop_font();
+        std::vector<const TeamRecord*> rows;
+        for (const auto& r : st.teams)
+            if (w().L.team(r.teamId).divisionId == div) rows.push_back(&r);
+        std::stable_sort(rows.begin(), rows.end(), [](const TeamRecord* a, const TeamRecord* c) { return a->divRank < c->divRank; });
+        if (ImGui::BeginTable("##div2t", 5, ImGuiTableFlags_SizingStretchProp)) {
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 18);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 40);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 34);
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 34);
+            ImGui::TableNextRow();
+            for (const char* h : {"", "Team", "W-L", "PF", "PA"}) {
+                ImGui::TableNextColumn();
+                v2_caps(h, look::muted, 11);
+            }
+            for (const TeamRecord* r : rows) {
+                const bool mine = r->teamId == me();
+                ImGui::TableNextRow(ImGuiTableRowFlags_None, 34);
+                if (mine) ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, u32(look::accent, 0.16f));
+                ImGui::TableNextColumn();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+                ImGui::TextColored(look::muted, "%d", r->divRank);
+                ImGui::TableNextColumn();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+                const ImVec2 p = ImGui::GetCursorScreenPos();
+                ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(p.x, p.y + 2), ImVec2(p.x + 4, p.y + ImGui::GetTextLineHeight() - 2), u32(hex_colour(w().L.team(r->teamId).primary)));
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10);
+                push_font(mine ? look::semi : look::body, 0);
+                ImGui::TextUnformatted(w().L.team(r->teamId).fullName.c_str());
+                pop_font();
+                ImGui::TableNextColumn();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+                ImGui::Text("%d-%d", r->w, r->l);
+                ImGui::TableNextColumn();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+                ImGui::TextColored(look::muted, "%d", r->pf);
+                ImGui::TableNextColumn();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
+                ImGui::TextColored(look::muted, "%d", r->pa);
+            }
+            ImGui::EndTable();
+        }
+        ImGui::SetCursorPos(ImVec2(12, rC - 34));
+        if (link_button("Standings  >")) go("League", "Standings");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    tile_begin("##dir2", "Your director", ImVec2(wC, rC), ICON_FA_BRAIN);
+    {
+        if (director_quality(w(), me()) < 0) ImGui::TextColored(look::muted, "No director of analytics: no reports.");
+        else {
+            int wk = 0;
+            auto list = hub_report(w(), me(), "practice", "", &wk);
+            const auto opp = ng.opponent.empty() ? std::vector<const Tidbit*>{} : hub_report(w(), me(), "opponent", ng.opponent, &wk);
+            list.insert(list.end(), opp.begin(), opp.end());
+            int n = 0;
+            for (const Tidbit* t : list) {
+                if (++n > 3 || ImGui::GetCursorPosY() > rC - 120) break;
+                push_font(look::semi, 12);
+                chip(t->tag.c_str(), t->tag == "Regression" ? ImVec4(0.45f, 0.24f, 0.36f, 1) : look::accentDeep, look::text, 0, false);
+                pop_font();
+                ImGui::PushTextWrapPos(0);
+                ImGui::TextUnformatted(t->text.c_str());
+                ImGui::PopTextWrapPos();
+                ImGui::Dummy(ImVec2(0, 4));
+            }
+            if (!n) ImGui::TextColored(look::muted, "Nothing yet this week.");
+        }
+        ImGui::SetCursorPos(ImVec2(12, rC - 34));
+        if (link_button("Reports  >")) go("Team", "Reports");
+    }
+    tile_end();
+    ImGui::SameLine(0, gap);
+
+    tile_begin("##news2", "Around the league", ImVec2(wC, rC), ICON_FA_NEWSPAPER);
+    {
+        int n = 0;
+        for (std::size_t i = w().news.size(); i > 0 && n < 9; --i) {
+            const NewsItem& it = w().news[i - 1];
+            if (it.tier != "headline" && it.team != me()) continue;
+            if (ImGui::GetCursorPosY() > rC - 70) break;
+            ++n;
+            push_font(look::semi, 12);
+            ImGui::TextColored(look::muted, "%s", v2_short_date(it.day).c_str());
+            pop_font();
+            ImGui::SameLine(62);
+            ImGui::PushTextWrapPos(0);
+            ImGui::TextUnformatted(it.headline.c_str());
+            ImGui::PopTextWrapPos();
+        }
+        if (!n) ImGui::TextColored(look::muted, "Quiet week.");
+        ImGui::SetCursorPos(ImVec2(12, rC - 34));
+        if (link_button("News  >")) go("League", "News");
+    }
+    tile_end();
+}
+
+// ---- the player page: who he is down the left, how he is and the tabs on the right
+void App::player_side(const Player& p)
+{
+    const float sw = 330, H = ImGui::GetContentRegionAvail().y;
+    const ImVec4 team = p.teamId.empty() ? look::raised : hex_colour(w().L.team(p.teamId).primary);
+    tile_begin("##pside", nullptr, ImVec2(sw, H));
+    ImDrawList* d = ImGui::GetWindowDrawList();
+    const ImVec2 o = ImGui::GetWindowPos();
+    const float cx = o.x + sw * 0.5f;
+    d->AddRectFilledMultiColor(ImVec2(o.x + 2, o.y + 2), ImVec2(o.x + sw - 2, o.y + 124), u32(team, 0.7f), u32(team, 0.7f), u32(team, 0.0f), u32(team, 0.0f));
+    const ImVec2 c(cx, o.y + 72);
+    d->AddCircleFilled(c, 46, u32(mix(team, look::ground, 0.45f)));
+    d->AddCircle(c, 46, u32(look::text, 0.85f), 0, 2.5f);
+    std::string ini = p.first.empty() ? "" : std::string(1, p.first[0]);
+    ini += p.last.empty() ? "" : std::string(1, p.last[0]);
+    push_font(look::bold, 30);
+    const ImVec2 its = ImGui::CalcTextSize(ini.c_str());
+    d->AddText(ImVec2(c.x - its.x * 0.5f, c.y - its.y * 0.5f), u32(look::text), ini.c_str());
+    pop_font();
+    push_font(look::bold, 24);
+    v2_centre_text(d, cx, o.y + 128, look::text, p.name().c_str());
+    pop_font();
+    push_font(look::body, 14);
+    v2_centre_text(d, cx, o.y + 160, look::muted, fmt("%s  ·  %s", p.position.c_str(), p.archetype.c_str()).c_str());
+    pop_font();
+    {
+        const std::string tl = p.teamId.empty() ? std::string("Free agent") : tname(p.teamId);
+        push_font(look::semi, 14);
+        const ImVec2 ts = ImGui::CalcTextSize(tl.c_str());
+        d->AddCircleFilled(ImVec2(cx - ts.x * 0.5f - 6, o.y + 186 + ts.y * 0.5f), 5, u32(team));
+        d->AddText(ImVec2(cx - ts.x * 0.5f + 6, o.y + 186), u32(look::text), tl.c_str());
+        pop_font();
+    }
+    char a[8], b[8];
+    std::snprintf(a, sizeof a, "%d", p.overall);
+    std::snprintf(b, sizeof b, "%d", p.overallPotential);
+    v2_ring(ImVec2(cx - 66, o.y + 268), 42, (p.overall - 40) / 59.f, rating_colour(p.overall), a, "OVERALL");
+    v2_ring(ImVec2(cx + 66, o.y + 268), 42, (p.overallPotential - 40) / 59.f, rating_colour(p.overallPotential), b, "POTENTIAL");
+
+    ImGui::SetCursorPos(ImVec2(18, 334));
+    auto fact = [&](const char* k, const std::string& v, ImVec4 col) {
+        ImGui::SetCursorPosX(18);
+        ImGui::TextColored(look::muted, "%s", k);
+        push_font(look::semi, 0);
+        const float vw = ImGui::CalcTextSize(v.c_str()).x;
+        ImGui::SameLine(sw - 18 - vw);
+        ImGui::TextColored(col, "%s", v.c_str());
+        pop_font();
+        const float y = ImGui::GetCursorScreenPos().y + 1;
+        d->AddLine(ImVec2(o.x + 18, y), ImVec2(o.x + sw - 18, y), u32(look::edge, 0.55f));
+        ImGui::Dummy(ImVec2(0, 4));
+    };
+    fact("Age", fmt("%d", p.age), look::text);
+    fact("Height", fmt("%d'%d\"", p.body.heightIn / 12, p.body.heightIn % 12), look::text);
+    fact("Weight", fmt("%d lb", p.body.weightLb), look::text);
+    fact("College", p.college, look::text);
+    fact("Experience", fmt("%d year%s pro", p.yearsPro, p.yearsPro == 1 ? "" : "s"), look::text);
+    const auto ct = w().contracts.find(p.id);
+    if (ct == w().contracts.end()) fact("Contract", "none", look::muted);
+    else {
+        fact("Contract", fmt("%s a year", money(ct->second.apy()).c_str()), look::text);
+        const int end = ct->second.last_real_season();
+        fact("Runs through", fmt("%d", end), end <= w().year.season ? look::warn : look::text);
+    }
+    std::string stat = to_string(p.status);
+    if (!stat.empty()) stat[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(stat[0])));
+    fact("Status", stat, look::text);
+
+    if (p.teamId == me()) {
+        ImGui::SetCursorPos(ImVec2(18, H - 50));
+        if (confirmRelease == p.id) {
+            ImGui::PushStyleColor(ImGuiCol_Button, mix(look::tile, look::bad, 0.6f));
+            if (ImGui::Button("Confirm release", ImVec2((sw - 44) * 0.5f, 34))) {
+                message = s->release(p.id);
+                if (message.empty()) message = "Released " + p.name();
+                confirmRelease.clear();
+            }
+            ImGui::PopStyleColor();
+            ImGui::SameLine(0, 8);
+            if (ImGui::Button("Keep", ImVec2((sw - 44) * 0.5f, 34))) confirmRelease.clear();
+        } else if (ImGui::Button("Release", ImVec2(sw - 36, 34))) confirmRelease = p.id;
+    }
+    tile_end();
+}
+
+// your director's lines on him, as a callout across the page
+void App::director_callout(const Player& p)
+{
+    if (director_quality(w(), me()) < 0) return;
+    const auto tb = player_tidbits(w(), me(), p.id);
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, mix(look::tile, look::accentDeep, 0.22f));
+    ImGui::PushStyleColor(ImGuiCol_Border, mix(look::edge, look::accent, 0.3f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18, 10));
+    ImGui::BeginChild("##dcall", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding);
+    const ImVec2 o = ImGui::GetWindowPos(), z = ImGui::GetWindowSize();
+    ImGui::GetWindowDrawList()->AddRectFilled(o, ImVec2(o.x + 4, o.y + z.y), u32(look::accent), 6, ImDrawFlags_RoundCornersLeft);
+    ImGui::TextColored(look::accent, ICON_FA_BRAIN);
+    ImGui::SameLine(0, 7);
+    v2_caps("Your director on him", look::accentSoft, 13);
+    if (tb.empty()) ImGui::TextColored(look::muted, "Nothing stands out on him.");
+    for (std::size_t k = 0; k < tb.size() && k < 2; ++k) {
+        push_font(look::semi, 12);
+        chip(tb[k].tag.c_str(), tb[k].tag == "Regression" ? ImVec4(0.45f, 0.24f, 0.36f, 1) : look::accentDeep, look::text, 0, false);
+        pop_font();
+        ImGui::SameLine(0, 10);
+        ImGui::PushTextWrapPos(0);
+        ImGui::TextUnformatted(tb[k].text.c_str());
+        ImGui::PopTextWrapPos();
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(2);
+    ImGui::Dummy(ImVec2(0, 4));
+}
+
+// ---- the roster: filter by group or name, a strip of numbers, the players grouped by position
+void App::roster2()
+{
+    stop_banner();
+    const float W = ImGui::GetContentRegionAvail().x, x0 = ImGui::GetCursorPosX(), gap = 10;
+    const auto all = w().on_team(me(), Status::Roster);
+    const int cs = cap_season(w());
+    push_font(look::bold, 26);
+    ImGui::TextUnformatted("Roster");
+    pop_font();
+    ImGui::SameLine(0, 14);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10);
+    ImGui::TextColored(look::muted, "%zu of %d  ·  practice squad %d  ·  cap room %s", all.size(), roster_limit(w()), w().count(me(), Status::PracticeSquad), money(cap_room(w(), me(), cs)).c_str());
+    ImGui::SameLine(x0 + W - 280);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 4);
+    ImGui::SetNextItemWidth(280);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 16);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(14, 7));
+    ImGui::InputTextWithHint("##rsearch", ICON_FA_MAGNIFYING_GLASS "   Search the roster", rosterSearch, sizeof rosterSearch);
+    ImGui::PopStyleVar(2);
+
+    // the group pills, with counts
+    std::map<std::string, int> count;
+    for (const Player* p : all) ++count[p->group];
+    if (v2_pill(fmt("All  %zu", all.size()).c_str(), rosterGroup.empty(), true)) rosterGroup.clear();
+    for (const auto& g : w().pd.groupOrder) {
+        if (!count.count(g)) continue;
+        ImGui::SameLine(0, 6);
+        if (v2_pill(fmt("%s  %d", g.c_str(), count[g]).c_str(), rosterGroup == g, true)) rosterGroup = rosterGroup == g ? "" : g;
+    }
+    ImGui::Dummy(ImVec2(0, 2));
+
+    // the numbers strip
+    int hurt = 0, expiring = 0;
+    double age = 0, ovr = 0;
+    for (const Player* p : all) {
+        hurt += w().files.at(p->id).injuryGames > 0;
+        age += p->age;
+        ovr += p->overall;
+        const auto c = w().contracts.find(p->id);
+        expiring += c != w().contracts.end() && c->second.last_real_season() <= w().year.season;
+    }
+    const double n = static_cast<double>(std::max<std::size_t>(1, all.size()));
+    const float kw = std::floor((W - 4 * gap) / 5);
+    auto kpi = [&](const char* id, const char* k, const std::string& v, const std::string& sub, ImVec4 c, bool last) {
+        tile_begin(id, nullptr, ImVec2(kw, 74));
+        v2_caps(k);
+        push_font(look::bold, 24);
+        ImGui::TextColored(c, "%s", v.c_str());
+        pop_font();
+        ImGui::SameLine(0, 8);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+        push_font(look::body, 13);
+        ImGui::TextColored(look::muted, "%s", sub.c_str());
+        pop_font();
+        tile_end();
+        if (!last) ImGui::SameLine(0, gap);
+    };
+    kpi("##k1", "Players", fmt("%zu", all.size()), fmt("of %d", roster_limit(w())), look::text, false);
+    kpi("##k2", "Average age", fmt("%.1f", age / n), "years", look::text, false);
+    kpi("##k3", "Average overall", fmt("%.0f", ovr / n), "the 53", rating_colour(static_cast<int>(ovr / n + 0.5)), false);
+    kpi("##k4", "Injured", fmt("%d", hurt), "out now", hurt ? look::warn : look::good, false);
+    kpi("##k5", "Contracts ending", fmt("%d", expiring), fmt("after %d", w().year.season), expiring ? look::warn : look::text, true);
+    ImGui::Dummy(ImVec2(0, 2));
+
+    // the players: filtered, grouped, best first in each group
+    std::string q = rosterSearch;
+    for (auto& ch : q) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    std::vector<const Player*> players;
+    for (const Player* p : all) {
+        if (!rosterGroup.empty() && p->group != rosterGroup) continue;
+        if (!q.empty()) {
+            std::string nm = p->name();
+            for (auto& ch : nm) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            if (nm.find(q) == std::string::npos) continue;
+        }
+        players.push_back(p);
+    }
+    std::stable_sort(players.begin(), players.end(), [&](const Player* a, const Player* b) {
+        const auto& o = w().pd.groupOrder;
+        const auto ia = std::find(o.begin(), o.end(), a->group) - o.begin(), ib = std::find(o.begin(), o.end(), b->group) - o.begin();
+        return ia != ib ? ia < ib : a->overall > b->overall;
+    });
+    const int season = hub_season();
+    const AnPercentiles& P = hub_pct(season);
+    ImGui::PushStyleColor(ImGuiCol_TableBorderLight, look::ground);
+    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(10, 5));
+    if (ImGui::BeginTable("roster2", 9, ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        ImGui::TableSetupScrollFreeze(0, 1);
+        ImGui::TableSetupColumn("Player", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("Age", ImGuiTableColumnFlags_WidthFixed, 40);
+        ImGui::TableSetupColumn("Overall", ImGuiTableColumnFlags_WidthFixed, 58);
+        ImGui::TableSetupColumn("Potential", ImGuiTableColumnFlags_WidthFixed, 64);
+        ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed, 150);
+        ImGui::TableSetupColumn("Morale", ImGuiTableColumnFlags_WidthFixed, 120);
+        ImGui::TableSetupColumn("Contract", ImGuiTableColumnFlags_WidthFixed, 130);
+        ImGui::TableSetupColumn(fmt("WAR %d", season).c_str(), ImGuiTableColumnFlags_WidthFixed, 160);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 150);
+        ImGui::TableNextRow(ImGuiTableRowFlags_Headers, 26);
+        for (int c = 0; c < 9; ++c) {
+            ImGui::TableSetColumnIndex(c);
+            ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, u32(look::ground));
+            v2_caps(ImGui::TableGetColumnName(c), look::muted, 11);
+        }
+        std::string group;
+        for (const Player* p : players) {
+            if (p->group != group) { // the group's header row
+                group = p->group;
+                ImGui::TableNextRow(ImGuiTableRowFlags_None, 36);
+                ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, u32(look::ground));
+                ImGui::TableNextColumn();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 12);
+                v2_caps(fmt("%s   %d", group.c_str(), count[group]).c_str(), look::accentSoft, 12);
+            }
+            ImGui::TableNextRow(ImGuiTableRowFlags_None, 50);
+            ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, u32(look::tile));
+            ImGui::PushID(p->id.c_str());
+            ImGui::TableNextColumn();
+            {
+                const ImVec2 c0 = ImGui::GetCursorScreenPos();
+                ImDrawList* d = ImGui::GetWindowDrawList();
+                d->AddCircleFilled(ImVec2(c0.x + 18, c0.y + 20), 18, u32(group_colour(p->group)));
+                push_font(look::semi, 12);
+                v2_centre_text(d, c0.x + 18, c0.y + 12, look::text, (p->position.size() <= 3 ? p->position : p->group).c_str());
+                pop_font();
+                ImGui::Dummy(ImVec2(36, 40));
+                ImGui::SameLine(0, 12);
+                ImGui::BeginGroup();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 1);
+                push_font(look::semi, 0);
+                player_link(p->id);
+                pop_font();
+                push_font(look::body, 13);
+                ImGui::TextColored(look::muted, "%s", p->archetype.c_str());
+                pop_font();
+                ImGui::EndGroup();
+            }
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 11);
+            ImGui::Text("%d", p->age);
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10);
+            rating_pill(p->overall, 44);
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10);
+            const ImVec4 pc = rating_colour(p->overallPotential);
+            chip(fmt("%d", p->overallPotential).c_str(), ImVec4(pc.x, pc.y, pc.z, 0.25f), pc, 44);
+            ImGui::TableNextColumn();
+            const PlayerFile& f = w().files.at(p->id);
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 4);
+            if (f.injuryGames > 0) status_dot(look::bad, fmt("Out %.0f-%.0f games", f.injuryLo, f.injuryHi).c_str());
+            else if (f.playingThrough) status_dot(look::warn, "Playing hurt");
+            else status_dot(look::good, "Healthy");
+            thin_bar(static_cast<float>(f.wear), f.wear > 0.6 ? look::warn : look::accent, 130, 4);
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 11);
+            const double m = mood_score(w(), p->id);
+            status_dot(m >= 5 ? look::good : m >= -3 ? look::accentSoft : m >= -8 ? look::warn : look::bad, morale_level(w(), p->id).value("label", std::string("?")).c_str());
+            ImGui::TableNextColumn();
+            const auto c = w().contracts.find(p->id);
+            if (c != w().contracts.end()) {
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2);
+                push_font(look::semi, 0);
+                ImGui::TextUnformatted(money(c->second.apy()).c_str());
+                pop_font();
+                const int end = c->second.last_real_season();
+                push_font(look::body, 13);
+                ImGui::TextColored(end <= w().year.season ? look::warn : look::muted, end <= w().year.season ? "ends after %d" : "through %d", end);
+                pop_font();
+            }
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 11);
+            double v = 0;
+            float pct = -1;
+            if (hub_stat_value(w(), P, season, p->id, "m:war", v, pct) && pct >= 0) pct_bar(pct, false, 140);
+            else ImGui::TextColored(look::muted, "small sample");
+            ImGui::TableNextColumn();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8);
+            if (confirmRelease == p->id) {
+                ImGui::PushStyleColor(ImGuiCol_Button, mix(look::tile, look::bad, 0.6f));
+                if (ImGui::SmallButton("Release")) {
+                    message = s->release(p->id);
+                    if (message.empty()) message = "Released " + p->name();
+                    confirmRelease.clear();
+                }
+                ImGui::PopStyleColor();
+                ImGui::SameLine(0, 6);
+                if (ImGui::SmallButton("Keep")) confirmRelease.clear();
+            } else {
+                if (v2_icon_button(ICON_FA_ELLIPSIS "##m", ImVec2(36, 30))) ImGui::OpenPopup("##rowmenu");
+                if (ImGui::BeginPopup("##rowmenu")) {
+                    if (ImGui::MenuItem("Open his page")) {
+                        player = p->id;
+                        playerView = "Ratings";
+                    }
+                    if (ImGui::MenuItem("Release...")) confirmRelease = p->id;
+                    ImGui::EndPopup();
+                }
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor();
+}
+
 // ---------------------------------------------------------------- main
 
 struct Args {
@@ -4037,17 +5906,78 @@ struct Args {
     int stops = 0, width = 1600, height = 900, picks = 0, toWeek = 0;
     bool toMine = false, planShot = false, toExpiring = false, toFa = false;
     bool shotMode = false;
+    bool classic = false;    // start in the first layout
+    std::string accent;      // the mock-ups' accent (see the list in main; "" = cobalt)
+    std::string elite;       // the elite rating colour: violet (default), cyan, blue
     bool noDirector = false; // the shot check: your director of analytics gone (the "no director" states, #14 C6)
 };
 
 void style()
 {
     ImGuiStyle& st = ImGui::GetStyle();
-    st.FontScaleMain = 1.25f;
+    ImGuiIO& io = ImGui::GetIO();
+    // fonts: Segoe UI (Windows) with the icons merged in; the old pixel font, scaled, where it's missing
+    const char* dir = "C:/Windows/Fonts/";
+    if (std::filesystem::exists(std::string(dir) + "segoeui.ttf")) {
+        look::body = io.Fonts->AddFontFromFileTTF((std::string(dir) + "segoeui.ttf").c_str(), 17);
+        ImFontConfig icons;
+        icons.MergeMode = true;
+        icons.PixelSnapH = true;
+        icons.GlyphMinAdvanceX = 17;
+        io.Fonts->AddFontFromMemoryCompressedTTF(fa_solid_900_compressed_data, static_cast<int>(fa_solid_900_compressed_size), 15, &icons);
+        look::semi = io.Fonts->AddFontFromFileTTF((std::string(dir) + "seguisb.ttf").c_str(), 17);
+        io.Fonts->AddFontFromMemoryCompressedTTF(fa_solid_900_compressed_data, static_cast<int>(fa_solid_900_compressed_size), 15, &icons);
+        look::bold = io.Fonts->AddFontFromFileTTF((std::string(dir) + "segoeuib.ttf").c_str(), 17);
+        io.FontDefault = look::body;
+        st.FontSizeBase = 17;
+        st.FontScaleMain = 1.0f;
+    } else st.FontScaleMain = 1.25f;
     st.WindowRounding = 0;
-    st.FrameRounding = 3;
-    st.CellPadding = ImVec2(6, 3);
+    st.ChildRounding = 6;
+    st.FrameRounding = 4;
+    st.PopupRounding = 6;
+    st.GrabRounding = 4;
+    st.TabRounding = 4;
+    st.WindowBorderSize = 0;
+    st.ChildBorderSize = 1;
+    st.PopupBorderSize = 1;
+    st.FramePadding = ImVec2(9, 5);
+    st.CellPadding = ImVec2(8, 4);
     st.ItemSpacing = ImVec2(8, 6);
+    st.WindowPadding = ImVec2(12, 10);
+    st.ScrollbarSize = 10;
+    st.ScrollbarRounding = 5;
+    ImVec4* c = st.Colors;
+    c[ImGuiCol_Text] = look::text;
+    c[ImGuiCol_TextDisabled] = look::muted;
+    c[ImGuiCol_WindowBg] = look::ground;
+    c[ImGuiCol_ChildBg] = ImVec4(0, 0, 0, 0);
+    c[ImGuiCol_PopupBg] = look::tile;
+    c[ImGuiCol_Border] = look::edge;
+    c[ImGuiCol_FrameBg] = look::raised;
+    c[ImGuiCol_FrameBgHovered] = mix(look::raised, look::accent, 0.25f);
+    c[ImGuiCol_FrameBgActive] = mix(look::raised, look::accent, 0.40f);
+    c[ImGuiCol_Button] = look::raised;
+    c[ImGuiCol_ButtonHovered] = mix(look::raised, look::accent, 0.45f);
+    c[ImGuiCol_ButtonActive] = look::accent;
+    c[ImGuiCol_Header] = mix(look::raised, look::accent, 0.30f);
+    c[ImGuiCol_HeaderHovered] = mix(look::raised, look::accent, 0.45f);
+    c[ImGuiCol_HeaderActive] = look::accent;
+    c[ImGuiCol_CheckMark] = look::accentSoft;
+    c[ImGuiCol_SliderGrab] = look::accent;
+    c[ImGuiCol_SliderGrabActive] = look::accentSoft;
+    c[ImGuiCol_Separator] = look::edge;
+    c[ImGuiCol_TableHeaderBg] = look::tile;
+    c[ImGuiCol_TableBorderStrong] = look::edge;
+    c[ImGuiCol_TableBorderLight] = mix(look::edge, look::ground, 0.4f);
+    c[ImGuiCol_TableRowBg] = ImVec4(0, 0, 0, 0);
+    c[ImGuiCol_TableRowBgAlt] = ImVec4(1, 1, 1, 0.025f);
+    c[ImGuiCol_ScrollbarBg] = ImVec4(0, 0, 0, 0);
+    c[ImGuiCol_ScrollbarGrab] = look::raised;
+    c[ImGuiCol_ScrollbarGrabHovered] = mix(look::raised, look::accent, 0.4f);
+    c[ImGuiCol_Tab] = look::tile;
+    c[ImGuiCol_TabHovered] = mix(look::raised, look::accent, 0.45f);
+    c[ImGuiCol_TabSelected] = look::accentDeep;
 }
 
 } // namespace
@@ -4072,6 +6002,9 @@ int main(int argc, char** argv)
         else if (k == "--to-expiring") a.toExpiring = true;
         else if (k == "--to-fa") a.toFa = true;
         else if (k == "--no-director") a.noDirector = true;
+        else if (k == "--classic") a.classic = true;
+        else if (k == "--accent") a.accent = val();
+        else if (k == "--elite") a.elite = val();
         else if (k == "--to-week") a.toWeek = std::atoi(val().c_str());
         else if (k == "--load") a.load = val();
         else if (k == "--size") { a.width = std::atoi(val().c_str()); a.height = std::atoi(val().c_str()); }
@@ -4083,6 +6016,37 @@ int main(int argc, char** argv)
     SetExitKey(KEY_NULL);
     rlImGuiSetup(true);
     ImGui::GetIO().IniFilename = nullptr; // no imgui.ini next to the exe: the frame is fixed
+    // the accent choices (style mock-ups): main, soft (text and titles), deep (fills), text on the main
+    struct Accent { const char* name; ImVec4 main, soft, deep, on; };
+    static const Accent accents[] = {
+        {"cobalt", {0.26f, 0.47f, 0.96f, 1}, {0.60f, 0.73f, 1.0f, 1}, {0.12f, 0.21f, 0.46f, 1}, {1, 1, 1, 1}},
+        {"indigo", {0.42f, 0.42f, 0.93f, 1}, {0.70f, 0.70f, 1.0f, 1}, {0.19f, 0.19f, 0.45f, 1}, {1, 1, 1, 1}},
+        {"fuchsia", {0.86f, 0.30f, 0.70f, 1}, {0.95f, 0.62f, 0.86f, 1}, {0.36f, 0.10f, 0.30f, 1}, {1, 1, 1, 1}},
+        {"steel", {0.48f, 0.60f, 0.76f, 1}, {0.72f, 0.80f, 0.90f, 1}, {0.18f, 0.23f, 0.31f, 1}, {0.05f, 0.07f, 0.10f, 1}},
+        {"ice", {0.45f, 0.68f, 1.0f, 1}, {0.70f, 0.83f, 1.0f, 1}, {0.13f, 0.24f, 0.42f, 1}, {0.04f, 0.08f, 0.16f, 1}},
+        {"platinum", {0.80f, 0.83f, 0.88f, 1}, {0.90f, 0.92f, 0.95f, 1}, {0.24f, 0.26f, 0.31f, 1}, {0.08f, 0.09f, 0.11f, 1}},
+        {"magenta", {0.88f, 0.36f, 0.78f, 1}, {0.95f, 0.66f, 0.90f, 1}, {0.36f, 0.12f, 0.33f, 1}, {1, 1, 1, 1}},
+        {"violet", {0.553f, 0.361f, 1.0f, 1}, {0.733f, 0.639f, 1.0f, 1}, {0.302f, 0.188f, 0.588f, 1}, {1, 1, 1, 1}},
+        {"teal", {0.08f, 0.72f, 0.65f, 1}, {0.45f, 0.88f, 0.82f, 1}, {0.04f, 0.30f, 0.29f, 1}, {0.02f, 0.10f, 0.10f, 1}},
+        {"blue", {0.23f, 0.51f, 0.96f, 1}, {0.58f, 0.75f, 1.0f, 1}, {0.10f, 0.22f, 0.48f, 1}, {1, 1, 1, 1}},
+        {"cyan", {0.13f, 0.83f, 0.93f, 1}, {0.55f, 0.92f, 0.98f, 1}, {0.04f, 0.30f, 0.36f, 1}, {0.02f, 0.09f, 0.12f, 1}},
+        {"gold", {0.92f, 0.70f, 0.03f, 1}, {0.99f, 0.86f, 0.42f, 1}, {0.38f, 0.28f, 0.03f, 1}, {0.10f, 0.07f, 0.0f, 1}},
+        {"softgold", {0.78f, 0.63f, 0.30f, 1}, {0.88f, 0.78f, 0.55f, 1}, {0.32f, 0.26f, 0.12f, 1}, {0.10f, 0.08f, 0.03f, 1}}, // gold, less bright and less saturated
+        {"champagne", {0.84f, 0.75f, 0.54f, 1}, {0.91f, 0.85f, 0.71f, 1}, {0.33f, 0.29f, 0.20f, 1}, {0.10f, 0.09f, 0.06f, 1}}, // pale, close to grey-gold
+        {"brass", {0.70f, 0.56f, 0.30f, 1}, {0.82f, 0.71f, 0.50f, 1}, {0.28f, 0.22f, 0.11f, 1}, {0.09f, 0.07f, 0.03f, 1}}, // darker, antique
+        {"coral", {0.96f, 0.36f, 0.33f, 1}, {1.0f, 0.66f, 0.62f, 1}, {0.44f, 0.13f, 0.13f, 1}, {1, 1, 1, 1}},
+    };
+    for (const auto& ac : accents)
+        if (a.accent == ac.name) {
+            look::accent = ac.main;
+            look::accentSoft = ac.soft;
+            look::accentDeep = ac.deep;
+            look::onAccent = ac.on;
+        }
+    if (!a.elite.empty()) look::eliteDiamond = false;
+    if (a.elite == "violet") look::elite = ImVec4(0.62f, 0.42f, 0.98f, 1);
+    else if (a.elite == "cyan") look::elite = ImVec4(0.16f, 0.78f, 0.90f, 1);
+    else if (a.elite == "blue") look::elite = ImVec4(0.27f, 0.52f, 0.98f, 1);
     style();
 
     App app;
@@ -4161,6 +6125,7 @@ int main(int argc, char** argv)
             }
         }
         app.stopTime = -10;
+        app.v2 = !a.classic;
         if (a.noDirector)
             for (auto& st : app.s->w().st.staff)
                 if (st.teamId == app.me() && st.role == "Director of analytics") st.leaving = true;
