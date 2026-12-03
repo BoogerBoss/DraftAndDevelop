@@ -66,9 +66,11 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   "I think the Skyline have to respect the run now". "I think" is for a prediction ("I think one stop could decide
   it") or a guess at what isn't confirmed yet (who the flag is on, a spot, what the quarterback saw). A game plan
   still sounds like one: "If I'm the {dog}, I try to make it ugly early".
-- **A set-up doesn't explain the down** (Rob 2026-12-03): "Third and four, so Halsley needs a throw past the sticks"
-  says what everyone knows. Say the down plainly ("Third and four at the forty"), or give it something human: the
-  crowd, the drive, the score, the day he's having.
+- **A set-up isn't robotic** (Rob 2026-12-03): "Third and four, so Halsley needs a throw past the sticks" says what
+  everyone knows. Keep the thought, but tie it to this game: how they've fared on third down today ("Halsley needs
+  somebody past the sticks. That hasn't come easy today: oh for three"), what they're looking for ("They'll be looking
+  to get to third and manageable"), what a stop would mean ("A stop here and the Founders get off to a great start").
+  Or say the down plainly, or give it the crowd, the drive, the score.
 - **Names** (Rob 2026-12-03): a man in the game action is his surname. Off the field (an introduction, a story, an
   injury, an interview, a coach) it's about half and half: the full name the first time the game hears of him, then
   either; never both in one line.

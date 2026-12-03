@@ -881,7 +881,7 @@ TEST_CASE("a touchdown stands, the first down said with the numbers, the third-d
     REQUIRE(rs.errors().empty());
     const std::set<std::string> third = {"pre.third.record", "pre.third.record.after_spot", "pre.third.record.bad", "pre.third.record.bad.after_spot",
                                          "pre.third.record.good", "pre.third.record.good.after_spot", "more.third.struggle", "more.third.good",
-                                         "note.third.low", "note.third.high"};
+                                         "note.third.low", "note.third.high", "pre.third.qb.good", "pre.third.qb.bad"};
     int stats_first = 0, long_td = 0, long_td_said = 0;
     for (std::uint64_t seed = 61; seed <= 76; ++seed) {
         const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
