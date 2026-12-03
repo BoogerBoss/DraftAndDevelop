@@ -1819,7 +1819,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      with their gap rules (#135), coverages, pressures and Cover 0, simulated pressures, stunts by style, and coverage
      checks against trips, empty, crossers and stacks (#112, #130), with the spill or box call and the safety fit
      style; Cover 0 and blitz rates then come from what's called.
-140. **Option offence** (Rob 2026-12-02, from #135): read option and its family as plays: dive, QB and pitch
+140. **Option offence** (Rob 2026-12-02, from #135; **approved 2026-12-02**, proposals/140-option-offence.md: the family as
+     plays; the QB threat from his running and how often the option has been run; the read by coverage recognition
+     against the end's aggression and play recognition; defensive answers as game-plan and in-game toggles): read option and its family as plays: dive, QB and pitch
      assignments, the read player left unblocked; the edge's answers (squeeze, slow-play, a safety rolled onto the QB,
      make the give) and the scrape exchange; QB run risk and injuries.
 141. **Calibrating estimates from public tracking data** (Rob 2026-12-02, from #129–#135): the public tracking data
