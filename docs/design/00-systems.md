@@ -1812,7 +1812,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      cut shapes (#134), two-play calls (#130), and each concept's false-key tags (#135). Then fill each scheme's stock
      playbook to realistic volumes (motion about 70–85 % for wide-zone teams down to 40–50 % for tempo teams;
      play-action about 25 % overall), since Rob ruled those rates come from the playbook, not a dial.
-139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; renamed: **one playbook per side, no call sheets**,
+139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; **approved 2026-12-02**, proposals/139-defensive-playbooks.md; renamed: **one playbook per side, no call sheets**,
      Rob 2026-12-02): each scheme's defensive playbook of **about 100 calls** (Rob 2026-12-02), each call a front + a coverage
      variant + a pressure, built from about 25–30 base parts (8–10 coverage families with their variants, 12–18 pressures
      with the coverage behind them, 4–6 fronts): fronts
