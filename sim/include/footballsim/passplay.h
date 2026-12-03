@@ -1019,6 +1019,8 @@ private:
     Input qb_ai();
     Input pocket_move(Scalar depth_yards);
     bool dropped_ = false; // the AI QB has reached his drop's spot (pocket_move brakes into it the first time)
+    Input human_drop();    // your QB's drop until you take the stick (rulebook 38, "Your drop")
+    bool took_stick_ = false; // you've moved the stick since the snap: the drop is yours from here
     // The read engine (qbread.cpp).
     Input read_qb_ai();
     void presnap_read();

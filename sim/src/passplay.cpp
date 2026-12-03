@@ -375,6 +375,8 @@ Scalar drop_set_time(Drop d) { return d == Drop::Quick ? kSetGun[0] : d == Drop:
 Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? kSetUc[0] : d == Drop::Rhythm ? kSetUc[1] : kSetUc[2]; }
 // Rulebook 12 "Stopping on the spot": yards past drop_depth the AI QB sets - where the old steering's overrun
 // carried him (measured 0.47 / 1.22 m on rhythm / deep drops), kept so the rush meets the pocket it was tuned on.
+// Your drop (rulebook 38): a push on the stick past this takes him over from the auto drop.
+constexpr Scalar kTakeStick = Scalar(0.35);
 Scalar drop_carry(Drop d) { return d == Drop::Quick ? Scalar(0) : d == Drop::Rhythm ? Scalar(0.5) : Scalar(1.3); }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
@@ -969,7 +971,10 @@ void PassPlay::step(const Input* human, const Input* defence)
         }
     } else if (phase_ == PlayPhase::Dropback) {
         if (human) {
-            qb_in = Input::from_stick(human->move(), human->buttons & kButtonSprint);
+            // Your drop (Rob 2026-12-03): he takes the play's drop on his own until you push the stick; from then
+            // on he goes where you steer him.
+            if (!took_stick_ && length(human->move()) > kTakeStick) took_stick_ = true;
+            qb_in = took_stick_ ? Input::from_stick(human->move(), human->buttons & kButtonSprint) : human_drop();
             // A button still held from snapping the ball isn't a throw: only a new press counts.
             const std::uint16_t pressed = human_seen_ ? static_cast<std::uint16_t>(human->buttons & ~prev_buttons_) : std::uint16_t(0);
             human_seen_ = true;
@@ -1459,6 +1464,25 @@ bool PassPlay::option_mesh()
         }
     }
     return false;
+}
+
+// Your QB's drop (rulebook 38, "Your drop"): as the AI's - he rides a play-action fake with the back, rolls out on a
+// bootleg, or drops straight back to the play's set depth (drop_depth + drop_carry) and stands there. No pocket
+// moves: sliding, climbing and escaping are yours, with the stick.
+Input PassPlay::human_drop()
+{
+    const PassConcept& c = pass_concept();
+    const Body& q = w_.body(qb_);
+    const Scalar t = w_.time();
+    if (c.fake > 0 && t < c.fake) {
+        const Body& rb = w_.body(receivers_[4]);
+        return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
+    }
+    const bool boot = boot_y_ != 0 && t >= c.fake;
+    const Vec2 drop = boot ? Vec2{-yards(6), boot_y_} : Vec2{-yards(drop_depth(c.drop) + drop_carry(c.drop)), 0};
+    if (!dropped_ && length(drop - q.pos) < Scalar(0.3)) dropped_ = true;
+    if (dropped_) return Input{}; // set: he stands in the pocket
+    return Input::from_stick(steer_arrive(q, drop, boot), boot ? kButtonSprint : kButtonNone);
 }
 
 Input PassPlay::pocket_move(Scalar depth_yards)
@@ -4788,6 +4812,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(pending_away_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     h.add_u8(human_seen_ ? 1 : 0);
+    h.add_u8(took_stick_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(user_def_));
     h.add_u8(static_cast<std::uint8_t>((user_live_ ? 1 : 0) | (user_seen_ ? 2 : 0)));
     h.add_u32(static_cast<std::uint32_t>(user_wait_until_));

@@ -109,6 +109,7 @@ void AFootballGameDirector::BeginPlay()
 		// (-FootballHomeOnly was the old way to play only Home: that's now the default, both ways.)
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
+		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseBot"))) bOffenseBot = true;
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSwitchDelay="), SwitchDelay);
 		SwitchDelay = FMath::Clamp(SwitchDelay, 0.f, 2.f);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
@@ -669,7 +670,7 @@ fsim::Input AFootballGameDirector::DefenceBot()
 
 void AFootballGameDirector::StepSim(APlayerController* PC)
 {
-	const bool bOff = HumanOnOffense() && PC;
+	const bool bOff = HumanOnOffense() && (PC || bOffenseBot);
 	const bool bDef = HumanOnDefense() && (PC || bDefenceBot);
 	bHeldHuman = false;
 	bHeldDefence = false;
@@ -682,7 +683,8 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	}
 	else if (bOff)
 	{
-		const fsim::Input In = ReadPad(PC, false);
+		// (-FootballOffenseBot: the stick left alone - your drop - and the first read's button at 2.4 s.)
+		const fsim::Input In = bOffenseBot ? fsim::Input::from_stick({}, Play->world().time() >= 2.4 ? fsim::kReceiverButtons[0] : fsim::kButtonNone) : ReadPad(PC, false);
 		Play->step(&In);
 		HeldInput = In;
 		bHeldHuman = true;
@@ -722,7 +724,8 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	switch (Stage)
 	{
 	case EStage::PreSnap:
-		if (HumanOnOffense()) PreSnapInput(PC);
+		if (HumanOnOffense() && bOffenseBot) { if (StageTime * Speed > 1.2f) Snap(); }
+		else if (HumanOnOffense()) PreSnapInput(PC);
 		else if (HumanOnDefense() && !bDefenceBot) PreSnapDefenceInput(PC);
 		else if (StageTime * Speed > 1.2f) Snap();
 		break;
@@ -1299,6 +1302,7 @@ void AFootballGameDirector::HandleCapture()
 {
 	// (With -FootballDefenceBot frames are taken only on the defensive snaps.)
 	bool bGifNow = !bDefenceBot || (HumanOnDefense() && (Stage == EStage::PreSnap || Stage == EStage::Live || Stage == EStage::Result));
+	if (bOffenseBot) bGifNow = HumanOnOffense() && Stage == EStage::Live; // (the offense bot: your snaps, live)
 	if (bGifCarries)
 	{
 		// While a man carries the ball, then the first second after the whistle (the fall); kicks left out.

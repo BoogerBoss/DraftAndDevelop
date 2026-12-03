@@ -1464,6 +1464,13 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   tackle 50, ball security 65). The AI QB scrambles by the pocket rules above.
 - **Human QB:** a receiver button counts only when newly pressed; one still held from snapping
   the ball (A) on the play's first tick is ignored, so the hike never throws.
+- **Your drop** (Rob 2026-12-03; `PassPlay::human_drop`): when you play the QB he takes the play's drop on his own
+  after the snap, as the AI QB does: he rides a play-action fake with the back, rolls out on a bootleg (6 yd deep,
+  to the boot side), or drops straight back to the play's set depth (drop depth + carry: 6 / 7.5 / 9.8 yd for quick /
+  rhythm / deep) and stands there. He makes no pocket moves of his own. Push the stick past 0.35 at any point and
+  he's yours for the rest of the play (sliding, climbing, scrambling); throwing never takes him over. Before this
+  he stood at the snap spot unless you pulled him back. Measured: the test only (he sets within 10% of the depth;
+  a push at 0.5 s takes him over).
 - **Throw types:**
   - **Bullet** by default; a defender in the lane (35-85% of the way, within 1.5 m) makes it a
     touch throw.
