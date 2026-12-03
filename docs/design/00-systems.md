@@ -1842,7 +1842,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 143. **Situation-adjusted effects** (Rob 2026-12-03, from #141): a model over the open charting and play-by-play data
      that controls for down, distance, field position, score and time, so each tactic's own effect (play-action,
      motion, blitz, box count, screens, reads) is separated from when it gets called. Replaces #141's raw splits as
-     the soak checks' shapes where they differ.
+     the soak checks' shapes where they differ. **Approved 2026-12-03** (proposals/143-situation-adjusted-effects.md; the adjusted shapes replace #141's raw ones).
 144. ~~**Confirm the read-thrown codes**~~ **Done 2026-12-03** (no published definition; inferred from the data's own patterns and **approved by Rob**: 1 first read, 2 second read, CHK checkdown, DES designed throw, SD scramble drill, 0 no throw; research_notes/Public charting rates/notes.md) (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
      mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
      #141 are used.
@@ -1853,6 +1853,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      an AI team with nothing attached) is still marked should-fail in test_trade_probes.cpp; fix it now, before #85's
      full pass, so taking on a bad contract always needs a sweetener (as the real market prices salary dumps).
      Management session.
+147. **AI play-calling tendencies from the data** (Rob 2026-12-03, from #143): how often real teams call play-action,
+     screens, blitzes and heavy boxes by down, distance and score (the open charting and play-by-play data), as targets
+     for the AI coordinators' calling (#97), so AI teams call tactics when real teams do.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

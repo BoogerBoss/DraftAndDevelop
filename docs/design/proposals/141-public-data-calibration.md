@@ -36,6 +36,8 @@ _Status: **approved 2026-12-03** (Rob: Q1–Q6 yes). From #129–#135 (Rob 2026-
 | Throws by read: first / second / checkdown / scramble drill | 47 / 10 / 12 / 9 % of dropbacks | — | each within ±5 points (codes inferred by #144 from the data's patterns, approved by Rob 2026-12-03) |
 
 **Effects** (raw splits; play callers choose by situation, so these mix the tactic with when it's called):
+_Superseded as soak targets by #143's situation-adjusted shapes (approved 2026-12-03): play-action +0.04–0.05 with
+slightly more sacks, motion no flat edge, box count about −0.3 yards for the 7th defender and −0.55 for 8+._
 
 | Split | Measured | What the sim should show |
 |---|---|---|

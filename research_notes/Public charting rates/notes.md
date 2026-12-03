@@ -102,3 +102,40 @@ almost all screens behind the line; scramble drill out of the pocket with scramb
 scrambles). **Read split of throws to a progression** (1, 2, CHK): 67 / 15 / 18 %; of all dropbacks, first read
 47 %, second 10 %, checkdown 12 %, designed 9 %, scramble drill 9 %, no throw 11 %. PFF's 76 / 11 / 13 uses its own
 definition; don't mix the two.
+
+## Situation-adjusted effects (#143, 2026-12-03)
+Script `situational.py` (stdlib only; `py -I situational.py <research_data folder>`). Regular season 2022–2026,
+charting joined to play-by-play. **Method:** exact stratification. Each play goes in a situation cell; inside each
+cell the tactic is compared with the same cell without it, and the cell differences are averaged, weighted by where
+the tactic was actually used. Two cell sets:
+- **S (situation):** down × distance (1–2, 3–6, 7–10, 11+) × field zone (own 20, own half, opponent half, red zone)
+  × win probability (under 20 %, 20–80 %, over 80 %) × last two minutes of the half.
+- **ST (situation and team):** down × distance × the team-season (the offence for offensive tactics, the defence for
+  defensive ones), to strip out team quality.
+Cells with fewer than 5 plays on either side are dropped ("kept" is the share of the tactic's plays used). ±2 SE is
+on the EPA difference. **Still not causal:** callers also pick by the defence's look and the matchup, which no cell
+holds.
+
+| Effect | Raw EPA | Adjusted EPA (S / ST, ±2 SE) | Other adjusted differences | Reading |
+|---|---|---|---|---|
+| Play-action vs not (dropbacks) | +0.086 | **+0.039 / +0.048** (±0.02) | yards +0.95 / +1.21; success about 0; sacks **+1.2 / +0.7 points** (raw −0.8) | real edge, about half the raw; bigger plays, and slightly *more* sacks (longer to throw) |
+| Motion (dropbacks) | +0.021 | +0.004 / −0.006 (±0.02) | sacks −0.3 points | no flat edge |
+| Motion (runs) | −0.001 | +0.001 / +0.009 (±0.01) | yards +0.04 | no flat edge |
+| Screen vs not | −0.079 | **−0.094 / −0.071** (±0.025) | sacks −6.6 points, picks −1.4 | below average, very safe (raw shape holds) |
+| Blitzers 1 vs 0 | −0.018 | −0.028 / −0.024 (±0.02) | sacks **+1.8 points** | small cost to the offence, more sacks |
+| Blitzers 2 vs 0 | −0.058 | −0.050 / −0.040 (±0.045) | sacks **+3.6 / +3.1** | |
+| Blitzers 3+ vs 0 | −0.083 | −0.079 / (too thin) | sacks +1.8 | too few plays; direction only |
+| Rushers 5 / 6 vs 4 | −0.004 / −0.040 | −0.016 / −0.041 (S) | sacks **+1.7 / +3.3** | as blitzers |
+| Box 7 vs 6 (runs) | −0.017 | −0.030 / −0.027 (±0.015) | **yards −0.28 / −0.27**; success −2.5 points | |
+| Box 8+ vs 6 (runs) | −0.017 | **−0.063 / −0.073** (±0.03) | **yards −0.53 / −0.56**; success −4.7 / −6.2 | raw yards (−1.16) mostly short yardage |
+| Box 5 vs 6 (runs) | −0.007 | +0.014 (S; ST thin) | yards +0.37 (S) | |
+| No huddle (dropbacks) | +0.006 | −0.011 (±0.03) | | nothing |
+| Empty backfield (dropbacks) | −0.001 | +0.021 (±0.03) | | nothing clear |
+| RPO run vs other runs | −0.004 | +0.007 / +0.018 (±0.02) | | nothing clear |
+| Second read vs first | −0.120 | **−0.121 / −0.114** (±0.03) | success −5.5 points; picks **+0.6 points** | holds |
+| Checkdown vs first read | −0.267 | **−0.260 / −0.269** (±0.02) | yards −3.1; picks −2.2 points | holds |
+
+**What changes from #141's raw splits:** play-action's edge halves (+0.04–0.05, not +0.09) and its sacks go up, not
+down; motion has no flat edge on passes or runs; box count costs about **0.3 yards a carry for the 7th defender and
+about 0.55 for 8+** against 6 (raw 0.4–0.6 per defender overstated it); each blitzer adds about 1.5–2 sack points and
+costs the offence about 0.02–0.03 EPA. Screens and reads hold as raw.
