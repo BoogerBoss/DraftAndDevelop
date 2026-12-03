@@ -147,3 +147,14 @@ depth chart, practice, injury report, opponent report), each a click away. Game 
 move under Home; Team keeps the long view. Transactions leads with trades and free agents; the cap is a strip under
 them. Every landing tile opens its screen when clicked (its foot link goes to the same place). Mock-ups:
 `docs/handoffs/ui-proto-shots/landing-*.png`.
+
+## Third pass (2026-12-03): one layout
+The prototype had two layouts at once: the landing pages (new sections) and the built screens (old sections), and a
+click flipped between them. Now there is one: the seven sections across the top, each opening on its overview, and
+each section's tabs are the regrouped ones; a built screen sits under its tab (Game plan and Reports under Home's Game
+plan; Roster and Injuries under Team's Roster; Draft room and results under Scouting's Draft; Stats and Advanced under
+League's Stats; Expiring contracts and Negotiation under Transactions' Cap and contracts; the staff log under Staff's
+People). A tab over two screens shows them as small tabs beside it; an unbuilt tab says so. Back and forward arrows sit
+left of the club badge. Continue's weekly stops (Saturday, game day, Monday's recap) come back to Home's This week; the
+big events open their own screens. On game day Home's one button is Play the game. The player page shows a silhouette,
+not initials. The game plan and practice to-dos belong to Home (Team's "Next game" became "Young core").

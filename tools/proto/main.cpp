@@ -270,16 +270,41 @@ struct HubTodo {
     bool decision = false;
 };
 
-// the screens under each section in the regrouped outline (the hub first)
-const std::map<std::string, std::vector<const char*>> kRegroup = {
-    {"Home", {"This week", "Game plan", "Practice", "Calendar", "Recap"}},
-    {"Team", {"Overview", "Roster", "Depth chart", "Scheme and development", "Locker room"}},
-    {"Staff", {"Overview", "Staff chart", "People", "Hiring"}},
-    {"Scouting", {"Overview", "Draft", "Pro", "Shortlists"}},
-    {"Transactions", {"Overview", "Trades", "Free agents and waivers", "Cap and contracts", "Log"}},
-    {"League", {"Overview", "Standings", "Schedule and scores", "Stats", "News", "History"}},
-    {"Business", {"Overview", "Owner", "Finances", "Fans and facilities"}},
+// the screens under each section in the regrouped outline (the hub first). A pill covers the built screens listed
+// (the first is where it opens); a pill with none isn't built yet. Every built screen sits under exactly one pill.
+struct HubPill {
+    const char* label;
+    std::vector<const char*> screens;
 };
+const std::map<std::string, std::vector<HubPill>> kRegroup = {
+    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
+    {"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
+    {"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
+    {"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
+    {"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation"}}, {"Log", {"Transaction log"}}}},
+    {"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
+    {"Business", {{"Overview", {"Hub"}}, {"Owner", {}}, {"Finances", {}}, {"Fans and facilities", {}}}},
+};
+
+// the regrouped section a built screen lives in ("" for screens outside the pills: the to-do list, the pill sheet)
+std::string hub_owner(const std::string& scr)
+{
+    if (scr == "Hub") return "";
+    for (const auto& [sec, pills] : kRegroup)
+        for (const auto& pl : pills)
+            for (const char* c : pl.screens)
+                if (scr == c) return sec;
+    return "";
+}
+
+// a player's silhouette (head and shoulders) inside a ring of radius r; a photo or face goes here later
+static void v2_silhouette(ImDrawList* d, ImVec2 c, float r, ImU32 col)
+{
+    d->AddCircleFilled(ImVec2(c.x, c.y - 0.28f * r), 0.33f * r, col);
+    d->PathArcTo(ImVec2(c.x, c.y + 0.77f * r), 0.6f * r, IM_PI, 2 * IM_PI, 24);
+    d->PathFillConvex(col);
+}
+
 const char* const kHubSections[] = {"Home", "Team", "Staff", "Scouting", "Transactions", "League", "Business"};
 
 
@@ -508,8 +533,39 @@ struct App {
     World& w() { return s->w(); }
     const std::string& me() { return s->team(); }
 
-    void go(const std::string& sec, const std::string& scr)
+    // back / forward (the top bar's arrows): every screen or page shown, in order
+    struct NavState {
+        std::string section, screen, player, boxGame;
+        bool operator==(const NavState&) const = default;
+    };
+    std::vector<NavState> navHist;
+    int navPos = -1;
+    void nav_track()
     {
+        const NavState cur{section, screen, player, boxGame};
+        if (navPos >= 0 && navHist[static_cast<std::size_t>(navPos)] == cur) return;
+        navHist.resize(static_cast<std::size_t>(navPos + 1));
+        navHist.push_back(cur);
+        if (navHist.size() > 200) navHist.erase(navHist.begin());
+        navPos = static_cast<int>(navHist.size()) - 1;
+    }
+    void nav_to(int pos)
+    {
+        navPos = pos;
+        const NavState& n = navHist[static_cast<std::size_t>(pos)];
+        section = n.section;
+        screen = n.screen;
+        player = n.player;
+        boxGame = n.boxGame;
+    }
+
+    void go(const std::string& sec0, const std::string& scr0)
+    {
+        std::string sec = sec0, scr = scr0;
+        if (v2) { // the second layout: one set of sections (the regrouped outline); a screen opens under its own
+            if (scr == "Overview") sec = "Home", scr = "Hub"; // the old tiled home: This week replaces it
+            else if (const std::string o = hub_owner(scr); !o.empty()) sec = o;
+        }
         section = sec;
         screen = scr;
         lastScreen[sec] = scr;
@@ -553,6 +609,10 @@ struct App {
     {
         stopTime = GetTime();
         const Stop& st = s->stop();
+        if (v2 && (st.kind == StopKind::MondayRecap || st.kind == StopKind::Saturday || st.kind == StopKind::GameDay)) {
+            go("Home", "Hub"); // the week: the game, the checklist, the recap line (Rob 2026-12-03)
+            return;
+        }
         switch (st.kind) {
         case StopKind::MondayRecap: go("Home", "Recap"); recapView = s->last_game() && s->last_game()->week == w().year.week_of(w().today - 1) ? "Our game" : "Scores"; break;
         case StopKind::Saturday: go("Home", "To-do"); break;
@@ -564,7 +624,7 @@ struct App {
         case StopKind::SeasonOver: go("League", "Standings"); break;
         case StopKind::Draft: go("Scouting", "Draft room"); break;
         case StopKind::Expiring: go("Transactions", "Expiring contracts"); break;
-        default: go("Home", "Calendar"); break;
+        default: go("Home", v2 ? "Hub" : "Calendar"); break;
         }
     }
 
@@ -1230,6 +1290,7 @@ void App::frame()
     if (ImGui::IsKeyPressed(ImGuiKey_F2, false)) v2 = !v2;
     if (v2) {
         if (!busy) clock = has_draft_today() ? s->draft_clock() : DraftClock{};
+        nav_track();
         top_bar2();
         main_area2();
         return;
@@ -4596,16 +4657,11 @@ void App::player_header(const Player& p)
         const ImVec2 wp = ImGui::GetWindowPos();
         // the team's colour as a soft wash on the left
         d->AddRectFilledMultiColor(ImVec2(wp.x + 1, wp.y + 1), ImVec2(wp.x + W * 0.45f, wp.y + 111), u32(team, 0.45f), u32(team, 0.0f), u32(team, 0.0f), u32(team, 0.45f));
-        // the badge: initials in a ring
+        // the badge: a silhouette in a ring (head and shoulders; a photo or face goes here later)
         const ImVec2 c(wp.x + 58, wp.y + 56);
         d->AddCircleFilled(c, 40, u32(mix(team, look::ground, 0.35f)));
+        v2_silhouette(d, c, 40, u32(look::text, 0.55f));
         d->AddCircle(c, 40, u32(look::accentSoft, 0.55f), 0, 2);
-        std::string ini = p.first.empty() ? "" : std::string(1, p.first[0]);
-        ini += p.last.empty() ? "" : std::string(1, p.last[0]);
-        push_font(look::bold, 28);
-        const ImVec2 ts = ImGui::CalcTextSize(ini.c_str());
-        d->AddText(ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), u32(look::text), ini.c_str());
-        pop_font();
         ImGui::SetCursorPos(ImVec2(116, 12));
         ImGui::BeginGroup();
         push_font(look::bold, 28);
@@ -4962,30 +5018,41 @@ void App::top_bar2()
         return;
     }
 
+    // back and forward
+    const bool canBack = navPos > 0, canFwd = navPos >= 0 && navPos + 1 < static_cast<int>(navHist.size());
+    ImGui::SetCursorPos(ImVec2(12, 14));
+    ImGui::BeginDisabled(!canBack);
+    if (v2_icon_button(ICON_FA_ARROW_LEFT "##back", ImVec2(34, 36))) nav_to(navPos - 1);
+    ImGui::EndDisabled();
+    if (canBack && ImGui::IsItemHovered()) ImGui::SetTooltip("Back");
+    ImGui::SetCursorPos(ImVec2(48, 14));
+    ImGui::BeginDisabled(!canFwd);
+    if (v2_icon_button(ICON_FA_ARROW_RIGHT "##fwd", ImVec2(34, 36))) nav_to(navPos + 1);
+    ImGui::EndDisabled();
+    if (canFwd && ImGui::IsItemHovered()) ImGui::SetTooltip("Forward");
+
     // the club: badge, name, record and place
+    const float cx = 94; // right of the arrows
     const ImVec4 tc = hex_colour(w().L.team(me()).primary);
-    d->AddRectFilled(ImVec2(18, 12), ImVec2(58, 52), u32(tc), 8);
-    d->AddLine(ImVec2(22, 13), ImVec2(54, 13), IM_COL32(255, 255, 255, 70));
+    d->AddRectFilled(ImVec2(cx, 12), ImVec2(cx + 40, 52), u32(tc), 8);
+    d->AddLine(ImVec2(cx + 4, 13), ImVec2(cx + 36, 13), IM_COL32(255, 255, 255, 70));
     push_font(look::bold, 15);
-    v2_centre_text(d, 38, 22, ImVec4(1, 1, 1, 1), abbr(me()).c_str());
+    v2_centre_text(d, cx + 20, 22, ImVec4(1, 1, 1, 1), abbr(me()).c_str());
     pop_font();
-    ImGui::SetCursorPos(ImVec2(70, 11));
+    ImGui::SetCursorPos(ImVec2(cx + 52, 11));
     push_font(look::semi, 17);
     ImGui::TextUnformatted(tname(me()).c_str());
     pop_font();
-    ImGui::SetCursorPos(ImVec2(70, 34));
+    ImGui::SetCursorPos(ImVec2(cx + 52, 34));
     push_font(look::body, 13);
     const TeamRecord& rec = table().of(me());
     ImGui::TextColored(look::muted, "%s  ·  %s in the %s", record(me()).c_str(), v2_ordinal(rec.divRank).c_str(), w().L.division(w().L.team(me()).divisionId).name.c_str());
     pop_font();
 
     // the sections
-    float x = 290;
-    std::vector<Section> secs = kSections;
-    if (screen == "Hub") {
-        secs.clear();
-        for (const char* n : kHubSections) secs.push_back({n, {"Hub"}});
-    }
+    float x = 366;
+    std::vector<Section> secs; // the regrouped sections; each opens on its overview
+    for (const char* n : kHubSections) secs.push_back({n, {"Hub"}});
     for (const auto& sec : secs) {
         const bool cur = section == sec.name;
         ImGui::PushID(sec.name);
@@ -4993,10 +5060,7 @@ void App::top_bar2()
         const std::string label = std::string(v2_section_icon(sec.name)) + "  " + sec.name;
         const ImVec2 ts = ImGui::CalcTextSize(label.c_str());
         ImGui::SetCursorPos(ImVec2(x - 10, 0));
-        if (ImGui::InvisibleButton("##sec", ImVec2(ts.x + 20, kTop2 - 2))) {
-            auto it = lastScreen.find(sec.name);
-            go(sec.name, screen == "Hub" ? "Hub" : it != lastScreen.end() ? it->second : sec.screens.front());
-        }
+        if (ImGui::InvisibleButton("##sec", ImVec2(ts.x + 20, kTop2 - 2))) go(sec.name, "Hub");
         const bool hov = ImGui::IsItemHovered();
         if (hov && !cur) d->AddRectFilled(ImVec2(x - 10, 10), ImVec2(x + ts.x + 10, kTop2 - 10), u32(look::raised), 6);
         d->AddText(ImVec2(x, (kTop2 - ts.y) * 0.5f - 1), u32(cur || hov ? look::text : look::muted), label.c_str());
@@ -5085,24 +5149,31 @@ void App::top_bar2()
 
 void App::subnav2()
 {
-    if (screen == "Hub") { // the regrouped screens, the hub first
-        const auto it = kRegroup.find(section);
-        if (it != kRegroup.end())
-            for (std::size_t i = 0; i < it->second.size(); ++i) {
-                if (i) ImGui::SameLine(0, 6);
-                v2_pill(it->second[i], i == 0 && player.empty());
-            }
-        ImGui::Dummy(ImVec2(0, 4));
-        return;
-    }
-    const Section* sec = nullptr;
-    for (const auto& sc : kSections)
-        if (section == sc.name) sec = &sc;
-    if (!sec) return;
-    for (std::size_t i = 0; i < sec->screens.size(); ++i) {
-        const char* scr = sec->screens[i];
+    const auto it = kRegroup.find(section);
+    if (it == kRegroup.end()) return;
+    const bool page = !player.empty() || !boxGame.empty();
+    const HubPill* cur = nullptr;
+    for (std::size_t i = 0; i < it->second.size(); ++i) {
+        const HubPill& pl = it->second[i];
+        bool on = false;
+        for (const char* c : pl.screens) on = on || screen == c;
+        if (on) cur = &pl;
         if (i) ImGui::SameLine(0, 6);
-        if (v2_pill(scr, screen == scr && player.empty() && boxGame.empty())) go(section, scr);
+        if (v2_pill(pl.label, on && !page)) {
+            if (pl.screens.empty()) message = std::string(pl.label) + ": not built yet in the prototype.";
+            else go(section, pl.screens.front());
+        }
+    }
+    if (cur && cur->screens.size() > 1) { // the screens under this pill
+        ImGui::SameLine(0, 16);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6);
+        ImGui::TextColored(look::edge, "|");
+        ImGui::PushID("##sub");
+        for (const char* c : cur->screens) {
+            ImGui::SameLine(0, 10);
+            if (v2_pill(c, screen == c && !page, true)) go(section, c);
+        }
+        ImGui::PopID();
     }
     if (!player.empty() || !boxGame.empty()) { // the trail: a page open over the screen
         const Player* p = player.empty() ? nullptr : w().player(player);
@@ -5686,6 +5757,7 @@ std::vector<HubTodo> App::hub_todos(const std::string& sec)
     if (sec == "Team") {
         for (const auto& d : w().depthTodos)
             if (d.team == me()) out.push_back({d.text, true});
+    } else if (sec == "Home") { // the week's own: the game plan and practice (Home's This week checklist shows them)
         if (!ng.opponent.empty()) out.push_back({"Approve the game plan for " + std::string(ng.home ? "vs " : "@ ") + tname(ng.opponent) + " (your coordinators' draft is in)", true});
         out.push_back({"Two rookies asked for more reps in practice", false});
     } else if (sec == "Staff") {
@@ -5827,14 +5899,14 @@ void App::hub_team()
         ovr += p->overall;
     }
     const int avg = ros.empty() ? 0 : static_cast<int>(ovr / static_cast<double>(ros.size()) + 0.5);
-    const auto ng = s->next_game();
-    const int days = ng.opponent.empty() ? 0 : ng.day - w().today;
-    hub_top("who plays, this week, the room and who's growing",
+    int youngCore = 0; // 25 or under and already 70+
+    for (const Player* p : ros) youngCore += p->age <= 25 && p->overall >= 70;
+    hub_top("who plays, the room and who's growing; the week itself is on Home",
             {{"Roster", fmt("%zu", ros.size()), fmt("of %d  ·  PS %d", roster_limit(w()), w().count(me(), Status::PracticeSquad))},
              {"Average overall", fmt("%d", avg), "the active roster", rating_colour(avg)},
              {"Injured", fmt("%d", hurt), "out this week", hurt ? look::warn : look::good},
              {"Unsettled", fmt("%d", unsettled), fmt("%d happy", happy), unsettled ? look::warn : look::good},
-             {"Next game", ng.opponent.empty() ? "-" : (ng.home ? "vs " : "@ ") + abbr(ng.opponent), ng.opponent.empty() ? "" : fmt("in %d day%s", days, days == 1 ? "" : "s")}},
+             {"Young core", fmt("%d", youngCore), "25 or under, rated 70+"}},
             hub_todos("Team"));
 
     const float gap = 12, W = ImGui::GetContentRegionAvail().x, H = ImGui::GetContentRegionAvail().y;
@@ -6342,9 +6414,15 @@ void App::home_week()
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, look::accentDeep);
         ImGui::PushStyleColor(ImGuiCol_Text, look::onAccent);
         push_font(look::semi, 17);
-        if (ImGui::Button("Go to game day  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("To game day", [this, day = ng.day] { s->fast_forward(day); });
+        const bool gameDay = ng.day <= w().today; // on the day: one button, the game itself
+        if (gameDay) ImGui::SetCursorPos(ImVec2(wM * 0.5f - bw * 0.5f, by));
+        if (gameDay) {
+            if (ImGui::Button("Play the game  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("Simming the game", [this, day = ng.day] { s->fast_forward(day + 1); });
+        } else if (ImGui::Button("Go to game day  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("To game day", [this, day = ng.day] { s->fast_forward(day); });
         pop_font();
         ImGui::PopStyleColor(4);
+        if (gameDay) ImGui::PopStyleVar();
+        if (!gameDay) {
         ImGui::SetCursorPos(ImVec2(wM * 0.5f + 6, by));
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0.25f));
         ImGui::PushStyleColor(ImGuiCol_Border, look::edge);
@@ -6354,8 +6432,10 @@ void App::home_week()
         pop_font();
         ImGui::PopStyleVar(2);
         ImGui::PopStyleColor(2);
+        }
         push_font(look::body, 13);
-        v2_centre_text(d, mid, o.y + rA - 26, look::muted, "Practice runs as planned; your staff handle anything that comes up on the way");
+        v2_centre_text(d, mid, o.y + rA - 26, look::muted, gameDay ? "The prototype sims it; the full game opens the match here"
+                                                                   : "Practice runs as planned; your staff handle anything that comes up on the way");
         pop_font();
     }
     tile_close();
@@ -6985,13 +7065,8 @@ void App::player_side(const Player& p)
     d->AddRectFilledMultiColor(ImVec2(o.x + 2, o.y + 2), ImVec2(o.x + sw - 2, o.y + 124), u32(team, 0.7f), u32(team, 0.7f), u32(team, 0.0f), u32(team, 0.0f));
     const ImVec2 c(cx, o.y + 72);
     d->AddCircleFilled(c, 46, u32(mix(team, look::ground, 0.45f)));
+    v2_silhouette(d, c, 46, u32(look::text, 0.55f)); // a silhouette, not initials (Rob 2026-12-03)
     d->AddCircle(c, 46, u32(look::text, 0.85f), 0, 2.5f);
-    std::string ini = p.first.empty() ? "" : std::string(1, p.first[0]);
-    ini += p.last.empty() ? "" : std::string(1, p.last[0]);
-    push_font(look::bold, 30);
-    const ImVec2 its = ImGui::CalcTextSize(ini.c_str());
-    d->AddText(ImVec2(c.x - its.x * 0.5f, c.y - its.y * 0.5f), u32(look::text), ini.c_str());
-    pop_font();
     push_font(look::bold, 24);
     v2_centre_text(d, cx, o.y + 128, look::text, p.name().c_str());
     pop_font();
@@ -7302,7 +7377,7 @@ struct Args {
     std::uint64_t seed = 2027;
     int stops = 0, width = 1600, height = 900, picks = 0, toWeek = 0;
     bool toMine = false, planShot = false, toExpiring = false, toFa = false;
-    bool shotMode = false;
+    bool shotMode = false, open = false; // open: the shot set-up, then the window stays open to click through
     bool classic = false;    // start in the first layout
     std::string accent;      // the mock-ups' accent (see the list in main; "" = cobalt)
     std::string elite;       // the elite rating colour: violet (default), cyan, blue
@@ -7392,6 +7467,7 @@ int main(int argc, char** argv)
         else if (k == "--screen") a.screen = val();
         else if (k == "--view") a.view = val();
         else if (k == "--shot") { a.shot = val(); a.shotMode = true; }
+        else if (k == "--open") a.open = true;
         else if (k == "--save") a.save = val();
         else if (k == "--picks") a.picks = std::atoi(val().c_str());
         else if (k == "--to-my-pick") a.toMine = true;
@@ -7447,7 +7523,7 @@ int main(int argc, char** argv)
     style();
 
     App app;
-    if (a.shotMode) {
+    if (a.shotMode || a.open) {
         // A screenshot check: everything synchronous, then one picture
         SessionOptions o;
         o.config = a.config;
