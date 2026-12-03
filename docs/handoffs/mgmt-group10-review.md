@@ -9,8 +9,8 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 | M2 #17 cap changes | Built; tests green; full check 0 FAIL in the 10-season league and analytics soak, 20-season soak 0 FAIL but one soak-bookkeeping row (fixed, below; 100 % in M3's check) |
 | M3 #83 league office | Built; tests green; 20-season soak and analytics soak 0 FAIL; 10-season league 1 FAIL, a facilities row that sits on its fail line (below) |
 | M4 #18 votes | Built; tests green; 10-season league and analytics soak 0 FAIL; 20-season soak 1 FAIL, a contract checker false alarm (fixed, below) |
-| M5 #84 spring league | Built; tests green; full check below |
-| M6 #23 identity | Next |
+| M5 #84 spring league | Built; tests green; full check: 2 spring rows FAIL, both soak definitions (fixed, below) |
+| M6 #23 identity | Full check: 0 FAIL (20 seasons, analytics); 10 seasons: the M3 facilities row only |
 
 ## M1: the league timeline, rules by season, the rules handed to the engine, save versions
 
@@ -238,7 +238,7 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 
 **What changed for you**
 - **A spring league, Continental Spring Football (CSF).** 8 fictional teams in US cities without an FLA team
-  (San Antonio Marshals, Orlando Tides, Birmingham Furnace, Memphis Pilots, Oklahoma City Twisters, Salt Lake City
+  (San Antonio Marshals, Orlando Tides, Birmingham Furnace, Memphis Bluffs, Oklahoma City Rustlers, Salt Lake City
   Summit, Portland Loggers, Columbus Ironclads). It plays March to June, inside your offseason: rosters form a week
   after free agency opens, 10 weekly rounds from two weeks in, then semi-finals and a final, about 13 weeks before
   week 1. Results only: scores, standings and stat lines come from each player's ratings and role.
@@ -280,3 +280,52 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 **For you to try**
 - Run a franchise into its second offseason: League -> Other leagues once the UI has it; until then the export's
   `springLeague`. Sign a spring player you like mid-spring and watch him leave his spring team.
+
+## M6: #23 league identity
+
+**What it does** (rulebook 44)
+- **The slot is the franchise.** `teams.json` is now slots (city, founding year, rival, character, the stadium's build)
+  and identities (name, colours, logo, stadium name, logo concept). History, records, fans and the division stay with
+  the slot; the save keeps each slot's identities by season, so the almanac shows who wore what when.
+- **Logos:** a library of 42 two-colour placeholder marks; every shipped team has one.
+- **Build your own team** (a setup option): any slot, your own city name, name, colours (checked against the
+  division), a logo, the stadium's name, Continue or Relaunch, and "generate fresh" players and staff for your team.
+- **Rebrand:** between the season's end and the draft, unveiled on draft day. $8M (2027 prices, growing with the
+  price index) paid by the owner. Hardcore and core fans dip (more for an old identity with titles, more again within
+  5 seasons, less with a good marketing director) and come back over about 2.5 seasons; casual, family and
+  international fans like it; new jerseys sell (+12 %, then +6 %). A **throwback** to a former identity costs half,
+  and hardcore fans like it.
+- **AI rebrands:** about one every 12 seasons, from a hand-made pool of two names per city.
+- **Name check:** every shipped name (FLA, spring league, AI pool) against current real-team nicknames in nine
+  leagues and against each other. It caught the spring league's Oklahoma City Twisters (the FLA has the Kansas City
+  Twisters); renamed with two near-misses: Memphis Pilots (MLB's old Seattle Pilots) and San Diego Harbormen (too
+  close to Baltimore Harbormasters) -> Memphis Bluffs, Oklahoma City Rustlers, San Diego Tradewinds.
+- **Saves:** rebrand, throwback and cancel are save commands; the build is part of the save.
+- **A fix on the way:** a missed cash floor (#17) never reached the owner's books (it was added to the costs one line
+  before the line that replaces them). It does now, with the rebrand cost.
+
+**How it was checked**
+- 5 tests: the shipped data and the name check; Build your own team (the checks, what it inherits, Relaunch, fresh
+  players for your team only); a rebrand before the first draft (unveiled on draft day, the owner pays $8M, hardcore
+  fans dip more than 10 points for an 81-year-old identity, casual fans rise, merchandise x1.12, news, the forecast in
+  words); a season on (two thirds of the fans' dip left at the season's end, the to-do, a throwback restores the name
+  at half the cost and hardcore fans like it, the save replays both); an AI pool rebrand and a built team's save.
+- Full check: 552 tests pass (the known #62 probe may-fail only); the 20-season soak 0 FAIL; the analytics soak
+  0 FAIL; the 10-season league 1 FAIL, the same poor-market facilities row as M3 (0 %, a call already with you).
+  The brand rows (both runs agree to a decimal over their shared seasons): no slot-season without exactly one
+  identity, no name failing the check, AI rebrands 0.5 a decade in 20 seasons (1.0 in 10). The soak's forced rebrand
+  (New York -> Lamplighters, 2029): hardcore fans -11.8 points against the league in the first season, +6.4 by the
+  third (watch: past the dip, the team's results carried them higher), merchandise x1.20. The one AI rebrand (New
+  Orleans -> Brass, 2034): -15.5, then -5.0 by the third (watch, on the line), merchandise x0.99 (watch: a losing
+  season ate the bump). Single clubs, so team results move them; watches, not fails.
+
+**Calls for you**
+- The rebrand numbers (cost, the fans' dip and recovery, the merchandise bump, how often AI clubs rebrand) are
+  placeholders in `data/business/business.json` ("rebrand").
+- The AI pool's names, colours and logos (`data/league/identity-pool.json`) and the 42 logo marks are placeholders.
+- The three renamed spring teams.
+
+**For you to try**
+- In the export: `franchise.json` -> `identities` (every club's identities by season) and `brand` (your Brand view:
+  cost, the fans' forecast in words, past identities for a throwback). The UI session builds the Brand view and setup
+  step 4 from these.

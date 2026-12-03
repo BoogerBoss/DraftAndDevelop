@@ -23,6 +23,9 @@ struct LeagueState {
     std::map<std::string, double> teamQuality; // the generator's team talent offset
     int nextPlayerId = 1, nextStaffId = 1;
     int draftClassYear = 0; // when classes are generated ahead (franchise): draft_class() is this year's only
+    // #23 (group 10 M6): "Build your own team" at setup - the build (brand.h) and the slot's shipped identity it replaced
+    Json build;
+    Team builtFrom;
 
     std::vector<const Player*> team_players(const std::string& teamId, bool includePracticeSquad = true) const;
     std::vector<const Player*> draft_class() const;
@@ -33,6 +36,9 @@ struct LeagueState {
 struct LeagueGenOptions {
     std::string config = "default-32";
     std::uint64_t seed = 2027;
+    // #23 (group 10 M6): Build your own team (brand.h apply_build): {"slot", "city", "name", "primary", "secondary",
+    // "logo", "stadiumName", "concept", "history": continue | relaunch, "fresh": bool}; null = none
+    Json build = Json();
 };
 
 // Builds a full league: 32 (or 8) teams with 53-man rosters + practice squads, staff, and the draft

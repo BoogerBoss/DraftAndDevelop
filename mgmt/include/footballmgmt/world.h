@@ -896,6 +896,42 @@ struct SpringGame {
     bool playoff = false;
 };
 // A player's spring league record for the soak (#20 #84): returns to the FLA, starters within 3 seasons, late bloomers.
+// #23 (group 10 M6): a slot's identities by season (brand.h). The slot is the franchise; an identity is its costume.
+struct IdentityEra {
+    int from = 0, to = 0; // seasons it was worn (to 0 = still worn)
+    std::string name, fullName, city, primary, secondary, logo, logoConcept, stadiumName;
+    std::string how = "original"; // original | built | rebrand | throwback | ai
+};
+struct BrandEffect {      // a rebrand's pull on fans and merchandise, fading out (brand.cpp)
+    int day = 0, season = 0;
+    std::map<std::string, double> sat; // fan type -> satisfaction points at the unveiling
+    std::vector<double> merch;         // merchandise bump by season after (0 = the first season)
+};
+struct BrandWatch {       // the soak's watch of one unveiling (#20 register #23)
+    std::string team;
+    int season = 0;
+    double hardcoreGap0 = 0;           // the team's hardcore satisfaction minus the league's mean, the day before
+    double merchRatio0 = 0;            // its merchandise over the league mean, the season before
+    std::map<int, double> hardcoreGap, merchRatio; // season -> at that season's end
+};
+struct TeamBrand {
+    std::vector<IdentityEra> eras;     // oldest first; the last is worn now
+    std::string history = "continue";  // a built team's history choice (display only): continue | relaunch
+    int relaunched = 0;                // the season a relaunched team counts from
+    bool pending = false;              // a rebrand waiting for draft day
+    IdentityEra next;
+    bool nextThrowback = false;
+    int startedDay = 0;
+    std::vector<BrandEffect> effects;
+    std::map<int, double> paidM;       // league year -> what the owner paid (outside the budget areas)
+};
+struct BrandState {
+    bool ready = false;
+    std::map<std::string, TeamBrand> teams;
+    std::vector<BrandWatch> watch;
+    int soakSeason = 0;                // the soak's forced rebrand: unveiled in this season (0 = none)
+    std::string soakTeam;
+};
 struct SpringAlum {
     int firstSeason = 0, lastSeason = 0, overallAtSpring = 0, ageAtSpring = 0;
     bool returned = false, starter = false, bloomer = false;
@@ -948,6 +984,7 @@ public:
     LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
     SpringLeague spring;                                   // group 10 M5 (#84): the spring league
+    BrandState brand;                                      // group 10 M6 (#23): identities by season, rebrands
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

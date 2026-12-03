@@ -1,0 +1,29 @@
+{
+  // #23 section 4 (group 10 M6): real team nicknames no shipped or AI-pool team name may use (01 T1: no names that
+  // collide with real pro teams; research/name-collision-check.md). North American top leagues and spring football,
+  // current teams as of 2026. Compared without case and a trailing "s". Names you type yourself are never blocked
+  // (Rob 2026-11-27); this list checks the game's own names (shipped teams, the spring league, the AI rebrand pool).
+  // Known and kept on purpose (design 01): London Swans (AFL's Sydney Swans, outside these leagues).
+  "leagues": {
+    "NFL": ["Cardinals", "Falcons", "Ravens", "Bills", "Panthers", "Bears", "Bengals", "Browns", "Cowboys", "Broncos", "Lions",
+            "Packers", "Texans", "Colts", "Jaguars", "Chiefs", "Raiders", "Chargers", "Rams", "Dolphins", "Vikings", "Patriots",
+            "Saints", "Giants", "Jets", "Eagles", "Steelers", "49ers", "Seahawks", "Buccaneers", "Titans", "Commanders"],
+    "NBA": ["Hawks", "Celtics", "Nets", "Hornets", "Bulls", "Cavaliers", "Mavericks", "Nuggets", "Pistons", "Warriors", "Rockets",
+            "Pacers", "Clippers", "Lakers", "Grizzlies", "Heat", "Bucks", "Timberwolves", "Pelicans", "Knicks", "Thunder", "Magic",
+            "76ers", "Suns", "Trail Blazers", "Kings", "Spurs", "Raptors", "Jazz", "Wizards"],
+    "MLB": ["Diamondbacks", "Braves", "Orioles", "Red Sox", "Cubs", "White Sox", "Reds", "Guardians", "Rockies", "Tigers", "Astros",
+            "Royals", "Angels", "Dodgers", "Marlins", "Brewers", "Twins", "Mets", "Yankees", "Athletics", "Phillies", "Pirates",
+            "Padres", "Mariners", "Rays", "Rangers", "Blue Jays", "Nationals"],
+    "NHL": ["Ducks", "Bruins", "Sabres", "Flames", "Hurricanes", "Blackhawks", "Avalanche", "Blue Jackets", "Stars", "Red Wings",
+            "Oilers", "Panthers", "Kings", "Wild", "Canadiens", "Predators", "Devils", "Islanders", "Rangers", "Senators", "Flyers",
+            "Penguins", "Sharks", "Kraken", "Blues", "Lightning", "Maple Leafs", "Mammoth", "Canucks", "Golden Knights", "Capitals",
+            "Jets"],
+    "MLS": ["United", "Fire", "Rapids", "Crew", "Dynamo", "Galaxy", "Inter", "Union", "Timbers", "Sounders", "Whitecaps",
+            "Earthquakes", "Revolution", "Red Bulls", "Real Salt Lake", "Sporting", "City", "Impact", "SC"],
+    "WNBA": ["Dream", "Sky", "Sun", "Wings", "Valkyries", "Fever", "Aces", "Sparks", "Lynx", "Liberty", "Mercury", "Storm", "Mystics",
+             "Tempo", "Fire"],
+    "NWSL": ["Pride", "Spirit", "Courage", "Thorns", "Reign", "Current", "Wave", "Red Stars", "Gotham", "Royals", "Dash", "Angel City"],
+    "CFL": ["Lions", "Stampeders", "Elks", "Roughriders", "Blue Bombers", "Tiger-Cats", "Argonauts", "Redblacks", "Alouettes"],
+    "UFL": ["Renegades", "Stallions", "Defenders", "Roughnecks", "Showboats", "Panthers", "Brahmas", "Battlehawks"]
+  }
+}

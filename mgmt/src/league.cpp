@@ -154,24 +154,19 @@ League load_league_config(const DataDir& dir, const Json& cfg)
     }
     std::map<std::string, Team> allTeams;
     static const std::regex hex("^#[0-9A-Fa-f]{6}$");
+    // #23 (group 10 M6): slots (the franchise) and identities (the costume), one identity a slot at the start
     const Json teamsJson = dir.load("league/teams.json");
-    for (const auto& t : teamsJson.at("teams")) {
+    for (const auto& t : teamsJson.at("slots")) {
         Problems tp("team");
         Team x;
         x.id = get_str(t, "id", tp);
         x.cityId = get_str(t, "cityId", tp);
         x.city = get_str(t, "city", tp);
-        x.name = get_str(t, "name", tp);
-        x.fullName = get_str(t, "fullName", tp);
-        x.primary = get_str(t, "primary", tp);
-        x.secondary = get_str(t, "secondary", tp);
         x.founded = get_int(t, "founded", tp);
         x.rivalId = get_str(t, "rivalId", tp);
-        x.logoConcept = t.value("concept", "");
-        x.identity = get_str(t, "identity", tp);
+        x.identity = get_str(t, "character", tp);
         if (t.contains("stadium")) {
             const Json& s = t["stadium"];
-            x.stadium.name = get_str(s, "name", tp);
             x.stadium.naming = get_str(s, "naming", tp);
             x.stadium.roof = get_str(s, "roof", tp);
             x.stadium.surface = get_str(s, "surface", tp);
@@ -184,13 +179,31 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         } else {
             tp.add("missing stadium");
         }
-        if (!std::regex_match(x.primary, hex) || !std::regex_match(x.secondary, hex)) tp.add("colours must be #RRGGBB");
         if (x.founded < 1900 || x.founded > 2100) tp.add("founded year out of range");
         if (!allCities.count(x.cityId)) tp.add("unknown city '" + x.cityId + "'");
         for (const auto& m : tp.list()) p.add("team " + x.id + ": " + m);
         if (allTeams.count(x.id)) p.add("team " + x.id + " defined twice");
         allTeams[x.id] = x;
     }
+    std::set<std::string> dressed;
+    for (const auto& t : teamsJson.at("identities")) {
+        Problems tp("identity");
+        const std::string slot = get_str(t, "slot", tp);
+        if (!allTeams.count(slot)) { p.add("identity for unknown slot '" + slot + "'"); continue; }
+        if (!dressed.insert(slot).second) { p.add("slot " + slot + " has two identities"); continue; }
+        Team& x = allTeams[slot];
+        x.name = get_str(t, "name", tp);
+        x.fullName = get_str(t, "fullName", tp);
+        x.primary = get_str(t, "primary", tp);
+        x.secondary = get_str(t, "secondary", tp);
+        x.logo = t.value("logo", "");
+        x.logoConcept = t.value("concept", "");
+        x.stadium.name = get_str(t, "stadiumName", tp);
+        if (!std::regex_match(x.primary, hex) || !std::regex_match(x.secondary, hex)) tp.add("colours must be #RRGGBB");
+        for (const auto& m : tp.list()) p.add("team " + slot + ": " + m);
+    }
+    for (const auto& [id, t] : allTeams)
+        if (!dressed.count(id)) p.add("slot " + id + " has no identity");
     for (const auto& [id, t] : allTeams)
         if (!allTeams.count(t.rivalId)) p.add("team " + id + ": rival '" + t.rivalId + "' is not a team");
 

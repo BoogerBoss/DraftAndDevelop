@@ -1,3 +1,4 @@
+#include "footballmgmt/brand.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/league_office.h"
@@ -2220,6 +2221,35 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     add("spring", "Spring players back in the FLA a season (signed and played, or on a roster)", py("spring:returns"), 20, 100, longRun ? 2 : -1e18, longRun ? 150 : 1e18);
                     add("spring", "Spring players who became FLA starters within 3 seasons, a season", py("spring:starters"), 0.5, 8, longRun ? 0.1 : -1e18, longRun ? 20 : 1e18);
                     add("spring", "Late bloomers from the spring league a decade", 10.0 * py("spring:bloomers"), 2, 10, longRun ? 0.5 : -1e18, longRun ? 25 : 1e18);
+                }
+                // group 10 M6 (#23): identities. Every slot wears exactly one identity every season of the run (history
+                // and the almanac stay continuous); every shipped and pool name passes the name check; AI rebrands about
+                // one every 10-15 seasons; a rebrand (the soak's, in year 3 by default) dips hardcore fans, who come
+                // back within 2-3 seasons, and sells new jerseys.
+                if (w.brand.ready) {
+                    const bool longRun = w.history.size() >= 10;
+                    int gaps = 0;
+                    for (const auto& t : w.L.teams)
+                        for (const auto& s : w.history) {
+                            int n = 0;
+                            for (const auto& e : w.brand.teams.at(t.id).eras) n += e.from <= s.season && (e.to == 0 || s.season <= e.to);
+                            gaps += n != 1;
+                        }
+                    add("brand", "Slot-seasons without exactly one identity (history continuous)", gaps, 0, 0, -1e18, 0);
+                    add("brand", "Shipped and pool team names failing the name check", static_cast<double>(name_check(w.dir).size()), 0, 0, -1e18, 0);
+                    add("brand", "AI rebrands a decade (unveiled)", 10.0 * py("brand:aiUnveiled"), 0.3, 2, -1e18, longRun ? 5 : 1e18);
+                    for (const auto& v : w.brand.watch) {
+                        const std::string who = " (" + w.L.team(v.team).fullName + ", " + std::to_string(v.season) + ")";
+                        if (v.hardcoreGap.count(v.season))
+                            add("brand", "Rebrand: hardcore satisfaction vs the league, its first season, change from before" + who,
+                                v.hardcoreGap.at(v.season) - v.hardcoreGap0, -20, -2, -1e18, 1e18);
+                        if (v.hardcoreGap.count(v.season + 2))
+                            add("brand", "Rebrand: hardcore satisfaction vs the league, 3rd season, change from before (recovered)" + who,
+                                v.hardcoreGap.at(v.season + 2) - v.hardcoreGap0, -5, 5, -12, 12);
+                        if (v.merchRatio0 > 0 && v.merchRatio.count(v.season))
+                            add("brand", "Rebrand: merchandise vs the league, its first season over the season before" + who,
+                                v.merchRatio.at(v.season) / v.merchRatio0, 1.03, 1.35, -1e18, 1e18);
+                    }
                 }
                 // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
                 if (w.committee.ready) {

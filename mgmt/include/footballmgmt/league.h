@@ -32,8 +32,12 @@ struct Stadium {
     int capacity = 0;
 };
 
+// #23 (group 10 M6): a team is a slot (the franchise: id, city, founding year, rival, character line `identity`, the
+// stadium's build) wearing an identity (name, fullName, colours, logo, the stadium's local name, the logo concept).
+// The team id is the slot id. A save's identities by season are World::brand (brand.h).
 struct Team {
     std::string id, cityId, city, name, fullName, primary, secondary, logoConcept, identity, rivalId;
+    std::string logo; // a mark from data/league/logos.json
     int founded = 0;
     Stadium stadium;
     std::string conferenceId, divisionId; // from the configuration

@@ -1,5 +1,6 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/brand.h"
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
@@ -217,7 +218,7 @@ double merch_week(const World& w, const std::string& team)
     const double price = b.merchPrice;
     return b.fanBaseK * M.at("perThousandFans").get<double>() * weighted * (1.0 + M.at("perStar").get<double>() * stars(w, team, false)) *
            (1.0 + M.at("winShare").get<double>() * (season_share(w, team) - 0.5)) * std::pow(price, 1.0 - M.at("elasticity").get<double>()) *
-           trait_mult(w, team, "merch") * marketing_mult(w, team) * inflation(w) / weeks;
+           trait_mult(w, team, "merch") * marketing_mult(w, team) * brand_merch_mult(w, team) * inflation(w) / weeks; // #23: a new jersey sells
 }
 
 double fan_target(const World& w, const std::string& team, const std::string& type)
@@ -238,6 +239,7 @@ double fan_target(const World& w, const std::string& team, const std::string& ty
     else if (type == "international") t = 45 + 3 * international_players(w, team) + 10 * stars(w, team, true) + 20 * (ws - 0.5);
     t += facility_value(w, team, "fans", type);  // #78: the stadium parts (seat quality, boxes, restrooms, ...)
     t -= sponsor_sat_down(w, team, type); // #49 B7: a sponsor's grumble (C7, C8)
+    t += brand_fan_term(w, team, type);   // #23: a rebrand's pull, fading out
     return std::clamp(t, 0.0, 100.0);
 }
 
@@ -252,6 +254,8 @@ double atmosphere_at(const World& w, const std::string& team, double fill)
 }
 
 } // namespace
+
+double business_role_term(const World& w, const std::string& team, const std::string& role) { return role_term(w, team, role); }
 
 std::string business_layer(const World& w)
 {
@@ -490,11 +494,15 @@ void business_season_end(World& w)
         BusinessBooks& k = b.books;
         k.season = w.year.season;
         if (business_layer(w) != "off") k.tvM = tv_money(w);
-        if (auto fp = b.floorPaidM.find(w.year.season); fp != b.floorPaidM.end()) k.operationsM += fp->second; // #17: a missed cash floor, the owner's
         k.playerCashM = static_cast<double>(tf.cap.cash[w.year.season]) / 1e6;
         // #49: staff and facilities as committed, plus the owner's running costs
         k.operationsM = area_committed_m(w, t.id, "staff") + area_committed_m(w, t.id, "facilities") +
                         b.runningM * (1.0 - role_term(w, t.id, "President of business operations")) * trait_mult(w, t.id, "costs");
+        // the owner's own payments outside the budget areas: #17 a missed cash floor (it was added before the line above
+        // replaced the total, so it never reached the books: fixed in group 10 M6), #23 a rebrand
+        if (auto fp = b.floorPaidM.find(w.year.season); fp != b.floorPaidM.end()) k.operationsM += fp->second;
+        if (const auto bt = w.brand.teams.find(t.id); bt != w.brand.teams.end())
+            if (const auto bp = bt->second.paidM.find(w.year.season); bp != bt->second.paidM.end()) k.operationsM += bp->second;
         k.confidence = b.confidence;
         k.atmosphere = b.atmosphere;
         k.mix = b.mix;

@@ -146,8 +146,8 @@ current players' past stats under the fixed records (01 code notes, stage 5–6)
 - **Setup step 4:** "Build your own team" beside "Random team"; one page with the four parts (slot, city, identity,
   history) and a live preview of the team card, helmet colours and logo. Standard setup layout, defaults filled in.
 - **In a save:** a **Brand** view on **Business → Tickets and fans** (09 Sections; no new screen). When the
-  business layer is Off that screen is greyed (00 §14), but the Brand view stays usable because a rebrand is an
-  owner decision, like the owner and facilities screens. It shows the current identity, past identities, the
+  business layer is Off that screen is greyed (00 §14), but the Brand view stays usable because a rebrand is your
+  decision (Rob 2026-11-27; the owner only pays), like the owner and facilities screens. It shows the current identity, past identities, the
   rebrand and throwback buttons with cost, cooldown and the fan forecast in words ("Hardcore fans: strong dislike").
 - **To-do:** "New identity unveiled" (FYI) on draft day.
 - **Team page History tab** (09 6c): identities by season; under Relaunch, the link to the franchise's earlier era.

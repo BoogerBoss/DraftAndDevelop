@@ -58,6 +58,7 @@
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
+#include "footballmgmt/brand.h"
 #include "footballmgmt/spring_league.h"
 #include "footballmgmt/league_timeline.h"
 
@@ -469,6 +470,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
         if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
+    brand_init(W);    // #23 (group 10 M6): every slot's identity at the start (a built team: its slot's and its own)
     knowledge_init(W); // FS2: own players a year or more with their team are fully known
     chemistry_seed(W); // #87 A1: who joined when, and the generated rosters' starts together
 }
@@ -573,6 +575,7 @@ void begin_league_year(World& w, int season)
     office_new_league_year(w, season);      // group 10 M3 (#83): the commissioner in office; approval; retirement
     committee_new_league_year(w, season);   // group 10 M4 (#18): scheme trends, coaching fashion, AI value after changes
     spring_new_league_year(w);              // group 10 M5 (#84): last spring's returns, starters and late bloomers (soak)
+    brand_new_league_year(w);               // group 10 M6 (#23): faded rebrand effects dropped
     if (!first) {
         contracts_new_league_year(w);
         // retirements: a retiring player's remaining bonus proration accelerates (pre-June 1 rules)
@@ -1037,7 +1040,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         for (const YearEvent* e : W.year.on(W.today)) {
             step = e->id;
             W.log_tx("", "event", "", e->name);
-            if (e->id == "draft") { record_fog_draft(W); run_draft_rounds(W, 1, 1); } // FS10: the class's coverage on draft day
+            if (e->id == "draft") { brand_draft_day(W); record_fog_draft(W); run_draft_rounds(W, 1, 1); } // #23: new identities unveiled on draft day // FS10: the class's coverage on draft day
             else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
             else if (e->id == "draft_day3") {
                 run_draft_rounds(W, 4, W.draftData.rounds);
@@ -1110,6 +1113,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 exit_interviews(W);      // MG29
                 knowledge_meeting(W);    // FS3 (#36): the exit interview
                 identity_season_end(W);  // MG29
+                brand_season_end(W);     // #23: AI rebrands start (unveiled next draft day); before the books close
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 budget_season_end(W);    // #49 B5: unspent money back to the owner (his share moves Money)
                 sponsor_season_end(W);   // #49 B7: C13 and C14 settle into next year's letter; fans come back a step

@@ -114,6 +114,7 @@ struct SessionOptions {
     bool fast = true;                  // fast mode for the sim's games
     int threads = 0;                   // 0 = every core
     int offerDays = 2;                 // days a trade offer waits for you before the staff decide
+    Json build = Json();               // #23: Build your own team (LeagueGenOptions::build); its slot becomes your team
 };
 
 class GameSession {
@@ -165,6 +166,11 @@ public:
     std::string clear_depth(const std::string& package, const std::string& slot);
     std::string move_depth(const std::string& package, const std::string& slot, int from, int to); // reorder within a slot's list
     std::string sign_free_agent(const std::string& playerId);
+    // #23 (group 10 M6): the Brand view - a new identity ({"name","primary","secondary","logo","concept"}) or a former
+    // one restored (its index in brand_view's "identities"), unveiled on draft day; cancel before then
+    std::string rebrand(const Json& identity);
+    std::string throwback(int eraIndex);
+    std::string cancel_rebrand();
     std::string release(const std::string& playerId);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);

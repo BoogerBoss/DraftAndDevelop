@@ -1,5 +1,6 @@
 // The game session (ui-prototype milestone 3): see game_session.h.
 
+#include "footballmgmt/brand.h"
 #include "footballmgmt/game_session.h"
 
 #include <algorithm>
@@ -223,8 +224,9 @@ bool box_from(const Json& j, SimBoxScore& b)
 
 GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(opt), dir_(dir)
 {
-    fr_ = std::make_unique<Franchise>(dir_, LeagueGenOptions{opt.config, opt.seed});
-    team_ = opt.team.empty() ? w().L.teams.front().id : opt.team;
+    fr_ = std::make_unique<Franchise>(dir_, LeagueGenOptions{opt.config, opt.seed, opt.build});
+    const std::string built = opt.build.is_object() ? opt.build.value("slot", "") : ""; // #23: a built team is yours
+    team_ = !opt.team.empty() ? opt.team : !built.empty() ? built : w().L.teams.front().id;
     bool known = false;
     for (const auto& t : w().L.teams) known = known || t.id == team_;
     if (!known) throw DataError("unknown team " + team_);
@@ -487,11 +489,12 @@ void GameSession::after_day()
         const LeagueEvent& e = W.timeline[timelineCursor_];
         static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
                                                   "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
-                                                  "international_refused"};
+                                                  "international_refused", "identity_unveiled"};
         if (!fyi.count(e.kind)) continue;
         // #18: international games only when your club plays one
         if ((e.kind == "international_game") && e.data.value("home", "") != team_ && e.data.value("away", "") != team_) continue;
         if (e.kind == "international_refused" && e.data.value("team", "") != team_) continue;
+        if (e.kind == "identity_unveiled" && e.data.value("team", "") != team_) continue; // #23: yours only (others are news)
         TodoItem t;
         t.kind = "league";
         t.text = e.text;
@@ -713,6 +716,30 @@ std::string GameSession::move_depth(const std::string& package, const std::strin
     if (to != 0) return "only the starter can be set (move a player to the top)";
     const std::string id = s->second[static_cast<std::size_t>(from)]; // a copy: set_depth rebuilds the chart
     return set_depth(package, slot, id);
+}
+
+std::string GameSession::rebrand(const Json& identity)
+{
+    journal({{"op", "rebrand"}, {"identity", identity}});
+    IdentityEra e;
+    e.name = identity.value("name", "");
+    e.primary = identity.value("primary", "");
+    e.secondary = identity.value("secondary", "");
+    e.logo = identity.value("logo", "");
+    e.logoConcept = identity.value("concept", "");
+    return start_rebrand(w(), team_, e);
+}
+
+std::string GameSession::throwback(int eraIndex)
+{
+    journal({{"op", "throwback"}, {"era", eraIndex}});
+    return start_throwback(w(), team_, eraIndex);
+}
+
+std::string GameSession::cancel_rebrand()
+{
+    journal({{"op", "rebrand_cancel"}});
+    return fmgmt::cancel_rebrand(w(), team_);
 }
 
 std::string GameSession::sign_free_agent(const std::string& playerId)
@@ -1195,7 +1222,7 @@ std::string GameSession::save(const std::string& path) const
 {
     try {
         Json opts = {{"config", opt_.config}, {"seed", std::to_string(opt_.seed)}, {"team", opt_.team}, {"simGames", opt_.simGames},
-                     {"fast", opt_.fast}, {"offerDays", opt_.offerDays}};
+                     {"fast", opt_.fast}, {"offerDays", opt_.offerDays}, {"build", opt_.build}};
         Json check = {{"day", w().today}, {"date", date_label(w().today)}, {"team", team_}, {"teamName", w().L.team(team_).fullName},
                       {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
         Json j = {{"format", "football-proto-save"}, {"version", kSaveVersion}, {"options", opts}, {"journal", journal_}, {"check", check}};
@@ -1273,6 +1300,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
         so.simGames = o.value("simGames", true);
         so.fast = o.value("fast", true);
         so.offerDays = o.value("offerDays", so.offerDays);
+        so.build = o.value("build", Json()); // #23: a built team (older saves have none)
         s = std::make_unique<GameSession>(so, dir);
         const Json& journal = j.at("journal");
         // games played outside the engine come back exactly as played
@@ -1307,6 +1335,9 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "set_depth") s->set_depth(e.value("package", ""), e.value("slot", ""), e.value("player", ""));
             else if (op == "clear_depth") s->clear_depth(e.value("package", ""), e.value("slot", ""));
             else if (op == "sign") s->sign_free_agent(e.value("player", ""));
+            else if (op == "rebrand") s->rebrand(e.value("identity", Json::object()));
+            else if (op == "throwback") s->throwback(e.value("era", -1));
+            else if (op == "rebrand_cancel") s->cancel_rebrand();
             else if (op == "release") s->release(e.value("player", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
             else if (op == "reject_offer") s->reject_offer(e.value("id", -1));

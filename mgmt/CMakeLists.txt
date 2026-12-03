@@ -84,6 +84,7 @@ add_library(footballmgmt
     src/cap_economy.cpp
     src/league_office.cpp
     src/spring_league.cpp
+    src/brand.cpp
     src/committee.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -191,6 +192,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_cap17.cpp
     tests/test_office83.cpp
     tests/test_spring84.cpp
+    tests/test_brand23.cpp
     tests/test_committee18.cpp
         tests/test_business.cpp
         tests/test_soak.cpp

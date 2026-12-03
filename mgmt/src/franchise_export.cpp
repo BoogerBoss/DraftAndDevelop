@@ -59,6 +59,7 @@
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
+#include "footballmgmt/brand.h"
 #include "footballmgmt/spring_league.h"
 #include "footballmgmt/league_timeline.h"
 
@@ -272,6 +273,11 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson spr = OJson::parse(spring_view(w, w.userTeam).dump());
         for (auto& g : spr["games"]) g["date"] = iso_date(g.at("day").get<int>());
         j["springLeague"] = spr;
+        // #23 (group 10 M6): every slot's identities by season (the History tab, the almanac); your club's Brand view
+        OJson brands = OJson::object();
+        for (const auto& t : w.L.teams) brands[t.id] = OJson::parse(brand_view(w, t.id).dump());
+        j["identities"] = brands;
+        if (!w.userTeam.empty()) j["brand"] = brands[w.userTeam];
         files["franchise.json"] = j;
     }
     // ---- franchise-cap.json: contracts and cap books (true), and what other teams see

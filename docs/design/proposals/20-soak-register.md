@@ -283,8 +283,8 @@ group 7 overview.
 ### #23 League identity
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Rebrand in year 3: history continuous, fans recover in 2–3 seasons, merch bump | no system | |
-| Every shipped and AI name passes the name check | no system | |
+| Rebrand in year 3: history continuous, fans recover in 2–3 seasons, merch bump | built | brand · 20 seasons: continuous, 0 name fails, dip -12 then +6 (watch), merch x1.20 |
+| Every shipped and AI name passes the name check | built | brand · ok 0 (also a test) |
 
 ### #24 Wording standard
 | Check (target) | Status | Row · verdict / note |

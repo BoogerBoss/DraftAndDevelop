@@ -11,14 +11,14 @@
     { "id": "SAT", "city": "San Antonio",    "name": "Marshals",   "region": "south",     "market": "M" },
     { "id": "ORL", "city": "Orlando",        "name": "Tides",      "region": "southeast", "market": "M" },
     { "id": "BHM", "city": "Birmingham",     "name": "Furnace",    "region": "southeast", "market": "S" },
-    { "id": "MEM", "city": "Memphis",        "name": "Pilots",     "region": "south",     "market": "S" },
-    { "id": "OKC", "city": "Oklahoma City",  "name": "Twisters",   "region": "plains",    "market": "S" },
+    { "id": "MEM", "city": "Memphis",        "name": "Bluffs",     "region": "south",     "market": "S" },
+    { "id": "OKC", "city": "Oklahoma City",  "name": "Rustlers",   "region": "plains",    "market": "S" },
     { "id": "SLC", "city": "Salt Lake City", "name": "Summit",     "region": "mountain",  "market": "S" },
     { "id": "POR", "city": "Portland",       "name": "Loggers",    "region": "northwest", "market": "M" },
     { "id": "COL", "city": "Columbus",       "name": "Ironclads",  "region": "midwest",   "market": "M" },
     { "id": "LOU", "city": "Louisville",     "name": "Racers",     "region": "south",     "market": "S" },
     { "id": "OMA", "city": "Omaha",          "name": "Stockmen",   "region": "plains",    "market": "S" },
-    { "id": "SDG", "city": "San Diego",      "name": "Harbormen",  "region": "west",      "market": "L" },
+    { "id": "SDG", "city": "San Diego",      "name": "Tradewinds", "region": "west",      "market": "L" },
     { "id": "RAL", "city": "Raleigh",        "name": "Oaks",       "region": "southeast", "market": "M" }
   ],
   // Dates from the new league year (free agency opens): rosters form a week in, games start two weeks in, one game a

@@ -277,3 +277,36 @@ them gave 15-18 a season). "Late bloomer": 24 or older at his spring, never a st
 and 8+ overall above his first spring (at any age it was 17-21 a decade: a 22-year-old undrafted rookie's +8 is
 ordinary growth, not a late bloom). Counted at the next new league year, so a run's first season shows
 none.
+
+## M6: #23 league identity
+
+- **Data shape.** One `teams.json` with two lists (`slots`, `identities`) rather than two files: one loader, and the
+  configs keep naming slots by the same ids. The club's character line ("Glamour flagship ...") stays with the slot
+  (it is the franchise's, 05 S8: identity is earned) and is renamed `character` in the data; `Team::identity` still
+  holds it. The stadium's build (roof, surface, capacity, naming) is the slot's; its local name is the identity's.
+- **Logos.** No logo art existed (01: two-colour placeholder SVGs). 42 simple marks drawn as 100 x 100 SVG paths in
+  the primary and secondary colours, one matched to each shipped team's concept.
+- **Colour check.** 01 1b keeps colours distinct within a division but gives no measure. Primary-to-primary plus
+  secondary-to-secondary RGB distance under 100 is a clash (the shipped divisions' closest pair is 139); primary and
+  secondary under 100 apart can't be told apart (the shipped lowest is 128). Primaries alone were too strict (New York
+  and Philadelphia are 36 apart).
+- **Fans.** A rebrand moves satisfaction at once and also pulls the fans' satisfaction targets by the same amount,
+  fading in a straight line over 900 days (about 2.5 seasons), so fans come back on the proposal's "2-3 seasons"
+  instead of in the few weeks the weekly pull would give. Core fans get half of the old-identity extra. Fairweather
+  and corporate fans don't react (the proposal names the others).
+- **Merchandise.** The bump multiplies the whole merchandise line (the proposal: casual and international buy the new
+  jerseys; they are the bulk of it).
+- **Throwback effects.** Hardcore +6, core +2, the rest small; the bump half a rebrand's.
+- **When the cost is paid.** On draft day (the unveiling), not when it is started, so a cancelled rebrand costs
+  nothing. It counts in that league year's operating costs.
+- **A rebrand before a never-worn identity's first season** (a built team rebranded before its first draft) replaces
+  it rather than leaving an era with no season.
+- **AI rebrands.** 0.08 a season league-wide (one every 12.5 seasons, inside "10-15"); only a club whose identity is
+  15+ seasons old; a pool name its city hasn't worn and no club wears now. They never happen to your club.
+- **Blocklist scope.** Current NFL, NBA, MLB, NHL, MLS, WNBA, NWSL, CFL and UFL nicknames, without case or a trailing
+  "s". Defunct and minor-league names are not blocked (the research rated them Minor); London Swans stays (design 01
+  kept it). Shipped names must also differ from each other, which the spring league's Twisters broke.
+- **The soak's rebrand.** `league` makes its first team rebrand in year 3 by default (`--rebrand-year`), from the AI
+  pool, so every 20-season run checks the rows.
+- **Not built:** the set history display (waits for the history loader, stage 5-6); the Brand view and setup screens
+  (UI session); alternates and city swaps (after v1).

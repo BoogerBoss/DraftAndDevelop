@@ -44,6 +44,7 @@ struct Options {
     int tradeReview = 0;   // #62: league years with the referee on (0 = off)
     bool cleanRoom = false;
     std::string rows; // test tiers: print these soak areas' rows (comma-separated; "all"), plus every FAIL
+    int rebrandYear = 3;     // #23 soak (#20 register): the first team rebrands, unveiled in this year of the run (0 = none)
     bool tradeTrace = false; // #62 Part A: one league year with you on the first team; the first trade of each kind traced
 };
 
@@ -137,8 +138,9 @@ void usage()
     std::printf(
         "usage: league [--out DIR] [--seed N] [--config default-32|stage4-8] [--teams 32|8] [--fog-teams N]\n"
         "              [--no-viewer] [--soak-seasons N] [--franchise-years N] [--no-daily-checks] [--rows A,B]\n"
-        "              [--data DIR] [--viewer-dir DIR]\n"
-        "  --out DIR          where reports go (default docs/reports)\n"
+        "              [--data DIR] [--viewer-dir DIR] [--rebrand-year N]\n"
+        "  --rebrand-year N   the franchise run's first team rebrands, unveiled in year N (default 3; 0 = none; #23 soak)\n"
+        "  --out DIR         where reports go (default docs/reports)\n"
         "  --seed N           league seed (default 2027); same seed = same league, byte for byte\n"
         "  --config ID        league configuration in data/league/configs (default default-32)\n"
         "  --teams 32|8       shorthand for --config default-32 / stage4-8\n"
@@ -197,6 +199,7 @@ int main(int argc, char** argv)
         else if (a == "--trade-review") o.tradeReview = std::atoi(val().c_str());
         else if (a == "--clean-room") o.cleanRoom = true;
         else if (a == "--trade-trace") o.tradeTrace = true;
+        else if (a == "--rebrand-year") o.rebrandYear = std::atoi(val().c_str());
         else if (a == "--help" || a == "-h") { usage(); return 0; }
         else { std::fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 2; }
     }
@@ -218,6 +221,10 @@ int main(int argc, char** argv)
         if (o.franchiseYears > 0) {
             fr = std::make_unique<fmgmt::Franchise>(dir, fmgmt::LeagueGenOptions{o.config, o.seed});
             fr->w().you.proxy = true; // #16 soak: a scripted you goes through the job market (never takes a seat)
+            if (o.rebrandYear > 0) { // #23 soak: a rebrand in year N (history continuous, fans recover, merchandise bump)
+                fr->w().brand.soakSeason = fr->w().year.season + o.rebrandYear - 1;
+                fr->w().brand.soakTeam = fr->w().L.teams.front().id;
+            }
             long long days = 0, bad = 0;
             std::vector<std::string> samples;
             auto check = [&](const fmgmt::World& w) {

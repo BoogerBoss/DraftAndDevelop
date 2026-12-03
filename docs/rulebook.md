@@ -4141,7 +4141,7 @@ Source: `docs/design/proposals/84-other-leagues.md` (Rob 2026-11-28). Code: `spr
 
 **The league.** One fictional spring league, **Continental Spring Football** (CSF): 8 teams in US cities without an
 FLA team, the first 8 of a data list whose city no FLA team uses (San Antonio Marshals, Orlando Tides, Birmingham
-Furnace, Memphis Pilots, Oklahoma City Twisters, Salt Lake City Summit, Portland Loggers, Columbus Ironclads in the
+Furnace, Memphis Bluffs, Oklahoma City Rustlers, Salt Lake City Summit, Portland Loggers, Columbus Ironclads in the
 default league). It runs inside the FLA offseason:
 - rosters form a week after the new league year (free agency opens);
 - games start two weeks after it, one a week: 10 regular weeks (each pair once, then the first three rounds again
@@ -4201,3 +4201,77 @@ player; the timeline has the spring's opening and final.
 spring); spring players who become starters (8+ FLA starts in a season) within 3 seasons of their first spring, never
 having started before it; late bloomers (24 or older at the spring, never a starter before it, later an FLA starter
 and 8+ overall better than in his spring) a decade. Counted at the next new league year.
+
+## 44. League identity: slots, identities and rebrands (group 10 M6, #23)
+
+Source: `docs/design/proposals/23-league-identity.md` (approved 2026-11-27, Rob's answers), the group 9-10 build brief
+M6. Code: `mgmt/src/brand.cpp`; data: `data/league/teams.json`, `logos.json`, `identity-pool.json`,
+`name-blocklist.json`, the `rebrand` block of `data/business/business.json`. Every number is a placeholder to tune.
+
+**The slot is the franchise.** `teams.json` now has two lists. A **slot** is the place in the league: id (the team id
+the league configurations put in divisions), city, founding year, rival slot, the club's character line and the
+stadium's build (naming, roof, surface, capacity). An **identity** is its costume: name, full name, colours, a logo
+from the library, the stadium's local name and the logo concept. Each slot starts a save with one identity. The save
+keeps every slot's identities by season (the original one counts from the founding year). History, standings, records,
+the division, the rival, the fans and the place data stay with the slot whatever it is called, so the almanac is
+continuous and shows the identity worn each season.
+
+**Logos.** 42 two-colour placeholder marks (`logos.json`, a 100 x 100 SVG each, drawn in a team's primary and
+secondary colours). Every shipped team has one. Your own image is an editors / mods feature (later).
+
+**Build your own team (setup, 09 7b step 4).** Pick any slot; type your own city name (a label: the slot's climate,
+market, tax and location stay the slot's); a name; primary and secondary colours; a library logo; the stadium's local
+name; a logo concept (optional). Checks: colours must be `#RRGGBB`; primary and secondary at least 100 apart (RGB
+distance); the pair at least 100 from every division mate's pair (primary to primary plus secondary to secondary; the
+shipped divisions' closest pair is 139); the logo must be in the library. A typed name is never blocked. **History**:
+Continue (default: the slot's past is yours, the old identity shown as "formerly the ...") or Relaunch (your team
+page counts from your first season; the slot's past stays in the almanac under the old identity). Display only.
+**Generate fresh**: your team's players and staff come from a different random stream (your team only). The built
+team inherits everything else: division, schedule, rival, owner, cap books, fans, stadium, market, founding year. No
+fan reaction at setup: the new identity is the premise of the save. The build is part of the save's options.
+
+**Rebrand (in a save).** Your decision (no owner talk). Started from the season's end (the `season_end` event) to the
+draft; one waiting at a time; cancel any time before draft day. **Unveiled on draft day** and worn from the coming
+season. Changes the name, colours, logo and concept, never the city, history or the stadium's name. Same colour and
+logo checks as a built team. **Cost**: $8M at 2027 prices times the league price index (#17), paid by the owner on
+draft day, outside your three budget areas: it lands in the season's operating costs. A **throwback** (restore one of
+the team's former identities) costs half.
+
+**Fans** (satisfaction points at the unveiling; each fades in a straight line to nothing over 900 days, about 2.5
+seasons, through the fans' satisfaction targets, so the fans come back as it fades):
+
+| Fan type | Rebrand | Throwback |
+|---|---|---|
+| Hardcore | -(10 + extra) | +6 |
+| Core | -(6 + half the extra) | +2 |
+| Casual | +5 | +2 |
+| Family | +3 | +1 |
+| International | +5 | +2 |
+
+Extra = 0.2 a season the old identity was worn (up to 40 seasons) + 1.5 a title won under it (up to 6). Hardcore and
+core dips are 1.5 times bigger when the team changed identity within the last 5 seasons, and softened by the
+marketing director (times 1 - 2 x his role term, held within 0.6-1.2). Fairweather and corporate fans don't react.
+The Brand view gives the forecast in words (strong dislike, dislike, mild dislike, indifferent, mild approval,
+approval).
+
+**Merchandise.** The new-jersey bump: merchandise sales times 1.12 the season it is unveiled for and 1.06 the next; a
+throwback 1.06 and 1.03.
+
+**AI rebrands.** At each season's end a 0.08 chance league-wide (about one every 12 seasons) that one AI club (not
+yours) whose identity is 15 or more seasons old starts one, unveiled next draft day: a name for its city from the
+hand-made pool (`identity-pool.json`, two a city) that it hasn't worn and no club wears now. Same costs and fan rules.
+News and a timeline entry for every unveiling; a to-do ("New identity unveiled") for yours.
+
+**Names (#23 section 4).** Every shipped name (the FLA's 32, the spring league's candidates, the AI pool) is checked
+against the real-team blocklist (`name-blocklist.json`: current NFL, NBA, MLB, NHL, MLS, WNBA, NWSL, CFL and UFL
+nicknames, compared without case or a trailing "s") and against each other (no two shipped names alike). London Swans
+is kept on purpose (design 01: the AFL's Sydney Swans, outside these leagues). Names you type are never blocked.
+
+**Owner's own payments (fix).** A missed cash floor (#17) was added to the season's operating costs just before the
+line that replaces them, so it never reached the books; it now does, with the rebrand cost.
+
+**Soak (#20 register #23).** The league soak's first team rebrands in year 3 (`league --rebrand-year N`, 0 = none).
+Rows: slot-seasons without exactly one identity (0); shipped and pool names failing the check (0); AI rebrands a
+decade (0.3-2); for each rebrand, the team's hardcore satisfaction against the league's mean in its first season
+(change from the day before: -20 to -2), in its third (-5 to 5: recovered), and its merchandise against the league's
+the first season over the season before (1.03-1.35).
