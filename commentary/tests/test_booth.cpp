@@ -993,15 +993,15 @@ TEST_CASE("player colour: age and career on a big play, the QB's age in his stor
 {
     const RuleSet rs = load_rules();
     REQUIRE(rs.errors().empty());
-    int career = 0, story = 0, voice = 0, old_iv = 0;
+    int career = 0, story = 0, voice = 0, old_iv = 0, size = 0, tall = 0;
     for (std::uint64_t seed = 111; seed <= 122; ++seed) {
         BoothInfo bi = info(seed);
         // the home side: a 34-year-old quarterback in his 13th season; every other man 28, his 6th season, all with this
-        // team; the visitors 22 in their second season. Voices by slot (1-6).
+        // team; the visitors 25 in their fourth season (no career line: their size instead). Voices by slot (1-6).
         bi.background = [](int team, int p, Facts& f, Tokens& t) {
             const bool qb = team == 0 && p == fsim::kPersonQB;
             const bool back = team == 0 && p == fsim::kPersonReceiver + 4; // a 33-year-old back (his interview)
-            const int age = qb ? 34 : back ? 33 : team == 0 ? 28 : 22, nth = qb ? 13 : back ? 11 : team == 0 ? 6 : 2;
+            const int age = qb ? 34 : back ? 33 : team == 0 ? 28 : 25, nth = qb ? 13 : back ? 11 : team == 0 ? 6 : 4;
             f["age"] = age;
             t["age_words"] = number_words(age);
             f["season_nth"] = nth;
@@ -1011,6 +1011,12 @@ TEST_CASE("player colour: age and career on a big play, the QB's age in his stor
             f["one_team"] = team == 0;
             f["years_pro"] = nth - 1;
             f["voice"] = 1 + (p % 6);
+            // sizes: the home quarterback 6-5, 250 (tall); the visitors' men big for their positions
+            f["height_in"] = qb ? 77 : 74;
+            f["weight_lb"] = qb ? 250 : 260;
+            t["height_words"] = qb ? "six-five" : "six-two";
+            t["size_words"] = qb ? "six-five, two-fifty" : "six-two, two-sixty";
+            if (team == 1) f["size_kind"] = 1;
             if (qb) { // a season so far, for his story at the first drive
                 f["season_games"] = 5;
                 f["season_att"] = 160;
@@ -1039,6 +1045,11 @@ TEST_CASE("player colour: age and career on a big play, the QB's age in his stor
                 CHECK((l.text.find("told us") != std::string::npos || l.text.find("this week") != std::string::npos));
             }
             old_iv += l.rule == "iv.old";
+            if (l.rule.rfind("ang.size.", 0) == 0) {
+                ++size;
+                CHECK(l.text.find("six-two") != std::string::npos);
+            }
+            tall += l.rule == "story.qb.tall";
             // never the personality label, never a number for it
             for (const char* w : {"Captain", "Diva", "Hothead", "Mercenary", "Coaster", "cancer", "Free spirit", "personality"})
                 CHECK_MESSAGE(l.text.find(w) == std::string::npos, l.rule << ": " << l.text);
@@ -1049,4 +1060,7 @@ TEST_CASE("player colour: age and career on a big play, the QB's age in his stor
     CHECK(story > 0);
     CHECK(voice > 0);
     CHECK(old_iv > 0);
+    MESSAGE("size angles " << size << ", tall QB follow-ups " << tall);
+    CHECK(size > 0);
+    CHECK(tall > 0);
 }

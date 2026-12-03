@@ -233,9 +233,12 @@ his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`
 `_rep_bouncer` (a back in the league's top fifth for runs bounced outside, 60+ carries) (his reputation from visible
 play, #74 style stats); his age and career (Rob's note 2026-12-03): `_age`, `_season_nth` (his season in the league,
 this one counted), `_years_team` (his season with this team), `_one_team` (four years or more, all with this team),
-`_voice` (interviews only: see below); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`
+`_voice` (interviews only: see below), `_height_in`, `_weight_lb` (his listed size, management's `Player::body`),
+`_size_kind` (1 big / 2 small for his position: height and weight in standard deviations against the league's
+rostered players at his position, averaged, +1.2 or more / -1.2 or less); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`
 ("a third-round pick", "undrafted"), `{<role>_age_words}` ("thirty-three"), `{<role>_season_words}` ("eleventh"),
-`{<role>_team_years_words}`, each needing `<role>_known: 1`. Never a rating, potential or hidden trait.
+`{<role>_team_years_words}`, `{<role>_height_words}` ("six-five", "six-foot"), `{<role>_weight_words}` ("two-fifty",
+"two thirty-eight", "two-oh-five"), `{<role>_size_words}` ("six-five, two-fifty"), each needing `<role>_known: 1`. Never a rating, potential or hidden trait.
 
 Storylines from them (event `Angle`): `angle_rookie_first` (a rookie's first career touchdown; once a season),
 `angle_revenge` (a big play against his old team; once a game), `angle_contract_year` (a big play in his contract
@@ -243,7 +246,9 @@ year; once a season), `angle_reputation` with `rep_kind` 1 deep thrower / 2 scra
 passer (a throw under 5 yards in the air that converts a third down) / 5 a back who bounces it (a run bounced outside
 for 10+ yards) (once a game), `angle_career` with `career_kind` 1 32 or older / 2 six seasons or more, all with this team
 / 3 a ninth season or later / 4 22 or younger, not a rookie (tokens `{career_age}`, `{career_season}`,
-`{career_team_years}`; once a season, in place of the background line),
+`{career_team_years}`; once a season, in place of the background line), `angle_size` with `size_kind` (1 big / 2 small)
+and `size_side` (0 offense / 1 defense) (tokens `{size_body}` "six-five, two-fifty", `{size_height}`; once a season,
+after a career line, in place of the background line; about half the background lines add his size too),
 `angle_background` (his first notable play: `{background_line}`, "a third-round pick out of Ohio Central"; once a
 season). Each angle has tokens `{<angle>_player}`, `{<angle>_team}` and `{<angle>_other}` (for revenge, `_other` is
 his old team). "Once a season" is the season memory management keeps (`World::boothSaid`).
@@ -558,7 +563,7 @@ his shown personality label, for a man in his third season or later: 1 the leade
 Grinder), 3 the competitor, 4 the mentor, 5 the showman (Diva, Free spirit), 6 the fiery one (Hothead); 0 for the rest
 (Steady, Mercenary, Coaster, Locker-room cancer: nothing a camera would catch). Its lines say what he told the crew,
 never the label. The quarterback's story at his first drive hands off (`StoryFollow`) to his age and career
-(`story.qb.old`, `.one_team`, `.young`) or his Pro Bowls.
+(`story.qb.old`, `.one_team`, `.young`), his height (`.tall` 6-5 and up, `.short` 6-0 and under) or his Pro Bowls.
 
 ## The look before the snap in a live game
 

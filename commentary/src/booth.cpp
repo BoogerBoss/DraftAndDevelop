@@ -48,7 +48,7 @@ const std::vector<std::string> kSnapFacts = {
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
     "wp_after", "wp_swing", "wp_swing_abs", "lead_change", "lead_taken", "tied_now", "margin_after", "next_down",
-    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "career_kind", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status",
+    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "career_kind", "size_kind", "size_side", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status",
     "form_league_rank", "form_near", "ties_kind", "ties_ago",
     // the line writer's (#110): where a run went, the flag's yards, the score before the snap, the drive so far
     "run_crossed", "run_side", "run_gap", "run_scheme", "run_design_side", "cutback", "foul_yards", "foul_first_down",
@@ -322,7 +322,7 @@ std::string margin_words(int margin)
 // Each storyline's team and the other team: {lead_change_team}, {lead_change_other} ... (each needs its own angle).
 const std::vector<std::string> kAngleNames = {"lead_change", "tied", "comeback", "big_swing", "big_day", "qb_hot", "qb_cold", "drops",
                                               "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out", "rookie_first",
-                                              "revenge", "contract_year", "reputation", "background", "career", "season_form", "roster", "ties"};
+                                              "revenge", "contract_year", "reputation", "background", "career", "size", "season_form", "roster", "ties"};
 // A person's background (BoothInfo::background), per role on the snap: carrier_rookie, catcher_college ...
 const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "coverer", "breaker"};
 const std::vector<std::string> kBgFacts = {"pos_group", "rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
@@ -345,9 +345,12 @@ const std::vector<std::string> kBgFacts = {"pos_group", "rookie", "years_pro", "
                                            "back_games",
                                            // age and career (public), the film's style labels, his voice in interviews (#110 fog:
                                            // what he says, never the personality label; README "What the booth may know")
-                                           "age", "season_nth", "years_team", "one_team", "rep_checkdown", "rep_bouncer", "voice"};
+                                           "age", "season_nth", "years_team", "one_team", "rep_checkdown", "rep_bouncer", "voice",
+                                           // his listed size, and big (1) or small (2) for his position group
+                                           "height_in", "weight_lb", "size_kind"};
 const std::vector<std::string> kBgTokens = {"pos_words", "college", "hometown", "draft_words", "inj_injury", "old_team", "pick_words", "tie_name",
-                                            "tie_team", "tie_college", "back_words", "age_words", "season_words", "team_years_words"};
+                                            "tie_team", "tie_college", "back_words", "age_words", "season_words", "team_years_words",
+                                            "height_words", "weight_words", "size_words"};
 // A missing player (BoothInfo::missing), told as a story (kMissing).
 const std::vector<std::string> kMissingFacts = {"out_rank", "out_group", "out_leader", "out_pro_bowl", "out_timeline", "out_weeks", "out_nth",
                                                 "has_out_sub", "out_sub_first"};
@@ -457,6 +460,11 @@ EventDef with_angle_teams(EventDef e)
     e.needs.push_back({"background_line", "angle_background", 1, kAny});
     // His age and career on a big play (Rob's note 2026-12-03): career_kind 1 the old hand (32+), 2 one team all career, 3 a
     // long career (ninth season+), 4 young (22 or under, not a rookie).
+    // His size on a big play: size_kind 1 big / 2 small for his position, size_side 0 offense / 1 defense.
+    for (const char* k : {"size_body", "size_height"}) {
+        e.tokens.push_back(k);
+        e.needs.push_back({k, "angle_size", 1, kAny});
+    }
     for (const char* k : {"career_age", "career_season", "career_team_years"}) {
         e.tokens.push_back(k);
         e.needs.push_back({k, "angle_career", 1, kAny});
@@ -2299,6 +2307,17 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
                         mark(pt, pp, "career");
                     }
                 }
+                // His size, big or small for his position (once a season), in place of the background line that play.
+                if (!introduced_.count(who) && !said(pt, pp, "size") && bf("size_kind") > 0) {
+                    const auto tk = [&](const char* k) {
+                        const auto it = b.tokens.find(k);
+                        return it == b.tokens.end() ? std::string() : it->second;
+                    };
+                    angles_.push_back({"size", 2, pt, pp, {{"size_body", tk("size_words")}, {"size_height", tk("height_words")}},
+                                       {{"angle_size", 2}, {"size_kind", bf("size_kind")}, {"size_side", double(pt != o)}}});
+                    introduced_.insert(who);
+                    mark(pt, pp, "size");
+                }
                 if (!introduced_.count(who) && !said(pt, pp, "background")) {
                     const auto tk = [&](const char* k) {
                         const auto it = b.tokens.find(k);
@@ -2309,6 +2328,9 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
                     if (bf("rookie") > 0) line = "a rookie" + (college.empty() ? std::string() : " out of " + college);
                     else if (!draft.empty()) line = draft + (college.empty() ? std::string() : " out of " + college);
                     else if (!college.empty()) line = "out of " + college;
+                    // about half the introductions add his listed size ("..., six-five, two-fifty")
+                    const std::string size = tk("size_words");
+                    if (!line.empty() && !size.empty() && ((pt * 31 + pp + int(info_.seed)) & 1)) line += ", " + size;
                     if (!line.empty()) {
                         angles_.push_back({"background", 2, pt, pp, {{"background_line", line}}, {{"angle_background", 2}}});
                         introduced_.insert(who);

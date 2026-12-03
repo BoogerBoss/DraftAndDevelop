@@ -248,7 +248,9 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
                                            "back_games",
                                            // the media guide (age, seasons), the film's labels, and his interview voice (what he
                                            // says, never the label: README "What the booth may know")
-                                           "age", "season_nth", "years_team", "one_team", "rep_checkdown", "rep_bouncer", "voice"};
+                                           "age", "season_nth", "years_team", "one_team", "rep_checkdown", "rep_bouncer", "voice",
+                                           // his listed size (public), big or small for his position
+                                           "height_in", "weight_lb", "size_kind"};
     for (const auto& [k, v] : f) CHECK_MESSAGE(allowed.count(k) == 1, k);
     // Season memory lives in the World.
     CHECK_FALSE(info.said_this_season(0, fsim::kPersonQB, "background"));
@@ -300,6 +302,8 @@ TEST_CASE("booth feed: age, career, the film's style labels and the interview vo
     qb->yearsPro = 10;
     qb->yearsWithTeam = 10;
     qb->personalityArchetype = "Hothead";
+    qb->body.heightIn = 77;
+    qb->body.weightLb = 250;
     const SimMatch m = prepare_sim_match(w, req(w, home, away, 51), false);
     const fcall::BoothInfo info = booth_info(w, m);
     fcall::Facts f, rf;
@@ -315,6 +319,11 @@ TEST_CASE("booth feed: age, career, the film's style labels and the interview vo
     CHECK(f["rep_checkdown"] == 1);
     CHECK(rf["rep_bouncer"] == 1);
     CHECK(f["voice"] == 6);
+    // his size as a broadcast says it; a 6-5, 250 quarterback is big for his position
+    CHECK(f["height_in"] == 77);
+    CHECK(f["weight_lb"] == 250);
+    CHECK(t["size_words"] == "six-five, two-fifty");
+    CHECK(f["size_kind"] == 1);
     for (const auto& [k, v] : t) CHECK_MESSAGE(v.find("Hothead") == std::string::npos, k);
     // a second-year man: no voice yet; a label with nothing a camera would catch: none either
     qb->yearsPro = 1;
@@ -328,6 +337,20 @@ TEST_CASE("booth feed: age, career, the film's style labels and the interview vo
     fcall::Tokens ht;
     booth_info(w, m).background(0, fsim::kPersonQB, h, ht);
     CHECK(h.count("voice") == 0);
+    // the spoken forms: six-foot, two-oh-five; six-one, two thirty-eight; a small quarterback
+    qb->body.heightIn = 72;
+    qb->body.weightLb = 205;
+    fcall::Facts k;
+    fcall::Tokens kt;
+    booth_info(w, m).background(0, fsim::kPersonQB, k, kt);
+    CHECK(kt["size_words"] == "six-foot, two-oh-five");
+    CHECK(k["size_kind"] == 2);
+    qb->body.heightIn = 73;
+    qb->body.weightLb = 238;
+    fcall::Facts k2;
+    fcall::Tokens kt2;
+    booth_info(w, m).background(0, fsim::kPersonQB, k2, kt2);
+    CHECK(kt2["size_words"] == "six-one, two thirty-eight");
 }
 
 // #110 C3 stories: the stories management hands the booth - each team's season, the matchup, a player's season line.

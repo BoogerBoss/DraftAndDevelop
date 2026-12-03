@@ -562,6 +562,22 @@ void league_stories(const World& w, const SimMatch& m, const SimEngine* engine, 
     }
 }
 
+// His size as a broadcast says it: "six-five", "six-foot"; "two-fifty", "two thirty-eight", "one ninety-five".
+static std::string height_words(int inches)
+{
+    const int ft = inches / 12, in = inches % 12;
+    return in == 0 ? fcall::number_words(ft) + "-foot" : fcall::number_words(ft) + "-" + fcall::number_words(in);
+}
+
+static std::string weight_words(int lb)
+{
+    const int h = lb / 100, rest = lb % 100;
+    if (rest == 0) return fcall::number_words(h) + " hundred";
+    if (rest < 10) return fcall::number_words(h) + "-oh-" + fcall::number_words(rest);
+    if (rest % 10 == 0) return fcall::number_words(h) + "-" + fcall::number_words(rest);
+    return fcall::number_words(h) + " " + fcall::number_words(rest);
+}
+
 fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine)
 {
     fcall::BoothInfo info;
@@ -670,7 +686,30 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         if (depths.size() >= 8) cuts->depth = at(depths, 0.2);
         if (bounces.size() >= 8) cuts->bounce = at(bounces, 0.8);
     }
-    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers, cuts](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
+    // Size against his position group (the league's rostered players): big is a body-mass score (height and weight in
+    // standard deviations, averaged) of +1.2 or more, small -1.2 or less (about the top and bottom tenth).
+    struct GroupSize {
+        double h = 0, w = 0, hsd = 1, wsd = 1;
+    };
+    auto sizes = std::make_shared<std::map<std::string, GroupSize>>();
+    {
+        std::map<std::string, std::vector<std::pair<double, double>>> by;
+        for (const Player& p : w.st.players)
+            if (!p.teamId.empty() && p.status == Status::Roster) by[p.group].push_back({double(p.body.heightIn), double(p.body.weightLb)});
+        for (const auto& [g, v] : by) {
+            if (v.size() < 10) continue;
+            GroupSize z;
+            for (const auto& [h, wt] : v) z.h += h, z.w += wt;
+            z.h /= double(v.size());
+            z.w /= double(v.size());
+            double vh = 0, vw = 0;
+            for (const auto& [h, wt] : v) vh += (h - z.h) * (h - z.h), vw += (wt - z.w) * (wt - z.w);
+            z.hsd = std::max(0.5, std::sqrt(vh / double(v.size())));
+            z.wsd = std::max(3.0, std::sqrt(vw / double(v.size())));
+            (*sizes)[g] = z;
+        }
+    }
+    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers, cuts, sizes](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
         const Player* p = who(*wp, mc, side, person);
         if (!p) return;
         World& W = *wp;
@@ -700,6 +739,17 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         f["years_team"] = p->yearsWithTeam + 1;
         t["team_years_words"] = fcall::ordinal_words(p->yearsWithTeam + 1);
         f["one_team"] = p->yearsPro >= 4 && p->yearsWithTeam >= p->yearsPro;
+        // His size (public: the roster's listed height and weight), and big or small for his position.
+        f["height_in"] = p->body.heightIn;
+        f["weight_lb"] = p->body.weightLb;
+        t["height_words"] = height_words(p->body.heightIn);
+        t["weight_words"] = weight_words(p->body.weightLb);
+        t["size_words"] = height_words(p->body.heightIn) + ", " + weight_words(p->body.weightLb);
+        if (const auto g = sizes->find(p->group); g != sizes->end()) {
+            const double z = ((p->body.heightIn - g->second.h) / g->second.hsd + (p->body.weightLb - g->second.w) / g->second.wsd) / 2.0;
+            if (z >= 1.2) f["size_kind"] = 1;
+            else if (z <= -1.2) f["size_kind"] = 2;
+        }
         // His voice in interviews (#110 fog: never the label itself, only what he says): the shown personality
         // label, for a man the media has known two seasons or more. 1 the leader (Captain), 2 the worker
         // (Professional, Grinder), 3 the competitor, 4 the mentor, 5 the showman (Diva, Free spirit), 6 the fiery one
