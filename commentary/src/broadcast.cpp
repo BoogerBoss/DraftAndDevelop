@@ -30,6 +30,8 @@ After after_of(const fsim::Game& g, std::size_t i)
         a.yardline = n.yardline;
         a.score[std::size_t(n.offense)] = n.score_off;
         a.score[std::size_t(1 - n.offense)] = n.score_def;
+        a.momentum = n.momentum;
+        a.has_momentum = true;
         return a;
     }
     const fsim::GameState& s = g.state();
@@ -41,6 +43,8 @@ After after_of(const fsim::Game& g, std::size_t i)
     a.yardline = s.yardline;
     a.score = s.score;
     a.over = s.over;
+    a.momentum = g.momentum_level();
+    a.has_momentum = true;
     return a;
 }
 } // namespace

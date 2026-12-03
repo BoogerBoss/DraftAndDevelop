@@ -496,6 +496,15 @@ void Booth::declare(RuleSet& rules)
     for (const char* e : {"GameOpen", "QuarterEnd", "Halftime", "TwoMinute", "GameEnd", "SegmentFollow"})
         rules.declare({e, kSegmentFacts, kSegmentTokens, kSegmentNeeds});
     // The play-by-play hands the open to the analyst before his key to the game (Rob 2026-12-02: the open "inhuman").
+    // The kickoff that starts each half (and overtime) set up before the kick (Rob 2026-12-03: the open never said who
+    // kicks off): kick_set 1 the game's first, 2 the second half's, 3 overtime's.
+    // #90 momentum: mom_kind 1 a team got rolling (mom_swung: it was the other side's), 2 the run is over (mom_team
+    // stopped it); mom_level the team's level (3-5 rolling), mom_home, mom_margin (the team's), late, blowout.
+    for (const char* e : {"Momentum", "MomentumFollow"})
+        rules.declare({e, {"mom_kind", "mom_level", "mom_swung", "mom_home", "mom_margin", "quarter", "blowout", "late", "playoff"},
+                       {"mom_team", "mom_other", "home_city", "pbp", "analyst"}, {}});
+    rules.declare({"KickoffSet", {"kick_set", "kick_home", "playoff", "quarter", "margin", "tied_now"},
+                   {"kicking", "receiving", "kicker", "pbp", "analyst", "home", "away"}, {}});
     rules.declare({"OpenHandoff", {"quarter", "playoff", "key_kind"}, {"analyst_first", "pbp", "home", "away"}, {}});
     for (const char* e : {"Note", "NoteFollow"}) rules.declare({e, kNoteFacts, kNoteTokens, {}});
     rules.declare(with_angle_teams({"ClockNote", kSnapFacts, kSnapTokens, kSnapNeeds}));
@@ -538,14 +547,16 @@ void Booth::declare(RuleSet& rules)
     // the try coming (kick_next: a field goal, icing the kicker).
     for (const char* e : {"Timeout", "TimeoutFollow"})
         rules.declare({e, {"caller_off", "caller_margin", "caller_left", "kick_next", "quarter", "clock", "two_minute", "down", "distance",
-                           "late_close", "to_goal", "roll"},
+                           "late_close", "to_goal", "roll", "caller_against"},
                        {"caller", "other", "caller_left_words", "caller_nth", "clock", "down_distance", "pbp", "analyst", "quarter"}, {}});
     rules.declare({"TimeoutsLeft", {"tl_end", "tl_left", "tl_had_ball", "tl_points", "tl_margin", "tl_fg_range"}, {"tl_team", "tl_other", "tl_left_words", "pbp", "analyst"}, {}});
     rules.declare({"Milestone", {"milestone_kind", "quarter", "margin"}, {"milestone_player", "milestone_words", "pbp", "analyst"}, {}});
     rules.declare({"KeyCheck", {"key_kind", "key_good", "key_stat", "key_home", "quarter", "margin"},
                    {"key_team", "key_other", "key_stat_words", "pbp", "analyst"}, {}});
-    rules.declare({"Elsewhere", {"rival_side", "rival_lost", "margin", "tie", "same_conf", "quarter"},
-                   {"winner", "loser", "final_score", "rival_team", "pbp", "analyst"}, {{"rival_team", "rival_side", 0, 1}}});
+    rules.declare({"Elsewhere", {"rival_side", "rival_lost", "margin", "tie", "same_conf", "quarter", "final", "scoreless"},
+                   {"winner", "loser", "final_score", "rival_team", "leader", "trailer", "score_now", "at_point", "home_team", "away_team", "pbp", "analyst"},
+                   {{"rival_team", "rival_side", 0, 1}, {"winner", "final", 1, 1}, {"loser", "final", 1, 1}, {"final_score", "final", 1, 1},
+                    {"leader", "final", 0, 0}, {"trailer", "final", 0, 0}, {"score_now", "final", 0, 0}, {"at_point", "final", 0, 0}}});
     for (const char* e : {"Story", "StoryFollow"}) {
         EventDef d = story_event(e);
         for (const std::string& f : kBgFacts) d.facts.push_back("qb_" + f);
@@ -1127,25 +1138,60 @@ void Booth::key_check(int quarter)
 
 void Booth::elsewhere(int quarter)
 {
-    // The day's other games (#110 group 4) that have finished: one a break, a division rival's first.
+    // The day's other games (#110 group 4), one a break, a division rival's first: in progress at our quarter breaks
+    // (their points by quarter; the day's games kick off together), finals after our game. A game is told at most
+    // twice: once in progress, once final.
     if (!info_.elsewhere) return;
     const std::vector<BoothInfo::Story> games = info_.elsewhere();
+    const bool end = quarter >= info_.quarters;
+    auto get = [](const BoothInfo::Story& g, const char* k) {
+        const auto it = g.facts.find(k);
+        return it == g.facts.end() ? 0.0 : it->second;
+    };
     const BoothInfo::Story* pick = nullptr;
     int best = -1;
+    bool pick_final = false;
     for (const BoothInfo::Story& g : games) {
         const auto id = g.tokens.find("game_id");
-        if (id == g.tokens.end() || elsewhere_told_.count(id->second)) continue;
+        if (id == g.tokens.end()) continue;
+        const int told = elsewhere_told_.count(id->second) ? elsewhere_told_.at(id->second) : 0;
+        const bool final = end || !g.facts.count("hq1");
+        if (final ? told >= 2 : told >= 1) continue;
         const auto rs = g.facts.find("rival_side"), sc = g.facts.find("same_conf");
         const int score = (rs != g.facts.end() && rs->second >= 0 ? 2 : 0) + (sc != g.facts.end() && sc->second > 0 ? 1 : 0);
-        if (score > best) best = score, pick = &g;
+        if (score > best) best = score, pick = &g, pick_final = final;
     }
     if (!pick) return;
-    elsewhere_told_.insert(pick->tokens.at("game_id"));
+    elsewhere_told_[pick->tokens.at("game_id")] = pick_final ? 2 : 1;
     tok_.clear();
     tok_person_.clear();
     Facts f = pick->facts;
-    f["quarter"] = quarter;
     for (const auto& [k, v] : pick->tokens) tok_[k] = v;
+    f["quarter"] = quarter;
+    f["final"] = pick_final;
+    if (pick->facts.count("hq1")) {
+        // the score at this point of the day (through our quarter; all of it at the end)
+        int h = 0, a = 0;
+        for (int q = 1; q <= (pick_final ? 5 : quarter); ++q) {
+            h += int(get(*pick, ("hq" + std::to_string(q)).c_str()));
+            a += int(get(*pick, ("aq" + std::to_string(q)).c_str()));
+        }
+        const std::string ht = tok_["home_team"], at = tok_["away_team"];
+        f["tie"] = h == a;
+        f["margin"] = std::abs(h - a);
+        f["scoreless"] = h == 0 && a == 0;
+        const bool rh = get(*pick, "rival_home") > 0, ra = get(*pick, "rival_away") > 0;
+        f["rival_lost"] = h != a && rh != ra && (rh ? h < a : a < h);
+        tok_["leader"] = h >= a ? ht : at;
+        tok_["trailer"] = h >= a ? at : ht;
+        tok_["score_now"] = score_words(std::max(h, a), std::min(h, a));
+        if (pick_final) {
+            tok_["winner"] = tok_["leader"];
+            tok_["loser"] = tok_["trailer"];
+            tok_["final_score"] = tok_["score_now"];
+        }
+    }
+    tok_["at_point"] = quarter == 1 ? "at the end of the first" : quarter == 2 ? "at the half" : "after three quarters";
     tok_["pbp"] = info_.pbp_name;
     tok_["analyst"] = info_.analyst_name;
     say("Elsewhere", "segment", f, cursor_, quarter, 0);
@@ -1526,6 +1572,7 @@ void Booth::timeouts_before(const PlayRecord& rec)
     f["caller_margin"] = margin;
     f["caller_left"] = now[std::size_t(caller)];
     f["kick_next"] = rec.kind == PlayKind::FieldGoal;
+    f["caller_against"] = mom_rolling_ == 1 - caller; // #90: the other side is rolling (a timeout to stop it)
     tok_["caller"] = info_.team[std::size_t(caller)];
     tok_["other"] = info_.team[std::size_t(1 - caller)];
     const int left = now[std::size_t(caller)];
@@ -1538,6 +1585,61 @@ void Booth::timeouts_before(const PlayRecord& rec)
     tok_["analyst"] = info_.analyst_name;
     gap_ = 40;
     say("Timeout", "timeout", f, -30, rec.quarter, clock);
+}
+
+// #90 momentum, as a crew feels it: a team getting rolling (level 3+ its way), a swing (rolling the other way now), the
+// run over (back to even). The sim's meter is never said; only what it shows.
+void Booth::momentum_note(int level, const PlayRecord& rec, const std::array<int, 2>& score, bool now)
+{
+    const int team = level > 0 ? 0 : 1, tl = std::abs(level);
+    int kind = 0, who = -1, swung = 0;
+    if (tl >= 3 && mom_rolling_ != team) {
+        kind = 1;
+        who = team;
+        swung = mom_rolling_ == 1 - team;
+        mom_rolling_ = team;
+    } else if (mom_rolling_ >= 0 && (mom_rolling_ == 0 ? level : -level) <= 0) {
+        kind = 2;
+        who = 1 - mom_rolling_; // the side that stopped it
+        mom_rolling_ = -1;
+    }
+    if (kind == 0) return;
+    tok_.clear();
+    tok_person_.clear();
+    Facts f;
+    const int margin = score[std::size_t(who)] - score[std::size_t(1 - who)];
+    f["mom_kind"] = kind;
+    f["mom_level"] = who == 0 ? level : -level;
+    f["mom_swung"] = swung;
+    f["mom_home"] = who == 0;
+    f["mom_margin"] = margin;
+    f["quarter"] = rec.quarter;
+    f["blowout"] = std::abs(margin) >= 21;
+    f["late"] = rec.quarter >= info_.quarters;
+    f["playoff"] = info_.playoff;
+    tok_["mom_team"] = info_.team[std::size_t(who)];
+    tok_["mom_other"] = info_.team[std::size_t(1 - who)];
+    tok_["home_city"] = info_.city[0];
+    tok_["pbp"] = info_.pbp_name;
+    tok_["analyst"] = info_.analyst_name;
+    if (now) {
+        say("Momentum", "note", f, -14, rec.quarter, rec.clock / 10.0);
+        return;
+    }
+    mom_pending_ = true;
+    mom_facts_ = f;
+    mom_tokens_ = tok_;
+}
+
+void Booth::momentum_flush(const PlayRecord& rec)
+{
+    if (!mom_pending_) return;
+    mom_pending_ = false;
+    tok_ = mom_tokens_;
+    tok_person_.clear();
+    Facts f = mom_facts_;
+    f["quarter"] = rec.quarter;
+    say("Momentum", "note", f, -14, rec.quarter, rec.clock / 10.0);
 }
 
 void Booth::personnel_facts(Facts& f, int team, int personnel)
@@ -1566,6 +1668,7 @@ void Booth::presnap(const fsim::GameState& s, const PreSnapLook* look)
     rec.timeouts_def = std::uint8_t(std::clamp(s.timeouts[std::size_t(1 - s.offense)], 0, 9));
     segments_before(rec); // a quarter's end or the two-minute warning comes first
     timeouts_before(rec);
+    momentum_flush(rec);
     index_ = snaps_;
     before_snap(rec);
     tok_.clear();
@@ -1622,6 +1725,9 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
     if (!after.injuries.empty()) injuries_ = after.injuries;
     segments_before(rec);
     timeouts_before(rec);
+    // momentum from the record's own level (before its snap) when the caller gives none after the play
+    momentum_flush(rec);
+    if (!after.has_momentum) momentum_note(rec.momentum, rec, score_, true);
     index_ = snaps_++;
     const bool scrimmage_kind = rec.kind == PlayKind::Pass || rec.kind == PlayKind::Run || rec.kind == PlayKind::Scramble || rec.kind == PlayKind::Sack;
     if (scrimmage_kind && !presnap_said_) before_snap(rec);
@@ -1638,6 +1744,7 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
         break;
     }
     injury_on_play(rec, cursor_);
+    if (after.has_momentum && !after.over) momentum_note(after.momentum, rec, after.score, false); // said before the next snap
     // Time of possession: the clock the offense's snaps used (to the next snap, or the quarter's end).
     if (scrimmage_kind) {
         const double used = after.quarter == rec.quarter ? rec.clock / 10.0 - after.clock : rec.clock / 10.0;
@@ -2704,6 +2811,25 @@ void Booth::kick_play(const PlayRecord& rec, const After& after)
         if (rec.made) tg.fg_long = std::max(tg.fg_long, int(rec.kick_distance));
         if (drive_.team == k && drive_.red) ++tg.red_fg;
     }
+    // The half's first kickoff, set up before the kick.
+    if (rec.kind == PlayKind::Kickoff || rec.kind == PlayKind::Onside) {
+        // (a half's kickoff may carry the quarter that just ended, its clock at zero)
+        const int q = rec.clock == 0 && (rec.quarter == 2 || rec.quarter == info_.quarters) ? rec.quarter + 1 : rec.quarter;
+        const int half = q > info_.quarters ? 3 : q >= 3 ? 2 : 1;
+        if (half > kick_set_half_) {
+            kick_set_half_ = half;
+            Facts g;
+            g["kick_set"] = half;
+            g["kick_home"] = k == 0;
+            g["playoff"] = info_.playoff;
+            g["quarter"] = rec.quarter;
+            g["margin"] = int(rec.score_off) - int(rec.score_def);
+            g["tied_now"] = rec.score_off == rec.score_def;
+            tok_["home"] = info_.team[0];
+            tok_["away"] = info_.team[1];
+            say("KickoffSet", "segment", g, std::max(-6.0, cursor_), rec.quarter, clock, false);
+        }
+    }
     say(ev, "kick", f, std::max(0.5, cursor_), rec.quarter, clock);
     if (rec.kind == PlayKind::NoPlay && rec.foul) {
         // the referee, then the analyst on it (a repeat, the noise, the down it costs)
@@ -3130,6 +3256,9 @@ void Booth::close(const After& fin)
     say("GameEnd", "segment", f, 0, fin.quarter, 0);
     if (fin.quarter == info_.quarters && fin.score[0] != fin.score[1]) timeouts_left(true);
     final_stories(fin.quarter);
+    // the day's finals from elsewhere (two at most, a division rival's first)
+    elsewhere(std::max(fin.quarter, info_.quarters));
+    elsewhere(std::max(fin.quarter, info_.quarters));
 }
 
 // The timeouts a team took into the locker room (review 2026-12-02): at the half, the team with the ball when it ran

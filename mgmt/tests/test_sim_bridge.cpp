@@ -265,6 +265,39 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
     CHECK(named);
 }
 
+// Around the league in progress (#110 group 4): the scoreboard's finals carry their points by quarter, and the booth
+// snapshot hands them on with the teams and which side is the division rival.
+TEST_CASE("booth feed: scores elsewhere carry their quarters")
+{
+    Lab L;
+    World& w = L.w;
+    const std::string home = w.L.teams[0].id, away = w.L.teams[1].id;
+    std::string x, y;
+    for (const Team& t : w.L.teams)
+        if (t.id != home && t.id != away) {
+            if (x.empty()) x = t.id;
+            else if (y.empty()) y = t.id;
+        }
+    SimEngine engine;
+    engine.board = std::make_shared<Scoreboard>();
+    Scoreboard::Final fin{"GX", x, y, 17, 10};
+    fin.quarters[0] = {7, 3, 0, 7, 0};
+    fin.quarters[1] = {0, 10, 0, 0, 0};
+    engine.board->add(fin);
+    const SimMatch m = prepare_sim_match(w, req(w, home, away, 61), false);
+    const fcall::BoothInfo info = booth_snapshot(w, m, &engine, std::make_shared<std::vector<std::string>>());
+    REQUIRE(info.elsewhere);
+    const auto games = info.elsewhere();
+    REQUIRE(games.size() == 1);
+    const auto& g = games[0];
+    CHECK(g.facts.at("hq1") == 7);
+    CHECK(g.facts.at("hq2") == 3);
+    CHECK(g.facts.at("aq2") == 10);
+    CHECK(g.tokens.at("home_team") == w.L.team(x).name);
+    CHECK(g.tokens.at("away_team") == w.L.team(y).name);
+    if (g.facts.at("rival_side") >= 0) CHECK((g.facts.count("rival_home") == 1 && g.facts.count("rival_away") == 1));
+}
+
 // Rob's note 2026-12-03 (player colour): age and seasons from the media guide; the film's labels against the league's
 // tape; his interview voice from the shown personality label, only for a man in his third season or later, and never
 // the label itself in a token.

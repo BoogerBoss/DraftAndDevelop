@@ -442,9 +442,29 @@ the season") and his league ranks `qb_lg_rank_pass_yds` etc.
 {key_stat_words}` ("over a hundred yards", "two sacks", "no takeaways").
 
 **Scores from elsewhere** (event `Elsewhere`, slot `segment`, one at each break, a division rival's first): the
-day's other games that have finished (the 3D game only: they finish on the engine's other threads while you play).
-Facts `rival_side` (0 the home team's division, 1 the visitors', -1 neither), `rival_lost`, `margin`, `tie`,
-`same_conf`, `quarter`; tokens `{winner} {loser} {final_score} {rival_team}` (needs `rival_side` 0 or 1).
+day's other games (the 3D game and the league samples: the engine's scoreboard). The day's games kick off together,
+so at our breaks a game is told **in progress** (`final` 0: its score through the same quarter, from its points by
+quarter; tokens `{leader} {trailer} {score_now}` ("ten to seven", "tied at ten"), `{at_point}` "at the end of the
+first" / "at the half" / "after three quarters"; fact `scoreless`), and after our game the **finals** (`final` 1,
+two at most; tokens `{winner} {loser} {final_score}`). Each game at most twice (once in progress, once final). Facts
+`rival_side` (0 the home team's division, 1 the visitors', -1 neither), `rival_lost` (in progress: the division
+team is behind), `margin`, `tie`, `same_conf`, `quarter`; tokens `{rival_team}` (needs `rival_side` 0 or 1),
+`{home_team} {away_team}`.
+
+**The half's first kickoff** (event `KickoffSet`, slot `segment`, Rob 2026-12-03: the open never said who kicks off):
+before the call of the game's first kickoff, the second half's and overtime's. Facts `kick_set` (1 the opening, 2 the
+second half, 3 overtime), `kick_home`, `margin` (the kicking team's), `tied_now`, `playoff`; tokens `{kicking}
+{receiving} {kicker}`. The toss isn't simulated beyond who receives: "won the toss and deferred" is said of the
+kicking team (the receiver of the first half kicks to start the second, as after a deferral).
+
+**Momentum** (#90; event `Momentum`, slot `note`, before a snap; follow-up `MomentumFollow`): what the sim's momentum
+level shows, never the meter. `mom_kind` 1 a team got rolling (its level 3 or more; `mom_swung` 1 when it had been the
+other side's), 2 the run is over (back to even; `{mom_team}` is the side that stopped it); `mom_level` (the team's
+level), `mom_home` (the team is at home: the crowd), `mom_margin`, `blowout`, `late`, `quarter`, `playoff`; tokens
+`{mom_team} {mom_other} {home_city}`. Read after the play (the next record's level) and said before the next snap;
+a caller that gives no level after the play (the 3D game today) gets it from each record's own level, a play later.
+Each momentum rule at most twice a game. A timeout called while the other side is rolling: `caller_against` on
+`Timeout` / `TimeoutFollow` (`to.momentum`, once a game).
 
 **Milestones** (event `Milestone`, slot `story`, before the snap after the play that reached it): fact
 `milestone_kind` (1 rushing yards 1,000 / 1,500 / 2,000; 2 receiving 1,000 / 1,500; 3 passing 3,000 / 4,000 / 5,000;

@@ -1064,3 +1064,91 @@ TEST_CASE("player colour: age and career on a big play, the QB's age in his stor
     CHECK(size > 0);
     CHECK(tall > 0);
 }
+
+// Rob 2026-12-03: the open says who kicks off; the second half's kickoff too.
+TEST_CASE("the half's first kickoff is set up before the kick: who kicks, who receives")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    for (std::uint64_t seed = 131; seed <= 136; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        int open = 0, half = 0;
+        bool kick_before = false;
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("koset.", 0) == 0) {
+                CHECK(l.slot == "segment");
+                (l.rule.rfind("koset.open", 0) == 0 ? open : half) += l.rule.rfind("koset.ot", 0) == 0 ? 0 : 1;
+                if (l.quarter == 1) CHECK_FALSE(kick_before); // before the opening kick's call
+            }
+            if (l.slot == "kick" && l.quarter == 1) kick_before = true;
+        }
+        CHECK(open == 1);
+        CHECK(half == 1);
+    }
+}
+
+// #90 momentum as the crew feels it: a team getting rolling, a swing, the run over, a timeout to stop it.
+TEST_CASE("momentum: said before a snap, never the same line twice, at most a handful a game")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int notes = 0, games_with = 0;
+    for (std::uint64_t seed = 141; seed <= 152; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        std::set<std::string> said;
+        int here = 0;
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("mom.", 0) != 0) continue;
+            ++here;
+            if (l.slot == "note") CHECK(l.at < 0);
+            CHECK_MESSAGE(said.insert(l.text).second, l.text);
+        }
+        CHECK(here <= 8);
+        notes += here;
+        games_with += here > 0;
+    }
+    MESSAGE("momentum lines " << notes << " in " << games_with << " of 12 games");
+    CHECK(games_with >= 4);
+}
+
+// Around the league in progress (#110 group 4): the other games' scores at our breaks (their points by quarter), the
+// finals after our game; each game at most twice (once in progress, once final).
+TEST_CASE("around the league: in progress at the breaks, finals after the game")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    BoothInfo b = info(161);
+    b.elsewhere = []() {
+        BoothInfo::Story a, c;
+        // the Monarchs (a division rival of the home team) trail 0-7 after one, 3-14 at the half, lose 10-24
+        a.facts = {{"rival_side", 0}, {"rival_home", 1}, {"rival_away", 0}, {"same_conf", 1}, {"margin", 14}, {"tie", 0}, {"rival_lost", 1},
+                   {"hq1", 0}, {"hq2", 3}, {"hq3", 7}, {"hq4", 0}, {"hq5", 0}, {"aq1", 7}, {"aq2", 7}, {"aq3", 3}, {"aq4", 7}, {"aq5", 0}};
+        a.tokens = {{"game_id", "G7"}, {"home_team", "Monarchs"}, {"away_team", "Pilots"}, {"winner", "Pilots"}, {"loser", "Monarchs"},
+                    {"final_score", "twenty-four to ten"}, {"rival_team", "Freedom"}};
+        c.facts = {{"rival_side", -1}, {"same_conf", 0}, {"margin", 3}, {"tie", 0}, {"rival_lost", 0},
+                   {"hq1", 3}, {"hq2", 7}, {"hq3", 0}, {"hq4", 10}, {"hq5", 0}, {"aq1", 0}, {"aq2", 0}, {"aq3", 7}, {"aq4", 10}, {"aq5", 0}};
+        c.tokens = {{"game_id", "G8"}, {"home_team", "Comets"}, {"away_team", "Larks"}, {"winner", "Comets"}, {"loser", "Larks"}, {"final_score", "twenty to seventeen"}};
+        return std::vector<BoothInfo::Story>{a, c};
+    };
+    const Broadcast g = broadcast_game(setup(161), rs, b);
+    std::vector<const Line*> now, fin;
+    std::map<std::string, int> told;
+    for (const Line& l : g.booth->lines()) {
+        if (l.rule.rfind("elsewhere", 0) != 0) continue;
+        (l.rule.rfind("elsewhere.now", 0) == 0 ? now : fin).push_back(&l);
+        for (const char* t : {"Monarchs", "Comets"})
+            if (l.text.find(t) != std::string::npos) ++told[t];
+    }
+    for (const Line* l : now) MESSAGE(l->rule << ": " << l->text);
+    for (const Line* l : fin) MESSAGE(l->rule << ": " << l->text);
+    REQUIRE(now.size() >= 1);
+    // the rival's game first, at the end of the first: seven to nothing, the Monarchs behind
+    CHECK(now[0]->rule == "elsewhere.now.rival_lost");
+    CHECK(now[0]->text.find("seven to nothing") != std::string::npos);
+    CHECK(now[0]->text.find("end of the first") != std::string::npos);
+    // both finals after the game, the rival's first
+    REQUIRE(fin.size() == 2);
+    CHECK(fin[0]->text.find("twenty-four to ten") != std::string::npos);
+    CHECK(fin[1]->text.find("twenty to seventeen") != std::string::npos);
+    for (const auto& [t, n] : told) CHECK_MESSAGE(n <= 2, t);
+}

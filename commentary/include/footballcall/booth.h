@@ -80,7 +80,9 @@ struct BoothInfo {
     // Scores from elsewhere (#110 group 4): the day's other games that have finished, read at the quarter breaks
     // (thread-safe; empty when nothing is known). Facts: rival_side (0 the home team's division, 1 the visitors',
     // -1 neither), rival_lost (that division team lost), margin, tie, same_conf; tokens game_id, winner, loser,
-    // final_score, rival_team (our team it matters to).
+    // final_score, rival_team (our team it matters to). With its points by quarter (hq1..hq5, aq1..aq5; tokens
+    // home_team, away_team; rival_home / rival_away: which side is the division team) the booth tells it in progress
+    // at our breaks (the day's games kick off together) and final after our game.
     std::function<std::vector<Story>()> elsewhere;
 };
 
@@ -115,6 +117,10 @@ struct After {
     std::array<int, 2> score{};
     bool over = false;
     std::vector<InjuryNote> injuries; // the game's injuries as they stand now (optional: none, no injury talk)
+    // #90 momentum after the play (-5 away rolling .. +5 home rolling; the next record's level, or the game's). Without
+    // it the booth reads each record's level before its snap (a play later).
+    int momentum = 0;
+    bool has_momentum = false;
 };
 
 // What only a live snap has: its report, its events and its call's name.
@@ -219,7 +225,7 @@ private:
     // standings, the day's other scores at the breaks, milestones and ties to the other side.
     std::array<bool, 2> ranks_told_{}, coach_told_{};
     int key_kind_ = 0, key_team_ = -1; // the key: 1 run the ball, 2 stop the run, 3 get after the quarterback, 4 take it away
-    std::set<std::string> elsewhere_told_;
+    std::map<std::string, int> elsewhere_told_; // a game from elsewhere: 1 told in progress, 2 told final
     std::map<std::tuple<int, int, int>, int> ms_prev_; // (team, person, milestone stat) -> the total last seen
     std::set<std::tuple<int, int, int>> season_high_; // (team, person, kind) season highs told
     std::set<std::pair<int, int>> ties_said_;
@@ -328,6 +334,13 @@ private:
     std::array<bool, 2> giveaway_told_{};          // a note told this team's giveaways
     int last_kind_ = -1;                           // the last record's PlayKind
     std::pair<int, int> last_down_{-1, -1};        // the last record's (offense, down)
+    int mom_rolling_ = -1;                         // #90: the team the booth said has the momentum (-1 none)
+    void momentum_note(int level, const fsim::PlayRecord& rec, const std::array<int, 2>& score, bool now);
+    void momentum_flush(const fsim::PlayRecord& rec); // the note held from the last play, before this snap
+    bool mom_pending_ = false;
+    Facts mom_facts_;
+    Tokens mom_tokens_;
+    int kick_set_half_ = 0;                        // the last half whose first kickoff was set up (KickoffSet)
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::vector<Said> spotted_;

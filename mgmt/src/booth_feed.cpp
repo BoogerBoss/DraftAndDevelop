@@ -1034,6 +1034,19 @@ fcall::BoothInfo booth_snapshot(World& w, const SimMatch& m, const SimEngine* en
                     // The division team that lost (if one did): good news for ours.
                     st.facts["rival_lost"] = !tie && lose.division == me.division && !(win.division == me.division);
                 }
+                // its points by quarter (the booth tells it in progress at our breaks: the day's games kick off
+                // together), and which side of it is the division rival's
+                for (int q = 0; q < 5; ++q) {
+                    st.facts["hq" + std::to_string(q + 1)] = g.quarters[0][std::size_t(q)];
+                    st.facts["aq" + std::to_string(q + 1)] = g.quarters[1][std::size_t(q)];
+                }
+                if (st.facts["rival_side"] >= 0) {
+                    const Side& me = teams->at(ours[std::size_t(st.facts["rival_side"])]);
+                    st.facts["rival_home"] = h.division == me.division;
+                    st.facts["rival_away"] = a.division == me.division;
+                }
+                st.tokens["home_team"] = h.name;
+                st.tokens["away_team"] = a.name;
                 st.tokens["game_id"] = g.gameId;
                 st.tokens["winner"] = win.name;
                 st.tokens["loser"] = lose.name;
