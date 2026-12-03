@@ -77,7 +77,7 @@ TEST_CASE("#91: off days and clutch never move physical ratings (the physical sp
 {
     GameSetup gs;
     gs.seed = 31600;
-    gs.playoff = true; // every snap a big moment: clutch on top of the off days
+    gs.playoff = true; // many big moments: clutch on top of the off days
     gs.rules.energy.on = false; // (a tired man's physical ratings drop: see clutch and off days alone)
     for (Team& t : gs.teams)
         every_player(t, [](auto& r) {
@@ -99,7 +99,6 @@ TEST_CASE("#91: off days and clutch never move physical ratings (the physical sp
     for (int guard = 0; guard < 60 && !game.over(); ++guard) {
         const PassSetup s = game.setup_for_next();
         if (game.over()) break;
-        CHECK(s.big_moment);
         for (const SkillRatings& d : s.defenders) {
             if (d.stiff_arm >= 0) CHECK(d.stiff_arm == 70); // clutch and off days never move it
         }
@@ -239,9 +238,44 @@ TEST_CASE("#91: a 4th down in the second half within 8 is a big moment; in the f
     CHECK(early > 0);
 }
 
-TEST_CASE("#91: the kicker's moment - a go-ahead or tying kick late, every kick of a playoff game")
+TEST_CASE("#91: in a playoff game a big moment is the last 5 minutes, overtime, any 4th down, a 3rd down after halftime")
 {
-    int moments = 0, want = 0, playoff_moments = 0, playoff_kicks = 0;
+    // Rob 2026-12-03 (was every playoff snap): no score margin in a playoff game.
+    int seen = 0, big = 0, fourth_early = 0, third_early = 0, third_late = 0, first_down_early = 0;
+    for (int g = 0; g < 6; ++g) {
+        GameSetup gs;
+        gs.seed = 32600 + std::uint64_t(g);
+        gs.playoff = true;
+        Game game(gs);
+        for (int guard = 0; guard < 400 && !game.over(); ++guard) {
+            const PassSetup s = game.setup_for_next();
+            if (game.over()) break;
+            const GameState& st = game.state();
+            const bool want = (st.quarter == 4 && st.clock < 300) || st.quarter >= 5 || st.down == 4 || (st.down == 3 && st.quarter >= 3);
+            CHECK(s.big_moment == want);
+            ++seen;
+            big += s.big_moment;
+            if (st.quarter <= 2) {
+                if (st.down == 4) fourth_early += s.big_moment;
+                if (st.down == 3) third_early += s.big_moment;
+                if (st.down == 1) first_down_early += s.big_moment;
+            } else if (st.down == 3 && st.quarter <= 4) {
+                third_late += s.big_moment;
+            }
+            game.apply(PassPlay(s).run());
+        }
+    }
+    MESSAGE("playoff snaps " << seen << ", big moments " << big << " (4th downs in the first half " << fourth_early << ", 3rd downs after halftime "
+                             << third_late << ")");
+    CHECK(big < seen / 2);
+    CHECK(third_late > 0);
+    CHECK(third_early == 0);
+    CHECK(first_down_early == 0);
+}
+
+TEST_CASE("#91: the kicker's moment - a go-ahead or tying kick late; in a playoff game any field goal and any late kick")
+{
+    int moments = 0, want = 0, playoff_moments = 0, playoff_want = 0, playoff_kicks = 0;
     for (int g = 0; g < 40; ++g) {
         GameSetup gs;
         gs.seed = 32500 + std::uint64_t(g);
@@ -258,14 +292,20 @@ TEST_CASE("#91: the kicker's moment - a go-ahead or tying kick late, every kick 
         gs.playoff = true;
         Game po(gs);
         po.play_all();
-        for (const KickRecord& k : po.kicks()) playoff_kicks += k.field_goal ? 1 : 0;
+        for (const KickRecord& k : po.kicks()) {
+            if (!k.field_goal) continue;
+            ++playoff_kicks;
+            const bool last5 = k.before.quarter >= 5 || (k.before.quarter == 4 && k.before.clock < 300);
+            if (!k.extra_point || last5) ++playoff_want;
+        }
         playoff_moments += po.stats()[0].kick_moments + po.stats()[1].kick_moments;
     }
     MESSAGE("kicker's moments: " << moments << " in 40 games (" << want << " go-ahead or tying kicks late); playoff "
-                                 << playoff_moments << " of " << playoff_kicks << " kicks");
+                                 << playoff_moments << " of " << playoff_kicks << " kicks (" << playoff_want << " field goals or late kicks)");
     CHECK(moments == want);
     CHECK(moments > 0);
-    CHECK(playoff_moments == playoff_kicks);
+    CHECK(playoff_moments == playoff_want);
+    CHECK(playoff_moments < playoff_kicks); // an early extra point isn't one
 }
 
 TEST_CASE("#91: a clutch kicker makes more of his big kicks than a poor one" * doctest::test_suite("slow"))

@@ -1107,12 +1107,16 @@ int Game::plan_rating(int team, bool offense) const
     return sit >= 0 ? sit : static_cast<int>(std::lround(Scalar(plan) * setup_.rules.situational_cover));
 }
 
-// A big moment (the players' clutch test, section 23): a playoff game, overtime, or the 4th
-// quarter's last 5 minutes within 8 points.
+// A big moment (the players' and coaches' clutch test, section 23): overtime, or the 4th quarter's last 5 minutes
+// within 8 points. In a playoff game (Rob 2026-12-03, was every snap) any score: the 4th quarter's last 5 minutes,
+// overtime, any 4th down, a 3rd down in the second half.
 bool Game::big_moment(int team) const
 {
+    const bool last5 = state_.quarter == 4 && state_.clock < 300;
+    if (setup_.playoff)
+        return last5 || state_.quarter >= 5 || state_.down == 4 || (state_.down == 3 && state_.quarter >= 3);
     const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
-    return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    return state_.quarter >= 5 || (last5 && std::abs(lead) <= 8);
 }
 
 // A coach's rating today: stretched by his workload (x (0.6 + 0.4 x effectiveness), section 28), less
@@ -1126,14 +1130,16 @@ bool Game::player_moment(int team) const
 }
 
 // #91: the kicker's moment - a go-ahead or tying kick (worth points) in the 4th quarter's last clutch_kick_clock
-// seconds or overtime, or any kick of a playoff game: his accuracy moves by his clutch (both ways).
+// seconds or overtime; in a playoff game (Rob 2026-12-03, was every kick) any field goal (a 4th down) and any kick in
+// the 4th quarter's last 5 minutes or overtime: his accuracy moves by his clutch (both ways).
 KickerRatings Game::kicker_for(int team, int points)
 {
     const Rules& r = setup_.rules;
     KickerRatings k = kicker_now(team);
     const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
     const bool late = state_.quarter >= 5 || (state_.quarter == 4 && state_.clock <= r.clutch_kick_clock);
-    if (!(setup_.playoff || (late && lead <= 0 && lead + points >= 0))) return k;
+    const bool playoff = setup_.playoff && (points == r.field_goal_points || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300));
+    if (!(playoff || (late && lead <= 0 && lead + points >= 0))) return k;
     ++stats_[std::size_t(team)].kick_moments;
     k.accuracy = lower(k.accuracy, -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(k.clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))));
     return k;

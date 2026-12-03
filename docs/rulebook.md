@@ -2852,17 +2852,19 @@ Every number is a placeholder to tune.
     70, 1.6% under 60. **Low energy adds 1.7%** to a game's lapses (5.2% with every player at stamina 40; 9.1% for teams
     sent in worn down, fatigue 1), **the road crowd 6.0%**. (Before the energy retune it added nothing.)
 - **Clutch in big moments** (Rob 2026-11-19, design #31: renamed from composure and made
-  two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, every snap of a
-  playoff game (`GameSetup::playoff`), and (#91, Rob 2026-11-30) a **4th down in the second half within 8**
-  (`Rules::clutch_fourth_margin`; `Game::player_moment` - the coaches' test, section 26, stays as built).
+  two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, and (#91, Rob 2026-11-30) a **4th down
+  in the second half within 8** (`Rules::clutch_fourth_margin`; `Game::player_moment` - the coaches' test, section
+  26, has the rest). **In a playoff game** (`GameSetup::playoff`; Rob 2026-12-03, was every snap), at any score: the
+  4th quarter's last 5 minutes, overtime, **any 4th down**, and **a 3rd down in the second half** (`Game::big_moment`,
+  the players' and the coaches' test).
   **The kicker's moment** (#91): a go-ahead or tying field goal or extra point in the 4th quarter's last 2 minutes
-  (`Rules::clutch_kick_clock`, 120 s) or overtime, and every kick of a playoff game: his accuracy moves by the same
+  (`Rules::clutch_kick_clock`, 120 s) or overtime; in a playoff game (2026-12-03, was every kick) any field goal (a
+  4th down) and any field goal or extra point in the last 5 minutes or overtime: his accuracy moves by the same
   (clutch - 10.5) / 9.5 x 5 (`KickerRatings::clutch`, 1..20; `Game::kicker_for`). Punts and kickoffs never.
-  Measured (`tune --hidden 400`): big-moment snaps 10.7 a game (7.6% of snaps; 10.1 before the 4th-down moment);
-  kicker's moments 0.08 a game. A whole roster (and kicker) at clutch 20 against one at 1: +1.5 points a game in the
-  regular season (wins 65% at home, 46% away), **+17 points in a playoff game** (93% / 10%), where every snap is a big
-  moment and the gap is 10 points on every technical and mental rating all game. Playoff kickers from 40+: 73.7% at
-  clutch 1, 78.7% at 20 (150 games each). Each player's technical and mental ratings move by (clutch -
+  Measured (`tune --hidden 400`): big-moment snaps 10.5 a game (7.5% of snaps); in a playoff game about a quarter of
+  the snaps (216 of 815 in 6 games, test); kicker's moments 0.11 a game. A whole roster (and kicker) at clutch 20
+  against one at 1: +1.9 points a game in the regular season (wins 69% at home, 46% away), **+5.2 points in a playoff
+  game** (wins 74% at home, 40% away; +17 and 93% / 10% when every playoff snap was a big moment). Each player's technical and mental ratings move by (clutch -
   10.5) / 9.5 x 5 points on those snaps (`Rules::clutch_shift`): -5 at clutch 1, 0 at 10-11 (rounded),
   +5 at 20. Only technical and mental ratings move (#91 Q3, the off day's groups); physical ratings - speed,
   strength, balance, size and the physical splits (stiff arm, leg drive: #91 took them out of the off day and clutch,
@@ -3182,8 +3184,8 @@ concentration, clutch for players and coaches). Every number a placeholder.
   - **Consistency - an off game:** rolled at kickoff on the players' off-day table (section 23: 30% at
     10, 50% at 1, 5% at 20; 1-6 points), x2 on his play-calling and (the head coach) game management
     for the game. One-sided.
-  - **Clutch - big moments** (the players' test: a playoff game, overtime, the 4th quarter's last 5
-    minutes within 8): both move by (clutch - 10.5) / 9.5 x 5 x 2 points - up to 10 either way. Like
+  - **Clutch - big moments** (the players' test, section 23: overtime, the 4th quarter's last 5
+    minutes within 8; in a playoff game the last 5 minutes, overtime, any 4th down, a 3rd down after halftime): both move by (clutch - 10.5) / 9.5 x 5 x 2 points - up to 10 either way. Like
     every play-calling and game-management effect, only a rating below 50 makes mistakes, so a lift
     shows only on a below-average coach. (T: playoff games at play-calling 45: 322 situation-blind
     calls in 30 games at clutch 1, 5 at 20.)

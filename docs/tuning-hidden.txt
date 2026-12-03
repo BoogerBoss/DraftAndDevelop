@@ -22,6 +22,6 @@ League numbers:
 Clutch (home side all clutch 20 vs all 1, and the other way; the margin is the home side's):
   E home 20, away 1          points 22.83, yards a carry 4.06, yards a pass attempt 7.09, sacks 2.06, home wins 69.0% by 3.97
   F home 1, away 20          points 22.97, yards a carry 4.06, yards a pass attempt 7.11, sacks 2.11, home wins 46.1% by 0.13
-  G playoff home 20, away 1  points 23.41, yards a carry 4.41, yards a pass attempt 7.07, sacks 2.34, home wins 93.2% by 18.45
-  H playoff home 1, away 20  points 22.89, yards a carry 4.26, yards a pass attempt 6.98, sacks 2.23, home wins 11.8% by -16.08
-  clutch 20 vs 1 is worth 1.92 points a game in the regular season (half of E - F), 17.27 in playoff games
+  G playoff home 20, away 1  points 22.53, yards a carry 4.06, yards a pass attempt 7.01, sacks 2.06, home wins 74.0% by 7.13
+  H playoff home 1, away 20  points 23.82, yards a carry 4.14, yards a pass attempt 7.13, sacks 2.10, home wins 40.2% by -3.19
+  clutch 20 vs 1 is worth 1.92 points a game in the regular season (half of E - F), 5.16 in playoff games

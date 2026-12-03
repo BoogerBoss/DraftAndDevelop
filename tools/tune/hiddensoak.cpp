@@ -5,7 +5,7 @@
 //   B  #91's raisers off (low energy, the road crowd, the 4th-down moment): what they add;
 //   C  only the energy raiser off; D  only the road crowd off;
 //   E / F  the home side's players and kicker all clutch 20 against all clutch 1 (and the other way), the margin;
-//   G / H  the same in playoff games (every snap a big moment);
+//   G / H  the same in playoff games (big moments: the last 5 minutes, overtime, any 4th down, 3rd downs after halftime);
 //   I / J  both teams sent in worn down (fatigue 1: kickoff energy 70), as built and with the energy raiser off.
 // Writes docs/tuning-hidden.txt.
 #include <algorithm>
