@@ -344,6 +344,9 @@ reports in the playoffs. Facts: `out_rank` (2 leader or Pro Bowler, 1 starter), 
 week, 2 some weeks, 3 season-ending), `out_weeks` (games missed in a row before today), `out_nth` (0 the first told,
 1 the second). Tokens: `{out_name} {out_last} {out_pos}` ("left tackle") `{out_role}` ("their leading receiver",
 "their starting cornerback") `{out_injury}` ("an ankle injury") `{out_timeline_words}`, all needing `story` 8.
+Who starts in his place (review 2026-12-02, "who replaces him?"): `has_out_sub` (a man in today's starting slots from
+his group who isn't a regular starter; the same position first, then the fewest starts), `out_sub_first` (his first
+start in the league); token `{out_sub}` (needs `has_out_sub`).
 Every story also has `team_missing_qb` / `other_missing_qb` and `team_missing` (how many), and the token
 `{missing_qb}` (the missing quarterback's name): the backup's introduction (`story` 3).
 
@@ -475,6 +478,16 @@ field goal is next: icing), `quarter`, `clock`, `two_minute`, `late_close`, `dow
 `{caller}`, `{other}`, `{caller_left_words}` ("They have one left" / "That's their last one"), `{caller_nth}`
 ("second", of the half), `{clock}`, `{down_distance}`.
 
+`TimeoutsLeft` (the analyst, review 2026-12-02: "the timeouts Freedom never used"): after the halftime line, the team
+with the ball when the half ran out, if it scored less than a touchdown in the last two minutes and kept two or more;
+after the final whistle, the loser by eight or fewer with any left. Facts `tl_end` (0 the half, 1 the game),
+`tl_left`, `tl_had_ball` (it had the ball in the last two minutes), `tl_points` (its points in them), `tl_margin`;
+tokens `{tl_team}`, `{tl_other}`, `{tl_left_words}` ("two timeouts").
+
+`Personnel` (play-by-play, slot `personnel`, review 2026-12-02: personnel never named): after the set-up, when the
+offense's personnel changed from its last snap. Snap facts `personnel_new`, `personnel`, `heavy`; token
+`{personnel_words}` ("three receivers", "two tight ends", "two backs and two tight ends"; needs `personnel_new`).
+
 Callbacks (snap facts, for `Analyst` rules, once a game each): `cb_careless` (the quarterback the open's take called
 careless throws an interception), `cb_turnover` (a turnover after the open said a turnover could decide it),
 `cb_upset` (the open's underdog or cold team takes the lead in the second half), `cb_key` (the key to the game
@@ -492,7 +505,9 @@ had the ball, was thrown to, or made the stop; 0: hurt away from it, in a block 
 being looked at, 1 back in, 2 out, 3 out after aggravating it), `inj_home`, `inj_off` (his team has the ball),
 `inj_margin`, `inj_backup_qb` (the starting quarterback: `{backup_qb}` is the man coming in), `inj_team_qb_other` (not
 the quarterback: `{inj_team_qb}` is his team's), his background `hurt_*` (`hurt_pro_bowls` ...). Tokens
-`{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee"), `{inj_area_that}` ("those ribs"), `{inj_area_injury}` ("an ankle injury").
+`{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee"), `{inj_area_that}` ("those ribs"), `{inj_area_injury}` ("an ankle injury"). Once he's ruled out (`inj_status` 2 or 3, not the quarterback): `has_inj_sub`,
+token `{inj_sub}`, the man going in for him (the sim's next man for his spot: his group's bench man, then the next
+group's or the special-teams core; review 2026-12-02).
 
 ## The week's interviews (P20; 2026-12-02)
 

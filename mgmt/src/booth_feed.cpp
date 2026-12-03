@@ -266,6 +266,42 @@ void missing(const World& w, const SimMatch& m, const SimEngine* engine, fcall::
                 for (std::size_t k = 0; k < 5; ++k)
                     if (v[k] > lead[k].second) lead[k] = {pid, v[k]};
             }
+        // Games started: this season for this team, last season, and in his career (the files are public).
+        auto starts = [&](const std::string& pid, int& now, int& last, int& career) {
+            now = last = career = 0;
+            const auto it = w.files.find(pid);
+            if (it == w.files.end()) return;
+            for (const SeasonLine& sl : it->second.seasons) {
+                if (sl.season == season && sl.teamId == id) now += sl.gamesStarted;
+                if (sl.season == season - 1) last += sl.gamesStarted;
+                career += sl.gamesStarted;
+            }
+        };
+        auto regular = [&](const std::string& pid) {
+            int now, last, career;
+            starts(pid, now, last, career);
+            return teamGames > 0 ? now >= std::max(1, (teamGames + 1) / 2) : last >= 8;
+        };
+        // Who starts in a missing man's place (review 2026-12-02: "who replaces him?"): a man in today's starting
+        // slots from his group who isn't a regular starter, the same position first, then the fewest starts.
+        auto stand_in = [&](const Player& out) -> const Player* {
+            const Player* best = nullptr;
+            int bestKey = 0;
+            for (int person = 0; person < fsim::kPeople; ++person) {
+                if (person > fsim::kPersonBacker + 1 && person != fsim::kPersonTE) continue; // (the starters' slots)
+                const std::string& pid = m.lineups[s][std::size_t(person)];
+                const Player* c = pid.empty() ? nullptr : w.player(pid);
+                if (!c || c->id == out.id || group_code(*c) != group_code(out) || regular(c->id)) continue;
+                int now, last, career;
+                starts(c->id, now, last, career);
+                const int key = (c->position == out.position ? 0 : c->group == out.group ? 1000 : 2000) + now;
+                if (!best || key < bestKey) {
+                    best = c;
+                    bestKey = key;
+                }
+            }
+            return best;
+        };
         struct Out {
             int rank, group;
             fcall::BoothInfo::Story story;
@@ -320,6 +356,13 @@ void missing(const World& w, const SimMatch& m, const SimEngine* engine, fcall::
             t["out_role"] = leader ? std::string(leadWords[leaderStat]) : f.proBowls > 0 ? "their Pro Bowl " + pos : "their starting " + pos;
             t["out_injury"] = injury_words(l.bodyPart);
             t["out_timeline_words"] = x["out_timeline"] == 3 ? "for the season" : x["out_timeline"] == 1 ? "week to week" : "for a few weeks";
+            if (const Player* sub = stand_in(*p)) {
+                int now, last, career;
+                starts(sub->id, now, last, career);
+                x["has_out_sub"] = 1;
+                x["out_sub_first"] = career == 0; // his first start in the league
+                t["out_sub"] = sub->name();
+            }
             outs.push_back(std::move(o));
         }
         std::stable_sort(outs.begin(), outs.end(), [](const Out& a, const Out& b) {

@@ -515,7 +515,8 @@ TEST_CASE("the line writer's facts are true: run gaps, flag yards, the score bef
                 const int m = int(r.score_off) - int(r.score_def);
                 const std::string score = score_words(std::max(r.score_off, r.score_def), std::min(r.score_off, r.score_def));
                 const std::string margin = m == 0 ? "level" : (m > 0 ? "up " : "down ") + number_words(std::abs(m));
-                CHECK_MESSAGE((has(score) || has(margin + ",") || has(margin + ".") || has(margin + " with")), l.text);
+                const bool says_it = has(score) || has(margin + ",") || has(margin + ".") || has(margin + " with") || has(margin + " in");
+                CHECK_MESSAGE(says_it, l.text);
                 ++checked["score"];
             }
             if (l.rule.rfind("pre.drive", 0) == 0 && l.rule != "pre.drive.stalled" && has(" plays")) {
@@ -824,6 +825,52 @@ TEST_CASE("in-game injuries (P21): the man down on his snap, then back or out be
     CHECK(down > 0);
     CHECK(down <= injuries);
     CHECK(back + out > 0);
+}
+
+// Review 2026-12-02: the personnel named before the snap when it changes; the man who replaces one ruled out named; the
+// timeouts a team took into the locker room (or home) noted by the analyst.
+TEST_CASE("personnel on a change, the replacement named, timeouts left unused")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int personnel = 0, subs = 0, left = 0;
+    for (std::uint64_t seed = 61; seed <= 72; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        auto scrim = [](const fsim::PlayRecord& r) {
+            return r.kind == fsim::PlayKind::Pass || r.kind == fsim::PlayKind::Run || r.kind == fsim::PlayKind::Scramble ||
+                   r.kind == fsim::PlayKind::Sack;
+        };
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("pers.", 0) == 0) {
+                ++personnel;
+                CHECK(l.at < 0); // before the snap
+                REQUIRE(l.snap >= 0);
+                const fsim::PlayRecord& r = plays[std::size_t(l.snap)];
+                int before = -1; // the offense's personnel on its last scrimmage snap
+                for (int k = l.snap - 1; k >= 0 && before < 0; --k)
+                    if (scrim(plays[std::size_t(k)]) && plays[std::size_t(k)].offense == r.offense && plays[std::size_t(k)].personnel > 0)
+                        before = plays[std::size_t(k)].personnel;
+                CHECK_MESSAGE(before != r.personnel, l.text);
+            }
+            if (l.rule.rfind("injup.", 0) == 0 && l.rule.find(".sub") != std::string::npos) {
+                ++subs;
+                const bool names_him = l.text.find(" in") != std::string::npos || l.text.find("over") != std::string::npos ||
+                                       l.text.find("next man") != std::string::npos || l.text.find("snaps for") != std::string::npos ||
+                                       l.text.find("comes on") != std::string::npos;
+                CHECK_MESSAGE(names_him, l.text);
+            }
+            if (l.rule.rfind("tl.", 0) == 0) {
+                ++left;
+                CHECK(l.speaker == Speaker::Analyst);
+                const bool at_half_or_end = l.quarter == 2 || l.quarter == 4;
+                CHECK(at_half_or_end);
+            }
+        }
+    }
+    MESSAGE("personnel calls " << personnel << ", replacements named " << subs << ", timeouts left " << left);
+    CHECK(personnel > 0);
+    CHECK(subs > 0);
 }
 
 TEST_CASE("the week's interviews (P20): a player on his first touch, once a season; the coach's plan at the first drive")

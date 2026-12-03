@@ -312,6 +312,13 @@ private:
     std::array<bool, 2> coach_told_iv_{};
     std::array<int, 2> to_seen_{-1, -1}, to_used_{};
     int to_half_ = -1;
+    // Timeouts left unused (review 2026-12-02: "the timeouts Freedom never used"): who had the ball in a half's last two
+    // minutes and the score when they began; said at the half and at the end.
+    void timeouts_left(bool game_end);
+    bool late_seen_ = false;
+    std::array<bool, 2> late_ball_{};
+    std::array<int, 2> late_score_{};
+    int late_last_ = -1; // the offense on the last snap of that stretch
     std::string open_take_;                       // the analyst's first word: qbs, streaks, gap, shootout, defences ...
     int careless_team_ = -1, dog_team_ = -1, cold_team_ = -1;
     std::array<bool, 2> giveaway_told_{};          // a note told this team's giveaways
@@ -338,6 +345,10 @@ private:
     // Timing within the current snap.
     double cursor_ = 0, gap_ = 38;
     bool presnap_said_ = false; // presnap() spoke for the snap whose record is next
+    // The offense's personnel before the snap (review 2026-12-02): its words, and whether it changed from the team's
+    // last snap (personnel_new); the call is said only for a change.
+    void personnel_facts(Facts& f, int team, int personnel);
+    std::array<int, 2> last_personnel_{-1, -1};
 };
 
 } // namespace fcall

@@ -56,8 +56,11 @@ std::string snap_summary(const PlayRecord& p, const BoothInfo& info)
 
 int run_booth(int games, int argc, char** argv)
 {
-    bool why = false;
-    for (int i = 1; i < argc; ++i) why = why || !std::strcmp(argv[i], "--booth-why");
+    bool why = false, per_rule = false;
+    for (int i = 1; i < argc; ++i) {
+        why = why || !std::strcmp(argv[i], "--booth-why");
+        per_rule = per_rule || !std::strcmp(argv[i], "--booth-rules"); // every rule's count, most heard first
+    }
     const RuleSet rules = load_rules();
     for (const std::string& e : rules.errors()) std::printf("line files: %s\n", e.c_str());
     if (!rules.errors().empty()) return 1;
@@ -144,5 +147,12 @@ int run_booth(int games, int argc, char** argv)
     std::size_t used = 0;
     for (const Rule& r : rules.rules()) used += rule_count.count(r.id) > 0;
     std::printf("  rules used at least once: %zu of %zu\n", used, rules.rules().size());
+    if (per_rule) {
+        std::vector<std::pair<int, std::string>> by;
+        for (const auto& [id, n] : rule_count) by.push_back({n, id});
+        std::sort(by.rbegin(), by.rend());
+        std::printf("\nRules heard over %d games (count, rule):\n", games);
+        for (const auto& [n, id] : by) std::printf("  %5d  %s\n", n, id.c_str());
+    }
     return 0;
 }

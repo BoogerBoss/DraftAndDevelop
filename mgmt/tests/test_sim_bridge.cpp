@@ -374,6 +374,17 @@ TEST_CASE("booth feed: the injury report's missing starters, playing hurt and ro
         w.file(p->id).proBowls = 0;
     }
     w.file(starter->id).line(season, home).gamesStarted = 2;
+    // His stand-in (review 2026-12-02, "who replaces him?"): a man in today's starting slots from his group who isn't a
+    // regular starter. Every such man but the first has started both games; the first never has.
+    std::string standIn;
+    for (int person = 0; person < fsim::kPeople; ++person) {
+        if (person > fsim::kPersonBacker + 1 && person != fsim::kPersonTE) continue;
+        const Player* c = w.player(m.lineups[0][std::size_t(person)]);
+        if (!c || c->group != starter->group) continue;
+        w.file(c->id).seasons.clear();
+        if (standIn.empty()) standIn = c->id;
+        else w.file(c->id).line(season, home).gamesStarted = 2;
+    }
     // Playing hurt: the home quarterback, questionable with a hamstring.
     const Player* qb = w.player(m.lineups[0][fsim::kPersonQB]);
     REQUIRE(qb != nullptr);
@@ -433,6 +444,12 @@ TEST_CASE("booth feed: the injury report's missing starters, playing hurt and ro
     CHECK(out.tokens.at("out_role").rfind("their starting ", 0) == 0);
     CHECK(out.facts.at("out_rank") == 1);
     CHECK(out.facts.at("out_timeline") == 1);
+    REQUIRE(!standIn.empty()); // (his group has starting slots)
+    {
+        REQUIRE(out.facts.count("has_out_sub"));
+        CHECK(out.tokens.at("out_sub") == w.player(standIn)->name());
+        CHECK(out.facts.at("out_sub_first") == 1); // no starts anywhere
+    }
     CHECK(info.missing[1].empty());
     auto bg = [&](int side, int person) {
         fcall::Facts f;

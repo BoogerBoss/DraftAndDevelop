@@ -64,8 +64,8 @@ build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-pa
 build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)
 build/all/tools/proto/Release/proto_cli.exe --soak 20 # 20 seasons, the sim playing every game; --walk 1: a season through Continue
 ```
-Commentary (#110): `tune --booth N [--booth-why]` plays N AI games called by the booth, prints game 1 as a broadcast
-(`--booth-why`: the rule behind each line) and the checks over all N (talk share, quiet, repetition, win-probability
+Commentary (#110): `tune --booth N [--booth-why] [--booth-rules]` plays N AI games called by the booth, prints game 1 as a broadcast
+(`--booth-why`: the rule behind each line; `--booth-rules`: how often each rule was heard) and the checks over all N (talk share, quiet, repetition, win-probability
 calibration). Lines: `data/commentary/*.json` (format and every fact/token in its README); spreadsheet editing:
 `py tools/commentary/lines_csv.py export|import`.
 Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11

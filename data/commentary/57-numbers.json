@@ -42,13 +42,13 @@
   {"id": "note.flags", "event": "Note", "speaker": "pbp", "when": {"note": 4},
    "lines": ["That's {flags} accepted penalties against the {team} today.", "The {team} have been flagged {flags} times.", "{flags} penalties on the {team}. They're hurting themselves."]},
 
-  {"id": "clock.off_timeouts", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"max": 0}, "blowout": 0, "clock": {"min": 10}}, "chance": 60, "topic": "timeouts", "cooldown": 4, "lines": ["The {off} have {timeouts_off_words} left.", "{timeouts_off_words} left for the {off}.", "The {off} still have {timeouts_off_words}."]},
+  {"id": "clock.off_timeouts", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"max": 0}, "blowout": 0, "clock": {"min": 10}}, "chance": 60, "topic": "timeouts", "cooldown": 4, "lines": ["The {off} have {timeouts_off_words} left.", "The {off} still have {timeouts_off_words} to work with.", "The {off} have {timeouts_off_words} left, so they can afford a run here."]},
   {"id": "clock.off_none", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"max": 0}, "timeouts_off": 0, "blowout": 0, "clock": {"min": 10}}, "topic": "timeouts", "cooldown": 6, "priority": 1, "lines": ["The {off} are out of timeouts.", "No timeouts left for the {off}. They have to get out of bounds.", "The {off} have no timeouts. The clock is their enemy now."]},
-  {"id": "clock.def_timeouts", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"min": 1}, "blowout": 0, "clock": {"min": 10}}, "chance": 50, "topic": "timeouts", "cooldown": 4, "lines": ["The {def} have {timeouts_def_words} left to stop the clock.", "The {def} have {timeouts_def_words} to work with."]},
-  {"id": "clock.def_none", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"min": 1}, "timeouts_def": 0, "blowout": 0, "clock": {"min": 10}}, "topic": "timeouts", "cooldown": 6, "priority": 1, "lines": ["The {def} are out of timeouts. The {off} can run the clock.", "No timeouts left for the {def}."]},
+  {"id": "clock.def_timeouts", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"min": 1}, "blowout": 0, "clock": {"min": 10}}, "chance": 50, "topic": "timeouts", "cooldown": 4, "lines": ["The {def} have {timeouts_def_words} left to stop the clock.", "The {def} have {timeouts_def_words} to work with, and they'll need them."]},
+  {"id": "clock.def_none", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"min": 1}, "timeouts_def": 0, "blowout": 0, "clock": {"min": 10}}, "topic": "timeouts", "cooldown": 6, "priority": 1, "lines": ["The {def} are out of timeouts, so the {off} can let the clock run.", "The {def} have no timeouts left. Every snap now burns clock."]},
 
   {"id": "kset.game", "event": "KickSetup", "speaker": "pbp", "when": {"kicker_game_fg_att": {"min": 1}}, "chance": 50,
-   "lines": ["{kicker} is {kicker_game} today.", "{kicker} has been {kicker_game} on field goals so far."]},
+   "lines": ["{kicker} is {kicker_game} today.", "{kicker} has been {kicker_game} on field goals so far today."]},
   {"id": "kset.season", "event": "KickSetup", "speaker": "pbp", "when": {"kicker_season_fg_att": {"min": 5}, "kick_distance": {"min": 40}}, "chance": 60,
    "lines": ["{kicker} is {kicker_season_fg} on the season.", "{kicker} has made {kicker_season_fg} this year.", "A long one for {kicker}, who's {kicker_season_fg} on the year."]},
   {"id": "kset.fifty", "event": "KickSetup", "speaker": "pbp", "when": {"kick_distance": {"min": 50}, "kicker_season_fg50_att": {"min": 1}}, "priority": 1,
@@ -62,7 +62,7 @@
   {"id": "seg.stats.top", "event": "SegmentStats", "speaker": "analyst", "when": {"top_diff": {"min": 360}}, "chance": 70,
    "lines": ["{top_team} have had the ball for {top_words}. That's control.", "Time of possession tells you a lot: {top_team}, {top_words}."]},
   {"id": "seg.stats.third", "event": "SegmentStats", "speaker": "pbp", "when": {"home_third_att": {"min": 4}, "away_third_att": {"min": 4}}, "chance": 60,
-   "lines": ["On third down, the {home} are {home_third}, the {away} {away_third}.", "Third downs: the {home} {home_third}, the {away} {away_third}."]},
+   "lines": ["On third down, the {home} are {home_third}, the {away} {away_third}.", "Here's a big one: third downs. The {home} are {home_third}, the {away} {away_third}."]},
   {"id": "seg.stats.half.yards", "event": "SegmentStats", "speaker": "analyst", "when": {"quarter": 2, "home_yards": {"min": 20}, "away_yards": {"min": 20}}, "chance": 80,
    "lines": ["At the half, the {home} have {home_yards_words}, the {away} {away_yards_words}.", "First-half yards: the {home}, {home_yards_words}. The {away}, {away_yards_words}."]}
 ]}

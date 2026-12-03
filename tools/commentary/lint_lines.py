@@ -55,7 +55,7 @@ PEOPLE = ("{qb}", "{carrier}", "{catcher}", "{target}", "{tackler}", "{sacker}",
 
 # A team named the way crews say it (Rob 2026-12-02): "the Freedom", except "Touchdown Freedom", "First down Freedom",
 # "Timeout, Founders", "Freedom ball", a score call, or as an adjective ("a Freedom lineman").
-TEAM = re.compile(r"(?<![{\w])\{(team|other|off|def|home|away|flagged|leader|trailer|caller|iv_team|iv_other|inj_team|"
+TEAM = re.compile(r"(?<![{\w])\{(team|other|off|def|home|away|flagged|leader|trailer|caller|tl_team|tl_other|iv_team|iv_other|inj_team|"
                   r"inj_other|fav|dog|hot_team|cold_team|kicking|receiving|leader_before|trailer_before)\}")
 TEAM_OK_BEFORE = re.compile(r"(?:[Tt]ouchdown|[Ff]irst down|[Tt]imeout,?|\{lead_score\},|\{score_before\},|[Tt]he|[Aa]n?|that|[Vv]ersus|vs\.?) $")
 TEAM_OK_AFTER = re.compile(r"^(?: ball\b| \{lead_score\}| \{score_before\}| \d)")
