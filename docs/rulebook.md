@@ -26,7 +26,8 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence.
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence ·
+45 The notebook: in-game play-calling intelligence (#97).
 
 ---
 
@@ -3200,8 +3201,9 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
     (section 19: the two-minute drill and protecting a lead still decide), each snap's pace: above 10 the
     hurry-up (14 s, less energy back) on 0.4 x (t - 10) / 10 of snaps, below 10 burning the clock (39 s)
     on 0.4 x (10 - t) / 9. One roll a play on its own random stream, so a tempo of 10 rolls nothing.
-  - **Patience** and **trick plays** are accepted and read nothing yet (in-game plan changes with #97;
-    gadgets with #47). **Coaching style** is management's (practice, fit, team talks).
+  - **Patience** (1 goes now, 20 waits) is read by the notebook (#97, section 45): how fast the caller drops what's
+    failing - a run game that keeps getting stopped, a concept or a coverage that isn't working. **Trick plays** are
+    accepted and read nothing yet (gadgets with #47). **Coaching style** is management's (practice, fit, team talks).
   - Measured: (T; `tune --coachsoak 400`, `docs/tuning-coachtendencies.txt`: 400 games with each team's run <-> pass, tempo, aggression and defensive lean rolled about 1 in 6 at each end, against the same seeds all at 10) - neutral run share 50% / 44% / 38% for run-first (1-5) / middle / pass-first (16-20) callers; hurry-up share of snaps 15% / 19% / 35% and burning the clock 25% / 7% / 4% by tempo; 4th-down go rate 16% / 21% / 23% by aggression; the box 5.58 / 5.53 / 5.49 by the defensive lean. League neutral run share and 4th-down go rate unchanged (43.7% -> 43.6%, 20.0% -> 20.2%), but snaps +2.6 and points +1.0 a team a game: the hurry-up end saves 24 s a snap, the burn end costs 1 s (39 against 38), so a spread league plays faster than an all-10 one. Rob accepted that (2026-11-26): real hurry-up teams run more snaps and score more. All at 10: 200 AI games identical to before.
 - **Shared duties** (management): up to three coaches on a duty; the sim gets their average.
 - **Measured** (T; 400 games, the home team's whole staff - play calling, game management, plans,
@@ -3210,7 +3212,7 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
   staff costs less than a great one gains: a situation-blind call costs little in the sim. Defaults
   unchanged: 21.3 points, 2.72 sacks. Tuner: `--staff N`.
 - **Not built:** (special teams coordinator effects: built, section 24, backlog #48); recommend_play's playbook weighting (the sim's call
-  sheet stands in); a defence reading an offence's tendencies (predictability, self-scouting); challenges;
+  sheet stands in); (a defence reading an offence's tendencies, predictability and self-scouting: built, section 45); challenges;
   onside-kick calls; loafing and freelancing.
 
 
@@ -4287,3 +4289,103 @@ each player lines up). The format, field by field, is in `data/plays/README.md`.
   tags and their behaviour (#129 option routes, #130 motion and two-play calls, #131 play-action looks and drops, #134 cut
   blocks, #135 false keys, #136 protection calls), then the stock playbooks of about 100 plays per offensive scheme, read
   by both the sim and management, with the checker reporting each playbook's rates against its scheme's targets.
+
+## 45. The notebook: in-game play-calling intelligence (#97)
+
+`docs/design/proposals/97-play-calling-intelligence.md` (approved 2026-11-29); `sim/src/notebook.cpp`, `NotebookRules`
+(`Rules::notebook`) and `Notebook` in game.h, the hooks in game.cpp's play callers (section 12 and 13's call sheets,
+section 28's play-callers). Each team's play-callers keep a notebook during the game - what the other side does and
+what's working for them - and act on it. No new ratings: play calling, game preparation, the analytics report, patience
+and the Innovator trait decide it. Every number is a placeholder until tuned. *S*: the proposal. With the notebook off
+(`NotebookRules::on`, `tune --no-notebook`) every game plays exactly as before it (400 games identical, checked).
+
+- **What goes in it** (from the play records, as the film shows them; every scrimmage snap - passes, runs, scrambles,
+  sacks - not 2-point tries, kneels or pre-snap flags). Situations: 1st down; 2nd and 1-6; 2nd and 7+; 3rd / 4th and 1-3;
+  3rd / 4th and 4+.
+  - The other offence: snaps and passes by situation and by personnel (the formation tell), beside the passes the
+    league would throw there (the call table for that down, distance, field, score and clock, x the personnel's run
+    scale: section 13's numbers before any caller's own lean); its goes on 4th down.
+  - The other defence: snaps, man calls and 5+ rushers by situation, and its man calls over the game.
+  - Its own success (plays that stand): each pass concept, each run scheme, each coverage (stops), and the run and
+    pass games as a whole. Success: 40% of the distance on 1st down, 60% on 2nd, all of it on 3rd and 4th; a touchdown
+    always, a turnover never.
+  - A human's own calls go in too: a defence reads a player who always runs.
+- **How sure a read is:** n / (n + need) from n snaps, need = 10 x (1.5 - play calling / 100) - 10 snaps at an
+  average caller, 5 at 100, 15 at 0. In the second half the need x (1 - 0.5 x game plan / 100) (the halftime film
+  session: half at a plan of 100). A lean is (the share seen - the league's) x that / 0.30, -1..1. (T: at 0.15 an
+  average team's streaks read as tendencies - noise of 0.5 a lean.)
+- **Going at what he sees:**
+  - *Offence - the play worth the most against the coverage he expects* (Rob 2026-12-03; `Rules::good_call_value`):
+    his good call (section 28), and his calls on the read (halftime below), take from the concepts that fit the down
+    the one worth the most expected points against the coverage mix he expects; a tie goes to the first in the pool.
+    - *What each concept is worth:* the concept value table (`sim/src/concept_value.inc`, written by
+      `tune --conceptvalue 10000`, `docs/tuning-conceptvalue.txt`). It holds expected points added a dropback by
+      concept x the coverage it met x the distance (1-3, 4-6, 7+), from 10,000 AI games with league-like coordinator
+      dials (sacks and scrambles count; 2-point tries and plays a flag wiped out don't). A thin cell is shrunk toward
+      the concept's own value at that distance with 150 dropbacks, and that toward the distance's. For example, at 7+
+      four verticals is worth +0.53 against Cover 3 and -0.64 against Cover 4, and smash +0.42 against Cover 2 and
+      -0.32 against Cover 1. Re-measure it when plays or coverages change.
+    - *The coverage mix he expects:*
+      - The scouting: the league's mix in the situation (the notebook's five, measured with the table), with the
+        coordinator's man calls (Cover 1, 2-Man, Cover 0) x (0.5 + man dial / 100) and his pressure (Cover 0, fire
+        zone) x (0.3 + 1.4 x aggression / 100), as his calls weigh them.
+      - With the notebook on, today's film: each coverage x ((times seen + 1) / (times the scouting expected + 1)) ^
+        sure, sure = the read's confidence over the game's snaps.
+    - Off: section 28's man / zone beaters (slant-flat, mesh, Y-option against a man lean; smash, dagger, curl-flat,
+      stick-nod against a zone lean). The lean is blended from the preset dial (+1 at man 55+, -1 at 45 and below)
+      x (1 - sure) and today's read x sure, whichever of the situation's read or the whole game's says more; a lean
+      of 0.5 or more either way calls the beaters.
+  - *Defence:* with the good call's chance (0.30 x (play calling - 50) / 50, its own roll) it acts on its run / pass
+    read of this offence - the situation's or the personnel's, whichever says more - and moves the run threat k
+    (section 28's box safety) by 1.5 x the lean.
+  - *The QB's hot side:* an offence that has seen this defence blitz in this situation more than the league (5+
+    rushers: 15% / 15% / 16% / 20% / 27% by situation) goes in alert: his chance to know the hot side (section 10) +
+    sure x (that share - the league's), at most +0.20.
+  - *4th and short:* a defence that has seen this offence go on 4th today plays the goal-line front on 90% of 4th and
+    1-2 snaps (70% on 3rd / 4th and 1 otherwise).
+- **Going back to what works, dropping what doesn't** (every caller): each pass concept, run scheme and coverage weighs
+  in the draw x(1 + g x rel x (0.5 + play calling / 100)), rel = (its success rate today with 4 x f snaps of the league
+  rate first - the league's) / the league's (runs 43.8%, passes 44.7%, a defence's stops 55.7%), g = 1 when it's
+  working and 1 / f when it's failing; between x0.3 and x2.0. Run <-> pass in neutral situations: the pass rate + 0.8 x
+  (the passing game's edge over the league - the run game's) x (0.5 + play calling / 100), a move toward the pass (a
+  failing run game) x 1 / f; at most 15 points.
+- **Patience** (#95) is f: 0.4 at 1 (goes now), 1 at 10, 2 at 20 (waits), straight lines between. A patient caller
+  needs more snaps to believe it's failing and drops it more slowly; an impatient one abandons a stopped run game after
+  a few stops.
+- **Halftime** (the biggest update): from the 3rd quarter both sides also act on their reads on 0.25 x (0.5 + 0.5 x
+  plan edge) of calls (plan edge = (game plan - 50) / 50: 0 at a plan of 0, 12.5% at 50, 25% at 100), + 0.05 x the
+  analytics director's report / 100 (`CoachingContext::analytics`, -1 none), and the reads get surer (the need above).
+- **Breaking his own tendencies:** on early downs, when his own run / pass share in this situation is 12 points or more
+  off the league's and plainly so (4+ snaps, 1.5 standard errors or more: not a streak), he calls the other thing (a
+  pass at 80% at least, or a run at 80%) with chance 0.25 x (play calling - 50) / 50, + 0.10 with the Innovator trait
+  (`CoachTendencies::innovator`). A defence the same with its 5+ rushers (the pressure calls x0.3) and its man calls
+  (x0.5, or x2 if it has played too little man). Across games 04 P7's scouting stays as it is (management).
+- **What the sim gives the front end:** `Game::notebook(team)` (everything above) and the reads as the callers hold them
+  (`read_run_lean`, `read_man_lean`, `read_coverage`: the coverage mix expected), for the staff's tidbits, the halftime notes and the after-game adjustments
+  (management and UI: not built yet). TeamStats counts the calls on a read, the breaks and the snaps with the QB alert.
+- **Measured** (T, 2026-12-02; `tune --notebook 2000`, `docs/tuning-notebook.txt`: 2000 games a setting, both teams'
+  coordinators with league-like dials - man lean and aggression 20-80, run <-> pass rolled - the notebook on and off on
+  the same seeds; margins against the all-50 games on the same seeds, +/- one standard error):
+  - *Patience* (works): after a failed first-half run game (6+ runs, 10+ points under the league's success), the
+    neutral run share in the 3rd quarter is 32.9% / 38.2% / 41.4% at patience 1 / 10 / 20 (Q2 33.6 / 37.0 / 42.1); over
+    all games 40.8 / 44.0 / 45.1%.
+  - *A better caller* (target +1.5 to +3 points a game, #20; T 2026-12-03):
+    - With good calls by concept value: home callers at 90 +1.00 (+/- 0.43) with the notebook, +0.80 (+/- 0.42)
+      without; at 10 -0.74 and -0.51.
+    - With the old man / zone beaters (`--no-value`): -1.00 and -0.52.
+    - So value calls make play calling worth about 2 points a game between 90 and 10, but a 90 caller is still under
+      the +1.5 target.
+    - A good call's chance (`Rules::good_call`, `--goodcall`) is no clean lever: at 0.45 a 90 caller gains +0.72, at
+      0.60 +1.35 (each +/- 0.43). It stays 0.30.
+    - Calls on a read: 20.7 a game at 90.
+  - *Halftime* (home plans 90, away 10): the second half's margin less the first's -0.13 with the notebook, -0.61
+    without. The halftime update is worth +0.49 to the better preparer; with the old beaters it was -0.27, no gain.
+  - *Predictability* (home run <-> pass at 1 / 20): yards a play first half to second +0.08 / -0.00 with the notebook,
+    +0.07 / -0.13 without: not punished more (an 8-point lean is too small to read in a game; a team that always runs
+    is read - the box against it 5.67 men on early downs against 5.61 without, tested).
+  - League (`tune --game 400`, average staffs, value calls): points 22.9 (23.0 without the notebook), plays 62.6
+    (62.1), rush attempts 23.6 (24.1), pass attempts 36.9 (35.9), 7.07 yards an attempt, 3rd downs 40.6%. 4.5 calls a
+    team a game on a read (all in the second half), no breaks, 20.6 snaps with the QB alert. `tune --coachsoak 400`: all 10 checks pass.
+- **Not built:** the tidbits, halftime notes, the after-game adjustments section and the data hub's tendencies (#97
+  point 7, management / UI); management sending patience, the Innovator trait and the analytics report (the bridge
+  sends play calling and plans today); reading the defence's front or coverage shell beyond man / zone and the blitz.

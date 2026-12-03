@@ -271,6 +271,7 @@ TEST_CASE("#34 the back: a high-stamina bell cow carries more, a pass-down back 
             gs.seed = 8300 + std::uint64_t(g) * 17;
             gs.teams[0].receivers[4].stamina = stamina;
             gs.teams[0].third_down_back = third;
+            gs.rules.notebook.on = false; // (#97: this checks rotation, not play calling; over 40 games 0.83 off, 0.81 on)
             Game game(gs);
             game.play_all();
             share += game.load(0, kPersonReceiver + 4).snaps / double(game.unit_snaps(0, true)) / 12;

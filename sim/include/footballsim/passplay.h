@@ -814,6 +814,7 @@ struct PassSetup {
     // and the defence's disguise quality (0..1, 0.5 average) from its plan.
     Scalar plan_presnap = 0;
     Scalar disguise_quality = Scalar(0.5);
+    Scalar hot_alert = 0; // #97: + the QB's chance to know the hot side (the offence's read of this defence's blitzes)
     bool press_bail = false;
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine

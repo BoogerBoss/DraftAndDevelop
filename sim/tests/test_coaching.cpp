@@ -361,8 +361,8 @@ TEST_CASE("coach tendencies at 10 play exactly as a coach without them")
         t.oc.tend.pass_first = 10;
         t.oc.tend.tempo = 10;
         t.dc.tend.pass_first = 10;
-        // Patience, trick plays and style are accepted and read nothing (yet).
-        t.oc.tend.patience = t.hc.tend.patience = 20;
+        // Trick plays and style are accepted and read nothing (yet). (Patience is read since #97 by the notebook;
+        // test_notebook.cpp checks it reads nothing with the notebook off.)
         t.oc.tend.trick_plays = t.hc.tend.trick_plays = 1;
         t.hc.tend.style = 20;
     }

@@ -10,10 +10,29 @@
 #include <cstdio>
 
 #include "footballsim/hash.h"
+#include "footballsim/playbook.h"
 
 namespace fsim {
 
 namespace {
+// The pass plays the call sheets name (#138: by their ids in the play library, data/plays/library.json), resolved once.
+struct PassIds {
+    int verticals, slant_flat, smash, dagger, curl_flat, mesh, y_option, stick_nod, pa_cross, boot, bubble, rb_screen, outs;
+};
+const PassIds& pass_ids()
+{
+    static const PassIds ids = [] {
+        auto at = [](const char* id) {
+            const int i = play_library().pass_index(id);
+            if (i < 0) throw PlayDataError(std::string("the call sheet's pass play '") + id + "' is not in the play library");
+            return i;
+        };
+        return PassIds{at("four_verticals"), at("slant_flat"), at("smash"),    at("dagger"), at("curl_flat"),
+                       at("mesh"),           at("y_option"),   at("stick_nod"), at("pa_cross"), at("boot"),
+                       at("bubble"),         at("rb_screen"),  at("outs")};
+    }();
+    return ids;
+}
 const int kPersonnel[6] = {10, 11, 12, 21, 13, 22};
 int pick_personnel(const std::array<Scalar, 6>& mix, Scalar u)
 {
@@ -153,7 +172,7 @@ Game::Game(const GameSetup& setup)
     : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
       lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL),
       pace_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x9ace5ULL), injury_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a93ULL),
-      mom_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x90e1ULL)
+      mom_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x90e1ULL), read_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x97ea0ULL)
 {
     roll_form();
     for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
@@ -1034,6 +1053,14 @@ bool Game::good_call(int t, bool offense)
     return true;
 }
 
+// The play-caller's play calling today (#97's reads): his rating through coach_today (scheme, workload, off game,
+// clutch); no resilience dip, no roll.
+int Game::caller_today(int team, bool offense) const
+{
+    const int seat = caller_seat(team, offense);
+    return coach_today(team, seat, caller_rating(setup_.teams[std::size_t(team)], seat, offense));
+}
+
 // The situational plan's downs (section 28): 3rd or 4th down, 3rd / 4th and 2 or less, the red zone.
 bool Game::situational() const
 {
@@ -1559,7 +1586,8 @@ void Game::try_after_touchdown()
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
     if (u01() < Scalar(0.27)) s.run = pick_run(u01());
     else {
-        static const int short_game[] = {1, 4, 5, 2}; // slant-flat, curl-flat, mesh, smash
+        const PassIds& P = pass_ids();
+        const int short_game[] = {P.slant_flat, P.curl_flat, P.mesh, P.smash};
         s.play = short_game[rng_.next_below(4)];
     }
     s.personnel = pick_personnel(r.personnel_short, u01());
@@ -1839,6 +1867,37 @@ void Game::punt()
     }
 }
 
+// The league's call table (08-calling-situations.md 12.1-12.2): the pass rate by down, distance, field zone, score
+// and clock, before the play-caller's own lean; neutral: no score-and-clock override (1st and 2nd down).
+Scalar call_table_pass(int quarter, Scalar clock, int down, int dist, int yardline, int lead, bool& neutral_out)
+{
+    const int dn = down, yl = yardline;
+    const bool early = dn <= 2;
+    const bool late = quarter >= 4 && clock < 300;
+    Scalar p_pass = 0.50;
+    if (dn == 1) p_pass = dist >= 15 ? Scalar(0.62) : (yl <= 10 ? Scalar(0.42) : Scalar(0.50));
+    else if (dn == 2) p_pass = dist <= 3 ? Scalar(0.40) : (dist <= 6 ? Scalar(0.52) : (dist <= 10 ? Scalar(0.61) : Scalar(0.68)));
+    else if (dn == 3) p_pass = dist <= 1 ? Scalar(0.35) : (dist == 2 ? Scalar(0.55) : (dist <= 6 ? Scalar(0.87) : (dist <= 10 ? Scalar(0.93) : Scalar(0.88))));
+    else p_pass = dist <= 1 ? Scalar(0.40) : (dist <= 3 ? Scalar(0.70) : Scalar(0.92));
+    if (early && yl >= 80) p_pass = yl >= 95 ? Scalar(0.45) : (yl >= 90 ? Scalar(0.50) : Scalar(0.53));
+    const bool second_half = quarter >= 3;
+    const bool q4 = quarter >= 4;
+    bool neutral = early;
+    if (early) {
+        const Scalar table = p_pass;
+        if (q4 && lead <= -9) p_pass = Scalar(0.85);
+        else if (late && lead < 0) p_pass = Scalar(0.80);
+        if (clock < 120 && lead <= 0 && (quarter == 2 || q4)) p_pass = quarter == 2 ? Scalar(0.75) : Scalar(0.90);
+        if (late && lead >= 1 && lead <= 8) p_pass = Scalar(0.30);            // four-minute offense
+        else if (q4 && lead >= 9) p_pass = Scalar(0.35);
+        neutral = p_pass == table;
+    }
+    if (second_half && lead >= 17) p_pass -= Scalar(0.10), neutral = false;
+    if (second_half && lead <= -17) p_pass += Scalar(0.12), neutral = false;
+    neutral_out = neutral;
+    return p_pass;
+}
+
 // ---------------------------------------------------------------------------------------------
 // The play callers.
 PassSetup Game::setup_for_next()
@@ -1883,38 +1942,29 @@ PassSetup Game::setup_for_next()
     const int o = state_.offense, d = 1 - o;
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
     const int dist = state_.distance;
-    const bool late = state_.quarter >= 4 && state_.clock < 300;
+    // #97 the notebook (rulebook 28): what both sides' callers have seen so far, this situation's bucket.
+    const NotebookRules& nb = r.notebook;
+    if (nb.on) notebook_update();
+    const int bucket = notebook_bucket(state_.down, dist);
 
     // Run or pass: the league call table by down, distance, field zone, score and clock
     // (08-calling-situations.md 12.1-12.2); in neutral situations shifted by the play-caller's run <-> pass
     // tendency (#95).
-    const int dn = state_.down, yl = state_.yardline;
-    const bool early = dn <= 2;
-    Scalar p_pass = 0.50;
-    if (dn == 1) p_pass = dist >= 15 ? Scalar(0.62) : (yl <= 10 ? Scalar(0.42) : Scalar(0.50));
-    else if (dn == 2) p_pass = dist <= 3 ? Scalar(0.40) : (dist <= 6 ? Scalar(0.52) : (dist <= 10 ? Scalar(0.61) : Scalar(0.68)));
-    else if (dn == 3) p_pass = dist <= 1 ? Scalar(0.35) : (dist == 2 ? Scalar(0.55) : (dist <= 6 ? Scalar(0.87) : (dist <= 10 ? Scalar(0.93) : Scalar(0.88))));
-    else p_pass = dist <= 1 ? Scalar(0.40) : (dist <= 3 ? Scalar(0.70) : Scalar(0.92));
-    if (early && yl >= 80) p_pass = yl >= 95 ? Scalar(0.45) : (yl >= 90 ? Scalar(0.50) : Scalar(0.53));
-    const bool second_half = state_.quarter >= 3;
-    const bool q4 = state_.quarter >= 4;
-    bool neutral = early;
-    if (early) {
-        const Scalar table = p_pass;
-        if (q4 && lead <= -9) p_pass = Scalar(0.85);
-        else if (late && lead < 0) p_pass = Scalar(0.80);
-        if (state_.clock < 120 && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
-        if (late && lead >= 1 && lead <= 8) p_pass = Scalar(0.30);            // four-minute offense
-        else if (q4 && lead >= 9) p_pass = Scalar(0.35);
-        neutral = p_pass == table;
-    }
-    if (second_half && lead >= 17) p_pass -= Scalar(0.10), neutral = false;
-    if (second_half && lead <= -17) p_pass += Scalar(0.12), neutral = false;
+    bool neutral = false;
+    Scalar p_pass = call_table_pass(state_.quarter, state_.clock, state_.down, dist, state_.yardline, lead, neutral);
     // The play-caller's run <-> pass tendency (#95, rulebook 28): neutral situations only (1st and 2nd down,
     // no score-and-clock override), 0.08 x (t - 10) / 10 above 10 and / 9 below (1: 8 points more runs).
     if (neutral) {
         const int pf = std::clamp(caller_tend(o, true).pass_first, 1, 20);
         if (pf != 10) p_pass += Scalar(0.08) * Scalar(pf - 10) / Scalar(pf > 10 ? 10 : 9);
+    }
+    // #97: what's working today moves run <-> pass in neutral situations (patience: how fast he drops the run), and a
+    // caller who's been readable on this down breaks his tendency - the other thing this snap.
+    if (nb.on && neutral) {
+        p_pass += runpass_shift(o);
+        const int br = break_run_pass(o, bucket);
+        if (br > 0) p_pass = max(p_pass, Scalar(0.8));
+        else if (br < 0) p_pass = min(p_pass, Scalar(0.2));
     }
     // A poor call (play-calling, section 26): run or pass at even odds, the concept from the whole
     // menu - whatever the down and distance.
@@ -1951,7 +2001,27 @@ PassSetup Game::setup_for_next()
     s.backers = def.backers;
     p_run = clamp(p_run * r.personnel_run[std::size_t(personnel_slot(s.personnel))], Scalar(0.03), Scalar(0.95));
     if (u01() < p_run) {
-        s.run = pick_run(u01());
+        if (nb.on && !poor_offense) {
+            // #97: the run book's weights x each scheme's success today (what works, what fails at his patience).
+            const auto& book = run_book();
+            const Notebook& mine = notebook_[std::size_t(o)];
+            std::vector<Scalar> wr(book.size());
+            Scalar tot = 0;
+            for (std::size_t i = 0; i < book.size(); ++i) {
+                const int k = int(book[i].scheme);
+                wr[i] = book[i].weight * works_weight(o, true, notebook_at(mine.run_att, k), notebook_at(mine.run_ok, k), nb.league_run_success);
+                tot += wr[i];
+            }
+            Scalar u = u01() * tot;
+            s.run = int(book.size()) - 1;
+            for (std::size_t i = 0; i < book.size(); ++i)
+                if ((u -= wr[i]) < 0) {
+                    s.run = int(i);
+                    break;
+                }
+        } else {
+            s.run = pick_run(u01());
+        }
         // Options on inside zone (Rob 2026-11-19; T): from 10 and 11 personnel, an RPO (the bubble
         // tag) on 30% of them, a zone read on 25% of the rest.
         if (run_book()[std::size_t(s.run)].scheme == RunScheme::InsideZone && (s.personnel == 10 || s.personnel == 11)) {
@@ -1961,51 +2031,85 @@ PassSetup Game::setup_for_next()
     } else {
         // Concepts that fit the distance: quick game when it's short, shots and intermediate
         // routes when it's long. With a tight end the tight-end concepts join in: Y-option on
-        // short and medium downs, stick-nod as a shot, PA cross on early downs (6, 7, 8).
+        // short and medium downs, stick-nod as a shot, PA cross on early downs.
         const bool te = s.personnel != 10;
+        const PassIds& P = pass_ids();
         std::vector<int> pool;
         // (#34 step 2b: four verticals only on long distances, curl-flat joins them there. T: verticals
         // in every pool were 18% of throws and their outside go routes 2% each.)
         // The concepts whose first reads are the outside receivers - slant-flat, smash, outs - twice
         // (T: the outside receivers drew 22% of targets, NFL ~36%).
-        if (dist <= 3) pool = {1, 1, 4, 5, 2, 2};
-        else if (dist >= 7) pool = {0, 2, 2, 3, 5, 4, 12, 12};
-        else pool = {1, 1, 2, 2, 3, 4, 5, 12, 12};
-        if (te && dist <= 6) pool.push_back(6);
-        if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
-        if (te && state_.down <= 2 && dist >= 3) pool.push_back(9); // the bootleg (Rob 2026-11-19)
+        if (dist <= 3) pool = {P.slant_flat, P.slant_flat, P.curl_flat, P.mesh, P.smash, P.smash};
+        else if (dist >= 7) pool = {P.verticals, P.smash, P.smash, P.dagger, P.mesh, P.curl_flat, P.outs, P.outs};
+        else pool = {P.slant_flat, P.slant_flat, P.smash, P.smash, P.dagger, P.curl_flat, P.mesh, P.outs, P.outs};
+        if (te && dist <= 6) pool.push_back(P.y_option);
+        if (te && state_.down <= 2 && dist >= 4) pool.push_back(P.pa_cross); // play-action: early downs (NFL ~25% of early-down dropbacks)
+        if (te && state_.down <= 2 && dist >= 3) pool.push_back(P.boot); // the bootleg (Rob 2026-11-19)
         // Screens (Rob 2026-11-19; NFL: about a tenth of passes): the bubble on half the early-down
         // calls from three or more to go, the back's slip screen on half the 2nd-and-longs (T: in
         // every eligible pool, and on 3rd and long too, they cost 1.9 points a game and 3rd-and-7-10
         // fell to 30.5%).
-        if (state_.down <= 2 && dist >= 3 && u01() < kBubbleCall) pool.push_back(10);
-        if (state_.down <= 2 && dist >= 7 && u01() < kSlipCall) pool.push_back(11);
-        if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
+        if (state_.down <= 2 && dist >= 3 && u01() < kBubbleCall) pool.push_back(P.bubble);
+        if (state_.down <= 2 && dist >= 7 && u01() < kSlipCall) pool.push_back(P.rb_screen);
+        if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(P.stick_nod); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         if (heavy_personnel(s.personnel)) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat
             // and mesh need him, and from 12 / 21 he's a blocker (T: 2.2-3.9 yards a dropback). Verticals
             // with the tight ends up the seams, dagger, slant-flat, Y-option, and play-action twice
             // over on early downs and in short yardage (NFL: play-action is heaviest from 12 and 21).
-            pool = {0, 1, 3, 12};
-            if (dist <= 6) pool.push_back(6);
-            if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {8, 8, 9});
-            if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);
+            pool = {P.verticals, P.slant_flat, P.dagger, P.outs};
+            if (dist <= 6) pool.push_back(P.y_option);
+            if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {P.pa_cross, P.pa_cross, P.boot});
+            if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(P.stick_nod);
         }
-        if (poor_offense) pool = {0, 1, 2, 3, 4, 5};
+        if (poor_offense) pool = {P.verticals, P.slant_flat, P.smash, P.dagger, P.curl_flat, P.mesh};
         // A good call (section 28): at the defence's lean - its coordinator's man dial 55+ (man
         // beaters: slant-flat, mesh, Y-option) or 45- (zone beaters: smash, dagger, curl-flat,
         // stick-nod) - from the concepts that fit the down. A neutral defence: no change.
-        if (!poor_offense && good_call(o, true)) {
-            const int lean = def.dc.man_lean >= 55 ? 1 : def.dc.man_lean <= 45 ? -1 : 0;
+        // #97: the lean blended with today's read (its confidence) and, in the second half, also on the halftime
+        // update's calls.
+        // #97 tuning (Rob 2026-12-03; section 45): Rules::good_call_value - the concept worth the most against the
+        // coverage mix he expects (scouting, and today's film with the notebook on).
+        const bool going_at = !poor_offense && (good_call(o, true) || (nb.on && acts_on_read(o, true, false)));
+        if (going_at && r.good_call_value) {
+            const int best = best_concept(pool, dist, expected_coverage(o, bucket, true));
+            if (nb.on && best != best_concept(pool, dist, expected_coverage(o, bucket, false))) ++stats_[std::size_t(o)].read_calls;
+            if (best >= 0) pool = {best};
+        } else if (going_at) {
+            int lean = def.dc.man_lean >= 55 ? 1 : def.dc.man_lean <= 45 ? -1 : 0;
+            if (nb.on) {
+                const Scalar v = offense_lean(o, bucket, lean);
+                const int read_lean = v >= Scalar(0.5) ? 1 : v <= Scalar(-0.5) ? -1 : 0;
+                if (read_lean != lean) ++stats_[std::size_t(o)].read_calls;
+                lean = read_lean;
+            }
             std::vector<int> fit;
             for (int c : pool) {
-                const bool man_beater = c == 1 || c == 5 || c == 6;
-                const bool zone_beater = c == 2 || c == 3 || c == 4 || c == 7;
+                const bool man_beater = c == P.slant_flat || c == P.mesh || c == P.y_option;
+                const bool zone_beater = c == P.smash || c == P.dagger || c == P.curl_flat || c == P.stick_nod;
                 if ((lean > 0 && man_beater) || (lean < 0 && zone_beater)) fit.push_back(c);
             }
             if (!fit.empty()) pool = fit;
         }
-        s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
+        if (nb.on && !poor_offense) {
+            // #97: each concept's weight x its success today.
+            const Notebook& mine = notebook_[std::size_t(o)];
+            std::vector<Scalar> wp(pool.size());
+            Scalar tot = 0;
+            for (std::size_t i = 0; i < pool.size(); ++i) {
+                wp[i] = works_weight(o, true, notebook_at(mine.pass_att, pool[i]), notebook_at(mine.pass_ok, pool[i]), nb.league_pass_success);
+                tot += wp[i];
+            }
+            Scalar u = rng_.next_unit() * tot;
+            s.play = pool.back();
+            for (std::size_t i = 0; i < pool.size(); ++i)
+                if ((u -= wp[i]) < 0) {
+                    s.play = pool[i];
+                    break;
+                }
+        } else {
+            s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
+        }
         s.motion = (s.personnel == 10 || s.personnel == 11) && u01() < r.motion_rate; // pre-snap motion (Rob 2026-11-19)
     }
     // The flexed tight end (section 30): from 11 personnel, more on passing downs.
@@ -2085,6 +2189,13 @@ PassSetup Game::setup_for_next()
         // (20) 0.6 lower.
         const int dpf = std::clamp(caller_tend(d, false).pass_first, 1, 20);
         if (dpf != 10) k -= Scalar(0.6) * Scalar(dpf - 10) / Scalar(dpf > 10 ? 10 : 9);
+        // #97: a defence acting on today's read of this offence's run / pass (situation or formation) moves the
+        // threat by box_read x its lean.
+        if (nb.on && acts_on_read(d, false, true)) {
+            const Scalar t = run_read(d, bucket, s.personnel);
+            k += nb.box_read * t;
+            if (t != 0) ++stats_[std::size_t(d)].read_calls;
+        }
         run_k = k;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, max(Scalar(0.2), 1 + Scalar(0.8) * k));
         for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Cover6}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
@@ -2121,6 +2232,19 @@ PassSetup Game::setup_for_next()
     const Scalar man = Scalar(0.5) + clamp(Scalar(dc.man_lean) / 100, 0, 1);                          // 1.0 at 50
     for (Coverage c : {Coverage::Cover0, Coverage::FireZone}) scale(c, aggressive);
     for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0}) scale(c, man);
+    // #97: each coverage x its stops today (what works, what fails at his patience); a defence that's been readable
+    // here breaks its tendency (pressure x0.3; man x0.5 or x2).
+    bool pressure_break = false;
+    if (nb.on) {
+        const Notebook& mine = notebook_[std::size_t(d)];
+        const Scalar league_stop = 1 - (Scalar(0.45) * nb.league_run_success + Scalar(0.55) * nb.league_pass_success);
+        for (int c = 0; c < kCoverageCount; ++c)
+            w[std::size_t(c)] *= works_weight(d, false, mine.cov_snaps[std::size_t(c)], mine.cov_stops[std::size_t(c)], league_stop);
+        int man_break = 0;
+        pressure_break = break_pressure(d, bucket, man_break);
+        if (pressure_break) for (Coverage c : {Coverage::Cover0, Coverage::FireZone}) scale(c, Scalar(0.3));
+        if (man_break != 0) for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0}) scale(c, man_break > 0 ? Scalar(2) : Scalar(0.5));
+    }
     // A poor call (section 26): the league's base mix, whatever the situation. A good call (section
     // 28): the situation's favourites more so - every weight to the power 1.5.
     if (poor_call(d, false))
@@ -2158,7 +2282,7 @@ PassSetup Game::setup_for_next()
         s.press_bail = (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) && up < Scalar(0.10) * dk;
     }
     // Cover 1 with the robber sent: about 45% of Cover 1 calls at league average, 60% on 3rd and medium.
-    s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(third_medium ? 0.6 : 0.45) * aggressive;
+    s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(third_medium ? 0.6 : 0.45) * aggressive * (pressure_break ? Scalar(0.3) : Scalar(1));
     // Simulated pressure (13 10): a Mike creeper on Cover 3 / 3 Match calls - 26% sims x 40%
     // creepers, x1.5 on 2nd down and 3rd-and-3-to-7, scaled by the aggression dial.
     if ((s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) && !two_minute) {
@@ -2185,10 +2309,13 @@ PassSetup Game::setup_for_next()
     // 9 45%, even 35%, over and under 10% each); otherwise even 30%, over 35%, under 25%, wide 9
     // 10%. A slant on 15% of other early-down snaps (8% later), either way.
     {
-        const bool goal_line = state_.yardline >= 97 || (state_.down >= 3 && dist <= 1);
+        // #97: a defence that has seen this offence go on 4th today plays it on 4th and 2 or less at
+        // NotebookRules::fourth_goal_line.
+        const bool fourth_read = nb.on && state_.down == 4 && dist <= 2 && notebook_[std::size_t(d)].fourth_goes > 0;
+        const bool goal_line = state_.yardline >= 97 || (state_.down >= 3 && dist <= 1) || fourth_read;
         const bool passing = (state_.down >= 3 && dist >= 7) || two_minute;
         const Scalar fr = u01();
-        if (goal_line && fr < Scalar(0.7)) s.front = Front::GoalLine;
+        if (goal_line && fr < (fourth_read ? nb.fourth_goal_line : Scalar(0.7))) s.front = Front::GoalLine;
         else if (passing) s.front = fr < Scalar(0.3) ? Front::Wide : fr < Scalar(0.8) ? Front::Even : fr < Scalar(0.9) ? Front::Over : Front::Under;
         else s.front = fr < Scalar(0.3) ? Front::Even : fr < Scalar(0.65) ? Front::Over : fr < Scalar(0.9) ? Front::Under : Front::Wide;
         // The coordinator's dials (Rob 2026-11-20): the odd front (a 3-4 look) on 15% of the other
@@ -2349,7 +2476,7 @@ PassSetup Game::setup_for_next()
             const bool keep_run = dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0) || !(look.zero || look.extra >= 2);
             if (!keep_run) {
                 s.run = -1;
-                s.play = 0; // four verticals
+                s.play = pass_ids().verticals;
                 s.motion = false;
                 s.run_check = RunCheck::Pass;
             } else if (look.zero) {
@@ -2375,6 +2502,11 @@ PassSetup Game::setup_for_next()
             if (run_book()[i].scheme == RunScheme::Dive) s.run = static_cast<int>(i);
         s.sneak = true;
         s.run_check = RunCheck::None;
+    }
+    // #97: the QB's alert to the hot side from his side's read of this defence's blitzes here.
+    if (nb.on) {
+        s.hot_alert = hot_read(o, bucket);
+        if (s.hot_alert >= Scalar(0.02)) ++stats_[std::size_t(o)].hot_reads;
     }
     momentum_update();  // #90: the kicks since the last play
     momentum_timeout(); // ... and a timeout to break it

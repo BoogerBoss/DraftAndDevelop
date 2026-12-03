@@ -287,7 +287,7 @@ void PassPlay::declare_protection(bool run)
         if (!rest.empty()) {
             hot_side_ = rest[0].p.y >= 0 ? 1 : -1;
             hot_rcv_ = hot_side_ > 0 ? 1 : 2;
-            qb_knows_hot_ = unit_roll() < Scalar(0.55) + Scalar(0.4) * q;
+            qb_knows_hot_ = unit_roll() < Scalar(0.55) + Scalar(0.4) * q + setup_.hot_alert; // (#97: the read)
             report_.hot_expected = qb_knows_hot_;
         }
     }

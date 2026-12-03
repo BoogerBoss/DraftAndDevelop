@@ -2,21 +2,21 @@ Coach tendencies soak (#95, Part S): 400 games rolled vs the same seeds with eve
 Tendencies rolled: 15% at 1-5, 68% at 6-15, 17% at 16-20 (target about 1 in 6 at each end)
 
 League (per team)                   all at 10     rolled
-neutral run share                       0.437      0.436
-4th-down go rate                        0.200      0.202
-hurry-up share of snaps                 0.149      0.216
-burning-the-clock share of snaps        0.044      0.090
-snaps a game                             70.3       72.9
-points a game                           22.92      23.91
-box count                                5.54       5.53
+neutral run share                       0.429      0.436
+4th-down go rate                        0.202      0.193
+hurry-up share of snaps                 0.149      0.213
+burning-the-clock share of snaps        0.041      0.088
+snaps a game                             71.1       74.0
+points a game                           23.54      24.16
+box count                                5.53       5.53
 
 By the coach's tendency                   1-5       6-15      16-20
-OC run <-> pass: neutral run share      0.499      0.436      0.384
-OC tempo: hurry-up share                0.154      0.189      0.354
-OC tempo: burning the clock             0.246      0.071      0.040
-OC tempo: snaps a game                   71.4       72.5       75.5
-HC aggression: 4th-down go rate         0.159      0.205      0.233
-DC run <-> pass: box he shows            5.58       5.53       5.49
+OC run <-> pass: neutral run share      0.485      0.440      0.380
+OC tempo: hurry-up share                0.152      0.185      0.355
+OC tempo: burning the clock             0.244      0.069      0.038
+OC tempo: snaps a game                   72.1       73.7       76.7
+HC aggression: 4th-down go rate         0.160      0.194      0.226
+DC run <-> pass: box he shows            5.56       5.54       5.46
 
 Checks
   PASS  league 4th-down go rate within 5% of all-at-10

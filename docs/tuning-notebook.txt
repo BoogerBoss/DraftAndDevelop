@@ -1,0 +1,28 @@
+Notebook soak (#97): 2000 games a setting, the home team's staff changed, both teams' coordinators with league-like dials;
+the notebook on / off on the same seeds.
+
+League shares (notebook off; NotebookRules' priors) by situation (1st, 2nd 1-6, 2nd 7+, 3rd/4th 1-3, 3rd/4th 4+):
+  man   0.301 0.302 0.296 0.463 0.247
+  5+    0.151 0.137 0.168 0.205 0.259
+  success: runs 0.437, passes 0.447
+  average staffs, notebook on: 4.66 calls on the read, 0.00 breaks, 21.00 hot alerts a team a game (home)
+
+1. Play calling (home hc / oc / dc at N, the margin against the all-50 games on the same seeds; target: a good caller
+   +1.5 to +3 points a game, #20):
+  callers 90: +1.00 (+/- 0.43) with the notebook, +0.80 (+/- 0.42) without; the notebook's part +0.20; reads 20.7, breaks 3.2 a game
+  callers 10: -0.74 (+/- 0.42) with the notebook, -0.51 (+/- 0.42) without; the notebook's part -0.23; reads 4.5, breaks 0.0 a game
+  -> callers 90 at +1.00 a game: UNDER the target
+
+2. Halftime (home game plans 90, away 10): margin by half (second less first)
+  notebook on:  1st half +1.20, 2nd half +1.07 (shift -0.13)
+  notebook off: 1st half +1.34, 2nd half +0.73 (shift -0.61)
+  -> the halftime update's part: +0.49 points in the second half (the better preparer gains)
+
+3. A predictable offence (home run <-> pass at the ends): its yards a play by half
+  run <-> pass  1: on 5.42 -> 5.50 (+0.08), off 5.43 -> 5.51 (+0.07); margin on -0.28 off -0.80 -> NOT punished more
+  run <-> pass 20: on 5.66 -> 5.66 (-0.00), off 5.69 -> 5.56 (-0.13); margin on +0.36 off -0.57 -> NOT punished more
+
+4. Patience (home callers' patience; run share in neutral situations by quarter, all games / games whose first-half run game failed):
+  patience  1: all Q1 42.7% Q2 41.9% Q3 41.1% Q4 41.4% | failed (534 games) Q1 38.9% Q2 33.6% Q3 33.3% Q4 34.1%
+  patience 10: all Q1 42.9% Q2 43.3% Q3 44.1% Q4 44.6% | failed (545 games) Q1 39.8% Q2 37.0% Q3 37.1% Q4 39.8%
+  patience 20: all Q1 44.8% Q2 45.9% Q3 45.1% Q4 45.8% | failed (549 games) Q1 42.3% Q2 42.1% Q3 41.1% Q4 43.2%

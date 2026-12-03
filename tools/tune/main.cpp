@@ -137,6 +137,10 @@ int g_stability = 0;
 std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
+int run_notebook(int games);         // notebook.cpp (#97)
+int run_conceptvalue(int games);     // conceptvalue.cpp (#97 tuning)
+int g_conceptvalue = 0;
+int g_notebook = 0;
 int g_coachsoak = 0;
 int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
@@ -156,6 +160,9 @@ double g_fast_arm = FastMode{}.engage_arm; // --arm X: fast mode's engagement ar
 double g_fast_ahead = FastMode{}.read_ahead; // --ahead X: fast mode's read-ahead
 double g_fast_hold = FastMode{}.hold_scale;  // --hold X: fast mode's hold scale
 double g_fast_scr = FastMode{}.scramble_scale; // --scr X: fast mode's scramble scale
+double g_good_call = -1;                  // --goodcall X: Rules::good_call (a good call's chance at 100 play calling)
+bool g_no_value = false;                   // --no-value: good calls by section 28's man / zone beaters, not the concept value table
+bool g_no_notebook = false;                // --no-notebook: #97's in-game reads off (the play-callers as before)
 int g_fast = 0, g_fast_sub = 1;            // --fast N [--substeps S]: fast mode, a step of N ticks (section 29)
 int g_staff = -1;                         // --staff N: the home team's whole staff rated N (0..100), the away team's average (section 28)
 bool g_exchange = false;                  // --exchange: every eligible pass call plays the zone exchange (a rusher drops)
@@ -791,7 +798,7 @@ int run_games(int games, bool show_log)
     double e_share[kPeople] = {}, e_low[kPeople] = {}, e_end[kPeople] = {}, e_load[kPeople] = {};
     static double e_roles[kPeople][kSnapRoleCount] = {};
     int e_n = 0;
-    double m_dips = 0, m_cdips = 0, m_poor = 0, m_good = 0; // resilience and play-calling (sections 26, 28)
+    double m_dips = 0, m_cdips = 0, m_poor = 0, m_good = 0, m_reads = 0, m_breaks = 0, m_hot = 0; // resilience and play-calling (sections 26, 28)
     // #93 in-game injuries: count, contact, by unit (QB, receivers and backs, line, rushers, defensive backs, linebackers),
     // by class, by area, returned, aggravated, the backup QB's games.
     double inj_n = 0, inj_contact = 0, inj_ret = 0, inj_agg = 0, inj_qb2 = 0;
@@ -808,6 +815,9 @@ int run_games(int games, bool show_log)
         s.teams[1].name = "Away";
         s.seed = 31000ULL + std::uint64_t(g) * 977ULL;
         s.rules.protection_menu = !g_no_menu;
+        s.rules.notebook.on = !g_no_notebook;
+        s.rules.good_call_value = !g_no_value;
+        if (g_good_call >= 0) s.rules.good_call = Scalar(g_good_call);
         if (g_fast > 0) {
             s.fast.on = true;
             s.fast.step_ticks = g_fast;
@@ -886,6 +896,9 @@ int run_games(int games, bool show_log)
             if (game.load(t, kPersonQB2).snaps > 0) ++inj_qb2;
             m_poor += st.poor_calls;
             m_good += st.good_calls;
+            m_reads += st.read_calls;
+            m_breaks += st.breaks;
+            m_hot += st.hot_reads;
             for (int k = 0; k < kDefPackageCount; ++k) {
                 g_pk[k] += st.def_packages[std::size_t(k)];
                 g_pk_long[k] += st.def_packages_long[std::size_t(k)];
@@ -1022,6 +1035,9 @@ int run_games(int games, bool show_log)
     std::printf("\nResilience: %.2f player dips a team a game, %.2f play-caller dips, %.2f situation-blind calls\n", m_dips / std::max(1, e_n),
                 m_cdips / std::max(1, e_n), m_poor / std::max(1, e_n));
     std::printf("Coaching: %.2f good calls a team a game\n", m_good / std::max(1, e_n));
+    if (!g_no_notebook)
+        std::printf("Notebook (#97): %.2f calls on today's read, %.2f tendency breaks, %.2f snaps with the QB alert to the hot side, a team a game\n",
+                    m_reads / std::max(1, e_n), m_breaks / std::max(1, e_n), m_hot / std::max(1, e_n));
     {
         const double tg = std::max(1, e_n), ni = std::max(1.0, inj_n);
         std::printf("In-game injuries (#93): %.2f a team-game (target 2.5: management's 2.6 less illness), contact %.0f%%, back in hurt %.0f%%, "
@@ -1173,6 +1189,9 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--exchange")) g_exchange = true;
         if (!std::strcmp(argv[i], "--staff") && i + 1 < argc) g_staff = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--fast") && i + 1 < argc) g_fast = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--no-notebook")) g_no_notebook = true;
+        if (!std::strcmp(argv[i], "--no-value")) g_no_value = true;
+        if (!std::strcmp(argv[i], "--goodcall") && i + 1 < argc) g_good_call = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--fastcheck") && i + 1 < argc) g_fastcheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--impact") && i + 1 < argc) g_impact = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--headline")) g_headline = true;
@@ -1205,6 +1224,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--coachsoak") && i + 1 < argc) g_coachsoak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--notebook") && i + 1 < argc) g_notebook = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--conceptvalue") && i + 1 < argc) g_conceptvalue = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
@@ -1249,6 +1270,8 @@ int main(int argc, char** argv)
     if (g_stability > 0) return run_stability(g_stability);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
+    if (g_notebook > 0) return run_notebook(g_notebook);
+    if (g_conceptvalue > 0) return run_conceptvalue(g_conceptvalue);
     if (g_pacheck > 0) return run_pacheck(g_pacheck);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");

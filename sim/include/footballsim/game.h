@@ -96,6 +96,48 @@ struct MomentumRules {
     Scalar big_hit_jolt = Scalar(6.5); // a tackle that jolts the carrier this hard (m/s) is a big hit
 };
 
+// In-game play-calling intelligence (#97, docs/design/proposals/97-play-calling-intelligence.md; rulebook section 28,
+// *The notebook*). Each team's play-callers keep a notebook during the game (Game::notebook): what the other side
+// does by situation and what's working for them, and act on it. Every number is a placeholder until tuned.
+// Situations (buckets): 0 1st down, 1 2nd and 6 or less, 2 2nd and 7+, 3 3rd / 4th and 3 or less, 4 3rd / 4th and 4+.
+// - A read's confidence: n / (n + need) from n snaps seen, need = read_need x (1.5 - play calling / 100) (
+//   10 at 50, 5 at 100, 15 at 0); in the second half x (1 - half_need x game plan / 100) (the halftime film session).
+// - A lean: (the share seen - the league's) x confidence / lean_scale, -1..1.
+// - Acting on the read: the offence's good call (section 28) goes at the defence's man / zone lean blended from the
+//   preset dial (1 - confidence) and today's read (confidence); the defence acts on its run / pass read with the
+//   good call's chance (its own roll) and moves the run threat k by box_read x the lean. In the second half both
+//   sides also act on calls at half_act x (0.5 + 0.5 x plan edge) + analytics_act x analytics / 100 (the halftime
+//   update: the game plan's holder and the analytics report).
+// - What works: each concept (pass plays, run schemes; coverages for the defence) keeps its success today against
+//   works_prior snaps of league-average success (x the patience factor), and its weight in the draw goes
+//   x(1 + gain x (rate - league) / league) (works_gain above, drop_gain below x the impatience), x (0.5 + play
+//   calling / 100), between weight_min and weight_max. Run <-> pass in neutral situations: the pass rate moves
+//   runpass_gain x (pass success - run success), at most runpass_max; a failing run game's side x the impatience.
+// - Patience (#95): the factor f = 0.4 at 1 (goes now) .. 1 at 10 .. 2 at 20 (waits): priors x f (a patient caller
+//   needs more snaps to believe it), the dropping side x 1 / f.
+// - Breaking tendencies: on early downs, when his own run / pass share in this situation is break_at or more off the
+//   league's and plainly so (n 4+, the gap break_z standard errors or more: not a streak), he calls the other thing with chance break_rate x (play calling - 50) / 50 (+ innovator_break
+//   with the Innovator trait); a defence the same with its blitz and man shares.
+// - Late-game and 4th-down reads: a defence that has seen this offence go on 4th today plays the goal-line front
+//   on fourth_goal_line of 4th-and-2-or-less snaps (0.7 at 3rd / 4th and 1 otherwise); an offence that has seen
+//   blitzes in this situation: the QB's chance to know the hot side + hot_gain x confidence x (blitz share -
+//   league), at most hot_max.
+struct NotebookRules {
+    bool on = true;
+    Scalar read_need = 10, half_need = Scalar(0.5), lean_scale = Scalar(0.30);
+    Scalar half_act = Scalar(0.25), analytics_act = Scalar(0.05), box_read = Scalar(1.5);
+    Scalar works_prior = 4, works_gain = Scalar(1.0), drop_gain = Scalar(1.0), weight_min = Scalar(0.3), weight_max = Scalar(2.0);
+    Scalar runpass_gain = Scalar(0.8), runpass_max = Scalar(0.15);
+    Scalar break_at = Scalar(0.12), break_z = Scalar(1.5), break_rate = Scalar(0.25), innovator_break = Scalar(0.10);
+    Scalar fourth_goal_line = Scalar(0.9);
+    Scalar hot_gain = Scalar(1.0), hot_max = Scalar(0.2);
+    // The league's shares by situation (measured with the notebook off, `tune --notebook 400`, 2026-12-02): man
+    // calls, 5+ rushers; success rates (1st down 40% of the distance, 2nd 60%, 3rd / 4th all of it).
+    std::array<Scalar, 5> league_man{Scalar(0.307), Scalar(0.319), Scalar(0.302), Scalar(0.491), Scalar(0.246)};
+    std::array<Scalar, 5> league_blitz{Scalar(0.151), Scalar(0.150), Scalar(0.164), Scalar(0.200), Scalar(0.265)};
+    Scalar league_run_success = Scalar(0.438), league_pass_success = Scalar(0.447);
+};
+
 struct Rules {
     int quarters = 4;
     Scalar quarter_seconds = 900;
@@ -266,12 +308,18 @@ struct Rules {
     // of his rating. Influence: the side's penalties x (1 - influence_fouls x edge), edge from
     // 0.6 x the head coach + 0.4 x the position coach.
     Scalar good_call = Scalar(0.30);
+    // #97 tuning (Rob 2026-12-03; section 45): an offence's good call picks, from the concepts that fit the down, the
+    // one worth the most expected points against the coverage mix it expects (the concept value table, measured by
+    // `tune --conceptvalue`; the mix from the league's, the scouting of the coordinator's dials and today's film).
+    // Off: section 28's man / zone beaters.
+    bool good_call_value = true;
     Scalar plan_lapse = Scalar(0.30);
     Scalar plan_presnap = Scalar(0.10);
     Scalar situational_cover = Scalar(0.75);
     Scalar influence_fouls = Scalar(0.10);
     InjuryRules injuries; // #93 (above)
     MomentumRules momentum; // #90 (above)
+    NotebookRules notebook; // #97 (above)
 };
 
 // A coach's tendencies (#95, docs/design/proposals/95-coaching-style.md; rulebook section 28): what he
@@ -283,9 +331,11 @@ struct CoachTendencies {
                           // 20 built to stop the pass (more in coverage)
     int tempo = 10;       // Huddle and use the clock (1) <-> hurry-up (20): calling the offence, his neutral pace -
                           // up to 40% of snaps burning the clock (1) or in the hurry-up (20)
-    int patience = 10;    // waits (20) <-> goes now (1): in-game plan changes, read with #97 (nothing yet)
+    int patience = 10;    // waits (20) <-> goes now (1): in-game plan changes (#97): how fast he drops what fails
+                          // (Rules::notebook; rulebook 28, *The notebook*)
     int trick_plays = 10; // loves gadgets (20) <-> never (1): read with #47 (nothing yet)
     int style = 10;       // Player's coach (1) <-> Taskmaster (20): management only (practice, fit, talks)
+    bool innovator = false; // the Innovator trait (#97): breaks his own tendencies more (Rules::notebook.innovator_break)
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
@@ -334,6 +384,8 @@ struct CoachingContext {
     // The special teams coordinator (backlog #48), 0-100, 50 = league average: his units' discipline
     // (penalties on returns), the return scheme (how well the blocks hold) and the coverage's lanes.
     int st_coach = 50;
+    // The analytics director's halftime report (#97, #14): 0-100, -1 none (no analytics department or report).
+    int analytics = -1;
 };
 
 // The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
@@ -446,6 +498,14 @@ enum Person : int {
     kPeople = kPersonST0 + 8
 };
 std::string person_name(int person);
+
+// The league's call table (game.cpp): the pass rate for a situation before the play-caller's own lean; neutral
+// says no score-and-clock override applied (1st and 2nd down). The notebook (#97) reads tendencies against it.
+Scalar call_table_pass(int quarter, Scalar clock, int down, int dist, int yardline, int lead, bool& neutral);
+// #97 the notebook's situation for a down and distance (NotebookRules: 0..4), and a count from one of its per-concept
+// vectors (0 past its end).
+int notebook_bucket(int down, int dist);
+int notebook_at(const std::vector<int>& v, int k);
 
 struct Team;
 // The default special-teams depth chart (backlog #48; rulebook section 24): each slot's best man by
@@ -770,6 +830,33 @@ struct TeamStats {
     int batted = 0; // #89 T2-16: passes this defence batted down at the line
     int pumps = 0, pump_bites = 0; // #98: this offence's pump fakes and the defenders who bit on them
     Scalar pump_fooled = 0;        // ... their seconds fooled, summed
+    // #97 the notebook: calls that acted on today's read (either side), calls that broke the caller's own tendency,
+    // snaps the QB went in alert to the hot side from the read.
+    int read_calls = 0, breaks = 0, hot_reads = 0;
+};
+
+// #97: what a team's play-callers have seen today (Game::notebook; Rules::notebook). Situation buckets as
+// NotebookRules says (5); personnel by personnel_slot (6).
+struct Notebook {
+    // The other side's offence: snaps, passes and the league's expected passes (the call table for the situation
+    // and personnel), by situation and by personnel; its goes on 4th down.
+    std::array<int, 5> off_snaps{}, off_passes{};
+    std::array<Scalar, 5> off_expect{};
+    std::array<int, 6> pers_snaps{}, pers_passes{};
+    std::array<Scalar, 6> pers_expect{};
+    int fourth_goes = 0;
+    // The other side's defence by situation: snaps, man calls, 5+ rushers; all situations.
+    std::array<int, 5> def_snaps{}, def_man{}, def_blitz{};
+    int def_all = 0, def_all_man = 0;
+    Scalar def_all_expect_man = 0;
+    // Its coverage calls over the game (Coverage order), and the share of each the scouting expected (snap by snap).
+    std::array<int, 11> def_cov{};
+    std::array<Scalar, 11> def_cov_expect{};
+    // Own success today (counted plays): pass concepts by playbook index, runs by RunScheme, coverages; and the run
+    // and pass totals. att / ok.
+    std::vector<int> pass_att, pass_ok, run_att, run_ok;
+    std::array<int, 11> cov_snaps{}, cov_stops{};
+    int runs = 0, runs_ok = 0, passes = 0, passes_ok = 0;
 };
 
 // Where the game stands before a snap.
@@ -837,6 +924,14 @@ public:
     const StatLine& punter_line(int team) const { return spec_line_[std::size_t(team)][1]; } // punts
     const std::vector<PlayRecord>& plays() const { return plays_; } // one per snap (#14 A1)
     const std::vector<GameInjury>& injuries() const { return injuries_; } // #93: every injury so far, in order
+    const Notebook& notebook(int team) const { return notebook_[std::size_t(team)]; } // #97: what its callers have seen today
+    // #97 the reads as the team's callers hold them now (for the staff's tidbits): its defence's run (+1) / pass (-1)
+    // lean on the other offence in a situation and personnel, and its offence's man (+1) / zone (-1) lean on the
+    // other defence (today's read only, by its confidence). -1..1.
+    Scalar read_run_lean(int team, int down, int dist, int personnel) const { return run_read(team, notebook_bucket(down, dist), personnel); }
+    Scalar read_man_lean(int team, int down, int dist) const { return offense_lean(team, notebook_bucket(down, dist), 0); }
+    // The coverage mix this team's offence expects in that situation (Coverage order, sums to 1): scouting and film.
+    std::array<Scalar, 11> read_coverage(int team, int down, int dist) const { return expected_coverage(team, notebook_bucket(down, dist), true); }
     // #90 momentum: the meter (-100 away rolling .. +100 home rolling), its level (-5..5), a team's level (+ with it),
     // and how many snaps have been played at each level (index level + 5).
     Scalar momentum() const { return meter_; }
@@ -1008,6 +1103,24 @@ private:
     template <class R> void momentum_shift(int team, R& r) const;
     void momentum_snap(PassSetup& s, int offense);
     KickerRatings kicker_now(int team) const; // #90: the kicker, his accuracy at the momentum
+    // #97 the notebook (notebook.cpp).
+    std::array<Notebook, 2> notebook_{};
+    std::size_t nb_seen_ = 0;          // plays_ already read
+    Pcg32 read_rng_;                   // the notebook's rolls (its own stream)
+    void notebook_update();            // reads the new play records into both notebooks
+    int caller_today(int team, bool offense) const; // the caller's play calling today (no dips)
+    Scalar read_confidence(int team, bool offense, int n) const;
+    bool acts_on_read(int team, bool offense, bool good); // a read call: the good call's chance (good) + the second-half update
+    std::array<Scalar, 11> expected_coverage(int team, int bucket, bool film) const; // #97: the coverage mix expected
+    int best_concept(const std::vector<int>& pool, int dist, const std::array<Scalar, 11>& mix) const; // -1 none valued
+    Scalar offense_lean(int team, int bucket, int preset) const; // the man (+) / zone (-) lean to call at
+    Scalar run_read(int team, int bucket, int personnel) const;  // the defence's run (+) / pass (-) lean
+    Scalar patience_factor(int team, bool offense) const;
+    Scalar works_weight(int team, bool offense, int att, int ok, Scalar league) const;
+    Scalar runpass_shift(int team) const;            // the pass rate's move from today's success (neutral situations)
+    int break_run_pass(int team, int bucket);        // +1 call a pass, -1 call a run, 0 no break
+    bool break_pressure(int team, int bucket, int& man_break); // a defence breaks its blitz (true) / man (+1 / -1) lean
+    Scalar hot_read(int team, int bucket) const;     // the QB's hot-side alert from the read
 };
 
 } // namespace fsim

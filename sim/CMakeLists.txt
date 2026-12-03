@@ -28,6 +28,7 @@ add_library(footballsim
     src/energy.cpp
     src/injury.cpp
     src/momentum.cpp
+    src/notebook.cpp
     src/physics.cpp
     src/world.cpp
 )
@@ -89,6 +90,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_coverage_actions.cpp
         tests/test_injuries.cpp
         tests/test_momentum.cpp
+        tests/test_notebook.cpp
         tests/test_player_stats.cpp
         tests/test_play_record.cpp
         tests/test_events.cpp
