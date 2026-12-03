@@ -1805,13 +1805,17 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      placeholder of 6 from where he entered the league); and **Tendency work** as an individual training option
      (#133's draft: one tendency toward one end, his answer by coachability and ego, up to about 1 point a year
      beyond drift, less with age).
-138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135): move the offence's plays out of the sim's
+138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; about 100 plays per
+     offensive scheme to start; one playbook per side, no weekly or call sheets): move the offence's plays out of the sim's
      code into data with a play format carrying every new tag: motion and shifts (#130: type, who moves, snap after set
      or at the snap), the four play-action looks and who pulls (#131), drawn option routes and their branches (#129),
      cut shapes (#134), two-play calls (#130), and each concept's false-key tags (#135). Then fill each scheme's stock
      playbook to realistic volumes (motion about 70–85 % for wide-zone teams down to 40–50 % for tempo teams;
      play-action about 25 % overall), since Rob ruled those rates come from the playbook, not a dial.
-139. **Defensive call sheets as data** (Rob 2026-12-02, from #130, #135): each coordinator's sheet by scheme: fronts
+139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; renamed: **one playbook per side, no call sheets**,
+     Rob 2026-12-02): each scheme's defensive playbook of **about 100 calls** (Rob 2026-12-02), each call a front + a coverage
+     variant + a pressure, built from about 25–30 base parts (8–10 coverage families with their variants, 12–18 pressures
+     with the coverage behind them, 4–6 fronts): fronts
      with their gap rules (#135), coverages, pressures and Cover 0, simulated pressures, stunts by style, and coverage
      checks against trips, empty, crossers and stacks (#112, #130), with the spill or box call and the safety fit
      style; Cover 0 and blitz rates then come from what's called.
@@ -1822,6 +1826,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      released for the annual analytics competitions, mined to replace estimates: how often each key and tell tells
      the truth, read and reaction times, safety trigger depth and time, the man-or-zone read from motion, option-route
      and play-action outcomes. Downloads need Rob's OK when it starts.
+142. **In-game play creator** (Rob 2026-12-02, **future nice to have**, from #138): design your own plays in the
+     game on #138's play format (formation, routes and option branches, blocks, motion, play-action look, protection,
+     hot routes), checked by #138's playbook checker; the 04 #2 "full play designer later".
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
