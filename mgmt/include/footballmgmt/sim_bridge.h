@@ -3,7 +3,7 @@
 // The sim bridge (ui-prototype milestone 2; docs/handoffs/ui-prototype.md): management's league games played by
 // the real sim engine. It builds each game's fsim::GameSetup from the teams' people (true ratings through rust and
 // morale, hidden traits, tendencies), depth charts, coaching (sim_coaching.h), game plans, fatigue and wear; plays
-// it (fast mode by default, a week's games on parallel threads); and hands back the score, a box score with the
+// it (the full engine, #46; fast mode only when asked - tools; a week's games on parallel threads); and hands back the score, a box score with the
 // players' lines and the style lines. Injuries stay management's (health.cpp's rolls).
 //
 // It lives in its own library (footballmgmt_play) so the management library stays free of the sim, and the sim free
@@ -113,7 +113,7 @@ private:
 
 class SimEngine {
 public:
-    bool fast = true; // fast mode (sim-integration-notes 3.8) for every game nobody watches - all of them here
+    bool fast = false; // #46: every game in a save runs the full engine; true (fast mode, rulebook 29) for tools only
     int threads = 0;  // 0 = every core
 
     // Sets World::gameEngine to this engine (the engine must outlive the World's use of it).

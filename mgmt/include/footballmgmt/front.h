@@ -89,7 +89,7 @@ struct FrontMatch {
 struct FrontOptions {
     std::string config = "default-32";
     std::uint64_t seed = 2027;
-    bool fast = true;           // the sim's fast mode for every game
+    bool fast = false;          // #46: the full engine for every game (true: fast mode, for tools)
     int threads = 0;            // 0 = every core
     // Management's data folder (league configs, rules, names...). "" = the default: FMGMT_DATA_OVERRIDE if set, else
     // the repo's data/ as compiled in (fine on this machine; a packaged game passes the copy it ships with).

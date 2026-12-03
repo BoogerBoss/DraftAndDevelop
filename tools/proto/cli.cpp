@@ -1,5 +1,6 @@
 // proto_cli: the UI prototype's headless runs (docs/handoffs/ui-prototype.md milestone 2).
-//   proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--full] [--out file]
+//   proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--fast] [--out file]   (--fast: fast mode; the
+//   default is the full engine, #46)
 //   proto_cli --walk N [--config default-32]   (N league years through Continue: the stops and how long each takes)
 // plays N seasons through a game session (your team's decisions all delegated to staff: fast-forward), the sim playing
 // every game, and reports scoring, the standings spread and the time a season takes.
@@ -55,12 +56,13 @@ int main(int argc, char** argv)
         else if (a == "--config") o.config = val();
         else if (a == "--seed") o.seed = std::strtoull(val().c_str(), nullptr, 10);
         else if (a == "--placeholder") o.simGames = false;
-        else if (a == "--full") o.fast = false;
+        else if (a == "--full") o.fast = false; // the default since #46 (kept for old command lines)
+        else if (a == "--fast") o.fast = true;  // fast mode (rulebook 29): tools only
         else if (a == "--out") out = val();
         else if (a == "--threads") o.threads = std::atoi(val().c_str());
         else if (a == "--walk") walk = std::atoi(val().c_str());
         else {
-            std::printf("usage: proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--full] [--threads T] [--out file]\n");
+            std::printf("usage: proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--fast] [--threads T] [--out file]\n");
             return 1;
         }
     }
@@ -71,29 +73,35 @@ int main(int argc, char** argv)
         std::map<std::string, double> secs;
         int stops = 0, decisions = 0, fyis = 0;
         const int season = s.w().year.season;
-        double total = 0;
+        std::map<std::string, double> gameSecs;
+        double total = 0, totalGames = 0;
         while (s.w().year.season < season + walk) {
             const auto a = std::chrono::steady_clock::now();
+            const double gamesBefore = s.engine().seconds;
             const Stop st = s.advance();
             const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - a).count();
+            const double tg = s.engine().seconds - gamesBefore; // of it, wall time in the sim's games (#46)
             total += t;
+            totalGames += tg;
             ++stops;
             kinds[to_string(st.kind)]++;
             secs[to_string(st.kind)] += t;
+            gameSecs[to_string(st.kind)] += tg;
             for (const auto& item : s.todos())
                 if (item.open) {
                     (item.decision ? decisions : fyis)++;
                     s.todo_accept(item.id);
                 }
-            std::printf("%-44s %5.1f s  %s\n", st.label.c_str(), t, s.next_stop_line().c_str());
+            std::printf("%-44s %5.1f s (games %4.1f s)  %s\n", st.label.c_str(), t, tg, s.next_stop_line().c_str());
         }
-        std::printf("\n%d league year(s) through Continue: %d stops, %.0f s in all (%.1f s a Continue on average); %d decisions and %d FYIs on the to-do list\n",
-                    walk, stops, total, total / std::max(1, stops), decisions, fyis);
-        for (const auto& [k, n] : kinds) std::printf("  %-18s %3d stops, %.1f s a Continue to reach it\n", k.c_str(), n, secs[k] / n);
+        std::printf("\n%d league year(s) through Continue: %d stops, %.0f s in all (games %.0f s; %.1f s a Continue on average); %d decisions and %d FYIs on the to-do list\n",
+                    walk, stops, total, totalGames, total / std::max(1, stops), decisions, fyis);
+        for (const auto& [k, n] : kinds)
+            std::printf("  %-18s %3d stops, %.1f s a Continue to reach it (games %.1f s)\n", k.c_str(), n, secs[k] / n, gameSecs[k] / n);
         return 0;
     }
     if (seasons <= 0) {
-        std::printf("usage: proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--full] [--threads T] [--out file]\n");
+        std::printf("usage: proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--fast] [--threads T] [--out file]\n");
         return 1;
     }
     const auto t0 = std::chrono::steady_clock::now();

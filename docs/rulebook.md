@@ -3221,6 +3221,11 @@ watches - other teams' games, generated history - run through the same engine in
 (`GameSetup::fast`, `FastMode` in game.h). Everything that decides football is unchanged: the play
 calls, coverage, the QB's reads, line play's dice, tackling, coaching, energy, injuries. Off by
 default; anything watched or played runs the full engine.
+- **Since #46 (Rob 2026-12-02): no game in a save uses it.** Management's games (other teams' weekly games
+  included) run the full engine (`SimEngine::fast`, `SessionOptions::fast` and `FrontOptions::fast` all default to
+  false), so a player's ratings mean the same in every game. Fast mode stays for tools (`proto_cli --fast`, `tune
+  --fast 2`, `leaguesim`) and as the fallback if a time budget is ever missed because of the engine. A save started
+  before the switch keeps fast mode (its journal replays the same games on load).
 - **The coarser step:** the play logic decides once every 2 ticks instead of every tick (`step_ticks`
   2); the physics moves the 2 ticks in one pass (`substeps` 1; 2 passes kept the physics exact but
   bought nothing in the match and cost a third of the speed). Time still counts in ticks: a deadline
@@ -3288,6 +3293,15 @@ default; anything watched or played runs the full engine.
   alike); the impact grid runs on the full engine for that reason.
   - After section 30's packages the same lean (`--fastcheck`, seeds 0: yards a play +0.17, pressure
     -1.1 points - not a match; seeds 9000000: matches).
+- **Retest for #46** (2026-12-02, main 2dfebac; `docs/tuning-fastmode.txt`, `docs/reports/fast-mode-46.md`): fast
+  mode no longer matches. Seeds 0 match; 5000000 and 9000000 do not (5-6 game metrics past 2 standard errors; max
+  protection's sacks, play-action's pressure and 10+ runs against Cover 3 match past 3.5). The lean has turned: fast
+  mode's passing game now runs about 3% cold (yards an attempt -0.2 on all three sets), draws about 7% more penalties,
+  and the blitz gets home more (Cover 0 pressure +4 to +6 points). Not recalibrated: #46 moves every save game to
+  the full engine, leaving fast mode for tools.
+  - Speed then (8 cores / 16 threads of the build machine): full about 59 games a second, fast about 100 (x1.7). In a
+    save the games are a small share of the time: a week's games 0.4 s (fast 0.3 s), a season's about 8 s (fast about
+    5 s); the rest is management (the report has the numbers).
 - **Not built:** dice-only line play (decision 25's other half: line results from a ratings roll with
   no hand-fight physics). The coarse step gave the speed; the line's logic and its share of the
   physics are about a quarter of a game's time, so dice-only line play would add at most about 25%

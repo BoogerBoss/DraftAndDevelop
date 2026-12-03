@@ -2,7 +2,7 @@
 // A throwaway Dear ImGui window over the game session (footballmgmt/game_session.h): the frame from
 // docs/design/09-ui-flow.md (top bar with the date, the next-stop box and Continue; the command sidebar; the main
 // area with its screen row; the context column) and plain-table core screens. Every game is played by the sim
-// (fast mode) on Continue.
+// (the full engine, #46) on Continue.
 //
 //   proto.exe                       the new-league screen
 //   proto.exe --config stage4-8 --seed 7 --team NY --stops 12 --screen Home/Recap --view Scores --shot out.png
@@ -498,7 +498,7 @@ void App::new_league()
     ImGui::SetCursorPos(ImVec2(60, 50));
     ImGui::BeginGroup();
     ImGui::TextColored(kGold, "FOOTBALL SIM - UI prototype");
-    ImGui::TextColored(kDim, "A season through a window: the weekly flow, its stops, and every game played by the sim (fast mode).");
+    ImGui::TextColored(kDim, "A season through a window: the weekly flow, its stops, and every game played by the sim (the full engine).");
     ImGui::Dummy(ImVec2(0, 12));
     if (!s) {
         ImGui::SeparatorText("New league");
@@ -745,7 +745,7 @@ void App::stop_banner()
     ImGui::BeginChild("##stop", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
     ImGui::TextColored(kGold, "%s", st.label.c_str());
     switch (st.kind) {
-    case StopKind::GameDay: ImGui::TextWrapped("Game day. Check the depth chart; Continue plays the game (the sim, fast mode) and stops at Monday's recap."); break;
+    case StopKind::GameDay: ImGui::TextWrapped("Game day. Check the depth chart; Continue plays the game (the sim, the full engine) and stops at Monday's recap."); break;
     case StopKind::MondayRecap: ImGui::TextWrapped("The week's recap: your game, the scores, the standings and the league's news."); break;
     case StopKind::Saturday: ImGui::TextWrapped("The day before the game: decisions are waiting on your to-do list."); break;
     case StopKind::FreeAgency:

@@ -110,7 +110,8 @@ struct SessionOptions {
     std::uint64_t seed = 2027;
     std::string team;                  // your team's id ("" = the first team)
     bool simGames = true;              // the sim plays every game (false: management's placeholder results)
-    bool fast = true;                  // fast mode for the sim's games
+    bool fast = false;                 // #46: the full engine for every game; true = fast mode (tools only). A save keeps
+                                       // the mode it was started in (its journal replays the same games)
     int threads = 0;                   // 0 = every core
     int offerDays = 2;                 // days a trade offer waits for you before the staff decide
 };
