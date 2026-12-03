@@ -1498,6 +1498,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
     **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
     travel and altitude in `season.cpp`, plus the sim's crowd-noise false starts; the home crowd word isn't read yet).
+    **Rob 2026-12-02: the home edge comes from momentum,** tuned home team against away team to about +1.5 points
+    (measured about 0 in 2026-12 anfit fits; real about 1.5–2); no flat bonus.
 91. ~~**Hidden traits review**~~ **Done: approved 2026-11-30** (proposals/91-hidden-traits-review.md): consistency as
     built plus a position coach's "looked off today" callout only when he notices; concentration means late (busts
     are scheme discipline), lapses rise with low energy, momentum against and road noise; clutch moves technical and
@@ -1819,7 +1821,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      with their gap rules (#135), coverages, pressures and Cover 0, simulated pressures, stunts by style, and coverage
      checks against trips, empty, crossers and stacks (#112, #130), with the spill or box call and the safety fit
      style; Cover 0 and blitz rates then come from what's called.
-140. **Option offence** (Rob 2026-12-02, from #135): read option and its family as plays: dive, QB and pitch
+140. **Option offence** (Rob 2026-12-02, from #135; **approved 2026-12-02**, proposals/140-option-offence.md: the family as
+     plays; the QB threat from his running and how often the option has been run; the read by coverage recognition
+     against the end's aggression and play recognition; defensive answers as game-plan and in-game toggles): read option and its family as plays: dive, QB and pitch
      assignments, the read player left unblocked; the edge's answers (squeeze, slow-play, a safety rolled onto the QB,
      make the give) and the scrape exchange; QB run risk and injuries.
 141. **Calibrating estimates from public tracking data** (Rob 2026-12-02, from #129–#135): the public tracking data
