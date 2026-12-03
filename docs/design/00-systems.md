@@ -871,7 +871,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 4. **Tendencies that coaching can shift.** _**Deferred (Rob 2026-11-19):** skipped for now, to return later with a full
    evaluation of tendencies: more tendencies for players, and tendencies introduced for coaches (one person model,
    #27). Proposal kept as a starting point: proposals/04-coachable-tendencies.md._ **Players' side done by #74
-   (2026-11-22); coaches' tendencies still open.**
+   (2026-11-22); coaches' tendencies by #95 (2026-11-26).** **Un-parked 2026-12-03 (Rob): new proposal
+   proposals/04-tendencies-review.md, approved 2026-12-03**: no new tendencies (sliding is aggression; existing
+   ratings and traits cover the rest); coach tendencies drift continuously at #137's judgement sizes; opponents' reads
+   of your players' tendencies lag (past tape); AI and delegated tendency work only for clear mismatches; mentors pull
+   a little toward their own tendencies inside #137's coaching limit.
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
@@ -1858,6 +1862,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      for the AI coordinators' calling (#97), so AI teams call tactics when real teams do. **Approved 2026-12-03**
      (proposals/147-ai-calling-from-data.md; a league caller table in data, sim session). The bands of #141, #143
      and #147 are gathered in 20-soak-register.md's league calibration card (2026-12-03).
+148. **Playbook visual** (Rob 2026-12-03; **scope from Rob first**): how plays look when you browse and pick them: the
+     playbook screen, play diagrams (formation, routes and option branches, blocks, motion, protection) drawn from
+     #138's play format, and where they show (game planning, play calling, the play library). Not yet scoped.
+149. **Pre-play visuals** (Rob 2026-12-03; **scope from Rob first**): what you see between the huddle and the snap:
+     both sides' formations and alignments, motion, shifts, the defence's shell and disguise, checks and hot routes
+     (#98), pre-snap reads (#130). Not yet scoped.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
