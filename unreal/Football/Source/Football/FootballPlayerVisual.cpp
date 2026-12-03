@@ -2,6 +2,7 @@
 
 #include "FootballAnimInstance.h"
 #include "FootballQbClips.h"
+#include "FootballQbRokoko.h"
 
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -151,13 +152,25 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		QbClips[i] = F.Succeeded() ? F.Object : nullptr;
 	}
 	ConstructorHelpers::FObjectFinder<UAnimSequence> Mocap(TEXT("/Game/Animation/QB/QB_ThrowMocap.QB_ThrowMocap"));
-	QbMocapThrow = Mocap.Succeeded() ? Mocap.Object : nullptr;
+	QbMixamoThrow = Mocap.Succeeded() ? Mocap.Object : nullptr;
+	ConstructorHelpers::FObjectFinder<UAnimSequence> Rokoko(TEXT("/Game/Animation/QB/QB_ThrowRokoko.QB_ThrowRokoko"));
+	QbRokokoThrow = Rokoko.Succeeded() ? Rokoko.Object : nullptr;
+	for (int32 k = 0; k < UE_ARRAY_COUNT(QbRokokoDrops); ++k)
+	{
+		const FString Name = QbRokokoDrops[k].Name;
+		ConstructorHelpers::FObjectFinder<UAnimSequence> F(*FString::Printf(TEXT("/Game/Animation/QB/%s.%s"), *Name, *Name));
+		QbRokokoDrop[k] = F.Succeeded() ? F.Object : nullptr;
+	}
 }
 
 void AFootballPlayerVisual::BeginPlay()
 {
 	Super::BeginPlay();
-	if (FootballMocapThrow() && QbMocapThrow) QbClips[QbClipThrow] = QbMocapThrow;
+	QbMocapThrow = FootballQbThrow() == EFootballQbThrow::Rokoko ? QbRokokoThrow : FootballQbThrow() == EFootballQbThrow::Mixamo ? QbMixamoThrow : nullptr;
+	if (QbMocapThrow) QbClips[QbClipThrow] = QbMocapThrow;
+	if (FootballRokokoDrops())
+		for (int32 k = 0; k < UE_ARRAY_COUNT(QbRokokoDrops); ++k)
+			if (QbRokokoDrop[k]) QbClips[QbRokokoDropAt[k]] = QbRokokoDrop[k];
 	if (OldLook())
 	{
 		Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);

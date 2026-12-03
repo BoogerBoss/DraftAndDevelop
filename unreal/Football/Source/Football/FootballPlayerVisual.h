@@ -6,11 +6,19 @@
 #include "Misc/Parse.h"
 #include "FootballPlayerVisual.generated.h"
 
-// The QB throws with the mocap clip (QB_ThrowMocap; Rob 2026-12-03: the default, to be tuned); -FootballKeyedThrow: the
-// hand-keyed QB_Throw.
-inline bool FootballMocapThrow()
+// The QB's throw: Rob's Rokoko capture (QB_ThrowRokoko, art/qb/rokoko_qb.py; Rob 2026-12-03: every throw);
+// -FootballMixamoThrow: the Mixamo one (QB_ThrowMocap, art/qb/mocap_throw.py); -FootballKeyedThrow: the hand-keyed QB_Throw.
+enum class EFootballQbThrow : uint8 { Keyed, Mixamo, Rokoko };
+inline EFootballQbThrow FootballQbThrow()
 {
-	static const bool b = !FParse::Param(FCommandLine::Get(), TEXT("FootballKeyedThrow"));
+	static const EFootballQbThrow t = FParse::Param(FCommandLine::Get(), TEXT("FootballKeyedThrow")) ? EFootballQbThrow::Keyed
+		: FParse::Param(FCommandLine::Get(), TEXT("FootballMixamoThrow")) ? EFootballQbThrow::Mixamo : EFootballQbThrow::Rokoko;
+	return t;
+}
+// The shotgun 1-step drop from the same capture (QB_Drop_Gun1R); -FootballKeyedDrops: the hand-keyed QB_Drop_Gun1.
+inline bool FootballRokokoDrops()
+{
+	static const bool b = !FParse::Param(FCommandLine::Get(), TEXT("FootballKeyedDrops"));
 	return b;
 }
 
@@ -238,7 +246,10 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
 	// The QB's clips (Content/Animation/QB): the drops in QbDrops' order, the throw, the set's shuffle.
 	UPROPERTY() TObjectPtr<UAnimSequence> QbClips[QbClipShuffle + 1];
-	UPROPERTY() TObjectPtr<UAnimSequence> QbMocapThrow; // QB_ThrowMocap (art/qb/mocap_throw.py), the throw unless -FootballKeyedThrow
+	UPROPERTY() TObjectPtr<UAnimSequence> QbMocapThrow; // the mocap throw in play (Rokoko or Mixamo), the ball in his palm
+	UPROPERTY() TObjectPtr<UAnimSequence> QbMixamoThrow; // QB_ThrowMocap (art/qb/mocap_throw.py)
+	UPROPERTY() TObjectPtr<UAnimSequence> QbRokokoThrow; // QB_ThrowRokoko (art/qb/rokoko_qb.py)
+	UPROPERTY() TObjectPtr<UAnimSequence> QbRokokoDrop[1]; // QB_Drop_Gun1R (art/qb/rokoko_qb.py)
 	float QbTurn = 0.f, QbTurnHold = 0.f, QbTurnFix = 0.f; // degrees the drawn body is turned from his facing now; held
 	                                                        // (HoldQbTurn); still to ease out (ShowQb)
 	bool bQbTurnHeld = false;

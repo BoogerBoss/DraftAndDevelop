@@ -6,11 +6,28 @@
 #include "FootballPlayerVisual.h"
 #include "FootballQbClips.h"
 #include "FootballQbMocap.h"
+#include "FootballQbRokoko.h"
 #include "footballsim/passplay.h"
 
-// The throw clip's release and length: the mocap one's, or the hand-keyed QB_Throw's with -FootballKeyedThrow.
-inline float QbRelease() { return FootballMocapThrow() ? QbMocapThrowRelease : QbThrowRelease; }
-inline float QbLength() { return FootballMocapThrow() ? QbMocapThrowLength : QbThrowLength; }
+// The throw clip's release and length: the one in play (FootballQbThrow).
+inline float QbRelease()
+{
+	const EFootballQbThrow T = FootballQbThrow();
+	return T == EFootballQbThrow::Rokoko ? QbRokokoThrowRelease : T == EFootballQbThrow::Mixamo ? QbMocapThrowRelease : QbThrowRelease;
+}
+inline float QbLength()
+{
+	const EFootballQbThrow T = FootballQbThrow();
+	return T == EFootballQbThrow::Rokoko ? QbRokokoThrowLength : T == EFootballQbThrow::Mixamo ? QbMocapThrowLength : QbThrowLength;
+}
+// Drop i's clip data: the Rokoko one in its place (FootballRokokoDrops), else QbDrops'.
+inline const FFootballQbDrop& QbDropAt(int32 i)
+{
+	if (FootballRokokoDrops())
+		for (int32 k = 0; k < UE_ARRAY_COUNT(QbRokokoDropAt); ++k)
+			if (QbRokokoDropAt[k] == i) return QbRokokoDrops[k];
+	return QbDrops[i];
+}
 
 // The ball leaving a hand (a throw, a pitch): the sim lets it go from the body's centre (at release height), the drawn
 // ball is in the drawn hand. It starts from the hand and eases onto the sim's flight over Time.
@@ -90,7 +107,7 @@ public:
 			const fsim::PassConcept& C = Play.pass_concept();
 			Drop = (C.fake > 0 || C.set_time > 0) ? -1 : (Play.under_center() ? QbDropUc : QbDropGun) + int32(C.drop);
 			State = Drop >= 0 ? EState::Drop : EState::Free;
-			UE_LOG(LogTemp, Verbose, TEXT("Football QB: snap, %s"), Drop >= 0 ? QbDrops[Drop].Name : TEXT("no drop clip"));
+			UE_LOG(LogTemp, Verbose, TEXT("Football QB: snap, %s"), Drop >= 0 ? QbDropAt(Drop).Name : TEXT("no drop clip"));
 		}
 
 		// The throw wins over everything: from the decision to the end of the follow-through.
@@ -148,7 +165,7 @@ public:
 
 		if (State == EState::Drop)
 		{
-			const FFootballQbDrop& D = QbDrops[Drop];
+			const FFootballQbDrop& D = QbDropAt(Drop);
 			const float Now = Back(B);
 			Deepest = FMath::Max(Deepest, Now);
 			// (the clip carries him back as fast as the sim does; past its depth he may only drift)
@@ -186,7 +203,7 @@ public:
 			const float Now = Back(B);
 			Deepest = FMath::Max(Deepest, Now);
 			SetTop = FMath::Max(SetTop, Speed);
-			if (FMath::Abs(float(B.pos.y - Start.y)) > LeaveSide || Now < Deepest - HitchUp || !Drifting(B, Now - QbDrops[Drop].Distance, HitchSpeed))
+			if (FMath::Abs(float(B.pos.y - Start.y)) > LeaveSide || Now < Deepest - HitchUp || !Drifting(B, Now - QbDropAt(Drop).Distance, HitchSpeed))
 			{
 				UE_LOG(LogTemp, Verbose, TEXT("Football QB: left the set at %.1f m back (%.1f m sideways, %.1f m/s; up to %.1f m/s set)"), Now, float(B.pos.y - Start.y), Speed, SetTop);
 				State = EState::Free;
