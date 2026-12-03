@@ -60,7 +60,7 @@
    "lines": ["{more_yards} have outgained {fewer_yards}, {more_yards_words} to {fewer_yards_words}.", "Look at the yards: {more_yards} with {more_yards_words}, {fewer_yards} {fewer_yards_words}.",
              "{more_yards} have moved it much better. {more_yards_words} to {fewer_yards_words}."]},
   {"id": "seg.stats.top", "event": "SegmentStats", "speaker": "analyst", "when": {"top_diff": {"min": 360}}, "chance": 70,
-   "lines": ["{top_team} have had the ball for {top_words}. That's control.", "Time of possession tells you a lot: {top_team}, {top_words}."]},
+   "lines": ["The {top_team} have had the ball for {top_words}. That's control.", "Time of possession tells you a lot: the {top_team}, {top_words}."]},
   {"id": "seg.stats.third", "event": "SegmentStats", "speaker": "pbp", "when": {"home_third_att": {"min": 4}, "away_third_att": {"min": 4}}, "chance": 60,
    "lines": ["On third down, the {home} are {home_third}, the {away} {away_third}.", "Here's a big one: third downs. The {home} are {home_third}, the {away} {away_third}."]},
   {"id": "seg.stats.half.yards", "event": "SegmentStats", "speaker": "analyst", "when": {"quarter": 2, "home_yards": {"min": 20}, "away_yards": {"min": 20}}, "chance": 80,

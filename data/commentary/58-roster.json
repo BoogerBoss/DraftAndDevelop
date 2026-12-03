@@ -20,9 +20,9 @@
   {"id": "story.qb.first_start", "event": "Story", "speaker": "pbp", "when": {"story": 3, "qb_first_start": 1, "qb_debut": 0}, "priority": 4,
    "lines": ["{qb} is making the first start of his career.", "First career start for {qb}."]},
   {"id": "story.qb.traded", "event": "Story", "speaker": "pbp", "when": {"story": 3, "qb_known": 1, "qb_new_team": 1}, "priority": 4,
-   "lines": ["{qb} makes his first start for the {team} since the trade from {qb_old_team}.", "{qb}, in his first game for the {team} after the trade from {qb_old_team}."]},
+   "lines": ["{qb} makes his first start for the {team} since the trade from the {qb_old_team}.", "{qb}, in his first game for the {team} after the trade from the {qb_old_team}."]},
   {"id": "story.qb.signed", "event": "Story", "speaker": "pbp", "when": {"story": 3, "qb_known": 1, "qb_new_team": 2}, "priority": 4,
-   "lines": ["{qb} came over from {qb_old_team}. This is his first game for the {team}.", "{qb}, in his first game for the {team} since leaving {qb_old_team}."]},
+   "lines": ["{qb} came over from the {qb_old_team}. This is his first game for the {team}.", "{qb}, in his first game for the {team} since leaving the {qb_old_team}."]},
   {"id": "story.qb.hurt", "event": "Story", "speaker": "pbp", "when": {"story": 3, "qb_known": 1, "qb_inj_status": {"min": 1}}, "priority": 3,
    "lines": ["{qb} was on the injury report this week with {qb_inj_injury}. He's out there.", "{qb} was listed with {qb_inj_injury} this week, but he's starting."]},
   {"id": "story.qb.pick", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 3, "qb_known": 1, "qb_draft_pick": [1, 32]}, "chance": 60,
@@ -39,6 +39,6 @@
   {"id": "ang.roster.deal", "event": "Angle", "speaker": "pbp", "when": {"angle_roster": {"min": 1}, "roster_kind": 5}, "topic": "angle:roster", "lines": ["{roster_player} just signed a contract extension this week, and he's already earning it.", "Fresh off his new deal this week, {roster_player} is making the {roster_team} look smart."]},
   {"id": "ang.roster.pick", "event": "Angle", "speaker": "pbp", "when": {"angle_roster": {"min": 1}, "roster_kind": 6}, "topic": "angle:roster", "chance": 70, "lines": ["That's {roster_player}, {roster_pick}, and you can see why they liked him.", "{roster_player} was {roster_pick}, and plays like that are the reason."]},
   {"id": "missing.sub", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "has_out_sub": 1}, "chance": 80, "priority": 2, "lines": ["So it's {out_sub} who starts in his place. I'll be watching how the {other} go after him.", "{out_sub} gets the start instead. He's been waiting for this, and the {other} will make him earn it."]},
-  {"id": "missing.sub.first", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "has_out_sub": 1, "out_sub_first": 1}, "chance": 85, "priority": 3, "lines": ["That means {out_sub} makes the first start of his career. I think the {other} will test him early.", "So {out_sub} gets his first start in this league. Big day for him, and I'd expect the {other} to find out what he's got."]},
+  {"id": "missing.sub.first", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "has_out_sub": 1, "out_sub_first": 1}, "chance": 85, "priority": 3, "lines": ["That means {out_sub} makes the first start of his career. I think the {other} will test him early.", "So {out_sub} gets his first start in the {league}. Big day for him, and I'd expect the {other} to find out what he's got."]},
   {"id": "missing.sub.qb", "event": "StoryFollow", "speaker": "analyst", "when": {"story": 8, "has_out_sub": 1, "out_group": 1}, "chance": 90, "priority": 4, "lines": ["So {out_sub} is the quarterback today. If I'm the {team}, I keep it simple, lean on the run and protect him.", "It's {out_sub} under center for the {team}. I'd expect the {other} to bring pressure and see how he handles it."]}
 ]}

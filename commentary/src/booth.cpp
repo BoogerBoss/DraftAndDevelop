@@ -604,7 +604,7 @@ std::string Booth::token(const std::string& name)
         return person(key.first, key.second, first);
     }
     const auto it = tok_.find(name);
-    if (it == tok_.end()) return "";
+    if (it == tok_.end()) return name == "league" ? info_.league : "";
     // Spotted numbers are checked against the truth (tests).
     if (name == "gain" || name == "gain_said" || name == "gain_size" || name == "hedge" || name == "air" || name == "ret") {
         const std::string truth_key = "truth_" + name;
@@ -890,8 +890,13 @@ void Booth::open()
             missing_pick_ = missing_told_[std::size_t(t)]++;
             story(kMissing, t, nullptr, cursor_, 1, info_.quarter_seconds);
         }
+    // The hand-off, then the analyst's first word: the open's take (open_context: the quarterbacks, the streaks, the
+    // gap ...), else his key to the game from the league's ranks. Rob 2026-12-03: the take came straight after the
+    // welcome, "introduces Harmon, then Harmon just talks about the game with no context at all".
     choose_key();
-    if (key_kind_ > 0) {
+    {
+        const double c0 = cursor_;
+        const std::size_t n0 = lines_.size();
         tok_.clear();
         tok_person_.clear();
         const std::string& full = info_.analyst_full.empty() ? info_.analyst_name : info_.analyst_full;
@@ -904,7 +909,30 @@ void Booth::open()
         h["playoff"] = info_.playoff;
         h["key_kind"] = key_kind_;
         say("OpenHandoff", "segment", h, cursor_, 1, info_.quarter_seconds);
-        if (!story(kKey, key_team_, nullptr, cursor_, 1, info_.quarter_seconds)) key_kind_ = 0;
+        const std::size_t n1 = lines_.size();
+        // the open's context again (the stories replaced its tokens)
+        tok_.clear();
+        tok_person_.clear();
+        tok_["home"] = info_.team[0];
+        tok_["away"] = info_.team[1];
+        tok_["home_city"] = info_.city[0];
+        tok_["away_city"] = info_.city[1];
+        tok_["pbp"] = info_.pbp_name;
+        tok_["analyst"] = info_.analyst_name;
+        Facts g;
+        g["playoff"] = info_.playoff;
+        g["quarter"] = 1;
+        g["tied_now"] = 1;
+        open_context(g);
+        say("SegmentFollow", "segment", g, cursor_, 1, info_.quarter_seconds, false);
+        const bool took = lines_.size() > n1;
+        if (took) key_kind_ = 0; // one take before kickoff
+        else if (key_kind_ > 0 && !story(kKey, key_team_, nullptr, cursor_, 1, info_.quarter_seconds)) key_kind_ = 0;
+        // a question nobody answers: take it back
+        if (lines_.size() == n1 && n1 > n0) {
+            lines_.resize(n0);
+            cursor_ = c0;
+        }
     }
     // what the analyst's first word was about, for the callbacks (P22)
     for (const Line& l : lines_)

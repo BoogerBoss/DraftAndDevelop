@@ -189,7 +189,7 @@ void RuleSet::validate()
         if (!r.response.then.empty() && !event(r.response.then)) errors_.push_back(where + ": follow-up to unknown event \"" + r.response.then + "\"");
         for (const std::string& line : r.response.lines) {
             for (const std::string& t : tokens_in(line)) {
-                bool known = false;
+                bool known = t == "league"; // the league's name: every event (BoothInfo::league)
                 for (const std::string& k : e->tokens) known = known || k == t;
                 if (!known) {
                     errors_.push_back(where + ": unknown token {" + t + "} for " + r.event);

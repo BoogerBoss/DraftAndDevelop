@@ -573,6 +573,10 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
     }
     info.playoff = m.request.playoff;
     info.seed = m.setup.seed;
+    if (!w.L.name.empty()) {
+        info.league = w.L.name; // (data/league/league.json)
+        info.analyst_bio = "who played eleven seasons at linebacker in the " + w.L.name;
+    }
     stories(w, m, info);
     missing(w, m, engine, info);
     league_stories(w, m, engine, info);

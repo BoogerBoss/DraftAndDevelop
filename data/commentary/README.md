@@ -67,7 +67,9 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 - **A team's own half is "their own"**: every line goes through `own_side`, so "Statesmen at the Statesmen
   twenty-four" is said "Statesmen at their own twenty-four" (when the team is named earlier in the sentence).
 - **The crew say who they are at the open**: `{pbp_bio}` ("calling the play-by-play"), `{analyst_bio}` ("who played
-  eleven seasons at linebacker in this league").
+  eleven seasons at linebacker in the Football League of America").
+- **The league has a name**: `{league}` ("Football League of America", from `data/league/league.json`) works in every
+  event; say "the {league}" where a crew would name it, "the league" for rankings ("third in the league").
 - **A flag is three voices** (P9-P12, Tier 3): the play-by-play sees it and guesses who (`Flag` / `Penalty`: "Flag down,
   back at the line. Looks like it's on the {flagged} line"; no yards, no down), the referee announces it (`Referee` /
   `PenaltyRef`, speaker `referee`: `{ref_head}. {ref_call}` = "Holding, offense. Ten-yard penalty. Repeat second

@@ -27,7 +27,8 @@ struct BoothInfo {
     std::string pbp_name = "Quinn", analyst_name = "Harmon";
     std::string pbp_full = "Quinn Marlow", analyst_full = "Dale Harmon"; // as they introduce themselves at the open
     // Who they are (Rob 2026-12-01: "who are these people and why are they here?"), said at the open.
-    std::string pbp_bio = "calling the play-by-play", analyst_bio = "who played eleven seasons at linebacker in this league";
+    std::string pbp_bio = "calling the play-by-play", analyst_bio = "who played eleven seasons at linebacker in the Football League of America";
+    std::string league = "Football League of America"; // {league}, every event (Rob 2026-12-03: "the league is called the Football League of America")
     bool playoff = false;
     std::uint64_t seed = 1;
     // A person's name (team, fsim Person): full and last. Empty: the booth uses his position ("the back").
