@@ -245,7 +245,10 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
                                            "lg_rank_picks", "hometown_game", "tie_kind", "tie_ago",
                                            // the game log (box scores) and the public injury reports
                                            "games_logged", "best_rush_yds", "best_rec_yds", "best_pass_yds", "best_sacks", "best_catches",
-                                           "back_games"};
+                                           "back_games",
+                                           // the media guide (age, seasons), the film's labels, and his interview voice (what he
+                                           // says, never the label: README "What the booth may know")
+                                           "age", "season_nth", "years_team", "one_team", "rep_checkdown", "rep_bouncer", "voice"};
     for (const auto& [k, v] : f) CHECK_MESSAGE(allowed.count(k) == 1, k);
     // Season memory lives in the World.
     CHECK_FALSE(info.said_this_season(0, fsim::kPersonQB, "background"));
@@ -258,6 +261,73 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
     bool named = false;
     for (const fcall::Line& l : b.booth->lines()) named = named || l.text.find(qb->last) != std::string::npos;
     CHECK(named);
+}
+
+// Rob's note 2026-12-03 (player colour): age and seasons from the media guide; the film's labels against the league's
+// tape; his interview voice from the shown personality label, only for a man in his third season or later, and never
+// the label itself in a token.
+TEST_CASE("booth feed: age, career, the film's style labels and the interview voice")
+{
+    Lab L;
+    World& w = L.w;
+    const std::string home = w.L.teams[0].id, away = w.L.teams[1].id;
+    const int season = w.year.season;
+    const SimMatch m0 = prepare_sim_match(w, req(w, home, away, 51), false);
+    const std::string qbId = m0.lineups[0][fsim::kPersonQB], rbId = m0.lineups[0][(fsim::kPersonReceiver + 4)];
+    // The league's tape: twelve passers and twelve backs; ours throws the shortest and bounces the most.
+    int n = 0;
+    for (const Player& p : w.st.players) {
+        if (n >= 12) break;
+        if (p.id == qbId || p.id == rbId) continue;
+        StyleStats& s = w.file(p.id).style[season];
+        s.throws = 200;
+        s.throwDepth = 200 * (8.0 + n * 0.3);
+        s.carries = 100;
+        s.outsideRuns = 10 + n;
+        ++n;
+    }
+    {
+        StyleStats& q = w.file(qbId).style[season];
+        q.throws = 200;
+        q.throwDepth = 200 * 5.0;
+        StyleStats& r = w.file(rbId).style[season];
+        r.carries = 100;
+        r.outsideRuns = 45;
+    }
+    Player* qb = w.player(qbId);
+    REQUIRE(qb != nullptr);
+    qb->age = 33;
+    qb->yearsPro = 10;
+    qb->yearsWithTeam = 10;
+    qb->personalityArchetype = "Hothead";
+    const SimMatch m = prepare_sim_match(w, req(w, home, away, 51), false);
+    const fcall::BoothInfo info = booth_info(w, m);
+    fcall::Facts f, rf;
+    fcall::Tokens t, rt;
+    info.background(0, fsim::kPersonQB, f, t);
+    info.background(0, (fsim::kPersonReceiver + 4), rf, rt);
+    CHECK(f["age"] == 33);
+    CHECK(t["age_words"] == "thirty-three");
+    CHECK(f["season_nth"] == 11);
+    CHECK(t["season_words"] == "eleventh");
+    CHECK(f["years_team"] == 11);
+    CHECK(f["one_team"] == 1);
+    CHECK(f["rep_checkdown"] == 1);
+    CHECK(rf["rep_bouncer"] == 1);
+    CHECK(f["voice"] == 6);
+    for (const auto& [k, v] : t) CHECK_MESSAGE(v.find("Hothead") == std::string::npos, k);
+    // a second-year man: no voice yet; a label with nothing a camera would catch: none either
+    qb->yearsPro = 1;
+    fcall::Facts g;
+    fcall::Tokens gt;
+    booth_info(w, m).background(0, fsim::kPersonQB, g, gt);
+    CHECK(g.count("voice") == 0);
+    qb->yearsPro = 10;
+    qb->personalityArchetype = "Mercenary";
+    fcall::Facts h;
+    fcall::Tokens ht;
+    booth_info(w, m).background(0, fsim::kPersonQB, h, ht);
+    CHECK(h.count("voice") == 0);
 }
 
 // #110 C3 stories: the stories management hands the booth - each team's season, the matchup, a player's season line.

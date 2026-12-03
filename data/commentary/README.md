@@ -100,6 +100,10 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   rule (short lines repeat freely). Detail lines about the tackle (`call.*.down.*`) are capped at two a game.
 - **No take on a play a flag wiped out**: an accepted flag on the play means no analyst line about the play.
 - Never claim more than the conditions guarantee. Never a rating, potential, personality or hidden trait.
+- **What the booth may know** (Rob 2026-12-03): what a real crew could. Public facts (age, seasons, teams, the draft,
+  college, the box scores, the injury report). A player's style only as the film shows it (`rep_*`, from the season's
+  visible style stats, never his tendency numbers). His personality only through what he says in an interview
+  (`iv_voice`), never the label ("a diva", "a hothead") and never a number. Hidden traits stay hidden either way.
 - Left / right are the offense's. Short sentences (a line can be cut at a sentence end). At most about 40 words.
 - No real broadcasters' catchphrases or phrasing; no NFL names.
 
@@ -224,13 +228,22 @@ his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`
 `breaker`): facts `<role>_known` (1 when there is any), `<role>_pos_group` (1 CB, 2 S, 3 LB, 4 DL; token
 `{<role>_pos_words}`), `<role>_rookie`, `_years_pro`, `_draft_round` (0 undrafted),
 `_pro_bowls`, `_contract_year`, `_revenge` (he played for the other team in the last three seasons), `_career_td`,
-`_career_pass_td` (before this game; -1 unknown), `_rep_deep_thrower`, `_rep_scrambler`, `_rep_ball_hawk` (his
-reputation from visible play, #74 style stats); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`
-("a third-round pick", "undrafted"), each needing `<role>_known: 1`. Never a rating, potential or hidden trait.
+`_career_pass_td` (before this game; -1 unknown), `_rep_deep_thrower`, `_rep_scrambler`, `_rep_ball_hawk`,
+`_rep_checkdown` (a QB whose throws are in the league's shortest fifth, this season and last, 120+ throws),
+`_rep_bouncer` (a back in the league's top fifth for runs bounced outside, 60+ carries) (his reputation from visible
+play, #74 style stats); his age and career (Rob's note 2026-12-03): `_age`, `_season_nth` (his season in the league,
+this one counted), `_years_team` (his season with this team), `_one_team` (four years or more, all with this team),
+`_voice` (interviews only: see below); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`
+("a third-round pick", "undrafted"), `{<role>_age_words}` ("thirty-three"), `{<role>_season_words}` ("eleventh"),
+`{<role>_team_years_words}`, each needing `<role>_known: 1`. Never a rating, potential or hidden trait.
 
 Storylines from them (event `Angle`): `angle_rookie_first` (a rookie's first career touchdown; once a season),
 `angle_revenge` (a big play against his old team; once a game), `angle_contract_year` (a big play in his contract
-year; once a season), `angle_reputation` with `rep_kind` 1 deep thrower / 2 scrambler / 3 ball hawk (once a game),
+year; once a season), `angle_reputation` with `rep_kind` 1 deep thrower / 2 scrambler / 3 ball hawk / 4 check-down
+passer (a throw under 5 yards in the air that converts a third down) / 5 a back who bounces it (a run bounced outside
+for 10+ yards) (once a game), `angle_career` with `career_kind` 1 32 or older / 2 six seasons or more, all with this team
+/ 3 a ninth season or later / 4 22 or younger, not a rookie (tokens `{career_age}`, `{career_season}`,
+`{career_team_years}`; once a season, in place of the background line),
 `angle_background` (his first notable play: `{background_line}`, "a third-round pick out of Ohio Central"; once a
 season). Each angle has tokens `{<angle>_player}`, `{<angle>_team}` and `{<angle>_other}` (for revenge, `_other` is
 his old team). "Once a season" is the season memory management keeps (`World::boothSaid`).
@@ -534,12 +547,18 @@ off the bench"; review 2026-12-03). `blowout` (21 or more either way) is an inju
 
 `Interview` (slot `interview`): what a player told the crew this week, on his first touch today (the catch, the
 carry, the sack, the pick), from his background (`iv_*`: `iv_back_games` / `{iv_back_words}`, `iv_inj_status` /
-`{iv_inj_injury}`, `iv_revenge`, `iv_new_team`, `iv_first_start`, `iv_contract_year`, `iv_rookie`, `iv_pro_bowls`;
+`{iv_inj_injury}`, `iv_revenge`, `iv_new_team`, `iv_first_start`, `iv_contract_year`, `iv_rookie`, `iv_pro_bowls`,
+`iv_age` / `{iv_age_words}`, `iv_voice`;
 tokens `{iv_player} {iv_team} {iv_other}`). At most three a game; each man once a season (season memory topic
 `interview`). `CoachInterview`: the head coach's plan as his team first takes the ball, from the team's season facts
 and public ranks (`coach_known`, `coach_new`, `streak`, `rank_*` with `{rank_*_nth}`, `team_count`; tokens `{coach}`
 `{coach_last}` `{team}` `{other}` `{team_qb}`). Coach lines use no pronouns. The quotes are written as the crew's
-paraphrase of what was said; they never claim a rating or a hidden trait.
+paraphrase of what was said; they never claim a rating or a hidden trait. `iv_voice` is how he talks to the media, from
+his shown personality label, for a man in his third season or later: 1 the leader (Captain), 2 the worker (Professional,
+Grinder), 3 the competitor, 4 the mentor, 5 the showman (Diva, Free spirit), 6 the fiery one (Hothead); 0 for the rest
+(Steady, Mercenary, Coaster, Locker-room cancer: nothing a camera would catch). Its lines say what he told the crew,
+never the label. The quarterback's story at his first drive hands off (`StoryFollow`) to his age and career
+(`story.qb.old`, `.one_team`, `.young`) or his Pro Bowls.
 
 ## The look before the snap in a live game
 

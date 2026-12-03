@@ -986,3 +986,67 @@ TEST_CASE("names: the surname in the game action; off the field the full name ab
     CHECK(off_full > 0);
     CHECK(off_last > 0);
 }
+
+// Rob's note 2026-12-03: "no comments on age, size, career, tendencies or personality". Age and career are public (the
+// media guide); style only as the film shows it; personality only as what a man says in his interview, never the label.
+TEST_CASE("player colour: age and career on a big play, the QB's age in his story, his voice in the interview")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int career = 0, story = 0, voice = 0, old_iv = 0;
+    for (std::uint64_t seed = 111; seed <= 122; ++seed) {
+        BoothInfo bi = info(seed);
+        // the home side: a 34-year-old quarterback in his 13th season; every other man 28, his 6th season, all with this
+        // team; the visitors 22 in their second season. Voices by slot (1-6).
+        bi.background = [](int team, int p, Facts& f, Tokens& t) {
+            const bool qb = team == 0 && p == fsim::kPersonQB;
+            const bool back = team == 0 && p == fsim::kPersonReceiver + 4; // a 33-year-old back (his interview)
+            const int age = qb ? 34 : back ? 33 : team == 0 ? 28 : 22, nth = qb ? 13 : back ? 11 : team == 0 ? 6 : 2;
+            f["age"] = age;
+            t["age_words"] = number_words(age);
+            f["season_nth"] = nth;
+            t["season_words"] = ordinal_words(nth);
+            f["years_team"] = nth;
+            t["team_years_words"] = ordinal_words(nth);
+            f["one_team"] = team == 0;
+            f["years_pro"] = nth - 1;
+            f["voice"] = 1 + (p % 6);
+            if (qb) { // a season so far, for his story at the first drive
+                f["season_games"] = 5;
+                f["season_att"] = 160;
+                f["season_comp"] = 104;
+                f["season_pass_yds"] = 1240;
+                f["season_pass_td"] = 9;
+                f["season_int"] = 3;
+            }
+        };
+        const Broadcast b = broadcast_game(setup(seed), rs, bi);
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("ang.career.", 0) == 0) {
+                ++career;
+                CHECK_MESSAGE((l.text.find("thirty-four") != std::string::npos || l.text.find("sixth") != std::string::npos ||
+                               l.text.find("twenty-two") != std::string::npos || l.text.find("thirteenth") != std::string::npos ||
+                               l.text.find("lifer") != std::string::npos || l.text.find("thirty-three") != std::string::npos || l.text.find("eleventh") != std::string::npos),
+                              l.text);
+            }
+            if (l.rule == "story.qb.old") {
+                ++story;
+                CHECK(l.text.find("thirty-four") != std::string::npos);
+            }
+            if (l.rule.rfind("iv.voice.", 0) == 0) {
+                ++voice;
+                CHECK(l.slot == "interview");
+                CHECK((l.text.find("told us") != std::string::npos || l.text.find("this week") != std::string::npos));
+            }
+            old_iv += l.rule == "iv.old";
+            // never the personality label, never a number for it
+            for (const char* w : {"Captain", "Diva", "Hothead", "Mercenary", "Coaster", "cancer", "Free spirit", "personality"})
+                CHECK_MESSAGE(l.text.find(w) == std::string::npos, l.rule << ": " << l.text);
+        }
+    }
+    MESSAGE("career angles " << career << ", QB age stories " << story << ", interview voices " << voice << ", veteran interviews " << old_iv);
+    CHECK(career > 0);
+    CHECK(story > 0);
+    CHECK(voice > 0);
+    CHECK(old_iv > 0);
+}

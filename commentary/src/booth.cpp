@@ -48,7 +48,7 @@ const std::vector<std::string> kSnapFacts = {
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
     "wp_after", "wp_swing", "wp_swing_abs", "lead_change", "lead_taken", "tied_now", "margin_after", "next_down",
-    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status",
+    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "career_kind", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status",
     "form_league_rank", "form_near", "ties_kind", "ties_ago",
     // the line writer's (#110): where a run went, the flag's yards, the score before the snap, the drive so far
     "run_crossed", "run_side", "run_gap", "run_scheme", "run_design_side", "cutback", "foul_yards", "foul_first_down",
@@ -322,7 +322,7 @@ std::string margin_words(int margin)
 // Each storyline's team and the other team: {lead_change_team}, {lead_change_other} ... (each needs its own angle).
 const std::vector<std::string> kAngleNames = {"lead_change", "tied", "comeback", "big_swing", "big_day", "qb_hot", "qb_cold", "drops",
                                               "stuffed", "sacks_allowed", "drive", "turnover_points", "three_out", "rookie_first",
-                                              "revenge", "contract_year", "reputation", "background", "season_form", "roster", "ties"};
+                                              "revenge", "contract_year", "reputation", "background", "career", "season_form", "roster", "ties"};
 // A person's background (BoothInfo::background), per role on the snap: carrier_rookie, catcher_college ...
 const std::vector<std::string> kRoles = {"qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "coverer", "breaker"};
 const std::vector<std::string> kBgFacts = {"pos_group", "rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
@@ -342,9 +342,12 @@ const std::vector<std::string> kBgFacts = {"pos_group", "rookie", "years_pro", "
                                            // his game log this season (the earlier games' box scores): season highs, back
                                            // from an injury (the public reports: listed out last week)
                                            "games_logged", "best_rush_yds", "best_rec_yds", "best_pass_yds", "best_sacks", "best_catches",
-                                           "back_games"};
+                                           "back_games",
+                                           // age and career (public), the film's style labels, his voice in interviews (#110 fog:
+                                           // what he says, never the personality label; README "What the booth may know")
+                                           "age", "season_nth", "years_team", "one_team", "rep_checkdown", "rep_bouncer", "voice"};
 const std::vector<std::string> kBgTokens = {"pos_words", "college", "hometown", "draft_words", "inj_injury", "old_team", "pick_words", "tie_name",
-                                            "tie_team", "tie_college", "back_words"};
+                                            "tie_team", "tie_college", "back_words", "age_words", "season_words", "team_years_words"};
 // A missing player (BoothInfo::missing), told as a story (kMissing).
 const std::vector<std::string> kMissingFacts = {"out_rank", "out_group", "out_leader", "out_pro_bowl", "out_timeline", "out_weeks", "out_nth",
                                                 "has_out_sub", "out_sub_first"};
@@ -452,6 +455,12 @@ EventDef with_angle_teams(EventDef e)
     }
     e.tokens.push_back("background_line");
     e.needs.push_back({"background_line", "angle_background", 1, kAny});
+    // His age and career on a big play (Rob's note 2026-12-03): career_kind 1 the old hand (32+), 2 one team all career, 3 a
+    // long career (ninth season+), 4 young (22 or under, not a rookie).
+    for (const char* k : {"career_age", "career_season", "career_team_years"}) {
+        e.tokens.push_back(k);
+        e.needs.push_back({k, "angle_career", 1, kAny});
+    }
     // Background per role: facts carrier_rookie ...; tokens {carrier_college} ... (the role's person must be known
     // and his background loaded: <role>_known = 1).
     for (const std::string& r : kRoles) {
@@ -2264,9 +2273,31 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
                 if (pp == fsim::kPersonQB && bf("rep_deep_thrower") > 0 && rec.completed && rec.air_yards >= 200) rep = 1;
                 if (pp == fsim::kPersonQB && bf("rep_scrambler") > 0 && rec.kind == PlayKind::Scramble && f.at("gain") >= 8) rep = 2;
                 if (rec.interceptor >= 0 && bf("rep_ball_hawk") > 0) rep = 3;
+                // a run bounced outside for a big gain, from a back the film says looks for the edge
+                if (rec.kind == PlayKind::Run && rec.carrier == pp && rec.bounced && bf("rep_bouncer") > 0 && f.at("gain") >= 10) rep = 5;
                 if (rep > 0 && !rep_said_.count(who)) {
                     angles_.push_back({"reputation", 4, pt, pp, {}, {{"angle_reputation", 4}, {"rep_kind", double(rep)}}});
                     rep_said_.insert(who);
+                }
+                // His age and career (Rob's note 2026-12-03), once a season, in place of the background line that play.
+                if (!introduced_.count(who) && !said(pt, pp, "career")) {
+                    const int age = int(bf("age")), nth = int(bf("season_nth"));
+                    int kind = 0;
+                    if (age >= 32) kind = 1;
+                    else if (bf("one_team") > 0 && nth >= 6) kind = 2;
+                    else if (nth >= 9) kind = 3;
+                    else if (age > 0 && age <= 22 && bf("rookie") == 0) kind = 4;
+                    if (kind > 0) {
+                        const auto tk = [&](const char* k) {
+                            const auto it = b.tokens.find(k);
+                            return it == b.tokens.end() ? std::string() : it->second;
+                        };
+                        angles_.push_back({"career", 2, pt, pp,
+                                           {{"career_age", tk("age_words")}, {"career_season", tk("season_words")}, {"career_team_years", tk("team_years_words")}},
+                                           {{"angle_career", 2}, {"career_kind", double(kind)}}});
+                        introduced_.insert(who);
+                        mark(pt, pp, "career");
+                    }
                 }
                 if (!introduced_.count(who) && !said(pt, pp, "background")) {
                     const auto tk = [&](const char* k) {
@@ -2285,6 +2316,14 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
                     }
                 }
             }
+        }
+    }
+    // The film's check-down passer (rep_kind 4): a short throw (under 5 yd in the air) that moves the chains on third down.
+    if (rec.completed && rec.down == 3 && rec.air_yards < 50 && f.at("first_down") > 0 && !rep_said_.count({o, fsim::kPersonQB})) {
+        const Background& b = background(o, fsim::kPersonQB);
+        if (b.facts.count("rep_checkdown") && b.facts.at("rep_checkdown") > 0) {
+            angles_.push_back({"reputation", 4, o, fsim::kPersonQB, {}, {{"angle_reputation", 4}, {"rep_kind", 4.0}}});
+            rep_said_.insert({o, fsim::kPersonQB});
         }
     }
     // His season so far (#110 C3 stories): a back's, a receiver's or a pass rusher's year, the first time he touches the ball

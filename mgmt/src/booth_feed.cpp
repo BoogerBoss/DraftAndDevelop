@@ -641,7 +641,36 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
     // Jersey numbers (the referee's "number seventy-four"), dealt from the league's ranges (jersey.h).
     auto numbers = std::make_shared<std::array<std::map<std::string, int>, 2>>();
     for (int s = 0; s < 2; ++s) (*numbers)[std::size_t(s)] = jersey_numbers(w, ids[std::size_t(s)]);
-    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
+    // The league's film on style (#110, Rob's note 2026-12-03): this season and last, what a quarterback's throws and a back's
+    // runs have looked like next to everybody else's. The bottom fifth of the throw depths is a check-down passer; the top
+    // fifth of the share of runs bounced outside is a runner who looks for the edge (public: anybody can watch the tape).
+    struct StyleCuts {
+        double depth = -1, bounce = 2;
+    };
+    auto cuts = std::make_shared<StyleCuts>();
+    {
+        std::vector<double> depths, bounces;
+        for (const auto& [id, file] : w.files) {
+            int throws = 0, carries = 0, outside = 0;
+            double depth = 0;
+            for (const auto& [yr, s] : file.style)
+                if (yr >= season - 1 && yr <= season) {
+                    throws += s.throws;
+                    depth += s.throwDepth;
+                    carries += s.carries;
+                    outside += s.outsideRuns;
+                }
+            if (throws >= 120) depths.push_back(depth / throws);
+            if (carries >= 60) bounces.push_back(double(outside) / carries);
+        }
+        auto at = [](std::vector<double>& v, double q) {
+            std::sort(v.begin(), v.end());
+            return v[std::min(v.size() - 1, std::size_t(q * double(v.size())))];
+        };
+        if (depths.size() >= 8) cuts->depth = at(depths, 0.2);
+        if (bounces.size() >= 8) cuts->bounce = at(bounces, 0.8);
+    }
+    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers, cuts](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
         const Player* p = who(*wp, mc, side, person);
         if (!p) return;
         World& W = *wp;
@@ -663,6 +692,24 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         }
         f["rookie"] = p->yearsPro == 0;
         f["years_pro"] = p->yearsPro;
+        // Age and career (public: the media guide). His season in the league and with this team, counting this one.
+        f["age"] = p->age;
+        t["age_words"] = fcall::number_words(p->age);
+        f["season_nth"] = p->yearsPro + 1;
+        t["season_words"] = fcall::ordinal_words(p->yearsPro + 1);
+        f["years_team"] = p->yearsWithTeam + 1;
+        t["team_years_words"] = fcall::ordinal_words(p->yearsWithTeam + 1);
+        f["one_team"] = p->yearsPro >= 4 && p->yearsWithTeam >= p->yearsPro;
+        // His voice in interviews (#110 fog: never the label itself, only what he says): the shown personality
+        // label, for a man the media has known two seasons or more. 1 the leader (Captain), 2 the worker
+        // (Professional, Grinder), 3 the competitor, 4 the mentor, 5 the showman (Diva, Free spirit), 6 the fiery one
+        // (Hothead); the rest (Steady, Mercenary, Coaster, Locker-room cancer) say nothing a camera would catch.
+        if (p->yearsPro >= 2) {
+            static const std::pair<const char*, int> kVoice[] = {{"Captain", 1}, {"Professional", 2}, {"Grinder", 2}, {"Competitor", 3},
+                                                                 {"Mentor", 4}, {"Diva", 5}, {"Free spirit", 5}, {"Hothead", 6}};
+            for (const auto& [name, v] : kVoice)
+                if (p->personalityArchetype == name) f["voice"] = v;
+        }
         f["draft_round"] = file.draftRound;
         f["pro_bowls"] = file.proBowls;
         if (!p->college.empty()) t["college"] = p->college;
@@ -854,11 +901,15 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
                 st.throwDepth += s.throwDepth;
                 st.interceptions += s.interceptions;
                 st.games += s.games;
+                st.carries += s.carries;
+                st.outsideRuns += s.outsideRuns;
             }
         if (person == fsim::kPersonQB) {
             if (st.throws >= 120 && st.throwDepth / st.throws >= 9.5) f["rep_deep_thrower"] = 1;
             if (st.dropbacks >= 150 && double(st.scrambles) / st.dropbacks >= 0.07) f["rep_scrambler"] = 1;
+            if (st.throws >= 120 && cuts->depth > 0 && st.throwDepth / st.throws <= cuts->depth) f["rep_checkdown"] = 1;
         }
+        if (st.carries >= 60 && double(st.outsideRuns) / st.carries >= cuts->bounce) f["rep_bouncer"] = 1;
         if (st.games >= 8 && st.interceptions >= 4) f["rep_ball_hawk"] = 1;
     };
     info.said_this_season = [wp, mc, season](int side, int person, const std::string& topic) {
