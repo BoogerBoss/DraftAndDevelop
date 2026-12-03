@@ -1529,3 +1529,79 @@ TEST_CASE("#92 (Rob 2026-12-02): a blocker's play recognition sees the stunt and
     CHECK(hi > lo + 0.08);
 }
 
+
+TEST_CASE("#92 the full card (Rob 2026-12-02): a man doing another position's job plays it with his own card" * doctest::test_suite("slow"))
+{
+    // Unsent, every card read falls back to what the sim played before: the same plays.
+    for (int play = 0; play < 8; ++play)
+        for (int i = 0; i < 6; ++i) {
+            PassSetup a = setup(play, i % 2 ? Coverage::Cover0 : Coverage::FireZone, 92500 + std::uint64_t(i) * 23 + std::uint64_t(play) * 3);
+            PassSetup b = a;
+            b.qb.card = RatingCard{};
+            CHECK(PassPlay(a).run().yards == PassPlay(b).run().yards);
+        }
+    struct Out {
+        double plays = 0, pressure = 0, scrambles = 0, scr_yards = 0, tipped = 0;
+    };
+    auto dropbacks = [](std::initializer_list<Coverage> covs, int reps, auto set) {
+        Out o;
+        for (Coverage c : covs)
+            for (int play = 0; play < 10; ++play)
+                for (int i = 0; i < reps; ++i) {
+                    PassSetup s = setup(play, c, 92600 + std::uint64_t(i) * 29 + std::uint64_t(play) * 11 + std::uint64_t(c) * 401);
+                    set(s);
+                    const PassReport r = PassPlay(s).run();
+                    o.plays += 1;
+                    o.pressure += r.pressured || r.outcome == PassOutcome::Sack;
+                    o.scrambles += r.scramble;
+                    if (r.scramble) o.scr_yards += r.yards;
+                    o.tipped += r.tipped;
+                }
+        return o;
+    };
+    // The QB's speed: faster, he scrambles more.
+    auto qb_speed = [&](int v) { return dropbacks({Coverage::Cover1, Coverage::Cover3}, 60, [v](PassSetup& s) { s.qb.card.set(Rating::Speed, v); s.qb.scramble = 90; }); };
+    const Out slow = qb_speed(50), fast = qb_speed(95);
+    // The back picking up blitzers with his pass-block ratings.
+    auto back_pb = [&](int v) {
+        return dropbacks({Coverage::Cover0, Coverage::FireZone}, 50, [v](PassSetup& s) {
+            for (Rating r : {Rating::PassBlockPower, Rating::PassBlockTechnique, Rating::PassBlockFootwork, Rating::Strength}) s.receivers[4].card.set(r, v);
+        });
+    };
+    const Out pb_lo = back_pb(40), pb_hi = back_pb(99);
+    // Blitzers rushing with their own pass-rush ratings.
+    auto blitz = [&](int v) {
+        return dropbacks({Coverage::Cover0, Coverage::FireZone}, 50, [v](PassSetup& s) {
+            for (SkillRatings& d : s.defenders)
+                for (Rating r : {Rating::PowerRush, Rating::TechniqueRush, Rating::SpeedRush, Rating::GetOff, Rating::Strength}) d.card.set(r, v);
+        });
+    };
+    const Out bl_lo = blitz(40), bl_hi = blitz(99);
+    // The QB carrying it: his ball-carrying ratings.
+    auto qb_carry = [&](int v) {
+        return dropbacks({Coverage::Cover1, Coverage::Cover3}, 60, [v](PassSetup& s) {
+            s.qb.scramble = 90;
+            for (Rating r : {Rating::BreakTackle, Rating::Spin, Rating::JumpCut, Rating::DeadLeg, Rating::StopAndGo, Rating::Hurdle, Rating::Balance, Rating::Trucking})
+                s.qb.card.set(r, v);
+        });
+    };
+    const Out ca_lo = qb_carry(40), ca_hi = qb_carry(99);
+    // Linebackers and safeties taking on lead and seal blocks with their strength and anchor.
+    auto take_on = [](int v) {
+        return carries(25, 92700, [v](PassSetup& s) {
+            for (SkillRatings& d : s.defenders)
+                for (Rating r : {Rating::Strength, Rating::Anchor}) d.card.set(r, v);
+        });
+    };
+    const double to_lo = take_on(40), to_hi = take_on(99);
+    MESSAGE("QB speed 50 / 95: scrambles " << slow.scrambles / slow.plays << " / " << fast.scrambles / fast.plays << "; the back's pass block 40 / 99: pressure "
+                                          << pb_lo.pressure / pb_lo.plays << " / " << pb_hi.pressure / pb_hi.plays << "; blitzers' rush 40 / 99: pressure "
+                                          << bl_lo.pressure / bl_lo.plays << " / " << bl_hi.pressure / bl_hi.plays << "; the QB's carrying 40 / 99: yards a scramble "
+                                          << ca_lo.scr_yards / std::max(1.0, ca_lo.scrambles) << " / " << ca_hi.scr_yards / std::max(1.0, ca_hi.scrambles)
+                                          << "; defenders' strength and anchor 40 / 99: yards a carry " << to_lo << " / " << to_hi);
+    CHECK(fast.scrambles > slow.scrambles * 1.2);
+    CHECK(pb_lo.pressure > pb_hi.pressure + 0.01);
+    CHECK(bl_hi.pressure > bl_lo.pressure + 0.01);
+    CHECK(ca_hi.scr_yards / std::max(1.0, ca_hi.scrambles) > ca_lo.scr_yards / std::max(1.0, ca_lo.scrambles));
+    CHECK(to_lo > to_hi);
+}

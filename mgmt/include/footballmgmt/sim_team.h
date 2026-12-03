@@ -146,6 +146,25 @@ template <class R> void game_traits(const World& w, const Player& p, R& r)
 inline bool defensive_group(const std::string& g) { return g == "DL" || g == "Edge" || g == "LB" || defensive_back(g); }
 
 // A skill player (receivers, backs, tight ends, defenders, returners, the core).
+// The full rating card (Rob 2026-12-02, #92): every on-field rating for every player, so a man doing another position's
+// job plays it with his own rating (the sim's card.h). The movement ratings against his position, as the fields; the
+// rest as they are.
+inline fsim::RatingCard full_card(const Reader& x)
+{
+    fsim::RatingCard c;
+    for (int i = 0; i < fsim::kRatingCount; ++i) {
+        const auto r = static_cast<fsim::Rating>(i);
+        const char* k = fsim::rating_key(r);
+        const bool move = r == fsim::Rating::Acceleration || r == fsim::Rating::Agility || r == fsim::Rating::ChangeOfDirection;
+        try {
+            c.set(r, move ? x.move(k) : x.r(k));
+        } catch (const DataError&) {
+            // (a rating not on this save's cards: unsent)
+        }
+    }
+    return c;
+}
+
 inline fsim::SkillRatings skill(const World& w, const Player& p)
 {
     const Reader x{w, p};
@@ -223,6 +242,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.recovery = x.r("recovery"); // #89 C: energy back between plays
     s.resilience = x.personality("resilience");
     game_traits(w, p, s); // #93 / #90
+    s.card = full_card(x); // (#92: every rating)
     return s;
 }
 
@@ -263,6 +283,7 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.weight = x.kg();
     l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
     game_traits(w, p, l);                               // #93 / #90
+    l.card = full_card(x); // (#92: every rating)
     return l;
 }
 
@@ -301,6 +322,7 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.weight = x.kg();
     l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
     game_traits(w, p, l);                               // #93 / #90
+    l.card = full_card(x); // (#92: every rating)
     return l;
 }
 
@@ -344,6 +366,7 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.resilience = x.personality("resilience");
     game_traits(w, p, q); // #93 / #90
     q.weight = x.kg();
+    q.card = full_card(x); // (#92: every rating)
     return q;
 }
 

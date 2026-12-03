@@ -393,6 +393,8 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
     r.each_technical_split([&](int& v) { v -= d; });
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_physical_split([&](int& v) { v -= d; });
+    card_take(r.card, d);
+    card_lower(r.card, RatingArea::Physical, d); // (as his speed above)
     return r;
 }
 inline QbRatings backup_of(QbRatings r, int d = 7)
@@ -400,6 +402,7 @@ inline QbRatings backup_of(QbRatings r, int d = 7)
     for (int* v : {&r.arm, &r.accuracy, &r.pocket}) *v -= d; // (decisions is in each_mental: it was lowered twice)
     r.each_mental([&](int& v) { v -= d; });
     r.each_accuracy([&](int& v) { v -= d; });
+    card_take(r.card, d);
     return r;
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
@@ -407,6 +410,8 @@ inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_run_split([&](int& v) { v -= d; });
+    card_take(r.card, d);
+    card_lower(r.card, RatingArea::Physical, d); // (as his strength and speed above)
     return r;
 }
 

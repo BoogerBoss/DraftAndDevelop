@@ -50,18 +50,21 @@ void take(SkillRatings& r, int d)
     r.each_technical_split([&](int& v) { v = lower(v, d); });
     r.each_mental_split([&](int& v) { v = lower(v, d); });
     r.each_physical_split([&](int& v) { v = lower(v, d); });
+    card_take(r.card, d); // (the card)
 }
 void take(LinemanRatings& r, int d)
 {
     for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
     r.each_run_split([&](int& v) { v = lower(v, d); });
+    card_take(r.card, d); // (the card)
 }
 void take(QbRatings& r, int d)
 {
     r.each_accuracy([&](int& v) { v = lower(v, d); });
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
+    card_take(r.card, d); // (the card)
 }
 // A lapse on this snap: a late reaction - his reads down (a receiver's hands too).
 void lapse(SkillRatings& r, int d, int hands)
@@ -69,16 +72,19 @@ void lapse(SkillRatings& r, int d, int hands)
     r.anticipation = lower(r.anticipation, d);
     r.play_recognition = lower(r.play_recognition, d);
     r.hands = lower(r.hands, hands);
+    card_lapse(r.card, d); // (the card)
 }
 void lapse(LinemanRatings& r, int d, int)
 {
     r.anticipation = lower(r.anticipation, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
+    card_lapse(r.card, d); // (the card)
 }
 void lapse(QbRatings& r, int d, int)
 {
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
+    card_lapse(r.card, d); // (the card)
 }
 // Screens behind the line (QB realism follow-up, Rob 2026-11-22: toward the NFL's share of throws behind
 // the line): the bubble on this share of early-down calls from 3+ to go, the back's slip screen on 1st or

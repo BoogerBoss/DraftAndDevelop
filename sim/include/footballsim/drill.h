@@ -1,5 +1,6 @@
 #pragma once
 
+#include "footballsim/card.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -92,6 +93,7 @@ struct LinemanRatings {
     // are lighter and quicker, a little less strong.
     static LinemanRatings tackle(int overall);
     static LinemanRatings edge_rusher(int overall);
+    RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
 BodyParams body_params_from(const LinemanRatings& r);

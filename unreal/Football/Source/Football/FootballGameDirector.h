@@ -147,7 +147,10 @@ private:
 	int32 HumanTeam = 0;             // the side you play when not playing both
 	FString Names[2] = {TEXT("HOME"), TEXT("AWAY")};
 	TUniquePtr<fsim::PassPlay> Play;
-	fsim::PassSetup Call;
+	// The snap's setup, on the heap (the full rating card, #92, made it big enough to push the director past the 64 KB
+	// Unreal allows a class's size in its reflection data); Call names it as before.
+	TUniquePtr<fsim::PassSetup> CallStore = MakeUnique<fsim::PassSetup>();
+	fsim::PassSetup& Call = *CallStore;
 	int32 Choice = 0;                // the human's pick (0-5 passes, 6-10 runs)
 	fsim::EyesStart Eyes = fsim::EyesStart::Middle;
 	EStage Stage = EStage::PreSnap;
