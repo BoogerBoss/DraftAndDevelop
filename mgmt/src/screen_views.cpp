@@ -135,6 +135,45 @@ std::vector<Todo> section_todos(const GameSession& s, const std::string& sec)
     return out;
 }
 
+// ---------------------------------------------------------------- The shell
+
+Shell shell(const GameSession& s)
+{
+    const World& w = s.w();
+    const std::string& me = s.team();
+    Shell v;
+    const Team& t = w.L.team(me);
+    v.teamId = me;
+    v.teamName = t.fullName;
+    v.primary = t.primary;
+    const TeamRecord& r = s.standings_now().of(me);
+    v.standing = r.record() + "  ·  " + ordinal(r.divRank) + " in the " + w.L.division(t.divisionId).name;
+    std::string part = w.part();
+    if (!part.empty()) part[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(part[0])));
+    v.dateLine = std::string(kWeekday[weekday(w.today)]) + " " + date_label(w.today) + "  ·  " + part;
+    const Stop nx = s.next_stop();
+    v.nextLine = s.next_stop_line();
+    if (v.nextLine.rfind("Next stop: ", 0) == 0) v.nextLine = v.nextLine.substr(11);
+    v.nextHard = nx.hard;
+    v.nextDetail = s.next_stop_detail();
+    v.daysToNext = std::max(0, nx.day - w.today);
+    v.openTodos = s.open_todos();
+    v.openDecisions = s.open_decisions();
+    const StopKind k = s.stop().kind;
+    v.stopKind = to_string(k);
+    switch (k) {
+    case StopKind::FreeAgency: v.stopScreen = {"Transactions", "Free agency"}; break;
+    case StopKind::Cutdown: v.stopScreen = {"Team", "Roster"}; break;
+    case StopKind::TradeDeadline: v.stopScreen = {"Transactions", "Trades"}; break;
+    case StopKind::Playoffs:
+    case StopKind::SeasonOver: v.stopScreen = {"League", "Standings"}; break;
+    case StopKind::Draft: v.stopScreen = {"Scouting", "Draft room"}; break;
+    case StopKind::Expiring: v.stopScreen = {"Transactions", "Expiring contracts"}; break;
+    default: v.stopScreen = {"Home", "Hub"}; break; // the week's stops (recap, Saturday, game day) and the start
+    }
+    return v;
+}
+
 // ---------------------------------------------------------------- Home: This week
 
 HomeWeek home_week(const GameSession& s)

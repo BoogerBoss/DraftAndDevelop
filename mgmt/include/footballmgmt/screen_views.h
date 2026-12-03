@@ -56,6 +56,22 @@ struct SectionTop {
 // The open to-dos that belong to a section (the session's, plus the prototype's samples).
 std::vector<Todo> section_todos(const GameSession& s, const std::string& section);
 
+// ---- The shell: the top bar on every screen (ui-spec.md section 2)
+
+struct Shell {
+    std::string teamId, teamName, primary; // the badge: "CLE", "Cleveland Iron", "#A23B2C"
+    std::string standing;                  // "4-4  ·  1st in the Capital"
+    std::string dateLine;                  // "Mon Nov 1 2027  ·  Regular"
+    std::string nextLine;                  // "Sun Nov 7: game day vs Chicago Blizzard · 6 days"
+    bool nextHard = false;                 // the next stop is a major event (warn)
+    std::vector<std::string> nextDetail;   // what Continue will sim on the way
+    int daysToNext = 0;                    // days from today to the next stop (Continue's pace: about 4 s in all)
+    int openTodos = 0, openDecisions = 0;  // the bell
+    std::string stopKind;                  // where you are: "Game day", "Trade deadline", ... ("None" between stops)
+    Link stopScreen;                       // where that stop opens: Home's This week for the weekly ones, else its screen
+};
+Shell shell(const GameSession& s);
+
 // ---- Home: This week
 
 struct MatchSide {

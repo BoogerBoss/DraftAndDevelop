@@ -4,6 +4,7 @@
 
 #include <set>
 
+#include "footballmgmt/dates.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/world.h"
@@ -153,4 +154,22 @@ TEST_CASE("screen views: the section overviews read your team and the league [sl
     const auto b = ui::business_overview(s);
     CHECK(b.sample);
     for (const auto& td : ui::section_todos(s, "Business")) CHECK(td.sample);
+}
+
+TEST_CASE("screen views: the shell reads your club, the date and the next stop [slow]")
+{
+    GameSession& s = season_two();
+    const World& w = s.w();
+    const auto sh = ui::shell(s);
+    CHECK(sh.teamId == "CLE");
+    CHECK(sh.teamName == w.L.team("CLE").fullName);
+    CHECK(sh.primary == w.L.team("CLE").primary);
+    CHECK(sh.standing.find(s.standings_now().of("CLE").record()) == 0);
+    CHECK(sh.dateLine.find(date_label(w.today)) != std::string::npos);
+    CHECK(sh.nextLine.rfind("Next stop: ", 0) == std::string::npos);
+    CHECK(sh.daysToNext == s.next_stop().day - w.today);
+    CHECK(sh.openTodos == s.open_todos());
+    CHECK(sh.openDecisions == s.open_decisions());
+    CHECK(sh.stopKind == to_string(s.stop().kind));
+    CHECK(!sh.stopScreen.section.empty());
 }

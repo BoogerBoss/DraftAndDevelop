@@ -7,7 +7,8 @@
 //   - every management call runs on the front's own worker thread (management keeps thread_local caches keyed on the
 //     World, so one thread owns it), and the caller reads copies (snapshot()) from any thread at any time,
 //   - nothing here includes nlohmann or Unreal (the sim's own headers come in for the game you play yourself).
-// The UI prototype's headless session (game_session.h) is what it drives.
+// The UI prototype's headless session (game_session.h) is what it drives. The management screens' content comes as
+// the screen views (screen_views.h, plain data with tones): the same the prototype draws, worked out on the worker.
 
 #include <cstdint>
 #include <memory>
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "footballcall/booth.h"
+#include "footballmgmt/screen_views.h"
 #include "footballmgmt/sim_tracker.h"
 #include "footballsim/game.h"
 
@@ -71,6 +73,23 @@ struct FrontView {
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
     std::string matchup;        // today's game: "Week 3: Chicago Bears at Dallas Cowboys"
     bool playing = false;       // your game is out in the engine (take_match); the rest of the day waits for it
+
+    // The management screens (docs/design/ui-spec.md), filled once you've picked your team (screens = true): the top
+    // bar, Home's This week and the six section overviews. Links name screens as the prototype does ("Team",
+    // "Depth chart"; "Hub" = the section's overview).
+    bool screens = false;
+    ui::Shell shell;
+    ui::HomeWeek home;
+    ui::TeamOverview team;
+    ui::StaffOverview staff;
+    ui::ScoutingOverview scouting;
+    ui::TransactionsOverview transactions;
+    ui::LeagueOverview league;
+    ui::BusinessOverview business;
+
+    // Continue a day at a time (step_day): the last step's result. stepAtStop: Continue's stop is reached (or nothing
+    // moved): stop stepping and open shell.stopScreen. lastSim's first line reads "N days: <from> to <to>" meanwhile.
+    bool stepAtStop = true;
 };
 
 // Your game, handed to the engine to play: the sim's setup (both teams as management built them for this game, full
@@ -107,6 +126,11 @@ public:
     void new_league(const FrontOptions& o);
     void choose_team(const std::string& teamId);
     void advance();                       // Continue
+    // Continue, one day of it (ui-spec: Continue walks Home's calendar a day at a time). The UI calls it again every
+    // min(0.3, 4 / shell.daysToNext) s while snapshot().stepAtStop is false; stop stepping = stop calling it.
+    void step_day();
+    void go_to_game_day();                // Home's "Go to game day": sims to your next game's day (staff decide on the way)
+    void sim_game();                      // Home's "Sim the game": sims past your next game
     // Game day: Continue, but your game comes out to the engine (take_match) instead of the sim playing it. The other
     // games are simmed meanwhile; once your game is finished the day ends and the Continue goes on to the recap.
     void play_game();

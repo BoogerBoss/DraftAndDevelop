@@ -18,10 +18,16 @@
 
 namespace fmgmt {
 
+namespace {
+const char* const kStepJob = "Continuing a day";
+} // namespace
+
 struct Front::Impl {
     std::unique_ptr<GameSession> s;
     std::atomic<GameSession*> live{nullptr}; // for stop() from the caller's thread
     bool chosen = false;                     // you picked your team (worker thread only)
+    int stepFrom = -1;                       // the day a run of step_day began (-1: none running; worker thread only)
+    bool stepAtStop = true;                  // the last step reached Continue's stop (worker thread only)
     mutable std::mutex m;               // guards view, jobs, quit
     std::condition_variable cv;
     std::deque<std::pair<std::string, std::function<void()>>> jobs; // (what it's doing, the job)
@@ -107,6 +113,7 @@ struct Front::Impl {
                 if (quit) return;
                 job = std::move(jobs.front());
                 jobs.pop_front();
+                if (job.first != kStepJob) stepFrom = -1; // anything else ends a run of steps
                 view.busy = true;
                 view.busyText = job.first;
                 ++view.version;
@@ -196,6 +203,19 @@ struct Front::Impl {
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
 
+        v.stepAtStop = stepAtStop;
+        if (chosen) {
+            v.screens = true;
+            v.shell = ui::shell(*s);
+            v.home = ui::home_week(*s);
+            v.team = ui::team_overview(*s);
+            v.staff = ui::staff_overview(*s);
+            v.scouting = ui::scouting_overview(*s);
+            v.transactions = ui::transactions_overview(*s);
+            v.league = ui::league_overview(*s);
+            v.business = ui::business_overview(*s);
+        }
+
         if (chosen && s->stop().kind == StopKind::GameDay) {
             const GameSession::NextGame ng = s->next_game();
             if (ng.week > 0 && ng.day == w.today) {
@@ -252,6 +272,58 @@ void Front::advance()
         if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
         p_->s->stop_request = false;
         p_->s->advance();
+    });
+}
+
+void Front::step_day()
+{
+    p_->push(kStepJob, [this] {
+        if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        GameSession& s = *p_->s;
+        World& w = s.w();
+        const int before = w.today;
+        if (p_->stepFrom < 0) p_->stepFrom = before;
+        p_->stepAtStop = true; // until this day is done
+        // one day of Continue: a daily hook asks it to return at the day's end (the same path as Stop, which a save replays)
+        w.dailyHooks.push_back({"front-step", [&s](World&) { s.stop_request = true; }});
+        struct Unhook {
+            World& w;
+            ~Unhook()
+            {
+                auto& h = w.dailyHooks;
+                h.erase(std::remove_if(h.begin(), h.end(), [](const auto& x) { return x.first == "front-step"; }), h.end());
+            }
+        } unhook{w};
+        s.stop_request = false;
+        const Stop st = s.advance();
+        p_->stepAtStop = !(st.kind == StopKind::None && w.today > before);
+        const int n = w.today - p_->stepFrom;
+        const std::string line = std::to_string(n) + (n == 1 ? " day: " : " days: ") + date_label(p_->stepFrom) + " to " + date_label(w.today);
+        if (s.last_sim.empty()) s.last_sim.push_back(line);
+        else s.last_sim.front() = line;
+        if (p_->stepAtStop) p_->stepFrom = -1;
+    });
+}
+
+void Front::go_to_game_day()
+{
+    p_->push("To game day", [this] {
+        if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        const GameSession::NextGame ng = p_->s->next_game();
+        if (ng.week == 0) throw std::runtime_error("no game on the schedule");
+        p_->s->stop_request = false;
+        p_->s->fast_forward(ng.day);
+    });
+}
+
+void Front::sim_game()
+{
+    p_->push("Simming the game", [this] {
+        if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        const GameSession::NextGame ng = p_->s->next_game();
+        if (ng.week == 0) throw std::runtime_error("no game on the schedule");
+        p_->s->stop_request = false;
+        p_->s->fast_forward(ng.day + 1);
     });
 }
 

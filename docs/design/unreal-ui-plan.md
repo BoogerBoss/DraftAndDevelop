@@ -13,11 +13,16 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
    public input-prompt pack): a download Rob approves first; imported by a headless editor script.
 1. **The spec:** each screen of the prototype written down: its panels, what each shows, what you can do there,
    and the look (cobalt accent, stoplight and diamond pills, fonts, icons), plus the controller map per screen.
-2. **Views in management:** what the prototype works out itself (the best free agent at your weakest spots,
+2. **Views in management** (*done 2026-12-03:* `mgmt/include/footballmgmt/screen_views.h`)**:** what the prototype works out itself (the best free agent at your weakest spots,
    Sunday's starters with stand-ins, the hub numbers and to-dos) moves into new management files, one plain view
    struct per screen, tested; the prototype then draws from them too, so both show the same numbers.
 3. **The front grows:** `front.h` (the narrow door Unreal uses) gains each screen's view and its commands, on its
    own worker thread as now.
+   *Done 2026-12-03 for the shell, Home and the overviews:* `FrontView` carries `shell` (the top bar: badge, record
+   and place, date and part of the season, next stop, the bell's counts, where the current stop opens), `home` and
+   the six overviews (`screens` = filled once you've picked your team). New commands: `step_day()` (Continue, one day;
+   the UI calls it again every min(0.3, 4 / shell.daysToNext) s until `stepAtStop`), `go_to_game_day()`, `sim_game()`.
+   The built screens' views and commands come with step 6, one screen at a time.
 4. **The Unreal shell:** a style (fonts, colours, brushes), the shared widgets (tile, pill, rating pill, chip),
    the top bar with back and forward, sections and tabs (LB/RB), the action bar, the staff ticker, Continue a day
    at a time.

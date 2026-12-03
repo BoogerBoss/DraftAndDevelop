@@ -212,3 +212,60 @@ TEST_CASE("front: the data folder can be named (a packaged game's copy); a wrong
     CHECK_FALSE(v.ready);
     CHECK(v.error.find("no league data") != std::string::npos);
 }
+
+TEST_CASE("front: the screens' views, Continue a day at a time, game day and Sim the game [slow]")
+{
+    Front f;
+    FrontOptions o;
+    o.config = "stage4-8";
+    o.seed = 7305;
+    f.new_league(o);
+    FrontView v = settle(f);
+    REQUIRE(v.ready);
+    CHECK_FALSE(v.screens); // nothing to show before the pick
+    f.choose_team(v.teams[0].id);
+    v = settle(f);
+    REQUIRE(v.chosen);
+    REQUIRE(v.screens);
+    CHECK(v.shell.teamId == v.teams[0].id);
+    CHECK(v.home.practice.size() == 7);
+    CHECK(v.team.top.section == "Team");
+    CHECK(v.league.top.section == "League");
+    CHECK(v.business.sample);
+
+    // a day at a time to Continue's stop: each step moves the calendar one day, the last lands on the stop
+    std::string day = v.shell.dateLine;
+    int steps = 0;
+    v.stepAtStop = false;
+    while (!v.stepAtStop && steps < 400) {
+        f.step_day();
+        v = settle(f);
+        REQUIRE(v.error.empty());
+        ++steps;
+        CHECK(v.shell.dateLine != day); // a step always moves a day (the start stop is behind us)
+        day = v.shell.dateLine;
+        REQUIRE_FALSE(v.lastSim.empty());
+        CHECK(v.lastSim.front().rfind(std::to_string(steps) + (steps == 1 ? " day: " : " days: "), 0) == 0);
+    }
+    CHECK(v.stepAtStop);
+    CHECK(steps < 400);
+    CHECK(v.shell.stopKind != "None");
+    CHECK(!v.shell.stopScreen.screen.empty());
+
+    // Go to game day, then Sim the game: the week's game is played
+    int guard = 0;
+    while (v.home.game.hasGame && !v.home.game.gameDay && guard++ < 3) {
+        f.go_to_game_day();
+        v = settle(f);
+        REQUIRE(v.error.empty());
+    }
+    REQUIRE(v.home.game.hasGame);
+    CHECK(v.home.game.gameDay);
+    CHECK(v.canPlay);
+    const int week = v.home.game.week;
+    f.sim_game();
+    v = settle(f);
+    CHECK(v.error.empty());
+    CHECK(v.lastGame.rfind("Week " + std::to_string(week) + ":", 0) == 0);
+    CHECK(v.home.game.week != week);
+}
