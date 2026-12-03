@@ -1454,7 +1454,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     assigned. Players leave for an FLA deal at any time; the unsigned sit in the pool with fresh tape. No league
     abroad, no allocating your own players.
 
-85. **Exploit and weakness pass** (Rob 2026-11-22, from #62): #62's weakness tests (a neutral referee splitting fog,
+85. **Exploit and weakness pass** (Rob 2026-11-22, from #62; **approved 2026-12-03**, proposals/85-exploit-and-weakness-pass.md: #62's referee and strategy bots in every area, a designed edges register): #62's weakness tests (a neutral referee splitting fog,
     opinion and logic; a clean-room league; acceptance curves by group; buy-and-sell round trips; an exploit bot;
     flag any group whose logic part averages beyond ±5 %) run on every other place a player can find a consistent
     edge: **information leaks** (counter-offers, likelihood words, Plan mode previews and incoming offers probed
@@ -1849,6 +1849,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 145. **Unused valuation keys clean-up** (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
      `contract`, `youngAge` and `headroomShare` inside `playerValue` that the code no longer reads; remove them (or
      wire them if still meant) so the tuning files show only live numbers. Management session.
+146. **Close the bad-contract dump hole** (Rob 2026-12-03, from #85): #62's exploit probe 4 (a bad contract dumped on
+     an AI team with nothing attached) is still marked should-fail in test_trade_probes.cpp; fix it now, before #85's
+     full pass, so taking on a bad contract always needs a sweetener (as the real market prices salary dumps).
+     Management session.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
