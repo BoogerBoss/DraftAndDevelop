@@ -69,6 +69,7 @@ slightly more sacks, motion no flat edge, box count about −0.3 yards for the 7
    real season on the new files (Rob's OK each time), and the card's bands updated if the league moves.
 
 ## Soak checks
+_All bands are gathered in 20-soak-register.md, "League calibration card" (2026-12-03)._
 - The league card inside every band above (current era).
 - The effects' shapes: play-action ahead, sacks rising with blitzers, yards falling with box count, motion's small
   passing edge, screens safe and below average, second reads behind first.

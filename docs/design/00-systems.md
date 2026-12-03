@@ -1856,7 +1856,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 147. **AI play-calling tendencies from the data** (Rob 2026-12-03, from #143): how often real teams call play-action,
      screens, blitzes and heavy boxes by down, distance and score (the open charting and play-by-play data), as targets
      for the AI coordinators' calling (#97), so AI teams call tactics when real teams do. **Approved 2026-12-03**
-     (proposals/147-ai-calling-from-data.md; a league caller table in data, sim session).
+     (proposals/147-ai-calling-from-data.md; a league caller table in data, sim session). The bands of #141, #143
+     and #147 are gathered in 20-soak-register.md's league calibration card (2026-12-03).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

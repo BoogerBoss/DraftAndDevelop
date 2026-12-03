@@ -49,6 +49,7 @@ tune against, not a dial._
    the bands updated if the league moves.
 
 ## Soak checks
+_All bands are gathered in 20-soak-register.md, "League calibration card" (2026-12-03)._
 - Play-action +0.04 to +0.05 expected points, about +1 yard, sacks slightly up.
 - Motion's league-average edge inside ±0.02; positive only against poor pre-snap discipline.
 - Runs: −0.3 yards for the 7th box defender, about −0.55 for 8+.

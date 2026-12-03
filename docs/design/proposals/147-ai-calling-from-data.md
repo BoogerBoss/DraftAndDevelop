@@ -53,6 +53,7 @@ rushers, 8+ box and light box, by down and distance, field zone, score and the l
 7. **Repeatable** (Q7): `calling.py` re-runs with #141's scripts each real season (your OK per download).
 
 ## Soak checks
+_All bands are gathered in 20-soak-register.md, "League calibration card" (2026-12-03)._
 - League call rates by situation within ±5 points of the table (±3 under 10 %).
 - AI teams' spread near the real 10th–90th ranges (play-action 16–27 %, blitz 19–37 %, and the rest).
 - Late-game rows: trailing teams pass and hurry, leading teams run, use play-action and blitz more.
