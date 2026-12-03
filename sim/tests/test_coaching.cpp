@@ -6,6 +6,7 @@
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/tendency.h"
+#include "play_ids.h"
 
 #include <algorithm>
 #include <cmath>
@@ -106,9 +107,9 @@ TEST_CASE("a good offensive call goes at the defence's lean: man beaters against
             for (int guard = 0; guard < 400 && !game.over(); ++guard) {
                 const PassSetup s = game.setup_for_next();
                 if (game.over()) break;
-                if (s.run < 0 && s.play <= 7) {
+                if (s.run < 0 && is_play(s.play, {"four_verticals", "slant_flat", "smash", "dagger", "curl_flat", "mesh", "y_option", "stick_nod"})) {
                     ++passes;
-                    if (s.play == 1 || s.play == 5 || s.play == 6) ++man_beaters;
+                    if (is_play(s.play, {"slant_flat", "mesh", "y_option"})) ++man_beaters;
                 }
                 game.apply(PassPlay(s).run());
             }
@@ -172,7 +173,7 @@ TEST_CASE("the plan's pre-snap edge: a well-planned disguise fools the QB more, 
         for (std::uint64_t seed = 1; seed <= 400; ++seed) {
             PassSetup s;
             s.full_line = true;
-            s.play = 3;
+            s.play = play_id("dagger");
             s.coverage = Coverage::Cover3;
             s.disguise = 1; // always shown two-high
             s.seed = 9500 + seed;
@@ -259,7 +260,7 @@ TEST_CASE("#34 round 4: Cover 1 Robber and Rat - the coordinator leans to Rat ag
     // tight end, the safety has the back and the Mike is the rat. Robber: the safety robs, as before.
     for (int pers : {11, 10}) {
         PassSetup s;
-        s.play = 2;
+        s.play = play_id("smash");
         s.coverage = Coverage::Cover1;
         s.full_line = true;
         s.personnel = pers;

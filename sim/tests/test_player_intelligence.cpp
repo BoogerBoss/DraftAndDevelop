@@ -7,6 +7,7 @@
 #include <cstdio>
 
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -27,7 +28,7 @@ PassSetup setup(int play, Coverage cov, std::uint64_t seed)
 // The middle-of-the-field safety's spot across the field at t, the QB's eyes held left or right on his drop.
 double post_y(int pr, EyesStart eyes, std::uint64_t seed)
 {
-    PassSetup s = setup(2, Coverage::Cover3, seed);
+    PassSetup s = setup(play_id("smash"), Coverage::Cover3, seed);
     s.eyes = eyes;
     for (SkillRatings& d : s.defenders) d.play_recognition = pr;
     PassPlay p(s);
@@ -59,7 +60,7 @@ TEST_CASE("#98 look-offs: how far the deep safety follows the QB's eyes falls wi
 TEST_CASE("#98 play-action: the bite reads the alignment - full under centre, a quarter from the gun, most of it in heavy personnel")
 {
     // The share itself, on the report.
-    PassSetup a = setup(8, Coverage::Cover3, 98200);
+    PassSetup a = setup(play_id("pa_cross"), Coverage::Cover3, 98200);
     a.under_center = true;
     CHECK(PassPlay(a).run().pa_align == doctest::Approx(1.0));
     a.under_center = false;
@@ -68,14 +69,14 @@ TEST_CASE("#98 play-action: the bite reads the alignment - full under centre, a 
     CHECK(PassPlay(a).run().pa_align == doctest::Approx(0.75));
     a.personnel = 21;
     CHECK(PassPlay(a).run().pa_align == doctest::Approx(0.75));
-    PassSetup straight = setup(2, Coverage::Cover3, 98200);
+    PassSetup straight = setup(play_id("smash"), Coverage::Cover3, 98200);
     CHECK(PassPlay(straight).run().pa_align == doctest::Approx(0.0)); // no fake: no bite
 
     // The hooks bite deeper into the fake under centre: shallower (in x) at 1.0 s than from the gun.
     auto hook_depth = [](bool uc) {
         double sum = 0, n = 0;
         for (int i = 0; i < 60; ++i) {
-            PassSetup s = setup(8, Coverage::Cover3, 98300 + std::uint64_t(i));
+            PassSetup s = setup(play_id("pa_cross"), Coverage::Cover3, 98300 + std::uint64_t(i));
             s.under_center = uc;
             PassPlay p(s);
             while (!p.over() && p.world().time() < Scalar(1.0)) p.step();
@@ -102,7 +103,7 @@ template <class F> Pumps pumps(std::initializer_list<Coverage> covs, int reps, s
 {
     Pumps t;
     for (Coverage c : covs)
-        for (int play = 0; play < 13; ++play)
+        for (int play = 0; play < int(playbook().size()); ++play)
             for (int i = 0; i < reps; ++i) {
                 PassSetup s = setup(play, c, base + std::uint64_t(i) * 31 + std::uint64_t(play) * 7 + std::uint64_t(c) * 1000003);
                 set(s);

@@ -8,6 +8,7 @@
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -35,7 +36,7 @@ struct Line {
 Line reps(void (*set)(QbRatings&, int), int t20)
 {
     Line l;
-    for (int play = 0; play < 13; ++play)
+    for (int play = 0; play < int(playbook().size()); ++play)
         for (int i = 0; i < 50; ++i) {
             PassSetup s;
             s.play = play;
@@ -95,7 +96,7 @@ struct DefTally {
 DefTally def_reps(void (*set)(PassSetup&, int), int t20)
 {
     DefTally d;
-    for (int play = 0; play < 13; ++play)
+    for (int play = 0; play < int(playbook().size()); ++play)
         for (int i = 0; i < 60; ++i) {
             PassSetup s;
             s.play = play;

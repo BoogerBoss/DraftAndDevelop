@@ -3,6 +3,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -12,7 +13,7 @@ PassReport snap(int personnel, DefPackage pk, int te_side = 1, bool flex = false
 {
     PassSetup s;
     s.full_line = true;
-    s.play = 1;
+    s.play = play_id("slant_flat");
     s.coverage = Coverage::Cover3;
     s.personnel = personnel;
     s.te_side = te_side;

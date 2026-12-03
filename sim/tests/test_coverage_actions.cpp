@@ -9,6 +9,7 @@
 #include <cstdio>
 
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -35,7 +36,7 @@ template <class F> Tally zone_passes(std::initializer_list<Coverage> covs, int r
 {
     Tally t;
     for (Coverage c : covs)
-        for (int play = 0; play < 13; ++play)
+        for (int play = 0; play < int(playbook().size()); ++play)
             for (int i = 0; i < reps; ++i) {
                 PassSetup s = setup(play, c, base + std::uint64_t(i) * 13 + std::uint64_t(play) * 101 + std::uint64_t(c) * 100003);
                 s.te_side = (i & 1) ? 1 : -1;

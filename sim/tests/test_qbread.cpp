@@ -4,6 +4,7 @@
 #include <doctest/doctest.h>
 
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -35,7 +36,7 @@ TEST_CASE("the QB reads the shell off the safeties before the snap")
                           {Coverage::Cover3, Shell::Closed}, {Coverage::Cover1, Shell::Closed}, {Coverage::FireZone, Shell::Closed},
                           {Coverage::Cover0, Shell::Zero}};
     for (const Case& c : cases) {
-        PassSetup s = eleven(0, c.cov, 7);
+        PassSetup s = eleven(play_id("four_verticals"), c.cov, 7);
         s.disguise = 0; // an honest look
         PassPlay p(s);
         CHECK(p.shell_read() == c.shell);
@@ -49,7 +50,7 @@ TEST_CASE("a disguise fools a poor pre-snap reader more often than a good one")
     auto fooled_share = [](int decisions) {
         int fooled = 0, disguised = 0;
         for (int i = 0; i < 400; ++i) {
-            PassSetup s = eleven(0, Coverage::Cover3, 1000 + std::uint64_t(i));
+            PassSetup s = eleven(play_id("four_verticals"), Coverage::Cover3, 1000 + std::uint64_t(i));
             s.disguise = 1; // always show two-high
             s.qb.decisions = decisions;
             PassPlay p(s);
@@ -100,11 +101,11 @@ TEST_CASE("every pass play has a designated first read; runs and the classic QB 
     MESSAGE("a 99 on the other side: Dagger flipped " << dflip << "/40, Mesh " << mflip << "/40");
     CHECK(dflip > 30);
     CHECK(mflip > 30);
-    PassSetup run = eleven(0, Coverage::Cover3, 5);
-    run.run = 0;
+    PassSetup run = eleven(play_id("four_verticals"), Coverage::Cover3, 5);
+    run.run = run_id("inside_zone_left");
     CHECK(PassPlay(run).first_read() == -1);
     CHECK(PassPlay(run).read_plan().empty());
-    PassSetup classic = eleven(0, Coverage::Cover3, 5);
+    PassSetup classic = eleven(play_id("four_verticals"), Coverage::Cover3, 5);
     classic.classic_qb = true;
     CHECK(PassPlay(classic).first_read() == -1);
 }
@@ -197,7 +198,7 @@ TEST_CASE("a two-high call shown as single-high: the QB reads closed, the safeti
 {
     int disguised = 0, fooled = 0, reid = 0;
     for (int i = 0; i < 100; ++i) {
-        PassSetup s = eleven(0, i % 2 ? Coverage::Cover2 : Coverage::Cover4, 1500 + std::uint64_t(i));
+        PassSetup s = eleven(play_id("four_verticals"), i % 2 ? Coverage::Cover2 : Coverage::Cover4, 1500 + std::uint64_t(i));
         s.disguise = 1; // x0.5 for a two-high call
         PassPlay p(s);
         if (!p.report().disguised) continue;
@@ -217,7 +218,7 @@ TEST_CASE("a two-high call shown as single-high: the QB reads closed, the safeti
 TEST_CASE("the double mug: two in the A gaps; Cover 3 bails both, the fire zone sends one, Cover 0 sends the safety")
 {
     auto mugs = [](Coverage cov) {
-        PassSetup s = eleven(2, cov, 1600);
+        PassSetup s = eleven(play_id("smash"), cov, 1600);
         s.mug = MugLook::Double;
         s.disguise = 0;
         PassPlay p(s);
@@ -251,7 +252,7 @@ TEST_CASE("the double mug: two in the A gaps; Cover 3 bails both, the fire zone 
 TEST_CASE("the single mug: one walked up over the centre; Cover 3 and Cover 2 bail him, Cover 0 sends him")
 {
     for (Coverage cov : {Coverage::Cover3, Coverage::Cover2, Coverage::Cover0}) {
-        PassSetup s = eleven(2, cov, 1650);
+        PassSetup s = eleven(play_id("smash"), cov, 1650);
         s.mug = MugLook::Single;
         s.disguise = 0;
         PassPlay p(s);
@@ -271,7 +272,7 @@ TEST_CASE("the single mug: one walked up over the centre; Cover 3 and Cover 2 ba
 
 TEST_CASE("press-bail Cover 3: the corners show press, the QB guesses man, the corners bail to their thirds")
 {
-    PassSetup s = eleven(2, Coverage::Cover3, 1700);
+    PassSetup s = eleven(play_id("smash"), Coverage::Cover3, 1700);
     s.press_bail = true;
     s.disguise = 0;
     PassPlay p(s);
@@ -284,7 +285,7 @@ TEST_CASE("press-bail Cover 3: the corners show press, the QB guesses man, the c
     auto guesses = [](int decisions) {
         int n = 0;
         for (std::uint64_t seed = 1; seed <= 200; ++seed) {
-            PassSetup g = eleven(2, Coverage::Cover3, 1700 + seed);
+            PassSetup g = eleven(play_id("smash"), Coverage::Cover3, 1700 + seed);
             g.press_bail = true;
             g.disguise = 0;
             g.qb.decisions = decisions;
@@ -299,7 +300,7 @@ TEST_CASE("press-bail Cover 3: the corners show press, the QB guesses man, the c
     CHECK(hi > 130);
     CHECK(hi < 190);
     // Honest Cover 3: zone guess.
-    PassSetup h = eleven(2, Coverage::Cover3, 1700);
+    PassSetup h = eleven(play_id("smash"), Coverage::Cover3, 1700);
     h.disguise = 0;
     CHECK_FALSE(PassPlay(h).report().man_guess);
 }

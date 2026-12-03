@@ -13,8 +13,9 @@ JSON with `//` comments, as the rest of `data/`. The sim checks the files when i
 **every** problem (file, play, field, what's wrong). Unknown fields are problems too, so a typo never goes unnoticed.
 `tune --playcheck` runs the playbook checker on its own and prints its errors, notes and a summary.
 
-**Order matters for now:** the sim's play caller still picks plays by their place in `"pass"` (until play calling reads
-the tags, #97), so the first 13 must stay where they are; add new plays at the end.
+**Plays are named by id.** The sim's code and tests name a play by its `id`, and the checker makes sure each id they name
+is here. One exception for now: the play caller still picks pass plays by their place in `"pass"` until it names them by
+id (the play-calling work, #97), so the first 13 must stay where they are; add new plays after them.
 
 ## Positions and slots
 

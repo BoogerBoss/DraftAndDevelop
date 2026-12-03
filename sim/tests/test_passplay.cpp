@@ -3,6 +3,7 @@
 #include "footballsim/ball.h"
 #include "footballsim/passplay.h"
 #include "footballsim/physics.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -152,7 +153,7 @@ TEST_CASE("a QB who never throws gets sacked when the clock runs out")
 TEST_CASE("tapping a receiver's button throws to him")
 {
     PassSetup s;
-    s.play = 2; // smash: A runs a hitch
+    s.play = play_id("smash"); // smash: A runs a hitch
     PassPlay p(s);
     const Input wait;
     while (p.world().time() < 1.2) p.step(&wait);

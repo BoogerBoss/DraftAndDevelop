@@ -4270,8 +4270,9 @@ each player lines up). The format, field by field, is in `data/plays/README.md`.
   one in the old table (sections 13, 14 and 17 still describe them), and the formation's spots are the old receiver
   spots (section 22's personnel moves included). Same plays, same results: the tests and replay hashes are unchanged and
   `tune --game 400` prints the same numbers. (*S*: the port, nothing new.)
-- **Order:** the play caller (section 19) still picks pass plays by their place in the list, so the first 13 stay where
-  they are until play calling reads the tags (#97).
+- **Plays by id:** code and tests name a play by its id, never its place in the list; the checker makes sure every id
+  the sim names is in the library. Until the play caller (section 19) names its plays by id too (the play-calling work,
+  #97), it still picks pass plays by their place, so the first 13 stay where they are (the checker holds them there).
 - **Loading:** once, the first time a play is needed, from the repo's `data/` (a packaged game from its staged
   `FootballData`, or `-FootballData=<dir>`). A file with problems stops the sim with a list of every problem (the play,
   the field, what's wrong); unknown fields count, so typos are caught.

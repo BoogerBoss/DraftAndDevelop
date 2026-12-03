@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -17,7 +18,7 @@ Tally run_many(int cov, int n, bool classic, std::uint64_t seed0) // cov -1: eve
     Tally t;
     for (int i = 0; i < n; ++i) {
         PassSetup s;
-        s.play = 2 + i % 4; // smash, dagger, curl-flat, mesh
+        s.play = play_of({"smash", "dagger", "curl_flat", "mesh"}, i); // smash, dagger, curl-flat, mesh
         s.coverage = cov < 0 ? Coverage(i % kCoverageCount) : Coverage(cov);
         s.full_line = true;
         s.seed = seed0 + std::uint64_t(i);
@@ -62,7 +63,7 @@ TEST_CASE("man coverage with nobody in the middle invites the scramble" * doctes
 TEST_CASE("the pocket is deterministic")
 {
     PassSetup s;
-    s.play = 3;
+    s.play = play_id("dagger");
     s.coverage = Coverage::Man2;
     s.full_line = true;
     s.seed = 777;

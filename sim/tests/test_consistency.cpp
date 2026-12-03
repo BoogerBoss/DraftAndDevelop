@@ -4,6 +4,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -161,7 +162,7 @@ TEST_CASE("aggression: the impulsive get to the run first and bite longer on the
                 s.side = m == 5 || m == 6 ? CallSide::Weak : CallSide::Strong;
                 for (auto& d : s.defenders) d.aggression = ag;
                 if (pa) {
-                    s.play = 8;            // PA cross
+                    s.play = play_id("pa_cross");            // PA cross
                     s.under_center = true; // (#98: the full bite - from the gun it's a quarter)
                 }
                 else s.run = k % int(run_book().size());

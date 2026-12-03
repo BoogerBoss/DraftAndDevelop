@@ -46,6 +46,12 @@ constexpr const char* kSituations[] = {"any", "first_down", "short_yardage", "th
                                        "red_zone", "goal_line", "two_minute", "backed_up"};
 constexpr const char* kFalseKeys[] = {"guard_pull", "back_flow", "line_high_hat", "te_block", "qb_eyes"};
 constexpr int kPersonnel[] = {10, 11, 12, 13, 21, 22};
+// The play ids the sim's code names (the checker makes sure each is in the library): add one whenever code calls a
+// play by id. Today: the play caller's (game.cpp), in the order it still counts them.
+constexpr const char* kSimNamedPass[] = {"four_verticals", "slant_flat", "smash", "dagger",  "curl_flat", "mesh", "y_option",
+                                         "stick_nod",      "pa_cross",   "boot",  "bubble", "rb_screen", "outs"};
+// The play caller still picks pass plays by place (until it names them by id, #97): kSimNamedPass's order is fixed.
+constexpr bool kCallerPicksByPlace = true;
 
 template <std::size_t N>
 int name_index(const char* const (&names)[N], const std::string& s)
@@ -412,7 +418,12 @@ std::string join(const std::string& head, const std::vector<std::string>& list)
 
 // Where the library comes from (before it's loaded).
 std::mutex g_dir_mutex;
-std::string g_dir = FSIM_DATA_DIR;
+// (a function's static: safe to ask for during other files' static start-up)
+std::string& dir_store()
+{
+    static std::string dir = FSIM_DATA_DIR;
+    return dir;
+}
 std::atomic<bool> g_loaded{false};
 
 } // namespace
@@ -690,13 +701,16 @@ PlayCheck check_play_library(const PlayLibrary& lib)
     if (lib.run.empty()) err("library", "no runs");
     if (!lib.run.empty() && total <= 0) err("library", "the runs' weights add up to nothing");
     if (!dive && !lib.run.empty()) note("library", "no dive: the QB sneak runs a dive");
-    // The play caller (game.cpp) still picks pass plays by their place in the list until #97 reads the tags: the first
-    // 13 must stay where they are.
-    static const char* const kCalled[] = {"four_verticals", "slant_flat", "smash", "dagger",  "curl_flat", "mesh", "y_option",
-                                          "stick_nod",      "pa_cross",   "boot",  "bubble", "rb_screen", "outs"};
-    for (std::size_t i = 0; i < std::size(kCalled); ++i)
-        if (i >= lib.pass_info.size() || lib.pass_info[i].id != kCalled[i])
-            err("library", "pass play " + std::to_string(i) + " must be \"" + kCalled[i] + "\" (the play caller picks it by its place)");
+    // Every play id the sim's code names must be in the library (the tests name theirs through play_ids.h, which fails on
+    // an unknown id).
+    for (const char* id : kSimNamedPass)
+        if (lib.pass_index(id) < 0) err("library", std::string("the sim names pass play \"") + id + "\", which is not in the library");
+    // Fallback until the play caller names plays by id (the play-calling work, #97): game.cpp still picks pass plays by
+    // their place in the list, so the plays it calls must stay where they are. Remove with that change.
+    if (kCallerPicksByPlace)
+        for (std::size_t i = 0; i < std::size(kSimNamedPass); ++i)
+            if (i >= lib.pass_info.size() || lib.pass_info[i].id != kSimNamedPass[i])
+                err("library", "pass play " + std::to_string(i) + " must be \"" + kSimNamedPass[i] + "\" (the play caller still picks it by its place)");
     return out;
 }
 
@@ -706,14 +720,14 @@ bool set_play_data_dir(const std::string& dir)
 {
     std::lock_guard<std::mutex> lock(g_dir_mutex);
     if (g_loaded.load()) return false;
-    g_dir = dir;
+    dir_store() = dir;
     return true;
 }
 
 std::string play_data_dir()
 {
     std::lock_guard<std::mutex> lock(g_dir_mutex);
-    return g_dir;
+    return dir_store();
 }
 
 const PlayLibrary& play_library()

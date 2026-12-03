@@ -8,6 +8,7 @@
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/world.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -75,7 +76,7 @@ TEST_CASE("fast mode leaves the full engine alone: a play with step 1 is the pla
 {
     PassSetup s;
     s.full_line = true;
-    s.play = 3;
+    s.play = play_id("dagger");
     s.coverage = Coverage::Cover3;
     s.seed = 777;
     PassSetup t = s;

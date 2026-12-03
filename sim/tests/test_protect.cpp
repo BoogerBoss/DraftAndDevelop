@@ -5,6 +5,7 @@
 #include <string>
 
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -21,14 +22,14 @@ PassSetup eleven(int play, Coverage cov, std::uint64_t seed)
     return s;
 }
 
-constexpr int kSmash = 2; // a rhythm concept (not the quick game)
+inline int smash_play() { return play_id("smash"); } // a rhythm concept (not the quick game)
 
 } // namespace
 
 TEST_CASE("the centre names the Mike: the middle linebacker against four down")
 {
     for (Coverage cov : {Coverage::Cover3, Coverage::Cover2, Coverage::Cover4}) {
-        PassSetup s = eleven(kSmash, cov, 3);
+        PassSetup s = eleven(smash_play(), cov, 3);
         s.line[2].anticipation = 100; // no declaration errors
         s.qb.decisions = 100;
         PassPlay p(s);
@@ -44,7 +45,7 @@ TEST_CASE("a poor pre-snap centre gets the call wrong more often (a sharp QB fix
     auto errors = [](int center, int qb) {
         int n = 0;
         for (int i = 0; i < 400; ++i) {
-            PassSetup s = eleven(kSmash, Coverage::Cover0, 100 + std::uint64_t(i));
+            PassSetup s = eleven(smash_play(), Coverage::Cover0, 100 + std::uint64_t(i));
             s.line[2].anticipation = center;
             s.qb.decisions = qb;
             if (PassPlay(s).report().declare_error) ++n;
@@ -61,7 +62,7 @@ TEST_CASE("a poor pre-snap centre gets the call wrong more often (a sharp QB fix
 TEST_CASE("Jet keeps the guards on the tackles; the half slide puts the centre on the slide-side tackle")
 {
     auto blocker_of_left_tackle = [](Protection prot) {
-        PassSetup s = eleven(kSmash, Coverage::Cover3, 9);
+        PassSetup s = eleven(smash_play(), Coverage::Cover3, 9);
         s.protection = prot;
         PassPlay p(s);
         while (p.world().time() < Scalar(0.4)) p.step();
@@ -76,7 +77,7 @@ TEST_CASE("Jet keeps the guards on the tackles; the half slide puts the centre o
 TEST_CASE("in a half slide the back checks the man side before he releases; in Jet he's out at the snap")
 {
     auto back_x = [](Protection prot) {
-        PassSetup s = eleven(kSmash, Coverage::Cover3, 21);
+        PassSetup s = eleven(smash_play(), Coverage::Cover3, 21);
         s.protection = prot;
         PassPlay p(s);
         const Vec2 start = p.world().body(p.receiver(4)).pos;
@@ -93,20 +94,20 @@ TEST_CASE("the count picks the protection: Jet against five potential rushers, a
 {
     int jet = 0, slide = 0;
     for (int i = 0; i < 40; ++i) {
-        if (PassPlay(eleven(kSmash, Coverage::Cover3, 500 + std::uint64_t(i))).protection_call() == Protection::Jet) ++jet;
-        const Protection p0 = PassPlay(eleven(kSmash, Coverage::Cover0, 500 + std::uint64_t(i))).protection_call();
+        if (PassPlay(eleven(smash_play(), Coverage::Cover3, 500 + std::uint64_t(i))).protection_call() == Protection::Jet) ++jet;
+        const Protection p0 = PassPlay(eleven(smash_play(), Coverage::Cover0, 500 + std::uint64_t(i))).protection_call();
         if (p0 == Protection::HalfSlideL || p0 == Protection::HalfSlideR) ++slide;
     }
     MESSAGE("cover 3: jet " << jet << "/40; cover 0: half slide " << slide << "/40");
     CHECK(slide == 40);
     // The quick game is always Jet.
-    CHECK(PassPlay(eleven(1, Coverage::Cover0, 7)).protection_call() == Protection::Jet);
+    CHECK(PassPlay(eleven(play_id("slant_flat"), Coverage::Cover0, 7)).protection_call() == Protection::Jet);
 }
 
 TEST_CASE("protection is deterministic")
 {
     for (Protection prot : {Protection::Jet, Protection::HalfSlideL, Protection::HalfSlideR}) {
-        PassSetup s = eleven(kSmash, Coverage::FireZone, 44);
+        PassSetup s = eleven(smash_play(), Coverage::FireZone, 44);
         s.protection = prot;
         PassPlay a(s), b(s);
         a.run();
@@ -122,7 +123,7 @@ TEST_CASE("a full slide: the backside tackle takes the end when his gap is empty
         // (Over ten seeds: one play's line dice can leave the hands unlocked at 0.6 s.)
         int locked = 0;
         for (std::uint64_t seed = 31; seed < 41; ++seed) {
-            PassSetup s = eleven(kSmash, Coverage::Cover3, seed);
+            PassSetup s = eleven(smash_play(), Coverage::Cover3, seed);
             s.protection = Protection::SlideL;
             PassPlay p(s);
             CHECK_FALSE(p.blocking(4)); // even front: the right tackle has the right end, the back checks the backside edge
@@ -134,7 +135,7 @@ TEST_CASE("a full slide: the backside tackle takes the end when his gap is empty
     }
     // The under front (no tight end: strength left) puts the weak tackle in the right B gap - the right
     // tackle's - so the back has the right end.
-    PassSetup s = eleven(kSmash, Coverage::Cover3, 31);
+    PassSetup s = eleven(smash_play(), Coverage::Cover3, 31);
     s.protection = Protection::SlideL;
     s.front = Front::Under;
     PassPlay p(s);
@@ -156,7 +157,7 @@ TEST_CASE("the chip: the back knocks the edge rusher off his arc, then releases"
 {
     int landed = 0, n = 0;
     for (int i = 0; i < 40; ++i) {
-        PassSetup s = eleven(kSmash, Coverage::Cover3, 900 + std::uint64_t(i));
+        PassSetup s = eleven(smash_play(), Coverage::Cover3, 900 + std::uint64_t(i));
         s.protection = Protection::HalfSlideL;
         s.chip = 1;
         PassPlay p(s);
@@ -176,7 +177,7 @@ TEST_CASE("BOB: the centre takes the Mike when he blitzes")
 {
     int mike_by_centre = 0, n = 0;
     for (int i = 0; i < 30; ++i) {
-        PassSetup s = eleven(kSmash, Coverage::FireZone, 1200 + std::uint64_t(i)); // the fire zone sends the Mike
+        PassSetup s = eleven(smash_play(), Coverage::FireZone, 1200 + std::uint64_t(i)); // the fire zone sends the Mike
         s.protection = Protection::BOB;
         s.line[2].anticipation = 100;
         PassPlay p(s);
@@ -195,7 +196,7 @@ TEST_CASE("Seven keeps the tight end in; Max the fullback too")
 {
     int te_in = 0, fb_in = 0, n = 0;
     for (int i = 0; i < 30; ++i) {
-        PassSetup s = eleven(3, Coverage::Cover3, 1300 + std::uint64_t(i)); // a dropback concept
+        PassSetup s = eleven(play_id("dagger"), Coverage::Cover3, 1300 + std::uint64_t(i)); // a dropback concept
         s.personnel = 21;
         s.te_side = i % 2 ? 1 : -1;
         s.protection = Protection::MaxL;
@@ -208,7 +209,7 @@ TEST_CASE("Seven keeps the tight end in; Max the fullback too")
     CHECK(te_in == n); // even as the first read: the protection is the call (the QB skips his steps)
     CHECK(fb_in == n);
     // Without a tight end, Seven is the half slide.
-    PassSetup s = eleven(kSmash, Coverage::Cover3, 5);
+    PassSetup s = eleven(smash_play(), Coverage::Cover3, 5);
     s.protection = Protection::SevenL;
     CHECK(PassPlay(s).protection_call() == Protection::HalfSlideL);
 }
@@ -216,7 +217,7 @@ TEST_CASE("Seven keeps the tight end in; Max the fullback too")
 TEST_CASE("max against Cover 0: the fullback's man lines up at linebacker depth, never inside the line")
 {
     for (std::uint64_t seed = 1; seed <= 40; ++seed) {
-        PassSetup s = eleven(0, Coverage::Cover0, 4000 + seed);
+        PassSetup s = eleven(play_id("four_verticals"), Coverage::Cover0, 4000 + seed);
         s.personnel = 21;
         s.protection = Protection::MaxL;
         PassPlay p(s);
@@ -249,7 +250,7 @@ TEST_CASE("double teams: the spare blocker joins a block against a four-man rush
 {
     int doubled = 0, n = 0;
     for (std::uint64_t seed = 1; seed <= 40; ++seed) {
-        PassSetup s = eleven(kSmash, Coverage::Cover3, 4300 + seed);
+        PassSetup s = eleven(smash_play(), Coverage::Cover3, 4300 + seed);
         s.protection = seed % 2 ? Protection::Jet : Protection::HalfSlideL;
         const PassReport r = PassPlay(s).run();
         ++n;
@@ -283,7 +284,7 @@ TEST_CASE("the protection menu calls every protection over a run of looks, and i
     CHECK(count[static_cast<int>(Protection::MaxL)] + count[static_cast<int>(Protection::MaxR)] > 0);
     CHECK(tags > 0);
     for (Protection prot : {Protection::SlideL, Protection::SlideR, Protection::BOB, Protection::SevenL, Protection::MaxR}) {
-        PassSetup s = eleven(3, Coverage::FireZone, 45);
+        PassSetup s = eleven(play_id("dagger"), Coverage::FireZone, 45);
         s.personnel = 21;
         s.protection = prot;
         s.chip = 1;
@@ -299,7 +300,7 @@ TEST_CASE("#34 round 3: the back lines up away from the tight end, and the slide
     // On a pass the back stood on the right every snap (the right side always had its pickup and chip),
     // and a defender in the middle counted as the left's threat (57% of slides went left).
     for (int te : {1, -1}) {
-        PassSetup s = eleven(kSmash, Coverage::Cover3, 7);
+        PassSetup s = eleven(smash_play(), Coverage::Cover3, 7);
         s.personnel = 11;
         s.te_side = te;
         PassPlay p(s);
@@ -309,7 +310,7 @@ TEST_CASE("#34 round 3: the back lines up away from the tight end, and the slide
     }
     int left = 0, n = 0;
     for (int i = 0; i < 400; ++i) {
-        PassSetup s = eleven(kSmash, i % 2 ? Coverage::Cover3 : Coverage::Cover1, 500 + std::uint64_t(i));
+        PassSetup s = eleven(smash_play(), i % 2 ? Coverage::Cover3 : Coverage::Cover1, 500 + std::uint64_t(i));
         s.personnel = 11;
         s.te_side = (i / 2) % 2 ? 1 : -1;
         PassPlay p(s);
@@ -327,7 +328,7 @@ TEST_CASE("#34 round 4: inside, the hands are harder to tear free from - interio
     // linemen about 10%. Even ratings, 11-on-11 dropbacks.
     int edge = 0, inside = 0, n = 0;
     for (int i = 0; i < 600; ++i) {
-        PassSetup s = eleven(kSmash, i % 2 ? Coverage::Cover3 : Coverage::Cover2, 9100 + std::uint64_t(i));
+        PassSetup s = eleven(smash_play(), i % 2 ? Coverage::Cover3 : Coverage::Cover2, 9100 + std::uint64_t(i));
         const PassReport r = PassPlay(s).run();
         if (r.run) continue;
         for (int k = 0; k < 4; ++k) {

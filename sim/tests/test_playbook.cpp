@@ -404,6 +404,8 @@ TEST_CASE("the playbook checker catches plays that can't be run")
                                  "\"second_play\": { \"play\": \"nothing\", \"trigger\": \"two_high\" }, \"tags\": { \"situations\": [], \"false_keys\": [] }")),
                   "not in the library"));
     // The caller's places: moving a play breaks them.
+    // A play the sim names by id, gone (and, until the play caller names its plays by id, its place checked too).
+    CHECK(any_has(errors(with(l, "\"id\": \"smash\"", "\"id\": \"smash2\"")), "names pass play \"smash\""));
     CHECK(any_has(errors(with(l, "\"id\": \"smash\"", "\"id\": \"smash2\"")), "must be \"smash\""));
     // A run without a side.
     CHECK(any_has(errors(with(l, "\"hole\": -0.8", "\"hole\": 0")), "to one side"));

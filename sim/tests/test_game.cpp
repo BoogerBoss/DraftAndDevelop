@@ -3,6 +3,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -187,9 +188,9 @@ TEST_CASE("a front end can call the offense's play, and the play-by-play shows i
     for (int snap = 0; snap < 40 && !g.over(); ++snap) {
         PassSetup s = g.setup_for_next();
         if (g.over()) break;
-        s = g.call_offense(5, -1, EyesStart::Left); // always mesh, eyes left
+        s = g.call_offense(play_id("mesh"), -1, EyesStart::Left); // always mesh, eyes left
         CHECK(s.run == -1);
-        CHECK(s.play == 5);
+        CHECK(s.play == play_id("mesh"));
         CHECK(s.eyes == EyesStart::Left);
         g.apply(PassPlay(s).run());
     }
@@ -270,7 +271,7 @@ TEST_CASE("run fits: every box gap has an owner or is the call's designed bubble
 {
     auto owners = [](Coverage cov) {
         PassSetup s;
-        s.run = 1; // inside zone right
+        s.run = run_id("inside_zone_right"); // inside zone right
         s.coverage = cov;
         s.full_line = true;
         s.seed = 4400;
@@ -346,7 +347,8 @@ TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes t
         }
         return r;
     };
-    const Rate iz_back = rate(0, true), iz_play = rate(0, false), power_back = rate(5, true), counter_back = rate(7, true);
+    const Rate iz_back = rate(run_id("inside_zone_left"), true), iz_play = rate(run_id("inside_zone_left"), false), power_back = rate(run_id("power_left"), true),
+               counter_back = rate(run_id("counter_left"), true);
     auto pct = [](const Rate& r) { return 100.0 * r.walled / r.n; };
     MESSAGE("robber blitz picked up: inside zone backside " << pct(iz_back) << "%, play side " << pct(iz_play) << "%; power backside "
                                                             << pct(power_back) << "%; counter backside " << pct(counter_back) << "%");

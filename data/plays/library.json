@@ -1,7 +1,7 @@
 {
   // The play library (#138): every play the offense can call, as data. The sim reads this file (rulebook 44); the
-  // format is in data/plays/README.md. Order matters for now: the sim's play caller picks plays by their place in
-  // "pass" and "run" (until #97's calling reads the tags), so add new plays at the end.
+  // format is in data/plays/README.md. Plays are named by id; for now the play caller still picks
+  // the first 13 pass plays by their place (until it names them by id, #97), so add new plays after them.
   //
   // Today's 13 pass concepts and 11 runs, ported exactly from the C++ tables (milestone 1: same results). Fields the
   // sim doesn't use yet (motion, play-action look, protection, hot and sight routes, a second play, situation and
