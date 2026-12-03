@@ -3,7 +3,7 @@
 _Status: **approved 2026-12-02** (Q1–Q5 yes), re-proposed the same day (Rob: set at the end of the season after futures signings,
 mass-applied by team or position, carried through the programme's first three phases; weight as two training
 options in 3 lb steps; on his own until phase 1, then with your
-coaches; check-ins at phase 1 and camp). Group 13b. **The offseason plan is the only time a player's weight moves**
+coaches; check-ins at phase 1 and camp); body updated to the answers 2026-12-03 (proposal review). Group 13b. **The offseason plan is the only time a player's weight moves**
 (Rob). Every number is a placeholder to tune._
 
 ## What exists today
@@ -34,8 +34,9 @@ coaches; check-ins at phase 1 and camp). Group 13b. **The offseason plan is the 
      position coach and facilities set its quality; days he skips are his own workouts, as above.
 3. **A plan is one goal from the individual training options** (Q3). **Put on weight** and **Cut weight** are two of
    them; weight only moves when one of these is a player's goal, otherwise it isn't a topic at all (Rob). **The other
-   options still need picking** (backlog #133, individual training review); today's built list (strength, speed,
-   technique, film, rehab, plus learn the playbook and a position change) stands in until then.
+   options are #133's list** (individual training review, approved 2026-12-02): the small 1–3 rating options in its
+   design point 1 table (Physical, Mental, Passing, Ball carrying, Receiving, Blocking, Pass rush, Run defence,
+   Coverage, Kicking, Other), only those his position uses offered.
 
    | Weight option | Steps | Change (if fully met) |
    |---|---|---|

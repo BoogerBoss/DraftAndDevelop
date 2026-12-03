@@ -1,6 +1,6 @@
 # #139 Defensive playbooks as data — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1–Q3 yes). From #130, #135, #138 (Rob: **one playbook per side, no call sheets; about 100
+_Status: **parked 2026-12-03** (Rob: needs visual tuning, not applicable yet); was **approved 2026-12-02** (Rob: Q1–Q3 yes); #141/#143/#147 notes added 2026-12-03 (proposal review). From #130, #135, #138 (Rob: **one playbook per side, no call sheets; about 100
 defensive calls per scheme**). Sim (the 3d session) and data, in #138's format. Research:
 `research_notes/Playbook size and mix/notes.md`. Every number is a placeholder to tune._
 
@@ -19,6 +19,9 @@ defensive calls per scheme**). Sim (the 3d session) and data, in #138's format. 
 League coverage mix (2024): Cover 3 about a third, Cover 1 about 22 %, quarters 16 %, Cover 2 11–13 %, Cover 6 8 %;
 about 71 % zone. Blitz about 32–34 % of dropbacks (one team 75 %); Cover 0 about 2.5–6 %. Defences concentrate: one
 2024 defence had only three coverages above 10 % of snaps. No public count of calls on a defensive call sheet.
+_Superseded by #141, #143 and #147 (2026-12-03): the blitz rate and its spread are replaced by #141's band, #143's
+adjusted pressure effects and #147's caller table and 10th–90th team spread; see 143-situation-adjusted-effects.md,
+147-ai-calling-from-data.md and the soak register's League calibration card._
 
 ## The design
 1. **A call is three parts** (Q1): **a front** (with #135's gap rules, get-off mode and width, and the spill or box
@@ -47,8 +50,10 @@ about 71 % zone. Blitz about 32–34 % of dropbacks (one team 75 %); Cover 0 abo
 
 ## Soak checks
 - League coverage mix near the measured one (Cover 3 about a third, Cover 1 about 22 %, quarters 16 %, Cover 2
-  11–13 %, Cover 6 8 %); zone about 71 %; blitz about 32–34 %; Cover 0 about 2.5–6 %.
-- Coordinators spread: conservative about 20–25 % blitz up to aggressive 45–55 % (a rare 65–75 %).
+  11–13 %, Cover 6 8 %); zone about 71 %; blitz inside #141's band (superseding the old about 32–34 %); Cover 0
+  about 2.5–6 %.
+- Coordinators spread as #147 sets it (10th–90th percentile of teams), superseding the old "conservative about
+  20–25 % up to aggressive 45–55 % (a rare 65–75 %)".
 - After the port: the replay and hash tests unchanged.
 
 ## Interactions

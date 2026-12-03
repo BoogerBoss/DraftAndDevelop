@@ -3,7 +3,8 @@
 _Status: **approved 2026-12-03** (Rob: Q3, Q5–Q7 yes; Q1–Q2 dropped, no new tendencies; Q4 dropped) (Rob: un-park #4, new proposal from everything since). Rob 2026-11-19 deferred #4
 for "a full evaluation of tendencies: more tendencies for players, and tendencies introduced for coaches". The old
 draft (`04-coachable-tendencies.md`) is kept for history; most of it has since been decided elsewhere. Management
-(drift, coaching, the player page) and sim (readers, game-day lean). Every number is a placeholder to tune._
+(drift, coaching, the player page) and sim (readers, game-day lean). Every number is a placeholder to tune. body
+updated to the answers 2026-12-03 (proposal review)._
 
 ## What's been decided since the deferral
 | Old #4 idea | Now | Where |
@@ -15,7 +16,7 @@ draft (`04-coachable-tendencies.md`) is kept for history; most of it has since b
 | Coaching pulls players | **Toward the coach's own value** for shared tendencies (aggression, patience); otherwise toward the unit's game-plan dial | #95 T4, #74 A4 |
 | You coach a tendency on purpose | **Tendency work** in the individual focus slot: pick a tendency and a direction; he Embraces, is Willing, Reluctant or Refuses (coachability, ego) | #133 (moved to #137) |
 | One-game instructions | **Game-plan dials by unit** (Play it safe ↔ Take shots; Disciplined ↔ Gamble; Protect the ball ↔ Fight for yards; Safe ↔ Take chances), up to about ±3, scaled by coachability and game preparation | #74 A5 |
-| Tendencies for coaches | **Six coach tendencies**: aggression and patience shared with players; run ↔ pass, tempo, trick plays, coaching style coach-only; GMs' aggressive ↔ cautious **is** aggression | #95 |
+| Tendencies for coaches | **Seven coach tendencies**: aggression and patience shared with players; offence run ↔ pass, defence run ↔ pass, tempo, trick plays, coaching style coach-only; GMs' aggressive ↔ cautious **is** aggression | #95 |
 | Every player has every tendency | **Yes** (all 15 for every player; the position's main ones listed first); players carry the coach tendencies asleep | #137, #95 T7 |
 | Tendencies have no value of their own | **Yes**: they matter through scheme fit and production | #74 A7 |
 | AI play-calling tendencies by situation | **League caller table**, coaches' tendencies move callers off it | #147 |
@@ -24,7 +25,7 @@ So the old draft's core (nature, targets, widths, habit-to-nature) is **replaced
 below.
 
 ## The design
-1. **More player tendencies** (Q1). _Rob 2026-12-03 on the candidates: **Slides** is aggression (sliding or taking
+1. ~~**More player tendencies** (Q1)~~. _Rob 2026-12-03 on the candidates: **Slides** is aggression (sliding or taking
    the hit becomes one more reader of aggression); **Keeps it** is already decided by coverage recognition (#140, #89's
    one owner of the read); **Jumps the count** is just get-off; nothing new needed for those three. **Plays to the
    whistle** is covered too: hustle sets how hard he's going at the whistle, the hidden **dirtiness** trait (with
@@ -45,7 +46,7 @@ below.
    **Checks at the line** and **Stays on his route** after #98's checks and #129's option routes are built, so they
    read a real system. **Hustle is never a tendency** (Rob's rule).
 
-2. **Seeding for the new ones** (Q2), as #74 A3: 10 plus a lean from personality, plus a roll. Placeholders:
+2. ~~**Seeding for the new ones** (Q2)~~ _Dropped with Q1 (Rob 2026-12-03)._ Was: as #74 A3: 10 plus a lean from personality, plus a roll. Placeholders:
    keeps it from competitiveness and ego up; slides from resilience and professionalism down (and age, as a body
    tendency); jumps the count from aggression and competitiveness up, professionalism down; plays to the whistle from
    competitiveness and ego up, professionalism down; stays on his route from coachability up, ego down. Coaches carry
@@ -79,22 +80,17 @@ below.
    makes the rookie a little more patient.
 
 ## What you see
-- New tendencies appear on the player page with the others, the position's main ones first, as words on their
-  two ends (your players) or scout notes (others).
-- Coach pages: the six coach tendencies as now; the bar moves through the season like a player's.
-- Tendency work's list gains the new tendencies his position uses.
+- No new player tendencies (Q1 dropped).
+- Coach pages: the seven coach tendencies as now; the bar moves through the season like a player's.
 - No new screens.
 
 ## Soak checks
-- Every tendency's league spread stable over 20 seasons (no drift to one end), new ones included; coaches too.
-- New tendencies move their readers the expected way: keeps it → QB keep share on option reads; slides → QB hits
-  and injuries; jumps the count → offside flags and get-off; plays to the whistle → late-hit and roughness flags.
+- Every tendency's league spread stable over 20 seasons (no drift to one end); coaches too.
 - AI tendency work: picked only for mismatches, rare (a few players a team a season).
 
 ## Interactions
-#74 tendencies and styles · #95 coach tendencies · #133 individual training · #137 drift · #147 calling · #98
-checks · #129 option routes · #140 option offence · #138 RPOs · #32 wear · #27 clutch, coachability, ego · #8
-mentoring · #97 in-game reads · the rulebook's penalty rates (new flags).
+#74 tendencies and styles · #95 coach tendencies · #133 individual training · #137 drift · #147 calling · #27
+coachability, ego · #8 mentoring · #97 in-game reads.
 
 ## Questions for Rob
 - ~~**Q1.**~~ _Dropped (Rob 2026-12-03: no new tendencies)._ New player tendencies: **Keeps it, Slides, Jumps the count, Plays to the whistle** now; **Checks at the

@@ -2,7 +2,8 @@
 
 _Status: **approved by Rob 2026-11-23** (as refreshed; **the causes list in section 3 needs more scoping**: more
 kinds of cause to design). Proposal 2026-11-18, **refreshed 2026-11-23**: the Refresh section fits it to #5, #7,
-#8, #40, #87 and #88 and **overrides the older sections where they differ**. Group 7._
+#8, #40, #87 and #88 and **overrides the older sections where they differ**. Group 7. Body updated to the answers
+2026-12-03 (proposal review)._
 
 ## Refresh (2026-11-23)
 **E1. Words.** "Team leader or highly influential" means **Team leaders or Locker room voices** (#87). Clout uses #87's
@@ -100,7 +101,8 @@ public trade demand (12.9); FM's "permission to seek a trade" (fm26-systems-revi
 ### 1. Good events for happy players
 **Who:** a player at **Happy for 2+ weeks** in a row. **Chance:** about **1.5 % a week** (× 1.5 for team leaders and
 captains; × the Events style multiplier, story.json `personalityMult`). **Not major**: they don't use the pacing
-cooldown, but a team gets **at most one every 2 weeks**. All numbers are placeholders.
+cooldown. **No team cap** (E3): the odds are lower for a team that just had one and recover over about 2 weeks. All
+numbers are placeholders.
 
 | Event | Who | Effect (through existing systems) |
 |---|---|---|
@@ -122,7 +124,7 @@ These are behaviours, not personality changes.
 | Tier | Pressure (placeholder) | Forms (picked by personality and situation) | Major event? |
 |---|---|---|---|
 | **Minor** | ≥ 9 | Complains to his position coach · sulks at practice (practice grade −8 this week) · skips voluntary work (offseason) · asks for a meeting | No (rolled-up FYI / Story) |
-| **Major** | ≥ 13 (today's speaks-out line) | **Speaks out** to the media (exists) · **trade request** (exists; now also triggered here) · **criticises a teammate** publicly (creates a #05 dislike and a memory for the target) · demands a role | Yes (pacing) |
+| **Major** | ≥ 13 (today's speaks-out line) | **Speaks out** to the media (exists) · **trade request** (exists; now also triggered here) · **criticises a teammate** publicly (#5's −25 reason on the target's tie, E1) · demands a role | Yes (pacing) |
 | **Extreme** | ≥ 20 | **Walks out of practice** (code-of-conduct fine; the team may send him home for a game, within pro rules checked at build) · a **practice fight** (#05) · a **public trade demand** (section 4) | Yes (pacing) |
 
 - **Form choice:** media ≥ 13 → public forms; media ≤ 6 or professionalism ≥ 15 → private forms (a guarded player,
@@ -131,11 +133,12 @@ These are behaviours, not personality changes.
   for his **mood** but only **50 % (Minor), 25 % (Major) or 0 % (Extreme)** for his **pressure**. Standing reasons
   (benched, underpaid, shopped) stay vented **by kind** until they lapse for 2 weeks, so being benched again next
   week doesn't refill him. **New** grievances count in full.
-- **Minimum gap:** the same player can't break again at the same or a lower tier for **3 / 6 / 10 weeks** (Minor /
-  Major / Extreme), whatever his pressure. A higher tier can still fire if new grievances push him there.
+- **Cool-off in odds** (E3; replaces the old fixed minimum gap): after a break, his break odds drop sharply and
+  recover over about **3 / 6 / 10 weeks** (Minor / Major / Extreme), as #5 does for fights. _Open: whether the
+  cool-off also lowers the odds of a higher-tier break (the old gap let a higher tier fire)._
 - **What you see:** a break clears the fog on his mood (as loafing does, 05 L3): the reasons behind it show
   plainly. Major and Extreme breaks bring a decision card (existing speaks-out options plus **Promise** from #07).
-- **Not a shield:** venting and gaps act per player. A badly run team still has many players under pressure, and the
+- **Not a shield:** venting and cool-offs act per player. A badly run team still has many players under pressure, and the
   pacing slider (L7c) is the only team-level limiter, as today.
 
 ### 3. Players uniting behind a demand
@@ -143,7 +146,7 @@ A **cause** gathers players who share a stake (CK3-style faction, genre-systems-
 
 | Cause | Starts when | Demand |
 |---|---|---|
-| **Pay him** | A team leader or highly influential player is underpaid (the `underpaid` reason), holding out, or in his contract year | Open extension talks |
+| **Pay him** | A Team leader or Locker room voice is underpaid (the `underpaid` reason), holding out, or in his contract year | Open extension talks |
 | **Keep him** | A team leader is tagged For sale or Listening, or rumoured to be cut | Take him off the block |
 | **Keep the coach** | The head coach is on the hot seat (story event) while buy-in is High or better | Back the coach publicly |
 | **Treat us right** | A Defining or Major bad memory (#05) is written against your team (e.g. you cut an injured starter, broke a promise to a captain) | A gesture: a meeting, a promise (#07), or reversing the move where possible |
@@ -151,11 +154,11 @@ A **cause** gathers players who share a stake (CK3-style faction, genre-systems-
 - **Who joins:** each player's **stake** = his tie to the subject (#05 friends join first) + same social group + his
   own matching mood reasons + loyalty and competitiveness. Players who would lose (the man competing for that job)
   oppose.
-- **Clout:** joiners weighted like buy-in (leaders ×4, highly influential ×2, others ×1; room.json `buyIn`), divided
-  by the whole roster's weight.
-- **Thresholds (placeholders):** at **15 %** your captains tell you (FYI, fogged: "players are rallying behind
-  Ellis"); at **35 % with at least one team leader or two highly influential players**, the captains bring an
-  **ultimatum** (a Decision with a 7-day deadline).
+- **Clout:** joiners weighted by #87's voice weights (4 · 2 · 1.5 · 1, E1), divided by the whole roster's weight.
+- **Odds, not thresholds** (E3; replaces the old fixed 15 % / 35 % lines): each week, odds that **rise with clout**
+  decide whether your captains tell you (FYI, fogged: "players are rallying behind Ellis") and whether they bring an
+  **ultimatum** (a Decision with a 7-day deadline). An ultimatum still **needs a Team leader or two Locker room
+  voices** behind the cause.
 - **Your answers:**
 
   | Answer | Effect |
@@ -176,17 +179,20 @@ Today's holdout or hold-in (03 R13; `negotiation.cpp`) becomes stage 1 of a ladd
 | Stage | When | What happens |
 |---|---|---|
 | **1. Holdout / hold-in** | As today | Fines (03 B10), missed practice; talks open |
-| **2. Public trade demand** | After **14 days** with no offer inside his ask band, **or** at once if he holds a Major bad memory of your team (#05); needs ego or financial ambition ≥ 14 | His agent goes public (news, a major event). AI teams call (incoming offers). Standing mood reason "Wants out" until resolved. **Your tags stand**: if he's Not for sale and you keep him, the tag holds; if you trade him, breaking it costs credibility as today (03 R2) — see Q5 |
-| **3. Into the season** _(rules setting, off by default)_ | Ambition ≥ 18 and professionalism ≤ 6, still unresolved at the opener | Misses games, losing game checks under pro rules (checked at build). Rare |
+| **2. Public trade demand** | After **14 days** with no offer inside his ask band, **or** at once if he holds a Major bad memory of your team (#05); needs ego or financial ambition ≥ 14 | His agent goes public (news, a major event). AI teams call (incoming offers). Standing mood reason "Wants out" until resolved. Trade tags are messages only (E5): trading him costs nothing on anyone's tie or your credibility |
+| **3. Into the season** _(rare odds, not a setting; E6)_ | Ambition ≥ 18 and professionalism ≤ 6, still unresolved at the opener | Misses games; the money and rules (fines, bonus forfeiture) are #40 A9's. Rare |
 
 - **Ways out at any stage:** extend him · trade him · **give his agent permission to seek a trade** (section 5) · a
   **promise** (#07: "extension talks by week 6 if he reports now") · he **caves** (each week, chance from fines and
   lost money × professionalism; Happy-adjacent goodwill doesn't apply while holding out).
 - **Memories (#05):** paying him writes "Paid him"; a hard line that ends with him caving writes "Called out"
   (Minor); a trade on request writes "Granted his wish".
-- **Today's default end** (every holdout ends by the cut-down) stays the default for stage 1 when stage 3 is off.
+- **Today's default end** (every holdout ends by the cut-down) stays for holdouts that don't reach stage 3.
 
 ### 5. Permission to seek a trade
+_Superseded by #40 A10 (2026-11-21; E6): the route, its settings and price are #40's. This section adds only his mood
+and the "he asked" case; the rest is kept for reference._
+
 A real practice (fm26-systems-review ranked item 8): you let the player's agent find a trade.
 - **Where:** the player's Contract tab and the trade block (09 5b); also an answer on trade-request, holdout and
   trade-demand cards.
@@ -200,14 +206,15 @@ A real practice (fm26-systems-review ranked item 8): you let the player's agent 
 - **His mood:** if he asked to leave (request, demand, holdout), a standing **+ "Allowed to find a new team"**
   replaces "Wants out", and the "Granted his wish" memory follows if it ends in a trade. If he **didn't** ask, it
   counts as **being shopped** (existing reason).
-- **Tags:** permission can't coexist with **Franchise player, Cornerstone or Not for sale**. Granting it removes
-  the tag, which is a broken tag (03 R2) — see Q5 for the case where he demanded the trade.
-- **Public:** yes (news), like every tag.
+- **Tags:** no cost (E5). The public tags are gone and trade tags are messages to other GMs only, so granting
+  permission breaks nothing.
+- **Public:** yes (news).
 
 ### 6. How this fits the storyteller
 - **Boiling point (L7b):** unchanged formula; tiers and venting sit on top.
 - **Pacing (L7c):** Major and Extreme breaks, ultimatums and public trade demands are **major** events and respect
-  the cooldown. Minor breaks and good events are **not** major; good events have their own team cap.
+  the cooldown. Minor breaks and good events are **not** major; good events have no team cap, only lower odds for a
+  team that just had one (E3).
 - **Core cast (05 #16):** cast members weigh ×1.2 for breaks (as today) and ×1.5 for good events.
 - **Events settings (05 #15; 09 7a):** frequency and style scale both good and bad events; "off" turns off optional
   events (good events, Minor breaks); Major / Extreme breaks, trade requests and holdouts still happen because
@@ -241,7 +248,9 @@ A real practice (fm26-systems-review ranked item 8): you let the player's agent 
   named friends; holdouts, trades on request and Treat us right read or write memories.
 - **#07 Conditional promises:** "Promise" on every card; promises answer ultimatums and holdouts.
 - **#08 Mentoring:** "Takes a kid under his wing" suggests a mentorship.
-- **Tags (03 R2):** permission to seek a trade and trade demands interact with tags; breaking one costs credibility.
+- **Trade tags (#40):** messages to other GMs only; trading a tagged player or granting permission costs no
+  credibility (E5).
+- **#40 A9 / A10:** holdout money and rules; the permission-to-seek-a-trade route (E6).
 - **Progression (progression.md §5d, §8):** breakthroughs and sulks move the practice grade; skipped voluntary work
   lowers offseason attendance.
 - **#10 League moves and news (Group 6):** AI trade demands and agent-led trades are league stories.
@@ -253,15 +262,15 @@ A real practice (fm26-systems-review ranked item 8): you let the player's agent 
   grievances).
 - Good events per team-season (2–5), and their split by kind.
 - Ultimatums per team-season (≤ 1 on average; 0 for well-run teams in most seasons).
-- Holdouts reaching stage 2 (a few a league-season); stage 3 (≈ 0 with the setting off).
+- Holdouts reaching stage 2 (a few a league-season); stage 3 (rare).
 - Permission-to-seek trades completed league-wide a season (a handful).
 - Buy-in and atmosphere distributions vs team results (bad teams should still have trouble).
 
 ## Build notes
-- **Data:** `story.json` gains `breaks` (tiers, forms, ego shift, venting shares, minimum gaps), `upside` (events,
-  chances, caps, effects), `causes` (triggers, stake weights, thresholds, answers, escalation, cool-off);
-  `contracts/negotiation.json holdout` gains the ladder (days to stage 2, traits, the stage-3 switch, cave chance);
-  a `permission` block (deadline, price multipliers).
+- **Data:** `story.json` gains `breaks` (tiers, forms, ego shift, venting shares, cool-off odds and recovery weeks),
+  `upside` (events, chances, the recent-event odds drop, effects), `causes` (triggers, stake weights, weekly odds by
+  clout, answers, escalation, cool-off); `contracts/negotiation.json holdout` gains the ladder (days to stage 2,
+  traits, the stage-3 odds, cave chance). Permission's deadline and price are #40 A10's.
 - **Code:** `MoodReason` gains a `vented` share; `PlayerFile` gains last break day and tier; `story.cpp` picks tiers
   and forms; causes as a small per-team list in `LockerRoom`; holdout ladder in `negotiation.cpp holdouts_daily`
   (today ends at the cut-down); permission as a timed state that feeds `trades.cpp` AI offers with an agreed

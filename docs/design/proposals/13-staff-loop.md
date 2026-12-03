@@ -2,7 +2,8 @@
 
 _Status: **approved by Rob 2026-11-24** (see Rob's answers; written 2026-11-18, refreshed 2026-11-24). The Refresh section below fits it to
 what's been approved since (#5, #7, #24, #41, #44, #60, #63, #87, #88, #89, the consistency review) and **overrides
-the older sections where they differ**. Group 8, first item. Every number is a placeholder to tune._
+the older sections where they differ**. Group 8, first item. Every number is a placeholder to tune. Body updated to
+the answers 2026-12-03 (proposal review)._
 
 ## Refresh (2026-11-24)
 **S1. Words.** "Staff mood" is **staff morale** (one word for players and staff, 2026-11-22): morale reasons adding up
@@ -22,6 +23,8 @@ with the head coach, so those ties need sources in v1. Sources (placeholders, on
 - **Coach fit** (#87, built into #5): his coaching-style preference against the head coach's style.
 - **Played for him:** a slow + each season together, more if he started.
 - **Developed him:** his position coach's group grew well and he grew with it (+).
+- **Scheme fit** (Rob 2026-11-24, from S3b): a coordinator whose scheme uses his strengths (+) or misuses him (−),
+  from his role fit in the scheme (#3, #26).
 - **Fairness:** benched while playing well, or a favourite kept ahead of him (−), from the depth chart (whoever set it:
   the head coach if delegated, else you, so the reason lands on the right person's tie).
 - **A coach he liked is fired:** a reason on **his tie with you** (−), by how close he was to that coach.
@@ -213,18 +216,21 @@ out**. Shown as a word plus a trend arrow, never a number (09 6g, words for stat
 | Unhappy | ×0.94 | asks +10 %; flag **Open to interviews elsewhere** (09 6b) | small − to his group's morale; may leak to the media (media trait) |
 | Checked out | ×0.88 | asks +15 %; **asks to be released** at the next window (§2) | head coach: more game-management mistakes (as burnout) |
 
-- **Where it applies:** a new step in the effective-rating chain. The order becomes **group slider → workload stretch
-  → mood → average across shared coaches**. 00 §7 has three steps today, so this needs Rob's approval (Q1). The
-  Why? shows it as, e.g., "calling plays like a 13.8 (stretched, unhappy)".
+- **Where it applies:** a new step in the effective-rating chain (approved, refreshed Q1). The order is **group
+  slider → workload stretch → morale → scheme (play-calling and game plan, per coach) → average across sharers**;
+  evaluation readers (#28) skip the slider and scheme steps (S11). The Why? shows it as, e.g., "calling plays like a
+  13.8 (stretched, unhappy)".
 - **Professionalism limits it** (as 05 L2). At professionalism 16+, the distance from ×1.00 is halved.
-- **Staff approval** (05 #12) becomes the **influence-weighted mean of staff mood**: head coach ×3, coordinators ×2,
-  everyone else ×1. This replaces the code's buy-in formula. The same 5-step label and arrow are shown.
+- **Staff approval** (05 #12, #41) reads the **staff's ties with you**, weighted head coach ×3, coordinators ×2,
+  everyone else ×1, **blended with their morale** (half each, placeholder; S4, refreshed Q3). This replaces the
+  code's buy-in formula. The same 5-step label and arrow are shown.
 - **Burnout** (04 A4) stays as specified. It is a strong − reason plus its own risks to retirement and leaving.
-- **Other clubs' staff:** their mood is fogged. It reaches you only as Rumours ("their OC is unhappy") whose accuracy
-  follows the relationship rating of your GM.
+- **Other clubs' staff:** their morale is fogged. It reaches you only as Rumours ("their OC is unhappy") through
+  #63's sources (your ties with that GM, his agent) and public headlines from #55's reporters (S9).
 
 ### 2. Raises, extensions and release requests ("raise or resign")
-**A coach asks only when something changed.** He asks at most once a season, unless a new trigger appears.
+**A coach asks only when something changed.** No once-a-season limit: after a request his odds of asking again drop
+sharply and recover over about half a season, unless a new trigger appears (S7).
 
 | Trigger | Check |
 |---|---|
@@ -236,16 +242,19 @@ out**. Shown as a word plus a trend arrow, never a number (09 6g, words for stat
 - **The request:** a to-do **Decision** with a deadline (14 days in the offseason, 7 in season). Options:
   - **Pay**: one confirm line with the figures, as in 09 6b.
   - **Negotiate**: lightweight talks with an agent, as in 5a.
-  - **Promise** something instead, from the 09 5h list: play-calling next year, first in line for coordinator,
-    hiring control, a facility upgrade.
+  - **Promise** something instead, using #7's model (S5): play-calling, hiring control, first in line for the next
+    rung, a budget or facility item.
+  - **Talk**: #88's one-on-one (S6).
   - **Decline**.
 - **Declined:** the mood reason "− raise refused" lasts a season. He becomes more open to interviews. If he is
   Unhappy or worse when his contract ends, he leaves at expiry.
-- **Release request (the "resign" pressure):** a coach who is **Checked out at Black Monday** asks to be let go.
+- **Release request (the "resign" pressure):** a **Checked-out** coach has odds of asking to be let go at each
+  window (Black Monday, after the draft), with a cool-off after each request (S7).
   - **Release:** he leaves, no payout, and the job is open.
-  - **Keep:** the "Checked out" effects stay, a − reason "kept against his will" is added, and he asks again at the
-    next window.
-  - At most one release request per coach a year. Retirement (02 #21) is separate.
+  - **Keep:** the "Checked out" effects stay, a − reason "kept against his will" is added, and his odds of asking
+    again at a later window stay.
+  - **Talk:** #88's one-on-one (S6).
+  - No once-a-year limit (S7). Retirement (02 #21) is separate.
 - **Delegation:** staff contracts default to the **GM** (front office) and the **head coach** (assistants), as in
   08 I2. Policies cover "raises up to X % within the staff budget" and "never let a coordinator walk over less than
   $Y". Delegation never does anything stupid: ratings decide how well (the price paid), never whether he lets a key
@@ -269,8 +278,9 @@ duties run without him: shared coaches cover them, or they run uncovered (04 A4)
   scaled by **learning** (×0.8–1.2, the same multiplier as progression.md §5e), by **age** (full to 35, half at 50,
   little after 60, the same taper as the slider drift in 02 P9) and by **room to his potential**. A coach can't pass
   his side knowledge (04 A2) or potential.
-- **Limits:** **one clinic per person per year**. There is no team cap. The football staff budget limits it: a clinic
-  costs **$25k–$100k** (by type and length, data).
+- **Limits:** no per-person limit and no team cap (S7). The football staff budget limits it: a clinic costs
+  **$25k–$100k** (by type and length, data). A second clinic for the same person in a year grows him half as much
+  (dilution, as #8 M3).
 - **Mood:** an ambitious young coach sent to a clinic gets a + reason. A veteran who doesn't want to go (low work
   ethic, age 55+) gets a small −.
 - **What you see:** the coach's Development tab shows "Edge +0.5: Edge clinic, 2028" in its sources list, worded like
@@ -287,8 +297,8 @@ $25–35M with the table below).
 **Market value = role curve(market rating) × adjustments.**
 
 **Market rating (1–20)** = 0.5 × **perceived fit** + 0.5 × **reputation**.
-- **Perceived fit** is the league's view of his role fit: the middle of his word band for that role, not his true
-  number (other clubs see words, 09 6b).
+- **Perceived fit** is the league's view of his role fit: the middle of his letter band for that role, not his true
+  number (other clubs see letters, #24 Q1, #36).
 - **Reputation (1–20, stored, shown as words)** (one ladder for every person, #16's: Tarnished · Unproven · Respected
   · Highly rated · Elite; consistency review) is a lagging score from his record:
   - head coaches: win share against the roster's expected share, playoff results;
@@ -321,7 +331,7 @@ convex, so stars cost far more (genre review 7.3).
 - **Demand:** the carousel's openings for his role against available candidates, ×0.85–1.2. This is set at Black
   Monday and moves daily during the carousel (09 5h).
 - **His money preference and financial ambition:** ±10 %.
-- **Interest in you** (Low → Very strong, 09 6g): ×1.10 → ×0.92.
+- **Interest in you** (None → Very strong, #24 ladder D): ×1.10 → ×0.92.
 - **Taxes and market** (06 O9): high-tax city +5 %.
 - **Age:** 62+ ×0.9. A coach first entering a role (first-time head coach) is priced at his reputation, not a
   premium.
@@ -354,9 +364,10 @@ For your own staff, Staff → People has a "Contracts" view with each person's s
   outsider is hired over him) he gets "− passed over". Others don't mind.
 - **Promoting your own staff:** any time into an open role, or into one whose holder you fire (00 §7). The promoted
   coach's mood takes + "promoted". The colleague passed over takes −, if he was also ready.
-- **Staff-hire picks (03 B7):** "developed by you" means **at least 2 of his last 3 seasons on your staff**, ending
-  when he is hired. This applies when he becomes a head coach or GM elsewhere. It goes to the club or clubs that meet
-  the rule (Q4).
+- **Staff-hire picks (03 B7; Rob 2026-11-24, refreshed Q7):** a person who has been on your staff for **3 continuous
+  seasons** and then leaves to become a **head coach or GM** elsewhere earns you **two 3rd-round picks**. Any role on
+  your staff counts (in practice coordinators, directors of player personnel and assistant GMs). Only head-coach and
+  GM hires count. No diversity condition. Replaces "2 of his last 3 seasons" and 03 B7's definition.
 
 ### 6. Approaching other clubs' staff (the new rule, Rob 2026-11-18)
 **"The season"** for a club runs from its first regular-season game to its last game (its playoff exit, or the
@@ -366,7 +377,7 @@ championship).
 |---|---|---|
 | **Your own staff** | Any time | Promote into any open role, or into one whose holder you fire |
 | **Out-of-contract staff** (the free-agent pool) | Any time | Interview and hire (09 5h) |
-| **Other clubs' staff under contract**: during the regular season | First regular-season game → last regular-season game | **No contact.** Requests are refused automatically. Only back-channel interest is possible (02 E1–E3; 09 5h) |
+| **Other clubs' staff under contract**: during the regular season | First regular-season game → last regular-season game | **No contact at all**, no back-channel feelers (S8; #60 dropped tampering). Requests are refused automatically. A pre-window interest word for your team survives from #60 |
 | **Other clubs' staff under contract**: after the regular season | The day after the last regular-season game → the day before the next one | **Talks with permission.** For a coach whose team is still in the playoffs: first (virtual) interviews only; the second interview and the hire wait until his team is out (09 5h) |
 | **Trades for staff under contract** | Only when **both clubs' seasons are over**, and before the next regular season | Picks (and / or a coach coming back) for the coach (02 2c) |
 
@@ -383,8 +394,8 @@ championship).
 - **Trade value** (placeholders, AI side): head coach of fit 15+ about a 1st-round pick; a top coordinator a
   3rd–5th; others rarely traded. A coach's years left and salary count. The AI prices coaches with its own fogged
   view (backlog #9's rule).
-- **Tampering:** going beyond back-channel feelers in the regular season counts as tampering, with the same risk
-  ladder as players (02 E3; 03 R4 "Caught tampering").
+- _Tampering: superseded by #60 (S8, 2026-11-24): #60 dropped tampering and there is no contact in the regular
+  season, so this section's tampering line goes._
 
 ### 7. Where new staff come from (long-save inflow)
 League staff is about 32 teams × ~30 football staff ≈ 950 people, plus a free-agent pool. Exits (retirements plus
@@ -423,10 +434,10 @@ from four streams:
 - **Staff → People:** pills **Mood** (mood, reasons summary, flags) and **Contracts** (salary, years left, current ask
   with meter). Both use the shared table (6d).
 - **Staff to-do** (context column, 09 Layout), all with their action in place:
-  - **raise request** (Pay · Negotiate · Promise · Decline);
+  - **raise request** (Pay · Negotiate · Promise · Talk · Decline);
   - **permission request**: for a promotion, an FYI with Extend · Promise; for a lateral move, Allow · Refuse · Ask
     for compensation;
-  - **release request** (Release · Keep);
+  - **release request** (Release · Keep · Talk);
   - existing items: expiring contracts, uncovered duties, overloaded coaches (09 6b).
   Same-kind items roll up (09 6g).
 - **Suggestions:** clinic suggestions after the draft; the head coach's or GM's view on a raise ("pay him: our DL
@@ -440,19 +451,19 @@ from four streams:
 ## AI teams
 - **Same mood rules.** AI staff can be unhappy, ask for raises, ask to be released and be poached.
 - **Raises:**
-  - Thrifty GMs (`fa_spender` low) and ruthless ones (`ruthless` high) refuse more often.
-  - Loyal ones pay their own (03 B9 scales; the same spirit as `negotiation.cpp`'s ruthless and loyal re-sign rules
-    for players).
+  - Read the GM's philosophy scales (#44, S10): Thrifty GMs (Spends in FA ↔ Thrifty) and Ruthless ones (Ruthless ↔
+    Loyal) refuse more often.
+  - Loyal ones pay their own (the same spirit as `negotiation.cpp`'s ruthless and loyal re-sign rules for players).
   - Win-now GMs pay coordinators to keep a contender together.
-- **Clinics:** booked by the owner's spending scale and the GM's horizon. A long-horizon GM sends young coaches; a
-  thrifty one rarely sends anyone.
-- **Hiring:** the AI ranks candidates by its fogged view (words) and relationships (09 5h), within its staff budget.
+- **Clinics:** booked by the owner's spending scale and **team direction** (#80, S10): a rebuilding team sends young
+  coaches; a thrifty GM rarely sends anyone.
+- **Hiring:** the AI ranks candidates by its fogged view (letters) and relationships (09 5h), within its staff budget.
   The AI head coach hires his assistants (08 I2) and prefers his tree.
 - **Permission and trades:** the rules in §6, by the GM's scales.
 
 ## Interactions
 - **#14 Analytics:** analytics staff use this loop (mood, pricing, clinics: scouting seminar or game clinic).
-  "Forced to follow the analytics chart" is a control reason for an old-school head coach.
+  _The "forced to follow the analytics chart" control reason is removed: #14 dropped the analytics policy (#16 R14)._
 - **#16 Your career:** the same reputation and résumé machinery covers GMs, and so you. The front-office market (AGM,
   director of player personnel, GM) follows §6's permission rule.
 - **#15 Owner model:** the owner's reaction to firing a coach (09 5h); the hot-seat reason reads owner standing.
@@ -506,8 +517,8 @@ from four streams:
   coach trades. AI teams act on the same calendar.
 - **Fired staff stay as people** in the pool. `fire_gm` stops generating a fresh person and hires from the pool
   (see #16).
-- **Wiring:** `award_staff_hire_picks` called on head coach and GM hires per §5. The staff approval group reads mood
-  (`culture.cpp`).
+- **Wiring:** `award_staff_hire_picks` called on head coach and GM hires per §5 (3 continuous seasons). The staff
+  approval group reads the staff's ties with you blended with morale (`culture.cpp`, S4).
 - **The sim:** the effective rating handed over in `CoachingContext` (sim-integration-notes §3.7) includes the mood
   step. Nothing else crosses the boundary.
 

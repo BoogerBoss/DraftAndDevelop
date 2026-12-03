@@ -1817,14 +1817,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      is the only bound); and **Tendency work** as an individual training option
      (#133's draft: one tendency toward one end, his answer by coachability and ego, up to 0.6 a year
      beyond drift, falling to 0.1 at 33+; about 4.9 over a career, Rob 2026-12-03).
-138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; about 100 plays per
+138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; **parked 2026-12-03** (Rob: needs visual tuning, not applicable yet); about 100 plays per
      offensive scheme to start; one playbook per side, no weekly or call sheets): move the offence's plays out of the sim's
      code into data with a play format carrying every new tag: motion and shifts (#130: type, who moves, snap after set
      or at the snap), the four play-action looks and who pulls (#131), drawn option routes and their branches (#129),
      cut shapes (#134), two-play calls (#130), and each concept's false-key tags (#135). Then fill each scheme's stock
      playbook to realistic volumes (motion about 70–85 % for wide-zone teams down to 40–50 % for tempo teams;
      play-action about 25 % overall), since Rob ruled those rates come from the playbook, not a dial.
-139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; **approved 2026-12-02**, proposals/139-defensive-playbooks.md; renamed: **one playbook per side, no call sheets**,
+139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; **approved 2026-12-02**, proposals/139-defensive-playbooks.md; **parked 2026-12-03** (Rob: needs visual tuning, not applicable yet); renamed: **one playbook per side, no call sheets**,
      Rob 2026-12-02): each scheme's defensive playbook of **about 100 calls** (Rob 2026-12-02), each call a front + a coverage
      variant + a pressure, built from about 25–30 base parts (8–10 coverage families with their variants, 12–18 pressures
      with the coverage behind them, 4–6 fronts): fronts
@@ -1862,12 +1862,39 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      for the AI coordinators' calling (#97), so AI teams call tactics when real teams do. **Approved 2026-12-03**
      (proposals/147-ai-calling-from-data.md; a league caller table in data, sim session). The bands of #141, #143
      and #147 are gathered in 20-soak-register.md's league calibration card (2026-12-03).
-148. **Playbook visual** (Rob 2026-12-03; **scope from Rob first**): how plays look when you browse and pick them: the
-     playbook screen, play diagrams (formation, routes and option branches, blocks, motion, protection) drawn from
-     #138's play format, and where they show (game planning, play calling, the play library). Not yet scoped.
+148. **Play-selection screen, 3D game** (was "playbook visual"; Rob 2026-12-03: the 3D game's playbook for selecting a
+     play): the coordinator's suggestions first with his reason and a one-button sub, browse by formation or concept
+     with filters, diagrams calling out every variable, a "?" pop-up explaining each part with positives and negatives,
+     favourites and order set from the management side; defence the same. **Proposed 2026-12-03**
+     (proposals/148-play-select-screen.md).
 149. **Pre-play visuals** (Rob 2026-12-03; **scope from Rob first**): what you see between the huddle and the snap:
      both sides' formations and alignments, motion, shifts, the defence's shell and disguise, checks and hot routes
      (#98), pre-snap reads (#130). Not yet scoped.
+
+150. **Final look at the unapproved proposals** (Rob 2026-12-03, from the proposal review, pattern 4; **re-review**):
+     #22 practice types, #30 why scope, #32 rust, fatigue and wear and #33 injury impact never say approved, yet others
+     build on them. Settle each, including #22's intensity and field-toggle numbers, #31's (built) lapse multipliers
+     that it says come from #32 and #32 never defines, and #32's "a good day +1" against #31's take-away-only game form.
+151. **#78 sub-facilities, effects and costs** (re-review, pattern 5): about 33 sub-facilities with no effect per step,
+     cost scale, upkeep or build size; "disruption" named with no rule.
+152. **#7 new commitments, kept or broken** (re-review, pattern 5): "Start next season" and "Start when X leaves" have
+     no rule for when they count as kept, and no window or deadline.
+153. **#12 "forces a review"** (re-review, pattern 5): what the review is (a to-do, a blocking stop), what happens if
+     it's ignored before kickoff, and the sim interface for the 4th-quarter chart.
+154. **#16 reputation words** (re-review, pattern 5): the cut points from reputation 1–20 to its five words. (Your
+     salary is settled by #16 Q3: asking price from reputation and the market.)
+155. **#97 calling thresholds** (re-review, pattern 5): the thresholds the in-game reads use have no sizes.
+156. **#109 draft terms sized** (re-review, pattern 5): the new terms in Rob's answers have no sizes.
+157. **#140 option scheme and the running rating** (re-review, pattern 5): which scheme runs the option family and which
+     rating "running" means for the QB threat.
+158. **#128 weight limits** (re-review, pattern 5): how far weight can move in an offseason plan, and whether it moves
+     outside the plan at all.
+159. **#49 scouting staff cap** (re-review, pattern 5): the hard cap is "specifics TBD" (placeholder 6 college + 2 pro).
+160. **#38 college stats owner** (re-review, pattern 5): #38's production blind spot needs college stats; no proposal
+     makes them.
+161. **#34 slot values to position values** (re-review, pattern 5): how slot values become position values.
+162. **#45 role terms on the field** (re-review, pattern 5): what each contract role term means on game day, and how it
+     overlaps #40's promises.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

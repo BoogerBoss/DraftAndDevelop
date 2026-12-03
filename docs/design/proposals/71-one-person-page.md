@@ -1,6 +1,6 @@
 # #71 One person page for everyone — proposal
 
-_Status: **approved 2026-11-26** (Rob: "71 approved"; Q1–4 yes as condensed). Group 8 of the implementation order. Every number is a placeholder to tune._
+_Status: **approved 2026-11-26** (Rob: "71 approved"; Q1–4 yes as condensed). Body updated to the answers 2026-12-03 (proposal review). Group 8 of the implementation order. Every number is a placeholder to tune._
 
 ## What exists today
 - **09 6a, the player page** (agreed 2026-11-18): header, six tabs (Profile · Development and health · Stats and
@@ -61,7 +61,11 @@ the same width wherever it opens. One header, then tab pills: **four shared tabs
 | **You** | Philosophy · Deals · Résumé · Job market (#16 R12) |
 | **Agent** | Clients and deals (#42) |
 | **Owner** | Yours: Standing and Goals (#15). Others': none (standing is never shown) |
-| **Media** | Coverage, when #55 is built |
+| **Media** | Coverage (#55, approved): beat, lean, track record (#63, "Right on 7 of his last 10"), his recent headlines and grades. His tie with you sits in the header like everyone's |
+
+**Track record as a source (#63):** anyone who passes you rumours (another GM, an agent, your scouts, a reporter)
+shows his track record in words on his page ("His tips have been right about half the time"). For reporters it's in
+the Coverage tab. _Open: which tab holds it for GMs, agents and scouts._
 
 ### P5. Changing jobs
 - The page stays. **Current job tabs show; past jobs live in Career and history**, each with its numbers (a former

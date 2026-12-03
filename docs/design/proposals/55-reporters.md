@@ -1,6 +1,6 @@
 # #55 The media: reporters as people — proposal (third draft)
 
-_Status: **Rob 2026-11-24: Q1, Q2, Q3 yes; Q4 the light version (ties with you); Q5 yes (both press conference kinds at big moments only). Approved.** Third draft. Rob's feedback so far:
+_Status: **Rob 2026-11-24: Q1, Q2, Q3 yes; Q4 the light version (ties with you); Q5 yes (both press conference kinds at big moments only). Approved.** Third draft; body updated to the answers 2026-12-03 (proposal review). Rob's feedback so far:
 - the first draft (555998e, 38 reporters with ties, a Media tab) was too much, so simplify;
 - **post-game and big-move press conferences are separate, each delegable, and both start with you;**
 - **"there are no injury report lies"**, so nothing here reads them (the report itself is being reworked in #94);
@@ -17,8 +17,9 @@ Group 7, the outward layer, after #63 (approved). Every number is a placeholder 
 - **#63 (approved)** needs a public source for headlines, with a track record per source.
 
 ## Principles
-- **Reporters are people** in the one person model, for **what they hear and how right they are**. That's all they
-  add: no ties with you, no Media tab, no new screen.
+- **Reporters are people** in the one person model, for **what they hear and how right they are**, plus a **light tie
+  with you** (Rob, Q4): it words his headlines about you and sets how hard his questions are. No Media tab, no new
+  screen.
 - **A small cast** writing templated lines.
 - **They see only what's public** plus what leaks to them. Hidden ratings never leak.
 
@@ -70,8 +71,13 @@ their consensus. Hindsight (#72) shows who called it.
   **public words** (#88 C).
 - Each kind has its own switch on the delegation screen.
 
-## Part E: media approval
-Stays as #41 approved: **fading event reasons** (press answers, incidents, results). Reporters hold no ties with you.
+## Part E: ties with you and media approval (Rob, Q4)
+- **Each reporter holds a tie with you** in #5's store (one person model), moved by your press answers, how you treat
+  players and coaches, incidents and firing a popular coach.
+- **What the tie does:** it words his headlines about you and sets how hard his press questions are. It never changes
+  what he hears, how right he is or his grades.
+- **Media approval reads these ties, weighted by reach:** your beat writer ×3, national voices ×2, other beat writers
+  ×0.5 (placeholders), like Staff reads staff ties. #41's fading event reasons land on the ties.
 
 ## Part F: AI teams
 The same rules: AI teams' leaks reach the same reporters, AI GMs read the same bylines and track records through their
@@ -79,7 +85,7 @@ own staff, and their press conferences work the same way.
 
 ## Part G: what you see
 - Bylines on headlines, public rumours, grades and rankings.
-- A reporter's name opens his person page (#71): beat, lean and track record.
+- A reporter's name opens his person page (#71): beat, lean, track record and his tie with you.
 - No new screen.
 
 ## Soak checks (placeholders)
@@ -90,10 +96,12 @@ own staff, and their press conferences work the same way.
 ## Build notes
 - Reporters as people (role `media`) with the existing Relationships rating and personality, a lean and a beat; generation and careers in data.
 - #63: a public rumour gains a reporter; accuracy from the leak, his professionalism and ego; track records per reporter.
+- Reporter ties with you in #5's store; media approval (#41) as their reach-weighted reading; headline wording and
+  question difficulty read the tie.
 - #72, #76 and power rankings computed per grader, plus a consensus.
 - Press conferences: two kinds with their own triggers and delegation (default: you), your tone, the PR director as a
   delegate for big moves.
-- Exports: bylines, reporter pages, three grades and rankings.
+- Exports: bylines, reporter pages (with the tie), three grades and rankings.
 
 ## Questions for Rob
 1. **The cast:** a beat writer per team plus six national voices, as people using the existing Relationships rating
@@ -106,7 +114,8 @@ own staff, and their press conferences work the same way.
 5. **Post-game press conferences for big games only** (blowouts, playoffs, rivalries; about 3–6 a season)?
 
 ## Suggested backlog items
-- **Reporters' memory:** reporters who remember how you treat them (access, honest answers), if Q4 is no now.
+- **Reporters' memory:** reporters who remember how you treat them (access, honest answers). _Q4's light ties cover
+  the core; access stays a backlog idea._
 - **Season predictions table:** each voice's preseason picks tracked to the end.
 - **Talk radio and fan call-ins:** the fans' voice as a feed, with #56.
 

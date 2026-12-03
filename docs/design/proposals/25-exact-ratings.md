@@ -3,7 +3,7 @@
 _Status: **approved by Rob 2026-11-20** (tighter opening bands, a 4-wide potential floor for own veterans, every
 rating at the same rate, potential's yearly step, the S-curve scouting margin, bands for overall and potential on
 screen, public floors; all recommended yeses). Group 4 of the implementation order. Folded into 00. All numbers are
-placeholders to tune._
+placeholders to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 
@@ -68,7 +68,7 @@ placeholders to tune._
 | Value | Can it be exact? | When / how |
 |---|---|---|
 | Current ratings (visible 0–99), **your own players** | **Yes** | Experienced players, after enough weeks watched this league year (§2) |
-| Current ratings, **other teams' players and free agents** | **No** | Best band ±2 (03 #8's "80–84"); meter tops out at 3 blocks (§4) |
+| Current ratings, **other teams' players and free agents** | **No** | Letters F → A+ with the meter, never numbers (#36, Rob 2026-11-20). _Superseded by #36: the old "best band ±2" is now the tightest letter._ |
 | Current ratings, **prospects** | **No** | Letters and bands only (02 F1) |
 | Overall and role grades | Follows its key ratings | Exact when every key rating for that role is exact |
 | **Rating potentials** | **Never shown** | Hidden numbers stay hidden (progression.md principle 9) |
@@ -132,6 +132,10 @@ Potential is a judgement about the future, so its midpoint must never give the t
   (progression.md §2: the band can be wrong). Current ratings keep their small error (they can become exact).
 
 ### 3. Other teams' players and free agents
+_Superseded by #36 (2026-11-20): everyone not on your team shows **letters F → A+** with the meter, and overall
+potential as a **letter range** ("B to A−"), not number bands. The "±2 floor" below is now the tightest letter. The
+% scouted rules (seasonal fall, public floors) still apply and set how tight the letters are; the number-band
+wording in this section is kept as the record._
 - Bands come from **% scouted** as today (pro scouting, passive scouting of starters, playing against him; 03 #8),
   with the seasonal reopen added: at the league year each player's % scouted falls back by ~25 points (more for
   players who changed teams), so last year's read must be refreshed.
@@ -155,7 +159,7 @@ The cut-offs are fixed; what changes is how wide the band is, and that comes fro
 
 | Factor | Current ratings | Overall potential |
 |---|---|---|
-| Whose player | Own: can reach exact. Others: floor ±2 (3 blocks at best). Prospects: letters only | Own vets in year 4+: floor 4. Everyone else: floor 6 |
+| Whose player | Own: can reach exact. Others and prospects: letters only (#36), tightest letter at best | Own vets in year 4+: floor 4. Everyone else: floor 6 (others shown as a letter range, #36) |
 | Year in the league | Opening width and this year's floor (§2 table) | Age and service minimums (−3 a season) |
 | Time with you | New: +2. After a full season with you: −1 | — |
 | Staff reading him | Reader's Scouting rating, film duty, Evaluator: about ×0.6 (poor) to ×2.0 (great with Evaluator) | The judge's skill: error ±4 (best) to ±7–8 (worst), and how often the band misses |
@@ -184,6 +188,9 @@ Each cell is the band and the blocks it shows.
 | Rookie backup, poor staff | ±10 (1) | ±10 (1) | ±9 (1) | ±9 (1) | ±9 (1) | ±8 (1) |
 | Rival starter, pro scout on him all year and played twice | ±3 (3) | | | | | ±2 (3, others' floor) |
 | Free agent from another team, barely scouted | ±7 (1) | | | | | |
+
+_Superseded by #36 for the rival-starter and free-agent rows: they show letters, not ± bands (the ±2 floor is now
+the tightest letter)._
 | Top prospect, fully scouted | letters, 3–4 blocks on the scout's own confidence | | | | | |
 
 #### Overall potential: how the band narrows over a career
@@ -257,6 +264,9 @@ then the margin keeps him wider (Rob's question 2026-11-20).
 | Same, but you stop scouting after year 4 (% scouted falls 25 a year) | | | | 9 (3) | 9 (3) | 14 (3) |
 | Another team's vet traded to you in year 6 | | | | | | 6 (4) → 4 (4) next year |
 
+_Superseded by #36 for other teams' players: their overall potential shows as a letter range ("B to A−"), not a
+number band; the widths in the "Another team's player" rows say how tight that range can get._
+
 Rookies' bands also narrow during the draft process (more looks, combine, interviews) until draft day; after that
 the step comes at each new league year.
 
@@ -275,8 +285,7 @@ the step comes at each new league year.
 
 ## What you see
 - **Tables and the player page:** the plain value and the meter (09 6g). Exact values look the same as others,
-  with four full blocks; no separate "exact" badge. _Note: the #24 proposal (24-wording-standard.md) says
-  "exactness removes the meter, not the number". The consistency review aligned #24 with four full blocks; see Q9._
+  with four full blocks; no separate "exact" badge (#24 agrees, Q9). Other teams' players show letters (#36).
 - **Bands on screen (Rob 2026-11-20):** the scouting report and the player page show **overall and overall
   potential as bands** ("78–84", "72–89") beside the meter. Every other rating shows the number with the meter, too
   many to show as bands. A **display option** ("Ratings: number and meter / bands") switches every fogged rating to its
@@ -320,7 +329,7 @@ Into the enhanced soak (#20), per season:
 - **Data (`fog.json`):** replace `ownPlayers.veteranPct / newPct / exactAtPct` with a `seasonalBands` block: opening
   width and floor by accrued seasons, new-team widening, per-season-with-you narrowing, weekly shrink, coaching and
   exposure factors, role vs other rating rate, injury reopen width, the league-year % scouted fall for others, the
-  ±2 floor for others, and the meter cut-off tables.
+  ±2 floor for others (shown as the tightest letter, #36), and the meter cut-off tables.
 - **Code:** store a half-width per rating per team for rostered players (the knowledge layer already stores per
   team, per player, per rating, 03 code notes); a weekly update after the Friday practice report; a reopen at the
   league-year rollover and on serious injuries; `assess` reads the stored width instead of `exactAtPct`. The
@@ -334,7 +343,8 @@ New questions 12, 15 and 16. Scouting margin: S-curve, 16, tune (Rob 2026-11-20)
 
 1. **Potentials never exact,** overall potential's narrowest band 6 wide, **4 for veterans (Rob 2026-11-20)**, rating
    potentials never shown? **Answered.**
-2. **Only your own players can be exact;** other teams' best is ±2? _Recommend yes._
+2. **Only your own players can be exact;** other teams' best is ±2? _Recommend yes._ _Superseded by #36: other
+   teams' players show letters; ±2 is now the tightest letter._
 3. **02 F1 vs 04 P6:** exact needs **year 4+ in the league** (Rob's tighter table) and enough weeks watched (a
    30-year-old by about week 4), rather than "own veterans after half a season"? _Recommend yes (and tidy 02 F1 and
    04 P6)._
@@ -345,7 +355,7 @@ New questions 12, 15 and 16. Scouting margin: S-curve, 16, tune (Rob 2026-11-20)
 7. **Other teams' players:** % scouted falls ~25 points at each league year, so last year's read needs refreshing?
    _Recommend yes._
 8. **Staff ratings:** out of scope here; leave them to #24 (its proposal makes your own staff exact from the day
-   they join, other clubs' staff words)? _Recommend yes._
+   they join, other clubs' staff words)? _Recommend yes._ _Later: other clubs' staff show letters (#24 Q1, #36)._
 9. **Exact ratings: four full blocks, or no meter?** The #24 proposal removes the meter from exact values. _Recommend
    four full blocks: an own player's exactness lasts only until the next league year, so the value is still part of
    the fog; table columns stay aligned; and "no meter" stays reserved for plain facts and your own staff (#24)._

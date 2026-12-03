@@ -1,7 +1,8 @@
 # #108 Roles review (with #37 play styles) — proposal
 
 _Status: **approved 2026-11-30** (Rob: "Approve and commit"). Group 13b; settles #37's play styles with it. Every number is a placeholder
-to tune. Weights per role stay #92's job (after every rating is wired)._
+to tune. Weights per role stay #92's job (after every rating is wired). body updated to the answers 2026-12-03 (proposal
+review): finding space → coverage recognition (#89 round 4), weights for Rob to confirm._
 
 ## The rule
 - **A role is a spot or job on the depth chart**, graded by its weights (#26), and the overall reads the best role.
@@ -25,6 +26,9 @@ to tune. Weights per role stay #92's job (after every rating is wired)._
 | K / P | K · P · LS | Big leg · Accurate | — |
 
 ## Rob's decisions (2026-11-30)
+_The End review below adds to these lists (scheme discipline, coverage recognition, balance and others); read both.
+Finding space is no longer a rating (#89 round 4: coverage recognition replaces it), so it is replaced or dropped in
+every list below (2026-12-03; weights for Rob to confirm)._
 1. **TE roles: add H-back** (off the line, motion, lead and wham blocks, short routes): Inline · Flex · **H-back**.
 2. **LB play style Field general → Green dot** (the defensive signal caller; replaces #37's "Signal caller"). The
    QB's Field general style is renamed Conductor (below).
@@ -50,23 +54,24 @@ to tune. Weights per role stay #92's job (after every rating is wired)._
    - **HB:** vision 5 · acceleration, ball security, break tackle 4 · speed, agility, change of direction, leg drive
      3 · balance, strength, stiff arm, spin, dead leg, jump cut, stop and go, catching, anticipation, toughness 2 ·
      hurdle, short routes, pass block technique 1.
-   - **Third-down back:** catching, short routes, acceleration, agility 4 · speed, finding space, change of
-     direction, vision, ball security, play recognition, **the jukes (spin, dead leg, jump cut, stop and go) 3** ·
+   - **Third-down back:** catching, short routes, acceleration, agility 4 · speed, coverage recognition, change of
+     direction, vision, ball security, anticipation (end review 6), **the jukes (spin, dead leg, jump cut, stop and go) 3** ·
      medium routes, pass block technique, pass block power, pass block footwork, catch in traffic 2.
    - **Goal-line back:** strength, leg drive, break tackle, ball security 5 · balance 4 · vision, acceleration,
      toughness 3 (lead block dropped).
 
 10. **WR weights** (Rob 2026-11-30; full lists; coverage recognition replaces play recognition for receivers):
    - **Boundary:** speed, catching 5 · release, deep routes, medium routes, acrobatic catch, hand fighting 4 · ball
-     tracking, acceleration, catch in traffic, jumping reach 3 · short routes, finding space, coverage recognition 2 ·
+     tracking, acceleration, catch in traffic, jumping reach 3 · short routes, coverage recognition 2 ·
      strength, anticipation 1.
-   - **Slot:** short routes, catching, finding space, catch in traffic 5 · agility, change of direction,
+   - **Slot:** short routes, catching, catch in traffic 5 · agility, change of direction,
      acceleration, release, coverage recognition 4 · medium routes 3 · vision 2 · speed, ball security 1.
    - **Gadget:** speed, acceleration 5 · agility, vision 4 · returns, the jukes (spin, dead leg, jump cut, stop and
      go) 3 · short routes, break tackle 2 · catching, ball security 1.
 11. **TE weights** (Rob 2026-11-30: Inline and Flex as today; H-back as proposed): **H-back:** lead block, blocking
    in space, short routes, catching 4 · acceleration, run block technique 3 · agility, run block power, catch in
-   traffic, finding space, strength, ball security 2 · pass block technique, medium routes 1.
+   traffic, strength, ball security 2 · pass block technique, medium routes, coverage recognition 1 (end review 1;
+   finding space dropped).
 12. **OL weights** (Rob 2026-11-30): **LT:** run block power and run block footwork swap (footwork 3, power 2).
    **Guard, scheme-neutral:** run block power, footwork and technique, pass block power and technique, strength 4 ·
    pass block footwork 3 · balance 2 · anticipation, blocking in space 1 (a zone or gap fit shows in his play style
@@ -112,7 +117,7 @@ role; overlap is fine and expected. (This replaces the earlier "a style mustn't 
   leg drive, stamina 2 each: he wins the match when all five sit above his own average, so a back good at
   everything. The other RB styles as today (Rob: approved).
 - **FB** (Rob 2026-11-30): **Lead blocker** lead block 3 · run block power, strength, run block technique,
-  *willingness* 2 · toughness 1. **Receiving fullback** catching 3 · short routes, catch in traffic, finding space 2
+  *willingness* 2 · toughness 1. **Receiving fullback** catching 3 · short routes, catch in traffic, coverage recognition 2
   · speed 1. **Short-yardage runner** leg drive 3 · break tackle, ball security, strength, balance 2.
 - **WR** (Rob 2026-11-30): **Deep threat** speed 4 · deep routes 3 · ball tracking 2 · hand fighting, release 1.
   **Possession** catching, catch in traffic, release 3 · short routes, *over the middle* 2. **Route runner** medium
@@ -121,7 +126,7 @@ role; overlap is fine and expected. (This replaces the earlier "a style mustn't 
   1 · speed −1. **YAC threat** agility, vision 3 · acceleration, break tackle, speed 2 · the jukes (spin, dead
   leg, jump cut, stop and go) 1.
 - **TE** (Rob 2026-11-30): **Traditional TE** run block power, run block technique 3 · strength, catch in traffic 2 ·
-  catching 1. **Pass catcher** catching 3 · medium routes, release, finding space, coverage recognition 2 · catch in
+  catching 1. **Pass catcher** catching 3 · medium routes, release, coverage recognition 2 · catch in
   traffic 1. **Move TE** agility, blocking in space, lead block, acceleration 2 · short routes 1 (speed dropped).
 - **OL** (Rob 2026-11-30): **Road grader** run block power 4 · strength 3 · run block technique 1. **Pass protector**
   pass block technique, pass block footwork 3 · anchor 2 · pass block power, balance 1. **Zone mover** run block
@@ -224,5 +229,6 @@ Each role's top ratings, and what separates it from the other roles in its group
 
 ## Build notes (so far)
 `positions.json`: add H-back with weights; replace the four safety roles with Free and Strong safety; merge LDE and
-RDE into DE; merge LG and RG into Guard; the LB roles once decided; proficiency floors updated to match; rename the LB style. Saves migrate by
+RDE into DE; merge LG and RG into Guard; LB roles MIKE, WILL and SAM (Sub linebacker goes); no finding space weight anywhere
+(coverage recognition, #89); proficiency floors updated to match; rename the LB style. Saves migrate by
 recalculating role grades.

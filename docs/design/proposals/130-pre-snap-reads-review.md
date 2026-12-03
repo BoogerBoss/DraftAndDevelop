@@ -1,6 +1,6 @@
 # #130 Pre-snap reads review — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q2–Q6 and Q8–Q12 yes; the off-target pieces and motion-rate targets left for now). A review (Rob: "make sure we didn't miss anything"). Two passes: a research
+_Status: **approved 2026-12-02** (Rob: Q2–Q6 and Q8–Q12 yes; the off-target pieces and motion-rate targets left for now); body updated to the answers 2026-12-03 (proposal review). A review (Rob: "make sure we didn't miss anything"). Two passes: a research
 catalogue of everything before the snap in pro football (`research_notes/Pre-snap reads catalogue/catalogue.md`, 31
 sources), and an inventory of what we've built and approved (rulebook, 00, #47, #48, #89, #97, #98, #110, #112). Sim
 work for the 3d session. Every number is a placeholder to tune._
@@ -32,6 +32,10 @@ work for the 3d session. Every number is a placeholder to tune._
 - **Coach-to-player radio** to one player a side, cut at 15 s on the play clock.
 - **No public rate** for audibles, protection checks or check-with-me plays (estimates only).
 
+_Superseded by #141 and #143 (2026-12-03): the motion, blitz and play-action rates above are replaced by #141's
+measured bands and #143's adjusted effects (see 143-situation-adjusted-effects.md and the soak register's League
+calibration card); how they vary by team and situation is #147 (147-ai-calling-from-data.md)._
+
 ## The review: what's missing entirely (not built, not designed)
 | # | Gap | Who | What it would change |
 |---|---|---|---|
@@ -47,22 +51,25 @@ work for the 3d session. Every number is a placeholder to tune._
 | G10 | **Onside rules by league setting:** the newer pro rule (the trailing team declares an onside kick; no surprise onsides) as a rules option | special teams | rules data (#18's rule changes can vote it in) |
 
 ## The design
-1. **Fix the built ones that miss their targets first** (Q1): the pre-snap hot rate and the Cover 0 free-rusher rate,
-   and make the QB's pre-snap rating matter, alongside the 3d session's QB mental ratings investigation (before #92).
+1. **On hold** (Q1, Rob 2026-12-02: left for now): the off-target built pieces (the pre-snap hot rate, the Cover 0
+   free-rusher rate, the QB's pre-snap rating) depend on what the playbooks carry, so there is no tuning until the
+   playbooks have more plays (motion, Cover 0, blitz protection; #138). Then they are checked again before any fix.
 2. **Clean the rulebook's stale text** (Q2): §20's not-built list and the disguise-quality line.
 3. **Keep the approved items in their order** (Q3): #112's motion rules and named coverage rules, #47's motion, #98's
    audibles, alerts, hard counts, simulated pressures and tells, #97's tendency reading, the play clock, #48's punt
    modes.
 4. **Add the gaps** (Q4–Q6):
-   - into existing approved items where they fit: G1 → #47 (motion rate targets by scheme, motion at the snap); G2 →
+   - into existing approved items where they fit: G1 → more motion plays in the playbook (#47's motion types, #138's plays; motion at the snap as a play tag, design
+     6), not a rate dial; G2 →
      #112 (formation checks and empty check-outs, as named coverage rules); G4 and G7 → #98 (with the hard count); G8 →
      #98 point 5 (the tells list); G5 and G6 → #98 Q4's play clock; G9 → the rules (built to the rules data);
    - **two new pieces:** G3 two-play calls (a play-design feature: a play can carry a second play and its trigger),
      and G10 onside rules as a league option (#18).
-5. **Targets to test** (Q7): motion or a shift on about 55–65 % of plays (by scheme), at the snap about 20 %;
-   disguise about 30 % of snaps; the pre-snap hot thrown 50–70 % of expected; Cover 0 free rusher 35–55 %; false
-   starts about 2 a game league-wide; delay of game and illegal formation rare; every pre-snap rating (QB pre-snap,
-   the centre's, the Mike's, the safeties') showing a clear effect in the paired test.
+5. **Targets to test** (Q7): disguise about 30 % of snaps; false starts about 2 a game league-wide; delay of game
+   and illegal formation rare; every pre-snap rating (QB pre-snap, the centre's, the Mike's, the safeties') showing a
+   clear effect in the paired test. **On hold** (Rob: left for now, with Q1): the motion rates, the pre-snap hot rate
+   and the Cover 0 free-rusher rate wait for fuller playbooks. When they return, the motion band is #141's (50–62 % by
+   era, in the soak register's League calibration card), not this file's old 55–65 %.
 
 6. **From the research pass** (Rob 2026-12-02; `reports/Pre snap triggers and motion.md`), Q8–Q12:
    - **Identifiers with honesty rates** (Q8): one table of what each side reads, each with how often it tells the
@@ -77,10 +84,11 @@ work for the 3d session. Every number is a placeholder to tune._
      (jet, orbit, across, return, fly, shift, trade, stack, into or out of the backfield), who moves, and whether the
      ball is snapped **after he sets or while he's moving**. The fix for low motion is **more plays drawn with motion**
      (#47's types, data/plays), at scheme rates: wide-zone and play-action about 70–85 %, West Coast and
-     Erhardt-Perkins about 55–65 %, spread about 50–60 %, tempo and Air Raid about 40–50 % (estimates); more on
+     Erhardt-Perkins about 55–65 %, spread about 50–60 %, tempo and Air Raid about 40–50 % (estimates; _superseded by
+     #141's league band and #147's team spread, motion 33–66 % 10th–90th percentile (2026-12-03)_); more on
      screens and play-action, less in the two-minute drill and no-huddle. The gain comes from **motion at the
      snap**; motion that sets is worth almost nothing, and the value isn't a flat bonus: it comes from the defence's
-     answers. Cover 0 is checked the same way (how many Cover 0 calls and blitz-protection plays the call sheets
+     answers (#143 confirms: no flat edge league-wide, value only against poor pre-snap discipline). Cover 0 is checked the same way (how many Cover 0 calls and blitz-protection plays the call sheets
      carry) before any tuning.
    - **The defence's answers to motion** (Q11, into #112): lock (follows: shows man), switch or bump (disguises man,
      costs communication, beaten by return motion), slide, spin (safety rotation), fake lock, check. The QB's man or
@@ -91,8 +99,9 @@ work for the 3d session. Every number is a placeholder to tune._
      unbalanced, bunch and stack), each defence with a strength rule and a menu size; using one check on more than
      about 80 % of a formation's snaps gives the offence's scouts an **exploit** tag ("they always play the same check
      against unbalanced").
-   - **The measure for motion** (part of Q7): "any shift or motion" is the headline (62–64 % league-wide); motion only
-     is about 0.86 of it (about 53 %), motion at the snap about 0.39 (about 22 %).
+   - **The measure for motion** (part of Q7, on hold): "any shift or motion" is the headline (62–64 % league-wide);
+     motion only is about 0.86 of it (about 53 %), motion at the snap about 0.39 (about 22 %). _The rate itself is
+     superseded by #141's 50–62 % band by era._
 
 ## Who builds it
 The 3d session, after the QB mental ratings investigation, and folded into each item's own build (#112, #47, #98,

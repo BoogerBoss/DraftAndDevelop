@@ -1,6 +1,6 @@
 # #115 AI sense audit — proposal
 
-_Status: **approved 2026-12-01** (Rob: yes to all; Q5 tuning goes to Rob first; Q6 download yes). Group 13b (from #109). Every number is a placeholder to tune.
+_Status: **approved 2026-12-01** (Rob: yes to all; Q5 tuning goes to Rob first; Q6 download yes); body updated to the answers 2026-12-03 (proposal review). Group 13b (from #109). Every number is a placeholder to tune.
 Research: `docs/research/ai-sense-front-office.md` (areas 1–8) and `docs/research/ai-sense-play-calling.md` (areas
 9–10), building on trade-patterns, fa-contract-prices, football-analytics-metrics and football-philosophy. Same method
 as #109 (draft) and #114 (cuts): measure first, then fix the decision where it goes wrong._
@@ -30,6 +30,12 @@ One pass that checks every kind of AI decision reads as sensible to a fan. For e
 **Run-pass mix by exact down and distance:** counted 2026-12-01 from public play-by-play (2021–25, 167,618 plays);
 the down × distance, field zone, score and clock tables are in ai-sense-play-calling.md and are area 9's targets
 (e.g. neutral 1st-and-10 49 % pass, 3rd-and-4–6 93 %, 4th quarter trailing 9+ 81 %).
+
+_Superseded in part by #141, #143 and #147 (2026-12-03): area 9's blitz, two-high, play-action, motion and other
+tactic rates, and how much teams spread on them (blitz 17–70 % here), are replaced by #141's league bands, #143's
+adjusted effects and #147's caller table and 10th–90th team spreads; see 143-situation-adjusted-effects.md,
+147-ai-calling-from-data.md and the soak register's League calibration card. The run-pass mix above stays area 9's
+target, checked against #147's dropback rates._
 
 ## How it's built
 - **One sense report** beside #109's draft report and #114's cuts report, one section per area, run in the soak;

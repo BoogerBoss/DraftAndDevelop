@@ -1,6 +1,6 @@
 # #138 Play library and plays as data — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1, Q2, Q4, Q5 yes; Q3 yes once the real playbook numbers are researched and confirmed with him). From #129–#136; the 3d session asked for it **before** #131, #129, #130's
+_Status: **parked 2026-12-03** (Rob: needs visual tuning, not applicable yet); was **approved 2026-12-02** (Rob: Q1, Q2, Q4, Q5 yes; Q3 yes once the real playbook numbers are researched and confirmed with him); #141/#143/#147 notes added 2026-12-03 (proposal review). From #129–#136; the 3d session asked for it **before** #131, #129, #130's
 playbook parts and #134 (Rob to confirm the order there): every one of those adds a per-play tag, and with today's
 handful of plays most new systems would rarely trigger. Sim (the 3d session) and data; the management session reads
 the same library. Every number is a placeholder to tune._
@@ -40,6 +40,9 @@ the same library. Every number is a placeholder to tune._
    - play-action about 25 % of dropbacks, more for under-centre schemes;
    - personnel mixes, screens, RPOs and option routes at each scheme's own rates.
    The league-wide rate numbers in the sim's rules become **checks**, not inputs: the rates come from what's called.
+   _Superseded by #141, #143 and #147 (2026-12-03): the motion and play-action targets above (about 62 %, about 25 %)
+   are replaced by #141's bands, #143's adjusted effects and #147's spread by team and situation; see
+   143-situation-adjusted-effects.md, 147-ai-calling-from-data.md and the soak register's League calibration card._
 4. **How plays are called** (Q4): the play caller picks from his team's playbook by situation and game plan (#97), so
    the volume and mix are his scheme's. Custom playbooks (picking plays from the library, 04 #2) use the same lists.
 5. **A playbook checker** (Q5): a tool that validates every play (positions legal, assignments complete, tags known,
@@ -52,8 +55,9 @@ the same library. Every number is a placeholder to tune._
 
 ## Soak checks
 - After the port: replay and hash tests unchanged; the tuning card unchanged.
-- With full playbooks: league motion about 62 %, play-action about 25 % of dropbacks, personnel shares near today's,
-  within each scheme's band; points and the rest of the card stay within targets.
+- With full playbooks: league motion and play-action inside #141's bands (superseding the old about 62 % and about
+  25 %; see #143 and #147), personnel shares near today's, within each scheme's band; points and the rest of the card
+  stay within targets.
 
 ## Interactions
 The sim's concepts and run book (passplay, gaprun) · data/schemes · #97 play calling · #129 option routes · #130 motion

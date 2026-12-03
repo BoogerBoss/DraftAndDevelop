@@ -1,6 +1,6 @@
 # #24 One wording standard across all rating displays — proposal
 
-_Status: **approved by Rob 2026-11-20** with the answers under Questions (letters replace the quality words; None added; one Fans value; Atmosphere and Home-field advantage; owner goals in words; own staff exact with banded potential; media approval only; likelihood words; consistency fixes). Q7 waits on backlog #40. Folded into 00. Cut points are placeholders to tune._
+_Status: **approved by Rob 2026-11-20** with the answers under Questions (letters replace the quality words; None added; one Fans value; Atmosphere and Home-field advantage; owner goals in words; own staff exact with banded potential; media approval only; likelihood words; consistency fixes). Q7 waits on backlog #40. Folded into 00. Cut points are placeholders to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 
@@ -79,26 +79,28 @@ _Status: **approved by Rob 2026-11-20** with the answers under Questions (letter
 ## Principles
 1. **Numbers where the number is a skill or quality you compare** (09 6g). Words where a number is false
    precision: states, personality, attitudes, likelihoods, categories.
-2. **Your own staff show numbers; other clubs' staff, free-agent coaches and candidates show words** (Rob
-   2026-11-18). Scouting sharpens the word (the meter fills); it never turns into a number.
+2. **Your own staff show numbers; other clubs' staff, free-agent coaches and candidates show letters** (Rob
+   2026-11-18; letters from Q1 and #36). Scouting narrows the letter range (the meter fills); it never turns into a
+   number.
 3. **One ladder per kind of scale, used everywhere that kind appears.** Five steps where possible. A ladder may
    have fewer steps only when each step is a real mechanical threshold (load, identity strength).
 4. **The meter is the only confidence mark.** Words and numbers both carry it when fogged; facts never do.
 5. **Words are a display layer only.** The management code stores numbers; the sim never sees words (00 header).
-6. **A word means the same everywhere.** "Elite" is the top quality step on every quality scale; "Very high" is the
-   top attitude step on every attitude scale.
+6. **A word or letter means the same everywhere.** "A+" is the top quality step on every quality scale; "Very high"
+   is the top attitude step on every attitude scale.
 
 ## The design
 
 ### 1. What shows as what
 | Kind | Shown as | Examples |
 |---|---|---|
-| **Skill and quality, players** | Number (+ meter if fogged); letters at low % scouted | Ratings 0–99, overall and role overall, position proficiency 1–100, potential band, unit grades |
+| **Skill and quality, your players** | Number (+ meter if fogged) | Ratings 0–99, overall and role overall, position proficiency 1–100, potential band, unit grades |
+| **Skill and quality, everyone else's players** | Letter + meter (#36) | Ratings and overall as letters F → A+; potential as a letter range ("B to A−") |
 | **Performance** | Number | Game and season grades 0–100, practice grade 0–100 (own players only) |
-| **Skill and quality, your staff** | Number, exact, no meter | 33 ratings 1–20, effective ratings ("OL coaching 14.1"), scheme proficiency 1–20, group grid, load (12 / 10) |
-| **Skill and quality, everyone else's staff** | Quality word + meter | Same ratings as words; scheme proficiency as its knowledge word |
+| **Skill and quality, your staff** | Number, exact, no meter; potential banded (Q6) | 33 ratings 1–20, effective ratings ("OL coaching 14.1"), scheme proficiency 1–20, group grid, load (12 / 10) |
+| **Skill and quality, everyone else's staff** | Letter + meter (Q1, #36) | Same ratings as letters; potential as a letter range; scheme proficiency as its knowledge word |
 | **Facts** | Number, no meter | Measurables, stats, money, cap, ages, % scouted, facility level 1–5 |
-| **Attitudes** (how someone regards you) | Attitude word + arrow | Owner standing, approval groups, fan confidence, agent relationship |
+| **Attitudes** (how someone regards you) | Attitude word + arrow | Owner standing, approval groups (Fans is one value, Q3), agent relationship |
 | **Amounts** (how much of something) | Amount word | Interest in you, their GM's interest, preference importance, chemistry |
 | **Likelihoods** (will it happen) | Likelihood word + meter | Risk of leaving, chance of reaching the market, will he declare, rumour reliability |
 | **Two-ended styles** | Bipolar word | Owner personality, AI GM philosophy scales, tendencies, directional preferences |
@@ -109,15 +111,17 @@ _Status: **approved by Rob 2026-11-20** with the answers under Questions (letter
 ### 2. The canonical ladders
 All cut points are **placeholders to tune**; they live in one data file (Build notes).
 
-**A. Quality — Poor · Average · Good · Great · Elite** (5)
-- Keeps the existing scout ladder (02; staff.json) as the one quality ladder. It is skewed upward on purpose: the
-  decisions (hiring, scouting the top) happen among good people, so the extra resolution sits at the top.
-- **1–20 scales** (any staff rating, effective rating or scout overall): Poor < 8 · Average 8–10.9 · Good 11–13.4 ·
-  Great 13.5–15.9 · Elite 16+ (today's staff.json cuts).
-- **0–100 grade bands** (07 V3's colour band; game, season and practice grades): Poor < 45 · Average 45–64 · Good
-  65–74 · Great 75–84 · Elite 85+ (60 is average, progression §5f). Replaces bad · poor · average · good · elite.
-- **Summary word beside a number is allowed** (staff chart coverage: "Edge development 8.2: Average"; replaces
-  "weak").
+**A. Quality — the letter scale F → A+** (13; Rob 2026-11-20, Q1)
+- Letters, not quality words: ladder A **is** the letter scale (I), used everywhere a quality word was: scout
+  grades, other clubs' staff, free-agent coaches and candidates (#36), the summary beside your own staff's numbers,
+  and game-grade bands. Replaces the scout words Poor · Average · Good · Great · Elite (02; staff.json) and 07 V3's
+  bad · poor · average · good · elite.
+- **1–20 scales** (any staff rating, effective rating or scout overall): _Open: cut points from 1–20 to the 13
+  letters (today's staff.json cuts 8 / 11 / 13.5 / 16 were for five words)._
+- **0–100 grade bands** (game, season and practice grades; 60 is average, progression §5f): _Open: cut points from
+  0–100 to the 13 letters._
+- **Summary letter beside a number is allowed** (staff chart coverage: "Edge development 8.2" with its letter;
+  replaces "weak").
 
 **B. Knowledge — Unfamiliar · Learning · Competent · Proficient · Expert** (5)
 - Scheme proficiency only, cuts as 04 A2 (1–4 · 5–8 · 9–12 · 13–16 · 17–20). Unchanged. Own staff: the
@@ -127,8 +131,8 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
   own staff show the number) and #3 Q4. #3 (Group 3) fixes how it behaves; this proposal fixes the words._
 
 **C. Attitude — Very low · Low · Neutral · High · Very high** (5), always with a trend arrow
-- Owner standing (06 U4), the five approval groups (05 S7; players = buy-in, 05 F1), fan confidence, agent
-  relationship (09 5a). Adopts the code's words; the docs gain the two missing names.
+- Owner standing (06 U4), the five approval groups (05 S7; players = buy-in, 05 F1), agent relationship (09 5a).
+  Fan confidence and fans approval are **one "Fans" value** (Q3; #15 settles it). Adopts the code's words; the docs gain the two missing names.
 - Never a number anywhere a player can see it, including **owner goal texts** ("player approval High or better",
   not "58+").
 
@@ -163,8 +167,8 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 | State | Words | Steps | Thresholds |
 |---|---|---|---|
 | Morale (players and staff) | Happy · Content · Unsettled · Unhappy · Checked out | 5 | 05 L2 (mood.json); staff mood uses the same words (#13 Q10) |
-| Locker-room mood (team) | Electric · Positive · Calm · Tense · Toxic | 5 | room.json; renamed from "atmosphere" (Q4) |
-| Home crowd | uses ladder C (Very low → Very high) | 5 | renamed from "home atmosphere" (Q4) |
+| Atmosphere (locker room) | Electric · Positive · Calm · Tense · Toxic | 5 | room.json; keeps the name "Atmosphere" (Q4) |
+| Home-field advantage (stadium) | uses ladder C (Very low → Very high) | 5 | renamed from "home atmosphere" (Q4) |
 | Coach load | Light · Full · Stretched · Overloaded | 4 | Light < 80 % of capacity · Full 80–100 % · Stretched 100–150 % · Overloaded > 150 % (the burnout line, 04 A4) |
 | Fatigue (#32) | Rested · Fine · Tired · Exhausted | 4 | #32 §2 (added by the consistency review) |
 | Season wear (#32) | Fresh · Some wear · Worn · Heavily worn · Beaten up | 5 | #32 §3 (added by the consistency review) |
@@ -182,8 +186,9 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 - **Pro verdict:** **Camp body · Backup · Starter · Pro Bowl · All-Pro** (5; today's fog.json). Replaces 02 F1's
   open-ended list.
 - **Letters:** one scale **F · D− · D · D+ · C− · C · C+ · B− · B · B+ · A− · A · A+** for every letter (per-rating
-  scout grades, the four profile grades in 09 6a, team unit grades in 09 6c). Letters are a fogged stage of a
-  number, not a word ladder.
+  scout grades, the four profile grades in 09 6a, team unit grades in 09 6c) and, as ladder A, every quality scale
+  (Q1). For your own players letters are a fogged stage of a number; for everyone not on your team they are the
+  display (#36).
 
 **Dropped:** 02 D1's trend words (superseded by progression §10), and "media pressure" as a separate display
 (09 6g): media approval (ladder C) is the one media reading (Q8).
@@ -191,28 +196,30 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 ### 3. Own staff vs everyone else's staff
 | | Your staff | Other clubs' staff, free-agent coaches, candidates |
 |---|---|---|
-| 33 ratings | Number 1–20, exact | Quality word (ladder A) + meter; "?" until scouted |
-| Effective ratings, group grid | Numbers ("OL coaching 14.1", "TE 12.5") | Quality words, shaded; no effective numbers (you don't know his duties there) |
+| 33 ratings | Number 1–20, exact | Letter (ladder A) + meter; "?" until scouted (#36) |
+| Effective ratings, group grid | Numbers ("OL coaching 14.1", "TE 12.5") | Letters, shaded; no effective numbers (you don't know his duties there) |
+| Potential | Banded, the only fogged part of your own staff (Q6). _Open: band width and how it narrows._ | Letter range ("B to A−", #36) |
 | Scheme proficiency | Number 1–20 | Knowledge word (ladder B) + meter |
 | Preferred schemes | Shown | Hidden until scouted (04 A2), then shown |
 | Load | Number and state word | Not shown |
 | Personality, coach traits | Archetype, traits, notes (fogged as players, 02 F8) | Same |
 | Hidden learning | Scout note only (02 #21) | Scout note only |
 
-- **What sharpens a word:** interviews (first and second, 09 5h), the interview panel's reads, reports from staff
+- **What sharpens a letter:** interviews (first and second, 09 5h), the interview panel's reads, reports from staff
   who worked with him (relationships, 09 5h), and seasons watching him work against you. Each fills the meter; the
-  Why? shows the span in words ("Good to Great") and what would narrow it.
-- **The switch:** on the day he joins you, his ratings show as exact numbers. When he leaves, they return to words
+  Why? shows the letter range ("B to A−") and what would narrow it.
+- **The switch:** on the day he joins you, his ratings show as exact numbers. When he leaves, they return to letters
   with a full meter, then fade as he grows and drifts elsewhere.
-- **Your own staff are exact** (no meter): you work with them every day. Players' ratings stay fogged even on your
-  roster (seasonal bands, 04 #11); staff ratings are not part of that band system.
-- **Same words everywhere:** a word shown for another club's coach uses the same ladder and cut points as the
-  summary word beside your own coach's number, so you learn what "Great" means from your own staff. The words are
-  coarse on purpose; the cut points are not secret.
+- **Your own staff are exact** (no meter), except potential, which is banded (Q6): you work with them every day.
+  Players' ratings stay fogged even on your roster (seasonal bands, 04 #11); staff ratings are not part of that band
+  system.
+- **Same letters everywhere:** a letter shown for another club's coach uses the same cut points as the summary
+  letter beside your own coach's number, so you learn what "B+" means from your own staff. The letters are coarse on
+  purpose; the cut points are not secret.
 
 ### 4. Rules every screen follows
-1. A value is a number **or** a word in a given context, never both forms of the same value (a summary word beside
-   a number is fine: "8.2: Average").
+1. A value is a number **or** a word or letter in a given context, never both forms of the same value (a summary
+   letter beside a number is fine: "8.2" with its letter).
 2. Sorting a word column sorts by the hidden step, then by the meter.
 3. A ladder word is always the same word: no synonyms in news, reports or dialogue for a ladder step (the news may
    write "the owner is losing patience" in prose, but any label reads "Owner standing: Low").
@@ -222,16 +229,17 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 ### 5. The reference table (single source)
 | Scale | Stored | Your own | Others / free agents / prospects | Ladder | Meter |
 |---|---|---|---|---|---|
-| Player ratings | 0–99 decimal | Number | Letter → number | — | Yes |
-| Overall, role overall | derived | Number | Letter → number | — | Yes |
-| Potential | per-rating hidden; overall derived | Band | Band | — | Yes |
-| Position proficiency | 1–100 | Number | Number | — | Yes |
+| Player ratings | 0–99 decimal | Number | Letter (#36) | A / I Letters | Yes |
+| Overall, role overall | derived | Number | Letter (#36) | A / I Letters | Yes |
+| Potential | per-rating hidden; overall derived | Band | Letter range (#36) | — | Yes |
+| Position proficiency | 1–100 | Number | _Open: letter or number (#36 unlocks it but doesn't say)_ | — | Yes |
 | Scheme proficiency, players | 1–20 | Word | Word | B Knowledge | Yes |
 | Scheme proficiency, staff | 1–20 | Number | Word | B Knowledge | Others |
-| Staff ratings (33), effective | 1–20 decimal | Number | Word | A Quality | Others |
-| Scout overall grade | derived | Number + word | Word | A Quality | Others |
-| Game / season grade | 0–100 | Number (+ band word) | Number when scouted (07 G2b) | A Quality (band) | Others |
-| Practice grade | 0–100 | Number (the staff's reading, #28) | Not shown | A Quality (band) | Yes (#28) |
+| Staff ratings (33), effective | 1–20 decimal | Number (+ summary letter) | Letter | A Quality (letters) | Others |
+| Staff potential | hidden | Band (Q6) | Letter range (#36) | — | Yes |
+| Scout overall grade | derived | Number + letter | Letter | A Quality (letters) | Others |
+| Game / season grade | 0–100 | Number (+ band letter) | Number when scouted (07 G2b) | A Quality (letter band) | Others |
+| Practice grade | 0–100 | Number (the staff's reading, #28) | Not shown | A Quality (letter band) | Yes (#28) |
 | Letter grades | derived | Letter | Letter | I Letters | Yes |
 | Prospect verdict | derived | Words | Words | I Verdict | No (vagueness does it, 02 F1) |
 | Pro verdict | derived | Words | Words | I Verdict | No |
@@ -239,11 +247,11 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 | Tendencies | slider hidden | Bipolar word once revealed | Notes | F Bipolar | Yes |
 | Preferences (importance, direction) | 1–20 | Amount word + direction | Same | D Amount, F | Yes |
 | Morale | mood score | Morale word, reasons + / − | Morale word (fogged) | H Morale | Yes |
-| Locker-room mood | derived | Word | Word (fogged) | H | — |
+| Atmosphere (locker room) | derived | Word | Word (fogged) | H | — |
 | Chemistry | derived | Word | Word (fogged) | D Amount | Others |
 | Owner standing | 0–100 | Word + arrow | — | C Attitude | No |
-| Approval (5 groups), fan confidence | 0–100 | Word + arrow | Other teams' words where public | C Attitude | No |
-| Home crowd | 0–100 | Word | Word | C Attitude | No |
+| Approval (5 groups; Fans is one value, Q3) | 0–100 | Word + arrow | Other teams' words where public | C Attitude | No |
+| Home-field advantage | 0–100 | Word | Word | C Attitude | No |
 | Owner personality | 1–20 ×5 | Bipolar words | Bipolar words | F Bipolar | Yes (06 U3 "a little fogged") |
 | AI GM philosophy | 7 scales | — | Bipolar words + emergent label | F Bipolar | Yes |
 | Interest in you, GM interest | derived | Amount word | — | D Amount | Yes |
@@ -260,19 +268,19 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 
 ## What you see
 - **Tables (09 6d):** a word column shows the word plus meter, sorts by step; a number column shows number plus
-  meter. The hiring market's rating columns are words; your staff list's are numbers.
-- **Coach page (09 6b):** your coach: numbers, the group grid in numbers, scheme proficiency numbers. Another
-  club's coach: the same layout with words, shaded by step; "?" where unscouted.
-- **Staff chart:** coverage summary as number plus quality word ("Edge development 8.2: Average"); load bar with the
-  load state.
+  meter. The hiring market's rating columns are letters; your staff list's are numbers.
+- **Coach page (09 6b):** your coach: numbers, the group grid in numbers, scheme proficiency numbers, potential as a
+  band. Another club's coach: the same layout with letters, shaded by step; "?" where unscouted.
+- **Staff chart:** coverage summary as number plus summary letter ("Edge development 8.2" with its letter); load bar
+  with the load state.
 - **Owner and approval cards:** word plus arrow; the owner's goals in words.
-- **Front Office Handbook (09 6f) → Ratings:** one entry per ladder listing its words in order and what each
-  means in plain terms ("Great: among the better coaches in the league"); the Why? definition links here.
+- **Front Office Handbook (09 6f) → Ratings:** one entry per ladder listing its steps in order and what each
+  means in plain terms; for letters, the cut points behind each letter; the Why? definition links here.
 
 ## AI teams
 - The AI never reads words. Each AI team acts on its own knowledge layer (numbers with its own fog), as today
   (00 header; 02 code notes).
-- **Same rules, same fog:** an AI GM's knowledge of another club's coach is as uncertain as a word with that meter
+- **Same rules, same fog:** an AI GM's knowledge of another club's coach is as uncertain as a letter range with that meter
   would be (a fogged estimate, sharpened by interviews and time), never the true rating. Its own staff it knows
   exactly, like you.
 - News and pundits use the ladder words for anything they label (approval, identity, class strength).
@@ -282,8 +290,9 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
   it; attitude and mood contributions stay + / − (30-why-scope.md).
 - **#3 scheme knowledge (Group 3):** fixes how players' scheme proficiency behaves; this proposal fixes its words.
 - **#13 staff loop:** staff mood uses the morale words (H); **#15 owner model:** standing by area uses ladder C per area, and
-  decides whether fan confidence and fans approval are one value (Q3); **#29 sponsors:** fans' standing uses C; an offer's
-  fan-reaction label is #29's three words (Fans like it · Mixed · Fans won't like it).
+  holds the one "Fans" value (Q3); **sponsors (#49 B7, which replaced #29 on 2026-11-26):** fans' standing uses C.
+  _#29's three-word offer label (Fans like it · Mixed · Fans won't like it) went with #29; B7 names each offer's
+  upside and downside instead._
 - **#32 rust, fatigue and wear:** their states use #32's own words (H); only injury risk uses G.
 - **#10 league moves and news:** news text uses ladder words for labels.
 - **#25 when a rating becomes exact:** an exact own-player rating keeps its number and shows four full blocks (#25
@@ -292,8 +301,9 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 - **#27 traits alignment:** decides which traits are hidden; hidden ones stay notes here.
 
 ## Soak checks
-- **Spread of words (league-wide, each season):** share of all coaches per quality step (target roughly Poor 25 % ·
-  Average 35 % · Good 25 % · Great 10 % · Elite 5 %, placeholder); share of players per pro verdict; approval and
+- **Spread of words and letters (league-wide, each season):** share of all coaches per quality letter (_Open: target
+  shares per letter; the old five-word target Poor 25 % · Average 35 % · Good 25 % · Great 10 % · Elite 5 % needs
+  re-basing on the 13 letters once the cut points are set_); share of players per pro verdict; approval and
   owner-standing steps across 32 teams; morale steps. Catches a ladder where everyone lands on one word (the
   "every prospect is Top 5" bug, genre review 8.2).
 - **Owner standing vs firings:** time spent at Very low before a firing, by owner patience.
@@ -303,19 +313,20 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 ## Build notes
 - **One data file, `data/display/ladders.json`:** every ladder (id, words in order, cut points per source scale,
   middle-word variant for risk). Moves today's scattered labels into it: owner.json `standing.labels`, culture.json
-  `approval.labels` and identity cuts, staff.json `scoutGrades`, fog.json `roleVerdicts` and `letterScale`,
+  `approval.labels` and identity cuts, staff.json `scoutGrades` (becomes ladder A's letter cuts), fog.json `roleVerdicts` and `letterScale`,
   room.json `atmosphere`, draft.json `levels`, owner.json `scaleLabels` (as bipolar end words).
 - **One lookup:** `label_for(ladderId, value)` in mgmt replaces `standing_label` (owner.cpp) and
   `approval_label` (culture.cpp); the viewer reads the same file.
 - **Remove** fog.json `trend` (02 D1 words) when progression's development label lands.
-- **Owner goal texts** (owner.json): replace numeric approval, fan-confidence and atmosphere targets with ladder
+- **Owner goal texts** (owner.json): replace numeric approval, fans and atmosphere targets with ladder
   steps ("High or better"); the check still compares numbers inside.
-- **Export:** the player-facing knowledge export carries words (and the step index for sorting) for other clubs'
+- **Export:** the player-facing knowledge export carries letters (and the step index for sorting) for other clubs'
   staff, never their numbers. The dev "truth" export (export.cpp staff.json) is unchanged.
-- **Rename** the AI GM label "Cutthroat" in ai/philosophies.json (Q7).
+- **Rename** the AI GM label "Cutthroat" to **"Ruthless"** in ai/philosophies.json (Q7; decided in #40).
 - **Doc tidy after approval:** 00 §4 and backlog #24 text; 02 F1 (meter, verdicts, letters); 04 A2 line on hidden
-  numbers; 05 S7 (name the five steps), F3 (locker-room mood words); 06 U3 (bipolar words), U4, O7 (fan confidence,
-  home crowd); 07 V3 (band words); 09 6b (coverage word), 6g (interest gets None; drop media pressure).
+  numbers; 05 S7 (name the five steps), F3 (atmosphere words); 06 U3 (bipolar words), U4, O7 (one Fans value,
+  home-field advantage); 07 V3 (letter bands); 09 6b (coverage letter, others' staff as letters), 6g (interest gets
+  None; drop media pressure).
 
 ## Questions for Rob
 **Answers 2026-11-20 (Rob):**
@@ -330,16 +341,18 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
 - Q8: **media approval only.** Q9: **words.** Q10: **agreed.**
 
 1. **One quality ladder: Poor · Average · Good · Great · Elite** (today's scout words) for every quality word,
-   including other clubs' staff, the staff chart and game-grade bands? _Recommend: yes._
+   including other clubs' staff, the staff chart and game-grade bands? _Recommend: yes._ _Answered: letters instead
+   (Q1 above)._
 2. **Interest gets a fifth step, None** (Not interested), giving None · Low · Some · Strong · Very strong? _Recommend:
    yes._
 3. **Fan confidence and fans approval:** one value or two? _Recommend: one, shown as "Fans" on the attitude ladder;
    settle it in #15 (owner model)._
-4. **Rename the two atmospheres:** locker room → "Locker-room mood", stadium → "Home crowd"? _Recommend: yes._
+4. **Rename the two atmospheres:** locker room → "Locker-room mood", stadium → "Home crowd"? _Recommend: yes._ _Answered: "Atmosphere" stays;
+   stadium → "Home-field advantage" (Q4 above)._
 5. **Owner goals in words** ("player approval High or better") instead of numeric thresholds? _Recommend: yes, as
    05 S7 already requires._
 6. **Your own staff exact, with no meter?** _Recommend: yes; fog stays on players and on other clubs' people._
-7. **Rename the AI GM label "Cutthroat"** (clashes with the team identity) to "Ruthless"? _Recommend: yes._
+7. **Rename the AI GM label "Cutthroat"** (clashes with the team identity) to "Ruthless"? _Recommend: yes._ _Answered by #40: "Ruthless" replaces "Cutthroat"._
 8. **Drop "media pressure"** as its own display; media approval is the media reading? _Recommend: yes._
 9. **Likelihood words** (Very unlikely → Very likely) for risk of leaving, reaching the market and declaring,
    instead of percentages? _Recommend: yes._

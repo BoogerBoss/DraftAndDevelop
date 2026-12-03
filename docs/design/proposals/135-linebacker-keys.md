@@ -1,6 +1,6 @@
 # #135 Defensive keys and run fits — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1–Q7 yes, Q4 existing ratings), rewritten after the pro research run (Rob asked for a thorough pro pass). Sim (the 3d
+_Status: **approved 2026-12-02** (Rob: Q1–Q7 yes, Q4 existing ratings), rewritten after the pro research run (Rob asked for a thorough pro pass); body updated to the answers 2026-12-03 (proposal review). Sim (the 3d
 session). Research: `reports/Pro defensive keys and run fits.md` (five pro-focused passes: line, linebackers, run
 fits by coverage, defensive backs, measured data) on top of `research_notes/Defensive keys and run fits/`. Grades in
 the report: measured, coach or film sourced, estimate. **No public source gives key truth rates, reaction times or
@@ -83,6 +83,12 @@ one-high and two-high runs equal within ±0.01 expected points; light boxes abou
 22 % of carries; early-down light-box runs stopped at or behind the line 13–16 %; base to sub fronts +0.5–0.9 yards a
 carry; two-high about 42 % of dropbacks and blitzed about 10 %; play-action about +0.085 expected points a play;
 RPOs 8–10 % of plays, about 75 % handed off; pressure 10.3 % a rush at 2.9 s.
+
+_Superseded by #141 and #143 (2026-12-03) where they overlap: the play-action edge (+0.085 here) is now #143's
+adjusted band, the box-count shares and yards per extra box defender are #141's bands and #143's adjusted effect, and
+RPO and blitz rates are #141's; see 143-situation-adjusted-effects.md and the soak register's League calibration card.
+How often teams call them by situation is #147 (147-ai-calling-from-data.md). The two-high share here (about 42 % of
+dropbacks) still differs from #130's figure; one figure and unit is not yet picked._
 
 ## Interactions
 Rulebook run recognition, run fits (§17), the pull read · #98 play-action bite · #129 option routes · #130 pre-snap

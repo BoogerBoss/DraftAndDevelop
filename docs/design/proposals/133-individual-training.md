@@ -3,7 +3,8 @@
 _Status: **approved 2026-12-02** (Q1, Q3–Q6 yes; Q2 tendency work moved to backlog #137), redone the same day (Rob: add tendencies; options as smaller groups of ratings). From
 #128. One list of training options for in-season individual work (04 #7) and the offseason plans (#128).
 Management. Compared with Football Manager's individual training (`research_notes/FM individual training/notes.md`).
-Every number is a placeholder to tune._
+Every number is a placeholder to tune. Tendency work is now designed in #137 (approved 2026-12-03). body updated to
+the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 - **In-season individual work (04 #7, 00 §10; built, practice.cpp):** a focus per player, today **a whole rating
@@ -71,34 +72,12 @@ Every number is a placeholder to tune._
    | | Put on weight / Cut weight | weight, 3 / 6 / 9 lb (offseason only, #128) |
    | | Rehab | injury recovery |
    | | Maintenance (30+) | nothing new: slower decline, less wear |
-   | | ~~Tendency work~~ | moved to backlog #137 |
+   | | Tendency work | any one of his 15 tendencies, toward a chosen end (#137) |
 
    Only the options his position uses are offered (a guard sees Blocking, Physical, Mental and Other).
-2. **Tendency work: moved to backlog #137** (Rob 2026-12-02: tendencies need a finer pass first, especially older
-   players' natural drift). The draft below is kept for that review. (Q2, Rob): the focus slot can go to one tendency instead of ratings (one option at a time, so
-   you trade rating growth for style).
-   - **You pick a tendency his position has and a direction** (below), e.g. "Scramble: stay in the pocket more".
-   - **He answers when you set it,** by coachability and ego: **Embraces** (full effect), **Willing** (full),
-     **Reluctant** (half), **Refuses** (none; keeping it on gives a small mood reason, "being changed"). High ego and
-     low coachability refuse more; a long-time veteran more than a rookie.
-   - **How it moves: continuously** (Rob 2026-12-02: no offseason drift step; tendencies are now kept as decimals
-     and move every week, 00 §3 changed). Each week the work nudges the tendency toward the chosen end (extra-work days
-     count, as for ratings; the offseason plan carries it through the spring), at a rate now set by #137 (Rob 2026-12-03:
-     up to 0.6 a year, falling to 0.1 at 33+), on top of the natural drift. The bar moves as it happens.
-   - **Career limit:** _superseded by #137 (Rob 2026-12-03): no career limit; the 1–20 bar is the only bound._
-   - **Shown** as the tendency's bar with an arrow and the coach's note, fogged as tendencies are (revealed by tape).
-   - **It's style, not ability:** no tendency is better; it fits him to your scheme (a scrambler in a pocket offence,
-     a big hitter in a wrap-up defence). Hustle is never a tendency option.
-
-   | Position | Tendencies to work on (one end ↔ the other) |
-   |---|---|
-   | QB | Throws deep (looks deep ↔ checks down) · Scramble (takes off ↔ stays in the pocket) · Throw away (throws it away ↔ holds it) · Aggression (commits early ↔ waits to confirm) |
-   | RB | Patience (waits for the hole ↔ hits it downhill) · Bounce (bounces outside ↔ stays inside) · Seeks contact (fights for yards ↔ steps out) · Reach for it (reaches the ball out ↔ covers up) |
-   | WR, TE | Goes over the middle (works the middle, 50-50 balls ↔ shies from contact) · Seeks contact · Reach for it |
-   | DL, Edge | Shoots gaps (penetrates ↔ stays home) · Goes for sack (hunts sacks ↔ keeps his rush lane) · Aggression |
-   | LB | Willingness (takes on blocks head-on ↔ avoids them) · Shoots gaps · Hit or wrap (big hit ↔ secure wrap) · Aggression |
-   | CB, S | Ball hawk (goes for the pick ↔ safe swat, stays on top) · Hit or wrap · Willingness · Aggression |
-   | Returners | Fair catch (fair-catches ↔ returns everything) |
+2. **Tendency work: see #137** (approved 2026-12-03). It is one option in this list: any one of his 15 tendencies
+   and a direction, his answer by coachability and ego, the rates by age, no career limit and drift all come from
+   #137 §5. (Q2 here was not approved; the draft that stood here was moved into #137.)
 3. **How growth works, said openly** (Q3, FM's lesson): the Training tab shows both parts:
    - **aimed:** "20 % of his practice growth goes to Hands";
    - **extra work:** "stayed 11 of 14 days: +X on Hands";
@@ -132,15 +111,15 @@ Every number is a placeholder to tune._
    lists exactly which ratings it trains.
 
 ## AI teams
-The same list, set by their coaches' suggestions; tendency work toward their schemes' styles.
+The same list, set by their coaches' suggestions. Tendency work only for a clear mismatch with the scheme or his
+ratings, and only when no rating focus matters more (#4 point 6).
 
 ## Soak checks
 - A focused rating grows clearly faster than unfocused (smaller groups more per rating); hard potentials never passed.
-- Tendency work moves a tendency about 2 a year for coachable players (weekly steps), less for high-ego veterans; refusals rare.
 - Weight changes only in the offseason; maintenance veterans decline a little slower.
 
 ## Interactions
-04 #7 and 00 §10 individual work · #22 practice and block 3 · #128 offseason plans · 02 tendencies and their drift ·
+04 #7 and 00 §10 individual work · #22 practice and block 3 · #128 offseason plans · 02 tendencies · #137 tendency drift and tendency work ·
 #3 scheme knowledge · position proficiency · progression (potentials, decline) · #32 wear · personality
 (coachability, ego, work ethic) · #108 role weights.
 

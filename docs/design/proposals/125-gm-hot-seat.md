@@ -1,7 +1,8 @@
 # #125 GM hot-seat behaviour — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1–Q6 yes; each response a scaled valuation shift). Group 13b (Rob 2026-12-01, from the review of whether owner standing touches AI
-GMs). AI behaviour only: no new rules for you. Every number is a placeholder to tune._
+_Status: **approved 2026-12-02** (Rob: Q1–Q6 yes; each response a scaled valuation shift); body updated to the answers 2026-12-03 (proposal review). Group 13b (Rob 2026-12-01, from the review of whether owner standing touches AI
+GMs). AI behaviour, with one rule that also applies to you: a rebuild declared under pressure buys less patience
+(Q6, design 2). Every number is a placeholder to tune._
 
 ## What exists today
 - **Owner standing (#15, approved):** every GM, yours and the AI's, has a standing with his owner (five areas, a

@@ -1,6 +1,6 @@
 # #127 Camp theme (was training camp focuses) — proposal
 
-_Status: **approved 2026-12-02** (Rob: one camp theme, a team-wide buff separate from practice; ten themes; numbers to be set by testing). Group 13b. Every number is a placeholder to tune._
+_Status: **approved 2026-12-02** (Rob: one camp theme, a team-wide buff separate from practice; ten themes; numbers to be set by testing); body updated to the answers 2026-12-03 (proposal review). Group 13b. Every number is a placeholder to tune._
 
 ## What exists today
 - **Practice (#22, approved and built):** camp days, sessions and rep plans; 5 acclimation days, then one padded block
@@ -40,14 +40,11 @@ _Status: **approved 2026-12-02** (Rob: one camp theme, a team-wide buff separate
    | **The You You Could Be** | development, with a cost | **every player rolls** (Rob 2026-12-02), once when you choose it, 75 % each: on a hit, a player who hasn't reached his peak (#2's development dials: before his peak start) gets **+1 to every rating's potential** (overall potential about +1). The cost, hit or miss: play recognition −5 and coverage recognition −5 for the whole team in weeks 1–4 (camp spent on development instead of game prep) |
    | **Business as usual** | weeks 1–4, with a cost | +5 scheme discipline, +5 play recognition, +5 coverage recognition, penalties about 10 % less likely; morale −5 for the team (a joyless camp) through camp and weeks 1–4. **At week 4 everything ends together:** the buffs stop and the morale cost is lifted; nothing is gained after |
 
-4. **Marathon not a race, the relationship side** (Q5; **Rob 2026-12-02: chemistry only**, the other three dropped):
-   - **chemistry** (00 §12): pair chemistry grows about 1.5× through camp and week 4, so new pairs (a new left
-     tackle and guard) gel sooner;
-   - **buy-in:** players' buy-in to the coaches' way (#5 relationships with the staff) up a step;
-   - **locker-room cohesion:** fewer clashes and feuds starting through week 4 (#6 events' odds down), social groups'
-     leaders pull their groups a little more;
-   - **mentor pairs** (#8 mentoring, 00 §4's mentor input): a mentor's pull on his protégé doubled through week 4.
-5. **More themes, not yet in** (Q6; same 4-week or scheme / morale / scouting rule):
+4. **Marathon not a race, the relationship side** (Q5; **Rob 2026-12-02: chemistry only**): pair chemistry (00 §12)
+   grows about 1.5× through camp and week 4, so new pairs (a new left tackle and guard) gel sooner. No buy-in,
+   locker-room cohesion or mentor lift.
+5. **Themes not added** (Q6, Rob 2026-12-02: no more themes; the ten above are the list). Kept as a record of what
+   was offered:
 
    | Theme | Kind | The buff |
    |---|---|---|
@@ -58,8 +55,7 @@ _Status: **approved 2026-12-02** (Rob: one camp theme, a team-wide buff separate
 
 6. **Position battles, the feature** (Q7): you name battles (two or three players for one depth-chart spot, up to
    about 6); they split first-team reps and preseason snaps; your position coach reports weekly who's ahead (fogged);
-   the battle closes at the cut-down and the loser's mood moves by his ego. Available every camp; the Position
-   battles theme adds the sharper read.
+   the battle closes at the cut-down and the loser's mood moves by his ego. Available every camp; the 1 on 1s theme adds the sharper read.
 7. **AI teams:** their head coach picks by his style and the team's direction (#80; a new scheme leans Install, Win
    now leans a 4-week buff, Rebuild leans Marathon or 1 on 1s).
 8. **What you see:** the theme on the camp screen and your team page, a "Camp theme" chip on boosted players' ratings
@@ -84,8 +80,7 @@ The +5s and +3s are then tuned per theme so no theme is the obvious pick. Balanc
 - Conditioning: injuries in weeks 1–4 about 15 % lower than average.
 
 ## Interactions
-#22 practice · #32 out of shape and stamina · #3 scheme knowledge · 00 §12 morale, chemistry, buy-in · #5
-relationships · #6 locker-room events · #28 fog and exposure · #36 pro scouting · #80 direction · #107 code of
+#22 practice · #32 out of shape and stamina · #3 scheme knowledge · 00 §12 morale and chemistry · #28 fog and exposure · #36 pro scouting · #80 direction · #107 code of
 conduct · #12 depth chart · the sim's rating reads (the 3d session, weeks 1–4 buffs).
 
 ## Not in scope

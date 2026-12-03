@@ -1,6 +1,6 @@
 # #41 Approval groups review — proposal
 
-_Status: **approved by Rob 2026-11-24** (all six; Q6: a tab on a new Relationships screen). Group 7, after #87, #5, #7, #88, #8, #6. Every number is a
+_Status: **approved by Rob 2026-11-24** (all six; Q6: a tab on a new Relationships screen). Body updated to the answers 2026-12-03 (proposal review). Group 7, after #87, #5, #7, #88, #8, #6. Every number is a
 placeholder to tune. Built on #15 (owner), #87 (buy-in), #5 (relationships), #13 (staff mood, group 8), MG32 (fans)._
 
 ## Where things stand
@@ -31,15 +31,16 @@ and what it does.
 | **Players** | **buy-in's "you" line** (#87): the room's ties with you, weighted by voice | promises (#7), how you treat them (#5), talks (#88), results against expectations |
 | **Staff** | the **staff's ties with you**, weighted head coach ×3, coordinators ×2, others ×1 (#5's one model), plus staff mood once #13 is built | backing them (budget, contracts, hires they wanted), firing their colleagues, overruling them, results |
 | **Fans** | fan confidence (built, MG32) | results, stars, direction (#80), prices, the stadium |
-| **Media** | media approval (built), moved by events not a formula | press answers (#88 C, #55), leaks (#63), incidents, results, access (talking to them or not) |
+| **Media** | the **reporters' ties with you, weighted by reach** (#55): your beat writer ×3, national voices ×2, other beat writers ×0.5 (placeholders) | press answers (#88 C, #55), leaks (#63), incidents, results, access (talking to them or not) |
 
 - **Players reads only your line, not the head coach's.** Buy-in is the room's belief in both; the approval group
   is what they think of **you**. A players' coach with a room that loves him and doubts you shows "Buy-in: Good ·
   Players: Low".
 - **Staff before #13:** read from their ties with you only (no mood yet); #13's staff mood joins when built (its
   "influence-weighted mean of staff mood" becomes the tie and mood blend).
-- **Media leaves the formula:** today's results-plus-noise target becomes event reasons that fade, like morale
-  (results still count, as a reason each week).
+- **Media leaves the formula:** today's results-plus-noise target goes. Event reasons that fade, like morale (press
+  answers, incidents, results each week), land on each reporter's tie with you (#55), and Media reads those ties, the
+  same pattern as Staff.
 
 ## Part B: what each does to you
 Effects are odds and nudges, never walls; each group acts through one or two channels so nothing double-counts.
@@ -56,8 +57,10 @@ Effects are odds and nudges, never walls; each group acts through one or two cha
   clients, #42). No approval group adds a second channel.
 
 ## Part C: how it shows
-- One panel, **"How you're seen"**: five words with arrows (built), each with a **Why?** of its top + and − reasons
-  (the #24 style, no numbers).
+- A **Relationships** screen (Q6) with tabs **How you're seen** · **Locker room** (#5's notable ties) · **Staff**
+  (staff ties with you) · **Agents** (#42). **How you're seen** shows the five words with arrows (built), each with a
+  **Why?** of its top + and − reasons (the #24 style, no numbers), linking to the tab behind it (Players → Locker room,
+  Staff → Staff).
 - Staff warn as a group nears Very low ("Two coordinators are unhappy with the budget cuts").
 - **Owner goals read words, not numbers** (#24 Q8 already flagged "player approval {target}+").
 
@@ -73,10 +76,10 @@ likely to be fired (#16).
 
 ## Build notes
 - `culture.cpp approval_week`: owner and fans unchanged; players reads #87's "you" line; staff reads #5's staff ties
-  (and #13 mood later); media becomes a reasons list (like `mood`) with reasons from #88, #55, #63, incidents and
-  results.
+  (and #13 mood later); media reads #55's reporter ties weighted by reach, with event reasons from #88, #55, #63,
+  incidents and results landing on those ties.
 - Remove the stand-in formulas for staff and media; the owner target already gone (#15).
-- Exports: each group's word, arrow and Why? reasons.
+- Exports: each group's word, arrow and Why? reasons; the Relationships screen's tabs.
 
 ## Questions for Rob
 1. **Approval groups are readings, not new numbers:** each reads one existing thing (table A)?

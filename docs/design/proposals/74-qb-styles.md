@@ -2,13 +2,17 @@
 
 _Status: **approved by Rob 2026-11-22**, all nine, A4 with all six pushes. Q3's fuller list of style names goes to #70.
 Proposal written 2026-11-21. **#75 (tendencies for every position) merged in** so
-every position's tendencies follow one model (Rob 2026-11-21). Not current until approved. Every number is a
-placeholder to tune. The sim's QB realism brief waits on this for tendencies._
+every position's tendencies follow one model (Rob 2026-11-21). Every number is a
+placeholder to tune. The sim's QB realism brief waits on this for tendencies. Later: the style label is replaced by
+#108's one play style (#70 Q1, 2026-11-30); drift (A4) is replaced by #137 (2026-12-03). body updated to the answers
+2026-12-03 (proposal review)._
 
 ## Where things stand
 - **15 tendencies are designed** (02 2a): playstyle sliders, not quality, fogged and revealed by tape as scout notes.
 - **Archetypes are designed** (02): derived from ratings plus tendencies (QB: Pocket passer, Field general,
   Gunslinger, Scrambler, Dual threat; every position has its list), so they're already the style labels.
+  _Superseded by #70 (2026-11-30): each player has one play style, #108's (built from ratings, with a few tendencies
+  in its weights). #74's separate tendency style list leaves the data._
 - **The sim reads 6 of the 15:** aggression (defenders and the QB), shoots gaps, willingness, reach for it, patience
   (runners), and partly bounce and fair catch. **Not read:** ball hawk, throws deep, scramble, throw away, hit or
   wrap, seeks contact, goes over the middle, goes for sack. The QB's four use league-average placeholders.
@@ -20,7 +24,7 @@ placeholder to tune. The sim's QB realism brief waits on this for tendencies._
 1. **Ratings are how well; tendencies are what he chooses.** A tendency never adds quality. It changes his choices
    and the spread of outcomes; his ratings decide whether the choice works.
 2. **One model for every tendency:** the same scale, the same seeding, drift, game-plan and display rules.
-3. **Styles emerge.** Archetype labels are read from the numbers, never set.
+3. **Styles emerge.** The play style (#108) is read from the numbers, never set.
 4. **One person model.** Seeded by who he is, drifting slowly like personality.
 5. **Coaching matters, within reason.** A game plan can lean him; it can't rewrite him.
 
@@ -81,9 +85,13 @@ Seeded at creation from his **archetype nudge** (prospect type, 02 P8), **person
 | **RB, 5'9" 195, fast (4.38), gap-scheme college, professionalism 15** | speed pushes bounce; gap scheme pushes downhill | Bounce +2, roll +6 → **18** · Patience −2, roll −1 → **7** · Seeks contact −2, roll +1 → **9** · Reach for it −1, roll 0 → **9** | **Home-run hitter** | He bounces outside a lot. Vision 16: ~4.8 yards a carry with many long runs. Vision 8: lots of runs for a loss, ~3.9 a carry, the odd 60-yarder. |
 | **WR, 6'4" 225, competitiveness 7 (against type)** | size pushes the middle, low competitiveness pulls away | Goes over the middle 0, roll **−6** → **4** | **Perimeter receiver** | Built to win 50-50s and has good hands in traffic, but avoids the middle and contested balls. Few catches there; fits a vertical outside-route scheme, poor fit for a slot-heavy West Coast offence. |
 
-The ratings never set the tendency; they only decide how well the choice works out.
+The ratings never set the tendency; they only decide how well the choice works out. (The Label column uses the
+dropped tendency style names as shorthand only; the shown label is his #108 play style, #70.)
 
-### A4. Drift (open: Rob's review 2026-11-22)
+### A4. Drift
+_Superseded by #137 (2026-12-03): drift is continuous (decimals, a little every week), each tendency is a Body or
+Judgement type with its own age shape, there is no ±1 a season cap and no career limit, and tendency work is a
+training option. The table below is kept for the reasoning; build from #137._
 Every off-season, each tendency moves by the sum of the pushes below, **capped at ±1 a season** (placeholder), with
 a small roll so two similar players don't move in step. Over a ten-year career that's a few points, not a new player.
 
@@ -114,18 +122,18 @@ interceptions moves him only through his coaches (they coach it out of him, by c
 - Delegated: the coordinators set the dials from the opponent report and the score.
 
 ### A6. Styles shown
-- **The style label is read from tendencies only**, shown as just the name (Rob 2026-11-22: changes 02's "ratings
-  plus tendencies" for the on-field archetype; no grade beside it). 02's archetype lists give the names (#70 renames).
-  His ratings show elsewhere on the page; scouts can note a mismatch ("throws like he has a bigger arm than he does").
+- **One play style per player: #108's** (#70 Q1, 2026-11-30; this replaces Rob's 2026-11-22 "style label from
+  tendencies only"). It shows on the card as overall · position · play style. There's no separate tendency style
+  label. Scouts can still note a mismatch ("throws like he has a bigger arm than he does").
 - **Your own players:** tendencies as words on the two-ended scales. **Others and prospects:** scout notes, fogged,
   possibly wrong ("leans gunslinger", "jumps routes").
-- **Style stats** beside the label on the player page, so you can check the scouts (QB: average throw depth,
+- **Style stats** beside the tendencies in the Profile, so you can check the scouts (QB: average throw depth,
   scramble rate, throwaways, time to throw; defenders: missed tackles, forced fumbles, interceptions and big plays
   allowed; runners: yards before contact, outside runs; returners: fair-catch rate).
 
 ### A7. How teams value a style
-- **Tendencies have no value of their own.** They matter through **scheme fit** (each scheme lists the styles it
-  wants: Air Raid a deep thrower; a Tampa 2 a disciplined, wrap-up defence; a gap scheme a downhill back) and
+- **Tendencies have no value of their own.** They matter through **scheme fit** (each scheme lists the tendencies it
+  wants, read directly (#70): Air Raid a deep thrower; a Tampa 2 a disciplined, wrap-up defence; a gap scheme a downhill back) and
   **production** (#9's projection reads what he does in the sim).
 - GMs (#44) value what fits their head coach's schemes; scouts report styles through the fog.
 
@@ -136,7 +144,8 @@ interceptions moves him only through his coaches (they coach it out of him, by c
   carriers and receivers (seeks contact, over the middle).
 
 ## Part B: screens
-- **Player page:** tendencies (words or scout notes), the style label and style stats in the Profile.
+- **Player page:** tendencies (words or scout notes) and style stats in the Profile; the play style on the card
+  (#108).
 - **Game plan:** the unit dials, each with a one-line note of how far the players will follow.
 - **Scouting reports:** style notes and scheme fit.
 
@@ -144,8 +153,8 @@ interceptions moves him only through his coaches (they coach it out of him, by c
 | Check | Target (placeholder; to source) |
 |---|---|
 | QB average throw depth among starters | about the real range (roughly 6.5–9.5 yd) |
-| Interceptions by QB style | gunslingers higher, game managers lower, within real ranges |
-| Scramble rate by QB style | scramblers several times pocket passers |
+| Interceptions by QB aggression | high-aggression QBs higher, low lower, within real ranges |
+| Scramble rate by scramble tendency | high-scramble QBs several times low-scramble QBs |
 | Defenders: ball hawks | more interceptions and more big plays allowed |
 | Tacklers: hitters vs wrappers | more forced fumbles and more missed tackles |
 | Same ratings, different tendencies | different stat lines, similar points a game |
@@ -156,11 +165,12 @@ interceptions moves him only through his coaches (they coach it out of him, by c
 1. **One model for all 15 tendencies**: ratings are how well, tendencies what he chooses, with the A2 table?
    _Recommend yes._
 2. **1–20 scale** for tendencies, like the rest of the person model? _Recommend yes._
-3. **Style label from tendencies only**, just the name? _Recommend yes._
+3. **Style label from tendencies only**, just the name? _Recommend yes._ _Superseded by #70 Q1 (2026-11-30): one
+   play style per player, #108's._
 4. **Seeded from personality, body, prospect type and background as odds**, never from his ratings or best role,
    with about 1 in 4 players against type somewhere (A3)? _Recommend yes._
 5. **Drift (A4):** which pushes to keep? Experience, body, coaching, habit from the game plan, his personality,
-   injuries. _Recommend all six; results never move him directly._
+   injuries. _Recommend all six; results never move him directly._ _Superseded by #137 (2026-12-03)._
 6. **Game-plan dials by unit** moving players up to about ±3, scaled by his coachability **and** the game-plan
    coach's game preparation, with occasional freelancing?
    _Recommend yes._

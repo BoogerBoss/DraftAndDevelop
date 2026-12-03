@@ -1,6 +1,6 @@
 # #42 Agents as people — proposal
 
-_Status: **approved 2026-11-21** (yes to all nine, the three backlog items, and the Shopping to-do below). Group 6b,
+_Status: **approved 2026-11-21** (yes to all nine, the three backlog items, and the Shopping to-do below). Body updated to the answers 2026-12-03 (proposal review). Group 6b,
 after #40. Facts behind it:
 `42-what-exists-notes.md`. Every number is a placeholder to tune; real-league figures marked "to source" are rough and
 get checked before tuning._
@@ -15,7 +15,7 @@ get checked before tuning._
 - **Agents play no part** in free agency's verbals, holdouts, trade requests, rumours, rookie or undrafted deals.
 - **Already decided elsewhere:** 09 5a shows the agent (name, style, relationship, shared clients); #40 ties verbal
   fall-through, the "considering" list and shopping a player to the agent; #45 owns how a player values each part of a
-  deal; #60 tampering; #55 media.
+  deal; #60 tampering (since dropped by Rob, 2026-11-22: out of the game); #55 media.
 
 ## Principles
 1. **One person model.** An agent is a person like a coach or GM: personality, mind traits, relationships, a career.
@@ -48,7 +48,7 @@ get checked before tuning._
   | Ego | How much a lowball or insult hurts the relationship; chasing record-setting deals |
   | Competitiveness | Pushing bidding wars; hates losing a client to a rival offer |
   | Professionalism | Honesty: true "considering" lists, honoured verbals, accurate leaks |
-  | Media | How often he goes public: leaks, planted rumours, public trade demands |
+  | Media | How often he goes public: leaks, public trade demands |
   | Loyalty | Favours for teams he's Close with (tip-offs, last looks), steering toward them |
   | Work ethic | How fast and widely he works a client's market; how quickly deals close |
   | Coachability | Flexibility on structure: open to a different mix of money, years and guarantees |
@@ -101,8 +101,9 @@ get checked before tuning._
   to seek a trade, AI teams shopping players on the block) arrive as a **Shopping** to-do category, like waivers: a
   quiet daily list you can brush past, **highlighted and called out when your scouts like the player** (a flag with
   the scout's one-line reason). It never stops the sim on its own; delegate or mute it like waivers.
-- **Leaks:** agents leak offers and interest to move the market (real or inflated). Each leak becomes a rumour with
-  the source "agent", feeding the rumour system (#9 §9 / #10); the accuracy depends on his honesty.
+- **Leaks:** agents leak real offers and interest to move the market, sometimes talked up. Each leak becomes a rumour
+  with the source "agent", feeding the rumour system (#63); his honesty decides how often it's Inflated rather than
+  True. Agents never plant a rumour about something that isn't happening (#63 Q5).
 
 ### A5. Holdouts, trade requests and permission to seek a trade
 - **Holdouts:** the agent's style and hardliner traits raise the odds of a holdout (#6 owns the ladder, #40 the money);
@@ -123,6 +124,8 @@ get checked before tuning._
 ### A8. Who owns rumours
 Rumours today have no single owner (#9 §9 accuracy, #55 media, E4 planting, agent leaks). Proposal: **#42 owns only
 agent leaks as a source**; the rumour system itself goes to a new backlog item (#63 below).
+_Settled by #63 (approved 2026-11-24): no planting by anyone and no testing; rumours are real leaks only (True, Stale or
+Inflated)._
 
 ## Part B: the screens
 - **Agent page** (People → Agents, and from any player's contract): name, agency, style word, relationship with you
@@ -169,8 +172,8 @@ agent leaks as a source**; the rumour system itself goes to a new backlog item (
 9. **Screens:** an Agent page and Agents list, plus the agent card in negotiation? _Recommend yes._
 
 ## Suggested backlog items
-- **#63 Rumours as one system:** every source (pro scouts, GM relationships, agents, media, leaks, planted rumours),
-  accuracy by source, how they spread and fade, how you test them, and who can plant them.
+- **#63 Rumours as one system:** every source (pro scouts, GM relationships, agents, media, leaks), accuracy by
+  source, how they spread and fade. _Approved 2026-11-24: Rob cut testing and planting (#63 Q4, Q5)._
 - **#64 Take-home pay:** taxes are already a player preference (00 §6); this adds state tax rates and cost of living
   by city, offers shown in take-home terms, and agents arguing take-home in talks.
 - **#65 Agency business:** agents recruiting draft prospects and poaching each other's clients, agencies growing and

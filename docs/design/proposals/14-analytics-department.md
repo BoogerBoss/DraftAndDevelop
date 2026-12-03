@@ -3,7 +3,7 @@
 _Status: **approved by Rob 2026-11-25** (written 2026-11-18, refreshed 2026-11-24; data hub 2026-11-24; see Rob's answers). The Refresh section fits it to what's
 been approved since (#9, #13, #24, #30, #44, #52 merged in, #55, #72, #74, #89, the consistency review) and
 **simplifies it**; it **overrides the older sections where they differ**. Group 8. Every number is a placeholder to
-tune._
+tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## Refresh (2026-11-24)
 **What's still true:** nothing of the department is built. The sim still has no win-probability or expected-points
@@ -11,30 +11,30 @@ model and **no challenge logic**; 4th downs use a fixed go grid scaled by the he
 **Analytics ↔ Old school** scale now lives on the person (#44) and is read for production weight, small-school trust
 and trading down.
 
-**A1. One kind of analyst (simpler).** Drop the two assignments (game / personnel) and the two qualities G and P.
-The department is a **director of analytics plus 0–3 analysts**; **department quality** is their average fit for the
-work, the director counting double, × the film and analytics facility. Each output reads the ratings it needs from
-that same group (game-day odds: game management; tendencies: game preparation; charting and the model report:
-scouting; contract value: cap management). No new ratings (Q1, unchanged).
+**A1. One person: the director of analytics** (Rob 2026-11-24). No analysts, no assignments, no G and P. He is
+assumed to run a department under him, not modelled as people. **Department quality** = the director's fit for the
+work × the film and analytics facility, and it sets only how insightful his tidbits are (D5). No new ratings.
 
-**A2. Staff loop (#13, approved).** Analysts use staff morale, the market, clinics with odds, inflow and the ladder
-(analyst → director → assistant GM). "Forced to follow the analytics chart" is a control reason for an old-school head
-coach, with a short morale part and a lasting reason on his tie with you (#13 S2).
+**A2. Staff loop (#13, approved).** The director uses staff morale, the market, clinics with odds, inflow and the
+ladder (director → assistant GM). There is no analytics policy, so no control reason for the head coach.
 
 **A3. One analytics scale (#52 merged, #44).** Everything the GM's Analytics ↔ Old school scale does is one list on
-#44's person: production weight and small-school trust (#9, #44, built), trading down (#44), **department size, the
-club's game-day lean, the model report's weight on boards, coach hiring openness** (section 6). #9's production weight
-and section 6's model-report weight are **one mechanism**: how much the AI's view trusts the model and charted data.
-#18's rule-change reactions read the same scale (consistency review 28).
+#44's person: production weight and small-school trust (#9, #44, built), trading down (#44), how AI GMs value players
+(D6: Skill metrics and WAR against box score, Rob Q13). #18's rule-change reactions read the same scale (consistency
+review 28). Department size is gone (one director everywhere).
+_Open: whether the scale still sets a club game-day lean or coach hiring openness for AI teams (section 6), and the
+model report's weight on boards (the model report itself is open, section 5)._
 
 **A4. Numbers in game-day advice** stay numbers (consistency review 18 and 19): public-model probabilities are a #24
 carve-out, and game-day advice is its own #30 kind (the estimate is the value; its factors stay + / −).
 
-**A5. Opponent tendencies read #74.** The tendency section of the opponent report shows the opponent's game-plan dials
-and play-calling habits (#74) as words, sharpened by department quality. The self-scout report shows yours.
+**A5. Opponent tendencies read #74.** The opponent's game-plan dials and play-calling habits (#74) reach you as
+**tidbits** in the opponent scouting report, and yours in your practice report (D4). No separate tendency section or
+self-scout report.
 
 **A6. Contract value joins #72.** Section 5's "model's fair value" is not a second number: it's the **analytics line
-inside your staff's grade of an offer** (#72), so one grade, with the department sharpening it.
+inside your staff's grade of an offer** (#72), so one grade. Department quality doesn't change it (quality sets only
+the tidbits, Rob 2026-11-25). _Open: whether the line still shows with no director._
 
 **A7. The analytics writer (#55)** is a reporter, not your staff: his grades are public and his own. Your department
 never leaks to him.
@@ -44,8 +44,8 @@ a game); everything else can be built without it. A sim request goes in `sim-int
 
 **A9. Difficulty (section 7)** stays as written for now and is reviewed with **#51 difficulty**.
 
-**A10. Words.** Openness and your policy are settings and words (#24), never numbers; department quality shows as the
-4-block meter on its outputs.
+**A10. Words.** The game-day advice on / off is a setting. Department quality shows in what the tidbits say, not as a
+meter: the numbers are always exact.
 
 ### Questions (refreshed; these replace the old list at the end)
 1. **One kind of analyst** (a director plus 0–3 analysts, one department quality), built on existing ratings?
@@ -179,7 +179,7 @@ Regression).
 - **Reading the band right.** A weak director sometimes reads Luck as Skill ("elite closer: 1st in sacks per
   pressure") and misses the caveat; a good one almost never does. Odds, not rules.
 - **Context.** A good director adds schedule and scheme ("against the 4 weakest pass defences"); a weak one doesn't.
-- **WAR's range** narrows with quality (it's his model). The numbers themselves never change.
+- **WAR's range** is fixed, the same for everyone (Rob 2026-11-25). The numbers themselves never change.
 - **Vacant job:** the hub keeps every number; the reports have no tidbits.
 
 **D6. AI teams and the media.** AI GMs read the same numbers through their analytics scale (A3): analytics GMs weigh
@@ -259,49 +259,40 @@ each metric's band and sample threshold from the sim's own year-to-year and spli
 - A use for the AI analytics scale.
 
 ## Principles
-1. **Analytics informs; coaches coach.** Analysts improve **information** (decision odds, tendencies, charted stats,
-   a model report). They never raise players' ratings or the game plan's quality directly; that stays with the
-   coaches (04 A4).
-2. **One suggestion per decision** (09 6g). Analytics sharpens the suggestion and its Why?. It never adds a second
-   voice.
-3. **Facts are public; judgements are fogged.**
-   - A win-probability table built from game state is a public fact, like the score.
-   - What a 4th-and-2 is worth **for this matchup** depends on fogged ratings, so its quality follows your analysts.
-4. **Hidden numbers stay hidden.** Analysts show probabilities and stats, never true ratings.
+1. **Analytics informs; coaches coach.** The director improves **information** (game-day odds, tidbits). He never
+   raises players' ratings or the game plan's quality directly; that stays with the coaches (04 A4).
+2. **One suggestion per decision** (09 6g). On game day the only suggestion is the director's (Rob 2026-11-25); the
+   head coach shows none.
+3. **Numbers are facts; tidbits are judgement.** Every stat, metric and game-day odd is exact. The director's quality
+   changes only what he tells you about them (D1, D5).
+4. **Hidden numbers stay hidden.** The director shows probabilities and stats, never true ratings.
 5. **Same rules for AI teams**; the analytics scale finally does something.
-6. **Difficulty never weakens your analysts.** It only changes how smart the opponent is in games you're involved in
+6. **Difficulty never weakens your director.** It only changes how smart the opponent is in games you're involved in
    (07 V4).
 
 ## The design
 
-### 1. Staff: roles and ratings (all from the 33)
+### 1. Staff: the director of analytics (ratings from the 33)
 | Role | Count | Primary ratings | Secondary | Paid like (#13 §4) |
 |---|---|---|---|---|
 | **Director of analytics** | 0–1 | Game management, Game preparation, Organisation | Scouting technique, mental, potential; Cap management | $0.25–1.2M |
-| **Analyst** | 0–3 | by assignment (below) | Organisation | $0.06–0.3M |
 
+- **One person** (Rob 2026-11-24). He is assumed to run a department under him, not modelled as people. No analysts,
+  no assignments.
 - **No new rating.** These ratings already mean the right things:
-  - **game management** (clock, 4th downs, challenges, 02 P9) = knowing the right call;
+  - **game management** (clock, 4th downs, challenges, 02 P9) = knowing what matters on game day;
   - **game preparation** (opponent reports, reading and hiding tendencies, 02 P9) = tendency work;
   - **scouting** = judging players;
   - **cap management** = contract value;
   - **organisation** = coverage and workload (as scouts, 00 §8).
-- **One pool, two assignments**, like scouts hired into college or pro roles (02 2a):
-  - **Game analyst:** game management, game preparation. Covers game-day odds, tendencies and self-scout.
-  - **Personnel analyst:** scouting technique, mental, potential, cap management. Covers charted stats, the
-    model report and contract value.
-- **The department's two ratings** (0–1, for the formulas below), each averaged over who holds that assignment:
-  - **game quality G** = the director's and game analysts' fit for game work;
-  - **personnel quality P** = the director's and personnel analysts' fit for personnel work.
-  - Both × the **film and analytics facility** (the existing ×0.90–1.12).
-  - The director counts double. Each analyst's share is reduced by workload when one analyst covers both
-    assignments (×0.7).
-- **Not a coaching duty.** Analysts sit in the front office (like scouts). They report to the director, and the
-  director reports to you. Assignments are set on their staff page; there is no load bar.
-- **Staff loop (#13):** they use mood, pricing, clinics (game clinic, scouting seminar), inflow (young entrants) and
-  the career ladder (analyst → director of analytics → AGM).
-- **Default team:** a director and 1 analyst. A new save generates them for every team according to its GM's
-  analytics scale (§6).
+- **Department quality** (0–1) = the director's fit for the work × the **film and analytics facility** (the existing
+  ×0.90–1.12). It sets only how insightful his tidbits are (D5). Game-day odds and every number are always exact.
+- **Not a coaching duty.** The director sits in the front office (like scouts) and reports to you. No load bar.
+- **Staff loop (#13):** mood, pricing, clinics (game clinic, scouting seminar), inflow (young entrants) and the career
+  ladder (director of analytics → AGM).
+- **No director:** no game-day advice and no tidbits; the data hub still shows every number.
+- **Default team:** a director. _Open: whether every team starts with one, or some AI teams (old-school GMs) start
+  without._
 
 ### 2. Win probability and expected points (the league's models)
 - **Two public tables** are generated **offline by the sim** from a calibration league run under the active rules
@@ -315,37 +306,31 @@ each metric's band and sample threshold from the sim's own year-to-year and spli
   - the recap's **key-plays strip is ordered by WP swing**;
   - **EPA** in the stats catalogue (§4).
   A broadcast shows this, so it needs no staff.
-- **Rule changes** (committee votes, #18) regenerate the tables. Until the next season's calibration, your
-  department's **matchup model lags**: G sets how fast the estimates catch up (a placeholder: −30 % G for the first
-  4 weeks after a big rule change).
+- **Rule changes** (committee votes, #18) regenerate the tables. Game-day odds stay exact (no lag by quality).
 - Later uses:
   - "Key moments only" watching (07 7.1) uses WP swing.
   - Power rankings (00 §16) may use the same model.
 
 ### 3. Game-day decision advice (when you play, coach or call)
-**What is fogged:** the chance of each option working **in this matchup**. Examples: converting 4th-and-2 with your
-OL against their front, a 52-yard field goal by your kicker in this wind, a challenge being won.
+**Always the true odds** (Rob 2026-11-25: "analytics shouldn't be a chance department"). The chance of each option
+working **in this matchup** (converting 4th-and-2 with your OL against their front, a 52-yard field goal by your
+kicker in this wind, a challenge being won) is shown exactly, whatever the department's quality.
 
-- **Estimate** = true chance + error, error SD = 12 points × (1 − G) (placeholder).
-- **With no analytics staff**, the head coach estimates alone: error SD = 12 × (1 − his game management ÷ 20), and his
-  Aggressive / Conservative trait tilts it.
-- **The numbers** are the options' WP after success or failure (public table) × the estimated chance.
+- **The numbers** are the options' WP after success or failure (public table) × the true chance.
 - **Decisions covered:**
   - **4th down** (go / punt / field goal) and **2-point tries**;
-  - **challenges:** the replay booth's read of the chance a call is overturned, from G and the director's game
-    management;
+  - **challenges:** the chance a call is overturned;
   - **timeouts and clock** (save or use, kneel, spike);
   - **onside kicks**;
   - **coin toss** (defer or receive).
 
 **Who suggests (one suggestion, 09 6g):**
-- **Default:** the **head coach** suggests (07 V1). His call blends his own instinct with the department's numbers,
-  according to his **openness** (§5). The Why? on the suggestion shows the numbers as contributions, with the
-  4-block meter for the department's confidence. Example: "Go: 47 % win probability vs punt 44 %; convert about 58 %
-  (game analysts, ▮▮▮□)".
-- **Setting** (Game tab, game day, 09 7a): "Game-day suggestions from: **Head coach / Director of analytics**". With
-  the director chosen, the suggestion is the model's call, with the same Why?. Only one suggestion is ever shown.
-- **No department:** the head coach's suggestion with his own estimate, no meter beyond "?" / 1 block.
+- **Only the director of analytics**, never the head coach (Rob 2026-11-25). The suggestion is the model's call; its
+  Why? shows the numbers. Example: "Go: 47 % win probability vs punt 44 %; convert about 58 %".
+- **Setting** (Game tab, game day, 09 7a): game-day advice **On / Off**.
+- **No director, or advice Off:** no suggestion; you decide alone.
+- **In simmed games** the head coach makes the calls with his own game management rating and his **Aggression**
+  tendency (#95, which replaced Aggressive / Conservative). The director's advice doesn't reach him.
 
 **Decision report:**
 - Every game-management decision (yours or the head coach's) is logged with the model's call.
@@ -354,63 +339,35 @@ OL against their front, a 52-yard field goal by your kicker in this wind, a chal
   81 %, net about −0.4 wins". This uses the public tables, so it is a fact, not fogged.
 
 ### 4. The advanced-stats catalogue
-A data file of stat definitions: name, source, formula and group, shown through the shared table (6d). Three
-sources:
+_Superseded by the data hub (D1–D3, approved 2026-11-25):_ every stat and metric is counted exactly for every team,
+with no staff needed and no noise; the catalogue is D3; it shows in the Data hub, the player page and the team page
+(D2). Grade-based stats (07 G2) stay **fogged as now** for other teams (07 G2b: scouting unlocks them). Every charted
+stat must come from an event the sim already logs or can log cheaply (D7).
 
-| Source | Examples | Who sees them |
-|---|---|---|
-| **Box score** (public, exact, 02 F3) | yards, attempts, completions, sacks, 3rd-down rate, red-zone TD %, penalties | Everyone |
-| **Charted** (counted from sim events) | **passing:** air yards, YAC, time to throw, pressure rate faced, completion % over expected, EPA per dropback, success rate · **rushing:** yards before / after contact, broken tackles, rush yards over expected, explosive-run rate · **receiving:** targets, separation at catch, contested catches, drops, yards per route run · **OL:** pass-block win rate, pressures and sacks allowed, run-block win rate · **pass rush:** pass-rush win rate, pressures, hurries · **run defence:** run stops, missed tackles · **coverage:** targets, yards per coverage snap, passer rating allowed · **team:** EPA per play, success rate by down, early-down pass rate, 4th-down decisions vs the model, WP added · **special teams:** net punt, return EPA | **Your team: always.** Other teams: **opponents you've played, always** (your film); **the whole league with at least 1 personnel analyst** (charting); exact counts with a small noise by P (error ≤ 5 % at P = 0, 0 at P = 1) |
-| **Grade-based** (07 G2) | grades by facet (pass block, coverage…), big-time throws and turnover-worthy plays, grade-based win rates | Your team: always. Others: **fogged as now** (07 G2b: scouting unlocks them); analysts add nothing |
+### 5. Off the field
+| Output | Effect |
+|---|---|
+| **Opponent tendencies** | Tidbits in the weekly opponent scouting report (D4). Plan quality stays with the game-plan holder (04 A4) |
+| **Your own tendencies** | The Tendencies section of your practice report (D4), replacing the separate self-scout report |
+| **Contract value** | The analytics line inside #72's offer grade (A6); not changed by quality |
+| **Facility** | Film and analytics (06 U5) multiplies department quality (§1). Its existing effects (bands, install, mental growth) are unchanged |
 
-- Every charted stat must come from an event the sim already logs or can log cheaply. The stat file marks each
-  **built / needs sim event**. Today `TeamStats` covers the box score and some situational counters.
-- **Where they show:**
-  - League → **Stats and leaders**: an "Advanced" saved view (6d) and team ranks;
-  - team page (6c) **Season** tab;
-  - player page (6a) **Stats and history** tab, "Advanced" pill;
-  - the recap's team comparison.
-
-### 5. Fog and decisions off the field
-| Output | Who | Effect |
-|---|---|---|
-| **Opponent tendencies** | game analysts | The coordinators' fogged opponent report (00 §11) gets a **tendency section** (formation and personnel run / pass split, blitz rate by down, favourite calls in the red zone). Accuracy follows G. It sharpens the report; plan quality stays with the game-plan holder (04 A4) |
-| **Self-scout report** | game analysts | Your predictability by situation (the 04 P7 read opponents make of you), with a Suggestion ("you run 82 % from 12 personnel on 1st down"). A report, not a coaching duty (04 A4 dropped self-scouting as a duty) |
-| **Pro fog** | personnel analysts | Charting adds a small weekly % scouted on league players, **capped at 60 % from data alone** (character, potential and hidden ratings need scouts). Misled by context the way stats are (02 F3: weak opponents, scheme) |
-| **Model report on prospects** | personnel analysts | One more report in the player page's **Reports** tab (6a): a production-and-measurables projection (round range and comparables). Good on Production-based prospects. **Blind to character.** Overrates System products and small-school stats, as the visible profiles imply (02 2b; progression.md §3). Disagreements with the scouts are flagged (02 F11). Not a fourth board |
-| **Contract value** | personnel analysts (cap management) | A "model's fair value" line in the **comparable contracts** drawer (09 Layout), with meter |
-| **Facility** | film and analytics (06 U5) | Multiplies G and P (§1). Its existing effects (bands, install, mental growth) are unchanged |
+- **Pro fog:** dropped. The director's quality sets only his tidbits (Rob 2026-11-25), so he adds no % scouted.
+- _Open: the **model report on prospects** (a production-and-measurables projection, blind to character, in the
+  Reports tab) was asked in refreshed Q5 and never answered; D4 replaced only the self-scout half. Kept out until Rob
+  decides._
 
 ### 6. In simmed games and the AI's analytics scale
-**Openness** (0–1) is how much a head coach's own decision chart moves from the **conventional chart** (today's go
-grid, which "already includes an average coach") toward the **model's chart** (the WP-best call with the
-department's estimate):
-
-**chart = conventional + openness × G × (model − conventional)**
-
-- **Head coach openness** = 0.4 baseline. Adjustments:
-  - Innovator +0.2, Aggressive +0.1, Conservative −0.2 (04 T1);
-  - high learning +0.1 (02 #21, "keeps current");
-  - plus the club's lean: on AI teams the **GM's analytics scale**, mapped to −0.2 … +0.3; on your team your policy
-    (below).
-  - Clamp 0–1.
-  - His Aggressive / Conservative tilt still applies on top. `coach_errs` still adds game-management mistakes.
-- **Your policy** (Game day settings, 09 Seg 3 "Game management" pill): **Follow the analytics chart: Never / When
-  the edge is clear / Always**. These set the club lean at −0.2 / +0.1 / +0.6.
-  - "Always" on a low-openness head coach gives a **control −** mood reason (#13).
-  - Delegation never does anything stupid: late-game overrides (a field goal won't do when down 4+) stay.
-
-**What the AI's analytics scale drives (1–20, 03 B9):**
-
-| Area | Old school (1–6) | Middle (7–13) | Analytics (14–20) |
-|---|---|---|---|
-| Department | director only, or none | director + 1 analyst | director + 2–3 analysts; film facility upgraded sooner |
-| Club lean on game day | −0.2 | 0 | +0.3 |
-| Draft and pro boards | scouts only | model report weighted 10 % | model report weighted 25 % |
-| Coach hiring | prefers low openness | — | prefers high openness |
-
-- League-wide, 4th-down aggression rises as analytics GMs spread. This is a carousel and scheme trend for #18, not a
-  scripted change.
+- **No analytics policy** (Rob 2026-11-25: "When I am simming, he will do what the head coach wants"). No standing
+  order to the head coach and no blend with the director's numbers.
+- **The head coach's calls** come from the conventional chart (today's go grid, which "already includes an average
+  coach"), his **game management** rating and his **Aggression** tendency (#95: a straight-line lean, zero at 10).
+  `coach_errs` still adds game-management mistakes. Late-game overrides (a field goal won't do when down 4+) stay.
+- **What the AI's analytics scale drives:** the list in A3 (production weight, small-school trust, trading down, how
+  AI GMs value players, D6).
+- _Open: whether AI head coaches keep an **openness** that moves their chart toward the model's call (with a club lean
+  from the GM's scale), and whether AI GMs hire coaches by it. Rob's answer covers your team; the old openness formula
+  (openness × G) can't stand as written since G is gone. Until decided, AI head coaches use the same rule as yours._
 
 ### 7. Difficulty (07 V4; 08 I3)
 - **On-field difficulty** applies only in games you're involved in (Play / Coach / Call-and-result). It sets a
@@ -420,82 +377,76 @@ department's estimate):
   |---|---|
   | Easy | none (its own staff, errors as rated) |
   | Normal | its own staff |
-  | Hard | at least openness 0.6, G 0.6 |
-  | Brutal | the model's chart with G = 1 and no errors |
+  | Hard | _Open (was "openness 0.6, G 0.6"; G and openness are gone): reviewed with #51_ |
+  | Brutal | the model's call (true odds) and no errors |
 
   This is the "smarter opponent game management" V4 describes.
 - **Simmed AI-vs-AI games:** no difficulty effect.
 - **Management difficulty** ("AI GM skill") is unchanged and adds no analytics knob.
-- **Your department** is never weakened by difficulty.
+- **Your director** is never weakened by difficulty.
 
 ## What you see
 - **Game day:**
-  - The suggestion box and its Why? (§3).
+  - The director's suggestion box and its Why? (§3), when advice is On.
   - The **WP graph** in the pause menu's stats and on the halftime screen.
   - The jump-in context screen (07 G3) adds current WP.
 - **Monday recap (09 Seg 2):**
   - "Our game" adds the WP graph and the **decision line** (§3).
   - The key-plays strip is ordered by WP swing.
   - The team comparison gains a few charted stats (EPA per play, success rate, pressure rate).
-- **Game plan screen:** the opponent report's tendency section; a **Self-scout** pill (sub-row) with the report and
-  its Suggestion.
-- **Staff → People:** analysts listed with an "Analytics" filter; assignment (Game / Personnel) set on their page.
-  The page uses the coach-page shape with its own rating groups and no duties tab (09 6b, as scouts).
-- **League → Stats and leaders, team pages, player pages:** the Advanced views (§4). Fogged grade stats show the
-  confidence meter as now.
-- **Player page Reports tab:** the "Model" report (prospects and pros).
-- **Comparable contracts drawer:** the model's fair value.
+- **Weekly reports:** Tidbits in the opponent scouting report; Tendencies in your practice report (D4).
+- **Staff → People:** the director of analytics, on the coach-page shape with his own rating groups and no duties tab
+  (09 6b, as scouts).
+- **Data hub, team pages, player pages:** Stats and Advanced (D2). Fogged grade stats show the confidence meter as
+  now.
+- **Offer grade (#72):** the analytics line (A6).
 - **Head coach page:** decision grade (season) on the Duties and workload tab.
 - **Front Office Handbook:**
   - Concepts: win probability, expected points, EPA, success rate;
-  - Systems: analytics department, how game-day suggestions are formed.
+  - Systems: the director of analytics, how game-day suggestions are formed.
 
 ## AI teams
-- Every AI team has a department sized by its GM's analytics scale (§6). Same pool, same pricing (#13 §4).
-- AI head coaches decide with the chart formula in §6, using their own G and openness.
-- AI boards blend the model report by the scale (§6); the report carries its known blind spots, so analytics GMs
-  draft more system products and old-school GMs miss more production gems.
-- A GM change (#16) brings a new scale. A new analytics GM hires analysts in the next carousel.
+- AI teams hire a director of analytics from the same pool at the same pricing (#13 §4).
+- AI head coaches decide as in §6 (game management and Aggression).
+- AI GMs value players through their analytics scale (D6).
+- A GM change (#16) brings a new scale.
 
 ## Interactions
-- **#13 Staff loop:** pricing, mood (policy and control), clinics, inflow (young entrants), ladder.
+- **#13 Staff loop:** pricing, mood, clinics, inflow (young entrants), ladder.
 - **#16 Your career:** the "4th-down decisions vs the model" record and the head coach decision grade can feed the
   résumé of head coaches (and owners' opinion of your hires).
-- **#15 Owner model:** none directly. A meddling owner could later demand an analytics policy (a goal kind); not
-  proposed now.
-- **#18 Changes between seasons:** rule changes regenerate WP and EP; the 4th-down trend rises with analytics GMs.
-- **#9 AI valuation:** the model report is one input to the AI's own scouted view, weighted by the scale.
-- **#24 / #30:** probabilities are numbers with the meter; the analytics policy and openness are words or settings,
-  never shown as a number.
+- **#15 Owner model:** none directly (analytics in the owner's eyes is a backlog item).
+- **#18 Changes between seasons:** rule changes regenerate WP and EP.
+- **#9 AI valuation:** AI GMs read the hub's numbers through their analytics scale (D6).
+- **#24 / #30:** game-day probabilities are numbers (public-model carve-out); the advice On / Off is a setting.
+- **#95 Coaching style:** the head coach's Aggression tendency sets his game-day lean.
 - **07 7.1 "Key moments only"** and 07 7.7 game priority suggestions can later use WP.
 - **03 R4 behavioural reputation:** none.
 
 ## Soak checks
 | Check | Target (placeholder) |
 |---|---|
-| League 4th-down go rate, 4th-and-1 in the opponent's half (calibrated today in the sim) | unchanged at middle openness; rises 5–15 points between all-old-school and all-analytics leagues |
+| League 4th-down go rate, 4th-and-1 in the opponent's half (calibrated today in the sim) | unchanged at middle aggression (10) |
 | 2-point tries a team a season | 4–10 |
 | Challenges a team a season; success rate | 8–20; 40–55 % (needs sim challenge logic) |
 | WP calibration: predicted vs actual win rate per 10 % bin (calibration league) | within ±3 points |
-| Win difference: department G = 1 vs none, same rosters | +0.2 to +0.6 wins a season (small: decisions are a margin) |
-| AI departments by scale band | matches §6 |
+| Win difference in simmed games: a director vs none, same rosters | about 0 (he advises you; the head coach calls simmed games) |
 | Teams' analytics spend | ≤ 3 % of the football staff budget on average |
 
 ## Build notes
 - **Sim** (pure C++, no mgmt headers):
-  - `CoachingContext` (sim-integration-notes §3.7) gains the head coach's **chart blend** (openness × G), the
-    department's **estimate error** for go / 2-point / challenge / clock, and the opponent floor for difficulty.
-  - The sim exposes WP and EP lookups (data tables) and logs the charted events in §4.
+  - `CoachingContext` (sim-integration-notes §3.7) gains the head coach's Aggression lean (#95) and the opponent
+    floor for difficulty.
+  - The sim exposes WP and EP lookups (data tables), the true odds of each game-day option for the director's advice,
+    and logs the charted events the hub needs (D7).
   - **Challenge logic needs building** (rules exist: `coachChallengesPerGame` = 2).
 - **Offline:** a calibration run that writes `wp.json` and `ep.json` per rules preset; reran when rules change.
 - **Mgmt:**
-  - Roles Director of analytics and Analyst in `staff.json` (P9b-style map);
-  - assignments;
-  - G and P per team;
-  - the stats catalogue file and its tables;
-  - the model report as a new report type in fog;
-  - the policy setting;
-  - the AI scale read in hiring, boards and the club lean (first real read of `analytics`).
+  - the Director of analytics role in `staff.json` (P9b-style map);
+  - department quality per team (director's fit × facility), read only by the tidbit picker;
+  - the data hub (D7);
+  - the game-day advice On / Off setting;
+  - the AI scale read in player valuation (D6; first real read of `analytics`).
 - **No player ratings change** and nothing new crosses into the sim but the context numbers.
 
 ## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)

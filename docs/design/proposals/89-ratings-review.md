@@ -2,7 +2,7 @@
 
 _Status: **approved by Rob 2026-11-23** (rounds 1–3 below). Backlog #89, from #87's sim needs. Every number is a
 placeholder. When approved, Part E becomes one brief to the 3d session (docs/handoffs/sim-ratings-wiring.md) and
-replaces #87's piecemeal ask._
+replaces #87's piecemeal ask. body updated to the answers 2026-12-03 (proposal review)._
 
 ## How the ratings reach the field today
 - **79 visible ratings** (02, `ratings.json`) plus 3 derived for display (juke, pass block, run block).
@@ -39,7 +39,7 @@ Averaged reads that hide what a rating is for. Each should split where the sim a
 |---|---|---|
 | **Short, medium and deep routes** averaged into one route running | a deep threat and a slot technician look the same; chemistry's QB–receiver timing (short and medium) can't show | read by the route's depth, like the QB's accuracy split |
 | **Pass and run blocking** averaged into one set per lineman | a mauler and a pass protector look the same; chemistry's line technique can't separate | pass plays read pass block, runs read run block |
-| **Anticipation** mixed with play recognition (defenders), finding space (receivers) and pre-snap (linemen) | three ratings share one field, so each moves the others' jobs | each read alone where it belongs (Part C) |
+| **Anticipation** mixed with play recognition (defenders), finding space (receivers; now coverage recognition, round 4) and pre-snap (linemen) | three ratings share one field, so each moves the others' jobs | each read alone where it belongs (Part C) |
 | **Anchor** for blockers reads pass block power | fine as a stand-in; anchor is a run-defence rating | keep (note only) |
 
 ## Part C: never read (22): where each belongs
@@ -53,7 +53,7 @@ Averaged reads that hide what a rating is for. Each should split where the sim a
 | **Throw on the run** | accuracy moving | bootlegs, rollouts, scramble throws | 1 |
 | **Play fake** | selling the fake | how long play action holds the key-readers (against their play recognition) | 1 |
 | **Release speed** | the throwing motion | time from decision to ball out | 1 |
-| **Finding space** | settles in the soft spot | receivers against zone (today blended into anticipation) | 1 |
+| **Coverage recognition** (replaces finding space, round 4) | reads the coverage and adjusts | catchers: option-route branches, settling in zone windows, staying on the move against man; the QB's post-snap coverage read (finding space is today blended into anticipation) | 1 |
 | **Jumping reach** | high-point | contested and high throws, breakups at the catch point, batted balls at the line, kick blocks | 2 |
 | **Catch in traffic** | catching with a hit coming | contested catches over the middle (spectacular catch stays acrobatic) | 2 |
 | **Agility** | short-area quickness | a back's cuts in the hole, route breaks, mirroring in man (see Q2) | 2 |
@@ -67,9 +67,9 @@ Averaged reads that hide what a rating is for. Each should split where the sim a
 | **Hand fighting** | beats downfield contact | the receiver against route squeeze | 3 |
 | **Route squeeze** | contact downfield, caps the receiver's speed | the corner pinning a receiver to the sideline (02's speed cap) | 3 |
 | **Long snap** | the snap on kicks | snap quality: operation time, the odd bad snap | 3 |
-| **Toughness** | plays through pain | **Mgmt** (injuries, `health.cpp`); on the field later with #32 wear | — |
-| **Recovery** | mid-week fatigue | **Mgmt** (weekly fatigue); in-game is stamina | — |
-| **Leadership** | the rating | **Mgmt** (voices, #87) | — |
+| **Toughness** | plays through pain | **Mgmt** (injuries, `health.cpp`); on the field: less wear per hit (#32) and playing through an in-game injury without the usual drop (#93) (round 2) | — |
+| **Recovery** | mid-week fatigue | **Mgmt** (weekly fatigue); also in-game: how fast he gets energy back between plays (row 10) | — |
+| **Leadership** | the rating | **Mgmt** (voices, #87); on the field it dampens or amplifies momentum swings (#90, row 15) | — |
 
 **Tiers** are the order for the 3d session: tier 1 is what #87 and QB realism need, tier 2 rounds out each
 position, tier 3 is specialist.
@@ -80,7 +80,7 @@ position, tier 3 is specialist.
 | **Development** (progression.md) | every rating, by column | seasons, weekly practice |
 | **Proficiency** (scheme knowledge) | technical ratings + pre-snap, scheme discipline, play recognition | while learning a scheme |
 | **Morale** (#87 F) | his key technical ratings (Happy +1 … Checked out −10), **loafing odds** | weeks |
-| **Chemistry** (#87 A) | anticipation, play recognition, pre-snap + teamwork: line technique, short and medium routes, zone coverage (−5 to +3) | seasons |
+| **Chemistry** (#87 A) | anticipation, play recognition, pre-snap + teamwork: line technique, short and medium routes, coverage recognition (round 4), zone coverage (−5 to +3) | seasons |
 | **Buy-in** (#87 B) | scheme discipline, hustle, toughness (−4 to +2), **freelancing odds** | weeks to months |
 | **In-game energy** (sim) | physical and mental, as he tires | plays |
 | **Wear** (#32) | toughness reduces it | hits |
@@ -96,10 +96,12 @@ position, tier 3 is specialist.
 2. Split the blurred reads (Part B): routes by depth, pass vs run blocking, anticipation alone.
 3. Two new per-player odds: freelancing and loafing.
 4. Data: the goes-for-sack label becomes "Hunts sacks"; trucking's label matches 02's "Leg drive" (Q6).
-5. Management side (Management build, not 3d): a rating that nothing reads gives **no weight in overall** until it's
-   wired, so values and pay track what matters on the field.
+5. Management side (Management build, not 3d): **every rating gets wired** (Rob round 2), so no interim overall rule
+   is needed. Only if wiring lags does a rating nothing reads give no weight in overall until it's wired.
 6. A **rating-effect test**: for each rating, raise one player's by 20 and measure the outcome it should move (catch
    rate, sack rate, yards after contact …). A rating that moves nothing fails.
+7. **Coverage recognition replaces finding space** (round 4): the data key, the sim read (catchers and the QB) and
+   every role and style weight (#108).
 
 ## Questions for Rob
 1. **Every rating read by one owner, or cut or merged;** unread ratings carry no weight in overall until wired?

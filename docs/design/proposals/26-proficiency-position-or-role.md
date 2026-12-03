@@ -2,7 +2,8 @@
 
 _Status: **approved by Rob 2026-11-19** (per position; off-ball LB merged; CB–FS 55; practice reps by #22's rep plan;
 practice and retraining alone cap at 90; per-role snaps from the depth chart until the sim reports them). Group 3 of
-the implementation order. Folded into 00 §4, 02 2a, 03 #14, 04 A3 and progression.md §5c._
+the implementation order. Folded into 00 §4, 02 2a, 03 #14, 04 A3 and progression.md §5c. Body updated to the
+answers 2026-12-03 (proposal review)._
 
 ## What exists today
 
@@ -200,7 +201,9 @@ Runs in progression's weekly step. All numbers are placeholders to tune.
 - **Player header:** position, best role, overall for that role (unchanged, 02 2a, 09 6a).
 - **Profile → role fit** (09 6a): a short list of positions he can play, each with **proficiency as a number** (a
   skill scale, 09 6g) with the confidence meter, and his best role grade there: "C · proficiency 72 ▮▮▮ · 74 as
-  Centre". Fogged like other ratings (02 2a); others' players show the band your scouts believe.
+  Centre". Fogged like other ratings (02 2a). Other teams' players: #36 shows everyone not on your team as letters
+  and unlocks proficiency at his main position from 50 % scouted, other positions from 75 %. _Open: whether others'
+  proficiency shows as a letter or a number band (#36 doesn't say)._
 - **Depth chart:** a player in a slot outside his main position shows the proficiency beside his name, e.g.
   "Okafor (C 72)".
 - **Development tab:** retraining shows the current number and an estimate from the position coach: "C 72 → about
