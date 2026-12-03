@@ -83,12 +83,9 @@ Every number is a placeholder to tune._
      low coachability refuse more; a long-time veteran more than a rookie.
    - **How it moves: continuously** (Rob 2026-12-02: no offseason drift step; tendencies are now kept as decimals
      and move every week, 00 §3 changed). Each week the work nudges the tendency toward the chosen end (extra-work days
-     count, as for ratings; the offseason plan carries it through the spring), at **up to about 1 point a year** on
-     the 1–20 scale, on top of the natural drift (now also weekly, about ±1 a year). So a willing player moves about
-     2 points a year at most; ×0.5 at 30+. The bar moves as it happens.
-   - **Career limit:** a tendency never ends more than **6 points** from where he entered the league (Rob: no tendency
-     moves 10 in a career). Drift (about ±1 a year) and work (up to about +1 a year) could otherwise add up past that
-     over a long career; the limit stops it, and the coach's note says when he's "as far as he'll go".
+     count, as for ratings; the offseason plan carries it through the spring), at a rate now set by #137 (Rob 2026-12-03:
+     up to 0.6 a year, falling to 0.1 at 33+), on top of the natural drift. The bar moves as it happens.
+   - **Career limit:** _superseded by #137 (Rob 2026-12-03): no career limit; the 1–20 bar is the only bound._
    - **Shown** as the tendency's bar with an arrow and the coach's note, fogged as tendencies are (revealed by tape).
    - **It's style, not ability:** no tendency is better; it fits him to your scheme (a scrambler in a pocket offence,
      a big hitter in a wrap-up defence). Hustle is never a tendency option.

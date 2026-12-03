@@ -130,6 +130,8 @@ last section.**_
   willingness, hit or wrap, seeks contact, reach for it, fair catch, shoots gaps, goes over the middle, patience,
   bounce, goes for sack). Read by on-field AI; revealed by tape. **#74 (approved 2026-11-22, with #75;
   proposals/74-qb-styles.md):**
+  - **Every player has every tendency, rating and personality item** (Rob 2026-12-03); position lists only pick
+    which tendencies count for the against-type check, scheme fit and the style label, and which show first.
   - **Ratings are how well; tendencies are what he chooses.** A tendency never adds quality; it changes his choices and
     the spread of outcomes (74 A2 lists each tendency's choice and the ratings that decide whether it works).
   - **1–20** like the rest of the person model (10 = neither end); the sim converts at its boundary.
@@ -137,7 +139,11 @@ last section.**_
     disciplined), body measurables (speed, height, weight) and background (#68: college scheme), capped ±5, + his own
     bell-curve roll (two in three within ±3). **Never from his ratings or best role.** About 1 in 4 players ends up
     clearly against type somewhere, by chance.
-  - **Drift** each off-season, capped ±1 a tendency (under review: backlog #137): experience (toward disciplined), body (speed falling → scramble
+  - **Drift** (**#137 approved 2026-12-03**, replacing the offseason roll below: continuous weekly drift; two types,
+    body (scramble, bounce on speed; seeks contact, over the middle, willingness, hit or wrap on wear and injuries) and
+    judgement (the other nine toward disciplined: 0.3 a year to 25, 0.2 to 29, 0.1 to 32, 0.05 after); body changes
+    ×1.5 at 30–32, ×2 at 33+; coaching and habit at most 0.5 → 0.15 a year by age; weight only through speed; no
+    career limit; tendency work 0.6 → 0.1 a year by age). Built today: each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
     and bounce down; weight → contact), coaching toward his schemes' styles (his coachability × his buy-in × the staff's **Influence**, blended head coach 40 % ·
     coordinator 40 % · position coach 20 %; Rob 2026-11-23: buying in to playing the way the coaches want), habit from the season's
     game-plan dials, a small pull toward his current personality's lean (about 10 % of the gap), injuries (one step,
@@ -1800,13 +1806,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      first uncovered lineman; the Mike call, redirects, kick-inside, back-only flip, squeeze; the back's two-man read,
      hot and sight; slide away from the first read by default; a pre-snap protection view toggle and sack blame): the slide toward the threat, man protection when the
      centre and both guards are covered, and the calls against overloads, read by the centre's and QB's pre-snap.
-137. **Tendency drift and training review** (Rob 2026-12-02, from #133): a finer pass on how tendencies change over a
+137. **Tendency drift and training review** (Rob 2026-12-02, from #133; **approved 2026-12-03**, proposals/137-tendency-drift.md; research pass on real careers before the build): a finer pass on how tendencies change over a
      career, especially how older players naturally drift (experience, a body slowing down, habits settling), then
      tendency training on top. To settle: drift **continuous** (decimals, weekly) instead of one offseason roll; the
-     yearly size by age; injuries and weight as they happen; a **career limit** (no tendency moving 10 points; a
-     placeholder of 6 from where he entered the league); and **Tendency work** as an individual training option
-     (#133's draft: one tendency toward one end, his answer by coachability and ego, up to about 1 point a year
-     beyond drift, less with age).
+     yearly size by age; injuries and weight as they happen; **no career limit** (Rob 2026-12-03: the 1–20 bar
+     is the only bound); and **Tendency work** as an individual training option
+     (#133's draft: one tendency toward one end, his answer by coachability and ego, up to 0.6 a year
+     beyond drift, falling to 0.1 at 33+; about 4.9 over a career, Rob 2026-12-03).
 138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; about 100 plays per
      offensive scheme to start; one playbook per side, no weekly or call sheets): move the offence's plays out of the sim's
      code into data with a play format carrying every new tag: motion and shifts (#130: type, who moves, snap after set
