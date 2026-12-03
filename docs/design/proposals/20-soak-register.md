@@ -573,8 +573,8 @@ group 7 overview.
 ### #84 Other leagues
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| A few return from the spring league; a few start within 3 seasons | no system | |
-| Late bloomers from these leagues, a handful a decade | no system | |
+| A few return from the spring league; a few start within 3 seasons | built | spring · returns ok 84-88 a season (20-100); new starters ok 6.6-7.5 a season (0.5-8); 8-season soaks |
+| Late bloomers from these leagues, a handful a decade | built | spring · bloomers (24+ at the spring) 8.8 ok / 11.3 **watch** a decade (2-10) |
 
 ### #87 Room measures (F5)
 | Check (target) | Status | Row · verdict / note |

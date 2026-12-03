@@ -2207,6 +2207,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     add("office", "Owners' votes on the commissioner a season", py("office:votes"), 0, 0.15, -1e18, 0.4);
                     if (py("office:approvalN") > 0) add("office", "Owners' approval of the commissioner, mean (0-100)", py("office:approvalSum") / py("office:approvalN"), 35, 80, 20, 95);
                 }
+                // group 10 M5 (#84): the spring league. Returns, starters and late bloomers are counted at the next new
+                // league year, so a run's first season shows none; short runs watch them only.
+                if (w.spring.ready) {
+                    const bool longRun = w.history.size() >= 10;
+                    const double perSpring = py("spring:seasons") > 0 ? 1.0 / py("spring:seasons") : 0.0;
+                    if (perSpring > 0) {
+                        // rosters of 48 plus those who replace players an FLA team signs (a real spring team uses 55-60 a season)
+                        add("spring", "Spring league players who played a game, a spring (8 rosters of 48 plus replacements)", py("spring:players") * perSpring, 250, 480, 120, 560);
+                        add("spring", "Spring players signed by FLA teams during the spring", py("spring:signedDuring") * perSpring, 5, 60, -1e18, 1e18);
+                    }
+                    add("spring", "Spring players back in the FLA a season (signed and played, or on a roster)", py("spring:returns"), 20, 100, longRun ? 2 : -1e18, longRun ? 150 : 1e18);
+                    add("spring", "Spring players who became FLA starters within 3 seasons, a season", py("spring:starters"), 0.5, 8, longRun ? 0.1 : -1e18, longRun ? 20 : 1e18);
+                    add("spring", "Late bloomers from the spring league a decade", 10.0 * py("spring:bloomers"), 2, 10, longRun ? 0.5 : -1e18, longRun ? 25 : 1e18);
+                }
                 // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
                 if (w.committee.ready) {
                     const std::size_t nS = w.history.size();

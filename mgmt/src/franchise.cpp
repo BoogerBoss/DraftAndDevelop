@@ -58,6 +58,7 @@
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
+#include "footballmgmt/spring_league.h"
 #include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
@@ -571,6 +572,7 @@ void begin_league_year(World& w, int season)
     cap_economy_new_league_year(w, season); // group 10 M2 (#17): the save's TV deal at the start; then a new deal, talks
     office_new_league_year(w, season);      // group 10 M3 (#83): the commissioner in office; approval; retirement
     committee_new_league_year(w, season);   // group 10 M4 (#18): scheme trends, coaching fashion, AI value after changes
+    spring_new_league_year(w);              // group 10 M5 (#84): last spring's returns, starters and late bloomers (soak)
     if (!first) {
         contracts_new_league_year(w);
         // retirements: a retiring player's remaining bonus proration accelerates (pre-June 1 rules)
@@ -662,6 +664,10 @@ void ai_offseason_fill(World& w)
     // #40 A8: the undrafted scramble (budgets, bids, players choose), then the old fill for the rest
     udfa_scramble(w, target);
     std::map<std::string, int> vetsFilled; // #184: a few veterans per team now, the rest wait for the late market
+    // #84: the fill (camp bodies) leaves players under a spring deal until its final; free agency proper (value and
+    // need) can still sign them any time
+    std::set<std::string> spring;
+    for (const auto& [st, ids] : w.spring.rosters) spring.insert(ids.begin(), ids.end());
     for (int round = 0; round < 40; ++round) {
         bool any = false;
         for (const auto& team : w.lastDraftOrder) {
@@ -673,7 +679,7 @@ void ai_offseason_fill(World& w)
                 const Json& L = w.faData.at("late");
                 const int maxAge = vetsFilled[team] < L.value("fillVeterans", 99) ? 99 : L.value("fillMaxAge", 99);
                 for (auto& p : w.st.players)
-                    if (p.status == Status::FreeAgent && p.age <= maxAge && (!best || w.value(p, team) > w.value(*best, team))) best = &p;
+                    if (p.status == Status::FreeAgent && p.age <= maxAge && !spring.count(p.id) && (!best || w.value(p, team) > w.value(*best, team))) best = &p;
                 if (best && sign_player(w, team, best->id, Status::Roster).empty()) {
                     any = true;
                     vetsFilled[team] += best->age > L.value("fillMaxAge", 99);
@@ -1168,6 +1174,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         budget_daily(W);     // #49: Staff commitments that must be paid are covered (moves first, then the owner)
         sponsor_daily(W);    // #49 B7: your sponsor choice, if unanswered, goes to the director
         cap_economy_daily(W); // #17: the TV deal signed on its day
+        step = "spring_daily";
+        spring_daily(W);      // group 10 M5 (#84): the spring league (rosters, games, the final)
         if (development_day(W) && (W.year.part(W.today) == "offseason" || W.year.part(W.today) == "postseason") && W.cultureData.at("league").value("enabled", true))
             office_offseason_week(W); // #83: offseason weeks roll league incidents at half rate
         practice_daily(W);   // #22: camp, day by day

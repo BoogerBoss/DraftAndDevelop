@@ -225,3 +225,55 @@ share since, or a title. Champions' staff: +1 in every club's read (the read ran
 
 **The report and the almanac.** The State of the League report's data is kept per season (`committee.reports`); the
 almanac's eras are runs of seasons with the same voted rules (from the rules history). The UI pages are Part U.
+
+## M5: #84 the spring league
+
+**Name and teams.** "Continental Spring Football" (CSF), fictional and checked against real spring leagues past and
+present (no XFL / USFL / UFL / AAF / WLAF / "The Spring League" names, none of their team names). Twelve candidate cities
+in data; the first 8 whose city no FLA team uses make the league, so a config with other cities still gets 8.
+
+**Dates.** "Starts with free agency": rosters form a week after the new league year, games two weeks after it. 10
+regular weeks + 2 playoff weeks put the final about 13 weeks before week 1 (the proposal's "about 12").
+
+**Who goes.** "A few weeks unsigned": 21 days. "His ask": the player knows himself, so his true overall stands for
+what he could ask (4 extra days a point above 62), plus up to 14 days for a high financial ambition. "By age": a
+table, rolled once a spring per player (a fixed draw, so passing the same week twice doesn't roll again). "Where he'd
+start": the team where he'd be highest on the depth chart at his group, then the emptiest. Only open roster spots:
+nobody is bumped. Kickers and punters only (no long snappers); fullbacks don't go (no FB spot in the results model).
+When he became a free agent: his last release / waive / undrafted tx in the past year, else the new league year if
+he was paid last season, else long ago. A player released, re-signed elsewhere and then out of contract at the new
+league year reads as released (eligible sooner); rare and harmless (he still faces the age chance).
+
+**The first spring.** A new save has no free agents at all in its first offseason (measured: 0 at the open), so a
+spring needs 150 free agents aged 33 or under when rosters form; in practice it starts in the second offseason.
+
+**Camp bodies.** The undrafted-day fill (AI teams to 90 from any young free agent) took 323 of 337 spring players a
+spring in the first soak: the league emptied mid-season. "Leave any time through normal free agency" is kept for the
+market (value and need), but the bulk fill skips players on a spring roster until the final: 58 a spring then sign
+mid-spring.
+
+**Status.** Spring players stay `FreeAgent` with no FLA team; the spring roster is a separate list. That's what makes
+"leave any time through normal free agency" free: every FA path (the market, the late market, tryouts, emergency
+lists, the offseason fill) already sees them. No spring contract, salary or injuries (results only).
+
+**Results.** Drive-based scores (11 drives, touchdown / field goal / nothing) so the scores look like football and
+the touchdowns can be handed to the stat lines. Unit = mean overall of the starters by group (true ratings: it's
+the league's own result, not a team's read).
+
+**Growth "like an FLA backup's".** A spring starter's game adds 0.35 of an FLA starter's game to his role's ratings
+(10-12 spring games, about a quarter of an FLA starter's season, a typical FLA backup's). Backups a quarter of that.
+
+**Tape.** As a public floor (every team sees the league's games): 30 + 2 a game, at most 50 (an FLA backup's floor is
+40, a young starter's 50-80). It lasts the league year (the new league year's fall-back then applies as usual).
+
+**AI scouting.** Every AI team with a funded pro scout makes one `spring` job in week 4 (automatic, behind its own
+jobs in the queue). Their GM's philosophy works through the existing free-agent value and need (#44); no separate
+spring-signing logic.
+
+**Soak definitions.** "Return": on an FLA roster at the next new league year, or played FLA games in the season after
+his spring. "Starter": 8+ FLA starts in a season, within 3 seasons of his first spring, and never 8+ starts in a
+season before it (a cut veteran who went to the spring and won his job back isn't the spring league's doing; counting
+them gave 15-18 a season). "Late bloomer": 24 or older at his spring, never a starter before it, later an FLA starter
+and 8+ overall above his first spring (at any age it was 17-21 a decade: a 22-year-old undrafted rookie's +8 is
+ordinary growth, not a late bloom). Counted at the next new league year, so a run's first season shows
+none.

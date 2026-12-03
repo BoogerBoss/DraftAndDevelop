@@ -7,6 +7,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/rng.h"
 #include "footballmgmt/reports.h"
+#include "footballmgmt/spring_league.h"
 
 namespace fmgmt {
 
@@ -61,7 +62,8 @@ bool on_team(const Player& p, const std::string& team)
     return !team.empty() && p.teamId == team && (p.status == Status::Roster || p.status == Status::PracticeSquad || p.status == Status::Reserve);
 }
 
-double public_floor(const World& w, const Player& p, int track)
+namespace {
+double public_floor_base(const World& w, const Player& p, int track)
 {
     const Json& F = TR(w).at("floors");
     if (p.status == Status::DraftProspect) {
@@ -100,6 +102,18 @@ double public_floor(const World& w, const Player& p, int track)
     }
     if (track == TrCharacter) return star ? F.at("character").value("star", 35.0) : F.at("character").value("pro", 20.0);
     return F.at("medical").value("pro", 25.0);
+}
+} // namespace
+
+double public_floor(const World& w, const Player& p, int track)
+{
+    const double base = public_floor_base(w, p, track);
+    if (track != TrFootball || p.status == Status::DraftProspect) return base;
+    // #84: spring league tape this league year raises every team's read (as FLA tape does)
+    const int games = spring_games_this_year(w, p);
+    if (games <= 0) return base;
+    const Json& S = w.dir.cached("league/spring.json");
+    return std::max(base, std::min(S.value("tapeMax", 50.0), S.value("tapeBase", 30.0) + S.value("tapePerGame", 2.0) * games));
 }
 
 const Known* known_of(const World& w, const std::string& team, const std::string& playerId)

@@ -1,0 +1,83 @@
+{
+  // #84 the spring league (docs/design/proposals/84-other-leagues.md; group 10 M5). Every number is a placeholder to tune.
+  // Results only: no 11v11 sim. Scores, standings and stat lines come from each player's ratings and role.
+  "enabled": true,
+  "name": "Continental Spring Football",
+  "short": "CSF",
+  // 8 teams in US cities without an FLA team (design session 2026-11-30: a name, a region and a market size are
+  // enough). The first 8 candidates whose city no FLA team uses are the league. Names are fictional.
+  "teams": 8,
+  "candidates": [
+    { "id": "SAT", "city": "San Antonio",    "name": "Marshals",   "region": "south",     "market": "M" },
+    { "id": "ORL", "city": "Orlando",        "name": "Tides",      "region": "southeast", "market": "M" },
+    { "id": "BHM", "city": "Birmingham",     "name": "Furnace",    "region": "southeast", "market": "S" },
+    { "id": "MEM", "city": "Memphis",        "name": "Pilots",     "region": "south",     "market": "S" },
+    { "id": "OKC", "city": "Oklahoma City",  "name": "Twisters",   "region": "plains",    "market": "S" },
+    { "id": "SLC", "city": "Salt Lake City", "name": "Summit",     "region": "mountain",  "market": "S" },
+    { "id": "POR", "city": "Portland",       "name": "Loggers",    "region": "northwest", "market": "M" },
+    { "id": "COL", "city": "Columbus",       "name": "Ironclads",  "region": "midwest",   "market": "M" },
+    { "id": "LOU", "city": "Louisville",     "name": "Racers",     "region": "south",     "market": "S" },
+    { "id": "OMA", "city": "Omaha",          "name": "Stockmen",   "region": "plains",    "market": "S" },
+    { "id": "SDG", "city": "San Diego",      "name": "Harbormen",  "region": "west",      "market": "L" },
+    { "id": "RAL", "city": "Raleigh",        "name": "Oaks",       "region": "southeast", "market": "M" }
+  ],
+  // Dates from the new league year (free agency opens): rosters form a week in, games start two weeks in, one game a
+  // week; then semi-finals (1 v 4, 2 v 3) and the final. 10 + 2 weeks ends about 13 weeks before the FLA's week 1.
+  "openDays": 7,
+  "kickoffDays": 14,
+  "regularWeeks": 10,
+  "playoffTeams": 4,
+  // A team's roster by position group (48), and its starters (the results model reads these).
+  "roster":   { "QB": 3, "RB": 3, "WR": 6, "TE": 3, "OL": 8, "DL": 5, "Edge": 4, "LB": 5, "CB": 5, "S": 4, "ST": 2 },
+  "starters": { "QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 2, "Edge": 2, "LB": 3, "CB": 3, "S": 2, "ST": 2 },
+  // Who goes (design 2): unsigned free agents, undrafted rookies and players cut from FLA rosters, once they have
+  // waited for an FLA deal. A player waits `minUnsignedDays`, plus `waitPerPoint` days a point of overall above
+  // `fringeOverall` (a better player still hopes for an FLA deal), plus up to `ambitionDays` by his financial
+  // ambition. Then he goes with his age's chance (young players go to play; old ones don't), once a season, to the
+  // team where he'd start (the earliest spot on its depth chart at his group, then the emptiest group).
+  "minUnsignedDays": 21,
+  "fringeOverall": 62,
+  "waitPerPoint": 4,
+  "ambitionDays": 14,
+  "maxAge": 33,
+  // No spring when fewer free agents of a playable age than this are unsigned when rosters would form (a new save's
+  // first offseason has none; the pool forms from the first season's cuts and undrafted rookies).
+  "minPoolAtOpen": 150,
+  "goByAge": [[22, 0.9], [25, 0.85], [27, 0.7], [29, 0.45], [31, 0.25], [33, 0.1]],
+  // The results model (per team-game). Unit ratings: starters' overall at each group. Offence = QB, OL, receivers
+  // (WR + TE), RB by these weights; defence = front (DL + Edge), LB, secondary (CB + S).
+  "results": {
+    "offence": { "QB": 0.3, "OL": 0.25, "receivers": 0.25, "RB": 0.2 },
+    "defence": { "front": 0.35, "LB": 0.25, "secondary": 0.4 },
+    "drives": 11,
+    "tdChance": 0.19, "tdPerPoint": 0.012, "fgChance": 0.13, "fgPerPoint": 0.002,
+    "teamGameSd": 0.04, "homeEdge": 0.01, "xp": 0.95, "fgMissRate": 0.15,
+    "passTdShare": 0.6,
+    "passAtt": 31, "passAttSd": 5, "completion": 0.6, "completionPerPoint": 0.004, "completionSd": 0.05,
+    "yardsPerCompletion": 10.8, "ypcPerPoint": 0.06, "ypcSd": 1.5, "interceptions": 0.9, "intPerPoint": -0.015,
+    "carries": 25, "carriesSd": 4, "yardsPerCarry": 4.1, "yprPerPoint": 0.03, "yprSd": 0.8,
+    "targets": { "WR1": 0.27, "WR2": 0.21, "WR3": 0.15, "TE1": 0.17, "RB1": 0.12, "other": 0.08 },
+    "carryShare": { "RB1": 0.68, "RB2": 0.22, "QB1": 0.1 },
+    "tackles": { "LB": 0.4, "S": 0.22, "CB": 0.18, "DL": 0.12, "Edge": 0.08 },
+    "sacks": 2.2, "sackShare": { "Edge": 0.55, "DL": 0.3, "LB": 0.15 },
+    "intShare": { "CB": 0.55, "S": 0.35, "LB": 0.1 }
+  },
+  // Playing helps him grow (design 3): a spring game counts toward growth like an FLA backup's. A starter's spring game
+  // is `repShare` of an FLA starter's game; a backup's `backupShare` of that.
+  "repShare": 0.35,
+  "backupShare": 0.25,
+  // Game tape for scouting (design 4): every team's football % on a spring player is at least `tapeBase` plus
+  // `tapePerGame` a game he played this spring, up to `tapeMax` (the league year; FLA tape works the same way, #25).
+  "tapeBase": 30, "tapePerGame": 2, "tapeMax": 50,
+  // AI teams with a pro scout put him on the spring league in week `aiScoutWeek` (their GM's philosophy and needs then
+  // pick who to sign, as for any free agent, #44).
+  "aiScoutWeek": 4,
+  // News (design 6): a former first-rounder with a good week, once a spring.
+  "newsGoodWeek": 1.5,
+  // Soak (#20 register #84). A starter: 8+ FLA starts in a season, within 3 seasons of his first spring, and never
+  // one before it (a cut veteran who goes back doesn't count). A late bloomer: a spring player of `bloomMinAge`+ at his
+  // spring who later starts and is `bloomGain` overall better than in his spring (a 22-year-old's +8 is ordinary growth).
+  "starterStarts": 8,
+  "bloomGain": 8,
+  "bloomMinAge": 24
+}

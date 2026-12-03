@@ -4133,3 +4133,71 @@ their measured effect, next season's changes, scheme shares and wins, the carous
 came from offence"), the cap outlook, next season's games, playoff field and international games. The export's
 `committee`: proposals and votes (each club's vote), changes, the trends, the reports and the almanac's eras (runs of
 seasons with the same voted rules).
+
+## 43. The spring league (group 10 M5, #84)
+
+Source: `docs/design/proposals/84-other-leagues.md` (Rob 2026-11-28). Code: `spring_league.cpp`; the tape floor in
+`knowledge.cpp`, the pro scout's job in `scoutjobs.cpp`. Data: `data/league/spring.json` (every number a placeholder).
+
+**The league.** One fictional spring league, **Continental Spring Football** (CSF): 8 teams in US cities without an
+FLA team, the first 8 of a data list whose city no FLA team uses (San Antonio Marshals, Orlando Tides, Birmingham
+Furnace, Memphis Pilots, Oklahoma City Twisters, Salt Lake City Summit, Portland Loggers, Columbus Ironclads in the
+default league). It runs inside the FLA offseason:
+- rosters form a week after the new league year (free agency opens);
+- games start two weeks after it, one a week: 10 regular weeks (each pair once, then the first three rounds again
+  with home and away swapped), then semi-finals (1 v 4, 2 v 3 by win %, then point difference) and the final (the
+  better seed at home);
+- the final is about 13 weeks before the FLA's week 1. A tied playoff game goes to the side that kicks a field goal
+  (a coin flip).
+- no spring in a year with fewer than 150 free agents aged 33 or under when rosters would form: a new save starts with
+  no free agents, so its first spring is skipped and the league starts in the second offseason.
+
+**Results only** (no 11v11 sim). Each team-game, an offence rating (QB 30 %, OL 25 %, receivers 25 %, RB 20 %) meets
+the other side's defence rating (front 35 %, linebackers 25 %, secondary 40 %); a unit is the mean overall of its
+starters (QB 1, RB 1, WR 3, TE 1, OL 5, DL 2, Edge 2, LB 3, CB 3, S 2; a missing starter counts as 40). Over 11
+drives each scores a touchdown with chance 19 % + 1.2 % a point of rating edge (+1 % at home, a team-game swing of
+sd 4 %), else a field goal with 13 % (+0.2 % a point); extra points 95 %. Stat lines follow from the ratings and the
+role: about 31 passes at 60 % (+0.4 % a point of QB over the secondary), 10.8 yards a catch, 0.9 interceptions; 25
+carries at 4.1 yards (RB and line over the front); catches by target share (WR1 27 %, WR2 21 %, WR3 15 %, TE 17 %, RB
+12 %, the rest 8 %), carries RB1 68 %, RB2 22 %, QB 10 %; 60 % of touchdowns are passes; tackles, 2.2 sacks a game and
+the interceptions go to the defence's starters by group share.
+
+**Who goes.** Unsigned free agents aged 33 or under (undrafted rookies, players cut from FLA rosters, veterans whose
+deal ran out), once they have waited for an FLA deal:
+- he waits 21 days unsigned, plus 4 days a point of overall above 62 (a better player still hopes for an FLA deal),
+  plus up to 14 days by his financial ambition;
+- then he goes with his age's chance, once a spring: 90 % at 22, 85 % at 25, 70 % at 27, 45 % at 29, 25 % at 31,
+  10 % at 33 (young players go to play; old ones don't);
+- the best go first, each to the team where he'd start: the earliest spot on its depth chart at his group, then the
+  team with the fewest at his group. A team carries up to 48 (QB 3, RB 3, WR 6, TE 3, OL 8, DL 5, Edge 4, LB 5, CB 5,
+  S 4, a kicker and a punter). Nobody allocates players there (yours go by their own choice).
+- The signing pass runs when rosters form and the day before each week's games.
+
+**Leaving for the FLA.** His spring deal lets him leave any time: he stays a free agent, so any FLA team can sign him
+through normal free agency (#40, #81). Only the undrafted-day roster fill (AI teams topping up to 90 with camp bodies) leaves
+spring players alone until the final. He comes off the spring roster at the next weekly pass, and it is news. After
+the final the rosters are cleared; the unsigned stay in the pool with this spring's tape (for camp, the cut-down and
+in-season needs).
+
+**Growth.** A spring game counts toward growth like an FLA backup's: a starter's game is 35 % of an FLA starter's game
+for the ratings of his role, a backup's a quarter of that. Playing also slows a veteran's decline (the activity
+factor). This is where late bloomers come from (his development dials).
+
+**Tape.** Every team's football % on a spring player this league year is at least 30 + 2 a game he played, up to 50
+(as FLA tape does, #25). A pro scout can be put on the spring league (scout job `spring`): over 1-2 weeks he adds
+about 6 football % on its regular starters and 1 on the rest, with the job's focus split and note rolls. AI teams
+with a pro scout put one on it in week 4; their GM's philosophy and needs then decide whom to sign, as for any free
+agent (#44).
+
+**News.** A former first-rounder with a big week ("tearing up the spring league"), once a spring; each player who
+leaves for an FLA team; the champion.
+
+**Where you see it.** The export's `springLeague` (the Other leagues page): the league and its teams with rosters,
+standings, results (with dates), leaders (passing, rushing and receiving yards, sacks, interceptions, tackles), the
+top FLA prospects (this spring's unsigned players by your scouts' read), champions, and this spring's line for every
+player; the timeline has the spring's opening and final.
+
+**Soak (#20 register #84).** Players back in the FLA a season (on a roster, or played in the FLA season after his
+spring); spring players who become starters (8+ FLA starts in a season) within 3 seasons of their first spring, never
+having started before it; late bloomers (24 or older at the spring, never a starter before it, later an FLA starter
+and 8+ overall better than in his spring) a decade. Counted at the next new league year.

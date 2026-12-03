@@ -9,8 +9,8 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 | M2 #17 cap changes | Built; tests green; full check 0 FAIL in the 10-season league and analytics soak, 20-season soak 0 FAIL but one soak-bookkeeping row (fixed, below; 100 % in M3's check) |
 | M3 #83 league office | Built; tests green; 20-season soak and analytics soak 0 FAIL; 10-season league 1 FAIL, a facilities row that sits on its fail line (below) |
 | M4 #18 votes | Built; tests green; 10-season league and analytics soak 0 FAIL; 20-season soak 1 FAIL, a contract checker false alarm (fixed, below) |
-| M5 #84 spring league | Next |
-| M6 #23 identity | - |
+| M5 #84 spring league | Built; tests green; full check below |
+| M6 #23 identity | Next |
 
 ## M1: the league timeline, rules by season, the rules handed to the engine, save versions
 
@@ -233,3 +233,50 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 **For you to try**
 - Run a franchise to the combine: the ballot to-do shows the 3 proposals and the commissioner's stance. Leave your
   vote to your staff or set it, then read the annual meeting's result and next season's State of the League.
+
+## M5: #84 the spring league
+
+**What changed for you**
+- **A spring league, Continental Spring Football (CSF).** 8 fictional teams in US cities without an FLA team
+  (San Antonio Marshals, Orlando Tides, Birmingham Furnace, Memphis Pilots, Oklahoma City Twisters, Salt Lake City
+  Summit, Portland Loggers, Columbus Ironclads). It plays March to June, inside your offseason: rosters form a week
+  after free agency opens, 10 weekly rounds from two weeks in, then semi-finals and a final, about 13 weeks before
+  week 1. Results only: scores, standings and stat lines come from each player's ratings and role.
+- **Who goes.** Unsigned free agents aged 33 or under, once they've waited for an FLA deal (three weeks, longer for
+  better and money-minded players). Young players nearly always go; at 31, 1 in 4. Each picks the team where he'd
+  start. Nobody is sent there, yours included.
+- **He can leave any time.** A spring player is still a free agent: any FLA team (you too) can sign him through
+  normal free agency; he leaves his spring team, and it's news. Only the undrafted-day roster fill (teams topping up
+  to 90) leaves spring players alone until the final.
+- **Why it matters to you:** a spring game helps a player grow like an FLA backup's snaps (late bloomers come from
+  here); his tape raises what every team knows about him (at least 30 % + 2 a game, up to 50 %); you can put a pro
+  scout on the league (scout job "spring"). AI teams do in week 4.
+- **News:** a former first-rounder with a big week, each player who leaves for the FLA, the champion.
+- **The Other leagues page** (export `springLeague`): standings, results with dates, leaders, the top FLA prospects
+  (this spring's unsigned players by your scouts' read), champions and every player's spring line.
+- **A new save's first offseason has no spring:** a new league starts with no free agents (measured: none), so the
+  league starts in your second offseason.
+
+**How it was checked**
+- 5 tests: the teams and dates; who goes (wait and age); the results model; a new save's first spring is skipped;
+  and a full second-year spring (286 players at the open, an FLA signing mid-spring leaves and is news, a pro scout
+  lifts his team's reads 43 -> 47 %, about 20 points a team a game, a champion after 3 playoff games, the page).
+- 3-season soak (rows "spring"): 327 players a spring; 58 signed mid-spring; 29 a season back in the FLA; 1 a
+  season starting within 3 seasons. **Found and fixed:** the first run had 323 of 337 signed mid-spring, the
+  undrafted-day roster fill taking them as camp bodies; the fill now waits for the final.
+- Full check (the day loop changed): tests 547/547; analytics soak 0 FAIL (2194 games); 20-season and 10-season
+  soaks 2 FAIL each, both spring rows: "players a spring" 391-405 over a 384 cap (the row counted everyone who played,
+  replacements included: relabelled, band 250-480 since a real spring team uses 55-60 a season) and late bloomers
+  32-40 a decade (starters 15-18 a season, watch). **Found and fixed:** both counted veterans who were FLA starters
+  before they were cut, and bloomers counted 22-year-olds' ordinary growth; now a starter must never have started
+  before his spring, and a bloomer must be 24+ at it. Two 8-season soaks (seeds 2027, 2031) after: 380 players a
+  spring, 51 signed mid-spring, starters 7.5 / 6.6 a season (ok), bloomers 24+ 11.3 / 8.8 a decade (watch / ok),
+  returns 88 / 84 a season (ok with the band at 20-100: real spring leagues send 70-100 a year to NFL deals). Other
+  FAILs are the known short-run rows.
+
+**Calls for you**
+- The names (league and teams) are placeholders in `data/league/spring.json`; rename freely.
+
+**For you to try**
+- Run a franchise into its second offseason: League -> Other leagues once the UI has it; until then the export's
+  `springLeague`. Sign a spring player you like mid-spring and watch him leave his spring team.

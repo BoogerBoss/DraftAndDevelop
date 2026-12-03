@@ -878,6 +878,41 @@ struct LeagueCommittee {
     int nextId = 1;
 };
 
+// Group 10 M5 (#84): the spring league (spring_league.h). Results only; its players stay free agents (an FLA team can
+// sign one any time through normal free agency).
+struct SpringStatLine {
+    int season = 0;
+    std::string team;
+    int gp = 0, gs = 0;
+    int passAtt = 0, passComp = 0, passYds = 0, passTd = 0, passInt = 0;
+    int rushAtt = 0, rushYds = 0, rushTd = 0, rec = 0, recYds = 0, recTd = 0;
+    int tackles = 0, ints = 0, fgm = 0, fga = 0;
+    double sacks = 0;
+};
+struct SpringGame {
+    int day = 0, week = 0;           // week 1..; playoffs after the regular weeks
+    std::string home, away;
+    int homeScore = -1, awayScore = -1;
+    bool playoff = false;
+};
+// A player's spring league record for the soak (#20 #84): returns to the FLA, starters within 3 seasons, late bloomers.
+struct SpringAlum {
+    int firstSeason = 0, lastSeason = 0, overallAtSpring = 0, ageAtSpring = 0;
+    bool returned = false, starter = false, bloomer = false;
+};
+struct SpringLeague {
+    bool ready = false;
+    int season = 0;                                          // the league year of the spring in the save
+    std::map<std::string, std::vector<std::string>> rosters; // spring team -> player ids (in signing order)
+    std::vector<SpringGame> games;                           // this spring's games, in date order
+    std::map<std::string, int> freeSince;                    // free agent -> the day he became one (or was first seen)
+    std::set<std::string> declined;                          // players who chose not to go this spring
+    std::map<std::string, std::vector<SpringStatLine>> stats; // player -> a line a spring
+    std::map<int, std::string> champions;                    // season -> spring team
+    std::map<std::string, SpringAlum> alumni;
+    std::set<std::string> newsDone;                          // "season|player": a first-rounder's story once a spring
+};
+
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
@@ -912,6 +947,7 @@ public:
     CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
     LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
+    SpringLeague spring;                                   // group 10 M5 (#84): the spring league
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

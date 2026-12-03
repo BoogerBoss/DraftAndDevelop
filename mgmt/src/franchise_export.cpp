@@ -59,6 +59,7 @@
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/league_office.h"
+#include "footballmgmt/spring_league.h"
 #include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
@@ -266,6 +267,11 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         // group 10 M4 (#18): the committee - ballots and votes, changes and their measured effects, Commissioner mode,
         // the trends, the State of the League reports, the almanac's eras
         j["committee"] = OJson::parse(committee_view(w).dump());
+        // group 10 M5 (#84): the Other leagues page - the spring league's standings, results, leaders, top FLA prospects
+        // (your scouts' read), champions and this spring's lines
+        OJson spr = OJson::parse(spring_view(w, w.userTeam).dump());
+        for (auto& g : spr["games"]) g["date"] = iso_date(g.at("day").get<int>());
+        j["springLeague"] = spr;
         files["franchise.json"] = j;
     }
     // ---- franchise-cap.json: contracts and cap books (true), and what other teams see
