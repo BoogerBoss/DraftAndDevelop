@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -15,6 +16,7 @@
 #include "footballsim/drill.h"
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "footballsim/playbook.h"
 #include "footballsim/tackledrill.h"
 
 using namespace fsim;
@@ -115,11 +117,24 @@ int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
+int run_pacheck(int reps);                                // impact.cpp (#98)
+int g_pacheck = 0;
 int run_booth(int games, int argc, char** argv); // booth.cpp (#110: the commentary booth)
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
 int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
 int g_ratingeffect = 0; bool g_effect_unit = false;
+int run_paired(int games, int cap); // paired.cpp (#116)
+extern std::string g_paired_only;
+extern int g_paired_min;
+extern bool g_paired_overall;
+void g_paired_set_real(); // paired.cpp: --realistic
+
+int g_paired = 0, g_paired_cap = 200000;
+int run_stability(int seasons); // stability.cpp
+extern bool g_stab_no_momentum, g_stab_no_injuries, g_stab_shuffle;
+int g_stability = 0;
+std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
 int g_coachsoak = 0;
@@ -132,6 +147,8 @@ bool g_line_drill = false;
 int g_targets = 0;
 int g_qbstats = 0, g_te_level = 0, g_qbrealism = 0;
 bool g_uc = false; // --uc: the trace's pass from under centre
+double g_pabite = 1; // --pabite X: the play-action bite x X (PassSetup::pa_bite; #98)
+int g_zone = -1;     // --zone N: every defender's zone coverage at N in the passing tuner (#112)
 const char* g_probe = nullptr; const char* g_levels = "60,99";
 int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
 int g_fastcheck = -1;                      // --fastcheck N: N games a mode, full vs fast (section 29)
@@ -232,6 +249,10 @@ int run_passing(int reps, bool eleven)
                 s.protection_menu = g_menu;
                 s.front = g_front;
                 s.personnel = g_personnel;
+                s.under_center = g_uc; // --uc: every pass from under centre (#98)
+                s.pa_bite = Scalar(g_pabite);
+                if (g_zone >= 0)
+                    for (SkillRatings& d : s.defenders) d.zone_coverage = g_zone;
                 if (g_hustle >= 0) {
                     for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
                     for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
@@ -606,6 +627,7 @@ int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool 
     s.full_line = eleven || run;
     s.protection = g_protection; // --protection / --personnel apply to the trace too
     s.under_center = g_uc;
+    s.pa_bite = Scalar(g_pabite);
     s.personnel = g_personnel;
     if (g_exchange) s.exotic = Exotic::ZoneExchange;
     if (run) { s.run = play; ai = true; }
@@ -770,6 +792,14 @@ int run_games(int games, bool show_log)
     static double e_roles[kPeople][kSnapRoleCount] = {};
     int e_n = 0;
     double m_dips = 0, m_cdips = 0, m_poor = 0, m_good = 0; // resilience and play-calling (sections 26, 28)
+    // #93 in-game injuries: count, contact, by unit (QB, receivers and backs, line, rushers, defensive backs, linebackers),
+    // by class, by area, returned, aggravated, the backup QB's games.
+    double inj_n = 0, inj_contact = 0, inj_ret = 0, inj_agg = 0, inj_qb2 = 0;
+    double pd_pbu = 0, pd_int = 0, pd_bat = 0, k_fg = 0, k_fgb = 0, k_xp = 0, k_xpb = 0, k_pu = 0, k_pub = 0; // #89 T2-16
+    double inj_unit[6] = {}, inj_class[4] = {}, inj_area[kBodyAreaCount] = {};
+    // #90 momentum: home wins and margin, snaps by level, big hits, momentum timeouts.
+    double mo_home_w = 0, mo_margin = 0, mo_lvl[11] = {}, mo_hits = 0, mo_to = 0, mo_games = 0;
+    std::vector<int> mo_abs; // |meter| before each snap
     double g_pk[kDefPackageCount] = {}, g_pk_long[kDefPackageCount] = {}, g_flex = 0; // packages (section 30)
     double staff_w = 0, staff_margin = 0;
     for (int g = 0; g < games; ++g) {
@@ -793,6 +823,19 @@ int run_games(int games, bool show_log)
         }
         Game game(s);
         game.play_all();
+        {
+            const int a = game.state().score[0], b = game.state().score[1];
+            mo_home_w += a > b ? 1 : a == b ? 0.5 : 0;
+            mo_margin += a - b;
+            for (int k = 0; k < 11; ++k) mo_lvl[k] += game.level_snaps()[std::size_t(k)];
+            for (const PlayRecord& pr : game.plays()) {
+                mo_hits += pr.big_hit;
+                if (pr.kind == PlayKind::Pass || pr.kind == PlayKind::Run || pr.kind == PlayKind::Scramble || pr.kind == PlayKind::Sack)
+                    mo_abs.push_back(std::abs(int(pr.meter)));
+            }
+            mo_to += game.momentum_timeouts(0) + game.momentum_timeouts(1);
+            ++mo_games;
+        }
         if (g_staff >= 0) {
             const int a = game.state().score[0], b = game.state().score[1];
             staff_w += a > b ? 1 : a == b ? 0.5 : 0;
@@ -840,6 +883,7 @@ int run_games(int games, bool show_log)
             const TeamStats& st = game.stats()[std::size_t(t)];
             m_dips += st.dips;
             m_cdips += st.coach_dips;
+            if (game.load(t, kPersonQB2).snaps > 0) ++inj_qb2;
             m_poor += st.poor_calls;
             m_good += st.good_calls;
             for (int k = 0; k < kDefPackageCount; ++k) {
@@ -847,6 +891,34 @@ int run_games(int games, bool show_log)
                 g_pk_long[k] += st.def_packages_long[std::size_t(k)];
             }
             g_flex += st.te_flex_snaps;
+            pd_bat += st.batted;
+            for (int p = 0; p < kPeople; ++p) {
+                pd_pbu += game.player_line(t, p).pass_breakups;
+                pd_int += game.player_line(t, p).interceptions;
+            }
+            if (t == 0)
+                for (const PlayRecord& pr : game.plays()) {
+                    if (pr.kind == PlayKind::FieldGoal) { ++k_fg; k_fgb += pr.blocked; }
+                    if (pr.kind == PlayKind::ExtraPoint) { ++k_xp; k_xpb += pr.blocked; }
+                    if (pr.kind == PlayKind::Punt) { ++k_pu; k_pub += pr.blocked; }
+                }
+            if (t == 0)
+                for (const GameInjury& gi : game.injuries()) {
+                    ++inj_n;
+                    inj_contact += gi.contact;
+                    inj_ret += gi.returned;
+                    inj_agg += gi.aggravated;
+                    ++inj_class[int(gi.severity)];
+                    ++inj_area[int(gi.area)];
+                    const int p = gi.person;
+                    const int u = p == kPersonQB || p == kPersonQB2 ? 0
+                                  : (p >= kPersonReceiver && p < kPersonLine) || p == kPersonTE || p == kPersonBenchRB || p == kPersonBenchWR ? 1
+                                  : (p >= kPersonLine && p < kPersonRush) || p == kPersonBenchOL                                             ? 2
+                                  : (p >= kPersonRush && p < kPersonDefender) || p == kPersonBenchEdge || p == kPersonBenchDT                ? 3
+                                  : p == kPersonDefender + 4 || (p >= kPersonBacker && p < kPersonBenchRB) || p == kPersonBenchLB            ? 5
+                                                                                                                                              : 4;
+                    ++inj_unit[u];
+                }
             pts += game.state().score[std::size_t(t)];
             plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
             rush += st.rush_att;
@@ -951,6 +1023,40 @@ int run_games(int games, bool show_log)
                 m_cdips / std::max(1, e_n), m_poor / std::max(1, e_n));
     std::printf("Coaching: %.2f good calls a team a game\n", m_good / std::max(1, e_n));
     {
+        const double tg = std::max(1, e_n), ni = std::max(1.0, inj_n);
+        std::printf("In-game injuries (#93): %.2f a team-game (target 2.5: management's 2.6 less illness), contact %.0f%%, back in hurt %.0f%%, "
+                    "aggravated %.0f%%; the backup QB played in %.1f%% of team-games\n",
+                    inj_n / tg, 100 * inj_contact / ni, 100 * inj_ret / ni, 100 * inj_agg / ni, 100 * inj_qb2 / tg);
+        std::printf("Passes defensed (#89 T2-16): %.2f a team-game (NFL about 4.5: breakups + picks), breakups %.2f, of them batted at the line %.2f "
+                    "(%.1f%% of attempts; NFL about 1.5-2%%), picks %.2f\n",
+                    (pd_pbu + pd_int) / tg, pd_pbu / tg, pd_bat / tg, att ? 100 * pd_bat / att : 0, pd_int / tg);
+        std::printf("Blocked kicks: field goals %.1f%% of %.0f (NFL about 1.5-2%%), extra points %.1f%% of %.0f (about 0.7%%), punts %.1f%% of %.0f (about 0.4%%)\n",
+                    k_fg ? 100 * k_fgb / k_fg : 0, k_fg, k_xp ? 100 * k_xpb / k_xp : 0, k_xp, k_pu ? 100 * k_pub / k_pu : 0, k_pu);
+        std::printf("  by unit a team-game: QB %.3f, receivers and backs %.2f, line %.2f, rushers %.2f, defensive backs %.2f, linebackers %.2f\n",
+                    inj_unit[0] / tg, inj_unit[1] / tg, inj_unit[2] / tg, inj_unit[3] / tg, inj_unit[4] / tg, inj_unit[5] / tg);
+        double tl = 0;
+        for (double v : mo_lvl) tl += v;
+        tl = std::max(1.0, tl);
+        const double mg = std::max(1.0, mo_games);
+        std::printf("Momentum (#90): home wins %.1f%% (target 53-56), home margin %+.2f (1.5-2); big hits %.2f a game, momentum timeouts %.2f a game\n",
+                    100 * mo_home_w / mg, mo_margin / mg, mo_hits / mg, mo_to / mg);
+        std::printf("  snaps by level (either team; targets 0 40%%, 1 25%%, 2 17%%, 3 10%%, 4 6%%, 5 2%%): 0 %.1f%%, 1 %.1f%%, 2 %.1f%%, 3 %.1f%%, 4 %.1f%%, 5 %.1f%%"
+                    " (home side %.1f%%)\n",
+                    100 * mo_lvl[5] / tl, 100 * (mo_lvl[4] + mo_lvl[6]) / tl, 100 * (mo_lvl[3] + mo_lvl[7]) / tl, 100 * (mo_lvl[2] + mo_lvl[8]) / tl,
+                    100 * (mo_lvl[1] + mo_lvl[9]) / tl, 100 * (mo_lvl[0] + mo_lvl[10]) / tl,
+                    100 * (mo_lvl[6] + mo_lvl[7] + mo_lvl[8] + mo_lvl[9] + mo_lvl[10]) / tl);
+        if (!mo_abs.empty()) {
+            std::sort(mo_abs.begin(), mo_abs.end());
+            auto q = [&](double f) { return mo_abs[std::min(mo_abs.size() - 1, std::size_t(f * double(mo_abs.size())))]; };
+            std::printf("  |meter| at the target shares' cuts (40/65/82/92/98%%): %d %d %d %d %d; max %d\n", q(0.40), q(0.65), q(0.82), q(0.92), q(0.98),
+                        mo_abs.back());
+        }
+        std::printf("  class: minor %.0f%%, moderate %.0f%%, serious %.0f%%, concussion %.0f%%; area:", 100 * inj_class[0] / ni, 100 * inj_class[1] / ni,
+                    100 * inj_class[2] / ni, 100 * inj_class[3] / ni);
+        for (int a = 0; a < kBodyAreaCount; ++a) std::printf(" %s %.0f%%", to_string(static_cast<BodyArea>(a)), 100 * inj_area[a] / ni);
+        std::printf("\n");
+    }
+    {
         // Packages (section 30): NFL 2023-25 base 21-30%, nickel 59-67% (with the big nickel), dime 9.4-9.9%; dime 43% on 3rd and 7-10.
         double pn = 0, pnl = 0;
         for (int k = 0; k < kDefPackageCount; ++k) {
@@ -989,6 +1095,41 @@ int run_games(int games, bool show_log)
         std::printf("\n");
     }
     return 0;
+}
+
+// The playbook checker (#138, rulebook 44): validates data/plays (or <dir>/plays) and prints its errors, notes and a
+// summary of the library. Exit 1 when it has errors.
+static int run_playcheck(const char* dir)
+{
+    std::unique_ptr<PlayLibrary> lib;
+    const std::string d = dir ? dir : play_data_dir();
+    try {
+        lib = load_play_library(d);
+    } catch (const std::exception& e) {
+        std::printf("%s\n", e.what());
+        return 1;
+    }
+    const PlayCheck c = check_play_library(*lib);
+    std::printf("Play library %s/plays: %zu formations, %zu pass plays, %zu runs\n", d.c_str(), lib->formations.size(), lib->pass.size(),
+                lib->run.size());
+    int pa = 0, screens = 0, te = 0;
+    for (std::size_t i = 0; i < lib->pass.size(); ++i) {
+        const PassConcept& p = lib->pass[i];
+        pa += p.fake > 0;
+        screens += lib->pass_info[i].family == "screen";
+        te += p.te_concept;
+        std::printf("  pass %-16s %-12s %-6s %s\n", lib->pass_info[i].id.c_str(), lib->pass_info[i].family.c_str(), to_string(p.drop),
+                    p.read_text);
+    }
+    for (std::size_t i = 0; i < lib->run.size(); ++i)
+        std::printf("  run  %-18s %-12s hole %+.1f  share %.3f\n", lib->run_info[i].id.c_str(), lib->run_info[i].family.c_str(),
+                    double(lib->run[i].hole_y), double(lib->run[i].weight));
+    std::printf("Pass plays: %d play-action, %d screens, %d tight-end concepts\n", pa, screens, te);
+    std::printf("\n%zu errors\n", c.errors.size());
+    for (const std::string& e : c.errors) std::printf("  ERROR %s\n", e.c_str());
+    std::printf("%zu notes\n", c.notes.size());
+    for (const std::string& n : c.notes) std::printf("  note  %s\n", n.c_str());
+    return c.errors.empty() ? 0 : 1;
 }
 
 int main(int argc, char** argv)
@@ -1042,10 +1183,25 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--kicks") && i + 1 < argc) g_kicks = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--targets") && i + 1 < argc) g_targets = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--uc")) g_uc = true;
+        if (!std::strcmp(argv[i], "--pabite") && i + 1 < argc) g_pabite = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--zone") && i + 1 < argc) g_zone = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--playcheck")) return run_playcheck(i + 1 < argc && argv[i + 1][0] != '-' ? argv[i + 1] : nullptr);
+        if (!std::strcmp(argv[i], "--pacheck") && i + 1 < argc) g_pacheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--paired") && i + 1 < argc) g_paired = std::atoi(argv[i + 1]); // #116
+        if (!std::strcmp(argv[i], "--cap") && i + 1 < argc) g_paired_cap = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--stab-nomomentum")) g_stab_no_momentum = true;
+        if (!std::strcmp(argv[i], "--stab-noinjuries")) g_stab_no_injuries = true;
+        if (!std::strcmp(argv[i], "--stab-shuffle")) g_stab_shuffle = true;
+        if (!std::strcmp(argv[i], "--stability")) g_stability = i + 1 < argc && std::atoi(argv[i + 1]) > 0 ? std::atoi(argv[i + 1]) : 2;
+        if (!std::strcmp(argv[i], "--pairedonly") && i + 1 < argc) g_paired_only = argv[i + 1];
+        if (!std::strcmp(argv[i], "--pairedmin") && i + 1 < argc) g_paired_min = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--overall")) g_paired_overall = true;
+        if (!std::strcmp(argv[i], "--realistic")) g_paired_set_real();
+        if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--coachsoak") && i + 1 < argc) g_coachsoak = std::atoi(argv[i + 1]);
@@ -1089,8 +1245,11 @@ int main(int argc, char** argv)
     if (g_targets > 0) return run_targets(g_targets);
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
     if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
+    if (g_paired > 0) return run_paired(g_paired, g_paired_cap);
+    if (g_stability > 0) return run_stability(g_stability);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
+    if (g_pacheck > 0) return run_pacheck(g_pacheck);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);

@@ -1,6 +1,6 @@
 # #4 Tendencies that coaching can shift — proposal
 
-_Status: **deferred by Rob 2026-11-19.** Tendencies need a full evaluation first: more tendencies for players, and
+_Status: **superseded 2026-12-03 by `04-tendencies-review.md`** (most of this draft was decided by #74, #95, #133 and #137). Was: **deferred by Rob 2026-11-19.** Tendencies need a full evaluation first: more tendencies for players, and
 tendencies introduced for coaches (#27 one person model). This proposal is the starting point when it returns. Not
 current._
 

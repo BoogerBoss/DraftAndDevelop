@@ -174,7 +174,7 @@
                   "balanced":   { "fill": 0.97, "concessions": 1.0, "merch": 1.0, "suites": 0.04 },
                   "profit":     { "fill": 0.93, "concessions": 1.15, "merch": 1.15, "suites": 0.06 } },
   // Rising cap (U8): how the cap grows is "capEconomy" (#17, above).
-  // #23 (group 10 M6): a rebrand (brand.cpp; rulebook 44). Started from the season's end to the draft, unveiled on draft
+  // #23 (group 10 M6): a rebrand (brand.cpp; rulebook 50). Started from the season's end to the draft, unveiled on draft
   // day. The owner pays costM (2027 prices, grows with the price index) outside the budget areas; a throwback
   // (restoring a former identity) throwbackShare of it. Fans at the unveiling (satisfaction points, fading to nothing
   // over recoverDays): hardcore and core dip, more for an old identity (perYearInUse, up to yearsCap years) and its

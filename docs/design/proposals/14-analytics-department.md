@@ -152,7 +152,7 @@ placeholders, fitted from our own sim (D7).
 | **Kicking** | field-goal points over expected by distance and weather (P) · net punt, punts inside the 20 (P) |
 | **Team** | **adjusted efficiency**: EPA per play adjusted for opponents faced, offence, defence, special teams, pass and run (P) · success rate by down (P) · early-down pass rate, pace, blitz rate, box counts, personnel groupings (S) · **expected wins** from points for and against (P) · one-score record, fumble recovery % (L) · **luck index** (L) |
 | **Coaching** | 4th-down and 2-point calls vs the model, timeout value over expected, WP gained or lost by decisions (the decision review) |
-| **Value** | **wins above replacement (WAR)**: each player's share of his plays' EPA (by role on the play) plus grades for linemen and coverage, against a replacement-level player, in wins, with a range |
+| **Value** | **wins above replacement (WAR)**: each player's share of his plays' EPA (by role on the play) plus grades for linemen and coverage, against a replacement-level player, in wins, with a range; **surplus value** (Rob 2026-12-01): his WAR in dollars (the league's market price of a win, from this season's contracts) minus his cap hit, a season and per game, for every player (your own and the league's, since both come from plays and public contracts); a team view sums a roster's surplus. Measured, not projected: the forward-looking surplus stays your staff's figure on #72's contract grade |
 
 **D4. Tidbits in the weekly reports.** A tidbit is a short line on a player or team that stands out on a metric with
 enough sample: **the number and rank**, **what it means**, and a **tag** (Game plan · Self-scout · Scouting · Contract ·

@@ -1,5 +1,5 @@
 // #23 league identity (group 10 M6): slots wear identities; build your own team, rebrands, throwbacks, AI rebrands,
-// the name check. See brand.h and rulebook section 44.
+// the name check. See brand.h and rulebook section 50.
 #include "footballmgmt/brand.h"
 
 #include <algorithm>

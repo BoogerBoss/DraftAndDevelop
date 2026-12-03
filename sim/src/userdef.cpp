@@ -1,6 +1,6 @@
 // User defence (rulebook 38): a human drives one defender. The stick takes him over from his job;
 // B switches to the defender nearest the ball; X dives; with the ball in the air Y goes for the
-// pick, A swats it. Everything is decided by the same rolls the AI defenders get, with the user's
+// pick, X swats it and A hits the receiver (#112). Everything is decided by the same rolls the AI defenders get, with the user's
 // timing as one more factor.
 #include <algorithm>
 #include <cmath>
@@ -13,8 +13,9 @@ namespace fsim {
 namespace {
 constexpr Scalar kTakeStick = Scalar(0.25); // stick past this takes him over
 // The ball buttons (rulebook 38): a press counts for kUserBallWindow ticks (0.5 s); timed, Y (the pick)
-// x kUserPickInt on the interception and x kUserPickPbu on the breakup, A (the swat) no pick and
-// x kUserSwatPbu on the breakup. Pressed earlier than that he went up too soon: no pick, breakup x
+// x kUserPickInt on the interception and x kUserPickPbu on the breakup, X (the swat) no pick and
+// x kUserSwatPbu on the breakup, A (the hit, #112) no pick and x kUserHitPbu on the knock-loose, which reads his
+// hit power where the swat reads breakups (the AI's hit at the catch). Pressed earlier than that he went up too soon: no pick, breakup x
 // kUserEarlyPbu. Never pressed, he plays it as the AI would (x kUserNoPress).
 constexpr int kUserBallWindow = 30;
 constexpr Scalar kUserPickInt = Scalar(1.8);
@@ -22,6 +23,12 @@ constexpr Scalar kUserPickPbu = Scalar(0.5);
 constexpr Scalar kUserSwatPbu = Scalar(1.6);
 constexpr Scalar kUserEarlyPbu = Scalar(0.5);
 constexpr Scalar kUserNoPress = Scalar(1.0);
+constexpr Scalar kUserHitPbu = Scalar(1.6);
+// A hit that didn't knock it loose (#112): within kUserHitReach m of the receiver as the ball got there he stays on his
+// feet and gathers at half pace for kUserHitWhiff ticks (a whiffed tackle's); further out, up to a dive's reach (kDiveReach
+// m beyond touching), he lunged at him and is on the ground; further still the press did nothing.
+constexpr Scalar kUserHitReach = Scalar(2.0);
+constexpr int kUserHitWhiff = 30;
 // A dive at the QB in his drop: from `gap` m beyond touching he brings him down with chance
 // 1 - kDiveQbFall x gap, between kDiveQbMin and kDiveQbMax; otherwise he's on the ground.
 constexpr Scalar kDiveQbFall = Scalar(0.3);
@@ -141,11 +148,12 @@ void PassPlay::user_defence(const Input& in, std::vector<BodyInput>& frame)
     if (!user_live_ && (length(in.move()) > kTakeStick || acts)) user_live_ = true;
     if (!user_live_) return;
 
-    if (phase_ == PlayPhase::BallInAir && (pressed & (kButtonPrimary | kButtonFourth))) {
+    const bool in_air = phase_ == PlayPhase::BallInAir;
+    if (in_air && (pressed & (kButtonPrimary | kButtonTertiary | kButtonFourth))) {
         user_ball_tick_ = tick;
-        user_ball_kind_ = (pressed & kButtonFourth) ? 1 : 2;
+        user_ball_kind_ = (pressed & kButtonFourth) ? 1 : (pressed & kButtonTertiary) ? 2 : 3;
     }
-    if (pressed & kButtonTertiary) user_dive();
+    if (!in_air && (pressed & kButtonTertiary)) user_dive(); // (with the ball in the air X is the swat)
     const Body& b = w_.body(user_def_);
     // On the ground, or holding on to the carrier: the tackle plays out as the sim has it.
     if (b.is_down() || (contact_ && contact_->gripping(user_def_))) return;
@@ -189,12 +197,39 @@ void PassPlay::user_ball(BodyId id, Scalar& f_int, Scalar& f_pbu) const
         f_pbu = kUserEarlyPbu;
         return;
     }
+    if (user_ball_kind_ == 3) { // going for the man, not the ball: no play on it as it passes him (user_hit at the catch)
+        f_int = f_pbu = 0;
+        return;
+    }
     if (user_ball_kind_ == 1) {
         f_int = kUserPickInt;
         f_pbu = kUserPickPbu;
     } else {
         f_int = 0;
         f_pbu = kUserSwatPbu;
+    }
+}
+
+Scalar PassPlay::user_hit(BodyId id) const
+{
+    if (id != user_def_ || !user_live_ || user_ball_kind_ != 3 || user_ball_tick_ < 0) return 0;
+    return static_cast<int>(w_.tick()) - user_ball_tick_ > kUserBallWindow ? kUserEarlyPbu : kUserHitPbu;
+}
+
+void PassPlay::user_hit_after(BodyId receiver)
+{
+    if (user_def_ == kNoBody || !user_live_ || user_ball_kind_ != 3 || user_ball_tick_ < 0) return;
+    user_ball_kind_ = 0; // spent
+    const Body& d = w_.body(user_def_);
+    if (d.is_down()) return;
+    const Body& r = w_.body(receiver);
+    const Scalar dist = length(d.pos - r.pos);
+    if (dist < kUserHitReach) {
+        if (contact_) contact_->hold_off(user_def_, kUserHitWhiff);
+        report_.user_hit_missed = 1;
+    } else if (dist - (d.params.radius + r.params.radius) <= kDiveReach) {
+        w_.knock_down(user_def_);
+        report_.user_hit_missed = 2;
     }
 }
 

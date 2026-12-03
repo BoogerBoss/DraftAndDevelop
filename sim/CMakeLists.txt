@@ -14,6 +14,8 @@ add_library(footballsim
     src/drill.cpp
     src/game.cpp
     src/passplay.cpp
+    src/playbook.cpp
+    src/playjson.cpp
     src/qbread.cpp
     src/gaprun.cpp
     src/routes.cpp
@@ -24,10 +26,14 @@ add_library(footballsim
     src/tackledrill.cpp
     src/kickplay.cpp
     src/energy.cpp
+    src/injury.cpp
+    src/momentum.cpp
     src/physics.cpp
     src/world.cpp
 )
 target_include_directories(footballsim PUBLIC include)
+# The play library's default home (#138): the repo's data/ (plays/library.json, plays/formations.json).
+target_compile_definitions(footballsim PRIVATE FSIM_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../data")
 
 if(MSVC)
     target_compile_options(footballsim PRIVATE /W4 /permissive- /utf-8 /fp:precise)
@@ -51,8 +57,10 @@ if(FOOTBALLSIM_BUILD_TESTS)
     add_executable(footballsim_tests
         tests/main.cpp
         tests/test_version.cpp
+        tests/test_playbook.cpp
         tests/test_vec.cpp
         tests/test_rng.cpp
+        tests/test_foul_by.cpp
         tests/test_input.cpp
         tests/test_world.cpp
         tests/test_userdef.cpp
@@ -76,6 +84,11 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_variants.cpp
         tests/test_qb_realism.cpp
         tests/test_ratings_wiring.cpp
+        tests/test_movement_ratings.cpp
+        tests/test_player_intelligence.cpp
+        tests/test_coverage_actions.cpp
+        tests/test_injuries.cpp
+        tests/test_momentum.cpp
         tests/test_player_stats.cpp
         tests/test_play_record.cpp
         tests/test_events.cpp

@@ -6,6 +6,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -28,13 +29,13 @@ PassSetup uc_setup(int play, bool uc, std::uint64_t seed)
 
 TEST_CASE("under centre: he lines up 1.4 yd deep, sets later than in the gun, and the bubble stays in the gun")
 {
-    PassPlay uc(uc_setup(2, true, 9100)), gun(uc_setup(2, false, 9100));
+    PassPlay uc(uc_setup(play_id("smash"), true, 9100)), gun(uc_setup(play_id("smash"), false, 9100));
     CHECK(uc.report().under_center);
     CHECK_FALSE(gun.report().under_center);
     CHECK(uc.world().body(uc.qb()).pos.x == doctest::Approx(-yards(1.4)).epsilon(0.001));
     CHECK(gun.world().body(gun.qb()).pos.x == doctest::Approx(-yards(5)).epsilon(0.001));
     for (Drop d : {Drop::Quick, Drop::Rhythm, Drop::Deep}) CHECK(drop_set_time_uc(d) > drop_set_time(d));
-    PassPlay bubble(uc_setup(10, true, 9100));
+    PassPlay bubble(uc_setup(play_id("bubble"), true, 9100));
     CHECK_FALSE(bubble.report().under_center);
 }
 
@@ -42,7 +43,7 @@ TEST_CASE("under centre: the drop takes longer, sacks stay near the gun's")
 {
     double t[2] = {0, 0}, n[2] = {0, 0}, sacks[2] = {0, 0}, drops[2] = {0, 0};
     for (int uc = 0; uc < 2; ++uc)
-        for (int play : {0, 2, 3, 5, 12})
+        for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh", "outs"}))
             for (int i = 0; i < 120; ++i) {
                 const PassReport r = PassPlay(uc_setup(play, uc == 1, 93000 + std::uint64_t(i) * 7 + std::uint64_t(play))).run();
                 drops[uc] += 1;
@@ -58,7 +59,7 @@ TEST_CASE("under centre: the drop takes longer, sacks stay near the gun's")
     CHECK(uc_s < gun_s * 1.5 + 0.02);
 }
 
-TEST_CASE("the play caller goes under centre on about a fifth of passes, more from heavy sets and on play-action")
+TEST_CASE("the play caller goes under centre on about a fifth of passes, more from heavy sets and on play-action" * doctest::test_suite("slow"))
 {
     int passes = 0, uc = 0, heavy = 0, heavy_uc = 0, light = 0, light_uc = 0;
     for (int g = 0; g < 30; ++g) {
@@ -106,7 +107,7 @@ TEST_CASE("split QB ratings: unsupplied ones play as decisions and accuracy, and
     CHECK(q.acc_medium_r() == 88);
     CHECK(q.acc_deep_r() == 88);
     // Supplied at the same values, every play comes out the same.
-    for (int play : {0, 2, 3, 5, 7, 12}) {
+    for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh", "stick_nod", "outs"})) {
         for (int i = 0; i < 20; ++i) {
             PassSetup a = uc_setup(play, false, 94000 + std::uint64_t(i) * 11 + std::uint64_t(play));
             a.qb.decisions = a.qb.accuracy = 75;
@@ -126,7 +127,7 @@ TEST_CASE("split QB ratings: deep accuracy shows on deep throws, not short ones"
     // [0] deep accuracy 40, [1] deep accuracy 99; everything else 75.
     double deep_n[2] = {0, 0}, deep_c[2] = {0, 0}, short_n[2] = {0, 0}, short_c[2] = {0, 0};
     for (int k = 0; k < 2; ++k)
-        for (int play = 0; play < 13; ++play)
+        for (int play = 0; play < int(playbook().size()); ++play)
             for (int i = 0; i < 60; ++i) {
                 PassSetup s = uc_setup(play, false, 95000 + std::uint64_t(i) * 13 + std::uint64_t(play));
                 s.qb.decisions = s.qb.accuracy = 75;
@@ -149,7 +150,7 @@ TEST_CASE("split QB ratings: deep accuracy shows on deep throws, not short ones"
     CHECK(std::abs(s1 - s0) < 0.03);
 }
 
-TEST_CASE("split QB ratings: each mental one reaches the play")
+TEST_CASE("split QB ratings: each mental one reaches the play" * doctest::test_suite("slow"))
 {
     // [0] the rating at 20, [1] at 99; the rest 75. Measures what each one drives.
     struct Probe {
@@ -165,7 +166,7 @@ TEST_CASE("split QB ratings: each mental one reaches the play")
     for (const Probe& p : probes) {
         double ttt[2] = {0, 0}, n[2] = {0, 0}, later[2] = {0, 0}, yds[2] = {0, 0}, plays[2] = {0, 0};
         int differ = 0;
-        for (int play = 0; play < 13; ++play)
+        for (int play = 0; play < int(playbook().size()); ++play)
             for (int i = 0; i < 40; ++i) {
                 PassReport r[2];
                 for (int k = 0; k < 2; ++k) {
@@ -204,6 +205,7 @@ QbLine qb_games(int games, void (*set)(QbRatings&))
     for (int g = 0; g < games; ++g) {
         GameSetup gs;
         gs.seed = 61000 + std::uint64_t(g) * 7919;
+        gs.rules.injuries.on = false; // (his own line: a hurt starter's snaps would go to the backup, #93)
         set(gs.teams[0].qb);
         Game game(gs);
         for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
@@ -236,7 +238,7 @@ void qb_all(QbRatings& q, int v) { q.arm = q.accuracy = q.decisions = q.pocket =
 
 } // namespace
 
-TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profiles order as they should")
+TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profiles order as they should" * doctest::test_suite("slow"))
 {
     const QbLine avg = qb_games(40, [](QbRatings& q) { qb_all(q, 75); });
     const QbLine elite = qb_games(40, [](QbRatings& q) { qb_all(q, 90); });
@@ -288,7 +290,7 @@ TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profi
 TEST_CASE("the back's swing is caught behind the line")
 {
     int to_back = 0, behind = 0, caught = 0;
-    for (int play : {0, 2, 3, 5})
+    for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh"}))
         for (int i = 0; i < 150; ++i) {
             PassSetup s = uc_setup(play, false, 99900 + std::uint64_t(i) * 37 + std::uint64_t(play));
             s.coverage = static_cast<Coverage>(i % 6);
@@ -311,7 +313,7 @@ TEST_CASE("the drop: the AI QB stops on his depth, not past it")
     // Rulebook 12 "Stopping on the spot": he brakes in time to plant at the drop's depth (7-on-7: no rush to push him).
     int checked[3] = {0, 0, 0};
     double sum[3] = {0, 0, 0};
-    for (int play = 0; play < 13; ++play)
+    for (int play = 0; play < int(playbook().size()); ++play)
         for (int i = 0; i < 6; ++i) {
             PassSetup s = uc_setup(play, false, 7700 + std::uint64_t(play) * 31 + std::uint64_t(i));
             s.full_line = false;

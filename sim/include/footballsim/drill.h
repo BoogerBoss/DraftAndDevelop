@@ -1,5 +1,6 @@
 #pragma once
 
+#include "footballsim/card.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -27,6 +28,8 @@ struct LinemanRatings {
                             // (75 = the league norm the line is tuned at; the cards' pass block power / anchor)
     int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
+    int resilience = 10, toughness = 75, leadership = 10;  // #27 / #93 / #90 (as SkillRatings)
+    Scalar injury_risk = 1;                                // #93 (as SkillRatings)
     int stamina = 75;       // in-game energy (energy.h)
     // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
     int presnap = -1;       // the line's calls before the snap (the centre's protection call)
@@ -45,11 +48,11 @@ struct LinemanRatings {
     }
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // The supplied splits, tired, off-dayed and backed up like the rest (#89).
-    template <class F> void each_mental_split(F f) { if (presnap >= 0) f(presnap); }
+    template <class F> void each_mental_split(F f) { for (int* v : {&presnap, &recognition}) if (*v >= 0) f(*v); }
     int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
     int loaf = 0;    // #89 I: odds (percent a play) he loafs: x0.85 speed and drive, no finishing (management's)
     int scheme_r() const { return scheme < 0 ? 75 : scheme; }
-    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush, &double_teams, &lead_block}) if (*v >= 0) f(*v); }
+    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush, &double_teams, &lead_block, &tackling, &block_shedding}) if (*v >= 0) f(*v); }
     // #89 tier 2 (22): the speed rush - the edge's arc and bend (drive on the arc, beating the hands at the
     // corner). The moves (swim, spin, long arm) keep finesse / power. -1 = not supplied: 75 (every arc the same).
     int speed_rush = -1;
@@ -63,6 +66,25 @@ struct LinemanRatings {
     // -1 = not supplied: the mean of his footwork and technique (the old lead).
     int lead_block = -1;
     int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
+    // #89 tier 2 (16): jumping reach, against his position (75 = his position's average) - a rusher batting the
+    // pass at the line, a kick block's leap. -1 = not supplied: 75.
+    int jumping_reach = -1;
+    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
+    // #92 (Rob 2026-12-02): a defensive lineman's tackling (the tackle once he's off his block) and block shedding
+    // (getting off a run block: the shed, penetration, the hand fight on a run). -1 = not supplied: technique, as before.
+    int tackling = -1, block_shedding = -1;
+    int tackle_r() const { return tackling < 0 ? technique : tackling; }
+    // #92: a blocker's play recognition - seeing the stunt, the twist and the blitzer entering his gap (the pickup);
+    // anticipation keeps reacting to the rusher's moves. -1 = not supplied: anticipation, as before. (A rusher's card
+    // play recognition is his anticipation.)
+    int recognition = -1;
+    int recog_r() const { return recognition < 0 ? anticipation : recognition; }
+    int shed_r() const { return block_shedding < 0 ? technique : block_shedding; }
+    // #89 13-15: the movement ratings (rulebook 33): his push running free - to speed, a sideways step, a cut (a
+    // pull, mirroring a rusher before the hands, a tackle's lateral step). Not his push in a block (strength) nor
+    // the rush's first step (get-off). -1 = not supplied: as before.
+    int acceleration = -1, agility = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.
@@ -71,6 +93,7 @@ struct LinemanRatings {
     // are lighter and quicker, a little less strong.
     static LinemanRatings tackle(int overall);
     static LinemanRatings edge_rusher(int overall);
+    RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
 BodyParams body_params_from(const LinemanRatings& r);

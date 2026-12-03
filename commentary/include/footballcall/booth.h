@@ -25,6 +25,10 @@ struct BoothInfo {
     std::array<std::string, 2> team;   // nicknames as said: "Freedom", "Founders" (0 home, 1 away)
     std::array<std::string, 2> city;   // "Boston", "Philadelphia"
     std::string pbp_name = "Quinn", analyst_name = "Harmon";
+    std::string pbp_full = "Quinn Marlow", analyst_full = "Dale Harmon"; // as they introduce themselves at the open
+    // Who they are (Rob 2026-12-01: "who are these people and why are they here?"), said at the open.
+    std::string pbp_bio = "calling the play-by-play", analyst_bio = "who played eleven seasons at linebacker in the Football League of America";
+    std::string league = "Football League of America"; // {league}, every event (Rob 2026-12-03: "the league is called the Football League of America")
     bool playoff = false;
     std::uint64_t seed = 1;
     // A person's name (team, fsim Person): full and last. Empty: the booth uses his position ("the back").
@@ -80,9 +84,28 @@ struct BoothInfo {
     std::function<std::vector<Story>()> elsewhere;
 };
 
+// Who said a line, as the ticker labels it ("Quinn", "Harmon", "Referee").
+inline const std::string& speaker_name(const BoothInfo& info, Speaker s)
+{
+    static const std::string ref = "Referee";
+    return s == Speaker::PlayByPlay ? info.pbp_name : s == Speaker::Analyst ? info.analyst_name : ref;
+}
+
 // Made-up names for games with no roster behind them (tuning, the 3D game before management feeds it): each
 // (team, person) its own surname. Fills info.full_name / last_name.
 void placeholder_names(BoothInfo& info);
+
+// An injury in the game (#93), as the booth hears it (P21): who, when (the snap's quarter and clock), what (BodyArea,
+// InjuryClass: 0 minor, 1 moderate, 2 serious, 3 concussion), contact or not, and where it stands now: 0 being looked
+// at (in the tent), 1 back in (playing hurt), 2 out for the game, 3 out after aggravating it.
+struct InjuryNote {
+    int team = 0, person = 0, quarter = 1;
+    double clock = 0;
+    int area = 0, severity = 0, status = 0;
+    bool contact = true;
+};
+// The game's injuries so far, as the booth wants them.
+std::vector<InjuryNote> injuries_of(const fsim::Game& g);
 
 // The situation after a record (from the next record, or the game's final state).
 struct After {
@@ -91,6 +114,7 @@ struct After {
     int offense = 0, down = 1, distance = 10, yardline = 25;
     std::array<int, 2> score{};
     bool over = false;
+    std::vector<InjuryNote> injuries; // the game's injuries as they stand now (optional: none, no injury talk)
 };
 
 // What only a live snap has: its report, its events and its call's name.
@@ -99,6 +123,16 @@ struct SnapDetail {
     const std::vector<fsim::PlayEvent>* events = nullptr;
     std::string play_name;
 };
+
+// What the defense shows before the snap, for the analyst's read in a live game (the 3D game knows it once the
+// formation is on the field): defenders in the box, the offense's personnel (10, 11, 12 ...), the shell shown (0 nobody
+// deep, 1 single-high, 2 two-high, -1 disguised or unknown), a mug look (1 single, 2 double). -1: not known.
+struct PreSnapLook {
+    int box = -1, personnel = -1, shell = -1, mugged = 0;
+};
+
+// The look of a play just set up (its formation on the field, before the snap).
+PreSnapLook look_of(const fsim::PassSetup& setup, const fsim::PassReport& at_setup);
 
 struct Line {
     int snap = 0;                // the record's index
@@ -123,7 +157,7 @@ public:
     void open();                                                        // the game's opening
     // A live game's set-up line, before the snap (the 3D game): the situation as the snap is about to happen. The
     // record() that follows for this snap then skips its own set-up. (Headless runs don't call it: record() says it.)
-    void presnap(const fsim::GameState& s);
+    void presnap(const fsim::GameState& s, const PreSnapLook* look = nullptr);
     void record(const fsim::PlayRecord& rec, const After& after, const SnapDetail* detail = nullptr);
     void close(const After& final_state);                               // the final whistle
 
@@ -146,6 +180,8 @@ private:
     struct Tally {
         int comp = 0, att = 0, pass_yds = 0, pass_td = 0, ints = 0;
         int rush = 0, rush_yds = 0, rush_td = 0, catches = 0, rec_yds = 0, rec_td = 0, sacks = 0, picks = 0, drops = 0, stuffed = 0;
+        int tackles = 0;       // a tackle or an assist
+        std::uint64_t hit = 0; // a quarterback's: the receivers (bit = Person) he has completed a pass to today
     };
     struct Drive {
         int team = -1, plays = 0, start_yl = 0, start_q = 1;
@@ -158,6 +194,8 @@ private:
     struct TeamGame {
         int third_att = 0, third_conv = 0, red_trips = 0, red_td = 0, red_fg = 0, giveaways = 0, pts_off_to = 0, flags = 0;
         int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0, sacks = 0; // sacks: made by its defence
+        int fg50_att = 0, fg50_made = 0, fg_long = 0;                         // today's kicks, added to his season
+        std::array<int, 8> fouls{}; // flags thrown on it today by foul (fsim::Foul), accepted or declined
         double top = 0; // seconds
     };
     struct Angle {
@@ -217,6 +255,7 @@ private:
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);
+    bool coin(int who) const;
     struct Background {
         Facts facts;
         Tokens tokens;
@@ -235,6 +274,7 @@ private:
     // tokens drive_count, drive_gained, drive_clock), all 0 on its first snap.
     void before_facts(Facts& f, const fsim::PlayRecord& rec, const After* after);
     void drive_facts(Facts& f, const fsim::PlayRecord& rec);
+    void today_facts(Facts& f, const fsim::PlayRecord& rec);
     void add_angles(Facts& f) const;
     Tally& tally(int team, int p) { return tally_[std::size_t(team)][p]; }
 
@@ -249,6 +289,47 @@ private:
     Tokens tok_;
     std::map<std::string, std::pair<int, int>> tok_person_;
     std::set<std::pair<int, int>> mentioned_;
+    std::set<std::pair<int, int>> line_named_; // the men already named in the line being filled
+    void open_context(Facts& f);
+    // Tier 3 (reviews 2026-12-01): the referee and the verdict on a flag; timeouts called on air; the analyst on the
+    // big decisions (fourth down, a punt or a kick in going-for-it country) and before the snap on what the defense
+    // shows; callbacks to the pre-game threads (the analyst's first word, the key to the game, a note on giveaways).
+    void flag_facts(Facts& f, const fsim::PlayRecord& rec, const After& after);
+    void timeouts_before(const fsim::PlayRecord& rec);
+    void before_the_snap();
+    // In-game injuries (P21): the man down on the play, then before a later snap whether he's back or out and what it
+    // means (the backup quarterback, the next man up).
+    void injury_on_play(const fsim::PlayRecord& rec, double at);
+    void injury_updates(const fsim::PlayRecord& rec, double at);
+    void injury_facts(Facts& f, const InjuryNote& n, const fsim::PlayRecord& rec);
+    std::vector<InjuryNote> injuries_;
+    std::vector<int> injury_told_; // per injury: -1 not yet, else the status last told
+    // The week's interviews (P20): what a player told the crew this week, said on his first touch (from what
+    // management knows of him: back from an injury, new here, his old team, a contract year, a first start, a star);
+    // the head coach's plan at his team's first drive (from the public ranks). Each man once a season.
+    void interview(int team, int person, const fsim::PlayRecord& rec, double at);
+    void coach_interview(int team, const fsim::PlayRecord& rec, double at);
+    std::set<std::pair<int, int>> touched_;
+    std::map<std::pair<int, int>, int> fouls_by_; // flags on each man today (team, person)
+    int interviews_ = 0;
+    std::array<bool, 2> coach_told_iv_{};
+    std::array<int, 2> to_seen_{-1, -1}, to_used_{};
+    int to_half_ = -1;
+    // Timeouts left unused (review 2026-12-02: "the timeouts Freedom never used"): who had the ball in a half's last two
+    // minutes and the score when they began; said at the half and at the end.
+    void timeouts_left(bool game_end);
+    bool late_seen_ = false;
+    std::array<bool, 2> late_ball_{};
+    std::array<int, 2> late_score_{};
+    int late_last_ = -1;       // the offense on the last snap of that stretch
+    int late_yl_ = 0;          // where that last snap left the ball (own yardline)
+    std::string open_take_;                       // the analyst's first word: qbs, streaks, gap, shootout, defences ...
+    int careless_team_ = -1, dog_team_ = -1, cold_team_ = -1;
+    std::array<bool, 2> giveaway_told_{};          // a note told this team's giveaways
+    int last_kind_ = -1;                           // the last record's PlayKind
+    std::pair<int, int> last_down_{-1, -1};        // the last record's (offense, down)
+    bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
+    std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::vector<Said> spotted_;
     std::vector<WpSample> wp_samples_;
     // The game so far.
@@ -269,6 +350,10 @@ private:
     // Timing within the current snap.
     double cursor_ = 0, gap_ = 38;
     bool presnap_said_ = false; // presnap() spoke for the snap whose record is next
+    // The offense's personnel before the snap (review 2026-12-02): its words, and whether it changed from the team's
+    // last snap (personnel_new); the call is said only for a change.
+    void personnel_facts(Facts& f, int team, int personnel);
+    std::array<int, 2> last_personnel_{-1, -1};
 };
 
 } // namespace fcall

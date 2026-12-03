@@ -327,7 +327,7 @@ _How the player sees, finds and controls everything; sim speed; saves and editor
 - God Mode / commissioner editing, multi-team control, difficulty levels — Football GM, Draft Day Sports
 - Import/export of leagues, configs and draft classes; mod support — Draft Day Sports, Motorsport Manager 2
 - Save/load multiple franchises — `outline`
-- Week rewind; robust saves; 30+ season soak tests — Madden lessons (save corruption)
+- Week rewind; robust saves; 30+ season soak tests before major milestones (test tiers, #20) — Madden lessons (save corruption)
 - Challenge/scenario starts ("rebuild a 2-15 team with no cap space") — EA FC 26, ZenGM
 
 ---
@@ -336,7 +336,7 @@ _How the player sees, finds and controls everything; sim speed; saves and editor
 - **Consequential, readable, skippable:** every system should matter, explain itself, and be delegable or skippable.
 - **No meaningless levers:** if it doesn't visibly move results, fans, money or morale, cut it.
 - **AI plays by the same rules:** AI teams use the same cap, roster and trade rules, competently.
-- **Don't remove and re-add features;** test 30+ season saves.
+- **Don't remove and re-add features;** test 30+ season saves (before major milestones, per the test tiers).
 - **Anti-snowball through football's own levers** (cap squeeze on second contracts, draft order,
   aging, staff poaching), narrated, not hidden. Adapt drama, never ratings (no visible rubber-banding).
 - **No monetisation in the offline career.**

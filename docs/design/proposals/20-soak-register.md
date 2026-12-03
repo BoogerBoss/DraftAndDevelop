@@ -11,12 +11,41 @@ on main and on `mgmt/group8` (not merged; its new staff / seat rows have no repo
 missing is said). **missing** = the system is in code but no row checks it. **no system** = the system it tests isn't
 built yet, so the check can't be added yet.
 
+## Test tiers (Rob 2026-12-02; applies to every build session)
+Long runs happen at batch ends, merges and milestones, never after every step. Today's costs (management build, run
+alone): unit tests about 38 min, 10-season league about 1 h, analytics soak about 37 min, 20-season soak about
+2 h 46 min; sim tests 16–23 min, full rating-effect card about 33 min, paired card about 14 min.
+
+| Tier | When | Sim (3d session) | Management |
+|---|---|---|---|
+| **1. Every step** (minutes) | each change | build; the fast tests (`[slow]` excluded, replay and hash tests kept); commentary tests; a short fast-mode run on the numbers the step touches | build; the fast tests (`[slow]` excluded); a 2–3 season soak printing only the step's areas (a `--rows` flag; any FAIL anywhere still shows), `--no-daily-checks` where the step doesn't touch the day loop |
+| **2. Batch or group end** | once per proposal's wiring list or mgmt group | the `[slow]` tests; the full tuning card; rulebook "Measured" numbers filled in for the batch | the `[slow]` tests; the full check, with the 20-season soak replaced by **4 seeds × 5 seasons in parallel** |
+| **3. Merge into main or a milestone** | the gate | the long soaks and the full rating-effect card, overnight or in the background | the full check with **one 20-season soak** (long-run drift); 30+ season saves only before major milestones |
+
+**Rules:**
+1. Long runs go in the background and never block the next step unless they fail.
+2. **Straight to the full check** when a step changes a shared core (the day loop or calendar, the cap engine,
+   valuation, the save format; the sim's contact, physics, read engine or RNG order) or a short-run number leaves its
+   target band.
+3. **The rulebook's "Measured" numbers** are filled in at the batch end; a step's entry says "measured at batch end".
+4. **Visual captures** (debug view, Unreal shots) only when feel changes: movement, animation, camera, UI.
+5. **The fast-vs-full mode check** (`--fastcheck`) runs only when a change touches fast mode, physics or the read
+   engine.
+6. **Soak rows carry their area** (committee, schemes, timeline …), so step soaks print only their own; long-run rows
+   (decade drift, eras, careers) run only in tier 3.
+7. **One-off speed-up:** profile the management day loop. A season takes about 179 s, of which games are about 7 s,
+   so nearly every soak minute is daily bookkeeping; caching the hot spots shortens every tier.
+
 ## Summary
 
 **Counts (313 checks over 57 approved proposals, #02 and #21 in one table):** built **155** · partly **34** ·
 missing **66** · no system **58**. Of the built: 124 are franchise-soak rows on main (36 of them with a watch in
 soak.md; 3 are cross-references to another proposal's row), 19 exist only on mgmt/group8, 9 live in `tools/tune` outputs, 3 are unit tests; 1 (#10 injury-report
 bends) is retired.
+
+**Added 2026-12-03 (not in the counts above):** the league calibration card (#141 / #143 / #147, last section),
+26 checks: partly 8 · missing 18 · built 0. Flags today: throw-aways 5.3 % against 3–4 %; box count about 0.6–1
+defender below real (definition to check first).
 
 **Watch items in soak-20-seasons.md** (no FAIL rows; FAIL lines are set but none tripped):
 
@@ -611,3 +640,62 @@ group 7 overview.
 | Practice fatigue within 1 % | built | g8 league "Practice fatigue from coaching" |
 | Coaches at each end ~1 in 6 | built | coachsoak PASS; g8 staff "low / high end" rows |
 | Players' aggression no drift after 10 seasons | built | g8 league "Players' mean aggression, last minus first" |
+
+### #20 Staff-effect test (coach quality; added 2026-12-01, Rob)
+One team's coach at 5 vs 15 on his key ratings, same league, paired seeds, several seasons (20-enhanced-soak.md R3).
+A row fails if it moves nothing; a watch item if a coach is worth more than a star player.
+| Check (target) | Status | Row · verdict / note |
+|---|---|---|
+| Head coach (game management, influence): about +1 to +2 wins a season | missing | to build (management session) |
+| Coordinators (play-calling, game preparation): about +1.5 to +3 points a game | missing | to build; play-calling can also be read per play with #116 when built |
+| Position coaches (teaching, group sliders): about +2 to +4 overall for his group's young players over 3 seasons | missing | to build (group8 staff) |
+| Strength and medical staff: about 10–20 % fewer days lost | missing | to build |
+| Special teams coordinator: about +0.5 points a game | missing | to build |
+| Scouts and director: a clear edge over the consensus over 5 drafts (#38) | missing | to build |
+| No coach worth more than a star player | missing | to build |
+
+### #141 / #143 / #147 League calibration card (sim, tools/tune; added 2026-12-03)
+Bands measured from open data (FTN Data via nflverse, CC-BY-SA 4.0; nflverse play-by-play, CC-BY 4.0), 2022–2026,
+current era. Sources: `research_notes/Public charting rates/notes.md`, proposals 141, 143, 147. **Measure the sim the
+same way:** rates per dropback or per play as stated; effects by situation cells (down, distance, field zone, win
+probability, last two minutes), not raw. Earlier eras use #123's era targets. The status column reads today's
+`tools/tune` outputs; most rows need the league-season card that #141 asks for. Thin effects (marked *direction*) are
+checked for sign only.
+
+**Rates (#141)**
+| Check (target) | Status | Row · verdict / note |
+|---|---|---|
+| Motion 50–62 % of plays (current era) | missing | needs #138's plays as data |
+| Play-action 20–25 % of dropbacks | missing | |
+| Any blitzer 27–32 % of dropbacks | missing | |
+| Rushers 3 / 4 / 5 / 6 / 7+: 4 / 70 / 20 / 5 / 1 % (±3 each) | missing | |
+| Sacks 6–7 % of dropbacks | partly | tuning-qbrealism.txt: average QB 7.09 % (its own band 6–8 OK); **just above** this band |
+| Interceptions 1.8–2.3 % of dropbacks | partly | tuning-qbrealism.txt: 2.16 % of attempts (per attempt, not dropback) |
+| Throw-aways 3–4 % of dropbacks | partly | tuning-qbrealism.txt: 5.26 % **OFF** (its own band 3–5 also flags it) |
+| Receiver drops 2.5–4 % of dropbacks | partly | tuning-passing.txt: 2.2 % of targets (different base) |
+| Screens 5.3 / RPO 5.0 / no huddle 9.9 % of plays (±2 each) | missing | hurry-up share by tempo in tuning-coachtendencies.txt counts snaps, not this |
+| Box 5 / 6 / 7 / 8+: 13 / 49 / 26 / 7 % of plays (±4); mean about 6.2 | partly | tuning-running.txt: 5.10 average (x ≤ 7 yd, \|y\| ≤ 5.1); tuning-coachtendencies.txt 5.49–5.58. **About 0.6–1 below real; check the box definition before tuning** |
+| Backfield empty / 1 / 2 / 3: 7 / 75 / 16 / 1 % (±4) | missing | |
+| Reads thrown: first 47 / second 10 / checkdown 12 / scramble drill 9 % of dropbacks (±5) | missing | codes as #144 |
+
+**Effects, situation-adjusted (#143)**
+| Check (target) | Status | Row · verdict / note |
+|---|---|---|
+| Play-action +0.04 to +0.05 EPA a dropback, about +1 yard, sacks +0.7 to +1.2 points | partly | tuning-pacheck.txt reports yards lift by alignment (raw drill, not situation cells); #120 parked |
+| Motion: league average within ±0.02 EPA (passes and runs); positive only against poor pre-snap discipline | missing | |
+| Box on runs vs 6: 7th defender −0.28 yards (success −2.5 points), 8+ −0.55 (−5 to −6 points), 5 +0.37 | missing | |
+| Each blitzer +1.5 to +2 sack points, offence −0.02 to −0.03 EPA; 3+ *direction* | missing | |
+| 5 / 6 rushers vs 4: sacks +1.7 / +3.3 points; 7+ *direction* | missing | |
+| Screens −0.07 to −0.09 EPA, sacks about 6.6 points lower, picks −1.4 | missing | |
+| Second read vs first −0.12 EPA, picks +0.6 points; checkdown −0.26 EPA, 3 yards shorter, picks −2.2 | missing | needs #89's read logging |
+
+**Calling by situation (#147)**: the full table is in the notes; each cell within ±5 points (±3 where under 10 %).
+| Check (target) | Status | Row · verdict / note |
+|---|---|---|
+| Dropback rate by down and distance (27 % on 1st & 1–2 … 94 % on 3rd & 7–10) | partly | tuning-coachtendencies.txt: neutral run share by caller type only |
+| Play-action by situation (52 % of 1st & 1–2 dropbacks; 1–3 % on 3rd & 3+) | missing | needs the caller table |
+| Screens by situation (about 15 % on 1st and 3rd & 11+; 3–5 % on 3rd & short and medium) | missing | |
+| Blitz by situation (40 % on 3rd & 7–10, 55 % on 1st & 1–2, 20 % on 3rd & 11+) | missing | |
+| 8+ box by situation (53 % on 1st & 1–2, 30 % on 4th & 1–2, 2–4 % on long downs) | missing | |
+| Score and clock: trailing 9+ in the 4th 81 % dropbacks, 28 % no huddle; leading 9+ 34 % dropbacks; last 2 min of half 77 % | partly | section 13 overrides exist; not reported by these cells |
+| AI teams' spread near real 10th–90th (play-action 16–27 %, screens 5–12 %, blitz 19–37 %, 5+ rushers 17–35 %, no huddle 3–17 %, shotgun 54–82 %, empty 6–18 %) | missing | |

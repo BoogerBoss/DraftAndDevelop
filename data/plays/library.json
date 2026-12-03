@@ -1,0 +1,328 @@
+{
+  // The play library (#138): every play the offense can call, as data. The sim reads this file (rulebook 44); the
+  // format is in data/plays/README.md. Plays are named by id; for now the play caller still picks
+  // the first 13 pass plays by their place (until it names them by id, #97), so add new plays after them.
+  //
+  // Today's 13 pass concepts and 11 runs, ported exactly from the C++ tables (milestone 1: same results). Fields the
+  // sim doesn't use yet (motion, play-action look, protection, hot and sight routes, a second play, situation and
+  // false-key tags, the line's blocks) are in the format and left empty; later milestones fill them.
+  //
+  // Receivers are named by slot. Routes: from the play's side ("align": "left" - the left side; "te" - the tight
+  // end's side): outside (#1 there), slot (#2 there; on a "te" play the Y), slot_away, outside_away, back.
+  // Read steps and the read order use the same names from the side the read starts on.
+  "pass": [
+    {
+      "id": "four_verticals", "name": "Four verticals", "family": "verticals",
+      "formation": "spread", "personnel": [], "align": "left",
+      "assignments": {
+        "outside": { "route": "go" }, "slot": { "route": "seam" }, "slot_away": { "route": "seam" },
+        "outside_away": { "route": "go" },
+        "back": { "route": "swing" }   // QB realism Q6
+      },
+      "drop": "deep", "read_at": 1.5,
+      "read": {
+        "side": "look", "side_pref": "verticals",
+        "progression": ["slot", "slot_away", "outside", "outside_away", "back"],
+        // The seams off the safeties, then the go routes (#34 step 2b: the go step opens at 2.0 s and stays to 3.0).
+        "steps": [
+          { "type": "vertical", "key": "post", "a": "slot", "open_a": 1.7, "b": "slot_away", "open_b": 1.7, "close": 2.1 },
+          { "type": "go_route", "a": "outside", "open_a": 2.0, "b": "outside_away", "open_b": 2.0, "commit": 2.3, "close": 3.0 }
+        ],
+        "checkdown": ["back"], "checkdown_from": 2.8,
+        "text": "seams off the safeties, then the go routes"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "slant_flat", "name": "Slant-flat", "family": "quick",
+      "formation": "spread", "personnel": [], "align": "left",
+      "assignments": {
+        "outside": { "route": "slant" }, "slot": { "route": "flat" }, "slot_away": { "route": "flat" },
+        "outside_away": { "route": "slant" }, "back": { "route": "hitch" }
+      },
+      // From 11 personnel the in-line tight end's flat would come open too late for the quick game: he runs the stick.
+      "inline_te": { "route": "hitch" },
+      "drop": "quick", "read_at": 0.9,
+      "read": {
+        "side": "look",
+        "progression": ["outside", "outside_away", "slot", "slot_away", "back"],
+        // Out-in on the flat defender, then the other side.
+        "steps": [
+          { "type": "out_in", "key": "flat", "a": "slot", "open_a": 0.95, "b": "outside", "open_b": 0.95, "close": 1.45 },
+          { "type": "out_in", "key": "flat", "key_side": "away", "a": "slot_away", "open_a": 1.4, "b": "outside_away", "open_b": 1.4, "close": 1.8 }
+        ],
+        "checkdown": ["back"], "checkdown_from": 1.6,
+        "text": "flat or slant off the flat defender"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "smash", "name": "Smash", "family": "smash",
+      "formation": "spread", "personnel": [], "align": "left",
+      "assignments": {
+        "outside": { "route": "hitch" }, "slot": { "route": "corner" }, "slot_away": { "route": "corner" },
+        "outside_away": { "route": "hitch" }, "back": { "route": "swing" }
+      },
+      "drop": "rhythm", "read_at": 1.3,
+      "read": {
+        "side": "look", "side_pref": "smash",
+        "progression": ["slot", "slot_away", "outside", "outside_away", "back"],
+        // High-low the flat defender (corner over hitch), then the other hitch.
+        "steps": [
+          { "type": "high_low", "key": "flat", "a": "slot", "open_a": 1.75, "b": "outside", "open_b": 1.05, "commit": 1.5, "close": 2.4, "default": "outside" },
+          { "type": "progression", "a": "outside_away", "open_a": 1.6, "close": 2.0 }
+        ],
+        "checkdown": ["back"], "checkdown_from": 2.0,
+        "text": "corner or hitch off the flat defender"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "dagger", "name": "Dagger", "family": "dagger",
+      "formation": "spread", "personnel": [], "align": "left",
+      "assignments": {
+        "outside": { "route": "deep_dig" }, "slot": { "route": "seam" }, "slot_away": { "route": "drag" },
+        "outside_away": { "route": "curl" }, "back": { "route": "swing" }
+      },
+      "drop": "deep", "read_at": 1.6,
+      "read": {
+        // Designed left (run to the star: mirrored when the right #1 is clearly better, rulebook 31).
+        "side": "left",
+        "progression": ["outside", "slot", "outside_away", "slot_away", "back"],
+        // The seam, then the deep dig off the hook (open to 2.9 s: without anticipation he can't throw it before the
+        // break at 15 yards), then the curl.
+        "steps": [
+          { "type": "seam", "a": "slot", "open_a": 1.6, "close": 2.0 },
+          { "type": "lane_dig", "key": "hook", "a": "outside", "open_a": 1.9, "b": "slot", "open_b": 1.9, "close": 2.9 },
+          { "type": "progression", "a": "outside_away", "open_a": 2.4, "close": 3.1 }
+        ],
+        "checkdown": ["back", "slot_away"], "checkdown_from": 2.7,
+        "text": "seam, then the deep dig off the hook, then the curl"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "curl_flat", "name": "Curl-flat", "family": "curl_flat",
+      "formation": "spread", "personnel": [], "align": "left",
+      "assignments": {
+        "outside": { "route": "curl" }, "slot": { "route": "flat" }, "slot_away": { "route": "flat" },
+        "outside_away": { "route": "curl" }, "back": { "route": "drag" }
+      },
+      "inline_te": { "route": "hitch" },   // the stick under the curl (as slant-flat)
+      "drop": "rhythm", "read_at": 1.2,
+      "read": {
+        "side": "look", "side_pref": "curl_flat",
+        "progression": ["outside", "outside_away", "slot", "slot_away", "back"],
+        // High-low the curl defender, then the other side (#34 step 2b: the curls open at 1.4 s).
+        "steps": [
+          { "type": "high_low", "key": "curl", "a": "outside", "open_a": 1.4, "b": "slot", "open_b": 1.0, "commit": 2.2, "close": 2.5, "default": "slot" },
+          { "type": "high_low", "key": "curl", "key_side": "away", "a": "outside_away", "open_a": 1.4, "b": "slot_away", "open_b": 1.0, "commit": 2.4, "close": 2.7, "default": "slot_away" }
+        ],
+        "checkdown": ["back"], "checkdown_from": 2.3,
+        "text": "curl or flat off the curl defender"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "mesh", "name": "Mesh", "family": "mesh",
+      "formation": "spread", "personnel": [], "align": "left",
+      "assignments": {
+        "outside": { "route": "post" }, "slot": { "route": "drag" }, "slot_away": { "route": "shallow" },
+        "outside_away": { "route": "corner" }, "back": { "route": "swing" }
+      },
+      "drop": "rhythm", "read_at": 1.2,
+      "read": {
+        // Designed to the corner side (right): vs zone corner-flat, then the crossers sitting, then the post; vs man
+        // the crossers out of the mesh, then the corner.
+        "side": "right",
+        "progression": ["slot", "slot_away", "outside_away", "outside", "back"],
+        "steps": [
+          { "type": "high_low", "key": "flat", "a": "outside", "open_a": 1.7, "b": "back", "open_b": 2.0, "close": 2.3, "branch": "zone" },
+          { "type": "iso", "a": "slot", "open_a": 1.4, "b": "slot_away", "open_b": 1.4, "close": 1.9, "branch": "man" },
+          { "type": "iso", "a": "slot", "open_a": 1.6, "b": "slot_away", "open_b": 1.6, "close": 2.4, "branch": "zone" },
+          { "type": "progression", "a": "outside", "open_a": 1.9, "close": 2.4, "branch": "man" },
+          { "type": "seam", "a": "outside_away", "open_a": 2.0, "close": 2.8, "branch": "zone" }
+        ],
+        "checkdown": ["back"], "checkdown_from": 2.2,
+        "text": "vs man the crossers; vs zone corner-flat, then the crossers"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "y_option", "name": "Y-option", "family": "option",
+      "formation": "spread", "personnel": [], "align": "te",
+      "assignments": {
+        "outside": { "route": "go" },
+        "slot": { "route": "option" },   // the Y: away from his man's leverage, or sitting in the zone window
+        "slot_away": { "route": "drag" }, "outside_away": { "route": "dig" }, "back": { "route": "swing" }
+      },
+      "drop": "rhythm", "read_at": 1.3,
+      "read": {
+        "side": "look",
+        "progression": ["slot", "outside_away", "outside", "slot_away", "back"],
+        "steps": [
+          { "type": "progression", "a": "slot", "open_a": 1.45, "close": 2.1 },
+          { "type": "progression", "a": "outside_away", "open_a": 2.0, "close": 2.7 },
+          { "type": "progression", "a": "outside", "open_a": 2.3, "close": 2.9 }
+        ],
+        "checkdown": ["back", "slot_away"], "checkdown_from": 2.4,
+        "text": "the Y's option, then the dig away, then the go"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "stick_nod", "name": "Stick-nod", "family": "shot",
+      "formation": "spread", "personnel": [], "align": "te",
+      "assignments": {
+        "outside": { "route": "hitch" },
+        "slot": { "route": "stick_nod" },   // the Y sells the stick and goes up the seam
+        "slot_away": { "route": "seam" }, "outside_away": { "route": "post" }, "back": { "route": "swing" }
+      },
+      "drop": "deep", "read_at": 1.6,
+      "read": {
+        "side": "look",
+        "progression": ["slot", "outside_away", "outside", "back", "slot_away"],
+        "steps": [
+          { "type": "seam", "a": "slot", "open_a": 2.0, "close": 2.7 },
+          { "type": "progression", "a": "outside_away", "open_a": 2.3, "close": 3.0 }
+        ],
+        "checkdown": ["back", "outside"], "checkdown_from": 2.6,
+        "text": "the Y's nod up the seam, then the post away"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "pa_cross", "name": "PA cross", "family": "play_action",
+      "formation": "spread", "personnel": [], "align": "te",
+      "assignments": {
+        "outside": { "route": "post" },
+        "slot": { "route": "dig" },   // the Y's cross at 12 yards behind the linebackers who bit
+        "slot_away": { "route": "drag" }, "outside_away": { "route": "go" },
+        "back": { "route": "flat" }   // leaks to the flat after the fake
+      },
+      "drop": "rhythm", "read_at": 2.0,
+      // The QB and the back fake an inside zone away from the tight end for 0.55 s before the drop.
+      "play_action": { "fake": 0.55, "boot": false, "look": "" },
+      "read": {
+        "side": "look",
+        "progression": ["slot", "outside", "back", "slot_away", "outside_away"],
+        "steps": [
+          { "type": "progression", "a": "slot", "open_a": 2.4, "close": 3.1 },
+          { "type": "progression", "a": "outside", "open_a": 2.5, "close": 3.3 },
+          { "type": "progression", "a": "slot_away", "open_a": 2.8, "close": 3.4 },
+          { "type": "progression", "a": "outside_away", "open_a": 3.0, "close": 3.6 }
+        ],
+        "checkdown": ["back"], "checkdown_from": 3.0,
+        "text": "play-action: the Y's deep cross, then the post, then the drag"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "boot", "name": "Boot", "family": "boot",
+      "formation": "spread", "personnel": [], "align": "te",
+      // The flood to the boot side: #1 there clears deep, #2 there runs the flat, the tight end drags across under it;
+      // #1 on his side runs the deep over.
+      "assignments": {
+        "outside": { "route": "deep_dig" }, "slot": { "route": "drag" }, "slot_away": { "route": "flat" },
+        "outside_away": { "route": "go" }, "back": { "route": "flat" }
+      },
+      "drop": "rhythm", "read_at": 2.0,
+      // The fake goes toward the tight end (outside zone); the QB rolls out the other way after it.
+      "play_action": { "fake": 0.55, "boot": true, "look": "" },
+      "read": {
+        "side": "look",
+        "progression": ["outside", "slot_away", "slot", "back", "outside_away"],
+        "steps": [
+          { "type": "progression", "a": "slot_away", "open_a": 1.7, "close": 2.4 },
+          { "type": "progression", "a": "outside", "open_a": 2.3, "close": 3.0 },
+          { "type": "progression", "a": "slot", "open_a": 2.2, "close": 3.4 }
+        ],
+        "checkdown": ["back"], "checkdown_from": 3.0,
+        "text": "bootleg: the over, then the flat, then the drag"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "bubble", "name": "Bubble", "family": "screen",
+      "formation": "spread", "personnel": [], "align": "left",
+      // Both slots bubble, both #1s stalk the man over them, the back blocks. (stalk is a block, kept in the route list.)
+      "assignments": {
+        "outside": { "route": "stalk" }, "slot": { "route": "bubble" }, "slot_away": { "route": "bubble" },
+        "outside_away": { "route": "stalk" }, "back": { "route": "stalk" }
+      },
+      "inline_te": { "route": "stalk" },   // a tight end stalks (the QB goes away from him)
+      "drop": "quick", "read_at": 0.4,
+      "set_time": 0.4,   // the shotgun snap reaches him at 0.3 s: catch and throw
+      "read": {
+        "side": "look",
+        "progression": ["slot", "slot_away", "back", "outside", "outside_away"],
+        "steps": [
+          { "type": "progression", "a": "slot", "open_a": 0.3, "close": 1.2 }
+        ],
+        "checkdown": [], "checkdown_from": 0,
+        "text": "bubble to the side with the numbers"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "rb_screen", "name": "RB screen", "family": "screen",
+      "formation": "spread", "personnel": [], "align": "left",
+      // The receivers clear out deep, the line pass-sets and then releases to lead it, the back slips out behind his tackle.
+      "assignments": {
+        "outside": { "route": "go" }, "slot": { "route": "seam" }, "slot_away": { "route": "seam" },
+        "outside_away": { "route": "go" }, "back": { "route": "screen" }
+      },
+      "drop": "deep", "read_at": 1.4,
+      "set_time": 1.1,   // he sells the deep drop, then dumps it
+      "read": {
+        "side": "look",
+        "progression": ["back", "slot", "slot_away", "outside", "outside_away"],
+        "steps": [
+          { "type": "progression", "a": "back", "open_a": 1.15, "close": 2.6 }
+        ],
+        "checkdown": [], "checkdown_from": 0,
+        "text": "the back's slip screen"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    },
+    {
+      "id": "outs", "name": "Outs", "family": "outs",
+      "formation": "spread", "personnel": [], "align": "left",
+      // Both #1s run 10-yard outs, the #2s run the seams to hold the safeties, the back the flat.
+      "assignments": {
+        "outside": { "route": "out" }, "slot": { "route": "seam" }, "slot_away": { "route": "seam" },
+        "outside_away": { "route": "out" }, "back": { "route": "flat" }
+      },
+      "drop": "rhythm", "read_at": 1.3,
+      "read": {
+        "side": "look",
+        "progression": ["outside", "outside_away", "slot", "slot_away", "back"],
+        "steps": [
+          { "type": "progression", "a": "outside", "open_a": 1.2, "close": 1.9 },
+          { "type": "seam", "a": "slot", "open_a": 1.8, "close": 2.4 },
+          { "type": "progression", "a": "outside_away", "open_a": 1.7, "close": 2.5 }
+        ],
+        "checkdown": ["back"], "checkdown_from": 2.4,
+        "text": "the out, then the seam, then the out away"
+      },
+      "tags": { "situations": [], "false_keys": [] }
+    }
+  ],
+
+  // Designed runs: the back takes the handoff and heads for a hole ("hole": yards across from the centre, + = left),
+  // the handoff can happen from "mesh" s, "weight" is the play's share of the offense's run calls (zone 60 %, gap runs
+  // 40 %). The line and the backs block by the scheme's rules (rulebook 17); per-player blocks stay empty.
+  "run": [
+    { "id": "inside_zone_left",   "name": "Inside zone left",   "family": "inside_zone",  "scheme": "inside_zone",  "hole": 1.5,  "mesh": 0.35, "weight": 0.15,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "inside_zone_right",  "name": "Inside zone right",  "family": "inside_zone",  "scheme": "inside_zone",  "hole": -1.5, "mesh": 0.35, "weight": 0.15,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "outside_zone_left",  "name": "Outside zone left",  "family": "outside_zone", "scheme": "outside_zone", "hole": 4.0,  "mesh": 0.4,  "weight": 0.10,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "outside_zone_right", "name": "Outside zone right", "family": "outside_zone", "scheme": "outside_zone", "hole": -4.0, "mesh": 0.4,  "weight": 0.10,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "dive",               "name": "Dive",               "family": "dive",         "scheme": "dive",         "hole": -0.8, "mesh": 0.3,  "weight": 0.10,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "power_left",         "name": "Power left",         "family": "power",        "scheme": "power",        "hole": 2.5,  "mesh": 0.45, "weight": 0.075, "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "power_right",        "name": "Power right",        "family": "power",        "scheme": "power",        "hole": -2.5, "mesh": 0.45, "weight": 0.075, "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "counter_left",       "name": "Counter left",       "family": "counter",      "scheme": "counter",      "hole": 3.0,  "mesh": 0.5,  "weight": 0.075, "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "counter_right",      "name": "Counter right",      "family": "counter",      "scheme": "counter",      "hole": -3.0, "mesh": 0.5,  "weight": 0.075, "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "trap_left",          "name": "Trap left",          "family": "trap",         "scheme": "trap",         "hole": 0.5,  "mesh": 0.25, "weight": 0.05,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } },
+    { "id": "trap_right",         "name": "Trap right",         "family": "trap",         "scheme": "trap",         "hole": -0.5, "mesh": 0.25, "weight": 0.05,  "formation": "spread", "personnel": [], "tags": { "situations": [], "false_keys": [] } }
+  ]
+}

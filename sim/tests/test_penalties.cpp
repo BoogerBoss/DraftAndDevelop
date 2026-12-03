@@ -48,7 +48,7 @@ Game snap_ready(GameSetup& gs)
 
 } // namespace
 
-TEST_CASE("penalties happen at about NFL rates, and only with officials on the field")
+TEST_CASE("penalties happen at about NFL rates, and only with officials on the field" * doctest::test_suite("slow"))
 {
     const Totals t = play_games(40, 75, 75);
     MESSAGE("per team-game: all " << t.all << ", false start " << t.per_team[int(Foul::FalseStart)] << ", holding "
@@ -60,7 +60,7 @@ TEST_CASE("penalties happen at about NFL rates, and only with officials on the f
     CHECK(none.all == 0);
 }
 
-TEST_CASE("disciplined players foul less")
+TEST_CASE("disciplined players foul less" * doctest::test_suite("slow"))
 {
     const Totals tight = play_games(30, 92, 92), loose = play_games(30, 50, 50);
     MESSAGE("penalties per team-game: discipline 92 " << tight.all << ", discipline 50 " << loose.all);

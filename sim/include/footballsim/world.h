@@ -136,6 +136,7 @@ private:
     void physics_step(bool first);
     void apply_link_forces();
     void drive_and_move();
+    Vec2 free_running_force(const Body& b, Vec2 wanted, Scalar most, Vec2 ext) const;
     void resolve_contacts();
     void resolve_contact(Body& a, Body& b);
     void update_facing();

@@ -73,6 +73,7 @@ TEST_CASE("in games the rotation hits the planned shares; QBs and linemen play e
     for (int g = 0; g < 12; ++g) {
         GameSetup gs;
         gs.seed = 7100 + std::uint64_t(g) * 13;
+        gs.rules.injuries.on = false; // (the rotation alone: an injured man leaves, #93)
         Game game(gs);
         game.play_all();
         for (int t = 0; t < 2; ++t) {
@@ -110,6 +111,7 @@ TEST_CASE("the swing lineman: in only for a spent lineman (under 50), who sits u
             GameSetup gs;
             gs.seed = 7300 + std::uint64_t(g);
             gs.rules.energy.ol_out_at = out_at;
+            gs.rules.injuries.on = false; // (the rotation alone, #93)
             for (Team& t : gs.teams) {
                 t.line[0].stamina = 1;
                 t.fatigue[std::size_t(kPersonLine)] = 1;
@@ -256,7 +258,7 @@ TEST_CASE("snaps per role: each play tags the role every player lined up in")
     CHECK(slot.role_snaps[int(SnapRole::TightEnd)] > 0);
 }
 
-TEST_CASE("#34 the back: a high-stamina bell cow carries more, a pass-down back plays 3rd and long, touches count")
+TEST_CASE("#34 the back: a high-stamina bell cow carries more, a pass-down back plays 3rd and long, touches count" * doctest::test_suite("slow"))
 {
     // Snap share and carries for home's starting back over 12 games, with his stamina and the
     // third-down rule set.

@@ -4,8 +4,8 @@
 // style label, the against-type share and how often the plan was followed.
 //
 //   leaguesim [--data DIR] [--seed N] [--weeks W] [--config NAME] [--out FILE]
-//   leaguesim --booth W [--out FILE]: plays the first W weeks through the sim (full engine, box scores kept), then
-//     calls week W+1's first game with the commentary booth (#110): real names, backgrounds, season memory.
+//   leaguesim --booth W [--booth-why] [--out FILE]: plays the first W weeks through the sim (full engine, box scores kept), then
+//     calls week W+1's first game with the commentary booth (#110): real names, backgrounds, season memory (--booth-why: each line's rule).
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -83,7 +83,7 @@ double per(double a, double b) { return b > 0 ? a / b : 0.0; }
 } // namespace
 
 // --booth W: a league game called by the booth, after W weeks played through the sim.
-int call_game(Franchise& f, int weeks, const std::string& out)
+int call_game(Franchise& f, int weeks, const std::string& out, bool why)
 {
     World& w = f.w();
     SimEngine engine;
@@ -121,7 +121,7 @@ int call_game(Franchise& f, int weeks, const std::string& out)
             std::snprintf(head, sizeof head, "Q%d %2d:%02d", l.quarter, c / 60, c % 60);
             o << "\n" << head << "\n";
         }
-        o << "  " << (l.speaker == fcall::Speaker::PlayByPlay ? info.pbp_name : info.analyst_name) << " (" << l.slot << "): " << l.text << "\n";
+        o << "  " << fcall::speaker_name(info, l.speaker) << " (" << l.slot << "): " << l.text << (why ? "  [" + l.rule + "]" : std::string()) << "\n";
     }
     o << "\nFinal: " << info.team[0] << " " << b.game->state().score[0] << ", " << info.team[1] << " " << b.game->state().score[1] << "\n";
     std::printf("%s", o.str().c_str());
@@ -134,6 +134,7 @@ int main(int argc, char** argv)
     std::string data = "data", config = "default-32", out = "docs/tuning-tendencies-mgmt.txt";
     std::uint64_t seed = 2027;
     int weeks = 4, booth = 0;
+    bool booth_why = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto next = [&]() { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
@@ -143,9 +144,10 @@ int main(int argc, char** argv)
         else if (a == "--config") config = next();
         else if (a == "--out") out = next();
         else if (a == "--booth") booth = std::atoi(next().c_str());
+        else if (a == "--booth-why") booth_why = true; // each line's rule id
     }
     Franchise f(DataDir(data), {config, seed});
-    if (booth > 0) return call_game(f, booth, out == "docs/tuning-tendencies-mgmt.txt" ? std::string("docs/sample-booth-league-game.txt") : out);
+    if (booth > 0) return call_game(f, booth, out == "docs/tuning-tendencies-mgmt.txt" ? std::string("docs/sample-booth-league-game.txt") : out, booth_why);
     World& w = f.w();
     f.run_until(w.year.weekGames.front() - 1);
     // the league's tendencies: the against-type share and each group's styles

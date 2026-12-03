@@ -31,8 +31,20 @@ double home_edge_points(const League& L, const PlaceholderModel& m, const std::s
 
 // One placeholder game. `allowTie` = regular season with ties allowed. Touchdowns are counted for the
 // net-touchdowns tiebreaker.
+// #93: an injury the game engine (the sim) had on a play - who, the body area (#33's part names; "any" a bruise) and
+// its class ("minor", "moderate", "serious", "concussion"), the force (m/s; 0 a non-contact injury) and what the game
+// did with it (back in playing hurt, aggravated, snaps played hurt).
+struct GameInjuryReport {
+    std::string team, playerId, part, cls;
+    double force = 0;
+    bool contact = true, returned = false, aggravated = false;
+    int hurtSnaps = 0, quarter = 1;
+};
+
 struct ScoreLine {
     int home = 0, away = 0, homeTd = 0, awayTd = 0;
+    bool engine = false;                     // #93: played by the game engine (its injuries below stand for the game's)
+    std::vector<GameInjuryReport> injuries;  // #93
 };
 ScoreLine placeholder_score(const League& L, const PlaceholderModel& m, const std::map<std::string, double>& strength,
                                       const std::string& home, const std::string& away, bool neutral, bool allowTie, Rng& rng);

@@ -3,6 +3,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -79,7 +80,7 @@ TEST_CASE("fronts line up where they should, strength to the tight end")
     }
 }
 
-TEST_CASE("the shifted fronts rush the passer about like the even front")
+TEST_CASE("the shifted fronts rush the passer about like the even front" * doctest::test_suite("slow"))
 {
     const Rush even = rush(Front::Even, 0, 20), over = rush(Front::Over, 0, 20), wide = rush(Front::Wide, 0, 20), slant = rush(Front::Even, 1, 20);
     MESSAGE("sacks: even " << even.sacks / even.n << ", over " << over.sacks / over.n << ", wide 9 " << wide.sacks / wide.n << ", even slanting "
@@ -95,7 +96,7 @@ TEST_CASE("the shifted fronts rush the passer about like the even front")
     }
 }
 
-TEST_CASE("the goal-line front stops 3rd and 1 more often; a slant into the run stops it, away it opens")
+TEST_CASE("the goal-line front stops 3rd and 1 more often; a slant into the run stops it, away it opens" * doctest::test_suite("slow"))
 {
     double conv[2] = {}, n[2] = {}, toward = 0, nt = 0, away = 0, na = 0;
     for (int k = 0; k < 20; ++k)
@@ -176,7 +177,7 @@ TEST_CASE("fronts, slants and stunts are deterministic and all show up in games"
 {
     PassSetup s = base(77, Front::Under, -1);
     s.coverage = Coverage::Cover1;
-    s.play = 2;
+    s.play = play_id("smash");
     s.slant = 1;
     s.stunt = true;
     s.stunt_kind = StuntKind::ET;
@@ -286,7 +287,7 @@ TEST_CASE("the zone exchange: the edge drops into the slot defender's zone and t
     int dropped = 0, n = 0;
     for (std::uint64_t seed = 1; seed <= 30; ++seed) {
         PassSetup s = base(8800 + seed, Front::Even);
-        s.play = 3; // a dropback concept
+        s.play = play_id("dagger"); // a dropback concept
         s.coverage = seed % 2 ? Coverage::Cover3 : Coverage::FireZone;
         s.exotic = Exotic::ZoneExchange;
         s.disguise = 0;
@@ -311,7 +312,7 @@ TEST_CASE("the zone exchange in the odd front drops the stand-up outside linebac
 {
     for (std::uint64_t seed = 1; seed <= 10; ++seed) {
         PassSetup s = base(8900 + seed, Front::Odd);
-        s.play = 3;
+        s.play = play_id("dagger");
         s.coverage = Coverage::Cover3;
         s.exotic = Exotic::ZoneExchange;
         s.disguise = 0;
@@ -321,7 +322,7 @@ TEST_CASE("the zone exchange in the odd front drops the stand-up outside linebac
         while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
         if (!p.over()) CHECK(p.world().body(p.rusher(0)).pos.x > yards(3));
         PassSetup r = s;
-        r.run = 0;
+        r.run = run_id("inside_zone_left");
         CHECK_FALSE(PassPlay(r).report().exchange);
     }
 }

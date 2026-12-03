@@ -130,6 +130,8 @@ last section.**_
   willingness, hit or wrap, seeks contact, reach for it, fair catch, shoots gaps, goes over the middle, patience,
   bounce, goes for sack). Read by on-field AI; revealed by tape. **#74 (approved 2026-11-22, with #75;
   proposals/74-qb-styles.md):**
+  - **Every player has every tendency, rating and personality item** (Rob 2026-12-03); position lists only pick
+    which tendencies count for the against-type check, scheme fit and the style label, and which show first.
   - **Ratings are how well; tendencies are what he chooses.** A tendency never adds quality; it changes his choices and
     the spread of outcomes (74 A2 lists each tendency's choice and the ratings that decide whether it works).
   - **1–20** like the rest of the person model (10 = neither end); the sim converts at its boundary.
@@ -137,7 +139,11 @@ last section.**_
     disciplined), body measurables (speed, height, weight) and background (#68: college scheme), capped ±5, + his own
     bell-curve roll (two in three within ±3). **Never from his ratings or best role.** About 1 in 4 players ends up
     clearly against type somewhere, by chance.
-  - **Drift** each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
+  - **Drift** (**#137 approved 2026-12-03**, replacing the offseason roll below: continuous weekly drift; two types,
+    body (scramble, bounce on speed; seeks contact, over the middle, willingness, hit or wrap on wear and injuries) and
+    judgement (the other nine toward disciplined: 0.3 a year to 25, 0.2 to 29, 0.1 to 32, 0.05 after); body changes
+    ×1.5 at 30–32, ×2 at 33+; coaching and habit at most 0.5 → 0.15 a year by age; weight only through speed; no
+    career limit; tendency work 0.6 → 0.1 a year by age). Built today: each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
     and bounce down; weight → contact), coaching toward his schemes' styles (his coachability × his buy-in × the staff's **Influence**, blended head coach 40 % ·
     coordinator 40 % · position coach 20 %; Rob 2026-11-23: buying in to playing the way the coaches want), habit from the season's
     game-plan dials, a small pull toward his current personality's lean (about 10 % of the gap), injuries (one step,
@@ -183,7 +189,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   a boost, just more opportunity (no games). Ratings are stored as decimals.
 - **Rating columns:** size, strength and power (incl. arm strength, kick and punt power, hit power, **leg drive**,
   formerly trucking) and speed and movement have **hard** potentials; technical and mental (processing) have **soft**
-  potentials (+3 per rating at steep cost). Leadership and hustle sit outside (personality, age, experience).
+  potentials (+3 per rating at steep cost). Hustle sits outside (personality, age, experience); **leadership also grows by training** (Rob 2026-12-02, #133's Leadership option).
 - **Potential:** every rating has a hidden potential; **overall potential is derived from the main ratings'
   potentials**. Natural growth gets ~80 % of the way (varied per player, to tune); practice and games the rest.
   Overall never ends more than +3 above overall potential.
@@ -222,7 +228,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **How it changes (02 #19, 2b):** slowly, within a per-season cap: drift toward staff personality (head coach first,
   then coordinators, then position coaches) if he takes coaching (coachability, staff Influence); team culture and
   composition; age (young change fast). **Events change mood and behaviour, never personality.** **Limits (Rob
-  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no career limit. Mentors, the position room and the team
+  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no separate career limit: the caps add up to **about 6 points at most over a career** (a player at 21 drifting the same way every
+  season to 35), so no trait can move 10 in a career. Mentors, the position room and the team
   pull (#8).
 - **Preferences (05 L1, S1, S2):** every player has the full list, importance 1–20 (some with a direction): winning,
   playing time / role, money, contract length, hometown, loyalty, climate, market, scheme fit, home country, taxes,
@@ -582,7 +589,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   cash-floor shortfall is nearly free; the GM's cap-management rating blurs years 2–4. **Extension** (replaces and
   adds years, shown as new money), **Rework** (no new years) and **Restructure**, each with an ⓘ; renegotiation by the
   real rule (first any time, a later raise 12 months after the last); rookie deals locked until after the 3rd
-  season's last regular-season game. **Expiring-contracts hard stop** the day before the negotiating window (reminders
+  season's last regular-season game. **Pay cuts** (Rob 2026-12-01) are a Rework (no new years); in a Rework or
+  Extension that pays less, he won't take less than what he expects to keep (guarantees + unguaranteed pay × his
+  chance of not being cut), and being asked stings by ego and money focus. **Expiring-contracts hard stop** the day before the negotiating window (reminders
   every two weeks from the trade deadline, then weekly). Tags and tenders by price; the 5th-year option by the team's
   view. Free agency: opening day in hours, verbal agreements that can fall through (rival gap, personality, agent),
   a fogged "considering" list, visits players can decline. Trades: **Make a trade** from any screen, a finder on your
@@ -667,7 +676,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   sellers), free agency, the draft and depth-chart starts (Rebuild and Blow it up start a young player within 2).
   **You set yours any time** (staff suggest one with a reason; flipping back and forth more than once a season is
   noticed as "no plan"); the delegated GM follows it. Reactions: veterans' mood (worst on Blow it up), owner and fan
-  patience for a declared rebuild (Rebuild 2 seasons, Blow it up 3; Blow it up costs the most fan confidence at
+  patience for a declared rebuild (Rebuild 2 seasons, Blow it up 3; declared at Low standing it counts half, at Very low a quarter, #125; Blow it up costs the most fan confidence at
   first), Win now judged hardest for missing the playoffs. **AI teams** pick theirs at the season review and the
   deadline, shown as the media's read (fogged); **0–3 a season on each extreme**. Public on team pages, power
   rankings and the trade finder.
@@ -679,7 +688,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   can poach from any practice squad. **Stashing** through the cut-down risks a waiver claim and, if he clears, another
   team's practice-squad offer; the cut-down screen shows both chances and who might take him. **Waiver claims** by
   value over the weakest at the position after the contract's cost and need; teams that know him better (#36) claim
-  better; **blocking claims** against a rival are rare (cheap player, competitive GM). Your staff estimate others'
+  better; **blocking claims** against a rival are rare (cheap player, competitive GM), and the blocker **guesses** the rival's
+  want from its visible needs and its own scouting, never reads it (Rob 2026-12-02), so some blocks are wasted. Your staff estimate others'
   interest; you never see it directly.
 - **Plan mode (#54, approved 2026-11-22; proposals/54-scenarios.md):** a switch in the top bar on every screen; while
   on, every move (cut, sign, trade, claim, draft, extend, rework, restructure, tag, let walk) is **pencilled** through
@@ -861,7 +871,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 4. **Tendencies that coaching can shift.** _**Deferred (Rob 2026-11-19):** skipped for now, to return later with a full
    evaluation of tendencies: more tendencies for players, and tendencies introduced for coaches (one person model,
    #27). Proposal kept as a starting point: proposals/04-coachable-tendencies.md._ **Players' side done by #74
-   (2026-11-22); coaches' tendencies still open.**
+   (2026-11-22); coaches' tendencies by #95 (2026-11-26).** **Un-parked 2026-12-03 (Rob): new proposal
+   proposals/04-tendencies-review.md, approved 2026-12-03**: no new tendencies (sliding is aggression; existing
+   ratings and traits cover the rest); coach tendencies drift continuously at #137's judgement sizes; opponents' reads
+   of your players' tendencies lag (past tape); AI and delegated tendency work only for clear mismatches; mentors pull
+   a little toward their own tendencies inside #137's coaching limit.
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
@@ -1260,7 +1274,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     per-reporter track records (accuracy = the leak × the reporter). The three graders grade and rank, with a consensus.
     Light ties with you (headline wording, question difficulty); media approval reads them weighted by reach. Press
     conferences: post-game and big-move, big moments only, separate and delegable, both yours by default.
-56. **Player social posts and reactions** (Rob 2026-11-21, from #10; **nice to have, moved to group 13**, Rob 2026-11-24; proposal proposals/56-players-posts.md, questions open): players react publicly to trades, signings,
+56. ~~**Player social posts and reactions**~~ **Done: approved 2026-12-01** (Rob 2026-11-21, from #10; nice to have, group 13; proposals/56-players-posts.md: posts only from real events, the media trait sets how often, #6 breaks shown as posts, small effects through existing channels, a Posts feed with follow alerts, and a social media line in #107's code of conduct): players react publicly to trades, signings,
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
@@ -1317,8 +1331,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     move morale, fans, AI calls and free agents' asks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
-65. **Agency business** (Rob 2026-11-21, from #42; **nice to have, end of the line**, Rob 2026-11-22; proposal
-    written, questions open: proposals/65-agency-business.md): agents recruiting draft prospects and poaching each other's
+65. ~~**Agency business**~~ **Done: approved 2026-12-01** (Rob 2026-11-21, from #42; nice to have, end of the line;
+    proposals/65-agency-business.md; no agent discipline; endorsements are part of a player's interest in money): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
 66. ~~**Roster control: head coach vs GM**~~ **Dropped 2026-11-26** (Rob: "The user has final say on everything for
@@ -1340,7 +1354,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     philosophy). Agents: ex-player, lawyer, agency-trained (seeds style, #42). Media and owners (self-made or inherited,
     #15). You: #16's setup background. Generated for people who exist at league start; afterwards it is simply what
     they did. The list of backgrounds and what each seeds.
-69. **Player valuation, draft and pro: full review** (Rob 2026-11-21; last in the backlog): one end-to-end review of
+69. **Player valuation, draft and pro: full review** (Rob 2026-11-21; last in the backlog; **approved 2026-12-03**, proposals/69-player-valuation-review.md: one worth function for trades, contracts, prospects and picks; the AI's steep pick market kept apart from worth, its gap a #51 difficulty setting; future picks about × 0.6–0.7): one end-to-end review of
     how players are valued everywhere, after everything that feeds it is built: prospects on draft boards (scouts'
     bands, combine and pro days, #44's draft method, #57's rating ranges, #35 traits) and pros in trades, free agency,
     contracts and re-signing (#9's value, #11's projection, #34's position values, #44's sliders, #45's contract parts,
@@ -1444,7 +1458,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     assigned. Players leave for an FLA deal at any time; the unsigned sit in the pool with fresh tape. No league
     abroad, no allocating your own players.
 
-85. **Exploit and weakness pass** (Rob 2026-11-22, from #62): #62's weakness tests (a neutral referee splitting fog,
+85. **Exploit and weakness pass** (Rob 2026-11-22, from #62; **approved 2026-12-03**, proposals/85-exploit-and-weakness-pass.md: #62's referee and strategy bots in every area, a designed edges register): #62's weakness tests (a neutral referee splitting fog,
     opinion and logic; a clean-room league; acceptance curves by group; buy-and-sell round trips; an exploit bot;
     flag any group whose logic part averages beyond ±5 %) run on every other place a player can find a consistent
     edge: **information leaks** (counter-offers, likelihood words, Plan mode previews and incoming offers probed
@@ -1457,7 +1471,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **promises and mood** (promising playing time to everyone, then breaking it). Each finding becomes a fix and a
     permanent test. Group 12, with #69's valuation review, once everything it checks is built.
 
-86. **Trade history between teams** (Rob 2026-11-22, from #62): a view on each team page of every trade between your
+86. **Trade history between teams** (**approved 2026-12-01**, proposals/86-trade-history.md: the Transaction log as a team page tab with type and other-team filters; history line in the trade screen; lopsided trades cost a step with that GM) (Rob 2026-11-22, from #62): a view on each team page of every trade between your
     team and that team, with #72's grades (staff, media, fans; season and whole-deal), so you can see which GMs have
     fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
 
@@ -1494,6 +1508,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
     **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
     travel and altitude in `season.cpp`, plus the sim's crowd-noise false starts; the home crowd word isn't read yet).
+    **Rob 2026-12-02: the home edge comes from momentum,** tuned home team against away team to about +1.5 points
+    (measured about 0 in 2026-12 anfit fits; real about 1.5–2); no flat bonus.
 91. ~~**Hidden traits review**~~ **Done: approved 2026-11-30** (proposals/91-hidden-traits-review.md): consistency as
     built plus a position coach's "looked off today" callout only when he notices; concentration means late (busts
     are scheme discipline), lapses rise with low energy, momentum against and road noise; clutch moves technical and
@@ -1503,7 +1519,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     coaches' off games and blunders in the game report; traits learned from game evidence too. Original (Rob
     2026-11-23, from #89): consistency, concentration, clutch and penalty proneness get #89's pass (what each moves
     on the field, how often, who moves them), alongside #27.
-92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
+92. **Overall formula review** (**approved 2026-12-01**, proposals/92-overall-formula-review.md: Rob's #108 weights as the start; measure in points with group rows and the sim's own expected points; bins agrees / weight off / sim off / not on a play; same scale; changes after the remaining wiring) (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
     overall from the rating-effect test so overall, value and pay track what wins on the field.
 93. ~~**In-game injuries**~~ **Done: approved 2026-11-29** (proposals/93-in-game-injuries.md): injuries happen on a
     play in the sim (contact forces and today's risk weights, at today's league rate); the sim hands over body area and
@@ -1548,7 +1564,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     aggressive 4th-down team; how good they are at it comes from existing ratings (game preparation, game management;
     which ones is part of the proposal) with no new ratings. Builds on #4's coaches' tendencies, 04 P7 (being read), #74's game-plan dials,
     #90 momentum and #14's research gap on opponent adaptation. Sim and mgmt together.
-98. ~~**In-game player intelligence and the line of scrimmage**~~ **Done: approved 2026-11-29**
+98. ~~**In-game player intelligence and the line of scrimmage**~~ **Done: approved 2026-11-29; built 2026-12-01 (sim 7eb8f29: look-offs, play-action bite by alignment, AI pump fakes; concept fixes parked as #120)**
     (proposals/98-player-intelligence.md; research fakes-disguise-coverage-actions.md, play-action-and-fakes-evidence.md):
     one fooling model for every deception (reading rating vs the trickster, aggression as commit timing); play-action
     by the evidence (situation, the fake, the defender, the coverage; man defenders never bite; runs help through the
@@ -1571,22 +1587,27 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     pressures and rolled coverages** (the offence's reads and checks against them). Play-action's bite is built and
     stays the model. **Step 0: research** more situations where fakes, misdirection and disguise happen before the
     proposal is written.
-99. **A "just hired" start** (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
+99. **A "just hired" start** (**approved 2026-12-01**, proposals/99-just-hired-and-legacy.md) (Rob 2026-11-25, from #16): a new save that begins on Black Monday with you out of work,
     interviewing for openings through #16's job market (interviews, offers, goals from your answers), instead of
     starting in the seat. A setup option beside the usual start (09 7b's later option).
-100. **Your legacy page at retirement** (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
+100. **Your legacy page at retirement** (**approved 2026-12-01**, proposals/99-just-hired-and-legacy.md) (Rob 2026-11-25, from #16): when you retire (or the save ends), one career
     summary built from your résumé: jobs and records, titles, awards (Executive of the Year), your front-office and
     coaching trees, best and worst deals (#72), draft hits, career earnings and a timeline (07 7.10).
-101. **Follow anyone** (Rob 2026-11-26, from #71): the bell and "remind me" for any person, not just players (e.g. an
+101. **Follow anyone** (**approved 2026-12-01**, proposals/101-small-extras.md; teams too: a bell on the team page) (Rob 2026-11-26, from #71): the bell and "remind me" for any person, not just players (e.g. an
     alert when a coordinator you like becomes available or changes jobs).
-102. **Compare staff** (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
+102. **Compare staff** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
     player compare (09 6d), on the shared page's ratings and history.
-103. **Owner budget news** (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
+103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
-104. **New stadium and relocation** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
-105. **Season tickets** (Rob 2026-11-26, from #78). Scope to be set with Rob before it's written.
-106. **Ribbon-cutting news** (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
-107. **Team discipline decisions** (Rob 2026-11-27, from #83). Scope to be set with Rob before it's written.
+104. **New stadium and relocation** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
+105. **Season tickets** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
+106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
+107. ~~**Team discipline decisions**~~ **Done: approved 2026-12-01** (Rob 2026-11-27, from #83;
+     proposals/107-team-discipline.md): within-team issues only (league matters stay #83); the code
+     of conduct at camp states a fine and an optional benching (quarters or games) per infraction, with repeat-
+     offender scaling; when one happens you stick to the code or adjust up or down, delegable to the head coach. The
+     code's strictness and going easier than it move morale by personality (professionalism, ego); a double standard
+     between players of different standing costs buy-in.
 108. ~~**Roles review**~~ **Done: approved 2026-11-30** (proposals/108-roles-review.md): a role is a graded spot
      on the depth chart, a play style how he plays. Roles: QB Pocket passer, Mobile QB · RB HB, Third-down,
      Goal-line · FB · WR Boundary, Slot, Gadget · TE Inline, H-back, Flex · OL LT, Guard, C, RT (scheme-neutral
@@ -1613,7 +1634,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      a rule database (most specific line wins), angles for what's worth saying (win-probability stand-in until #14),
      broadcast pacing, spotted yardage (exact only for field goals), player character from reputation in visible play
      (never hidden values). Text first (log, ticker), voice in stage 7; ~1,200 first lines, edited in a spreadsheet.
-111. **Scouting staff review** (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
+111. **Scouting staff review** (**approved 2026-12-01**, proposals/111-scouting-staff-review.md: your scouts' records side by side, pro scouts too, a season-end review with the director's advice, records move pay and the market) (Rob 2026-11-29, from #76): every scout's track record side by side, for keeping and
      hiring. Scope to be set with Rob before it's written.
 112. ~~**Unique coverage actions**~~ **Done: approved 2026-11-30** (proposals/112-coverage-actions.md; research
      fakes-disguise-coverage-actions.md Part B): named rules as data per coverage with existing ratings, by priority
@@ -1625,7 +1646,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
      calls); Cover 1 hand-offs on crossers (the robber and the lurk passing a crosser on). **Step 0: research** more
      situations like these before the proposal is written. With the sim (coverage), beside #98.
-113. **Play style and role fit distribution check** (Rob 2026-11-30, from #108): generate large player pools and check
+     **Step 1 built (sim ff074f1, 2026-12-01):** zone defenders contest catches by zone coverage (was man); the
+     closest one at the catch swats or hits by his hit-or-wrap tendency; landmarks set how far past his area he
+     reaches. Hand-offs as "hold your man" backfired (helped a poor Mike in Cover 4) and wait for the named rules;
+     curl-flat and apex keep a fixed sit and reach. All 63 position × zone-call cells checked, none worse. +20 zone
+     coverage: −0.19 opponent yards per attempt for all seven, safeties −0.14; corners just short (t 2.0; to recheck
+     with #92 and #116). **Then (sim 31b6aba, Rob):** the 3D buttons (A hits, X swats) and zone hand-offs (a lapse
+     leaves the new defender a step late; a bust leaves both on one man).
+113. **Play style and role fit distribution check** (**approved 2026-12-01**, proposals/113-style-and-role-spread.md; runs once #108 is built) (Rob 2026-11-30, from #108): generate large player pools and check
      that each group's play styles and role fits come out in a good spread (no style empty or above about half the
      group, every role with enough good fits), then tune the generator or the style weights.
 114. ~~**AI roster cuts check**~~ **Done: approved 2026-11-30** (proposals/114-ai-roster-cuts.md, research
@@ -1636,7 +1664,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      squads: who gets cut and kept by position, value and contract, how often a team keeps too few or too many at a
      position, practice-squad stashing and waiver claims; a report with odd moves and their reasons, tuned to real
      cut-down patterns (research first).
-115. **AI sense audit** (Rob 2026-11-30, from #109): one pass checking that every AI team's decisions read as
+115. **AI sense audit** (**approved 2026-12-01**; tuning fixes to Rob first; play-by-play count approved; proposals/115-ai-sense-audit.md; research
+     ai-sense-front-office.md, ai-sense-play-calling.md) (Rob 2026-11-30, from #109): one pass checking that every AI team's decisions read as
      sensible to a fan, the way #109 does for the draft and #114 for cuts. For each area, a report of what AI teams
      do, odd moves flagged with their reasons, checked against real patterns (research first), tuned in soak:
      1. **Free agency:** who signs whom, at what price, by position (no starter money for a second QB behind a young
@@ -1658,6 +1687,187 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
         coordinators' (run-pass mix, 4th downs, two-minute, coverage and blitz mix), with no repeated-call exploits.
      10. **Game planning** (#97): each AI team's weekly game plan answers its opponent and its own roster (attacks a
          weak corner, protects a weak tackle, leans on its strengths), and changes in the game when it isn't working.
+116. **Faster rating-effect test** (**approved 2026-12-01**, proposals/116-faster-rating-effect-test.md: paired plays
+     from a library of game states, measured in expected points on the plays each rating can touch, adaptive run
+     length, three doses; built by the 3d session after its wiring list, before #92's weight changes) (Rob 2026-12-01, from #92): one player's +20 is mostly lost in the noise at 4,000
+     games a row, so most single-player rows can't be read. A faster test mode (or a smarter paired design: shared
+     seeds, only the plays he's in, variance reduction) so every rating's effect reads clearly in a sensible run
+     time; #92's report and every later tuning check use it. With the 3d session (tools/tune).
+117. **Scheme supply check** (**approved 2026-12-01**, proposals/117-scheme-supply-check.md: each scheme fed under a
+     third of the league, cover ratio 1.2×, fit cost, price premium, draft flow; college trends drift toward pro
+     demand; staff mention scarce roles; runs with #113) (Rob 2026-12-01, from #113): across generated leagues, every scheme (#4) can find
+     enough players of the styles and roles it wants, so no scheme is unplayable in some leagues; fixes go to the
+     generator first, as in #113.
+118. ~~**News filters**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #101; proposals/118-news-filters.md: ten grouped kinds, a Following filter, headline muting, remembered filters, and one search box over news, transactions and history): the news feed filtered by kind (moves, staff, business,
+     facilities, injuries) and by the people and teams you follow, as the news grows.
+119. ~~**Executive Hall of Fame rules**~~ **Done: approved 2026-12-01** as one Hall of Fame for players, coaches and
+     contributors (proposals/119-hall-of-fame.md: reporters vote by their lean, 5 seasons after retiring, at most 4 a
+     year at 95 %, era-defining only; the set history comes with its hall) (Rob 2026-12-01, from #100): who votes, when an executive becomes eligible,
+     how many go in a year and what the case reads (the résumé, #77 awards, titles); #51 names the hall and #100
+     shows your case on the legacy page. Players' and coaches' halls follow #27.
+120. **Play-action concepts** (**parked 2026-12-01**, Rob: too few play-action concepts to tune to the research;
+     the in-game lift, +0.92 a dropback, is on target): when more play-action concepts are added, fix what the 3d
+     session found in #98's drill (rulebook §40): the TE cross runs toward the fake into the biters' flow; the boot's
+     QB takes the short routes before the deep over; PA cross's outside reads are poor; straight dropbacks gain about
+     a yard more under centre than from the gun (research: about equal). Targets then: +2.5 yards an attempt under
+     centre, +0.5 from the gun (11 personnel).
+121. ~~**Fans' reactions feed**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #56;
+     proposals/121-fans-voice-and-community.md; Monday talk radio for your market): fans reacting to moves and results (a signing, a cut
+     favourite, a losing streak, a new stadium), by fan type (06 O7) and mood, beside players' posts in News; with
+     #55's talk radio suggestion. Shows the fans' side of what MG32's fan confidence already measures.
+122. ~~**Community work**~~ **Done: approved 2026-12-01** (Rob 2026-12-01, from #56; with #121: a club programme in an
+     offseason slot, a "Community club" identity, goodwill softening fans' reaction to bad news): players' charity and community events (a camp, a hospital
+     visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
+     players; a counterweight to the negative news.
+123. **Scheme eras** (**approved 2026-12-01**, proposals/123-scheme-eras.md: no new trend engine; eras detected and
+     named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras)
+     (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
+     spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
+124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md): a **Year in review page with tabs** at season end
+     (Rob 2026-12-02: not an article; **your team is the first tab, with a team picker for any other team**; eight tabs of
+     cards picked by data rules, blurbs bylined by #55's national voices), linked from the news and kept in the almanac per season. Rob's sections: stand-out players, coaches, teams and schemes; the
+     highest-scoring game; records set; the game of the year (biggest win-probability swings); biggest upsets;
+     breakouts and disappointments; the rookie class; best and worst moves (#72 grades); the best hire at each major
+     staff position (head coach, coordinators, GM); milestones; farewells (retirements and the Hall of Fame class,
+     #119); the champion's story; trends (schemes and eras, #123, and next year's rule ballot, #18); the media's
+     preseason predictions graded (#55); your team's chapter.
+125. **GM hot-seat behaviour** (Rob 2026-12-01; **approved 2026-12-02**, proposals/125-gm-hot-seat.md: pressure at Low or
+     below; All in, Hold steady or Play it safe, each a valuation shift scaled by pressure × his lean; a rare reset into
+     a rebuild that slows the fall but buys less under pressure, for you too): as an AI GM's standing with his owner falls (#15), his horizon
+     shortens by his personality and by odds: some go all-in (future picks for veterans, older free agents, deadline
+     buys), most hold steady, a few play it safe. It shows in his moves' public why lines (#10) and in hot-seat news;
+     a desperate GM is one you can trade with.
+126. **Betting odds** (Rob 2026-12-02; **approved 2026-12-02**, proposals/126-betting-odds.md: the line shown on every
+     upcoming game as real coverage shows it; futures beside the experts' preseason picks; no analytics comparison; a
+     league on/off setting; no effect on anything): a fictional sportsbook's lines for every game (spread, total, moneyline), set in
+     the week of the game from the teams' strength, injuries and form, moving through the week (the injury report,
+     weather, public money), a closing line at kick-off and live odds during the game (from the sim's win probability,
+     #14). Shown on the game preview, the scoreboard and the broadcast; reporters and fans quote them (#55, #121);
+     results graded against the spread in the season's records. Also: season futures (title, division, awards).
+     Nothing in the game bets; it's the world's read on the game. Scope first: how close the line is to the truth
+     (the market can be fooled by fog, like everyone else).
+127. **Camp theme** (was training camp focuses; Rob 2026-12-02 reworked it: one theme at camp opening, a team-wide buff
+     separate from practice, for weeks 1–4 or a scheme, morale or scouting boost; **approved 2026-12-02**: ten themes
+     (Install, Conditioning, 1 on 1s, Marathon not a race, Ground and pound, Red zone, Drop back pass, Turnover battle,
+     The You You Could Be, Business as usual), rating themes two-sided, every number set by #116 testing; position
+     battles every camp;
+     proposals/127-training-camp-focuses.md). Original: a camp-wide plan set when camp opens, on top of #22's daily sessions
+     and 04 #8's development-against-injury-risk choice: what camp is for this year (install a new scheme, conditioning,
+     toughness, position battles, youth development, rest the veterans), which shapes the default session mix, rep
+     plans, how hard the bubble players are pushed, and the mood and news around camp. Builds on #22, #19 joint
+     practices, #32 conditioning and #107's code of conduct (camp opens with it).
+128. **Individual offseason plans** (Rob 2026-12-02; **approved 2026-12-02**, proposals/128-offseason-plans.md): a
+     per-player plan set at the end of your season **after your futures signings** (#81 A4), applied to the whole team
+     or a position group at once then edited per player (or delegated), running through programme phases 1–3: on his
+     own until phase 1 (work ethic counts double), then with your coaches. One goal from the individual training
+     options (#133 picks the list); **Put on weight** and **Cut weight** are two of them, in 3 / 6 / 9 lb steps limited by
+     position and frame (a cornerback only 3 lb). Check-ins at the start of phase 1 and of camp (Met / Partly / Missed).
+     **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves,** and only when a weight
+     option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and agility (reverse for a
+     loss); fixed from camp to the end of the season; #32's out of shape stays the camp-time miss.
+129. **Route conversions by coverage technique** (Rob 2026-12-02; research done 2026-12-02, reports/Route conversions by
+     coverage technique.md; **approved 2026-12-02**, proposals/129-route-conversions.md; Rob: **a route converts only when the play design draws it as an option
+     route**, no scheme-wide freedom): receivers
+     converting routes against what the defender in front of them does, not only man or zone and the safeties (as
+     built): a comeback or hitch to a go against a cloud or squatting corner, a go to a stop against a bailing corner,
+     an out to a fade against press, others the research finds. The QB and receiver must read it the same way
+     (route running, coverage recognition, chemistry); misreads are interceptions. Builds on rulebook §14's
+     conversions and #98's option routes and sight adjustments.
+130. **Pre-snap reads review** (Rob 2026-12-02; **approved 2026-12-02**: gaps folded into #47, #98, #112 and the rules; two-play
+     calls; identifiers with honesty rates; motion as a playbook tag; off-target tuning waits for fuller playbooks; proposals/130-pre-snap-reads-review.md; research
+     research_notes/Pre-snap reads catalogue): a review of everything before the snap, both sides, built and
+     approved (QB shell and disguise reads, the press alert, side choice, hot throws, run checks, protection and Mike
+     ID, the Mike's and safeties' calls, #98's audibles, alerts and tells, #97's tendencies), against research, to
+     find what's missing (e.g. no defender adjusts to motion yet, so there's no check to miss).
+131. **Drops and offensive line sets** (Rob 2026-12-02; **approved 2026-12-02**, proposals/131-drops-and-line-sets.md: the set
+     follows the drop; four play-action looks drawn in the play; ineligible downfield checked; no bonuses, all from
+     the play itself): a review and build of the QB's 3-, 5- and 7-step drops (and
+     shotgun equivalents) timed to the routes, and of the line's sets by play: pass sets (vertical, angle, jump or
+     quick sets), run blocking (zone, gap, power), play-action looks (run-like first steps, and **pulling linemen on
+     play action**, e.g. a pulling guard on a boot or counter fake), and how each sells the fake (#98's play-action
+     bite reads pass block technique).
+132. **Schedule opponent review** (Rob 2026-12-02; **approved 2026-12-02**, proposals/132-schedule-review.md: the rotation for 17+ games;
+     game days and primetime slots; weeks 1–2 and the last two always division games; flex; fairness checks; a
+     schedule release day; 2-game European road blocks replacing the no-back-to-back-transatlantic rule): a review of how each team's opponents are chosen (01 A1–A6: the
+     pro rotation, division twice, one division in each conference, the rest by last season's finish, the extra game,
+     international and neutral-site games, byes) against the real league's formula and its fairness (strength of
+     schedule, travel, short weeks, primetime spread), and what's built against what's designed.
+133. **Individual training review** (Rob 2026-12-02, from #128; **approved 2026-12-02**, proposals/133-individual-training.md: small
+     options of 1–3 ratings, Leadership trainable, physical gains all year, the shift capped at 2×, growth shown openly;
+     tendency work moved to #137): pick the individual training options, one list for
+     in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
+     technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
+     moves and how fast, and how they read on the screens.
+134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/134-cut-blocks.md: drawn with a cut shape in the play;
+     the rusher knocked over, staggered or hindered; rules as data, no ban option; a small injury chance): linemen cutting rushers on quick throws (hands down,
+     fewer batted passes), the defender's injury risk, and the rules on where cuts are legal.
+135. **Defensive keys and run fits** (was linebackers reading the guards; Rob 2026-12-02, from #131; widened after research;
+     **approved 2026-12-02**, proposals/135-linebacker-keys.md: front gap rules; one key per defender with a pre-snap read;
+     false keys and sideways / downhill bite from existing ratings; run-fit roles by call; rush lanes, contain, spy;
+     outcomes from the play, measured curves as checks): a run key for linebackers (a pulling guard pulls
+     them, a high hat says pass), on runs and play-action, read by play recognition, and exploited by pull play-action.
+136. **Protection calls by front** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/136-protection-calls.md: slide size from the
+     first uncovered lineman; the Mike call, redirects, kick-inside, back-only flip, squeeze; the back's two-man read,
+     hot and sight; slide away from the first read by default; a pre-snap protection view toggle and sack blame): the slide toward the threat, man protection when the
+     centre and both guards are covered, and the calls against overloads, read by the centre's and QB's pre-snap.
+137. **Tendency drift and training review** (Rob 2026-12-02, from #133; **approved 2026-12-03**, proposals/137-tendency-drift.md; research pass on real careers before the build): a finer pass on how tendencies change over a
+     career, especially how older players naturally drift (experience, a body slowing down, habits settling), then
+     tendency training on top. To settle: drift **continuous** (decimals, weekly) instead of one offseason roll; the
+     yearly size by age; injuries and weight as they happen; **no career limit** (Rob 2026-12-03: the 1–20 bar
+     is the only bound); and **Tendency work** as an individual training option
+     (#133's draft: one tendency toward one end, his answer by coachability and ego, up to 0.6 a year
+     beyond drift, falling to 0.1 at 33+; about 4.9 over a career, Rob 2026-12-03).
+138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; about 100 plays per
+     offensive scheme to start; one playbook per side, no weekly or call sheets): move the offence's plays out of the sim's
+     code into data with a play format carrying every new tag: motion and shifts (#130: type, who moves, snap after set
+     or at the snap), the four play-action looks and who pulls (#131), drawn option routes and their branches (#129),
+     cut shapes (#134), two-play calls (#130), and each concept's false-key tags (#135). Then fill each scheme's stock
+     playbook to realistic volumes (motion about 70–85 % for wide-zone teams down to 40–50 % for tempo teams;
+     play-action about 25 % overall), since Rob ruled those rates come from the playbook, not a dial.
+139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; **approved 2026-12-02**, proposals/139-defensive-playbooks.md; renamed: **one playbook per side, no call sheets**,
+     Rob 2026-12-02): each scheme's defensive playbook of **about 100 calls** (Rob 2026-12-02), each call a front + a coverage
+     variant + a pressure, built from about 25–30 base parts (8–10 coverage families with their variants, 12–18 pressures
+     with the coverage behind them, 4–6 fronts): fronts
+     with their gap rules (#135), coverages, pressures and Cover 0, simulated pressures, stunts by style, and coverage
+     checks against trips, empty, crossers and stacks (#112, #130), with the spill or box call and the safety fit
+     style; Cover 0 and blitz rates then come from what's called.
+140. **Option offence** (Rob 2026-12-02, from #135; **approved 2026-12-02**, proposals/140-option-offence.md: the family as
+     plays; the QB threat from his running and how often the option has been run; the read by coverage recognition
+     against the end's aggression and play recognition; defensive answers as game-plan and in-game toggles): read option and its family as plays: dive, QB and pitch
+     assignments, the read player left unblocked; the edge's answers (squeeze, slow-play, a safety rolled onto the QB,
+     make the give) and the scrape exchange; QB run risk and injuries.
+141. **Calibrating estimates from public data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-03**, proposals/141-public-data-calibration.md: FLA will be sold, so commercially licensed open charting and play-by-play data replace the non-commercial competition tracking data; timings from published findings): the public tracking data
+     released for the annual analytics competitions, mined to replace estimates: how often each key and tell tells
+     the truth, read and reaction times, safety trigger depth and time, the man-or-zone read from motion, option-route
+     and play-action outcomes. Downloads need Rob's OK when it starts.
+142. **In-game play creator** (Rob 2026-12-02, **future nice to have**, from #138): design your own plays in the
+     game on #138's play format (formation, routes and option branches, blocks, motion, play-action look, protection,
+     hot routes), checked by #138's playbook checker; the 04 #2 "full play designer later".
+143. **Situation-adjusted effects** (Rob 2026-12-03, from #141): a model over the open charting and play-by-play data
+     that controls for down, distance, field position, score and time, so each tactic's own effect (play-action,
+     motion, blitz, box count, screens, reads) is separated from when it gets called. Replaces #141's raw splits as
+     the soak checks' shapes where they differ. **Approved 2026-12-03** (proposals/143-situation-adjusted-effects.md; the adjusted shapes replace #141's raw ones).
+144. ~~**Confirm the read-thrown codes**~~ **Done 2026-12-03** (no published definition; inferred from the data's own patterns and **approved by Rob**: 1 first read, 2 second read, CHK checkdown, DES designed throw, SD scramble drill, 0 no throw; research_notes/Public charting rates/notes.md) (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
+     mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
+     #141 are used.
+145. **Unused valuation keys clean-up** (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
+     `contract`, `youngAge` and `headroomShare` inside `playerValue` that the code no longer reads; remove them (or
+     wire them if still meant) so the tuning files show only live numbers. Management session.
+146. **Close the bad-contract dump hole** (Rob 2026-12-03, from #85): #62's exploit probe 4 (a bad contract dumped on
+     an AI team with nothing attached) is still marked should-fail in test_trade_probes.cpp; fix it now, before #85's
+     full pass, so taking on a bad contract always needs a sweetener (as the real market prices salary dumps).
+     Management session.
+147. **AI play-calling tendencies from the data** (Rob 2026-12-03, from #143): how often real teams call play-action,
+     screens, blitzes and heavy boxes by down, distance and score (the open charting and play-by-play data), as targets
+     for the AI coordinators' calling (#97), so AI teams call tactics when real teams do. **Approved 2026-12-03**
+     (proposals/147-ai-calling-from-data.md; a league caller table in data, sim session). The bands of #141, #143
+     and #147 are gathered in 20-soak-register.md's league calibration card (2026-12-03).
+148. **Playbook visual** (Rob 2026-12-03; **scope from Rob first**): how plays look when you browse and pick them: the
+     playbook screen, play diagrams (formation, routes and option branches, blocks, motion, protection) drawn from
+     #138's play format, and where they show (game planning, play calling, the play library). Not yet scoped.
+149. **Pre-play visuals** (Rob 2026-12-03; **scope from Rob first**): what you see between the huddle and the snap:
+     both sides' formations and alignments, motion, shifts, the defence's shell and disguise, checks and hot routes
+     (#98), pre-snap reads (#130). Not yet scoped.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

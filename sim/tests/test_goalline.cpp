@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -55,7 +56,7 @@ TEST_CASE("the QB sneak: under center, straight ahead")
     PassSetup s;
     s.full_line = true;
     s.seed = 3;
-    s.run = 4;
+    s.run = run_id("dive");
     s.sneak = true;
     PassPlay p(s);
     CHECK(p.world().body(p.qb()).pos.x == doctest::Approx(-yards(1.4)));

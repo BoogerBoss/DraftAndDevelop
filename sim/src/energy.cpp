@@ -48,6 +48,8 @@ void tire(SkillRatings& s, Scalar energy, const EnergyRules& r)
     s.each_technical_split([&](int& v) { v = lower(v, t); });
     s.each_mental_split([&](int& v) { v = lower(v, m); });
     s.each_physical_split([&](int& v) { v = lower(v, p); });
+    s.each_movement([&](int& v) { v = lower(v, p); }); // #89 13-15: physical, they tire as speed does
+    card_tire(s.card, p, t, m); // (the card)
 }
 
 void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
@@ -55,21 +57,25 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
     const int p = points(energy, r.physical, r), t = points(energy, r.technical, r), m = points(energy, r.mental, r);
     if (p == 0 && t == 0 && m == 0) return;
     for (int* v : {&s.strength, &s.speed, &s.balance, &s.footwork}) *v = lower(*v, p);
+    s.each_movement([&](int& v) { v = lower(v, p); }); // #89 13-15
     for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves, &s.anchor}) *v = lower(*v, t);
     for (int* v : {&s.anticipation, &s.pursuit, &s.hustle}) *v = lower(*v, m);
     s.each_mental_split([&](int& v) { v = lower(v, m); });
     if (s.run_footwork >= 0) s.run_footwork = lower(s.run_footwork, p);
     for (int* v : {&s.run_technique, &s.run_power, &s.speed_rush, &s.double_teams, &s.lead_block})
         if (*v >= 0) *v = lower(*v, t);
+    card_tire(s.card, p, t, m); // (the card)
 }
 
 void tire(QbRatings& s, Scalar energy, const EnergyRules& r)
 {
     s.arm = lower(s.arm, points(energy, r.physical, r));
+    s.each_movement([&](int& v) { v = lower(v, points(energy, r.physical, r)); }); // #89 13-15
     const int tp = points(energy, r.technical, r), mp = points(energy, r.mental, r);
     s.each_accuracy([&](int& v) { v = lower(v, tp); });
     s.each_mental([&](int& v) { v = lower(v, mp); });
     s.pocket = lower(s.pocket, points(energy, r.mental, r));
+    card_tire(s.card, points(energy, r.physical, r), points(energy, r.technical, r), points(energy, r.mental, r)); // (the card)
 }
 
 const char* energy_word(Scalar energy)

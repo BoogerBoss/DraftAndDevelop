@@ -13,6 +13,89 @@
 namespace fsim {
 
 // Every rule the game uses is data (HANDOFF decision 22). Defaults follow the pro rules.
+// #93 in-game injuries (docs/design/proposals/93-in-game-injuries.md; rulebook section 42). Every number a placeholder
+// to tune. Each man on the field after each scrimmage play: chance 1 - exp(-L) of an injury, L = injury_risk x
+// toughness x (contact x his contact load + sprint x his sprint metres / 100); his contact load is the sum over the
+// hits he took of (jolt / 4 m/s)^2 + fall x his falls + engage x his engagements (BodyEffort). Toughness: x(1 +
+// tough_k x (0.75 - toughness / 99)). Set so the league's rate stays management's 2.6 a team-game (illness aside).
+// The body area from the mechanism (a hit or fall: contact_area; a sprint: sprint_area; weights from
+// data/health/health.json's type shares), a head only from a hit over concussion_jolt; then the class from that area's
+// tier mix (class_share: Minor, Moderate, the rest Serious and up - a head is always a concussion).
+enum class BodyArea : std::uint8_t { Head, Neck, Shoulder, Arm, Hand, Torso, Back, Hip, Thigh, Knee, LowerLeg, Ankle, Foot, Bruise };
+constexpr int kBodyAreaCount = 14;
+const char* to_string(BodyArea a); // management's part names ("head", "lower leg", ...; a bruise is "any")
+enum class InjuryClass : std::uint8_t { Minor, Moderate, Serious, Concussion };
+const char* to_string(InjuryClass c);
+struct InjuryRules {
+    bool on = true;
+    Scalar contact = Scalar(0.0041), fall = Scalar(0.35), engage = Scalar(0.08), sprint = Scalar(0.0097);
+    Scalar tough_k = Scalar(1.2);
+    Scalar concussion_jolt = Scalar(2);
+    // Area weights (BodyArea order). Contact: concussion 7 (only over concussion_jolt), neck 2, shoulder 4.5, arm and
+    // elbow 1.2, hand 4.5, chest, ribs and core 2.9, back and spine 3.3, hip pointer 3, knee 13, ankle 13.5, foot and toe
+    // 1.7, a bruise 16. A sprint: the hamstring and quad 15, groin 5.5, calf and Achilles 3.6, the foot 0.4.
+    std::array<Scalar, kBodyAreaCount> contact_area{Scalar(7), Scalar(2), Scalar(4.5), Scalar(1.2), Scalar(4.5), Scalar(2.9), Scalar(3.3),
+                                                     Scalar(3), Scalar(0), Scalar(13), Scalar(0), Scalar(13.5), Scalar(1.7), Scalar(16)};
+    std::array<Scalar, kBodyAreaCount> sprint_area{Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0), Scalar(0),
+                                                    Scalar(5.5), Scalar(15), Scalar(0), Scalar(3.6), Scalar(0), Scalar(0.4), Scalar(0)};
+    // The class by area (Minor, Moderate; the rest Serious and up), from health.json's games-out tiers.
+    std::array<std::array<Scalar, 2>, kBodyAreaCount> class_share{{{Scalar(0), Scalar(0)},       // head: always a concussion
+                                                                   {Scalar(0.95), Scalar(0)},    // neck
+                                                                   {Scalar(0.41), Scalar(0.32)}, // shoulder
+                                                                   {Scalar(0.3), Scalar(0.4)},   // arm and elbow
+                                                                   {Scalar(0.75), Scalar(0.25)}, // hand
+                                                                   {Scalar(0.5), Scalar(0.25)},  // torso
+                                                                   {Scalar(0.8), Scalar(0.14)},  // back
+                                                                   {Scalar(0.74), Scalar(0.26)}, // hip
+                                                                   {Scalar(0.48), Scalar(0.37)}, // thigh
+                                                                   {Scalar(0.48), Scalar(0.24)}, // knee
+                                                                   {Scalar(0.46), Scalar(0.21)}, // lower leg
+                                                                   {Scalar(0.5), Scalar(0.31)},  // ankle
+                                                                   {Scalar(0.3), Scalar(0.2)},   // foot
+                                                                   {Scalar(1), Scalar(0)}}};     // a bruise
+    // The medical tent (proposal point 4): a Minor is back after minor_out game plays (a range); a Moderate gets the
+    // doctor's read after moderate_read plays, cleared with chance moderate_cleared; Serious and up and every
+    // concussion are out for the game. Going back in (point 5): the head coach sends him with chance return_minor /
+    // return_moderate + return_aggr x (aggression - 50) / 50.
+    std::array<int, 2> minor_out{4, 14};
+    std::array<int, 2> moderate_read{18, 36};
+    Scalar moderate_cleared = Scalar(0.5);
+    Scalar return_minor = Scalar(0.85), return_moderate = Scalar(0.55), return_aggr = Scalar(0.25);
+    // Playing hurt: the ratings his injury touches down by dip (Minor, Moderate) x (1.25 - 0.75 x toughness / 99)
+    // points - a leg: speed and the movement ratings and his moving skills; an upper body: hands, blocking, tackling and
+    // strength; a trunk (neck, torso, back, hip): half of both. Aggravation (point 5b): #33's chance a game (aggravate:
+    // Minor, Moderate) spread over snaps_per_game snaps, rolled each snap he plays hurt.
+    std::array<int, 2> dip{4, 8};
+    std::array<Scalar, 2> aggravate{Scalar(0.2), Scalar(0.35)};
+    Scalar snaps_per_game = 62;
+};
+
+// #90 momentum (docs/design/proposals/90-momentum.md; rulebook section 43). Every number a placeholder to tune. One
+// meter a game, -100 (away rolling) to +100 (home rolling). Each play's events push it (points to the side that made
+// the play, or to the other side for a mistake; the tables in momentum.cpp) x scale, x the crowd (a side's good plays
+// x(1 + home_good x crowd) at home, x(1 - away_good x crowd) away; its mistakes x(1 - home_bad x crowd) at home,
+// x(1 + away_bad x crowd) away), x the score and the clock (close and late up to x close_late; a blowout x blowout;
+// the trailing side's good plays x trailing) and x the leader who made it (up to x leader at leadership 20, from 12).
+// A push outward counts x(1 - outward x |meter| / 100); every snap it fades by fade_mid + fade_top x (|meter| / 100)^2;
+// halftime takes it halfway back. Levels by |meter| (cuts); a level L moves the listed ratings L points (with it up,
+// against it down), each man's share: with it x(1 - steady x (consistency - 10) / 10); against it also x(1 - lead x
+// (leadership - 10) / 10) x(1 - resist x (resilience - 10) / 10), the product at least floor. Against it: lapses
+// x(1 + lapse_k x level) and the side's live-ball fouls x(1 + foul_k x level). A timeout (the side it's against, level
+// 3 and up, with timeout_chance a snap while it keeps one) knocks it back one level.
+struct MomentumRules {
+    bool on = true;
+    Scalar scale = Scalar(0.9);
+    Scalar home_good = Scalar(0.25), away_good = Scalar(0.10), home_bad = Scalar(0.20), away_bad = Scalar(0.20);
+    Scalar close_late = Scalar(1.5), blowout = Scalar(0.4), trailing = Scalar(1.15);
+    Scalar leader = Scalar(0.2);
+    Scalar outward = Scalar(0.75), fade_mid = Scalar(0.03), fade_top = Scalar(0.15);
+    std::array<Scalar, 5> cuts{Scalar(11), Scalar(20), Scalar(27), Scalar(34), Scalar(41)};
+    Scalar steady = Scalar(0.3), lead = Scalar(0.5), resist = Scalar(0.3), floor = Scalar(0.3);
+    Scalar lapse_k = Scalar(0.15), foul_k = Scalar(0.05);
+    Scalar timeout_chance = Scalar(0.08);
+    Scalar big_hit_jolt = Scalar(6.5); // a tackle that jolts the carrier this hard (m/s) is a big hit
+};
+
 struct Rules {
     int quarters = 4;
     Scalar quarter_seconds = 900;
@@ -187,6 +270,8 @@ struct Rules {
     Scalar plan_presnap = Scalar(0.10);
     Scalar situational_cover = Scalar(0.75);
     Scalar influence_fouls = Scalar(0.10);
+    InjuryRules injuries; // #93 (above)
+    MomentumRules momentum; // #90 (above)
 };
 
 // A coach's tendencies (#95, docs/design/proposals/95-coaching-style.md; rulebook section 28): what he
@@ -308,6 +393,16 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
     r.each_technical_split([&](int& v) { v -= d; });
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_physical_split([&](int& v) { v -= d; });
+    card_take(r.card, d);
+    card_lower(r.card, RatingArea::Physical, d); // (as his speed above)
+    return r;
+}
+inline QbRatings backup_of(QbRatings r, int d = 7)
+{
+    for (int* v : {&r.arm, &r.accuracy, &r.pocket}) *v -= d; // (decisions is in each_mental: it was lowered twice)
+    r.each_mental([&](int& v) { v -= d; });
+    r.each_accuracy([&](int& v) { v -= d; });
+    card_take(r.card, d);
     return r;
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
@@ -315,6 +410,8 @@ inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_run_split([&](int& v) { v -= d; });
+    card_take(r.card, d);
+    card_lower(r.card, RatingArea::Physical, d); // (as his strength and speed above)
     return r;
 }
 
@@ -349,6 +446,7 @@ enum Person : int {
     kPersonBenchOL, // the swing lineman
     kPersonTE,      // the tight end (#34 step 2b): in the tight end's slot (receiver 1 or 2) whenever one is on the field
     kPersonRET,     // the returner (special teams, backlog #48)
+    kPersonQB2,     // the backup quarterback (#93): in when the starter is hurt
     kPersonST0,     // ... the special-teams core: 8 backups who play mostly on the units (Team::st_core)
     kPeople = kPersonST0 + 8
 };
@@ -397,6 +495,7 @@ struct Team {
     KickerRatings punter;
     int long_snap = -1; // the long snapper's long snap (#89 T3-30; -1 = not supplied, plays as 75)
     SkillRatings returner = returner_ratings();
+    QbRatings backup_qb = backup_of(QbRatings{}, 10); // #93: the backup quarterback (kPersonQB2)
     GamePlanDials plan; // the game plan's dials (above)
     // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who
     // play mostly on the units (persons kPersonST0 + k). Each man on a unit plays with his own ratings.
@@ -548,8 +647,12 @@ struct PlayRecord {
     // (the play's stats don't count: `counted` false) or declined.
     std::int16_t yards = 0;
     bool first_down = false, touchdown = false, turnover = false, safety = false;
+    bool big_hit = false;      // #90: the tackle jolted the carrier over MomentumRules::big_hit_jolt
+    std::int8_t momentum = 0;  // #90: the momentum level before the snap (-5 away rolling .. +5 home rolling)
+    std::int8_t meter = 0;     // #90: the meter before the snap (-100..100; the swings chart)
     std::uint8_t foul = 0;
     std::int8_t foul_team = -1;
+    std::int8_t foul_by = -1; // the man flagged (Person on foul_team; -1 not known or offsetting)
     bool foul_accepted = false, counted = true;
     // The next snap's situation (the following record's, filled when it starts; 0 for the game's last).
     std::uint8_t next_offense = 0, next_down = 0, next_distance = 0, next_yardline = 0;
@@ -566,6 +669,9 @@ struct PlayerLoad {
     int snaps = 0, engagements = 0, falls = 0;
     int carries = 0, catches = 0; // touches (#34 the back): designed runs he carried, passes he caught - for wear
     bool out = false; // rotated out tired, until he's back to Rules::energy.back_at
+    // #93: 0 healthy; 1 hurt, in the tent until play `hurt_until`; 2 out for the game; 3 back in, playing hurt. `injury`:
+    // his entry in Game::injuries() (the last one).
+    int hurt = 0, hurt_until = 0, injury = -1;
     std::array<int, kSnapRoleCount> role_snaps{}; // his snaps by the role he lined up in (proposal #26)
     Scalar game_load() const { return workload / 400; }
 };
@@ -600,15 +706,37 @@ struct FastMode {
     Scalar scramble_scale = Scalar(0.65);
 };
 
+// #89 T2-16: a field goal or extra point block's factor from the defence's line: 1 + 3 x (the mean jumping reach of its
+// two best jumpers - 0.75), between 0.4 and 2 (1 at 75).
+Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush);
+
 struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
     std::uint64_t seed = 1;
     bool playoff = false;        // a playoff game: every snap is a big moment (clutch)
+    // #90: the home crowd, 0..1 (management: the stadium's home-field advantage - fans, size, noise, the stakes); a
+    // neutral site has none.
+    Scalar crowd = 1;
+    bool neutral = false;
     FastMode fast;               // off: the full engine (anything watched or played)
 };
 
 // One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
+// #93: an injury on a play, for management (who, when, the body area and the force) and what the game did with it.
+struct GameInjury {
+    int team = 0, person = 0;
+    int play = 0; // the snap (the game's play count at the time; 1 = the first)
+    int quarter = 1;
+    Scalar clock = 0;
+    BodyArea area = BodyArea::Bruise;
+    InjuryClass severity = InjuryClass::Minor;
+    Scalar force = 0;     // his hardest jolt on the play (m/s); 0 = a sprint (non-contact)
+    bool contact = true;
+    bool returned = false, aggravated = false;
+    int hurt_snaps = 0;   // snaps he played hurt after it
+};
+
 struct OffDay {
     int team;
     std::string who; // "qb", "receiver 2", "line 0", "defender 5", "rush 1", "backer 0", "te", "fb"
@@ -643,6 +771,10 @@ struct TeamStats {
     std::array<int, kDefPackageCount> def_packages{}, def_packages_long{};
     int te_flex_snaps = 0;
     Scalar possession_time = 0;
+    int injuries = 0, injury_returns = 0, aggravated = 0; // #93: in-game injuries, men back playing hurt, aggravated
+    int batted = 0; // #89 T2-16: passes this defence batted down at the line
+    int pumps = 0, pump_bites = 0; // #98: this offence's pump fakes and the defenders who bit on them
+    Scalar pump_fooled = 0;        // ... their seconds fooled, summed
 };
 
 // Where the game stands before a snap.
@@ -709,6 +841,14 @@ public:
     const StatLine& kicker_line(int team) const { return spec_line_[std::size_t(team)][0]; } // field goals, extra points
     const StatLine& punter_line(int team) const { return spec_line_[std::size_t(team)][1]; } // punts
     const std::vector<PlayRecord>& plays() const { return plays_; } // one per snap (#14 A1)
+    const std::vector<GameInjury>& injuries() const { return injuries_; } // #93: every injury so far, in order
+    // #90 momentum: the meter (-100 away rolling .. +100 home rolling), its level (-5..5), a team's level (+ with it),
+    // and how many snaps have been played at each level (index level + 5).
+    Scalar momentum() const { return meter_; }
+    int momentum_level() const;
+    int team_level(int team) const { return team == 0 ? momentum_level() : -momentum_level(); }
+    const std::array<int, 11>& level_snaps() const { return level_snaps_; }
+    int momentum_timeouts(int team) const { return mom_timeouts_[std::size_t(team)]; }
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
     int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
     // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
@@ -848,6 +988,31 @@ private:
     int first_half_receiver_ = 0;
     std::array<bool, 2> ot_possessed_{};
     int play_count_ = 0;
+    // #93 in-game injuries: its own stream (the calls don't move), the list, notes for the log after the play.
+    Pcg32 injury_rng_;
+    std::vector<GameInjury> injuries_;
+    std::vector<std::string> injury_notes_;
+    void injuries_after(const PassReport& rep);
+    void apply_play(const PassReport& rep);    // apply's body (apply adds the injury lines after it)
+    void tent_check();                         // before a snap: the tent's calls on the men who are due
+    bool unavailable(int team, int person) const;
+    template <class R> void hurt_dip(int team, int person, R& r) const;
+    // #90 momentum (momentum.cpp).
+    Scalar meter_ = 0;
+    std::size_t mom_seen_ = 0;        // plays_ already read
+    int drive_team_ = -1, drive_plays_ = 0;
+    Scalar drive_start_ = 0;          // game seconds when the drive began
+    bool mom_second_half_ = false;
+    std::array<int, 11> level_snaps_{};
+    std::array<int, 2> mom_timeouts_{};
+    Pcg32 mom_rng_;                   // the momentum timeouts (its own stream)
+    void momentum_update();           // reads the new play records and pushes the meter
+    void momentum_push(int side, Scalar points, bool mistake, int leader, int lead_before, int quarter, Scalar clock);
+    void momentum_timeout();          // before a snap: the side it's against may call one
+    int leadership_of(int team, int person) const;
+    template <class R> void momentum_shift(int team, R& r) const;
+    void momentum_snap(PassSetup& s, int offense);
+    KickerRatings kicker_now(int team) const; // #90: the kicker, his accuracy at the momentum
 };
 
 } // namespace fsim

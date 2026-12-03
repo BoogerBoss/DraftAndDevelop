@@ -31,7 +31,7 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
   Now each game gets its season's rules: quarter length, two-minute warning, timeouts, overtime lengths, yards to
   gain, punt touchback, every scoring value, the two-point spot and five penalties' yards. With the shipped presets
   these equal what the engine always played, so **no game changes** (a test plays one game both ways, snap for
-  snap). Rulebook section 39 lists them.
+  snap). Rulebook section 45 lists them.
 - **Some preset settings the engine ignores** (and so can't be voted on): the play clock, the kickoff touchback
   (the engine always uses the 35; Classic pro says the 25), the overtime format (always both teams possess), the
   extra-point distance, the onside kick, the number of downs. Left as they are; changing any of them would change
@@ -209,7 +209,7 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
   M4's doing and no deal was wrong: minimum salaries follow the projected cap, a 2045 rookie's second year was set
   at a minimum projected with the coming TV jump, and the 10 December projection came in a little lower, so the
   checker saw a raise above 25 % that was really the minimum. The pro rule allows a raise up to the minimum: a year
-  lifted to the minimum when signed is now marked and exempt (a test, rulebook 40). Committed on your word while
+  lifted to the minimum when signed is now marked and exempt (a test, rulebook 46). Committed on your word while
   the re-run of the tests and the 20-season soak was still going.
 - **The re-run: 541 tests pass; 20-season soak 0 FAIL, 0 days with a violation.** It played differently from the
   first run, which led to a real bug: the same check runs when a contract is signed, so before the fix a draft held
@@ -283,7 +283,7 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 
 ## M6: #23 league identity
 
-**What it does** (rulebook 44)
+**What it does** (rulebook 50)
 - **The slot is the franchise.** `teams.json` is now slots (city, founding year, rival, character, the stadium's build)
   and identities (name, colours, logo, stadium name, logo concept). History, records, fans and the division stay with
   the slot; the save keeps each slot's identities by season, so the almanac shows who wore what when.

@@ -11,14 +11,19 @@ holds every design decision, the architecture, the milestones (M0–M5) and the 
 - Explain every manual step Rob must do (installs, editor clicks, project settings) as numbered
   steps with exact menu paths.
 - **Keep the sim free of Unreal.** Nothing under `sim/` may include an Unreal header or depend on
-  `unreal/`. The sim builds and tests in seconds on its own.
+  `unreal/`. The sim builds and tests outside the editor.
 - **Keep the rulebook current.** `docs/rulebook.md` is the as-built rulebook (every football rule
   the sim plays, with the numbers as coded and its source). Any change that adds or changes a sim
   rule (coverage, routes, QB, line, runs, tackling, game management) updates its entry in the
-  same change; new areas get a new section. Rob reads this instead of the C++.
+  same change; new areas get a new section. Rob reads this instead of the C++. Its "Measured" numbers are
+  filled in at a batch end; a step's entry says "measured at batch end".
 - Every sim feature gets tests; where it applies, a headless tuning run (`tools/tune`) with
-  numbers compared to the targets in HANDOFF section 9.
-- Show work visually (the 2D debug view or short screen captures) so Rob can judge feel.
+  numbers compared to the targets in HANDOFF section 9, by the test tiers
+  (`docs/design/proposals/20-soak-register.md`): every step the quick tests, a batch end the slow tests and the
+  full card, a merge or milestone the long soaks. `--fastcheck` only when a change touches fast mode, physics or
+  the read engine.
+- Show work visually (the 2D debug view or short screen captures) so Rob can judge feel - when feel changes
+  (movement, animation, camera, UI).
 - Ask before destructive actions (deleting files, rewriting history, overwriting assets).
 - **Commit only when Rob asks.** Never commit build output.
 
@@ -50,15 +55,17 @@ Everything outside Unreal (sim, tests, debug view, tuner) from the repo root:
 ```
 cmake -S . -B build/all -G "Visual Studio 17 2022" -A x64
 cmake --build build/all --config Release
-build/all/sim/Release/footballsim_tests.exe
-build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly
+build/all/sim/Release/footballsim_tests.exe -tse=slow   # tier 1, every step (~1.5 min; replay and hash tests included)
+build/all/sim/Release/footballsim_tests.exe -ts=slow    # the slow set (~20 min): batch ends, with the full card; a test over ~3 s gets `* doctest::test_suite("slow")`
+build/all/sim/Release/footballsim_tests.exe             # everything
+build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly (tier 1)
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)
 build/all/tools/proto/Release/proto_cli.exe --soak 20 # 20 seasons, the sim playing every game; --walk 1: a season through Continue
 ```
-Commentary (#110): `tune --booth N [--booth-why]` plays N AI games called by the booth, prints game 1 as a broadcast
-(`--booth-why`: the rule behind each line) and the checks over all N (talk share, quiet, repetition, win-probability
+Commentary (#110): `tune --booth N [--booth-why] [--booth-rules]` plays N AI games called by the booth, prints game 1 as a broadcast
+(`--booth-why`: the rule behind each line; `--booth-rules`: how often each rule was heard) and the checks over all N (talk share, quiet, repetition, win-probability
 calibration). Lines: `data/commentary/*.json` (format and every fact/token in its README); spreadsheet editing:
 `py tools/commentary/lines_csv.py export|import`.
 Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11
@@ -69,14 +76,21 @@ games vs NFL per-team averages; `--log` prints one game's play-by-play), `--cali
 under centre), `--qbstats N [--te L] [--probe ID]` (time to throw, how dropbacks end, target shares by position, the
 home slot ID (default TE; any `--probe` id, e.g. QBdeep / QBscr / QBaway / QBagg on 1-20) set to L; `--te -1`
 splits a 99 tight end's value into catching and blocking), `--ratingeffect N` (#89: one player's rating +20, N
-paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--qbrealism N` (a QB's stat line against real
+paired games a row; a rating that moves nothing fails; `docs/tuning-ratingeffect.txt`), `--paired N [--cap P] [--pairedonly TEXT] [--pairedmin M]` (#116: the faster
+rating-effect test - paired plays from N games' snaps, each rating at 55 / 75 / 95 on the plays it can touch, in expected
+points, until clear (not before M plays, default 2000 - stopping early inflates) or P plays; `docs/tuning-paired.txt`), `--paired N --overall --cap P` (#92: every card rating a role weights, by slot, as
+management sends it, plus whole positions, P plays each; `docs/tuning-overall.csv`; `py tools/tune/overall_report.py` writes
+`docs/reports/overall-formula-review.md`), `--stability [S] [--stab-shuffle] [--stab-nomomentum] [--stab-noinjuries]` (#14 B4: a 32-team league with fixed varied ratings plays S
+17-game seasons; each stat's season-to-season r beside real football's, within role, and by role; `--stab-shuffle` deals
+every starter to another team each season; `docs/tuning-stability.txt`), `--qbrealism N` (a QB's stat line against real
 ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambler beside it; `docs/tuning-qbrealism.txt`), `--soak N [--soak-games G]` (tendencies: random tendencies for every player, the #74
 soak checks; `docs/tuning-tendencies.txt`), `--coachsoak N` (coach tendencies #95: N games with play-callers' run <-> pass, tempo and aggression rolled
 vs all at 10; `docs/tuning-coachtendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
-matchup: how far the guard is walked back each half second, rulebook 16). Passing
+matchup: how far the guard is walked back each half second, rulebook 16), `--pacheck N` (#98: play-action's bite by alignment,
+PA concepts with and without it on the same seeds; `docs/tuning-pacheck.txt`; `--pabite X` scales the bite), `--playcheck [dir]` (#138: the playbook checker over `data/plays`, rulebook 44). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
 `--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,
-`--disguise X`, `--hustle N`, `--exchange` (a rusher drops, the slot defender blitzes); games: `--staff N` (home staff at N vs average); `--trace` takes `--protection`, `--personnel`, `--exchange`;
+`--disguise X`, `--hustle N`, `--zone N` (every defender's zone coverage, #112), `--uc`, `--exchange` (a rusher drops, the slot defender blitzes); games: `--staff N` (home staff at N vs average); `--trace` takes `--protection`, `--personnel`, `--exchange`;
 games: `--no-menu` (Jet and the half slide only). Fast mode (rulebook 29): `--fast 2` runs any mode in fast mode
 (`--substeps S --arm M --ahead X --hold X` override its settings); `--fastcheck N [--reps R] [--seeds B]` plays N games
 a mode and R reps a call in full and fast mode on the same seeds, on every core, and judges the match
@@ -101,7 +115,9 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
 - Any map runs a full game via `AFootballDrillGameMode` (global default game mode) and
   `AFootballGameDirector`: you play Home both ways - on offense pick the play and the QB's eyes
   pre-snap, then play QB / ball carrier; on defence the AI calls it and you play one defender
-  (rulebook 38; `-FootballSwitchDelay=<s>`, `-FootballDefenceBot` a scripted user for captures);
+  (rulebook 38; `-FootballSwitchDelay=<s>`, `-FootballDefenceBot` a scripted user for captures; `-FootballOffenseBot` the same on offense: snaps, leaves the stick
+  alone - your drop - and throws to A at 2.4 s (`-FootballBotThrowAt=<s>`); with `-FootballGifDir` it shoots only your live snaps;
+  the QB throws with the mocap clip (`art/qb/mocap_throw.py`, the ball in his palm), `-FootballKeyedThrow` the old hand-keyed one);
   `-FootballOffenseOnly` the old way (every offense, both teams, defences AI); `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,

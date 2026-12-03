@@ -10,7 +10,7 @@ rule can't guarantee, a duplicate id).
 ```json
 { "id": "pass.complete.deep",          // unique
   "event": "PlayCall",                  // when it can speak (below)
-  "speaker": "pbp",                     // pbp (play-by-play) or analyst
+  "speaker": "pbp",                     // pbp (play-by-play), analyst or referee
   "when": { "completed": 1,             // conditions: a number (exact), true/false, [lo, hi], {"min": x} / {"max": x}
             "air_yards": {"min": 20} },
   "lines": ["{qb} lets it fly... caught, {catcher}!", "..."],
@@ -35,10 +35,70 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 **Topic `angle:<name>`** marks a line as using an angle; it is then spent for this snap.
 
 ## Writing rules (Rob 2026-11-29)
+- **Sound like people** (Rob 2026-12-02: the open was "inhuman"). Full, warm sentences that carry their meaning
+  ("so you know the Founders have had this date circled"), each one making sense on its own. Teams take "the": "the
+  Freedom are", "If I'm the Founders" - except where crews drop it: "Touchdown Freedom", "First down Freedom",
+  "Timeout, Founders", "Freedom ball", a score call, or as an adjective ("a Freedom lineman"). The line checker's `the`
+  check holds it.
+- **The open is one segment, in order**: the welcome, the place, the headline (the records and what they mean:
+  unbeaten first), the history between them, who's missing and what it changes, then `OpenHandoff` (the play-by-play
+  hands to the analyst by first name, `{analyst_first}`) and his key to the game with a reason.
 - **Play-by-play**: clipped present tense, name first, result-led ("Okafor, up the middle, about three."). Live
   calls in beats with "...". **Analyst**: full sentences with a cause.
-- **Yardage is spotted** (`{gain}`: "about seven", "nearly forty"); near the line to gain use `{hedge}` ("about a
-  yard, maybe two") with `near_line: 1`. Field goal distances are exact (`{distance}`).
+- **The spot is a fact** (Rob 2026-12-01: "spot as fact"; it was "spotted, not measured"). `{gain}` is the whole
+  yards once he's down: "seven yards", "a yard", "no gain", "a loss of three yards"; `{gain_said}` is its own sentence
+  the way the crews say it: "A gain of seven." / "Picks up seven." / "A catch for seven yards." / "A loss of three." /
+  "Down for a loss of eight" on a sack. Only near the line to gain is it hedged: `{hedge}` ("about five, maybe six
+  yards") with `near_line: 1`. The result line gives where he went down, not the next down again (the set-up says the
+  down): `{spot_down}` ("the thirty-four" when the play stayed on one side of midfield, "the Blizzard thirty-eight"
+  when it crossed, "midfield"; `spot_play: 1`). Third and fourth down results still give the down, for emphasis. An
+  incompletion has no result line, and after an accepted flag the flag's own line gives the new spot (`spot_play`
+  is 0). The next set-up knows the spot was just said (`spot_said: 1`): a set-up rule with `{spot}` lines needs
+  `spot_said: 0`, and its other lines are copied to `<id>.after_spot` with `spot_said: 1`. Returns (`{ret}`) are spotted ("just over ten yards"). Field goal distances are
+  exact (`{distance}`).
+- **Every line says why** (Rob 2026-12-01: "more context across the board, more why"). An opinion carries its reason
+  from the facts ("I want to see which quarterback settles in first. {careless_qb} has thrown {careless_int}
+  interceptions..."), a record carries its story (the streak, who they beat last, this season's and last season's
+  meetings), and a line that could be said in any game ("should be a great one", "we're about ready to go") is not
+  written. With no fact to give, say nothing: silence beats filler. A test keeps the analyst's first word unsaid when
+  nothing is known.
+- **The analyst says his football opinion straight** (Rob 2026-12-03): "The Skyline have to respect the run now", not
+  "I think the Skyline have to respect the run now". "I think" is for a prediction ("I think one stop could decide
+  it") or a guess at what isn't confirmed yet (who the flag is on, a spot, what the quarterback saw). A game plan
+  still sounds like one: "If I'm the {dog}, I try to make it ugly early".
+- **A set-up isn't robotic** (Rob 2026-12-03): "Third and four, so Halsley needs a throw past the sticks" says what
+  everyone knows. Keep the thought, but tie it to this game: how they've fared on third down today ("Halsley needs
+  somebody past the sticks. That hasn't come easy today: oh for three"), what they're looking for ("They'll be looking
+  to get to third and manageable"), what a stop would mean ("A stop here and the Founders get off to a great start").
+  Or say the down plainly, or give it the crowd, the drive, the score.
+- **Names** (Rob 2026-12-03): a man in the game action is his surname. Off the field (an introduction, a story, an
+  injury, an interview, a coach) it's about half and half: the full name the first time the game hears of him, then
+  either; never both in one line.
+- **A team's own half is "their own"**: every line goes through `own_side`, so "Statesmen at the Statesmen
+  twenty-four" is said "Statesmen at their own twenty-four" (when the team is named earlier in the sentence).
+- **The crew say who they are at the open**: `{pbp_bio}` ("calling the play-by-play"), `{analyst_bio}` ("who played
+  eleven seasons at linebacker in the Football League of America").
+- **The league has a name**: `{league}` ("Football League of America", from `data/league/league.json`) works in every
+  event; say "the {league}" where a crew would name it, "the league" for rankings ("third in the league").
+- **A flag is three voices** (P9-P12, Tier 3): the play-by-play sees it and guesses who (`Flag` / `Penalty`: "Flag down,
+  back at the line. Looks like it's on the {flagged} line"; no yards, no down), the referee announces it (`Referee` /
+  `PenaltyRef`, speaker `referee`: `{ref_head}. {ref_call}` = "Holding, offense. Ten-yard penalty. Repeat second
+  down."), the analyst judges it (`Verdict` / `PenaltyVerdict`: a repeat, the crowd noise, what it cost). A play the
+  flag took away gets `FlagResult` (the down it leaves) instead of a result, and no other analyst take. The sim
+  doesn't record which player, so no name or number.
+- **Check every change against the broadcast phrasebook**: `py tools/commentary/lint_lines.py` (P1-P22 in
+  `docs/research/broadcast-transcripts.md`). Every count stays at zero: `ithink`, `nobody`, `record`, `bare`,
+  `filler`, `flag`, `nameless`, `clock` (`{clock}` already ends in "left": never "{clock} left", "{clock} to go" or
+  "at {clock}"). `--game FILE` checks a called game.
+- **Variety** (Rob 2026-12-03: "a variable feel and sound"): a rule heard many times a game needs many ways of
+  saying it, the same thought paraphrased ("They'll be looking to get to third and manageable" / "A few yards here
+  and third down gets a lot easier"). `tune --booth 40` prints the repetition: the share of lines that repeat a
+  wording already said that game (target under 10%) and the most-used wording's uses a game (no more than 4);
+  `--booth-rules` lists the most-heard rules, the first place to add variants. Fact `down_again`: the same down
+  as the last snap (a flag), so "the first third down of the day" isn't said on a replay.
+- **A long line (14+ words) is said once a game**: when a rule's long variants are used up it steps aside for the next
+  rule (short lines repeat freely). Detail lines about the tackle (`call.*.down.*`) are capped at two a game.
+- **No take on a play a flag wiped out**: an accepted flag on the play means no analyst line about the play.
 - Never claim more than the conditions guarantee. Never a rating, potential, personality or hidden trait.
 - Left / right are the offense's. Short sentences (a line can be cut at a sentence end). At most about 40 words.
 - No real broadcasters' catchphrases or phrasing; no NFL names.
@@ -83,12 +143,17 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 | roll, roll2 | two seeded rolls for the snap, 0-99 (the same for its set-up and its play): `"roll": [0, 39]` gives a detail line 40% of the snaps and leaves the plainer lines the rest (a `chance` would leave silence) |
 
 Tokens: `{off} {def} {off_city} {def_city} {qb} {carrier} {catcher} {target} {tackler} {sacker} {interceptor}
-{breaker} {coverer} {misser} {gain} {hedge} {air} {route} {zone} {side} {spot} {spot_end} {down_distance}
+{breaker} {coverer} {misser} {gain} {gain_said} {hedge} {air} {route} {zone} {side} {spot} {spot_end} {down_distance}
 {next_down_distance} {play} {coverage} {move} {lead_score} {leader} {trailer} {clock} {quarter} {pbp} {analyst}
 {foul_words} {flagged} {star} {star_line} {hot_streak} {cold_streak} {drive_plays} {drive_yards} {drive_time}
 {sacks_count} {angle_team} {angle_other} {run_side} {run_gap} {run_scheme} {foul_yards} {margin_words} {score_before}
-{leader_before} {trailer_before} {drive_count} {drive_gained} {drive_clock}`. People are named in full the first time,
-by surname after. The line writer's (#110): `{run_gap}` "off left tackle", "up the middle"; `{run_side}` "the left";
+{leader_before} {trailer_before} {drive_count} {drive_gained} {drive_clock}`. People are named by surname in the game action
+(Rob 2026-12-01); off the field (story, segment, note, angle, injury, interview) the full name the first time, then
+about half the time (Rob 2026-12-03); `{coach}` and `{out_name}` go half and half with their surnames too. At the open
+(`GameOpen`) `{pbp}` / `{analyst}` are the crew's full names ("Quinn Marlow", "Dale Harmon"); after it, the short ones.
+`{gain_size}`: a gain by size, no number ("a short gain", "a decent gain", "a nice gain", "a big gain", "a huge gain",
+"no gain", "a loss"); `{throw_where}` (completions): the throw's depth and side ("deep down the left sideline",
+"over the middle", "out to the right"). The line writer's (#110): `{run_gap}` "off left tackle", "up the middle"; `{run_side}` "the left";
 `{run_scheme}` "power", "the counter"; `{foul_yards}` "fifteen yards"; `{margin_words}` the offense's "up four",
 "down ten", "level"; `{score_before}` "fourteen to ten" (the leader first); `{drive_count}` "seven plays";
 `{drive_gained}` "about forty-five yards"; `{drive_clock}` "nearly five minutes". The drive set-ups set `said_drive` for 8 snaps.
@@ -97,7 +162,7 @@ Tokens that need a condition (the rule must require it): catcher `completed: 1` 
 air, zone `has_target: 1` · route `has_route: 1` · tackler `has_tackler: 1` · sacker `sacked: 1` · interceptor
 `intercepted: 1` · breaker `has_breakup: 1` · coverer `has_coverer: 1` · misser `missed: {min: 1}` · hedge
 `near_line: 1` · move `moves: {min: 1}` · leader, trailer `tied_now: 0` · foul_words, flagged `foul: {min: 1}` ·
-star, star_line `angle_big_day: {min: 1}` · hot_streak `angle_qb_hot` · cold_streak `angle_qb_cold` · drive_*
+star, star_line `angle_big_day: {min: 1}` (6: a hundred-yard day, two picks, three sacks ...; 7: two hundred yards rushing, `ang.huge_day`) · hot_streak `angle_qb_hot` · cold_streak `angle_qb_cold` · drive_*
 `angle_drive` · sacks_count `angle_sacks_allowed` · angle_team, angle_other `angle_top: {min: 1}` · run_side, run_gap
 `run_crossed: 1` · run_scheme `run_scheme: [1, 6]` · foul_yards `foul_yards: {min: 1}` · leader_before,
 trailer_before `tied_before: 0` · drive_count, drive_gained, drive_clock `drive_count` / `drive_gained` /
@@ -108,6 +173,35 @@ score tokens. Lines: `22-details.json`. off_third `off_third_att: {min: 1}` · a
 their third downs today, field-goal range, the score and the time, who gets the ball if they're stopped. A live call
 can describe the play before the yards ("Handoff to Redfield, up the middle, wrestled to the ground by Norwell. Looks
 like he picked up about five."), and a record needs its "so what" (below).
+
+**The analyst's breakdown (research: `docs/research/broadcast-transcripts.md`).** On a real broadcast the analyst
+has about half the words and explains the play from the replay in two to four sentences: the coverage, the man who
+won or lost, why, and what the coach will do about it. Lines: `42-breakdowns.json` (ids `bd.*`, priority 3-5 over
+the one-line `an.*` reads, topic `breakdown`). Facts:
+
+| Fact | Meaning |
+|---|---|
+| sack_lane | where a sack or the pressure came from: 1 off the edge, 2 up the middle (the rusher's spot in the four-man line; 0 a blitzer or none). Token `{lane_words}` "off the edge" / "up the middle" |
+| fooled, press_bail, mugged | before the snap: a disguise fooled the QB; the corners showed press and bailed; A-gap pressure shown (1 single, 2 double) |
+| box, align_errors | defenders in the box at the snap; defenders lined up wrong |
+| pump_bit | defenders who bit on the QB's pump fake (0 no pump) |
+| ttt, blockers, chipped | time to throw (s, -1 none); who blocked (the line plus anyone kept in); the back's chip landed |
+| coverer_pos_group, breaker_pos_group | (managed games) the man in coverage's / the breakup man's position: 1 cornerback, 2 safety, 3 linebacker, 4 defensive lineman; tokens `{coverer_pos_words}`, `{breaker_pos_words}` (need `<role>_known: 1`). Every role has `_pos_group` and `{_pos_words}` |
+
+Memory: `said_def_cov3` (the first cover-three breakdown in a game says what cover three is; later ones don't).
+
+**Today's numbers (the result line).** "That's the fifth catch of the day for Wadman", "Redfield has fifty-two yards
+on fourteen carries", "Halsley has hit eight different receivers today". Lines: `32-today.json` (ids `res.today.*`;
+never on fourth down, where the decision is the story). The tallies hold this play; a play wiped out by a flag says
+none.
+
+| Fact | Meaning |
+|---|---|
+| today_catches, today_rec_yds, today_rec_cross | the catcher today; `_cross` the mark this catch passed (50, 100, 150; 0 none). Tokens `{today_catch_ord}` "fifth" (`today_catches: {min: 1}`), `{today_rec_yds_words}` "sixty-two yards" (`today_rec_yds: {min: 1}`) |
+| today_rush, today_rush_yds, today_rush_cross | the carrier today (a scramble: the QB). Tokens `{today_carries}` "fourteen" (`today_rush: {min: 1}`), `{today_rush_words}` "fifty-two yards" (`today_rush_yds: {min: 1}`) |
+| qb_today_comp, qb_today_att, qb_today_yds, qb_today_cross | the passer today (a pass play); `_cross` 200, 300, 400. Tokens `{qb_today_line}` "fourteen of twenty for one hundred and eighty yards" (`qb_today_att: {min: 1}`), `{qb_today_yds_words}` (`qb_today_yds: {min: 1}`) |
+| qb_receivers, qb_receiver_new | different receivers he has completed a pass to today; this catch was a new one. Token `{qb_receivers_words}` (`qb_receivers: {min: 1}`) |
+| tackler_today_tackles, sacker_today_sacks | tackles (with assists) and sacks today. Tokens `{tackles_words}` "six tackles", `{sacks_today_words}` "two sacks" |
 
 **Kick events** - `Kickoff`, `Onside`, `Punt`, `FieldGoal`, `ExtraPoint`, `TwoPoint`, `Fake`, `Kneel`, `Penalty`
 (a pre-snap flag), `KickFollow`. Facts: quarter, clock, margin, wp, two_minute, late_close, blowout, early, playoff,
@@ -126,8 +220,9 @@ has_rec_leader. Tokens: `{home} {away} {home_city} {away_city} {pbp} {analyst} {
 
 ## People (management's background; #110 C3/C8)
 In a managed game (management fills `BoothInfo::background`; tuning games have none) each person on a snap carries
-his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`, `sacker`, `interceptor`):
-facts `<role>_known` (1 when there is any), `<role>_rookie`, `_years_pro`, `_draft_round` (0 undrafted),
+his public background, per role (`qb`, `carrier`, `catcher`, `target`, `tackler`, `sacker`, `interceptor`, `coverer`,
+`breaker`): facts `<role>_known` (1 when there is any), `<role>_pos_group` (1 CB, 2 S, 3 LB, 4 DL; token
+`{<role>_pos_words}`), `<role>_rookie`, `_years_pro`, `_draft_round` (0 undrafted),
 `_pro_bowls`, `_contract_year`, `_revenge` (he played for the other team in the last three seasons), `_career_td`,
 `_career_pass_td` (before this game; -1 unknown), `_rep_deep_thrower`, `_rep_scrambler`, `_rep_ball_hawk` (his
 reputation from visible play, #74 style stats); tokens `{<role>_college}`, `{<role>_hometown}`, `{<role>_draft_words}`
@@ -172,7 +267,9 @@ N straight, - lost N), `last_result` (1 won, -1 lost, 0.5 tied, 0 none), `last_m
 `champion` (won it all last season). The matchup from the story team's side: `match_division`, `match_rival`,
 `match_rivalry` (0-100), `match_meetings`, `match_wins`, `match_losses` (the last three seasons and this one),
 `match_last` (they have met), `match_last_won`, `match_last_lost`, `match_last_tied`, `match_last_margin`,
-`match_last_ago` (seasons ago), `match_last_playoff`, `match_streak` (+ the story team won the last N). Also
+`match_last_ago` (seasons ago), `match_last_playoff`, `match_streak` (+ the story team won the last N),
+`match_season_meetings` (met already this season), `match_ls_meetings`, `match_ls_wins`, `match_ls_losses` (last
+season's meetings from the story team's side). Also
 `story_home`, `quarter`, `clock`, `margin`, `wp`, `late_close`, `blowout`, `playoff`, `overtime`, `two_minute`,
 `early`, and the quarterback's background as `qb_*` (below).
 
@@ -183,7 +280,27 @@ Tokens: `{team} {other} {team_city} {other_city} {pbp} {analyst} {qb} {lead_scor
 `{games_back}` ("half a game"; `team_games_back` >= 0.5), `{meeting_score}`, `{meeting_when}` ("earlier this
 season", "in last season's playoffs"; `match_last: 1`), `{series_streak}` (`match_streak` >= 2),
 `{qb_season_line}` ("over eighteen hundred yards, twelve touchdowns and four interceptions"; `qb_season_games` >= 1),
-`{qb_last_line}` (last season's; `qb_last_games` >= 1).
+`{qb_last_line}` (last season's; `qb_last_games` >= 1), `{ls_series_words}` ("they beat the Statesmen twice last
+season", "they split two meetings last season", "the Statesmen won the only meeting last season"; `match_ls_meetings`
+>= 1).
+
+The record (story 1, Rob 2026-12-01) is never said alone: `story.season.won_last` / `won_streak` / `lost_last` /
+`lost_streak` / `tied_last` give the record with the streak and the last game (`.after_preview`: the records were
+given before kickoff, so the streak and the last game alone; either way the separate last-game story is skipped for
+that team), then `StoryFollow` gives the series: met already this season (won or lost, the score), else
+the first meeting this year with last season's series, else a series streak of 3+. Said once (`said_meeting`; the
+matchup lines before kickoff set it too).
+
+The open (`GameOpen`, then the analyst's `SegmentFollow`): facts `home_games`, `away_games`, `home_streak`,
+`away_streak`, `home_last_result`, `away_last_result`, `home_ls_games`, `away_ls_games`, and the analyst's reason, one
+of: `open_careless` (3+ games each; one quarterback has 6+ interceptions and 4+ more than the other; tokens
+`{careless_qb} {careless_int} {careful_qb} {careful_int}`), `open_streaks` (one team has won 3+ straight, the other lost
+2+; `{hot_team} {hot_n} {cold_team} {cold_n}`), `open_gap` (4+ games each, records 3+ games apart; `{fav} {fav_record}
+{dog} {dog_record}`), `open_shootout` / `open_defences` (both top six in scoring / scoring defense; `{home_scoring_nth}`
+...), `open_opener` (week one, last season's records `{home_ls_record} {away_ls_record}`). Tokens also `{home_record}
+{away_record} {home_last_opponent} {away_last_opponent} {home_last_score} {away_last_score}` (`home_games` >= 1 ...).
+No reason, no analyst line. The crew introduce themselves by full name; players introduced in a story, segment, note,
+angle or follow-up are named in full the first time.
 
 A player's season (every role, as `<role>_season_games`, `_season_att`, `_season_comp`, `_season_pass_yds`,
 `_season_pass_td`, `_season_int`, `_season_rush`, `_season_rush_yds`, `_season_rush_td`, `_season_rec`,
@@ -246,6 +363,9 @@ reports in the playoffs. Facts: `out_rank` (2 leader or Pro Bowler, 1 starter), 
 week, 2 some weeks, 3 season-ending), `out_weeks` (games missed in a row before today), `out_nth` (0 the first told,
 1 the second). Tokens: `{out_name} {out_last} {out_pos}` ("left tackle") `{out_role}` ("their leading receiver",
 "their starting cornerback") `{out_injury}` ("an ankle injury") `{out_timeline_words}`, all needing `story` 8.
+Who starts in his place (review 2026-12-02, "who replaces him?"): `has_out_sub` (a man in today's starting slots from
+his group who isn't a regular starter; the same position first, then the fewest starts), `out_sub_first` (his first
+start in the league); token `{out_sub}` (needs `has_out_sub`).
 Every story also has `team_missing_qb` / `other_missing_qb` and `team_missing` (how many), and the token
 `{missing_qb}` (the missing quarterback's name): the backup's introduction (`story` 3).
 
@@ -330,9 +450,114 @@ Not here: a coach against his old team or another coach's record (coaches don't 
 tenure is kept), franchise records (no history per team kept), weather (none in the sim), award races (the league
 gives no MVP or player-of-the-year awards, and the Pro Bowl's picks use a hidden placeholder score).
 
+## Tier 3: flags, game management, reads, callbacks (reviews 2026-12-01)
+
+Snap events, with the snap facts and tokens above:
+- `Flag` (play-by-play sees it), `Referee` (speaker `referee`), `Verdict` (the analyst on it), `FlagResult` (the down a
+  wiped-out play leaves; tokens `{next_down_distance}`, `{spot_next}`).
+- `Decision`: the analyst before a fourth-down try (`going_for_it`), with a reason (the distance, field position,
+  the score and clock, `off_rush_today` / `{off_rush_words}`).
+- `Read`: the analyst before the snap on what the defense **shows** (fog: its look, never its call): `box` /
+  `{box_words}`, `personnel`, `heavy` (12, 13, 21, 22), `shown_shell` (0 nobody deep, 1 single-high, 2 two-high, -1
+  disguised: don't say it), `mugged`, the down and distance. Only pre-snap facts in a `Read` rule's conditions: it
+  can't know the play.
+
+Kick events (`Punt`, `FieldGoal`, `Kneel`, `Penalty`, ...) add: `down`, `distance`, `yardline`, `to_goal`,
+`fg_range_now`, `timeouts_off`, `timeouts_def`, `ends_game` (this snap ends the game), `kneel_first` (not after a
+kneel), tokens `{qb}`, `{clock}`, `{spot}`, `{down_distance}`, `{timeouts_off_words}`, `{timeouts_def_words}`.
+- `PenaltyRef`, `PenaltyVerdict`: the referee and the analyst on a flag before the snap.
+- `KickDecision`: the analyst as a punt or a field goal team comes on, on fourth down (a punt in going-for-it country,
+  a field goal down late): the second guess.
+
+Flag facts (snap and kick events): `offsetting`; `foul_repeat` (this foul by this team today, this one included;
+`{foul_nth}` "third"); `flag_count_team` (its accepted flags today; `{flag_nth}`); `flagged_home`; `next_first` (the
+flag gave a first down); snap only: `wiped_td`, `wiped_pick` (the flag took a touchdown or an interception away),
+`wiped_gain` (an offensive flag took 15+ yards away), `wiped_stop` (a defensive flag undid a stop). Referee tokens:
+`{ref_head}` ("Holding, offense" / "Defensive holding"), `{ref_call}` ("Ten-yard penalty. Repeat second down." / "Spot
+of the foul. Automatic first down." / "The penalty is declined. Third down." / "Replay second down."), `{ref_foul}`,
+`{ref_foul_lower}`, `{ref_side}`, `{ref_side_cap}`. The man flagged, when the sim knows him: `has_fouler` / `{fouler}`,
+`has_fouler_pos` / `{fouler_pos}` ("left tackle"), `has_fouler_number` / `{fouler_number}` ("number seventy-four": the
+jersey management deals him from the league's ranges, `mgmt/.../jersey.h`; the referee's `{ref_head}` uses it, else
+the position), `fouler_nth` / `{fouler_nth}` (his flags today, this one included:
+"third").
+
+`Tally` (play-by-play, slot `tally`; snap facts and tokens): on a snap the analyst let go by (no analyst, angle or
+interview line, and the result didn't already give a running total), a man's running line or the score or the
+drive so far, in the dead time (`today_*`, `qb_today_*`, `tackler_today_tackles`, `drive_count`, `drive_gained`,
+`tied_now`). Keep each rule's `max_per_game` low: these are the lines that repeat.
+
+`AnalystMore` (the analyst, slot `analyst`; snap facts and tokens): his second beat, straight on from an `Analyst` line
+when there's room - what the play means next (the down it leaves: `next_down`, `next_distance`,
+`{next_down_distance}`), the man's day, the drive, third downs today (`off_third_*`), the game late. Always his
+opinion or plan; topic `more`, a low `max_per_game`.
+
+`Timeout` / `TimeoutFollow`: a timeout taken since the last snap (a team's count dropped within the half), said before
+the next snap. Facts `caller_off` (the team about to snap called it), `caller_margin`, `caller_left`, `kick_next` (a
+field goal is next: icing), `quarter`, `clock`, `two_minute`, `late_close`, `down`, `distance`, `to_goal`; tokens
+`{caller}`, `{other}`, `{caller_left_words}` ("They have one left" / "That's their last one"), `{caller_nth}`
+("second", of the half), `{clock}`, `{down_distance}`.
+
+`TimeoutsLeft` (the analyst, review 2026-12-02: "the timeouts Freedom never used"): after the halftime line, the team
+with the ball when the half ran out, if it scored less than a touchdown in the last two minutes and kept two or more;
+after the final whistle, the loser by eight or fewer with any left. Facts `tl_end` (0 the half, 1 the game),
+`tl_left`, `tl_had_ball` (it had the ball in the last two minutes), `tl_points` (its points in them), `tl_margin`,
+`tl_fg_range` (the half ran out with its ball inside the 38 and no points: review 2026-12-03, `tl.half.range`);
+tokens `{tl_team}`, `{tl_other}`, `{tl_left_words}` ("two timeouts").
+
+`Personnel` (play-by-play, slot `personnel`, review 2026-12-02: personnel never named): after the set-up, when the
+offense's personnel changed from its last snap. Snap facts `personnel_new`, `personnel`, `heavy`; token
+`{personnel_words}` ("three receivers", "two tight ends", "two backs and two tight ends"; needs `personnel_new`).
+
+Callbacks (snap facts, for `Analyst` rules, once a game each): `cb_careless` (the quarterback the open's take called
+careless throws an interception), `cb_turnover` (a turnover after the open said a turnover could decide it),
+`cb_upset` (the open's underdog or cold team takes the lead in the second half), `cb_key` (the key to the game
+happening: 1 a 10+ run by the team that should run, 2 a stuffed run by the defense that should stop it, 3 a sack, 4 a
+takeaway), `cb_giveaways` (a team a note called out for its giveaways gives it away again).
+
+## In-game injuries (P21; #93, 2026-12-02)
+
+The game's injuries come with each record (`After::injuries`, from `injuries_of(game)`; a feeder that leaves them out
+gets no injury talk). `Injury` (play-by-play, slot `injury`): the man down on his snap, after the play's lines (then
+`InjuryFollow`, the analyst). `InjuryUpdate`: before a later snap, the news (back in, ruled out, hurt again; then
+`InjuryUpdateFollow`, what it means). Facts: `inj_group` (1 QB, 2 RB, 3 WR, 4 TE, 5 OL, 6 DL, 7 LB, 8 DB, 9 other),
+`inj_qb`, `inj_severity` (0 minor, 1 moderate, 2 serious, 3 concussion), `inj_head`, `inj_contact`, `inj_on_ball` (he
+had the ball, was thrown to, or made the stop; 0: hurt away from it, in a block or the traffic), `inj_status` (0
+being looked at, 1 back in, 2 out, 3 out after aggravating it), `inj_home`, `inj_off` (his team has the ball),
+`inj_margin`, `inj_backup_qb` (the starting quarterback: `{backup_qb}` is the man coming in), `inj_team_qb_other` (not
+the quarterback: `{inj_team_qb}` is his team's), his background `hurt_*` (`hurt_pro_bowls` ...). Tokens
+`{inj_player} {inj_team} {inj_other} {inj_pos}` ("their tight end") `{inj_area}` ("knee"), `{inj_area_that}` ("those ribs"), `{inj_area_injury}` ("an ankle injury"). Once he's ruled out (`inj_status` 2 or 3, not the quarterback): `has_inj_sub`,
+token `{inj_sub}`, the man going in for him (the sim's next man for his spot: his group's bench man, then the next
+group's or the special-teams core; review 2026-12-02); `inj_sub_seen` (he has made a play today already: not "cold
+off the bench"; review 2026-12-03). `blowout` (21 or more either way) is an injury fact too.
+
+## The week's interviews (P20; 2026-12-02)
+
+`Interview` (slot `interview`): what a player told the crew this week, on his first touch today (the catch, the
+carry, the sack, the pick), from his background (`iv_*`: `iv_back_games` / `{iv_back_words}`, `iv_inj_status` /
+`{iv_inj_injury}`, `iv_revenge`, `iv_new_team`, `iv_first_start`, `iv_contract_year`, `iv_rookie`, `iv_pro_bowls`;
+tokens `{iv_player} {iv_team} {iv_other}`). At most three a game; each man once a season (season memory topic
+`interview`). `CoachInterview`: the head coach's plan as his team first takes the ball, from the team's season facts
+and public ranks (`coach_known`, `coach_new`, `streak`, `rank_*` with `{rank_*_nth}`, `team_count`; tokens `{coach}`
+`{coach_last}` `{team}` `{other}` `{team_qb}`). Coach lines use no pronouns. The quotes are written as the crew's
+paraphrase of what was said; they never claim a rating or a hidden trait.
+
+## The look before the snap in a live game
+
+The 3D game passes the formation's look (`PreSnapLook`: box, personnel, the shell shown, a mug look; `look_of(setup,
+report)`) to `presnap()`, so `Read` rules speak there too. When you call the offense yourself the look isn't passed
+(your call can change the personnel after it).
+
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 
 ## Editing in a spreadsheet
 `py tools/commentary/lines_csv.py export` writes `data/commentary/lines.csv` (one row a line); edit it in Excel and
 `py tools/commentary/lines_csv.py import` writes the JSON back.
+
+## Said once in a stretch (review 2026-12-03)
+
+Memory facts shared by rules that say the same thing in different places: `said_third_rec` (the third-down record:
+`pre.third.record*`, `more.third.struggle/good`, `note.third.low/high`; 8 snaps), `said_drive` (the drive's length:
+`pre.drive*`, `tally.drive`), `said_contract` (a contract: `iv.contract`, `ang.contract_year`; the game), `said_meeting`
+(the last meeting's score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
+(`angle_big_day: 0`), and on a first down the `.first` twin says the first down with them.

@@ -258,7 +258,8 @@ void PassPlay::pressure_after_step()
             // took sacks from 5.5% to 8.9%, Tex's 6.9%): 0.75, 0.88 when the centre zones.
             if (setup_.stunt_kind == StuntKind::Twist) base = (half_slide() || full_slide()) ? Scalar(0.88) : Scalar(0.75);
             const int gi = pair_ol_[kt], ti = pair_ol_[ke];
-            const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].anticipation) + unit(setup_.line[std::size_t(ti)].anticipation));
+            // (#92: seeing the stunt is the blockers' play recognition - anticipation until it's sent)
+            const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].recog_r()) + unit(setup_.line[std::size_t(ti)].recog_r()));
             const Scalar p = clamp(base + Scalar(0.30) * (ant - Scalar(0.70)) - Scalar(0.25) * (unit(setup_.rush[ke].speed) - Scalar(0.70)) -
                                        (stunt_pick_ ? Scalar(0.15) : Scalar(0)),
                                    Scalar(0.10), Scalar(0.95));
@@ -385,7 +386,7 @@ bool PassPlay::presnap_hot()
     // Still free (blitzer_free): a blitzer picked up a moment after he crossed the line isn't the
     // hot any more.
     if (hot_blitzer_ >= 0 && !blitzer_free(hot_blitzer_)) return false;
-    const Scalar d = unit(setup_.qb.decisions);
+    const Scalar d = unit(setup_.qb.presnap_r()); // (#89 one owner, Rob 2026-12-02: pre-snap: he knew the hot)
     const int i = hot_rcv_;
     if (window_of(i) < Scalar(0.9) - Scalar(0.4) * d || w_.body(receivers_[std::size_t(i)]).pos.x < yards(1)) return false;
     if (rng01() >= w_.chance(Scalar(0.3) + Scalar(0.4) * d)) return false;

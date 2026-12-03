@@ -314,7 +314,7 @@ void PassPlay::gap_contests()
         pl.contested = true;
         const LinemanRatings& pr = setup_.line[std::size_t(pl.ol)];
         const LinemanRatings& dr = setup_.rush[std::size_t(pl.pair)];
-        const Scalar e = Scalar(0.5) * (unit(dr.technique) - unit(pr.technique)) + Scalar(0.5) * (unit(dr.strength) - unit(pr.strength));
+        const Scalar e = Scalar(0.5) * (unit(dr.shed_r()) - unit(pr.technique)) + Scalar(0.5) * (unit(dr.strength) - unit(pr.strength)); // (#92: his shed)
         const Scalar roll = w_.rng().next_unit();
         const int early = tick + 6 + static_cast<int>(w_.rng().next_below(12));
         const int late = tick + 36 + static_cast<int>(w_.rng().next_below(24));

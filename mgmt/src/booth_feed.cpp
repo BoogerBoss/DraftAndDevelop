@@ -1,4 +1,5 @@
 #include "footballmgmt/booth_feed.h"
+#include "footballmgmt/jersey.h"
 
 #include <algorithm>
 #include <cmath>
@@ -150,6 +151,7 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
     mf["rival"] = home.rivalId == ids[1] || away.rivalId == ids[0];
     mf["rivalry"] = std::round(rivalry(w, ids[0], ids[1]));
     int meetings = 0, hw = 0, aw = 0, streak = 0;
+    int sm = 0, shw = 0, saw = 0, lm = 0, lhw = 0, law = 0; // this season's meetings, last season's (Rob 2026-12-01: more why)
     const Meeting* lastMeet = nullptr;
     for (const Meeting& g : all) {
         const bool fwd = g.home == ids[0] && g.away == ids[1], rev = g.home == ids[1] && g.away == ids[0];
@@ -159,6 +161,8 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
         const int r = h > a ? 1 : h < a ? -1 : 0;
         hw += r > 0;
         aw += r < 0;
+        if (g.season == season) ++sm, shw += r > 0, saw += r < 0;
+        if (g.season == season - 1) ++lm, lhw += r > 0, law += r < 0;
         streak = r == 0 ? 0 : (r > 0 ? (streak > 0 ? streak + 1 : 1) : (streak < 0 ? streak - 1 : -1));
         lastMeet = &g;
     }
@@ -166,6 +170,12 @@ void stories(World& w, const SimMatch& m, fcall::BoothInfo& info)
     mf["home_wins"] = hw;
     mf["away_wins"] = aw;
     mf["streak"] = streak;
+    mf["season_meetings"] = sm;
+    mf["season_home_wins"] = shw;
+    mf["season_away_wins"] = saw;
+    mf["ls_meetings"] = lm;
+    mf["ls_home_wins"] = lhw;
+    mf["ls_away_wins"] = law;
     if (lastMeet) {
         const bool fwd = lastMeet->home == ids[0];
         const int h = fwd ? lastMeet->hs : lastMeet->as, a = fwd ? lastMeet->as : lastMeet->hs;
@@ -256,6 +266,42 @@ void missing(const World& w, const SimMatch& m, const SimEngine* engine, fcall::
                 for (std::size_t k = 0; k < 5; ++k)
                     if (v[k] > lead[k].second) lead[k] = {pid, v[k]};
             }
+        // Games started: this season for this team, last season, and in his career (the files are public).
+        auto starts = [&](const std::string& pid, int& now, int& last, int& career) {
+            now = last = career = 0;
+            const auto it = w.files.find(pid);
+            if (it == w.files.end()) return;
+            for (const SeasonLine& sl : it->second.seasons) {
+                if (sl.season == season && sl.teamId == id) now += sl.gamesStarted;
+                if (sl.season == season - 1) last += sl.gamesStarted;
+                career += sl.gamesStarted;
+            }
+        };
+        auto regular = [&](const std::string& pid) {
+            int now, last, career;
+            starts(pid, now, last, career);
+            return teamGames > 0 ? now >= std::max(1, (teamGames + 1) / 2) : last >= 8;
+        };
+        // Who starts in a missing man's place (review 2026-12-02: "who replaces him?"): a man in today's starting
+        // slots from his group who isn't a regular starter, the same position first, then the fewest starts.
+        auto stand_in = [&](const Player& out) -> const Player* {
+            const Player* best = nullptr;
+            int bestKey = 0;
+            for (int person = 0; person < fsim::kPeople; ++person) {
+                if (person > fsim::kPersonBacker + 1 && person != fsim::kPersonTE) continue; // (the starters' slots)
+                const std::string& pid = m.lineups[s][std::size_t(person)];
+                const Player* c = pid.empty() ? nullptr : w.player(pid);
+                if (!c || c->id == out.id || group_code(*c) != group_code(out) || regular(c->id)) continue;
+                int now, last, career;
+                starts(c->id, now, last, career);
+                const int key = (c->position == out.position ? 0 : c->group == out.group ? 1000 : 2000) + now;
+                if (!best || key < bestKey) {
+                    best = c;
+                    bestKey = key;
+                }
+            }
+            return best;
+        };
         struct Out {
             int rank, group;
             fcall::BoothInfo::Story story;
@@ -310,6 +356,13 @@ void missing(const World& w, const SimMatch& m, const SimEngine* engine, fcall::
             t["out_role"] = leader ? std::string(leadWords[leaderStat]) : f.proBowls > 0 ? "their Pro Bowl " + pos : "their starting " + pos;
             t["out_injury"] = injury_words(l.bodyPart);
             t["out_timeline_words"] = x["out_timeline"] == 3 ? "for the season" : x["out_timeline"] == 1 ? "week to week" : "for a few weeks";
+            if (const Player* sub = stand_in(*p)) {
+                int now, last, career;
+                starts(sub->id, now, last, career);
+                x["has_out_sub"] = 1;
+                x["out_sub_first"] = career == 0; // his first start in the league
+                t["out_sub"] = sub->name();
+            }
             outs.push_back(std::move(o));
         }
         std::stable_sort(outs.begin(), outs.end(), [](const Out& a, const Out& b) {
@@ -520,6 +573,10 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
     }
     info.playoff = m.request.playoff;
     info.seed = m.setup.seed;
+    if (!w.L.name.empty()) {
+        info.league = w.L.name; // (data/league/league.json)
+        info.analyst_bio = "who played eleven seasons at linebacker in the " + w.L.name;
+    }
     stories(w, m, info);
     missing(w, m, engine, info);
     league_stories(w, m, engine, info);
@@ -581,11 +638,29 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         }
     const std::string homeCity = w.L.team(ids[0]).city;
     const bool neutral = m.request.neutral;
-    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
+    // Jersey numbers (the referee's "number seventy-four"), dealt from the league's ranges (jersey.h).
+    auto numbers = std::make_shared<std::array<std::map<std::string, int>, 2>>();
+    for (int s = 0; s < 2; ++s) (*numbers)[std::size_t(s)] = jersey_numbers(w, ids[std::size_t(s)]);
+    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
         const Player* p = who(*wp, mc, side, person);
         if (!p) return;
         World& W = *wp;
         const PlayerFile& file = W.file(p->id);
+        // His position group, for the analyst's breakdown ("the safety bit on the fake").
+        static const std::pair<const char*, const char*> kGroups[] = {{"CB", "cornerback"}, {"S", "safety"}, {"LB", "linebacker"}, {"DL", "defensive lineman"}};
+        for (int g = 0; g < 4; ++g)
+            if (p->group == kGroups[g].first) {
+                f["pos_group"] = g + 1;
+                t["pos_words"] = kGroups[g].second;
+            }
+        {
+            const auto& nums = (*numbers)[std::size_t(side)];
+            const auto it = nums.find(p->id);
+            if (it != nums.end()) {
+                f["has_jersey"] = 1;
+                f["jersey"] = it->second;
+            }
+        }
         f["rookie"] = p->yearsPro == 0;
         f["years_pro"] = p->yearsPro;
         f["draft_round"] = file.draftRound;

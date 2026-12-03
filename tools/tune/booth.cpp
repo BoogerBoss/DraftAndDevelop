@@ -3,6 +3,7 @@
 // the rule that won and the facts it matched), then the checks over all N: talk share, room for the crowd, variety,
 // and the win-probability stand-in's calibration. Names are made up for reading (two lists, by team and slot).
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -29,6 +30,11 @@ const char* slot_name(const std::string& s)
     if (s == "story") return "story  ";
     if (s == "note") return "note   ";
     if (s == "clock") return "clock  ";
+    if (s == "referee") return "referee";
+    if (s == "timeout") return "timeout";
+    if (s == "injury") return "injury ";
+    if (s == "tally") return "tally  ";
+    if (s == "interview") return "intervw";
     return "segment";
 }
 
@@ -47,12 +53,79 @@ std::string snap_summary(const PlayRecord& p, const BoothInfo& info)
                   p.touchdown ? ", TOUCHDOWN" : "", p.foul ? ", flag" : "");
     return buf;
 }
+
+// A line's template: the literal pieces between its {tokens}. A said line matches it when it starts with the first
+// piece (any case: lines are capitalised), ends with the last and holds the rest in order.
+std::vector<std::string> pieces(const std::string& t)
+{
+    std::vector<std::string> out(1);
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        if (t[i] == '{') {
+            const std::size_t e = t.find('}', i);
+            if (e != std::string::npos) {
+                out.emplace_back();
+                i = e;
+                continue;
+            }
+        }
+        out.back() += t[i];
+    }
+    return out;
+}
+
+bool same_start(const std::string& text, const std::string& p)
+{
+    if (p.empty()) return true;
+    if (text.size() < p.size()) return false;
+    return std::tolower(static_cast<unsigned char>(text[0])) == std::tolower(static_cast<unsigned char>(p[0])) && text.compare(1, p.size() - 1, p, 1) == 0;
+}
+
+bool matches(const std::vector<std::string>& ps, const std::string& text)
+{
+    if (!same_start(text, ps.front())) return false;
+    const std::string& last = ps.back();
+    if (ps.size() > 1 && (text.size() < last.size() || text.compare(text.size() - last.size(), last.size(), last) != 0)) return false;
+    std::size_t at = ps.front().size();
+    for (std::size_t i = 1; i + 1 < ps.size(); ++i) {
+        if (ps[i].empty()) continue;
+        const std::size_t f = text.find(ps[i], at);
+        if (f == std::string::npos) return false;
+        at = f + ps[i].size();
+    }
+    return ps.size() > 1 || text == ps.front();
+}
+
+// Which of a rule's lines was said ("rule#variant"); the text itself when none matches (a line the booth reworded).
+std::string wording(const RuleSet& rules, const Line& l)
+{
+    static std::map<std::string, std::vector<std::vector<std::string>>> cache;
+    auto it = cache.find(l.rule);
+    if (it == cache.end()) {
+        std::vector<std::vector<std::string>> v;
+        for (const Rule& r : rules.rules())
+            if (r.id == l.rule)
+                for (const std::string& t : r.response.lines) v.push_back(pieces(t));
+        it = cache.emplace(l.rule, std::move(v)).first;
+    }
+    // the most specific template that fits (a short one like "{carrier} {run_gap} for {gain}." fits longer lines too)
+    int best = -1;
+    std::size_t best_len = 0;
+    for (std::size_t i = 0; i < it->second.size(); ++i) {
+        std::size_t len = 0;
+        for (const std::string& p : it->second[i]) len += p.size();
+        if (matches(it->second[i], l.text) && (best < 0 || len > best_len)) best = int(i), best_len = len;
+    }
+    return best >= 0 ? l.rule + "#" + std::to_string(best) : l.text;
+}
 } // namespace
 
 int run_booth(int games, int argc, char** argv)
 {
-    bool why = false;
-    for (int i = 1; i < argc; ++i) why = why || !std::strcmp(argv[i], "--booth-why");
+    bool why = false, per_rule = false;
+    for (int i = 1; i < argc; ++i) {
+        why = why || !std::strcmp(argv[i], "--booth-why");
+        per_rule = per_rule || !std::strcmp(argv[i], "--booth-rules"); // every rule's count, most heard first
+    }
     const RuleSet rules = load_rules();
     for (const std::string& e : rules.errors()) std::printf("line files: %s\n", e.c_str());
     if (!rules.errors().empty()) return 1;
@@ -63,6 +136,9 @@ int run_booth(int games, int argc, char** argv)
     double spoken = 0, room = 0;
     std::map<std::string, int> text_count;  // non-routine lines (analyst, angles, follow-ups): how often each was heard
     std::map<std::string, int> rule_count;
+    // Repetition (Rob 2026-12-03, "a variable feel and sound"): the same wording said again in one game.
+    int said = 0, again = 0, worst_total = 0;
+    std::map<std::string, int> worst_by; // a wording's most uses in one game, over all games
     std::array<double, 10> wp_n{}, wp_won{};
     for (int g = 0; g < games; ++g) {
         GameSetup s;
@@ -88,7 +164,7 @@ int run_booth(int games, int argc, char** argv)
                     else
                         std::printf("\n");
                 }
-                std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, l.speaker == Speaker::PlayByPlay ? info.pbp_name.c_str() : info.analyst_name.c_str(),
+                std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, speaker_name(info, l.speaker).c_str(),
                             slot_name(l.slot), l.text.c_str());
                 if (why) std::printf("                         [%s, score %d: %s]\n", l.rule.c_str(), l.score, l.why.c_str());
             }
@@ -106,6 +182,17 @@ int run_booth(int games, int argc, char** argv)
             if (l.slot == "analyst" || l.slot == "angle" || l.slot == "follow" || l.slot == "segment" || l.slot == "note") ++text_count[l.text];
             ++rule_count[l.rule];
         }
+        std::map<std::string, int> uses;
+        for (const Line& l : lines)
+            if (l.speaker != Speaker::Referee) ++uses[wording(rules, l)];
+        int worst = 0;
+        for (const auto& [w, n] : uses) {
+            said += n;
+            again += n - 1;
+            worst = std::max(worst, n);
+            worst_by[w] = std::max(worst_by[w], n);
+        }
+        worst_total += worst;
         for (std::size_t i = 0; i < plays.size(); ++i) {
             const PlayKind k = plays[i].kind;
             if (k != PlayKind::Pass && k != PlayKind::Run && k != PlayKind::Scramble && k != PlayKind::Sack) continue;
@@ -123,10 +210,21 @@ int run_booth(int games, int argc, char** argv)
         }
     }
     std::printf("Over %d games, %d scrimmage snaps, %d lines (%.1f a snap):\n", games, snaps, total_lines, double(total_lines) / std::max(1, snaps));
-    std::printf("  analyst on %.0f%% of snaps (target 25-40%%), a storyline on %.0f%%, %d follow-ups\n", 100.0 * analyst / std::max(1, snaps),
+    std::printf("  analyst on %.0f%% of snaps (target 25-45%%), a storyline on %.0f%%, %d follow-ups\n", 100.0 * analyst / std::max(1, snaps),
                 100.0 * angles / std::max(1, snaps), follow);
     std::printf("  talk %.1f s a snap; quiet %.0f%% of the time between snaps (target 40-60%% of a 38 s gap, at least 10 s)\n", spoken / std::max(1, snaps),
                 100.0 * room / std::max(1.0, 38.0 * snaps));
+    std::printf("  repetition: %.0f%% of lines repeat a wording already said that game (the referee aside); the most-used wording\n"
+                "    averages %.1f uses a game (target: under 10%% and no wording more than 4 times a game)\n",
+                100.0 * again / std::max(1, said), double(worst_total) / std::max(1, games));
+    {
+        std::vector<std::pair<int, std::string>> w;
+        for (const auto& [k, n] : worst_by) w.push_back({n, k});
+        std::sort(w.rbegin(), w.rend());
+        std::printf("    most in one game:");
+        for (std::size_t i = 0; i < std::min<std::size_t>(8, w.size()); ++i) std::printf(" %s x%d%s", w[i].second.c_str(), w[i].first, i + 1 < std::min<std::size_t>(8, w.size()) ? "," : "");
+        std::printf("\n");
+    }
     std::vector<std::pair<int, std::string>> most;
     for (const auto& [t, n] : text_count) most.push_back({n, t});
     std::sort(most.rbegin(), most.rend());
@@ -139,5 +237,12 @@ int run_booth(int games, int argc, char** argv)
     std::size_t used = 0;
     for (const Rule& r : rules.rules()) used += rule_count.count(r.id) > 0;
     std::printf("  rules used at least once: %zu of %zu\n", used, rules.rules().size());
+    if (per_rule) {
+        std::vector<std::pair<int, std::string>> by;
+        for (const auto& [id, n] : rule_count) by.push_back({n, id});
+        std::sort(by.rbegin(), by.rend());
+        std::printf("\nRules heard over %d games (count, rule):\n", games);
+        for (const auto& [n, id] : by) std::printf("  %5d  %s\n", n, id.c_str());
+    }
     return 0;
 }

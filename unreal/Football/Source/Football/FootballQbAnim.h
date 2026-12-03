@@ -5,7 +5,12 @@
 #include "FootballField.h"
 #include "FootballPlayerVisual.h"
 #include "FootballQbClips.h"
+#include "FootballQbMocap.h"
 #include "footballsim/passplay.h"
+
+// The throw clip's release and length: the mocap one's, or the hand-keyed QB_Throw's with -FootballKeyedThrow.
+inline float QbRelease() { return FootballMocapThrow() ? QbMocapThrowRelease : QbThrowRelease; }
+inline float QbLength() { return FootballMocapThrow() ? QbMocapThrowLength : QbThrowLength; }
 
 // The ball leaving a hand (a throw, a pitch): the sim lets it go from the body's centre (at release height), the drawn
 // ball is in the drawn hand. It starts from the hand and eases onto the sim's flight over Time.
@@ -102,10 +107,10 @@ public:
 		{
 			if (Play.throwing())
 			{
-				// Paced to the release: the sim's windup (ThrowTicks) covers the clip's QbThrowRelease.
-				const float Rate = QbThrowRelease / (float(ThrowTicks) * float(fsim::kTickDt));
+				// Paced to the release: the sim's windup (ThrowTicks) covers the clip's QbRelease().
+				const float Rate = QbRelease() / (float(ThrowTicks) * float(fsim::kTickDt));
 				const float Left = float(Play.release_ticks()) * float(fsim::kTickDt) * Rate;
-				ThrowT = FMath::Clamp(ThrowT + SimDt * Rate, QbThrowRelease - Left - 0.03f, QbThrowRelease - Left);
+				ThrowT = FMath::Clamp(ThrowT + SimDt * Rate, QbRelease() - Left - 0.03f, QbRelease() - Left);
 				// Squared up to where he's looking (his eyes went to the target with the windup): set, from downfield
 				// (the clip is keyed throwing straight ahead); on the move, from the way he's running.
 				const FVector To = FootballField::ToUE(Play.eye_spot()) - V->GetActorLocation();
@@ -113,12 +118,12 @@ public:
 				const float Limit = bThrowUpper ? MaxTurn : MaxAim;
 				WantYaw = From + FMath::Clamp(FRotator::NormalizeAxis(float(To.Rotation().Yaw) - From), -Limit, Limit);
 			}
-			else ThrowT = FMath::Max(ThrowT, QbThrowRelease) + SimDt;
+			else ThrowT = FMath::Max(ThrowT, QbRelease()) + SimDt;
 			// After the release he comes back round: on the move to his run, set to downfield.
-			const float Goal = ThrowT < QbThrowRelease + 0.2f ? WantYaw : (bThrowUpper ? float(V->GetActorRotation().Yaw) : DownfieldYaw());
+			const float Goal = ThrowT < QbRelease() + 0.2f ? WantYaw : (bThrowUpper ? float(V->GetActorRotation().Yaw) : DownfieldYaw());
 			AimYaw += FRotator::NormalizeAxis(Goal - AimYaw) * FMath::Min(1.f, SimDt * 10.f);
 			const float Turn = FRotator::NormalizeAxis(AimYaw - float(V->GetActorRotation().Yaw));
-			if (ThrowT >= QbThrowLength || (!Play.throwing() && Play.phase() == fsim::PlayPhase::Dropback))
+			if (ThrowT >= QbLength() || (!Play.throwing() && Play.phase() == fsim::PlayPhase::Dropback))
 			{
 				State = EState::Free; // done (or the windup was cut short: a sack, a fumble)
 				bThrown = !bThrowUpper;

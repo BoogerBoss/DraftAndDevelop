@@ -14,6 +14,7 @@ namespace {
 // 2026-11-21): the carrier's share is back to full (0.4 flattened every carrier, returners too).
 constexpr Scalar kCarrierSoft = Scalar(1.0);
 constexpr Scalar kTacklerWeight = Scalar(1.3);
+constexpr Scalar kFloorSpread = Scalar(0.1); // #89 13-15: the miss floor's move with the carrier's juke and the tackling
 constexpr Scalar kStiffArm = Scalar(1.5); // #89 T2-25: the stiff arm's help x(1 + 1.5 x (stiff arm - 0.75))
 constexpr Scalar kK(double v) { return static_cast<Scalar>(v); }
 
@@ -439,7 +440,11 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     // Evening the ends (Rob 2026-11-22, tendencies Q3): the patient defender (aggression 0) arrives under control
     // and misses kAggMiss less, the all-out one (100) overruns it and misses kAggMiss more.
     p_miss += 2 * kAggMiss * (unit(t.r.aggression) - Scalar(0.5));
-    p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
+    // The floor moves with the two men (#89 13-15, rulebook 18): a tackler arriving under control near the line sits
+    // at it, so a flat 2% hid the carrier's juke there. 2% at even ratings, +-kFloorSpread x the gap, 0.5% to 6%.
+    const Scalar floor = clamp(Scalar(0.02) + kFloorSpread * (kCarrierSoft * (E - Scalar(0.75)) - kTacklerWeight * (T - Scalar(0.75))),
+                               Scalar(0.005), Scalar(0.06));
+    p_miss = clamp(p_miss, floor, Scalar(0.92));
 
     if (rng01() < p_miss) {
         if (stats_.misses < 8) stats_.missed_by[std::size_t(stats_.misses)] = t.id;

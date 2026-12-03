@@ -6,6 +6,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -45,8 +46,8 @@ Totals run_many(int play, Coverage cov, int n, std::uint64_t seed0, int bracket 
 
 TEST_CASE("cover 0 sends six (seven with the green dog), the protection can't block them all")
 {
-    const Totals c0 = run_many(2, Coverage::Cover0, 150, 31000);
-    const Totals c1 = run_many(2, Coverage::Cover1, 150, 31000);
+    const Totals c0 = run_many(play_id("smash"), Coverage::Cover0, 150, 31000);
+    const Totals c1 = run_many(play_id("smash"), Coverage::Cover1, 150, 31000);
     MESSAGE("rushers " << double(c0.rushers) / c0.plays << ", unblocked " << c0.unblocked << "/" << c0.plays << ", sacks " << c0.sacks
                        << " vs cover 1 " << c1.sacks << ", time to throw " << c0.ttt / c0.throws << " vs " << c1.ttt / c1.throws);
     CHECK(double(c0.rushers) / c0.plays >= 6.0);
@@ -60,7 +61,7 @@ TEST_CASE("a fire zone rushes five and the center picks up the blitzing Mike")
     int picked_by_center = 0, n = 60, five = 0;
     for (int i = 0; i < n; ++i) {
         PassSetup s;
-        s.play = 3;
+        s.play = play_id("dagger");
         s.coverage = Coverage::FireZone;
         s.full_line = true;
         s.seed = 32000 + std::uint64_t(i);
@@ -88,9 +89,9 @@ TEST_CASE("7-on-7 has no line to blitz through: blitzers spy instead")
 
 TEST_CASE("mesh gets man defenders picked; verticals don't")
 {
-    const Totals mesh = run_many(5, Coverage::Cover1, 500, 33000); // (120 until step 5's side roll moved the sample: 0.15-0.2 there)
-    const Totals verts = run_many(0, Coverage::Cover1, 120, 33000);
-    const Totals zone = run_many(5, Coverage::Cover3, 120, 33000);
+    const Totals mesh = run_many(play_id("mesh"), Coverage::Cover1, 500, 33000); // (120 until step 5's side roll moved the sample: 0.15-0.2 there)
+    const Totals verts = run_many(play_id("four_verticals"), Coverage::Cover1, 120, 33000);
+    const Totals zone = run_many(play_id("mesh"), Coverage::Cover3, 120, 33000);
     MESSAGE("picks per play: mesh vs man " << double(mesh.picks) / mesh.plays << ", verticals vs man " << double(verts.picks) / verts.plays);
     CHECK(double(mesh.picks) / mesh.plays >= 0.2); // 0.25-0.3 across builds
     CHECK(double(verts.picks) / verts.plays < 0.05);
@@ -103,7 +104,7 @@ TEST_CASE("a bracket takes the doubled receiver away")
         double sum = 0;
         for (int k = 0; k < 30; ++k) {
             PassSetup s;
-            s.play = 0; // four verticals: A runs a go
+            s.play = play_id("four_verticals"); // four verticals: A runs a go
             s.coverage = cov;
             s.bracket = bracket;
             s.seed = 34000 + std::uint64_t(k);
@@ -127,7 +128,7 @@ TEST_CASE("the QB's eyes move the middle safety: where he starts them is a pre-s
         double sum = 0;
         for (int k = 0; k < 20; ++k) {
             PassSetup s;
-            s.play = 0;
+            s.play = play_id("four_verticals");
             s.coverage = Coverage::Cover3;
             s.seed = 35000 + std::uint64_t(k);
             s.eyes = eyes_at;
@@ -184,7 +185,7 @@ TEST_CASE("a free blitzer: the QB gets it out hot instead of taking the sack")
     // line (were the step's and the checkdowns', 3 yd). Against Cover 0, most of the blitzers' would-be
     // sacks become hot throws.
     int drops = 0, hot = 0, blitz_sacks = 0;
-    for (int play = 0; play < 13; ++play)
+    for (int play = 0; play < int(playbook().size()); ++play)
         for (int i = 0; i < 60; ++i) {
             PassSetup s;
             s.play = play;

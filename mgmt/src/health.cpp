@@ -184,6 +184,26 @@ void reach_tier(World& w, const std::string& team, Player& p, PlayerFile& f, con
 
 } // namespace
 
+std::string injury_tier(const World& w, int games);
+
+// #33 5b: a setback - #33's extra games (aggravateGames), the severity up with them, a worse tier reached (#93: also an
+// injury aggravated in the game it happened).
+static void aggravate_setback(World& w, const std::string& team, Player& p, PlayerFile& f, Rng& r, const std::string& why)
+{
+    const Json& PH = H(w).at("playingHurt");
+    const int extra = r.range(PH.at("aggravateGames")[0].get<int>(), PH.at("aggravateGames")[1].get<int>());
+    const std::string before = f.injuryTier;
+    f.injuryGames += extra;
+    f.injuryHi += extra;
+    const int total = f.injurySeverity / std::max(1, H(w).value("severityPerGame", 9)) + extra; // games at the injury + the setback
+    f.injurySeverity = std::clamp(total * H(w).value("severityPerGame", 9), 1, 99);
+    const std::string now = injury_tier(w, total);
+    if (tier_rank(now) > tier_rank(before)) { f.injuryTier = now; reach_tier(w, team, p, f, before, now, r); }
+    f.playingThrough = false;
+    f.hurtLimited = false;
+    w.log_tx(team, "injury_aggravated", p.id, why + ": " + std::to_string(extra) + " more game(s) (" + f.injuryTier + ")");
+}
+
 std::string injury_tier(const World& w, int games)
 {
     for (const auto& t : H(w).at("tiers"))
@@ -201,7 +221,18 @@ double injury_pick_weight(const World& w, const Player& p, const PlayerFile& f)
     return x + (f.playingThrough ? 1.0 : 0.0);
 }
 
-void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& typeIn)
+// #93: does `games` fall in the class the sim played it as (minor: up to 1 game, moderate: 2-3, serious: 4 and up; a
+// concussion or no class: any)?
+static bool in_class(int games, const std::string& cls)
+{
+    if (cls == "minor") return games <= 1;
+    if (cls == "moderate") return games >= 2 && games <= 3;
+    if (cls == "serious") return games >= 4;
+    return true;
+}
+
+void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& typeIn,
+                    const std::string& tierClass)
 {
     Player* p = w.player(playerId);
     if (!p) return;
@@ -224,7 +255,9 @@ void inflict_injury(World& w, const std::string& team, const std::string& player
     }
     const Json& T = TY.at(type);
     std::vector<double> gw;
-    for (const auto& o : T.at("games")) gw.push_back(o[1].get<double>());
+    double inside = 0;
+    for (const auto& o : T.at("games")) inside += in_class(o[0].get<int>(), tierClass) ? o[1].get<double>() : 0.0;
+    for (const auto& o : T.at("games")) gw.push_back(inside > 0 && !in_class(o[0].get<int>(), tierClass) ? 0.0 : o[1].get<double>()); // #93
     const int drawn = T.at("games")[static_cast<std::size_t>(r.weighted(gw))][0].get<int>();
     const int seasonGames = 18;
     double games = drawn;
@@ -605,17 +638,7 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
             const double chance = PH.at("aggravate").value(f.injuryTier, 0.2) * (f.hurtLimited ? PH.value("limitedAggravate", 0.7) : 1.0);
             if (r.chance(chance)) {
                 w.nagAggravated += f.injuryNagging; // queue 20 soak: a nagging injury that turned into a setback
-                const int extra = r.range(PH.at("aggravateGames")[0].get<int>(), PH.at("aggravateGames")[1].get<int>());
-                const std::string before = f.injuryTier;
-                f.injuryGames += extra;
-                f.injuryHi += extra;
-                const int total = f.injurySeverity / std::max(1, H(w).value("severityPerGame", 9)) + extra; // games at the injury + the setback
-                f.injurySeverity = std::clamp(total * H(w).value("severityPerGame", 9), 1, 99);
-                const std::string now = injury_tier(w, total);
-                if (tier_rank(now) > tier_rank(before)) { f.injuryTier = now; reach_tier(w, team, *p, f, before, now, r); }
-                f.playingThrough = false;
-                f.hurtLimited = false;
-                w.log_tx(team, "injury_aggravated", p->id, "played hurt: " + std::to_string(extra) + " more game(s) (" + f.injuryTier + ")");
+                aggravate_setback(w, team, *p, f, r, "played hurt");
             } else if (f.injuryNagging && H(w).contains("nagging") && r.chance(H(w).at("nagging").value("extendChance", 0.5))) {
                 // queue 20: nagging only makes it linger (separate from aggravation): one more game, no cap
                 const int add = H(w).at("nagging").value("extendGames", 1);
@@ -627,6 +650,59 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
             }
         }
     }
+}
+
+// #93: the sim's body areas to #33's parts.
+static bool part_in_area(const std::string& part, const std::string& area)
+{
+    if (part == area) return true;
+    if (area == "arm") return part == "elbow";
+    if (area == "torso") return part == "chest" || part == "abdomen";
+    if (area == "back") return part == "spine";
+    if (area == "foot") return part == "toe";
+    return false;
+}
+
+void inflict_game_injury(World& w, const std::string& team, const GameInjuryReport& g, Rng& r)
+{
+    Player* p = w.player(g.playerId);
+    if (!p) return;
+    const Json& TY = H(w).at("injuryTypes");
+    std::string type;
+    if (g.cls == "concussion" && TY.contains("concussion")) type = "concussion";
+    else {
+        const Json& lean = H(w).at("leanings").contains(p->group) ? H(w).at("leanings").at(p->group) : Json::object();
+        std::vector<std::string> ids;
+        std::vector<double> wts;
+        for (auto it = TY.begin(); it != TY.end(); ++it) {
+            const std::string part = it.value().value("part", std::string());
+            if (it.key() == "concussion" || part == "illness") continue;
+            if (!part_in_area(part, g.part)) continue;
+            // the class must be possible for the type
+            bool can = false;
+            for (const auto& o : it.value().at("games")) can = can || in_class(o[0].get<int>(), g.cls);
+            if (!can) continue;
+            ids.push_back(it.key());
+            wts.push_back(it.value().value("share", 1.0) * lean.value(it.key(), 1.0));
+        }
+        if (!ids.empty()) type = ids[static_cast<std::size_t>(r.weighted(wts))];
+    }
+    inflict_injury(w, team, g.playerId, "injury", r, type, g.cls); // a game injury, contact or not (the log kind the tallies count)
+    if (g.aggravated) {
+        PlayerFile& f = w.file(g.playerId);
+        if (f.injuryGames > 0) aggravate_setback(w, team, *p, f, r, "aggravated in the game");
+    }
+}
+
+double in_game_injury_risk(const World& w, const Player& p, const PlayerFile& f, const std::string& team)
+{
+    double x = injury_weight(w, f) * prevention_mult(w, team);
+    if (w.today <= f.reinjuryUntil && !f.reinjuryType.empty() && H(w).at("injuryTypes").contains(f.reinjuryType)) {
+        const double m = H(w).at("injuryTypes").at(f.reinjuryType).value("reinjury", 1.0) * (f.reinjuryRushed ? H(w).at("reinjury").value("rushed", 1.5) : 1.0);
+        x *= 1.0 + 0.5 * (m - 1.0);
+    }
+    (void)p;
+    return std::clamp(x, 0.2, 5.0);
 }
 
 double injury_weight(const World& w, const PlayerFile& f)

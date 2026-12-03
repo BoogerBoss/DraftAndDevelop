@@ -150,11 +150,14 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		ConstructorHelpers::FObjectFinder<UAnimSequence> F(*FString::Printf(TEXT("/Game/Animation/QB/%s.%s"), *Name, *Name));
 		QbClips[i] = F.Succeeded() ? F.Object : nullptr;
 	}
+	ConstructorHelpers::FObjectFinder<UAnimSequence> Mocap(TEXT("/Game/Animation/QB/QB_ThrowMocap.QB_ThrowMocap"));
+	QbMocapThrow = Mocap.Succeeded() ? Mocap.Object : nullptr;
 }
 
 void AFootballPlayerVisual::BeginPlay()
 {
 	Super::BeginPlay();
+	if (FootballMocapThrow() && QbMocapThrow) QbClips[QbClipThrow] = QbMocapThrow;
 	if (OldLook())
 	{
 		Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -186,6 +189,21 @@ FVector AFootballPlayerVisual::GetHandLocation() const
 	const FTransform Chest = Mesh->GetBoneTransform(Mesh->GetBoneIndex(ChestBone));
 	const FVector Tuck = Chest.GetLocation() + GetActorForwardVector() * 14.f + GetActorRightVector() * 12.f - FVector(0, 0, 8.f);
 	return FMath::Lerp(Hand, Tuck, FMath::SmoothStep(0.f, 1.f, BallTuck));
+}
+
+FVector AFootballPlayerVisual::GetBallLocation() const
+{
+	const FVector Ahead = GetHandLocation() + GetActorForwardVector() * 8.f;
+	if (!(Act.Kind == EAction::Qb && QbMocapThrow && Act.Clip == QbMocapThrow) || BallTuck > 0.f) return Ahead;
+	// The mocap throw turns the hand as a real one does: the ball goes in the palm. The palm's centre is 60% of the way
+	// from the wrist to the middle knuckle; its normal (fingers x index-to-pinky, for the right hand out of the palm)
+	// carries the ball's centre PalmBall cm off it.
+	static const FName Middle(TEXT("middle_01_r")), Index(TEXT("index_01_r")), Pinky(TEXT("pinky_01_r"));
+	static constexpr float PalmBall = 7.f;
+	const FVector W = Mesh->GetBoneLocation(HandR), M = Mesh->GetBoneLocation(Middle);
+	const FVector Across = Mesh->GetBoneLocation(Index) - Mesh->GetBoneLocation(Pinky);
+	const FVector Normal = FVector::CrossProduct(M - W, Across).GetSafeNormal();
+	return FMath::Lerp(W, M, 0.6f) + Normal * PalmBall;
 }
 
 void AFootballPlayerVisual::SetTeam(bool bOffense)

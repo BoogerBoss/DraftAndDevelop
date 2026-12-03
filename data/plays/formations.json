@@ -1,0 +1,28 @@
+{
+  // Formations for the play library (#138; format in data/plays/README.md). Shared by plays: a play names one.
+  // Spots are yards: x is depth (negative = behind the line of scrimmage), y is across (+ = the offense's left).
+  //
+  // The sim reads these spots (PassPlay: where each receiver lines up). Today every play lines up in "spread" and the
+  // call's personnel decides who stands where (rulebook 22): a tight end takes a slot's place in-line, a fullback the
+  // other slot's, and so on. The personnel spots are given with the tight end on the LEFT and mirrored when he is right.
+  "formations": [
+    {
+      "id": "spread",
+      "name": "Spread, by personnel",
+      // The five eligibles, from the left: #1 left, #2 left, #2 right, #1 right, the back.
+      "spots": {
+        "left_outside":  [-0.5, 19],
+        "left_slot":     [-1, 9],
+        "right_slot":    [-1, -9],
+        "right_outside": [-0.5, -19],
+        // (the back's y is set by the call: on a pass beside the QB away from the tight end, on a run away from the hole)
+        "back":          [-5, -1.5]
+      },
+      // Personnel (tight end on the left; mirrored when he lines up right).
+      "inline_te":  [-0.5, 4.4],   // 11 and up: in-line, 1.4 yd outside his tackle, in place of his side's slot
+      "second_te":  [-0.5, -4.4],  // 12, 13: the other side's slot comes in-line
+      "fullback":   [-2.5, -2.0],  // 21, 22: offset behind the guard, in place of the other side's slot
+      "wing":       [-1.0, 5.8]    // 13, 22: a yard off, outside the tight end, in place of his side's #1
+    }
+  ]
+}

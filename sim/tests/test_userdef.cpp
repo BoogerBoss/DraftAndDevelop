@@ -1,5 +1,6 @@
 // User defence (rulebook 38): a human drives one defender - autopilot until he touches the stick,
-// B switches to the man nearest the ball (after a takeover delay), X dives, Y / A play the ball.
+// B switches to the man nearest the ball (after a takeover delay), X dives, with the ball in the air Y picks, X swats
+// and A hits the receiver (#112).
 #include <doctest/doctest.h>
 
 #include <set>
@@ -201,55 +202,88 @@ TEST_CASE("a dive in reach is a tackle attempt; out of reach he's on the ground"
     }
 }
 
-TEST_CASE("the ball buttons: A never picks it, Y picks more than the AI, both swat")
+namespace {
+
+struct BallTally {
+    int plays = 0, ints = 0, pbus = 0, hits = 0, downed = 0, whiffs = 0, lunges = 0;
+};
+
+// On every pass: the moment it's in the air, the human takes the defender nearest the landing spot and runs him at it,
+// tapping `button` every 0.2 s (a press stays good for 0.5 s; 0: never). `hp`: every defender's hit power (-1 as is).
+BallTally ball_buttons(std::uint16_t button, int hp = -1, int seeds = 40)
 {
-    // On every pass: the moment it's in the air, the human takes the defender nearest the landing
-    // spot and runs him at it; mode 0 never presses, 1 taps Y, 2 taps A.
-    int ints[3] = {}, pbus[3] = {}, plays[3] = {};
-    for (int mode = 0; mode < 3; ++mode) {
-        for (std::uint64_t seed = 1; seed <= 40; ++seed) {
-            for (const PassSetup& s : snaps(seed * 101, 40)) {
-                if (s.run >= 0) continue;
-                PassPlay p(s);
-                bool on = false;
-                int pressed_at = -1;
-                while (!p.over()) {
-                    if (!on && p.phase() == PlayPhase::BallInAir) {
-                        p.control_defender(p.nearest_to_ball(kNoBody), 0);
-                        on = true;
-                        ++plays[mode];
-                    }
-                    if (!on) {
-                        p.step();
-                        continue;
-                    }
-                    const Vec3 tg = p.ball_target();
-                    const Body& me = p.world().body(p.user_defender());
-                    const Vec2 to = Vec2{tg.x, tg.y} - me.pos;
-                    std::uint16_t b = kButtonSprint;
-                    // Tap the button every 0.2 s while it's in the air (a press stays good for 0.5 s).
-                    ++pressed_at;
-                    if (mode > 0 && pressed_at % 12 == 1) b |= mode == 1 ? kButtonFourth : kButtonPrimary;
-                    const Input in = Input::from_stick(length(to) > Scalar(0.3) ? normalized_or(to, {}) : Vec2{}, b);
-                    p.step(nullptr, &in);
+    BallTally t;
+    for (std::uint64_t seed = 1; seed <= std::uint64_t(seeds); ++seed) {
+        for (PassSetup s : snaps(seed * 101, 40)) {
+            if (s.run >= 0) continue;
+            if (hp >= 0)
+                for (SkillRatings& d : s.defenders) d.hit_power = hp;
+            PassPlay p(s);
+            bool on = false, was_down = false;
+            int pressed_at = -1;
+            while (!p.over()) {
+                if (!on && p.phase() == PlayPhase::BallInAir) {
+                    p.control_defender(p.nearest_to_ball(kNoBody), 0);
+                    on = true;
+                    ++t.plays;
                 }
-                if (!on) continue;
-                const PassReport& r = p.report();
-                const int me = [&] {
-                    for (int i = 0; i < 7; ++i)
-                        if (p.defender(i) == p.user_defender()) return i;
-                    return -1;
-                }();
-                if (me < 0) continue;
-                ints[mode] += r.outcome == PassOutcome::Interception && r.intercepted_by == me;
-                pbus[mode] += r.broken_up && r.pbu_by == me;
+                if (!on) {
+                    p.step();
+                    continue;
+                }
+                const bool air = p.phase() == PlayPhase::BallInAir;
+                const Vec3 tg = p.ball_target();
+                const Body& me = p.world().body(p.user_defender());
+                const Vec2 to = Vec2{tg.x, tg.y} - me.pos;
+                std::uint16_t b = kButtonSprint;
+                ++pressed_at;
+                if (air && button && pressed_at % 12 == 1) b |= button; // (only while it's in the air: X is a dive after)
+                const Input in = Input::from_stick(length(to) > Scalar(0.3) ? normalized_or(to, {}) : Vec2{}, b);
+                p.step(nullptr, &in);
+                if (air && p.world().body(p.user_defender()).is_down()) was_down = true;
             }
+            if (!on) continue;
+            const PassReport& r = p.report();
+            int me = -1;
+            for (int i = 0; i < 7; ++i)
+                if (p.defender(i) == p.user_defender()) me = i;
+            if (me < 0) continue;
+            t.ints += r.outcome == PassOutcome::Interception && r.intercepted_by == me;
+            t.pbus += r.broken_up && r.pbu_by == me && r.hit_loose_by < 0;
+            t.hits += r.hit_loose_by == me;
+            t.downed += was_down;
+            t.whiffs += r.user_hit_missed == 1;
+            t.lunges += r.user_hit_missed == 2;
         }
     }
-    MESSAGE("plays " << plays[0] << " / " << plays[1] << " / " << plays[2] << "; picks none " << ints[0] << " Y " << ints[1] << " A " << ints[2]
-                     << "; breakups none " << pbus[0] << " Y " << pbus[1] << " A " << pbus[2]);
-    CHECK(plays[0] > 150);
-    CHECK(ints[2] == 0);
-    CHECK(ints[1] > ints[0]);
-    CHECK(pbus[2] > pbus[1]);
+    return t;
+}
+
+} // namespace
+
+TEST_CASE("the ball buttons: X swats (never picks), Y picks more than the AI, A hits the receiver" * doctest::test_suite("slow"))
+{
+    const BallTally none = ball_buttons(0), y = ball_buttons(kButtonFourth), x = ball_buttons(kButtonTertiary), a = ball_buttons(kButtonPrimary);
+    MESSAGE("plays " << none.plays << "; picks none " << none.ints << " Y " << y.ints << " X " << x.ints << " A " << a.ints << "; breakups none "
+                     << none.pbus << " Y " << y.pbus << " X " << x.pbus << " A " << a.pbus << "; knocked loose by A " << a.hits << " (whiffs "
+                     << a.whiffs << ", lunges " << a.lunges << ")");
+    CHECK(none.plays > 150);
+    CHECK(y.ints > none.ints);
+    CHECK(x.ints == 0);
+    CHECK(x.pbus > y.pbus);
+    CHECK(x.downed <= none.downed + 3); // with the ball in the air X is the swat, not a dive (down only if knocked down, as without it)
+    // A plays the man: never the ball (no pick, no swat), it comes loose by the hit.
+    CHECK(a.ints == 0);
+    CHECK(a.pbus == 0);
+    CHECK(a.hits > 0);
+    CHECK(a.whiffs > 0); // in reach and it held: he's still on his feet
+}
+
+TEST_CASE("#112 your hit reads hit power; a lunge from out of reach puts you on the ground" * doctest::test_suite("slow"))
+{
+    const BallTally soft = ball_buttons(kButtonPrimary, 40), heavy = ball_buttons(kButtonPrimary, 99);
+    MESSAGE("knocked loose: hit power 40 " << soft.hits << ", 99 " << heavy.hits << " (of " << soft.plays << " plays); lunges " << soft.lunges
+                                           << " / " << heavy.lunges);
+    CHECK(heavy.hits > soft.hits);
+    CHECK(soft.lunges + heavy.lunges > 0);
 }

@@ -60,6 +60,30 @@ TEST_CASE("sim bridge: the depth chart's starters fill the sim's slots, each onc
     CHECK(t.qb.weight == doctest::Approx(qb->body.weightLb * 0.4536).epsilon(0.01));
 }
 
+TEST_CASE("sim bridge: every player carries the full rating card (#92, Rob 2026-12-02)")
+{
+    Lab L;
+    const std::string team = L.w.L.teams[0].id;
+    SimLineup lineup;
+    const fsim::Team t = build_sim_team(L.w, team, lineup);
+    auto full = [](const fsim::RatingCard& c) {
+        int n = 0;
+        for (int i = 0; i < fsim::kRatingCount; ++i) n += c.has(static_cast<fsim::Rating>(i));
+        return n;
+    };
+    // A QB, a receiver, a lineman, a rusher and a defender: all 79 on-field ratings, whatever his position.
+    CHECK(full(t.qb.card) == fsim::kRatingCount);
+    CHECK(full(t.receivers[0].card) == fsim::kRatingCount);
+    CHECK(full(t.line[0].card) == fsim::kRatingCount);
+    CHECK(full(t.rush[0].card) == fsim::kRatingCount);
+    CHECK(full(t.defenders[0].card) == fsim::kRatingCount);
+    // The card is his card: an edge's zone coverage and a guard's catching are his own ratings.
+    const Player* edge = L.w.player(lineup[fsim::kPersonRush]);
+    CHECK(t.rush[0].card.get(fsim::Rating::ZoneCoverage, -1) == edge->rating_i(L.w.pd.rating("zone_coverage")));
+    const Player* lg = L.w.player(lineup[fsim::kPersonLine + 1]);
+    CHECK(t.line[1].card.get(fsim::Rating::Catching, -1) == lg->rating_i(L.w.pd.rating("catching")));
+}
+
 TEST_CASE("sim bridge: a game is deterministic from its seed, fast and full differ")
 {
     Lab L;
@@ -165,6 +189,29 @@ TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every b
     CHECK(!L.w.gameEngine);
 }
 
+// Jersey numbers (#110: the referee's "number seventy-four"): dealt from the league's ranges, one a man per team.
+#include "footballmgmt/jersey.h"
+
+TEST_CASE("jersey numbers: every man one, none shared on a team, inside his position's ranges, the same each call")
+{
+    Lab L;
+    for (int ti = 0; ti < 4; ++ti) {
+        const std::string team = L.w.L.teams[std::size_t(ti)].id;
+        const std::map<std::string, int> nums = jersey_numbers(L.w, team);
+        CHECK(nums == jersey_numbers(L.w, team));
+        CHECK(nums.size() >= L.w.on_team(team, Status::Roster).size());
+        std::set<int> seen;
+        for (const auto& [id, n] : nums) {
+            CHECK_MESSAGE(seen.insert(n).second, team << " shares number " << n);
+            const Player* p = L.w.player(id);
+            REQUIRE(p != nullptr);
+            if (p->group == "QB") CHECK(n <= 19);
+            if (p->group == "OL") CHECK((n >= 50 && n <= 79));
+            if (p->group == "CB" || p->group == "S") CHECK(n <= 49);
+        }
+    }
+}
+
 // #110 C8: the commentary booth's feed - real names, public background, season memory.
 #include "footballcall/broadcast.h"
 #include "footballmgmt/booth_feed.h"
@@ -186,9 +233,11 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
     CHECK(f["rookie"] == (qb->yearsPro == 0 ? 1 : 0));
     CHECK(f["years_pro"] == qb->yearsPro);
     CHECK(f["career_td"] == -1); // no engine: unknown
+    CHECK(f["has_jersey"] == 1);
+    CHECK(f["jersey"] == jersey_numbers(L.w, home).at(qb->id));
     if (!qb->college.empty()) CHECK(t["college"] == qb->college);
     // Nothing hidden: no rating, potential or personality crosses (only these keys).
-    const std::set<std::string> allowed = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
+    const std::set<std::string> allowed = {"has_jersey", "jersey", "rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
                                            "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk",
                                            // public too (#110 groups 2-5): roster firsts, the injury report, league leaders, ties
                                            "debut", "first_start", "new_team", "inj_status", "new_deal", "draft_pick", "draft_ago",
@@ -283,7 +332,10 @@ TEST_CASE("booth feed: each team's season, the matchup and a quarterback's seaso
     for (const fcall::Line& l : b.booth->lines()) {
         intro = intro || (l.rule.rfind("story.qb", 0) == 0 && l.text.find(qb->last) != std::string::npos &&
                           l.text.find("over a thousand yards, seven touchdowns and two interceptions") != std::string::npos);
-        rematch = rematch || l.rule == "story.match.rematch_lost";
+        // the earlier meeting, told before kickoff or with the record (Rob 2026-12-01: the series behind the record)
+        rematch = rematch || ((l.rule == "story.match.rematch_lost" || l.rule == "story.season.series.met_lost" ||
+                               l.rule == "story.match.heated.last") &&
+                              l.text.find("twenty-seven to twenty") != std::string::npos);
     }
     CHECK(intro);
     CHECK(rematch);
@@ -322,6 +374,17 @@ TEST_CASE("booth feed: the injury report's missing starters, playing hurt and ro
         w.file(p->id).proBowls = 0;
     }
     w.file(starter->id).line(season, home).gamesStarted = 2;
+    // His stand-in (review 2026-12-02, "who replaces him?"): a man in today's starting slots from his group who isn't a
+    // regular starter. Every such man but the first has started both games; the first never has.
+    std::string standIn;
+    for (int person = 0; person < fsim::kPeople; ++person) {
+        if (person > fsim::kPersonBacker + 1 && person != fsim::kPersonTE) continue;
+        const Player* c = w.player(m.lineups[0][std::size_t(person)]);
+        if (!c || c->group != starter->group) continue;
+        w.file(c->id).seasons.clear();
+        if (standIn.empty()) standIn = c->id;
+        else w.file(c->id).line(season, home).gamesStarted = 2;
+    }
     // Playing hurt: the home quarterback, questionable with a hamstring.
     const Player* qb = w.player(m.lineups[0][fsim::kPersonQB]);
     REQUIRE(qb != nullptr);
@@ -381,6 +444,12 @@ TEST_CASE("booth feed: the injury report's missing starters, playing hurt and ro
     CHECK(out.tokens.at("out_role").rfind("their starting ", 0) == 0);
     CHECK(out.facts.at("out_rank") == 1);
     CHECK(out.facts.at("out_timeline") == 1);
+    REQUIRE(!standIn.empty()); // (his group has starting slots)
+    {
+        REQUIRE(out.facts.count("has_out_sub"));
+        CHECK(out.tokens.at("out_sub") == w.player(standIn)->name());
+        CHECK(out.facts.at("out_sub_first") == 1); // no starts anywhere
+    }
     CHECK(info.missing[1].empty());
     auto bg = [&](int side, int person) {
         fcall::Facts f;
@@ -412,7 +481,9 @@ TEST_CASE("booth feed: the injury report's missing starters, playing hurt and ro
     const fcall::RuleSet rules = fcall::load_rules();
     const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, snap);
     bool told = false;
-    for (const fcall::Line& l : b.booth->lines()) told = told || (l.snap == -1 && l.text.find(starter->name()) != std::string::npos);
+    // by his full name or his surname (off the field it's about half and half, Rob 2026-12-03)
+    const std::string full = starter->name(), surname = full.substr(full.rfind(' ') + 1);
+    for (const fcall::Line& l : b.booth->lines()) told = told || (l.snap == -1 && l.text.find(surname) != std::string::npos);
     CHECK(told);
     w.season.results.clear();
 }

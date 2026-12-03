@@ -401,6 +401,24 @@ shows gaps. Claude drafts, Rob cuts and edits. Lines are written to be read alou
   ("both teams know what's at stake") replaced by concrete ones (third downs today, field-goal range, the score and
   the time); live calls describe how the runner or catcher went down before the yards (wrapped up, a crowd, a big
   hit, dragged down, driven back, falling forward).
+- **Broadcast research (Rob 2026-12-01; `docs/research/broadcast-transcripts.md`):** five real broadcasts read: the
+  analyst has 42-55% of the words, two to four sentences a turn. Built from it: the analyst's breakdowns
+  (`42-breakdowns.json`: the coverage and the man who won or lost, by name and position; where a sack came from and
+  what the offense must change; disguises, pump fakes, a loaded box, the run's blocking; cover three explained the
+  first time) and today's numbers on the result line (`32-today.json`: catches, yards, carries, receivers hit, a
+  passer's line, tackles, sacks). League sample game: the analyst's share of words 17% -> 21%, 13 -> 17 words a
+  line. The research's other eight changes (callbacks, clock talk, pre-snap reads, the week's interviews, the
+  referee's voice, in-game injuries, a sideline voice) are not built.
+- **Broadcast wording and "more why" (Rob 2026-12-01):** surnames in the game action, full names when a player or the
+  crew is introduced; yardage with its unit ("for about five yards", "picks up...") or by size ("a short gain", "deep
+  down the left sideline for a huge gain"); touchdowns say who threw it and where; no "blanket coverage" line under a
+  breakdown that says the man got beaten. A depth-chart slot whose listed men are all hurt now goes to the best
+  healthy man at the position (management's `fill_sim_team`), so no nameless "the defender" plays. Every line says
+  why: the analyst's first word needs a reason (a careless quarterback, opposite streaks, a mismatch, two top
+  offenses or defenses, last season in week one) or isn't said; the record comes with its streak, the last game and
+  the series (this season's meeting, last season's); the generic analyst lines name the man and the situation. The
+  crew say who they are at the open; the analyst's takes are opinions or game plans; "their own twenty-four"; a flag
+  before the snap is called as one, with where it looks to be (the sim doesn't record which player yet).
 - **Not yet:** group 6 (in-game injuries #93, momentum #90, weather), award races (no MVP or player-of-the-year
   awards exist; Pro Bowl picks use a hidden placeholder score), a coach against his old team or another coach
   (coaches don't move between teams; no tenure kept), franchise records, the voice (stage 7).

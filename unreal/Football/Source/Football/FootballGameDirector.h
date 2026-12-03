@@ -41,7 +41,7 @@ class UTextRenderComponent;
 // nearest defender that way; D-pad up/down (arrows) set the switch delay (off / 0.15 / 0.3 / 0.5 s);
 // A (Space) ready. Live: he plays his job until you touch the stick, then he's yours; RT (Shift)
 // sprint, B (K) switch to the man nearest the ball, X (L) dive, ball in the air: Y (U) go for the
-// pick, A (J) swat it.
+// pick, X (L) swat it, A (J) hit the receiver as it gets there (#112).
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
 // Game day (the franchise's handoff, FootballFrontDirector): Manage() before BeginPlay gives the director your game as
@@ -147,7 +147,10 @@ private:
 	int32 HumanTeam = 0;             // the side you play when not playing both
 	FString Names[2] = {TEXT("HOME"), TEXT("AWAY")};
 	TUniquePtr<fsim::PassPlay> Play;
-	fsim::PassSetup Call;
+	// The snap's setup, on the heap (the full rating card, #92, made it big enough to push the director past the 64 KB
+	// Unreal allows a class's size in its reflection data); Call names it as before.
+	TUniquePtr<fsim::PassSetup> CallStore = MakeUnique<fsim::PassSetup>();
+	fsim::PassSetup& Call = *CallStore;
 	int32 Choice = 0;                // the human's pick (0-5 passes, 6-10 runs)
 	fsim::EyesStart Eyes = fsim::EyesStart::Middle;
 	EStage Stage = EStage::PreSnap;
@@ -164,11 +167,18 @@ private:
 	bool bHeldDefence = false;
 	int32 UserDefender = -1;         // the body you play on defence (picked pre-snap; the sim switches it in play)
 	bool bDefenceBot = false;
+	bool bOffenseBot = false; // -FootballOffenseBot (captures): snaps, hands off the stick, throws to the first read at BotThrowAt
+	float BotThrowAt = 2.4f;  // s after the snap (-FootballBotThrowAt=<s>)
 	bool bBotSwitched = false;
 	double Accumulator = 0.0;
 	float PlayTime = 0.f;
 	int32 NumBodies = 22;
 	int32 LogSeen = 0;
+	// #93: the injury pop-up - the game log's injury lines (on the play, the tent's call, aggravated), each shown for a few
+	// seconds; how far through the log it has looked.
+	mutable int32 PopupSeen = 0;
+	mutable FString PopupText;
+	mutable double PopupUntil = 0;
 	TArray<FString> Ticker;          // the last few play-by-play lines
 	// The commentary booth (#110): its lines replace the plain play-by-play in the ticker (-FootballPlainTicker keeps it).
 	bool bPlainTicker = false;

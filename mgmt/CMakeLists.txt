@@ -19,6 +19,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(footballmgmt
     src/data.cpp
     src/rules.cpp
+    src/jersey.cpp
     src/league.cpp
     src/schedule.cpp
     src/standings.cpp
@@ -236,7 +237,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play footballcall)
     endif()
     if(MSVC)
