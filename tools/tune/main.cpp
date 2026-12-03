@@ -136,6 +136,8 @@ std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
 int g_coachsoak = 0;
+int run_hiddensoak(int games);       // hiddensoak.cpp (#91)
+int g_hiddensoak = 0;
 int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
 int run_pocketlab(int reps); // pocketlab.cpp
@@ -1167,6 +1169,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--coachsoak") && i + 1 < argc) g_coachsoak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--hidden") && i + 1 < argc) g_hiddensoak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
@@ -1211,6 +1214,7 @@ int main(int argc, char** argv)
     if (g_stability > 0) return run_stability(g_stability);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
+    if (g_hiddensoak > 0) return run_hiddensoak(g_hiddensoak);
     if (g_pacheck > 0) return run_pacheck(g_pacheck);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");

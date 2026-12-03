@@ -233,10 +233,26 @@ struct Rules {
     std::array<Scalar, 3> lapse_rate{Scalar(0.012), Scalar(0.004), Scalar(0.001)};
     int lapse_read_drop = 40;
     int lapse_hands_drop = 20;
-    // Big moments (the 4th quarter's last 5 minutes within 8 points, overtime, a playoff game): his
-    // technical and mental ratings move by (clutch - 10.5) / 9.5 x this many points - up for the
-    // clutch, down for the rest (Rob 2026-11-19, design #31: two-sided).
+    // #91 (hidden traits review; rulebook 23): what raises lapses in a game. Low energy: x(1 + lapse_tired x
+    // (energy.effect_from - energy) / (effect_from - lapse_gassed_at)), the part clamped 0..1 (x1.5 at 50 and below);
+    // the road crowd on the offence's pre-snap: the visiting offence x(1 + lapse_road x crowd) (a neutral site none).
+    // The long snapper (Team::snapper_concentration) lapses on a kick on the same table: his long snap down
+    // lapse_snap_drop (a slow or high snap). Kickers never lapse.
+    Scalar lapse_tired = Scalar(0.5);
+    Scalar lapse_gassed_at = 50;
+    Scalar lapse_road = Scalar(0.25);
+    int lapse_snap_drop = 20;
+    // #91: the position coach's "looked off today" - on a player's off day, he notices with this chance by his
+    // coaching (CoachingContext::position_coach, 0, 50, 100: straight lines between); never on a player who was fine.
+    std::array<Scalar, 3> off_day_notice{Scalar(0.15), Scalar(0.50), Scalar(0.85)};
+    // Big moments (the 4th quarter's last 5 minutes within 8 points, overtime, a playoff game; #91 adds a 4th down
+    // in the second half within clutch_fourth_margin): his technical and mental ratings move by (clutch - 10.5) /
+    // 9.5 x this many points - up for the clutch, down for the rest (Rob 2026-11-19, design #31: two-sided). The
+    // kicker's moment (#91): a go-ahead or tying kick in the 4th quarter's last clutch_kick_clock seconds or
+    // overtime (or any kick of a playoff game), his accuracy by the same shift.
     Scalar clutch_shift = Scalar(5);
+    int clutch_fourth_margin = 8;
+    Scalar clutch_kick_clock = 120;
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
     // The offense's protection calls (Rob 2026-11-20): the whole menu (slide, BOB, Seven, Max, scan
     // and chip) or only Jet and the half slide.
@@ -260,7 +276,7 @@ struct Rules {
     // Coaching on game day (Rob 2026-11-20; docs/handoffs/sim-integration-notes.md 3.7; section 28).
     // All placeholders until tuned. A play-caller above 50 makes a good call (the opponent's weakness,
     // the situation's best calls) with chance good_call x (rating - 50) / 50 per call. The game plan
-    // (0..100, 50 average; edge = (plan - 50) / 50): busts (lapses) x (1 - plan_lapse x edge) for that
+    // (0..100, 50 average; edge = (plan - 50) / 50): lapses (late reactions; #91) x (1 - plan_lapse x edge) for that
     // side, the QB's chance to spot a disguise + plan_presnap x edge, the defence's disguise quality
     // 0.5 + 0.5 x edge. Nobody on the situational duty: the plan holder covers it at situational_cover
     // of his rating. Influence: the side's penalties x (1 - influence_fouls x edge), edge from
@@ -318,6 +334,9 @@ struct OffCoordinator {
 // the decisions. The duty ratings here are already effective ones (management averages a shared duty
 // and stretches an overloaded coach); the play-callers' play calling and the head coach's game
 // management come from hc / oc / dc and are stretched here by their coach's effectiveness.
+// #91: the position groups a position coach watches (CoachingContext::position_coach, OffDay::group).
+enum CoachGroup : int { kCoachQB = 0, kCoachRB, kCoachWR, kCoachTE, kCoachOL, kCoachDL, kCoachLB, kCoachDB, kCoachST };
+
 struct CoachingContext {
     bool hc_calls_offence = false, hc_calls_defence = false; // the head coach takes a side's play calling
     // Workload (capacity / load, at most 1): a rating x (0.6 + 0.4 x effectiveness).
@@ -334,6 +353,9 @@ struct CoachingContext {
     // The special teams coordinator (backlog #48), 0-100, 50 = league average: his units' discipline
     // (penalties on returns), the return scheme (how well the blocks hold) and the coverage's lanes.
     int st_coach = 50;
+    // #91: each position coach's coaching, 0-100 (50 = league average), by CoachGroup: how often he notices a
+    // player's off day ("looked off today", OffDay::noticed). Management fills it; 50 when not sent.
+    std::array<int, 9> position_coach{50, 50, 50, 50, 50, 50, 50, 50, 50};
 };
 
 // The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
@@ -489,6 +511,7 @@ struct Team {
     KickerRatings kicker;
     KickerRatings punter;
     int long_snap = -1; // the long snapper's long snap (#89 T3-30; -1 = not supplied, plays as 75)
+    int snapper_concentration = 10; // #91: the long snapper's concentration, 1..20 (his lapse: a slow or high snap)
     SkillRatings returner = returner_ratings();
     QbRatings backup_qb = backup_of(QbRatings{}, 10); // #93: the backup quarterback (kPersonQB2)
     GamePlanDials plan; // the game plan's dials (above)
@@ -736,6 +759,11 @@ struct OffDay {
     int team;
     std::string who; // "qb", "receiver 2", "line 0", "defender 5", "rush 1", "backer 0", "te", "fb"
     int drop;
+    // #91: the person (kPerson*; -1 the fullback's blocking set), his position group (CoachGroup) and whether his
+    // position coach noticed ("looked off today" - management shows it; no note when he didn't, never a wrong one).
+    int person = -1;
+    int group = 0;
+    bool noticed = false;
 };
 
 struct TeamStats {
@@ -757,6 +785,10 @@ struct TeamStats {
     int penalties = 0, penalty_yards = 0, declined = 0, penalty_first_downs = 0;
     std::array<int, kFoulCount> fouls{};
     int off_days = 0, lapses = 0; // consistency: players having an off day this game; lapses on its snaps (both sides of the ball)
+    int off_days_noticed = 0;     // #91: his off days his position coach noticed ("looked off today")
+    int snap_lapses = 0;          // #91: the long snapper's lapses (counted in lapses too)
+    int big_moment_snaps = 0;     // #91: this offence's snaps that were a big moment (clutch)
+    int kick_moments = 0;         // #91: go-ahead or tying kicks late (the kicker's clutch)
     int hurry_snaps = 0, burn_snaps = 0; // snaps followed by the hurry-up / by burning the clock (any reason; #95)
     int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
     int coach_off = 0, blunders = 0;  // the head coach's off game (points) and his blunders (section 26)
@@ -971,6 +1003,10 @@ private:
     // (workload, off game, clutch), and a blunder roll.
     std::array<std::array<int, 3>, 2> coach_off_{};
     bool big_moment(int team) const;
+    bool player_moment(int team) const;           // #91: the players' big moment (big_moment + a 4th down late)
+    KickerRatings kicker_for(int team, int points); // #91: kicker_now + clutch on a go-ahead or tying kick late
+    int long_snap_for(int team);                  // #91: the long snap, less a lapse (its own roll)
+    Scalar lapse_mom(int team) const;             // #90: lapses x(1 + lapse_k x level against)
     int coach_today(int team, int seat, int rating) const;
     bool good_call(int team, bool offense);
     bool situational() const; // 3rd / 4th down, short yardage or the red zone (section 28)

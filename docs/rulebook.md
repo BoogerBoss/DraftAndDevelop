@@ -2819,17 +2819,56 @@ Every number is a placeholder to tune.
   League numbers against the old table (400 games, same seeds): points 23.3 -> 23.1, yards a
   carry 4.12 -> 4.21, yards a pass attempt 7.45 -> 7.36, sacks 2.51 -> 2.62, 3rd downs 41.5% ->
   41.3%: within the noise, so no re-centring.
+- **"Looked off today"** (#91 Q1, Rob 2026-11-30): on a player's off day his position coach notices with chance by his
+  coaching (`CoachingContext::position_coach` by group - QB, RB, WR, TE, OL, DL, LB, DB, special teams; 0-100,
+  50 average): 15% at 0, 50% at 50, 85% at 100, straight lines between, on its own stream. Noticed, it's a callout
+  for management (`OffDay::noticed`, with `person` and `group`; `TeamStats::off_days_noticed`). Unnoticed, nothing;
+  a man who was fine is never called out. Low energy and momentum against don't touch off days (they have their own
+  effects). Measured (`tune --hidden 400`, every position coach at 50): 21.8 off days a game among the 72 men rolled, 49.6%
+  noticed (10.8 callouts a game); position coach 0 / 50 / 100: 15% / 49% / 85% (tested).
 - **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
   0.1% at 20 (straight lines between), on their own stream (the play calls don't move). A lapse is a
   late reaction on that snap: his anticipation and play recognition (a QB's decisions) down 40
   points, a receiver's hands down 20. Measured: about 0.10 lapses a snap at the default (14 a game,
-  both sides); concentration 1 0.29 a snap, 20 0.02. Low energy and rust will raise them when #32
-  is built.
+  both sides); concentration 1 0.29 a snap, 20 0.02.
+  - **Concentration means late, nothing else** (#91, Rob 2026-11-30): a lapse is a late reaction (a drop, a step
+    late, a slow read); the wrong job is a bust, from scheme discipline (section 34).
+  - **What a lapse is, by position** (#91): the QB a slow read (his decisions and pocket presence -40); receivers and
+    backs a drop or a late break read (hands -20, anticipation and play recognition -40); linemen, both sides, a late
+    snap reaction - a late set or a late fit (anticipation and the mental splits -40); defenders a step late on the
+    read (anticipation and play recognition -40) and in a pair rule's hand-off (section 41); the **long snapper** a
+    slow or high snap (his long snap -20 for that kick; not supplied plays as 75 -> 55: the snap's time, the block odds
+    and the bad-snap chance of section 24), by his concentration (`Team::snapper_concentration`) on the same table, on
+    every field goal, extra point and punt; **kickers none** (clutch and their accuracy cover them).
+  - **What raises lapses in a game** (#91; each a multiplier on the chance, `Rules::lapse_*`):
+    - low energy (section 25): x(1 + 0.5 x (80 - energy) / 30), the part between 0 and 1 - x1 at 80 and up, x1.5 at
+      50 and below (gassed), at the energy of the man in the slot that snap;
+    - momentum against (section 43): x(1 + 0.15 x the level against him) (the long snapper too);
+    - the road crowd on the offence's pre-snap: the visiting offence x(1 + 0.25 x the crowd, 0..1); a neutral site none;
+    - the game plan lowers them (section 28).
+  - Measured (`tune --hidden 400`, every trait 10; `docs/tuning-hidden.txt`): 15.2 lapses a game (0.108 a snap, both
+    sides; 14.4 with #91's raisers off); the long snapper 0.075 a game; on the visitors' snaps x1.08 the home offence's
+    (the road crowd adds 5.9% to a game's lapses). **Energy adds nothing at the default:** 98% of starters' snaps are
+    played at 90+ energy (T, 10 games; the rotation takes a man out at 72), and even teams sent in at fatigue 1 are
+    back over 80 within a quarter - the raiser is dormant until energy runs lower (with recovery and the rotation
+    switched off it adds 36% at concentration 1: tested). League numbers as built / raisers off: 23.1 / 23.1 points,
+    4.06 / 4.02 yards a carry, 7.12 / 7.11 yards a pass attempt, 2.13 / 2.17 sacks, home teams win 56.4% / 56.4%.
 - **Clutch in big moments** (Rob 2026-11-19, design #31: renamed from composure and made
-  two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, and every snap of a
-  playoff game (`GameSetup::playoff`). Each player's technical and mental ratings move by (clutch -
+  two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, every snap of a
+  playoff game (`GameSetup::playoff`), and (#91, Rob 2026-11-30) a **4th down in the second half within 8**
+  (`Rules::clutch_fourth_margin`; `Game::player_moment` - the coaches' test, section 26, stays as built).
+  **The kicker's moment** (#91): a go-ahead or tying field goal or extra point in the 4th quarter's last 2 minutes
+  (`Rules::clutch_kick_clock`, 120 s) or overtime, and every kick of a playoff game: his accuracy moves by the same
+  (clutch - 10.5) / 9.5 x 5 (`KickerRatings::clutch`, 1..20; `Game::kicker_for`). Punts and kickoffs never.
+  Measured (`tune --hidden 400`): big-moment snaps 10.7 a game (7.6% of snaps; 10.1 before the 4th-down moment);
+  kicker's moments 0.08 a game. A whole roster (and kicker) at clutch 20 against one at 1: +1.5 points a game in the
+  regular season (wins 65% at home, 46% away), **+17 points in a playoff game** (93% / 10%), where every snap is a big
+  moment and the gap is 10 points on every technical and mental rating all game. Playoff kickers from 40+: 73.7% at
+  clutch 1, 78.7% at 20 (150 games each). Each player's technical and mental ratings move by (clutch -
   10.5) / 9.5 x 5 points on those snaps (`Rules::clutch_shift`): -5 at clutch 1, 0 at 10-11 (rounded),
-  +5 at 20. The clutch player is genuinely better when it matters - the one deliberate exception to
+  +5 at 20. Only technical and mental ratings move (#91 Q3, the off day's groups); physical ratings - speed,
+  strength, balance, size and the physical splits (stiff arm, leg drive: #91 took them out of the off day and clutch,
+  where they had been moving) - tendencies and hidden traits never. The clutch player is genuinely better when it matters - the one deliberate exception to
   "his ratings are his ceiling"; off days and lapses stay one-sided. League numbers with it on (all
   10): 21.4 points, 4.16 yards a carry, 2.61 sacks, 2.39 touchdowns - unchanged.
 - **The order on game day:** true rating -> (position proficiency, scheme, rust, morale: not built)
@@ -3172,8 +3211,8 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
   - Defence: the situation's favourites more so - every coverage weight to the power 1.5 before the draw.
 - **The game plan and install:** the plan holder's (Offence or Defence + Game preparation) / 2 per side;
   edge = (plan - 50) / 50.
-  - Busts: each player's lapse chance (section 23) x (1 - 0.3 x edge) for his side (T: 0.069 lapses a
-    snap at plan 100, 0.124 at 0).
+  - Lapses (late reactions; #91 - busts are scheme discipline, section 34): each player's lapse chance (section 23)
+    x (1 - 0.3 x edge) for his side (T: 0.069 lapses a snap at plan 100, 0.124 at 0).
   - Pre-snap reads: the QB's chance to spot a disguised shell (section 14) is 0.05 + 0.40 x decisions x
     (1.3 - 0.6 x the defence's disguise quality) + 0.10 x the offence's edge, where the disguise quality
     is 0.5 + 0.5 x the defence's edge. (T, Cover 3 shown two-high: fooled 64% on average plans, 73%

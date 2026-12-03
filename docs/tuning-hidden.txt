@@ -1,0 +1,26 @@
+Hidden traits soak (#91): 400 games a variant, seeds 910000+
+
+A as built (every trait 10):
+  off days a game 21.8; the position coach noticed 49.6% (10.8 a game)
+  lapses a game 15.2 (0.108 a snap, both sides); long snapper 0.075 a game
+  lapses a snap on the home offence's snaps 0.1039, the visitors' 0.1118 (road x1.08)
+  big-moment snaps a game 10.7 (7.6% of snaps); kicker's moments 0.08 a game
+
+What #91's raisers add (lapses a game; big moments a game):
+  A as built           lapses 15.21, big-moment snaps 10.7
+  B raisers off        lapses 14.35, big-moment snaps 10.1
+  C no energy raiser   lapses 15.21, big-moment snaps 10.7
+  D no road crowd      lapses 14.36, big-moment snaps 10.4
+  energy adds 0.0% to lapses, the road crowd 5.9%
+  worn-down teams (fatigue 1): lapses 15.22 a game as built, 15.20 without the energy raiser (+0.1%)
+
+League numbers:
+  A as built                 points 23.12, yards a carry 4.06, yards a pass attempt 7.12, sacks 2.13, home wins 56.4% by 2.19
+  B raisers off              points 23.07, yards a carry 4.02, yards a pass attempt 7.11, sacks 2.17, home wins 56.4% by 2.50
+
+Clutch (home side all clutch 20 vs all 1, and the other way; the margin is the home side's):
+  E home 20, away 1          points 23.01, yards a carry 4.04, yards a pass attempt 7.13, sacks 2.12, home wins 65.4% by 3.50
+  F home 1, away 20          points 23.16, yards a carry 4.05, yards a pass attempt 7.13, sacks 2.10, home wins 46.2% by 0.54
+  G playoff home 20, away 1  points 23.39, yards a carry 4.40, yards a pass attempt 7.04, sacks 2.41, home wins 93.0% by 18.01
+  H playoff home 1, away 20  points 23.26, yards a carry 4.29, yards a pass attempt 7.05, sacks 2.19, home wins 10.0% by -16.01
+  clutch 20 vs 1 is worth 1.48 points a game in the regular season (half of E - F), 17.01 in playoff games

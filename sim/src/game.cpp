@@ -48,8 +48,7 @@ void take(SkillRatings& r, int d)
                    &r.man_coverage, &r.press, &r.release, &r.hustle})
         *v = lower(*v, d);
     r.each_technical_split([&](int& v) { v = lower(v, d); });
-    r.each_mental_split([&](int& v) { v = lower(v, d); });
-    r.each_physical_split([&](int& v) { v = lower(v, d); });
+    r.each_mental_split([&](int& v) { v = lower(v, d); }); // (#91: physical splits - stiff arm, leg drive - never move)
 }
 void take(LinemanRatings& r, int d)
 {
@@ -115,6 +114,35 @@ void apply_plan(Team& t)
     t.qb.seeks_contact = tendency_shift(t.qb.seeks_contact, c);
     // Returners: Take chances - fewer fair catches.
     t.returner.fair_catch = tendency_shift(t.returner.fair_catch, -r);
+}
+// #91: an off day's person and position group from its name (OffDay::who).
+int who_index(const std::string& who) { return std::atoi(who.c_str() + who.find_last_of(' ') + 1); }
+bool who_is(const std::string& who, const char* base) { return who.rfind(base, 0) == 0; }
+int off_day_person(const std::string& who)
+{
+    if (who == "qb") return kPersonQB;
+    if (who == "te" || who == "tight end") return kPersonTE;
+    if (who == "returner") return kPersonRET;
+    if (who_is(who, "receiver ")) return kPersonReceiver + who_index(who);
+    if (who_is(who, "line ")) return kPersonLine + who_index(who);
+    if (who_is(who, "rush ")) return kPersonRush + who_index(who);
+    if (who_is(who, "defender ")) return kPersonDefender + who_index(who);
+    if (who_is(who, "backer ")) return kPersonBacker + who_index(who);
+    if (who_is(who, "special teams ")) return kPersonST0 + who_index(who);
+    return -1; // the fullback's blocking set
+}
+int off_day_group(const std::string& who)
+{
+    const int p = off_day_person(who);
+    if (who == "fb" || p == kPersonReceiver + 4) return kCoachRB;
+    if (p == kPersonQB) return kCoachQB;
+    if (p == kPersonTE) return kCoachTE;
+    if (p >= kPersonReceiver && p < kPersonLine) return kCoachWR;
+    if (p >= kPersonLine && p < kPersonRush) return kCoachOL;
+    if (p >= kPersonRush && p < kPersonDefender) return kCoachDL;
+    if (p == kPersonDefender + 4 || (p >= kPersonBacker && p < kPersonBacker + 2)) return kCoachLB;
+    if (p >= kPersonDefender && p < kPersonBacker) return kCoachDB;
+    return kCoachST; // the returner and the special-teams core
 }
 } // namespace
 
@@ -191,7 +219,7 @@ void Game::roll_form()
         const int a = static_cast<int>(std::lround(by_trait(consistency, lo)));
         const int b = static_cast<int>(std::lround(by_trait(consistency, hi)));
         const int d = a + static_cast<int>(form.next_below(static_cast<std::uint32_t>(std::max(1, b - a + 1))));
-        off_days_.push_back({team, who, d});
+        off_days_.push_back({team, who, d, off_day_person(who), off_day_group(who)});
         ++stats_[std::size_t(team)].off_days;
         return d;
     };
@@ -237,6 +265,16 @@ void Game::roll_form()
         for (int k = 0; k < 8; ++k)
             if (const int d = roll(t, "special teams " + std::to_string(k), tm.st_core[std::size_t(k)].consistency)) take(tm.st_core[std::size_t(k)], d);
     }
+    // #91: "looked off today" - his position coach notices an off day with chance by his coaching (Rules::
+    // off_day_notice at 0 / 50 / 100); its own stream, so nothing else moves. Only off days are looked at: never wrong.
+    Pcg32 eye(setup_.seed * 0x9E3779B97F4A7C15ULL + 77, 0x0ffe7eULL);
+    for (OffDay& o : off_days_) {
+        const int c = std::clamp(setup_.teams[std::size_t(o.team)].coaching.position_coach[std::size_t(o.group)], 0, 100);
+        const Scalar p = c <= 50 ? r.off_day_notice[0] + (r.off_day_notice[1] - r.off_day_notice[0]) * Scalar(c) / 50
+                                 : r.off_day_notice[1] + (r.off_day_notice[2] - r.off_day_notice[1]) * Scalar(c - 50) / 50;
+        o.noticed = eye.next_unit() < p;
+        if (o.noticed) ++stats_[std::size_t(o.team)].off_days_noticed;
+    }
 }
 
 // This snap (rulebook section 23). Clutch in a big moment - the 4th quarter's last 5 minutes within
@@ -248,8 +286,8 @@ void Game::roll_form()
 void Game::snap_conditions(PassSetup& s, int offense)
 {
     const Rules& r = setup_.rules;
-    const int lead = state_.score[std::size_t(offense)] - state_.score[std::size_t(1 - offense)];
-    s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    s.big_moment = player_moment(offense);
+    if (s.big_moment) ++stats_[std::size_t(offense)].big_moment_snaps;
     // The drop (negative: a lift) for his clutch.
     auto comp = [&](int clutch) { return -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))); };
     int n = 0;
@@ -259,24 +297,37 @@ void Game::snap_conditions(PassSetup& s, int offense)
     const Scalar edge_d = clamp((Scalar(plan_rating(d, false)) - 50) / 50, -1, 1);
     // #90: against the momentum, lapses x(1 + lapse_k x level).
     const MomentumRules& mr = r.momentum;
-    auto mom_k = [&](int t) { return mr.on ? 1 + mr.lapse_k * Scalar(std::max(0, -team_level(t))) : Scalar(1); };
-    Scalar plan_k = (1 - r.plan_lapse * edge_o) * mom_k(offense);
-    auto each = [&](auto& rr, int hands) {
+    // #91: the road crowd on the visiting offence's pre-snap (the home team is teams[0]).
+    const Scalar road = offense == 1 && !setup_.neutral ? 1 + r.lapse_road * clamp(setup_.crowd, 0, 1) : Scalar(1);
+    Scalar plan_k = (1 - r.plan_lapse * edge_o) * lapse_mom(offense) * road;
+    // #91: low energy - x(1 + lapse_tired x how far he is from effect_from toward lapse_gassed_at), at the energy
+    // of the man in the slot (prepare_snap's lineup).
+    const EnergyRules& er = r.energy;
+    auto tired = [&](int t, int p) {
+        if (!er.on || p < 0 || p >= kPeople) return Scalar(1);
+        const Scalar e = load_[std::size_t(t)][std::size_t(p)].energy;
+        return 1 + r.lapse_tired * clamp((er.effect_from - e) / max(Scalar(1), er.effect_from - r.lapse_gassed_at), 0, 1);
+    };
+    int team = offense;
+    auto each = [&](auto& rr, int hands, int person) {
         if (s.big_moment) take(rr, comp(rr.clutch));
-        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate) * plan_k) {
+        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate) * plan_k * tired(team, person)) {
             lapse(rr, r.lapse_read_drop, hands);
             ++n;
         }
     };
-    each(s.qb, 0);
-    for (auto& x : s.receivers) each(x, r.lapse_hands_drop);
-    for (auto& x : s.line) each(x, 0);
-    each(s.te_block, 0);
-    each(s.fb_block, 0);
-    plan_k = (1 - r.plan_lapse * edge_d) * mom_k(d);
-    for (auto& x : s.defenders) each(x, 0);
-    for (auto& x : s.backers) each(x, 0);
-    for (auto& x : s.rush) each(x, 0);
+    const Lineup& lo = off_lineup_;
+    const Lineup& ld = def_lineup_;
+    each(s.qb, 0, lo.qb);
+    for (int i = 0; i < 5; ++i) each(s.receivers[std::size_t(i)], r.lapse_hands_drop, lo.rec[std::size_t(i)]);
+    for (int i = 0; i < 5; ++i) each(s.line[std::size_t(i)], 0, lo.line[std::size_t(i)]);
+    each(s.te_block, 0, lo.rec[s.te_side > 0 ? 1 : 2]);
+    each(s.fb_block, 0, lo.rec[s.te_side > 0 ? 2 : 1]);
+    plan_k = (1 - r.plan_lapse * edge_d) * lapse_mom(d);
+    team = d;
+    for (int k = 0; k < 7; ++k) each(s.defenders[std::size_t(k)], 0, ld.def[std::size_t(k)]);
+    for (int k = 0; k < 2; ++k) each(s.backers[std::size_t(k)], 0, ld.backers[std::size_t(k)]);
+    for (int k = 0; k < 4; ++k) each(s.rush[std::size_t(k)], 0, ld.rush[std::size_t(k)]);
     // ... and the pre-snap read: the QB's chance to spot a disguise + plan_presnap x the offence's
     // edge; the defence's disguise quality 0.5 + 0.5 x its edge.
     s.plan_presnap = r.plan_presnap * edge_o;
@@ -1061,6 +1112,46 @@ bool Game::big_moment(int team) const
 
 // A coach's rating today: stretched by his workload (x (0.6 + 0.4 x effectiveness), section 28), less
 // his off game; in a big moment, his clutch both ways.
+// (#91: the players' big moment adds a 4th down in the second half within Rules::clutch_fourth_margin; the coaches'
+// test stays as built, section 26.)
+bool Game::player_moment(int team) const
+{
+    const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
+    return big_moment(team) || (state_.down == 4 && state_.quarter >= 3 && std::abs(lead) <= setup_.rules.clutch_fourth_margin);
+}
+
+// #91: the kicker's moment - a go-ahead or tying kick (worth points) in the 4th quarter's last clutch_kick_clock
+// seconds or overtime, or any kick of a playoff game: his accuracy moves by his clutch (both ways).
+KickerRatings Game::kicker_for(int team, int points)
+{
+    const Rules& r = setup_.rules;
+    KickerRatings k = kicker_now(team);
+    const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
+    const bool late = state_.quarter >= 5 || (state_.quarter == 4 && state_.clock <= r.clutch_kick_clock);
+    if (!(setup_.playoff || (late && lead <= 0 && lead + points >= 0))) return k;
+    ++stats_[std::size_t(team)].kick_moments;
+    k.accuracy = lower(k.accuracy, -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(k.clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))));
+    return k;
+}
+
+// #91: the long snapper's lapse on a kick (a slow or high snap): his concentration on the lapse table, x the momentum
+// against; his long snap down lapse_snap_drop (not supplied plays as 75).
+int Game::long_snap_for(int team)
+{
+    const Rules& r = setup_.rules;
+    const Team& t = setup_.teams[std::size_t(team)];
+    if (lapse_rng_.next_unit() >= by_trait(t.snapper_concentration, r.lapse_rate) * lapse_mom(team)) return t.long_snap;
+    ++stats_[std::size_t(team)].lapses;
+    ++stats_[std::size_t(team)].snap_lapses;
+    return std::max(1, (t.long_snap < 0 ? 75 : t.long_snap) - r.lapse_snap_drop);
+}
+
+Scalar Game::lapse_mom(int team) const
+{
+    const MomentumRules& mr = setup_.rules.momentum;
+    return mr.on ? 1 + mr.lapse_k * Scalar(std::max(0, -team_level(team))) : Scalar(1);
+}
+
 int Game::coach_today(int team, int seat, int rating) const
 {
     const Rules& r = setup_.rules;
@@ -1522,7 +1613,7 @@ void Game::try_after_touchdown()
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
         const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
-        const FieldGoalResult xp = kick_field_goal(kicker_now(o), Scalar(33), xp_hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
+        const FieldGoalResult xp = kick_field_goal(kicker_for(o, r.extra_point_points), Scalar(33), xp_hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, long_snap_for(o));
         {
             const std::size_t xi = begin_record(PlayKind::ExtraPoint); // (#14 A1)
             plays_[xi].kicker = kKickerPerson;
@@ -1717,7 +1808,7 @@ bool Game::fourth_down_kick()
         stats_[std::size_t(o)].fg_att++;
         ++stats_[std::size_t(o)].plays;
         const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
+        const FieldGoalResult fg = kick_field_goal(kicker_for(o, r.field_goal_points), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, long_snap_for(o));
         if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
         {
             const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)
@@ -1772,7 +1863,7 @@ void Game::punt()
         st_units(ks, o); // the units from the depth charts (backlog #48)
         ks.punt_touchback = static_cast<Scalar>(r.punt_touchback);
         ks.punt_block_rate = r.punt_blocked;
-        ks.long_snap = kt.long_snap;
+        ks.long_snap = long_snap_for(o); // #91: less a lapse
         plays_[begin_record(PlayKind::Punt)].kicker = kPunterPerson; // (#14 A1; filled after the kick)
         record_kick(ks, o);
         const KickReport kr = KickPlay(ks).run();

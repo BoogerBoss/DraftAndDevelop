@@ -26,6 +26,7 @@ struct KickerRatings {
     int accuracy = 75; // placement: landing spot, the field goal's line
     int hang = 75;     // punts: hang time for the same distance
     Scalar weight = 95;
+    int clutch = 10;   // #91: hidden, 1..20 - his accuracy on a go-ahead or tying kick late (Game::kicker_for)
 };
 
 enum class KickType : std::uint8_t { Kickoff, Punt };

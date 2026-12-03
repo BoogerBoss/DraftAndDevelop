@@ -69,6 +69,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_personnel2.cpp
         tests/test_goalline.cpp
         tests/test_consistency.cpp
+        tests/test_hidden_traits.cpp
         tests/test_screens.cpp
         tests/test_kicks.cpp
         tests/test_energy.cpp
