@@ -1350,7 +1350,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     philosophy). Agents: ex-player, lawyer, agency-trained (seeds style, #42). Media and owners (self-made or inherited,
     #15). You: #16's setup background. Generated for people who exist at league start; afterwards it is simply what
     they did. The list of backgrounds and what each seeds.
-69. **Player valuation, draft and pro: full review** (Rob 2026-11-21; last in the backlog): one end-to-end review of
+69. **Player valuation, draft and pro: full review** (Rob 2026-11-21; last in the backlog; **approved 2026-12-03**, proposals/69-player-valuation-review.md: one worth function for trades, contracts, prospects and picks; the AI's steep pick market kept apart from worth, its gap a #51 difficulty setting; future picks about × 0.6–0.7): one end-to-end review of
     how players are valued everywhere, after everything that feeds it is built: prospects on draft boards (scouts'
     bands, combine and pro days, #44's draft method, #57's rating ranges, #35 traits) and pros in trades, free agency,
     contracts and re-signing (#9's value, #11's projection, #34's position values, #44's sliders, #45's contract parts,
@@ -1846,6 +1846,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 144. **Confirm the read-thrown codes** (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
      mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
      #141 are used.
+145. **Unused valuation keys clean-up** (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
+     `contract`, `youngAge` and `headroomShare` inside `playerValue` that the code no longer reads; remove them (or
+     wire them if still meant) so the tuning files show only live numbers. Management session.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
