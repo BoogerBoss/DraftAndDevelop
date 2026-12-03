@@ -31,3 +31,4 @@ lists **every** problem it finds (file, field, what's wrong).
 | `players/names/*.json` | First / last names (+ international pools), hometowns, colleges, blocklist of real players' names (exact full names, and famous surnames at their position) |
 | `staff/staff.json` | The 24 staff ratings, the role → ratings map (P9b), team staff, staff generator, scout grades, scouting workload |
 | `fog/fog.json` | Scouting and fog: letter scale, error / band / reveal / confidence numbers, verdict words, potential-band minimum widths, starting knowledge, scout biases, notes, trends |
+| `plays/` | The play library (#138), read by the sim: `library.json` (every pass play and run: formation, assignments, read, tags) and `formations.json`. Format in `plays/README.md`; `tune --playcheck` checks it |

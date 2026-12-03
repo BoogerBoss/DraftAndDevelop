@@ -87,7 +87,7 @@ ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambl
 soak checks; `docs/tuning-tendencies.txt`), `--coachsoak N` (coach tendencies #95: N games with play-callers' run <-> pass, tempo and aggression rolled
 vs all at 10; `docs/tuning-coachtendencies.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
 matchup: how far the guard is walked back each half second, rulebook 16), `--pacheck N` (#98: play-action's bite by alignment,
-PA concepts with and without it on the same seeds; `docs/tuning-pacheck.txt`; `--pabite X` scales the bite). Passing
+PA concepts with and without it on the same seeds; `docs/tuning-pacheck.txt`; `--pabite X` scales the bite), `--playcheck [dir]` (#138: the playbook checker over `data/plays`, rulebook 44). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
 `--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,
 `--disguise X`, `--hustle N`, `--zone N` (every defender's zone coverage, #112), `--uc`, `--exchange` (a rusher drops, the slot defender blitzes); games: `--staff N` (home staff at N vs average); `--trace` takes `--protection`, `--personnel`, `--exchange`;

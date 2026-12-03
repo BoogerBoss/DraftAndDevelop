@@ -4252,3 +4252,38 @@ set so the level shares come out as the proposal's targets. *S*: the proposal.
   0.56 points a level against him, 1.0 with it (tested).
 - **Not built:** the crowd's sound and animation, celebrations, the swings chart and analytics screens; personal and
   unsportsmanlike fouls (the sim has none yet); your own momentum timeout (the head coach calls it).
+
+## 44. The play library (#138)
+
+The offense's plays are data, not C++: `data/plays/library.json` (the plays) and `data/plays/formations.json` (where
+each player lines up). The format, field by field, is in `data/plays/README.md`. Code: `sim/src/playbook.cpp`
+(`playbook.h`); the sim's playbook (`playbook()`) and run book (`run_book()`) are the loaded library.
+
+- **What a play holds:** an id, a name and a concept family; its formation and personnel; each eligible's assignment
+  (a route, an option route's branches, or a block) and the in-line tight end's route; the drop and read timing; the
+  QB's read (side, the read steps of section 14, the classic QB's order, the checkdowns); play-action (the fake's length,
+  a bootleg, the look); a protection call; motion or a shift; hot and sight routes; a second play for a two-play call;
+  tags (situations, the keys it fakes). A run holds its scheme, hole, mesh time and its share of run calls.
+- **Milestone 1 (built): the port.** The 13 pass concepts (four verticals, slant-flat, smash, dagger, curl-flat, mesh,
+  Y-option, stick-nod, PA cross, boot, bubble, RB screen, outs) and the 11 runs (inside and outside zone, the dive,
+  power, counter, trap, each to both sides) moved from the C++ tables into the file **unchanged**: every number is the
+  one in the old table (sections 13, 14 and 17 still describe them), and the formation's spots are the old receiver
+  spots (section 22's personnel moves included). Same plays, same results: the tests and replay hashes are unchanged and
+  `tune --game 400` prints the same numbers. (*S*: the port, nothing new.)
+- **Order:** the play caller (section 19) still picks pass plays by their place in the list, so the first 13 stay where
+  they are until play calling reads the tags (#97).
+- **Loading:** once, the first time a play is needed, from the repo's `data/` (a packaged game from its staged
+  `FootballData`, or `-FootballData=<dir>`). A file with problems stops the sim with a list of every problem (the play,
+  the field, what's wrong); unknown fields count, so typos are caught.
+- **The playbook checker** (`tune --playcheck`, and a test): every formation legal in every personnel the sim lines up
+  (seven on the line, an eligible on each end, nobody past the ball, the back in the backfield); every eligible assigned;
+  the classic QB's read order names all five once; each read step names the right number of receivers, opens before it
+  closes, and never reads a blocker; the back's routes (swing, screen) only on the back; a bootleg has its fake; ids
+  unique; a second play exists; tags from the known lists; runs to a side with a positive mesh and weight. Notes (worth
+  a look, not errors): routes the read engine never looks at (decoys and clear-outs, such as smash's corner away), runs
+  without a mirror.
+- **Empty for now** (in the format, not yet played): motion, play-action looks, protection calls, hot and sight routes,
+  second plays, situation and false-key tags, option-route branches, the line's blocks. **Later milestones:** the new
+  tags and their behaviour (#129 option routes, #130 motion and two-play calls, #131 play-action looks and drops, #134 cut
+  blocks, #135 false keys, #136 protection calls), then the stock playbooks of about 100 plays per offensive scheme, read
+  by both the sim and management, with the checker reporting each playbook's rates against its scheme's targets.
