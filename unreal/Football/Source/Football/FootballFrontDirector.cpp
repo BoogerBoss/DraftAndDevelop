@@ -10,10 +10,12 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
-#include "Widgets/SWeakWidget.h"
+#include "Widgets/CommonActivatableWidgetContainer.h"
 
-#include "FootballFrontWidget.h"
+#include "Football.h"
 #include "FootballGameDirector.h"
+#include "FootballMgmtScreens.h"
+#include "FootballShell.h"
 
 AFootballFrontDirector::AFootballFrontDirector()
 {
@@ -24,14 +26,8 @@ void AFootballFrontDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	Front = std::make_unique<fmgmt::Front>();
-
-	Screen = SNew(SFootballFront).Front(Front.get());
-	if (GEngine && GEngine->GameViewport)
-	{
-		ScreenHost = SNew(SWeakWidget).PossiblyNullContent(Screen);
-		GEngine->GameViewport->AddViewportWidgetContent(ScreenHost.ToSharedRef(), 10);
-	}
-	ShowScreen(true);
+	// the UI comes on the first tick: Common UI's input routing for the local player isn't ready during start-up, and a
+	// screen activated before it can't register its Back action
 
 	const TCHAR* Cmd = FCommandLine::Get();
 	FParse::Value(Cmd, TEXT("FootballFrontAuto="), AutoStops);
@@ -40,6 +36,8 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballTeam="), AutoTeam);
 	FParse::Value(Cmd, TEXT("FootballMatchTime="), MatchTime);
 	bAutoPlay = FParse::Param(Cmd, TEXT("FootballFrontPlay"));
+	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
+	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
 	if (AutoStops >= 0 || !ShotPath.IsEmpty())
 	{
 		fmgmt::FrontOptions O;
@@ -62,9 +60,9 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		if (IsValid(Match)) Match->Destroy();
 		Match = nullptr;
 	}
-	if (ScreenHost.IsValid() && GEngine && GEngine->GameViewport) GEngine->GameViewport->RemoveViewportWidgetContent(ScreenHost.ToSharedRef());
-	ScreenHost.Reset();
-	Screen.Reset();
+	if (Root) Root->RemoveFromParent();
+	Root = nullptr;
+	ShellScreen = nullptr;
 	Front.reset(); // stops the worker; a running Continue ends at the end of its day
 	Super::EndPlay(EndPlayReason);
 }
@@ -84,16 +82,43 @@ std::string AFootballFrontDirector::DataDir()
 	return Dir.IsEmpty() ? std::string() : std::string(TCHAR_TO_UTF8(*Dir));
 }
 
+void AFootballFrontDirector::CreateUI()
+{
+	if (Root) return;
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (!PC) return; // Tick tries again
+	Root = CreateWidget<UFootballMgmtRoot>(PC, UFootballMgmtRoot::StaticClass());
+	if (!Root) return;
+	Root->AddToViewport(10); // builds the root's stack
+	fmgmt::Front* F = Front.get();
+	if (UCommonActivatableWidgetStack* Stack = Root->GetStack())
+		ShellScreen = Stack->AddWidget<UFootballShellScreen>(UFootballShellScreen::StaticClass());
+	if (ShellScreen) ShellScreen->SetFront(F);
+	UE_LOG(LogFootball, Log, TEXT("Front UI: root %d, stack %d, shell screen %d (active %d)"), Root != nullptr, Root->GetStack() != nullptr, ShellScreen != nullptr,
+		ShellScreen ? ShellScreen->IsActivated() : 0);
+	ShowScreen(true);
+}
+
 void AFootballFrontDirector::ShowScreen(bool bShow)
 {
-	if (Screen.IsValid()) Screen->SetVisibility(bShow ? EVisibility::Visible : EVisibility::Collapsed);
+	// Common UI: for the match an empty screen goes on top of the shell (the stack shows only the top one, and it asks
+	// for the game's input); after it, closing that screen brings the shell back, active, as it was
+	if (Root && Root->GetStack())
+	{
+		if (!bShow && !MatchScreen) MatchScreen = Root->GetStack()->AddWidget<UFootballMatchScreen>(UFootballMatchScreen::StaticClass());
+		else if (bShow && MatchScreen)
+		{
+			MatchScreen->DeactivateWidget();
+			MatchScreen = nullptr;
+		}
+	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->bShowMouseCursor = bShow;
 		if (bShow)
 		{
 			FInputModeUIOnly Mode;
-			Mode.SetWidgetToFocus(Screen);
+			if (ShellScreen) Mode.SetWidgetToFocus(ShellScreen->TakeWidget());
 			PC->SetInputMode(Mode);
 		}
 		else
@@ -140,6 +165,7 @@ void AFootballFrontDirector::EndMatch(bool bFinished)
 void AFootballFrontDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (!Root) CreateUI();
 	if (!Match)
 	{
 		if (std::shared_ptr<const fmgmt::FrontMatch> M = Front->take_match()) StartMatch(M);
@@ -180,6 +206,27 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		if (bAutoPlay && V.canPlay) Front->play_game();
 		else Front->advance();
 		return;
+	}
+	// the check's own Continue, a day at a time (the shell's), then the place to shoot
+	TSharedPtr<SFootballShell> Shell = ShellScreen ? ShellScreen->GetShell() : nullptr;
+	if (bAutoContinue && V.chosen && Shell.IsValid() && AutoContinueState < 2)
+	{
+		if (AutoContinueState == 0)
+		{
+			Shell->Continue();
+			AutoContinueState = 1;
+		}
+		else if (!Shell->IsStepping())
+			AutoContinueState = 2;
+		SettledFor = 0.f;
+		return;
+	}
+	if (!GoTo.IsEmpty() && Shell.IsValid() && V.chosen)
+	{
+		FString Sec, Scr;
+		if (!GoTo.Split(TEXT("/"), &Sec, &Scr)) { Sec = GoTo; Scr = TEXT("Hub"); }
+		Shell->Go(TCHAR_TO_UTF8(*Sec), TCHAR_TO_UTF8(*Scr));
+		GoTo.Empty();
 	}
 	if (ShotPath.IsEmpty() || !(V.chosen || !V.error.empty())) return;
 	SettledFor += DeltaSeconds;

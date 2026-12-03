@@ -1,7 +1,8 @@
 #pragma once
 
 // The management front end (-FootballMode=front): owns an fmgmt::Front (the franchise, run by management and the sim on
-// the front's own worker thread) and puts its screen (SFootballFront) over the viewport.
+// the front's own worker thread) and puts the management UI over the viewport: a Common UI root (UFootballMgmtRoot)
+// whose screen stack holds the shell (UFootballShellScreen: the league / team pick, then the shell - ui-spec.md).
 // Game day: "Play the game" hands your game out of the Continue (Front::play_game / take_match); this spawns the 3D
 // match (AFootballGameDirector, managed) with the screen hidden and game input, and when you acknowledge the final
 // hands the finished game back (finish_match) - the rest of the day sims and the Continue goes on to Monday's recap.
@@ -10,6 +11,9 @@
 // -FootballShot=<abs path.png> takes a screenshot -FootballShotTime seconds (default 1) after the last stop, then exits.
 // Data: -FootballData=<dir> names management's data folder; a packaged game finds its staged copy
 // (<project>/FootballData) by itself; otherwise the repo's data/.
+// -FootballFrontGo=<Section>/<Screen> opens that place before the shot (e.g. Team/Hub, League/Standings);
+// -FootballFrontContinue presses the shell's Continue after the N stops (a day at a time to the next stop) and shoots
+// once it has stopped.
 // -FootballFrontPlay: on game day the check plays the game instead (the AI watching itself for -FootballMatchTime
 // seconds, default 4, a shot <png>_match.png, then sim the rest); that counts as one of the N.
 
@@ -23,8 +27,8 @@
 #include "FootballFrontDirector.generated.h"
 
 class AFootballGameDirector;
-class SFootballFront;
-class SWidget;
+class UFootballMgmtRoot;
+class UFootballShellScreen;
 
 UCLASS()
 class FOOTBALL_API AFootballFrontDirector : public AActor
@@ -42,14 +46,16 @@ private:
 	void StartMatch(std::shared_ptr<const fmgmt::FrontMatch> M);
 	void EndMatch(bool bFinished); // back to the screen: the game to the front (or the sim plays it)
 	void ShowScreen(bool bShow);
+	void CreateUI(); // the Common UI root and the shell (once the player controller is there)
 public:
 	// Management's data folder for this run ("" = management's default). Used for every league built here.
 	static std::string DataDir();
 private:
 
 	std::unique_ptr<fmgmt::Front> Front;
-	TSharedPtr<SFootballFront> Screen;
-	TSharedPtr<SWidget> ScreenHost;
+	UPROPERTY() TObjectPtr<UFootballMgmtRoot> Root;
+	UPROPERTY() TObjectPtr<UFootballShellScreen> ShellScreen;
+	UPROPERTY() TObjectPtr<class UFootballMatchScreen> MatchScreen; // over the shell while your game is played
 	UPROPERTY() TObjectPtr<AFootballGameDirector> Match;
 
 	// the check without a human
@@ -64,4 +70,7 @@ private:
 	float ShotTime = 1.f;
 	float SettledFor = 0.f;
 	bool bShotTaken = false;
+	FString GoTo;              // -FootballFrontGo
+	bool bAutoContinue = false; // -FootballFrontContinue
+	int AutoContinueState = 0;  // 0 not yet, 1 stepping, 2 stopped
 };

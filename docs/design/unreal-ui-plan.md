@@ -26,6 +26,12 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
 4. **The Unreal shell:** a style (fonts, colours, brushes), the shared widgets (tile, pill, rating pill, chip),
    the top bar with back and forward, sections and tabs (LB/RB), the action bar, the staff ticker, Continue a day
    at a time.
+   *Done 2026-12-03:* `FootballUIStyle` (the look, the shared widgets, the ticker), `FootballShell` (the shell, Slate
+   in C++), `FootballMgmtScreens` (Common UI: a root with a screen stack; the shell screen takes Back and the menu
+   input; for your 3D game a match screen goes on top with the game's input and comes off after). The league and
+   team pick before it is the old screen. Not yet: icons and the final font (downloads for Rob to approve), the
+   bell's to-do list and save / load (they open screens of step 6). Checks: `-FootballFrontGo=<Section>/<Screen>`
+   and `-FootballFrontContinue` (the shell's own Continue) with `-FootballFrontAuto` and a shot.
 5. **Home's This week and the six section overviews.**
 6. **The built screens, one at a time** (Roster, Depth chart, Game plan, Trades, Free agency, ...), each with its
    controller pass (focus order, face-button actions).
