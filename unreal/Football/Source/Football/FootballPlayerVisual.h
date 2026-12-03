@@ -2,7 +2,17 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "FootballPlayerVisual.generated.h"
+
+// The QB throws with the mocap clip (QB_ThrowMocap; Rob 2026-12-03: the default, to be tuned); -FootballKeyedThrow: the
+// hand-keyed QB_Throw.
+inline bool FootballMocapThrow()
+{
+	static const bool b = !FParse::Param(FCommandLine::Get(), TEXT("FootballKeyedThrow"));
+	return b;
+}
 
 class UAnimSequence;
 struct FTransformTrajectory;
@@ -43,6 +53,8 @@ public:
 	void SetTeam(bool bOffense);
 	void SetBodyScale(float Scale);
 	FVector GetHandLocation() const;
+	// Where the held ball is drawn: 8 cm ahead of the right wrist (the way he faces), or in the mocap throw, in his palm.
+	FVector GetBallLocation() const;
 	void ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds);
 	// Animation step 2: the body's path for motion matching (world space, -1 s .. +1 s: the actor's location and yaw;
 	// FootballLookAhead). bValid false: no path (pre-snap): step 1's clips play.
@@ -226,6 +238,7 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
 	// The QB's clips (Content/Animation/QB): the drops in QbDrops' order, the throw, the set's shuffle.
 	UPROPERTY() TObjectPtr<UAnimSequence> QbClips[QbClipShuffle + 1];
+	UPROPERTY() TObjectPtr<UAnimSequence> QbMocapThrow; // QB_ThrowMocap (art/qb/mocap_throw.py), the throw unless -FootballKeyedThrow
 	float QbTurn = 0.f, QbTurnHold = 0.f, QbTurnFix = 0.f; // degrees the drawn body is turned from his facing now; held
 	                                                        // (HoldQbTurn); still to ease out (ShowQb)
 	bool bQbTurnHeld = false;

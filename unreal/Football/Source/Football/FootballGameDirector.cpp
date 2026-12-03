@@ -110,6 +110,7 @@ void AFootballGameDirector::BeginPlay()
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseBot"))) bOffenseBot = true;
+		FParse::Value(FCommandLine::Get(), TEXT("FootballBotThrowAt="), BotThrowAt);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSwitchDelay="), SwitchDelay);
 		SwitchDelay = FMath::Clamp(SwitchDelay, 0.f, 2.f);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
@@ -684,7 +685,7 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	else if (bOff)
 	{
 		// (-FootballOffenseBot: the stick left alone - your drop - and the first read's button at 2.4 s.)
-		const fsim::Input In = bOffenseBot ? fsim::Input::from_stick({}, Play->world().time() >= 2.4 ? fsim::kReceiverButtons[0] : fsim::kButtonNone) : ReadPad(PC, false);
+		const fsim::Input In = bOffenseBot ? fsim::Input::from_stick({}, Play->world().time() >= BotThrowAt ? fsim::kReceiverButtons[0] : fsim::kButtonNone) : ReadPad(PC, false);
 		Play->step(&In);
 		HeldInput = In;
 		bHeldHuman = true;
@@ -884,7 +885,7 @@ void AFootballGameDirector::PlaceBall(float Alpha)
 	if (Curr.Holder >= 0 && (Curr.BallState == fsim::BallState::Held || Coast.Moving(Curr.Holder)))
 	{
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
-		const FVector At = V->GetHandLocation() + V->GetActorForwardVector() * 8.f;
+		const FVector At = V->GetBallLocation();
 		BallHandOff.Held(At);
 		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
 	}

@@ -167,7 +167,8 @@ private:
 	bool bHeldDefence = false;
 	int32 UserDefender = -1;         // the body you play on defence (picked pre-snap; the sim switches it in play)
 	bool bDefenceBot = false;
-	bool bOffenseBot = false; // -FootballOffenseBot (captures): snaps, hands off the stick, throws to the first read at 2.4 s
+	bool bOffenseBot = false; // -FootballOffenseBot (captures): snaps, hands off the stick, throws to the first read at BotThrowAt
+	float BotThrowAt = 2.4f;  // s after the snap (-FootballBotThrowAt=<s>)
 	bool bBotSwitched = false;
 	double Accumulator = 0.0;
 	float PlayTime = 0.f;

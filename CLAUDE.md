@@ -116,7 +116,8 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   `AFootballGameDirector`: you play Home both ways - on offense pick the play and the QB's eyes
   pre-snap, then play QB / ball carrier; on defence the AI calls it and you play one defender
   (rulebook 38; `-FootballSwitchDelay=<s>`, `-FootballDefenceBot` a scripted user for captures; `-FootballOffenseBot` the same on offense: snaps, leaves the stick
-  alone - your drop - and throws to A at 2.4 s; with `-FootballGifDir` it shoots only your live snaps);
+  alone - your drop - and throws to A at 2.4 s (`-FootballBotThrowAt=<s>`); with `-FootballGifDir` it shoots only your live snaps;
+  the QB throws with the mocap clip (`art/qb/mocap_throw.py`, the ball in his palm), `-FootballKeyedThrow` the old hand-keyed one);
   `-FootballOffenseOnly` the old way (every offense, both teams, defences AI); `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
