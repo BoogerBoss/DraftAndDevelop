@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -15,6 +16,7 @@
 #include "footballsim/drill.h"
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "footballsim/playbook.h"
 #include "footballsim/tackledrill.h"
 
 using namespace fsim;
@@ -1095,6 +1097,41 @@ int run_games(int games, bool show_log)
     return 0;
 }
 
+// The playbook checker (#138, rulebook 44): validates data/plays (or <dir>/plays) and prints its errors, notes and a
+// summary of the library. Exit 1 when it has errors.
+static int run_playcheck(const char* dir)
+{
+    std::unique_ptr<PlayLibrary> lib;
+    const std::string d = dir ? dir : play_data_dir();
+    try {
+        lib = load_play_library(d);
+    } catch (const std::exception& e) {
+        std::printf("%s\n", e.what());
+        return 1;
+    }
+    const PlayCheck c = check_play_library(*lib);
+    std::printf("Play library %s/plays: %zu formations, %zu pass plays, %zu runs\n", d.c_str(), lib->formations.size(), lib->pass.size(),
+                lib->run.size());
+    int pa = 0, screens = 0, te = 0;
+    for (std::size_t i = 0; i < lib->pass.size(); ++i) {
+        const PassConcept& p = lib->pass[i];
+        pa += p.fake > 0;
+        screens += lib->pass_info[i].family == "screen";
+        te += p.te_concept;
+        std::printf("  pass %-16s %-12s %-6s %s\n", lib->pass_info[i].id.c_str(), lib->pass_info[i].family.c_str(), to_string(p.drop),
+                    p.read_text);
+    }
+    for (std::size_t i = 0; i < lib->run.size(); ++i)
+        std::printf("  run  %-18s %-12s hole %+.1f  share %.3f\n", lib->run_info[i].id.c_str(), lib->run_info[i].family.c_str(),
+                    double(lib->run[i].hole_y), double(lib->run[i].weight));
+    std::printf("Pass plays: %d play-action, %d screens, %d tight-end concepts\n", pa, screens, te);
+    std::printf("\n%zu errors\n", c.errors.size());
+    for (const std::string& e : c.errors) std::printf("  ERROR %s\n", e.c_str());
+    std::printf("%zu notes\n", c.notes.size());
+    for (const std::string& n : c.notes) std::printf("  note  %s\n", n.c_str());
+    return c.errors.empty() ? 0 : 1;
+}
+
 int main(int argc, char** argv)
 {
     int reps = 400;
@@ -1149,6 +1186,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--pabite") && i + 1 < argc) g_pabite = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--zone") && i + 1 < argc) g_zone = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--playcheck")) return run_playcheck(i + 1 < argc && argv[i + 1][0] != '-' ? argv[i + 1] : nullptr);
         if (!std::strcmp(argv[i], "--pacheck") && i + 1 < argc) g_pacheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
