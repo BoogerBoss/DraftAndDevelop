@@ -90,6 +90,12 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   `docs/research/broadcast-transcripts.md`). Every count stays at zero: `ithink`, `nobody`, `record`, `bare`,
   `filler`, `flag`, `nameless`, `clock` (`{clock}` already ends in "left": never "{clock} left", "{clock} to go" or
   "at {clock}"). `--game FILE` checks a called game.
+- **Variety** (Rob 2026-12-03: "a variable feel and sound"): a rule heard many times a game needs many ways of
+  saying it, the same thought paraphrased ("They'll be looking to get to third and manageable" / "A few yards here
+  and third down gets a lot easier"). `tune --booth 40` prints the repetition: the share of lines that repeat a
+  wording already said that game (target under 10%) and the most-used wording's uses a game (no more than 4);
+  `--booth-rules` lists the most-heard rules, the first place to add variants. Fact `down_again`: the same down
+  as the last snap (a flag), so "the first third down of the day" isn't said on a replay.
 - **A long line (14+ words) is said once a game**: when a rule's long variants are used up it steps aside for the next
   rule (short lines repeat freely). Detail lines about the tackle (`call.*.down.*`) are capped at two a game.
 - **No take on a play a flag wiped out**: an accepted flag on the play means no analyst line about the play.

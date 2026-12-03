@@ -43,7 +43,7 @@ const std::vector<std::string> kSnapFacts = {
     "shell", "play_action", "under_center", "screen", "air_yards", "yac", "gain", "first_down", "short_of_line", "near_line",
     "td", "turnover", "fumble", "fumble_lost", "safety", "route", "has_route", "route_depth", "quick", "throw_type",
     "throw_reason", "zone", "side", "big_play", "missed", "broken", "moves", "move_won", "bounced", "stuffed", "before_contact",
-    "after_contact", "spot_play", "spot_said", "read_step", "blind", "disguised", "unblocked", "picks", "busted", "stuff_cause", "pressure_source",
+    "after_contact", "spot_play", "spot_said", "down_again", "read_step", "blind", "disguised", "unblocked", "picks", "busted", "stuff_cause", "pressure_source",
     "sep_catch", "caught_by_other", "foul", "foul_on_offense", "foul_accepted", "has_carrier", "has_tackler", "has_coverer",
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
@@ -1574,6 +1574,8 @@ void Booth::presnap(const fsim::GameState& s, const PreSnapLook* look)
     before_facts(f, rec, nullptr);
     drive_facts(f, rec);
     f["spot_said"] = spot_said_.first == o && spot_said_.second == int(rec.yardline);
+    // the same down again (a flag before or on the last snap): "the first third down of the day" is already behind them
+    f["down_again"] = rec.down >= 2 && last_down_.first == o && last_down_.second == int(rec.down);
     gap_ = f["hurry"] > 0 ? 22 : 38;
     if (look && look->personnel > 0) personnel_facts(f, o, look->personnel);
     say("PreSnap", "set-up", f, -6, rec.quarter, rec.clock / 10.0);
@@ -1638,6 +1640,7 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
     }
     score_ = after.score;
     last_kind_ = int(rec.kind);
+    last_down_ = {int(rec.offense), int(rec.down)};
 }
 
 void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetail* d)
@@ -1896,6 +1899,8 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     // the last result gave this spot: the set-up needn't say it again (re-review: "Down at the twenty-six." then
     // "second and six, the Freedom twenty-six")
     f["spot_said"] = spot_said_.first == o && spot_said_.second == int(rec.yardline);
+    // the same down again (a flag before or on the last snap): "the first third down of the day" is already behind them
+    f["down_again"] = rec.down >= 2 && last_down_.first == o && last_down_.second == int(rec.down);
     spot_said_ = {-1, -1};
     const int end_yl = std::clamp(int(rec.yardline) + static_cast<int>(std::lround(gain)), 1, 99);
     tok_["spot_end"] = spot_words(end_yl, off, def);

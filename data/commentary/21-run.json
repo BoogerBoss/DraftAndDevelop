@@ -67,7 +67,7 @@
      "{tackler} wraps up {carrier} right away. {gain_said}.",
      "Big stop by {tackler}. {carrier} for {gain}.",
      "{carrier} has nowhere to go, and {tackler} brings him down. {gain_said}.",
-     "{tackler} knifes in and drops {carrier}. {gain_said}."]},
+     "{tackler} knifes in and drops {carrier}. {gain_said}.", "{carrier} runs right into {tackler}. {gain_said}.", "Nothing there for {carrier}. {tackler} makes sure of it. {gain_said}.", "{tackler} beats his man and gets {carrier}. {gain_said}.", "{carrier} looks for a crease... {tackler} closes it. {gain_said}.", "{tackler} sniffs it out. {carrier} for {gain}.", "Stuffed by {tackler}! {gain_said}."]},
   {"id": "call.run.good", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"kind_run": 1, "has_carrier": 1, "gain": [6, 9.99]},
    "lines": [
      "{carrier} finds a crease... {gain_said}.",

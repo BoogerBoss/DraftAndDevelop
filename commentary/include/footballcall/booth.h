@@ -327,6 +327,7 @@ private:
     int careless_team_ = -1, dog_team_ = -1, cold_team_ = -1;
     std::array<bool, 2> giveaway_told_{};          // a note told this team's giveaways
     int last_kind_ = -1;                           // the last record's PlayKind
+    std::pair<int, int> last_down_{-1, -1};        // the last record's (offense, down)
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::vector<Said> spotted_;

@@ -103,7 +103,7 @@
      "Tight window, {coverer} right there... {catcher} holds on! {gain_said}.",
      "{coverer} all over him... {catcher} still comes down with it! {gain_said}.",
      "{catcher} and {coverer} both go for it... {catcher} wins! {gain_said}.",
-     "Blanket coverage from {coverer}... and {catcher} makes the catch! {gain_said}."]},
+     "Blanket coverage from {coverer}... and {catcher} makes the catch! {gain_said}.", "{coverer} has him blanketed... {catcher} catches it anyway! {gain_said}.", "Thrown into traffic... {catcher} hauls it in over {coverer}! {gain_said}.", "{catcher} fights {coverer} for it... and comes away with it! {gain_said}.", "{coverer} is draped all over him, and {catcher} still makes the grab. {gain_said}.", "No room at all... {catcher} squeezes it in front of {coverer}! {gain_said}."]},
   {"id": "call.pass.td", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "td": 1}, "priority": 6, "lines": ["{qb} throws... caught! Touchdown, {catcher}!", "{qb} finds {catcher}... in the end zone! Touchdown!", "Touchdown! {qb} to {catcher}!", "{qb} to {catcher}... he's in! Touchdown {off}!", "{qb} fires... got him! Touchdown, {catcher}!", "{qb}... {catcher}... touchdown!", "{qb} throws {throw_where}... caught in the end zone by {catcher}! Touchdown {off}!", "{qb} finds him! {catcher}, touchdown!", "Touchdown! {catcher} hauls it in!", "{qb} throws... {catcher} has it... and that's six! Touchdown!", "There it is! {qb} to {catcher}, touchdown!", "{catcher}! Touchdown, the {off}!"]},
   {"id": "call.run.td.gone", "event": "PlayCall", "speaker": "pbp", "slot": "live", "priority": 7, "when": {"kind_run": 1, "has_carrier": 1, "td": 1, "gain": {"min": 40}}, "lines": ["{carrier} breaks it... he's gone! Nobody's catching him! That's {gain}, touchdown {off}!", "{carrier} through the line... and he's off! All the way! {gain} for the touchdown!", "Handoff, {carrier}... he's into the clear... touchdown {off}! That's {gain}!"]},
   {"id": "call.pass.td.long", "event": "PlayCall", "speaker": "pbp", "slot": "live", "priority": 7, "when": {"completed": 1, "has_target": 1, "td": 1, "gain": {"min": 40}}, "lines": ["{qb} to {catcher}... he's behind them... touchdown {off}! That's {gain}!", "{qb} throws {throw_where}... {catcher} has it and he's gone! {gain}, touchdown!", "{qb} finds {catcher}, and nobody's going to catch him! A {gain} touchdown play!"]},
@@ -198,7 +198,7 @@
      "Batted away by {breaker}. Incomplete.",
      "{breaker} gets a piece of it. Incomplete.",
      "{breaker} breaks it up! Nice play.",
-     "Thrown for {target}... {breaker} swats it down!"]},
+     "Thrown for {target}... {breaker} swats it down!", "{breaker} is right there to knock it loose!", "{qb} to {target}... no! {breaker} gets a hand in.", "{breaker} reads it all the way and breaks it up.", "Good coverage by {breaker}, and it's incomplete.", "{target} had a step, but {breaker} closes and knocks it away."]},
   {"id": "call.pass.tipped", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"incomplete": 1, "tipped": 1},
    "lines": [
      "{qb}'s pass is batted down at the line!",
@@ -265,7 +265,7 @@
      "{qb}, three steps and out. {catcher} for {gain}.",
      "Quick game, {catcher} on {route}. {gain_said}.",
      "{qb} catches the snap and fires. {catcher} for {gain}.",
-     "In and out of {qb}'s hands. {catcher} for {gain}."]},
+     "In and out of {qb}'s hands. {catcher} for {gain}.", "{qb} takes the snap and lets it go. {catcher} for {gain}.", "Rhythm throw to {catcher} on {route}. {gain_said}.", "Fast release, {catcher} for {gain}.", "{qb} doesn't hold it long. {catcher} on {route}, {gain}.", "Catch and throw from {qb}. {catcher} for {gain}.", "{catcher} on {route}, and {qb} hits him right on time. {gain_said}."]},
   {"id": "call.pass.checkdown", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "throw_reason": 5},
    "lines": [
      "{qb} dumps it off, {catcher} for {gain}.",
@@ -280,7 +280,7 @@
      "{qb} to {catcher}, and they swarm him. {gain_said}.",
      "{catcher} has nowhere to go. {gain_said}.",
      "Caught by {catcher}, buried right away. {gain_said}.",
-     "{catcher} on {route}, and the defense is waiting. {gain_said}."]},
+     "{catcher} on {route}, and the defense is waiting. {gain_said}.", "{catcher} gets it and gets nothing. {gain_said}.", "Swarmed as soon as it arrives. {catcher}, {gain_said}.", "{catcher} never had a chance. {gain_said}.", "{qb} dumps it to {catcher}, and the defense is all over it. {gain_said}."]},
   {"id": "call.pass.short.yac", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "yac": {"min": 12}},
    "lines": [
      "{catcher} on {route}... he turns it up... still going! {gain_said}!",
@@ -330,7 +330,7 @@
      "{catcher} catches it, reaches... for {hedge}. He's got the first.",
      "{catcher}, {hedge}, and the spot gives him the first down.",
      "Caught by {catcher} for {hedge}... just enough.",
-     "{catcher} fights for it... for {hedge}. First down."]},
+     "{catcher} fights for it... for {hedge}. First down.", "{catcher} stretches for it... for {hedge}. That's a first down.", "{qb} to {catcher}, right at the marker... for {hedge}. They give him the first.", "{catcher} lunges forward... {hedge}, and it's a first down.", "Short throw to {catcher}, and he turns upfield... for {hedge}. Enough."]},
   {"id": "call.pass.near.short", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "near_line": 1, "first_down": 0}, "priority": 2,
    "lines": [
      "{catcher} makes the catch... for {hedge}... just short.",
@@ -345,7 +345,7 @@
      "{catcher} on {route}, and he gets the first. {gain_said}.",
      "{qb} to {catcher}... past the sticks. {gain_said}.",
      "Third down converted. {catcher} for {gain}.",
-     "{catcher} runs {route} and moves the chains. {gain_said}."]},
+     "{catcher} runs {route} and moves the chains. {gain_said}.", "{qb} finds {catcher} on third down, and the chains move. {gain_said}.", "{catcher} on {route}... got it! First down. {gain_said}.", "Third down, {qb} to {catcher}, and that'll do it. {gain_said}.", "{catcher} sits down past the marker. First down. {gain_said}.", "{qb} keeps the drive alive. {catcher} on {route}. {gain_said}."]},
   {"id": "call.pass.third.conv.medium", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": [10, 19.99], "has_route": 1, "first_down": 1, "down": 3, "near_line": 0},
    "lines": [
      "Third down... {qb} fires {zone}... {catcher}! First down! {gain_said}.",
@@ -381,7 +381,7 @@
      "Incomplete on third down. {target} was the target.",
      "{qb} throws {zone}... incomplete. Third down falls short.",
      "Third down pass... can't connect with {target}.",
-     "{qb} for {target} on third down. Incomplete."]},
+     "{qb} for {target} on third down. Incomplete.", "{qb} looking for {target} on third down... it falls incomplete.", "Third down... {target}... no!", "Off target. {target} can't get to it on third down.", "{qb} throws for {target}, and it's knocked down. Incomplete on third.", "Third down, and {qb} misses {target}."]},
   {"id": "call.pass.incomplete.fourth", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"incomplete": 1, "has_target": 1, "going_for_it": 1}, "priority": 1,
    "lines": [
      "Fourth down... {qb} for {target}... incomplete!",
