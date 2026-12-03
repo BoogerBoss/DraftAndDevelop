@@ -628,10 +628,48 @@ struct App {
         }
     }
 
+    // Continue in the second layout: a day at a time with Home on screen, so its week strip walks to the stop
+    // (Rob 2026-12-03). Each day is a Continue stopped at the day's end (the window's Stop, which a save replays).
+    bool stepping = false;
+    double stepNext = 0, stepGap = 0.3;
+    int stepFrom = 0;
+    void step_day()
+    {
+        if (!stepping || busy || GetTime() < stepNext) return;
+        const int before = w().today;
+        w().dailyHooks.push_back({"proto-step", [this](World&) { s->stop_request = true; }});
+        const Stop st = s->advance();
+        auto& hooks = w().dailyHooks;
+        hooks.erase(std::remove_if(hooks.begin(), hooks.end(), [](const auto& h) { return h.first == "proto-step"; }), hooks.end());
+        if (st.kind == StopKind::None && w().today > before) {
+            stepNext = GetTime() + stepGap;
+            return;
+        }
+        end_steps();
+    }
+    void end_steps()
+    {
+        stepping = false;
+        const std::string line = fmt("%d day%s: %s to %s", w().today - stepFrom, w().today - stepFrom == 1 ? "" : "s", date_label(stepFrom).c_str(), date_label(w().today).c_str());
+        if (s->last_sim.empty()) s->last_sim.push_back(line);
+        else s->last_sim.front() = line;
+        on_stop();
+    }
+
     void start_continue()
     {
-        if (busy) return;
+        if (busy || stepping) return;
         if (GetTime() - stopTime < 0.5) return; // a double-click can't skip a stop
+        if (v2) {
+            stepping = true;
+            stepFrom = w().today;
+            const int n = std::max(1, s->next_stop().day - w().today);
+            stepGap = std::min(0.3, 4.0 / n); // a long way (the offseason) still takes about four seconds
+            stepNext = GetTime();
+            message.clear();
+            go("Home", "Hub");
+            return;
+        }
         busy = true;
         done = false;
         busyLine = s->next_stop_line();
@@ -1113,6 +1151,17 @@ void App::stop_banner()
         const ImVec2 o = ImGui::GetWindowPos(), z = ImGui::GetWindowSize();
         ImGui::GetWindowDrawList()->AddRectFilled(o, ImVec2(o.x + 4, o.y + z.y), u32(st.hard ? look::bad : look::accent), 6, ImDrawFlags_RoundCornersLeft);
     }
+    if (stepping) { // Continue, a day at a time: where it's going, not the day's "stopped"
+        const Stop nx = s->next_stop();
+        std::string to = nx.label;
+        ImGui::TextColored(look::accentSoft, "Continuing to %s", to.c_str());
+        ImGui::TextColored(look::muted, "%d day%s gone, %d to go  ·  Stop holds it here", w().today - stepFrom, w().today - stepFrom == 1 ? "" : "s", std::max(0, nx.day - w().today));
+        ImGui::EndChild();
+        if (v2) ImGui::PopStyleVar();
+        ImGui::PopStyleColor();
+        if (v2) ImGui::Dummy(ImVec2(0, 4));
+        return;
+    }
     ImGui::TextColored(v2 ? look::accentSoft : kGold, "%s", st.label.c_str());
     switch (st.kind) {
     case StopKind::GameDay: ImGui::TextWrapped("Game day. Check the depth chart; Continue plays the game (the sim, fast mode) and stops at Monday's recap."); break;
@@ -1289,7 +1338,10 @@ void App::frame()
     }
     if (ImGui::IsKeyPressed(ImGuiKey_F2, false)) v2 = !v2;
     if (v2) {
-        if (!busy) clock = has_draft_today() ? s->draft_clock() : DraftClock{};
+        if (!busy) {
+            step_day();
+            clock = has_draft_today() ? s->draft_clock() : DraftClock{};
+        }
         nav_track();
         top_bar2();
         main_area2();
@@ -5083,6 +5135,8 @@ void App::top_bar2()
     ImGui::PushStyleColor(ImGuiCol_Text, look::accentSoft);
     if (clock.live) {
         if (ImGui::Button(clock.yours ? "Staff pick" : "Next pick", ImVec2(156, 40))) start_job("The next pick", [this] { s->draft_next(); });
+    } else if (stepping) {
+        if (ImGui::Button("Stop  " ICON_FA_STOP, ImVec2(156, 40))) end_steps();
     } else if (ImGui::Button("Continue  " ICON_FA_FORWARD, ImVec2(156, 40))) start_continue();
     pop_font();
     ImGui::PopStyleVar(2);
@@ -6518,7 +6572,8 @@ void App::home_week()
             v2_caps(i == 0 ? "today" : kWdName[weekday(dd)], i == 0 ? look::accentSoft : look::muted);
             ImGui::SetCursorScreenPos(ImVec2(x + 12, o.y + 46));
             ImGui::BeginGroup();
-            const int toGame = ng.opponent.empty() ? -1 : ng.day - dd;
+            int toGame = ng.opponent.empty() ? -1 : ng.day - dd;
+            if (toGame < 0 && !ng.opponent.empty()) toGame = ng.day + 7 - dd; // after this game: next week's rhythm
             push_font(look::semi, 13);
             if (toGame == 0) chip(((ng.home ? "vs " : "@ ") + abbr(ng.opponent)).c_str(), look::accent, look::onAccent, 0, false);
             else {
@@ -7377,6 +7432,7 @@ struct Args {
     std::uint64_t seed = 2027;
     int stops = 0, width = 1600, height = 900, picks = 0, toWeek = 0;
     bool toMine = false, planShot = false, toExpiring = false, toFa = false;
+    int stepDays = -1;
     bool shotMode = false, open = false; // open: the shot set-up, then the window stays open to click through
     bool classic = false;    // start in the first layout
     std::string accent;      // the mock-ups' accent (see the list in main; "" = cobalt)
@@ -7468,6 +7524,7 @@ int main(int argc, char** argv)
         else if (k == "--view") a.view = val();
         else if (k == "--shot") { a.shot = val(); a.shotMode = true; }
         else if (k == "--open") a.open = true;
+        else if (k == "--step-days") a.stepDays = std::atoi(val().c_str()); // Continue, then N days stepped (the Home walk)
         else if (k == "--save") a.save = val();
         else if (k == "--picks") a.picks = std::atoi(val().c_str());
         else if (k == "--to-my-pick") a.toMine = true;
@@ -7654,6 +7711,15 @@ int main(int argc, char** argv)
                 if (best) app.negPlayer = best->id;
             }
         }
+    }
+    if (a.stepDays >= 0) { // the day-at-a-time Continue, N days in (or to the stop)
+        app.stopTime = -10;
+        app.start_continue();
+        for (int k = 0; k < a.stepDays && app.stepping; ++k) {
+            app.stepNext = 0;
+            app.step_day();
+        }
+        std::printf("step-days: today %s, stepping %d, stop %s\n", date_label(app.w().today).c_str(), app.stepping ? 1 : 0, app.s->stop().label.c_str());
     }
     int frames = 0;
     while (!WindowShouldClose()) {
