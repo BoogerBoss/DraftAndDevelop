@@ -454,7 +454,9 @@ flag gave a first down); snap only: `wiped_td`, `wiped_pick` (the flag took a to
 `{ref_head}` ("Holding, offense" / "Defensive holding"), `{ref_call}` ("Ten-yard penalty. Repeat second down." / "Spot
 of the foul. Automatic first down." / "The penalty is declined. Third down." / "Replay second down."), `{ref_foul}`,
 `{ref_foul_lower}`, `{ref_side}`, `{ref_side_cap}`. The man flagged, when the sim knows him: `has_fouler` / `{fouler}`,
-`has_fouler_pos` / `{fouler_pos}` ("left tackle"), `fouler_nth` / `{fouler_nth}` (his flags today, this one included:
+`has_fouler_pos` / `{fouler_pos}` ("left tackle"), `has_fouler_number` / `{fouler_number}` ("number seventy-four": the
+jersey management deals him from the league's ranges, `mgmt/.../jersey.h`; the referee's `{ref_head}` uses it, else
+the position), `fouler_nth` / `{fouler_nth}` (his flags today, this one included:
 "third").
 
 `Tally` (play-by-play, slot `tally`; snap facts and tokens): on a snap the analyst let go by (no analyst, angle or

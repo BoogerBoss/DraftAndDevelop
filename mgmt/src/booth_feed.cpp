@@ -1,4 +1,5 @@
 #include "footballmgmt/booth_feed.h"
+#include "footballmgmt/jersey.h"
 
 #include <algorithm>
 #include <cmath>
@@ -590,7 +591,10 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         }
     const std::string homeCity = w.L.team(ids[0]).city;
     const bool neutral = m.request.neutral;
-    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
+    // Jersey numbers (the referee's "number seventy-four"), dealt from the league's ranges (jersey.h).
+    auto numbers = std::make_shared<std::array<std::map<std::string, int>, 2>>();
+    for (int s = 0; s < 2; ++s) (*numbers)[std::size_t(s)] = jersey_numbers(w, ids[std::size_t(s)]);
+    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
         const Player* p = who(*wp, mc, side, person);
         if (!p) return;
         World& W = *wp;
@@ -602,6 +606,14 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
                 f["pos_group"] = g + 1;
                 t["pos_words"] = kGroups[g].second;
             }
+        {
+            const auto& nums = (*numbers)[std::size_t(side)];
+            const auto it = nums.find(p->id);
+            if (it != nums.end()) {
+                f["has_jersey"] = 1;
+                f["jersey"] = it->second;
+            }
+        }
         f["rookie"] = p->yearsPro == 0;
         f["years_pro"] = p->yearsPro;
         f["draft_round"] = file.draftRound;

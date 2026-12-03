@@ -189,6 +189,29 @@ TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every b
     CHECK(!L.w.gameEngine);
 }
 
+// Jersey numbers (#110: the referee's "number seventy-four"): dealt from the league's ranges, one a man per team.
+#include "footballmgmt/jersey.h"
+
+TEST_CASE("jersey numbers: every man one, none shared on a team, inside his position's ranges, the same each call")
+{
+    Lab L;
+    for (int ti = 0; ti < 4; ++ti) {
+        const std::string team = L.w.L.teams[std::size_t(ti)].id;
+        const std::map<std::string, int> nums = jersey_numbers(L.w, team);
+        CHECK(nums == jersey_numbers(L.w, team));
+        CHECK(nums.size() >= L.w.on_team(team, Status::Roster).size());
+        std::set<int> seen;
+        for (const auto& [id, n] : nums) {
+            CHECK_MESSAGE(seen.insert(n).second, team << " shares number " << n);
+            const Player* p = L.w.player(id);
+            REQUIRE(p != nullptr);
+            if (p->group == "QB") CHECK(n <= 19);
+            if (p->group == "OL") CHECK((n >= 50 && n <= 79));
+            if (p->group == "CB" || p->group == "S") CHECK(n <= 49);
+        }
+    }
+}
+
 // #110 C8: the commentary booth's feed - real names, public background, season memory.
 #include "footballcall/broadcast.h"
 #include "footballmgmt/booth_feed.h"
@@ -210,9 +233,11 @@ TEST_CASE("booth feed: real names and public background; the booth says them; se
     CHECK(f["rookie"] == (qb->yearsPro == 0 ? 1 : 0));
     CHECK(f["years_pro"] == qb->yearsPro);
     CHECK(f["career_td"] == -1); // no engine: unknown
+    CHECK(f["has_jersey"] == 1);
+    CHECK(f["jersey"] == jersey_numbers(L.w, home).at(qb->id));
     if (!qb->college.empty()) CHECK(t["college"] == qb->college);
     // Nothing hidden: no rating, potential or personality crosses (only these keys).
-    const std::set<std::string> allowed = {"rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
+    const std::set<std::string> allowed = {"has_jersey", "jersey", "rookie", "years_pro", "draft_round", "pro_bowls", "contract_year", "revenge", "career_td",
                                            "career_pass_td", "rep_deep_thrower", "rep_scrambler", "rep_ball_hawk",
                                            // public too (#110 groups 2-5): roster firsts, the injury report, league leaders, ties
                                            "debut", "first_start", "new_team", "inj_status", "new_deal", "draft_pick", "draft_ago",

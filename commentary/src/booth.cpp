@@ -79,7 +79,7 @@ const std::vector<std::string> kSnapFacts = {
     // takes the lead; cb_key: the key to the game happening (its kind); cb_giveaways: a team the booth noted for its
     // giveaways gives it away again)
     "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "wiped_td", "wiped_pick", "wiped_gain", "wiped_stop",
-    "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "personnel", "heavy", "shown_shell", "cb_careless", "cb_turnover", "cb_upset", "cb_key",
+    "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number", "personnel", "heavy", "shown_shell", "cb_careless", "cb_turnover", "cb_upset", "cb_key",
     "cb_giveaways", "cb_careful"};
 const std::vector<std::string> kSnapTokens = {
     "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
@@ -99,7 +99,7 @@ const std::vector<std::string> kSnapTokens = {
     // Tier 3: the referee's call (ref_foul "Holding", ref_side "offense", ref_call "Ten-yard penalty. Repeat second
     // down."), the count (foul_nth "third", flag_nth), the spot after the play, the offense's rushing today, the box
     "ref_foul", "ref_foul_lower", "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "spot_next",
-    "off_rush_words", "box_words", "fouler", "fouler_pos", "fouler_nth"};
+    "off_rush_words", "box_words", "fouler", "fouler_pos", "fouler_nth", "fouler_number"};
 const std::vector<TokenNeed> kSnapNeeds = {
     {"run_side", "run_crossed", 1, 1}, {"run_gap", "run_crossed", 1, 1}, {"run_scheme", "run_scheme", 1, 6},
     {"foul_yards", "foul_yards", 1, kAny}, {"leader_before", "tied_before", 0, 0}, {"trailer_before", "tied_before", 0, 0},
@@ -122,7 +122,7 @@ const std::vector<TokenNeed> kSnapNeeds = {
     {"ties_place", "ties_kind", 1, 3}, {"ref_foul", "foul", 1, kAny}, {"ref_foul_lower", "foul", 1, kAny},
     {"ref_side", "foul", 1, kAny}, {"ref_side_cap", "foul", 1, kAny}, {"ref_call", "foul", 1, kAny}, {"ref_head", "foul", 1, kAny},
     {"foul_nth", "foul_repeat", 1, kAny}, {"flag_nth", "flag_count_team", 1, kAny}, {"off_rush_words", "off_rush_today", 1, kAny},
-    {"box_words", "box", 1, kAny}, {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}};
+    {"box_words", "box", 1, kAny}, {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}, {"fouler_number", "has_fouler_number", 1, 1}};
 
 const std::vector<std::string> kKickFacts = {
     "quarter", "clock", "margin", "wp", "two_minute", "late_close", "blowout", "early", "playoff", "overtime", "kick_result",
@@ -134,13 +134,13 @@ const std::vector<std::string> kKickFacts = {
     "foul_yards", "foul_first_down", "tied_before", "roll", "roll2",
     // Tier 3: the down before a kick (a punt or a kick in going-for-it country), the flag's count, the kneel
     "down", "distance", "yardline", "to_goal", "fg_range_now", "timeouts_off", "timeouts_def", "ends_game", "kneel_first",
-    "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth"};
+    "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number"};
 const std::vector<std::string> kKickTokens = {
     "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
     "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time", "kicker_game",
     "kicker_season_fg", "kicker_season_long", "kicker_fifty", "foul_yards", "margin_words", "score_before", "leader_before",
     "trailer_before", "qb", "timeouts_def_words", "timeouts_off_words", "clock", "spot", "down_distance", "ref_foul", "ref_foul_lower",
-    "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "off_rush_words", "fouler", "fouler_pos", "fouler_nth"};
+    "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "off_rush_words", "fouler", "fouler_pos", "fouler_nth", "fouler_number"};
 const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {"ret", "returned", 1, 1},
                                            {"leader", "tied_now", 0, 0},       {"trailer", "tied_now", 0, 0},
                                            {"foul_words", "foul", 1, kAny},      {"flagged", "foul", 1, kAny},
@@ -156,7 +156,7 @@ const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {
                                            {"ref_side", "foul", 1, kAny}, {"ref_side_cap", "foul", 1, kAny},
                                            {"ref_call", "foul", 1, kAny}, {"ref_head", "foul", 1, kAny}, {"foul_nth", "foul_repeat", 1, kAny},
                                            {"flag_nth", "flag_count_team", 1, kAny}, {"off_rush_words", "off_rush_today", 1, kAny},
-                                           {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}};
+                                           {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}, {"fouler_number", "has_fouler_number", 1, 1}};
 
 const std::vector<std::string> kSegmentFacts = {"quarter", "tied_now", "margin_abs", "playoff", "overtime", "has_pass_leader",
                                                 "has_rush_leader", "has_rec_leader", "late_close", "blowout", "points_total",
@@ -746,8 +746,8 @@ void Booth::flag_facts(Facts& f, const PlayRecord& rec, const After& after)
     tok_["ref_side_cap"] = on_off ? "Offense" : "Defense";
     // the foul and the side as he says it ("Holding, offense"; "Defensive holding" already says it)
     tok_["ref_head"] = k == 4 || k == 7 || ft < 0 ? name : name + ", " + (on_off ? "offense" : "defense");
-    // Who (the sim records the man flagged; Rob 2026-12-02): named by the crew, and by position in the referee's call
-    // (no jersey numbers in the league yet).
+    // Who (the sim records the man flagged; Rob 2026-12-02): named by the crew; the referee gives his number when
+    // the league dealt him one ("Holding, number seventy-four, offense"), else his position.
     if (ft >= 0 && rec.foul_by >= 0) {
         const int by = rec.foul_by;
         f["has_fouler"] = 1;
@@ -766,8 +766,16 @@ void Booth::flag_facts(Facts& f, const PlayRecord& rec, const After& after)
         if (!pos.empty()) {
             f["has_fouler_pos"] = 1;
             tok_["fouler_pos"] = pos;
-            tok_["ref_head"] += ", " + pos;
         }
+        const Background& bg = background(ft, by);
+        const auto jn = bg.facts.find("jersey");
+        if (jn != bg.facts.end() && bg.facts.count("has_jersey")) {
+            const std::string num = "number " + number_words(int(jn->second));
+            f["has_fouler_number"] = 1;
+            tok_["fouler_number"] = num;
+            tok_["ref_head"] = k == 4 || k == 7 ? name + ", " + num : name + ", " + num + ", " + (on_off ? "offense" : "defense");
+        } else if (!pos.empty())
+            tok_["ref_head"] += ", " + pos;
     }
     auto cap = [](std::string w) {
         if (!w.empty()) w[0] = char(std::toupper(static_cast<unsigned char>(w[0])));

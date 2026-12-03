@@ -19,6 +19,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(footballmgmt
     src/data.cpp
     src/rules.cpp
+    src/jersey.cpp
     src/league.cpp
     src/schedule.cpp
     src/standings.cpp
