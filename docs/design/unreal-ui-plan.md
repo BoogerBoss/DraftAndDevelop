@@ -1,0 +1,29 @@
+# The management UI in Unreal (plan, 2026-12-03)
+
+Rob's decisions (2026-12-03): the UI prototype (`tools/proto`, branch proto/ui) is the spec for layout and content;
+Unreal builds it with **Common UI, screens written in C++** (widgets created from code, no designer assets beyond
+Common UI's one-time input data). Visual fidelity is the same either way (UMG and Common UI sit on Slate); Common UI
+was chosen for the controller: layered screens with input on the top one, focus restored on Back, B as Back
+everywhere, button prompts that follow the device, an action bar per screen, LB/RB tabs, menu vs game input.
+
+## Steps
+0. **Set-up (files, not editor clicks):** enable the CommonUI plugin in `Football.uproject`; the Common UI viewport
+   client in `DefaultEngine.ini`; Common Input settings in `DefaultGame.ini`; controller data per device (Xbox,
+   PlayStation, keyboard and mouse) with button icons. The icons need a licence-clean set (CC0 glyphs, e.g. a
+   public input-prompt pack): a download Rob approves first; imported by a headless editor script.
+1. **The spec:** each screen of the prototype written down: its panels, what each shows, what you can do there,
+   and the look (cobalt accent, stoplight and diamond pills, fonts, icons), plus the controller map per screen.
+2. **Views in management:** what the prototype works out itself (the best free agent at your weakest spots,
+   Sunday's starters with stand-ins, the hub numbers and to-dos) moves into new management files, one plain view
+   struct per screen, tested; the prototype then draws from them too, so both show the same numbers.
+3. **The front grows:** `front.h` (the narrow door Unreal uses) gains each screen's view and its commands, on its
+   own worker thread as now.
+4. **The Unreal shell:** a style (fonts, colours, brushes), the shared widgets (tile, pill, rating pill, chip),
+   the top bar with back and forward, sections and tabs (LB/RB), the action bar, the staff ticker, Continue a day
+   at a time.
+5. **Home's This week and the six section overviews.**
+6. **The built screens, one at a time** (Roster, Depth chart, Game plan, Trades, Free agency, ...), each with its
+   controller pass (focus order, face-button actions).
+
+Every step: Unreal screenshots (`-FootballMode=front -FootballFrontAuto=N` + a shot) beside the prototype's on the
+same league; Rob plays it. The sim doesn't change; management changes are new files plus the front's header.

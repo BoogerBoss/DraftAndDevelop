@@ -5008,10 +5008,10 @@ static void v2_ring(ImVec2 c, float r, float t, ImVec4 col, const char* big, con
 // a rounded pill (the screens under a section, filters)
 static bool v2_pill(const char* label, bool on, bool outline = false)
 {
-    push_font(look::semi, 14);
+    push_font(look::semi, 16);
     const ImVec2 ts = ImGui::CalcTextSize(label);
     const ImVec2 p = ImGui::GetCursorScreenPos();
-    const ImVec2 sz(ts.x + 28, ts.y + 12);
+    const ImVec2 sz(ts.x + 32, ts.y + 14);
     const bool clicked = ImGui::InvisibleButton(label, sz);
     const bool hov = ImGui::IsItemHovered();
     ImDrawList* d = ImGui::GetWindowDrawList();
@@ -5021,7 +5021,7 @@ static bool v2_pill(const char* label, bool on, bool outline = false)
         d->AddRect(p, q, u32(look::accent, 0.75f), sz.y * 0.5f);
     } else if (hov) d->AddRectFilled(p, q, u32(look::raised), sz.y * 0.5f);
     else if (outline) d->AddRect(p, q, u32(look::edge), sz.y * 0.5f);
-    d->AddText(ImVec2(p.x + 14, p.y + 6), u32(on || hov ? look::text : look::muted), label);
+    d->AddText(ImVec2(p.x + 16, p.y + 7), u32(on || hov ? look::text : look::muted), label);
     pop_font();
     return clicked;
 }
@@ -5849,7 +5849,7 @@ std::vector<HubTodo> App::hub_todos(const std::string& sec)
 // the section's name and line, its numbers, its to-dos
 void App::hub_top(const char* blurb, const std::vector<HubKpi>& kpis, const std::vector<HubTodo>& todos)
 {
-    stop_banner();
+    // no stop banner on the landing pages: the page itself says where you are (Rob 2026-12-03)
     const float W = ImGui::GetContentRegionAvail().x, gap = 12, h = 128;
     const float wk = std::floor(W * 0.58f);
     tile_begin("##hubk", nullptr, ImVec2(wk, h));
@@ -6385,9 +6385,10 @@ bool App::row_link(const char* id, float h)
 // ---- Home (the landing pages): this week - the game, the plan for it, practice, the depth chart - and one click to game day
 void App::home_week()
 {
-    stop_banner();
+    // no stop banner: the matchup and the checklist say where the week is (Rob 2026-12-03)
     const float gap = 12, W = ImGui::GetContentRegionAvail().x, H = ImGui::GetContentRegionAvail().y;
-    const float rA = 236, rB = 128, rC = std::max(220.0f, H - rA - rB - 2 * gap - 2);
+    const float avail = H - 2 * gap - 2; // the banner's space shared out: the game, the week's practice, then the rest
+    const float rA = std::max(236.0f, std::floor(avail * 0.36f)), rB = std::max(128.0f, std::floor(avail * 0.21f)), rC = std::max(220.0f, avail - rA - rB);
     const float wM = std::floor(W * 0.5f - gap * 0.5f), wQ = std::floor((W - wM - 2 * gap) / 2);
     const auto ng = s->next_game();
     const Standings& st = table();

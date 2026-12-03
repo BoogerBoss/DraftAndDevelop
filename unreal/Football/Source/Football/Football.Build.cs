@@ -19,7 +19,10 @@ public class Football : ModuleRules
 			"AnimationCore",
 			"PoseSearch",
 			"Slate",
-			"SlateCore"
+			"SlateCore",
+			"UMG",
+			"CommonUI",
+			"CommonInput"
 		});
 
 		// The pure C++ sim (repo root sim/) is compiled into this module, so the game runs the
