@@ -61,6 +61,10 @@ The measurement contradicts real football, so the band stays and the gap is the 
   11 and 12 personnel share (-0.01, -0.11), play-action rate (0.10), 4th-down go rate (0.24), 4th-down calls the model
   agrees with (0.08), win probability lost by decisions (-0.02). Real teams keep these under the same play-caller;
   the sim's teams don't carry a style from season to season. Stay Skill.
+  - **Partly fixed (2026-12-02):** management never sent the play-callers' run <-> pass and tempo to the sim
+    (only aggression), so every caller played 10. Sent now: early-down pass rate 0.32 -> 0.44, plays a game
+    0.02 -> 0.29, defenders in the box 0.27 -> 0.43 (year to year). Personnel, play-action and 4th-down rates
+    have no coach input in the sim (the 3d session's).
 
 ## Also from the group 8 merge's refit (sim 096e5bd)
 

@@ -3114,6 +3114,12 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
 - **Coach tendencies** (#95, Part S, 2026-11-26; `CoachTendencies tend` on `hc`, `oc`, `dc`; 1..20 as
   management keeps them, 10 = neither end and exactly as before). What a coach chooses, never how well.
   The side's play-caller's count (the head coach's when he takes the side). Placeholders until tuned.
+  - **From management** (`apply_coaching`, sim_coaching.h): the offence's caller's run <-> pass and tempo, the
+    defence's caller's run <-> pass, the head coach's patience and trick plays, onto whichever seat calls each side.
+    Until 2026-12-02 only aggression was sent, so every play-caller played 10 in management's games (#14 B4 item 7).
+    Measured (`anfit --soak 8`, seed 2027, year to year, same club): early-down pass rate 0.32 -> 0.44, plays a game
+    0.02 -> 0.29, defenders in the box 0.27 -> 0.43. Personnel shares, play-action and 4th-down rates have no
+    coach input yet (unchanged).
   - **Aggression:** the head coach's `aggression` (0..100) is his aggression tendency through
     `tendency_100` (1 -> 0, 10 -> 50, 20 -> 100): 4th downs, 2-point tries, fakes (section 19). It no
     longer moves the pass rate.
