@@ -26,7 +26,8 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence.
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence ·
+45 The 3D game's clock.
 
 ---
 
@@ -4315,3 +4316,30 @@ each player lines up). The format, field by field, is in `data/plays/README.md`.
   tags and their behaviour (#129 option routes, #130 motion and two-play calls, #131 play-action looks and drops, #134 cut
   blocks, #135 false keys, #136 protection calls), then the stock playbooks of about 100 plays per offensive scheme, read
   by both the sim and management, with the checker reporting each playbook's rates against its scheme's targets.
+
+## 45. The 3D game's clock: short quarters and the user's timeout
+
+Games you play in 3D (Play Now, and a franchise game played in 3D) use short quarters; games the sim plays on its own
+keep 15 minutes, so season stats stay real. Code: `Rules::short_quarters`, `Rules::time_scale`, `Game::call_timeout`
+(`game.h`, `game.cpp`, `momentum.cpp`).
+
+- **Short quarters** (Rob 2026-12-03: 2 minutes, the Settings default; 1, 2, 3, 5, 8 or 15 to pick). `short_quarters(s,
+  runoff)` sets the quarter to `s` seconds, overtime in the same proportion (10 min x s/900; a playoff's 15-minute
+  periods too), and the time between snaps an accelerated clock's: `runoff` seconds at a normal pace (huddle), the
+  hurry-up and milking in the 15-minute game's proportion (14/38 and 39/38 of it). The play itself still takes its own
+  time off the clock (at least 2 s).
+- **The runoff:** 8 s (`kShortQuarterRunoff`; the real 38 s would end a 2-minute quarter in three plays). Measured, 24
+  AI games of 2-minute quarters: **29.8 offensive snaps a team**, 12 kicks a game, 8.4 points a team (6 s: 33.9 snaps;
+  9 s: 28.4; 12 s: 24.7). Rob's target: 25-35. (*T*; held as a morning question.)
+- **Situational times scale with the quarter** (`time_scale() = quarter_seconds / 900`, exactly 1 at 15 minutes, so a
+  normal game is unchanged - `tune --game 6` prints the same numbers before and after): the two-minute warning (2:00 of
+  15:00 -> 0:16 of a 2-minute quarter), out of bounds stopping the clock (the last 2:00 of the half, 5:00 of the game),
+  the late-game hurry-up, milking and the defence's timeouts (the last 5:00 / 3:00 / 2:00), the kneel-down's burn (40 s a
+  down -> 40 x the milking runoff / 39), the play-caller's late-game choices (section 19), the big-moment and clutch
+  window, and momentum's late-game weight and long-drive time (section 43). (*S*: a short game is a scaled-down long one.)
+- **The user's timeout** (the pause menu, before the snap): one of the team's timeouts, the clock stopped, and the time
+  run off since the last play given back - it counts as called the moment the play ended. Two in a row: the second
+  gives nothing back (the clock was already stopped). None left: refused. The game log notes "<team> timeout" as for
+  the AI's. (*S*: a real timeout is called some seconds after the whistle.)
+- Tests: `test_short_quarters.cpp` (the helper, snaps per team in 25-35 over 24 games, the warning in every 2nd and
+  4th at 0:16 or less, 15-minute times unchanged, the timeout).

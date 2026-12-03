@@ -255,7 +255,7 @@ void Game::snap_conditions(PassSetup& s, int offense)
 {
     const Rules& r = setup_.rules;
     const int lead = state_.score[std::size_t(offense)] - state_.score[std::size_t(1 - offense)];
-    s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 * setup_.rules.time_scale() && std::abs(lead) <= 8);
     // The drop (negative: a lift) for his clutch.
     auto comp = [&](int clutch) { return -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))); };
     int n = 0;
@@ -1062,7 +1062,7 @@ int Game::plan_rating(int team, bool offense) const
 bool Game::big_moment(int team) const
 {
     const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
-    return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 * setup_.rules.time_scale() && std::abs(lead) <= 8);
 }
 
 // A coach's rating today: stretched by his workload (x (0.6 + 0.4 x effectiveness), section 28), less
@@ -1409,7 +1409,7 @@ void Game::kickoff(int receiving)
     const std::string& recv = setup_.teams[std::size_t(receiving)].name;
     const std::string& kick = setup_.teams[std::size_t(kicking)].name;
     const int down_by = state_.score[std::size_t(receiving)] - state_.score[std::size_t(kicking)];
-    if (state_.quarter == 4 && state_.clock < 180 && down_by >= 1 && down_by <= 16) {
+    if (state_.quarter == 4 && state_.clock < 180 * setup_.rules.time_scale() && down_by >= 1 && down_by <= 16) {
         const std::size_t oi = begin_record(PlayKind::Onside, kicking); // (#14 A1: the record's offense is the kicking team)
         plays_[oi].kicker = kKickerPerson;
         ++stats_[std::size_t(kicking)].onside_att;
@@ -1621,7 +1621,7 @@ bool Game::fourth_down_kick()
     const Rules& r = setup_.rules;
     const int o = state_.offense, d = 1 - o;
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-    const bool late = (state_.quarter == 4 && state_.clock < 300) || state_.quarter >= 5;
+    const bool late = (state_.quarter == 4 && state_.clock < 300 * setup_.rules.time_scale()) || state_.quarter >= 5;
     const Scalar fg_dist = static_cast<Scalar>(100 - state_.yardline + 17);
 
     // Go for it? The league go grid by field position and distance (08-calling-situations.md 12.3),
@@ -1655,7 +1655,7 @@ bool Game::fourth_down_kick()
     }
     if (late && lead > 0 && !(togo <= 1 && yl >= 40 && yl <= 60)) p_go *= Scalar(0.5);
     if (late && lead < -3) p_go = 1;                                                    // a field goal won't do
-    if (state_.quarter == 4 && state_.clock < 120 && lead < 0 && fg_dist > 55) p_go = 1;
+    if (state_.quarter == 4 && state_.clock < 120 * setup_.rules.time_scale() && lead < 0 && fg_dist > 55) p_go = 1;
     bool go = u01() < p_go;
     if (go && p_go < 1 && coach_errs(o)) go = false;                                    // plays it safe when he shouldn't
     // A blunder (section 26): the call the chart says not to make.
@@ -1856,7 +1856,10 @@ PassSetup Game::setup_for_next()
         const int o = state_.offense, d = 1 - o;
         const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
         // Victory formation: leading, and the defence can't stop the clock enough to get it back.
-        const Scalar can_burn = static_cast<Scalar>(5 - state_.down) * Scalar(40) - static_cast<Scalar>(state_.timeouts[std::size_t(d)]) * 40;
+        // (40 s a down: the play clock, as the time between snaps runs it - an accelerated clock's milking runoff in
+        // proportion, rulebook 45.)
+        const Scalar per_down = Scalar(40) * setup_.rules.milk_runoff / Scalar(39);
+        const Scalar can_burn = static_cast<Scalar>(5 - state_.down) * per_down - static_cast<Scalar>(state_.timeouts[std::size_t(d)]) * per_down;
         if (state_.quarter == 4 && lead > 0 && state_.clock_running && state_.clock <= can_burn && state_.down < 4) {
             ++stats_[std::size_t(o)].plays;
             ++stats_[std::size_t(o)].rush_att;
@@ -1889,7 +1892,7 @@ PassSetup Game::setup_for_next()
     const int o = state_.offense, d = 1 - o;
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
     const int dist = state_.distance;
-    const bool late = state_.quarter >= 4 && state_.clock < 300;
+    const bool late = state_.quarter >= 4 && state_.clock < 300 * setup_.rules.time_scale();
 
     // Run or pass: the league call table by down, distance, field zone, score and clock
     // (08-calling-situations.md 12.1-12.2); in neutral situations shifted by the play-caller's run <-> pass
@@ -1909,7 +1912,7 @@ PassSetup Game::setup_for_next()
         const Scalar table = p_pass;
         if (q4 && lead <= -9) p_pass = Scalar(0.85);
         else if (late && lead < 0) p_pass = Scalar(0.80);
-        if (state_.clock < 120 && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
+        if (state_.clock < 120 * setup_.rules.time_scale() && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
         if (late && lead >= 1 && lead <= 8) p_pass = Scalar(0.30);            // four-minute offense
         else if (q4 && lead >= 9) p_pass = Scalar(0.35);
         neutral = p_pass == table;
@@ -2023,7 +2026,7 @@ PassSetup Game::setup_for_next()
         if (playbook()[std::size_t(s.play)].fake > 0) p = min(Scalar(0.85), p * 3);
         if (state_.down >= 3 && dist >= 4) p *= Scalar(0.25);
         else if (dist <= 2) p *= Scalar(1.5);
-        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120) p *= Scalar(0.15);
+        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 * setup_.rules.time_scale()) p *= Scalar(0.15);
         s.under_center = u01() < p;
     }
 
@@ -2096,7 +2099,7 @@ PassSetup Game::setup_for_next()
         for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Cover6}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
     }
     // Two-minute defense: no blitzing, keep everything in front.
-    const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
+    const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 * setup_.rules.time_scale() && lead < 0;
     // The package (Rob 2026-11-20; section 30): matched to the personnel, the dime on passing downs.
     {
         std::array<Scalar, 4> pw = r.package_mix[std::size_t(personnel_slot(s.personnel))];
@@ -2418,7 +2421,7 @@ void Game::apply_play(const PassReport& rep)
     {
         // Energy: a hurry-up (the same test as the clock's) gives less back between snaps.
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-        const bool late4 = state_.quarter >= 4 && state_.clock < 300, late2 = state_.quarter == 2 && state_.clock < 120;
+        const bool late4 = state_.quarter >= 4 && state_.clock < 300 * setup_.rules.time_scale(), late2 = state_.quarter == 2 && state_.clock < 120 * setup_.rules.time_scale();
         // (Otherwise the play-caller's neutral pace, #95.)
         const int pace = late4 || late2 ? 0 : neutral_pace(o);
         const bool hurry = (late4 && lead0 <= 0) || late2 || pace == 1;
@@ -2530,8 +2533,8 @@ void Game::apply_play(const PassReport& rep)
 
     // Out of bounds stops the clock only late in a half; otherwise it restarts on the spot.
     if (rep.out_of_bounds) {
-        if ((state_.quarter == 2 && state_.clock - elapsed < r.oob_stops_clock_q2) ||
-            (state_.quarter >= 4 && state_.clock - elapsed < r.oob_stops_clock_q4))
+        if ((state_.quarter == 2 && state_.clock - elapsed < r.oob_stops_clock_q2 * r.time_scale()) ||
+            (state_.quarter >= 4 && state_.clock - elapsed < r.oob_stops_clock_q4 * r.time_scale()))
             stop = true;
     }
 
@@ -2780,6 +2783,8 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
 {
     const Rules& r = setup_.rules;
     const int o = state_.offense, d = 1 - o;
+    const Scalar warning = r.two_minute_warning * r.time_scale(); // (rulebook 45: scaled with the quarter)
+    last_runoff_ = 0;
     const Scalar before = state_.clock;
     state_.clock -= elapsed;
     stats_[std::size_t(o)].possession_time += min(elapsed, before);
@@ -2789,7 +2794,7 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
         advance_quarter();
         return;
     }
-    if (warning_quarter && !state_.warned && state_.clock <= r.two_minute_warning) {
+    if (warning_quarter && !state_.warned && state_.clock <= warning) {
         state_.warned = true;
         state_.clock_running = false;
         energy_rest(r.energy.timeout_recovery);
@@ -2800,10 +2805,10 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     if (stop_clock) return;
 
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-    const bool late4 = state_.quarter >= 4 && state_.clock < 300;
-    const bool late2 = state_.quarter == 2 && state_.clock < 120;
+    const bool late4 = state_.quarter >= 4 && state_.clock < 300 * setup_.rules.time_scale();
+    const bool late2 = state_.quarter == 2 && state_.clock < 120 * setup_.rules.time_scale();
     // The defence stops the clock when it's behind (or tied) late in the game.
-    if (state_.quarter >= 4 && state_.clock < 180 && lead > 0 && lead <= 16 && state_.timeouts[std::size_t(d)] > 0) {
+    if (state_.quarter >= 4 && state_.clock < 180 * setup_.rules.time_scale() && lead > 0 && lead <= 16 && state_.timeouts[std::size_t(d)] > 0) {
         --state_.timeouts[std::size_t(d)];
         state_.clock_running = false;
         energy_rest(r.energy.timeout_recovery);
@@ -2822,9 +2827,9 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     if (runoff == r.hurry_runoff && blunder(o, "slow to the line (a clock blunder)")) runoff = r.huddle_runoff;
     if (late4 && lead > 0) runoff = r.milk_runoff;
     // The clock can't run through the two-minute warning.
-    if (warning_quarter && !state_.warned && state_.clock - runoff < r.two_minute_warning) {
-        stats_[std::size_t(o)].possession_time += state_.clock - r.two_minute_warning;
-        state_.clock = r.two_minute_warning;
+    if (warning_quarter && !state_.warned && state_.clock - runoff < warning) {
+        stats_[std::size_t(o)].possession_time += state_.clock - warning;
+        state_.clock = warning;
         state_.warned = true;
         state_.clock_running = false;
         energy_rest(r.energy.timeout_recovery);
@@ -2834,6 +2839,23 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     stats_[std::size_t(o)].possession_time += min(runoff, state_.clock);
     state_.clock -= runoff;
     if (state_.clock <= 0) advance_quarter();
+    else last_runoff_ = runoff;
+}
+
+bool Game::call_timeout(int team)
+{
+    if (state_.over || team < 0 || team > 1 || state_.timeouts[std::size_t(team)] <= 0) return false;
+    --state_.timeouts[std::size_t(team)];
+    if (state_.clock_running && last_runoff_ > 0) {
+        state_.clock += last_runoff_;
+        Scalar& top = stats_[std::size_t(state_.offense)].possession_time;
+        top = max(Scalar(0), top - last_runoff_);
+    }
+    last_runoff_ = 0;
+    state_.clock_running = false;
+    energy_rest(setup_.rules.energy.timeout_recovery);
+    note(setup_.teams[std::size_t(team)].name + " timeout");
+    return true;
 }
 
 void Game::advance_quarter()

@@ -60,7 +60,7 @@ void Game::momentum_push(int side, Scalar points, bool mistake, int leader, int 
     if (!mistake) p *= maker == 0 ? 1 + m.home_good * c : 1 - m.away_good * c;
     else p *= maker == 0 ? 1 - m.home_bad * c : 1 + m.away_bad * c;
     if (quarter >= 4 && std::abs(lead_before) <= 8) {
-        const Scalar prog = quarter >= 5 ? Scalar(1) : clamp(1 - clock / 900, Scalar(0), Scalar(1));
+        const Scalar prog = quarter >= 5 ? Scalar(1) : clamp(1 - clock / setup_.rules.quarter_seconds, Scalar(0), Scalar(1));
         p *= 1 + (m.close_late - 1) * prog;
     }
     if (std::abs(lead_before) >= 21) p *= m.blowout;
@@ -81,7 +81,8 @@ void Game::momentum_update()
         mom_seen_ = plays_.size();
         return;
     }
-    auto gtime = [](const PlayRecord& r) { return Scalar(std::min<int>(r.quarter, 5) - 1) * 900 + (900 - Scalar(r.clock) / 10); };
+    const Scalar qs = setup_.rules.quarter_seconds; // (rulebook 45: a short quarter scales the drive's time)
+    auto gtime = [qs](const PlayRecord& r) { return Scalar(std::min<int>(r.quarter, 5) - 1) * qs + (qs - Scalar(r.clock) / 10); };
     for (; mom_seen_ < plays_.size(); ++mom_seen_) {
         const PlayRecord& r = plays_[mom_seen_];
         const int O = r.offense, D = 1 - O;
@@ -128,7 +129,7 @@ void Game::momentum_update()
                 else if ((r.completed && gain >= 20) || (run && gain >= 15)) push(O, kBigPlay, maker);
                 if (r.touchdown) {
                     push(O, kTouchdown, maker);
-                    if (drive_plays_ >= 10 || gtime(r) - drive_start_ >= 360) push(O, kLongDrive);
+                    if (drive_plays_ >= 10 || gtime(r) - drive_start_ >= 360 * setup_.rules.time_scale()) push(O, kLongDrive);
                 }
                 if (r.kind == PlayKind::Sack) push(D, kSack, r.sacker);
                 else if (run && gain < 0) push(D, kTackleLoss, r.tackler);
@@ -149,7 +150,7 @@ void Game::momentum_update()
             else if (!r.made) push(D, kMissedKick, -1, true);
             else if (r.kind == PlayKind::FieldGoal) {
                 push(O, r.kick_distance >= 50 ? kLongFg : kFieldGoal, r.kicker);
-                if (drive_plays_ >= 10 || gtime(r) - drive_start_ >= 360) push(O, kLongDrive);
+                if (drive_plays_ >= 10 || gtime(r) - drive_start_ >= 360 * setup_.rules.time_scale()) push(O, kLongDrive);
             }
         } else if (r.kind == PlayKind::Punt || r.kind == PlayKind::Kickoff) {
             if (r.kind == PlayKind::Punt && (r.kick_result == std::uint8_t(KickResult::Blocked) || r.blocked)) push(D, kBlocked);
@@ -177,7 +178,7 @@ void Game::momentum_timeout()
     for (int t = 0; t < 2; ++t) {
         const int lvl = team_level(t);
         if (lvl > -3 || state_.timeouts[std::size_t(t)] < 2) continue;
-        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120) continue;
+        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 * setup_.rules.time_scale()) continue;
         if (mom_rng_.next_unit() >= m.timeout_chance) continue;
         --state_.timeouts[std::size_t(t)];
         ++mom_timeouts_[std::size_t(t)];
