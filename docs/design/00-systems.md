@@ -1843,7 +1843,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      that controls for down, distance, field position, score and time, so each tactic's own effect (play-action,
      motion, blitz, box count, screens, reads) is separated from when it gets called. Replaces #141's raw splits as
      the soak checks' shapes where they differ.
-144. **Confirm the read-thrown codes** (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
+144. ~~**Confirm the read-thrown codes**~~ **Done 2026-12-03** (no published definition; inferred from the data's own patterns and **approved by Rob**: 1 first read, 2 second read, CHK checkdown, DES designed throw, SD scramble drill, 0 no throw; research_notes/Public charting rates/notes.md) (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
      mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
      #141 are used.
 145. **Unused valuation keys clean-up** (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,

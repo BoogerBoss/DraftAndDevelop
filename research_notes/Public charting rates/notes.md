@@ -81,3 +81,24 @@ dropbacks); motion's dropback edge is small on every down.
   defence's read (#130), not a flat bonus.
 - Heavy boxes cost about 0.4–0.6 yards a carry for each extra defender.
 - QBs throw to the first read about half the time; second-read throws gain less and are intercepted more.
+
+## The read-thrown codes (#144, 2026-12-03)
+No published definition found (the public data dictionary says only "read the ball was thrown"; web searches found
+nothing). **Inferred from the data's own patterns, not confirmed by the publisher** (script `readcodes.py`; 98,354 charted dropbacks joined to
+play-by-play):
+
+| Code | Dropbacks | Completion | Air yards (mean) | Behind the line | Screen | Out of pocket | Sack | Scramble run | Throw-away | Meaning |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 46,515 | 63.8 % | 10.7 | 4 % | 1 % | 7 % | 0 | 0 | 0.4 % | **first read** |
+| 2 | 10,223 | 57.8 % | 10.8 | 4 % | 1 % | 11 % | 0 | 0 | 1.8 % | **second read** (or later) |
+| CHK | 12,395 | 79.9 % | 0.6 | 34 % | 3 % | 8 % | 0 | 0 | 1.9 % | **checkdown** |
+| DES | 8,961 | 86.0 % | −3.0 | 89 % | 87 % | 3 % | 0 | 0 | 2.3 % | **designed throw** (screens, quick RPO and pre-set throws; 13 % RPO) |
+| SD | 9,293 | 28.4 % | 11.5 | 4 % | 0.5 % | 82 % | 3 % | 24 % | 16 % | **scramble drill** (off-schedule after leaving the pocket) |
+| 0 | 8,276 | 1.4 % | — | — | 0 | 42 % | 58 % | 22 % | 12 % | **no read thrown** (sacks, scrambles, most throw-aways) |
+| blank | 2,689 | as 0 | | | | | 50 % | 35 % | 8 % | not charted; treat as 0 |
+
+The patterns fit each reading cleanly, and Rob approved these readings on 2026-12-03 (still an inference from the data; no publisher confirmation) (first and second reads downfield; checkdowns short and safe; designed throws
+almost all screens behind the line; scramble drill out of the pocket with scrambles and throw-aways; 0 the sacks and
+scrambles). **Read split of throws to a progression** (1, 2, CHK): 67 / 15 / 18 %; of all dropbacks, first read
+47 %, second 10 %, checkdown 12 %, designed 9 %, scramble drill 9 %, no throw 11 %. PFF's 76 / 11 / 13 uses its own
+definition; don't mix the two.

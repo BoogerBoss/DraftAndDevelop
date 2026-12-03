@@ -33,7 +33,7 @@ _Status: **approved 2026-12-03** (Rob: Q1–Q6 yes). From #129–#135 (Rob 2026-
 | Screens / RPOs / no huddle | 5.3 / 5.0 / 9.9 % of plays | — | each within ±2 points |
 | Box count 5 / 6 / 7 / 8+ (all plays) | 13 / 49 / 26 / 7 % (4 or fewer 3 %) | — | each within ±4 points |
 | Backfield at the snap: empty / 1 / 2 / 3 | 7 / 75 / 16 / 1 % | — | each within ±4 points |
-| Throws by read: first / second / checkdown / scramble drill | 47 / 10 / 12 / 9 % of dropbacks | — | each within ±5 points (codes unverified) |
+| Throws by read: first / second / checkdown / scramble drill | 47 / 10 / 12 / 9 % of dropbacks | — | each within ±5 points (codes inferred by #144 from the data's patterns, approved by Rob 2026-12-03) |
 
 **Effects** (raw splits; play callers choose by situation, so these mix the tactic with when it's called):
 
