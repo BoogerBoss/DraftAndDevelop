@@ -222,6 +222,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
 	UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Labels;
 	UPROPERTY() TArray<TObjectPtr<AActor>> FieldActors;
+	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (step 1: spawned once, moved with the field each snap)
+	bool bNoStadium = false;                // -FootballNoStadium
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BallMesh;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> LandingRing;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> EyesRing;

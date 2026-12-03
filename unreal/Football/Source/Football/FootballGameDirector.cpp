@@ -20,6 +20,7 @@
 #include "FootballMoveCue.h"
 #include "footballcall/broadcast.h"
 #include "footballsim/physics.h"
+#include "footballsim/playbook.h"
 #include "footballmgmt/sim_tracker.h"
 
 using FootballField::ToUE;
@@ -98,6 +99,7 @@ void AFootballGameDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballPlainTicker"))) bPlainTicker = true;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballNoStadium"))) bNoStadium = true; // the bare field (step 1)
 	if (bManaged)
 	{
 		// Game day: the front director owns the command line's checks (shots, exit); only the replay speed applies
@@ -197,6 +199,8 @@ void AFootballGameDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	for (AActor* A : FieldActors)
 		if (IsValid(A)) A->Destroy();
 	FieldActors.Reset();
+	if (IsValid(Stadium)) Stadium->Destroy();
+	Stadium = nullptr;
 	if (IsValid(Camera)) Camera->Destroy();
 	Camera = nullptr;
 	Super::EndPlay(EndPlayReason);
@@ -252,7 +256,8 @@ void AFootballGameDirector::NewGame()
 	// management feeds real ones.
 	if (!BoothRules && !bPlainTicker)
 	{
-		const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../../data/commentary")));
+		// (The data folder the module found: the repo's data/, or a packaged game's staged FootballData.)
+		const FString Dir = FPaths::Combine(UTF8_TO_TCHAR(fsim::play_data_dir().c_str()), TEXT("commentary"));
 		BoothRules = MakeUnique<fcall::RuleSet>(fcall::load_rules(TCHAR_TO_UTF8(*Dir)));
 		for (const std::string& E : BoothRules->errors()) UE_LOG(LogTemp, Warning, TEXT("Commentary: %s"), UTF8_TO_TCHAR(E.c_str()));
 		if (BoothRules->rules().empty()) bPlainTicker = true; // no line files: the plain play-by-play
@@ -402,6 +407,15 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	{
 		FieldActors.Add(A);
 	}
+	// The painting (yard numbers, the names in the end zones) and the stadium round it (3D roadmap step 1).
+	FootballField::FFieldPaint Paint;
+	Paint.OwnEndZone = bHome ? TEXT("HOME") : TEXT("AWAY");
+	Paint.TheirEndZone = bHome ? TEXT("AWAY") : TEXT("HOME");
+	TArray<AActor*> Painted;
+	FootballField::PaintGame(GetWorld(), Yardline, Paint, Painted);
+	FieldActors.Append(Painted);
+	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), HomeColour, AwayColour);
+	FootballField::PlaceStadium(Stadium, Yardline, bHome);
 }
 
 void AFootballGameDirector::ShowPlay()
