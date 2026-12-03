@@ -1498,6 +1498,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
     **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
     travel and altitude in `season.cpp`, plus the sim's crowd-noise false starts; the home crowd word isn't read yet).
+    **Rob 2026-12-02: the home edge comes from momentum,** tuned home team against away team to about +1.5 points
+    (measured about 0 in 2026-12 anfit fits; real about 1.5–2); no flat bonus.
 91. ~~**Hidden traits review**~~ **Done: approved 2026-11-30** (proposals/91-hidden-traits-review.md): consistency as
     built plus a position coach's "looked off today" callout only when he notices; concentration means late (busts
     are scheme discipline), lapses rise with low energy, momentum against and road noise; clutch moves technical and
