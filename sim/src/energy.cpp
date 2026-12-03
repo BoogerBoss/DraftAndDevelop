@@ -7,7 +7,13 @@ namespace fsim {
 
 namespace {
 
-Scalar st(int stamina) { return clamp(Scalar(stamina) / 99, 0, 1); }
+// Stamina (or recovery) 0..1, softened below soft_from (Rob 2026-12-03).
+Scalar st(int stamina, const EnergyRules& r)
+{
+    Scalar v = Scalar(stamina);
+    if (v < r.soft_from) v = r.soft_from - (r.soft_from - v) * r.soft_k;
+    return clamp(v / 99, 0, 1);
+}
 
 int lower(int v, int d) { return v - d < 1 ? 1 : v - d; }
 
@@ -23,15 +29,15 @@ Scalar play_cost(const BodyEffort& e, int stamina, const EnergyRules& r)
 {
     const Scalar raw = r.base_cost + r.per_metre * e.metres + r.per_fast_metre * max(Scalar(0), e.fast_metres - r.fast_free) +
                        r.per_engaged_s * e.engaged;
-    return raw * (Scalar(1.35) - Scalar(0.7) * st(stamina));
+    return raw * (Scalar(1.35) - Scalar(0.7) * st(stamina, r));
 }
 
-Scalar workload_capacity(int stamina, const EnergyRules& r) { return r.capacity_base + r.capacity_stamina * st(stamina); }
+Scalar workload_capacity(int stamina, const EnergyRules& r) { return r.capacity_base + r.capacity_stamina * st(stamina, r); }
 
 Scalar recovery_scale(int stamina, int recovery, Scalar workload, const EnergyRules& r)
 {
     const Scalar load = max(r.workload_floor, 1 - r.workload_slow * workload / workload_capacity(stamina, r));
-    return (Scalar(0.6) + Scalar(0.8) * st(recovery)) * load; // (#89 C: recovery, was stamina - which it plays as until sent)
+    return (Scalar(0.6) + Scalar(0.8) * st(recovery, r)) * load; // (#89 C: recovery, was stamina - which it plays as until sent)
 }
 
 // Physical: speed, strength, balance and the power behind his hits; technical: his skills; mental:

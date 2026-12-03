@@ -789,6 +789,9 @@ struct TeamStats {
     int snap_lapses = 0;          // #91: the long snapper's lapses (counted in lapses too)
     int big_moment_snaps = 0;     // #91: this offence's snaps that were a big moment (clutch)
     int kick_moments = 0;         // #91: go-ahead or tying kicks late (the kicker's clutch)
+    // Energy at the snap (energy on): the men on the field on this offence's snaps, [0 this offence, 1 the defence]
+    // [quarter 1-4, 5 = overtime][energy / 10, 0..10] (tuning: tune --energysoak).
+    std::array<std::array<std::array<int, 11>, 5>, 2> snap_energy{};
     int hurry_snaps = 0, burn_snaps = 0; // snaps followed by the hurry-up / by burning the clock (any reason; #95)
     int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
     int coach_off = 0, blunders = 0;  // the head coach's off game (points) and his blunders (section 26)

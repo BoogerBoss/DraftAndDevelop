@@ -29,8 +29,16 @@ TEST_CASE("a play costs what he did: a lineman's snap, a deep route, a long run"
     CHECK(lr > 25);
     CHECK(lr < 40);
     CHECK(id < 1.2);
-    // Stamina: a 99 pays about half what a 0 does.
-    CHECK(play_cost(deep, 99, r) < Scalar(0.55) * play_cost(deep, 0, r));
+    // Stamina: a 99 pays about two thirds of what a 0 does (Rob 2026-12-03: low stamina softened below 75 - a 40 pays
+    // about 10% more than a 75; unsoftened (soft_k 1) about 30% more, and a 99 about half a 0).
+    CHECK(play_cost(deep, 99, r) < Scalar(0.7) * play_cost(deep, 0, r));
+    CHECK(play_cost(deep, 40, r) > play_cost(deep, 75, r));
+    CHECK(play_cost(deep, 40, r) < Scalar(1.15) * play_cost(deep, 75, r));
+    EnergyRules hard = r;
+    hard.soft_k = 1;
+    CHECK(play_cost(deep, 40, hard) > Scalar(1.25) * play_cost(deep, 75, hard));
+    CHECK(play_cost(deep, 99, hard) < Scalar(0.55) * play_cost(deep, 0, hard));
+    CHECK(play_cost(deep, 80, hard) == play_cost(deep, 80, r)); // 75 and up as rated
 }
 
 TEST_CASE("recovery: stamina speeds it, the game's workload slows it (never below the floor)")

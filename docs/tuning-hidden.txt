@@ -2,25 +2,26 @@ Hidden traits soak (#91): 400 games a variant, seeds 910000+
 
 A as built (every trait 10):
   off days a game 21.8; the position coach noticed 49.6% (10.8 a game)
-  lapses a game 15.2 (0.108 a snap, both sides); long snapper 0.075 a game
-  lapses a snap on the home offence's snaps 0.1039, the visitors' 0.1118 (road x1.08)
-  big-moment snaps a game 10.7 (7.6% of snaps); kicker's moments 0.08 a game
+  lapses a game 15.6 (0.111 a snap, both sides); long snapper 0.085 a game
+  lapses a snap on the home offence's snaps 0.1072, the visitors' 0.1140 (road x1.06)
+  big-moment snaps a game 10.5 (7.5% of snaps); kicker's moments 0.11 a game
+  energy of the men on the field at the snap: under 90 33.3%, under 80 12.5%, under 70 4.4%, under 60 1.6%
 
 What #91's raisers add (lapses a game; big moments a game):
-  A as built           lapses 15.21, big-moment snaps 10.7
-  B raisers off        lapses 14.35, big-moment snaps 10.1
-  C no energy raiser   lapses 15.21, big-moment snaps 10.7
-  D no road crowd      lapses 14.36, big-moment snaps 10.4
-  energy adds 0.0% to lapses, the road crowd 5.9%
-  worn-down teams (fatigue 1): lapses 15.22 a game as built, 15.20 without the energy raiser (+0.1%)
+  A as built           lapses 15.62, big-moment snaps 10.5
+  B raisers off        lapses 14.44, big-moment snaps 9.8
+  C no energy raiser   lapses 15.36, big-moment snaps 10.6
+  D no road crowd      lapses 14.73, big-moment snaps 10.2
+  energy adds 1.7% to lapses, the road crowd 6.0%
+  worn-down teams (fatigue 1): lapses 16.68 a game as built, 15.29 without the energy raiser (+9.1%)
 
 League numbers:
-  A as built                 points 23.12, yards a carry 4.06, yards a pass attempt 7.12, sacks 2.13, home wins 56.4% by 2.19
-  B raisers off              points 23.07, yards a carry 4.02, yards a pass attempt 7.11, sacks 2.17, home wins 56.4% by 2.50
+  A as built                 points 22.78, yards a carry 4.05, yards a pass attempt 7.09, sacks 2.04, home wins 53.8% by 1.45
+  B raisers off              points 22.56, yards a carry 4.02, yards a pass attempt 7.04, sacks 2.03, home wins 53.0% by 1.00
 
 Clutch (home side all clutch 20 vs all 1, and the other way; the margin is the home side's):
-  E home 20, away 1          points 23.01, yards a carry 4.04, yards a pass attempt 7.13, sacks 2.12, home wins 65.4% by 3.50
-  F home 1, away 20          points 23.16, yards a carry 4.05, yards a pass attempt 7.13, sacks 2.10, home wins 46.2% by 0.54
-  G playoff home 20, away 1  points 23.39, yards a carry 4.40, yards a pass attempt 7.04, sacks 2.41, home wins 93.0% by 18.01
-  H playoff home 1, away 20  points 23.26, yards a carry 4.29, yards a pass attempt 7.05, sacks 2.19, home wins 10.0% by -16.01
-  clutch 20 vs 1 is worth 1.48 points a game in the regular season (half of E - F), 17.01 in playoff games
+  E home 20, away 1          points 22.83, yards a carry 4.06, yards a pass attempt 7.09, sacks 2.06, home wins 69.0% by 3.97
+  F home 1, away 20          points 22.97, yards a carry 4.06, yards a pass attempt 7.11, sacks 2.11, home wins 46.1% by 0.13
+  G playoff home 20, away 1  points 23.41, yards a carry 4.41, yards a pass attempt 7.07, sacks 2.34, home wins 93.2% by 18.45
+  H playoff home 1, away 20  points 22.89, yards a carry 4.26, yards a pass attempt 6.98, sacks 2.23, home wins 11.8% by -16.08
+  clutch 20 vs 1 is worth 1.92 points a game in the regular season (half of E - F), 17.27 in playoff games

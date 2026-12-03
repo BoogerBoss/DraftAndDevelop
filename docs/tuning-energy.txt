@@ -1,0 +1,47 @@
+Energy soak: 400 games, seeds 920000+; cost x1.00, recovery on the field 0.50 (hurry-up 0.20), off the field 1.20, workload slow 0.40 floor 0.60, halftime back 0.90
+
+Energy of the men on the field at the snap (average; share under 80 / 70 / 60):
+  all                 90.7    12.4%    4.3%    1.6%
+  1st quarter         93.2     5.0%    0.8%    0.1%
+  2nd quarter         90.9    11.9%    3.7%    1.2%
+  3rd quarter         92.0     8.3%    1.8%    0.4%
+  4th quarter         87.7    21.6%    9.3%    3.9%
+  offence             90.4    13.1%    4.0%    1.3%
+  defence             91.0    11.7%    4.6%    1.8%
+
+Each slot: share of his unit's snaps / lowest energy in the game / energy at the end (averages):
+  qb                      99.3%  low  92.7  end  98.5
+  receiver 0              85.3%  low  67.3  end  83.7
+  receiver 1              66.7%  low  65.4  end  81.5
+  receiver 2              65.4%  low  66.7  end  83.1
+  receiver 3              87.1%  low  68.0  end  84.2
+  receiver 4              60.6%  low  86.6  end  97.0
+  line 0                  98.0%  low  68.1  end  84.0
+  line 1                  98.4%  low  68.8  end  84.8
+  line 2                  98.0%  low  79.5  end  93.8
+  line 3                  98.0%  low  70.2  end  85.8
+  line 4                  97.6%  low  68.4  end  84.0
+  rush 0                  77.4%  low  72.6  end  88.0
+  rush 1                  67.5%  low  77.0  end  91.6
+  rush 2                  68.2%  low  76.7  end  91.5
+  rush 3                  78.5%  low  71.9  end  87.4
+  defender 0              93.8%  low  59.4  end  76.4
+  defender 1              93.0%  low  62.5  end  79.5
+  defender 2              75.2%  low  74.4  end  89.0
+  defender 3              38.0%  low  86.7  end  97.6
+  defender 4              87.9%  low  77.2  end  91.9
+  defender 5              95.4%  low  59.1  end  73.5
+  defender 6              92.8%  low  59.8  end  75.0
+  backer 0                21.4%  low  93.1  end  99.6
+  backer 1                83.8%  low  76.6  end  92.3
+  bench back              39.6%  low  91.8  end  98.4
+  bench receiver          43.8%  low  80.6  end  93.0
+  bench edge              44.1%  low  85.2  end  95.0
+  bench tackle            64.3%  low  80.8  end  93.0
+  bench defensive back    50.7%  low  81.9  end  94.6
+  bench linebacker        16.3%  low  92.8  end  98.9
+  bench lineman            9.9%  low  94.9  end  98.2
+  tight end               88.3%  low  60.8  end  78.8
+  returner                14.5%  low  90.9  end  99.1
+
+League: points 22.79, yards a carry 3.99, yards a pass attempt 7.02, sacks 2.13, injuries 5.13, lapses 15.9 a game; home wins 54.6% by 1.83

@@ -21,6 +21,8 @@
 
 using namespace fsim;
 
+extern int g_hidden_stamina;                                  // main.cpp: --stamina S
+
 namespace {
 
 struct Out {
@@ -28,8 +30,12 @@ struct Out {
     double off_days = 0, noticed = 0, lapses = 0, snap_lapses = 0, big = 0, kick_moments = 0;
     double home_off_lapses = 0, home_off_snaps = 0, away_off_lapses = 0, away_off_snaps = 0;
     double rush_att = 0, rush_yards = 0, pass_att = 0, pass_yards = 0, sacks = 0;
+    double men = 0;
+    std::array<double, 4> under{};
     void add(const Out& o)
     {
+        men += o.men;
+        for (std::size_t k = 0; k < 4; ++k) under[k] += o.under[k];
         games += o.games; snaps += o.snaps; points += o.points; home_margin += o.home_margin; home_wins += o.home_wins;
         off_days += o.off_days; noticed += o.noticed; lapses += o.lapses; snap_lapses += o.snap_lapses; big += o.big;
         kick_moments += o.kick_moments; home_off_lapses += o.home_off_lapses; home_off_snaps += o.home_off_snaps;
@@ -60,6 +66,12 @@ Out play(std::uint64_t seed, char v)
 {
     GameSetup gs;
     gs.seed = seed;
+    if (g_hidden_stamina >= 0)
+        for (Team& t : gs.teams)
+            every_player(t, [](auto& r) {
+                if constexpr (requires { r.stamina; }) r.stamina = g_hidden_stamina;
+                if constexpr (requires { r.recovery; }) r.recovery = -1;
+            });
     if (v == 'B') {
         gs.rules.lapse_tired = 0;
         gs.rules.lapse_road = 0;
@@ -99,6 +111,13 @@ Out play(std::uint64_t seed, char v)
         o.pass_att += s.pass_att;
         o.pass_yards += s.pass_yards;
         o.sacks += s.sacks;
+        for (const auto& side : s.snap_energy)
+            for (const auto& q : side)
+                for (std::size_t b = 0; b < 11; ++b) {
+                    o.men += q[b];
+                    for (std::size_t k = 0; k < 4; ++k)
+                        if (b < 9 - k) o.under[k] += q[b]; // under 90 / 80 / 70 / 60
+                }
     }
     // Lapses on each side's offensive snaps (TeamStats::lapses counts both sides of the ball on that offence's snaps).
     o.home_off_lapses = st[0].lapses - st[0].snap_lapses;
@@ -152,6 +171,8 @@ int run_hiddensoak(int games)
     line("  lapses a snap on the home offence's snaps %.4f, the visitors' %.4f (road x%.2f)", a.home_off_lapses / a.home_off_snaps,
          a.away_off_lapses / a.away_off_snaps, (a.away_off_lapses / a.away_off_snaps) / (a.home_off_lapses / a.home_off_snaps));
     line("  big-moment snaps a game %.1f (%.1f%% of snaps); kicker's moments %.2f a game", a.big / n, 100 * a.big / a.snaps, a.kick_moments / n);
+    line("  energy of the men on the field at the snap: under 90 %.1f%%, under 80 %.1f%%, under 70 %.1f%%, under 60 %.1f%%",
+         100 * a.under[0] / a.men, 100 * a.under[1] / a.men, 100 * a.under[2] / a.men, 100 * a.under[3] / a.men);
     auto league = [&](const char* name, const Out& o) {
         line("  %-26s points %.2f, yards a carry %.2f, yards a pass attempt %.2f, sacks %.2f, home wins %.1f%% by %.2f", name,
              o.points / (2 * o.games), o.rush_yards / o.rush_att, o.pass_yards / o.pass_att, o.sacks / (2 * o.games),

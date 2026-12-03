@@ -301,11 +301,15 @@ void Game::snap_conditions(PassSetup& s, int offense)
     const Scalar road = offense == 1 && !setup_.neutral ? 1 + r.lapse_road * clamp(setup_.crowd, 0, 1) : Scalar(1);
     Scalar plan_k = (1 - r.plan_lapse * edge_o) * lapse_mom(offense) * road;
     // #91: low energy - x(1 + lapse_tired x how far he is from effect_from toward lapse_gassed_at), at the energy
-    // of the man in the slot (prepare_snap's lineup).
+    // of the man in the slot (prepare_snap's lineup); and the energy at the snap counted for tuning.
     const EnergyRules& er = r.energy;
+    TeamStats& snap_st = stats_[std::size_t(offense)];
     auto tired = [&](int t, int p) {
         if (!er.on || p < 0 || p >= kPeople) return Scalar(1);
         const Scalar e = load_[std::size_t(t)][std::size_t(p)].energy;
+        const int q = std::clamp(state_.quarter, 1, 5) - 1;
+        const int b = std::clamp(static_cast<int>(e / 10), 0, 10);
+        ++snap_st.snap_energy[t == offense ? 0 : 1][std::size_t(q)][std::size_t(b)];
         return 1 + r.lapse_tired * clamp((er.effect_from - e) / max(Scalar(1), er.effect_from - r.lapse_gassed_at), 0, 1);
     };
     int team = offense;
@@ -469,7 +473,8 @@ void Game::prepare_snap(PassSetup& s, int o)
             for (int p = 0; p < kPeople; ++p) {
                 PlayerLoad& pl = team[std::size_t(p)];
                 const bool ol = p >= kPersonLine && p < kPersonRush;
-                if (pl.out && pl.energy >= (ol ? er.ol_back_at : er.back_at)) pl.out = false;
+                const bool back7 = p >= kPersonDefender && p < kPersonBenchRB;
+                if (pl.out && pl.energy >= (ol ? er.ol_back_at : back7 ? er.back7_back_at : er.back_at)) pl.out = false;
             }
         auto rotate = [&](std::array<PlayerLoad, kPeople>& L, int snaps, int backup, std::initializer_list<int*> slots, Scalar share,
                           Scalar out_at) {
@@ -527,8 +532,8 @@ void Game::prepare_snap(PassSetup& s, int o)
         rotate(lo, os, kPersonBenchOL, {&off.line[0], &off.line[1], &off.line[2], &off.line[3], &off.line[4]}, 1, er.ol_out_at);
         rotate(ld, ds, kPersonBenchEdge, {&def.rush[0], &def.rush[3]}, er.share_edge, er.out_at);
         rotate(ld, ds, kPersonBenchDT, {&def.rush[1], &def.rush[2]}, er.share_dt, er.out_at);
-        rotate(ld, ds, kPersonBenchDB, {&def.def[0], &def.def[1], &def.def[2], &def.def[3], &def.def[5], &def.def[6]}, er.share_db, er.out_at);
-        rotate(ld, ds, kPersonBenchLB, {&def.def[4], &def.backers[0], &def.backers[1]}, er.share_lb, er.out_at);
+        rotate(ld, ds, kPersonBenchDB, {&def.def[0], &def.def[1], &def.def[2], &def.def[3], &def.def[5], &def.def[6]}, er.share_db, er.back7_out_at);
+        rotate(ld, ds, kPersonBenchLB, {&def.def[4], &def.backers[0], &def.backers[1]}, er.share_lb, er.back7_out_at);
     }
     // The tight end (#34 step 2b) takes the tight end's slot whenever one is on the field (no bench
     // tight end: he doesn't rotate).

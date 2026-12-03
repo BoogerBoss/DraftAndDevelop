@@ -2846,13 +2846,11 @@ Every number is a placeholder to tune.
     - momentum against (section 43): x(1 + 0.15 x the level against him) (the long snapper too);
     - the road crowd on the offence's pre-snap: the visiting offence x(1 + 0.25 x the crowd, 0..1); a neutral site none;
     - the game plan lowers them (section 28).
-  - Measured (`tune --hidden 400`, every trait 10; `docs/tuning-hidden.txt`): 15.2 lapses a game (0.108 a snap, both
-    sides; 14.4 with #91's raisers off); the long snapper 0.075 a game; on the visitors' snaps x1.08 the home offence's
-    (the road crowd adds 5.9% to a game's lapses). **Energy adds nothing at the default:** 98% of starters' snaps are
-    played at 90+ energy (T, 10 games; the rotation takes a man out at 72), and even teams sent in at fatigue 1 are
-    back over 80 within a quarter - the raiser is dormant until energy runs lower (with recovery and the rotation
-    switched off it adds 36% at concentration 1: tested). League numbers as built / raisers off: 23.1 / 23.1 points,
-    4.06 / 4.02 yards a carry, 7.12 / 7.11 yards a pass attempt, 2.13 / 2.17 sacks, home teams win 56.4% / 56.4%.
+  - Measured (`tune --hidden 400`, every trait 10; `docs/tuning-hidden.txt`; with energy as retuned 2026-12-03, section
+    25): 15.6 lapses a game (0.111 a snap, both sides; 14.4 with #91's raisers off); the long snapper 0.085 a game; on
+    the visitors' snaps x1.06 the home offence's. Energy at the snap (the men on the field): 12.5% under 80, 4.4% under
+    70, 1.6% under 60. **Low energy adds 1.7%** to a game's lapses (5.2% with every player at stamina 40; 9.1% for teams
+    sent in worn down, fatigue 1), **the road crowd 6.0%**. (Before the energy retune it added nothing.)
 - **Clutch in big moments** (Rob 2026-11-19, design #31: renamed from composure and made
   two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, every snap of a
   playoff game (`GameSetup::playoff`), and (#91, Rob 2026-11-30) a **4th down in the second half within 8**
@@ -3064,10 +3062,13 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   least 0.6), capacity = 120 + 120 x stamina / 99 (#89 C: the rate reads the recovery rating, was
   stamina - which it plays as until sent; stamina stays the cost of a play and the capacity). Measured:
   a line at recovery 40 bottoms out at 87 energy in a game, at 99 at 90:
-  - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
+  - on the field, between snaps: +0.5 (+0.2 in a hurry-up: the clock's test - 4th quarter, last 5
     minutes, not ahead; or the 2nd quarter's last 2; or the play-caller's tempo, section 28);
-  - off the field (every play, the opponent's too): +5; a kick is a play with everyone off (the kick
+  - off the field (every play, the opponent's too): +1.2; a kick is a play with everyone off (the kick
     units themselves aren't tracked yet);
+  - (Rob 2026-12-03, "more movement in energy throughout the game": was +2.5 / +1 / +5, when a sideline
+    spell refilled everyone and men at the snap averaged 98 - now a long drive takes men under 80 and a
+    spell on the sideline brings them back; the sideline first 0.8, then 1.2: "dips, then you recover".)
   - a timeout or the two-minute warning +4; the end of the 1st and 3rd quarter (and before overtime) +6;
   - halftime: 90% of the way back to his kickoff level, and a third of his workload cleared.
   - Never above his cap.
@@ -3080,7 +3081,7 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
 - **The bench and the rotation:** one backup per rotating group (`Team::bench`): a back, a receiver,
   an edge rusher, an interior lineman, a defensive back, a linebacker (each the default starter less 7
   points). Before each snap each backup takes at most one slot in his group: the tiredest starter
-  below 72 (or already out) if the backup is 10 fresher - that starter stays out until he's back to
+  below 72 (the back seven: 50, section below; or already out) if the backup is 10 fresher - that starter stays out until he's back to
   88 - else the starter furthest over his slot's planned share of the snaps, if the backup is at 85+.
   Planned shares: back 62%, receivers 90%, ends 80%, tackles 68%, linebackers 93%, defensive backs
   97%. QBs never come out.
@@ -3115,6 +3116,40 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   A corner with stamina 30 bottoms out about 58 in a game, with 95 about 84. Games are unchanged: 21.6
   points, 2.76 sacks, 4.14 yards a carry. Energy matters in long drives, the hurry-up and after long
   runs; a normal snap costs about what the time between snaps gives back.
+- **Low stamina softened** (Rob 2026-12-03): below 75, each point of stamina (and of recovery) under 75 counts 0.35
+  of a point - in a play's cost, the recovery rate and the workload capacity (`soft_from`, `soft_k`): a 40 plays as
+  about 63, a 0 as about 49. 75 and up as rated. (Unsoftened, a stamina-40 corner bottomed out at 19.)
+- **The back seven** (corners, safeties, linebackers; Rob 2026-12-03, with the slower recovery): out only below 50, back
+  at 65 (`back7_out_at`, `back7_back_at`), like the line - they play through being tired. (At the usual 72 / 88 a corner
+  sat about 16 plays to get back and played 89% of the snaps.)
+- **Measured after the 2026-12-03 retune** (`tune --energysoak 400`, all stamina 75; `docs/tuning-energy.txt`):
+  the men on the field at the snap average 91 (93 in the 1st quarter, 91 in the 2nd, 92 after halftime, 88 in
+  the 4th); 12% of them under 80, 4.3% under 70, 1.6% under 60 (4th quarter: 22% / 9% / 4%). Lowest in a game /
+  at the end: corner 59-62 / 76-80, safety 59 / 74, tight end 61 / 79, receiver 67 / 84, tackle 68 / 84, centre
+  80 / 94, edge 72 / 88, DT 77 / 92, QB 93 / 98 (before: everyone 80+ all game, 96+ at the end). Snap shares:
+  corners 93-94%, safeties 93-95% (target 95%+), receivers A 85%, ends 78%, tackles 68%, Mike 84%, back 61%.
+  Game card (`tune --game 400`) before -> after: points 22.7 -> 22.9, yards a carry 4.04 -> 4.03, sacks 2.20 ->
+  2.06, punts 3.98 -> 4.04, 3rd downs 40.9% -> 41.2%, first downs 16.5 -> 16.7, home wins 56.8% -> 56.6%, in-game
+  injuries 2.56 -> 2.62 a team-game (tired men are hurt more, section 42).
+  ```
+  energy at the snap   avg   under 80
+  1st quarter          93      5%
+  2nd quarter          91     12%
+  3rd quarter          92      8%
+  4th quarter          88     22%
+  ```
+- **By stamina** (`tune --energysoak 200 --stamina S`, every player at S, recovery playing as stamina; T 2026-12-03):
+
+  | Stamina | At the snap: avg / under 80 / under 60 | 4th quarter avg | Corner's low / end | Lapses from energy |
+  |---|---|---|---|---|
+  | 40 | 87 / 23% / 4.6% | 82 | 48 / 65 | +5.2% |
+  | 60 | 89 / 16% / 2.5% | 86 | 56 / 73 | +1.7% |
+  | 75 | 91 / 12% / 1.6% | 88 | 59 / 76 | +1.7% |
+  | 90 | 94 / 4% / 0.2% | 92 | 71 / 88 | +0.6% |
+  | 99 | 95 / 2% / 0.1% | 94 | 76 / 92 | +0.1% |
+
+  In-game injuries 5.4 a game (both teams) at 40, 5.1 at 75, 5.0 at 99. Both teams at the same stamina, so the
+  league's numbers barely move.
 - **Review note** (Rob 2026-11-20): accepted for now - energy shouldn't be a big problem for a player
   who isn't fatigued or worn. The costs and recovery may need tuning once it's played.
 - **Injuries** (#93, section 42): a tired man is hurt more - his injury chance x (1 + (80 - energy) / 40) below 80.

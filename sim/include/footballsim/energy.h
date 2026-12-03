@@ -31,9 +31,9 @@ struct EnergyRules {
     // Recovery each play (before the stamina and workload scales): on the field between snaps (a
     // hurry-up: less), on the sideline (every play, the opponent's too: kicks included), a timeout
     // or the two-minute warning, between quarters.
-    Scalar field_recovery = Scalar(2.5);
-    Scalar hurry_recovery = 1;
-    Scalar bench_recovery = 5;
+    Scalar field_recovery = Scalar(0.5); // Rob 2026-12-03: more movement in energy through the game (was 2.5, 1, 5; sideline 0.8 -> 1.2 the same day: dips, then he recovers)
+    Scalar hurry_recovery = Scalar(0.2);
+    Scalar bench_recovery = Scalar(1.2);
     Scalar timeout_recovery = 4;
     Scalar quarter_recovery = 6;
     // Game workload slows recovery: x (1 - slow x workload / capacity), never below the floor;
@@ -45,6 +45,10 @@ struct EnergyRules {
     Scalar capacity_stamina = 120;
     Scalar halftime_clear = Scalar(1.0 / 3.0);
     Scalar halftime_back = Scalar(0.9);
+    // Low stamina softened (Rob 2026-12-03): below soft_from, each point of stamina (and of recovery) under it counts
+    // soft_k of a point - in what a play costs, how fast he gets it back and his workload capacity. 75 and up as rated.
+    Scalar soft_from = 75;
+    Scalar soft_k = Scalar(0.35);
     // Effects below this energy, rating points per energy point under it.
     Scalar effect_from = 80;
     Scalar physical = Scalar(0.3);
@@ -56,6 +60,10 @@ struct EnergyRules {
     Scalar back_at = 88;
     Scalar ol_out_at = 50;
     Scalar ol_back_at = 70;
+    // The back seven (corners, safeties, linebackers; Rob 2026-12-03 with the slower recovery): they play through being
+    // tired - out below back7_out_at, back at back7_back_at - so they keep their 85-100% of the snaps.
+    Scalar back7_out_at = 50;
+    Scalar back7_back_at = 65;
     // Planned shares of the snaps (proposal #32 placeholders): a starter rotates out for a snap when
     // he's above his slot's share so far and his backup is fresh.
     Scalar share_rb = Scalar(0.62);

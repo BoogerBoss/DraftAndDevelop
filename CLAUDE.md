@@ -85,8 +85,8 @@ management sends it, plus whole positions, P plays each; `docs/tuning-overall.cs
 every starter to another team each season; `docs/tuning-stability.txt`), `--qbrealism N` (a QB's stat line against real
 ranges: an average QB judged, elite / poor / gunslinger / game manager / scrambler beside it; `docs/tuning-qbrealism.txt`), `--soak N [--soak-games G]` (tendencies: random tendencies for every player, the #74
 soak checks; `docs/tuning-tendencies.txt`), `--coachsoak N` (coach tendencies #95: N games with play-callers' run <-> pass, tempo and aggression rolled
-vs all at 10; `docs/tuning-coachtendencies.txt`), `--hidden N` (#91 hidden traits soak: off days and the coach's callouts, lapses and what raises them, big moments,
-clutch 20 vs 1; `docs/tuning-hidden.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
+vs all at 10; `docs/tuning-coachtendencies.txt`), `--hidden N [--stamina S]` (#91 hidden traits soak: off days and the coach's callouts, lapses and what raises them, big moments,
+clutch 20 vs 1; `docs/tuning-hidden.txt`), `--energysoak N [--cost X --fieldrec R --hurryrec R --benchrec R --wslow S --wfloor F --halfback B --outat E --backat E --b7out E --b7back E --softk K --softfrom S --stamina S]` (energy through the game: the men on the field at the snap by quarter and side, under 80 / 70 / 60, each slot's share and lowest; `docs/tuning-energy.txt`), `--pocketlab N` (one interior pass block, head up, N reps a
 matchup: how far the guard is walked back each half second, rulebook 16), `--pacheck N` (#98: play-action's bite by alignment,
 PA concepts with and without it on the same seeds; `docs/tuning-pacheck.txt`; `--pabite X` scales the bite). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,

@@ -138,6 +138,12 @@ int run_coachsoak(int games);        // coachsoak.cpp
 int g_coachsoak = 0;
 int run_hiddensoak(int games);       // hiddensoak.cpp (#91)
 int g_hiddensoak = 0;
+int g_hidden_stamina = -1;
+int run_energysoak(int games); // energysoak.cpp (Rob 2026-12-03: energy moving through the game)
+int g_energysoak = 0;
+extern double g_en_cost, g_en_field, g_en_hurry, g_en_bench, g_en_wslow, g_en_wfloor, g_en_half;
+extern int g_en_stamina;
+extern double g_en_out, g_en_back, g_en_b7out, g_en_b7back, g_en_softk, g_en_softfrom; // --hidden's --stamina S: every player's stamina (and recovery) at S
 int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
 int run_pocketlab(int reps); // pocketlab.cpp
@@ -1170,6 +1176,21 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--coachsoak") && i + 1 < argc) g_coachsoak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--hidden") && i + 1 < argc) g_hiddensoak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--stamina") && i + 1 < argc) g_hidden_stamina = g_en_stamina = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--energysoak") && i + 1 < argc) g_energysoak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--cost") && i + 1 < argc) g_en_cost = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--fieldrec") && i + 1 < argc) g_en_field = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--hurryrec") && i + 1 < argc) g_en_hurry = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--benchrec") && i + 1 < argc) g_en_bench = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--wslow") && i + 1 < argc) g_en_wslow = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--wfloor") && i + 1 < argc) g_en_wfloor = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--halfback") && i + 1 < argc) g_en_half = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--outat") && i + 1 < argc) g_en_out = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--backat") && i + 1 < argc) g_en_back = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--b7out") && i + 1 < argc) g_en_b7out = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--b7back") && i + 1 < argc) g_en_b7back = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--softk") && i + 1 < argc) g_en_softk = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--softfrom") && i + 1 < argc) g_en_softfrom = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
@@ -1215,6 +1236,7 @@ int main(int argc, char** argv)
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
     if (g_hiddensoak > 0) return run_hiddensoak(g_hiddensoak);
+    if (g_energysoak > 0) return run_energysoak(g_energysoak);
     if (g_pacheck > 0) return run_pacheck(g_pacheck);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");

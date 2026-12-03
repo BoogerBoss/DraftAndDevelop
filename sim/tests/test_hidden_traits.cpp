@@ -78,6 +78,7 @@ TEST_CASE("#91: off days and clutch never move physical ratings (the physical sp
     GameSetup gs;
     gs.seed = 31600;
     gs.playoff = true; // every snap a big moment: clutch on top of the off days
+    gs.rules.energy.on = false; // (a tired man's physical ratings drop: see clutch and off days alone)
     for (Team& t : gs.teams)
         every_player(t, [](auto& r) {
             r.consistency = 1;
@@ -100,8 +101,7 @@ TEST_CASE("#91: off days and clutch never move physical ratings (the physical sp
         if (game.over()) break;
         CHECK(s.big_moment);
         for (const SkillRatings& d : s.defenders) {
-            if (d.stiff_arm >= 0) CHECK(d.stiff_arm <= 70); // (energy may tire it; clutch and off days never)
-            if (d.stiff_arm >= 0) CHECK(d.stiff_arm >= 60);
+            if (d.stiff_arm >= 0) CHECK(d.stiff_arm == 70); // clutch and off days never move it
         }
         game.apply(PassPlay(s).run());
     }
@@ -131,8 +131,8 @@ double lapses_a_game(int n, std::uint64_t seed, F f)
 
 TEST_CASE("#91: tired men lapse more")
 {
-    // In a default game 98% of starters' snaps are at 90+ energy (T, 10 games), so the raiser rarely fires: switch off
-    // recovery and the rotation here so men run down, and see it work.
+    // A normal game feels it a little (since the 2026-12-03 energy retune about one man in eight at a snap is under 80);
+    // with recovery and the rotation switched off men run down and feel it more.
     auto worn = [](GameSetup& gs) {
         EnergyRules& e = gs.rules.energy;
         e.field_recovery = e.hurry_recovery = e.bench_recovery = e.timeout_recovery = e.quarter_recovery = 0;
@@ -148,7 +148,8 @@ TEST_CASE("#91: tired men lapse more")
                                                                                << very << "; a normal game " << fresh0 << " -> " << fresh);
     CHECK(tired > base * 1.05);
     CHECK(very > tired);
-    CHECK(fresh < fresh0 * 1.05); // a normal game barely feels it
+    CHECK(fresh > fresh0);         // a normal game feels it ...
+    CHECK(fresh < fresh0 * 1.15);  // ... a little (about 5%)
     // Energy off: nobody tires, nothing changes.
     const double off0 = lapses_a_game(6, 32100, [](GameSetup& gs) { gs.rules.energy.on = false; gs.rules.lapse_tired = 0; });
     const double off4 = lapses_a_game(6, 32100, [](GameSetup& gs) { gs.rules.energy.on = false; gs.rules.lapse_tired = 4; });
