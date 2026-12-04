@@ -96,7 +96,7 @@ accrued seasons and time with you, then **narrow every week** he practises or pl
   arrived, +2. **After a full season with you** he opens 1 narrower (one step, not one per season, or the ±4 veterans
   would open almost exact), never below the floor.
 - **Weekly narrowing:** half-width falls by `shrink × coaching × exposure` a week, where
-  - `shrink` ≈ 0.2 a week (placeholder; 0.3 in today's code, lowered because offseason programme weeks now count);
+  - `shrink` ≈ 0.2 a week (placeholder; 0.3 in today's code, lowered because offseason programme weeks now count; **confirmed by Rob 2026-12-03**, and #28's formula uses it);
   - **coaching** = #28's accuracy factor: (0.6 + 0.8 × A ÷ 20) × the film-duty factor × the Evaluator trait, where A
     is the **practice-reports duty holder's** Scouting rating for the area after workload and mood (#28, approved
     2026-11-19: one reader; group sliders no longer narrow bands). _(Consistency review: was "0.7–1.3 … group

@@ -57,7 +57,7 @@ mentored backup steps in better gelled with that group.
 - **Three layers of personality pull, all inside the same limits:** the **mentor** (strong, assigned); the **room**
   (new: every player in the young player's position room with more seasons than him pulls toward the room's
   voice-weighted average of their traits, at about **40 % of a mentor's strength**, assigned or not; voice weights
-  **Team leaders 4× · Locker room voices 2× · Core players 1× · Low sway 0**; a practice-squad veteran counts half);
+  **Team leaders 4× · Locker room voices 2× · Core players 1× · Low sway 0** (deliberately not #87's 4 · 2 · 1.5 · 1, which is for morale and buy-in: low-sway players shape nobody's personality; Rob 2026-12-03); a practice-squad veteran counts half);
   the **team** (weakest: Team leaders and culture, 02's "team composition"). A bad-habits veteran **slows** a young player's gains
   on the traits where he's bad, by how much his voice outweighs the room's good influences; he **reverses** them only
   when he dominates the room's voice and there's no strong mentor (the assigned mentor's pull is about 2.5× the

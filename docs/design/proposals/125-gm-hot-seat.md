@@ -29,7 +29,7 @@ GMs). AI behaviour, with one rule that also applies to you: a rebuild declared u
    | Response | Who leans to it | What changes | Odds (placeholder) |
    |---|---|---|---|
    | **All in** | competitive, aggressive, high ego, older or late in his career | horizon shifts hard to this season (on top of his direction, about Win now's weights); risk tolerance up; deadline buyer; trades future picks and young players for veterans; signs older free agents; pays more | about 30 % |
-   | **Hold steady** | professional, patient, secure (a long contract, a past title) | nothing changes; trusts the plan | about 55 % |
+   | **Hold steady** | professional, patient, secure (a long contract, a past title) | keeps the plan, apart from the small win-now lean every GM under pressure has (point 3) | about 55 % |
    | **Play it safe** | cautious, low ego, younger | avoids anything that can look bad: no big trades, no risky contracts, keeps his picks, favours sure things | about 15 % |
 
    A fourth path, **the reset:** a GM on the hot seat whose roster projects poorly may declare a **Rebuild** (#80) to
@@ -40,7 +40,8 @@ GMs). AI behaviour, with one rule that also applies to you: a rebuild declared u
    - **Declared under pressure, it buys less** (Q6): at Low, the patience counts half; at Very low, a quarter ("too
      late to call it a rebuild"). Same rule for you, so a rebuild declared to save your job is worth less than one
      declared with a secure job.
-   - Then his response becomes Hold steady with Rebuild's horizon (the direction does the rest).
+   - Then his response becomes Hold steady on Rebuild's horizon **without the win-now lean** (Rob 2026-12-03: a
+     rebuild and a push for this season pull against each other).
 3. **Every response is a valuation shift, scaled** (Rob 2026-12-02; Q3): each of the three moves #9's value the same
    few levers by its own full-size shift, and how much of it he applies is a **scale from 0 to 1**:
    - **scale = pressure × his lean:** pressure 0.5 at Low, 1.0 at Very low, +0.25 in his contract's last year (at most

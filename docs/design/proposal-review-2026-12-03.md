@@ -34,7 +34,19 @@ Details the answers didn't settle are marked _Open_ in place:
 - **#78:** the rich vs poor market soak share ("3 of 6" no longer fits).
 
 New clash found while fixing: #37 (Rob's answer) renames Locker-room cancer → **Me first**; #70 says "Locker-room
-cancer stays". 
+cancer stays".
+
+## Clashes settled (pattern 6)
+1. **Band narrowing:** 0.2 a week (#25), Rob 2026-12-03; #28 updated, its old shapes marked superseded. #36 checked: it leaves own-player bands to #25.
+2. **Cap known ahead (#17):** Rob's Q1 already decided it (December range, exact on cap day); Principle 3, the floor line and the AI section now match.
+3. **#57:** point 4 and the soak line follow Rob's answers; acceleration centres follow the 10-yard split's scale (Rob 2026-12-03): QB 79, RB 87, FB 77, TE 82, DL 73, Edge 80, S 88. The sim session needs the new centres.
+4. **#69 pick-market gap vs #51:** #51 cleared to a header to be scoped (difficulty comes last); the gap is a fixed tuning value in #69 and #85 until then.
+5. **#125 Hold steady:** keeps the plan with the small win-now lean; a GM who declares a rebuild drops the lean.
+6. **#135 Q4 aggression:** the tendency, setting when he commits downhill (#98's meaning); play recognition sets how far he goes; scheme discipline the sideways bite.
+7. **Voice weights:** deliberate (Rob): #87's 4 · 2 · 1.5 · 1 for morale and buy-in, #8's 4 · 2 · 1 · 0 for personality drift; both files now say so.
+8. **Me first:** #37 rules (Rob 2026-12-03); #70's personality row takes #37's 18 types plus Balanced, coach personality follows #37 Q4.
+
+All eight pattern 6 clashes settled 2026-12-03.
 
 ## Totals
 | Block | Files | High | Medium | Low |

@@ -52,9 +52,10 @@ safety fill times; those are estimates held to measured outcome targets.** Every
    parts**, the baseline the measured 2.3 and 1.0 yards in half a second on outside zone, less on other concepts;
    recovery (stopping and turning) is the real cost, tuned so the middle linebacker's wasted path averages about 7.5
    yards. The bite never fades within a game. #131's play-action looks bite through the keys.
-4. **Who bites, and how much** (Q4): two parts measured separately. Choice: **use existing ratings** (sideways bite
-   from scheme discipline, downhill bite from aggression, both shortened by play recognition), or **add two
-   ratings** (sideways and downhill discipline, as the research suggests). Faster run-flow means more bite either way.
+4. **Who bites, and how much** (Q4, Rob: existing ratings and tendencies; settled 2026-12-03 with #98): two parts
+   measured separately. **Sideways bite** from scheme discipline. **Downhill bite** from the **aggression tendency as
+   #98 uses it: when he commits** (an early committer is the one a false key pulls downhill). **Play recognition** sets
+   how far he goes before he stops and recovers. No new ratings. Faster run-flow means more bite.
 5. **Run-fit roles by front, coverage and call** (Q5): force, alley or second fitter, cutback, as the report's table
    (two-high: six box fitters plus a late safety, arriving earlier the shallower he plays; Cover 2: the corner forces
    and doesn't fold; one-high sky, buzz and cloud; man-free with man-to-run on a blocking tight end; zero with no
@@ -104,7 +105,7 @@ Option offence (suggested below); new coverages.
   picture (#130)? _Recommend yes._
 - **Q3.** False keys tagged per concept; bite in sideways and downhill parts from the measured baseline, recovery as
   the cost, never fading? _Recommend yes._
-- **Q4.** Who bites: existing ratings (scheme discipline sideways, aggression downhill, play recognition shortening
+- **Q4.** _(Settled 2026-12-03: aggression is the tendency, when he commits, as #98.)_ Who bites: existing ratings (scheme discipline sideways, aggression downhill, play recognition shortening
   both) or two new ratings (sideways and downhill discipline)? _Recommend existing ratings._
 - **Q5.** Run-fit roles by front, coverage and call, with spill or box as a call, crack-replace, a safety fit style and
   the safety's key per coverage call? _Recommend yes._
