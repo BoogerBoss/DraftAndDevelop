@@ -2,6 +2,7 @@
 // coach traits and facilities (Topic 4 C-D, #11, T1, P3, P5, P6).
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <set>
 
 #include "footballmgmt/depth.h"
@@ -147,7 +148,8 @@ TEST_CASE("health: playing hurt - Minor freely, Moderate once cleared, Serious n
     build_all_depth_charts(L.w);
     std::vector<Player*> starters;
     for (const auto& [slot, ids] : L.w.teams.at(L.A).depth.chart.at("base_off"))
-        if (!ids.empty()) starters.push_back(L.w.player(ids.front()));
+        if (!ids.empty() && std::find(starters.begin(), starters.end(), L.w.player(ids.front())) == starters.end())
+            starters.push_back(L.w.player(ids.front())); // one player can start in two slots: each injury below needs its own
     REQUIRE(starters.size() >= 4);
     auto hurt = [&](Player* p, const char* type, const char* tier, int games) {
         PlayerFile& f = L.w.file(p->id);

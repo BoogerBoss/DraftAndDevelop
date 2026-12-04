@@ -2,6 +2,8 @@
 #include "footballmgmt/tendencies.h"
 
 #include <algorithm>
+#include <cctype>
+#include <climits>
 #include <cmath>
 #include <cstdio>
 
@@ -164,6 +166,49 @@ GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& d)
     return g;
 }
 
+namespace {
+std::string lower(const std::string& s)
+{
+    std::string o = s;
+    for (char& c : o) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return o;
+}
+bool vowel(char c, bool yToo) { return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || (yToo && c == 'y'); }
+} // namespace
+
+std::string name_opening(const std::string& last)
+{
+    // the first syllable, roughly: leading consonants, the vowels, and one consonant after them
+    const std::string n = lower(last);
+    std::size_t i = 0;
+    while (i < n.size() && !vowel(n[i], i > 0)) ++i;
+    while (i < n.size() && vowel(n[i], true)) ++i;
+    if (i < n.size()) ++i;
+    return n.substr(0, i);
+}
+
+bool sound_alike(const std::string& a, const std::string& b)
+{
+    const std::string x = lower(a), y = lower(b);
+    if (x.empty() || y.empty()) return false;
+    if (x == y || name_opening(x) == name_opening(y)) return true;
+    auto tail = [](const std::string& s, std::size_t k) { return s.size() >= k ? s.substr(s.size() - k) : s; };
+    if (x.size() >= 5 && y.size() >= 5 && tail(x, 4) == tail(y, 4)) return true;
+    return x.size() >= 4 && y.size() >= 4 && x[0] == y[0] && tail(x, 3) == tail(y, 3);
+}
+
+void PlayerGenerator::note(const Player& p)
+{
+    if (p.last.empty() || p.status == Status::Retired) return;
+    ++openingUse_[name_opening(p.last)];
+    if (!p.teamId.empty()) teamNames_[p.teamId].push_back(p.last);
+}
+
+void PlayerGenerator::note(const std::vector<Player>& players)
+{
+    for (const auto& p : players) note(p);
+}
+
 void PlayerGenerator::identity(Player& p, const PlayerSpec& spec, double level, Rng& rng)
 {
     const double intlChance = spec.internationalChance >= 0 ? spec.internationalChance : G_.baseInternationalChance;
@@ -188,14 +233,28 @@ void PlayerGenerator::identity(Player& p, const PlayerSpec& spec, double level, 
         p.hometown = h.place;
         p.country = "USA";
     }
-    for (int tries = 0; tries < 50; ++tries) {
+    // A few valid names are drawn and the one whose surname opening the league has used least is kept, so openings
+    // spread out (Craw- once, not three times); a surname that sounds like a teammate's isn't valid.
+    const auto team = spec.teamId.empty() ? teamNames_.end() : teamNames_.find(spec.teamId);
+    int bestUse = INT_MAX, valid = 0;
+    std::string bestFirst, bestLast;
+    for (int tries = 0; tries < 80 && valid < kNameChoices; ++tries) {
         p.first = rng.pick(*first);
         p.last = rng.pick(*last);
         if (G_.blocklist.count(p.first + " " + p.last)) continue;
         auto sp = G_.surnamePosition.find(p.last); // famous real surname at the same position
         if (sp != G_.surnamePosition.end() && sp->second.count(p.group)) continue;
-        break;
+        if (team != teamNames_.end() &&
+            std::any_of(team->second.begin(), team->second.end(), [&](const std::string& t) { return sound_alike(t, p.last); }))
+            continue;
+        ++valid;
+        const auto u = openingUse_.find(name_opening(p.last));
+        const int use = u == openingUse_.end() ? 0 : u->second;
+        if (use < bestUse) { bestUse = use; bestFirst = p.first; bestLast = p.last; }
     }
+    if (valid > 0) { p.first = bestFirst; p.last = bestLast; } // (none valid in 80 draws: the last one drawn)
+    ++openingUse_[name_opening(p.last)];
+    if (!spec.teamId.empty()) teamNames_[spec.teamId].push_back(p.last);
     // college: the better the player, the likelier a powerhouse
     if (p.international && rng.chance(G_.internationalPathwayChance)) {
         p.college = G_.internationalPathway;

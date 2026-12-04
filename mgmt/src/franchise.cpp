@@ -633,6 +633,7 @@ void ai_offseason_fill(World& w)
     if (w.policy.udfaPoolPerTeam > 0) {
         PlayerGenerator pg(w.pd, w.gen);
         pg.next_id = w.st.nextPlayerId;
+        pg.note(w.st.players);
         Rng r(w.seed ^ Rng::hash("udfa-pool/" + std::to_string(w.year.season)));
         std::vector<std::string> groups;
         std::vector<double> shares;
