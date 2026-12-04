@@ -88,7 +88,7 @@ std::vector<Vec2> route_shape(Route r)
     case Route::Slant: return {{3, 0}, {6.5, -6}, {11, -16}, {12, -30}}; // three-step slant: breaks 30 deg off the line (#167), caught 5-8 yards, then flattens
     case Route::Out: return {{7, 0}, {7, 8}, {7, 25}}; // #34 step 2b: 7 yards (was 10; only the outs concept runs it)
     case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
-    case Route::Post: return {{12, 0}, {32, -12}};
+    case Route::Post: return {{12, 0}, {30, -18}}; // breaks 45 deg off the line toward the goal post and keeps stretching (Routes Bible, Rob 2026-12-04)
     case Route::Corner: return {{12, 0}, {28, 10}};
     case Route::Curl: return {{12, 0}, {10, -1.5}};
     case Route::Hitch: return {{6, 0}, {5, 0}};
