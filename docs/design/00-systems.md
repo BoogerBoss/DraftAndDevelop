@@ -1983,6 +1983,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
      (press, off, bail, squat; release and leverage terms) so every word means one thing. Not yet scoped; the
      Coverage and Rush Bibles first.
+175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
+     savvy" field: the out stems to 6 and comes back to 5, and so on). Each snap the receiver runs it with a chance
+     rising with his route running (about: never below 50, half the time at 70, always at 90+); the separation comes
+     from the shape, so it is tuned against route running's existing edge at the break so the two don't double
+     count. The card shows the plain route. Built once several routes have savvy versions; the 3d session's sim, on
+     Rob's word there.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
