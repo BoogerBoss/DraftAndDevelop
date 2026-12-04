@@ -69,7 +69,7 @@ you only through real sources.
 - **06 O8:** offers with **value, length, obligations** (e.g. appearances cost practice time) and **fan reaction**;
   **a good marketing and sales director brings better offers**.
 - **06 O6, U2:** partnerships (sponsors, naming rights) sit with the **marketing and sales director** (relationships,
-  negotiation, organisation). Every business staffer has one strength and one drawback.
+  negotiation, organisation). Every business staffer has one strength and one drawback (since #163 every person carries the business traits; business jobs read them).
 - **08 I2:** the default owner of "sponsors, naming rights" is the marketing and sales director.
 - **Business layer (06 U7; 09 7a; 00 §14):** **Off / Delegate / Full, switchable any time**. When Off, **the
   Business section still shows with the off parts greyed out** (Rob 2026-11-18). Delegate runs through the normal

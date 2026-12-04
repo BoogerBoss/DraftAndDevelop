@@ -396,7 +396,8 @@ condition agreed in meetings or talks (06 O2).
   condition is a Money or Development target, not always "win half + 1".
 
 ### 7. Owner personality, shown as words
-Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme proficiency (1–4, 5–8, 9–12, 13–16,
+Stored 1–20 (06 U3). **Every person carries these five scales (#163, Rob 2026-12-03); owners are the ones who read
+them**, and where #27 maps one onto an existing trait or scale, that one is used instead. Shown in five bands, using the same cut points as scheme proficiency (1–4, 5–8, 9–12, 13–16,
 17–20; 04 A2). Final wording waits on the one wording standard (#24).
 
 | Scale | 1–4 | 5–8 | 9–12 | 13–16 | 17–20 |

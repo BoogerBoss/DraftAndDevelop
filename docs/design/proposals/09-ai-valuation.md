@@ -346,7 +346,7 @@ under his believed ask (delegation never does anything stupid, 09 6g).
 | Positional values | Existing small per-group shift (03 B9) |
 | Draft lean (code only, MG24M) | Trades up vs down on draft weekend. **⚠ Not in 00 §13** (question 1) |
 
-**Skill.** The AI GM is a staff member with the business ratings (00 §7): **trades** = how accurately he reads the other
+**Skill.** The AI GM's business ratings (00 §7; every person carries them, #163) are read as: **trades** = how accurately he reads the other
 side's valuation and how small his own judgement noise is (± up to 8 % of a value at trades 1, none at 20; placeholder);
 **negotiation** = §8; **cap management** = multi-year cap planning (existing core-extension chance); **relationships** =
 rumour accuracy and agent relationships. His team's **scouts** set the fog. **Management difficulty** (08 I3, "AI GM

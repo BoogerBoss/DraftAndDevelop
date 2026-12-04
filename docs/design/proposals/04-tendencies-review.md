@@ -16,7 +16,7 @@ updated to the answers 2026-12-03 (proposal review)._
 | Coaching pulls players | **Toward the coach's own value** for shared tendencies (aggression, patience); otherwise toward the unit's game-plan dial | #95 T4, #74 A4 |
 | You coach a tendency on purpose | **Tendency work** in the individual focus slot: pick a tendency and a direction; he Embraces, is Willing, Reluctant or Refuses (coachability, ego) | #133 (moved to #137) |
 | One-game instructions | **Game-plan dials by unit** (Play it safe ↔ Take shots; Disciplined ↔ Gamble; Protect the ball ↔ Fight for yards; Safe ↔ Take chances), up to about ±3, scaled by coachability and game preparation | #74 A5 |
-| Tendencies for coaches | **Seven coach tendencies**: aggression and patience shared with players; offence run ↔ pass, defence run ↔ pass, tempo, trick plays, coaching style coach-only; GMs' aggressive ↔ cautious **is** aggression | #95 |
+| Tendencies for coaches | **Seven coach tendencies**: aggression and patience shared with players; offence run ↔ pass, defence run ↔ pass, tempo, trick plays, coaching style coach-read (everyone carries them, #163); GMs' aggressive ↔ cautious **is** aggression | #95 |
 | Every player has every tendency | **Yes** (all 15 for every player; the position's main ones listed first); players carry the coach tendencies asleep | #137, #95 T7 |
 | Tendencies have no value of their own | **Yes**: they matter through scheme fit and production | #74 A7 |
 | AI play-calling tendencies by situation | **League caller table**, coaches' tendencies move callers off it | #147 |

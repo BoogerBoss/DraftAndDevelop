@@ -31,7 +31,7 @@ get checked before tuning._
   source). **About 5 big agencies** with 6–10 agents each, holding about half the starters and most stars; the rest
   independents with 3–25 clients.
 - **Each agent is a person:** name, age, career length, agency, the shared personality and mind traits (#27), and
-  **two job ratings from the shared list, as #27 already set: Negotiation and Relationships** (1–20), the same
+  the whole shared job list like every person (#163), of which **his job reads two, as #27 already set: Negotiation and Relationships** (1–20), the same
   ratings GMs have, so they mean the same on both sides of the table (Rob 2026-11-21: no new ratings for one thing).
   **Relationships** sets where his relationship with a new GM starts, how fast goodwill builds, and how quickly
   other teams take his calls. **Negotiation** covers how hard he pushes, how well he reads your limit

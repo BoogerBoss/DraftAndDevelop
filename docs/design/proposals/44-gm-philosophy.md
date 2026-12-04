@@ -4,7 +4,7 @@ _Status: **approved 2026-11-21** (Q1–7 yes; drift as A7; the one person page b
 #70). Group 6b, after #42. Facts behind it: `44-what-exists-notes.md`. Every number is a placeholder to tune._
 
 ## Where things stand (branch `mgmt/ai-valuation`)
-- **A GM's philosophy** is 7 scales (1–20): Win now ↔ Rebuild, Analytics ↔ Old school, Ruthless ↔ Loyal, Aggressive ↔
+- **A GM's philosophy** is 7 scales (1–20; since #163 every person carries them, and the GM's are the ones read): Win now ↔ Rebuild, Analytics ↔ Old school, Ruthless ↔ Loyal, Aggressive ↔
   Cautious, Trades picks ↔ Builds through the draft, Spends in FA ↔ Thrifty, Trades up ↔ Trades down; plus a
   **positional lean** per group (±2). The branch moved it onto the GM (it travels with him).
 - **The scales already drive behaviour** (#9 §9's table): horizon, risk, trade and deadline activity, pick value, FA
@@ -48,7 +48,7 @@ start to match, with the same effect): scouting, coaching, cap / business, analy
 GM from another GM's front office starts closer to his mentor's philosophy (a front-office tree, like coaching trees).
 
 ### A2. Positional values: sliders with a shape, and money
-- **Keep the per-group sliders** (QB, RB, WR, TE, OL, DL, Edge, LB, DB; ±2 now, placeholder) — Rob 2026-11-21: stay
+- **Keep the per-group sliders** (every person carries them under #163; a GM's are read for value and pay) (QB, RB, WR, TE, OL, DL, Edge, LB, DB; ±2 now, placeholder) — Rob 2026-11-21: stay
   with sliders, not single themes. What changes is **how they're seeded**: not independent noise per group, but from
   the man (background: an ex-line coach leans OL / DL up; scheme preference, A4: a 3-4 GM values Edge and the nose;
   his mentor's sliders) plus noise, so each GM's sliders hang together.
@@ -78,7 +78,7 @@ inputs (Rob 2026-11-21: hook into the value work):
 His scouts' own leanings stay theirs and shape what he sees; his philosophy shapes how he values it.
 
 ### A4. Scheme preference
-- **Each GM has a lean toward each scheme family** (offence and defence; a slider per family, most near neutral),
+- **Every person has a lean toward each scheme family** (#163; a GM's is read here, and for coaches the strongest is their preferred scheme, #27) (offence and defence; a slider per family, most near neutral),
   from his background and mentors (an ex-defensive coach leans strongly one way). His strongest lean reads as his
   preference; weak leans mean none.
 - **Coach hiring:** the GM's preference is an input to #16's hiring formula (a head coach whose schemes match);
@@ -111,7 +111,7 @@ His scouts' own leanings stay theirs and shape what he sees; his philosophy shap
 ### A6. Your own GM
 - **When you delegate**, your GM acts on his own philosophy **inside your policies** (your limits and priorities
   win). Choosing a GM is choosing a philosophy; you see his scales as numbers (own staff, 00 §15).
-- **When you're the GM** (no GM hired, or you act yourself), no philosophy applies to your own decisions; your staff's
+- **When you're the GM** (no GM hired, or you act yourself), no philosophy applies to your own decisions (you are the one person with no ratings or scales, #16, #163); your staff's
   suggestions use your GM's or, with none, a neutral one.
 - You can't edit his philosophy; you can hire, fire, and set policies.
 

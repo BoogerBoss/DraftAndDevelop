@@ -38,7 +38,8 @@ Group 7, the outward layer, after #63 (approved). Every number is a placeholder 
     leaks to him, and how early.
   - **How right he is** = his **professionalism** trait: a careful reporter tells a real story from an agent talking
     it up or an old one; a careless one runs it as he hears it. **Ego** makes him run it bigger.
-  - His **lean** (old-school, analytics, hot take, neutral) comes with his job, not a rating.
+  - His **lean** comes from what he carries like every person (#163): old-school ↔ analytics is his own Analytics ↔
+    Old school scale (#44); a hot take comes from high ego and low professionalism; neutral is the middle of both.
   - The cast is generated to fit: insiders high Relationships and professionalism; the hot-take host high ego, low
     professionalism.
 - Outlets are only names on bylines (fictional). Reporters are generated, can move up (beat writer → national) and

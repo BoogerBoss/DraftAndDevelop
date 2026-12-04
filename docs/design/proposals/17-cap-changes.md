@@ -124,7 +124,7 @@ So every jump is known **at least a year before it hits**, and its rough size is
 - **Change from today:** the code fixes two seasons ahead (s+2 at the start of s). Now nothing is exact until its
   cap day; you plan next year's deals on a range.
 - **Your own projection:** your staff narrow the public range. Width from the **best cap management rating**
-  (02 P9 business ratings, 1–20) among your GM, assistant GM and president of business operations: rating 20 →
+  (02 P9 job ratings, 1–20; everyone carries it, #163) among your GM, assistant GM and president of business operations: rating 20 →
   about a third of the public range, rating 1 → the public range. It can be wrong in the usual way of staff
   reads (a small bias, like scouts' biases, 02 P6). AI teams get the same from their own staff.
 

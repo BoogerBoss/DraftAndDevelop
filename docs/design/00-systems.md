@@ -1903,7 +1903,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      GM scales from generation; on retirement into a job they start being used, not created. Job traits (Networker,
      scout biases and the like) are ratings everyone carries, not labels that come with a job. **Hidden:** the 79
      player ratings and the body traits of non-players are never shown; everything else follows the usual display
-     rules. **The one exception is you:** the user has no ratings (#16). The sweep list is in the proposal review's #163 notes.
+     rules. **The one exception is you:** the user has no ratings (#16).
+     **Wording sweep done 2026-12-04:** #27 (§0 layers, §2 table, §3 summary, preferred schemes, preferences), #89
+     round 4, #74 A2, #44, #14, #95 (T1 "coach-read", GMs, T8), #04 review, #15 §7, #42, #55, #09, #17, #13, #68,
+     #35 and #29 now say every person carries it and only who **reads** it differs. Retirement values in #13 and #95
+     T8 and #68's seeding are now drift targets pending #166 and #165. The methods themselves are #165.
 164. **User creation** (Rob 2026-12-03, from #163): how you, the GM, are created at the start of a career. You stay
      the one person with **no ratings** (#16 stands; Rob 2026-12-03). Not yet scoped.
 165. **Single person methodology alignment** (Rob 2026-12-03, from #163): one person model across every proposal:

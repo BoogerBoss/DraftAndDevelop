@@ -150,8 +150,8 @@ coverage footwork (explained below; technique rush is implemented).
 
 ## Rob's answers, round 4 (2026-11-23)
 - **Finding space is replaced by Coverage recognition** (Mental group): reading the coverage (man or zone, single- or
-  two-high, rotations, disguises) and adjusting to it. Carried by **everyone who may catch the ball** (receivers,
-  tight ends, backs) and **the QB**. Catchers: the right branch of an option route, throttling down and settling in
+  two-high, rotations, disguises) and adjusting to it. Every player carries it (#163); it is **read** for everyone
+  who may catch the ball (receivers, tight ends, backs) and for **the QB**. Catchers: the right branch of an option route, throttling down and settling in
   zone windows, staying on the move against man. QB: seeing the coverage, so he works the right side and expects the
   branch his receiver chose.
 - **QB:** coverage recognition takes over the post-snap coverage read; **play recognition no longer does a QB job**

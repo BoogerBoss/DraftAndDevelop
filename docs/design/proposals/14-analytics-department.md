@@ -22,7 +22,7 @@ ladder (director → assistant GM). There is no analytics policy, so no control 
 #44's person: production weight and small-school trust (#9, #44, built), trading down (#44), how AI GMs value players
 (D6: Skill metrics and WAR against box score, Rob Q13). #18's rule-change reactions read the same scale (consistency
 review 28). Department size is gone (one director everywhere).
-Head coaches carry the scale too: their calls lean by it, and AI GMs weigh the fit when hiring (section 6). The model
+Every person carries the scale (#163); the GM and the head coach read it: the head coach's calls lean by it, and AI GMs weigh the fit when hiring (section 6). The model
 report is dropped (section 5).
 
 **A4. Numbers in game-day advice** stay numbers (consistency review 18 and 19): public-model probabilities are a #24
@@ -86,7 +86,7 @@ meter: the numbers are always exact.
   the calls (00 §11). This matches the rest of the game: you choose who calls plays and set the game plan's focus,
   but never script his game-day decisions. Overrides A2's policy and section 3's morale and tie cost.
 - **One analytics scale on the GM (old Q7): approved.** It's #44's existing analytics ↔ old school scale, not a new
-  rating. Everything it does goes in one list (A3).
+  rating; everyone carries it (#163), and the GM's is the one read here. Everything it does goes in one list (A3).
 - **The director's quality** sets only **how insightful his tidbits are**: how many there are (about 2–5 a report),
   how well they're picked for this opponent and your decisions, how often he mistakes luck for skill, and how much
   context he gives. Game-day odds are always exact.

@@ -121,7 +121,7 @@ what you see, soak checks and build notes, read through S1–S12.
 ## What exists today
 
 **Designed (docs):**
-- **Ratings and roles:** 33 ratings 1–20 (24 shared + 9 group sliders), personality, preferences, potential and
+- **Ratings and roles:** 33 ratings 1–20 (24 shared + 9 group sliders; every person carries them, players included, #163), personality, preferences, potential and
   ages, 1–2 traits, hidden learning (00 §7; 02 P9, P9b, 2c; 04 T1).
 - **Growth and career:** sliders grow by coaching a group and drift up toward the head coach and coordinators until
   about 35. Career curve: growth into the 30s, peak about 40–60, slow decline from about 60. Play-calling and game
@@ -401,6 +401,10 @@ championship).
 League staff is about 32 teams × ~30 football staff ≈ 950 people, plus a free-agent pool. Exits (retirements plus
 coaches who drop out of the pool) are roughly 7–9 % a year (placeholder), so **about 70–90 people enter each year**
 from four streams:
+
+_Since #163 (Rob 2026-12-03) a retired player already carries every job rating, scale and job trait from generation:
+the retired-player values below are where his playing career has moved them by retirement (#166), and the switch
+starts using them rather than creating them. Until #166 is designed, the ranges are the targets that drift should reach._
 
 | Stream | About a year | Enters as | Seeded how |
 |---|---|---|---|

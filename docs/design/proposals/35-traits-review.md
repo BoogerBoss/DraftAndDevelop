@@ -25,7 +25,12 @@ So traits should be **few and rare**: most people have none, and each one does a
 
 ## The design
 1. **The list:**
-   | Who | Trait | What it does | Born or earned |
+   _Since #163 (Rob 2026-12-03) any person may hold any trait; it acts only in a job that reads it (a player can be a
+   born Teacher, and it wakes when he coaches). **Asleep means no effect, not hidden** (Rob 2026-12-04): a trait his job
+   doesn't read is shown like any other, with the usual fog, so you can spot a future coach while he still plays.
+   "Read for" says which job uses it._
+
+   | Read for | Trait | What it does | Born or earned |
    |---|---|---|---|
    | Players | **Hometown kid** | From the team's region: fans like him more (satisfaction, jersey sales); his home team gets a pull in free agency | Born |
    | Players | **Football family** | A father or brother played in the FLA: media interest; settles in faster (a small adaptability lift in his first season) | Born |
@@ -40,8 +45,8 @@ So traits should be **few and rare**: most people have none, and each one does a
    | Scouts, GMs, agents | **Networker** | Hears more rumours, earlier (#63); trade talks start a step warmer (GMs) | Born |
 2. **Cut:** QB whisperer, Technician and Motivator, because each duplicates a rating. They migrate to a higher QB
    slider, technical rating or influence respectively.
-3. **None for:** medical and S&C staff, owners (#15's personality covers them), reporters (#55 covers them), and
-   agents beyond Networker (#42 covers them).
+3. **No traits read for:** medical and S&C staff, owners (#15's personality covers them), reporters (#55 covers
+   them), and agents beyond Networker (#42 covers them). They may still hold any trait, asleep (#163).
 4. **How many:** most people have **0**, some **1**, and at most **2**. Players: about 1 in 6 has one. Coaches: about
    half have one.
 5. **Earned and lost:** earned traits come from results over seasons. A coach whose young players grow a lot can

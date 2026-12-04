@@ -26,7 +26,7 @@ lean run on one side and pass on the other._
 
 ## Principles
 1. **One person, one list.** A coach's tendency uses the players' tendency of the same meaning wherever one exists
-   (Rob: the same Aggression). A coach-only tendency is added only where no player tendency fits.
+   (Rob: the same Aggression). A coach-read tendency (everyone carries it, #163) is added only where no player tendency fits.
 2. **Tendencies say what he chooses, never how well.** Quality stays in ratings and the remaining traits.
 3. **Replace, don't add:** four traits become two of the tendencies.
 4. **Same model as players:** 1–20, seeded from personality as odds, slow continuous drift (#137, #4 Q3), words on
@@ -39,11 +39,11 @@ lean run on one side and pass on the other._
 |---|---|---|---|
 | **Aggression** | **Yes: the same tendency** (QB, defenders) | commits early ↔ waits to confirm | Head coach: 4th downs, 2-point tries, onside kicks, how early he uses timeouts and challenges. Coordinators: where he sets his unit's game-plan dial when delegated (OC Take shots; DC Gamble; special teams Take chances). Replaces Aggressive / Conservative |
 | **Patience** | **Yes: the same tendency** (runners) | waits ↔ goes now | When he holds the depth chart (delegated): how long he sticks with a struggling starter and how slowly he brings a rookie in, vs a quick hook. **In games** (Rob 2026-11-26): how quickly he changes his game plan when it isn't working; a patient coach sticks with it longer, an impatient one switches early (how *well* he adjusts stays with ratings and #97) |
-| **Offence run ↔ pass** | No: coach-only (Rob 2026-11-26; split 2026-11-29) | run first ↔ pass first | Offensive play-callers: the run / pass balance of his calls in neutral situations, on top of his scheme |
-| **Defence run ↔ pass** | No: coach-only (split 2026-11-29) | built to stop the run ↔ built to stop the pass | Defensive play-callers: more in the box ↔ more in coverage in neutral situations, on top of his scheme |
-| **Tempo** | No: coach-only (Rob 2026-11-26) | hurry-up ↔ huddle and use the clock | Play-callers: his pace in neutral situations, using the sim's three paces (normal, hurry-up, burning clock). Situations still override it (two-minute drill, protecting a lead) |
-| **Trick plays** | No: coach-only (Rob 2026-11-26) | loves gadgets ↔ never | Play-callers and the head coach: how often he calls fake punts and field goals, reverses, flea-flickers, trick onside kicks. **Read once #47 adds trick plays to the sim**; until then it exists and shows, but nothing calls them |
-| **Coaching style** | No: coach-only | Player's coach ↔ Taskmaster | Practice intensity and fatigue, coach fit with players, team talks (demand or rally), a small growth vs morale lean. Replaces Taskmaster / Player's coach |
+| **Offence run ↔ pass** | No: coach-read (players carry it asleep, T7; Rob 2026-11-26; split 2026-11-29) | run first ↔ pass first | Offensive play-callers: the run / pass balance of his calls in neutral situations, on top of his scheme |
+| **Defence run ↔ pass** | No: coach-read (players carry it asleep, T7; split 2026-11-29) | built to stop the run ↔ built to stop the pass | Defensive play-callers: more in the box ↔ more in coverage in neutral situations, on top of his scheme |
+| **Tempo** | No: coach-read (players carry it asleep, T7; Rob 2026-11-26) | hurry-up ↔ huddle and use the clock | Play-callers: his pace in neutral situations, using the sim's three paces (normal, hurry-up, burning clock). Situations still override it (two-minute drill, protecting a lead) |
+| **Trick plays** | No: coach-read (players carry it asleep, T7; Rob 2026-11-26) | loves gadgets ↔ never | Play-callers and the head coach: how often he calls fake punts and field goals, reverses, flea-flickers, trick onside kicks. **Read once #47 adds trick plays to the sim**; until then it exists and shows, but nothing calls them |
+| **Coaching style** | No: coach-read (players carry it asleep, T7) | Player's coach ↔ Taskmaster | Practice intensity and fatigue, coach fit with players, team talks (demand or rally), a small growth vs morale lean. Replaces Taskmaster / Player's coach |
 
 The other coach traits (QB whisperer, Technician, Teacher, Motivator, Scheme guru, Evaluator, Innovator, Recruiter)
 stay as traits: they're about how well, not what he chooses. Play-calling by situation stays in **#97**; each Run ↔ pass is only his neutral-situation balance.
@@ -104,7 +104,8 @@ defenders more aggressive; a patient running-backs coach makes his runners more 
 
 ## GMs (settled)
 #44's **Aggressive ↔ cautious** GM scale **is the same Aggression tendency** (Rob 2026-11-26): same name and words, no
-change in what it does.
+change in what it does. GMs carry every tendency (all 15 player tendencies and the coach ones) like every person
+(#163); Aggression is the one a GM reads.
 
 ## Not in scope
 - New ratings or player preferences.
@@ -127,9 +128,12 @@ change in what it does.
   offensive coordinator, Defence run ↔ pass toward the defensive coordinator, Tempo toward his side's coordinator; Trick plays toward the play-caller and head coach; Coaching style toward his head
   coach and position coach.
 - **When he becomes a coach they wake up** with his career in them; Why? names the source ("Demanding: 7 seasons under
-  a Taskmaster head coach"). A coach's player-only tendencies stay frozen.
+  a Taskmaster head coach"). A coach's player-read tendencies stay frozen.
 
 ### T8. A retired player's position-group sliders read his whole career (Rob 2026-11-26; extends #13)
+_Since #163 (Rob 2026-12-03) a player carries his job ratings from generation, so these values are what his playing
+career has moved them to by retirement (#166 designs that drift), not values created at the switch. Until #166 is
+designed, the ranges below are the targets that drift should reach._
 - **Every group he played** counts as his own group (slider 14–18), not just his last position: a safety who spent
   three years at corner, a converted tight end (TE and OL).
 - **Seasons played** set where in 14–18 he starts: a 12-year veteran near 18, a 3-year backup near 14.

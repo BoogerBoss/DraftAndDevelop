@@ -34,7 +34,7 @@ placeholder to tune. The sim's QB realism brief waits on this for tendencies. La
 **1–20 like every other person number** (10 = neither end). The sim converts at its boundary (0–100 today).
 
 ### A2. Every tendency: the choice it makes, the ratings that decide if it works
-| Tendency (one end ↔ other) | Who | The choice | Whether it works (ratings) | In the sim today |
+| Tendency (one end ↔ other) | Read for | The choice | Whether it works (ratings) | In the sim today |
 |---|---|---|---|---|
 | **Aggression** (commits early ↔ waits to confirm) | QB, defenders | how early and how hard he commits: the QB how tight a window he'll throw into; a defender how early he jumps his read | QB: decisions, anticipation; defenders: play recognition, zone / man coverage | yes |
 | **Throws deep** (looks deep ↔ checks down) | QB | how long he looks downfield before the checkdown | progressions, deep accuracy, arm | placeholder |
@@ -51,6 +51,8 @@ placeholder to tune. The sim's QB realism brief waits on this for tendencies. La
 | **Shoots gaps** (plays in the backfield ↔ stays home) | defensive linemen, LBs | gambling on the gap vs reading | play recognition, block shedding | yes |
 | **Goes for sack** (hunts sacks ↔ stays in his rush lane) | pass rushers | the sack vs rush discipline (lanes, contain) | pass-rush moves, speed | no |
 | **Fair catch** (fair-catches ↔ returns everything) | returners | the safe catch vs the return | vision, ball security | partly |
+
+_Every player carries all of these (#137, #163); "Read for" says whose play uses each._
 
 So a Gunslinger with poor decisions throws picks, with great decisions makes big plays; a ball-hawk safety with poor
 ball skills gives up big plays, with great ones gets interceptions. **Same ratings, different tendencies → different
@@ -74,8 +76,8 @@ Seeded at creation from his **archetype nudge** (prospect type, 02 P8), **person
   Scouts find these the hard way, and they make the best scout notes.
 - **By chance, not by rule:** nobody is picked to be against type. Each tendency = 10 + his lean (capped ±5) + his own
   roll, kept to 1–20. The roll is a bell curve, not a flat ±3: about two in three land within ±3, about one in twenty
-  beyond ±6, so a big roll can beat the lean and the ends (1 and 20) are reachable but rare. With about six tendencies a player, roughly one
-  player in four ends up with one landing well away from his lean. The soak check only confirms the odds give that.
+  beyond ±6, so a big roll can beat the lean and the ends (1 and 20) are reachable but rare. Every player has all the tendencies (#137); counting the six
+  or so his position reads, roughly one player in four ends up with one landing well away from his lean. The soak check only confirms the odds give that.
 
 ### A3b. Seeding examples (all numbers placeholders)
 | Player | What pushes | Lean + roll → tendency | Label | How it plays out |
