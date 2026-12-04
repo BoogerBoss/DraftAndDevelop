@@ -98,3 +98,62 @@ TEST_CASE("loading catches unknown facts, unknown tokens and tokens the rule can
     CHECK(has("unknown event \"Nope\""));
     CHECK(has("used twice"));
 }
+
+// Voice bible (Rob 2026-12-04): a line answers the line before it. A rule's `after` variants pick up a subject the
+// line before left on the table; with no such line (cut, or a new snap) its plain lines play.
+TEST_CASE("the line link: after-variants pick up the subject just said, plain lines otherwise")
+{
+    RuleSet rs;
+    rs.declare({"Test", {"down"}, {"name"}, {}});
+    rs.declare_global_facts({"after_*"});
+    rs.load_json(R"({"rules": [
+        {"id": "quote", "event": "Test", "when": {"down": 1}, "says": ["details"], "lines": ["the coach says it's the details"]},
+        {"id": "qb", "event": "Test", "when": {"down": 2}, "lines": ["{name} has twelve interceptions"],
+         "after": {"details": ["the biggest detail is {name}'s twelve interceptions"]}},
+        {"id": "plain", "event": "Test", "when": {"down": 2}, "lines": ["something else"]}
+    ]})", "test.json");
+    rs.validate();
+    REQUIRE(rs.errors().empty());
+    const Rule* quote = nullptr;
+    for (const Rule& r : rs.rules())
+        if (r.id == "quote") quote = &r;
+    REQUIRE(quote);
+    CHECK(quote->response.says == std::vector<std::string>{"details"});
+    auto fill = [](const std::string&) { return std::string("Halsley"); };
+    for (std::uint64_t seed = 1; seed <= 8; ++seed) {
+        Memory m;
+        fsim::Pcg32 rng(seed);
+        // after the quote: the linking rule outscores its equal and says its after-variant
+        const Pick linked = choose(rs, "Test", Facts{{"down", 2}, {"after_details", 1}}, m, rng, 0, fill);
+        REQUIRE(linked);
+        CHECK(linked.rule->id == "qb");
+        CHECK(linked.link == "details");
+        CHECK(linked.text == "The biggest detail is Halsley's twelve interceptions");
+    }
+    // the quote was cut: no link, the plain line (and the tie with "plain" is open again)
+    Memory m;
+    fsim::Pcg32 rng(3);
+    std::set<std::string> seen;
+    for (int i = 0; i < 6; ++i) {
+        const Pick p = choose(rs, "Test", Facts{{"down", 2}}, m, rng, i, fill);
+        REQUIRE(p);
+        CHECK(p.link.empty());
+        seen.insert(p.text);
+    }
+    CHECK(seen == std::set<std::string>{"Halsley has twelve interceptions", "Something else"});
+}
+
+TEST_CASE("the line link: after-variants are checked like lines")
+{
+    RuleSet rs;
+    rs.declare({"Test", {"down"}, {"name"}, {}});
+    rs.load_json(R"({"rules": [{"id": "a", "event": "Test", "lines": ["x"], "after": {"s": ["{nobody}"], "t": []}}]})", "test.json");
+    rs.validate();
+    bool token = false, empty = false;
+    for (const std::string& e : rs.errors()) {
+        token = token || e.find("unknown token {nobody}") != std::string::npos;
+        empty = empty || e.find("\"after\" t has no lines") != std::string::npos;
+    }
+    CHECK(token);
+    CHECK(empty);
+}

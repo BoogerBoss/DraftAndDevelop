@@ -493,8 +493,16 @@ void Booth::declare(RuleSet& rules)
     for (const char* e : {"Kickoff", "Onside", "Punt", "FieldGoal", "ExtraPoint", "TwoPoint", "Fake", "Kneel", "Penalty", "KickFollow",
                           "PenaltyRef", "PenaltyVerdict", "KickDecision"})
         rules.declare(with_angle_teams({e, kKickFacts, kKickTokens, kKickNeeds}));
-    for (const char* e : {"GameOpen", "QuarterEnd", "Halftime", "TwoMinute", "GameEnd", "SegmentFollow"})
+    for (const char* e : {"QuarterEnd", "Halftime", "TwoMinute", "GameEnd", "SegmentFollow"})
         rules.declare({e, kSegmentFacts, kSegmentTokens, kSegmentNeeds});
+    // The welcome can name the stadium (voice bible: the welcome, the crew's names and the matchup in one line).
+    {
+        EventDef open{"GameOpen", kSegmentFacts, kSegmentTokens, kSegmentNeeds};
+        open.facts.push_back("place_named");
+        open.tokens.push_back("stadium");
+        open.needs.push_back({"stadium", "place_named", 1, 1});
+        rules.declare(open);
+    }
     // The play-by-play hands the open to the analyst before his key to the game (Rob 2026-12-02: the open "inhuman").
     // The kickoff that starts each half (and overtime) set up before the kick (Rob 2026-12-03: the open never said who
     // kicks off): kick_set 1 the game's first, 2 the second half's, 3 overtime's.
@@ -566,7 +574,7 @@ void Booth::declare(RuleSet& rules)
         }
         rules.declare(d);
     }
-    rules.declare_global_facts({"said_*", "mem_*", "angle_*"});
+    rules.declare_global_facts({"said_*", "mem_*", "angle_*", "after_*"});
 }
 
 Booth::Booth(const RuleSet& rules, BoothInfo info)
@@ -650,6 +658,8 @@ std::string Booth::token(const std::string& name)
     if (name == "coach" || name == "out_name") {
         const auto it = tok_.find(name), last = tok_.find(name == "coach" ? "coach_last" : "out_last");
         if (it == tok_.end()) return "";
+        // The first time the game hears of him, always the full name (voice bible: a report names the man in full).
+        if (named_full_.insert(it->second).second) return it->second;
         if (last != tok_.end() && !last->second.empty() && !coin(1000 + static_cast<int>(it->second.size())))
             return last->second;
         return it->second;
@@ -677,6 +687,10 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     full_names_ = slot == "story" || slot == "segment" || slot == "note" || slot == "angle" || slot == "injury" || slot == "interview" ||
                   event == "SegmentFollow" || event == "StoryFollow" || event == "InjuryUpdateFollow"; // off the field
     line_named_.clear();
+    // The line link: the subjects the line just before left on the table, while nothing has happened since (the same
+    // snap). A new game event (the snap, a whistle) starts a new snap and ends the link.
+    if (!lines_.empty() && lines_.back().snap == index_)
+        for (const std::string& s : lines_.back().says) facts["after_" + s] = 1;
     const Pick p = choose(rules_, event, facts, mem_, rng_, index_, [&](const std::string& t) { return token(t); });
     if (!p) return;
     Line l;
@@ -695,6 +709,8 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     l.seconds = words_in(p.text) / kWordsPerSecond;
     l.rule = p.rule->id;
     l.score = p.score;
+    l.says = p.rule->response.says;
+    l.link = p.link;
     std::ostringstream why;
     for (const Condition& c : p.rule->when) {
         const auto it = facts.find(c.key);
@@ -925,6 +941,8 @@ void Booth::open()
     f["playoff"] = info_.playoff;
     f["quarter"] = 1;
     f["tied_now"] = 1;
+    if (const auto it = info_.place.facts.find("named"); it != info_.place.facts.end()) f["place_named"] = it->second;
+    if (const auto it = info_.place.tokens.find("stadium"); it != info_.place.tokens.end()) tok_["stadium"] = it->second;
     open_context(f);
     say("GameOpen", "segment", f, -90, 1, info_.quarter_seconds);
     // A broadcast's order (Rob 2026-12-02: the open read as a list): the welcome, the place, the headline (the two

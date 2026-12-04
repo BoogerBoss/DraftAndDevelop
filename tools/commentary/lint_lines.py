@@ -61,7 +61,7 @@ PEOPLE = ("{qb}", "{carrier}", "{catcher}", "{target}", "{tackler}", "{sacker}",
 # "Timeout, Founders", "Freedom ball", a score call, or as an adjective ("a Freedom lineman").
 TEAM = re.compile(r"(?<![{\w])\{(team|other|off|def|home|away|flagged|leader|trailer|caller|tl_team|tl_other|iv_team|iv_other|inj_team|"
                   r"inj_other|fav|dog|hot_team|cold_team|kicking|receiving|leader_before|trailer_before|[a-z_]+_team|[a-z_]+_other)\}")
-TEAM_OK_BEFORE = re.compile(r"(?:[Tt]ouchdown|[Ff]irst down|[Tt]imeout,?|\{lead_score\},|\{score_before\},|[Tt]he|[Aa]n?|that|[Vv]ersus|vs\.?) $")
+TEAM_OK_BEFORE = re.compile(r"(?:{[a-z_]+_city}|[Tt]ouchdown|[Ff]irst down|[Tt]imeout,?|\{lead_score\},|\{score_before\},|[Tt]he|[Aa]n?|that|[Vv]ersus|vs\.?) $")
 TEAM_OK_AFTER = re.compile(r"^(?: ball\b| \{lead_score\}| \{score_before\}| \d)")
 
 
@@ -118,7 +118,8 @@ def lint_files(limit):
     found = {}
     total = 0
     for name, r in rules():
-        for line in r.get("lines", []):
+        # the plain lines and the line-link variants (`after`: said when the line before left that subject)
+        for line in r.get("lines", []) + [l for v in r.get("after", {}).values() for l in v]:
             total += 1
             for check, why in check_line(r, line):
                 found.setdefault(check, []).append(f"{name} {r['id']}: {line}  <- {why}")

@@ -166,7 +166,8 @@ int run_booth(int games, int argc, char** argv)
                 }
                 std::printf("  %+5.1fs  %-7s %s  %s\n", l.at, speaker_name(info, l.speaker).c_str(),
                             slot_name(l.slot), l.text.c_str());
-                if (why) std::printf("                         [%s, score %d: %s]\n", l.rule.c_str(), l.score, l.why.c_str());
+                if (why) std::printf("                         [%s, score %d%s%s: %s]\n", l.rule.c_str(), l.score, l.link.empty() ? "" : ", picks up ",
+                                     l.link.c_str(), l.why.c_str());
             }
             std::printf("\nFinal: %s %d, %s %d\n\n", info.team[0].c_str(), b.game->state().score[0], info.team[1].c_str(), b.game->state().score[1]);
         }

@@ -152,6 +152,8 @@ struct Line {
     std::string rule;            // the winning rule
     int score = 0;               // ... its score
     std::string why;             // the facts its conditions matched (tools: --booth-why)
+    std::vector<std::string> says; // the subjects it left on the table (the next line may pick one up)
+    std::string link;            // the subject it picked up from the line before ("" none)
 };
 
 class Booth {
@@ -295,6 +297,7 @@ private:
     Tokens tok_;
     std::map<std::string, std::pair<int, int>> tok_person_;
     std::set<std::pair<int, int>> mentioned_;
+    std::set<std::string> named_full_;  // coaches and missing men already named in full (the first mention is full)
     std::set<std::pair<int, int>> line_named_; // the men already named in the line being filled
     void open_context(Facts& f);
     // Tier 3 (reviews 2026-12-01): the referee and the verdict on a flag; timeouts called on air; the analyst on the

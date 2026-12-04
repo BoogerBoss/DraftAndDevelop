@@ -21,9 +21,22 @@ rule can't guarantee, a duplicate id).
   "cooldown": 0,          //                                                             [optional]
   "priority": 0,          // added to the score (use sparingly)                         [optional]
   "set": {"said_x": [1, 10]}, // memory: value, and snaps it lasts (0 or a bare value: the rest of the game)
-  "then": "Follow"        // a follow-up event, looked up when this line ends (often the other speaker)
+  "then": "Follow",       // a follow-up event, looked up when this line ends (often the other speaker)
+  "says": ["turnovers"],  // the line link: subjects this line leaves on the table                 [optional]
+  "after": {"turnovers": ["..."]} // variants that pick a subject up, said instead of `lines` [optional]
 }
 ```
+
+**The line link** (voice bible, 2026-12-04: a line answers the line before it). A rule's `says` names the subjects
+its line leaves on the table. The next line on the same snap sees each as the fact `after_<subject>` = 1. A rule with
+`after` variants for one of those subjects scores one more than its equals, and says one of those variants (each
+picks the subject up by naming it). If the line before was cut, or a play has happened since, the plain `lines`
+play, so a rule still stands on its own. A rule may also require a link in `when` (`"after_stadium": 0` steps a rule
+aside when the welcome already named the stadium). Subjects so far: `stadium` (the welcome named it), `records`
+(the records and what they mean), `missing` (a starter out, or his replacement), and the head coach's interview:
+`run_game`, `passing`, `pass_rush`, `losing_streak`, `winning_streak`, `new_coach`. `tune --booth-why` shows
+"picks up X" on a linked line. The spreadsheet export keeps `says` / `after` in its settings column; edit them in
+the JSON.
 
 **How a line is chosen:** of the rules for the event whose conditions all hold, the one with the most conditions
 wins (plus `priority`); ties go to the least recently used, then a seeded roll. Its variants play in a shuffled
@@ -62,7 +75,8 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   meetings), and a line that could be said in any game ("should be a great one", "we're about ready to go") is not
   written. With no fact to give, say nothing: silence beats filler. A test keeps the analyst's first word unsaid when
   nothing is known.
-- **The analyst says his football opinion straight** (Rob 2026-12-03): "The Skyline have to respect the run now", not
+- **The analyst says his football opinion straight, and only as sure as the facts** (Rob 2026-12-03, 2026-12-04;
+  a factor that might matter is said as might): "The Skyline have to respect the run now", not
   "I think the Skyline have to respect the run now". "I think" is for a prediction ("I think one stop could decide
   it") or a guess at what isn't confirmed yet (who the flag is on, a spot, what the quarterback saw). A game plan
   still sounds like one: "If I'm the {dog}, I try to make it ugly early".
@@ -76,8 +90,11 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   either; never both in one line.
 - **A team's own half is "their own"**: every line goes through `own_side`, so "Statesmen at the Statesmen
   twenty-four" is said "Statesmen at their own twenty-four" (when the team is named earlier in the sentence).
-- **The crew say who they are at the open**: `{pbp_bio}` ("calling the play-by-play"), `{analyst_bio}` ("who played
-  eleven seasons at linebacker in the Football League of America").
+- **The crew say who they are at the open**: by name, inside the welcome (`voice-bible.md`, "Introductions are a
+  name, not a résumé"). `{pbp_bio}` / `{analyst_bio}` still exist but the open doesn't use them; Harmon's playing days
+  come out in his own lines, where they explain something.
+- **`voice-bible.md` rules every line** (2026-12-04): where an older note in this README disagrees with it, the bible
+  wins.
 - **The league has a name**: `{league}` ("Football League of America", from `data/league/league.json`) works in every
   event; say "the {league}" where a crew would name it, "the league" for rankings ("third in the league").
 - **A flag is three voices** (P9-P12, Tier 3): the play-by-play sees it and guesses who (`Flag` / `Penalty`: "Flag down,

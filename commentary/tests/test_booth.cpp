@@ -66,9 +66,10 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             if (l.slot != "story" && l.slot != "segment" && l.slot != "note" && l.slot != "angle" && l.slot != "injury" &&
                 l.slot != "interview" && l.rule.rfind("seg.", 0) != 0 && l.rule.rfind("story.", 0) != 0 && l.rule.rfind("injuf.", 0) != 0)
                 CHECK_MESSAGE(l.text.find(" Player") == std::string::npos, l.text);
-            // the crew by full name, and who they are (Rob 2026-12-01)
-            if (l.rule == "seg.open") {
-                const bool who = l.text.find("Quinn Marlow") != std::string::npos && l.text.find("linebacker") != std::string::npos;
+            // the crew by full name, no resume (Rob 2026-12-01; voice bible 2026-12-04: a name, not a resume)
+            if (l.rule.rfind("seg.open", 0) == 0 && l.rule.find("analyst") == std::string::npos) {
+                const bool who = l.text.find("Quinn Marlow") != std::string::npos && l.text.find("Dale Harmon") != std::string::npos &&
+                                 l.text.find("linebacker") == std::string::npos;
                 CHECK_MESSAGE(who, l.text);
             }
             // a false start: the flag before the snap, and where it looks to be
@@ -205,6 +206,23 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
         MESSAGE(l.rule << ": " << l.text);
     }
     REQUIRE(!stories.empty());
+    // The line link (voice bible 2026-12-04: a line answers the line before): a line that picks up a subject comes
+    // straight after a line on the same snap that said it; and the open has at least one.
+    {
+        const std::vector<Line>& all = g.booth->lines();
+        int links = 0;
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            if (all[i].link.empty()) continue;
+            ++links;
+            REQUIRE(i > 0);
+            const Line& before = all[i - 1];
+            CHECK(before.snap == all[i].snap);
+            CHECK_MESSAGE(std::find(before.says.begin(), before.says.end(), all[i].link) != before.says.end(),
+                          before.text << " -> " << all[i].text);
+            MESSAGE("link " << all[i].link << ": " << before.text << " -> " << all[i].text);
+        }
+        CHECK(links >= 1);
+    }
     // Before kickoff: the matchup (a rivalry, the rematch).
     CHECK(stories.front()->snap == -1);
     bool rematch = false;
@@ -1030,9 +1048,11 @@ TEST_CASE("player colour: age and career on a big play, the QB's age in his stor
         for (const Line& l : b.booth->lines()) {
             if (l.rule.rfind("ang.career.", 0) == 0) {
                 ++career;
-                CHECK_MESSAGE((l.text.find("thirty-four") != std::string::npos || l.text.find("sixth") != std::string::npos ||
-                               l.text.find("twenty-two") != std::string::npos || l.text.find("thirteenth") != std::string::npos ||
-                               l.text.find("lifer") != std::string::npos || l.text.find("thirty-three") != std::string::npos || l.text.find("eleventh") != std::string::npos),
+                std::string low = l.text;  // a line may open with the number ("Sixth season for...")
+                for (char& c : low) c = char(std::tolower(static_cast<unsigned char>(c)));
+                CHECK_MESSAGE((low.find("thirty-four") != std::string::npos || low.find("sixth") != std::string::npos ||
+                               low.find("twenty-two") != std::string::npos || low.find("thirteenth") != std::string::npos ||
+                               low.find("lifer") != std::string::npos || low.find("thirty-three") != std::string::npos || low.find("eleventh") != std::string::npos),
                               l.text);
             }
             if (l.rule == "story.qb.old") {
