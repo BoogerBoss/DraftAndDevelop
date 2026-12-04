@@ -22,8 +22,8 @@ ladder (director → assistant GM). There is no analytics policy, so no control 
 #44's person: production weight and small-school trust (#9, #44, built), trading down (#44), how AI GMs value players
 (D6: Skill metrics and WAR against box score, Rob Q13). #18's rule-change reactions read the same scale (consistency
 review 28). Department size is gone (one director everywhere).
-_Open: whether the scale still sets a club game-day lean or coach hiring openness for AI teams (section 6), and the
-model report's weight on boards (the model report itself is open, section 5)._
+Head coaches carry the scale too: their calls lean by it, and AI GMs weigh the fit when hiring (section 6). The model
+report is dropped (section 5).
 
 **A4. Numbers in game-day advice** stay numbers (consistency review 18 and 19): public-model probabilities are a #24
 carve-out, and game-day advice is its own #30 kind (the estimate is the value; its factors stay + / −).
@@ -34,7 +34,7 @@ self-scout report.
 
 **A6. Contract value joins #72.** Section 5's "model's fair value" is not a second number: it's the **analytics line
 inside your staff's grade of an offer** (#72), so one grade. Department quality doesn't change it (quality sets only
-the tidbits, Rob 2026-11-25). _Open: whether the line still shows with no director._
+the tidbits, Rob 2026-11-25). **No director, no line** (Rob 2026-12-03): the data hub still shows every number.
 
 **A7. The analytics writer (#55)** is a reporter, not your staff: his grades are public and his own. Your department
 never leaks to him.
@@ -291,8 +291,8 @@ each metric's band and sample threshold from the sim's own year-to-year and spli
 - **Staff loop (#13):** mood, pricing, clinics (game clinic, scouting seminar), inflow (young entrants) and the career
   ladder (director of analytics → AGM).
 - **No director:** no game-day advice and no tidbits; the data hub still shows every number.
-- **Default team:** a director. _Open: whether every team starts with one, or some AI teams (old-school GMs) start
-  without._
+- **Default team:** a director. **Every team, all 32, starts with one** (Rob 2026-12-03); an AI GM's analytics scale
+  already shapes how he values players.
 
 ### 2. Win probability and expected points (the league's models)
 - **Two public tables** are generated **offline by the sim** from a calibration league run under the active rules
@@ -353,9 +353,8 @@ stat must come from an event the sim already logs or can log cheaply (D7).
 | **Facility** | Film and analytics (06 U5) multiplies department quality (§1). Its existing effects (bands, install, mental growth) are unchanged |
 
 - **Pro fog:** dropped. The director's quality sets only his tidbits (Rob 2026-11-25), so he adds no % scouted.
-- _Open: the **model report on prospects** (a production-and-measurables projection, blind to character, in the
-  Reports tab) was asked in refreshed Q5 and never answered; D4 replaced only the self-scout half. Kept out until Rob
-  decides._
+- **No model report on prospects** (Rob 2026-12-03, refreshed Q5): the data hub and the director's tidbits cover it;
+  no second draft board to keep in step.
 
 ### 6. In simmed games and the AI's analytics scale
 - **No analytics policy** (Rob 2026-11-25: "When I am simming, he will do what the head coach wants"). No standing
@@ -365,20 +364,16 @@ stat must come from an event the sim already logs or can log cheaply (D7).
   `coach_errs` still adds game-management mistakes. Late-game overrides (a field goal won't do when down 4+) stay.
 - **What the AI's analytics scale drives:** the list in A3 (production weight, small-school trust, trading down, how
   AI GMs value players, D6).
-- _Open: whether AI head coaches keep an **openness** that moves their chart toward the model's call (with a club lean
-  from the GM's scale), and whether AI GMs hire coaches by it. Rob's answer covers your team; the old openness formula
-  (openness × G) can't stand as written since G is gone. Until decided, AI head coaches use the same rule as yours._
+- **Head coaches carry Analytics ↔ Old school too** (Rob 2026-12-03: every person carries every rating and scale). Every
+  head coach's calls, yours when you sim and every AI coach's, lean from the conventional chart toward the model's
+  call by his own scale: a straight-line lean, zero at old school 1, full model at analytics 20 (placeholder shape).
+  **AI GMs weigh scale fit when hiring head coaches** (Rob 2026-12-03): a matching Analytics ↔ Old school is one
+  weight among the others, like scheme fit, never a rule.
 
 ### 7. Difficulty (07 V4; 08 I3)
-- **On-field difficulty** applies only in games you're involved in (Play / Coach / Call-and-result). It sets a
-  **floor** on the opponent's game-management chart:
-
-  | Level | Opponent's floor |
-  |---|---|
-  | Easy | none (its own staff, errors as rated) |
-  | Normal | its own staff |
-  | Hard | _Open (was "openness 0.6, G 0.6"; G and openness are gone): reviewed with #51_ |
-  | Brutal | the model's call (true odds) and no errors |
+_Moved to #51 (Rob 2026-12-03: difficulty is scoped last; #51's write-up is cleared). The earlier idea, a floor on the
+opponent's game-management chart by level (Easy none · Normal its own staff · Brutal the model's call, no errors), is
+listed in #51 for that scoping._
 
   This is the "smarter opponent game management" V4 describes.
 - **Simmed AI-vs-AI games:** no difficulty effect.

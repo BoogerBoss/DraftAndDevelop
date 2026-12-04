@@ -3,7 +3,7 @@
 _Status: **approved by Rob 2026-11-19** (all recommended yeses; Q5 with a disadvantage; Q6 TBD in backlog #35;
 slower growth targets to 20). Group 3 of the implementation order. Folded into 00 §4. Note 2026-12-03: the "TBD in
 #35" item is the §6 unnamed prospect trait (13 on arrival); question 6 below is Scheme guru, which §4 uses (×1.2).
-_Open: Rob to confirm Q6 (Scheme guru ×1.2) is approved; #35 is parked, so the §6 trait has no owner yet._ body
+_Q6 stays **TBD with #35** (Rob 2026-12-03: genuinely undecided, settled in the traits review); Scheme guru's ×1.2 in §4 is a placeholder until then. #35 is parked, so the §6 trait has no owner yet either._ body
 updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
@@ -127,7 +127,7 @@ Runs in progression's weekly step for every player and coach.
 | Learning | ×0.8–1.2 (progression §5e) |
 | Teaching | ×0.7–1.3: half from the effective **Mental** of his group's position-coach duty (group slider, stretch, shared; 04 A4), half from how well his side's coaches on duty know the scheme. Coaches: from the play-caller's proficiency above his own (learning under a better coach) |
 | Coachability (players) | ×0.9–1.1 |
-| Scheme guru on his side's staff | ×1.2 (question 6) |
+| Scheme guru on his side's staff | ×1.2 (question 6; TBD with #35) |
 | Room | (20 − P) ÷ (20 − P + 3), **× 0.4 from 14 to 17 and × 0.25 above 17** (Rob 2026-11-19: reaching 20 is a career-long achievement in one system) |
 | Relearning | ×2 until back to his old peak (04 A2) |
 | Cap | Players: max(head coach, his side's coordinator) (04 A2). Coaches: side knowledge rating (02 P9) |

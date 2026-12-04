@@ -169,7 +169,7 @@ Runs in progression's weekly step. All numbers are placeholders to tune.
   while it is his focus.
 - **Multipliers:** learning ×0.8–1.2 (progression §5e: "also scheme knowledge and position proficiency speed");
   retraining quality from the new position's group-sliced **Technical** (04 A4) ×0.7–1.3; Scheme guru is **not**
-  applied here (see #3, question 6 there).
+  applied here for now (#3 question 6, TBD with #35's traits review).
 - **Room:** half speed above 90.
 - **Unused positions:** about −2 a season, never below the floor (as the code does today).
 - **Example:** a LG (C 70) retrained at centre for six weeks of camp reaches about 82; practice can take him to 90;

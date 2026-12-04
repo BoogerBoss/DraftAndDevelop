@@ -1892,10 +1892,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 162. **#45 role terms on the field** (re-review, pattern 5): what each contract role term means on game day, and how it
      overlaps #40's promises.
 
-163. **Every player carries every rating** (Rob 2026-12-03, **to go back to after the review's open items**): proposals
-     that give a rating only to some players (e.g. #89 round 4: coverage recognition "carried by everyone who may
-     catch the ball and the QB") break the rule; every player has every rating, and a position just doesn't use some
-     of them. Find each such limit across the proposals and reword it.
+163. **Every person carries every rating and scale** (Rob 2026-12-03, **to go back to after the review's open items**):
+     proposals that give a rating or scale only to some people break the rule (e.g. #89 round 4: coverage recognition
+     "carried by everyone who may catch the ball and the QB"; #44's philosophy scales on GMs only; first applied in
+     #14: head coaches carry Analytics ↔ Old school). Every person has every rating and scale; a job just doesn't use
+     some of them. Find each such limit across the proposals and reword it.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
