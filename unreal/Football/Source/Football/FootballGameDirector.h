@@ -281,6 +281,9 @@ private:
 	int32 SnapsShown = 0;
 	int32 QuarterMinutes = 2;   // this game's quarters (Settings, -FootballQuarterMinutes=N; 15 = a full game)
 	bool bPaceLogged = false;
+	// Step 4: the call screen over the field before the snap (yours on offense and on defence).
+	void OpenCallScreen();
+	FString CallSituation() const;
 	FVector CameraFocus = FVector::ZeroVector;
 
 	// Kicks being shown before the next snap.

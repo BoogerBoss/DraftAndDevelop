@@ -18,6 +18,8 @@
 
 #include "FootballField.h"
 #include "FootballUI.h"
+#include "FootballCallBook.h"
+#include "FootballPlayCall.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "FootballMoveCue.h"
 #include "footballcall/broadcast.h"
@@ -230,7 +232,8 @@ void AFootballGameDirector::SetTeams(const FFootballTeamInfo& Home, const FFootb
 
 bool AFootballGameDirector::Blocked() const
 {
-	return FootballUI::MenuOpen(GetWorld());
+	// (The call screen doesn't stop the game: the play clock runs under it.)
+	return FootballUI::MenuOpen(GetWorld()) && !FootballUI::PlayCallOpen(GetWorld());
 }
 
 FString AFootballGameDirector::PlayerName(int32 Team, int32 Person) const
@@ -460,10 +463,12 @@ void AFootballGameDirector::ShowNextSnap()
 	Stage = EStage::PreSnap;
 	StageTime = 0.f;
 	StartBreak();
+	OpenCallScreen(); // step 4: your call, over the field
 }
 
 void AFootballGameDirector::Snap()
 {
+	if (FootballUI::PlayCallOpen(GetWorld())) FootballUI::PopAll(GetWorld()); // (the play clock ran out on the call screen)
 	if (HumanOnOffense())
 	{
 		Call = Game->call_offense(Choice < NumPass() ? Choice : 0, Choice >= NumPass() ? Choice - NumPass() : -1, Eyes);
@@ -687,6 +692,7 @@ void AFootballGameDirector::PreSnapInput(APlayerController* PC)
 		ShowPlay();
 	}
 	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) RequestSnap();
+	if (Pressed(PC, EKeys::Gamepad_Special_Left, EKeys::Tab)) OpenCallScreen(); // the call screen again
 }
 
 // Before the snap on defence: pick your man and the switch delay, then say you're ready.
@@ -708,6 +714,7 @@ void AFootballGameDirector::PreSnapDefenceInput(APlayerController* PC)
 	if (Pressed(PC, EKeys::Gamepad_DPad_Up, EKeys::Up)) SwitchDelay = Delays[FMath::Min(D + 1, 3)];
 	if (Pressed(PC, EKeys::Gamepad_DPad_Down, EKeys::Down)) SwitchDelay = Delays[FMath::Max(D - 1, 0)];
 	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) bHurry = true; // ready: the offense snaps it once set
+	if (Pressed(PC, EKeys::Gamepad_Special_Left, EKeys::Tab)) OpenCallScreen(); // the call screen again
 }
 
 // The controller this tick as a sim input. The camera looks up the field (+x) on offense and defence
@@ -860,14 +867,14 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		else if (HumanOnOffense())
 		{
-			PreSnapInput(PC);
+			if (!FootballUI::PlayCallOpen(GetWorld())) PreSnapInput(PC);
 			// Your A once he's set; at 0 on the play clock it's snapped with the call as it stands (a held question:
 			// a delay-of-game flag instead).
 			if (Stage == EStage::PreSnap && bSet && (bSnapQueued || PlayClock == 0.f)) Snap();
 		}
 		else
 		{
-			if (HumanOnDefense() && !bDefenceBot) PreSnapDefenceInput(PC);
+			if (HumanOnDefense() && !bDefenceBot && !FootballUI::PlayCallOpen(GetWorld())) PreSnapDefenceInput(PC);
 			if (Stage == EStage::PreSnap && bSet && AiSnapNow()) Snap();
 		}
 		break;
@@ -1614,7 +1621,7 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		{
 			H.Situation = Choice < NumPass() ? FString::Printf(TEXT("YOUR CALL:  %s    QB eyes: %s"), *CallName(Choice), EyesName(Eyes))
 											 : FString::Printf(TEXT("YOUR CALL:  %s"), *CallName(Choice));
-			H.Prompts = BreakTime < BreakDur ? TEXT("A: hurry to the line    Start: pause") : TEXT("D-pad: change play    LB: QB eyes    A: snap    Start: pause");
+			H.Prompts = BreakTime < BreakDur ? TEXT("A: hurry to the line    Start: pause") : TEXT("View / Tab: call screen    D-pad: change play    LB: QB eyes    A: snap    Start: pause");
 		}
 		else if (HumanOnDefense())
 		{
@@ -1622,7 +1629,7 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 			if (Call.blitz) DefCall += TEXT(", robber blitz");
 			H.Situation = FString::Printf(TEXT("DEFENCE:  %s    YOU: %s"), *DefCall, *UserJob());
 			const FString Delay = SwitchDelay <= 0.f ? FString(TEXT("off")) : FString::Printf(TEXT("%.2f s"), SwitchDelay);
-			H.Prompts = FString::Printf(TEXT("B: next defender (hold the stick: that way)    D-pad up/down: switch delay %s    A: set (they snap)    Start: pause"), *Delay);
+			H.Prompts = FString::Printf(TEXT("B: next defender (hold the stick: that way)    D-pad up/down: switch delay %s    A: set (they snap)    View / Tab: call    Start: pause"), *Delay);
 		}
 		else
 		{
@@ -2003,4 +2010,64 @@ void AFootballGameDirector::AskFourthDown()
 		M.Setup(FText::FromString(FString::Printf(TEXT("4TH & %s"), *ToGo)), FText::FromString(FString::Printf(TEXT("At %s - your call"), *Spot)), MoveTemp(E),
 				[Pick]() { Pick(fsim::FourthCall::Auto); }, true);
 	});
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 4: the play-call screen (FootballPlayCall; the cards from FootballCallBook).
+
+FString AFootballGameDirector::CallSituation() const
+{
+	if (!Game) return FString();
+	const fsim::GameState& S = Game->state();
+	const FString ToGo = S.yardline + S.distance >= 100 ? FString(TEXT("GOAL")) : FString::FromInt(S.distance);
+	const FString Spot = S.yardline == 50 ? FString(TEXT("50")) : FString::Printf(TEXT("%s %d"), *Abbrev[S.yardline < 50 ? S.offense : 1 - S.offense], S.yardline < 50 ? S.yardline : 100 - S.yardline);
+	static const TCHAR* const Q[] = {TEXT("1ST"), TEXT("2ND"), TEXT("3RD"), TEXT("4TH")};
+	const int32 Clock = FMath::Max(0, FMath::CeilToInt(float(S.clock)));
+	FString Line = FString::Printf(TEXT("%s & %s   %s      %s %d:%02d      %s %d  %s %d"), *Ordinal(S.down).ToUpper(), *ToGo, *Spot,
+								   S.quarter >= 5 ? TEXT("OT") : Q[FMath::Clamp(S.quarter, 1, 4) - 1], Clock / 60, Clock % 60, *Abbrev[1], S.score[1], *Abbrev[0], S.score[0]);
+	if (PlayClock >= 0.f) Line += FString::Printf(TEXT("      PLAY CLOCK :%02d"), FMath::CeilToInt(PlayClock));
+	return Line;
+}
+
+void AFootballGameDirector::OpenCallScreen()
+{
+	if (Stage != EStage::PreSnap || bWatchAI || FootballUI::MenuOpen(GetWorld()) || FParse::Param(FCommandLine::Get(), TEXT("FootballNoCallScreen"))) return;
+	TWeakObjectPtr<AFootballGameDirector> Self(this);
+	auto Situation = [Self]() { return Self.IsValid() ? Self->CallSituation() : FString(); };
+	if (HumanOnOffense() && !bOffenseBot)
+	{
+		FootballUI::PushPlayCall(GetWorld(), [&](UFootballPlayCall& W) {
+			W.Setup(FString::Printf(TEXT("%s OFFENSE"), *Abbrev[Game->state().offense]), FootballCallBook::Offense(), FootballCallBook::OffenseFilters(), Choice, Situation,
+					[Self](int32 Picked) {
+						if (!Self.IsValid() || Self->Stage != EStage::PreSnap) return;
+						Self->Choice = Picked;
+						// Show the call's formation (the back lines up away from a run's hole); the QB's eyes stay.
+						fsim::PassSetup Preview = Self->Call;
+						Preview.run = Picked >= Self->NumPass() ? Picked - Self->NumPass() : -1;
+						if (Picked < Self->NumPass()) Preview.play = Picked;
+						Self->Play = MakeUnique<fsim::PassPlay>(Preview);
+						Self->ShowPlay();
+					},
+					nullptr);
+		});
+	}
+	else if (HumanOnDefense() && !bDefenceBot)
+	{
+		FootballUI::PushPlayCall(GetWorld(), [&](UFootballPlayCall& W) {
+			W.Setup(FString::Printf(TEXT("%s DEFENCE"), *Abbrev[1 - Game->state().offense]), FootballCallBook::Defence(), FootballCallBook::DefenceFilters(),
+					FootballCallBook::DefenceChoiceOf(Call.coverage, Call.blitz), Situation,
+					[Self](int32 Picked) {
+						if (!Self.IsValid() || Self->Stage != EStage::PreSnap || !FootballCallBook::DefenceCalls().IsValidIndex(Picked)) return;
+						const FootballCallBook::FDefenceCall& D = FootballCallBook::DefenceCalls()[Picked];
+						Self->Call = Self->Game->call_defense(D.Coverage, D.bBlitz);
+						Self->Play = MakeUnique<fsim::PassPlay>(Self->Call); // the new shell
+						const fsim::World& W2 = Self->Play->world();
+						const bool bValid = Self->UserDefender >= 0 && Self->UserDefender < int32(W2.bodies().size()) &&
+											W2.body(fsim::BodyId(Self->UserDefender)).side == fsim::Side::Defense;
+						if (!bValid) Self->UserDefender = int32(Self->Play->default_user_defender());
+						Self->ShowPlay();
+					},
+					nullptr);
+		});
+	}
 }

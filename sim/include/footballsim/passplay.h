@@ -253,6 +253,9 @@ BodyParams qb_params(const QbRatings& r);
 // (caught 1-3 yd behind it), then turns upfield.
 enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
+// A route's shape in yards from where he lines up: points (downfield, outward), outward = toward his own sideline. The
+// path the receiver runs (route_shape in passplay.cpp); the play-call screen's diagrams draw it too.
+std::vector<Vec2> route_path(Route r);
 // A route's depth for the receiver's route ratings (#89 C): 0 short (under 10 yd), 1 medium (10-19), 2 deep.
 inline int route_depth(Route r)
 {
