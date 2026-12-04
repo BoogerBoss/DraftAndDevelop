@@ -3,6 +3,7 @@
 # back and no tight end). Args: play id (inside_zone_left / power_left), out name.
 import re, json, sys, math
 QBL = sys.argv[4] if len(sys.argv) > 4 else 'below'   # the QB's label: below (Rob 2026-12-04), above, inside; all = every position in a disc
+VAR = sys.argv[5] if len(sys.argv) > 5 else ''   # outside zone: reads = his bounce and cutback dashed (a sample; for #169's full view)
 PID = sys.argv[1] if len(sys.argv) > 1 else 'inside_zone_left'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'run-card'
 S = float(sys.argv[3]) if len(sys.argv) > 3 else 11   # pixels a yard: 11 = the pass cards' scale; larger zooms on the line
@@ -22,13 +23,14 @@ def arrow(x1,y1,x2,y2,col,w):
 def tee(x1,y1,x2,y2,col,w):
     d=math.hypot(x2-x1,y2-y1); ux,uy=(x2-x1)/d,(y2-y1)/d; sx,sy=-uy,ux
     a(f'<line x1="{x2+sx*6}" y1="{y2+sy*6}" x2="{x2-sx*6}" y2="{y2-sy*6}" stroke="{col}" stroke-width="{w}" stroke-linecap="round"/>')
-def line(pts,col,w,end='arrow',glow=False):
+def line(pts,col,w,end='arrow',glow=False,dash=None):
     # Every line gets the dark outline; the run path also the soft glow (the locked look). end: arrow, tee, none.
     d=' '.join(f'{x:.1f},{y:.1f}' for x,y in pts); (x1,y1),(x2,y2)=pts[-2],pts[-1]
     if glow:
         a(f'<g opacity="0.28" filter="url(#blur)"><polyline points="{d}" fill="none" stroke="{col}" stroke-width="{w+5}"/></g>')
     for c,ww in ((EDGE,w+3),(col,w)):
-        a(f'<polyline points="{d}" fill="none" stroke="{c}" stroke-width="{ww}" stroke-linejoin="round" stroke-linecap="butt"/>')
+        da=f' stroke-dasharray="{dash}"' if dash else ''
+        a(f'<polyline points="{d}" fill="none" stroke="{c}" stroke-width="{ww}"{da} stroke-linejoin="round" stroke-linecap="butt"/>')
         if end=='arrow': arrow(x1,y1,x2,y2,c,ww)
         if end=='tee': tee(x1,y1,x2,y2,c,ww+0.5)
 def curve(p0,p1,p2,n=14):   # quadratic curve in yards, for pulls and the back's path
@@ -44,8 +46,9 @@ def ring(x,y,lab=None,shape='circle'):
     else: TOP.append(f'<circle cx="{x}" cy="{y}" r="6" fill="{WHITE}" {E}/>')
     if lab: TOP.append(f'<text x="{x}" y="{y+19}" fill="{WHITE}" font-size="10" font-weight="700" text-anchor="middle" stroke="{EDGE}" stroke-width="3" paint-order="stroke">{lab}</text>')
 # card and title: name, formation, personnel (Q12)
+TITLE={'counter':'Same side counter'}.get(play['scheme'], play['name'].replace(' left','').replace(' right',''))   # Rob 2026-12-04: the sim's counter is a same-side counter
 a(f'<rect x="{OX-12}" y="12" width="{W+24}" height="{H+OY-6}" rx="6" fill="{TILE}" stroke="#2a3140"/>')
-a(f'<text x="{OX}" y="38" fill="{TXT}" font-size="17" font-weight="700">{play["name"].replace(" left","")}</text>')
+a(f'<text x="{OX}" y="38" fill="{TXT}" font-size="17" font-weight="700">{TITLE}</text>')
 a(f'<text x="{OX}" y="57" fill="{DIM}" font-size="11">Spread · 10 personnel</text>')
 a(f'<svg x="{OX}" y="{OY}" width="{W}" height="{H}" viewBox="{OX} {OY} {W} {H}" overflow="hidden">')
 # the dimmed real field (locked look; hashes at the pro width, Rob 2026-12-04)
@@ -71,7 +74,7 @@ for fy in range(int(BALL-BACK-1), int(BALL+DEEP+2)):
             a(f'<text x="{nx}" y="{ny}" fill="{NUM}" font-size="{int(S*2)}" font-weight="700" font-family="Arial Narrow, Arial" text-anchor="middle" dominant-baseline="middle" letter-spacing="{S*0.9}" transform="rotate({rot} {nx} {ny})">{lab}</text>')
 _,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2" opacity="0.25"/>')
 _,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>')
-PULL=None
+PULL=None; PULLS=[]; READS=[]; BY=-1.5   # the back's spot across: away from the hole (rulebook 16, Alignment); counter on the play side
 # the line: + = left (the play side of a "left" call). LT, LG, C, RG, RT.
 LT,LG,C,RG,RT=3.06,1.53,0,-1.53,-3.06; LX=-0.66;   # the sim's line: 0, 1.4, 2.8 m apart (passplay.cpp)
 BW=2.6
@@ -94,6 +97,29 @@ elif play['scheme']=='power':
     PULL=pull                 # backside guard pulls and wraps up through the hole to the backer
     back=[P(-5,-1.5),P(-4.5,-0.2)]+curve((-4.5,-0.2),(-3.5,2.3),(-2.7,2.5))[1:]+[P(-1.6,2.5)]
     mesh=(-4.5,-0.2)
+elif play['scheme']=='outside_zone':
+    # every lineman reach-steps to the play side and blocks the man there; the centre climbs to the backer
+    blk((LX,LT),(0.6,LT+1.0)); blk((LX,LG),(0.6,LG+0.9)); blk((LX,RG),(0.6,RG+0.9)); blk((LX,RT),(0.5,RT+1.0))
+    blk((LX,C),(0.5,0.7),(4.0,1.9))
+    back=[P(-5,-1.5),P(-4.5,-0.2)]+curve((-4.5,-0.2),(-3.4,3.6),(-2.4,4.0))[1:]+[P(-1.55,4.0)]   # the tackle's outside hip
+    if True:   # the stretch (Rob 2026-12-04: flatter): a flat track aimed at the tackle's outside hip, still heading for the sideline
+        back=[P(-5,-1.5),P(-4.6,-0.3)]+curve((-4.6,-0.3),(-4.1,2.6),(-2.6,4.3))[1:]+[P(-1.85,5.1)]
+    if VAR=='reads':   # his reads off the edge, dashed like a route's option: bounce outside, or cut back inside
+        READS.append(curve((-2.6,4.3),(-2.2,6.4),(-1.3,7.6)))
+        READS.append(curve((-2.6,4.3),(-1.9,3.2),(-1.5,2.0)))
+elif play['scheme']=='dive':
+    # straight ahead: four man blocks, the centre climbs; the back hits the A gap on his own side, fast
+    blk((LX,LT),(0.7,LT)); blk((LX,LG),(0.7,LG)); blk((LX,RG),(0.7,RG)); blk((LX,RT),(0.7,RT))
+    blk((LX,C),(0.5,0.3),(4.0,0.6))
+    BY=1.5; back=[P(-5,1.5),P(-4.5,0.2)]+curve((-4.5,0.2),(-3.3,-0.75),(-2.5,-0.8))[1:]+[P(-1.55,-0.8)]   # lines up away from the hole, across the QB's face
+elif play['scheme']=='counter':
+    blk((LX,LT),(0.5,LT-0.3),(4.0,LT-0.9))       # play-side tackle climbs to the backer
+    blk((LX,LG),(0.7,LG-0.8))                     # play-side guard down
+    blk((LX,C),(0.6,C-0.8))                       # centre blocks back (the backside end is left unblocked)
+    # both backside linemen pull: the guard kicks out the end, the tackle wraps (0.8 m deeper) up through the hole
+    PULLS.append(([P(LX,RG)]+curve((-1.75,RG+0.4),(-1.85,1.5),(-1.75,3.2))+[P(-1.25,3.95)],'tee'))
+    PULLS.append(([P(LX,RT)]+curve((-2.9,RT+0.6),(-3.05,1.3),(-2.95,2.75))+[P(-2.05,2.9)],'arrow'))   # turns up at the hole, stops short of the kick
+    BY=1.5; back=[P(-5,1.5),P(-5.6,0.75)]+curve((-5.6,0.75),(-5.1,2.5),(-4.2,2.8))[1:]+[P(-3.5,2.85)]   # on the play side: a counter step away, then back to the hole; stops short of the wrapper
 elif play['scheme']=='trap':
     blk((LX,LT),(0.8,LT))                         # play-side tackle base on the end
     blk((LX,LG),(0.5,LG+0.1),(4.2,LG-0.5))        # play-side guard climbs past the tackle to the backer
@@ -110,10 +136,12 @@ for (sx,sy),lab in (((-0.5,19),'WR1'),((-1,9),'SLOT1'),((-1,-9),'SLOT2'),((-0.5,
     TOP.append(f'<polygon points="{ex},{ey} {ex+d*9},{ey-6} {ex+d*9},{ey+6}" fill="{WHITE}" stroke="{EDGE}" stroke-width="1.4"/>')
     TOP.append(f'<text x="{ex+d*13}" y="{ey+4}" fill="{WHITE}" font-size="10" font-weight="700" text-anchor="{"start" if d>0 else "end"}" stroke="{EDGE}" stroke-width="3" paint-order="stroke">{lab}</text>')
 for pts,end in BLKS: line(pts,WHITE,BW,end=end)
+for r in READS: line(r,RUN,2.4,dash='6 4')
 line(back,RUN,3.8,glow=True)   # the back's path (run path orange, a touch thinner than a route), over the blocks, stopping short of the line, pointing at the gap he takes (Rob 2026-12-04)
-if PULL: line(PULL,WHITE,BW,end='tee')   # the backside guard pulls and wraps up through the hole to the backer
+if PULL: line(PULL,WHITE,BW,end='tee')
+for pts,end in PULLS: line(pts,WHITE,BW,end=end)   # the backside guard pulls and wraps up through the hole to the backer
 for yy,ln in ((LT,'LT'),(LG,'LG'),(C,'C'),(RG,'RG'),(RT,'RT')): ring(*P(LX,yy),ln if QBL=='all' else None,shape='square' if yy==C else 'circle')
-qx,qy=P(-5,0); rx,ry=P(-5,-1.5)
+qx,qy=P(-5,0); rx,ry=P(-5,BY)
 T=lambda x,y,t,anc='middle': TOP.append(f'<text x="{x}" y="{y}" fill="{WHITE}" font-size="10" font-weight="700" text-anchor="{anc}" stroke="{EDGE}" stroke-width="3" paint-order="stroke">{t}</text>')
 if QBL=='all': ring(qx,qy,'QB'); ring(rx,ry,'RB')
 elif QBL=='inside':   # bigger discs with the label in them, dark on white
@@ -123,7 +151,8 @@ elif QBL=='inside':   # bigger discs with the label in them, dark on white
 else:
     ring(qx,qy); ring(rx,ry)
     if QBL=='above': T(qx,qy-11,'QB'); T(rx,ry+19,'RB')
-    else: T(qx-15,qy+19,'QB'); T(rx+3,ry+19,'RB')   # below, nudged apart (left of a QB's drop line)
+    elif BY<0: T(qx-4,qy+19,'QB'); T(rx+4,ry+19,'RB')   # below, nudged apart (no QB drop on a run)
+    else: T(qx+4,qy+19,'QB'); T(rx-4,ry+19,'RB')   # the back on the QB's left
 for t in TOP: a(t)
 a('</svg></svg>')
 open(rf'E:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))

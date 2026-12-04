@@ -238,6 +238,15 @@ any play art in the management screens.
   2026-12-04):** the QB's too, nudged left of his drop (it was to his left); labels inside discs were tried
   (`turf/discs.png`) and turned down: the line's discs touch, cover the blocks' first steps, and long labels are
   unreadable at card size. All cards redrawn with this, the sim's 1.53 yd line spacing, and SLOT1 in capitals.
+  **All six runs drawn (2026-12-04):** Outside Zone, Dive and Counter added (`outside-zone`, `dive`, `counter` .svg and
+  .png). **Outside Zone (Rob 2026-12-04: flatter):** a flat stretch track aimed at the tackle's outside hip, still
+  heading for the sideline; his reads (bounce outside, cut back) dashed were tried (`turf/oz.png`) and belong on
+  #169's full view. The back lines up where the sim puts him (rulebook 16, Alignment): away from the hole, so Dive's
+  back starts on the QB's left; on counter on the play side, a **same-side counter**; **the card is titled "Same side counter"** (Rob 2026-12-04; renaming the play in data/plays is the 3d session's, on Rob's word there): his counter
+  step toward the QB, then back to the hole; no version with the back starting away and crossing the QB yet.
+  Counter's two pullers: the guard kicks out the end, the tackle wraps and stops short of the kick. On run cards
+  the QB's and RB's labels sit under their own circles (no drop to clear). **All runs are from the gun:** the sim
+  has one formation (spread, QB 5 yd deep); under centre is for passes, play-action and the sneak only.
 - **Q17.** The design rules above (spacing, timing, protection, room, completeness): adopt them as the checker's
   rules now, with the numbers tuned as the 24 plays are drawn? _Recommend yes._ **Approved 2026-12-04.**
 

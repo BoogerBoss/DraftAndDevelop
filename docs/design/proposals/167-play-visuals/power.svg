@@ -176,6 +176,6 @@
 <circle cx="372.66" cy="253.26" r="6" fill="#ffffff" stroke="#0b0f0d" stroke-width="1.6"/>
 <circle cx="339.0" cy="301" r="6" fill="#ffffff" stroke="#0b0f0d" stroke-width="1.6"/>
 <circle cx="355.5" cy="301" r="6" fill="#ffffff" stroke="#0b0f0d" stroke-width="1.6"/>
-<text x="324.0" y="320" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">QB</text>
-<text x="358.5" y="320" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">RB</text>
+<text x="335.0" y="320" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">QB</text>
+<text x="359.5" y="320" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">RB</text>
 </svg></svg>
