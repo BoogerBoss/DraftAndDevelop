@@ -1,9 +1,11 @@
 #include "footballcall/booth.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <regex>
 #include <sstream>
 
 #include "footballcall/winprob.h"
@@ -82,7 +84,7 @@ const std::vector<std::string> kSnapFacts = {
     "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number", "personnel", "heavy", "personnel_new", "shown_shell", "cb_careless", "cb_turnover", "cb_upset", "cb_key",
     "cb_giveaways", "cb_careful"};
 const std::vector<std::string> kSnapTokens = {
-    "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
+    "payoff_who", "off", "def", "off_city", "def_city", "qb", "carrier", "catcher", "target", "tackler", "sacker", "interceptor", "breaker",
     "coverer", "misser", "gain", "gain_said", "gain_size", "throw_where", "spot_down", "hedge", "air", "route", "zone", "side", "spot", "spot_end", "down_distance",
     "next_down_distance", "play", "coverage", "move", "lead_score", "leader", "trailer", "clock", "quarter", "pbp", "analyst",
     "foul_words", "flagged", "personnel_words",
@@ -136,7 +138,7 @@ const std::vector<std::string> kKickFacts = {
     "down", "distance", "yardline", "to_goal", "fg_range_now", "timeouts_off", "timeouts_def", "ends_game", "kneel_first",
     "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number"};
 const std::vector<std::string> kKickTokens = {
-    "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
+    "payoff_who", "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
     "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time", "kicker_game",
     "kicker_season_fg", "kicker_season_long", "kicker_fifty", "foul_yards", "margin_words", "score_before", "leader_before",
     "trailer_before", "qb", "timeouts_def_words", "timeouts_off_words", "clock", "spot", "down_distance", "ref_foul", "ref_foul_lower",
@@ -394,7 +396,7 @@ EventDef story_event(const std::string& name)
                {"story", "story_home", "story_offense", "quarter", "clock", "margin", "wp", "late_close", "blowout", "playoff", "overtime", "two_minute", "early"},
                {"team", "other", "team_city", "other_city", "record", "other_record", "record_if_win", "record_if_loss", "win_streak",
                 "loss_streak", "last_opponent", "last_score", "seed_words", "div_place", "games_back", "meeting_score", "meeting_when",
-                "series_streak", "qb", "qb_season_line", "qb_last_line", "lead_score", "pbp", "analyst", "missing_qb",
+                "series_streak", "qb", "qb_season_line", "qb_yards_words", "qb_td_words", "qb_int_words", "qb_last_line", "lead_score", "pbp", "analyst", "missing_qb",
                 "stadium", "surface_words", "record_after", "final_score", "tz_words", "qb_to_go"},
                {{"record", "team_games", 1, kAny},
                 {"record_if_win", "team_games", 1, kAny},
@@ -411,6 +413,9 @@ EventDef story_event(const std::string& name)
                 {"meeting_when", "match_last", 1, 1},
                 {"series_streak", "match_streak", 2, kAny},
                 {"qb_season_line", "qb_season_games", 1, kAny},
+                {"qb_yards_words", "qb_season_games", 1, kAny},
+                {"qb_td_words", "qb_season_games", 1, kAny},
+                {"qb_int_words", "qb_season_games", 1, kAny},
                 {"qb_last_line", "qb_last_games", 1, kAny},
                 {"missing_qb", "team_missing_qb", 1, kAny},
                 {"stadium", "place_named", 1, 1},
@@ -574,7 +579,7 @@ void Booth::declare(RuleSet& rules)
         }
         rules.declare(d);
     }
-    rules.declare_global_facts({"said_*", "mem_*", "angle_*", "after_*"});
+    rules.declare_global_facts({"said_*", "mem_*", "angle_*", "after_*", "call_*", "payoff_*"});
 }
 
 Booth::Booth(const RuleSet& rules, BoothInfo info)
@@ -681,6 +686,42 @@ std::string Booth::token(const std::string& name)
     return it->second;
 }
 
+// Payoffs (voice bible: pay off what was set up): this play against the setups said earlier. Facts payoff_tested (the
+// tested man's plays so far, on a play he made), payoff_beaten (the other side won at him), payoff_hurt (the man on
+// the injury report made a big run), payoff_crowd (the visitors jumped again); token {payoff_who} (his surname).
+void Booth::payoffs(Facts& f, const fsim::PlayRecord& rec, int o, int df)
+{
+    tok_["payoff_who"].clear();
+    tok_["payoff_name"].clear();
+    const auto full = [&](int team, int p) { return p >= 0 ? person(team, p, true) : std::string(); };
+    const double gain = f["gain"];
+    for (Setup& s : setups_) {
+        if (s.paid >= 2 || s.name.empty()) continue;
+        auto hit = [&](int team, int p, const char* fact, double value) {
+            f[fact] = value;
+            tok_["payoff_who"] = person(team, p, false);
+            tok_["payoff_name"] = s.name;
+        };
+        if (s.kind == "tested") {
+            const bool stop = (rec.tackler >= 0 && full(df, rec.tackler) == s.name && gain <= 2) ||
+                              (rec.sacker >= 0 && full(df, rec.sacker) == s.name) ||
+                              (rec.interceptor >= 0 && full(df, rec.interceptor) == s.name) ||
+                              (rec.breakup >= 0 && full(df, rec.breakup) == s.name);
+            const int who = rec.sacker >= 0 ? rec.sacker : rec.interceptor >= 0 ? rec.interceptor : rec.breakup >= 0 ? rec.breakup : rec.tackler;
+            if (stop) hit(df, who, "payoff_tested", ++s.plays);
+            else if (rec.completed && rec.covered_by >= 0 && full(df, rec.covered_by) == s.name && gain >= 10) hit(df, rec.covered_by, "payoff_beaten", 1);
+        } else if (s.kind == "hurt") {
+            if (rec.carrier >= 0 && full(o, rec.carrier) == s.name && gain >= 10) hit(o, rec.carrier, "payoff_hurt", 1);
+        } else if (s.kind == "crowd") {
+            // the visitors' false start (a foul before the snap on the team that isn't home: the setup names the home team)
+            if (rec.kind == PlayKind::NoPlay && rec.foul && f["flagged_home"] == 0 && info_.team[0] == s.name) {
+                f["payoff_crowd"] = 1;
+                tok_["payoff_name"] = s.name;
+            }
+        }
+    }
+}
+
 void Booth::say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow)
 {
     mem_.add_to(facts, index_);
@@ -700,6 +741,25 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     l.speaker = p.rule->speaker;
     l.slot = p.rule->slot.empty() ? slot : p.rule->slot;
     l.text = own_side(p.text, info_.team[0], info_.team[1]); // "Statesmen at their own twenty-four"
+    // Harmon's "I think" / "I'd expect" a handful of times a game (voice bible, Rob 2026-12-04); after that his
+    // prediction is said straight: "I think the Forge go at him" -> "The Forge go at him", "I'd expect them to blitz"
+    // -> "They should blitz".
+    if (l.speaker == Speaker::Analyst) {
+        static const std::regex hedge(R"(I think (?:that )?|I'd expect (him|them|the [A-Z][\w'-]*(?: [A-Z][\w'-]*)*|[A-Z][\w'-]*(?: [A-Z][\w'-]*)*) to )");
+        std::smatch m;
+        std::string t = l.text;
+        if (std::regex_search(t, m, hedge) && ++hedges_ > kHedges) {
+            std::string sub = m[1].matched ? m[1].str() : std::string();
+            if (sub == "him") sub = "he";
+            if (sub == "them") sub = "they";
+            if (m[1].matched) sub += " should ";
+            const std::size_t pos = static_cast<std::size_t>(m.position(0));
+            t.replace(pos, static_cast<std::size_t>(m.length(0)), sub);
+            const bool start = pos == 0 || (pos >= 2 && (t[pos - 2] == '.' || t[pos - 2] == '!' || t[pos - 2] == '?' || t[pos - 2] == ':'));
+            if (start && pos < t.size()) t[pos] = char(std::toupper(static_cast<unsigned char>(t[pos])));
+            l.text = t;
+        }
+    }
     // one "dropped" a line (reviews 2026-12-01: "...and he's dropped. Dropped for a loss of about a yard.")
     if (const std::size_t first = l.text.find("dropped"); first != std::string::npos) {
         const std::size_t again = l.text.find("Dropped for a loss", first + 7);
@@ -711,6 +771,18 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     l.score = p.score;
     l.says = p.rule->response.says;
     l.link = p.link;
+    // A setup opens (the man or the team it's about, by full name); a payoff is counted.
+    if (const Response& rp = p.rule->response; !rp.setup_kind.empty()) {
+        std::string name;
+        if (const auto pit = tok_person_.find(rp.setup_who); pit != tok_person_.end()) name = person(pit->second.first, pit->second.second, true);
+        else if (const auto it = tok_.find(rp.setup_who); it != tok_.end()) name = it->second;
+        bool known = name.empty();
+        for (const Setup& s : setups_) known = known || (s.kind == rp.setup_kind && s.name == name);
+        if (!known) setups_.push_back({rp.setup_kind, name});
+    }
+    if (const std::string& pays = p.rule->response.pays; !pays.empty())
+        for (Setup& s : setups_)
+            if (s.kind == pays && s.name == tok_["payoff_name"]) ++s.paid;
     std::ostringstream why;
     for (const Condition& c : p.rule->when) {
         const auto it = facts.find(c.key);
@@ -2000,6 +2072,7 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     if (rec.breakup >= 0) tok_person_["breaker"] = {df, rec.breakup};
     if (rec.covered_by >= 0) tok_person_["coverer"] = {df, rec.covered_by};
     if (rec.missed_by[0] >= 0) tok_person_["misser"] = {df, rec.missed_by[0]};
+    payoffs(f, rec, o, df);
     // The gain as the spot gives it (Rob 2026-12-01: "spot as fact"; the hedge is only for near the line to gain).
     tok_["gain"] = exact_gain(said_gain).text;
     tok_["truth_gain"] = std::to_string(gain);
@@ -2134,6 +2207,18 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         if (cursor_ + (rec.foul_accepted ? 8.0 : kLongLine) <= gap_ - (rec.foul_accepted ? 0.0 : kSpace))
             say("Verdict", "analyst", f, cursor_, rec.quarter, clock);
     }
+    // What the live call already said (voice bible: each line adds something): a call that gave the first down or
+    // the change of possession leaves the result only the spot, or nothing.
+    for (auto it = lines_.rbegin(); it != lines_.rend() && it->snap == index_; ++it) {
+        if (it->slot != "live") continue;
+        std::string low = it->text;
+        for (char& c : low) c = char(std::tolower(static_cast<unsigned char>(c)));
+        f["call_first"] = low.find("first down") != std::string::npos || low.find("chains") != std::string::npos ||
+                          low.find("converted") != std::string::npos || low.find("sticks") != std::string::npos;
+        f["call_change"] = low.find(" ball") != std::string::npos || low.find("take over") != std::string::npos ||
+                           low.find("recover") != std::string::npos || low.find("have it") != std::string::npos;
+        break;
+    }
     if (wiped) say("FlagResult", "result", f, cursor_, rec.quarter, clock);
     else say("Result", "result", f, std::max(cursor_, play_end + (big ? 4.0 : 0.7)), rec.quarter, clock); // a score or a turnover: the crowd first
     // A roster first (his first touch: a debut, a new team, playing hurt) can't wait for a later snap the way the
@@ -2157,7 +2242,11 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
         say("Angle", "angle", g, cursor_, rec.quarter, clock);
     }
     // The week's interview with the man who had the ball (or made the play), on his first touch today.
-    if (!wiped && cursor_ + kLongLine <= gap_ - kSpace) {
+    // Not when the next snap is tense (voice bible: mood fits the moment): third or fourth and long, backed up to the
+    // goal line, or a close game late. Then his interview isn't told (it's a first-touch story).
+    const bool tense = (f["next_down"] >= 3 && f["next_distance"] >= 8) || f["late_close"] > 0 ||
+                       (f["possession_change"] == 0 && f["yardline"] + f["gain"] <= 5);
+    if (!wiped && !tense && cursor_ + kLongLine <= gap_ - kSpace) {
         const int who = rec.completed && rec.target >= 0 ? rec.target : run || scr ? (rec.carrier >= 0 ? rec.carrier : fsim::kPersonQB) : -1;
         if (who >= 0) interview(o, who, rec, cursor_);
         else if (rec.sacker >= 0) interview(df, rec.sacker, rec, cursor_);
@@ -2850,6 +2939,7 @@ void Booth::kick_play(const PlayRecord& rec, const After& after)
     }
     say(ev, "kick", f, std::max(0.5, cursor_), rec.quarter, clock);
     if (rec.kind == PlayKind::NoPlay && rec.foul) {
+        payoffs(f, rec, rec.offense, 1 - rec.offense);
         // the referee, then the analyst on it (a repeat, the noise, the down it costs)
         say("PenaltyRef", "referee", f, cursor_ + 1, rec.quarter, clock);
         if (cursor_ + kLongLine <= gap_ - kSpace) say("PenaltyVerdict", "analyst", f, cursor_, rec.quarter, clock);
@@ -3199,6 +3289,10 @@ bool Booth::story(int kind, int t, const PlayRecord* rec, double at, int quarter
     tok_person_["qb"] = {t, fsim::kPersonQB};
     role_background(f, "qb", t, fsim::kPersonQB);
     tok_["qb_season_line"] = qb_line(f["qb_season_pass_yds"], f["qb_season_pass_td"], f["qb_season_int"]);
+    // the line's parts, so two quarterbacks' stories needn't share one sentence (Rob 2026-12-04)
+    tok_["qb_yards_words"] = season_yards_words(int(f["qb_season_pass_yds"]));
+    tok_["qb_td_words"] = count_words(int(f["qb_season_pass_td"]), "touchdown", "touchdowns");
+    tok_["qb_int_words"] = count_words(int(f["qb_season_int"]), "interception", "interceptions");
     tok_["qb_last_line"] = qb_line(f["qb_last_pass_yds"], f["qb_last_pass_td"], f["qb_last_int"]);
     // A quarterback near a season milestone (3,000 / 4,000 / 5,000 yards, 30 / 40 touchdown passes).
     if (f["qb_season_games"] >= 3) {

@@ -1,4 +1,4 @@
-# The booth's voice bible (approved 2026-12-03; conversation and clarity added after the first scripts; "sound like people" added 2026-12-04)
+# The booth's voice bible (approved 2026-12-03; conversation and clarity added after the first scripts; "sound like people" added 2026-12-04; welcome, payoffs, every snap called added 2026-12-04)
 
 Every line the booth says is written as what **Quinn** or **Harmon** would say at that moment, not what fills a slot.
 This page comes before any line. When a line and this page disagree, the line is wrong.
@@ -84,6 +84,18 @@ whistle, a score): it takes over, and the talk picks up from there.
 - **Mix the rhythm.** Fragments, short reactions, a full sentence, the odd longer thought. Not every line is a
   complete, mid-length sentence.
 - **Nothing breaks momentum.** The crew say who they are inside the welcome, not between the stakes and what follows.
+- **The welcome welcomes.** The broadcast's first words greet the people watching ("Good afternoon, and welcome
+  to..."), then the place, the matchup and the crew. It's never a bare announcement of two team names.
+- **Pick up with a word, then add.** A follow-up never restates the fact it follows. It starts with its own new point
+  and names the subject inside it ("Coleham will see play-action early" after "...Coleham makes his first start"),
+  not "So Coleham makes his first start, and...".
+- **Each line adds something.** The result after a play gives what the call didn't: if the call already gave the
+  yards or the first down, the result gives only the spot, or nothing.
+- **Pay off what was set up.** When a setup comes true or falls flat (a starter Harmon said would be tested makes a
+  play, a hurt back runs hard, the noise the crowd was supposed to bring shows up as false starts), the booth comes
+  back to it, naming the setup. That's how a broadcast sounds like it remembers.
+- **Mood fits the moment.** Light stories (an interview about having fun) wait for a quiet snap, not third and long at
+  your own goal line.
 
 ## Say it so it can be pinned down
 
@@ -95,6 +107,9 @@ The listener hears each line once. Every word has to point at something they can
 - **No floating references:** "lose today" says who loses; "this team" says which; "that's worth a field goal" says
   what is.
 - **Adjectives come with a yardstick:** not "this one stays low" but "under forty points between them".
+- **Names, not labels.** A team name isn't put in front of a word that could be a proper name: "the Skyline's
+  division" reads as a division called "Skyline". Say "the Skyline's division rivals", "their division", or the
+  division's own name.
 - **Stats arrive worked out:** not "only one defense gives up fewer" but "second-best in the league, seventeen points a
   game". The listener never does the ranking in their head.
 
@@ -112,6 +127,10 @@ The listener hears each line once. Every word has to point at something they can
   matter (the road, the weather, a short week) is said as something that might matter: "can", "might", "that's
   where it could get closer". A claim never contradicts the numbers just given: home field doesn't close the gap
   between ten wins and none.
+- **Every snap gets its call.** A punt, a kickoff, a field goal is called as it happens (who kicks it, how it goes),
+  then the result. A line never starts with the ball already downed.
+- **The danger is named.** When a snap carries a big risk or chance (backed up near your own goal line, a fourth
+  down in range, a two-minute clock), the set-up says it before the details.
 - **The cliché test.** If a sentence would work, word for word, in any game, it's out. The banned list below is
   examples of this, not the whole of it. Starting a line with a stock phrase ("Something's got to give", "This one
   has it all") fails the same test.
@@ -154,6 +173,11 @@ window). The rest is a read-through.
 - No idea twice within a stretch: the same point about the same team waits at least a quarter, unless something
   new happened.
 - No two lines in a row opening with the same words.
+- No sentence pattern twice in a game. When two players or two teams have the same kind of story, they're told
+  differently ("That's [name], with N catches" once a game).
+- A team's streak or record is told once a half, unless it changes.
+- Harmon's "I think" and "I'd expect" together at most a handful of times a game; most predictions are said straight
+  as a possibility ("The Forge will go at Crawford").
 
 **Banned clichés** (examples of the cliché test above): "at the end of the day", "they came to play", "it is what it is", "they need to execute",
 "110 percent", "that's football", "here we go", "a game of inches", "they want it more", "you can't say enough

@@ -37,6 +37,7 @@ struct Response {
     int max_per_game = 0;        // 0 = no cap
     std::string topic;           // a topic rests `cooldown` snaps once any rule on it speaks
     int cooldown = 0;
+    std::vector<std::string> rests; // more topics this line covers: they rest too, without holding this rule back
     int priority = 0;            // added to the rule's score (a hierarchy step, used sparingly)
     struct Set {
         std::string key;
@@ -51,6 +52,11 @@ struct Response {
     // lines play, so a rule still stands when its setup was cut.
     std::vector<std::string> says;
     std::map<std::string, std::vector<std::string>> after;
+    // Setups and payoffs (voice bible: pay off what was set up). `setup_kind` + `setup_who` (a token naming the man
+    // or the team the setup is about): saying this line opens a setup the booth watches the rest of the game
+    // ("tested": a replacement the other side will go after; "hurt": a man playing through an injury; "crowd": the
+    // home crowd's noise). `pays`: this line pays off that kind (the booth counts it; two payoffs a setup at most).
+    std::string setup_kind, setup_who, pays;
 };
 
 struct Rule {
@@ -111,8 +117,10 @@ public:
     void set(const std::string& key, double value, int expire_snap) { facts_[key] = {value, expire_snap}; }
     void add_to(Facts& f, int snap) const; // live facts into a query
     int uses(const std::string& rule) const;
-    int last_used(const std::string& rule) const;  // snap, -1 never
-    int topic_last(const std::string& topic) const;  // snap, -1 never
+    // The open's lines are said at snap -1, so "never" is its own value, below every snap.
+    static constexpr int kNever = -1000000;
+    int last_used(const std::string& rule) const;  // snap, kNever never
+    int topic_last(const std::string& topic) const;  // snap, kNever never
     void used(const Rule& r, int snap);
     // The next variant of a rule (a shuffle bag). A long variant (kWornWords words or more) is said once a game
     // (reviews 2026-12-01: one analyst paragraph six times in a game); spent() when a rule has nothing left to say.
