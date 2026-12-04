@@ -276,3 +276,75 @@ TEST_CASE("screen pages: a trade proposal says what the other club thinks [slow]
     CHECK(best->teamId == other);
 }
 
+TEST_CASE("screen pages: the League screens build, every tab, and their tables are whole [slow]")
+{
+    GameSession& s = league();
+    struct S { const char* sec; const char* scr; ui::PageArgs a; };
+    const S all[] = {{"League", "Standings", {}}, {"League", "Schedule and results", {}}, {"League", "Schedule and results", {{"week", "1"}}},
+                     {"League", "News", {}}, {"League", "News", {{"mine", "1"}}}, {"League", "Stats", {}}, {"League", "Stats", {{"season", "career"}}},
+                     {"League", "Stats", {{"tab", "Team stats"}, {"sort", "3"}}}, {"League", "Stats", {{"tab", "Splits"}, {"team", "PIT"}}},
+                     {"League", "Stats", {{"tab", "Game logs"}}}, {"League", "Stats", {{"tab", "Records"}, {"game", "1"}}}, {"League", "Stats", {{"tab", "Box scores"}}},
+                     {"League", "Advanced", {}}, {"League", "Advanced", {{"tab", "Team dashboard"}}}, {"League", "Advanced", {{"tab", "Leaderboards"}, {"metric", "3"}}},
+                     {"League", "Advanced", {{"tab", "Leaderboards"}, {"small", "1"}, {"mine", "1"}}}, {"League", "Advanced", {{"tab", "Tidbits"}, {"tag", "Scouting"}}}};
+    for (const S& x : all) {
+        CAPTURE(x.scr);
+        CAPTURE(x.a.empty() ? std::string() : x.a.begin()->second);
+        REQUIRE(ui::page_built(x.sec, x.scr));
+        const ui::Page p = ui::page(s, x.sec, x.scr, x.a);
+        CHECK(p.built);
+        CHECK(!p.blocks.empty());
+        check_tables(p);
+        each_action(p, [&](const std::string& a) {
+            if (a.empty() || a.rfind("go:", 0) == 0 || a.rfind("arg:", 0) == 0) return;
+            CHECK(a.substr(0, a.find('\t')) == "draft");
+        });
+    }
+}
+
+TEST_CASE("screen pages: the schedule's week shows our result and opens its box score [slow]")
+{
+    GameSession& s = league();
+    const World& w = s.w();
+    const GameResult* ours = nullptr;
+    for (const auto& r : w.season.results)
+        if (r.week == 1 && (r.home == "CLE" || r.away == "CLE")) ours = &r;
+    REQUIRE(ours);
+    const ui::Page p = ui::page(s, "League", "Schedule and results", {{"week", "1"}});
+    std::string box;
+    for (const auto& b : p.blocks)
+        for (const auto& row : b.rows)
+            if (!row.empty() && row[0].mark)
+                for (const auto& c : row)
+                    for (const auto& x : c.buttons) box = x.action;
+    CHECK(box == "arg:box=" + ours->gameId);
+    const ui::Page bp = ui::page(s, "League", "Schedule and results", {{"week", "1"}, {"box", ours->gameId}});
+    CHECK(bp.blocks.front().buttons.front().label == "Back");
+    CHECK(has_text(bp, "Passing"));
+}
+
+TEST_CASE("screen pages: the leaders and team stats read the box scores, and the sort orders the table [slow]")
+{
+    GameSession& s = league();
+    const ui::Page p = ui::page(s, "League", "Stats", {});
+    bool passing = false;
+    for (const auto& b : p.blocks)
+        if (b.title == "Passing yards") {
+            passing = true;
+            CHECK(!b.rows.empty());
+            CHECK(b.rows.size() <= 10); // the top ten (the check league has eight teams)
+        }
+    CHECK(passing);
+    for (int sort : {0, 6}) {
+        const ui::Page t = ui::page(s, "League", "Stats", {{"tab", "Team stats"}, {"sort", std::to_string(sort)}});
+        const ui::Block* table = nullptr;
+        for (const auto& b : t.blocks)
+            if (b.kind == ui::Block::Kind::Table) table = &b;
+        REQUIRE(table);
+        CHECK(table->rows.size() == s.w().L.teams.size());
+        // the sorted column's rank runs 1st, 2nd, ...
+        const auto& first = table->rows.front()[static_cast<std::size_t>(2 + sort)];
+        REQUIRE(first.lines.size() == 2);
+        CHECK(first.lines[1].text == "1st");
+    }
+}
+

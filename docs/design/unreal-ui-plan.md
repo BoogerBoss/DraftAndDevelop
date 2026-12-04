@@ -56,6 +56,10 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      with steppers for money, years, shape, void years, promises), Trades (offers, the finder, propose: < club >, + on each
      side, Propose says what they think), Expiring contracts (re-sign / tag / tender / walk, talk opens Negotiation on
      him), Negotiation (his ask, Check, Offer), Transaction log.
+   - *Batch 4, League:* Standings, Schedule and results (a week with < >; Box score), News (your team only), Stats (Leaders
+     in two columns, Team stats with ranks and a Sort by row, Splits, Game logs, Records, Box scores; seasons and Career
+     as buttons, < team > pickers), Advanced (Player card with the team's players beside it, Team dashboard, Leaderboards:
+     metric group pills then < metric >, Tidbits by team and tag). The prototype's column-header sorting is the Sort by row.
 
 Every step: Unreal screenshots (`-FootballMode=front -FootballFrontAuto=N` + a shot) beside the prototype's on the
 same league; Rob plays it. The sim doesn't change; management changes are new files plus the front's header.
