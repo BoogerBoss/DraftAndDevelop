@@ -87,7 +87,7 @@ for fy in range(BALL-BACK-1, BALL+DEEP+2):
                 d=-1 if fy<50 else 1   # down the screen = toward own goal
                 a(f'<polygon points="{ax-4},{ay} {ax+4},{ay} {ax},{ay+d*-6}" fill="{NUM}"/>')
 _,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2"/>')
-_,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.55"/>')
+_,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>')
 OLY=[2.4,1.2,0,-1.2,-2.4]
 for i,yy in enumerate(OLY):
     x,y=P(-0.4,yy); ring(x,y,OFF,sq=(i==2))
@@ -132,7 +132,7 @@ k('QB drop',lambda x,y: line([(x,y),(x+42,y)],OFF,1.5,dash='1 4'))
 k('motion: open (Q)',lambda x,y: a(f'<text x="{x}" y="{y+4}" fill="{DIM}" font-size="11">? ? ?</text>'))
 k('earliest throw',lambda x,y: a(f'<text x="{x}" y="{y+4}" fill="{TIME}" font-size="11">1.05s</text>'))
 k('read key (defender)',lambda x,y: a(f'<path d="M{x+5},{y-5} L{x+15},{y+5} M{x+5},{y+5} L{x+15},{y-5}" stroke="{DEF}" stroke-width="2"/>'))
-k('line to gain (faint, solid)',lambda x,y: a(f'<line x1="{x}" y1="{y}" x2="{x+42}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.55"/>'))
+k('line to gain (faint, solid)',lambda x,y: a(f'<line x1="{x}" y1="{y}" x2="{x+42}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>'))
 # chip-and-release example panel (the back chips the edge, then releases to the flat; not in Smash's data)
 EY=ly+10
 a(f'<rect x="{LX-8}" y="{EY}" width="225" height="120" rx="6" fill="{TURF}"/>')

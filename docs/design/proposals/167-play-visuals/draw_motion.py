@@ -87,7 +87,7 @@ for fy in range(BALL-BACK-1, BALL+DEEP+2):
                 d=-1 if fy<50 else 1   # down the screen = toward own goal
                 a(f'<polygon points="{ax-4},{ay} {ax+4},{ay} {ax},{ay+d*-6}" fill="{NUM}"/>')
 _,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2"/>')
-_,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.55"/>')
+_,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>')
 
 import math
 OLY=[2.4,1.2,0,-1.2,-2.4]

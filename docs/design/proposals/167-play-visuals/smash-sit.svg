@@ -144,7 +144,7 @@
 <line x1="45.629999999999995" y1="59" x2="52.629999999999995" y2="59" stroke="rgba(255,255,255,0.20)" stroke-width="1.2"/>
 <line x1="625.37" y1="59" x2="632.37" y2="59" stroke="rgba(255,255,255,0.20)" stroke-width="1.2"/>
 <line x1="45.629999999999995" y1="312" x2="632.37" y2="312" stroke="#a0c3ff" stroke-width="2.2"/>
-<line x1="45.629999999999995" y1="202" x2="632.37" y2="202" stroke="#ffd84a" stroke-width="2" opacity="0.55"/>
+<line x1="45.629999999999995" y1="202" x2="632.37" y2="202" stroke="#ffd84a" stroke-width="2" opacity="0.25"/>
 <circle cx="312.6" cy="316.4" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
 <polyline points="312.6,316.4 312.6,329.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
 <line x1="306.6" y1="329.6" x2="318.6" y2="329.6" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
@@ -304,7 +304,7 @@
 <text x="748" y="312" fill="#eef0f4" font-size="11">earliest throw</text>
 <path d="M697,333 L707,343 M697,343 L707,333" stroke="#ff4f45" stroke-width="2"/>
 <text x="748" y="342" fill="#eef0f4" font-size="11">read key (defender)</text>
-<line x1="692" y1="368" x2="734" y2="368" stroke="#ffd84a" stroke-width="2" opacity="0.55"/>
+<line x1="692" y1="368" x2="734" y2="368" stroke="#ffd84a" stroke-width="2" opacity="0.25"/>
 <text x="748" y="372" fill="#eef0f4" font-size="11">line to gain (faint, solid)</text>
 <rect x="680" y="408" width="225" height="120" rx="6" fill="#3e4441"/>
 <text x="688" y="424" fill="#eef0f4" font-size="11" font-weight="700">Example: back chips, then releases</text>

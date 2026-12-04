@@ -111,6 +111,8 @@ formation, personnel, drop, read time, the play's one-line read).
   his route **yellow** after it; three styles (zigzag, wavy, dotted) in `jet-flood-motion.png` (`draw_motion.py`).
   **Motion is dotted (Rob 2026-12-04):** a white dotted line (2.4 px, dark outline) ending in the snap dot. The QB's
   drop is also dotted but short, thinner (1.5 px), from the QB and without a snap dot, so the two stay apart.
+- **Line to gain faded (Rob 2026-12-04):** the same yellow at **25 % opacity** (was 55 %), so it reads as a field
+  marking and never competes with the routes.
 - **Two plays drawn (Rob 2026-12-04):** **Smash** (the corner, no option) and **Smash Sit** (the corner sits down
   against a deep corner), cards `smash.png` and `smash-sit.png`, saved as draft entries in `plays-draft.json` for the
   3d session to move into data/plays on Rob's word there.
