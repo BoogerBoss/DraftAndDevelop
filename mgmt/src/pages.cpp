@@ -157,6 +157,7 @@ bool page_built(const std::string& section, const std::string& screen)
 {
     static const std::set<std::string> built = {
         "Home/Calendar", "Home/Recap", "Home/Game plan", "Home/Reports", "Team/Depth chart",
+        "Team/Roster", "Team/Injuries", "Staff/Staff chart", "Staff/Staff log",
     };
     return built.count(section + "/" + screen) > 0;
 }

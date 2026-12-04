@@ -50,6 +50,8 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
    - *Batch 1, Game week:* Calendar (a month grid; a game opens its box score), Recap (our game, win probability chart and
      swings, scores, standings, around the league), Game plan (Staff / Yours per part, steppers, rotation, featured),
      Reports (opponent, practice), Depth chart (packages with < >; a backup button starts him; Staff pick hands it back).
+   - *Batch 2, Team:* Roster (group pills, numbers strip, a panel per group: overall, potential, health, morale, contract,
+     WAR percentile; Release... asks once), Injuries (reserve lists on request), Staff chart, Staff log (Show more).
 
 Every step: Unreal screenshots (`-FootballMode=front -FootballFrontAuto=N` + a shot) beside the prototype's on the
 same league; Rob plays it. The sim doesn't change; management changes are new files plus the front's header.

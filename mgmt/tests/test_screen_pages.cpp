@@ -193,3 +193,26 @@ TEST_CASE("screen pages: the game plan's buttons set your parts and hand them ba
     CHECK(s.plan_choice().empty());
 }
 
+TEST_CASE("screen pages: the Team and Staff screens build, and their tables are whole [slow]")
+{
+    GameSession& s = league();
+    struct S { const char* sec; const char* scr; ui::PageArgs a; };
+    const S all[] = {{"Team", "Roster", {}}, {"Team", "Roster", {{"group", "QB"}}}, {"Team", "Injuries", {{"reserve", "1"}}}, {"Staff", "Staff chart", {}},
+                     {"Staff", "Staff log", {}}, {"Staff", "Staff log", {{"more", "1"}}}};
+    for (const S& x : all) {
+        CAPTURE(x.scr);
+        const ui::Page p = ui::page(s, x.sec, x.scr, x.a);
+        CHECK(p.built);
+        CHECK(!p.blocks.empty());
+        check_tables(p);
+        each_action(p, [&](const std::string& a) {
+            if (a.empty() || a.rfind("go:", 0) == 0 || a.rfind("arg:", 0) == 0) return;
+            CHECK(a.substr(0, a.find('	')) == "release");
+        });
+    }
+    // the roster's group filter keeps only that group
+    const ui::Page qb = ui::page(s, "Team", "Roster", {{"group", "QB"}});
+    for (const auto& b : qb.blocks)
+        if (b.kind == ui::Block::Kind::Table) CHECK(b.title.rfind("QB", 0) == 0);
+}
+
