@@ -129,7 +129,9 @@ std::string own_side(const std::string& text, const std::string& team_a, const s
                                            "fifteen",  "sixteen", "seventeen", "eighteen", "nineteen", "twenty",  "thirty",
                                            "forty"};
     std::string out = text;
-    for (const std::string& team : {team_a, team_b}) {
+    for (int t = 0; t < 2; ++t) {
+        const std::string& team = t == 0 ? team_a : team_b;
+        const std::string& other = t == 0 ? team_b : team_a;
         if (team.empty()) continue;
         const std::string spot = "the " + team + " ";
         std::size_t sentence = 0;
@@ -147,7 +149,18 @@ std::string own_side(const std::string& text, const std::string& team_a, const s
             bool number = false;
             for (const char* n : kSpotNumbers)
                 number = number || out.compare(at + spot.size(), std::strlen(n), n) == 0;
-            if (number && named < at) {
+            // or named later in the same sentence, with the other team nowhere in it: "From their own forty-four, the
+            // Forge start a new drive", not "From the Forge forty-four, the Forge ..." (week 14 replay, 2026-12-04)
+            std::size_t end = out.size();
+            for (std::size_t k = at + spot.size(); k + 1 < out.size(); ++k)
+                if ((out[k] == '.' || out[k] == '!' || out[k] == '?') && out[k + 1] == ' ') {
+                    end = k;
+                    break;
+                }
+            const std::size_t later = out.find(team, at + spot.size());
+            const std::size_t rival = other.empty() ? std::string::npos : out.find(other, sentence);
+            const bool after = later < end && (rival == std::string::npos || rival >= end);
+            if (number && (named < at || after)) {
                 out.replace(at, spot.size(), "their own ");
                 i = at + 10;
             } else {

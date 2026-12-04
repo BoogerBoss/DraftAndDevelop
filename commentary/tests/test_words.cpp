@@ -49,6 +49,14 @@ TEST_CASE("every gain is spotted, and the words claim a range that holds the tru
     CHECK(own_side("Statesmen at the Freedom forty-one.", "Statesmen", "Freedom") == "Statesmen at the Freedom forty-one.");
     CHECK(own_side("Freedom score. Statesmen at the Statesmen goal line.", "Statesmen", "Freedom") ==
           "Freedom score. Statesmen at the Statesmen goal line.");
+    // named later in the sentence (week 14 replay, 2026-12-04), but not when the other team is in it too
+    CHECK(own_side("From the Forge forty-four, the Forge start a new drive.", "Skyline", "Forge") ==
+          "From their own forty-four, the Forge start a new drive.");
+    CHECK(own_side("First and ten at the Forge forty-four for Birchland and the Forge.", "Skyline", "Forge") ==
+          "First and ten at their own forty-four for Birchland and the Forge.");
+    CHECK(own_side("The Skyline punt to the Forge thirty, and the Forge take over.", "Skyline", "Forge") ==
+          "The Skyline punt to the Forge thirty, and the Forge take over.");
+    CHECK(own_side("At the Forge forty. The Forge have it.", "Skyline", "Forge") == "At the Forge forty. The Forge have it.");
 }
 
 TEST_CASE("spots, downs, clock and score")

@@ -45,7 +45,7 @@ const std::vector<std::string> kSnapFacts = {
     "shell", "play_action", "under_center", "screen", "air_yards", "yac", "gain", "first_down", "short_of_line", "near_line",
     "td", "turnover", "fumble", "fumble_lost", "safety", "route", "has_route", "route_depth", "quick", "throw_type",
     "throw_reason", "zone", "side", "big_play", "missed", "broken", "moves", "move_won", "bounced", "stuffed", "before_contact",
-    "after_contact", "spot_play", "spot_said", "down_again", "read_step", "blind", "disguised", "unblocked", "picks", "busted", "stuff_cause", "pressure_source",
+    "after_contact", "spot_play", "spot_said", "dd_said", "down_again", "read_step", "blind", "disguised", "unblocked", "picks", "busted", "stuff_cause", "pressure_source",
     "sep_catch", "caught_by_other", "foul", "foul_on_offense", "foul_accepted", "has_carrier", "has_tackler", "has_coverer",
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
@@ -80,7 +80,7 @@ const std::vector<std::string> kSnapFacts = {
     // throws one; cb_turnover: a turnover after "a turnover could decide it"; cb_upset: the underdog or the cold team
     // takes the lead; cb_key: the key to the game happening (its kind); cb_giveaways: a team the booth noted for its
     // giveaways gives it away again)
-    "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "wiped_td", "wiped_pick", "wiped_gain", "wiped_stop",
+    "offsetting", "foul_repeat", "flag_again", "flag_count_team", "flagged_home", "wiped_td", "wiped_pick", "wiped_gain", "wiped_stop",
     "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number", "personnel", "heavy", "personnel_new", "shown_shell", "cb_careless", "cb_turnover", "cb_upset", "cb_key",
     "cb_giveaways", "cb_careful"};
 const std::vector<std::string> kSnapTokens = {
@@ -136,7 +136,7 @@ const std::vector<std::string> kKickFacts = {
     "foul_yards", "foul_first_down", "tied_before", "roll", "roll2",
     // Tier 3: the down before a kick (a punt or a kick in going-for-it country), the flag's count, the kneel
     "down", "distance", "yardline", "to_goal", "fg_range_now", "timeouts_off", "timeouts_def", "ends_game", "kneel_first",
-    "offsetting", "foul_repeat", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number"};
+    "offsetting", "foul_repeat", "flag_again", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number"};
 const std::vector<std::string> kKickTokens = {
     "payoff_who", "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
     "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time", "kicker_game",
@@ -882,6 +882,11 @@ void Booth::flag_facts(Facts& f, const PlayRecord& rec, const After& after)
         if (acc) ++g.flags;
         const int n = rec.foul < g.fouls.size() ? g.fouls[rec.foul] : 1;
         f["foul_repeat"] = n;
+        // a flag before the snap right after another on the same team (week 14 replay: two false starts in a row,
+        // each called as if it were the first)
+        const bool presnap = rec.foul == 1 || rec.foul == 2;
+        f["flag_again"] = presnap && last_presnap_flag_.first == ft && last_presnap_flag_.second == index_ - 1;
+        if (presnap) last_presnap_flag_ = {ft, index_};
         f["flag_count_team"] = g.flags;
         f["flagged_home"] = ft == 0;
         tok_["foul_nth"] = ordinal_words(n);
@@ -1784,6 +1789,8 @@ void Booth::presnap(const fsim::GameState& s, const PreSnapLook* look)
     before_facts(f, rec, nullptr);
     drive_facts(f, rec);
     f["spot_said"] = spot_said_.first == o && spot_said_.second == int(rec.yardline);
+    // the last result said this down and distance ("Third and one for the Skyline."): the set-up says something new
+    f["dd_said"] = dd_said_[0] == o && dd_said_[1] == int(rec.down) && dd_said_[2] == int(rec.distance);
     // the same down again (a flag before or on the last snap): "the first third down of the day" is already behind them
     f["down_again"] = rec.down >= 2 && last_down_.first == o && last_down_.second == int(rec.down);
     gap_ = f["hurry"] > 0 ? 22 : 38;
@@ -2114,9 +2121,12 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     // the last result gave this spot: the set-up needn't say it again (re-review: "Down at the twenty-six." then
     // "second and six, the Freedom twenty-six")
     f["spot_said"] = spot_said_.first == o && spot_said_.second == int(rec.yardline);
+    // the last result said this down and distance ("Third and one for the Skyline."): the set-up says something new
+    f["dd_said"] = dd_said_[0] == o && dd_said_[1] == int(rec.down) && dd_said_[2] == int(rec.distance);
     // the same down again (a flag before or on the last snap): "the first third down of the day" is already behind them
     f["down_again"] = rec.down >= 2 && last_down_.first == o && last_down_.second == int(rec.down);
     spot_said_ = {-1, -1};
+    dd_said_ = {-1, -1, -1};
     const int end_yl = std::clamp(int(rec.yardline) + static_cast<int>(std::lround(gain)), 1, 99);
     tok_["spot_end"] = spot_words(end_yl, off, def);
     tok_["spot_next"] = spot_words(after.yardline, info_.team[std::size_t(after.offense)], info_.team[std::size_t(1 - after.offense)]);
@@ -2221,6 +2231,12 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     }
     if (wiped) say("FlagResult", "result", f, cursor_, rec.quarter, clock);
     else say("Result", "result", f, std::max(cursor_, play_end + (big ? 4.0 : 0.7)), rec.quarter, clock); // a score or a turnover: the crowd first
+    if (!lines_.empty() && lines_.back().slot == "result" && !after.over) {
+        std::string said = lines_.back().text, dd = tok_["next_down_distance"];
+        for (char& ch : said) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        for (char& ch : dd) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        if (!dd.empty() && said.find(dd) != std::string::npos) dd_said_ = {int(after.offense), int(after.down), int(after.distance)};
+    }
     // A roster first (his first touch: a debut, a new team, playing hurt) can't wait for a later snap the way the
     // analyst's read can: it goes first.
     // (on a score or a turnover the analyst's take on the play comes first: review 2026-12-03, an interception with no
@@ -2441,7 +2457,8 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
     min_wp_[std::size_t(df)] = std::min(min_wp_[std::size_t(df)], 1 - f.at("wp"));
     if (points > 0) {
         if (f.at("lead_change") > 0) angles_.push_back({"lead_change", 8, o, -1, {}, {{"angle_lead_change", 8}}});
-        if (f.at("lead_taken") > 0) angles_.push_back({"lead_change", 7, o, -1, {}, {{"angle_lead_change", 7}}});
+        // a tie broken, not the first points of the game: nobody calls nothing-nothing a tie (week 14 replay, 2026-12-04)
+        if (f.at("lead_taken") > 0 && rec.score_off + rec.score_def > 0) angles_.push_back({"lead_change", 7, o, -1, {}, {{"angle_lead_change", 7}}});
         if (f.at("tied_now") > 0) angles_.push_back({"tied", 7, o, -1, {}, {{"angle_tied", 7}}});
         if (min_wp_[std::size_t(o)] < 0.15 && f.at("margin_after") > 0 && !comeback_[std::size_t(o)])
             angles_.push_back({"comeback", 9, o, -1, {}, {{"angle_comeback", 9}}});
