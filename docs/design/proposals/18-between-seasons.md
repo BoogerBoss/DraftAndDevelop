@@ -225,7 +225,7 @@ Over 30 seasons × several seeds:
   rarely (< 1 per 30 seasons).
 - League scoring stays in its band over 30 seasons (the committee's loop holds it).
 - Return rate and returner value move with the kickoff rule in force.
-- **Scheme diversity:** no offensive family above 50 % of teams for more than 5 straight seasons; at least 3
+- **Scheme diversity:** no offensive family above 50 % of teams for more than about 10 seasons (as #123's eras; Rob 2026-12-03); at least 3
   families with 3+ teams every season; the champion's scheme share rises then falls within ~6 seasons.
 - **Dynasties:** longest run of titles by one team; titles by the top team over 20 seasons (targets set with #20).
 - International games and extra games never break travel rules (no back-to-back transatlantic trips).

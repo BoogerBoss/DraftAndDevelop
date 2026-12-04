@@ -49,7 +49,10 @@ cancer stays".
 All eight pattern 6 clashes settled 2026-12-03.
 
 ## Build order fixed (pattern 7, part)
-00-implementation-order.md now carries every item's status from its own file: #4 approved (not deferred); #36 (group 4), #94 (6b), #95 (8) and #89 (11b) added; #67 and #77 struck as folded into #16; #29 shown as replaced by #49 B7; #56 shown once (group 13); dates on groups 1–5, 7, 8, 9, 10b, 11b; #22, #30, #32 and #33 marked "no approval recorded" pointing to #150. #92 and #86 keep their places in the order; their headers now say so. Still open in pattern 7: the soak register and 00-consistency-review.md.
+00-implementation-order.md now carries every item's status from its own file: #4 approved (not deferred); #36 (group 4), #94 (6b), #95 (8) and #89 (11b) added; #67 and #77 struck as folded into #16; #29 shown as replaced by #49 B7; #56 shown once (group 13); dates on groups 1–5, 7, 8, 9, 10b, 11b; #22, #30, #32 and #33 marked "no approval recorded" pointing to #150. #92 and #86 keep their places in the order; their headers now say so. Still open in pattern 7: 00-consistency-review.md.
+
+## Soak register fixed (pattern 7, part)
+43 sections (163 checks) added as "not audited"; stale and loosened targets fixed; targets changed today re-checked. Two small clashes settled by Rob: head coach firings 4–8 a season (#13; #115 updated); one scheme family above half the league for up to about 10 seasons (#123; #18 updated). #98's old rates point to the calibration card.
 
 ## Totals
 | Block | Files | High | Medium | Low |
