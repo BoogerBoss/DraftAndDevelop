@@ -37,6 +37,7 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballMatchTime="), MatchTime);
 	bAutoPlay = FParse::Param(Cmd, TEXT("FootballFrontPlay"));
 	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
+	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
 	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
 	if (AutoStops >= 0 || !ShotPath.IsEmpty())
 	{
@@ -226,7 +227,9 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		FString Sec, Scr;
 		if (!GoTo.Split(TEXT("/"), &Sec, &Scr)) { Sec = GoTo; Scr = TEXT("Hub"); }
 		Shell->Go(TCHAR_TO_UTF8(*Sec), TCHAR_TO_UTF8(*Scr));
+		if (!GoArgs.IsEmpty()) Shell->PageAct("arg:" + std::string(TCHAR_TO_UTF8(*GoArgs)));
 		GoTo.Empty();
+		SettledFor = 0.f;
 	}
 	if (ShotPath.IsEmpty() || !(V.chosen || !V.error.empty())) return;
 	SettledFor += DeltaSeconds;

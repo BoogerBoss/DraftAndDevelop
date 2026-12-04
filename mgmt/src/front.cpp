@@ -28,6 +28,10 @@ struct Front::Impl {
     bool chosen = false;                     // you picked your team (worker thread only)
     int stepFrom = -1;                       // the day a run of step_day began (-1: none running; worker thread only)
     bool stepAtStop = true;                  // the last step reached Continue's stop (worker thread only)
+    std::string pageSection, pageScreen;     // the built screen on show (worker thread only)
+    ui::PageArgs pageArgs;
+    std::string pageNote;
+    int pageNoteId = 0;
     mutable std::mutex m;               // guards view, jobs, quit
     std::condition_variable cv;
     std::deque<std::pair<std::string, std::function<void()>>> jobs; // (what it's doing, the job)
@@ -214,6 +218,9 @@ struct Front::Impl {
             v.transactions = ui::transactions_overview(*s);
             v.league = ui::league_overview(*s);
             v.business = ui::business_overview(*s);
+            if (!pageScreen.empty() && ui::page_built(pageSection, pageScreen)) v.page = ui::page(*s, pageSection, pageScreen, pageArgs);
+            v.pageNote = pageNote;
+            v.pageNoteId = pageNoteId;
         }
 
         if (chosen && s->stop().kind == StopKind::GameDay) {
@@ -394,6 +401,24 @@ void Front::cancel_match()
         p_->matchCancel = true;
     }
     p_->cv.notify_all();
+}
+
+void Front::open_page(const std::string& section, const std::string& screen, const ui::PageArgs& args)
+{
+    p_->push("Opening " + screen, [this, section, screen, args] {
+        p_->pageSection = section;
+        p_->pageScreen = screen;
+        p_->pageArgs = args;
+    });
+}
+
+void Front::page_act(const std::string& action)
+{
+    p_->push("Working on it", [this, action] {
+        if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        p_->pageNote = ui::page_act(*p_->s, p_->pageSection, p_->pageScreen, action);
+        ++p_->pageNoteId;
+    });
 }
 
 void Front::todo_accept(int id)

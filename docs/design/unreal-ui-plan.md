@@ -40,6 +40,16 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
    pages; panel icons wait for the icon download.
 6. **The built screens, one at a time** (Roster, Depth chart, Game plan, Trades, Free agency, ...), each with its
    controller pass (focus order, face-button actions).
+   *How (2026-12-04):* every built screen is a `ui::Page` worked out in management (`screen_pages.h`, `mgmt/src/pages_*.cpp`,
+   tested in `test_screen_pages.cpp`): blocks of text, tables, buttons, a chart, each value worded with its tone. Unreal draws
+   every page with one renderer (`FootballPages`). A button's action is `go:Section/Screen[?k=v]` (open a screen),
+   `arg:k=v` (the page's own settings: tab, week, team, sort) or a command `Front::page_act` runs (the toast says what
+   happened). Controller: the D-pad walks the page's buttons, A presses, X / Y are the page's two face actions (shown in
+   the action bar), focus comes back to the same button after the page refreshes. Not on pages yet: text search and saved
+   views (no text input on the controller), the prototype still draws its own screens.
+   - *Batch 1, Game week:* Calendar (a month grid; a game opens its box score), Recap (our game, win probability chart and
+     swings, scores, standings, around the league), Game plan (Staff / Yours per part, steppers, rotation, featured),
+     Reports (opponent, practice), Depth chart (packages with < >; a backup button starts him; Staff pick hands it back).
 
 Every step: Unreal screenshots (`-FootballMode=front -FootballFrontAuto=N` + a shot) beside the prototype's on the
 same league; Rob plays it. The sim doesn't change; management changes are new files plus the front's header.

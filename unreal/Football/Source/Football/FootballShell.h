@@ -7,9 +7,11 @@
 // view, Home's week and the section overviews.
 // Continue walks a day at a time (Front::step_day) with Home on screen, then opens the stop's screen.
 // Screens are named as the prototype names them ("Team", "Depth chart"; "Hub" = the section's overview); the screens
-// overviews are FootballHubs (plan step 5); the other screens come in step 6 (until then the body says so).
+// overviews are FootballHubs (plan step 5); the built screens are management's pages (FootballPages, plan step 6):
+// the shell asks the front for the page on show (open_page, with the page's own settings) and runs its buttons.
 
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -41,6 +43,7 @@ public:
 	// The controller: LB / RB the tabs, LT / RT the sections, Menu Continue (Stop while stepping). True when used.
 	bool HandleKey(const FKey& Key);
 	void Continue();        // Continue a day at a time (Stop while stepping)
+	void PageAct(const std::string& Action); // a built screen's button: "go:", "arg:" or a page command
 	bool IsStepping() const { return bStepping; }
 	const fmgmt::FrontView& View() const { return V; }
 
@@ -64,6 +67,8 @@ private:
 	TSharedRef<SWidget> BuildBody();
 	TSharedRef<SWidget> BuildActionBar();
 	TSharedRef<SWidget> BuildPlaceholder(const std::string& What, const std::string& Why);
+	std::string PageKey() const { return Here.Section + "/" + Here.Screen; }
+	void OpenPage();                       // tells the front which page is on show (and its settings)
 
 	fmgmt::Front* Front = nullptr;
 	std::function<bool()> IsGamepad;
@@ -74,6 +79,16 @@ private:
 	TSharedPtr<SBox> Root;
 	TSharedPtr<SFootballFront> Pick; // the league and team pick, before the shell
 	TSharedPtr<SFootballTicker> Ticker;
+
+	// the built screens' pages: each one's own settings and scroll, the controller's focus, the last command's note
+	std::map<std::string, fmgmt::ui::PageArgs> Args;
+	std::map<std::string, float> Scrolls;
+	std::string Opened;                    // the page the front is building ("" none)
+	std::vector<std::pair<std::string, TSharedRef<SWidget>>> Focusables;
+	std::string FocusKey;
+	int NoteSeen = 0;
+	std::string Toast;
+	double ToastUntil = 0;
 
 	Place Here{"Home", "Hub"};
 	std::vector<Place> Trail{{"Home", "Hub"}};

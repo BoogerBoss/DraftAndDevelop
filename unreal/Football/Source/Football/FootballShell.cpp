@@ -12,6 +12,8 @@
 
 #include "FootballFrontWidget.h"
 #include "FootballHubs.h"
+#include "FootballPages.h"
+#include "Framework/Application/SlateApplication.h"
 #include "FootballUIStyle.h"
 
 using namespace FootballUI;
@@ -102,6 +104,26 @@ void SFootballShell::Tick(const FGeometry& AllottedGeometry, const double InCurr
 		V = Front->snapshot();
 		Shown = V.version;
 		bDirty = true;
+		if (V.pageNoteId != NoteSeen)
+		{
+			NoteSeen = V.pageNoteId;
+			Toast = V.pageNote;
+			ToastUntil = FPlatformTime::Seconds() + 4.0;
+		}
+	}
+	// the page on show is the one the front builds (a place set before the franchise was ready opens here)
+	if (V.screens && !V.busy && Opened != (fmgmt::ui::page_built(Here.Section, Here.Screen) ? PageKey() : "")) OpenPage();
+	// the controller's focus: which of the page's buttons has it (it comes back to the same one after a rebuild)
+	for (const auto& [Key, W] : Focusables)
+		if (W->HasUserFocus(0).IsSet() || W->HasKeyboardFocus())
+		{
+			FocusKey = Key;
+			break;
+		}
+	if (!Toast.empty() && FPlatformTime::Seconds() > ToastUntil)
+	{
+		Toast.clear();
+		bDirty = true;
 	}
 	// Continue, a day at a time: the step's result in, then the next one after the gap, or the stop's screen
 	if (bStepping)
@@ -139,6 +161,7 @@ void SFootballShell::Rebuild()
 		return;
 	}
 	Ticker->SetLines(V.staffLog);
+	Focusables.clear();
 	Root->SetContent(
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[BuildTopBar()]
@@ -147,6 +170,80 @@ void SFootballShell::Rebuild()
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(24, 12, 24, 12)[BuildBody()]
 		+ SVerticalBox::Slot().AutoHeight()[BuildActionBar()]
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(30)[Ticker.ToSharedRef()]]);
+	// the controller: focus back on the button it was on (or the page's first) once the page is drawn
+	if (bWasGamepad && !Focusables.empty())
+	{
+		TSharedRef<SWidget> To = Focusables.front().second;
+		for (const auto& [Key, W] : Focusables)
+			if (Key == FocusKey)
+			{
+				To = W;
+				break;
+			}
+		FSlateApplication::Get().SetUserFocus(0, To, EFocusCause::SetDirectly);
+	}
+}
+
+void SFootballShell::OpenPage()
+{
+	if (!Front || !V.screens) return;
+	const bool Built = fmgmt::ui::page_built(Here.Section, Here.Screen);
+	const std::string Key = Built ? PageKey() : "";
+	if (Key.empty() && Opened.empty()) return;
+	Opened = Key;
+	if (Built) Front->open_page(Here.Section, Here.Screen, Args[Key]);
+	else Front->open_page("", "");
+}
+
+void SFootballShell::PageAct(const std::string& Action)
+{
+	if (Action.rfind("go:", 0) == 0)
+	{
+		// "go:Section/Screen[?key=value;key=value]": that screen, its settings set first
+		std::string To = Action.substr(3), Query;
+		if (const auto Q = To.find('?'); Q != std::string::npos)
+		{
+			Query = To.substr(Q + 1);
+			To = To.substr(0, Q);
+		}
+		const auto Slash = To.find('/');
+		const std::string Section = To.substr(0, Slash), Screen = Slash == std::string::npos ? "Hub" : To.substr(Slash + 1);
+		if (!Query.empty())
+		{
+			auto& A = Args[Section + "/" + Screen];
+			while (!Query.empty())
+			{
+				const auto Semi = Query.find(';');
+				const std::string KV = Query.substr(0, Semi);
+				const auto Eq = KV.find('=');
+				if (Eq != std::string::npos) A[KV.substr(0, Eq)] = KV.substr(Eq + 1);
+				Query = Semi == std::string::npos ? "" : Query.substr(Semi + 1);
+			}
+			Scrolls[Section + "/" + Screen] = 0;
+			Opened.clear(); // the same screen asks again with its new settings
+		}
+		Go(Section, Screen);
+		return;
+	}
+	if (Action.rfind("arg:", 0) == 0)
+	{
+		// "arg:key=value;key=value": the page's own settings, then the page again
+		auto& A = Args[PageKey()];
+		std::string Rest = Action.substr(4);
+		while (!Rest.empty())
+		{
+			const auto Semi = Rest.find(';');
+			const std::string KV = Rest.substr(0, Semi);
+			const auto Eq = KV.find('=');
+			if (Eq != std::string::npos) A[KV.substr(0, Eq)] = KV.substr(Eq + 1);
+			Rest = Semi == std::string::npos ? "" : Rest.substr(Semi + 1);
+		}
+		Scrolls[PageKey()] = 0;
+		Opened.clear();
+		OpenPage();
+		return;
+	}
+	if (Front && !V.busy) Front->page_act(Action);
 }
 
 // ---------------------------------------------------------------- navigation
@@ -154,6 +251,8 @@ void SFootballShell::Rebuild()
 void SFootballShell::SetPlace(const Place& P)
 {
 	Here = P;
+	FocusKey.clear();
+	OpenPage();
 	bDirty = true;
 }
 
@@ -225,6 +324,13 @@ bool SFootballShell::HandleKey(const FKey& Key)
 	if (Key == EKeys::Gamepad_Special_Right)
 	{
 		Continue();
+		return true;
+	}
+	// X and Y: the page's own actions (the action bar names them)
+	if ((Key == EKeys::Gamepad_FaceButton_Left || Key == EKeys::Gamepad_FaceButton_Top) && fmgmt::ui::page_built(Here.Section, Here.Screen))
+	{
+		const std::size_t I = Key == EKeys::Gamepad_FaceButton_Left ? 0 : 1;
+		if (I < V.page.face.size() && V.page.face[I].enabled && !V.page.face[I].action.empty()) PageAct(V.page.face[I].action);
 		return true;
 	}
 	return false;
@@ -399,6 +505,15 @@ TSharedRef<SWidget> SFootballShell::BuildBody()
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[Label(V.error, 15, EWeight::Semi, Bad, true)]
 			+ SVerticalBox::Slot().FillHeight(1.f)[BuildPlaceholder(Here.Section, "")];
 	}
+	if (fmgmt::ui::page_built(Here.Section, Here.Screen))
+	{
+		if (V.page.section != Here.Section || V.page.screen != Here.Screen) return BuildPlaceholder(Here.Section + "  ·  " + Here.Screen, "Opening...");
+		FootballPages::Ctx C;
+		C.Act = [this](const std::string& A) { PageAct(A); };
+		C.Scroll = &Scrolls[PageKey()];
+		C.Focusables = &Focusables;
+		return FootballPages::Build(V.page, C);
+	}
 	if (Here.Screen != "Hub")
 	{
 		const auto& P = Pills(Here.Section);
@@ -423,10 +538,16 @@ TSharedRef<SWidget> SFootballShell::BuildActionBar()
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Chip(Key, Raised, Text, 0, 11)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 18, 0)[Label(What, 13, EWeight::Regular, Muted)];
 	};
-	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f)[SNew(SSpacer)];
+	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	// the last page command's note, for a few seconds
+	Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Toast, 13, EWeight::Semi, AccentSoft)];
+	const bool OnPage = fmgmt::ui::page_built(Here.Section, Here.Screen) && V.page.screen == Here.Screen;
 	if (bWasGamepad)
 	{
 		Row->AddSlot().AutoWidth()[Prompt("A", "Select")];
+		if (OnPage)
+			for (std::size_t i = 0; i < V.page.face.size() && i < 2; ++i)
+				if (V.page.face[i].enabled) Row->AddSlot().AutoWidth()[Prompt(i ? "Y" : "X", V.page.face[i].label)];
 		Row->AddSlot().AutoWidth()[Prompt("B", "Back")];
 		Row->AddSlot().AutoWidth()[Prompt("LB  RB", "Tabs")];
 		Row->AddSlot().AutoWidth()[Prompt("LT  RT", "Sections")];
@@ -435,7 +556,7 @@ TSharedRef<SWidget> SFootballShell::BuildActionBar()
 	else
 	{
 		Row->AddSlot().AutoWidth()[Prompt("ESC", "Back")];
-		Row->AddSlot().AutoWidth()[Prompt("CLICK", "Open a panel")];
+		Row->AddSlot().AutoWidth()[Prompt("CLICK", OnPage ? "Choose" : "Open a panel")];
 	}
 	return SNew(SBox).HeightOverride(30).Padding(FMargin(24, 0)).VAlign(VAlign_Center)[Row];
 }

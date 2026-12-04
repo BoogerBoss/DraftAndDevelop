@@ -121,7 +121,7 @@ target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_S
 # (stops, to-dos, commands), the front, and the commentary booth's feed (#110). Its own library so the
 # management library stays free of the sim.
 if(TARGET footballsim)
-    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp src/hub_play.cpp src/screen_views.cpp)
+    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp src/hub_play.cpp src/screen_views.cpp src/pages.cpp src/pages_week.cpp src/pages_team.cpp src/pages_moves.cpp src/pages_league.cpp src/pages_draft.cpp)
     target_link_libraries(footballmgmt_play PUBLIC footballmgmt footballsim footballcall)
     if(MSVC)
         target_compile_options(footballmgmt_play PRIVATE /W4 /permissive- /utf-8 /fp:precise)
@@ -233,7 +233,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp tests/test_hub.cpp tests/test_screen_views.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp tests/test_hub.cpp tests/test_screen_views.cpp tests/test_screen_pages.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play footballcall)
     endif()
     if(MSVC)

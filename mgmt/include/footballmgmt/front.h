@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "footballcall/booth.h"
+#include "footballmgmt/screen_pages.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/sim_tracker.h"
 #include "footballsim/game.h"
@@ -86,6 +87,11 @@ struct FrontView {
     ui::TransactionsOverview transactions;
     ui::LeagueOverview league;
     ui::BusinessOverview business;
+    // The built screen on show (open_page): its page, filled for that screen only (screen_pages.h), and what the
+    // last page command did (pageNote, worded for a toast; pageNoteId grows with each one).
+    ui::Page page;
+    std::string pageNote;
+    int pageNoteId = 0;
 
     // Continue a day at a time (step_day): the last step's result. stepAtStop: Continue's stop is reached (or nothing
     // moved): stop stepping and open shell.stopScreen. lastSim's first line reads "N days: <from> to <to>" meanwhile.
@@ -138,6 +144,10 @@ public:
     // The engine's finished game (any thread; the game must be over). The box score is built here and the day goes on.
     void finish_match(const fsim::Game& game, const SimGameTracker& tracker);
     void cancel_match();                  // the engine gives up: the sim plays the game from the kickoff
+    // The built screens (screen_pages.h): the screen on show and its own settings (the tab, the month, the package...);
+    // the snapshot's page is that screen's from then on. page_act runs one of its commands (a button's action).
+    void open_page(const std::string& section, const std::string& screen, const ui::PageArgs& args = {});
+    void page_act(const std::string& action);
     void todo_accept(int id);
     void todo_delegate(int id);
     void stop();                          // a running Continue returns at the end of the current day

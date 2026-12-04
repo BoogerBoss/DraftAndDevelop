@@ -71,6 +71,7 @@ private:
 	float SettledFor = 0.f;
 	bool bShotTaken = false;
 	FString GoTo;              // -FootballFrontGo
+	FString GoArgs;            // -FootballFrontArgs
 	bool bAutoContinue = false; // -FootballFrontContinue
 	int AutoContinueState = 0;  // 0 not yet, 1 stepping, 2 stopped
 };
