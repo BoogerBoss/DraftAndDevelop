@@ -59,6 +59,9 @@ public:
 	AFootballPlayerVisual();
 
 	void SetTeam(bool bOffense);
+	// The uniform (3D roadmap step 6): the mannequin painted in the jersey colour (its joints in the trim) and the number
+	// on his chest and back. Number < 0: none. The Meshy body (-FootballMeshyPlayer) has its own and ignores this.
+	void SetUniform(const FLinearColor& Jersey, const FLinearColor& Trim, int32 Number);
 	void SetBodyScale(float Scale);
 	FVector GetHandLocation() const;
 	// Where the held ball is drawn: 8 cm ahead of the right wrist (the way he faces), or in the mocap throw, in his palm.
@@ -223,6 +226,10 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Mesh;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UPhysicalAnimationComponent> PhysicalAnimation;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> TeamDisc;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> NumberBack;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> NumberFront;
+	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> UniformMids;
+	void PlaceNumbers(); // on the chest bone, out of the chest and the back (from the reference pose)
 
 	UPROPERTY() TObjectPtr<UAnimSequence> IdleAnim;
 	UPROPERTY() TObjectPtr<UAnimSequence> WalkFwd;

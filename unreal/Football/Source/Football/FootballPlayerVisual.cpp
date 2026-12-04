@@ -7,6 +7,7 @@
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -18,6 +19,7 @@ namespace
 const FName UpperBodyRoot(TEXT("spine_01"));
 const FName ChestBone(TEXT("spine_04"));
 const FName NeckBone(TEXT("neck_01"));
+const FName NumberBone(TEXT("spine_05")); // the jersey number's bone (3D roadmap step 6)
 const FName HandL(TEXT("hand_l"));
 const float PairStayUp = 0.3f; // s past the hit an attacker the sim keeps on his feet plays before blending out
 const float GetUpFromRagdoll = 0.35f; // s: the ragdoll's pose fading into the get-up clip
@@ -28,6 +30,9 @@ const FName ClavicleL(TEXT("clavicle_l"));
 const FName ClavicleR(TEXT("clavicle_r"));
 // Animation step 1, the floatiness fix: how much of the upper body is physics (the rest is the clip straight off).
 constexpr float UpperBodyPhysicsWeight = 0.6f;
+// The jersey number: cm out from the chest bone to the back's and the chest's surface (3D roadmap step 6).
+constexpr float NumberBackOut = 17.f;
+constexpr float NumberFrontOut = 19.f;
 // -FootballOldAnim: the look before step 1 (one clip at a time, the old springs, no foot locking), to compare.
 bool OldLook()
 {
@@ -108,6 +113,21 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"));
 	if (MannyMesh.Succeeded()) Mesh->SetSkeletalMesh(MannyMesh.Object);
 
+	// The number (3D roadmap step 6), front and back, on the upper spine so it turns, leans and falls with him.
+	auto MakeNumber = [this](const TCHAR* Name, float Size) {
+		UTextRenderComponent* Num = CreateDefaultSubobject<UTextRenderComponent>(Name);
+		Num->SetupAttachment(Mesh, NumberBone);
+		Num->SetHorizontalAlignment(EHTA_Center);
+		Num->SetVerticalAlignment(EVRTA_TextCenter);
+		Num->SetWorldSize(Size);
+		Num->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Num->SetCastShadow(false);
+		Num->SetText(FText::GetEmpty());
+		return Num;
+	};
+	NumberBack = MakeNumber(TEXT("NumberBack"), 30.f);
+	NumberFront = MakeNumber(TEXT("NumberFront"), 18.f);
+
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	if (Cylinder.Succeeded()) TeamDisc->SetStaticMesh(Cylinder.Object);
 
@@ -187,6 +207,51 @@ void AFootballPlayerVisual::BeginPlay()
 	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance())) A->SetLocomotion(IdleAnim, 1.f);
 	PhysicalAnimation->SetSkeletalMeshComponent(Mesh);
 	EnableUpperBodyPhysics();
+	PlaceNumbers();
+}
+
+// The number's place on the chest bone, worked out from the reference pose (component space: the mannequin faces +Y, up
+// +Z): the back number out of his back (-Y), the front one out of his chest, a little lower. A text render reads from
+// its +X side, so each is turned to look out of the body.
+void AFootballPlayerVisual::PlaceNumbers()
+{
+	const USkeletalMesh* Asset = Mesh->GetSkeletalMeshAsset();
+	if (!Asset) return;
+	const FReferenceSkeleton& Ref = Asset->GetRefSkeleton();
+	int32 Bone = Ref.FindBoneIndex(NumberBone);
+	if (Bone == INDEX_NONE) return;
+	FTransform BoneCs = FTransform::Identity;
+	for (int32 B = Bone; B != INDEX_NONE; B = Ref.GetParentIndex(B)) BoneCs = BoneCs * Ref.GetRefBonePose()[B];
+	auto Place = [&](UTextRenderComponent* Num, float Out, float Down, float Yaw) {
+		const FVector At = BoneCs.GetLocation() + FVector(0.f, Out, -Down);
+		const FTransform Cs(FRotator(0.f, Yaw, 0.f), At);
+		Num->SetRelativeTransform(Cs.GetRelativeTransform(BoneCs));
+	};
+	Place(NumberBack, -NumberBackOut, 8.f, -90.f);
+	Place(NumberFront, NumberFrontOut, 14.f, 90.f);
+}
+
+void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinearColor& Trim, int32 Number)
+{
+	static const bool bMeshy = FParse::Param(FCommandLine::Get(), TEXT("FootballMeshyPlayer")); // (its own uniform)
+	const bool bShow = Number >= 0 && !bMeshy;
+	const FText Text = bShow ? FText::AsNumber(Number) : FText::GetEmpty();
+	// The number in the jersey colour: the mannequin's chest and back plates keep their own light or dark finish (Paint
+	// Tint colours the limbs and trim), so the team colour is what reads on them; near black for a white jersey.
+	const FLinearColor Ink = Jersey.GetLuminance() > 0.6f ? FLinearColor(0.02f, 0.02f, 0.03f) : Jersey;
+	for (UTextRenderComponent* Num : {NumberBack.Get(), NumberFront.Get()})
+	{
+		Num->SetText(Text);
+		Num->SetTextRenderColor(Ink.ToFColor(true));
+		Num->SetVisibility(bShow);
+	}
+	if (bMeshy) return;
+	// The mannequin's two materials ("Paint Tint"): the body in the jersey, the joints in the trim.
+	if (UniformMids.Num() == 0)
+		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+			UniformMids.Add(Mesh->CreateDynamicMaterialInstance(Slot));
+	for (int32 Slot = 0; Slot < UniformMids.Num(); ++Slot)
+		if (UniformMids[Slot]) UniformMids[Slot]->SetVectorParameterValue(TEXT("Paint Tint"), Slot == 0 ? Jersey : Trim);
 }
 
 void AFootballPlayerVisual::SetBodyScale(float Scale)

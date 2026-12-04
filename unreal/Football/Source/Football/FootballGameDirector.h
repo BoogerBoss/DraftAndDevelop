@@ -94,7 +94,7 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	enum class EStage : uint8 { PreSnap, Live, Result, Kick, KickDone, Over };
+	enum class EStage : uint8 { PreSnap, Live, Result, Kick, KickDone, Over, Replay };
 	static constexpr int32 MaxBodies = 22;
 	static int32 NumPass() { return int32(fsim::playbook().size()); }  // the pass concepts come first
 	static int32 NumCalls() { return NumPass() + int32(fsim::run_book().size()); } // then the run book
@@ -290,6 +290,18 @@ private:
 	int32 EventsHeard = 0;
 	bool bWhistled = false;
 	float CrowdSwell = 0.f;
+	// Step 6, presentation: each body's uniform (the disc, the jersey and trim, the number), and the instant replay - the
+	// last live play's snapshots, played again after a big play (BigPlay) or from the pause menu; A skips.
+	void Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const;
+	bool BigPlay() const;            // a touchdown, a turnover or a gain of 20 yards or more (-FootballNoReplay: never)
+	void StartReplay(bool bFromPause);
+	void TickReplay(float DeltaSeconds, APlayerController* PC);
+	TArray<FSnapshot> ReplayFrames;  // a snapshot each sim tick of the last live play
+	fsim::GameState ReplaySnap;      // its situation (the field it was on)
+	float ReplayT = 0.f, ReplayAlpha = 0.f;
+	bool bReplayShown = false, bReplayFromPause = false;
+	TArray<FSnapshot> SavedFrames;   // the snap you paused on (Prev, Curr), put back after a replay from the pause menu
+	fsim::GameState SavedSnapState;  // (on the heap: the actor's size must stay under 64 KB for its reflected bools)
 	FVector CameraFocus = FVector::ZeroVector;
 
 	// Kicks being shown before the next snap.

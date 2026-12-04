@@ -215,6 +215,24 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 	// The apron round the turf (the turf is 150 x 76 yards; the bowl starts just past it).
 	Box(Apron, FVector(0.f, 0.f, -60.f), 0.f, FVector(17000.f, 10600.f, 100.f));
 
+	// The team areas (step 6): on each sideline between the 32-yard lines, from 4 yards off the sideline (the coaches'
+	// strip) back 10 yards, a mat in the team's colour with two benches on it; home on one side, the visitors across.
+	{
+		const float Sideline = 53.333f * 0.5f * 91.44f, Len = 36.f * 91.44f;
+		UInstancedStaticMeshComponent* Mats[2] = {MakeIsm(HomeColour * 0.45f, false), MakeIsm(AwayColour * 0.45f, false)};
+		UInstancedStaticMeshComponent* Strip = MakeIsm(FLinearColor(0.85f, 0.85f, 0.85f), false);
+		UInstancedStaticMeshComponent* Benches = MakeIsm(FLinearColor(0.07f, 0.07f, 0.08f), true);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const float S = Side == 0 ? 1.f : -1.f;
+			const float Near = Sideline + 4.f * 91.44f, Far = Sideline + 14.f * 91.44f;
+			Box(Mats[Side], FVector(0.f, S * (Near + Far) * 0.5f, -9.f), 0.f, FVector(Len, Far - Near, 20.f));
+			Box(Strip, FVector(0.f, S * (Near - 8.f), -9.5f), 0.f, FVector(Len, 16.f, 20.f)); // the restraining line
+			for (int32 B = -1; B <= 1; B += 2)
+				Box(Benches, FVector(B * 0.24f * Len, S * (Far - 2.5f * 91.44f), 22.f), 0.f, FVector(0.4f * Len, 55.f, 45.f));
+		}
+	}
+
 	// The bowl's plan: a rounded rectangle, half extents Hx x Hy at the front row, corner radius R; each row steps out
 	// and up. A point on the path at offset O (cm outward), by its arc length.
 	const float Hx = 7300.f, Hy = 3900.f, R = 2200.f;

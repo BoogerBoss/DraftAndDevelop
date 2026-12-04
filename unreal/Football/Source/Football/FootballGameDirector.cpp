@@ -49,6 +49,14 @@ const TCHAR* const ButtonNames[5] = {TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"),
 const FColor ButtonColours[5] = {FColor(93, 202, 165), FColor(226, 75, 74), FColor(55, 138, 221), FColor(239, 159, 39), FColor(200, 200, 200)};
 
 bool Pressed(APlayerController* PC, const FKey& A, const FKey& B) { return PC && (PC->WasInputKeyJustPressed(A) || PC->WasInputKeyJustPressed(B)); }
+// Step 6: a jersey number for each body slot (the sim's bodies carry no numbers; Play Now's rosters have no players):
+// a play - the QB, A, B, X, Y, the back, the back seven, the line, the rushers; a kick - a special-teams set.
+int32 JerseyNumber(int32 Body, bool bKick)
+{
+	static const int32 Play[22] = {12, 11, 84, 17, 81, 28, 24, 21, 29, 33, 42, 54, 52, 72, 66, 55, 63, 77, 91, 97, 94, 99};
+	static const int32 Kick[22] = {3, 44, 38, 26, 47, 35, 49, 22, 57, 31, 46, 6, 25, 39, 45, 27, 53, 36, 48, 23, 59, 30};
+	return Body >= 0 && Body < 22 ? (bKick ? Kick : Play)[Body] : -1;
+}
 
 FString Ordinal(int32 Down)
 {
@@ -485,6 +493,10 @@ void AFootballGameDirector::Snap()
 	Play = MakeUnique<fsim::PassPlay>(Call);
 	if (HumanOnDefense() && UserDefender >= 0) Play->control_defender(fsim::BodyId(UserDefender), fsim::Scalar(SwitchDelay));
 	ShowPlay();
+	ReplayFrames.Reset();
+	ReplayFrames.Add(Curr);
+	ReplaySnap = SnapState;
+	bReplayShown = false;
 	LookAhead.Reset();
 	LookAhead.RecordTick(Play->world(), NumBodies);
 	Stage = EStage::Live;
@@ -513,6 +525,8 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	FootballField::FFieldPaint Paint;
 	Paint.OwnEndZone = TeamInfo[bHome ? 0 : 1].Name;
 	Paint.TheirEndZone = TeamInfo[bHome ? 1 : 0].Name;
+	Paint.Midfield = TeamInfo[0].Name; // the home team's name at midfield (step 6; a logo when there's a logo library)
+	Paint.MidfieldColour = FMath::Lerp(TeamInfo[0].Primary, FLinearColor::White, 0.35f);
 	TArray<AActor*> Painted;
 	FootballField::PaintGame(GetWorld(), Yardline, Paint, Painted);
 	FieldActors.Append(Painted);
@@ -529,7 +543,7 @@ void AFootballGameDirector::ShowPlay()
 		V->SetActorHiddenInGame(i >= NumBodies);
 		const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
 		const bool bHomeBody = bOffenseBody == (SnapState.offense == 0);
-		V->SetTeam(bHomeBody); // blue disc = Home, orange = Away, whoever has the ball
+		Dress(V, bHomeBody ? 0 : 1, JerseyNumber(i, false)); // the disc: blue = Home, orange = Away; the uniform (step 6)
 	}
 	Curr = Capture();
 	Prev = Curr;
@@ -561,6 +575,8 @@ void AFootballGameDirector::FeedBooth()
 			A.yardline = N.yardline;
 			A.score[size_t(N.offense)] = N.score_off;
 			A.score[size_t(1 - N.offense)] = N.score_def;
+			A.momentum = N.momentum; // #90: momentum after the play, for the booth's line before the next snap
+			A.has_momentum = true;
 		}
 		else
 		{
@@ -572,6 +588,8 @@ void AFootballGameDirector::FeedBooth()
 			A.distance = S.distance;
 			A.yardline = S.yardline;
 			A.score = S.score;
+			A.momentum = Game->momentum_level();
+			A.has_momentum = true;
 			A.over = S.over;
 		}
 		A.injuries = fcall::injuries_of(*Game); // who went down, and whether he's back (#93)
@@ -816,6 +834,7 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	Prev = Curr;
 	Curr = Capture();
 	EventSounds(Play->events(), Play->world()); // step 5
+	if (ReplayFrames.Num() < 60 * 40) ReplayFrames.Add(Curr); // step 6: the replay
 }
 
 void AFootballGameDirector::Tick(float DeltaSeconds)
@@ -930,7 +949,14 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 				A->Play(bFlag ? TEXT("WhistleFlag") : TEXT("Whistle"), &Curr.Ball);
 			}
 		}
-		if (StageTime * Speed > 2.5f + ResultDelay) NextSnap();
+		if (StageTime * Speed > 2.5f + ResultDelay)
+		{
+			if (!bReplayShown && BigPlay()) StartReplay(false); // step 6: a touchdown, a turnover, 20 yards or more
+			else NextSnap();
+		}
+		break;
+	case EStage::Replay:
+		TickReplay(DeltaSeconds, PC);
 		break;
 	case EStage::Kick:
 		if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
@@ -989,11 +1015,11 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		return;
 	}
 
-	const float Alpha = Stage == EStage::Live ? float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0)) : 1.f;
+	const float Alpha = Stage == EStage::Live ? float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0)) : Stage == EStage::Replay ? ReplayAlpha : 1.f;
 	DrawPlayers(Alpha, DeltaSeconds);
 	UpdateBall(Alpha);
 	UpdateLabels();
-	if (Stage == EStage::PreSnap && BreakTime < BreakDur)
+	if ((Stage == EStage::PreSnap && BreakTime < BreakDur) || Stage == EStage::Replay)
 		for (UTextRenderComponent* T : Labels) T->SetVisibility(false); // (back once they're set)
 	UpdateCamera(DeltaSeconds);
 	ShowHud();
@@ -1041,7 +1067,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 		if (bPath) Coast.Apply(i, P, &Path);
 		Visuals[i]->SetPath(Path, bPath);
 	}
-	if (bFieldGoal) return;
+	if (bFieldGoal || Stage == EStage::Replay) return;
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(W, Visuals, NumBodies, Kick ? Kick->contact() : Play->contact(), bLooked ? &LookAhead.Down() : nullptr, SimSpeed); // animation step 3: who knocked a man down
@@ -1154,7 +1180,7 @@ void AFootballGameDirector::StartKick()
 		// A field goal: the kicking team are bodies 0-10. A kickoff or punt: the kicking team is the
 		// sim's Defense (they tackle).
 		const bool bKicking = Kick ? (i < NumBodies && Kick->world().body(fsim::BodyId(i)).side == fsim::Side::Defense) : i <= 10;
-		V->SetTeam(bKicking == (KickTeam == 0));
+		Dress(V, bKicking == (KickTeam == 0) ? 0 : 1, JerseyNumber(i, true));
 	}
 	Prev = Curr;
 	Accumulator = 0.0;
@@ -1322,11 +1348,42 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
 		else if (Curr.BallState == fsim::BallState::Dead) Focus = Curr.Ball;
 		Focus.Z = 0.f;
+		// Step 6: a kickoff opens wide - from high on the sideline, both teams and the ball's flight in one shot - then
+		// cuts to the usual view behind the returner.
+		if (Stage == EStage::Kick && PendingKicks[KickIndex].setup.type == fsim::KickType::Kickoff && StageTime < 2.2f)
+		{
+			const FVector Mid = (Curr.Ball + Focus) * 0.5f;
+			CameraFocus = Focus;
+			const FVector Loc(Mid.X - 900.f, -5200.f, 2600.f);
+			Camera->SetActorLocationAndRotation(Loc, (FVector(Mid.X, Mid.Y * 0.5f, 0.f) - Loc).Rotation());
+			return;
+		}
 		CameraFocus = Stage == EStage::Kick && StageTime < 0.05f ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
 		// (In front of the goalposts on the end line - 10 yd deep - not behind them.)
 		const FVector Loc(FMath::Max(CameraFocus.X - 2100.f, -10.f * 91.44f + 150.f), CameraFocus.Y * 0.6f, 1300.f);
 		const FVector LookAt(CameraFocus.X + 1700.f, CameraFocus.Y * 0.7f, 0.f);
 		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		return;
+	}
+	if (Stage == EStage::Replay)
+	{
+		// The replay (step 6): the broadcast angle - high on the sideline, level with the ball, following it.
+		FVector Ball = Curr.BallState == fsim::BallState::InFlight || Curr.Holder < 0 ? Curr.Ball : Curr.Body[Curr.Holder].Location;
+		Ball.Z = 0.f;
+		CameraFocus = StageTime < 0.05f ? Ball : FMath::VInterpTo(CameraFocus, Ball, DeltaSeconds, 3.f);
+		const FVector Loc(CameraFocus.X - 500.f, -4300.f, 1700.f);
+		Camera->SetActorLocationAndRotation(Loc, (FVector(CameraFocus.X, CameraFocus.Y * 0.6f, 60.f) - Loc).Rotation());
+		return;
+	}
+	if (Stage == EStage::Result && SnapReport && SnapReport->touchdown && StageTime * SimSpeed >= ResultDelay)
+	{
+		// A touchdown (step 6): cut to a low shot from the end zone, on the scorer.
+		FVector At = Curr.Holder >= 0 ? Curr.Body[Curr.Holder].Location : Curr.Ball;
+		At.Z = 0.f;
+		const float Dir = At.X >= 0.f ? 1.f : -1.f;
+		const FVector Loc = At + FVector(Dir * 750.f, -380.f, 170.f);
+		Camera->SetActorLocationAndRotation(Loc, (At + FVector(0.f, 0.f, 110.f) - Loc).Rotation());
+		CameraFocus = FVector(Curr.Ball.X, Curr.Ball.Y, 0.f);
 		return;
 	}
 	FVector Focus = Curr.Body[0].Location;
@@ -1710,6 +1767,11 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		H.BannerSub = Def;
 		break;
 	}
+	case EStage::Replay:
+		H.Banner = TEXT("REPLAY");
+		H.BannerColour = FLinearColor::White;
+		H.Prompts = TEXT("A: skip");
+		break;
 	case EStage::Kick:
 	case EStage::KickDone:
 	{
@@ -1787,6 +1849,11 @@ void AFootballGameDirector::OpenPause()
 			};
 			E.Add(T);
 		}
+		if (Stage == EStage::PreSnap && ReplayFrames.Num() > 30)
+			E.Add({NSLOCTEXT("FootballGame", "Replay", "Instant replay"), [this, Self]() {
+					   Self->DeactivateWidget();
+					   StartReplay(true);
+				   }});
 		FFootballMenuEntry Watch;
 		Watch.Label = NSLOCTEXT("FootballGame", "Watch", "Watch the AI");
 		Watch.OnStep = [this](int32) { bWatchAI = !bWatchAI; };
@@ -2161,4 +2228,87 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
 	A->SetCrowd(FMath::Max(Level, CrowdSwell));
 	A->Tick(DeltaSeconds);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 6: presentation - the uniforms, the instant replay.
+
+void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const
+{
+	V->SetTeam(Side == 0);
+	// The jersey as the field and score bug show it; the trim the team's second colour, or its first on road whites.
+	const FFootballTeamInfo& T = TeamInfo[Side];
+	const bool bWhites = !TeamColour[Side].Equals(T.Primary, 0.01f);
+	V->SetUniform(TeamColour[Side], bWhites ? T.Primary : T.Secondary, Number);
+}
+
+bool AFootballGameDirector::BigPlay() const
+{
+	static const bool bNoReplay = FParse::Param(FCommandLine::Get(), TEXT("FootballNoReplay"));
+	if (!SnapReport || bNoReplay) return false;
+	const fsim::PassReport& R = *SnapReport;
+	const bool bTurnover = (R.fumbled && R.defense_recovered) || R.outcome == fsim::PassOutcome::Interception;
+	const bool bCarried = R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run;
+	return R.touchdown || bTurnover || (bCarried && R.yards >= fsim::Scalar(20));
+}
+
+// The last live play again, slower, from the broadcast angle: after a big play (from the result) or from the pause
+// menu before the next snap (the field put back where that play was, then back to this snap).
+void AFootballGameDirector::StartReplay(bool bFromPause)
+{
+	if (ReplayFrames.Num() < 2)
+	{
+		if (!bFromPause) NextSnap();
+		return;
+	}
+	bReplayShown = true;
+	bReplayFromPause = bFromPause;
+	if (bFromPause)
+	{
+		SavedFrames = {Prev, Curr};
+		SavedSnapState = SnapState;
+		SnapState = ReplaySnap;
+		BuildField();
+		for (int32 i = 0; i < NumBodies; ++i)
+		{
+			const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
+			Dress(Visuals[i], bOffenseBody == (ReplaySnap.offense == 0) ? 0 : 1, JerseyNumber(i, false));
+		}
+	}
+	ReplayT = 0.f;
+	ReplayAlpha = 0.f;
+	Prev = ReplayFrames[0];
+	Curr = ReplayFrames[1];
+	Stage = EStage::Replay;
+	StageTime = 0.f;
+	UE_LOG(LogTemp, Log, TEXT("Replay: %d frames (%.1f s of play)%s"), ReplayFrames.Num(), ReplayFrames.Num() * float(fsim::kTickDt),
+		   bFromPause ? TEXT(", from the pause menu") : TEXT(""));
+}
+
+void AFootballGameDirector::TickReplay(float DeltaSeconds, APlayerController* PC)
+{
+	static constexpr float Rate = 0.7f; // a little slower than the play
+	ReplayT += DeltaSeconds * Rate;
+	const float F = ReplayT / float(fsim::kTickDt);
+	const int32 K = FMath::FloorToInt(F);
+	const bool bSkip = StageTime > 0.25f && Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar);
+	if (bSkip || K + 1 >= ReplayFrames.Num())
+	{
+		Prev = Curr = ReplayFrames.Last();
+		if (bReplayFromPause)
+		{
+			SnapState = SavedSnapState;
+			BuildField();
+			ShowPlay(); // (this snap's sides and numbers again)
+			Prev = SavedFrames[0];
+			Curr = SavedFrames[1];
+			Stage = EStage::PreSnap;
+			StageTime = 0.f;
+		}
+		else NextSnap();
+		return;
+	}
+	Prev = ReplayFrames[K];
+	Curr = ReplayFrames[K + 1];
+	ReplayAlpha = F - float(K);
 }
