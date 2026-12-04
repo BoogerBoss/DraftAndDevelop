@@ -103,7 +103,8 @@ formation, personnel, drop, read time, the play's one-line read).
   dim"):** dark muted turf (#26302a) with faint 5-yard mowing stripes, darker out of bounds, the sidelines, 5-yard
   lines, hash and sideline ticks every yard, numbers every 10 yards facing their sideline with the arrows toward the
   nearer goal, all in white at about 13–20 % so the routes stand out. The card is placed on the field (the sample's
-  ball is on the own 35). Sample: `field-dim.png`. Hash width is a placeholder until FLA's field is set.
+  ball is on the own 35). Sample: `field-dim.png`. **Hash width matches the pro field (Rob 2026-12-04):** hashes
+  18 ft 6 in apart (±3.08 yd from the middle), 70 ft 9 in from each sideline, so the sample's marks are already right.
   **Locked by Rob 2026-12-04.** Smash and Smash Sit redrawn on it (`smash.png`, `smash-sit.png`).
 - **Motion, on a real play (Rob 2026-12-04):** **Jet Flood**, a new sample (no play in the library has motion yet):
   Z in jet motion in front of the QB, snapped as he passes, to the flat; H's out at 12 under X's go; Y's deep dig at
@@ -140,7 +141,7 @@ any play art in the management screens.
   (high-low, in-out) at least about 4 yards apart.
 - **Timing:** the drop matches the routes (quick: breaks at 5–6 yards; rhythm: 10–12; deep: 15+), and every read
   step's earliest throw falls after the QB is set.
-- **Landmarks:** routes aim at the numbers, hash or sideline, not only yards from the spot.
+- ~~**Landmarks:**~~ **Dropped (Rob 2026-12-04, Q4):** routes stay in yards from the spot. Boundary awareness is #170.
 - **Protection:** blockers counted against likely rushers; a hot or sight route whenever six or more can come.
 - **Room:** routes stay 3 m inside the sideline (rulebook 13) and settle short of the end line.
 - **Completeness:** every player has a job, the read names every eligible once, and the play mirrors cleanly.
@@ -148,7 +149,9 @@ any play art in the management screens.
 
 ## Order
 1. Settle the drawing standard on Smash (this sheet), first on paper, then its in-game look (part B) on the same play.
-2. Draw the other 12 pass concepts and the 11 runs; fix what's wrong; turn each finding into a rule.
+2. Draw the other 12 pass concepts and the 11 runs; fix what's wrong; turn each finding into a rule. **Concepts
+   split by option (Rob 2026-12-04):** where a concept has a drawn option, it becomes two plays, the base and one
+   named for the option (Smash and Smash Sit), each its own card.
 3. One sheet for each new tag type as its milestone fills it: motion, the play-action looks, option routes, a
    protection call, a two-play call, a screen and an RPO.
 4. The same for one defensive call (#139: front, coverage, pressure).
@@ -183,15 +186,18 @@ any play art in the management screens.
   two-high flatten)? _Recommend yes._
 - **Q4.** Routes aimed at landmarks (numbers, hash, sideline) instead of only yards from the spot? This changes the
   route shapes in the sim (the 3d session's work). _Recommend yes, as a design rule for new plays first._
+  **Answered (Rob 2026-12-04): no landmarks;** routes stay in yards from the spot (paired hash seams, as in Hoss Y
+  Juke, would sit too close on the pro field's narrow hashes). Staying in bounds and short of the end line goes to
+  **#170 boundary awareness**.
 - **Q5.** One read definition per play (the steps), with the classic order derived from it? _Recommend yes; the 3d
-  session's change._
-- **Q6.** The order above: the existing 24 first, then one sheet per new tag, then defence? _Recommend yes._
+  session's change._ **Answered (Rob 2026-12-04): one read per play; no card shows progression numbers.**
+- **Q6.** The order above: the existing 24 first, then one sheet per new tag, then defence? _Recommend yes._ **Approved 2026-12-04,** with concepts split by option (base and option plays).
 - **Q7.** Who keeps the drawing script: it lives with these docs as a design aid now; the 3d session folds it into
-  the debug view or `tune` later? _Recommend yes._
+  the debug view or `tune` later? _Recommend yes._ **Approved 2026-12-04.**
 - **Q8.** The in-game look (part B): colours by meaning, with every meaning also told apart by line style or shape
   (colour-blind safe), and the same look on every screen? _Recommend yes._
 - **Q9.** Team colours: keep play art neutral (meaning colours only), with the team's colour only on the title or
-  frame? _Recommend yes._
+  frame? _Recommend yes._ **Approved 2026-12-04.**
 - **Q10.** Smash's corner per the research: a corner to the front pylon caught about 14–20 yards (solid), with one
   drawn option branch, sit down against a deep corner (Cover 3, a high quarters corner) (dashed); against man the
   angle by the defender's leverage; the coded flatten and push removed from every other corner (#129's rule; the
@@ -199,6 +205,41 @@ any play art in the management screens.
 - **Q11.** Depth-chart slot names to match the cards: SLOT → SLOT1, TE → TE1, and a 10-personnel package adding
   SLOT2? _Recommend yes; the management session's change on Rob's word there._ **Approved 2026-12-04** (Rob: labels
   by depth-chart rank, "my top slot").
+- **Q12.** What the small in-game card shows: the field at the real spot, the line of scrimmage and line to gain,
+  players with depth-chart labels, routes, options, blocks, motion, the QB's drop, and the play's name, formation
+  and personnel. Everything else (the read in words, throw times, the read key, what it beats) goes to #169's full
+  view. _Recommend yes._ **Approved 2026-12-04; the read key goes on the full view only (#169),** and it needs a
+  clearer form there: a bare red X marked "key" says too little (samples A–C in `turf/key-options.png`).
+- **Q13.** The card follows the real ball: drawn at the actual yard line and hash, so near the goal line the end
+  zone and end line show (ties to #170)? _Recommend yes._ **Approved 2026-12-04.**
+- **Q14.** Long routes past the card's edge (Dagger's go, any deep ball): cropped at the edge with a small arrow
+  mark, not shrunk to fit, so every card keeps one scale? _Recommend yes._ **Approved 2026-12-04.**
+- **Q15.** Flipped calls: a play called to the other side is drawn flipped, labels moving with the players?
+  _Recommend yes._ **Approved 2026-12-04.**
+- **Q16.** Runs: draw a run sample next (Inside Zone and Power: the orange path, pulls curved along their path,
+  each lineman's block) to lock the run look before the other plays? _Recommend yes._ **Approved 2026-12-04.**
+  **Drawn 2026-12-04** (`draw_run.py`; `inside-zone` and `power` .svg and .png, comparison `turf/runs.png`): Inside Zone and
+  Power left, spread, 10 personnel (the sim's runs are built for one back and no tight end), each block as the sim
+  runs it (rulebook 16: zone doubles and the climb, cutoff; power's base, down, back block, hinge and the guard's
+  pull and wrap). **The run look (Rob 2026-12-04):** the back's path orange, a touch thinner than a route (3.8 px),
+  drawn over the blocks and **stopping short of the line, its arrow pointing at the gap he takes**; blocks white
+  with a T end; the pull a curved white line behind the line; receivers' stalk blocks short T lines downfield.
+  **No zoom:** run cards keep the pass cards' scale (a zoomed version was tried and turned down).
+  **Line splits checked (published coaching sources, 2026-12-04):** base splits about 2 ft centre to guard and 3 ft
+  guard to tackle (zone teams tighter, to about 1 ft; option, man and Air Raid teams 3-6 ft); with a lineman about
+  2-2.5 ft wide (estimate) that is about 1.3-1.7 yd centre to centre, the tackle about 3 yd out. The sim's 1.53 yd
+  (tackle 3.06) sits mid-range: no change. `draw_card.py`'s 1.2 yd moves to 1.53 when Smash is next redrawn.
+  **Found:** inside zone's aiming point (1.5 yd) sits on the play-side guard (1.53 yd), not in a gap; the card points
+  at the guard's outside hip (about 1.95 yd), the usual coaching aim. Moving the sim's number is the 3d session's
+  change, on Rob's word there.
+  **Trap drawn (2026-12-04,** `trap` .svg and .png): the backside guard's pull stops short of the play-side guard,
+  its T aimed at the trapped tackle; the back's arrow stops just short of the puller's line. **No overlap (Rob
+  2026-12-04):** where two lines would cross, the later one stops short. **Labels stay below every player (Rob
+  2026-12-04):** the QB's too, nudged left of his drop (it was to his left); labels inside discs were tried
+  (`turf/discs.png`) and turned down: the line's discs touch, cover the blocks' first steps, and long labels are
+  unreadable at card size. All cards redrawn with this, the sim's 1.53 yd line spacing, and SLOT1 in capitals.
+- **Q17.** The design rules above (spacing, timing, protection, room, completeness): adopt them as the checker's
+  rules now, with the numbers tuned as the 24 plays are drawn? _Recommend yes._ **Approved 2026-12-04.**
 
 ## Interactions
 #138 play library and checker · #139 defensive calls · #142 play creator · #148 play-selection screen · #149

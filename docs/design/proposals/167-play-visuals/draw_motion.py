@@ -95,20 +95,20 @@ _,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" strok
 _,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>')
 
 import math
-OLY=[2.4,1.2,0,-1.2,-2.4]
+OLY=[3.06,1.53,0,-1.53,-3.06]   # the sim's line spacing (1.4 m; splits checked 2026-12-04)
 for i,yy in enumerate(OLY):
-    x,y=P(-0.4,yy); ring(x,y,OFF,sq=(i==2))
-    line([P(-0.4,yy),P(-1.6,yy)],BLOCK,1.5,arr=False,tee=True)
-qx,qy=P(-5,0); ring(qx,qy,OFF); LABELS.append(f'<text x="{qx-28}" y="{qy+4}" fill="{OFF}" font-size="10" font-weight="700" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">QB</text>')
+    x,y=P(-0.66,yy); ring(x,y,OFF,sq=(i==2))
+    line([P(-0.66,yy),P(-1.86,yy)],BLOCK,1.5,arr=False,tee=True)
+qx,qy=P(-5,0); ring(qx,qy,OFF); LABELS.append(f'<text x="{qx-15}" y="{qy+19}" fill="{OFF}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">QB</text>')
 line([P(-5,0),P(-6.6,0)],OFF,1.5,dash='1 4')
 def route(start, pts, lab, side):
     p=[P(*start)]+[P(start[0]+dx, start[1]+side*ay) for dx,ay in pts]
     line(p,GOLD,RW); x,y=p[0]; ring(x,y,OFF,lab,shape='diamond' if lab.startswith('TE') else None)
 route((-0.5,19), [(40,0)], 'WR1', 1)                    # go: clears the corner
-route((-1,9), [(12,0),(12,9)], 'Slot1', 1)                # out at 12 (the flood's middle level)
+route((-1,9), [(12,0),(12,9)], 'SLOT1', 1)                # out at 12 (the flood's middle level)
 route((-1,-9), [(15,0),(15,-11)], 'TE1', -1)            # deep dig behind at 15 (inside is toward +y for the right side)
 # the back stays in: a pass set to the right
-rx,ry=P(-5,-1.5); ring(rx,ry,OFF); LABELS.append(f'<text x="{rx}" y="{ry+19}" fill="{OFF}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">RB</text>')
+rx,ry=P(-5,-1.5); ring(rx,ry,OFF); LABELS.append(f'<text x="{rx+3}" y="{ry+19}" fill="{OFF}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">RB</text>')
 line([P(-5,-1.5),P(-3.6,-3.2)],BLOCK,1.5,arr=False,tee=True)
 # Z: jet motion (before the snap), then the flat (after it)
 mpath=[P(-0.5,-19),P(-2.8,-14),P(-2.8,-1.0)]
