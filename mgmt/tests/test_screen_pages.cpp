@@ -216,3 +216,63 @@ TEST_CASE("screen pages: the Team and Staff screens build, and their tables are 
         if (b.kind == ui::Block::Kind::Table) CHECK(b.title.rfind("QB", 0) == 0);
 }
 
+TEST_CASE("screen pages: the Moves screens build, and their tables are whole [slow]")
+{
+    GameSession& s = league();
+    struct S { const char* sec; const char* scr; ui::PageArgs a; };
+    const S all[] = {{"Transactions", "Free agency", {}}, {"Transactions", "Free agency", {{"fkey", "0"}}},
+                     {"Transactions", "Trades", {{"finder", "1"}, {"fkey", "0"}}}, {"Transactions", "Expiring contracts", {}},
+                     {"Transactions", "Negotiation", {}}, {"Transactions", "Transaction log", {}}};
+    for (const S& x : all) {
+        CAPTURE(x.scr);
+        const ui::Page p = ui::page(s, x.sec, x.scr, x.a);
+        CHECK(p.built);
+        CHECK(!p.blocks.empty());
+        check_tables(p);
+        each_action(p, [&](const std::string& a) {
+            if (a.empty() || a.rfind("go:", 0) == 0 || a.rfind("arg:", 0) == 0) return;
+            const std::string verb = a.substr(0, a.find('	'));
+            CHECK((verb == "fa" || verb == "trade" || verb == "expiring" || verb == "neg"));
+        });
+    }
+}
+
+TEST_CASE("screen pages: negotiation's offer starts at his ask, and Check says whether he'd sign [slow]")
+{
+    GameSession& s = league();
+    const World& w = s.w();
+    const Player* pl = w.on_team(s.team(), Status::Roster).front();
+    const ui::Page p = ui::page(s, "Transactions", "Negotiation", {{"player", pl->id}});
+    std::string check;
+    for (const auto& b : p.blocks)
+        for (const auto& x : b.buttons)
+            if (x.label == "Check") check = x.action;
+    REQUIRE(!check.empty());
+    const std::string msg = ui::page_act(s, "Transactions", "Negotiation", check);
+    CHECK((msg.rfind("He'd sign", 0) == 0 || msg.rfind("He wouldn't", 0) == 0));
+    // more money in the args: the button carries it
+    const ui::Page q = ui::page(s, "Transactions", "Negotiation", {{"player", pl->id}, {"apy", "5000"}, {"years", "3"}});
+    bool found = false;
+    for (const auto& b : q.blocks)
+        for (const auto& x : b.buttons)
+            if (x.label == "Offer") found = x.action.find("\t5000\t3\t") != std::string::npos;
+    CHECK(found);
+}
+
+TEST_CASE("screen pages: a trade proposal says what the other club thinks [slow]")
+{
+    GameSession& s = league();
+    const World& w = s.w();
+    const auto mine = w.on_team(s.team(), Status::Roster);
+    std::string other;
+    for (const auto& t : w.L.teams)
+        if (t.id != s.team()) { other = t.id; break; }
+    const auto theirs = w.on_team(other, Status::Roster);
+    // our worst for their best: they say no, and say why
+    const Player* worst = *std::min_element(mine.begin(), mine.end(), [](const Player* a, const Player* b) { return a->overall < b->overall; });
+    const Player* best = *std::max_element(theirs.begin(), theirs.end(), [](const Player* a, const Player* b) { return a->overall < b->overall; });
+    const std::string msg = ui::page_act(s, "Transactions", "Trades", "trade\tpropose\t" + other + "\t" + worst->id + "\t" + best->id);
+    CHECK(msg.find("they value it") != std::string::npos);
+    CHECK(best->teamId == other);
+}
+

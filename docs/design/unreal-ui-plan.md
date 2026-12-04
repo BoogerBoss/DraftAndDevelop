@@ -52,6 +52,10 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      Reports (opponent, practice), Depth chart (packages with < >; a backup button starts him; Staff pick hands it back).
    - *Batch 2, Team:* Roster (group pills, numbers strip, a panel per group: overall, potential, health, morale, contract,
      WAR percentile; Release... asks once), Injuries (reserve lists on request), Staff chart, Staff log (Show more).
+   - *Batch 3, Moves:* Free agency (position pills, a stat filter stepped with < >, Sign / Offer / Visit, the offer panel
+     with steppers for money, years, shape, void years, promises), Trades (offers, the finder, propose: < club >, + on each
+     side, Propose says what they think), Expiring contracts (re-sign / tag / tender / walk, talk opens Negotiation on
+     him), Negotiation (his ask, Check, Offer), Transaction log.
 
 Every step: Unreal screenshots (`-FootballMode=front -FootballFrontAuto=N` + a shot) beside the prototype's on the
 same league; Rob plays it. The sim doesn't change; management changes are new files plus the front's header.
