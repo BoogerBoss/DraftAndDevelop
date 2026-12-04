@@ -7,7 +7,7 @@
 // view, Home's week and the section overviews.
 // Continue walks a day at a time (Front::step_day) with Home on screen, then opens the stop's screen.
 // Screens are named as the prototype names them ("Team", "Depth chart"; "Hub" = the section's overview); the screens
-// themselves come in steps 5 and 6 of docs/design/unreal-ui-plan.md (until then the body says what goes there).
+// overviews are FootballHubs (plan step 5); the other screens come in step 6 (until then the body says so).
 
 #include <functional>
 #include <string>

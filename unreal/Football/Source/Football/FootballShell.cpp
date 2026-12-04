@@ -11,6 +11,7 @@
 #include "Widgets/Text/STextBlock.h"
 
 #include "FootballFrontWidget.h"
+#include "FootballHubs.h"
 #include "FootballUIStyle.h"
 
 using namespace FootballUI;
@@ -406,51 +407,11 @@ TSharedRef<SWidget> SFootballShell::BuildBody()
 			Built ? "Built in the prototype; it comes to Unreal one screen at a time (plan step 6)."
 				  : "Not built yet: the prototype doesn't have this screen either.");
 	}
-	// the overviews: what the front sends for them, until step 5 draws them as the prototype does
-	auto TopLine = [](const fmgmt::ui::SectionTop& T) {
-		TSharedRef<SVerticalBox> B = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[Label(T.blurb, 15, EWeight::Regular, Muted, true)];
-		TSharedRef<SHorizontalBox> K = SNew(SHorizontalBox);
-		for (const auto& Kpi : T.kpis)
-			K->AddSlot().FillWidth(1.f)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Caps(Kpi.label, Muted, 11)]
-				+ SVerticalBox::Slot().AutoHeight()[Label(Kpi.value, 26, EWeight::Bold, ToneColour(Kpi.tone))]
-				+ SVerticalBox::Slot().AutoHeight()[Label(Kpi.note, 13, EWeight::Regular, Muted)]
-			];
-		B->AddSlot().AutoHeight()[K];
-		B->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[Label("The panels come in plan step 5.", 13, EWeight::Regular, Muted)];
-		return B;
-	};
-	const std::string& Sec = Here.Section;
-	if (Sec == "Home")
-	{
-		const auto& G = V.home.game;
-		TSharedRef<SVerticalBox> B = SNew(SVerticalBox);
-		B->AddSlot().AutoHeight()[Label(G.hasGame ? G.heading : "No game on the schedule.", 15, EWeight::Semi, Muted)];
-		if (G.hasGame)
-		{
-			B->AddSlot().AutoHeight().Padding(0, 8, 0, 0)[Label(G.us.id + "  vs  " + G.them.id + "   ·   " + (G.daysToGo <= 0 ? std::string("GAME DAY") : std::to_string(G.daysToGo) + (G.daysToGo == 1 ? " day to kickoff" : " days to kickoff")), 28, EWeight::Bold)];
-			if (!G.lastWeek.empty()) B->AddSlot().AutoHeight().Padding(0, 4, 0, 0)[Label(G.lastWeek, 13, EWeight::Regular, Muted)];
-		}
-		TSharedRef<SHorizontalBox> Days = SNew(SHorizontalBox);
-		for (const auto& D : V.home.practice)
-			Days->AddSlot().FillWidth(1.f).Padding(0, 0, 8, 0)
-			[
-				SNew(SBorder).BorderImage(D.today ? Rounded(Alpha(AccentDeep, 0.6f), 6) : Rounded(FLinearColor::Transparent, 6, Edge, 1)).Padding(10)
-				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(std::to_string(D.dayOfMonth) + "  " + D.weekday, 17, EWeight::Bold, D.today ? AccentSoft : Text)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Label(D.kind, 13, EWeight::Semi, D.game ? Accent : Muted)]
-				]
-			];
-		B->AddSlot().AutoHeight().Padding(0, 18, 0, 0)[Days];
-		B->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[Label("Home's panels come in plan step 5.", 13, EWeight::Regular, Muted)];
-		return SNew(SFootballTile).Title("This week")[B];
-	}
-	const fmgmt::ui::SectionTop* T = Sec == "Team" ? &V.team.top : Sec == "Staff" ? &V.staff.top : Sec == "Scouting" ? &V.scouting.top
-		: Sec == "Transactions" ? &V.transactions.top : Sec == "League" ? &V.league.top : &V.business.top;
-	return SNew(SFootballTile).Title(Sec + " overview")[TopLine(*T)];
+	// the overviews (Home: This week), drawn as the prototype draws them
+	FootballHubs::Nav N;
+	N.Go = [this](const std::string& Sec, const std::string& Scr) { Go(Sec, Scr); };
+	N.Front = Front;
+	return FootballHubs::Build(Here.Section, V, N);
 }
 
 // ---------------------------------------------------------------- the action bar: the prompts for the device in use

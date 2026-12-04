@@ -250,7 +250,11 @@ int32 SFootballTile::OnPaint(const FPaintArgs& Args, const FGeometry& G, const F
 	FSlateDrawElement::MakeLines(Out, L + 1, G.ToPaintGeometry(), Top, ESlateDrawEffect::None, FLinearColor(1, 1, 1, 0.10f), true, 1.f);
 	FSlateDrawElement::MakeLines(Out, L + 1, G.ToPaintGeometry(), Bottom, ESlateDrawEffect::None, FLinearColor(0, 0, 0, 0.60f), true, 1.f);
 	if (OnOpen && IsHovered())
-		FSlateDrawElement::MakeBox(Out, L + 2, G.ToPaintGeometry(), Rounded(FLinearColor::Transparent, 6, Alpha(Accent, 0.7f), 1.5f));
+	{
+		// the fill is the tint it's drawn with (MakeBox's default: white): transparent, only the edge shows
+		const FSlateBrush* Edge_ = Rounded(FLinearColor::Transparent, 6, Alpha(Accent, 0.7f), 1.5f);
+		FSlateDrawElement::MakeBox(Out, L + 2, G.ToPaintGeometry(), Edge_, ESlateDrawEffect::None, Edge_->TintColor.GetSpecifiedColor());
+	}
 	return L + 2;
 }
 
@@ -293,7 +297,10 @@ int32 SFootballTicker::OnPaint(const FPaintArgs&, const FGeometry& G, const FSla
 	const FString TagText = TEXT("STAFF");
 	const FVector2f TagSz = FVector2f(M->Measure(TagText, Small));
 	const float ChipW = TagSz.X + 16, ChipX = 12, ChipY = (Sz.Y - 20) * 0.5f;
-	FSlateDrawElement::MakeBox(Out, LayerId + 2, G.ToPaintGeometry(FVector2f(ChipW, 20), FSlateLayoutTransform(FVector2f(ChipX, ChipY))), Rounded(AccentDeep, 4));
+	// a rounded brush fills with the tint it's drawn with (MakeBox's default is white): pass the brush's own
+	const FSlateBrush* ChipBrush = Rounded(AccentDeep, 4);
+	FSlateDrawElement::MakeBox(Out, LayerId + 2, G.ToPaintGeometry(FVector2f(ChipW, 20), FSlateLayoutTransform(FVector2f(ChipX, ChipY))), ChipBrush,
+		ESlateDrawEffect::None, ChipBrush->TintColor.GetSpecifiedColor());
 	FSlateDrawElement::MakeText(Out, LayerId + 3, G.ToPaintGeometry(TagSz, FSlateLayoutTransform(FVector2f(ChipX + 8, (Sz.Y - TagSz.Y) * 0.5f))), TagText, Small,
 		ESlateDrawEffect::None, AccentSoft);
 	if (Line.IsEmpty()) return LayerId + 3;

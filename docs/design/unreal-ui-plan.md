@@ -33,6 +33,11 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
    bell's to-do list and save / load (they open screens of step 6). Checks: `-FootballFrontGo=<Section>/<Screen>`
    and `-FootballFrontContinue` (the shell's own Continue) with `-FootballFrontAuto` and a shot.
 5. **Home's This week and the six section overviews.**
+   *Done 2026-12-03:* `FootballHubs` draws them as the prototype does (home_week, hub_team ... hub_business) from the
+   front's views: each section's numbers and to-do panel on top, then its panels; a panel's rows stop where it ends.
+   A click on a panel opens its screen (step 6 screens show their placeholder until built). Home's buttons call the
+   front: Go to game day, Sim the game, and on game day Play the game (the 3D match). Shots match the prototype's
+   pages; panel icons wait for the icon download.
 6. **The built screens, one at a time** (Roster, Depth chart, Game plan, Trades, Free agency, ...), each with its
    controller pass (focus order, face-button actions).
 
