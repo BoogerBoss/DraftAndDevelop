@@ -342,6 +342,7 @@ TEST_CASE("#89 C: recovery: energy comes back faster between plays")
             GameSetup gs;
             gs.seed = 99100 + std::uint64_t(g);
             for (LinemanRatings& k : gs.teams[0].line) k.recovery = rec;
+            gs.fill_unsent = false; // (the old default teams: with every rating filled the line rests more - shorter drives - and the gap is 2.0, not 3.4)
             Game game(gs);
             game.play_all();
             for (int i = 0; i < 5; ++i) {
@@ -1605,4 +1606,67 @@ TEST_CASE("#92 the full card (Rob 2026-12-02): a man doing another position's jo
     CHECK(bl_hi.pressure > bl_lo.pressure + 0.01);
     CHECK(ca_hi.scr_yards / std::max(1.0, ca_hi.scrambles) > ca_lo.scr_yards / std::max(1.0, ca_lo.scrambles));
     CHECK(to_lo > to_hi);
+}
+
+TEST_CASE("Default teams carry every rating (rulebook 33): fill_unsent fills each blank with what it plays as, the switched-off ones at 75")
+{
+    Team t;
+    t.receivers[0].route_running = 82;
+    t.receivers[0].elusiveness = 64;
+    t.receivers[0].deep_routes = 90; // sent: left alone
+    t.qb.decisions = 71;
+    t.qb.accuracy = 77;
+    t.line[1].footwork = 68;
+    fill_unsent(t);
+    // Fallbacks keep their value.
+    CHECK(t.receivers[0].short_routes == 82);
+    CHECK(t.receivers[0].medium_routes == 82);
+    CHECK(t.receivers[0].deep_routes == 90);
+    CHECK(t.receivers[0].spin == 64);
+    CHECK(t.receivers[0].jump_cut == 64);
+    CHECK(t.qb.progressions == 71);
+    CHECK(t.qb.recognition == 71);
+    CHECK(t.qb.acc_deep == 77);
+    CHECK(t.qb.on_run == 77);
+    CHECK(t.line[1].run_footwork == 68);
+    // A blank that switched a feature off is the position's average.
+    for (const SkillRatings& d : t.defenders) CHECK(d.route_squeeze == 75);
+    CHECK(t.receivers[0].hand_fighting == 75);
+    CHECK(t.receivers[0].stiff_arm == 75);
+    CHECK(t.returner.returns == t.returner.hands);
+    CHECK(t.rush[0].double_teams == 75);
+    CHECK(t.long_snap == 75);
+    // Nothing left blank anywhere on the team.
+    auto none_blank = [](const SkillRatings& r) {
+        for (int v : {r.zone_coverage, r.coverage_footwork, r.flip_hips, r.coverage_recognition, r.scheme, r.presnap, r.short_routes, r.medium_routes,
+                      r.deep_routes, r.pass_breakups, r.interceptions, r.recovery, r.catch_traffic, r.stiff_arm, r.leg_drive, r.jumping_reach, r.returns,
+                      r.route_squeeze, r.hand_fighting, r.spin, r.dead_leg, r.jump_cut, r.hurdle, r.stop_go, r.acceleration, r.agility,
+                      r.change_of_direction})
+            if (v < 0) return false;
+        return true;
+    };
+    for (const SkillRatings* r : {&t.receivers[2], &t.tight_end, &t.backers[1], &t.defenders[6], &t.returner, &t.st_core[7], &t.bench.db})
+        CHECK(none_blank(*r));
+    for (const LinemanRatings* r : {&t.line[0], &t.rush[3], &t.te_block, &t.fb_block, &t.bench.edge})
+        for (int v : {r->presnap, r->recovery, r->run_footwork, r->run_technique, r->run_power, r->scheme, r->speed_rush, r->double_teams, r->lead_block,
+                      r->jumping_reach, r->tackling, r->block_shedding, r->recognition, r->acceleration, r->agility, r->change_of_direction})
+            CHECK(v >= 0);
+    for (int v : {t.backup_qb.presnap, t.backup_qb.release_speed, t.backup_qb.play_fake, t.backup_qb.break_sack, t.backup_qb.agility}) CHECK(v >= 0);
+}
+
+TEST_CASE("Default teams carry every rating: a default game's snaps have them; a game that turns it off (management) keeps its blanks")
+{
+    GameSetup gs;
+    gs.seed = 4411;
+    Game g(gs);
+    const PassSetup s = g.setup_for_next();
+    for (const SkillRatings& d : s.defenders) CHECK(d.route_squeeze >= 0);
+    CHECK(s.qb.progressions >= 0);
+
+    GameSetup off;
+    off.seed = 4411;
+    off.fill_unsent = false;
+    Game h(off);
+    const PassSetup u = h.setup_for_next();
+    for (const SkillRatings& d : u.defenders) CHECK(d.route_squeeze < 0);
 }

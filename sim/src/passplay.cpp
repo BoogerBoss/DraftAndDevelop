@@ -69,6 +69,7 @@ Vec2 steer_arrive(const Body& b, Vec2 to, bool sprint)
 }
 
 constexpr Scalar kSideline = Scalar(24.38); // half of 53 1/3 yards
+constexpr Scalar kToeTap = Scalar(0.5);     // how far past the sideline a receiver can reach a ball and still get his feet down (m, about 1/2 yd)
 constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a lean, a dive
 // The catch roll's base (+ 0.05 x hands, less the costs). (Kept at 0.94 with the blocker rule, Rob 2026-11-29: 300 games
 // 66.1% complete, 7.19 yards an attempt.)
@@ -2362,7 +2363,10 @@ if (roll < p_int * over + p_pbu * over_pbu) {
 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
 - acro * track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
-            if (rng01() < p) {
+            // Out of bounds (rulebook 15): he's past the sideline, or the ball comes down more than kToeTap past it - he
+            // can't catch it with his feet in: incomplete (the roll still drawn, so the play's other numbers don't move).
+            const bool out_of_bounds = abs(b.pos.y) > kSideline || abs(ball_target_.y) > kSideline + kToeTap;
+            if (rng01() < p && !out_of_bounds) {
 report_.air_yards = b.pos.x / kMetresPerYard;
 // The catch costs speed by how hard it was (Rob 2026-11-18): an easy ball in stride
 // costs little; reaching for it, adjusting to a ball off target, one thrown behind
@@ -2406,6 +2410,11 @@ return;
             // Uncontested: a drop if it was a catchable ball, otherwise just a difficult catch not
             // made (deep over the shoulder, well off target, at the edge of his reach).
             const Scalar off = length(Vec2{ball_target_.x, ball_target_.y} - intended_);
+            if (out_of_bounds) { // out of bounds: nobody's catch, no drop (the pass interference still stands)
+                if (contested) flag_dpi();
+                end(PassOutcome::Incomplete);
+                return;
+            }
             if (contested) {
 // Off his hands in traffic: the nearest defender may catch the ricochet (Rob
 // 2026-11-18; T): chance kTipInt x (0.5 + ball skills) x how close he is (NFL: about

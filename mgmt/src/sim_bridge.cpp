@@ -168,6 +168,7 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
         m.specialists[side] = {specialist(w, team, "K"), specialist(w, team, "P")};
     }
     m.setup.seed = g.seed;
+    m.setup.fill_unsent = false; // management sends every rating; a franchise game plays exactly what it sent
     m.setup.playoff = g.playoff;
     // #90: home-field advantage is the crowd (the stadium's atmosphere; 75 and up a full house); none at a neutral site.
     m.setup.neutral = g.neutral;
