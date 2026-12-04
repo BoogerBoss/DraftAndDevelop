@@ -2,7 +2,8 @@
 
 _Status: **approved by Rob 2026-11-25** (written 2026-11-18, **refreshed 2026-11-25** with backlog #67, #77 and #96 folded
 in; see Rob's answers). Group 8 of the implementation order. The Refresh section fits it to what's been
-approved since and **overrides the older sections where they differ**. Every number is a placeholder to tune._
+approved since and **overrides the older sections where they differ**. Every number is a placeholder to tune. Body
+updated to the answers 2026-12-03 (proposal review)._
 
 ## Refresh (2026-11-25)
 **Approved since 2026-11-18 that this builds on:**
@@ -11,8 +12,8 @@ approved since and **overrides the older sections where they differ**. Every num
 - #60 dropped tampering, but kept the permission to interview staff;
 - the consistency review.
 
-**Not approved yet:** #15, the owner model (group 9). The owner-side rules here are written to #15's draft and settle
-with it:
+**#15, the owner model (group 9), was approved 2026-11-25.** The owner-side rules here were written to #15's draft and
+now follow its approved text:
 - the warning rule;
 - the review timing;
 - the "Culture" area that interest elsewhere moves.
@@ -249,16 +250,20 @@ policy (2026-11-25), so the line is removed from #13.
 
 ### 1. Your seat, your contract
 - **One seat per club: the head of football.**
-  - On AI teams the AI GM holds it, with his philosophy (03 B9). The philosophy **moves onto the person**, so it
-    travels with him between clubs.
+  - On AI teams the AI GM holds it, with his philosophy (03 B9). The philosophy moves with the GM between clubs
+    (#44, approved; R1).
   - On your team you hold it as **President of Football Operations**, with a GM below you (02 2c).
   - Owner firing (`fire_gm`) always targets the seat holder.
 - **Your contract:**
-  - **years only**, 3–5, set by the offer (§4); **no salary** (you have no money to spend; Q3);
-  - "the owner gives at least 2 full seasons" (`minSeasons` = 2) shows as your **guaranteed tenure**;
+  - **years**, 3–5, set by the offer (§4);
+  - a **salary** (Q3): your asking price comes from your reputation and the market, the same formula as AI GMs' pay; in
+    an offer you may take up to **10 % less** than your price, never more. It is paid from the club's budget, in the
+    front-office line of the staff area (#49 sets the final area), so an expensive you leaves less for staff. Shown on
+    your page, your contract line, the résumé (per job) and as **career earnings**;
+  - **no guaranteed tenure:** you can be fired in any year, always after a warning (#15 Q2, §2);
   - the **grace period** for a new hire belongs to #15 (owner model) and is referenced, not redefined, here.
 - **Extensions:** at the review, an owner whose standing for you is **High or better** offers 2–3 more years when you
-  are in your last 2 years.
+  are in your last 2 years, with a raise (Q3).
 - **Expiry:**
   - at Neutral, he offers 1 year;
   - at Low or worse, he **doesn't renew**. That is a soft firing with no reputation penalty beyond the record.
@@ -276,7 +281,7 @@ policy (2026-11-25), so the line is removed from #13.
   becomes a goal like an O2 condition. _(Consistency review: "plus standing set to the top of Very low" dropped,
   because #15 derives overall standing from its areas.)_
 - **Firing moments** stay as in code: a spell at Very low in season, or the review. **The review moves to the day
-  after your club's last game** (Black Monday if you miss the playoffs; the day after your exit otherwise; Q4). This
+  after your club's last game** (Black Monday if you miss the playoffs; the day after your exit otherwise; Q5). This
   puts firings on the real calendar and in the carousel.
 - **When you're fired:**
   - The firing is logged on your résumé ("Fired, 2031: 21–45 in 4 seasons").
@@ -288,7 +293,9 @@ policy (2026-11-25), so the line is removed from #13.
 - **What you keep:** your résumé, reputation and personal tags, **your notes and shortlists** (notes follow the
   player, 09 6d), delegation presets, settings.
 - **What you lose:** the club's scouting knowledge. Fog is per team (00 §8), so you see **public information only**:
-  - box-score stats, the public consensus board and the public WP and EP tables (#14);
+  - the whole data hub (Stats and Advanced; every stat and metric is exact and public, #14), the public consensus
+    board and the public win probability and EPA (R3);
+  - no analytics tidbits (you have no director, R3);
   - fogged grades and team words at the public level.
 - **Screens:**
   - **Team, Staff, Scouting, Transactions and Business are greyed out.**
@@ -307,7 +314,7 @@ policy (2026-11-25), so the line is removed from #13.
     open after that).
 - **Fired mid-season:** the openings created then are run by an interim (the AGM or director of player personnel)
   **until the club's season ends**. The search opens when the club's season ends; no president is hired mid-season
-  (Q5).
+  (Q6).
 - **Retiring:** a "Retire" action ends your career. The save becomes a read-only league to browse (Commissioner mode
   can take a club, 09 7a). It is shown with a confirm.
 
@@ -341,6 +348,7 @@ public candidate rumours, and your **interest in them** as you see it.
    business operations) checks fit on one or two of your answers. Contradicting your first answers costs fit.
 4. **Offer.**
    - **Contract years:** 3–5, by the owner's patience.
+   - **Salary:** your asking price, by your reputation and the market; you may accept up to 10 % less (§1, Q3).
    - **The first season's goals:** the owner's usual set (06 #2), **and your plan answer becomes the first vision**
      ("Rebuild" gives a 3–4 season rebuild vision, "Win now" a 2-season playoff vision; drawn from `owner.json`
      visions whose `when` fits).
@@ -363,6 +371,8 @@ public candidate rumours, and your **interest in them** as you see it.
 | Meddling | candidates who answered "Your say on big moves" |
 | Spender | candidates who ask for budget (and big names) |
 
+- **The owner's memory (R5):** an owner who fired you, or whom you walked out on, ranks you lower for about 3
+  seasons; one you won a title for ranks you higher.
 - **Market size:** a big market adds weight to reputation (pedigree).
 - **Just fired:** a penalty that fades over one season.
 - **Out of the game:** see §3.
@@ -382,7 +392,9 @@ public candidate rumours, and your **interest in them** as you see it.
 | **Owner** | goals met by tier, visions met, how the job ended (fired / not renewed / resigned / left for another job / retired) |
 | **Development** | own picks who became starters (8+ starts), Pro Bowl and All-Pro players you drafted, **draft hit rate by round vs league average** (from hindsight, 09 5g), young players' growth vs league (a percentile) |
 | **Cap health** | mean dead money (% of cap), cap space and next-year commitments **when you left**, roster age when you left |
-| **Hires** | head coaches hired and their records under you, coordinators who became head coaches elsewhere (your tree), staff-hire picks earned (03 B7) |
+| **Deals** (R6, #72) | your contract and trade grades with hindsight, the best and worst deal, the share graded B or better |
+| **Hires** | head coaches hired, their records under you and their game-day decision review against the model (R6, #14); **your tree**: executives who came up under you and became GMs elsewhere (R8); staff-hire picks earned (03 B7, R10) |
+| **Awards** (R7) | Executive of the Year wins |
 | **Behaviour** | **personal reputation tags** (03 R4 patterns counted for the decisions you made, across clubs) |
 
 - **Reputation** = the league's read of the résumé, **recent seasons weighted most** (half-life about 3 seasons).
@@ -406,7 +418,8 @@ public candidate rumours, and your **interest in them** as you see it.
   - Otherwise by personality: a patient, pride-driven owner refuses more often.
   - If granted, you **Listen** or **Decline**.
 - **Listening** costs standing: **−4** to #15's **Culture** area (placeholder), ×1.5 for a pride owner, ×0.5 when standing is already Low. A
-  leak to the media also costs media approval (chance by the owner's involvement and your PR director, 06 U2).
+  leak (a rumour, #63, by the usual leak odds: the owner's involvement and your PR director, R4) also costs media
+  approval (06 U2).
 - **Declining publicly** ("I'm staying"): +2 in that area and a small media +.
 - **Applying elsewhere** (expressing interest yourself): you must **ask your owner's permission** first. Asking costs
   **−6** in the same area (pride ×1.5). If refused, you stay; the cost stays.
@@ -423,7 +436,7 @@ public candidate rumours, and your **interest in them** as you see it.
 | Owner | Personality fog resets (as code, `seasonsKnown` = 0). **Standing starts at the start value with #15's grace period.** Goals: his usual set plus your interview vision and conditions |
 | Club reputation tags, team identity, history, fans, facilities, budget | The club's: unchanged |
 | **Promises to players** made by the previous regime | **Carry over as the club's.** Breaking one costs **half** the usual credibility in your first season ("the old regime's promise"), full after |
-| **Player tags** (03 R2) | You may **clear any tag in your first 30 days at no credibility cost** (a new regime's clean slate); after that the normal rule applies |
+| **Player tags** (03 R2) | Nothing special. Since #40, trade tags are only messages and cost no credibility, so the 30-day clean slate was dropped (Q7) |
 | Scouting knowledge | The club's (per-team fog). Your old club's knowledge stays there; your notes come with you |
 | Delegation and settings | Yours |
 | Your old club | Its interim runs it; the owner hires an AI GM from the pool in the same carousel. Your open promises there become the AI's to keep |
@@ -435,7 +448,7 @@ would use §4's interview as its intro.
 
 ## What you see
 - **Your page** (opened from your name on Home's owner card; the same shape as a coach page, 09 6b):
-  - **Header:** name, title, club, contract years, reputation word and arrow, personal tags.
+  - **Header:** name, title, club, contract years and salary (Q3), reputation word and arrow, personal tags.
   - **Résumé** tab: the §5 table, every line a link.
   - **Reputation** tab: Why? with + / − lines (recent results +, fired −, out of the game −).
   - **Career timeline** (07 7.10): jobs, titles, firings, notable hires and picks.
@@ -463,13 +476,13 @@ would use §4's interview as its intro.
   - move to bigger seats when owners rank them first (lateral, with permission).
 - **Interim:** an AI GM fired in season is replaced by an interim (AGM or director of player personnel) until the
   club's season ends. The code's instant new hire goes.
-- **Staff-hire picks (03 B7):** paid when an AGM or director of player personnel you developed (#13 §5 definition)
-  becomes a GM elsewhere.
+- **Staff-hire picks (03 B7):** paid when an AGM or director of player personnel who served **3 continuous seasons** on
+  your staff (R10) becomes a GM elsewhere.
 
 ## Interactions
 - **#15 Owner model:** the grace period, standing broken down by area, visible expectation and pushing back on goals
   are #15's. This proposal uses its grace period for a new hire, adds "interest elsewhere" as a standing line, and
-  turns interview answers into goals. **Review timing (Q4) affects #15.**
+  turns interview answers into goals. **Review timing (Q5) affects #15.**
 - **#13 Staff loop:** the same reputation, résumé, contact and permission machinery for executives; GM retirements
   and pool exits; staff-hire picks.
 - **#14 Analytics:** your head coaches' decision grades feed the "Hires" line.
@@ -478,7 +491,7 @@ would use §4's interview as its intro.
 - **03 R4:** personal tags alongside club tags.
 - **07 7.10:** your career timeline.
 - **Difficulty (08 I3):** owner patience (management difficulty) sets firing speed as now. The job market's guarantee
-  and scoring are **the same at every difficulty** (Q7).
+  and scoring are **the same at every difficulty** (Q11).
 
 ## Soak checks
 | Check | Target (placeholder) |
@@ -497,19 +510,22 @@ would use §4's interview as its intro.
 ## Build notes
 - **Owner and firing:**
   - Separate **the seat** from the GM staff role: on your team, `fire_gm` fires you, not your GM.
-  - Move `philosophy` from `TeamFile` onto the person.
+  - The philosophy moves with the GM (#44): check what the code does today and move `philosophy` from `TeamFile` onto
+    the person if it hasn't been (R1).
   - `fire_gm` stops generating a fresh GM: the seat holder joins the pool, an interim takes over, and the search opens
     when the club's season ends.
-  - Add the warning rule (last 12 months) and the final warning.
+  - Add the warning rule (a warning in the current spell at Low or Very low, §2) and the final warning.
+  - No `minSeasons` protection for you: you can be fired in any year, after a warning (#15 Q2).
   - Run the review per team on the day after its last game (`owner_review` runs at `season_end` today).
   - The `startTenure` stagger applies to AI teams only.
-- **People:** résumé records (per person, per job: seasons, results, goals, development, cap, hires, how it ended);
-  reputation score and word; personal tag counters. Generated pasts for league-start GMs.
+- **People:** résumé records (per person, per job: seasons, results, goals, development, cap, deals, hires, awards,
+  how it ended); reputation score and word; personal tag counters; salary and career earnings, paid from the club's
+  budget (Q3). Generated pasts for league-start GMs.
 - **Job market:** openings list; the carousel live event (shared with #13) takes executive searches; interview
   questions as data (`owner/interviews.json`: questions, replies, scale weights); offers and deadlines; the guarantee.
 - **Unemployed mode:** no club; Team / Staff / Scouting / Transactions / Business greyed; public-only fog view;
   Continue stops on job events; Fast-forward to the next cycle; Retire.
-- **Inheritance:** promises at half credibility in the first season; the 30-day tag clean slate; the GM vacancy.
+- **Inheritance:** promises at half credibility in the first season; the GM vacancy.
 - **Saves:** your page and résumé are part of the save, versioned like everything else (09 7c).
 
 ## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)

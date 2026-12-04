@@ -1,6 +1,6 @@
 # #86 Trade history between teams — proposal
 
-_Status: **approved 2026-12-01** (Rob: Transactions tab and filters on the existing log instead of a trades tab; Q2, Q3 yes). Group 13b (from #62). Built on #72's grades and Deals tab and #63's
+_Status: **approved 2026-12-01** (Rob: Transactions tab and filters on the existing log instead of a trades tab; Q2, Q3 yes). Group 13 in the order (from #62). Built on #72's grades and Deals tab and #63's
 ties with other GMs; nothing new is measured. Every number is a placeholder to tune._
 
 ## What exists today

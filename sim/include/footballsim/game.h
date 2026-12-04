@@ -96,6 +96,11 @@ struct MomentumRules {
     Scalar big_hit_jolt = Scalar(6.5); // a tackle that jolts the carrier this hard (m/s) is a big hit
 };
 
+// The 3D game's time between snaps in its 2-minute quarters (rulebook 45; Rob's call held as a morning question, 2026-12-03).
+constexpr Scalar kShortQuarterRunoff = 8;
+// The user's fourth-down call (the 3D game; rulebook 45): Auto leaves it to the head coach's chart.
+enum class FourthCall : std::uint8_t { Auto, Go, Punt, FieldGoal };
+
 struct Rules {
     int quarters = 4;
     Scalar quarter_seconds = 900;
@@ -168,6 +173,23 @@ struct Rules {
     Scalar huddle_runoff = 38;
     Scalar hurry_runoff = 14;
     Scalar milk_runoff = 39;
+    // The game's situational times - the two-minute warning, out of bounds stopping the clock, the late-game hurry,
+    // milking and timeouts, momentum's late and long-drive times - are written for a 15-minute quarter and scale with
+    // the quarter (rulebook 45): a 2-minute quarter's warning comes at 0:16. 1 for a 15-minute quarter.
+    Scalar time_scale() const { return quarter_seconds / 900; }
+    // The 3D game's short quarters (rulebook 45, Rob 2026-12-03): quarters of `seconds`, overtime scaled the same way,
+    // and the time between snaps an accelerated clock's (`runoff` s at a normal pace; hurry-up and milking in the
+    // same proportion as the 15-minute game's).
+    void short_quarters(Scalar seconds, Scalar runoff)
+    {
+        const Scalar s = seconds / quarter_seconds;
+        quarter_seconds = seconds;
+        overtime_seconds *= s;
+        playoff_overtime_seconds *= s;
+        hurry_runoff = runoff * hurry_runoff / huddle_runoff;
+        milk_runoff = runoff * milk_runoff / huddle_runoff;
+        huddle_runoff = runoff;
+    }
     // Penalties (docs/rulebook.md section 21). Yardage by the NFL rulebook; how often by the
     // players' discipline (foul_proneness: 1 at 75). Defaults tuned to NFL 2024 accepted counts.
     bool penalties = true;
@@ -866,9 +888,25 @@ public:
     // QB's eyes in the pending call from setup_for_next() and returns the updated setup. play is
     // an index into playbook() (used when run < 0), run an index into run_book() or -1.
     PassSetup call_offense(int play, int run, EyesStart eyes);
+    // The user's defensive call (the 3D game's call screen; rulebook 45): the coverage, and for Cover 1 the robber blitz,
+    // in place of the AI's for the pending snap (its variants and side stay the AI's). Returns the updated setup.
+    PassSetup call_defense(Coverage coverage, bool blitz);
     // Apply a finished play (from setup_for_next()). Handles fourth downs, kicks, scores, the
     // clock, quarters and the end of the game. setup_for_next() may resolve kicks itself first.
     void apply(const PassReport& report);
+    // A team calls a timeout before the next snap (the 3D game's pause menu; rulebook 45): one of its timeouts goes and
+    // the clock stops - called as the last play ended, so the time run off since then comes back. False (nothing
+    // changes): none left, or the game is over.
+    bool call_timeout(int team);
+    // The user's call on the coming fourth down (the 3D game's call screen; rulebook 45), for the team with the ball
+    // now, used by the next setup_for_next() (and kept through a pre-snap foul that repeats the down): Go plays it, Punt
+    // punts, FieldGoal kicks from wherever the ball is (no fake either way). Auto (the default): the head coach's chart.
+    void set_fourth_call(FourthCall c)
+    {
+        fourth_call_ = c;
+        fourth_call_team_ = state_.offense;
+    }
+    FourthCall fourth_call() const { return fourth_call_; }
     // Play the next snap AI vs AI.
     void play_next();
     // Play to the end.
@@ -878,6 +916,7 @@ public:
 
 private:
     bool fourth_down_kick();        // decided to punt or kick: resolved here
+    bool kick_fourth_down_field_goal(Scalar fg_dist); // the field goal fourth_down_kick chose (or the user called)
     bool presnap_foul();            // a false start or offside before the snap: enforced here
     bool live_foul(const PassReport& rep, Scalar elapsed); // a flag on the play: true if accepted (enforced)
     void enforce_offense(int team, Foul f, int yards);           // yards back from the previous spot, replay the down
@@ -890,6 +929,9 @@ private:
     void turnover(int new_offense, int new_yardline);
     void score_touchdown();
     void end_play(Scalar elapsed, bool stop_clock);
+    FourthCall fourth_call_ = FourthCall::Auto;
+    int fourth_call_team_ = 0;
+    Scalar last_runoff_ = 0; // the time run off between the last play and the next snap (call_timeout gives it back)
     void advance_quarter();
     void note(const std::string& s);
     Scalar u01() { return rng_.next_unit(); }

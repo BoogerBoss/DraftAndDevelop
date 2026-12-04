@@ -1,13 +1,13 @@
 # #82 Injured-list choices (was "injured-list gamesmanship") — proposal
 
-_Status: **approved by Rob 2026-11-22** (all three; widened with the Injuries and medical screen, Part B). Next in group 6b after #81. Not current until approved. Every number
+_Status: **approved by Rob 2026-11-22** (all three; widened with the Injuries and medical screen, Part B). Next in group 6b after #81. Not current until approved. Body updated to the answers 2026-12-03 (proposal review). Every number
 is a placeholder to tune._
 
 ## Where things stand
 - **Built and approved (#12, rules):** IR for at least 4 games; 8 return designations a season (plus cut-down
   designations); PUP and NFI camp lists with their own minimum games; the doctor suggests IR or keeping a player
   active from his expected weeks out.
-- **#53 (backlog):** teams bend the published injury report; what counts as caught.
+- **Injury reports are honest:** #94 (approved 2026-11-24) dropped #53's bending; "there are no injury report lies".
 - **The backlog item's idea:** gamesmanship: timing return designations, and **stashing healthy players on IR** with a
   made-up injury, with the league checking abuse.
 
@@ -49,7 +49,7 @@ Team → Injuries and medical had no design. Four tabs:
 | **Day to day** (default) | hurt players still on the active roster; a **"Include reserve lists" check box** adds IR, PUP, NFI and suspended players so it can be one single injury view | injury and body part, this week's status (questionable, doubtful, out), expected return (fogged range), practice participation, the doctor's suggestion with its buttons (including "consider IR") |
 | **Reserve lists** | only IR, PUP, NFI and suspended players | counters on top (return designations left, players per list); one row per player sorted by **earliest return**: list, since, first eligible week, designation status ("practice window: day 9 of 21"), the doctor's readiness odds, rehab progress and setbacks, who's treating him, the action buttons; **highlighted when available next week** |
 | **At risk** | healthy players | wear, fatigue and proneness flags (#32), the doctor's suggestions (a rest day, a lighter load) |
-| **League** | other teams | their injuries, upcoming opponents first, from the published (sometimes bent) reports |
+| **League** | other teams | their injuries, upcoming opponents first, from the published reports (honest, #94) |
 
 - **One Reserve view, two doors:** the Roster page's Reserve tab (#12) and this Reserve lists tab are the same view.
 - Injury history stays on the player page's Development and health tab; medical staff ratings on the staff pages.

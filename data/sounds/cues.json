@@ -1,0 +1,19 @@
+{
+  "//": "The 3D game's sound table (roadmap step 5). One row a cue: the asset it plays (an Unreal object path - point it at your real sound and the game plays it at once), its volume (0-2), pitch spread (each play picks a pitch in 1 +- spread), how far it carries in yards (0 = not placed in the world: heard the same everywhere), the volume slider it follows (effects, crowd, music, ui) and whether it loops. Placeholders are PH_* (tools/sound/make_placeholders.py). See README.md.",
+  "cues": [
+    { "cue": "Whistle",        "asset": "/Game/Audio/Placeholder/PH_Whistle.PH_Whistle",           "volume": 0.7, "pitch": 0.03, "range": 0,  "bus": "effects", "loop": false, "when": "the play is dead (the whistle)" },
+    { "cue": "WhistleFlag",    "asset": "/Game/Audio/Placeholder/PH_WhistleShort.PH_WhistleShort", "volume": 0.7, "pitch": 0.03, "range": 0,  "bus": "effects", "loop": false, "when": "a flag on the play (a penalty), a timeout" },
+    { "cue": "Cadence",        "asset": "/Game/Audio/Placeholder/PH_Cadence.PH_Cadence",           "volume": 0.9, "pitch": 0.06, "range": 40, "bus": "effects", "loop": false, "when": "the QB's cadence before the snap" },
+    { "cue": "Snap",           "asset": "/Game/Audio/Placeholder/PH_Snap.PH_Snap",                 "volume": 0.6, "pitch": 0.08, "range": 30, "bus": "effects", "loop": false, "when": "the snap" },
+    { "cue": "Pads",           "asset": "/Game/Audio/Placeholder/PH_Pads.PH_Pads",                 "volume": 0.8, "pitch": 0.12, "range": 60, "bus": "effects", "loop": false, "when": "contact: a block, a tackle (louder with the hit)" },
+    { "cue": "PadsBig",        "asset": "/Game/Audio/Placeholder/PH_PadsBig.PH_PadsBig",           "volume": 1.0, "pitch": 0.08, "range": 80, "bus": "effects", "loop": false, "when": "a big hit (the sim's hit strength over its big-hit line)" },
+    { "cue": "Catch",          "asset": "/Game/Audio/Placeholder/PH_Catch.PH_Catch",               "volume": 0.7, "pitch": 0.10, "range": 40, "bus": "effects", "loop": false, "when": "a catch" },
+    { "cue": "Kick",           "asset": "/Game/Audio/Placeholder/PH_Kick.PH_Kick",                 "volume": 0.9, "pitch": 0.06, "range": 80, "bus": "effects", "loop": false, "when": "a punt, kickoff, field goal or extra point off the foot" },
+    { "cue": "Crowd",          "asset": "/Game/Audio/Placeholder/PH_CrowdBed.PH_CrowdBed",         "volume": 0.45, "pitch": 0.0, "range": 0, "bus": "crowd",   "loop": true,  "when": "the crowd bed: swells on big plays; loud on the home defence's third downs, hushed for the home offense's; lifts with home momentum (#90)" },
+    { "cue": "Crowd_Roar",     "asset": "/Game/Audio/Placeholder/PH_CrowdRoar.PH_CrowdRoar",       "volume": 0.9, "pitch": 0.04, "range": 0,  "bus": "crowd",   "loop": false, "when": "a touchdown, a turnover, the final" },
+    { "cue": "UI_Move",        "asset": "/Game/Audio/Placeholder/PH_UIMove.PH_UIMove",             "volume": 0.35, "pitch": 0.0, "range": 0,  "bus": "ui",      "loop": false, "when": "the menu focus moves" },
+    { "cue": "UI_Confirm",     "asset": "/Game/Audio/Placeholder/PH_UIConfirm.PH_UIConfirm",       "volume": 0.5, "pitch": 0.0,  "range": 0,  "bus": "ui",      "loop": false, "when": "A in a menu" },
+    { "cue": "UI_Back",        "asset": "/Game/Audio/Placeholder/PH_UIBack.PH_UIBack",             "volume": 0.5, "pitch": 0.0,  "range": 0,  "bus": "ui",      "loop": false, "when": "B in a menu" },
+    { "cue": "Music_Menu",     "asset": "/Game/Audio/Placeholder/PH_MenuMusic.PH_MenuMusic",       "volume": 0.6, "pitch": 0.0,  "range": 0,  "bus": "music",   "loop": true,  "when": "the main menu" }
+  ]
+}

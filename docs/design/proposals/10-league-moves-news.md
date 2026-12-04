@@ -2,9 +2,9 @@
 
 _Status: **approved by Rob 2026-11-20** with every question yes and these changes: channels compete on value (§1); no
 weekly volume cap (§1); deadline buyers and sellers from #9's season worth; #10 decides whether, when and why, #40 how
-(§1); injury-report bending odds and a relationship cost when caught (§2); rumours from any real activity (§6);
+(§1); ~~injury-report bending odds and a relationship cost when caught (§2)~~ (dropped 2026-11-24, #94); rumours from any real activity (§6);
 power rankings blend results, public roster view, form and expectation (§7); words per #24 (§3, §4, §6). Group 6.
-Folded into 00 §16. Every number is a placeholder to tune._
+Folded into 00 §16. Body updated to the answers 2026-12-03 (proposal review). Every number is a placeholder to tune._
 
 ## What exists today
 
@@ -20,9 +20,9 @@ Folded into 00 §16. Every number is a placeholder to tune._
   (5c) · free agency's **Moves** tab and ticker (5f) · the UDFA signings feed (5d) · Black Monday's firings list (5h) ·
   media draft grades the day after the draft (5e) · juniors returning to school (5g) · a team page's recent moves and
   rumours (6c) · a player's transactions (6a). **Rumours** are separate, fogged, can be stale or planted, and calling the
-  team tests one (5b).
+  team tests one (5b). _Planting and testing since cut by #63 (2026-11-24)._
 - **AI GMs (03 #39):** same rules and tools, **weekly roster audits**, multi-year cap planning. The injury report is
-  published league-wide and AI teams bend theirs (04 P3; 00 §9).
+  published league-wide and AI teams bend theirs (04 P3; 00 §9). _Bending since dropped by #94 (2026-11-24)._
 - **The to-do list doesn't flood** (09 6g): same-kind FYI items roll up. Player alerts (6d) arrive as FYI items.
 - **Nothing says** what makes AI teams trade, sign, cut or claim, on what cadence, or how a move becomes a headline with
   a reason. fm26-systems-review.md #6 and #12, genre-systems-review.md 13.9, 13.10 and 15.3 flag this as a hole.
@@ -129,17 +129,16 @@ pre-draft, cut-down, deadline; about 90 trades a season counting pick-only deals
   placeholder until then), **practice** (by practice type and participation, Group 2 #22 / #32), and **off-field**
   suspensions (05 L8). Every team, same model.
 - **How the league learns:** through each team's **published injury report** (04 P3), and through IR moves in the
-  transaction log. AI teams bend their reports, so news says "Questionable (ankle)" even when the truth is worse; the
-  truth shows when he misses games or goes on IR.
+  transaction log. Reports are honest: news says what the team's doctors listed (#94).
 - **Dropped (Rob 2026-11-24): there are no injury-report lies.** Every team lists each player's true status as its
-  doctors read it; the two bullets below are kept for reference only.
-- ~~**How often they bend**~~ (Rob 2026-11-20: rarely; placeholders): about **1 in 10** listed players is shown one step
+  doctors read it (#94 reworks the report). The two struck bullets below are kept for reference only.
+- ~~**How often they bend** (Rob 2026-11-20: rarely; placeholders): about **1 in 10** listed players is shown one step
   better than the truth; two steps about 1 in 100; an Out player is never listed healthy. The chance rises with the
   stakes (a playoff race, a star, a division rival) and a ruthless GM or coach, and falls after being caught. Research
-  real "Questionable" play rates before tuning.
-- **The cost of being caught** is relationships, not money (a league fine is too small to matter): a caught bend
+  real "Questionable" play rates before tuning.~~
+- ~~**The cost of being caught** is relationships, not money (a league fine is too small to matter): a caught bend
   lowers the team's relationship with other GMs and with opposing coaches and coordinators. Scoped in detail in
-  backlog #5 (relationships). Applies to you too.
+  backlog #5 (relationships). Applies to you too.~~
 - **Recap and news:** notable injuries are ranked by public profile, **upcoming opponents first** (09 Seg 2), then your
   division, then the rest.
 
@@ -212,12 +211,15 @@ R. Ellery from Denver** for a 2028 3rd: Denver (2–7) are building for 2029." T
 - **To-do:** never for league news; only your **player alerts** (6d) and shortlist rules, rolled up as FYI.
 
 ### 6. Rumours from real activity
+_Superseded by #63 (approved 2026-11-24): the rumour system lives there. Rumours are real leaks only (True, Stale or
+Inflated); nobody plants them and there's no testing; accuracy comes from the source and its track record._
+
 Any real activity, ongoing or failed, can leak as a **rumour** (09 5b; Rob 2026-11-20): trade talks open or dead,
 players shopped (For sale, or surplus in the audit), free-agent interest and visits, extension talks stalling,
 holdouts, coach and GM interviews, cut candidates. Each carries a **likelihood word** and the meter (#24 ladder E:
 "Columbus shopping CB Ellery: Likely"). the chance rises with the deadline and the offseason, and the **accuracy** of what reaches you
-depends on your pro scouts and your GM's relationships rating (09 5b). Some rumours are stale or planted (02 E4, poisoning
-the water, nice to have). A rumour that comes true becomes news.
+depends on the source (#63: your pro scouts, your ties with other GMs, agents, reporters). Some rumours are stale or
+inflated; none are planted (#63). A rumour that comes true becomes news.
 
 ### 7. Weekly recap and power rankings
 - **Recap:** as agreed in 09 Seg 2 (Our game, Scores, Standings, Around the league). The code's `WeekRecap` lines become
@@ -270,7 +272,6 @@ policy). Every AI move goes through the same tools and rules as yours (03 #39).
 | Headlines a week in season | 6–10 (≤ 15 deadline day) |
 | Headlines naming a player whose public tier is below "starter" without a relevance reason | 0 |
 | Trade and signing volume by team and window (no cap; emerges from needs and prices) | in the targets above |
-| Injury-report bends: share of listed players, share caught | ~10 %, tune to research |
 | Needs filled twice in one week by the same team | 0 |
 | Sim time per season with the audit on | within the 08 X7 budget |
 
@@ -294,7 +295,8 @@ _All eight settled yes on 2026-11-20._
 3. **AI moves show their real reason in words**, with the philosophy label when it decided the move. _Recommend yes._
 4. **Your own moves:** news prints the media's read from public facts; you may record your own reason privately.
    _Recommend yes._
-5. **Injuries in news as published** by each team (bent reports included). _Recommend yes; it's 04 P3's point._
+5. **Injuries in news as published** by each team ~~(bent reports included)~~. _Recommend yes; it's 04 P3's point._
+   _Bending dropped 2026-11-24 (#94): published reports are true._
 6. **Rumours fed by real failed AI talks.** _Recommend yes._
 7. **Power rankings by the media, public facts only** (point differential and record, fading preseason expectation).
    _Recommend yes._

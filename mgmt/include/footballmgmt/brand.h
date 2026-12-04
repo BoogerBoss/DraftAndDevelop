@@ -1,7 +1,7 @@
 // #23 league identity (group 10 M6; docs/design/proposals/23-league-identity.md). The slot is the franchise (city,
 // history, division, rival, fans); an identity is its costume (name, colours, logo, the stadium's local name, the logo
 // concept). Build your own team at setup; rebrand in the offseason (unveiled on draft day, paid by the owner, fans
-// react); restore a former identity (a throwback); AI clubs rebrand rarely from a hand-made pool. Rulebook section 50.
+// react); restore a former identity (a throwback); AI clubs rebrand rarely from a hand-made pool. Rulebook section 51.
 #pragma once
 
 #include <string>

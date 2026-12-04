@@ -39,7 +39,7 @@ and growth notes; character → personality, mood, loafing (05 L3).
 
 | Output | Formula (placeholders) |
 |---|---|
-| **Weekly band narrowing** (own players' current ratings; #25 §2) | 0.3 × **accuracy** (0.6 + 0.8 × A ÷ 20) × **film** (0.9 + 0.2 × the Cutting game film duty ÷ 20) × **Evaluator trait** ×1.5 × exposure (full week 1 · practice only 0.6 · Limited 0.3 · out 0). Every rating at the same rate (Rob 2026-11-20, #25). **One formula for own-player bands, owned here** (#25 uses it) |
+| **Weekly band narrowing** (own players' current ratings; #25 §2) | 0.2 (Rob 2026-12-03, #25's value) × **accuracy** (0.6 + 0.8 × A ÷ 20) × **film** (0.9 + 0.2 × the Cutting game film duty ÷ 20) × **Evaluator trait** ×1.5 × exposure (full week 1 · practice only 0.6 · Limited 0.3 · out 0). Every rating at the same rate (Rob 2026-11-20, #25). **One formula for own-player bands, owned here** (#25 uses it) |
 | **Centre error** on current ratings while the band is open | sd = 0.5 + 2.5 × (1 − A ÷ 20) |
 | **Weekly practice grade shown** | true grade + N(0, sd), sd = 1 + 7 × (1 − A ÷ 20) (A 20 → 1, A 10 → 4.5, A 4 → 6.6), with the 4-block meter (cut-offs in #25 §4) |
 | **Loafing spotted** | 0.3 + 0.6 × character A ÷ 20 per loafing week |
@@ -47,11 +47,11 @@ and growth notes; character → personality, mood, loafing (05 L3).
 
 - **No reps, no reads:** DNP adds nothing; Limited half; classroom sessions add reads on mental ratings and tendencies.
 - **Potential** keeps its error floor and band offset (#25 §3b): reading his own players well never pins potential.
-- **Worked shapes** (agreed 2026-11-19): a rookie starter opens ±10 and ends his first season about ±3 with an average
-  reader (±4.7 weak, ±3 by week 7 great); an 8-year veteran opening ±3 is exact by about week 1–2 (week 6 weak, in
-  camp with a great reader and the Evaluator trait); a veteran signed in March is exact by about week 9.
+- **Worked shapes:** #25's scenarios (calculated with shrink 0.2, offseason programme weeks counting 0.5) are the
+  shapes. _Superseded (Rob 2026-12-03, proposal review clash 1): the 2026-11-19 shapes here were worked with 0.3 and
+  no offseason weeks (8-year vet exact by week 1–2, March signing exact by week 9)._
 - **Group sliders no longer narrow bands** (Rob 2026-11-19): 04 A4's "fixed small amount" is removed.
-- **Build note:** today's shrink 0.07 a week is too slow for these shapes; 0.3 is the placeholder.
+- **Build note:** today's shrink 0.07 a week is too slow for these shapes; **0.2** is the placeholder (Rob 2026-12-03; was 0.3).
 
 ## 3. The practice report (designed 2026-11-19)
 | Kind | When | Contents |
@@ -93,7 +93,7 @@ grades by reader rating; no team chronically overloaded by the duty (AI moves it
 ## Build notes
 staff.json: duty `reports_offence` / `reports_defence` (load 2), uncovered → practice runner at 75 %; drop
 `practiceReports.headCoachShare` and the slider narrowing. scouting.cpp: own-player context from the duty holder only,
-per-area skills after stretch and mood. health.cpp `season_band`: shrink 0.3 × accuracy × film × Evaluator ×
+per-area skills after stretch and mood. health.cpp `season_band`: shrink 0.2 × accuracy × film × Evaluator ×
 exposure. Store true and shown practice grade per player per week; weekly notes and full evaluations as report records.
 
 ## Questions for Rob (answered 2026-11-19)

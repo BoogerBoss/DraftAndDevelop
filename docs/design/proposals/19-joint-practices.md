@@ -2,7 +2,7 @@
 
 _Status: **approved by Rob 2026-11-19** (you own booking, host at most one, softer evaluation credit; #22's joint-
 practice session). Group 2 of the implementation order. Folded into 00 §10, 08 I2 and 09 Seg 4. Every number is a
-placeholder to tune._
+placeholder to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 - **Backlog #19 (00, Practice):** "Joint practices in camp." Nothing else in the design docs.
@@ -84,7 +84,7 @@ more starters in that preseason game.
 
 ## Interactions
 - **#22:** type 3, camp limits, participation (injured players DNP).
-- **#28:** extra evaluation weeks for your players; **03 #8 / 00 §8:** % scouted on the partner.
+- **#28:** ×1.25 exposure for that session for your players' practice reports; **03 #8 / 00 §8:** % scouted on the partner.
 - **#32:** fatigue, wear, rust; travel load.
 - **#5 relationships, 05 L7–L8:** scuffles as story hooks, discipline.
 - **09 5h coach relationships:** who agrees.
@@ -98,7 +98,7 @@ more starters in that preseason game.
 
 ## Build notes
 - **Rules `practice`:** `jointPartnersMax` 2, `jointDaysPerPartner` 2, `jointMaxTravelTier` "national".
-- **practice.json:** joint type (#22); fight chance terms; scouting gains; evaluation weeks per joint slot.
+- **practice.json:** joint type (#22); fight chance terms; scouting gains; evaluation exposure ×1.25 per joint session.
 - **Code:** booking at camp opening (user and AI), mutual acceptance, slots placed in both teams' camp weeks, scouting
   and evaluation credit after each slot, scuffle roll → mood reason, discipline hook, news item.
 

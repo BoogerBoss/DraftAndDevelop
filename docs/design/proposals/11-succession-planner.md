@@ -4,7 +4,7 @@ _Status: **approved by Rob 2026-11-21** with questions 1–4 and 6–7 yes and t
 rewritten with Rob (the scheme-shaped field with an Offence / Defence / Special teams toggle, package spots, five lines
 per spot, players out of contract disappear, §2); add players to the planner from other screens (§4); the Hole bar at
 the 10th-percentile starter, separate from Weak starter (§3, Q5). Group 6. Folded into 00 §16. Every number is a
-placeholder to tune._
+placeholder to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 
@@ -18,7 +18,8 @@ placeholder to tune._
     and cap table (6c; "figures are public, plans aren't").
   - **Needs** = position needs only, "RT: starter 33, expiring", shown where roster decisions happen (09 Layout, context
     column); a team page's top needs with urgency and why (6c).
-  - Tags: Future starter, Bridge, Day 1 starter, Developing (03 R2) — public promises.
+  - Tags: Future starter, Bridge, Day 1 starter, Developing (03 R2). _#40 (2026-11-21) split tags: start roles are now
+    internal **promises** (#7), not public._
   - Contracts: rookie deals 4 years drafted, 3 undrafted, 5th-year option for first-rounders with its tiers and deadline
     (03 B3, B4); RFA / ERFA by accrued seasons (03 B6); franchise and transition tags (03 B5); risk of leaving, fogged
     (03 #28).
@@ -43,7 +44,8 @@ placeholder to tune._
    confidence meter, wider each year ahead; the range in Why?. Hidden numbers (cliff ages, rating potentials) stay hidden.
 3. **One projection engine** for your planner, AI teams' needs (#10) and AI valuation (#9). Your staff's view on your
    screen; each AI team's own view for its moves.
-4. **Auto-filled, editable as a private plan.** No setup chore. Your pencil marks are private; tags stay the public tool.
+4. **Auto-filled, editable as a private plan.** No setup chore. Your pencil marks are private; a promise to the player (internal, #7)
+   is how a plan reaches him.
 5. **Flags point at decisions** ("need a LT by 2028"); dated decisions reach the to-do list, the rest stay on the page.
 
 ## The design
@@ -160,7 +162,7 @@ The planner finds needs by rules (placeholders), each with a severity by season:
 ### 5. Other teams
 On a **team page** (6c, Roster and depth chart tab) the same Plan field, **read-only and fogged** by your scouts, with
 public contract facts and auto-filled lines only. It shows what they will need ("they need a LT by 2028"), which feeds the trade finder's likely
-partners (09 5b) and the pro report (00 §8). Their plans (pencil marks, tags in mind) are never visible.
+partners (09 5b) and the pro report (00 §8). Their plans (pencil marks, promises in mind) are never visible.
 
 ## What you see
 - **Plan pill** on Team → Depth chart and packages: the scheme-shaped field with the Offence / Defence / Special teams
@@ -181,11 +183,11 @@ teams do not pencil; they act.
 ## Interactions
 - **#9 AI valuation:** uses r_y and the projected role per season from this engine.
 - **#10 league moves:** the AI needs list is this planner.
-- **#12 depth charts:** this season's field is the live chart (with your pins); planner pencil marks never change the live
+- **#12 depth charts:** this season's field is the live chart (with your Locked and Set entries); planner pencil marks never change the live
   chart.
 - **progression.md / #2 / #25:** the projection's inputs (profiles, curves, bands, exactness).
 - **#24 / #30 (Groups 5 and 1):** the risk words and how much Why? shows.
-- **03 R2 tags, 03 #28 risk of leaving, 03 B3–B6 contract rules, #17 cap changes.**
+- **03 R2 tags (start roles now promises, #40), 03 #28 risk of leaving, 03 B3–B6 contract rules, #17 cap changes.**
 - **#7 promises with conditions (Group 7):** a conditional start promise could show as a pencil mark with its target.
 
 ## Soak checks
@@ -210,7 +212,8 @@ teams do not pencil; they act.
 ## Questions for Rob
 1. **Four seasons** (this season + three), covering a whole rookie deal and matching #9. _Recommend yes._
 2. **A Plan pill on the Depth chart screen** rather than a new screen. _Recommend yes (no new screen, one click)._
-3. **Private pencil marks, with "Make it a tag" to go public.** _Recommend yes._
+3. **Private pencil marks, with "Make it a tag" to go public.** _Recommend yes._ _(Now "Make it a promise", internal,
+   after #40 split tags; see §4.)_
 4. **Show other teams' rosters projected (fogged, read-only), never their plans.** _Recommend yes; it powers trade-partner hints._
 5. **Starter bar = the 10th-percentile starter league-wide** by your staff's view (Rob 2026-11-21; was 25th, which
    made Hole and Weak starter the same test). Tunable; needs tuning.

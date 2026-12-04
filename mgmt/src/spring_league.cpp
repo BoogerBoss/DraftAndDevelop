@@ -758,7 +758,7 @@ void spring_new_league_year(World& w)
             a.starter = true;
             seat_count(w, "spring:starters");
         }
-        // a late bloomer (rulebook 49): within `bloomWindow` seasons of his spring he starts and is `bloomGain` better
+        // a late bloomer (rulebook 50): within `bloomWindow` seasons of his spring he starts and is `bloomGain` better
         // than at it beyond what a typical player of his age gained over the same seasons (no snapshot yet: none)
         const bool inWindow = w.year.season - a.firstSeason <= window && snaps.count(a.firstSeason) && a.firstSeason < w.year.season;
         if (!a.bloomer && !startedBefore && startedIn3 && inWindow && a.ageAtSpring >= bloomAge &&

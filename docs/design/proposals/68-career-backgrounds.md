@@ -28,7 +28,8 @@ new job; people at league start have empty careers.
 
 ## Principles
 1. **A background is what he did, not a type.** One short path word plus the facts (positions, schemes, years).
-2. **It seeds once, when he starts a job.** After that, his ratings and leanings grow like anyone's.
+2. **It seeds once, at creation.** After that, his ratings and leanings grow like anyone's. Since #163 everyone
+   carries every rating from generation, so a job change creates nothing; see B2.
 3. **Small nudges to existing things.** No new ratings, no new scales; odds, not guarantees.
 4. **After league start it's simply his record.** Only people who exist at league start need a made-up past.
 
@@ -43,7 +44,9 @@ new job; people at league start have empty careers.
 ### B2. When it seeds
 - **At creation** (league start, a new staff member generated for the pool).
 - **When he changes job:** his record so far is his background for the new job (a retired linebacker becoming a
-  coach). Seeding happens once, at the switch.
+  coach) and sets his path word. **Since #163 (Rob 2026-12-03) the switch creates no ratings:** he already carries
+  them, and his career so far has moved them (a player's through #166). How a record nudges carried values, once or
+  over the career, is #165's to settle; until then B3's nudges are read as targets for that drift.
 
 ### B3. Paths and what each seeds
 | Job | Paths | What it nudges (existing things only) |

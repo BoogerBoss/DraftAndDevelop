@@ -1,6 +1,6 @@
 # #63 Rumours as one system — proposal
 
-_Status: **Rob's answers 2026-11-24: Q1, Q2, Q6 yes; Q4 no (no testing: rumours are headlines you read); Q5 no (no planting by anyone: only real leaks); Q3 yes (keep both). Approved.** See "Rob's answers" at the end; they override Parts E and F. Group 7, the outward layer: #63 first, then #55 reporters and
+_Status: **Rob's answers 2026-11-24: Q1, Q2, Q6 yes; Q4 no (no testing: rumours are headlines you read); Q5 no (no planting by anyone: only real leaks); Q3 yes (keep both). Approved.** See "Rob's answers" at the end; Parts E and F are cut. Body updated to the answers 2026-12-03 (proposal review). Group 7, the outward layer: #63 first, then #55 reporters and
 #56 players' posts, which plug into it as sources. Every number is a placeholder to tune. Built on #10 §6 (rumours from
 real activity), #42 (agent leaks), #5 (ties), #41 (media approval), #24 (likelihood words), 09 5b (the trade block's
 Rumours filter), 02 E4 (poisoning the water)._
@@ -10,14 +10,14 @@ Rumours filter), 02 E4 (poisoning the water)._
   (shopping, cut candidate, free-agent interest, holdout, extension stalled, agent leak), higher in the offseason.
   Each has a **fixed** likelihood word set by its kind. Agents' leaks (#42) can be inflated.
 - **Missing:** everyone sees the same rumours with the same word. Accuracy doesn't depend on who told you. Rumours never
-  fade, can't be tested, aren't tracked as right or wrong, and do nothing to anyone. Planting is only a backlog line
-  (02 E4, nice to have).
+  fade, aren't tracked as right or wrong, and do nothing to anyone. Planting was a backlog line (02 E4); Rob dropped it
+  (Q5).
 - Rumours are scattered across #9 §9, #10 §6, #42, #55 and 02 E4. #42 A8 gave the system to this item and kept only
   agent leaks as a source.
 
 ## Principles
-- **A rumour is a report about something real.** Every rumour comes from real activity, ongoing or ended, or from a
-  person planting it on purpose. Nothing is invented at random.
+- **A rumour is a report about something real.** Every rumour is a real leak of real activity, ongoing or ended.
+  Nothing is invented at random and nobody plants one (Rob, Q5).
 - **Who told you matters more than what they said.** Accuracy belongs to the source, a person where possible (the
   one person model): your scouts, another GM, an agent, a reporter (#55), a player (#56).
 - **The word you see is your staff's read, not the truth.** Words, never numbers.
@@ -28,7 +28,7 @@ One store (extending today's `Rumour`):
 | Part | What it holds |
 |---|---|
 | **Claim** | team, player, other team, kind ("Columbus shopping CB Ellery") |
-| **Truth (hidden)** | **True** (the activity is live) · **Stale** (it was true and has ended) · **Inflated** (real, but bigger than it is: "interested" told as "close to a deal") · **False** (planted) |
+| **Truth (hidden)** | **True** (the activity is live) · **Stale** (it was true and has ended) · **Inflated** (real, but bigger than it is: "interested" told as "close to a deal") |
 | **Source** | who started it, plus how it reached you |
 | **Reach** | **Private** (told to you only) or **Public** (everyone: other GMs, players, fans) |
 | **Your read** | a likelihood word (#24 ladder E) from your staff |
@@ -38,13 +38,13 @@ One store (extending today's `Rumour`):
 interviews, and locker-room trouble (a public break or a demand, #6).
 
 ## Part B: sources and how accurate each is
-| Source | Reach | Accuracy comes from | Can inflate or plant |
+| Source | Reach | Accuracy comes from | Can inflate |
 |---|---|---|---|
 | **Your pro scouts / director of player personnel** (the pro report) | private | their Scouting ratings, as for every report | no |
-| **Other GMs** | private | **his tie with you** (#5): Good or Close GMs tell you true things; Wary or Hostile ones may steer you wrong | yes (AI GMs, by their Media trait) |
+| **Other GMs** | private | **his tie with you** (#5): Good or Close GMs tell you true things; Wary or Hostile ones are less reliable (_Open: how, now that no GM plants or inflates: fewer tips, or more stale ones?_) | no |
 | **Agents** (#42, built) | private or public | his **honesty** and his tie with you | yes (built) |
-| **Media** | public | a single league-media source until #55 makes reporters people with track records | inflate (hot-take outlets, #55) |
-| **Players** (#56, later) | public | hints from posts | no |
+| **Media** | public | the reporter who carries it (#55, approved): his professionalism and ego, with a per-reporter track record | yes (the hot-take host, #55) |
+| **Players** (#56, approved) | public | hints from posts (a cryptic post, the "player's camp") | no |
 | **Leaky front offices** | public | a team's own people leak its activity (the owner's and staff's Media trait) | no |
 
 - **Your own team leaks too.** Your talks can go public through your staff, the other team or the agent.
@@ -70,23 +70,13 @@ interviews, and locker-room trouble (a public break or a demand, #6).
   ended without it happening becomes **Stale**, and is marked wrong once the window shuts (the deadline passes, he
   signs elsewhere).
 
-## Part E: testing a rumour
-- **Call the team** (built in 09 5b): their GM's real answer, coloured by his honesty and his tie with you. A GM can
-  deny a true rumour as a bargaining stance ("We're not shopping him", while he is), so a denial is a word, not proof.
-- **Ask the agent** (#42): honest agents confirm or deny; others play it for leverage.
-- **Have your scouts dig:** a pro-scout assignment (09 5g) on the claim. It takes days, costs scout time and returns a
-  better read.
-- **A test can leak** ("Denver called about Ellery"). That's a rumour about you.
-- No money cost and no caps.
+## Part E: testing a rumour — cut
+_Cut by Rob (Q4, 2026-11-24): rumours are headlines you read, with their source and word. There's no test action.
+Ordinary trade calls and talks with agents still happen as they do now; they're not a rumour tool._
 
-## Part F: planting (poisoning the water, 02 E4)
-- **Who plants:** agents (built), AI GMs (by their Media trait and philosophy, at low odds), and **you**, through a
-  **"Leak to the press"** action with a short list of claims: interest in a free agent, shopping a player to test the
-  market, "we're happy with our starter", or a rival's cap trouble.
-- **What it costs:** each plant has **odds of being caught**, higher the more false it is and the better the reporters
-  (#55). If caught: a media approval reason (#41, "caught planting stories"), a reason on the ties with the player it
-  was about (#5), and credibility with agents (#42).
-- A true leak (you really are shopping him) is never "caught". It just costs what any public rumour costs (Part G).
+## Part F: planting — cut
+_Cut by Rob (Q5, 2026-11-24): no planting by anyone (you, AI GMs). Rumours are real leaks only. An agent talking a real
+interest up (#42, built) is an Inflated rumour, not a plant._
 
 ## Part G: what rumours do
 | Who | Effect | Through |
@@ -96,12 +86,10 @@ interviews, and locker-room trouble (a public break or a demand, #6).
 | **Fans** | a public star-trade rumour dips fan confidence a little | MG32 |
 | **AI GMs** | they read public rumours and their own private sources like you do, so calls follow rumours | #10 decision loop |
 | **The market** | a public "teams interested" rumour raises a free agent's ask a little (agents use it) | #42, #45 |
-| **Media approval** | caught plants and caught lies | #41 media reasons |
 | On the field | nothing | — |
 
 ## Part H: what you see
-- **News → Rumours:** a feed with claim, word, source and age; filters (about my team, my targets, deadline). **Test it**
-  opens the call, agent or scout options.
+- **News → Rumours:** a feed with claim, word, source and age; filters (about my team, my targets, deadline).
 - **Trade block → Rumours toggle** (09 5b, unchanged) now shows each one's source and word.
 - **Pro report:** the director's rumour section with his read ("Old news", "Agent talking it up").
 - **Player page:** "Rumours about him".
@@ -109,7 +97,7 @@ interviews, and locker-room trouble (a public break or a demand, #6).
 
 ## Part I: AI teams
 The same rules. AI GMs get private tips through their own ties and scouts, read public rumours with their own staff's
-fog, test them by calling, and plant by their Media trait.
+fog. They don't test or plant rumours either.
 
 ## Soak checks (placeholders)
 - Rumours a team-week: about 1–3 in season and 3–6 around the deadline and in the offseason.
@@ -117,15 +105,14 @@ fog, test them by calling, and plant by their Media trait.
   about 55–65 %.
 - About 40–60 % of completed trades were rumoured first.
 - Morale hits from rumours: a small share of the league's unhappiness (#87 F5: no single reason dominates).
-- Caught plants: you reach Low media approval only if you plant often.
 
 ## Build notes
 - `Rumour` gains truth, source person, path, reach, first and last seen, a resolved state and your read. Fade and
   resolution are checked weekly.
 - A per-source track record on the person.
-- Private delivery by source (scouts and ties), going public by odds, testing actions (call, agent, scout
-  assignment), planting with catch odds, and the effects in Part G as reasons in existing systems.
-- `rumours.json`: kinds, leak odds, source accuracy, fade, corroboration, catch odds, effect sizes.
+- Private delivery by source (scouts and ties), going public by odds, and the effects in Part G as reasons in existing
+  systems. No testing actions and no planting.
+- `rumours.json`: kinds, leak odds, source accuracy, fade, corroboration, effect sizes.
 - Exports: the feed, the trade block's toggle, the pro report section, player page, track records.
 
 ## Questions for Rob

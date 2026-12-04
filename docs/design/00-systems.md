@@ -1243,12 +1243,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     free-agent losses, holdouts as a signing outcome, and the **league's minimum spend** (the 90 % cash floor in
     force, shortfall paid to players). Starting evidence: management's 20-season soak drifts to 78 % cap use as
     cheap-roster teams pile up rollover (fog-scouting-review.md). Conditional picks stay in #9 §6. Screens are #40's.
-51. **Difficulty, full review** (**the last item**, Rob 2026-11-29: build one base version first, then adjust for
-    difficulty; proposal written and parked, proposals/51-difficulty.md) (Rob 2026-11-20): every setting difficulty touches, as presets plus custom sliders:
-    AI GM and AI scout skill distributions (never the truth, #9), on-field opponent AI (never your controls or
-    ratings, 07 V4), owner patience and goals, fog width and scouting speed, injury and development rates if any,
-    trade and negotiation leniency (or none: one AI, 03 #38), the money and cap, what changes mid-save, and what the
-    league records and achievements note about the setting. Soak each preset.
+51. **Difficulty** (**the last item**; Rob 2026-12-03: the write-up is cleared, **to be scoped** once everything else
+    is built; proposals/51-difficulty.md keeps only the list of what other proposals send here).
 52. ~~**Analytics system, full review**~~ **Merged into #14** (Rob 2026-11-20). Original: one design for what analytics is in the game: the AI GM's
     analytics ↔ old school scale (one list of everything it does, today spread across #9 production vs scouts' eye,
     age curves and pick values; #14 department size, game-day lean and model-report weight; #18 rule-change
@@ -1817,14 +1813,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      is the only bound); and **Tendency work** as an individual training option
      (#133's draft: one tendency toward one end, his answer by coachability and ego, up to 0.6 a year
      beyond drift, falling to 0.1 at 33+; about 4.9 over a career, Rob 2026-12-03).
-138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; about 100 plays per
+138. **Play library and plays as data** (Rob 2026-12-02, from #129–#135; **approved 2026-12-02**, proposals/138-plays-as-data.md; **parked 2026-12-03** (Rob: needs visual tuning, not applicable yet); about 100 plays per
      offensive scheme to start; one playbook per side, no weekly or call sheets): move the offence's plays out of the sim's
      code into data with a play format carrying every new tag: motion and shifts (#130: type, who moves, snap after set
      or at the snap), the four play-action looks and who pulls (#131), drawn option routes and their branches (#129),
      cut shapes (#134), two-play calls (#130), and each concept's false-key tags (#135). Then fill each scheme's stock
      playbook to realistic volumes (motion about 70–85 % for wide-zone teams down to 40–50 % for tempo teams;
      play-action about 25 % overall), since Rob ruled those rates come from the playbook, not a dial.
-139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; **approved 2026-12-02**, proposals/139-defensive-playbooks.md; renamed: **one playbook per side, no call sheets**,
+139. **Defensive playbooks as data** (Rob 2026-12-02, from #130, #135; **approved 2026-12-02**, proposals/139-defensive-playbooks.md; **parked 2026-12-03** (Rob: needs visual tuning, not applicable yet); renamed: **one playbook per side, no call sheets**,
      Rob 2026-12-02): each scheme's defensive playbook of **about 100 calls** (Rob 2026-12-02), each call a front + a coverage
      variant + a pressure, built from about 25–30 base parts (8–10 coverage families with their variants, 12–18 pressures
      with the coverage behind them, 4–6 fronts): fronts
@@ -1862,12 +1858,94 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      for the AI coordinators' calling (#97), so AI teams call tactics when real teams do. **Approved 2026-12-03**
      (proposals/147-ai-calling-from-data.md; a league caller table in data, sim session). The bands of #141, #143
      and #147 are gathered in 20-soak-register.md's league calibration card (2026-12-03).
-148. **Playbook visual** (Rob 2026-12-03; **scope from Rob first**): how plays look when you browse and pick them: the
-     playbook screen, play diagrams (formation, routes and option branches, blocks, motion, protection) drawn from
-     #138's play format, and where they show (game planning, play calling, the play library). Not yet scoped.
+148. **Play-selection screen, 3D game** (was "playbook visual"; Rob 2026-12-03: the 3D game's playbook for selecting a
+     play): the coordinator's suggestions first with his reason and a one-button sub, browse by formation or concept
+     with filters, diagrams calling out every variable, a "?" pop-up explaining each part with positives and negatives,
+     favourites and order set from the management side; defence the same. **Proposed 2026-12-03**
+     (proposals/148-play-select-screen.md).
 149. **Pre-play visuals** (Rob 2026-12-03; **scope from Rob first**): what you see between the huddle and the snap:
      both sides' formations and alignments, motion, shifts, the defence's shell and disguise, checks and hot routes
      (#98), pre-snap reads (#130). Not yet scoped.
+
+150. **Final look at the unapproved proposals** (Rob 2026-12-03, from the proposal review, pattern 4; **re-review**):
+     #22 practice types, #30 why scope, #32 rust, fatigue and wear and #33 injury impact never say approved, yet others
+     build on them. Settle each, including #22's intensity and field-toggle numbers, #31's (built) lapse multipliers
+     that it says come from #32 and #32 never defines, and #32's "a good day +1" against #31's take-away-only game form.
+151. **#78 sub-facilities, effects and costs** (re-review, pattern 5): about 33 sub-facilities with no effect per step,
+     cost scale, upkeep or build size; "disruption" named with no rule.
+152. **#7 new commitments, kept or broken** (re-review, pattern 5): "Start next season" and "Start when X leaves" have
+     no rule for when they count as kept, and no window or deadline.
+153. **#12 "forces a review"** (re-review, pattern 5): what the review is (a to-do, a blocking stop), what happens if
+     it's ignored before kickoff, and the sim interface for the 4th-quarter chart.
+154. **#16 reputation words** (re-review, pattern 5): the cut points from reputation 1–20 to its five words. (Your
+     salary is settled by #16 Q3: asking price from reputation and the market.)
+155. **#97 calling thresholds** (re-review, pattern 5): the thresholds the in-game reads use have no sizes.
+156. **#109 draft terms sized** (re-review, pattern 5): the new terms in Rob's answers have no sizes.
+157. **#140 option scheme and the running rating** (re-review, pattern 5): which scheme runs the option family and which
+     rating "running" means for the QB threat.
+158. **#128 weight limits** (re-review, pattern 5): how far weight can move in an offseason plan, and whether it moves
+     outside the plan at all.
+159. **#49 scouting staff cap** (re-review, pattern 5): the hard cap is "specifics TBD" (placeholder 6 college + 2 pro).
+160. **#38 college stats owner** (re-review, pattern 5): #38's production blind spot needs college stats; no proposal
+     makes them.
+161. **#34 slot values to position values** (re-review, pattern 5): how slot values become position values.
+162. **#45 role terms on the field** (re-review, pattern 5): what each contract role term means on game day, and how it
+     overlaps #40's promises.
+
+163. **Every person carries every rating and scale** (Rob 2026-12-03, **to go back to after the review's open items**):
+     proposals that give a rating or scale only to some people break the rule (e.g. #89 round 4: coverage recognition
+     "carried by everyone who may catch the ball and the QB"; #44's philosophy scales on GMs only; first applied in
+     #14: head coaches carry Analytics ↔ Old school). Every person has every rating and scale; a job just doesn't use
+     some of them. Find each such limit across the proposals and reword it.
+     **Widened by Rob 2026-12-03:** a player, coach, GM, scout, agent, owner or reporter is just a person. Every
+     person carries the 79 player ratings and body traits, the 33 job ratings (business included), personality and
+     hidden traits, every tendency, the GM's philosophy scales and the owner's scales. Players carry job ratings and
+     GM scales from generation; on retirement into a job they start being used, not created. Job traits (Networker,
+     scout biases and the like) are ratings everyone carries, not labels that come with a job. **Hidden:** the 79
+     player ratings and the body traits of non-players are never shown; everything else follows the usual display
+     rules. **The one exception is you:** the user has no ratings (#16).
+     **Wording sweep done 2026-12-04:** #27 (§0 layers, §2 table, §3 summary, preferred schemes, preferences), #89
+     round 4, #74 A2, #44, #14, #95 (T1 "coach-read", GMs, T8), #04 review, #15 §7, #42, #55, #09, #17, #13, #68,
+     #35 and #29 now say every person carries it and only who **reads** it differs. Retirement values in #13 and #95
+     T8 and #68's seeding are now drift targets pending #166 and #165. The methods themselves are #165.
+164. **User creation** (Rob 2026-12-03, from #163): how you, the GM, are created at the start of a career. You stay
+     the one person with **no ratings** (#16 stands; Rob 2026-12-03). Not yet scoped.
+165. **Single person methodology alignment** (Rob 2026-12-03, from #163): one person model across every proposal:
+     one generation method, one growth and decline method, one display and fog rule set, and one path between jobs
+     (player to coach, scout to GM and so on), replacing per-type methods. Covers the wording sweep in #163 plus
+     the methods themselves. Not yet scoped.
+166. **Non-player traits drift for players** (Rob 2026-12-03, from #163): a player's job ratings, philosophy scales
+     and job traits move over his playing career (by role, experience, the coaches around him), so what he brings to
+     a job when he retires reflects that career. Not yet scoped.
+167. **Play visuals** (Rob 2026-12-04, from #138): look at the design of an individual play visually, drawn from
+     data/plays, to set the design rules and consistency every play follows: how a play is drawn (formation, routes,
+     depths and breaks, blocks, motion, the read), what makes a play well formed (spacing, timing, landmarks, who
+     protects), and one look for every play, **including how it looks in the 3D game** (merged from #168, Rob
+     2026-12-04: the colours, weights and styles of arrows and lines, symbols, labels, the field behind them, on the
+     call screen #148 and pre-snap #149). Comes before #138's plays are written and before #139 and #142; feeds
+     #148's diagrams. **Scoped 2026-12-04** (proposals/167-play-visuals.md; first sheet: Smash, drawn from the data;
+     Q1–Q7 open). Since then (Rob 2026-12-04): #168 (the in-game look) merged in; the look follows the 3D call
+     card on a ****a dimmed real field, locked** (dark muted turf, faint lines, hashes, numbers with arrows; the card sits at a real spot on the field); rounded open arrowheads, square route corners; 5 px routes with a dark outline and soft glow**: **thick yellow routes**, **dashed options**, T-ended blocks,
+     a dotted QB drop, a cyan **chip and release**, no read-order numbers. **Q10 approved:** Smash's corner per a
+     research pass (six coaching write-ups) runs to the front pylon, caught about 14–20 yards, with one drawn option
+     branch (sit down against a deep corner); the coded flatten and push come out of every corner (#129's rule;
+     3d session). The route as written is solid; only drawn branches are dashed. **Motion: a white dotted line ending in a snap dot**, then his route in yellow (Rob 2026-12-04). **Players** are filled white shapes over the routes (tight ends diamonds), **labelled by depth-chart rank** (WR1, WR2, SLOT1, SLOT2, TE1–3, RB, FB), so a play shows where your best players line up; the depth chart gets numbered slots and tight ends and a 10-personnel package (Q11, management session). **Also approved (Rob 2026-12-04):** one read per play, no card shows progression numbers (Q5); the existing plays first, then new tags, then defence, with **concepts split by option** into a base play and a named option play (Smash, Smash Sit) (Q6); the drawing script stays with the design docs for now (Q7); play art neutral, team colour only on the title or frame (Q9); **hash width as on the pro field** (18 ft 6 in apart). #167 is the **small in-game call card**; the full view is #169. **Q4: no landmarks** (routes stay in yards from the spot; boundaries are #170). **The small card (Rob 2026-12-04, Q12–Q17):** the field at the real spot, the line of scrimmage and line to gain, labelled players, routes, options, blocks, motion, the QB's drop, and the play's name, formation and personnel; the read in words, throw times and **the read key go on #169's full view only**; drawn at the real yard line and hash (the end zone shows near the goal line); long routes cropped at the edge with a mark, one scale for every card; flipped calls drawn flipped; **runs drawn** (Inside Zone, Power): the back's path orange, slightly thinner than a route, stopping short of the line with its arrow at the gap he takes, no zoom (pass-card scale); line splits checked against coaching sources, the sim's 1.53 yd spacing kept; inside zone's aiming point sits on the guard (the 3d session's fix); **Trap drawn**; **no overlapping lines** (where two would cross, the later one stops short); **labels below every player**, the QB's too (labels inside discs tried and turned down); the design rules (spacing, timing, protection, room, completeness) adopted as the checker's rules, numbers tuned as the plays are drawn.
+168. ~~**In-game play art look**~~ **Merged into #167** (Rob 2026-12-04): colours, arrows, symbols and labels in the
+     3D game are part of play visuals.
+169. **Full play view with explainer** (Rob 2026-12-04, from #167): the full-size view of a play, opened from the
+     small in-game call card or the playbook, with an explainer in words: what the play is for, what it beats and
+     what beats it, the read in plain language, each drawn option and when it triggers, and who to look for. **The
+     read key lives here** (Rob 2026-12-04), in a clearer form than a bare red X marked "key": it must say who he is
+     and what his move means (e.g. the flat defender: sinks, throw the hitch; jumps the hitch, throw the corner). Same
+     look as #167's cards. Not yet scoped; after #167.
+170. **Boundary awareness** (Rob 2026-12-04, from #167 Q4): players know where the sideline and end line are, so
+     an out near the sideline doesn't carry out of bounds and a go in the red zone doesn't run through the back of
+     the end zone. Today routes are only clipped (3 m inside the sidelines, short of the end line, rulebook 13); this
+     makes it football: routes shortened, flattened or turned up by the room left (outs break shorter, gos become
+     fades or stop at the back line, corners and posts compress in the red zone), and the QB's throw placed for it. **The QB too** (Rob 2026-12-04): a scramble or rollout knows the sideline (get
+     out to stop the clock or stay in to keep it running, by the situation), a throwaway lands out of bounds past the
+     line, and throws near the sideline or end line go where the receiver can get his feet down.
+     Not yet scoped; the 3d session's sim, on Rob's word there.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

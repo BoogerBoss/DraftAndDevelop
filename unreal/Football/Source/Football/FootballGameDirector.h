@@ -6,6 +6,7 @@
 #include "FootballLookAhead.h"
 #include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
+#include "FootballTeams.h"
 #include "footballcall/booth.h"
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
@@ -78,6 +79,9 @@ public:
 		ManagedBooth = Info;
 		bManagedBooth = true;
 	}
+	// Play Now (the main menu, step 2): these two teams' names and colours on the sim's even default rosters; QuitToMenu
+	// runs when the pause menu or the final goes back to the menu (spawn deferred, call before FinishSpawning).
+	void PlayNow(const FFootballTeamInfo& Home, const FFootballTeamInfo& Away, TFunction<void()> QuitToMenu);
 	const fsim::Game* GetGame() const { return Game.Get(); }
 	const fmgmt::SimGameTracker* GetTracker() const { return Tracker.Get(); }
 	// The AI plays the rest of the game at once (from wherever it stands); the final shows.
@@ -90,7 +94,7 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	enum class EStage : uint8 { PreSnap, Live, Result, Kick, KickDone, Over };
+	enum class EStage : uint8 { PreSnap, Live, Result, Kick, KickDone, Over, Replay };
 	static constexpr int32 MaxBodies = 22;
 	static int32 NumPass() { return int32(fsim::playbook().size()); }  // the pass concepts come first
 	static int32 NumCalls() { return NumPass() + int32(fsim::run_book().size()); } // then the run book
@@ -120,7 +124,14 @@ private:
 	void UpdateBall(float Alpha);
 	void UpdateLabels();
 	void UpdateCamera(float DeltaSeconds);
-	void ShowHud() const;
+	void ShowHud();                  // the HUD (FootballUI), or the debug text under -FootballDebugHud
+	void ShowDebugHud() const;
+	void FillHud(struct FFootballHudState& H);
+	void OpenPause();
+	void ShowSummary(bool bFinal);   // halftime / the final (FootballUI)
+	void SetTeams(const FFootballTeamInfo& Home, const FFootballTeamInfo& Away);
+	bool Blocked() const;            // a menu is up: the game waits
+	FString PlayerName(int32 Team, int32 Person) const;
 	void HandleCapture();
 	void PullLog(int32 UpTo = -1);   // the play-by-play into the ticker (up to a line index; -1 all)
 	void FeedBooth();                // the commentary booth (#110): new play records, a kick's once it has been shown
@@ -146,6 +157,17 @@ private:
 	bool bDoneSent = false;
 	int32 HumanTeam = 0;             // the side you play when not playing both
 	FString Names[2] = {TEXT("HOME"), TEXT("AWAY")};
+	// The teams' look (step 2): abbreviations for the score bug, colours for the field, bug and (step 6) jerseys.
+	FFootballTeamInfo TeamInfo[2] = {FootballTeams::DefaultHome(), FootballTeams::DefaultAway()};
+	FString Abbrev[2] = {TEXT("HOME"), TEXT("AWAY")};
+	FLinearColor TeamColour[2] = {FLinearColor(0.05f, 0.25f, 0.9f), FLinearColor(0.9f, 0.22f, 0.05f)};
+	bool bPlayNow = false;
+	TFunction<void()> OnQuitToMenu;
+	bool bHalftimeShown = false, bFinalShown = false;
+	float PauseAt = -1.f, FinalAt = -1.f; // -FootballPauseAt / -FootballFinalAt (captures)
+	bool bPauseOpened = false, bFinalForced = false;
+	int32 LastQuarterSeen = 1;
+	fcall::BoothInfo NameInfo; // the names the booth uses (the box score's leaders)
 	TUniquePtr<fsim::PassPlay> Play;
 	// The snap's setup, on the heap (the full rating card, #92, made it big enough to push the director past the 64 KB
 	// Unreal allows a class's size in its reflection data); Call names it as before.
@@ -206,6 +228,8 @@ private:
 	FString GifDir;
 	int32 GifFrames = 0, GifFramesTaken = 0;
 	float GifStart = 0.f;
+	float GifEvery = 0.f, NextGifAt = 0.f; // -FootballGifEvery
+	float HalftimeAt = -1.f;               // when halftime came up (unattended runs go on after 8 s)
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
 	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
 	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
@@ -227,6 +251,57 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> EyesRing;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> UserRing; // under the defender you play
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
+	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (spawned once, moved with the field each snap)
+	bool bNoStadium = false;                // -FootballNoStadium
+
+	// Step 3, the pace between plays (rulebook 45). The break: the offense leaves the huddle and the defence its spots and
+	// both jog to the formation (BreakDur s), then the play clock (real seconds, 25 at the break; -1 off) runs and the
+	// AI snaps at AiSnapAt left (or at once when you say you're set: bHurry). Your offense snaps itself at 0.
+	static constexpr float BreakDur = 1.6f;
+	float BreakTime = BreakDur;
+	float PlayClock = -1.f;
+	float AiSnapAt = 9.f;
+	bool bHurry = false;        // on defence, A: you're set, the AI snaps now
+	bool bSnapQueued = false;   // your A during the break: snap once he's set
+	void StartBreak();
+	bool AiSnapNow() const;     // the AI offense's snap, by the play clock
+	void RequestSnap();         // your A on offense
+	FVector HuddleSpot(int32 Body) const;
+	// The fourth-down call (your offense): go, punt or a field goal from a menu before the snap.
+	bool bFourthAsked = false;
+	void AskFourthDown();
+	// The incompletion's bounce (presentation): from where the ball came down, a few hops along its line.
+	bool bBounce = false;
+	FVector BounceFrom = FVector::ZeroVector, BounceVel = FVector::ZeroVector;
+	FVector BounceAt(float T, FRotator& Rot) const;
+	// The result's banner (and the whistle) wait for a falling carrier to land.
+	float ResultDelay = 0.f;
+	// Pace measure (the report): real seconds since the kickoff and snaps shown.
+	double RealSeconds = 0.0;
+	int32 SnapsShown = 0;
+	int32 QuarterMinutes = 2;   // this game's quarters (Settings, -FootballQuarterMinutes=N; 15 = a full game)
+	bool bPaceLogged = false;
+	// Step 4: the call screen over the field before the snap (yours on offense and on defence).
+	void OpenCallScreen();
+	FString CallSituation() const;
+	// Step 5: sounds from the play's events, and the crowd's level.
+	void EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W);
+	void CrowdTick(float DeltaSeconds);
+	int32 EventsHeard = 0;
+	bool bWhistled = false;
+	float CrowdSwell = 0.f;
+	// Step 6, presentation: each body's uniform (the disc, the jersey and trim, the number), and the instant replay - the
+	// last live play's snapshots, played again after a big play (BigPlay) or from the pause menu; A skips.
+	void Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const;
+	bool BigPlay() const;            // a touchdown, a turnover or a gain of 20 yards or more (-FootballNoReplay: never)
+	void StartReplay(bool bFromPause);
+	void TickReplay(float DeltaSeconds, APlayerController* PC);
+	TArray<FSnapshot> ReplayFrames;  // a snapshot each sim tick of the last live play
+	fsim::GameState ReplaySnap;      // its situation (the field it was on)
+	float ReplayT = 0.f, ReplayAlpha = 0.f;
+	bool bReplayShown = false, bReplayFromPause = false;
+	TArray<FSnapshot> SavedFrames;   // the snap you paused on (Prev, Curr), put back after a replay from the pause menu
+	fsim::GameState SavedSnapState;  // (on the heap: the actor's size must stay under 64 KB for its reflected bools)
 	FVector CameraFocus = FVector::ZeroVector;
 
 	// Kicks being shown before the next snap.

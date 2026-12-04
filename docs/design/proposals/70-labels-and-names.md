@@ -16,10 +16,10 @@ choices are placeholders for Rob to edit._
 |---|---|---|
 | **Play styles** (#108: how he's built; on the card) | positions.json (to be rebuilt per #108) | QB Pocket passer · Conductor · Gunslinger · Extender · Dual threat; RB Between the tackles · Elusive · Pass-catching back · Workhorse · Speed · Every down back; FB Lead blocker · Receiving fullback · Short-yardage runner; WR Deep threat · Possession · Route runner · Contested catch · YAC threat; TE Traditional TE · Pass catcher · Move TE; OL Road grader · Pass protector · Zone mover · Technician; DL Run stuffer · Penetrator · Power rusher; Edge Speed rusher · Power rusher · Edge setter · Outside linebacker; LB Run stopper · Coverage backer · Sideline chaser · Green dot; CB five coverage styles; S Centre fielder · Split safety · Box safety · Big nickel |
 | **Tendency styles** (#74: what he chooses) | tendencies.json `styles` | QB Gunslinger · Scrambler · Game manager · Field general (default Pocket passer); RB Home-run hitter · Power back · Patient runner (Balanced back); WR Contested catcher · Perimeter receiver (Route runner); TE Seam threat · Blocker (Balanced tight end); DL Penetrator · Run stuffer (Two-gapper); Edge Speed rusher · Power rusher (Edge setter); LB Thumper · Blitzer · Coverage backer (Run-and-chase); CB Ball hawk · Physical corner · Shadow (Cover corner); S Ball hawk · Enforcer (Centre fielder) |
-| Player personality | personality.json | Captain · Professional · Grinder · Competitor · Mentor · Mercenary · Diva · Hothead · Free spirit · Coaster · Locker-room cancer · Steady |
+| Player personality | personality.json | **Personality types per #37 (Rob 2026-12-03: #37 rules):** Natural leader · Professional · Grinder · Competitor · Mentor · Mercenary · Diva · Wildcard · Free spirit · Coaster · Me first · Loyalist · Showman · Stubborn · Hungry · Student · Sensitive · Private, or Balanced (was Captain, Hothead, Locker-room cancer, Steady) |
 | Development shape | development-archetypes.json | Prime athlete · Ageless athlete · Cerebral · Technician · … — **being dropped** (#2's build: development archetypes go) |
 | Coach traits | staff/traits.json | QB whisperer · Technician · Teacher · Motivator · Scheme guru · Evaluator · Innovator · Recruiter — **Taskmaster, Player's coach, Aggressive, Conservative already removed by #95** (they became the coaching-style slider and the aggression tendency); #35 (parked) proposes cutting QB whisperer, Technician and Motivator too |
-| Coach personality | #27 point 5 (not in data yet) | Workaholic · Company man · Climber · Showman · Steady hand · Firebrand · Mercenary (placeholder list) |
+| Coach personality | #27 point 5 (not in data yet) | _Superseded by #37 Q4: staff get the same personality types as players._ Was: Workaholic · Company man · Climber · Showman · Steady hand · Firebrand · Mercenary (placeholder list) |
 | Business staff traits | business.json | Fan whisperer · Closer · Brand builder · Crisis manager · Spin doctor · Community face · Discount hunter · Owner whisperer · Forecaster |
 | GM labels and themes | ai/philosophies.json | Gambler · Moneyball · Old guard · Patient builder · All in · Ruthless · Draft trader · Aggressive mover; Builds in the trenches · Quarterback first · Speed and space · Defence first · Ball control |
 | Team direction | ai/direction.json | Win now · Contending · Retool · Rebuild · Blow it up |
@@ -83,8 +83,8 @@ choices are placeholders for Rob to edit._
 4. **Housekeeping, no decision needed:** mood levels and the morale ladder are one list kept twice, and fog verdicts
    and the verdict ladder too; each becomes one list. Room pairs' words (Poor · Fair · Good · Very good · Excellent)
    are a unit's **chemistry** (how gelled it is, #87), a different meaning from #24's quality ladder, so they stay.
-5. **Tone check** on what's left, no changes proposed: personality (Locker-room cancer stays: it's how fans and
-   reporters say it), coach personality (#27), business traits, reputation lines, GM themes, direction words,
+5. **Tone check** on what's left, no changes proposed: personality (_superseded: #37's names rule, so it's **Me first**, Rob 2026-12-03_; the old line read "Locker-room cancer stays: it's how fans and
+   reporters say it"), coach personality (#27, now #37's types), business traits, reputation lines, GM themes, direction words,
    practice and package names.
 6. **Where each family shows** (one place each, so they don't crowd):
    - card: overall · position · play style (#108);

@@ -1,6 +1,6 @@
 # #92 Overall formula review — proposal
 
-_Status: **approved 2026-12-01** (Rob: yes to all six; the faster rating-effect test added as #116). Group 13b (from #89; #108 left "weights per role" to this). Every
+_Status: **approved 2026-12-01** (Rob: yes to all six; the faster rating-effect test added as #116). Group 11b in the order (from #89; #108 left "weights per role" to this). Every
 number is a placeholder to tune. Evidence: docs/tuning-ratingeffect.txt (the rating-effect test, #89), #108's
 weights, #34's position values._
 

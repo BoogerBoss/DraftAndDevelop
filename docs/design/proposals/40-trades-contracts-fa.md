@@ -1,7 +1,7 @@
 # #40 Trades, contracts, free agency and signings: engine and screens — proposal
 
 _Status: **approved 2026-11-21** (engine with Rob's review below; screens yes to all six, plus the All contracts tab and
-Make a trade). Group 6b of the implementation order (first in the group). Facts behind it: `40-what-exists-notes.md`. Every number is a placeholder to tune._
+Make a trade). Group 6b of the implementation order (first in the group). Facts behind it: `40-what-exists-notes.md`. Body updated to the answers 2026-12-03 (proposal review). Every number is a placeholder to tune._
 
 ## What #40 is, and what it is not
 - **#9 (approved)** decides **what anything is worth** to each team: the valuation, trade prices, pick prices, the
@@ -74,7 +74,8 @@ Agreed so far; these override the sections below where they differ.
   ambition, smaller when the cut is plainly fair; it runs through the agent (#42) and the lowball rules (#9). If he
   says no, you keep him or cut him.
 - **Engine questions:** Q1–Q9 yes (Q4 by the real rule above; Q9 adds incentives and contract options to #45's
-  scope). Q10 yes, with the owner's side moved to #15 and delegation limits kept for your GM. Backlog #60 tampering and early contact, #61 multi-team trades added.
+  scope). Q10 yes, with the owner's side moved to #15 and delegation limits kept for your GM. Backlog #60 tampering and early contact, #61 multi-team trades added. _Since decided: #60 dropped (2026-11-22,
+  tampering is out of the game); #61 approved (2026-11-22)._
 
 ## Principles
 1. **One engine for everyone.** AI teams, your delegated GM and your staff's suggestions build deals the same way.
@@ -106,9 +107,13 @@ Agreed so far; these override the sections below where they differ.
 
 ### A2. Re-signing and extensions
 - **Every re-signing and extension goes through the talks** (#9 §8's TalkState, already built on the branch).
-- **Windows:** your own players any time, except a rookie deal before its 3rd season ends (pro rule). Today's 26-week
-  "just signed" block is our own rule, not the pro one: it becomes the player's choice ("I just signed"; most refuse,
-  some ambitious players don't).
+- **Windows (the pro rule, Rob 2026-12-01):** your own players any time, except a rookie deal before its 3rd season's
+  last regular-season game. A veteran's first renegotiation can come any time; after that, **a raise only 12 months
+  after the last renegotiation**. Terms from a prior league year can't be renegotiated. Extensions, reworks and
+  restructures are allowed **in season up to the last regular-season game**; after it, the current season's terms
+  can't change (the build's week-10 block, `inSeasonChangeDeadlineWeek`, goes). This replaces today's 26-week "just
+  signed" block. _Open: whether a player can still refuse with "I just signed" (most refuse, some ambitious players
+  don't) inside the rule, as Q4 first proposed._
 - **The AI's choice** between extend now, tag, and let walk is the cap planner's price (A1), with #9's
   "extend premium-position stars before free agency" emerging from it (top-10 QB / WR / CB reach FA 0–5 %).
 - **Extending with years left** adds new money as a real extension (new years, a new signing bonus prorated over the new
@@ -137,7 +142,8 @@ As 09 5f, with these engine pieces:
 - **"Teams he's considering"** list, fogged by your scouts and the agent's openness.
 - **Visits, simple version now** (settles 03 R5 vs 09 5f): invite a free agent for a visit (a few a day, limited by
   the calendar); a visit raises his interest and reveals some preferences (#36); AI teams visit too.
-- **Tampering: later** (its own small item; risk and punishment need care).
+- ~~**Tampering: later**~~ _Superseded by #60 (dropped 2026-11-22): tampering is out of the game. What survives is
+  a pre-window interest word for your team (00 §13)._
 - **Comp-pick effect** shown on each free agent (signing him cancels a projected comp pick, A7).
 
 ### A6. Trades
@@ -148,7 +154,7 @@ As 09 5f, with these engine pieces:
 - **Incoming AI offers** to you as to-do items with a deadline (2 days; deadline day: hours). Accept · Counter · Decline.
   They don't stop the sim except on deadline day and draft day.
 - **"What would make this work?"** (already designed in 09 5b) runs on #9's `answer_trade` reasons.
-- **Multi-team trades: later** (rare in the pro game).
+- **Multi-team trades:** designed in #61 (approved 2026-11-22); built on this engine.
 - **Draft-day pick trades** use the same engine (#38 owns the draft room).
 
 ### A7. Compensatory picks
@@ -269,9 +275,9 @@ hidden FA bar (already replaced on the branch), turn-order undrafted signing and
 3. **Every AI gate reads the team's own view**, never true overall? _Recommend yes (#9's rule)._
 4. **The 26-week "just signed" block becomes the player's choice**, not a rule? _Recommend yes (not a pro rule)._
 5. **Free agency:** opening day in hours, verbal fall-through by rival gap / personality / agent, a fogged
-   "considering" list, simple visits now, tampering later? _Recommend yes._
+   "considering" list, simple visits now, tampering later? _Recommend yes._ _(Tampering later dropped by #60.)_
 6. **Trades:** a finder on your staff's fogged values, a trade block, incoming offers as to-do items that stop only on
-   deadline and draft day, multi-team trades later? _Recommend yes._
+   deadline and draft day, multi-team trades later? _Recommend yes._ _(Multi-team trades: #61.)_
 7. **Undrafted scramble** with a bonus budget and players choosing by money and opportunity? _Recommend yes._
 8. **Holdouts:** #40 the money and rules, #6 the ladder; holdouts can rarely last into the season? _Recommend yes._
 9. **No-trade clause as a real contract term** that blocks trades unless waived, no service rule; permission to seek a

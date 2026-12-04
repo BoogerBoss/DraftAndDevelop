@@ -1,7 +1,10 @@
 # #3 Scheme knowledge for players — proposal
 
 _Status: **approved by Rob 2026-11-19** (all recommended yeses; Q5 with a disadvantage; Q6 TBD in backlog #35;
-slower growth targets to 20). Group 3 of the implementation order. Folded into 00 §4._
+slower growth targets to 20). Group 3 of the implementation order. Folded into 00 §4. Note 2026-12-03: the "TBD in
+#35" item is the §6 unnamed prospect trait (13 on arrival); question 6 below is Scheme guru, which §4 uses (×1.2).
+_Q6 stays **TBD with #35** (Rob 2026-12-03: genuinely undecided, settled in the traits review); Scheme guru's ×1.2 in §4 is a placeholder until then. #35 is parked, so the §6 trait has no owner yet either._ body
+updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 
@@ -102,8 +105,8 @@ Formula: rating offset = P − 14 below 14 (at most −12), 0 from 14 to 16, (P 
   multiplies it, and the week's install (sim-integration-notes §3.3) multiplies it again on the plan's calls.
 - **Pre-snap checks:** QBs, centres and MIKE / safeties making calls get fewer check options below Competent
   (e.g. Learning: protection slides only; Competent: + run / pass checks; Proficient: the full menu). Placeholder.
-- **Order with the other modifiers:** true rating → × position proficiency (#26) → scheme offset → rust (04 T2) →
-  morale (05 L2).
+- **Order with the other modifiers** (Q10): true rating → × position proficiency (#26) → scheme offset → rust (#32)
+  → morale (05 L2) → consistency (#31) → in-game energy (#32).
 - **Staff on game day:** the play-caller's scheme proficiency scales his **play-calling** and the game-plan holder's
   **game-plan** rating for that scheme: × (0.7 + 0.3 × P ÷ 17), **rising all the way to 20** (Rob 2026-11-19): 20 ×1.05, 19 ×1.04, 18 ×1.02, Expert 17 1.0,
   Proficient 14 0.95, Competent
@@ -124,7 +127,7 @@ Runs in progression's weekly step for every player and coach.
 | Learning | ×0.8–1.2 (progression §5e) |
 | Teaching | ×0.7–1.3: half from the effective **Mental** of his group's position-coach duty (group slider, stretch, shared; 04 A4), half from how well his side's coaches on duty know the scheme. Coaches: from the play-caller's proficiency above his own (learning under a better coach) |
 | Coachability (players) | ×0.9–1.1 |
-| Scheme guru on his side's staff | ×1.2 (question 6) |
+| Scheme guru on his side's staff | ×1.2 (question 6; TBD with #35) |
 | Room | (20 − P) ÷ (20 − P + 3), **× 0.4 from 14 to 17 and × 0.25 above 17** (Rob 2026-11-19: reaching 20 is a career-long achievement in one system) |
 | Relearning | ×2 until back to his old peak (04 A2) |
 | Cap | Players: max(head coach, his side's coordinator) (04 A2). Coaches: side knowledge rating (02 P9) |
@@ -157,8 +160,8 @@ of the season figure.
   calls quick to learn.
 
 ### 6. Where proficiency comes from at the start
-- **Prospects:** one **college scheme** (the nearest pro family) at 4–9 and 1–3 elsewhere, plus similarity. The
-  **An unnamed trait (Rob 2026-11-19; backlog #35)** makes a prospect enter the league at about **13** in his best
+- **Prospects:** one **college scheme** (the nearest pro family) at 4–9 and 1–3 elsewhere, plus similarity. An
+  **unnamed trait (Rob 2026-11-19; backlog #35)** makes a prospect enter the league at about **13** in his best
   scheme (replaces the System product profile, gone with #2). Scouts see it as a note ("ran a
   pure Air Raid at college").
 - **Veterans and coaches at league start:** a short career history of team schemes, run through the growth and fade
@@ -170,7 +173,10 @@ of the season figure.
   from well-run teams in your system are worth more (04 A2; #9 valuation).
 - **A new play-caller** brings his preferred scheme (04 A2). From the day the hire is made, the projection tool
   shows the cost; the change takes effect at his first practice week.
-- **Mid-season play-caller change:** by 04 A2 the new caller's scheme runs at once. See question 5.
+- **Mid-season play-caller change** (Q5, Rob 2026-11-19): an interim play-caller may keep the current scheme for the
+  rest of the season, at an obvious disadvantage when he isn't proficient in it: his play-calling and game plan run
+  at his own proficiency (§3), and his growth in it starts from there. In the offseason the new caller's scheme runs
+  (04 A2).
 - **Learning period:** not a separate rule. It is what the team's low per-player numbers do on the field, and it
   ends as they grow. Its estimated length (weeks until team proficiency reaches Competent) is what you see.
 
@@ -202,7 +208,7 @@ sim (players do).
 - **Friday practice report:** scheme understanding named in the practice grade's Why?.
 - **Monday recap:** busts counted, with the cause where it's knowledge ("3 assignment errors, 2 by players new to the
   system").
-- Words follow 04 A2's ladder until #24 sets one standard.
+- Words follow #24's wording standard (approved 2026-11-20).
 
 ## AI teams
 - Same rules and numbers. AI GMs weigh scheme knowledge in signings and trades (a small part of fit; #9) and weigh

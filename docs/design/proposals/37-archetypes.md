@@ -1,6 +1,6 @@
 # #37 Confirm archetypes — proposal
 
-_Status: **parked 2026-11-28; play styles settled by #108 (approved 2026-11-30**: QB five kept, RB Pass-catching back and Between the tackles, LB Green dot, safety four styles, Edge keeps Outside linebacker; see 108-roles-review.md). Rob 2026-11-30: Q1 no (DL and Edge both keep Power rusher); Q3 already decided (types derived from the rolled traits, Balanced when none is close); Q4 yes (staff get the same personality types). **Done with #108.** Group 10b. Answers so far are below._
+_Status: **parked 2026-11-28; play styles settled by #108 (approved 2026-11-30**: QB five kept, RB Pass-catching back and Between the tackles, LB Green dot, safety four styles, Edge keeps Outside linebacker; see 108-roles-review.md). Rob 2026-11-30: Q1 no (DL and Edge both keep Power rusher); Q3 already decided (types derived from the rolled traits, Balanced when none is close); Q4 yes (staff get the same personality types). **Done with #108.** Group 10b. Answers so far are below. body updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 - **Play-style archetypes** (`positions.json`): "how he plays", the closest match of his ratings and tendencies,
@@ -25,39 +25,61 @@ _Status: **parked 2026-11-28; play styles settled by #108 (approved 2026-11-30**
   around its profile, and the label is then recalculated from his traits.
 
 ## The design
-1. **Each name used once.** Three play-style names are shared by two groups:
-   | Shared name | Keep | Rename |
-   |---|---|---|
-   | Field general | QB | LB → **Signal caller** |
-   | Playmaker | CB | S → **Takeaway artist** |
-   | Power rusher | Edge | DL → **Bull rusher** |
-2. **Names that aren't styles:**
-   - Edge **Outside linebacker** stays (Rob 2026-11-28).
-   - Specialists: **Accurate** becomes **Precision kicker**. **Long snapper** is a position, so it gets no
-     archetype; add **Directional punter** (placement over distance).
-3. **Personality archetypes are derived, never a recipe** (the backlog's rule):
+_Rewritten 2026-12-03 to Rob's answers (below) and #108. The play-style names and weights are #108's; this list
+only gathers them._
+1. **Play styles (final list, #108):**
+   | Group | Play styles |
+   |---|---|
+   | QB | Pocket passer · Conductor (was Field general) · Gunslinger · Extender (was Scrambler) · Dual threat |
+   | RB | Between the tackles (was Power back) · Elusive back · Pass-catching back (was Receiving back) · Workhorse back · Speed back · Every down back |
+   | FB | Lead blocker · Receiving fullback · Short-yardage runner |
+   | WR | Deep threat · Possession · Route runner · Contested catch (was Big body) · YAC threat |
+   | TE | Traditional TE · Pass catcher · Move TE |
+   | OL | Road grader · Pass protector · Zone mover · Technician |
+   | DL | Run stuffer · Penetrator · Power rusher |
+   | Edge | Speed rusher · Power rusher · Edge setter · Outside linebacker |
+   | LB | Run stopper · Coverage backer · Sideline chaser · Green dot (was Field general; Blitzer removed) |
+   | CB | Press man corner · Off man corner · Cover 2 corner · Cover 3 corner · Cover 4 corner |
+   | S | Centre fielder · Split safety · Box safety · Big nickel |
+   | K / P | Big leg · Accurate (both kickers and punters) |
+   - **Shared names:** DL and Edge both keep **Power rusher** (Q1 no). Pocket passer is both a QB role and a style on
+     purpose (#108).
+   - **No renames** to Signal caller, Takeaway artist, Bull rusher, Precision kicker or Directional punter. **No
+     long-snapper style.**
+   - **Every down back** uses #108's weights (he wins when all five areas sit above his own average).
+2. **Play styles sit alongside roles:** the role is his job and grade (#26, #108); the play style is a display label
+   for how he does it. Style weights only choose the label.
+3. **Personality types are derived, never a recipe** (the backlog's rule; Q3):
+   - They're called **personality types**, not archetypes.
    - The generator rolls the 9 traits directly (#2's stacked rolls), with the mild links between traits from #27
      (for example, work ethic and professionalism tend to go together).
-   - The label is always the closest profile to his current traits, or Steady when none is close.
-   - How often each label appears then **emerges** from the rolls. The soak checks that it stays near today's mix,
-     and the generator's links get tuned, not the labels.
-4. **Coaches and everyone else (#27):** staff carry the same 9 traits, so they get the **same 12 labels**, derived
-   the same way. A retired player keeps his label into coaching.
-5. **Display:** both labels sit on the person page (#71): the play style under the position, the personality word in
-   the header. Why? names the traits behind the label.
+   - His type is always the closest profile to his current traits, or **Balanced** when none is close (the 0.55
+     threshold stays; average players are not fitted into a type).
+   - **18 types plus Balanced:** today's 11 with three renames (Captain → **Natural leader**, Hothead →
+     **Wildcard**, Locker-room cancer → **Me first**), plus the seven new ones in Rob's answers (Loyalist, Showman,
+     Stubborn, Hungry, Student, Sensitive, Private).
+   - How often each type appears then **emerges** from the rolls; the generator's links get tuned, not the types.
+4. **Coaches and everyone else (#27; Q4):** staff carry the same 9 traits, so they get the **same personality
+   types**, derived the same way. A retired player keeps his type into coaching.
+5. **Display:** the card shows overall · position · play style (#108). The personality type goes on his card too,
+   likely above the personality ratings. _Open: the exact placement of the personality type on the card._ Why?
+   names the traits behind the type.
 
 ## Soak checks
-- Every play-style archetype appears in each group; no group has one archetype above about 50 %.
-- The personality label mix stays within a few points of today's weights. About 10 % are Steady; Locker-room
-  cancer stays rare (about 2 %).
+- Every play style appears in each group; no group has one style above about 50 %.
+- Every personality type appears. About 10 % are Balanced; Me first stays rare (about 2 %). _Open: target shares
+  for the seven new types._
 
 ## Build notes
-Rename the five labels in `positions.json`; drop the long-snapper archetype; add Directional punter. Remove
-`weight` and the draw-first step from `personality.json` (profiles stay as label targets); add the trait links to
-the generator. Migrate saves (labels are recalculated anyway).
+`positions.json`: apply #108's play-style list and weights (the renames above, the five CB and four S styles, Blitzer
+out, Every down back in, no long-snapper style). `personality.json`: rename to personality types (Natural leader,
+Wildcard, Me first, Balanced), add the seven new profiles, remove `weight` and the draw-first step (profiles stay as
+type targets); add the trait links to the generator. Staff read the same file. Migrate saves (types are recalculated
+anyway).
 
 ## Questions for Rob
-- **Q1.** The renames: LB Signal caller, S Takeaway artist, DL Bull rusher? _Recommend yes._
+- **Q1.** The renames: LB Signal caller, S Takeaway artist, DL Bull rusher? _Recommend yes._ (Rob: no; see the
+  status line and #108.)
 - ~~Q2~~ settled: Big leg and Accurate for kickers and punters (Rob 2026-11-28).
 - **Q3.** Personality labels derived from the rolled traits, with no recipe? _Recommend yes: it's the backlog's
   rule._

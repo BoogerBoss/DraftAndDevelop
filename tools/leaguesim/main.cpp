@@ -105,9 +105,16 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why)
         health_game_day(w, team, weeks + 1);
     }
     const GameRequest req{g->id, season, weeks + 1, g->home, g->away, g->neutral, false, false, w.seed ^ Rng::hash("booth/" + g->id)};
+    // The day's other games first (they kick off together; the booth tells them in progress at its breaks, the finals
+    // after): the engine's scoreboard, as on a game day in the front end.
+    std::vector<GameRequest> others;
+    for (const auto& sg : w.season.schedule.games)
+        if (sg.week == weeks + 1 && sg.id != g->id)
+            others.push_back({sg.id, season, weeks + 1, sg.home, sg.away, sg.neutral, false, false, w.seed ^ Rng::hash("booth/" + sg.id)});
+    engine.play(w, others);
     const SimMatch m = prepare_sim_match(w, req, false);
     const fcall::RuleSet rules = fcall::load_rules();
-    const fcall::BoothInfo info = booth_info(w, m, &engine);
+    const fcall::BoothInfo info = booth_snapshot(w, m, &engine, std::make_shared<std::vector<std::string>>());
     const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, info);
     std::ostringstream o;
     o << "Week " << weeks + 1 << ", " << w.L.team(g->away).fullName << " at " << w.L.team(g->home).fullName << " (after " << weeks

@@ -380,7 +380,7 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
         for (std::size_t i = next++; i < games.size(); i = next++)
             if (!theirs[i]) {
                 out[i] = run(prep[i]);
-                board->add({out[i].gameId, out[i].home, out[i].away, out[i].score[0], out[i].score[1]});
+                board->add({out[i].gameId, out[i].home, out[i].away, out[i].score[0], out[i].score[1], out[i].quarters});
             }
     };
     std::vector<std::thread> pool;

@@ -1,7 +1,7 @@
 # #129 Option routes by coverage technique — proposal
 
 _Status: **approved 2026-12-02** (all questions), rewritten the same day (Rob: **a route only converts when the play design draws it
-as an option route**; nothing converts on its own). Sim (the 3d session). Research: `reports/Route conversions by
+as an option route**; nothing converts on its own); body updated to the answers 2026-12-03 (proposal review). Sim (the 3d session). Research: `reports/Route conversions by
 coverage technique.md` (notes in `research_notes/Route conversions by coverage technique/`). **Every rate here is an
 estimate held to measured envelopes: needs testing** (the #20 test tiers, #116's paired test). No league trademarks._
 
@@ -9,7 +9,9 @@ estimate held to measured envelopes: needs testing** (the #20 test tiers, #116's
 - **Automatic adjustments on ordinary routes:** each receiver reads man or zone (by **coverage recognition**);
   curls, hitches and drags settle in zone windows; digs sit against two-high; seams bend or split by the safeties;
   corners flatten or push by one-high / two-high; routes stretch to the sticks on 3rd and 4th down. They run on every
-  play today, drawn or not (see Q5).
+  play today, drawn or not. **This changes** (Rob, Q5): settling in zone windows and stretching to the sticks stay as
+  technique on every route; the seam, corner and dig adjustments become drawn option routes (the table below) and no
+  longer fire on ordinary routes.
 - **One drawn option route:** the Y-option (break away from a man defender's leverage, sit against zone).
 - **The hot throw** against a blitzer; the QB's approved ratings for reading (#89): **pre-snap**, **coverage
   recognition** (what he sees after the snap: man or zone, the shell, who's where), **progressions** (how well he works
@@ -44,6 +46,9 @@ always know, from the play art, which routes can change and how. There's no syst
    | **Go / hook** | cushion not broken by 8–10, defender high | hook |
    | | one-high, no separation by ~15 | comeback |
    | **Seam read** | safety rotates away / stays middle / rotates to him | seam / hook at 15–18 / across his face |
+   | **Corner read** (Q5, from today's automatic corner adjustment) | two-high / one-high / man or zero | **flatten** (to about 16 yd, caught 15–18 under the half safety) / **push** (to about 24 yd, past the curl-flat) / as drawn: the built adjustment (rulebook §14) |
+   | **Dig read** (Q5, from today's automatic dig adjustment) | two-high zone | sit in the window (17 yd across, nobody within 4 yd) |
+   | | one-high or man | run as drawn (the built adjustment, rulebook §14) |
    | **Hot** | blitzer in his area, steps 1–3 | replace the blitzer, break inside the next defender |
 
    Against trail, press-bail and squat corners the research has no written rules; the estimates are folded in:

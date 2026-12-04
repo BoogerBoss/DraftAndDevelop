@@ -1,7 +1,8 @@
 # #125 GM hot-seat behaviour — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1–Q6 yes; each response a scaled valuation shift). Group 13b (Rob 2026-12-01, from the review of whether owner standing touches AI
-GMs). AI behaviour only: no new rules for you. Every number is a placeholder to tune._
+_Status: **approved 2026-12-02** (Rob: Q1–Q6 yes; each response a scaled valuation shift); body updated to the answers 2026-12-03 (proposal review). Group 13b (Rob 2026-12-01, from the review of whether owner standing touches AI
+GMs). AI behaviour, with one rule that also applies to you: a rebuild declared under pressure buys less patience
+(Q6, design 2). Every number is a placeholder to tune._
 
 ## What exists today
 - **Owner standing (#15, approved):** every GM, yours and the AI's, has a standing with his owner (five areas, a
@@ -28,7 +29,7 @@ GMs). AI behaviour only: no new rules for you. Every number is a placeholder to 
    | Response | Who leans to it | What changes | Odds (placeholder) |
    |---|---|---|---|
    | **All in** | competitive, aggressive, high ego, older or late in his career | horizon shifts hard to this season (on top of his direction, about Win now's weights); risk tolerance up; deadline buyer; trades future picks and young players for veterans; signs older free agents; pays more | about 30 % |
-   | **Hold steady** | professional, patient, secure (a long contract, a past title) | nothing changes; trusts the plan | about 55 % |
+   | **Hold steady** | professional, patient, secure (a long contract, a past title) | keeps the plan, apart from the small win-now lean every GM under pressure has (point 3) | about 55 % |
    | **Play it safe** | cautious, low ego, younger | avoids anything that can look bad: no big trades, no risky contracts, keeps his picks, favours sure things | about 15 % |
 
    A fourth path, **the reset:** a GM on the hot seat whose roster projects poorly may declare a **Rebuild** (#80) to
@@ -39,7 +40,8 @@ GMs). AI behaviour only: no new rules for you. Every number is a placeholder to 
    - **Declared under pressure, it buys less** (Q6): at Low, the patience counts half; at Very low, a quarter ("too
      late to call it a rebuild"). Same rule for you, so a rebuild declared to save your job is worth less than one
      declared with a secure job.
-   - Then his response becomes Hold steady with Rebuild's horizon (the direction does the rest).
+   - Then his response becomes Hold steady on Rebuild's horizon **without the win-now lean** (Rob 2026-12-03: a
+     rebuild and a push for this season pull against each other).
 3. **Every response is a valuation shift, scaled** (Rob 2026-12-02; Q3): each of the three moves #9's value the same
    few levers by its own full-size shift, and how much of it he applies is a **scale from 0 to 1**:
    - **scale = pressure × his lean:** pressure 0.5 at Low, 1.0 at Very low, +0.25 in his contract's last year (at most

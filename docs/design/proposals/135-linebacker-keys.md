@@ -1,6 +1,6 @@
 # #135 Defensive keys and run fits — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1–Q7 yes, Q4 existing ratings), rewritten after the pro research run (Rob asked for a thorough pro pass). Sim (the 3d
+_Status: **approved 2026-12-02** (Rob: Q1–Q7 yes, Q4 existing ratings), rewritten after the pro research run (Rob asked for a thorough pro pass); body updated to the answers 2026-12-03 (proposal review). Sim (the 3d
 session). Research: `reports/Pro defensive keys and run fits.md` (five pro-focused passes: line, linebackers, run
 fits by coverage, defensive backs, measured data) on top of `research_notes/Defensive keys and run fits/`. Grades in
 the report: measured, coach or film sourced, estimate. **No public source gives key truth rates, reaction times or
@@ -52,9 +52,10 @@ safety fill times; those are estimates held to measured outcome targets.** Every
    parts**, the baseline the measured 2.3 and 1.0 yards in half a second on outside zone, less on other concepts;
    recovery (stopping and turning) is the real cost, tuned so the middle linebacker's wasted path averages about 7.5
    yards. The bite never fades within a game. #131's play-action looks bite through the keys.
-4. **Who bites, and how much** (Q4): two parts measured separately. Choice: **use existing ratings** (sideways bite
-   from scheme discipline, downhill bite from aggression, both shortened by play recognition), or **add two
-   ratings** (sideways and downhill discipline, as the research suggests). Faster run-flow means more bite either way.
+4. **Who bites, and how much** (Q4, Rob: existing ratings and tendencies; settled 2026-12-03 with #98): two parts
+   measured separately. **Sideways bite** from scheme discipline. **Downhill bite** from the **aggression tendency as
+   #98 uses it: when he commits** (an early committer is the one a false key pulls downhill). **Play recognition** sets
+   how far he goes before he stops and recovers. No new ratings. Faster run-flow means more bite.
 5. **Run-fit roles by front, coverage and call** (Q5): force, alley or second fitter, cutback, as the report's table
    (two-high: six box fitters plus a late safety, arriving earlier the shallower he plays; Cover 2: the corner forces
    and doesn't fold; one-high sky, buzz and cloud; man-free with man-to-run on a blocking tight end; zero with no
@@ -84,6 +85,12 @@ one-high and two-high runs equal within ±0.01 expected points; light boxes abou
 carry; two-high about 42 % of dropbacks and blitzed about 10 %; play-action about +0.085 expected points a play;
 RPOs 8–10 % of plays, about 75 % handed off; pressure 10.3 % a rush at 2.9 s.
 
+_Superseded by #141 and #143 (2026-12-03) where they overlap: the play-action edge (+0.085 here) is now #143's
+adjusted band, the box-count shares and yards per extra box defender are #141's bands and #143's adjusted effect, and
+RPO and blitz rates are #141's; see 143-situation-adjusted-effects.md and the soak register's League calibration card.
+How often teams call them by situation is #147 (147-ai-calling-from-data.md). The two-high share here (about 42 % of
+dropbacks) still differs from #130's figure; one figure and unit is not yet picked._
+
 ## Interactions
 Rulebook run recognition, run fits (§17), the pull read · #98 play-action bite · #129 option routes · #130 pre-snap
 identifiers · #131 play-action looks · #134 cut blocks · #112 coverage actions · #97 play calling · #36 scouting ·
@@ -98,7 +105,7 @@ Option offence (suggested below); new coverages.
   picture (#130)? _Recommend yes._
 - **Q3.** False keys tagged per concept; bite in sideways and downhill parts from the measured baseline, recovery as
   the cost, never fading? _Recommend yes._
-- **Q4.** Who bites: existing ratings (scheme discipline sideways, aggression downhill, play recognition shortening
+- **Q4.** _(Settled 2026-12-03: aggression is the tendency, when he commits, as #98.)_ Who bites: existing ratings (scheme discipline sideways, aggression downhill, play recognition shortening
   both) or two new ratings (sideways and downhill discipline)? _Recommend existing ratings._
 - **Q5.** Run-fit roles by front, coverage and call, with spill or box as a call, crack-replace, a safety fit style and
   the safety's key per coverage call? _Recommend yes._

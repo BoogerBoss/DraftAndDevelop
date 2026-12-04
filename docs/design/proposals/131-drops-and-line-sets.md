@@ -1,6 +1,6 @@
 # #131 Drops and offensive line sets — proposal
 
-_Status: **approved 2026-12-02** (Rob: Q1–Q5 yes with no bonuses: twists, pressure by drop and play-action's value all come from the play itself). Sim (the 3d session). Research: `research_notes/Drops and line sets/notes.md` (on top
+_Status: **approved 2026-12-02** (Rob: Q1–Q5 yes with no bonuses: twists, pressure by drop and play-action's value all come from the play itself); body updated to the answers 2026-12-03 (proposal review). Sim (the 3d session). Research: `research_notes/Drops and line sets/notes.md` (on top
 of `reports/NFL pass play timing.md`). Set depths, set shares and pull shares have **no public measurements**; those
 numbers are coaching values or estimates, held to measured envelopes. **Every number to test.** Generic names; no
 league trademarks._
@@ -36,7 +36,10 @@ league trademarks._
   46 / 45 %. Five-man protection on 70 %+ of dropbacks, pressured about 40 %.
 - **Play-action (measured):** about 25 % of dropbacks (2024–25; a team high 38 %); 86 % of under-centre dropbacks
   are play-action (12.5 % from the gun); worth about +0.05 EPA a play, **only on throws of 8+ air yards**; boots
-  about 2 a game for most teams (sack 3.5 %, interception 0.9 %).
+  about 2 a game for most teams (sack 3.5 %, interception 0.9 %). _Superseded by #141 and #143 (2026-12-03): the
+  play-action share and edge targets are now #141's band and #143's adjusted effect (an edge with slightly **more**
+  sacks than a straight dropback, not fewer); see 143-situation-adjusted-effects.md and the soak register's League
+  calibration card. How often each team calls it by situation is #147 (147-ai-calling-from-data.md)._
 - **Play-action line looks:** **hard** (the line fires out 2–3 steps and holds at the line: the biggest linebacker
   pull, weaker against delayed blitzes and twists, the throw about 0.4 s later); **soft** (pass sets, a backfield
   fake only); **boot / naked** (the line zone-steps away, the QB rolls back); **pull** (a guard, a tackle or even the
@@ -78,8 +81,10 @@ league trademarks._
    boots, the pull for gap play-action).
 
 ## Targets to test (Q5)
-Pressure by drop within a few points of the measured table (an outcome of whole plays); play-action about 25 % of dropbacks with fuller
-playbooks (Rob: playbook-dependent, like motion, not tuned until then); its EPA edge showing only past 8 air yards (an outcome, no rule); boots'
+Pressure by drop within a few points of the measured table (an outcome of whole plays); play-action's share of
+dropbacks with fuller playbooks (Rob: playbook-dependent, like motion, not tuned until then; the band is #141's, and
+#147 for the spread by team and situation); its edge as #143 sets it (from longer completions, slightly more sacks),
+showing mostly past 8 air yards (an outcome, no rule); boots'
 sack rate low (about 3–4 %); ineligible-downfield fouls rare; every pass-set rating showing an effect in the paired
 test.
 

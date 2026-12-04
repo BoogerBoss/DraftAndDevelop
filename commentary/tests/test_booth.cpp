@@ -66,9 +66,10 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
             if (l.slot != "story" && l.slot != "segment" && l.slot != "note" && l.slot != "angle" && l.slot != "injury" &&
                 l.slot != "interview" && l.rule.rfind("seg.", 0) != 0 && l.rule.rfind("story.", 0) != 0 && l.rule.rfind("injuf.", 0) != 0)
                 CHECK_MESSAGE(l.text.find(" Player") == std::string::npos, l.text);
-            // the crew by full name, and who they are (Rob 2026-12-01)
-            if (l.rule == "seg.open") {
-                const bool who = l.text.find("Quinn Marlow") != std::string::npos && l.text.find("linebacker") != std::string::npos;
+            // the crew by full name, no resume (Rob 2026-12-01; voice bible 2026-12-04: a name, not a resume)
+            if (l.rule.rfind("seg.open", 0) == 0 && l.rule.find("analyst") == std::string::npos) {
+                const bool who = l.text.find("Quinn Marlow") != std::string::npos && l.text.find("Dale Harmon") != std::string::npos &&
+                                 l.text.find("linebacker") == std::string::npos;
                 CHECK_MESSAGE(who, l.text);
             }
             // a false start: the flag before the snap, and where it looks to be
@@ -205,6 +206,23 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
         MESSAGE(l.rule << ": " << l.text);
     }
     REQUIRE(!stories.empty());
+    // The line link (voice bible 2026-12-04: a line answers the line before): a line that picks up a subject comes
+    // straight after a line on the same snap that said it; and the open has at least one.
+    {
+        const std::vector<Line>& all = g.booth->lines();
+        int links = 0;
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            if (all[i].link.empty()) continue;
+            ++links;
+            REQUIRE(i > 0);
+            const Line& before = all[i - 1];
+            CHECK(before.snap == all[i].snap);
+            CHECK_MESSAGE(std::find(before.says.begin(), before.says.end(), all[i].link) != before.says.end(),
+                          before.text << " -> " << all[i].text);
+            MESSAGE("link " << all[i].link << ": " << before.text << " -> " << all[i].text);
+        }
+        CHECK(links >= 1);
+    }
     // Before kickoff: the matchup (a rivalry, the rematch).
     CHECK(stories.front()->snap == -1);
     bool rematch = false;
@@ -985,4 +1003,172 @@ TEST_CASE("names: the surname in the game action; off the field the full name ab
     MESSAGE("injury lines: full name " << off_full << ", surname only " << off_last);
     CHECK(off_full > 0);
     CHECK(off_last > 0);
+}
+
+// Rob's note 2026-12-03: "no comments on age, size, career, tendencies or personality". Age and career are public (the
+// media guide); style only as the film shows it; personality only as what a man says in his interview, never the label.
+TEST_CASE("player colour: age and career on a big play, the QB's age in his story, his voice in the interview")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int career = 0, story = 0, voice = 0, old_iv = 0, size = 0, tall = 0;
+    for (std::uint64_t seed = 111; seed <= 122; ++seed) {
+        BoothInfo bi = info(seed);
+        // the home side: a 34-year-old quarterback in his 13th season; every other man 28, his 6th season, all with this
+        // team; the visitors 25 in their fourth season (no career line: their size instead). Voices by slot (1-6).
+        bi.background = [](int team, int p, Facts& f, Tokens& t) {
+            const bool qb = team == 0 && p == fsim::kPersonQB;
+            const bool back = team == 0 && p == fsim::kPersonReceiver + 4; // a 33-year-old back (his interview)
+            const int age = qb ? 34 : back ? 33 : team == 0 ? 28 : 25, nth = qb ? 13 : back ? 11 : team == 0 ? 6 : 4;
+            f["age"] = age;
+            t["age_words"] = number_words(age);
+            f["season_nth"] = nth;
+            t["season_words"] = ordinal_words(nth);
+            f["years_team"] = nth;
+            t["team_years_words"] = ordinal_words(nth);
+            f["one_team"] = team == 0;
+            f["years_pro"] = nth - 1;
+            f["voice"] = 1 + (p % 6);
+            // sizes: the home quarterback 6-5, 250 (tall); the visitors' men big for their positions
+            f["height_in"] = qb ? 77 : 74;
+            f["weight_lb"] = qb ? 250 : 260;
+            t["height_words"] = qb ? "six-five" : "six-two";
+            t["size_words"] = qb ? "six-five, two-fifty" : "six-two, two-sixty";
+            if (team == 1) f["size_kind"] = 1;
+            if (qb) { // a season so far, for his story at the first drive
+                f["season_games"] = 5;
+                f["season_att"] = 160;
+                f["season_comp"] = 104;
+                f["season_pass_yds"] = 1240;
+                f["season_pass_td"] = 9;
+                f["season_int"] = 3;
+            }
+        };
+        const Broadcast b = broadcast_game(setup(seed), rs, bi);
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("ang.career.", 0) == 0) {
+                ++career;
+                std::string low = l.text;  // a line may open with the number ("Sixth season for...")
+                for (char& c : low) c = char(std::tolower(static_cast<unsigned char>(c)));
+                CHECK_MESSAGE((low.find("thirty-four") != std::string::npos || low.find("sixth") != std::string::npos ||
+                               low.find("twenty-two") != std::string::npos || low.find("thirteenth") != std::string::npos ||
+                               low.find("lifer") != std::string::npos || low.find("thirty-three") != std::string::npos || low.find("eleventh") != std::string::npos),
+                              l.text);
+            }
+            if (l.rule == "story.qb.old") {
+                ++story;
+                CHECK(l.text.find("thirty-four") != std::string::npos);
+            }
+            if (l.rule.rfind("iv.voice.", 0) == 0) {
+                ++voice;
+                CHECK(l.slot == "interview");
+                CHECK((l.text.find("told us") != std::string::npos || l.text.find("this week") != std::string::npos));
+            }
+            old_iv += l.rule == "iv.old";
+            if (l.rule.rfind("ang.size.", 0) == 0) {
+                ++size;
+                CHECK(l.text.find("six-two") != std::string::npos);
+            }
+            tall += l.rule == "story.qb.tall";
+            // never the personality label, never a number for it
+            for (const char* w : {"Captain", "Diva", "Hothead", "Mercenary", "Coaster", "cancer", "Free spirit", "personality"})
+                CHECK_MESSAGE(l.text.find(w) == std::string::npos, l.rule << ": " << l.text);
+        }
+    }
+    MESSAGE("career angles " << career << ", QB age stories " << story << ", interview voices " << voice << ", veteran interviews " << old_iv);
+    CHECK(career > 0);
+    CHECK(story > 0);
+    CHECK(voice > 0);
+    CHECK(old_iv > 0);
+    MESSAGE("size angles " << size << ", tall QB follow-ups " << tall);
+    CHECK(size > 0);
+    CHECK(tall > 0);
+}
+
+// Rob 2026-12-03: the open says who kicks off; the second half's kickoff too.
+TEST_CASE("the half's first kickoff is set up before the kick: who kicks, who receives")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    for (std::uint64_t seed = 131; seed <= 136; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        int open = 0, half = 0;
+        bool kick_before = false;
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("koset.", 0) == 0) {
+                CHECK(l.slot == "segment");
+                (l.rule.rfind("koset.open", 0) == 0 ? open : half) += l.rule.rfind("koset.ot", 0) == 0 ? 0 : 1;
+                if (l.quarter == 1) CHECK_FALSE(kick_before); // before the opening kick's call
+            }
+            if (l.slot == "kick" && l.quarter == 1) kick_before = true;
+        }
+        CHECK(open == 1);
+        CHECK(half == 1);
+    }
+}
+
+// #90 momentum as the crew feels it: a team getting rolling, a swing, the run over, a timeout to stop it.
+TEST_CASE("momentum: said before a snap, never the same line twice, at most a handful a game")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int notes = 0, games_with = 0;
+    for (std::uint64_t seed = 141; seed <= 152; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        std::set<std::string> said;
+        int here = 0;
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule.rfind("mom.", 0) != 0) continue;
+            ++here;
+            if (l.slot == "note") CHECK(l.at < 0);
+            CHECK_MESSAGE(said.insert(l.text).second, l.text);
+        }
+        CHECK(here <= 8);
+        notes += here;
+        games_with += here > 0;
+    }
+    MESSAGE("momentum lines " << notes << " in " << games_with << " of 12 games");
+    CHECK(games_with >= 4);
+}
+
+// Around the league in progress (#110 group 4): the other games' scores at our breaks (their points by quarter), the
+// finals after our game; each game at most twice (once in progress, once final).
+TEST_CASE("around the league: in progress at the breaks, finals after the game")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    BoothInfo b = info(161);
+    b.elsewhere = []() {
+        BoothInfo::Story a, c;
+        // the Monarchs (a division rival of the home team) trail 0-7 after one, 3-14 at the half, lose 10-24
+        a.facts = {{"rival_side", 0}, {"rival_home", 1}, {"rival_away", 0}, {"same_conf", 1}, {"margin", 14}, {"tie", 0}, {"rival_lost", 1},
+                   {"hq1", 0}, {"hq2", 3}, {"hq3", 7}, {"hq4", 0}, {"hq5", 0}, {"aq1", 7}, {"aq2", 7}, {"aq3", 3}, {"aq4", 7}, {"aq5", 0}};
+        a.tokens = {{"game_id", "G7"}, {"home_team", "Monarchs"}, {"away_team", "Pilots"}, {"winner", "Pilots"}, {"loser", "Monarchs"},
+                    {"final_score", "twenty-four to ten"}, {"rival_team", "Freedom"}};
+        c.facts = {{"rival_side", -1}, {"same_conf", 0}, {"margin", 3}, {"tie", 0}, {"rival_lost", 0},
+                   {"hq1", 3}, {"hq2", 7}, {"hq3", 0}, {"hq4", 10}, {"hq5", 0}, {"aq1", 0}, {"aq2", 0}, {"aq3", 7}, {"aq4", 10}, {"aq5", 0}};
+        c.tokens = {{"game_id", "G8"}, {"home_team", "Comets"}, {"away_team", "Larks"}, {"winner", "Comets"}, {"loser", "Larks"}, {"final_score", "twenty to seventeen"}};
+        return std::vector<BoothInfo::Story>{a, c};
+    };
+    const Broadcast g = broadcast_game(setup(161), rs, b);
+    std::vector<const Line*> now, fin;
+    std::map<std::string, int> told;
+    for (const Line& l : g.booth->lines()) {
+        if (l.rule.rfind("elsewhere", 0) != 0) continue;
+        (l.rule.rfind("elsewhere.now", 0) == 0 ? now : fin).push_back(&l);
+        for (const char* t : {"Monarchs", "Comets"})
+            if (l.text.find(t) != std::string::npos) ++told[t];
+    }
+    for (const Line* l : now) MESSAGE(l->rule << ": " << l->text);
+    for (const Line* l : fin) MESSAGE(l->rule << ": " << l->text);
+    REQUIRE(now.size() >= 1);
+    // the rival's game first, at the end of the first: seven to nothing, the Monarchs behind
+    CHECK(now[0]->rule == "elsewhere.now.rival_lost");
+    CHECK(now[0]->text.find("seven to nothing") != std::string::npos);
+    CHECK(now[0]->text.find("end of the first") != std::string::npos);
+    // both finals after the game, the rival's first
+    REQUIRE(fin.size() == 2);
+    CHECK(fin[0]->text.find("twenty-four to ten") != std::string::npos);
+    CHECK(fin[1]->text.find("twenty to seventeen") != std::string::npos);
+    for (const auto& [t, n] : told) CHECK_MESSAGE(n <= 2, t);
 }

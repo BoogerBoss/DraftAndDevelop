@@ -45,6 +45,12 @@ struct Response {
     };
     std::vector<Set> set;
     std::string then;            // a follow-up event, looked up when this line ends
+    // The line link (voice bible: a line answers the line before it). `says`: the subjects this line leaves on the
+    // table ("turnovers", "streak", ...). `after`: variants that pick a subject up, by naming it, said instead of
+    // `lines` when the line just before (same snap, nothing cut between) said that subject. Without it the plain
+    // lines play, so a rule still stands when its setup was cut.
+    std::vector<std::string> says;
+    std::map<std::string, std::vector<std::string>> after;
 };
 
 struct Rule {
@@ -68,6 +74,11 @@ struct EventDef {
     std::vector<std::string> facts, tokens;
     std::vector<TokenNeed> needs;
 };
+
+// The subject of the line just before that this rule picks up: the first of its `after` subjects the query marks
+// (after_<subject> = 1), or "". A rule that links scores one more (it answers the line before).
+std::string link_of(const Rule& r, const Facts& query);
+inline int score_of(const Rule& r, const Facts& query) { return r.score() + (link_of(r, query).empty() ? 0 : 1); }
 
 class RuleSet {
 public:
@@ -106,10 +117,13 @@ public:
     // The next variant of a rule (a shuffle bag). A long variant (kWornWords words or more) is said once a game
     // (reviews 2026-12-01: one analyst paragraph six times in a game); spent() when a rule has nothing left to say.
     int next_variant(const Rule& r, fsim::Pcg32& rng);
+    // The same for a rule's `after` variants on one subject (their own shuffle bag).
+    int next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng);
     bool spent(const Rule& r) const;
     static constexpr int kWornWords = 14;
 
 private:
+    int next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng);
     struct Fact {
         double value = 0;
         int expire = 0; // the snap it ends (0: never)
@@ -125,6 +139,7 @@ struct Pick {
     const Rule* rule = nullptr;
     std::string text;
     int score = 0;
+    std::string link;            // the subject it picked up from the line before ("" none)
     explicit operator bool() const { return rule != nullptr; }
 };
 
@@ -164,10 +179,10 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
     const std::vector<const Rule*> c = candidates(rules, event, query, mem, snap);
     if (c.empty()) return {};
     // The top score's rules: least recently used first, then a roll.
-    const int top = c.front()->score();
+    const int top = score_of(*c.front(), query);
     std::vector<const Rule*> best;
     for (const Rule* r : c)
-        if (r->score() == top) best.push_back(r);
+        if (score_of(*r, query) == top) best.push_back(r);
     int oldest = 1 << 30;
     for (const Rule* r : best) oldest = std::min(oldest, mem.last_used(r->id));
     std::vector<const Rule*> pool;
@@ -175,10 +190,14 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
         if (mem.last_used(r->id) == oldest) pool.push_back(r);
     const Rule* win = pool[pool.size() == 1 ? 0 : rng.next_below(static_cast<std::uint32_t>(pool.size()))];
     if (win->response.chance < 100 && static_cast<int>(rng.next_below(100)) >= win->response.chance) return {};
-    const int v = mem.next_variant(*win, rng);
+    const std::string link = link_of(*win, query);
+    const std::vector<std::string>& lines = link.empty() ? win->response.lines : win->response.after.at(link);
+    const int v = link.empty() ? mem.next_variant(*win, rng) : mem.next_after_variant(*win, link, rng);
     mem.used(*win, snap);
     for (const Response::Set& s : win->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
-    return {win, capitalise(fill_line(win->response.lines[static_cast<std::size_t>(v)], fill)), top};
+    Pick p{win, capitalise(fill_line(lines[static_cast<std::size_t>(v)], fill)), top};
+    p.link = link;
+    return p;
 }
 
 } // namespace fcall

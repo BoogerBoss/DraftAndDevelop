@@ -2,7 +2,7 @@
 
 _Status: **approved 2026-11-27** (Rob: "Yes"; written 2026-11-18, refreshed 2026-11-27 against #15, #17, #18, #49, #78,
 #104). Group 10 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+Every number is a placeholder to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## What exists today
 
@@ -42,7 +42,8 @@ Every number is a placeholder to tune._
 ## Principles
 1. **The slot is the franchise.** History, division, rivalry, city and fan base belong to the slot; a name,
    colours and a logo are a costume. A created or rebranded team is the same franchise in new clothes.
-2. **No real names or logos** (BRIEF; 01 C11). Every typed name is checked.
+2. **No real names or logos** in what ships (BRIEF; 01 C11). Shipped names and the AI name pool are checked; names
+   you type are never blocked (Rob 2026-11-27, section 4).
 3. **Identity is earned** (05 S8): a new name changes how a team looks, not what it is known for.
 4. **No pointless knobs** (06 #18): a rebrand has a real cost and a real fan reaction.
 5. **Setup stays short** (09 7b): creating your team is one optional sub-step of step 4.
@@ -96,7 +97,8 @@ team adds colours, logo and the history choice for your team.
 | **Team identity tags** (05 S8) | Unchanged: earned, never rebranded |
 
 **AI rebrands:** rare (about one every 10–15 seasons league-wide), from a **hand-made pool of alternate names per
-city**. **In** (Rob 2026-11-27).
+city**. **In** (Rob 2026-11-27). _Open: whether AI rebrands ship in v1 or with the alternates after v1 (01 B4), and
+who writes the per-city name pool, since 01 B4's alternate teams are deferred._
 
 **Changing any team's identity outside these rules** is the editors' job (08 8.14, stage 7) and, mid-save, needs
 Commissioner mode (00 §15).
@@ -147,21 +149,23 @@ current players' past stats under the fixed records (01 code notes, stage 5–6)
   history) and a live preview of the team card, helmet colours and logo. Standard setup layout, defaults filled in.
 - **In a save:** a **Brand** view on **Business → Tickets and fans** (09 Sections; no new screen). When the
   business layer is Off that screen is greyed (00 §14), but the Brand view stays usable because a rebrand is your
-  decision (Rob 2026-11-27; the owner only pays), like the owner and facilities screens. It shows the current identity, past identities, the
+  decision, with no owner talk (Rob 2026-11-27; the owner only pays), like the owner and facilities screens. It shows the current identity, past identities, the
   rebrand and throwback buttons with cost, cooldown and the fan forecast in words ("Hardcore fans: strong dislike").
 - **To-do:** "New identity unveiled" (FYI) on draft day.
 - **Team page History tab** (09 6c): identities by season; under Relaunch, the link to the franchise's earlier era.
-- **News:** rebrands (yours and, later, AI teams').
+- **News:** rebrands (yours and AI teams').
 
 ## AI teams
-- Never create teams. Rebrand rarely, later, from the hand-made pool (section 3).
+- Never create teams. Rebrand rarely (about one every 10–15 seasons league-wide), from the hand-made pool (section 3;
+  in, Rob 2026-11-27; timing open there).
 - React to your rebrand only through the market: nothing (identity is cosmetic); fan and merchandise effects are
   your team's alone.
 
 ## Interactions
 - **#18:** the annual meeting and the league timeline are where expansion would later create a slot.
 - **#104 New stadium and relocation:** a relocation keeps the slot's history (same franchise) and changes the city;
-  a new stadium may come with a rebrand.
+  a new stadium may come with a rebrand, but the stadium name changes only at team creation or with a relocation,
+  never in a rebrand (Rob 2026-11-27). _Open: whether a new stadium in the same city keeps the old name._
 - **#17:** rebrand cost grows with the league price index.
 - **#15 owner, 06 O7 fans, #49 marketing director:** approval, fan reaction, softening.
 - **02 #29 legacy traits:** stay per slot, so a rebrand never resets them.
@@ -188,7 +192,7 @@ current players' past stats under the fixed records (01 code notes, stage 5–6)
 1. **The slot is the franchise: a created team always inherits the slot's history, with a Continue / Relaunch
    display choice?** _Recommended: yes — keeps the almanac whole; Relaunch covers "I want my own story"._
 2. **Created team's city: locked slots keep theirs; other slots may pick a like-for-like pool city once that data
-   exists (after v1)?** _Recommended: yes._
+   exists (after v1)?** _Recommended: yes._ _Answered: you type your own city name (Rob's answers)._
 3. **A created team inherits the slot's roster, staff, owner and cap (no empty expansion roster in v1)?**
    _Recommended: yes._
 4. **C9: show the shipped set history at setup (read-only summary in step 2, highlights on step 4's cards), no
@@ -196,15 +200,16 @@ current players' past stats under the fixed records (01 code notes, stage 5–6)
    shipped history costs nothing to show._
 5. **Rebrand: offseason, owner approval as a one-off conversation, the owner reluctant within 5 seasons, ~$8M paid
    by him, fans react?**
-   _Recommended: yes._
+   _Recommended: yes._ _Answered: your decision, no owner talk; fans react (Rob's answers)._
 6. **Throwback (restore a former identity) as a cheaper option hardcore fans like?** _Recommended: yes._
-7. **AI rebrands: rare, from a hand-made name pool, built with the alternates (after v1)?** _Recommended: yes._
+7. **AI rebrands: rare, from a hand-made name pool, built with the alternates (after v1)?** _Recommended: yes._ _Answered: in (Rob's
+   answers); timing open, section 3._
 8. **Logos from a library only in v1; your own image later via editors / mods?** _Recommended: yes._
 9. **01 F23's "under its own name, founding year and identity": founding year stays the slot's (it drives fans)?**
    _Recommended: yes; fix the wording in 01 F23._
 10. **Stadium name in a rebrand:** sponsors carry no naming rights (#49 B7), so the stadium's local name is yours.
     Change it with a rebrand, or any offseason on its own? _Recommended: with a rebrand, or alone when a stadium
-    project finishes (#78)._
+    project finishes (#78)._ _Answered: only at team creation or with a relocation, never in a rebrand._
 
 ## Rob's answers (2026-11-27)
 - **Build your own team:** type your own city name; an option to generate fresh players, staff and the rest at random

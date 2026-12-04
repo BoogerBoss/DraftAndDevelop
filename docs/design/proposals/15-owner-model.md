@@ -2,7 +2,7 @@
 
 _Status: **approved 2026-11-25** (written 2026-11-18, refreshed 2026-11-25). Group 9 of the implementation order.
 Rob's answers override the Refresh, and the Refresh overrides the older sections where they differ. The money limits
-(O4) moved to #49. Every number is a placeholder to tune._
+(O4) moved to #49. Every number is a placeholder to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 ## Refresh (2026-11-25)
 **Approved since 2026-11-18 that this builds on:** #5 relationships, #6 locker room, #7 promises, #13 staff loop, #14
@@ -13,8 +13,8 @@ analytics, #16 your career, #24 wording, #40 trades and contracts, #41 approval 
 - **Review timing:** each club's review is on the day after its last game (Black Monday if it misses the playoffs).
   Goals and the expectation's first read are set there and fixed at camp opening. _#16 Q5, approved._
 - **Warnings:** you're fired only after a warning in your current spell at Low or Very low: the emergency meeting, or
-  a final warning at the review whose condition comes from §6's worst-area table. _#16 Q4, approved._
-- **Interest elsewhere** (listening, asking, declining) moves **Conduct and culture**. _#16 §6, approved._
+  a final warning at the review whose condition comes from §6's area table. _#16 Q4, approved._
+- **Interest elsewhere** (listening, asking, declining) moves **Culture**. _#16 §6, approved._
 - **One "Fans" value**, on #24's attitude ladder; the Money area reads it. _#24 Q3._
 - **Personality words:** #24's two-ended ladder: Very [low end] · [low end] · **Balanced** · [high end] · Very [high
   end], each scale naming its ends in data (e.g. Very impatient · Impatient · Balanced · Patient · Very patient).
@@ -23,7 +23,7 @@ analytics, #16 your career, #24 wording, #40 trades and contracts, #41 approval 
   …". _#24._
 - **Progress words:** On track · Behind · Met · Missed, the same as #7 (§3's "At risk / Off track" go). _#7 Q9._
 
-**O2. The Conduct and culture area's inputs**, updated to what's approved:
+**O2. The Culture area's inputs** (renamed from "Conduct and culture", Rob 2026-11-25), updated to what's approved:
 - **Broken promises** (#7). Broken tags drop: tags are only messages to other GMs since #40 and cost nothing.
 - **Players** = #87's buy-in (the locker room's view of you, #41).
 - **Staff** = #41's staff approval (replaces "staff harmony").
@@ -63,8 +63,8 @@ floor").
 **O5. Hot-seat news goes through rumours** (#63: only real leaks). "GM on the hot seat" appears when an owner's
 standing for his GM is Low or below and a leak happens. Other teams' standing is never shown (old Q9).
 
-**O6. Simplify the overall standing:** drop the **85 cap** on each area (§1 step 1). The worst-area rule alone stops one
-area hiding another, and one rule is easier to explain than two.
+**O6. Simplify the overall standing:** drop the **85 cap** on each area. Rob (2026-11-25) also dropped the worst-area
+rule: overall is the weighted mean, with Winning weighing more than the other four combined (§1).
 
 **O7. AI pushback** uses #44's **aggressive ↔ cautious** scale (was 03 B9's "aggressive GMs").
 
@@ -151,8 +151,9 @@ area hiding another, and one rule is easier to explain than two.
 
 **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
 how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
-the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
-spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
+the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. #40 only
+carries out deals inside his limits. _Superseded by backlog #49 (2026-11-25): the details are designed there; O4 is
+the starting point (his spending scale, motive and the club's revenue, not a wealth rating)._
 
 ## What exists today
 
@@ -208,13 +209,14 @@ spending scale, motive and wealth. Details designed here; #40 only carries out d
 ## Principles
 1. **Judge the job, not the luck of the draw.** A new hire is judged lightly on the roster he inherited, then fully
    on what he built.
-2. **No area hides another.** Winning can't cover a loss-making club or a locker room in revolt, and good books
-   can't cover a 3–14 season.
+2. **Winning cures all** (Rob 2026-11-25). Winning outweighs the other areas combined, in both directions: a winning
+   season keeps you safe with poor other areas, and a losing season sinks you with good ones. The other areas still
+   move standing and can call a meeting of their own (§6).
 3. **The bar is visible.** You always know what the owner expects this year, in plain words, and what set it.
 4. **Words, never numbers** for standing and personality (00 §14; 09 6g). Goals and win targets are targets, so
    they show as counts.
 5. **Owners differ.** Personality decides what he weighs, how fast he judges, which culture goals he sets, and
-   how he takes pushback.
+   how he takes a goal swap.
 6. **No chores.** One season-start check-in, one review, meetings only when something changed (09 6g; 00 §12).
 7. **Same rules for AI GMs** (00 §13).
 
@@ -231,9 +233,9 @@ reads (firing, the meeting, the owner approval group, 05 S7).
 |---|---|---|
 | **Winning** | Win share against **the yearly expectation** (§3), playoff progress against it | Each game week; playoff rounds |
 | **Development** | Young players' (25 or under) **game grades and snaps** (07 G2), own picks in years 1–3 starting, young players' awards and Pro Bowls, the end-of-season development report (progression.md §10) | Weekly (small), mostly at the review |
-| **Conduct and culture** | League incidents (05 L8), locker-room buy-in (05 S4), unhappy or checked-out players, holdouts, broken tags and promises (03 R2, R4), media approval (05 S7), staff harmony, ignoring the owner on the interview panel (09 5h), interest in other jobs (#16 §6), culture goals (§4) | Weekly and on events |
+| **Culture** | The inputs in O2: broken promises (#7), players' buy-in (#87), staff approval and media approval (#41), league incidents, unhappy, checked-out or holdout players (#6), ignoring the owner on the interview panel (09 5h), interest in other jobs (#16 §6), culture goals (§4) | Weekly and on events |
 | **Goals** | Primary / secondary / stretch goals, the vision, conditions from talks (06 O2) and meetings | At the review; when a condition is settled |
-| **Money** | Operating result against the owner's share (today's `profit` test), revenue against the forecast, fan confidence (moves here from today's weekly fan term) | Weekly (fans), at the review (books) |
+| **Money** | Operating result against the owner's share (today's `profit` test), revenue against the forecast, **Fans** (the one value on #24's attitude ladder; moves here from today's weekly fan term) | Weekly (fans), at the review (books) |
 
 - **Development reads visible facts only** (grades, snaps, starts, awards), never true ratings, so the owner's view
   can't leak hidden growth (progression.md principle 9).
@@ -242,23 +244,22 @@ reads (firing, the meeting, the owner approval group, 05 S7).
   others. The owner stays usable when Off (00 §14). Delegate and Full are judged the same way; the CFO and
   marketing director are your staff.
 
-**Area weights by personality** (placeholders; base weights shift by scale and are renormalised):
+**Area weights by personality** (placeholders). **Winning cures all** (Rob 2026-11-25): Winning weighs **more than
+the other four combined**, about 0.55 against 0.45. Personality nudges Winning only a little and shifts the other four
+among themselves; the other four are then renormalised to sum to 1 − Winning.
 
 | Area | Base | Shifts |
 |---|---|---|
-| Winning | 0.35 | +0.10 win-now (horizon 1–4), +0.05 pride (motive 1–8) |
-| Development | 0.15 | +0.10 long-term (horizon 17–20), +0.05 horizon 13–16 |
-| Conduct and culture | 0.15 | +0.05 meddling (involvement 13–20), +0.05 pride |
-| Goals | 0.20 | — |
-| Money | 0.15 | +0.10 profit (motive 13–20), +0.05 frugal (spending 1–8) |
+| Winning | 0.55 | +0.03 win-now (horizon 1–4), +0.02 pride (motive 1–8), −0.03 long-term (horizon 17–20) |
+| Development | 0.10 | +0.05 long-term (horizon 17–20), +0.03 horizon 13–16 |
+| Culture | 0.10 | +0.03 meddling (involvement 13–20), +0.03 pride |
+| Goals | 0.15 | — |
+| Money | 0.10 | +0.05 profit (motive 13–20), +0.03 frugal (spending 1–8) |
 
-The screen shows each weight as a word: **Matters most · Matters a lot · Matters · Matters a little**.
+The screen shows each weight as a word on #24's amount ladder (None · Low · Some · Strong · Very strong; O1).
 
-**Building overall standing:**
-1. **Weighted mean** of the area scores, with **each area capped at 85** before averaging. One superb area adds
-   only so much (ZenGM's capped components, genre review 14.1).
-2. **Worst-area rule:** overall can be **at most one step above the worst area** that "matters" or more (weight ≥
-   0.10). A Very low locker room caps overall at Low, which calls the emergency meeting even in a winning season.
+**Building overall standing:** the **weighted mean** of the area scores. No cap and no worst-area rule (O6, Rob
+2026-11-25).
 
 Each area moves toward its own target at today's pace (`0.12 × (1.4 − patience/20) × market`; 06 U4) with the
 difficulty's owner-patience dial (08 I3). Overall is computed from the areas and is not smoothed again.
@@ -266,17 +267,19 @@ difficulty's owner-patience dial (08 I3). Overall is computed from the areas and
 ### 2. The grace period (new hire)
 A **new hire** is you at the start of a save, you after taking a new job (#16), or an AI GM hired after a firing.
 
+One grace rule (Rob 2026-11-25), with no slower area pace:
+
 | | Year 1 | Year 2 | Year 3 on |
 |---|---|---|---|
-| Area pace | × 0.5 | × 0.75 | × 1 |
-| Missed-goal stakes at the review | × 0.5 | × 0.75 | × 1 |
+| Missed goals count | 25 % (very patient) to 75 % (very impatient) | 60 % to 100 % | 100 % for everyone |
 | Expectation (§3) | Inherited roster only, minus a 1-win grace margin; last season ignored | Last season counts half | Full |
-| Firing | **Never** (a review at Very low gives a final warning) | **At the review only** (today's `minSeasons: 2`) | Review and in-season spell |
-| Meeting | Can still happen (it's the warning) | As normal | As normal |
+| Firing | **Any year**, always after a warning (#16, §6) | Same | Same |
+| Meeting | As normal | As normal | As normal |
 
 - **Your tenure at the start of a save is 0** (a new hire). AI GMs keep their staggered 0–6 seasons
   (`startTenure`), so the league's clocks don't all run out together.
-- **Met goals are never halved.** Grace softens misses only, so a strong first year still lifts standing.
+- **Met goals always count in full.** Grace softens misses only, so a strong first year still lifts standing.
+- Today's `minSeasons: 2` protection goes.
 - **The screen says so:** a "First season: the owner is judging you on the roster you inherited" tag on the Owner
   screen and the Home card.
 
@@ -285,7 +288,7 @@ Each season the owner states one expectation: a **win band plus a headline**, e.
 playoffs."**
 
 **When:** a first read at the season review (06 O1), **fixed at camp opening** (00 §2), once free agency and the draft
-have shaped the roster. Camp opening is the **season-start check-in**, where you can push back (§5).
+have shaped the roster. Camp opening is the **season-start check-in**, where you can ask to swap a goal (§5).
 
 **Expected win share** (placeholders):
 `e = 0.45 × roster projection + 0.30 × last season's win share + 0.25 × 0.5`
@@ -314,9 +317,19 @@ then + **market** (+0.01 per market step above 3, −0.01 below; big markets dem
 - **Why? on the expectation** lists its factors as + or − lines: "Media rank us 9th +", "Last season 6–11 −", "Big
   market +", "Win-now owner +", "First-season grace −".
 
+**Scaled outcomes** (Rob 2026-11-25, Q3 in Rob's answers): every goal is measured in **steps** from its target. Each
+step below costs a full amount; above the target, success tapers (half a step, then a quarter, then flat). Amounts a
+step: the win goal 4, secondary and stretch goals 2, culture goals 1; playoff wins add about +1 step each. Grace (§2)
+discounts misses only. The review shows it as Well above · Above · Met · Just short · Short · Well short. This
+replaces the code's fixed stakes (primary +10 / −18 and so on).
+_Open: which area takes each goal's points (the Goals area, or Winning for the win goal), and what a "met" goal itself
+is worth._
+
 ### 4. Culture goals (optional, owner-set)
-Some owners care **how** you win. Each season the owner may set **0–2 culture goals** from his personality (data;
-most reuse existing vision metric kinds):
+Some owners care **how** you win. Each season the owner may set **0–2 culture goals** (Rob 2026-11-25): his
+personality picks which kinds he cares about, his involvement sets how many, and the club's situation filters them
+(e.g. "Develop a quarterback" only with a young QB, "Keep the room together" after a season with unhappy players).
+Picked at the review, fixed at camp; his vision can add one. Data; most reuse existing vision metric kinds:
 
 | Culture goal | Metric (existing kind where one exists) | Area | More likely when |
 |---|---|---|---|
@@ -324,69 +337,67 @@ most reuse existing vision metric kinds):
 | Draft well | Own picks in years 1–3 starting 8+ games ≥ 2 (`drafted_starters`) | Development | Long-term, frugal |
 | Build through the draft | Share of the top 22 drafted by us ≥ 40 % (`homegrown_share`) | Development | Long-term, frugal |
 | Develop a quarterback | Young QB 75+ (`develop_qb`) | Development | Long-term |
-| Stay out of trouble | No league incidents (`incidents`) | Conduct and culture | Meddling, pride |
-| Keep the room together | No Unhappy players at season end (`unhappy_players`) | Conduct and culture | Patient |
-| Keep our stars | No 85+ player lost in free agency (`stars_lost`) | Conduct and culture | Spender, pride |
+| Stay out of trouble | No league incidents (`incidents`) | Culture | Meddling, pride |
+| Keep the room together | No Unhappy players at season end (`unhappy_players`) | Culture | Patient |
+| Keep our stars | No 85+ player lost in free agency (`stars_lost`) | Culture | Spender, pride |
 | Keep the payroll lean | Cap use ≤ 90 % (`frugal_playoffs` without the playoffs part) | Money | Frugal, profit |
-| Stand by the coach | No head-coach change (`hc_changes`) | Conduct and culture | Patient |
+| Stand by the coach | No head-coach change (`hc_changes`) | Culture | Patient |
 | Grow abroad | International players ≥ 3 (`international_players`) | Money | Teams abroad |
 
 - **Count:** hands-off owners (involvement 1–6) usually set none; meddling owners (15–20) usually set two.
-- **Stakes are small** (+3 met / −3 missed, placeholders) and land in **their own area**, not in Goals. That's why
-  they are "optional": missing one never fires you on its own, but ignoring the owner's culture year after year
+- **Stakes are small** (1 point a step, the scaled shape in §3) and land in **their own area**, not in Goals. That's
+  why they are "optional": missing one never fires you on its own, but ignoring the owner's culture year after year
   drags that area down.
-- They are not standing rules on your hands: nothing is blocked. You can push back on one like any goal (§5).
+- They are not standing rules on your hands: nothing is blocked. You can ask to swap one like any goal (§5).
 
-### 5. Pushing back on goals (season start)
-At the **camp-opening check-in** (§3) you may push back on **one** goal a season: primary, secondary, stretch or a
-culture goal. You can't push back on a condition you agreed to (06 O2) or a meeting condition.
+### 5. Swapping a goal (season start)
+Rob 2026-11-25: pushback is **a swap**, replacing the old reasons and easing. At the **camp-opening check-in** (§3)
+you may ask to swap **one** goal a season: primary, secondary, stretch or a culture goal. It never applies to a
+condition agreed in meetings or talks (06 O2).
 
-1. **Pick the goal and a reason.** The list comes from real state, and the game checks whether each reason is
-   **valid**:
+1. **Pick the goal and the swap:**
+   - **one for one:** he offers 2–3 replacements he'd accept, built from his personality and your situation;
+   - **one for two:** two smaller goals that together ask about as much.
+2. **The owner answers by odds:** higher when the replacement fits what he cares about and when your standing is
+   good. _Open: the odds' terms and sizes._
+3. **The cost:** an accepted swap costs nothing. A refusal keeps the original goal and costs a little. _Open: how much
+   a refusal costs, and in which area._
 
-   | Reason | Valid when |
-   |---|---|
-   | "A key player is out for the season" | A top-5 player (by overall) is on IR or out 10+ weeks |
-   | "The roster doesn't support it" | The goal's win target is above the expectation's top |
-   | "The cap is tight" | Cap space under 2 % and dead money over 8 % |
-   | "We're rebuilding: judge development" | Horizon not win-now and e < .45 |
-   | "I just disagree" | Never valid |
-
-2. **The owner answers:** **Agrees** (the goal eases one step: −1 or −2 wins, or swaps for a development or culture
-   goal), **meets you halfway** (−1 win), or **refuses**. Chance to agree: 0.35 + 0.02 × (patience − 10) + standing
-   term (High +0.1, Low −0.1) − 0.02 × (involvement − 10) + 0.25 for a valid reason (all placeholders).
-3. **The cost** is small and always paid: **−3 to the Goals area** (placeholder); × 1.5 with an impatient owner
-   (patience 1–8); × 0.5 for a valid reason; × 0.5 in the grace year. A refusal costs nothing extra.
-
-- **The vision** can be pushed back only when a new one is drawn. That uses the season's one pushback.
+- **The vision** can be swapped only when a new one is drawn. That uses the season's one swap.
 - **The owner reopens a goal himself, at no cost**, when something big changes mid-season (the starting QB lost for
   the year before week 6). One to-do line: "The owner has eased this year's target to 7–8 wins." It's not a
   meeting.
 
 ### 6. The emergency meeting, warnings and firing
-- **Emergency meeting** (06 O1, U4): the first time in a season that **overall falls to Low**. Because of the
-  worst-area rule, a Very low area also triggers it. **Its condition comes from the worst area** (placeholders):
+- **Emergency meeting** (06 O1, U4), two kinds (Rob 2026-11-25):
+  - **Overall:** the first time in a season that **overall falls to Low**. Its condition comes from the worst area.
+  - **Area:** when **any single area falls to Very low**. A warning about that area, with that area's condition. It
+    carries no firing risk: it isn't the pre-firing warning unless overall is also Low or Very low.
 
-  | Worst area | Condition |
+  Conditions by area (placeholders):
+
+  | Area | Condition |
   |---|---|
   | Winning | Win 2 of the next 4 (today's rule) |
   | Development | Start or give 40 %+ snaps to two named young players for 4 weeks |
-  | Conduct and culture | No league incident and no new Unhappy player for 6 weeks |
-  | Money | Keep fan confidence from falling for 6 weeks; no new budget overrun |
+  | Culture | No league incident and no new Unhappy player for 6 weeks |
+  | Money | Keep Fans from falling for 6 weeks; no new budget overrun |
   | Goals | Put one primary goal back on track by the next check |
 
-  A missed condition costs **−8 in that area** (today's −8). At most one meeting a season (today's rule).
+  A missed condition costs **−8 in that area** (today's −8). _Open: how many meetings a season (today's rule is at
+  most one; with area meetings, whether the cap is overall, per kind or per area)._
 - **Warning before firing (06 #3):** you can be fired only after a **warning** in your current spell at Low or Very
-  low. A warning is a meeting, or a "final warning" at the review. This closes the gap the code has now. #16 uses the same rule; a final warning's condition comes from the
-  worst-area table above.
-- **Firing rules** stay as built, with grace (§2): a spell of `6 + patience/5` game weeks at Very low overall, or the
-  review at Very low with the primary goal missed. Only **overall** standing fires you; areas reach it through the
-  weighted mean and the worst-area rule.
+  low. A warning is an overall meeting, or a "final warning" at the review. This closes the gap the code has now. #16
+  uses the same rule; a final warning's condition comes from the area table above.
+- **Firing rules** stay as built, in any year (§2; `minSeasons` goes): a spell of `6 + patience/5` game weeks at Very
+  low overall, or the review at Very low with the primary goal missed. Only **overall** standing fires you; areas reach
+  it through the weighted mean.
 - **One-off talks (06 O2)** keep their cap of 2. Their condition now matches the topic: a facility opportunity's
   condition is a Money or Development target, not always "win half + 1".
 
 ### 7. Owner personality, shown as words
-Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme proficiency (1–4, 5–8, 9–12, 13–16,
+Stored 1–20 (06 U3). **Every person carries these five scales (#163, Rob 2026-12-03); owners are the ones who read
+them**, and where #27 maps one onto an existing trait or scale, that one is used instead. Shown in five bands, using the same cut points as scheme proficiency (1–4, 5–8, 9–12, 13–16,
 17–20; 04 A2). Final wording waits on the one wording standard (#24).
 
 | Scale | 1–4 | 5–8 | 9–12 | 13–16 | 17–20 |
@@ -404,11 +415,11 @@ Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme 
 
 | Scale | Effects |
 |---|---|
-| Patience | ✔ standing pace, firing spell length, vision filters · ✚ pushback chance and cost, culture-goal choice |
+| Patience | ✔ standing pace, firing spell length, vision filters · ✚ grace on missed goals (§2), culture-goal choice |
 | Spending | ✔ pitch and talk acceptance, budget maximums (business.json `spenderMaxBonus`) · ✚ Money weight, culture goals |
 | Time horizon | ✔ goal templates, visions · ✚ area weights (Winning vs Development), expectation bias |
-| Involvement | ✔ visions; meddling in hiring (09 5h) · ✚ number of culture goals, Conduct weight, pushback chance |
-| Motive | ✔ owner's share of revenue, AI business priority, profit goals · ✚ Money and Conduct weights |
+| Involvement | ✔ visions; meddling in hiring (09 5h) · ✚ number of culture goals, Culture weight |
+| Motive | ✔ owner's share of revenue, AI business priority, profit goals · ✚ Money and Culture weights |
 
 ---
 
@@ -420,8 +431,8 @@ Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme 
   top two things that moved it ("Bell's suspension −", "Rookies starting +"). Clicking a row opens Why? (+ / −
   lines only; 09 6e). The Money row is greyed when the business layer is Off.
 - **Main area, middle: "This season"**: the **expectation line** ("2027: 8–9 wins — compete for the playoffs")
-  with its Why?, then the goals table: tier · goal · status word (**On track · At risk · Off track · Met · Missed**)
-  · area. Culture goals are marked "Culture". A **Push back** button shows on the camp-opening check-in only.
+  with its Why?, then the goals table: tier · goal · status word (**On track · Behind · Met · Missed**, O1)
+  · area. Culture goals are marked "Culture". An **Ask to swap** button shows on the camp-opening check-in only.
 - **Main area, bottom: "The vision"**: label, seasons left, progress ("1 of 2 playoff trips").
 - **History:** a band chart of the overall label by week over the seasons (labels, no axis numbers).
 - **Context column:** the owner's to-do items · next owner date (review, check-in) · an active meeting condition
@@ -430,19 +441,19 @@ Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme 
 **Elsewhere:**
 - **Home card "Owner":** overall label + arrow, the expectation line, and the worst area if it's Low or below
   ("Locker room: Low ↓").
-- **Season-start check-in** (camp opening): one to-do Decision line, "The owner's goals for 2027 — Accept / Push
-  back". It is always yours (todo-delegation-advisors: owner requests are "Me (always)"). If you miss the deadline,
+- **Season-start check-in** (camp opening): one to-do Decision line, "The owner's goals for 2027 — Accept / Ask to
+  swap". It is always yours (todo-delegation-advisors: owner requests are "Me (always)"). If you miss the deadline,
   you accept.
 - **Season review** (06 O1): the report card gains one line per area (label before → after, the main reasons).
-- **Front Office Handbook → Systems → Owner standing:** the five areas, what moves each, the grace period, the
-  worst-area rule, as factors and directions only (09 6f).
+- **Front Office Handbook → Systems → Owner standing:** the five areas, what moves each, Winning's
+  weight, the grace period, as factors and directions only (09 6f).
 - **Other teams' owners:** the team page header (09 6c) shows owner personality words, fogged. Their standing is
-  never shown; when it's Low or below, the news may say "GM on the hot seat" (#10).
+  never shown; when it's Low or below, the news may say "GM on the hot seat" when a leak happens (#63, O5).
 
 ## AI teams
 - **Same rules** for every AI GM: areas, grace, expectation, culture goals, meetings, firing (00 §13).
-- **Pushback:** an AI GM pushes back when a goal's win target sits 2+ wins above his own projection, or when a
-  valid reason exists. Aggressive GMs push back more (03 B9 scales).
+- **Swaps:** an AI GM asks to swap when a goal's win target sits 2+ wins above his own projection. GMs at the
+  aggressive end of #44's **aggressive ↔ cautious** scale ask more (O7).
 - **Culture goals in AI decisions:** used only as **tie-breaks inside a small margin** (e.g. "Play young players":
   between two players within 1 overall on the depth chart, the younger starts). Never a bad decision (00 §15
   "delegation never does anything stupid").
@@ -453,59 +464,60 @@ Stored 1–20 (06 U3). Shown in five bands, using the same cut points as scheme 
 | System | How |
 |---|---|
 | **#16 Your career after a firing** | Firing hands over to it. A new job starts the grace period. The owner's personality words are what you "read" in owner interviews. |
-| **#29 Sponsors** | Sponsor revenue feeds Money. The parked vision `naming_rights` switches on. A pride owner counts selling a local stadium name against Conduct and culture. |
-| **#13 Staff loop** | Staff harmony and coach changes feed Conduct and culture; "Stand by the coach" culture goal. |
-| **#5, #6 Locker room** | Unhappy players, collective demands and public trade demands move Conduct and culture. |
+| **#29 Sponsors** | Sponsor revenue feeds Money. The parked vision `naming_rights` switches on. A pride owner counts selling a local stadium name against Culture. |
+| **#13 Staff loop** | Staff approval (#41) and coach changes feed Culture; "Stand by the coach" culture goal. |
+| **#5, #6 Locker room** | Unhappy players, collective demands and public trade demands move Culture. |
 | **#7 Promises with conditions** | Owner conditions (talks, meetings, eased goals) use the same tracked-condition component and progress bar. |
-| **#10 League moves and news** | "Hot seat" stories; firings with the owner's real reason (the worst area). |
+| **#10 League moves and news, #63 rumours** | "Hot seat" stories only through real leaks (#63); firings with the owner's real reason. |
 | **#24 Wording / #30 Why?** | Personality word ladders; the Why? shows area + / − lines, never the score or the weights' numbers. |
 | **Progression (progression.md)** | Development reads grades and snaps, which also drive growth, so playing youngsters well pleases a long-term owner. |
 | **05 S7 approval** | The owner approval group = overall standing (one writer: owner.cpp). |
-| **08 I3 difficulty** | Owner patience scales area pace, firing spell length and pushback chance. |
+| **08 I3 difficulty** | Owner patience scales area pace, firing spell length and grace on missed goals. |
 | **#20 Soak** | New checks below. |
 
 ## Soak checks
 | Check | Target (placeholder) |
 |---|---|
 | GMs fired a year (existing check) | 2–7 |
-| GMs fired in their first season | 0 |
+| GMs fired in their first season | rare: well below the year-3-on rate (firing is allowed in any year since 2026-11-25) |
 | Firings with no warning in that spell | 0 |
 | Mean GM tenure at firing | 3–6 seasons |
 | Firings where the worst area was not Winning | 10–35 % |
 | End-of-season overall labels, league-wide | Very high 5–15 % · High 20–35 % · Neutral 30–45 % · Low 10–20 % · Very low 3–10 % |
 | Expectation accuracy: mean abs(actual wins − band midpoint) | ≤ 2.5 wins |
 | Teams above / in / below their band | about 35 / 25 / 40 % |
-| Pushback: share accepted (incl. halfway) | 35–60 % |
+| Goal swaps: share accepted | 35–60 % |
 | Culture goals met | 40–65 % |
 | Emergency meetings a season, league-wide | 4–10 |
 
 ## Build notes
 **Data (`owner.json`)** — new blocks; existing blocks keep their meaning:
-- `areas`: ids, base weights, personality shifts, upside cap (85), worst-area rule (weight ≥ 0.10, one step),
-  per-area target formulas' coefficients.
-- `grace`: pace and miss multipliers by year, expectation margin, firing rule by year; `startTenure` applies to AI
-  teams only.
+- `areas`: ids, base weights (Winning above the rest combined), personality shifts, per-area target formulas'
+  coefficients.
+- `grace`: missed-goal share by year and patience (§2), expectation margin; `startTenure` applies to AI teams only.
+  `minSeasons` goes.
+- `goalSteps`: amount a step by goal tier, the taper above the target, playoff-win steps (§3).
 - `expectation`: blend weights, market and owner terms, clamp, rank → share map, headline ladder with default
   goal templates (replaces `contendWinShare` / `rebuildWinShare`).
 - `cultureGoals`: list (id, label, kind, target, area, stakes, `when` filters as visions use), count by
   involvement.
-- `pushback`: reasons with validity tests, chance terms, cost and multipliers, reopen triggers.
-- `meeting`: conditions by worst area.
+- `swap`: how replacement goals are built (one for one, one for two), odds terms, refusal cost, reopen triggers.
+- `meeting`: conditions by area; the Very-low area trigger.
 - `scaleWords`: five words per scale (replaces the two-pole `scaleLabels`).
 
 **Code (`owner.cpp`, `world.h`)**:
 - `OwnerState`: `areas` and `areasWeekAgo` (map → 0–100), `expectation` {share, low, high, headline},
-  `cultureGoals`, `pushbackUsed`, `warned`. `standing` becomes derived (kept as a field for saves and approval).
-- `owner_week`: move each area and compute overall (weighted mean, cap, worst-area rule). The meeting picks its
-  condition from the worst area. Firing needs `warned`.
-- `owner_review`: route goal stakes to Goals (culture goals to their own area), add the Money and Development
-  review terms, grace multipliers, final warning. Set next season's goals here (06 O1) instead of in
+  `cultureGoals`, `swapUsed`, `warned`. `standing` becomes derived (kept as a field for saves and approval).
+- `owner_week`: move each area and compute overall (weighted mean). An overall meeting picks its condition from the
+  worst area; an area meeting fires when an area reaches Very low. Firing needs `warned` (any year).
+- `owner_review`: score goals in steps (§3) and route them (culture goals to their own area), add the Money and
+  Development review terms, grace on misses, final warning. Set next season's goals here (06 O1) instead of in
   `owner_new_league_year`.
 - New `owner_season_start` at the `camp` event (`franchise.cpp`): fix the expectation and win targets, draw culture
-  goals, open the pushback. New `owner_pushback(team, goal, reason)`.
+  goals, open the swap. New `owner_swap(team, goal, replacement)`.
 - `owner_init`: the user's team gets tenure 0. `culture.cpp approval_week` stops writing the owner group.
 - `owner_talk`: the condition matches the topic.
-- Export (`franchise_export.cpp` franchise-owner.json): areas, expectation, culture goals, pushbacks, warnings.
+- Export (`franchise_export.cpp` franchise-owner.json): areas, expectation, culture goals, swaps, warnings.
   Soak (`franchise_soak.cpp`): the checks above.
 - **Save migration:** every area starts at the old standing; the expectation is computed at the next camp.
 

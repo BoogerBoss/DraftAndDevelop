@@ -946,7 +946,7 @@ struct SpringLeague {
     std::map<std::string, std::vector<SpringStatLine>> stats; // player -> a line a spring
     std::map<int, std::string> champions;                    // season -> spring team
     std::map<std::string, SpringAlum> alumni;
-    // the late-bloomer row's yardstick (rulebook 49): each new league year, every player's (age, overall), kept
+    // the late-bloomer row's yardstick (rulebook 50): each new league year, every player's (age, overall), kept
     // `bloomWindow` + 1 seasons, so a typical player's gain at an age over the same seasons can be read
     std::map<int, std::map<std::string, std::pair<int, int>>> ageSnaps;
     std::set<std::string> newsDone;                          // "season|player": a first-rounder's story once a spring

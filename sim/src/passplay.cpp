@@ -187,6 +187,8 @@ constexpr Scalar kTeRouteShare = Scalar(0.5); // #34 round 3: a tight end gets t
 
 } // namespace
 
+std::vector<Vec2> route_path(Route r) { return route_shape(r); }
+
 Scalar scheme_bust_odds(int scheme) { return bust_odds(scheme); }
 
 // ---------------------------------------------------------------------------------------------

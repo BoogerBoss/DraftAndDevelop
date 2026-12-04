@@ -27,7 +27,9 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
 34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence ·
-39 Rules from the league · 40 How the cap grows · 41 The league office · 42 Changes between seasons.
+38 User defence · 39 Movement · 40 Player intelligence · 41 Coverage actions · 42 In-game injuries · 43 Momentum ·
+44 The play library · 45 The 3D game's clock · 46 Rules from the league · 47 How the cap grows · 48 The league office ·
+49 Changes between seasons · 50 The spring league · 51 League identity.
 
 ---
 
@@ -4323,8 +4325,48 @@ each player lines up). The format, field by field, is in `data/plays/README.md`.
   blocks, #135 false keys, #136 protection calls), then the stock playbooks of about 100 plays per offensive scheme, read
   by both the sim and management, with the checker reporting each playbook's rates against its scheme's targets.
 
+## 45. The 3D game's clock: short quarters and the user's timeout
 
-## 45. Rules from the league (group 10 M1)
+Games you play in 3D (Play Now, and a franchise game played in 3D) use short quarters; games the sim plays on its own
+keep 15 minutes, so season stats stay real. Code: `Rules::short_quarters`, `Rules::time_scale`, `Game::call_timeout`
+(`game.h`, `game.cpp`, `momentum.cpp`).
+
+- **Short quarters** (Rob 2026-12-03: 2 minutes, the Settings default; 1, 2, 3, 5, 8 or 15 to pick). `short_quarters(s,
+  runoff)` sets the quarter to `s` seconds, overtime in the same proportion (10 min x s/900; a playoff's 15-minute
+  periods too), and the time between snaps an accelerated clock's: `runoff` seconds at a normal pace (huddle), the
+  hurry-up and milking in the 15-minute game's proportion (14/38 and 39/38 of it). The play itself still takes its own
+  time off the clock (at least 2 s).
+- **The runoff:** 8 s (`kShortQuarterRunoff`; the real 38 s would end a 2-minute quarter in three plays). Measured, 24
+  AI games of 2-minute quarters: **29.8 offensive snaps a team**, 12 kicks a game, 8.4 points a team (6 s: 33.9 snaps;
+  9 s: 28.4; 12 s: 24.7). Rob's target: 25-35. (*T*; held as a morning question.)
+- **Situational times scale with the quarter** (`time_scale() = quarter_seconds / 900`, exactly 1 at 15 minutes, so a
+  normal game is unchanged - `tune --game 6` prints the same numbers before and after): the two-minute warning (2:00 of
+  15:00 -> 0:16 of a 2-minute quarter), out of bounds stopping the clock (the last 2:00 of the half, 5:00 of the game),
+  the late-game hurry-up, milking and the defence's timeouts (the last 5:00 / 3:00 / 2:00), the kneel-down's burn (40 s a
+  down -> 40 x the milking runoff / 39), the play-caller's late-game choices (section 19), the big-moment and clutch
+  window, and momentum's late-game weight and long-drive time (section 43). (*S*: a short game is a scaled-down long one.)
+- **The user's timeout** (the pause menu, before the snap): one of the team's timeouts, the clock stopped, and the time
+  run off since the last play given back - it counts as called the moment the play ended. Two in a row: the second
+  gives nothing back (the clock was already stopped). None left: refused. The game log notes "<team> timeout" as for
+  the AI's. (*S*: a real timeout is called some seconds after the whistle.)
+- **The user's fourth-down call** (the call screen on your fourth downs: go for it, punt, or a field goal;
+  `Game::set_fourth_call`): no chart and no fake - go plays the down, punt punts, field goal kicks from wherever the ball
+  is (the kick is played live, so a long one mostly misses; the chart only tries from 57 yards in). A pre-snap foul that
+  repeats the down keeps your call. A fourth down the sim reaches by itself (a kneel on third) stays the chart's.
+  (*S*.)
+- **The user's defensive call** (the call screen on defence: Cover 3, Cover 1, Cover 1 robber blitz, fire zone, Cover 2,
+  Tampa 2, Cover 4, Cover 0; `Game::call_defense`): the coverage (and Cover 1's robber blitz) in place of the AI's for
+  the snap; the call's variant and side stay the AI's, and the game log keeps the AI's call as it noted it. (*S*.)
+- **Between plays in 3D** (presentation, not the sim): after the whistle the players pull up; the offense breaks the
+  huddle and jogs to the line (about 1.5 s); the play clock shows 25 s and runs in real time (Settings: play clock on /
+  off). The AI snaps by it - with 19 left when hurrying (behind late in a half), 2 when milking (ahead late in the
+  game), else 9; on defence A tells it you're set (it snaps now). Your offense: at 0 it snaps with whatever is called
+  (held question: a delay-of-game flag instead). The sim's clock is the accelerated runoff above, whatever the real
+  wait. (*T*: the pace numbers.)
+- Tests: `test_short_quarters.cpp` (the helper, snaps per team in 25-35 over 24 games, the warning in every 2nd and
+  4th at 0:16 or less, 15-minute times unchanged, the timeout, the fourth-down call each way and Auto unchanged).
+
+## 46. Rules from the league (group 10 M1)
 
 Until group 10 every league game played the engine's own default rules (`fsim::Rules`), whatever the league's preset
 said. Now management hands each game its season's rules (`sim_bridge.cpp` `sim_rules`, called in
@@ -4364,7 +4406,7 @@ and compares it snap for snap). Only keys the engine reads can be put to a vote 
 rules in force (the same merge as a preset's `extends`), before that season's schedule is made. The history keeps
 each season's rules (`rules_for_season`).
 
-## 46. How the cap grows (group 10 M2, #17)
+## 47. How the cap grows (group 10 M2, #17)
 
 Management, not the game engine: the league's salary cap each season, its TV deal, and the cash floor. Numbers are
 data (`data/business/business.json` `capEconomy`; the rule `leagueAndCap.capGrowthModel`), all placeholders to tune.
@@ -4435,7 +4477,7 @@ your to-do): cash paid in the block so far, this season's cash (paid and still d
 needed, and a word by pace: On track (100 %+ of the floor's share to date), Behind (93 %+), Short. A to-do comes at
 each new league year in a block's last two seasons when you're not On track.
 
-## 47. The league office (group 10 M3, #83)
+## 48. The league office (group 10 M3, #83)
 
 Source: `docs/design/proposals/83-league-office.md` (Rob 2026-11-27, 2026-11-30). Code: `league_office.cpp`, the rolls
 in `culture.cpp`. Data: `data/league/office.json`.
@@ -4485,7 +4527,7 @@ supports, neutral or opposes.
 **Where you see it.** The export's `leagueOffice`: the commissioner, his two words, the owners' approval word, the
 recent rulings (with the quote) and each commissioner's era (seasons, rulings, mean conduct games).
 
-## 48. Changes between seasons (group 10 M4, #18)
+## 49. Changes between seasons (group 10 M4, #18)
 
 The league changes its own rules a little each year, by a vote of the owners. Data: `data/league/committee.json`
 (the catalogue, triggers, the vote), `data/league/international-sites.json`, `data/schemes/schemes.json` `counters`.
@@ -4581,7 +4623,7 @@ came from offence"), the cap outlook, next season's games, playoff field and int
 `committee`: proposals and votes (each club's vote), changes, the trends, the reports and the almanac's eras (runs of
 seasons with the same voted rules).
 
-## 49. The spring league (group 10 M5, #84)
+## 50. The spring league (group 10 M5, #84)
 
 Source: `docs/design/proposals/84-other-leagues.md` (Rob 2026-11-28). Code: `spring_league.cpp`; the tape floor in
 `knowledge.cpp`, the pro scout's job in `scoutjobs.cpp`. Data: `data/league/spring.json` (every number a placeholder).
@@ -4653,7 +4695,7 @@ bloom: 31 a decade in 20 seasons). The typical gain is measured in the run: each
 player's age and overall, and the league's mean change since a snapshot, by the age then, is the yardstick
 (`bloomWindow` 3 in `spring.json`). Counted at each new league year.
 
-## 50. League identity: slots, identities and rebrands (group 10 M6, #23)
+## 51. League identity: slots, identities and rebrands (group 10 M6, #23)
 
 Source: `docs/design/proposals/23-league-identity.md` (approved 2026-11-27, Rob's answers), the group 9-10 build brief
 M6. Code: `mgmt/src/brand.cpp`; data: `data/league/teams.json`, `logos.json`, `identity-pool.json`,

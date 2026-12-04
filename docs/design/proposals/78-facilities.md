@@ -1,6 +1,6 @@
 # #78 Facilities — proposal
 
-_Status: **approved 2026-11-26** (Rob: "Yes approved"). Group 9, after #49 (approved), which pays for it. Every
+_Status: **approved 2026-11-26** (Rob: "Yes approved"). Body updated to the answers 2026-12-03 (proposal review). Group 9, after #49 (approved), which pays for it. Every
 number is a placeholder to tune._
 
 ## What exists today
@@ -136,7 +136,7 @@ Two kinds, both started from the Facilities page and paid from the Facilities ar
   the team page.
 
 ### F7. AI teams
-By owner spending and the GM's plan (#44, #54): contenders favour medical, strength and film; rebuilders training and
+By owner spending and the GM's plan (#44 philosophy, #80 team direction): contenders favour medical, strength and film; rebuilders training and
 player amenities; profit owners stadium amenities. They renovate before upgrading, and ask their owner the same way.
 
 ### F8. How facilities fit the budget (#49)
@@ -152,7 +152,7 @@ player amenities; profit owners stadium amenities. They renovate before upgradin
 8. **Saving up works, at a loss:** the owner keeps a share of unspent money (#49 B5).
 
 ## What you see
-- **Club → Facilities:** three group cards (Stadium, Training facilities, Player amenities), each opening to its sub-facility cards, each with its word and arrow, what it does in one line, the league rank, upkeep,
+- **Club → Facilities:** four group cards (Stadium, Training facilities, Player amenities, Player services), each opening to its sub-facility cards, each with its word and arrow, what it does in one line, the league rank, upkeep,
   and the project buttons (Upgrade · Renovate) with cost, time and disruption shown before you commit.
 - **The budget screen** (#49) shows projects and upkeep as Facilities commitments.
 
@@ -164,7 +164,7 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 | Check | Target |
 |---|---|
 | Spread of facility words across the league over 20 seasons | every word in use; no league drift to all State of the art or all Outdated |
-| Rich vs poor markets | a poor market can hold Good or better in 3 of 6 |
+| Rich vs poor markets | a poor market can hold Good or better in a fair share of its parts (_Open: the share, now that six facilities became four groups of about 33 parts_) |
 | Effect of best vs worst facilities on wins | noticeable but smaller than a good coaching staff's |
 | AI teams going broke on projects | none |
 
@@ -182,9 +182,11 @@ fatigue · #33 injuries · #15 owner · #79 pitching a plan · §1 relocation (t
 - 3D anything.
 
 ## Questions for Rob
-1. **Three groups with sub-facilities** (F1), the suggested ones included? _Recommend yes._
+1. **Three groups with sub-facilities** (F1), the suggested ones included? _Recommend yes._ _(Revised in review to four
+   groups: Player services added.)_
 2. **The stadium is yours** (Rob 2026-11-26): capacity, surface and roof projects from Facilities; a new stadium
-   through the owner and the city? _Recommend yes._
+   through the owner and the city? _Recommend yes._ _(Revised: the field is a league standard and roofs are fixed;
+   a new stadium is backlog #104.)_
 3. **Yes:** words with arrows on screen, levels underneath.
 4. **One step at a time** (Rob), or renovate.
 5. **Slow ageing** (Rob): a step lost every 5 years since the last renovation or upgrade, never below the lowest.

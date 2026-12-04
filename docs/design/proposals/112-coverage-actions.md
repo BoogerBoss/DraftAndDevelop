@@ -1,6 +1,6 @@
 # #112 Unique coverage actions — proposal
 
-_Status: **approved 2026-11-30** (Rob: "Approve and commit"). Group 11b. Every number is a placeholder to tune. Mostly the sim's
+_Status: **approved 2026-11-30** (Rob: "Approve and commit"); body updated to the answers 2026-12-03 (proposal review). Group 11b. Every number is a placeholder to tune. Mostly the sim's
 coverage engine; no new ratings. Step 0 research: `docs/research/fakes-disguise-coverage-actions.md` Part B (32
 actions)._
 
@@ -19,7 +19,8 @@ actions)._
 Each coverage carries **named rules**, the way real defences teach them: what triggers the rule, who does what, and
 the skill that makes it work. The defensive play-caller picks coverages and tags (#97); the players execute the rules
 with ratings they already have. A rule a pair must talk through (a banjo, a switch, passing a crosser) can break down
-through the same lapse chance the sim already rolls (concentration), not a new one.
+through two rolls the sim already has, not a new one: a **lapse** (concentration) makes him late, a **bust** (scheme
+discipline) makes him wrong (point 4).
 
 ## The design
 1. **Rules as data, per coverage:** each rule names its trigger (a release, a stack, motion, a crosser), the roles,
@@ -56,9 +57,14 @@ through the same lapse chance the sim already rolls (concentration), not a new o
 3. **Who chooses:** the defensive play-caller's coverages and **tags** (bracket the star, spy the QB, MEG on their
    best receiver), set in the game plan and changed in the game by #97's read; you set them when you call the
    defence.
-4. **When a rule breaks down:** a communication rule missed is a lapse by either player (the sim's existing
-   concentration roll); a collision that misses leaves the defender trailing; a cut too early leaves the crosser open.
-   No new bust rule (as #98 Q4).
+4. **When a rule breaks down** (Rob Q4, revised): a pair rule (a banjo, a switch, a Cover 1 hand-off, a cut call)
+   goes wrong through two existing rolls, either player, no new one:
+   - a **lapse** (concentration) makes him **late**: he takes the right man a step behind;
+   - a **bust** (scheme discipline, **under 75**) makes him **wrong**: both take the same man and the other runs free.
+     **Scaled (Rob 2026-12-03):** no bust at 75 and above; below 75 the chance rises the further he falls (a 70 busts
+     now and then, a 50 often). The curve is the sim's to tune.
+   - a missed pre-snap call (pre-snap) still lines a defender up wrong before the play starts.
+   A collision that misses leaves the defender trailing; a cut too early leaves the crosser open.
 5. **What you see:** commentary and replays name it ("they banjoed the bunch", "the lurk jumped the crosser", #110);
    the game report shows coverage busts and who was responsible; analytics (#14) shows each defender's coverage by
    rule.

@@ -5,6 +5,10 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/TextRenderActor.h"
+#include "Math/RandomStream.h"
 
 UMaterialInstanceDynamic* FootballField::MakeColour(UObject* Outer, const FLinearColor& Colour)
 {
@@ -110,4 +114,228 @@ void FootballField::Spawn(UWorld* World, int32 MinYard, int32 MaxYard, bool bQbS
 	{
 		Place(Cylinder, FVector(-7.f * Yard, 0.f, 2.6f), FVector(0.8f, 0.8f, 0.01f), FLinearColor(0.9f, 0.9f, 0.9f), false);
 	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// The painting and the stadium (3D roadmap step 1).
+
+namespace
+{
+const float kYard = 91.44f;
+const float kHalfWidth = 2438.f; // 53 1/3 yards
+
+ATextRenderActor* PaintText(UWorld* World, const FString& Text, const FVector& At, const FVector& Up, float Size, const FLinearColor& Colour)
+{
+	ATextRenderActor* A = World->SpawnActor<ATextRenderActor>(At, FRotationMatrix::MakeFromXZ(FVector::UpVector, Up).Rotator());
+	if (!A) return nullptr;
+	UTextRenderComponent* T = A->GetTextRender();
+	T->SetText(FText::FromString(Text));
+	T->SetHorizontalAlignment(EHTA_Center);
+	T->SetVerticalAlignment(EVRTA_TextCenter);
+	T->SetWorldSize(Size);
+	T->SetTextRenderColor(Colour.ToFColor(true));
+	T->SetCastShadow(false);
+	T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	return A;
+}
+} // namespace
+
+void FootballField::PaintGame(UWorld* World, int32 Yardline, const FFieldPaint& Paint, TArray<AActor*>& Out)
+{
+	if (!World) return;
+	auto X = [&](float FieldYard) { return (FieldYard - float(Yardline)) * kYard; };
+	const FLinearColor White(0.9f, 0.9f, 0.9f);
+	// The numbers: 6 ft tall, their tops 9 yards in from the sideline, the bottom toward it (as painted on an NFL field).
+	for (int32 Yd = 10; Yd <= 90; Yd += 10)
+	{
+		const int32 Shown = Yd <= 50 ? Yd : 100 - Yd;
+		for (const float Side : {-1.f, 1.f})
+		{
+			const float Y = Side * (kHalfWidth - 10.f * kYard);
+			if (ATextRenderActor* A = PaintText(World, FString::FromInt(Shown), FVector(X(float(Yd)), Y, 3.2f), FVector(0.f, -Side, 0.f), 183.f, White))
+				Out.Add(A);
+		}
+	}
+	// The end zones: each name across its end zone, reading from the field of play.
+	const float NameSize = 4.f * kYard;
+	if (!Paint.OwnEndZone.IsEmpty())
+		if (ATextRenderActor* A = PaintText(World, Paint.OwnEndZone.ToUpper(), FVector(X(-5.f), 0.f, 3.2f), FVector(1.f, 0.f, 0.f), NameSize, White))
+			Out.Add(A);
+	if (!Paint.TheirEndZone.IsEmpty())
+		if (ATextRenderActor* A = PaintText(World, Paint.TheirEndZone.ToUpper(), FVector(X(105.f), 0.f, 3.2f), FVector(-1.f, 0.f, 0.f), NameSize, White))
+			Out.Add(A);
+	if (!Paint.Midfield.IsEmpty())
+		if (ATextRenderActor* A = PaintText(World, Paint.Midfield.ToUpper(), FVector(X(50.f), 0.f, 3.1f), FVector(0.f, -1.f, 0.f), 3.f * kYard, Paint.MidfieldColour))
+			Out.Add(A);
+}
+
+AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColour, const FLinearColor& AwayColour)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (!World || !Cube) return nullptr;
+	AActor* Root = World->SpawnActor<AActor>(FVector::ZeroVector, FRotator::ZeroRotator);
+	if (!Root) return nullptr;
+	USceneComponent* Scene = NewObject<USceneComponent>(Root, TEXT("StadiumRoot"));
+	Scene->SetMobility(EComponentMobility::Movable);
+	Root->SetRootComponent(Scene);
+	Scene->RegisterComponent();
+	Root->Tags.Add(TEXT("FootballStadium"));
+
+	auto MakeIsm = [&](const FLinearColor& Colour, bool bShadow) {
+		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(Root);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(Scene);
+		C->SetStaticMesh(Cube);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(bShadow);
+		C->SetMaterial(0, MakeColour(Root, Colour));
+		C->RegisterComponent();
+		return C;
+	};
+	// A box of size Size (cm) at Loc turned Yaw, into an ISM (the cube is 100 cm).
+	auto Box = [](UInstancedStaticMeshComponent* C, const FVector& Loc, float Yaw, const FVector& Size) {
+		C->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), Loc, Size / 100.f), false);
+	};
+
+	UInstancedStaticMeshComponent* Concrete = MakeIsm(FLinearColor(0.30f, 0.30f, 0.32f), true);
+	UInstancedStaticMeshComponent* Facade = MakeIsm(FLinearColor(0.12f, 0.13f, 0.16f), true);
+	UInstancedStaticMeshComponent* Apron = MakeIsm(FLinearColor(0.04f, 0.16f, 0.05f), false);
+	// The crowd: mostly home colours, a corner of the away team's, the rest in everyday clothes.
+	TArray<UInstancedStaticMeshComponent*> Crowd = {
+		MakeIsm(HomeColour, false),
+		MakeIsm(HomeColour * 0.55f, false),
+		MakeIsm(FLinearColor(0.85f, 0.85f, 0.85f), false),
+		MakeIsm(FLinearColor(0.08f, 0.08f, 0.09f), false),
+		MakeIsm(FLinearColor(0.45f, 0.32f, 0.22f), false),
+		MakeIsm(AwayColour, false),
+	};
+	const float Weights[6] = {0.36f, 0.16f, 0.16f, 0.14f, 0.12f, 0.06f};
+	FRandomStream Rng(7);
+
+	// The apron round the turf (the turf is 150 x 76 yards; the bowl starts just past it).
+	Box(Apron, FVector(0.f, 0.f, -60.f), 0.f, FVector(17000.f, 10600.f, 100.f));
+
+	// The team areas (step 6): on each sideline between the 32-yard lines, from 4 yards off the sideline (the coaches'
+	// strip) back 10 yards, a mat in the team's colour with two benches on it; home on one side, the visitors across.
+	{
+		const float Sideline = 53.333f * 0.5f * 91.44f, Len = 36.f * 91.44f;
+		UInstancedStaticMeshComponent* Mats[2] = {MakeIsm(HomeColour * 0.45f, false), MakeIsm(AwayColour * 0.45f, false)};
+		UInstancedStaticMeshComponent* Strip = MakeIsm(FLinearColor(0.85f, 0.85f, 0.85f), false);
+		UInstancedStaticMeshComponent* Benches = MakeIsm(FLinearColor(0.07f, 0.07f, 0.08f), true);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const float S = Side == 0 ? 1.f : -1.f;
+			const float Near = Sideline + 4.f * 91.44f, Far = Sideline + 14.f * 91.44f;
+			Box(Mats[Side], FVector(0.f, S * (Near + Far) * 0.5f, -9.f), 0.f, FVector(Len, Far - Near, 20.f));
+			Box(Strip, FVector(0.f, S * (Near - 8.f), -9.5f), 0.f, FVector(Len, 16.f, 20.f)); // the restraining line
+			for (int32 B = -1; B <= 1; B += 2)
+				Box(Benches, FVector(B * 0.24f * Len, S * (Far - 2.5f * 91.44f), 22.f), 0.f, FVector(0.4f * Len, 55.f, 45.f));
+		}
+	}
+
+	// The bowl's plan: a rounded rectangle, half extents Hx x Hy at the front row, corner radius R; each row steps out
+	// and up. A point on the path at offset O (cm outward), by its arc length.
+	const float Hx = 7300.f, Hy = 3900.f, R = 2200.f;
+	struct FDeck
+	{
+		float Offset, Base;  // the first row's offset outward and height
+		int32 Rows;
+		float Depth, Rise;   // each row
+	};
+	const FDeck Decks[2] = {{0.f, 150.f, 28, 85.f, 42.f}, {28.f * 85.f + 700.f, 28.f * 42.f + 900.f, 24, 85.f, 62.f}};
+	for (const FDeck& D : Decks)
+	{
+		for (int32 Row = 0; Row < D.Rows; ++Row)
+		{
+			const float O = D.Offset + Row * D.Depth;
+			const float Z = D.Base + Row * D.Rise;
+			const float Ax = Hx - R, Ay = Hy - R, Rr = R + O;
+			// The straight sides: one long box each.
+			const float StepH = Z + 60.f; // the step's height to its top
+			Box(Concrete, FVector(0.f, Ay + Rr + D.Depth * 0.5f, StepH * 0.5f - 60.f), 0.f, FVector(2.f * Ax, D.Depth, StepH));
+			Box(Concrete, FVector(0.f, -(Ay + Rr + D.Depth * 0.5f), StepH * 0.5f - 60.f), 0.f, FVector(2.f * Ax, D.Depth, StepH));
+			Box(Concrete, FVector(Ax + Rr + D.Depth * 0.5f, 0.f, StepH * 0.5f - 60.f), 0.f, FVector(D.Depth, 2.f * Ay, StepH));
+			Box(Concrete, FVector(-(Ax + Rr + D.Depth * 0.5f), 0.f, StepH * 0.5f - 60.f), 0.f, FVector(D.Depth, 2.f * Ay, StepH));
+			// The corners: a box every 7.5 degrees.
+			for (int32 Cx = -1; Cx <= 1; Cx += 2)
+				for (int32 Cy = -1; Cy <= 1; Cy += 2)
+					for (int32 k = 0; k < 12; ++k)
+					{
+						const float A = FMath::DegreesToRadians(7.5f * (k + 0.5f));
+						const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+						const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * (Rr + D.Depth * 0.5f);
+						const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X));
+						const float Arc = (Rr + D.Depth) * FMath::DegreesToRadians(7.5f) + 10.f;
+						Box(Concrete, FVector(At.X, At.Y, StepH * 0.5f - 60.f), Yaw, FVector(D.Depth, Arc, StepH));
+					}
+			// The crowd on this row: a seat every 75 cm along the path, 88% full.
+			auto Fan = [&](const FVector& At, float Yaw) {
+				if (Rng.FRand() > 0.88f) return;
+				float Pick = Rng.FRand();
+				int32 Which = 0;
+				while (Which < 5 && Pick > Weights[Which]) Pick -= Weights[Which++];
+				const float Tall = Rng.FRandRange(62.f, 78.f);
+				Box(Crowd[Which], FVector(At.X, At.Y, Z + Tall * 0.5f), Yaw, FVector(34.f, 46.f, Tall));
+			};
+			const float Mid = Rr + D.Depth * 0.6f;
+			for (float S = -Ax; S <= Ax; S += 75.f)
+			{
+				Fan(FVector(S, Ay + Mid, 0.f), 90.f);
+				Fan(FVector(S, -(Ay + Mid), 0.f), -90.f);
+			}
+			for (float S = -Ay; S <= Ay; S += 75.f)
+			{
+				Fan(FVector(Ax + Mid, S, 0.f), 0.f);
+				Fan(FVector(-(Ax + Mid), S, 0.f), 180.f);
+			}
+			const float CornerStep = 75.f / Mid;
+			for (int32 Cx = -1; Cx <= 1; Cx += 2)
+				for (int32 Cy = -1; Cy <= 1; Cy += 2)
+					for (float A = CornerStep * 0.5f; A < HALF_PI; A += CornerStep)
+					{
+						const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+						Fan(FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Mid, FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)));
+					}
+		}
+		// The deck's front wall (a facade under the first row) and its back wall.
+		const float Ax = Hx - R, Ay = Hy - R;
+		for (const bool bBack : {false, true})
+		{
+			const float O = bBack ? D.Offset + D.Rows * D.Depth + 40.f : D.Offset - 40.f;
+			const float Top = bBack ? D.Base + D.Rows * D.Rise + 350.f : D.Base + 40.f;
+			const float Bottom = bBack ? D.Base - 200.f : -60.f;
+			const float H = Top - Bottom, Zc = (Top + Bottom) * 0.5f, Rr = R + O;
+			Box(Facade, FVector(0.f, Ay + Rr, Zc), 0.f, FVector(2.f * Ax, 80.f, H));
+			Box(Facade, FVector(0.f, -(Ay + Rr), Zc), 0.f, FVector(2.f * Ax, 80.f, H));
+			Box(Facade, FVector(Ax + Rr, 0.f, Zc), 0.f, FVector(80.f, 2.f * Ay, H));
+			Box(Facade, FVector(-(Ax + Rr), 0.f, Zc), 0.f, FVector(80.f, 2.f * Ay, H));
+			for (int32 Cx = -1; Cx <= 1; Cx += 2)
+				for (int32 Cy = -1; Cy <= 1; Cy += 2)
+					for (int32 k = 0; k < 12; ++k)
+					{
+						const float A = FMath::DegreesToRadians(7.5f * (k + 0.5f));
+						const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+						const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Rr;
+						Box(Facade, FVector(At.X, At.Y, Zc), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(80.f, Rr * FMath::DegreesToRadians(7.5f) + 10.f, H));
+					}
+		}
+	}
+	// Four light towers over the corners of the upper deck.
+	const float TowerOff = Decks[1].Offset + Decks[1].Rows * Decks[1].Depth + 300.f;
+	for (int32 Cx = -1; Cx <= 1; Cx += 2)
+		for (int32 Cy = -1; Cy <= 1; Cy += 2)
+		{
+			const FVector Dir = FVector(Cx, Cy, 0.f).GetSafeNormal();
+			const FVector At = FVector(Cx * (Hx - R), Cy * (Hy - R), 0.f) + Dir * (R + TowerOff);
+			Box(Facade, FVector(At.X, At.Y, 2600.f), 0.f, FVector(120.f, 120.f, 5200.f));
+			Box(Concrete, FVector(At.X, At.Y, 5300.f), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(60.f, 1100.f, 500.f));
+		}
+	return Root;
+}
+
+void FootballField::PlaceStadium(AActor* Stadium, int32 Yardline, bool bHomeOffense)
+{
+	if (!Stadium) return;
+	// Midfield is X = (50 - Yardline) yards in the snap's frame; Home's end is -X when Home has the ball.
+	Stadium->SetActorLocationAndRotation(FVector((50.f - float(Yardline)) * kYard, 0.f, 0.f), FRotator(0.f, bHomeOffense ? 0.f : 180.f, 0.f));
 }

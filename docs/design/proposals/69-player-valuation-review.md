@@ -66,7 +66,7 @@ rating ranges by position, #76 draft grades, #125's GM hot-seat shift.
 6. **The consistency checks** (Q6): soak rows that prove the systems agree:
    - **price parity (on worth):** a prospect, a pro and a pick of the same expected worth carry the same worth within
      about ±15 %; the **AI trade market** prices picks on the steeper market curve (the built chart) on top, so the gap
-     between market and worth is an edge a sharp team can find (its size a #51 difficulty setting; Rob 2026-12-03);
+     between market and worth is an edge a sharp team can find (its size a fixed tuning value; difficulty may size it when #51 is scoped, Rob 2026-12-03);
    - **market tracks worth:** top contract per position follows #34 (the watch row to 80–100);
    - **draft by round:** starter and bust rates by round, and surplus by round, inside real-league shapes;
    - **no free lunch:** #62's probes (including the bad-contract dump) fail as they should;
@@ -115,6 +115,6 @@ planner · free agency · re-signing · #85 exploit pass (next).
 ## Rob's answers (2026-12-03)
 - **Q1–Q8** yes. Backlog: #145 unused valuation keys clean-up. Q7's research pass started the same day.
 - **After the research** (`reports/Draft value and player pricing.md`, Rob 2026-12-03): **Q1** the AI's steep pick
-  market stays apart from true worth (parity applies to worth; the market gap is an edge, sized by #51 difficulty);
+  market stays apart from true worth (parity applies to worth; the market gap is an edge, a fixed tuning value until #51 is scoped);
   **Q2** future picks in player trades about × 0.6–0.7 (tune in soak). The report's bands (starters by round, pay
   shares, overpay, releases, veteran prices in picks) are the Q6 soak targets.
