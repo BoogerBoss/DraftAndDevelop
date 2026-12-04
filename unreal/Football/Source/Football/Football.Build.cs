@@ -19,6 +19,12 @@ public class Football : ModuleRules
 			"AnimationCore",
 			"PoseSearch",
 			"Slate",
+			"Json",
+			// The game's screens (3D roadmap step 2): Common UI, written in C++.
+			"UMG",
+			"CommonUI",
+			"CommonInput",
+			"GameplayTags",
 			"SlateCore"
 		});
 

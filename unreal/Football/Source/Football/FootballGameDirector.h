@@ -6,6 +6,7 @@
 #include "FootballLookAhead.h"
 #include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
+#include "FootballTeams.h"
 #include "footballcall/booth.h"
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
@@ -78,6 +79,9 @@ public:
 		ManagedBooth = Info;
 		bManagedBooth = true;
 	}
+	// Play Now (the main menu, step 2): these two teams' names and colours on the sim's even default rosters; QuitToMenu
+	// runs when the pause menu or the final goes back to the menu (spawn deferred, call before FinishSpawning).
+	void PlayNow(const FFootballTeamInfo& Home, const FFootballTeamInfo& Away, TFunction<void()> QuitToMenu);
 	const fsim::Game* GetGame() const { return Game.Get(); }
 	const fmgmt::SimGameTracker* GetTracker() const { return Tracker.Get(); }
 	// The AI plays the rest of the game at once (from wherever it stands); the final shows.
@@ -120,7 +124,14 @@ private:
 	void UpdateBall(float Alpha);
 	void UpdateLabels();
 	void UpdateCamera(float DeltaSeconds);
-	void ShowHud() const;
+	void ShowHud();                  // the HUD (FootballUI), or the debug text under -FootballDebugHud
+	void ShowDebugHud() const;
+	void FillHud(struct FFootballHudState& H);
+	void OpenPause();
+	void ShowSummary(bool bFinal);   // halftime / the final (FootballUI)
+	void SetTeams(const FFootballTeamInfo& Home, const FFootballTeamInfo& Away);
+	bool Blocked() const;            // a menu is up: the game waits
+	FString PlayerName(int32 Team, int32 Person) const;
 	void HandleCapture();
 	void PullLog(int32 UpTo = -1);   // the play-by-play into the ticker (up to a line index; -1 all)
 	void FeedBooth();                // the commentary booth (#110): new play records, a kick's once it has been shown
@@ -146,6 +157,17 @@ private:
 	bool bDoneSent = false;
 	int32 HumanTeam = 0;             // the side you play when not playing both
 	FString Names[2] = {TEXT("HOME"), TEXT("AWAY")};
+	// The teams' look (step 2): abbreviations for the score bug, colours for the field, bug and (step 6) jerseys.
+	FFootballTeamInfo TeamInfo[2] = {FootballTeams::DefaultHome(), FootballTeams::DefaultAway()};
+	FString Abbrev[2] = {TEXT("HOME"), TEXT("AWAY")};
+	FLinearColor TeamColour[2] = {FLinearColor(0.05f, 0.25f, 0.9f), FLinearColor(0.9f, 0.22f, 0.05f)};
+	bool bPlayNow = false;
+	TFunction<void()> OnQuitToMenu;
+	bool bHalftimeShown = false, bFinalShown = false;
+	float PauseAt = -1.f, FinalAt = -1.f; // -FootballPauseAt / -FootballFinalAt (captures)
+	bool bPauseOpened = false, bFinalForced = false;
+	int32 LastQuarterSeen = 1;
+	fcall::BoothInfo NameInfo; // the names the booth uses (the box score's leaders)
 	TUniquePtr<fsim::PassPlay> Play;
 	// The snap's setup, on the heap (the full rating card, #92, made it big enough to push the director past the 64 KB
 	// Unreal allows a class's size in its reflection data); Call names it as before.
@@ -222,13 +244,14 @@ private:
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
 	UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Labels;
 	UPROPERTY() TArray<TObjectPtr<AActor>> FieldActors;
-	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (step 1: spawned once, moved with the field each snap)
-	bool bNoStadium = false;                // -FootballNoStadium
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BallMesh;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> LandingRing;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> EyesRing;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> UserRing; // under the defender you play
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
+	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (spawned once, moved with the field each snap)
+	bool bNoStadium = false;                // -FootballNoStadium
+
 	FVector CameraFocus = FVector::ZeroVector;
 
 	// Kicks being shown before the next snap.
