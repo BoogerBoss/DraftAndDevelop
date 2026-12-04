@@ -138,6 +138,13 @@ inline Scalar hawk(int t100) { return Scalar(0.6) + Scalar(0.8) * Scalar(t100) /
 // #89 E: the moving throw. Over kMovingThrow m/s his feet are moving; the cost grows to full at kMovingFull.
 constexpr Scalar kMovingThrow = Scalar(0.5), kMovingFull = Scalar(5);
 constexpr Scalar kMovingPlace = Scalar(0.25), kMovingPlaceK = Scalar(1.0); // placement x(1 + m x (0.25 - 1.0 x (r - 0.75)))
+// Heat (rulebook 14, Rob 2026-12-04): each rusher's proximity to the QB from kHeatFar (none) to kHeatFull (all), x
+// kHeatEngaged while a blocker has him, x kHeatSide when he isn't in front of the QB (downfield of him). Felt heat =
+// heat x (1 - kHeatPocket x (pocket presence - 0.75) / 0.2): x0.5 at 95, x1.5 at 55. It costs placement x(1 + felt x
+// kHeatPlace x (1 - 2 x (throw under pressure - 0.75))), velocity x(1 - felt x kHeatVelo x (1.5 - arm)), and the read
+// engine's pressure comes on at felt heat kHeatPanic + kHeatPanicK x (progressions - 0.75).
+constexpr Scalar kHeatFar = Scalar(3 * 0.9144), kHeatFull = Scalar(1 * 0.9144), kHeatEngaged = Scalar(0.5), kHeatSide = Scalar(0.5);
+constexpr Scalar kHeatPocket = Scalar(0.5), kHeatPlace = Scalar(0.6), kHeatVelo = Scalar(0.12), kHeatPanic = Scalar(0.5), kHeatPanicK = Scalar(0.8);
 constexpr Scalar kMovingVelo = Scalar(0.08), kMovingVeloK = Scalar(0.2);   // velocity x(1 - m x (0.08 - 0.2 x (r - 0.75)))
 // #89 F: the QB's play fake: seconds a biter stays fooled per unit of rating around 75 (the rush half as much).
 constexpr Scalar kPlayFake = Scalar(0.4), kPlayFakeRush = Scalar(0.5);
@@ -1685,7 +1692,12 @@ void PassPlay::release()
     report_.moving_throw = report_.throw_speed > kMovingThrow;
     const Scalar moving = clamp((report_.throw_speed - kMovingThrow) / (kMovingFull - kMovingThrow), Scalar(0), Scalar(1));
     const Scalar on_run = unit(setup_.qb.on_run_r());
-    const Scalar arm = (Scalar(16) + 10 * unit(setup_.qb.arm)) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))));
+    // Heat (rulebook 14): no clean step into it - velocity x(1 - felt x kHeatVelo x (1.5 - arm)); a big arm still flicks it.
+    const Scalar felt = felt_heat();
+    report_.throw_heat = heat();
+    report_.throw_felt = felt;
+    const Scalar arm = (Scalar(16) + 10 * unit(setup_.qb.arm)) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))))
+                       * (1 - felt * kHeatVelo * (Scalar(1.5) - unit(setup_.qb.arm)));
 
     // Under a defender in the throwing lane? Put air under it.
     if (type == ThrowType::Bullet && !throw_away) {
@@ -1765,9 +1777,9 @@ sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
         const Scalar e_deep = std::exp(-(accuracy >= Scalar(0.75) ? kDeepHigh : kDeepLow) * (accuracy - Scalar(0.75)));
         const Scalar sigma = Scalar(0.37) * (e_acc * (Scalar(0.4) + dist / 30) + e_deep * kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
-            // Throwing with a man in his face: x 1.6, less for a QB who throws well under pressure (#34 fix pass: 1.6 -
-            // 1.2 x (r - 0.75) - 1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence).
-            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75)) : Scalar(1))
+            // Heat (rulebook 14, Rob 2026-12-04; was x1.6 with a free rusher within 2.5 m, #34 / #89 B): x(1 + felt x
+            // kHeatPlace x (1 - 2 x (throw under pressure - 0.75))) - the pocket crowding him, blocked men too.
+            * (1 + felt * kHeatPlace * max(Scalar(0.2), 1 - 2 * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75))))
             // On the move (#89 E; was x(1.3 - 0.3 x accuracy) on an escape only, 12 7.1): x(1 + moving x (0.25 -
             // 1.0 x (throw on the run - 0.75))) - at full speed x1.25 at 75, x1.01 at 99, x1.6 at 40.
             * (1 + moving * max(Scalar(0), kMovingPlace - kMovingPlaceK * (on_run - Scalar(0.75))));
@@ -3784,6 +3796,34 @@ Scalar PassPlay::nearest_rusher() const
         if (!r.is_down()) best = min(best, length(r.pos - w_.body(qb_).pos));
     }
     return best;
+}
+
+Scalar PassPlay::heat() const
+{
+    if (!setup_.full_line) return 0;
+    const Body& q = w_.body(qb_);
+    Scalar cool = 1;
+    for (BodyId id : rush_bodies()) {
+        const Body& r = w_.body(id);
+        if (r.is_down()) continue;
+        Scalar h = clamp((kHeatFar - length(r.pos - q.pos)) / (kHeatFar - kHeatFull), Scalar(0), Scalar(1));
+        if (h <= 0) continue;
+        if (held_by_blocker(id)) h *= kHeatEngaged;
+        if (r.pos.x <= q.pos.x) h *= kHeatSide;
+        cool *= 1 - h;
+    }
+    return 1 - cool;
+}
+
+Scalar PassPlay::felt_heat() const
+{
+    const Scalar k = clamp(1 - kHeatPocket * (unit(setup_.qb.pocket) - Scalar(0.75)) / Scalar(0.2), Scalar(0.25), Scalar(1.75));
+    return min(Scalar(1), heat() * k);
+}
+
+bool PassPlay::heat_panic() const
+{
+    return setup_.full_line && felt_heat() >= kHeatPanic + kHeatPanicK * (unit(setup_.qb.progressions_r()) - Scalar(0.75));
 }
 
 Scalar PassPlay::nearest_free_rusher() const

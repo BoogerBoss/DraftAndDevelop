@@ -610,6 +610,7 @@ struct PassReport {
     Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
     bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies
     Scalar miss = 0;               // how far the throw was aimed off the spot he meant (m; placement error)
+    Scalar throw_heat = 0, throw_felt = 0; // heat at the release (rulebook 14): the field, and what it cost him (x pocket presence)
     int busts = 0;                 // #89 G: assignments busted this play (a route cut short, a fit out of its gap, contain
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
@@ -1126,6 +1127,12 @@ private:
     void sample_pocket();
     Scalar nearest_free_rusher() const;
     Scalar nearest_rusher() const;      // any rusher on his feet, blocked or not (the pocket closing; Rob 2026-11-22)
+    // Heat (rulebook 14, "Heat", Rob 2026-12-04): how crowded the QB is, 0..1, from every rusher's proximity - from
+    // kHeatFar in to kHeatFull, half for a man still engaged with a blocker, half again beside or behind him - combined
+    // as 1 - product(1 - h). heat() is the field; felt_heat() is what it costs him (x his pocket presence: half at 95).
+    Scalar heat() const;
+    Scalar felt_heat() const;
+    bool heat_panic() const;            // the read engine's pressure: felt heat past his progressions' bar
     Vec2 predict_route(int i, Scalar t) const;
     Vec2 seen(BodyId id, int lag) const;
     int defender_lag(int i) const;

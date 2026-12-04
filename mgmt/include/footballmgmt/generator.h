@@ -116,6 +116,12 @@ public:
                                     std::map<std::string, double>* trend = nullptr);
 
     int next_id = 1;
+    // Names already given, so new ones stay apart (Rob 2026-12-04): no two teammates' surnames sound alike, and a new
+    // surname prefers the opening the league has used least. make() notes every player it makes; note() adds players
+    // made elsewhere (the league's players before a franchise's next class).
+    void note(const Player& p);
+    void note(const std::vector<Player>& players);
+    static constexpr int kNameChoices = 6; // valid surnames drawn per player; the least-used opening wins
     const PlayerDefs& defs() const { return D_; }
     const GeneratorData& data() const { return G_; }
 
@@ -123,7 +129,15 @@ private:
     void identity(Player& p, const PlayerSpec& spec, double level, Rng& rng);
     const PlayerDefs& D_;
     const GeneratorData& G_;
+    std::map<std::string, std::vector<std::string>> teamNames_; // team -> its players' surnames
+    std::map<std::string, int> openingUse_;                     // surname opening -> players with it
 };
+
+// Surnames that sound alike on air (Rob 2026-12-04: Crawford, Crawburn and Crawworth in one game blur together): the
+// same opening syllable (Craw-ford / Craw-burn), the same last four letters (Gran-wood / Ash-wood), or the same first
+// letter and last three (Greylow / Gladlow). Case is ignored.
+std::string name_opening(const std::string& last); // "Crawford" -> "craw", "Caldbrook" -> "cal", "Stockdale" -> "stoc"
+bool sound_alike(const std::string& a, const std::string& b);
 
 // Broken-data guardrails (#2 section 10): no group empty, body limits, overall potential <= the cap, ratings 0-99,
 // international share.

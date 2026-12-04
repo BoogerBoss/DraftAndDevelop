@@ -1670,3 +1670,37 @@ TEST_CASE("Default teams carry every rating: a default game's snaps have them; a
     const PassSetup u = h.setup_for_next();
     for (const SkillRatings& d : u.defenders) CHECK(d.route_squeeze < 0);
 }
+
+TEST_CASE("Heat (rulebook 14): a line that gets walked into the QB heats his throws, and pocket presence halves what it costs")
+{
+    struct H {
+        double n = 0, heat = 0, felt = 0, miss = 0;
+    };
+    auto run = [](int line, int pocket) {
+        H h;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+            for (int play = 0; play < int(playbook().size()); ++play)
+                for (int i = 0; i < 6; ++i) {
+                    PassSetup s = setup(play, c, 8800 + std::uint64_t(i) * 17 + std::uint64_t(play) * 3 + std::uint64_t(c) * 1000003);
+                    for (LinemanRatings& l : s.line) l = LinemanRatings::overall(line, l.weight);
+                    s.qb.pocket = pocket;
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    if (r.thrown_away) continue;
+                    h.n += 1;
+                    h.heat += double(r.throw_heat);
+                    h.felt += double(r.throw_felt);
+                    h.miss += double(r.miss);
+                }
+        h.heat /= h.n;
+        h.felt /= h.n;
+        h.miss /= h.n;
+        return h;
+    };
+    const H poor = run(40, 75), good = run(95, 75), calm = run(40, 95);
+    MESSAGE("heat at the throw: line 40 " << poor.heat << " (miss " << poor.miss << " m), line 95 " << good.heat << " (miss " << good.miss
+                                          << " m); felt behind the poor line, pocket presence 75 " << poor.felt << ", 95 " << calm.felt);
+    CHECK(poor.heat > good.heat * 1.3);
+    CHECK(poor.miss > good.miss);
+    CHECK(calm.felt < poor.felt * 0.8);
+}

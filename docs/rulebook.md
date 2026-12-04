@@ -1353,7 +1353,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 - **The window decides whether now** (12 7.4): a receiver out of his break is thrown to when his
   window (his separation where he'll be in 0.3 s, minus 1.8 m per second the ball is in the air at
   20 m/s) plus his judging error is at least the bar: **1.2 m** under 10 yd of air, **1.4 m** 10-19,
-  **1.6 m** 20+, 0.3 m lower with a rusher within 2 yd. The judging error is rolled per step:
+  **1.6 m** 20+, 0.3 m lower under pressure (heat past his bar, below; was a free rusher within 2 yd). The judging error is rolled per step:
   normal, spread 0.7 + 1.6 x (0.75 - r), at least 0.25 (0.32 m at 99, 0.7 at 75, 0.94 at 60; #34 fix
   pass, section 31 - it was 0.5 + 0.8 x (1 - r)), centred half a spread on the cautious side. A veto
   keeps the step alive until it closes.
@@ -1383,7 +1383,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 - **3rd and 4th down** (12 8.2): if he's looking past short routes, for 0.6 s after the drop a catch
   more than a yard short of the line to gain gives way to the step's other route if that one gets
   there; otherwise the short one needs a 1 m bigger window.
-- **Pressure** (an unblocked rusher within 2 yd): the step's receiver if his window passes;
+- **Pressure** (his felt heat past 0.5 + 0.8 x (progressions - 0.75), below; was an unblocked rusher within 2 yd): the step's receiver if his window passes;
   otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 + 1.2 x
   (pocket presence - 0.75) m (1.89 at 99, 1.42 at 60: the calm one gets rid of it sooner), the
   throwaway roll (below).
@@ -1493,8 +1493,9 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   PFF 2025), 23% for a poor one (60 in everything; real ~25-30% - even a flat curve below 75 gives 23%: his reads
   and pocket cost the rest), 50% for an elite one (90; the best real deep passers ~47-49%).
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
-  - **Pressure:** x(1.6 - 1.2 x (throw under pressure - 0.75)) with a rusher within 2.5 m (1.6 at 75,
-    1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence, which it plays as until sent).
+  - **Heat** (Rob 2026-12-04; replaces x(1.6 - 1.2 x (throw under pressure - 0.75)) with a free rusher within
+    2.5 m): x(1 + felt heat x 0.6 x (1 - 2 x (throw under pressure - 0.75))), at least x(1 + 0.12 x felt). See
+    **Heat** below. (The history that follows is the old on/off rule's.)
     Its effect is small: pressured throws complete 62% at 30 and 65% at 99 (same plays). A wider spread on the
     placement (2.0 instead of 1.2) moved that only to 2.7 points, so the scatter seldom decides a pressured
     catch; a bigger effect would need pressure to change the throw itself (hit as he throws, a short-armed ball).
@@ -1553,6 +1554,27 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   floods) and long holds, which the book doesn't have yet.
 - Known gaps: Mesh's air yards still trail;
   Smash against Cover 2 and curls against Cover 3 are still below the research's cells.
+
+### Heat: pressure from proximity (Rob 2026-12-04)
+
+`PassPlay::heat`, `felt_heat`, `heat_panic`. Pressure comes from how close rushers are to the QB, not how far a
+blocker is pushed: a guard driven straight back into the QB crowds him; one pushed 4 yd wide doesn't. It replaces
+the old on/off rule (a free rusher within 2.5 m for accuracy, 2 yd for the read engine), which ignored every
+rusher still engaged with a blocker.
+- **The field:** each rusher on his feet gives heat from 0 at 3 yd to 1 at 1 yd (straight line between), x0.5
+  while a blocker has him, x0.5 again when he's level with or behind the QB rather than in front. Combined as
+  1 - (1 - h1)(1 - h2)..., so two close men are worse than one, never above 1.
+- **Felt heat** = heat x (1 - 0.5 x (pocket presence - 0.75) / 0.2): x0.5 at 95, x1.5 at 55 (within 0.25-1.75).
+  Pocket presence also moves him away from it (the pocket moves above), so it cuts felt heat by more than half.
+- **What it costs** (all at the release): placement spread x(1 + felt x 0.6 x (1 - 2 x (throw under pressure -
+  0.75))); velocity x(1 - felt x 0.12 x (1.5 - arm)) - no clean step, a big arm still flicks it; the read engine's
+  pressure (the panic throw, the lowered window bar) comes on at felt heat 0.5 + 0.8 x (progressions - 0.75).
+- **Tuning** (all to be tuned): 3 yd / 1 yd, engaged x0.5, beside or behind x0.5, pocket presence x0.5 at 95,
+  placement 0.6, velocity 0.12, panic 0.5 + 0.8.
+- **Measured** (test, 11 personnel, Cover 1 and 3, every play): the heat at the throw is 0.15 behind a line at 40,
+  0.05 behind one at 95; placement miss 0.59 m against 0.42 m. Behind the line at 40, pocket presence 95 feels
+  0.05 against 0.15 at 75. League (400 games): 64.6% complete (64.0 before), 6.91 yards an attempt (7.11), sacks
+  2.05 (2.09) - the average game barely moves; the spread between lines is the change.
 
 ## 15. The catch
 
