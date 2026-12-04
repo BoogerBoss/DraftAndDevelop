@@ -1,11 +1,16 @@
 # The Routes Bible (#172)
 
-The one place each route, option, the back's job and each concept's read is defined (Rob 2026-12-04). It grows as each play is reviewed (#167, one play at a time):
-when Rob settles a play, its routes and read are written here, and the sim, the play cards and the rulebook follow
-this page. A later play reuses a route's entry; it changes it only when Rob says so, and the change is dated here.
+The one place each route, option, the back's job and each concept's read is defined (Rob 2026-12-04), so that "a
+slant" means the same route, the same angle, to everyone: the sim, the play cards, the rulebook and every session.
+It grows as each play is reviewed (#167, one play at a time). A later play reuses a route's entry; it changes it
+only when Rob says so, and the change is dated here.
 
-**Status words:** **Locked** (Rob decided it; dated). **Drafted** (drawn on a play Rob hasn't settled yet).
-**Not reviewed** (the sim's version, not yet checked against coaching sources or Rob).
+**Every route is "Being built"** (Rob 2026-12-04): even a route with locked parts can gain options and details
+later. Each field is marked on its own:
+- **Locked (date):** Rob decided it.
+- **Drafted:** drawn on a play Rob hasn't settled yet.
+- **Sim only:** the sim's version, not yet checked against coaching sources or Rob.
+- **Not set:** nothing decided yet.
 
 ## Rules for every route
 - **Yards from the snap spot**, never field landmarks (Rob 2026-12-04, #167 Q4). Depths count from the line of
@@ -18,6 +23,7 @@ this page. A later play reuses a route's entry; it changes it only when Rob says
   (Dagger's drag) (Rob 2026-12-04). Where two must cross, the deeper route is drawn behind, unbroken.
 - **One read per play;** the card shows no read numbers; the read written here is the sim's read.
 - Sideline and end-line room: routes stay 3 m inside the sideline (rulebook 13) until #170 makes them adjust.
+- When the QB scrambles, every route gives way to the scramble drill (#173); its rules will be written here. Not set.
 
 ## Fields each route carries
 | Field | What it says |
@@ -33,8 +39,8 @@ this page. A later play reuses a route's entry; it changes it only when Rob says
 | Options | each drawn branch: the trigger (man or zone, one- or two-high, the defender's leverage or depth) and the new path; the play named for it |
 | Card | how it is drawn, if not exactly the sim's path |
 | Sim | the sim's path today (passplay.cpp route_shape, yards: downfield, outward) and whether it matches; the fix and who owns it |
+| Plays | the plays that use it |
 | Sources | the published coaching sources behind it |
-| Status | Locked, Drafted or Not reviewed, with dates |
 
 ## Fields each concept's read carries
 | Field | What it says |
@@ -47,73 +53,158 @@ this page. A later play reuses a route's entry; it changes it only when Rob says
 | Hot | the throw against a blitz, if any |
 | The back | protect, check-release (and to where), or a route |
 
-## Routes
+## Routes (all Being built)
 
-### Go (outside receiver)
-- **Release and stem:** straight up, finishing 4-5 yd inside the sideline. **Catch:** deep, over his outside
-  shoulder.
-- **Option, Stop (Four Verticals Stop):** stops at about 15 (an estimate; no source gives a depth) and comes back
-  1-2 yd down the stem **when the corner bails or plays off with depth on top** (Cover 3, Cover 4, press-bail, off
-  man); stays on the go against a corner fighting for outside leverage (Cover 2). Needs the corner read (#171).
-- **Sim:** `{40,0}`, matches the base route. Stop branch not built (#171).
-- **Status:** Locked with Four Verticals, 2026-12-04.
+### Go
+- **Runs it:** outside receiver. Locked 2026-12-04.
+- **Release:** Not set (outside release against press is the usual coaching; not decided).
+- **Stem:** straight up, finishing 4-5 yd inside the sideline. Locked 2026-12-04.
+- **Break:** none. Locked 2026-12-04.
+- **Catch spot:** deep, over his outside shoulder. Not set (no depth).
+- **After the break:** keeps running. Locked 2026-12-04.
+- **Timing:** deep drop. Sim only.
+- **Spacing:** Not set.
+- **Options:** **Stop** (Four Verticals Stop): stops at about 15 (an estimate; no source gives a depth) and comes
+  back 1-2 yd down the stem **when the corner bails or plays off with depth on top** (Cover 3, Cover 4, press-bail,
+  off man); stays on the go against a corner fighting for outside leverage (Cover 2). Locked 2026-12-04; the sim
+  can't read the corner yet (#171).
+- **Card:** straight, to the card's edge.
+- **Sim:** `{40,0}`, matches the base. Stop not built (#171).
+- **Plays:** Four Verticals, Four Verticals Stop, Jet Flood (X).
+- **Sources:** Smart Football run-and-shoot "Streak"; Coach Kou 4 verticals.
 
-### Seam (slot)
-- **Stem:** straight up, outside the hash, **no inside drift, no coded read** (#129).
-- **Option, Bender (Four Verticals Bender):** **one slot only** (two would meet), **when the middle is open
-  (two-high):** bends about 30 deg inside at 12, splitting the safeties at 18-20. Against one-high he stays on the
-  seam, away from the middle safety. Dagger Bend uses the same idea as a skinny post at 10-12 (drafted).
+### Seam
+- **Runs it:** slot. Locked 2026-12-04.
+- **Release:** Not set.
+- **Stem:** straight up, outside the hash, **no inside drift**. Locked 2026-12-04.
+- **Break:** none in the base route; **no coded read** (#129). Locked 2026-12-04.
+- **Catch spot:** Not set.
+- **After the break:** keeps running. Locked 2026-12-04.
+- **Timing:** deep drop. Sim only.
+- **Spacing:** Not set.
+- **Options:** **Bender** (Four Verticals Bender): **one slot only** (two would meet), **when the middle is open
+  (two-high):** bends about 30 deg inside at 12, splitting the safeties at 18-20; against one-high he stays on the
+  seam, away from the middle safety. Locked 2026-12-04. Dagger Bend's skinny post at 10-12 vs two-high: Drafted.
+- **Card:** straight; drawn behind a shallower route it crosses (Dagger's dig).
 - **Sim:** `{40,-1.5}` drifts inside, and the coded read is backwards (bends vs one-high, sits at 13 vs two-high).
   Fix: #171, the 3d session's, on Rob's word there.
-- **Status:** Locked with Four Verticals, 2026-12-04.
+- **Plays:** Four Verticals (and Bender, Stop), Dagger, Outs, Stick-nod, RB screen.
+- **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook).
 
-### Corner (Smash)
-- **Stem:** 10-12 yd, then breaks for the front pylon (the back pylon inside the 20). **Catch:** about 14-20 (a
-  line drive about 14, lofted about 20); no source runs it to 28.
-- **Option, Sit (Smash Sit):** sits down against a deep corner (Cover 3, a high quarters corner); against man the
-  angle is set by leverage, not drawn.
+### Corner
+- **Runs it:** slot (Smash). Locked 2026-12-04 (Q10).
+- **Release:** Not set.
+- **Stem:** 10-12 yd. Locked 2026-12-04.
+- **Break:** for the front pylon (the back pylon inside the 20); type and angle Not set.
+- **Catch spot:** about 14-20 (a line drive about 14, lofted about 20); never 28. Locked 2026-12-04.
+- **After the break:** keeps running to the sideline. Not set beyond that.
+- **Timing:** Sim only.
+- **Spacing:** over the hitch (the high-low). Locked 2026-12-04.
+- **Options:** **Sit** (Smash Sit): sits down against a deep corner (Cover 3, a high quarters corner). Locked
+  2026-12-04. Against man the angle is set by leverage, not drawn.
+- **Card:** solid to the catch, the Sit dashed on Smash Sit.
 - **Sim:** `{12,0},{28,10}` runs to 28, and routes.cpp flattens every corner vs two-high and pushes it vs one-high,
-  against #129. Fix in the 3d session's data work, on Rob's word there.
-- **Status:** Locked, Q10, 2026-12-04.
+  against #129. Fix: the 3d session's data work, on Rob's word there.
+- **Plays:** Smash, Smash Sit.
+- **Sources:** winwiththepass; wrwr substack; Wilhite; American Football Monthly (Fisher); Throw Deep; Glazier.
 
-### Hitch (Smash)
-- **Sim:** `{6,0},{5,0}`: up to 6, back to 5 facing the QB. Drawn as the sim on Smash.
-- **Status:** Not reviewed on its own.
+### Hitch
+- **Runs it:** outside receiver (Smash). Drafted.
+- **Release:** Not set.
+- **Stem:** 6. Sim only.
+- **Break:** back to 5, facing the QB. Sim only.
+- **Catch spot:** 5. Sim only.
+- **After the break:** sits facing the QB. Sim only.
+- **Timing:** Not set.
+- **Spacing:** under the corner (the high-low). Locked 2026-12-04 with Smash.
+- **Options:** Not set.
+- **Card:** as the sim.
+- **Sim:** `{6,0},{5,0}`.
+- **Plays:** Smash, Smash Sit.
+- **Sources:** Not set.
 
 ### Slant
-- **Stem:** 3 yd (three steps). **Break:** sharp plant, **30 deg off the line** (Rob 2026-12-04; a flatter break
-  than "45" so a defender can't undercut it; the 45 version reads as a glance). **Catch:** 6-7 deep, 3-4 inside.
-  **After the catch:** flattens across.
+- **Runs it:** outside receiver or slot. Drafted.
+- **Release:** Not set.
+- **Stem:** 3 yd (three steps). Drafted.
+- **Break:** sharp plant, **30 deg off the line**. Locked 2026-12-04 (a flatter break than "45" so a defender
+  can't undercut it; a 45 break reads as a glance).
+- **Catch spot:** 6-7 deep, 3-4 inside. Drafted.
+- **After the break:** flattens across after the catch. Sim only.
+- **Timing:** quick; one step from the gun. Drafted.
+- **Spacing:** the flat stays clear of its stem. Drafted.
+- **Options:** Not set (no published slant branch).
 - **Card:** drawn to the catch, `(3,0)` then `(6.5,-6)`.
-- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: changed to 30 deg (uncommitted, Tweaks and fixes). The sight-route
+- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: changed to 30 deg, uncommitted (Tweaks and fixes); the sight-route
   quick slant (about 41 deg) is in the same fix.
-- **Status:** Angle locked 2026-12-04; the play (Slant-flat) drafted.
+- **Plays:** Slant-flat; sight routes.
+- **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass; Wilhite.
 
 ### Flat
-- **Path:** out to 2-3 deep toward the sideline. **Card:** stops short of the slant's stem so they don't overlap.
+- **Runs it:** slot or back. Drafted.
+- **Release:** Not set.
+- **Stem:** none; straight out. Drafted.
+- **Break:** none. Drafted.
+- **Catch spot:** 2-3 deep toward the sideline. Drafted.
+- **After the break:** keeps running to the sideline. Sim only.
+- **Timing:** quick. Drafted.
+- **Spacing:** under the slant, clear of its stem. Drafted.
+- **Options:** Not set.
+- **Card:** stops short of the slant's stem.
 - **Sim:** `{1,4},{3,12},{4,25}`.
-- **Status:** Drafted (Slant-flat).
+- **Plays:** Slant-flat; Jet Flood (Z after motion).
+- **Sources:** Bowen (NFP).
 
 ### Drag
-- **Path:** release to 3, climbing to 6 across, then flat across the field.
-- **Card:** drawn short, ending about 2 yd before the seam it would cross (Dagger) (Rob 2026-12-04).
+- **Runs it:** slot. Drafted.
+- **Release:** inside, to 3. Drafted.
+- **Stem:** climbs to 6 across. Drafted.
+- **Break:** none; then flat across the field. Drafted.
+- **Catch spot:** Not set.
+- **After the break:** keeps running across. Drafted.
+- **Timing:** Not set.
+- **Spacing:** under the dig (a high-low on the hook defender). Drafted.
+- **Options:** Not set.
+- **Card:** drawn short, ending about 2 yd before the seam it would cross (Rob 2026-12-04).
 - **Sim:** `{3,-1},{6,-20},{6,-35}`, matches; no change.
-- **Status:** Drafted (Dagger).
+- **Plays:** Dagger.
+- **Sources:** Bowen; Coach Kou; Coiner.
 
-### Dig (Dagger's deep dig)
-- **Stem:** 15, then a square-in. Settles in a zone window, runs through against man.
-- **Sim:** DeepDig `{15,0},{15,-14},{15,-30}`, matches.
-- **Status:** Drafted (Dagger).
+### Dig
+- **Runs it:** outside receiver. Drafted.
+- **Release:** Not set.
+- **Stem:** 15 (Dagger's deep dig). Drafted.
+- **Break:** square in. Drafted.
+- **Catch spot:** Not set.
+- **After the break:** settles in a zone window; runs through against man. Drafted.
+- **Timing:** Not set.
+- **Spacing:** over the drag. Drafted.
+- **Options:** Not set.
+- **Card:** in front of the seam it crosses.
+- **Sim:** DeepDig `{15,0},{15,-14},{15,-30}`, matches. (The 12-yd Dig `{12,0},{12,-14},{12,-30}`: Sim only.)
+- **Plays:** Dagger; Jet Flood (Y's dig at 15).
+- **Sources:** Bowen (NFP); Coach Kou.
 
 ### Curl
-- **Stem:** 12, back about 45 deg inside to 10, facing the QB.
+- **Runs it:** outside receiver. Drafted.
+- **Release:** Not set.
+- **Stem:** 12. Drafted.
+- **Break:** back about 45 deg inside. Drafted.
+- **Catch spot:** 10, facing the QB. Drafted.
+- **After the break:** sits. Drafted.
+- **Timing:** Not set.
+- **Spacing:** Not set.
+- **Options:** Not set (Curl-flat's research: sits vs zone, turns out at 10 vs man).
+- **Card:** as the sim.
 - **Sim:** `{12,0},{10,-1.5}`, matches.
-- **Status:** Drafted (Dagger's backside).
+- **Plays:** Dagger (backside), Curl-flat.
+- **Sources:** Coiner (PlaybookTech).
 
-### Not reviewed yet (the sim's paths)
-| Route | Sim path | Play(s) |
+### Out, Post, Shallow, Option, Stick-nod, Bubble, Stalk, Screen, Swing
+Every field Not set except the sim's path (Sim only):
+| Route | Sim path | Plays |
 |---|---|---|
-| Out | `{7,0},{7,8},{7,25}` (research: 5-6) | Outs, Jet Flood's out at 12 |
+| Out | `{7,0},{7,8},{7,25}` (research: 5-6) | Outs; Jet Flood's out at 12 |
 | Post | `{12,0},{32,-12}` | PA cross, Mesh |
 | Shallow | `{2,-1},{5,-20},{5,-35}` | Mesh |
 | Option | `{6,0}`, the break decided at 5 | Y-option |
@@ -123,35 +214,46 @@ this page. A later play reuses a route's entry; it changes it only when Rob says
 | Screen | `{1.5,3},{3,4.5},{3,5.5}` | RB screen |
 | Swing | `{0.5,3},{1.5,7},{2.5,10},{3,12}` | several |
 
-## The back's jobs
-- **Drawing:** a check is a **white block T**; a release is a **magenta** route from it (Rob 2026-12-04, option B).
-- **Option at 5 (Four Verticals):** through the B gap to 5 over the ball; sits against zone (solid), breaks out
-  against inside leverage and in against outside leverage (dashed). **Locked** 2026-12-04.
-- **Check-release, settle (Slant-flat):** blitz check, then up the A gap to settle at 5 over the ball facing the
-  QB. **Drafted.**
-- **Check-release, swing (Dagger):** blitz check, then a swing to his side, settling 2-3 behind the line short of
-  the slot. **Drafted.** The sim has no check-release yet (play data for later).
+Each gets the full field list when its play is reviewed.
 
-## Reads
+## The back's jobs (Being built)
+- **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
+- **Option at 5 (Four Verticals):** through the B gap to 5 over the ball; sits against zone (solid), breaks out
+  against inside leverage and in against outside leverage (dashed). Locked 2026-12-04.
+- **Check-release, settle (Slant-flat):** blitz check, then up the A gap to settle at 5 over the ball facing the
+  QB. Drafted.
+- **Check-release, swing (Dagger):** blitz check, then a swing to his side, settling 2-3 behind the line short of
+  the slot. Drafted. The sim has no check-release yet (play data for later).
+
+## Reads (Being built)
 
 ### Four Verticals (Four Verticals, Bender, Stop)
-- **Key:** the middle safety. **One-high:** the seam away from him. **Two-high:** the bender (Bender play).
-  **Checkdown:** the back's option. **Status:** routes locked 2026-12-04; the read is from research, not yet
-  confirmed by Rob.
+- **Drop and timing:** deep. Sim only.
+- **Key defender:** the middle safety. From research, not yet confirmed by Rob.
+- **Progression:** one-high, the seam away from him; two-high, the bender (Bender play). From research.
+- **Checkdown:** the back's option at 5. Locked 2026-12-04 (the back's route).
+- **Hot:** Not set. **The back:** the option at 5.
 
 ### Smash (Smash, Smash Sit)
-- **Key:** the corner, a hitch-corner high-low: corner sinks, the hitch; corner squats, the corner route.
-  **Status:** routes locked (Q10); the read is from research, not yet confirmed by Rob.
+- **Drop and timing:** Not set.
+- **Key defender:** the corner: he sinks, the hitch; he squats, the corner route. From research, not yet confirmed.
+- **Progression:** Not set beyond the high-low. **Checkdown, hot, the back:** Not set.
 
 ### Slant-flat
-- **Drop:** one step from the gun. **Key:** the flat defender (the corner against Cover 2): he widens, the slant;
-  he sits inside, the flat. **Checkdown:** the back settling over the ball. **Status:** Drafted.
+- **Drop and timing:** one step from the gun. Drafted.
+- **Key defender:** the flat defender (the corner against Cover 2): he widens, the slant; he sits inside, the flat.
+  Drafted.
+- **Checkdown:** the back settling over the ball. Drafted. **Hot:** Not set.
+- **The back:** check-release, settle. Drafted.
 
 ### Dagger (Dagger, Dagger Bend)
-- **Drop:** about 3 steps from the gun (the sim uses "deep"). **Progression:** the dig, then the drag under it off
-  the hook defender, then the curl; **the seam is only an opportunity throw** (it clears). **Checkdown:** the back's
-  swing. **Status:** Rob decided the read and the drop 2026-12-04 (sent to Tweaks and fixes); the play is drafted.
-  The sim reads the seam first today.
+- **Drop and timing:** about 3 steps from the gun (the sim uses "deep"). Locked 2026-12-04 (sent to Tweaks and
+  fixes).
+- **Progression:** the dig, then the drag under it off the hook defender, then the curl; **the seam is only an
+  opportunity throw** (it clears). Locked 2026-12-04 (sent to Tweaks and fixes). The sim reads the seam first today.
+- **Key defender:** the hook defender (the high-low). Drafted.
+- **Checkdown:** the back's swing. Drafted. **Hot:** Not set.
+- **The back:** check-release, swing. Drafted.
 
 ## Still to review (in #167's order)
 Y-option, Stick-nod, Curl-flat, Mesh, PA cross, Boot, Bubble, RB screen, Outs, Jet Flood. Working research for

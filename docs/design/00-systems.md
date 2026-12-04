@@ -1964,6 +1964,25 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      drop, key defender, progression, checkdown, hot and the back. Not a scoping job: it is built as each play is
      reviewed in #167, and the sim, the cards and the rulebook follow it. Caught up 2026-12-04 with Four Verticals,
      Smash, Slant-flat and Dagger.
+173. **Scramble drill** (Rob 2026-12-04): when the QB leaves the pocket or extends the play, every receiver breaks
+     off his route and follows set scramble rules so the QB has someone to throw to on the run: which way to work
+     (toward the side he's rolling), deep routes coming back down, short routes working up or to the sideline,
+     crossers carrying on to his side, staying in his sight and clear of each other, and getting feet down near the
+     sideline (#170). Defenders plaster: zone drops turn to the nearest man. The sim has no scramble drill today
+     (rulebook 14's open list); the charting's SD code (#144) is the throw it should produce. The rules go in the
+     Routes Bible (#172) from published coaching sources. Not yet scoped; the sim is the 3d session's, on Rob's word
+     there.
+174. **More bibles** (Rob 2026-12-04): central locked definitions like the Routes Bible (#172) for the other parts
+     of the game, each built as its plays or calls are reviewed, each with fixed fields and per-field status. To
+     start: a **Coverage Bible** (every coverage: the shell, each defender's zone or man job, landmarks in yards,
+     drop depths, match rules, the rotation and the disguise, what beats it) and a **Rush Bible** (rush types:
+     the four-man rush, each blitz and stunt by who comes and through which gap, plus the pass-rush moves).
+     Suggested next: a **Protection Bible** (slide, man and half-slide, who picks up whom, hot and sight rules), a
+     **Run Bible** (each run scheme: the back's path and aiming point, each lineman's block, the read), a **Fronts
+     and Alignments Bible** (fronts, techniques, the box count), a **Formations Bible** (personnel, splits, motion and
+     shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
+     (press, off, bail, squat; release and leverage terms) so every word means one thing. Not yet scoped; the
+     Coverage and Rush Bibles first.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
