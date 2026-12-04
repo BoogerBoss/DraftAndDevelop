@@ -228,6 +228,8 @@ private:
 	FString GifDir;
 	int32 GifFrames = 0, GifFramesTaken = 0;
 	float GifStart = 0.f;
+	float GifEvery = 0.f, NextGifAt = 0.f; // -FootballGifEvery
+	float HalftimeAt = -1.f;               // when halftime came up (unattended runs go on after 8 s)
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
 	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
 	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
@@ -252,6 +254,33 @@ private:
 	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (spawned once, moved with the field each snap)
 	bool bNoStadium = false;                // -FootballNoStadium
 
+	// Step 3, the pace between plays (rulebook 45). The break: the offense leaves the huddle and the defence its spots and
+	// both jog to the formation (BreakDur s), then the play clock (real seconds, 25 at the break; -1 off) runs and the
+	// AI snaps at AiSnapAt left (or at once when you say you're set: bHurry). Your offense snaps itself at 0.
+	static constexpr float BreakDur = 1.6f;
+	float BreakTime = BreakDur;
+	float PlayClock = -1.f;
+	float AiSnapAt = 9.f;
+	bool bHurry = false;        // on defence, A: you're set, the AI snaps now
+	bool bSnapQueued = false;   // your A during the break: snap once he's set
+	void StartBreak();
+	bool AiSnapNow() const;     // the AI offense's snap, by the play clock
+	void RequestSnap();         // your A on offense
+	FVector HuddleSpot(int32 Body) const;
+	// The fourth-down call (your offense): go, punt or a field goal from a menu before the snap.
+	bool bFourthAsked = false;
+	void AskFourthDown();
+	// The incompletion's bounce (presentation): from where the ball came down, a few hops along its line.
+	bool bBounce = false;
+	FVector BounceFrom = FVector::ZeroVector, BounceVel = FVector::ZeroVector;
+	FVector BounceAt(float T, FRotator& Rot) const;
+	// The result's banner (and the whistle) wait for a falling carrier to land.
+	float ResultDelay = 0.f;
+	// Pace measure (the report): real seconds since the kickoff and snaps shown.
+	double RealSeconds = 0.0;
+	int32 SnapsShown = 0;
+	int32 QuarterMinutes = 2;   // this game's quarters (Settings, -FootballQuarterMinutes=N; 15 = a full game)
+	bool bPaceLogged = false;
 	FVector CameraFocus = FVector::ZeroVector;
 
 	// Kicks being shown before the next snap.

@@ -137,6 +137,7 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballGifEvery="), GifEvery); // a frame every <s> (a drive's strip), not every frame
 		// -FootballGifCarries: only the runs (and the carries after catches) to their tackles, for reviewing contact.
 		bGifCarries = FParse::Param(FCommandLine::Get(), TEXT("FootballGifCarries"));
 		FString Around;
@@ -302,6 +303,15 @@ void AFootballGameDirector::NewGame()
 		GS.teams[0].name = TCHAR_TO_UTF8(*TeamInfo[0].Name);
 		GS.teams[1].name = TCHAR_TO_UTF8(*TeamInfo[1].Name);
 	}
+	// Step 3: a game played in 3D has short quarters (Settings, 2 minutes by default; -FootballQuarterMinutes=N, 15 a full
+	// game) and the accelerated runoff between snaps (rulebook 45). The sim's own games keep 15 minutes.
+	QuarterMinutes = FFootballSettings::Get().QuarterMinutes;
+	FParse::Value(FCommandLine::Get(), TEXT("FootballQuarterMinutes="), QuarterMinutes);
+	if (QuarterMinutes > 0 && QuarterMinutes < 15) GS.rules.short_quarters(fsim::Scalar(QuarterMinutes * 60), fsim::kShortQuarterRunoff);
+	RealSeconds = 0.0;
+	bPaceLogged = false;
+	SnapsShown = 0;
+	bFourthAsked = false;
 	Game = MakeUnique<fsim::Game>(GS);
 	bHalftimeShown = bFinalShown = false;
 	LastQuarterSeen = 1;
@@ -341,6 +351,7 @@ void AFootballGameDirector::NewGame()
 			Info.seed = uint64(Seed);
 			fcall::placeholder_names(Info);
 		}
+		Info.quarter_seconds = double(GS.rules.quarter_seconds); // (the booth's time left, win probability)
 		NameInfo = Info;
 		Booth = MakeUnique<fcall::Booth>(*BoothRules, Info);
 		Booth->open();
@@ -381,6 +392,13 @@ FString AFootballGameDirector::CallName(int32 C) const
 // by the sim on the way; whatever it decided lands in the play-by-play.
 void AFootballGameDirector::NextSnap()
 {
+	// Your fourth down (step 3): go, punt or kick - your call, before the sim's chart decides.
+	if (!bFourthAsked && HumanOnOffense() && !bOffenseBot && !Game->over() && !Game->pending() && Game->state().down == 4)
+	{
+		AskFourthDown();
+		return;
+	}
+	bFourthAsked = false;
 	Call = Game->setup_for_next();
 	Tracker->observe(*Game);
 	// Kicks the game played since the last snap (in apply() after the last play, or just now): show
@@ -414,6 +432,7 @@ void AFootballGameDirector::ShowNextSnap()
 	{
 		bHalftimeShown = true;
 		ShowSummary(false);
+		HalftimeAt = PlayTime;
 	}
 	LastQuarterSeen = SnapState.quarter;
 	Choice = Call.run >= 0 ? NumPass() + Call.run : Call.play;
@@ -440,6 +459,7 @@ void AFootballGameDirector::ShowNextSnap()
 	ShowPlay();
 	Stage = EStage::PreSnap;
 	StageTime = 0.f;
+	StartBreak();
 }
 
 void AFootballGameDirector::Snap()
@@ -635,7 +655,7 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::Capture() const
 		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > fsim::Scalar(0.31))
 		{
 			const fsim::Vec2 V = B.fall_vel;
-			P.Velocity = ToUE(fsim::Vec2{std::max<fsim::Scalar>(V.x, fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward()), V.y});
+			P.Velocity = ToUE(fsim::Vec2{std::max<fsim::Scalar>(V.x, fsim::Scalar(0.9) + fsim::Scalar(0.9) * Play->fall_forward()), V.y});
 		}
 	}
 	FootballMoveCue::FillContact(W, Play->contact() ? Play->contact()->carrier() : Play->carrier(), Play->over() && Play->report().slid, S.Body, NumBodies); // animation step 3
@@ -666,7 +686,7 @@ void AFootballGameDirector::PreSnapInput(APlayerController* PC)
 		Play = MakeUnique<fsim::PassPlay>(Preview);
 		ShowPlay();
 	}
-	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap();
+	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) RequestSnap();
 }
 
 // Before the snap on defence: pick your man and the switch delay, then say you're ready.
@@ -687,7 +707,7 @@ void AFootballGameDirector::PreSnapDefenceInput(APlayerController* PC)
 		if (FMath::Abs(SwitchDelay - Delays[k]) < FMath::Abs(SwitchDelay - Delays[D])) D = k;
 	if (Pressed(PC, EKeys::Gamepad_DPad_Up, EKeys::Up)) SwitchDelay = Delays[FMath::Min(D + 1, 3)];
 	if (Pressed(PC, EKeys::Gamepad_DPad_Down, EKeys::Down)) SwitchDelay = Delays[FMath::Max(D - 1, 0)];
-	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap(); // ready: the offense snaps it
+	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) bHurry = true; // ready: the offense snaps it once set
 }
 
 // The controller this tick as a sim input. The camera looks up the field (+x) on offense and defence
@@ -786,12 +806,20 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Game || (!Play && Stage != EStage::Kick && Stage != EStage::KickDone)) return;
 	PlayTime += DeltaSeconds;
+	if (Stage != EStage::Over) RealSeconds += DeltaSeconds;
 	StageTime += DeltaSeconds;
 
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	// A menu up (pause, halftime, the final): the game holds still under it.
 	if (Blocked())
 	{
+		// Nobody to press "Second half" (watching, the bots, a capture): it goes on by itself after 8 s.
+		const bool bUnattended = bWatchAI || bOffenseBot || bDefenceBot || !ShotPath.IsEmpty() || !GifDir.IsEmpty();
+		if (bUnattended && HalftimeAt >= 0.f && PlayTime - HalftimeAt > 8.f)
+		{
+			HalftimeAt = -1.f;
+			FootballUI::PopAll(GetWorld());
+		}
 		UpdateCamera(DeltaSeconds);
 		ShowHud();
 		HandleCapture();
@@ -821,11 +849,29 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	switch (Stage)
 	{
 	case EStage::PreSnap:
-		if (HumanOnOffense() && bOffenseBot) { if (StageTime * Speed > 1.2f) Snap(); }
-		else if (HumanOnOffense()) PreSnapInput(PC);
-		else if (HumanOnDefense() && !bDefenceBot) PreSnapDefenceInput(PC);
-		else if (StageTime * Speed > 1.2f) Snap();
+	{
+		// The break to the line, then the play clock (step 3).
+		BreakTime += DeltaSeconds * Speed;
+		const bool bSet = BreakTime >= BreakDur;
+		if (bSet && PlayClock > 0.f) PlayClock = FMath::Max(0.f, PlayClock - DeltaSeconds * Speed);
+		if (HumanOnOffense() && bOffenseBot)
+		{
+			if (bSet && AiSnapNow()) Snap();
+		}
+		else if (HumanOnOffense())
+		{
+			PreSnapInput(PC);
+			// Your A once he's set; at 0 on the play clock it's snapped with the call as it stands (a held question:
+			// a delay-of-game flag instead).
+			if (Stage == EStage::PreSnap && bSet && (bSnapQueued || PlayClock == 0.f)) Snap();
+		}
+		else
+		{
+			if (HumanOnDefense() && !bDefenceBot) PreSnapDefenceInput(PC);
+			if (Stage == EStage::PreSnap && bSet && AiSnapNow()) Snap();
+		}
 		break;
+	}
 	case EStage::Live:
 		Accumulator = FMath::Min(Accumulator + DeltaSeconds * Speed, 0.25 * Speed);
 		while (Accumulator >= fsim::kTickDt && !Play->over())
@@ -840,6 +886,13 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 			SnapReport = MakeUnique<fsim::PassReport>(Play->report());
 			SnapEvents = Play->events();
 			SnapCallName = CallName(Choice);
+			// Step 3: a carrier falling forward lands before the whistle and the banner; an incompletion bounces.
+			const bool bCarried = SnapReport->outcome == fsim::PassOutcome::Run || SnapReport->outcome == fsim::PassOutcome::Complete;
+			ResultDelay = bCarried && Play->fall_forward() > fsim::Scalar(0.31) ? 0.6f : 0.f;
+			bBounce = SnapReport->outcome == fsim::PassOutcome::Incomplete && Curr.BallState != fsim::BallState::Held;
+			BounceFrom = Curr.Ball;
+			BounceVel = Curr.BallVelocity;
+			++SnapsShown;
 			Game->apply(Play->report());
 			Tracker->observe(*Game);
 			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
@@ -850,7 +903,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		break;
 	case EStage::Result:
-		if (StageTime * Speed > 2.5f) NextSnap();
+		if (StageTime * Speed > 2.5f + ResultDelay) NextSnap();
 		break;
 	case EStage::Kick:
 		if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
@@ -872,6 +925,14 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		break;
 	case EStage::Over:
+		if (!bFinalShown && !bPaceLogged)
+		{
+			bPaceLogged = true;
+			const auto& St = Game->stats();
+			UE_LOG(LogTemp, Log, TEXT("Pace: %d-minute quarters, %d snaps shown, offensive snaps %d / %d, %d-%d, %.1f real minutes"), QuarterMinutes,
+				   SnapsShown, St[0].plays, St[1].plays, Game->state().score[0], Game->state().score[1], RealSeconds / 60.0);
+			if (FParse::Param(FCommandLine::Get(), TEXT("FootballExitAtFinal"))) FPlatformMisc::RequestExit(false, TEXT("FootballExitAtFinal")); // (pace runs)
+		}
 		if (!bFinalShown && !FootballUI::DebugHud())
 		{
 			bFinalShown = true;
@@ -905,6 +966,8 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	DrawPlayers(Alpha, DeltaSeconds);
 	UpdateBall(Alpha);
 	UpdateLabels();
+	if (Stage == EStage::PreSnap && BreakTime < BreakDur)
+		for (UTextRenderComponent* T : Labels) T->SetVisibility(false); // (back once they're set)
 	UpdateCamera(DeltaSeconds);
 	ShowHud();
 	HandleCapture();
@@ -931,6 +994,20 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	{
 		FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
 		Coast.Apply(i, P, nullptr);
+		if (Stage == EStage::PreSnap && BreakTime < BreakDur && Play)
+		{
+			// The break (step 3): from the huddle to his spot, quick in the middle, settling at the end.
+			const float U = FMath::Clamp(BreakTime / BreakDur, 0.f, 1.f);
+			const float E = U * U * (3.f - 2.f * U);
+			const FVector From = HuddleSpot(i);
+			const FVector To = P.Location;
+			FVector At = FMath::Lerp(From, To, E);
+			At.Z = To.Z;
+			const FVector Run = (To - From) * (6.f * U * (1.f - U) / BreakDur);
+			P.Location = At;
+			P.Velocity = FVector(Run.X, Run.Y, 0.f);
+			if (U < 0.8f && Run.SizeSquared2D() > 400.f) P.Yaw = Run.Rotation().Yaw;
+		}
 		Visuals[i]->ApplyPose(P, DeltaSeconds);
 		FTransformTrajectory Path;
 		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);
@@ -983,6 +1060,13 @@ void AFootballGameDirector::UpdateBall(float Alpha)
 
 void AFootballGameDirector::PlaceBall(float Alpha)
 {
+	if (Stage == EStage::Result && bBounce)
+	{
+		FRotator R = FRotator::ZeroRotator;
+		const FVector At = BounceAt(StageTime * SimSpeed, R);
+		BallMesh->SetWorldLocationAndRotation(At + FVector(0, 0, 9.f), R);
+		return;
+	}
 	// (After the whistle the ball stays in the hand of a carrier still on his feet as he pulls up.)
 	if (Curr.Holder >= 0 && (Curr.BallState == fsim::BallState::Held || Coast.Moving(Curr.Holder)))
 	{
@@ -1432,6 +1516,7 @@ void AFootballGameDirector::HandleCapture()
 	// (With -FootballDefenceBot frames are taken only on the defensive snaps.)
 	bool bGifNow = !bDefenceBot || (HumanOnDefense() && (Stage == EStage::PreSnap || Stage == EStage::Live || Stage == EStage::Result));
 	if (bOffenseBot) bGifNow = HumanOnOffense() && Stage == EStage::Live; // (the offense bot: your snaps, live)
+	if (GifEvery > 0.f) bGifNow = true; // (a strip: every stage, the break and the play clock too)
 	if (bGifCarries)
 	{
 		// While a man carries the ball, then the first second after the whistle (the fall); kicks left out.
@@ -1447,8 +1532,9 @@ void AFootballGameDirector::HandleCapture()
 		for (uint64 F : GifAround) bGifNow = bGifNow || (GFrameCounter + 45 >= F && GFrameCounter <= F + 105);
 		if (GFrameCounter > FMath::Max(GifAround) + 120) FPlatformMisc::RequestExit(false, TEXT("FootballGif"));
 	}
-	if (!GifDir.IsEmpty() && PlayTime >= GifStart && bGifNow)
+	if (!GifDir.IsEmpty() && PlayTime >= GifStart && bGifNow && (GifEvery <= 0.f || PlayTime >= NextGifAt))
 	{
+		NextGifAt = PlayTime + GifEvery;
 		if (GifFramesTaken < GifFrames)
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%05d.png"), GifFramesTaken)), true, false);
@@ -1519,6 +1605,7 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		H.Spot = Yl == 50 ? FString(TEXT("50")) : FString::Printf(TEXT("%s %d"), *Abbrev[Yl < 50 ? S.offense : 1 - S.offense], Yl < 50 ? Yl : 100 - Yl);
 	}
 
+	H.PlayClock = Stage == EStage::PreSnap && PlayClock >= 0.f ? FMath::CeilToInt(PlayClock) : -1;
 	const bool bYours = HumanOnOffense() || HumanOnDefense();
 	switch (Stage)
 	{
@@ -1527,7 +1614,7 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		{
 			H.Situation = Choice < NumPass() ? FString::Printf(TEXT("YOUR CALL:  %s    QB eyes: %s"), *CallName(Choice), EyesName(Eyes))
 											 : FString::Printf(TEXT("YOUR CALL:  %s"), *CallName(Choice));
-			H.Prompts = TEXT("D-pad: change play    LB: QB eyes    A: snap    Start: pause");
+			H.Prompts = BreakTime < BreakDur ? TEXT("A: hurry to the line    Start: pause") : TEXT("D-pad: change play    LB: QB eyes    A: snap    Start: pause");
 		}
 		else if (HumanOnDefense())
 		{
@@ -1535,7 +1622,7 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 			if (Call.blitz) DefCall += TEXT(", robber blitz");
 			H.Situation = FString::Printf(TEXT("DEFENCE:  %s    YOU: %s"), *DefCall, *UserJob());
 			const FString Delay = SwitchDelay <= 0.f ? FString(TEXT("off")) : FString::Printf(TEXT("%.2f s"), SwitchDelay);
-			H.Prompts = FString::Printf(TEXT("B: next defender (hold the stick: that way)    D-pad up/down: switch delay %s    A: ready    Start: pause"), *Delay);
+			H.Prompts = FString::Printf(TEXT("B: next defender (hold the stick: that way)    D-pad up/down: switch delay %s    A: set (they snap)    Start: pause"), *Delay);
 		}
 		else
 		{
@@ -1557,6 +1644,7 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		break;
 	case EStage::Result:
 	{
+		if (StageTime * SimSpeed < ResultDelay) break; // (he's still falling)
 		const fsim::PassReport& R = Play->report();
 		// Green and red only for good and bad for you (your side's play); neutral white when you're watching.
 		const int32 You = bOffenseOnly ? S.offense : HumanTeam;
@@ -1794,4 +1882,125 @@ void AFootballGameDirector::ShowSummary(bool bFinal)
 	}
 	FootballUI::Sound(GetWorld(), bFinal ? TEXT("Crowd_Roar") : TEXT("Whistle"));
 	FootballUI::PushSummary(GetWorld(), [&D](UFootballSummary& W) { W.Setup(D); });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 3: the pace between plays (rulebook 45).
+
+void AFootballGameDirector::StartBreak()
+{
+	BreakTime = 0.f;
+	bHurry = bSnapQueued = false;
+	const bool bClock = FFootballSettings::Get().bPlayClock && !bWatchAI && !FParse::Param(FCommandLine::Get(), TEXT("FootballNoPlayClock"));
+	PlayClock = bClock ? 25.f : -1.f;
+	// When the AI snaps: hurrying late in a half (behind or level in the fourth), milking when ahead late, else with 9 left.
+	const fsim::GameState& S = Game->state();
+	const float Ts = float(Game->rules().time_scale());
+	const int32 Lead = S.score[S.offense] - S.score[1 - S.offense];
+	const bool bLate2 = S.quarter == 2 && S.clock < 120.f * Ts;
+	const bool bLate4 = S.quarter >= 4 && S.clock < 120.f * Ts && Lead <= 0;
+	if (bLate2 || bLate4) AiSnapAt = 19.f;
+	else if (S.quarter >= 4 && Lead > 0 && S.clock < 300.f * Ts) AiSnapAt = 2.f;
+	else AiSnapAt = 9.f;
+}
+
+bool AFootballGameDirector::AiSnapNow() const
+{
+	if (bHurry) return true;
+	if (PlayClock < 0.f) return StageTime * SimSpeed > BreakDur + 0.4f; // no play clock (watching, or off): the old pace
+	return PlayClock <= AiSnapAt;
+}
+
+void AFootballGameDirector::RequestSnap()
+{
+	bSnapQueued = true;
+	BreakTime = FMath::Max(BreakTime, BreakDur - 0.35f); // (hurry the last steps)
+}
+
+// Where a man breaks from: the offense's huddle 9 yards behind the ball, the defence 6 yards off it - rings round each.
+FVector AFootballGameDirector::HuddleSpot(int32 Body) const
+{
+	const fsim::World& W = Play->world();
+	const bool bOff = W.body(fsim::BodyId(Body)).side == fsim::Side::Offense;
+	int32 Rank = 0, Count = 0;
+	for (int32 j = 0; j < NumBodies; ++j)
+	{
+		if ((W.body(fsim::BodyId(j)).side == fsim::Side::Offense) != bOff) continue;
+		if (j < Body) ++Rank;
+		++Count;
+	}
+	const float Ang = 2.f * PI * float(Rank) / float(FMath::Max(1, Count));
+	const float R = bOff ? 230.f : 380.f;
+	const FVector C = bOff ? FVector(-9.f * 91.44f, 0.f, 0.f) : FVector(6.f * 91.44f, 0.f, 0.f);
+	return C + FVector(FMath::Cos(Ang) * R, FMath::Sin(Ang) * R, 0.f);
+}
+
+// The incompletion's bounce: down to the ground if it was still up, then hops of 45% the height and 60% the run, then a
+// roll to a stop. (Presentation: the sim's ball is dead where it came down.)
+FVector AFootballGameDirector::BounceAt(float T, FRotator& Rot) const
+{
+	constexpr float G = 980.f;
+	FVector H(BounceVel.X, BounceVel.Y, 0.f);
+	H *= 0.4f;
+	if (H.Size() > 900.f) H = H.GetSafeNormal() * 900.f;
+	if (H.Size() < 80.f) H = FVector(120.f, 0.f, 0.f);
+	const float Yaw = H.Rotation().Yaw;
+	Rot = FRotator(0.f, Yaw, 540.f * (1.f - FMath::Exp(-1.6f * T)) + 25.f);
+	FVector P(BounceFrom.X, BounceFrom.Y, 0.f);
+	float t = T;
+	// Still in the air: fall to the ground first.
+	const float Z0 = FMath::Max(0.f, float(BounceFrom.Z) - 9.f);
+	if (Z0 > 5.f)
+	{
+		const float Vz = float(BounceVel.Z);
+		const float D = (Vz + FMath::Sqrt(Vz * Vz + 2.f * G * Z0)) / G;
+		const FVector Hf(BounceVel.X, BounceVel.Y, 0.f);
+		if (t <= D) return P + Hf * t + FVector(0.f, 0.f, Z0 + Vz * t - 0.5f * G * t * t);
+		P += Hf * D;
+		t -= D;
+	}
+	float Up = 260.f;
+	for (int32 k = 0; k < 4; ++k)
+	{
+		const float D = 2.f * Up / G;
+		if (t <= D) return P + H * t + FVector(0.f, 0.f, Up * t - 0.5f * G * t * t);
+		P += H * D;
+		t -= D;
+		Up *= 0.45f;
+		H *= 0.6f;
+	}
+	const float Roll = FMath::Min(t, 0.8f);
+	return P + H * (Roll - 0.5f * Roll * Roll / 0.8f);
+}
+
+void AFootballGameDirector::AskFourthDown()
+{
+	const fsim::GameState& S = Game->state();
+	const int32 FgYards = 100 - S.yardline + 17;
+	const FString ToGo = S.yardline + S.distance >= 100 ? FString(TEXT("GOAL")) : FString::FromInt(S.distance);
+	const FString Spot = S.yardline == 50 ? FString(TEXT("midfield"))
+										  : FString::Printf(TEXT("%s %d"), *Abbrev[S.yardline < 50 ? S.offense : 1 - S.offense], S.yardline < 50 ? S.yardline : 100 - S.yardline);
+	TWeakObjectPtr<AFootballGameDirector> Self(this);
+	auto Pick = [Self](fsim::FourthCall C) {
+		if (!Self.IsValid() || !Self->Game) return;
+		Self->Game->set_fourth_call(C);
+		Self->bFourthAsked = true;
+		FootballUI::PopAll(Self->GetWorld());
+		Self->NextSnap();
+	};
+	FootballUI::Sound(GetWorld(), TEXT("Whistle"));
+	FootballUI::PushMenu(GetWorld(), [&](UFootballMenu& M) {
+		TArray<FFootballMenuEntry> E;
+		E.Add({NSLOCTEXT("FootballGame", "GoForIt", "Go for it"), [Pick]() { Pick(fsim::FourthCall::Go); }});
+		E.Add({NSLOCTEXT("FootballGame", "Punt", "Punt"), [Pick]() { Pick(fsim::FourthCall::Punt); }});
+		FFootballMenuEntry Fg;
+		Fg.Label = NSLOCTEXT("FootballGame", "FieldGoal", "Field goal");
+		Fg.OnPress = [Pick]() { Pick(fsim::FourthCall::FieldGoal); };
+		Fg.Value = [FgYards]() { return FText::FromString(FString::Printf(TEXT("%d yards"), FgYards)); };
+		Fg.ValueColour = [FgYards]() { return FgYards <= 45 ? FootballStyle::Good : (FgYards <= 55 ? FootballStyle::Warn : FootballStyle::Bad); };
+		E.Add(Fg);
+		E.Add({NSLOCTEXT("FootballGame", "CoachCall", "Coach's call"), [Pick]() { Pick(fsim::FourthCall::Auto); }});
+		M.Setup(FText::FromString(FString::Printf(TEXT("4TH & %s"), *ToGo)), FText::FromString(FString::Printf(TEXT("At %s - your call"), *Spot)), MoveTemp(E),
+				[Pick]() { Pick(fsim::FourthCall::Auto); }, true);
+	});
 }

@@ -1634,6 +1634,21 @@ bool Game::fourth_down_kick()
         ++st.fourth1_faced;
         if (yl > 50) ++st.fourth1_opp_faced;
     }
+    // The user's call (rulebook 45): no chart, no fake.
+    const FourthCall user = o == fourth_call_team_ ? fourth_call_ : FourthCall::Auto;
+    if (user == FourthCall::Go) {
+        ++st.fourth_go;
+        if (togo <= 1) {
+            ++st.fourth1_go;
+            if (yl > 50) ++st.fourth1_opp_go;
+        }
+        return false;
+    }
+    if (user == FourthCall::Punt) {
+        punt();
+        return true;
+    }
+    if (user == FourthCall::FieldGoal) return kick_fourth_down_field_goal(fg_dist);
     static const Scalar grid[7][6] = {
         //  1      2      3      4-5    6-9    10+
         {0.10, 0.03, 0.02, 0.01, 0.00, 0.00},  // own 1-20
@@ -1708,48 +1723,54 @@ bool Game::fourth_down_kick()
             }
         }
     }
-    if (fg_dist <= 57) {
-        // Make rate from the table.
-        Scalar p = r.fg_make.back();
-        for (std::size_t i = 0; i + 1 < r.fg_distance.size(); ++i) {
-            if (fg_dist <= r.fg_distance[i + 1]) {
-                const Scalar f = clamp((fg_dist - r.fg_distance[i]) / (r.fg_distance[i + 1] - r.fg_distance[i]), Scalar(0), Scalar(1));
-                p = r.fg_make[i] + (r.fg_make[i + 1] - r.fg_make[i]) * f;
-                break;
-            }
-        }
-        if (fg_dist < r.fg_distance.front()) p = r.fg_make.front();
-        (void)p; // (the table now only informs the kick-or-go decision above; the kick is live)
-        stats_[std::size_t(o)].fg_att++;
-        ++stats_[std::size_t(o)].plays;
-        const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
-        if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
-        {
-            const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)
-            plays_[gi].kicker = kKickerPerson;
-            plays_[gi].kick_distance = std::uint8_t(to_int(fg_dist));
-            plays_[gi].made = fg.good;
-            plays_[gi].blocked = fg.blocked;
-        }
-        record_field_goal(fg, fg_dist, hash, false);
-        credit_field_goal(o, fg, to_int(fg_dist), false);
-        if (fg.good) {
-            state_.score[std::size_t(o)] += r.field_goal_points;
-            stats_[std::size_t(o)].fg_made++;
-            note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is GOOD");
-            end_play(5, true);
-            if (!state_.over) kickoff(d);
-        } else {
-            note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is no good");
-            const int spot = std::max(20, 100 - (state_.yardline - 7));
-            end_play(5, true);
-            if (!state_.over) turnover(d, spot);
-        }
-        return true;
-    }
+    if (fg_dist <= 57) return kick_fourth_down_field_goal(fg_dist);
 
     punt();
+    return true;
+}
+
+// A fourth-down field goal from fg_dist yards (the chart's, or the user's call from anywhere): the kick is played live.
+bool Game::kick_fourth_down_field_goal(Scalar fg_dist)
+{
+    const Rules& r = setup_.rules;
+    const int o = state_.offense, d = 1 - o;
+    // Make rate from the table.
+    Scalar p = r.fg_make.back();
+    for (std::size_t i = 0; i + 1 < r.fg_distance.size(); ++i) {
+        if (fg_dist <= r.fg_distance[i + 1]) {
+            const Scalar f = clamp((fg_dist - r.fg_distance[i]) / (r.fg_distance[i + 1] - r.fg_distance[i]), Scalar(0), Scalar(1));
+            p = r.fg_make[i] + (r.fg_make[i + 1] - r.fg_make[i]) * f;
+            break;
+        }
+    }
+    if (fg_dist < r.fg_distance.front()) p = r.fg_make.front();
+    (void)p; // (the table now only informs the kick-or-go decision above; the kick is live)
+    stats_[std::size_t(o)].fg_att++;
+    ++stats_[std::size_t(o)].plays;
+    const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
+    const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
+    if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
+    {
+        const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)
+        plays_[gi].kicker = kKickerPerson;
+        plays_[gi].kick_distance = std::uint8_t(to_int(fg_dist));
+        plays_[gi].made = fg.good;
+        plays_[gi].blocked = fg.blocked;
+    }
+    record_field_goal(fg, fg_dist, hash, false);
+    credit_field_goal(o, fg, to_int(fg_dist), false);
+    if (fg.good) {
+        state_.score[std::size_t(o)] += r.field_goal_points;
+        stats_[std::size_t(o)].fg_made++;
+        note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is GOOD");
+        end_play(5, true);
+        if (!state_.over) kickoff(d);
+    } else {
+        note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is no good");
+        const int spot = std::max(20, 100 - (state_.yardline - 7));
+        end_play(5, true);
+        if (!state_.over) turnover(d, spot);
+    }
     return true;
 }
 
@@ -1888,6 +1909,7 @@ PassSetup Game::setup_for_next()
         }
         break;
     }
+    fourth_call_ = FourthCall::Auto; // (the user's call is for this snap only)
 
     const int o = state_.offense, d = 1 - o;
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
@@ -2923,6 +2945,14 @@ PassSetup Game::call_offense(int play, int run, EyesStart eyes)
     pending_.run = run;
     if (run < 0) pending_.play = play;
     pending_.eyes = eyes;
+    return pending_;
+}
+
+PassSetup Game::call_defense(Coverage coverage, bool blitz)
+{
+    if (!pending_valid_) return pending_;
+    pending_.coverage = coverage;
+    pending_.blitz = blitz && coverage == Coverage::Cover1;
     return pending_;
 }
 

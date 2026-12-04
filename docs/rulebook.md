@@ -4341,5 +4341,19 @@ keep 15 minutes, so season stats stay real. Code: `Rules::short_quarters`, `Rule
   run off since the last play given back - it counts as called the moment the play ended. Two in a row: the second
   gives nothing back (the clock was already stopped). None left: refused. The game log notes "<team> timeout" as for
   the AI's. (*S*: a real timeout is called some seconds after the whistle.)
+- **The user's fourth-down call** (the call screen on your fourth downs: go for it, punt, or a field goal;
+  `Game::set_fourth_call`): no chart and no fake - go plays the down, punt punts, field goal kicks from wherever the ball
+  is (the kick is played live, so a long one mostly misses; the chart only tries from 57 yards in). A pre-snap foul that
+  repeats the down keeps your call. A fourth down the sim reaches by itself (a kneel on third) stays the chart's.
+  (*S*.)
+- **The user's defensive call** (the call screen on defence: Cover 3, Cover 1, Cover 1 robber blitz, fire zone, Cover 2,
+  Tampa 2, Cover 4, Cover 0; `Game::call_defense`): the coverage (and Cover 1's robber blitz) in place of the AI's for
+  the snap; the call's variant and side stay the AI's, and the game log keeps the AI's call as it noted it. (*S*.)
+- **Between plays in 3D** (presentation, not the sim): after the whistle the players pull up; the offense breaks the
+  huddle and jogs to the line (about 1.5 s); the play clock shows 25 s and runs in real time (Settings: play clock on /
+  off). The AI snaps by it - with 19 left when hurrying (behind late in a half), 2 when milking (ahead late in the
+  game), else 9; on defence A tells it you're set (it snaps now). Your offense: at 0 it snaps with whatever is called
+  (held question: a delay-of-game flag instead). The sim's clock is the accelerated runoff above, whatever the real
+  wait. (*T*: the pace numbers.)
 - Tests: `test_short_quarters.cpp` (the helper, snaps per team in 25-35 over 24 games, the warning in every 2nd and
-  4th at 0:16 or less, 15-minute times unchanged, the timeout).
+  4th at 0:16 or less, 15-minute times unchanged, the timeout, the fourth-down call each way and Auto unchanged).

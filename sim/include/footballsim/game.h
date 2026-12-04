@@ -98,6 +98,8 @@ struct MomentumRules {
 
 // The 3D game's time between snaps in its 2-minute quarters (rulebook 45; Rob's call held as a morning question, 2026-12-03).
 constexpr Scalar kShortQuarterRunoff = 8;
+// The user's fourth-down call (the 3D game; rulebook 45): Auto leaves it to the head coach's chart.
+enum class FourthCall : std::uint8_t { Auto, Go, Punt, FieldGoal };
 
 struct Rules {
     int quarters = 4;
@@ -886,6 +888,9 @@ public:
     // QB's eyes in the pending call from setup_for_next() and returns the updated setup. play is
     // an index into playbook() (used when run < 0), run an index into run_book() or -1.
     PassSetup call_offense(int play, int run, EyesStart eyes);
+    // The user's defensive call (the 3D game's call screen; rulebook 45): the coverage, and for Cover 1 the robber blitz,
+    // in place of the AI's for the pending snap (its variants and side stay the AI's). Returns the updated setup.
+    PassSetup call_defense(Coverage coverage, bool blitz);
     // Apply a finished play (from setup_for_next()). Handles fourth downs, kicks, scores, the
     // clock, quarters and the end of the game. setup_for_next() may resolve kicks itself first.
     void apply(const PassReport& report);
@@ -893,6 +898,15 @@ public:
     // the clock stops - called as the last play ended, so the time run off since then comes back. False (nothing
     // changes): none left, or the game is over.
     bool call_timeout(int team);
+    // The user's call on the coming fourth down (the 3D game's call screen; rulebook 45), for the team with the ball
+    // now, used by the next setup_for_next() (and kept through a pre-snap foul that repeats the down): Go plays it, Punt
+    // punts, FieldGoal kicks from wherever the ball is (no fake either way). Auto (the default): the head coach's chart.
+    void set_fourth_call(FourthCall c)
+    {
+        fourth_call_ = c;
+        fourth_call_team_ = state_.offense;
+    }
+    FourthCall fourth_call() const { return fourth_call_; }
     // Play the next snap AI vs AI.
     void play_next();
     // Play to the end.
@@ -902,6 +916,7 @@ public:
 
 private:
     bool fourth_down_kick();        // decided to punt or kick: resolved here
+    bool kick_fourth_down_field_goal(Scalar fg_dist); // the field goal fourth_down_kick chose (or the user called)
     bool presnap_foul();            // a false start or offside before the snap: enforced here
     bool live_foul(const PassReport& rep, Scalar elapsed); // a flag on the play: true if accepted (enforced)
     void enforce_offense(int team, Foul f, int yards);           // yards back from the previous spot, replay the down
@@ -914,6 +929,8 @@ private:
     void turnover(int new_offense, int new_yardline);
     void score_touchdown();
     void end_play(Scalar elapsed, bool stop_clock);
+    FourthCall fourth_call_ = FourthCall::Auto;
+    int fourth_call_team_ = 0;
     Scalar last_runoff_ = 0; // the time run off between the last play and the next snap (call_timeout gives it back)
     void advance_quarter();
     void note(const std::string& s);
