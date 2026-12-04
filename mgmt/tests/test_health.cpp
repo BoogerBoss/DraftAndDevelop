@@ -184,7 +184,10 @@ TEST_CASE("health: playing hurt - Minor freely, Moderate once cleared, Serious n
     Player soft = *starters[0], tough = *starters[0];
     soft.ratings[static_cast<std::size_t>(L.w.pd.rating("toughness"))] = 30;
     tough.ratings[static_cast<std::size_t>(L.w.pd.rating("toughness"))] = 95;
-    const double sp = starters[0]->ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];
+    // a set speed: the starter can be a 35-year-old guard whose speed has aged to 0, with nothing left to dip
+    const double sp = 70;
+    soft.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))] = sp;
+    tough.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))] = sp;
     apply_hurt_dip(L.w, soft);
     apply_hurt_dip(L.w, tough);
     const double ds = sp - soft.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];
