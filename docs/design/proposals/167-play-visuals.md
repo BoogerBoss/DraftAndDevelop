@@ -91,7 +91,7 @@ formation, personnel, drop, read time, the play's one-line read).
     now draws it. This also settles what is solid: **the route as the play writes it is solid; only the branches the
     play draws are dashed** (replaces Q3's "most common branch solid").
 - **Line look (Rob 2026-12-04, "looks good"):** the pale lines lacked colour and contrast, so: a saturated
-  gold-yellow (#ffd60a) for routes, a bright cyan (#00e5ff) for chip and release, a stronger orange (#ff8a1f) for run
+  gold-yellow (#ffd60a) for routes, a bright cyan (#00e5ff) for chip and release (**now magenta, #ff4fd8**: Rob 2026-12-04, to keep clear of other games' play art; options tried in `turf/pass/sf-chip-colours.png`), a stronger orange (#ff8a1f) for run
   paths, pure white players and blocks; **routes 5 px**, dashed options 2.6 px; every coloured line has a **thin
   near-black outline** (#0b0f0d) and **a soft glow** in its own colour underneath; **arrowheads keep their outline
   over their own line** (a hitch's head turns back over its stem and must not blend in). Drawn by `draw_card.py`
@@ -247,6 +247,37 @@ any play art in the management screens.
   Counter's two pullers: the guard kicks out the end, the tackle wraps and stops short of the kick. On run cards
   the QB's and RB's labels sit under their own circles (no drop to clear). **All runs are from the gun:** the sim
   has one formation (spread, QB 5 yd deep); under centre is for passes, play-action and the sneak only.
+  **Pass concepts, one at a time (Rob 2026-12-04),** each checked against a research pass of published coaching sources
+  (working notes in `turf/pass/research-notes.md`; general script `draw_pass.py`, 10 personnel).
+  **Four Verticals (settled 2026-12-04):** three cards. *Four Verticals:* outside go, both seams straight up (no
+  inside drift), the back's option at 5 over the ball (Rob, per the Air Raid original: through the B gap; sit vs zone
+  solid, out vs inside leverage and in vs outside leverage dashed). *Four Verticals Bender:* SLOT1 only (Rob: two
+  benders would run into each other) bends about 30 deg inside at 12, between the safeties at 18-20, **when the
+  middle is open (two-high)**; against one-high he stays on the seam, away from the middle safety. *Four Verticals
+  Stop:* the outside receivers stop at about 15 (an estimate; no source gives a depth) and come back 1-2 yd down the
+  stem **when the corner bails or plays off with depth on top** (Cover 3, Cover 4, press-bail, off man); against a
+  corner fighting for outside leverage (Cover 2) they stay on the go (the sim can't read a bailing corner yet: #171). **The sim has the seam read backwards** (it bends
+  to the post vs one-high and sits at 13 vs two-high): part of #171, the 3d session's fix, with the drift, the back's route and the
+  one-slot bender, on Rob's word there.
+  **Slant-flat (drafted 2026-12-04, not yet settled):** slants a 3-yd stem then a sharp break **30 deg off the line**
+  (Rob; coaching wants a flat break so a defender can't undercut it), caught 6-7 deep; the flats stop short of the
+  slant's stem (no overlap); the back a **check-release** (the blitz check, a white block T, then the release in magenta
+  up the A gap to settle at 5 over the ball facing the QB). **Chip and release is magenta (#ff4fd8)** (was cyan;
+  Rob, to keep clear of other games' play art). The sim's slant breaks 45 deg (and the sight-route slant about 41):
+  a prompt for Rob's bug-fix session (Tweaks and fixes) was given.
+  **Dagger (drafted 2026-12-04, not yet settled):** two cards. *Dagger:* WR1 dig, a square-in at 15 (the main throw); SLOT1 seam
+  straight up, clearing the middle; SLOT2 the sim's drag (release to 3, climbing to 6, then flat), **drawn short**,
+  stopping about 2 yd before SLOT1's seam (the sim's route unchanged); WR2 curl at 12; the back a check-release
+  (the blitz check a white block T, then a magenta swing to his side); deep drop. *Dagger Bend:* SLOT1 only bends to a
+  skinny post inside the near safety at 10-12 **when the middle is open (two-high)**, dashed; vs one-high he stays
+  on the seam. **Card rule: where two routes must cross, the deeper route is drawn behind** (the seam under the dig),
+  unbroken (a break in the line was tried and turned down). **Sent to Tweaks and fixes (Rob):** the read order (dig,
+  then the drag under it off the hook defender, then the curl; the seam only an opportunity throw; the sim reads the
+  seam first) and the drop depth (research: about 3 steps from the gun; the sim's "deep"). The back's check-release
+  is play data for later. **Check-release look (Rob 2026-12-04, option B):** the check is a white block T, like a
+  lineman's block, and the release a magenta route from it; all magenta with a gap after the T was tried and turned
+  down (the two blended at card size). The white T is also what tells a check apart: a white T means "block here
+  first"; a sure chip-and-release stays all magenta.
 - **Q17.** The design rules above (spacing, timing, protection, room, completeness): adopt them as the checker's
   rules now, with the numbers tuned as the 24 plays are drawn? _Recommend yes._ **Approved 2026-12-04.**
 
