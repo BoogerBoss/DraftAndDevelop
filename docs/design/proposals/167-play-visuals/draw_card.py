@@ -19,8 +19,8 @@ def P(x,y): return OX+W/2-y*S, OY+(DEEP-x)*S
 ROUTES={'hitch':[(6,0),(5,0)],'corner':[(12,0),(19,8)]}   # corner to the front pylon, caught about 14-20 (Q10, research 2026-12-04)
 ALT={'corner':[[(12,0),(13.2,2.2),(10.6,2.6)]]} if VARIANT=='sit' else {}          # the drawn option: sit down a yard outside vs a deep corner (Cover 3, high quarters)
 spots={'outside':(-0.5,19),'slot':(-1,9),'slot_away':(-1,-9),'outside_away':(-0.5,-19)}
-LET={'outside':'X','slot':'H','slot_away':'Y','outside_away':'Z'}
-o=[]; a=o.append
+LET={'outside':'WR1','slot':'Slot1','slot_away':'TE1','outside_away':'WR2'}   # generic labels (Rob 2026-12-04, Q2)
+o=[]; a=o.append; LABELS=[]   # player labels, drawn last so routes never hide them
 a(f'<svg xmlns="http://www.w3.org/2000/svg" data-look="{LOOK}" viewBox="0 0 {W+OX*2+250} {H+OY+190}" font-family="Segoe UI, Roboto, Arial">')
 a('<defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>')
 def arrow(x1,y1,x2,y2,col,w):
@@ -44,10 +44,15 @@ def line(pts,col,w,dash=None,arr=True,tee=False,_inner=False):
     if tee:
         import math; d_=math.hypot(x2-x1,y2-y1); ux,uy=(x2-x1)/d_,(y2-y1)/d_; sx,sy=-uy,ux
         a(f'<line x1="{x2+sx*6}" y1="{y2+sy*6}" x2="{x2-sx*6}" y2="{y2-sy*6}" stroke="{col}" stroke-width="{w+0.5}" stroke-linecap="round"/>')
-def ring(x,y,col,lab=None,sq=False):
-    if sq: a(f'<rect x="{x-5.5}" y="{y-5.5}" width="11" height="11" fill="{col}"/>')
-    else: a(f'<circle cx="{x}" cy="{y}" r="5.5" fill="none" stroke="{col}" stroke-width="2"/>')
-    if lab: a(f'<text x="{x-4}" y="{y+17}" fill="{col}" font-size="10" font-weight="700">{lab}</text>')
+def ring(x,y,col,lab=None,sq=False,shape=None):
+    # Players are filled shapes drawn last, over the routes (Rob 2026-12-04): a circle for receivers, backs and the
+    # line, the centre a square, a tight end a diamond. A thin dark edge keeps them apart from the routes under them.
+    shape = shape or ('square' if sq else 'circle')
+    E='stroke="#0b0f0d" stroke-width="1.6"'
+    if shape=='square': LABELS.append(f'<rect x="{x-6}" y="{y-6}" width="12" height="12" fill="{col}" {E}/>')
+    elif shape=='diamond': LABELS.append(f'<polygon points="{x},{y-7.5} {x+7.5},{y} {x},{y+7.5} {x-7.5},{y}" fill="{col}" {E}/>')
+    else: LABELS.append(f'<circle cx="{x}" cy="{y}" r="6" fill="{col}" {E}/>')
+    if lab: LABELS.append(f'<text x="{x}" y="{y+19}" fill="{col}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">{lab}</text>')
 # card
 a(f'<rect x="{OX-12}" y="12" width="{W+24}" height="{H+OY}" rx="6" fill="{TILE}" stroke="#2a3140"/>')
 a(f'<text x="{OX}" y="36" fill="{TXT}" font-size="17" font-weight="700">{"Smash Sit" if VARIANT=="sit" else "Smash"} <tspan fill="{DIM}" font-size="12" font-weight="400">look: {LOOK}</tspan></text>')
@@ -86,13 +91,13 @@ for fy in range(BALL-BACK-1, BALL+DEEP+2):
                 ax,ay=P(x + (-1.6 if fy<50 else 1.6), side*(26.67-12)+side*1.9)
                 d=-1 if fy<50 else 1   # down the screen = toward own goal
                 a(f'<polygon points="{ax-4},{ay} {ax+4},{ay} {ax},{ay+d*-6}" fill="{NUM}"/>')
-_,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2"/>')
+_,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2" opacity="0.25"/>')   # faded like the line to gain
 _,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>')
 OLY=[2.4,1.2,0,-1.2,-2.4]
 for i,yy in enumerate(OLY):
     x,y=P(-0.4,yy); ring(x,y,OFF,sq=(i==2))
     line([P(-0.4,yy),P(-1.6,yy)],BLOCK,1.5,arr=False,tee=True)   # pass set
-qx,qy=P(-5,0); ring(qx,qy,OFF); a(f'<text x="{qx-28}" y="{qy+4}" fill="{OFF}" font-size="10" font-weight="700">QB</text>')
+qx,qy=P(-5,0); ring(qx,qy,OFF); LABELS.append(f'<text x="{qx-28}" y="{qy+4}" fill="{OFF}" font-size="10" font-weight="700" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">QB</text>')
 line([P(-5,0),P(-6.6,0)],OFF,1.5,dash='1 4')                     # QB drop: dotted
 order=play['read']['progression']
 for slot,(sx,sy) in spots.items():
@@ -102,18 +107,19 @@ for slot,(sx,sy) in spots.items():
     pts=[P(sx,sy)]+[P(sx+dx,sy+side*ay) for dx,ay in ROUTES[r]]
     C=GOLD
     line(pts,C,RW)
-    x,y=pts[0]; ring(x,y,OFF,LET[slot])
+    x,y=pts[0]; ring(x,y,OFF,LET[slot],shape='diamond' if LET[slot].startswith('TE') else None)
     t={'slot':1.75,'outside':1.05,'outside_away':1.6}.get(slot)
     if t: bx,by=pts[1] if r=='corner' else pts[1]; a(f'<text x="{bx+(6 if side>0 else -30)}" y="{by+(14 if r=="corner" else -8)}" fill="{TIME}" font-size="10">{t}s</text>')
 # back's swing (thick: it's his route)
 import math
 bp=[P(-5+3*t*t-0.9*math.sin(t*math.pi), -1.5-10.5*t) for t in [k/16 for k in range(0,17)]]
-line(bp,GOLD,RW); ring(*P(-5,-1.5),OFF); rx,ry=P(-5,-1.5); a(f'<text x="{rx-3}" y="{ry+17}" fill="{OFF}" font-size="10" font-weight="700">R</text>')
+line(bp,GOLD,RW); ring(*P(-5,-1.5),OFF); rx,ry=P(-5,-1.5); LABELS.append(f'<text x="{rx}" y="{ry+19}" fill="{OFF}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">RB</text>')
 
 # example chip and release (not in Smash's data): the back chips the right edge, then releases to the flat
 # read key: the flat defender, the game's red cross
 kx,ky=P(4.5,13); R=5
 a(f'<path d="M{kx-R},{ky-R} L{kx+R},{ky+R} M{kx-R},{ky+R} L{kx+R},{ky-R}" stroke="{DEF}" stroke-width="2"/><text x="{kx+9}" y="{ky+4}" fill="{DEF}" font-size="10">key</text>')
+for L in LABELS: a(L)
 a('</svg>')
 # key strip
 LX=OX+W+30; ly=OY+6

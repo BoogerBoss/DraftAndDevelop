@@ -20,7 +20,7 @@ ROUTES={'hitch':[(6,0),(5,0)],'corner':[(12,0),(19,8)]}   # corner to the front 
 ALT={}          # the drawn option: sit down a yard outside vs a deep corner (Cover 3, high quarters)
 spots={'outside':(-0.5,19),'slot':(-1,9),'slot_away':(-1,-9),'outside_away':(-0.5,-19)}
 LET={'outside':'X','slot':'H','slot_away':'Y','outside_away':'Z'}
-o=[]; a=o.append
+o=[]; a=o.append; LABELS=[]   # player labels, drawn last so routes never hide them
 a(f'<svg xmlns="http://www.w3.org/2000/svg" data-look="{LOOK}" viewBox="0 0 {W+OX*2} {H+OY+16}" font-family="Segoe UI, Roboto, Arial">')
 a('<defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>')
 def arrow(x1,y1,x2,y2,col,w):
@@ -44,14 +44,19 @@ def line(pts,col,w,dash=None,arr=True,tee=False,_inner=False):
     if tee:
         import math; d_=math.hypot(x2-x1,y2-y1); ux,uy=(x2-x1)/d_,(y2-y1)/d_; sx,sy=-uy,ux
         a(f'<line x1="{x2+sx*6}" y1="{y2+sy*6}" x2="{x2-sx*6}" y2="{y2-sy*6}" stroke="{col}" stroke-width="{w+0.5}" stroke-linecap="round"/>')
-def ring(x,y,col,lab=None,sq=False):
-    if sq: a(f'<rect x="{x-5.5}" y="{y-5.5}" width="11" height="11" fill="{col}"/>')
-    else: a(f'<circle cx="{x}" cy="{y}" r="5.5" fill="none" stroke="{col}" stroke-width="2"/>')
-    if lab: a(f'<text x="{x-4}" y="{y+17}" fill="{col}" font-size="10" font-weight="700">{lab}</text>')
+def ring(x,y,col,lab=None,sq=False,shape=None):
+    # Players are filled shapes drawn last, over the routes (Rob 2026-12-04): a circle for receivers, backs and the
+    # line, the centre a square, a tight end a diamond. A thin dark edge keeps them apart from the routes under them.
+    shape = shape or ('square' if sq else 'circle')
+    E='stroke="#0b0f0d" stroke-width="1.6"'
+    if shape=='square': LABELS.append(f'<rect x="{x-6}" y="{y-6}" width="12" height="12" fill="{col}" {E}/>')
+    elif shape=='diamond': LABELS.append(f'<polygon points="{x},{y-7.5} {x+7.5},{y} {x},{y+7.5} {x-7.5},{y}" fill="{col}" {E}/>')
+    else: LABELS.append(f'<circle cx="{x}" cy="{y}" r="6" fill="{col}" {E}/>')
+    if lab: LABELS.append(f'<text x="{x}" y="{y+19}" fill="{col}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">{lab}</text>')
 # card
 a(f'<rect x="{OX-12}" y="12" width="{W+24}" height="{H+OY}" rx="6" fill="{TILE}" stroke="#2a3140"/>')
 a(f'<text x="{OX}" y="36" fill="{TXT}" font-size="17" font-weight="700">Jet Flood <tspan fill="{DIM}" font-size="12" font-weight="400">motion: {MSTYLE}</tspan></text>')
-a(f'<text x="{OX}" y="55" fill="{DIM}" font-size="11">Z in jet motion in front of the QB, snapped as he passes, to the flat; out at 12 under the go; deep dig behind; the back stays in</text>')
+a(f'<text x="{OX}" y="55" fill="{DIM}" font-size="11">WR2 in jet motion in front of the QB, snapped as he passes, to the flat; Slot1 out at 12 under the WR1 go; TE1 deep dig behind; the RB stays in</text>')
 a(f'<svg x="{OX}" y="{OY}" width="{W}" height="{H}" viewBox="{OX} {OY} {W} {H}" overflow="hidden">')
 # --- A real field, dimmed (Rob 2026-12-04): sidelines, 5-yard lines, hash and sideline ticks every yard, numbers
 # every 10 yards facing their sideline with the direction arrows, faint mowing stripes. The ball is on the own 35.
@@ -86,7 +91,7 @@ for fy in range(BALL-BACK-1, BALL+DEEP+2):
                 ax,ay=P(x + (-1.6 if fy<50 else 1.6), side*(26.67-12)+side*1.9)
                 d=-1 if fy<50 else 1   # down the screen = toward own goal
                 a(f'<polygon points="{ax-4},{ay} {ax+4},{ay} {ax},{ay+d*-6}" fill="{NUM}"/>')
-_,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2"/>')
+_,y=P(0,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LOS}" stroke-width="2.2" opacity="0.25"/>')   # faded like the line to gain
 _,y=P(10,0); a(f'<line x1="{xl}" y1="{y}" x2="{xr}" y2="{y}" stroke="{LTG}" stroke-width="2" opacity="0.25"/>')
 
 import math
@@ -94,16 +99,16 @@ OLY=[2.4,1.2,0,-1.2,-2.4]
 for i,yy in enumerate(OLY):
     x,y=P(-0.4,yy); ring(x,y,OFF,sq=(i==2))
     line([P(-0.4,yy),P(-1.6,yy)],BLOCK,1.5,arr=False,tee=True)
-qx,qy=P(-5,0); ring(qx,qy,OFF); a(f'<text x="{qx-28}" y="{qy+4}" fill="{OFF}" font-size="10" font-weight="700">QB</text>')
+qx,qy=P(-5,0); ring(qx,qy,OFF); LABELS.append(f'<text x="{qx-28}" y="{qy+4}" fill="{OFF}" font-size="10" font-weight="700" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">QB</text>')
 line([P(-5,0),P(-6.6,0)],OFF,1.5,dash='1 4')
 def route(start, pts, lab, side):
     p=[P(*start)]+[P(start[0]+dx, start[1]+side*ay) for dx,ay in pts]
-    line(p,GOLD,RW); x,y=p[0]; ring(x,y,OFF,lab)
-route((-0.5,19), [(40,0)], 'X', 1)                    # go: clears the corner
-route((-1,9), [(12,0),(12,9)], 'H', 1)                # out at 12 (the flood's middle level)
-route((-1,-9), [(15,0),(15,-11)], 'Y', -1)            # deep dig behind at 15 (inside is toward +y for the right side)
+    line(p,GOLD,RW); x,y=p[0]; ring(x,y,OFF,lab,shape='diamond' if lab.startswith('TE') else None)
+route((-0.5,19), [(40,0)], 'WR1', 1)                    # go: clears the corner
+route((-1,9), [(12,0),(12,9)], 'Slot1', 1)                # out at 12 (the flood's middle level)
+route((-1,-9), [(15,0),(15,-11)], 'TE1', -1)            # deep dig behind at 15 (inside is toward +y for the right side)
 # the back stays in: a pass set to the right
-rx,ry=P(-5,-1.5); ring(rx,ry,OFF); a(f'<text x="{rx-3}" y="{ry+17}" fill="{OFF}" font-size="10" font-weight="700">R</text>')
+rx,ry=P(-5,-1.5); ring(rx,ry,OFF); LABELS.append(f'<text x="{rx}" y="{ry+19}" fill="{OFF}" font-size="10" font-weight="700" text-anchor="middle" stroke="#0b0f0d" stroke-width="3" paint-order="stroke">RB</text>')
 line([P(-5,-1.5),P(-3.6,-3.2)],BLOCK,1.5,arr=False,tee=True)
 # Z: jet motion (before the snap), then the flat (after it)
 mpath=[P(-0.5,-19),P(-2.8,-14),P(-2.8,-1.0)]
@@ -133,7 +138,8 @@ sx,sy=mpath[-1]; a(f'<circle cx="{sx}" cy="{sy}" r="4" fill="{OFF}" stroke="#0b0
 a(f'<text x="{sx-14}" y="{sy+16}" fill="{OFF}" font-size="9">snap</text>')
 flat=[P(-2.8,-1.0),P(-2.7,6),P(-2.3,11.5),P(0.2,16.5),P(2.0,22)]
 line(flat,GOLD,RW)
-zx,zy=P(-0.5,-19); ring(zx,zy,OFF,'Z')
+zx,zy=P(-0.5,-19); ring(zx,zy,OFF,'WR2')
+for L in LABELS: a(L)
 a('</svg>')
 a('</svg>')
 open(rf'E:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))

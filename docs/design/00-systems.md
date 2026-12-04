@@ -1929,7 +1929,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      a dotted QB drop, a cyan **chip and release**, no read-order numbers. **Q10 approved:** Smash's corner per a
      research pass (six coaching write-ups) runs to the front pylon, caught about 14–20 yards, with one drawn option
      branch (sit down against a deep corner); the coded flatten and push come out of every corner (#129's rule;
-     3d session). The route as written is solid; only drawn branches are dashed. **Motion: a white dotted line ending in a snap dot**, then his route in yellow (Rob 2026-12-04).
+     3d session). The route as written is solid; only drawn branches are dashed. **Motion: a white dotted line ending in a snap dot**, then his route in yellow (Rob 2026-12-04). **Players** are filled white shapes over the routes (tight ends diamonds), **labelled by depth-chart rank** (WR1, WR2, SLOT1, SLOT2, TE1–3, RB, FB), so a play shows where your best players line up; the depth chart gets numbered slots and tight ends and a 10-personnel package (Q11, management session).
 168. ~~**In-game play art look**~~ **Merged into #167** (Rob 2026-12-04): colours, arrows, symbols and labels in the
      3D game are part of play visuals.
 

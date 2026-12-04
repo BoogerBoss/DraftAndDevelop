@@ -113,6 +113,10 @@ formation, personnel, drop, read time, the play's one-line read).
   drop is also dotted but short, thinner (1.5 px), from the QB and without a snap dot, so the two stay apart.
 - **Line to gain faded (Rob 2026-12-04):** the same yellow at **25 % opacity** (was 55 %), so it reads as a field
   marking and never competes with the routes.
+- **Players and the line of scrimmage (Rob 2026-12-04):** the line of scrimmage is faded the same, to 25 %.
+  Players are **filled white shapes with a thin dark edge, drawn over the routes**: a circle for receivers, backs,
+  the QB and the line, a square for the centre, and **a diamond for a tight end** (approved by Rob 2026-12-04). Samples now show 11 personnel
+  (the second slot is TE1): `smash.png`, `smash-sit.png`, `jet-flood.png`, `labels-sample.png`.
 - **Two plays drawn (Rob 2026-12-04):** **Smash** (the corner, no option) and **Smash Sit** (the corner sits down
   against a deep corner), cards `smash.png` and `smash-sit.png`, saved as draft entries in `plays-draft.json` for the
   3d session to move into data/plays on Rob's word there.
@@ -153,7 +157,27 @@ any play art in the management screens.
 ## Questions for Rob
 - **Q1.** The sheet's style: standard coaching notation (circles, square centre, T for blocks, arrows, numbered
   reads), with timing and the read key in colour? _Recommend yes._
-- **Q2.** Letters on the sheet: X, Z, Y, H (or F), R as generic football letters, mapped from the data's slots?
+- **Q2. Answered (Rob 2026-12-04): generic position labels, not letters**: WR1, WR2, Slot1, Slot2, TE1, TE2, TE3,
+  RB, FB (and so on), mapped from the data's slots and the call's personnel; labels drawn last with a dark edge so no
+  route hides them. **Numbering follows the depth chart (Rob 2026-12-04):** a player's label is his depth-chart
+  slot in the package called (WR1 is the depth chart's WR1, wherever the formation puts him), so the card and the
+  depth chart name the same man the same way. Gaps found in data/roster/depth.json: the offence's slots are WR1,
+  WR2, SLOT, TE, TE2, TE3, RB, FB; there is **no second slot or third receiver** (no 10-personnel package), and the
+  first slot and tight end are "SLOT" and "TE", not Slot1 and TE1. Proposed: rename to SLOT1 and TE1, add SLOT2 (and
+  WR3 if a package needs one) with a 10-personnel package (Q11; the management session's change).
+  **Research, 10 personnel (2026-12-04, published explainers):** 10 personnel is one back, no tight end, four
+  receivers. The four are told apart **by where they line up, not by rank**: two outside (the split end and the
+  flanker) and two inside slots; the slots' names vary by system (H, Y, F or S; in some spread systems Y is an inside
+  receiver, not a tight end). Public depth charts list receivers by alignment (left, right, slot), not WR1–WR4; no
+  standard for a fourth receiver was found. So outside WR1, WR2 and inside SLOT1, SLOT2 follow the usual split.
+  Sources: viqtorysports.com "X Y Z receivers explained"; fourvertsfootball.com "What does 10 personnel mean";
+  Wikipedia "Personnel grouping"; pff.com "Studying wide receiver utilization"; lineups.com depth charts.
+  **Rob 2026-12-04: labels are by depth-chart rank, as displayed**, so a play shows where your best players line up
+  ("my number one receiver is on the left and my top slot is on the right"). WR1 is the top receiver on your depth
+  chart, SLOT1 your top slot, TE1 your top tight end, whichever side the formation puts them on. The play data keeps
+  its spots; the card fills each spot with the depth-chart rank the formation assigns to it, and a formation can say
+  which side WR1 goes (boundary or field, left or right). **Q11 follows from this:** numbered slots and tight ends
+  (SLOT1, SLOT2, TE1) and a 10-personnel package. Was: Letters on the sheet: X, Z, Y, H (or F), R as generic football letters, mapped from the data's slots?
   _Recommend yes._
 - **Q3.** Coverage branches: draw the most common branch solid and the others dashed (for Smash's corner, the
   two-high flatten)? _Recommend yes._
@@ -172,6 +196,9 @@ any play art in the management screens.
   drawn option branch, sit down against a deep corner (Cover 3, a high quarters corner) (dashed); against man the
   angle by the defender's leverage; the coded flatten and push removed from every other corner (#129's rule; the
   3d session's change)? _Recommend yes._ **Approved 2026-12-04.**
+- **Q11.** Depth-chart slot names to match the cards: SLOT → SLOT1, TE → TE1, and a 10-personnel package adding
+  SLOT2? _Recommend yes; the management session's change on Rob's word there._ **Approved 2026-12-04** (Rob: labels
+  by depth-chart rank, "my top slot").
 
 ## Interactions
 #138 play library and checker · #139 defensive calls · #142 play creator · #148 play-selection screen · #149
