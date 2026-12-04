@@ -297,6 +297,16 @@ private:
     Tokens tok_;
     std::map<std::string, std::pair<int, int>> tok_person_;
     std::set<std::pair<int, int>> mentioned_;
+    // Setups said and watched for their payoff (voice bible: pay off what was set up).
+    struct Setup {
+        std::string kind, name; // name: the man's full name, or the team's name
+        int plays = 0;          // the times it came true (a tested man's plays)
+        int paid = 0;           // payoff lines said
+    };
+    std::vector<Setup> setups_;
+    int hedges_ = 0;                  // Harmon's "I think" / "I'd expect" so far
+    static constexpr int kHedges = 3; // ... said as is; after that, straight
+    void payoffs(Facts& f, const fsim::PlayRecord& rec, int o, int df);
     std::set<std::string> named_full_;  // coaches and missing men already named in full (the first mention is full)
     std::set<std::pair<int, int>> line_named_; // the men already named in the line being filled
     void open_context(Facts& f);

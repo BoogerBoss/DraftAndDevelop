@@ -105,6 +105,11 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         resp.max_per_game = r.value("max_per_game", 0);
         resp.topic = r.value("topic", "");
         resp.cooldown = r.value("cooldown", 0);
+        const Json& rests = r["rests"];
+        for (std::size_t k = 0; k < rests.size(); ++k) {
+            if (rests.at(k).is_string() && !rests.at(k).as_string().empty()) resp.rests.push_back(rests.at(k).as_string());
+            else errors_.push_back(where + ": every \"rests\" topic must be a word");
+        }
         resp.priority = r.value("priority", 0);
         resp.then = r.value("then", "");
         const Json& says = r["says"];
@@ -112,10 +117,16 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
             if (says.at(k).is_string() && !says.at(k).as_string().empty()) resp.says.push_back(says.at(k).as_string());
             else errors_.push_back(where + ": every \"says\" subject must be a word");
         }
-        for (const auto& [subject, list] : r["after"].items()) {
+        if (r["setup"].is_object()) {
+            resp.setup_kind = r["setup"].value("kind", "");
+            resp.setup_who = r["setup"].value("who", "");
+            if (resp.setup_kind.empty() || resp.setup_who.empty()) errors_.push_back(where + ": a setup needs a kind and a who (a token)");
+        }
+        resp.pays = r.value("pays", "");
+        for (const auto& [subject, variants] : r["after"].items()) {
             std::vector<std::string>& v = resp.after[subject];
-            for (std::size_t k = 0; k < list.size(); ++k) {
-                if (list.at(k).is_string()) v.push_back(list.at(k).as_string());
+            for (std::size_t k = 0; k < variants.size(); ++k) {
+                if (variants.at(k).is_string()) v.push_back(variants.at(k).as_string());
                 else errors_.push_back(where + ": every \"after\" line must be a string");
             }
             if (v.empty()) errors_.push_back(where + ": \"after\" " + subject + " has no lines");
@@ -199,6 +210,11 @@ void RuleSet::validate()
             if (!fact_known(*e, c.key)) errors_.push_back(where + ": unknown fact \"" + c.key + "\" for " + r.event);
         for (const Response::Set& s : r.response.set)
             if (!fact_known(*e, s.key)) errors_.push_back(where + ": sets \"" + s.key + "\", which isn't a memory fact (said_* / mem_*)");
+        if (!r.response.setup_who.empty()) {
+            bool known = false;
+            for (const std::string& k : e->tokens) known = known || k == r.response.setup_who;
+            if (!known) errors_.push_back(where + ": setup who {" + r.response.setup_who + "} isn't a token of " + r.event);
+        }
         if (!r.response.then.empty() && !event(r.response.then)) errors_.push_back(where + ": follow-up to unknown event \"" + r.response.then + "\"");
         std::vector<const std::string*> all;
         for (const std::string& line : r.response.lines) all.push_back(&line);
@@ -251,13 +267,13 @@ int Memory::uses(const std::string& rule) const
 int Memory::last_used(const std::string& rule) const
 {
     const auto it = last_.find(rule);
-    return it == last_.end() ? -1 : it->second;
+    return it == last_.end() ? kNever : it->second;
 }
 
 int Memory::topic_last(const std::string& topic) const
 {
     const auto it = topic_.find(topic);
-    return it == topic_.end() ? -1 : it->second;
+    return it == topic_.end() ? kNever : it->second;
 }
 
 void Memory::used(const Rule& r, int snap)
@@ -265,6 +281,7 @@ void Memory::used(const Rule& r, int snap)
     ++uses_[r.id];
     last_[r.id] = snap;
     if (!r.response.topic.empty()) topic_[r.response.topic] = snap;
+    for (const std::string& t : r.response.rests) topic_[t] = snap;
 }
 
 namespace {
@@ -332,7 +349,7 @@ std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& eve
         if (mem.spent(*r)) continue;
         if (!p.topic.empty() && p.cooldown > 0) {
             const int t = mem.topic_last(p.topic);
-            if (t >= 0 && snap - t < p.cooldown) continue;
+            if (t != Memory::kNever && snap - t < p.cooldown) continue;
         }
         bool ok = true;
         for (const Condition& c : r->when) ok = ok && c.holds(query);

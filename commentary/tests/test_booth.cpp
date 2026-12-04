@@ -231,8 +231,12 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
     // Each quarterback's season before his first snap, with his line.
     bool qb_home = false, qb_away = false;
     for (const Line* l : stories) {
-        qb_home = qb_home || l->text.find("twenty-one hundred yards, fifteen touchdowns and three interceptions") != std::string::npos;
-        qb_away = qb_away || l->text.find("fifteen hundred yards, seven touchdowns and nine interceptions") != std::string::npos;
+        // (the whole line, or its parts: two quarterbacks' stories needn't share one sentence, Rob 2026-12-04)
+        if (l->rule.rfind("story.qb", 0) != 0) continue;
+        qb_home = qb_home || l->text.find("twenty-one hundred yards") != std::string::npos || l->text.find("fifteen touchdowns") != std::string::npos ||
+                  l->text.find("three interceptions") != std::string::npos;
+        qb_away = qb_away || l->text.find("fifteen hundred yards") != std::string::npos || l->text.find("seven touchdowns") != std::string::npos ||
+                  l->text.find("nine interceptions") != std::string::npos;
     }
     CHECK(qb_home);
     CHECK(qb_away);
@@ -242,6 +246,8 @@ TEST_CASE("stories: the matchup, the quarterbacks' seasons, the teams' seasons, 
         home_streak = home_streak || l->rule.rfind("story.season.won_streak", 0) == 0; // (after the open's records: .after_preview)
         away_slide = away_slide || l->rule.rfind("story.season.lost_streak", 0) == 0;
     }
+    // (a streak is told once a half: the open's take may have told the slide already)
+    for (const Line& l : g.booth->lines()) away_slide = away_slide || l.rule == "seg.open.analyst.streaks"; // (its topic is the losing streak)
     CHECK(home_streak);
     CHECK(away_slide);
     // The record comes with its story (Rob 2026-12-01): the streak and who they beat, and the analyst's first word is

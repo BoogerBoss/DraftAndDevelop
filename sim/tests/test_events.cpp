@@ -295,7 +295,9 @@ TEST_CASE("the snap record carries the play's description")
                 CHECK(p.route >= 0);
                 CHECK(p.throw_type >= 0);
                 CHECK(p.throw_type <= static_cast<int>(ThrowType::Lob));
-                CHECK(std::abs(p.catch_y) <= 270);
+                // In bounds (26.7 yd from the middle), or a ball reached for past it: a catch no more than 1/2 yd out (rulebook 15).
+                if (p.completed) CHECK(std::abs(p.catch_y) <= 272);
+                else CHECK(std::abs(p.catch_y) <= 300);
             }
             if (p.kind == PlayKind::Run) {
                 ++runs;

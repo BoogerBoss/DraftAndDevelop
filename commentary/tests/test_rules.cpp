@@ -73,6 +73,27 @@ TEST_CASE("once per game, topics rest, written-back facts expire")
     CHECK(pick(rs, {{"down", 3}}, m, rng, 10) == "First time");
     CHECK(pick(rs, {{"down", 3}}, m, rng, 11) == "Fallback"); // said_x = 1 until snap 12
     CHECK(pick(rs, {{"down", 3}}, m, rng, 12) == "First time");
+
+    // A topic said in the open (snap -1, before the first snap) rests too: the open's streak, then the same story at
+    // the first snaps (week 14 replay, 2026-12-04).
+    Memory open;
+    CHECK(pick(rs, {{"down", 2}}, open, rng, -1) == "Rested");
+    CHECK(pick(rs, {{"down", 2}}, open, rng, 1) == "Fallback");
+    CHECK(pick(rs, {{"down", 2}}, open, rng, 2) == "Rested");
+
+    // `rests`: a line that also covers a topic rests it without being held back by it (the open says both teams'
+    // streaks; the coach's quote on a streak rests the streak story).
+    const RuleSet both = make(R"({"rules": [
+        {"id": "quote", "event": "Test", "when": {"down": 1}, "lines": ["quote"], "rests": ["t"]},
+        {"id": "story", "event": "Test", "when": {"down": 2}, "lines": ["story"], "topic": "t", "cooldown": 3},
+        {"id": "fallback", "event": "Test", "lines": ["fallback"]}
+    ]})");
+    REQUIRE(both.errors().empty());
+    Memory q;
+    CHECK(pick(both, {{"down", 2}}, q, rng, 0) == "Story");
+    CHECK(pick(both, {{"down", 1}}, q, rng, 1) == "Quote"); // not held back by the story's rest
+    CHECK(pick(both, {{"down", 2}}, q, rng, 3) == "Fallback"); // the quote rested it until snap 4
+    CHECK(pick(both, {{"down", 2}}, q, rng, 4) == "Story");
 }
 
 TEST_CASE("loading catches unknown facts, unknown tokens and tokens the rule can't guarantee")
@@ -156,4 +177,38 @@ TEST_CASE("the line link: after-variants are checked like lines")
     }
     CHECK(token);
     CHECK(empty);
+}
+
+// Setups and payoffs (voice bible 2026-12-04: pay off what was set up): a rule's setup names its kind and the token
+// it's about; a payoff rule names the kind it pays. Both load; a setup's token must be one the event has.
+TEST_CASE("setups and payoffs load, and a setup's who must be a token")
+{
+    RuleSet rs;
+    rs.declare({"Test", {"down"}, {"name"}, {}});
+    rs.load_json(R"({"rules": [
+        {"id": "set", "event": "Test", "lines": ["{name} starts today"], "setup": {"kind": "tested", "who": "name"}},
+        {"id": "pay", "event": "Test", "lines": ["{name} answers it"], "pays": "tested"},
+        {"id": "bad", "event": "Test", "lines": ["x"], "setup": {"kind": "tested", "who": "nobody"}},
+        {"id": "half", "event": "Test", "lines": ["x"], "setup": {"kind": "tested"}}
+    ]})", "test.json");
+    rs.validate();
+    const Rule* set = nullptr;
+    const Rule* pay = nullptr;
+    for (const Rule& r : rs.rules()) {
+        if (r.id == "set") set = &r;
+        if (r.id == "pay") pay = &r;
+    }
+    REQUIRE(set);
+    REQUIRE(pay);
+    CHECK(set->response.setup_kind == "tested");
+    CHECK(set->response.setup_who == "name");
+    CHECK(pay->response.pays == "tested");
+    bool who = false, half = false;
+    for (const std::string& e : rs.errors()) {
+        who = who || e.find("setup who {nobody}") != std::string::npos;
+        half = half || (e.find("rule half") != std::string::npos && e.find("needs a kind and a who") != std::string::npos);
+    }
+    CHECK(who);
+    CHECK(half);
+    CHECK(rs.errors().size() == 2);
 }

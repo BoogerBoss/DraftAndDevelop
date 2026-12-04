@@ -18,6 +18,7 @@ rule can't guarantee, a duplicate id).
   "once_per_game": false, // [optional]
   "max_per_game": 0,      // 0 = no cap                                                  [optional]
   "topic": "rookie",      // a topic rests `cooldown` snaps after any rule on it speaks  [optional]
+  "rests": ["streak_won"], // more topics the line covers: they rest from its snap, but don't hold it back  [optional]
   "cooldown": 0,          //                                                             [optional]
   "priority": 0,          // added to the score (use sparingly)                         [optional]
   "set": {"said_x": [1, 10]}, // memory: value, and snaps it lasts (0 or a bare value: the rest of the game)
@@ -37,6 +38,18 @@ aside when the welcome already named the stadium). Subjects so far: `stadium` (t
 `run_game`, `passing`, `pass_rush`, `losing_streak`, `winning_streak`, `new_coach`. `tune --booth-why` shows
 "picks up X" on a linked line. The spreadsheet export keeps `says` / `after` in its settings column; edit them in
 the JSON.
+
+**Setups and payoffs** (voice bible: pay off what was set up). A rule's `"setup": {"kind": K, "who": TOKEN}` opens a
+setup when its line is said, about the man or team that token names. The booth then watches every play: `tested` (a
+replacement the other side will go after: payoff facts `payoff_tested` = his plays so far when he makes a stop, a
+sack, a pick or a breakup; `payoff_beaten` when he gives up a catch of 10+ yards), `hurt` (a man on the injury
+report: `payoff_hurt` on a run of 10+), `crowd` (the home crowd: `payoff_crowd` on the visitors' false start). The
+token `{payoff_who}` is the man's surname. A payoff rule (`77-payoffs.json`) carries `"pays": K`; a setup pays off
+twice at most. Setups so far: `missing.sub*` and `injuf.sub` (tested), `ang.roster.hurt` (hurt),
+`preview.so_what.worse` (crowd).
+
+**What the call already said**: the Result event gets `call_first` (the live call gave the first down) and
+`call_change` (it gave the change of possession), so the result says only the spot, or nothing.
 
 **How a line is chosen:** of the rules for the event whose conditions all hold, the one with the most conditions
 wins (plus `priority`); ties go to the least recently used, then a seeded roll. Its variants play in a shuffled

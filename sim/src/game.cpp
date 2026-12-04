@@ -155,12 +155,100 @@ std::string person_name(int p)
     }
 }
 
+namespace {
+void fill(int& v, int to)
+{
+    if (v < 0) v = to;
+}
+} // namespace
+
+void fill_unsent(SkillRatings& r)
+{
+    // Fallbacks first (each reads the blank as it plays today), then the ones a blank switches off.
+    fill(r.zone_coverage, r.zone_r());
+    fill(r.coverage_footwork, r.footwork_r());
+    fill(r.flip_hips, r.flip_r());
+    fill(r.coverage_recognition, r.covrec_r());
+    fill(r.scheme, r.scheme_r());
+    fill(r.presnap, r.presnap_r());
+    const int sr = r.routes_r(0), mr = r.routes_r(1), dr = r.routes_r(2);
+    fill(r.short_routes, sr);
+    fill(r.medium_routes, mr);
+    fill(r.deep_routes, dr);
+    fill(r.pass_breakups, r.pbu_r());
+    fill(r.interceptions, r.int_r());
+    fill(r.recovery, r.recovery_r());
+    fill(r.catch_traffic, r.traffic_r());
+    fill(r.jumping_reach, r.jump_r());
+    fill(r.returns, r.returns_r());
+    fill(r.hand_fighting, r.hand_r());
+    fill(r.leg_drive, r.trucking); // (its blank reads trucking at the pile, break tackle churning; the pile is its home)
+    for (int* v : {&r.spin, &r.dead_leg, &r.jump_cut, &r.hurdle, &r.stop_go}) fill(*v, r.elusiveness);
+    for (int* v : {&r.route_squeeze, &r.stiff_arm, &r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+}
+
+void fill_unsent(QbRatings& r)
+{
+    fill(r.presnap, r.presnap_r());
+    fill(r.recognition, r.recognition_r());
+    fill(r.progressions, r.progressions_r());
+    fill(r.anticipation, r.anticipation_r());
+    fill(r.acc_short, r.acc_short_r());
+    fill(r.acc_medium, r.acc_medium_r());
+    fill(r.acc_deep, r.acc_deep_r());
+    fill(r.under_pressure, r.under_pressure_r());
+    fill(r.release_speed, r.release_r());
+    fill(r.on_run, r.on_run_r());
+    fill(r.play_fake, r.play_fake_r());
+    fill(r.break_sack, r.break_sack_r());
+    fill(r.recovery, r.recovery_r());
+    for (int* v : {&r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+}
+
+void fill_unsent(LinemanRatings& r)
+{
+    fill(r.presnap, r.presnap_r());
+    fill(r.recovery, r.recovery_r());
+    fill(r.run_footwork, r.footwork);
+    fill(r.run_technique, r.technique);
+    fill(r.run_power, r.power_moves);
+    fill(r.scheme, r.scheme_r());
+    fill(r.speed_rush, r.speed_rush_r());
+    fill(r.lead_block, r.lead_r());
+    fill(r.jumping_reach, r.jump_r());
+    fill(r.tackling, r.tackle_r());
+    fill(r.block_shedding, r.shed_r());
+    fill(r.recognition, r.recog_r());
+    for (int* v : {&r.double_teams, &r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+}
+
+void fill_unsent(Team& t)
+{
+    fill_unsent(t.qb);
+    fill_unsent(t.backup_qb);
+    for (SkillRatings& r : t.receivers) fill_unsent(r);
+    fill_unsent(t.tight_end);
+    for (SkillRatings& r : t.backers) fill_unsent(r);
+    for (SkillRatings& r : t.defenders) fill_unsent(r);
+    fill_unsent(t.returner);
+    for (SkillRatings& r : t.st_core) fill_unsent(r);
+    for (SkillRatings* r : {&t.bench.rb, &t.bench.wr, &t.bench.db, &t.bench.lb}) fill_unsent(*r);
+    for (LinemanRatings& r : t.line) fill_unsent(r);
+    for (LinemanRatings& r : t.rush) fill_unsent(r);
+    for (LinemanRatings* r : {&t.te_block, &t.fb_block, &t.bench.ol, &t.bench.edge, &t.bench.tackle}) fill_unsent(*r);
+    fill(t.long_snap, 75);
+}
+
 Game::Game(const GameSetup& setup)
     : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
       lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL),
       pace_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x9ace5ULL), injury_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a93ULL),
       mom_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x90e1ULL)
 {
+    if (setup_.fill_unsent) { // the default teams carry every rating (rulebook 33)
+        for (Team& t : setup_.teams) fill_unsent(t);
+        day_ = setup_.teams;
+    }
     roll_form();
     for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
     // Energy at kickoff (proposal #32 section 1): min(100 - 30 x fatigue, 100 - 20 x wear), the second

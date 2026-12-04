@@ -1560,6 +1560,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
+- **In bounds** (2026-12-04): a receiver past the sideline, or a ball coming down more than half a yard past it, can't
+  be caught with his feet in: incomplete, no drop and no tipped interception (a pass interference still stands). It
+  showed once the sideline pin (section 7) played in every game: a pinned receiver caught a ball about a yard out of
+  bounds and it counted. Measured at batch end.
 - **Blockers don't catch it, and it's his who it was thrown to** (Rob 2026-11-29): an eligible who is blocking (kept
   in, picking up a blitzer, stalking on a screen) never gets a try, and a teammate it wasn't thrown to only gets one
   after everyone else within reach (in practice: when the man it was thrown to isn't there). Before, the nearest
@@ -3850,6 +3854,17 @@ The card tires, has off days and lapses, plays hurt, rides momentum and steps do
 area: physical, technical, mental). Measured (test, each rating 40 / 99 or as shown): QB speed 50 / 95 scrambles 10.6 /
 14.0% of dropbacks; the back's pass blocking, pressure against Cover 0 and fire zones 18.0 / 17.6%; blitzers' rush 17.3 /
 18.6%; the QB's ball carrying 5.9 / 6.0 yards a scramble; defenders' strength and anchor 4.74 / 4.73 yards a carry.
+
+**Default teams** (2026-12-04, `fill_unsent`, game.cpp). Management sends every rating. A team built without it (the
+sim's default teams: the tuner's tests, Play Now, the 3D modes) used to leave about 40 of them blank, and a blank
+plays as its old fallback: a route depth as route running, a QB's reads as his decisions, a juke as elusiveness.
+Four blanks switched a feature off: route squeeze (no downfield contest on a vertical, so hand fighting was never
+read), the stiff arm, the movement ratings (acceleration, agility, change of direction) and returns (the returner
+judged every fair catch perfectly). Now every game fills each blank at the start (`GameSetup::fill_unsent`, on by
+default): with the value it already plays as, and the four, double teams and the long snap at 75, the position's
+average. A rating that is sent is never touched. Management turns it off, so a franchise game plays exactly what
+it sent. The full card (the cross-position ratings above) is not filled: a blank there keeps playing as before.
+Measured at batch end.
 
 **Tendencies** (section 32) are what a player chooses, not how well. Since #89 step 0, management sends every one the
 sim plays: aggression, shoots gaps, reach for it, willingness, throws deep, scramble, throw away, ball hawk, hit or

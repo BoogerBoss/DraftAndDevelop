@@ -742,7 +742,21 @@ struct GameSetup {
     Scalar crowd = 1;
     bool neutral = false;
     FastMode fast;               // off: the full engine (anything watched or played)
+    // Every rating a team leaves blank (-1, "not supplied") filled at the start of the game (fill_unsent; rulebook 33):
+    // the sim's default teams then carry the full set, as management's do. Management sends every rating and turns
+    // this off, so a franchise game is exactly as it was.
+    bool fill_unsent = true;
 };
+
+// The blank ratings filled (rulebook 33, "Default teams"): each with the value it already plays as (its fallback -
+// a route depth its route running, a QB's reads his decisions, a juke his elusiveness), and the ones whose blank
+// switches a feature off at 75, the position's average: route squeeze and hand fighting (the downfield contest), the
+// stiff arm, the movement ratings (acceleration, agility, change of direction), returns (judging the fair catch),
+// double teams (the gate), the long snap. A rating already sent is left alone.
+void fill_unsent(SkillRatings& r);
+void fill_unsent(QbRatings& r);
+void fill_unsent(LinemanRatings& r);
+void fill_unsent(Team& t);
 
 // One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
 // #93: an injury on a play, for management (who, when, the body area and the force) and what the game did with it.
