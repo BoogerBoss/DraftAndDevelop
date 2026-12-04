@@ -48,6 +48,9 @@ cancer stays".
 
 All eight pattern 6 clashes settled 2026-12-03.
 
+## Build order fixed (pattern 7, part)
+00-implementation-order.md now carries every item's status from its own file: #4 approved (not deferred); #36 (group 4), #94 (6b), #95 (8) and #89 (11b) added; #67 and #77 struck as folded into #16; #29 shown as replaced by #49 B7; #56 shown once (group 13); dates on groups 1–5, 7, 8, 9, 10b, 11b; #22, #30, #32 and #33 marked "no approval recorded" pointing to #150. #92 and #86 keep their places in the order; their headers now say so. Still open in pattern 7: the soak register and 00-consistency-review.md.
+
 ## Totals
 | Block | Files | High | Medium | Low |
 |---|---|---|---|---|
