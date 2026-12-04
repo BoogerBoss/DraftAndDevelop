@@ -84,20 +84,24 @@
         "outside": { "route": "deep_dig" }, "slot": { "route": "seam" }, "slot_away": { "route": "drag" },
         "outside_away": { "route": "curl" }, "back": { "route": "swing" }
       },
-      "drop": "deep", "read_at": 1.6,
+      // A rhythm drop (#167, Rob 2026-12-04): 3 steps from the gun, 5 from under centre - the research's Dagger drop
+      // (was deep, a 5-step from the gun set 9.8 yd back).
+      "drop": "rhythm", "read_at": 1.6,
       "read": {
         // Designed left (run to the star: mirrored when the right #1 is clearly better, rulebook 31).
         "side": "left",
-        "progression": ["outside", "slot", "outside_away", "slot_away", "back"],
-        // The seam, then the deep dig off the hook (open to 2.9 s: without anticipation he can't throw it before the
-        // break at 15 yards), then the curl.
+        "progression": ["outside", "slot_away", "slot", "outside_away", "back"],
+        // #167 (Rob 2026-12-04, from the Dagger research; Rob chose this version): the dig is the primary read, a high-low
+        // with the drag under it on the hook defender (the dig from its break at 15, about 1.9 s; the drag if nobody answers
+        // by 2.4); the seam is the clear-out, thrown only when the safety has left it (the seam read); then the curl. Was:
+        // seam first (1.6-2.0), the dig off the hook (lane dig, 1.9-2.9), the curl, the drag a checkdown.
         "steps": [
-          { "type": "seam", "a": "slot", "open_a": 1.6, "close": 2.0 },
-          { "type": "lane_dig", "key": "hook", "a": "outside", "open_a": 1.9, "b": "slot", "open_b": 1.9, "close": 2.9 },
+          { "type": "high_low", "key": "hook", "a": "outside", "open_a": 1.9, "b": "slot_away", "open_b": 1.7, "commit": 2.4, "close": 2.6, "default": "slot_away" },
+          { "type": "seam", "a": "slot", "open_a": 2.0, "close": 2.8 },
           { "type": "progression", "a": "outside_away", "open_a": 2.4, "close": 3.1 }
         ],
-        "checkdown": ["back", "slot_away"], "checkdown_from": 2.7,
-        "text": "seam, then the deep dig off the hook, then the curl"
+        "checkdown": ["back"], "checkdown_from": 2.7,
+        "text": "the dig or the drag off the hook, the seam if the safety's left it, then the curl"
       },
       "tags": { "situations": [], "false_keys": [] }
     },

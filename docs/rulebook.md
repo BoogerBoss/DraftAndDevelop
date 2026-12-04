@@ -695,7 +695,8 @@ middle as a robber instead.
   - **Sight routes:** a receiver whose key - a blitzer lined up within 4 yd across of him - is
     coming at the line faster than 2 m/s as he sees it (his lag + 6 ticks) converts, before 0.6 s and
     while he's shallower than 5 yd, with chance 0.5 + 0.45 x anticipation: a quick slant, (2, 0) then
-    (5.5, 4 inside), settling there.
+    (4.3, 4 inside), settling there - the break 30 deg off the line (Rob 2026-12-04, #167; was (5.5, 4), about
+    41 deg; the slant-flat research wants 30-45 deg off the line so a fast defender can't undercut it).
   - The reactive hot (below) still covers rushers nobody counted.
 - **A man blocker whose man drops** (R: 13 4.3; any rusher in coverage): he looks for the unblocked
   man - one coming from outside him first (the zone exchange's blitzer), else the nearest - and sets
@@ -934,7 +935,7 @@ sideline. The back's depths count from the line.
 |---|---|
 | Go | (40, 0) |
 | Seam | (40, -1.5) |
-| Slant | (3, 0) → (7.5, -4.5) → (11, -16) → (12, -30) (T: the research's 2-yd stem; three real steps cover about 3) |
+| Slant | (3, 0) → (6.5, -6) → (11, -16) → (12, -30) (T: the research's 2-yd stem; three real steps cover about 3. The break 30 deg off the line, caught about 6-7 yd deep - Rob 2026-12-04, #167, from the slant-flat research (`167-play-visuals/turf/pass/research-notes.md`: 45-60 deg off the stem so a fast defender can't undercut it); was (7.5, -4.5), 45 deg. Measured at batch end) |
 | Out | (10, 0) → (10, 8) → (10, 25) |
 | Dig | (12, 0) → (12, -14) → (12, -30) |
 | Post | (12, 0) → (32, -12) |
@@ -976,7 +977,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
 | Four verticals | go | seam | seam | go | flat | B X A Y RB | 1.5 s |
 | Slant-flat | slant | flat | flat | slant | hitch | A Y B X RB | 0.9 |
 | Smash | hitch | corner | corner | hitch | flat | B X A Y RB | 1.3 |
-| Dagger | deep dig | seam | drag | curl | flat | A B Y X RB | 1.6 |
+| Dagger | deep dig | seam | drag | curl | flat | A X B Y RB (#167; was A B Y X RB) | 1.6 |
 | Curl-flat | curl | flat | flat | curl | drag | A Y B X RB | 1.2 |
 | Mesh | post | drag | shallow | corner | flat | B X Y A RB | 1.2 |
 | Y-option (by the tight end's side) | go (#1 his side) | **option** (the Y) | drag (#2 away) | dig (#1 away) | flat | Y, #1 away, #1 his side, #2 away, RB | 1.3 |
@@ -1208,8 +1209,9 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
   QB don't wait yet.)
 - **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.8 s;
-  **rhythm** (smash, curl-flat, mesh) to 7 yd, 1.2 s; **deep** (four verticals, Dagger) to 8.5 yd,
-  1.6 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
+  **rhythm** (smash, curl-flat, mesh, Dagger) to 7 yd, 1.2 s; **deep** (four verticals) to 8.5 yd,
+  1.6 s (Dagger was deep until Rob 2026-12-04, #167: the research's Dagger is a 5-step under centre, about 3 steps
+  from the gun - the rhythm drop from either; deep from the gun is a 5-step, set 9.8 yd back) (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
   at 0.9 s. (Pass timing step 4, 2026-11-23: the sets moved toward the coaching timings - release
   1.2-1.6 / 1.8-2.5 / 2.6-3.0 s, `reports/NFL pass play timing.md`; they were 0.65 / 0.95 / 1.35. T: deep
   sets of 1.9 s (2.25 under centre) took the average throw to 9.6 yd past the line, NFL 7.5-8.)
@@ -1340,7 +1342,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   | Four verticals | vertical on the post / halves: the two seams (1.7-2.3); go routes (2.2, commit 2.3, close 2.7) | RB from 2.5 |
   | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.95-1.45); the same away (1.45-1.8) | RB from 1.6 |
   | Smash | high-low on the flat key: #2 corner (from 1.75) / #1 hitch (from 1.05), hitch by default at 1.5, close 2.4; the other hitch (1.6-2.0) | RB from 2.0 |
-  | Dagger | seam (1.6-2.0); lane dig: the deep dig (1.9-2.9, T: the research's 2.6 needs throws before the break); Y curl (2.4-3.1) | RB, then X drag, from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
+  | Dagger | high-low on the hook: A deep dig (from 1.9) / X drag (from 1.7), the drag by default at 2.4, close 2.6; seam: the slot's seam (2.0-2.8), the clear-out thrown only when the seam read finds the safety gone; Y curl (2.4-3.1) (Rob 2026-12-04, #167, from the Dagger research: the dig is primary, the drag under it off the hook, the seam a clear-out; Rob chose this over the literal order (lane dig, drag, curl, seam last), which measured 5.6 yd a dropback against this one's 6.9; was seam (1.6-2.0), lane dig (1.9-2.9), Y curl (2.4-3.1), the drag a checkdown. Measured at batch end) | RB from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
   | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
   | Mesh vs zone | high-low on the flat key: Y corner / RB flat (1.8-2.3); iso: the crossers (1.6-2.4); seam: A post (2.0-2.8) | RB from 2.2 |
   | Mesh vs man | iso: the crossers (1.4-1.9); progression: Y corner (1.9-2.4) | RB from 2.2 |
