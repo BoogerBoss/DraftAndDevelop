@@ -341,7 +341,7 @@ bool PassPlay::read_veto(int i, Scalar extra)
     if (i < 0 || blocking(i)) return false;
     const Scalar air = throw_distance(i) / kMetresPerYard;
     Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : kDeepBar - kDeepTakes * (unit(setup_.qb.throws_deep) - Scalar(0.5)); // (#74: throws deep)
-    if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
+    if (heat_panic()) bar -= Scalar(0.3); // (rulebook 14: heat, was a free rusher within 2 yd)
     // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive QB takes a window 0.2 m tighter
     // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
     // balls; accuracy and decisions decide how often it works.
@@ -620,7 +620,7 @@ Input PassPlay::read_qb_ai()
     }
     const int lag = 2 + static_cast<int>(std::lround(8 * (1 - pr))); // 12 5.1: he sees them a moment late
     const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
-    const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
+    const bool pressure = heat_panic(); // (rulebook 14: the felt heat against his progressions; was a free rusher within 2 yd)
 
     reidentify(t, set);
     // Man or zone (12 3.2): decided at 0.5 + 0.3 x (1 - r) s, wrong with chance 0.20 - 0.15 r.
