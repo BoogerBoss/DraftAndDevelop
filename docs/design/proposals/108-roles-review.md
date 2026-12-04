@@ -28,7 +28,7 @@ review): finding space → coverage recognition (#89 round 4), weights for Rob t
 ## Rob's decisions (2026-11-30)
 _The End review below adds to these lists (scheme discipline, coverage recognition, balance and others); read both.
 Finding space is no longer a rating (#89 round 4: coverage recognition replaces it), so it is replaced or dropped in
-every list below (2026-12-03; weights for Rob to confirm)._
+every list below (2026-12-03; coverage recognition takes the higher of the two weights, Rob)._
 1. **TE roles: add H-back** (off the line, motion, lead and wham blocks, short routes): Inline · Flex · **H-back**.
 2. **LB play style Field general → Green dot** (the defensive signal caller; replaces #37's "Signal caller"). The
    QB's Field general style is renamed Conductor (below).
@@ -64,14 +64,14 @@ every list below (2026-12-03; weights for Rob to confirm)._
    - **Boundary:** speed, catching 5 · release, deep routes, medium routes, acrobatic catch, hand fighting 4 · ball
      tracking, acceleration, catch in traffic, jumping reach 3 · short routes, coverage recognition 2 ·
      strength, anticipation 1.
-   - **Slot:** short routes, catching, catch in traffic 5 · agility, change of direction,
-     acceleration, release, coverage recognition 4 · medium routes 3 · vision 2 · speed, ball security 1.
+   - **Slot:** short routes, catching, catch in traffic, coverage recognition 5 · agility, change of direction,
+     acceleration, release 4 · medium routes 3 · vision 2 · speed, ball security 1.
    - **Gadget:** speed, acceleration 5 · agility, vision 4 · returns, the jukes (spin, dead leg, jump cut, stop and
      go) 3 · short routes, break tackle 2 · catching, ball security 1.
 11. **TE weights** (Rob 2026-11-30: Inline and Flex as today; H-back as proposed): **H-back:** lead block, blocking
    in space, short routes, catching 4 · acceleration, run block technique 3 · agility, run block power, catch in
-   traffic, strength, ball security 2 · pass block technique, medium routes, coverage recognition 1 (end review 1;
-   finding space dropped).
+   traffic, strength, ball security, coverage recognition 2 · pass block technique, medium routes 1 (coverage
+   recognition at finding space's old 2, Rob 2026-12-03: the higher of the two).
 12. **OL weights** (Rob 2026-11-30): **LT:** run block power and run block footwork swap (footwork 3, power 2).
    **Guard, scheme-neutral:** run block power, footwork and technique, pass block power and technique, strength 4 ·
    pass block footwork 3 · balance 2 · anticipation, blocking in space 1 (a zone or gap fit shows in his play style

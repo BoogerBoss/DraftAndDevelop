@@ -61,7 +61,8 @@ discipline) makes him wrong (point 4).
    goes wrong through two existing rolls, either player, no new one:
    - a **lapse** (concentration) makes him **late**: he takes the right man a step behind;
    - a **bust** (scheme discipline, **under 75**) makes him **wrong**: both take the same man and the other runs free.
-     _Open: whether "under 75" is a hard cut (no bust at 75 and above) or a chance that scales down toward 75._
+     **Scaled (Rob 2026-12-03):** no bust at 75 and above; below 75 the chance rises the further he falls (a 70 busts
+     now and then, a 50 often). The curve is the sim's to tune.
    - a missed pre-snap call (pre-snap) still lines a defender up wrong before the play starts.
    A collision that misses leaves the defender trailing; a cut too early leaves the crosser open.
 5. **What you see:** commentary and replays name it ("they banjoed the bunch", "the lurk jumped the crosser", #110);

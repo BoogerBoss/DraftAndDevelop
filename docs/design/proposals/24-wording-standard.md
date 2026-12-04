@@ -116,10 +116,12 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
   grades, other clubs' staff, free-agent coaches and candidates (#36), the summary beside your own staff's numbers,
   and game-grade bands. Replaces the scout words Poor · Average · Good · Great · Elite (02; staff.json) and 07 V3's
   bad · poor · average · good · elite.
-- **1–20 scales** (any staff rating, effective rating or scout overall): _Open: cut points from 1–20 to the 13
-  letters (today's staff.json cuts 8 / 11 / 13.5 / 16 were for five words)._
-- **0–100 grade bands** (game, season and practice grades; 60 is average, progression §5f): _Open: cut points from
-  0–100 to the 13 letters._
+- **1–20 scales** (any staff rating, effective rating or scout overall; Rob 2026-12-03, placeholders): F under 4 ·
+  D− 4 · D 5 · D+ 6 · C− 7 · C 8–10 · C+ 11 · B− 12 · B 13 · B+ 14 · A− 15 · A 16–17 · A+ 18+ (keeps today's elite
+  line at 16 and the 8–11 average band).
+- **0–100 grade bands** (game, season and practice grades; 60 is average, progression §5f; Rob 2026-12-03,
+  placeholders): F under 35 · D− 35–39 · D 40–44 · D+ 45–49 · C− 50–54 · C 55–64 · C+ 65–69 · B− 70–74 · B 75–79 ·
+  B+ 80–84 · A− 85–89 · A 90–94 · A+ 95+ (a wider C, where most grades fall).
 - **Summary letter beside a number is allowed** (staff chart coverage: "Edge development 8.2" with its letter;
   replaces "weak").
 

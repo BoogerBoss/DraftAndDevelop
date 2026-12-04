@@ -46,9 +46,9 @@ always know, from the play art, which routes can change and how. There's no syst
    | **Go / hook** | cushion not broken by 8–10, defender high | hook |
    | | one-high, no separation by ~15 | comeback |
    | **Seam read** | safety rotates away / stays middle / rotates to him | seam / hook at 15–18 / across his face |
-   | **Corner read** (Q5, from today's automatic corner adjustment) | one-high / two-high | flatten / push, as the built adjustment does today (_Open: which shell gives which branch, and the depths, when it moves into the table_) |
-   | **Dig read** (Q5, from today's automatic dig adjustment) | two-high | sit in the window |
-   | | one-high | _Open: run as drawn, or a second branch_ |
+   | **Corner read** (Q5, from today's automatic corner adjustment) | two-high / one-high / man or zero | **flatten** (to about 16 yd, caught 15–18 under the half safety) / **push** (to about 24 yd, past the curl-flat) / as drawn: the built adjustment (rulebook §14) |
+   | **Dig read** (Q5, from today's automatic dig adjustment) | two-high zone | sit in the window (17 yd across, nobody within 4 yd) |
+   | | one-high or man | run as drawn (the built adjustment, rulebook §14) |
    | **Hot** | blitzer in his area, steps 1–3 | replace the blitzer, break inside the next defender |
 
    Against trail, press-bail and squat corners the research has no written rules; the estimates are folded in:
