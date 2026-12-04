@@ -1917,6 +1917,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 166. **Non-player traits drift for players** (Rob 2026-12-03, from #163): a player's job ratings, philosophy scales
      and job traits move over his playing career (by role, experience, the coaches around him), so what he brings to
      a job when he retires reflects that career. Not yet scoped.
+167. **Play visuals** (Rob 2026-12-04, from #138): look at the design of an individual play visually, drawn from
+     data/plays, to set the design rules and consistency every play follows: how a play is drawn (formation, routes,
+     depths and breaks, blocks, motion, the read), what makes a play well formed (spacing, timing, landmarks, who
+     protects), and one look for every play, **including how it looks in the 3D game** (merged from #168, Rob
+     2026-12-04: the colours, weights and styles of arrows and lines, symbols, labels, the field behind them, on the
+     call screen #148 and pre-snap #149). Comes before #138's plays are written and before #139 and #142; feeds
+     #148's diagrams. **Scoped 2026-12-04** (proposals/167-play-visuals.md; first sheet: Smash, drawn from the data;
+     Q1–Q7 open). Since then (Rob 2026-12-04): #168 (the in-game look) merged in; the look follows the 3D call
+     card on a ****a dimmed real field, locked** (dark muted turf, faint lines, hashes, numbers with arrows; the card sits at a real spot on the field); rounded open arrowheads, square route corners; 5 px routes with a dark outline and soft glow**: **thick yellow routes**, **dashed options**, T-ended blocks,
+     a dotted QB drop, a cyan **chip and release**, no read-order numbers. **Q10 approved:** Smash's corner per a
+     research pass (six coaching write-ups) runs to the front pylon, caught about 14–20 yards, with one drawn option
+     branch (sit down against a deep corner); the coded flatten and push come out of every corner (#129's rule;
+     3d session). The route as written is solid; only drawn branches are dashed. **Motion: a white dotted line ending in a snap dot**, then his route in yellow (Rob 2026-12-04).
+168. ~~**In-game play art look**~~ **Merged into #167** (Rob 2026-12-04): colours, arrows, symbols and labels in the
+     3D game are part of play visuals.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

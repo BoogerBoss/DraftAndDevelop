@@ -1,0 +1,177 @@
+# #167 Play visuals — scope
+
+_Status: **scoping 2026-12-04** (Rob: "looking at the design of an individual play visually to establish design and
+rules and consistency"). Comes before #138's plays are written, and before #139 and #142; feeds #148's diagrams.
+**#168 (the in-game look) merged in, Rob 2026-12-04.** The first sample sheet is `167-play-visuals/smash-sample.svg` (a PNG of it is alongside), drawn straight from
+data/plays. Every number here is a placeholder._
+
+## What exists today
+- **The play format and 24 plays** (data/plays, #138 milestone 1): 13 pass concepts and 11 runs ported from the old
+  C++, with a checker (`tune --playcheck`). Most of the new fields are still empty (motion, play-action looks,
+  protection, hot and sight routes, option branches, second plays, tags).
+- **Route shapes** are fixed waypoints in yards from the receiver's spot (rulebook 13), mirrored by side.
+- **Play art in the 3D game** (3D step 4, the play-call screen): cards with a diagram per play. They show routes
+  only; no blocks, read, key or timing; receivers are lettered A B X Y while the data names slots; long routes run
+  off the card (Dagger's drag).
+- **No drawing standard, and no design rules** beyond the checker's legality checks.
+
+## What #167 is
+A pass over the plays **one at a time, drawn from the data**, so you judge each play by looking at it. Each comment
+becomes one of three things:
+1. **A drawing rule:** what every drawn play shows (symbols, labels, what a card shows vs the full sheet), and **how
+   it looks in the 3D game** (part B).
+2. **A design rule:** what makes a play well formed. Each becomes a check in #138's playbook checker, so no later
+   play can break it.
+3. **A data fix:** a play that's wrong (a depth, a spot, a read) is fixed in data/plays.
+
+The sheets are drawn **from the data by a small script**, never by hand, so the drawing can't drift from what the
+sim plays. Unreal's cards (#148) follow the same drawing rules later.
+
+## The sample sheet: Smash
+What one sheet shows (draft): to-scale field, line of scrimmage and line to gain; the line with pass protection;
+the QB's drop; each route with an arrow; coverage conversions dashed; the read order as red numbers; the earliest
+throw time at each break; the read key (the flat defender); the checkdown and its time; a title block (family,
+formation, personnel, drop, read time, the play's one-line read).
+
+**What drawing Smash already shows:**
+- **Two read definitions disagree.** The red numbers come from `progression` (the classic QB's order: corner,
+  corner, hitch, hitch, back). The read engine uses `steps` (corner or hitch on one side off the flat defender,
+  then the other hitch). A sheet must show one read; the two should be one in the data. _Design rule candidate._
+- **The corner as drawn runs to 28 yards.** That is what it does against man or Cover 0; against two-high it
+  flattens at about 16, against one-high it pushes to 24. The drawn default is the rarest case. _Which branch is
+  drawn solid?_
+- **Labels:** the data names slots (outside, slot, slot away); players and coaches think in letters (X, Y, Z, H or F,
+  R). The sheet uses draft letters.
+- **Landmarks are in yards from his spot,** so the same route lands in different places from a tight split and a
+  wide one. Real routes aim at landmarks (the numbers, the hash, the sideline's 6 yards). _Design rule candidate._
+- **The line has no splits or set** drawn; the hash marks are placeholders.
+
+## Part B. The look in the 3D game (was #168)
+**Rob 2026-12-04: step back and start with colours and dashes, in the 3D game's style, not a paper sheet.**
+- **Decided:** routes are **thick** solid lines; **options** (option routes' branches, and coverage conversions) are
+  **dashed**; blocks keep the short T end; the QB's drop stays dotted.
+- **The look follows the call screen as built** (3D step 4: FootballPlayCall, FootballCallBook): dark turf with faint
+  5-yard lines, the blue line of scrimmage, gold routes, orange run paths, light blocks, players as small rings with
+  letters, defenders as red crosses. Sample: `167-play-visuals/smash-card.png` (drawn from the data by
+  `draw_card.py`). The earlier white sheet (`smash-sample.png`) is set aside.
+- **Changed in the sample from the game today:** routes thicker (3 px, was 2), options dashed thinner; the line to
+  gain added as a faint solid line (dashed would read as an option); read order as small gold-ringed numbers; earliest
+  throw times in light blue; the read key as the defender's red cross. Motion is still open.
+- **Colour edits (Rob 2026-12-04):** the **first read in orange** (its route and number), the other routes gold;
+  the **turf a lighter grass green**; a new **chip and release** colour (cyan: the chip with its T, then the release
+  as a route). Following from those: run paths stay orange but only appear on runs, which have no first read; the
+  earliest-throw times and the read key were made brighter to read on the lighter turf.
+- **Revised (Rob 2026-12-04):** **no read-order numbers**, and **every route yellow** (the orange first read is
+  dropped). The light grass washes out the yellow, so the turf is open again: six options in `turf-options.png`
+  (light grass, the game's dark green, mid green, deep muted green, grey-green, slate blue).
+- **Turf: grey-green chalkboard, #3a4a42** (Rob 2026-12-04).
+- **Which branch is solid is open (Q3).** The white sheet drew the data's route solid (Smash's corner to 28 yards,
+  what it runs against man); the card drew the two-high flatten solid as Q3 recommends, before Rob had answered.
+- **The data holds only "corner"** (Rob asked 2026-12-04): the 28-yard shape is the sim's route table, and the
+  flatten and push are coded for every corner (routes.cpp), against #129's rule that a route converts only when the
+  play draws it as an option. **Research pass on Smash's corner (2026-12-04, six published coaching write-ups):**
+  - **Stem:** 10–12 yards (Fisher's LSU smash: 12 yards or 8 steps), aiming at the front pylon (the back pylon
+    inside the 20). **Caught about 14–20 yards** (a flat line drive about 14, lofted about 20). **No source has it
+    running to 28.**
+  - **Most sources keep the corner fixed** and change only the QB's read (the hitch-corner high-low off the
+    corner); five of six.
+  - **Only one converts it** (Fisher): vs **Cover 2** the corner stays high, off the safety; vs **Cover 3** (corner
+    even or deeper) he **sits down** about a yard outside his alignment (a curl); vs **quarters** a sit-down if the
+    corner stays high, the corner if he's low; vs **man** he never sits, he runs the corner and **flattens or
+    steepens by the defender's leverage** (flatter when the defender is high on his shoulder).
+  - **Flattening** is by the deep defender's leverage (over and outside) or the QB bending it away from a Cover 2
+    safety, not a fixed two-high rule. **Pushing deeper against one-high has no support**; against Cover 3 the
+    corner bails over it and the hitch is the throw.
+  - Sources: winwiththepass.com/smash; wrwr.substack.com "It's time to smash the competition"; emorywilhite.substack.com
+    "Two ways to run the Smash concept"; American Football Monthly "Smash" (Jimbo Fisher); throwdeeppublishing.com
+    smash concept; glazierclinics.com "Basic passing concepts: Smash". Coaching concepts only, no data used.
+  - **So the sim's three branches are not confirmed.** Candidate for Smash's data: a corner to the front pylon caught
+    about 14–20 (drawn solid), with one drawn option branch, sit down vs a deep corner (Cover 3, high quarters
+    corner), dashed; the angle against man set by leverage, not drawn. **Approved by Rob 2026-12-04 (Q10)**; the card
+    now draws it. This also settles what is solid: **the route as the play writes it is solid; only the branches the
+    play draws are dashed** (replaces Q3's "most common branch solid").
+- **Line look (Rob 2026-12-04, "looks good"):** the pale lines lacked colour and contrast, so: a saturated
+  gold-yellow (#ffd60a) for routes, a bright cyan (#00e5ff) for chip and release, a stronger orange (#ff8a1f) for run
+  paths, pure white players and blocks; **routes 5 px**, dashed options 2.6 px; every coloured line has a **thin
+  near-black outline** (#0b0f0d) and **a soft glow** in its own colour underneath; **arrowheads keep their outline
+  over their own line** (a hitch's head turns back over its stem and must not blend in). Drawn by `draw_card.py`
+  with look "both". Options tried: `contrast-options.png`, `glow-and-outline.png`.
+- **Angular, desaturated (Rob 2026-12-04):** tried sharp filled triangle heads; **reverted to the rounder open
+  arrowheads** (Rob). Route corners stay mitred (square). The turf's desaturation is open: six levels from #3a4a42
+  to pure grey #424242 in `desaturation-levels.png`.
+- **A real field, dimmed (Rob 2026-12-04: "look like a real field from a lines and numbers standpoint but also be
+  dim"):** dark muted turf (#26302a) with faint 5-yard mowing stripes, darker out of bounds, the sidelines, 5-yard
+  lines, hash and sideline ticks every yard, numbers every 10 yards facing their sideline with the arrows toward the
+  nearer goal, all in white at about 13–20 % so the routes stand out. The card is placed on the field (the sample's
+  ball is on the own 35). Sample: `field-dim.png`. Hash width is a placeholder until FLA's field is set.
+  **Locked by Rob 2026-12-04.** Smash and Smash Sit redrawn on it (`smash.png`, `smash-sit.png`).
+- **Motion, on a real play (Rob 2026-12-04):** **Jet Flood**, a new sample (no play in the library has motion yet):
+  Z in jet motion in front of the QB, snapped as he passes, to the flat; H's out at 12 under X's go; Y's deep dig at
+  15 behind; the back stays in. The motion is drawn **white and thinner** before the snap, with a **snap dot**, and
+  his route **yellow** after it; three styles (zigzag, wavy, dotted) in `jet-flood-motion.png` (`draw_motion.py`).
+  **Motion is dotted (Rob 2026-12-04):** a white dotted line (2.4 px, dark outline) ending in the snap dot. The QB's
+  drop is also dotted but short, thinner (1.5 px), from the QB and without a snap dot, so the two stay apart.
+- **Two plays drawn (Rob 2026-12-04):** **Smash** (the corner, no option) and **Smash Sit** (the corner sits down
+  against a deep corner), cards `smash.png` and `smash-sit.png`, saved as draft entries in `plays-draft.json` for the
+  3d session to move into data/plays on Rob's word there.
+
+The same drawing rules, styled for the game's screens: the call screen's cards (#148), the pre-snap view (#149) and
+any play art in the management screens.
+- **Colours by meaning, not by player:** one colour each for routes, blocks, motion, the read order, the read key,
+  timing and the line to gain, kept the same on every screen. Colour-blind safe: every meaning also differs by line
+  style or shape (dashed conversions, T-ended blocks, wavy motion), never colour alone.
+- **Weights and styles:** the main route thick and solid; coverage branches thin and dashed; motion before the snap
+  wavy or dotted; blocks short with a T end; pulls curved along their path; the QB's drop dotted.
+- **Readable at card size:** the shortest route still visible; routes cropped at the card's edge with a mark, never
+  running off it (Dagger today); labels sized to the card.
+- **Field behind it:** to scale, the line of scrimmage, line to gain, hashes and numbers faint; on the pre-snap view
+  drawn over the real field.
+- **Team colours:** whether the offence's symbols take the team's colours, or stay neutral so meaning colours read.
+- **Built in Unreal by the 3d session** from the same data and the same rules the sample script draws.
+
+## Design rules to settle (candidates, one sheet at a time)
+- **Spacing:** at the catch point, receivers on one side at least about 5 yards apart, and a concept's levels
+  (high-low, in-out) at least about 4 yards apart.
+- **Timing:** the drop matches the routes (quick: breaks at 5–6 yards; rhythm: 10–12; deep: 15+), and every read
+  step's earliest throw falls after the QB is set.
+- **Landmarks:** routes aim at the numbers, hash or sideline, not only yards from the spot.
+- **Protection:** blockers counted against likely rushers; a hot or sight route whenever six or more can come.
+- **Room:** routes stay 3 m inside the sideline (rulebook 13) and settle short of the end line.
+- **Completeness:** every player has a job, the read names every eligible once, and the play mirrors cleanly.
+- **One read:** the drawn read order is the sim's read.
+
+## Order
+1. Settle the drawing standard on Smash (this sheet), first on paper, then its in-game look (part B) on the same play.
+2. Draw the other 12 pass concepts and the 11 runs; fix what's wrong; turn each finding into a rule.
+3. One sheet for each new tag type as its milestone fills it: motion, the play-action looks, option routes, a
+   protection call, a two-play call, a screen and an RPO.
+4. The same for one defensive call (#139: front, coverage, pressure).
+5. Then #138's plays are written to these rules, and the checker enforces them.
+
+## Questions for Rob
+- **Q1.** The sheet's style: standard coaching notation (circles, square centre, T for blocks, arrows, numbered
+  reads), with timing and the read key in colour? _Recommend yes._
+- **Q2.** Letters on the sheet: X, Z, Y, H (or F), R as generic football letters, mapped from the data's slots?
+  _Recommend yes._
+- **Q3.** Coverage branches: draw the most common branch solid and the others dashed (for Smash's corner, the
+  two-high flatten)? _Recommend yes._
+- **Q4.** Routes aimed at landmarks (numbers, hash, sideline) instead of only yards from the spot? This changes the
+  route shapes in the sim (the 3d session's work). _Recommend yes, as a design rule for new plays first._
+- **Q5.** One read definition per play (the steps), with the classic order derived from it? _Recommend yes; the 3d
+  session's change._
+- **Q6.** The order above: the existing 24 first, then one sheet per new tag, then defence? _Recommend yes._
+- **Q7.** Who keeps the drawing script: it lives with these docs as a design aid now; the 3d session folds it into
+  the debug view or `tune` later? _Recommend yes._
+- **Q8.** The in-game look (part B): colours by meaning, with every meaning also told apart by line style or shape
+  (colour-blind safe), and the same look on every screen? _Recommend yes._
+- **Q9.** Team colours: keep play art neutral (meaning colours only), with the team's colour only on the title or
+  frame? _Recommend yes._
+- **Q10.** Smash's corner per the research: a corner to the front pylon caught about 14–20 yards (solid), with one
+  drawn option branch, sit down against a deep corner (Cover 3, a high quarters corner) (dashed); against man the
+  angle by the defender's leverage; the coded flatten and push removed from every other corner (#129's rule; the
+  3d session's change)? _Recommend yes._ **Approved 2026-12-04.**
+
+## Interactions
+#138 play library and checker · #139 defensive calls · #142 play creator · #148 play-selection screen · #149
+pre-play visuals · #129 option routes · #130 motion · #131 play-action looks · #136 protection · rulebook 13, 14,
+17, 44.
