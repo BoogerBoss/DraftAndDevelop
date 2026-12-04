@@ -1,6 +1,11 @@
 // The game session (ui-prototype milestone 3): see game_session.h.
 
 #include "footballmgmt/brand.h"
+#include "footballmgmt/budget.h"
+#include "footballmgmt/committee.h"
+#include "footballmgmt/facilities.h"
+#include "footballmgmt/owner.h"
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/game_session.h"
 
 #include <algorithm>
@@ -250,6 +255,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     bool known = false;
     for (const auto& t : w().L.teams) known = known || t.id == team_;
     if (!known) throw DataError("unknown team " + team_);
+    w().userTeam = team_; // your club: the league leaves your decisions to you (the owner swap, the sponsor, the ballot, your seat)
     engine_.fast = opt.fast;
     engine_.threads = opt.threads;
     if (opt.simGames) engine_.install(w());
@@ -374,6 +380,7 @@ std::string GameSession::choose_team(const std::string& teamId)
     for (const auto& t : w().L.teams) known = known || t.id == teamId;
     if (!known) return "unknown team " + teamId;
     team_ = teamId;
+    w().userTeam = teamId;
     hurt_.clear();
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
@@ -760,6 +767,74 @@ std::string GameSession::cancel_rebrand()
 {
     journal({{"op", "rebrand_cancel"}});
     return fmgmt::cancel_rebrand(w(), team_);
+}
+
+// ---- groups 9-10's decisions (each journalled first, as every command is, so a load replays it on the same day)
+std::string GameSession::budget_move(const std::string& from, const std::string& to, double amountM)
+{
+    journal({{"op", "budget_move"}, {"from", from}, {"to", to}, {"amountM", amountM}});
+    return fmgmt::budget_move(w(), team_, from, to, amountM);
+}
+
+std::string GameSession::budget_ask_owner(const std::string& area, double amountM, double nextShare)
+{
+    journal({{"op", "budget_ask"}, {"area", area}, {"amountM", amountM}, {"nextShare", nextShare}});
+    const OwnerAnswer a = fmgmt::budget_ask_owner(w(), team_, area, amountM, nextShare);
+    return a.answer;
+}
+
+std::string GameSession::budget_accept_counter()
+{
+    journal({{"op", "budget_counter"}});
+    return fmgmt::budget_accept_counter(w(), team_);
+}
+
+std::string GameSession::owner_talk(const std::string& topic)
+{
+    journal({{"op", "owner_talk"}, {"topic", topic}});
+    return fmgmt::owner_talk(w(), team_, topic);
+}
+
+std::string GameSession::owner_swap(int goalIndex, int offerIndex)
+{
+    journal({{"op", "owner_swap"}, {"goal", goalIndex}, {"offer", offerIndex}});
+    return fmgmt::owner_swap(w(), team_, goalIndex, offerIndex);
+}
+
+std::string GameSession::sponsor_take(int index, const std::string& area)
+{
+    journal({{"op", "sponsor_take"}, {"index", index}, {"area", area}});
+    return fmgmt::sponsor_take(w(), team_, index, area);
+}
+
+std::string GameSession::facility_upgrade(const std::string& part)
+{
+    journal({{"op", "facility_upgrade"}, {"part", part}});
+    return fmgmt::facility_upgrade(w(), team_, part);
+}
+
+std::string GameSession::facility_renovate(const std::string& part)
+{
+    journal({{"op", "facility_renovate"}, {"part", part}});
+    return fmgmt::facility_renovate(w(), team_, part);
+}
+
+std::string GameSession::ballot_vote(const std::string& proposalId, bool yes)
+{
+    journal({{"op", "ballot_vote"}, {"proposal", proposalId}, {"yes", yes}});
+    return committee_cast(w(), proposalId, yes);
+}
+
+std::string GameSession::ballot_override(const std::string& proposalId)
+{
+    journal({{"op", "ballot_override"}, {"proposal", proposalId}});
+    return committee_override(w(), proposalId);
+}
+
+std::string GameSession::refuse_international(const std::string& reason)
+{
+    journal({{"op", "international_refuse"}, {"reason", reason}});
+    return international_refuse(w(), team_, reason);
 }
 
 std::string GameSession::sign_free_agent(const std::string& playerId)
@@ -1358,6 +1433,17 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "rebrand") s->rebrand(e.value("identity", Json::object()));
             else if (op == "throwback") s->throwback(e.value("era", -1));
             else if (op == "rebrand_cancel") s->cancel_rebrand();
+            else if (op == "budget_move") s->budget_move(e.value("from", ""), e.value("to", ""), e.value("amountM", 0.0));
+            else if (op == "budget_ask") s->budget_ask_owner(e.value("area", ""), e.value("amountM", 0.0), e.value("nextShare", 0.0));
+            else if (op == "budget_counter") s->budget_accept_counter();
+            else if (op == "owner_talk") s->owner_talk(e.value("topic", ""));
+            else if (op == "owner_swap") s->owner_swap(e.value("goal", -1), e.value("offer", -1));
+            else if (op == "sponsor_take") s->sponsor_take(e.value("index", -1), e.value("area", ""));
+            else if (op == "facility_upgrade") s->facility_upgrade(e.value("part", ""));
+            else if (op == "facility_renovate") s->facility_renovate(e.value("part", ""));
+            else if (op == "ballot_vote") s->ballot_vote(e.value("proposal", ""), e.value("yes", false));
+            else if (op == "ballot_override") s->ballot_override(e.value("proposal", ""));
+            else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
             else if (op == "release") s->release(e.value("player", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
             else if (op == "reject_offer") s->reject_offer(e.value("id", -1));

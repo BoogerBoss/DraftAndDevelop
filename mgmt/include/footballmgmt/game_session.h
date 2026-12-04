@@ -171,6 +171,21 @@ public:
     std::string rebrand(const Json& identity);
     std::string throwback(int eraIndex);
     std::string cancel_rebrand();
+    // Groups 9-10's decisions, journalled so a save replays them (the engine functions they call: budget.h, owner.h,
+    // sponsors.h, facilities.h, committee.h). Each acts for your team.
+    std::string budget_move(const std::string& from, const std::string& to, double amountM); // #49 B3: Club -> Budget's Move
+    // #49 B3: ask the owner for amountM over an area's ceiling, repaying nextShare (0-1) of it next year: "yes" | "no" |
+    // "counter" (then budget_accept_counter takes his bigger share)
+    std::string budget_ask_owner(const std::string& area, double amountM, double nextShare);
+    std::string budget_accept_counter();
+    std::string owner_talk(const std::string& topic);            // #15: yes | no | yes_if:<goal> | "" (none left)
+    std::string owner_swap(int goalIndex, int offerIndex);        // #15 the camp check-in: "" accepted | "refused" | why not
+    std::string sponsor_take(int index, const std::string& area = ""); // #49 B7: offer 0-2, -1 turns all three down
+    std::string facility_upgrade(const std::string& part);        // #78: start a project ("" = started)
+    std::string facility_renovate(const std::string& part);
+    std::string ballot_vote(const std::string& proposalId, bool yes); // #18: your vote on the open ballot
+    std::string ballot_override(const std::string& proposalId);   // #18: reverse a vote (the save becomes Commissioner mode)
+    std::string refuse_international(const std::string& reason);  // #18: refuse this season's game abroad
     std::string release(const std::string& playerId);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);

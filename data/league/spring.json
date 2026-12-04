@@ -76,8 +76,10 @@
   "newsGoodWeek": 1.5,
   // Soak (#20 register #84). A starter: 8+ FLA starts in a season, within 3 seasons of his first spring, and never
   // one before it (a cut veteran who goes back doesn't count). A late bloomer: a spring player of `bloomMinAge`+ at his
-  // spring who later starts and is `bloomGain` overall better than in his spring (a 22-year-old's +8 is ordinary growth).
+  // spring who, within `bloomWindow` seasons of it, starts and is `bloomGain` overall better than in his spring beyond
+  // what a typical player of his age gained over the same seasons (Rob 2026-12-03: ordinary growth isn't a bloom).
   "starterStarts": 8,
   "bloomGain": 8,
-  "bloomMinAge": 24
+  "bloomMinAge": 24,
+  "bloomWindow": 3
 }

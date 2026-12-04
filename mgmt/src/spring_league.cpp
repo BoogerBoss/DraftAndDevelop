@@ -705,7 +705,30 @@ void spring_new_league_year(World& w)
     if (!enabled(w)) return;
     const Json& S = SP(w);
     const int starts = S.value("starterStarts", 8), gain = S.value("bloomGain", 8), bloomAge = S.value("bloomMinAge", 24);
+    const int window = S.value("bloomWindow", 3);
     const int last = w.year.season - 1;
+    // a late bloom is growth beyond the ordinary: this season's snapshot of every player's age and overall, and the
+    // league's mean gain since an earlier snapshot by the age then (players who are still in the league)
+    auto& snaps = w.spring.ageSnaps;
+    for (const auto& p : w.st.players)
+        if (p.status != Status::Retired && p.status != Status::DraftProspect) snaps[w.year.season][p.id] = {p.age, p.overall};
+    while (!snaps.empty() && snaps.begin()->first < w.year.season - window) snaps.erase(snaps.begin());
+    std::map<int, std::map<int, std::pair<double, int>>> typical; // snapshot season -> age then -> (gain sum, n)
+    for (const auto& [season, m] : snaps) {
+        if (season == w.year.season) continue;
+        auto& t = typical[season];
+        for (const auto& [id, ao] : m)
+            if (const Player* q = w.player(id); q && q->status != Status::Retired) {
+                t[ao.first].first += q->overall - ao.second;
+                ++t[ao.first].second;
+            }
+    }
+    const auto typical_gain = [&](int season, int age) {
+        const auto s = typical.find(season);
+        if (s == typical.end()) return 0.0;
+        const auto a = s->second.find(age);
+        return a == s->second.end() || a->second.second == 0 ? 0.0 : a->second.first / a->second.second;
+    };
     std::vector<std::string> gone;
     for (auto& [id, a] : w.spring.alumni) {
         const Player* p = w.player(id);
@@ -735,7 +758,11 @@ void spring_new_league_year(World& w)
             a.starter = true;
             seat_count(w, "spring:starters");
         }
-        if (!a.bloomer && !startedBefore && startedEver && a.ageAtSpring >= bloomAge && p->overall >= a.overallAtSpring + gain) {
+        // a late bloomer (rulebook 49): within `bloomWindow` seasons of his spring he starts and is `bloomGain` better
+        // than at it beyond what a typical player of his age gained over the same seasons (no snapshot yet: none)
+        const bool inWindow = w.year.season - a.firstSeason <= window && snaps.count(a.firstSeason) && a.firstSeason < w.year.season;
+        if (!a.bloomer && !startedBefore && startedIn3 && inWindow && a.ageAtSpring >= bloomAge &&
+            p->overall - a.overallAtSpring >= gain + typical_gain(a.firstSeason, a.ageAtSpring)) {
             a.bloomer = true;
             seat_count(w, "spring:bloomers");
         }

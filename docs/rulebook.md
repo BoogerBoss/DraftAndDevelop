@@ -4646,8 +4646,12 @@ player; the timeline has the spring's opening and final.
 
 **Soak (#20 register #84).** Players back in the FLA a season (on a roster, or played in the FLA season after his
 spring); spring players who become starters (8+ FLA starts in a season) within 3 seasons of their first spring, never
-having started before it; late bloomers (24 or older at the spring, never a starter before it, later an FLA starter
-and 8+ overall better than in his spring) a decade. Counted at the next new league year.
+having started before it; late bloomers a decade: 24 or older at the spring, never a starter before it, and within 3 seasons
+of it an FLA starter who is 8+ overall better than in his spring beyond what a typical player of his age gained over
+the same seasons (Rob 2026-12-03; before, any later gain counted, so ordinary growth over many seasons read as a
+bloom: 31 a decade in 20 seasons). The typical gain is measured in the run: each new league year snapshots every
+player's age and overall, and the league's mean change since a snapshot, by the age then, is the yardstick
+(`bloomWindow` 3 in `spring.json`). Counted at each new league year.
 
 ## 50. League identity: slots, identities and rebrands (group 10 M6, #23)
 

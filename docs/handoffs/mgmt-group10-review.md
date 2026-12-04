@@ -329,3 +329,34 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 - In the export: `franchise.json` -> `identities` (every club's identities by season) and `brand` (your Brand view:
   cost, the fans' forecast in words, past identities for a throwback). The UI session builds the Brand view and setup
   step 4 from these.
+
+## Before the merge: the spring late-bloomer fix and the decisions wired into the game (2026-12-04)
+
+**What changed**
+- **Spring late bloomers (#84, rulebook 49):** the soak counted 31 a decade (band 2-10). The definition is tightened
+  (your call): a spring player counts only if he hadn't started before, started in the league within 3 seasons of his
+  spring year, was at least the bloom age then, and gained the bloom amount *beyond what a typical player of his age
+  gained* over the same seasons. Each new league year keeps every player's age and overall for that comparison
+  (`data/league/spring.json` "bloomWindow": 3).
+- **Groups 9-10's decisions are game commands:** from the game (the prototype, and the UI and Unreal later) you can
+  move budget between areas, ask the owner for more (and take his counter), talk to the owner, swap a goal at the
+  camp check-in, take a sponsor offer, start a facility upgrade or renovation, vote on the committee's ballot,
+  override a vote in commissioner mode, and refuse a game abroad. Each is saved, and a save replays it on its day.
+- **Your club is now yours in the game:** the game session never told the league which club you run, so about 80
+  "your club only" checks across 29 files treated it as an AI club (the AI owner used your camp swap, the director
+  picked your sponsor, your ballot vote wasn't counted, trade offers to you weren't routed to you, the AI decided your
+  staff firings, your seat never started). The session now marks your club when the league begins and when you
+  choose a team.
+
+**How it was checked**
+- The bloomer fix's full check: the 20-season soak 0 FAIL, late bloomers 2.0 a decade (band 2-10), the other spring
+  rows unchanged; the analytics soak 0 FAIL.
+- A new test plays each decision for your club in one league year, saves, reloads, and finds the same players and
+  the same budget, sponsor, facilities, owner and committee views: 7 of 7 decisions acted (the camp swap reached your
+  owner, who refused this time; before the fix the AI had already used it).
+- With your club marked: 475 of 475 fast tests pass, and a league year walked through Continue in the prototype
+  (43 stops, 74 s, no stall).
+
+**Still open**
+- If your seat is lost (fired) the league clears your club; the game session keeps acting for the old club until a
+  new job is wired into the session (the seat's job offers are not yet session commands).
