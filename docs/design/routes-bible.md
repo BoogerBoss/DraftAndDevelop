@@ -15,7 +15,7 @@ later. Each field is marked on its own:
 ## Rules for every route
 - **A route isn't tied to a position or an alignment** (Rob 2026-12-04): any eligible player can run any route from
   anywhere; play callers get creative.
-- **Depths and widths are typical, not absolute** (Rob 2026-12-04). Every yard figure here is the route's usual
+- **Depths, widths and timing are typical, not absolute** (Rob 2026-12-04). Every yard figure here is the route's usual
   number; **a play may set its own depth** (an out at 8). What stays fixed is the route's identity: the break type
   and angle, what he does after the break, and the savvy version, all carried to the play's depth (the out's savvy
   version is still 1 yd deeper, then back down 1). The card draws the play's depth.
@@ -47,7 +47,7 @@ later. Each field is marked on its own:
 | Break | type (sharp plant, rounded, speed cut, none), angle off the line, toward in, out or back |
 | Catch spot | typical depth and width where the ball should arrive, moving with the play's depth |
 | After the break | keeps running, sits in the window, settles facing the QB, flattens; how far |
-| Timing | which drop it pairs with (quick, rhythm, deep) and when it is open |
+| Timing | **typical** timing, one field (Rob 2026-12-04): the drop it usually pairs with (quick, rhythm, deep) and when he is usually open; it varies by concept and depth |
 | Spacing | what it must stay clear of (levels, other routes) |
 | Variants | named versions that keep the route's job but change one or two fields (e.g. the stem's angle); each lists only what differs, with its own status. A change of job or read is a separate route (Rob 2026-12-04) |
 | Route savvy | what a good route runner does differently (a sharper or longer stem, coming back to the ball); the higher his route running, the more often he runs it that way. The card and the base route stay the plain version (Rob 2026-12-04) |
@@ -201,21 +201,44 @@ later. Each field is marked on its own:
 - **Plays:** Slant-flat; Jet Flood (Z after motion).
 - **Sources:** Bowen (NFP).
 
-### Drag
-- **Release:** inside, to 3. Drafted.
-- **Stem:** typical: climbs to 6 across. Drafted.
-- **Break:** none; then flat across the field. Drafted.
-- **Catch spot:** Not set.
-- **After the break:** keeps running across. Drafted.
-- **Timing:** Not set.
-- **Spacing:** under the dig (a high-low on the hook defender). Drafted.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** Not set.
-- **Card:** drawn short, ending about 2 yd before the seam it would cross (Rob 2026-12-04).
-- **Sim:** `{3,-1},{6,-20},{6,-35}`, matches; no change.
-- **Plays:** Dagger.
-- **Sources:** Bowen; Coach Kou; Coiner.
+### Drag (Shallow / Drive)
+**One route, three names** (Rob 2026-12-04, after a research pass of 20 coaching sources: most use drag and shallow
+as one underneath crosser; the few that split them disagree; "drive", "mesh" and "shallow cross" are concept names).
+**Depth 1-6 yd, set by the play**; the climb below is just the inside release getting him to his depth.
+- **Release:** inside, to get under the defenders. Locked 2026-12-04.
+- **Stem:** none; releases inside to a typical 3 (lower when the play's depth is lower). Locked 2026-12-04.
+- **Break:** no plant; climbs across at about 10 deg off the line to the play's depth (1-6, typical 6), then flat
+  across (0 deg). Locked 2026-12-04.
+- **Catch spot:** typical 5-6 deep, from over the ball to past the far hash. Locked 2026-12-04.
+- **After the break:** keeps running across toward the far sideline. Locked 2026-12-04.
+- **Timing:** rhythm for the standard 4-6; varies by concept and depth (Rob 2026-12-04). **Never thrown while he
+  is behind the line's bodies**: at 1-3 deep he is open only once he clears the far tackle. Locked 2026-12-04.
+- **Spacing:** set by the concept, not the route (Rob 2026-12-04): e.g. Dagger keeps it about 5 yd under the deep
+  dig, Mesh's two drags pass about a yard apart. Locked 2026-12-04.
+- **Variants:** none. (The deep cross is its own route: a different angle and job.)
+  Locked 2026-12-04.
+- **Route savvy:** none (Rob 2026-12-04). Locked 2026-12-04.
+- **Options:** **Sit vs zone** (a play draws it, and is named for it). Locked 2026-12-04.
+  - *What it is:* against zone the drag stops in open space instead of running into the next defender; against man
+    it stays the base route and keeps running away from his man.
+  - *The trigger:* read as he crosses the ball, the same read as the dig's sit: **zone**, the underneath
+    defenders pass him off and keep their eyes on the QB; **man**, a defender turns and runs with him.
+  - *The rule:* against zone he stops just past the offensive line on the far side (past the far tackle: Rob's
+    rule, 2026-12-04), settles in the open space square to the QB, in his throwing lane, and slides to stay open
+    if a defender moves. Against man he keeps running. If the QB leaves the pocket the scramble drill (#173) takes
+    over.
+  - *A wrong read:* calling man zone, he sits and his man sits on him; calling zone man, he runs out of the window
+    into the next defender.
+  - *The card:* the base drag solid; the sit a short dashed stub ending past the far tackle, with a stop bar.
+  - *Sources:* sit in zone, keep running against man, "find the first available window... sit down and square
+    their shoulders" (Throw Deep Mesh; footballplaycard Mesh guide; Coach Kou Mesh; 49erswebzone shallow cross).
+    No source names the far-tackle landmark; it is Rob's rule.
+- **Card:** may be drawn short where it would cross another route (Dagger).
+- **Sim:** `Drag` `{3,-1},{6,-20},{6,-35}`, matches; fold the sim's separate `Shallow` `{2,-1},{5,-20},{5,-35}` into it
+  as a Drag at 5 (the play sets the depth). The sit is not built.
+- **Plays:** Dagger; Mesh (two drags at 6 and 5).
+- **Sources:** reports/Route tree and route combinations.md and the drag/shallow pass (Smart Football, Gonzalez,
+  Wilhite, WRWR, winwiththepass, footballplaycard, Bowen, PFF, Osgood); Throw Deep glossary (no deeper than 6-8, drifting deeper); Bowen, Coach Kou, Coiner (Dagger's drag).
 
 ### Dig
 - **Release:** N/A. Locked 2026-12-04.
@@ -265,12 +288,11 @@ later. Each field is marked on its own:
 - **Plays:** Dagger (backside), Curl-flat.
 - **Sources:** Coiner (PlaybookTech).
 
-### Post, Shallow, Option, Stick-nod, Bubble, Stalk, Screen, Swing
+### Post, Option, Stick-nod, Bubble, Stalk, Screen, Swing
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
 | Post | `{12,0},{32,-12}` | PA cross, Mesh |
-| Shallow | `{2,-1},{5,-20},{5,-35}` | Mesh |
 | Option | `{6,0}`, the break decided at 5 | Y-option |
 | Stick-nod | `{5,0},{6,1},{36,1.5}` | Stick-nod |
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |

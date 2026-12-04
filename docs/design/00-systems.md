@@ -1982,7 +1982,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      and Alignments Bible** (fronts, techniques, the box count), a **Formations Bible** (personnel, splits, motion and
      shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
      (press, off, bail, squat; release and leverage terms) so every word means one thing. Not yet scoped; the
-     Coverage and Rush Bibles first.
+     Coverage and Rush Bibles first. **Added (Rob 2026-12-04): a QB Pre-snap Bible**: what the QB reads before the
+     snap (the shell, the box count, leverage, motion tells), the checks and alerts he can make, and when; tied to
+     #141's tells and the coverage recognition rating.
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
      savvy" field: the out stems to 6 and comes back to 5, and so on). Each snap the receiver runs it with a chance
      rising with his route running (about: never below 50, half the time at 70, always at 90+); the separation comes
