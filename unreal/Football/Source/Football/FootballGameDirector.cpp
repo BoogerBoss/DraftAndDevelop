@@ -19,6 +19,7 @@
 #include "FootballField.h"
 #include "FootballUI.h"
 #include "FootballCallBook.h"
+#include "FootballAudio.h"
 #include "FootballPlayCall.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "FootballMoveCue.h"
@@ -196,6 +197,7 @@ void AFootballGameDirector::BeginPlay()
 
 	NewGame();
 	CameraFocus = Curr.Body[0].Location;
+	if (UFootballAudio* A = UFootballAudio::Get(this)) A->Crowd(true); // step 5: the crowd under the game
 }
 
 void AFootballGameDirector::Manage(const fsim::GameSetup& Setup, int32 YourSide, const FString& HomeName, const FString& AwayName, TFunction<void()> Done)
@@ -468,6 +470,13 @@ void AFootballGameDirector::ShowNextSnap()
 
 void AFootballGameDirector::Snap()
 {
+	EventsHeard = 0;
+	bWhistled = false;
+	if (UFootballAudio* A = UFootballAudio::Get(this))
+	{
+		const FVector Qb(-5.f * 91.44f, 0.f, 0.f);
+		A->Play(TEXT("Cadence"), &Qb); // "Set... hut!"
+	}
 	if (FootballUI::PlayCallOpen(GetWorld())) FootballUI::PopAll(GetWorld()); // (the play clock ran out on the call screen)
 	if (HumanOnOffense())
 	{
@@ -806,6 +815,7 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	LookAhead.RecordTick(Play->world(), NumBodies);
 	Prev = Curr;
 	Curr = Capture();
+	EventSounds(Play->events(), Play->world()); // step 5
 }
 
 void AFootballGameDirector::Tick(float DeltaSeconds)
@@ -814,6 +824,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	if (!Game || (!Play && Stage != EStage::Kick && Stage != EStage::KickDone)) return;
 	PlayTime += DeltaSeconds;
 	if (Stage != EStage::Over) RealSeconds += DeltaSeconds;
+	CrowdTick(DeltaSeconds);
 	StageTime += DeltaSeconds;
 
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
@@ -910,6 +921,15 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		break;
 	case EStage::Result:
+		if (!bWhistled && StageTime * Speed >= ResultDelay)
+		{
+			bWhistled = true;
+			if (UFootballAudio* A = UFootballAudio::Get(this))
+			{
+				const bool bFlag = Game && !Game->log().empty() && FString(UTF8_TO_TCHAR(Game->log().back().text.c_str())).Contains(TEXT("PENALTY"));
+				A->Play(bFlag ? TEXT("WhistleFlag") : TEXT("Whistle"), &Curr.Ball);
+			}
+		}
 		if (StageTime * Speed > 2.5f + ResultDelay) NextSnap();
 		break;
 	case EStage::Kick:
@@ -1111,10 +1131,16 @@ void AFootballGameDirector::StartKick()
 		SnapState.yardline = Yl;
 		BuildFieldFor(KickTeam, Yl, 100, true);
 		PoseFieldGoal(0.f, Curr);
+		if (UFootballAudio* A = UFootballAudio::Get(this))
+		{
+			const FVector At(-7.f * 91.44f, 0.f, 0.f);
+			A->Play(TEXT("Kick"), &At);
+		}
 	}
 	else
 	{
 		Kick = MakeUnique<fsim::KickPlay>(K.setup);
+		EventsHeard = 0;
 		LookAhead.Reset();
 		LookAhead.RecordTick(Kick->world(), int32(Kick->world().bodies().size()));
 		NumBodies = FMath::Min(MaxBodies, int32(Kick->world().bodies().size()));
@@ -1151,6 +1177,7 @@ void AFootballGameDirector::StepKick(float Dt)
 			LookAhead.RecordTick(Kick->world(), NumBodies);
 			Curr = CaptureKick();
 			Accumulator -= fsim::kTickDt;
+			if (Dt <= 1.f) EventSounds(Kick->events(), Kick->world()); // (not when skipped to the end)
 		}
 		if (Kick->over()) FinishKick();
 		return;
@@ -1162,6 +1189,7 @@ void AFootballGameDirector::StepKick(float Dt)
 
 void AFootballGameDirector::FinishKick()
 {
+	if (UFootballAudio* A = UFootballAudio::Get(this)) A->Play(TEXT("Whistle"));
 	Accumulator = 0.0;
 	Stage = EStage::KickDone;
 	StageTime = 0.f;
@@ -2070,4 +2098,67 @@ void AFootballGameDirector::OpenCallScreen()
 					nullptr);
 		});
 	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 5: the game's sounds from the play's events (FootballAudio; the cues in data/sounds/cues.json).
+
+void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W)
+{
+	UFootballAudio* A = UFootballAudio::Get(this);
+	if (!A) return;
+	for (; EventsHeard < int32(Events.size()); ++EventsHeard)
+	{
+		const fsim::PlayEvent& E = Events[size_t(EventsHeard)];
+		const FVector At = ToUE(E.at, 100.f);
+		switch (E.kind)
+		{
+		case fsim::PlayEventKind::Snap: A->Play(TEXT("Snap"), &At); break;
+		case fsim::PlayEventKind::Catch:
+		case fsim::PlayEventKind::Interception:
+		case fsim::PlayEventKind::Fielded: A->Play(TEXT("Catch"), &At); break;
+		case fsim::PlayEventKind::Kick: A->Play(TEXT("Kick"), &At); break;
+		case fsim::PlayEventKind::FirstContact:
+		case fsim::PlayEventKind::Tackle:
+		case fsim::PlayEventKind::Sack:
+		case fsim::PlayEventKind::BrokenTackle:
+		case fsim::PlayEventKind::Fumble:
+		{
+			// Pads, by how hard they met: the two men's closing speed (m/s) over 6.
+			float Closing = 4.f;
+			if (E.actor != fsim::kNoBody && E.other != fsim::kNoBody && size_t(E.actor) < W.bodies().size() && size_t(E.other) < W.bodies().size())
+				Closing = float(fsim::length(W.body(E.actor).vel - W.body(E.other).vel));
+			const float Hit = FMath::Clamp(Closing / 6.f, 0.35f, 1.4f);
+			const bool bBig = Hit > 1.f || E.kind == fsim::PlayEventKind::Sack || E.kind == fsim::PlayEventKind::Fumble;
+			A->Play(bBig ? TEXT("PadsBig") : TEXT("Pads"), &At, bBig ? FMath::Min(Hit, 1.2f) : Hit);
+			break;
+		}
+		case fsim::PlayEventKind::Touchdown:
+			A->Play(TEXT("Crowd_Roar"));
+			CrowdSwell = 2.f;
+			break;
+		case fsim::PlayEventKind::PlayOver:
+			if (E.value >= 200) // a gain of 20 yards or more
+			{
+				A->Play(TEXT("Crowd_Roar"), nullptr, 0.6f);
+				CrowdSwell = FMath::Max(CrowdSwell, 1.5f);
+			}
+			break;
+		default: break;
+		}
+	}
+}
+
+// The crowd: the home fans loud when their defence is on the field on third down and hushed for their own offense's
+// snap; momentum (#90) toward the home side lifts them, toward the visitors quiets them; a swell after a big play.
+void AFootballGameDirector::CrowdTick(float DeltaSeconds)
+{
+	UFootballAudio* A = UFootballAudio::Get(this);
+	if (!A || !Game) return;
+	CrowdSwell = FMath::Max(0.f, CrowdSwell - DeltaSeconds * 0.35f);
+	float Level = 1.f + 0.06f * float(Game->momentum_level());
+	const fsim::GameState& S = Game->state();
+	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
+	A->SetCrowd(FMath::Max(Level, CrowdSwell));
+	A->Tick(DeltaSeconds);
 }

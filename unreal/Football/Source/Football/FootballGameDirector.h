@@ -284,6 +284,12 @@ private:
 	// Step 4: the call screen over the field before the snap (yours on offense and on defence).
 	void OpenCallScreen();
 	FString CallSituation() const;
+	// Step 5: sounds from the play's events, and the crowd's level.
+	void EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W);
+	void CrowdTick(float DeltaSeconds);
+	int32 EventsHeard = 0;
+	bool bWhistled = false;
+	float CrowdSwell = 0.f;
 	FVector CameraFocus = FVector::ZeroVector;
 
 	// Kicks being shown before the next snap.
