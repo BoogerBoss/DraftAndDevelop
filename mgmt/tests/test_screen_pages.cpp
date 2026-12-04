@@ -363,3 +363,37 @@ TEST_CASE("screen pages: the draft room off a draft day says when it opens, and 
     CHECK(ui::page_act(s, "Scouting", "Draft room", "draft\tnext") == "No pick is on the clock today.");
 }
 
+TEST_CASE("screen pages: on draft day the draft room runs to your pick, and Draft takes the player [slow]")
+{
+    SessionOptions o;
+    o.config = "stage4-8";
+    o.seed = 2027;
+    o.team = "CLE";
+    GameSession g(o);
+    for (int i = 0; i < 5 && g.stop().kind != StopKind::Draft; ++i) g.advance();
+    REQUIRE(g.stop().kind == StopKind::Draft);
+    const ui::Page p = ui::page(g, "Scouting", "Draft room", {});
+    CHECK(has_text(p, "on the clock"));
+    check_tables(p);
+    if (!g.draft_clock().yours) {
+        const std::string msg = ui::page_act(g, "Scouting", "Draft room", "draft\tmine");
+        CHECK(msg.rfind("Pick ", 0) == 0);
+    }
+    REQUIRE(g.draft_clock().yours);
+    // your board's first Draft button takes him
+    const ui::Page q = ui::page(g, "Scouting", "Draft room", {});
+    std::string pick;
+    for (const auto& b : q.blocks)
+        for (const auto& row : b.rows)
+            for (const auto& c : row)
+                for (const auto& x : c.buttons)
+                    if (pick.empty() && x.label == "Draft") pick = x.action;
+    REQUIRE(!pick.empty());
+    const std::string id = pick.substr(pick.rfind('\t') + 1);
+    CHECK(ui::page_act(g, "Scouting", "Draft room", pick).rfind("You drafted", 0) == 0);
+    CHECK(g.w().draftHistory.back().playerId == id);
+    CHECK(g.w().draftHistory.back().team == "CLE");
+    // Finish today makes the rest of today's picks
+    CHECK(ui::page_act(g, "Scouting", "Draft room", "draft\tfinish") == "Today's picks are made.");
+    CHECK_FALSE(g.draft_clock().live);
+}
