@@ -60,6 +60,8 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      in two columns, Team stats with ranks and a Sort by row, Splits, Game logs, Records, Box scores; seasons and Career
      as buttons, < team > pickers), Advanced (Player card with the team's players beside it, Team dashboard, Leaderboards:
      metric group pills then < metric >, Tidbits by team and tag). The prototype's column-header sorting is the Sort by row.
+   - *Batch 5, Draft:* Draft room (who's on the clock, To my pick / Next pick / Let my staff pick / Finish today, your
+     board with Draft on each player when you're on the clock, the picks so far beside it), Draft results.
 
 Every step: Unreal screenshots (`-FootballMode=front -FootballFrontAuto=N` + a shot) beside the prototype's on the
 same league; Rob plays it. The sim doesn't change; management changes are new files plus the front's header.

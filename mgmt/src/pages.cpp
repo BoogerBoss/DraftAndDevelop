@@ -160,6 +160,7 @@ bool page_built(const std::string& section, const std::string& screen)
         "Team/Roster", "Team/Injuries", "Staff/Staff chart", "Staff/Staff log",
         "Transactions/Free agency", "Transactions/Trades", "Transactions/Expiring contracts", "Transactions/Negotiation", "Transactions/Transaction log",
         "League/Standings", "League/Schedule and results", "League/Stats", "League/Advanced", "League/News",
+        "Scouting/Draft room", "Scouting/Draft results",
     };
     return built.count(section + "/" + screen) > 0;
 }

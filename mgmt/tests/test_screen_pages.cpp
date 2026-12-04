@@ -348,3 +348,18 @@ TEST_CASE("screen pages: the leaders and team stats read the box scores, and the
     }
 }
 
+TEST_CASE("screen pages: the draft room off a draft day says when it opens, and its commands refuse [slow]")
+{
+    GameSession& s = league();
+    for (const char* scr : {"Draft room", "Draft results"}) {
+        CAPTURE(scr);
+        const ui::Page p = ui::page(s, "Scouting", scr, {});
+        CHECK(p.built);
+        CHECK(!p.blocks.empty());
+        check_tables(p);
+    }
+    const ui::Page p = ui::page(s, "Scouting", "Draft room", {});
+    CHECK(has_text(p, "opens on draft days"));
+    CHECK(ui::page_act(s, "Scouting", "Draft room", "draft\tnext") == "No pick is on the clock today.");
+}
+
