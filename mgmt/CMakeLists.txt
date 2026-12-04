@@ -86,6 +86,7 @@ add_library(footballmgmt
     src/league_office.cpp
     src/spring_league.cpp
     src/brand.cpp
+    src/prof.cpp
     src/committee.cpp
     src/contract_grades.cpp
     src/negotiation.cpp

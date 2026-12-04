@@ -19,8 +19,8 @@ alone): unit tests about 38 min, 10-season league about 1 h, analytics soak abou
 | Tier | When | Sim (3d session) | Management |
 |---|---|---|---|
 | **1. Every step** (minutes) | each change | build; the fast tests (`[slow]` excluded, replay and hash tests kept); commentary tests; a short fast-mode run on the numbers the step touches | build; the fast tests (`[slow]` excluded); a 2–3 season soak printing only the step's areas (a `--rows` flag; any FAIL anywhere still shows), `--no-daily-checks` where the step doesn't touch the day loop |
-| **2. Batch or group end** | once per proposal's wiring list or mgmt group | the `[slow]` tests; the full tuning card; rulebook "Measured" numbers filled in for the batch | the `[slow]` tests; the full check, with the 20-season soak replaced by **4 seeds × 5 seasons in parallel** |
-| **3. Merge into main or a milestone** | the gate | the long soaks and the full rating-effect card, overnight or in the background | the full check with **one 20-season soak** (long-run drift); 30+ season saves only before major milestones |
+| **2. Batch or group end** | once per proposal's wiring list or mgmt group | the `[slow]` tests; the full tuning card; rulebook "Measured" numbers filled in for the batch | the `[slow]` tests; the full check, with the 20-season soak replaced by **4 seeds × 5 seasons in parallel**; also **every group milestone** (M1, M2 …; Rob 2026-12-03) |
+| **3. Merge into main or a milestone** | the gate | the long soaks and the full rating-effect card, overnight or in the background | the full check with **one 20-season soak** (long-run drift), at the merge into main only; 30+ season saves only before major milestones |
 
 **Rules:**
 1. Long runs go in the background and never block the next step unless they fail.
@@ -29,12 +29,20 @@ alone): unit tests about 38 min, 10-season league about 1 h, analytics soak abou
    target band.
 3. **The rulebook's "Measured" numbers** are filled in at the batch end; a step's entry says "measured at batch end".
 4. **Visual captures** (debug view, Unreal shots) only when feel changes: movement, animation, camera, UI.
-5. **The fast-vs-full mode check** (`--fastcheck`) runs only when a change touches fast mode, physics or the read
+5. **The management full check** (Rob 2026-12-03) is the tests, the soak (4 × 5 or 20 seasons) and the analytics soak.
+   The separate 10-season league run is dropped: it repeated the 20-season soak's first 10 seasons, row for row, and
+   only took cores from it.
+6. **The fast-vs-full mode check** (`--fastcheck`) runs only when a change touches fast mode, physics or the read
    engine.
-6. **Soak rows carry their area** (committee, schemes, timeline …), so step soaks print only their own; long-run rows
+7. **Soak rows carry their area** (committee, schemes, timeline …), so step soaks print only their own; long-run rows
    (decade drift, eras, careers) run only in tier 3.
-7. **One-off speed-up:** profile the management day loop. A season takes about 179 s, of which games are about 7 s,
-   so nearly every soak minute is daily bookkeeping; caching the hot spots shortens every tier.
+8. **One-off speed-up (#46, 2026-12-03):** the day loop has a step timer (`FMGMT_PROFILE=1 league.exe ...` prints
+   each step's share and, for functions given a `prof::Site`, their time). The league soak plays no sim games, so a
+   season is all bookkeeping: agents shopping free agents 31 %, the free-agent market 19 % + 7 % late, the locker room
+   10 %. Three exact fixes (outputs identical file for file): a team's season weighting kept while its inputs are
+   unchanged, the agents' loop working out each team's need, room and agent standing once a day, and a player's
+   locker standing reading only his own ties. 3 seasons: 664 s -> 364 s (1.8x). Next in line: projections rebuilt
+   daily (a player's contract ask inside them) and the depth-chart snap shares.
 
 ## Summary
 

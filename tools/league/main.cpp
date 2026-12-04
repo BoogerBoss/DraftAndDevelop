@@ -6,6 +6,8 @@
 //   league --out docs/reports --seed 2027 [--config default-32|stage4-8 | --teams 32|8]
 //          [--fog-teams 3] [--no-viewer] [--soak-seasons 10] [--data DIR] [--viewer-dir DIR]
 #include <chrono>
+#include <iostream>
+#include "footballmgmt/prof.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -290,6 +292,7 @@ int main(int argc, char** argv)
         std::printf("  wrote %s: Markdown reports, %zu JSON files (%.1f MB)%s\n", o.out.c_str(), files.size(), bytes / 1e6,
                     o.viewer ? (", index.html (" + std::to_string(html / 100000 / 10.0).substr(0, 4) + " MB)").c_str() : "");
         std::printf("  took %.1f s\n", secs);
+        if (fmgmt::prof::on()) { std::fflush(stdout); fmgmt::prof::report(std::cout, 80); } // #46: FMGMT_PROFILE=1
         return fr && fr->w().invariantViolations > 0 ? 3 : 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
