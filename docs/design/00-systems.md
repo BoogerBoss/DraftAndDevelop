@@ -1897,6 +1897,22 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      "carried by everyone who may catch the ball and the QB"; #44's philosophy scales on GMs only; first applied in
      #14: head coaches carry Analytics ↔ Old school). Every person has every rating and scale; a job just doesn't use
      some of them. Find each such limit across the proposals and reword it.
+     **Widened by Rob 2026-12-03:** a player, coach, GM, scout, agent, owner or reporter is just a person. Every
+     person carries the 79 player ratings and body traits, the 33 job ratings (business included), personality and
+     hidden traits, every tendency, the GM's philosophy scales and the owner's scales. Players carry job ratings and
+     GM scales from generation; on retirement into a job they start being used, not created. Job traits (Networker,
+     scout biases and the like) are ratings everyone carries, not labels that come with a job. **Hidden:** the 79
+     player ratings and the body traits of non-players are never shown; everything else follows the usual display
+     rules. **The one exception is you:** the user has no ratings (#16). The sweep list is in the proposal review's #163 notes.
+164. **User creation** (Rob 2026-12-03, from #163): how you, the GM, are created at the start of a career. You stay
+     the one person with **no ratings** (#16 stands; Rob 2026-12-03). Not yet scoped.
+165. **Single person methodology alignment** (Rob 2026-12-03, from #163): one person model across every proposal:
+     one generation method, one growth and decline method, one display and fog rule set, and one path between jobs
+     (player to coach, scout to GM and so on), replacing per-type methods. Covers the wording sweep in #163 plus
+     the methods themselves. Not yet scoped.
+166. **Non-player traits drift for players** (Rob 2026-12-03, from #163): a player's job ratings, philosophy scales
+     and job traits move over his playing career (by role, experience, the coaches around him), so what he brings to
+     a job when he retires reflects that career. Not yet scoped.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
