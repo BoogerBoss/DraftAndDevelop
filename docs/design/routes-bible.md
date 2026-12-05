@@ -482,21 +482,28 @@ anything else found that fits. Each still carries every field; its branches are 
 
 ### Stick
 Its own route (Rob 2026-12-04), in the option family.
-- **Release:** N/A. Drafted.
-- **Stem:** typical: 5-6 (a tight end's 6), straight at the flat defender's inside shoulder. Drafted.
-- **Break:** decided at the top of the stem, two branches (the card draws the sit solid, the out dashed). Drafted.
-  - **Sit vs zone:** pivots away from the defender and settles; the ball goes on the shoulder away from him.
-  - **Out vs man:** turns out toward the sideline and stays on the move.
-- **Catch spot:** typical 5-6 deep. Drafted.
-- **After the break:** sits on the sit; keeps moving on the out. Drafted.
-- **Timing:** typical quick (one step from the gun). Drafted.
-- **Spacing:** set by the concept (the Stick concept: a flat outside it, a clear-out over it). Drafted.
-- **Variants:** none. Drafted.
-- **Route savvy:** none. Drafted.
-- **Options:** built into the route (the two branches). *Trigger:* read at the top of the stem: **zone**, the
-  defender over him drops with his eyes on the QB; **man**, he is on him. *A wrong read:* sitting against man, his
-  man sits on him; turning out against zone, he runs toward the flat defender. Drafted.
-- **Card:** the sit solid, the out dashed.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 5, straight. (No defender landmark: against Cover 2 the flat defender is the corner; Rob
+  2026-12-04.) Locked 2026-12-04.
+- **Break:** decided at the top of the stem, **three branches** (Rob 2026-12-04; the card draws the hitch solid,
+  the two outs dashed). Locked 2026-12-04.
+  - **Hitch** (vs zone, a window right where he stops): turns back to face the QB at 5 and sits.
+  - **Out and sit** (vs zone, a defender over the hitch spot): turns out at 5 and sits in the window between the
+    hook defender and the flat defender, facing the QB.
+  - **Out** (vs man): turns out at 5 toward the sideline and keeps running, away from his man.
+- **Catch spot:** typical 5 deep. Locked 2026-12-04.
+- **After the break:** sits on the hitch and the out-and-sit; keeps running on the out. Locked 2026-12-04.
+- **Timing:** typical quick (one step from the gun). Locked 2026-12-04.
+- **Spacing:** set by the concept (the Stick concept: a flat outside it, a clear-out over it). Locked 2026-12-04.
+- **Variants:** **Two-way stick** (Rob 2026-12-04): two branches only: **sit vs zone** (pivots away from the
+  defender and settles, the ball on the shoulder away from him) and **out vs man** (turns out and stays on the
+  move).
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** built into the route (the three branches). *Trigger:* read at the top of the stem: **zone**, the
+  defender over him drops with his eyes on the QB; then the hitch if the spot in front of him is open, the out and
+  sit if a defender sits over it; **man**, a defender is on him: the out. *A wrong read:* sitting against man, his
+  man sits on him; running the out against zone, he runs toward the flat defender. Locked 2026-12-04.
+- **Card:** the hitch solid, the two outs dashed.
 - **Sim:** not built (the sim's Option is the standard option).
 - **Plays:** Stick (concept: flat, stick, clear-out; the QB reads the flat defender; for the Reads when reviewed).
 - **Sources:** winwiththepass Stick/Arrow (?p=105); Stanford Daily stick concept; FirstDown PlayBook TE stick route
@@ -504,6 +511,18 @@ Its own route (Rob 2026-12-04), in the option family.
 
 ## The back's jobs (Being built)
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
+- **Check-release (the rule every back's route starts from):** Drafted 2026-12-04.
+  - *What it is:* before any route the back helps protect: he steps up to his gap and reads the defender or
+    defenders he is responsible for; if one blitzes he blocks him; if none come he releases into his route.
+  - *The read:* the inside linebacker first, then the outside one (the classic double read; 1985 49ers playbook,
+    via summary).
+  - *How long he waits:* about 1 s (est.; no source gives a time); if no one has come, he releases.
+  - *Tags a play can add:* **free release** (no check, straight into the route; also the hot) and **stay** (he
+    blocks the whole play).
+  - *A wrong read:* releasing early, the blitzer comes free at the QB; holding too long, his route is late and the
+    checkdown isn't there.
+  - *The card:* a white block T, then the magenta release.
+  - *Sim:* not built (backs either block or run a route).
 - **Option at 5 (Four Verticals):** through the B gap to 5 over the ball; sits against zone (solid), breaks out
   against inside leverage and in against outside leverage (dashed). Locked 2026-12-04.
 - **Check-release, settle (Slant-flat):** blitz check, then up the A gap to settle at 5 over the ball facing the
