@@ -506,24 +506,26 @@ Locked 2026-12-05 (Rob). Holds the definition moved off the go's Stop (Rob 2026-
 
 ### Angle (Texas)
 Rewritten from Rob's definition, 2026-12-04. A fixed route, not in the Option routes category.
-- **Release:** from the backfield, selling a hard stem toward the flat and the sideline. Drafted.
+Locked 2026-12-05 (Rob).
+- **Release:** from the backfield, selling a hard stem toward the flat and the sideline. Locked 2026-12-05.
 - **Stem:** hard toward the flat, so the covering linebacker (or whoever has him) usually vacates the middle and
-  commits to outside leverage; a typical 2-3 past the line of scrimmage before the cut (Rob 2026-12-04). Drafted.
-- **Break:** once the defender bites on the outside movement, he plants his outside foot hard and cuts back toward
-  the inside and the middle at a sharp 45 deg. Drafted.
+  commits to outside leverage; a typical 2-3 past the line of scrimmage before the cut (Rob 2026-12-04). Locked 2026-12-05.
+- **Break:** at a typical 2-3 past the line of scrimmage (the end of the stem; Rob 2026-12-05: set by yardage, not
+  by the defender), he plants his outside foot hard and cuts back toward the inside and the middle at a sharp 45
+  deg. Locked 2026-12-05.
 - **Catch spot:** the soft spot over the middle that the defender left, a typical 4-6 deep, in line with or around
-  his alignment (Rob 2026-12-04). Drafted.
-- **After the break:** keeps running inside across the middle, away from his defender (Rob 2026-12-04). Drafted.
-- **Timing:** Not set.
+  his alignment (Rob 2026-12-04). Locked 2026-12-05.
+- **After the break:** keeps running inside across the middle, away from his defender (Rob 2026-12-04). Locked 2026-12-05.
+- **Timing:** rhythm: the ball usually comes out as he clears his defender after the cut. Locked 2026-12-05.
 - **Spacing:** set by the concept. West Coast offenses usually pair it with vertical clear-out routes from the
   receivers: the deep routes pull the safeties and zone defenders downfield, opening a soft spot over the middle
-  (the Texas concept). Drafted.
-- **Variants:** none.
+  (the Texas concept). Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
 - **Route savvy:** (Rob 2026-12-04; trimmed 2026-12-05) the look back: before the plant he turns his head and eyes
   back to the QB as if the arrow ball is coming, so the defender commits outside. A per-snap chance by route
-  running (#175), against the defender's anticipation and play recognition. Drafted.
-- **Options:** none. Drafted.
-- **Card:** Not set.
+  running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the plain route; the white check T first when the play uses the check-release. Locked 2026-12-05.
 - **Sim:** not built.
 - **Plays:** none in the library yet (Texas).
 - **Sources:** Rob 2026-12-04; PSU back manual; reports/Route tree and route combinations.md.
