@@ -81,21 +81,25 @@ constexpr Scalar kMinCatchHeight = Scalar(0.2);
 
 
 // Route shape in yards: (downfield, outward), outward = toward the receiver's own sideline.
-std::vector<Vec2> route_shape(Route r)
+std::vector<Vec2> route_shape(Route r, Scalar depth = 0)
 {
     switch (r) {
     case Route::Go: return {{40, 0}};
     case Route::Slant: return {{4.5, 0}, {6.5, -3.5}, {16.5, -21}}; // a 4.5-yd stem, then 30 deg off the line, held past the catch (6.5 deep, 3.5 in; Routes Bible, Slant)
-    case Route::Out: return {{7, 0}, {7, 8}, {7, 25}}; // #34 step 2b: 7 yards (was 10; only the outs concept runs it)
+    case Route::Out: return {{5, 0}, {5, 8}, {5, 25}}; // a quick out: square at 5 (Routes Bible, Out; was 7)
     case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
     case Route::Post: return {{12, 0}, {30, -18}}; // breaks 45 deg off the line toward the goal post and keeps stretching (Routes Bible, Rob 2026-12-04)
-    case Route::Corner: return {{12, 0}, {28, 10}};
-    case Route::Curl: return {{12, 0}, {10, -1.5}};
+    case Route::Corner: return {{12, 0}, {19, 7}, {30, 18}}; // 45 deg toward the front pylon, caught 14-20, on to the sideline (Routes Bible, Corner; was (28, 10))
+    case Route::Curl: return {{12, 0}, {10, -2}}; // back at 45 deg (Routes Bible, Curl; was (10, -1.5), about 53)
     case Route::Hitch: return {{6, 0}, {5, 0}};
-    case Route::Flat: return {{1, 4}, {3, 12}, {4, 25}};
+    case Route::Flat: return {{1, 4}, {2.5, 12}, {3, 25}}; // capped at 3 deep (Routes Bible, Flat; was 3 then 4)
     case Route::Seam: return {{40, -1.5}};
-    case Route::Drag: return {{3, -1}, {6, -20}, {6, -35}};
-    case Route::Shallow: return {{2, -1}, {5, -20}, {5, -35}}; // a yard under the drag: they nearly slap hands (the mesh)
+    case Route::Drag: { // the inside release to 3 below the play's depth (half of it at 4 and under), climbing about 9 deg to the
+        // play's depth (1-6, its own 6), then flat across (Routes Bible, Drag: drag and shallow are one route; Mesh's shallow is a
+        // drag at 5, the old shallow's path, so Mesh's two drags still pass a yard apart)
+        const Scalar d = depth > 0 ? depth : Scalar(6);
+        return {{d <= 4 ? d / 2 : d - 3, -1}, {d, -20}, {d, -35}};
+    }
     case Route::DeepDig: return {{15, 0}, {15, -14}, {15, -30}}; // Dagger's dig, under the seam (12 6.8)
     case Route::Option: return {{6, 0}};            // the break is decided at 5 yards (convert_routes)
     case Route::StickNod: return {{5, 0}, {6, 1}, {36, 1.5}};       // the stick's stem, a nod outside, up the seam
@@ -195,7 +199,7 @@ constexpr Scalar kTeRouteShare = Scalar(0.5); // #34 round 3: a tight end gets t
 
 } // namespace
 
-std::vector<Vec2> route_path(Route r) { return route_shape(r); }
+std::vector<Vec2> route_path(Route r, Scalar depth) { return route_shape(r, depth); }
 
 Scalar scheme_bust_odds(int scheme) { return bust_odds(scheme); }
 
@@ -258,7 +262,7 @@ BodyParams qb_params(const QbRatings& r)
 
 const char* to_string(Route r)
 {
-    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig",
+    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "deep dig",
                   "option", "stick-nod", "bubble", "stalk", "screen", "swing"};
     return names[static_cast<int>(r)];
 }
@@ -837,11 +841,9 @@ gap_y_[std::size_t(u)] += (((setup_.seed >> (u + 3)) & 1) ? Scalar(1) : Scalar(-
         }
     }
 
-    // The read engine's pre-snap read (shell, side, first read); 3rd-down routes to the sticks.
-    if (setup.run < 0 && !setup.classic_qb) {
-        routes_to_sticks();
-        presnap_read();
-    }
+    // The read engine's pre-snap read (shell, side, first read). No automatic 3rd-down stretch to the
+    // sticks (Rob 2026-12-05); a per-route pre-play / pre-snap toggle replaces it (#174, not built).
+    if (setup.run < 0 && !setup.classic_qb) presnap_read();
     if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_stay_in_and_motion();
     tag_roles();
     if (setup.run < 0 && !setup.classic_qb) setup_screen();
@@ -2787,7 +2789,7 @@ void PassPlay::build_path(int i, Vec2 spot)
     // after its first step instead of running out its whole shape in the backfield.
     bool first = true;
     const Route rt = route_of(i);
-    for (Vec2 p : route_shape(rt)) {
+    for (Vec2 p : route_shape(rt, depth_of(i))) {
         Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
         if (!first && spot.x < -yards(2) && rt != Route::Screen && rt != Route::Swing) at.x = max(at.x, yards(p.x - 1)); // (a screen and a swing stay behind the line)
         path.push_back(at);
@@ -2810,6 +2812,18 @@ Route PassPlay::route_of(int i) const
     }
     if (i == fb_) return Route::Flat; // the fullback leaks to the flat on his side
     return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
+}
+
+Scalar PassPlay::depth_of(int i) const
+{
+    const PassConcept& c = pass_concept();
+    if (i == fb_) return 0;
+    if (c.te_concept) {
+        const bool left = te_ < 0 || setup_.te_side > 0;
+        return c.depth[static_cast<std::size_t>(left || i == 4 ? i : 3 - i)];
+    }
+    if (i == te_ && c.te_route >= 0) return 0;
+    return c.depth[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
 }
 
 const LinemanRatings& PassPlay::pair_blocker(std::size_t k) const

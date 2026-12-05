@@ -131,7 +131,7 @@
       "id": "mesh", "name": "Mesh", "family": "mesh",
       "formation": "spread", "personnel": [], "align": "left",
       "assignments": {
-        "outside": { "route": "post" }, "slot": { "route": "drag" }, "slot_away": { "route": "shallow" },
+        "outside": { "route": "post" }, "slot": { "route": "drag" }, "slot_away": { "route": "drag", "depth": 5 },
         "outside_away": { "route": "corner" }, "back": { "route": "swing" }
       },
       "drop": "rhythm", "read_at": 1.2,

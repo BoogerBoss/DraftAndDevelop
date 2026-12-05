@@ -34,6 +34,7 @@ struct PlayBlock {
 // One player's assignment: a route (Route as int, -1 none) or a block, and an option route's branches (#129).
 struct PlayAssignment {
     int route = -1;
+    double depth = 0; // the play's depth for the route (yd; 0 = the route's own; Routes Bible)
     std::vector<std::string> option_branches;
     PlayBlock block;
 };

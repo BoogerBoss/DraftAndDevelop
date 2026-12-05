@@ -23,7 +23,7 @@ constexpr const char* kSlotNames[kPlaySlots] = {"outside", "slot", "slot_away", 
 constexpr const char* kLineNames[5] = {"LT", "LG", "C", "RG", "RT"};
 // Route names, in Route's order.
 constexpr const char* kRouteNames[] = {"go",    "slant",   "out",      "dig",    "post",      "corner", "curl",
-                                       "hitch", "flat",    "seam",     "drag",   "shallow",   "deep_dig", "option",
+                                       "hitch", "flat",    "seam",     "drag",   "deep_dig", "option",
                                        "stick_nod", "bubble", "stalk", "screen", "swing"};
 static_assert(sizeof(kRouteNames) / sizeof(kRouteNames[0]) == static_cast<std::size_t>(Route::Swing) + 1, "a route without its data name");
 constexpr const char* kReadTypes[] = {"high_low", "out_in", "vertical", "seam", "lane_dig", "iso", "progression", "go_route"};
@@ -272,6 +272,7 @@ void read_info(Obj& o, PlayInfo& info, std::vector<std::string>& problems, bool 
             Obj so(sv, ao.sub(kSlotNames[s]), problems);
             PlayAssignment& pa = info.assignments[std::size_t(s)];
             pa.route = so.pick("route", kRouteNames, -1);
+            pa.depth = so.num("depth", 0);
             pa.option_branches = so.strings("option");
             pa.block = read_block(so.get("block"), so.sub("block"), problems);
         }
@@ -320,7 +321,10 @@ void read_pass(const pj::Value& v, std::size_t index, PlayLibrary& lib, std::vec
         info.id = o.str("id", "", true);
         c.name = lib.keep(o.str("name", "", true));
         read_info(o, info, problems, true);
-        for (int s = 0; s < kPlaySlots; ++s) c.routes[s] = static_cast<Route>(std::max(0, info.assignments[std::size_t(s)].route));
+        for (int s = 0; s < kPlaySlots; ++s) {
+            c.routes[s] = static_cast<Route>(std::max(0, info.assignments[std::size_t(s)].route));
+            c.depth[std::size_t(s)] = static_cast<Scalar>(info.assignments[std::size_t(s)].depth);
+        }
         const int align = o.pick("align", kAligns, 0);
         c.te_concept = align == 1;
         if (const pj::Value* te = o.get("inline_te")) {
@@ -605,6 +609,14 @@ PlayCheck check_play_library(const PlayLibrary& lib)
         // Every eligible assigned.
         for (int s = 0; s < kPlaySlots; ++s)
             if (info.assignments[std::size_t(s)].route < 0) err(who, std::string(kSlotNames[s]) + " has no route");
+        // A play's depth (Routes Bible): built for the drag so far (1-6 yd, typical; outside it a note).
+        for (int s = 0; s < kPlaySlots; ++s) {
+            const double d = info.assignments[std::size_t(s)].depth;
+            if (d == 0) continue;
+            if (d < 0) err(who, std::string(kSlotNames[s]) + "'s depth is below the line");
+            else if (c.routes[s] != Route::Drag) err(who, std::string(kSlotNames[s]) + " sets a depth for the " + to_string(c.routes[s]) + " (only the drag takes one so far)");
+            else if (d < 1 || d > 6) note(who, std::string(kSlotNames[s]) + "'s drag at " + std::to_string(d) + " yd (the drag runs 1-6)");
+        }
         for (int s = 0; s < 4; ++s)
             if (c.routes[s] == Route::Screen || c.routes[s] == Route::Swing)
                 err(who, std::string(kSlotNames[s]) + " runs the back's " + to_string(c.routes[s]) + " (only the back runs it)");

@@ -1988,7 +1988,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      snap (the shell, the box count, leverage, motion tells), the checks and alerts he can make, and when; tied to
      #141's tells and the coverage recognition rating. Don't forget the back-shoulder ball (Rob 2026-12-04): a
      placement the QB throws and the receiver stops and turns back to, not a route. And half-field reads (Rob
-     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
+     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. And the stretch to the sticks (Rob 2026-12-05): on 3rd and 4th down, deepening a route to the line to gain is a per-route toggle, set in the play before the game and changeable at the line before the snap, not an automatic receiver adjustment. And the QB's sticks habit (Rob 2026-12-05: needs investigation and tuning): on 3rd and 4th with 3+ to go, a per-play chance by pre-snap (35% at 0, 80% at 100) that for his first 0.6 s after setting he looks past a catch short of the line to gain to the read's other route if it gets there, else the short one needs a bigger window (qbread.cpp; doc 12 8.2; the classic QB's older every-QB 1.2 s version in passplay.cpp too). **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
      defence shows and reads before the snap (alignment, the shell and its disguise, the box, motion checks and
      adjustments, the calls and who makes them).
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
@@ -1997,6 +1997,20 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      from the shape, so it is tuned against route running's existing edge at the break so the two don't double
      count. The card shows the plain route. Built once several routes have savvy versions; the 3d session's sim, on
      Rob's word there.
+176. **Hard rules review** (Rob 2026-12-05; research: reports/Situational habits in the sim.md): every hard rule
+     in the sim (every player or coach, every time) reviewed one by one and, where it is on-field behaviour, turned
+     into a tendency (no absolute rules): the goal-line dive, the AI never kneeling in the end zone, always going for
+     it late, QBs never rotating for fatigue, grounding never called, no mug looks inside the 5, every zone defender
+     squeezing short of the sticks on 3rd down, the classic QB's every-QB sticks rule, clutch shifting everyone,
+     pass-clock throwaways, the third-down back swap and the rest the report marks Hard. Also fix the defensive
+     timeout that never fires when tied. Not yet scoped; sim.
+177. **Situational Football Bible** (Rob 2026-12-05; one of #174's bibles; research: reports/Situational habits in
+     the sim.md): one locked place defining how players and coaches act by situation (down and distance, field
+     position and red zone, score, clock and two-minute, end of half, timeouts, momentum, fatigue, home and away,
+     weather), reviewed and defined there one by one; the sim follows it. Covers the missing pieces (spike, Hail
+     Mary, offensive timeouts, end-of-half logic in Q2, getting out of bounds to stop the clock, QB risk by score and
+     clock, weather) and the playbook's unused situation tags. The 3rd/4th-down stretch toggle and the QB's sticks
+     habit stay in the QB Pre-snap Bible. Not yet scoped.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

@@ -338,7 +338,7 @@ TEST_CASE("#89 C: recovery: energy comes back faster between plays")
 {
     auto low = [](int rec) {
         double sum = 0, n = 0;
-        for (int g = 0; g < 4; ++g) {
+        for (int g = 0; g < 10; ++g) { // (10 games: over 4 the gap moved 1.6-2.0 with any change to how games go)
             GameSetup gs;
             gs.seed = 99100 + std::uint64_t(g);
             for (LinemanRatings& k : gs.teams[0].line) k.recovery = rec;

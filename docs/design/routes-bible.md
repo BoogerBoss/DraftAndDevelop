@@ -133,9 +133,25 @@ later. Each field is marked on its own:
   - *A wrong read:* bending into a middle safety, a likely interception; staying on the seam against two-high, he
     runs into the half safety.
   - *The card:* the base seam solid; the bend a dashed line from the stem.
+  **Sit under a cap** (Rob 2026-12-05; a play draws it and is named for it, e.g. Four Verticals Sit). Drafted.
+  - *What it is:* against zone, when he is **capped** (a deep defender sitting over the top of him), he stops at a
+    typical 13 over the middle, under the deep defender and over the underneath ones, instead of running into him.
+  - *The trigger:* read at about 10-12 (a typical yard or two before the sit), against any zone shell (Rob
+    2026-12-05): **capped**, a deep defender over the top of him (within a typical 3 yd) and an underneath defender
+    a typical 3+ yd below; **not capped**, the base seam keeps running. Cover 3 usually caps one seam (the middle
+    safety can sit on only one; the other usually has room) and Cover 4 usually caps both (each safety reads the
+    slot); Cover 2 usually doesn't (the seam is the hole between the half safeties). **Man** (Cover 1 and the
+    like): his man would sit with him, so he keeps running and stacks him.
+  - *The rule:* he stops at a typical 13 over the middle, turns square to the QB, hands ready, and slides to stay
+    open if a defender moves (settling, coverage recognition). If the QB leaves the pocket the scramble drill
+    (#173) takes over.
+  - *A wrong read:* sitting when he wasn't capped wastes a vertical shot and lets the deep defender drive on the
+    ball; running on when he was capped takes him into the safety, a likely breakup or interception.
+  - *The card:* the base seam solid; the sit a short dashed stub at 13 with a small stop bar.
 - **Card:** straight; drawn behind a shallower route it crosses (Dagger's dig).
 - **Sim:** `{40,-1.5}` drifts inside (that is now the Drift seam variant's idea, not the base), and the coded read is
-  backwards (bends vs one-high, sits at 13 vs two-high). Fix: #171, the 3d session's, on Rob's word there.
+  backwards (bends vs one-high, sits at 13 vs two-high). The coded read becomes the drawn Bender and Sit under a
+  cap options (Rob 2026-12-05: conversions are drawn options). Fix: #171, the 3d session's, on Rob's word there.
 - **Plays:** Four Verticals (and Bender, Stop), Dagger (and Dagger Bend), Outs, Stick-nod, RB screen.
 - **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook); Smart Football.
 
@@ -216,7 +232,8 @@ later. Each field is marked on its own:
   finishing flat to the sideline. Locked 2026-12-04. **Deep out**: stem to 12, the same square break, caught about 12, rhythm
   drop (Jet Flood's out at 12). Locked 2026-12-04.
 - **Route savvy:** stems to 6, then breaks back down to 5 on the way out (slightly downhill, toward the ball), for
-  more separation (Rob 2026-12-04). Locked 2026-12-04.
+  more separation (Rob 2026-12-04). Locked 2026-12-04. The **deep out** carries the same savvy: a yard past the
+  usual stem, then back to the usual depth on the way out (13 back to 12) (Rob 2026-12-05). Drafted.
 - **Options:** none. Locked 2026-12-04.
 - **Card:** the plain route.
 - **Sim:** `{7,0},{7,8},{7,25}`: to `{5,0},{5,8},{5,25}`; the deep out `{12,0},{12,8},{12,25}` and the speed out's
@@ -336,7 +353,9 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Spacing:** at least 5 yd over a crosser underneath (the high-low on the defender between them). Locked 2026-12-04.
 - **Variants:** **Deep dig**: typical stem 15, otherwise the same (Rob 2026-12-04: the typical depths stay called
   out). Dagger and Jet Flood run it. Locked 2026-12-04.
-- **Route savvy:** none: a deep enough route that good players just win (Rob 2026-12-04). Locked 2026-12-04.
+- **Route savvy:** (Rob 2026-12-05, replacing "none") the same as the out's: he runs a yard past the usual stem,
+  then works back up to the usual depth during the horizontal section (13 back to 12; 16 back to 15 on the deep
+  dig), slightly downhill toward the ball, for more separation. Drafted.
 - **Options:** **Sit vs zone** (Rob 2026-12-04: an option, not the base route; a play draws it, and the play is
   named for it, e.g. Dagger Sit). Locked 2026-12-04.
   - *What it is:* against zone the dig stops in the open window instead of running into the next defender; against
@@ -463,6 +482,60 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Sim:** `{0.5,3},{1.5,7},{2.5,10},{3,12}` from a gun back 5 deep, matches. The flare is not built.
 - **Plays:** Dagger (check-swing).
 - **Sources:** PSU back manual; Horton, Complete Running Back; reports/Route tree and route combinations.md.
+
+### Angle (Texas)
+Rewritten from Rob's definition, 2026-12-04. A fixed route, not in the Option routes category.
+- **Release:** from the backfield, selling a hard stem toward the flat and the sideline. Drafted.
+- **Stem:** hard toward the flat, so the covering linebacker (or whoever has him) usually vacates the middle and
+  commits to outside leverage; a typical 2-3 past the line of scrimmage before the cut (Rob 2026-12-04). Drafted.
+- **Break:** once the defender bites on the outside movement, he plants his outside foot hard and cuts back toward
+  the inside and the middle at a sharp 45 deg. Drafted.
+- **Catch spot:** the soft spot over the middle that the defender left, a typical 4-6 deep, in line with or around
+  his alignment (Rob 2026-12-04). Drafted.
+- **After the break:** keeps running inside across the middle, away from his defender (Rob 2026-12-04). Drafted.
+- **Timing:** Not set.
+- **Spacing:** set by the concept. West Coast offenses usually pair it with vertical clear-out routes from the
+  receivers: the deep routes pull the safeties and zone defenders downfield, opening a soft spot over the middle
+  (the Texas concept). Drafted.
+- **Variants:** none.
+- **Route savvy:** (Rob 2026-12-04) the look back: before the plant he turns his head and eyes back to the QB as
+  if the arrow ball is coming; and the speed-up: he accelerates his last two steps toward the flat instead of
+  gearing down, so the defender opens his hips outside. A per-snap chance by route running (#175), against the
+  defender's anticipation and play recognition. Drafted.
+- **Options:** none. Drafted.
+- **Card:** Not set.
+- **Sim:** not built.
+- **Plays:** none in the library yet (Texas).
+- **Sources:** Rob 2026-12-04; PSU back manual; reports/Route tree and route combinations.md.
+
+### Wheel
+Locked 2026-12-05 (Rob). Planned from the snap; the Flat's Snake is the flat that only becomes a wheel when
+he reaches the sideline untargeted.
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** out toward the flat, looking like a swing or flat route, accelerating hard from the start (Horton).
+  Locked 2026-12-05.
+- **Break:** a rounded turn straight upfield at a typical 1-3 past the line of scrimmage, a typical 8-12 outside
+  where he lined up (est.; no source gives the turn point); to the short side he usually turns sooner, keeping a
+  typical 5-6 of room to the sideline. Locked 2026-12-05.
+- **Catch spot:** deep, a typical 15-25 (est.; the published NFL example is caught about 23 downfield). Locked 2026-12-05.
+- **After the break:** vertical, keeping a typical 4-6 of room to the sideline to adjust to the ball (no landmarks:
+  measured from the snap spot and the sideline; boundary awareness, #170); the ball is usually thrown away from the
+  sideline. Locked 2026-12-05.
+- **Timing:** deep, ball out around 2.6-3.0 s, like the go (est.). Locked 2026-12-05.
+- **Spacing:** set by the concept; usually under an inside route that holds or rubs the deep defender (Post-wheel,
+  Snag-wheel). Best against man. Locked 2026-12-05.
+- **Variants:** **Rail** (Rob 2026-12-05): the same route with an earlier, tighter turn, a typical 4-6 outside where
+  he lined up, then straight up the field rather than rounding out wide (est.; a back's or tight end's wheel run
+  tighter, so it fits a short side or a tight split). Locked 2026-12-05.
+- **Route savvy:** selling the flat: on the way out he looks back at the QB as if the ball is coming short, then
+  turns upfield. A per-snap chance by route running (#175), against the defender's anticipation and play
+  recognition. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the plain route. Locked 2026-12-05.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Horton (Coaches Insider); Scouting Academy ITP glossary; USA Football blog 7062; Throw Deep Y-cross;
+  reports/Route tree and route combinations.md.
 
 ### Stick-nod, Bubble, Stalk, Screen
 Every field Not set except the sim's path (Sim only):
