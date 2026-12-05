@@ -133,7 +133,7 @@ later. Each field is marked on its own:
   - *A wrong read:* bending into a middle safety, a likely interception; staying on the seam against two-high, he
     runs into the half safety.
   - *The card:* the base seam solid; the bend a dashed line from the stem.
-  **Sit under a cap** (Rob 2026-12-05; a play draws it and is named for it, e.g. Four Verticals Sit). Drafted.
+  **Sit under a cap** (Rob 2026-12-05; a play draws it and is named for it, e.g. Four Verticals Sit). Locked 2026-12-05.
   - *What it is:* against zone, when he is **capped** (a deep defender sitting over the top of him), he stops at a
     typical 13 over the middle, under the deep defender and over the underneath ones, instead of running into him.
   - *The trigger:* read at about 10-12 (a typical yard or two before the sit), against any zone shell (Rob
@@ -168,9 +168,10 @@ later. Each field is marked on its own:
 - **Timing:** typical rhythm to deep. Locked 2026-12-04.
 - **Spacing:** set by the concept (Smash: over the hitch, the high-low). Locked 2026-12-04.
 - **Variants:** none (corner-post and post-corner double moves later). Locked 2026-12-04. **Sail** (Rob 2026-12-05:
-  a variant of the corner, not its own route): usually a slot or tight end; a typical 10-15 stem and a rounded break
-  out toward the sideline, flatter than the corner (est.; research: future_routes.md; **Bench** is a flatter name
-  variant, unsourced). Drafted.
+  a variant of the corner, not its own route): the corner's stem, a typical 10-15, then a rounded break toward the
+  sideline at about 20-30 deg off the line, flatter than the corner's 45; caught at a typical 12-18 deep with a
+  typical 4-6 of room to the sideline (est.; no source gives the numbers; research: future_routes.md). Locked
+  2026-12-05.
 - **Route savvy:** a head nod inside to sell the post, then the break (the post's savvy mirrored). Locked 2026-12-04.
 - **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
   published (Smash Fade is a separate play using the Go's Fade).
@@ -234,9 +235,12 @@ later. Each field is marked on its own:
 - **Variants:** one out route with variants (Rob 2026-12-04, Locked): **Speed out**: a rounded cut at 6, no plant,
   finishing flat to the sideline. Locked 2026-12-04. **Deep out**: stem to 12, the same square break, caught about 12, rhythm
   drop (Jet Flood's out at 12). Locked 2026-12-04.
-- **Route savvy:** stems to 6, then breaks back down to 5 on the way out (slightly downhill, toward the ball), for
-  more separation (Rob 2026-12-04). Locked 2026-12-04. The **deep out** carries the same savvy: a yard past the
-  usual stem, then back to the usual depth on the way out (13 back to 12) (Rob 2026-12-05). Drafted.
+- **Route savvy:** stems a yard deeper, to 6, and plants there; one plant and one break, not a second cut. Instead
+  of breaking flat at 0 deg, the break angles slightly downhill, back toward the line (roughly 10-15 deg, est.), so
+  he loses the extra yard over the first 4-6 yd of the break and is at 5 when the ball arrives. The defender plays
+  the route a yard deeper, and the receiver comes back toward the ball and away from him: the separation (Rob
+  2026-12-04; written out 2026-12-05). Locked 2026-12-04. The **deep out** carries the same savvy: plants at 13,
+  the same slightly downhill break, at 12 by the catch (Rob 2026-12-05). Locked 2026-12-05.
 - **Options:** none. Locked 2026-12-04.
 - **Card:** the plain route.
 - **Sim:** `{7,0},{7,8},{7,25}`: to `{5,0},{5,8},{5,25}`; the deep out `{12,0},{12,8},{12,25}` and the speed out's
@@ -359,9 +363,12 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Spacing:** at least 5 yd over a crosser underneath (the high-low on the defender between them). Locked 2026-12-04.
 - **Variants:** **Deep dig**: typical stem 15, otherwise the same (Rob 2026-12-04: the typical depths stay called
   out). Dagger and Jet Flood run it. Locked 2026-12-04.
-- **Route savvy:** (Rob 2026-12-05, replacing "none") the same as the out's: he runs a yard past the usual stem,
-  then works back up to the usual depth during the horizontal section (13 back to 12; 16 back to 15 on the deep
-  dig), slightly downhill toward the ball, for more separation. Drafted.
+- **Route savvy:** the same as the out's (Rob 2026-12-05, replacing "none"): he stems a yard deeper and plants
+  there (13; 16 on the deep dig); one plant and one break, not a second cut. Instead of squaring in flat at 0 deg,
+  the break angles slightly downhill, back toward the line, so he loses the extra yard gradually across the field
+  (the across part is longer than the out's, so the angle is shallower) and is at the usual depth (12; 15) when the
+  ball arrives. The defender plays the route a yard deeper; the receiver comes back toward the ball and away from
+  him. Locked 2026-12-05.
 - **Options:** **Sit vs zone** (Rob 2026-12-04: an option, not the base route; a play draws it, and the play is
   named for it, e.g. Dagger Sit). Locked 2026-12-04.
   - *What it is:* against zone the dig stops in the open window instead of running into the next defender; against
@@ -711,6 +718,11 @@ Its own route (Rob 2026-12-04), in the option family.
 - **Sources:** winwiththepass Stick/Arrow (?p=105); Stanford Daily stick concept; FirstDown PlayBook TE stick route
   and stick RPO; Throw Deep stick advanced variations; Bleacher Report 1794262.
 
+### Back's option (at 5)
+Moved here from the back's jobs (Rob 2026-12-05: the jobs section holds only the jobs). Used in Four Verticals.
+- Through the B gap to 5 over the ball; sits against zone (solid), breaks out against inside leverage and in
+  against outside leverage (dashed). Locked 2026-12-04.
+
 ## The back's jobs (Being built)
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
 - **Check-release (the rule every back's route starts from):** Locked 2026-12-04. **The Pass Protection Bible
@@ -732,12 +744,9 @@ Its own route (Rob 2026-12-04), in the option family.
   - *Sources:* J.T. O'Sullivan, The QB School, "How do NFL Quarterbacks Understand Pass Protection?" (transcript
     notes: research_notes/Pass protection QB view/notes.md); 1985 49ers playbook (summary).
   - *Sim:* not built (backs either block or run a route).
-- **Option at 5 (Four Verticals):** through the B gap to 5 over the ball; sits against zone (solid), breaks out
-  against inside leverage and in against outside leverage (dashed). Locked 2026-12-04.
-- **Check-release, settle (Slant-flat):** blitz check, then up the A gap to settle at 5 over the ball facing the
-  QB. Drafted.
-- **Check-release, swing (Dagger):** blitz check, then a swing to his side, settling 2-3 behind the line short of
-  the slot. Drafted. The sim has no check-release yet (play data for later).
+- **The jobs, and nothing else here** (Rob 2026-12-05): **check-release**, **free release** and **stay**. A play
+  names the job, then the route (e.g. "check-release, then the Swing"); the routes live in their own entries. The
+  sim has no check-release yet (play data for later).
 
 ## Sim fixes waiting to send (Tweaks and fixes)
 Rob 2026-12-05: collected here and sent together on his word; not sent yet.
@@ -784,6 +793,9 @@ Part of the commonly taught tree, or a family run across many concepts.
 - **Under:** a shallow inside release under the linebackers, finishing 3-6 deep on the far side (name unsourced;
   may be the Drag at a set depth).
 - **Drag-flat (cross-flat):** a shallow cross that bends to the far flat, the boot's drag leg (name unsourced).
+- **Settle over the ball (the back's checkdown):** up through the nearest open gap, usually the A gap, to a
+  typical 5 past the line over the ball, turning to face the QB (Rob 2026-12-05: moved from the back's jobs; to be
+  defined as a route on its own). Used in Slant-flat.
 - **G route (the back's "get open"):** PSU back manual: outside the tackle fast at the backer's outside shoulder;
   backer blitzes, vertical up the seam; backer drops, stop and sit. Option routes category when reviewed.
 
@@ -841,7 +853,7 @@ with our Standard option, which is settled separately. Every field Not set.
 - **Key defender:** the flat defender (the corner against Cover 2): he widens, the slant; he sits inside, the flat.
   Drafted.
 - **Checkdown:** the back settling over the ball. Drafted. **Hot:** Not set.
-- **The back:** check-release, settle. Drafted.
+- **The back:** check-release, then Settle over the ball (a future route). Drafted.
 
 ### Dagger (Dagger, Dagger Bend)
 - **Drop and timing:** about 3 steps from the gun (the sim uses "deep"). Locked 2026-12-04 (sent to Tweaks and
@@ -850,7 +862,7 @@ with our Standard option, which is settled separately. Every field Not set.
   opportunity throw** (it clears). Locked 2026-12-04 (sent to Tweaks and fixes). The sim reads the seam first today.
 - **Key defender:** the hook defender (the high-low). Drafted.
 - **Checkdown:** the back's swing. Drafted. **Hot:** Not set.
-- **The back:** check-release, swing. Drafted.
+- **The back:** check-release, then the Swing. Drafted.
 
 ## Still to review (in #167's order)
 Y-option, Stick-nod, Curl-flat, Mesh, PA cross, Boot, Bubble, RB screen, Outs, Jet Flood. Working research for
