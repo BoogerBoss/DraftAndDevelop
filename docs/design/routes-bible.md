@@ -146,7 +146,8 @@ later. Each field is marked on its own:
   - *A wrong read:* sitting against a squatting corner, the deep throw is lost; running against a deep corner, the
     throw goes into him.
   - *The card:* the base corner solid; the sit a dashed hook back down from the top of the stem.
-- **Card:** solid to the catch, the Sit dashed on Smash Sit.
+- **Card:** solid to the catch, the Sit dashed on Smash Sit. The leverage flattening against man is shown on the
+  full play view (#169), not the small card (Rob 2026-12-04).
 - **Sim:** `{12,0},{28,10}` runs to 28, and routes.cpp flattens every corner vs two-high and pushes it vs one-high,
   against #129. Fix: 45 deg, `{12,0},{19,7}` and on to the sideline; remove the coded bending. The sim's, on
   Rob's word.
