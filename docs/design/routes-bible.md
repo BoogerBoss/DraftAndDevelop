@@ -508,6 +508,35 @@ Rewritten from Rob's definition, 2026-12-04. A fixed route, not in the Option ro
 - **Plays:** none in the library yet (Texas).
 - **Sources:** Rob 2026-12-04; PSU back manual; reports/Route tree and route combinations.md.
 
+### Wheel
+Locked 2026-12-05 (Rob). Planned from the snap; the Flat's Snake is the flat that only becomes a wheel when
+he reaches the sideline untargeted.
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** out toward the flat, looking like a swing or flat route, accelerating hard from the start (Horton).
+  Locked 2026-12-05.
+- **Break:** a rounded turn straight upfield at a typical 1-3 past the line of scrimmage, a typical 8-12 outside
+  where he lined up (est.; no source gives the turn point); to the short side he usually turns sooner, keeping a
+  typical 5-6 of room to the sideline. Locked 2026-12-05.
+- **Catch spot:** deep, a typical 15-25 (est.; the published NFL example is caught about 23 downfield). Locked 2026-12-05.
+- **After the break:** vertical, keeping a typical 4-6 of room to the sideline to adjust to the ball (no landmarks:
+  measured from the snap spot and the sideline; boundary awareness, #170); the ball is usually thrown away from the
+  sideline. Locked 2026-12-05.
+- **Timing:** deep, ball out around 2.6-3.0 s, like the go (est.). Locked 2026-12-05.
+- **Spacing:** set by the concept; usually under an inside route that holds or rubs the deep defender (Post-wheel,
+  Snag-wheel). Best against man. Locked 2026-12-05.
+- **Variants:** **Rail** (Rob 2026-12-05): the same route with an earlier, tighter turn, a typical 4-6 outside where
+  he lined up, then straight up the field rather than rounding out wide (est.; a back's or tight end's wheel run
+  tighter, so it fits a short side or a tight split). Locked 2026-12-05.
+- **Route savvy:** selling the flat: on the way out he looks back at the QB as if the ball is coming short, then
+  turns upfield. A per-snap chance by route running (#175), against the defender's anticipation and play
+  recognition. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the plain route. Locked 2026-12-05.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Horton (Coaches Insider); Scouting Academy ITP glossary; USA Football blog 7062; Throw Deep Y-cross;
+  reports/Route tree and route combinations.md.
+
 ### Stick-nod, Bubble, Stalk, Screen
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
