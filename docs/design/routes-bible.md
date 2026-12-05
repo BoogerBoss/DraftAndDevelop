@@ -180,22 +180,42 @@ later. Each field is marked on its own:
   Throw Deep (square out 10-15); reports/Route tree and route combinations.md.
 
 ### Slant
-- **Release:** Not set.
-- **Stem:** typical: 3 yd (three steps). Drafted.
-- **Break:** sharp plant, **30 deg off the line**. Locked 2026-12-04 (a flatter break than "45" so a defender
-  can't undercut it; a 45 break reads as a glance).
-- **Catch spot:** 6-7 deep, 3-4 inside. Drafted.
-- **After the break:** flattens across after the catch. Sim only.
-- **Timing:** quick; one step from the gun. Drafted.
-- **Spacing:** the flat stays clear of its stem. Drafted.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** Not set (no published slant branch).
-- **Card:** drawn to the catch, `(3,0)` then `(6.5,-6)`.
-- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: changed to 30 deg, uncommitted (Tweaks and fixes); the sight-route
-  quick slant (about 41 deg) is in the same fix.
+- **Release:** inside; he must win inside against press (it costs him about 1 s). Locked 2026-12-04.
+- **Stem:** typical: 4.5-5 yd (Rob 2026-12-04; Throw Deep's "about 5 yards or 3 steps"), so the 30 deg break
+  lands the catch at 6.5 deep, 3.5 inside. Locked 2026-12-04.
+- **Break:** sharp plant, **30 deg off the line**, so a defender can't undercut it (Rob 2026-12-04; sources give
+  30-45). Locked 2026-12-04.
+- **Catch spot:** typical 6.5 deep, 3.5 inside. Locked 2026-12-04.
+- **After the break:** holds the 30 deg line; after the catch, turns upfield. Locked 2026-12-04.
+- **Timing:** typical quick (one step from the gun, three under centre); the ball arrives on his 2nd-3rd step out
+  of the break. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Fat, then skinny** (Rob 2026-12-04: a variant, not savvy; it can't always be run with the
+  receiver going upfield at the catch): he breaks fat (the flat 30 deg line, taking ground across the defender's
+  face), then once the ball is in the air gets skinny (steepens upfield toward 45-60, keeping his body between the
+  defender and the ball) (winwiththepass). Locked 2026-12-04. (The glance is its own route.)
+- **Route savvy:** Not set (fat, then skinny moved to a variant, Rob 2026-12-04).
+- **Options:** **Sit vs zone** (Rob 2026-12-04; a play draws it and is named for it, e.g. Slant-flat Sit). Locked
+  2026-12-04.
+  - *What it is:* against zone the slant stops in the open window instead of running into the next underneath
+    defender; against man it stays the base route, running away from his man.
+  - *The trigger:* read as he plants and breaks inside, the same read as the dig's sit: **zone**, the defender
+    over him passes him off and keeps his eyes on the QB; **man**, a defender turns and runs with him.
+  - *The rule:* against zone he sits in the first open window between the underneath defenders in his path, at
+    about his catch depth: from outside, typically inside the flat defender and outside the hook defender; from the
+    slot, wherever the window opens (between the hook defenders, or over the ball), so the rule is the window, not a
+    spot. He turns square to the QB in his throwing lane and slides to stay open if a defender moves. If the QB
+    leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* calling man zone, he sits and his man sits on him; calling zone man, he runs into the hook
+    defender's lap.
+  - *The card:* the base slant solid; the sit a short dashed stub ending in the window, with a stop bar.
+  - *Sources:* no published slant branch (the research found none); the sit-vs-zone, run-vs-man rule is the
+    general one from the Mesh and dig sources. Rob's design choice.
+- **Card:** drawn to the catch, `(4.5,0)` then `(6.5,-3.5)`.
+- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: 30 deg built, uncommitted (Tweaks and fixes). Follow-up sent 2026-12-04: the
+  4.5 stem, `{4.5,0},{6.5,-3.5}`, then upfield after the catch instead of flattening.
 - **Plays:** Slant-flat; sight routes.
-- **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass; Wilhite.
+- **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass ?p=1554; Wilhite.
 
 ### Flat
 - **Release:** N/A. Locked 2026-12-04.
