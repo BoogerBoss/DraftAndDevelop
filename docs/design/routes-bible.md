@@ -140,7 +140,19 @@ later. Each field is marked on its own:
   turn back to the QB. Drafted 2026-12-04. Not in the sim yet. (The snag, an inside stem settling under a corner
   route as part of a triangle read, stays its own route.)
 - **Route savvy:** Not set.
-- **Options:** none yet; hitch-go against press is the candidate. Not set.
+- **Options:** **Go vs press** (Rob 2026-12-04; a play draws it and is named for it, e.g. Smash Go). Locked 2026-12-04.
+  - *What it is:* an outside receiver's hitch converts to a go (a fade) when the corner presses him; against off
+    coverage it stays the hitch.
+  - *The trigger:* outside receivers only. Read at the snap and his first step: **press**, the corner is up on him
+    (within about 1-2 yd) and stays to jam; **off**, the corner is deeper or bails at the snap (a corner who shows
+    press then bails is off).
+  - *The rule:* against press he wins an outside release and runs the go up the sideline, 4-5 yd inside it, the ball
+    over his outside shoulder (the go's own rules). Against off coverage, the plain hitch.
+  - *A wrong read:* calling off press, he runs past a corner who sits on the hitch area and the QB's quick throw has
+    no one there; calling press off, he stops in front of a corner who is on him (a breakup or an interception).
+  - *The card:* the base hitch solid; the go a dashed line up from the top of the stem.
+  - *Sources:* Hoss concept, hitch about 6 vs off, a go vs press (search summary; reports/Route tree and route
+    combinations.md).
 - **Card:** as the sim.
 - **Sim:** `{6,0},{5,0}`, matches.
 - **Plays:** Smash, Smash Sit.
@@ -288,11 +300,42 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Plays:** Dagger (backside), Curl-flat.
 - **Sources:** Coiner (PlaybookTech).
 
-### Post, Option, Stick-nod, Bubble, Stalk, Screen, Swing
+### Post
+- **Release:** N/A. Drafted.
+- **Stem:** typical: 12, straight (college 10-12, pro 12-15). Drafted.
+- **Break:** sharp plant, **45 deg toward the goal post** (that's why it's called a post; Rob 2026-12-04). Locked
+  2026-12-04.
+- **Catch spot:** deep middle; no source gives a typical depth. Not set.
+- **After the break:** keeps stretching the field vertically at 45 deg (Rob 2026-12-04). Locked 2026-12-04.
+- **Timing:** typical deep drop. Drafted.
+- **Spacing:** set by the concept. Drafted.
+- **Variants** (Rob 2026-12-04, after a research pass; numbers marked (est.) have no published source). Locked
+  2026-12-04:
+  - **Flat post:** the same 12-yd stem, breaking about 30 deg (est.) to cross the middle safety's face or go under
+    him, finishing about 16-20 deep (est.). A fixed variant (coaches also use it as a flatten-vs-middle-safety
+    adjustment; that could become an option later). Breakdown Sports (Double Post, Diagonal 8); Air Raid sources.
+  - **Bang** (Bang-8, quick post): an 8-yd stem, 45 deg, the ball out of the break like a deep slant, caught about
+    11-13 (est.). Usually with a flat underneath: the **Post-Flat** concept (the flat pulls the flat defender
+    wide, the Bang goes inside him; best vs Cover 1 and 3). The Call Sheet; wrwr; College and Magnolia (Auburn).
+  - **Post-curl** (the sit): the 45 post to about 15 (est.), then curls back outside to sit about 14 (est.) under
+    the safety, outside the hook defender. A fixed route, as the only source shows it (Bleacher Report 1661020,
+    "7" route).
+  - **Skinny post:** the same 12-yd stem, about 70 deg (xogridmaker, the only published angle), staying closer to
+    vertical. (The sim's old 59-deg post sat between the two.)
+  - The **glance** is its own route, not a post variant: an RPO tag thrown behind a defender who fits the run.
+- **Route savvy:** a head nod outside at the top of the stem to sell the corner, then the 45 deg break (Rob
+  2026-12-04). Locked 2026-12-04.
+- **Options:** Not set.
+- **Card:** the plain route.
+- **Sim:** `{12,0},{32,-12}` breaks 59 deg: to 45, `{12,0},{30,-18}`: built and tested in Tweaks and fixes 2026-12-04,
+  not committed (on Rob's word there).
+- **Plays:** PA cross, Mesh.
+- **Sources:** Bowen route tree (45 at 12-15); Throw Deep (45 at 10-12); reports/Route tree and route combinations.md.
+
+### Option, Stick-nod, Bubble, Stalk, Screen, Swing
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
-| Post | `{12,0},{32,-12}` | PA cross, Mesh |
 | Option | `{6,0}`, the break decided at 5 | Y-option |
 | Stick-nod | `{5,0},{6,1},{36,1.5}` | Stick-nod |
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |
