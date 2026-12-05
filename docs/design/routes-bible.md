@@ -415,11 +415,10 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   back about 45 deg toward the sideline, caught about 12-15 (Bowen; Coach Kou; USA Football's step rule, search
   summary). Every other field Not set; the sim has no comeback.
 
-### Option, Stick-nod, Bubble, Stalk, Screen, Swing
+### Stick-nod, Bubble, Stalk, Screen, Swing
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
-| Option | `{6,0}`, the break decided at 5 | Y-option |
 | Stick-nod | `{5,0},{6,1},{36,1.5}` | Stick-nod |
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |
 | Stalk | `{1,0}`, then blocks | Bubble |
@@ -427,6 +426,61 @@ Every field Not set except the sim's path (Sim only):
 | Swing | `{0.5,3},{1.5,7},{2.5,10},{3,12}` | several |
 
 Each gets the full field list when its play is reviewed.
+
+## Option routes
+Routes whose break is decided by the coverage as he runs (Rob 2026-12-04): the standard option, the stick, and
+anything else found that fits. Each still carries every field; its branches are its options.
+
+### Standard option (Y-option)
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 5 ("never deeper"), aimed at the inside shoulder of the defender over him. Locked 2026-12-04.
+- **Break:** decided at 5, three branches (the route is the option; the card draws the sit solid, the out and in
+  dashed, as the back's option at 5). Locked 2026-12-04.
+  - **Sit vs zone:** settles in the window facing the QB.
+  - **Out vs inside leverage** (man): breaks flat to the sideline, 0 deg.
+  - **In vs outside leverage** (man): breaks flat inside, 0 deg.
+- **Catch spot:** typical 5 deep. Locked 2026-12-04.
+- **After the break:** sits on the sit; on the out or in keeps running away from his man. Locked 2026-12-04.
+- **Timing:** typical rhythm; the ball off the 5th step under centre (3rd from the gun), no reset. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:**
+  - **Option slant** (Rob 2026-12-04): sit vs zone, out vs inside leverage, **slant vs outside leverage** (the
+    slant's 30 deg break from the top of the stem).
+- **Route savvy:** none (Rob 2026-12-04). Locked 2026-12-04.
+- **Options:** built into the route (the branches above). The **whip** (fake in, back out), the second answer vs
+  man, is its own route for later.
+  - *The trigger:* read at 5: **zone**, the defender over him drops with his eyes on the QB; **man**, he is on him,
+    and his leverage (inside or outside) picks the break.
+  - *A wrong read:* sitting against man, his man sits on him; breaking into the defender's leverage, the throw is
+    contested.
+- **Card:** the sit solid, the out and in (or slant) dashed.
+- **Sim:** Option `{6,0}`, the break decided at 5, matches. Option slant not built.
+- **Plays:** Y-option; Four Verticals' back (the same option from the backfield).
+- **Sources:** winwiththepass H/Y option (?p=1553) and Stick/Arrow (?p=105); Wilhite Y-stick; Bleacher Report
+  1794262; Stanford Daily stick concept; FirstDown PlayBook stick route; Throw Deep stick concept.
+
+### Stick
+Its own route (Rob 2026-12-04), in the option family.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 5-6 (a tight end's 6), straight at the flat defender's inside shoulder. Locked 2026-12-04.
+- **Break:** decided at the top of the stem, two branches (the card draws the sit solid, the out dashed). Locked
+  2026-12-04.
+  - **Sit vs zone:** pivots away from the defender and settles; the ball goes on the shoulder away from him.
+  - **Out vs man:** turns out toward the sideline and stays on the move.
+- **Catch spot:** typical 5-6 deep. Locked 2026-12-04.
+- **After the break:** sits on the sit; keeps moving on the out. Locked 2026-12-04.
+- **Timing:** typical quick (one step from the gun). Locked 2026-12-04.
+- **Spacing:** set by the concept (the Stick concept: a flat outside it, a clear-out over it). Locked 2026-12-04.
+- **Variants:** none. Locked 2026-12-04.
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** built into the route (the two branches). *Trigger:* read at the top of the stem: **zone**, the
+  defender over him drops with his eyes on the QB; **man**, he is on him. *A wrong read:* sitting against man, his
+  man sits on him; turning out against zone, he runs toward the flat defender. Locked 2026-12-04.
+- **Card:** the sit solid, the out dashed.
+- **Sim:** not built (the sim's Option is the standard option).
+- **Plays:** Stick (concept: flat, stick, clear-out; the QB reads the flat defender; for the Reads when reviewed).
+- **Sources:** winwiththepass Stick/Arrow (?p=105); Stanford Daily stick concept; FirstDown PlayBook TE stick route
+  and stick RPO; Throw Deep stick advanced variations; Bleacher Report 1794262.
 
 ## The back's jobs (Being built)
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
