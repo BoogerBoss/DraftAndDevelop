@@ -1190,7 +1190,7 @@ TEST_CASE("the next line starts where the last ended: first points, down and dis
         for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
         return s;
     };
-    int dd_checked = 0, again = 0, fumbles = 0, fumble_said = 0, presnap_flags = 0;
+    int dd_checked = 0, again = 0, fumbles = 0, fumble_said = 0, presnap_flags = 0, box_called = 0;
     for (std::uint64_t seed = 61; seed <= 80; ++seed) {
         const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
         const auto& plays = b.game->plays();
@@ -1227,11 +1227,20 @@ TEST_CASE("the next line starts where the last ended: first points, down and dis
                             CHECK_MESSAGE((l->rule.rfind("pen.again", 0) == 0 || l->rule == "pen.who.again"), l->rule << ": " << l->text);
                         }
             }
+            // Harmon read the box before the snap: after the play he calls back to it, not the same advice as new
+            bool box_read = false;
+            for (const Line* l : ls) {
+                if (l->rule == "read.box8" || l->rule == "read.third.short") box_read = true;
+                if (box_read && l->slot == "analyst" && l->rule.rfind("read.", 0) != 0) {
+                    CHECK_MESSAGE(l->rule != "bd.run.box", "the box read said twice: " << l->text);
+                    box_called += l->rule.rfind("cb.read.box", 0) == 0;
+                }
+            }
             // a lost fumble: the analyst, if he speaks, is on the fumble
             if (r.turnover && r.forced_fumble >= 0 && r.interceptor < 0) {
                 ++fumbles;
                 for (const Line* l : ls)
-                    if (l->slot == "analyst") {
+                    if (l->slot == "analyst" && l->rule.rfind("read.", 0) != 0) { // (his read before the snap aside)
                         CHECK_MESSAGE(l->rule.rfind("an.fumble", 0) == 0, l->rule << ": " << l->text);
                         fumble_said += l->rule.rfind("an.fumble", 0) == 0;
                     }
@@ -1239,7 +1248,7 @@ TEST_CASE("the next line starts where the last ended: first points, down and dis
         }
     }
     MESSAGE("set-ups after a result that gave the down: " << dd_checked << "; flags before the snap " << presnap_flags << ", in a row: " << again << "; lost fumbles " << fumbles
-                                                          << ", the analyst on " << fumble_said);
+                                                          << ", the analyst on " << fumble_said << "; box reads called back " << box_called);
     CHECK(dd_checked > 0);
     CHECK(fumble_said > 0); // (flags in a row are rare in these games: the next test makes two)
 }

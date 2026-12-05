@@ -579,7 +579,7 @@ void Booth::declare(RuleSet& rules)
         }
         rules.declare(d);
     }
-    rules.declare_global_facts({"said_*", "mem_*", "angle_*", "after_*", "call_*", "payoff_*"});
+    rules.declare_global_facts({"said_*", "mem_*", "angle_*", "after_*", "call_*", "payoff_*", "snap_*"});
 }
 
 Booth::Booth(const RuleSet& rules, BoothInfo info)
@@ -732,6 +732,10 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     // snap). A new game event (the snap, a whistle) starts a new snap and ends the link.
     if (!lines_.empty() && lines_.back().snap == index_)
         for (const std::string& s : lines_.back().says) facts["after_" + s] = 1;
+    // What anyone said earlier on this snap (snap_<subject>): Harmon's read before the snap, called back after the play
+    // instead of said again as new (week 14 replay, 2026-12-04)
+    for (auto it = lines_.rbegin(); it != lines_.rend() && it->snap == index_; ++it)
+        for (const std::string& s : it->says) facts["snap_" + s] = 1;
     const Pick p = choose(rules_, event, facts, mem_, rng_, index_, [&](const std::string& t) { return token(t); });
     if (!p) return;
     Line l;

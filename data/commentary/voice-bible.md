@@ -96,6 +96,8 @@ whistle, a score): it takes over, and the talk picks up from there.
 - **The next line starts from where the last one ended.** When the result just said "third and one", the set-up
   before the snap doesn't say it again; it says what the down means (a yard keeps the drive alive, they're going for
   it).
+- **Call back, don't repeat.** What Harmon read before the snap, he comes back to after it, as his read ("That's the
+  box I was talking about"), right or wrong. Never the same advice again as if it were new.
 - **A run of the same thing is noticed.** The second flag before the snap in a row is "another one", not a fresh
   start. The booth heard the first one too.
 - **The analyst explains what decided the play.** After a fumble it's how the ball came out, not how open the

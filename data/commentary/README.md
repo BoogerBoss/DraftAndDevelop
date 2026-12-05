@@ -39,6 +39,8 @@ aside when the welcome already named the stadium). Subjects so far: `stadium` (t
 "picks up X" on a linked line. The spreadsheet export keeps `says` / `after` in its settings column; edit them in
 the JSON.
 
+**The same snap** (`snap_<subject>`): every `says` subject of a line said earlier on this snap, not only the line just before. Harmon's box reads (`read.box8`, `read.third.short`) say `box_read`; after the play `cb.read.box.*` call back to them (`snap_box_read: 1`).
+
 **Setups and payoffs** (voice bible: pay off what was set up). A rule's `"setup": {"kind": K, "who": TOKEN}` opens a
 setup when its line is said, about the man or team that token names. The booth then watches every play: `tested` (a
 replacement the other side will go after: payoff facts `payoff_tested` = his plays so far when he makes a stop, a
