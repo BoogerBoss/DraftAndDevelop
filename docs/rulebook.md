@@ -4885,4 +4885,6 @@ first: a yes keeps him at the new pay, and a no releases him as before.
 **Your side.** Plan mode's rework move takes a pay cut (its amount). The transaction log has `pay_cut` and
 `pay_cut_refused`.
 
+**No free discount (Rob 2026-12-05).** A starter paid at or under his market loses almost nothing by staying: if he's cut, he signs elsewhere for about 90 % of his market. So his 95 % chance to stay is worth only about half a percent of his pay, not 5 %. A test checks that a starter at his market takes under 1 %. The soak measures it every season for every fairly paid starter (his deal pays, on average over its years left, at or under his market). It measures what he would give back, as a share of the pay left on his deal: the mean (ok up to 1 %), the largest (ok up to 2 %), and the share who would give back 1 % or more (ok up to 10 %). A back-loaded deal that is cheap this season but over market later is not fairly paid, and a cut there is fair game.
+
 **Measured** (4 seeds x 5 seasons, 2026-12-05): the AI asks about 18 players a season league-wide (seasons 2-5; none in the first, before deals sour). About 10 take the cut (3-18 a season) and 8 refuse (4-14). Releases are about 320 a season and restructures about 28. All management tests pass (563).

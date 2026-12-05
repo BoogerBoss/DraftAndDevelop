@@ -168,3 +168,27 @@ TEST_CASE("#40 the cap planner prices asking for a pay cut; the week-10 block is
     CHECK(season_terms_lock(w).empty());
     w.today = today;
 }
+
+TEST_CASE("#40 pay cut: a starter paid at his market gives almost nothing away (no free 5 % from his 95 % to stay)")
+{
+    World& w = lab().w();
+    const int s = cap_season(w);
+    const double starter = w.negotiationData.at("payCut").at("stay").value("starter", 0.95);
+    int seen = 0;
+    for (int nth = 0; nth < 40 && seen < 5; ++nth) {
+        const std::string id = veteran(w, 1, nth);
+        if (id.empty()) break;
+        const Contract was = w.contracts.at(id);
+        set_deal(w, id, market_apy(w, *w.player(id), s), 0.0); // at market, nothing guaranteed: the most he could give
+        const KeepView k = expected_keep(w, id, s);
+        if (k.stay >= starter - 1e-9) {
+            ++seen;
+            const Money pay = w.contracts.at(id).year(s)->base;
+            const double share = static_cast<double>(acceptable_pay_cut(w, id)) / static_cast<double>(pay);
+            MESSAGE(id << " at market $" << pay / 1e6 << "M takes " << 100 * share << " %");
+            CHECK(share < 0.01);
+        }
+        w.contracts.at(id) = was;
+    }
+    CHECK(seen > 0);
+}

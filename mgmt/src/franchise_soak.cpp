@@ -585,6 +585,30 @@ void take_season_snapshot(World& w)
                 }
             cap["taxCostRatio"] = n ? r2(sum / n) : 1.0;
         }
+        // #40 pay cuts (Rob 2026-12-05: "a starter at 95 % to stay must not mean I always get a 5 % discount"): every
+        // starter whose deal pays, on average over its years left, at or under his market; the most he'd give back (his
+        // pay over those years less what he expects to keep, the cut he'd take) as a share of that pay
+        {
+            const double starterStay = w.negotiationData.at("payCut").at("stay").value("starter", 0.95);
+            const int cs = cap_season(w);
+            std::vector<double> cuts;
+            int some = 0;
+            for (const auto& [pid, c] : w.contracts) {
+                if (c.kind != "veteran" && c.kind != "extension") continue;
+                const Player* p = w.player(pid);
+                if (!p || p->teamId != c.teamId || p->status != Status::Roster) continue;
+                const KeepView k = expected_keep(w, pid, cs);
+                if (k.years == 0 || k.pay <= 0 || k.pay > k.market * k.years) continue;
+                if (k.stay < starterStay - 1e-9) continue; // a backup (paid at or under market this season: no overpaid drop)
+                const double share = 100.0 * static_cast<double>(k.pay - k.keep) / static_cast<double>(k.pay);
+                cuts.push_back(share);
+                some += share >= 1.0;
+            }
+            cap["fairStarters"] = static_cast<double>(cuts.size());
+            cap["fairStarterCutPct"] = r2(mean(cuts));
+            cap["fairStarterCutMax"] = cuts.empty() ? 0.0 : r2(*std::max_element(cuts.begin(), cuts.end()));
+            cap["fairStarterCut1Pct"] = cuts.empty() ? 0.0 : r2(100.0 * some / static_cast<double>(cuts.size()));
+        }
         cap["rolePct"] = deals ? r2(100.0 * roles / deals) : 0.0;
     }
     cap["deadPctMean"] = r2(mean(deadShare));
@@ -1472,6 +1496,10 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         add("contracts", "A very-high-tax team's cost for the same free agent (ratio to a no-tax team)", avg([](const Json& s) { return s.at("cap").value("taxCostRatio", 1.0); }), 1.0, 1.06);
         add("churn", "Practice-squad players poached a season", avg([](const Json& s) { return s.at("churn").value("poach", 0.0); }), 1, 40);
         add("contracts", "No-trade clauses in force", avg([](const Json& s) { return s.at("cap").value("noTradeClauses", 0.0); }), 1, 40);
+        // #40 pay cuts: a fairly paid starter gives (almost) nothing away; asking him must not be a free discount
+        add("contracts", "Pay cut a fairly paid starter would take (mean, % of the pay left on his deal)", avg([](const Json& s) { return s.at("cap").value("fairStarterCutPct", 0.0); }), 0, 1, -1e18, 2.5);
+        add("contracts", "Pay cut a fairly paid starter would take (largest, % of the pay left on his deal)", avg([](const Json& s) { return s.at("cap").value("fairStarterCutMax", 0.0); }), 0, 2, -1e18, 5);
+        add("contracts", "Fairly paid starters who would give back 1 % or more (%)", avg([](const Json& s) { return s.at("cap").value("fairStarterCut1Pct", 0.0); }), 0, 10, -1e18, 25);
         // #72 contract grades
         if (snaps.back()->contains("grades")) {
             auto G = [&](const char* k) { return avg([k](const Json& s) { return s.contains("grades") ? s.at("grades").value(k, 0.0) : 0.0; }); };
