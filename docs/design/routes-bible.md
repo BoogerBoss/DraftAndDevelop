@@ -229,7 +229,7 @@ later. Each field is marked on its own:
 - **Sim:** the 30 deg slant and the 30 deg sight slant are committed (52431c4). Built, not committed (Tweaks and
   fixes, 2026-12-04): `{4.5,0},{6.5,-3.5},{16.5,-21}`, holding the 30 line past the catch. Not built: the
   fat-then-skinny variant and the sit option (need play-data support). The deeper stem left Slant-flat's read
-  window (0.95-1.45 s, set for the 3-yd stem) too early: Slant-flat fell to 57.8% complete; retune waits on Rob.
+  window (0.95-1.45 s, set for the 3-yd stem) too early: Slant-flat fell to 57.8% complete; Tweaks and fixes retuned it (Rob 2026-12-04).
 - **Plays:** Slant-flat; sight routes.
 - **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass ?p=1554; Wilhite.
 
@@ -322,20 +322,33 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   reports/Route tree and route combinations.md.
 
 ### Curl
-- **Release:** Not set.
-- **Stem:** typical: 12. Drafted.
-- **Break:** back about 45 deg inside. Drafted.
-- **Catch spot:** 10, facing the QB. Drafted.
-- **After the break:** sits. Drafted.
-- **Timing:** Not set.
-- **Spacing:** Not set.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** Not set (Curl-flat's research: sits vs zone, turns out at 10 vs man).
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 12, straight, at full speed. Locked 2026-12-04.
+- **Break:** sharp plant, coming back toward the QB at 45 deg inside. Locked 2026-12-04.
+- **Catch spot:** typical 10 deep, about 2 inside. Locked 2026-12-04.
+- **After the break:** sits facing the QB (settling 1-2 yd into open grass, like the hitch). Locked 2026-12-04.
+- **Timing:** typical rhythm. Locked 2026-12-04.
+- **Spacing:** set by the concept (Curl-flat: a high-low on the flat defender). Locked 2026-12-04.
+- **Variants:** none (the comeback breaks outside and is its own route; the post-curl is a post variant). Locked 2026-12-04.
+- **Route savvy:** **sell the go**: the stem at full speed, eyes upfield, so the corner bails, then the plant.
+  Drafted (a suggestion; no source names one).
+- **Options:** **Out vs man** (Rob 2026-12-04; a play draws it and is named for it, e.g. Curl-flat Out). Locked 2026-12-04.
+  - *What it is:* against man the curl turns out to the sideline instead of sitting in front of his man; against
+    zone it stays the base curl.
+  - *The trigger:* read through the stem and at the plant: **man**, a defender is turned and running with him, on
+    his hip; **zone**, the defender over him drops to an area with his eyes on the QB.
+  - *The rule:* against man he plants at 10-12 and breaks out flat toward the sideline, away from his man's
+    leverage, the ball thrown as he comes out of the break; against zone, the base curl.
+  - *A wrong read:* calling zone man, he runs out of the window toward the flat defender; calling man zone, he
+    sits in front of his man (a breakup or an interception).
+  - *The card:* the base curl solid; the out a dashed line flat to the sideline from the top of the stem.
+  - *Sources:* Coiner, PlaybookTech Curl-flat (curl sits vs zone, keeps moving, turning out at 10, vs man).
 - **Card:** as the sim.
-- **Sim:** `{12,0},{10,-1.5}`, matches.
+- **Sim:** `{12,0},{10,-1.5}` comes back about 53 deg: to 45, `{12,0},{10,-2}`. The sim's, on Rob's word. The out
+  option is not built.
 - **Plays:** Dagger (backside), Curl-flat.
-- **Sources:** Coiner (PlaybookTech).
+- **Sources:** Throw Deep (10-12); Bowen (12-15); Coiner (PlaybookTech); reports/Route tree and route
+  combinations.md.
 
 ### Post
 - **Release:** N/A. Drafted.
