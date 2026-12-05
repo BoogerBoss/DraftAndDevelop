@@ -95,8 +95,12 @@ class KickPlay {
 public:
     explicit KickPlay(const KickSetup& setup);
     std::unique_ptr<KickPlay> clone() const; // a copy as it stands (the presentation's look-ahead; PassPlay::clone)
-    void step();
+    // human: your returner (Rob 2026-12-04; rulebook 24 "Your return"), null = the AI. The AI drives him until the
+    // stick moves past kHumanTakeOver, then he's yours: the stick (RT sprints), before the catch and as the carrier
+    // (the carrier's moves). Y on a punt in the air: a fair catch. X with the ball in your end zone: a knee (touchback).
+    void step(const Input* human = nullptr);
     KickReport run();
+    bool human_live() const { return human_live_; } // the human has taken the returner over
     bool over() const { return over_; }
     const KickReport& report() const { return report_; }
     // The play's moments so far, in order (#110 layer A; events.h). Empty in fast mode.
@@ -145,6 +149,10 @@ private:
     Scalar misjudge_ = 0;     // the returner's misjudging of the coverage on this punt, s (#89 T3-31)
     bool kicked_ = false, released_ = false, landed_ = false, fielded_ = false, fair_catch_ = false, let_go_ = false;
     bool over_ = false;
+    // Your return: the human's input this step, whether he has taken the returner over, and whether a human has
+    // driven him at all this play (then a return ended in the end zone is a touchback).
+    const Input* human_ = nullptr;
+    bool human_live_ = false;
     // #110 play events and what log_events has already seen.
     std::vector<PlayEvent> events_;
     bool seen_kick_ = false, seen_fielded_ = false, seen_over_ = false;

@@ -937,7 +937,7 @@ sideline. The back's depths count from the line.
 |---|---|
 | Go | (40, 0) |
 | Seam | (40, -1.5) |
-| Slant | (3, 0) → (6.5, -6) → (11, -16) → (12, -30) (T: the research's 2-yd stem; three real steps cover about 3. The break 30 deg off the line, caught about 6-7 yd deep - Rob 2026-12-04, #167, from the slant-flat research (`167-play-visuals/turf/pass/research-notes.md`: 45-60 deg off the stem so a fast defender can't undercut it); was (7.5, -4.5), 45 deg. Measured at batch end) |
+| Slant | (4.5, 0) → (6.5, -3.5) → (16.5, -21): a 4.5-yd stem, then 30 deg off the line, the catch at 6.5 deep and 3.5 inside, and the 30 deg line held past the catch spot; after the catch he turns upfield as any carrier does (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Slant; was (3, 0) → (6.5, -6) → (11, -16) → (12, -30), a 3-yd stem then flattening. Not built yet: the fat-then-skinny variant and the sit-vs-zone option. Measured at batch end) |
 | Out | (10, 0) → (10, 8) → (10, 25) |
 | Dig | (12, 0) → (12, -14) → (12, -30) |
 | Post | (12, 0) → (30, -18): a 12-yd stem, then 45 deg off the line toward the goal post, still stretching the field vertically (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Post; was (32, -12), about 59 deg off the line). From a wide slot the 45 path crosses toward the far hash. Measured at batch end |
@@ -1342,7 +1342,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   | Concept | Steps | Checkdown |
   |---|---|---|
   | Four verticals | vertical on the post / halves: the two seams (1.7-2.3); go routes (2.2, commit 2.3, close 2.7) | RB from 2.5 |
-  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.95-1.45); the same away (1.45-1.8) | RB from 1.6 |
+  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.95-1.7); the same away (1.6-2.0) (Rob 2026-12-04, #172: held longer for the 4.5-yd slant stem; was 0.95-1.45, 1.4-1.8, the RB from 1.6. Opening the slant later measured worse: the zone closes under it. Measured at batch end) | RB from 1.8 |
   | Smash | high-low on the flat key: #2 corner (from 1.75) / #1 hitch (from 1.05), hitch by default at 1.5, close 2.4; the other hitch (1.6-2.0) | RB from 2.0 |
   | Dagger | high-low on the hook: A deep dig (from 1.9) / X drag (from 1.7), the drag by default at 2.4, close 2.6; seam: the slot's seam (2.0-2.8), the clear-out thrown only when the seam read finds the safety gone; Y curl (2.4-3.1) (Rob 2026-12-04, #167, from the Dagger research: the dig is primary, the drag under it off the hook, the seam a clear-out; Rob chose this over the literal order (lane dig, drag, curl, seam last), which measured 5.6 yd a dropback against this one's 6.9; was seam (1.6-2.0), lane dig (1.9-2.9), Y curl (2.4-3.1), the drag a checkdown. Measured at batch end) | RB from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
   | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
@@ -2984,6 +2984,22 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
   ball; #89 T3-31: his returns rating, hands until it's sent) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
   the widest seam among the coverers in the next 15 yd, steering around the free coverers within 6 m in front of him, not the
   blocked ones. The kicker trails as the last man.
+- **Your return** (Rob 2026-12-04; `KickPlay::step(human)`; docs/design/proposals/live-kick-returns.md): a human can
+  play the returner. The AI drives him (to the ball, its let-go and fair-catch calls, the return) until the stick goes
+  past 0.3; from then on he's yours for the rest of the play, and the AI's let-go and fair-catch calls are off.
+  - **Before the catch:** the stick moves him (jogging; RT sprints). The catch is automatic when he's under it (as the
+    AI's: the ball below 2.2 m within 1.2 m of him), and the muff chance is the same.
+  - **Y** on a punt while the ball is in the air: a fair catch (the coverage pulls up 4 yd short, as for the AI's).
+    Nothing on a kickoff.
+  - **After the catch:** the ball carrier's controls (section 18: the stick, RT sprint, the jukes, truck, stiff arm,
+    spin, dive).
+  - **X** with the ball in your own end zone: a knee, a touchback (a kickoff at the 35, a punt at the 20). Downed in
+    the end zone any other way (tackled, out of bounds) once he's yours is a touchback too. (The AI never takes a ball
+    there: it lets a kick into the end zone go.)
+  - **In a game** (`Game::set_live_kick`, `GameSetup::live_kicks`): a front end runs the next call on a copy of the
+    game, plays the kick the copy makes to you live, and hands the result to the game by kick number (checked by its
+    seed); the game takes it in place of playing its own and keeps your inputs with the kick (`KickRecord::human`), so
+    it replays exactly. No input at all is the AI's play exactly (tested), so the AI's kicks are unchanged.
 - **Blocks in space:** a blocker within 2 m of his man, not behind him, gets his hands on him - a
   hands link as the line's (12000 N/m, torn free beyond 2200 + 1500 x edge N; edge = his blocking -
   the coverer's block shedding + the coordinators' term above) - held 1.0-2.5 s (a kickoff's 0.5 s

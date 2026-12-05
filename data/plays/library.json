@@ -48,10 +48,10 @@
         "progression": ["outside", "outside_away", "slot", "slot_away", "back"],
         // Out-in on the flat defender, then the other side.
         "steps": [
-          { "type": "out_in", "key": "flat", "a": "slot", "open_a": 0.95, "b": "outside", "open_b": 0.95, "close": 1.45 },
-          { "type": "out_in", "key": "flat", "key_side": "away", "a": "slot_away", "open_a": 1.4, "b": "outside_away", "open_b": 1.4, "close": 1.8 }
+          { "type": "out_in", "key": "flat", "a": "slot", "open_a": 0.95, "b": "outside", "open_b": 0.95, "close": 1.7 },
+          { "type": "out_in", "key": "flat", "key_side": "away", "a": "slot_away", "open_a": 1.6, "b": "outside_away", "open_b": 1.6, "close": 2.0 }
         ],
-        "checkdown": ["back"], "checkdown_from": 1.6,
+        "checkdown": ["back"], "checkdown_from": 1.8,
         "text": "flat or slant off the flat defender"
       },
       "tags": { "situations": [], "false_keys": [] }

@@ -732,6 +732,17 @@ struct FastMode {
 // two best jumpers - 0.75), between 0.4 and 2 (1 at 75).
 Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush);
 
+// Your return (Rob 2026-12-04; rulebook 24 "Your return"): a kickoff or punt a front end played live, for the game to
+// take in place of its own. index: the kick's place in Game::kicks(); seed: its KickSetup's (a check that it's the
+// same kick). The report as KickPlay gave it, and the returner's input each step (a replay: KickPlay(setup) stepped
+// with them in order, nullptr once they run out).
+struct LiveKick {
+    std::size_t index = 0;
+    std::uint64_t seed = 0;
+    KickReport report;
+    std::vector<Input> inputs;
+};
+
 struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
@@ -746,6 +757,9 @@ struct GameSetup {
     // the sim's default teams then carry the full set, as management's do. Management sends every rating and turns
     // this off, so a franchise game is exactly as it was.
     bool fill_unsent = true;
+    // Kicks played live by a front end (your returns), by kick number; the opening kickoff's is here, since the
+    // constructor kicks it (Game::set_live_kick for the rest).
+    std::vector<LiveKick> live_kicks;
 };
 
 // The blank ratings filled (rulebook 33, "Default teams"): each with the value it already plays as (its fallback -
@@ -850,6 +864,10 @@ struct KickRecord {
     std::size_t log_begin = 0; // the play-by-play lines from here on describe it
     KickResult result = KickResult::Returned; // a kickoff's or punt's, as the game played it
     Scalar spot = 0;
+    // Played live (your return): the returner's input each step, to replay it (KickPlay(setup).step(&human[i]),
+    // nullptr past the end). Empty: the AI's kick, KickPlay(setup) alone.
+    bool live = false;
+    std::vector<Input> human;
 };
 
 // A whole game, AI against AI (or driven one snap at a time by a front end: setup_for_next()
@@ -908,6 +926,10 @@ public:
     // Apply a finished play (from setup_for_next()). Handles fourth downs, kicks, scores, the
     // clock, quarters and the end of the game. setup_for_next() may resolve kicks itself first.
     void apply(const PassReport& report);
+    // Your return (rulebook 24): the next time the game kicks kick number k.index (kicks().size() as it's kicked), it
+    // takes k's result instead of playing its own - if the seed matches. A front end finds the kick by running the same
+    // call on a copy of the game first (the copy kicks exactly the same kick), plays it live, then sets it here.
+    void set_live_kick(const LiveKick& k);
     // A team calls a timeout before the next snap (the 3D game's pause menu; rulebook 45): one of its timeouts goes and
     // the clock stops - called as the last play ended, so the time run off since then comes back. False (nothing
     // changes): none left, or the game is over.
@@ -958,6 +980,7 @@ private:
     std::vector<PlayLog> log_;
     std::vector<KickRecord> kicks_;
     void record_kick(const KickSetup& ks, int kicking);
+    KickReport run_kick(const KickSetup& ks); // the kick just recorded: a live one if set, else KickPlay(ks).run()
     // Special teams (backlog #48): the units from the depth charts into a kick, then their snaps and energy.
     SkillRatings person_skill(int team, int person) const;
     void st_units(KickSetup& ks, int kicking);

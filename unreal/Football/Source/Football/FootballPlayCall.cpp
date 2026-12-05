@@ -11,7 +11,10 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "CommonInputSettings.h"
 #include "Engine/World.h"
+#include "ICommonInputModule.h"
+#include "Input/CommonUIInputTypes.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
@@ -395,6 +398,15 @@ void UFootballPlayCall::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	if (Situation) SituationText->SetText(FText::FromString(Situation()));
+}
+
+void UFootballPlayCall::NativeOnInitialized()
+{
+	Super::NativeOnInitialized();
+	// Common UI turns the pad's A into a simulated mouse click before any key event reaches this screen, so the
+	// preview-key handler never sees it. A UI action on the default click row (A / Enter) is routed first instead.
+	RegisterUIActionBinding(FBindUIActionArgs(ICommonInputModule::GetSettings().GetDefaultClickAction(), false,
+											  FSimpleDelegate::CreateUObject(this, &UFootballPlayCall::Call)));
 }
 
 UWidget* UFootballPlayCall::NativeGetDesiredFocusTarget() const

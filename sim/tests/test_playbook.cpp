@@ -73,10 +73,10 @@ const std::vector<PassConcept>& legacy_playbook()
         b[0].checkdown_from = 2.8;
         b[0].read_text = "seams off the safeties, then the go routes";
         // Slant-flat: out-in on the flat defender, then the other side.
-        steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.95, 0.95, 9, 1.45)
-, st(T::OutIn, K::Flat, 2, 3, 1.4, 1.4, 9, 1.8, -1, -1)});
+        steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.95, 0.95, 9, 1.7)
+, st(T::OutIn, K::Flat, 2, 3, 1.6, 1.6, 9, 2.0, -1, -1)});
         b[1].checkdown = {4, -1};
-        b[1].checkdown_from = 1.6;
+        b[1].checkdown_from = 1.8; // (#172: the 4.5-yd slant stem; was 1.45 / 1.4-1.8 / 1.6)
 
         b[1].read_text = "flat or slant off the flat defender";
         // From 11 personnel the tight end's flat would come open too late for the quick game: he

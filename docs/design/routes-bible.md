@@ -71,23 +71,37 @@ later. Each field is marked on its own:
 ## Routes (all Being built)
 
 ### Go
-- **Release:** Not set (outside release against press is the usual coaching; not decided).
-- **Stem:** straight up, finishing 4-5 yd inside the sideline. Locked 2026-12-04.
+- **Release:** typically outside; sometimes whichever release wins best (Rob 2026-12-04). Locked 2026-12-04.
+- **Stem:** straight up from his alignment. From an outside alignment he finishes 4-5 yd inside the sideline (Locked
+  2026-12-04 with Four Verticals); from inside, straight up from where he lines up (Rob 2026-12-04). A slot's vertical stays the Seam, its own
+  route (Rob 2026-12-04). Locked 2026-12-04.
 - **Break:** none. Locked 2026-12-04.
-- **Catch spot:** deep, over his outside shoulder. Not set (no depth).
+- **Catch spot:** deep, past 20 (est.; no source gives a typical depth), over his outside shoulder. Locked 2026-12-04.
 - **After the break:** keeps running. Locked 2026-12-04.
-- **Timing:** deep drop. Sim only.
-- **Spacing:** Not set.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** **Stop** (Four Verticals Stop): stops at about 15 (an estimate; no source gives a depth) and comes
-  back 1-2 yd down the stem **when the corner bails or plays off with depth on top** (Cover 3, Cover 4, press-bail,
-  off man); stays on the go against a corner fighting for outside leverage (Cover 2). Locked 2026-12-04; the sim
-  can't read the corner yet (#171).
+- **Timing:** typical deep drop; the ball out at about 2.6-3.0 s. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Fade**: an outside release, drifting toward the sideline to finish 2-3 yd inside it, the ball
+  dropped over his outside shoulder. Locked 2026-12-04. (The back-shoulder ball is a throw, not a route: the QB Bible.)
+- **Route savvy:** **stacking**: once past the corner he gets directly in front of him, so the corner has to go
+  through him to reach the ball. Locked 2026-12-04.
+- **Options:** **Stop** (Rob 2026-12-04, redefined; a play draws it and is named for it, e.g. Four Verticals Stop).
+  Locked 2026-12-04.
+  - *What it is:* when he isn't winning deep, he stops and turns back to the QB instead of running into coverage;
+    when he is winning, he stays on the go.
+  - *The trigger:* **press, or any man coverage where he doesn't win**, or **zone with a defender on top of him**:
+    he stops. Winning (even or past his man with leverage, or no one over the top in zone): the go.
+  - *The rule:* he stops at a typical 15, turns back to the QB, and comes back to 12 (Rob 2026-12-04). If the QB
+    leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* stopping when he had won, he throws away a deep ball; running on when he hadn't, the throw goes
+    into coverage.
+  - *The card:* the go solid; the stop a dashed hook back down the stem.
+  - The earlier definition (stop at about 15 and come back 1-2 yd vs a bail or off corner) is the **comeback**,
+    a separate route. The sim can't read any of this yet (#171).
 - **Card:** straight, to the card's edge.
-- **Sim:** `{40,0}`, matches the base. Stop not built (#171).
+- **Sim:** `{40,0}`, matches the base. Stop, fade and stacking not built.
 - **Plays:** Four Verticals, Four Verticals Stop, Jet Flood (X).
-- **Sources:** Smart Football run-and-shoot "Streak"; Coach Kou 4 verticals.
+- **Sources:** Smart Football run-and-shoot "Streak"; Coach Kou 4 verticals; reports/Route tree and route
+  combinations.md.
 
 ### Seam
 - **Release:** Not set.
@@ -212,8 +226,10 @@ later. Each field is marked on its own:
   - *Sources:* no published slant branch (the research found none); the sit-vs-zone, run-vs-man rule is the
     general one from the Mesh and dig sources. Rob's design choice.
 - **Card:** drawn to the catch, `(4.5,0)` then `(6.5,-3.5)`.
-- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: 30 deg built, uncommitted (Tweaks and fixes). Follow-up sent 2026-12-04: the
-  4.5 stem, `{4.5,0},{6.5,-3.5}`, then upfield after the catch instead of flattening.
+- **Sim:** the 30 deg slant and the 30 deg sight slant are committed (52431c4). Built, not committed (Tweaks and
+  fixes, 2026-12-04): `{4.5,0},{6.5,-3.5},{16.5,-21}`, holding the 30 line past the catch. Not built: the
+  fat-then-skinny variant and the sit option (need play-data support). The deeper stem left Slant-flat's read
+  window (0.95-1.45 s, set for the 3-yd stem) too early: Slant-flat fell to 57.8% complete; retune waits on Rob.
 - **Plays:** Slant-flat; sight routes.
 - **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass ?p=1554; Wilhite.
 
@@ -352,6 +368,12 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   not committed (on Rob's word there).
 - **Plays:** PA cross, Mesh.
 - **Sources:** Bowen route tree (45 at 12-15); Throw Deep (45 at 10-12); reports/Route tree and route combinations.md.
+
+### Comeback
+- Not reviewed. Holds the definition moved off the go's Stop (Rob 2026-12-04): stems to about 15, then comes back
+  1-2 yd down the stem against a corner who bails or plays off with depth on top. Research: stems 14-18 and comes
+  back about 45 deg toward the sideline, caught about 12-15 (Bowen; Coach Kou; USA Football's step rule, search
+  summary). Every other field Not set; the sim has no comeback.
 
 ### Option, Stick-nod, Bubble, Stalk, Screen, Swing
 Every field Not set except the sim's path (Sim only):

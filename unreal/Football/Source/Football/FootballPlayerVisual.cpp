@@ -40,6 +40,16 @@ bool OldLook()
 	return bOld;
 }
 
+// The Meshy football player (art/player_meshy, re-skinned onto the mannequin skeleton), in team colours from
+// M_PlayerTeam: the default since 2026-12-03. -FootballMannyPlayer: the old mannequin with its numbered plates instead.
+bool MeshyLook()
+{
+	static const bool b = !FParse::Param(FCommandLine::Get(), TEXT("FootballMannyPlayer"));
+	return b;
+}
+const TCHAR* const MeshyBodyPath = TEXT("/Game/Art/MeshyPlayer/SKM_MeshyPlayer.SKM_MeshyPlayer");
+const TCHAR* const MeshyMaterialPath = TEXT("/Game/Art/MeshyPlayer/Materials/M_PlayerTeam.M_PlayerTeam");
+
 // Tip the body toward a local direction (the same convention as the drive lean).
 FQuat Tilt(const FVector& LocalDir, float Degrees)
 {
@@ -186,6 +196,8 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 void AFootballPlayerVisual::BeginPlay()
 {
 	Super::BeginPlay();
+	if (MeshyLook())
+		if (USkeletalMesh* Body = LoadObject<USkeletalMesh>(nullptr, MeshyBodyPath)) Mesh->SetSkeletalMeshAsset(Body);
 	QbMocapThrow = FootballQbThrow() == EFootballQbThrow::Rokoko ? QbRokokoThrow : FootballQbThrow() == EFootballQbThrow::Mixamo ? QbMixamoThrow : nullptr;
 	if (QbMocapThrow) QbClips[QbClipThrow] = QbMocapThrow;
 	if (FootballRokokoDrops())
@@ -233,19 +245,35 @@ void AFootballPlayerVisual::PlaceNumbers()
 
 void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinearColor& Trim, int32 Number)
 {
-	static const bool bMeshy = FParse::Param(FCommandLine::Get(), TEXT("FootballMeshyPlayer")); // (its own uniform)
-	const bool bShow = Number >= 0 && !bMeshy;
+	const bool bShow = Number >= 0;
 	const FText Text = bShow ? FText::AsNumber(Number) : FText::GetEmpty();
-	// The number in the jersey colour: the mannequin's chest and back plates keep their own light or dark finish (Paint
-	// Tint colours the limbs and trim), so the team colour is what reads on them; near black for a white jersey.
-	const FLinearColor Ink = Jersey.GetLuminance() > 0.6f ? FLinearColor(0.02f, 0.02f, 0.03f) : Jersey;
+	// The mannequin: the number in the jersey colour - its chest and back plates keep their own light or dark finish
+	// (Paint Tint colours the limbs and trim), so the team colour is what reads on them; near black for a white jersey.
+	// The Meshy body (its printed numbers painted out, art/player_meshy/clean_decals.py): on the jersey itself, so in the
+	// trim colour as real jerseys have it, or white / near black when the trim is too close to the jersey to read.
+	FLinearColor Ink = Jersey.GetLuminance() > 0.6f ? FLinearColor(0.02f, 0.02f, 0.03f) : Jersey;
+	if (MeshyLook())
+	{
+		const float Gap = FMath::Abs(Trim.GetLuminance() - Jersey.GetLuminance());
+		Ink = Gap > 0.15f ? Trim : Jersey.GetLuminance() > 0.3f ? FLinearColor(0.02f, 0.02f, 0.03f) : FLinearColor(0.9f, 0.9f, 0.9f);
+	}
 	for (UTextRenderComponent* Num : {NumberBack.Get(), NumberFront.Get()})
 	{
 		Num->SetText(Text);
 		Num->SetTextRenderColor(Ink.ToFColor(true));
 		Num->SetVisibility(bShow);
 	}
-	if (bMeshy) return;
+	if (MeshyLook())
+	{
+		// The league's colours on M_PlayerTeam: Primary the jersey (and socks, gloves, helmet shell), Secondary the
+		// trim (pants, stripes, facemask). SetTeam made the instance (with its own defaults for the drill modes).
+		if (UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)))
+		{
+			Mid->SetVectorParameterValue(TEXT("Primary"), Jersey);
+			Mid->SetVectorParameterValue(TEXT("Secondary"), Trim);
+		}
+		return;
+	}
 	// The mannequin's two materials ("Paint Tint"): the body in the jersey, the joints in the trim.
 	if (UniformMids.Num() == 0)
 		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
@@ -292,6 +320,16 @@ void AFootballPlayerVisual::SetTeam(bool bOffense)
 		Mid->SetVectorParameterValue(TEXT("Color"), bOffense ? FLinearColor(0.05f, 0.25f, 0.9f) : FLinearColor(0.9f, 0.22f, 0.05f));
 		TeamDisc->SetMaterial(0, Mid);
 	}
+	// The Meshy body's uniform (linear colours) until SetUniform gives the league's: Home crimson with gold pants, Away
+	// white with green (the drill and tackle modes keep these).
+	if (MeshyLook())
+		if (UMaterialInterface* Team = LoadObject<UMaterialInterface>(nullptr, MeshyMaterialPath))
+		{
+			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Team, this);
+			Mid->SetVectorParameterValue(TEXT("Primary"), bOffense ? FLinearColor(0.42f, 0.010f, 0.020f) : FLinearColor(0.80f, 0.80f, 0.80f));
+			Mid->SetVectorParameterValue(TEXT("Secondary"), bOffense ? FLinearColor(0.80f, 0.52f, 0.10f) : FLinearColor(0.010f, 0.11f, 0.035f));
+			Mesh->SetMaterial(0, Mid);
+		}
 }
 
 // Legs and pelvis stay on the animation (and so on the sim); everything above spine_01 is

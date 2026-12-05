@@ -1052,6 +1052,8 @@ int run_qbstats(int games, int te_level, const char* id)
         double pq[2][8] = {};    // pressures [end / tackle][QB depth, rusher depth, n, time, escaped, under centre, play-action, QB inside 5.5 yd]
         double rsep[20][4] = {}; // by route at the catch point: sum, n, tight, the throw's separation
         double rt[20][4] = {};   // by the target's route: targets, completions, yards, interceptions
+        double why[2][7] = {};   // targets [others / the back][hot, read 1, later read, checkdown, pressure, clock, other]
+        double bkr[20] = {};     // the back's targets by his route
         double csep = 0, csep_n = 0, sep_pos[5][2] = {}, sep_cov[kCoverageCount][4] = {}; // by target position / by coverage: sum, n (, tight, sum at the throw)
         double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
@@ -1185,6 +1187,14 @@ int run_qbstats(int games, int te_level, const char* id)
                 auto& sc = a.sep_cov[std::size_t(ps.coverage)]; sc[0] += sy; sc[1] += 1; sc[2] += sy < 1.0; sc[3] += double(std::max(Scalar(0), r.separation_now)) / kMetresPerYard;
             }
             a.rd[k == 4 ? 2 : (r.hot_thrown || r.read_step <= 0) ? 0 : 1] += 1;
+            {
+                const int w = r.hot_thrown || r.throw_reason == ThrowReason::Hot ? 0
+                            : r.throw_reason == ThrowReason::Read ? (r.read_step <= 0 ? 1 : 2)
+                            : r.throw_reason == ThrowReason::Checkdown ? 3 : r.throw_reason == ThrowReason::Pressure ? 4
+                            : r.throw_reason == ThrowReason::Clock ? 5 : 6;
+                a.why[k == 4 ? 1 : 0][w] += 1;
+                if (k == 4 && r.route >= 0 && r.route < 20) a.bkr[r.route] += 1;
+            }
             a.by_rcv[std::size_t(k)] += 1;
             a.tgt[5] += 1;
             a.cmp[pos] += r.outcome == PassOutcome::Complete;
@@ -1213,6 +1223,8 @@ int run_qbstats(int games, int te_level, const char* id)
         t.uc_sack += a.uc_sack; t.pa_sack += a.pa_sack;
         for (int k = 0; k < 5; ++k) t.tb[k] += a.tb[k];
         for (int k = 0; k < 3; ++k) t.rd[k] += a.rd[k];
+        for (int k = 0; k < 7; ++k) { t.why[0][k] += a.why[0][k]; t.why[1][k] += a.why[1][k]; }
+        for (int k = 0; k < 20; ++k) t.bkr[k] += a.bkr[k];
         t.sep += a.sep; t.sep_n += a.sep_n; t.csep += a.csep; t.csep_n += a.csep_n; t.sep_tight += a.sep_tight; t.sep_open += a.sep_open; t.sack_t += a.sack_t; t.sack_early += a.sack_early;
         t.sk_unbl += a.sk_unbl; t.sk_knew += a.sk_knew;
         for (int k = 0; k < 3; ++k) { t.sk_n[k] += a.sk_n[k]; t.sk_t[k] += a.sk_t[k]; t.sk_e[k] += a.sk_e[k]; }
@@ -1289,6 +1301,21 @@ int run_qbstats(int games, int te_level, const char* id)
         }
         const double rn = std::max(1.0, t.rd[0] + t.rd[1] + t.rd[2]);
         std::printf("  throws at a receiver: first read (or hot) %.0f%%, a later read %.0f%%, the back %.0f%% (NFL 76 / 11 / 13)\n", 100 * t.rd[0] / rn, 100 * t.rd[1] / rn, 100 * t.rd[2] / rn);
+        {
+            const char* wn[7] = {"hot", "read 1", "later read", "checkdown", "pressure", "clock", "other"};
+            for (int b = 0; b < 2; ++b) {
+                double n = 0;
+                for (double v : t.why[b]) n += v;
+                std::printf("    why thrown, %s:", b ? "to the back" : "to the others");
+                for (int k = 0; k < 7; ++k) std::printf(" %s %.0f%%", wn[k], 100 * t.why[b][k] / std::max(1.0, n));
+                std::printf("\n");
+            }
+            double n = 0;
+            for (double v : t.bkr) n += v;
+            std::printf("    the back's targets by route:");
+            for (int k = 0; k < 20; ++k) if (t.bkr[k] > 0) std::printf(" %s %.0f%%", to_string(Route(k)), 100 * t.bkr[k] / std::max(1.0, n));
+            std::printf("\n");
+        }
         std::printf("  target's nearest defender at the throw %.2f yd (NFL ~3.4, not firm), 3+ yd %.0f%%; at the catch point %.2f yd (NFL Next Gen Stats ~3), under 1 yd %.1f%% (tight window, NFL ~15%%)\n",
                     t.sep / std::max(1.0, t.sep_n), 100 * t.sep_open / std::max(1.0, t.sep_n), t.csep / std::max(1.0, t.csep_n), 100 * t.sep_tight / std::max(1.0, t.csep_n));
         std::printf("    at the catch point by target: outside WR %.2f, slot WR %.2f, tight end %.2f, 2nd TE / FB %.2f, back %.2f yd\n", t.sep_pos[0][0] / std::max(1.0, t.sep_pos[0][1]),

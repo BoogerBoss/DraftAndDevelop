@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-look="both" viewBox="0 0 884 590" font-family="Segoe UI, Roboto, Arial">
+<defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<rect x="8" y="12" width="618" height="400" rx="6" fill="#0e1117" stroke="#2a3140"/>
+<text x="20" y="36" fill="#eef0f4" font-size="17" font-weight="700">Smash Sit <tspan fill="#a3aab6" font-size="12" font-weight="400">look: both</tspan></text>
+<text x="20" y="55" fill="#a3aab6" font-size="11">corner or hitch off the flat defender; the corner sits down against a deep corner · rhythm drop · reads from 1.3 s</text>
+<svg x="20" y="70" width="594" height="330" viewBox="20 70 594 330" overflow="hidden">
+<rect x="20" y="70" width="594" height="330" fill="#404442"/>
+<line x1="20" y1="367" x2="614" y2="367" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+<line x1="20" y1="312" x2="614" y2="312" stroke="#a0c3ff" stroke-width="2"/>
+<line x1="20" y1="257" x2="614" y2="257" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+<line x1="20" y1="202" x2="614" y2="202" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+<line x1="20" y1="147" x2="614" y2="147" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+<line x1="20" y1="92" x2="614" y2="92" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+<line x1="20" y1="202" x2="614" y2="202" stroke="#ffd84a" stroke-width="2" opacity="0.55"/>
+<circle cx="290.6" cy="316.4" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<polyline points="290.6,316.4 290.6,329.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="284.6" y1="329.6" x2="296.6" y2="329.6" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+<circle cx="303.8" cy="316.4" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<polyline points="303.8,316.4 303.8,329.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="297.8" y1="329.6" x2="309.8" y2="329.6" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+<rect x="311.5" y="310.9" width="11" height="11" fill="#ffffff"/>
+<polyline points="317.0,316.4 317.0,329.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="311.0" y1="329.6" x2="323.0" y2="329.6" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+<circle cx="330.2" cy="316.4" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<polyline points="330.2,316.4 330.2,329.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="324.2" y1="329.6" x2="336.2" y2="329.6" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+<circle cx="343.4" cy="316.4" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<polyline points="343.4,316.4 343.4,329.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="337.4" y1="329.6" x2="349.4" y2="329.6" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+<circle cx="317.0" cy="367" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="289.0" y="371" fill="#ffffff" font-size="10" font-weight="700">QB</text>
+<polyline points="317.0,367.0 317.0,384.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="1 4" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="311.6,375.6 317.0,384.6 322.4,375.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="108.0,317.5 108.0,251.5 108.0,262.5" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="102.6,253.5 108.0,262.5 113.4,253.5" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="108.0,317.5 108.0,251.5 108.0,262.5" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="102.6,253.5 108.0,262.5 113.4,253.5" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="108.0,317.5 108.0,251.5 108.0,262.5" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="102.6,253.5 108.0,262.5 113.4,253.5" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="102.6,253.5 108.0,262.5 113.4,253.5" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="317.5" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="104.0" y="334.5" fill="#ffffff" font-size="10" font-weight="700">X</text>
+<text x="114.0" y="243.5" fill="#e6f6ff" font-size="10">1.05s</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="218.0,191.0 193.8,177.8 189.4,206.4" fill="none" stroke="#ffd60a" stroke-width="7.6" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="185.43130749097216,196.68354592617317 189.4,206.4 196.1057218255988,198.32576351611573" fill="none" stroke="#ffd60a" stroke-width="7.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="218.0,191.0 193.8,177.8 189.4,206.4" fill="none" stroke="#0b0f0d" stroke-width="5.6" stroke-dasharray="7 5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="185.43130749097216,196.68354592617317 189.4,206.4 196.1057218255988,198.32576351611573" fill="none" stroke="#0b0f0d" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="218.0,191.0 193.8,177.8 189.4,206.4" fill="none" stroke="#ffd60a" stroke-width="2.6" stroke-dasharray="7 5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="185.43130749097216,196.68354592617317 189.4,206.4 196.1057218255988,198.32576351611573" fill="none" stroke="#0b0f0d" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="185.43130749097216,196.68354592617317 189.4,206.4 196.1057218255988,198.32576351611573" fill="none" stroke="#ffd60a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="218.0,323.0 218.0,191.0 130.0,114.0" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="140.3291151348519,115.86262731939952 130.0,114 133.2172653698719,123.9904556222338" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="218.0,323.0 218.0,191.0 130.0,114.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="140.3291151348519,115.86262731939952 130.0,114 133.2172653698719,123.9904556222338" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="218.0,323.0 218.0,191.0 130.0,114.0" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="140.3291151348519,115.86262731939952 130.0,114 133.2172653698719,123.9904556222338" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="140.3291151348519,115.86262731939952 130.0,114 133.2172653698719,123.9904556222338" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="218.0" cy="323" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="214.0" y="340" fill="#ffffff" font-size="10" font-weight="700">H</text>
+<text x="224.0" y="205" fill="#e6f6ff" font-size="10">1.75s</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="416.0,191.0 440.2,177.8 444.6,206.4" fill="none" stroke="#ffd60a" stroke-width="7.6" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="437.89427817440117,198.32576351611573 444.6,206.4 448.56869250902787,196.68354592617317" fill="none" stroke="#ffd60a" stroke-width="7.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="416.0,191.0 440.2,177.8 444.6,206.4" fill="none" stroke="#0b0f0d" stroke-width="5.6" stroke-dasharray="7 5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="437.89427817440117,198.32576351611573 444.6,206.4 448.56869250902787,196.68354592617317" fill="none" stroke="#0b0f0d" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="416.0,191.0 440.2,177.8 444.6,206.4" fill="none" stroke="#ffd60a" stroke-width="2.6" stroke-dasharray="7 5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="437.89427817440117,198.32576351611573 444.6,206.4 448.56869250902787,196.68354592617317" fill="none" stroke="#0b0f0d" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="437.89427817440117,198.32576351611573 444.6,206.4 448.56869250902787,196.68354592617317" fill="none" stroke="#ffd60a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="416.0,323.0 416.0,191.0 504.0,114.0" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="500.78273463012806,123.9904556222338 504.0,114 493.6708848651481,115.86262731939952" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="416.0,323.0 416.0,191.0 504.0,114.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="500.78273463012806,123.9904556222338 504.0,114 493.6708848651481,115.86262731939952" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="416.0,323.0 416.0,191.0 504.0,114.0" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="500.78273463012806,123.9904556222338 504.0,114 493.6708848651481,115.86262731939952" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="500.78273463012806,123.9904556222338 504.0,114 493.6708848651481,115.86262731939952" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="416.0" cy="323" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="412.0" y="340" fill="#ffffff" font-size="10" font-weight="700">Y</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="526.0,317.5 526.0,251.5 526.0,262.5" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="520.6,253.5 526.0,262.5 531.4,253.5" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="526.0,317.5 526.0,251.5 526.0,262.5" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="520.6,253.5 526.0,262.5 531.4,253.5" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="526.0,317.5 526.0,251.5 526.0,262.5" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="520.6,253.5 526.0,262.5 531.4,253.5" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="520.6,253.5 526.0,262.5 531.4,253.5" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="526.0" cy="317.5" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="522.0" y="334.5" fill="#ffffff" font-size="10" font-weight="700">Z</text>
+<text x="496.0" y="243.5" fill="#e6f6ff" font-size="10">1.6s</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="333.5,367.0 340.7,368.8 347.9,370.3 355.2,371.3 362.4,371.9 369.6,372.0 376.8,371.5 384.0,370.4 391.2,368.6 398.5,366.3 405.7,363.3 412.9,359.6 420.1,355.4 427.3,350.7 434.6,345.5 441.8,339.9 449.0,334.0" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="445.4712578505215,343.8847346369285 449.0,334.0 438.6175907794261,335.5380438148971" fill="none" stroke="#ffd60a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="333.5,367.0 340.7,368.8 347.9,370.3 355.2,371.3 362.4,371.9 369.6,372.0 376.8,371.5 384.0,370.4 391.2,368.6 398.5,366.3 405.7,363.3 412.9,359.6 420.1,355.4 427.3,350.7 434.6,345.5 441.8,339.9 449.0,334.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="445.4712578505215,343.8847346369285 449.0,334.0 438.6175907794261,335.5380438148971" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="333.5,367.0 340.7,368.8 347.9,370.3 355.2,371.3 362.4,371.9 369.6,372.0 376.8,371.5 384.0,370.4 391.2,368.6 398.5,366.3 405.7,363.3 412.9,359.6 420.1,355.4 427.3,350.7 434.6,345.5 441.8,339.9 449.0,334.0" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="445.4712578505215,343.8847346369285 449.0,334.0 438.6175907794261,335.5380438148971" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="445.4712578505215,343.8847346369285 449.0,334.0 438.6175907794261,335.5380438148971" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="333.5" cy="367" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="330.5" y="384" fill="#ffffff" font-size="10" font-weight="700">R</text>
+<path d="M169.0,257.5 L179.0,267.5 M169.0,267.5 L179.0,257.5" stroke="#ff4f45" stroke-width="2"/><text x="183.0" y="266.5" fill="#ff4f45" font-size="10">key</text>
+</svg>
+<text x="644" y="76" fill="#222" font-size="13" font-weight="700">Key (draft)</text>
+<rect x="636" y="84" width="225" height="360" rx="6" fill="#404442"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="648.0,98.0 690.0,98.0" fill="none" stroke="#ffd60a" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,103.4 690,98 681.0,92.6" fill="none" stroke="#ffd60a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="648.0,98.0 690.0,98.0" fill="none" stroke="#0b0f0d" stroke-width="6" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,103.4 690,98 681.0,92.6" fill="none" stroke="#0b0f0d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="648.0,98.0 690.0,98.0" fill="none" stroke="#ffd60a" stroke-width="3" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,103.4 690,98 681.0,92.6" fill="none" stroke="#0b0f0d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="681.0,103.4 690,98 681.0,92.6" fill="none" stroke="#ffd60a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="102" fill="#eef0f4" font-size="11">route (thick)</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="648.0,128.0 690.0,128.0" fill="none" stroke="#ffd60a" stroke-width="6.6" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,133.4 690,128 681.0,122.6" fill="none" stroke="#ffd60a" stroke-width="6.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="648.0,128.0 690.0,128.0" fill="none" stroke="#0b0f0d" stroke-width="4.6" stroke-dasharray="7 5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,133.4 690,128 681.0,122.6" fill="none" stroke="#0b0f0d" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="648.0,128.0 690.0,128.0" fill="none" stroke="#ffd60a" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,133.4 690,128 681.0,122.6" fill="none" stroke="#0b0f0d" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="681.0,133.4 690,128 681.0,122.6" fill="none" stroke="#ffd60a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="132" fill="#eef0f4" font-size="11">option / coverage branch</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="648.0,158.0 690.0,158.0" fill="none" stroke="#ff8a1f" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,163.4 690,158 681.0,152.6" fill="none" stroke="#ff8a1f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="648.0,158.0 690.0,158.0" fill="none" stroke="#0b0f0d" stroke-width="6" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,163.4 690,158 681.0,152.6" fill="none" stroke="#0b0f0d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="648.0,158.0 690.0,158.0" fill="none" stroke="#ff8a1f" stroke-width="3" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,163.4 690,158 681.0,152.6" fill="none" stroke="#0b0f0d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="681.0,163.4 690,158 681.0,152.6" fill="none" stroke="#ff8a1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="162" fill="#eef0f4" font-size="11">run path (runs only)</text>
+<polyline points="648.0,188.0 686.0,188.0" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="686.0" y1="194.0" x2="686.0" y2="182.0" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round"/>
+<text x="704" y="192" fill="#eef0f4" font-size="11">block</text>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="648.0,224.0 662.0,218.0" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="664.363515791475" y1="223.51487018010835" x2="659.636484208525" y2="212.48512981989165" stroke="#00e5ff" stroke-width="10.5" stroke-linecap="round"/>
+</g>
+<polyline points="648.0,224.0 662.0,218.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="664.363515791475" y1="223.51487018010835" x2="659.636484208525" y2="212.48512981989165" stroke="#0b0f0d" stroke-width="8.5" stroke-linecap="round"/>
+<polyline points="648.0,224.0 662.0,218.0" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="664.363515791475" y1="223.51487018010835" x2="659.636484208525" y2="212.48512981989165" stroke="#00e5ff" stroke-width="5.5" stroke-linecap="round"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="662.0,218.0 690.0,218.0" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,223.4 690,218 681.0,212.6" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="662.0,218.0 690.0,218.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,223.4 690,218 681.0,212.6" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="662.0,218.0 690.0,218.0" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,223.4 690,218 681.0,212.6" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="681.0,223.4 690,218 681.0,212.6" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="222" fill="#eef0f4" font-size="11">chip and release</text>
+<polyline points="648.0,248.0 690.0,248.0" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="1 4" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="681.0,253.4 690,248 681.0,242.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="252" fill="#eef0f4" font-size="11">QB drop</text>
+<text x="648" y="282" fill="#a3aab6" font-size="11">? ? ?</text>
+<text x="704" y="282" fill="#eef0f4" font-size="11">motion: open (Q)</text>
+<text x="648" y="312" fill="#e6f6ff" font-size="11">1.05s</text>
+<text x="704" y="312" fill="#eef0f4" font-size="11">earliest throw</text>
+<path d="M653,333 L663,343 M653,343 L663,333" stroke="#ff4f45" stroke-width="2"/>
+<text x="704" y="342" fill="#eef0f4" font-size="11">read key (defender)</text>
+<line x1="648" y1="368" x2="690" y2="368" stroke="#ffd84a" stroke-width="2" opacity="0.55"/>
+<text x="704" y="372" fill="#eef0f4" font-size="11">line to gain (faint, solid)</text>
+<rect x="636" y="408" width="225" height="120" rx="6" fill="#404442"/>
+<text x="644" y="424" fill="#eef0f4" font-size="11" font-weight="700">Example: back chips, then releases</text>
+<line x1="636" y1="478" x2="861" y2="478" stroke="#a0c3ff" stroke-width="2"/>
+<circle cx="684" cy="486" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<circle cx="700" cy="486" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<circle cx="716" cy="486" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<path d="M794,458 l8,8 m0,-8 l-8,8" stroke="#ff4f45" stroke-width="2"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="744.0,512.0 792.0,474.0" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="795.7242176661933" y1="478.70427494677057" x2="788.2757823338067" y2="469.29572505322943" stroke="#00e5ff" stroke-width="10.5" stroke-linecap="round"/>
+</g>
+<polyline points="744.0,512.0 792.0,474.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="795.7242176661933" y1="478.70427494677057" x2="788.2757823338067" y2="469.29572505322943" stroke="#0b0f0d" stroke-width="8.5" stroke-linecap="round"/>
+<polyline points="744.0,512.0 792.0,474.0" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<line x1="795.7242176661933" y1="478.70427494677057" x2="788.2757823338067" y2="469.29572505322943" stroke="#00e5ff" stroke-width="5.5" stroke-linecap="round"/>
+<g opacity="0.28" filter="url(#blur)">
+<polyline points="792.0,474.0 814.0,448.0 849.0,438.0" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="841.8297785618785,445.66471946833684 849,438 838.8627903805867,435.28026083381593" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<polyline points="792.0,474.0 814.0,448.0 849.0,438.0" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="841.8297785618785,445.66471946833684 849,438 838.8627903805867,435.28026083381593" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="792.0,474.0 814.0,448.0 849.0,438.0" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"/>
+<polyline points="841.8297785618785,445.66471946833684 849,438 838.8627903805867,435.28026083381593" fill="none" stroke="#0b0f0d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="841.8297785618785,445.66471946833684 849,438 838.8627903805867,435.28026083381593" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="744" cy="512" r="5.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+</svg>
