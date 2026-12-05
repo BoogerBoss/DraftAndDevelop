@@ -201,10 +201,10 @@ later. Each field is marked on its own:
 - **Timing:** quick (one step from the gun, three under centre). Locked 2026-12-04.
 - **Spacing:** at least 5 yd from the next receiver at the catch; under any route at 12 or deeper (Smash's
   corner). Locked 2026-12-04.
-- **Variants:** **Hitch (angled stem)**: a 45 deg stem to 6, inside or outside (the play sets which), then the same
-  turn back to the QB. Drafted 2026-12-04. Not in the sim yet. (The snag, an inside stem settling under a corner
-  route as part of a triangle read, stays its own route.)
-- **Route savvy:** Not set.
+- **Variants:** none (Rob 2026-12-05: the angled-stem hitch was dropped; the Spot takes it). Locked 2026-12-05.
+- **Route savvy:** selling the go: he keeps his eyes downfield and doesn't slow before the plant (slowing early
+  tells the corner the break is coming), so the corner backs off; then a one-step plant at 6, back to 5. A per-snap chance by route running (#175), against the defender's
+  anticipation and play recognition. Locked 2026-12-05.
 - **Options:** **Go vs press** (Rob 2026-12-04; a play draws it and is named for it, e.g. Smash Go). Locked 2026-12-04.
   - *What it is:* an outside receiver's hitch converts to a go (a fade) when the corner presses him; against off
     coverage it stays the hitch.
@@ -260,7 +260,10 @@ later. Each field is marked on its own:
   receiver going upfield at the catch): he breaks fat (the flat 30 deg line, taking ground across the defender's
   face), then once the ball is in the air gets skinny (steepens upfield toward 45-60, keeping his body between the
   defender and the ball) (winwiththepass). Locked 2026-12-04. (The glance is its own route.)
-- **Route savvy:** Not set (fat, then skinny moved to a variant, Rob 2026-12-04).
+- **Route savvy:** a jab outside on his last step of the stem, head and shoulders selling the go, then the 30 deg
+  break inside, so the defender freezes or opens outside and the slant wins inside leverage (Rob 2026-12-05). A
+  per-snap chance by route running (#175), against the defender's anticipation and play recognition. Locked
+  2026-12-05. (Fat, then skinny is a variant, Rob 2026-12-04.)
 - **Options:** **Sit vs zone** (Rob 2026-12-04; a play draws it and is named for it, e.g. Slant-flat Sit). Locked
   2026-12-04.
   - *What it is:* against zone the slant stops in the open window instead of running into the next underneath
@@ -389,8 +392,9 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Timing:** typical rhythm. Locked 2026-12-04.
 - **Spacing:** set by the concept (Curl-flat: a high-low on the flat defender). Locked 2026-12-04.
 - **Variants:** none (the comeback breaks outside and is its own route; the post-curl is a post variant). Locked 2026-12-04.
-- **Route savvy:** **sell the go**: the stem at full speed, eyes upfield, so the corner bails, then the plant.
-  Drafted (a suggestion; no source names one).
+- **Route savvy:** **sell the go**: he stems at the corner's outside shoulder as if heading up the sideline, so the
+  corner turns his hips to run, then plants and comes back inside to 10 (Rob 2026-12-05). A per-snap chance by
+  route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
 - **Options:** **Out vs man** (Rob 2026-12-04; a play draws it and is named for it, e.g. Curl-flat Out). Locked 2026-12-04.
   - *What it is:* against man the curl turns out to the sideline instead of sitting in front of his man; against
     zone it stays the base curl.
@@ -410,14 +414,14 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   combinations.md.
 
 ### Post
-- **Release:** N/A. Drafted.
-- **Stem:** typical: 12, straight (college 10-12, pro 12-15). Drafted.
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** typical: 12, straight (college 10-12, pro 12-15). Locked 2026-12-05.
 - **Break:** sharp plant, **45 deg toward the goal post** (that's why it's called a post; Rob 2026-12-04). Locked
   2026-12-04.
-- **Catch spot:** deep middle; no source gives a typical depth. Not set.
+- **Catch spot:** deep middle, a typical 18-25 deep (est.; no source gives a depth). Locked 2026-12-05.
 - **After the break:** keeps stretching the field vertically at 45 deg (Rob 2026-12-04). Locked 2026-12-04.
-- **Timing:** typical deep drop. Drafted.
-- **Spacing:** set by the concept. Drafted.
+- **Timing:** deep: five steps under centre or three from the gun, the ball out as he clears the break. Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
 - **Variants** (Rob 2026-12-04, after a research pass; numbers marked (est.) have no published source). Locked
   2026-12-04:
   - **Flat post:** the same 12-yd stem, breaking about 30 deg (est.) to cross the middle safety's face or go under
@@ -434,7 +438,7 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   - The **glance** is its own route, not a post variant: an RPO tag thrown behind a defender who fits the run.
 - **Route savvy:** a head nod outside at the top of the stem to sell the corner, then the 45 deg break (Rob
   2026-12-04). Locked 2026-12-04.
-- **Options:** Not set.
+- **Options:** none for now (flattening against a middle safety could become an option later). Locked 2026-12-05.
 - **Card:** the plain route.
 - **Sim:** `{12,0},{32,-12}` breaks 59 deg: to 45, `{12,0},{30,-18}`: built and tested in Tweaks and fixes 2026-12-04,
   not committed (on Rob's word there).
@@ -442,10 +446,24 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Sources:** Bowen route tree (45 at 12-15); Throw Deep (45 at 10-12); reports/Route tree and route combinations.md.
 
 ### Comeback
-- Not reviewed. Holds the definition moved off the go's Stop (Rob 2026-12-04): stems to about 15, then comes back
-  1-2 yd down the stem against a corner who bails or plays off with depth on top. Research: stems 14-18 and comes
-  back about 45 deg toward the sideline, caught about 12-15 (Bowen; Coach Kou; USA Football's step rule, search
-  summary). Every other field Not set; the sim has no comeback.
+Locked 2026-12-05 (Rob). Holds the definition moved off the go's Stop (Rob 2026-12-04).
+- **Release:** typically outside, selling the go. Locked 2026-12-05.
+- **Stem:** straight up to a typical 15 (sources 14-18), selling the go. Locked 2026-12-05.
+- **Break:** a hard plant, then back toward the sideline at about 45 deg off the line. Locked 2026-12-05.
+- **Catch spot:** a typical 12-13 deep, a typical 2-4 outside where he planted (est.). Locked 2026-12-05.
+- **After the break:** comes back to the ball, keeping his body between the defender and the ball. Locked 2026-12-05.
+- **Timing:** deep: the ball is thrown before he turns, arriving as he comes back. Locked 2026-12-05.
+- **Spacing:** set by the concept; usually a single outside route against a corner who bails or plays off with
+  depth. Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
+- **Route savvy:** selling the go: he doesn't slow before the plant (slowing early tells the corner the break is
+  coming), so the corner opens his hips to run (Rob 2026-12-05). A per-snap chance by route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Options:** none: the go's Stop is the option version against press; the comeback is planned from the snap. Locked 2026-12-05.
+- **Card:** the plain route.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Bowen (NFP route tree); Coach Kou; USA Football's step rule (search summary); reports/Route tree and
+  route combinations.md (PFF: rare, under 500 targets in five seasons).
 
 ### Whip (Return)
 - **Release:** N/A. Locked 2026-12-04.
@@ -501,10 +519,9 @@ Rewritten from Rob's definition, 2026-12-04. A fixed route, not in the Option ro
   receivers: the deep routes pull the safeties and zone defenders downfield, opening a soft spot over the middle
   (the Texas concept). Drafted.
 - **Variants:** none.
-- **Route savvy:** (Rob 2026-12-04) the look back: before the plant he turns his head and eyes back to the QB as
-  if the arrow ball is coming; and the speed-up: he accelerates his last two steps toward the flat instead of
-  gearing down, so the defender opens his hips outside. A per-snap chance by route running (#175), against the
-  defender's anticipation and play recognition. Drafted.
+- **Route savvy:** (Rob 2026-12-04; trimmed 2026-12-05) the look back: before the plant he turns his head and eyes
+  back to the QB as if the arrow ball is coming, so the defender commits outside. A per-snap chance by route
+  running (#175), against the defender's anticipation and play recognition. Drafted.
 - **Options:** none. Drafted.
 - **Card:** Not set.
 - **Sim:** not built.
@@ -742,7 +759,8 @@ Part of the commonly taught tree, or a family run across many concepts.
   15-20 deep on the far side; often off play-action. The biggest gap: the sim only has the shallow crossers.
 - **Shallow crosser:** its own route (Rob 2026-12-05); Rob describes it when it is reviewed. The locked Drag
   carries "Shallow" in its name, to settle then.
-- **Snag (Spot, lazy slant):** stem 5-6, angles inside and sits between the flat and hook defenders.
+- **Snag (Spot, lazy slant):** stem 5-6, angled inside, then sits facing the QB. Defined as a route on its own,
+  not by the routes around it (Rob 2026-12-05).
 - **Glance (bend, seam-post):** a skinny post or seam break at 5-8 behind the linebacker in conflict; the standard
   RPO tag. Depths behind paywalls.
 - **Jerk:** a shallow cross that stutters as if to settle between the guards, then keeps going (or comes back) vs
