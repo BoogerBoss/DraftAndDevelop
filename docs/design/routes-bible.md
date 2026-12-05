@@ -491,7 +491,7 @@ climbs. Not in the sim yet; drawing: proposals/low-cross-draft.svg. Locked 2026-
 - **Variants:** none (the comeback breaks outside and is its own route; the post-curl is a post variant). Locked 2026-12-04.
   **Outside curl** (Rob 2026-12-05; the older trees' "outside hook"): the same stem to 12, then back toward the QB at
   45 deg outside, caught a typical 10 deep, about 2 outside; sits facing the QB. Shallower than the Comeback (stem
-  15, caught 12-13). Drafted.
+  15, caught 12-13). Locked 2026-12-05.
 - **Route savvy:** **sell the go**: he stems at the corner's outside shoulder as if heading up the sideline, so the
   corner turns his hips to run, then plants and comes back inside to 10 (Rob 2026-12-05). A per-snap chance by
   route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
@@ -585,6 +585,67 @@ Locked 2026-12-05 (Rob). Holds the definition moved off the go's Stop (Rob 2026-
 - **Plays:** none in the library yet.
 - **Sources:** Bowen (NFP route tree); Coach Kou; USA Football's step rule (search summary); reports/Route tree and
   route combinations.md (PFF: rare, under 500 targets in five seasons).
+
+### Sluggo (slant-and-go)
+Locked 2026-12-05 (Rob). A double move, its own route: fakes the Slant, then the go. Not in the sim yet.
+- **Release:** inside, as on the Slant. Locked 2026-12-05.
+- **Stem:** the Slant's typical 4.5-5. Locked 2026-12-05.
+- **Break:** the fake: the Slant's 30 deg break for about two steps, selling it (the QB usually pumps); then a
+  plant and straight up the field. Locked 2026-12-05.
+- **Catch spot:** deep, past a typical 20 (est.). Locked 2026-12-05.
+- **After the break:** keeps running vertical. Locked 2026-12-05.
+- **Timing:** deep, longer than the go because of the fake: ball out around 3.0-3.4 s (est.). Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
+- **Route savvy:** stacking, as on the go: once past his defender he gets directly in front of him. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the slant fake, then the vertical.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Wikipedia (Route); UWM receiver manual; Scouting Academy (sluggo); future_routes.md.
+
+### Out-and-up
+A double move, its own route: fakes the Out, then the go. Not in the sim yet. Locked 2026-12-05 (Rob).
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** the Out's typical 5. Locked 2026-12-05.
+- **Break:** the fake: the Out's square break for 2-3 steps, selling it (the QB usually pumps); then a plant and
+  straight up the field. Locked 2026-12-05.
+- **Catch spot:** deep, past a typical 20 (est.), with room to the sideline. Locked 2026-12-05.
+- **After the break:** keeps running vertical. Locked 2026-12-05.
+- **Timing:** deep: ball out around 3.0-3.4 s (est.). Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
+- **Variants:** **In-and-up** (Rob 2026-12-05): the same concept the other way: fakes the In (stem 5, square in)
+  for 2-3 steps, then a plant and straight up the field. Locked 2026-12-05.
+- **Route savvy:** eyes to the QB during the fake, as if the ball is coming; then stacking, as on the go, once
+  past his defender (Rob 2026-12-05). Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the out fake, then the vertical. Locked 2026-12-05.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Wikipedia (Route); UWM receiver manual; viqtorysports; future_routes.md. ("Chair" is out-and-up in
+  one source and in-and-up in another, so FLA doesn't use it.)
+
+### Stop-and-go (hitch-and-go, hook-and-go)
+A double move, its own route: fakes the Hitch, then the go. Not in the sim yet. Locked 2026-12-05 (Rob).
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** the Hitch's typical 6. Locked 2026-12-05.
+- **Break:** the fake: the Hitch's plant and turn back toward the QB for about a step, selling it (the QB usually
+  pumps); then he turns back upfield, straight up the field. Turning to the QB is part of the route in every
+  version (Rob 2026-12-05). Locked 2026-12-05.
+- **Catch spot:** deep, past a typical 20 (est.). Locked 2026-12-05.
+- **After the break:** keeps running vertical. Locked 2026-12-05.
+- **Timing:** deep: ball out around 3.0-3.4 s (est.). Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
+- **Variants:** **Stutter go** (Rob 2026-12-05): no turn to the QB; at the top of the stem he decelerates as if
+  about to break, then accelerates again straight down the field. Its savvy is how convincing the deceleration is
+  (a per-snap chance by route running against the defender's anticipation and play recognition), then stacking.
+  Locked 2026-12-05.
+- **Route savvy:** stacking, as on the go, once past his defender (Rob 2026-12-05). Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the hitch fake, then the vertical. Locked 2026-12-05.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Wikipedia (Route); UWM receiver manual; future_routes.md.
 
 ### Return (Whip, Zig, Jerk)
 Rob 2026-12-05: always called the Return. The base fakes in and goes out; its variant fakes out and goes in. Whip,
@@ -886,10 +947,6 @@ Part of the commonly taught tree, or a family run across many concepts.
 **Breaking and crossing**
 
 **Double moves**
-- **Sluggo (slant-and-go):** about a 4-step slant stem, two steps inside, then go. The most-run double move.
-- **Out-and-up:** a 5-10 out, 2-3 steps showing his eyes, then go. ("Chair" is out-and-up in one source and
-  in-and-up in another.)
-- **Stop-and-go (hitch-and-go, hook-and-go):** a 5-10 hitch, eyes to the QB, then go. The hitch's counter.
 - **Post-corner:** a post break at 10-12, then back to the corner after 1-3 steps.
 - **Corner-post:** a corner break at about 10, two steps, then the post; slots and tight ends, often red zone.
 
@@ -918,7 +975,6 @@ Part of the commonly taught tree, or a family run across many concepts.
 Tricks, single-concept or single-play routes, or rare: kept for completeness, not part of the tree.
 - **Dover:** a deep in-breaking route with three moves at the top (one system's).
 - **Double out:** out, up, out again; "hard to run and rarely used".
-- **In-and-up:** a 10 in, two steps, then go.
 - **Dig-and-go, return-and-go, sail-and-go:** double moves off those routes (unsourced).
 - **Throwback:** flow goes one way, he releases late the other for a throw back across the field.
 - **Back's seam:** a back straight up the seam; rare.
