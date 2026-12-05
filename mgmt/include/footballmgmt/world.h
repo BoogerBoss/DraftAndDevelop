@@ -1164,7 +1164,7 @@ public:
         std::vector<std::string> givePlayers, getPlayers, givePicks, getPicks; // trades: the whole deal (the line's player included)
         int years = 0;                 // extend / sign
         Money apy = 0, bonus = 0;      // extend / sign; rework: apy = the raise, bonus = added guarantee
-        Money amount = 0;              // restructure: the base converted
+        Money amount = 0;              // restructure: the base converted; rework: a pay cut a year (#40, needs his yes)
         int voidYears = 0;
         std::string tagKind = "franchise";
         std::string who = "me";        // me | delegate

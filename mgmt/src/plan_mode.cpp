@@ -113,6 +113,7 @@ std::string apply_plan_move(World& w, const std::string& team, const World::Plan
         Rework r;
         r.raise = m.apy;
         r.addGuarantee = m.bonus;
+        r.payCut = m.amount; // #40: a pay cut a year (he may refuse)
         return rework_contract(w, team, m.playerId, r);
     }
     if (k == "extend") return extend_contract(w, team, m.playerId, m.years, m.apy, m.bonus);

@@ -39,7 +39,8 @@
     "words": [ { "to": -60, "word": "Hostile" }, { "to": -20, "word": "Wary" }, { "to": 20, "word": "Neutral" }, { "to": 45, "word": "Good" }, { "to": 101, "word": "Close" } ],
     "events": { "fair_offer": 3, "deal_done": 8, "lowball": -8, "insult": -18, "promise_kept": 8, "promise_broken": -20,
                 "verbal_honoured": 4, "verbal_broken": -25, "role_given": 5, "role_broken": -12, "trade_granted": 8,
-                "cut_before_guarantee": -15, "traded_after_signing": -10, "paid_well": 4 }
+                "cut_before_guarantee": -15, "traded_after_signing": -10, "paid_well": 4,
+                "pay_cut_asked": -4 }
   },
 
   // A3 the opening ask by relationship word (Close -4 %, Hostile +6 %), and the player's feeling for his own team:

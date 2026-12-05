@@ -4824,3 +4824,65 @@ Rows: slot-seasons without exactly one identity (0); shipped and pool names fail
 decade (0.3-2); for each rebrand, the team's hardcore satisfaction against the league's mean in its first season
 (change from the day before: -20 to -2), in its third (-5 to 5: recovered), and its merchandise against the league's
 the first season over the season before (1.03-1.35).
+
+## 52. Pay cuts, taking less and the renegotiation window (#40, Rob 2026-12-01)
+
+**The renegotiation window.** The old week-10 block is gone: in-season reworks (raise, guarantees, pay cut) and
+restructures used to stop after week 10. They now follow the pro rule, so a deal's terms can change up to the season's
+last regular-season game. After that game, this season's terms are set until the new league year starts
+(`contracts.cpp` `season_terms_lock`). Extensions, whose new money starts next season, are not held by it. Unchanged:
+a rookie deal is locked until after his 3rd season's last regular-season game, and a raise comes only 12 months after
+the last one (a deal's first renegotiation can come any time).
+
+**What he expects to keep.** Under contract, a player won't take less than he expects to keep of his deal. For each
+real year (not void, not an undecided option):
+- his guaranteed money;
+- plus the rest x his chance of not being cut;
+- plus, for the chance he is cut, the rest's fallback: what he'd sign for elsewhere, his market value x 0.9, but never
+  more than the rest.
+
+The fallback is a reading of Rob's "a depth player with a real cut risk takes a cut near his market value": a player
+who'd be cut can still sign elsewhere, so he never goes much below his market.
+
+His chance of not being cut (`negotiation.json` `payCut.stay`) comes from his place in his position group on the
+roster:
+- a starter (fewer better players than the group's starters): 0.95;
+- a first backup: 0.8;
+- deeper: 0.6.
+
+When he's paid over his market value, it falls by 0.6 x (1 - market / pay). It is held between 0.05 and 0.98.
+
+**A pay cut needs his yes.** A pay cut is a Rework: no new years and nothing added, the same cut taken off each real
+year's base from this season (never below the minimum salary or that year's guaranteed money). He accepts the largest
+cut that leaves his pay over the years left at or above what he expects to keep (`acceptable_pay_cut`). He refuses a
+bigger one ("he won't take that cut: he expects to keep about $X a year"). A fully guaranteed player refuses any cut.
+If he refuses, the team keeps him at his pay or cuts him.
+
+**Taking less in an Extension.** An Extension may pay less than his current deal. His ask is floored so that its money
+over the years it replaces is at least what he expects to keep of them; the years it adds stay at his ask. The floor
+shows as the ask reason "current_deal".
+
+**Being asked stings.** A pay cut, or an extension offer under his current pay, is a mood reason, "Asked to take
+less": -3, fading over 12 weeks, scaled by how much money matters to him. Its size:
+- 0.3 of full when the new pay is at or above his market value (plainly fair);
+- full when it is 25% or more under his market, in a straight line between;
+- times 1 + 0.04 x (financial ambition - 10).
+
+Ego and the other personality traits act as on every bad reason. His agent hears it (relationship -4,
+`pay_cut_asked`). A refusal of an offer more than 15% under what he expects to keep is also a lowball (-8). One sting a
+week: the rounds of one talk are one request.
+
+**The AI asks too.** The cap planner prices "ask for a pay cut" for every veteran deal (not rookie, tag or practice
+squad):
+- the cut is the one the team reads he'd take, from its own read of his rating, so he can say no;
+- at least $250K a year;
+- priced as the cap room it frees over four seasons, less 1 value point for his mood.
+
+When a team needs room, it competes with restructures, releases and trades by price per dollar freed. A refusal
+crosses it off for that search. Dead weight at the new league year (a release the planner would make) is asked to take less
+first: a yes keeps him at the new pay, and a no releases him as before.
+
+**Your side.** Plan mode's rework move takes a pay cut (its amount). The transaction log has `pay_cut` and
+`pay_cut_refused`.
+
+**Measured** (4 seeds x 5 seasons, 2026-12-05): the AI asks about 18 players a season league-wide (seasons 2-5; none in the first, before deals sour). About 10 take the cut (3-18 a season) and 8 refuse (4-14). Releases are about 320 a season and restructures about 28. All management tests pass (563).

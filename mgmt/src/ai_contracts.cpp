@@ -130,7 +130,7 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
         for (const CapMove& m : moves) {
             const std::string key = m.kind + "|" + m.playerId + "|" + std::to_string(m.voidYears);
             if (m.capChange[0] >= 0 || failed.count(key)) continue;
-            if (m.kind != "restructure" && !allowRelease) continue;
+            if (m.kind != "restructure" && m.kind != "pay_cut" && !allowRelease) continue;
             std::string err;
             if (m.kind == "restructure") {
                 // only what's still needed: amount x (1 - 1/spread) frees shortBy this season (at least $0.5M)
@@ -138,6 +138,10 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
                 const Money want = std::max<Money>(500000, (shortBy * n + n - 2) / (n - 1));
                 const Money amt = std::min(m.amount, (want + 9999) / 10000 * 10000);
                 err = restructure(w, team, m.playerId, amt, m.voidYears);
+            } else if (m.kind == "pay_cut") { // #40: he may say no (the team's read isn't his answer)
+                Rework r;
+                r.payCut = m.amount;
+                err = rework_contract(w, team, m.playerId, r);
             } else if (m.kind == "release") {
                 err = release_player(w, team, m.playerId, "cap room");
             } else if (m.kind == "release_june1") {
@@ -236,10 +240,19 @@ int ai_dead_weight_cuts(World& w)
         const std::vector<std::string> dead = roster_audit(w, t.id).deadWeight;
         for (const auto& id : dead) {
             const CapMove* best = nullptr;
+            const CapMove* cut = nullptr;
             const std::vector<CapMove> moves = price_cap_moves(w, t.id);
-            for (const auto& m : moves)
+            for (const auto& m : moves) {
                 if (m.playerId == id && (m.kind == "release" || m.kind == "release_june1") && (!best || m.price > best->price)) best = &m;
+                if (m.playerId == id && m.kind == "pay_cut") cut = &m;
+            }
             if (!best || best->price < minPrice) continue;
+            // #40: dead weight is asked to take less first; if he says yes he stays (at the new pay), if no he's released
+            if (cut) {
+                Rework r;
+                r.payCut = cut->amount;
+                if (rework_contract(w, t.id, id, r).empty()) continue;
+            }
             std::string err;
             if (best->kind == "release_june1") err = designate_post_june1(w, t.id, id);
             if (err.empty()) err = release_player(w, t.id, id, best->kind == "release_june1" ? "dead weight (June 1 designation)" : "dead weight");

@@ -89,8 +89,9 @@ TEST_CASE("#40 A2 Rework: no new years: a raise, more guarantees or a pay cut; t
     for (const auto& y : before.years) was += y.guaranteed;
     CHECK(guaranteed > was);
     CHECK(w.log.back().kind == "rework");
-    // a pay cut: base down, never below the minimum or a guarantee
-    REQUIRE(rework_contract(w, team, id, {0, 0, 100000000}).empty());
+    // a pay cut: base down, never below the minimum or a guarantee; #40: he refuses one past what he expects to keep
+    CHECK_FALSE(rework_contract(w, team, id, {0, 0, 100000000}).empty());
+    if (const Money most = acceptable_pay_cut(w, id); most > 0) REQUIRE(rework_contract(w, team, id, {0, 0, most}).empty());
     for (const auto& y : w.contracts.at(id).years)
         if (y.season >= s && !y.isVoid) CHECK(y.base >= y.guaranteed);
     CHECK(check_contracts(w).empty());

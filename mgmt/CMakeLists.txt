@@ -205,6 +205,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_roster.cpp
         tests/test_depth.cpp
         tests/test_contracts.cpp
+        tests/test_pay_cuts.cpp
         tests/test_draft.cpp
         tests/test_gm_philosophy.cpp
         tests/test_agents.cpp
