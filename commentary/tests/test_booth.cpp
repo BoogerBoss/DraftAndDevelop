@@ -1178,3 +1178,123 @@ TEST_CASE("around the league: in progress at the breaks, finals after the game")
     CHECK(fin[1]->text.find("twenty to seventeen") != std::string::npos);
     for (const auto& [t, n] : told) CHECK_MESSAGE(n <= 2, t);
 }
+
+// Week 14 replay (2026-12-04): no tie "broken" at nothing-nothing; the set-up doesn't repeat the down and distance the
+// result just gave; a second flag before the snap in a row is "another one"; after a lost fumble the analyst talks
+// about the fumble.
+TEST_CASE("the next line starts where the last ended: first points, down and distance, flags in a row, fumbles")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    auto lower = [](std::string s) {
+        for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    };
+    int dd_checked = 0, again = 0, fumbles = 0, fumble_said = 0, presnap_flags = 0, box_called = 0;
+    for (std::uint64_t seed = 61; seed <= 80; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        std::map<int, std::vector<const Line*>> by_snap;
+        for (const Line& l : b.booth->lines())
+            if (l.snap >= 0) by_snap[l.snap].push_back(&l);
+        for (std::size_t i = 0; i < plays.size(); ++i) {
+            const fsim::PlayRecord& r = plays[i];
+            const auto& ls = by_snap[int(i)];
+            for (const Line* l : ls)
+                if (l->rule == "ang.lead_taken")
+                    CHECK_MESSAGE(r.score_off + r.score_def > 0, "a tie broken at nothing-nothing, snap " << i << ": " << l->text);
+            // the result before this snap said its down and distance: nothing before the snap says them again
+            if (i > 0 && r.down >= 3) {
+                const Line* result = nullptr;
+                for (const Line* l : by_snap[int(i) - 1])
+                    if (l->slot == "result") result = l;
+                const std::string dd = lower(down_distance_words(r.down, r.distance, r.yardline));
+                if (result && lower(result->text).find(dd) != std::string::npos)
+                    for (const Line* l : ls)
+                        if (l->slot == "set-up" || l->slot == "personnel" || l->rule.rfind("read.", 0) == 0) { // what's said of the snap before it
+                            ++dd_checked;
+                            CHECK_MESSAGE(lower(l->text).find(dd) == std::string::npos, "\"" << result->text << "\" then \"" << l->text << "\"");
+                        }
+            }
+            // a flag before the snap right after another on the same team
+            presnap_flags += r.foul == 1 || r.foul == 2;
+            if (i > 0 && (r.foul == 1 || r.foul == 2) && r.foul_team >= 0) {
+                const fsim::PlayRecord& p = plays[i - 1];
+                if ((p.foul == 1 || p.foul == 2) && p.foul_team == r.foul_team)
+                    for (const Line* l : ls)
+                        if (l->slot == "flag") {
+                            ++again;
+                            CHECK_MESSAGE((l->rule.rfind("pen.again", 0) == 0 || l->rule == "pen.who.again"), l->rule << ": " << l->text);
+                        }
+            }
+            // Harmon read the box before the snap: after the play he calls back to it, not the same advice as new
+            bool box_read = false;
+            for (const Line* l : ls) {
+                if (l->rule == "read.box8" || l->rule == "read.third.short") box_read = true;
+                if (box_read && l->slot == "analyst" && l->rule.rfind("read.", 0) != 0) {
+                    CHECK_MESSAGE(l->rule != "bd.run.box", "the box read said twice: " << l->text);
+                    box_called += l->rule.rfind("cb.read.box", 0) == 0;
+                }
+            }
+            // a lost fumble: the analyst, if he speaks, is on the fumble
+            if (r.turnover && r.forced_fumble >= 0 && r.interceptor < 0) {
+                ++fumbles;
+                for (const Line* l : ls)
+                    if (l->slot == "analyst" && l->rule.rfind("read.", 0) != 0) { // (his read before the snap aside)
+                        CHECK_MESSAGE(l->rule.rfind("an.fumble", 0) == 0, l->rule << ": " << l->text);
+                        fumble_said += l->rule.rfind("an.fumble", 0) == 0;
+                    }
+            }
+        }
+    }
+    MESSAGE("set-ups after a result that gave the down: " << dd_checked << "; flags before the snap " << presnap_flags << ", in a row: " << again << "; lost fumbles " << fumbles
+                                                          << ", the analyst on " << fumble_said << "; box reads called back " << box_called);
+    CHECK(dd_checked > 0);
+    CHECK(fumble_said > 0); // (flags in a row are rare in these games: the next test makes two)
+}
+
+// Two false starts in a row on one team (week 14 replay, 2026-12-04): the second is "another one", by name.
+TEST_CASE("flags in a row: the second flag before the snap is another one")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    Booth b(rs, info(7));
+    b.open();
+    After a;
+    a.quarter = 1;
+    a.clock = 800;
+    a.offense = 0;
+    a.down = 2;
+    a.distance = 10;
+    a.yardline = 30;
+    auto flag = [&](int by) {
+        fsim::PlayRecord r;
+        r.kind = fsim::PlayKind::NoPlay;
+        r.quarter = 1;
+        r.clock = 8000;
+        r.offense = 0;
+        r.down = 2;
+        r.distance = std::uint8_t(a.distance);
+        r.yardline = std::uint8_t(a.yardline);
+        r.foul = 1;
+        r.foul_team = 0;
+        r.foul_by = std::int8_t(by);
+        r.foul_accepted = true;
+        a.distance += 5;
+        a.yardline -= 5;
+        r.next_offense = 0;
+        r.next_down = 2;
+        r.next_distance = std::uint8_t(a.distance);
+        r.next_yardline = std::uint8_t(a.yardline);
+        b.record(r, a);
+    };
+    flag(fsim::kPersonLine + 1);
+    flag(fsim::kPersonLine + 3);
+    std::vector<const Line*> flags;
+    for (const Line& l : b.lines())
+        if (l.slot == "flag") flags.push_back(&l);
+    REQUIRE(flags.size() == 2);
+    CHECK(flags[0]->rule.rfind("pen.again", 0) != 0);
+    CHECK(flags[1]->rule == "pen.again.who");
+    MESSAGE(flags[0]->text << " / " << flags[1]->text);
+}

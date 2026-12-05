@@ -91,6 +91,21 @@ whistle, a score): it takes over, and the talk picks up from there.
   not "So Coleham makes his first start, and...".
 - **Each line adds something.** The result after a play gives what the call didn't: if the call already gave the
   yards or the first down, the result gives only the spot, or nothing.
+- **A fact is said once a game.** A team's ranking, a season total, a streak: once the open, a story or a coach's
+  quote has said it, nobody says it again. Who said it first doesn't matter.
+- **The next line starts from where the last one ended.** When the result just said "third and one", the set-up
+  before the snap doesn't say it again; it says what the down means (a yard keeps the drive alive, they're going for
+  it).
+- **Call back, don't repeat.** What Harmon read before the snap, he comes back to after it, as his read ("That's the
+  box I was talking about"), right or wrong. Never the same advice again as if it were new.
+- **A run of the same thing is noticed.** The second flag before the snap in a row is "another one", not a fresh
+  start. The booth heard the first one too.
+- **The analyst explains what decided the play.** After a fumble it's how the ball came out, not how open the
+  receiver was before he lost it.
+- **Words fit the count and the score.** One injury is "the injury", not "the injuries". Nothing to nothing isn't a
+  tie anyone breaks: the first points of a game are just the first points.
+- **Their own half, in either order.** "From their own forty-four, the Forge start a drive", never the team named
+  twice in one sentence.
 - **Pay off what was set up.** When a setup comes true or falls flat (a starter Harmon said would be tested makes a
   play, a hurt back runs hard, the noise the crowd was supposed to bring shows up as false starts), the booth comes
   back to it, naming the setup. That's how a broadcast sounds like it remembers.

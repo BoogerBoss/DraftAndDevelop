@@ -106,7 +106,7 @@ TEST_CASE("the swing lineman: in only for a spent lineman (under 50), who sits u
 {
     // One worn-out left tackle (stamina 1, kicking off at 70) on an otherwise normal line: the swing
     // man spells him when he's spent; with no subs he plays every snap and runs lower.
-    auto run = [](Scalar out_at, int& bench, int& tackle_snaps, double& tackle_low) {
+    auto run = [](Scalar out_at, int& bench, int& tackle_snaps, double& tackle_low, int& unit) {
         for (int g = 0; g < 6; ++g) {
             GameSetup gs;
             gs.seed = 7300 + std::uint64_t(g);
@@ -121,21 +121,23 @@ TEST_CASE("the swing lineman: in only for a spent lineman (under 50), who sits u
             for (int t = 0; t < 2; ++t) {
                 bench += game.load(t, kPersonBenchOL).snaps;
                 tackle_snaps += game.load(t, kPersonLine).snaps;
+                unit += game.unit_snaps(t, true);
                 tackle_low += double(game.load(t, kPersonLine).low) / 12;
                 CHECK(game.load(t, kPersonLine + 2).snaps == game.unit_snaps(t, true)); // the centre: every snap
             }
         }
     };
-    int bench = 0, snaps = 0, never = 0, snaps_never = 0;
+    int bench = 0, snaps = 0, never = 0, snaps_never = 0, unit = 0, unit_never = 0;
     double low = 0, low_never = 0;
-    run(50, bench, snaps, low);
-    run(0, never, snaps_never, low_never);
+    run(50, bench, snaps, low, unit);
+    run(0, never, snaps_never, low_never, unit_never);
     MESSAGE("6 games, one worn-out left tackle: swing lineman snaps " << bench << " (" << never << " with no subs), the tackle's snaps "
                                                                        << snaps << " (" << snaps_never << "), his lowest " << low << " ("
                                                                        << low_never << ")");
     CHECK(bench > 0);
     CHECK(never == 0);
-    CHECK(snaps < snaps_never);
+    // His share of the line's snaps, not the count: the two runs' games differ in length.
+    CHECK(double(snaps) / unit < double(snaps_never) / unit_never);
     CHECK(low > 44); // he comes out under 50 and sits until 70
 }
 

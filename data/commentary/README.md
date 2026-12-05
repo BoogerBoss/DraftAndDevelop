@@ -39,6 +39,8 @@ aside when the welcome already named the stadium). Subjects so far: `stadium` (t
 "picks up X" on a linked line. The spreadsheet export keeps `says` / `after` in its settings column; edit them in
 the JSON.
 
+**The same snap** (`snap_<subject>`): every `says` subject of a line said earlier on this snap, not only the line just before. Harmon's box reads (`read.box8`, `read.third.short`) say `box_read`; after the play `cb.read.box.*` call back to them (`snap_box_read: 1`).
+
 **Setups and payoffs** (voice bible: pay off what was set up). A rule's `"setup": {"kind": K, "who": TOKEN}` opens a
 setup when its line is said, about the man or team that token names. The booth then watches every play: `tested` (a
 replacement the other side will go after: payoff facts `payoff_tested` = his plays so far when he makes a stop, a
@@ -80,7 +82,7 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
   when it crossed, "midfield"; `spot_play: 1`). Third and fourth down results still give the down, for emphasis. An
   incompletion has no result line, and after an accepted flag the flag's own line gives the new spot (`spot_play`
   is 0). The next set-up knows the spot was just said (`spot_said: 1`): a set-up rule with `{spot}` lines needs
-  `spot_said: 0`, and its other lines are copied to `<id>.after_spot` with `spot_said: 1`. Returns (`{ret}`) are spotted ("just over ten yards"). Field goal distances are
+  `spot_said: 0`, and its other lines are copied to `<id>.after_spot` with `spot_said: 1`. When the result's words gave the next down and distance ("Third and one for the Skyline"), the set-up has `dd_said: 1` and says what the down means instead (`pre.third.said.*`, `pre.fourth.go.said`, `pre.goal.said`). Returns (`{ret}`) are spotted ("just over ten yards"). Field goal distances are
   exact (`{distance}`).
 - **Every line says why** (Rob 2026-12-01: "more context across the board, more why"). An opinion carries its reason
   from the facts ("I want to see which quarterback settles in first. {careless_qb} has thrown {careless_int}
@@ -537,7 +539,7 @@ kneel), tokens `{qb}`, `{clock}`, `{spot}`, `{down_distance}`, `{timeouts_off_wo
 - `KickDecision`: the analyst as a punt or a field goal team comes on, on fourth down (a punt in going-for-it country,
   a field goal down late): the second guess.
 
-Flag facts (snap and kick events): `offsetting`; `foul_repeat` (this foul by this team today, this one included;
+Flag facts (snap and kick events): `offsetting`; `flag_again` (a flag before the snap right after another one on the same team: "another one"); `foul_repeat` (this foul by this team today, this one included;
 `{foul_nth}` "third"); `flag_count_team` (its accepted flags today; `{flag_nth}`); `flagged_home`; `next_first` (the
 flag gave a first down); snap only: `wiped_td`, `wiped_pick` (the flag took a touchdown or an interception away),
 `wiped_gain` (an offensive flag took 15+ yards away), `wiped_stop` (a defensive flag undid a stop). Referee tokens:

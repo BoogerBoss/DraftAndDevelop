@@ -181,17 +181,13 @@ TEST_CASE("health: playing hurt - Minor freely, Moderate once cleared, Serious n
     CHECK(L.w.files.at(starters[1]->id).playingThrough);
     CHECK(L.w.files.at(starters[1]->id).hurtLimited);
     // the dip: the injury's ratings, softer for a tough player
-    // a starter with speed to lose (a few linemen are generated at speed 0), hurt and playing through: the names change
-    // (6f03779) moved the league, and the first starter became a lineman at speed 0
-    const std::size_t spd = static_cast<std::size_t>(L.w.pd.rating("speed"));
-    Player* dp = starters[0];
-    for (Player* q : starters) if (q->ratings[spd] >= 40) { dp = q; break; }
-    hurt(dp, "hamstring_strain", "Minor", 1);
-    L.w.file(dp->id).playingThrough = true;
-    Player soft = *dp, tough = *dp;
+    Player soft = *starters[0], tough = *starters[0];
     soft.ratings[static_cast<std::size_t>(L.w.pd.rating("toughness"))] = 30;
     tough.ratings[static_cast<std::size_t>(L.w.pd.rating("toughness"))] = 95;
-    const double sp = dp->ratings[spd];
+    // a set speed: the starter can be a 35-year-old guard whose speed has aged to 0, with nothing left to dip
+    const double sp = 70;
+    soft.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))] = sp;
+    tough.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))] = sp;
     apply_hurt_dip(L.w, soft);
     apply_hurt_dip(L.w, tough);
     const double ds = sp - soft.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];

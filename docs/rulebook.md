@@ -940,7 +940,7 @@ sideline. The back's depths count from the line.
 | Slant | (3, 0) → (6.5, -6) → (11, -16) → (12, -30) (T: the research's 2-yd stem; three real steps cover about 3. The break 30 deg off the line, caught about 6-7 yd deep - Rob 2026-12-04, #167, from the slant-flat research (`167-play-visuals/turf/pass/research-notes.md`: 45-60 deg off the stem so a fast defender can't undercut it); was (7.5, -4.5), 45 deg. Measured at batch end) |
 | Out | (10, 0) → (10, 8) → (10, 25) |
 | Dig | (12, 0) → (12, -14) → (12, -30) |
-| Post | (12, 0) → (32, -12) |
+| Post | (12, 0) → (30, -18): a 12-yd stem, then 45 deg off the line toward the goal post, still stretching the field vertically (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Post; was (32, -12), about 59 deg off the line). From a wide slot the 45 path crosses toward the far hash. Measured at batch end |
 | Corner | (12, 0) → (28, 10) |
 | Curl | (12, 0) → (10, -1.5) |
 | Hitch | (6, 0) → (5, 0) |

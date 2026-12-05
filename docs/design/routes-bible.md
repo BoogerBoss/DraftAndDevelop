@@ -13,6 +13,20 @@ later. Each field is marked on its own:
 - **Not set:** nothing decided yet.
 
 ## Rules for every route
+- **A route isn't tied to a position or an alignment** (Rob 2026-12-04): any eligible player can run any route from
+  anywhere; play callers get creative.
+- **Depths, widths and timing are typical, not absolute** (Rob 2026-12-04). Every yard figure here is the route's usual
+  number; **a play may set its own depth** (an out at 8). What stays fixed is the route's identity: the break type
+  and angle, what he does after the break, and the savvy version, all carried to the play's depth (the out's savvy
+  version is still 1 yd deeper, then back down 1). The card draws the play's depth.
+- **Coverage recognition drives settling and every option** (Rob 2026-12-04). Settling in open grass (the hitch's
+  1-2 yd slide) and every drawn option's read (man or zone, one- or two-high, leverage) depend on the receiver's
+  coverage recognition rating (#89): the higher it is, the more often he reads it right and the better the spot he
+  finds.
+- **Route running drives route savvy** (Rob 2026-12-04). The higher his route running, the more often he runs a
+  route's savvy version (#175).
+- **Angles are fixed: the angle is what makes the route** (Rob 2026-12-04). A different break angle is a
+  different route or a named variant, never a play's setting.
 - **Yards from the snap spot**, never field landmarks (Rob 2026-12-04, #167 Q4). Depths count from the line of
   scrimmage; widths from the receiver's own alignment, "out" toward his sideline, "in" toward the ball.
 - **Break angles are measured off the line of scrimmage** (0 = flat across, 90 = straight upfield) (Rob 2026-12-04).
@@ -28,15 +42,16 @@ later. Each field is marked on its own:
 ## Fields each route carries
 | Field | What it says |
 |---|---|
-| Runs it | who: outside receiver, slot, tight end, back |
-| Release | free, inside or outside; what he does against press |
-| Stem | depth in yards, and its direction (straight, angled in or out) |
+| Release | only when the route needs one: inside or outside; N/A when it doesn't (Rob 2026-12-04) |
+| Stem | typical depth in yards (a play may set its own), and its direction (straight, angled in or out) |
 | Break | type (sharp plant, rounded, speed cut, none), angle off the line, toward in, out or back |
-| Catch spot | depth and width where the ball should arrive |
+| Catch spot | typical depth and width where the ball should arrive, moving with the play's depth |
 | After the break | keeps running, sits in the window, settles facing the QB, flattens; how far |
-| Timing | which drop it pairs with (quick, rhythm, deep) and when it is open |
+| Timing | **typical** timing, one field (Rob 2026-12-04): the drop it usually pairs with (quick, rhythm, deep) and when he is usually open; it varies by concept and depth |
 | Spacing | what it must stay clear of (levels, other routes) |
-| Options | each drawn branch: the trigger (man or zone, one- or two-high, the defender's leverage or depth) and the new path; the play named for it |
+| Variants | named versions that keep the route's job but change one or two fields (e.g. the stem's angle); each lists only what differs, with its own status. A change of job or read is a separate route (Rob 2026-12-04) |
+| Route savvy | what a good route runner does differently (a sharper or longer stem, coming back to the ball); the higher his route running, the more often he runs it that way. The card and the base route stay the plain version (Rob 2026-12-04) |
+| Options | each drawn branch, in full so the Bible is a one-stop shop (Rob 2026-12-04): **what it is**; **the trigger** (what he reads, and when); **the rule** (where he goes, how he settles or keeps running, how far); **a wrong read** (what it costs); **the card** (how it is drawn); and the play named for it |
 | Card | how it is drawn, if not exactly the sim's path |
 | Sim | the sim's path today (passplay.cpp route_shape, yards: downfield, outward) and whether it matches; the fix and who owns it |
 | Plays | the plays that use it |
@@ -56,7 +71,6 @@ later. Each field is marked on its own:
 ## Routes (all Being built)
 
 ### Go
-- **Runs it:** outside receiver. Locked 2026-12-04.
 - **Release:** Not set (outside release against press is the usual coaching; not decided).
 - **Stem:** straight up, finishing 4-5 yd inside the sideline. Locked 2026-12-04.
 - **Break:** none. Locked 2026-12-04.
@@ -64,6 +78,8 @@ later. Each field is marked on its own:
 - **After the break:** keeps running. Locked 2026-12-04.
 - **Timing:** deep drop. Sim only.
 - **Spacing:** Not set.
+- **Variants:** Not set.
+- **Route savvy:** Not set.
 - **Options:** **Stop** (Four Verticals Stop): stops at about 15 (an estimate; no source gives a depth) and comes
   back 1-2 yd down the stem **when the corner bails or plays off with depth on top** (Cover 3, Cover 4, press-bail,
   off man); stays on the go against a corner fighting for outside leverage (Cover 2). Locked 2026-12-04; the sim
@@ -74,7 +90,6 @@ later. Each field is marked on its own:
 - **Sources:** Smart Football run-and-shoot "Streak"; Coach Kou 4 verticals.
 
 ### Seam
-- **Runs it:** slot. Locked 2026-12-04.
 - **Release:** Not set.
 - **Stem:** straight up, outside the hash, **no inside drift**. Locked 2026-12-04.
 - **Break:** none in the base route; **no coded read** (#129). Locked 2026-12-04.
@@ -82,6 +97,8 @@ later. Each field is marked on its own:
 - **After the break:** keeps running. Locked 2026-12-04.
 - **Timing:** deep drop. Sim only.
 - **Spacing:** Not set.
+- **Variants:** Not set.
+- **Route savvy:** Not set.
 - **Options:** **Bender** (Four Verticals Bender): **one slot only** (two would meet), **when the middle is open
   (two-high):** bends about 30 deg inside at 12, splitting the safeties at 18-20; against one-high he stays on the
   seam, away from the middle safety. Locked 2026-12-04. Dagger Bend's skinny post at 10-12 vs two-high: Drafted.
@@ -92,14 +109,15 @@ later. Each field is marked on its own:
 - **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook).
 
 ### Corner
-- **Runs it:** slot (Smash). Locked 2026-12-04 (Q10).
 - **Release:** Not set.
-- **Stem:** 10-12 yd. Locked 2026-12-04.
+- **Stem:** typical: 10-12 yd. Locked 2026-12-04.
 - **Break:** for the front pylon (the back pylon inside the 20); type and angle Not set.
 - **Catch spot:** about 14-20 (a line drive about 14, lofted about 20); never 28. Locked 2026-12-04.
 - **After the break:** keeps running to the sideline. Not set beyond that.
 - **Timing:** Sim only.
 - **Spacing:** over the hitch (the high-low). Locked 2026-12-04.
+- **Variants:** Not set.
+- **Route savvy:** Not set.
 - **Options:** **Sit** (Smash Sit): sits down against a deep corner (Cover 3, a high quarters corner). Locked
   2026-12-04. Against man the angle is set by leverage, not drawn.
 - **Card:** solid to the catch, the Sit dashed on Smash Sit.
@@ -109,104 +127,236 @@ later. Each field is marked on its own:
 - **Sources:** winwiththepass; wrwr substack; Wilhite; American Football Monthly (Fisher); Throw Deep; Glazier.
 
 ### Hitch
-- **Runs it:** outside receiver (Smash). Drafted.
-- **Release:** Not set.
-- **Stem:** 6. Sim only.
-- **Break:** back to 5, facing the QB. Sim only.
-- **Catch spot:** 5. Sim only.
-- **After the break:** sits facing the QB. Sim only.
-- **Timing:** Not set.
-- **Spacing:** under the corner (the high-low). Locked 2026-12-04 with Smash.
-- **Options:** Not set.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: straight to 6. Locked 2026-12-04.
+- **Break:** sharp plant, turning back to face the QB. Locked 2026-12-04.
+- **Catch spot:** 5 deep, on his alignment. Locked 2026-12-04.
+- **After the break:** sits facing the QB; against zone he may slide 1-2 yd into open grass (settling, not a
+  conversion). Locked 2026-12-04.
+- **Timing:** quick (one step from the gun, three under centre). Locked 2026-12-04.
+- **Spacing:** at least 5 yd from the next receiver at the catch; under any route at 12 or deeper (Smash's
+  corner). Locked 2026-12-04.
+- **Variants:** **Hitch (angled stem)**: a 45 deg stem to 6, inside or outside (the play sets which), then the same
+  turn back to the QB. Drafted 2026-12-04. Not in the sim yet. (The snag, an inside stem settling under a corner
+  route as part of a triangle read, stays its own route.)
+- **Route savvy:** Not set.
+- **Options:** **Go vs press** (Rob 2026-12-04; a play draws it and is named for it, e.g. Smash Go). Locked 2026-12-04.
+  - *What it is:* an outside receiver's hitch converts to a go (a fade) when the corner presses him; against off
+    coverage it stays the hitch.
+  - *The trigger:* outside receivers only. Read at the snap and his first step: **press**, the corner is up on him
+    (within about 1-2 yd) and stays to jam; **off**, the corner is deeper or bails at the snap (a corner who shows
+    press then bails is off).
+  - *The rule:* against press he wins an outside release and runs the go up the sideline, 4-5 yd inside it, the ball
+    over his outside shoulder (the go's own rules). Against off coverage, the plain hitch.
+  - *A wrong read:* calling off press, he runs past a corner who sits on the hitch area and the QB's quick throw has
+    no one there; calling press off, he stops in front of a corner who is on him (a breakup or an interception).
+  - *The card:* the base hitch solid; the go a dashed line up from the top of the stem.
+  - *Sources:* Hoss concept, hitch about 6 vs off, a go vs press (search summary; reports/Route tree and route
+    combinations.md).
 - **Card:** as the sim.
-- **Sim:** `{6,0},{5,0}`.
+- **Sim:** `{6,0},{5,0}`, matches.
 - **Plays:** Smash, Smash Sit.
-- **Sources:** Not set.
+- **Sources:** Throw Deep glossary and Smash concept; reports/Route tree and route combinations.md.
+
+### Out
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: straight to 5. Locked 2026-12-04.
+- **Break:** sharp plant, square to the sideline: 0 deg (flat across). Locked 2026-12-04.
+- **Catch spot:** 5 deep, 4-6 yd outside his alignment; the ball is thrown as he breaks. Locked 2026-12-04.
+- **After the break:** keeps running flat toward the sideline. Locked 2026-12-04.
+- **Timing:** quick (one step from the gun, three under centre). Locked 2026-12-04.
+- **Spacing:** at least 5 yd from the next receiver at the catch. Locked 2026-12-04.
+- **Variants:** one out route with variants (Rob 2026-12-04, Locked): **Speed out**: a rounded cut at 6, no plant,
+  finishing flat to the sideline. Locked 2026-12-04. **Deep out**: stem to 12, the same square break, caught about 12, rhythm
+  drop (Jet Flood's out at 12). Locked 2026-12-04.
+- **Route savvy:** stems to 6, then breaks back down to 5 on the way out (slightly downhill, toward the ball), for
+  more separation (Rob 2026-12-04). Locked 2026-12-04.
+- **Options:** none. Locked 2026-12-04.
+- **Card:** the plain route.
+- **Sim:** `{7,0},{7,8},{7,25}`: to `{5,0},{5,8},{5,25}`; the deep out `{12,0},{12,8},{12,25}` and the speed out's
+  rounded cut are new. The sim's, on Rob's word.
+- **Plays:** Outs; Jet Flood (deep out).
+- **Sources:** Throw Deep glossary (quick out ~5, square); USA Football 7085 speed out (search summary); Bowen and
+  Throw Deep (square out 10-15); reports/Route tree and route combinations.md.
 
 ### Slant
-- **Runs it:** outside receiver or slot. Drafted.
-- **Release:** Not set.
-- **Stem:** 3 yd (three steps). Drafted.
-- **Break:** sharp plant, **30 deg off the line**. Locked 2026-12-04 (a flatter break than "45" so a defender
-  can't undercut it; a 45 break reads as a glance).
-- **Catch spot:** 6-7 deep, 3-4 inside. Drafted.
-- **After the break:** flattens across after the catch. Sim only.
-- **Timing:** quick; one step from the gun. Drafted.
-- **Spacing:** the flat stays clear of its stem. Drafted.
-- **Options:** Not set (no published slant branch).
-- **Card:** drawn to the catch, `(3,0)` then `(6.5,-6)`.
-- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: changed to 30 deg, uncommitted (Tweaks and fixes); the sight-route
-  quick slant (about 41 deg) is in the same fix.
+- **Release:** inside; he must win inside against press (it costs him about 1 s). Locked 2026-12-04.
+- **Stem:** typical: 4.5-5 yd (Rob 2026-12-04; Throw Deep's "about 5 yards or 3 steps"), so the 30 deg break
+  lands the catch at 6.5 deep, 3.5 inside. Locked 2026-12-04.
+- **Break:** sharp plant, **30 deg off the line**, so a defender can't undercut it (Rob 2026-12-04; sources give
+  30-45). Locked 2026-12-04.
+- **Catch spot:** typical 6.5 deep, 3.5 inside. Locked 2026-12-04.
+- **After the break:** holds the 30 deg line; after the catch, turns upfield. Locked 2026-12-04.
+- **Timing:** typical quick (one step from the gun, three under centre); the ball arrives on his 2nd-3rd step out
+  of the break. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Fat, then skinny** (Rob 2026-12-04: a variant, not savvy; it can't always be run with the
+  receiver going upfield at the catch): he breaks fat (the flat 30 deg line, taking ground across the defender's
+  face), then once the ball is in the air gets skinny (steepens upfield toward 45-60, keeping his body between the
+  defender and the ball) (winwiththepass). Locked 2026-12-04. (The glance is its own route.)
+- **Route savvy:** Not set (fat, then skinny moved to a variant, Rob 2026-12-04).
+- **Options:** **Sit vs zone** (Rob 2026-12-04; a play draws it and is named for it, e.g. Slant-flat Sit). Locked
+  2026-12-04.
+  - *What it is:* against zone the slant stops in the open window instead of running into the next underneath
+    defender; against man it stays the base route, running away from his man.
+  - *The trigger:* read as he plants and breaks inside, the same read as the dig's sit: **zone**, the defender
+    over him passes him off and keeps his eyes on the QB; **man**, a defender turns and runs with him.
+  - *The rule:* against zone he sits in the first open window between the underneath defenders in his path, at
+    about his catch depth: from outside, typically inside the flat defender and outside the hook defender; from the
+    slot, wherever the window opens (between the hook defenders, or over the ball), so the rule is the window, not a
+    spot. He turns square to the QB in his throwing lane and slides to stay open if a defender moves. If the QB
+    leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* calling man zone, he sits and his man sits on him; calling zone man, he runs into the hook
+    defender's lap.
+  - *The card:* the base slant solid; the sit a short dashed stub ending in the window, with a stop bar.
+  - *Sources:* no published slant branch (the research found none); the sit-vs-zone, run-vs-man rule is the
+    general one from the Mesh and dig sources. Rob's design choice.
+- **Card:** drawn to the catch, `(4.5,0)` then `(6.5,-3.5)`.
+- **Sim:** `{3,0},{6.5,-6},{11,-16},{12,-30}`: 30 deg built, uncommitted (Tweaks and fixes). Follow-up sent 2026-12-04: the
+  4.5 stem, `{4.5,0},{6.5,-3.5}`, then upfield after the catch instead of flattening.
 - **Plays:** Slant-flat; sight routes.
-- **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass; Wilhite.
+- **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass ?p=1554; Wilhite.
 
 ### Flat
-- **Runs it:** slot or back. Drafted.
-- **Release:** Not set.
-- **Stem:** none; straight out. Drafted.
-- **Break:** none. Drafted.
-- **Catch spot:** 2-3 deep toward the sideline. Drafted.
-- **After the break:** keeps running to the sideline. Sim only.
-- **Timing:** quick. Drafted.
-- **Spacing:** under the slant, clear of its stem. Drafted.
-- **Options:** Not set.
-- **Card:** stops short of the slant's stem.
-- **Sim:** `{1,4},{3,12},{4,25}`.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** none; a 1-yd push upfield, then out. Locked 2026-12-04.
+- **Break:** no plant; angles out at about 15 deg to a typical 2-3 deep. Locked 2026-12-04.
+- **Catch spot:** typical 2-3 deep, 5-8 yd outside his alignment. Locked 2026-12-04.
+- **After the break:** keeps running to the sideline, staying at 2-3, no climb. Locked 2026-12-04.
+- **Timing:** typical quick. Locked 2026-12-04.
+- **Spacing:** set by the concept (Slant-flat: under the slant, clear of its stem). Locked 2026-12-04.
+- **Variants:** none (the back's arrow comes with the back routes). Locked 2026-12-04.
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** none. Locked 2026-12-04.
+- **Card:** stops short where it would cross another route (under the slant).
+- **Sim:** `{1,4},{3,12},{4,25}` climbs to 4: cap at 3, `{1,4},{2.5,12},{3,25}`. The sim's, on Rob's word.
 - **Plays:** Slant-flat; Jet Flood (Z after motion).
-- **Sources:** Bowen (NFP).
+- **Sources:** Bowen route tree (no deeper than 2-3); PSU back manual (arrow 3 yd at the sideline);
+  reports/Route tree and route combinations.md.
 
-### Drag
-- **Runs it:** slot. Drafted.
-- **Release:** inside, to 3. Drafted.
-- **Stem:** climbs to 6 across. Drafted.
-- **Break:** none; then flat across the field. Drafted.
-- **Catch spot:** Not set.
-- **After the break:** keeps running across. Drafted.
-- **Timing:** Not set.
-- **Spacing:** under the dig (a high-low on the hook defender). Drafted.
-- **Options:** Not set.
-- **Card:** drawn short, ending about 2 yd before the seam it would cross (Rob 2026-12-04).
-- **Sim:** `{3,-1},{6,-20},{6,-35}`, matches; no change.
-- **Plays:** Dagger.
-- **Sources:** Bowen; Coach Kou; Coiner.
+### Drag (Shallow / Drive)
+**One route, three names** (Rob 2026-12-04, after a research pass of 20 coaching sources: most use drag and shallow
+as one underneath crosser; the few that split them disagree; "drive", "mesh" and "shallow cross" are concept names).
+**Depth 1-6 yd, set by the play**; the climb below is just the inside release getting him to his depth.
+- **Release:** inside, to get under the defenders. Locked 2026-12-04.
+- **Stem:** none; releases inside to a typical 3 (lower when the play's depth is lower). Locked 2026-12-04.
+- **Break:** no plant; climbs across at about 10 deg off the line to the play's depth (1-6, typical 6), then flat
+  across (0 deg). Locked 2026-12-04.
+- **Catch spot:** typical 5-6 deep, from over the ball to past the far hash. Locked 2026-12-04.
+- **After the break:** keeps running across toward the far sideline. Locked 2026-12-04.
+- **Timing:** rhythm for the standard 4-6; varies by concept and depth (Rob 2026-12-04). **Never thrown while he
+  is behind the line's bodies**: at 1-3 deep he is open only once he clears the far tackle. Locked 2026-12-04.
+- **Spacing:** set by the concept, not the route (Rob 2026-12-04): e.g. Dagger keeps it about 5 yd under the deep
+  dig, Mesh's two drags pass about a yard apart. Locked 2026-12-04.
+- **Variants:** none. (The deep cross is its own route: a different angle and job.)
+  Locked 2026-12-04.
+- **Route savvy:** none (Rob 2026-12-04). Locked 2026-12-04.
+- **Options:** **Sit vs zone** (a play draws it, and is named for it). Locked 2026-12-04.
+  - *What it is:* against zone the drag stops in open space instead of running into the next defender; against man
+    it stays the base route and keeps running away from his man.
+  - *The trigger:* read as he crosses the ball, the same read as the dig's sit: **zone**, the underneath
+    defenders pass him off and keep their eyes on the QB; **man**, a defender turns and runs with him.
+  - *The rule:* against zone he stops just past the offensive line on the far side (past the far tackle: Rob's
+    rule, 2026-12-04), settles in the open space square to the QB, in his throwing lane, and slides to stay open
+    if a defender moves. Against man he keeps running. If the QB leaves the pocket the scramble drill (#173) takes
+    over.
+  - *A wrong read:* calling man zone, he sits and his man sits on him; calling zone man, he runs out of the window
+    into the next defender.
+  - *The card:* the base drag solid; the sit a short dashed stub ending past the far tackle, with a stop bar.
+  - *Sources:* sit in zone, keep running against man, "find the first available window... sit down and square
+    their shoulders" (Throw Deep Mesh; footballplaycard Mesh guide; Coach Kou Mesh; 49erswebzone shallow cross).
+    No source names the far-tackle landmark; it is Rob's rule.
+- **Card:** may be drawn short where it would cross another route (Dagger).
+- **Sim:** `Drag` `{3,-1},{6,-20},{6,-35}`, matches; fold the sim's separate `Shallow` `{2,-1},{5,-20},{5,-35}` into it
+  as a Drag at 5 (the play sets the depth). The sit is not built.
+- **Plays:** Dagger; Mesh (two drags at 6 and 5).
+- **Sources:** reports/Route tree and route combinations.md and the drag/shallow pass (Smart Football, Gonzalez,
+  Wilhite, WRWR, winwiththepass, footballplaycard, Bowen, PFF, Osgood); Throw Deep glossary (no deeper than 6-8, drifting deeper); Bowen, Coach Kou, Coiner (Dagger's drag).
 
 ### Dig
-- **Runs it:** outside receiver. Drafted.
-- **Release:** Not set.
-- **Stem:** 15 (Dagger's deep dig). Drafted.
-- **Break:** square in. Drafted.
-- **Catch spot:** Not set.
-- **After the break:** settles in a zone window; runs through against man. Drafted.
-- **Timing:** Not set.
-- **Spacing:** over the drag. Drafted.
-- **Options:** Not set.
-- **Card:** in front of the seam it crosses.
-- **Sim:** DeepDig `{15,0},{15,-14},{15,-30}`, matches. (The 12-yd Dig `{12,0},{12,-14},{12,-30}`: Sim only.)
-- **Plays:** Dagger; Jet Flood (Y's dig at 15).
-- **Sources:** Bowen (NFP); Coach Kou.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 12, straight. Locked 2026-12-04.
+- **Break:** sharp plant, square in: 0 deg (flat across). Locked 2026-12-04.
+- **Catch spot:** typical: 12 deep, between the hashes. Locked 2026-12-04.
+- **After the break:** keeps running across. Locked 2026-12-04.
+- **Timing:** rhythm (five steps under centre, three from the gun). Locked 2026-12-04.
+- **Spacing:** at least 5 yd over a crosser underneath (the high-low on the defender between them). Locked 2026-12-04.
+- **Variants:** **Deep dig**: typical stem 15, otherwise the same (Rob 2026-12-04: the typical depths stay called
+  out). Dagger and Jet Flood run it. Locked 2026-12-04.
+- **Route savvy:** none: a deep enough route that good players just win (Rob 2026-12-04). Locked 2026-12-04.
+- **Options:** **Sit vs zone** (Rob 2026-12-04: an option, not the base route; a play draws it, and the play is
+  named for it, e.g. Dagger Sit). Locked 2026-12-04.
+  - *What it is:* against zone the dig stops in the open window instead of running into the next defender; against
+    man it stays the base route and keeps running away from his man.
+  - *The trigger:* read as he plants and squares in, settled by his first 2-3 steps across. **Zone:** the
+    underneath defender over him passes him off and keeps his eyes on the QB, dropping to an area. **Man:** a
+    defender turns and runs with him. Pattern-matching coverage is read the same way, by what the defender over him
+    does at the break, not by the shell before the snap.
+  - *The rule:* against zone he has the option to sit over the middle and settle into open space, staying in the
+    QB's throwing lane; he turns square to the QB, hands ready, and slides to stay open if a defender moves
+    (settling). If the QB leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* calling man zone, he sits and his man sits on him (a breakup or an interception); calling zone
+    man, he runs out of the window into the next defender. How often he reads it right, and how good a window he
+    finds, is his coverage recognition (see the rule at the top).
+  - *The card:* the base dig solid; the sit a short dashed stub ending at the window, with a small stop bar.
+- **Card:** the plain route; the sit dashed where a play draws it.
+- **Sim:** Dig `{12,0},{12,-14},{12,-30}` and DeepDig `{15,0},{15,-14},{15,-30}`, match; the sit is not built.
+- **Plays:** Dagger (deep dig), Jet Flood (Y's deep dig).
+- **Sources:** Bowen route tree (12-15); Throw Deep (10-15); Bowen (NFP) and Coach Kou (Dagger's dig at 15);
+  reports/Route tree and route combinations.md.
 
 ### Curl
-- **Runs it:** outside receiver. Drafted.
 - **Release:** Not set.
-- **Stem:** 12. Drafted.
+- **Stem:** typical: 12. Drafted.
 - **Break:** back about 45 deg inside. Drafted.
 - **Catch spot:** 10, facing the QB. Drafted.
 - **After the break:** sits. Drafted.
 - **Timing:** Not set.
 - **Spacing:** Not set.
+- **Variants:** Not set.
+- **Route savvy:** Not set.
 - **Options:** Not set (Curl-flat's research: sits vs zone, turns out at 10 vs man).
 - **Card:** as the sim.
 - **Sim:** `{12,0},{10,-1.5}`, matches.
 - **Plays:** Dagger (backside), Curl-flat.
 - **Sources:** Coiner (PlaybookTech).
 
-### Out, Post, Shallow, Option, Stick-nod, Bubble, Stalk, Screen, Swing
+### Post
+- **Release:** N/A. Drafted.
+- **Stem:** typical: 12, straight (college 10-12, pro 12-15). Drafted.
+- **Break:** sharp plant, **45 deg toward the goal post** (that's why it's called a post; Rob 2026-12-04). Locked
+  2026-12-04.
+- **Catch spot:** deep middle; no source gives a typical depth. Not set.
+- **After the break:** keeps stretching the field vertically at 45 deg (Rob 2026-12-04). Locked 2026-12-04.
+- **Timing:** typical deep drop. Drafted.
+- **Spacing:** set by the concept. Drafted.
+- **Variants** (Rob 2026-12-04, after a research pass; numbers marked (est.) have no published source). Locked
+  2026-12-04:
+  - **Flat post:** the same 12-yd stem, breaking about 30 deg (est.) to cross the middle safety's face or go under
+    him, finishing about 16-20 deep (est.). A fixed variant (coaches also use it as a flatten-vs-middle-safety
+    adjustment; that could become an option later). Breakdown Sports (Double Post, Diagonal 8); Air Raid sources.
+  - **Bang** (Bang-8, quick post): an 8-yd stem, 45 deg, the ball out of the break like a deep slant, caught about
+    11-13 (est.). Usually with a flat underneath: the **Post-Flat** concept (the flat pulls the flat defender
+    wide, the Bang goes inside him; best vs Cover 1 and 3). The Call Sheet; wrwr; College and Magnolia (Auburn).
+  - **Post-curl** (the sit): the 45 post to about 15 (est.), then curls back outside to sit about 14 (est.) under
+    the safety, outside the hook defender. A fixed route, as the only source shows it (Bleacher Report 1661020,
+    "7" route).
+  - **Skinny post:** the same 12-yd stem, about 70 deg (xogridmaker, the only published angle), staying closer to
+    vertical. (The sim's old 59-deg post sat between the two.)
+  - The **glance** is its own route, not a post variant: an RPO tag thrown behind a defender who fits the run.
+- **Route savvy:** a head nod outside at the top of the stem to sell the corner, then the 45 deg break (Rob
+  2026-12-04). Locked 2026-12-04.
+- **Options:** Not set.
+- **Card:** the plain route.
+- **Sim:** `{12,0},{32,-12}` breaks 59 deg: to 45, `{12,0},{30,-18}`: built and tested in Tweaks and fixes 2026-12-04,
+  not committed (on Rob's word there).
+- **Plays:** PA cross, Mesh.
+- **Sources:** Bowen route tree (45 at 12-15); Throw Deep (45 at 10-12); reports/Route tree and route combinations.md.
+
+### Option, Stick-nod, Bubble, Stalk, Screen, Swing
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
-| Out | `{7,0},{7,8},{7,25}` (research: 5-6) | Outs; Jet Flood's out at 12 |
-| Post | `{12,0},{32,-12}` | PA cross, Mesh |
-| Shallow | `{2,-1},{5,-20},{5,-35}` | Mesh |
 | Option | `{6,0}`, the break decided at 5 | Y-option |
 | Stick-nod | `{5,0},{6,1},{36,1.5}` | Stick-nod |
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |

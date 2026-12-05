@@ -356,6 +356,8 @@ private:
     int kick_set_half_ = 0;                        // the last half whose first kickoff was set up (KickoffSet)
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
+    std::array<int, 3> dd_said_{-1, -1, -1};
+    std::pair<int, int> last_presnap_flag_{-1, -2}; // (team, record) of the last flag before the snap // (offense, down, distance) the last result line said out loud
     std::vector<Said> spotted_;
     std::vector<WpSample> wp_samples_;
     // The game so far.
