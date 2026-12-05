@@ -1985,7 +1985,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      Coverage and Rush Bibles first. **Added (Rob 2026-12-04): a QB Pre-snap Bible**: what the QB reads before the
      snap (the shell, the box count, leverage, motion tells), the checks and alerts he can make, and when; tied to
      #141's tells and the coverage recognition rating. Don't forget the back-shoulder ball (Rob 2026-12-04): a
-     placement the QB throws and the receiver stops and turns back to, not a route. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
+     placement the QB throws and the receiver stops and turns back to, not a route. And half-field reads (Rob
+     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
      defence shows and reads before the snap (alignment, the shell and its disguise, the box, motion checks and
      adjustments, the calls and who makes them).
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
