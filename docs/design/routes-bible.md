@@ -464,6 +464,31 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Plays:** Dagger (check-swing).
 - **Sources:** PSU back manual; Horton, Complete Running Back; reports/Route tree and route combinations.md.
 
+### Angle (Texas)
+Rewritten from Rob's definition, 2026-12-04. A fixed route, not in the Option routes category.
+- **Release:** from the backfield, selling a hard stem toward the flat and the sideline. Drafted.
+- **Stem:** hard toward the flat, so the covering linebacker (or whoever has him) usually vacates the middle and
+  commits to outside leverage; a typical 2-3 past the line of scrimmage before the cut (Rob 2026-12-04). Drafted.
+- **Break:** once the defender bites on the outside movement, he plants his outside foot hard and cuts back toward
+  the inside and the middle at a sharp 45 deg. Drafted.
+- **Catch spot:** the soft spot over the middle that the defender left, a typical 4-6 deep, in line with or around
+  his alignment (Rob 2026-12-04). Drafted.
+- **After the break:** keeps running inside across the middle, away from his defender (Rob 2026-12-04). Drafted.
+- **Timing:** Not set.
+- **Spacing:** set by the concept. West Coast offenses usually pair it with vertical clear-out routes from the
+  receivers: the deep routes pull the safeties and zone defenders downfield, opening a soft spot over the middle
+  (the Texas concept). Drafted.
+- **Variants:** none.
+- **Route savvy:** (Rob 2026-12-04) the look back: before the plant he turns his head and eyes back to the QB as
+  if the arrow ball is coming; and the speed-up: he accelerates his last two steps toward the flat instead of
+  gearing down, so the defender opens his hips outside. A per-snap chance by route running (#175), against the
+  defender's anticipation and play recognition. Drafted.
+- **Options:** none. Drafted.
+- **Card:** Not set.
+- **Sim:** not built.
+- **Plays:** none in the library yet (Texas).
+- **Sources:** Rob 2026-12-04; PSU back manual; reports/Route tree and route combinations.md.
+
 ### Stick-nod, Bubble, Stalk, Screen
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
