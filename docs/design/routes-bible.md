@@ -15,6 +15,9 @@ later. Each field is marked on its own:
 ## Rules for every route
 - **A route isn't tied to a position or an alignment** (Rob 2026-12-04): any eligible player can run any route from
   anywhere; play callers get creative.
+- **No absolute gameplay rules** (Rob 2026-12-04): what players do on the field is written as what they usually do
+  and what works well or badly, never as something that can't happen; the sim makes the poor choice rarer and worse,
+  not impossible.
 - **Depths, widths and timing are typical, not absolute** (Rob 2026-12-04). Every yard figure here is the route's usual
   number; **a play may set its own depth** (an out at 8). What stays fixed is the route's identity: the break type
   and angle, what he does after the break, and the savvy version, all carried to the play's depth (the out's savvy
@@ -289,8 +292,9 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   across (0 deg). Locked 2026-12-04.
 - **Catch spot:** typical 5-6 deep, from over the ball to past the far hash. Locked 2026-12-04.
 - **After the break:** keeps running across toward the far sideline. Locked 2026-12-04.
-- **Timing:** rhythm for the standard 4-6; varies by concept and depth (Rob 2026-12-04). **Never thrown while he
-  is behind the line's bodies**: at 1-3 deep he is open only once he clears the far tackle. Locked 2026-12-04.
+- **Timing:** rhythm for the standard 4-6; varies by concept and depth (Rob 2026-12-04). At 1-3 deep, throwing
+  while he's still behind the line's bodies doesn't work well, so the QB usually waits until he clears the far
+  tackle (a tendency, not a rule: Rob 2026-12-04, no absolute rules). Locked 2026-12-04.
 - **Spacing:** set by the concept, not the route (Rob 2026-12-04): e.g. Dagger keeps it about 5 yd under the deep
   dig, Mesh's two drags pass about a yard apart. Locked 2026-12-04.
 - **Variants:** none. (The deep cross is its own route: a different angle and job.)
