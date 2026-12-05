@@ -328,10 +328,25 @@ TEST_CASE("contracts: a tag is a one-year tender - it can't be restructured (the
     CHECK(restructure(L.w, L.team, L.p->id, 20 * M, 2).empty());
 }
 
+// the tag tests need a star whose tag sits near his market worth: a wide receiver. A position whose tag covers others
+// isn't one: a fullback is tagged at the running backs' rate (12x his worth), a guard at the line's, tackles included
+// (1.8x). The league the Lab draws decides whom it picks first (the names change, 6f03779, moved it to a fullback).
+static void pick_tag_star(Lab& L)
+{
+    const std::string first = L.p->group + " " + L.p->position;
+    Player* star = nullptr;
+    for (Player* q : L.w.on_team(L.team, Status::Roster))
+        if (q->group == "WR" && q->age >= 25 && q->age <= 29 && L.w.files.at(q->id).credited >= 4) { star = q; break; }
+    REQUIRE(star);
+    L.p = star;
+    MESSAGE("tag test player: the Lab's " << first << ", taken " << L.p->group << " " << L.p->position);
+}
+
 TEST_CASE("contracts: an AI club tags only what next year's cap can carry (the group 9 soak's forced star dumps)")
 {
     auto run = [](bool squeeze) {
         Lab L;
+        pick_tag_star(L);
         L.p->overall = 97;
         L.p->age = 27;
         L.sign(1, 30 * M, 0.0);
@@ -354,6 +369,7 @@ TEST_CASE("contracts: an AI club stops tagging once the tag runs past his worth 
     // others 1.25x). The group 10 M2 soak's 5th tag ran to 55 % of the cap because only room was checked.
     auto run = [](double lastTimesWorth) {
         Lab L;
+        pick_tag_star(L);
         L.p->overall = 97;
         L.p->age = 27;
         const Money worth = market_apy(L.w, *L.p, 2028);

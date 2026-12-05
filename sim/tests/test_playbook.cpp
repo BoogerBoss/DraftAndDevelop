@@ -46,7 +46,7 @@ const std::vector<PassConcept>& legacy_playbook()
             {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Swing}, {1, 2, 0, 3, 4}, 1.5}, // (the back: a swing, QB realism Q6)
             {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
             {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Swing}, {1, 2, 0, 3, 4}, 1.3},
-            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Swing}, {0, 1, 3, 2, 4}, 1.6},
+            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Swing}, {0, 2, 1, 3, 4}, 1.6}, // (#167: dig, drag, seam, curl)
             {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
             {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Swing}, {1, 2, 3, 0, 4}, 1.2},
             // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
@@ -63,7 +63,7 @@ const std::vector<PassConcept>& legacy_playbook()
         b[0].drop = Drop::Deep;
         b[1].drop = Drop::Quick;
         b[2].drop = Drop::Rhythm;
-        b[3].drop = Drop::Deep;
+        b[3].drop = Drop::Rhythm; // (#167: was deep)
         b[4].drop = Drop::Rhythm;
         b[5].drop = Drop::Rhythm;
         // (#34 step 2b: the go step opens at 2.0 s, was 2.2, and stays to 3.0, was 2.7; the checkdown
@@ -89,15 +89,13 @@ const std::vector<PassConcept>& legacy_playbook()
         b[2].checkdown = {4, -1};
         b[2].checkdown_from = 2.0;
         b[2].read_text = "corner or hitch off the flat defender";
-        // Dagger (designed left): the seam, then the deep dig off the hook, then the curl.
+        // Dagger (designed left; #167, Rob 2026-12-04): the dig or the drag off the hook, the seam if the safety has left it, the curl.
         b[3].side = 1;
-        // (The dig's step stays open to 2.9 s, not the research's 2.6: without anticipation, A5, he
-        // can't throw it before the break at 15 yards, about 2.4 s.)
-        steps(b[3], {st(T::Seam, K::None, 1, -1, 1.6, 1.6, 9, 2.0), st(T::LaneDig, K::Hook, 0, 1, 1.9, 1.9, 9, 2.9),
+        steps(b[3], {st(T::HighLow, K::Hook, 0, 2, 1.9, 1.7, 2.4, 2.6, 2), st(T::Seam, K::None, 1, -1, 2.0, 2.0, 9, 2.8),
      st(T::Progression, K::None, 3, -1, 2.4, 2.4, 9, 3.1)});
-        b[3].checkdown = {4, 2};
+        b[3].checkdown = {4, -1};
         b[3].checkdown_from = 2.7; // T: the research's 2.4, plus the 0.3 s our 15-yard dig breaks later than its estimate
-        b[3].read_text = "seam, then the deep dig off the hook, then the curl";
+        b[3].read_text = "the dig or the drag off the hook, the seam if the safety's left it, then the curl";
         // Curl-flat: high-low the curl defender, then the other side.
         b[4].pref = SidePref::CurlFlat;
         // (#34 step 2b: the curls open at 1.4 s, were 1.6; the back's drag from 2.3 s. T: the curls were

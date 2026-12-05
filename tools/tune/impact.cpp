@@ -1044,12 +1044,14 @@ int run_qbstats(int games, int te_level, const char* id)
         double pa_t[2][3][2][2] = {}; // #98: [play-action][gun light / gun heavy / under centre][early down / 3rd-4th and 7+][dropbacks, yards]
         double pump[4] = {};          // #98: pumps, biters, seconds fooled, yards on pumped dropbacks
         double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
+        double cc[32][4] = {}; // per concept: attempts (not sacks or scrambles; throwaways in), completions, passing yards, interceptions
         double tb[5] = {0, 0, 0, 0, 0}; // throws released <2.0, 2.0-2.5, 2.5-3.0, 3.0-4.0, 4.0+ s
         double sep = 0, sep_n = 0, sep_tight = 0, sep_open = 0, sack_t = 0, sack_early = 0, press = 0, press_t = 0, press_early = 0, unbl = 0, blitz = 0, rd[3] = {0, 0, 0}, long_drop = 0, sk_n[3] = {0, 0, 0}, sk_t[3] = {0, 0, 0}, sk_e[3] = {0, 0, 0}, sk_unbl = 0, sk_knew = 0;
         double prs_eng = 0, prs_end = 0, prs_tk = 0, prs_blz = 0, sk_gap = 0, sk_gap_n = 0, sk_eng = 0, sk_p = 0;
         double pk[2][2][3] = {}; // [1.5 s / 2.5 s][end / tackle][depth sum, n, held]
         double pq[2][8] = {};    // pressures [end / tackle][QB depth, rusher depth, n, time, escaped, under centre, play-action, QB inside 5.5 yd]
         double rsep[20][4] = {}; // by route at the catch point: sum, n, tight, the throw's separation
+        double rt[20][4] = {};   // by the target's route: targets, completions, yards, interceptions
         double csep = 0, csep_n = 0, sep_pos[5][2] = {}, sep_cov[kCoverageCount][4] = {}; // by target position / by coverage: sum, n (, tight, sum at the throw)
         double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
@@ -1091,6 +1093,11 @@ int run_qbstats(int games, int te_level, const char* id)
             a.drop += 1;
             a.pbu += r.broken_up;
             if (std::size_t(ps.play) < 32) { auto& c = a.cs[ps.play]; c[r.under_center ? 2 : 0] += 1; c[r.under_center ? 3 : 1] += r.outcome == PassOutcome::Sack; }
+            if (std::size_t(ps.play) < 32 && r.outcome != PassOutcome::Sack && !r.scramble) {
+                auto& q = a.cc[ps.play];
+                q[0] += 1; q[1] += r.outcome == PassOutcome::Complete; q[3] += r.outcome == PassOutcome::Interception;
+                q[2] += r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
+            }
             if (std::size_t(ps.play) < 32) { auto& y = a.cy[ps.play]; const double yd = double(r.yards) / kMetresPerYard; y[0] += 1; y[1] += yd; y[2] += r.mirrored; y[3] += r.mirrored ? yd : 0.0; }
             a.uc += r.under_center;
             {
@@ -1181,6 +1188,11 @@ int run_qbstats(int games, int te_level, const char* id)
             a.by_rcv[std::size_t(k)] += 1;
             a.tgt[5] += 1;
             a.cmp[pos] += r.outcome == PassOutcome::Complete;
+            {
+                auto& q = a.rt[std::min(19, int(pp.route_of(k)))];
+                q[0] += 1; q[1] += r.outcome == PassOutcome::Complete; q[3] += r.outcome == PassOutcome::Interception;
+                q[2] += r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
+            }
             a.yds[pos] += r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
             a.air += r.throw_depth;
             a.air_n += 1;
@@ -1197,7 +1209,7 @@ int run_qbstats(int games, int te_level, const char* id)
     t.ttt.assign(rows, Acc{});
     for (const G& a : out) {
         for (std::size_t k = 0; k < rows; ++k) { t.ttt[k].n += a.ttt[k].n; t.ttt[k].t += a.ttt[k].t; }
-        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) { t.cs[c][k] += a.cs[c][k]; t.cy[c][k] += a.cy[c][k]; }
+        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) { t.cs[c][k] += a.cs[c][k]; t.cy[c][k] += a.cy[c][k]; t.cc[c][k] += a.cc[c][k]; }
         t.uc_sack += a.uc_sack; t.pa_sack += a.pa_sack;
         for (int k = 0; k < 5; ++k) t.tb[k] += a.tb[k];
         for (int k = 0; k < 3; ++k) t.rd[k] += a.rd[k];
@@ -1206,7 +1218,7 @@ int run_qbstats(int games, int te_level, const char* id)
         for (int k = 0; k < 3; ++k) { t.sk_n[k] += a.sk_n[k]; t.sk_t[k] += a.sk_t[k]; t.sk_e[k] += a.sk_e[k]; }
         for (int k = 0; k < 5; ++k) for (int j = 0; j < 2; ++j) t.sep_pos[k][j] += a.sep_pos[k][j];
         for (int k = 0; k < kCoverageCount; ++k) for (int j = 0; j < 4; ++j) t.sep_cov[k][j] += a.sep_cov[k][j];
-        for (int k = 0; k < 20; ++k) for (int j = 0; j < 4; ++j) t.rsep[k][j] += a.rsep[k][j];
+        for (int k = 0; k < 20; ++k) for (int j = 0; j < 4; ++j) { t.rsep[k][j] += a.rsep[k][j]; t.rt[k][j] += a.rt[k][j]; }
         for (int x = 0; x < 2; ++x) for (int y = 0; y < 2; ++y) for (int z = 0; z < 3; ++z) t.pk[x][y][z] += a.pk[x][y][z];
         for (int x = 0; x < 2; ++x) for (int z = 0; z < 8; ++z) t.pq[x][z] += a.pq[x][z];
         t.prs_eng += a.prs_eng; t.prs_end += a.prs_end; t.prs_tk += a.prs_tk; t.prs_blz += a.prs_blz; t.sk_gap += a.sk_gap; t.sk_gap_n += a.sk_gap_n; t.sk_eng += a.sk_eng; t.sk_p += a.sk_p;
@@ -1328,6 +1340,8 @@ int run_qbstats(int games, int te_level, const char* id)
         const auto& y = t.cy[std::min<std::size_t>(c, 31)];
         if (y[0] > 0) std::printf("      %.2f yards a dropback (%.0f)%s", y[1] / y[0], y[0], y[2] > 0 ? "" : "\n");
         if (y[2] > 0) std::printf("; flipped on %.0f%%: %.2f yards, as drawn %.2f\n", 100 * y[2] / y[0], y[3] / y[2], (y[1] - y[3]) / std::max(1.0, y[0] - y[2]));
+        const auto& q = t.cc[std::min<std::size_t>(c, 31)];
+        if (q[0] > 0) std::printf("      passes %.0f: %.1f%% complete, %.2f yards an attempt, %.2f%% intercepted\n", q[0], 100 * q[1] / q[0], q[2] / q[0], 100 * q[3] / q[0]);
     }
     std::printf("targets by receiver: A (WR1) %.1f%%, B %.1f%%, X %.1f%%, Y (WR2) %.1f%%, the back %.1f%%\n", 100 * t.by_rcv[0] / t.tgt[5], 100 * t.by_rcv[1] / t.tgt[5], 100 * t.by_rcv[2] / t.tgt[5], 100 * t.by_rcv[3] / t.tgt[5], 100 * t.by_rcv[4] / t.tgt[5]);
     std::printf("target shares (thrown at a receiver): outside WR %.1f%%, slot WR %.1f%%, tight end %.1f%%, 2nd TE / FB %.1f%%, back %.1f%%\n",
@@ -1336,6 +1350,10 @@ int run_qbstats(int games, int te_level, const char* id)
         const char* pn[5] = {"outside WR", "slot WR", "tight end", "2nd TE / FB", "back"};
         for (int k = 0; k < 5; ++k)
             if (t.tgt[k] > 0) std::printf("  %-12s caught %4.1f%% of targets, %4.1f yards per target\n", pn[k], 100 * t.cmp[k] / t.tgt[k], t.yds[k] / t.tgt[k]);
+        std::printf("by the target's route (as drawn): targets, caught, yards per target, intercepted\n");
+        for (int k = 0; k < 20; ++k)
+            if (t.rt[k][0] > 0)
+                std::printf("  %-10s %6.0f  %5.1f%%  %5.2f  %4.2f%%\n", to_string(Route(k)), t.rt[k][0], 100 * t.rt[k][1] / t.rt[k][0], t.rt[k][2] / t.rt[k][0], 100 * t.rt[k][3] / t.rt[k][0]);
     }
     std::printf("average depth of target %.1f yards past the line (NFL ~7.5-8)\n", t.air / t.air_n);
     return 0;

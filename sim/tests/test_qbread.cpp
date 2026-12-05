@@ -74,8 +74,8 @@ TEST_CASE("every pass play has a designated first read; runs and the classic QB 
     int dagger_side[2] = {0, 0}, mesh_side[2] = {0, 0};
     for (int i = 0; i < 40; ++i) {
         PassPlay d(eleven(dagger, Coverage::Cover3, 200 + std::uint64_t(i)));
-        // The seam on the side he picked (QB realism step 5: Dagger runs to either side).
-        CHECK(d.first_read() == (d.read_side() > 0 ? 1 : 2));
+        // The deep dig on the side he picked (QB realism step 5: Dagger runs to either side; #167: the dig first).
+        CHECK(d.first_read() == (d.read_side() > 0 ? 0 : 3));
         CHECK(d.report().mirrored == (d.read_side() < 0)); // designed left: flipped when read right
         ++dagger_side[d.read_side() > 0 ? 0 : 1];
         CHECK_FALSE(d.read_plan().empty());
