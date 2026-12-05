@@ -534,17 +534,24 @@ Its own route (Rob 2026-12-04), in the option family.
 
 ## The back's jobs (Being built)
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
-- **Check-release (the rule every back's route starts from):** Drafted 2026-12-04.
-  - *What it is:* before any route the back helps protect: he steps up to his gap and reads the defender or
-    defenders he is responsible for; if one blitzes he blocks him; if none come he releases into his route.
-  - *The read:* the inside linebacker first, then the outside one (the classic double read; 1985 49ers playbook,
-    via summary).
-  - *How long he waits:* about 1 s (est.; no source gives a time); if no one has come, he releases.
+- **Check-release (the rule every back's route starts from):** Drafted 2026-12-04. **The Pass Protection Bible
+  (#174) is the source of truth for the back's protection job; more detail will come from it** (Rob 2026-12-04).
+  - *What it is:* before his route the back helps protect. His **dual read** (two defenders) comes from the
+    protection call: in a six-man slide, the two on the side the line doesn't slide to (e.g. the Mike and the Sam);
+    calls can change it (a "base" call gives the line the linebackers and the back the defensive back; a "Tom" call
+    sends him to the other side).
+  - *The read:* if one of the two blitzes he blocks him; **if both come he typically takes the inside one and the QB
+    is hot** to that side and throws quickly; a blitzer from outside the slide side is the QB's sight adjustment.
+  - *When he releases:* as soon as his dual shows coverage (a defender who has to cover a receiver isn't a blitz
+    threat); about 1 s is typical (est.), not a fixed wait. A blitzer from the line arrives fast; one from depth
+    leaves more time.
   - *Tags a play can add:* **free release** (no check, straight into the route; also the hot) and **stay** (he
     blocks the whole play).
   - *A wrong read:* releasing early, the blitzer comes free at the QB; holding too long, his route is late and the
     checkdown isn't there.
   - *The card:* a white block T, then the magenta release.
+  - *Sources:* J.T. O'Sullivan, The QB School, "How do NFL Quarterbacks Understand Pass Protection?" (transcript
+    notes: research_notes/Pass protection QB view/notes.md); 1985 49ers playbook (summary).
   - *Sim:* not built (backs either block or run a route).
 - **Option at 5 (Four Verticals):** through the B gap to 5 over the ball; sits against zone (solid), breaks out
   against inside leverage and in against outside leverage (dashed). Locked 2026-12-04.

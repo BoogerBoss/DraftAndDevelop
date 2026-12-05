@@ -1977,8 +1977,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      start: a **Coverage Bible** (every coverage: the shell, each defender's zone or man job, landmarks in yards,
      drop depths, match rules, the rotation and the disguise, what beats it) and a **Rush Bible** (rush types:
      the four-man rush, each blitz and stunt by who comes and through which gap, plus the pass-rush moves).
-     Suggested next: a **Protection Bible** (slide, man and half-slide, who picks up whom, hot and sight rules), a
-     **Run Bible** (each run scheme: the back's path and aiming point, each lineman's block, the read), a **Fronts
+     **Added to the first list (Rob 2026-12-04): a Pass Protection Bible** (slide, man and half-slide, who picks up
+     whom, the back's dual read, hot and sight adjustments; the source of truth for the back's check-release) **and a
+     Run Concept Bible** (each run scheme: the back's path and aiming point, each lineman's block, the read).
+     Suggested next: a **Fronts
      and Alignments Bible** (fronts, techniques, the box count), a **Formations Bible** (personnel, splits, motion and
      shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
      (press, off, bail, squat; release and leverage terms) so every word means one thing. Not yet scoped; the
