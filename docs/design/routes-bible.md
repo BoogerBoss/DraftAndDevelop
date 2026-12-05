@@ -265,7 +265,10 @@ later. Each field is marked on its own:
 - **Plays:** Slant-flat; sight routes.
 - **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass ?p=1554; Wilhite.
 
-### Flat
+### Flat (Arrow)
+**Arrow** is the Flat's name when a back runs it (Rob 2026-12-04): from beside the QB, the check-release (unless
+tagged free), then wide and flat to the sideline, aiming at a typical 3 yd past the line at the sideline (PSU back
+manual). Everything else is the Flat's.
 - **Release:** N/A. Locked 2026-12-04.
 - **Stem:** none; a 1-yd push upfield, then out. Locked 2026-12-04.
 - **Break:** no plant; angles out at about 15 deg to a typical 2-3 deep. Locked 2026-12-04.
@@ -273,7 +276,8 @@ later. Each field is marked on its own:
 - **After the break:** keeps running to the sideline, staying at 2-3, no climb. Locked 2026-12-04.
 - **Timing:** typical quick. Locked 2026-12-04.
 - **Spacing:** set by the concept (Slant-flat: under the slant, clear of its stem). Locked 2026-12-04.
-- **Variants:** none (the back's arrow comes with the back routes). Locked 2026-12-04.
+- **Variants:** **Snake** (Rob 2026-12-04): if he reaches the sideline without being targeted, it turns into a
+  wheel route (PSU back manual's "snake" tag). Locked 2026-12-04.
 - **Route savvy:** none. Locked 2026-12-04.
 - **Options:** none. Locked 2026-12-04.
 - **Card:** stops short where it would cross another route (under the slant).
