@@ -461,21 +461,20 @@ anything else found that fits. Each still carries every field; its branches are 
 
 ### Stick
 Its own route (Rob 2026-12-04), in the option family.
-- **Release:** N/A. Locked 2026-12-04.
-- **Stem:** typical: 5-6 (a tight end's 6), straight at the flat defender's inside shoulder. Locked 2026-12-04.
-- **Break:** decided at the top of the stem, two branches (the card draws the sit solid, the out dashed). Locked
-  2026-12-04.
+- **Release:** N/A. Drafted.
+- **Stem:** typical: 5-6 (a tight end's 6), straight at the flat defender's inside shoulder. Drafted.
+- **Break:** decided at the top of the stem, two branches (the card draws the sit solid, the out dashed). Drafted.
   - **Sit vs zone:** pivots away from the defender and settles; the ball goes on the shoulder away from him.
   - **Out vs man:** turns out toward the sideline and stays on the move.
-- **Catch spot:** typical 5-6 deep. Locked 2026-12-04.
-- **After the break:** sits on the sit; keeps moving on the out. Locked 2026-12-04.
-- **Timing:** typical quick (one step from the gun). Locked 2026-12-04.
-- **Spacing:** set by the concept (the Stick concept: a flat outside it, a clear-out over it). Locked 2026-12-04.
-- **Variants:** none. Locked 2026-12-04.
-- **Route savvy:** none. Locked 2026-12-04.
+- **Catch spot:** typical 5-6 deep. Drafted.
+- **After the break:** sits on the sit; keeps moving on the out. Drafted.
+- **Timing:** typical quick (one step from the gun). Drafted.
+- **Spacing:** set by the concept (the Stick concept: a flat outside it, a clear-out over it). Drafted.
+- **Variants:** none. Drafted.
+- **Route savvy:** none. Drafted.
 - **Options:** built into the route (the two branches). *Trigger:* read at the top of the stem: **zone**, the
   defender over him drops with his eyes on the QB; **man**, he is on him. *A wrong read:* sitting against man, his
-  man sits on him; turning out against zone, he runs toward the flat defender. Locked 2026-12-04.
+  man sits on him; turning out against zone, he runs toward the flat defender. Drafted.
 - **Card:** the sit solid, the out dashed.
 - **Sim:** not built (the sim's Option is the standard option).
 - **Plays:** Stick (concept: flat, stick, clear-out; the QB reads the flat defender; for the Reads when reviewed).
