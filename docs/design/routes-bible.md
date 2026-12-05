@@ -198,20 +198,21 @@ later. Each field is marked on its own:
 - **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass; Wilhite.
 
 ### Flat
-- **Release:** Not set.
-- **Stem:** none; straight out. Drafted.
-- **Break:** none. Drafted.
-- **Catch spot:** 2-3 deep toward the sideline. Drafted.
-- **After the break:** keeps running to the sideline. Sim only.
-- **Timing:** quick. Drafted.
-- **Spacing:** under the slant, clear of its stem. Drafted.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** Not set.
-- **Card:** stops short of the slant's stem.
-- **Sim:** `{1,4},{3,12},{4,25}`.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** none; a 1-yd push upfield, then out. Locked 2026-12-04.
+- **Break:** no plant; angles out at about 15 deg to a typical 2-3 deep. Locked 2026-12-04.
+- **Catch spot:** typical 2-3 deep, 5-8 yd outside his alignment. Locked 2026-12-04.
+- **After the break:** keeps running to the sideline, staying at 2-3, no climb. Locked 2026-12-04.
+- **Timing:** typical quick. Locked 2026-12-04.
+- **Spacing:** set by the concept (Slant-flat: under the slant, clear of its stem). Locked 2026-12-04.
+- **Variants:** none (the back's arrow comes with the back routes). Locked 2026-12-04.
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** none. Locked 2026-12-04.
+- **Card:** stops short where it would cross another route (under the slant).
+- **Sim:** `{1,4},{3,12},{4,25}` climbs to 4: cap at 3, `{1,4},{2.5,12},{3,25}`. The sim's, on Rob's word.
 - **Plays:** Slant-flat; Jet Flood (Z after motion).
-- **Sources:** Bowen (NFP).
+- **Sources:** Bowen route tree (no deeper than 2-3); PSU back manual (arrow 3 yd at the sideline);
+  reports/Route tree and route combinations.md.
 
 ### Drag (Shallow / Drive)
 **One route, three names** (Rob 2026-12-04, after a research pass of 20 coaching sources: most use drag and shallow
