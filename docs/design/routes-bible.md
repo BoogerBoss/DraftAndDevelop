@@ -690,7 +690,7 @@ zig and jerk are other names for it.
   zig and jerk, sometimes with the directions reversed; FLA calls it all the Return: fake in, go out; the Inside
   return fakes out, goes in.)
 - **Route savvy:** none. Locked 2026-12-04.
-- **Options:** none: a fixed route, a play's answer to man (not in the Option routes category). Locked 2026-12-04.
+- **Options:** none: a fixed route, a play's answer to man (not one of the named options). Locked 2026-12-04.
 - **Card:** the plain route.
 - **Sim:** not built.
 - **Plays:** none in the library yet (Y-option's man answer and Stick-nod's under route, per the research).
@@ -716,7 +716,7 @@ zig and jerk are other names for it.
 - **Sources:** PSU back manual; Horton, Complete Running Back; reports/Route tree and route combinations.md.
 
 ### Angle (Texas)
-Rewritten from Rob's definition, 2026-12-04. A fixed route, not in the Option routes category.
+Rewritten from Rob's definition, 2026-12-04. A fixed route, not one of the named options.
 Locked 2026-12-05 (Rob).
 - **Release:** from the backfield, selling a hard stem toward the flat and the sideline. Locked 2026-12-05.
 - **Stem:** hard toward the flat, so the covering linebacker (or whoever has him) usually vacates the middle and
@@ -882,11 +882,14 @@ Locked 2026-12-05 (Rob). Not in the sim yet.
 - **Plays:** none in the library yet (boot and play-action).
 - **Sources:** USA Football (FB leak-out); future_routes.md.
 
-## Option routes
-Routes whose break is decided by the coverage as he runs (Rob 2026-12-04): the standard option, the stick, and
-anything else found that fits. Each still carries every field; its branches are its options.
+## Options
+**What an option is** (Rob 2026-12-05): any combination of routes. An option is a shared stem, a read, and one
+branch for each answer to the read; each branch is any route we have, or a sit. A play can build any combination
+(#129: an option exists only when the play draws it). The named options below are **examples** we can reference,
+not routes of their own; their locked fields stay as written. The small options in each route's Options field
+(the Seam's Sit under a cap, the Drag's Sit vs zone, the Stutter drag) are options of the same kind.
 
-### Standard option (Y-option)
+### Example: Standard option (Y-option)
 - **Release:** N/A. Locked 2026-12-04.
 - **Stem:** typical: 5 ("never deeper"), aimed at the inside shoulder of the defender over him. Locked 2026-12-04.
 - **Break:** decided at 5, three branches (the route is the option; the card draws the sit solid, the out and in
@@ -914,8 +917,8 @@ anything else found that fits. Each still carries every field; its branches are 
 - **Sources:** winwiththepass H/Y option (?p=1553) and Stick/Arrow (?p=105); Wilhite Y-stick; Bleacher Report
   1794262; Stanford Daily stick concept; FirstDown PlayBook stick route; Throw Deep stick concept.
 
-### Stick
-Its own route (Rob 2026-12-04), in the option family.
+### Example: Stick
+A named option (Rob 2026-12-05; was its own route, Rob 2026-12-04).
 - **Release:** N/A. Locked 2026-12-04.
 - **Stem:** typical: 5, straight. (No defender landmark: against Cover 2 the flat defender is the corner; Rob
   2026-12-04.) Locked 2026-12-04.
@@ -943,10 +946,15 @@ Its own route (Rob 2026-12-04), in the option family.
 - **Sources:** winwiththepass Stick/Arrow (?p=105); Stanford Daily stick concept; FirstDown PlayBook TE stick route
   and stick RPO; Throw Deep stick advanced variations; Bleacher Report 1794262.
 
-### Back's option (at 5)
+### Example: Back's option (at 5)
 Moved here from the back's jobs (Rob 2026-12-05: the jobs section holds only the jobs). Used in Four Verticals.
 - Through the B gap to 5 over the ball; sits against zone (solid), breaks out against inside leverage and in
   against outside leverage (dashed). Locked 2026-12-04.
+
+### Example: Seam read (G route)
+Rob 2026-12-05: named the Seam read; a named option, not its own route. Not reviewed; every field Not set. Research: PSU back manual.
+- A **free release** (not check-release; Rob 2026-12-05), then the Seam. The read is the linebacker over him:
+  he blitzes, the Seam (the hot); he drops, a sit facing the QB in the space he left (est. 5-6).
 
 ## Blocking starts (Being built)
 Rob 2026-12-05: a block before the route is a start, not part of the route: the same block can come before any
@@ -1003,16 +1011,14 @@ Part of the commonly taught tree, or a family run across many concepts.
   to the QB.) Up through the nearest open gap into the middle, settling over the ball at a typical 5-8, turning to
   face the QB. The back's checkdown is check-release, then the Settle. Used in Slant-flat. Drawing:
   proposals/delay-draft.svg (the Delay start, then the Settle). Locked 2026-12-05 (Rob).
-- **G route (the back's "get open"):** PSU back manual: outside the tackle fast at the backer's outside shoulder;
-  backer blitzes, vertical up the seam; backer drops, stop and sit. Option routes category when reviewed.
 
-**Screens and RPO pieces**
-- **WR screen (Now, quick, hitch screen):** one step and turn back for an immediate throw, little or no line
-  release. (Rob 2026-12-05)
+**Screens** (Rob 2026-12-05: the Pop pass and the Pipe are plays, not routes; removed)
+- **WR screen (Now, quick, hitch screen):** (Rob 2026-12-05; Locked 2026-12-05) one step back, a typical 1 yd, and that's
+  it; caught a typical 1 behind where he lined up, an immediate throw. Card: a little arrow back 1 yd, its head
+  pointing toward the middle of the field at 0 deg, no in-breaking line, yellow (not a block) (proposals/wr-screen-draft.svg).
 - **Tunnel screen:** the receiver works back toward the QB behind blockers forming a tunnel. (Rob 2026-12-05)
 - **Jailbreak screen:** a receiver screen with the line releasing outside to lead.
 - **Middle screen (slip):** slips behind the line toward the middle; the line releases up the middle.
-- **Pop pass:** RPO: a quick release up the seam on the side of the run fake (secondary sources).
 
 ### One-offs
 Tricks, single-concept or single-play routes, or rare: kept for completeness, not part of the tree.
@@ -1022,7 +1028,6 @@ Tricks, single-concept or single-play routes, or rare: kept for completeness, no
 - **Throwback:** flow goes one way, he releases late the other for a throw back across the field.
 - **Back's seam:** a back straight up the seam; rare.
 - **Shovel pass** and the **Utah pass** (its overhand version): a toss to a player crossing just behind the line.
-- **Pipe:** RPO: like the pop pass, but backside.
 - **TE screen:** the running back screen with the tight end catching.
 - **Crack screen:** the outside receiver cracks inside; the slot catches behind it (unsourced).
 - **QB throwback screen** and the **tackle lateral screen:** trick plays.
@@ -1032,7 +1037,7 @@ Tricks, single-concept or single-play routes, or rare: kept for completeness, no
 Whip, Pivot, Escape or Jerk = Return; Zig or Shark = the Return's Inside return variant; Hook or Sit = Curl; Flag = Corner;
 Fly or Streak = Go; Square out = Deep out; Shoot = the back's Flat (Arrow); Juke, Two-way go or Adjuster =
 Standard option; Follow = Angle (Texas) (disputed); HB choice = the back's option; Post-sit = Post-curl; Big post =
-Post; Under = Drag (Rob 2026-12-05). Mesh is a concept and the hot route a rule, not routes.
+Post; Under = Drag (Rob 2026-12-05); G route or Get open = Seam read (Rob 2026-12-05). Mesh is a concept and the hot route a rule, not routes.
 
 ### Choice routes
 Rob 2026-12-05: choice routes as a whole get their own definition, with a lot of depth, reviewed last. Research so
