@@ -43,6 +43,7 @@ struct Front::Impl {
     std::deque<std::pair<std::string, std::function<void()>>> jobs; // (what it's doing, the job)
     FrontView view;
     bool quit = false;
+    std::atomic<bool> closing{false};   // the front is going: a running load gives up
     std::thread worker;
     // the match out in the engine (guarded by m)
     std::shared_ptr<FrontMatch> match;   // waiting for take_match
@@ -58,6 +59,7 @@ struct Front::Impl {
             quit = true;
             jobs.clear();
         }
+        closing = true; // a load in progress stops at the end of its day
         if (GameSession* x = live.load()) x->stop_request = true;
         cv.notify_all();
         if (worker.joinable()) worker.join();
@@ -221,7 +223,7 @@ struct Front::Impl {
         std::string err;
         std::unique_ptr<GameSession> loaded;
         try {
-            loaded = GameSession::load(path, err, dataDir.empty() ? DataDir() : DataDir(dataDir), &day);
+            loaded = GameSession::load(path, err, dataDir.empty() ? DataDir() : DataDir(dataDir), &day, &closing);
         } catch (const std::exception& e) {
             err = e.what();
         } catch (...) {

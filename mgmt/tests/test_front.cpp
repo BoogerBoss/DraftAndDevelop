@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <filesystem>
+#include <optional>
 #include <thread>
 
 #include "footballmgmt/front.h"
@@ -333,5 +334,53 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
     v = settle(f);
     CHECK(v.error.find("Load failed") != std::string::npos);
     CHECK(v.teamName == team); // the league on screen stays
+    fs::remove_all(dir, ec);
+}
+
+TEST_CASE("front: closing while a save loads returns soon (the replay stops)")
+{
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "fmgmt_front_quitload_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    {
+        Front f;
+        f.set_saves_dir(dir.generic_string());
+        FrontOptions o;
+        o.config = "stage4-8";
+        o.seed = 7317;
+        f.new_league(o);
+        FrontView v = settle(f);
+        REQUIRE(v.ready);
+        f.choose_team(v.teams[0].id);
+        settle(f);
+        for (int i = 0; i < 6; ++i) {
+            f.advance();
+            settle(f);
+        }
+        f.save("Long");
+        v = settle(f);
+        REQUIRE(v.saves.size() == 1);
+    }
+    std::string path;
+    {
+        Front f;
+        f.set_saves_dir(dir.generic_string());
+        path = settle(f).saves.at(0).path;
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    double closed = 0;
+    {
+        std::optional<Front> f;
+        f.emplace();
+        f->load_game(path);
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        CHECK(f->snapshot().busy);
+        const auto c0 = std::chrono::steady_clock::now();
+        f.reset(); // the game closing
+        closed = std::chrono::duration<double>(std::chrono::steady_clock::now() - c0).count();
+    }
+    MESSAGE("closing mid-load took " << closed << " s; a full load " << std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    CHECK(closed < 2.0);
     fs::remove_all(dir, ec);
 }

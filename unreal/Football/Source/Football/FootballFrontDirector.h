@@ -75,5 +75,10 @@ private:
 	FString GoArgs;            // -FootballFrontArgs
 	bool bAutoContinue = false; // -FootballFrontContinue
 	FString SaveAs;             // -FootballFrontSave=<name>: save once the stops are done (then -FootballFrontLoad=<name>)
+	FString Press;              // -FootballFrontPress=<label>: press the page's first button with that label (after -FootballFrontGo)
+	FString LoadSave;           // -FootballFrontLoad=<name or path>: loaded on the first tick
+	float PressWait = 0.f;
+	FString PressOn;            // the -FootballFrontGo screen the press waits for
+	bool bStartShot = false;    // -FootballFrontStart: no league built, shoot the start screen
 	int AutoContinueState = 0;  // 0 not yet, 1 stepping, 2 stopped
 };

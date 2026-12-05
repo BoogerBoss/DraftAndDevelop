@@ -6,6 +6,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -41,15 +42,17 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
 	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
 	FParse::Value(Cmd, TEXT("FootballFrontSave="), SaveAs);
-	FString LoadSave;
+	FParse::Value(Cmd, TEXT("FootballFrontPress="), Press, false);
+	bStartShot = FParse::Param(Cmd, TEXT("FootballFrontStart"));
+	if (bStartShot) AutoStops = FMath::Max(AutoStops, 0); // the check ticks, nothing to sim
 	if (FParse::Value(Cmd, TEXT("FootballFrontLoad="), LoadSave))
 	{
-		// a save by name (in the saves folder) or by path: loaded instead of a new league
+		// a save by name (in the saves folder) or by path: loaded instead of a new league (on the first tick, once the
+		// engine is up, as a player's load would be)
 		if (!LoadSave.EndsWith(TEXT(".json"))) LoadSave = FPaths::Combine(UTF8_TO_TCHAR(SavesDir().c_str()), LoadSave + TEXT(".json"));
-		Front->load_game(TCHAR_TO_UTF8(*LoadSave));
 		AutoStops = FMath::Max(AutoStops, 0);
 	}
-	else if (AutoStops >= 0 || !ShotPath.IsEmpty())
+	else if (!bStartShot && (AutoStops >= 0 || !ShotPath.IsEmpty()))
 	{
 		fmgmt::FrontOptions O;
 		O.config = "stage4-8";
@@ -74,7 +77,10 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (Root) Root->RemoveFromParent();
 	Root = nullptr;
 	ShellScreen = nullptr;
+	UE_LOG(LogTemp, Display, TEXT("Front: closing (%hs)"), Front ? Front->snapshot().busyText.c_str() : "");
+	const double Closing = FPlatformTime::Seconds();
 	Front.reset(); // stops the worker; a running Continue ends at the end of its day
+	UE_LOG(LogTemp, Display, TEXT("Front: closed in %.1f s"), FPlatformTime::Seconds() - Closing);
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -210,6 +216,13 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		}
 		return;
 	}
+	if (!LoadSave.IsEmpty())
+	{
+		Front->load_game(TCHAR_TO_UTF8(*LoadSave));
+		UE_LOG(LogTemp, Display, TEXT("Front: loading %s"), *LoadSave);
+		LoadSave.Empty();
+		return;
+	}
 	const fmgmt::FrontView V = Front->snapshot();
 	if (V.busy) { SettledFor = 0.f; return; }
 	if (V.ready && !V.chosen && V.error.empty())
@@ -252,9 +265,40 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		FString Sec, Scr;
 		if (!GoTo.Split(TEXT("/"), &Sec, &Scr)) { Sec = GoTo; Scr = TEXT("Hub"); }
 		Shell->Go(TCHAR_TO_UTF8(*Sec), TCHAR_TO_UTF8(*Scr));
+		PressOn = Scr;
 		if (!GoArgs.IsEmpty()) Shell->PageAct("arg:" + std::string(TCHAR_TO_UTF8(*GoArgs)));
 		GoTo.Empty();
 		SettledFor = 0.f;
+	}
+	if (!Press.IsEmpty() && GoTo.IsEmpty() && Shell.IsValid() && V.chosen && V.page.screen == TCHAR_TO_UTF8(*PressOn) && (PressWait += DeltaSeconds) >= 1.f)
+	{
+		// a second on the page first: the shell runs a command only once its own view of the page is settled
+		// the check's click: the first button on the page (a buttons row or a table cell) with that label
+		const std::string Want = TCHAR_TO_UTF8(*Press);
+		std::string Action;
+		for (const fmgmt::ui::Block& B : V.page.blocks)
+		{
+			for (const fmgmt::ui::Button& Bt : B.buttons)
+				if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
+			for (const auto& Row : B.rows)
+				for (const fmgmt::ui::Cell& C : Row)
+					for (const fmgmt::ui::Button& Bt : C.buttons)
+						if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
+		}
+		UE_LOG(LogTemp, Display, TEXT("FootballFrontPress %s on %hs/%hs: %hs"), *Press, V.page.section.c_str(), V.page.screen.c_str(),
+			Action.empty() ? "no such button" : Action.c_str());
+		if (!Action.empty()) Shell->PageAct(Action);
+		Press.Empty();
+		SettledFor = 0.f;
+		return;
+	}
+	if (bStartShot && !ShotPath.IsEmpty() && !V.ready)
+	{
+		// the start screen (no league): its load list comes from the saves folder
+		SettledFor += DeltaSeconds;
+		if (!bShotTaken && SettledFor >= ShotTime) { FScreenshotRequest::RequestScreenshot(ShotPath, true, false); bShotTaken = true; }
+		else if (bShotTaken && SettledFor >= ShotTime + 1.f) FPlatformMisc::RequestExit(false, TEXT("FootballShot"));
+		return;
 	}
 	if (ShotPath.IsEmpty() || !(V.chosen || !V.error.empty())) return;
 	SettledFor += DeltaSeconds;

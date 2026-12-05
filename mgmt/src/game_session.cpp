@@ -397,6 +397,7 @@ Stop GameSession::run_days(int endDay)
     Stop s;
     for (int guard = 0; guard < 800; ++guard) {
         if (endDay >= 0 && w().today >= endDay) break; // a replay of a Continue that was stopped there
+        if (cancelled()) break;                         // a load called off
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -431,7 +432,7 @@ Stop GameSession::fast_forward(int day)
     stop_request = false;
     const int target = day;
     if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_); // a replay of one that was stopped early
-    while (w().today < day && (replaying_ || !stop_request.exchange(false))) {
+    while (w().today < day && !cancelled() && (replaying_ || !stop_request.exchange(false))) {
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -1258,7 +1259,8 @@ SaveInfo GameSession::peek(const std::string& path)
     return out;
 }
 
-std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::string& error, const DataDir& dir, std::atomic<int>* day)
+std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::string& error, const DataDir& dir, std::atomic<int>* day,
+                                               const std::atomic<bool>* cancel)
 {
     error.clear();
     Json j;
@@ -1311,7 +1313,12 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             s->engine_.human = [self](const SimMatch& m) { return self->played_.at(m.request.id); };
         }
         s->replaying_ = true;
+        s->cancel_ = cancel;
         for (const auto& e : journal) {
+            if (s->cancelled()) {
+                error = "load cancelled";
+                return nullptr;
+            }
             const std::string op = e.value("op", "");
             if (op != "played" && op != "advance" && op != "fast_forward" && s->w().today != e.value("day", s->w().today)) {
                 error = "the save went differently by " + date_label(e.value("day", 0)) + " (the game has changed since it was saved)";
@@ -1348,12 +1355,13 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
                 error = "unknown command in the save: " + op;
                 return nullptr;
             }
-            if (s->stop_request.load()) {
-                error = "load stopped";
+            if (s->stop_request.load() || s->cancelled()) {
+                error = s->cancelled() ? "load cancelled" : "load stopped";
                 return nullptr;
             }
         }
         s->replaying_ = false;
+        s->cancel_ = nullptr;
         s->engine_.mine = nullptr;
         s->engine_.human = nullptr;
         s->played_.clear();

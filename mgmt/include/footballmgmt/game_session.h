@@ -180,9 +180,10 @@ public:
     // checks itself on load (the day, the transaction count and a fingerprint of every player must come out the same)
     // and says so if the code has changed under it. Loading takes as long as simming the same days did.
     std::string save(const std::string& path) const; // "" or why not
-    // The loaded session, or null with `error` set. `day`, if given, follows the replay (the day it has reached).
+    // The loaded session, or null with `error` set. `day`, if given, follows the replay (the day it has reached);
+    // `cancel`, if given and set (any thread), stops the replay at the end of its day: null, "load cancelled".
     static std::unique_ptr<GameSession> load(const std::string& path, std::string& error, const DataDir& dir = DataDir(),
-                                             std::atomic<int>* day = nullptr);
+                                             std::atomic<int>* day = nullptr, const std::atomic<bool>* cancel = nullptr);
     static SaveInfo peek(const std::string& path);
 
     // --- expiring contracts (#40 A2; the Expiring contracts stop, the day before the negotiating window)
@@ -260,6 +261,8 @@ private:
     Json journal_ = Json::array();       // every command since the league began (save and load)
     bool replaying_ = false;             // load is replaying the journal (nothing is journalled twice)
     int replayEnd_ = -1;                 // load: the day the command being replayed ended on
+    const std::atomic<bool>* cancel_ = nullptr; // load: set, the replay stops (the game closing)
+    bool cancelled() const { return cancel_ && cancel_->load(); }
     std::map<std::string, SimBoxScore> played_; // load: games played outside the engine, by game id
     PlanChoice plan_;                    // your game plan (unset parts: the staff's)
     std::vector<PlanRecord> planRecords_;

@@ -259,6 +259,7 @@ void SFootballShell::PageAct(const std::string& Action)
 		return;
 	}
 	if (Front && !V.busy) Front->page_act(Action);
+	else UE_LOG(LogTemp, Display, TEXT("Shell: %hs not run (busy: %hs)"), Action.c_str(), V.busyText.c_str());
 }
 
 // ---------------------------------------------------------------- navigation

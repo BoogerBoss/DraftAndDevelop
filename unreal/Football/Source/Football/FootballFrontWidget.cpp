@@ -127,7 +127,7 @@ TSharedRef<SWidget> SFootballFront::BuildStart()
 			if (!S.ok || Listed == 8) continue;
 			if (Listed++ == 0) Box->AddSlot().AutoHeight().Padding(0, 24, 0, 8)[Label("Or load a save", 14, true, kGold)];
 			const std::string Path = S.path;
-			Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Button(S.name + "   ·   " + S.config, [F, Path] { F->load_game(Path); }, true, 13)];
+			Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Button(S.name + "   ·   " + S.team + ", " + S.date, [F, Path] { F->load_game(Path); }, true, 13)];
 		}
 	}
 	if (!V.error.empty()) Box->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[Label(V.error, 12, false, kRed)];

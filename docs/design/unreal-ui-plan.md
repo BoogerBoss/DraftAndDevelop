@@ -65,7 +65,9 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      metric group pills then < metric >, Tidbits by team and tag). The prototype's column-header sorting is the Sort by row.
    - *Home's own (2026-12-05):* To-do (the bell; open items or All, Accept / OK, Delegate, Go to), Save and load (the
      front's page: Save as <team date>, the saves newest first with Load and Overwrite; saves in `Saved/FootballSaves`,
-     `-FootballSaves=<dir>`; the start screen lists them too). Shots: `-FootballFrontSave=<name>`, `-FootballFrontLoad=<name>`.
+     `-FootballSaves=<dir>`; the start screen lists them too, with team and date). Closing the game mid-load stops the replay
+     at the end of its day. Shots: `-FootballFrontSave=<name>`, `-FootballFrontLoad=<name>` (on the first tick), `-FootballFrontStart`
+     (the start screen, no league), `-FootballFrontPress=<label>` (after `-FootballFrontGo`: presses the page's first button with that label).
    - *Batch 5, Draft:* Draft room (who's on the clock, To my pick / Next pick / Let my staff pick / Finish today, your
      board with Draft on each player when you're on the clock, the picks so far beside it), Draft results.
 
