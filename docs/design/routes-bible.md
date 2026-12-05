@@ -384,6 +384,25 @@ concept names). Rob 2026-12-05: "shallow" is no longer a name for it; the Shallo
 - **Sources:** reports/Route tree and route combinations.md and the 2026-12-04 crosser pass (Smart Football, Gonzalez,
   Wilhite, WRWR, winwiththepass, footballplaycard, Bowen, PFF, Osgood); Throw Deep glossary (no deeper than 6-8, drifting deeper); Bowen, Coach Kou, Coiner (Dagger's drag).
 
+### In
+Rob 2026-12-05: its own route, not a Dig variant (Z-in, a play name, was dropped). Not in the sim yet. Locked
+2026-12-05 (Rob).
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** straight, a typical 5-6. Locked 2026-12-05.
+- **Break:** a sharp plant, square in at 0 deg (flat across). Locked 2026-12-05.
+- **Catch spot:** a typical 5-6 deep, a few yards inside his alignment, thrown as he comes out of the break. Locked 2026-12-05.
+- **After the break:** keeps running across. Locked 2026-12-05.
+- **Timing:** quick. Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
+- **Route savvy:** none. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the plain route. Locked 2026-12-05.
+- **Sim:** not built.
+- **Plays:** none in the library yet (Levels' quick in).
+- **Sources:** NGS route shares (in about 9% of wideout routes); Levels concept notes (quick in at about 5);
+  reports/Route tree and route combinations.md.
+
 ### Dig
 - **Release:** N/A. Locked 2026-12-04.
 - **Stem:** typical: 12, straight. Locked 2026-12-04.
@@ -470,6 +489,9 @@ climbs. Not in the sim yet; drawing: proposals/low-cross-draft.svg. Locked 2026-
 - **Timing:** typical rhythm. Locked 2026-12-04.
 - **Spacing:** set by the concept (Curl-flat: a high-low on the flat defender). Locked 2026-12-04.
 - **Variants:** none (the comeback breaks outside and is its own route; the post-curl is a post variant). Locked 2026-12-04.
+  **Outside curl** (Rob 2026-12-05; the older trees' "outside hook"): the same stem to 12, then back toward the QB at
+  45 deg outside, caught a typical 10 deep, about 2 outside; sits facing the QB. Shallower than the Comeback (stem
+  15, caught 12-13). Drafted.
 - **Route savvy:** **sell the go**: he stems at the corner's outside shoulder as if heading up the sideline, so the
   corner turns his hips to run, then plants and comes back inside to 10 (Rob 2026-12-05). A per-snap chance by
   route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
@@ -862,7 +884,6 @@ research_notes/Route tree and route combinations/future_routes.md (2026-12-05).
 Part of the commonly taught tree, or a family run across many concepts.
 
 **Breaking and crossing**
-- **Z-in:** queued from the review order; not yet researched in detail.
 
 **Double moves**
 - **Sluggo (slant-and-go):** about a 4-step slant stem, two steps inside, then go. The most-run double move.
