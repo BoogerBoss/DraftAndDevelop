@@ -537,11 +537,33 @@ he reaches the sideline untargeted.
 - **Sources:** Horton (Coaches Insider); Scouting Academy ITP glossary; USA Football blog 7062; Throw Deep Y-cross;
   reports/Route tree and route combinations.md.
 
-### Stick-nod, Bubble, Stalk, Screen
+### Stick-nod
+A fixed double move off the Stick (Rob 2026-12-05). Locked 2026-12-05.
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** straight up to a typical 5, selling the Stick. Locked 2026-12-05.
+- **Break:** the nod: a head fake and 1-2 outside at about 45 deg off the line, as if breaking out on the stick;
+  then he turns upfield into the seam, bending slightly inside, a typical half to one yard inside of where the nod
+  ended over the next 10 or so (est.). Locked 2026-12-05.
+- **Catch spot:** deep, past a typical 15 (est.). Locked 2026-12-05.
+- **After the break:** keeps running up the seam, inside of where the nod ended. Locked 2026-12-05.
+- **Timing:** deep: a deep drop with a hitch, since the fake costs time. Locked 2026-12-05.
+- **Spacing:** set by the concept; in Stick-nod the inside receiver on his side usually runs a whip underneath to
+  hold the inside linebacker. Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
+- **Route savvy:** selling the stick: he sinks his hips and looks back at the QB at 5 before the nod. A per-snap
+  chance by route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Options:** none: the nod is fixed. Locked 2026-12-05.
+- **Card:** the plain route.
+- **Sim:** `{5,0},{6,1},{36,1.5}`: the nod matches; the vertical drifts half a yard outside where it should end about a
+  yard inside. Fix: the vertical leg bends slightly inside.
+- **Plays:** Stick-nod.
+- **Sources:** 49ers All-22 (49erswebzone); Throw Deep Publishing; FirstDown PlayBook (Y-Stick-Pump);
+  proposals/167-play-visuals/turf/pass/research-notes.md; reports/Route tree and route combinations.md.
+
+### Bubble, Stalk, Screen
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
-| Stick-nod | `{5,0},{6,1},{36,1.5}` | Stick-nod |
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |
 | Stalk | `{1,0}`, then blocks | Bubble |
 | Screen | `{1.5,3},{3,4.5},{3,5.5}` | RB screen |
@@ -636,6 +658,18 @@ Its own route (Rob 2026-12-04), in the option family.
   QB. Drafted.
 - **Check-release, swing (Dagger):** blitz check, then a swing to his side, settling 2-3 behind the line short of
   the slot. Drafted. The sim has no check-release yet (play data for later).
+
+## Future routes (not in the sim yet)
+Rob 2026-12-05: the routes the sim already runs are reviewed first; these wait until then. Each gets the full field
+list when it is reviewed. The Comeback keeps its place above (not reviewed, not in the sim).
+
+### G route (the back's "get open")
+Every field Not set. Research only (PSU back manual): he gets outside the tackle fast, attacking the backer's
+outside shoulder; if the backer blitzes he goes vertical up the seam, if the backer drops he stops and sits. A back's
+option route with a vertical branch, so it belongs in the Option routes category when reviewed.
+
+### Queued for review
+Sail, snag, glance, double moves, Z-in (from the review order in reports/Route tree and route combinations.md).
 
 ## Reads (Being built)
 
