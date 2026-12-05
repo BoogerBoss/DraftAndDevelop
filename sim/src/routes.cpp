@@ -1,8 +1,7 @@
 // Route conversions (docs/research/football-philosophy/12-deep-qb-reads.md 3.2-3.4; Phase A5):
 // receivers read man or zone and the shell, and adjust - crossers and digs sit in zone windows,
 // curls and hitches slide away from the nearest underneath defender, the seam splits the safeties,
-// bends away from the post or sits under a cap, the corner flattens against two-high and pushes
-// against one-high - and on 3rd down the sit routes go to the sticks. The QB knows the
+// bends away from the post or sits under a cap - and on 3rd down the sit routes go to the sticks. The QB knows the
 // conversion (they share the read), so his lead follows the new route.
 //
 // Only with the read engine: the classic QB (PassSetup::classic_qb) keeps the old fixed routes.
@@ -24,7 +23,6 @@ enum : std::uint8_t {
     kSat = 1,      // a sit / settle has been decided
     kShifted = 2,  // a curl / hitch has slid
     kSeamRead = 4, // the seam read is done
-    kCornerRead = 8,
     kOption = 16,  // the option's break is decided
 };
 
@@ -32,6 +30,8 @@ enum : std::uint8_t {
 
 // 3rd and 4th down with 3+ to go (12 3.3): the sit routes' stems go to the sticks - hitch
 // max(6, to go + 1) up to 9, curl max(12, to go + 2) up to 15, dig max(12, to go + 1).
+// Not called (Rob 2026-12-05: no automatic stretch); kept for the per-route pre-play / pre-snap
+// toggle that replaces it (QB Pre-snap Bible, #174, not built yet).
 void PassPlay::routes_to_sticks()
 {
     if (setup_.classic_qb || setup_.run >= 0 || setup_.down < 3 || setup_.to_go < 3) return;
@@ -175,7 +175,6 @@ void PassPlay::convert_routes()
             }
             break;
         case Route::Drag:
-        case Route::Shallow:
             // Zone: settle in the first window once across the middle (a yard past it, at his depth -
             // 4+ yards downfield - nobody within 4 yards). Man: run through.
             if (!rcv_man_[u] && !(done & kSat) && wp >= 1 && r.pos.x >= yards(4) && r.pos.y * out < -yards(1) && nobody_within(r.pos, yards(4)))
@@ -246,20 +245,6 @@ void PassPlay::convert_routes()
                     path = {Vec2{yards(40), Scalar(0.5) * (mid + safety_y)}};
                     wp = 0;
                 }
-            }
-            break;
-        case Route::Corner:
-            // At the top of the stem: flatten against two-high (30 degrees, caught 15-18 under the
-            // half safety), push against one-high (50 degrees, to 22+ past the curl-flat).
-            if (!(done & kCornerRead) && wp == 1 && path.size() == 2) {
-                done |= kCornerRead;
-                if (rcv_man_[u] || shell_read_ == Shell::Zero) break;
-                const Vec2 stem = path[0];
-                Vec2 p = shell_read_ == Shell::Open ? stem + Vec2{yards(4.5), out * yards(8)} : stem + Vec2{yards(12), out * yards(10)};
-                p.y = clamp(p.y, -kSideline + 3, kSideline - 3);
-                Vec2 ext = p + (shell_read_ == Shell::Open ? Vec2{yards(1), out * yards(6)} : Vec2{yards(6), out * yards(2)});
-                ext.y = clamp(ext.y, -kSideline + 3, kSideline - 3);
-                path = {stem, p, ext};
             }
             break;
         default: break;

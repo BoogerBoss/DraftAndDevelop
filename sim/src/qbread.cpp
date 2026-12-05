@@ -336,6 +336,8 @@ int PassPlay::step_choice(const ReadStep& s, int lag, bool& trigger)
 // The window decides whether now (12 7.4): his judgement of the window against a bar by air
 // distance - 1.2 m short (under 10 yards), 1.4 m intermediate, 1.6 m deep - lowered 0.3 m with a
 // rusher on him.
+// The low drag (Routes Bible, Drag): T, a guess - past the far tackle (2.8 m off the ball) by a yard.
+constexpr Scalar kLowDragBar = Scalar(0.8), kFarTackleClear = Scalar(2.8 + 0.9144);
 bool PassPlay::read_veto(int i, Scalar extra)
 {
     if (i < 0 || blocking(i)) return false;
@@ -349,6 +351,12 @@ bool PassPlay::read_veto(int i, Scalar extra)
     // Trust (#34 fix pass): he gives a better receiver a tighter window - kTrust x (quality - 0.75)
     // m (0.29 m at 99, -0.18 at 60): the star wins it even covered.
     bar -= kTrust * (receiver_quality(i) - Scalar(0.75));
+    // A low drag (Routes Bible, Drag; Rob 2026-12-04): at 1-3 deep, still behind the line's bodies, the throw works poorly,
+    // so he usually waits until the drag clears the far tackle - kLowDragBar m more until then (rarer, never ruled out).
+    if (route_of(i) == Route::Drag && depth_of(i) > 0 && depth_of(i) <= 3) {
+        const Scalar out = start_[std::size_t(i)].y >= 0 ? Scalar(1) : Scalar(-1);
+        if (w_.body(receivers_[std::size_t(i)]).pos.y * out > -kFarTackleClear) bar += kLowDragBar;
+    }
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
         // lead = 0.30 x anticipation s (QbRatings::anticipation_r), judging the window where the break
@@ -519,7 +527,6 @@ void PassPlay::presnap_read()
             if (flip != mirror_) {
                 mirror_ = flip;
                 for (int i = 0; i < 4; ++i) build_path(i, start_[std::size_t(i)]);
-                routes_to_sticks();
             }
             report_.mirrored = mirror_;
         }
@@ -731,7 +738,7 @@ Input PassPlay::read_qb_ai()
     auto te_late = [&](int rcv) {
         if (!inline_te(rcv)) return Scalar(0);
         const Route rt = route_of(rcv);
-        return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag || rt == Route::Shallow ? Scalar(0.25) : Scalar(0);
+        return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag ? Scalar(0.25) : Scalar(0);
     };
     // Max protection's read (Rob 2026-11-20): with two kept in to block (Max), the two or three
     // routes left are a shot - he reads them deepest first and throws to the first whose window

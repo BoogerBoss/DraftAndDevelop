@@ -251,11 +251,11 @@ BodyParams qb_params(const QbRatings& r);
 // Stalk - no route, he blocks the man over him; Screen - the back's slip screen behind the line.
 // Swing (QB realism Q6, Rob 2026-11-22): the back arcs out from beside the QB to the flat and stays behind the line
 // (caught 1-3 yd behind it), then turns upfield.
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
 // A route's shape in yards from where he lines up: points (downfield, outward), outward = toward his own sideline. The
 // path the receiver runs (route_shape in passplay.cpp); the play-call screen's diagrams draw it too.
-std::vector<Vec2> route_path(Route r);
+std::vector<Vec2> route_path(Route r, Scalar depth = 0); // depth: the play's depth for the route (yd; 0 = its own)
 // A route's depth for the receiver's route ratings (#89 C): 0 short (under 10 yd), 1 medium (10-19), 2 deep.
 inline int route_depth(Route r)
 {
@@ -406,6 +406,9 @@ struct PassConcept {
     // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
     // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
     int te_route = -1;
+    // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth). Today the
+    // drag (1-6, its own 6).
+    std::array<Scalar, 5> depth{};
     // A tight-end concept (Rob 2026-11-18): routes[] and the read are by the tight end's side - slot 0
     // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -
     // and the read starts on his side.
@@ -941,6 +944,7 @@ public:
     bool linebacker(int d) const { return d >= 0 && d < 7 && lb_[std::size_t(d)]; } // a base-package linebacker in a nickel's place
     // The route receiver i runs (the concept's, or the tight end's substitute).
     Route route_of(int i) const;
+    Scalar depth_of(int i) const; // the play's depth for his route (yd; 0 = the route's own)
     void build_path(int i, Vec2 spot);
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.

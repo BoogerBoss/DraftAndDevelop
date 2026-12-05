@@ -483,7 +483,7 @@ R (man coverage technique: rubs), numbers T. `PassPlay::rubs`.
     between 5% and 80%.
   - **Picked:** he's at 40% speed for 14-24 ticks. One roll per 40 ticks.
 - Zone defenders are never picked (they pass crossers off).
-- **Mesh routes:** the drag and the shallow cross a yard apart (section 13).
+- **Mesh routes:** the two drags (at 6 and 5) cross a yard apart (section 13).
 
 ## 9. Brackets
 
@@ -936,15 +936,14 @@ sideline. The back's depths count from the line.
 | Go | (40, 0) |
 | Seam | (40, -1.5) |
 | Slant | (4.5, 0) → (6.5, -3.5) → (16.5, -21): a 4.5-yd stem, then 30 deg off the line, the catch at 6.5 deep and 3.5 inside, and the 30 deg line held past the catch spot; after the catch he turns upfield as any carrier does (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Slant; was (3, 0) → (6.5, -6) → (11, -16) → (12, -30), a 3-yd stem then flattening. Not built yet: the fat-then-skinny variant and the sit-vs-zone option. Measured at batch end) |
-| Out | (10, 0) → (10, 8) → (10, 25) |
+| Out | (5, 0) → (5, 8) → (5, 25): a quick out, square at 5 (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was 7, and this row still said 10). Measured at batch end |
 | Dig | (12, 0) → (12, -14) → (12, -30) |
 | Post | (12, 0) → (30, -18): a 12-yd stem, then 45 deg off the line toward the goal post, still stretching the field vertically (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Post; was (32, -12), about 59 deg off the line). From a wide slot the 45 path crosses toward the far hash. Measured at batch end |
-| Corner | (12, 0) → (28, 10) |
-| Curl | (12, 0) → (10, -1.5) |
+| Corner | (12, 0) → (19, 7) → (30, 18): 45 deg toward the front pylon, caught 14-20, on to the sideline (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was (28, 10)). Measured at batch end |
+| Curl | (12, 0) → (10, -2): back at 45 deg (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was (10, -1.5), about 53 deg). Measured at batch end |
 | Hitch | (6, 0) → (5, 0) |
-| Flat | (1, 4) → (3, 12) → (4, 25) |
-| Drag | (3, -1) → (6, -20) → (6, -35) |
-| Shallow | (2, -1) → (5, -20) → (5, -35): a yard under the drag (the mesh) |
+| Flat | (1, 4) → (2.5, 12) → (3, 25): capped at 3 deep (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was 3, climbing to 4). Measured at batch end |
+| Drag | (R, -1) → (D, -20) → (D, -35), D the play's depth (1-6; its own 6), R = D - 3 (D / 2 at 4 and under): the inside release, a 9 deg climb, then flat across (at 5 the old shallow's path, so Mesh's drags pass a yard apart). Drag and shallow are one route (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04): Mesh's shallow is a drag at 5 (was its own route, (2, -1) → (5, -20) → (5, -35)). At 1-3 deep the QB wants 0.8 m more window (T) until the drag is a yard past the far tackle: behind the line's bodies the throw works poorly, so it's rarer, never ruled out. A play sets the depth on the assignment (`"depth": 5`); only the drag takes one so far (the playbook checker). Measured at batch end |
 | Deep dig | (15, 0) → (15, -14) → (15, -30): Dagger's dig, under the seam (R: 12 6.8) |
 
 Routes stay 3 m inside the sidelines and short of the end line.
@@ -957,7 +956,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
     10% at 75 as before, 2% at 99; was 0.25 - 0.20 x route running).
   - **Settling against zone** (#89 A): every slide away from an underneath defender below (option, curl,
     hitch) is x(1 + 2 x (coverage recognition - 0.75)), at least 0: 1.48 at 99, 0.5 at 50.
-  - **Drag / shallow vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
+  - **Drag vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
     yd: he settles there (stopping takes his braking distance). Vs man: runs through.
   - **Dig / deep dig vs zone against two-high:** 17 yd across from his spot with nobody within 4 yd:
     he sits (in the hole past the hook, in front of the safety). One-high or man: runs through.
@@ -967,10 +966,12 @@ Routes stay 3 m inside the sidelines and short of the end line.
     other side, bend to the post (30, -8). Two-high: capped (a defender within 3 yd over the top and
     one 3+ yd underneath) sit at 13; otherwise split - aim halfway between the middle of the two
     safeties and his side's safety.
-  - **Corner** at the top of the stem: two-high flatten ((12, 0) -> (16.5, 8): caught 15-18 under the
-    half safety); one-high push ((12, 0) -> (24, 10), past the curl-flat). Man or zero: as drawn.
-  - **3rd and 4th down with 3+ to go:** stems to the sticks - hitch max(6, to go + 1) up to 9, curl
-    max(12, to go + 2) up to 15, dig max(12, to go + 1) up to 15.
+  - **Corner:** none - it runs as drawn (Rob 2026-12-04, #129: a route converts only when the play draws the option; was flatten
+    vs two-high to (16.5, 8), push vs one-high to (24, 10)).
+  - **3rd and 4th down:** none - routes run as drawn (Rob 2026-12-05). The old automatic stretch (3+ to go: hitch
+    max(6, to go + 1) up to 9, curl max(12, to go + 2) up to 15, dig max(12, to go + 1) up to 15) is off; a
+    per-route pre-play / pre-snap toggle replaces it (QB Pre-snap Bible, #174, not built). The QB's own sticks
+    deferral (section 12) stays. Measured at batch end.
 
 | Concept | A | B | X | Y | RB | Classic read order | Reads from |
 |---|---|---|---|---|---|---|---|
@@ -979,7 +980,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
 | Smash | hitch | corner | corner | hitch | flat | B X A Y RB | 1.3 |
 | Dagger | deep dig | seam | drag | curl | flat | A X B Y RB (#167; was A B Y X RB) | 1.6 |
 | Curl-flat | curl | flat | flat | curl | drag | A Y B X RB | 1.2 |
-| Mesh | post | drag | shallow | corner | flat | B X Y A RB | 1.2 |
+| Mesh | post | drag | drag at 5 | corner | flat | B X Y A RB | 1.2 |
 | Y-option (by the tight end's side) | go (#1 his side) | **option** (the Y) | drag (#2 away) | dig (#1 away) | flat | Y, #1 away, #1 his side, #2 away, RB | 1.3 |
 | Stick-nod (by the tight end's side) | hitch (#1 his side) | **stick-nod** (the Y) | seam (#2 away) | post (#1 away) | flat | Y, #1 away, #1 his side, RB, #2 away | 1.6 |
 | PA cross (by the tight end's side) | post (#1 his side) | dig (the Y's cross at 12) | drag (#2 away) | go (#1 away) | flat after the fake | #1 his side, Y, RB, #2 away, #1 away | 2.0 |

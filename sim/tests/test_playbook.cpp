@@ -48,7 +48,7 @@ const std::vector<PassConcept>& legacy_playbook()
             {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Swing}, {1, 2, 0, 3, 4}, 1.3},
             {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Swing}, {0, 2, 1, 3, 4}, 1.6}, // (#167: dig, drag, seam, curl)
             {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
-            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Swing}, {1, 2, 3, 0, 4}, 1.2},
+            {"Mesh", {R::Post, R::Drag, R::Drag, R::Corner, R::Swing}, {1, 2, 3, 0, 4}, 1.2},
             // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
             {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Swing}, {1, 3, 0, 2, 4}, 1.3},
             {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Swing}, {1, 3, 0, 4, 2}, 1.6},
