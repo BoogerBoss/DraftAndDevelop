@@ -859,6 +859,27 @@ The back's screen (Rob 2026-12-05); screens for receivers and tight ends are sep
 - **Sources:** Karlo, Detachment Screens (Coaches Insider, high school clinic); Brewer, Screen your way to success
   (American Football Quarterly, UNC); Coach Kou (college screens); proposals/167-play-visuals/turf/pass/research-notes.md.
 
+## Specialty routes
+Rob 2026-12-05: routes with a special start (a sold block, a delay) rather than a plain release; not double moves.
+
+### Leak
+Locked 2026-12-05 (Rob). Not in the sim yet.
+- **Release:** the **sold run block** start (Blocking starts): usually a down block for a typical 1 s. Locked 2026-12-05.
+- **Stem:** none: he slips off the block and releases across the formation, away from the run fake's flow. Locked 2026-12-05.
+- **Break:** none: he climbs gradually across the field. Locked 2026-12-05.
+- **Catch spot:** a typical 5-8 deep on the far side, near the flat (est.). Locked 2026-12-05.
+- **After the break:** keeps running toward the far sideline. Locked 2026-12-05.
+- **Timing:** delayed, off play-action. Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
+- **Variants:** **Deep leak**: climbs to a typical 15-20 on the far side instead (est.). Locked 2026-12-05.
+- **Route savvy:** none. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** a white block T (the sold down block), then the magenta release across the formation (Rob 2026-12-05;
+  proposals/leak-draft.svg). Locked 2026-12-05.
+- **Sim:** not built.
+- **Plays:** none in the library yet (boot and play-action).
+- **Sources:** USA Football (FB leak-out); future_routes.md.
+
 ## Option routes
 Routes whose break is decided by the coverage as he runs (Rob 2026-12-04): the standard option, the stick, and
 anything else found that fits. Each still carries every field; its branches are its options.
@@ -925,7 +946,11 @@ Moved here from the back's jobs (Rob 2026-12-05: the jobs section holds only the
 - Through the B gap to 5 over the ball; sits against zone (solid), breaks out against inside leverage and in
   against outside leverage (dashed). Locked 2026-12-04.
 
-## The back's jobs (Being built)
+## Blocking starts (Being built)
+Rob 2026-12-05: a block before the route is a start, not part of the route: the same block can come before any
+route (the Leak's sold down block could lead into a different route). Every blocking start is defined in the Runs
+and Blocking Bible (#174) as well (the check-release's protection side in the Pass Protection Bible); here, what
+it means for the route. Any player can have one; the back's are listed first.
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
 - **Check-release (the rule every back's route starts from):** Locked 2026-12-04. **The Pass Protection Bible
   (#174) is the source of truth for the back's protection job; more detail will come from it** (Rob 2026-12-04).
@@ -946,8 +971,10 @@ Moved here from the back's jobs (Rob 2026-12-05: the jobs section holds only the
   - *Sources:* J.T. O'Sullivan, The QB School, "How do NFL Quarterbacks Understand Pass Protection?" (transcript
     notes: research_notes/Pass protection QB view/notes.md); 1985 49ers playbook (summary).
   - *Sim:* not built (backs either block or run a route).
-- **The jobs, and nothing else here** (Rob 2026-12-05): **check-release**, **free release** and **stay**. A play
-  names the job, then the route (e.g. "check-release, then the Swing"); the routes live in their own entries. The
+- **The starts, and nothing else here** (Rob 2026-12-05): **check-release**, **free release**, **stay**, and
+  (Rob 2026-12-05) the **sold run block** (the Leak's start: a down block or similar for a typical 1 s, then the
+  release) and the **shown pass block**, called the **Delay** (a pass set for a typical 1-1.5 s, then the release).
+  A play names the start, then the route (e.g. "check-release, then the Swing"); the routes live in their own entries. The
   sim has no check-release yet (play data for later).
 
 ## Sim fixes waiting to send (Tweaks and fixes)
@@ -968,18 +995,15 @@ research_notes/Route tree and route combinations/future_routes.md (2026-12-05).
 ### Standard routes
 Part of the commonly taught tree, or a family run across many concepts.
 
-**Breaking and crossing**
-
-**Double moves**
-- **Leak:** play-action: sells a run block down the line, then releases behind the flow to the backside flat or
-  deep.
-- **Delay:** shows a pass block for a 1-2 count, then releases into the vacated middle.
+**Specialty routes** (Rob 2026-12-05: their own category; not double moves)
+- **Settle (settle over the ball):** (Rob 2026-12-05: a hook over the ball; any blocking start can come before
+  it. The Delay is only the start, under Blocking starts. Its own route, not a Curl variant: it doesn't work back
+  to the QB.) Up through the nearest open gap into the middle, settling over the ball at a typical 5-8, turning to
+  face the QB. The back's checkdown is check-release, then the Settle. Used in Slant-flat. Drawing:
+  proposals/delay-draft.svg (the Delay start, then the Settle). Locked 2026-12-05 (Rob).
 - **Under:** a shallow inside release under the linebackers, finishing 3-6 deep on the far side (name unsourced;
   may be the Drag at a set depth).
 - **Drag-flat (cross-flat):** a drag that bends to the far flat, the boot's drag leg (name unsourced).
-- **Settle over the ball (the back's checkdown):** up through the nearest open gap, usually the A gap, to a
-  typical 5 past the line over the ball, turning to face the QB (Rob 2026-12-05: moved from the back's jobs; to be
-  defined as a route on its own). Used in Slant-flat.
 - **G route (the back's "get open"):** PSU back manual: outside the tackle fast at the backer's outside shoulder;
   backer blitzes, vertical up the seam; backer drops, stop and sit. Option routes category when reviewed.
 
@@ -1036,7 +1060,7 @@ with our Standard option, which is settled separately. Every field Not set.
 - **Key defender:** the flat defender (the corner against Cover 2): he widens, the slant; he sits inside, the flat.
   Drafted.
 - **Checkdown:** the back settling over the ball. Drafted. **Hot:** Not set.
-- **The back:** check-release, then Settle over the ball (a future route). Drafted.
+- **The back:** check-release, then the Settle (a future route). Drafted.
 
 ### Dagger (Dagger, Dagger Bend)
 - **Drop and timing:** about 3 steps from the gun (the sim uses "deep"). Locked 2026-12-04 (sent to Tweaks and

@@ -1981,7 +1981,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      whom, the back's dual read, hot and sight adjustments; the source of truth for the back's check-release) **and a
      Runs and Blocking Bible** (renamed from Run Concept Bible, Rob 2026-12-05: each run scheme: the back's path and
      aiming point, each lineman's block, the read; and receiver blocking, the stalk's block in full, for runs and
-     screens alike).
+     screens alike; and every blocking start that comes before a route, Rob 2026-12-05: the sold run block (the
+     Leak's), the shown pass block (the Delay), so the same block can lead into any route; the Routes Bible's
+     Blocking starts section points here).
      Suggested next: a **Fronts
      and Alignments Bible** (fronts, techniques, the box count), a **Formations Bible** (personnel, splits, motion and
      shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
