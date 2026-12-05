@@ -15,6 +15,9 @@ later. Each field is marked on its own:
 ## Rules for every route
 - **A route isn't tied to a position or an alignment** (Rob 2026-12-04): any eligible player can run any route from
   anywhere; play callers get creative.
+- **No absolute gameplay rules** (Rob 2026-12-04): what players do on the field is written as what they usually do
+  and what works well or badly, never as something that can't happen; the sim makes the poor choice rarer and worse,
+  not impossible.
 - **Depths, widths and timing are typical, not absolute** (Rob 2026-12-04). Every yard figure here is the route's usual
   number; **a play may set its own depth** (an out at 8). What stays fixed is the route's identity: the break type
   and angle, what he does after the break, and the savvy version, all carried to the play's depth (the out's savvy
@@ -27,6 +30,8 @@ later. Each field is marked on its own:
   route's savvy version (#175).
 - **Angles are fixed: the angle is what makes the route** (Rob 2026-12-04). A different break angle is a
   different route or a named variant, never a play's setting.
+- **Backs' depths count from the line of scrimmage too** (Rob 2026-12-04), not from where he lines up (the sim
+  stores a back's path from his alignment; convert).
 - **Yards from the snap spot**, never field landmarks (Rob 2026-12-04, #167 Q4). Depths count from the line of
   scrimmage; widths from the receiver's own alignment, "out" toward his sideline, "in" toward the ball.
 - **Break angles are measured off the line of scrimmage** (0 = flat across, 90 = straight upfield) (Rob 2026-12-04).
@@ -104,41 +109,68 @@ later. Each field is marked on its own:
   combinations.md.
 
 ### Seam
-- **Release:** Not set.
+- **Release:** N/A. Locked 2026-12-04.
 - **Stem:** straight up, outside the hash, **no inside drift**. Locked 2026-12-04.
 - **Break:** none in the base route; **no coded read** (#129). Locked 2026-12-04.
-- **Catch spot:** Not set.
+- **Catch spot:** deep, past 15 (est.), between the hash and the numbers, away from the safety. Locked 2026-12-04.
 - **After the break:** keeps running. Locked 2026-12-04.
-- **Timing:** deep drop. Sim only.
-- **Spacing:** Not set.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** **Bender** (Four Verticals Bender): **one slot only** (two would meet), **when the middle is open
-  (two-high):** bends about 30 deg inside at 12, splitting the safeties at 18-20; against one-high he stays on the
-  seam, away from the middle safety. Locked 2026-12-04. Dagger Bend's skinny post at 10-12 vs two-high: Drafted.
+- **Timing:** typical rhythm (intermediate): from the tight end's spot it's right over the ball, so it can come out
+  faster than a deep route (Rob 2026-12-04). Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Drift seam** (Rob 2026-12-04): the same seam stem, starting to bend inside at about 10 and angling
+  toward the middle at about 75-80 deg off the line (est.; no source gives an angle). **The intent:** work into the
+  space over the ball behind the linebackers, or beat the Tampa 2 middle linebacker in a foot race down the middle.
+  Typically off play-action (Shanahan-style "Drift": 49ers film room, Drift Swirl). Locked 2026-12-04.
+- **Route savvy:** **stacking**, as on the go: once past his defender he gets directly in front of him. Locked 2026-12-04.
+- **Options:** **Bender** (Four Verticals Bender; Dagger Bend draws the same option at 10-12). Locked 2026-12-04.
+  - *What it is:* against two deep safeties one slot bends inside between them; against a single middle safety he
+    stays on the seam, away from him.
+  - *The trigger:* read at the snap and his first steps: **middle open** (two high safeties) or **middle closed**
+    (one).
+  - *The rule:* **one slot only** (two would meet), named by the play. At a typical 12 he bends to **60 deg off the
+    line** (the research's "about 30 deg inside", measured from straight up), splitting the safeties at 18-20.
+    Against one-high, the base seam. If the QB leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* bending into a middle safety, a likely interception; staying on the seam against two-high, he
+    runs into the half safety.
+  - *The card:* the base seam solid; the bend a dashed line from the stem.
 - **Card:** straight; drawn behind a shallower route it crosses (Dagger's dig).
-- **Sim:** `{40,-1.5}` drifts inside, and the coded read is backwards (bends vs one-high, sits at 13 vs two-high).
-  Fix: #171, the 3d session's, on Rob's word there.
-- **Plays:** Four Verticals (and Bender, Stop), Dagger, Outs, Stick-nod, RB screen.
-- **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook).
+- **Sim:** `{40,-1.5}` drifts inside (that is now the Drift seam variant's idea, not the base), and the coded read is
+  backwards (bends vs one-high, sits at 13 vs two-high). Fix: #171, the 3d session's, on Rob's word there.
+- **Plays:** Four Verticals (and Bender, Stop), Dagger (and Dagger Bend), Outs, Stick-nod, RB screen.
+- **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook); Smart Football.
 
 ### Corner
-- **Release:** Not set.
-- **Stem:** typical: 10-12 yd. Locked 2026-12-04.
-- **Break:** for the front pylon (the back pylon inside the 20); type and angle Not set.
-- **Catch spot:** about 14-20 (a line drive about 14, lofted about 20); never 28. Locked 2026-12-04.
-- **After the break:** keeps running to the sideline. Not set beyond that.
-- **Timing:** Sim only.
-- **Spacing:** over the hitch (the high-low). Locked 2026-12-04.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** **Sit** (Smash Sit): sits down against a deep corner (Cover 3, a high quarters corner). Locked
-  2026-12-04. Against man the angle is set by leverage, not drawn.
-- **Card:** solid to the catch, the Sit dashed on Smash Sit.
+- **Release:** from outside, a hard inside release (he breaks back outside over it); against press, inside for 5-7
+  steps as if on a crossing route, then whips back outside (winwiththepass). From the slot, N/A. Locked 2026-12-04.
+- **Stem:** typical: 10-12 yd. Locked 2026-12-04. (Research flag, not reopened: pro sources stem it 12-15.)
+- **Break:** sharp plant, **45 deg toward the front pylon** (the back pylon inside the 20). Locked 2026-12-04.
+- **Catch spot:** typical 14-20 (a line drive about 14, lofted about 20); never 28. Locked 2026-12-04. (Pro sources catch it
+  18-22.)
+- **After the break:** keeps running toward the pylon and the sideline. Against man he adjusts his line a little to
+  his defender's leverage, flatter when the defender is high on his shoulder, steeper when he's under (settling, not
+  an option; Fisher; Rob 2026-12-04). Locked 2026-12-04.
+- **Timing:** typical rhythm to deep. Locked 2026-12-04.
+- **Spacing:** set by the concept (Smash: over the hitch, the high-low). Locked 2026-12-04.
+- **Variants:** none (corner-post and post-corner double moves later). Locked 2026-12-04.
+- **Route savvy:** a head nod inside to sell the post, then the break (the post's savvy mirrored). Locked 2026-12-04.
+- **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
+  published (Smash Fade is a separate play using the Go's Fade).
+  - *What it is:* against a deep corner he sits instead of running the corner into him; otherwise the corner.
+  - *The trigger:* read at the top of the stem: **sit**, the corner is still deep over him (Cover 3, a high
+    quarters corner); **run**, the corner squats or plays man.
+  - *The rule:* he sits at about the top of his stem, about 1 yd outside his alignment, facing the QB, under the
+    deep corner (Fisher's Smash). If the QB leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* sitting against a squatting corner, the deep throw is lost; running against a deep corner, the
+    throw goes into him.
+  - *The card:* the base corner solid; the sit a dashed hook back down from the top of the stem.
+- **Card:** solid to the catch, the Sit dashed on Smash Sit. The leverage flattening against man is shown on the
+  full play view (#169), not the small card (Rob 2026-12-04).
 - **Sim:** `{12,0},{28,10}` runs to 28, and routes.cpp flattens every corner vs two-high and pushes it vs one-high,
-  against #129. Fix: the 3d session's data work, on Rob's word there.
+  against #129. Fix: 45 deg, `{12,0},{19,7}` and on to the sideline; remove the coded bending. The sim's, on
+  Rob's word.
 - **Plays:** Smash, Smash Sit.
-- **Sources:** winwiththepass; wrwr substack; Wilhite; American Football Monthly (Fisher); Throw Deep; Glazier.
+- **Sources:** winwiththepass; wrwr substack; Wilhite; American Football Monthly (Fisher); Throw Deep; Glazier;
+  Bowen; USA Football (Oklahoma's Smash Fade).
 
 ### Hitch
 - **Release:** N/A. Locked 2026-12-04.
@@ -229,11 +261,14 @@ later. Each field is marked on its own:
 - **Sim:** the 30 deg slant and the 30 deg sight slant are committed (52431c4). Built, not committed (Tweaks and
   fixes, 2026-12-04): `{4.5,0},{6.5,-3.5},{16.5,-21}`, holding the 30 line past the catch. Not built: the
   fat-then-skinny variant and the sit option (need play-data support). The deeper stem left Slant-flat's read
-  window (0.95-1.45 s, set for the 3-yd stem) too early: Slant-flat fell to 57.8% complete; retune waits on Rob.
+  window (0.95-1.45 s, set for the 3-yd stem) too early: Slant-flat fell to 57.8% complete; Tweaks and fixes retuned it (Rob 2026-12-04).
 - **Plays:** Slant-flat; sight routes.
 - **Sources:** Throw Deep glossary; Bowen route tree (Bleacher Report); winwiththepass ?p=1554; Wilhite.
 
-### Flat
+### Flat (Arrow)
+**Arrow** is the Flat's name when a back runs it (Rob 2026-12-04): from beside the QB, the check-release (unless
+tagged free), then wide and flat to the sideline, aiming at a typical 3 yd past the line at the sideline (PSU back
+manual). Everything else is the Flat's.
 - **Release:** N/A. Locked 2026-12-04.
 - **Stem:** none; a 1-yd push upfield, then out. Locked 2026-12-04.
 - **Break:** no plant; angles out at about 15 deg to a typical 2-3 deep. Locked 2026-12-04.
@@ -241,7 +276,8 @@ later. Each field is marked on its own:
 - **After the break:** keeps running to the sideline, staying at 2-3, no climb. Locked 2026-12-04.
 - **Timing:** typical quick. Locked 2026-12-04.
 - **Spacing:** set by the concept (Slant-flat: under the slant, clear of its stem). Locked 2026-12-04.
-- **Variants:** none (the back's arrow comes with the back routes). Locked 2026-12-04.
+- **Variants:** **Snake** (Rob 2026-12-04): if he reaches the sideline without being targeted, it turns into a
+  wheel route (PSU back manual's "snake" tag). Locked 2026-12-04.
 - **Route savvy:** none. Locked 2026-12-04.
 - **Options:** none. Locked 2026-12-04.
 - **Card:** stops short where it would cross another route (under the slant).
@@ -260,8 +296,9 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   across (0 deg). Locked 2026-12-04.
 - **Catch spot:** typical 5-6 deep, from over the ball to past the far hash. Locked 2026-12-04.
 - **After the break:** keeps running across toward the far sideline. Locked 2026-12-04.
-- **Timing:** rhythm for the standard 4-6; varies by concept and depth (Rob 2026-12-04). **Never thrown while he
-  is behind the line's bodies**: at 1-3 deep he is open only once he clears the far tackle. Locked 2026-12-04.
+- **Timing:** rhythm for the standard 4-6; varies by concept and depth (Rob 2026-12-04). At 1-3 deep, throwing
+  while he's still behind the line's bodies doesn't work well, so the QB usually waits until he clears the far
+  tackle (a tendency, not a rule: Rob 2026-12-04, no absolute rules). Locked 2026-12-04.
 - **Spacing:** set by the concept, not the route (Rob 2026-12-04): e.g. Dagger keeps it about 5 yd under the deep
   dig, Mesh's two drags pass about a yard apart. Locked 2026-12-04.
 - **Variants:** none. (The deep cross is its own route: a different angle and job.)
@@ -322,20 +359,33 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   reports/Route tree and route combinations.md.
 
 ### Curl
-- **Release:** Not set.
-- **Stem:** typical: 12. Drafted.
-- **Break:** back about 45 deg inside. Drafted.
-- **Catch spot:** 10, facing the QB. Drafted.
-- **After the break:** sits. Drafted.
-- **Timing:** Not set.
-- **Spacing:** Not set.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** Not set (Curl-flat's research: sits vs zone, turns out at 10 vs man).
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 12, straight, at full speed. Locked 2026-12-04.
+- **Break:** sharp plant, coming back toward the QB at 45 deg inside. Locked 2026-12-04.
+- **Catch spot:** typical 10 deep, about 2 inside. Locked 2026-12-04.
+- **After the break:** sits facing the QB (settling 1-2 yd into open grass, like the hitch). Locked 2026-12-04.
+- **Timing:** typical rhythm. Locked 2026-12-04.
+- **Spacing:** set by the concept (Curl-flat: a high-low on the flat defender). Locked 2026-12-04.
+- **Variants:** none (the comeback breaks outside and is its own route; the post-curl is a post variant). Locked 2026-12-04.
+- **Route savvy:** **sell the go**: the stem at full speed, eyes upfield, so the corner bails, then the plant.
+  Drafted (a suggestion; no source names one).
+- **Options:** **Out vs man** (Rob 2026-12-04; a play draws it and is named for it, e.g. Curl-flat Out). Locked 2026-12-04.
+  - *What it is:* against man the curl turns out to the sideline instead of sitting in front of his man; against
+    zone it stays the base curl.
+  - *The trigger:* read through the stem and at the plant: **man**, a defender is turned and running with him, on
+    his hip; **zone**, the defender over him drops to an area with his eyes on the QB.
+  - *The rule:* against man he plants at 10-12 and breaks out flat toward the sideline, away from his man's
+    leverage, the ball thrown as he comes out of the break; against zone, the base curl.
+  - *A wrong read:* calling zone man, he runs out of the window toward the flat defender; calling man zone, he
+    sits in front of his man (a breakup or an interception).
+  - *The card:* the base curl solid; the out a dashed line flat to the sideline from the top of the stem.
+  - *Sources:* Coiner, PlaybookTech Curl-flat (curl sits vs zone, keeps moving, turning out at 10, vs man).
 - **Card:** as the sim.
-- **Sim:** `{12,0},{10,-1.5}`, matches.
+- **Sim:** `{12,0},{10,-1.5}` comes back about 53 deg: to 45, `{12,0},{10,-2}`. The sim's, on Rob's word. The out
+  option is not built.
 - **Plays:** Dagger (backside), Curl-flat.
-- **Sources:** Coiner (PlaybookTech).
+- **Sources:** Throw Deep (10-12); Bowen (12-15); Coiner (PlaybookTech); reports/Route tree and route
+  combinations.md.
 
 ### Post
 - **Release:** N/A. Drafted.
@@ -375,21 +425,138 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   back about 45 deg toward the sideline, caught about 12-15 (Bowen; Coach Kou; USA Football's step rule, search
   summary). Every other field Not set; the sim has no comeback.
 
-### Option, Stick-nod, Bubble, Stalk, Screen, Swing
+### Whip (Return)
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical 2-3, angled inside at about 35 deg (est.; sources give 30-45), selling an in-breaking route.
+  Locked 2026-12-04.
+- **Break:** a hard plant, then back out toward the sideline at 0 deg. Locked 2026-12-04.
+- **Catch spot:** typical 3-4 deep, around his original alignment or just outside it. Locked 2026-12-04.
+- **After the break:** keeps running toward the sideline, away from his man. Locked 2026-12-04.
+- **Timing:** typical quick to rhythm; patient on the fake until the defender commits (Wilhite: wait for the Mike
+  to cross his face), so a little later than a quick out. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Zig** (Rob 2026-12-04): the whip mirrored, a fake outside, then the plant and back inside. Locked 2026-12-04.
+  (Names overlap in the sources: whip, return, pivot and zig, sometimes with the directions reversed; FLA uses whip =
+  in then out, zig = out then in.)
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** none: a fixed route, a play's answer to man (not in the Option routes category). Locked 2026-12-04.
+- **Card:** the plain route.
+- **Sim:** not built.
+- **Plays:** none in the library yet (Y-option's man answer and Stick-nod's under route, per the research).
+- **Sources:** Throw Deep glossary; Wilhite Y-stick; viqtorysports route guide; xsosfootball; reports/Route tree
+  and route combinations.md.
+
+### Swing
+- **Release:** N/A (from beside the QB out to his side). Locked 2026-12-04.
+- **Stem:** none. Locked 2026-12-04.
+- **Break:** none; arcs out and gently upfield, wide and fast, no dip backward first (PSU back manual). Locked 2026-12-04.
+- **Catch spot:** typical 1-2 behind the line, near the numbers, about 10-12 wide of his alignment. Locked 2026-12-04.
+- **After the break:** turns upfield after the catch. Locked 2026-12-04.
+- **Timing:** typical quick to rhythm; usually the checkdown. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Flare**: dips back 1-2 first, then arcs out on a slower, rounder path (Horton, Complete Running
+  Back: 3-4 back toward the boundary). Locked 2026-12-04.
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** none. Locked 2026-12-04.
+- **Card:** magenta after the white check T when the play uses the check-release (Dagger's check-swing); gold on a
+  free release.
+- **Sim:** `{0.5,3},{1.5,7},{2.5,10},{3,12}` from a gun back 5 deep, matches. The flare is not built.
+- **Plays:** Dagger (check-swing).
+- **Sources:** PSU back manual; Horton, Complete Running Back; reports/Route tree and route combinations.md.
+
+### Stick-nod, Bubble, Stalk, Screen
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
-| Option | `{6,0}`, the break decided at 5 | Y-option |
 | Stick-nod | `{5,0},{6,1},{36,1.5}` | Stick-nod |
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |
 | Stalk | `{1,0}`, then blocks | Bubble |
 | Screen | `{1.5,3},{3,4.5},{3,5.5}` | RB screen |
-| Swing | `{0.5,3},{1.5,7},{2.5,10},{3,12}` | several |
 
 Each gets the full field list when its play is reviewed.
 
+## Option routes
+Routes whose break is decided by the coverage as he runs (Rob 2026-12-04): the standard option, the stick, and
+anything else found that fits. Each still carries every field; its branches are its options.
+
+### Standard option (Y-option)
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 5 ("never deeper"), aimed at the inside shoulder of the defender over him. Locked 2026-12-04.
+- **Break:** decided at 5, three branches (the route is the option; the card draws the sit solid, the out and in
+  dashed, as the back's option at 5). Locked 2026-12-04.
+  - **Sit vs zone:** settles in the window facing the QB.
+  - **Out vs inside leverage** (man): breaks flat to the sideline, 0 deg.
+  - **In vs outside leverage** (man): breaks flat inside, 0 deg.
+- **Catch spot:** typical 5 deep. Locked 2026-12-04.
+- **After the break:** sits on the sit; on the out or in keeps running away from his man. Locked 2026-12-04.
+- **Timing:** typical rhythm; the ball off the 5th step under centre (3rd from the gun), no reset. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:**
+  - **Option slant** (Rob 2026-12-04): sit vs zone, out vs inside leverage, **slant vs outside leverage** (the
+    slant's 30 deg break from the top of the stem).
+- **Route savvy:** none (Rob 2026-12-04). Locked 2026-12-04.
+- **Options:** built into the route (the branches above). The **whip** (fake in, back out), the second answer vs
+  man, is its own route for later.
+  - *The trigger:* read at 5: **zone**, the defender over him drops with his eyes on the QB; **man**, he is on him,
+    and his leverage (inside or outside) picks the break.
+  - *A wrong read:* sitting against man, his man sits on him; breaking into the defender's leverage, the throw is
+    contested.
+- **Card:** the sit solid, the out and in (or slant) dashed.
+- **Sim:** Option `{6,0}`, the break decided at 5, matches. Option slant not built.
+- **Plays:** Y-option; Four Verticals' back (the same option from the backfield).
+- **Sources:** winwiththepass H/Y option (?p=1553) and Stick/Arrow (?p=105); Wilhite Y-stick; Bleacher Report
+  1794262; Stanford Daily stick concept; FirstDown PlayBook stick route; Throw Deep stick concept.
+
+### Stick
+Its own route (Rob 2026-12-04), in the option family.
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical: 5, straight. (No defender landmark: against Cover 2 the flat defender is the corner; Rob
+  2026-12-04.) Locked 2026-12-04.
+- **Break:** decided at the top of the stem, **three branches** (Rob 2026-12-04; the card draws the hitch solid,
+  the two outs dashed). Locked 2026-12-04.
+  - **Hitch** (vs zone, a window right where he stops): turns back to face the QB at 5 and sits.
+  - **Out and sit** (vs zone, a defender over the hitch spot): turns out at 5 and sits in the window between the
+    hook defender and the flat defender, facing the QB.
+  - **Out** (vs man): turns out at 5 toward the sideline and keeps running, away from his man.
+- **Catch spot:** typical 5 deep. Locked 2026-12-04.
+- **After the break:** sits on the hitch and the out-and-sit; keeps running on the out. Locked 2026-12-04.
+- **Timing:** typical quick (one step from the gun). Locked 2026-12-04.
+- **Spacing:** set by the concept (the Stick concept: a flat outside it, a clear-out over it). Locked 2026-12-04.
+- **Variants:** **Two-way stick** (Rob 2026-12-04): two branches only: **sit vs zone** (pivots away from the
+  defender and settles, the ball on the shoulder away from him) and **out vs man** (turns out and stays on the
+  move).
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** built into the route (the three branches). *Trigger:* read at the top of the stem: **zone**, the
+  defender over him drops with his eyes on the QB; then the hitch if the spot in front of him is open, the out and
+  sit if a defender sits over it; **man**, a defender is on him: the out. *A wrong read:* sitting against man, his
+  man sits on him; running the out against zone, he runs toward the flat defender. Locked 2026-12-04.
+- **Card:** the hitch solid, the two outs dashed.
+- **Sim:** not built (the sim's Option is the standard option).
+- **Plays:** Stick (concept: flat, stick, clear-out; the QB reads the flat defender; for the Reads when reviewed).
+- **Sources:** winwiththepass Stick/Arrow (?p=105); Stanford Daily stick concept; FirstDown PlayBook TE stick route
+  and stick RPO; Throw Deep stick advanced variations; Bleacher Report 1794262.
+
 ## The back's jobs (Being built)
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
+- **Check-release (the rule every back's route starts from):** Locked 2026-12-04. **The Pass Protection Bible
+  (#174) is the source of truth for the back's protection job; more detail will come from it** (Rob 2026-12-04).
+  - *What it is:* before his route the back helps protect. His **dual read** (two defenders) comes from the
+    protection call: in a six-man slide, the two on the side the line doesn't slide to (e.g. the Mike and the Sam);
+    calls can change it (a "base" call gives the line the linebackers and the back the defensive back; a "Tom" call
+    sends him to the other side).
+  - *The read:* if one of the two blitzes he blocks him; **if both come he typically takes the inside one and the QB
+    is hot** to that side and throws quickly; a blitzer from outside the slide side is the QB's sight adjustment.
+  - *When he releases:* as soon as his dual shows coverage (a defender who has to cover a receiver isn't a blitz
+    threat); about 1 s is typical (est.), not a fixed wait. A blitzer from the line arrives fast; one from depth
+    leaves more time.
+  - *Tags a play can add:* **free release** (no check, straight into the route; also the hot) and **stay** (he
+    blocks the whole play).
+  - *A wrong read:* releasing early, the blitzer comes free at the QB; holding too long, his route is late and the
+    checkdown isn't there.
+  - *The card:* a white block T, then the magenta release.
+  - *Sources:* J.T. O'Sullivan, The QB School, "How do NFL Quarterbacks Understand Pass Protection?" (transcript
+    notes: research_notes/Pass protection QB view/notes.md); 1985 49ers playbook (summary).
+  - *Sim:* not built (backs either block or run a route).
 - **Option at 5 (Four Verticals):** through the B gap to 5 over the ball; sits against zone (solid), breaks out
   against inside leverage and in against outside leverage (dashed). Locked 2026-12-04.
 - **Check-release, settle (Slant-flat):** blitz check, then up the A gap to settle at 5 over the ball facing the

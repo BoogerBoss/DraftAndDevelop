@@ -1977,15 +1977,18 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      start: a **Coverage Bible** (every coverage: the shell, each defender's zone or man job, landmarks in yards,
      drop depths, match rules, the rotation and the disguise, what beats it) and a **Rush Bible** (rush types:
      the four-man rush, each blitz and stunt by who comes and through which gap, plus the pass-rush moves).
-     Suggested next: a **Protection Bible** (slide, man and half-slide, who picks up whom, hot and sight rules), a
-     **Run Bible** (each run scheme: the back's path and aiming point, each lineman's block, the read), a **Fronts
+     **Added to the first list (Rob 2026-12-04): a Pass Protection Bible** (slide, man and half-slide, who picks up
+     whom, the back's dual read, hot and sight adjustments; the source of truth for the back's check-release) **and a
+     Run Concept Bible** (each run scheme: the back's path and aiming point, each lineman's block, the read).
+     Suggested next: a **Fronts
      and Alignments Bible** (fronts, techniques, the box count), a **Formations Bible** (personnel, splits, motion and
      shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
      (press, off, bail, squat; release and leverage terms) so every word means one thing. Not yet scoped; the
      Coverage and Rush Bibles first. **Added (Rob 2026-12-04): a QB Pre-snap Bible**: what the QB reads before the
      snap (the shell, the box count, leverage, motion tells), the checks and alerts he can make, and when; tied to
      #141's tells and the coverage recognition rating. Don't forget the back-shoulder ball (Rob 2026-12-04): a
-     placement the QB throws and the receiver stops and turns back to, not a route. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
+     placement the QB throws and the receiver stops and turns back to, not a route. And half-field reads (Rob
+     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
      defence shows and reads before the snap (alignment, the shell and its disguise, the box, motion checks and
      adjustments, the calls and who makes them).
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
