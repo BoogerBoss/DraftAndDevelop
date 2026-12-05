@@ -27,6 +27,8 @@ later. Each field is marked on its own:
   route's savvy version (#175).
 - **Angles are fixed: the angle is what makes the route** (Rob 2026-12-04). A different break angle is a
   different route or a named variant, never a play's setting.
+- **Backs' depths count from the line of scrimmage too** (Rob 2026-12-04), not from where he lines up (the sim
+  stores a back's path from his alignment; convert).
 - **Yards from the snap spot**, never field landmarks (Rob 2026-12-04, #167 Q4). Depths count from the line of
   scrimmage; widths from the receiver's own alignment, "out" toward his sideline, "in" toward the ball.
 - **Break angles are measured off the line of scrimmage** (0 = flat across, 90 = straight upfield) (Rob 2026-12-04).
@@ -436,7 +438,25 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
 - **Sources:** Throw Deep glossary; Wilhite Y-stick; viqtorysports route guide; xsosfootball; reports/Route tree
   and route combinations.md.
 
-### Stick-nod, Bubble, Stalk, Screen, Swing
+### Swing
+- **Release:** N/A (from beside the QB out to his side). Locked 2026-12-04.
+- **Stem:** none. Locked 2026-12-04.
+- **Break:** none; arcs out and gently upfield, wide and fast, no dip backward first (PSU back manual). Locked 2026-12-04.
+- **Catch spot:** typical 1-2 behind the line, near the numbers, about 10-12 wide of his alignment. Locked 2026-12-04.
+- **After the break:** turns upfield after the catch. Locked 2026-12-04.
+- **Timing:** typical quick to rhythm; usually the checkdown. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Flare**: dips back 1-2 first, then arcs out on a slower, rounder path (Horton, Complete Running
+  Back: 3-4 back toward the boundary). Locked 2026-12-04.
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** none. Locked 2026-12-04.
+- **Card:** magenta after the white check T when the play uses the check-release (Dagger's check-swing); gold on a
+  free release.
+- **Sim:** `{0.5,3},{1.5,7},{2.5,10},{3,12}` from a gun back 5 deep, matches. The flare is not built.
+- **Plays:** Dagger (check-swing).
+- **Sources:** PSU back manual; Horton, Complete Running Back; reports/Route tree and route combinations.md.
+
+### Stick-nod, Bubble, Stalk, Screen
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
 |---|---|---|
@@ -444,7 +464,6 @@ Every field Not set except the sim's path (Sim only):
 | Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |
 | Stalk | `{1,0}`, then blocks | Bubble |
 | Screen | `{1.5,3},{3,4.5},{3,5.5}` | RB screen |
-| Swing | `{0.5,3},{1.5,7},{2.5,10},{3,12}` | several |
 
 Each gets the full field list when its play is reviewed.
 
