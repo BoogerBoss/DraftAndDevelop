@@ -104,23 +104,35 @@ later. Each field is marked on its own:
   combinations.md.
 
 ### Seam
-- **Release:** Not set.
+- **Release:** N/A. Locked 2026-12-04.
 - **Stem:** straight up, outside the hash, **no inside drift**. Locked 2026-12-04.
 - **Break:** none in the base route; **no coded read** (#129). Locked 2026-12-04.
-- **Catch spot:** Not set.
+- **Catch spot:** deep, past 15 (est.), between the hash and the numbers, away from the safety. Locked 2026-12-04.
 - **After the break:** keeps running. Locked 2026-12-04.
-- **Timing:** deep drop. Sim only.
-- **Spacing:** Not set.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** **Bender** (Four Verticals Bender): **one slot only** (two would meet), **when the middle is open
-  (two-high):** bends about 30 deg inside at 12, splitting the safeties at 18-20; against one-high he stays on the
-  seam, away from the middle safety. Locked 2026-12-04. Dagger Bend's skinny post at 10-12 vs two-high: Drafted.
+- **Timing:** typical rhythm (intermediate): from the tight end's spot it's right over the ball, so it can come out
+  faster than a deep route (Rob 2026-12-04). Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Drift seam** (Rob 2026-12-04): the same seam stem, starting to bend inside at about 10 and angling
+  toward the middle at about 75-80 deg off the line (est.; no source gives an angle). **The intent:** work into the
+  space over the ball behind the linebackers, or beat the Tampa 2 middle linebacker in a foot race down the middle.
+  Typically off play-action (Shanahan-style "Drift": 49ers film room, Drift Swirl). Locked 2026-12-04.
+- **Route savvy:** **stacking**, as on the go: once past his defender he gets directly in front of him. Locked 2026-12-04.
+- **Options:** **Bender** (Four Verticals Bender; Dagger Bend draws the same option at 10-12). Locked 2026-12-04.
+  - *What it is:* against two deep safeties one slot bends inside between them; against a single middle safety he
+    stays on the seam, away from him.
+  - *The trigger:* read at the snap and his first steps: **middle open** (two high safeties) or **middle closed**
+    (one).
+  - *The rule:* **one slot only** (two would meet), named by the play. At a typical 12 he bends to **60 deg off the
+    line** (the research's "about 30 deg inside", measured from straight up), splitting the safeties at 18-20.
+    Against one-high, the base seam. If the QB leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* bending into a middle safety, a likely interception; staying on the seam against two-high, he
+    runs into the half safety.
+  - *The card:* the base seam solid; the bend a dashed line from the stem.
 - **Card:** straight; drawn behind a shallower route it crosses (Dagger's dig).
-- **Sim:** `{40,-1.5}` drifts inside, and the coded read is backwards (bends vs one-high, sits at 13 vs two-high).
-  Fix: #171, the 3d session's, on Rob's word there.
-- **Plays:** Four Verticals (and Bender, Stop), Dagger, Outs, Stick-nod, RB screen.
-- **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook).
+- **Sim:** `{40,-1.5}` drifts inside (that is now the Drift seam variant's idea, not the base), and the coded read is
+  backwards (bends vs one-high, sits at 13 vs two-high). Fix: #171, the 3d session's, on Rob's word there.
+- **Plays:** Four Verticals (and Bender, Stop), Dagger (and Dagger Bend), Outs, Stick-nod, RB screen.
+- **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook); Smart Football.
 
 ### Corner
 - **Release:** from outside, a hard inside release (he breaks back outside over it); against press, inside for 5-7
