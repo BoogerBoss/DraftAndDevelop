@@ -1988,7 +1988,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      snap (the shell, the box count, leverage, motion tells), the checks and alerts he can make, and when; tied to
      #141's tells and the coverage recognition rating. Don't forget the back-shoulder ball (Rob 2026-12-04): a
      placement the QB throws and the receiver stops and turns back to, not a route. And half-field reads (Rob
-     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
+     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. And the stretch to the sticks (Rob 2026-12-05): on 3rd and 4th down, deepening a route to the line to gain is a per-route toggle, set in the play before the game and changeable at the line before the snap, not an automatic receiver adjustment. **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
      defence shows and reads before the snap (alignment, the shell and its disguise, the box, motion checks and
      adjustments, the calls and who makes them).
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
