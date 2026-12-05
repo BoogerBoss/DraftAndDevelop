@@ -123,22 +123,36 @@ later. Each field is marked on its own:
 - **Sources:** Coach Kou; A.J. Smith (USA Football); Coiner (FirstDown PlayBook).
 
 ### Corner
-- **Release:** Not set.
-- **Stem:** typical: 10-12 yd. Locked 2026-12-04.
-- **Break:** for the front pylon (the back pylon inside the 20); type and angle Not set.
-- **Catch spot:** about 14-20 (a line drive about 14, lofted about 20); never 28. Locked 2026-12-04.
-- **After the break:** keeps running to the sideline. Not set beyond that.
-- **Timing:** Sim only.
-- **Spacing:** over the hitch (the high-low). Locked 2026-12-04.
-- **Variants:** Not set.
-- **Route savvy:** Not set.
-- **Options:** **Sit** (Smash Sit): sits down against a deep corner (Cover 3, a high quarters corner). Locked
-  2026-12-04. Against man the angle is set by leverage, not drawn.
+- **Release:** from outside, a hard inside release (he breaks back outside over it); against press, inside for 5-7
+  steps as if on a crossing route, then whips back outside (winwiththepass). From the slot, N/A. Locked 2026-12-04.
+- **Stem:** typical: 10-12 yd. Locked 2026-12-04. (Research flag, not reopened: pro sources stem it 12-15.)
+- **Break:** sharp plant, **45 deg toward the front pylon** (the back pylon inside the 20). Locked 2026-12-04.
+- **Catch spot:** typical 14-20 (a line drive about 14, lofted about 20); never 28. Locked 2026-12-04. (Pro sources catch it
+  18-22.)
+- **After the break:** keeps running toward the pylon and the sideline. Against man he adjusts his line a little to
+  his defender's leverage, flatter when the defender is high on his shoulder, steeper when he's under (settling, not
+  an option; Fisher; Rob 2026-12-04). Locked 2026-12-04.
+- **Timing:** typical rhythm to deep. Locked 2026-12-04.
+- **Spacing:** set by the concept (Smash: over the hitch, the high-low). Locked 2026-12-04.
+- **Variants:** none (corner-post and post-corner double moves later). Locked 2026-12-04.
+- **Route savvy:** a head nod inside to sell the post, then the break (the post's savvy mirrored). Locked 2026-12-04.
+- **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
+  published (Smash Fade is a separate play using the Go's Fade).
+  - *What it is:* against a deep corner he sits instead of running the corner into him; otherwise the corner.
+  - *The trigger:* read at the top of the stem: **sit**, the corner is still deep over him (Cover 3, a high
+    quarters corner); **run**, the corner squats or plays man.
+  - *The rule:* he sits at about the top of his stem, about 1 yd outside his alignment, facing the QB, under the
+    deep corner (Fisher's Smash). If the QB leaves the pocket the scramble drill (#173) takes over.
+  - *A wrong read:* sitting against a squatting corner, the deep throw is lost; running against a deep corner, the
+    throw goes into him.
+  - *The card:* the base corner solid; the sit a dashed hook back down from the top of the stem.
 - **Card:** solid to the catch, the Sit dashed on Smash Sit.
 - **Sim:** `{12,0},{28,10}` runs to 28, and routes.cpp flattens every corner vs two-high and pushes it vs one-high,
-  against #129. Fix: the 3d session's data work, on Rob's word there.
+  against #129. Fix: 45 deg, `{12,0},{19,7}` and on to the sideline; remove the coded bending. The sim's, on
+  Rob's word.
 - **Plays:** Smash, Smash Sit.
-- **Sources:** winwiththepass; wrwr substack; Wilhite; American Football Monthly (Fisher); Throw Deep; Glazier.
+- **Sources:** winwiththepass; wrwr substack; Wilhite; American Football Monthly (Fisher); Throw Deep; Glazier;
+  Bowen; USA Football (Oklahoma's Smash Fade).
 
 ### Hitch
 - **Release:** N/A. Locked 2026-12-04.
