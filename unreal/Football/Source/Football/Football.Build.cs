@@ -62,6 +62,15 @@ public class Football : ModuleRules
 				string Rel = Path.GetRelativePath(DataRoot, File).Replace(Path.DirectorySeparatorChar, '/');
 				RuntimeDependencies.Add("$(ProjectDir)/FootballData/" + Rel, File, StagedFileType.NonUFS);
 			}
+			// the UI's font, icon font and button pictures (UIAssets/: Inter, Font Awesome, Kenney's Input Prompts),
+			// read from disk by FootballUIStyle; loose files, not imported (the editor reads them in place)
+			string UIRoot = Path.Combine(ModuleDirectory, "..", "..", "UIAssets");
+			if (Directory.Exists(UIRoot))
+				foreach (string File in Directory.EnumerateFiles(UIRoot, "*", SearchOption.AllDirectories))
+				{
+					string Rel = Path.GetRelativePath(UIRoot, File).Replace(Path.DirectorySeparatorChar, '/');
+					RuntimeDependencies.Add("$(ProjectDir)/UIAssets/" + Rel, File, StagedFileType.NonUFS);
+				}
 		}
 	}
 }

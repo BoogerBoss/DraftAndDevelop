@@ -1,6 +1,11 @@
 #include "FootballUIStyle.h"
 
 #include "Brushes/SlateColorBrush.h"
+#include "Brushes/SlateDynamicImageBrush.h"
+#include "Brushes/SlateImageBrush.h"
+#include "Fonts/CompositeFont.h"
+#include "Misc/Paths.h"
+#include "Widgets/SNullWidget.h"
 #include "Brushes/SlateNoResource.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Fonts/FontMeasure.h"
@@ -66,12 +71,128 @@ FLinearColor GroupColour(const std::string& G)
 	return Hex("54424A");
 }
 
+FString UIAssetsDir()
+{
+	return FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("UIAssets")));
+}
+
+namespace
+{
+// Inter's three weights as one composite font; Roboto (the engine's) as the fallback for glyphs Inter lacks
+TSharedPtr<const FCompositeFont> InterFont()
+{
+	static TSharedPtr<const FCompositeFont> Made = []() -> TSharedPtr<const FCompositeFont> {
+		const FString Dir = FPaths::Combine(UIAssetsDir(), TEXT("Fonts"));
+		const FString Reg = FPaths::Combine(Dir, TEXT("Inter-Regular.ttf")), Semi = FPaths::Combine(Dir, TEXT("Inter-SemiBold.ttf")),
+					  Bold = FPaths::Combine(Dir, TEXT("Inter-Bold.ttf"));
+		if (!FPaths::FileExists(Reg) || !FPaths::FileExists(Semi) || !FPaths::FileExists(Bold))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("FootballUI: Inter not found in %s, drawing Roboto"), *Dir);
+			return nullptr;
+		}
+		TSharedRef<FCompositeFont> C = MakeShared<FCompositeFont>();
+		C->DefaultTypeface.AppendFont("Regular", Reg, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		C->DefaultTypeface.AppendFont("SemiBold", Semi, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		C->DefaultTypeface.AppendFont("Bold", Bold, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		const FString Roboto = FPaths::Combine(FPaths::EngineContentDir(), TEXT("Slate/Fonts"));
+		C->FallbackTypeface.Typeface.AppendFont("Regular", FPaths::Combine(Roboto, TEXT("Roboto-Regular.ttf")), EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		C->FallbackTypeface.Typeface.AppendFont("SemiBold", FPaths::Combine(Roboto, TEXT("Roboto-Bold.ttf")), EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		C->FallbackTypeface.Typeface.AppendFont("Bold", FPaths::Combine(Roboto, TEXT("Roboto-Bold.ttf")), EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		return C;
+	}();
+	return Made;
+}
+
+TSharedPtr<const FCompositeFont> IconFont()
+{
+	static TSharedPtr<const FCompositeFont> Made = []() -> TSharedPtr<const FCompositeFont> {
+		const FString File = FPaths::Combine(UIAssetsDir(), TEXT("Fonts"), TEXT("fa-solid-900.ttf"));
+		if (!FPaths::FileExists(File)) return nullptr;
+		return MakeShared<FCompositeFont>("Solid", File, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+	}();
+	return Made;
+}
+
+int32 Points(float Px) { return FMath::Max(6, FMath::RoundToInt(Px * 0.75f)); }
+} // namespace
+
 FSlateFontInfo Font(float Px, EWeight W, int32 LetterSpacing)
 {
-	// Roboto has no semibold: semibold draws bold
-	FSlateFontInfo I = FCoreStyle::GetDefaultFontStyle(W == EWeight::Regular ? "Regular" : "Bold", FMath::Max(6, FMath::RoundToInt(Px * 0.75f)));
+	FSlateFontInfo I;
+	if (const TSharedPtr<const FCompositeFont> Inter = InterFont())
+		I = FSlateFontInfo(Inter, Points(Px), W == EWeight::Regular ? FName("Regular") : W == EWeight::Semi ? FName("SemiBold") : FName("Bold"));
+	else // Roboto has no semibold: semibold draws bold
+		I = FCoreStyle::GetDefaultFontStyle(W == EWeight::Regular ? "Regular" : "Bold", Points(Px));
 	I.LetterSpacing = LetterSpacing;
 	return I;
+}
+
+TSharedRef<SWidget> Icon(uint32 Codepoint, float Px, const FLinearColor& C)
+{
+	const TSharedPtr<const FCompositeFont> Fa = IconFont();
+	if (!Fa || !Codepoint) return SNullWidget::NullWidget;
+	const TCHAR Ch = static_cast<TCHAR>(Codepoint); // Font Awesome's codepoints sit in the BMP's private use area
+	return SNew(STextBlock).Text(FText::FromString(FString::ConstructFromPtrSize(&Ch, 1))).Font(FSlateFontInfo(Fa, Points(Px), FName("Solid"))).ColorAndOpacity(FSlateColor(C));
+}
+
+uint32 PanelIcon(const std::string& Title)
+{
+	// the prototype's tile_begin icons, title by title (tools/proto/main.cpp)
+	static const std::pair<const char*, uint32> Map[] = {
+		{"Next game", 0xf44e}, {"Last game", 0xf201}, {"Your division", 0xf091}, {"This week", 0xf46c}, {"To-do", 0xf0ae},
+		{"Headlines", 0xf1ea}, {"Your club", 0xf81d}, {"Your director", 0xf5dc}, {"Health", 0xf21e}, {"Morale", 0xf118},
+		{"This season", 0xf201}, {"Practice", 0xf328}, {"Needs you", 0xf0f3}, {"Around the league", 0xf1ea},
+		{"Depth chart: your starters", 0xf0cb}, {"Roster by position", 0xf0c0}, {"Injury report", 0xf469}, {"Locker room", 0xe533},
+		{"Development", 0xe098}, {"Scheme", 0xf439}, {"Staff chart: key people", 0xf0e8}, {"Who handles what", 0xf2b5},
+		{"Hiring", 0xf234}, {"What your staff decided", 0xf46d}, {"Draft: your board", 0xe561}, {"Your picks", 0xf145},
+		{"Assignments", 0xf5a0}, {"Pro: upcoming free agents", 0xf1e5}, {"Depth chart: Sunday's starters", 0xf0cb},
+		{"Add players or staff", 0xf234}, {"Trades", 0xf362}, {"Free agents and waivers", 0xf234}, {"Playoff picture", 0xf091},
+		{"Power rankings", 0xe561}, {"Stats: best offences", 0xe0e3}, {"News", 0xf1ea}, {"Rumours", 0xf086},
+		{"Owner: this season's goals", 0xf508}, {"Finances", 0xf81d}, {"Sponsor", 0xf2b5}, {"Fans", 0xe533}, {"Facilities", 0xf1ad},
+	};
+	for (const auto& [T, C] : Map)
+		if (Title == T) return C;
+	return 0;
+}
+
+uint32 SectionIcon(const std::string& S)
+{
+	if (S == "Home") return Fa::House;
+	if (S == "Team") return Fa::Users;
+	if (S == "Staff") return Fa::UserTie;
+	if (S == "Scouting") return Fa::Binoculars;
+	if (S == "Transactions") return Fa::RightLeft;
+	if (S == "League") return Fa::Trophy;
+	if (S == "Business") return Fa::Briefcase;
+	return Fa::Database;
+}
+
+const FSlateBrush* PromptBrush(EPad Pad, const std::string& Button, float Px)
+{
+	static const std::pair<const char*, const char*> Xbox[] = {{"A", "xbox_button_a"}, {"B", "xbox_button_b"}, {"X", "xbox_button_x"}, {"Y", "xbox_button_y"},
+		{"LB", "xbox_lb"}, {"RB", "xbox_rb"}, {"LT", "xbox_lt"}, {"RT", "xbox_rt"}, {"MENU", "xbox_button_menu"}, {"VIEW", "xbox_button_view"}, {"DPAD", "xbox_dpad"}};
+	static const std::pair<const char*, const char*> Ps[] = {{"A", "playstation_button_cross"}, {"B", "playstation_button_circle"},
+		{"X", "playstation_button_square"}, {"Y", "playstation_button_triangle"}, {"LB", "playstation_trigger_l1"}, {"RB", "playstation_trigger_r1"},
+		{"LT", "playstation_trigger_l2"}, {"RT", "playstation_trigger_r2"}, {"MENU", "playstation5_button_options"}, {"DPAD", "playstation_dpad"}};
+	static const std::pair<const char*, const char*> Keys[] = {{"ESC", "keyboard_escape"}, {"ENTER", "keyboard_enter"}, {"CLICK", "mouse_left"}, {"ARROWS", "keyboard_arrows_all"}};
+	const char* Dir = Pad == EPad::Xbox ? "Xbox" : Pad == EPad::PlayStation ? "PlayStation" : "Keyboard";
+	const char* File = nullptr;
+	auto Find = [&](const auto& Table) {
+		for (const auto& [K, V] : Table)
+			if (Button == K) File = V;
+	};
+	if (Pad == EPad::Xbox) Find(Xbox);
+	else if (Pad == EPad::PlayStation) Find(Ps);
+	else Find(Keys);
+	if (!File) return nullptr;
+	const FString Path = FPaths::Combine(UIAssetsDir(), TEXT("Prompts"), ANSI_TO_TCHAR(Dir), FString(ANSI_TO_TCHAR(File)) + TEXT(".png"));
+	// A dynamic brush: Slate loads its file on first draw. (A plain image brush made after start-up has no texture
+	// behind it and draws white.) Kept for the run, never freed: releasing one after Slate has shut down is unsafe.
+	static TMap<FString, FSlateDynamicImageBrush*> Cache;
+	const FString Key = Path + FString::Printf(TEXT("@%d"), FMath::RoundToInt(Px));
+	if (FSlateDynamicImageBrush** Got = Cache.Find(Key)) return *Got;
+	if (!FPaths::FileExists(Path)) return nullptr;
+	return Cache.Add(Key, new FSlateDynamicImageBrush(FName(*Path), FVector2D(Px, Px)));
 }
 
 FString F(const std::string& S) { return FString(UTF8_TO_TCHAR(S.c_str())); }
@@ -202,7 +323,13 @@ void SFootballTile::Construct(const FArguments& InArgs)
 	using namespace FootballUI;
 	OnOpen = InArgs._OnOpen;
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-	if (!InArgs._Title.empty()) Box->AddSlot().AutoHeight().Padding(0, 0, 0, 10)[Caps(InArgs._Title, AccentSoft, 13)];
+	if (!InArgs._Title.empty())
+	{
+		TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox);
+		if (const uint32 Ic = PanelIcon(InArgs._Title)) Head->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Icon(Ic, 14, Accent)];
+		Head->AddSlot().AutoWidth().VAlign(VAlign_Center)[Caps(InArgs._Title, AccentSoft, 13)];
+		Box->AddSlot().AutoHeight().Padding(0, 0, 0, 10)[Head];
+	}
 	Box->AddSlot().FillHeight(1.f)[InArgs._Content.Widget];
 	if (!InArgs._Foot.empty())
 	{

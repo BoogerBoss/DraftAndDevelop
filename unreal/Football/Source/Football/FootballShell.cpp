@@ -5,6 +5,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SSpacer.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -68,7 +69,7 @@ int SFootballShell::PillIndex() const
 void SFootballShell::Construct(const FArguments& InArgs)
 {
 	Front = InArgs._Front;
-	IsGamepad = InArgs._IsGamepad;
+	Device = InArgs._Device;
 	SAssignNew(Pick, SFootballFront).Front(Front);
 	SAssignNew(Ticker, SFootballTicker);
 	ChildSlot
@@ -93,10 +94,11 @@ void SFootballShell::Tick(const FGeometry& AllottedGeometry, const double InCurr
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	if (!Front) return;
-	const bool Pad = IsGamepad && IsGamepad();
-	if (Pad != bWasGamepad)
+	const FootballUI::EPad InUse = Device ? Device() : FootballUI::EPad::Keyboard;
+	if (InUse != Pad)
 	{
-		bWasGamepad = Pad;
+		Pad = InUse;
+		bWasGamepad = InUse != FootballUI::EPad::Keyboard;
 		bDirty = true;
 	}
 	if (Front->version() != Shown)
@@ -341,13 +343,13 @@ bool SFootballShell::HandleKey(const FKey& Key)
 TSharedRef<SWidget> SFootballShell::BuildTopBar()
 {
 	const fmgmt::ui::Shell& S = V.shell;
-	auto Arrow = [this](const char* Glyph, bool bOn, std::function<void()> Fn) -> TSharedRef<SWidget> {
+	auto Arrow = [this](uint32 Glyph, bool bOn, std::function<void()> Fn) -> TSharedRef<SWidget> {
 		return SNew(SBox).WidthOverride(34).HeightOverride(36)
 			[
 				SNew(SButton).ButtonStyle(RowButton()).IsEnabled(bOn).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
 					.OnClicked_Lambda([Fn]() { Fn(); return FReply::Handled(); })
 					[
-						SNew(STextBlock).Text(FText::FromString(UTF8_TO_TCHAR(Glyph))).Font(Font(18, EWeight::Bold)).ColorAndOpacity(FSlateColor(bOn ? Text : Alpha(Muted, 0.4f)))
+						Icon(Glyph, 16, bOn ? Text : Alpha(Muted, 0.4f))
 					]
 			];
 	};
@@ -366,7 +368,12 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 					SNew(SBox).HeightOverride(62)
 					[
 						SNew(SOverlay)
-						+ SOverlay::Slot().VAlign(VAlign_Center).Padding(8, 0)[Label(Sec, 15, EWeight::Semi, Cur ? Text : Muted)]
+						+ SOverlay::Slot().VAlign(VAlign_Center).Padding(8, 0)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 7, 0)[Icon(SectionIcon(Sec), 14, Cur ? Accent : Muted)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Sec, 15, EWeight::Semi, Cur ? Text : Muted)]
+						]
 						+ SOverlay::Slot().VAlign(VAlign_Bottom).Padding(6, 0)
 						[
 							SNew(SBox).HeightOverride(3).Visibility(Cur ? EVisibility::HitTestInvisible : EVisibility::Hidden)
@@ -390,12 +397,13 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 	TSharedRef<SOverlay> Bell = SNew(SOverlay)
 		+ SOverlay::Slot()
 		[
-			SNew(SBox).WidthOverride(64).HeightOverride(36)
+			SNew(SBox).WidthOverride(44).HeightOverride(36)
 			[
 				SNew(SButton).ButtonStyle(RowButton()).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
+					.ToolTipText(FText::FromString(TEXT("To do")))
 					.OnClicked_Lambda([this]() { Go("Home", "To-do"); return FReply::Handled(); })
 					[
-						Label("To do", 13, EWeight::Semi, Muted)
+						Icon(Fa::Bell, 17, S.openTodos > 0 ? Text : Muted)
 					]
 			]
 		];
@@ -419,7 +427,9 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 				[
 					SNew(SBorder).BorderImage(Rounded(Mix(FootballUI::Tile, AccentDeep, 0.75f), 8, Alpha(Accent, 0.55f), 1)).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					[
-						Label(Stop ? "Stop" : "Continue", 17, EWeight::Semi, AccentSoft)
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Stop ? "Stop" : "Continue", 17, EWeight::Semi, AccentSoft)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 0, 0)[Icon(Stop ? Fa::Stop : Fa::Forward, 14, AccentSoft)]
 					]
 				]
 		];
@@ -429,8 +439,8 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 			SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FootballUI::Tile).Padding(FMargin(12, 0, 16, 0))
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Arrow("\xE2\x86\x90", TrailPos > 0, [this] { Back(); })]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(2, 0, 10, 0)[Arrow("\xE2\x86\x92", TrailPos + 1 < static_cast<int>(Trail.size()), [this] { Forward(); })]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Arrow(Fa::ArrowLeft, TrailPos > 0, [this] { Back(); })]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(2, 0, 10, 0)[Arrow(Fa::ArrowRight, TrailPos + 1 < static_cast<int>(Trail.size()), [this] { Forward(); })]
 				// the club: badge, name, record and place
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 				[
@@ -533,10 +543,17 @@ TSharedRef<SWidget> SFootballShell::BuildBody()
 
 TSharedRef<SWidget> SFootballShell::BuildActionBar()
 {
-	auto Prompt = [](const std::string& Key, const std::string& What) -> TSharedRef<SWidget> {
-		return SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Chip(Key, Raised, Text, 0, 11)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 18, 0)[Label(What, 13, EWeight::Regular, Muted)];
+	// the device's button pictures (Kenney's Input Prompts), the key's name in a chip if a picture is missing
+	const FootballUI::EPad Dev = Pad;
+	auto Prompt = [Dev](std::initializer_list<const char*> Keys, const std::string& What) -> TSharedRef<SWidget> {
+		TSharedRef<SHorizontalBox> P = SNew(SHorizontalBox);
+		for (const char* K : Keys)
+		{
+			if (const FSlateBrush* B = PromptBrush(Dev, K, 26)) P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 2, 0)[SNew(SImage).Image(B)];
+			else P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 4, 0)[Chip(K, Raised, Text, 0, 11)];
+		}
+		P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 18, 0)[Label(What, 13, EWeight::Regular, Muted)];
+		return P;
 	};
 	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 	// the last page command's note, for a few seconds
@@ -544,19 +561,19 @@ TSharedRef<SWidget> SFootballShell::BuildActionBar()
 	const bool OnPage = fmgmt::ui::page_built(Here.Section, Here.Screen) && V.page.screen == Here.Screen;
 	if (bWasGamepad)
 	{
-		Row->AddSlot().AutoWidth()[Prompt("A", "Select")];
+		Row->AddSlot().AutoWidth()[Prompt({"A"}, "Select")];
 		if (OnPage)
 			for (std::size_t i = 0; i < V.page.face.size() && i < 2; ++i)
-				if (V.page.face[i].enabled) Row->AddSlot().AutoWidth()[Prompt(i ? "Y" : "X", V.page.face[i].label)];
-		Row->AddSlot().AutoWidth()[Prompt("B", "Back")];
-		Row->AddSlot().AutoWidth()[Prompt("LB  RB", "Tabs")];
-		Row->AddSlot().AutoWidth()[Prompt("LT  RT", "Sections")];
-		Row->AddSlot().AutoWidth()[Prompt("MENU", bStepping ? "Stop" : "Continue")];
+				if (V.page.face[i].enabled) Row->AddSlot().AutoWidth()[Prompt({i ? "Y" : "X"}, V.page.face[i].label)];
+		Row->AddSlot().AutoWidth()[Prompt({"B"}, "Back")];
+		Row->AddSlot().AutoWidth()[Prompt({"LB", "RB"}, "Tabs")];
+		Row->AddSlot().AutoWidth()[Prompt({"LT", "RT"}, "Sections")];
+		Row->AddSlot().AutoWidth()[Prompt({"MENU"}, bStepping ? "Stop" : "Continue")];
 	}
 	else
 	{
-		Row->AddSlot().AutoWidth()[Prompt("ESC", "Back")];
-		Row->AddSlot().AutoWidth()[Prompt("CLICK", OnPage ? "Choose" : "Open a panel")];
+		Row->AddSlot().AutoWidth()[Prompt({"ESC"}, "Back")];
+		Row->AddSlot().AutoWidth()[Prompt({"CLICK"}, OnPage ? "Choose" : "Open a panel")];
 	}
-	return SNew(SBox).HeightOverride(30).Padding(FMargin(24, 0)).VAlign(VAlign_Center)[Row];
+	return SNew(SBox).HeightOverride(34).Padding(FMargin(24, 0)).VAlign(VAlign_Center)[Row];
 }

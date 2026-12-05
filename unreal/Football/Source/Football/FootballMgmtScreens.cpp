@@ -3,6 +3,9 @@
 #include "Blueprint/WidgetTree.h"
 #include "CommonInputSubsystem.h"
 #include "Engine/LocalPlayer.h"
+#include "GameFramework/InputDeviceSubsystem.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Input/UIActionBindingHandle.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
 #include "Widgets/Layout/SSpacer.h"
@@ -30,11 +33,28 @@ TSharedRef<SWidget> UFootballShellScreen::RebuildWidget()
 	TWeakObjectPtr<UFootballShellScreen> Self(this);
 	SAssignNew(Shell, SFootballShell)
 		.Front(Front)
-		.IsGamepad([Self]() {
+		.Device([Self]() {
+			using FootballUI::EPad;
+			// -FootballPad=xbox|ps: that pad's prompts whatever is plugged in (screenshot checks)
+			static const EPad Forced = [] {
+				FString P;
+				if (!FParse::Value(FCommandLine::Get(), TEXT("FootballPad="), P)) return EPad::Keyboard;
+				return P.StartsWith(TEXT("p"), ESearchCase::IgnoreCase) ? EPad::PlayStation : EPad::Xbox;
+			}();
+			if (Forced != EPad::Keyboard) return Forced;
 			const UFootballShellScreen* S = Self.Get();
 			const ULocalPlayer* LP = S ? S->GetOwningLocalPlayer() : nullptr;
 			const UCommonInputSubsystem* In = LP ? UCommonInputSubsystem::Get(LP) : nullptr;
-			return In && In->GetCurrentInputType() == ECommonInputType::Gamepad;
+			if (!In || In->GetCurrentInputType() != ECommonInputType::Gamepad) return EPad::Keyboard;
+			// which pad: the last hardware used (a DualShock / DualSense names itself); Xbox otherwise
+			if (const UInputDeviceSubsystem* Dev = UInputDeviceSubsystem::Get())
+			{
+				const FHardwareDeviceIdentifier H = Dev->GetMostRecentlyUsedHardwareDevice(LP->GetPlatformUserId());
+				const FString Name = H.HardwareDeviceIdentifier.ToString() + TEXT(" ") + H.InputClassName.ToString();
+				for (const TCHAR* Tag : {TEXT("DualSense"), TEXT("DualShock"), TEXT("PlayStation"), TEXT("PS4"), TEXT("PS5")})
+					if (Name.Contains(Tag)) return EPad::PlayStation;
+			}
+			return EPad::Xbox;
 		});
 	return Shell.ToSharedRef();
 }

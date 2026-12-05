@@ -18,6 +18,8 @@
 #include "CoreMinimal.h"
 #include "Widgets/SCompoundWidget.h"
 
+#include "FootballUIStyle.h"
+
 #include "footballmgmt/front.h"
 
 class SBox;
@@ -29,7 +31,7 @@ class SFootballShell : public SCompoundWidget
 public:
 	SLATE_BEGIN_ARGS(SFootballShell) {}
 		SLATE_ARGUMENT(fmgmt::Front*, Front)
-		SLATE_ARGUMENT(std::function<bool()>, IsGamepad) // the device in use (the action bar's prompts)
+		SLATE_ARGUMENT(std::function<FootballUI::EPad()>, Device) // the device in use (the action bar's prompts)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -71,11 +73,12 @@ private:
 	void OpenPage();                       // tells the front which page is on show (and its settings)
 
 	fmgmt::Front* Front = nullptr;
-	std::function<bool()> IsGamepad;
+	std::function<FootballUI::EPad()> Device;
 	fmgmt::FrontView V;
 	int Shown = -1;
 	bool bDirty = true;
 	bool bWasGamepad = false;
+	FootballUI::EPad Pad = FootballUI::EPad::Keyboard;
 	TSharedPtr<SBox> Root;
 	TSharedPtr<SFootballFront> Pick; // the league and team pick, before the shell
 	TSharedPtr<SFootballTicker> Ticker;

@@ -29,11 +29,29 @@ FLinearColor ToneColour(fmgmt::ui::Tone T);
 FLinearColor RatingColour(int Rating); // the stoplight (the diamond: 85+)
 FLinearColor GroupColour(const std::string& Group); // position chips: neutral slates by side
 
-// --- type: Roboto (the engine's) until a final face is approved
+// --- type: Inter (SIL OFL; regular, semibold, bold) from <project>/UIAssets/Fonts, Roboto behind it for any glyph
+// Inter lacks; the engine's Roboto alone if the files are missing. Game builds stage UIAssets beside the project.
 enum class EWeight { Regular, Semi, Bold };
 FSlateFontInfo Font(float Px, EWeight W = EWeight::Regular, int32 LetterSpacing = 0);
 FText T(const std::string& S);
 FString F(const std::string& S);
+FString UIAssetsDir();
+
+// --- icons: Font Awesome 6 Free Solid (SIL OFL), the prototype's glyphs (codepoints as IconsFontAwesome6.h)
+namespace Fa
+{
+constexpr uint32 House = 0xf015, Users = 0xf0c0, UserTie = 0xf508, Binoculars = 0xf1e5, RightLeft = 0xf362, Trophy = 0xf091,
+				 Briefcase = 0xf0b1, Forward = 0xf04e, Stop = 0xf04d, Bell = 0xf0f3, ArrowLeft = 0xf060, ArrowRight = 0xf061,
+				 Play = 0xf04b, CircleCheck = 0xf058, CircleExclamation = 0xf06a, Gem = 0xf3a5, Calendar = 0xf133, Database = 0xf1c0;
+}
+TSharedRef<SWidget> Icon(uint32 Codepoint, float Px, const FLinearColor& C = Accent);
+uint32 PanelIcon(const std::string& Title); // the prototype's icon for a panel title; 0 = none
+uint32 SectionIcon(const std::string& Section);
+
+// --- the controller prompts (Kenney Input Prompts, CC0): A B X Y LB RB LT RT MENU VIEW DPAD for a pad,
+// ESC ENTER CLICK ARROWS for keyboard and mouse. nullptr if the picture is missing (the caller draws a text chip).
+enum class EPad { Keyboard, Xbox, PlayStation };
+const FSlateBrush* PromptBrush(EPad Pad, const std::string& Button, float Px = 26);
 
 // --- brushes (kept alive for the run)
 const FSlateBrush* Rounded(const FLinearColor& Fill, float Radius, const FLinearColor& Outline = FLinearColor::Transparent, float Width = 0.f);
@@ -52,7 +70,7 @@ TSharedRef<SWidget> Link(const std::string& S, std::function<void()> OnClick, fl
 TSharedRef<SWidget> TabPill(const std::string& S, bool bActive, std::function<void()> OnClick, bool bSmall = false);
 } // namespace FootballUI
 
-// A panel: tile fill, 1 px edge, 6 px rounding, a bevel, the title (accent icon slot + small caps in accentSoft).
+// A panel: tile fill, 1 px edge, 6 px rounding, a bevel, the title (its icon in accent + small caps in accentSoft).
 // With OnOpen it lights its edge in accent on hover and a click anywhere on it opens its screen; Foot is its link
 // ("Depth chart  >") at the bottom left.
 class SFootballTile : public SCompoundWidget
