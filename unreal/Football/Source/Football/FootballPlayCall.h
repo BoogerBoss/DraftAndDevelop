@@ -94,6 +94,7 @@ public:
 			   TFunction<void(int32)> InOnCall, TFunction<void()> InOnBack);
 
 protected:
+	virtual void NativeOnInitialized() override;
 	virtual UWidget* NativeGetDesiredFocusTarget() const override;
 	virtual bool NativeOnHandleBackAction() override;
 	virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override;

@@ -31,7 +31,7 @@ bool AFootballShell::WantsMenu()
 	if (FParse::Param(Cmd, TEXT("FootballNoMenu"))) return false;
 	// Switches that only change how things look or where data is: still the menu. Anything else - a capture, a bot, a
 	// mode - skips it, so every check run as before.
-	static const TCHAR* const Passive[] = {TEXT("FootballData"), TEXT("FootballDebugHud"), TEXT("FootballMeshyPlayer"), TEXT("FootballPlainTicker"),
+	static const TCHAR* const Passive[] = {TEXT("FootballData"), TEXT("FootballDebugHud"), TEXT("FootballMeshyPlayer"), TEXT("FootballMannyPlayer"), TEXT("FootballPlainTicker"),
 										   TEXT("FootballNoStadium"), TEXT("FootballMixamoThrow"), TEXT("FootballKeyedThrow"), TEXT("FootballKeyedDrops")};
 	TArray<FString> Tokens, Switches;
 	FCommandLine::Parse(Cmd, Tokens, Switches);

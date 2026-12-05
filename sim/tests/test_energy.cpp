@@ -172,6 +172,7 @@ TEST_CASE("energy off: every starter plays every snap at full energy; low stamin
     GameSetup off;
     off.seed = 7400;
     off.rules.energy.on = false;
+    off.rules.injuries.on = false; // (no injury subs either: the rotation alone)
     Game a(off);
     a.play_all();
     CHECK(a.load(0, kPersonReceiver + 4).energy == doctest::Approx(100.0)); // no energy

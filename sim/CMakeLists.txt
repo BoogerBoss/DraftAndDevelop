@@ -77,6 +77,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_consistency.cpp
         tests/test_screens.cpp
         tests/test_kicks.cpp
+        tests/test_live_returns.cpp
         tests/test_energy.cpp
         tests/test_resilience.cpp
         tests/test_coaching.cpp

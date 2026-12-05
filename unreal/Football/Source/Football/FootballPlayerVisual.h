@@ -60,7 +60,8 @@ public:
 
 	void SetTeam(bool bOffense);
 	// The uniform (3D roadmap step 6): the mannequin painted in the jersey colour (its joints in the trim) and the number
-	// on his chest and back. Number < 0: none. The Meshy body (-FootballMeshyPlayer) has its own and ignores this.
+	// on his chest and back. Number < 0: none. On the Meshy body (the default) the jersey and trim go
+	// on its team material and the number on its jersey.
 	void SetUniform(const FLinearColor& Jersey, const FLinearColor& Trim, int32 Number);
 	void SetBodyScale(float Scale);
 	FVector GetHandLocation() const;

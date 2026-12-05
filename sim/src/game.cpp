@@ -1196,6 +1196,25 @@ void Game::record_kick(const KickSetup& ks, int kicking)
     kicks_.push_back(k);
 }
 
+void Game::set_live_kick(const LiveKick& k)
+{
+    auto& v = setup_.live_kicks;
+    v.erase(std::remove_if(v.begin(), v.end(), [&](const LiveKick& o) { return o.index == k.index; }), v.end());
+    v.push_back(k);
+}
+
+KickReport Game::run_kick(const KickSetup& ks)
+{
+    const std::size_t index = kicks_.size() - 1;
+    for (const LiveKick& lk : setup_.live_kicks)
+        if (lk.index == index && lk.seed == ks.seed) {
+            kicks_.back().live = true;
+            kicks_.back().human = lk.inputs;
+            return lk.report;
+        }
+    return KickPlay(ks).run();
+}
+
 // ---------------------------------------------------------------------------------------------
 // Special teams (backlog #48; docs/rulebook.md section 24).
 
@@ -1527,7 +1546,7 @@ void Game::kickoff(int receiving)
     ks.kickoff_short_spot = static_cast<Scalar>(r.kickoff_short_start);
     const std::size_t ki = begin_record(PlayKind::Kickoff, kicking); // (#14 A1: the record's offense is the kicking team)
     record_kick(ks, kicking);
-    const KickReport kr = KickPlay(ks).run();
+    const KickReport kr = run_kick(ks);
     st_after_kick();
     credit_return(receiving, kr, false);
     {
@@ -1890,7 +1909,7 @@ void Game::punt()
         ks.long_snap = kt.long_snap;
         plays_[begin_record(PlayKind::Punt)].kicker = kPunterPerson; // (#14 A1; filled after the kick)
         record_kick(ks, o);
-        const KickReport kr = KickPlay(ks).run();
+        const KickReport kr = run_kick(ks);
         st_after_kick();
         credit_return(d, kr, true);
         kicks_.back().result = kr.result;
