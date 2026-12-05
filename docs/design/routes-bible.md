@@ -647,6 +647,30 @@ A double move, its own route: fakes the Hitch, then the go. Not in the sim yet. 
 - **Plays:** none in the library yet.
 - **Sources:** Wikipedia (Route); UWM receiver manual; future_routes.md.
 
+### Post-corner
+Locked 2026-12-05 (Rob). A double move, its own route: fakes the Post, then the Corner. Not in the sim yet;
+drawing: proposals/post-corner-draft.svg.
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** the Post's typical 12. Locked 2026-12-05.
+- **Break:** the fake: the Post's 45 deg break for a typical 2-3 yd, selling it; then a plant and the Corner's 45
+  deg toward the front pylon. Locked 2026-12-05.
+- **Catch spot:** a typical 18-25 deep, toward the sideline (est.). Locked 2026-12-05.
+- **After the break:** keeps running toward the pylon and the sideline. Locked 2026-12-05.
+- **Timing:** deep: ball out around 3.0-3.4 s (est.). Locked 2026-12-05.
+- **Spacing:** set by the concept. Locked 2026-12-05.
+- **Variants:** **Corner-post** (Rob 2026-12-05: a variant, not its own route): the mirror: the Corner's stem
+  (a typical 10-12), a fake of the Corner's 45 deg toward the pylon for a typical 2-3 yd, then a plant and the
+  Post's 45 deg toward the goal post; caught a typical 18-25 deep in the middle of the field (est.). The same head
+  turn savvy, as if the corner ball is coming. Locked 2026-12-05.
+- **Route savvy:** a head turn on the fake: he turns his head toward the QB as if the post ball is coming, so the
+  defender bites inside before the corner break (Rob 2026-12-05). A per-snap chance by route running (#175),
+  against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** the post fake, then the corner.
+- **Sim:** not built.
+- **Plays:** none in the library yet.
+- **Sources:** Throw Deep glossary; UWM receiver manual; future_routes.md.
+
 ### Return (Whip, Zig, Jerk)
 Rob 2026-12-05: always called the Return. The base fakes in and goes out; its variant fakes out and goes in. Whip,
 zig and jerk are other names for it.
@@ -947,10 +971,6 @@ Part of the commonly taught tree, or a family run across many concepts.
 **Breaking and crossing**
 
 **Double moves**
-- **Post-corner:** a post break at 10-12, then back to the corner after 1-3 steps.
-- **Corner-post:** a corner break at about 10, two steps, then the post; slots and tight ends, often red zone.
-
-**Tight ends and backs**
 - **Leak:** play-action: sells a run block down the line, then releases behind the flow to the backside flat or
   deep.
 - **Delay:** shows a pass block for a 1-2 count, then releases into the vacated middle.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 400" width="700" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="700" height="400" fill="#2f6b34"/>
+  <!-- field: 1 yd = 12 px; left sideline x=20, right x=660; LOS y=320; 25 yd deep y=20 -->
+  <rect x="20" y="10" width="640" height="370" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="1">
+    <line x1="20" y1="260" x2="660" y2="260"/>
+    <line x1="20" y1="200" x2="660" y2="200"/>
+    <line x1="20" y1="140" x2="660" y2="140"/>
+    <line x1="20" y1="80" x2="660" y2="80"/>
+    <line x1="20" y1="20" x2="660" y2="20"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.7" font-size="12">
+    <text x="666" y="264">5</text>
+    <text x="666" y="204">10</text>
+    <text x="666" y="144">15</text>
+    <text x="666" y="84">20</text>
+    <text x="666" y="24">25</text>
+  </g>
+  <line x1="20" y1="320" x2="660" y2="320" stroke="#8fd3ff" stroke-width="2"/>
+  <text x="400" y="338" fill="#8fd3ff" font-size="12">line of scrimmage</text>
+  <ellipse cx="340" cy="320" rx="7" ry="4.5" fill="#8b4a1c" stroke="#ffffff" stroke-width="1"/>
+  <text x="326" y="345" fill="#ffffff" font-size="12">ball</text>
+  <!-- the Post's full 45 deg break, faint, to show the fake -->
+  <polyline points="113,155 200,68" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="3 5"/>
+  <text x="204" y="72" fill="#ffffff" fill-opacity="0.6" font-size="12">the Post he fakes (45 deg)</text>
+  <!-- catch window: 18-22 deep, near the sideline -->
+  <rect x="32" y="56" width="48" height="48" fill="#ffd54a" fill-opacity="0.22" stroke="#ffd54a" stroke-dasharray="5 4"/>
+  <text x="86" y="50" fill="#ffd54a" font-size="12">catch: 18-25, toward the sideline</text>
+  <!-- Post-corner: stem 12, post fake 2-3 yd at 45 in, then 45 out to the corner -->
+  <polyline points="92,320 92,176 113,155 44,86" fill="none" stroke="#ffd54a" stroke-width="4" stroke-linejoin="round"/>
+  <polyline points="44,86 30,72" fill="none" stroke="#ffd54a" stroke-width="3" stroke-dasharray="7 5"/>
+  <polygon points="30,72 33,84 42,75" fill="#ffd54a"/>
+  <circle cx="92" cy="320" r="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  <text x="104" y="316" fill="#ffffff" font-size="12">receiver (outside)</text>
+  <text x="100" y="250" fill="#ffffff" font-size="12">stem 12</text>
+  <text x="120" y="170" fill="#ffffff" font-size="12">post fake, 2-3 yd at 45 deg</text>
+  <text x="78" y="128" fill="#ffffff" font-size="12">then 45 deg to the corner</text>
+  <text x="20" y="396" fill="#ffffff" font-size="12" fill-opacity="0.8">Post-corner, draft: stem 12, a 2-3 yd post fake, then the corner; 1 yd = 12 px</text>
+</svg>
