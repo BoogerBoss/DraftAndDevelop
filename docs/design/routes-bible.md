@@ -415,6 +415,27 @@ as one underneath crosser; the few that split them disagree; "drive", "mesh" and
   back about 45 deg toward the sideline, caught about 12-15 (Bowen; Coach Kou; USA Football's step rule, search
   summary). Every other field Not set; the sim has no comeback.
 
+### Whip (Return)
+- **Release:** N/A. Locked 2026-12-04.
+- **Stem:** typical 2-3, angled inside at about 35 deg (est.; sources give 30-45), selling an in-breaking route.
+  Locked 2026-12-04.
+- **Break:** a hard plant, then back out toward the sideline at 0 deg. Locked 2026-12-04.
+- **Catch spot:** typical 3-4 deep, around his original alignment or just outside it. Locked 2026-12-04.
+- **After the break:** keeps running toward the sideline, away from his man. Locked 2026-12-04.
+- **Timing:** typical quick to rhythm; patient on the fake until the defender commits (Wilhite: wait for the Mike
+  to cross his face), so a little later than a quick out. Locked 2026-12-04.
+- **Spacing:** set by the concept. Locked 2026-12-04.
+- **Variants:** **Zig** (Rob 2026-12-04): the whip mirrored, a fake outside, then the plant and back inside. Locked 2026-12-04.
+  (Names overlap in the sources: whip, return, pivot and zig, sometimes with the directions reversed; FLA uses whip =
+  in then out, zig = out then in.)
+- **Route savvy:** none. Locked 2026-12-04.
+- **Options:** none: a fixed route, a play's answer to man (not in the Option routes category). Locked 2026-12-04.
+- **Card:** the plain route.
+- **Sim:** not built.
+- **Plays:** none in the library yet (Y-option's man answer and Stick-nod's under route, per the research).
+- **Sources:** Throw Deep glossary; Wilhite Y-stick; viqtorysports route guide; xsosfootball; reports/Route tree
+  and route combinations.md.
+
 ### Stick-nod, Bubble, Stalk, Screen, Swing
 Every field Not set except the sim's path (Sim only):
 | Route | Sim path | Plays |
