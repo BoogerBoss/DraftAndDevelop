@@ -167,7 +167,10 @@ later. Each field is marked on its own:
   an option; Fisher; Rob 2026-12-04). Locked 2026-12-04.
 - **Timing:** typical rhythm to deep. Locked 2026-12-04.
 - **Spacing:** set by the concept (Smash: over the hitch, the high-low). Locked 2026-12-04.
-- **Variants:** none (corner-post and post-corner double moves later). Locked 2026-12-04.
+- **Variants:** none (corner-post and post-corner double moves later). Locked 2026-12-04. **Sail** (Rob 2026-12-05:
+  a variant of the corner, not its own route): usually a slot or tight end; a typical 10-15 stem and a rounded break
+  out toward the sideline, flatter than the corner (est.; research: future_routes.md; **Bench** is a flatter name
+  variant, unsourced). Drafted.
 - **Route savvy:** a head nod inside to sell the post, then the break (the post's savvy mirrored). Locked 2026-12-04.
 - **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
   published (Smash Fade is a separate play using the Go's Fade).
@@ -584,7 +587,8 @@ Locked 2026-12-05 (Rob).
 A blocking job that starts like a route (Rob 2026-12-05): the start is defined here, the block itself in the Runs and
 Blocking Bible (#174). Locked 2026-12-05 (Rob).
 - **Release:** N/A. Locked 2026-12-05.
-- **Stem:** a typical 2 steps upfield, selling a vertical so the defender over him backs off. Locked 2026-12-05.
+- **Stem:** a typical 1-3 upfield (Rob 2026-12-05: yards, not steps, so it can be measured), selling a vertical so
+  the defender over him backs off. Locked 2026-12-05.
 - **Break:** none: he breaks down into his block once the defender stops backing up or comes forward. Locked 2026-12-05.
 - **Catch spot:** N/A: not a target. Locked 2026-12-05.
 - **After the break:** he blocks (the most dangerous man, usually the corner; on a screen or bubble the defender on
@@ -596,8 +600,7 @@ Blocking Bible (#174). Locked 2026-12-05 (Rob).
 - **Options:** none. Locked 2026-12-05.
 - **Card:** a short stem ending in a block bar. Locked 2026-12-05.
 - **Sim:** `{1,0}`, then the same stalk block every receiver uses on a run (receiver_ai): between the nearest defender
-  and the ball; on a screen, the defender nearest the screen's receiver. The stem is a yard, a little short of two
-  steps.
+  and the ball; on a screen, the defender nearest the screen's receiver. The stem is a yard, inside the 1-3.
 - **Plays:** Bubble; screens.
 - **Sources:** proposals/167-play-visuals/turf/pass/research-notes.md (Bubble).
 
@@ -723,26 +726,81 @@ Rob 2026-12-05: collected here and sent together on his word; not sent yet.
   drifts half a yard outside).
 - **Bubble:** the arc ends at the catch, a typical 1 behind the line and 4-5 outside, then straight upfield (it now
   drifts out to 25 wide by 6 deep).
-- **Stalk:** the stem is two steps upfield (it now pushes one yard) before the block.
 - **Running back screen:** check the one-second set is timed before he slides out (it isn't in the path).
 
 ## Future routes (not in the sim yet)
 Rob 2026-12-05: the routes the sim already runs are reviewed first; these wait until then. Each gets the full field
-list when it is reviewed. The Comeback keeps its place above (not reviewed, not in the sim).
+list when it is reviewed; until then every field is Not set and the line below is research only (est. where no
+source gives a number). The Comeback keeps its place above (not reviewed, not in the sim). Research:
+research_notes/Route tree and route combinations/future_routes.md (2026-12-05).
 
-### G route (the back's "get open")
-Every field Not set. Research only (PSU back manual): he gets outside the tackle fast, attacking the backer's
-outside shoulder; if the backer blitzes he goes vertical up the seam, if the backer drops he stops and sits. A back's
-option route with a vertical branch, so it belongs in the Option routes category when reviewed.
+### Standard routes
+Part of the commonly taught tree, or a family run across many concepts.
 
-### WR screen
-Every field Not set (Rob 2026-12-05). A receiver's screen, separate from the Running back screen.
+**Breaking and crossing**
+- **Deep cross (Over, crosser):** vertical stem 8-12, then across the field at a slight upward angle, finishing
+  15-20 deep on the far side; often off play-action. The biggest gap: the sim only has the shallow crossers.
+- **Shallow crosser:** its own route (Rob 2026-12-05); Rob describes it when it is reviewed. The locked Drag
+  carries "Shallow" in its name, to settle then.
+- **Snag (Spot, lazy slant):** stem 5-6, angles inside and sits between the flat and hook defenders.
+- **Glance (bend, seam-post):** a skinny post or seam break at 5-8 behind the linebacker in conflict; the standard
+  RPO tag. Depths behind paywalls.
+- **Jerk:** a shallow cross that stutters as if to settle between the guards, then keeps going (or comes back) vs
+  man. Could be a drag option instead of a route.
+- **Z-in:** queued from the review order; not yet researched in detail.
 
-### Tunnel screen
-Every field Not set (Rob 2026-12-05). A receiver's screen.
+**Double moves**
+- **Sluggo (slant-and-go):** about a 4-step slant stem, two steps inside, then go. The most-run double move.
+- **Out-and-up:** a 5-10 out, 2-3 steps showing his eyes, then go. ("Chair" is out-and-up in one source and
+  in-and-up in another.)
+- **Stop-and-go (hitch-and-go, hook-and-go):** a 5-10 hitch, eyes to the QB, then go. The hitch's counter.
+- **Post-corner:** a post break at 10-12, then back to the corner after 1-3 steps.
+- **Corner-post:** a corner break at about 10, two steps, then the post; slots and tight ends, often red zone.
 
-### Queued for review
-Sail, snag, glance, double moves, Z-in (from the review order in reports/Route tree and route combinations.md).
+**Tight ends and backs**
+- **Leak:** play-action: sells a run block down the line, then releases behind the flow to the backside flat or
+  deep.
+- **Delay:** shows a pass block for a 1-2 count, then releases into the vacated middle.
+- **Under:** a shallow inside release under the linebackers, finishing 3-6 deep on the far side (name unsourced;
+  may be the Drag at a set depth).
+- **Drag-flat (cross-flat):** a shallow cross that bends to the far flat, the boot's drag leg (name unsourced).
+- **G route (the back's "get open"):** PSU back manual: outside the tackle fast at the backer's outside shoulder;
+  backer blitzes, vertical up the seam; backer drops, stop and sit. Option routes category when reviewed.
+
+**Screens and RPO pieces**
+- **WR screen (Now, quick, hitch screen):** one step and turn back for an immediate throw, little or no line
+  release. (Rob 2026-12-05)
+- **Tunnel screen:** the receiver works back toward the QB behind blockers forming a tunnel. (Rob 2026-12-05)
+- **Jailbreak screen:** a receiver screen with the line releasing outside to lead.
+- **Middle screen (slip):** slips behind the line toward the middle; the line releases up the middle.
+- **Pop pass:** RPO: a quick release up the seam on the side of the run fake (secondary sources).
+
+### One-offs
+Tricks, single-concept or single-play routes, or rare: kept for completeness, not part of the tree.
+- **Dover:** a deep in-breaking route with three moves at the top (one system's).
+- **Double out:** out, up, out again; "hard to run and rarely used".
+- **In-and-up:** a 10 in, two steps, then go.
+- **Dig-and-go, whip-and-go, sail-and-go:** double moves off those routes (unsourced).
+- **Throwback:** flow goes one way, he releases late the other for a throw back across the field.
+- **Back's seam:** a back straight up the seam; rare.
+- **Shovel pass** and the **Utah pass** (its overhand version): a toss to a player crossing just behind the line.
+- **Pipe:** RPO: like the pop pass, but backside.
+- **TE screen:** the running back screen with the tight end catching.
+- **Crack screen:** the outside receiver cracks inside; the slot catches behind it (unsourced).
+- **QB throwback screen** and the **tackle lateral screen:** trick plays.
+- **Dino:** no public source; not adopted unless one turns up.
+
+### Other names for routes we have
+Pivot or Escape = Whip (Wikipedia also uses pivot for the Zig); Shark = Zig; Hook or Sit = Curl; Flag = Corner;
+Fly or Streak = Go; Square out = Deep out; Shoot = the back's Flat (Arrow); Juke, Two-way go or Adjuster =
+Standard option; Follow = Angle (Texas) (disputed); HB choice = the back's option; Post-sit = Post-curl; Big post =
+Post. Mesh is a concept and the hot route a rule, not routes.
+
+### Choice routes
+Rob 2026-12-05: choice routes as a whole get their own definition, with a lot of depth, reviewed last. Research so
+far: the run-and-shoot choice releases vertically and reads the defender over him (out, glance or skinny post, or
+go against cloud, man or no deep help); the HB choice is the back's version on the hook defender. The name clashes
+with our Standard option, which is settled separately. Every field Not set.
 
 ## Reads (Being built)
 
