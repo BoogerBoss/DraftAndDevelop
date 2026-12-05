@@ -560,15 +560,73 @@ A fixed double move off the Stick (Rob 2026-12-05). Locked 2026-12-05.
 - **Sources:** 49ers All-22 (49erswebzone); Throw Deep Publishing; FirstDown PlayBook (Y-Stick-Pump);
   proposals/167-play-visuals/turf/pass/research-notes.md; reports/Route tree and route combinations.md.
 
-### Bubble, Stalk, Screen
-Every field Not set except the sim's path (Sim only):
-| Route | Sim path | Plays |
-|---|---|---|
-| Bubble | `{-0.7,2},{0,5},{3,12},{6,25}` | Bubble |
-| Stalk | `{1,0}`, then blocks | Bubble |
-| Screen | `{1.5,3},{3,4.5},{3,5.5}` | RB screen |
+### Bubble
+Locked 2026-12-05 (Rob).
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** none: two steps back and out at the snap. Locked 2026-12-05.
+- **Break:** none: a rounded path, bellying back slightly and gaining width; the arc is finished and he is starting
+  toward the line by the catch (he catches it going downhill). Locked 2026-12-05.
+- **Catch spot:** a typical 1 behind the line, about 4-5 outside where he lined up (est.); thrown at once. Locked 2026-12-05.
+- **After the break:** turns upfield straight away. Locked 2026-12-05.
+- **Timing:** immediate: the catch-and-throw from the snap. Locked 2026-12-05.
+- **Spacing:** set by the concept (in Bubble, a receiver outside him stalks the most dangerous man, usually the
+  corner). Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
+- **Route savvy:** none: a timing throw with no defender to beat before the catch. Locked 2026-12-05.
+- **Options:** none (the RPO form is the QB's read, not the receiver's). Locked 2026-12-05.
+- **Card:** the plain arc.
+- **Sim:** `{-0.7,2},{0,5},{3,12},{6,25}`: keeps drifting wide to 25 outside at 6 deep. Fix: the arc ends at the
+  catch, about 1 behind and 4-5 outside, then straight upfield.
+- **Plays:** Bubble.
+- **Sources:** Coaches Insider (Karlo, Morrell); Wikipedia; proposals/167-play-visuals/turf/pass/research-notes.md.
 
-Each gets the full field list when its play is reviewed.
+### Stalk
+A blocking job that starts like a route (Rob 2026-12-05): the start is defined here, the block itself in the Runs and
+Blocking Bible (#174). Locked 2026-12-05 (Rob).
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** a typical 2 steps upfield, selling a vertical so the defender over him backs off. Locked 2026-12-05.
+- **Break:** none: he breaks down into his block once the defender stops backing up or comes forward. Locked 2026-12-05.
+- **Catch spot:** N/A: not a target. Locked 2026-12-05.
+- **After the break:** he blocks (the most dangerous man, usually the corner; on a screen or bubble the defender on
+  his side nearest the ball's receiver). The block's details: the Runs and Blocking Bible. Locked 2026-12-05.
+- **Timing:** immediate, from the snap. Locked 2026-12-05.
+- **Spacing:** set by the concept (in Bubble he blocks for the receiver inside him). Locked 2026-12-05.
+- **Variants:** none. Locked 2026-12-05.
+- **Route savvy:** none here; how well he blocks is his blocking ratings. Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** a short stem ending in a block bar. Locked 2026-12-05.
+- **Sim:** `{1,0}`, then the same stalk block every receiver uses on a run (receiver_ai): between the nearest defender
+  and the ball; on a screen, the defender nearest the screen's receiver. The stem is a yard, a little short of two
+  steps.
+- **Plays:** Bubble; screens.
+- **Sources:** proposals/167-play-visuals/turf/pass/research-notes.md (Bubble).
+
+### Running back screen
+The back's screen (Rob 2026-12-05); screens for receivers and tight ends are separate routes, still to come. Locked
+2026-12-05 (Rob).
+- **Release:** N/A. Locked 2026-12-05.
+- **Stem:** none: he sets as if to block or chip for about a second, selling protection, and gets lost in the line
+  behind the play-side guard (Karlo). Locked 2026-12-05.
+- **Break:** none: when the play-side guard releases (his trigger), he slides out under the play-side tackle and
+  snaps his head around to the ball (Karlo; Brewer). Locked 2026-12-05.
+- **Catch spot:** a typical 1 behind the line, in the play-side tackle's area (Karlo, high school; Brewer, UNC: "one
+  yard behind the line of scrimmage"); one playbook has him 2-3 behind (search summary only). Always behind the
+  line. Locked 2026-12-05.
+- **After the break:** turns upfield (Rob 2026-12-05). Locked 2026-12-05.
+- **Timing:** delayed: the line pass-sets about 1.5-2 s and the ball comes out as the guard releases. Locked 2026-12-05.
+- **Spacing:** set by the concept (in RB screen the play-side guard kicks out, the centre takes the alley defender,
+  the backside guard checks back first). Locked 2026-12-05.
+- **Variants:** **Backside** (Rob 2026-12-05): the same screen exiting away from the play side, the other side of
+  the formation from the usual. Locked 2026-12-05.
+- **Route savvy:** selling the block: he engages or chips convincingly before slipping out. A per-snap chance by
+  route running (#175). Locked 2026-12-05.
+- **Options:** none. Locked 2026-12-05.
+- **Card:** a short set mark, then the slide to the catch spot. Locked 2026-12-05.
+- **Sim:** `{1.5,3},{3,4.5},{3,5.5}` from a gun back about 5 deep: caught about 2 behind the line, 4.5-5.5 outside
+  him; the one-second set is not in the path (to check).
+- **Plays:** RB screen.
+- **Sources:** Karlo, Detachment Screens (Coaches Insider, high school clinic); Brewer, Screen your way to success
+  (American Football Quarterly, UNC); Coach Kou (college screens); proposals/167-play-visuals/turf/pass/research-notes.md.
 
 ## Option routes
 Routes whose break is decided by the coverage as he runs (Rob 2026-12-04): the standard option, the stick, and
@@ -659,6 +717,15 @@ Its own route (Rob 2026-12-04), in the option family.
 - **Check-release, swing (Dagger):** blitz check, then a swing to his side, settling 2-3 behind the line short of
   the slot. Drafted. The sim has no check-release yet (play data for later).
 
+## Sim fixes waiting to send (Tweaks and fixes)
+Rob 2026-12-05: collected here and sent together on his word; not sent yet.
+- **Stick-nod:** the vertical leg bends slightly inside, ending about a yard inside of where the nod ended (it now
+  drifts half a yard outside).
+- **Bubble:** the arc ends at the catch, a typical 1 behind the line and 4-5 outside, then straight upfield (it now
+  drifts out to 25 wide by 6 deep).
+- **Stalk:** the stem is two steps upfield (it now pushes one yard) before the block.
+- **Running back screen:** check the one-second set is timed before he slides out (it isn't in the path).
+
 ## Future routes (not in the sim yet)
 Rob 2026-12-05: the routes the sim already runs are reviewed first; these wait until then. Each gets the full field
 list when it is reviewed. The Comeback keeps its place above (not reviewed, not in the sim).
@@ -667,6 +734,12 @@ list when it is reviewed. The Comeback keeps its place above (not reviewed, not 
 Every field Not set. Research only (PSU back manual): he gets outside the tackle fast, attacking the backer's
 outside shoulder; if the backer blitzes he goes vertical up the seam, if the backer drops he stops and sits. A back's
 option route with a vertical branch, so it belongs in the Option routes category when reviewed.
+
+### WR screen
+Every field Not set (Rob 2026-12-05). A receiver's screen, separate from the Running back screen.
+
+### Tunnel screen
+Every field Not set (Rob 2026-12-05). A receiver's screen.
 
 ### Queued for review
 Sail, snag, glance, double moves, Z-in (from the review order in reports/Route tree and route combinations.md).
