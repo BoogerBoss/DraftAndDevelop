@@ -2,6 +2,7 @@
 #include <doctest/doctest.h>
 
 #include <chrono>
+#include <filesystem>
 #include <thread>
 
 #include "footballmgmt/front.h"
@@ -268,4 +269,69 @@ TEST_CASE("front: the screens' views, Continue a day at a time, game day and Sim
     CHECK(v.error.empty());
     CHECK(v.lastGame.rfind("Week " + std::to_string(week) + ":", 0) == 0);
     CHECK(v.home.game.week != week);
+}
+
+TEST_CASE("front: save and load - the save lists, the Saves page loads it, the league comes back where it was")
+{
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "fmgmt_front_saves_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    std::string date, team;
+    {
+        Front f;
+        f.set_saves_dir(dir.generic_string());
+        FrontOptions o;
+        o.config = "stage4-8";
+        o.seed = 7311;
+        f.new_league(o);
+        FrontView v = settle(f);
+        REQUIRE(v.ready);
+        CHECK(v.saves.empty());
+        f.save("too soon"); // no team yet: refused
+        v = settle(f);
+        CHECK_FALSE(v.error.empty());
+        f.choose_team(v.teams[1].id);
+        settle(f);
+        f.advance();
+        v = settle(f);
+        REQUIRE(v.error.empty());
+        // the Saves page: Save as <team date>
+        f.open_page("Home", "Saves");
+        v = settle(f);
+        REQUIRE(v.page.screen == "Saves");
+        std::string saveAct;
+        for (const auto& b : v.page.blocks)
+            for (const auto& x : b.buttons)
+                if (x.action.rfind("save\t", 0) == 0) saveAct = x.action;
+        REQUIRE(!saveAct.empty());
+        f.page_act(saveAct);
+        v = settle(f);
+        CHECK(v.error.empty());
+        CHECK(v.pageNote.rfind("Saved: ", 0) == 0);
+        REQUIRE(v.saves.size() == 1);
+        CHECK(v.saves[0].ok);
+        CHECK(v.saves[0].team == v.teamName);
+        date = v.date;
+        team = v.teamName;
+    }
+    Front f;
+    f.set_saves_dir(dir.generic_string());
+    FrontView v = settle(f);
+    CHECK_FALSE(v.ready);
+    REQUIRE(v.saves.size() == 1); // the start screen's load list
+    f.load_game(v.saves[0].path);
+    v = settle(f);
+    CHECK(v.error.empty());
+    CHECK(v.ready);
+    CHECK(v.chosen);
+    CHECK(v.screens);
+    CHECK(v.loads == 1);
+    CHECK(v.date == date);
+    CHECK(v.teamName == team);
+    f.load_game((dir / "missing.json").generic_string());
+    v = settle(f);
+    CHECK(v.error.find("Load failed") != std::string::npos);
+    CHECK(v.teamName == team); // the league on screen stays
+    fs::remove_all(dir, ec);
 }

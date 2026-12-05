@@ -50,6 +50,7 @@ private:
 public:
 	// Management's data folder for this run ("" = management's default). Used for every league built here.
 	static std::string DataDir();
+	static std::string SavesDir(); // -FootballSaves=<dir>, else <project>/Saved/FootballSaves
 private:
 
 	std::unique_ptr<fmgmt::Front> Front;
@@ -73,5 +74,6 @@ private:
 	FString GoTo;              // -FootballFrontGo
 	FString GoArgs;            // -FootballFrontArgs
 	bool bAutoContinue = false; // -FootballFrontContinue
+	FString SaveAs;             // -FootballFrontSave=<name>: save once the stops are done (then -FootballFrontLoad=<name>)
 	int AutoContinueState = 0;  // 0 not yet, 1 stepping, 2 stopped
 };

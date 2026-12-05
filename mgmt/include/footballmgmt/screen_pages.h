@@ -103,8 +103,19 @@ Page page(const GameSession& s, const std::string& section, const std::string& s
 // say). Commands that can't run say why. Throws nothing.
 std::string page_act(GameSession& s, const std::string& section, const std::string& screen, const std::string& action);
 
-// The screens this file builds ("Home/Calendar", ...).
+// The screens this file builds ("Home/Calendar", ...). "Home/Saves" is the front's (saves_page below).
 bool page_built(const std::string& section, const std::string& screen);
+
+// A save in the saves folder, as the load list shows it (the front reads the folder; GameSession::peek).
+struct SaveRow {
+    std::string name, path;     // the file's name without .json; its full path
+    bool ok = false;            // a readable save
+    std::string team, date, config;
+};
+// Save and load (the prototype's save / load popup) as a page: "Save as <name>" (canSave: a team is picked), the saves
+// newest first with Load and Overwrite. Commands: "save\t<name>" and "load\t<path>" (the front runs them: loading
+// swaps the whole league).
+Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::string& defaultName, const std::string& dir);
 
 } // namespace ui
 } // namespace fmgmt

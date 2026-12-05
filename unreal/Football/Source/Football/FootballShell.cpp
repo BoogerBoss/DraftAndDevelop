@@ -63,7 +63,7 @@ int SFootballShell::PillIndex() const
 		for (const std::string& S : P[i].Screens)
 			if (S == Here.Screen) return i;
 	}
-	return 0;
+	return Here.Screen == "Hub" ? 0 : -1; // -1: outside the tabs (the to-do list, save and load)
 }
 
 void SFootballShell::Construct(const FArguments& InArgs)
@@ -106,6 +106,19 @@ void SFootballShell::Tick(const FGeometry& AllottedGeometry, const double InCurr
 		V = Front->snapshot();
 		Shown = V.version;
 		bDirty = true;
+		if (V.loads != LoadsSeen)
+		{
+			// a league loaded: start over at Home (the old league's places, settings and trail mean nothing now)
+			LoadsSeen = V.loads;
+			bStepping = bAwait = false;
+			Args.clear();
+			Scrolls.clear();
+			Opened.clear();
+			Trail = {{"Home", "Hub"}};
+			TrailPos = 0;
+			Here = {"Home", "Hub"};
+			FocusKey.clear();
+		}
 		if (V.pageNoteId != NoteSeen)
 		{
 			NoteSeen = V.pageNoteId;
@@ -310,7 +323,7 @@ bool SFootballShell::HandleKey(const FKey& Key)
 	if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder)
 	{
 		const int N = static_cast<int>(P.size());
-		const int I = (PillIndex() + (Key == EKeys::Gamepad_RightShoulder ? 1 : N - 1)) % N;
+		const int I = (FMath::Max(PillIndex(), 0) + (Key == EKeys::Gamepad_RightShoulder ? 1 : N - 1)) % N;
 		OpenPill(Here.Section, P[I]);
 		return true;
 	}
@@ -326,6 +339,11 @@ bool SFootballShell::HandleKey(const FKey& Key)
 	if (Key == EKeys::Gamepad_Special_Right)
 	{
 		Continue();
+		return true;
+	}
+	if (Key == EKeys::Gamepad_Special_Left)
+	{
+		Go("Home", "To-do"); // the bell
 		return true;
 	}
 	// X and Y: the page's own actions (the action bar names them)
@@ -394,6 +412,16 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 			Label(V.busy && !bStepping ? V.busyText + "..." : "Next: " + S.nextLine, 13, EWeight::Regular, V.busy && !bStepping ? Warn : S.nextHard ? Warn : Muted)
 		];
 
+	TSharedRef<SWidget> SaveLoad = SNew(SBox).WidthOverride(44).HeightOverride(36)
+		[
+			SNew(SButton).ButtonStyle(RowButton()).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
+				.ToolTipText(FText::FromString(TEXT("Save and load")))
+				.OnClicked_Lambda([this]() { Go("Home", "Saves"); return FReply::Handled(); })
+				[
+					Icon(Fa::FloppyDisk, 17, Here.Screen == "Saves" ? Accent : Muted)
+				]
+		];
+
 	TSharedRef<SOverlay> Bell = SNew(SOverlay)
 		+ SOverlay::Slot()
 		[
@@ -460,6 +488,7 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Fill)[Secs]
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12, 0)[When]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SaveLoad]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Bell]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Go_]
 			]
@@ -481,6 +510,13 @@ TSharedRef<SWidget> SFootballShell::BuildTabs()
 		[
 			TabPill(Pl.Label, i == Cur, [this, Sec, Pl] { Go(Sec, Pl.Screens.empty() ? Pl.Label : Pl.Screens.front()); })
 		];
+	}
+	// a screen outside the tabs (the to-do list, save and load): its name after a divider
+	if (Cur < 0)
+	{
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 14, 0)[Divider(22)];
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center)[TabPill(Here.Screen == "Saves" ? "Save and load" : Here.Screen == "To-do" ? "To do" : Here.Screen, true, [] {}, true)];
+		return Row;
 	}
 	// a tab over two built screens: them as small outlined tabs after a divider
 	if (P[Cur].Screens.size() > 1)
@@ -527,7 +563,7 @@ TSharedRef<SWidget> SFootballShell::BuildBody()
 	if (Here.Screen != "Hub")
 	{
 		const auto& P = Pills(Here.Section);
-		const bool Built = !P[PillIndex()].Screens.empty();
+		const bool Built = PillIndex() >= 0 && !P[PillIndex()].Screens.empty();
 		return BuildPlaceholder(Here.Section + "  ·  " + Here.Screen,
 			Built ? "Built in the prototype; it comes to Unreal one screen at a time (plan step 6)."
 				  : "Not built yet: the prototype doesn't have this screen either.");
@@ -550,7 +586,7 @@ TSharedRef<SWidget> SFootballShell::BuildActionBar()
 		for (const char* K : Keys)
 		{
 			if (const FSlateBrush* B = PromptBrush(Dev, K, 26)) P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 2, 0)[SNew(SImage).Image(B)];
-			else P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 4, 0)[Chip(K, Raised, Text, 0, 11)];
+			else P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 4, 0)[Chip(Dev == FootballUI::EPad::PlayStation && std::string(K) == "VIEW" ? "CREATE" : K, Raised, Text, 0, 11)];
 		}
 		P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 18, 0)[Label(What, 13, EWeight::Regular, Muted)];
 		return P;
@@ -568,6 +604,7 @@ TSharedRef<SWidget> SFootballShell::BuildActionBar()
 		Row->AddSlot().AutoWidth()[Prompt({"B"}, "Back")];
 		Row->AddSlot().AutoWidth()[Prompt({"LB", "RB"}, "Tabs")];
 		Row->AddSlot().AutoWidth()[Prompt({"LT", "RT"}, "Sections")];
+		Row->AddSlot().AutoWidth()[Prompt({"VIEW"}, "To do")];
 		Row->AddSlot().AutoWidth()[Prompt({"MENU"}, bStepping ? "Stop" : "Continue")];
 	}
 	else

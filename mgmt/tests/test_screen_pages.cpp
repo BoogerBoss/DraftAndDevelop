@@ -2,6 +2,7 @@
 // and its commands do what they say. Built with the sim (footballmgmt_play). One league into its regular season.
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <functional>
 #include <string>
 
@@ -396,4 +397,55 @@ TEST_CASE("screen pages: on draft day the draft room runs to your pick, and Draf
     // Finish today makes the rest of today's picks
     CHECK(ui::page_act(g, "Scouting", "Draft room", "draft\tfinish") == "Today's picks are made.");
     CHECK_FALSE(g.draft_clock().live);
+}
+
+TEST_CASE("pages: the to-do list (the bell) shows the open items; Accept and Delegate act on them; Go to leads on")
+{
+    GameSession& s = league();
+    const ui::Page p = ui::page(s, "Home", "To-do", {});
+    REQUIRE(p.built);
+    check_tables(p);
+    const ui::Block* t = nullptr;
+    for (const auto& b : p.blocks)
+        if (b.title == "To-do") t = &b;
+    REQUIRE(t);
+    CHECK(static_cast<int>(t->rows.size()) == s.open_todos());
+    const ui::Page all = ui::page(s, "Home", "To-do", {{"show", "all"}});
+    for (const auto& b : all.blocks)
+        if (b.title == "To-do") CHECK(b.rows.size() >= t->rows.size());
+    each_action(p, [&](const std::string& a) {
+        if (a.rfind("go:", 0) == 0) CHECK((a.rfind("go:Transactions/Trades", 0) == 0 || a.rfind("go:League/Advanced?", 0) == 0));
+    });
+    if (s.open_todos() == 0) return;
+    std::string accept;
+    for (const auto& x : t->rows.front()[3].buttons)
+        if (x.label == "Accept" || x.label == "OK") accept = x.action;
+    REQUIRE(!accept.empty());
+    const int before = s.open_todos();
+    CHECK_FALSE(ui::page_act(s, "Home", "To-do", accept).empty());
+    CHECK(s.open_todos() < before);
+}
+
+TEST_CASE("pages: save and load lists the saves; Save as and Overwrite only once a team is yours")
+{
+    std::vector<ui::SaveRow> rows{{"Cleveland Iron Oct 10 2027", "C:/saves/a.json", true, "Cleveland Iron", "Oct 10 2027", "stage4-8"},
+                                  {"broken", "C:/saves/b.json", false, "", "", ""}};
+    const ui::Page p = ui::saves_page(rows, true, "Cleveland Iron Oct 11 2027", "C:/saves");
+    check_tables(p);
+    std::vector<std::string> acts;
+    each_action(p, [&](const std::string& a) { if (!a.empty()) acts.push_back(a); });
+    auto has = [&](const std::string& a) { return std::find(acts.begin(), acts.end(), a) != acts.end(); };
+    CHECK(has("save\tCleveland Iron Oct 11 2027"));
+    CHECK(has("load\tC:/saves/a.json"));
+    CHECK(has("save\tCleveland Iron Oct 10 2027")); // Overwrite
+    CHECK_FALSE(has("load\tC:/saves/b.json"));     // unreadable: no Load
+    CHECK(has_text(p, "not a readable save"));
+    const ui::Page q = ui::saves_page(rows, false, "", "C:/saves");
+    acts.clear();
+    each_action(q, [&](const std::string& a) { if (!a.empty()) acts.push_back(a); });
+    for (const auto& a : acts) CHECK(a.rfind("save", 0) != 0);
+    const ui::Page none = ui::saves_page({}, true, "x", "C:/saves");
+    bool said = false;
+    for (const auto& b : none.blocks) said = said || b.empty.find("No saves yet") != std::string::npos;
+    CHECK(said);
 }

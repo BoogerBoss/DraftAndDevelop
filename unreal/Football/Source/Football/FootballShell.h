@@ -47,6 +47,7 @@ public:
 	void Continue();        // Continue a day at a time (Stop while stepping)
 	void PageAct(const std::string& Action); // a built screen's button: "go:", "arg:" or a page command
 	bool IsStepping() const { return bStepping; }
+	int SeenLoads() const { return LoadsSeen; } // the leagues loaded that it has started over for
 	const fmgmt::FrontView& View() const { return V; }
 
 private:
@@ -90,6 +91,7 @@ private:
 	std::vector<std::pair<std::string, TSharedRef<SWidget>>> Focusables;
 	std::string FocusKey;
 	int NoteSeen = 0;
+	int LoadsSeen = 0;
 	std::string Toast;
 	double ToastUntil = 0;
 

@@ -139,7 +139,7 @@ uint32 PanelIcon(const std::string& Title)
 {
 	// the prototype's tile_begin icons, title by title (tools/proto/main.cpp)
 	static const std::pair<const char*, uint32> Map[] = {
-		{"Next game", 0xf44e}, {"Last game", 0xf201}, {"Your division", 0xf091}, {"This week", 0xf46c}, {"To-do", 0xf0ae},
+		{"Next game", 0xf44e}, {"Last game", 0xf201}, {"Your division", 0xf091}, {"This week", 0xf46c}, {"To-do", 0xf0ae}, {"Save", 0xf0c7}, {"Load", 0xf07c},
 		{"Headlines", 0xf1ea}, {"Your club", 0xf81d}, {"Your director", 0xf5dc}, {"Health", 0xf21e}, {"Morale", 0xf118},
 		{"This season", 0xf201}, {"Practice", 0xf328}, {"Needs you", 0xf0f3}, {"Around the league", 0xf1ea},
 		{"Depth chart: your starters", 0xf0cb}, {"Roster by position", 0xf0c0}, {"Injury report", 0xf469}, {"Locker room", 0xe533},

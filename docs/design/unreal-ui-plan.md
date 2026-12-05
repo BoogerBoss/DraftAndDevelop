@@ -29,8 +29,11 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
    *Done 2026-12-03:* `FootballUIStyle` (the look, the shared widgets, the ticker), `FootballShell` (the shell, Slate
    in C++), `FootballMgmtScreens` (Common UI: a root with a screen stack; the shell screen takes Back and the menu
    input; for your 3D game a match screen goes on top with the game's input and comes off after). The league and
-   team pick before it is the old screen. Not yet: icons and the final font (downloads for Rob to approve), the
-   bell's to-do list and save / load (they open screens of step 6). Checks: `-FootballFrontGo=<Section>/<Screen>`
+   team pick before it is the old screen. *Done 2026-12-04/05:* the type is Inter and the icons Font Awesome 6 Free
+   Solid (both SIL OFL), the action bar's prompts Kenney Input Prompts (CC0) for the device in use (Xbox, PlayStation,
+   keyboard and mouse; `-FootballPad=xbox|ps` for shots), loaded at run time from `unreal/Football/UIAssets` (outside
+   Content: no editor import; game builds stage it). The bell (or View) opens the to-do list; the disk icon save and
+   load (below). Checks: `-FootballFrontGo=<Section>/<Screen>`
    and `-FootballFrontContinue` (the shell's own Continue) with `-FootballFrontAuto` and a shot.
 5. **Home's This week and the six section overviews.**
    *Done 2026-12-03:* `FootballHubs` draws them as the prototype does (home_week, hub_team ... hub_business) from the
@@ -60,6 +63,9 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      in two columns, Team stats with ranks and a Sort by row, Splits, Game logs, Records, Box scores; seasons and Career
      as buttons, < team > pickers), Advanced (Player card with the team's players beside it, Team dashboard, Leaderboards:
      metric group pills then < metric >, Tidbits by team and tag). The prototype's column-header sorting is the Sort by row.
+   - *Home's own (2026-12-05):* To-do (the bell; open items or All, Accept / OK, Delegate, Go to), Save and load (the
+     front's page: Save as <team date>, the saves newest first with Load and Overwrite; saves in `Saved/FootballSaves`,
+     `-FootballSaves=<dir>`; the start screen lists them too). Shots: `-FootballFrontSave=<name>`, `-FootballFrontLoad=<name>`.
    - *Batch 5, Draft:* Draft room (who's on the clock, To my pick / Next pick / Let my staff pick / Finish today, your
      board with Draft on each player when you're on the clock, the picks so far beside it), Draft results.
 

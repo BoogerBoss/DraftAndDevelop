@@ -120,6 +120,15 @@ TSharedRef<SWidget> SFootballFront::BuildStart()
 	{
 		Box->AddSlot().AutoHeight().Padding(0, 0, 0, 10)[Button("Full league (32 teams)", [Start] { Start("default-32"); }, true, 14)];
 		Box->AddSlot().AutoHeight()[Button("Small league (8 teams, quicker)", [Start] { Start("stage4-8"); }, true, 14)];
+		// or carry on with a saved league (newest first)
+		int Listed = 0;
+		for (const fmgmt::ui::SaveRow& S : V.saves)
+		{
+			if (!S.ok || Listed == 8) continue;
+			if (Listed++ == 0) Box->AddSlot().AutoHeight().Padding(0, 24, 0, 8)[Label("Or load a save", 14, true, kGold)];
+			const std::string Path = S.path;
+			Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Button(S.name + "   ·   " + S.config, [F, Path] { F->load_game(Path); }, true, 13)];
+		}
 	}
 	if (!V.error.empty()) Box->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[Label(V.error, 12, false, kRed)];
 	return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[Panel(kPanel, Box, 32.f)];

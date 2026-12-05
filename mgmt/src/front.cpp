@@ -4,11 +4,14 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
+#include <chrono>
 #include <condition_variable>
 #include <deque>
 #include <exception>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
@@ -32,6 +35,9 @@ struct Front::Impl {
     ui::PageArgs pageArgs;
     std::string pageNote;
     int pageNoteId = 0;
+    std::string savesDir, dataDir;           // set_saves_dir (worker thread only)
+    int loads = 0;                           // leagues loaded
+    mutable std::map<std::string, std::pair<std::filesystem::file_time_type, SaveInfo>> peeks; // a save read once until it changes
     mutable std::mutex m;               // guards view, jobs, quit
     std::condition_variable cv;
     std::deque<std::pair<std::string, std::function<void()>>> jobs; // (what it's doing, the job)
@@ -148,10 +154,105 @@ struct Front::Impl {
         }
     }
 
+    // ------------------------------------------------------------ save and load (worker thread)
+    std::vector<ui::SaveRow> list_saves() const
+    {
+        std::vector<ui::SaveRow> out;
+        if (savesDir.empty()) return out;
+        std::vector<std::pair<std::filesystem::file_time_type, std::filesystem::path>> files;
+        std::error_code ec;
+        for (const auto& e : std::filesystem::directory_iterator(savesDir, ec))
+            if (e.is_regular_file(ec) && e.path().extension() == ".json") files.push_back({e.last_write_time(ec), e.path()});
+        std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        for (const auto& [t, f] : files) {
+            const std::string path = f.generic_string();
+            auto it = peeks.find(path);
+            if (it == peeks.end() || it->second.first != t) it = peeks.insert_or_assign(path, std::make_pair(t, GameSession::peek(path))).first;
+            const SaveInfo& i = it->second.second;
+            out.push_back({f.stem().string(), path, i.ok, i.team, i.date, i.config});
+        }
+        return out;
+    }
+
+    // A file name from anything: letters, digits, spaces, - and _ ("save" if nothing is left).
+    static std::string clean_name(const std::string& name)
+    {
+        std::string c;
+        for (char ch : name)
+            if (std::isalnum(static_cast<unsigned char>(ch)) || ch == ' ' || ch == '-' || ch == '_') c += ch;
+        while (!c.empty() && c.back() == ' ') c.pop_back();
+        return c.empty() ? "save" : c;
+    }
+
+    std::string default_save_name() const
+    {
+        if (!s || !chosen) return "save";
+        return clean_name(s->w().L.team(s->team()).fullName + " " + date_label(s->w().today));
+    }
+
+    void save_to(const std::string& name)
+    {
+        if (!s || !chosen) throw std::runtime_error("pick your team first");
+        if (savesDir.empty()) throw std::runtime_error("no saves folder");
+        const std::string clean = clean_name(name);
+        const std::string err = s->save(savesDir + "/" + clean + ".json");
+        if (!err.empty()) throw std::runtime_error("Save failed: " + err);
+        pageNote = "Saved: " + clean + " (" + date_label(s->w().today) + ")";
+        ++pageNoteId;
+    }
+
+    void load_from(const std::string& path)
+    {
+        const SaveInfo info = GameSession::peek(path);
+        if (!info.ok) throw std::runtime_error("Load failed: not a readable save");
+        const std::string what = "Loading " + info.team + ", " + info.date;
+        // the replay takes as long as simming those days did: the busy text follows the day it has reached
+        std::atomic<int> day{0};
+        std::atomic<bool> done{false};
+        std::thread follow([&] {
+            while (!done) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                const int d = day.load();
+                std::lock_guard<std::mutex> g(m);
+                view.busyText = d > 0 ? what + ": replaying, now at " + date_label(d) : what;
+                ++view.version;
+            }
+        });
+        std::string err;
+        std::unique_ptr<GameSession> loaded;
+        try {
+            loaded = GameSession::load(path, err, dataDir.empty() ? DataDir() : DataDir(dataDir), &day);
+        } catch (const std::exception& e) {
+            err = e.what();
+        } catch (...) {
+            err = "unknown failure";
+        }
+        done = true;
+        follow.join();
+        if (!loaded) throw std::runtime_error("Load failed: " + (err.empty() ? std::string("unknown failure") : err));
+        live = nullptr;
+        s = std::move(loaded);
+        live = s.get();
+        chosen = !s->team().empty();
+        stepFrom = -1;
+        stepAtStop = true;
+        pageSection.clear();
+        pageScreen.clear();
+        pageArgs.clear();
+        ++loads;
+        pageNote = "Loaded: " + info.team + ", " + info.date;
+        ++pageNoteId;
+    }
+
     // Everything the UI shows, read on the worker thread (the only thread that touches the World).
     FrontView build() const
     {
         FrontView v;
+        v.savesDir = savesDir;
+        v.saves = list_saves();
+        v.loads = loads;
+        v.pageNote = pageNote;
+        v.pageNoteId = pageNoteId;
         if (!s) return v;
         const World& w = s->w();
         v.ready = true;
@@ -219,6 +320,7 @@ struct Front::Impl {
             v.league = ui::league_overview(*s);
             v.business = ui::business_overview(*s);
             if (!pageScreen.empty() && ui::page_built(pageSection, pageScreen)) v.page = ui::page(*s, pageSection, pageScreen, pageArgs);
+            if (pageSection == "Home" && pageScreen == "Saves") v.page = ui::saves_page(v.saves, true, default_save_name(), savesDir);
             v.pageNote = pageNote;
             v.pageNoteId = pageNoteId;
         }
@@ -259,6 +361,7 @@ void Front::new_league(const FrontOptions& o)
         if (!o.dataDir.empty() && !std::filesystem::is_directory(o.dataDir + "/league"))
             throw std::runtime_error("no league data in " + o.dataDir);
         p_->s = o.dataDir.empty() ? std::make_unique<GameSession>(so) : std::make_unique<GameSession>(so, DataDir(o.dataDir));
+        if (!o.dataDir.empty()) p_->dataDir = o.dataDir; // a load replays with the same data
         p_->live = p_->s.get();
     });
 }
@@ -416,6 +519,10 @@ void Front::page_act(const std::string& action)
 {
     p_->push("Working on it", [this, action] {
         if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        const auto tab = action.find('\t');
+        const std::string verb = action.substr(0, tab), rest = tab == std::string::npos ? "" : action.substr(tab + 1);
+        if (verb == "save") return p_->save_to(rest);
+        if (verb == "load") return p_->load_from(rest);
         p_->pageNote = ui::page_act(*p_->s, p_->pageSection, p_->pageScreen, action);
         ++p_->pageNoteId;
     });
@@ -437,6 +544,26 @@ void Front::todo_delegate(int id)
         const std::string why = p_->s->todo_delegate(id);
         if (!why.empty()) throw std::runtime_error(why);
     });
+}
+
+void Front::set_saves_dir(const std::string& dir, const std::string& dataDir)
+{
+    p_->push("Reading your saves", [this, dir, dataDir] {
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        p_->savesDir = dir;
+        p_->dataDir = dataDir;
+    });
+}
+
+void Front::save(const std::string& name)
+{
+    p_->push("Saving", [this, name] { p_->save_to(name); });
+}
+
+void Front::load_game(const std::string& path)
+{
+    p_->push("Loading", [this, path] { p_->load_from(path); });
 }
 
 void Front::stop()

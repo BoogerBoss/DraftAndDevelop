@@ -26,6 +26,7 @@ void AFootballFrontDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	Front = std::make_unique<fmgmt::Front>();
+	Front->set_saves_dir(SavesDir(), DataDir()); // the start screen's load list, the Saves page
 	// the UI comes on the first tick: Common UI's input routing for the local player isn't ready during start-up, and a
 	// screen activated before it can't register its Back action
 
@@ -39,7 +40,16 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
 	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
 	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
-	if (AutoStops >= 0 || !ShotPath.IsEmpty())
+	FParse::Value(Cmd, TEXT("FootballFrontSave="), SaveAs);
+	FString LoadSave;
+	if (FParse::Value(Cmd, TEXT("FootballFrontLoad="), LoadSave))
+	{
+		// a save by name (in the saves folder) or by path: loaded instead of a new league
+		if (!LoadSave.EndsWith(TEXT(".json"))) LoadSave = FPaths::Combine(UTF8_TO_TCHAR(SavesDir().c_str()), LoadSave + TEXT(".json"));
+		Front->load_game(TCHAR_TO_UTF8(*LoadSave));
+		AutoStops = FMath::Max(AutoStops, 0);
+	}
+	else if (AutoStops >= 0 || !ShotPath.IsEmpty())
 	{
 		fmgmt::FrontOptions O;
 		O.config = "stage4-8";
@@ -66,6 +76,14 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	ShellScreen = nullptr;
 	Front.reset(); // stops the worker; a running Continue ends at the end of its day
 	Super::EndPlay(EndPlayReason);
+}
+
+std::string AFootballFrontDirector::SavesDir()
+{
+	// -FootballSaves=<dir>, else <project>/Saved/FootballSaves
+	FString Dir;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballSaves="), Dir)) Dir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("FootballSaves"));
+	return std::string(TCHAR_TO_UTF8(*FPaths::ConvertRelativePathToFull(Dir)));
 }
 
 std::string AFootballFrontDirector::DataDir()
@@ -222,7 +240,14 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		SettledFor = 0.f;
 		return;
 	}
-	if (!GoTo.IsEmpty() && Shell.IsValid() && V.chosen)
+	if (!SaveAs.IsEmpty() && V.chosen)
+	{
+		Front->save(TCHAR_TO_UTF8(*SaveAs)); // -FootballFrontSave=<name>
+		SaveAs.Empty();
+		SettledFor = 0.f;
+		return;
+	}
+	if (!GoTo.IsEmpty() && Shell.IsValid() && V.chosen && Shell->SeenLoads() == V.loads)
 	{
 		FString Sec, Scr;
 		if (!GoTo.Split(TEXT("/"), &Sec, &Scr)) { Sec = GoTo; Scr = TEXT("Hub"); }

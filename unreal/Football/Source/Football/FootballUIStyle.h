@@ -42,7 +42,8 @@ namespace Fa
 {
 constexpr uint32 House = 0xf015, Users = 0xf0c0, UserTie = 0xf508, Binoculars = 0xf1e5, RightLeft = 0xf362, Trophy = 0xf091,
 				 Briefcase = 0xf0b1, Forward = 0xf04e, Stop = 0xf04d, Bell = 0xf0f3, ArrowLeft = 0xf060, ArrowRight = 0xf061,
-				 Play = 0xf04b, CircleCheck = 0xf058, CircleExclamation = 0xf06a, Gem = 0xf3a5, Calendar = 0xf133, Database = 0xf1c0;
+				 Play = 0xf04b, CircleCheck = 0xf058, CircleExclamation = 0xf06a, Gem = 0xf3a5, Calendar = 0xf133, Database = 0xf1c0,
+				 ListCheck = 0xf0ae, FloppyDisk = 0xf0c7, FolderOpen = 0xf07c;
 }
 TSharedRef<SWidget> Icon(uint32 Codepoint, float Px, const FLinearColor& C = Accent);
 uint32 PanelIcon(const std::string& Title); // the prototype's icon for a panel title; 0 = none

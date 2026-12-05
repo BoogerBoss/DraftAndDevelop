@@ -96,6 +96,12 @@ struct FrontView {
     // Continue a day at a time (step_day): the last step's result. stepAtStop: Continue's stop is reached (or nothing
     // moved): stop stepping and open shell.stopScreen. lastSim's first line reads "N days: <from> to <to>" meanwhile.
     bool stepAtStop = true;
+
+    // Save and load (set_saves_dir): the saves in the folder, newest first (also before a league exists, for the
+    // start screen's load list). loads grows with every league loaded: a UI starts over at Home.
+    std::string savesDir;
+    std::vector<ui::SaveRow> saves;
+    int loads = 0;
 };
 
 // Your game, handed to the engine to play: the sim's setup (both teams as management built them for this game, full
@@ -150,6 +156,14 @@ public:
     void page_act(const std::string& action);
     void todo_accept(int id);
     void todo_delegate(int id);
+    // Save and load. set_saves_dir names the folder (made if missing) and the data folder a load replays with ("" = the
+    // default, as FrontOptions::dataDir); the snapshot lists the saves from then on. save writes <dir>/<name>.json (your
+    // team picked); load_game replaces the league with the save's, replayed (as long as simming those days took; the
+    // busy text follows it). On the Saves page ("Home/Saves") its buttons are page commands: "save\t<name>",
+    // "load\t<path>".
+    void set_saves_dir(const std::string& dir, const std::string& dataDir = "");
+    void save(const std::string& name);
+    void load_game(const std::string& path);
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread
