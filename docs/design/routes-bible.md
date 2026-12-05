@@ -346,8 +346,10 @@ concept names). Rob 2026-12-05: "shallow" is no longer a name for it; the Shallo
   tackle (a tendency, not a rule: Rob 2026-12-04, no absolute rules). Locked 2026-12-04.
 - **Spacing:** set by the concept, not the route (Rob 2026-12-04): e.g. Dagger keeps it about 5 yd under the deep
   dig, Mesh's two drags pass about a yard apart. Locked 2026-12-04.
-- **Variants:** none. (The deep cross is its own route: a different angle and job.)
-  Locked 2026-12-04.
+- **Variants:** **Drag-flat (Cross-flat)** (Rob 2026-12-05): the same route until he's past the far tackle, then he
+  angles gently upfield and outward toward the far sideline instead of staying at his depth, finishing a typical
+  6-8 deep in the flat (est.); the drag leg of a bootleg, running the same way the QB rolls. Locked 2026-12-05.
+  (The deep cross is its own route: a different angle and job.) Locked 2026-12-04.
 - **Route savvy:** none (Rob 2026-12-04). Locked 2026-12-04.
 - **Options:** **Sit vs zone** (a play draws it, and is named for it). Locked 2026-12-04.
   - *What it is:* against zone the drag stops in open space instead of running into the next defender; against man
@@ -1001,9 +1003,6 @@ Part of the commonly taught tree, or a family run across many concepts.
   to the QB.) Up through the nearest open gap into the middle, settling over the ball at a typical 5-8, turning to
   face the QB. The back's checkdown is check-release, then the Settle. Used in Slant-flat. Drawing:
   proposals/delay-draft.svg (the Delay start, then the Settle). Locked 2026-12-05 (Rob).
-- **Under:** a shallow inside release under the linebackers, finishing 3-6 deep on the far side (name unsourced;
-  may be the Drag at a set depth).
-- **Drag-flat (cross-flat):** a drag that bends to the far flat, the boot's drag leg (name unsourced).
 - **G route (the back's "get open"):** PSU back manual: outside the tackle fast at the backer's outside shoulder;
   backer blitzes, vertical up the seam; backer drops, stop and sit. Option routes category when reviewed.
 
@@ -1033,7 +1032,7 @@ Tricks, single-concept or single-play routes, or rare: kept for completeness, no
 Whip, Pivot, Escape or Jerk = Return; Zig or Shark = the Return's Inside return variant; Hook or Sit = Curl; Flag = Corner;
 Fly or Streak = Go; Square out = Deep out; Shoot = the back's Flat (Arrow); Juke, Two-way go or Adjuster =
 Standard option; Follow = Angle (Texas) (disputed); HB choice = the back's option; Post-sit = Post-curl; Big post =
-Post. Mesh is a concept and the hot route a rule, not routes.
+Post; Under = Drag (Rob 2026-12-05). Mesh is a concept and the hot route a rule, not routes.
 
 ### Choice routes
 Rob 2026-12-05: choice routes as a whole get their own definition, with a lot of depth, reviewed last. Research so
