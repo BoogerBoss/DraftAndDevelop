@@ -149,7 +149,7 @@ current players' past stats under the fixed records (01 code notes, stage 5–6)
   history) and a live preview of the team card, helmet colours and logo. Standard setup layout, defaults filled in.
 - **In a save:** a **Brand** view on **Business → Tickets and fans** (09 Sections; no new screen). When the
   business layer is Off that screen is greyed (00 §14), but the Brand view stays usable because a rebrand is your
-  decision, with no owner talk (Rob 2026-11-27). It shows the current identity, past identities, the
+  decision, with no owner talk (Rob 2026-11-27; the owner only pays), like the owner and facilities screens. It shows the current identity, past identities, the
   rebrand and throwback buttons with cost, cooldown and the fan forecast in words ("Hardcore fans: strong dislike").
 - **To-do:** "New identity unveiled" (FYI) on draft day.
 - **Team page History tab** (09 6c): identities by season; under Relaunch, the link to the franchise's earlier era.

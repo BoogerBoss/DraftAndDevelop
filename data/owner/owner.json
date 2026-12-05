@@ -4,8 +4,10 @@
   // Personality (U3): five scales 1-20 rolled per team (normal around 10.5, sd), a little fogged at first: the
   // GM's read is the truth +/- fog[seasons known] (0 once known long enough).
   "scales": ["patience", "spending", "horizon", "involvement", "motive"],
-  "scaleLabels": { "patience": ["Impatient", "Patient"], "spending": ["Frugal", "Spender"], "horizon": ["Win now", "Long term"],
-                   "involvement": ["Hands-off", "Meddling"], "motive": ["Pride", "Profit"] },
+  // #15 section 7 / #24: each scale's two ends; the words run Very [low] - [low] - Balanced - [high] - Very [high]
+  // (1-4, 5-8, 9-12, 13-16, 17-20).
+  "scaleWords": { "patience": ["Impatient", "Patient"], "spending": ["Frugal", "Free-spending"], "horizon": ["Win-now", "Long-term"],
+                  "involvement": ["Hands-off", "Meddling"], "motive": ["Pride-driven", "Profit-driven"] },
   "roll": { "mean": 10.5, "sd": 4.0 },
   "fog": [3, 2, 1, 0],
   // Goals (#2, O1): each league year a primary, a secondary and a stretch goal from the team's situation
@@ -13,8 +15,17 @@
   //   wins (at least N regular-season wins), playoffs, division (win it), title, profit (positive operating
   //   result, MG32), fans (fan approval at least Neutral), develop_qb (a young QB 75+), draft (a rookie
   //   starting by week 8).
-  // Stakes: standing points for meeting / missing each tier.
-  "goals": { "stakes": { "primary": [10, -18], "secondary": [5, -7], "stretch": [8, 0] }, "rebuildWinShare": 0.4, "contendWinShare": 0.6,
+  // #15 (Rob 2026-11-25, Q3): goals are scaled. Each goal is measured in steps from its target: below, `perStep`
+  // points of its area a step (the win goal 4, secondary and stretch 2, culture 1); met, `met` points; above (count
+  // goals: wins over the band's top), half a step, then a quarter more, then flat. Playoff wins add `playoffWinSteps`
+  // steps each to the primary win / playoff goal. A yes-or-no goal missed counts `binaryMissSteps` steps. Grace
+  // (below) discounts misses only. Stakes land in Goals; culture goals in their own area; the vision in Goals.
+  // `youngStarters` / `youngStarts`: the "show progress" goal (young players starting that many games).
+  "goals": { "perStep": { "primary": 4, "secondary": 2, "stretch": 2, "culture": 1, "condition": 2 },
+             "met": { "primary": 8, "secondary": 4, "stretch": 4, "culture": 3, "condition": 2 },
+             "above": [0.5, 0.25], "playoffWinSteps": 1, "binaryMissSteps": 2,
+             "words": ["Well short", "Short", "Just short", "Met", "Above", "Well above"],
+             "youngStarters": 3, "youngStarts": 8,
              "vision": { "met": 15, "missed": -15 } },
 
   // Visions (#179): the owner's multi-season mandate. When one is settled (met or missed) or a GM is fired, a
@@ -137,7 +148,6 @@
       "when": { "motive": [12, 20], "market": [3, 5] } },
     { "id": "merch_top5", "label": "Top-{target} merchandise sales within {n} {seasons}", "kind": "merch_rank", "mode": "any", "below": true, "target": 5, "years": 3, "weight": 1.0, "needsBusiness": true,
       "when": { "motive": [11, 20] } },
-    { "id": "naming_rights", "label": "Land a stadium naming-rights deal (waits for sponsors)", "kind": "parked", "mode": "any", "years": 3, "weight": 0 },
     { "id": "stadium_funding", "label": "Win public money for a new stadium (waits for stadium projects)", "kind": "parked", "mode": "any", "years": 5, "weight": 0 },
     { "id": "raise_value", "label": "Raise the club's value before a sale (waits for team sales)", "kind": "parked", "mode": "any", "years": 3, "weight": 0 },
 
@@ -189,18 +199,86 @@
   // patience points), or at the review when standing is Very low and the primary goal was missed.
   "standing": { "start": 55, "pace": 0.12, "market": 0.08,
                 // the words: display/ladders.json "attitude" (#24 ladder C)
-                "meetingGames": 4, "meetingWins": 2, "meetingMiss": -8, "firedWeeks": 6, "fanWeight": 0.25 },
-  // The end-of-season review (O1): a report card, the owner's verdict, next year's goals, and one pitch for
-  // extra money in an area (the AI pitches for its weakest facility): accepted with chance spending / 25 +
-  // standing / 200; a rejected pitch costs `pitchRejected` standing.
-  "review": { "pitchRejected": -2, "pitchAmountM": 10 },
+                "firedWeeks": 4 },
+  // #15 section 1 (Rob's Q1): standing by five areas, each its own hidden 0-100 score with a label and an arrow;
+  // overall = the weighted mean (no cap, no worst-area rule). Winning weighs more than the other four combined:
+  // `winning` (+ a small nudge: win-now, pride), the other four share the rest after their personality shifts.
+  // Business layer Off: Money is greyed (weight 0) and the rest renormalised. Weekly targets (areas move toward
+  // them at the standing pace): Winning 55 + 110 x (win share - the expectation); Development 50 + `devK` x (young
+  // players' share of the club's starts - the league's); Culture 50 + the approval groups' terms - unhappy,
+  // checked-out and holding-out players, league incidents; Money 55 + fan approval's term. Goals moves only at the
+  // review. Events add straight to an area (interest in other jobs, broken promises, conditions). `importance`:
+  // the weight cut points for the amount words (None - Low - Some - Strong - Very strong).
+  // No review pitch (#79 dropped; the camp swap and #49's ask replace it).
+  "areas": { "ids": ["winning", "development", "culture", "goals", "money"],
+             "names": { "winning": "Winning", "development": "Development", "culture": "Culture", "goals": "Goals", "money": "Money" },
+             "winning": 0.65, "winNudge": { "winNow": 0.03, "pride": 0.02 },
+             "base": { "development": 0.11, "culture": 0.11, "goals": 0.12, "money": 0.11 },
+             "shifts": { "development": { "horizon17": 0.06, "horizon13": 0.03 }, "culture": { "meddling": 0.03, "pride": 0.03 },
+                         "money": { "profit": 0.06, "frugal": 0.03 } },
+             "winBase": 52, "winPrior": 0, "winK": 300, "winKLoss": 1950, "devK": 80, "goalsScale": 3.0, "devReview": { "pickStarter": 2, "proBowl": 3, "max": 10 },
+             "culture": { "players": 0.4, "staff": 0.2, "media": 0.2, "unhappy": -4, "holdout": -4, "incident": -3, "brokenPromise": -3 },
+             "money": { "fans": 0.8, "review": 20, "reviewMin": -10, "reviewMax": 8, "delivered": 0.8 },
+             "importance": [0.08, 0.12, 0.25], "playoffWin": 3 },
+  // #15 Q2 grace: missed goals count less by patience (year 1 from `year1`[0] very patient to [1] very impatient,
+  // year 2 likewise, then in full); met goals count in full. You start a save as a new hire (tenure 0); AI GMs stay
+  // staggered (`firing.startTenure`).
+  "grace": { "year1": [0.25, 0.75], "year2": [0.6, 1.0] },
+  // #15 section 3 the yearly expectation: e = projection x `roster` + last season's share x `last` + 0.5 x `mean`,
+  // + market (per step from 3) + owner terms, - the first season's grace margin (wins), clamped. The projection is
+  // the public roster rank (the power rankings' read: rank 1 = `top`, last = `bottom`). In a GM's first season the
+  // last season's weight goes to the projection (judged on the inherited roster). Headline ladder by e.
+  "expectation": { "roster": 0.45, "last": 0.30, "mean": 0.25, "top": 0.75, "bottom": 0.25, "market": 0.01, "owner": 0.02,
+                   "graceWins": 1, "clamp": [0.25, 0.75],
+                   "ladder": [
+                     { "from": 0.70, "headline": "contend for the title", "primary": "playoffs", "stretch": "title" },
+                     { "from": 0.60, "headline": "win the division", "primary": "playoffs", "stretch": "division" },
+                     { "from": 0.50, "headline": "compete for the playoffs", "primary": "wins", "stretch": "playoffs" },
+                     { "from": 0.40, "headline": "be competitive", "primary": "wins", "stretch": "winning_record" },
+                     { "from": 0.0, "headline": "show progress", "primary": "young_starters", "secondary": "wins" } ] },
+  // #15 section 4 culture goals: 0-2 a season by involvement (`count`: chance of one / of two by involvement band),
+  // from his personality (`lean`: the scale ranges that make one `leanWeight` x likelier) filtered by the club's
+  // situation (`needs`). Metrics reuse the vision kinds. Stakes in their own area (goals perStep / met "culture").
+  "cultureGoals": {
+    "count": [ { "to": 6, "one": 0.2, "two": 0.0 }, { "to": 14, "one": 0.8, "two": 0.15 }, { "to": 20, "one": 1.0, "two": 0.75 } ],
+    "list": [
+      { "id": "play_young", "label": "Play young players: {target}% of the snaps to players 25 or under", "kind": "young_snap_share", "target": 35, "area": "development", "lean": { "horizon": [13, 20] } },
+      { "id": "draft_well", "label": "Draft well: {target} of our picks from the last three drafts starting 8+ games", "kind": "drafted_starters", "target": 2, "area": "development", "lean": { "horizon": [11, 20], "spending": [1, 9] } },
+      { "id": "through_draft", "label": "Build through the draft: {target}% of the top 22 drafted by us", "kind": "homegrown_share", "target": 40, "area": "development", "lean": { "horizon": [13, 20], "spending": [1, 9] } },
+      { "id": "develop_qb", "label": "Develop a quarterback: a young QB at 75+", "kind": "develop_qb", "target": 1, "area": "development", "lean": { "horizon": [12, 20] }, "needs": "young_qb" },
+      { "id": "stay_clean", "label": "Stay out of trouble: no league incidents", "kind": "incidents", "target": 0, "below": true, "area": "culture", "lean": { "involvement": [13, 20], "motive": [1, 8] } },
+      { "id": "room_together", "label": "Keep the room together: no Unhappy players at season end", "kind": "unhappy_players", "target": 0, "below": true, "area": "culture", "lean": { "patience": [12, 20] }, "needs": "unhappy_now" },
+      { "id": "keep_stars", "label": "Keep our stars: no 85+ player lost in free agency", "kind": "stars_lost", "target": 0, "below": true, "area": "culture", "lean": { "spending": [12, 20], "motive": [1, 8] }, "needs": "star_expiring" },
+      { "id": "lean_payroll", "label": "Keep the payroll lean: {target}% of the cap or less", "kind": "cap_use_pct", "target": 90, "below": true, "area": "money", "lean": { "spending": [1, 8], "motive": [13, 20] }, "needsBusiness": true },
+      { "id": "stand_by_coach", "label": "Stand by the coach: no head-coach change", "kind": "hc_changes", "target": 0, "below": true, "area": "culture", "lean": { "patience": [13, 20] } },
+      { "id": "grow_abroad", "label": "Grow abroad: {target}+ international players", "kind": "international_players", "target": 3, "area": "money", "lean": {}, "needs": "abroad" } ],
+    "leanWeight": 3.0 },
+  // #15 Q5 the swap: at camp, one goal a season (never a meeting or talk condition): one for one (the owner offers
+  // 2-3) or one for two smaller goals. Yes by odds: `base` + `fit` x (the new goals' area weight / the old one's - 1)
+  // + `standing` x (overall - 50) / 100 - `meddle` x (involvement - 10), clamped. A refusal costs `refused` in
+  // Goals; an accepted swap costs nothing. AI GMs ask when their own projection sits `aiGap`+ wins under the
+  // target, with chance `aiBase` + `aiAggr` x (aggressive - 10). The owner eases the win goal himself (no cost)
+  // when the starting quarterback is lost for the season before week `reopenWeek`.
+  "swap": { "base": 0.37, "fit": 0.25, "standing": 0.3, "meddle": 0.01, "clamp": [0.1, 0.9], "refused": -1,
+            "aiGap": 2, "aiBase": 0.45, "aiAggr": 0.04, "reopenWeek": 6 },
+  // #15 section 6 the emergency meeting: overall falls to Low (the warning), or a single area falls to Very low (a
+  // warning about that area only). Its condition comes from the area, over `games`; missing it costs `miss` in
+  // that area. At most one meeting a season. The final warning at the review uses the same table over the first
+  // `finalGames` of next season (Winning: win `finalWins` of them; owner/career.json's warning).
+  "meeting": { "miss": -8,
+               "winning": { "games": 4, "wins": 2, "text": "win {n} of the next {g}" },
+               "development": { "games": 4, "starts": 8, "text": "young players (25 or under) start {n} games over the next {g}" },
+               "culture": { "games": 6, "text": "no league incident and no new Unhappy player for {g} games" },
+               "money": { "games": 6, "text": "keep the fans from falling for {g} games" },
+               "goals": { "games": 4, "text": "put the primary goal back on track within {g} games" } },
   // One-off conversations (O2): at most `perSeason`, at key moments (a star's extension, a facility
   // opportunity, the trade deadline). Answer: yes, no, or yes with a condition (the condition becomes a goal;
   // missing it costs `conditionMiss`).
   "talks": { "perSeason": 2, "conditionMiss": -6 },
   // On firing: the GM (and, with chance `coachToo`, the head coach) is replaced; a new GM brings a new
   // philosophy and a fresh vision, and reads the owner through the fog again; standing resets to `start`.
-  // Owners give a GM at least `minSeasons` full seasons. At league start each GM has already served
-  // `startTenure` seasons (random in the range) so the owners' clocks don't all run out together (#179).
-  "firing": { "coachToo": 0.5, "minSeasons": 2, "startTenure": [0, 6] }
+  // #15 Q2: a GM can be fired in any year, always after a warning (#16). At league start each AI GM has already
+  // served `startTenure` seasons (random in the range) so the owners' clocks don't all run out together (#179);
+  // you start at 0.
+  "firing": { "coachToo": 0.5, "startTenure": [0, 6], "minSeasons": 2 }
 }

@@ -1,0 +1,59 @@
+{
+  // Group 10 M3 (#83, approved 2026-11-27): the league office is one person, the commissioner. Every number is a
+  // placeholder to tune. Code: mgmt/src/league_office.cpp; discipline rolls: culture.cpp.
+
+  // Who gets in trouble (Rob 2026-11-27): professionalism -> odds multiplier, smooth between the points (log-linear
+  // between positive points). 18+ is 0: "no player at 18+ ever has a league incident" (the 17 -> 20 line would
+  // leave 18-19 a little). The same curve for league incidents, team conduct fines and who commits flagrant fouls.
+  "professionalismCurve": [[1, 36], [3, 20], [5, 10], [7, 5], [10, 1.3], [12, 0.9], [15, 0.4], [17, 0.1], [18, 0], [20, 0]],
+  // Base rates a player-week (halved, Rob 2026-11-27); offseason weeks roll league incidents at offseasonShare of them.
+  "rates": { "conduct": 0.000125, "recreational": 0.0002, "ped": 0.000075, "teamConduct": 0.0015, "offseasonShare": 0.5 },
+
+  // Rulings: each offence keeps its range. Where a ruling lands (0 = the range's low end, 1 = its top):
+  //   strictness (1 -> lowPoint, 20 -> highPoint) + perIncident x his earlier league incidents (at most incidentMax)
+  //   + heat x his public profile (news.cpp public_profile over profileFull, at most 1; #55 media heat isn't built:
+  //     contract, honours and starting role stand in)
+  //   + noise (sd from consistency: 1 -> noiseErratic, 20 -> noiseConsistent).
+  // Conduct: games in conductGames. The substance ladder stays fixed by offence number (the policy's steps); the
+  // recreational fine lands in recreationalFine. No appeals (Rob 2026-11-27).
+  "ruling": { "lowPoint": 0.15, "highPoint": 0.85, "perIncident": 0.2, "incidentMax": 0.4, "heat": 0.2, "profileFull": 20,
+              "noiseErratic": 0.35, "noiseConsistent": 0.05,
+              "conductGames": [1, 3], "recreationalFine": [25000, 75000], "pedLadder": [6, 10, 17] },
+
+  // The commissioner (a person in the one person model: personality, mind; his Consistency is mind consistency).
+  "commissioner": { "ageMean": 60, "ageSd": 5, "ageMin": 50, "ageMax": 68, "retireAgeMin": 70, "retireAgeMax": 77,
+                    "tenureAtStartMax": 12, "strictnessMean": 10.5, "strictnessSd": 4.5, "consistencyMean": 11, "consistencySd": 4.0 },
+  "words": {
+    "strictness": [[1, "very lenient"], [5, "lenient"], [9, "even-handed"], [13, "strict"], [17, "very strict"]],
+    "consistency": [[1, "erratic"], [6, "unpredictable"], [10, "fairly consistent"], [15, "consistent"], [18, "very consistent"]]
+  },
+
+  // The owners' approval of him (0-100) and their vote (Rob 2026-11-30): called at the annual meeting only when
+  // approval is under voteBelow; 3/4 of owners to remove him; at most once every voteEvery seasons.
+  // Approval: unpopular rulings (a ruling further than unpopularFrom from where the owners expected it costs
+  // perUnpopular, x2 on a high-profile player), falling league revenue (lower than the price index: revenueDrop),
+  // a long tenure (longTenure a season beyond tenureFrom seasons), and a drift back toward driftTo each new league year.
+  "approval": { "start": 62, "startSd": 8, "unpopularFrom": 0.3, "perUnpopular": 1.5, "highProfile": 0.6, "revenueDrop": 6,
+                "longTenure": 2, "tenureFrom": 12, "driftTo": 60, "drift": 0.25, "voteBelow": 25, "voteEvery": 3,
+                "majority": 0.75, "survivedBonus": 12, "moneyMotiveFrom": 13 },
+
+  // The ballot hook for #18 (M4): the commissioner picks the top 3 proposals and takes a stance; a strict one leans
+  // toward safety items (safetyLean x (strictness - 10) / 10 on their score).
+  "ballot": { "size": 3, "safetyLean": 0.3, "supportFrom": 0.15, "opposeBelow": -0.15 },
+
+  // Quotes in the news (one picked by the ruling's kind and how hard it was).
+  "quotes": {
+    "conduct": {
+      "low": ["We expect better, and he knows that. This is a reminder of the standard.", "He has accepted responsibility. The penalty reflects that."],
+      "high": ["Conduct like this hurts everyone who wears this league's colours.", "There is no place for this in our game. The penalty is meant to be felt."]
+    },
+    "recreational": {
+      "low": ["He'll get the help the programme offers. That comes first.", "This is about his health. The programme is there to support him."],
+      "high": ["The policy is clear and he was told more than once. He'll follow the programme.", "We take the policy seriously and so must every player."]
+    },
+    "ped": {
+      "low": ["The policy sets the penalty. We apply it.", "The rules on performance-enhancing substances are clear."],
+      "high": ["Protecting fair competition is not negotiable.", "Every player is tested to the same standard. He fell short of it."]
+    }
+  }
+}

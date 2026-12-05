@@ -1,17 +1,95 @@
 {
-  // Facilities (Topic 4 C, U5; MG26). Five types, levels 1-5. Any level can be bought directly at a steep
-  // cost (cost x level^costExponent, $M, for a type's full build), takes buildWeeks x levels gained, and
-  // decays: condition falls declinePerYear a year without upkeep (upkeep x level $M a year keeps it); a
-  // facility whose condition reaches 0 drops a level. The effect of a level is effects[type][level-1] (a
-  // multiplier or an addition, by type). The owner's budget funds them (Topic 6, MG31-MG32); until then
-  // each team has `placeholderBudgetM` a year and the AI upgrades its weakest facility when it can.
-  "types": {
-    "training":  { "label": "Training",                   "effect": "development coaching +", "effects": [-0.04, -0.02, 0, 0.03, 0.06] },
-    "medical":   { "label": "Medical and rehab",          "effect": "treatment chance +",     "effects": [-0.04, -0.02, 0, 0.03, 0.06] },
-    "film":      { "label": "Film and analytics",         "effect": "install x / bands narrow x", "effects": [0.9, 0.95, 1.0, 1.06, 1.12] },
-    "strength":  { "label": "Strength and conditioning",  "effect": "lifting wear x",         "effects": [1.2, 1.05, 0.9, 0.75, 0.6] },
-    "amenities": { "label": "Player amenities",           "effect": "free-agent pull +",      "effects": [-0.03, -0.015, 0, 0.015, 0.03] }
+  // Facilities (#78, group 9 M4). Four groups, each with sub-facilities; every sub-facility has its own level 1-5
+  // (shown as a word: Outdated · Basic · Good · Excellent · State of the art), its own projects and upkeep. A group
+  // shows the word of its parts' mean. Money comes from the owner's Facilities area (#49).
+  "words": ["Outdated", "Basic", "Good", "Excellent", "State of the art"],
+  // F3 a step's effect, the last step the smallest: the effect at level L is size x steps[L-1].
+  "steps": [-0.8, -0.4, 0.0, 0.7, 1.0],
+  // F4 projects. An upgrade is one step: cost x costScale x ((L+1)^exp - L^exp) ($M in 2027 prices, the old curve;
+  // x prices and the club's cost terms), paid day by day over the build (committed money). The build takes the size
+  // band's weeks, from its low end (the step from Outdated) to its high end (the step to State of the art). It works at
+  // its old level while built. One project per part at a time. Renovate: `renovateShare` of the next step's cost (the
+  // last step's at the top), `renovateWeeks`; it resets the ageing clock.
+  "cost": 12, "costExponent": 1.6, "renovateShare": 0.12, "renovateWeeks": 3,
+  "sizes": {
+    "small":    { "weeks": [2, 6],   "costScale": 0.12, "upkeep": 0.08 },
+    "medium":   { "weeks": [9, 17],  "costScale": 0.25, "upkeep": 0.15 },
+    "large":    { "weeks": [26, 52], "costScale": 0.5,  "upkeep": 0.3 },
+    "services": { "weeks": [2, 8],   "costScale": 0.15, "upkeep": 0.35 }
   },
-  "startLevel": [2, 4], "cost": 12, "costExponent": 1.6, "buildWeeks": 10, "declinePerYear": 0.25, "upkeep": 1.5,
-  "placeholderBudgetM": 18
+  // F5 upkeep (committed first at the new league year): `upkeep` x the size's upkeep x level ($M, 2027 prices).
+  // Ageing: a step lost every `ageYears` since the last upgrade or renovation, never below 1. ↓ shows within a year.
+  "upkeep": 1.5, "ageYears": 5,
+  // Migration / a new league: each sub-facility starts at the level of the type it came from, else `startLevel`
+  // (random in the range); stadium parts lean with the market (+1 at market 5, -1 at market 1, half the time).
+  "startLevel": [2, 4],
+  // F7 the AI: priorities by plan (a contender, a rebuilder, a profit owner, else balanced); it renovates what's due
+  // first, then upgrades its priority list's weakest part when this year's share fits Free, asking the owner at half.
+  "ai": {
+    "contender": ["medical_centre", "weight_room", "team_rooms", "sports_science", "recovery_suite"],
+    "rebuilder": ["practice_field", "vr_room", "locker_room", "player_lounge", "staff_offices"],
+    "profit":    ["club_seating", "luxury_boxes", "concessions", "team_store", "seat_quality", "loge_boxes"],
+    "balanced":  ["practice_field", "medical_centre", "seat_quality", "locker_room", "team_rooms", "concessions"],
+    "projectsAYear": 2
+  },
+  // The parts. `from`: the old type a save migrates from. Effects (size at the top step; the steps table shapes it):
+  //   fans: {type: satisfaction points}   growth: {type: share a season}   streams: {stream: revenue share}
+  //   atmosphere: points   suites: suite demand share   capacity: general seats share
+  //   dev: development coaching (old training; its level also sets the weekly growth's training factor)   treat: treatment chance (old medical)   film: install / bands (old film)
+  //   lifting: lifting wear (old strength: 0.9 x (1 - size x step); its level also sets physical growth)   faPull: free-agent pull (old amenities)
+  //   growMental: weekly mental growth x (1 + it)   recovery: nightly fatigue recovery x
+  //   injury: injury odds x (1 - size x step)   camp: the training factor during camp   cohesion: room buy-in points
+  //   morale: a standing mood lean (points)   staffInterest: coach candidates' acceptance   familyPull / farPull:
+  //   free-agent pull: familyPull with veterans 28+, farPull x his Hometown preference / 20   programme: offseason programme attendance
+  //   homeRest: a home-game edge (x `homeRestEdge`)   roadRest: the road travel penalty x (1 - it)
+  //   settle: new players' first-year stability moves toward 1 by it
+  "groups": {
+    "stadium":    { "label": "Stadium" },
+    "training":   { "label": "Training facilities" },
+    "amenities":  { "label": "Player amenities" },
+    "services":   { "label": "Player services" }
+  },
+  "subs": {
+    "seating_capacity": { "group": "stadium", "label": "Seating capacity", "size": "large", "job": "General seats: ticket revenue; more seats are harder to fill", "capacity": 0.06 },
+    "seat_quality":     { "group": "stadium", "label": "Seat quality", "size": "large", "job": "Comfort of the general seats: every general-seat fan", "fans": { "core": 3, "family": 3, "casual": 3, "fairweather": 2 }, "streams": { "tickets": 0.02 } },
+    "club_seating":     { "group": "stadium", "label": "Club seating", "size": "large", "job": "Premium seats: corporate fans and premium revenue", "fans": { "corporate": 4 }, "suites": 0.08 },
+    "luxury_boxes":     { "group": "stadium", "label": "Luxury boxes", "size": "large", "job": "Suites: corporate revenue", "from": "amenities", "fans": { "corporate": 3 }, "suites": 0.12 },
+    "loge_boxes":       { "group": "stadium", "label": "Loge boxes", "size": "large", "job": "Small boxes: small-business corporate fans", "fans": { "corporate": 2 }, "suites": 0.05 },
+    "video_board":      { "group": "stadium", "label": "Video board", "size": "small", "job": "Casual-fan growth", "growth": { "casual": 0.01 } },
+    "stadium_audio":    { "group": "stadium", "label": "Stadium audio", "size": "small", "job": "A small home-atmosphere lift", "atmosphere": 2 },
+    "concessions":      { "group": "stadium", "label": "Concessions", "size": "medium", "job": "Concession revenue, family fans", "fans": { "family": 2 }, "streams": { "concessions": 0.06 } },
+    "restrooms":        { "group": "stadium", "label": "Restrooms", "size": "small", "job": "Family and casual fans", "fans": { "family": 2, "casual": 1.5 } },
+    "parking":          { "group": "stadium", "label": "Parking", "size": "medium", "job": "Tailgating: hardcore fans", "fans": { "hardcore": 3 } },
+    "family_zone":      { "group": "stadium", "label": "Family zone", "size": "medium", "job": "Family-fan growth", "growth": { "family": 0.01 } },
+    "team_store":       { "group": "stadium", "label": "Team store", "size": "small", "job": "Merchandise revenue, core-fan growth", "streams": { "merch": 0.05 }, "growth": { "core": 0.005 } },
+    "st_lounge":        { "group": "stadium", "label": "Season-ticket lounge", "size": "large", "job": "Core-fan loyalty", "fans": { "core": 3 } },
+    "party_deck":       { "group": "stadium", "label": "Party deck", "size": "large", "job": "Casual-fan growth", "growth": { "casual": 0.008 } },
+    "fan_plaza":        { "group": "stadium", "label": "Fan plaza", "size": "medium", "job": "Casual and family fans", "fans": { "casual": 2, "family": 1.5 } },
+    "hall_of_fame":     { "group": "stadium", "label": "Hall of fame", "size": "medium", "job": "Hardcore and core loyalty", "fans": { "hardcore": 2, "core": 1.5 } },
+    "stadium_tech":     { "group": "stadium", "label": "Stadium tech", "size": "small", "job": "Casual and international fans", "fans": { "casual": 1.5, "international": 2.5 } },
+
+    "practice_field":   { "group": "training", "label": "Practice field", "size": "large", "job": "Practice quality and player development", "from": "training", "dev": 0.05 },
+    "medical_centre":   { "group": "training", "label": "Medical centre", "size": "large", "job": "Injury recovery and treatment", "from": "medical", "treat": 0.05 },
+    "weight_room":      { "group": "training", "label": "Weight room", "size": "medium", "job": "Lifting wear and physical growth", "from": "strength", "lifting": 0.33 },
+    "recovery_suite":   { "group": "training", "label": "Recovery suite", "size": "medium", "job": "Fatigue recovery between games", "recovery": 0.08 },
+    "team_rooms":       { "group": "training", "label": "Team rooms", "size": "medium", "job": "Game prep, install speed, the fog", "from": "film", "film": 0.1 },
+    "sports_science":   { "group": "training", "label": "Sports science lab", "size": "large", "job": "Load monitoring: fewer injuries", "injury": 0.06 },
+    "vr_room":          { "group": "training", "label": "VR room", "size": "medium", "job": "Mental growth", "growMental": 0.06 },
+    "camp_site":        { "group": "training", "label": "Training-camp site", "size": "large", "job": "Camp quality", "camp": 0.08 },
+
+    "locker_room":      { "group": "amenities", "label": "Locker room", "size": "medium", "job": "Room cohesion and free-agent pull", "from": "amenities", "faPull": 0.03, "cohesion": 2 },
+    "player_lounge":    { "group": "amenities", "label": "Player lounge", "size": "small", "job": "A small morale lean", "morale": 1.0 },
+    "family_services":  { "group": "amenities", "label": "Family services", "size": "small", "job": "Pull for family-minded players", "familyPull": 0.04 },
+    "staff_offices":    { "group": "amenities", "label": "Staff offices", "size": "medium", "job": "Coach and scout candidates' interest", "staffInterest": 0.08 },
+
+    "team_hotel":       { "group": "services", "label": "Team hotel", "size": "services", "job": "Rest before home games; new players settle faster", "homeRest": 0.3, "settle": 0.15 },
+    "offseason_travel": { "group": "services", "label": "Offseason private travel", "size": "services", "job": "Programme attendance, pull with far-away players", "programme": 0.08, "farPull": 0.03 },
+    "team_charter":     { "group": "services", "label": "Team charter", "size": "services", "job": "Less road fatigue", "roadRest": 0.2 },
+    "road_hotels":      { "group": "services", "label": "Road hotels", "size": "services", "job": "Rest before away games", "roadRest": 0.15 }
+  },
+  // Team charter and road hotels move from the owner's running costs into Facilities (#78 F1): his running costs
+  // fall by `servicesFromRunningM` (2027 $M) and the Facilities floor and start rise by the same.
+  "servicesFromRunningM": 6,
+  // the home-game edge at the top step of homeRest (game strength points; road travel costs 0.1-0.6)
+  "homeRestEdge": 0.3
 }

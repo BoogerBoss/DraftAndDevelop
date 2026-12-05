@@ -96,21 +96,22 @@ TEST_CASE("#62 probe 2: a pile of late picks for a first is refused")
 TEST_CASE("#62 probe 3: trade him away, then back for less: refused")
 {
     Lab L;
-    // the best pick the AI will give for one of my good players
-    const Player* x = L.roster(L.me, true)[3];
-    const std::string xid = x->id;
+    // the best pick the AI will give for one of my good players (the first of my best ten it will pay a pick for:
+    // an old player on a one-year deal over his market may fetch nothing)
     L.room(L.ai, 1);
-    std::string paid;
-    for (int round = 1; round <= 7 && paid.empty(); ++round)
-        for (const DraftPick* pk : L.picks(L.ai, round, round)) {
-            TradeProposal t;
-            t.from = L.me;
-            t.to = L.ai;
-            t.fromPlayers = {xid};
-            t.toPicks = {pk->id};
-            const TradeValuation v = evaluate_trade(L.w, L.ai, t);
-            if (v.accept && check_trade(L.w, t).empty() && execute_trade(L.w, t).empty()) { paid = pk->id; break; }
-        }
+    std::string xid, paid;
+    const auto best = L.roster(L.me, true);
+    for (std::size_t k = 0; k < best.size() && k < 10 && paid.empty(); ++k)
+        for (int round = 1; round <= 7 && paid.empty(); ++round)
+            for (const DraftPick* pk : L.picks(L.ai, round, round)) {
+                TradeProposal t;
+                t.from = L.me;
+                t.to = L.ai;
+                t.fromPlayers = {best[k]->id};
+                t.toPicks = {pk->id};
+                const TradeValuation v = evaluate_trade(L.w, L.ai, t);
+                if (v.accept && check_trade(L.w, t).empty() && execute_trade(L.w, t).empty()) { xid = t.fromPlayers.front(); paid = pk->id; break; }
+            }
     REQUIRE_FALSE(paid.empty());
     REQUIRE(L.w.player(xid)->teamId == L.ai);
     int paidRound = 0;

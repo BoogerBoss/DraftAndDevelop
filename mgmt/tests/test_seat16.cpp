@@ -79,7 +79,7 @@ TEST_CASE("#16 league start: every AI GM has a seat row (his tenure behind him);
     CHECK(seat_ask(L.w, 18) > seat_ask(L.w, 6)); // a bigger name costs more
 }
 
-TEST_CASE("#16 the warning rule: a review that would fire with no warning gives a final warning; with one, he's fired")
+TEST_CASE("#16 the warning rule: a review that would fire with no warning gives a final warning; with one, he's fired [slow]")
 {
     Lab L;
     L.f.run_until(L.w.year.weekGames.back()); // the last regular-season game
@@ -91,6 +91,7 @@ TEST_CASE("#16 the warning rule: a review that would fire with no warning gives 
     o.spellWarned = false;
     for (auto& g : o.goals) g.kind = "title"; // every goal missed
     o.standing = 0;
+    for (auto& [a, v] : o.areas) v = 0; // #15: overall standing is the areas' weighted mean
     L.gm(L.A)->contractEnd = L.w.year.season + 3; // not an expiring deal (that's the contract rule's case)
     const std::string gm = L.gm(L.A)->id;
     owner_review_team(L.w, L.A);
@@ -101,6 +102,7 @@ TEST_CASE("#16 the warning rule: a review that would fire with no warning gives 
     // next time (the warning came in this spell) the review fires him
     o.reviewedSeason = -1;
     o.standing = 0;
+    for (auto& [a, v] : o.areas) v = 0;
     for (auto& g : o.goals) g.kind = "title";
     owner_review_team(L.w, L.A);
     CHECK(seat_search_open(L.w, L.A));
@@ -140,7 +142,7 @@ TEST_CASE("#16 an AI GM fired: he stays on the books with an interim until the s
     CHECK(L.w.gmPhilosophy.count(now->id));
 }
 
-TEST_CASE("#16 you fired: out of work, your club is AI with your number two as interim; the guarantee interviews you and an offer comes within two cycles")
+TEST_CASE("#16 you fired: out of work, your club is AI with your number two as interim; the guarantee interviews you and an offer comes within two cycles [slow]")
 {
     Lab L;
     start_your_career(L.w, L.A);
@@ -158,11 +160,18 @@ TEST_CASE("#16 you fired: out of work, your club is AI with your number two as i
     const Json r = resume_json(L.w, "you");
     REQUIRE(r.at("rows").size() == 1);
     CHECK(r.at("rows")[0].at("ended") == "fired");
-    // play the market for up to two league years: you're hired (the guarantee)
+    // play the market for up to two league years: you're hired (the guarantee). A seat opens once each regular season
+    // ends (an 8-club league can go two cycles without one, and the guarantee needs an opening)
     const int until = L.w.year.nextStart + 400;
     bool interviewed = false;
+    std::size_t opened = 0;
     while (L.w.today < until && L.w.you.team.empty()) {
         L.f.advance_day();
+        if (opened < 2 && L.w.today == L.w.year.weekGames.back() + 2) {
+            const std::string t = L.w.L.teams[1 + opened++].id;
+            L.w.teams.at(t).owner.spellWarned = true;
+            fire_gm(L.w, t, "test");
+        }
         interviewed = interviewed || !L.w.youInterviews.empty();
         L.play_market();
     }
@@ -239,10 +248,12 @@ TEST_CASE("#16 interest elsewhere moves the owner's Culture area: asking to appl
     L.w.teams.at(L.B).owner.spellWarned = true;
     fire_gm(L.w, L.B, "test");
     OwnerState& o = L.w.teams.at(L.A).owner;
-    o.standing = 60;
+    o.areas["culture"] = 60; // #15: interest elsewhere moves the Culture area; overall follows by its weight
+    const double before = o.standing;
     const bool pride = o.scales["motive"] <= 8;
     express_interest(L.w, L.B);
-    CHECK(o.standing == doctest::Approx(60 - 6.0 * (pride ? 1.5 : 1.0)));
+    CHECK(o.areas.at("culture") == doctest::Approx(60 - 6.0 * (pride ? 1.5 : 1.0)));
+    CHECK(o.standing < before);
     REQUIRE_FALSE(o.lines.empty());
     CHECK(o.lines.back().area == "Culture");
 }
@@ -257,7 +268,7 @@ TEST_CASE("#16 inherited promises: broken in the new regime's first season they 
     CHECK(inherited_promise_scale(L.w, L.B, madeBefore) == doctest::Approx(1.0)); // an AI GM in his seat from before
 }
 
-TEST_CASE("#16 R9 keep him: with a Good tie your coach brings the offer to you; Let him go and he leaves")
+TEST_CASE("#16 R9 keep him: with a Good tie your coach brings the offer to you; Let him go and he leaves [slow]")
 {
     Lab L;
     start_your_career(L.w, L.A);
@@ -288,7 +299,7 @@ TEST_CASE("#16 R9 keep him: with a Good tie your coach brings the offer to you; 
     CHECK_FALSE(keep_him_first(L.w, *dc, L.B, "Defensive coordinator", 3000000, 3));
 }
 
-TEST_CASE("#16 a season: every club reviewed the day after its last game; resume lines; reputation moves; Executive of the Year; every firing warned")
+TEST_CASE("#16 a season: every club reviewed the day after its last game; resume lines; reputation moves; Executive of the Year; every firing warned [slow]")
 {
     Lab L;
     std::map<std::string, int> reviewDay;
@@ -344,4 +355,29 @@ TEST_CASE("#16 interview conditions: Your say on big moves (the owner's yes or n
     REQUIRE_FALSE(hc.empty());
     CHECK(fire_staff(L.w, L.A, hc, "a test").empty());
     CHECK(o.standing < 60);
+}
+
+TEST_CASE("#16 the soak's proxy: a cycle in which no seat opens doesn't count against the guarantee (group 10 soak)")
+{
+    auto cycle = [](int seatsLastCycle) {
+        Lab L;
+        You& y = L.w.you;
+        y.active = false;
+        y.proxy = true;
+        y.proxyFiredCycle = 2027;
+        y.proxyCycles = 1; // his second cycle ends now
+        y.proxySeatsInCycle = seatsLastCycle;
+        y.proxySeatsNext = 0;
+        y.directDue = true;
+        L.w.userTeam.clear();
+        L.w.today = L.w.year.weekGames.back() + 1; // Black Monday: the next cycle starts
+        seat_daily(L.w);
+        return std::make_pair(y.proxyFiredCycle, L.w.seatSoak[2027]["proxyFailed"]);
+    };
+    const auto none = cycle(0);
+    CHECK(none.first == 2027);   // still looking; the guarantee's offer still due
+    CHECK(none.second == 0);
+    const auto some = cycle(3);
+    CHECK(some.first == -1);     // seats opened and none came to him: the episode failed
+    CHECK(some.second == 1);
 }

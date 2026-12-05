@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
@@ -91,7 +92,7 @@ const CapPlan& cap_plan(const World& w, const std::string& team)
     for (int y = 0; y < 4; ++y) {
         CapSeasonPlan& c = plan.seasons[static_cast<std::size_t>(y)];
         c.season = s + y;
-        const Money cap = league_cap(w, c.season);
+        const Money cap = y == 0 ? league_cap(w, c.season) : planning_cap(w, team, c.season); // #17: the staff's read beyond the announced cap
         if (y == 0) {
             auto ro = tc.rollover.find(s);
             c.rollover = ro == tc.rollover.end() ? 0 : ro->second;
@@ -163,7 +164,7 @@ std::vector<CapMove> price_cap_moves(const World& w, const std::string& team)
     if (full && !(w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek)) {
         std::vector<std::pair<Money, std::string>> bases;
         for (const auto& [id, c] : w.contracts) {
-            if (c.teamId != team || c.kind == "practice_squad" || c.kind == "rookie" || c.vetBenefit) continue;
+            if (c.teamId != team || c.kind == "practice_squad" || c.kind == "rookie" || c.kind == "franchise" || c.kind == "transition" || c.vetBenefit) continue;
             const ContractYear* y = c.year(s);
             if (!y || y->isVoid) continue;
             const Money minS = minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s);

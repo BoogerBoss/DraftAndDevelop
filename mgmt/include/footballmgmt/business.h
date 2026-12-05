@@ -47,5 +47,6 @@ double facility_cost_mult(const World& w, const std::string& team);
 // Media approval points from the PR director (fit and trait); `incidentShield` multiplies the incident penalty.
 double pr_media_term(const World& w, const std::string& team);
 double pr_incident_shield(const World& w, const std::string& team);
+double business_role_term(const World& w, const std::string& team, const std::string& role); // a business role's fit term (#23 reads the marketing director)
 
 } // namespace fmgmt

@@ -1,4 +1,5 @@
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -584,7 +585,13 @@ void init_scheme_knowledge(World& w)
             const bool mine = hc || (oc && off) || (dc && !off) || pc;
             if (!mine) continue;
             // his main family (the one his team runs if he calls it) and one he ran before
-            const std::string main = !s.teamId.empty() && (hc || (oc && off) || (dc && !off)) ? team_scheme(w, s.teamId, off) : list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
+            std::string main;
+            if (!s.teamId.empty() && (hc || (oc && off) || (dc && !off))) main = team_scheme(w, s.teamId, off);
+            else if (!list.empty()) { // #18: newcomers learned what wins (the trends' weights; even before any trend)
+                std::vector<double> wt;
+                for (const auto& id : list) wt.push_back(scheme_trend_mult(w, id));
+                main = list[static_cast<std::size_t>(r.weighted(wt))];
+            }
             const std::string other = list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
             if (!other.empty() && other != main) s.schemes[other].value = grow_seasons(w, s.schemes[other].value, years * 0.35, coachYear, coachWeeks, learn, know);
             if (!main.empty()) {

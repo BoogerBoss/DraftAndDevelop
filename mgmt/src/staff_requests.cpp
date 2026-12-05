@@ -3,6 +3,7 @@
 // morale and his tie with you), and coaching clinics. Odds, not caps (S7). AI clubs answer with their GM's philosophy
 // (S10); your club's requests wait for you until the deadline, then your staff decide. Data: career.json "requests",
 // "clinics".
+#include "footballmgmt/budget.h"
 #include "footballmgmt/staff_career.h"
 
 #include <algorithm>
@@ -161,8 +162,8 @@ std::string make_coach_promise(World& w, const std::string& team, const std::str
     p.dueSeason = w.year.season + 1;
     if (kind == "facility") {
         int best = 99;
-        for (const auto& [type, f] : w.teams.at(team).facilities)
-            if (f.level < best) { best = f.level; p.param = type; }
+        for (const auto& [type, f] : w.teams.at(team).facilities) // #78: the training parts are a coach's
+            if (f.level < best && w.facilityData.at("subs").contains(type) && w.facilityData.at("subs").at(type).value("group", std::string()) == "training") { best = f.level; p.param = type; }
         p.level = best;
     }
     s->promises.push_back(p);
@@ -247,9 +248,7 @@ std::string book_clinic(World& w, const std::string& team, const std::string& st
     const int from = w.year.day_of("draft_day3") + 1, to = w.year.day_of("camp") - 1;
     if (w.today < from || w.today > to) return "clinics run from the day after the draft until camp";
     const double cost = C.at("kinds").at(kind).value("costM", 0.05);
-    const auto& tf = w.teams.at(team);
-    const double budget = tf.business.budget.count("football_staff") ? tf.business.budget.at("football_staff") : 50.0;
-    if (staff_payroll_m(w, team) + staff_owed_m(w, team) + w.teams.at(team).clinicSpendM + cost > budget) return "over the football staff budget";
+    if (cost > area_free_m(w, team, "staff") + 1e-9) return "over the Staff budget"; // #49
     w.teams.at(team).clinicSpendM += cost;
     s->clinics.push_back({w.year.season, kind, target});
     // an ambitious young coach likes it; a veteran who'd rather not go minds a little

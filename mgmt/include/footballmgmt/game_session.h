@@ -43,7 +43,8 @@ struct Stop {
 // recommendation; Delegate = let the staff handle this item and every later one of its kind.
 struct TodoItem {
     int id = 0;
-    std::string kind;            // trade_offer | injury | roster
+    std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
+                                 // committee_ballot | committee_result
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
@@ -113,6 +114,7 @@ struct SessionOptions {
     bool fast = true;                  // fast mode for the sim's games
     int threads = 0;                   // 0 = every core
     int offerDays = 2;                 // days a trade offer waits for you before the staff decide
+    Json build = Json();               // #23: Build your own team (LeagueGenOptions::build); its slot becomes your team
 };
 
 class GameSession {
@@ -164,6 +166,26 @@ public:
     std::string clear_depth(const std::string& package, const std::string& slot);
     std::string move_depth(const std::string& package, const std::string& slot, int from, int to); // reorder within a slot's list
     std::string sign_free_agent(const std::string& playerId);
+    // #23 (group 10 M6): the Brand view - a new identity ({"name","primary","secondary","logo","concept"}) or a former
+    // one restored (its index in brand_view's "identities"), unveiled on draft day; cancel before then
+    std::string rebrand(const Json& identity);
+    std::string throwback(int eraIndex);
+    std::string cancel_rebrand();
+    // Groups 9-10's decisions, journalled so a save replays them (the engine functions they call: budget.h, owner.h,
+    // sponsors.h, facilities.h, committee.h). Each acts for your team.
+    std::string budget_move(const std::string& from, const std::string& to, double amountM); // #49 B3: Club -> Budget's Move
+    // #49 B3: ask the owner for amountM over an area's ceiling, repaying nextShare (0-1) of it next year: "yes" | "no" |
+    // "counter" (then budget_accept_counter takes his bigger share)
+    std::string budget_ask_owner(const std::string& area, double amountM, double nextShare);
+    std::string budget_accept_counter();
+    std::string owner_talk(const std::string& topic);            // #15: yes | no | yes_if:<goal> | "" (none left)
+    std::string owner_swap(int goalIndex, int offerIndex);        // #15 the camp check-in: "" accepted | "refused" | why not
+    std::string sponsor_take(int index, const std::string& area = ""); // #49 B7: offer 0-2, -1 turns all three down
+    std::string facility_upgrade(const std::string& part);        // #78: start a project ("" = started)
+    std::string facility_renovate(const std::string& part);
+    std::string ballot_vote(const std::string& proposalId, bool yes); // #18: your vote on the open ballot
+    std::string ballot_override(const std::string& proposalId);   // #18: reverse a vote (the save becomes Commissioner mode)
+    std::string refuse_international(const std::string& reason);  // #18: refuse this season's game abroad
     std::string release(const std::string& playerId);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);
@@ -252,6 +274,8 @@ private:
     std::set<std::string> delegated_;
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
+    std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;
     bool userTrade_ = false;             // a trade you made or accepted is executing (the gate lets it through)
     Json journal_ = Json::array();       // every command since the league began (save and load)

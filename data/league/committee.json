@@ -1,0 +1,109 @@
+{
+  // Group 10 M4 (#18): the competition committee - the catalogue of rule changes the owners can vote on, and how
+  // proposals are drawn. Only rules the game engine (or, for the schedule items, management) reads are in it
+  // (league_timeline.cpp engine_rules, rulebook 46): a rule the engine ignores would change nothing, so it waits
+  // until the engine reads it (Rob 2026-11-30: the list grows as the sim reads more rules).
+  //
+  // Each entry: the rule key(s) and their steps (from -> to, in order); a direction toward which a trigger pushes
+  // ("offence" = more scoring, "defence" = less, "neutral"); kind (rule | schedule | revenue); the league office's
+  // safety tag; ratchet (passed changes are never proposed back); pointsEffect (points a team-game, the committee's
+  // estimate: AI votes read it, the placeholder results engine plays it; the sim engine plays the rule itself);
+  // role nudges (AI value by position, % : analytics GMs apply them when a change passes, old-school GMs a season
+  // later; after one season the league's measured points change rescales them).
+  "enabled": true,
+  "proposalsPerYear": [2, 4],          // drafted Black Monday -> combine; the ballot is the top 3 (the commissioner's pick)
+  "ballotSize": 3,
+  "majority": 0.75,                    // ceil(0.75 x teams) to pass
+  "failedWait": 2,                     // a failed proposal waits this many seasons
+  "narrowFail": 0.1,                   // ...unless it missed by less than this share of the teams: back next year, stronger
+  "changedLock": 5,                    // a rule changed (either way) isn't proposed again for this many seasons
+  "minStrength": 0.25,                 // a proposal needs this much trigger strength to be drafted
+
+  "triggers": {
+    // league scoring, points a team-game over the last 2 seasons (#18 section 2: below 20 or above 26)
+    "scoringLow": 20.0,
+    "scoringHigh": 26.0,
+    "scoringMid": 23.0,
+    "scoringScale": 3.0,               // strength = distance from the middle / this (a band edge = 1)
+    "tiesHigh": 1.5,                   // regular-season ties a season (2-season mean) that raise the overtime item
+    "dynastyTitles": 2,                // titles in the last dynastySeasons that make a club everyone's target
+    "dynastySeasons": 4,
+    "baseStrength": 0.2,               // routine interest in every item (the committee always has a list)
+    "noise": 0.1,                      // the committee's own read, a little each year
+    "tvTalksStrength": 0.8,            // the extra game, while TV talks are open (only then)
+    "revenueStrength": 0.35,           // the other revenue items
+    "narrowCarry": 0.3                 // a narrowly failed item returns next year this much stronger
+  },
+
+  // The placeholder results engine (no 11v11 sim): league scoring drifts by era and the rules in force move it.
+  "placeholder": { "driftSd": 0.5, "driftRevert": 0.15, "tieAtMinutes": 10 },
+
+  // Trends (#18 sections 7-8).
+  "trends": {
+    "pick": 3.0,                       // a head coach's scheme pick weight x exp(pick x hot); hot = win share - 0.5, two seasons
+    "championWeight": 2.0,             // the champion's games count this many times
+    "counterFrom": 0.35,               // an offensive family past this share of clubs...
+    "counterPull": 1.5,                // ...pulls its counters' pick weight by exp(pull x (share - from) / 0.15), at most 2
+    "hire": 3.0,                       // club read: + hire x hot of his main family (coordinators and head coaches)
+    "fashionHire": 1.5,                // head coaches: + this x his profile's share of recent successful hires
+    "fashionPay": 0.15,                // head coaches ask x (1 + this x that share)
+    "fashionSeasons": 3,               // successful hires of the last 3 seasons
+    "successWinShare": 0.55,           // a hire is a success at this win share since, or a title
+    "youngUnder": 45,
+    "championBonus": 1.0               // club read: the champion's head coach, coordinators and position coaches
+  },
+
+  "vote": {
+    // An AI club votes yes when its score > 0. Its score: its own interest in the direction (its scoring lean, from
+    // points for and against last season), its head coach's Aggression (bold coaches like scoring and change), the
+    // commissioner's stance, its owner's motive on revenue items, a dynasty's edge (everyone else votes against
+    // what the dynasty does best), a status-quo pull and noise.
+    "statusQuo": 0.3,                  // every change starts this far behind
+    "mood": 0.3,                       // the room's mood on a proposal (shared by every club; sd)
+    "interest": 0.06,                  // per point of scoring lean (points a game)
+    "aggression": 0.04,                // per point of the head coach's Aggression above 10.5 (offence items, and any change)
+    "stanceSupports": 0.35,
+    "stanceOpposes": -0.35,
+    "profitRevenue": 0.08,             // revenue items: per point of owner motive toward Profit (10.5 = neither)
+    "revenueBase": 0.35,               // revenue items: owners like money
+    "dynasty": 0.5,                    // against the dynasty's strength (the dynasty itself the other way)
+    "analyticsFrom": 11,               // GMs at this analytics rating or more re-value positions at the announcement
+    "noise": 0.45,
+    "triggerPull": 0.35                // per point of trigger strength (the league agrees the problem is real)
+  },
+
+  "entries": [
+    { "id": "two_point_spot", "name": "Two-point tries from the 1", "keys": ["scoring.twoPointYardLine"], "steps": [2, 1],
+      "direction": "offence", "kind": "rule", "pointsEffect": 0.25,
+      "nudges": { "RB": 1.0, "TE": 0.5 },
+      "text": "Two-point tries snapped from the {to} (from the {from})" },
+    { "id": "defensive_holding", "name": "Illegal contact and defensive holding: 10 yards", "keys": ["penalties.defensive_holding.yards"], "steps": [5, 10],
+      "direction": "offence", "kind": "rule", "pointsEffect": 0.6,
+      "nudges": { "CB": -2.0, "WR": 1.5, "S": -0.5 },
+      "text": "Defensive holding and illegal contact cost {to} yards (from {from})" },
+    { "id": "offensive_pi", "name": "Offensive pass interference: 15 yards", "keys": ["penalties.offensive_pass_interference.yards"], "steps": [10, 15],
+      "direction": "defence", "kind": "rule", "pointsEffect": -0.3,
+      "nudges": { "WR": -1.0, "CB": 0.5 },
+      "text": "Offensive pass interference costs {to} yards (from {from})" },
+    { "id": "punt_touchback", "name": "Punt touchbacks to the 25", "keys": ["downsAndField.puntTouchbackYardLine"], "steps": [20, 25],
+      "direction": "offence", "kind": "rule", "pointsEffect": 0.3,
+      "nudges": { "P": -3.0 },
+      "text": "A punt touchback is spotted at the {to} (from the {from})" },
+    { "id": "overtime_length", "name": "A 15-minute regular-season overtime", "keys": ["overtime.lengthMinutes"], "steps": [10, 15],
+      "direction": "neutral", "kind": "rule", "pointsEffect": 0.05, "trigger": "ties",
+      "nudges": {},
+      "text": "Regular-season overtime lasts {to} minutes (from {from})" },
+    { "id": "extra_game", "name": "One more regular-season game", "keys": ["leagueAndCap.seasonGames", "leagueAndCap.preseasonGames"], "add": [1, -1],
+      "max": [20, 0], "min": [0, 0], "direction": "neutral", "kind": "revenue", "ratchet": true, "tvTalksOnly": true, "pointsEffect": 0,
+      "nudges": {},
+      "text": "{to} regular-season games (from {from}) and one preseason game fewer" },
+    { "id": "playoff_field", "name": "A 14-team playoff field", "keys": ["leagueAndCap.playoffTeams", "leagueAndCap.playoffByes"], "steps": [[12, 2], [14, 1]],
+      "direction": "neutral", "kind": "revenue", "ratchet": true, "pointsEffect": 0,
+      "nudges": {},
+      "text": "{to} playoff teams, one bye a conference (from {from})" },
+    { "id": "international_games", "name": "International games", "keys": ["leagueAndCap.internationalGames"], "steps": [0, 2],
+      "direction": "neutral", "kind": "revenue", "ratchet": true, "pointsEffect": 0,
+      "nudges": {},
+      "text": "{to} regular-season games a year at neutral sites abroad (from {from})" }
+  ]
+}

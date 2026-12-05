@@ -1,4 +1,5 @@
 #include "footballmgmt/leaguegen.h"
+#include "footballmgmt/brand.h"
 
 #include <algorithm>
 
@@ -40,10 +41,13 @@ LeagueState generate_league(const DataDir& dir, const LeagueGenOptions& opt, con
     st.league = load_league(dir, opt.config);
     st.seed = opt.seed;
     st.season = st.league.firstSeason;
+    apply_build(dir, st, opt.build); // #23: Build your own team dresses its slot before anything is generated
+    // "generate fresh" (Rob 2026-11-27, your team only): the built team's players and staff from a different stream
+    const std::string fresh = st.build.is_object() && st.build.value("fresh", false) ? st.build.value("slot", "") : "";
     Rng root(opt.seed);
     PlayerGenerator pg(defs, gen);
     for (const auto& t : st.league.teams) {
-        Rng tr = root.fork("roster/" + t.id);
+        Rng tr = root.fork("roster/" + t.id + (t.id == fresh ? "/fresh" : ""));
         const double q = clampd(tr.gauss(0, gen.teamQualitySd), -2.5 * gen.teamQualitySd, 2.5 * gen.teamQualitySd);
         st.teamQuality[t.id] = round1(q);
         auto roster = pg.roster(t.id, q, st.season, tr);
@@ -60,7 +64,8 @@ void add_staff(LeagueState& st, const StaffDefs& sd, const PlayerDefs& defs, con
 {
     Rng root(st.seed ^ Rng::hash("staff"));
     for (const auto& t : st.league.teams) {
-        Rng tr = root.fork(t.id);
+        const bool fresh = st.build.is_object() && st.build.value("fresh", false) && st.build.value("slot", "") == t.id;
+        Rng tr = root.fork(t.id + (fresh ? "/fresh" : "")); // #23: a built team's "generate fresh"
         auto list = generate_team_staff(sd, defs, gen, fs, t.id, st.nextStaffId, tr);
         st.staff.insert(st.staff.end(), list.begin(), list.end());
     }

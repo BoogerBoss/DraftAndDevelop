@@ -8,8 +8,11 @@
 #include <set>
 
 #include "footballmgmt/audit.h"
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/cap_planner.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/contract_value.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/depth.h"
@@ -194,7 +197,15 @@ int ai_front_load(World& w)
     int moved = 0;
     for (const auto& t : w.L.teams) {
         const Money room = cap_room(w, t.id, s);
-        double budget = (static_cast<double>(room) - w.market.frontLoadRoomShare * static_cast<double>(cap)) * w.market.frontLoadUseShare;
+        // #17: a flat year ahead (the staff's read): bank more room now (rollover carries it into the tight year)
+        const bool flatAhead = cap_outlook(w, t.id, s + 1) == "flat";
+        seat_count(w, flatAhead ? "cap:flatTeams" : "cap:otherTeams"); // the soak: front-loading before flat years
+        const double use = flatAhead ? std::max(w.market.frontLoadUseShare, w.businessData.at("capEconomy").at("planning").value("flatUseShare", 1.0))
+                                                                : w.market.frontLoadUseShare;
+        double budget = (static_cast<double>(room) - w.market.frontLoadRoomShare * static_cast<double>(cap)) * use;
+        // #17: the block's last season and the floor will be missed: front-load the gap (cash paid inside the block)
+        if (const FloorTracker f = floor_tracker(w, t.id); f.last == s && f.floor > f.cashSoFar + f.dueThisSeason)
+            budget = std::max(budget, std::min(static_cast<double>(room), static_cast<double>(f.floor - f.cashSoFar - f.dueThisSeason) * 1.02));
         if (budget <= 0) continue;
         std::vector<std::pair<Money, std::string>> deals;
         for (const auto& [id, c] : w.contracts)
@@ -208,6 +219,7 @@ int ai_front_load(World& w)
             if (take <= 0) continue;
             budget -= static_cast<double>(take);
             ++moved;
+            seat_count(w, flatAhead ? "cap:flatMoves" : "cap:otherMoves");
         }
     }
     return moved;
@@ -261,17 +273,32 @@ void ai_tags(World& w)
             if (!best || (prem && !bestPremium) || (prem == bestPremium && seen > seen_overall(w, t.id, *best))) { best = p; bestPremium = prem; }
         }
         if (!best) continue;
-        (void)P;
         // #40 A3: tags by price. A year at the tag amount priced by the cap planner; a premium star may cost more
         // (premiumTagMargin). Exclusive for a quarterback it can't risk losing; transition when the franchise tag prices
         // badly but matching rights are enough.
         const Json& X = w.valuationData.at("expiring");
         const double margin = bestPremium ? X.value("premiumTagMargin", 15.0) : X.value("tagMargin", 3.0);
         auto price = [&](const char* kind) { return price_deal(w, t.id, *best, tag_amount_for(w, best->id, kind), 1, s + 1); };
+        // a tag is a one-year tender that can't be restructured: the club tags only what next year's cap can carry,
+        // short by at most tagRoomShort of the cap (cleared by ordinary moves). Without this a repeat tag ($200M+)
+        // ended in a forced dump of the star days later (group 9 soak, NSH 2037, LA 2042, LV 2045, DC 2046).
+        const Money room = cap_room(w, t.id, s + 1);
+        const Money shortOk = static_cast<Money>(X.value("tagRoomShort", 0.05) * static_cast<double>(cap_limit(w, t.id, s + 1)));
+        // and only up to a multiple of his market value in the team's eyes (Rob, 2026-11-21: a premium star's tag at
+        // most premium.tagMultiplier x it; another star's at most starRetention.limitMultiplier x). A repeat tag grows
+        // 44 % a year while the cap grows about 5 %, so this is where the club stops tagging and deals or lets him go.
+        const Json& SR = w.negotiationData.at("starRetention");
+        const double valueLimit = bestPremium ? P.value("tagMultiplier", 1.6) : SR.value("limitMultiplier", 1.25);
+        const Money worth = market_apy_at(w, *best, s + 1, seen_overall(w, t.id, *best));
+        auto fits = [&](const char* kind) {
+            const Money amt = tag_amount_for(w, best->id, kind);
+            return amt <= room + shortOk && static_cast<double>(amt) <= valueLimit * static_cast<double>(worth);
+        };
+        auto ok = [&](const char* kind) { return fits(kind) && price(kind) >= -margin; };
         std::string kind;
-        if (best->group == "QB" && seen_overall(w, t.id, *best) >= X.value("exclusiveFrom", 85) && price("exclusive") >= -margin) kind = "exclusive";
-        else if (price("franchise") >= -margin) kind = "franchise";
-        else if (price("transition") >= -margin) kind = "transition";
+        if (best->group == "QB" && seen_overall(w, t.id, *best) >= X.value("exclusiveFrom", 85) && ok("exclusive")) kind = "exclusive";
+        else if (ok("franchise")) kind = "franchise";
+        else if (ok("transition")) kind = "transition";
         if (kind.empty()) continue;
         // the decision is recorded first: the tag replaces the expiring contract
         if (decide_expiring(w, t.id, best->id, "tag").empty() && !apply_tag(w, t.id, best->id, kind).empty()) w.teams.at(t.id).expiringDecisions.erase(best->id);

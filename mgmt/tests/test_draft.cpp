@@ -104,7 +104,7 @@ TEST_CASE("draft: class strength is measured after the rolls (#2 section 8) — 
     CHECK(levelCount["weak"] > 0);
 }
 
-TEST_CASE("draft: a full draft — every pick used, boards near the consensus, some trades, juniors went back")
+TEST_CASE("draft: a full draft — every pick used, boards near the consensus, some trades, juniors went back [slow]")
 {
     const World& w = year().f.w();
     int used = 0, total = 0;

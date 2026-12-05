@@ -1,6 +1,9 @@
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/direction.h"
 
+#include <cstdint>
+#include <map>
 #include <algorithm>
 #include <cmath>
 
@@ -146,10 +149,36 @@ SeasonOutlook season_outlook(const World& w, const std::string& team)
     return o;
 }
 
+std::array<double, 4> horizon_weights_uncached(const World& w, const std::string& team, double lean);
+
 std::array<double, 4> horizon_weights(const World& w, const std::string& team)
 {
-    const Json& rows = V(w).at("horizon");
     const double lean = effective_lean(w, team);
+    // #46: called millions of times a season (inside every team's read of a player), so the answer is kept per team
+    // and reused while every input is unchanged: the World and day (league strength is per day), the season, its
+    // games played and state, the team's direction and lean. Any change recomputes it, so nothing reads a stale value.
+    struct Key {
+        std::uint64_t serial = 0;
+        int day = -1, season = -1, year = -1;
+        std::size_t results = 0, games = 0;
+        bool complete = false;
+        std::string direction;
+        double lean = -1;
+        bool operator==(const Key&) const = default;
+    };
+    static std::map<std::string, std::pair<Key, std::array<double, 4>>> memo;
+    const auto tf = w.teams.find(team);
+    const Key key{w.serial, w.today, w.season.season, w.year.season, w.season.results.size(), w.season.schedule.games.size(), w.season.complete,
+                  tf == w.teams.end() ? std::string() : tf->second.direction, lean};
+    if (auto m = memo.find(team); m != memo.end() && m->second.first == key) return m->second.second;
+    std::array<double, 4>& out = (memo[team] = {key, {}}).second;
+    out = horizon_weights_uncached(w, team, lean);
+    return out;
+}
+
+std::array<double, 4> horizon_weights_uncached(const World& w, const std::string& team, double lean)
+{
+    const Json& rows = V(w).at("horizon");
     std::array<double, 4> wt{};
     for (std::size_t y = 0; y < 4; ++y) wt[y] = interp_rows(rows, lean, y + 1);
     // #80: a team's direction replaces its GM's lean (the lean still nudges inside it)
@@ -211,6 +240,7 @@ PlayerValue player_value(const World& w, const std::string& team, const Player& 
     auto ts = w.market.topShare.find(p.group == "OL" ? (p.position == "LT" || p.position == "RT" ? "OT" : "IOL") : p.group == "ST" ? p.position : p.group);
     out.positionFactor = std::pow((ts == w.market.topShare.end() ? 0.05 : ts->second) / w.tradeData.at("position").at("reference").get<double>(), w.tradeData.at("position").at("exponent").get<double>());
     if (w.teams.count(team)) out.positionFactor *= std::max(0.5, 1.0 + J.value("positionalPerPoint", 0.03) * w.teams.at(team).philosophy.pos(p.group));
+    if (ts != w.market.topShare.end()) out.positionFactor *= committee_role_factor(w, team, ts->first); // #18: passed rule changes
     // his role here each season: how many of the players the team expects to hold project better
     const Json& R = w.tradeData.at("roleScale");
     const ProjectedDepth* depth = nullptr;
@@ -299,6 +329,7 @@ double roster_value(const World& w, const std::string& team, const std::vector<c
         auto ts = w.market.topShare.find(p->group == "OL" ? (p->position == "LT" || p->position == "RT" ? "OT" : "IOL") : p->group == "ST" ? p->position : p->group);
         double pos = std::pow((ts == w.market.topShare.end() ? 0.05 : ts->second) / w.tradeData.at("position").at("reference").get<double>(), w.tradeData.at("position").at("exponent").get<double>());
         if (w.teams.count(team)) pos *= std::max(0.5, 1.0 + J.value("positionalPerPoint", 0.03) * w.teams.at(team).philosophy.pos(p->group));
+        if (ts != w.market.topShare.end()) pos *= committee_role_factor(w, team, ts->first); // #18: passed rule changes
         const Money mkt = market_apy(w, *p, cap_season(w));
         for (std::size_t y = 0; y < 4 && y < pr.seasons.size(); ++y) {
             const SeasonProjection& sp = pr.seasons[y];

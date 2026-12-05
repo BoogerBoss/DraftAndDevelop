@@ -37,8 +37,9 @@ TEST_CASE("business: budget areas stay within the owner's minimums and maximums;
         const BusinessState& b = w.teams.at(t.id).business;
         CHECK(b.totalBudgetM > 0);
         for (const auto& [k, a] : A.items()) {
-            REQUIRE(b.budget.count(k));
-            CHECK(b.budget.at(k) >= a.at("min").get<double>() - 1e-6);
+            REQUIRE(b.budget.count(k)); // #49: each area inside the owner's floor and ceiling
+            CHECK(b.budget.at(k) >= b.floor.at(k) - 1e-6);
+            CHECK(b.budget.at(k) <= b.ceiling.at(k) + 1e-6);
         }
         for (const char* r : {"President of business operations", "Marketing and sales director", "PR director"}) CHECK_FALSE(business_trait(w, t.id, r).empty());
         double mix = 0;
@@ -48,7 +49,7 @@ TEST_CASE("business: budget areas stay within the owner's minimums and maximums;
     }
 }
 
-TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap follows league revenue")
+TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap follows league revenue [slow]")
 {
     Franchise f{DataDir(), {"default-32", 4343}};
     f.run_league_year();
@@ -75,11 +76,13 @@ TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap
     f.run_league_year();
     f.run_league_year();
     const int s = w.year.season;
-    CHECK(w.capBySeason.count(s + 2) == 1);
-    const double g = static_cast<double>(league_cap(w, s + 2)) / static_cast<double>(league_cap(w, s + 1)) - 1.0;
+    // #17: caps are set on cap day for the next season only (pro timing): nothing two seasons ahead
+    CHECK(w.capBySeason.count(s) == 1);
+    CHECK(w.capBySeason.count(s + 2) == 0);
+    const double g = static_cast<double>(league_cap(w, s)) / static_cast<double>(league_cap(w, s - 1)) - 1.0;
     MESSAGE("cap growth " << g);
     CHECK(g >= 0.0);
-    CHECK(g <= 0.10 + 1e-9);
+    CHECK(g <= 0.10 + 0.28 + 0.015 + 1e-9);
 }
 
 TEST_CASE("business: the layer off gives a fixed budget, no atmosphere edge and no fan confidence")
@@ -100,7 +103,7 @@ TEST_CASE("business: the layer off gives a fixed budget, no atmosphere edge and 
     CHECK(business_layer(w) == "delegate");
 }
 
-TEST_CASE("business: years of losing empty seats - the season price can't go below the floor (#178)")
+TEST_CASE("business: years of losing empty seats - the season price can't go below the floor (#178) [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 4545}};
     f.run_league_year();

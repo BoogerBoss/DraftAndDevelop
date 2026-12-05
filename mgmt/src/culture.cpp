@@ -6,6 +6,8 @@
 #include "footballmgmt/dates.h"
 #include "footballmgmt/ladders.h"
 #include "footballmgmt/business.h"
+#include "footballmgmt/league_office.h"
+#include "footballmgmt/seat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -22,11 +24,6 @@ const Json& C(const World& w) { return w.cultureData; }
 
 double trait_of(const World& w, const Player& p, const char* k) { return p.personality[static_cast<std::size_t>(w.pd.trait(k))]; }
 
-double prof_factor(const World& w, const Player& p, double lowProf)
-{
-    const double prof = trait_of(w, p, "professionalism");
-    return 1.0 + (prof < 10 ? lowProf * (10 - prof) : 0.0);
-}
 
 double win_share(const World& w, const std::string& team)
 {
@@ -63,7 +60,8 @@ void conduct_week(World& w, const std::string& team)
     const bool strict = trait_add(w, team, "discipline") > 0 ||
                         coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style") >= w.dir.cached("players/tendencies.json").at("coaches").at("effects").value("strictFrom", 13);
     for (Player* p : w.on_team(team, Status::Roster)) {
-        if (!r.chance(K.value("perWeek", 0.003) * prof_factor(w, *p, K.value("lowProf", 0.35)))) continue;
+        // #83: the professionalism curve (a 20 never, a 1 often), base rate from office.json
+        if (!r.chance(w.dir.cached("league/office.json").at("rates").value("teamConduct", 0.0015) * office_prof_mult(w, *p))) continue;
         std::vector<std::string> kinds;
         std::vector<double> fines;
         for (auto it = K.at("kinds").begin(); it != K.at("kinds").end(); ++it) { kinds.push_back(it.key()); fines.push_back(it.value().get<double>()); }
@@ -84,12 +82,17 @@ void league_discipline_week(World& w, const std::string& team)
     for (Player* p : w.on_team(team, Status::Roster)) {
         PlayerFile& f = w.file(p->id);
         if (!f.pendingIncident.empty()) continue;
-        const double pf = prof_factor(w, *p, L.value("lowProf", 0.3));
+        // #83: the professionalism curve and the halved base rates (office.json)
+        const Json& K = w.dir.cached("league/office.json").at("rates");
+        const double pf = office_prof_mult(w, *p);
         std::string kind;
-        if (r.chance(L.value("conductPerWeek", 0.00025) * pf)) kind = "conduct";
-        else if (r.chance(L.value("recreationalPerWeek", 0.0004) * pf)) kind = "recreational";
-        else if (r.chance(L.value("pedPerWeek", 0.00015) * pf)) kind = "ped";
+        if (r.chance(K.value("conduct", 0.000125) * pf)) kind = "conduct";
+        else if (r.chance(K.value("recreational", 0.0002) * pf)) kind = "recreational";
+        else if (r.chance(K.value("ped", 0.000075) * pf)) kind = "ped";
+        seat_count(w, "office:expected", (K.value("conduct", 0.000125) + K.value("recreational", 0.0002) + K.value("ped", 0.000075)) * pf);
         if (kind.empty()) continue;
+        seat_count(w, "office:incidents");
+        if (trait_of(w, *p, "professionalism") >= 18) seat_count(w, "office:incidents18");
         f.pendingIncident = kind;
         f.rulingDay = w.today + L.value("investigationDays", 14);
         w.log_tx(team, "league_incident", p->id, kind == "conduct" ? "a minor arrest: the league investigates" : kind == "ped" ? "a failed test (performance-enhancing): the league investigates" : "a failed test (recreational): the league investigates");
@@ -99,7 +102,6 @@ void league_discipline_week(World& w, const std::string& team)
 
 void league_discipline_daily(World& w)
 {
-    const Json& L = C(w).at("league");
     for (auto& [id, f] : w.files) {
         if (f.pendingIncident.empty() || w.today < f.rulingDay) continue;
         Player* p = w.player(id);
@@ -107,22 +109,13 @@ void league_discipline_daily(World& w)
         f.pendingIncident.clear();
         f.rulingDay = -1;
         if (!p) continue;
-        Rng r = w.rng("ruling/" + id);
-        int games = 0;
-        std::string detail;
-        if (kind == "conduct") games = r.range(L.at("conductGames")[0].get<int>(), L.at("conductGames")[1].get<int>());
-        else if (kind == "ped") {
-            const auto& ladder = L.at("pedLadder");
-            games = ladder[static_cast<std::size_t>(std::min<int>(f.pedOffences, static_cast<int>(ladder.size()) - 1))].get<int>();
-            f.pedOffences++;
-        } else detail = "treatment programme and a $" + std::to_string(static_cast<long long>(L.value("recreationalFine", 50000.0))) + " fine";
-        if (games > 0 && r.chance(L.value("appealChance", 0.3))) games = std::max(0, games - L.value("appealCut", 1));
-        if (games > 0) {
-            f.suspendedGames = games;
-            detail = std::to_string(games) + "-game suspension";
-            add_mood_reason(w, id, "suspended", detail);
+        // #83: the commissioner rules (his strictness, the player's history and profile, his consistency); final
+        const OfficeRuling rl = office_rule(w, *p, kind);
+        if (rl.games > 0) {
+            f.suspendedGames = rl.games;
+            add_mood_reason(w, id, "suspended", rl.detail);
         }
-        w.log_tx(p->teamId, "league_ruling", id, kind + ": " + detail);
+        w.log_tx(p->teamId, "league_ruling", id, kind + ": " + rl.detail + (rl.quote.empty() ? "" : " - " + w.office.current.name() + ": \"" + rl.quote + "\""));
     }
 }
 
@@ -134,7 +127,10 @@ void flagrant_fouls(World& w, const std::string& team)
     auto roster = w.on_team(team, Status::Roster);
     if (roster.empty()) return;
     std::vector<double> wts;
-    for (const Player* p : roster) wts.push_back(std::max(0.1, 20.0 - trait_of(w, *p, "professionalism")));
+    // #83: who commits it follows the same professionalism curve (a 20 never)
+    double total = 0;
+    for (const Player* p : roster) { wts.push_back(office_prof_mult(w, *p)); total += wts.back(); }
+    if (total <= 0) return;
     Player* p = roster[static_cast<std::size_t>(r.weighted(wts))];
     PlayerFile& f = w.file(p->id);
     const double fine = L.value("flagrantFine", 15000.0) * std::pow(2.0, f.flagrants);

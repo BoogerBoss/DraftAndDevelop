@@ -2,7 +2,10 @@
 
 #include <algorithm>
 
+#include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/contract_value.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/franchise.h"
 
 using namespace fmgmt;
@@ -277,7 +280,7 @@ TEST_CASE("contracts: worked example — the cash floor is settled at the end of
     CHECK(paid == static_cast<int>(L.w.teams.size()));
 }
 
-TEST_CASE("contracts: two league years stay legal every day (rosters and the cap), with expiries, re-signings and rollover")
+TEST_CASE("contracts: two league years stay legal every day (rosters and the cap), with expiries, re-signings and rollover [slow]")
 {
     Franchise f(DataDir(), {"default-32", 2027});
     std::vector<std::string> problems;
@@ -305,4 +308,113 @@ TEST_CASE("contracts: two league years stay legal every day (rosters and the cap
     CHECK(ext > 32);
     CHECK(honours > 50);
     CHECK(rollover > 0);
+}
+
+TEST_CASE("contracts: a tag is a one-year tender - it can't be restructured (the 2045 CLE soak case)")
+{
+    Lab L;
+    Contract& c = L.sign(1, 60 * M, 0.0);
+    c.kind = "franchise";
+    CHECK_FALSE(restructure(L.w, L.team, L.p->id, 20 * M, 2).empty());
+    CHECK(L.w.contracts.at(L.p->id).bonuses.empty());
+    bool offered = false;
+    for (const auto& k : deal_kinds(L.w, L.team, L.p->id))
+        if (k.kind == "restructure") offered = k.allowed;
+    CHECK_FALSE(offered);
+    // the AI's cap planner never offers it either
+    for (const auto& m : price_cap_moves(L.w, L.team)) CHECK_FALSE((m.kind == "restructure" && m.playerId == L.p->id));
+    // the same deal untagged still restructures
+    L.w.contracts.at(L.p->id).kind = "veteran";
+    CHECK(restructure(L.w, L.team, L.p->id, 20 * M, 2).empty());
+}
+
+// the tag tests need a star whose tag sits near his market worth: a wide receiver. A position whose tag covers others
+// isn't one: a fullback is tagged at the running backs' rate (12x his worth), a guard at the line's, tackles included
+// (1.8x). The league the Lab draws decides whom it picks first (the names change, 6f03779, moved it to a fullback).
+static void pick_tag_star(Lab& L)
+{
+    const std::string first = L.p->group + " " + L.p->position;
+    Player* star = nullptr;
+    for (Player* q : L.w.on_team(L.team, Status::Roster))
+        if (q->group == "WR" && q->age >= 25 && q->age <= 29 && L.w.files.at(q->id).credited >= 4) { star = q; break; }
+    REQUIRE(star);
+    L.p = star;
+    MESSAGE("tag test player: the Lab's " << first << ", taken " << L.p->group << " " << L.p->position);
+}
+
+TEST_CASE("contracts: an AI club tags only what next year's cap can carry (the group 9 soak's forced star dumps)")
+{
+    auto run = [](bool squeeze) {
+        Lab L;
+        pick_tag_star(L);
+        L.p->overall = 97;
+        L.p->age = 27;
+        L.sign(1, 30 * M, 0.0);
+        // no other expiring star competes for the club's one tag
+        for (auto& [id, c] : L.w.contracts)
+            if (c.teamId == L.team && id != L.p->id && c.last_real_season() == 2027)
+                if (Player* q = L.w.player(id)) q->overall = std::min(q->overall, 60);
+        if (squeeze) L.w.teams.at(L.team).cap.adjustments[2028] += cap_room(L.w, L.team, 2028) - 1 * M; // next year: $1M of room
+        L.w.today = L.w.year.day_of("tag_window");
+        ai_tags(L.w);
+        return L.w.contracts.at(L.p->id).kind;
+    };
+    CHECK(run(false) != "veteran"); // room: the star is tagged
+    CHECK(run(true) == "veteran");  // no room for the tender: no tag
+}
+
+TEST_CASE("contracts: an AI club stops tagging once the tag runs past his worth (a repeat tag grows 44 % a year)")
+{
+    // Rob, 2026-11-21: a star is tagged only while the tag is at most a multiple of his market value (premium 1.6x,
+    // others 1.25x). The group 10 M2 soak's 5th tag ran to 55 % of the cap because only room was checked.
+    auto run = [](double lastTimesWorth) {
+        Lab L;
+        pick_tag_star(L);
+        L.p->overall = 97;
+        L.p->age = 27;
+        const Money worth = market_apy(L.w, *L.p, 2028);
+        Contract& c = L.sign(1, static_cast<Money>(lastTimesWorth * static_cast<double>(worth)), 0.0);
+        c.kind = "franchise";
+        c.tagCount = 2; // the next tag is his 3rd: 144 % of this season's salary
+        for (auto& [id, k] : L.w.contracts)
+            if (k.teamId == L.team && id != L.p->id && k.last_real_season() == 2027)
+                if (Player* q = L.w.player(id)) q->overall = std::min(q->overall, 60);
+        L.w.teams.at(L.team).cap.adjustments[2028] -= 2000 * M; // room is never the reason
+        L.w.today = L.w.year.day_of("tag_window");
+        const Money amt = tag_amount_for(L.w, L.p->id, "franchise");
+        ai_tags(L.w);
+        return std::make_pair(L.w.contracts.at(L.p->id).tagCount, static_cast<double>(amt) / static_cast<double>(worth));
+    };
+    const auto cheap = run(0.6);
+    const auto dear = run(2.0);
+    MESSAGE("3rd tag at " << cheap.second << " x his worth: tags " << cheap.first << "; at " << dear.second << " x: tags " << dear.first);
+    CHECK(dear.second > 1.6);
+    CHECK(dear.first == 2); // not tagged again
+    CHECK(cheap.second <= 1.25);
+    CHECK(cheap.first == 3); // tagged a 3rd time
+}
+
+TEST_CASE("contracts: a tag's salary is not a comparable - a star's ask reads negotiated deals only")
+{
+    Lab L;
+    const std::string key = position_key(*L.p);
+    // another player at his position, on a deal: inflate it ten times
+    Player* q = nullptr;
+    for (const auto& [id, c] : L.w.contracts)
+        if (id != L.p->id && (c.kind == "veteran" || c.kind == "extension"))
+            if (Player* x = L.w.player(id); x && position_key(*x) == key) { q = x; break; }
+    REQUIRE(q);
+    const Money before = player_ask(L.w, L.p->id, L.team).apy;
+    Contract& qc = L.w.contracts.at(q->id);
+    for (auto& y : qc.years) y.base *= 10;
+    auto inTable = [&] {
+        ++L.w.serial; // the table is cached by day and serial
+        for (const auto& r : market_table(L.w, key))
+            if (r.playerId == q->id) return true;
+        return false;
+    };
+    CHECK(inTable()); // a negotiated deal is a comparable
+    qc.kind = "franchise";
+    CHECK_FALSE(inTable()); // the same money as a tag is not
+    CHECK(player_ask(L.w, L.p->id, L.team).apy == before);
 }

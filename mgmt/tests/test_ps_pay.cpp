@@ -32,7 +32,7 @@ TEST_CASE("#45 A8 five tax levels; fit marks beside what matters to him, and an 
     CHECK((word == "Great fit" || word == "Good fit" || word == "Neutral" || word == "Poor fit" || word == "Bad fit"));
 }
 
-TEST_CASE("#45 A9 a mid-season signing counts only the weeks left, with its proration line")
+TEST_CASE("#45 A9 a mid-season signing counts only the weeks left, with its proration line [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();

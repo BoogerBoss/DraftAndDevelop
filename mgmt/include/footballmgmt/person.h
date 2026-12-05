@@ -73,6 +73,9 @@ struct You {
     std::map<int, std::map<std::string, double>> tags; // personal reputation patterns by season (03 R4, across clubs)
     // soak (the proxy): fired in a cycle, interviewed in it, hired within `cycles`
     int proxyFiredCycle = -1, proxyCycles = 0;
+    // seats opened in the proxy's current cycle (a cycle with none doesn't count); seats opened on Black Monday itself
+    // (owners' reviews run before the cycle starts that day) belong to the next cycle
+    int proxySeatsInCycle = 0, proxySeatsNext = 0;
 };
 
 // A club's search for its head of football (section 4): opens the day after its season ends; interviews, a

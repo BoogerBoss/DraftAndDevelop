@@ -1,3 +1,4 @@
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/tendencies.h"
@@ -229,7 +230,7 @@ double coach_load(const World& w, const Staff& s)
 {
     const TeamDuties& c = team_duties(w, s.teamId);
     const auto it = c.load.find(&s);
-    return it == c.load.end() ? 0.0 : it->second;
+    return (it == c.load.end() ? 0.0 : it->second) + sponsor_coach_load(w, s); // #49 B7 C4: sponsor appearances
 }
 
 double coach_effectiveness(const World& w, const Staff& s)

@@ -165,7 +165,7 @@ TEST_CASE("front: game day hands your game to the engine; the finished game is t
     CHECK(v.lastGame.find(m->away + " " + away + " at " + m->home + " " + home) != std::string::npos);
 }
 
-TEST_CASE("front: a match the engine gives up on is simmed; closing mid-match returns")
+TEST_CASE("front: a match the engine gives up on is simmed; closing mid-match returns [slow]")
 {
     {
         Front f;

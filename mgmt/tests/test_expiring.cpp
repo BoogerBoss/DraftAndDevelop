@@ -103,7 +103,7 @@ TEST_CASE("#40 A2 Rework: no new years: a raise, more guarantees or a pay cut; t
     CHECK_FALSE(kinds[0].allowed); // a raise came less than 12 months ago
 }
 
-TEST_CASE("#40 A2 the rookie lock opens after the last regular-season game of his third season")
+TEST_CASE("#40 A2 the rookie lock opens after the last regular-season game of his third season [slow]")
 {
     Franchise f(DataDir(), {"stage4-8", 2027});
     World& w = f.w();
@@ -118,7 +118,7 @@ TEST_CASE("#40 A2 the rookie lock opens after the last regular-season game of hi
     CHECK_FALSE(rookie_deal_lock(w, c).empty());
 }
 
-TEST_CASE("#40 A2 the expiring-contracts stop: every expiring player decided, reminders before it, tags by price")
+TEST_CASE("#40 A2 the expiring-contracts stop: every expiring player decided, reminders before it, tags by price [slow]")
 {
     Franchise& f = offseason_lab();
     World& w = f.w();

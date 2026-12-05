@@ -1,0 +1,73 @@
+{
+  // #49 B7 sponsors: one choice a season (group 9 M3). Right after the owner's letter, before free agency, the
+  // marketing director brings three one-year offers: two with a real cost, one safe. You take one or none.
+  // Money is in 2027 $M and grows with prices like the budget. Every number here is a placeholder to tune against the
+  // economy (Rob 2026-11-26); the rule they share: every cost is money or a system that already exists.
+  //
+  // The director (the "Marketing and sales director", paid from Staff): q = his fit 1-20 read as 0-1.
+  //   upside x (upside[0] + upside[1] q); a downside's size and odds x (downside[0] - downside[1] q).
+  //   His risk word reads the true chance plus noise of sd (fog[0] - fog[1] q): under words[0] "a slight chance",
+  //   under words[1] "some chance", else "a good chance". Never a number on screen.
+  "director": { "upside": [0.85, 0.3], "downside": [1.15, 0.3], "fog": [0.22, 0.2], "words": [0.2, 0.42] },
+  // You have `answerDays` to choose; then the director takes his own pick (the AI's rule).
+  "answerDays": 7,
+  // Fan hits (C2, C17, C8's family, C11's hardcore): fans of that type stay away if it lands: `loss` of the club's fan revenue the first season (x the director's downside),
+  // back in `backSeasons` equal parts at the next season ends. Grumbles (C7, C8, C11) are satisfaction and atmosphere
+  // points this league year.
+  "backSeasons": 3,
+  // An offseason programme slot given to the sponsor (C9, C18): the programme's attendance x (1 - slotCost).
+  "slotCost": 0.12,
+  // Camp away at the sponsor's site (C10): the training facility counts this many levels lower during camp.
+  "campLevels": 2,
+  // Player appearances (C3): a mood reason for players with the media trait under `lowMedia`.
+  "lowMedia": 9,
+  // Coach appearances (C4): duty load added to the head coach and both coordinators.
+  "coachLoad": 3,
+  // Media duties (C15): from week `mediaFromWeek`, each week the team's win share is under `struggling`, `mediaChance`
+  // of a media-approval dip of `mediaDip` points (fades over 6 weeks).
+  "mediaFromWeek": 4, "struggling": 0.4, "mediaChance": 0.25, "mediaDip": 4,
+  // A pride owner (motive 8 or under) and C12: his Culture area moves by `prideCulture`.
+  "prideCulture": -3,
+  // Revenue-stream offers (C7 merch, C8 tickets, C11 suites): that stream x (1 + `up`) this league year, so next year's
+  // letter is bigger; the grumble is satisfaction points on the fan type, or atmosphere points.
+  //
+  // The AI (and your director when you don't answer): each offer's expected value in $M (upside, less the odds x size of
+  // the downside priced at `fanValueM` a 1 % fan loss, `slotM` a slot, `campM` camp away, `moraleM`, `loadM`, `mediaM`,
+  // `cultureM`) x `costWeight` (clubs value a sure thing), then a risk lean: an aggressive GM (#44) or a pride owner takes more risk, a profit-minded owner less.
+  "ai": { "costWeight": 1.5, "fanValueM": 1.6, "slotM": 3.0, "campM": 4.0, "moraleM": 3.0, "loadM": 2.5, "mediaM": 2.0, "cultureM": 3.0, "riskLean": 0.04,
+          "useDiscount": 0.35, "satM": 0.5, "atmoM": 0.6 },
+  "names": {
+    "first": ["Summit", "Harbor", "Ironwood", "Bluefield", "Crescent", "Northgate", "Redline", "Silverleaf", "Granite", "Lakeshore",
+              "Pioneer", "Copperhill", "Brightwater", "Oakmont", "Westvale", "Keystone", "Stonebridge", "Clearpath", "Ridgecrest", "Evergreen"],
+    "second": ["Mutual", "Logistics", "Motors", "Foods", "Wireless", "Energy", "Outfitters", "Bank", "Brewing", "Health",
+               "Airlines", "Insurance", "Grocers", "Tech", "Freight", "Apparel", "Spirits", "Lending", "Hardware", "Media"]
+  },
+  // The pool (placeholders). kind: safe | cost. `area`: players | staff | facilities | any (yours to choose; the AI
+  // takes its plan's) | each (to every area). Downside kinds: none, fans (type: one of them, or two to pick by odds),
+  // morale, coachLoad, lock, nextYear, sat, slot, camp, culture, playoffBet, perWin, media, shaky, discount.
+  "pool": [
+    { "id": "S1", "kind": "safe", "label": "+$1M to each area", "up": [{ "area": "each", "m": 1 }], "down": { "kind": "none" } },
+    { "id": "S2", "kind": "safe", "label": "+$3M to one area", "up": [{ "area": "any", "m": 3 }], "down": { "kind": "none" } },
+    { "id": "S3", "kind": "safe", "label": "+$2M Players, +$1M Staff", "up": [{ "area": "players", "m": 2 }, { "area": "staff", "m": 1 }], "down": { "kind": "none" } },
+    { "id": "C1", "kind": "cost", "label": "A discount on a big facility project", "up": [], "down": { "kind": "discount", "off": 10, "minSize": 40 } },
+    { "id": "C2", "kind": "cost", "label": "+$15M Players from a controversial brand", "up": [{ "area": "players", "m": 15 }],
+      "down": { "kind": "fans", "type": ["corporate", "family"], "chance": 0.35, "loss": 0.07 } },
+    { "id": "C3", "kind": "cost", "label": "+$8M Staff for player appearances", "up": [{ "area": "staff", "m": 8 }], "down": { "kind": "morale" } },
+    { "id": "C4", "kind": "cost", "label": "+$8M Players for coach appearances", "up": [{ "area": "players", "m": 8 }], "down": { "kind": "coachLoad" } },
+    { "id": "C5", "kind": "cost", "label": "+$10M Facilities, locked for the year", "up": [{ "area": "facilities", "m": 10 }], "down": { "kind": "lock" } },
+    { "id": "C6", "kind": "cost", "label": "+$10M now, $12M less next year", "up": [{ "area": "any", "m": 10 }], "down": { "kind": "nextYear", "m": 12 } },
+    { "id": "C7", "kind": "cost", "label": "Merchandise revenue up, higher jersey prices", "up": [{ "stream": "merch", "up": 0.12 }], "down": { "kind": "sat", "type": "casual", "points": 8 } },
+    { "id": "C8", "kind": "cost", "label": "Ticket revenue up, families unhappy", "up": [{ "stream": "tickets", "up": 0.04 }], "down": { "kind": "sat", "type": "family", "points": 10 } },
+    { "id": "C9", "kind": "cost", "label": "+$8M Staff for a programme slot", "up": [{ "area": "staff", "m": 8 }], "down": { "kind": "slot" } },
+    { "id": "C10", "kind": "cost", "label": "+$10M Facilities for camp at their site", "up": [{ "area": "facilities", "m": 10 }], "down": { "kind": "camp" } },
+    { "id": "C11", "kind": "cost", "label": "Suite revenue up, hardcore fans grumble", "up": [{ "stream": "suites", "up": 0.10 }], "down": { "kind": "atmosphere", "points": 3 } },
+    { "id": "C12", "kind": "cost", "label": "+$10M Players from a brand the owner may dislike", "up": [{ "area": "players", "m": 10 }], "down": { "kind": "culture" } },
+    { "id": "C13", "kind": "cost", "label": "+$20M Players next year if you make the playoffs", "up": [], "down": { "kind": "playoffBet", "win": 20, "lose": 8 } },
+    { "id": "C14", "kind": "cost", "label": "+$1.5M next year per win", "up": [], "down": { "kind": "perWin", "m": 1.5 } },
+    { "id": "C15", "kind": "cost", "label": "+$10M Staff for media duties", "up": [{ "area": "staff", "m": 10 }], "down": { "kind": "media" } },
+    { "id": "C16", "kind": "cost", "label": "+$18M from a shaky firm", "up": [{ "area": "any", "m": 18 }], "down": { "kind": "shaky", "chance": 0.4, "pays": [0.25, 0.4] } },
+    { "id": "C17", "kind": "cost", "label": "+$10M Players from an alcohol brand", "up": [{ "area": "players", "m": 10 }],
+      "down": { "kind": "fans", "type": ["family"], "chance": 0.3, "loss": 0.04 } },
+    { "id": "C18", "kind": "cost", "label": "Family and core fans grow", "up": [{ "area": "any", "m": 2 }, { "fans": ["family", "core"], "gain": 0.03 }], "down": { "kind": "slot" } }
+  ]
+}

@@ -1,11 +1,16 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/brand.h"
+#include "footballmgmt/facilities.h"
+#include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
+#include "footballmgmt/sponsors.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 
+#include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/franchise.h"
@@ -20,10 +25,10 @@ const Json& B(const World& w) { return w.businessData; }
 const char* kTypes[] = {"hardcore", "core", "family", "fairweather", "corporate", "casual", "international"};
 const char* kRoles[] = {"President of business operations", "Marketing and sales director", "PR director"};
 
-double inflation(const World& w, int season = 0)
-{
-    return std::pow(1.0 + B(w).value("revenueGrowth", 0.06), (season ? season : w.year.season) - w.figures.baseSeason);
-}
+// #17: the league price index (each season's base growth), not a fixed 6 %
+double inflation(const World& w, int season = 0) { return price_index(w, season ? season : w.year.season); }
+// TV money: the index and the TV deals' jumps
+double tv_money(const World& w, int season = 0) { return league_tv_money_m(w, season ? season : w.year.season); }
 
 const Staff* staff_in(const World& w, const std::string& team, const std::string& role)
 {
@@ -144,12 +149,6 @@ int international_players(const World& w, const std::string& team)
     return n;
 }
 
-int amenities(const World& w, const std::string& team)
-{
-    const auto& fs = w.teams.at(team).facilities;
-    auto it = fs.find("amenities");
-    return it == fs.end() ? 3 : it->second.level;
-}
 
 bool rival_game(const World& w, const std::string& team, const std::string& opp)
 {
@@ -162,7 +161,7 @@ bool rival_game(const World& w, const std::string& team, const std::string& opp)
 int capacity_of(const World& w, const std::string& team)
 {
     const int c = w.L.team(team).stadium.capacity;
-    return c > 0 ? c : 65000;
+    return static_cast<int>(std::lround((c > 0 ? c : 65000) * (1.0 + facility_value(w, team, "capacity")))); // #78: seating capacity
 }
 
 std::string priority_for(const World& w, const std::string& team)
@@ -193,49 +192,7 @@ void set_levers(World& w, const std::string& team)
 
 void set_budget(World& w, const std::string& team, double revenueM, int season)
 {
-    TeamFile& tf = w.teams.at(team);
-    BusinessState& b = tf.business;
-    const Json& J = B(w);
-    const double idx = inflation(w, season);
-    if (business_layer(w) == "off") {
-        b.budget.clear();
-        for (const auto& [k, v] : J.at("offBudgetM").items()) b.budget[k] = v.get<double>() * idx;
-        b.totalBudgetM = 0;
-        for (const auto& [k, v] : b.budget) b.totalBudgetM += v;
-        return;
-    }
-    auto ms = tf.owner.scales.find("motive");
-    const double motive = ms == tf.owner.scales.end() ? 10.5 : ms->second;
-    const auto& os = J.at("ownerShare");
-    b.ownerShare = std::clamp(os[0].get<double>() + (os[1].get<double>() - os[0].get<double>()) * (motive - 1) / 19.0 + trait_add(w, team, "ownerShare") -
-                                  0.5 * role_term(w, team, "President of business operations"),
-                              0.05, 0.5);
-    b.totalBudgetM = revenueM * (1.0 - b.ownerShare);
-    // player cash first: the cap's worth (the 90% floor applies over the block), then operations by area
-    const double playerCash = static_cast<double>(league_cap(w, season)) / 1e6;
-    double ops = std::max(0.0, b.totalBudgetM - playerCash);
-    auto sp = tf.owner.scales.find("spending");
-    const double spending = sp == tf.owner.scales.end() ? 10.5 : sp->second;
-    const double maxBonus = 1.0 + J.value("spenderMaxBonus", 0.4) * (spending - 10.5) / 9.5;
-    b.budget.clear();
-    double sumMin = 0;
-    for (const auto& [k, a] : J.at("areas").items()) sumMin += a.at("min").get<double>() * idx;
-    ops = std::max(ops, sumMin); // the owner's minimums are guaranteed
-    double left = ops;
-    for (const auto& [k, a] : J.at("areas").items()) {
-        const double mn = a.at("min").get<double>() * idx, mx = std::max(mn, a.at("max").get<double>() * idx * maxBonus);
-        b.budget[k] = std::clamp(ops * a.at("weight").get<double>(), mn, mx);
-        left -= b.budget[k];
-    }
-    // spread what's left (or take back an overshoot) across the areas with room, within their limits
-    for (int pass = 0; pass < 4 && std::abs(left) > 0.01; ++pass)
-        for (const auto& [k, a] : J.at("areas").items()) {
-            const double mn = a.at("min").get<double>() * idx, mx = std::max(mn, a.at("max").get<double>() * idx * maxBonus);
-            const double nv = std::clamp(b.budget[k] + left * a.at("weight").get<double>(), mn, mx);
-            left -= nv - b.budget[k];
-            b.budget[k] = nv;
-        }
-    b.budget["facilities"] += tf.owner.pitchAccepted ? w.ownerData.at("review").value("pitchAmountM", 10.0) : 0.0; // an accepted pitch (MG31)
+    budget_letter(w, team, revenueM, season); // #49: the owner's letter (budget.cpp)
 }
 
 // What a season should bring in at today's state: the first budget and the owner's forecast.
@@ -248,7 +205,7 @@ double projected_revenue(const World& w, const std::string& team)
     const GateQuote q = ticket_quote(w, team, "", b.ticketPrice);
     const double perGame = q.revenueM + q.attendance * B(w).at("concessions").at("perFan").get<double>() * inflation(w) / 1e6 +
                            capacity_of(w, team) * b.suiteShare * B(w).at("suites").at("pricePerSeat").get<double>() * inflation(w) / 1e6 * 0.9;
-    return B(w).at("tvM").get<double>() * inflation(w) + homeGames * perGame + 40.0 * inflation(w);
+    return tv_money(w) + homeGames * perGame + 40.0 * inflation(w);
 }
 
 double merch_week(const World& w, const std::string& team)
@@ -261,7 +218,7 @@ double merch_week(const World& w, const std::string& team)
     const double price = b.merchPrice;
     return b.fanBaseK * M.at("perThousandFans").get<double>() * weighted * (1.0 + M.at("perStar").get<double>() * stars(w, team, false)) *
            (1.0 + M.at("winShare").get<double>() * (season_share(w, team) - 0.5)) * std::pow(price, 1.0 - M.at("elasticity").get<double>()) *
-           trait_mult(w, team, "merch") * marketing_mult(w, team) * inflation(w) / weeks;
+           trait_mult(w, team, "merch") * marketing_mult(w, team) * brand_merch_mult(w, team) * inflation(w) / weeks; // #23: a new jersey sells
 }
 
 double fan_target(const World& w, const std::string& team, const std::string& type)
@@ -275,11 +232,14 @@ double fan_target(const World& w, const std::string& team, const std::string& ty
     double t = 50;
     if (type == "hardcore") t = 55 + 30 * (tf.locker.buyIn - 50) / 50 + 10 * (ws - 0.5) + trait_add(w, team, "hardcoreSat");
     else if (type == "core") t = 50 + 70 * (multi_year_share(w, team) - 0.5) - 30 * over;
-    else if (type == "family") t = 60 - 50 * over - 40 * (b.concessionPrice - 1.0) + 3 * (amenities(w, team) - 3) + 0.5 * mk + trait_add(w, team, "familySat");
+    else if (type == "family") t = 60 - 50 * over - 40 * (b.concessionPrice - 1.0) + 0.5 * mk + trait_add(w, team, "familySat");
     else if (type == "fairweather") t = 50 + 120 * (recent_share(w, team, 4) - 0.5);
-    else if (type == "corporate") t = 50 + 6 * (amenities(w, team) - 3) + 4 * (mi - 3) + 40 * (ws - 0.5);
+    else if (type == "corporate") t = 50 + 4 * (mi - 3) + 40 * (ws - 0.5);
     else if (type == "casual") t = 45 + 4 * stars(w, team, false) + mk + 40 * (ws - 0.5) + trait_add(w, team, "casualSat");
     else if (type == "international") t = 45 + 3 * international_players(w, team) + 10 * stars(w, team, true) + 20 * (ws - 0.5);
+    t += facility_value(w, team, "fans", type);  // #78: the stadium parts (seat quality, boxes, restrooms, ...)
+    t -= sponsor_sat_down(w, team, type); // #49 B7: a sponsor's grumble (C7, C8)
+    t += brand_fan_term(w, team, type);   // #23: a rebrand's pull, fading out
     return std::clamp(t, 0.0, 100.0);
 }
 
@@ -289,10 +249,13 @@ double atmosphere_at(const World& w, const std::string& team, double fill)
     const Json& A = B(w).at("atmosphere");
     double loud = 0;
     for (const auto& [k, v] : b.mix) loud += v * A.at("loud").value(k, 1.0);
-    return std::clamp(100.0 * fill * loud * (0.5 + 0.5 * b.confidence / 100.0) - B(w).at("suites").value("quiet", 2.5) * b.suiteShare * 100.0, 0.0, 100.0);
+    return std::clamp(100.0 * fill * loud * (0.5 + 0.5 * b.confidence / 100.0) - B(w).at("suites").value("quiet", 2.5) * b.suiteShare * 100.0 +
+                          facility_value(w, team, "atmosphere"), 0.0, 100.0); // #78: stadium audio
 }
 
 } // namespace
+
+double business_role_term(const World& w, const std::string& team, const std::string& role) { return role_term(w, team, role); }
 
 std::string business_layer(const World& w)
 {
@@ -346,24 +309,20 @@ double projected_operating_result(const World& w, const std::string& team)
     const TeamFile& tf = w.teams.at(team);
     const BusinessState& b = tf.business;
     if (b.books.season == w.year.season) return operating_result(w, team); // closed already
-    const double tv = business_layer(w) != "off" ? B(w).at("tvM").get<double>() * inflation(w) : 0.0;
+    const double tv = business_layer(w) != "off" ? tv_money(w) : 0.0;
     const auto cash = tf.cap.cash.find(w.year.season);
     const double playerCash = cash == tf.cap.cash.end() ? 0.0 : static_cast<double>(cash->second) / 1e6;
-    double ops = 0;
-    for (const auto& [area, v] : b.budget) {
-        if (area == "facilities") {
-            double spent = 0;
-            for (const auto& [ty, f] : tf.facilities) spent += f.spentM;
-            ops += std::min(v, spent);
-        } else ops += v * (1.0 - role_term(w, team, "President of business operations")) * trait_mult(w, team, "costs");
-    }
+    // #49: staff and facilities as committed, plus the owner's running costs (out of sight)
+    const double ops = area_committed_m(w, team, "staff") + area_committed_m(w, team, "facilities") +
+                       b.runningM * (1.0 - role_term(w, team, "President of business operations")) * trait_mult(w, team, "costs");
     return b.books.revenue() + tv - playerCash - ops;
 }
 
 double facilities_budget(const World& w, const std::string& team)
 {
     const TeamFile& tf = w.teams.at(team);
-    if (business_layer(w) == "off" || !tf.business.budget.count("facilities")) return w.facilityData.value("placeholderBudgetM", 18.0) + (tf.owner.pitchAccepted ? w.ownerData.at("review").value("pitchAmountM", 10.0) : tf.owner.extraBudgetM);
+    // #49: the Facilities area's free money (Off keeps the areas too; no letter yet: the placeholder)
+    if (!tf.business.budget.count("facilities")) return w.facilityData.value("placeholderBudgetM", 18.0);
     return tf.business.budget.at("facilities");
 }
 
@@ -431,35 +390,20 @@ void business_init(World& w)
 void business_new_league_year(World& w, int season)
 {
     const int s = season;
-    // the cap two seasons out follows league revenue growth (U8); this season's and next season's are fixed
-    if (business_layer(w) != "off") {
-        if (!w.capBySeason.count(s)) w.capBySeason[s] = league_cap(w, s);
-        if (!w.capBySeason.count(s + 1)) w.capBySeason[s + 1] = league_cap(w, s + 1);
-        double now = 0, before = 0;
-        int n = 0;
-        for (const auto& t : w.L.teams) {
-            const auto& h = w.teams.at(t.id).business.history;
-            if (h.size() >= 2) { now += h.back().revenue(); before += h[h.size() - 2].revenue(); ++n; }
-        }
-        if (n > 0 && before > 0) {
-            const Json& G = B(w).at("capGrowth");
-            const double g = std::clamp(now / before - 1.0, G.at("min").get<double>(), G.at("max").get<double>());
-            w.capBySeason[s + 2] = static_cast<Money>(std::llround(static_cast<double>(w.capBySeason[s + 1]) * (1.0 + g) / 1e5)) * 100000;
-            char buf[96];
-            std::snprintf(buf, sizeof buf, "league revenue %+.1f%%: the %d cap is $%.1fM", 100.0 * (now / before - 1.0), s + 2, static_cast<double>(w.capBySeason[s + 2]) / 1e6);
-            w.log_tx("", "cap_set", "", buf);
-        }
-    }
+    // #17: the cap is set on cap day by the league (cap_economy.cpp), whatever the business layer is
     for (const auto& t : w.L.teams) {
         BusinessState& b = w.teams.at(t.id).business;
         set_levers(w, t.id);
         set_season_price(w, t.id);
-        const double lastRevenue = b.history.empty() ? projected_revenue(w, t.id) : b.history.back().revenue() * (1.0 + B(w).value("revenueGrowth", 0.06));
+        // last season's revenue at this season's prices, TV at this season's deal
+        const double lastRevenue = b.history.empty() ? projected_revenue(w, t.id)
+                                                     : (b.history.back().revenue() - b.history.back().tvM) * inflation(w, s) / inflation(w, b.history.back().season) + tv_money(w, s);
         b.books = BusinessBooks{};
         b.books.season = s;
         b.gates.clear();
         set_budget(w, t.id, lastRevenue, s);
     }
+    budget_ai_moves(w); // #49 B9: AI clubs move money by their plan before free agency
 }
 
 void business_home_game(World& w, const std::string& home, const std::string& away, bool playoff)
@@ -487,7 +431,7 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     const Json& S = B(w).at("suites");
     const double seats = capacity_of(w, home) * b.suiteShare;
     const double corporate = b.mix.count("corporate") ? b.mix.at("corporate") : 0.08;
-    const double suiteDemand = (corporate / 0.08) * (0.7 + 0.1 * amenities(w, home)) * (1.0 + 0.15 * (w.L.city_of(home).marketIndex - 3)) * trait_mult(w, home, "suites") *
+    const double suiteDemand = (corporate / 0.08) * (1.0 + facility_value(w, home, "suites")) * (1.0 + 0.15 * (w.L.city_of(home).marketIndex - 3)) * trait_mult(w, home, "suites") *
                                marketing_mult(w, home) * std::sqrt(S.at("shareDefault").get<double>() / std::max(0.005, b.suiteShare));
     const double suitesM = seats * std::min(1.0, suiteDemand) * S.at("pricePerSeat").get<double>() * inflation(w) / 1e6;
     const Json& C = B(w).at("concessions");
@@ -502,15 +446,18 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     g.ticketsM = q.revenueM;
     g.suitesM = suitesM;
     g.concessionsM = concM;
-    b.atmosphere = atmosphere_at(w, home, q.fill * (playoff ? 1.08 : 1.0));
+    b.atmosphere = std::max(0.0, atmosphere_at(w, home, q.fill * (playoff ? 1.08 : 1.0)) - sponsor_atmosphere_down(w, home)); // #49 B7 C11
     g.atmosphere = b.atmosphere;
     b.gates.push_back(g);
     BusinessBooks& k = b.books;
-    if (playoff) k.playoffsM += q.revenueM + suitesM + concM;
+    // #49 B7: a sponsor's stream (C8 tickets, C11 suites) and fans kept away by a sponsor (every fan stream)
+    const double tk = q.revenueM * sponsor_stream_mult(w, home, "tickets"), su = suitesM * sponsor_stream_mult(w, home, "suites"),
+                 co = concM * sponsor_stream_mult(w, home, "concessions");
+    if (playoff) k.playoffsM += tk + su + co;
     else {
-        k.ticketsM += q.revenueM;
-        k.suitesM += suitesM;
-        k.concessionsM += concM;
+        k.ticketsM += tk;
+        k.suitesM += su;
+        k.concessionsM += co;
         k.attendance += q.attendance;
         k.capacity += g.capacity;
         ++k.homeGames;
@@ -534,7 +481,7 @@ void fans_week(World& w, const std::string& team)
     double c = 0;
     for (const auto& [k, v] : b.mix) c += v * b.sat[k];
     b.confidence = c;
-    b.books.merchM += merch_week(w, team);
+    b.books.merchM += merch_week(w, team) * sponsor_stream_mult(w, team, "merch"); // #49 B7 C7
 }
 
 void business_season_end(World& w)
@@ -546,17 +493,16 @@ void business_season_end(World& w)
         BusinessState& b = tf.business;
         BusinessBooks& k = b.books;
         k.season = w.year.season;
-        if (business_layer(w) != "off") k.tvM = J.at("tvM").get<double>() * inflation(w);
+        if (business_layer(w) != "off") k.tvM = tv_money(w);
         k.playerCashM = static_cast<double>(tf.cap.cash[w.year.season]) / 1e6;
-        double ops = 0;
-        for (const auto& [area, v] : b.budget) {
-            if (area == "facilities") {
-                double spent = 0;
-                for (const auto& [ty, f] : tf.facilities) spent += f.spentM;
-                ops += std::min(v, spent);
-            } else ops += v * (area == "facilities" ? 1.0 : (1.0 - role_term(w, t.id, "President of business operations")) * trait_mult(w, t.id, "costs"));
-        }
-        k.operationsM = ops;
+        // #49: staff and facilities as committed, plus the owner's running costs
+        k.operationsM = area_committed_m(w, t.id, "staff") + area_committed_m(w, t.id, "facilities") +
+                        b.runningM * (1.0 - role_term(w, t.id, "President of business operations")) * trait_mult(w, t.id, "costs");
+        // the owner's own payments outside the budget areas: #17 a missed cash floor (it was added before the line above
+        // replaced the total, so it never reached the books: fixed in group 10 M6), #23 a rebrand
+        if (auto fp = b.floorPaidM.find(w.year.season); fp != b.floorPaidM.end()) k.operationsM += fp->second;
+        if (const auto bt = w.brand.teams.find(t.id); bt != w.brand.teams.end())
+            if (const auto bp = bt->second.paidM.find(w.year.season); bp != bt->second.paidM.end()) k.operationsM += bp->second;
         k.confidence = b.confidence;
         k.atmosphere = b.atmosphere;
         k.mix = b.mix;
@@ -573,10 +519,12 @@ void business_season_end(World& w)
         m["core"] -= toHard;
         m["hardcore"] += toHard;
         m["corporate"] *= 1.0 + Sh.at("corporateSuites").get<double>() * (b.suiteShare / J.at("suites").at("shareDefault").get<double>() - 1.0) * 0.2;
-        const double mk = std::clamp(b.budget.count("marketing") ? b.budget.at("marketing") / (J.at("marketing").value("refM", 12.0) * inflation(w)) - 1.0 : 0.0, -0.5, 1.0);
+        // #49 settled 2: the fan lean follows the marketing director's rating (no marketing money of yours)
+        const double mk = std::clamp(J.at("marketing").value("directorK", 2.5) * role_term(w, t.id, "Marketing and sales director"), -0.5, 1.0);
         const double growth = trait_mult(w, t.id, "marketing") * marketing_mult(w, t.id);
         m["casual"] *= 1.0 + J.at("marketing").value("casualGrowth", 0.06) * mk * growth + 0.01 * stars(w, t.id, false);
         m["family"] *= 1.0 + J.at("marketing").value("familyGrowth", 0.03) * mk * growth;
+        for (const char* k : kTypes) m[k] *= 1.0 + facility_value(w, t.id, "growth", k); // #78: video board, family zone, store, party deck
         int abroadGames = 0;
         for (const auto& g : w.season.schedule.games) abroadGames += g.neutral && (g.home == t.id || g.away == t.id);
         m["international"] *= 1.0 + Sh.at("internationalPerPlayer").get<double>() * international_players(w, t.id) / 5.0 + Sh.at("internationalAbroadGame").get<double>() * abroadGames;

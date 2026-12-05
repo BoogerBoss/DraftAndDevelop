@@ -1,14 +1,54 @@
 {
   // The business (Topic 6 B-C, O3-O9, U1-U2, U6-U8; MG32). All money in USD millions at 2027 prices; every
-  // figure grows with `revenueGrowth` a season (the league's media deals and prices), and the cap follows the
-  // league's revenue (U8).
+  // figure grows with the league price index (`capEconomy`, #17: each season's base growth), TV money also with the
+  // TV deals' jumps, and the cap follows the league's revenue (U8).
   //
   // Business layer (U7, #11; renamed Off / Delegate / Full in Topic 9 7a, switchable any time): off = a fixed
   // budget and no revenue model; delegate = the business staff (the president of business operations) run the
   // levers to a priority you set ("fill_seats" | "balanced" | "profit"); full = every lever is yours. AI teams
   // always run as "delegate" with a priority from the owner's motive.
   "layer": "full",
-  "revenueGrowth": 0.06,
+  // ---- How the cap grows (#17, group 10 M2). Cap(Y) = cap(Y-1) x (1 + growth), growth = base (the year type) +
+  // the local term + a TV jump (the first season of a new deal), never below 0; the cap is rounded to $0.1M. Each
+  // season's type and base growth are drawn in December (the league's public range then), the cap is exact on cap
+  // day (late February). The price index grows by each season's base growth (every money figure reads it).
+  // - yearTypes: chance and base-growth band (drawn evenly); last season's type has its chance x streakFactor.
+  // - local term: (last season's league local revenue growth - the index's growth) x localWeight, within +-localTermMax.
+  // - tvDeal: the running deal at save start has seasonsLeft left; a deal lasts `length` (weights by seasons); talks
+  //   open at the league year before its last season; it's signed between `signFrom` (month, day) and the day before
+  //   cap day; categories (odds and jump band). Odds shift one step (`shiftShare` of each category's weight moves up
+  //   or down) for league fan confidence over the last 3 seasons (above `confidenceUp` / below `confidenceDown`),
+  //   international fans' share (above `internationalUp`) and games a season (`gamesUp` or more). TV money rises by
+  //   the jump x `revenueScale` (TV is about 3/4 of league revenue, so the revenue matches the cap's rise).
+  // - staffRange: your staff narrow the public range by the best cap management of the GM, assistant GM and
+  //   president of business operations: width x (narrowBest at 20 .. 1 at 1), with a small bias (biasSd x the range).
+  // - historyGrowth: growth before the save (prices and caps of earlier seasons); fixedModel: the Fixed % rule option
+  //   grows by leagueAndCap.capGrowthPercent, no jumps.
+  "capEconomy": {
+    "yearTypes": { "flat": { "label": "Flat", "chance": 0.15, "band": [0.0, 0.02] },
+                   "normal": { "label": "Normal", "chance": 0.65, "band": [0.03, 0.06] },
+                   "big": { "label": "Big", "chance": 0.20, "band": [0.07, 0.10] } },
+    "streakFactor": 1.5,
+    "localWeight": 0.3, "localTermMax": 0.015,
+    "tvDeal": { "seasonsLeft": [1, 8], "length": { "5": 1, "6": 2, "7": 4, "8": 5, "9": 4, "10": 2, "11": 1 },
+                "signFrom": [10, 1], "revenueScale": 1.3,
+                "categories": [ { "id": "disappointing", "label": "Disappointing", "chance": 0.05, "band": [0.0, 0.03] },
+                                { "id": "modest", "label": "Modest", "chance": 0.35, "band": [0.04, 0.08] },
+                                { "id": "solid", "label": "Solid", "chance": 0.40, "band": [0.09, 0.15] },
+                                { "id": "blockbuster", "label": "Blockbuster", "chance": 0.20, "band": [0.16, 0.28] } ],
+                "shiftShare": 0.3, "confidenceUp": 62, "confidenceDown": 45, "internationalUp": 0.08, "gamesUp": 18 },
+    "staffRange": { "narrowBest": 0.33, "biasSd": 0.12 },
+    "historyGrowth": 0.06,
+    // AI planning (#17 "AI teams"): where in its staff's range a GM plans (cautious: the low end; aggressive: the
+    // midpoint); with no December range yet, the public projection less `caution` a season ahead (cautious GMs).
+    // Outlook words from the planned growth: flat below flatBelow, big from bigFrom.
+    "planning": { "caution": 0.02, "flatBelow": 0.025, "bigFrom": 0.07, "flatUseShare": 1.0, "bigCoreChance": 1.5,
+                  "lengthShorterBeforeJump": 1, "lengthLongerBeforeFlat": 1, "ambitionFrom": 12, "securityTo": 9 },
+    // The cash floor (#17 section 7): a missed floor is paid by the owner, outside the budget, and costs your Money
+    // standing (`moneyPerPoint` a point of the block's caps short, at most `moneyMax`). Tracker words by pace (cash
+    // so far and due this season against the floor's share to date): On track from onTrack, Behind from behind, else Short.
+    "floor": { "moneyPerPoint": 2.0, "moneyMax": 12.0, "onTrack": 1.0, "behind": 0.93 }
+  },
 
   // ---- Revenue (O5). Media is the league's TV deal, shared equally, no lever.
   "tvM": 520,
@@ -35,25 +75,53 @@
   "merch": { "perThousandFans": 0.012, "typeWeight": { "hardcore": 1.2, "core": 1.0, "family": 0.9, "fairweather": 0.8, "corporate": 0.6, "casual": 1.4, "international": 1.6 },
              "perStar": 0.06, "winShare": 0.6, "elasticity": 1.2, "priceMin": 0.8, "priceMax": 1.4 },
 
-  // ---- Budget (O3-O4, U6). Revenue x (1 - the owner's share) = the total budget. The owner's share runs
-  // from `ownerShare[0]` (pride) to `[1]` (profit) with motive. Player cash comes first (it must meet the
-  // league's 90% cash floor, contracts.cpp); the rest is operations, split into areas with a minimum and a
-  // maximum each (the owner's spending scale moves the maximums). AI teams split by weight.
+  // ---- Budget (#49, group 9 M2). At the new league year the owner's letter sets the total, three areas
+  // (Players, Staff, Facilities) with a floor and a ceiling each, and his starting split. Total = (forecast revenue
+  // x (1 - his share) - his running costs) x goodwill + last year's carry-over - an advance being repaid. His
+  // share runs from `ownerShare[0]` (pride) to `[1]` (profit) with motive. Running costs (travel, equipment,
+  // supplies, scouting trips, marketing campaigns) are his, out of sight (`runningCostsM`, 2027 prices).
+  // Players: what the club pays players this league year (salaries, signing bonuses up front, roster bonuses,
+  // guarantees falling due, the practice squad). Its floor is at least what the league's cash floor needs this
+  // year; its ceiling is the cap x `ceiling` (by his spending scale, low to high) + pride / - profit. Its starting
+  // share is the cap x `start`. Staff: every hired person's salary (coaches, scouts, doctors, analysts, the
+  // business staff; your own salary is its front-office line, #16), clinics, buyouts. Facilities: projects and
+  // upkeep (#78). Floors and ceilings in 2027 $M grow with prices; goodwill moves every floor and ceiling too.
   "ownerShare": [0.15, 0.32],
+  "runningCostsM": 39,
   "areas": {
-    "football_staff": { "label": "Football staff",         "min": 35, "max": 80, "weight": 0.36 },
-    "scouting":       { "label": "Scouting",               "min": 6,  "max": 20, "weight": 0.08 },
-    "medical":        { "label": "Medical and performance", "min": 8, "max": 25, "weight": 0.10 },
-    "facilities":     { "label": "Facilities",             "min": 10, "max": 45, "weight": 0.17 },
-    "travel":         { "label": "Travel and operations",  "min": 10, "max": 22, "weight": 0.10 },
-    "marketing":      { "label": "Marketing",              "min": 5,  "max": 30, "weight": 0.11 },
-    "business_staff": { "label": "Business staff",         "min": 5,  "max": 15, "weight": 0.08 }
+    "players":    { "label": "Players", "ceiling": [1.25, 1.45], "pride": 0.08, "profit": -0.05, "start": 1.10, "startPride": 0.05, "startProfit": -0.04 },
+    "staff":      { "label": "Staff", "floor": 22, "ceiling": [42, 70], "start": 1.12, "startSpender": 0.08 },
+    "facilities": { "label": "Facilities", "floor": 21, "ceiling": [61, 96], "start": 51, "startProfit": 6 }
   },
-  "spenderMaxBonus": 0.4,
-  // Marketing (#13): spend above the reference grows casual and family fans and their satisfaction.
-  "marketing": { "refM": 12, "casualGrowth": 0.03, "familyGrowth": 0.03, "satisfaction": 12 },
-  // The fixed budget when the layer is off.
-  "offBudgetM": { "football_staff": 50, "scouting": 10, "medical": 12, "facilities": 18, "travel": 14, "marketing": 12, "business_staff": 8 },
+  // B4 goodwill: his standing at the review moves the total, floors and ceilings (a new GM's first year: neutral).
+  "goodwill": { "Very low": -0.05, "Low": -0.025, "Neutral": 0.0, "High": 0.025, "Very high": 0.05 },
+  // B5 unspent money goes back to him: he keeps `keep`[0] (pride, a good season) to `[1]` (profit, a poor one); what he
+  // keeps moves your Money area (`moneyPoints` per 1 % of the total); the rest is next year's carry-over.
+  // `carryMax`: the carry-over is at most this share of the total (no hoarding); anything past it is his.
+  "unspent": { "keep": [0.2, 0.6], "moneyPoints": 0.6, "moneyMax": 6, "carryMax": 0.06 },
+  // B3 asking over a ceiling: yes with chance `base` + spending + pride (Players) + a star + standing + the share
+  // of next year you offer back x `share`, - a recent no on the same player (`recentDays`); a no may come as a
+  // counter (`counter` of the no's) at your share + `counterStep`.
+  "ask": { "base": 0.15, "spending": 0.02, "pride": 0.08, "star": 0.08, "standing": 0.3, "share": 0.45, "recentNo": -0.2, "recentDays": 180,
+           "counter": 0.4, "counterStep": 0.35, "clamp": [0.03, 0.95] },
+  // B6 the owner's comfort line on a deal's guaranteed money (signing bonus + guaranteed salary) and its length:
+  // the cap x (`cap` + `spending` x (spending - 10.5) / 9.5 + `pride` + `market` x (market - 3)), years from
+  // `years`[0] (frugal) to [1] (free-spending). The cash floor raises it by the shortfall. Over the line needs his OK:
+  // chance `base` + spending + pride + a star + standing, - a recent no.
+  "comfort": { "cap": 0.10, "spending": 0.05, "pride": 0.02, "market": 0.01, "years": [2, 4],
+               "ok": { "base": 0.35, "spending": 0.02, "pride": 0.1, "star": 0.15, "standing": 0.3, "clamp": [0.05, 0.95] } },
+  // A deal whose cash this year is at most `cheapDeal` x the minimum salary never waits on the budget (rosters fill).
+  "cheapDeal": 1.2,
+  // B8 Off: no revenue model; the total grows by a simple success rule (a playoff season, a title, a losing season)
+  // inside a band, from the areas' starting shares.
+  "offRule": { "playoff": 0.03, "title": 0.06, "losing": -0.03, "band": [0.85, 1.2] },
+  // B9 AI moves before free agency (#44 philosophy): a contender (win-now 13+) moves this share of Facilities' and
+  // Staff's free money into Players; a rebuilder (win-now 8 or less) moves Players' free money into Staff and
+  // Facilities.
+  "aiMoves": { "contender": 0.5, "rebuilder": 0.4, "winNowFrom": 13, "rebuildTo": 8 },
+  // Marketing (#13; group 9: the fan lean follows the marketing director's rating, there is no marketing money of
+  // yours): growth = `casualGrowth` / `familyGrowth` x `directorK` x his role term.
+  "marketing": { "casualGrowth": 0.03, "familyGrowth": 0.03, "directorK": 2.5, "satisfaction": 12 },
 
   // ---- Fans (O7). Fan base size (thousands) = `basePerMarket` x marketIndex, x `europeMexico` for the
   // international teams. The mix starts from `mix`, adjusted by market and region; each type has a
@@ -105,6 +173,20 @@
   "priorities": { "fill_seats": { "fill": 1.00, "concessions": 0.9, "merch": 0.9, "suites": 0.03 },
                   "balanced":   { "fill": 0.97, "concessions": 1.0, "merch": 1.0, "suites": 0.04 },
                   "profit":     { "fill": 0.93, "concessions": 1.15, "merch": 1.15, "suites": 0.06 } },
-  // Rising cap (U8): next season's cap grows with league revenue: growth = league revenue growth, clamped.
-  "capGrowth": { "min": 0.0, "max": 0.10 }
+  // Rising cap (U8): how the cap grows is "capEconomy" (#17, above).
+  // #23 (group 10 M6): a rebrand (brand.cpp; rulebook 51). Started from the season's end to the draft, unveiled on draft
+  // day. The owner pays costM (2027 prices, grows with the price index) outside the budget areas; a throwback
+  // (restoring a former identity) throwbackShare of it. Fans at the unveiling (satisfaction points, fading to nothing
+  // over recoverDays): hardcore and core dip, more for an old identity (perYearInUse, up to yearsCap years) and its
+  // titles (perTitle, up to titlesCap), againMult when the last change was within againWithin seasons, softened by a good
+  // marketing director (1 - marketingSoften x his term, 0.6-1.2); casual, family and international rise. Merchandise:
+  // the new-jersey bump by season (0 = the season it is unveiled for). AI rebrands: aiPerSeason league-wide (about one
+  // every 12 seasons), by a club whose identity is aiMinSeasons old, from league/identity-pool.json. Placeholders to tune.
+  "rebrand": { "costM": 8, "throwbackShare": 0.5, "recoverDays": 900,
+               "dip": { "hardcore": 10, "core": 6 }, "perYearInUse": 0.2, "yearsCap": 40, "perTitle": 1.5, "titlesCap": 6,
+               "againWithin": 5, "againMult": 1.5, "marketingSoften": 2.0,
+               "rise": { "casual": 5, "family": 3, "international": 5 },
+               "throwback": { "hardcore": 6, "core": 2, "casual": 2, "family": 1, "international": 2 },
+               "merch": [0.12, 0.06], "throwbackMerch": [0.06, 0.03],
+               "aiPerSeason": 0.08, "aiMinSeasons": 15 }
 }

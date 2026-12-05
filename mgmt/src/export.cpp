@@ -200,7 +200,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         j["conferences"] = confs;
         OJson teams = OJson::array();
         for (const auto& t : L.teams)
-            teams.push_back({{"id", t.id}, {"city", t.city}, {"name", t.name}, {"fullName", t.fullName}, {"abbrev", t.id},
+            teams.push_back({{"id", t.id}, {"slotId", t.id}, {"logo", t.logo}, {"city", t.city}, {"name", t.name}, {"fullName", t.fullName}, {"abbrev", t.id},
                              {"colours", {{"primary", t.primary}, {"secondary", t.secondary}}}, {"cityId", t.cityId}, {"conferenceId", t.conferenceId},
                              {"divisionId", t.divisionId}, {"founded", t.founded}, {"identity", t.identity}, {"rivalId", t.rivalId},
                              {"stadium", {{"name", t.stadium.name}, {"naming", t.stadium.naming}, {"roof", t.stadium.roof}, {"surface", t.stadium.surface}, {"capacity", t.stadium.capacity}}},
@@ -232,6 +232,8 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         for (const auto& g : s.games)
             games.push_back({{"id", g.id}, {"week", g.week}, {"home", g.home}, {"away", g.away}, {"neutral", g.neutral}, {"travelKm", g.travelKm},
                              {"travelTier", g.travelTier}, {"transatlantic", g.transatlantic}, {"kind", g.kind}});
+        for (std::size_t i = 0; i < s.games.size(); ++i)
+            if (!s.games[i].site.empty()) { games[i]["site"] = s.games[i].site; games[i]["siteName"] = s.games[i].siteName; }
         j["games"] = games;
         OJson byes = OJson::object(), byeWeeks = OJson::object();
         for (const auto& [t, w] : s.byes) {

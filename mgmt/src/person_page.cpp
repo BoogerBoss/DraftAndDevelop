@@ -461,11 +461,12 @@ OJson owner_tab(const World& w, const std::string& team, const std::string& view
 {
     if (viewer.empty() || viewer != team || !w.teams.count(team)) return {{"note", "Only his own club's owner shows his standing"}};
     const OwnerState& o = w.teams.at(team).owner;
-    OJson goals = OJson::array();
-    for (const auto& g : o.goals) goals.push_back({{"tier", g.tier}, {"label", g.label}, {"met", g.met}});
     OJson lines = OJson::array();
     for (const auto& l : o.lines) lines.push_back({{"date", iso_date(l.day)}, {"area", l.area}, {"text", l.text}});
-    return {{"standing", standing_label(w, o.standing)}, {"trend", standing_trend(w, team)}, {"goals", goals}, {"vision", o.vision.label}, {"lines", lines}};
+    // #15: the five areas, the expectation, this season's goals with progress (culture goals marked)
+    const OJson v = OJson::parse(owner_view(w, team).dump());
+    return {{"standing", standing_label(w, o.standing)}, {"trend", standing_trend(w, team)}, {"areas", v["areas"]}, {"expectation", v["expectation"]},
+            {"goals", v["goals"]}, {"lastGoals", v["lastGoals"]}, {"vision", o.vision.label}, {"lines", lines}};
 }
 
 OJson clients_tab(const World& w, const std::string& agentId)
@@ -577,12 +578,9 @@ OJson header_of(const World& w, const std::string& id, const std::string& viewer
         // the scale words his GM has read (fogged by time known); other clubs' owners aren't known
         if (viewer == team) {
             OJson words = OJson::array();
-            const Json& L = w.dir.cached("owner/owner.json").at("scaleLabels");
-            for (auto it = L.begin(); it != L.end(); ++it) {
-                const int seen = owner_scale_seen(w, team, it.key());
-                if (seen <= 0) continue;
-                const std::string word = bipolar_label(w, seen, it.value()[0].get<std::string>(), it.value()[1].get<std::string>());
-                if (word != "Balanced") words.push_back(word); // his clear leanings only
+            for (const auto& s : w.ownerData.at("scales")) {
+                const std::string word = owner_scale_word(w, team, s.get<std::string>(), true); // #15 section 7 / #24
+                if (word != "Balanced") words.push_back(word);                                   // his clear leanings only
             }
             h["personality"] = words;
         } else

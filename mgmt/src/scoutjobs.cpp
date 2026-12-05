@@ -8,6 +8,7 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/rng.h"
+#include "footballmgmt/spring_league.h"
 
 namespace fmgmt {
 
@@ -164,6 +165,23 @@ void sweep(World& w, const std::string& team, const Staff& s, ScoutJob& job)
         report(w, team, s.id, "", job.label, {0, 0, 0}, {});
         return;
     }
+    if (job.type == "spring") {
+        // #84: the spring league's players by their spring starts: starters ~+6, the rest ~+1, over the job's weeks
+        const double weeks = std::max(1, job.total);
+        for (const auto& [st, ids] : w.spring.rosters)
+            for (const auto& id : ids) {
+                const Player* p = w.player(id);
+                if (!p || p->status != Status::FreeAgent) continue;
+                const SpringStatLine* l = spring_line(w, id, w.spring.season);
+                const double g = (l && l->gp > 0 && l->gs * 2 >= l->gp ? 6.0 : 1.0) / weeks;
+                const auto sp = split(w, job.focus);
+                knowledge_gain(w, team, *p, {g * sp[0], g * sp[1], g * sp[2]}, s.id);
+                roll_notes(w, team, *p, scout_skills(w.sd, s));
+                if (std::find(job.players.begin(), job.players.end(), id) == job.players.end()) job.players.push_back(id);
+            }
+        report(w, team, s.id, "", job.label, {0, 0, 0}, {});
+        return;
+    }
     std::vector<const Player*> pool;
     if (job.type == "search") {
         for (const auto& p : w.st.players)
@@ -204,21 +222,11 @@ void sweep(World& w, const std::string& team, const Staff& s, ScoutJob& job)
 
 int scouts_funded(const World& w, const std::string& team, bool college)
 {
+    // #49 B1: a hard cap on scouting personnel (placeholder 6 college + 2 pro), paid from the Staff area; a short
+    // Staff area stops new scout hires (staff_life's room check), it never fires a scout
+    (void)team;
     const Json B = TR(w).value("scoutBudget", Json::object());
-    const int mx = B.value(college ? "collegeMax" : "proMax", college ? 6 : 2), mn = B.value(college ? "collegeMin" : "proMin", college ? 3 : 1);
-    const auto it = w.teams.find(team);
-    if (it == w.teams.end()) return mx;
-    const auto b = it->second.business.budget.find("scouting");
-    if (b == it->second.business.budget.end()) return mx; // no budget set (the business layer off): fully staffed
-    double sum = 0;
-    int n = 0;
-    for (const auto& [id, tf] : w.teams)
-        if (auto x = tf.business.budget.find("scouting"); x != tf.business.budget.end()) { sum += x->second; ++n; }
-    if (n == 0 || sum <= 0) return mx;
-    const double rel = b->second / (sum / n);
-    const double lo = B.value("minAt", 0.7), hi = B.value("fullAt", 0.9);
-    const double t = std::clamp((rel - lo) / std::max(1e-6, hi - lo), 0.0, 1.0);
-    return std::clamp(static_cast<int>(std::floor(mn + (mx - mn) * t + 1e-9)), mn, mx);
+    return B.value(college ? "collegeMax" : "proMax", college ? 6 : 2);
 }
 
 std::vector<const Staff*> team_scouts(const World& w, const std::string& team, bool prospects)
@@ -354,7 +362,7 @@ std::vector<ScoutOption> scout_options(const World& w, const std::string& team, 
 int create_scout_job(World& w, const std::string& team, ScoutJob job, std::string* error)
 {
     auto fail = [&](const std::string& e) { if (error) *error = e; return 0; };
-    static const std::set<std::string> types{"players", "list", "roster", "search", "region", "draft_part", "gems"};
+    static const std::set<std::string> types{"players", "list", "roster", "search", "region", "draft_part", "gems", "spring"};
     if (!w.teams.count(team)) return fail("no team " + team);
     if (!types.count(job.type)) return fail("unknown job type " + job.type);
     if (!TR(w).at("focus").contains(job.focus)) return fail("unknown focus " + job.focus);
@@ -374,6 +382,9 @@ int create_scout_job(World& w, const std::string& team, ScoutJob job, std::strin
             if ((w.player(id)->status == Status::DraftProspect) != job.prospects) return fail("prospects or pros, not both in one job");
     } else if (job.type == "roster") {
         if (!w.teams.count(job.team) || job.team == team) return fail("pick another team's roster");
+        job.prospects = false;
+    } else if (job.type == "spring") { // #84: a pro scout on the spring league (its rosters, by playing time)
+        if (spring_teams(w).empty()) return fail("there is no spring league");
         job.prospects = false;
     } else if (job.type == "search") {
         if (!job.filters.is_object()) return fail("a search needs filters");
@@ -399,6 +410,7 @@ int create_scout_job(World& w, const std::string& team, ScoutJob job, std::strin
     job.created = w.today;
     if (job.label.empty()) {
         if (job.type == "roster") job.label = job.team + " roster";
+        else if (job.type == "spring") job.label = "spring league";
         else if (job.type == "players") job.label = job.players.size() == 1 ? w.player(job.players.front())->name() : std::to_string(job.players.size()) + " players";
         else if (job.type == "list") job.label = "list (" + std::to_string(job.players.size()) + ")";
         else if (job.type == "draft_part") job.label = "draft ranks " + std::to_string(job.rankFrom) + "-" + std::to_string(job.rankTo);
@@ -415,7 +427,7 @@ int create_scout_job(World& w, const std::string& team, ScoutJob job, std::strin
         for (const auto& id : job.players) items.push_back({job.id, id});
         job.total = static_cast<int>(job.players.size());
     } else {
-        job.total = job.type == "roster" ? (org(w, *s) >= 12 ? 1 : 2) : std::max(1, job.total);
+        job.total = job.type == "roster" || job.type == "spring" ? (org(w, *s) >= 12 ? 1 : 2) : std::max(1, job.total);
         for (int k = 0; k < job.total; ++k) items.push_back({job.id, ""});
     }
     q.insert(at, items.begin(), items.end());

@@ -64,7 +64,7 @@ TEST_CASE("mood: five levels; a checked-out player plays worse, may loaf, and wo
     for (const auto& r : L.w.files.at(p->id).mood) CHECK(coach_estimate(L.w, L.A, *p, r) <= 0.0);
 }
 
-TEST_CASE("mood: transactions become reasons; a season leaves most players content")
+TEST_CASE("mood: transactions become reasons; a season leaves most players content [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2828}};
     f.run_league_year();
@@ -87,7 +87,7 @@ TEST_CASE("mood: transactions become reasons; a season leaves most players conte
     CHECK(w.moodLogCursor >= before);
 }
 
-TEST_CASE("mood: mid-season spread across the levels")
+TEST_CASE("mood: mid-season spread across the levels [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2929}};
     f.run_until(f.w().year.weekGames.at(8) + 1);

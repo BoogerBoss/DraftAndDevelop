@@ -333,6 +333,7 @@ void open_search(World& w, const std::string& team, const std::string& why, cons
     w.seatSearches.push_back(s);
     w.log_tx(team, "seat_open", interim, why);
     seat_count(w, "seatsOpened");
+    if (w.you.proxy) (!w.year.weekGames.empty() && w.today == w.year.weekGames.back() + 1 ? w.you.proxySeatsNext : w.you.proxySeatsInCycle)++;
     seat_count(w, "open:" + why);
 }
 
@@ -665,6 +666,10 @@ void owner_fresh_start(World& w, const std::string& team)
 {
     OwnerState& o = w.teams.at(team).owner;
     o.standing = o.standingWeekAgo = w.ownerData.at("standing").value("start", 55.0);
+    o.areas.clear(); // #15: every area starts fresh with the new man
+    o.areasWeekAgo.clear();
+    o.finalCondition = OwnerCondition{};
+    o.meeting = OwnerCondition{};
     o.veryLowWeeks = 0;
     o.gmSeasons = 0;
     o.seasonsKnown = 0;
@@ -731,6 +736,15 @@ void proxy_cycle_start(World& w)
     if (!y.proxy) return;
     const int season = season_now(w);
     if (y.proxyFiredCycle >= 0) {
+        // a cycle in which no seat opened doesn't count: the guarantee is the next open seat, and there was none (as
+        // for you: your direct offer stays due until one opens). Found in group 10's soak: a season with no GM change.
+        const int seats = y.proxySeatsInCycle;
+        y.proxySeatsInCycle = y.proxySeatsNext;
+        y.proxySeatsNext = 0;
+        if (seats == 0) {
+            seat_count(w, "proxyNoSeatCycles");
+            return;
+        }
         // a cycle passed without an offer: count it; after two, the episode failed
         if (++y.proxyCycles >= SC(w).at("guarantee").value("cycles", 2)) {
             w.seatSoak[y.proxyFiredCycle]["proxyFailed"] += 1;
@@ -740,6 +754,8 @@ void proxy_cycle_start(World& w)
         else if (y.proxyCycles + 1 >= SC(w).at("guarantee").value("cycles", 2)) y.directDue = true;
         return;
     }
+    y.proxySeatsInCycle = y.proxySeatsNext; // this cycle's Black Monday seats
+    y.proxySeatsNext = 0;
     Rng r = rng_of(w, "proxy/" + std::to_string(season));
     if (!r.chance(0.5)) return;
     // a median fired GM: four seasons a little under .500, fired last winter
@@ -924,11 +940,7 @@ void start_your_career(World& w, const std::string& team, const std::string& nam
 
 void owner_culture(World& w, const std::string& team, double size, const std::string& text)
 {
-    OwnerState& o = w.teams.at(team).owner;
-    o.standing = std::clamp(o.standing + size, 0.0, 100.0);
-    o.lines.push_back({w.today, "Culture", text, size});
-    if (o.lines.size() > 40) o.lines.erase(o.lines.begin());
-    w.teams.at(team).approval["owner"] = o.standing;
+    owner_add_area(w, team, "culture", size, text); // #15: the Culture area (overall follows)
 }
 
 std::string owner_big_move(World& w, const std::string& team, const std::string& what)
@@ -1281,7 +1293,8 @@ void seat_season_end(World& w)
             for (const auto& g : rd.games) rec += jv(R, "playoffWin", 1.2) * (g.winner == t->team);
         rec += jv(R, "title", 2.5) * (w.season.bracket.champion == t->team);
         int met = 0, n = 0;
-        for (const auto& g : w.teams.at(t->team).owner.goals)
+        const OwnerState& ow = w.teams.at(t->team).owner; // #15: the review has drawn next season's goals; read the judged ones
+        for (const auto& g : ow.lastGoalsSeason == season ? ow.lastGoals : ow.goals)
             if (g.tier == "primary" || g.tier == "secondary") { ++n; met += g.met > 0; }
         if (n) rec += jv(R, "goals", 2.0) * (static_cast<double>(met) / n - 0.5);
         if (w.execOfYear.count(season) && w.execOfYear.at(season) == t->person) rec += jv(R, "eoy", 1.5) / jv(R, "pace", 0.21) * 0.5;

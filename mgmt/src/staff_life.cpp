@@ -1,6 +1,8 @@
 // #13 staff loop (group 8 M2), sections 5-7: the yearly life (age, growth, decline, retirement, the pool), where new
 // staff come from (inflow, retired players: M0), and the carousel (firings, expiring deals, hiring, permission,
 // staff-hire picks). Data: data/staff/career.json. See staff_career.h.
+#include "footballmgmt/budget.h"
+#include "footballmgmt/committee.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/person_page.h"
@@ -115,6 +117,7 @@ double club_read(const World& w, const std::string& team, const Staff& c, const 
     const Json& K = CR(w).at("carousel");
     Rng r(w.seed ^ Rng::hash("staff-read/" + team + "/" + c.id + "/" + role), 67);
     double v = market_rating(w, c, role) + r.gauss(0.0, jv(K, "readSd", 1.0));
+    v += coach_trend_term(w, c, role); // #18: hot schemes and profiles, a champion's staff
     if (role != "Head coach" && role != "General manager") {
         const Staff* hc = team_coach(w, team, "Head coach");
         if (hc && hc->id != c.id) {
@@ -132,15 +135,15 @@ double club_read(const World& w, const std::string& team, const Staff& c, const 
 long long ask_of(const World& w, const Staff& c, const std::string& role)
 {
     const Json& K = CR(w).at("carousel");
-    const double v = static_cast<double>(market_value(w, c, role)) * (c.teamId.empty() ? jv(K, "unemployedAsk", 0.95) : jv(K, "employedAsk", 1.1));
+    const double v = static_cast<double>(market_value(w, c, role)) * (c.teamId.empty() ? jv(K, "unemployedAsk", 0.95) : jv(K, "employedAsk", 1.1)) *
+                     coach_fashion_pay(w, c, role); // #18: hot profiles ask for more
     return static_cast<long long>(std::llround(v / 1000.0)) * 1000;
 }
 
 double budget_room_m(const World& w, const std::string& team, const Staff* outgoing)
 {
-    const auto& tf = w.teams.at(team);
-    const double budget = tf.business.budget.count("football_staff") ? tf.business.budget.at("football_staff") : w.businessData.at("offBudgetM").value("football_staff", 50.0);
-    return budget - staff_payroll_m(w, team) - staff_owed_m(w, team) + (outgoing ? static_cast<double>(outgoing->salary) / 1e6 : 0.0);
+    // #49: the Staff area's free money (every hired person's pay, buyouts, clinics), plus the man leaving
+    return area_free_m(w, team, "staff") + (outgoing ? static_cast<double>(outgoing->salary) / 1e6 : 0.0);
 }
 
 // Who could take this seat: the pool any time; another club's staff only after the regular season (a promotion
@@ -216,6 +219,7 @@ bool accepts(World& w, const std::string& team, const Staff& c, const std::strin
         }
     }
     Rng r(w.seed ^ Rng::hash("staff-accept/" + team + "/" + role + "/" + c.id + "/" + std::to_string(w.today)), 73);
+    p += facility_value(w, team, "staffInterest"); // #78: staff offices
     return r.chance(std::clamp(p, 0.0, 1.0));
 }
 
@@ -441,6 +445,7 @@ std::string fill_seat_now(World& w, const std::string& team, const std::string& 
         Rng r = rng_for(w, "years/" + c->id);
         const std::string id = c->id;
         join_now(w, *c, team, role, ask, r.range(lo, hi), why, vacated);
+        budget_cover_staff(w, team, role); // #49: a seat that must be filled is filled; the owner covers a short Staff area
         return id;
     }
     // nobody can join today: a generated man from the pool (the soak watches how often)
@@ -451,6 +456,7 @@ std::string fill_seat_now(World& w, const std::string& team, const std::string& 
     const std::string id = n.id;
     Staff* np = find_staff(w, id);
     join_now(w, *np, team, role, ask_of(w, *np, role), r.range(lo, hi), why, vacated);
+    budget_cover_staff(w, team, role);
     return id;
 }
 

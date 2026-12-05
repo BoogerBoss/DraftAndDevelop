@@ -1,4 +1,7 @@
+#include "footballmgmt/brand.h"
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/cap_economy.h"
+#include "footballmgmt/league_office.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/talks.h"
@@ -2033,6 +2036,298 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 }
                 if (S.value("carriedPct", -1.0) >= 0) add("seat", "A moved GM's club runs his philosophy (%)", S.value("carriedPct", -1.0), 99.999, 100.001, 90, 100.001);
                 add("seat", "Final warnings a year", py("finalWarnings"), 0, 6, -1e18, 15);
+                // #15 the owner model (group 9 M1; the brief's soak checks)
+                auto pct = [&](const char* num, const char* den) { return py(den) > 0 ? 100.0 * py(num) / py(den) : -1.0; };
+                if (py("firings") > 0) {
+                    add("owner", "Mean GM tenure at firing (seasons)", py("owner:firedTenure") / py("firings"), 3, 6, 1.5, 9);
+                    add("owner", "Firings where the worst area was not Winning (%)", pct("owner:firedWorstNotWinning", "firings"), 10, 35, 0, 60);
+                    add("owner", "GMs fired in their first season (% of firings)", pct("owner:firedFirstSeason", "firings"), 0, 5, -1e18, 15);
+                }
+                if (py("owner:labels") > 0) {
+                    add("owner", "End-of-season overall: Very high (%)", pct("owner:label:Very high", "owner:labels"), 5, 15, 1, 30);
+                    add("owner", "End-of-season overall: High (%)", pct("owner:label:High", "owner:labels"), 20, 35, 10, 50);
+                    add("owner", "End-of-season overall: Neutral (%)", pct("owner:label:Neutral", "owner:labels"), 30, 45, 15, 60);
+                    add("owner", "End-of-season overall: Low (%)", pct("owner:label:Low", "owner:labels"), 10, 20, 3, 35);
+                    add("owner", "End-of-season overall: Very low (%)", pct("owner:label:Very low", "owner:labels"), 3, 10, 0, 20);
+                }
+                if (py("owner:expN") > 0) {
+                    add("owner", "Expectation accuracy: mean |wins - band middle|", py("owner:expAbs") / py("owner:expN"), 0, 2.5, -1e18, 3.5);
+                    add("owner", "Teams above their band (%)", pct("owner:expAbove", "owner:expN"), 25, 45, 10, 60);
+                    add("owner", "Teams in their band (%)", pct("owner:expIn", "owner:expN"), 15, 35, 5, 50);
+                    add("owner", "Teams below their band (%)", pct("owner:expBelow", "owner:expN"), 30, 50, 15, 65);
+                }
+                if (py("owner:swapAsked") > 0) add("owner", "Swaps accepted (%)", pct("owner:swapAccepted", "owner:swapAsked"), 35, 60, 15, 80);
+                if (py("owner:cultureN") > 0) add("owner", "Culture goals met (%)", pct("owner:cultureMet", "owner:cultureN"), 40, 65, 20, 85);
+                add("owner", "Emergency meetings a season", py("owner:meetings"), 4, 10, 1, 18);
+                add("owner", "Area meetings a season (one area Very low, overall not Low)", py("owner:areaMeetings"), 0, 8, -1e18, 16);
+                // #49 the budget (group 9 M2)
+                if (py("budget:seasons") > 0) {
+                    const double teams = 32.0;
+                    add("budget", "Big signing bonuses (3 %+ of the cap) a club, a season", py("budget:bigBonus") / teams, 1, 2, 0.2, 4);
+                    double mx = 0;
+                    for (auto it = S.at("perYear").begin(); it != S.at("perYear").end(); ++it)
+                        if (it.key().rfind("budget:bigBonus:", 0) == 0) mx = std::max(mx, it.value().get<double>());
+                    add("budget", "Big signing bonuses, the busiest club a season", mx, 0, 4, -1e18, 6);
+                    if (py("budget:afterTitleN") > 0) add("budget", "Budget after a title (% on last year)", py("budget:afterTitleSum") / py("budget:afterTitleN"), 4, 12, -2, 20);
+                    if (py("budget:afterLosingN") > 0) add("budget", "Budget after a losing season (% on last year)", py("budget:afterLosingSum") / py("budget:afterLosingN"), -9, -1, -15, 5);
+                    add("budget", "Richest club's total / poorest's", py("budget:spread") / py("budget:seasons"), 1.0, 2.0, 1.0, 3.0);
+                    add("budget", "Areas under their floor at the letter (a season)", py("budget:underFloor"), 0, 0, -1e18, 2);
+                    add("budget", "Biggest carry-over, in level-4 projects", py("budget:carryProjects") / py("budget:seasons"), 0, 1, -1e18, 2);
+                    add("budget", "Owner covers a short Staff area (a season, league)", py("budget:ownerCoveredSeat"), 0, 12, -1e18, 40);
+                }
+                // #49 B7 sponsors (group 9 M3)
+                if (py("sponsor:choices") > 0) {
+                    add("sponsor", "Sponsor choices: the safe offer (%)", pct("sponsor:safe", "sponsor:choices"), 20, 60, 5, 85);
+                    add("sponsor", "Sponsor choices: none taken (%)", pct("sponsor:none", "sponsor:choices"), 0, 5, -1e18, 15);
+                    add("sponsor", "Sponsor money a club, a season ($M)", py("sponsor:moneyM") / 32.0, 4, 20, 1, 35);
+                    int kinds = 0;
+                    for (auto it = S.at("perYear").begin(); it != S.at("perYear").end(); ++it) kinds += it.key().rfind("sponsor:took:", 0) == 0 && it.value().get<double>() > 0;
+                    add("sponsor", "Offer types taken over the run (of 21)", kinds, 15, 21, 10, 21);
+                    if (py("sponsor:fanHits") > 0)
+                        add("sponsor", "A fan hit's cost over its seasons (2027 $M)", py("sponsor:fanCostM") / py("sponsor:fanHits"), 8, 40, 2, 60);
+                }
+                // #78 facilities (group 9 M4)
+                if (py("fac:parts") > 0) {
+                    static const char* kWords[] = {"Outdated", "Basic", "Good", "Excellent", "State of the art"};
+                    for (int lv = 1; lv <= 5; ++lv)
+                        add("facilities", std::string("Parts at ") + kWords[lv - 1] + " (%)", pct(("fac:word:" + std::to_string(lv)).c_str(), "fac:parts"), 3, 45, 0.5, 70);
+                    if (py("fac:meanN") > 0) add("facilities", "League mean level (1-5; Good = 3)", py("fac:mean") / py("fac:meanN"), 2.6, 3.6, 2.0, 4.2);
+                    if (py("fac:poorN") > 0) add("facilities", "Poor-market clubs with half their parts Good or better (%)", pct("fac:poorGood", "fac:poorN"), 30, 100, 10, 100);
+                    if (py("fac:winGapN") > 0) add("facilities", "Win share, best 8 facilities minus worst 8 (points)", 100.0 * py("fac:winGap") / py("fac:winGapN"), 0, 15, -15, 25);
+                    add("facilities", "Clubs overspent on Facilities at the new year (a season)", py("fac:overspent"), 0, 0, -1e18, 2);
+                    add("facilities", "Upgrades a club, a season", py("fac:upgrades") / 32.0, 0.5, 3, 0.1, 5);
+                    add("facilities", "Renovations a club, a season", py("fac:renovations") / 32.0, 1, 8, 0.2, 12);
+                    add("facilities", "Parts that aged a step, a club a season", py("fac:aged") / 32.0, 0.5, 6, -1e18, 10);
+                    add("facilities", "Upkeep a club, a season (2027 $M)", py("fac:upkeepM") / 32.0, 20, 45, 10, 60);
+                }
+                // group 10 M1: the league timeline (one of each calendar event a league year; no rule changes until #18's votes)
+                add("timeline", "Annual meetings a season", py("tl:annual_meeting"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Cap projections (December) a season", py("tl:cap_projection"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Cap days a season", py("tl:cap_day"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "Black Mondays a season", py("tl:black_monday"), 0.9, 1.1, 0.8, 1.2);
+                add("timeline", "New league years with rule changes in force (a season; #18's votes)", py("tl:rules_in_force"), 0, 1, -1e18, 1.001);
+                // group 10 M2 (#17): how the cap grows. The model alone over 50 seasons x 20 seeds (its shape), then this league
+                if (w.businessData.contains("capEconomy") && w.capEco.ready) {
+                    const Json& CE = w.businessData.at("capEconomy");
+                    std::vector<double> gs;
+                    int flat = 0, big = 0, third = 0, repeats = 0, pairs = 0, falls = 0;
+                    std::set<std::string> cats;
+                    std::vector<int> lens;
+                    for (int seed = 1; seed <= 20; ++seed) {
+                        const auto run = cap_model_run(CE, static_cast<std::uint64_t>(seed) * 7919u, 50, &lens);
+                        for (std::size_t i = 0; i < run.size(); ++i) {
+                            gs.push_back(run[i].growth);
+                            flat += run[i].type == "flat";
+                            big += run[i].type == "big";
+                            falls += run[i].growth < 0;
+                            if (!run[i].tvCategory.empty()) cats.insert(run[i].tvCategory);
+                            if (i >= 2 && run[i].type != "normal" && run[i].type == run[i - 1].type && run[i].type == run[i - 2].type) ++third;
+                            if (i >= 1) {
+                                ++pairs;
+                                repeats += std::lround(run[i].growth * 1000) == std::lround(run[i - 1].growth * 1000);
+                            }
+                        }
+                    }
+                    double m = 0, v = 0;
+                    for (double g : gs) m += g;
+                    m /= static_cast<double>(gs.size());
+                    for (double g : gs) v += (g - m) * (g - m);
+                    const double sd = std::sqrt(v / static_cast<double>(gs.size()));
+                    const double n = static_cast<double>(gs.size());
+                    add("cap", "Model: mean cap growth (%, 50 seasons x 20 seeds)", 100 * m, 5, 7, 4, 8);
+                    add("cap", "Model: growth's standard deviation (points)", 100 * sd, 3, 5, 2, 7);
+                    add("cap", "Model: flat years (%)", 100 * flat / n, 10, 20, 5, 30);
+                    add("cap", "Model: big years (%)", 100 * big / n, 15, 25, 8, 35);
+                    add("cap", "Model: a 3rd flat or big year in a row (% of seasons)", 100 * third / n, 0, 2.5, -1e18, 6);
+                    add("cap", "Model: seasons the cap fell", falls, 0, 0, -1e18, 0);
+                    add("cap", "Model: back-to-back seasons with the same growth to 0.1 % (% of pairs)", 100.0 * repeats / std::max(1, pairs), 0, 3, -1e18, 10);
+                    int lmin = 99, lmax = 0;
+                    double lsum = 0;
+                    for (int l : lens) { lmin = std::min(lmin, l); lmax = std::max(lmax, l); lsum += l; }
+                    if (!lens.empty()) {
+                        add("cap", "Model: TV deal length, mean seasons (5-11 each)", lsum / static_cast<double>(lens.size()), 7, 9, 5, 11);
+                        add("cap", "Model: TV deals outside 5-11 seasons", (lmin < 5) + (lmax > 11), 0, 0, -1e18, 0);
+                    }
+                    add("cap", "Model: TV jump categories seen (of 4)", static_cast<double>(cats.size()), 4, 4, 3, 4);
+                    // this league's run
+                    int fell = 0, seasons = 0;
+                    double runSum = 0;
+                    for (auto it = w.capBySeason.begin(); it != w.capBySeason.end(); ++it) {
+                        auto nx = std::next(it);
+                        if (nx == w.capBySeason.end()) break;
+                        fell += nx->second < it->second;
+                        runSum += static_cast<double>(nx->second) / static_cast<double>(it->second) - 1.0;
+                        ++seasons;
+                    }
+                    add("cap", "League: seasons the cap fell", fell, 0, 0, -1e18, 0);
+                    if (seasons > 0) add("cap", "League: mean cap growth over the run (%)", 100.0 * runSum / seasons, 3.5, 9, 0, 15);
+                    add("cap", "League: TV deals signed a season", py("tl:tv_deal"), 0.05, 0.25, -1e18, 0.5);
+                    add("cap", "League: teams short of the cash floor, a 4-season block", 4.0 * py("capFloorMiss"), 0, 2, -1e18, 6);
+                    if (py("cap:flatTeams") > 0 && py("cap:otherTeams") > 0)
+                        add("cap", "League: front-load moves a team, flat year ahead / otherwise", (py("cap:flatMoves") / py("cap:flatTeams")) / std::max(1e-9, py("cap:otherMoves") / py("cap:otherTeams")), 1.0, 10, 0.5, 1e18);
+                    if (py("cap:seasonBeforeJump") > 0 && py("cap:seasonAfterJump") > 0)
+                        add("cap", "League: core extensions in the season before a TV jump / the season after", (py("cap:coreExtBefore") / py("cap:seasonBeforeJump")) / std::max(1e-9, py("cap:coreExtAfter") / py("cap:seasonAfterJump")), 1.0, 10, 0.5, 1e18);
+                }
+                // group 10 M3 (#83): the league office. The ruling model alone (strict vs lenient, the range used), then this league
+                if (w.office.ready) {
+                    const Json& O = w.dir.cached("league/office.json");
+                    auto model = [&](int strict, std::map<int, int>* lengths) {
+                        Rng r(8300 + static_cast<std::uint64_t>(strict), 1);
+                        double sum = 0;
+                        for (int i = 0; i < 2000; ++i) {
+                            RulingInput in;
+                            in.kind = "conduct";
+                            in.strictness = strict;
+                            in.consistency = 10;
+                            const RulingOutcome o = office_ruling(O, in, r);
+                            sum += o.games;
+                            if (lengths) (*lengths)[o.games]++;
+                        }
+                        return sum / 2000.0;
+                    };
+                    std::map<int, int> lens;
+                    const double lenient = model(4, nullptr), strict = model(17, nullptr);
+                    model(10, &lens);
+                    int least = 2000;
+                    for (int g = 1; g <= 3; ++g) least = std::min(least, lens.count(g) ? lens.at(g) : 0);
+                    add("office", "Model: conduct games, a strict commissioner (17) over a lenient one (4)", strict / std::max(1e-9, lenient), 1.3, 3, 1.05, 1e18);
+                    add("office", "Model: the least-used conduct length (1-3 games) at an even-handed one (% of rulings)", 100.0 * least / 2000.0, 10, 60, 3, 1e18);
+                    // the band: Rob's rates over this league's professionalism spread (about 80 a season, near 3 % of rostered players)
+                    add("office", "League incidents a season", py("office:incidents"), 30, 110, 10, 170);
+                    if (py("office:expected") > 0) add("office", "League incidents over the professionalism curve's expectation", py("office:incidents") / py("office:expected"), 0.8, 1.2, 0.6, 1.5);
+                    add("office", "League incidents by players at professionalism 18+", py("office:incidents18"), 0, 0, -1e18, 0);
+                    if (py("office:incidents") > 0) add("office", "League incidents in the offseason (%)", 100.0 * py("office:offseasonIncidents") / py("office:incidents"), 30, 60, 15, 75);
+                    const double c1 = py("office:conductGames1"), c2 = py("office:conductGames2"), c3 = py("office:conductGames3"), cn = c1 + c2 + c3;
+                    // one commissioner may skip an end of the range (a strict one rarely gives 1 game): watched, never failed; the
+                    // model row above checks the spread
+                    if (cn > 0) add("office", "Conduct suspensions this run: the least-used length of 1-3 games (% of them)", 100.0 * std::min({c1, c2, c3}) / cn, 10, 60, -1e18, 1e18);
+                    const double nSeasons = static_cast<double>(std::max<std::size_t>(1, w.history.size()));
+                    if (py("office:conductStrictN") * nSeasons >= 10 && py("office:conductLenientN") * nSeasons >= 10)
+                        add("office", "Conduct games: strict eras (11+) over lenient (10 or less)", (py("office:conductStrictGames") / py("office:conductStrictN")) / std::max(1e-9, py("office:conductLenientGames") / py("office:conductLenientN")), 1.1, 3, 0.95, 1e18);
+                    add("office", "New commissioners a season", py("office:newCommissioner"), 0, 0.2, -1e18, 0.5);
+                    add("office", "Owners' votes on the commissioner a season", py("office:votes"), 0, 0.15, -1e18, 0.4);
+                    if (py("office:approvalN") > 0) add("office", "Owners' approval of the commissioner, mean (0-100)", py("office:approvalSum") / py("office:approvalN"), 35, 80, 20, 95);
+                }
+                // group 10 M5 (#84): the spring league. Returns, starters and late bloomers are counted at the next new
+                // league year, so a run's first season shows none; short runs watch them only.
+                if (w.spring.ready) {
+                    const bool longRun = w.history.size() >= 10;
+                    const double perSpring = py("spring:seasons") > 0 ? 1.0 / py("spring:seasons") : 0.0;
+                    if (perSpring > 0) {
+                        // rosters of 48 plus those who replace players an FLA team signs (a real spring team uses 55-60 a season)
+                        add("spring", "Spring league players who played a game, a spring (8 rosters of 48 plus replacements)", py("spring:players") * perSpring, 250, 480, 120, 560);
+                        add("spring", "Spring players signed by FLA teams during the spring", py("spring:signedDuring") * perSpring, 5, 60, -1e18, 1e18);
+                    }
+                    add("spring", "Spring players back in the FLA a season (signed and played, or on a roster)", py("spring:returns"), 20, 100, longRun ? 2 : -1e18, longRun ? 150 : 1e18);
+                    add("spring", "Spring players who became FLA starters within 3 seasons, a season", py("spring:starters"), 0.5, 8, longRun ? 0.1 : -1e18, longRun ? 20 : 1e18);
+                    add("spring", "Late bloomers from the spring league a decade", 10.0 * py("spring:bloomers"), 2, 10, longRun ? 0.5 : -1e18, longRun ? 25 : 1e18);
+                }
+                // group 10 M6 (#23): identities. Every slot wears exactly one identity every season of the run (history
+                // and the almanac stay continuous); every shipped and pool name passes the name check; AI rebrands about
+                // one every 10-15 seasons; a rebrand (the soak's, in year 3 by default) dips hardcore fans, who come
+                // back within 2-3 seasons, and sells new jerseys.
+                if (w.brand.ready) {
+                    const bool longRun = w.history.size() >= 10;
+                    int gaps = 0;
+                    for (const auto& t : w.L.teams)
+                        for (const auto& s : w.history) {
+                            int n = 0;
+                            for (const auto& e : w.brand.teams.at(t.id).eras) n += e.from <= s.season && (e.to == 0 || s.season <= e.to);
+                            gaps += n != 1;
+                        }
+                    add("brand", "Slot-seasons without exactly one identity (history continuous)", gaps, 0, 0, -1e18, 0);
+                    add("brand", "Shipped and pool team names failing the name check", static_cast<double>(name_check(w.dir).size()), 0, 0, -1e18, 0);
+                    add("brand", "AI rebrands a decade (unveiled)", 10.0 * py("brand:aiUnveiled"), 0.3, 2, -1e18, longRun ? 5 : 1e18);
+                    for (const auto& v : w.brand.watch) {
+                        const std::string who = " (" + w.L.team(v.team).fullName + ", " + std::to_string(v.season) + ")";
+                        if (v.hardcoreGap.count(v.season))
+                            add("brand", "Rebrand: hardcore satisfaction vs the league, its first season, change from before" + who,
+                                v.hardcoreGap.at(v.season) - v.hardcoreGap0, -20, -2, -1e18, 1e18);
+                        if (v.hardcoreGap.count(v.season + 2))
+                            add("brand", "Rebrand: hardcore satisfaction vs the league, 3rd season, change from before (recovered)" + who,
+                                v.hardcoreGap.at(v.season + 2) - v.hardcoreGap0, -5, 5, -12, 12);
+                        if (v.merchRatio0 > 0 && v.merchRatio.count(v.season))
+                            add("brand", "Rebrand: merchandise vs the league, its first season over the season before" + who,
+                                v.merchRatio.at(v.season) / v.merchRatio0, 1.03, 1.35, -1e18, 1e18);
+                    }
+                }
+                // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
+                if (w.committee.ready) {
+                    const std::size_t nS = w.history.size();
+                    const bool longRun = nS >= 10; // short runs: watched only (a few meetings)
+                    if (py("cm:publish") > 0) add("committee", "Proposals drafted a year", py("cm:drafted") / py("cm:publish"), 2, 4, 1, 5);
+                    add("committee", "Changes passed a decade", 10.0 * py("cm:passed"), 3, 8, longRun ? 0.5 : -1e18, longRun ? 14 : 1e18);
+                    if (py("cm:meetings") > 0) add("committee", "Annual meetings with no change passed (%)", 100.0 * py("cm:noPass") / py("cm:meetings"), 10, 90, -1e18, 1e18);
+                    add("committee", "Flip-backs within 5 seasons (per 30 seasons)", 30.0 * py("cm:flipBack"), 0, 1, -1e18, 2);
+                    if (py("cm:ppgSeasons") > 0) {
+                        add("committee", "League scoring, points a team-game", py("cm:ppgSum") / py("cm:ppgSeasons"), 20, 26, 17, 29);
+                        add("committee", "Seasons with league scoring outside 20-26 (%)", 100.0 * py("cm:ppgOut") / py("cm:ppgSeasons"), 0, 20, -1e18, 50);
+                        add("committee", "Regular-season ties a season", py("cm:ties") / py("cm:ppgSeasons"), 0, 3, -1e18, 6);
+                    }
+                    add("committee", "International games a season", py("cm:intl"), 0, 4, -1e18, 8);
+                    add("committee", "International games breaking the travel rule", py("cm:travelBad"), 0, 0, -1e18, 0);
+                    // scheme families by season (the State of the League's counts)
+                    std::vector<std::pair<int, std::map<std::string, int>>> shares;
+                    std::map<int, std::string> champOff;
+                    for (const auto& [s, j] : w.committee.schemeSeasons) {
+                        if (!j.contains("offence")) continue;
+                        std::map<std::string, int> m;
+                        for (const auto& [f, x] : j.at("offence").items()) m[f] = x.value("teams", 0);
+                        shares.push_back({s, m});
+                        if (j.contains("champOff")) champOff[s] = j.at("champOff").get<std::string>();
+                    }
+                    if (!shares.empty()) {
+                        const double teams = static_cast<double>(w.L.teams.size());
+                        int streak = 0, longHeld = 0, thin = 0;
+                        std::string held;
+                        double topSum = 0;
+                        for (const auto& [s, m] : shares) {
+                            auto top = std::max_element(m.begin(), m.end(), [](const auto& a, const auto& b) { return a.second < b.second; });
+                            topSum += top->second / teams;
+                            if (top->second / teams > 0.5) {
+                                streak = top->first == held ? streak + 1 : 1;
+                                held = top->first;
+                                if (streak > 5) ++longHeld;
+                            } else streak = 0, held.clear();
+                            int big = 0;
+                            for (const auto& [f, n] : m) big += n >= 3;
+                            thin += big < 3;
+                        }
+                        add("schemes", "Largest offensive family's share, mean (%)", 100.0 * topSum / shares.size(), 20, 45, 10, 60);
+                        add("schemes", "Seasons an offensive family held 50 %+ past its 5th straight season", longHeld, 0, 0, -1e18, 2);
+                        if (teams >= 24) add("schemes", "Seasons with fewer than 3 offensive families at 3+ clubs (%)", 100.0 * thin / shares.size(), 0, 0, -1e18, 10);
+                        double rise = 0;
+                        int rn = 0;
+                        for (const auto& [s, f] : champOff) {
+                            const auto at = [&](int season) -> double {
+                                for (const auto& [x, m] : shares)
+                                    if (x == season) return m.count(f) ? m.at(f) / teams : 0.0;
+                                return -1;
+                            };
+                            const double a = at(s), b = at(s + 3);
+                            if (a >= 0 && b >= 0) { rise += 100.0 * (b - a); ++rn; }
+                        }
+                        if (rn) add("schemes", "Champion's offensive family: share 3 seasons later minus at the title (points)", rise / rn, 0, 15, -1e18, 1e18);
+                    }
+                    // dynasties (#18 section 9; targets with #20)
+                    if (!w.history.empty()) {
+                        int run = 0, longest = 0;
+                        std::string prev;
+                        std::map<std::string, int> titles;
+                        for (const auto& h : w.history) {
+                            const std::string& c = h.bracket.champion;
+                            if (c.empty()) continue;
+                            titles[c]++;
+                            run = c == prev ? run + 1 : 1;
+                            prev = c;
+                            longest = std::max(longest, run);
+                        }
+                        int most = 0;
+                        for (const auto& [t, n] : titles) most = std::max(most, n);
+                        add("dynasty", "Longest run of titles by one club", longest, 1, 3, -1e18, 5);
+                        if (nS >= 10) add("dynasty", "Titles by the most successful club (% of seasons)", 100.0 * most / nS, 5, 30, -1e18, 50);
+                    }
+                }
                 add("seat", "Executives of the Year named (a season)", py("eoyNamed"), 1, 1, 0.999, 1.001);
             }
             // #71 one person page

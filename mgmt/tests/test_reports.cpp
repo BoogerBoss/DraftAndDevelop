@@ -109,7 +109,7 @@ TEST_CASE("reports: one band formula - better readers, film and exposure narrow 
     CHECK(band_open_width(L.w, L.A, rookie) > band_open_width(L.w, L.A, vet));
 }
 
-TEST_CASE("reports: a camp and season - bands narrow, notes flag the notable, evaluations at camp's end, shown grades carry error")
+TEST_CASE("reports: a camp and season - bands narrow, notes flag the notable, evaluations at camp's end, shown grades carry error [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2829}};
     World& w = f.w();

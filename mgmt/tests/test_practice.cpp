@@ -293,7 +293,7 @@ TEST_CASE("practice: rust dips technical ratings; idle weeks build it, snaps cle
     CHECK(L.w.files.at(p->id).rust == doctest::Approx(0.0).epsilon(0.01));
 }
 
-TEST_CASE("practice: a season - limits kept, padded practices used, camp day by day, out of shape, grades, the programme")
+TEST_CASE("practice: a season - limits kept, padded practices used, camp day by day, out of shape, grades, the programme [slow]")
 {
     Franchise f{DataDir(), {"stage4-8", 2626}};
     f.run_league_year();

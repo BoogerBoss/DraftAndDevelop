@@ -161,7 +161,10 @@ const std::vector<MarketRow>& market_table(const World& w, const std::string& po
         cache.n = w.contracts.size();
         cache.by.clear();
         for (const auto& [id, c] : w.contracts) {
-            if (c.kind != "veteran" && c.kind != "extension" && c.kind != "franchise" && c.kind != "transition") continue;
+            // negotiated deals only: a tag's salary is a formula (and a repeat tag climbs 120 %, then 144 % a year), not a
+            // market price. Counted as comparables, repeat tags lifted every star's ask past what clubs pay, so stars
+            // were tagged again instead of signed (group 9 soak: 18 tags at the end, a QB at 48 % of the cap).
+            if (c.kind != "veteran" && c.kind != "extension") continue;
             const Player* p = w.player(id);
             if (!p) continue;
             const double cap = static_cast<double>(std::max<Money>(1, league_cap(w, c.signedSeason)));

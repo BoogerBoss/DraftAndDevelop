@@ -128,6 +128,17 @@
     { "id": "multiple", "label": "Multiple",                  "weight": 0.8, "front": "nickel_base", "coverage": "cover3" }
   ],
   // Related schemes (#3 section 2): effective proficiency = max(own, similarity x his number in a related scheme).
+  // #18 section 7 (group 10 M4): the defensive families that counter each offensive family, from
+  // docs/research/football-philosophy/09-counters.md (two-high quarters vs verticals; Cover 2 / Tampa 2 squat on the
+  // quick game; single-high and eight-man boxes vs the run; pressure and man vs the spread's empty sets). When an
+  // offensive family passes 35 % of the league, new head coaches lean toward these (league/committee.json trends).
+  "counters": {
+    "air_raid":   ["two_high", "multiple"],
+    "spread":     ["two_high", "pressure"],
+    "west_coast": ["tampa2", "two_high"],
+    "power_run":  ["cover3", "tampa2"],
+    "zone_run":   ["cover3", "two_gap"]
+  },
   "similarity": {
     "offence": { "west_coast/air_raid": 0.5, "west_coast/spread": 0.4, "west_coast/power_run": 0.3, "west_coast/zone_run": 0.6,
                  "air_raid/spread": 0.6, "air_raid/power_run": 0.1, "air_raid/zone_run": 0.2, "spread/power_run": 0.3, "spread/zone_run": 0.4,

@@ -67,3 +67,32 @@ TEST_CASE("the coaching adapter on a league team's real record")
     CHECK(t.oc.play_calling == 50);
     CHECK(t.coaching.effect_oc == doctest::Approx(1.0));
 }
+
+TEST_CASE("the coaching adapter: #95 tendencies go on whoever calls each side (#14 B4 item 7)")
+{
+    CoachingRecord r;
+    r.offRunPass = 18; // pass first
+    r.offTempo = 3;    // uses the clock
+    r.defRunPass = 4;  // built to stop the run
+    r.hcPatience = 15;
+    r.trickPlays = 2;
+    {
+        fsim::Team t; // coordinators call both sides
+        apply_coaching(r, t);
+        CHECK(t.oc.tend.pass_first == 18);
+        CHECK(t.oc.tend.tempo == 3);
+        CHECK(t.dc.tend.pass_first == 4);
+        CHECK(t.hc.tend.pass_first == 10); // he calls neither side
+        CHECK(t.hc.tend.patience == 15);
+        CHECK(t.hc.tend.trick_plays == 2);
+    }
+    {
+        fsim::Team t; // the head coach calls the offence
+        r.hcCallsOffence = true;
+        apply_coaching(r, t);
+        CHECK(t.hc.tend.pass_first == 18);
+        CHECK(t.hc.tend.tempo == 3);
+        CHECK(t.oc.tend.pass_first == 10);
+        CHECK(t.dc.tend.pass_first == 4);
+    }
+}

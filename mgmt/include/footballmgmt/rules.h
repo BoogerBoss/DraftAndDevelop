@@ -163,11 +163,11 @@ struct LeagueAndCapRules {
     bool offseasonOverCapWindow = false;
     std::string capComplianceDate = "free_agency";
     long long capAmount = 325000000;
-    double capGrowthPercent = 6.0;
+    double capGrowthPercent = 6.0;            // the Fixed model's growth
+    std::string capGrowthModel = "revenue";   // #17: revenue | fixed
     double capFloorPercent = 90.0;
     std::vector<int> capFloorBlockYears;
     int capFloorBlockLength = 4; // blocks after the last listed start (the comment in classic-pro said so; the code stopped)
-    double leagueCashFloorPercent = 95.0;
     bool capRollover = true;
     bool rookieScale = true;
     bool franchiseTag = true;
@@ -183,6 +183,7 @@ struct LeagueAndCapRules {
     int seasonGames = 16;
     int playoffTeams = 12;
     int playoffByes = 2;
+    int internationalGames = 0; // #18: regular-season games a year at neutral sites abroad
     bool playoffReseed = true;
     bool divisionWinnersGuaranteedTopSeeds = true;
 };

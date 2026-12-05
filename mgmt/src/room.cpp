@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+#include "footballmgmt/facilities.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
@@ -504,9 +505,10 @@ double standing_points(const World& w, const std::string& team, const Player& p)
     if (start && (p.position == "C" || p.position == "MLB" || p.position == "MIKE")) pts += num(S, "centre", 3);
     // achievements: titles with ring-mates (#5's title reasons), past captaincies
     int titles = 0;
-    for (const auto& [k, tie] : w.ties)
-        if (k.compare(0, p.id.size() + 1, p.id + "|") == 0)
-            for (const auto& r : tie.lasting) titles += r.kind == "title";
+    // #46: his ties are the keys starting "id|" (the map is sorted), read in the same order without scanning them all
+    const std::string mine = p.id + "|";
+    for (auto it = w.ties.lower_bound(mine); it != w.ties.end() && it->first.compare(0, mine.size(), mine) == 0; ++it)
+        for (const auto& r : it->second.lasting) titles += r.kind == "title";
     const LockerRoom& L = w.teams.at(team).locker;
     const bool captain = std::find(L.captains.begin(), L.captains.end(), p.id) != L.captains.end();
     pts += std::min(num(S, "achievementsMax", 15), (titles > 0 ? 8.0 : 0.0) + (captain ? 5.0 : 0.0));
@@ -589,7 +591,7 @@ void room_week(World& w, const std::string& team)
             if (!w.ties.count(p->id + "|" + hc->id))
                 tie_reason(w, p->id, hc->id, "honeymoon", num(B, "honeymoon", 12) * (rep - 6.0) / 10.0, "A new head coach (" + hc->name() + ")", {}, num(B, "honeymoonSeasons", 0.5));
     }
-    L.buyIn = std::clamp(50.0 + team_buy_in(w, team) / 2.0, 0.0, 100.0);
+    L.buyIn = std::clamp(50.0 + team_buy_in(w, team) / 2.0 + facility_value(w, team, "cohesion"), 0.0, 100.0); // #78: the locker room
 
     // the Room: both measures past their extreme lines for weeks; sticky once there
     const Json& D = R(w).at("room");
