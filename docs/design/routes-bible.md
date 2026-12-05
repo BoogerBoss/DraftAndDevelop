@@ -534,7 +534,7 @@ Its own route (Rob 2026-12-04), in the option family.
 
 ## The back's jobs (Being built)
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
-- **Check-release (the rule every back's route starts from):** Drafted 2026-12-04. **The Pass Protection Bible
+- **Check-release (the rule every back's route starts from):** Locked 2026-12-04. **The Pass Protection Bible
   (#174) is the source of truth for the back's protection job; more detail will come from it** (Rob 2026-12-04).
   - *What it is:* before his route the back helps protect. His **dual read** (two defenders) comes from the
     protection call: in a six-man slide, the two on the side the line doesn't slide to (e.g. the Mike and the Sam);
