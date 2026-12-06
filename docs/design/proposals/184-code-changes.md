@@ -74,6 +74,15 @@ From **arm length** (Locked 2026-12-06):
 18. **Scouting and display:** combine and pro day wobble about ±⅛ in, own players exact; shown to the nearest ⅛ in;
     the "Long and physical" line stays.
 
+From **hand size** (Locked 2026-12-06):
+19. **Hand roll:** Part 12's hand table (tackle and guard/center split; staff curve 9 in, spread 0.5, 7¾–10½; a former
+    player keeps his); kept to the nearest ⅛ in; shown on staff pages.
+20. **Hand size's rating links (new):** per inch over his group's average, ball security +2 and catching +1 (centre
+    of the roll only).
+21. **Scouting and display:** combine and pro day wobble about ±⅛ in, own players exact; shown to the nearest ⅛ in
+    on the player page and in combine results. New scout lines: "Big hands" at ¾ in or more over his group's
+    average, "Small hands" at ¾ in or more under. Nothing in the sim reads it.
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).
@@ -83,3 +92,6 @@ From **weight** (Locked 2026-12-06):
 
 From **arm length** (Locked 2026-12-06):
 3. **Draw each player's arms in proportion to his arm length.**
+
+From **hand size** (Locked 2026-12-06):
+4. **Draw each player's hands in proportion to his hand size.**

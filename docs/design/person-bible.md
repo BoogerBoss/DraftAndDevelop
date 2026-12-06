@@ -75,7 +75,7 @@ potentials; technical and mental have **soft** potentials (+3 at steep cost). Le
 
 ## 1. Body (measured facts)
 Audited 2026-12-05 (#184), code on main. Body values are stored in management (mgmt/include/footballmgmt/player.h:149)
-and are not on the sim's rating card. **Height, weight and arm length ruled and Locked 2026-12-06**; hand size pending.
+and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (height, weight, arm length, hand size).
 
 - **Height** (`body.heightIn`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line).
   - **Definition.** His standing height in inches. It sets how high his body stands: the base his reach builds on
@@ -223,10 +223,25 @@ and are not on the sim's rating card. **Height, weight and arm length ruled and 
   - **Display.** Inches to ⅛. The bench press (#57: long arms cost reps) is ruled in the strength entry. **Unreal
     draws his arms in proportion to his arm length** (Rob 2026-12-06; presentation, the sim decides).
   - Code changes: proposals/184-code-changes.md.
-- **Hand size.** Measured; a small effect on grip: fumbles and catching in wet and cold. Locked 2026-11-16 (02 2a).
-  - Management reads: rolled (progression.cpp:121) and exported (export.cpp:80); nothing else.
-  - Sim reads: none; not sent.
-  - Audit: proposed **not implemented**: nothing reads it (02 2a's read-or-cut rule).
+- **Hand size** (`body.handIn`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line: no grip
+  effect in play).
+  - **Definition.** His hand span in inches: thumb tip to little-finger tip, hand spread, as the combine measures it.
+    A measured fact that shapes two ratings at creation and does nothing on the field. It never changes.
+  - **Who carries it.** Everyone. Staff hand sizes are shown on their pages (shown, no effect).
+  - **Standard.** Inches to the nearest ⅛.
+  - **Creation.** Rolled by Part 12's **hand roll** (a small pull from height, his own roll, the group's limits).
+  - **Rating links at creation** (move only the centre of the rating's roll), per inch over his group's average
+    (under: the reverse): **ball security +2, catching +1** (Rob 2026-12-06). Small on purpose: the rating's own
+    roll dwarfs it.
+  - **On the field: none** (Rob 2026-12-06). No grip or weather effect; the sim never reads it.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** His true hand size is exact. The combine and pro day measure it with a wobble of about ±⅛ in; your
+    own players are exact. At the extremes the scouts note it as flavour (Rob 2026-12-06): **"Big hands"** at ¾ in or
+    more over his group's average, **"Small hands"** at ¾ in or more under (about 1 player in 30 each way).
+  - **Value.** Not in role grades or the overall directly.
+  - **Display.** Nearest ⅛ in, on the player page and in combine results. Unreal draws his hands in proportion
+    (presentation).
+  - Code changes: proposals/184-code-changes.md.
 
 ## 2. Physical
 - **Speed** (`speed`). Top speed. Locked 2026-11-23 (#89). **Audit: pending.**
@@ -901,8 +916,33 @@ top (a plain bell curve, spread × 0.85, no tails), clamped to the group's limit
 - A **former player** who becomes staff keeps his arm length; other staff roll on the staff curve.
 - **Body links from arms:** none.
 
+## Hand roll (Locked 2026-12-06, Rob)
+Centre = his group's average + 0.3 hand spreads for each height spread he is over his group's height average (a
+tall man's hands run a little bigger). His own roll on top (a plain bell curve at the group's spread, no tails),
+clamped to the group's limits, kept to the nearest ⅛ in.
+
+| Group | Average | Spread | Limits |
+|---|---|---|---|
+| QB | 9¾ in | 0.4 | 8¾–10¾ |
+| RB | 9⅜ in | 0.4 | 8⅜–10⅜ |
+| FB | 9⅝ in | 0.4 | 8⅝–10⅝ |
+| WR | 9½ in | 0.4 | 8½–10½ |
+| TE | 9¾ in | 0.4 | 8¾–10¾ |
+| Tackle | 10 in | 0.4 | 9–11 |
+| Guard / center | 10 in | 0.4 | 9–11 |
+| DL | 10 in | 0.4 | 9–11 |
+| Edge | 9⅞ in | 0.4 | 8⅞–10⅞ |
+| LB | 9¾ in | 0.4 | 8¾–10¾ |
+| CB | 9¼ in | 0.4 | 8¼–10¼ |
+| S | 9⅜ in | 0.4 | 8⅜–10⅜ |
+| ST | 9½ in | 0.4 | 8½–10½ |
+| Staff | 9 in | 0.5 | 7¾–10½ |
+
+- A **former player** who becomes staff keeps his hand size; other staff roll on the staff curve.
+- **Body links from hands:** ball security +2 and catching +1 an inch over his group's average (Part 1 §1).
+
 ## Still to add
-Hand size, the convert check; ratings, potentials and room; development
+The convert check; ratings, potentials and room; development
 dials; hidden traits; personality; tendencies; preferences; staff job ratings and traits; everything else rolled
 when a person is made.
 
