@@ -108,8 +108,10 @@ last section.**_
 - **Start point (09 7b):** after the championship game (full offseason) or start of preseason.
 
 ## 3. Players: ratings
+- **Definitions live in the Person Bible** (person-bible.md, Rob 2026-12-05): every rating, hidden trait,
+  personality trait and tendency, what it means and what reads it. This section keeps how the systems work.
 - **Visible 0–99 (02 2a):** body (height, weight, arm length, hand size) · physical (speed, acceleration, agility,
-  change of direction, balance, strength, jumping reach, stamina, toughness, recovery) · mental (anticipation, play
+  change of direction, balance, strength, jumping (was jumping reach, Rob 2026-12-06), stamina, toughness, recovery) · mental (anticipation, play
   recognition, scheme discipline, pre-snap, leadership, hustle) · passing · ball carrying · receiving · blocking ·
   pass rush · run defence · coverage · kicking and returns. Full lists in 02 2a. Every rating must be read by the sim
   or management, or it's cut.
@@ -1983,7 +1985,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      - **Pass Rush and Protection Bible** (Rob 2026-12-05: the Rush and Pass Protection Bibles combined; each rush
        and its pickup defined together): the four-man rush, each blitz and stunt by who comes and through which gap,
        the pass-rush moves; slide, man and half-slide, who picks up whom, the back's dual read, hot and sight
-       adjustments; the source of truth for the back's check-release.
+       adjustments; the source of truth for the back's check-release. **Batted balls at the line** (Rob 2026-12-06):
+       the swat calculation (in the lane, hands up or keep rushing, the gap and its S-curve) is ruled in the Person
+       Bible's height entry; this bible points there and holds the rusher's side (when he gets his hands up).
      - **Runs and Blocking Bible** (renamed from Run Concept Bible, Rob 2026-12-05): each run scheme (the back's path
        and aiming point, each lineman's block, the read); receiver blocking, the stalk's block in full, for runs and
        screens alike; and every blocking start that comes before a route (the sold run block, the Leak's; the shown
@@ -2007,6 +2011,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
        version in passplay.cpp too). *Defense pre-snap*: what the defence shows and reads before the snap
        (alignment, the shell and its disguise, the box, motion checks and adjustments, the calls and who makes
        them).
+     - **Person Bible** (Rob 2026-12-05; `docs/design/person-bible.md`, built): every rating, hidden trait,
+       personality trait, tendency, proficiency and the overall, each with its definition and status; #184's audit
+       fills in where each is read.
      - Also: #177 Situational Football, #179 Tackling, Missed Tackles and Breaking Tackles, #181 Special Teams,
        #183 Schemes. The Techniques Bible is split up (Rob 2026-12-05): the defender's techniques to Coverage,
        release and leverage terms to Routes. Not yet scoped; Coverage and Pass Rush and Protection first.
@@ -2053,7 +2060,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      ends of the pass. The drops (each by steps, depth and set time) and the timing they set; throws: each type
      and placement (back-shoulder, touch, drive, on the run, the throwaway; the back-shoulder ball, Rob 2026-12-04,
      a placement the receiver stops and turns back to, not a route); catches: each catch type (contested,
-     sideline, over the shoulder, diving), drops and tipped balls. Not yet scoped.
+     sideline, over the shoulder, diving), drops and tipped balls. **Batted balls** (Rob 2026-12-06): the QB's release
+     point and the swat calculation are ruled in the Person Bible's height entry; this bible points there for the
+     thrower's side (release point, release speed, short QBs and passing lanes). Not yet scoped.
 183. **Schemes Bible** (Rob 2026-12-05; one of #174's bibles): one high-level place for offensive and defensive
      schemes, describing each one's intent (e.g. the West Coast offense, a 3-4 two-gap defense): what it is
      trying to do, its core plays or calls, the players it wants, how it is beaten. The other bibles hold the
@@ -2061,7 +2070,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 184. **Ratings audit: as defined vs as implemented** (Rob 2026-12-05): go through every rating one by one and check
      the sim uses it the way the design defines it (what it drives, how strongly, where), recording each as
      matching, partly or not implemented, or different, with the fix. Builds on #163's every-person-every-rating
-     sweep. Not yet scoped; fixes are the sim's, on Rob's word there.
+     sweep. Not yet scoped; fixes are the sim's, on Rob's word there. **Became official rulings in the Person Bible**
+     (Rob 2026-12-05; four steps: gather, propose, Rob tweaks, write). **Height ruled and Locked 2026-12-06**
+     (person-bible.md Part 1 §1; its rolls in the new Part 12, Person generation, which will hold every roll in person
+     creation); weight next.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

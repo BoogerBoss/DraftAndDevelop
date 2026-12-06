@@ -3,6 +3,11 @@
 Rob 2026-12-05. Start this in a new session. The backlog entry is 00-systems.md #184.
 
 ## The goal
+**Changed (Rob 2026-12-05):** no longer only an audit. Each entry gets an official definition, standard and rulings
+in the Person Bible (`docs/design/person-bible.md`), by its four-step process: gather (not shown to Rob), propose, Rob reviews and
+tweaks, write the final ruling. Code changes are collected in `184-code-changes.md` and sent in one update at the end
+(Rob 2026-12-06). The text below is the original brief.
+
 Go through every rating one by one and check that the game uses it the way the design defines it. Rob judges each
 finding.
 
@@ -20,7 +25,8 @@ finding.
    - where the management side reads it, with file:line
    - where the 3d side reads it, with file:line
    - a verdict: matches, partly, not implemented, or different, with the gap in one line
-4. Rob judges each one. Record his decision next to the rating. Fixes go to the session that owns the code, on Rob's
+4. Rob judges each one. Record his decision next to the rating, in the Person Bible (`docs/design/person-bible.md`:
+   each entry's Management reads, Sim reads and Audit fields). Fixes go to the session that owns the code, on Rob's
    word there.
 
 ## Rules to keep

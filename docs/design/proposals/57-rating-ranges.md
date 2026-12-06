@@ -164,7 +164,8 @@ a tight end with a cornerback's legs.
     elite: OL and DL about 98, FB 92, Edge 90, TE and LB 86, RB 80, S 78, QB 75, WR 70, CB 68. Scouts read balance,
     stamina, toughness and recovery from tape and medicals.
 12. **Height and arms** stay out of jumping reach (Rob Q4): jumping reach is explosiveness; the sim adds his height and
-    arm length when he goes up for the ball. A note for the sim session.
+    arm length when he goes up for the ball. A note for the sim session. _Ruled 2026-12-06 in person-bible.md (height:
+    top reach = 0.82 × height + arm length + his jump; jumping reach renamed jumping)._
 
 13. **How common elite is** (Rob 2026-11-29): elite stays the **best 2.5 %** at a position. For WR speed that's
     about 5–7 at 98+, about 12 at 97+ and about 30 at 95+ league-wide at a time; 99 is a freak about every other

@@ -1,0 +1,829 @@
+# The Person Bible (ratings, traits, personality, tendencies, preferences, job ratings, measures, generation)
+
+Rob 2026-12-05: one central place for every number a person carries, its definition, and where the game reads it,
+in the style of the Passing Scheme Bible (routes-bible.md). "Leg drive" means the same thing to the sim, the player
+page, the rulebook and every session. 02-people.md 2a/2b and the proposals keep the history and the reasons; **this
+doc keeps what each rating, trait and tendency means now.** If this doc and a topic doc disagree, this doc wins and
+the topic doc gets fixed (00-systems.md stays the source of truth for how systems work; it points here for
+definitions). A definition changes only when Rob says so, and the change is dated here.
+
+**Official definitions, standards and rulings** (Rob 2026-12-05). #184 began as an audit and became this: every entry
+gets an official **definition**, a **standard** (scale, what it's measured against, how it's shown) and **rulings**
+on what it does (at creation, in growth, scouting, tendencies, value and on the field). The bible is the authority;
+design docs and both code sessions follow it.
+
+**How each entry runs** (Rob 2026-12-05), one at a time in group order:
+1. **Gather:** every design mention with its date, the management code, the 3d code and the rulebook. Infer nothing.
+   Nothing from the gathering is shown to Rob (no summary, no contradictions list).
+2. **Propose:** a full ruling (definition, standard, each effect), each part labelled, within the rules below.
+3. **Rob reviews and tweaks** the proposal.
+4. **Write the final ruling** here from Rob's review, dated and Locked; conflicting docs get a pointer here; code
+   changes are added to proposals/184-code-changes.md, sent to the owning sessions in one update on Rob's word.
+
+## Rules for everything in this bible
+- **Every person carries everything** (#163, Rob 2026-12-03): every rating, hidden trait, personality trait and
+  tendency, coaches and other staff included. A job only decides which ones are *read*. Nothing is limited to a
+  position; position lists only sort the page and weight the overall.
+- **Everything is read, or it's cut** (02 2a rule; #89 Q1): by the sim on the field or by one named management
+  system. Each entry names its reader.
+- **One owner per effect** (#89): a moment on the field is decided by one rating; two ratings don't share a job.
+- **Ratings are how well; tendencies are what he chooses** (#74). A tendency never adds quality.
+- **Hustle is not ability:** kept out of role grades and overalls (#92). Hidden traits stay out of the overall too
+  (#91).
+- **Extreme mismatches dominate:** an elite rating against a poor one should usually win, clearly.
+- **No absolute rules on the field:** every effect is a tendency (usually, works badly), never "never" or "always".
+- **The sim reads true ratings.** Fog, words and grades are management's knowledge layer and never reach the sim.
+
+## Scales
+| Kind | Scale | Shown as |
+|---|---|---|
+| Visible ratings | 0–99 (stored as decimals) | numbers for your own players (bands and letters under fog, #25, 02 F1) |
+| Body | measured (inches, pounds) | exact per measurement; measurements vary by workout (02 F2) |
+| Hidden traits | 1–20 | scout notes only, never numbers (#27) |
+| Personality | 1–20 | personality archetype + notes (02 F8) |
+| Tendencies | 1–20, 10 = neither end (#74 A1); the sim converts at its boundary | words on a two-ended scale; others' as fogged notes |
+| Position proficiency | 1–100 per position | number (fogged) |
+| Scheme proficiency | 1–20 per scheme | words (Unfamiliar … Expert); your own staff as numbers |
+| Development profile | 0–99 potentials, ages, dials | never numbers; overall potential as a band, the development label |
+| Preferences | importance 1–20 (+ a direction) | words: None · Low · Some · Strong · Very strong |
+| Staff job ratings | 1–20 | numbers for your own staff; fogged for others |
+| Job traits | 0–2 (coach traits), 1–2 (scout biases); scales 1–20 | trait names; scales as words or labels |
+| Mood and team measures | mostly 0–100 or −100 to +100 inside | words and arrows, never numbers |
+
+## Fields each entry carries
+| Field | What it says |
+|---|---|
+| Key | the data key (data/players/ratings.json) |
+| Definition | what it means, in Rob's words, with the dated source |
+| Moved by | what changes it: development column, chemistry, buy-in, morale, energy, injuries (#89 Part D) |
+| Management reads | file:line where management reads it (filled by #184) |
+| Sim reads | file:line where the on-field sim reads it, and what it decides (filled by #184) |
+| Audit | #184 verdict (matches, partly, not implemented, different) and Rob's decision |
+
+**Every entry is marked Audit: pending** (Rob 2026-12-05) until #184 checks it. Until then its Management reads and Sim
+reads are Not set, and an entry shows only Key, Definition and Status.
+
+---
+
+# Part 1: Visible ratings (0–99)
+
+79 ratings on the card (sim/include/footballsim/card.h, generated from ratings.json), plus three shown as one number
+made of others: **juke** (its five parts), **pass block** and **run block** (display only).
+
+**Growth columns** (progression.md §1, 00 §5): size, strength and power and speed and movement have **hard**
+potentials; technical and mental have **soft** potentials (+3 at steep cost). Leadership and hustle sit outside.
+
+## 1. Body (measured facts)
+Audited 2026-12-05 (#184), code on main. Body values are stored in management (mgmt/include/footballmgmt/player.h:149)
+and are not on the sim's rating card. **Height ruled and Locked 2026-12-06**; weight, arm length and hand size pending.
+
+- **Height** (`body.heightIn`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line).
+  - **Definition.** His standing height in inches. It sets how high his body stands: the base his reach builds on
+    (arm length adds to it, his jump adds to that), how big a target he is, and how well he sees over the line
+    and is seen past it. It never changes.
+  - **Who carries it.** Everyone. Staff heights are shown on their pages; nothing in play reads them (shown, no
+    effect).
+  - **Standard.** Whole inches; shown in feet and inches next to inches, e.g. 6'3" (75 in).
+  - **Creation.** Rolled by Part 12's **height roll** (each position's curve and limits, staff included). Height sets
+    the centre of his weight roll (+6 lb an inch) and his arm length roll (+0.45 in an inch), both against his
+    position's average.
+  - **Rating links at creation.** Change of direction −1 for each inch over his position's average (under: +1). No
+    other link: agility and acceleration come through weight only.
+  - **Derived sizes** (calculations, not measures or rolls):
+    - **Shoulder height** = 0.82 × height.
+    - **Standing reach** = shoulder height + arm length (a 6'3" man with 32½ in arms: about 7'10", 2.39 m).
+    - **Top reach** = standing reach + his jump (the jumping rating, Part 1 §2).
+    - **QB release point** = shoulder height + 0.8 × arm length (each inch of QB height raises it about 3 cm, with
+      the longer arms that come with height).
+  - **On the field: reach.** Top reach is read wherever the ball is played in the air: high throws, contested
+    catches, breakups, interceptions, batted balls at the line, kick blocks. A tall receiver against a short corner on
+    a high ball usually wins clearly.
+  - **On the field: batted balls at the line** (the swat calculation; the Pass Rush and Protection and Passing and
+    Catching Bibles point here):
+    - **In the lane** (geometry at the throw): a rusher on his feet, between the QB and the target, about 1–8 m out
+      from the release, with the ball's path passing within his arm's reach to the side. His arm length sets the
+      lane's width. Only a rusher in the lane can bat the ball.
+    - **Hands up:** every rusher rushes until he gets his hands up. The situation sets the lean: stalled on his block
+      or too far to get home, he usually goes up ("if you can't get there, get your hands up"); with a clean path he
+      usually keeps rushing. His **anticipation** sets how early and how reliably he reads the wind-up; a quicker QB
+      release gives him less time. Going up **costs him rush** for that moment: if the QB pumps, holds or steps up, he
+      is slower to the sack (the size of the cost likely needs tuning, Rob 2026-12-06). Tendencies, not rules.
+    - **The gap** = his top reach − the ball's height at his spot (the ball is still rising: about 0.35 m by 3 m out
+      on a normal throw, so the closest rushers are the most dangerous).
+    - **The chance**, square in the lane with his hands up, is an S-curve on the gap: near 0 with the ball well over
+      his hands, 25% at a 12 cm gap, near 50% at most. Off to his side, a blocker still on him and late hands cut it
+      down. Tuned so a 6'3" QB against an average 6'4" line gets the NFL norm (about 1.5–2% of throws, published
+      figures). Placeholder numbers.
+    - **Steepness** (Rob 2026-12-06: kept). League-wide batted rate per throw, a QB against a whole line that height:
+
+      | QB | vs 6'1" line | vs 6'4" line | vs 6'7" line |
+      |---|---|---|---|
+      | 6'0" | 1.6% | 3.0% | 3.4% |
+      | 6'2" | 0.8% | 2.3% | 3.2% |
+      | 6'3" | 0.4% | 1.75% | 3.1% |
+      | 6'4" | 0.3% | 1.2% | 2.8% |
+      | 6'6" | 0.1% | 0.5% | 1.9% |
+
+      Short QB against a tall line: about twice the norm; tall QB against a short line: almost never.
+  - **Tendencies.** Height pushes no tendency.
+  - **Scouting.** His true height is exact. The combine, pro day and private workouts each report it with a small
+    wobble (about ±¼ in); your own players are exact. The scouts' size bias reads height and weight together. Scout
+    searches can filter by height.
+  - **Value.** Not in role grades or the overall directly: it counts through the ratings it shapes and his play.
+  - **Display.** Feet and inches next to inches; commentary size words are kept.
+  - **3D and player control.** One engine at every level of involvement (Topic 7, 7.1–7.2): the sim decides every
+    outcome, including when you control a player (your inputs go into the sim, the sim works out the reach). Unreal
+    scales each model by his height so what you see matches what the sim knows.
+  - **Open:**
+    - Tackle and guard/center **weight and arm curves** (the OL split, Part 12): settled in the weight and arm length
+      entries.
+    - **Code fixes** (collected in proposals/184-code-changes.md, sent in one update on Rob's word):
+      - *Management:* the per-position height limits and staff roll (Part 12); split OL into tackle and guard/center
+        body groups; drop height's links to jumping, press and catch in traffic (keep change of direction);
+        drop height from goes over the middle seeding; the scouts' size bias reads height too; the ±¼ in workout
+        wobble (check the scouting code first); heights in feet and inches; staff heights shown.
+      - *Sim:* send height and arm length; reach and release point from them (shoulder = 0.82 × height) in every
+        air-ball contest; the lane check with arm length setting its width; the hands-up decision (situation lean,
+        anticipation timing, rush cost); the S-curve batted chance on the gap; rename the key `jumping_reach` to
+        `jumping`.
+      - *Unreal:* scale each model by his height (today every player is drawn ×1.1).
+- **Weight.** Measured. Moves only through the offseason plan's weight goals: per 3 lb about +1.5 strength and +1
+  anchor or leg drive, −1 speed and agility (reverse for a loss). Locked 2026-11-16 (02 2a), 2026-12-02 (#128).
+  - Management reads: rolled from height (progression.cpp:117-119); shifts rating centres at generation only, per 10
+    lb: speed −1.5, acceleration −1, agility −1.5, change of direction −1.5, strength +3, hit power +2, leg drive +2,
+    anchor +1.5, run and pass block power +1.5 (progression.cpp:175, progression.json:51); a settled weight is rolled
+    for under-25s (progression.cpp:124) but **nothing ever moves his weight** (no write after roll_body); the settled
+    weight only feeds the scout lines "Body still filling out" / "Needs to drop weight" (fog.cpp:460-463); the size
+    scout bias (fog.cpp:266); tendency seeding: willingness +2, hit or wrap +1, seeks contact +2, goes over the middle
+    +1 (tendencies.json:25-31); the convert check (generator.cpp:331); commentary (booth_feed.cpp:744-749). #128's
+    weight goals are not in the code. Sent to the sim in kg (sim_team.h:131; skill, blocker, rusher, QB, kicker,
+    punter).
+  - Sim reads: body mass for everyone (passplay.cpp:212, :251; drill.cpp:103; kickplay.cpp:97). A skill player's
+    push = weight × (6.5 + 3 × speed) (passplay.cpp:218), so his acceleration doesn't depend on weight; a lineman's
+    push comes from strength only (drill.cpp:108). Tackles: the collision shares momentum by mass (contact.cpp:617-625),
+    the pile's push (contact.cpp:586-591, :750-762), the truck move cuts the wrap chance by carrier ÷ tackler mass
+    (contact.cpp:559). A tight end's body uses his blocker weight, the same player (passplay.cpp:584, sim_team.h:484).
+    Unreal picks the bigger / even / smaller hit animation by the mass ratio (FootballMoveCue.h:252).
+  - Design vs code: #2 §3's roll and limits match; the generation links add leg drive, anchor and block power to #2's
+    list and apply to every position; #128's weight goals (the only time weight moves) aren't built; the settled
+    weight feeds only two scout lines; tendency seeding: #74 A3 says seeks contact and willingness, its A3b example
+    adds goes over the middle, the code adds hit or wrap too; #74 gives no reference point, the code uses his
+    position group's average (20 lb a unit, heavier pushes the contact end); #57's bench press (from strength and
+    weight) and 02 F2's varying measurements aren't built; on the field it is mass, as the rulebook says (18, 39).
+  - Audit: **partly. Rob 2026-12-05: weight needs a full rework.** Not set until then.
+- **Arm length.** Measured. Locked 2026-11-16 (02 2a).
+  - Management reads: rolled from height (progression.cpp:120); shifts rating centres at generation only, per inch:
+    press +1.5, pass breakups +0.5, block shedding +1, pass block technique +0.5 (progression.cpp:177,
+    progression.json:53); the scout line "Long and physical" (fog.cpp:482); export.
+  - Sim reads: none; not sent. Reach is a constant for everyone (batted balls: 0.9 m to the side, passplay.cpp:22).
+  - Audit: proposed **partly**: generation and a scout line only.
+- **Hand size.** Measured; a small effect on grip: fumbles and catching in wet and cold. Locked 2026-11-16 (02 2a).
+  - Management reads: rolled (progression.cpp:121) and exported (export.cpp:80); nothing else.
+  - Sim reads: none; not sent.
+  - Audit: proposed **not implemented**: nothing reads it (02 2a's read-or-cut rule).
+
+## 2. Physical
+- **Speed** (`speed`). Top speed. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Acceleration** (`acceleration`). Burst to top speed; read for everyone, alone. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Agility** (`agility`). Quick feet in tight spaces at low speed: a jump cut in a crowded hole, a stutter at the
+  line, mirroring a release, a side step in the pocket, a DT's lateral step. A twitchy slot receiver: elite agility,
+  average change of direction. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Change of direction** (`change_of_direction`). Turning hard at full speed: a cutback at speed, a deep out at
+  full speed, a safety reversing, a returner zig-zagging. A long-striding receiver: good change of direction,
+  average agility. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Balance** (`balance`). Staying up in contact. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Strength** (`strength`). Raw power, everywhere; it makes anchor, the punch and the drive block work better.
+  Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Jumping** (`jumping_reach`; renamed from jumping reach, Rob 2026-12-06; the code key changes in the
+  sim session). His jump, added to his standing reach (Part 1 §1, height). High-pointing: contested and high throws, breakups at the catch point, batted
+  balls at the line, kick blocks. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Stamina** (`stamina`). In-game energy: what a play costs him. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Toughness** (`toughness`). Less wear per hit (#32), and plays through an in-game injury without the usual drop
+  (#93); management's injury model. Buy-in moves it. Locked 2026-11-23 (#89 round 2). **Audit: pending.**
+- **Recovery** (`recovery`). How fast energy comes back: between plays in a game, and mid-week fatigue. Locked
+  2026-11-23 (#89). **Audit: pending.**
+
+## 3. Mental
+- **Anticipation** (`anticipation`; was awareness). Reacting before the play develops. Read alone (no longer
+  averaged with play recognition or pre-snap). Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Play recognition** (`play_recognition`). Diagnosing the play: run or pass keys, the defensive line's reads,
+  play-action and screen keys. **Not a QB rating** (coverage recognition takes his coverage read). Chemistry moves it.
+  Locked 2026-11-23 (#89). **Audit: pending.**
+- **Scheme discipline** (`scheme_discipline`). Follows the play design: run fits and gap integrity, keeping contain,
+  staying home on bootlegs and reverses, running the route at its drawn depth. **A bust (the wrong job) is scheme
+  discipline; a lapse (late) is concentration** (#112 Q4, #91). Buy-in moves it. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pre-snap** (`pre_snap`). Everything before the snap: the QB's reads and audibles, the centre's protection call,
+  the MLB's and safeties' defensive calls (alignment errors). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Leadership** (`leadership`). The rating (not a personality trait, 2b). Management: voices and the locker room
+  (#87); on the field it dampens or amplifies momentum swings (#90). Grows by training too (#133). Locked
+  2026-11-23 (#89), 2026-12-02 (#133). **Audit: pending.**
+- **Hustle** (`hustle`). Effort and motor, **not ability** (pursuit is the ability): chasing a play going away,
+  finishing blocks, backside effort, how hard he's going at the whistle. Buy-in moves it, mood doesn't; it grows
+  with personality, age and experience (progression §9). Kept out of role grades and overalls. Locked 2026-11-23 (#89), 2026-12-03 (#4). **Audit: pending.**
+- **Coverage recognition** (key still `finding_space` in data; replaced finding space). Reads the coverage (man or
+  zone, single- or two-high, rotations, disguises) and adjusts. Catchers: the right branch of an option route,
+  throttling down and settling in zone windows, staying on the move against man. QB: **what he sees** after the
+  snap, so he works the right side and expects his receiver's branch (progressions is how well he works it). Also the
+  option keep-or-give read (#140). Chemistry moves it. Locked 2026-11-23 (#89 round 4). **Audit: pending.**
+
+## 4. Passing
+- **Arm strength** (`arm_strength`; was throw power). Throw speed. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Short accuracy** (`short_accuracy`). Placement under 10 yd. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Medium accuracy** (`medium_accuracy`). Placement at 10–19 yd. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Deep accuracy** (`deep_accuracy`). Placement at 20+ yd. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Throw on the run** (`throw_on_run`). Accuracy on **any throw with his feet moving**, not only bootlegs. Locked
+  2026-11-23 (#89). **Audit: pending.**
+- **Throw under pressure** (`throw_under_pressure`). Accuracy with a rusher on him or hit as he throws. Locked
+  2026-11-23 (#89). **Audit: pending.**
+- **Play fake** (`play_fake`). How long play action fools defenders (against their play recognition), and how well
+  pump fakes work. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Break sack** (`break_sack`). Shaking a rusher who has a hand on him. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Release speed** (`release_speed`). The throwing motion: time from decision to ball out. Locked 2026-11-23
+  (#89). **Audit: pending.**
+- **Pocket presence** (`pocket_presence`). Feels the rush and picks the right move (step up, slide or leave): good
+  = moves where his line can protect him and exits by the right lane; bad = drifts into rushers, bails backwards or
+  into the crowd. Also decides the throw-away (#89 one owner, Rob 2026-12-02). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Progressions** (`progressions`). How well and how correctly he works through his reads: first, second, third,
+  checkdown, on time, in order, no locking on or leaving a read early. Coverage recognition chooses which reads.
+  Locked 2026-11-23 (#89). **Audit: pending.**
+
+## 5. Ball carrying
+- **Ball security** (`ball_security`). Fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Vision** (`vision`). Reading holes and the tackler (the AI's juke pick reads it, #178). Locked 2026-11-23
+  (#89). **Audit: pending.**
+- **Break tackle** (`break_tackle`). Breaks through off-centre and arm tackles. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Leg drive** (key still `trucking`; was trucking). Falls forward and pushes the pile. With break tackle high too:
+  runs through arm tackles, sometimes through head-on tackles and smaller defenders. Locked 2026-11-18 (02),
+  2026-11-23 (#89). **Audit: pending.**
+- **Stiff arm** (`stiff_arm`). The move, separate from break tackle and leg drive (a long receiver with a mean stiff
+  arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Juke** (derived, display only): one number made of the five moves below; click it to see them (02 2a). **Audit: pending.**
+  - **Spin** (`spin`), **Dead leg** (`dead_leg`), **Jump cut** (`jump_cut`), **Hurdle** (`hurdle`), **Stop and go**
+    (`stop_and_go`). Each its own move, used by situation (#89 tier 3; rulebook 18's tackle rework; the human's
+    button per move is #178). Locked 2026-11-16 (02 2a); per-move definitions: Not set (the Tackling Bible, #179). **Audit: pending.**
+
+## 6. Receiving
+- **Catching** (`catching`). Hands. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Catch in traffic** (`catch_in_traffic`). Every non-spectacular catch with a hit coming. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Spectacular catch** (`spectacular_catch`). Off-target and acrobatic catches. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Short routes, medium routes, deep routes** (`short_routes`, `medium_routes`, `deep_routes`). At each depth:
+  sharp breaks, efficient routes and creating separation. Route running (the three) drives route savvy (#175).
+  Chemistry moves short and medium. Locked 2026-11-23 (#89), 2026-12-04 (routes-bible). **Audit: pending.**
+- **Release** (`release`). Beating the press jam. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Hand fighting** (`hand_fighting`). Beats a corner's downfield contact: swipes and clubs his hands, keeps the
+  stem, gets on top; counters route squeeze. Locked 2026-11-16 (02 2a). **Audit: pending.**
+
+## 7. Blocking
+- **Pass block power** (`pass_block_power`). **The punch:** stopping a rusher's charge early, knocking him off his
+  path. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Pass block technique** (`pass_block_technique`). Hands and timing in pass protection. Name Locked 2026-11-16
+  (02 2a); definition Drafted. **Audit: pending.**
+- **Pass block footwork** (`pass_block_footwork`). The set and the kick slide in pass protection. Name Locked
+  2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
+- **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Run block technique** (`run_block_technique`). Hands, leverage and fits in run blocking. Name Locked
+  2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
+- **Run block footwork** (`run_block_footwork`). Steps and angles in run blocking (zone steps, pulls). Name
+  Locked 2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
+- **Lead block** (`lead_block`). The lead blocker (fullback, tight end, anyone) through the hole on runs. Locked
+  2026-11-23 (#89). **Audit: pending.**
+- **Blocking in space** (`blocking_in_space`). Blocks away from the line: kick returns, stalk blocks, screens,
+  receivers on runs. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pass block, Run block** (derived, display only): the three of each combined. Locked 2026-11-16 (02 2a). **Audit: pending.**
+- Pass plays read the pass set, runs the run set (#89). **Anchor** (Run defence) is not getting pushed back, for
+  blockers too.
+
+## 8. Pass rush
+- **Speed rush** (`speed_rush`). Speed moves, including bend; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Power rush** (`power_rush`). Power moves. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Technique rush** (`technique_rush`). Hands and moves (finesse). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
+  (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.**
+
+## 9. Run defence
+- **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Tackling** (`tackling`). Tackles. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Hit power** (`hit_power`). Big hits, forced fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pursuit** (`pursuit`). Angles to the carrier: the ability (hustle is the effort). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Anchor** (`anchor`). Not getting pushed back, against **one** blocker: offensive and defensive linemen. The
+  skill of not giving ground (pad level, base, sinking the hips); strength makes it work better. Takes over once a
+  blocker is being driven into. Locked 2026-11-23 (#89 rounds 1, 3). **Audit: pending.**
+- **Double teams** (`double_teams`; data still files it under pass rush). Holding up against **two** blockers;
+  read on runs and on the rush, where it unlocks power rush against a double (low double teams with high power rush
+  still gets crushed; both high gets through more often, still a disadvantage). Locked 2026-11-23 (#89 round 1). **Audit: pending.**
+
+## 10. Coverage
+- **Man coverage** (`man_coverage`). Man. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Zone coverage** (`zone_coverage`). Zone depth and landmarks, handing off routes, breaking on throws into his
+  zone. Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.**
+- **Coverage footwork** (`coverage_footwork`). Coverage technique: backpedal, quick breaks, short-area steps (the
+  defender's counterpart to routes; agility is the body). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Flip hips** (`flip_hips`). Turning to run with vertical routes and double moves. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pass breakups** (`pass_breakups`). The breakup chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Interceptions** (`interceptions`; were "ball skills"). The pick chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Route squeeze** (`route_squeeze`). Contact on the run downfield: staying in phase on deep routes, hands on the
+  receiver, driving him toward the sideline. **While the corner wins, the receiver's top speed is capped at the
+  corner's speed (or 1 lower, data)**, so a speed edge can't become separation. Locked 2026-11-16 (02 2a). **Audit: pending.**
+
+## 11. Kicking
+- **Kick power** (`kick_power`). Distance. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Kick accuracy** (`kick_accuracy`). Accuracy. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Punt power** (`punt_power`). Distance (hang from power and accuracy together). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Punt accuracy** (`punt_accuracy`). Placement. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Long snap** (`long_snap`). Snap quality on kicks: operation time, the odd bad snap. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Returns** (`returns`). Fielding punts and kicks cleanly, and judging when to fair catch (muffs and fair-catch
+  decisions). May be renamed later. Locked 2026-11-16 (02 2a), 2026-11-23 (#89). **Audit: pending.**
+
+## What moves the ratings (#89 Part D)
+| System | Moves | When |
+|---|---|---|
+| Development (progression.md) | every rating, by column | weekly, all year |
+| Proficiency (position and scheme) | technical ratings, pre-snap, scheme discipline, play recognition | while learning |
+| Morale (#87) | his key technical ratings (Happy +1 … Checked out −10), loafing odds | weeks |
+| Chemistry (#87) | anticipation, play recognition, pre-snap; short and medium routes, coverage recognition, zone coverage, line technique (−5 to +3) | seasons |
+| Buy-in (#87) | scheme discipline, hustle, toughness (−4 to +2), freelancing odds | weeks to months |
+| In-game energy | physical and mental, as he tires | plays |
+| Off days, lapses, clutch | technical and mental (Part 2) | games, snaps |
+
+---
+
+# Part 2: Hidden traits (1–20)
+
+Shown only as scout notes and game evidence, never numbers, even your own (#27, #36, #91). Fixed for life except
+where noted. Kept out of the overall (#91). **Mind traits** are read for players and coaches; **body traits** for
+players (everyone carries all of them, #163).
+
+## Mind traits
+- **Learning** (`learning`). How fast he gains knowledge: technical and mental growth (×0.8–1.2), scheme and position
+  proficiency speed, rookie readiness, settling after a move; a coach's growth and staying current. **Fixed for
+  everyone.** Locked 2026-11-19 (#27). **Audit: pending.**
+- **Adaptability** (`adaptability`). Settling in a new city or country; softens travel fatigue. Coaches: settling
+  into a new club. Locked 2026-11-18 (02), 2026-11-19 (#27). **Audit: pending.**
+- **Consistency** (`consistency`). **Off days:** rolled once a game; technical and mental ratings drop for the whole
+  game, never physical (50 % at 1, 30 % at 10, 5 % at 20). Your position coach calls out "looked off today" only if
+  he notices, never wrongly. Coaches: an off game. Locked 2026-11-30 (#91). **Audit: pending.**
+- **Concentration** (`concentration`). **Lapses mean late, nothing else:** a drop, a step late, a slow read (busts
+  are scheme discipline). Raised by low energy, momentum against and road noise; the game plan lowers them. Coaches:
+  the rare game-management blunder. Locked 2026-11-30 (#91). **Audit: pending.**
+- **Clutch** (`clutch`; was composure). **Two-sided** in big moments: technical and mental ratings −5 at 1 to +5 at
+  20 (physical, tendencies and traits never move). Big moments: last 5 minutes within 8, overtime, playoffs, a 4th
+  down in the second half within 8, a go-ahead or tying kick late. Grows a little with big-game experience, at most
+  +3 a career. Coaches: play-calling lifts or drops in big games. Locked 2026-11-30 (#91). **Audit: pending.**
+
+## Body traits
+- **Injury proneness** (`injury_proneness`). How often he gets hurt. Rises with serious injuries and age. Locked
+  2026-11-19 (#27). **Audit: pending.**
+- **Injury severity** (`injury_severity`). How bad (how long) his injuries are. Locked 2026-11-19 (#27). **Audit: pending.**
+- **Healing** (`healing`). Recovery speed, earning lost ratings back, less potential lost to injury. Slowly falls
+  with age. Locked 2026-11-19 (#27). **Audit: pending.**
+- **Penalty proneness** (`penalty_proneness`; replaces discipline). **How often** he's flagged. Sent to the sim as
+  0–99 penalty discipline (1 → 95, 10.5 → 75, 20 → 50; about ×0.13 to ×2.4 the average flags). Fatigue and momentum
+  against raise it; a head coach's Influence cuts his team's flags up to 10 %. Locked 2026-11-30 (#91). **Audit: pending.**
+- **Dirtiness** (`dirtiness`). **How severe** a flag is once he's flagged: a clean player's are minor (a hold, a
+  5-yard face mask); a dirty player's are the severe kind (late hits, roughing, the 15-yard face mask, defenceless
+  hits; the worst flagrant, with an ejection chance). No on-field upside. Also joint-practice scuffles, fines.
+  Locked 2026-11-30 (#91). **Audit: pending.**
+
+Not hidden traits: **potential** (the development profile, progression.md) and **position proficiency** (Part 5).
+
+---
+
+# Part 3: Personality (9 traits, 1–20)
+
+Everyone has all nine (#27). Hidden, revealed by scouting and much faster by interviews; shown as a derived
+personality archetype plus notes (02 F8). Drifts slowly within a per-season cap by age (22 and under ±1.25 … 31+
+±0.05), toward the staff's personality if he takes coaching, with team culture and mentors; **events change mood
+and behaviour, never personality** (00 §6). Complacency is behaviour (low work ethic + high financial ambition after a
+payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
+
+- **Work ethic.** Development speed, practice gains and grade, offseason programme adherence. Staff: slows the fade of
+  teaching, burnout tolerance. **Audit: pending.**
+- **Professionalism.** Reaching potential, game-day readiness, off-field trouble, **and temper** (blow-ups, fights,
+  sideline incidents); morale floor and loafing (never loafs at 14+). Staff: conduct. **Audit: pending.**
+- **Coachability.** How much coaching sticks; how strongly he drifts toward the staff's personality; how far game-plan
+  dials and tendency work move him; scheme learning. Staff: taking the head coach's direction. **Audit: pending.**
+- **Ego.** Demands for stats, touches and status; **role acceptance** (benching, new position, smaller role);
+  resisting tendency work; with low coachability, sometimes ignores the game plan. Staff: wants control. **Audit: pending.**
+- **Loyalty.** Hometown discounts, re-signing, reaction to trade rumours. Staff: openness to interviews elsewhere. **Audit: pending.**
+- **Competitiveness.** Wants to win; chases rings; frustrated by losing. Staff: walking away on top. **Audit: pending.**
+- **Resilience.** Bouncing back from mistakes, criticism, losing streaks and bad press (clutch is in the moment,
+  resilience afterwards); the boiling point; **in games, a short dip after his own mistake** (one-sided). Staff: after
+  a costly call, a play-caller's next few calls dip. **Audit: pending.**
+- **Financial ambition** (was greed). Money first in negotiations; holdouts. Staff: salary demands. **Audit: pending.**
+- **Media.** Provocative to the press; creates stories. **Audit: pending.**
+
+---
+
+# Part 4: Tendencies (1–20)
+
+What he chooses, not how well (#74). 10 = neither end; seeded at 10 + a lean from personality, body and background
+(±5 cap) + his own roll, **never from his ratings**; about 1 in 4 players clearly against type somewhere. Drift is
+continuous (#137): **body** tendencies follow speed, wear and injuries; **judgement** tendencies move toward
+disciplined with age; coaching, game-plan dials (±3) and tendency work move them within limits. Value only through
+scheme fit and production. Everyone carries all of them (#163).
+
+## Player tendencies (15)
+Each: one end ↔ other end. "Read for" = whose play uses it; "Works if" = the ratings that decide whether the choice
+pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no new tendencies 2026-12-03 (#4).
+
+- **Aggression.** Impulsive: commits early and all-out on his first read ↔ patient: waits to confirm. Raises
+  variance, not quality. QB: how tight a window he'll throw into; LB/S trigger on the first key; CB lunges at the
+  jam, bites on the first move; DL crashes on the snap read; OL oversets; sliding vs taking the hit (#4). Not a
+  penalty factor. Works if: play recognition, anticipation, coverage, the QB's accuracy and arm. **Audit: pending.**
+- **Throws deep.** Looks deep ↔ checks down: how long he looks downfield before the checkdown. Works if:
+  progressions, deep accuracy, arm. Read for QBs. **Audit: pending.**
+- **Scramble.** Takes off running ↔ stays in the pocket. Works if: speed, pocket presence. Body type. QBs. **Audit: pending.**
+- **Throw away.** Throws it away ↔ holds it looking for the play (takes sacks). Works if: pocket presence, break
+  sack. QBs. **Audit: pending.**
+- **Ball hawk.** Goes for the pick, the strip, jumps the route ↔ safe swat, simple tackle, stays on top. Works if:
+  interceptions, pass breakups, tackling. Defenders. **Audit: pending.**
+- **Willingness.** Takes on blocks, contact and tackles head-on ↔ avoids blocks and collisions, tackles at the
+  ankles. Works if: strength, tackling, block shedding. Body type. Defenders, blockers. **Audit: pending.**
+- **Hit or wrap.** Big hit ↔ secure wrap-up (forced fumbles vs missed tackles). Works if: tackling, hit power. Body
+  type. Tacklers. **Audit: pending.**
+- **Seeks contact.** Lowers the shoulder, fights for yards ↔ avoids contact, steps out, slides. Works if: break
+  tackle, leg drive, ball security. Body type. Carriers, QBs. **Audit: pending.**
+- **Reach for it.** Reaches the ball out for first downs and touchdowns (fumble risk) ↔ covers the ball up. Works if:
+  ball security. Carriers. **Audit: pending.**
+- **Fair catch.** Fair-catches, takes touchbacks ↔ returns everything. Works if: vision, ball security.
+  Returners. **Audit: pending.**
+- **Shoots gaps.** Shoots gaps for plays in the backfield ↔ stays home and reads. Works if: play recognition, block
+  shedding. Linemen, linebackers. **Audit: pending.**
+- **Goes over the middle.** Goes up for 50-50 balls, works over the middle ↔ shies from contact. Works if:
+  catching, catch in traffic. Body type. Receivers. **Audit: pending.**
+- **Patience.** Waits for the hole to open ↔ hits it downhill right away. Works if: vision. Runners. **Audit: pending.**
+- **Bounce.** Bounces runs outside ↔ stays inside. Works if: vision, speed. Body type. Runners. **Audit: pending.**
+- **Goes for sack** (high end "Hunts sacks"). Hunts sacks ↔ stays in his rush lane (lanes, contain). Works if:
+  pass-rush moves, speed. Pass rushers. **Audit: pending.**
+
+Covered elsewhere, not tendencies: grabbing when beaten (penalty proneness), slides (aggression), keeps it on the
+option (coverage recognition), jumping the count (get-off), playing to the whistle (hustle, with dirtiness and
+penalty proneness), hustle (a rating, never a tendency).
+
+## Coach tendencies (#95; players carry them asleep, T7)
+- **Aggression** and **Patience**: shared with players (a GM's aggressive ↔ cautious is aggression). **Audit: pending.**
+- **Offence run ↔ pass.** Run first ↔ pass first: an offensive play-caller's neutral-situation run share (about ±8 %
+  around his scheme's). Locked 2026-11-29 (#95, split). **Audit: pending.**
+- **Defence run ↔ pass.** Built to stop the run ↔ built to stop the pass: more in the box ↔ more in coverage in
+  neutral situations. Locked 2026-11-29 (#95). Size of the lean: Not set. **Audit: pending.**
+- **Tempo.** Hurry-up ↔ huddle and use the clock: his neutral pace (hurry-up share about 0–40 %). Locked 2026-11-26
+  (#95). **Audit: pending.**
+- **Trick plays.** Loves gadgets ↔ never: fakes, reverses, flea-flickers, trick onside kicks; read once #47 adds trick
+  plays. Locked 2026-11-26 (#95). **Audit: pending.**
+- **Coaching style.** Player's coach ↔ Taskmaster: practice intensity and fatigue, fit with players, team talks, a
+  small growth vs morale lean. Locked 2026-11-26 (#95). **Audit: pending.**
+
+Coach tendencies drift continuously at #137's judgement sizes (#4 Q3, 2026-12-03).
+
+---
+
+# Part 5: Position proficiency, role grades and the overall
+
+- **Position proficiency** (1–100 per position, 25 positions; #26). Knows the spot. Out of position, **skill ratings
+  (technique, footwork, assignment and pre-snap knowledge) scale linearly with it; physicals don't** ("speed is
+  speed"). Grows by game snaps (~+1 a week), practice and retraining (those two cap at 90); unused positions fall
+  only to a similarity floor. Locked 2026-11-18 (02), 2026-11-19 (#26). **Audit: pending.**
+- **Scheme proficiency** (1–20 per scheme; #3). Knows the system: below Proficient, lower processing ratings and
+  more assignment errors; Expert a small bonus. Locked 2026-11-19 (#3). **Audit: pending.**
+- **Role grade.** His ratings through the role's weights (1–5, Rob's #108 lists), technical ratings scaled by
+  proficiency. Locked 2026-11-30 (#108). **Audit: pending.**
+- **Overall.** His best role grade; display only, the sim never reads it. Value and pay read it. Hustle and hidden
+  traits stay out. Re-weighting by the rating-effect test is #92 (approved 2026-12-01). **Audit: pending.**
+- **Play style** (#108): one per player, from ratings with the tendencies Rob put in them; display only. **Audit: pending.**
+
+---
+
+# Part 6: Development profile (hidden)
+
+Every person's growth data (progression.md, Rob 2026-11-18; #2, approved 2026-11-19). Never shown as numbers; it
+replaced the old "potential" hidden trait (#27) and the named prospect types and development archetypes (02 2b).
+
+- **Rating potential** (one per rating, 0–99). Each rating's ceiling: rolled as current + room × the column's factor
+  (speed and movement 0.25, size and strength 0.6, technical 1.2, mental 1.3) ± noise, never below current. Read by
+  the weekly growth step. Never on screen. Locked 2026-11-18 (progression §2), 2026-11-19 (#2). **Audit: pending.**
+- **Overall potential.** Derived from his position's main rating potentials, weighted like his overall. Generated
+  players cap at about 92: "93 is potentially the best player in the league; 94–95 the best in league history." Shown
+  as a band, always (#25). Locked 2026-11-18, 2026-11-19 (progression §2). **Audit: pending.**
+- **Hard and soft potentials.** Size, strength and power and speed and movement are **hard** (growth stops there);
+  technical and mental are **soft** (past it, growth runs at a small share, at most +3 a rating). His overall never
+  ends more than +3 above his overall potential. Locked 2026-11-18 (progression §1–2). **Audit: pending.**
+- **Talent and room.** Talent is his level, never his shape; room is good now vs good later. Locked 2026-11-19 (#2
+  §4). **Audit: pending.**
+- **Development dials.** Four dials make his own curve: **growth timing** (0–2, centred on 1), **peak start**
+  (position base ±1 year), **peak length** (base ±1.5 years), **decline rate** (base ×0.7–1.4), each with a wide tail
+  (6 %, 2.5× spread) and an extreme tail (0.5 %, 4×). No dial setting is a bust or a boom. Locked 2026-11-19 (#2 §5).
+  **Audit: pending.**
+- **Column ages.** A peak start and peak end for each column (size and strength, speed and movement, technical,
+  mental) plus one **cliff age**. Speed first and hardest, mental last and gentlest; no peak before 21. Per-position
+  base ages: Not set (only in the superseded 02 2b). Locked 2026-11-18 (progression §6). **Audit: pending.**
+- **Injuries and potential.** Serious or worse injuries lower current ratings (earned back about 2× faster) and may
+  lower rating potentials (5 / 25 / 50 % for serious, severe, major; less with high healing); severe or major can
+  bring the cliff forward; mental only from concussions. Drafted (progression §7 says #33 is approved; #33's own
+  header says it isn't). **Audit: pending.**
+- **Development label** (a State word, weekly, fogged for others): Room to grow · Nearing his ceiling · In his prime
+  · Starting to decline · Declining · Recovering from injury. Locked 2026-11-18 (progression §10), 2026-11-20 (#24).
+  **Audit: pending.**
+
+---
+
+# Part 7: Preferences (1–20 importance)
+
+What a person wants from a job. Everyone carries every item (#163); only the ones his job touches move his mood
+(#27). Importance 1–20, most low and **2–4 that matter a lot**; items with a direction store both ("climate: warm,
+16"). Shown as words: None · Low · Some · Strong · Very strong, plus the direction (#24). Fogged: scouting shows the top
+one at 50 % character knowledge, all importances at 75 %, directions at 90 % (#36); asking him clears his top one
+(#88). Shift slowly with age (veterans toward winning; the young toward money and playing time). Locked 2026-11-16 (05
+L1, S1–S2), 2026-11-19 (#27), 2026-11-20 (#24).
+
+**What they drive:** morale (a preference's importance scales its reasons, #87 F1); contracts (years by security vs
+prove-it, role terms by playing time, #45); fit marks beside each one that matters (++ · + · · · − · −−); free agents
+rank offers by value, then preferences (#45, #40 A8). Coach fit goes on his relationship with the head coach, not
+morale (#87 F2).
+
+## Player items (05 S1)
+- **Winning** (contender now ↔ doesn't care). **Audit: pending.**
+- **Playing time and role.** **Audit: pending.**
+- **Money** (top dollar ↔ right fit). **Audit: pending.**
+- **Contract length** (security ↔ short "prove it"). **Audit: pending.**
+- **Hometown.** **Audit: pending.**
+- **Loyalty** to his original team. **Audit: pending.**
+- **Climate** (warm ↔ cold). **Audit: pending.**
+- **Market** (big stage ↔ quiet town). **Audit: pending.**
+- **Scheme fit.** **Audit: pending.**
+- **Home country** (international players). **Audit: pending.**
+- **Taxes** (take-home pay; each city None to Very high, #45). **Audit: pending.**
+- **Coaching style** (Player's coach ↔ Taskmaster; matches the coach tendency, #95). **Audit: pending.**
+- **Playing with friends** (college teammates, countrymen; from #5's friendships). **Audit: pending.**
+
+## Coach items (05 S1, #13)
+- **Winning**, **money**, **job security**, **control** (say in roster moves), **scheme freedom**, **market**,
+  **climate**, **hometown**, **taxes**. **Audit: pending.**
+
+Agents' and executives' items: Not set. The one master list (#27 grouped it differently: everyone, players,
+coaches) isn't reconciled with 05 S1: Not set.
+
+---
+
+# Part 8: Staff job ratings (1–20)
+
+**One shared list of 33 job ratings** that every person carries, players too (02 P9, Rob 2026-11-18; #163); each job
+reads the ones it needs. A role's fit = (2 × the mean of its primary ratings + the mean of its secondary) ÷ 3 (02 P9b,
+staff.json `roles`). Learning (Part 2) is outside the 33.
+
+## Scouting (5)
+"Judging those areas; coaches use these for practice reports" (02 P9). Each sets how accurate a judge's reads are in
+its area and whether notes get noticed (#36). Read by scouts, the director of player personnel and the GM (primary),
+coaches for practice reports (secondary, #28). College scouts weight projection and character ×2; pro scouts
+technique and mental ×2. Locked 2026-11-18 (02 P9), 2026-11-20 (#36).
+- **Athleticism.** Judging physical ratings. **Audit: pending.**
+- **Technique.** Judging technical ratings, proficiency, penalty proneness. **Audit: pending.**
+- **Mental.** Judging mental ratings, tendencies from tape, the mind traits. **Audit: pending.**
+- **Projection** (was potential; data key still `sc_potential`). Judging a player's future: potential and the career
+  arc. Renamed 2026-11-20. **Audit: pending.**
+- **Character.** Judging personality, leadership, adaptability, dirtiness. **Audit: pending.**
+
+## Coaching (10)
+- **Offence, Defence, Special teams.** Knowledge of that side; the game plan and situational football. Coordinators
+  primary; the head coach, position and QC coaches secondary. Locked 2026-11-18 (02 P9). **Audit: pending.**
+- **Technical.** Teaching technique; also proficiency in new positions and scheme learning; drives retraining. Position
+  coaches primary. Locked 2026-11-18. **Audit: pending.**
+- **Mental.** Teaching the mental side; drives scheme learning speed. Position coaches primary. Locked 2026-11-18.
+  **Audit: pending.**
+- **Physical.** All development of athletic ratings: strength, speed, agility, explosiveness. Position coaches and the
+  S&C coach primary. Locked 2026-11-18. **Audit: pending.**
+- **Game preparation.** Game planning and practice management: opponent reports, game plans, reading and hiding
+  tendencies, balancing intensity, fatigue and sharpness, the install. Head coach, coordinators, QC coaches. Locked
+  2026-11-18. **Audit: pending.**
+- **Play-calling.** Calling plays. Coordinators, and the head coach if he calls. Locked 2026-11-18. **Audit: pending.**
+- **Game management.** Clock, timeouts, 4th downs, challenges, adjustments. Head coach. Locked 2026-11-18. **Audit:
+  pending.**
+- **Influence.** Motivation, discipline, man management and culture in one: effort, standards, handling bad news and
+  egos, how strongly players drift toward the staff's personality; the head coach's sets the room's buy-in and
+  culture (#87). Locked 2026-11-18, 2026-11-23 (#87). **Audit: pending.**
+
+## Medical (4)
+- **Diagnosis.** Accuracy of injury reads and the injury-report designation (#94). Team doctor. **Audit: pending.**
+- **Treatment.** Recovery speed. Team doctor, head athletic trainer, physio. **Audit: pending.**
+- **Prevention.** Injury prevention; with the S&C coach, lowers football wear. Head athletic trainer. **Audit:
+  pending.**
+- **Conditioning.** The medical side of the body: fatigue recovery, load management, nutrition, wear, slowing
+  physical decline; not rating growth (that's Physical). S&C coach. Locked 2026-11-18 (02 P9). **Audit: pending.**
+
+## Business (5)
+- **Negotiation.** How hard he pushes, reads your limit and prices a deal (agents, #42); a GM's fewer wasted rounds
+  and about 3–5 % better prices. Locked 2026-11-21 (#42). **Audit: pending.**
+- **Cap management.** Definition Not set (read today for budgets, contract value, TV-money timing). **Audit:
+  pending.**
+- **Trades.** Definition Not set (a notes file calls it judgement noise). **Audit: pending.**
+- **Relationships.** Agents, GMs, free-agent appeal, media; an agent's pitch and goodwill (#42, #65); a coach's speed
+  at building chemistry (#87). Locked 2026-11-18, 2026-11-23. **Audit: pending.**
+- **Organisation.** Scout coverage, the board, logistics, scheduling, cost control; also **workload capacity** (about
+  10 ± 2, 04 A4) and a scout's speed on every track (#36); slips with age. Locked 2026-11-18. **Audit: pending.**
+
+## Group sliders (9): QB, RB, WR, TE, OL, DL, Edge, LB, DB
+They only scale a coach's Technical, Mental and Physical **down** for that group: effective = teaching × (1 − (20 −
+group) ÷ 30). Never on game day. FB falls under RB. Grow by coaching the group; a retired player starts at 14–18 for
+the groups he played (#95 T8). Locked 2026-11-18 (02 P9). **Audit: pending.** (Data has only the 24 ratings; the
+sliders aren't built.)
+
+---
+
+# Part 9: Job traits and leanings
+
+Carried by everyone (#163), acting only in a job that reads them.
+
+## Coach traits (0–2 each)
+00 §7; 04 T1 as amended by #95 (2026-11-26). The list is unsettled: #35 (parked) would cut QB whisperer, Technician
+and Motivator and add Coach developer and Networker. Each Drafted. **Audit: pending** for each.
+- **QB whisperer:** QB development.
+- **Technician:** technical growth.
+- **Teacher:** young players develop faster.
+- **Motivator:** effort and morale.
+- **Scheme guru:** faster proficiency in his roles.
+- **Evaluator:** sharper practice reports.
+- **Innovator:** opponents need longer to read his tendencies.
+- **Recruiter:** free agents want to play for him.
+
+## Scout biases (1–2 each, hidden)
+Size, speed, production, small schools, avoids character risks, favours a position (02 P6; technique in data). Small:
+at most about half a letter or half a round (±2 overall, ±3 potential in data); only his overall grades move. Shown
+up by hindsight reports (#76) and the review table (#111). Read when he judges players; who else (GMs, coaches) is
+#165, Not set. Locked 2026-11-16 (02 P6), 2026-12-01 (#111). **Audit: pending.**
+
+## Preferred schemes and scheme leans
+- **Preferred schemes:** one offence, one defence; hidden until scouted; only the play-callers' run; can shift with
+  exposure, by coachability. Players seeded from their fit. Locked 2026-11-17 (04 A2). **Audit: pending.**
+- **Scheme leans:** a lean toward each scheme family (−3 to +3); the strongest is his preferred scheme. Read by GMs
+  for hiring and scheme fit. Locked 2026-11-21 (#44 A4). **Audit: pending.**
+
+## GM philosophy (7 scales, 1–20)
+03 B9; #44 approved 2026-11-21. Read by GMs and executives; drift at most ±1 a season. Labels (Gambler, Moneyball,
+Old guard …) are read from them, never set (#44 A5). **Audit: pending** for each.
+- **Win now ↔ Rebuild.**
+- **Analytics ↔ Old school** (also read by head coaches: no model at 1, the full model at 20; #14, 2026-12-03).
+- **Ruthless ↔ Loyal.**
+- **Aggressive ↔ Cautious** (the Aggression tendency, #95).
+- **Trades picks ↔ Builds through the draft.**
+- **Spends in FA ↔ Thrifty.**
+- **Trades up ↔ Trades down.**
+- Plus **positional sliders** per group (±2), moving money about ±8 % at the ends.
+
+## Owner scales (5, 1–20, shown in 5 bands)
+#15 approved 2026-11-25; where #27 maps one onto the 9 personality traits, the trait is used instead (mapping Not
+set). **Audit: pending** for each.
+- **Patience:** very impatient ↔ very patient.
+- **Spending:** tight-fisted ↔ lavish.
+- **Time horizon:** win now at any cost ↔ a builder.
+- **Involvement:** hands-off ↔ meddling.
+- **Motive:** all about pride ↔ all about profit.
+
+**Football beliefs:** named in #27, Not set.
+
+---
+
+# Part 10: Derived labels (display only)
+
+Read from the numbers, never set; one word means one thing everywhere (#70, 2026-11-30). States change week to week
+(morale, development label); categories are what someone is (play style, personality type) (#24).
+
+- **Play style** (one per player; #108 approved 2026-11-30, #70). How he plays: the closest match of his ratings,
+  with the tendencies Rob put in them, to each style's weights. Style weights only choose the label; they never add
+  to a role grade or the overall. A new style takes over only when it beats the current one by a small margin,
+  checked once a season (#113). Shown as "overall · position · play style"; visible from 40 % football scouting.
+  **Audit: pending.**
+  - QB: Pocket passer · Conductor · Gunslinger · Extender · Dual threat
+  - RB: Between the tackles · Elusive back · Pass-catching back · Workhorse back · Speed back · Every down back
+  - FB: Lead blocker · Receiving fullback · Short-yardage runner
+  - WR: Deep threat · Possession · Route runner · Contested catch · YAC threat
+  - TE: Traditional TE · Pass catcher · Move TE
+  - OL: Road grader · Pass protector · Zone mover · Technician
+  - DL: Run stuffer · Penetrator · Power rusher
+  - Edge: Speed rusher · Power rusher · Edge setter · Outside linebacker
+  - LB: Run stopper · Coverage backer · Sideline chaser · Green dot
+  - CB: Press man · Off man · Cover 2 · Cover 3 · Cover 4 corner
+  - S: Centre fielder · Split safety · Box safety · Big nickel
+  - K/P: Big leg · Accurate
+- **Personality type** (renamed from archetype; #37, Rob 2026-11-28 and 2026-11-30). The closest profile to his
+  current traits, or **Balanced** when none is close. Natural leader · Professional · Grinder · Competitor · Mentor ·
+  Mercenary · Diva · Wildcard · Free spirit · Coaster · Me first · Loyalist · Showman · Stubborn · Hungry · Student ·
+  Sensitive · Private. Staff get the same types. Visible from 50 % character scouting. Profiles for the first eleven
+  are in data only: Not set here. **Audit: pending.**
+- **Overall and the verdict ladder.** Overall = best role grade (Part 5). Verdict for pros: Camp body · Backup ·
+  Starter · All-Conference · All-League (#70). **Audit: pending.**
+- **Development label:** Part 6. **Scheme proficiency words:** Unfamiliar · Learning · Competent · Proficient ·
+  Expert (Part 5). **Juke, pass block, run block:** Part 1.
+- **Position group.** How players are listed (02 2a). **Audit: pending.**
+
+---
+
+# Part 11: Mood and team measures
+
+Every number is a placeholder to tune.
+
+- **Morale** (each player, week to week; staff use the same ladder). Mood and morale are one thing (Rob 2026-11-22).
+  Dated reasons that fade (a benching about 4 weeks, a broken promise a season), shown as + / ++ or − / −−, never a
+  number. Levels and their on-field effect on his key technical ratings: **Happy +1 · Content 0 · Unsettled −2 ·
+  Unhappy −5 · Checked out −10**. Also loafing odds (never at professionalism 14+); spreads through his social group
+  by voice. Unhappy players ask more; Checked out won't extend. League spread 25 / 45 / 18 / 9 / 3 %. Locked
+  2026-11-23 (#87 F). **Audit: pending.**
+- **Boiling point** (each player, hidden). Pressure built from negative reasons; low resilience and professionalism
+  fill it faster. Breaks: minor 9+, major 13+, extreme 20+, the threshold shifted by ego (×0.75–1.25); after a break the
+  reasons count 50 / 25 / 0 %. Locked 2026-11-23 (#6). **Audit: pending.**
+- **Chemistry** (pairs, rolled up to groups, sides and the team). Do they play well together? From time together (70 /
+  85 / 95 / 100 % after 1–4 seasons, no fade); coaches' Relationships speeds it. Moves anticipation, play
+  recognition, pre-snap and each group's teamwork ratings (−5 to +3). A word on the five-step ladder plus New, with an
+  arrow and reasons, never a number. Locked 2026-11-23 (#87 A). **Audit: pending.**
+- **Buy-in** (the team, two lines: the head coach and you). Do they believe in the coach and you? The voice-weighted
+  average of relationships with the head coach and with you; moved by results against expectations, how you treat
+  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline, hustle and toughness (−4 to
+  +2) and the team's freelancing odds. Locked 2026-11-23 (#87 B). **Audit: pending.**
+- **Voices** (each player). Team leaders (at most 3) · Locker room voices · Core players · Low sway: earned standing ×
+  leadership (about ×0.6–1.4). Locked 2026-11-23 (#87 C). **Audit: pending.**
+- **The room** (the team). Electric · Positive · Calm · Tense · Toxic, read from morale and buy-in; extremes need both
+  past about 20 / 80 for about 6 weeks and are sticky. Toxic costs about 6–8 points a game; Electric adds 2–3. Locked
+  2026-11-23 (#87 D). **Audit: pending.**
+- **Social groups** (3–5 a team, each player in one). Formed by position, age, college, tenure, personality, country
+  when a minority; the channel morale spreads through. Locked 2026-11-18 (05 S4). **Audit: pending.**
+- **Momentum** (each game, −100 to +100, shown −5 to +5: Even · Stirring · Building · Rolling · Surging · On fire).
+  Moved by events, the crowd and leaders' plays; resisted by leadership, resilience and consistency; moves ±1 to ±5 on
+  a set list of mental, hidden-trait and technical ratings; the home edge comes from it. Locked 2026-11-29 (#90),
+  2026-12-02. **Audit: pending.**
+- **Freelancing and loafing odds.** Freelancing (ignores the call) from buy-in; loafing (a play at reduced effort)
+  from morale. The odds themselves: Not set. **Audit: pending.**
+- **Team culture and identity.** Culture is the head coach's Influence; earned team identity shows as a label and
+  strength (emerging · established · defining, 05 S8); the code of conduct (Lenient · Standard · Strict ·
+  Iron-fisted) sets a standing morale reason by traits (#107). **Audit: pending.**
+- **Approval and standing** (owner, staff, players, fans, media). 0–100 inside, shown as a five-step word and an
+  arrow (#41); the owner's standing in five areas (winning about 0.55, development, culture, goals, money; #15).
+  **Audit: pending.**
+- **Relationships** (person to person, −100 to +100). Hostile · Wary · Neutral · Good · Close (#5). **Audit:
+  pending.**
+
+---
+
+# Part 12: Person generation
+
+Rob 2026-12-06: every roll in person creation lives here, one section per roll, so entries point here instead of
+saying "bell curve" or "hard limits" without defining them. Built up entry by entry as #184 rules them; until a roll
+is ruled here, the code's version stands and is Not set.
+
+## The tail roll (shared)
+A body roll first picks its curve: **93.5%** the position's normal spread, **6%** a wide curve (spread × 1.6),
+**0.5%** an extreme curve (spread × 2.2); the result is clamped to the limits and rounded. Rolls past a limit land on
+it. (Weight's own spreads are set in the weight entry.) Code today: progression.cpp `tail_gauss`, `roll_body`.
+
+## Height roll (Locked 2026-12-06, Rob)
+| Group | Average | Spread | Limits |
+|---|---|---|---|
+| QB | 75.0 in (6'3") | 1.5 in | 70–80 in (5'10"–6'8") |
+| RB | 70.5 in (5'10½") | 1.5 in | 65–76 in (5'5"–6'4") |
+| FB | 72.5 in (6'0½") | 1.3 in | 68–77 in (5'8"–6'5") |
+| WR | 73.0 in (6'1") | 2.2 in | 65–80 in (5'5"–6'8") |
+| TE | 76.8 in (6'4¾") | 1.2 in | 73–81 in (6'1"–6'9") |
+| Tackle | 77.5 in (6'5½") | 1.0 in | 74–81 in (6'2"–6'9") |
+| Guard / center | 75.0 in (6'3") | 1.1 in | 72–78 in (6'0"–6'6") |
+| DL | 76.0 in (6'4") | 1.4 in | 72–81 in (6'0"–6'9") |
+| Edge | 76.2 in (6'4¼") | 1.2 in | 72–80 in (6'0"–6'8") |
+| LB | 74.0 in (6'2") | 1.2 in | 69–78 in (5'9"–6'6") |
+| CB | 71.5 in (5'11½") | 1.4 in | 67–76 in (5'7"–6'4") |
+| S | 72.4 in (6'0½") | 1.3 in | 68–77 in (5'8"–6'5") |
+| ST | 73.5 in (6'1½") | 2.0 in | 68–80 in (5'8"–6'8") |
+| Staff | 70.0 in (5'10") | 2.8 in | 65–80 in (5'5"–6'8") |
+
+- The limits are set group by group (not by a formula). OL is two body groups: tackles and guard/centers.
+- A **former player** who becomes staff keeps his playing height; other staff roll on the staff curve.
+- **QB example** (100 QBs): 5'10" 0.35% (1 in 280) · 5'11" 1.1% · 6'0" 4.0% · 6'1" 11.1% · 6'2" 20.7% · 6'3" 25.5% ·
+  6'4" 20.7% · 6'5" 11.1% · 6'6" 4.0% · 6'7" 1.1% · 6'8" 0.35%. About 1 roll in 400 on each side goes past a limit
+  and lands on it.
+- **Body links from height:** weight centre +6 lb and arm length centre +0.45 in for each inch over his group's
+  average; change of direction −1 an inch (the height entry, Part 1 §1).
+- **Derived from height:** shoulder height = 0.82 × height (no roll).
+
+## Still to add
+Weight (now and settled), arm length, hand size, the convert check; ratings, potentials and room; development
+dials; hidden traits; personality; tendencies; preferences; staff job ratings and traits; everything else rolled
+when a person is made.
+
+---
+
+# Known gaps (for #184)
+Found while building this bible; each goes to the audit, and fixes to the session that owns the code.
+1. **Coverage recognition** still has the data key `finding_space`, filed under Receiving (ratings.json:57,
+   card.h:62). The sim reads it only on the catchers (passplay.h:56, routes.cpp:96, :113) and the QB
+   (passplay.cpp:1436); nothing reads the card's `FindingSpace`; management sends finding space for catchers and
+   play recognition for the QB (sim_team.h:225, :341). Breaks #89 Part E 7 and #163.
+2. **Leg drive** is still `trucking` in data and the sim (#89 Part E 4).
+3. **Double teams** is filed under pass rush in data (ratings.json, card.h:75); Rob moved it to Run defence.
+4. **Tendencies** are 0–99 in data (ratings.json "tendencies"); the design is 1–20 with the sim converting.
+5. **Concentration's** data note says "drops and busted assignments"; #91 made it late reactions only.
+6. **Dirtiness's** data note says "which flags"; #91 made it how severe.
+7. **Body ratings** aren't on the rating card; where the sim reads them is for the audit.
+
+8. **Staff job ratings:** the design has 33; data has 24 (the 9 group sliders aren't built); the projection rating's
+   key is still `sc_potential`. Trades and cap management have no definition.
+9. **Coach traits:** the list is unsettled (#35 parked).
+10. **Injuries and potential:** progression.md calls #33 approved; #33's header says it isn't.
+11. **Preferences:** #27's master list and 05 S1's list differ; agents' and executives' items aren't defined.
+12. **Stale text:** 05 L2 still has freelancing under Checked out and 05 S4 the old leader tiers (#87 replaced both).

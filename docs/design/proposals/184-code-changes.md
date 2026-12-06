@@ -1,0 +1,46 @@
+# #184 Code changes: the list for one big update
+
+Rob 2026-12-06: every code change the Person Bible rulings need is added here as each entry is ruled. Nothing goes
+to the code sessions until Rob says so; then the whole list is sent at once. Each item names the ruling it comes from
+(person-bible.md). Grouped by the session that owns the code.
+
+**Status: collecting.** Not sent.
+
+## Sim (3d session: sim/)
+From **height** (Locked 2026-12-06):
+1. Send each player's **height and arm length** to the sim (today neither is sent).
+2. **Reach from the body:** shoulder height = 0.82 × height; standing reach = shoulder height + arm length; top reach
+   = standing reach + his jump. Read in every air-ball contest: high throws, contested catches, breakups,
+   interceptions, batted balls at the line, kick blocks. Replaces the same-for-everyone reach constants.
+3. **QB release point** = shoulder height + 0.8 × arm length (replaces the fixed release height).
+4. **Batted balls, in the lane:** a rusher on his feet, between QB and target, about 1–8 m out, the ball's path within
+   his arm's reach to the side; his **arm length sets the lane's width** (replaces the fixed side reach).
+5. **Batted balls, hands up:** each rusher keeps rushing until he gets his hands up. The situation sets the lean
+   (stalled on his block or too far to get home: usually up; a clean path: usually keeps rushing); **anticipation**
+   sets how early and reliably he reads the wind-up; a quicker QB release gives him less time; going up **costs him
+   rush** for that moment (slower to the sack if the QB pumps, holds or steps up; the cost needs tuning). Tendencies,
+   not rules. Replaces "every rusher on his feet in the lane gets his hands up".
+6. **Batted balls, the chance:** an S-curve on the gap (top reach − the ball's height at his spot): near 0 well over
+   his hands, 25% at a 12 cm gap, near 50% at most; cut down off to his side, with a blocker on him, with late hands.
+   Tuned so a 6'3" QB against an average 6'4" line is batted about 1.5–2% of throws, with the steepness table in the
+   height entry (short QB vs tall line about 2× the norm). Placeholder numbers.
+7. **Rename** the rating key `jumping_reach` to `jumping` (data, card, every reader).
+
+## Management (management session: mgmt/, data/players/)
+From **height** (Locked 2026-12-06):
+1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
+   ±2.5 sd); the tail roll as written there.
+2. **Split OL** into two body groups: tackles and guard/centers (their weight and arm curves come with the weight and
+   arm length rulings).
+3. **Staff heights:** rolled on the staff curve (average 5'10", spread 2.8 in, 5'5"–6'8"); a former player keeps his
+   playing height; shown on staff pages.
+4. **Height's rating links:** change of direction −1 an inch only; drop jumping, press and catch in traffic.
+5. **Tendency seeding:** height pushes no tendency (drop it from goes over the middle).
+6. **Scouting:** the scouts' size bias reads height and weight together; workouts (combine, pro day, private) report
+   height with a small wobble (about ±¼ in; check the scouting code first), your own players exact.
+7. **Display:** heights in feet and inches next to inches, e.g. 6'3" (75 in).
+8. **Rename** `jumping_reach` to `jumping` (with the sim's item 7).
+
+## Unreal (3d session: unreal/)
+From **height** (Locked 2026-12-06):
+1. **Scale each player's model by his height** (today every player is drawn ×1.1).
