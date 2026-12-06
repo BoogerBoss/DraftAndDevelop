@@ -2193,27 +2193,49 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 - **Pursuit:** intercept course from where the carrier was seen
   3 + 8 x (1 - pursuit) ticks ago, leading at most 1.5 s. Pursuit is the player's own pursuit
   rating (linebackers, DBs and linemen alike).
-- **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling. A tackler who breaks
-  down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed).
+- **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling - 0.3 x (aggression - 0.5) (Rob
+  2026-12-05: aggression is the chance to come in hot; 0.69 at aggression 100 and tackling 75, 0.99 at 0). A tackler who
+  breaks down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed), and arrives **under
+  control** when he's squarely in front (below).
 - **Attempt range:** within 0.9 m of touching. Beyond 0.45 m it's a lunge.
 - **The carrier's and the tackler's shares** (#34 step 3, section 31): below, every term in the
   tackler's tackling is x1.3, around 75, so even ratings play the same ("k" = 1.3). The carrier's
   terms ("c") are back to full, c = 1 (#34 the back, Rob 2026-11-21: step 3's 0.4 flattened every
   carrier, returners too).
-- **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
-  the floor and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The floor** (#89 13-15)
-  moves with the two men: 2% + 0.1 x (c x (elusiveness - 0.75) - k x (tackling - 0.75)), kept 0.5%-6% (2% at even
-  ratings, as before; 4% for a 95 juke against a 75 tackler). **The jukes apart** (#89
-  T3-32): "elusiveness" in every attempt is the juke the situation calls for, or the spin while he's spinning:
-  - a tackler going low (his willingness under 30): **hurdle**;
+- **Miss chance:** -0.125 + c x 0.35 x (E - 0.75) - k x 0.35 x (tackling - 0.75), between
+  the floor and 92% (it was -0.14 until the 2026-12-05 re-centre, below), with these added. **E** is the move he's
+  making: the juke he threw, the spin while he's spinning, else 0.75 - **no move, no juke** (Rob 2026-12-05; until
+  then every attempt read the juke its situation called for, moving or not). **The floor** (#89 13-15)
+  moves with the two men: 2% + 0.1 x (c x (E - 0.75) - k x (tackling - 0.75)), kept 0.5%-6% (2% at even
+  ratings). **The jukes apart** (#89 T3-32) - the juke the situation calls for:
+  - a tackler going low: **hurdle**. Whether he goes low is rolled once a play from his willingness (0.5 - (willingness
+    - 30) / 40: half the time at 30, always at 10, never from 50; Rob 2026-12-05 - it was his willingness under 30,
+    a tendency the carrier couldn't see);
   - one from the side or behind (more than 60 degrees off the carrier's heading): **stop and go**, letting him
     overrun it;
   - one in front, the carrier under 6 m/s: **jump cut**; at speed: **dead leg**.
 
-  Unsent, each is elusiveness (as before). Management still sends elusiveness as the five's average, read for a
-  kick returner's danger and the back's quality. Measured (test, 40 reps a run a coverage, an elusive back: seeks
-  contact 20), yards a carry at 40 / 99: all the jukes 4.41 / 4.76, dead leg 4.50 / 4.63, stop and go 4.42 / 4.66,
-  spin 4.48 / 4.50, jump cut 4.47 / 4.44. The jump cut moves nothing: a tackler near the line arrives under control
+  **Moves are chosen** (Rob 2026-12-05): the AI carrier throws the juke the tackler calls for with chance 0.45 + 0.5 x
+  **vision** (0.83 at 75, 0.93 at 95, 0.73 at 55); misread, one of the other three - it reads its own rating and
+  keeps 0.4 of the juke's bonus. The human carrier gets the right one for now (planned: a button for each move,
+  details to come). The AI makes a move each tick a tackler closes inside 2.8 m with chance 0.08 in front (the mix
+  below), and from the side or behind - only when that man is gaining over 1.5 m/s inside 2 m, so the move has upside
+  - with chance 0.04: the juke (stop and go, by vision) 75%, the spin 25%. Unsent, each juke is elusiveness (as
+  before).
+
+  **The juke chance** (Rob 2026-12-05: "backs and WRs should juke whenever they see the chance"): a back or wide
+  receiver with the ball (not the QB, a tight end or the fullback) gets one look at each tackler's approach, about 0.2 s
+  before the man can strike: past the line of scrimmage (behind it the run's own cuts steer him), one free tackler
+  closing in front, nobody else free within 3 m of him - that's a chance. He **sees** it with chance 0.4 + 0.6 x
+  vision (0.85 at 75, 0.97 at 95, 0.73 at 55) and jukes; a power runner takes the man on instead with chance (seeks
+  contact - 50) / 50 (never at 50 and under, 0.6 at 80, always at 100): the stiff arm 2/3, the truck 1/3. A **false chance** (a second man inside 3 m)
+  fools a poor reader: he jukes into it with chance 1.6 x (0.75 - vision) - 0.72 at 30, none from 75 up. The juke's
+  cut goes downhill now (sideways 1, forward 1; it was forward 0.35 - with the juke chance that cost 0.16 yards a
+  carry) and makes a man under control miss 0.2 more (was 0.12). Kick returners stay on the old mix for now: with the
+  juke chance kickoffs came back to the 36 instead of the 27 (coverage arrives flat out, every man a chance), to be
+  tuned with returns. Management still sends elusiveness as the five's average, read for a
+  kick returner's danger and the back's quality. Measured: the jukes' worth is in the rework's Measured entry below (with no move, no juke and before the juke chance
+  they were worth under 0.1 yards a carry from 40 to 99; with it, 0.45, as when every tackle read them). The jump cut moves nothing: a tackler near the line arrives under control
   and the miss chance sits at its 2% floor, so how elusive the carrier is doesn't show. Its natural home is the cut in
   the hole, with the movement ratings (#89 13-15): since then the floor moves with the juke (above), and once agility
   is sent the jump cut reads jump cut + (agility - 75) / 2 (agility against his position, section 39). Measured at
@@ -2225,16 +2247,56 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
   | Situation | Added to the miss chance |
   |---|---|
-  | Out of control | +0.08 |
+  | Out of control | +0.08 x his recognition's cost (below) |
   | Closing over 6 m/s | +0.05 |
-  | Juke in front | +0.12 under control, +0.45 out of control |
+  | Juke in front (from the side or behind: the stop and go only) | (+0.2 under control, +0.2 + 0.33 x the recognition cost out of control; 0.12 before the juke chance) x (1 + 3 x (the juke - 0.75)), within x0.1-2 (x1.6 at 95, x0.4 at 55); the wrong juke x0.4 |
   | Spin | +0.12 |
   | Stiff-arm in front | +0.10 x sa (below) |
-  | Dive | -0.10 |
+  | Carrier's dive (for the line) | -0.10 |
   | Lunge | +0.22 per m |
   | From a block | +0.15 |
+  | The tackler's dive | +0.05 (on top of the lunge) |
+  | The tackle he went for | big hit +0.05, wrap-up -0.05 |
+
+  **Under control** (Rob 2026-12-05): slower than 75% of his sprint, closing under 3 m/s, or he broke down and is
+  squarely in front (it was only the first two - head-on, nearly every tackler counted as out of control, so
+  breaking down decided little). **What arriving out of control costs** is his **play recognition**: x clamp(1 + 2.5
+  x (0.75 - recognition), 0.3, 1.7) - x0.5 at 95, x1.5 at 55. (Aggression no longer adds misses: it was +-0.04 at 100
+  / 0.) **Hit or wrap picks the tackle** (Rob 2026-12-05): each attempt he goes for the big hit with chance hit or
+  wrap / 100, else the wrap-up; the type carries the odds - the old ends: big hit +0.05 misses, -0.10 wraps, a big
+  hit's fumble chance x1.8; wrap-up -0.05, +0.10, x0.2. Out of a block or on a dive it's neither. His tackling decides
+  how well he executes either.
 
   A miss leaves him 36 ticks to recover.
+- **The AI dive** (Rob 2026-12-05; the user's is rulebook 38): the tackler lays out within 2 m of touching
+  (`kDiveReach`), as the user's does - an attempt from further out (the lunge, plus 0.05), never a wrap (at the
+  ankles, it's an arm tackle whose trip roll is 0.25 lower); missed, he's on the ground.
+  - **His last chance:** the nearest free tackler to the carrier, the carrier in full flight (over 6 m/s), running
+    away from him (over 3 m/s straight away) and he isn't gaining - or the carrier inside 5 yd of the goal line and
+    he isn't squarely in front. One look: he dives with chance 0.12 + 0.6 x (recognition - 0.75) + 0.4 x
+    (aggression - 0.5), within 0.05-0.9.
+  - **Misjudged:** still gaining, once an approach: 0.003 + 0.2 x (0.75 - recognition, if under) + 0.08 x
+    (aggression - 0.5), within 0-0.2.
+  - Never the user's tackler (`ContactSystem::set_human`, every tick of user defence): he dives with the button.
+  - Measured (test): a chase he's losing, 300 each - recognition 95 and aggression 90 dive 115 times (105 got hands
+    on him), 40 and 10 12; the pursuit drill (a chaser who'll catch him), misjudged dives 16 / 20 in 400.
+- **Measured** (the rework with the juke chance, against the old tackling on the same tree, Rob 2026-12-05):
+  `tune --qbstats 300`: 7.07 yards an attempt (6.97 before), designed runs 4.66 yards a carry (4.45), yards before
+  contact 2.55 (2.69), tackles missed 9.6% of attempts (5.4%), forced fumbles 0.85 a game (1.02), AI dives 2.3 a
+  team-game (80% got hands on him), carrier moves 36.8 a team-game (25.5), AI jukes 24.3 (19% the wrong one), tackles
+  tried into a live juke 11.9, juke chances 13.9 (84% seen). The card (`--game 400`): 21.6 points a team-game (21.1),
+  3rd-down conversions 38.9%, 4.15 yards a carry (3.94), kickoffs returned to the 27.6, lost fumbles 0.33 (0.40).
+  Paired (75 -> 95): the five jukes +0.72 points a game (t 3.8; +0.25 yards a play) - before the juke chance unclear,
+  under 0.3; vision unclear in the paired mix, +0.45 yards a carry on zone runs (test: vision 30 / 99, 4.03 / 4.48). Tests:
+  one man head on, a juker jukes 263 times in 300 reps (the old mix 43); vision 30 sees 60% of his chances and jukes
+  159 times into a second man, 99 sees 99% and never does. Slow tests: all four jukes 40 / 99 4.48 / 4.94 yards a
+  carry, dead leg 4.48 / 4.94, stop and go 4.73 / 4.71 (the side moves that call for it are rare); a busted fit +0.10
+  (the back jukes the lone man it leaves); the returns coach +0.39 on kickoffs (+0.57 before: the AI's dive catches a
+  returner his lanes sprang).
+  40 and 99 is tackled identically; a human's juke at 2.6 m makes a head-on tackler miss 0.5% at jukes 40, 27% at
+  99; wrong jukes 37% at vision 30, 7% at 99; with a juke thrown at a head-on tackler, misses 12% patient
+  (recognition 40), 30% aggressive (40), 16% aggressive (95). The re-centre: the base -0.14 -> -0.125; AI dives
+  were first 8 a team-game and cost 0.45 yards a carry, before the last-chance and nearest-man rules.
 - **Wrap or arm tackle:** wrap chance 0.65 + k x 0.5 x (tackling - 0.75) - c x 0.3 x (break tackle -
   0.75), between 5% and 95% (it was 0.5 + 0.5 x tackling - 0.3 x break tackle), adjusted:
 
@@ -2257,9 +2319,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   - **Strength:** base x (1.1375 + c x 0.25 x (leg drive - 0.75)) and drive x (1.1 + c x 0.2 x
     (leg drive - 0.75)) (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle). The truck move: drive 1.2 + 0.3 x leg
     drive, base 1.2 + 0.4 x leg drive.
-  - **Juke:** drive 2.35 + c x (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness -
-    0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness). Elusiveness here is the juke its
-    situation calls for as it starts (#89 T3-32, above).
+  - **Juke:** the stick sideways 1, forward 1 (forward 0.35 until the juke chance, 2026-12-05); drive 2.35 + c x
+    (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness - 0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness). Elusiveness here is the juke he
+    threw (#89 T3-32; the AI's read by vision, above).
     Each tackler wrapped on him cuts his base to 72%.
   - **Spin out of an arm tackle:** chance 0.3 + c x 0.5 x (spin - 0.75) - k x 0.5 x (tackling -
     0.75), between 5% and 80%.
@@ -3606,9 +3668,10 @@ the grid probe (2,000 fast-mode games, points a game for the side that has it, g
 - **Ball hawk** (`SkillRatings::ball_hawk`; defenders): on a ball he can play - undercutting it in the air or at
   the catch - the pick chance x the hawk and the swat chance x(2 - the hawk); the hawk is half the common lean,
   0.6 at 1 to 1.4 at 20 (`hawk()`). His ball skills set both chances.
-- **Hit or wrap** (`hit_or_wrap`; tacklers): with h = t/100 - 0.5, his miss chance +0.10 h (+5% at 20, -5% at 1),
-  his wrap chance -0.20 h (the hitter arrives to hit, so more arm tackles), and a big hit's fumble chance
-  x(1 + 1.6 h) (x1.8 at 20, x0.2 at 1). His tackling and hit power still set the base chances.
+- **Hit or wrap** (`hit_or_wrap`; tacklers): picks the tackle (Rob 2026-12-05, section 18) - the big hit with chance
+  t/100, else the wrap-up; the big hit misses +0.05, wraps -0.10 and its fumble chance is x1.8, the wrap-up -0.05,
+  +0.10, x0.2 (the old ends: it was +0.10 h on the miss, -0.20 h on the wrap, x(1 + 1.6 h), h = t/100 - 0.5 - the
+  same on average). His tackling and hit power still set the base chances.
 - **Goes for sack** (`LinemanRatings::goes_for_sack`; rushers): an edge rusher's arc is 1.3 m outside his man
   x(1 + 0.2 h) (the hunter's wide speed rush), and a hunter bends up to 2 m x 2h deeper than the QB (he can run
   past him); his moves go inside 20% x the lean of the time (4% at 1, 36% at 20); and on a designed run a hunter
@@ -3780,7 +3843,7 @@ mode, 2,000 games; points a game, about +-0.35 each), before -> after:
 | | Change | Before | After |
 |---|---|---|---|
 | QB throws deep | the help defender he doesn't see: x(0.5 + throws deep) - a checkdown QB misses it half as often, a gunslinger half again as often | -1.30 / +0.89 | -0.80 / +0.05 |
-| Defenders' aggression | a tackle's miss chance +-0.04 at 100 / 0 - the patient one arrives under control | -1.07 / +0.43 | -0.73 / -0.17 |
+| Defenders' aggression | a tackle's miss chance +-0.04 at 100 / 0 - the patient one arrives under control (Rob 2026-12-05: now how often he breaks down, section 18) | -1.07 / +0.43 | -0.73 / -0.17 |
 | QB throw away | the strip-sack (pocket, above) is the holder's cost; the lean halved (x0.6 to x1.4); and a QB above 10 won't force a pressured throw (the bar +1.2 m x (throw away - 0.5)) | +0.93 / -0.30 | +0.35 / -0.20 |
 | Over the middle | the contested catch x0.8 to x1.2 (was 0.6 to 1.4); a tip in traffic x L twice | -0.44 / +0.79 | -0.22 / +0.37 |
 | QB seeks contact | the slide 4 yd at 1, 2 yd at 20 (was 5 / 1) | -0.42 / +0.59 | -0.26 / +0.29 |

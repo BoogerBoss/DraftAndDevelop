@@ -181,7 +181,8 @@ TEST_CASE("a dive in reach is a tackle attempt; out of reach he's on the ground"
 {
     for (int far = 0; far < 2; ++far) {
         int grabbed = 0, downed = 0;
-        for (std::uint64_t seed = 1; seed <= 60; ++seed) {
+        // (200 tries: a lunge from 1.2 m misses about 7.5% - 60 left the near count at the mercy of the draws.)
+        for (std::uint64_t seed = 1; seed <= 200; ++seed) {
             World w(seed);
             const BodyId c = w.add_body(Side::Offense, BodyParams{}, {0, 0});
             const BodyId t = w.add_body(Side::Defense, BodyParams{}, {far ? Scalar(5) : Scalar(2), 0}, {-1, 0});
@@ -194,9 +195,9 @@ TEST_CASE("a dive in reach is a tackle attempt; out of reach he's on the ground"
         }
         if (far) {
             CHECK(grabbed == 0);
-            CHECK(downed == 60);
+            CHECK(downed == 200);
         } else {
-            CHECK(grabbed > 15); // a lunge from 1.2 m out: it misses often, but not always
+            CHECK(grabbed > 50); // a lunge from 1.2 m out: it misses sometimes, but not often
             CHECK(downed > 5);
         }
     }

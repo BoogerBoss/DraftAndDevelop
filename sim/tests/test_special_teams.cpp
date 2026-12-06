@@ -131,7 +131,9 @@ TEST_CASE("the special teams coordinator: a strong one's returns go further than
     };
     const double good = returns(100), poor = returns(0);
     MESSAGE("kick returns: return coach 100 " << good << " yd, 0 " << poor);
-    CHECK(good > poor + 0.5);
+    // +0.57 before the tackle rework; +0.32 after (10,000 kicks; +0.45 with the AI's dives off): the dive catches a
+    // returner the coach's lanes sprang (Rob 2026-12-05).
+    CHECK(good > poor + 0.25);
 }
 
 TEST_CASE("fakes and return fouls happen, rarely" * doctest::test_suite("slow"))

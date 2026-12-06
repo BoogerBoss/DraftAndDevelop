@@ -154,6 +154,7 @@ void PassPlay::user_defence(const Input& in, std::vector<BodyInput>& frame)
         user_ball_kind_ = (pressed & kButtonFourth) ? 1 : (pressed & kButtonTertiary) ? 2 : 3;
     }
     if (!in_air && (pressed & kButtonTertiary)) user_dive(); // (with the ball in the air X is the swat)
+    if (contact_) contact_->set_human(user_def_); // he dives with the button only (rulebook 18: the AI dive skips him)
     const Body& b = w_.body(user_def_);
     // On the ground, or holding on to the carrier: the tackle plays out as the sim has it.
     if (b.is_down() || (contact_ && contact_->gripping(user_def_))) return;

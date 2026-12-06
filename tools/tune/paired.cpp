@@ -166,7 +166,15 @@ std::vector<Row> rows()
         [](const PassSetup& s, const PassReport&, const PassReport&) { return designed_run(s) && (s.personnel == 21 || s.personnel == 22); }, yds);
     // The back: his carries.
     add("speed", "back", "yards", O, 1, bk(&SkillRatings::speed), runs, yds);
-    add("elusiveness (the jukes)", "back", "yards", O, 1, bk(&SkillRatings::elusiveness), runs, yds);
+    // The jukes (Rob 2026-12-05: no move, no juke - each counts only when he throws it, so elusiveness alone, their
+    // average, moves nothing once they're sent): all five together as management sends them, then each.
+    add("the jukes, all five", "back", "yards", O, 1,
+        [](PassSetup& s, int d) { SkillRatings& b = s.receivers[4]; b.elusiveness = b.spin = b.dead_leg = b.jump_cut = b.hurdle = b.stop_go = d; }, runs, yds);
+    add("spin", "back", "yards", O, 1, bk(&SkillRatings::spin), runs, yds);
+    add("dead leg", "back", "yards", O, 1, bk(&SkillRatings::dead_leg), runs, yds);
+    add("jump cut", "back", "yards", O, 1, bk(&SkillRatings::jump_cut), runs, yds);
+    add("hurdle", "back", "yards", O, 1, bk(&SkillRatings::hurdle), runs, yds);
+    add("stop and go", "back", "yards", O, 1, bk(&SkillRatings::stop_go), runs, yds);
     add("break tackle", "back", "yards", O, 1, bk(&SkillRatings::break_tackle), runs, yds);
     add("vision", "back", "yards", O, 1, bk(&SkillRatings::vision), runs, yds);
     add("balance", "back", "yards", O, 1, bk(&SkillRatings::balance), runs, yds);

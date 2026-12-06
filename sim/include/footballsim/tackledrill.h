@@ -28,6 +28,7 @@ struct TackleDrillSetup {
     std::uint64_t seed = 1;
     Scalar goal_yards = 30;
     Scalar time_limit = 8;
+    bool juker = false; // a back or receiver: jukes whenever he sees the chance (rulebook 18)
 };
 
 enum class TackleOutcome : std::uint8_t { InProgress, Down, Touchdown, OutOfBounds, Fumble, Timeout };

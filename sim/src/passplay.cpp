@@ -2473,7 +2473,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap, dr.aggression});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap, dr.aggression, dr.play_recognition});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
@@ -2483,9 +2483,14 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
                                CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                                              rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility},
+                                                              rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility, rr.vision},
                                tacklers, yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
     if (setup_.to_go > 0) contact_->set_line_to_gain(yards(Scalar(setup_.to_go)));
+    // Backs and wide receivers juke whenever they see the chance (Rob 2026-12-05, rulebook 18); not the QB, a tight end
+    // or the fullback.
+    for (int i = 0; i < 5; ++i)
+        if (receivers_[std::size_t(i)] == carrier_)
+            contact_->set_juker(i != te_ && i != te2_ && i != wing_ && i != flex_ && i != fb_);
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -40,7 +40,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 // Roughly normal, mean 0, sd 1 (four uniforms).
 Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit() + r.next_unit() - 2) * Scalar(1.7320508); }
 
-TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap, s.aggression}; }
+TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap, s.aggression, s.play_recognition}; }
 
 // Special teams (backlog #48).
 constexpr Scalar kStCoachEdge = Scalar(0.45); // the coordinators' share of a block's edge (overnight queue Q3: 0.8 made a 98 coordinator +1.6 a game, 0.35 +0.44; T)
@@ -507,11 +507,14 @@ void KickPlay::catch_or_land()
         }
         SkillRatings& rr = setup_.returner;
         const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility};
+                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility, rr.vision};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});
         contact_ = std::make_unique<ContactSystem>(w_, returner_, cr, t, kGoal100, kTicksPerSecond * 2 / 10);
+        // Not a juker yet (Rob 2026-12-05): with the juke chance kickoffs started at the 36 (the 27 without) - coverage
+        // arrives flat out, every man a chance against one out of control. The old move mix until returns are tuned.
+        contact_->set_juker(false);
         report_.return_yards = 0;
     };
     // (Fast mode: the ball still moves a tick at a time, so the catch isn't stepped over.)

@@ -118,6 +118,7 @@ TEST_CASE("clutch: a big moment lifts the clutch and takes from the rest")
         gs.seed = 9700 + std::uint64_t(g);
         gs.rules.momentum.on = false; // (clutch alone: momentum moves hands too, #90)
         gs.rules.injuries.on = false; // (and a hurt man plays with a dip, #93)
+        gs.rules.energy.on = false;   // (and a tired one: a point of hands off on a long drive)
         for (Team& t : gs.teams) {
             every_player(t, [](auto& r) { r.concentration = 20; }); // few lapses: see clutch alone
             t.qb.clutch = 1;

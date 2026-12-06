@@ -75,6 +75,7 @@ TackleDrill::TackleDrill(const TackleDrillSetup& setup) : setup_(setup), w_(setu
         list.emplace_back(id, setup.tacklers[i]);
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_, setup.carrier, list, goal_x());
+    contact_->set_juker(setup.juker);
 }
 
 Scalar TackleDrill::goal_x() const { return yards(setup_.goal_yards); }

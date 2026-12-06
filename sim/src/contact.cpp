@@ -28,7 +28,43 @@ constexpr Scalar kHitMiss = Scalar(0.05);
 constexpr Scalar kHitWrap = Scalar(0.10);
 constexpr Scalar kHitFumble = Scalar(0.8);
 constexpr Scalar kSeekFumble = Scalar(0.6); // seeks contact (#74): a big hit's fumble chance x(1 +- this) at 100 / 0
-constexpr Scalar kAggMiss = Scalar(0.04);    // aggression: misses +-this at 100 / 0 (evening the ends)
+// Rob 2026-12-05 (rulebook 18): aggression is the chance to overrun, not the overrun - the all-out tackler (100)
+// breaks down kAggHot less often (0: kAggHot more), so he arrives hot; play recognition decides what arriving hot costs:
+// the out-of-control misses x clamp(1 + kRecHot x (0.75 - recognition), kRecHotMin, kRecHotMax) - x0.5 at 95, x1.5 at 55.
+constexpr Scalar kAggHot = Scalar(0.15);
+constexpr Scalar kRecHot = Scalar(2.5), kRecHotMin = Scalar(0.3), kRecHotMax = Scalar(1.7);
+Scalar hot_cost(const TacklerRatings& r) { return clamp(1 + kRecHot * (Scalar(0.75) - unit(r.play_recognition)), kRecHotMin, kRecHotMax); }
+// Moves are chosen (Rob 2026-12-05): the AI carrier reads the right juke with chance kReadJuke + kReadJukeV x vision
+// (0.83 at 75, 0.93 at 95, 0.73 at 55); the wrong one keeps kWrongJuke of the juke's bonus against the man in front.
+constexpr Scalar kReadJuke = Scalar(0.45), kReadJukeV = Scalar(0.5), kWrongJuke = Scalar(0.4);
+// The AI carrier's move: each tick a tackler closes within 2.8 m, chance kMoveChance (was 0.08 when his elusiveness
+// counted without a move; moves are now the only way it counts - Rob 2026-12-05).
+// The miss chance's base (Rob 2026-12-05 re-centre: -0.14 -> -0.125 once breaking down meant under control and
+// elusiveness counted only through moves).
+constexpr Scalar kMissBase = Scalar(-0.125);
+constexpr Scalar kMoveChance = Scalar(0.08), kMoveSide = Scalar(0.04), kMoveSideGain = Scalar(1.5); // (from the side or behind: kMoveSide)
+// The juke chance (Rob 2026-12-05: backs and receivers juke whenever they see the chance): past the line of scrimmage
+// (behind it the run's own cuts steer him), one free tackler closing in front, kChanceLead s from his strike, no other free tackler within kChanceClear m of the carrier. He sees it with chance
+// kSeeChance + kSeeChanceV x vision (0.85 at 75, 0.97 at 95, 0.73 at 55); a power runner takes him on instead with
+// chance (seeks contact - 50) / 50 (never at 50 and under, 0.6 at 80, always at 100): the stiff arm 2/3, the truck 1/3. A false chance (a second man inside
+// kChanceClear) fools a poor reader: he jukes into it with chance kFalseChance x (0.75 - vision), none from 75 up (0.72 at 30).
+constexpr Scalar kChanceLead = Scalar(0.2), kChanceClear = Scalar(3), kSeeChance = Scalar(0.4), kSeeChanceV = Scalar(0.6);
+constexpr Scalar kFalseChance = Scalar(1.6);
+constexpr Scalar kJukeCalm = Scalar(0.2); // the juke's miss bonus on a man under control (0.12 until the juke chance, Rob 2026-12-05)
+constexpr Scalar kJukeHot = Scalar(0.33); // ... and the extra on one out of control, x his recognition's cost
+constexpr Scalar kJukeFwd = Scalar(1.0); // the juke's cut: sideways 1, forward this (0.35 until the juke chance, Rob 2026-12-05)
+constexpr Scalar kJukeSkill = Scalar(3.0); // the juke's bonus x clamp(1 + this x (its rating - 0.75), 0.1, 2): x1.72 at 99, x1.6 at 95, x0.4 at 55, x0.1 at 40
+// The AI dive (rulebook 18): within kDiveReach, the carrier in full flight (over kDiveFlight m/s), running away from
+// him (over kDiveAway m/s) and he isn't
+// gaining (closing under kDiveGain m/s), or the carrier
+// inside kDiveGoal of the goal line with the tackler not squarely in front - his last chance: he lays out with chance
+// kDiveLast + kDiveRec x (recognition - 0.75) + kDiveAgg x (aggression - 0.5) (0.05-0.9). Still gaining, he may
+// misjudge one, once an approach: kDiveEarly + kDiveEarlyRec x (0.75 - recognition, if under) + kDiveEarlyAgg x
+// (aggression - 0.5) (0-0.2). Only the nearest free man; one look at each an approach.
+constexpr Scalar kDiveGain = Scalar(0), kDiveAway = Scalar(3), kDiveFlight = Scalar(6), kDiveGoal = Scalar(5 * 0.9144);
+constexpr Scalar kDiveLast = Scalar(0.12), kDiveRec = Scalar(0.6), kDiveAgg = Scalar(0.4);
+constexpr Scalar kAnkleTrip = Scalar(0.25); // a dive's grip is at the ankles: the trip roll 0.25 lower (0.47 at even ratings)
+constexpr Scalar kDiveEarly = Scalar(0.003), kDiveEarlyRec = Scalar(0.2), kDiveEarlyAgg = Scalar(0.08);
 Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * unit(r.hit_power) + Scalar(0.4) * (unit(r.willingness) - Scalar(0.5)); }
 
 // Falling forward: m of fall per m/s of the pile's speed, and what a gang tackle leaves of it.
@@ -96,7 +132,10 @@ ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& car
         Tackler t;
         t.id = id;
         t.r = r;
-        t.breaks_down = w_->rng().next_unit() < Scalar(0.35) + Scalar(0.65) * unit(r.tackling);
+        // He breaks down on his tackling; the aggressive one comes in hot more often (Rob 2026-12-05).
+        t.breaks_down = w_->rng().next_unit() < Scalar(0.35) + Scalar(0.65) * unit(r.tackling) - 2 * kAggHot * (unit(r.aggression) - Scalar(0.5));
+        // Willingness: the ankle tackler goes low - half the time at 30, always at 10, never from 50 (the hurdle's cue).
+        t.goes_low = w_->rng().next_unit() < clamp(Scalar(0.5) - (static_cast<Scalar>(r.willingness) - 30) / 40, Scalar(0), Scalar(1));
         tacklers_.push_back(t);
     }
     trail_.fill(w_->body(carrier_).pos);
@@ -146,17 +185,16 @@ void ContactSystem::start_move(CarrierMove m, int side)
     if (m == CarrierMove::Dive) dive_ticks_ = timing(m).windup + timing(m).active;
 }
 
-// #89 T3-32: the juke a situation calls for, and the card rating it reads: over a tackler going low (willingness
-// under kHurdleLow) the hurdle; one coming from the side or behind (not within kStopFront of straight ahead) the
+// #89 T3-32: the juke a situation calls for, and the card rating it reads: over a tackler going low (goes_low: what
+// he's doing, from his willingness - Rob 2026-12-05) the hurdle; one coming from the side or behind (not within kStopFront of straight ahead) the
 // stop-and-go, letting him overrun it; one in front, under kJumpCutSpeed m/s the jump cut, at speed the dead leg.
-constexpr int kHurdleLow = 30;
 constexpr Scalar kStopFront = Scalar(0.5), kJumpCutSpeed = Scalar(6);
 JukeKind ContactSystem::juke_kind_for(const Tackler* t) const
 {
     const Body& c = w_->body(carrier_);
     if (t) {
         const Body& b = w_->body(t->id);
-        if (t->r.willingness < kHurdleLow) return JukeKind::Hurdle;
+        if (t->goes_low) return JukeKind::Hurdle;
         if (dot(normalized_or(b.pos - c.pos, forward()), normalized_or(c.vel, forward())) < kStopFront) return JukeKind::StopGo;
     }
     return length(c.vel) < kJumpCutSpeed ? JukeKind::JumpCut : JukeKind::DeadLeg;
@@ -217,7 +255,41 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         // behind his own line into the pile, and runs from the 1 lost yards 30-47% of the time).
         if (goal_x_ - c.pos.x < Scalar(1.3) && c.vel.x > 1 && nearest_d < 3) {
             start_move(CarrierMove::Dive, away_side);
-        } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < w_->chance(Scalar(0.08))) {
+        } else if (juker_ && c.pos.x > 0 && in_front && closing && !nearest->chance_rolled // (past the line: x 0 is the snap's)
+                   && (nearest_d - t.params.radius - c.params.radius - kAttemptMargin)
+                          <= kChanceLead * dot(t.vel - c.vel, -normalized_or(to_t, fwd))) {
+            // The juke chance (above): looked at once an approach.
+            const_cast<Tackler*>(nearest)->chance_rolled = true;
+            bool alone = true;
+            for (const Tackler& o : tacklers_) {
+                if (&o == nearest || o.link != kNoLink) continue;
+                const Body& ob = w_->body(o.id);
+                if (!ob.is_down() && length(ob.pos - c.pos) < kChanceClear) alone = false;
+            }
+            bool go = false;
+            if (alone) {
+                ++stats_.chances;
+                if (rng01() < kSeeChance + kSeeChanceV * unit(cr_.vision)) {
+                    ++stats_.chances_seen;
+                    go = true;
+                }
+            } else if (rng01() < kFalseChance * max(Scalar(0), Scalar(0.75) - unit(cr_.vision))) {
+                ++stats_.false_chances;
+                go = true;
+            }
+            if (go) {
+                if (rng01() < max(Scalar(0), (static_cast<Scalar>(cr_.seeks_contact) - 50) / 50))
+                    start_move(rng01() < Scalar(2) / 3 ? CarrierMove::StiffArm : CarrierMove::Truck, away_side); // lowers the shoulder
+                else
+                    start_move(CarrierMove::Juke, away_side);
+            }
+        } else if (!in_front && dot(t.vel - c.vel, -normalized_or(to_t, fwd)) > kMoveSideGain && nearest_d < Scalar(2.0)
+                   && rng01() < w_->chance(kMoveSide)) {
+            // From the side or behind (Rob 2026-12-05, moves are chosen): only when he's about to be caught (the man
+            // gaining over kMoveSideGain m/s, inside 2 m) - no power move: the stop-and-go lets him overrun it (the
+            // juke, picked by vision), or the spin out of his reach. (Earlier, the cut cost more speed than it saved.)
+            start_move(rng01() < Scalar(0.75) ? CarrierMove::Juke : CarrierMove::Spin, away_side);
+        } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < w_->chance(kMoveChance)) {
             // One mix for every carrier (#34 the back, T): juke 0.45, spin 0.1, stiff-arm 0.3, truck 0.15.
             // Each rating now only helps its own moves. (It was a switch - elusiveness at least break
             // tackle: juke 0.6, spin 0.15, stiff-arm 0.25; else truck 0.45, stiff-arm 0.4, juke 0.15 - and
@@ -247,7 +319,19 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     }
     first_input_ = false;
     if (move_ == CarrierMove::Juke && move_tick_ == 0) { // #89 T3-32
+        // Moves are chosen (Rob 2026-12-05): the juke the tackler calls for; the AI reads it with his vision, and
+        // misread throws one of the other three. (The human's buttons will pick it - for now he gets the right one.)
         juke_kind_ = juke_kind_for(nearest);
+        juke_right_ = true;
+        if (!human) {
+            ++stats_.jukes;
+            if (rng01() >= kReadJuke + kReadJukeV * unit(cr_.vision)) {
+                const int k = static_cast<int>(rng01() * 3) % 3;
+                juke_kind_ = static_cast<JukeKind>((static_cast<int>(juke_kind_) + 1 + k) % 4);
+                juke_right_ = false;
+                ++stats_.wrong_jukes;
+            }
+        }
         juke_r_ = juke_rating(juke_kind_);
     }
 
@@ -258,7 +342,7 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         switch (move_) {
         case CarrierMove::Juke:
             if (active) {
-                stick = normalized_or(perp(fwd) * static_cast<Scalar>(move_side_) + fwd * Scalar(0.35), fwd);
+                stick = normalized_or(perp(fwd) * static_cast<Scalar>(move_side_) + fwd * kJukeFwd, fwd);
                 // (#34 step 3: x kCarrierSoft around 75 - was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness.)
                 // (#89 T3-32: the juke's own rating, juke_r_ - elusiveness when not sent.)
                 drive = Scalar(2.35) + kCarrierSoft * (unit(juke_r_) - Scalar(0.75));
@@ -402,12 +486,22 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     const Vec2 to_t = normalized_or(d.pos - c.pos, fwd);
     const Scalar front = dot(fwd, to_t); // +1 head on, -1 from behind
     const Scalar closing = dot(d.vel - c.vel, -to_t);
-    const bool controlled = length(d.vel) < Scalar(0.75) * d.params.sprint_speed || closing < 3;
+    // Under control: slow, not closing much, or he broke down squarely in front of him (aggression decides how often he
+    // doesn't - Rob 2026-12-05; a man attacking the angle from the side stays as fast as he is).
+    const bool controlled = length(d.vel) < Scalar(0.75) * d.params.sprint_speed || closing < 3 || (t.breaks_down && front > Scalar(0.5));
     const Scalar T = unit(t.r.tackling);
     const bool active = move_active();
-    // #89 T3-32: every attempt is a situation - he's as elusive as the juke it calls for (juke_rating: the hurdle, the
-    // stop-and-go, the jump cut or the dead leg), or the spin while he's spinning. Unsent, each is elusiveness.
-    const Scalar E = unit(active && move_ == CarrierMove::Spin ? cr_.spin_r() : juke_rating(&t));
+    // No move, no juke (Rob 2026-12-05): his elusiveness counts only through the move he's making - the juke he threw
+    // (juke_r_, picked at its start) or the spin. Running straight, it's the tackler, the angle and the speeds.
+    const bool juking = active && move_ == CarrierMove::Juke, spinning = active && move_ == CarrierMove::Spin;
+    const Scalar E = juking ? unit(juke_r_) : spinning ? unit(cr_.spin_r()) : Scalar(0.75);
+    const Scalar hot = hot_cost(t.r); // what arriving out of control costs him: his play recognition
+    // Hit or wrap picks the tackle (Rob 2026-12-05): he goes for the big hit with chance hit or wrap / 100, else the
+    // wrap-up; the type carries the odds (+-0.5: the old ends). Out of a block or on a dive it's neither.
+    const bool typed = !from_block && !diving_;
+    const bool hit_try = typed && rng01() < unit(t.r.hit_or_wrap);
+    if (hit_try) ++stats_.hit_tries;
+    const Scalar hw = typed ? (hit_try ? Scalar(0.5) : Scalar(-0.5)) : Scalar(0);
     const Scalar S = unit(cr_.break_tackle);
 
     ++stats_.attempts;
@@ -420,10 +514,18 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
     // #34 step 3: the carrier's share x kCarrierSoft, the tackler's x kTacklerWeight (the same at even
     // ratings; it was 0.35 x E - 0.35 x T).
-    Scalar p_miss = Scalar(-0.14) + kCarrierSoft * Scalar(0.35) * (E - Scalar(0.75)) - kTacklerWeight * Scalar(0.35) * (T - Scalar(0.75)) + (controlled ? Scalar(0) : Scalar(0.08))
+    Scalar p_miss = kMissBase + kCarrierSoft * Scalar(0.35) * (E - Scalar(0.75)) - kTacklerWeight * Scalar(0.35) * (T - Scalar(0.75)) + (controlled ? Scalar(0) : Scalar(0.08) * hot)
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
-    if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
-    if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
+    // The juke against the man in front: +0.12, +0.45 on one arriving out of control (the extra x his recognition's
+    // cost); the wrong juke keeps kWrongJuke of it.
+    // The move is the skill (Rob 2026-12-05): the bonus x clamp(1 + kJukeSkill x (juke - 0.75), 0.1, 2).
+    // (In front any juke; from the side or behind only the stop-and-go works - he lets him run past.)
+    if (juking && (front > 0 || juke_kind_ == JukeKind::StopGo)) {
+        ++stats_.juked_tries;
+        p_miss += (controlled ? kJukeCalm : kJukeCalm + kJukeHot * hot) * (juke_right_ ? Scalar(1) : kWrongJuke)
+                * clamp(1 + kJukeSkill * (unit(juke_r_) - Scalar(0.75)), Scalar(0.1), Scalar(2));
+    }
+    if (spinning) p_miss += Scalar(0.12);
     // #89 T2-25: the stiff arm's help x sa = 1 + 1.5 x (stiff arm - 0.75), at least 0.2, once it's sent (unsent: 1).
     const Scalar sa = cr_.stiff_arm < 0 ? Scalar(1) : max(Scalar(0.2), 1 + kStiffArm * (unit(cr_.stiff_arm) - Scalar(0.75)));
     if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1) * sa;
@@ -433,13 +535,9 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
     if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
     if (diving_) p_miss += kDiveMiss;       // laid out at him (rulebook 38)
-    // Hit or wrap (#74): the hitter (100) goes for the big hit and misses more, the wrap-up man (0)
-    // less - +-kHitMiss at the ends; his tackling decides how much it costs him.
-    const Scalar hw = unit(t.r.hit_or_wrap) - Scalar(0.5);
+    // The tackle he went for (hw above): the big hit misses kHitMiss more, the wrap-up kHitMiss less; his tackling
+    // (T, above) decides how well he executes either. (Aggression no longer adds misses: it's how often he arrives hot.)
     p_miss += 2 * kHitMiss * hw;
-    // Evening the ends (Rob 2026-11-22, tendencies Q3): the patient defender (aggression 0) arrives under control
-    // and misses kAggMiss less, the all-out one (100) overruns it and misses kAggMiss more.
-    p_miss += 2 * kAggMiss * (unit(t.r.aggression) - Scalar(0.5));
     // The floor moves with the two men (#89 13-15, rulebook 18): a tackler arriving under control near the line sits
     // at it, so a flat 2% hid the carrier's juke there. 2% at even ratings, +-kFloorSpread x the gap, 0.5% to 6%.
     const Scalar floor = clamp(Scalar(0.02) + kFloorSpread * (kCarrierSoft * (E - Scalar(0.75)) - kTacklerWeight * (T - Scalar(0.75))),
@@ -460,7 +558,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
     if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.pile_r()));
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
-    const bool wrap = !from_block && rng01() < p_wrap; // out of a block it's an arm at best
+    const bool wrap = !from_block && !diving_ && rng01() < p_wrap; // out of a block, or laid out (an ankle tackle), it's an arm at best
 
     // The grip starts where they are (no spring snap), and doesn't jerk on the separation speed.
     LinkParams lp;
@@ -498,6 +596,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
     t.link = l;
     t.arm = !wrap;
+    t.ankle = diving_;
     t.hit_dir = normalized_or(d.vel, normalized_or(c.pos - d.pos, -fwd)); // before the collision below
     if (wrap && closing > kShockFrom) {
         const Scalar sh = min(Scalar(1), (closing - kShockFrom) / kShockSpan) * (Scalar(0.4) + Scalar(0.6) * unit(t.r.hit_power))
@@ -555,15 +654,56 @@ bool ContactSystem::dive(BodyId id)
         const Body& c = w_->body(carrier_);
         const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
         if (t.cooldown == 0 && gap <= kDiveReach) {
-            diving_ = true;
-            attempt(t);
-            diving_ = false;
-            if (t.link != kNoLink) return true;
+            dive_at(t);
+            return t.link != kNoLink;
         }
-        w_->knock_down(id); // missed, or nothing there: he's on the ground
+        w_->knock_down(id); // nothing there: he's on the ground
         return false;
     }
     return false;
+}
+
+// A dive (the user's button or the AI's last chance): an attempt from further out, plus kDiveMiss; missed, he's down.
+void ContactSystem::dive_at(Tackler& t)
+{
+    diving_ = true;
+    attempt(t);
+    diving_ = false;
+    if (t.link == kNoLink && !stats_.fumbled) w_->knock_down(t.id);
+}
+
+// The AI dive (rulebook 18, Rob 2026-12-05): see kDiveLast above.
+bool ContactSystem::want_dive(Tackler& t, Scalar gap)
+{
+    const Body& c = w_->body(carrier_);
+    const Body& d = w_->body(t.id);
+    const Vec2 to_c = normalized_or(c.pos - d.pos, {1, 0});
+    const Scalar gaining = dot(d.vel - c.vel, to_c); // m/s he closes on him
+    const bool squarely_in_front = dot(forward(), -to_c) > Scalar(0.3);
+    const bool at_goal = goal_x_ - c.pos.x < kDiveGoal && !squarely_in_front;
+    // Getting away: running away from him (faster than kDiveAway m/s straight away) and he isn't gaining - a back
+    // cutting across his face or running at him isn't a last chance.
+    const bool away = length(c.vel) > kDiveFlight && dot(c.vel, to_c) > kDiveAway && gaining < kDiveGain;
+    const bool last = away || at_goal;
+    // Only the nearest free man: with a teammate closer (in front of him above all) it's that man's tackle.
+    for (const Tackler& o : tacklers_) {
+        if (&o == &t || o.link != kNoLink || o.blocked || o.cooldown > 0) continue;
+        const Body& b = w_->body(o.id);
+        if (b.is_down()) continue;
+        const Scalar go = length(b.pos - c.pos) - (b.params.radius + c.params.radius);
+        if (go < gap) return false;
+    }
+    const Scalar rec = unit(t.r.play_recognition), agg = unit(t.r.aggression);
+    Tackler& m = t;
+    if (last) {
+        if (m.dive_rolled) return false;
+        m.dive_rolled = true;
+        return rng01() < clamp(kDiveLast + kDiveRec * (rec - Scalar(0.75)) + kDiveAgg * (agg - Scalar(0.5)), Scalar(0.05), Scalar(0.9));
+    }
+    if (m.early_rolled) return false;
+    m.early_rolled = true;
+    early_ = true;
+    return rng01() < clamp(kDiveEarly + kDiveEarlyRec * max(Scalar(0), Scalar(0.75) - rec) + kDiveEarlyAgg * (agg - Scalar(0.5)), Scalar(0), Scalar(0.2));
 }
 
 bool ContactSystem::gripping(BodyId id) const
@@ -672,7 +812,8 @@ void ContactSystem::after_step()
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
         const Scalar p_down = clamp(Scalar(0.72) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.break_tackle) - Scalar(0.75))
-                                        + (others > 0 ? Scalar(0.2) : Scalar(0)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.balance) - Scalar(0.75)),
+                                        + (others > 0 ? Scalar(0.2) : Scalar(0)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.balance) - Scalar(0.75))
+                                        - (t.ankle ? kAnkleTrip : Scalar(0)),
                                     Scalar(0.15), Scalar(0.9));
         if (rng01() < p_down) {
             w_->knock_down(carrier_);
@@ -735,7 +876,19 @@ void ContactSystem::after_step()
             if (rng01() < p_reach) attempt(t, true);
         } else {
             t.reach_rolled = false;
+            if (gap > 6) t.chance_rolled = false; // well away: his next approach is a new juke chance
             if (gap <= kAttemptMargin) attempt(t);
+            else if (!t.human && gap <= kDiveReach) {
+                early_ = false;
+                if (want_dive(t, gap)) {
+                    ++stats_.dives;
+                    if (early_) ++stats_.early_dives;
+                    dive_at(t);
+                    if (t.link != kNoLink) ++stats_.dive_hits;
+                }
+            } else if (gap > kDiveReach + 1) {
+                t.dive_rolled = t.early_rolled = false; // out of range: the next approach is a new one
+            }
         }
         if (stats_.fumbled) return;
     }
@@ -852,10 +1005,11 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u8(t.breaks_down ? 1 : 0);
         h.add_u32(static_cast<std::uint32_t>(t.cooldown));
         h.add_u32(t.link);
-        h.add_u8(t.arm ? 1 : 0);
+        h.add_u8(static_cast<std::uint8_t>((t.arm ? 1 : 0) | (t.ankle ? 2 : 0)));
         h.add_u8(t.spin_checked ? 1 : 0);
         h.add_u8(t.blocked ? 1 : 0);
         h.add_u8(t.reach_rolled ? 1 : 0);
+        h.add_u8(static_cast<std::uint8_t>((t.goes_low ? 1 : 0) | (t.human ? 2 : 0) | (t.dive_rolled ? 4 : 0) | (t.early_rolled ? 8 : 0) | (t.chance_rolled ? 16 : 0)));
         h.add_u32(static_cast<std::uint32_t>(t.arm_ticks));
         h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
@@ -863,6 +1017,8 @@ void ContactSystem::hash_into(Hasher& h) const
     h.add_u8(static_cast<std::uint8_t>(move_));
     for (int v : {move_tick_, move_side_, move_cooldown_, dive_ticks_, stall_ticks_, secure_ticks_, trail_pos_}) h.add_u32(static_cast<std::uint32_t>(v));
     h.add_u8(first_input_ ? 1 : 0);
+    h.add_u8(juke_right_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(juke_r_));
     h.add_u16(prev_buttons_);
     for (Vec2 p : trail_) h.add(p);
     h.add_u8(down_ ? 1 : 0);
@@ -870,6 +1026,7 @@ void ContactSystem::hash_into(Hasher& h) const
     h.add_u32(static_cast<std::uint32_t>(since_touch_));
     h.add_u32(static_cast<std::uint32_t>(stats_.attempts));
     h.add_u32(static_cast<std::uint32_t>(stats_.misses));
+    h.add_u8(juker_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(stats_.broken));
     h.add_u8(stats_.fumbled ? 1 : 0);
     h.add(pile_p_);

@@ -42,6 +42,9 @@ struct CarrierRatings {
     }
     int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
     int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }
+    // Rob 2026-12-05 (rulebook 18, "Moves are chosen"): the AI carrier picks his juke from what the tackler is doing;
+    // vision is how often he reads it right (the wrong juke is a weaker one).
+    int vision = 75;
 };
 
 struct TacklerRatings {
@@ -51,7 +54,8 @@ struct TacklerRatings {
     int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
     int hustle = 75;      // effort (Rob 2026-11-20): how long he keeps sprinting after a carrier running away from him
     int hit_or_wrap = 50; // tendency (#74): the big hit <-> the wrap-up (0..100)
-    int aggression = 50;  // tendency: commits all-out <-> arrives under control (evening the ends: misses)
+    int aggression = 50;  // tendency: comes in hot instead of breaking down (the chance to overrun; Rob 2026-12-05)
+    int play_recognition = 75; // whether coming in hot costs him (he reads the carrier), and seeing a dive is his last chance
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
@@ -75,6 +79,13 @@ struct ContactStats {
     int big_hits = 0;
     int from_block = 0;   // attempts made reaching out of a block
     int moves = 0;
+    int jukes = 0, wrong_jukes = 0; // AI jukes, and those that read the tackler wrong (vision)
+    int juked_tries = 0;            // tackle attempts that met a live juke (its bonus applied)
+    int chances = 0, chances_seen = 0; // a back's or receiver's juke chances (one man in front, nobody behind him), and those he saw
+    int false_chances = 0;             // ... and the jukes a poor reader threw into a second man (vision)
+    int hit_tries = 0;              // attempts that went for the big hit (hit or wrap picks the type)
+    int dives = 0, dive_hits = 0;   // AI dives (rulebook 18), and those that got hands on him
+    int early_dives = 0;            // ... of them misjudged: he was still gaining (poor recognition)
     bool fumbled = false;
     std::array<BodyId, 8> missed_by{}; // the first eight misses: who whiffed (#74 style stats)
     BodyId fumble_by = kNoBody;        // the tackler whose hit forced the fumble (none on a reach)
@@ -136,6 +147,11 @@ public:
     // out for him - an attempt like any other, from further out (the lunge costs, plus kDiveMiss);
     // missed, or out of reach, he's on the ground. True if he got hands on him.
     bool dive(BodyId id);
+    // The human's tackler (the one he's playing now): he dives with the button, never on his own (the AI dive skips him).
+    void set_human(BodyId id)
+    {
+        for (Tackler& t : tacklers_) t.human = t.id == id;
+    }
     bool gripping(BodyId id) const;   // he has hands on the carrier
     bool recovering(BodyId id) const; // gathering himself after a whiff or being shed
     const ContactStats& stats() const { return stats_; }
@@ -147,6 +163,9 @@ public:
     // The juke under way (move() == Juke): the situation it was picked for at its start. Presentation only.
     JukeKind juke_kind() const { return juke_kind_; }
     BodyId carrier() const { return carrier_; }
+    // A back or receiver with the ball (Rob 2026-12-05): he jukes whenever he sees the chance (rulebook 18). Off: the QB, a
+    // tight end, a fullback - the old random mix only.
+    void set_juker(bool on) { juker_ = on; }
     int wrapped_by() const;
 
     void hash_into(Hasher& h) const;
@@ -155,12 +174,18 @@ private:
     struct Tackler {
         BodyId id = kNoBody;
         TacklerRatings r;
-        bool breaks_down = true; // approaches under control
+        bool breaks_down = true; // approaches under control (tackling; aggression comes in hot instead)
+        bool goes_low = false;   // tackles at the ankles this play (willingness) - the hurdle's cue
+        bool human = false;      // the user's tackler: no AI dive
+        bool dive_rolled = false;  // had his last-chance look this time
+        bool early_rolled = false; // had his chance to misjudge one this approach
+        bool chance_rolled = false; // the carrier has had his look at juking this man this approach
         int cooldown = 0;        // recovering after a whiff or being shed
         int trailing = 0;        // ticks the carrier has been running away from him (hustle)
         bool eased = false;      // he's given up the sprint (hustle) until the play comes back to him
         LinkId link = kNoLink;
         bool arm = false;
+        bool ankle = false;        // the grip is a dive's: an ankle tackle (trips him less often)
         int arm_ticks = 0;         // how long this arm tackle has held
         bool spin_checked = false; // already rolled to hold on through this spin
         bool blocked = false;      // engaged with a blocker
@@ -191,6 +216,11 @@ private:
     int move_tick_ = 0;
     int move_side_ = 1;
     int juke_r_ = 75; // the juke under way reads this rating (#89 T3-32)
+    bool juke_right_ = true; // ... and it was the one the tackler called for (vision; Rob 2026-12-05)
+    bool want_dive(Tackler& t, Scalar gap); // the AI dive (rulebook 18)
+    bool early_ = false; // want_dive's answer was a misjudged early one
+    bool juker_ = false; // set_juker
+    void dive_at(Tackler& t);
     JukeKind juke_kind_ = JukeKind::DeadLeg; // ... picked for this situation (presentation: animation step 3)
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
@@ -224,7 +254,7 @@ private:
     int trail_pos_ = 0;
 
     bool down_ = false;
-    bool diving_ = false; // the attempt under way is a user's dive
+    bool diving_ = false; // the attempt under way is a dive (the user's or the AI's)
     ContactStats stats_;
 };
 

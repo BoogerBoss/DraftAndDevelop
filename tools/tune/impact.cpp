@@ -1055,7 +1055,7 @@ int run_qbstats(int games, int te_level, const char* id)
         double why[2][7] = {};   // targets [others / the back][hot, read 1, later read, checkdown, pressure, clock, other]
         double bkr[20] = {};     // the back's targets by his route
         double csep = 0, csep_n = 0, sep_pos[5][2] = {}, sep_cov[kCoverageCount][4] = {}; // by target position / by coverage: sum, n (, tight, sum at the throw)
-        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
+        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, tk_dive = 0, tk_dive_hit = 0, tk_juke = 0, tk_wrong = 0, tk_juked = 0, tk_ch = 0, tk_seen = 0, tk_moves = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
     par_for(games, [&](int g) {
@@ -1082,6 +1082,14 @@ int run_qbstats(int games, int te_level, const char* id)
             // fumbles, passes broken up.
             a.tk_att += r.tackling.attempts;
             a.tk_miss += r.tackling.misses;
+            a.tk_dive += r.tackling.dives;
+            a.tk_dive_hit += r.tackling.dive_hits;
+            a.tk_juke += r.tackling.jukes;
+            a.tk_wrong += r.tackling.wrong_jukes;
+            a.tk_juked += r.tackling.juked_tries;
+            a.tk_ch += r.tackling.chances;
+            a.tk_seen += r.tackling.chances_seen;
+            a.tk_moves += r.tackling.moves;
             a.ff += r.fumbled;
             a.plays += 1;
             a.stepped += r.stepped_out;
@@ -1244,7 +1252,7 @@ int run_qbstats(int games, int te_level, const char* id)
         for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
         t.air += a.air; t.air_n += a.air_n;
         t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds; t.scr_sack += a.scr_sack; t.slid += a.slid;
-        t.tk_att += a.tk_att; t.tk_miss += a.tk_miss; t.ff += a.ff; t.plays += a.plays; t.pbu += a.pbu;
+        t.tk_att += a.tk_att; t.tk_miss += a.tk_miss; t.tk_dive += a.tk_dive; t.tk_dive_hit += a.tk_dive_hit; t.tk_juke += a.tk_juke; t.tk_wrong += a.tk_wrong; t.tk_juked += a.tk_juked; t.tk_ch += a.tk_ch; t.tk_seen += a.tk_seen; t.tk_moves += a.tk_moves; t.ff += a.ff; t.plays += a.plays; t.pbu += a.pbu;
         t.esc += a.esc; t.scr_early += a.scr_early;
         t.car += a.car; t.car_yds += a.car_yds; t.bnc += a.bnc; t.stepped += a.stepped; t.before += a.before; t.before_n += a.before_n; t.punts += a.punts; t.fcs += a.fcs; t.punt_spot += a.punt_spot;
     }
@@ -1256,6 +1264,8 @@ int run_qbstats(int games, int te_level, const char* id)
                 100 * t.slid / std::max(1.0, t.scr), 100 * t.scr_sack / t.drop);
     std::printf("pocket: escapes %.1f%% of dropbacks; scrambles without an escape %.1f%%\n", 100 * t.esc / t.drop, 100 * t.scr_early / t.drop);
     std::printf("defence's side: tackles missed %.1f%% of attempts, forced fumbles %.2f a game, passes broken up %.1f%% of attempts, interceptions %.1f%%, 20+ yd completions %.1f%% of attempts\n", 100 * t.tk_miss / std::max(1.0, t.tk_att), t.ff / games, 100 * t.pbu / std::max(1.0, t.att), 100 * t.ints / std::max(1.0, t.att), 100 * t.big / std::max(1.0, t.att));
+    std::printf("  tackling (rulebook 18): AI dives %.2f a team-game (%.0f%% got hands on him), carrier moves %.2f a team-game, AI jukes %.2f (%.0f%% the wrong one), tackles tried into a live juke %.2f; juke chances %.2f (%.0f%% seen)\n",
+                t.tk_dive / (2 * games), 100 * t.tk_dive_hit / std::max(1.0, t.tk_dive), t.tk_moves / (2 * games), t.tk_juke / (2 * games), 100 * t.tk_wrong / std::max(1.0, t.tk_juke), t.tk_juked / (2 * games), t.tk_ch / (2 * games), 100 * t.tk_seen / std::max(1.0, t.tk_ch));
     std::printf("carriers: designed runs %.2f yards a carry, bounced outside %.1f%%, yards before contact %.2f; stepped out %.2f a game; punts returned: fair catches %.1f%% of %.0f, taken over at the %.1f\n", t.car_yds / std::max(1.0, t.car), 100 * t.bnc / std::max(1.0, t.car), t.before / std::max(1.0, t.before_n), t.stepped / games, 100 * t.fcs / std::max(1.0, t.punts), t.punts, t.punt_spot / std::max(1.0, t.punts));
     std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,
                 100 * t.scr / t.drop, 100 * t.away / t.drop, 100 * (t.sack + t.scr + t.away) / t.drop);

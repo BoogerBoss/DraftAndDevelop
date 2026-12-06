@@ -380,3 +380,250 @@ TEST_CASE("the hit drives the pile; a carrier driven back keeps his forward prog
     CHECK(angle.across > angle.down / 4);
     CHECK(soft.given_back + hard.given_back + angle.given_back > 0);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Rob 2026-12-05 (rulebook 18): moves are chosen, no move no juke, hit or wrap picks the tackle, aggression comes in
+// hot and recognition decides the cost, the AI dives.
+namespace {
+
+CarrierRatings jukes_at(int v)
+{
+    CarrierRatings c;
+    c.elusiveness = v;
+    c.spin = c.dead_leg = c.jump_cut = c.hurdle = c.stop_go = v;
+    return c;
+}
+
+// A human carrier straight at one head-on tackler; juke (right stick left) at 2.6 m if asked.
+ContactStats straight_at(const TackleDrillSetup& base, bool juke)
+{
+    TackleDrill d(base);
+    bool done = false;
+    while (!d.over()) {
+        const Body& c = d.world().body(d.carrier());
+        const Body& t = d.world().body(1);
+        std::uint16_t buttons = kButtonSprint;
+        if (juke && !done && length(t.pos - c.pos) < 2.6) {
+            buttons |= kButtonJukeLeft;
+            done = true;
+        }
+        const Input in = Input::from_stick({1, 0}, buttons);
+        d.step(&in);
+    }
+    return d.report().contact;
+}
+
+} // namespace
+
+TEST_CASE("no move, no juke: a carrier running straight gets nothing from his jukes")
+{
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        TackleDrillSetup lo, hi;
+        lo.seed = hi.seed = seed;
+        lo.carrier = jukes_at(40);
+        hi.carrier = jukes_at(99);
+        const ContactStats a = straight_at(lo, false), b = straight_at(hi, false);
+        CHECK(a.attempts == b.attempts);
+        CHECK(a.misses == b.misses);
+        CHECK(a.wraps == b.wraps);
+    }
+}
+
+TEST_CASE("a juke's rating counts when he throws it")
+{
+    int m[2] = {0, 0}, a[2] = {0, 0};
+    for (std::uint64_t seed = 1; seed <= 400; ++seed) {
+        for (int k = 0; k < 2; ++k) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.carrier = jukes_at(k ? 99 : 40);
+            const ContactStats r = straight_at(s, true);
+            m[k] += r.misses;
+            a[k] += r.attempts;
+        }
+    }
+    const double lo = double(m[0]) / std::max(1, a[0]), hi = double(m[1]) / std::max(1, a[1]);
+    MESSAGE("juke miss rate: jukes 40 " << lo << ", 99 " << hi);
+    CHECK(hi > lo + 0.04);
+}
+
+TEST_CASE("the AI reads the juke with his vision")
+{
+    auto wrong_share = [](int vision) {
+        int jukes = 0, wrong = 0;
+        for (std::uint64_t seed = 1; seed <= 600; ++seed) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.layout = static_cast<TackleLayout>(seed % 3);
+            s.tacklers.assign(1 + seed % 3, TacklerRatings{});
+            s.carrier.vision = vision;
+            const TackleReport r = TackleDrill(s).run();
+            jukes += r.contact.jukes;
+            wrong += r.contact.wrong_jukes;
+        }
+        return std::pair<int, double>(jukes, double(wrong) / std::max(1, jukes));
+    };
+    const auto lo = wrong_share(30), hi = wrong_share(99);
+    MESSAGE("wrong jukes: vision 30 " << lo.second << " of " << lo.first << ", vision 99 " << hi.second << " of " << hi.first);
+    CHECK(lo.first > 50);
+    CHECK(hi.first > 50);
+    CHECK(lo.second > hi.second + 0.15);
+}
+
+TEST_CASE("backs and receivers juke whenever they see the chance")
+{
+    int jukes[2] = {0, 0}, chances = 0, seen = 0;
+    for (std::uint64_t seed = 1; seed <= 300; ++seed)
+        for (int k = 0; k < 2; ++k) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.juker = k == 1;
+            const TackleReport r = TackleDrill(s).run();
+            jukes[k] += r.contact.jukes;
+            if (k == 1) {
+                chances += r.contact.chances;
+                seen += r.contact.chances_seen;
+            }
+        }
+    MESSAGE("one man head on, 300 reps: jukes " << jukes[0] << " (the old mix) / " << jukes[1] << " (a juker: " << chances << " chances, " << seen << " seen)");
+    CHECK(chances > 250);
+    CHECK(seen > chances * 0.75); // 0.85 at vision 75
+    CHECK(seen < chances * 0.95);
+    CHECK(jukes[1] > jukes[0] + 150);
+}
+
+TEST_CASE("vision sees the juke chance; a poor reader jukes into a second man")
+{
+    // Designed runs (traffic past the line): the back's vision 30 / 99.
+    auto at = [](int vision, int& chances, int& seen, int& fooled) {
+        chances = seen = fooled = 0;
+        for (int i = 0; i < 600; ++i) {
+            PassSetup s;
+            s.run = i % 4;
+            s.coverage = static_cast<Coverage>((i / 4) % kCoverageCount);
+            s.full_line = true;
+            s.seed = 52000 + std::uint64_t(i);
+            s.receivers[4].vision = vision;
+            const PassReport r = PassPlay(s).run();
+            chances += r.tackling.chances;
+            seen += r.tackling.chances_seen;
+            fooled += r.tackling.false_chances;
+        }
+    };
+    int c30 = 0, s30 = 0, f30 = 0, c99 = 0, s99 = 0, f99 = 0;
+    at(30, c30, s30, f30);
+    at(99, c99, s99, f99);
+    MESSAGE("vision 30: saw " << s30 << " of " << c30 << " chances, jukes into a second man " << f30 << "; vision 99: " << s99 << " of " << c99 << ", " << f99);
+    CHECK(c30 > 50);
+    CHECK(double(s99) / std::max(1, c99) > double(s30) / std::max(1, c30) + 0.2);
+    CHECK(f30 > 20);
+    CHECK(f99 == 0);
+}
+
+TEST_CASE("hit or wrap only picks the tackle he goes for")
+{
+    int tries[2] = {0, 0}, typed[2] = {0, 0};
+    for (std::uint64_t seed = 1; seed <= 200; ++seed) {
+        for (int k = 0; k < 2; ++k) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.tacklers.assign(2, TacklerRatings{});
+            for (TacklerRatings& t : s.tacklers) t.hit_or_wrap = k ? 100 : 0;
+            s.layout = TackleLayout::Angle;
+            const TackleReport r = TackleDrill(s).run();
+            tries[k] += r.contact.hit_tries;
+            typed[k] += r.contact.attempts - r.contact.from_block - r.contact.dives;
+        }
+    }
+    MESSAGE("big-hit tries: hit or wrap 0 " << tries[0] << " of " << typed[0] << ", 100 " << tries[1] << " of " << typed[1]);
+    CHECK(tries[0] == 0);
+    CHECK(tries[1] == typed[1]);
+    CHECK(typed[1] > 100);
+}
+
+TEST_CASE("aggression brings him in hot; his recognition decides what it costs")
+{
+    // Head-on, a human carrier straight at him throwing a juke at 2.6 m: the out-of-control tackler pays the most.
+    auto miss_rate = [](int aggression, int recognition) {
+        int m = 0, a = 0;
+        for (std::uint64_t seed = 1; seed <= 1500; ++seed) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.tacklers[0].aggression = aggression;
+            s.tacklers[0].play_recognition = recognition;
+            const ContactStats r = straight_at(s, true);
+            m += r.misses;
+            a += r.attempts;
+        }
+        return double(m) / std::max(1, a);
+    };
+    const double calm = miss_rate(0, 40), hot_poor = miss_rate(100, 40), hot_sharp = miss_rate(100, 95);
+    MESSAGE("miss rate: patient, recognition 40 " << calm << "; aggressive, 40 " << hot_poor << "; aggressive, 95 " << hot_sharp);
+    CHECK(hot_poor > calm);
+    CHECK(hot_poor > hot_sharp);
+}
+
+TEST_CASE("the AI lays out on his last chance; the user's man never dives on his own")
+{
+    // A chase he's losing: a faster carrier with the tackler a step behind and to the side - and, for the misjudged
+    // dives, the pursuit drill (a chaser who will catch him).
+    auto dives = [](int recognition, int aggression) {
+        int d = 0, hits = 0, chases = 0, early = 0;
+        TacklerRatings tr;
+        tr.play_recognition = recognition;
+        tr.aggression = aggression;
+        for (std::uint64_t seed = 1; seed <= 300; ++seed) {
+            World w(seed);
+            BodyParams fast, slow;
+            fast.sprint_speed = 9.6;
+            slow.sprint_speed = 8.4;
+            const BodyId c = w.add_body(Side::Offense, fast, {0, 0}, {1, 0});
+            const BodyId t = w.add_body(Side::Defense, slow, {-1.6, 1.2}, {1, 0});
+            ContactSystem cs(w, c, CarrierRatings{}, {{t, tr}}, Scalar(200));
+            for (int i = 0; i < 240 && !cs.over() && !w.body(t).is_down(); ++i) {
+                std::vector<BodyInput> in;
+                in.push_back({c, cs.carrier_input(nullptr, {1, 0})});
+                cs.tackler_inputs(in);
+                w.step(in);
+                cs.after_step();
+            }
+            d += cs.stats().dives - cs.stats().early_dives;
+            hits += cs.stats().dive_hits;
+            ++chases;
+        }
+        for (std::uint64_t seed = 1; seed <= 400; ++seed) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.layout = TackleLayout::Pursuit;
+            s.goal_yards = 80; // room for the chase to close inside his reach (at 30 he scores first)
+            s.time_limit = 14;
+            s.tacklers[0] = tr;
+            early += TackleDrill(s).run().contact.early_dives;
+        }
+        return std::array<int, 4>{d, hits, chases, early};
+    };
+    const auto keen = dives(95, 90), slow = dives(40, 10);
+    MESSAGE("pursuit dives: sharp and aggressive " << keen[0] << " last-chance + " << keen[3] << " misjudged (" << keen[1] << " got hands on him) in "
+                                                   << keen[2] << "; poor and patient " << slow[0] << " + " << slow[3] << " (" << slow[1] << ")");
+    CHECK(keen[0] > 0);
+    CHECK(keen[1] <= keen[0] + keen[3]);
+    CHECK(keen[0] > slow[0]); // he sees the last chance and takes it
+    CHECK(slow[3] > keen[3]); // the poor reader lays out while he's still gaining
+
+    // The user's tackler: chasing from behind at the same speed, never an AI dive.
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        World w(seed);
+        const BodyId c = w.add_body(Side::Offense, BodyParams{}, {0, 0}, {1, 0});
+        const BodyId t = w.add_body(Side::Defense, BodyParams{}, {-2.2, 0}, {1, 0});
+        ContactSystem cs(w, c, CarrierRatings{}, {{t, TacklerRatings{}}}, Scalar(200));
+        cs.set_human(t);
+        for (int i = 0; i < 120 && !cs.over(); ++i) {
+            std::vector<BodyInput> in;
+            in.push_back({c, cs.carrier_input(nullptr, {1, 0})});
+            cs.tackler_inputs(in);
+            w.step(in);
+            cs.after_step();
+        }
+        CHECK(cs.stats().dives == 0);
+    }
+}

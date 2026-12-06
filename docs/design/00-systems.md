@@ -2015,6 +2015,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      Mary, offensive timeouts, end-of-half logic in Q2, getting out of bounds to stop the clock, QB risk by score and
      clock, weather) and the playbook's unused situation tags. The 3rd/4th-down stretch toggle and the QB's sticks
      habit stay in the QB Pre-snap Bible. Not yet scoped.
+178. **A button for each ball-carrier move** (Rob 2026-12-05, from the tackle rework, rulebook 18): the human carrier
+     picks his move himself - one button (or gesture) for each: spin, dead leg, jump cut, hurdle, stop and go, stiff
+     arm, truck, dive - instead of today's juke left/right (whose juke the sim picks by the situation). The AI already
+     picks its juke by what the tackler is doing, read with vision; the human's skill would be that read. Layout and
+     details to come. Not yet scoped.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
