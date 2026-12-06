@@ -22,7 +22,13 @@
   // a team claims when that beats its weakest at the group by the claim margin (roster policy) and it has a need or room.
   // Blocking claims: a team just ahead of a division rival in the order may claim a cheap player (cap hit at most
   // cheapMax x the minimum) the rival wants, with chance block x (competitiveness - 10) / 10 for a competitive GM
-  "claims": { "costPerMillion": 1.5, "block": 0.15, "cheapMax": 1.3 },
+  // claims: a blocking claim needs the blocker's guess that the rival wants him at likelyAt or better (ladder E's
+  // "Likely" cut). Rival short of its minimum at his group: the chance his value after cost clears the claim margin,
+  // the blocker's read unsure by its scouting band and guessNoise (overall points) more. Full depth: fullCap /
+  // (1 + e^-((value after cost - its weakest - margin - fullMid) / fullScale)), fitted to the cut-down (2026-12-06:
+  // rivals with full depth claimed 0.5-10 %, short ones all)
+  "claims": { "costPerMillion": 1.5, "block": 0.15, "cheapMax": 1.3, "likelyAt": 0.65, "guessNoise": 3.0,
+              "fullCap": 0.11, "fullMid": 2.0, "fullScale": 4.0 },
   // the cut-down export: who might take him (up to `takers` teams with interest), as likelihood words
   "takers": 3
 }

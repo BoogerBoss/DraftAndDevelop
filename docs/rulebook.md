@@ -4919,3 +4919,33 @@ hub's dollar format work. The analytics soak (`anfit --soak`): the price of a wi
 team surplus against wins (correlation 0.3 or more), and rookie deals beating the richest.
 
 **Measured** (2026-12-05): six weeks into a season the price of a win is about $31.5M; productive rookie deals average +$4.4M so far, the 40 richest contracts -$3.2M. The analytics soak's first season: $31.1M a win (10 % of the cap), team surplus against wins 0.96, the league's total -$2.0B. Its eighth: $65.8M (14 % of a grown cap), 0.92, -$3.1B; productive rookie deals beat the richest by $70.6M a player. Analytics soak 0 FAIL.
+
+## 54. Blocking waiver claims (#58 A3, Rob 2026-12-02)
+
+A team sometimes claims a waived player mainly to keep him from a division rival just behind it in the claim order.
+It never knows whether that rival will claim him: it **guesses**, from what any staff could see.
+
+- **When it can block:** he's cheap (this season's pay at most 1.3 x the minimum salary), the next team in the claim
+  order is in its division, its GM's competitiveness is above 10, and the guess (below) reads **Likely** or better
+  (0.65, the likelihood ladder's "Likely" cut). Then it claims with a chance of 0.15 x (competitiveness - 10) / 10.
+  One blocking claim a club a day.
+- **The guess** (every value in it is the **blocker's own read**, of him and of the rival's players; the rival's
+  healthy depth and injuries are public):
+  - **Rival short of its minimum at his position:** it takes anyone worth the claim margin, so the guess is the chance
+    his value after his contract's cost clears that margin (twice the margin at a position the rival filled in the last
+    7 days). The read is unsure by the blocker's scouting band on him plus 3 overall points.
+  - **Rival with full depth there:** 0.11 / (1 + e^-((his value after cost - the rival's weakest there - the margin - 2) / 4)),
+    so never above 11 %. Fitted to the cut-down (2026-12-06, 65,800 blocker-rival-player pairs): a rival with full
+    depth claimed 0.5-10 % of the time however good he read from outside (it knows its own players better than any
+    outsider and values an outside cut lower); a rival short there claimed every time.
+  - So "Likely" means a rival visibly short at his position. Calibration at the cut-down: guesses under 10 % came true
+    1.8 % of the time, 10-20 % 11 %, the "Likely" ones 100 %.
+- **No team's real claim is read** to decide a block, the human team's included. So real threats from rivals with
+  full depth are always missed, and a block is wasted when the blocker misreads him or the rival never wanted him.
+- **Soak:** blocking claims a season, league-wide, 0-5 (fail above 15); the share wasted 5-80 % once there are 5 or
+  more blocks.
+- Settings: `data/roster/roster_games.json` `claims` (`likelyAt`, `guessNoise`, `fullCap`, `fullMid`, `fullScale`, `block`, `cheapMax`).
+
+**Measured** (2026-12-06, 4 seeds x 5 seasons): 0.5-1.25 blocking claims a season league-wide (before the guess was
+fitted, reading the rival's want from outside values: 1.75-4.5 a season, about 70 % wasted). Wasted: 2 of the 5 blocks
+in the one seed with 5 or more; the other seeds had too few to judge.

@@ -889,7 +889,7 @@ void take_season_snapshot(World& w)
     // #58 poaching and roster games (running totals)
     s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
                             {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
-                            {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+                            {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"blockWasted", w.blockClaimsWasted}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
     // #81 in-season free agents and tryouts (running totals)
     s["faPool"] = Json{{"inSeason", w.inSeasonSignings}, {"tryouts", w.tryoutsRun}, {"tryHurt", w.tryoutsHurt}, {"tryCalm", w.tryoutsCalm},
                        {"weeksHurt", w.tryoutTeamWeeksHurt}, {"weeksCalm", w.tryoutTeamWeeksCalm}, {"rustSignN", w.rustAtSignN}, {"rustSignSum", w.rustAtSignSum},
@@ -1577,6 +1577,8 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("roster", "Stashed cuts who cleared and came back (%)", 100.0 * d("stashReturned") / (d("stashReturned") + d("stashLost")), 50, 95);
             add("roster", "Stashes a season (league)", d("stashes") / seasons, 50, 200);
             add("roster", "Blocking waiver claims a season (league)", d("blockClaims") / seasons, 0, 5, 0, 15);
+            // #58 A3 (Rob 2026-12-02): the blocker guesses, so some blocks are wasted (the rival never wanted him)
+            if (d("blockClaims") >= 5) add("roster", "Blocking claims wasted: the rival never wanted him (%)", 100.0 * d("blockWasted") / d("blockClaims"), 5, 80, 0, 100);
         }
         // #81 in-season free agents and tryouts over the window
         if (snaps.size() >= 2 && snaps.back()->contains("faPool") && snaps.front()->contains("faPool")) {

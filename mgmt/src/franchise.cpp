@@ -238,18 +238,23 @@ void register_waiver_interest(World& w)
             const double margin = w.policy.claimMargin * (need_open(w, t.id, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
             if (claim_value(w, t.id, p) > worst + margin) w.waiverInterest[p.id].insert(t.id); // #58 A3: after his contract's cost
         }
-        // #58 A3: a rare blocking claim, just ahead of a division rival that wants him
-        if (auto it = w.waiverInterest.find(p.id); it != w.waiverInterest.end() && !it->second.empty()) {
+        // #58 A3: a rare blocking claim, just ahead of a division rival it guesses wants him (Rob 2026-12-02: a guess
+        // from what it can see; no team's real claim, the human team's included, is read to decide it)
+        {
             const auto order = waiver_order(w);
-            const std::vector<std::string> wants(it->second.begin(), it->second.end());
-            for (const auto& t : order)
-                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, wants, order)) {
-                    it->second.insert(t);
+            auto& claims = w.waiverInterest[p.id];
+            for (const auto& t : order) {
+                std::string rival;
+                if (!claims.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, order, &rival)) {
+                    if (!claims.count(rival)) ++w.blockClaimsWasted; // the soak's tally only: the rival never wanted him
+                    claims.insert(t);
                     blockedToday.insert(t);
                     ++w.blockClaims;
                     w.log_tx(t, "blocking_claim", p.id, "claims him ahead of a division rival");
                     break;
                 }
+            }
+            if (claims.empty()) w.waiverInterest.erase(p.id);
         }
     }
 }
