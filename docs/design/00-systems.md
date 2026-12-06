@@ -1277,7 +1277,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
 57. ~~**Rating ranges by position**~~ **Done: approved 2026-11-29** (proposals/57-rating-ranges.md): one real speed
-    scale (99 at 4.29 or faster, 5 points per 0.1 s, from today's centres); typical, elite and ceiling by position;
+    scale (99 at 4.29 or faster, 5 points per 0.1 s, from today's centres; **speed's scale and ranges superseded
+    2026-12-06 by the Person Bible speed entry**); typical, elite and ceiling by position;
     squeeze from the position's elite; about 1 in 50 past elite, 1 in 1,000 past the ceiling by at most 3; potentials
     the same; combine measurables in real units; off-position ceilings (arm strength 85, kick and punt power 70).
     Every physical rating mapped (2026-11-29): split → acceleration, 3-cone → agility, shuttle → change of direction,
@@ -2073,7 +2074,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      sweep. Not yet scoped; fixes are the sim's, on Rob's word there. **Became official rulings in the Person Bible**
      (Rob 2026-12-05; four steps: gather, propose, Rob tweaks, write). **The body group ruled and Locked 2026-12-06** (height, weight, arm length, hand size)
      (person-bible.md Part 1 §1; their rolls in the new Part 12, Person generation, which will hold every roll in
-     person creation; weight clauses dropped; arms link to no rating; hand size shapes ball security and catching at creation only); group 2 next. Code changes collect in proposals/184-code-changes.md.
+     person creation; weight clauses dropped; arms link to no rating; hand size shapes ball security and catching at creation only); group 2 started: **speed Locked 2026-12-06** (one
+     straight 40-time scale, 99 = 4.22, combine-checked ranges replace #57's; Part 12 speed roll); acceleration next. Code changes collect in proposals/184-code-changes.md.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

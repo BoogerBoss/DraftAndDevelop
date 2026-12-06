@@ -36,6 +36,16 @@ From **arm length** (Locked 2026-12-06):
    1.15 m for everyone), the tackle attempt's reach (0.9 m), the corner's press jam, and the breakup reach at the
    catch point (with item 4's lane width). **Block engagements stay at one distance** (no "first hands").
 
+From **speed** (Locked 2026-12-06):
+10. **One top-speed scale for everyone:** top speed in m/s from his 40 time (scale: 0.0195 s a point, 99 = 4.22;
+    placeholders 4.22 ≈ 10.0 m/s, 4.67 ≈ 9.1, 5.25 ≈ 7.8). Replaces the three formulas: skill players
+    `7.8 + 2*unit(speed)` (passplay.cpp:214), QB `7.8 + 4*(unit(speed) − 0.70)` (passplay.cpp:255), linemen
+    `4.5 + 2*unit(speed)` (drill.cpp:112). Fatigue and in-game injuries still lower it.
+11. **One owner, take speed out of stand-ins:** the pass-rush edge `0.5*(speed + block_shedding) − …`
+    (passplay.cpp:1284, 2959) → speed rush; the coverage quality read (qbread.cpp:93) → the coverage ratings; the
+    runner's drive force `weight*(6.5 + 3*unit(speed))` (passplay.cpp:218) → acceleration. The AI's personnel picks
+    (game.cpp gunner, kick coverage, depth) may keep reading speed.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -82,6 +92,18 @@ From **hand size** (Locked 2026-12-06):
 21. **Scouting and display:** combine and pro day wobble about ±⅛ in, own players exact; shown to the nearest ⅛ in
     on the player page and in combine results. New scout lines: "Big hands" at ¾ in or more over his group's
     average, "Small hands" at ¾ in or more under. Nothing in the sim reads it.
+
+From **speed** (Locked 2026-12-06):
+22. **Speed roll (builds #57's unbuilt ranges):** per-position typical, elite and ceiling from Part 12's speed table
+    (tackle and guard/center split, LB and Edge separate, K/P/LS 36–76); spread = (elite − typical) ÷ 1.96; weight
+    −1.5 per 10 lb; talent lift as today. The generator's squeeze starts at the position's elite (replaces
+    `highSqueeze.from` 90 in positions.json). Potentials follow the same ranges.
+23. **The 40 time:** one scale (0.0195 s a point, 99 = 4.22); combine and pro day report it with ±0.03 s wobble; own
+    players exact; shown next to the speed number.
+24. **Scout lines:** replace "Pure speed" (fog.cpp:478–481) with "Plus speed" (6+ over his position's typical) and
+    "Rare speed" (at or past his position's elite). The speed scout bias stays (fog.cpp:267).
+25. **Tendency seeding:** speed pushes scramble and bounce only; drop its push on seeks contact and shoots gaps
+    (tendencies.json).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

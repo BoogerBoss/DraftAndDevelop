@@ -244,7 +244,33 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 
 ## 2. Physical
-- **Speed** (`speed`). Top speed. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Speed** (`speed`). **Locked 2026-12-06** (Rob, #184 ruling; replaces #57's speed scale and ranges).
+  - **Definition.** His top speed: how fast he runs flat out in a straight line once he is up to speed. Not the burst
+    to get there (acceleration), not cuts (agility, change of direction).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99 on one straight scale tied to the 40-yard dash: **0.0195 s a point, 99 = 4.22**. So 95 = 4.30,
+    86 = 4.47, 76 = 4.67, 66 = 4.86, 56 = 5.06, 46 = 5.25. A point is the same speed everywhere on the scale (Rob
+    2026-12-06 chose this over stretching only the top).
+  - **Creation.** Rolled by Part 12's **speed roll**: each position's bell curve around its typical, with elite = the
+    best 2.5% and about 1 in 1,000 past the ceiling. The table was checked against combine 40s since 2003 (Rob
+    2026-12-06). Weight moves the centre (−1.5 per 10 lb over his group's average); talent lifts it lightly. Checks:
+    about 1–2 runs under 4.30 at the combine a year; a 4.22 about once a decade.
+  - **How it moves.** Speed is the first to peak and the first to decline (the physical development dial, Part 6).
+    Weight goals move it (−1 per 3 lb gained, the weight entry).
+  - **On the field.** His top speed in metres per second, from his 40 time on one scale for everyone: skill players,
+    linemen and QBs alike (placeholders: 4.22 ≈ 10.0 m/s, 4.67 ≈ 9.1, 5.25 ≈ 7.8). He reaches it through his
+    acceleration. Read whenever he runs: routes, pursuit, returns, coverage downfield, kick coverage, scrambles.
+    In-game fatigue and in-game injuries lower it.
+  - **One owner.** Speed decides top speed and nothing else. Where the sim uses speed as a stand-in today it moves to
+    the owner: the pass rusher's edge → speed rush; the coverage quality read → the coverage ratings; a runner's drive
+    off the line → acceleration. The AI's choice of who plays (gunners, kick coverage, depth) may still read speed.
+  - **Tendencies.** Pushes **scramble** and **bounce** only (drop seeks contact and shoots gaps).
+  - **Scouting.** The combine and pro day report a 40 time from the scale with a ±0.03 s wobble; your own players are
+    exact. Scout lines: **"Plus speed"** at 6+ over his position's typical, **"Rare speed"** at or past his position's
+    elite (replaces "Pure speed", which read as having nothing else). Scouts with a speed bias overrate fast players.
+  - **Value.** Counts in each role's grade by that role's weight (a boundary receiver heavily, a guard little).
+  - **Display.** A number plus his 40 time. Unreal draws the speed the sim gives him.
+  - Code changes: proposals/184-code-changes.md.
 - **Acceleration** (`acceleration`). Burst to top speed; read for everyone, alone. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Agility** (`agility`). Quick feet in tight spaces at low speed: a jump cut in a crowded hole, a stutter at the
   line, mirroring a release, a side step in the pocket, a DT's lateral step. A twitchy slot receiver: elite agility,
@@ -940,6 +966,31 @@ clamped to the group's limits, kept to the nearest ⅛ in.
 
 - A **former player** who becomes staff keeps his hand size; other staff roll on the staff curve.
 - **Body links from hands:** ball security +2 and catching +1 an inch over his group's average (Part 1 §1).
+
+## Speed roll (Locked 2026-12-06, Rob)
+A bell curve around the position's **typical** (its centre); spread = (elite − typical) ÷ 1.96, so **elite** is the
+best 2.5% and about 1 in 1,000 lands past the **ceiling**. Weight moves the centre −1.5 per 10 lb over his group's
+average; talent lifts it lightly. Clamped to 0–99 (specialists 36–76). Scale: 0.0195 s a point, 99 = 4.22. Checked
+against combine 40s since 2003.
+
+| Group | Typical | Elite | Ceiling | 40 time (typical / elite / ceiling) |
+|---|---|---|---|---|
+| QB | 68 | 84 | 93 | 4.82 / 4.51 / 4.34 |
+| RB | 84 | 92 | 97 | 4.51 / 4.36 / 4.26 |
+| FB | 74 | 82 | 87 | 4.71 / 4.55 / 4.45 |
+| WR | 86 | 94 | 99 | 4.47 / 4.32 / 4.22 |
+| TE | 74 | 85 | 91 | 4.71 / 4.49 / 4.38 |
+| Tackle | 54 | 66 | 73 | 5.10 / 4.86 / 4.73 |
+| Guard / center | 49 | 60 | 66 | 5.20 / 4.98 / 4.86 |
+| DL | 57 | 69 | 76 | 5.04 / 4.81 / 4.67 |
+| Edge | 74 | 82 | 87 | 4.71 / 4.55 / 4.45 |
+| LB | 78 | 86 | 91 | 4.62 / 4.47 / 4.38 |
+| CB | 87 | 94 | 99 | 4.45 / 4.32 / 4.22 |
+| S | 83 | 91 | 96 | 4.53 / 4.38 / 4.28 |
+| K, P, LS | 51 | 66 | 75 | 5.18 / 4.88 / 4.69 (limits 36–76) |
+
+- Linebackers and edge rushers are separate curves (Rob 2026-12-06); so are tackles and guard/centers.
+- Staff: Not set (#163, shown, no effect).
 
 ## Still to add
 The convert check; ratings, potentials and room; development

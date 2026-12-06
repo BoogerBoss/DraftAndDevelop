@@ -21,6 +21,10 @@ Above elite, odds get steeply smaller; past the ceiling, almost never. A 99 tigh
 a tight end with a cornerback's legs.
 
 ## The design
+> **Speed: superseded 2026-12-06 in the Person Bible** (speed entry, Part 12 speed roll). One straight scale,
+> 0.0195 s a point, 99 = 4.22; new typical / elite / ceiling per position checked against combine 40s, with tackles,
+> guard/centers, LB and Edge, and specialists separate. Points 1 and 2 below are the old version.
+
 1. **One scale for speed** (from today's centres, so nothing shifts):
 
    | Speed | 99 | 95 | 90 | 85 | 80 | 75 | 70 | 65 | 60 | 55 | 50 |
