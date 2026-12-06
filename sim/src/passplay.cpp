@@ -83,26 +83,28 @@ constexpr Scalar kMinCatchHeight = Scalar(0.2);
 // Route shape in yards: (downfield, outward), outward = toward the receiver's own sideline.
 std::vector<Vec2> route_shape(Route r, Scalar depth = 0)
 {
+    // A play may set the route's depth (Routes Bible: depths are typical; the break, its angle and what he does after
+    // it carry to the play's depth). d = the play's depth, or the route's typical one; every point below moves with it.
+    const Scalar t = route_typical_depth(r);
+    const Scalar d = depth > 0 && t > 0 ? depth : t;
     switch (r) {
     case Route::Go: return {{40, 0}};
-    case Route::Slant: return {{4.5, 0}, {6.5, -3.5}, {16.5, -21}}; // a 4.5-yd stem, then 30 deg off the line, held past the catch (6.5 deep, 3.5 in; Routes Bible, Slant)
-    case Route::Out: return {{5, 0}, {5, 8}, {5, 25}}; // a quick out: square at 5 (Routes Bible, Out; was 7)
-    case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
-    case Route::Post: return {{12, 0}, {30, -18}}; // breaks 45 deg off the line toward the goal post and keeps stretching (Routes Bible, Rob 2026-12-04)
-    case Route::Corner: return {{12, 0}, {19, 7}, {30, 18}}; // 45 deg toward the front pylon, caught 14-20, on to the sideline (Routes Bible, Corner; was (28, 10))
-    case Route::Curl: return {{12, 0}, {10, -2}}; // back at 45 deg (Routes Bible, Curl; was (10, -1.5), about 53)
-    case Route::Hitch: return {{6, 0}, {5, 0}};
-    case Route::Flat: return {{1, 4}, {2.5, 12}, {3, 25}}; // capped at 3 deep (Routes Bible, Flat; was 3 then 4)
+    case Route::Slant: return {{d, 0}, {d + 2, -3.5}, {d + 12, -21}}; // a 4.5-yd stem, then 30 deg off the line, held past the catch (6.5 deep, 3.5 in; Routes Bible, Slant)
+    case Route::Out: return {{d, 0}, {d, 8}, {d, 25}}; // a quick out: square at 5 (Routes Bible, Out; was 7)
+    case Route::Dig: return {{d, 0}, {d, -14}, {d, -30}};
+    case Route::Post: return {{d, 0}, {d + 18, -18}}; // breaks 45 deg off the line toward the goal post and keeps stretching (Routes Bible, Rob 2026-12-04)
+    case Route::Corner: return {{d, 0}, {d + 7, 7}, {d + 18, 18}}; // 45 deg toward the front pylon, caught 14-20, on to the sideline (Routes Bible, Corner; was (28, 10))
+    case Route::Curl: return {{d, 0}, {d - 2, -2}}; // back at 45 deg (Routes Bible, Curl; was (10, -1.5), about 53)
+    case Route::Hitch: return {{d, 0}, {d - 1, 0}};
+    case Route::Flat: return {{d / 3, 4}, {d * 5 / 6, 12}, {d, 25}}; // capped at 3 deep (Routes Bible, Flat; was 3 then 4)
     case Route::Seam: return {{40, -1.5}};
-    case Route::Drag: { // the inside release to 3 below the play's depth (half of it at 4 and under), climbing about 9 deg to the
+    case Route::Drag: // the inside release to 3 below the play's depth (half of it at 4 and under), climbing about 9 deg to the
         // play's depth (1-6, its own 6), then flat across (Routes Bible, Drag: drag and shallow are one route; Mesh's shallow is a
         // drag at 5, the old shallow's path, so Mesh's two drags still pass a yard apart)
-        const Scalar d = depth > 0 ? depth : Scalar(6);
         return {{d <= 4 ? d / 2 : d - 3, -1}, {d, -20}, {d, -35}};
-    }
-    case Route::DeepDig: return {{15, 0}, {15, -14}, {15, -30}}; // Dagger's dig, under the seam (12 6.8)
+    case Route::DeepDig: return {{d, 0}, {d, -14}, {d, -30}}; // Dagger's dig, under the seam (12 6.8)
     case Route::Option: return {{6, 0}};            // the break is decided at 5 yards (convert_routes)
-    case Route::StickNod: return {{5, 0}, {6, 1}, {36, 1.5}};       // the stick's stem, a nod outside, up the seam
+    case Route::StickNod: return {{d, 0}, {d + 1, 1}, {d + 31, 1.5}};       // the stick's stem, a nod outside, up the seam
     case Route::Bubble: return {{-0.7, 2}, {0, 5}, {3, 12}, {6, 25}};    // a step back and out behind the line, then upfield
     case Route::Stalk: return {{1, 0}};               // he blocks (receiver_ai)
     case Route::Screen: return {{1.5, 3}, {3, 4.5}, {3, 5.5}};        // the slip from 5 yd deep: to 2 yd behind the line outside his tackle, and settle

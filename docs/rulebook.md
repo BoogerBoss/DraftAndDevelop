@@ -933,6 +933,16 @@ zones, Cover 0, and the Cover 1 robber blitz.
 Route shapes, in yards from the receiver's spot. Downfield first; across is + toward his own
 sideline. The back's depths count from the line.
 
+**A play sets a route's depth** (Routes Bible: depths are typical; Rob 2026-12-05 approved the plan): the assignment's
+`"depth"` moves the whole route by the difference from its typical depth, so the break, its angle and what he does
+after it carry to the play's depth (an out at 8 is square at 8). The typical depths: slant 4.5, out 5, hitch 6, curl, dig,
+post and corner 12, deep dig 15, stick-nod 5; the flat's and the drag's depth is their level (flat 3, capped; drag 1-6,
+its own 6). The go, seam, option, screens and swing have none to set (the checker refuses one), nor yet the back (his
+routes count from where he lines up; the conversion to the line comes first). Outside a route's usual range (slant 3-6,
+out 3-8, hitch 5-8, curl / dig / post / corner 10-15, deep dig 14-18, flat 1-3, drag 1-6, stick-nod 4-6) the checker
+notes it; a play may go there. The play card draws the play's depth. A named `"variant"` and a drawn `"option"` on a
+route other than the option are read but refused by the checker until built (B steps 2-4). Measured at batch end.
+
 | Route | Waypoints |
 |---|---|
 | Go | (40, 0) |
@@ -945,7 +955,7 @@ sideline. The back's depths count from the line.
 | Curl | (12, 0) → (10, -2): back at 45 deg (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was (10, -1.5), about 53 deg). Measured at batch end |
 | Hitch | (6, 0) → (5, 0) |
 | Flat | (1, 4) → (2.5, 12) → (3, 25): capped at 3 deep (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was 3, climbing to 4). Measured at batch end |
-| Drag | (R, -1) → (D, -20) → (D, -35), D the play's depth (1-6; its own 6), R = D - 3 (D / 2 at 4 and under): the inside release, a 9 deg climb, then flat across (at 5 the old shallow's path, so Mesh's drags pass a yard apart). Drag and shallow are one route (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04): Mesh's shallow is a drag at 5 (was its own route, (2, -1) → (5, -20) → (5, -35)). At 1-3 deep the QB wants 0.8 m more window (T) until the drag is a yard past the far tackle: behind the line's bodies the throw works poorly, so it's rarer, never ruled out. A play sets the depth on the assignment (`"depth": 5`); only the drag takes one so far (the playbook checker). Measured at batch end |
+| Drag | (R, -1) → (D, -20) → (D, -35), D the play's depth (1-6; its own 6), R = D - 3 (D / 2 at 4 and under): the inside release, a 9 deg climb, then flat across (at 5 the old shallow's path, so Mesh's drags pass a yard apart). Drag and shallow are one route (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04): Mesh's shallow is a drag at 5 (was its own route, (2, -1) → (5, -20) → (5, -35)). At 1-3 deep the QB wants 0.8 m more window (T) until the drag is a yard past the far tackle: behind the line's bodies the throw works poorly, so it's rarer, never ruled out. A play sets the depth on the assignment (`"depth": 5`; any route's, above). Measured at batch end |
 | Deep dig | (15, 0) → (15, -14) → (15, -30): Dagger's dig, under the seam (R: 12 6.8) |
 
 Routes stay 3 m inside the sidelines and short of the end line.

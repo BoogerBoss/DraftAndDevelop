@@ -256,6 +256,26 @@ const char* to_string(Route r);
 // A route's shape in yards from where he lines up: points (downfield, outward), outward = toward his own sideline. The
 // path the receiver runs (route_shape in passplay.cpp); the play-call screen's diagrams draw it too.
 std::vector<Vec2> route_path(Route r, Scalar depth = 0); // depth: the play's depth for the route (yd; 0 = its own)
+// The depth a play sets for a route moves (Routes Bible: a play may set its own depth), in yards: the stem or break
+// for most, the level for the flat (its cap) and the drag. 0: the route has no depth to set (the verticals, the
+// option, the screens and the back's swing).
+inline Scalar route_typical_depth(Route r)
+{
+    switch (r) {
+    case Route::Slant: return Scalar(4.5);
+    case Route::Out: return Scalar(5);
+    case Route::Dig:
+    case Route::Post:
+    case Route::Corner:
+    case Route::Curl: return Scalar(12);
+    case Route::Hitch: return Scalar(6);
+    case Route::Flat: return Scalar(3);
+    case Route::Drag: return Scalar(6);
+    case Route::DeepDig: return Scalar(15);
+    case Route::StickNod: return Scalar(5);
+    default: return 0;
+    }
+}
 // A route's depth for the receiver's route ratings (#89 C): 0 short (under 10 yd), 1 medium (10-19), 2 deep.
 inline int route_depth(Route r)
 {
@@ -406,8 +426,8 @@ struct PassConcept {
     // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
     // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
     int te_route = -1;
-    // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth). Today the
-    // drag (1-6, its own 6).
+    // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth; what it
+    // moves: route_typical_depth).
     std::array<Scalar, 5> depth{};
     // A tight-end concept (Rob 2026-11-18): routes[] and the read are by the tight end's side - slot 0
     // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -

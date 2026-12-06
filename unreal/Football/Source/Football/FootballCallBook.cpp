@@ -72,10 +72,10 @@ double Outward(int32 Slot, const FVector2D& Spot)
 	return Spot.Y >= 0.0 ? 1.0 : -1.0;
 }
 
-TArray<FVector2D> RouteFrom(const FVector2D& Spot, fsim::Route R, double Out)
+TArray<FVector2D> RouteFrom(const FVector2D& Spot, fsim::Route R, double Out, double Depth)
 {
 	TArray<FVector2D> P{Spot};
-	for (const fsim::Vec2& V : fsim::route_path(R))
+	for (const fsim::Vec2& V : fsim::route_path(R, fsim::Scalar(Depth))) // the play's depth (Routes Bible: the card draws it)
 	{
 		// (Kept on the field: a deep route stops at the card's top, a wide one at the sideline.)
 		const FVector2D Q(Spot.X + double(V.x), FMath::Clamp(Spot.Y + double(V.y) * Out, -26.0, 26.0));
@@ -116,7 +116,7 @@ FFootballDiagram PassDiagram(const fsim::PassConcept& C, const fsim::PlayInfo& I
 			AddLine(D, {Spot, Spot + FVector2D(2.5, 0.0)}, BlockColour, 2.f, false, false, true);
 			continue;
 		}
-		AddLine(D, RouteFrom(Spot, Route, Outward(Slot, Spot)), RouteColour, 2.f, true);
+		AddLine(D, RouteFrom(Spot, Route, Outward(Slot, Spot), I.assignments[Slot].depth), RouteColour, 2.f, true);
 	}
 	// Play-action: the fake to the back (dashed), and a bootleg's roll-out.
 	if (C.fake > 0)
