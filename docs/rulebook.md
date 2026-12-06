@@ -4888,3 +4888,34 @@ first: a yes keeps him at the new pay, and a no releases him as before.
 **No free discount (Rob 2026-12-05).** A starter paid at or under his market loses almost nothing by staying: if he's cut, he signs elsewhere for about 90 % of his market. So his 95 % chance to stay is worth only about half a percent of his pay, not 5 %. A test checks that a starter at his market takes under 1 %. The soak measures it every season for every fairly paid starter (his deal pays, on average over its years left, at or under his market). It measures what he would give back, as a share of the pay left on his deal: the mean (ok up to 1 %), the largest (ok up to 2 %), and the share who would give back 1 % or more (ok up to 10 %). A back-loaded deal that is cheap this season but over market later is not fairly paid, and a cut there is fair game.
 
 **Measured** (4 seeds x 5 seasons, 2026-12-05): the AI asks about 18 players a season league-wide (seasons 2-5; none in the first, before deals sour). About 10 take the cut (3-18 a season) and 8 refuse (4-14). Releases are about 320 a season and restructures about 28. All management tests pass (563).
+
+## 53. Surplus value (#14 D3, Rob 2026-12-01 and 2026-12-05)
+
+What a player has been worth on the field this season, in dollars, against what he costs. It is measured from the
+season so far, not projected (the forward-looking figure is your staff's, on the contract grade, #72). Every player
+under contract has one, on every club; plays and contracts are public, so there is no fog. It is recomputed in the
+weekly analytics pass, after the games. Source: `mgmt/src/analytics.cpp` (`analytics_surplus`), settings
+`data/analytics/analytics.json` `surplus`.
+
+**The price of a win.** The league's pay above the minimum salary (every player under contract: his cap hit less the
+minimum salary for his credited seasons, never below zero), times the share of the regular season played (each
+club's games over 17, averaged), divided by the league's total WAR so far. A club of minimum-salary players is about
+replacement level, so the money above the minimum is what buys wins.
+
+**His surplus.** His WAR this season times the price of a win, less his cap hit times the share of the season his
+club has played. A game's figure is that divided by his club's games. A player who hasn't played (injured, a backup)
+has a surplus of minus his cap hit so far.
+
+**The league adds up below zero.** Every player's cap hit is counted in full, but only the part above the minimum buys
+wins, so the league's total surplus is about minus the minimum-salary part of every cap hit.
+
+**Where it shows.** The data hub's "Surplus value" metric (in the Value block beside WAR, in $M), with WAR's range in
+dollars, a game's figure and the price of a win. The team page sums the roster: the total, its rank in the league,
+the best and the worst value. The AI does not use it to decide anything (its valuation stays #9's and #72's).
+
+**Checks.** A test (`#14 D3`, slow): the price of a win is set, every rostered player under contract has a figure,
+productive rookie and undrafted deals (WAR over 0.1 six weeks in; over 0.3 a season in the soak) average more surplus than the 40 richest contracts, and the team view and the
+hub's dollar format work. The analytics soak (`anfit --soak`): the price of a win as a share of that season's cap in a placeholder band of 6-25 % (about 10 % in the first season: $31M of a $325M cap),
+team surplus against wins (correlation 0.3 or more), and rookie deals beating the richest.
+
+**Measured** (2026-12-05): six weeks into a season the price of a win is about $31.5M; productive rookie deals average +$4.4M so far, the 40 richest contracts -$3.2M. The analytics soak's first season: $31.1M a win (10 % of the cap), team surplus against wins 0.96, the league's total -$2.0B. Its eighth: $65.8M (14 % of a grown cap), 0.92, -$3.1B; productive rookie deals beat the richest by $70.6M a player. Analytics soak 0 FAIL.

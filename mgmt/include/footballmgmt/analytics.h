@@ -80,6 +80,15 @@ double an_value(const World& w, const std::string& id, const std::string& metric
 void analytics_war(World& w, int season);
 double an_war(const World& w, const std::string& playerId, int season);
 double an_war_range(const World& w);
+// --- D3 surplus value (Rob 2026-12-01; analytics.json "surplus"), measured, not projected: his WAR in dollars (the
+// league's price of a win: its pay above the minimum salary, by the share of the season played, over its WAR so far)
+// less his cap hit for the share of the season his team has played. Every player under contract; recomputed weekly.
+void analytics_surplus(World& w, int season);
+double an_win_price(const World& w, int season);                                  // $ a win (0: not yet)
+double an_surplus(const World& w, const std::string& playerId, int season);       // $ so far (0: none)
+double an_surplus_per_game(const World& w, const std::string& playerId, int season); // $ a game his team played
+struct AnTeamSurplus { double total = 0; int players = 0; std::string best, worst; double bestValue = 0, worstValue = 0; };
+AnTeamSurplus an_team_surplus(const World& w, const std::string& team, int season); // the roster's, summed
 
 // --- B7 tidbits. The director's quality (0-1), -1 = no director.
 const Staff* analytics_director(const World& w, const std::string& team);

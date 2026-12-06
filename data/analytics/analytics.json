@@ -6,6 +6,11 @@
   "plays": { "deep": 20, "short": 10, "explosive": 12, "lightBox": 6, "heavyBox": 8, "riskySep": 1.0, "greatSep": 1.0,
              "redZone": 80, "touchdownPoints": 7 },
 
+  // D3 surplus value (Rob 2026-12-01): his WAR x the league's price of a win less his cap hit, both for the share of
+  // the regular season played (a team's games / regularGames). The price of a win: the league's pay above the minimum
+  // salary (every player under contract, his cap hit less his minimum) x the share played / the league's WAR so far.
+  "surplus": { "regularGames": 17 },
+
   // B6 WAR: each play's EPA shared by role (offence) and by the defence's roles (defence's share of -EPA), plus
   // grades for linemen and the rush (EPA points a snap), against a replacement level (the repPct percentile of the
   // credit a play among qualified players at the position), in wins (pointsPerWin from models.json). The range is
