@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="700" height="320" fill="#2f6b34"/>
+  <!-- zoomed: 1 yd = 24 px; left sideline x=20; LOS y=220 -->
+  <line x1="20" y1="10" x2="20" y2="310" stroke="#ffffff" stroke-width="3"/>
+  <line x1="20" y1="244" x2="680" y2="244" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4 6"/>
+  <text x="610" y="260" fill="#ffffff" fill-opacity="0.7" font-size="12">1 yd behind</text>
+  <line x1="20" y1="196" x2="680" y2="196" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4 6"/>
+  <text x="610" y="192" fill="#ffffff" fill-opacity="0.7" font-size="12">1 yd</text>
+  <line x1="20" y1="220" x2="680" y2="220" stroke="#8fd3ff" stroke-width="2"/>
+  <text x="560" y="238" fill="#8fd3ff" font-size="12">line of scrimmage</text>
+  <ellipse cx="640" cy="220" rx="7" ry="4.5" fill="#8b4a1c" stroke="#ffffff" stroke-width="1"/>
+  <text x="626" y="212" fill="#ffffff" font-size="12">ball</text>
+  <!-- tunnel screen: 1 yd fake upfield, sharply back down to 1 behind the line, then flat along the line to 5 inside -->
+  <polyline points="100,212 100,196 124,244 210,244" fill="none" stroke="#ffd54a" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="222,244 210,237 210,251" fill="#ffd54a"/>
+  <circle cx="100" cy="220" r="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  <text x="40" y="250" fill="#ffffff" font-size="12">receiver</text>
+  <text x="108" y="186" fill="#ffffff" font-size="12">1 yd fake upfield, sharply back down, then flat along the line</text>
+  <text x="150" y="278" fill="#ffd54a" font-size="12">caught 1 behind the line, about 5 inside his alignment</text>
+  <text x="20" y="306" fill="#ffffff" font-size="12" fill-opacity="0.8">Tunnel screen, draft 5; zoomed, 1 yd = 24 px</text>
+</svg>

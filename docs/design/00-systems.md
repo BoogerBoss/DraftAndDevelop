@@ -1957,7 +1957,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      inside at 12-15, between the safeties at 18-20) runs only on plays that draw it (Four Verticals Bender; likely
      a Dagger option). The sim already reads man or zone and one- or two-high. Not yet scoped; the 3d session's
      sim, on Rob's word there.
-172. **The Routes Bible** (Rob 2026-12-04, from #167; **ahead of #167**): `docs/design/routes-bible.md`, the one
+172. **The Passing Scheme Bible** (Rob 2026-12-04 as the Routes Bible; renamed Rob 2026-12-05, in three parts:
+     Routes, Concepts, Passing plays; the file keeps its path) (from #167; **ahead of #167**): `docs/design/routes-bible.md`, the one
      central place where every route, option, back's job and concept read is defined and locked: per route the stem,
      break type and angle off the line, catch spot, after the break, timing, spacing, drawn options and their
      triggers, how the card draws it, the sim's path and whether it matches, sources and status; per concept the
@@ -1972,29 +1973,43 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (rulebook 14's open list); the charting's SD code (#144) is the throw it should produce. The rules go in the
      Routes Bible (#172) from published coaching sources. Not yet scoped; the sim is the 3d session's, on Rob's word
      there.
-174. **More bibles** (Rob 2026-12-04): central locked definitions like the Routes Bible (#172) for the other parts
-     of the game, each built as its plays or calls are reviewed, each with fixed fields and per-field status. To
-     start: a **Coverage Bible** (every coverage: the shell, each defender's zone or man job, landmarks in yards,
-     drop depths, match rules, the rotation and the disguise, what beats it) and a **Rush Bible** (rush types:
-     the four-man rush, each blitz and stunt by who comes and through which gap, plus the pass-rush moves).
-     **Added to the first list (Rob 2026-12-04): a Pass Protection Bible** (slide, man and half-slide, who picks up
-     whom, the back's dual read, hot and sight adjustments; the source of truth for the back's check-release) **and a
-     Runs and Blocking Bible** (renamed from Run Concept Bible, Rob 2026-12-05: each run scheme: the back's path and
-     aiming point, each lineman's block, the read; and receiver blocking, the stalk's block in full, for runs and
-     screens alike; and every blocking start that comes before a route, Rob 2026-12-05: the sold run block (the
-     Leak's), the shown pass block (the Delay), so the same block can lead into any route; the Routes Bible's
-     Blocking starts section points here).
-     Suggested next: a **Fronts
-     and Alignments Bible** (fronts, techniques, the box count), a **Formations Bible** (personnel, splits, motion and
-     shifts), a **QB Drops and Timing Bible** (each drop by steps, depth and set time) and a **Techniques Bible**
-     (press, off, bail, squat; release and leverage terms) so every word means one thing. Not yet scoped; the
-     Coverage and Rush Bibles first. **Added (Rob 2026-12-04): a QB Pre-snap Bible**: what the QB reads before the
-     snap (the shell, the box count, leverage, motion tells), the checks and alerts he can make, and when; tied to
-     #141's tells and the coverage recognition rating. Don't forget the back-shoulder ball (Rob 2026-12-04): a
-     placement the QB throws and the receiver stops and turns back to, not a route. And half-field reads (Rob
-     2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it. And the stretch to the sticks (Rob 2026-12-05): on 3rd and 4th down, deepening a route to the line to gain is a per-route toggle, set in the play before the game and changeable at the line before the snap, not an automatic receiver adjustment. And the QB's sticks habit (Rob 2026-12-05: needs investigation and tuning): on 3rd and 4th with 3+ to go, a per-play chance by pre-snap (35% at 0, 80% at 100) that for his first 0.6 s after setting he looks past a catch short of the line to gain to the read's other route if it gets there, else the short one needs a bigger window (qbread.cpp; doc 12 8.2; the classic QB's older every-QB 1.2 s version in passplay.cpp too). **And a Defense Pre-snap Bible** (Rob 2026-12-04): what the
-     defence shows and reads before the snap (alignment, the shell and its disguise, the box, motion checks and
-     adjustments, the calls and who makes them).
+174. **More bibles** (Rob 2026-12-04; regrouped Rob 2026-12-05): central locked definitions like the Routes Bible
+     (#172) for the other parts of the game, each built as its plays or calls are reviewed, each with fixed fields
+     and per-field status. Every word means one thing across them. The list:
+     - **Coverage Bible**: every coverage (the shell, each defender's zone or man job, landmarks in yards, drop
+       depths, match rules, the rotation and the disguise, what beats it); a **ball skills** section (Rob
+       2026-12-05: the defender playing the ball in the air, breaking it up, the interception, tipped balls); and
+       the defender's techniques (press, off, bail, squat; from the Techniques Bible, split up Rob 2026-12-05).
+     - **Pass Rush and Protection Bible** (Rob 2026-12-05: the Rush and Pass Protection Bibles combined; each rush
+       and its pickup defined together): the four-man rush, each blitz and stunt by who comes and through which gap,
+       the pass-rush moves; slide, man and half-slide, who picks up whom, the back's dual read, hot and sight
+       adjustments; the source of truth for the back's check-release.
+     - **Runs and Blocking Bible** (renamed from Run Concept Bible, Rob 2026-12-05): each run scheme (the back's path
+       and aiming point, each lineman's block, the read); receiver blocking, the stalk's block in full, for runs and
+       screens alike; and every blocking start that comes before a route (the sold run block, the Leak's; the shown
+       pass block, the Delay), so the same block can lead into any route; the Routes Bible's Blocking starts
+       section points here.
+     - **Formations Bible**, offense and defense (Rob 2026-12-05: expanded; Fronts and Alignments folded in):
+       offensive personnel, sets and splits; defensive fronts, techniques (alignments) and the box count. Motion
+       and shifts live in the Pre-snap Bible.
+     - **Passing and Catching Bible**: #182.
+     - **Pre-snap Bible**, offense and defense in one (Rob 2026-12-05: the QB Pre-snap and Defense Pre-snap Bibles
+       combined). *Offense pre-snap* (was the QB Pre-snap Bible): what the QB reads before the snap (the shell, the
+       box count, leverage, motion tells), the checks and alerts he can make, and when, tied to #141's tells and the
+       coverage recognition rating; **offensive motion and shifts live here** (Rob 2026-12-05). Half-field reads
+       (Rob 2026-12-04): the QB reads one side of the field on a play, the progression and the drop matching it.
+       The stretch to the sticks (Rob 2026-12-05): on 3rd and 4th down, deepening a route to the line to gain is a
+       per-route toggle, set in the play before the game and changeable at the line before the snap, not an
+       automatic receiver adjustment. The QB's sticks habit (Rob 2026-12-05: needs investigation and tuning): on
+       3rd and 4th with 3+ to go, a per-play chance by pre-snap (35% at 0, 80% at 100) that for his first 0.6 s
+       after setting he looks past a catch short of the line to gain to the read's other route if it gets there,
+       else the short one needs a bigger window (qbread.cpp; doc 12 8.2; the classic QB's older every-QB 1.2 s
+       version in passplay.cpp too). *Defense pre-snap*: what the defence shows and reads before the snap
+       (alignment, the shell and its disguise, the box, motion checks and adjustments, the calls and who makes
+       them).
+     - Also: #177 Situational Football, #179 Tackling, Missed Tackles and Breaking Tackles, #181 Special Teams,
+       #183 Schemes. The Techniques Bible is split up (Rob 2026-12-05): the defender's techniques to Coverage,
+       release and leverage terms to Routes. Not yet scoped; Coverage and Pass Rush and Protection first.
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
      savvy" field: the out stems to 6 and comes back to 5, and so on). Each snap the receiver runs it with a chance
      rising with his route running (about: never below 50, half the time at 70, always at 90+); the separation comes
@@ -2014,12 +2029,39 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      weather), reviewed and defined there one by one; the sim follows it. Covers the missing pieces (spike, Hail
      Mary, offensive timeouts, end-of-half logic in Q2, getting out of bounds to stop the clock, QB risk by score and
      clock, weather) and the playbook's unused situation tags. The 3rd/4th-down stretch toggle and the QB's sticks
-     habit stay in the QB Pre-snap Bible. Not yet scoped.
+     habit stay in the Pre-snap Bible (offense pre-snap). **Play-calling** (Rob 2026-12-05) is a callout here: how AI coaches pick
+     plays and build the game plan by situation. Not yet scoped.
 178. **A button for each ball-carrier move** (Rob 2026-12-05, from the tackle rework, rulebook 18): the human carrier
      picks his move himself - one button (or gesture) for each: spin, dead leg, jump cut, hurdle, stop and go, stiff
      arm, truck, dive - instead of today's juke left/right (whose juke the sim picks by the situation). The AI already
      picks its juke by what the tackler is doing, read with vision; the human's skill would be that read. Layout and
      details to come. Not yet scoped.
+179. **Tackling, Missed Tackles and Breaking Tackles Bible** (Rob 2026-12-05; was the Tackling and Pursuit Bible,
+     then Two Players Meeting; #180 merged in; one of #174's bibles): the carrier and the defender, from both sides.
+     **Running with the ball** (broadened from Jukes and Trucks): every ball-carrier move (juke, spin, dead leg,
+     jump cut, hurdle, stop and go, stiff arm, truck, dive, cutback), vision and reading the tackler, what each
+     move does, when it works and against which tackle, the ratings behind it; the moves #178's buttons pick.
+     **Tackling**: every tackle type (form, wrap, arm, shoestring, gang, strip attempts, the hit stick), how each
+     lands by the tackler's ratings against the carrier's, angles and pursuit (the pursuit angle, leverage, keeping
+     outside contain, the backside chase), when a tackle is missed or broken. **Ball security and turnovers**
+     (Rob 2026-12-05): how he carries the ball, strips, fumbles and recoveries. Locked fields like the Routes
+     Bible. Not yet scoped.
+180. *(Merged into #179, Rob 2026-12-05: Jukes and Trucks, broadened to running with the ball.)*
+181. **Special Teams Bible** (Rob 2026-12-05; one of #174's bibles): kickoffs, punts, field goals and extra points,
+     returns, coverage lanes, onside kicks and fakes; locked fields like the Routes Bible. Not yet scoped.
+182. **Passing and Catching Bible** (Rob 2026-12-05; one of #174's bibles; QB Drops and Timing folded in): both
+     ends of the pass. The drops (each by steps, depth and set time) and the timing they set; throws: each type
+     and placement (back-shoulder, touch, drive, on the run, the throwaway; the back-shoulder ball, Rob 2026-12-04,
+     a placement the receiver stops and turns back to, not a route); catches: each catch type (contested,
+     sideline, over the shoulder, diving), drops and tipped balls. Not yet scoped.
+183. **Schemes Bible** (Rob 2026-12-05; one of #174's bibles): one high-level place for offensive and defensive
+     schemes, describing each one's intent (e.g. the West Coast offense, a 3-4 two-gap defense): what it is
+     trying to do, its core plays or calls, the players it wants, how it is beaten. The other bibles hold the
+     details. Not yet scoped.
+184. **Ratings audit: as defined vs as implemented** (Rob 2026-12-05): go through every rating one by one and check
+     the sim uses it the way the design defines it (what it drives, how strongly, where), recording each as
+     matching, partly or not implemented, or different, with the fix. Builds on #163's every-person-every-rating
+     sweep. Not yet scoped; fixes are the sim's, on Rob's word there.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

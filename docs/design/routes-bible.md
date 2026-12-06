@@ -1,6 +1,9 @@
-# The Routes Bible (#172)
+# The Passing Scheme Bible (#172; was the Routes Bible)
 
-The one place each route, option, the back's job and each concept's read is defined (Rob 2026-12-04), so that "a
+Rob 2026-12-05: the Routes Bible became the Passing Scheme Bible, in three parts: **Routes** (each individual
+route), **Concepts** (routes combined, and the QB's read) and **Passing plays** (each play in the library). The
+file keeps its path. The one place each route, option, blocking start and each concept's read is defined (Rob
+2026-12-04), so that "a
 slant" means the same route, the same angle, to everyone: the sim, the play cards, the rulebook and every session.
 It grows as each play is reviewed (#167, one play at a time). A later play reuses a route's entry; it changes it
 only when Rob says so, and the change is dated here.
@@ -11,6 +14,8 @@ later. Each field is marked on its own:
 - **Drafted:** drawn on a play Rob hasn't settled yet.
 - **Sim only:** the sim's version, not yet checked against coaching sources or Rob.
 - **Not set:** nothing decided yet.
+
+# Part 1: Routes
 
 ## Rules for every route
 - **A route isn't tied to a position or an alignment** (Rob 2026-12-04): any eligible player can run any route from
@@ -61,17 +66,6 @@ later. Each field is marked on its own:
 | Sim | the sim's path today (passplay.cpp route_shape, yards: downfield, outward) and whether it matches; the fix and who owns it |
 | Plays | the plays that use it |
 | Sources | the published coaching sources behind it |
-
-## Fields each concept's read carries
-| Field | What it says |
-|---|---|
-| Plays | the base play and its option plays |
-| Drop and timing | the QB's drop (from the gun or under centre) and when he throws |
-| Key defender | the man or shell the QB reads |
-| Progression | the order, and what sends him from one read to the next or skips one |
-| Checkdown | the last throw, usually the back |
-| Hot | the throw against a blitz, if any |
-| The back | protect, check-release (and to where), or a route |
 
 ## Routes (all Being built)
 
@@ -959,10 +953,10 @@ Rob 2026-12-05: named the Seam read; a named option, not its own route. Not revi
 ## Blocking starts (Being built)
 Rob 2026-12-05: a block before the route is a start, not part of the route: the same block can come before any
 route (the Leak's sold down block could lead into a different route). Every blocking start is defined in the Runs
-and Blocking Bible (#174) as well (the check-release's protection side in the Pass Protection Bible); here, what
+and Blocking Bible (#174) as well (the check-release's protection side in the Pass Rush and Protection Bible); here, what
 it means for the route. Any player can have one; the back's are listed first.
 - **Drawing:** a check is a **white block T**; a release is a **magenta** route from it. Locked 2026-12-04 (option B).
-- **Check-release (the rule every back's route starts from):** Locked 2026-12-04. **The Pass Protection Bible
+- **Check-release (the rule every back's route starts from):** Locked 2026-12-04. **The Pass Rush and Protection Bible
   (#174) is the source of truth for the back's protection job; more detail will come from it** (Rob 2026-12-04).
   - *What it is:* before his route the back helps protect. His **dual read** (two defenders) comes from the
     protection call: in a six-man slide, the two on the side the line doesn't slide to (e.g. the Mike and the Sam);
@@ -1016,7 +1010,10 @@ Part of the commonly taught tree, or a family run across many concepts.
 - **WR screen (Now, quick, hitch screen):** (Rob 2026-12-05; Locked 2026-12-05) one step back, a typical 1 yd, and that's
   it; caught a typical 1 behind where he lined up, an immediate throw. Card: a little arrow back 1 yd, its head
   pointing toward the middle of the field at 0 deg, no in-breaking line, yellow (not a block) (proposals/wr-screen-draft.svg).
-- **Tunnel screen:** the receiver works back toward the QB behind blockers forming a tunnel. (Rob 2026-12-05)
+- **Tunnel screen:** (Rob 2026-12-05; Locked 2026-12-05) a 1 yd fake upfield to sell a route, then sharply back
+  down to 1 behind the line and flat along the line toward the QB (0 deg); caught 1 behind the line, 5 inside his
+  alignment, in stride, then turns upfield into the lane. The blocking tunnel and the quick throw (often off a run
+  fake) belong to the play. Card: yellow (proposals/tunnel-screen-draft.svg).
 - **Jailbreak screen:** a receiver screen with the line releasing outside to lead.
 - **Middle screen (slip):** slips behind the line toward the middle; the line releases up the middle.
 
@@ -1045,7 +1042,22 @@ far: the run-and-shoot choice releases vertically and reads the defender over hi
 go against cloud, man or no deep help); the HB choice is the back's version on the hook defender. The name clashes
 with our Standard option, which is settled separately. Every field Not set.
 
-## Reads (Being built)
+# Part 2: Concepts
+
+Routes combined, and the QB's read (Rob 2026-12-05). Each concept's routes live in Part 1.
+
+## Fields each concept's read carries
+| Field | What it says |
+|---|---|
+| Plays | the base play and its option plays |
+| Drop and timing | the QB's drop (from the gun or under centre) and when he throws |
+| Key defender | the man or shell the QB reads |
+| Progression | the order, and what sends him from one read to the next or skips one |
+| Checkdown | the last throw, usually the back |
+| Hot | the throw against a blitz, if any |
+| The back | protect, check-release (and to where), or a route |
+
+## Concept reads (Being built)
 
 ### Four Verticals (Four Verticals, Bender, Stop)
 - **Drop and timing:** deep. Sim only.
@@ -1074,6 +1086,12 @@ with our Standard option, which is settled separately. Every field Not set.
 - **Key defender:** the hook defender (the high-low). Drafted.
 - **Checkdown:** the back's swing. Drafted. **Hot:** Not set.
 - **The back:** check-release, then the Swing. Drafted.
+
+# Part 3: Passing plays
+
+Rob 2026-12-05: each passing play in the library: its formation, the concept it runs, each player's route or
+blocking start, the drawn options and the card. Filled as each play is reviewed (#167); until then the plays are
+in the Concepts part.
 
 ## Still to review (in #167's order)
 Y-option, Stick-nod, Curl-flat, Mesh, PA cross, Boot, Bubble, RB screen, Outs, Jet Flood. Working research for
