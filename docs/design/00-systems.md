@@ -2075,7 +2075,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (Rob 2026-12-05; four steps: gather, propose, Rob tweaks, write). **The body group ruled and Locked 2026-12-06** (height, weight, arm length, hand size)
      (person-bible.md Part 1 §1; their rolls in the new Part 12, Person generation, which will hold every roll in
      person creation; weight clauses dropped; arms link to no rating; hand size shapes ball security and catching at creation only); group 2 started: **speed Locked 2026-12-06** (one
-     straight 40-time scale, 99 = 4.22, combine-checked ranges replace #57's; Part 12 speed roll); acceleration next. Code changes collect in proposals/184-code-changes.md.
+     straight 40-time scale, 99 = 4.22, combine-checked ranges replace #57's; Part 12 speed roll); **acceleration Locked 2026-12-06** (absolute 10-yard split
+     scale, 99 = 1.40; it alone sets the burst to top speed); agility next. Code changes collect in proposals/184-code-changes.md.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

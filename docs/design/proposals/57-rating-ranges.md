@@ -100,7 +100,8 @@ a tight end with a cornerback's legs.
 10. **Ranges** (time or inches, rating in brackets; "99+" = past 99 on the scale, so 99 with the ceiling odds; "~" =
     estimated, no best-ever on record; DL typical blends DT and Edge):
 
-    **Acceleration (10-yard split; typical follows the drill's scale, Rob 2026-12-03)**
+    **Acceleration (10-yard split; typical follows the drill's scale, Rob 2026-12-03)** · **Superseded 2026-12-06**
+    by the Person Bible (acceleration entry, Part 12 acceleration roll): 0.01 s a point with 99 = 1.40, new ranges.
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|

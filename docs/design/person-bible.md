@@ -271,7 +271,35 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (a boundary receiver heavily, a guard little).
   - **Display.** A number plus his 40 time. Unreal draws the speed the sim gives him.
   - Code changes: proposals/184-code-changes.md.
-- **Acceleration** (`acceleration`). Burst to top speed; read for everyone, alone. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Acceleration** (`acceleration`). **Locked 2026-12-06** (Rob, #184 ruling; replaces #57's acceleration scale and
+  ranges and rulebook 39's against-his-position scale).
+  - **Definition.** His burst: how fast he gets to top speed, from a standstill and again after every cut, catch,
+    break or change of course. Not the defender's first step at the snap (get-off), not top speed (speed). On
+    offense it is every player's start, linemen in their blocks aside (their footwork).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99 on one straight scale tied to the **10-yard split**: **0.01 s a point, 99 = 1.40** (the best
+    split on record). So 1.46 = 93, 1.53 = 86, 1.60 = 79, 1.70 = 69, 1.77 = 62. **Absolute** (Rob 2026-12-06): the
+    same rating is the same burst at every position.
+  - **Creation.** Rolled by Part 12's **acceleration roll** (typical, elite = best 2.5%, ceiling; checked against
+    docs/research/measurables-by-position.md). Weight moves the centre (−1 per 10 lb over his group's average);
+    talent lifts it lightly.
+  - **How it moves.** Peaks early and declines early with speed (the physical development dial, Part 6; the guardrail
+    stays: a 99 rookie still reads 97+ at 26). Knee and ankle injuries hit it (health.json). Practice trains it.
+    Weight goals move it.
+  - **On the field.** Running free, it is his push the way he is going: his 10 yards from a stand match his split. Read
+    whenever he gets going: off the line, out of breaks, after the catch, the first steps of pursuit, after a juke.
+    **It alone sets how fast he reaches his top speed** (the push off the mark no longer comes from speed). In a block
+    it doesn't count (strength does); a rusher's first step at the snap stays get-off. Fatigue lowers it as it lowers
+    speed.
+  - **One owner, one scale.** Burst and nothing else. One scale for every player: no position's acceleration is
+    squeezed (the line-play pull toward 75 above 75 no longer touches it, nor speed).
+  - **Tendencies.** Pushes none.
+  - **Scouting.** The combine and pro day report a 10-yard split with a ±0.02 s wobble; your own players are exact.
+    Scout lines: **"Plus burst"** at 6+ over his position's typical, **"Rare burst"** at or past his position's elite.
+    The broad jump (made from acceleration and jumping, #57) is ruled with jumping.
+  - **Value.** Counts in each role's grade by that role's weight (HB, Gadget, Rush specialist heaviest).
+  - **Display.** A number plus his 10-yard split. Unreal draws what the sim gives him.
+  - Code changes: proposals/184-code-changes.md.
 - **Agility** (`agility`). Quick feet in tight spaces at low speed: a jump cut in a crowded hole, a stutter at the
   line, mirroring a release, a side step in the pocket, a DT's lateral step. A twitchy slot receiver: elite agility,
   average change of direction. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
@@ -387,7 +415,10 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Power rush** (`power_rush`). Power moves. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Technique rush** (`technique_rush`). Hands and moves (finesse). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
-  (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.**
+  (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.** **Open option (Rob 2026-12-06): get-off as
+  every player's first step at the snap** (linemen firing off the ball, receivers off the line, backs' starts); today
+  only pass rushers read it, and offense starts on acceleration (the acceleration entry). To explore when this entry
+  is ruled.
 
 ## 9. Run defence
 - **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**
@@ -990,6 +1021,32 @@ against combine 40s since 2003.
 | K, P, LS | 51 | 66 | 75 | 5.18 / 4.88 / 4.69 (limits 36–76) |
 
 - Linebackers and edge rushers are separate curves (Rob 2026-12-06); so are tackles and guard/centers.
+- Staff: Not set (#163, shown, no effect).
+
+## Acceleration roll (Locked 2026-12-06, Rob)
+The same bell curve as the speed roll (spread = (elite − typical) ÷ 1.96). Weight moves the centre −1 per 10 lb over
+his group's average; talent lifts it lightly. Clamped to 0–99 (specialists 48–86). Scale: 0.01 s a point on the
+10-yard split, 99 = 1.40. Checked against docs/research/measurables-by-position.md (elite trimmed at QB, TE, OL, DL,
+LB and S, where the research pool's hand-timed pro days run fast and wide).
+
+| Group | Typical | Elite | Ceiling | 10-yard split (typical / elite / ceiling) |
+|---|---|---|---|---|
+| QB | 75 | 87 | 94 | 1.64 / 1.52 / 1.45 |
+| RB | 83 | 93 | 99 | 1.56 / 1.46 / 1.40 |
+| FB | 73 | 83 | 89 | 1.66 / 1.56 / 1.50 |
+| WR | 85 | 93 | 99 | 1.54 / 1.46 / 1.40 |
+| TE | 78 | 87 | 92 | 1.61 / 1.52 / 1.47 |
+| Tackle | 62 | 72 | 78 | 1.77 / 1.67 / 1.61 |
+| Guard / center | 60 | 70 | 76 | 1.79 / 1.69 / 1.63 |
+| DL | 66 | 75 | 80 | 1.73 / 1.64 / 1.59 |
+| Edge | 76 | 85 | 90 | 1.63 / 1.54 / 1.49 |
+| LB | 79 | 88 | 93 | 1.60 / 1.51 / 1.46 |
+| CB | 86 | 93 | 99 | 1.53 / 1.46 / 1.40 |
+| S | 84 | 92 | 97 | 1.55 / 1.47 / 1.42 |
+| K, P, LS | 63 | 75 | 82 | 1.76 / 1.64 / 1.57 (limits 48–86) |
+
+- WR, CB and RB share elite 93 and ceiling 99 (Rob 2026-12-06). WR and CB keep their higher typicals, so their curve
+  is narrower: more in the high 80s, a 99 rarer (about 1 WR in 2,000, 1 CB in 4,000).
 - Staff: Not set (#163, shown, no effect).
 
 ## Still to add

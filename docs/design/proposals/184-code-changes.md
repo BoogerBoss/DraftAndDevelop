@@ -45,6 +45,17 @@ From **speed** (Locked 2026-12-06):
     (passplay.cpp:1284, 2959) → speed rush; the coverage quality read (qbread.cpp:93) → the coverage ratings; the
     runner's drive force `weight*(6.5 + 3*unit(speed))` (passplay.cpp:218) → acceleration. The AI's personnel picks
     (game.cpp gunner, kick coverage, depth) may keep reading speed.
+12. **No line-play squeeze on speed:** `line_play_ratings` (drill.cpp:93) pulls every lineman rating above 75 toward
+    75; take speed (and acceleration, item 13) out of it, so one speed scale holds for everyone.
+
+From **acceleration** (Locked 2026-12-06):
+13. **Absolute acceleration on the 10-yard split** (0.01 s a point, 99 = 1.40): his push the way he's going, running
+    free, tuned so his 10 yards from a stand match his split. Replaces `movement_scale` against his position (1 ±
+    0.57 around 75, rulebook 39) for acceleration, and **the push off the mark from speed**
+    (`weight*(6.5 + 3*unit(speed))`, passplay.cpp:218; QB 650 fixed, passplay.cpp:257; linemen from strength,
+    drill.cpp:108, for running free) so acceleration alone sets how fast he reaches top speed. In blocks strength
+    still rules; the rusher's first step stays get-off. Take acceleration out of the line-play squeeze (item 12).
+    Fatigue lowers it as it lowers speed.
 
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
@@ -104,6 +115,16 @@ From **speed** (Locked 2026-12-06):
     "Rare speed" (at or past his position's elite). The speed scout bias stays (fog.cpp:267).
 25. **Tendency seeding:** speed pushes scramble and bounce only; drop its push on seeks contact and shoots gaps
     (tendencies.json).
+
+From **acceleration** (Locked 2026-12-06):
+26. **Send acceleration as is** (absolute), not against his position: drop `Reader::move("acceleration")`'s
+    75 + (his − his group's league mean) (sim_team.h:125, used at 173, 269, 303, 335).
+27. **Acceleration roll:** Part 12's table (tackle and guard/center split, LB and Edge separate, K/P/LS 48–86); spread
+    = (elite − typical) ÷ 1.96; weight −1 per 10 lb (as today); light talent lift; squeeze from the position's elite.
+    Replaces positions.json's physical acceleration centres. The 99-rookie guardrail stays.
+28. **The 10-yard split:** combine and pro day report it with ±0.02 s wobble; own players exact; shown next to the
+    rating.
+29. **Scout lines:** "Plus burst" (6+ over his position's typical) and "Rare burst" (at or past his position's elite).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
