@@ -111,6 +111,7 @@ struct SaveRow {
     std::string name, path;     // the file's name without .json; its full path
     bool ok = false;            // a readable save
     std::string team, date, config;
+    std::string teamId, summary; // the badge's team; where the season stood ("" in older saves)
 };
 // Save and load (the prototype's save / load popup) as a page: "Save as <name>" (canSave: a team is picked), the saves
 // newest first with Load and Overwrite. Commands: "save\t<name>" and "load\t<path>" (the front runs them: loading

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cctype>
 #include <cstring>
 #include <fstream>
 #include <set>
@@ -1219,6 +1220,16 @@ std::string GameSession::save(const std::string& path) const
                      {"fast", opt_.fast}, {"offerDays", opt_.offerDays}};
         Json check = {{"day", w().today}, {"date", date_label(w().today)}, {"team", team_}, {"teamName", w().L.team(team_).fullName},
                       {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
+        if (!team_.empty()) {
+            // where the season stands, for the save lists: "Regular · 4-4, 1st in the Capital" (read back by peek only)
+            const TeamRecord& r = standings_now().of(team_);
+            const int n = r.divRank, m100 = n % 100, m10 = n % 10;
+            const char* suf = (m100 >= 11 && m100 <= 13) ? "th" : m10 == 1 ? "st" : m10 == 2 ? "nd" : m10 == 3 ? "rd" : "th";
+            std::string part = w().part();
+            if (!part.empty()) part[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(part[0])));
+            check["summary"] = part + " · " + r.record() + ", " + std::to_string(n) + suf + " in the " +
+                               w().L.division(w().L.team(team_).divisionId).name;
+        }
         Json j = {{"format", "football-proto-save"}, {"version", kSaveVersion}, {"options", opts}, {"journal", journal_}, {"check", check}};
         const std::string tmp = path + ".tmp";
         {
@@ -1250,6 +1261,8 @@ SaveInfo GameSession::peek(const std::string& path)
         out.ok = true;
         out.date = c.value("date", "");
         out.team = c.value("teamName", "");
+        out.teamId = c.value("team", "");
+        out.summary = c.value("summary", "");
         out.config = j.at("options").value("config", "");
         out.day = c.value("day", 0);
         out.commands = static_cast<int>(j.at("journal").size());

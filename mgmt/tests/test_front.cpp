@@ -313,6 +313,8 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
         REQUIRE(v.saves.size() == 1);
         CHECK(v.saves[0].ok);
         CHECK(v.saves[0].team == v.teamName);
+        CHECK(!v.saves[0].teamId.empty());
+        CHECK(v.saves[0].summary.find(" in the ") != std::string::npos); // "Preseason · 0-0, 1st in the Capital"
         date = v.date;
         team = v.teamName;
     }
@@ -383,4 +385,41 @@ TEST_CASE("front: closing while a save loads returns soon (the replay stops)")
     MESSAGE("closing mid-load took " << closed << " s; a full load " << std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
     CHECK(closed < 2.0);
     fs::remove_all(dir, ec);
+}
+
+TEST_CASE("front: the leagues to start, every team's detail, read without building a league")
+{
+    std::string err;
+    const auto ls = league_choices("", err);
+    CHECK(err.empty());
+    REQUIRE(ls.size() >= 2);
+    CHECK(ls[0].id == "default-32");  // biggest first
+    CHECK(ls[0].teams.size() == 32);
+    CHECK(ls[0].divisions == 8);
+    CHECK(ls[0].divisionNames.size() == 8);
+    CHECK(ls[0].games == 16);
+    CHECK(ls[0].playoffTeams == 12);
+    CHECK(ls[0].deadlineWeek == 8);
+    CHECK(ls[0].reach == "North America and Europe");
+    const FrontLeagueChoice* small = nullptr;
+    for (const auto& l : ls)
+        if (l.id == "stage4-8") small = &l;
+    REQUIRE(small);
+    CHECK(small->teams.size() == 8);
+    CHECK(small->games == 14);
+    CHECK(small->playoffTeams == 4);
+    CHECK(small->deadlineWeek == 7);
+    for (const auto& t : ls[0].teams) {
+        CAPTURE(t.id);
+        CHECK(!t.name.empty());
+        CHECK(t.primary.size() == 7);
+        CHECK(!t.stadium.empty());
+        CHECK(t.capacity > 0);
+        CHECK(t.founded > 1800);
+        CHECK(!t.rival.empty());
+        CHECK(!t.division.empty());
+    }
+    std::string bad;
+    CHECK(league_choices("Z:/no/such/folder", bad).empty());
+    CHECK(!bad.empty());
 }

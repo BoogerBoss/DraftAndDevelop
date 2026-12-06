@@ -28,8 +28,8 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
    at a time.
    *Done 2026-12-03:* `FootballUIStyle` (the look, the shared widgets, the ticker), `FootballShell` (the shell, Slate
    in C++), `FootballMgmtScreens` (Common UI: a root with a screen stack; the shell screen takes Back and the menu
-   input; for your 3D game a match screen goes on top with the game's input and comes off after). The league and
-   team pick before it is the old screen. *Done 2026-12-04/05:* the type is Inter and the icons Font Awesome 6 Free
+   input; for your 3D game a match screen goes on top with the game's input and comes off after). The start
+   screen, league and team pick before it: step 6, *The way in*. *Done 2026-12-04/05:* the type is Inter and the icons Font Awesome 6 Free
    Solid (both SIL OFL), the action bar's prompts Kenney Input Prompts (CC0) for the device in use (Xbox, PlayStation,
    keyboard and mouse; `-FootballPad=xbox|ps` for shots), loaded at run time from `unreal/Football/UIAssets` (outside
    Content: no editor import; game builds stage it). The bell (or View) opens the to-do list; the disk icon save and
@@ -68,6 +68,16 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      `-FootballSaves=<dir>`; the start screen lists them too, with team and date). Closing the game mid-load stops the replay
      at the end of its day. Shots: `-FootballFrontSave=<name>`, `-FootballFrontLoad=<name>` (on the first tick), `-FootballFrontStart`
      (the start screen, no league), `-FootballFrontPress=<label>` (after `-FootballFrontGo`: presses the page's first button with that label).
+   - *The way in (2026-12-05, Rob's mock-up):* the start screen (Continue = the newest save, New franchise, Load a save,
+     Quit; your saves beside it: badge, name, team and where the season stood, date, league size, Load; while a save
+     loads the menu shows the date the replay has reached), then New franchise's two steps: pick a league (a card per
+     config in `data/league/configs`: teams, divisions, season, playoffs, trade deadline) and pick your team (every club
+     by division in its colours, the chosen one's identity, stadium, founded, rival and market beside it; Start with
+     <team> builds the league and picks it). The front's `league_choices()` reads the configs without building a league;
+     a save records where the season stood (`check.summary`, read by `GameSession::peek`; older saves show team and date).
+     Controller: the D-pad / left stick / arrows move, A / Enter chooses, B / Escape steps back; the mouse clicks (a click
+     on the chosen card or club goes on). Not here: deleting or renaming saves, settings, league options (seed, rules).
+     Shots: `-FootballFrontStart [-FootballFrontStep=saves|league|team -FootballLeague=<id> -FootballTeam=<id>]`.
    - *Batch 5, Draft:* Draft room (who's on the clock, To my pick / Next pick / Let my staff pick / Finish today, your
      board with Draft on each player when you're on the clock, the picks so far beside it), Draft results.
 

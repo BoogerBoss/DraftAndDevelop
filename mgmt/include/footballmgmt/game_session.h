@@ -72,6 +72,7 @@ struct StaffNote {
 struct SaveInfo {
     bool ok = false;            // a readable save
     std::string date, team, config;
+    std::string teamId, summary; // "CLE"; where the season stood ("Regular · 4-4, 1st in the Capital"; "" in older saves)
     int day = 0, commands = 0;
 };
 

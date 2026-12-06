@@ -95,6 +95,7 @@ void SFootballShell::Tick(const FGeometry& AllottedGeometry, const double InCurr
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	if (!Front) return;
 	const FootballUI::EPad InUse = Device ? Device() : FootballUI::EPad::Keyboard;
+	if (Pick.IsValid()) Pick->SetPad(InUse); // the start screens' prompts
 	if (InUse != Pad)
 	{
 		Pad = InUse;
@@ -285,7 +286,8 @@ void SFootballShell::Go(const std::string& Section, const std::string& Screen)
 
 bool SFootballShell::Back()
 {
-	if (!V.screens || TrailPos <= 0) return false;
+	if (!V.screens) return Pick.IsValid() && Pick->Back(); // the start screens: a step back
+	if (TrailPos <= 0) return false;
 	SetPlace(Trail[--TrailPos]);
 	return true;
 }

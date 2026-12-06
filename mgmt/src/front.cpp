@@ -18,6 +18,7 @@
 
 #include "footballmgmt/dates.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/league.h"
 
 namespace fmgmt {
 
@@ -171,7 +172,7 @@ struct Front::Impl {
             auto it = peeks.find(path);
             if (it == peeks.end() || it->second.first != t) it = peeks.insert_or_assign(path, std::make_pair(t, GameSession::peek(path))).first;
             const SaveInfo& i = it->second.second;
-            out.push_back({f.stem().string(), path, i.ok, i.team, i.date, i.config});
+            out.push_back({f.stem().string(), path, i.ok, i.team, i.date, i.config, i.teamId, i.summary});
         }
         return out;
     }
@@ -584,6 +585,65 @@ int Front::version() const
 {
     std::lock_guard<std::mutex> g(p_->m);
     return p_->view.version;
+}
+
+std::vector<FrontLeagueChoice> league_choices(const std::string& dataDir, std::string& error)
+{
+    std::vector<FrontLeagueChoice> out;
+    error.clear();
+    try {
+        const DataDir dir = dataDir.empty() ? DataDir() : DataDir(dataDir);
+        for (const std::string& id : league_configs(dir)) {
+            try {
+                const League L = load_league(dir, id);
+                FrontLeagueChoice c;
+                c.id = id;
+                c.name = L.configName;
+                c.description = L.configDescription;
+                c.conferences = static_cast<int>(L.conferences.size());
+                c.divisions = static_cast<int>(L.divisions.size());
+                c.games = L.rules.leagueAndCap.seasonGames;
+                c.playoffTeams = L.rules.leagueAndCap.playoffTeams;
+                c.deadlineWeek = L.rules.leagueAndCap.tradeDeadlineWeek;
+                bool europe = false, america = false;
+                for (const City& ct : L.cities) (ct.region == "europe" ? europe : america) = true;
+                c.reach = europe && america ? "North America and Europe" : europe ? "Europe" : "North America";
+                for (const Division& d : L.divisions) c.divisionNames.push_back(L.conference(d.conferenceId).name + " · " + d.name);
+                for (const Team& t : L.teams) {
+                    FrontTeam f;
+                    f.id = t.id;
+                    f.name = t.fullName.empty() ? t.city + " " + t.name : t.fullName;
+                    f.division = L.division(t.divisionId).name;
+                    f.conference = L.conference(t.conferenceId).name;
+                    f.primary = t.primary;
+                    f.secondary = t.secondary;
+                    f.logoConcept = t.logoConcept;
+                    f.identity = t.identity;
+                    f.stadium = t.stadium.name;
+                    f.surface = t.stadium.surface;
+                    f.roof = t.stadium.roof;
+                    f.capacity = t.stadium.capacity;
+                    f.founded = t.founded;
+                    if (L.team_index(t.rivalId) >= 0) f.rival = L.team(t.rivalId).fullName;
+                    const City& ct = L.city(t.cityId);
+                    f.market = ct.market == "L" ? "large" : ct.market == "S" ? "small" : "mid-size";
+                    f.cold = ct.cold;
+                    f.city = ct.name;
+                    f.country = ct.country;
+                    c.teams.push_back(std::move(f));
+                }
+                out.push_back(std::move(c));
+            } catch (const std::exception& e) {
+                error += (error.empty() ? "" : "; ") + id + ": " + e.what();
+            }
+        }
+    } catch (const std::exception& e) {
+        error += (error.empty() ? "" : "; ") + std::string(e.what());
+    } catch (...) {
+        error += "unknown failure reading the leagues";
+    }
+    std::stable_sort(out.begin(), out.end(), [](const FrontLeagueChoice& a, const FrontLeagueChoice& b) { return a.teams.size() > b.teams.size(); });
+    return out;
 }
 
 } // namespace fmgmt

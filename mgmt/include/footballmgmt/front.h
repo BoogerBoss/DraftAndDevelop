@@ -26,7 +26,29 @@ namespace fmgmt {
 struct FrontTeam {
     std::string id, name;       // "CHI", "Chicago Bears"
     std::string division;       // division name
+    // The team pick's detail (league_choices; the snapshot's teams leave them empty)
+    std::string conference;     // "East"
+    std::string primary, secondary; // "#A23B2C"
+    std::string logoConcept, identity;
+    std::string stadium, surface, roof; // "Lakefront Stadium", "grass", "open"
+    int capacity = 0, founded = 0;
+    std::string rival;          // the rival's full name
+    std::string market;         // "large" | "mid-size" | "small"
+    bool cold = false;          // cold winters
+    std::string city, country;  // "Cleveland", "USA"
 };
+
+// A league to start (the new franchise's first step), read from data/league/configs without building anything.
+struct FrontLeagueChoice {
+    std::string id, name, description;
+    int conferences = 0, divisions = 0, games = 0, playoffTeams = 0, deadlineWeek = 0;
+    std::string reach;          // the cities' spread: "North America and Europe"
+    std::vector<std::string> divisionNames; // in alignment order: "East · Atlantic"
+    std::vector<FrontTeam> teams;           // in alignment order, every detail filled
+};
+// Every league configuration in the data folder ("" = the default, as FrontOptions::dataDir), biggest first. Reads
+// files only (any thread; a few ms); a config that fails to load is left out and named in `error`.
+std::vector<FrontLeagueChoice> league_choices(const std::string& dataDir, std::string& error);
 
 struct FrontGame {
     std::string home, away;     // team names
