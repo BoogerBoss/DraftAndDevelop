@@ -161,7 +161,7 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 
 | Group | Ratings |
 |---|---|
-| Body (measured facts) | Height, weight, arm length, hand size (small effect: grip / fumbles / catching in wet and cold). **Height: ruled in person-bible.md (2026-12-06)** |
+| Body (measured facts) | Height, weight, arm length, hand size (small effect: grip / fumbles / catching in wet and cold). **Height, weight and arm length: ruled in person-bible.md (2026-12-06)** |
 | Physical | Speed, acceleration, agility, change of direction, **balance**, strength, jumping (was jumping reach, Rob 2026-12-06), stamina, toughness, recovery (fatigue, mid-week) |
 | Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability), **coverage recognition** (replaced finding space, Rob 2026-11-23, #89: reads man or zone, single- or two-high, rotations and disguises, and adjusts — option-route branches, settling in zone windows; catchers and the QB, whose post-snap coverage read it is) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |

@@ -26,6 +26,16 @@ From **height** (Locked 2026-12-06):
    height entry (short QB vs tall line about 2× the norm). Placeholder numbers.
 7. **Rename** the rating key `jumping_reach` to `jumping` (data, card, every reader).
 
+From **weight** (Locked 2026-12-06):
+8. Weight stays **mass only**; push comes from strength (a lineman's push already does). A runner's drive keeps
+   growing with his weight (weight × (6.5 + 3 × speed)), so weight doesn't slow him in the physics. No change today;
+   each push and resist rating's size comes with its own ruling.
+
+From **arm length** (Locked 2026-12-06):
+9. **Reach outward from arm length:** each inch over the average adds about an inch to the catch radius (today
+   1.15 m for everyone), the tackle attempt's reach (0.9 m), the corner's press jam, and the breakup reach at the
+   catch point (with item 4's lane width). **Block engagements stay at one distance** (no "first hands").
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -41,6 +51,35 @@ From **height** (Locked 2026-12-06):
 7. **Display:** heights in feet and inches next to inches, e.g. 6'3" (75 in).
 8. **Rename** `jumping_reach` to `jumping` (with the sim's item 7).
 
+From **weight** (Locked 2026-12-06):
+9. **Weight roll:** per-group averages, spreads and limits from Part 12's weight table (new QB, RB, OL, DL, LB, CB, S
+   numbers; limits set group by group around the group average); tackle and guard/center curves (with item 2).
+10. **Staff weights:** rolled on the staff curve (average 200 lb, spread 28, 140–330); a former player keeps his last
+    playing weight; shown on staff pages.
+11. **Weight goals (#128), not built:** Put on / Cut weight as individual training options, ±3 / 6 / 9 lb; per 3 lb
+    about +1.5 strength, +1 anchor (linemen) or leg drive (carriers), −1 speed, −1 agility (reverse for a loss); how
+    much is met from adherence, S&C coach and body (settled weight eases its direction); weight fixed from camp to
+    season end; never past the group limits; a badly missed Cut goal can mean out of shape (#32).
+12. **Tendency seeding:** weight pushes **seeks contact** only, +1 per 10 lb over his group's average (drop
+    willingness, hit or wrap, goes over the middle); use Part 12's group averages for height and weight (drop
+    tendencies.json's own body tables).
+13. **Scouting:** weigh-ins (combine, pro day, private) wobble about ±2 lb; your own players exact.
+14. **Weight clauses** dropped from contract incentives (not built today; don't build).
+
+From **arm length** (Locked 2026-12-06):
+15. **Arm roll:** per-group averages, spreads and limits from Part 12's arm table (tackle and guard/center split);
+    kept to the nearest ⅛ in.
+16. **Staff arm lengths:** the staff curve (31½ in, spread 1.3, 28–35½); a former player keeps his; shown.
+17. **Drop arm length's rating links** (press, pass breakups, block shedding, pass block technique).
+18. **Scouting and display:** combine and pro day wobble about ±⅛ in, own players exact; shown to the nearest ⅛ in;
+    the "Long and physical" line stays.
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).
+
+From **weight** (Locked 2026-12-06):
+2. **Draw each player's build by his weight** (presentation; the hit animation by mass ratio stays as it is).
+
+From **arm length** (Locked 2026-12-06):
+3. **Draw each player's arms in proportion to his arm length.**

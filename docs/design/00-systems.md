@@ -2071,9 +2071,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      the sim uses it the way the design defines it (what it drives, how strongly, where), recording each as
      matching, partly or not implemented, or different, with the fix. Builds on #163's every-person-every-rating
      sweep. Not yet scoped; fixes are the sim's, on Rob's word there. **Became official rulings in the Person Bible**
-     (Rob 2026-12-05; four steps: gather, propose, Rob tweaks, write). **Height ruled and Locked 2026-12-06**
-     (person-bible.md Part 1 §1; its rolls in the new Part 12, Person generation, which will hold every roll in person
-     creation); weight next.
+     (Rob 2026-12-05; four steps: gather, propose, Rob tweaks, write). **Height, weight and arm length ruled and Locked 2026-12-06**
+     (person-bible.md Part 1 §1; their rolls in the new Part 12, Person generation, which will hold every roll in
+     person creation; weight clauses dropped; arms link to no rating); hand size next. Code changes collect in proposals/184-code-changes.md.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

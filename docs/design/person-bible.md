@@ -75,7 +75,7 @@ potentials; technical and mental have **soft** potentials (+3 at steep cost). Le
 
 ## 1. Body (measured facts)
 Audited 2026-12-05 (#184), code on main. Body values are stored in management (mgmt/include/footballmgmt/player.h:149)
-and are not on the sim's rating card. **Height ruled and Locked 2026-12-06**; weight, arm length and hand size pending.
+and are not on the sim's rating card. **Height, weight and arm length ruled and Locked 2026-12-06**; hand size pending.
 
 - **Height** (`body.heightIn`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line).
   - **Definition.** His standing height in inches. It sets how high his body stands: the base his reach builds on
@@ -147,36 +147,82 @@ and are not on the sim's rating card. **Height ruled and Locked 2026-12-06**; we
         anticipation timing, rush cost); the S-curve batted chance on the gap; rename the key `jumping_reach` to
         `jumping`.
       - *Unreal:* scale each model by his height (today every player is drawn ×1.1).
-- **Weight.** Measured. Moves only through the offseason plan's weight goals: per 3 lb about +1.5 strength and +1
-  anchor or leg drive, −1 speed and agility (reverse for a loss). Locked 2026-11-16 (02 2a), 2026-12-02 (#128).
-  - Management reads: rolled from height (progression.cpp:117-119); shifts rating centres at generation only, per 10
-    lb: speed −1.5, acceleration −1, agility −1.5, change of direction −1.5, strength +3, hit power +2, leg drive +2,
-    anchor +1.5, run and pass block power +1.5 (progression.cpp:175, progression.json:51); a settled weight is rolled
-    for under-25s (progression.cpp:124) but **nothing ever moves his weight** (no write after roll_body); the settled
-    weight only feeds the scout lines "Body still filling out" / "Needs to drop weight" (fog.cpp:460-463); the size
-    scout bias (fog.cpp:266); tendency seeding: willingness +2, hit or wrap +1, seeks contact +2, goes over the middle
-    +1 (tendencies.json:25-31); the convert check (generator.cpp:331); commentary (booth_feed.cpp:744-749). #128's
-    weight goals are not in the code. Sent to the sim in kg (sim_team.h:131; skill, blocker, rusher, QB, kicker,
-    punter).
-  - Sim reads: body mass for everyone (passplay.cpp:212, :251; drill.cpp:103; kickplay.cpp:97). A skill player's
-    push = weight × (6.5 + 3 × speed) (passplay.cpp:218), so his acceleration doesn't depend on weight; a lineman's
-    push comes from strength only (drill.cpp:108). Tackles: the collision shares momentum by mass (contact.cpp:617-625),
-    the pile's push (contact.cpp:586-591, :750-762), the truck move cuts the wrap chance by carrier ÷ tackler mass
-    (contact.cpp:559). A tight end's body uses his blocker weight, the same player (passplay.cpp:584, sim_team.h:484).
-    Unreal picks the bigger / even / smaller hit animation by the mass ratio (FootballMoveCue.h:252).
-  - Design vs code: #2 §3's roll and limits match; the generation links add leg drive, anchor and block power to #2's
-    list and apply to every position; #128's weight goals (the only time weight moves) aren't built; the settled
-    weight feeds only two scout lines; tendency seeding: #74 A3 says seeks contact and willingness, its A3b example
-    adds goes over the middle, the code adds hit or wrap too; #74 gives no reference point, the code uses his
-    position group's average (20 lb a unit, heavier pushes the contact end); #57's bench press (from strength and
-    weight) and 02 F2's varying measurements aren't built; on the field it is mass, as the rulebook says (18, 39).
-  - Audit: **partly. Rob 2026-12-05: weight needs a full rework.** Not set until then.
-- **Arm length.** Measured. Locked 2026-11-16 (02 2a).
-  - Management reads: rolled from height (progression.cpp:120); shifts rating centres at generation only, per inch:
-    press +1.5, pass breakups +0.5, block shedding +1, pass block technique +0.5 (progression.cpp:177,
-    progression.json:53); the scout line "Long and physical" (fog.cpp:482); export.
-  - Sim reads: none; not sent. Reach is a constant for everyone (batted balls: 0.9 m to the side, passplay.cpp:22).
-  - Audit: proposed **partly**: generation and a scout line only.
+- **Weight** (`body.weightLb`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line; #128's
+  weight goals kept).
+  - **Definition.** His body weight in pounds. On the field it is his **mass**: how much push it takes to move him and
+    how much momentum he carries when he is moving. Its cost to speed lives in his ratings (rating links) and its
+    payoff in contact lives in the physics, so it never counts twice.
+  - **Who carries it.** Everyone. Staff weights are shown on their pages; nothing in play reads them (shown, no
+    effect).
+  - **Standard.** Whole pounds, shown in pounds.
+  - **Creation.** Rolled by Part 12's **weight roll**: the centre is his group's average + 6 lb for each inch of
+    height over his group's height average; his own roll on top (with the tails), clamped to the group's limits. Short
+    and heavy or tall and light happen, less often than the usual pairing (a guard 2 in under average: about 1 in 8
+    still over the group's average weight, about 1 in 110 at 15 lb over it). Under-25s also carry a hidden **settled
+    weight**: where his body is heading.
+  - **Rating links at creation** (each moves only the centre of that rating's roll; the rating's own roll sits on
+    top), per 10 lb over his group's average: speed −1.5, acceleration −1, agility −1.5, change of direction −1.5,
+    strength +3, hit power +2, leg drive +2, anchor +1.5, run block power +1.5, pass block power +1.5 (under: the
+    reverse).
+  - **How it moves.** Only through the offseason plan's weight goals (#128): Put on or Cut weight, ±3 / 6 / 9 lb. Per
+    3 lb gained about +1.5 strength, +1 anchor (linemen) or leg drive (carriers), −1 speed, −1 agility; the reverse for
+    a loss. Settled weight only makes a goal easier in its direction (a young player filling out gains more easily).
+    With no goal his weight doesn't move; it is fixed from camp to the end of the season and never goes past his
+    group's limits.
+  - **On the field.** Weight is his mass and nothing more. The push and the resist belong to the ratings that own
+    each moment, strength making all of them work better (each one's size is ruled in its own entry):
+
+    | Moment | Push | Resist |
+    |---|---|---|
+    | Run block | run block power | anchor (one blocker) · double teams (two) |
+    | Pass block | pass block power (the punch) | anchor · double teams |
+    | Power rush | power rush | anchor |
+    | Carrier at the pile | leg drive | the tacklers' push and mass |
+    | Big hit | hit power | balance (staying up) |
+
+    Weight enters each the same way: a heavier man takes more push to move, and a heavier man at speed carries more
+    momentum (the collision shares momentum by mass). A runner's own drive grows with his weight, so weight doesn't
+    slow him in the physics (his ratings carry that). Mismatches usually win clearly: a 310 lb lineman square on a
+    200 lb safety (more strength from his position, more mass, more momentum). Push comes from strength, not weight
+    (Rob 2026-12-06: the position strength averages keep linemen ahead).
+  - **Tendencies.** Pushes **seeks contact** only: +1 for every 10 lb over his group's average (−1 under), against
+    Part 12's averages; part of the lean, capped with the others at ±5.
+  - **Scouting.** His true weight is exact. Weigh-ins at the combine, pro day and private workouts wobble about ±2 lb;
+    your own players are exact. Settled weight shows only as scout lines ("Body still filling out", "Needs to drop
+    weight to keep his speed"). The scouts' size bias reads height and weight together.
+  - **Value.** Not in role grades or the overall directly.
+  - **Display.** Pounds; commentary size words are kept. Unreal picks the hit animation by the mass ratio and draws
+    his build by his weight (presentation only; the sim decides).
+  - **Linked:** out of shape at camp (#32) reads a badly missed Cut weight goal. **Weight clauses are dropped** (Rob
+    2026-12-06; out of 03 B8). The bench press (#57, from strength and weight) is ruled in the strength entry.
+  - **Open:** the size of each push and resist (their own entries). Code changes: proposals/184-code-changes.md.
+- **Arm length** (`body.armIn`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line).
+  - **Definition.** His arm length in inches, shoulder to fingertip (as the combine measures it). A body fact: how far
+    he reaches out from his body, and with height, how far up. It never changes.
+  - **Who carries it.** Everyone. Staff arm lengths are shown on their pages; nothing in play reads them (shown, no
+    effect).
+  - **Standard.** Inches to the nearest ⅛, shown like the combine (33⅜").
+  - **Creation.** Rolled by Part 12's **arm roll**: centre = his group's average + 0.45 in for each inch of height
+    over his group's height average; his own roll on top, clamped to the group's limits.
+  - **Rating links at creation: none** (Rob 2026-12-06). Arms act on the field directly, so links would count twice.
+  - **Derived sizes** (ruled with height): standing reach = 0.82 × height + arm length; QB release point = 0.82 ×
+    height + 0.8 × arm length; his arm length sets the width of the batted-ball lane.
+  - **On the field.** His reach outward: the distance at which he can act on a man or the ball. Each inch over the
+    average adds about an inch of reach, where reach is plain geometry:
+    - **Catching:** how far from his body he can catch the ball.
+    - **Tackling:** how far out he can get a hand on the carrier.
+    - **Press:** how far out the corner can land his jam.
+    - **Breakups:** reaching in at the catch point.
+    - **Batted balls:** the lane's width (height entry).
+    Length helps; it never wins on its own. **Blocking engagements are not changed by arm length** (Rob 2026-12-06:
+    "first hands" dropped; every block engages at the same distance).
+  - **Tendencies.** Pushes none.
+  - **Scouting.** His true arm length is exact. Combine and pro day measurements wobble about ±⅛ in; your own players
+    are exact. The scout line "Long and physical" (long arms and strong) is kept.
+  - **Value.** Not in role grades or the overall directly.
+  - **Display.** Inches to ⅛. The bench press (#57: long arms cost reps) is ruled in the strength entry. **Unreal
+    draws his arms in proportion to his arm length** (Rob 2026-12-06; presentation, the sim decides).
+  - Code changes: proposals/184-code-changes.md.
 - **Hand size.** Measured; a small effect on grip: fumbles and catching in wet and cold. Locked 2026-11-16 (02 2a).
   - Management reads: rolled (progression.cpp:121) and exported (export.cpp:80); nothing else.
   - Sim reads: none; not sent.
@@ -195,7 +241,8 @@ and are not on the sim's rating card. **Height ruled and Locked 2026-12-06**; we
 - **Strength** (`strength`). Raw power, everywhere; it makes anchor, the punch and the drive block work better.
   Locked 2026-11-23 (#89 round 3). **Audit: pending.**
 - **Jumping** (`jumping_reach`; renamed from jumping reach, Rob 2026-12-06; the code key changes in the
-  sim session). His jump, added to his standing reach (Part 1 §1, height). High-pointing: contested and high throws, breakups at the catch point, batted
+  sim session). His jump, added to his standing reach (Part 1 §1, height). **Open option (Rob 2026-12-06): timing
+  the jump** (reaching his top as the ball arrives) may belong to jumping; to explore when this entry is ruled. High-pointing: contested and high throws, breakups at the catch point, batted
   balls at the line, kick blocks. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Stamina** (`stamina`). In-game energy: what a play costs him. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Toughness** (`toughness`). Less wear per hit (#32), and plays through an in-game injury without the usual drop
@@ -801,8 +848,61 @@ it. (Weight's own spreads are set in the weight entry.) Code today: progression.
   average; change of direction −1 an inch (the height entry, Part 1 §1).
 - **Derived from height:** shoulder height = 0.82 × height (no roll).
 
+## Weight roll (Locked 2026-12-06, Rob)
+Centre = his group's average + **6 lb for each inch** of height over his group's height average. His own roll on top
+(spread × 0.85, as height explains part of it), with the weight tails: **93.5%** normal, **6%** × 1.8, **0.5%** × 2.6.
+Clamped to the group's limits (set around the group's average, not his centre), rounded to whole pounds.
+
+| Group | Average | Spread | Limits |
+|---|---|---|---|
+| QB | 215 lb | 12 | 190–260 |
+| RB | 210 lb | 12 | 185–250 |
+| FB | 245 lb | 10 | 220–270 |
+| WR | 200 lb | 14 | 165–235 |
+| TE | 252 lb | 9 | 230–275 |
+| Tackle | 310 lb | 12 | 280–360 |
+| Guard / center | 315 lb | 12 | 280–365 |
+| DL | 300 lb | 16 | 260–360 |
+| Edge | 260 lb | 10 | 235–285 |
+| LB | 235 lb | 8 | 215–260 |
+| CB | 195 lb | 8 | 170–215 |
+| S | 205 lb | 8 | 180–235 |
+| ST | 210 lb | 18 | 165–255 |
+| Staff | 200 lb | 28 | 140–330 |
+
+- A **former player** who becomes staff keeps his last playing weight; other staff roll on the staff curve.
+- **Settled weight** (under-25s, hidden): rolled around his weight, the younger the wider (spread 6 lb, leaning a
+  little toward gaining), inside the same limits; it only eases a weight goal in its direction.
+- **Example** (guards and centers): a 6'1" guard centres on 303 lb; about 1 in 8 are over 315, 1 in 110 are 330+,
+  1 in 1,000 are 345+. A 6'5" center centres on 327; about 1 in 8 are under 315.
+- **Body links from weight:** the rating centres in the weight entry (Part 1 §1).
+
+## Arm roll (Locked 2026-12-06, Rob)
+Centre = his group's average + **0.45 in for each inch** of height over his group's height average. His own roll on
+top (a plain bell curve, spread × 0.85, no tails), clamped to the group's limits, kept to the nearest ⅛ in.
+
+| Group | Average | Spread | Limits |
+|---|---|---|---|
+| QB | 32½ in | 1.0 | 30–35 |
+| RB | 31 in | 1.0 | 28½–33½ |
+| FB | 31¾ in | 1.0 | 29¼–34¼ |
+| WR | 32½ in | 1.2 | 29½–35½ |
+| TE | 33¼ in | 1.0 | 30¾–35¾ |
+| Tackle | 34½ in | 1.0 | 32–37 |
+| Guard / center | 33½ in | 1.0 | 31–36 |
+| DL | 33¾ in | 1.0 | 31¼–36¼ |
+| Edge | 34 in | 1.0 | 31½–36½ |
+| LB | 32½ in | 1.0 | 30–35 |
+| CB | 31½ in | 1.0 | 29–34 |
+| S | 32 in | 1.0 | 29½–34½ |
+| ST | 31½ in | 1.0 | 29–34 |
+| Staff | 31½ in | 1.3 | 28–35½ |
+
+- A **former player** who becomes staff keeps his arm length; other staff roll on the staff curve.
+- **Body links from arms:** none.
+
 ## Still to add
-Weight (now and settled), arm length, hand size, the convert check; ratings, potentials and room; development
+Hand size, the convert check; ratings, potentials and room; development
 dials; hidden traits; personality; tendencies; preferences; staff job ratings and traits; everything else rolled
 when a person is made.
 
