@@ -244,6 +244,24 @@ From **man coverage** (Locked 2026-12-07; marked for tuning):
 70. **The QB's read of a corner** (qbread.cpp:93 `corner_quality`: man coverage, press, speed, anticipation, ball
     skills) uses his role grade (with items 39 and 44).
 
+From **reading the defense** and **reading the offense** (Locked 2026-12-07; renamed; marked for tuning):
+71. **Rename the keys:** `play_recognition` → `reading_offense`; `coverage_recognition` (and the card's
+    `FindingSpace`, card.h:62) → `reading_defense`. The QB's `recognition` field reads reading the defense; the
+    rushers' field (item 38) reads reading the offense. Earlier items that say play recognition or coverage
+    recognition mean the new names.
+72. **The blockers' reads move to reading the defense:** the stunt pickup's chance (pressure.cpp:262-313), the
+    slide pickup's sight of the blitzer (protect.cpp:401), the helper's right threat (protect.cpp:296, 302), run
+    plays' free blockers' right man (passplay.cpp:3022, 3068) (item 41's reads, now on the blocker's reading the
+    defense; trigger's lags unchanged).
+73. **Man or zone, one curve** for the QB (qbread.cpp, `man_read_`: wrong 0.20 − 0.15 r) and the catchers
+    (routes.cpp:96): wrong 5 / 10 / 20 / 32% at 99 / 75 / 50 / 30, continuous. The QB's call at 0.5 + 0.6 × (1 − r) s
+    (was 0.3).
+74. **Missing the help** (qbread.cpp:396, kBlindRate 2.0 × (1 − r)²): 0.04 + 1.85 × (1 − r)², × (0.5 + throws
+    deep), at most 1.
+75. **The option read** (passplay.cpp:1436, 0.6 + 0.35 r): 0.36 + 0.545 r (90 / 77 / 63 / 52%).
+76. **A wrong pre-snap branch** (with item 55): at the 0.7 s read (routes.cpp:93-97) a catcher who now reads it
+    right switches to the right drawn branch after about 0.2 s.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -454,6 +472,16 @@ From **motor** (Locked 2026-12-07):
 From **man coverage** (Locked 2026-12-07):
 83. **Scout lines:** "Stays in phase" (+3 to 5), "Sticky in man" (+6), "Blankets his man" (elite), "Gives up
     leverage" (−3 to 5), "Gets lost in man" (−6 or more); no drill, read from tape.
+
+From **reading the defense** and **reading the offense** (Locked 2026-12-07):
+84. **Rename in data:** `finding_space` → `reading_defense`, filed under Mental (ratings.json:57);
+    `play_recognition` → `reading_offense`; every data file, archetype and role weight follows; saves convert by key.
+85. **Send reading the defense for everyone**, the QB included (sim_team.h:225, :341: today finding space for
+    catchers, play recognition for the QB).
+86. **The QB's role weight:** play recognition 5 → reading the defense 5 (positions.json:172).
+87. **Scout lines:** "Reads the defense in time" (+3 to 5), "Quick to read the defense" (+6), "Sees the whole field"
+    (elite), "Slow to read the defense" (−3 to 5), "Fooled by the defense" (−6 or more). Reading the offense keeps
+    its lines.
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

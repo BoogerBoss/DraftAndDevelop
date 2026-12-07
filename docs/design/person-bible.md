@@ -551,7 +551,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   #184 ruling). The scouting word: a "quick trigger" corner, linebacker or QB; a "slow trigger" is the minus.
   - **Definition.** How early he sees the next movement coming after the snap and reacts to it: a receiver's break,
     a rusher's move, a blitzer coming free, the ball in the air, a crosser coming into his zone. For the QB, timing:
-    throwing before the break. Not what the play is (play recognition), not the coverage (coverage recognition), not
+    throwing before the break. Not what the play is (reading the offense), not the coverage (reading the defense), not
     before the snap (pre-snap), not how fast his body gets there (the physical ratings).
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill. **One reaction lag for every "he sees it and moves" read: about 0.03 s at 99,
@@ -569,16 +569,16 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     chemistry (−5 to +3), momentum nudges, a second concussion in three seasons, fatigue (mental), off days, lapses
     and rust move it.
   - **On the field.** The reaction lag for every player; the QB's timing reads.
-  - **One owner.** Reacting to what he sees (**play recognition recognises, trigger reacts**, Rob 2026-12-07:
-    the stunt, the blitzer, the right man are play recognition's; how late he moves is this). Out of every blend and stand-in: the QB's `decisions` blend is cut (each
+  - **One owner.** Reacting to what he sees (**reading the offense recognizes, reading the defense recognizes, trigger reacts**, Rob 2026-12-07:
+    the stunt, the blitzer, the right man are reading the defense's; how late he moves is this). Out of every blend and stand-in: the QB's `decisions` blend is cut (each
     QB read already has its owner, Rob 2026-12-02); a back's pass-block technique stops being trigger − 20; the
-    trap read is play recognition's; the AI's "how good is he" judgments use role grades; zone coverage and
+    trap read is reading the offense's; the AI's "how good is he" judgments use role grades; zone coverage and
     pre-snap stop falling back to it.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Against his position group's league average (mental ratings have no
     position table): **"Reacts in time"** at 3–5 over it, **"Quick to react"** at 6+ over it, **"Reacts
     instantly"** at the group's top 2.5%, **"A beat late to react"** at 3–5 under it, **"Always a step behind the
-    play"** at 6+ under it. Replaces "Sees the game early" (which averaged it with play recognition).
+    play"** at 6+ under it. Replaces "Sees the game early" (which averaged it with reading the offense).
   - **Value.** Counts in each role's grade by that role's weight (QB, Mike, single-high 4; two-high 3). Mental
     ratings are underweighted today: the role weight review at the end of #184.
   - **Examples, 99 against 50** (about 0.22 s): a corner drives on an out about 1½ yd sooner; a safety gets about 2
@@ -589,15 +589,16 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     footwork's and flip hips'.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Play recognition** (`play_recognition`). **Locked 2026-12-07** (Rob, #184 ruling).
+- **Reading the offense** (`reading_offense`; was play recognition, `play_recognition`). **Locked 2026-12-07** (Rob,
+  #184 ruling; renamed 2026-12-07: defense only, the mirror of reading the defense).
   - **Definition.** Working out what the opponent is doing after the snap, from his keys. **Defence:** run or pass,
     the play-action and pump fakes, which gap the run hits, the trap, the screen, a rub coming in man (moved from anticipation 2026-12-07), and **the opponent's offensive
-    concept** (smash, flood, mesh, levels: knowing the next route before it comes; Rob 2026-12-07). **Blockers:** the
-    stunt, the blitzer, the right man to pick up (#92). **Play recognition recognises, trigger reacts** (Rob
+    concept** (smash, flood, mesh, levels: knowing the next route before it comes; Rob 2026-12-07). **Defense only**
+    (Rob 2026-12-07): blockers reading the stunt and the blitzer moved to reading the defense. **Reading the offense recognizes, trigger reacts** (Rob
     2026-12-07): whether he identifies it is this rating, how late he moves once he has is trigger's lag. Not
-    the coverage (coverage recognition), not before the snap (pre-snap), not reading the carrier in the open field
-    (pursuit, moved 2026-12-07). **Not a QB rating** (coverage recognition takes his read).
-  - **Who carries it.** Everyone; read for defenders, rushers and blockers. Staff carry it (#163: shown, no effect).
+    the coverage (reading the defense), not before the snap (pre-snap), not reading the carrier in the open field
+    (pursuit, moved 2026-12-07). **Not a QB rating** (reading the defense takes his read).
+  - **Who carries it.** Everyone; read for defenders and rushers. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill, in seconds and chances, **steep** (Rob 2026-12-07: slow readers stink) and
     **marked for tuning**:
 
@@ -607,19 +608,19 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | A rusher reads pass | 0.40 s | 0.55 s | 0.70 s | 0.85 s |
     | Fooled by a fake (on top of the fake) | 0.1 s | 0.25 s | 0.5 s | 0.7 s |
 
-    Fitting the right gap (0.35 + 0.55 × play recognition today) re-tuned so a 50 misfits about 1 run in 3. The pump
-    fake, the eye-follow on look-offs, the stunt, the blitz pickup and the right man keep their slopes, re-tuned.
+    Fitting the right gap (0.35 + 0.55 × reading the offense today) re-tuned so a 50 misfits about 1 run in 3. The pump
+    fake and the eye-follow on look-offs keep their slopes, re-tuned (the stunt, the blitz pickup and the right man
+    moved to reading the defense).
     **Concept recognition (new work, marked for tuning):** a zone defender who recognises the concept, about 0.2 + 0.5
-    × play recognition plus a bonus for opponent film study, gets a head start on its second route. Handing off the
+    × reading the offense plus a bonus for opponent film study, gets a head start on its second route. Handing off the
     route and breaking on the throw stay zone coverage's.
   - **Creation.** Part 12's mental roll.
   - **How it moves.** The mental column. Own and opponent film and the installs train it; chemistry (−5 to +3),
     momentum, a second concussion in three seasons, fatigue (mental), off days, lapses and rust move it.
-  - **On the field.** The reads above, for defenders, rushers and blockers.
-  - **One owner.** Recognising. One read per moment: a blocker's slide pickup reads it once (whether he sees the
-    blitzer), the lag is trigger's. The trap read is its (from trigger's stand-in). **The heavy look's play-action
+  - **On the field.** The reads above, for defenders and rushers.
+  - **One owner.** Recognising what the offense is doing. One read per moment; the lag is trigger's. The trap read is its (from trigger's stand-in). **The heavy look's play-action
     sell is no longer flat** (Rob 2026-12-07: an absolute): two backs or two tight ends raise a defender's bite by an
-    amount scaled by (1 − play recognition); a sharp one barely buys the formation. Reading the carrier
+    amount scaled by (1 − reading the offense); a sharp one barely buys the formation. Reading the carrier
     (the hot-tackle cost, the last-chance dive) moved to pursuit. The AI's cover grade uses the role grade.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Against his position group's league average: **"Sorts out run and pass
@@ -676,7 +677,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     the back knowing his pickup; the centre's protection call. On defence, only the Mike's and the safeties' calls
     getting out (lining everyone up). **Only drawn decisions** (Rob 2026-12-07): every check, flip, branch and hot is
     drawn into the play; nothing undrawn is converted. (When the user plays in 3D, a fuller audible system: backlog
-    #185.) Not after the snap (play recognition, coverage recognition), not the game plan's edge (coaching), not
+    #185.) Not after the snap (reading the offense, reading the defense), not the game plan's edge (coaching), not
     false starts (penalty proneness), not lining up where he was told (scheme discipline).
   - **Who carries it.** Everyone; read for the QB, receivers, backs, the centre, the Mike and the safeties. Staff
     carry it (#163: shown, no effect).
@@ -686,7 +687,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     |---|---|---|---|
     | Loaded box, a run with a **drawn** pass check | QB | Audibles to the check | 90 / 75 / 55 / 35% |
     | Better run look the other way, a run with a mirror | QB | Flips the run | 95 / 85 / 65 / 45% |
-    | The coverage from the alignment: man or zone, press or off, the shell | Receiver | Picks his **drawn** option branch early: no hesitation, a crisper cut; wrong (a disguise gets him), he commits the wrong way and coverage recognition can fix it after the snap at a cost | 90 / 70 / 45 / 25% |
+    | The coverage from the alignment: man or zone, press or off, the shell | Receiver | Picks his **drawn** option branch early: no hesitation, a crisper cut; wrong (a disguise gets him), he commits the wrong way and reading the defense can fix it after the snap at a cost | 90 / 70 / 45 / 25% |
     | His pickup | Back | IDs his blitzer and gets there faster (part of his trigger lag skipped) | 90 / 70 / 45 / 25% |
     | The hot (**drawn per play**: each concept names its hot receiver and route; the protection says whether it's live) | QB and the hot receiver | Knows it's live | 95 / 85 / 65 / 45% |
     | A disguised shell (average disguise) | QB | Reads the real coverage | 55 / 35 / 15 / 5% |
@@ -694,7 +695,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | The defensive call | Mike (the front), safeties (the back end) | Misses: one man lines up about 2½ yd off | 0.5 / 2 / 8 / 15% |
 
     Audibles are rare by design: only a call that carries a drawn check can be changed, so how often depends on the
-    playbook and the coach (a few a game at most). The pre-snap read is the early guess; coverage recognition
+    playbook and the coach (a few a game at most). The pre-snap read is the early guess; reading the defense
     confirms or fixes it after the snap.
   - **Creation.** Part 12's mental roll.
   - **How it moves.** The mental column. Film, installs and walkthroughs train it; chemistry (−5 to +3); scheme
@@ -713,11 +714,49 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - ~~**Leadership**~~: **moved to Part 3, Personality, as a 1–20 trait** (Rob 2026-12-07, #184 ruling; reverses 02
   2b's move to a 0–99 rating). See Leadership there.
 - ~~**Hustle**~~: **became Motor, a 1–20 personality trait** (Rob 2026-12-07, #184 ruling). See Motor in Part 3.
-- **Coverage recognition** (key still `finding_space` in data; replaced finding space). Reads the coverage (man or
-  zone, single- or two-high, rotations, disguises) and adjusts. Catchers: the right branch of an option route,
-  throttling down and settling in zone windows, staying on the move against man. QB: **what he sees** after the
-  snap, so he works the right side and expects his receiver's branch (progressions is how well he works it). Also the
-  option keep-or-give read (#140). Chemistry moves it. Locked 2026-11-23 (#89 round 4). **Audit: pending.**
+- **Reading the defense** (`reading_defense`; was coverage recognition, data key still `finding_space`; was finding
+  space). **Locked 2026-12-07** (Rob, #184 ruling; renamed and widened 2026-12-07: offense only, the mirror of
+  reading the offense).
+  - **Definition.** The offense working out what the defense is doing **after the snap**, and adjusting.
+    **QB and catchers: the coverage** (man or zone, the shell, rotations, disguises, match locks). Catchers: the
+    right drawn option branch, settling in zone windows, staying on the move against man. QB: what he sees, so he
+    works the right side and branch, sees the help defender and catches a late rotation; also the option
+    keep-or-give read (#140). **Blockers** (linemen, backs and tight ends in protection): **the stunt, the blitzer,
+    the right man to pick up** (moved from reading the offense, Rob 2026-12-07). Reading the defense recognizes,
+    trigger reacts. Not the defense reading the offense (run or pass, the fakes, which gap the run hits, the trap,
+    the screen, the passing concept: reading the offense); not before the snap (pre-snap); not working through the
+    reads (progressions); not how late he moves once he knows (trigger).
+  - **Who carries it.** Everyone; read for the QB, the catchers and the blockers. Staff carry it (#163).
+  - **Standard.** 0–99, no drill, **steep** and **marked for tuning**:
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Man or zone, wrong (QB and catchers, one curve) | 5% | 10% | 20% | 32% |
+    | When the QB makes that call, 0.5 + 0.6 × (1 − rating) | 0.51 s | 0.65 s | 0.8 s | 0.92 s |
+    | The QB misses the help on a read, 4% + 1.85 × (1 − rating)², ×0.5 to ×1.5 by his throws-deep lean | 4% | 16% | 50% | 95% |
+    | The option read right, 0.36 + 0.545 × rating (tops out at 90%) | 90% | 77% | 63% | 52% |
+    | A catcher settling in a zone window: how far he slides off the nearest underneath defender | ×1.48 | ×1.0 | ×0.5 | ×0.1 |
+    | The QB sees a disguised rotation | 0.15 s | 0.24 s | 0.33 s | 0.40 s |
+
+    **The help defender:** any defender other than the receiver's own cover man (and not a rusher) within 5½ yd of
+    the throwing lane, from a third of the way out to the catch point: the robber under a dig, the safety over a
+    corner route. Missing him, the QB judges the window as if he weren't there. **Blockers:** the stunt pickup, the
+    blitz pickup and the right man keep today's slopes (moved from reading the offense), re-tuned. **A wrong
+    pre-snap branch:** at his 0.7 s read a catcher who now reads it right switches to the right drawn branch with
+    about a 0.2 s hesitation.
+  - **Creation.** Part 12's mental roll.
+  - **How it moves.** The mental column. Own and opponent film and the installs train it; chemistry (−5 to +3),
+    momentum, a second concussion in three seasons, fatigue (mental), off days, lapses and rust move it.
+  - **One owner.** The offense reading the defense after the snap.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape against his position group: **"Reads the defense in time"** (+3–5),
+    **"Quick to read the defense"** (+6), **"Sees the whole field"** (elite), **"Slow to read the defense"**
+    (−3–5), **"Fooled by the defense"** (−6).
+  - **Value.** Catchers keep their weights (Slot 5, Flex 4, Boundary 1); **the QB's 5 moves here from reading the
+    offense** (Rob 2026-12-07). Blockers' weights at the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md. Backlog #186 (mixed coverage reads) and #187 (disguise as a
+    coaching feature).
 
 ## 4. Passing
 - **Arm strength** (`arm_strength`; was throw power). Throw speed. Locked 2026-11-23 (#89). **Audit: pending.**
@@ -728,7 +767,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   2026-11-23 (#89). **Audit: pending.**
 - **Throw under pressure** (`throw_under_pressure`). Accuracy with a rusher on him or hit as he throws. Locked
   2026-11-23 (#89). **Audit: pending.**
-- **Play fake** (`play_fake`). How long play action fools defenders (against their play recognition), and how well
+- **Play fake** (`play_fake`). How long play action fools defenders (against their reading the offense), and how well
   pump fakes work. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Break sack** (`break_sack`). Shaking a rusher who has a hand on him. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Release speed** (`release_speed`). The throwing motion: time from decision to ball out. Locked 2026-11-23
@@ -737,7 +776,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   = moves where his line can protect him and exits by the right lane; bad = drifts into rushers, bails backwards or
   into the crowd. Also decides the throw-away (#89 one owner, Rob 2026-12-02). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Progressions** (`progressions`). How well and how correctly he works through his reads: first, second, third,
-  checkdown, on time, in order, no locking on or leaving a read early. Coverage recognition chooses which reads.
+  checkdown, on time, in order, no locking on or leaving a read early. Reading the defense chooses which reads.
   Locked 2026-11-23 (#89). **Audit: pending.**
 
 ## 5. Ball carrying
@@ -805,7 +844,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Tackling** (`tackling`). Tackles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hit power** (`hit_power`). Big hits, forced fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pursuit** (`pursuit`). Angles to the carrier: the ability (motor is the effort). Locked 2026-11-23 (#89). **Audit: pending.**
-  - **Takes over reading the carrier** (Rob 2026-12-07, from play recognition; was Rob 2026-12-05): what arriving
+  - **Takes over reading the carrier** (Rob 2026-12-07, from reading the offense; was Rob 2026-12-05): what arriving
     hot costs him (contact.cpp:36) and seeing a dive is his last chance (contact.cpp:696). Size it at its audit.
 - **Anchor** (`anchor`). Not getting pushed back, against **one** blocker: offensive and defensive linemen. The
   skill of not giving ground (pad level, base, sinking the hips); strength makes it work better. Takes over once a
@@ -820,7 +859,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     on the inside hip), staying in phase through the stem, getting through rubs clean, and his body position and
     readiness to contest when the ball arrives. **Trigger is when he goes, man coverage where from** (Rob
     2026-12-07). Not the reaction (trigger), the pedal and plant (coverage footwork), the turn (flip hips), the jam
-    (press), contact on deep routes (route squeeze), seeing the rub coming (play recognition), knocking the ball
+    (press), contact on deep routes (route squeeze), seeing the rub coming (reading the offense), knocking the ball
     away (pass breakups) or catching it (interceptions).
   - **Who carries it.** Everyone; read for man defenders and for zone defenders once matched (locked) onto a
     receiver. Staff carry it (#163).
@@ -841,7 +880,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 
     The catch window is his body position and readiness at the same distance (hip-to-hip, on the hands); how far
     away he is comes from the miss, speed and the break; reach from height, arm length and jumping.
-  - **One owner.** Where he is in man. Seeing the rub coming moves to **play recognition** (Rob 2026-12-07; was
+  - **One owner.** Where he is in man. Seeing the rub coming moves to **reading the offense** (Rob 2026-12-07; was
     anticipation); getting through it clean stays here.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape against his position group's typical: **"Stays in phase"** (+3–5),
@@ -877,9 +916,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 | System | Moves | When |
 |---|---|---|
 | Development (progression.md) | every rating, by column | weekly, all year |
-| Proficiency (position and scheme) | technical ratings, pre-snap, scheme discipline, play recognition | while learning |
+| Proficiency (position and scheme) | technical ratings, pre-snap, scheme discipline, reading the offense | while learning |
 | Morale (#87) | his key technical ratings (Happy +1 … Checked out −10), loafing odds | weeks |
-| Chemistry (#87) | trigger (was anticipation), play recognition, pre-snap; short and medium routes, coverage recognition, zone coverage, line technique (−5 to +3) | seasons |
+| Chemistry (#87) | trigger (was anticipation), reading the offense, pre-snap; short and medium routes, reading the defense, zone coverage, line technique (−5 to +3) | seasons |
 | Buy-in (#87) | scheme discipline (−8 to +2), motor's effort on the day (×0.80 to ×1.10, not the trait) (toughness and the freelancing odds dropped, Rob 2026-12-07: freelancing is scheme discipline's) | weeks to months |
 | In-game energy | physical and mental, as he tires | plays |
 | Off days, lapses, clutch | technical and mental (Part 2) | games, snaps |
@@ -1034,7 +1073,7 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
 - **Aggression.** Impulsive: commits early and all-out on his first read ↔ patient: waits to confirm. Raises
   variance, not quality. QB: how tight a window he'll throw into; LB/S trigger on the first key; CB lunges at the
   jam, bites on the first move; DL crashes on the snap read; OL oversets; sliding vs taking the hit (#4). Not a
-  penalty factor. Works if: play recognition, trigger, coverage, the QB's accuracy and arm. **Audit: pending.**
+  penalty factor. Works if: reading the offense, trigger, coverage, the QB's accuracy and arm. **Audit: pending.**
 - **Throws deep.** Looks deep ↔ checks down: how long he looks downfield before the checkdown. Works if:
   progressions, deep accuracy, arm. Read for QBs. **Audit: pending.**
 - **Scramble.** Takes off running ↔ stays in the pocket. Works if: speed, pocket presence. Body type. QBs. **Audit: pending.**
@@ -1052,7 +1091,7 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
   ball security. Carriers. **Audit: pending.**
 - **Fair catch.** Fair-catches, takes touchbacks ↔ returns everything. Works if: vision, ball security.
   Returners. **Audit: pending.**
-- **Shoots gaps.** Shoots gaps for plays in the backfield ↔ stays home and reads. Works if: play recognition, block
+- **Shoots gaps.** Shoots gaps for plays in the backfield ↔ stays home and reads. Works if: reading the offense, block
   shedding. Linemen, linebackers. **Audit: pending.**
 - **Goes over the middle.** Goes up for 50-50 balls, works over the middle ↔ shies from contact. Works if:
   catching, catch in traffic. Body type. Receivers. **Audit: pending.**
@@ -1063,7 +1102,7 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
   back (Rob 2026-12-07; see Scheme discipline).
 
 Covered elsewhere, not tendencies: grabbing when beaten (penalty proneness), slides (aggression), keeps it on the
-option (coverage recognition), jumping the count (get-off), playing to the whistle (motor, with dirtiness and
+option (reading the defense), jumping the count (get-off), playing to the whistle (motor, with dirtiness and
 penalty proneness), motor (a personality trait, never a tendency).
 
 ## Coach tendencies (#95; players carry them asleep, T7)
@@ -1754,10 +1793,11 @@ Done after every entry is ruled (Rob 2026-12-07).
 
 # Known gaps (for #184)
 Found while building this bible; each goes to the audit, and fixes to the session that owns the code.
-1. **Coverage recognition** still has the data key `finding_space`, filed under Receiving (ratings.json:57,
+1. ~~**Coverage recognition**~~ **Closed 2026-12-07: ruled as reading the defense (keys renamed, sent for
+   everyone).** It still has the data key `finding_space`, filed under Receiving (ratings.json:57,
    card.h:62). The sim reads it only on the catchers (passplay.h:56, routes.cpp:96, :113) and the QB
    (passplay.cpp:1436); nothing reads the card's `FindingSpace`; management sends finding space for catchers and
-   play recognition for the QB (sim_team.h:225, :341). Breaks #89 Part E 7 and #163.
+   reading the offense for the QB (sim_team.h:225, :341). Breaks #89 Part E 7 and #163.
 2. **Leg drive** is still `trucking` in data and the sim (#89 Part E 4).
 3. **Double teams** is filed under pass rush in data (ratings.json, card.h:75); Rob moved it to Run defence.
 4. **Tendencies** are 0–99 in data (ratings.json "tendencies"); the design is 1–20 with the sim converting.
