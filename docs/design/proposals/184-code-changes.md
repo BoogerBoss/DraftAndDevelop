@@ -226,6 +226,13 @@ From **jumping** (Locked 2026-12-07):
 48. **Scout lines:** "Can jump a little" (+3 to 5), "Elevates well" (+6), "Rare leaping ability" (elite), "Limited
     leaper" (−3 to 5), "Plays below the rim" (−6).
 
+From **stamina** (Locked 2026-12-07):
+49. **Stamina roll:** Part 12's table (today's centres, every ceiling 99, spread = (99 − typical) ÷ 3.09); weight −1
+    per 10 lb over his group's average (new link); light talent lift.
+50. **Scout lines** (from tape): "Decent conditioning" (+3 to 5), "Holds up late in games" (+6), "Rare endurance"
+    (elite), "Fades a little late" (−3 to 5), "Wears down quickly" (−6).
+(Sim: no change; play cost, capacity and the back's share stay. Fatigue's size waits for the stamina review.)
+
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
 29's wording:

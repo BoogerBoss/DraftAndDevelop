@@ -477,8 +477,33 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (outside corner, boundary receiver, flex tight end).
   - **Display.** A number plus his vertical. Unreal draws the jump the sim gives him.
   - Code changes: proposals/184-code-changes.md.
-- **Stamina** (`stamina`). In-game energy: what a play costs him. Locked 2026-11-23 (#89). **Audit: pending.**
-  **Fatigue's size is reviewed at the end of #184** (Rob 2026-12-07; see "Reviews at the end of #184" below).
+- **Stamina** (`stamina`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** His in-game engine: how much energy a play costs him. Not how fast it comes back between plays
+    (recovery), not playing through hits and injuries (toughness), not effort (hustle).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99, no drill (read from tape and practice). The same snap costs him **×0.65 energy at 99, ×0.82
+    at 75, ×1.0 at 50**: a 99 runs about half again as many hard snaps as a 50 before he tires. It also sets his
+    **workload capacity** (how much a heavy game slows his recovery: about 240 at 99, 180 at 50). Stamina is the
+    tank, recovery the refill rate.
+  - **Creation.** Rolled by Part 12's **stamina roll**: today's centres kept, **every ceiling 99** (Rob 2026-12-07),
+    so each position's curve is as wide as it needs to reach 99 at 1 in 1,000. Weight moves the centre (−1 per 10 lb
+    over his group's average: a heavy man for his position tires faster); talent lifts it lightly.
+  - **How it moves.** The size column: builds and lasts longer than speed (hard potential). The strength and
+    conditioning programme trains it. Out of shape at camp (#32) costs it for a while.
+  - **On the field.** What every play costs him (metres moved, metres at a sprint, seconds in a block or a grip);
+    his workload capacity; how big a share a back can take (62% at 75, +1.2 points a stamina point, 35–95%: a
+    high-stamina bell cow takes nearly every carry). The coaches rotate tired players out by energy. Stamina itself
+    never tires (the engine, not the legs). **What fatigue does to his ratings is the stamina review at the end of
+    #184.**
+  - **One owner.** The cost and the capacity; the refill rate is recovery's; hustle stays out of it.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape. Scout lines: **"Decent conditioning"** at 3–5 over his position's
+    typical, **"Holds up late in games"** at 6+ over it, **"Rare endurance"** at or past his position's elite,
+    **"Fades a little late"** at 3–5 under his position's typical, **"Wears down quickly"** at 6+ under it.
+  - **Value.** Counts in each role's grade by that role's weight (workhorse back heaviest).
+  - **Display.** A number; in a game, energy as words (fresh, good, tired, exhausted).
+  - **Fatigue's size is reviewed at the end of #184** (see "Reviews at the end of #184").
+  - Code changes: proposals/184-code-changes.md.
 - **Toughness** (`toughness`). Less wear per hit (#32), and plays through an in-game injury without the usual drop
   (#93); management's injury model. Buy-in moves it. Locked 2026-11-23 (#89 round 2). **Audit: pending.**
 - **Recovery** (`recovery`). How fast energy comes back: between plays in a game, and mid-week fatigue. Locked
@@ -1336,6 +1361,31 @@ per inch of vertical, 99 = 45 in (inches = (rating − 9) ÷ 2). Checked against
 | K, P, LS | 69 | 79 | 85 | 30 / 35 / 38 (estimate) |
 
 - WR ceiling 99 (Rob 2026-12-07).
+- Staff: Not set (#163, shown, no effect).
+
+## Stamina roll (Locked 2026-12-07, Rob)
+No drill. Today's centres kept and **every ceiling 99** (Rob 2026-12-07): spread = (99 − typical) ÷ 3.09, so a 99 is
+about 1 in 1,000 at every position and elite (the best 2.5%) lands where that curve puts it. Weight moves the centre
+−1 per 10 lb over his group's average; talent lifts it lightly. Clamped to 0–99.
+
+| Group | Typical | Elite | Ceiling | Spread |
+|---|---|---|---|---|
+| QB | 80 | 92 | 99 | 6.1 |
+| RB | 85 | 94 | 99 | 4.5 |
+| FB | 82 | 93 | 99 | 5.5 |
+| WR | 85 | 94 | 99 | 4.5 |
+| TE | 82 | 93 | 99 | 5.5 |
+| Tackle | 82 | 93 | 99 | 5.5 |
+| Guard / center | 82 | 93 | 99 | 5.5 |
+| DL | 78 | 91 | 99 | 6.8 |
+| Edge | 80 | 92 | 99 | 6.1 |
+| LB | 82 | 93 | 99 | 5.5 |
+| CB | 85 | 94 | 99 | 4.5 |
+| S | 85 | 94 | 99 | 4.5 |
+| K, P, LS | 70 | 88 | 99 | 9.4 |
+
+- The elites bunch (91–94); the averages keep the positions apart. DL and specialists have the widest curves (more
+  extremes both ways).
 - Staff: Not set (#163, shown, no effect).
 
 ## Still to add
