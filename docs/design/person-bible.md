@@ -591,7 +591,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 - **Play recognition** (`play_recognition`). **Locked 2026-12-07** (Rob, #184 ruling).
   - **Definition.** Working out what the opponent is doing after the snap, from his keys. **Defence:** run or pass,
-    the play-action and pump fakes, which gap the run hits, the trap, the screen, and **the opponent's offensive
+    the play-action and pump fakes, which gap the run hits, the trap, the screen, a rub coming in man (moved from anticipation 2026-12-07), and **the opponent's offensive
     concept** (smash, flood, mesh, levels: knowing the next route before it comes; Rob 2026-12-07). **Blockers:** the
     stunt, the blitzer, the right man to pick up (#92). **Play recognition recognises, trigger reacts** (Rob
     2026-12-07): whether he identifies it is this rating, how late he moves once he has is trigger's lag. Not
@@ -815,7 +815,43 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   still gets crushed; both high gets through more often, still a disadvantage). Locked 2026-11-23 (#89 round 1). **Audit: pending.**
 
 ## 10. Coverage
-- **Man coverage** (`man_coverage`). Man. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Man coverage** (`man_coverage`). **Locked 2026-12-07** (Rob, #184 ruling; closes known gap 13).
+  - **Definition.** **Where he is** in man: holding the spot the call wants (the cushion, the leverage, the trail
+    on the inside hip), staying in phase through the stem, getting through rubs clean, and his body position and
+    readiness to contest when the ball arrives. **Trigger is when he goes, man coverage where from** (Rob
+    2026-12-07). Not the reaction (trigger), the pedal and plant (coverage footwork), the turn (flip hips), the jam
+    (press), contact on deep routes (route squeeze), seeing the rub coming (play recognition), knocking the ball
+    away (pass breakups) or catching it (interceptions).
+  - **Who carries it.** Everyone; read for man defenders and for zone defenders once matched (locked) onto a
+    receiver. Staff carry it (#163).
+  - **The miss** (Rob 2026-12-07). **Everyone aims at the same ideal spot** for the call (trail: his inside hip,
+    about ¾ yd underneath; off man: the call's cushion and shade). Man coverage sets **how far off it he ends up,
+    in a random direction**, re-rolled at each change of the receiver's stem, speed or direction; he drifts to the
+    new spot over about 0.3 s (no jitter). The route decides whether the miss hurts (inside beats outs, deep beats
+    comebacks). A miss toward the receiver is an overrun (level or past him), never a tighter trail; bodies keep
+    at least about 0.7 m apart. A bad cover man tries to be in the right spot and fails; playing soft on purpose
+    is the call's or a style's, never the rating. **Speed decides whether he can stay there.**
+  - **Standard.** 0–99, **marked for tuning**:
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Average miss off the ideal spot (any direction) | 0.1 yd | 0.3 yd | 0.55 yd | 0.8 yd |
+    | Picked by a rub he didn't read / did read | 41% / 6% | 55% / 20% | 70% / 35% | 80% / 47% |
+    | The catch window: his contest ×e^(1.2 × (rating − 0.75)) (continuous; no floor) | ×1.33 | ×1.0 | ×0.74 | ×0.58 |
+
+    The catch window is his body position and readiness at the same distance (hip-to-hip, on the hands); how far
+    away he is comes from the miss, speed and the break; reach from height, arm length and jumping.
+  - **One owner.** Where he is in man. Seeing the rub coming moves to **play recognition** (Rob 2026-12-07; was
+    anticipation); getting through it clean stays here.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape against his position group's typical: **"Stays in phase"** (+3–5),
+    **"Sticky in man"** (+6), **"Blankets his man"** (elite), **"Gives up leverage"** (−3–5), **"Gets lost in
+    man"** (−6).
+  - **Value.** The role weights stay (Outside corner 5, Nickel 4, Sub linebacker 4, Press man 3, Big nickel 3, Two
+    high 3, Coverage backer 2) until the role weight review. The QB's read of a corner uses his role grade (Rob
+    2026-12-07).
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Zone coverage** (`zone_coverage`). Zone depth and landmarks, handing off routes, breaking on throws into his
   zone. Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.**
@@ -1735,7 +1771,7 @@ Found while building this bible; each goes to the audit, and fixes to the sessio
 10. **Injuries and potential:** progression.md calls #33 approved; #33's header says it isn't.
 11. **Preferences:** #27's master list and 05 S1's list differ; agents' and executives' items aren't defined.
 12. **Stale text:** 05 L2 still has freelancing under Checked out and 05 S4 the old leader tiers (#87 replaced both).
-13. **Man coverage is nearly empty** (found 2026-12-07): since #89 split it (flip hips, coverage footwork, press) and
+13. ~~**Man coverage is nearly empty**~~ **Closed 2026-12-07: ruled in man coverage's entry (the miss).** (found 2026-12-07): since #89 split it (flip hips, coverage footwork, press) and
     trigger owns the reaction, it sets only the undercut depth (coverage.cpp:1170), rubs (:1578) and the window
     (passplay.cpp:2276). What it owns is for its audit: **where he starts from** at the break (positioning,
     leverage, cushion, staying in phase), split cleanly from route squeeze's "staying in phase on deep routes"

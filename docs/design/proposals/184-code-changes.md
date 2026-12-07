@@ -221,13 +221,28 @@ From **leadership** (Locked 2026-12-07; a 1–20 personality trait; marked for t
 63. **Leadership leaves the rating card** (card.h:30, 118, 205); it comes as a trait (as resilience does).
 
 From **motor** (Locked 2026-12-07; was the hustle rating; a 1–20 trait; marked for tuning):
-64. **Rename `hustle` → `motor`**, read on 1–20 (h = (motor − 1) / 19): the chase (contact.cpp:461: sprint 0.2 + 2.5 h²
-    s, then ease to 0.4 + 0.5 h), the lineman to the ball made continuous (passplay.cpp:4136; was flat from 75 up),
+64. **Rename `hustle` → `motor`**, read on 1–20 (h = motor / 20, so 20 / 15 / 10 / 6 read as the old 99 / 75 / 50 / 30): the chase (contact.cpp:461: sprint 0.2 + 2.5 h²
+    s, then ease to 0.4 + 0.5 h), the lineman to the ball made continuous, 0.70 + 0.30 h (passplay.cpp:4136; was 0.55 + 0.6 h, flat from 75 up),
     blocks once the play has passed him (passplay.cpp:181 downfield finish). Off the rating card; a trait.
 65. **The playside late shed is run blocking's:** drop hustle from the run-block finish (drill.cpp:177-182); the hold
     and the shed come from the run-block ratings against block shedding.
 66. **Buy-in on the day:** his motor × 0.80 to × 1.10 by buy-in in games (from management, item 81). A loafed play
     still sets it to nothing for that snap (passplay.cpp:4547-4555).
+
+From **man coverage** (Locked 2026-12-07; marked for tuning):
+67. **The miss (new):** every man defender (and a matched zone defender) aims at the same ideal spot for the call;
+    replace the trail depth by rating (coverage.cpp:1170, 1 + (0.75 − mc) yd) with a fixed ideal (about ¾ yd under,
+    inside hip) and the cushion and shade targets (coverage.cpp:1151-1164) with the call's. Add a miss in a random
+    direction, average 0.1 / 0.3 / 0.55 / 0.8 yd at 99 / 75 / 50 / 30, re-rolled at each change in the receiver's
+    stem, speed or direction (the break detection at coverage.cpp:951 can share it); he eases to the new offset
+    over about 0.3 s. A miss toward the receiver puts him level or past (an overrun), never tighter than the ideal;
+    keep at least about 0.7 m between bodies.
+68. **Rubs:** the read (coverage.cpp:1595, 0.35 + 0.5 × anticipation) reads **play recognition**; the pick chance
+    (coverage.cpp:1616) steepens to 0.55 / 0.2 − 0.6 × (mc − 0.75) (was 0.3), 0.05 to 0.8.
+69. **The catch window** (passplay.cpp:2276, kCoverWindow): the man part becomes ×e^(1.2 × (mc − 0.75)) (×1.33 /
+    1.0 / 0.74 / 0.58), continuous, no 0.3 floor on it (the zone part waits for zone coverage's ruling).
+70. **The QB's read of a corner** (qbread.cpp:93 `corner_quality`: man coverage, press, speed, anticipation, ball
+    skills) uses his role grade (with items 39 and 44).
 
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
@@ -435,6 +450,10 @@ From **motor** (Locked 2026-12-07):
 82. **Scouting:** motor is read from tape, much more accurately than other personality (fog); notes "Relentless
     motor" (top 2.5%), "Plays hard every snap" (~15+), "Good effort" (~12–14), "Effort comes and goes" (~7–8), "Takes
     plays off" (~6 or less).
+
+From **man coverage** (Locked 2026-12-07):
+83. **Scout lines:** "Stays in phase" (+3 to 5), "Sticky in man" (+6), "Blankets his man" (elite), "Gives up
+    leverage" (−3 to 5), "Gets lost in man" (−6 or more); no drill, read from tape.
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
