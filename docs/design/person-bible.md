@@ -504,8 +504,33 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Display.** A number; in a game, energy as words (fresh, good, tired, exhausted).
   - **Fatigue's size is reviewed at the end of #184** (see "Reviews at the end of #184").
   - Code changes: proposals/184-code-changes.md.
-- **Toughness** (`toughness`). Less wear per hit (#32), and plays through an in-game injury without the usual drop
-  (#93); management's injury model. Buy-in moves it. Locked 2026-11-23 (#89 round 2). **Audit: pending.**
+- **Toughness** (`toughness`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** How well his body takes punishment: the wear that hits and contact build up, and how much he
+    loses playing through pain or an injury. Not whether he gets hurt (injury proneness), not how fast he heals
+    (healing), not his in-game energy (stamina).
+  - **Who carries it.** Everyone. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99, no drill (read from tape, practice and the training room). Wear from games and contact
+    practice **×0.80 at 99, ×0.90 at 75, ×1.0 at 50**. The dip while playing hurt **×0.50 at 99, ×0.68 at 75, ×0.87
+    at 50** (a Moderate hamstring on a 92-speed receiver: a 4.43 40 at 99 toughness, a 4.49 at 50). It is a third of
+    his willingness to play hurt, with resilience and competitiveness.
+  - **Creation.** Rolled by Part 12's **toughness roll**: today's centres kept, **every ceiling 99**; no body link;
+    talent lifts it lightly.
+  - **How it moves.** The size column. The weight room and conditioning train it; neck injuries can cost it.
+    **Buy-in no longer moves it** (Rob 2026-12-07: buy-in is attitude, toughness is the body; reverses #87 B / #89
+    on this point).
+  - **On the field.** No in-game read of its own. Management sets the wear, the dip and whether he plays through;
+    the sim plays the lowered ratings. Fatigue never lowers it.
+  - **One owner.** Wear and the dip; a third of the willingness. The in-game injury chance is injury proneness's
+    (toughness taken out of it).
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape and the training room. Scout lines: **"Holds up to contact"** at 3–5 over
+    his position's typical, **"Takes a pounding well"** at 6+ over it, **"Shrugs off punishment"** at or past his
+    position's elite, **"Feels the hits a little"** at 3–5 under his position's typical, **"Wears down under
+    contact"** at 6+ under it.
+  - **Value.** Counts in each role's grade by that role's weight (fullback, goal-line back, workhorse back and
+    interior linemen heaviest: the men who take contact every snap).
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Recovery** (`recovery`). How fast energy comes back: between plays in a game, and mid-week fatigue. Locked
   2026-11-23 (#89). **Audit: pending.**
 
@@ -655,7 +680,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 | Proficiency (position and scheme) | technical ratings, pre-snap, scheme discipline, play recognition | while learning |
 | Morale (#87) | his key technical ratings (Happy +1 … Checked out −10), loafing odds | weeks |
 | Chemistry (#87) | anticipation, play recognition, pre-snap; short and medium routes, coverage recognition, zone coverage, line technique (−5 to +3) | seasons |
-| Buy-in (#87) | scheme discipline, hustle, toughness (−4 to +2), freelancing odds | weeks to months |
+| Buy-in (#87) | scheme discipline, hustle (−4 to +2), freelancing odds (toughness dropped, Rob 2026-12-07) | weeks to months |
 | In-game energy | physical and mental, as he tires | plays |
 | Off days, lapses, clutch | technical and mental (Part 2) | games, snaps |
 
@@ -1049,8 +1074,8 @@ Every number is a placeholder to tune.
   arrow and reasons, never a number. Locked 2026-11-23 (#87 A). **Audit: pending.**
 - **Buy-in** (the team, two lines: the head coach and you). Do they believe in the coach and you? The voice-weighted
   average of relationships with the head coach and with you; moved by results against expectations, how you treat
-  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline, hustle and toughness (−4 to
-  +2) and the team's freelancing odds. Locked 2026-11-23 (#87 B). **Audit: pending.**
+  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline and hustle (−4 to +2) and the
+  team's freelancing odds (toughness dropped, Rob 2026-12-07: toughness is the body). Locked 2026-11-23 (#87 B). **Audit: pending.**
 - **Voices** (each player). Team leaders (at most 3) · Locker room voices · Core players · Low sway: earned standing ×
   leadership (about ×0.6–1.4). Locked 2026-11-23 (#87 C). **Audit: pending.**
 - **The room** (the team). Electric · Positive · Calm · Tense · Toxic, read from morale and buy-in; extremes need both
@@ -1388,6 +1413,30 @@ about 1 in 1,000 at every position and elite (the best 2.5%) lands where that cu
   extremes both ways).
 - Staff: Not set (#163, shown, no effect).
 
+## Toughness roll (Locked 2026-12-07, Rob)
+No drill. Today's centres kept and **every ceiling 99**: spread = (99 − typical) ÷ 3.09, so a 99 is about 1 in 1,000
+at every position and elite (the best 2.5%) lands where that curve puts it. No body link; talent lifts it lightly.
+Clamped to 0–99.
+
+| Group | Typical | Elite | Ceiling | Spread |
+|---|---|---|---|---|
+| QB | 75 | 90 | 99 | 7.8 |
+| RB | 80 | 92 | 99 | 6.1 |
+| FB | 85 | 94 | 99 | 4.5 |
+| WR | 72 | 89 | 99 | 8.7 |
+| TE | 82 | 93 | 99 | 5.5 |
+| Tackle | 85 | 94 | 99 | 4.5 |
+| Guard / center | 85 | 94 | 99 | 4.5 |
+| DL | 85 | 94 | 99 | 4.5 |
+| Edge | 82 | 93 | 99 | 5.5 |
+| LB | 82 | 93 | 99 | 5.5 |
+| CB | 72 | 89 | 99 | 8.7 |
+| S | 78 | 91 | 99 | 6.8 |
+| K, P, LS | 60 | 85 | 99 | 12.6 |
+
+- The men in the trenches and the fullback bunch high; receivers, corners and specialists have the widest curves.
+- Staff: Not set (#163, shown, no effect).
+
 ## Still to add
 The convert check; ratings, potentials and room; development
 dials; hidden traits; personality; tendencies; preferences; staff job ratings and traits; everything else rolled
@@ -1403,6 +1452,9 @@ Done after every entry is ruled (Rob 2026-12-07).
    +0.12 s on the shuttle, +0.2 s on the 3-cone, 6 bench reps, 3 in of vertical. Rule fatigue in real units across
    every physical rating at once (an idea: "tired" about 2–3% of each measurable, "exhausted" about 5–6%).
    **Jumping must be included** (today the sim misses it).
+2. **Update the injury list** (Rob 2026-12-07): data/health/health.json's injury types name the ratings each one
+   dips (primary, secondary). Bring them in line with every ruling: new names (`agility` → quickness, `jumping_reach`
+   → jumping), ratings split or moved since, and the types that dip nothing today (low ankle sprain, hip pointer).
 
 # Known gaps (for #184)
 Found while building this bible; each goes to the audit, and fixes to the session that owns the code.

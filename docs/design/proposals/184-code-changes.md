@@ -115,6 +115,11 @@ From **jumping** (Locked 2026-12-07):
     (energy.cpp:43, 59); include it with the physical ratings. Fatigue's size waits for the stamina review at the
     end of #184.
 
+From **toughness** (Locked 2026-12-07):
+30. **Take toughness out of the in-game injury chance** (injury.cpp:207, `tough_k`; the `toughness` arg in the
+    rolls at injury.cpp:189, 247–267). Injury proneness (`injury_risk`) owns the chance; re-tune the base so the
+    league still sees about 2.6 injuries a team-game. The playing-hurt dip (injury.cpp:128) stays as is.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -232,6 +237,18 @@ From **stamina** (Locked 2026-12-07):
 50. **Scout lines** (from tape): "Decent conditioning" (+3 to 5), "Holds up late in games" (+6), "Rare endurance"
     (elite), "Fades a little late" (−3 to 5), "Wears down quickly" (−6).
 (Sim: no change; play cost, capacity and the back's share stay. Fatigue's size waits for the stamina review.)
+
+From **toughness** (Locked 2026-12-07):
+51. **Toughness roll:** Part 12's table (today's centres, every ceiling 99, spread = (99 − typical) ÷ 3.09); no body
+    link; light talent lift.
+52. **Buy-in stops moving toughness** (room.cpp:430 `buy_in_rating_delta`, room.h:10/48, room.json buyIn notes):
+    scheme discipline and hustle only.
+53. **Keep** wear (`toughness_mult`, health.cpp:720; ×0.80 at 99 to ×1.0 at 50), the dip (health.cpp:347) and the
+    willingness to play hurt (health.cpp:331, a third toughness) as they are.
+54. **Scout lines** (from tape and the training room): "Holds up to contact" (+3 to 5), "Takes a pounding well" (+6),
+    "Shrugs off punishment" (elite), "Feels the hits a little" (−3 to 5), "Wears down under contact" (−6).
+55. **Injury list update** (at the end of #184): health.json's injury types' primary and secondary ratings in line
+    with every ruling (renames, moved ratings, types that dip nothing).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

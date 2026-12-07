@@ -81,7 +81,7 @@ position, tier 3 is specialist.
 | **Proficiency** (scheme knowledge) | technical ratings + pre-snap, scheme discipline, play recognition | while learning a scheme |
 | **Morale** (#87 F) | his key technical ratings (Happy +1 … Checked out −10), **loafing odds** | weeks |
 | **Chemistry** (#87 A) | anticipation, play recognition, pre-snap + teamwork: line technique, short and medium routes, coverage recognition (round 4), zone coverage (−5 to +3) | seasons |
-| **Buy-in** (#87 B) | scheme discipline, hustle, toughness (−4 to +2), **freelancing odds** | weeks to months |
+| **Buy-in** (#87 B) | scheme discipline, hustle, toughness (−4 to +2), **freelancing odds** (toughness dropped 2026-12-07, person-bible.md) | weeks to months |
 | **In-game energy** (sim) | physical and mental, as he tires | plays |
 | **Wear** (#32) | toughness reduces it | hits |
 
