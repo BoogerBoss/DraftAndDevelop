@@ -616,7 +616,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     momentum, a second concussion in three seasons, fatigue (mental), off days, lapses and rust move it.
   - **On the field.** The reads above, for defenders, rushers and blockers.
   - **One owner.** Recognising. One read per moment: a blocker's slide pickup reads it once (whether he sees the
-    blitzer), the lag is trigger's. The trap read is its (from trigger's stand-in). Reading the carrier
+    blitzer), the lag is trigger's. The trap read is its (from trigger's stand-in). **The heavy look's play-action
+    sell is no longer flat** (Rob 2026-12-07: an absolute): two backs or two tight ends raise a defender's bite by an
+    amount scaled by (1 − play recognition); a sharp one barely buys the formation. Reading the carrier
     (the hot-tackle cost, the last-chance dive) moved to pursuit. The AI's cover grade uses the role grade.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Against his position group's league average: **"Sorts out run and pass
@@ -667,8 +669,46 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight; the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Pre-snap** (`pre_snap`). Everything before the snap: the QB's reads and audibles, the centre's protection call,
-  the MLB's and safeties' defensive calls (alignment errors). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pre-snap** (`pre_snap`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** **Recognitions before the snap that lead to decisions** (Rob 2026-12-07), on offence: the QB
+    reading the box, the shell, the disguise and the hot; the receiver reading the coverage for his option route;
+    the back knowing his pickup; the centre's protection call. On defence, only the Mike's and the safeties' calls
+    getting out (lining everyone up). **Only drawn decisions** (Rob 2026-12-07): every check, flip, branch and hot is
+    drawn into the play; nothing undrawn is converted. (When the user plays in 3D, a fuller audible system: backlog
+    #185.) Not after the snap (play recognition, coverage recognition), not the game plan's edge (coaching), not
+    false starts (penalty proneness), not lining up where he was told (scheme discipline).
+  - **Who carries it.** Everyone; read for the QB, receivers, backs, the centre, the Mike and the safeties. Staff
+    carry it (#163: shown, no effect).
+  - **Standard.** Chances, steep, **marked for tuning**, none absolute:
+
+    | Look | Who | Decision | 99 / 75 / 50 / 30 |
+    |---|---|---|---|
+    | Loaded box, a run with a **drawn** pass check | QB | Audibles to the check | 90 / 75 / 55 / 35% |
+    | Better run look the other way, a run with a mirror | QB | Flips the run | 95 / 85 / 65 / 45% |
+    | The coverage from the alignment: man or zone, press or off, the shell | Receiver | Picks his **drawn** option branch early: no hesitation, a crisper cut; wrong (a disguise gets him), he commits the wrong way and coverage recognition can fix it after the snap at a cost | 90 / 70 / 45 / 25% |
+    | His pickup | Back | IDs his blitzer and gets there faster (part of his trigger lag skipped) | 90 / 70 / 45 / 25% |
+    | The hot (**drawn per play**: each concept names its hot receiver and route; the protection says whether it's live) | QB and the hot receiver | Knows it's live | 95 / 85 / 65 / 45% |
+    | A disguised shell (average disguise) | QB | Reads the real coverage | 55 / 35 / 15 / 5% |
+    | The protection (a hard look) | Centre | The wrong call | 1 / 8 / 15 / 22% |
+    | The defensive call | Mike (the front), safeties (the back end) | Misses: one man lines up about 2½ yd off | 0.5 / 2 / 8 / 15% |
+
+    Audibles are rare by design: only a call that carries a drawn check can be changed, so how often depends on the
+    playbook and the coach (a few a game at most). The pre-snap read is the early guess; coverage recognition
+    confirms or fixes it after the snap.
+  - **Creation.** Part 12's mental roll.
+  - **How it moves.** The mental column. Film, installs and walkthroughs train it; chemistry (−5 to +3); scheme
+    proficiency lowers it while he learns; fatigue (mental), momentum, off days and rust.
+  - **On the field.** The table above.
+  - **One owner.** Recognising before the snap. The line's fallback to trigger and the QB's to `decisions` go.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape. Against his position group's league average: **"Gets everyone lined
+    up"** at 3–5 over it, **"Sharp with his pre-snap reads"** at 6+ over it, **"Has the answers before the snap"** at
+    the group's top 2.5%, **"Sometimes fooled by the look"** at 3–5 under it, **"Lost before the snap"** at 6+ under
+    it.
+  - **Value.** QB, centre, Mike and safeties by role weight; receivers and backs now read it too (the role weight
+    review).
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Leadership** (`leadership`). The rating (not a personality trait, 2b). Management: voices and the locker room
   (#87); on the field it dampens or amplifies momentum swings (#90). Grows by training too (#133). Locked
   2026-11-23 (#89), 2026-12-02 (#133). **Audit: pending.**

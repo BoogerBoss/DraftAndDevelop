@@ -191,6 +191,29 @@ From **scheme discipline** (Locked 2026-12-07; all marked for tuning):
 51. **New precision and busts (new work):** zone drops and man matches in coverage, backs' pickups, tight ends'
     blocks, special teams fits.
 
+From **play recognition** (added 2026-12-07):
+52. **The heavy look's play-action sell scaled by play recognition:** today `kPaGunHeavy` / the under-centre factor
+    multiplies everyone's bite alike (passplay.cpp:804-807); make the extra bite × (1 − play recognition). Tune.
+
+From **pre-snap** (Locked 2026-12-07; all marked for tuning; drawn decisions only):
+53. **Audibles to drawn checks only:** a run call may carry a drawn pass check (the playbook, Passing Scheme Bible);
+    with a loaded box the QB recognises it 90 / 75 / 55 / 35% (99 / 75 / 50 / 30) and checks. Make the quick-game
+    check pay (today "checking to a pass doesn't pay yet", game.cpp:2473).
+54. **The run flip** (game.cpp:2477): 95 / 85 / 65 / 45%, runs with a mirror only (as today).
+55. **The receiver's pre-snap coverage read (new):** man or zone, press or off, the shell, from the alignment
+    (disguise quality makes it wrong more often); 90 / 70 / 45 / 25% right. Right: his drawn option branch chosen
+    early, no hesitation at the break. Wrong: he commits the wrong branch; his coverage recognition can correct it
+    after the snap at a cost. Drawn branches only.
+56. **The back's pre-snap pickup (new):** 90 / 70 / 45 / 25% he IDs his blitzer; then part of his trigger lag is
+    skipped (protect.cpp:416, 443, 552).
+57. **The hot drawn per play:** each concept names its hot receiver and hot route (Passing Scheme Bible); the
+    protection only says whether it's live (protect.cpp:241-289). Drop the undrawn quick-slant conversion
+    (pressure.cpp:349-366). The QB and the hot receiver know it's live 95 / 85 / 65 / 45%. A play with no drawn hot has
+    none.
+58. **The disguise read** (qbread.cpp:498): 55 / 35 / 15 / 5% at an average disguise.
+59. **The centre's call** (protect.cpp:112): wrong 1 / 8 / 15 / 22% against a hard look.
+60. **The defensive call** (passplay.cpp:4516 `misalign`): continuous, 0.5 / 2 / 8 / 15% (was zero at 75 and up).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -360,6 +383,13 @@ From **scheme discipline** (Locked 2026-12-07):
 68. **Scheme proficiency** lowers scheme discipline while he learns a new scheme (#89 Part D; check it's built).
 69. **Scout lines:** "Mostly sound" (+3 to 5), "Detailed and disciplined" (+6), "Does every little thing right" (the
     group's top 2.5%), "Sloppy with the details" (−3 to 5), "Undisciplined" (−6).
+
+From **pre-snap** (Locked 2026-12-07):
+70. **Send pre-snap for receivers and backs** (sim items 55, 56; today only the QB, the line and defenders).
+71. **Playbook:** run calls may carry a drawn pass check; each pass concept names its hot receiver and hot route
+    (with the Passing Scheme Bible; sim items 53, 57).
+72. **Scout lines:** "Gets everyone lined up" (+3 to 5), "Sharp with his pre-snap reads" (+6), "Has the answers before
+    the snap" (the group's top 2.5%), "Sometimes fooled by the look" (−3 to 5), "Lost before the snap" (−6).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
