@@ -88,7 +88,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     the centre of his weight roll (+6 lb an inch) and his arm length roll (+0.45 in an inch), both against his
     position's average.
   - **Rating links at creation.** Change of direction −1 for each inch over his position's average (under: +1). No
-    other link: agility and acceleration come through weight only.
+    other link: quickness and acceleration come through weight only.
   - **Derived sizes** (calculations, not measures or rolls):
     - **Shoulder height** = 0.82 × height.
     - **Standing reach** = shoulder height + arm length (a 6'3" man with 32½ in arms: about 7'10", 2.39 m).
@@ -161,11 +161,11 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     still over the group's average weight, about 1 in 110 at 15 lb over it). Under-25s also carry a hidden **settled
     weight**: where his body is heading.
   - **Rating links at creation** (each moves only the centre of that rating's roll; the rating's own roll sits on
-    top), per 10 lb over his group's average: speed −1.5, acceleration −1, agility −1.5, change of direction −1.5,
+    top), per 10 lb over his group's average: speed −1.5, acceleration −1, quickness −1.5, change of direction −1.5,
     strength +3, hit power +2, leg drive +2, anchor +1.5, run block power +1.5, pass block power +1.5 (under: the
     reverse).
   - **How it moves.** Only through the offseason plan's weight goals (#128): Put on or Cut weight, ±3 / 6 / 9 lb. Per
-    3 lb gained about +1.5 strength, +1 anchor (linemen) or leg drive (carriers), −1 speed, −1 agility; the reverse for
+    3 lb gained about +1.5 strength, +1 anchor (linemen) or leg drive (carriers), −1 speed, −1 quickness; the reverse for
     a loss. Settled weight only makes a goal easier in its direction (a young player filling out gains more easily).
     With no goal his weight doesn't move; it is fixed from camp to the end of the season and never goes past his
     group's limits.
@@ -246,7 +246,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 ## 2. Physical
 - **Speed** (`speed`). **Locked 2026-12-06** (Rob, #184 ruling; replaces #57's speed scale and ranges).
   - **Definition.** His top speed: how fast he runs flat out in a straight line once he is up to speed. Not the burst
-    to get there (acceleration), not cuts (agility, change of direction).
+    to get there (acceleration), not feet or cuts (quickness, change of direction).
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99 on one straight scale tied to the 40-yard dash: **0.0195 s a point, 99 = 4.22**. So 95 = 4.30,
     86 = 4.47, 76 = 4.67, 66 = 4.86, 56 = 5.06, 46 = 5.25. A point is the same speed everywhere on the scale (Rob
@@ -300,12 +300,50 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (HB, Gadget, Rush specialist heaviest).
   - **Display.** A number plus his 10-yard split. Unreal draws what the sim gives him.
   - Code changes: proposals/184-code-changes.md.
-- **Agility** (`agility`). Quick feet in tight spaces at low speed: a jump cut in a crowded hole, a stutter at the
-  line, mirroring a release, a side step in the pocket, a DT's lateral step. A twitchy slot receiver: elite agility,
-  average change of direction. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
-- **Change of direction** (`change_of_direction`). Turning hard at full speed: a cutback at speed, a deep out at
-  full speed, a safety reversing, a returner zig-zagging. A long-striding receiver: good change of direction,
-  average agility. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Quickness** (`quickness`; **renamed from agility**, Rob 2026-12-06, so the name says what it does). **Locked
+  2026-12-07** (Rob, #184 ruling; replaces #57's agility scale and ranges and rulebook 39's against-his-position
+  scale).
+  - **Definition.** Quick feet in tight spaces at low speed: a jump cut in a crowded hole, a stutter at the line,
+    mirroring a release, a side step in the pocket, a DT's lateral step. Not burst (acceleration), not cuts or stops
+    at speed (change of direction). A twitchy slot receiver or scatback: elite quickness, average change of
+    direction (he throttles down to cut in the open field).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99 on one straight scale tied to the **short shuttle** (5-10-5): **0.02 s a point, 99 = 3.81**
+    (the best official run since 2006). So 4.01 = 89, 4.21 = 79, 4.41 = 69, 4.61 = 59. Absolute: the same rating
+    is the same feet at every position. (#57 had the 3-cone here; swapped, Rob 2026-12-06: the shuttle is
+    short-area quickness, the 3-cone is change of direction.)
+  - **Creation.** Rolled by Part 12's **quickness roll**. Weight moves the centre (−1.5 per 10 lb over his group's
+    average); talent lifts it lightly.
+  - **How it moves.** The physical development dial (Part 6). Ankle and knee injuries hit it (health.json). Practice
+    trains it. Weight goals move it.
+  - **On the field.** Running free, his push sideways or braking at low speed: it owns that push up to 40% of his top
+    speed and blends into change of direction by 85%. In a block it doesn't count (strength and footwork do).
+    Fatigue lowers it.
+  - **One owner, one scale.** Quick feet and nothing else. The sim's blend of half his quickness into his jump cut is
+    dropped (it counted twice: the jump cut rating owns the move, and quickness already gives him the bigger side
+    step in the physics). One scale for every player, no squeeze.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** The combine and pro day report a short shuttle with a ±0.04 s wobble; your own players are exact.
+    Scout lines: **"Plus quickness"** at 6+ over his position's typical, **"Rare quickness"** at or past his
+    position's elite.
+  - **Value.** Counts in each role's grade by that role's weight (Slot, Nickel, HB, Gadget heaviest).
+  - **Display.** A number plus his shuttle time. Unreal draws what the sim gives him.
+  - Code changes: proposals/184-code-changes.md.
+- **Change of direction** (`change_of_direction`). Locked 2026-11-23 (#89 round 3). **Audit: in progress.**
+  **Settled so far (Rob 2026-12-06):** the name stays (quickness beside it makes the pair clear). It is redirecting
+  his momentum at speed: cutting, stopping and reversing on the run; then acceleration rebuilds his speed. High
+  change of direction comes from body control at speed (low centre of gravity, strong legs, hips that sink into a
+  plant), not long strides: the long-striding straight-line runner is usually poor at it. **Not change of
+  direction:** route breaks (route running owns the break; change of direction is the body under it), the hip turn
+  to run (flip hips), the burst out of the cut (acceleration), feet in tight spaces (quickness). Its drill is the
+  **3-cone** (swapped from #57). The old "long-striding receiver" example is withdrawn. **The key: redirecting at
+  speed.** Examples (each a cut or stop at full speed): a back's cutback against a pursuit angle; a returner
+  planting to change lanes; a receiver after the catch cutting away from a chaser; a safety stopping on a crosser and
+  driving back on the ball; a pursuer re-angling when the carrier cuts; a scrambling QB stopping and reversing
+  field. The fuller example: two backs, same speed and acceleration. Quickness 92 / change of direction 70 jump-cuts
+  past the filling linebacker in a crowded hole, but must throttle down to cut in the open field, so the safety's
+  angle holds. Quickness 70 / change of direction 92 stutters in the hole and takes the hit, but at the second level
+  plants on the safety's angle at full speed, cuts back keeping most of his speed, and the angle misses.
 - **Balance** (`balance`). Staying up in contact. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Strength** (`strength`). Raw power, everywhere; it makes anchor, the punch and the drive block work better.
   Locked 2026-11-23 (#89 round 3). **Audit: pending.**
@@ -438,7 +476,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   zone. Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.**
 - **Coverage footwork** (`coverage_footwork`). Coverage technique: backpedal, quick breaks, short-area steps (the
-  defender's counterpart to routes; agility is the body). Locked 2026-11-23 (#89). **Audit: pending.**
+  defender's counterpart to routes; quickness and change of direction are the body). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Flip hips** (`flip_hips`). Turning to run with vertical routes and double moves. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pass breakups** (`pass_breakups`). The breakup chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Interceptions** (`interceptions`; were "ball skills"). The pick chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
@@ -710,7 +748,7 @@ technique and mental ×2. Locked 2026-11-18 (02 P9), 2026-11-20 (#36).
   coaches primary. Locked 2026-11-18. **Audit: pending.**
 - **Mental.** Teaching the mental side; drives scheme learning speed. Position coaches primary. Locked 2026-11-18.
   **Audit: pending.**
-- **Physical.** All development of athletic ratings: strength, speed, agility, explosiveness. Position coaches and the
+- **Physical.** All development of athletic ratings: strength, speed, quickness, explosiveness. Position coaches and the
   S&C coach primary. Locked 2026-11-18. **Audit: pending.**
 - **Game preparation.** Game planning and practice management: opponent reports, game plans, reading and hiding
   tendencies, balancing intensity, fatigue and sharpness, the install. Head coach, coordinators, QC coaches. Locked
@@ -1047,6 +1085,31 @@ LB and S, where the research pool's hand-timed pro days run fast and wide).
 
 - WR, CB and RB share elite 93 and ceiling 99 (Rob 2026-12-06). WR and CB keep their higher typicals, so their curve
   is narrower: more in the high 80s, a 99 rarer (about 1 WR in 2,000, 1 CB in 4,000).
+- Staff: Not set (#163, shown, no effect).
+
+## Quickness roll (Locked 2026-12-07, Rob)
+The same bell curve as the speed roll. Weight moves the centre −1.5 per 10 lb over his group's average; talent lifts it
+lightly. Clamped to 0–99 (specialists 52–90). Scale: 0.02 s a point on the short shuttle, 99 = 3.81. Checked against
+docs/research/measurables-by-position.md (rounds 1–3 typical, combine elite; elite trimmed at QB, FB, TE, OL, DL,
+Edge and LB, where the real bests sit close behind the 2.5% mark).
+
+| Group | Typical | Elite | Ceiling | Short shuttle (typical / elite / ceiling) |
+|---|---|---|---|---|
+| QB | 75 | 85 | 91 | 4.29 / 4.09 / 3.97 |
+| RB | 78 | 88 | 94 | 4.23 / 4.03 / 3.91 |
+| FB | 73 | 82 | 87 | 4.33 / 4.15 / 4.05 |
+| WR | 80 | 92 | 99 | 4.19 / 3.95 / 3.81 |
+| TE | 74 | 84 | 90 | 4.31 / 4.11 / 3.99 |
+| Tackle | 55 | 67 | 74 | 4.69 / 4.45 / 4.31 |
+| Guard / center | 56 | 68 | 75 | 4.67 / 4.43 / 4.29 |
+| DL | 58 | 73 | 82 | 4.63 / 4.33 / 4.15 |
+| Edge | 71 | 83 | 90 | 4.37 / 4.13 / 3.99 |
+| LB | 77 | 86 | 91 | 4.25 / 4.07 / 3.97 |
+| CB | 84 | 95 | 99 | 4.11 / 3.89 / 3.81 |
+| S | 82 | 93 | 99 | 4.15 / 3.93 / 3.81 |
+| K, P, LS | 67 | 80 | 87 | 4.45 / 4.19 / 4.05 (limits 52–90) |
+
+- Centers and guards test as well as tackles in the shuttle, so guard/center is not below tackle here.
 - Staff: Not set (#163, shown, no effect).
 
 ## Still to add

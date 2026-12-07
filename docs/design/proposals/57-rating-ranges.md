@@ -117,7 +117,8 @@ a tight end with a cornerback's legs.
     | CB | 1.53 (90) | 1.46 (97) | ~1.42 (99+) |
     | S | 1.55 (88) | 1.46 (97) | ~1.42 (99+) |
 
-    **Agility (3-cone)**
+    **Agility (3-cone)** · **Superseded 2026-12-07** by the Person Bible: agility is renamed **quickness** and tied to
+    the **short shuttle** (0.02 s a point, 99 = 3.81, new ranges); the 3-cone goes to change of direction.
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|

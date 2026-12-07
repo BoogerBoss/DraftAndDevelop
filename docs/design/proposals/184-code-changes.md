@@ -57,6 +57,14 @@ From **acceleration** (Locked 2026-12-06):
     still rules; the rusher's first step stays get-off. Take acceleration out of the line-play squeeze (item 12).
     Fatigue lowers it as it lowers speed.
 
+From **quickness** (was agility; Locked 2026-12-07):
+14. **Rename** the rating `agility` → `quickness` (card key, `agility_scale`, every reader; with management item 30).
+15. **Absolute quickness on the short shuttle** (0.02 s a point, 99 = 3.81): his sideways and braking push running
+    free up to 40% of top speed, blending into change of direction by 85% (as today), tuned to his shuttle. Replaces
+    `movement_scale` against his position. Take it out of the line-play squeeze (item 12).
+16. **Drop the jump-cut blend:** contact.h:41 adds (agility − 75) / 2 to the jump cut; remove it (counted twice; the
+    jump cut rating owns the move, quickness already acts in the physics). Same in kickplay.cpp:510's carrier.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -125,6 +133,16 @@ From **acceleration** (Locked 2026-12-06):
 28. **The 10-yard split:** combine and pro day report it with ±0.02 s wobble; own players exact; shown next to the
     rating.
 29. **Scout lines:** "Plus burst" (6+ over his position's typical) and "Rare burst" (at or past his position's elite).
+
+From **quickness** (was agility; Locked 2026-12-07):
+30. **Rename** `agility` → `quickness` everywhere: ratings.json, positions.json (physical centres and role weights),
+    progression.json (per10lb), health.json, practice.json, sim_team.h, saves (migrate the key), every label.
+31. **Send quickness as is** (absolute), not against his position (`Reader::move`).
+32. **Quickness roll:** Part 12's table (K/P/LS 52–90); weight −1.5 per 10 lb; light talent lift; squeeze from the
+    position's elite.
+33. **The drill swap:** the short shuttle reports quickness (±0.04 s wobble); the 3-cone goes to change of
+    direction (its scale comes with that ruling). Own players exact; shown next to the rating.
+34. **Scout lines:** "Plus quickness" and "Rare quickness" (as speed's).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

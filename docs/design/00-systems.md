@@ -110,7 +110,7 @@ last section.**_
 ## 3. Players: ratings
 - **Definitions live in the Person Bible** (person-bible.md, Rob 2026-12-05): every rating, hidden trait,
   personality trait and tendency, what it means and what reads it. This section keeps how the systems work.
-- **Visible 0–99 (02 2a):** body (height, weight, arm length, hand size) · physical (speed, acceleration, agility,
+- **Visible 0–99 (02 2a):** body (height, weight, arm length, hand size) · physical (speed, acceleration, quickness (was agility, Rob 2026-12-06),
   change of direction, balance, strength, jumping (was jumping reach, Rob 2026-12-06), stamina, toughness, recovery) · mental (anticipation, play
   recognition, scheme discipline, pre-snap, leadership, hustle) · passing · ball carrying · receiving · blocking ·
   pass rush · run defence · coverage · kicking and returns. Full lists in 02 2a. Every rating must be read by the sim
@@ -1281,7 +1281,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     2026-12-06 by the Person Bible speed entry**); typical, elite and ceiling by position;
     squeeze from the position's elite; about 1 in 50 past elite, 1 in 1,000 past the ceiling by at most 3; potentials
     the same; combine measurables in real units; off-position ceilings (arm strength 85, kick and punt power 70).
-    Every physical rating mapped (2026-11-29): split → acceleration, 3-cone → agility, shuttle → change of direction,
+    Every physical rating mapped (2026-11-29): split → acceleration, 3-cone → agility, shuttle → change of direction (**swapped 2026-12-07: shuttle → quickness, 3-cone → change of direction**),
     vertical → jumping reach (headroom scales); broad jump and bench shown only; agility and change-of-direction centres
     follow the drills; elite = the best 2.5 %; talent lifts physicals 0.2 a point (was 0.55). Original (Rob 2026-11-21, from #34 round 3): a realistic maximum (and typical range) for the key
     physical and skill ratings at each position, so a 99 at one position never carries another position's
@@ -1762,7 +1762,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      options (#133 picks the list); **Put on weight** and **Cut weight** are two of them, in 3 / 6 / 9 lb steps limited by
      position and frame (a cornerback only 3 lb). Check-ins at the start of phase 1 and of camp (Met / Partly / Missed).
      **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves,** and only when a weight
-     option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and agility (reverse for a
+     option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and quickness (reverse for a
      loss); fixed from camp to the end of the season; #32's out of shape stays the camp-time miss.
 129. **Route conversions by coverage technique** (Rob 2026-12-02; research done 2026-12-02, reports/Route conversions by
      coverage technique.md; **approved 2026-12-02**, proposals/129-route-conversions.md; Rob: **a route converts only when the play design draws it as an option
@@ -2076,7 +2076,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (person-bible.md Part 1 §1; their rolls in the new Part 12, Person generation, which will hold every roll in
      person creation; weight clauses dropped; arms link to no rating; hand size shapes ball security and catching at creation only); group 2 started: **speed Locked 2026-12-06** (one
      straight 40-time scale, 99 = 4.22, combine-checked ranges replace #57's; Part 12 speed roll); **acceleration Locked 2026-12-06** (absolute 10-yard split
-     scale, 99 = 1.40; it alone sets the burst to top speed); agility next. Code changes collect in proposals/184-code-changes.md.
+     scale, 99 = 1.40; it alone sets the burst to top speed); **quickness Locked 2026-12-07** (renamed from agility; the
+     short shuttle, 99 = 3.81; drills swapped: the 3-cone goes to change of direction); change of direction next. Code changes collect in proposals/184-code-changes.md.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
