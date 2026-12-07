@@ -1,4 +1,5 @@
 #include "footballmgmt/news.h"
+#include "footballmgmt/hot_seat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -82,7 +83,19 @@ void describe_transaction(const World& w, Transaction& t)
         const int v = w.teams.at(t.teamId).philosophy.get(L.at("scale").get<std::string>());
         if ((L.contains("from") && v >= L.at("from").get<int>()) || (L.contains("to") && v <= L.at("to").get<int>())) t.lean = L.value("label", L.at("scale").get<std::string>());
     }
-    // the public line
+    // #125: a GM on the hot seat's trades and signings carry his response (debug)
+    if ((t.kind == "trade" || t.kind == "trade_acquire" || t.kind == "sign") && w.teams.count(t.teamId) && hot_seat_scale(w, t.teamId) > 0) {
+        const std::string r = hot_seat_response(w, t.teamId);
+        if (r == "all_in") t.lean = "All in";
+        else if (r == "play_safe") t.lean = "Playing it safe";
+    }
+    // the debug why: the reason code and the lean (or the GM's label) that tipped it, in words
+    t.why = t.reason;
+    if (!t.lean.empty() && J.at("leanPhrases").contains(t.lean)) t.why += ": " + J.at("leanPhrases").at(t.lean).get<std::string>();
+    else if (code.contains("labelPhrases") && w.teams.count(t.teamId)) // #44 A5: a line per GM label
+        for (const auto& l : w.teams.at(t.teamId).philosophy.labels)
+            if (code.at("labelPhrases").contains(l)) { t.why += ": " + code.at("labelPhrases").at(l).get<std::string>(); break; }
+    // the public line: the facts only (the fog, Rob 2026-12-06: no GM's lean, label or hot seat)
     std::string line = code.value("line", std::string());
     if (line.empty()) return;
     fill(line, "{team}", tname(w, t.teamId));
@@ -92,10 +105,6 @@ void describe_transaction(const World& w, Transaction& t)
     fill(line, "{record}", w.teams.count(t.teamId) ? record_of(w, t.teamId) : "");
     fill(line, "{need}", need.empty() ? code.value("noNeed", std::string("depth")) : need);
     fill(line, "{detail}", t.detail);
-    if (!t.lean.empty() && J.at("leanPhrases").contains(t.lean)) line += ": " + J.at("leanPhrases").at(t.lean).get<std::string>();
-    else if (code.contains("labelPhrases") && w.teams.count(t.teamId)) // #44 A5: a line per GM label
-        for (const auto& l : w.teams.at(t.teamId).philosophy.labels)
-            if (code.at("labelPhrases").contains(l)) { line += ": " + code.at("labelPhrases").at(l).get<std::string>(); break; }
     t.line = line;
 }
 

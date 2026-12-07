@@ -8,6 +8,7 @@
 #include <set>
 
 #include "footballmgmt/audit.h"
+#include "footballmgmt/contract_grades.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/schemes.h"
@@ -402,6 +403,16 @@ std::string scale_word(const World& w, const std::string& scale, int value)
             return "Balanced";
         }
     return "";
+}
+
+bool philosophy_seen(const World& w, const std::string& gmId, const std::string& viewer)
+{
+    if (!viewer.empty())
+        for (const auto& s : w.st.staff)
+            if (s.id == gmId) { if (s.teamId == viewer) return true; break; }
+    if (!viewer.empty() && w.teams.count(viewer) && gm_of(w, viewer) == gmId) return true;
+    const int reveal = PH(w).contains("publicRead") ? PH(w).at("publicRead").value("revealDeals", 8) : 8;
+    return gm_record(w, gmId).deals >= reveal;
 }
 
 } // namespace fmgmt

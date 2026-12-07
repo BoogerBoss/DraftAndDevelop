@@ -62,6 +62,7 @@ add_library(footballmgmt
     src/fa_pool.cpp
     src/injured_list.cpp
     src/direction.cpp
+    src/hot_seat.cpp
     src/trade_review.cpp
     src/relations.cpp
     src/room.cpp
@@ -219,6 +220,8 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_injured_list.cpp
         tests/test_nagging.cpp
         tests/test_direction.cpp
+        tests/test_hot_seat.cpp
+        tests/test_fog_debug.cpp
         tests/test_trade_probes.cpp
         tests/test_relations.cpp
         tests/test_room.cpp

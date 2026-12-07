@@ -4949,3 +4949,85 @@ It never knows whether that rival will claim him: it **guesses**, from what any 
 **Measured** (2026-12-06, 4 seeds x 5 seasons): 0.5-1.25 blocking claims a season league-wide (before the guess was
 fitted, reading the rival's want from outside values: 1.75-4.5 a season, about 70 % wasted). Wasted: 2 of the 5 blocks
 in the one seed with 5 or more; the other seeds had too few to judge.
+
+## 55. GMs on the hot seat (#125, Rob 2026-12-02)
+
+An AI GM whose owner standing falls to **Low** (below 40) or **Very low** (below 20) feels pressure, and it changes
+his moves. Your team never feels it (you feel it yourself, and your delegated GM follows your direction), but the
+rebuild rule at the end applies to you too.
+
+- **Pressure:** 0.5 at Low, 1.0 at Very low, plus 0.25 in the last season of his contract (at most 1). It's gone the
+  day his standing is back to Neutral (40 or more) or he's fired; a new GM starts clean.
+- **His response,** rolled the day pressure starts and again at the season review if it lasts into a new season:
+
+  | Response | Base odds | Who leans to it (each 0-1, averaged) |
+  |---|---|---|
+  | All in | 30 % | competitiveness, ego, the aggressive scale, age (45 to 65) |
+  | Hold steady | 55 % | professionalism, resilience, security (2 or more seasons left on his deal; else 0.3) |
+  | Play it safe | 15 % | low ego, cautious, young |
+
+  Each base odd is multiplied by e^(2 x (his lean to it - 0.5)), so a fierce competitor rolls All in more often. How far
+  he goes is his **scale = pressure x (0.5 + 0.5 x his lean to the response he rolled)**, 0-1.
+- **The reset** (rare): before rolling, a GM whose roster the staff would rebuild (their suggested direction is
+  Rebuild or Blow it up), whose owner's patience is 12 or more, in his first 2 seasons, and not already rebuilding,
+  declares a **Rebuild** with a chance of 0.4. Then Rebuild's horizon alone moves his value (no levers, no win-now lean).
+- **What each response moves** (full size, x his scale):
+
+  | Lever | All in | Hold steady | Play it safe |
+  |---|---|---|---|
+  | Horizon (#9) | all the way to Win now's 60/25/10/5 | a quarter of the way | a quarter of the way |
+  | Risk quantile (how he reads a player he doesn't know well) | +0.15: prices the upside | none | -0.15: prices the downside |
+  | His own draft picks' trade value | x (1 - 0.3) | x (1 - 0.05) | x (1 + 0.1): he keeps them |
+  | Trade-call odds (weekly calls and depth trades) | x (1 + 0.6); a deadline buyer | none | x (1 - 0.5) |
+
+  Nothing else changes: he still values players by his own read, and his owner still approves big deals.
+- **What you see:** nothing directly; his owner's standing is private. His moves' public lines are the facts (section
+  56); the debug view's why line carries "all in: a GM on the hot seat pushing for this season" or "playing it safe: a
+  GM on the hot seat". The hot seat reaches the news only through leaks (#15).
+- **A rebuild declared under pressure buys less patience (you too):** a declared Rebuild or Blow it up makes losing
+  cost the owner's standing less (losing's shortfall x 0.6 for Rebuild, x 0.5 for Blow it up, for 2 or 3 seasons).
+  Declared at Low, only half that relief counts (Rebuild: x 0.8); at Very low a quarter (x 0.9). The share is fixed
+  the day it's declared; recovering later doesn't buy it back. Fans' patience is unchanged.
+- **Soak** (placeholders): AI GMs on the hot seat a regular-season day 1-6 (fail above 12), most at once 0-10; the
+  responses All in 20-45 %, Hold steady 40-70 %, Play it safe 5-25 %, the reset 0-10 %; All-in GMs make more deadline
+  buys and hold fewer first- and second-round picks than Hold-steady ones; their next season's win share is lower
+  (-0.3 to +0.02); AI team-seasons with no first- or second-round pick held 0-8 % (fail above 15; the AI's trades
+  already leave about 5 % without one, hot seat or not).
+- Settings: `data/ai/hot_seat.json`.
+
+**Measured** (2026-12-06, 4 seeds x 5 seasons): AI GMs on the hot seat 5.7-7.6 a regular-season day, 10-13 at most
+(with the levers off, 5.2-6.8: owner standing alone puts more GMs there than the placeholder 1-6); responses All in
+24-33 %, Hold steady 48-60 %, Play it safe 11-28 %, no resets in 174 rolls; team-seasons with no first- or second-round
+pick 2.3-5.5 % (levers off 2.3-7.0 %). Too few GM-seasons in a 5-season run to judge All in against Hold steady (deadline
+buys -1.0 and -0.8 a GM-season on the two seeds with enough, picks held -3.1 and +0.4, next-season win share +0.08 on
+one): unjudged; a 20-season soak should.
+
+## 56. What a front office can see, and the debug view (Rob 2026-12-06)
+
+The rule: a screen you play from shows only what a real front office could know. Why the AI decided something is
+debug information, kept for tracking and tuning, and never shown on a player screen. The League Report Viewer (the
+export) is the debug view: it shows the truth beside each fogged value.
+
+- **Moves (#10):** every transaction gets a public line built from facts only: who, what, the position, the team's
+  record and its visible need ("<team> release J. Smith (LB): cap space"). The real reason code, the deciding GM, the lean
+  that tipped it (a philosophy scale at its end, a GM label's phrase, or the hot-seat response) and a why line in words
+  are debug fields. Your own moves' lines no longer carry your GM's personality phrase. A team's real direction (and
+  the hot-seat roll) is in the log for the debug view only; the public sees the media's read of the direction.
+- **Another club's GM (person page):** his background and mentor are public. His labels and theme ("Gambler",
+  "Builds in the trenches") show once his record shows them: 8 deals or more on his record as a GM. His scales and how
+  they drift never leave his club. Your own GM shows everything.
+- **Another club's staff (person page):** their personality is "Not known" unless your decision maker has dealt with
+  them (any tie); your own staff's is shown.
+- **A player's market chance (#5 likelihood):** the age his GM lets players go at comes from that GM's ruthlessness
+  only when you can read it (your own club, or once his record shows his style); otherwise a middle GM is assumed.
+- **The cut-down screen (#12, #58):** the claim chance, the teams that might claim him and the come-back chance if he
+  clears are your staff's estimates: your read of him against your read of each other team's weakest healthy player
+  at his group (the same idea as a blocking claim's guess, section 54). The real come-back odds (which use the other
+  teams' own reads) still decide what happens. The debug view lists the real come-back chance and the teams that would
+  really claim him beside the estimates.
+- **The prototype's league page:** other teams' injuries show the published injury report (the designation or the
+  public timeline: "Out 4-6 weeks"), not their doctors' range; your own show your doctors' range. Notable means a big
+  public profile (pay, honours, starts), never a rating. The week's transactions show the public lines.
+- Three-team trade verdicts with every team's own valuation appear only in the debug view.
+- Settings: `data/ai/philosophies.json` publicRead.revealDeals (8); `data/ai/reasons.json` (the public lines; the lean
+  and label phrases feed only the why line).

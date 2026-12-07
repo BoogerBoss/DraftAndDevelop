@@ -54,11 +54,17 @@ bool blocking_claim(const World& w, const std::string& team, const Player& p, co
 bool would_stash(const World& w, const std::string& team, const Player& p);
 // A2: how many cuts a team stashes at the cut-down (its best stashable cuts)
 int stash_limit(const World& w);
-// A2: the chance he comes back to `team`'s practice squad if he clears waivers.
+// A2: the chance he comes back to `team`'s practice squad if he clears waivers (the real odds: other teams' own reads).
 double stash_return_chance(const World& w, const std::string& team, const Player& p);
+// The fog (Rob 2026-12-06): the same odds as `team`'s staff estimate them, from what it can see (its own read of him and
+// of the other teams' healthy players at his group). The cut-down screen shows this.
+double stash_return_estimate(const World& w, const std::string& team, const Player& p);
+// The weakest healthy player at `group` on `team`, as `viewer` reads him (0 if none).
+double visible_weakest(const World& w, const std::string& viewer, const std::string& team, const std::string& group);
 // A2: he cleared waivers; a stashing team gets him back by odds (signed to its practice squad), else he's open.
 void stash_cleared(World& w, const std::string& playerId);
-// A2/#12: the teams that would claim him (by claim value), best first, up to the setting's `takers`.
+// A2/#12: the teams `fromTeam`'s staff think would claim him (his claim value as it reads him against each team's
+// weakest healthy player there as it reads them), best first, up to the setting's `takers`. Never another team's own read.
 std::vector<std::string> likely_takers(const World& w, const std::string& fromTeam, const Player& p);
 
 } // namespace fmgmt

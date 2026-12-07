@@ -284,9 +284,10 @@ bool would_stash(const World& w, const std::string& team, const Player& p)
 std::vector<std::string> likely_takers(const World& w, const std::string& fromTeam, const Player& p)
 {
     std::vector<std::pair<double, std::string>> v;
+    const double cv = claim_value(w, fromTeam, p);
     for (const auto& t : w.L.teams) {
         if (t.id == fromTeam) continue;
-        const double gap = claim_value(w, t.id, p) - weakest_at(w, t.id, p.group);
+        const double gap = cv - visible_weakest(w, fromTeam, t.id, p.group);
         if (gap > w.policy.claimMargin) v.push_back({gap, t.id});
     }
     std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
@@ -294,6 +295,27 @@ std::vector<std::string> likely_takers(const World& w, const std::string& fromTe
     const std::size_t n = static_cast<std::size_t>(RG(w).value("takers", 3));
     for (std::size_t i = 0; i < v.size() && i < n; ++i) out.push_back(v[i].second);
     return out;
+}
+
+double visible_weakest(const World& w, const std::string& viewer, const std::string& team, const std::string& group)
+{
+    double v = 1e9;
+    for (const Player* q : w.on_team(team, Status::Roster))
+        if (q->group == group && !w.injured(*q)) v = std::min(v, w.value(*q, viewer));
+    return v > 1e8 ? 0 : v;
+}
+
+double stash_return_estimate(const World& w, const std::string& team, const Player& p)
+{
+    const Json& S = RG(w).at("stash");
+    // the teams its staff think would want him: his value as they read him over the weakest they can see there
+    const double mine = w.value(p, team);
+    int rivals = 0;
+    for (const auto& t : w.L.teams)
+        if (t.id != team && mine > visible_weakest(w, team, t.id, p.group)) ++rivals;
+    // his loyalty: his own club knows him
+    const double c = S.value("comeBack", 0.8) + (personality_of(w, p, "loyalty") - 10) * S.value("perLoyalty", 0.02) - rivals * S.value("perRival", 0.06);
+    return std::clamp(c, S.value("min", 0.15), S.value("max", 0.95));
 }
 
 int stash_limit(const World& w) { return static_cast<int>(RG(w).at("stash").value("maxPerTeam", 6)); }

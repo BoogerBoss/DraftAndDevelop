@@ -1,4 +1,5 @@
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/hot_seat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -338,7 +339,8 @@ double risk_quantile(const World& w, const std::string& team)
     const RosterPolicy& P = w.policy;
     const auto it = w.teams.find(team);
     const double a = std::clamp(static_cast<double>(it == w.teams.end() ? 10 : it->second.philosophy.get("aggressive")), 1.0, 20.0);
-    return a <= 10 ? P.riskCautious + (P.riskBalanced - P.riskCautious) * (a - 1) / 9.0 : P.riskBalanced + (P.riskAggressive - P.riskBalanced) * (a - 10) / 10.0;
+    const double q = a <= 10 ? P.riskCautious + (P.riskBalanced - P.riskCautious) * (a - 1) / 9.0 : P.riskBalanced + (P.riskAggressive - P.riskBalanced) * (a - 10) / 10.0;
+    return std::clamp(q + hot_seat_risk_shift(w, team), 0.02, 0.98); // #125: All in prices the upside, Play it safe the downside
 }
 
 Belief risk_read(const World& w, const std::string& team, const Player& p)

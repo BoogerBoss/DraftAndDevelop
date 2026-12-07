@@ -581,8 +581,10 @@ struct Transaction {
     int day = 0;
     std::string teamId, kind, playerId, detail, otherTeamId;
     // AV8 (#10 section 3): the real reason (data/ai/reasons.json code), who decided (the GM's staff id), the philosophy
-    // lean that tipped it (a #24 label, "" if none) and the public line in words; old entries read "unknown"
-    std::string reason, decider, lean, line;
+    // lean that tipped it (a #24 label, or #125's hot-seat response; "" if none) and the public line in words; old
+    // entries read "unknown". The fog (Rob 2026-12-06): only `line` (the facts) is public; reason, decider, lean and
+    // `why` (the reason and lean in words) are debug, for tracking why the AI decided, and never on a player screen.
+    std::string reason, decider, lean, line, why;
 };
 
 // #36 section 3b: a scouting job (scoutjobs.h). Types: players | list | roster | search | region | draft_part | gems.
@@ -632,6 +634,19 @@ struct DirectionChange {
     int day = 0;
     std::string id, by; // by: you | ai | ai-deadline
 };
+// #125 an AI GM on the hot seat (hot_seat.h): his response ("" none | all_in | hold_steady | play_safe | reset), how
+// strongly his make-up points to it (0.5-1), when it was rolled, and the GM it belongs to (a new GM starts clean)
+struct HotSeatState {
+    std::string gm, response;
+    double lean = 0, pressure = 0; // pressure: today's (hot_seat_daily), read by the levers
+    int since = -1, rolledSeason = -1;
+};
+struct HotSeatRecord { // #125 soak: one hot GM's season
+    int season = 0;
+    std::string team, response;
+    double win = 0, winNext = -1;
+    int deadlineBuys = 0, topPicks = 0;
+};
 struct TeamFile {
     std::string id;
     // #41: media approval as fading event reasons (results, incidents, press, stories, the PR director); the incidents
@@ -642,6 +657,8 @@ struct TeamFile {
     // #80 team direction (direction.h): win_now | contending | retool | rebuild | blow_it_up ("" = none: the GM's lean)
     std::string direction, directionRead;        // the real one, the media's read of it
     int directionSince = 0;                      // the season a Rebuild / Blow it up was declared (the owner's patience)
+    double directionPatience = 1.0;              // #125 Q6: the share of that patience that counts (declared at Low 0.5, Very low 0.25)
+    HotSeatState hotSeat;                        // #125
     int directionChanges = 0, directionChangeSeason = 0;
     std::vector<DirectionChange> directionHistory;
     int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
@@ -1202,6 +1219,12 @@ public:
     // soak (#58 checks), running totals
     int poachOffersMade = 0, poachKept = 0, poachKeptPromoted = 0, poachKeptRaised = 0, poachTaken = 0;
     int stashCount = 0, stashReturned = 0, stashLost = 0, stashClaimed = 0, blockClaims = 0, blockClaimsWasted = 0;
+    // #125 soak: responses rolled, hot GMs a regular-season day (sum, days, most at once), team-seasons and those with
+    // no first- or second-round pick, and each hot GM's season
+    std::map<std::string, int> hotSeatRolls;
+    long long hotSeatTeamDays = 0;
+    int hotSeatDays = 0, hotSeatMax = 0, hotSeatTeamSeasons = 0, hotSeatStripped = 0;
+    std::vector<HotSeatRecord> hotSeatLog;
     int cutdownClaims = 0, cutdownClaimsTopNeed = 0;
     std::map<std::string, std::vector<double>> agentInflation; // soak: opening inflation by style
     int agentLeaks = 0, agentLeaksAccurate = 0, agentLeaksHonest = 0, agentLeaksHonestAccurate = 0; // soak

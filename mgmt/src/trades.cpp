@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/trade_review.h"
@@ -232,6 +233,7 @@ double pick_trade_value_in(const World& w, const std::string& team, const DraftP
         if (b > 0 && top > 0 && v > 0) v = (1.0 - b) * v + b * top * std::pow(v / top, A.value("flatPower", 0.6));
     }
     v *= pick_horizon_factor(w, team, pk.year); // #9 section 5: replaces the win-now multipliers on picks
+    if (pk.owner == team) v *= hot_seat_own_pick_factor(w, team); // #125: a GM on the hot seat values his own picks less (All in) or more (safe)
     v *= 1.0 - (ph.get("trades_picks") - 10) * T(w).at("tradesPicksPerPoint").get<double>();
     // a conditional pick (#9 section 6): P x value if met + (1 - P) x value if not, P from its own view
     const PickCondition* cond = nullptr;
@@ -653,7 +655,7 @@ int deadline_deals(World& w, Rng& r)
         if (seller) {
             sellers.push_back(t.id);
             w.teams.at(t.id).selling = true;
-        } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id)) buyers.push_back(t.id);
+        } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id) || hot_seat_buyer(w, t.id)) buyers.push_back(t.id); // #125: All in buys
     }
     r.shuffle(sellers);
     int done = 0;
@@ -712,7 +714,7 @@ int depth_trades(World& w, Rng& r)
     int done = 0;
     for (const auto& team : teams) {
         if (done >= D.at("maxPerWeek").get<int>()) break;
-        if (!r.chance(D.at("chance").get<double>() * w.teams.at(team).philosophy.get("aggressive") / 10.0)) continue;
+        if (!r.chance(D.at("chance").get<double>() * w.teams.at(team).philosophy.get("aggressive") / 10.0 * hot_seat_activity(w, team))) continue;
         const std::string need = top_need(w, team); // AV7: the audit's most urgent open need
         if (need.empty()) continue;
         const Player* target = nullptr;
@@ -810,7 +812,7 @@ void ai_trade_week(World& w)
     for (const auto& team : teams) {
         if (done >= T(w).at("maxPerWeek").get<int>()) break;
         const Philosophy& ph = w.teams.at(team).philosophy;
-        if (!r.chance(T(w).at("callChance").get<double>() * ph.get("aggressive") / 10.0)) continue;
+        if (!r.chance(T(w).at("callChance").get<double>() * ph.get("aggressive") / 10.0 * hot_seat_activity(w, team))) continue; // #125
         // the most urgent open need from the weekly audit (AV7), and the best player another team would listen on there
         const std::string need = top_need(w, team);
         if (need.empty()) continue;

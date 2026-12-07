@@ -5,6 +5,7 @@
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
@@ -1148,6 +1149,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("grades_season_end"); grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 prof::mark("gm_philosophy_season_end"); gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
                 prof::mark("directions_season_review"); directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
+                prof::mark("hot_seat_season_review"); hot_seat_season_review(W); // #125: a hot seat that lasts is rolled again (after the direction pick)
                 prof::mark("relations_season_end"); relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 prof::mark("agents_season_end"); agents_season_end(W);        // #42: relationships fade; agents' careers move
                 prof::mark("tendencies_season_end"); tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
@@ -1177,6 +1179,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         prof::mark("staff_requests_window"); if (W.today == W.year.day_of("draft_day3") + 1) { staff_requests_window(W, "after_draft"); ai_book_clinics(W); } // #13: the second window; clinics open
         step = "directions_daily";
         prof::mark("directions_daily"); directions_daily(W); // #80: a team without a direction picks one; the deadline weeks' re-pick
+        prof::mark("hot_seat_daily"); hot_seat_daily(W); // #125: AI GMs at Low or Very low standing respond
         // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason
         {
             prof::mark("trade day check"); bool tradeDay = false;

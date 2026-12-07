@@ -23,6 +23,9 @@
   // strength is how far past the thresholds he sits (summed). A GM shows the strongest one or two (maxLabels);
   // "Balanced" only when nothing applies. Theme labels (A2) come from the sliders (`themes` below).
   "maxLabels": 2,
+  // The fog (Rob 2026-12-06): another club's GM's labels and theme are public once his record shows them (revealDeals
+  // deals or more on his record as a GM); his scales, drift and the reasons behind his moves never are (the debug view has them).
+  "publicRead": { "revealDeals": 8 },
   "labels": [
     { "label": "Gambler",          "when": { "aggressive": 13, "trades_picks": 11 } },
     { "label": "Moneyball",        "when": { "analytics": 13, "-fa_spender": 9 } },

@@ -890,6 +890,30 @@ void take_season_snapshot(World& w)
     s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
                             {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
                             {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"blockWasted", w.blockClaimsWasted}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+    // #125 GM hot seat (running totals): responses rolled, hot GMs a regular-season day, team-seasons stripped of their
+    // first- and second-round picks, and the All in / Hold steady GMs' seasons (deadline buys, top picks held, next
+    // season's win share)
+    {
+        Json h{{"teamDays", w.hotSeatTeamDays}, {"days", w.hotSeatDays}, {"max", w.hotSeatMax}, {"teamSeasons", w.hotSeatTeamSeasons}, {"stripped", w.hotSeatStripped}};
+        for (const char* k : {"all_in", "hold_steady", "play_safe", "reset"}) h[std::string("roll_") + k] = w.hotSeatRolls.count(k) ? w.hotSeatRolls.at(k) : 0;
+        for (const char* k : {"all_in", "hold_steady"}) {
+            double n = 0, buys = 0, picks = 0, nextN = 0, nextSum = 0;
+            for (const auto& r : w.hotSeatLog) {
+                if (r.response != k) continue;
+                ++n;
+                buys += r.deadlineBuys;
+                picks += r.topPicks;
+                if (r.winNext >= 0) { ++nextN; nextSum += r.winNext; }
+            }
+            const std::string p = k;
+            h[p + "_n"] = n;
+            h[p + "_buys"] = buys;
+            h[p + "_picks"] = picks;
+            h[p + "_nextN"] = nextN;
+            h[p + "_nextSum"] = nextSum;
+        }
+        s["hotSeat"] = h;
+    }
     // #81 in-season free agents and tryouts (running totals)
     s["faPool"] = Json{{"inSeason", w.inSeasonSignings}, {"tryouts", w.tryoutsRun}, {"tryHurt", w.tryoutsHurt}, {"tryCalm", w.tryoutsCalm},
                        {"weeksHurt", w.tryoutTeamWeeksHurt}, {"weeksCalm", w.tryoutTeamWeeksCalm}, {"rustSignN", w.rustAtSignN}, {"rustSignSum", w.rustAtSignSum},
@@ -1560,6 +1584,32 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 if (P.value("compAwarded", 0.0) >= 10)
                     add("plan", "Comp-pick forecast: awarded picks that were forecast (%)", 100.0 * P.value("compHits", 0.0) / P.value("compAwarded", 1.0), 90, 100);
             }
+        }
+        // #125 GM hot seat: totals over the window (first snapshot to last)
+        if (snaps.size() >= 2 && snaps.back()->contains("hotSeat") && snaps.front()->contains("hotSeat")) {
+            const Json& A = snaps.front()->at("hotSeat");
+            const Json& B = snaps.back()->at("hotSeat");
+            auto d = [&](const std::string& k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            if (d("days") > 0) add("hotseat", "AI GMs on the hot seat, a regular-season day (league mean)", d("teamDays") / d("days"), 1, 6, 0, 12);
+            add("hotseat", "Most AI GMs on the hot seat at once", B.value("max", 0.0), 0, 10, 0, 16);
+            const double rolls = d("roll_all_in") + d("roll_hold_steady") + d("roll_play_safe") + d("roll_reset");
+            if (rolls >= 10) {
+                add("hotseat", "Hot-seat responses: All in (%)", 100.0 * d("roll_all_in") / rolls, 20, 45);
+                add("hotseat", "Hot-seat responses: Hold steady (%)", 100.0 * d("roll_hold_steady") / rolls, 40, 70);
+                add("hotseat", "Hot-seat responses: Play it safe (%)", 100.0 * d("roll_play_safe") / rolls, 5, 25);
+                add("hotseat", "Hot-seat responses: the reset into a Rebuild (%)", 100.0 * d("roll_reset") / rolls, 0, 10, 0, 25);
+            }
+            const double nA = d("all_in_n"), nS = d("hold_steady_n");
+            if (nA >= 5 && nS >= 5) {
+                add("hotseat", "All-in GMs' deadline buys less Hold-steady GMs' (a GM-season)", d("all_in_buys") / nA - d("hold_steady_buys") / nS, 0, 100);
+                add("hotseat", "All-in GMs' first- and second-round picks held less Hold-steady GMs'", d("all_in_picks") / nA - d("hold_steady_picks") / nS, -100, 0);
+            }
+            if (d("all_in_nextN") >= 5 && d("hold_steady_nextN") >= 5)
+                add("hotseat", "All-in teams' next-season win share less Hold-steady teams' (desperation costs)",
+                    d("all_in_nextSum") / d("all_in_nextN") - d("hold_steady_nextSum") / d("hold_steady_nextN"), -0.3, 0.02);
+            // the AI's trades already leave about 5 % without one (2026-12-06, levers off: 2-7 % a seed); fail at 3x that
+            if (d("teamSeasons") > 0)
+                add("hotseat", "AI team-seasons with no first- or second-round pick held (%)", 100.0 * d("stripped") / d("teamSeasons"), 0, 8, 0, 15);
         }
         // #58 poaching and roster games: totals over the window (first snapshot to last)
         if (snaps.size() >= 2 && snaps.back()->contains("rosterGames") && snaps.front()->contains("rosterGames")) {

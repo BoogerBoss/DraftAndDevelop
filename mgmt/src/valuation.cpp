@@ -1,4 +1,5 @@
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/direction.h"
 
@@ -163,13 +164,13 @@ std::array<double, 4> horizon_weights(const World& w, const std::string& team)
         std::size_t results = 0, games = 0;
         bool complete = false;
         std::string direction;
-        double lean = -1;
+        double lean = -1, hotSeat = -1;
         bool operator==(const Key&) const = default;
     };
     static std::map<std::string, std::pair<Key, std::array<double, 4>>> memo;
     const auto tf = w.teams.find(team);
     const Key key{w.serial, w.today, w.season.season, w.year.season, w.season.results.size(), w.season.schedule.games.size(), w.season.complete,
-                  tf == w.teams.end() ? std::string() : tf->second.direction, lean};
+                  tf == w.teams.end() ? std::string() : tf->second.direction, lean, hot_seat_horizon_pull(w, team)};
     if (auto m = memo.find(team); m != memo.end() && m->second.first == key) return m->second.second;
     std::array<double, 4>& out = (memo[team] = {key, {}}).second;
     out = horizon_weights_uncached(w, team, lean);
@@ -190,6 +191,11 @@ std::array<double, 4> horizon_weights_uncached(const World& w, const std::string
     }
     double sum = wt[0] + wt[1] + wt[2] + wt[3];
     for (auto& x : wt) x /= sum;
+    // #125: a GM on the hot seat leans toward Win now's weights (All in all the way at full pressure, the others a quarter)
+    if (const double pull = hot_seat_horizon_pull(w, team); pull > 0) {
+        const std::array<double, 4> wn = direction_weights(w, "win_now");
+        for (std::size_t y = 0; y < 4; ++y) wt[y] = (1.0 - pull) * wt[y] + pull * wn[y];
+    }
     const double worth = season_outlook(w, team).worth;
     const double lost = wt[0] * (1.0 - worth);
     const double rest = wt[1] + wt[2] + wt[3];
