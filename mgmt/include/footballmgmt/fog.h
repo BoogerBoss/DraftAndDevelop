@@ -120,6 +120,8 @@ struct Known {
     std::string scout;                    // who wrote the latest look
     int weeks = 0;                        // scout-weeks spent on him
     double arrivalBand = -1;              // the current-rating half-width your scouts had when he joined you
+    int jointSeason = -1;                 // joint practices against him this season (Rob 2026-12-07): game-equivalents seen
+    double jointSeen = 0;
 };
 
 // One team's view of one player.

@@ -27,7 +27,7 @@ TEST_CASE("carousel A: at the new league year other teams read a changed player 
     for (auto& p : w.st.players) {
         if (p.status != Status::Roster || p.prevOverall <= 0 || std::abs(p.overall - p.prevOverall) < 4) continue;
         const std::string other = p.teamId == w.L.teams[0].id ? w.L.teams[1].id : w.L.teams[0].id;
-        CHECK(others_new_year_open(w, p) == doctest::Approx(1.0)); // no games yet this season
+        CHECK(others_new_year_open(w, other, p) == doctest::Approx(1.0)); // no snaps yet this season
         sumGap += p.prevOverall - p.overall;
         sumRead += believed(w, other, p).overall - p.overall;
         if (!probe && p.overall - p.prevOverall >= 4) probe = &p;
@@ -37,14 +37,14 @@ TEST_CASE("carousel A: at the new league year other teams read a changed player 
     // outsiders lean toward last year as much as the data says (othersLean 1): the mean read sits on last year's
     // overall, within the noise
     CHECK(std::abs(sumRead / n - sumGap / n) < 1.0);
-    // an improver: still read near last year's before he plays; read at this year's once he's played the reveal games
+    // an improver: still read near last year's before he plays; read at this year's once he's played the reveal snaps
     REQUIRE(probe);
     const std::string other = probe->teamId == w.L.teams[0].id ? w.L.teams[1].id : w.L.teams[0].id;
     const double before = believed(w, other, *probe).overall;
-    w.file(probe->id).line(w.year.season, probe->teamId).gamesActive = 4;
-    CHECK(others_new_year_open(w, *probe) == doctest::Approx(0.5));
-    w.file(probe->id).line(w.year.season, probe->teamId).gamesActive = 8;
-    CHECK(others_new_year_open(w, *probe) == doctest::Approx(0.0));
+    w.file(probe->id).line(w.year.season, probe->teamId).snaps = 4;
+    CHECK(others_new_year_open(w, other, *probe) == doctest::Approx(0.5));
+    w.file(probe->id).line(w.year.season, probe->teamId).snaps = 8;
+    CHECK(others_new_year_open(w, other, *probe) == doctest::Approx(0.0));
     const double after = believed(w, other, *probe).overall;
     // the lean is gone (the band also narrows back, so its noise moves the read a little too)
     CHECK(after - before > 0.5 * (probe->overall - probe->prevOverall));
@@ -125,5 +125,5 @@ TEST_CASE("carousel A on your screens: your scouting view of another team's play
     CHECK(cb < ca);
     CHECK(std::abs((cb - ca) - (imp->prevOverall - imp->overall)) < 3.5);
     // and the wiring: others_new_year_open is 1 for him before he plays
-    CHECK(others_new_year_open(w, *imp) == doctest::Approx(1.0));
+    CHECK(others_new_year_open(w, "XX", *imp) == doctest::Approx(1.0));
 }

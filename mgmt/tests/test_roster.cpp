@@ -183,7 +183,10 @@ TEST_CASE("roster: game-day actives are 48 with eight offensive linemen, else 47
     f.run_until(w.year.weekGames[0]);
     const std::string team = w.L.teams[0].id;
     GameDay gd = game_day_actives(w, team);
-    CHECK(gd.actives.size() == (gd.offensiveLinemen >= 8 ? 48u : 47u));
+    // (preseason injuries, Rob 2026-12-07: a team can be short of healthy bodies on opening day, so at most its healthy count)
+    std::size_t healthy = 0;
+    for (Player* p : w.on_team(team, Status::Roster)) healthy += !w.injured(*p);
+    CHECK(gd.actives.size() == std::min<std::size_t>(gd.offensiveLinemen >= 8 ? 48u : 47u, healthy));
     // hurt linemen until fewer than 8 are healthy
     for (Player* p : w.on_team(team, Status::Roster))
         if (p->group == "OL" && game_day_actives(w, team).offensiveLinemen >= 8) w.file(p->id).injuryGames = 3;

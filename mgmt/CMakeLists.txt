@@ -97,6 +97,7 @@ add_library(footballmgmt
     src/schemes.cpp
     src/class_tiers.cpp
     src/practice.cpp
+    src/preseason.cpp
     src/reports.cpp
     src/duties.cpp
     src/knowledge.cpp
@@ -224,6 +225,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_fog_debug.cpp
         tests/test_trade_probes.cpp
         tests/test_trade_carousel.cpp
+        tests/test_preseason.cpp
         tests/test_relations.cpp
         tests/test_room.cpp
         tests/test_promises.cpp

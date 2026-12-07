@@ -899,11 +899,16 @@ void joint_day_outcome(World& w, const std::string& host, JointBooking& hb, int 
             if (v == 0 && mb) ++mb->scouted;
             v += add;
             knowledge_gain(w, me, *p, {add * P(w).at("joint").value("knowledgeShare", 1.0), 0, 0}); // FS6: joint practice film
+            Known& kn = known(w, me, p->id); // the new-year reset fades for this team only (Rob 2026-12-07)
+            if (kn.jointSeason != w.year.season) { kn.jointSeason = w.year.season; kn.jointSeen = 0; }
+            kn.jointSeen += J.value("revealPerDay", 0.5);
         }
     }
 }
 
 } // namespace
+
+std::string head_coach_relation(const World& w, const std::string& a, const std::string& b) { return coach_relation(w, a, b); }
 
 std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host)
 {

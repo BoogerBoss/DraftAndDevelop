@@ -188,7 +188,8 @@
   // The new-year reset for other teams' players (Rob 2026-12-07): from the new league year every team's read of another
   // team's player leans toward last year's overall (x othersLean) like his own team's band, so an offseason change is
   // hidden from everyone until it shows on the field; from othersWidenFrom (the offseason programme, after free agency's
-  // rush) it is also wider than it ended last season (x 1 + othersWiden). Both fade with his games this season, gone
-  // after othersRevealGames. His own team narrows faster (its practice reads).
-  "seasonBands": { "lastYearLean": 1.0, "othersLean": 1.0, "othersWiden": 0.5, "othersWidenFrom": "offseason_phase1", "othersRevealGames": 8 }
+  // rush) it is also wider than it ended last season (x 1 + othersWiden). Both fade with his snaps this season (game-
+  // equivalents: preseason and regular season, plus, for a joint-practice partner only, its joint days), gone after
+  // othersRevealSnaps. His own team narrows faster (its practice reads).
+  "seasonBands": { "lastYearLean": 1.0, "othersLean": 1.0, "othersWiden": 0.5, "othersWidenFrom": "offseason_phase1", "othersRevealSnaps": 8 }
 }

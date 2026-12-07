@@ -1091,6 +1091,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
                 prof::mark("joint_practices_book"); joint_practices_book(W);   // #19: joint-practice partners for camp
+                prof::mark("preseason_schedule"); preseason_schedule(W);      // Rob 2026-12-07: preseason opponents, when joint partners are picked
                 prof::mark("ai_core_extensions"); ai_core_extensions(W);
                 prof::mark("ai_room_extensions"); ai_room_extensions(W);     // cap-use fix: room-rich teams extend early and front-load
             }
@@ -1266,6 +1267,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             prof::mark("build_all_depth_charts"); build_all_depth_charts(W); // (London fix: the snapshot reads the charts the game will use, as play_game_day builds them)
             prof::mark("take_season_snapshot"); take_season_snapshot(W);
         }
+        step = "play_preseason_if_due";
+        prof::mark("play_preseason_if_due"); play_preseason_if_due(W); // Rob 2026-12-07
         step = "play_game_day";
         prof::mark("play_game_day"); play_game_day(W);
         step = "play_playoffs_if_due";

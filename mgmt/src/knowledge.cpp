@@ -305,7 +305,7 @@ Belief believed(const World& w, const std::string& team, const Player& p)
         // league year, wider from the offseason programme, fading with his games this season (an offseason change is
         // hidden from everyone)
         const Json& SB = w.healthData.at("seasonBands");
-        const double open = others_new_year_open(w, p);
+        const double open = others_new_year_open(w, team, p);
         const double last = p.prevOverall > 0 ? p.prevOverall : p.overall;
         b.overallSd = others_half_width(fs, fb * 100.0) * 0.5 * (fs.skillHigh - judge / 20.0 * fs.skillSpan) * (1.0 + others_new_year_widen(w) * open);
         b.overall = p.overall + SB.value("othersLean", 1.0) * open * (last - p.overall) + zo * b.overallSd;

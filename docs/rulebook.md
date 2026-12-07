@@ -5063,8 +5063,10 @@ picks each time (owners read him at 84-87, everyone else at 89-92).
   centre leans toward **last season's overall** (the same lean as his own team's band), so an offseason jump or drop is
   hidden from everyone until it shows on the field. From the **offseason programme** (phase 1, April 6), after free
   agency's rush, it is also **1.5 x** as wide as it ended last season.
-- Both fade with **his games this season**: half gone after 4, gone after **8**. His own team still learns first: its
-  read narrows with every practice and game it sees, from camp on.
+- Both fade with **his snaps this season** (in games' worth: a full game is 1): half gone after 4, gone after **8**.
+  Preseason snaps count (section 59), and so does a joint practice, for the partner team only: each joint day it
+  practised against him counts **0.5** for that team's read. His own team still learns first: its read narrows with
+  every practice and game it sees, from camp on.
 - **Your screens too:** your scouting view of another team's player (his overall band and rating letters) resets the
   same way: leaning toward last season's overall, and 1.5 x as wide from the offseason programme, until he plays, so
   you can't see an offseason jump the AI can't.
@@ -5074,5 +5076,45 @@ picks each time (owners read him at 84-87, everyone else at 89-92).
   fading evenly to his plain value after **8 weeks** (56 days). It's part of the asking price, so it holds in every
   AI trade and in offers you make for him.
 - Measured (4 seeds x 5 seasons, against the same run before): players traded 3 or more times in a league year 4-10 a league (before 8-12), the most any one player moved in a year 6 (before 10); trades a year 103-116 (100-111), deadline deals 11-15 a season (12-16), blockbusters 30-35 a season and top-5 players traded 11-13 (unchanged: the carousel wasn't what made those); trade values against the truth r 0.67-0.73; no new FAILs.
-- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealGames 8,
-  othersWidenFrom offseason_phase1); `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).
+- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealSnaps 8,
+  othersWidenFrom offseason_phase1); `data/practice/practice.json` joint revealPerDay 0.5; `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).
+
+## 59. Preseason games (Rob 2026-12-07)
+
+Management now plays the league's preseason games on the calendar's preseason dates (16 days before the opener, then a
+week apart, as many as the league's settings say). Before this the dates were on the calendar but no games were played.
+A preseason week runs like a regular game week: the game plays (the same quick engine as other teams' regular-season
+games), snaps go down the depth chart, players get hurt, and morale, fans and the gate feel the result, scaled down.
+The results don't count for anything else.
+
+- **Picking opponents (a stub):** the opponents are picked when the joint-practice partners are (at camp). For now
+  every club's head coach picks them, yours included. Joint-practice partners play each other the week of their
+  practices (the first preseason game after their last joint day). The others pair up one week at a time, by what the
+  clubs prefer: no rematches; outside the division; the other conference a little; coaches who get on, and not ones
+  who don't; and not too far to travel. A team with fewer regular-season home games gets more preseason home games.
+- **Who plays:** a game day sets the depth chart, as a regular one does. Then the snaps follow a plan by tier:
+  starters (first on any chart line), second string (second on one), and the rest. With **4 games**, starters play
+  15 / 30 / 50 / 0 % of games 1-4, the second string 45 / 40 / 30 / 50 %, and the rest 40 / 30 / 20 / 50 %. With
+  **3 games**, starters play 15 / 40 / 0 %. In the joint-practice week a team **rests its starters** (their share goes
+  to the second string). Measured on one league: starters averaged 0.76 games of snaps, the second string 1.8, the
+  rest 1.3.
+- **The score:** each side's strength is its lineup by the truth, weighted by the snap plan (the starters' lineup, the
+  lineup without starters, the rest's lineup). A tie stands.
+- **What the snaps do:** they clear rust and count as game exposure for his own staff's read. Each player's preseason
+  snaps and production are kept for the season. They open other teams' reads (section 58).
+- **Injuries:** the regular rate per team-game (injuriesPerTeamPerGame, with the injury sliders and the team's
+  prevention), landing on whoever played, weighted by snaps. Measured: 2.5 a team-game (regular 2.6).
+- **Morale:** a win or loss gives every healthy rostered player the regular win/loss mood reason at **0.2** of its size.
+  A tie gives none.
+- **Fans:** each side's fans react to the result as to a regular game, at **0.2** of the move.
+- **The gate:** the home team takes ticket and concession money (no suites). The crowd is what a regular-season game
+  would draw at the season price, less **0-5 %** (a random draw). Season-ticket holders (**75 %** of the crowd) pay
+  the full season price for it, and single tickets sell at **0.8** of it. So the average ticket is 0.95 of the season
+  price. The money goes into the season's books, and the game is listed with the gates, marked preseason. It doesn't
+  count as a sellout for the booth. Measured: crowds of 57,000-75,000 at 89-96 % of the bowl (excluding suites).
+- **Scouting:** playing a team scouts part of its roster, as in a regular game.
+- **Not yet:** you can't pick your own preseason opponents (the stub picks them), and your preseason games are simmed,
+  not played in 3D.
+- Settings: `data/practice/practice.json` preseason (snapPlans, restStartersJointWeek, effects morale 0.2 / fans 0.2,
+  gate seasonTicketShare 0.75 / singleGamePrice 0.8 / attendanceDrop 0-0.05, injuryScale 1.0, schedule noise 1 /
+  rematch 5 / division 2 / otherConference 0.3 / liked 0.4 / hostile 1 / perThousandKm 0.25).

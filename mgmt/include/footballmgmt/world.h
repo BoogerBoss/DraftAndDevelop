@@ -19,6 +19,7 @@
 #include "footballmgmt/fog.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/leaguegen.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/season.h"
 #include "footballmgmt/staff.h"
 #include "footballmgmt/scheme_types.h"
@@ -228,6 +229,7 @@ struct GateRecord {
     int day = 0;
     std::string opponent;
     bool playoff = false;
+    bool preseason = false; // Rob 2026-12-07: a preseason gate (its revenue counts; it isn't a regular-season crowd)
     double price = 1, attendance = 0, capacity = 0, ticketsM = 0, suitesM = 0, concessionsM = 0, atmosphere = 0;
 };
 struct BusinessBooks {
@@ -466,6 +468,8 @@ struct PlayerFile {
     int psProtectThroughWeek = -1;     // queue 7 (weekly rule): the last week he's protected (kProtectIndefinitely: no end)
     int poachedLockUntil = -1;         // poached PS player: kept / paid on the active roster until this day
     int tradedInDay = -1;              // the day a trade brought him to his team (the recently acquired premium, Rob 2026-12-07)
+    int preSeason = -1, preGames = 0;  // his preseason line (Rob 2026-12-07): the season it's for, games played
+    double preSnaps = 0, preProduction = 0; // preseason snaps (game-equivalents) and production
     std::string waivedBy;              // team that put him on waivers
     std::string lastTeam;              // the last team that released him
     bool junior = false;               // draft prospects: an underclassman who may return to school
@@ -1270,6 +1274,8 @@ public:
         double read = 0, centre = 0, truth = 0;
     };
     std::vector<Acquisition> acquisitions;
+    std::vector<PreseasonGame> preseason; // this season's preseason games (Rob 2026-12-07; preseason.h)
+    int preseasonSeason = -1;
     std::map<int, Json> fogReports;                         // FS10 (#25, #36): draft-day coverage, bands at weeks 4 / 9 / season end, the reopen
     std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft
     std::map<std::string, std::set<std::string>> outliers;  // progression soak (#2 section 5): kind -> players seen

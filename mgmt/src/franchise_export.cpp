@@ -1179,7 +1179,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson gates = OJson::array();
             for (const auto& g : b.gates)
                 gates.push_back(OJson::array({iso_date(g.day), g.opponent, g.playoff, round1(100.0 * g.price) / 100.0, static_cast<int>(g.attendance), static_cast<int>(g.capacity),
-                                              round1(g.ticketsM + g.suitesM + g.concessionsM), round1(g.atmosphere)}));
+                                              round1(g.ticketsM + g.suitesM + g.concessionsM), round1(g.atmosphere), g.preseason}));
             OJson curve = OJson::array();
             for (int i = 6; i <= 20; ++i) {
                 const GateQuote q = ticket_quote(w, t.id, "", i / 10.0);

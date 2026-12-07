@@ -86,5 +86,7 @@ Json practice_season_summary(const World& w);
 std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host);
 // Camp opening: every team whose booking is delegated to the head coach (AI teams always) books 0-2 partners.
 void joint_practices_book(World& w);
+// The two head coaches' relationship (09 5h, seeded): "liked", "neutral" or "hostile".
+std::string head_coach_relation(const World& w, const std::string& a, const std::string& b);
 
 } // namespace fmgmt
