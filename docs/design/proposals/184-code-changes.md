@@ -171,6 +171,26 @@ From **play recognition** (Locked 2026-12-07; all marked for tuning):
     team studied this opponent on film, and gets a head start on the concept's second route. Zone coverage still
     owns the handoff and the break. Tune.
 
+From **trigger** (renamed 2026-12-07; was anticipation):
+46. **Rename `anticipation` → `trigger`** in the sim (the fields, `anticipation_r`, card.h's slot and name, the
+    comments). Items 33–41 read it as trigger.
+
+From **scheme discipline** (Locked 2026-12-07; all marked for tuning):
+47. **Precision every play:** a small error on each assignment from scheme discipline (99 / 75 / 50 / 30): route
+    depth and spacing at the break ±0.2 / 0.5 / 1.0 / 1.5 yd; zone landmark ±0.5 / 1.0 / 2.0 / 3.0 yd; run fit off
+    his gap ±0.2 / 0.5 / 1.0 / 1.5 yd; blocker's aiming point ±0.2 / 0.4 / 0.8 / 1.2 yd.
+48. **Big busts on a continuous curve:** replace `bust_odds` (passplay.cpp:167, zero at 75+) with 0.1% / 0.2% / 1% /
+    3% an assignment, at every bust site (passplay.cpp:4488-4507, coverage.cpp:1118).
+49. **Freelancing from scheme discipline, minor:** replace the buy-in `freelance` field (passplay.h:70,
+    passplay.cpp:4546) with odds 0.5% / 2% / 6% / 10% a play × his personality tilt (sent). Smaller effects: the
+    underneath defender cheats a step toward the nearest route instead of jumping it (passplay.cpp:4569); the run
+    freelancer cheats half a gap instead of shooting the next gap (passplay.cpp:831). New on offence: a receiver cuts
+    his route short to find space; a blocker comes off a double early to climb.
+50. **The contain choice:** a rusher with contain goes for the sack instead with chance from scheme discipline × his
+    goes for sack tendency (drill.h:29): 2% / 6% / 15% / 25% at an average tendency, ×2 high, ×0.5 low.
+51. **New precision and busts (new work):** zone drops and man matches in coverage, backs' pickups, tight ends'
+    blocks, special teams fits.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -325,6 +345,21 @@ From **play recognition** (Locked 2026-12-07):
     his position group's league average (with item 61, splitting "Sees the game early").
 64. **Opponent film study** feeds concept recognition's bonus (sim item 45): send whether the team studied this
     opponent (practice.json `opponent_film`).
+
+From **trigger** (renamed 2026-12-07):
+65. **Rename `anticipation` → `trigger`:** ratings.json (key and label "Trigger"), positions.json (role weights,
+    archetypes), practice.json, fog.cpp, health.cpp's concussion list, room chemistry, sim_team.h's sends, display.
+    Item 61's scout lines are trigger's.
+
+From **scheme discipline** (Locked 2026-12-07):
+66. **Buy-in moves each rating by its own range:** scheme discipline −8 to +2, hustle −4 to +2 (room.json
+    buyIn.ratings is one range today; `buy_in_rating_delta`, room.cpp:430).
+67. **Cut buy-in's freelancing odds** (room.cpp:458 `freelance_odds`, mood.cpp:129, room.json buyIn.freelance); send
+    each player's freelancing tilt from ego (up) and coachability (down), about ×0.7 to ×1.5, with his scheme
+    discipline (sim item 49).
+68. **Scheme proficiency** lowers scheme discipline while he learns a new scheme (#89 Part D; check it's built).
+69. **Scout lines:** "Mostly sound" (+3 to 5), "Detailed and disciplined" (+6), "Does every little thing right" (the
+    group's top 2.5%), "Sloppy with the details" (−3 to 5), "Undisciplined" (−6).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

@@ -105,7 +105,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
       lane's width. Only a rusher in the lane can bat the ball.
     - **Hands up:** every rusher rushes until he gets his hands up. The situation sets the lean: stalled on his block
       or too far to get home, he usually goes up ("if you can't get there, get your hands up"); with a clean path he
-      usually keeps rushing. His **anticipation** sets how early and how reliably he reads the wind-up; a quicker QB
+      usually keeps rushing. His **trigger** (was anticipation) sets how early and how reliably he reads the wind-up; a quicker QB
       release gives him less time. Going up **costs him rush** for that moment: if the QB pumps, holds or steps up, he
       is slower to the sack (the size of the cost likely needs tuning, Rob 2026-12-06). Tendencies, not rules.
     - **The gap** = his top reach − the ball's height at his spot (the ball is still rising: about 0.35 m by 3 m out
@@ -144,7 +144,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
         wobble (check the scouting code first); heights in feet and inches; staff heights shown.
       - *Sim:* send height and arm length; reach and release point from them (shoulder = 0.82 × height) in every
         air-ball contest; the lane check with arm length setting its width; the hands-up decision (situation lean,
-        anticipation timing, rush cost); the S-curve batted chance on the gap; rename the key `jumping_reach` to
+        trigger timing, rush cost); the S-curve batted chance on the gap; rename the key `jumping_reach` to
         `jumping`.
       - *Unreal:* scale each model by his height (today every player is drawn ×1.1).
 - **Weight** (`body.weightLb`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line; #128's
@@ -450,7 +450,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Definition.** How high he gets off the ground: his vertical leap. Added to his standing reach (Part 1 §1,
     height) for his **top reach**. A body rating: how high, not when. **Timing the jump** (being at his top as the
     ball arrives) is **ball tracking's**, for receivers and defenders at the catch point (Rob 2026-12-07); a badly
-    timed jump reaches only part of his top reach. Swats at the line keep their own timing (anticipation, the
+    timed jump reaches only part of his top reach. Swats at the line keep their own timing (trigger, the
     height entry).
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99 on one straight scale tied to the **vertical jump: 2 points per inch, 99 = 45 in** (the
@@ -546,7 +546,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 
 ## 3. Mental
-- **Anticipation** (`anticipation`; was awareness). **Locked 2026-12-07** (Rob, #184 ruling).
+- **Trigger** (`trigger`; was anticipation, was awareness; renamed Rob 2026-12-07). **Locked 2026-12-07** (Rob,
+  #184 ruling). The scouting word: a "quick trigger" corner, linebacker or QB; a "slow trigger" is the minus.
   - **Definition.** How early he sees the next movement coming after the snap and reacts to it: a receiver's break,
     a rusher's move, a blitzer coming free, the ball in the air, a crosser coming into his zone. For the QB, timing:
     throwing before the break. Not what the play is (play recognition), not the coverage (coverage recognition), not
@@ -554,12 +555,12 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill. **One reaction lag for every "he sees it and moves" read: about 0.03 s at 99,
     0.12 s at 75, 0.25 s at 50, 0.35 s at 30** (Rob 2026-12-07: steep, so a slow reactor really stinks; a 50 is a
-    step late on every break). **Marked for tuning.** Read **once**: the lag is the only anticipation read in a
+    step late on every break). **Marked for tuning.** Read **once**: the lag is the only trigger read in a
     reaction; what happens after he sees it belongs to the skill (at a man break the plant and drive is his coverage
     footwork against the receiver's route running; on a throw into a zone the break is zone coverage's). Fixed
     delays stay on top (the read steps before the pedal become a fixed time plus the lag). Chance reads (the timed
     blitz, the hinge, the late read, the hot route) keep their own tuned slopes. **The QB** (marked for tuning):
-    throws up to 0.30 s before the break at 99; the look-off, 0.2 + 0.6 × anticipation; 30% of where a throw is
+    throws up to 0.30 s before the break at 99; the look-off, 0.2 + 0.6 × trigger; 30% of where a throw is
     placed (Rob 2026-12-02).
   - **Creation.** Part 12's **mental roll** (talent link 0.55 for now; the role weight review at the end of #184 is
     meant to replace the talent link).
@@ -567,9 +568,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     chemistry (−5 to +3), momentum nudges, a second concussion in three seasons, fatigue (mental), off days, lapses
     and rust move it.
   - **On the field.** The reaction lag for every player; the QB's timing reads.
-  - **One owner.** Reacting to what he sees (**play recognition recognises, anticipation reacts**, Rob 2026-12-07:
+  - **One owner.** Reacting to what he sees (**play recognition recognises, trigger reacts**, Rob 2026-12-07:
     the stunt, the blitzer, the right man are play recognition's; how late he moves is this). Out of every blend and stand-in: the QB's `decisions` blend is cut (each
-    QB read already has its owner, Rob 2026-12-02); a back's pass-block technique stops being anticipation − 20; the
+    QB read already has its owner, Rob 2026-12-02); a back's pass-block technique stops being trigger − 20; the
     trap read is play recognition's; the AI's "how good is he" judgments use role grades; zone coverage and
     pre-snap stop falling back to it.
   - **Tendencies.** Pushes none.
@@ -579,14 +580,20 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     play"** at 6+ under it. Replaces "Sees the game early" (which averaged it with play recognition).
   - **Value.** Counts in each role's grade by that role's weight (QB, Mike, single-high 4; two-high 3). Mental
     ratings are underweighted today: the role weight review at the end of #184.
+  - **Examples, 99 against 50** (about 0.22 s): a corner drives on an out about 1½ yd sooner; a safety gets about 2
+    yd more ground on a 1 s throw; a linebacker mirrors a back's cut about 1 yd sooner (square tackle, not an arm
+    tackle); a tackle re-sets on a spin about 1 yd sooner; a back meets a free blitzer about 1½ yd further out; a
+    receiver adjusts to the ball about a step sooner; a QB releases about 0.3 s before the break, not 0.15 s. Trigger
+    is **when** he goes; where he goes from is man coverage's (known gap 13), how cleanly he turns is coverage
+    footwork's and flip hips'.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
 - **Play recognition** (`play_recognition`). **Locked 2026-12-07** (Rob, #184 ruling).
   - **Definition.** Working out what the opponent is doing after the snap, from his keys. **Defence:** run or pass,
     the play-action and pump fakes, which gap the run hits, the trap, the screen, and **the opponent's offensive
     concept** (smash, flood, mesh, levels: knowing the next route before it comes; Rob 2026-12-07). **Blockers:** the
-    stunt, the blitzer, the right man to pick up (#92). **Play recognition recognises, anticipation reacts** (Rob
-    2026-12-07): whether he identifies it is this rating, how late he moves once he has is anticipation's lag. Not
+    stunt, the blitzer, the right man to pick up (#92). **Play recognition recognises, trigger reacts** (Rob
+    2026-12-07): whether he identifies it is this rating, how late he moves once he has is trigger's lag. Not
     the coverage (coverage recognition), not before the snap (pre-snap), not reading the carrier in the open field
     (pursuit, moved 2026-12-07). **Not a QB rating** (coverage recognition takes his read).
   - **Who carries it.** Everyone; read for defenders, rushers and blockers. Staff carry it (#163: shown, no effect).
@@ -609,7 +616,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     momentum, a second concussion in three seasons, fatigue (mental), off days, lapses and rust move it.
   - **On the field.** The reads above, for defenders, rushers and blockers.
   - **One owner.** Recognising. One read per moment: a blocker's slide pickup reads it once (whether he sees the
-    blitzer), the lag is anticipation's. The trap read is its (from anticipation's stand-in). Reading the carrier
+    blitzer), the lag is trigger's. The trap read is its (from trigger's stand-in). Reading the carrier
     (the hot-tackle cost, the last-chance dive) moved to pursuit. The AI's cover grade uses the role grade.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Against his position group's league average: **"Sorts out run and pass
@@ -618,9 +625,48 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (Mike and safeties 4); the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Scheme discipline** (`scheme_discipline`). Follows the play design: run fits and gap integrity, keeping contain,
-  staying home on bootlegs and reverses, running the route at its drawn depth. **A bust (the wrong job) is scheme
-  discipline; a lapse (late) is concentration** (#112 Q4, #91). Buy-in moves it. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Scheme discipline** (`scheme_discipline`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** **Doing the little things right** (Rob 2026-12-07): his job done as the play draws it, on every
+    play. Route depth and spacing, zone landmarks, fitting his gap inside-out, keeping contain, staying home on
+    bootlegs and reverses, his blocking aiming point and steps. It owns three things: **precision** (small errors
+    every play), **freelancing** (playing his own way a little; moved here from buy-in, Rob 2026-12-07) and the rare
+    **big bust** (the wrong job). Not a lapse (the right job late: concentration), not how well he plays the job
+    (the skills: route running is how sharp the break is, zone coverage how well he plays the zone; scheme
+    discipline is where).
+  - **Who carries it.** Everyone, on every assignment. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99, no drill. Every number **marked for tuning**; none absolute (today's "no busts at 75 and up"
+    goes).
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Route depth and spacing off (receiver) | ±0.2 yd | ±0.5 | ±1.0 | ±1.5 |
+    | Zone landmark off | ±0.5 yd | ±1.0 | ±2.0 | ±3.0 |
+    | Run fit off his gap | ±0.2 yd | ±0.5 | ±1.0 | ±1.5 |
+    | Blocker's aiming point off | ±0.2 yd | ±0.4 | ±0.8 | ±1.2 |
+    | Freelancing (a small gamble), a play | 0.5% | 2% | 6% | 10% |
+    | Big bust, an assignment | 0.1% | 0.2% | 1% | 3% |
+
+    **Freelancing is minor** (Rob 2026-12-07): an underneath defender cheats a step toward the nearest route (not
+    leaving his zone); a fit cheats half a gap toward the ball; a receiver cuts his route short to find space; a
+    blocker comes off a double early to climb. Ego up and coachability down tilt it (about ×0.7 to ×1.5).
+    **Contain:** with contain he goes for the sack instead with a chance from **scheme discipline × his goes for sack
+    tendency** (the tendency is the urge, discipline holds it): at an average tendency 2% / 6% / 15% / 25% at 99 /
+    75 / 50 / 30, ×2 at a high tendency, ×0.5 at a low one. Boom (pressure inside) or bust (the QB escapes, the boot
+    or the read option gets the edge).
+  - **Creation.** Part 12's mental roll.
+  - **How it moves.** The mental column. Installs, walkthroughs and film train it. **Buy-in** moves it **(−8 to +2,
+    widened from −4: it now carries freelancing too**, Rob 2026-12-07). Scheme proficiency lowers it while he learns
+    a new scheme (a player new to the playbook is less precise). Fatigue (mental), momentum, off days and rust.
+  - **On the field.** Precision every play, small freelancing, rare busts, the contain choice.
+  - **One owner.** Where he does his job. Lapses are concentration's; buy-in's own freelancing odds are cut (it moves
+    the rating instead); the goes for sack tendency only sets the urge on contain.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape. Against his position group's league average: **"Mostly sound"** at 3–5
+    over it, **"Detailed and disciplined"** at 6+ over it, **"Does every little thing right"** at the group's top
+    2.5%, **"Sloppy with the details"** at 3–5 under it, **"Undisciplined"** at 6+ under it.
+  - **Value.** Counts in each role's grade by that role's weight; the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Pre-snap** (`pre_snap`). Everything before the snap: the QB's reads and audibles, the centre's protection call,
   the MLB's and safeties' defensive calls (alignment errors). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Leadership** (`leadership`). The rating (not a personality trait, 2b). Management: voices and the locker room
@@ -759,8 +805,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 | Development (progression.md) | every rating, by column | weekly, all year |
 | Proficiency (position and scheme) | technical ratings, pre-snap, scheme discipline, play recognition | while learning |
 | Morale (#87) | his key technical ratings (Happy +1 … Checked out −10), loafing odds | weeks |
-| Chemistry (#87) | anticipation, play recognition, pre-snap; short and medium routes, coverage recognition, zone coverage, line technique (−5 to +3) | seasons |
-| Buy-in (#87) | scheme discipline, hustle (−4 to +2), freelancing odds (toughness dropped, Rob 2026-12-07) | weeks to months |
+| Chemistry (#87) | trigger (was anticipation), play recognition, pre-snap; short and medium routes, coverage recognition, zone coverage, line technique (−5 to +3) | seasons |
+| Buy-in (#87) | scheme discipline (−8 to +2), hustle (−4 to +2) (toughness and the freelancing odds dropped, Rob 2026-12-07: freelancing is scheme discipline's) | weeks to months |
 | In-game energy | physical and mental, as he tires | plays |
 | Off days, lapses, clutch | technical and mental (Part 2) | games, snaps |
 
@@ -853,7 +899,7 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
 - **Aggression.** Impulsive: commits early and all-out on his first read ↔ patient: waits to confirm. Raises
   variance, not quality. QB: how tight a window he'll throw into; LB/S trigger on the first key; CB lunges at the
   jam, bites on the first move; DL crashes on the snap read; OL oversets; sliding vs taking the hit (#4). Not a
-  penalty factor. Works if: play recognition, anticipation, coverage, the QB's accuracy and arm. **Audit: pending.**
+  penalty factor. Works if: play recognition, trigger, coverage, the QB's accuracy and arm. **Audit: pending.**
 - **Throws deep.** Looks deep ↔ checks down: how long he looks downfield before the checkdown. Works if:
   progressions, deep accuracy, arm. Read for QBs. **Audit: pending.**
 - **Scramble.** Takes off running ↔ stays in the pocket. Works if: speed, pocket presence. Body type. QBs. **Audit: pending.**
@@ -878,7 +924,8 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
 - **Patience.** Waits for the hole to open ↔ hits it downhill right away. Works if: vision. Runners. **Audit: pending.**
 - **Bounce.** Bounces runs outside ↔ stays inside. Works if: vision, speed. Body type. Runners. **Audit: pending.**
 - **Goes for sack** (high end "Hunts sacks"). Hunts sacks ↔ stays in his rush lane (lanes, contain). Works if:
-  pass-rush moves, speed. Pass rushers. **Audit: pending.**
+  pass-rush moves, speed. Pass rushers. **Audit: pending.** On contain it is the urge and scheme discipline holds it
+  back (Rob 2026-12-07; see Scheme discipline).
 
 Covered elsewhere, not tendencies: grabbing when beaten (penalty proneness), slides (aggression), keeps it on the
 option (coverage recognition), jumping the count (get-off), playing to the whistle (hustle, with dirtiness and
@@ -1154,13 +1201,14 @@ Every number is a placeholder to tune.
   fill it faster. Breaks: minor 9+, major 13+, extreme 20+, the threshold shifted by ego (×0.75–1.25); after a break the
   reasons count 50 / 25 / 0 %. Locked 2026-11-23 (#6). **Audit: pending.**
 - **Chemistry** (pairs, rolled up to groups, sides and the team). Do they play well together? From time together (70 /
-  85 / 95 / 100 % after 1–4 seasons, no fade); coaches' Relationships speeds it. Moves anticipation, play
+  85 / 95 / 100 % after 1–4 seasons, no fade); coaches' Relationships speeds it. Moves trigger, play
   recognition, pre-snap and each group's teamwork ratings (−5 to +3). A word on the five-step ladder plus New, with an
   arrow and reasons, never a number. Locked 2026-11-23 (#87 A). **Audit: pending.**
 - **Buy-in** (the team, two lines: the head coach and you). Do they believe in the coach and you? The voice-weighted
   average of relationships with the head coach and with you; moved by results against expectations, how you treat
-  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline and hustle (−4 to +2) and the
-  team's freelancing odds (toughness dropped, Rob 2026-12-07: toughness is the body). Locked 2026-11-23 (#87 B). **Audit: pending.**
+  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline (−8 to +2) and hustle (−4 to +2)
+  (toughness dropped, Rob 2026-12-07: toughness is the body; its own freelancing odds cut, Rob 2026-12-07:
+  freelancing is scheme discipline's, which buy-in moves). Locked 2026-11-23 (#87 B). **Audit: pending.**
 - **Voices** (each player). Team leaders (at most 3) · Locker room voices · Core players · Low sway: earned standing ×
   leadership (about ×0.6–1.4). Locked 2026-11-23 (#87 C). **Audit: pending.**
 - **The room** (the team). Electric · Positive · Calm · Tense · Toxic, read from morale and buy-in; extremes need both
@@ -1172,8 +1220,8 @@ Every number is a placeholder to tune.
   Moved by events, the crowd and leaders' plays; resisted by leadership, resilience and consistency; moves ±1 to ±5 on
   a set list of mental, hidden-trait and technical ratings; the home edge comes from it. Locked 2026-11-29 (#90),
   2026-12-02. **Audit: pending.**
-- **Freelancing and loafing odds.** Freelancing (ignores the call) from buy-in; loafing (a play at reduced effort)
-  from morale. The odds themselves: Not set. **Audit: pending.**
+- **Freelancing and loafing odds.** Freelancing is **scheme discipline's** (Rob 2026-12-07: small gambles, the
+  rating's own odds; buy-in moves the rating); loafing (a play at reduced effort) from morale. The odds themselves: Not set. **Audit: pending.**
 - **Team culture and identity.** Culture is the head coach's Influence; earned team identity shows as a label and
   strength (emerging · established · defining, 05 S8); the code of conduct (Lenient · Standard · Strict ·
   Iron-fisted) sets a standing morale reason by traits (#107). **Audit: pending.**
@@ -1557,7 +1605,7 @@ Done after every entry is ruled (Rob 2026-12-07).
    → jumping), ratings split or moved since, and the types that dip nothing today (low ankle sprain, hip pointer).
 3. **The role weight review** (Rob 2026-12-07): every role's weights set from what each rating actually does in the
    sim (each rating's swing, 50 → 99, in what the role wins), so the overall is balanced across every rating by what
-   wins on the field. Mental ratings are underweighted today (QB 27% of the overall, most roles 0–10%; anticipation
+   wins on the field. Mental ratings are underweighted today (QB 27% of the overall, most roles 0–10%; trigger
    alone 0–12%), though slow-reacting athletes should stink. **The goal is to replace the mental roll's talent link**
    (Part 12) with that balanced overall: the overall, the draft board and development then sort the mind by its real
    value.
@@ -1582,5 +1630,7 @@ Found while building this bible; each goes to the audit, and fixes to the sessio
 11. **Preferences:** #27's master list and 05 S1's list differ; agents' and executives' items aren't defined.
 12. **Stale text:** 05 L2 still has freelancing under Checked out and 05 S4 the old leader tiers (#87 replaced both).
 13. **Man coverage is nearly empty** (found 2026-12-07): since #89 split it (flip hips, coverage footwork, press) and
-    anticipation owns the reaction, it sets only the undercut depth (coverage.cpp:1170), rubs (:1578) and the window
-    (passplay.cpp:2276). What it owns is for its audit.
+    trigger owns the reaction, it sets only the undercut depth (coverage.cpp:1170), rubs (:1578) and the window
+    (passplay.cpp:2276). What it owns is for its audit: **where he starts from** at the break (positioning,
+    leverage, cushion, staying in phase), split cleanly from route squeeze's "staying in phase on deep routes"
+    (Rob 2026-12-07: trigger is when he goes, man coverage where from). Its code changes join the list when ruled.

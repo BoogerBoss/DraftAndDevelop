@@ -15,7 +15,7 @@ trust count most.
 |---|---|---|---|
 | **Morale** (each player) | Are they happy? | weeks | his **key technical ratings** + **loafing** |
 | **Chemistry** (each group, side, team) | Do they play well together? | seasons | **anticipation, play recognition, pre-snap** + each group's **teamwork ratings** |
-| **Buy-in** (the team) | Do they believe in the coach and you? | weeks to months | **scheme discipline, hustle, toughness** + **freelancing** (toughness dropped 2026-12-07, person-bible.md) |
+| **Buy-in** (the team) | Do they believe in the coach and you? | weeks to months | **scheme discipline, hustle, toughness** + **freelancing** (toughness dropped 2026-12-07; freelancing moved into scheme discipline, −8 to +2, 2026-12-07; person-bible.md) |
 
 - **Athleticism and leadership** are moved by none of them.
 - **Freelancing moves from morale to buy-in** (ignoring the call is not buying in); loafing stays with morale.
