@@ -262,6 +262,26 @@ From **reading the defense** and **reading the offense** (Locked 2026-12-07; ren
 76. **A wrong pre-snap branch** (with item 55): at the 0.7 s read (routes.cpp:93-97) a catcher who now reads it
     right switches to the right drawn branch after about 0.2 s.
 
+From **pocket presence** (Locked 2026-12-07; every number marked for tuning; no perfect decisions at 99):
+77. **The breaking point moves to pocket presence:** `heat_panic` (passplay.cpp:3847) drops the progressions term
+    (fixed at 0.5); `felt_heat` (passplay.cpp:3841) becomes ×0.6 / 1.0 / 1.6 / 2.1 at 99 / 75 / 50 / 30,
+    continuous (no 0.25–1.75 clamp), with a per-play swing of about ±0.15.
+78. **Feeling the rush** (pocket.cpp:66): the 2 + 2 × (pocket − 0.75) yd stays, ± about 0.5 yd per rusher; new: he
+    doesn't feel a rusher at all 8 / 15 / 25 / 40% (twice as likely for one behind him or on his blind side).
+79. **No flat tops:** escaping the wrong way (pocket.cpp:73, none at 75+) 8 / 15 / 30 / 50%; bailing deeper
+    (passplay.cpp:1522, none at 75+) 0.3 / 0.6 / 1.0 / 1.6 yd; the scramble lane (pocket.cpp:118, none at 75+)
+    becomes a random error either way, ±10 / 20 / 35 / 50% of the room.
+80. **The rated slide (new):** the slide (passplay.cpp:1518, the same for everyone today), the step up (pocket.cpp:155,
+    0.25 − 0.15 × pocket s) and the escape become one choice: the smallest move that works, right 90 / 80 / 65 / 50%;
+    wrong is too big (escape or bail early) or too small (hold, or climb into the interior rush).
+81. **Eyes downfield while moving (new):** each slide, step up or escape, a chance 10 / 25 / 45 / 65% he drops his
+    eyes: his current read is lost for 0.3–0.6 s, then he restarts it or goes to the checkdown or a scramble.
+82. **Under fire** (qbread.cpp:724, passplay.cpp:1599: 0.9 + 0.6 × pocket m): 1.6 / 1.35 / 1.0 / 0.75 m, ± about
+    0.3 m each time; the throw-away tendency's raise stays. The throw-away is one path: fold passplay.cpp:1601 into
+    `maybe_throw_away` (pocket.cpp:171).
+83. **Slipping a sack is break sack's:** drop the pocket presence term (pocket.cpp:198, 0.6 × (pocket − 0.75));
+    re-tune with break sack's.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -482,6 +502,10 @@ From **reading the defense** and **reading the offense** (Locked 2026-12-07):
 87. **Scout lines:** "Reads the defense in time" (+3 to 5), "Quick to read the defense" (+6), "Sees the whole field"
     (elite), "Slow to read the defense" (−3 to 5), "Fooled by the defense" (−6 or more). Reading the offense keeps
     its lines.
+
+From **pocket presence** (Locked 2026-12-07):
+88. **Scout lines:** "Comfortable in the pocket" (+3 to 5), "Climbs the pocket under pressure" (+6), "Unflappable in
+    the pocket" (elite), "Gets happy feet" (−3 to 5), "Sees ghosts" (−6 or more); no drill, read from tape.
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

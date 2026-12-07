@@ -769,14 +769,59 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   2026-11-23 (#89). **Audit: pending.**
 - **Play fake** (`play_fake`). How long play action fools defenders (against their reading the offense), and how well
   pump fakes work. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Break sack** (`break_sack`). Shaking a rusher who has a hand on him. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Break sack** (`break_sack`). Shaking a rusher who has a hand on him; **owns slipping a sack at arm's reach
+  alone** (Rob 2026-12-07: pocket presence's term cut). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Release speed** (`release_speed`). The throwing motion: time from decision to ball out. Locked 2026-11-23
   (#89). **Audit: pending.**
-- **Pocket presence** (`pocket_presence`). Feels the rush and picks the right move (step up, slide or leave): good
-  = moves where his line can protect him and exits by the right lane; bad = drifts into rushers, bails backwards or
-  into the crowd. Also decides the throw-away (#89 one owner, Rob 2026-12-02). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pocket presence** (`pocket_presence`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** **His feel for the rush** (Rob 2026-12-07: progressions is his eyes on his receivers, pocket
+    presence his feel for the rush; with a clean pocket only progressions matters). The pressure he feels (and
+    doesn't: seeing ghosts), **his breaking point** (when the heat makes him leave his reads; moved here from
+    progressions, Rob 2026-12-07), the right move (slide, step up or escape: the smallest that works), **keeping
+    his eyes downfield while he moves** (Rob 2026-12-07), judging a scramble lane, and under fire whether to throw
+    to the man open now or throw it away. Not the accuracy of that throw (throw under pressure), not working his
+    reads (progressions), not shaking a hand off (break sack, which owns slipping the sack), not whether he likes
+    to run (the scramble tendency), not throwing on the move (throw on the run). No internal clock (Rob
+    2026-12-07: not as proposed).
+  - **Who carries it.** Everyone; read for the QB. Staff carry it (#163).
+  - **The moves.** **Slide** (a yard or so away from a rusher, staying in the pocket), **step up** (climb when the
+    edge is behind him and the front is clear), **escape** (leave the pocket into a lane, behind the line, still a
+    passer and still reading), **scramble** (run; the scramble tendency and speed). Pocket presence picks the rung;
+    the slide is rated now (it was the same for everyone).
+  - **Heat.** Each rusher adds heat as he closes (none at 3 yd, full at 1 yd; half for one still on a blocker or
+    beside or behind him). Pocket presence turns the real heat into the heat he feels; at felt heat 0.5 he leaves
+    his reads for pressure mode (throw to the man open now, or throw it away) while he keeps moving.
+  - **Standard.** 0–99, **no perfect decisions at the top** (Rob 2026-12-07: about 90% right at best), every number
+    **marked for tuning**:
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Feels a closing rusher at (average, ± about 0.5 yd each rush) | 2.5 yd | 2.0 yd | 1.5 yd | 1.1 yd |
+    | Doesn't feel him at all (mostly the blind side) | 8% | 15% | 25% | 40% |
+    | The heat he feels (× the real heat, with a per-play swing of about ±0.15) | ×0.6 | ×1.0 | ×1.6 | ×2.1 |
+    | Picks the right move (slide, step up, escape) at the right time | 90% | 80% | 65% | 50% |
+    | Escapes the wrong way (backward, not into a lane) | 8% | 15% | 30% | 50% |
+    | Bails deeper from the rush (average) | 0.3 yd | 0.6 yd | 1.0 yd | 1.6 yd |
+    | Drops his eyes while he moves (loses his read 0.3–0.6 s, then restarts it or goes to the checkdown or a scramble) | 10% | 25% | 45% | 65% |
+    | Misjudges a scramble lane (random error, either way) | ±10% | ±20% | ±35% | ±50% |
+    | Under fire, throws only to a man with at least (± about 0.3 m each time) | 1.6 m | 1.35 m | 1.0 m | 0.75 m |
+
+    At ×0.6 a 99 still breaks off his reads with a free rusher about 1¼ yd from him; at ×2.1 a 30 breaks off them
+    for a rusher still locked on a blocker. A wrong move is too big (escaping or bailing early) or too small
+    (holding, or climbing into the interior rush). The throw-away keeps today's chance and its tendency lean,
+    re-tuned, as one path.
+  - **Creation.** The passing group's technical roll (Part 12 when the technical rolls are written).
+  - **How it moves.** The technical column (practice, film, game snaps); fatigue (mental), momentum and rust move it.
+  - **One owner.** His feel for the rush, including the breaking point. Progressions: his eyes on his receivers.
+  - **Tendencies.** Scramble and throw away work through it (their "works if").
+  - **Scouting.** No drill; read from tape: **"Comfortable in the pocket"** (+3–5), **"Climbs the pocket under
+    pressure"** (+6), **"Unflappable in the pocket"** (elite), **"Gets happy feet"** (−3–5), **"Sees ghosts"** (−6).
+  - **Value.** The QB's weight of 4 stays until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Progressions** (`progressions`). How well and how correctly he works through his reads: first, second, third,
   checkdown, on time, in order, no locking on or leaving a read early. Reading the defense chooses which reads.
+  **His eyes on his receivers**; the breaking point under heat moved to pocket presence (Rob 2026-12-07).
   Locked 2026-11-23 (#89). **Audit: pending.**
 
 ## 5. Ball carrying
