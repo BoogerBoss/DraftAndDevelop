@@ -21,6 +21,9 @@ struct TradeProposal {
 
 // MG24M: the role he'd have on `team` (backup x0.8 .. starter at a big need x1.35, x scheme fit).
 double trade_role_scale(const World& w, const std::string& team, const Player& p);
+// The recently acquired premium (Rob 2026-12-07): a team asks more for a player it traded for lately, 1 + premium on
+// the day he arrived, fading to 1 over fadeDays (trades.json recentlyAcquired).
+double recent_trade_premium(const World& w, const Player& p);
 // #146: the value points a contract costs `team` beyond what his value already prices: his cap hit over
 // contractBurden.from x his market, each of the next four seasons, at the team's cap pressure (0 for a fair deal).
 double contract_burden(const World& w, const std::string& team, const Player& p);

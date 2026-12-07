@@ -5050,3 +5050,28 @@ the field), so no contract could make him worth less than nothing and any bad de
 - Measured (probe): a 32-year-old 86 on 4 x $73 million (three times his market, two years guaranteed) is refused for
   free (worth 36 to the taker, burden 56) and taken with a first-round pick attached. Measured (4 seeds x 5 seasons, against the same run before #146): trades a year 100-111 (before 103-112), player trades 61-72 (65-72), deadline deals 12-16 a season (12-19), cap dumps 3-11 a season (2-16); trade values against the truth r 0.67-0.71 (0.65-0.72); no new FAILs.
 - Settings: `data/ai/valuation.json` trades.contractBurden (from 1.3, pressureMin 0.5).
+
+## 58. The trade carousel: the new-year fog reset and the recently acquired premium (Rob 2026-12-07)
+
+Before this, a player who improved over the offseason was read near last season's overall by his own team (its read
+leans that way until practice narrows it, so an offseason change stays hidden) but at this season's overall by every
+other team. His owner sold him cheap; the buyer's read reopened the moment he arrived, leaned on last year too, and it
+sold him on. A 27-year-old guard who went from 85 to 90 was traded 10 times in five months for about two first-round
+picks each time (owners read him at 84-87, everyone else at 89-92).
+
+- **The new-year reset:** at the new league year every team's read of another team's player resets as well. It opens
+  **1.5 x** as wide as it ended last season and its centre leans toward **last season's overall** (the same lean as his
+  own team's band), so an offseason jump or drop is hidden from everyone until it shows on the field.
+- Both fade with **his games this season**: half gone after 4, gone after **8**. His own team still learns first: its
+  read narrows with every practice and game it sees, from camp on.
+- **Your screens too:** your scouting view of another team's player (his overall band and rating letters) resets the
+  same way: 1.5 x as wide and leaning toward last season's overall until he plays, so you can't see an offseason
+  jump the AI can't.
+- **Free agents** lean toward last season's overall the same way but their read isn't widened: the market shops them,
+  and the wider read cut the bidding for free agency's top signings from 1.87 teams a player to 1.6 (1.8 without it).
+- **The recently acquired premium:** a team asks **1.5 x** his value for a player it traded for on the day he arrives,
+  fading evenly to his plain value after **8 weeks** (56 days). It's part of the asking price, so it holds in every
+  AI trade and in offers you make for him.
+- Measured (4 seeds x 5 seasons, against the same run before): players traded 3 or more times in a league year 4-10 a league (before 8-12), the most any one player moved in a year 6 (before 10); trades a year 103-116 (100-111), deadline deals 11-15 a season (12-16), blockbusters 30-35 a season and top-5 players traded 11-13 (unchanged: the carousel wasn't what made those); trade values against the truth r 0.67-0.73; no new FAILs.
+- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealGames 8);
+  `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).

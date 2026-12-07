@@ -163,6 +163,9 @@ struct AssessContext {
     std::map<int, double> ownRatingWidth; // own player: ratings a serious injury reopened (wider than ownHalfWidth)
     bool potentialInjury = false;       // an injury that can cost potential is unhealed (+6 on the potential band)
     const Known* known = nullptr;       // the stored notes found (else notes are rolled on the spot from the %s)
+    // another team's player at the new-year reset (Rob 2026-12-07; health.h others_new_year_open): how open it still is
+    // (0..1), x othersLean toward last year's overall (othersLast; -1 = none), the band x (1 + othersWiden x open)
+    double othersOpen = 0, othersLean = 0, othersWiden = 0, othersLast = -1;
 };
 
 // The core of the fog: a team's view of a player at a given % scouted, by a given scout. Pure: the

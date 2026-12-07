@@ -75,6 +75,9 @@ double rotation_backup_share(const World& w, const std::string& team, const std:
 
 // --- seasonal fog bands: what the team sees of its own player's overall (centre, half-width)
 std::pair<double, double> season_band(const World& w, const std::string& team, const Player& p);
+// The new-year reset for other teams' reads of him (Rob 2026-12-07): 1 from the new league year until he plays, fading
+// to 0 over seasonBands.othersRevealGames of his games this season.
+double others_new_year_open(const World& w, const Player& p);
 
 // --- coach traits
 void assign_coach_traits(World& w); // once, at the franchise start (deterministic per staff member)

@@ -325,6 +325,16 @@ std::string check_trade(const World& w, const TradeProposal& t)
     return "";
 }
 
+double recent_trade_premium(const World& w, const Player& p)
+{
+    const auto f = w.files.find(p.id);
+    if (f == w.files.end() || f->second.tradedInDay < 0) return 1.0;
+    const Json& R = T(w).at("recentlyAcquired");
+    const double fade = R.value("fadeDays", 56.0), days = w.today - f->second.tradedInDay;
+    if (fade <= 0 || days >= fade) return 1.0;
+    return 1.0 + R.value("premium", 0.5) * (1.0 - days / fade);
+}
+
 double contract_burden(const World& w, const std::string& team, const Player& p)
 {
     const auto c = w.contracts.find(p.id);
@@ -368,7 +378,7 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
         for (const auto& id : outPlayers) {
             const Player* p = w.player(id);
             const double m = std::max(0.0, rvBefore - roster_value(w, team, without_ids(before, {id})));
-            double ask = tag_reaction(w, id).ask;
+            double ask = tag_reaction(w, id).ask * recent_trade_premium(w, *p);
             if (w.teams.at(team).selling) {
                 const PlayerValue pv = player_value(w, team, *p);
                 const double tot = pv.bySeason[0] + pv.bySeason[1] + pv.bySeason[2] + pv.bySeason[3];
@@ -581,6 +591,7 @@ std::string execute_trade_leg(World& w, const TradeProposal& t)
             PlayerFile& f = w.file(id);
             f.tag.clear();
             f.psProtected = false;
+            f.tradedInDay = w.today;
             p->teamId = to;
             p->yearsWithTeam = 0;
             w.log_tx(to, "trade_acquire", id, "", from);

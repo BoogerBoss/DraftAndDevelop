@@ -802,6 +802,16 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
     return {centre, width};
 }
 
+double others_new_year_open(const World& w, const Player& p)
+{
+    const Json& B = H(w).at("seasonBands");
+    const double games = B.value("othersRevealGames", 8.0);
+    int played = 0;
+    if (const auto f = w.files.find(p.id); f != w.files.end())
+        if (const SeasonLine* l = f->second.line_of(w.year.season)) played = l->gamesActive;
+    return games <= 0 ? 0.0 : std::clamp(1.0 - played / games, 0.0, 1.0);
+}
+
 // ------------------------------------------------------------------ coach traits
 
 void assign_coach_traits(World& w)

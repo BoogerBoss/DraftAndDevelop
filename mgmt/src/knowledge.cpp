@@ -300,9 +300,15 @@ Belief believed(const World& w, const std::string& team, const Player& p)
         b.overall = band.first;
         b.overallSd = 0; // your own players: no discount (the band is what your staff show, not a reason to doubt him)
     } else {
-        // inside the band the team would show (#25 section 3): half its half-width, by the director's judging
-        b.overallSd = others_half_width(fs, fb * 100.0) * 0.5 * (fs.skillHigh - judge / 20.0 * fs.skillSpan);
-        b.overall = p.overall + zo * b.overallSd;
+        // inside the band the team would show (#25 section 3): half its half-width, by the director's judging. The
+        // new-year reset (Rob 2026-12-07): wider at the new league year and leaning toward last year's overall like
+        // his own team's band, fading with his games this season (an offseason change is hidden from everyone); a free
+        // agent leans but isn't widened (the market shops him: widening cut free agency's bidding, 1.87 -> 1.6 teams)
+        const Json& SB = w.healthData.at("seasonBands");
+        const double open = others_new_year_open(w, p);
+        const double last = p.prevOverall > 0 ? p.prevOverall : p.overall;
+        b.overallSd = others_half_width(fs, fb * 100.0) * 0.5 * (fs.skillHigh - judge / 20.0 * fs.skillSpan) * (1.0 + (p.teamId.empty() ? 0.0 : SB.value("othersWiden", 0.5)) * open);
+        b.overall = p.overall + SB.value("othersLean", 1.0) * open * (last - p.overall) + zo * b.overallSd;
     }
     // potential: a quarter of the band the team would show (its width comes from his years and the %, #25 section 4),
     // by the judge's Projection: tight on an established veteran, loose on an unknown youngster

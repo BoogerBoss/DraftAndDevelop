@@ -465,6 +465,7 @@ struct PlayerFile {
     bool psProtected = false;
     int psProtectThroughWeek = -1;     // queue 7 (weekly rule): the last week he's protected (kProtectIndefinitely: no end)
     int poachedLockUntil = -1;         // poached PS player: kept / paid on the active roster until this day
+    int tradedInDay = -1;              // the day a trade brought him to his team (the recently acquired premium, Rob 2026-12-07)
     std::string waivedBy;              // team that put him on waivers
     std::string lastTeam;              // the last team that released him
     bool junior = false;               // draft prospects: an underclassman who may return to school
