@@ -709,9 +709,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     review).
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Leadership** (`leadership`). The rating (not a personality trait, 2b). Management: voices and the locker room
-  (#87); on the field it dampens or amplifies momentum swings (#90). Grows by training too (#133). Locked
-  2026-11-23 (#89), 2026-12-02 (#133). **Audit: pending.**
+- ~~**Leadership**~~: **moved to Part 3, Personality, as a 1–20 trait** (Rob 2026-12-07, #184 ruling; reverses 02
+  2b's move to a 0–99 rating). See Leadership there.
 - **Hustle** (`hustle`). Effort and motor, **not ability** (pursuit is the ability): chasing a play going away,
   finishing blocks, backside effort, how hard he's going at the whistle. Buy-in moves it, mood doesn't; it grows
   with personality, age and experience (progression §9). Kept out of role grades and overalls. Locked 2026-11-23 (#89), 2026-12-03 (#4). **Audit: pending.**
@@ -898,9 +897,9 @@ Not hidden traits: **potential** (the development profile, progression.md) and *
 
 ---
 
-# Part 3: Personality (9 traits, 1–20)
+# Part 3: Personality (10 traits, 1–20)
 
-Everyone has all nine (#27). Hidden, revealed by scouting and much faster by interviews; shown as a derived
+Everyone has all ten (#27; leadership joined 2026-12-07). Hidden, revealed by scouting and much faster by interviews; shown as a derived
 personality archetype plus notes (02 F8). Drifts slowly within a per-season cap by age (22 and under ±1.25 … 31+
 ±0.05), toward the staff's personality if he takes coaching, with team culture and mentors; **events change mood
 and behaviour, never personality** (00 §6). Complacency is behaviour (low work ethic + high financial ambition after a
@@ -918,9 +917,39 @@ payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
 - **Competitiveness.** Wants to win; chases rings; frustrated by losing. Staff: walking away on top. **Audit: pending.**
 - **Resilience.** Bouncing back from mistakes, criticism, losing streaks and bad press (clutch is in the moment,
   resilience afterwards); the boiling point; **in games, a short dip after his own mistake** (one-sided). Staff: after
-  a costly call, a play-caller's next few calls dip. **Audit: pending.**
+  a costly call, a play-caller's next few calls dip. **Audit: pending.** **No longer shrinks the momentum dip** (Rob
+  2026-12-07: leadership owns momentum against; resilience owns his own mistakes).
 - **Financial ambition** (was greed). Money first in negotiations; holdouts. Staff: salary demands. **Audit: pending.**
 - **Media.** Provocative to the press; creates stories. **Audit: pending.**
+- **Leadership** (`leadership`). **Locked 2026-12-07** (Rob, #184 ruling; a 1–20 personality trait again, was a 0–99
+  mental rating).
+  - **Definition.** How much others follow him. In the room: his voice (earned standing × leadership), mentoring,
+    calling a players-only meeting. On the field: a leader is **less dragged down when momentum turns against his
+    team** and **his big plays swing it back** ("leads out of it"). Each man for himself, never team-wide (Rob
+    2026-12-07). Not his own bounce-back from his mistakes (resilience), not evening out swings both ways
+    (consistency), not effort (hustle). Kept out of role grades and overalls (personality, not ability).
+  - **Who carries it.** Everyone, players and staff (#163; what it means for coaches is for the staff audit).
+  - **Standard.** 1–20. Marked for tuning:
+    - **Momentum against:** his dip ×(1 − lead × (leadership − 10) / 10), lead about 0.5–0.6 (×0.4–0.5 at 20);
+      resilience no longer shrinks this dip (split, Rob 2026-12-07); consistency still evens out both ways.
+    - **His big play's swing:** boosted continuously from 10 (was from 12), the full boost at 20.
+    - **Voice:** earned standing × 0.6 (5 or less) to × 1.4 (19+). **Mentoring:** up to +0.35 effectiveness, 5 to 19.
+      **Players-only meeting:** a leader-tier player at 14+.
+    - **A retired player's first coaching job:** leadership and seasons raise the chance it's position coach (a
+      weight, no longer a gate at 80 and 10 seasons); most start in quality control.
+  - **Creation.** Part 12's **leadership roll**: almost random, a bell curve on 10 with small pulls from his other
+    traits; the Captain and Mentor archetypes lean high.
+  - **How it moves.** **The shared personality drift** (#8 M11): his mentor, the room and the team's leaders pull it,
+    held to the per-season limit by age (big moves young, almost none after 30); #133's Leadership training option
+    pushes it, inside the same limit. No separate formula: no years or starter bonus, **no decline with age** (Rob
+    2026-12-07; a benched veteran keeps it but has less voice, through earned standing).
+  - **Tendencies.** Pushes none.
+  - **Scouting.** Like the other traits: character scouting and interviews estimate it. Notes: **"A natural leader
+    others follow"** (top 2.5%), **"Leads by voice and example"** (about 14+), **"Respected in the room"** (about
+    12–13), **"Keeps to himself"** (about 8–9), **"Not a leader"** (about 7 or less).
+  - **Value.** Out of the overall; valued on its own (voices, captaincy, contracts and trades that pay for a leader).
+  - **Display.** As a personality trait (estimated), plus his voice tier.
+  - Code changes: proposals/184-code-changes.md.
 
 ---
 
@@ -1250,14 +1279,14 @@ Every number is a placeholder to tune.
   (toughness dropped, Rob 2026-12-07: toughness is the body; its own freelancing odds cut, Rob 2026-12-07:
   freelancing is scheme discipline's, which buy-in moves). Locked 2026-11-23 (#87 B). **Audit: pending.**
 - **Voices** (each player). Team leaders (at most 3) · Locker room voices · Core players · Low sway: earned standing ×
-  leadership (about ×0.6–1.4). Locked 2026-11-23 (#87 C). **Audit: pending.**
+  leadership (about ×0.6 at 5 or less to ×1.4 at 19+; a 1–20 trait since 2026-12-07). Locked 2026-11-23 (#87 C). **Audit: pending.**
 - **The room** (the team). Electric · Positive · Calm · Tense · Toxic, read from morale and buy-in; extremes need both
   past about 20 / 80 for about 6 weeks and are sticky. Toxic costs about 6–8 points a game; Electric adds 2–3. Locked
   2026-11-23 (#87 D). **Audit: pending.**
 - **Social groups** (3–5 a team, each player in one). Formed by position, age, college, tenure, personality, country
   when a minority; the channel morale spreads through. Locked 2026-11-18 (05 S4). **Audit: pending.**
 - **Momentum** (each game, −100 to +100, shown −5 to +5: Even · Stirring · Building · Rolling · Surging · On fire).
-  Moved by events, the crowd and leaders' plays; resisted by leadership, resilience and consistency; moves ±1 to ±5 on
+  Moved by events, the crowd and leaders' plays; resisted by leadership and consistency (resilience out, 2026-12-07); moves ±1 to ±5 on
   a set list of mental, hidden-trait and technical ratings; the home edge comes from it. Locked 2026-11-29 (#90),
   2026-12-02. **Audit: pending.**
 - **Freelancing and loafing odds.** Freelancing is **scheme discipline's** (Rob 2026-12-07: small gambles, the
@@ -1624,6 +1653,13 @@ Mental ratings have no position table. Each is rolled around a centre set by his
 - **The talent link is a stand-in** (Rob 2026-12-07): the role weight review at the end of #184 is meant to replace
   it with a balanced overall, so the draft and development sort the mind by what wins on the field.
 - Staff: Not set (#163, shown, no effect).
+
+## Leadership roll (Locked 2026-12-07, Rob)
+A personality trait, rolled almost at random: **centre 10, spread 3**, the shared tails, clamped 1–20. Small pulls from
+his other traits, each per point away from 10.5: professionalism +0.15, competitiveness +0.10, work ethic +0.10,
+resilience +0.10, ego −0.10 (above 10.5 only), coachability +0.05, loyalty +0.05; media and financial ambition none
+(about ±2 at the extremes together). The **Captain** and **Mentor** archetypes list it in their profiles (about 16 and
+15). No talent, position or body link. Staff: the same roll.
 
 ## Still to add
 The convert check; ratings, potentials and room; development

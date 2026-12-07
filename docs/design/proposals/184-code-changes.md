@@ -214,6 +214,12 @@ From **pre-snap** (Locked 2026-12-07; all marked for tuning; drawn decisions onl
 59. **The centre's call** (protect.cpp:112): wrong 1 / 8 / 15 / 22% against a hard look.
 60. **The defensive call** (passplay.cpp:4516 `misalign`): continuous, 0.5 / 2 / 8 / 15% (was zero at 75 and up).
 
+From **leadership** (Locked 2026-12-07; a 1–20 personality trait; marked for tuning):
+61. **Momentum against, per player:** his dip ×(1 − lead × (leadership − 10) / 10); take resilience out of it
+    (momentum.cpp:201-203, `resist`); lead about 0.5–0.6. Consistency stays.
+62. **A leader's big play:** the boost continuous from 10, full at 20 (momentum.cpp:69, was from 12).
+63. **Leadership leaves the rating card** (card.h:30, 118, 205); it comes as a trait (as resilience does).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -390,6 +396,25 @@ From **pre-snap** (Locked 2026-12-07):
     (with the Passing Scheme Bible; sim items 53, 57).
 72. **Scout lines:** "Gets everyone lined up" (+3 to 5), "Sharp with his pre-snap reads" (+6), "Has the answers before
     the snap" (the group's top 2.5%), "Sometimes fooled by the look" (−3 to 5), "Lost before the snap" (−6).
+
+From **leadership** (Locked 2026-12-07):
+73. **Leadership becomes a 1–20 personality trait:** out of ratings.json (mental) and every rating list; into
+    personality.json; existing saves convert 1 + 19 × rating / 99. Out of role weights and archetypes (positions.json:
+    QB 2, C 1, MIKE 1; the Field general and Technician pushes) and the overall.
+74. **The roll:** centre 10, spread 3, tails; pulls per point from 10.5: professionalism +0.15, competitiveness
+    +0.10, work ethic +0.10, resilience +0.10, ego −0.10 (above 10.5), coachability +0.05, loyalty +0.05; Captain ~16
+    and Mentor ~15 in their profiles.
+75. **Drift:** add `leadership` to mentoring.json drift.traits (the shared drift, age limits); remove its own formula
+    (progression.cpp:359-371 `leadership_hustle_week`'s leadership half, progression.json leadership; generator.cpp:413);
+    no age decline.
+76. **#133's Leadership training option:** build it as a push inside the per-season drift limit (practice.json
+    `neverTrained` no longer lists it as a rating).
+77. **Convert the thresholds to 1–20:** voice ×0.6 at 5 or less to ×1.4 at 19+ (room.cpp:516); mentoring 5 to 19
+    (mentoring.cpp:75); players-only meeting 14+ (talks.cpp:388); sim_team.h:142 sends the trait as is.
+78. **A retired player's first coaching job:** leadership and seasons weight the chance of position coach (no gate at
+    80 and 10 seasons; staff_life.cpp:837-850).
+79. **Character notes:** "A natural leader others follow" (top 2.5%), "Leads by voice and example" (~14+), "Respected in
+    the room" (~12–13), "Keeps to himself" (~8–9), "Not a leader" (~7 or less); estimated by character scouting.
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
