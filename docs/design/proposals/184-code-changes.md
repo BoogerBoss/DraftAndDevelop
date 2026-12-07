@@ -150,6 +150,27 @@ From **anticipation** (Locked 2026-12-07; all marked for tuning):
 39. **The AI's judgments use role grades,** not rating averages with anticipation in them: the tackle's matchup
     (protect.cpp:324), the Cover 0 target (game.cpp:2454), the cover man's grade (qbread.cpp:93).
 
+From **play recognition** (Locked 2026-12-07; all marked for tuning):
+40. **Steep reads:** box defenders read run 0.25 / 0.35 / 0.50 / 0.65 s at 99 / 75 / 50 / 30 (passplay.cpp:745;
+    other jobs keep their offsets); rushers read pass 0.40 / 0.55 / 0.70 / 0.85 s (passplay.cpp:799); fooled by a
+    fake 0.1 / 0.25 / 0.5 / 0.7 s on top of the fake (passplay.cpp:816). Gap fits (gaprun.cpp:164) re-tuned so a 50
+    misfits about 1 run in 3; the pump fake (passplay.cpp:4454) and eye-follow (coverage.cpp:1209) re-tuned.
+41. **Recognises, then reacts** (blockers): the stunt pickup's chance stays play recognition, the handoff's timing
+    is anticipation's lag (pressure.cpp:262); the slide pickup reads play recognition once (whether he sees the
+    blitzer, protect.cpp:401) and the lag is anticipation's (`pickup_lag`, protect.cpp:378); the helper's timing is
+    anticipation's (protect.cpp:296, 302), play recognition whether he reads the right threat; run plays' free
+    blockers (passplay.cpp:3022, 3068) keep anticipation's lag and gain a play recognition chance to take the right
+    man (a low one can pick up the wrong defender).
+42. **The trap read** (gaprun.cpp:148) reads the trapped lineman's play recognition (with item 37).
+43. **Reading the carrier moves to pursuit:** the hot cost (contact.cpp:36 `hot_cost`) and the dive (contact.cpp:696)
+    read pursuit; size at pursuit's audit.
+44. **The AI's cover grade** (game.cpp:2382: speed + man coverage + play recognition) uses the role grade (with item
+    39).
+45. **Concept recognition (new work):** send each play's concept (the Passing Scheme Bible's concepts) to the
+    defence; a zone defender recognises it with chance about 0.2 + 0.5 × play recognition, plus a bonus when his
+    team studied this opponent on film, and gets a head start on the concept's second route. Zone coverage still
+    owns the handoff and the break. Tune.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -297,6 +318,13 @@ From **anticipation** (Locked 2026-12-07):
     (+6), "Reacts instantly" (the group's top 2.5%), "A beat late to react" (−3 to 5), "Always a step behind the
     play" (−6). Replace "Sees the game early" (fog.cpp:483); play recognition gets its own lines when ruled.
 62. **The mental roll** stays as is (Part 12; talent link 0.55) until the role weight review replaces the link.
+
+From **play recognition** (Locked 2026-12-07):
+63. **Scout lines:** "Sorts out run and pass in time" (+3 to 5), "Reads his keys quickly" (+6), "Diagnoses plays
+    instantly" (the group's top 2.5%), "A beat slow to read his keys" (−3 to 5), "Bites on everything" (−6), against
+    his position group's league average (with item 61, splitting "Sees the game early").
+64. **Opponent film study** feeds concept recognition's bonus (sim item 45): send whether the team studied this
+    opponent (practice.json `opponent_film`).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
