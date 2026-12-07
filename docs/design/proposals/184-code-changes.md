@@ -65,6 +65,11 @@ From **quickness** (was agility; Locked 2026-12-07):
 16. **Drop the jump-cut blend:** contact.h:41 adds (agility − 75) / 2 to the jump cut; remove it (counted twice; the
     jump cut rating owns the move, quickness already acts in the physics). Same in kickplay.cpp:510's carrier.
 
+From **change of direction** (Locked 2026-12-07):
+17. **Absolute change of direction on the 3-cone** (3 points per 0.1 s, 99 = 6.42): his sideways and braking push
+    running free from 85% of top speed (blending with quickness from 40%, as today), tuned to his 3-cone. Replaces
+    `movement_scale` against his position. Take it out of the line-play squeeze (item 12).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -142,7 +147,25 @@ From **quickness** (was agility; Locked 2026-12-07):
     position's elite.
 33. **The drill swap:** the short shuttle reports quickness (±0.04 s wobble); the 3-cone goes to change of
     direction (its scale comes with that ruling). Own players exact; shown next to the rating.
-34. **Scout lines:** "Plus quickness" and "Rare quickness" (as speed's).
+34. **Scout lines (quickness):** see item 39.
+
+From **change of direction** (Locked 2026-12-07):
+35. **Send change of direction as is** (absolute), not against his position (`Reader::move`).
+36. **Change of direction roll:** Part 12's table (K/P/LS 55–90); height −1 an inch, weight −1.5 per 10 lb; light
+    talent lift; squeeze from the position's elite.
+37. **The 3-cone** reports change of direction (±0.05 s wobble); own players exact; shown next to the rating.
+38. (Rule) No tendency reads it.
+
+**Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
+typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
+29's wording:
+39. | Rating | Solid | Plus | Rare | A beat slow | Minus |
+    |---|---|---|---|---|---|
+    | Speed | Solid speed | Runs well | Rare top-end speed | A step slow | Lacks long speed |
+    | Acceleration | Decent burst | Gets up to speed in a hurry | Explosive burst | A beat slow to get going | Slow to build up speed |
+    | Quickness | Decent feet in tight spaces | Sudden feet | Elite feet in tight spaces | Feet a beat slow in tight spaces | Heavy-footed |
+    | Change of direction | Can redirect at speed | Changes direction well at speed | Stops and cuts at full speed without losing a step | Loses a step when he redirects | Struggles to redirect at speed |
+    Replaces "Pure speed" (fog.cpp:478–481).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

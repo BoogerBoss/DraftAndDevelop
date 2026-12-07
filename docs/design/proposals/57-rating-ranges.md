@@ -134,7 +134,8 @@ a tight end with a cornerback's legs.
     | CB | 6.89 (88) | 6.55 (98) | 6.28 (99+) |
     | S | 6.91 (87) | 6.58 (97) | 6.47 (99+) |
 
-    **Change of direction (short shuttle)**
+    **Change of direction (short shuttle)** · **Superseded 2026-12-07** by the Person Bible: change of direction is tied
+    to the **3-cone** (3 points per 0.1 s, 99 = 6.42, new ranges); the shuttle goes to quickness.
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|
