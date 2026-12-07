@@ -48,6 +48,10 @@ TEST_CASE("carousel A: at the new league year other teams read a changed player 
     const double after = believed(w, other, *probe).overall;
     // the lean is gone (the band also narrows back, so its noise moves the read a little too)
     CHECK(after - before > 0.5 * (probe->overall - probe->prevOverall));
+    // the wider read waits for the offseason programme (free agency's rush reads them unwidened)
+    CHECK(others_new_year_widen(w) == doctest::Approx(0.0));
+    f.run_until(w.year.day_of("offseason_phase1"));
+    CHECK(others_new_year_widen(w) == doctest::Approx(0.5));
 }
 
 TEST_CASE("carousel B: a team asks a fading premium for a player it just traded for")

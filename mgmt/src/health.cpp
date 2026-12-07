@@ -802,6 +802,14 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
     return {centre, width};
 }
 
+double others_new_year_widen(const World& w)
+{
+    const Json& B = H(w).at("seasonBands");
+    const std::string from = B.value("othersWidenFrom", std::string());
+    if (!from.empty() && w.today < w.year.day_of(from)) return 0.0; // free agency's rush reads them unwidened
+    return B.value("othersWiden", 0.5);
+}
+
 double others_new_year_open(const World& w, const Player& p)
 {
     const Json& B = H(w).at("seasonBands");

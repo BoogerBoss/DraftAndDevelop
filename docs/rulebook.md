@@ -5059,19 +5059,20 @@ other team. His owner sold him cheap; the buyer's read reopened the moment he ar
 sold him on. A 27-year-old guard who went from 85 to 90 was traded 10 times in five months for about two first-round
 picks each time (owners read him at 84-87, everyone else at 89-92).
 
-- **The new-year reset:** at the new league year every team's read of another team's player resets as well. It opens
-  **1.5 x** as wide as it ended last season and its centre leans toward **last season's overall** (the same lean as his
-  own team's band), so an offseason jump or drop is hidden from everyone until it shows on the field.
+- **The new-year reset:** at the new league year every team's read of another team's player resets as well: its
+  centre leans toward **last season's overall** (the same lean as his own team's band), so an offseason jump or drop is
+  hidden from everyone until it shows on the field. From the **offseason programme** (phase 1, April 6), after free
+  agency's rush, it is also **1.5 x** as wide as it ended last season.
 - Both fade with **his games this season**: half gone after 4, gone after **8**. His own team still learns first: its
   read narrows with every practice and game it sees, from camp on.
 - **Your screens too:** your scouting view of another team's player (his overall band and rating letters) resets the
-  same way: 1.5 x as wide and leaning toward last season's overall until he plays, so you can't see an offseason
-  jump the AI can't.
-- **Free agents** lean toward last season's overall the same way but their read isn't widened: the market shops them,
-  and the wider read cut the bidding for free agency's top signings from 1.87 teams a player to 1.6 (1.8 without it).
+  same way: leaning toward last season's overall, and 1.5 x as wide from the offseason programme, until he plays, so
+  you can't see an offseason jump the AI can't.
+- **Why the wider read waits:** free agency opens with the league year, and a read widened from that day cut the
+  bidding for its top signings from 1.87 teams a player to 1.6 (1.8 with the lean alone).
 - **The recently acquired premium:** a team asks **1.5 x** his value for a player it traded for on the day he arrives,
   fading evenly to his plain value after **8 weeks** (56 days). It's part of the asking price, so it holds in every
   AI trade and in offers you make for him.
 - Measured (4 seeds x 5 seasons, against the same run before): players traded 3 or more times in a league year 4-10 a league (before 8-12), the most any one player moved in a year 6 (before 10); trades a year 103-116 (100-111), deadline deals 11-15 a season (12-16), blockbusters 30-35 a season and top-5 players traded 11-13 (unchanged: the carousel wasn't what made those); trade values against the truth r 0.67-0.73; no new FAILs.
-- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealGames 8);
-  `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).
+- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealGames 8,
+  othersWidenFrom offseason_phase1); `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).

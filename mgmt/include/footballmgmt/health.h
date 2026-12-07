@@ -78,6 +78,8 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
 // The new-year reset for other teams' reads of him (Rob 2026-12-07): 1 from the new league year until he plays, fading
 // to 0 over seasonBands.othersRevealGames of his games this season.
 double others_new_year_open(const World& w, const Player& p);
+// The reset's extra width on other teams' reads: othersWiden from othersWidenFrom (the offseason programme) on, else 0.
+double others_new_year_widen(const World& w);
 
 // --- coach traits
 void assign_coach_traits(World& w); // once, at the franchise start (deterministic per staff member)

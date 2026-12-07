@@ -193,7 +193,7 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
                 const Json& SB = W->healthData.at("seasonBands");
                 ctx.othersOpen = others_new_year_open(*W, *p);
                 ctx.othersLean = SB.value("othersLean", 1.0);
-                ctx.othersWiden = p->teamId.empty() ? 0.0 : SB.value("othersWiden", 0.5); // a free agent leans, not widened
+                ctx.othersWiden = others_new_year_widen(*W); // from the offseason programme
                 ctx.othersLast = p->prevOverall;
             }
             tracks(*p, ctx);
