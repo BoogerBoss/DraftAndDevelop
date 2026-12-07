@@ -70,6 +70,17 @@ From **change of direction** (Locked 2026-12-07):
     running free from 85% of top speed (blending with quickness from 40%, as today), tuned to his 3-cone. Replaces
     `movement_scale` against his position. Take it out of the line-play squeeze (item 12).
 
+
+From **balance** (Locked 2026-12-07):
+18. **Every body's base from balance:** `base_width = 0.8 + 0.5 x balance` today only for linemen (drill.cpp:111);
+    set it for skill players and QBs too (skill_params, qb_params), so every shove, jam, bump and stiff arm reads it.
+19. **Split the tackle rolls:** the held-wrap and arm-tackle knock-down rolls (contact.cpp:800, 814) add both break
+    tackle and balance; read **balance only** there (staying up while held). Break tackle owns tearing free (the
+    break at the attempt, ripping out of a grip).
+20. **Falling forward stays a pair** (no change): leg drive scales his momentum into the pile (contact.cpp:586, 750),
+    balance turns the pile's speed into the forward fall (contact.cpp:967).
+21. **QB sneak:** use his own balance, not the fixed 80 (passplay.cpp:1185).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -155,6 +166,13 @@ From **change of direction** (Locked 2026-12-07):
     talent lift; squeeze from the position's elite.
 37. **The 3-cone** reports change of direction (±0.05 s wobble); own players exact; shown next to the rating.
 38. (Rule) No tendency reads it.
+
+From **balance** (Locked 2026-12-07):
+40. **Balance roll:** Part 12's table (no drill: typical = today's centres, elite +10, ceiling about +16; OL split,
+    LB and Edge separate, K/P/LS 65/75/81); light talent lift; squeeze from the position's elite. Sent as is (today).
+41. **Scout lines** (from tape, no drill): "Stays up through glancing contact" (+3 to 5), "Keeps his feet through
+    contact" (+6), "Almost never goes down on first contact" (elite), "Goes down a little easily" (−3 to 5), "Goes
+    down on first contact" (−6).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

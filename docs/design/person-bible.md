@@ -372,7 +372,33 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (HB, Nickel, Slot heaviest).
   - **Display.** A number plus his 3-cone time. Unreal draws what the sim gives him.
   - Code changes: proposals/184-code-changes.md.
-- **Balance** (`balance`). Staying up in contact. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Balance** (`balance`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** Staying on his feet through contact: a hit, a shove, a grip, a cut block, a bump mid-route. Not
+    tearing free of a grip (break tackle), not pushing the pile (leg drive), not resisting a blocker's push (anchor).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99, no drill (read from tape). It sets how much force it takes to knock him off balance: 99
+    almost never goes down to one man, 75 is the league norm, 50 goes down to glancing contact.
+  - **Creation.** Rolled by Part 12's **balance roll** (#57's no-drill method). No weight or height link (weight
+    already acts as mass); talent lifts it lightly.
+  - **How it moves.** With the speed group in the data (peaks and declines early). ACL and ankle injuries hit it.
+    Practice trains it.
+  - **On the field.**
+    - **Every body's base** comes from his balance (Rob 2026-12-07; today only linemen's): a corner jammed at the
+      line, a receiver bumped mid-route, a defender stiff-armed, a QB shoved in the pocket, a lineman in a block.
+    - **The ball carrier:** the jolt of a big hit (against hit power); **staying up while he's held or hit** (the
+      tackle rolls read balance; tearing free is break tackle's, Rob 2026-12-07); and **falling forward**, as a pair
+      with leg drive (Rob 2026-12-07, option a): leg drive pushes the pile, balance turns the pile's movement into a
+      forward fall instead of being spun down.
+    - **The QB sneak** uses his own balance (today a fixed 80).
+    - Fatigue lowers it.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; scouts read it from tape. Scout lines: **"Stays up through glancing contact"** at 3–5
+    over his position's typical, **"Keeps his feet through contact"** at 6+ over it, **"Almost never goes down on
+    first contact"** at or past his position's elite, **"Goes down a little easily"** at 3–5 under his position's
+    typical, **"Goes down on first contact"** at 6+ under it.
+  - **Value.** Counts in each role's grade by that role's weight (HB, goal-line back, the linemen).
+  - **Display.** A number. Unreal draws stumbles and falls as the sim decides.
+  - Code changes: proposals/184-code-changes.md.
 - **Strength** (`strength`). Raw power, everywhere; it makes anchor, the punch and the drive block work better.
   Locked 2026-11-23 (#89 round 3). **Audit: pending.**
 - **Jumping** (`jumping_reach`; renamed from jumping reach, Rob 2026-12-06; the code key changes in the
@@ -434,9 +460,12 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Vision** (`vision`). Reading holes and the tackler (the AI's juke pick reads it, #178). Locked 2026-11-23
   (#89). **Audit: pending.**
 - **Break tackle** (`break_tackle`). Breaks through off-centre and arm tackles. Locked 2026-11-23 (#89). **Audit: pending.**
+  **Balance ruling (Rob 2026-12-07):** break tackle owns tearing free of the tackle (the break at the attempt,
+  ripping out of a grip); staying up while held or hit is balance's (the tackle rolls no longer add both).
 - **Leg drive** (key still `trucking`; was trucking). Falls forward and pushes the pile. With break tackle high too:
   runs through arm tackles, sometimes through head-on tackles and smaller defenders. Locked 2026-11-18 (02),
-  2026-11-23 (#89). **Audit: pending.**
+  2026-11-23 (#89). **Audit: pending.** **Falling forward is a pair (Rob 2026-12-07):** leg drive pushes the pile; balance
+  turns the pile's movement into a forward fall (the balance entry).
 - **Stiff arm** (`stiff_arm`). The move, separate from break tackle and leg drive (a long receiver with a mean stiff
   arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Juke** (derived, display only): one number made of the five moves below; click it to see them (02 2a). **Audit: pending.**
@@ -1161,6 +1190,28 @@ combine elite; elite trimmed at FB, guard/center, DL, LB and S, where the real b
 | CB | 85 | 95 | 99 | 6.89 / 6.55 / 6.42 |
 | S | 84 | 93 | 98 | 6.92 / 6.62 / 6.45 |
 | K, P, LS | 70 | 80 | 86 | 7.39 / 7.05 / 6.85 (limits 55–90) |
+
+- Staff: Not set (#163, shown, no effect).
+
+## Balance roll (Locked 2026-12-07, Rob)
+No drill (#57's method): typical = today's centre, elite +10, ceiling about +16 (the same bell curve as the speed
+roll). Talent lifts it lightly. Clamped to 0–99.
+
+| Group | Typical | Elite | Ceiling |
+|---|---|---|---|
+| QB | 70 | 80 | 86 |
+| RB | 83 | 93 | 99 |
+| FB | 80 | 90 | 96 |
+| WR | 75 | 85 | 91 |
+| TE | 78 | 88 | 94 |
+| Tackle | 80 | 90 | 96 |
+| Guard / center | 80 | 90 | 96 |
+| DL | 80 | 90 | 96 |
+| Edge | 78 | 88 | 94 |
+| LB | 78 | 88 | 94 |
+| CB | 75 | 85 | 91 |
+| S | 76 | 86 | 92 |
+| K, P, LS | 65 | 75 | 81 |
 
 - Staff: Not set (#163, shown, no effect).
 
