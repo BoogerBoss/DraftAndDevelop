@@ -128,6 +128,28 @@ From **recovery** (Cut 2026-12-07):
     `Game::recovery_of` (game.cpp:424-444), the fills at game.cpp:180, 204, 211, and the card's slot (card.h:199,
     308-310).
 
+From **anticipation** (Locked 2026-12-07; all marked for tuning):
+33. **One reaction lag, steeper:** about 0.03 s at 99, 0.12 at 75, 0.25 at 50, 0.35 at 30, for every reaction read:
+    defenders (passplay.cpp:886 `defender_lag`), pass blockers on a rusher's move (drill.cpp:323, 341;
+    pressure.cpp:313), free blockers on a blitzer (passplay.cpp:3022, 3068), backs' pickup (protect.cpp:416, 443,
+    552), receivers on the ball in the air and the hot read (passplay.cpp:1986; pressure.cpp:360), the centre
+    (passplay.cpp:703, 736). Fixed delays stay on top. Re-tune.
+34. **Read once at a man break:** drop the extra reaction term (coverage.cpp:958, 5.5 − 24 × (anticipation − 0.75));
+    the plant and drive becomes coverage footwork against route running (with the bucket step). The read steps
+    before the pedal (coverage.cpp:935, 18 + 12 × (1 − anticipation)) become a fixed time plus the lag. Re-tune the
+    break.
+35. **The QB's anticipation reads** (the lead, qbread.cpp:365; the look-off, passplay.cpp:720; placement,
+    passplay.cpp:1747): keep, re-tune with the new scale.
+36. **Cut `decisions`** (passplay.h:187 and the `_r()` fallbacks at 217–220, each_mental at 225); tidy the comments
+    that still say decisions (pocket.cpp:166, game.cpp:2470, passplay.cpp:1428, protect.cpp:241, pressure.cpp:379,
+    qbread.cpp:62, 387, 391).
+37. **Drop the stand-ins:** a back's pass-block technique = anticipation − 20 (passplay.cpp:667, 4646 area; read
+    his pass-block technique); the trap read (gaprun.cpp:148) reads play recognition; zone coverage's fallback
+    (passplay.h:57) and pre-snap's (drill.h:37).
+38. **Rename the rushers' `anticipation` field** to recognition (it carries play recognition, sim_team.h:299).
+39. **The AI's judgments use role grades,** not rating averages with anticipation in them: the tackle's matchup
+    (protect.cpp:324), the Cover 0 target (game.cpp:2454), the cover man's grade (qbread.cpp:93).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -267,6 +289,14 @@ From **recovery** (Cut 2026-12-07):
     so the league's average clearing stays the same. Staff and facility multipliers stay.
 58. **Rename healing to recovery** (`healing` → `recovery`) once item 56 has freed the key: data, code, display.
     Healing's own audit comes later; do the rename with it.
+
+From **anticipation** (Locked 2026-12-07):
+59. **Stop sending `decisions`** (sim_team.h:342), with sim item 36.
+60. **Send role grades** the sim's AI judgments need (with sim item 39).
+61. **Scout lines** (against his position group's league average): "Reacts in time" (+3 to 5), "Quick to react"
+    (+6), "Reacts instantly" (the group's top 2.5%), "A beat late to react" (−3 to 5), "Always a step behind the
+    play" (−6). Replace "Sees the game early" (fog.cpp:483); play recognition gets its own lines when ruled.
+62. **The mental roll** stays as is (Part 12; talent link 0.55) until the role weight review replaces the link.
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

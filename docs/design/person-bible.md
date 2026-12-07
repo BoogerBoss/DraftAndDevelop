@@ -546,8 +546,40 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 
 ## 3. Mental
-- **Anticipation** (`anticipation`; was awareness). Reacting before the play develops. Read alone (no longer
-  averaged with play recognition or pre-snap). Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Anticipation** (`anticipation`; was awareness). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** How early he sees the next movement coming after the snap and reacts to it: a receiver's break,
+    a rusher's move, a blitzer coming free, the ball in the air, a crosser coming into his zone. For the QB, timing:
+    throwing before the break. Not what the play is (play recognition), not the coverage (coverage recognition), not
+    before the snap (pre-snap), not how fast his body gets there (the physical ratings).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99, no drill. **One reaction lag for every "he sees it and moves" read: about 0.03 s at 99,
+    0.12 s at 75, 0.25 s at 50, 0.35 s at 30** (Rob 2026-12-07: steep, so a slow reactor really stinks; a 50 is a
+    step late on every break). **Marked for tuning.** Read **once**: the lag is the only anticipation read in a
+    reaction; what happens after he sees it belongs to the skill (at a man break the plant and drive is his coverage
+    footwork against the receiver's route running; on a throw into a zone the break is zone coverage's). Fixed
+    delays stay on top (the read steps before the pedal become a fixed time plus the lag). Chance reads (the timed
+    blitz, the hinge, the late read, the hot route) keep their own tuned slopes. **The QB** (marked for tuning):
+    throws up to 0.30 s before the break at 99; the look-off, 0.2 + 0.6 × anticipation; 30% of where a throw is
+    placed (Rob 2026-12-02).
+  - **Creation.** Part 12's **mental roll** (talent link 0.55 for now; the role weight review at the end of #184 is
+    meant to replace the talent link).
+  - **How it moves.** The mental column (grows latest, lasts longest). Film study and the install periods train it;
+    chemistry (−5 to +3), momentum nudges, a second concussion in three seasons, fatigue (mental), off days, lapses
+    and rust move it.
+  - **On the field.** The reaction lag for every player; the QB's timing reads.
+  - **One owner.** Reacting to what he sees. Out of every blend and stand-in: the QB's `decisions` blend is cut (each
+    QB read already has its owner, Rob 2026-12-02); a back's pass-block technique stops being anticipation − 20; the
+    trap read is play recognition's; the AI's "how good is he" judgments use role grades; zone coverage and
+    pre-snap stop falling back to it.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** No drill; read from tape. Against his position group's league average (mental ratings have no
+    position table): **"Reacts in time"** at 3–5 over it, **"Quick to react"** at 6+ over it, **"Reacts
+    instantly"** at the group's top 2.5%, **"A beat late to react"** at 3–5 under it, **"Always a step behind the
+    play"** at 6+ under it. Replaces "Sees the game early" (which averaged it with play recognition).
+  - **Value.** Counts in each role's grade by that role's weight (QB, Mike, single-high 4; two-high 3). Mental
+    ratings are underweighted today: the role weight review at the end of #184.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Play recognition** (`play_recognition`). Diagnosing the play: run or pass keys, the defensive line's reads,
   play-action and screen keys. **Not a QB rating** (coverage recognition takes his coverage read). Chemistry moves it.
   Locked 2026-11-23 (#89). **Audit: pending.**
@@ -1453,6 +1485,21 @@ Clamped to 0–99.
 - The men in the trenches and the fullback bunch high; receivers, corners and specialists have the widest curves.
 - Staff: Not set (#163, shown, no effect).
 
+## Mental roll (written 2026-12-07, Rob; every mental rating)
+Mental ratings have no position table. Each is rolled around a centre set by his quality, his roles and his age:
+- **Centre** = 46 + 0.55 × (level + talent − 50) (`mentalBase`, `mentalPerTalent`).
+- **Pulled toward his level** by how much his roles weigh the rating: + relevance × (level + talent + 2 − centre) ×
+  0.6, relevance = 0.7 × his role's weight ÷ 5 + 0.3 × his group's best other role's weight ÷ 5 (at most 1).
+- **Age:** +0.8 a year past 22, at most +6.4.
+- **Spread** 8; 5% of rolls are standouts or holes (spread ×2); the shared tails; past 90 squeezed ×0.5; clamped
+  1–99.
+- Per point of level + talent the centre moves 0.55 (a role that doesn't weigh it) to 0.82 (weight 5); one spread
+  of talent (7) is about +4 to +5½. A prospect at 50 centres about 46–49, at 60 about 51–57, at 70 about 57–64.
+- Room ×1.3 (the most of any column), growing latest: a sharp veteran is mostly made by development.
+- **The talent link is a stand-in** (Rob 2026-12-07): the role weight review at the end of #184 is meant to replace
+  it with a balanced overall, so the draft and development sort the mind by what wins on the field.
+- Staff: Not set (#163, shown, no effect).
+
 ## Still to add
 The convert check; ratings, potentials and room; development
 dials; hidden traits; personality; tendencies; preferences; staff job ratings and traits; everything else rolled
@@ -1471,6 +1518,12 @@ Done after every entry is ruled (Rob 2026-12-07).
 2. **Update the injury list** (Rob 2026-12-07): data/health/health.json's injury types name the ratings each one
    dips (primary, secondary). Bring them in line with every ruling: new names (`agility` → quickness, `jumping_reach`
    → jumping), ratings split or moved since, and the types that dip nothing today (low ankle sprain, hip pointer).
+3. **The role weight review** (Rob 2026-12-07): every role's weights set from what each rating actually does in the
+   sim (each rating's swing, 50 → 99, in what the role wins), so the overall is balanced across every rating by what
+   wins on the field. Mental ratings are underweighted today (QB 27% of the overall, most roles 0–10%; anticipation
+   alone 0–12%), though slow-reacting athletes should stink. **The goal is to replace the mental roll's talent link**
+   (Part 12) with that balanced overall: the overall, the draft board and development then sort the mind by its real
+   value.
 
 # Known gaps (for #184)
 Found while building this bible; each goes to the audit, and fixes to the session that owns the code.
@@ -1491,3 +1544,6 @@ Found while building this bible; each goes to the audit, and fixes to the sessio
 10. **Injuries and potential:** progression.md calls #33 approved; #33's header says it isn't.
 11. **Preferences:** #27's master list and 05 S1's list differ; agents' and executives' items aren't defined.
 12. **Stale text:** 05 L2 still has freelancing under Checked out and 05 S4 the old leader tiers (#87 replaced both).
+13. **Man coverage is nearly empty** (found 2026-12-07): since #89 split it (flip hips, coverage footwork, press) and
+    anticipation owns the reaction, it sets only the undercut depth (coverage.cpp:1170), rubs (:1578) and the window
+    (passplay.cpp:2276). What it owns is for its audit.
