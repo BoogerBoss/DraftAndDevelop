@@ -151,7 +151,7 @@ a tight end with a cornerback's legs.
     | CB | 4.12 (86) | 3.89 (97) | 3.82 (99+) |
     | S | 4.15 (84) | 3.9 (96) | 3.81 (99+) |
 
-    **Jumping reach (vertical)**
+    **Jumping reach (vertical)** · **Superseded 2026-12-07** by the Person Bible (jumping: 2 points per inch, 99 = 45 in, new ranges).
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|

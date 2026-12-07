@@ -445,11 +445,40 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (OL, DT, fullback, goal-line back heaviest).
   - **Display.** A number plus his bench reps. Unreal draws what the sim gives him.
   - Code changes: proposals/184-code-changes.md.
-- **Jumping** (`jumping_reach`; renamed from jumping reach, Rob 2026-12-06; the code key changes in the
-  sim session). His jump, added to his standing reach (Part 1 §1, height). **Open option (Rob 2026-12-06): timing
-  the jump** (reaching his top as the ball arrives) may belong to jumping; to explore when this entry is ruled. High-pointing: contested and high throws, breakups at the catch point, batted
-  balls at the line, kick blocks. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Jumping** (`jumping`; renamed from jumping reach, Rob 2026-12-06; the data key is still `jumping_reach` until the
+  code update). **Locked 2026-12-07** (Rob, #184 ruling; replaces #57's vertical scale and ranges).
+  - **Definition.** How high he gets off the ground: his vertical leap. Added to his standing reach (Part 1 §1,
+    height) for his **top reach**. A body rating: how high, not when. **Timing the jump** (being at his top as the
+    ball arrives) is **ball tracking's**, for receivers and defenders at the catch point (Rob 2026-12-07); a badly
+    timed jump reaches only part of his top reach. Swats at the line keep their own timing (anticipation, the
+    height entry).
+  - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99 on one straight scale tied to the **vertical jump: 2 points per inch, 99 = 45 in** (the
+    official record; the 45.5 in tight end record is the freak past it). So 42 in = 93, 39 = 87, 36 = 81, 33 = 75,
+    30 = 69. Absolute. (#57 had 4 points per inch; at that rate the spread inside a position would be double every
+    other rating's.)
+  - **Creation.** Rolled by Part 12's **jumping roll**. No height or weight link (height's was dropped in the height
+    ruling); talent lifts it lightly.
+  - **How it moves.** The speed column (peaks and declines early). Knee injuries hit it hard (ACL, patellar).
+    Practice trains it.
+  - **On the field.** His jump in inches, added to his standing reach for his top reach. It matters only when the
+    ball is above his standing reach: high throws, contested catches, breakups and picks at the catch point, batted
+    balls at the line, kick blocks, each decided by geometry (top reach against the ball's height; replaces the flat
+    "who jumps higher" multiplier on every contested throw, the batted ball's fixed hand height, and the kick block's
+    line average). His own inches, not against his position. **Fatigue lowers it** with the other physical ratings
+    (today it is missed); fatigue's size is reviewed at the end of #184 (the stamina review).
+  - **One owner.** How high he gets up and nothing else.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** The vertical at the combine and pro day (±1 in wobble); the **broad jump**, made from acceleration
+    and jumping (#57), tuned to the real data (typical corner about 124 in, lineman about 105; ±2 in wobble); your
+    own players exact. Scout lines: **"Can jump a little"** at 3–5 over his position's typical, **"Elevates
+    well"** at 6+ over it, **"Rare leaping ability"** at or past his position's elite, **"Limited leaper"** at 3–5
+    under his position's typical, **"Plays below the rim"** at 6+ under it.
+  - **Value.** Counts in each role's grade by that role's weight (outside corner, boundary receiver, flex tight end).
+  - **Display.** A number plus his vertical. Unreal draws the jump the sim gives him.
+  - Code changes: proposals/184-code-changes.md.
 - **Stamina** (`stamina`). In-game energy: what a play costs him. Locked 2026-11-23 (#89). **Audit: pending.**
+  **Fatigue's size is reviewed at the end of #184** (Rob 2026-12-07; see "Reviews at the end of #184" below).
 - **Toughness** (`toughness`). Less wear per hit (#32), and plays through an in-game injury without the usual drop
   (#93); management's injury model. Buy-in moves it. Locked 2026-11-23 (#89 round 2). **Audit: pending.**
 - **Recovery** (`recovery`). How fast energy comes back: between plays in a game, and mid-week fatigue. Locked
@@ -1285,12 +1314,45 @@ best bench on record).
   guard/center (about 1 in 850).
 - Staff: Not set (#163, shown, no effect).
 
+## Jumping roll (Locked 2026-12-07, Rob)
+The same bell curve as the speed roll. Talent lifts it lightly. Clamped to 0–99 (specialists 55–90). Scale: 2 points
+per inch of vertical, 99 = 45 in (inches = (rating − 9) ÷ 2). Checked against docs/research/measurables-by-position.md
+(rounds 1–3 typical, combine elite, ceilings beside the best on record).
+
+| Group | Typical | Elite | Ceiling | Vertical, in (typical / elite / ceiling) |
+|---|---|---|---|---|
+| QB | 73 | 84 | 90 | 32 / 37½ / 40½ |
+| RB | 80 | 91 | 97 | 35½ / 41 / 44 |
+| FB | 76 | 86 | 92 | 33½ / 38½ / 41½ |
+| WR | 82 | 93 | 99 | 36½ / 42 / 45 |
+| TE | 78 | 88 | 94 | 34½ / 39½ / 42½ |
+| Tackle | 67 | 79 | 86 | 29 / 35 / 38½ |
+| Guard / center | 66 | 77 | 83 | 28½ / 34 / 37 |
+| DL | 68 | 79 | 85 | 29½ / 35 / 38 |
+| Edge | 77 | 87 | 93 | 34 / 39 / 42 |
+| LB | 80 | 91 | 97 | 35½ / 41 / 44 |
+| CB | 83 | 93 | 99 | 37 / 42 / 45 |
+| S | 83 | 92 | 97 | 37 / 41½ / 44 |
+| K, P, LS | 69 | 79 | 85 | 30 / 35 / 38 (estimate) |
+
+- WR ceiling 99 (Rob 2026-12-07).
+- Staff: Not set (#163, shown, no effect).
+
 ## Still to add
 The convert check; ratings, potentials and room; development
 dials; hidden traits; personality; tendencies; preferences; staff job ratings and traits; everything else rolled
 when a person is made.
 
 ---
+
+# Reviews at the end of #184
+Done after every entry is ruled (Rob 2026-12-07).
+1. **The stamina review: fatigue's size.** Below 80 energy every physical rating drops 0.3 points per energy point and
+   technical and mental 0.1 (rulebook 25; at 60 energy physical −6). The ratings are now on real scales with
+   different units per point, so a flat −6 costs very different amounts: +0.12 s on the 40, +0.06 s on the split,
+   +0.12 s on the shuttle, +0.2 s on the 3-cone, 6 bench reps, 3 in of vertical. Rule fatigue in real units across
+   every physical rating at once (an idea: "tired" about 2–3% of each measurable, "exhausted" about 5–6%).
+   **Jumping must be included** (today the sim misses it).
 
 # Known gaps (for #184)
 Found while building this bible; each goes to the audit, and fixes to the session that owns the code.

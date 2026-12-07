@@ -102,6 +102,19 @@ From **strength** (Locked 2026-12-07):
     linebacker filling downhill stops the guard in the hole, a 225 lb one less often.
 26. **No line-play squeeze on strength** (item 12's list).
 
+
+From **jumping** (Locked 2026-12-07):
+27. **Jump in inches from the rating** (2 points per inch, 99 = 45 in: inches = (rating − 9) / 2), added to standing
+    reach for top reach (item 2). Every air contest by geometry: replaces `kJumpEdge` / `kJumpSwat` on every
+    contested throw (passplay.cpp:176-180, 2301-2332), the batted ball's fixed hand height (`kBatReach0 +
+    kBatReachK x jump`, passplay.cpp:1887; items 4-6), and the kick block's line-average factor (game.cpp:885).
+28. **Timing the jump is ball tracking's:** at the catch point, the receiver's and the defender's ball tracking set
+    how close to his top reach he is when the ball arrives (a badly timed jump reaches part of it). Defenders' ball
+    tracking gets its first read. Swats at the line keep anticipation (item 5).
+29. **Jumping tires:** today `tire()` lowers the card copy but not the `jumping_reach` field the sim reads
+    (energy.cpp:43, 59); include it with the physical ratings. Fatigue's size waits for the stamina review at the
+    end of #184.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -203,6 +216,15 @@ From **strength** (Locked 2026-12-07):
     rep wobble; own players exact; shown next to the rating.
 44. **Scout lines:** "Adequate strength" (+3 to 5), "Plays strong" (+6), "Rare raw power" (elite), "Could use more
     strength" (−3 to 5), "Lacks functional strength" (−6).
+
+From **jumping** (Locked 2026-12-07):
+45. **Send jumping as is** (absolute), not against his position (`Reader::move("jumping_reach")`, sim_team.h:309).
+46. **Jumping roll:** Part 12's table (K/P/LS 55–90); light talent lift; squeeze from the position's elite; no height
+    link (item 4).
+47. **The vertical** (±1 in wobble) and **the broad jump** (from acceleration and jumping, tuned to the real data:
+    corner about 124 in, lineman about 105; ±2 in wobble); own players exact; shown.
+48. **Scout lines:** "Can jump a little" (+3 to 5), "Elevates well" (+6), "Rare leaping ability" (elite), "Limited
+    leaper" (−3 to 5), "Plays below the rim" (−6).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
