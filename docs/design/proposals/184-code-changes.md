@@ -220,6 +220,15 @@ From **leadership** (Locked 2026-12-07; a 1–20 personality trait; marked for t
 62. **A leader's big play:** the boost continuous from 10, full at 20 (momentum.cpp:69, was from 12).
 63. **Leadership leaves the rating card** (card.h:30, 118, 205); it comes as a trait (as resilience does).
 
+From **motor** (Locked 2026-12-07; was the hustle rating; a 1–20 trait; marked for tuning):
+64. **Rename `hustle` → `motor`**, read on 1–20 (h = (motor − 1) / 19): the chase (contact.cpp:461: sprint 0.2 + 2.5 h²
+    s, then ease to 0.4 + 0.5 h), the lineman to the ball made continuous (passplay.cpp:4136; was flat from 75 up),
+    blocks once the play has passed him (passplay.cpp:181 downfield finish). Off the rating card; a trait.
+65. **The playside late shed is run blocking's:** drop hustle from the run-block finish (drill.cpp:177-182); the hold
+    and the shed come from the run-block ratings against block shedding.
+66. **Buy-in on the day:** his motor × 0.80 to × 1.10 by buy-in in games (from management, item 81). A loafed play
+    still sets it to nothing for that snap (passplay.cpp:4547-4555).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -415,6 +424,17 @@ From **leadership** (Locked 2026-12-07):
     80 and 10 seasons; staff_life.cpp:837-850).
 79. **Character notes:** "A natural leader others follow" (top 2.5%), "Leads by voice and example" (~14+), "Respected in
     the room" (~12–13), "Keeps to himself" (~8–9), "Not a leader" (~7 or less); estimated by character scouting.
+
+From **motor** (Locked 2026-12-07):
+80. **Hustle becomes Motor, a 1–20 personality trait:** out of ratings.json and every rating list; into the
+    personality traits (Grinder and Competitor list it high); existing saves convert 1 + 19 × hustle / 99; out of role
+    weights (the gunner's 3) and archetype pushes; add `motor` to mentoring.json drift.traits; remove its formula
+    (progression.cpp `leadership_hustle_week`, progression.json hustle) and the mood term; practice.json
+    `neverTrained` drops it.
+81. **Buy-in:** sends his motor × 0.80 to × 1.10 on the day (replaces the −4 to +2 points).
+82. **Scouting:** motor is read from tape, much more accurately than other personality (fog); notes "Relentless
+    motor" (top 2.5%), "Plays hard every snap" (~15+), "Good effort" (~12–14), "Effort comes and goes" (~7–8), "Takes
+    plays off" (~6 or less).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

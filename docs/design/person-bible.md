@@ -28,7 +28,7 @@ design docs and both code sessions follow it.
   system. Each entry names its reader.
 - **One owner per effect** (#89): a moment on the field is decided by one rating; two ratings don't share a job.
 - **Ratings are how well; tendencies are what he chooses** (#74). A tendency never adds quality.
-- **Hustle is not ability:** kept out of role grades and overalls (#92). Hidden traits stay out of the overall too
+- **Motor is not ability:** effort (motor, a personality trait since 2026-12-07) stays out of role grades and overalls (#92). Hidden traits stay out of the overall too
   (#91).
 - **Extreme mismatches dominate:** an elite rating against a poor one should usually win, clearly.
 - **No absolute rules on the field:** every effect is a tendency (usually, works badly), never "never" or "always".
@@ -71,7 +71,8 @@ reads are Not set, and an entry shows only Key, Definition and Status.
 made of others: **juke** (its five parts), **pass block** and **run block** (display only).
 
 **Growth columns** (progression.md §1, 00 §5): size, strength and power and speed and movement have **hard**
-potentials; technical and mental have **soft** potentials (+3 at steep cost). Leadership and hustle sit outside.
+potentials; technical and mental have **soft** potentials (+3 at steep cost). (Leadership and hustle, which sat outside, are
+personality traits since 2026-12-07: leadership and motor.)
 
 ## 1. Body (measured facts)
 Audited 2026-12-05 (#184), code on main. Body values are stored in management (mgmt/include/footballmgmt/player.h:149)
@@ -480,7 +481,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Stamina** (`stamina`). **Locked 2026-12-07** (Rob, #184 ruling).
   - **Definition.** His in-game engine: how much energy a play costs him, and how fast it comes back between plays
     (the refill joined stamina when recovery was cut, Rob 2026-12-07). Not tiredness from day to day or wear between
-    games (healing), not playing through hits and injuries (toughness), not effort (hustle).
+    games (healing), not playing through hits and injuries (toughness), not effort (motor).
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill (read from tape and practice). The same snap costs him **×0.65 energy at 99, ×0.82
     at 75, ×1.0 at 50**: a 99 runs about half again as many hard snaps as a 50 before he tires. It also sets his
@@ -497,7 +498,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     high-stamina bell cow takes nearly every carry). The coaches rotate tired players out by energy. Stamina itself
     never tires (the engine, not the legs). **What fatigue does to his ratings is the stamina review at the end of
     #184.**
-  - **One owner.** The cost, the capacity and the refill in a game; day-to-day refills are healing's; hustle stays
+  - **One owner.** The cost, the capacity and the refill in a game; day-to-day refills are healing's; motor stays
     out of it.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Scout lines: **"Decent conditioning"** at 3–5 over his position's
@@ -711,9 +712,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 - ~~**Leadership**~~: **moved to Part 3, Personality, as a 1–20 trait** (Rob 2026-12-07, #184 ruling; reverses 02
   2b's move to a 0–99 rating). See Leadership there.
-- **Hustle** (`hustle`). Effort and motor, **not ability** (pursuit is the ability): chasing a play going away,
-  finishing blocks, backside effort, how hard he's going at the whistle. Buy-in moves it, mood doesn't; it grows
-  with personality, age and experience (progression §9). Kept out of role grades and overalls. Locked 2026-11-23 (#89), 2026-12-03 (#4). **Audit: pending.**
+- ~~**Hustle**~~: **became Motor, a 1–20 personality trait** (Rob 2026-12-07, #184 ruling). See Motor in Part 3.
 - **Coverage recognition** (key still `finding_space` in data; replaced finding space). Reads the coverage (man or
   zone, single- or two-high, rotations, disguises) and adjusts. Catchers: the right branch of an option route,
   throttling down and settling in zone windows, staying on the move against man. QB: **what he sees** after the
@@ -805,7 +804,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Tackling** (`tackling`). Tackles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hit power** (`hit_power`). Big hits, forced fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Pursuit** (`pursuit`). Angles to the carrier: the ability (hustle is the effort). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Pursuit** (`pursuit`). Angles to the carrier: the ability (motor is the effort). Locked 2026-11-23 (#89). **Audit: pending.**
   - **Takes over reading the carrier** (Rob 2026-12-07, from play recognition; was Rob 2026-12-05): what arriving
     hot costs him (contact.cpp:36) and seeing a dive is his last chance (contact.cpp:696). Size it at its audit.
 - **Anchor** (`anchor`). Not getting pushed back, against **one** blocker: offensive and defensive linemen. The
@@ -845,7 +844,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 | Proficiency (position and scheme) | technical ratings, pre-snap, scheme discipline, play recognition | while learning |
 | Morale (#87) | his key technical ratings (Happy +1 … Checked out −10), loafing odds | weeks |
 | Chemistry (#87) | trigger (was anticipation), play recognition, pre-snap; short and medium routes, coverage recognition, zone coverage, line technique (−5 to +3) | seasons |
-| Buy-in (#87) | scheme discipline (−8 to +2), hustle (−4 to +2) (toughness and the freelancing odds dropped, Rob 2026-12-07: freelancing is scheme discipline's) | weeks to months |
+| Buy-in (#87) | scheme discipline (−8 to +2), motor's effort on the day (×0.80 to ×1.10, not the trait) (toughness and the freelancing odds dropped, Rob 2026-12-07: freelancing is scheme discipline's) | weeks to months |
 | In-game energy | physical and mental, as he tires | plays |
 | Off days, lapses, clutch | technical and mental (Part 2) | games, snaps |
 
@@ -897,9 +896,9 @@ Not hidden traits: **potential** (the development profile, progression.md) and *
 
 ---
 
-# Part 3: Personality (10 traits, 1–20)
+# Part 3: Personality (11 traits, 1–20)
 
-Everyone has all ten (#27; leadership joined 2026-12-07). Hidden, revealed by scouting and much faster by interviews; shown as a derived
+Everyone has all eleven (#27; leadership and motor joined 2026-12-07). Hidden, revealed by scouting and much faster by interviews; shown as a derived
 personality archetype plus notes (02 F8). Drifts slowly within a per-season cap by age (22 and under ±1.25 … 31+
 ±0.05), toward the staff's personality if he takes coaching, with team culture and mentors; **events change mood
 and behaviour, never personality** (00 §6). Complacency is behaviour (low work ethic + high financial ambition after a
@@ -927,7 +926,7 @@ payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
     calling a players-only meeting. On the field: a leader is **less dragged down when momentum turns against his
     team** and **his big plays swing it back** ("leads out of it"). Each man for himself, never team-wide (Rob
     2026-12-07). Not his own bounce-back from his mistakes (resilience), not evening out swings both ways
-    (consistency), not effort (hustle). Kept out of role grades and overalls (personality, not ability).
+    (consistency), not effort (motor). Kept out of role grades and overalls (personality, not ability).
   - **Who carries it.** Everyone, players and staff (#163; what it means for coaches is for the staff audit).
   - **Standard.** 1–20. Marked for tuning:
     - **Momentum against:** his dip ×(1 − lead × (leadership − 10) / 10), lead about 0.5–0.6 (×0.4–0.5 at 20);
@@ -949,6 +948,37 @@ payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
     12–13), **"Keeps to himself"** (about 8–9), **"Not a leader"** (about 7 or less).
   - **Value.** Out of the overall; valued on its own (voices, captaincy, contracts and trades that pay for a leader).
   - **Display.** As a personality trait (estimated), plus his voice tier.
+  - Code changes: proposals/184-code-changes.md.
+- **Motor** (`motor`; was the hustle rating). **Locked 2026-12-07** (Rob, #184 ruling; a 1–20 personality trait).
+  - **Definition.** Effort, **not ability** (pursuit is the ability to close): how long he keeps going full speed
+    when the play goes away from him, keeping a block working once the play has passed him, still going at the
+    whistle. **A playside block's hold and the defender's late shed are run blocking's** (Rob 2026-12-07: motor no
+    longer stretches them). A loafed play (morale) is no effort for one snap. Kept **out of role grades and
+    overalls** (personality, not ability).
+  - **Who carries it.** Everyone; read on the field for everyone; staff carry it too (#163).
+  - **Standard.** 1–20, **marked for tuning**:
+
+    | | 20 | 15 | 10 | 6 |
+    |---|---|---|---|---|
+    | Keeps sprinting after a carrier running away | 2.65 s | 1.6 s | 0.8 s | 0.4 s |
+    | Then eases to (of his sprint) | 90% | 78% | 65% | 55% |
+    | Keeps working a block once the play has passed him | ×1.24 | ×1.0 | ×0.75 | ×0.55 |
+    | A lineman chasing to the ball (continuous, no flat top) | 100% | 92% | 85% | 79% |
+
+    **Buy-in** sets his effort on the day: ×0.80 to ×1.10 of his motor in games (marked for tuning); the trait itself
+    never moves with buy-in. A loafed play takes it to nothing for that snap.
+  - **Creation.** The personality roll (archetype profile or the free-trait curve); the Grinder and Competitor
+    archetypes list it high.
+  - **How it moves.** The shared personality drift (#8 M11: mentor, room, team leaders, age limits). No mood term,
+    no separate decline.
+  - **One owner.** Effort when the play is away from him. Closing is pursuit's; a play off is loafing's (morale); the
+    playside block is run blocking's.
+  - **Tendencies.** Pushes none; styles may use it.
+  - **Scouting.** Unlike most traits, plain on tape: scouts read it much more accurately than other personality.
+    Notes: **"Relentless motor"** (top 2.5%), **"Plays hard every snap"** (about 15+), **"Good effort"** (about
+    12–14), **"Effort comes and goes"** (about 7–8), **"Takes plays off"** (about 6 or less).
+  - **Value.** Out of the overall (the gunner's weight of 3 removed); contracts and scouting value a high motor.
+  - **Display.** As a personality trait (well scouted).
   - Code changes: proposals/184-code-changes.md.
 
 ---
@@ -997,8 +1027,8 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
   back (Rob 2026-12-07; see Scheme discipline).
 
 Covered elsewhere, not tendencies: grabbing when beaten (penalty proneness), slides (aggression), keeps it on the
-option (coverage recognition), jumping the count (get-off), playing to the whistle (hustle, with dirtiness and
-penalty proneness), hustle (a rating, never a tendency).
+option (coverage recognition), jumping the count (get-off), playing to the whistle (motor, with dirtiness and
+penalty proneness), motor (a personality trait, never a tendency).
 
 ## Coach tendencies (#95; players carry them asleep, T7)
 - **Aggression** and **Patience**: shared with players (a GM's aggressive ↔ cautious is aggression). **Audit: pending.**
@@ -1027,7 +1057,7 @@ Coach tendencies drift continuously at #137's judgement sizes (#4 Q3, 2026-12-03
   more assignment errors; Expert a small bonus. Locked 2026-11-19 (#3). **Audit: pending.**
 - **Role grade.** His ratings through the role's weights (1–5, Rob's #108 lists), technical ratings scaled by
   proficiency. Locked 2026-11-30 (#108). **Audit: pending.**
-- **Overall.** His best role grade; display only, the sim never reads it. Value and pay read it. Hustle and hidden
+- **Overall.** His best role grade; display only, the sim never reads it. Value and pay read it. Motor and hidden
   traits stay out. Re-weighting by the rating-effect test is #92 (approved 2026-12-01). **Audit: pending.**
 - **Play style** (#108): one per player, from ratings with the tendencies Rob put in them; display only. **Audit: pending.**
 
@@ -1275,7 +1305,7 @@ Every number is a placeholder to tune.
   arrow and reasons, never a number. Locked 2026-11-23 (#87 A). **Audit: pending.**
 - **Buy-in** (the team, two lines: the head coach and you). Do they believe in the coach and you? The voice-weighted
   average of relationships with the head coach and with you; moved by results against expectations, how you treat
-  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline (−8 to +2) and hustle (−4 to +2)
+  people, fairness, coach fit and the head coach's Influence. Moves scheme discipline (−8 to +2) and motor's effort on the day (×0.80 to ×1.10)
   (toughness dropped, Rob 2026-12-07: toughness is the body; its own freelancing odds cut, Rob 2026-12-07:
   freelancing is scheme discipline's, which buy-in moves). Locked 2026-11-23 (#87 B). **Audit: pending.**
 - **Voices** (each player). Team leaders (at most 3) · Locker room voices · Core players · Low sway: earned standing ×
