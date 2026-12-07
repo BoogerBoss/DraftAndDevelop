@@ -5031,3 +5031,22 @@ export) is the debug view: it shows the truth beside each fogged value.
 - Three-team trade verdicts with every team's own valuation appear only in the debug view.
 - Settings: `data/ai/philosophies.json` publicRead.revealDeals (8); `data/ai/reasons.json` (the public lines; the lean
   and label phrases feed only the why line).
+
+## 57. Bad contracts in trades (#146, Rob 2026-12-07)
+
+Before this, a player's pay entered his trade value only as a multiplier (at most 0.4 to 1.6 times what he brings on
+the field), so no contract could make him worth less than nothing and any bad deal could be given away for free.
+
+- **The burden:** when a team weighs a trade, each player in it whose cap hit is over **1.3 x his market value** (what
+  he'd earn as a free agent today) carries a burden: the overpay in each of the next four seasons, priced in cap
+  dollars at that team's cap pressure for the season (the cap planner's price, 0.67 value points per $1 million in
+  base-season dollars, x the pressure, never below 0.5 even for a team with lots of room).
+- The team **taking** him counts the burden against the deal; the team **sending** him counts it as relief. Below 1.3 x
+  his market, the old multiplier alone prices the contract, so fair and slightly rich deals trade as before.
+- A dump refused for this reason says so: "his contract costs more than he brings: add something to take it on". A
+  sweetener (a pick or a player) that covers the burden gets it done, as in real cap dumps.
+- The AI's own cap dumps already escalate (no pick, a late pick, its best pick, then the forced dump the league
+  requires for compliance); they now need the sweetener more often.
+- Measured (probe): a 32-year-old 86 on 4 x $73 million (three times his market, two years guaranteed) is refused for
+  free (worth 36 to the taker, burden 56) and taken with a first-round pick attached. Measured (4 seeds x 5 seasons, against the same run before #146): trades a year 100-111 (before 103-112), player trades 61-72 (65-72), deadline deals 12-16 a season (12-19), cap dumps 3-11 a season (2-16); trade values against the truth r 0.67-0.71 (0.65-0.72); no new FAILs.
+- Settings: `data/ai/valuation.json` trades.contractBurden (from 1.3, pressureMin 0.5).

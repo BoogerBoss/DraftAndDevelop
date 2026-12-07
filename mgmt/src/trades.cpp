@@ -16,6 +16,7 @@
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/cap_planner.h"
 
 #include <algorithm>
 #include <cmath>
@@ -324,6 +325,24 @@ std::string check_trade(const World& w, const TradeProposal& t)
     return "";
 }
 
+double contract_burden(const World& w, const std::string& team, const Player& p)
+{
+    const auto c = w.contracts.find(p.id);
+    if (c == w.contracts.end() || !w.teams.count(team)) return 0;
+    const Json& B = TV(w).at("contractBurden");
+    const int s = cap_season(w);
+    const double mkt = static_cast<double>(market_apy(w, p, s));
+    if (mkt <= 0) return 0;
+    const CapPlan& plan = cap_plan(w, team);
+    const double from = B.value("from", 1.3), pMin = B.value("pressureMin", 0.5);
+    double cost = 0;
+    for (std::size_t y = 0; y < 4; ++y) {
+        const double over = static_cast<double>(cap_hit(w, c->second, s + static_cast<int>(y))) - from * mkt;
+        if (over > 0) cost += over / 1e6 * std::max(pMin, plan.seasons[y].pressure) * plan.dollarValue;
+    }
+    return cost;
+}
+
 TradeValuation evaluate_trade(const World& w, const std::string& team, const TradeProposal& t)
 {
     TradeValuation v;
@@ -409,8 +428,14 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
             inPickValue[list[i].second] = list[i].first * m;
         }
     }
-    v.give = givePlayers + givePicks;
-    v.get = getPlayers + getPicks - slotCost;
+    // #146: a bad contract coming in is a burden; one going out is relief
+    double burdenIn = 0, burdenOut = 0;
+    for (const auto& id : inPlayers)
+        if (const Player* p = w.player(id)) burdenIn += contract_burden(w, team, *p);
+    for (const auto& id : outPlayers)
+        if (const Player* p = w.player(id)) burdenOut += contract_burden(w, team, *p);
+    v.give = givePlayers + givePicks + burdenIn;
+    v.get = getPlayers + getPicks - slotCost + burdenOut;
     // AV6 (#9 section 9): the GM's trades rating: his judgement noise on what comes in (+/- up to noiseAtOne at
     // trades 1, none at 20), fixed for this proposal on this day
     {
@@ -430,6 +455,10 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
     v.accept = v.get >= v.give * (1.0 + margin) && v.get > 0;
     v.reason = v.accept ? "fair" : v.get < v.give ? "giving_more" : "not_enough";
     v.why = v.accept ? "fair for us" : (v.get < v.give ? "we'd be giving more than we get" : "not enough over what we give");
+    if (!v.accept && burdenIn > 0 && v.get > 0 && v.get >= (v.give - burdenIn) * (1.0 + margin)) {
+        v.reason = "bad_contract";
+        v.why = "his contract costs more than he brings: add something to take it on";
+    }
 
     // the star floor (section 4.4): for a top player at his position, the package's two best assets >= the share of him
     for (const auto& id : outPlayers) {
