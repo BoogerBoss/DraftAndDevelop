@@ -49,6 +49,8 @@
    "lines": ["{kicker} is {kicker_season_fg} on the season.", "{kicker} has made {kicker_season_fg} this year."]},
   {"id": "kset.fifty", "event": "KickSetup", "speaker": "pbp", "when": {"kick_distance": {"min": 50}, "kicker_season_fg50_att": {"min": 1}}, "priority": 1,
    "lines": ["{kicker} is {kicker_fifty} from fifty yards and beyond this season.", "From fifty-plus, {kicker} is {kicker_fifty} this year."]},
+  {"id": "kset.quarter_open", "event": "KickSetup", "speaker": "pbp", "when": {"quarter_open": 1, "quarter": [2, 4]}, "priority": 5,
+   "lines": ["The teams change ends, and the {kicking} open the {quarter} quarter with a field goal try. {kicker}, from {distance} yards.", "To start the {quarter} quarter, {kicker} lines up a {distance}-yard try for the {kicking}.", "The {kicking} open the {quarter} quarter by sending out {kicker}. It's a {distance}-yard try."]},
   {"id": "kset.beyond", "event": "KickSetup", "speaker": "pbp", "when": {"kicker_beyond_long": 1, "kicker_season_fg_long": {"min": 1}, "kick_distance": {"min": 45}}, "priority": 1,
    "lines": ["This would be the longest of the season for {kicker}. His best so far is {kicker_season_long} yards.", "{kicker}'s long this season is {kicker_season_long} yards. This one is farther."]},
 

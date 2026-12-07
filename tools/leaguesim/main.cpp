@@ -119,10 +119,11 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why)
     std::ostringstream o;
     o << "Week " << weeks + 1 << ", " << w.L.team(g->away).fullName << " at " << w.L.team(g->home).fullName << " (after " << weeks
       << " weeks through the sim; names, backgrounds and season memory from management)\n";
-    int shown = -2;
+    int shown = -2, shown_q = -1; // a new heading for each snap, and when the quarter turns (the break, then the new quarter's first play)
     for (const fcall::Line& l : b.booth->lines()) {
-        if (l.snap != shown) {
+        if (l.snap != shown || l.quarter != shown_q) {
             shown = l.snap;
+            shown_q = l.quarter;
             const int c = static_cast<int>(l.clock);
             char head[32];
             std::snprintf(head, sizeof head, "Q%d %2d:%02d", l.quarter, c / 60, c % 60);

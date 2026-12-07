@@ -136,13 +136,14 @@ const std::vector<std::string> kKickFacts = {
     "foul_yards", "foul_first_down", "tied_before", "roll", "roll2",
     // Tier 3: the down before a kick (a punt or a kick in going-for-it country), the flag's count, the kneel
     "down", "distance", "yardline", "to_goal", "fg_range_now", "timeouts_off", "timeouts_def", "ends_game", "kneel_first",
-    "offsetting", "foul_repeat", "flag_again", "flag_count_team", "flagged_home", "next_first", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number"};
+    "offsetting", "foul_repeat", "flag_again", "flag_count_team", "flagged_home", "next_first", "quarter_open", "off_rush_today", "has_fouler", "has_fouler_pos", "fouler_nth", "has_fouler_number"};
 const std::vector<std::string> kKickTokens = {
     "payoff_who", "kicking", "receiving", "kicker", "returner", "distance", "ret", "spot_next", "next_down_distance", "lead_score", "leader",
     "trailer", "foul_words", "flagged", "pbp", "analyst", "drive_plays", "drive_yards", "drive_time", "kicker_game",
     "kicker_season_fg", "kicker_season_long", "kicker_fifty", "foul_yards", "margin_words", "score_before", "leader_before",
     "trailer_before", "qb", "timeouts_def_words", "timeouts_off_words", "clock", "spot", "down_distance", "ref_foul", "ref_foul_lower",
-    "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "off_rush_words", "fouler", "fouler_pos", "fouler_nth", "fouler_number"};
+    "ref_side", "ref_side_cap", "ref_call", "ref_head", "foul_nth", "flag_nth", "off_rush_words", "fouler", "fouler_pos", "fouler_nth", "fouler_number",
+    "quarter"};
 const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {"ret", "returned", 1, 1},
                                            {"leader", "tied_now", 0, 0},       {"trailer", "tied_now", 0, 0},
                                            {"foul_words", "foul", 1, kAny},      {"flagged", "foul", 1, kAny},
@@ -722,6 +723,14 @@ void Booth::payoffs(Facts& f, const fsim::PlayRecord& rec, int o, int df)
     }
 }
 
+void Booth::dd_check(const std::string& text)
+{
+    if (dd_next_text_.empty()) return;
+    std::string said = text;
+    for (char& ch : said) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    if (said.find(dd_next_text_) != std::string::npos) dd_said_ = dd_next_;
+}
+
 void Booth::say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow)
 {
     mem_.add_to(facts, index_);
@@ -736,6 +745,9 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     // instead of said again as new (week 14 replay, 2026-12-04)
     for (auto it = lines_.rbegin(); it != lines_.rend() && it->snap == index_; ++it)
         for (const std::string& s : it->says) facts["snap_" + s] = 1;
+    // the next down and distance is already said on this snap ("Third and eight for the Forge."): Harmon's next beat
+    // doesn't open with it again (week 14 v8, 2026-12-07)
+    if (!dd_next_text_.empty() && dd_said_ == dd_next_) facts["snap_next_dd"] = 1;
     const Pick p = choose(rules_, event, facts, mem_, rng_, index_, [&](const std::string& t) { return token(t); });
     if (!p) return;
     Line l;
@@ -794,6 +806,7 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     }
     l.why = why.str();
     lines_.push_back(l);
+    dd_check(l.text);
     cursor_ = at + l.seconds + 0.5;
     // Angles said rest (an angle rule's topic is "angle:<name>").
     if (p.rule->response.topic.rfind("angle:", 0) == 0) {
@@ -1394,6 +1407,7 @@ void Booth::segments_before(const PlayRecord& rec)
             elsewhere(last_quarter_); // a score from elsewhere
         }
         last_quarter_ = rec.quarter;
+        quarter_open_ = true; // the new quarter's first play (a kick says so: week 14 v7, 2026-12-07)
     }
     const int half = rec.quarter <= 2 ? 0 : 1;
     if ((rec.quarter == 2 || rec.quarter == 4) && rec.clock <= 1200 && !warned_[half] && !new_quarter) {
@@ -1494,10 +1508,11 @@ void Booth::injury_facts(Facts& f, const InjuryNote& n, const PlayRecord& rec)
             if (hurt || !info_.full_name || info_.full_name(n.team, c).empty()) continue;
             tok_person_["inj_sub"] = {n.team, c};
             f["has_inj_sub"] = 1;
-            // he has made a play today already (a tackle, a catch, a carry): not "cold off the bench" (review 2026-12-03)
+            // he has made a play today already (a tackle, a catch, a carry, a pass broken up): not "cold off the bench" (review 2026-12-03)
             const auto seen = tally_[std::size_t(n.team)].find(c);
             f["inj_sub_seen"] = seen != tally_[std::size_t(n.team)].end() &&
-                                (seen->second.tackles + seen->second.catches + seen->second.rush + seen->second.att + seen->second.sacks + seen->second.picks) > 0;
+                                (seen->second.tackles + seen->second.catches + seen->second.rush + seen->second.att + seen->second.sacks + seen->second.picks +
+                                 seen->second.other_plays) > 0;
             break;
         }
     }
@@ -1795,6 +1810,7 @@ void Booth::presnap(const fsim::GameState& s, const PreSnapLook* look)
     f["spot_said"] = spot_said_.first == o && spot_said_.second == int(rec.yardline);
     // the last result said this down and distance ("Third and one for the Skyline."): the set-up says something new
     f["dd_said"] = dd_said_[0] == o && dd_said_[1] == int(rec.down) && dd_said_[2] == int(rec.distance);
+    dd_next_text_.clear();
     // the same down again (a flag before or on the last snap): "the first third down of the day" is already behind them
     f["down_again"] = rec.down >= 2 && last_down_.first == o && last_down_.second == int(rec.down);
     gap_ = f["hurry"] > 0 ? 22 : 38;
@@ -1864,6 +1880,7 @@ void Booth::record(const PlayRecord& rec, const After& after, const SnapDetail* 
         if ((drive_.team == t && drive_.after_turnover) || (rec.turnover && rec.offense != t)) game_[std::size_t(t)].pts_off_to += d;
     }
     score_ = after.score;
+    quarter_open_ = false;
     last_kind_ = int(rec.kind);
     last_down_ = {int(rec.offense), int(rec.down)};
 }
@@ -2131,6 +2148,7 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     f["down_again"] = rec.down >= 2 && last_down_.first == o && last_down_.second == int(rec.down);
     spot_said_ = {-1, -1};
     dd_said_ = {-1, -1, -1};
+    dd_next_text_.clear();
     const int end_yl = std::clamp(int(rec.yardline) + static_cast<int>(std::lround(gain)), 1, 99);
     tok_["spot_end"] = spot_words(end_yl, off, def);
     tok_["spot_next"] = spot_words(after.yardline, info_.team[std::size_t(after.offense)], info_.team[std::size_t(1 - after.offense)]);
@@ -2235,11 +2253,13 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     }
     if (wiped) say("FlagResult", "result", f, cursor_, rec.quarter, clock);
     else say("Result", "result", f, std::max(cursor_, play_end + (big ? 4.0 : 0.7)), rec.quarter, clock); // a score or a turnover: the crowd first
-    if (!lines_.empty() && lines_.back().slot == "result" && !after.over) {
-        std::string said = lines_.back().text, dd = tok_["next_down_distance"];
-        for (char& ch : said) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        for (char& ch : dd) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        if (!dd.empty() && said.find(dd) != std::string::npos) dd_said_ = {int(after.offense), int(after.down), int(after.distance)};
+    // From here to the next set-up, any line that says the next down and distance counts (say()): the result's
+    // "Third and seven coming up", or Harmon's "Third and seven is the down the Forge wanted" (week 14 v7, 2026-12-07)
+    if (!after.over) {
+        dd_next_text_ = tok_["next_down_distance"];
+        for (char& ch : dd_next_text_) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        dd_next_ = {int(after.offense), int(after.down), int(after.distance)};
+        if (!lines_.empty() && lines_.back().snap == index_) dd_check(lines_.back().text);
     }
     // A roster first (his first touch: a debut, a new team, playing hurt) can't wait for a later snap the way the
     // analyst's read can: it goes first.
@@ -2387,6 +2407,10 @@ void Booth::update_angles(const PlayRecord& rec, const After& after, const Facts
     if (rec.counted) {
         if (rec.tackler >= 0) ++tally(df, rec.tackler).tackles;
         if (rec.assist >= 0) ++tally(df, rec.assist).tackles;
+        // (Pryce broke up a pass, then "coming in cold off the bench" when he took over: week 14 v7, 2026-12-07)
+        if (rec.breakup >= 0) ++tally(df, rec.breakup).other_plays;
+        if (rec.covered_by >= 0 && rec.covered_by != rec.breakup) ++tally(df, rec.covered_by).other_plays; // the man in coverage
+        if (rec.kind == PlayKind::Pass && !rec.completed && rec.target >= 0) ++tally(o, rec.target).other_plays;
         if (rec.kind == PlayKind::Pass) {
             Tally& q = tally(o, fsim::kPersonQB);
             const int before = q.pass_yds;
@@ -2827,6 +2851,10 @@ void Booth::kick_play(const PlayRecord& rec, const After& after)
     f["made"] = rec.made;
     f["short"] = kickish && res == fsim::KickResult::Short;
     f["kick_distance"] = rec.kick_distance;
+    // the quarter's first play, after the booth's quarter break: "The Forge open the second quarter with a try from
+    // fifty-seven" (week 14 v7: the try came right after the break with nothing to say the quarter had changed)
+    f["quarter_open"] = quarter_open_;
+    tok_["quarter"] = ordinal_words(rec.quarter);
     f["net"] = rec.kick_net;
     f["inside20"] = rec.inside20;
     f["return_yards"] = rec.return_yards;

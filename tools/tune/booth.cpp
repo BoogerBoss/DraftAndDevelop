@@ -154,10 +154,11 @@ int run_booth(int games, int argc, char** argv)
         const auto& plays = b.game->plays();
         const auto& lines = b.booth->lines();
         if (g == 0) {
-            int shown = -2;
+            int shown = -2, shown_q = -1; // a new heading for each snap, and when the quarter turns (the break, then the new quarter's first play)
             for (const Line& l : lines) {
-                if (l.snap != shown) {
+                if (l.snap != shown || l.quarter != shown_q) {
                     shown = l.snap;
+                    shown_q = l.quarter;
                     const int c = static_cast<int>(l.clock);
                     if (l.snap >= 0 && l.snap < static_cast<int>(plays.size()))
                         std::printf("\nQ%d %2d:%02d  %s\n", l.quarter, c / 60, c % 60, snap_summary(plays[std::size_t(l.snap)], info).c_str());

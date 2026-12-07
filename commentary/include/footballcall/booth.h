@@ -189,6 +189,7 @@ private:
         int comp = 0, att = 0, pass_yds = 0, pass_td = 0, ints = 0;
         int rush = 0, rush_yds = 0, rush_td = 0, catches = 0, rec_yds = 0, rec_td = 0, sacks = 0, picks = 0, drops = 0, stuffed = 0;
         int tackles = 0;       // a tackle or an assist
+        int other_plays = 0;   // in on a play the tallies above miss: a pass broken up, the man in coverage, a throw his way that fell incomplete
         std::uint64_t hit = 0; // a quarterback's: the receivers (bit = Person) he has completed a pass to today
     };
     struct Drive {
@@ -261,6 +262,7 @@ private:
     std::set<std::pair<int, int>> form_said_; // players whose season form the booth has told this game
     std::set<std::pair<int, int>> roster_said_; // players whose roster first (debut, new team, playing hurt ...) was looked at
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
+    void dd_check(const std::string& text); // a line said the next down and distance: the set-up needn't
     std::string token(const std::string& name);
     std::string person(int team, int p, bool full);
     bool coin(int who) const;
@@ -357,6 +359,11 @@ private:
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::array<int, 3> dd_said_{-1, -1, -1};
+    // the next down and distance (lowercase words) and its (offense, down, distance), from the result until the next
+    // set-up: any line that says it (the result, or Harmon's "Third and seven is the down they wanted") sets dd_said_
+    bool quarter_open_ = false; // the quarter break was just said; this record is the new quarter's first play
+    std::string dd_next_text_;
+    std::array<int, 3> dd_next_{-1, -1, -1};
     std::pair<int, int> last_presnap_flag_{-1, -2}; // (team, record) of the last flag before the snap // (offense, down, distance) the last result line said out loud
     std::vector<Said> spotted_;
     std::vector<WpSample> wp_samples_;
