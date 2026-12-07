@@ -478,13 +478,15 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Display.** A number plus his vertical. Unreal draws the jump the sim gives him.
   - Code changes: proposals/184-code-changes.md.
 - **Stamina** (`stamina`). **Locked 2026-12-07** (Rob, #184 ruling).
-  - **Definition.** His in-game engine: how much energy a play costs him. Not how fast it comes back between plays
-    (recovery), not playing through hits and injuries (toughness), not effort (hustle).
+  - **Definition.** His in-game engine: how much energy a play costs him, and how fast it comes back between plays
+    (the refill joined stamina when recovery was cut, Rob 2026-12-07). Not tiredness from day to day or wear between
+    games (healing), not playing through hits and injuries (toughness), not effort (hustle).
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill (read from tape and practice). The same snap costs him **×0.65 energy at 99, ×0.82
     at 75, ×1.0 at 50**: a 99 runs about half again as many hard snaps as a 50 before he tires. It also sets his
-    **workload capacity** (how much a heavy game slows his recovery: about 240 at 99, 180 at 50). Stamina is the
-    tank, recovery the refill rate.
+    **workload capacity** (how much a heavy game slows his refill: about 240 at 99, 180 at 50). **The refill between
+    plays ×1.20 at 99, ×1.10 at 75, ×1.0 at 50** (Rob 2026-12-07: a smaller swing than recovery's ×1.40, so the cost
+    and the refill together keep about today's gap; tuned in the game tests).
   - **Creation.** Rolled by Part 12's **stamina roll**: today's centres kept, **every ceiling 99** (Rob 2026-12-07),
     so each position's curve is as wide as it needs to reach 99 at 1 in 1,000. Weight moves the centre (−1 per 10 lb
     over his group's average: a heavy man for his position tires faster); talent lifts it lightly.
@@ -495,7 +497,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     high-stamina bell cow takes nearly every carry). The coaches rotate tired players out by energy. Stamina itself
     never tires (the engine, not the legs). **What fatigue does to his ratings is the stamina review at the end of
     #184.**
-  - **One owner.** The cost and the capacity; the refill rate is recovery's; hustle stays out of it.
+  - **One owner.** The cost, the capacity and the refill in a game; day-to-day refills are healing's; hustle stays
+    out of it.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Scout lines: **"Decent conditioning"** at 3–5 over his position's
     typical, **"Holds up late in games"** at 6+ over it, **"Rare endurance"** at or past his position's elite,
@@ -531,8 +534,16 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     interior linemen heaviest: the men who take contact every snap).
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Recovery** (`recovery`). How fast energy comes back: between plays in a game, and mid-week fatigue. Locked
-  2026-11-23 (#89). **Audit: pending.**
+- ~~**Recovery**~~ (`recovery`). **Cut 2026-12-07** (Rob, #184 ruling; reverses #89 C's split from stamina). It
+  copied stamina: real endurance drives both a play's cost and getting your wind back. Its three reads go to their
+  owners:
+  - **Energy back between plays** → **stamina** (×1.20 at 99 to ×1.0 at 50; see Stamina).
+  - **Nightly fatigue cleared** and **weekly wear cleared** → **healing** (hidden; see Healing), so older players,
+    whose healing falls with age, clear tiredness and wear more slowly.
+  - Staff (strength and conditioning, treatment) and facilities (recovery suite, medical centre) stay as multipliers
+    on those refills. Nobody carries the rating; the key comes out of the data. The word "recovery" goes to healing
+    (see Healing).
+  - Code changes: proposals/184-code-changes.md.
 
 ## 3. Mental
 - **Anticipation** (`anticipation`; was awareness). Reacting before the play develops. Read alone (no longer
@@ -715,6 +726,11 @@ players (everyone carries all of them, #163).
 - **Injury severity** (`injury_severity`). How bad (how long) his injuries are. Locked 2026-11-19 (#27). **Audit: pending.**
 - **Healing** (`healing`). Recovery speed, earning lost ratings back, less potential lost to injury. Slowly falls
   with age. Locked 2026-11-19 (#27). **Audit: pending.**
+  - **To be renamed Recovery** (`recovery`) (Rob 2026-12-07), at its audit, once the old physical rating's key is
+    gone.
+  - **Takes over from the cut recovery rating** (Rob 2026-12-07): nightly fatigue cleared and weekly wear cleared,
+    **×(0.7 + 0.6 × (healing − 1) / 19)**: ×0.7 at 1, ×1.0 at 10.5, ×1.3 at 20. Today's base rates rise about ×1.19
+    so the league's average clearing stays the same (the old ratings averaged about 80 = ×1.19).
 - **Penalty proneness** (`penalty_proneness`; replaces discipline). **How often** he's flagged. Sent to the sim as
   0–99 penalty discipline (1 → 95, 10.5 → 75, 20 → 50; about ×0.13 to ×2.4 the average flags). Fatigue and momentum
   against raise it; a head coach's Influence cuts his team's flags up to 10 %. Locked 2026-11-30 (#91). **Audit: pending.**

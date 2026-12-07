@@ -162,7 +162,7 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 | Group | Ratings |
 |---|---|
 | Body (measured facts) | Height, weight, arm length, hand size (small effect: grip / fumbles / catching in wet and cold). **All four ruled in person-bible.md (2026-12-06); hand size has no grip effect in play** |
-| Physical | Speed, acceleration, quickness (was agility, Rob 2026-12-06), change of direction, **balance**, strength, jumping (was jumping reach, Rob 2026-12-06), stamina, toughness, recovery (fatigue, mid-week). **Speed, acceleration, quickness, change of direction, balance, strength, jumping, stamina and toughness ruled in person-bible.md (2026-12-06/07)** |
+| Physical | Speed, acceleration, quickness (was agility, Rob 2026-12-06), change of direction, **balance**, strength, jumping (was jumping reach, Rob 2026-12-06), stamina, toughness. **Speed, acceleration, quickness, change of direction, balance, strength, jumping, stamina and toughness ruled in person-bible.md (2026-12-06/07); recovery cut 2026-12-07** (refill to stamina, fatigue and wear clearing to healing, which is to be renamed recovery) |
 | Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability), **coverage recognition** (replaced finding space, Rob 2026-11-23, #89: reads man or zone, single- or two-high, rotations and disguises, and adjusts — option-route branches, settling in zone windows; catchers and the QB, whose post-snap coverage read it is) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
 | Ball carrying | Ball security, vision, break tackle, **leg drive** (was trucking: powering through tackles and falling forward; Rob 2026-11-18), stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
@@ -201,7 +201,7 @@ Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → se
 
 ### Hidden ratings — current draft
 _Superseded by #27 (approved 2026-11-19; 00 §3): one term, **hidden traits**, 1–20; clutch is two-sided; coaches share the mind traits; potential and position proficiency are no longer hidden traits (development profile, #26)._
-Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
+Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed; also clears fatigue and wear; to be renamed recovery, 2026-12-07) ·
 clutch (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
 gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
 (new city / country; also **softens travel fatigue**, Rob 2026-11-18) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of

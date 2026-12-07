@@ -68,7 +68,7 @@ Averaged reads that hide what a rating is for. Each should split where the sim a
 | **Route squeeze** | contact downfield, caps the receiver's speed | the corner pinning a receiver to the sideline (02's speed cap) | 3 |
 | **Long snap** | the snap on kicks | snap quality: operation time, the odd bad snap | 3 |
 | **Toughness** | plays through pain | **Mgmt** (injuries, `health.cpp`); on the field: less wear per hit (#32) and playing through an in-game injury without the usual drop (#93) (round 2) | — |
-| **Recovery** | mid-week fatigue | **Mgmt** (weekly fatigue); also in-game: how fast he gets energy back between plays (row 10) | — |
+| **Recovery** (cut 2026-12-07, person-bible.md: refill to stamina, fatigue and wear to healing) | mid-week fatigue | **Mgmt** (weekly fatigue); also in-game: how fast he gets energy back between plays (row 10) | — |
 | **Leadership** | the rating | **Mgmt** (voices, #87); on the field it dampens or amplifies momentum swings (#90, row 15) | — |
 
 **Tiers** are the order for the 3d session: tier 1 is what #87 and QB realism need, tier 2 rounds out each

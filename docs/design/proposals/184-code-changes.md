@@ -120,6 +120,14 @@ From **toughness** (Locked 2026-12-07):
     rolls at injury.cpp:189, 247–267). Injury proneness (`injury_risk`) owns the chance; re-tune the base so the
     league still sees about 2.6 injuries a team-game. The playing-hurt dip (injury.cpp:128) stays as is.
 
+From **recovery** (Cut 2026-12-07):
+31. **The refill reads stamina:** `recovery_scale` (energy.cpp:31) becomes (0.8 + 0.4 × stamina / 99) × the workload
+    factor: ×1.20 at 99, ×1.10 at 75, ×1.0 at 50 (was 0.6 + 0.8 × recovery). Tune in the game tests so stamina's
+    cost and refill together keep about today's 99-against-50 gap.
+32. **Drop the recovery rating** from the sim: `recovery` and `recovery_r()` (drill.h:49, passplay.h:84, 237),
+    `Game::recovery_of` (game.cpp:424-444), the fills at game.cpp:180, 204, 211, and the card's slot (card.h:199,
+    308-310).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -249,6 +257,16 @@ From **toughness** (Locked 2026-12-07):
     "Shrugs off punishment" (elite), "Feels the hits a little" (−3 to 5), "Wears down under contact" (−6).
 55. **Injury list update** (at the end of #184): health.json's injury types' primary and secondary ratings in line
     with every ruling (renames, moved ratings, types that dip nothing).
+
+From **recovery** (Cut 2026-12-07):
+56. **Remove the `recovery` rating:** ratings.json, positions.json's physical centres (and any role weights or
+    archetype pushes), the roll, development, the card and display, and what's sent to the sim (sim_team.h:242, 282,
+    321, 365).
+57. **Healing clears fatigue and wear:** nightly fatigue (practice.cpp:390) and weekly wear (practice.cpp:749) read
+    healing instead: × (0.7 + 0.6 × (healing − 1) / 19). Raise `fatigue.nightly` and `wear.weeklyClear` about ×1.19
+    so the league's average clearing stays the same. Staff and facility multipliers stay.
+58. **Rename healing to recovery** (`healing` → `recovery`) once item 56 has freed the key: data, code, display.
+    Healing's own audit comes later; do the rename with it.
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
