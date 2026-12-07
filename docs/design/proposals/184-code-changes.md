@@ -81,6 +81,27 @@ From **balance** (Locked 2026-12-07):
     balance turns the pile's speed into the forward fall (contact.cpp:967).
 21. **QB sneak:** use his own balance, not the fixed 80 (passplay.cpp:1185).
 
+22. **Balance's swing, wider** (from the strength ruling, Rob 2026-12-07): the base is 0.8 + 0.5 x balance today
+    (50 = 1.05, 99 = 1.30), smaller than a typical weight gap, so a 99-balance linebacker is easier to knock over than
+    a 50-balance guard. Widen it (e.g. 0.6 + 0.9 x balance: 50 = 1.05, 99 = 1.49) so 99 against 50 out-stays a
+    typical weight gap; at even balance the heavier man still stays up better. Tune to that target.
+
+From **strength** (Locked 2026-12-07):
+23. **Every body's contact push and grip from strength** (skill players and QBs too; today only linemen's
+    `max_drive_force`, drill.cpp:108). Remove the stand-ins: linebackers and safeties taking on blocks at strength
+    − 15 (passplay.cpp:2968-2972, 4621), the back's pickup `(strength + pass block power) / 2 + 5`
+    (passplay.cpp:4636, 4641), a lineman tackling with strength as hit power (passplay.cpp:2483: use his hit power).
+24. **Strength scales the moment's rating, never adds alone:** today the block rolls are half technique, half
+    strength (drill.cpp:567, 573, 622; passplay.cpp:3999; gaprun.cpp:317; protect.cpp:324). Rebuild each as the
+    moment's rating against the other's, each scaled by its man's strength; each moment's size comes with its
+    rating's ruling. The hand-fight grip (drill.cpp:601) and a double's helper (drill.cpp:531) keep reading strength.
+25. **Engagements are physics:** the collision first (mass x closing speed at contact; more momentum stuns the
+    other, the shock draining balance by weight), then the push contest (ratings scaled by strength, against mass
+    and grip). Replaces the engagement and run-fit rolls that ignore mass and speed. Checks: a strong 270 lb edge
+    with a good anchor holds against a 310 lb tackle; a climbing guard beats a standing linebacker clean; a 250 lb
+    linebacker filling downhill stops the guard in the hole, a 225 lb one less often.
+26. **No line-play squeeze on strength** (item 12's list).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -173,6 +194,15 @@ From **balance** (Locked 2026-12-07):
 41. **Scout lines** (from tape, no drill): "Stays up through glancing contact" (+3 to 5), "Keeps his feet through
     contact" (+6), "Almost never goes down on first contact" (elite), "Goes down a little easily" (−3 to 5), "Goes
     down on first contact" (−6).
+
+From **strength** (Locked 2026-12-07):
+42. **Strength roll:** Part 12's table (bench-based: rating = reps + 56; tackle and guard/center ceilings 99);
+    weight +3 per 10 lb; light talent lift; squeeze from the position's elite. Replaces positions.json's strength
+    centres.
+43. **The bench press:** about strength − 56 reps, about a rep fewer per inch of arm over his group's average, ±1
+    rep wobble; own players exact; shown next to the rating.
+44. **Scout lines:** "Adequate strength" (+3 to 5), "Plays strong" (+6), "Rare raw power" (elite), "Could use more
+    strength" (−3 to 5), "Lacks functional strength" (−6).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and

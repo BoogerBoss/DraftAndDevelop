@@ -166,7 +166,7 @@ a tight end with a cornerback's legs.
     | LB | 35.3 (70) | 41.0 (93) | 43.5 (99+) |
     | CB | 36.8 (76) | 42.0 (97) | 45.0 (99+) |
     | S | 36.8 (76) | 41.5 (95) | 44.0 (99+) |
-11. **No drill: strength, balance, stamina, toughness, recovery.** Ranges in rating terms only: typical = today's
+11. **No drill: strength, balance, stamina, toughness, recovery.** (**Strength superseded 2026-12-07** by the Person Bible: bench-based, rating = reps + 56; balance ruled the same day.) Ranges in rating terms only: typical = today's
     centre, **elite about +10, ceiling about +15** (never past 99 except the freak odds), tuned in the soak. Strength
     elite: OL and DL about 98, FB 92, Edge 90, TE and LB 86, RB 80, S 78, QB 75, WR 70, CB 68. Scouts read balance,
     stamina, toughness and recovery from tape and medicals.

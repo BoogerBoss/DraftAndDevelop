@@ -385,6 +385,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **On the field.**
     - **Every body's base** comes from his balance (Rob 2026-12-07; today only linemen's): a corner jammed at the
       line, a receiver bumped mid-route, a defender stiff-armed, a QB shoved in the pocket, a lineman in a block.
+      **The rating's swing is wider than a typical weight gap** (Rob 2026-12-07): a 99-balance linebacker stays up
+      better than a 50-balance guard; at even balance the heavier man stays up better (his grip is traction × his
+      weight).
     - **The ball carrier:** the jolt of a big hit (against hit power); **staying up while he's held or hit** (the
       tackle rolls read balance; tearing free is break tackle's, Rob 2026-12-07); and **falling forward**, as a pair
       with leg drive (Rob 2026-12-07, option a): leg drive pushes the pile, balance turns the pile's movement into a
@@ -399,8 +402,49 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Counts in each role's grade by that role's weight (HB, goal-line back, the linemen).
   - **Display.** A number. Unreal draws stumbles and falls as the sim decides.
   - Code changes: proposals/184-code-changes.md.
-- **Strength** (`strength`). Raw power, everywhere; it makes anchor, the punch and the drive block work better.
-  Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **Strength** (`strength`). **Locked 2026-12-07** (Rob, #184 ruling; replaces #57's no-drill strength ranges).
+  - **Definition.** Raw power: the force behind his push and his grip whenever he is in contact (blocks, taking on
+    blocks, hand fights, the pile, shoves). Running free the push is acceleration's. Strength never wins a moment
+    alone: the moment's own rating decides how well the force is used (the push and resist table in the weight
+    entry: run and pass block power, anchor, power rush, leg drive, hit power, double teams). The skill rating is
+    the swing, strength the weight of the hammer.
+  - **Who carries it.** Everyone, read for everyone in contact. Staff carry it (#163: shown, no effect).
+  - **Standard.** 0–99, one scale for everyone, **tied to the bench press: 1 point per rep at 225 lb, rating = reps
+    + 56** (99 = 43 reps; the 49-rep record is the freak past the ceiling). Bench-based (Rob 2026-12-07): the
+    real gap between positions is about 11 reps from a typical corner to a typical lineman, so corners sit about 11
+    points under linemen, not 30. The same number is the same power for a guard or a safety.
+  - **Creation.** Rolled by Part 12's **strength roll** (rounds 1–3 typical, combine elite, ceilings beside the best
+    bench on record). Weight moves the centre (+3 per 10 lb over his group's average); talent lifts it lightly.
+  - **How it moves.** The size column: it builds and lasts longer than speed (hard potential). Weight goals move it
+    (+1.5 per 3 lb). The strength coach and the weight room train it. Shoulder and chest injuries hit it.
+  - **On the field.**
+    - **Every body's push and grip in contact** come from his strength, skill players included (today only
+      linemen's; the stand-ins go: −15 for linebackers and safeties taking on blocks, the back's pickup formula,
+      a lineman's tackle using strength as hit power: he uses his own hit power).
+    - **Strength scales the moment's rating, never adds on its own** (Rob 2026-12-07): two guards with run block
+      power 80, the 95-strength one moves the DT further than the 70; a 99-strength guard with 50 run block power
+      gets bad leverage and loses to a good anchor. How much each moment's rating and strength decide is ruled in
+      that rating's entry.
+    - **Engagements are physics** (Rob 2026-12-07): first the collision (each man's mass × closing speed; the man
+      who brings more momentum stuns the other, the shock draining balance), then the push (each side's rating
+      scaled by strength, against mass and grip). So a strong 270 lb edge with a good anchor holds against a 310 lb
+      tackle (equal push and brace: nobody moves); a guard climbing to the second level beats a standing
+      linebacker clean (momentum, then a smaller man off balance); a 250 lb linebacker filling downhill stops the
+      guard in the hole, and a 225 lb one wins the hit less often and is washed out more (less momentum, grip,
+      balance and strength).
+    - **Mass and grip** do the rest (weight is mass): the same push moves a lighter man further; a man's grip on
+      the ground is traction × his weight; heavier men are harder to unbalance.
+    - **One scale, no squeeze:** the line-play pull toward 75 no longer touches strength.
+    - Fatigue lowers it.
+  - **Tendencies.** Pushes none.
+  - **Scouting.** The **bench press** (combine and pro day): about his strength − 56 reps, about a rep fewer per inch
+    of arm over his group's average (#57), ±1 rep wobble; your own players exact. Scout lines: **"Adequate
+    strength"** at 3–5 over his position's typical, **"Plays strong"** at 6+ over it, **"Rare raw power"** at or
+    past his position's elite, **"Could use more strength"** at 3–5 under his position's typical, **"Lacks
+    functional strength"** at 6+ under it.
+  - **Value.** Counts in each role's grade by that role's weight (OL, DT, fullback, goal-line back heaviest).
+  - **Display.** A number plus his bench reps. Unreal draws what the sim gives him.
+  - Code changes: proposals/184-code-changes.md.
 - **Jumping** (`jumping_reach`; renamed from jumping reach, Rob 2026-12-06; the code key changes in the
   sim session). His jump, added to his standing reach (Part 1 §1, height). **Open option (Rob 2026-12-06): timing
   the jump** (reaching his top as the ball arrives) may belong to jumping; to explore when this entry is ruled. High-pointing: contested and high throws, breakups at the catch point, batted
@@ -1213,6 +1257,32 @@ roll). Talent lifts it lightly. Clamped to 0–99.
 | S | 76 | 86 | 92 |
 | K, P, LS | 65 | 75 | 81 |
 
+- Staff: Not set (#163, shown, no effect).
+
+## Strength roll (Locked 2026-12-07, Rob)
+The same bell curve as the speed roll. Weight moves the centre +3 per 10 lb over his group's average; talent lifts it
+lightly. Clamped to 0–99. Scale: rating = bench reps at 225 lb + 56. Checked against
+docs/research/measurables-by-position.md (rounds 1–3 typical, combine 97.5th percentile elite, ceilings beside the
+best bench on record).
+
+| Group | Typical | Elite | Ceiling | Bench reps (typical / elite / ceiling) |
+|---|---|---|---|---|
+| QB | 75 | 82 | 86 | 19 / 26 / 30 (few QBs bench) |
+| RB | 77 | 85 | 90 | 21 / 29 / 34 |
+| FB | 80 | 89 | 94 | 24 / 33 / 38 |
+| WR | 72 | 79 | 83 | 16 / 23 / 27 |
+| TE | 78 | 87 | 92 | 22 / 31 / 36 |
+| Tackle | 81 | 91 | 99 | 25 / 35 / 43 |
+| Guard / center | 83 | 93 | 99 | 27 / 37 / 43 |
+| DL | 85 | 95 | 99 | 29 / 39 / 43 |
+| Edge | 81 | 90 | 95 | 25 / 34 / 39 |
+| LB | 79 | 88 | 93 | 23 / 32 / 37 |
+| CB | 71 | 79 | 84 | 15 / 23 / 28 |
+| S | 73 | 81 | 86 | 17 / 25 / 30 |
+| K, P, LS | 70 | 78 | 83 | 14 / 22 / 27 (estimate) |
+
+- Tackle and guard/center ceilings are 99 (Rob 2026-12-07); a 99 tackle is rarer (about 1 in 3,000) than a 99
+  guard/center (about 1 in 850).
 - Staff: Not set (#163, shown, no effect).
 
 ## Still to add
