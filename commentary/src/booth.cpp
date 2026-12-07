@@ -50,7 +50,7 @@ const std::vector<std::string> kSnapFacts = {
     "out_of_bounds", "slid", "run", "sneak", "qb_keep", "excite",
     // after it
     "wp_after", "wp_swing", "wp_swing_abs", "lead_change", "lead_taken", "tied_now", "margin_after", "next_down",
-    "next_distance", "possession_change", "points", "angle_top", "rep_kind", "career_kind", "size_kind", "size_side", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status",
+    "next_distance", "next_decision", "possession_change", "points", "angle_top", "rep_kind", "career_kind", "size_kind", "size_side", "form_kind", "timeouts_off", "timeouts_def", "roster_kind", "roster_via", "roster_status",
     "form_league_rank", "form_near", "ties_kind", "ties_ago",
     // the line writer's (#110): where a run went, the flag's yards, the score before the snap, the drive so far
     "run_crossed", "run_side", "run_gap", "run_scheme", "run_design_side", "cutback", "foul_yards", "foul_first_down",
@@ -2048,6 +2048,10 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
     f["margin_after"] = margin_after;
     f["next_down"] = after.down;
     f["next_distance"] = after.distance;
+    // fourth down with a real choice: short, in field-goal range, or late and behind by one score
+    f["next_decision"] = after.offense == o && after.down == 4 &&
+                         (after.distance <= 3 || after.yardline >= 60 ||
+                          (rec.quarter >= 4 && margin_after < 0 && margin_after >= -8));
     f["possession_change"] = after.offense != o;
     f["points"] = points;
     int excite = 1;

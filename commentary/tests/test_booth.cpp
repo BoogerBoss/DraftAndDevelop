@@ -1411,3 +1411,34 @@ TEST_CASE("the injured starter's replacement: cold only if he hasn't been in on 
     }
     MESSAGE("cold replacements " << cold << ", earlier calls checked " << checked);
 }
+
+TEST_CASE("fourth down: 'a decision' only when there is one (short, in field-goal range, or late and a score behind)")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int decision = 0, plain = 0;
+    for (std::uint64_t seed = 31; seed <= 60; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule != "res.fourth" && l.rule != "res.fourth.decision") continue;
+            // the fourth-down snap that follows
+            const fsim::PlayRecord* p = nullptr;
+            for (std::size_t j = std::size_t(l.snap) + 1; j < plays.size() && !p; ++j)
+                if (plays[j].down == 4) p = &plays[j];
+            REQUIRE(p != nullptr);
+            const int margin = int(p->score_off) - int(p->score_def);
+            const bool real = p->distance <= 3 || p->yardline >= 60 || (p->quarter >= 4 && margin < 0 && margin >= -8);
+            if (l.rule == "res.fourth.decision") {
+                ++decision;
+                CHECK_MESSAGE(real, l.text << " (fourth and " << int(p->distance) << " at " << int(p->yardline) << ")");
+            } else {
+                ++plain;
+                CHECK_MESSAGE(!real, l.text);
+            }
+        }
+    }
+    MESSAGE("fourth-down results: decision " << decision << ", plain " << plain);
+    CHECK(decision > 0);
+    CHECK(plain > 0);
+}
