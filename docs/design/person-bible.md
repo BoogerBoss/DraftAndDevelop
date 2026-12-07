@@ -819,10 +819,40 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** The QB's weight of 4 stays until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Progressions** (`progressions`). How well and how correctly he works through his reads: first, second, third,
-  checkdown, on time, in order, no locking on or leaving a read early. Reading the defense chooses which reads.
-  **His eyes on his receivers**; the breaking point under heat moved to pocket presence (Rob 2026-12-07).
-  Locked 2026-11-23 (#89). **Audit: pending.**
+- **Progressions** (`progressions`). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** **His eyes on his receivers**: judging each window, working his drawn reads in order and on
+    time, seeing his man is covered and moving on, not locking on or leaving a read early, getting to the checkdown.
+    Not which reads (reading the defense picks the side and branch), not the rush or his breaking point (pocket
+    presence, moved 2026-12-07), not before the snap (pre-snap), not the throw (accuracy), not how late he reacts
+    (trigger: the "sees his receivers late" lag is cut, Rob 2026-12-07).
+  - **Who carries it.** Everyone; read for the QB. Staff carry it (#163).
+  - **Reads.** He works the concept's drawn read steps one at a time (a step is one receiver, or a key read on one
+    defender choosing between two), half-field on symmetric concepts (he picks a side at the snap) and across the
+    field on one-sided ones. Read types are still to be written (Passing Scheme Bible, "To expand: read types").
+  - **Standard.** 0–99, a real miss at 99, every number **marked for tuning**:
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Judging a window: his miss on the receiver's separation, **both ways equally** (one roll per read) | ±0.32 m | ±0.7 m | ±1.1 m | ±1.42 m |
+    | Time on a read before moving on | 0.30 s | 0.40 s | 0.55 s | 0.70 s |
+    | Switching to the next read | 0.15 s | 0.22 s | 0.32 s | 0.42 s |
+    | Sees his man is covered and moves on | 0.11 s | 0.30 s | 0.50 s | 0.66 s |
+    | Reaches his last drawn read (if the play lasts) | 90% | 75% | 50% | 30% |
+    | **Locks on**: stares down his first read past its time (0.3–0.6 s more, then forces it or moves on late); defenders reading his eyes get a jump | 5% | 12% | 25% | 40% |
+    | **Leaves a read early**: gives up on a timing read just before it opens, and is late to the next | 5% | 10% | 20% | 30% |
+
+    The miss was centered below zero (he saw windows smaller than they were: a poor QB mostly held the ball); now
+    a poor QB forces into coverage about as often as he passes up an open man (Rob 2026-12-07).
+  - **Creation.** The passing group's technical roll (Part 12 when the technical rolls are written).
+  - **How it moves.** The technical column (practice, film, game snaps); fatigue (mental), momentum and rust move it.
+  - **One owner.** Working the reads. Seeing the defense is reading the defense's; the rush is pocket presence's.
+  - **Tendencies.** Throws deep sets how long he looks downfield before the checkdown (its "works if").
+  - **Scouting.** No drill; read from tape: **"Works through his reads"** (+3–5), **"Gets through progressions
+    quickly"** (+6), **"Elite processor"** (elite), **"Slow through his reads"** (−3–5), **"Locks onto his first
+    read"** (−6).
+  - **Value.** The QB's weight of 5 stays until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 
 ## 5. Ball carrying
 - **Ball security** (`ball_security`). Fumbles. Locked 2026-11-23 (#89). **Audit: pending.**

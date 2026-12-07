@@ -1057,6 +1057,18 @@ Routes combined, and the QB's read (Rob 2026-12-05). Each concept's routes live 
 | Hot | the throw against a blitz, if any |
 | The back | protect, check-release (and to where), or a route |
 
+**To expand: read types** (Rob 2026-12-07, from #184 progressions; not yet defined). The bible needs a part on read
+types as a whole, and each concept a **Read type** field once it's written:
+- **Half-field reads:** he picks a side at the snap and works only that side's steps, then the checkdown. The sim
+  does this today for symmetric concepts (`choose_side`: underneath defenders, the safety's shade, the rotated
+  safety, the concept's preference; noisy by pre-snap); one-sided concepts (Dagger, Mesh) set the side themselves.
+- **Full-field reads:** a progression that crosses the field.
+- **The step types the sim already runs** (passplay.h:369): high-low, out-in, vertical, seam, lane-dig, one-on-one
+  (iso), plain progression, go route; keyed by geometry (the flat, curl or hook defender, the Mike, the corner,
+  the post safety, the strong safety).
+- Also to cover: what a "read" counts as for progressions (his last drawn read, not a fixed third or fourth), and
+  when he looks at the whole field (pressure, the clock, max protection, his star, the hot).
+
 ## Concept reads (Being built)
 
 ### Four Verticals (Four Verticals, Bender, Stop)

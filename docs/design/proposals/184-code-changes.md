@@ -282,6 +282,20 @@ From **pocket presence** (Locked 2026-12-07; every number marked for tuning; no 
 83. **Slipping a sack is break sack's:** drop the pocket presence term (pocket.cpp:198, 0.6 × (pocket − 0.75));
     re-tune with break sack's.
 
+From **progressions** (Locked 2026-12-07; every number marked for tuning; a real miss at 99):
+84. **The window miss both ways:** `step_noise_` (qbread.cpp:390, (normal() − 0.5) × sigma) becomes normal() ×
+    sigma, centered on the true window (the classic QB's path too, passplay.cpp:1606); the spread stays (0.32 / 0.7
+    / 1.1 / 1.42 m). Re-tune the league's interception and sack rates.
+85. **Cut the eye lag** (qbread.cpp:368 and :629, 2 + 8 × (1 − progressions) ticks): trigger owns his reaction.
+86. **Time on a read** (qbread.cpp:857, 0.55 − 0.25 × progressions) 0.30 / 0.40 / 0.55 / 0.70 s; **switching**
+    (qbread.cpp:865, 0.30 − 0.15 × progressions) 0.15 / 0.22 / 0.32 / 0.42 s.
+87. **Reaching his last drawn read** (qbread.cpp:642, max_steps 2 + round(2 × progressions)): a continuous chance,
+    90 / 75 / 50 / 30%, spread over his steps; when he stops short, the checkdown.
+88. **Locks on (new):** on his first read, 5 / 12 / 25 / 40% he stays 0.3–0.6 s past its time (covered or closed),
+    then forces it or moves on late; while he stares, defenders' eye-follow (reading the offense) gets a bonus.
+89. **Leaves a read early (new):** on a timing read, 5 / 10 / 20 / 30% he moves on just before it opens; the next
+    read starts late by the switch time.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -506,6 +520,10 @@ From **reading the defense** and **reading the offense** (Locked 2026-12-07):
 From **pocket presence** (Locked 2026-12-07):
 88. **Scout lines:** "Comfortable in the pocket" (+3 to 5), "Climbs the pocket under pressure" (+6), "Unflappable in
     the pocket" (elite), "Gets happy feet" (−3 to 5), "Sees ghosts" (−6 or more); no drill, read from tape.
+
+From **progressions** (Locked 2026-12-07):
+89. **Scout lines:** "Works through his reads" (+3 to 5), "Gets through progressions quickly" (+6), "Elite
+    processor" (elite), "Slow through his reads" (−3 to 5), "Locks onto his first read" (−6 or more).
 
 **Scout lines for the movement ratings** (Rob 2026-12-07: each worded differently; "plus" at 6+ over his position's
 typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under it (Rob 2026-12-07), "rare" at or past his position's elite, "minus" at 6+ under his position's typical). Supersedes items 24 and
