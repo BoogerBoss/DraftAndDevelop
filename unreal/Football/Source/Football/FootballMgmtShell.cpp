@@ -41,7 +41,7 @@ const std::vector<std::string>& SFootballShell::Sections()
 const std::vector<SFootballShell::Pill>& SFootballShell::Pills(const std::string& Section)
 {
 	static const std::vector<std::pair<std::string, std::vector<Pill>>> All = {
-		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
+		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
 		{"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
 		{"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
 		{"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},

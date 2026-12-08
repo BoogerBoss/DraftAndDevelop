@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <optional>
 
 #include "footballmgmt/analytics.h"
@@ -293,41 +294,121 @@ void depth(const GameSession& s, Page& p, const PageArgs& a)
     stop_banner(s, p);
     const auto& pk = packages(w, me);
     if (pk.empty()) return;
+    const TeamDepth& D = w.teams.at(me).depth;
+    // who can play a role (depth.cpp's rule for your chart: a graded role, or a fallback group)
+    auto fits = [&](const Player& pl, const std::string& role) {
+        for (const auto& r : w.pd.graded_roles(pl.group))
+            if (r == role) return true;
+        if (auto fb = w.depthData.fallbackGroups.find(role); fb != w.depthData.fallbackGroups.end())
+            for (const auto& g : fb->second)
+                if (pl.group == g) return true;
+        return false;
+    };
+    const bool mine = D.owned;
+    auto label_of = [&](const std::string& id) {
+        for (const auto& q : pk)
+            if (q.id == id) return q.label;
+        return id;
+    };
+    // who runs it (Rob 2026-12-07, rulebook 60): yours (holes stay until you fill them) or the head coach's (read-only)
+    if (mine)
+        p.blocks.push_back(text_block("", {span("You run the depth chart. ", Tone::Accent, true),
+                                           span("A player who leaves leaves an open spot; new players go on only where you put them.", Tone::Muted)}));
+    else
+        p.blocks.push_back(text_block("", {span("The head coach runs the depth chart. ", Tone::Accent, true),
+                                           span("It follows every roster move. Take it over to change it (it's yours as it stands).", Tone::Muted)}));
+    p.blocks.push_back(buttons_block({mine ? Button{"Hand it to the head coach", act({"depth", "delegate", "1"})} : Button{"Take it over", act({"depth", "delegate", "0"})}}));
+    const auto holes = s.depth_holes();
+    if (!holes.empty()) {
+        std::string list;
+        for (const auto& [pkg, sl] : holes) list += (list.empty() ? "" : ", ") + label_of(pkg) + " " + sl;
+        p.blocks.push_back(text_block("", {span(fmt("%d empty starting spot%s: ", static_cast<int>(holes.size()), holes.size() == 1 ? "" : "s"), Tone::Bad, true),
+                                           span(list, Tone::Bad)}));
+        p.blocks.push_back(text_block("", {span("Fill them, or hand the chart to the head coach, before the first preseason game: Continue holds there until then.", Tone::Muted)}));
+    }
+
     const int n = static_cast<int>(pk.size());
     const int i = ((arg_int(a, "pkg") % n) + n) % n;
     const DepthPackage& P = pk[static_cast<std::size_t>(i)];
-    p.blocks.push_back(buttons_block({{"<", fmt("arg:pkg=%d", i - 1)}, {P.label + " (" + P.side + ")", "", true}, {">", fmt("arg:pkg=%d", i + 1)}}));
-    p.blocks.push_back(text_block("", {span(fmt("Package %d of %d. Make a backup the starter; your choice stays while it's legal (the staff fill the rest).", i + 1, n), Tone::Muted)}));
-    p.face = {{"Previous package", fmt("arg:pkg=%d", i - 1)}, {"Next package", fmt("arg:pkg=%d", i + 1)}};
-    const auto& chart = w.teams.at(me).depth.chart;
-    const auto& pins = w.teams.at(me).depth.pins;
-    auto pc = chart.find(P.id);
-    Block t = table_block(P.label, {col("Slot", 90), col("Role", 150), col("Starter", 300), col("Backups (pick one to start him)"), col("", 120)});
-    for (const auto& slot : P.slots) {
-        const std::vector<std::string>* ids = nullptr;
-        if (pc != chart.end())
-            if (auto it = pc->second.find(slot.id); it != pc->second.end()) ids = &it->second;
-        // yours: a starter you placed (a #12 pin at rank 0; the prototype still reads the pre-#12 overrides)
-        bool yours = false;
-        for (const auto& pin : pins)
-            if (pin.package == P.id && pin.slot == slot.id && pin.rank == 0) yours = true;
-        Cell starter;
-        if (ids && !ids->empty()) {
-            const Player* pl = w.player(ids->front());
-            starter = player_cell(w, ids->front());
-            if (pl) starter.rating = static_cast<int>(std::lround(role_overall(w.pd, *pl, slot.role)));
-            if (yours) starter.lines.push_back({"yours", Tone::Accent});
-        }
-        Cell backs;
-        if (ids)
-            for (std::size_t k = 1; k < ids->size(); ++k) {
-                const Player* pl = w.player((*ids)[k]);
-                backs.buttons.push_back({fmt("%s %d", pl ? pl->name().c_str() : "?", pl ? static_cast<int>(std::lround(role_overall(w.pd, *pl, slot.role))) : 0),
-                                         act({"depth", "move", P.id, slot.id, std::to_string(k)})});
+    int open = 0;
+    for (const auto& h : holes) open += h.first == P.id;
+    p.blocks.push_back(buttons_block({{"<", fmt("arg:pkg=%d;pick=", i - 1)}, {P.label + " (" + P.side + ")" + (open ? fmt(" - %d open", open) : ""), "", true}, {">", fmt("arg:pkg=%d;pick=", i + 1)}}));
+    p.blocks.push_back(text_block("", {span(fmt("Package %d of %d.", i + 1, n) + (mine ? " Pick a spot to put a player there (the one there moves down); Empty clears it." : ""), Tone::Muted)}));
+    p.face = {{"Previous package", fmt("arg:pkg=%d;pick=", i - 1)}, {"Next package", fmt("arg:pkg=%d;pick=", i + 1)}};
+    auto pc = D.chart.find(P.id);
+    auto ids_of = [&](const std::string& slot) -> const std::vector<std::string>& {
+        static const std::vector<std::string> none;
+        if (pc == D.chart.end()) return none;
+        auto it = pc->second.find(slot);
+        return it == pc->second.end() ? none : it->second;
+    };
+    auto at = [&](const std::string& slot, std::size_t k) {
+        const auto& v = ids_of(slot);
+        return k < v.size() ? v[k] : std::string();
+    };
+
+    // the pick ("slot/rank/occupant"): shown while that spot still holds who it held (placing someone ends it)
+    const std::string pick = arg(a, "pick");
+    if (mine && !pick.empty()) {
+        const auto f1 = pick.find('/'), f2 = pick.find('/', f1 == std::string::npos ? 0 : f1 + 1);
+        if (f1 != std::string::npos && f2 != std::string::npos) {
+            const std::string sid = pick.substr(0, f1), occ = pick.substr(f2 + 1);
+            const int rank = std::atoi(pick.c_str() + f1 + 1);
+            const DepthSlot* slot = nullptr;
+            for (const auto& sl : P.slots)
+                if (sl.id == sid) slot = &sl;
+            if (slot && at(sid, static_cast<std::size_t>(rank)) == occ) {
+                std::vector<std::pair<double, const Player*>> pool;
+                for (const auto& pl : w.st.players)
+                    if (pl.teamId == me && (pl.status == Status::Roster || pl.status == Status::PracticeSquad) && fits(pl, slot->role))
+                        pool.push_back({role_overall(w.pd, pl, slot->role), &pl});
+                std::stable_sort(pool.begin(), pool.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+                Block t = table_block(fmt("Put a player at %s %s, #%d", P.label.c_str(), sid.c_str(), rank + 1),
+                                      {col("Player"), col("At " + slot->role, 140, true), col("Now", 160), col("", 170)});
+                for (const auto& [ovr, pl] : pool) {
+                    std::string now;
+                    for (const auto& ss : P.slots) {
+                        const auto& v = ids_of(ss.id);
+                        for (std::size_t k = 0; k < v.size(); ++k)
+                            if (v[k] == pl->id) now += (now.empty() ? "" : ", ") + ss.id + fmt(" #%d", static_cast<int>(k) + 1);
+                    }
+                    Cell who = player_cell(w, pl->id, true, pl->status == Status::PracticeSquad ? "practice squad" : "");
+                    Cell put;
+                    put.buttons.push_back({"Put him here", act({"depth", "set", P.id, sid, std::to_string(rank), pl->id})});
+                    t.rows.push_back({who, cell(fmt("%d", static_cast<int>(std::lround(ovr))), Tone::Plain, true), cell(now, Tone::Muted), put});
+                }
+                p.blocks.push_back(buttons_block({{"Cancel", fmt("arg:pick=")}}));
+                p.blocks.push_back(t);
             }
-        Cell staff;
-        if (yours) staff.buttons.push_back({"Staff pick", act({"depth", "clear", P.id, slot.id})});
-        t.rows.push_back({cell(slot.id, Tone::Plain, true), cell(slot.role, Tone::Muted), starter, backs, staff});
+        }
+    }
+
+    Block t = table_block(P.label, {col("Slot", 90), col("Role", 150), col("Starter", 320), col("Backups")});
+    for (const auto& slot : P.slots) {
+        const auto& ids = ids_of(slot.id);
+        // one spot: the player (or "open"); yours: a button that opens the pick, and Empty
+        auto spot = [&](std::size_t k, Cell& c) {
+            const std::string id = at(slot.id, k);
+            const std::string pickArg = fmt("arg:pick=%s/%d/%s", slot.id.c_str(), static_cast<int>(k), id.c_str());
+            const Player* pl = id.empty() ? nullptr : w.player(id);
+            std::string lab = pl ? fmt("%s %d", pl->name().c_str(), static_cast<int>(std::lround(role_overall(w.pd, *pl, slot.role)))) : "- open -";
+            if (pl && w.files.at(id).injuryGames > 0) lab += " (hurt)";
+            if (mine) {
+                c.buttons.push_back({lab, pickArg, pick.rfind(fmt("%s/%d/", slot.id.c_str(), static_cast<int>(k)), 0) == 0});
+                if (pl) c.buttons.push_back({"Empty", act({"depth", "blank", P.id, slot.id, std::to_string(k)})});
+            } else c.lines.push_back({lab, pl ? Tone::Plain : Tone::Muted, false});
+        };
+        Cell starter;
+        if (mine) spot(0, starter);
+        else if (!at(slot.id, 0).empty()) {
+            starter = player_cell(w, at(slot.id, 0));
+            if (const Player* pl = w.player(at(slot.id, 0))) starter.rating = static_cast<int>(std::lround(role_overall(w.pd, *pl, slot.role)));
+        } else starter = cell("- open -", Tone::Muted);
+        if (at(slot.id, 0).empty() && mine) starter.lines.push_back({"open starting spot", Tone::Bad, true});
+        Cell backs;
+        for (std::size_t k = 1; k < ids.size(); ++k) spot(k, backs);
+        if (mine && static_cast<int>(std::max<std::size_t>(ids.size(), 1)) < w.depthData.depth) backs.buttons.push_back({"+", fmt("arg:pick=%s/%d/", slot.id.c_str(), static_cast<int>(std::max<std::size_t>(ids.size(), 1)))});
+        t.rows.push_back({cell(slot.id, Tone::Plain, true), cell(slot.role, Tone::Muted), starter, backs});
     }
     p.blocks.push_back(t);
 }
@@ -635,7 +716,7 @@ bool week_act(GameSession& s, const std::string& screen, const std::vector<std::
         msg = s.advice_on() ? "Game-day advice on" : "Game-day advice off";
         return true;
     }
-    if (f[0] == "depth" && f.size() >= 4) {
+    if (f[0] == "depth" && f.size() >= 3) {
         if (f[1] == "move" && f.size() >= 5) {
             const Player* pl = nullptr;
             const auto& chart = s.w().teams.at(s.team()).depth.chart;
@@ -647,9 +728,21 @@ bool week_act(GameSession& s, const std::string& screen, const std::vector<std::
             const std::string name = pl ? pl->name() : "";
             msg = s.move_depth(f[2], f[3], std::stoi(f[4]), 0);
             if (msg.empty()) msg = name + " starts at " + f[3];
-        } else if (f[1] == "clear") {
+        } else if (f[1] == "clear" && f.size() >= 4) {
             msg = s.clear_depth(f[2], f[3]);
             if (msg.empty()) msg = f[3] + ": the staff's pick";
+        } else if (f[1] == "set" && f.size() >= 6) { // package, slot, rank, player
+            const int rank = std::stoi(f[4]);
+            msg = s.set_depth_at(f[2], f[3], rank, f[5]);
+            const Player* pl = s.w().player(f[5]);
+            if (msg.empty()) msg = (pl ? pl->name() : f[5]) + fmt(" is #%d at ", rank + 1) + f[3];
+        } else if (f[1] == "blank" && f.size() >= 5) {
+            msg = s.blank_depth(f[2], f[3], std::stoi(f[4]));
+            if (msg.empty()) msg = f[3] + fmt(" #%d is open", std::stoi(f[4]) + 1);
+        } else if (f[1] == "delegate") {
+            const bool hc = f[2] == "1";
+            msg = s.delegate_depth(hc);
+            if (msg.empty()) msg = hc ? "The head coach runs the chart: he fills the open spots and follows every move" : "The depth chart is yours";
         }
         return true;
     }

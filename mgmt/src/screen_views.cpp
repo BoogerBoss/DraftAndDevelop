@@ -169,6 +169,8 @@ Shell shell(const GameSession& s)
     case StopKind::SeasonOver: v.stopScreen = {"League", "Standings"}; break;
     case StopKind::Draft: v.stopScreen = {"Scouting", "Draft room"}; break;
     case StopKind::Expiring: v.stopScreen = {"Transactions", "Expiring contracts"}; break;
+    case StopKind::PreseasonPlan: v.stopScreen = {"Home", "Preseason plan"}; break;
+    case StopKind::DepthChart: v.stopScreen = {"Team", "Depth chart"}; break;
     default: v.stopScreen = {"Home", "Hub"}; break; // the week's stops (recap, Saturday, game day) and the start
     }
     return v;
@@ -230,10 +232,14 @@ HomeWeek home_week(const GameSession& s)
             }
     }
 
-    // this week's checklist
+    // this week's checklist (the depth chart: your empty starting spots first, rulebook 60; then the starters out)
+    const int holes = static_cast<int>(s.depth_holes().size());
+    const std::string depthState = holes ? fmt("%d open starting spot%s", holes, holes == 1 ? "" : "s")
+                                   : startersOut ? fmt("%d starter%s out, backups in", startersOut, startersOut == 1 ? "" : "s")
+                                                 : "set";
     v.checklist = {
         {"Game plan", "draft in: approve", false, true, {"Team", "Game plan"}},
-        {"Depth chart", startersOut ? fmt("%d starter%s out, backups in", startersOut, startersOut == 1 ? "" : "s") : "set", startersOut == 0, false, {"Team", "Depth chart"}},
+        {"Depth chart", depthState, holes == 0 && startersOut == 0, false, {"Team", "Depth chart"}},
         {"Practice", "Wed-Fri planned", true, true, {"Home", "Calendar"}},
         {"Injury report", hurt ? fmt("%d out  ·  due Friday", hurt) : "all clear", hurt == 0, false, {"Team", "Injuries"}},
         {"Opponent report", "in from your director", true, false, {"Team", "Reports"}},

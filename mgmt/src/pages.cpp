@@ -58,6 +58,8 @@ void stop_banner(const GameSession& s, Page& p)
     case StopKind::TradeDeadline: say = "Trade deadline day: the last day for trades this season (Transactions > Trades)."; break;
     case StopKind::Playoffs: say = "The playoffs: Continue plays every round (management plays them in one day)."; break;
     case StopKind::SeasonOver: say = "The season is over: the bracket and the final standings. Continue goes into the offseason."; break;
+    case StopKind::PreseasonPlan: say = "The Preseason plan: book your joint practices and preseason games with any club; Continue and the head coaches book the rest."; break;
+    case StopKind::DepthChart: say = "Continue is held: your depth chart has empty starting spots. Fill them, or hand the chart to the head coach."; break;
     case StopKind::Start: say = "Your league is ready. Continue sims to the next stop; your staff handle what isn't handed to you."; break;
     default: break;
     }
@@ -161,7 +163,7 @@ bool page_built(const std::string& section, const std::string& screen)
         "Transactions/Free agency", "Transactions/Trades", "Transactions/Expiring contracts", "Transactions/Negotiation", "Transactions/Transaction log",
         "League/Standings", "League/Schedule and results", "League/Stats", "League/Advanced", "League/News",
         "Scouting/Draft room", "Scouting/Draft results",
-        "Home/To-do", "Home/Saves",
+        "Home/To-do", "Home/Saves", "Home/Preseason plan",
     };
     return built.count(section + "/" + screen) > 0;
 }

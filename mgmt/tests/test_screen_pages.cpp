@@ -8,6 +8,7 @@
 
 #include "footballmgmt/dates.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/screen_pages.h"
 #include "footballmgmt/world.h"
 
@@ -124,40 +125,123 @@ TEST_CASE("screen pages: the calendar's month shows our games with their results
     CHECK(has_text(b, "Total yards"));
 }
 
-TEST_CASE("screen pages: the depth chart's buttons start a backup, and Staff pick hands it back [slow]")
+TEST_CASE("screen pages: the depth chart places a player at a spot, empties one (a hole), and hands the chart over [slow]")
 {
     GameSession& s = league();
     const World& w = s.w();
+    const std::string me = s.team();
+    auto chart_at = [&](const std::string& pkg, const std::string& slot, std::size_t k) {
+        const auto& c = w.teams.at(me).depth.chart;
+        auto pc = c.find(pkg);
+        if (pc == c.end()) return std::string();
+        auto it = pc->second.find(slot);
+        return it == pc->second.end() || k >= it->second.size() ? std::string() : it->second[k];
+    };
+    REQUIRE(w.teams.at(me).depth.owned);
     const ui::Page p = ui::page(s, "Team", "Depth chart", {});
-    // the first slot with a backup
-    std::string action;
+    check_tables(p);
+    CHECK(has_text(p, "You run the depth chart"));
+    // the first slot's starter button opens the pick: "arg:pick=<slot>/0/<occupant>"
+    std::string pickArg;
     for (const auto& b : p.blocks)
         for (const auto& r : b.rows)
-            if (r.size() == 5 && !r[3].buttons.empty() && action.empty()) action = r[3].buttons[0].action;
-    REQUIRE(!action.empty());
-    // depth \t move \t pkg \t slot \t 1
+            if (r.size() == 4 && !r[2].buttons.empty() && pickArg.empty()) pickArg = r[2].buttons[0].action;
+    REQUIRE(pickArg.rfind("arg:pick=", 0) == 0);
+    const std::string pick = pickArg.substr(9);
+    const std::string slot = pick.substr(0, pick.find('/'));
+    // the pick lists the roster with "Put him here": choose the last one (a different player from the starter)
+    const ui::Page q = ui::page(s, "Team", "Depth chart", {{"pick", pick}});
+    std::vector<std::string> puts;
+    each_action(q, [&](const std::string& a) {
+        if (a.rfind("depth\tset\t", 0) == 0) puts.push_back(a);
+    });
+    REQUIRE(puts.size() >= 2);
+    const std::string put = puts.back();
     std::vector<std::string> f(1);
-    for (char c : action) {
+    for (char c : put) {
         if (c == '\t') f.emplace_back();
         else f.back() += c;
     }
-    REQUIRE(f.size() == 5);
-    const auto& list = w.teams.at(s.team()).depth.chart.at(f[2]).at(f[3]);
-    const std::string backup = list[1];
-    const std::string msg = ui::page_act(s, "Team", "Depth chart", action);
-    CHECK(msg.find("starts at") != std::string::npos);
-    CHECK(w.teams.at(s.team()).depth.chart.at(f[2]).at(f[3]).front() == backup);
-    auto pinned = [&] {
-        for (const auto& pin : w.teams.at(s.team()).depth.pins)
-            if (pin.package == f[2] && pin.slot == f[3] && pin.rank == 0) return true;
-        return false;
-    };
-    CHECK(pinned());
-    // the page says it's yours and offers Staff pick
-    const ui::Page q = ui::page(s, "Team", "Depth chart", {});
-    CHECK(has_text(q, "yours"));
-    ui::page_act(s, "Team", "Depth chart", "depth\tclear\t" + f[2] + "\t" + f[3]);
-    CHECK_FALSE(pinned());
+    REQUIRE(f.size() == 6);
+    const std::string pkg = f[2];
+    const std::string putMsg = ui::page_act(s, "Team", "Depth chart", put);
+    CHECK(putMsg.find(" is #1 at ") != std::string::npos);
+    CHECK(chart_at(pkg, slot, 0) == f[5]);
+    // the pick closes once the spot holds someone else
+    CHECK_FALSE(has_text(ui::page(s, "Team", "Depth chart", {{"pick", pick}}), "Put a player at"));
+    // Empty: a hole in a starting spot, listed and shown
+    ui::page_act(s, "Team", "Depth chart", "depth\tblank\t" + pkg + "\t" + slot + "\t0");
+    CHECK(chart_at(pkg, slot, 0).empty());
+    bool listed = false;
+    for (const auto& h : s.depth_holes()) listed |= h.first == pkg && h.second == slot;
+    CHECK(listed);
+    const ui::Page holes = ui::page(s, "Team", "Depth chart", {});
+    CHECK(has_text(holes, "empty starting spot"));
+    CHECK(has_text(holes, "open starting spot"));
+    // the head coach takes it (no holes), shown read-only; taking it back keeps it as it stands
+    CHECK_FALSE(ui::page_act(s, "Team", "Depth chart", "depth\tdelegate\t1").empty());
+    CHECK_FALSE(w.teams.at(me).depth.owned);
+    CHECK(s.depth_holes().empty());
+    const ui::Page hc = ui::page(s, "Team", "Depth chart", {});
+    CHECK(has_text(hc, "The head coach runs the depth chart"));
+    bool editable = false;
+    each_action(hc, [&](const std::string& a) { editable |= a.rfind("depth\tset", 0) == 0 || a.rfind("depth\tblank", 0) == 0 || a.rfind("arg:pick=", 0) == 0 && a.size() > 9; });
+    CHECK_FALSE(editable);
+    ui::page_act(s, "Team", "Depth chart", "depth\tdelegate\t0");
+    CHECK(w.teams.at(me).depth.owned);
+}
+
+TEST_CASE("screen pages: the Preseason plan books a game and joint practices with any club, cancels, and hands it back [slow]")
+{
+    SessionOptions o;
+    o.config = "stage4-8";
+    o.seed = 2027;
+    o.team = "CLE";
+    GameSession g(o);
+    for (int i = 0; i < 6 && g.stop().kind != StopKind::PreseasonPlan; ++i) g.advance();
+    REQUIRE(g.stop().kind == StopKind::PreseasonPlan);
+    const World& w = g.w();
+    const ui::Page p = ui::page(g, "Home", "Preseason plan", {});
+    check_tables(p);
+    CHECK(has_text(p, "Open until the end of"));
+    CHECK(has_text(p, "Camp focus"));
+    // a game in week 2, away, with the first club listed (nearest)
+    const ui::Page q = ui::page(g, "Home", "Preseason plan", {{"week", "2"}, {"where", "away"}});
+    std::string book, host;
+    each_action(q, [&](const std::string& a) {
+        if (book.empty() && a.rfind("preseason\tbook\t2\t", 0) == 0) book = a;
+        if (host.empty() && a.rfind("preseason\tjoint\t", 0) == 0 && a.back() == '1') host = a;
+    });
+    REQUIRE(!book.empty());
+    REQUIRE(!host.empty());
+    CHECK(book.back() == '0'); // away
+    CHECK(ui::page_act(g, "Home", "Preseason plan", book).find("booked") != std::string::npos);
+    const PreseasonGame* x = preseason_game_of(w, "CLE", 2);
+    REQUIRE(x);
+    CHECK(x->picked);
+    CHECK(x->away == "CLE");
+    // the same club again: no rematches (the refusal comes back as the message)
+    const std::string again = "preseason\tbook\t3\t" + x->home + "\t1";
+    CHECK(ui::page_act(g, "Home", "Preseason plan", again).find("already") != std::string::npos);
+    // joint practices, hosting: booked, and the head coach no longer books them
+    CHECK(ui::page_act(g, "Home", "Preseason plan", host).find("come to you") != std::string::npos);
+    REQUIRE(w.teams.at("CLE").joint.size() == 1);
+    CHECK(w.teams.at("CLE").joint[0].host);
+    CHECK_FALSE(w.teams.at("CLE").jointDelegated);
+    CHECK(has_text(ui::page(g, "Home", "Preseason plan", {}), "Hosting"));
+    // cancel both, then hand the plan back
+    ui::page_act(g, "Home", "Preseason plan", "preseason\tcancel\t2");
+    CHECK(preseason_game_of(w, "CLE", 2) == nullptr);
+    ui::page_act(g, "Home", "Preseason plan", "preseason\tnojointwith\t" + w.teams.at("CLE").joint[0].partner);
+    CHECK(w.teams.at("CLE").joint.empty());
+    CHECK(ui::page_act(g, "Home", "Preseason plan", "preseason\tdelegate").find("head coach") != std::string::npos);
+    // after the plan's day it's closed: the page says so and offers no booking
+    g.advance();
+    const ui::Page closed = ui::page(g, "Home", "Preseason plan", {});
+    CHECK(has_text(closed, "Closed"));
+    bool booking = false;
+    each_action(closed, [&](const std::string& a) { booking |= a.rfind("preseason\t", 0) == 0; });
+    CHECK_FALSE(booking);
 }
 
 TEST_CASE("screen pages: the game plan's buttons set your parts and hand them back [slow]")

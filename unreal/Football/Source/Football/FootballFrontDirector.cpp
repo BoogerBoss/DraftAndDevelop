@@ -245,8 +245,8 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 	{
 		if (AutoContinueState == 0)
 		{
-			Shell->Continue();
-			AutoContinueState = 1;
+			Shell->Continue(); // ignored while the shell's view is still busy: pressed again next tick until it steps
+			if (Shell->IsStepping()) AutoContinueState = 1;
 		}
 		else if (!Shell->IsStepping())
 			AutoContinueState = 2;

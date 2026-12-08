@@ -78,6 +78,16 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      Controller: the D-pad / left stick / arrows move, A / Enter chooses, B / Escape steps back; the mouse clicks (a click
      on the chosen card or club goes on). Not here: deleting or renaming saves, settings, league options (seed, rules).
      Shots: `-FootballFrontStart [-FootballFrontStep=saves|league|team -FootballLeague=<id> -FootballTeam=<id>]`.
+   - *The Preseason plan and your own depth chart (2026-12-08, management's rulebook 59-60):* Home > Preseason plan (the
+     stop on the offseason programme's first day opens it): open until the end of that day, Hand the plan to the head
+     coach; Camp focus (a placeholder: the camp theme #127 and offseason plans #128 join here); joint practices (yours,
+     with days and how the coaches get on; Cancel; No joint practices this year); the preseason games by week (open /
+     booked by you / by the head coaches, results once played; Cancel); every club nearest first (division or conference,
+     miles, coaches, their bookings) with Week N home/away and Host / Visit. Team > Depth chart: who runs it (you, or the
+     head coach: read-only, Take it over), the empty starting spots in red (they hold Continue at the first preseason game,
+     the DepthChart stop opens this screen), each spot a button that opens the pick (players who can play the role, best
+     first; Put him here) and Empty; + adds a backup up to the chart's depth. The to-do's depth_holes item's Go to opens
+     the chart. Commands: `preseason\t...` and `depth\tset|blank|delegate\t...`; tested in `test_screen_pages.cpp`.
    - *Batch 5, Draft:* Draft room (who's on the clock, To my pick / Next pick / Let my staff pick / Finish today, your
      board with Draft on each player when you're on the clock, the picks so far beside it), Draft results.
 

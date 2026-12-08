@@ -41,6 +41,8 @@
 #include "footballmgmt/hub_play.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/practice.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/trades.h"
@@ -280,7 +282,7 @@ struct HubPill {
     std::vector<const char*> screens;
 };
 const std::map<std::string, std::vector<HubPill>> kRegroup = {
-    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
+    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
     {"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
     {"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
     {"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
@@ -316,7 +318,7 @@ struct Section {
     std::vector<const char*> screens;
 };
 const std::vector<Section> kSections = {
-    {"Home", {"Overview", "Calendar", "To-do", "Recap"}}, // Overview: the tiled home (style mock-up)
+    {"Home", {"Overview", "Calendar", "To-do", "Recap", "Preseason plan"}}, // Overview: the tiled home (style mock-up)
     {"Team", {"Roster", "Depth chart", "Game plan", "Injuries", "Reports"}}, // Reports: the opponent and practice reports (#14 C5)
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
@@ -516,6 +518,9 @@ struct App {
     bool leadersMine = false, leadersPlayoffs = false;
     // screens' state
     int depthPkg = 0;
+    int planWeek = 1;          // the Preseason plan: the week a game is booked in
+    bool planHome = true;      // ... at home or away
+    std::string depthPick;     // the depth chart: "package/slot/rank" being filled
     bool includeReserve = false, myNewsOnly = false;
     int faGroup = 0, schedWeek = 1, tradeTeam = 1;
     std::set<std::string> giveSel, getSel;
@@ -627,6 +632,8 @@ struct App {
         case StopKind::SeasonOver: go("League", "Standings"); break;
         case StopKind::Draft: go("Scouting", "Draft room"); break;
         case StopKind::Expiring: go("Transactions", "Expiring contracts"); break;
+        case StopKind::PreseasonPlan: go("Home", "Preseason plan"); break;
+        case StopKind::DepthChart: go("Team", "Depth chart"); break;
         default: go("Home", v2 ? "Hub" : "Calendar"); break;
         }
     }
@@ -806,6 +813,7 @@ struct App {
     void recap();
     void roster();
     void depth();
+    void preseason_plan();
     void game_plan();
     void draft_room();
     void expiring_screen();
@@ -1183,6 +1191,8 @@ void App::stop_banner()
     case StopKind::TradeDeadline: ImGui::TextWrapped("Trade deadline day: the last day for trades this season (Transactions > Trades)."); break;
     case StopKind::Playoffs: ImGui::TextWrapped("The playoffs: Continue plays every round (management plays them in one day)."); break;
     case StopKind::SeasonOver: ImGui::TextWrapped("The season is over: the bracket and the final standings. Continue goes into the offseason."); break;
+    case StopKind::PreseasonPlan: ImGui::TextWrapped("The Preseason plan: book your joint practices and preseason games with any club; Continue and the head coaches book the rest."); break;
+    case StopKind::DepthChart: ImGui::TextWrapped("Continue is held: your depth chart has empty starting spots. Fill them, or hand the chart to the head coach."); break;
     case StopKind::Start: ImGui::TextWrapped("Your league is ready. Continue sims to the next stop; your staff handle what the prototype doesn't hand you."); break;
     default: break;
     }
@@ -1254,6 +1264,7 @@ void App::dispatch()
         }
     }
     else if (screen == "Depth chart") depth();
+    else if (screen == "Preseason plan") preseason_plan();
     else if (screen == "Game plan") game_plan();
     else if (screen == "Injuries") injuries();
     else if (screen == "Reports") reports_screen();
@@ -1461,6 +1472,7 @@ void App::todo()
                 ImGui::SameLine();
                 if (ImGui::SmallButton("Go to")) {
                     if (t.kind == "trade_offer") go("Transactions", "Trades");
+                    else if (t.kind == "depth_holes") go("Team", "Depth chart");
                     else if (!t.playerId.empty()) player = t.playerId;
                 }
             }
@@ -1640,24 +1652,123 @@ void App::roster()
 void App::depth()
 {
     stop_banner();
-    const auto& pk = w().teams.at(me()).packages.empty() ? w().depthData.packages : w().teams.at(me()).packages;
+    const TeamFile& tf = w().teams.at(me());
+    const bool mine = tf.depth.owned;
+    // who can play a role (depth.cpp's rule for your chart: a graded role, or a fallback group)
+    auto fits = [&](const Player& pl, const std::string& role) {
+        for (const auto& r : w().pd.graded_roles(pl.group))
+            if (r == role) return true;
+        if (auto fb = w().depthData.fallbackGroups.find(role); fb != w().depthData.fallbackGroups.end())
+            for (const auto& g : fb->second)
+                if (pl.group == g) return true;
+        return false;
+    };
+    const auto& pk = tf.packages.empty() ? w().depthData.packages : tf.packages;
+    auto pkg_label = [&](const std::string& id) {
+        for (const auto& p : pk)
+            if (p.id == id) return p.label;
+        return id;
+    };
+    // who runs it: yours (holes stay until you fill them) or the head coach's (follows every move; shown read-only)
+    if (mine) {
+        ImGui::TextColored(kGold, "You run the depth chart.");
+        ImGui::SameLine();
+        ImGui::TextColored(kDim, "A player who leaves leaves an open spot; new players go on only where you put them.");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Hand it to the head coach")) {
+            message = s->delegate_depth(true);
+            if (message.empty()) message = "The head coach runs the chart: he fills the open spots and follows every move.";
+            depthPick.clear();
+        }
+    } else {
+        ImGui::TextColored(kGold, "The head coach runs the depth chart.");
+        ImGui::SameLine();
+        ImGui::TextColored(kDim, "It follows every roster move. Take it over to change it (it's yours as it stands).");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Take it over")) {
+            message = s->delegate_depth(false);
+            if (message.empty()) message = "The chart is yours.";
+        }
+    }
+    // the holes: empty starting spots (they hold Continue at the first preseason game)
+    const auto holes = s->depth_holes();
+    if (!holes.empty()) {
+        std::string list;
+        for (const auto& [p, sl] : holes) list += (list.empty() ? "" : ", ") + pkg_label(p) + " " + sl;
+        ImGui::TextColored(kRed, "%d empty starting spot%s: %s", static_cast<int>(holes.size()), holes.size() == 1 ? "" : "s", list.c_str());
+        ImGui::TextColored(kDim, "Fill them, or hand the chart to the head coach, before the first preseason game: Continue holds there until then.");
+    }
+
     std::vector<std::string> labels;
-    for (const auto& p : pk) labels.push_back(p.label + " (" + p.side + ")");
+    for (const auto& p : pk) {
+        int h = 0;
+        for (const auto& hp : holes) h += hp.first == p.id;
+        labels.push_back(p.label + " (" + p.side + ")" + (h ? fmt("  - %d open", h) : ""));
+    }
     depthPkg = std::clamp(depthPkg, 0, static_cast<int>(pk.size()) - 1);
     ImGui::SetNextItemWidth(320);
     if (ImGui::BeginCombo("Package", labels[static_cast<std::size_t>(depthPkg)].c_str())) {
         for (int i = 0; i < static_cast<int>(labels.size()); ++i)
-            if (ImGui::Selectable(labels[static_cast<std::size_t>(i)].c_str(), i == depthPkg)) depthPkg = i;
+            if (ImGui::Selectable(labels[static_cast<std::size_t>(i)].c_str(), i == depthPkg)) {
+                depthPkg = i;
+                depthPick.clear();
+            }
         ImGui::EndCombo();
     }
-    ImGui::SameLine();
-    ImGui::TextColored(kDim, "Make a backup the starter; your choice stays while it's legal (the staff fill the rest).");
+    if (mine) {
+        ImGui::SameLine();
+        ImGui::TextColored(kDim, "Click a spot to put a player there (the one there moves down); x empties it.");
+    }
     const DepthPackage& P = pk[static_cast<std::size_t>(depthPkg)];
-    const auto& chart = w().teams.at(me()).depth.chart;
-    const auto& ov = w().teams.at(me()).depth.overrides;
+    const auto& chart = tf.depth.chart;
     auto pc = chart.find(P.id);
-    if (ImGui::BeginTable("depth", 5, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* c : {"Slot", "Role", "Starter", "Backups", ""}) ImGui::TableSetupColumn(c);
+    auto spot_of = [&](const DepthSlot& slot) -> const std::vector<std::string>* {
+        if (pc == chart.end()) return nullptr;
+        auto it = pc->second.find(slot.id);
+        return it == pc->second.end() ? nullptr : &it->second;
+    };
+
+    // the pick: every player on your roster and practice squad, best at the slot's role first
+    if (mine && !depthPick.empty()) {
+        const auto a = depthPick.find('/'), b = depthPick.rfind('/');
+        const std::string pid = depthPick.substr(0, a), sid = depthPick.substr(a + 1, b - a - 1);
+        const int rank = std::atoi(depthPick.c_str() + b + 1);
+        const DepthSlot* slot = nullptr;
+        for (const auto& sl : P.slots)
+            if (sl.id == sid) slot = &sl;
+        if (pid != P.id || !slot) depthPick.clear();
+        else {
+            ImGui::SeparatorText(fmt("Put a player at %s %s, #%d", P.label.c_str(), sid.c_str(), rank + 1).c_str());
+            if (ImGui::SmallButton("Cancel")) depthPick.clear();
+            std::vector<std::pair<double, const Player*>> pool;
+            for (const auto& p : w().st.players)
+                if (p.teamId == me() && (p.status == Status::Roster || p.status == Status::PracticeSquad) && fits(p, slot->role))
+                    pool.push_back({role_overall(w().pd, p, slot->role), &p});
+            std::stable_sort(pool.begin(), pool.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+            ImGui::BeginChild("##pick", ImVec2(0, 190), ImGuiChildFlags_Borders);
+            int col = 0;
+            for (const auto& [ovr, p] : pool) {
+                ImGui::PushID(p->id.c_str());
+                std::string where;
+                if (const auto* ids = spot_of(*slot))
+                    for (std::size_t k = 0; k < ids->size(); ++k)
+                        if ((*ids)[k] == p->id) where = fmt(" (#%d)", static_cast<int>(k) + 1);
+                const std::string lab = fmt("%s %s %d%s%s", p->position.c_str(), p->name().c_str(), static_cast<int>(std::lround(ovr)), p->status == Status::PracticeSquad ? " PS" : "", where.c_str());
+                if (col++ % 4) ImGui::SameLine();
+                if (ImGui::Button(lab.c_str(), ImVec2(260, 0))) {
+                    message = s->set_depth_at(P.id, sid, rank, p->id);
+                    if (message.empty()) message = p->name() + fmt(" is #%d at ", rank + 1) + P.label + " " + sid;
+                    depthPick.clear();
+                }
+                ImGui::PopID();
+                if (depthPick.empty()) break;
+            }
+            ImGui::EndChild();
+        }
+    }
+
+    if (ImGui::BeginTable("depth", 4, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* c : {"Slot", "Role", "Starter", "Backups"}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         for (const auto& slot : P.slots) {
             ImGui::TableNextRow();
@@ -1666,30 +1777,200 @@ void App::depth()
             ImGui::TextUnformatted(slot.id.c_str());
             ImGui::TableNextColumn();
             ImGui::TextColored(kDim, "%s", slot.role.c_str());
-            const std::vector<std::string>* ids = nullptr;
-            if (pc != chart.end())
-                if (auto it = pc->second.find(slot.id); it != pc->second.end()) ids = &it->second;
+            static const std::vector<std::string> none;
+            const std::vector<std::string>& ids = spot_of(slot) ? *spot_of(slot) : none;
+            // one spot: a player (click: replace him; x: empty it) or "- open -" (click: fill it)
+            auto spot = [&](std::size_t k) {
+                ImGui::PushID(static_cast<int>(k));
+                const std::string id = k < ids.size() ? ids[k] : "";
+                const std::string key = P.id + "/" + slot.id + "/" + std::to_string(k);
+                const bool picking = depthPick == key;
+                if (id.empty()) {
+                    const bool hole = k == 0;
+                    ImGui::PushStyleColor(ImGuiCol_Text, hole ? kRed : kDim);
+                    if (mine ? ImGui::SmallButton(picking ? "[ picking ]" : "- open -") : (ImGui::TextUnformatted("- open -"), false)) depthPick = picking ? "" : key;
+                    ImGui::PopStyleColor();
+                } else {
+                    const Player* p = w().player(id);
+                    const std::string lab = fmt("%s %d%s", p ? p->name().c_str() : "?", p ? static_cast<int>(std::lround(role_overall(w().pd, *p, slot.role))) : 0, p && w().files.at(id).injuryGames > 0 ? " (hurt)" : "");
+                    if (mine) {
+                        if (ImGui::SmallButton(picking ? "[ picking ]" : lab.c_str())) depthPick = picking ? "" : key;
+                        ImGui::SameLine(0, 2);
+                        if (ImGui::SmallButton("x")) {
+                            message = s->blank_depth(P.id, slot.id, static_cast<int>(k));
+                            if (message.empty()) message = slot.id + fmt(" #%d is open", static_cast<int>(k) + 1);
+                            depthPick.clear();
+                        }
+                    } else ImGui::TextUnformatted(lab.c_str());
+                }
+                ImGui::PopID();
+            };
             ImGui::TableNextColumn();
-            if (ids && !ids->empty()) {
-                const Player* p = w().player(ids->front());
-                player_link(ids->front());
+            spot(0);
+            ImGui::TableNextColumn();
+            for (std::size_t k = 1; k < ids.size(); ++k) {
+                spot(k);
                 ImGui::SameLine();
-                ImGui::TextColored(kDim, "%d%s", p ? static_cast<int>(std::lround(role_overall(w().pd, *p, slot.role))) : 0, ov.count(P.id + "/" + slot.id) ? " (yours)" : "");
+            }
+            if (mine && static_cast<int>(std::max<std::size_t>(ids.size(), 1)) < w().depthData.depth) {
+                ImGui::PushID("add");
+                const std::string key = P.id + "/" + slot.id + "/" + std::to_string(std::max<std::size_t>(ids.size(), 1));
+                if (ImGui::SmallButton(depthPick == key ? "[ picking ]" : "+")) depthPick = depthPick == key ? "" : key;
+                ImGui::PopID();
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+}
+
+// ---------------------------------------------------------------- Home: the Preseason plan (Rob 2026-12-07; rulebook 59)
+// Your joint practices and preseason games, booked with any club; the head coaches book the rest at the end of the
+// offseason programme's first day. Room above for the camp focus (#127) and the offseason plans (#128) when built.
+
+void App::preseason_plan()
+{
+    stop_banner();
+    const TeamFile& tf = w().teams.at(me());
+    const bool open = preseason_plan_open(w());
+    const int planDay = preseason_plan_day(w());
+    const int weeks = static_cast<int>(w().year.preseasonGames.size());
+    const int camp = w().year.day_of("camp");
+    const bool picked = tf.preseasonPlanSeason == w().year.season;
+
+    if (open) ImGui::TextColored(kGold, "Open until the end of %s: book with any club; the other club doesn't refuse.", date_label(planDay).c_str());
+    else ImGui::TextColored(kDim, "%s", w().today < planDay ? "Opens with the new league year." : "Closed: the head coaches have booked everything you left open.");
+    if (open) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Hand the plan to the head coach")) {
+            message = s->preseason_delegate();
+            if (message.empty()) message = "The head coach books the whole plan at the end of the day.";
+        }
+        ImGui::TextColored(kDim, "%s", picked ? "You've made picks: the head coach fills only what you leave open." : "No picks yet: the head coach books it all unless you do.");
+    }
+
+    // the camp focus: built later (#127 camp theme, #128 offseason plans), on this screen
+    ImGui::SeparatorText("Camp focus");
+    ImGui::TextColored(kDim, "Coming: the camp theme and the offseason plans join the Preseason plan here.");
+
+    // --- joint practices
+    ImGui::SeparatorText(fmt("Joint practices (camp opens %s; up to 2 partners, hosting at most 1)", date_label(camp).substr(0, 6).c_str()).c_str());
+    if (tf.joint.empty()) ImGui::TextColored(kDim, "%s", tf.jointDelegated ? "None booked: the head coach books them at the end of the plan's day." : "None this year.");
+    for (const auto& j : tf.joint) {
+        ImGui::PushID(j.partner.c_str());
+        std::string days;
+        for (int d : j.days) days += (days.empty() ? "" : ", ") + date_label(camp + d).substr(0, 6);
+        ImGui::BulletText("%s %s  ·  %s  ·  coaches: %s", j.host ? "Host" : "At", tname(j.partner).c_str(), days.empty() ? "days set when camp opens" : days.c_str(), head_coach_relation(w(), me(), j.partner).c_str());
+        if (open) {
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Cancel")) message = s->preseason_cancel_joint(j.partner);
+        }
+        ImGui::PopID();
+    }
+    if (open) {
+        if (ImGui::SmallButton("No joint practices this year")) {
+            message = s->preseason_no_joint();
+            if (message.empty()) message = "No joint practices this year.";
+        }
+        ImGui::SameLine();
+        ImGui::TextColored(kDim, "%s", tf.jointDelegated ? "The head coach books these unless you book or cancel one." : "Yours: the head coach adds none.");
+    }
+
+    // --- preseason games
+    ImGui::SeparatorText("Preseason games");
+    if (weeks == 0) ImGui::TextColored(kDim, "This league plays no preseason.");
+    if (ImGui::BeginTable("pgames", 5, kTable & ~ImGuiTableFlags_ScrollY)) {
+        for (const char* c : {"Week", "Date", "Game", "Booked by", ""}) ImGui::TableSetupColumn(c);
+        ImGui::TableHeadersRow();
+        for (int k = 1; k <= weeks; ++k) {
+            ImGui::TableNextRow();
+            ImGui::PushID(k);
+            ImGui::TableNextColumn();
+            ImGui::Text("%d", k);
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(date_label(w().year.preseasonGames[static_cast<std::size_t>(k - 1)]).c_str());
+            const PreseasonGame* g = preseason_game_of(w(), me(), k);
+            ImGui::TableNextColumn();
+            if (!g) ImGui::TextColored(kDim, "open");
+            else {
+                const bool home = g->home == me();
+                const std::string opp = home ? g->away : g->home;
+                std::string line = (home ? "vs " : "at ") + tname(opp) + (g->joint ? "  (joint practices)" : "");
+                if (g->played) line += fmt("  %s %d-%d", (home ? g->homeScore > g->awayScore : g->awayScore > g->homeScore) ? "W" : g->homeScore == g->awayScore ? "T" : "L", home ? g->homeScore : g->awayScore, home ? g->awayScore : g->homeScore);
+                ImGui::TextUnformatted(line.c_str());
             }
             ImGui::TableNextColumn();
-            if (ids)
-                for (std::size_t k = 1; k < ids->size(); ++k) {
-                    const Player* p = w().player((*ids)[k]);
-                    ImGui::PushID(static_cast<int>(k));
-                    if (ImGui::SmallButton(fmt("%s %d", p ? p->name().c_str() : "?", p ? static_cast<int>(std::lround(role_overall(w().pd, *p, slot.role))) : 0).c_str())) {
-                        message = s->move_depth(P.id, slot.id, static_cast<int>(k), 0);
-                        if (message.empty()) message = (p ? p->name() : "") + " starts at " + slot.id;
-                    }
-                    ImGui::PopID();
-                    ImGui::SameLine();
-                }
+            ImGui::TextColored(kDim, "%s", !g ? "" : g->picked ? "you" : "head coaches");
             ImGui::TableNextColumn();
-            if (ov.count(P.id + "/" + slot.id) && ImGui::SmallButton("Staff pick")) message = s->clear_depth(P.id, slot.id);
+            if (open && g && g->picked && ImGui::SmallButton("Cancel")) message = s->preseason_cancel_game(k);
+            if (open && !g) {
+                if (ImGui::SmallButton(planWeek == k ? "booking this week" : "Book this week")) planWeek = k;
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+
+    // --- the clubs: book a game in the chosen week, or joint practices
+    if (!open) return;
+    planWeek = std::clamp(planWeek, 1, std::max(1, weeks));
+    ImGui::SeparatorText("Every club");
+    ImGui::TextUnformatted("Book a game in week");
+    for (int k = 1; k <= weeks; ++k) {
+        ImGui::SameLine();
+        ImGui::PushID(1000 + k);
+        if (ImGui::RadioButton(std::to_string(k).c_str(), planWeek == k)) planWeek = k;
+        ImGui::PopID();
+    }
+    ImGui::SameLine(0, 20);
+    if (ImGui::RadioButton("home", planHome)) planHome = true;
+    ImGui::SameLine();
+    if (ImGui::RadioButton("away", !planHome)) planHome = false;
+    if (ImGui::BeginTable("pclubs", 7, kTable | ImGuiTableFlags_ScrollY, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        ImGui::TableSetupScrollFreeze(0, 1);
+        for (const char* c : {"Club", "Where", "Miles", "Coaches", "Their preseason", "Game", "Joint practices"}) ImGui::TableSetupColumn(c);
+        ImGui::TableHeadersRow();
+        std::vector<std::pair<double, std::string>> clubs;
+        for (const auto& t : w().L.teams)
+            if (t.id != me()) clubs.push_back({w().L.distance_km(me(), t.id), t.id});
+        std::sort(clubs.begin(), clubs.end());
+        for (const auto& [km, id] : clubs) {
+            ImGui::TableNextRow();
+            ImGui::PushID(id.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(tname(id).c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", w().L.same_division(me(), id) ? "division" : w().L.same_conference(me(), id) ? "conference" : "other conference");
+            ImGui::TableNextColumn();
+            ImGui::Text("%d", static_cast<int>(std::lround(km * 0.621371)));
+            ImGui::TableNextColumn();
+            const std::string rel = head_coach_relation(w(), me(), id);
+            ImGui::TextColored(rel == "liked" ? kGreen : rel == "hostile" ? kRed : kDim, "%s", rel.c_str());
+            ImGui::TableNextColumn();
+            std::string theirs;
+            for (int k = 1; k <= weeks; ++k)
+                if (const PreseasonGame* g = preseason_game_of(w(), id, k)) theirs += fmt("%sW%d %s", theirs.empty() ? "" : ", ", k, (g->home == id ? g->away : g->home).c_str());
+            ImGui::TextColored(kDim, "%s", theirs.empty() ? "-" : theirs.c_str());
+            ImGui::TableNextColumn();
+            if (weeks > 0 && ImGui::SmallButton(fmt("Week %d %s", planWeek, planHome ? "home" : "away").c_str())) {
+                message = s->preseason_book_game(planWeek, id, planHome);
+                if (message.empty()) message = fmt("Week %d: ", planWeek) + (planHome ? "vs " : "at ") + tname(id) + " booked.";
+            }
+            ImGui::TableNextColumn();
+            bool booked = false;
+            for (const auto& j : tf.joint) booked |= j.partner == id;
+            if (booked) ImGui::TextColored(kGreen, "booked");
+            else {
+                if (ImGui::SmallButton("Host")) {
+                    message = s->preseason_book_joint(id, true);
+                    if (message.empty()) message = "Joint practices: " + tname(id) + " come to you.";
+                }
+                ImGui::SameLine();
+                if (ImGui::SmallButton("Visit")) {
+                    message = s->preseason_book_joint(id, false);
+                    if (message.empty()) message = "Joint practices at " + tname(id) + ".";
+                }
+            }
             ImGui::PopID();
         }
         ImGui::EndTable();
