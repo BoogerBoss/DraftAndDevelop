@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <cctype>
 #include <sstream>
 
 #include "footballcall/json.h"
@@ -69,6 +70,25 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         errors_.push_back(file + ": needs a \"rules\" list");
         return 0;
     }
+    const Json& fams = j["families"];
+    for (std::size_t k = 0; k < fams.size(); ++k) {
+        const Json& fj = fams.at(k);
+        Family f;
+        f.id = fj.value("id", "");
+        f.rest = static_cast<int>(fj.value("rest", 0));
+        const std::string pat = fj.value("pattern", "");
+        if (f.id.empty() || pat.empty() || f.rest <= 0) {
+            errors_.push_back(file + ": a family needs an id, a pattern and a rest (snaps)");
+            continue;
+        }
+        try {
+            f.re = std::regex(pat);
+        } catch (const std::exception&) {
+            errors_.push_back(file + ": family " + f.id + ": the pattern isn't a valid regex");
+            continue;
+        }
+        families_.push_back(std::move(f));
+    }
     int n = 0;
     const Json& list = j["rules"];
     for (std::size_t ri = 0; ri < list.size(); ++ri) {
@@ -111,6 +131,8 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
             else errors_.push_back(where + ": every \"rests\" topic must be a word");
         }
         resp.priority = r.value("priority", 0);
+        resp.restates = r.value("restates", "");
+        resp.carries = r.value("carries", "");
         resp.then = r.value("then", "");
         const Json& says = r["says"];
         for (std::size_t k = 0; k < says.size(); ++k) {
@@ -222,7 +244,16 @@ void RuleSet::validate()
             for (const std::string& line : list) all.push_back(&line);
         for (const std::string* lp : all) {
             const std::string& line = *lp;
-            for (const std::string& t : tokens_in(line)) {
+            for (const std::string& raw : tokens_in(line)) {
+                // a team name by its place in the sentence ({off.s}, {Def.o}: booth.h, team_form): its base is the token
+                std::string t = raw;
+                if (const std::size_t dot = raw.find('.'); dot != std::string::npos) {
+                    const std::string form = raw.substr(dot + 1);
+                    if (form.size() != 1 || std::string("svotapd").find(form[0]) == std::string::npos)
+                        errors_.push_back(where + ": {" + raw + "}: a team form is .s .v .o .t .a .p or .d");
+                    t = raw.substr(0, dot);
+                    if (!t.empty()) t[0] = char(std::tolower(static_cast<unsigned char>(t[0])));
+                }
                 bool known = t == "league"; // the league's name: every event (BoothInfo::league)
                 for (const std::string& k : e->tokens) known = known || k == t;
                 if (!known) {
@@ -285,8 +316,9 @@ void Memory::used(const Rule& r, int snap)
 }
 
 namespace {
-bool long_line(const std::string& s)
+bool long_line(const std::string& raw)
 {
+    const std::string s = plain_teams(raw); // "{off.s}" counts as the two words it says
     int words = 1;
     for (char c : s) words += c == ' ';
     return words >= Memory::kWornWords;
@@ -301,14 +333,17 @@ bool Memory::spent(const Rule& r) const
     return true;
 }
 
-int Memory::next_variant(const Rule& r, fsim::Pcg32& rng) { return next_from(r.id, r.response.lines, rng); }
-
-int Memory::next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng)
+int Memory::next_variant(const Rule& r, fsim::Pcg32& rng, const std::function<bool(int)>& avoid)
 {
-    return next_from(r.id + "|after:" + subject, r.response.after.at(subject), rng);
+    return next_from(r.id, r.response.lines, rng, avoid);
 }
 
-int Memory::next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng)
+int Memory::next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng, const std::function<bool(int)>& avoid)
+{
+    return next_from(r.id + "|after:" + subject, r.response.after.at(subject), rng, avoid);
+}
+
+int Memory::next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng, const std::function<bool(int)>& avoid)
 {
     std::vector<int>& bag = bags_[key];
     const int n = static_cast<int>(lines.size());
@@ -323,6 +358,18 @@ int Memory::next_from(const std::string& key, const std::vector<std::string>& li
             std::swap(bag[std::size_t(i)], bag[std::size_t(rng.next_below(static_cast<std::uint32_t>(i + 1)))]);
     }
     if (bag.empty()) return 0; // (spent rules aren't candidates)
+    if (avoid && avoid(bag.back())) // a resting family: the next fresh one in the bag goes first
+        for (std::size_t i = bag.size(); i-- > 0;)
+            if (!avoid(bag[i])) {
+                std::swap(bag[i], bag.back());
+                break;
+            }
+    if (avoid && avoid(bag.back())) // nothing fresh left in this round of the bag: a fresh line from outside it
+        for (int i = 0; i < n; ++i)
+            if (fresh(i) && !avoid(i)) {
+                if (long_line(lines[std::size_t(i)])) worn_.insert(wkey(i));
+                return i;
+            }
     const int v = bag.back();
     bag.pop_back();
     if (long_line(lines[std::size_t(v)])) worn_.insert(wkey(v));
@@ -344,6 +391,10 @@ std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& eve
     for (const Rule* r : rules.for_event(event)) {
         const Response& p = r->response;
         if (p.lines.empty()) continue;
+        if (!p.restates.empty()) { // the line just before said this already (review 2026-12-08, 4d)
+            const auto it = query.find("prev_restates_" + p.restates);
+            if (it != query.end() && it->second == 1) continue;
+        }
         if (p.once_per_game && mem.uses(r->id) > 0) continue;
         if (p.max_per_game > 0 && mem.uses(r->id) >= p.max_per_game) continue;
         if (mem.spent(*r)) continue;

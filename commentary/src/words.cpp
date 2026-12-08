@@ -45,7 +45,7 @@ std::string record_words(int wins, int losses, int ties)
 
 std::string season_yards_words(int yards)
 {
-    if (yards < 100) return spot_distance(yards).text + " yards";
+    if (yards < 100) return number_words(yards) + (yards == 1 ? " yard" : " yards"); // exact under a hundred
     const int h = yards / 100;
     // close to the next hundred, a crew says "nearly" (290: "nearly three hundred", not "over two hundred")
     if (yards % 100 >= 80 && h + 1 < 20 && h + 1 != 10) return "nearly " + number_words(h + 1) + " hundred yards";

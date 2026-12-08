@@ -134,6 +134,16 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why)
     o << "\nFinal: " << info.team[0] << " " << b.game->state().score[0] << ", " << info.team[1] << " " << b.game->state().score[1] << "\n";
     std::printf("%s", o.str().c_str());
     if (!out.empty()) std::ofstream(out) << o.str();
+    // Team names by form (review 2026-12-08, 4a): the whole game, then the first quarter (stdout only)
+    for (int q : {0, 1}) {
+        std::map<char, int> n[2];
+        for (const auto& t : b.booth->team_names())
+            if (q == 0 || b.booth->lines().at(std::min(t.line, b.booth->lines().size() - 1)).quarter == 1) ++n[t.team][t.kind];
+        std::printf("team names%s:", q ? " (Q1)" : "");
+        for (int t = 0; t < 2; ++t)
+            std::printf("  %s nickname %d, city %d, pronoun %d, omitted %d", info.team[std::size_t(t)].c_str(), n[t]['n'], n[t]['c'], n[t]['p'], n[t]['d']);
+        std::printf("\n");
+    }
     return 0;
 }
 

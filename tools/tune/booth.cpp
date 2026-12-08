@@ -104,7 +104,7 @@ std::string wording(const RuleSet& rules, const Line& l)
         std::vector<std::vector<std::string>> v;
         for (const Rule& r : rules.rules())
             if (r.id == l.rule)
-                for (const std::string& t : r.response.lines) v.push_back(pieces(t));
+                for (const std::string& t : r.response.lines) v.push_back(pieces(plain_teams(t))); // "the {off}" for {off.s}
         it = cache.emplace(l.rule, std::move(v)).first;
     }
     // the most specific template that fits (a short one like "{carrier} {run_gap} for {gain}." fits longer lines too)

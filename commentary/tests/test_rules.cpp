@@ -212,3 +212,52 @@ TEST_CASE("setups and payoffs load, and a setup's who must be a token")
     CHECK(half);
     CHECK(rs.errors().size() == 2);
 }
+
+// Review 2026-12-08 (4b): a phrase family ("If I'm the ...") rests across rules; a variant in a resting family is
+// passed over while another line fits, and said when nothing else does.
+TEST_CASE("phrase families rest across rules and variants")
+{
+    const RuleSet rs = make(R"({"rules": [
+        {"id": "a", "event": "Test", "when": {"down": 1}, "lines": ["If I'm the coach, I run it.", "Run it here."]},
+        {"id": "b", "event": "Test", "when": {"down": 2}, "lines": ["If I'm the defense, I blitz."]},
+        {"id": "c", "event": "Test", "when": {"down": 2}, "priority": -1, "lines": ["Something else."]},
+        {"id": "d", "event": "Test", "when": {"down": 3}, "lines": ["If I'm them, I punt."]}
+    ], "families": [{"id": "if_im", "pattern": "If I'm ", "rest": 5}]})");
+    REQUIRE(rs.errors().empty());
+    REQUIRE(rs.families().size() == 1);
+    Memory m;
+    fsim::Pcg32 rng(11);
+    // whichever of rule a's lines comes first, an "If I'm" line on snap 0 rests the family until snap 5
+    std::string first = pick(rs, {{"down", 1}}, m, rng, 0);
+    if (first.rfind("If I'm", 0) != 0) first = pick(rs, {{"down", 1}}, m, rng, 0);
+    REQUIRE(first.rfind("If I'm", 0) == 0);
+    CHECK(pick(rs, {{"down", 2}}, m, rng, 1) == "Something else."); // b's only line rests: a lower rule speaks
+    CHECK(pick(rs, {{"down", 1}}, m, rng, 2) == "Run it here.");    // a's other line, not its resting one
+    CHECK(pick(rs, {{"down", 3}}, m, rng, 3) == "If I'm them, I punt."); // nothing else fits: said anyway
+    CHECK(pick(rs, {{"down", 2}}, m, rng, 9) == "If I'm the defense, I blitz."); // rested out (last said at 3)
+}
+
+// Review 2026-12-08 (4d): a rule tagged `restates` is held back when the line before carried the same tag (the booth
+// marks it as prev_restates_<tag>); `carries` marks a line without holding its own rule back.
+TEST_CASE("restates: a rule doesn't repeat what the line before carried")
+{
+    RuleSet rs;
+    rs.declare({"Test", {"down"}, {}, {}});
+    rs.declare_global_facts({"prev_restates_*"});
+    rs.load_json(R"({"rules": [
+        {"id": "again", "event": "Test", "when": {"down": 1}, "restates": "cost", "lines": ["The penalty cost them."]},
+        {"id": "plain", "event": "Test", "priority": -5, "lines": ["First and fifteen."]},
+        {"id": "ref", "event": "Test", "when": {"down": 2}, "carries": "cost", "lines": ["Holding, ten yards."]}
+    ]})", "t.json");
+    rs.validate();
+    REQUIRE(rs.errors().empty());
+    Memory m;
+    fsim::Pcg32 rng(5);
+    auto say = [&](const Facts& f) {
+        const Pick p = choose(rs, "Test", f, m, rng, 0, [](const std::string&) { return std::string(); });
+        return p ? p.text : std::string("(silence)");
+    };
+    CHECK(say({{"down", 1}}) == "The penalty cost them.");
+    CHECK(say({{"down", 1}, {"prev_restates_cost", 1}}) == "First and fifteen.");
+    CHECK(say({{"down", 2}, {"prev_restates_cost", 1}}) == "Holding, ten yards."); // carries: not held back
+}

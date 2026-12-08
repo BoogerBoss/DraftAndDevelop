@@ -1,0 +1,65 @@
+{
+ "rules": [],
+ "families": [
+  {
+   "id": "if_im",
+   "pattern": "If I'm (the|calling|[A-Z])",
+   "rest": 15
+  },
+  {
+   "id": "watch_open",
+   "pattern": "(^|[.!?] )Watch ",
+   "rest": 12
+  },
+  {
+   "id": "flag_presnap",
+   "pattern": "[Ff]lag (down )?before the (snap|ball is snapped|play)|flag before the snap",
+   "rest": 6
+  },
+  {
+   "id": "breakup_idea",
+   "pattern": "knocks? it away|plays through .{0,20}hands|waits? for the ball|got a hand in at the last",
+   "rest": 40
+  },
+  {
+   "id": "college_ties",
+   "pattern": "go back to college|were teammates at|played together at",
+   "rest": 25
+  },
+  {
+   "id": "draft_angle",
+   "pattern": "overall pick|draft class|in this year's draft|taken in the",
+   "rest": 400
+  },
+  {
+   "id": "standings",
+   "pattern": "playoff (spot|seed|picture|race|position)|the [a-z]+ seed|outside the spots|this late",
+   "rest": 65
+  },
+  {
+   "id": "third_said",
+   "pattern": "\b[Tt]hird (down|and)\b",
+   "rest": 1
+  },
+  {
+   "id": "after_contact",
+   "pattern": "keeps churning|after the first hit|hit early|[Ff]irst contact|takes the hit|won't go down|drags the pile|carries a tackler",
+   "rest": 1
+  },
+  {
+   "id": "shot_down",
+   "pattern": "take a shot|throw it deep",
+   "rest": 2
+  },
+  {
+   "id": "surge",
+   "pattern": "surge|everything going",
+   "rest": 2
+  },
+  {
+   "id": "injury_holding",
+   "pattern": "holding his|grabbing at his",
+   "rest": 20
+  }
+ ]
+}

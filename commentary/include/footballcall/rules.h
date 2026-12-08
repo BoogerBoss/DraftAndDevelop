@@ -9,7 +9,10 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cctype>
+#include <functional>
 #include <map>
+#include <regex>
 #include <set>
 #include <string>
 #include <vector>
@@ -38,6 +41,10 @@ struct Response {
     std::string topic;           // a topic rests `cooldown` snaps once any rule on it speaks
     int cooldown = 0;
     std::vector<std::string> rests; // more topics this line covers: they rest too, without holding this rule back
+    // What this line restates (review 2026-12-08, 4d): a rule with a tag doesn't speak right after a line (the same
+    // snap) that carried the same tag ("Third down, and..." after a set-up that said third down).
+    std::string restates;
+    std::string carries; // a tag the line carries without being held back by it (the referee's call: the yards)
     int priority = 0;            // added to the rule's score (a hierarchy step, used sparingly)
     struct Set {
         std::string key;
@@ -103,8 +110,19 @@ public:
     std::vector<const Rule*> for_event(const std::string& event) const;
     const EventDef* event(const std::string& name) const;
 
+    // Phrase families (review 2026-12-08, 4b/4c): a pattern a line's text can match ("If I'm the", "Watch ...", one
+    // analysis idea), and how many snaps the family rests once a line in it is said. A variant in a resting family
+    // isn't picked while anything else fits. From a file's "families" list.
+    struct Family {
+        std::string id;
+        std::regex re;
+        int rest = 0;
+    };
+    const std::vector<Family>& families() const { return families_; }
+
 private:
     bool fact_known(const EventDef& e, const std::string& key) const;
+    std::vector<Family> families_;
     std::vector<Rule> rules_;
     std::map<std::string, EventDef> events_;
     std::vector<std::string> global_;
@@ -124,14 +142,23 @@ public:
     void used(const Rule& r, int snap);
     // The next variant of a rule (a shuffle bag). A long variant (kWornWords words or more) is said once a game
     // (reviews 2026-12-01: one analyst paragraph six times in a game); spent() when a rule has nothing left to say.
-    int next_variant(const Rule& r, fsim::Pcg32& rng);
+    // `avoid` (optional): a variant to pass over while the bag holds another (a resting phrase family).
+    int next_variant(const Rule& r, fsim::Pcg32& rng, const std::function<bool(int)>& avoid = {});
     // The same for a rule's `after` variants on one subject (their own shuffle bag).
-    int next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng);
+    int next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng, const std::function<bool(int)>& avoid = {});
+    // Phrase families: the snap a family was last said (kNever never).
+    int family_last(const std::string& id) const
+    {
+        const auto it = family_last_.find(id);
+        return it == family_last_.end() ? kNever : it->second;
+    }
+    void family_used(const std::string& id, int snap) { family_last_[id] = snap; }
     bool spent(const Rule& r) const;
     static constexpr int kWornWords = 14;
 
 private:
-    int next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng);
+    int next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng, const std::function<bool(int)>& avoid);
+    std::map<std::string, int> family_last_;
     struct Fact {
         double value = 0;
         int expire = 0; // the snap it ends (0: never)
@@ -156,6 +183,29 @@ struct Pick {
 // `fill` turns a token name into its words (booth: names on first mention in full, numbers spotted ...).
 template <class Fill>
 Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, fsim::Pcg32& rng, int snap, Fill&& fill);
+
+// A line's template with its team form tokens read back as written before them ({Off.s} -> "The {off}", {off.d} ->
+// "{off}"), for the patterns that look at templates (the phrase families).
+inline std::string plain_teams(const std::string& raw)
+{
+    static const std::regex form(R"(\{([A-Za-z_]+)\.([svotapd])\})");
+    if (raw.find('.') == std::string::npos) return raw;
+    std::string out;
+    auto it = std::sregex_iterator(raw.begin(), raw.end(), form);
+    std::size_t last = 0;
+    for (; it != std::sregex_iterator(); ++it) {
+        const std::smatch& m = *it;
+        out.append(raw, last, static_cast<std::size_t>(m.position(0)) - last);
+        std::string base = m[1].str();
+        const bool cap = std::isupper(static_cast<unsigned char>(base[0])) != 0;
+        base[0] = char(std::tolower(static_cast<unsigned char>(base[0])));
+        if (m[2].str() != "d") out += cap ? "The " : "the ";
+        out += "{" + base + "}";
+        last = static_cast<std::size_t>(m.position(0) + m.length(0));
+    }
+    out.append(raw, last, std::string::npos);
+    return out;
+}
 
 // Replaces each {token} in a line using fill(token).
 template <class Fill>
@@ -186,10 +236,37 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
 {
     const std::vector<const Rule*> c = candidates(rules, event, query, mem, snap);
     if (c.empty()) return {};
-    // The top score's rules: least recently used first, then a roll.
-    const int top = score_of(*c.front(), query);
-    std::vector<const Rule*> best;
+    // A line in a resting phrase family (review 2026-12-08, 4b): passed over while anything else fits.
+    auto resting = [&](const std::string& raw) {
+        for (const RuleSet::Family& f : rules.families())
+            if (snap - mem.family_last(f.id) < f.rest && std::regex_search(plain_teams(raw), f.re)) return true;
+        return false;
+    };
+    auto lines_of = [&](const Rule& r) -> const std::vector<std::string>& {
+        const std::string l = link_of(r, query);
+        return l.empty() ? r.response.lines : r.response.after.at(l);
+    };
+    auto fresh = [&](const Rule& r) {
+        for (const std::string& raw : lines_of(r))
+            if (!resting(raw)) return true;
+        return false;
+    };
+    // The top score's rules: least recently used first, then a roll. A rule with every line resting drops out while
+    // another rule (at any score) has a fresh one.
+    std::vector<const Rule*> live;
     for (const Rule* r : c)
+        if (fresh(*r)) live.push_back(r);
+    // Nothing fresh: a call the snap needs (the live call, the result, the flag) still gets said, from a resting line
+    // if it must; anything else (the analyst, an angle, a story) waits its rest out in silence.
+    // (an answer to a hand-off, a "...Follow" event, still speaks: the question was asked)
+    const bool follow = event.size() > 6 && event.compare(event.size() - 6, 6, "Follow") == 0;
+    const bool optional = !follow && (c.front()->speaker == Speaker::Analyst || event == "Angle" || event == "Story" ||
+                                      event == "Note" || event == "Tally" || event == "Momentum");
+    if (live.empty() && optional) return {};
+    const std::vector<const Rule*>& from = live.empty() ? c : live;
+    const int top = score_of(*from.front(), query);
+    std::vector<const Rule*> best;
+    for (const Rule* r : from)
         if (score_of(*r, query) == top) best.push_back(r);
     int oldest = 1 << 30;
     for (const Rule* r : best) oldest = std::min(oldest, mem.last_used(r->id));
@@ -200,8 +277,12 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
     if (win->response.chance < 100 && static_cast<int>(rng.next_below(100)) >= win->response.chance) return {};
     const std::string link = link_of(*win, query);
     const std::vector<std::string>& lines = link.empty() ? win->response.lines : win->response.after.at(link);
-    const int v = link.empty() ? mem.next_variant(*win, rng) : mem.next_after_variant(*win, link, rng);
+    auto avoid = [&](int i) { return resting(lines[static_cast<std::size_t>(i)]); };
+    const int v = link.empty() ? mem.next_variant(*win, rng, avoid) : mem.next_after_variant(*win, link, rng, avoid);
+    if (optional && avoid(v)) return {}; // only resting lines left that aren't worn out: the analyst waits
     mem.used(*win, snap);
+    for (const RuleSet::Family& f : rules.families())
+        if (std::regex_search(plain_teams(lines[static_cast<std::size_t>(v)]), f.re)) mem.family_used(f.id, snap);
     for (const Response::Set& s : win->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
     Pick p{win, capitalise(fill_line(lines[static_cast<std::size_t>(v)], fill)), top};
     p.link = link;

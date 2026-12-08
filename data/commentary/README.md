@@ -639,3 +639,36 @@ Memory facts shared by rules that say the same thing in different places: `said_
 `tally.qb`, `ang.big_day`, `more.qb.day`; 10 snaps), `said_rush_line` (a back's carries: `tally.rush*`, `res.today.rush`; 10 snaps; the breaks' rush follows wait for it),
 `said_score` (the score recap `tally.score`; 24 snaps, cleared by any score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
 (`angle_big_day: 0`), and on a first down the `.first` twin says the first down with them.
+
+## Rests, restating, and team names (review 2026-12-08)
+
+**Phrase families** (`00-families.json`, any file may add a `"families"` list): `{"id", "pattern", "rest"}`. The
+pattern is a regex over a line's text; once a line matching it is said, every line matching it rests `rest` snaps. A
+rule whose every line rests drops out while another fits; a variant that rests is passed over for one that doesn't.
+If nothing fresh is left, the analyst, an angle, a story, a note, a tally or a momentum line stays silent; a call the
+snap needs (the live call, the result, the flag, an answer to a hand-off: a `...Follow` event) is still said. Families
+so far: `if_im` 15, `watch_open` 12, `flag_presnap` 6, `breakup_idea` 40, `college_ties` 25, `draft_angle` 400 (one a
+game), `standings` 65 (about one a team a half), `third_said` 1, `after_contact` 1, `shot_down` 2, `surge` 2,
+`injury_holding` 20.
+
+**Restating** (a line must not say what the line before just said): a rule's `"restates": "X"` steps it aside when the
+line before it, or any earlier line on the same snap, carried X. A line carries its rule's `restates`, or its
+`"carries": "X"` (a line that says X without being a restatement itself: the referee's yards carry `penalty_cost`).
+
+**Team names by their place in the sentence** (4a): `{off.s}` is "the Forge" as a subject whose verb agrees with a
+plural ("the Forge have"), `.v` a subject whose verb is the same either way ("the Forge will", "the Forge won"), `.o`
+an object ("against the Forge"), `.t` a tag or a fragment ("Advantage, the Forge."), `.a` attributive ("the Forge
+quarterback"), `.p` possessive, `.d` a call's tag with no article that may be left out ("Touchdown {off.d}!"). A capital base starts the sentence: `{Off.s}` is "The Forge". The booth rotates them: the nickname, the city (every fifth mention or so; never in `.s`, so never "Pittsburgh have") and they / them / their (only right after the same team was the subject, with no other team named since; never in `.t`, `.a`, `.d`), never the same form twice in a row for a team when another is allowed. Any team token takes
+them (`off def home away leader trailer flagged ...`). Write "the {off}" for a name that must stay the nickname.
+`py tools/commentary/team_forms.py` placed the old "the {team}"s (`--report`: the ones it left for review,
+`docs/reports/team-forms-review.txt`).
+
+**Payoffs added** (77-payoffs.json): `pa_call` (Harmon said play-action on a short down: `payoff_pa` 1 it worked, 2
+it came and the defense held), `punt_call` (he had it down as a punt: `payoff_went` when they went for it),
+`stop_call` (he warned about going for it early: `payoff_stop` when they were stopped), `plan_run` / `plan_pass` (the
+coach's plan in the interview: `payoff_plan_off` 1 three straight passes, 2 three straight runs), and a quiet day for
+a tested man (`payoff_quiet` after 30 snaps untested). `{payoff_team}` names the team the setup is about.
+
+**New facts**: `open_stakes` (the opening's stakes line: 1 both teams in a playoff spot, 2 one in and the other alive,
+3 both out but alive; tokens `{stakes_in}` / `{stakes_out}`), `week`, `place_sellout`, `def_blitzes`,
+`today_rush_moved` / `today_rec_moved` (yards since the man's running total was last said: say it again at 15+). Memory: `said_stadium` (the open named the stadium: the place story says the surface without naming it again).
