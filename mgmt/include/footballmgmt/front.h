@@ -60,6 +60,8 @@ struct FrontView {
     std::string stopLabel;      // where you are: "Sun Sep 12: game day vs Chicago"
     bool stopHard = false;      // a major event
     std::string nextStop;       // "Next stop: Mon Sep 13, Monday recap · 1 day"
+    bool held = false;          // Continue is held today (your depth chart has empty starting spots: fill them, or
+                                // accept the depth_holes to-do to hand the chart to the head coach)
     std::vector<std::string> nextStopDetail; // what Continue will sim on the way
     std::vector<std::string> lastSim;        // what the last Continue simmed
     std::string lastGame;       // "Week 1: Chicago 24, Detroit 17 (W)" ("" before the first)

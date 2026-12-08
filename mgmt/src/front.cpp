@@ -162,6 +162,7 @@ struct Front::Impl {
         v.stopLabel = s->stop().label;
         v.stopHard = s->stop().hard;
         v.nextStop = s->next_stop_line();
+        v.held = s->stop().kind == StopKind::DepthChart && s->stop().day == s->w().today;
         v.nextStopDetail = s->next_stop_detail();
         v.lastSim = s->last_sim;
 
