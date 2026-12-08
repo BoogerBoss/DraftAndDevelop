@@ -296,6 +296,22 @@ From **progressions** (Locked 2026-12-07; every number marked for tuning; a real
 89. **Leaves a read early (new):** on a timing read, 5 / 10 / 20 / 30% he moves on just before it opens; the next
     read starts late by the switch time.
 
+From **the QB under pressure** (Passing Scheme Bible Part 4, Locked 2026-12-07; every number marked for tuning):
+90. **Rewrite the pressure branch** (qbread.cpp:705) and fold in the classic QB's copy (passplay.cpp:1599–1601).
+91. **Ordered looks, not a perfect scan:** the current read (bar 0.3 m easier), the hot, the checkdown, his side
+    nearest first, then the other side; each look costs the progressions switch time and carries the window miss.
+92. **In and out:** in at the breaking point; out once heat stays below about 0.35 for 0.3 s. In the pocket he
+    resumes only a read still live (else the next live look or the checkdown); once out of the pocket, never back
+    to the drawn reads: the scramble drill (#173; until then, his rollout side nearest first), calm or under fire.
+93. **Throw, else a weighted pick:** extend, throw it away or eat it (new, explicit), leaned by the lane, the
+    tendencies, his speed and the situation; right 90 / 80 / 65 / 50% by pocket presence.
+94. **Call intentional grounding** (rulebook.md:1448 logs it today): thrown in pressure mode, no eligible receiver
+    within 10 yd of where it lands (no pressure, no grounding: a miscommunication is an incompletion); not when outside the tackle box with the ball reaching the line of scrimmage, hit once his arm moves
+    forward, or a spike to stop the clock. Loss of down and 10 yd from the previous spot (at the spot if further
+    back; a safety from his own end zone). The rulebook entry changes with it.
+95. **The throw-away's legal spots:** outside the box it must reach the line of scrimmage; inside, near a receiver
+    or it's grounding (the pick weighs that).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not

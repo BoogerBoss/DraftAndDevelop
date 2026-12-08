@@ -1,7 +1,8 @@
 # The Passing Scheme Bible (#172; was the Routes Bible)
 
 Rob 2026-12-05: the Routes Bible became the Passing Scheme Bible, in three parts: **Routes** (each individual
-route), **Concepts** (routes combined, and the QB's read) and **Passing plays** (each play in the library). The
+route), **Concepts** (routes combined, and the QB's read) and **Passing plays** (each play in the library); a fourth,
+**The QB under pressure**, added Rob 2026-12-07. The
 file keeps its path. The one place each route, option, blocking start and each concept's read is defined (Rob
 2026-12-04), so that "a
 slant" means the same route, the same angle, to everyone: the sim, the play cards, the rulebook and every session.
@@ -1069,6 +1070,17 @@ types as a whole, and each concept a **Read type** field once it's written:
 - Also to cover: what a "read" counts as for progressions (his last drawn read, not a fixed third or fourth), and
   when he looks at the whole field (pressure, the clock, max protection, his star, the hot).
 
+**The QB under pressure:** ruled in Part 4 (Rob 2026-12-07).
+
+**To expand: under pressure, three more** (Rob 2026-12-07, from the pressure re-proposal; not yet defined):
+- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm; the fumble chance, the
+  QB's side (ball security, a two-hand tuck when he senses the rush) here, the rusher's side (the chop or rip at
+  the ball) in the Pass Rush and Protection Bible.
+- **The throw-away at a receiver's feet:** throwing it away near a receiver (legal from inside the tackle box)
+  rather than out of bounds; when he picks it, and the risk of it being caught by a defender.
+- **Avoiding a safety:** the QB deep in his own end zone: a quicker trigger to throw it away, not bailing deeper
+  from the rush, eating it in the field of play rather than in the end zone.
+
 ## Concept reads (Being built)
 
 ### Four Verticals (Four Verticals, Bender, Stop)
@@ -1108,3 +1120,82 @@ in the Concepts part.
 ## Still to review (in #167's order)
 Y-option, Stick-nod, Curl-flat, Mesh, PA cross, Boot, Bubble, RB screen, Outs, Jet Flood. Working research for
 each is in `proposals/167-play-visuals/turf/pass/research-notes.md`.
+
+# Part 4: The QB under pressure
+
+**Locked 2026-12-07** (Rob, from #184: "I never scoped this", so re-proposed whole). The computer QB only; a user
+playing QB in 3D makes these calls himself. Every number **marked for tuning**; **no perfect choices at any
+rating** (about 90% right at best at 99). Replaces today's pressure mode (qbread.cpp:705; the classic QB's copy at
+passplay.cpp:1599), which scanned all five receivers at once with perfect sight.
+
+## Getting in and out
+- **In:** once his felt heat reaches his breaking point (pocket presence: felt heat 0.5).
+- **Out:** once the heat stays below about 0.35 for 0.3 s (so he doesn't flicker in and out each tick).
+- **Coming out in the pocket** (he slid or stepped up): back to his drawn reads, but only a read still live (its
+  window not yet passed); otherwise the next live look in the order below, or the checkdown.
+- **Out of the pocket** (he escaped or scrambled): his drawn reads are over for good (Rob 2026-12-07: a man chased
+  out of the pocket doesn't go back to a read from long ago). He's in the **scramble drill** (#173) until the
+  play ends: calm, with his normal bar; under heat, with the under-fire bar and the choices below. Until #173 is
+  written: the receivers on the side he's rolling to, nearest first, each look with the same time and miss.
+
+## Where his eyes go
+An ordered list of looks, one at a time, not the whole field at once (Rob 2026-12-07):
+1. **The man he was already looking at**, with an easier bar (a window about 0.3 m smaller than normal).
+2. **The hot**, if the concept draws one and it's live.
+3. **The checkdown**, the drawn outlet (usually the back).
+4. **The rest of his side's routes, one at a time**, nearest first, then the other side if the play lasts.
+
+Each look takes his progressions switch time (0.15 / 0.22 / 0.32 / 0.42 s at 99 / 75 / 50 / 30) and carries his
+progressions window miss, both ways (±0.32 / 0.7 / 1.1 / 1.42 m). Moving can cost him the look (pocket
+presence: eyes downfield).
+
+## The choice on each look
+- **Throw first:** if the window he judges clears his under-fire bar (pocket presence: 1.6 / 1.35 / 1.0 / 0.75 m,
+  ±0.3 m each time), he throws.
+- **Otherwise a weighted pick of three** (Rob 2026-12-07: not a fixed order):
+  - **Extend** (escape, then the scramble drill or the scramble): leans on an open lane, his scramble tendency,
+    his speed, and the situation (a 3rd-and-long needs yards).
+  - **Throw it away:** leans on the rush on him with no lane, his throw-away tendency, and a legal spot (see
+    grounding).
+  - **Eat it** (its own choice, Rob 2026-12-07): he goes down protecting the ball. Leans on no lane and no legal
+    throw-away, and on a sack hurting less than a turnover (a field goal already in range, a lead late).
+- **Pocket presence sets how often the pick is the right one** (90 / 80 / 65 / 50%, as for his move); otherwise
+  he takes one of the other two.
+
+## The throw
+- **Accuracy** is throw under pressure's (worse if he's hit as he throws); on the move after an escape, throw on
+  the run's.
+- No perfect throws or choices: even a 99 sometimes forces one or passes up an open man (the bar's ±0.3 m and the
+  window miss).
+
+## Intentional grounding (a called penalty)
+Ruled Rob 2026-12-07 (checked against the NFL rule): **a pass thrown under pressure (he's in pressure mode, facing
+a sack) with no eligible receiver within 10 yd of where it lands** (the 10 yd stands in for the rule's "vicinity
+of an eligible receiver"; a defender isn't one). **No pressure, no grounding:** a ball far off target from a
+miscommunication with his receiver is just an incompletion (Rob 2026-12-07: why the rule is worded that way).
+**Not grounding when:**
+- he's **outside the tackle box** (any part of him or the ball past the tackle's spot) **and the ball reaches the
+  line of scrimmage** (out of bounds counts);
+- he's **hit once his arm is moving forward** and the hit changes the throw (a hit before the throw starts
+  doesn't excuse it);
+- it's a **spike** to stop the clock.
+
+**Penalty:** loss of down and 10 yards from the previous spot; loss of down at the spot if that's more than 10
+yards back; a **safety** if he throws from his own end zone. Logged today, never called.
+
+## Sacks
+- **Slipping a sack** at arm's reach is break sack's.
+- **Strip sacks**, the **throw-away at a receiver's feet** and **avoiding a safety**: to expand (Part 2's notes).
+
+## Who owns what
+| Part | Owner |
+|---|---|
+| When he gets in, the moves, his eyes while moving, the bar, the pick (extend, throw it away, eat it) | Pocket presence |
+| The time per look, the window miss | Progressions |
+| Which side (the coverage) | Reading the defense |
+| Accuracy | Throw under pressure; throw on the run |
+| Shaking off a sack (a rusher with a hand on him) | Break sack |
+| How quickly he reacts | Trigger |
+| How much he likes each pick | The scramble and throw-away tendencies |
+
+Code changes: proposals/184-code-changes.md (items 90–95).

@@ -1961,7 +1961,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      a Dagger option). The sim already reads man or zone and one- or two-high. Not yet scoped; the 3d session's
      sim, on Rob's word there.
 172. **The Passing Scheme Bible** (Rob 2026-12-04 as the Routes Bible; renamed Rob 2026-12-05, in three parts:
-     Routes, Concepts, Passing plays; the file keeps its path) (from #167; **ahead of #167**): `docs/design/routes-bible.md`, the one
+     Routes, Concepts, Passing plays; **Part 4 The QB under pressure** added and Locked Rob 2026-12-07; the file keeps its path) (from #167; **ahead of #167**): `docs/design/routes-bible.md`, the one
      central place where every route, option, back's job and concept read is defined and locked: per route the stem,
      break type and angle off the line, catch spot, after the break, timing, spacing, drawn options and their
      triggers, how the card draws it, the sim's path and whether it matches, sources and status; per concept the
@@ -1989,6 +1989,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
        adjustments; the source of truth for the back's check-release. **Batted balls at the line** (Rob 2026-12-06):
        the swat calculation (in the lane, hands up or keep rushing, the gap and its S-curve) is ruled in the Person
        Bible's height entry; this bible points there and holds the rusher's side (when he gets his hands up).
+       **To expand: strip sacks** (Rob 2026-12-07): the rusher going for the ball (chop or rip at the arm) as he
+       gets there; the QB's side (ball security) is in the Passing Scheme Bible's pressure notes.
      - **Runs and Blocking Bible** (renamed from Run Concept Bible, Rob 2026-12-05): each run scheme (the back's path
        and aiming point, each lineman's block, the read); receiver blocking, the stalk's block in full, for runs and
        screens alike; and every blocking start that comes before a route (the sold run block, the Leak's; the shown
