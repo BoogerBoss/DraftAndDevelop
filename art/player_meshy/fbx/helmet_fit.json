@@ -8,28 +8,34 @@
     ],
     "tilt_about_x_deg_unreal": 6.0,
     "pads_gap_in_median": 1.24,
-    "head_width_in": 7.07
+    "head_width_in": 7.07,
+    "facemask_nose_gap_in": 2.14,
+    "ear_hole_lift_in": 0.0
   },
   "RB": {
-    "scale": 0.83,
+    "scale": 0.8,
     "location_cm": [
       0.0,
-      0.59,
-      173.77
+      -0.02,
+      174.8
     ],
     "tilt_about_x_deg_unreal": 3.0,
-    "pads_gap_in_median": 1.17,
-    "head_width_in": 7.9
+    "pads_gap_in_median": 1.27,
+    "head_width_in": 7.9,
+    "facemask_nose_gap_in": 1.53,
+    "ear_hole_lift_in": 0.4
   },
   "LB": {
-    "scale": 0.75,
+    "scale": 0.74,
     "location_cm": [
       0.0,
-      1.4,
-      171.92
+      1.37,
+      170.9
     ],
     "tilt_about_x_deg_unreal": 9.0,
-    "pads_gap_in_median": 1.65,
-    "head_width_in": 7.34
+    "pads_gap_in_median": 1.21,
+    "head_width_in": 7.34,
+    "facemask_nose_gap_in": 1.45,
+    "ear_hole_lift_in": -0.4
   }
 }
