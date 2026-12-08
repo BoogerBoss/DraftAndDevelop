@@ -379,6 +379,13 @@ From **break sack** (Locked 2026-12-08; every number marked for tuning; with ite
 115. **After the slip** (pocket.cpp:202–208, always escape_): free of that rusher 0.5 s (kept); pocket presence's
     move picks escape, step up or throw now.
 
+From **ball security** (Locked 2026-12-08; every number marked for tuning):
+116. **The curve:** the big-hit and reach rolls (contact.cpp:627, 0.003 + 0.02 × (1 − bs); contact.cpp:984, 0.004 +
+    0.016 × (1 − bs)) re-fit so fumbles land about one per 400 / 130 / 70 / 40 touches at 99 / 75 / 50 / 30.
+117. **The punch-out (new):** while the carrier is held, a second defender may go for the ball (one roll per attempt,
+    his tackling against the carrier's ball security); the Tackling Bible (#179) refines who tries and how well.
+118. **The strip sack against ball security** (passplay.cpp:3941, kSackFumble × (0.6 + 0.8 × held), no rating).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -651,6 +658,10 @@ From **break sack** (Locked 2026-12-08):
 From **release speed** (Locked 2026-12-08; the sim's curve kept, passplay.cpp:1682):
 99. **Scout lines:** "Good release" (+3 to 5), "Quick release" (+6), "Lightning release" (elite), "Slight windup"
     (−3 to 5), "Long, slow windup" (−6 or more).
+
+From **ball security** (Locked 2026-12-08):
+100. **Scout lines:** "Secure with the ball" (+3 to 5), "Rarely puts it on the ground" (+6), "Elite ball security"
+    (elite), "Loose with the ball" (−3 to 5), "Fumble-prone" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

@@ -1075,7 +1075,28 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 
 ## 5. Ball carrying
-- **Ball security** (`ball_security`). Fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Ball security** (`ball_security`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Holding on to the ball when he's hit, grabbed at or reaching: backs, receivers after the catch,
+    returners, the QB scrambling **and in the pocket** (the QB's side of the strip sack). Not the hit (the
+    tackler's), not recovering a loose ball.
+  - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
+  - **Standard.** Fumbles per touch, steep, every number **marked for tuning**: one per **~400 / 130 / 70 / 40**
+    touches at 99 / 75 / 50 / 30 (today's curve was shallow: a 30 about 5× a 99). Calibrated to the league: about
+    one RB fumble per 120 touches by 2020, one per 40 in the early '70s; the best career backs several hundred.
+  - **The causes.** A **big hit** (a wrap closing over 4 m/s, today's); **the punch or rip** (new: while he's held, a
+    second defender goes for the ball, one roll per attempt; most forced fumbles come this way by one team's chart);
+    **reaching for the line** (today's); **the strip sack** (now against his ball security; it ignored it). The
+    tackler's side (who goes for the ball, how well) is the Tackling Bible's (#179), tackling for now.
+  - **Creation.** Ball carrying's technical roll (Part 12).
+  - **How it moves.** The technical column (a ball-security coach, drills); fatigue (physical, late in a heavy game),
+    momentum and rust.
+  - **One owner.** Keeping the ball. Forcing it out: the tackler (tackling, hit power).
+  - **Tendencies.** Seeks contact and reach for it expose the ball (today's).
+  - **Scouting.** No drill; read from tape and the stat line: **"Secure with the ball"** (+3–5), **"Rarely puts it on
+    the ground"** (+6), **"Elite ball security"** (elite), **"Loose with the ball"** (−3–5), **"Fumble-prone"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Vision** (`vision`). Reading holes and the tackler (the AI's juke pick reads it, #178). Locked 2026-11-23
   (#89). **Audit: pending.**
 - **Break tackle** (`break_tackle`). Breaks through off-centre and arm tackles. Locked 2026-11-23 (#89). **Audit: pending.**

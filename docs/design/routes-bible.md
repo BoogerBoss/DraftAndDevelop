@@ -1075,9 +1075,10 @@ types as a whole, and each concept a **Read type** field once it's written:
 **The QB under pressure:** ruled in Part 4 (Rob 2026-12-07).
 
 **To expand: under pressure, three more** (Rob 2026-12-07, from the pressure re-proposal; not yet defined):
-- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm; the fumble chance, the
-  QB's side (ball security, a two-hand tuck when he senses the rush) here, the rusher's side (the chop or rip at
-  the ball) in the Pass Rush and Protection Bible.
+- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm. **The QB's side is ruled**
+  (Person Bible, ball security, 2026-12-08: the strip sack rolls against his ball security); still to expand here: a
+  two-hand tuck when he senses the rush. The rusher's side (the chop or rip) is the Pass Rush and Protection Bible's
+  and the Tackling Bible's (#179).
 - **The throw-away at a receiver's feet:** throwing it away near a receiver (legal from inside the tackle box)
   rather than out of bounds; when he picks it, and the risk of it being caught by a defender.
 - **Avoiding a safety:** the QB deep in his own end zone: a quicker trigger to throw it away, not bailing deeper
