@@ -1353,9 +1353,47 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   defenders reading it when they play the ball; timing the jump built as Locked (95 / 85 / 70 / 55% of his
   vertical); scout lines "Tracks the ball well", "Finds it over the shoulder", "Elite ball tracker", "Loses it in the
   air", "Can't find the deep ball".
-- **Short routes, medium routes, deep routes** (`short_routes`, `medium_routes`, `deep_routes`). At each depth:
-  sharp breaks, efficient routes and creating separation. Route running (the three) drives route savvy (#175).
-  Chemistry moves short and medium. Locked 2026-11-23 (#89), 2026-12-04 (routes-bible). **Audit: pending.**
+- **Short routes, medium routes, deep routes** (`short_routes`, `medium_routes`, `deep_routes`). **Locked
+  2026-12-08** (Rob, #184 ruling).
+  - **Definition** (2026-12-04, kept). At each depth: sharp breaks, efficient paths, creating separation. The
+    technique: not the body (quickness, change of direction), not where (depth and spacing: scheme discipline), not
+    reading the coverage (route savvy's options, reading the defense).
+  - **Who carries them.** Everyone; read for whoever runs a route, backs and tight ends included. Staff carry them
+    (#163).
+  - **Which depth.** The break's **actual depth on the play** (short under 10 yd, medium 10–19, deep 20+, accuracy's
+    bands), not the route type; a vertical with no break reads deep; flats, screens and swings short.
+  - **The effects**, each **tunable**, all continuous (no clamps):
+    1. **Speed into the break:** he keeps more speed as he cuts (top × (0.25 + 0.75 × the turn's cosine + 0.25 ×
+       rating) today: 50 / 44 / 38 / 33% of top on a 90 deg cut). Kept.
+    2. **Plant force at the break:** a sharper cut (× (1 + 0.6 × rating) today). Kept.
+    3. **Turn rate:** how fast he swings his path, read from **the route's own depth** (today the three's average).
+    4. **The defender's reaction to the break: dormant** (set to zero; Rob 2026-12-08: a route rating never makes a
+       defender react worse). **The first thing to switch on if the defense is too good**; the first to reduce if
+       receivers are too good.
+    5. **The short-throw catch window:** moves to the **boxing out** review (hand fighting, route squeeze); today's
+       term stays until boxing out is ruled, then is replaced, not stacked.
+    6. **Catching in stride:** kept, tunable (the flat bottom below about 55 made continuous); how much speed any
+       catch costs is the Passing Scheme Bible's rework of the catch's costs.
+  - **Route savvy** (Passing Scheme Bible): the savvy version at **90 / 60 / 25 / 8%** at 99 / 75 / 50 / 30 by his
+    rating at that depth (replaces #175's 50 / 70 / 90). **Savvy is design, not fakes** (Rob 2026-12-08): each is a
+    real change in path, footwork or speed, and the defender reacts with his own ratings. No savvy on the slant (its
+    edge is release) or the stick-nod.
+  - **Calibration.** Separation at the throw and at the catch by depth against published tracking figures (about 3 yd
+    at the catch, league).
+  - **Creation.** Each depth its **own random technical roll** (Part 12), independent; no body leans (Rob 2026-12-08:
+    quick receivers who can't run short routes, slow ones who stack well). **To test:** outliers (extreme gaps between
+    depths).
+  - **How they move.** The technical column; chemistry moves short and medium; fatigue (physical), momentum, rust.
+  - **One owner.** Running the route. Release: release; the downfield hand fight: hand fighting; reading coverage:
+    reading the defense.
+  - **Scouting.** No drill; read from tape. **Short:** "Sharp underneath" (+3–5), "Separates underneath" (+6),
+    "Elite short route runner" (elite), "Rounds off his short breaks" (−3–5), "Can't separate underneath" (−6).
+    **Medium:** "Clean intermediate routes", "Wins at the break", "Elite intermediate route runner", "Drifts on his
+    breaks", "Easy to sit on". **Deep:** "Stacks defenders", "Gets on top", "Elite vertical route runner",
+    "Telegraphs the deep route", "Never gets on top".
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number for each depth.
+  - Code changes: proposals/184-code-changes.md.
 - **Release** (`release`). Beating the press jam. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hand fighting** (`hand_fighting`). Beats a corner's downfield contact: swipes and clubs his hands, keeps the
   stem, gets on top; counters route squeeze. Locked 2026-11-16 (02 2a). **Audit: pending.**

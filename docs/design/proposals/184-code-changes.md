@@ -478,6 +478,17 @@ From **acrobatic catch** (Locked 2026-12-08, was spectacular catch; every number
 150. **Rename** the receiver's `ball_skills` → `acrobatic_catch`; drop the ball-skills stand-ins (pbu_r, int_r,
     traffic_r) once every person carries each rating.
 
+From **short, medium and deep routes** (Locked 2026-12-08; every number tunable):
+151. **Depth by the break's actual depth** on the play (passplay.h:280 route_depth by route type today): under 10 /
+    10–19 / 20+ yd from the route's depth as drawn.
+152. **Turn rate by the route's own depth** (passplay.cpp:220, routes_avg_r today).
+153. **The defender's reaction dormant** (coverage.cpp:~950: the +16 × (route − 0.75) ticks and the bucket step's
+    +0.6 × (route − 0.75) set to zero; keep the code, a constant to switch on).
+154. **Catching in stride continuous** (passplay.cpp:2401, clamp 0–1.5: flat below about 55).
+155. **The short-throw window** (passplay.cpp:2270, kRouteWindow): unchanged until boxing out is ruled, then replaced.
+156. **Route savvy (#175) when built:** chance 90 / 60 / 25 / 8% by the route's depth rating; every savvy version a
+    path, footwork or speed change (Passing Scheme Bible), no fake terms.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -790,6 +801,12 @@ From **acrobatic catch** (Locked 2026-12-08):
     and the roles' weights.
 110. **Scout lines:** "Adjusts to bad balls" (+3 to 5), "Makes the circus catch" (+6), "80-20 ball winner" (elite),
     "Loses 50-50 balls" (−3 to 5), "Only catches it in stride" (−6 or more).
+
+From **short, medium and deep routes** (Locked 2026-12-08):
+111. **Creation:** each depth its own random technical roll (no shared center, no body leans); **test** generated
+    classes for outliers (extreme gaps between depths).
+112. **Scout lines** per depth (person-bible.md, routes): short "Sharp underneath" … "Can't separate underneath";
+    medium "Clean intermediate routes" … "Easy to sit on"; deep "Stacks defenders" … "Never gets on top".
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
