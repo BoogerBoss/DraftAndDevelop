@@ -916,8 +916,35 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Play fake** (`play_fake`). How long play action fools defenders (against their reading the offense), and how well
-  pump fakes work. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Play fake** (`play_fake`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Selling a fake with his body: the play-action mesh, the pump, hiding the ball on a boot. It sets
+    how long a fooled defender stays fooled; whether he bites, and how much, is reading the offense's; the
+    formation's effect (under center or the gun, heavy personnel) stays as ruled. The QB's alone (Rob 2026-12-08:
+    the back doesn't share the sell; no tipped fakes).
+  - **Who carries it.** Everyone; read for the QB. Staff carry it (#163).
+  - **Standard.** Seconds added to each fooled defender's time (half on the rushers' read of pass), with a per-play
+    swing of about ±0.05 s, **marked for tuning**: **+0.12 / 0 / −0.10 / −0.18 s** at 99 / 75 / 50 / 30. On top of
+    reading the offense's 0.1 / 0.25 / 0.5 / 0.7 s.
+  - **The pump** (Rob 2026-12-08: it moves zone defenders toward the pump target, opening another man).
+    - **Who moves:** every zone defender whose zone holds or borders the pump target, eyes on the QB, breaks toward
+      it as if it were thrown, for his fooled time. Man defenders play their man (a double move is the route's).
+    - **Costs** about 0.3 s holding the ball while the rush comes.
+    - **Drawn:** a concept's read can draw a pump (its target and the throw it opens; Passing Scheme Bible, the
+      **Pump** field).
+    - **His own** (Rob 2026-12-08), once a play, when all four hold: his current read is covered by a **zone
+      defender sitting in the lane**; **someone would come open** if that man moved (judged with his progressions
+      window miss, as if the sitter weren't there); **the opened man is deeper** than the pump target; and **he has
+      time** (felt heat under his breaking point, the rush far enough off). Seeing it is progressions'; taking it is
+      a chance by progressions (60 / 45 / 30 / 20% placeholders) **tuned so pumps land on about 3–5% of dropbacks**
+      (placeholder; checked when tuning). Today's undrawn 50% pump at any covered read is replaced.
+  - **Creation.** The passing group's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Selling the fake. Biting: reading the offense; deciding to pump: progressions.
+  - **Scouting.** No drill; read from tape: **"Sells the fake"** (+3–5), **"Convincing play-action"** (+6),
+    **"Play-fake magician"** (elite), **"Lazy fakes"** (−3–5), **"His fakes fool no one"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Break sack** (`break_sack`). Shaking a rusher who has a hand on him; **owns slipping a sack at arm's reach
   alone** (Rob 2026-12-07: pocket presence's term cut). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Release speed** (`release_speed`). The throwing motion: time from decision to ball out. Locked 2026-11-23

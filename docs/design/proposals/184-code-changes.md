@@ -358,6 +358,19 @@ From **throw under pressure** (Locked 2026-12-08; every number marked for tuning
     hits the throw: miss ×2.0 / 2.4 / 2.8 / 3.2, ball speed −20 / 27 / 33 / 38%; never grounding (Part 4's rule);
     logged in the play report. Before the arm moves forward it stays a sack.
 
+From **play fake** (Locked 2026-12-08; every number marked for tuning):
+111. **The sell** (passplay.cpp:797, kPlayFake × (fake − 0.75)): +0.12 / 0 / −0.10 / −0.18 s at 99 / 75 / 50 / 30,
+    a per-play swing of about ±0.05 s; the rush's half stays.
+112. **The pump moves zone defenders** (passplay.cpp:4405–4480: today its victims are the nearest defender or the man
+    on that route): every zone defender whose zone holds or borders the pump target, eyes on the QB, breaks toward
+    it for his fooled time; man defenders don't move.
+113. **When he pumps** (pump_fake, passplay.cpp:4415; today 50% at any covered read): drawn pumps from the concept's
+    Pump field; his own once a play when (a) his read is covered by a zone sitter in the lane (zone jobs only; the
+    lane check from release()), (b) another receiver's window_of (qbread.cpp:372) clears his bar with the sitter
+    skipped (as unseen_for does) but not with him, step_noise_ included, (c) that man is deeper than the pump
+    target, (d) felt heat under the breaking point and time for about 0.3 s plus the throw. Taken by a chance from
+    progressions, scaled so pumps land on about 3–5% of dropbacks (report_.pumped measures it).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -618,6 +631,10 @@ From **throw on the run** and **throwing hand** (Locked 2026-12-08):
 From **throw under pressure** (Locked 2026-12-08):
 96. **Scout lines:** "Stands in and delivers" (+3 to 5), "Throws well under duress" (+6), "Delivers in a phone
     booth" (elite), "Mechanics break down under pressure" (−3 to 5), "Falls apart when hit" (−6 or more).
+
+From **play fake** (Locked 2026-12-08):
+97. **Scout lines:** "Sells the fake" (+3 to 5), "Convincing play-action" (+6), "Play-fake magician" (elite), "Lazy
+    fakes" (−3 to 5), "His fakes fool no one" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

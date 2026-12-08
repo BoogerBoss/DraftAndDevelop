@@ -1057,6 +1057,7 @@ Routes combined, and the QB's read (Rob 2026-12-05). Each concept's routes live 
 | Progression | the order, and what sends him from one read to the next or skips one |
 | Checkdown | the last throw, usually the back |
 | Hot | the throw against a blitz, if any |
+| Pump | a drawn pump, if any: its target and the throw it opens (Rob 2026-12-08; the QB can also pump on his own, Person Bible, play fake) |
 | The back | protect, check-release (and to where), or a route |
 
 **To expand: read types** (Rob 2026-12-07, from #184 progressions; not yet defined). The bible needs a part on read
