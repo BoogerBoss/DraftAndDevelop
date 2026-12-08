@@ -397,6 +397,17 @@ From **vision** (Locked 2026-12-08; every number marked for tuning):
     closing speed misjudged by vision once a play; a poor carrier sometimes misses one from the side or behind.
     Re-tune yards after the catch (NFL about 5).
 
+From **break tackle** (Locked 2026-12-08; every number marked for tuning; with item 19's split):
+122. **Tearing out of an arm tackle** (contact.cpp:814, one roll down-or-free): a tear-free roll first, base 50 /
+    30 / 18 / 10% at 99 / 75 / 50 / 30 break tackle × the tackler's top-heavy tackling (×0.40 / 1.0 / 1.3 / 1.6),
+    ×0.5 with a second tackler; else balance's knock-down roll.
+123. **Tearing out of a wrap (new):** at each wrap roll (contact.cpp:800), 6 / 3 / 1.5 / 0.5% on the same scale
+    (today never).
+124. **Momentum and time with the ball (new):** tear-free and the wrap-to-arm term (contact.cpp:553, −0.3 × (S −
+    0.75)) × (0.25 + 0.75 × min(1, speed ÷ (0.55 × top))) × (0.4 + 0.6 × min(1, time with the ball ÷ 0.6 s)).
+125. **Report split:** tackle attempts in space (one tackler, a run-up) and in traffic (two or more near, or the ball
+    just caught), a report field only.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -677,6 +688,10 @@ From **ball security** (Locked 2026-12-08):
 From **vision** (Locked 2026-12-08):
 101. **Scout lines:** "Sees the hole" (+3 to 5), "Patient, finds the crease" (+6), "Elite vision" (elite), "Misses
     cutbacks" (−3 to 5), "Runs into his own blockers" (−6 or more).
+
+From **break tackle** (Locked 2026-12-08):
+102. **Scout lines:** "Breaks arm tackles" (+3 to 5), "Hard to bring down" (+6), "Runs through tacklers" (elite),
+    "Goes down on first contact" (−3 to 5), "Arm-tackle magnet" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

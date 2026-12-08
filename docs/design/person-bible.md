@@ -1124,9 +1124,39 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Break tackle** (`break_tackle`). Breaks through off-centre and arm tackles. Locked 2026-11-23 (#89). **Audit: pending.**
-  **Balance ruling (Rob 2026-12-07):** break tackle owns tearing free of the tackle (the break at the attempt,
-  ripping out of a grip); staying up while held or hit is balance's (the tackle rolls no longer add both).
+- **Break tackle** (`break_tackle`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Tearing free of a tackle: turning a wrap into an arm tackle as the tackler arrives, and ripping
+    out of a grip once held. Not staying up while held or hit (balance, Rob 2026-12-07), not pushing the pile (leg
+    drive), not making him miss (the jukes, vision), not the stiff arm.
+  - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
+  - **The wrap at the attempt** (today's, kept continuous): wrap = 0.65 + 0.65 × (tackling − 0.75) − 0.3 × (break
+    tackle − 0.75), +0.10 square, −0.05 from behind, less for a tackler going for the hit or a carrier's stiff arm,
+    spin or truck; 5–95%. Out of a block or on a dive, an arm tackle at best.
+  - **Standard: tearing free, a contest** scaled by the tackler's tackling, top-heavy (×0.40 / 1.0 / 1.3 / 1.6
+    against a 99 / 75 / 50 / 30 tackler, as break sack's), every number **marked for tuning**:
+
+    | Tears out of an arm tackle (alone) | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | vs a 75 tackler | 50% | 30% | 18% | 10% |
+    | vs a 99 tackler | 20% | 12% | 7% | 4% |
+
+    A second tackler on him ×0.5. **Tearing out of a wrap** (new, rare; a wrap was unbreakable): 6 / 3 / 1.5 / 0.5%
+    per roll against a 75 tackler, the same scale. If he doesn't tear free, balance's roll decides whether he goes
+    down or stays up and keeps driving.
+  - **Momentum and time with the ball** (Rob 2026-12-08), on tearing free and on turning a wrap into an arm tackle:
+    **momentum** × (0.25 + 0.75 × min(1, speed ÷ (0.55 × top speed))), full once he's moving at about 55% of his top
+    speed (a back pressing the hole, not a dead sprint); **time with the ball** × (0.4 + 0.6 × min(1, time ÷ 0.6 s))
+    after the catch or handoff (no tuck, no base yet).
+  - **Calibration.** The overall missed-tackle rate, yards after contact and yards after the catch. The sim's report
+    splits attempts in space and in traffic as a field only (Rob 2026-12-08: used only if published splits turn up).
+  - **Creation.** Ball carrying's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** Tearing free. Staying up: balance; the pile: leg drive.
+  - **Scouting.** No drill; read from tape: **"Breaks arm tackles"** (+3–5), **"Hard to bring down"** (+6), **"Runs
+    through tacklers"** (elite), **"Goes down on first contact"** (−3–5), **"Arm-tackle magnet"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Leg drive** (key still `trucking`; was trucking). Falls forward and pushes the pile. With break tackle high too:
   runs through arm tackles, sometimes through head-on tackles and smaller defenders. Locked 2026-11-18 (02),
   2026-11-23 (#89). **Audit: pending.** **Falling forward is a pair (Rob 2026-12-07):** leg drive pushes the pile; balance
