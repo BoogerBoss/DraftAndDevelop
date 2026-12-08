@@ -150,6 +150,11 @@ void preseason_injuries(World& w, const std::string& team, const std::map<std::s
 
 void preseason_schedule(World& w)
 {
+    // the Preseason plan's picks stay; the head coaches book around them
+    std::vector<PreseasonGame> picks;
+    if (w.preseasonSeason == w.year.season)
+        for (const auto& g : w.preseason)
+            if (g.picked) picks.push_back(g);
     w.preseason.clear();
     w.preseasonSeason = w.year.season;
     const int count = static_cast<int>(w.year.preseasonGames.size());
@@ -157,16 +162,13 @@ void preseason_schedule(World& w)
     const Json& S = PS(w).at("schedule");
     std::vector<std::string> teams;
     for (const auto& t : w.L.teams) teams.push_back(t.id);
-    // home targets: a team with fewer regular-season home games gets more preseason home games
-    std::map<std::string, int> regularHome, homeTarget, homeHave;
-    for (const auto& g : w.season.schedule.games)
-        if (!g.neutral) ++regularHome[g.home];
+    // home targets: every team plays 8 home and 8 away in the regular season (Rob 2026-12-08), so the preseason splits
+    // evenly; an odd count's extra home game goes to every other club, swapping each season
+    std::map<std::string, int> homeTarget, homeHave;
     {
-        std::vector<std::pair<int, std::string>> byHome;
-        for (const auto& t : teams) byHome.push_back({regularHome[t], t});
-        std::stable_sort(byHome.begin(), byHome.end());
-        const int lo = count / 2, extra = count % 2; // an odd count: the half with fewer home games gets the extra
-        for (std::size_t i = 0; i < byHome.size(); ++i) homeTarget[byHome[i].second] = lo + (extra && i < byHome.size() / 2 ? 1 : 0);
+        const int lo = count / 2, extra = count % 2;
+        for (std::size_t i = 0; i < teams.size(); ++i)
+            homeTarget[teams[i]] = lo + (extra && (i + static_cast<std::size_t>(w.year.season)) % 2 == 0 ? 1 : 0);
     }
     std::map<std::string, std::set<std::string>> met;
     std::map<std::pair<std::string, int>, bool> busy; // (team, week)
@@ -187,15 +189,31 @@ void preseason_schedule(World& w)
         busy[{a, week}] = busy[{b, week}] = true;
         w.preseason.push_back(g);
     };
-    // 1. joint-practice partners meet in the week of their practices (the first preseason game after the last joint day)
+    // the week two camps' joint practices fall in (the first preseason game after their last joint day), else 0
     const int campStart = w.year.day_of("camp");
+    auto joint_week = [&](const std::string& a, const std::string& b) {
+        for (const auto& jb : w.teams.at(a).joint) {
+            if (jb.partner != b || jb.days.empty()) continue;
+            const int lastDay = campStart + jb.days.back();
+            for (int k = 0; k < count; ++k)
+                if (w.year.preseasonGames[static_cast<std::size_t>(k)] >= lastDay) return k + 1;
+        }
+        return 0;
+    };
+    // 0. the picks, as booked
+    for (PreseasonGame g : picks) {
+        g.joint = joint_week(g.home, g.away) == g.week;
+        ++homeHave[g.home];
+        met[g.home].insert(g.away);
+        met[g.away].insert(g.home);
+        busy[{g.home, g.week}] = busy[{g.away, g.week}] = true;
+        w.preseason.push_back(g);
+    }
+    // 1. joint-practice partners meet in the week of their practices
     for (const auto& a : teams)
         for (const auto& jb : w.teams.at(a).joint) {
             if (!jb.host || jb.days.empty()) continue; // once a pair, by the host
-            const int lastDay = campStart + jb.days.back();
-            int week = 0;
-            for (int k = 0; k < count && !week; ++k)
-                if (w.year.preseasonGames[static_cast<std::size_t>(k)] >= lastDay) week = k + 1;
+            const int week = joint_week(a, jb.partner);
             if (!week || busy[{a, week}] || busy[{jb.partner, week}] || met[a].count(jb.partner)) continue;
             add(a, jb.partner, week, true);
         }
@@ -241,7 +259,144 @@ void preseason_schedule(World& w)
     }
     std::stable_sort(w.preseason.begin(), w.preseason.end(), [](const PreseasonGame& x, const PreseasonGame& y) { return x.week < y.week; });
     for (const auto& g : w.preseason)
-        w.log_tx(g.home, "preseason_game", "", "Preseason week " + std::to_string(g.week) + ": hosts " + w.L.team(g.away).name + (g.joint ? " (joint-practice partners)" : ""), g.away);
+        if (!g.picked) w.log_tx(g.home, "preseason_game", "", "Preseason week " + std::to_string(g.week) + ": hosts " + w.L.team(g.away).name + (g.joint ? " (joint-practice partners)" : ""), g.away);
+}
+
+// ------------------------------------------------------------------ the Preseason plan
+
+namespace {
+
+void start_picks(World& w)
+{
+    if (w.preseasonSeason == w.year.season) return;
+    w.preseason.clear();
+    w.preseasonSeason = w.year.season;
+}
+
+std::string closed_why(const World& w)
+{
+    if (w.preseasonBookedSeason == w.year.season) return "the Preseason plan is closed: the head coaches have booked this year's";
+    if (w.today > preseason_plan_day(w)) return "the Preseason plan closed with the offseason programme's first day";
+    return "";
+}
+
+void drop_joint(World& w, const std::string& team, const std::string& partner)
+{
+    auto& a = w.teams.at(team).joint;
+    a.erase(std::remove_if(a.begin(), a.end(), [&](const JointBooking& x) { return partner.empty() || x.partner == partner; }), a.end());
+    for (auto& [id, tf] : w.teams)
+        if (id != team)
+            tf.joint.erase(std::remove_if(tf.joint.begin(), tf.joint.end(), [&](const JointBooking& x) { return x.partner == team && (partner.empty() || id == partner); }), tf.joint.end());
+}
+
+} // namespace
+
+int preseason_plan_day(const World& w) { return w.year.day_of("offseason_phase1"); }
+
+bool preseason_plan_open(const World& w) { return closed_why(w).empty(); }
+
+std::string preseason_book_game(World& w, const std::string& team, int week, const std::string& opponent, bool home)
+{
+    if (const std::string why = closed_why(w); !why.empty()) return why;
+    const int count = static_cast<int>(w.year.preseasonGames.size());
+    if (week < 1 || week > count) return "pick a preseason week from 1 to " + std::to_string(count);
+    if (opponent == team || !w.teams.count(opponent) || !w.teams.count(team)) return "pick another team";
+    start_picks(w);
+    for (const auto& g : w.preseason) {
+        const bool mine = g.home == team || g.away == team, theirs = g.home == opponent || g.away == opponent;
+        if (mine && theirs) return "you already play " + w.L.team(opponent).name + " in week " + std::to_string(g.week);
+        if (g.week != week) continue;
+        if (mine) return "you already have a game in week " + std::to_string(week);
+        if (theirs) return w.L.team(opponent).name + " already play in week " + std::to_string(week);
+    }
+    PreseasonGame g;
+    g.week = week;
+    g.day = w.year.preseasonGames[static_cast<std::size_t>(week - 1)];
+    g.home = home ? team : opponent;
+    g.away = home ? opponent : team;
+    g.picked = true;
+    g.id = "S" + std::to_string(w.year.season) + "-" + std::to_string(week) + "-" + g.home + "-" + g.away;
+    w.preseason.push_back(g);
+    std::stable_sort(w.preseason.begin(), w.preseason.end(), [](const PreseasonGame& x, const PreseasonGame& y) { return x.week < y.week; });
+    w.teams.at(team).preseasonPlanSeason = w.year.season;
+    w.log_tx(team, "preseason_game", "", "Preseason week " + std::to_string(week) + ": " + (home ? "hosts " : "at ") + w.L.team(opponent).name + " (booked in the Preseason plan)", opponent);
+    return "";
+}
+
+std::string preseason_cancel_game(World& w, const std::string& team, int week)
+{
+    if (const std::string why = closed_why(w); !why.empty()) return why;
+    if (w.preseasonSeason != w.year.season) return "no game booked in week " + std::to_string(week);
+    for (auto it = w.preseason.begin(); it != w.preseason.end(); ++it)
+        if (it->week == week && it->picked && (it->home == team || it->away == team)) {
+            w.preseason.erase(it);
+            return "";
+        }
+    return "no game booked in week " + std::to_string(week);
+}
+
+std::string preseason_book_joint(World& w, const std::string& team, const std::string& partner, bool host)
+{
+    if (const std::string why = closed_why(w); !why.empty()) return why;
+    const std::string err = book_joint_practice(w, team, partner, host, true);
+    if (!err.empty()) return err;
+    TeamFile& tf = w.teams.at(team);
+    tf.jointDelegated = false;
+    tf.preseasonPlanSeason = w.year.season;
+    return "";
+}
+
+std::string preseason_cancel_joint(World& w, const std::string& team, const std::string& partner)
+{
+    if (const std::string why = closed_why(w); !why.empty()) return why;
+    TeamFile& tf = w.teams.at(team);
+    if (std::none_of(tf.joint.begin(), tf.joint.end(), [&](const JointBooking& x) { return x.partner == partner; })) return "no joint practice booked with that team";
+    drop_joint(w, team, partner);
+    tf.jointDelegated = false;
+    tf.preseasonPlanSeason = w.year.season;
+    return "";
+}
+
+std::string preseason_no_joint(World& w, const std::string& team)
+{
+    if (const std::string why = closed_why(w); !why.empty()) return why;
+    drop_joint(w, team, "");
+    TeamFile& tf = w.teams.at(team);
+    tf.jointDelegated = false;
+    tf.preseasonPlanSeason = w.year.season;
+    return "";
+}
+
+std::string preseason_delegate(World& w, const std::string& team)
+{
+    if (const std::string why = closed_why(w); !why.empty()) return why;
+    drop_joint(w, team, "");
+    if (w.preseasonSeason == w.year.season)
+        w.preseason.erase(std::remove_if(w.preseason.begin(), w.preseason.end(), [&](const PreseasonGame& g) { return g.picked && (g.home == team || g.away == team); }), w.preseason.end());
+    TeamFile& tf = w.teams.at(team);
+    tf.jointDelegated = true;
+    tf.preseasonPlanSeason = -1;
+    return "";
+}
+
+void preseason_plan_book(World& w)
+{
+    if (w.preseasonBookedSeason == w.year.season) return;
+    joint_practices_book(w);  // #19: the head coaches' joint practices, around the ones already booked
+    preseason_schedule(w);    // then the games, around the picks
+    w.preseasonBookedSeason = w.year.season;
+}
+
+void preseason_new_league_year(World& w)
+{
+    w.preseason.clear();
+    w.preseasonSeason = -1;
+    for (auto& [id, tf] : w.teams) {
+        tf.joint.clear();
+        tf.jointScouted.clear();
+        tf.jointDelegated = true;
+        tf.preseasonPlanSeason = -1;
+    }
 }
 
 void play_preseason_if_due(World& w)
@@ -250,16 +405,10 @@ void play_preseason_if_due(World& w)
     const Json& E = PS(w).at("effects");
     for (auto& g : w.preseason) {
         if (g.played || g.day != w.today) continue;
-        // game day sets a chart, as a regular one does (the snap plan reads it); it's the preseason's only, so the
-        // regular season's incumbents, starter changes and opening chart are put back as they were afterwards
-        std::map<std::string, TeamDepth> keptDepth;
-        std::map<std::string, int> keptChanges;
-        for (const std::string* side : {&g.home, &g.away}) {
-            keptDepth[*side] = w.teams.at(*side).depth;
-            auto& season = w.depthAutoChanges[w.year.season];
-            keptChanges[*side] = season.count(*side) ? season.at(*side) : -1;
-            build_depth_chart(w, *side);
-        }
+        // a game day: the charts as for a regular game (your holes and injured covered for this game only)
+        GameDayCharts gameCharts(w);
+        build_depth_chart(w, g.home);
+        build_depth_chart(w, g.away);
         const auto plan = team_plan(w, g);
         std::map<std::string, double> strength{{g.home, team_strength(w, g.home, plan)}, {g.away, team_strength(w, g.away, plan)}};
         Rng r(w.seed ^ Rng::hash("pregame/" + g.id), Rng::hash(g.id) | 1u);
@@ -279,12 +428,6 @@ void play_preseason_if_due(World& w)
             }
             GameResult res{g.id, g.week, g.home, g.away, g.homeScore, g.awayScore};
             fans_preseason_game(w, *side, res, E.value("fans", 0.2));
-        }
-        for (const auto& [team, d] : keptDepth) {
-            w.teams.at(team).depth = d;
-            auto& season = w.depthAutoChanges[w.year.season];
-            if (keptChanges[team] < 0) season.erase(team);
-            else season[team] = keptChanges[team];
         }
         business_preseason_gate(w, g.home, g.away);
         scouting_after_game(w, g.home, g.away); // playing a team scouts part of its roster

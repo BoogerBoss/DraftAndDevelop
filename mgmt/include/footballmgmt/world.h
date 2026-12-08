@@ -721,7 +721,8 @@ struct TeamFile {
     std::map<std::string, std::string> hurtCalls;
     // #19 joint practices (this camp): booked partners; the booking is delegated to the head coach by default
     std::vector<JointBooking> joint;
-    bool jointDelegated = true;
+    bool jointDelegated = true;        // the head coach books the joint practices (you, from the Preseason plan: false once you book or cancel one)
+    int preseasonPlanSeason = -1;      // the season you made picks in the Preseason plan (Rob 2026-12-07)
     std::map<std::string, double> jointScouted;  // #19: other teams' players -> % scouted added in joint practices (this camp)
     std::vector<PracticeWeekLog> practiceLog;   // this season's weeks
     // MG26
@@ -1140,6 +1141,7 @@ public:
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
     int nextOfferId = 0;
     std::string userTeam;
+    bool depthGameDay = false; // a game day's charts are up (depth.h GameDayCharts): your chart's holes are covered for the game
     // #40 A11 the delegated GM's limits per team (deals beyond come to you)
     struct DelegationLimits {
         bool on = true;
@@ -1275,6 +1277,7 @@ public:
     };
     std::vector<Acquisition> acquisitions;
     std::vector<PreseasonGame> preseason; // this season's preseason games (Rob 2026-12-07; preseason.h)
+    int preseasonBookedSeason = -1;       // the season the head coaches booked (the Preseason plan closed)
     int preseasonSeason = -1;
     std::map<int, Json> fogReports;                         // FS10 (#25, #36): draft-day coverage, bands at weeks 4 / 9 / season end, the reopen
     std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft

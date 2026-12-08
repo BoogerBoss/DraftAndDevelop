@@ -478,6 +478,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     staff_pool_jobs_ended(W);
     for (const auto& t : W.L.teams) duties_ai_layout(W, t.id); // the QC coaches take their duties
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
+    build_all_depth_charts(W); // Rob 2026-12-07: every club's chart exists from league creation (one continuous chart)
     begin_league_year(W, season);
     generate_initial_contracts(W);
     ensure_picks(W);
@@ -498,6 +499,7 @@ static std::vector<std::string> retiring;
 void begin_league_year(World& w, int season)
 {
     analytics_new_league_year(w); // #14: old game logs and halves go
+    preseason_new_league_year(w); // Rob 2026-12-07: last year's preseason games and joint practices; the Preseason plan opens
     const bool first = w.year.season == 0;
     if (!first) {
         const int last = w.year.season;
@@ -853,6 +855,7 @@ void play_game_day(World& w)
     for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
         if (w.year.weekGames[i] == w.today) wk = static_cast<int>(i) + 1;
     if (wk == 0) return;
+    GameDayCharts gameCharts(w); // your chart's holes and injured covered by the head coach for today only (Rob 2026-12-07)
     std::set<std::string> playing;
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) { playing.insert(g.home); playing.insert(g.away); }
@@ -965,6 +968,7 @@ void play_game_day(World& w)
 void play_playoffs_if_due(World& w)
 {
     if (w.year.playoffRounds.empty() || w.today != w.year.playoffRounds.front() || w.season.complete) return;
+    GameDayCharts gameCharts(w); // Rob 2026-12-07
     depth_game_day(w, "playoffs"); // #12
     const auto strength = healthy_strength(w);
     const int season = w.year.season;
@@ -1077,6 +1081,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
             else if (e->id == "december_projection" || e->id == "cap_day" || e->id == "annual_meeting") timeline_calendar_event(W, e->id); // group 10 M1
+            else if (e->id == "offseason_phase1") { prof::mark("preseason_plan_book"); preseason_plan_book(W); } // Rob 2026-12-07: the Preseason plan closes; the head coaches book
             else if (e->id == "camp") {
                 prof::mark("ai_individual_training"); ai_individual_training(W); // MG25
                 prof::mark("camp_opening_meetings"); camp_opening_meetings(W);  // MG29
@@ -1090,8 +1095,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
-                prof::mark("joint_practices_book"); joint_practices_book(W);   // #19: joint-practice partners for camp
-                prof::mark("preseason_schedule"); preseason_schedule(W);      // Rob 2026-12-07: preseason opponents, when joint partners are picked
+                // (the Preseason plan books in the offseason programme; a league that began after it books here)
+                prof::mark("preseason_plan_book"); if (W.preseasonBookedSeason != W.year.season) preseason_plan_book(W);
                 prof::mark("ai_core_extensions"); ai_core_extensions(W);
                 prof::mark("ai_room_extensions"); ai_room_extensions(W);     // cap-use fix: room-rich teams extend early and front-load
             }
@@ -1264,6 +1269,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         prof::mark("season_snapshot"); if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
             step = "season_snapshot";
+            GameDayCharts gameCharts(W); // (the game's charts: your holes covered; yours is put back after)
             prof::mark("build_all_depth_charts"); build_all_depth_charts(W); // (London fix: the snapshot reads the charts the game will use, as play_game_day builds them)
             prof::mark("take_season_snapshot"); take_season_snapshot(W);
         }
@@ -1273,6 +1279,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         prof::mark("play_game_day"); play_game_day(W);
         step = "play_playoffs_if_due";
         prof::mark("play_playoffs_if_due"); play_playoffs_if_due(W);
+        prof::mark("depth_daily"); depth_daily(W); // Rob 2026-12-07: head coaches' charts follow every move; yours loses who left
         step = "process_waivers";
         prof::mark("process_waivers"); process_waivers(W);
         step = "pool_week";

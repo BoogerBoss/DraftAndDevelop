@@ -59,9 +59,10 @@ TEST_CASE("#12 an unavailable pinned starter waits: everyone moves up, and he ta
     const std::string second = L.list()[1];
     REQUIRE(set_depth_pin(L.w, L.team, DepthPin{L.pkg, L.slot, second, 0, false, "indefinite"}).empty());
     CHECK(L.list().front() == second);
-    // hurt: he waits; the chart the sim reads skips him
+    // hurt: he waits; the chart the sim reads (a game day's) skips him
     PlayerFile& f = L.w.file(second);
     f.injuryGames = 3;
+    GameDayCharts gameDay(L.w);
     build_depth_chart(L.w, L.team);
     CHECK(std::find(L.list().begin(), L.list().end(), second) == L.list().end());
     CHECK(L.w.teams.at(L.team).depth.pins.size() == 1); // still pinned

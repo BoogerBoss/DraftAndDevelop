@@ -5087,12 +5087,19 @@ A preseason week runs like a regular game week: the game plays (the same quick e
 games), snaps go down the depth chart, players get hurt, and morale, fans and the gate feel the result, scaled down.
 The results don't count for anything else.
 
-- **Picking opponents (a stub):** the opponents are picked when the joint-practice partners are (at camp). For now
-  every club's head coach picks them, yours included. Joint-practice partners play each other the week of their
-  practices (the first preseason game after their last joint day). The others pair up one week at a time, by what the
-  clubs prefer: no rematches; outside the division; the other conference a little; coaches who get on, and not ones
-  who don't; and not too far to travel. A team with fewer regular-season home games gets more preseason home games.
-- **Who plays:** a game day sets the depth chart, as a regular one does. Then the snaps follow a plan by tier:
+- **The Preseason plan:** Continue stops on the offseason programme's first day (April 6). From the new league year
+  to the end of that day you book your joint practices (up to 2, hosting at most one) and your preseason games (any
+  opponent, any week, home or away) with whoever you want: the other club doesn't refuse, even a head coach who won't
+  work with yours. You can also say no joint practices this year, or hand the plan to the head coach. At the end of
+  that day the head coaches book everything else: their clubs' joint practices (never with a club that made its own
+  plan), then the games around the picks. If you didn't touch your joint practices your head coach books them; the
+  weeks you left open are filled the same way as everyone's.
+- **How the head coaches book:** joint-practice partners play each other the week of their practices (the first
+  preseason game after their last joint day). The others pair up one week at a time, by what the clubs prefer: no
+  rematches; outside the division; the other conference a little; coaches who get on, and not ones who don't; and not
+  too far to travel. Home games split evenly (every club plays 8 home and 8 away in the regular season, Rob
+  2026-12-08); with an odd count, every other club gets the extra home game, swapping each season.
+- **Who plays:** the depth chart (section 60) as on a regular game day. The snaps follow a plan by tier:
   starters (first on any chart line), second string (second on one), and the rest. With **4 games**, starters play
   15 / 30 / 50 / 0 % of games 1-4, the second string 45 / 40 / 30 / 50 %, and the rest 40 / 30 / 20 / 50 %. With
   **3 games**, starters play 15 / 40 / 0 %. In the joint-practice week a team **rests its starters** (their share goes
@@ -5113,8 +5120,37 @@ The results don't count for anything else.
   price. The money goes into the season's books, and the game is listed with the gates, marked preseason. It doesn't
   count as a sellout for the booth. Measured: crowds of 57,000-75,000 at 89-96 % of the bowl (excluding suites).
 - **Scouting:** playing a team scouts part of its roster, as in a regular game.
-- **Not yet:** you can't pick your own preseason opponents (the stub picks them), and your preseason games are simmed,
-  not played in 3D.
+- **Not yet:** your preseason games are simmed, not played in 3D. The camp theme (#127) will join the Preseason plan
+  when it's built.
 - Settings: `data/practice/practice.json` preseason (snapPlans, restStartersJointWeek, effects morale 0.2 / fans 0.2,
   gate seasonTicketShare 0.75 / singleGamePrice 0.8 / attendanceDrop 0-0.05, injuryScale 1.0, schedule noise 1 /
-  rematch 5 / division 2 / otherConference 0.3 / liked 0.4 / hostile 1 / perThousandKm 0.25).
+  rematch 5 / division 2 / otherConference 0.3 / liked 0.4 / hostile 1 / perThousandKm 0.25); joint practices: the
+  rules' practice settings (2 partners, host 1, 2 days each, travel tier national).
+
+## 60. The depth chart: one chart, yours or the head coach's (Rob 2026-12-07)
+
+Before this the chart was only built on regular-season game days and at the cut-down: empty in a new league until
+then, and last season's (with players who'd left) all offseason, while camp practice groups, joint-practice scouting,
+promises, the locker room and scheme fit read it.
+
+- **One chart from league creation:** every club's chart is built when the league is created and kept from then on.
+- **A head coach's chart** (every AI club, and yours when you hand it over) follows every move: it's rebuilt the
+  day the roster changes (a signing, release, trade, call-up) or the playbook does, and on game days as before. An
+  injury isn't a move: between games an injured starter keeps his place on the chart; the game day's chart plays
+  whoever is healthy.
+- **Your chart** is yours from the day you take the team: it keeps your order. A player who leaves the team (released,
+  traded, retired) leaves a **blank spot**, a hole; nobody moves up and nobody new is added (a signing or a draft pick
+  is on it only when you put him there). Injured players stay where you put them.
+- **Game days:** the head coach covers your holes and your injured for that game only (your order first; an
+  unavailable player's place goes to the next one). After the game your chart is back as you left it, holes and all.
+- **The holes warning:** a to-do each time your starting spots' holes grow ("fill them, or the head coach takes the
+  chart"). Taking the staff's word, or delegating the to-do, hands the chart to the head coach. You can take it back
+  any time; it's yours again as it stands.
+- **Mandatory by the first preseason game:** while any starting spot is empty, Continue holds on the first preseason
+  game's day (the opener's in a league without a preseason) until you fill them or hand the chart over.
+- **Starter changes** (the soak's count of a head coach replacing a healthy starter) count in the regular season only,
+  and a starter's job is decided on game days: between games the chart shows who'd start, but the job (the
+  incumbent a challenger must beat by the margin) changes only when a game's chart is picked.
+- **Known issue (parked, Rob 2026-12-08):** counted over a whole regular season, head coaches replace a healthy
+  starter about 13 times a team (the soak's target is 0-3; the old 2.8 had only counted the offseason before week 1).
+  Measured: 12.7-13.4 a team a season, 4 seeds x 5 seasons. The target or the head coaches' patience is to be decided.

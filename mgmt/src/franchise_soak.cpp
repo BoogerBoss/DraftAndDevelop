@@ -789,9 +789,10 @@ void take_season_snapshot(World& w)
     // #12: Auto starter changes with the incumbent available, per team this season; empty starting slots now
     {
         Json dc = Json::object();
+        // (the snapshot is at week 1; changes count in the regular season only, Rob 2026-12-07: last season's, whole)
         double changes = 0;
-        if (w.depthAutoChanges.count(w.year.season))
-            for (const auto& [t, n] : w.depthAutoChanges.at(w.year.season)) changes += n;
+        if (w.depthAutoChanges.count(w.year.season - 1))
+            for (const auto& [t, n] : w.depthAutoChanges.at(w.year.season - 1)) changes += n;
         dc["autoChangesPerTeam"] = changes / std::max<std::size_t>(1, w.L.teams.size());
         int empty = 0;
         for (const auto& t : w.L.teams)
