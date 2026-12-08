@@ -1344,7 +1344,15 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number. All numbers **marked for tuning**.
   - Code changes: proposals/184-code-changes.md.
-- **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Parked
+  2026-12-08** (Rob) until the Passing Scheme Bible's review of the catch's costs: the placement cost, the adjustment
+  cost and speed after the catch get a full review and rework there (routes-bible.md, "To expand: the catch's
+  costs"). The draft shown that day, as a starting point: he misjudges the landing spot (±0.3 / 0.8 / 1.5 / 2.2 m at
+  99 / 75 / 50 / 30 on a deep ball, scaled by air time, shrinking as the ball comes down; a late correction costs
+  speed and the adjustment); tracking read on every throw (the 15 m switch cut, trigger keeping the reaction);
+  defenders reading it when they play the ball; timing the jump built as Locked (95 / 85 / 70 / 55% of his
+  vertical); scout lines "Tracks the ball well", "Finds it over the shoulder", "Elite ball tracker", "Loses it in the
+  air", "Can't find the deep ball".
 - **Short routes, medium routes, deep routes** (`short_routes`, `medium_routes`, `deep_routes`). At each depth:
   sharp breaks, efficient routes and creating separation. Route running (the three) drives route savvy (#175).
   Chemistry moves short and medium. Locked 2026-11-23 (#89), 2026-12-04 (routes-bible). **Audit: pending.**

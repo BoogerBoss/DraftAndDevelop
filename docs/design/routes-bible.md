@@ -1096,6 +1096,16 @@ receiver a few yards away), once short bullets come out softer than his top spee
 every range: about 80% of his top speed at 5 yd, rising to full by about 20 yd, set automatically for the computer
 QB and the user alike (the user picks only the ball: bullet, touch or lob). The curve needs play-testing.
 
+**To expand: the catch's costs, a full review and rework** (Rob 2026-12-08, from #184 ball tracking; not yet reviewed). Three parts of the
+catch roll that need their own ruling here:
+- **The placement cost** (passplay.cpp:2380, 0.07 × (1 − placed)², by how far from his body the ball arrives; the
+  edge of reach is now acrobatic catch's table, Person Bible 2026-12-08).
+- **The adjustment cost** (passplay.cpp:2381, 0.09 × (off − 0.6 m), capped 0.30, by how far the ball lands from
+  the QB's aim; × acrobatic catch, and deep × 1.6 × ball tracking). Proposed in passing: measure his **late
+  correction** (the throw's error plus his own misread of the spot) as a smooth curve, no free zone or cap.
+- **Speed after the catch** (passplay.cpp:2391, 35% to 95% of his velocity lost by the catch's difficulty; a route
+  runner keeps more in stride).
+
 ## Concept reads (Being built)
 
 ### Four Verticals (Four Verticals, Bender, Stop)
