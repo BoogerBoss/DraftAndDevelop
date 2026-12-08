@@ -111,14 +111,15 @@ TEST_CASE("a called game: every snap gets its set-up and its live call, the numb
                                       ? l.text.substr(at + 5, l.text.find_first_of(".,", at + 5) - at - 5)
                                       : std::string();
             } else if (l.slot == "set-up" && !spot_words_said.empty() && l.snap == spot_snap + 1) {
-                // (a yard line, not a distance: "second and ten" is the down; not a margin: "up six"; the very next
+                // (a yard line, not a distance: "second and ten" is the down; not a margin: "up six"; not points: "want seven"; the very next
                 // snap only: a flag or a timeout between may say the spot again)
                 bool again = false;
                 for (const char* end : {".", ","})
                     for (std::size_t at = l.text.find(" " + spot_words_said + end); at != std::string::npos;
                          at = l.text.find(" " + spot_words_said + end, at + 1))
                         again = again || !((at >= 4 && l.text.compare(at - 4, 4, " and") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " up") == 0) ||
-                                           (at >= 5 && l.text.compare(at - 5, 5, " down") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " by") == 0));
+                                           (at >= 5 && l.text.compare(at - 5, 5, " down") == 0) || (at >= 3 && l.text.compare(at - 3, 3, " by") == 0) ||
+                                           (at >= 5 && l.text.compare(at - 5, 5, " want") == 0)); // ("they want seven": points)
                 CHECK_MESSAGE(!again, l.text << " (the result just said " << spot_words_said << ", " << spot_rule << "; " << l.rule << " snap " << l.snap << ")");
                 spot_words_said.clear();
             }
@@ -1441,4 +1442,48 @@ TEST_CASE("fourth down: 'a decision' only when there is one (short, in field-goa
     MESSAGE("fourth-down results: decision " << decision << ", plain " << plain);
     CHECK(decision > 0);
     CHECK(plain > 0);
+}
+
+TEST_CASE("a man's numbers once in a while: QB lines, carries tallies and score recaps don't come back to back")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    auto group = [](const std::string& r) -> int {
+        if (r.rfind("res.today.qb.line", 0) == 0 || r.rfind("res.today.qb.cross", 0) == 0 || r == "tally.qb" || r == "ang.big_day" || r == "more.qb.day") return 0;
+        if (r.rfind("tally.rush", 0) == 0 || r == "res.today.rush" || r == "seg.half.rush" || r == "seg.half.rush2" || r == "seg.q1.follow.rush" || r == "seg.q3.follow.rush") return 1;
+        return -1;
+    };
+    int said[2] = {0, 0}, recaps = 0, runs = 0;
+    for (std::uint64_t seed = 31; seed <= 60; ++seed) {
+        const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
+        const auto& plays = b.game->plays();
+        int last[2] = {-1000, -1000}, last_recap = -1;
+        for (const Line& l : b.booth->lines()) {
+            const int g = group(l.rule);
+            if (g >= 0) {
+                ++said[g];
+                CHECK_MESSAGE(l.snap - last[g] >= 10, "snap " << l.snap << " after " << last[g] << ": " << l.text);
+                last[g] = l.snap;
+            }
+            if (l.rule == "tally.score") {
+                ++recaps;
+                if (last_recap >= 0) {
+                    bool scored = false; // any points between the two recaps
+                    for (int j = last_recap; j < l.snap && !scored; ++j)
+                        scored = plays[std::size_t(j + 1)].score_off + plays[std::size_t(j + 1)].score_def !=
+                                 plays[std::size_t(j)].score_off + plays[std::size_t(j)].score_def ||
+                                 plays[std::size_t(j + 1)].offense != plays[std::size_t(j)].offense;
+                    CHECK_MESSAGE((scored || l.snap - last_recap >= 24), "snap " << l.snap << " after " << last_recap << ": " << l.text);
+                }
+                last_recap = l.snap;
+            }
+            if (l.rule == "note.run.why") {
+                ++runs;
+                CHECK_MESSAGE(l.text.find("straight") == std::string::npos, l.text); // (Quinn just gave the run)
+            }
+        }
+    }
+    MESSAGE("QB lines " << said[0] << ", carries " << said[1] << ", score recaps " << recaps << ", run follows " << runs);
+    CHECK(said[0] > 0);
+    CHECK(said[1] > 0);
 }

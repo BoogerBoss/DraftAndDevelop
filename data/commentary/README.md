@@ -635,5 +635,7 @@ Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 Memory facts shared by rules that say the same thing in different places: `said_third_rec` (the third-down record:
 `pre.third.record*`, `more.third.struggle/good`, `note.third.low/high`; 8 snaps), `said_drive` (the drive's length:
 `pre.drive*`, `tally.drive`), `said_contract` (a contract: `iv.contract`, `ang.contract_year`; the game), `said_meeting`
-(the last meeting's score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
+(the last meeting's score), `said_qb_line` (a quarterback's line today: `res.today.qb.line*`, `res.today.qb.cross*`,
+`tally.qb`, `ang.big_day`, `more.qb.day`; 10 snaps), `said_rush_line` (a back's carries: `tally.rush*`, `res.today.rush`; 10 snaps; the breaks' rush follows wait for it),
+`said_score` (the score recap `tally.score`; 24 snaps, cleared by any score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
 (`angle_big_day: 0`), and on a first down the `.first` twin says the first down with them.

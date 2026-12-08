@@ -1,7 +1,7 @@
 {"rules": [
   {"id": "note.run", "event": "Note", "speaker": "pbp", "when": {"note": 6}, "then": "NoteFollow", "lines": ["The {team} have scored the last {run_pts} points.", "{run_pts} unanswered points for the {team}.", "The {team} have put up {run_pts} straight since the {other} last scored."]},
   {"id": "note.run.why", "event": "NoteFollow", "speaker": "analyst", "when": {"note": 6}, "chance": 60,
-   "lines": ["{run_pts} straight for the {team}. If I'm the {other}, I run the ball and keep it for a while: that defense needs the rest.", "{run_pts} straight for the {team} is two touchdowns or more. The {other} need points of their own now, not just a stop."]},
+   "lines": ["If I'm the {other}, I run the ball and keep it for a while. That defense needs a rest.", "The {other} need points of their own now. A stop alone won't turn this around.", "The {other} have to answer on this drive, or this game starts to get away from them."]},
   {"id": "note.run.comeback", "event": "Note", "speaker": "pbp", "when": {"note": 6, "margin": {"max": 0}}, "priority": 1, "then": "NoteFollow",
    "lines": ["{run_pts} straight points for the {team}, and it's {lead_score} now.", "The {team} have scored the last {run_pts}. That makes it {lead_score}."]},
 

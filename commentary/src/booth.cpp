@@ -2054,6 +2054,7 @@ void Booth::scrimmage(const PlayRecord& rec, const After& after, const SnapDetai
                           (rec.quarter >= 4 && margin_after < 0 && margin_after >= -8));
     f["possession_change"] = after.offense != o;
     f["points"] = points;
+    if (points != 0) mem_.set("said_score", 0, index_); // a new score: the next recap has something new to say
     int excite = 1;
     if (gain >= 10 || rec.first_down || sack) excite = 2;
     if (rec.touchdown || rec.turnover || f["big_play"] > 0 || f["wp_swing_abs"] >= 0.15) excite = 3;
@@ -2869,6 +2870,7 @@ void Booth::kick_play(const PlayRecord& rec, const After& after)
     f["turnover"] = rec.turnover;
     const int points = after.score[std::size_t(k)] - int(rec.score_off);
     f["points"] = points;
+    if (points != 0) mem_.set("said_score", 0, index_); // a new score: the next recap has something new to say
     const int margin_after = after.score[std::size_t(k)] - after.score[std::size_t(rv)];
     const int margin = int(rec.score_off) - int(rec.score_def);
     f["tied_now"] = margin_after == 0;
