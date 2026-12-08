@@ -34,7 +34,7 @@ def load_helmet():
     h = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
     me = h.data
     V = [h.matrix_world @ v.co for v in me.vertices]
-    polys = [tuple(p.vertices) for p in me.polygons if me.materials[p.material_index].name != "M_Helmet_Facemask"]
+    polys = [tuple(p.vertices) for p in me.polygons if not me.materials[p.material_index].name.startswith("M_Helmet_Facemask")]
     return h, BVHTree.FromPolygons(V, polys)
 
 
@@ -115,6 +115,72 @@ def fit(bvh, skull, c, ear, H):
     return best
 
 
+def face_landmarks(P, top):
+    """The nose tip (the most forward point of the face's middle, 3.5-6.5 in under the crown) and the brow (2.0 in above
+    the nose tip: nasion to tip about 2 in, the brow ridge just above the nasion)."""
+    mid = P[(np.abs(P[:, 0]) < 0.5 * IN) & (P[:, 2] < top - 3.5 * IN) & (P[:, 2] > top - 6.5 * IN)]
+    nose = mid[np.argmin(mid[:, 1])]                # the face looks toward -y
+    return nose, nose[2] + 2.0 * IN
+
+
+def front_rim(bvh):
+    """The helmet's front edge over the face (its own frame): the highest point of the face opening at the middle - rays
+    from in front, heading back, that reach the helmet's centre without meeting shell or pads."""
+    zs = [z for z in np.arange(-0.08, 0.16, 0.002)
+          if bvh.ray_cast(Vector((0, -0.3, z)), Vector((0, 1, 0)), 0.3)[0] is None]
+    return max(zs) if zs else None
+
+
+def facemask_front(path):
+    """The facemask's bars, for the gap to the nose (a BVH of the facemask only)."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    h = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
+    me = h.data
+    V = [h.matrix_world @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons if me.materials[p.material_index].name.startswith("M_Helmet_Facemask")]
+    bpy.data.objects.remove(h)
+    return BVHTree.FromPolygons(V, polys)
+
+
+def nose_gap(fm, nose, t, s, tilt):
+    """How far the facemask's bars stand in front of the nose tip (in), or None."""
+    R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
+    nl = ((nose - t) @ R) / s
+    hits = [fm.ray_cast(Vector(nl + np.array([dx, 0, dz])), Vector((0, -1, 0)), 0.3)
+            for dx in (-0.02, 0, 0.02) for dz in np.arange(-0.04, 0.041, 0.005)]
+    hits = [h[3] for h in hits if h[0] is not None]
+    return min(hits) * s / IN if hits else None
+
+
+def fit_guide(bvh, skull, c, ear, H, rim_z, brow_z, fm=None, nose=None):
+    """Direction A - the fitting guide: ear hole centred on the ear, the front edge 1 in above the brow (tilt and height
+    follow from those two), then the smallest helmet that clears the skull."""
+    rng = np.random.default_rng(1)
+    pts = skull[rng.choice(len(skull), min(400, len(skull)), replace=False)]
+    best = None
+    for tilt in np.arange(-12.0, 9.1, 1.5):
+      R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
+      for slide in np.arange(-0.75, 0.76, 0.25) * IN:    # the ear within 3/4 in of the hole's centre, along and up
+       for lift in np.arange(-0.5, 0.51, 0.25) * IN:
+        for s in np.arange(0.70, 1.11, 0.01):
+            t = ear + np.array([0.0, slide, lift]) - s * (R @ np.array([0.0, H[0], H[1]]))
+            # the rim's height: the front edge (0, y at the face, rim_z) in the world
+            rim = t + s * (R @ np.array([0.0, -0.12, rim_z]))
+            err = rim[2] - (brow_z + 1.0 * IN)
+            if abs(err) > 0.3 * IN:
+                continue
+            poke, gap = score(bvh, pts, c, s, t[1] - c[1], t[2] - c[2], tilt)
+            if poke <= POKE_MAX:
+                ng = nose_gap(fm, nose, t, s, tilt) if fm is not None else None
+                miss = abs(ng - 1.5) if ng is not None else 3.0      # the facemask about 1.5 in off the nose
+                key = (round(s, 2), round(miss + abs(err) / IN, 2))
+                if best is None or key < best[7]:
+                    best = (float(s), t, 0.0, tilt, gap, slide, err, key)
+                break
+    return best
+
+
 def render(arm, obj, helmet, body, place):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
@@ -148,7 +214,16 @@ for body in BODIES:
     side = P[(np.abs(P[:, 0]) > 0.75 * (P[:, 0].max() - P[:, 0].min()) / 2) & (P[:, 2] < top - 3.7 * IN)]
     ear = np.array([0.0, np.median(side[:, 1]), np.median(side[:, 2])])
     print(f"HELMET {TAG}: ear hole {H / IN} in (helmet frame), ear {ear / IN} in")
-    best = fit(bvh, skull, c, ear, H)
+    nose, brow_z = face_landmarks(P, top)
+    rim_z = front_rim(bvh)
+    print(f"HELMET {TAG}: nose tip {nose / IN} in, brow {brow_z / IN:.2f} in, helmet front edge {rim_z / IN:.2f} in (own frame)")
+    if os.environ.get("FIT_MODE") == "guide":
+        best = fit_guide(bvh, skull, c, ear, H, rim_z, brow_z, facemask_front(HELMET), nose)
+        if best is not None:
+            print(f"HELMET {TAG}: front edge {(best[6] / IN) + 1.0:.2f} in above the brow")
+            best = best[:6]
+    else:
+        best = fit(bvh, skull, c, ear, H)
     if best is None:
         print(f"HELMET {TAG}: no fit found"); continue
     s, t, _, tilt, gap, slide = best
@@ -156,6 +231,9 @@ for body in BODIES:
     dy, dz = (t - c)[1], (t - c)[2]
     print(f"HELMET {TAG}: scale {s:.2f} (shell {11.8 * s:.1f} in wide), centre {dz / IN:+.2f} in up, {-dy / IN:+.2f} in forward,"
           f" tilt {tilt:+.0f} deg, typical gap skull to pads {gap / IN:.2f} in")
+    # the facemask's gap to the nose tip (the guide: about two finger-widths, 1.5 in)
+    gap_nose = nose_gap(facemask_front(HELMET), nose, t, s, tilt)
+    print(f"HELMET {TAG}: facemask {gap_nose if gap_nose is None else round(gap_nose, 2)} in in front of the nose tip")
     helmet.scale = (s, s, s)
     helmet.rotation_euler = (math.radians(tilt), 0, 0)
     helmet.location = Vector(t)
@@ -163,6 +241,7 @@ for body in BODIES:
     # Unreal component space (FBX import: X = x, Y = -y, Z = z, cm); a turn about X flips sign with the Y mirror.
     results[TAG] = {"scale": round(s, 3), "location_cm": [round(t[0] * 100, 2), round(-t[1] * 100, 2), round(t[2] * 100, 2)],
                     "tilt_about_x_deg_unreal": -tilt, "pads_gap_in_median": round(gap / IN, 2),
-                    "head_width_in": round(w_in, 2)}
+                    "head_width_in": round(w_in, 2), "facemask_to_nose_in": gap_nose and round(gap_nose, 2),
+                    "mode": os.environ.get("FIT_MODE", "snug")}
     json.dump(results, open(OUT_JSON, "w"), indent=2)
 print("HELMET wrote", OUT_JSON)

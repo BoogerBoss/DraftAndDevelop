@@ -74,6 +74,7 @@ for TAG in BODIES:
 
     # ---- every texel's spot on the body (UV rasterised, corners blended) ----------------------------------------
     V = np.array([tuple(mw @ v.co) for v in me.vertices])
+    VN = np.array([tuple((mw.to_3x3() @ v.normal).normalized()) for v in me.vertices])
     me.calc_loop_triangles()
     tris = np.array([t.vertices[:] for t in me.loop_triangles])
     tri_loops = np.array([t.loops[:] for t in me.loop_triangles])
@@ -81,6 +82,7 @@ for TAG in BODIES:
     me.uv_layers.active.data.foreach_get("uv", uv)
     uv = uv.reshape(-1, 2)
     pos = np.zeros((N, N, 3), np.float32)
+    nrm = np.zeros((N, N, 3), np.float32)
     have = np.zeros((N, N), bool)
     for k in range(len(tris)):
         p = uv[tri_loops[k]] * N
@@ -102,6 +104,9 @@ for TAG in BODIES:
         sub, hv = pos[y0:y1 + 1, x0:x1 + 1], have[y0:y1 + 1, x0:x1 + 1]
         sub[inside] = P[inside]
         hv[inside] = True
+        Nt = VN[tris[k]]
+        Nn = l1[..., None] * Nt[0] + l2[..., None] * Nt[1] + (1 - l1 - l2)[..., None] * Nt[2]
+        nrm[y0:y1 + 1, x0:x1 + 1][inside] = Nn[inside]
     # the mask at each texel (the mask may be another size: nearest texel)
     yy, xx = np.meshgrid(np.arange(N), np.arange(N), indexing="ij")
     m = mask[(yy * mh // N), (xx * mwid // N)]
@@ -155,7 +160,7 @@ for TAG in BODIES:
     stripe = stripe.reshape(N, N)
 
     # ---- gloves: the bare hands (skin past the wrist, from a cuff GLOVE_CUFF up the forearm) --------------------------
-    skin = have & (m[..., 2] > 0.5)
+    skin = have & ~jersey & ~pants     # the hand's skin and its nails (the nails aren't in the skin mask)
     glove = np.zeros(N * N, np.float32)
     for side in ("l", "r"):
         a, b = joint(f"lowerarm_{side}"), joint(f"hand_{side}")
@@ -194,6 +199,34 @@ for TAG in BODIES:
         im.save()
     zero = np.zeros((N, N))
     save(f"T_{TAG}_Trim", np.dstack([sleeve, stripe, glove]))
+
+    # ---- construction zones (Direction A): how a real jersey is made ---------------------------------------------
+    # R mesh side panels: the torso's sides (facing out sideways) from the waist to 2 in under the armpit;
+    # G "dazzle" shoulders: the yoke over the shoulders and the sleeves' caps; B the collar: the jersey within 1 in of the
+    # neck's skin. (Blender space: x across, z up, the front -Y.)
+    Nr = nrm.reshape(-1, 3) / np.maximum(np.linalg.norm(nrm.reshape(-1, 3), axis=1, keepdims=True), 1e-6)
+    J = jersey.ravel()
+    sh = joint("upperarm_l"); waist = joint("spine_01"); neck = joint("neck_01")
+    shz, shx = sh[2], abs(sh[0])
+    side = J & (np.abs(Nr[:, 0]) > 0.7) & (P[:, 2] < shz - 2 * IN) & (P[:, 2] > waist[2]) & (np.abs(P[:, 0]) < shx * 0.9)
+    yoke = J & (P[:, 2] > shz - 3.5 * IN) & ((Nr[:, 2] > 0.25) | (np.abs(P[:, 0]) > shx * 0.85))
+    neck_skin = have.ravel() & (m[..., 2].ravel() > 0.5) & (P[:, 2] > shz - 1 * IN) &         (np.hypot(P[:, 0] - neck[0], P[:, 1] - neck[1]) < 4 * IN)
+    collar = np.zeros(N * N, bool)
+    if neck_skin.any():
+        from mathutils.kdtree import KDTree
+        idx = np.flatnonzero(neck_skin)[::7]
+        kd = KDTree(len(idx))
+        for j, i_ in enumerate(idx):
+            kd.insert(Vector(P[i_]), j)
+        kd.balance()
+        cand = np.flatnonzero(J & (P[:, 2] > shz - 4 * IN) & (np.hypot(P[:, 0] - neck[0], P[:, 1] - neck[1]) < 6 * IN))
+        for i_ in cand:
+            if kd.find(Vector(P[i_]))[2] < 1.0 * IN:
+                collar[i_] = True
+    zones = [dilate(z.reshape(N, N).astype(np.float32), have) for z in (side, yoke, collar)]
+    save(f"T_{TAG}_Zones", np.dstack(zones))
+    save(f"zones_{TAG.lower()}_preview", np.dstack([np.maximum(m[..., 0] * 0.3, zones[0]), np.maximum(m[..., 1] * 0.3, zones[1]), np.maximum(m[..., 2] * 0.3, zones[2])]), 1024, "shots")
+    print(f"TRIM {TAG}: zones - mesh sides {side.mean() * 100:.2f}%, dazzle yoke {yoke.mean() * 100:.2f}%, collar {collar.mean() * 100:.2f}%")
     prev = np.dstack([np.maximum(m[..., 0] * 0.35, sleeve), np.maximum(m[..., 1] * 0.35, stripe), np.maximum(m[..., 2] * 0.35, glove)])
     save(f"trim_{TAG.lower()}_preview", prev, 1024, "shots")
     print(f"TRIM {TAG}: sleeve stripes {sleeve.mean() * 100:.2f}% of the texture, pants stripe {stripe.mean() * 100:.2f}%")

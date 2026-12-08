@@ -343,6 +343,13 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 			Mid->SetVectorParameterValue(TEXT("Secondary"), Trim);
 			Mid->SetScalarParameterValue(TEXT("Number"), bShow && bPrinted ? float(Number) : -1.f);
 			Mid->SetVectorParameterValue(TEXT("NumberInk"), Ink);
+			// Tackle twill's outline layer (Direction A): the trim when the face isn't already the trim, else the team's
+			// second colour (the helmet trim); near black / white when that would vanish into the face or the jersey.
+			FLinearColor Outline = Ink.Equals(Trim, 0.02f) ? HelmetTrim : Trim;
+			auto Close = [](const FLinearColor& A, const FLinearColor& B) { return FMath::Abs(A.GetLuminance() - B.GetLuminance()) < 0.08f && A.Equals(B, 0.25f); };
+			if (Close(Outline, Ink) || Close(Outline, Jersey))
+				Outline = Ink.GetLuminance() > 0.3f ? FLinearColor(0.02f, 0.02f, 0.03f) : FLinearColor(0.9f, 0.9f, 0.9f);
+			Mid->SetVectorParameterValue(TEXT("NumberOutline"), Outline);
 			for (int32 I = 0; I < 4; ++I)
 			{
 				Mid->SetVectorParameterValue(*FString::Printf(TEXT("NumC%d"), I), NumberAt[I]);
@@ -389,10 +396,11 @@ void AFootballPlayerVisual::SetBodyForSlot(int32 Slot)
 	if (!MeshyLook()) return;
 	// Each body and where its helmet sits (art/player_meshy/fit_helmet.py -> fbx/helmet_fit.json; component space, cm).
 	struct FBodyKind { const TCHAR* Path; float HelmetScale; FVector HelmetAt; float HelmetTilt; };
-	// Scale, place, tilt about X (deg). Fitted 2026-12-07: the ear hole over the ear, then the smallest helmet that clears the skull.
-#define HELMET_WR 0.78f, FVector(0.f, 0.27f, 187.18f), 6.f
-#define HELMET_RB 0.83f, FVector(0.f, 0.59f, 173.77f), 3.f
-#define HELMET_LB 0.75f, FVector(0.f, 1.40f, 171.92f), 9.f
+	// Scale, place, tilt about X (deg). Direction A (fit_helmet.py FIT_MODE=guide): the fitting guide's landmarks - the front edge
+	// 1 in above the brow, the ear within 3/4 in of the ear hole's centre - then the smallest helmet that clears the skull.
+#define HELMET_WR 0.77f, FVector(0.f, -0.42f, 188.31f), 3.f
+#define HELMET_RB 0.82f, FVector(0.f, 0.22f, 175.49f), 12.f
+#define HELMET_LB 0.74f, FVector(0.f, 1.12f, 172.69f), 12.f
 	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR};
 	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB};
 	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB};

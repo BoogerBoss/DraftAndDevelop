@@ -82,7 +82,7 @@ def scalar(mat, name, v, x, y):
 # shaded like the cloth), B gloves in Primary over the bare hands (flat: the hands' shading is the skin's, darker).
 STRIPES = """float s = Trim.r * Mask.r;
 float p = Trim.g * Mask.g;
-float g = Trim.b * Mask.b;
+float g = Trim.b * saturate(1 - Mask.r - Mask.g);   // the hand: skin and nails
 float3 c = lerp(Base, Secondary * Shade * 2, s);
 c = lerp(c, Primary * Shade * 2, p);
 return lerp(c, Primary * 0.85, g);"""

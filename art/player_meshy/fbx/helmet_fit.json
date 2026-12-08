@@ -1,35 +1,41 @@
 {
   "WR": {
-    "scale": 0.78,
+    "scale": 0.77,
     "location_cm": [
       0.0,
-      0.27,
-      187.18
-    ],
-    "tilt_about_x_deg_unreal": 6.0,
-    "pads_gap_in_median": 1.24,
-    "head_width_in": 7.07
-  },
-  "RB": {
-    "scale": 0.83,
-    "location_cm": [
-      0.0,
-      0.59,
-      173.77
+      -0.42,
+      188.31
     ],
     "tilt_about_x_deg_unreal": 3.0,
-    "pads_gap_in_median": 1.17,
-    "head_width_in": 7.9
+    "pads_gap_in_median": 1.67,
+    "head_width_in": 7.07,
+    "facemask_to_nose_in": 1.76,
+    "mode": "guide"
   },
-  "LB": {
-    "scale": 0.75,
+  "RB": {
+    "scale": 0.82,
     "location_cm": [
       0.0,
-      1.4,
-      171.92
+      0.22,
+      175.49
     ],
-    "tilt_about_x_deg_unreal": 9.0,
-    "pads_gap_in_median": 1.65,
-    "head_width_in": 7.34
+    "tilt_about_x_deg_unreal": 12.0,
+    "pads_gap_in_median": 2.13,
+    "head_width_in": 7.9,
+    "facemask_to_nose_in": 1.95,
+    "mode": "guide"
+  },
+  "LB": {
+    "scale": 0.74,
+    "location_cm": [
+      0.0,
+      1.12,
+      172.69
+    ],
+    "tilt_about_x_deg_unreal": 12.0,
+    "pads_gap_in_median": 1.83,
+    "head_width_in": 7.34,
+    "facemask_to_nose_in": 1.55,
+    "mode": "guide"
   }
 }
