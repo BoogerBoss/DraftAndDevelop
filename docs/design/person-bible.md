@@ -580,7 +580,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Creation.** Part 12's **mental roll** (talent link 0.55 for now; the role weight review at the end of #184 is
     meant to replace the talent link).
   - **How it moves.** The mental column (grows latest, lasts longest). Film study and the install periods train it;
-    chemistry (−5 to +3), momentum nudges, a second concussion in three seasons, fatigue (mental), off days, lapses
+    chemistry (−5 to +3), momentum nudges, a second concussion in three seasons, fatigue (mental), off days
     and rust move it.
   - **On the field.** The reaction lag for every player; the QB's timing reads.
   - **One owner.** Reacting to what he sees (**reading the offense recognizes, reading the defense recognizes, trigger reacts**, Rob 2026-12-07:
@@ -630,7 +630,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     route and breaking on the throw stay zone coverage's.
   - **Creation.** Part 12's mental roll.
   - **How it moves.** The mental column. Own and opponent film and the installs train it; chemistry (−5 to +3),
-    momentum, a second concussion in three seasons, fatigue (mental), off days, lapses and rust move it.
+    momentum, a second concussion in three seasons, fatigue (mental), off days and rust move it.
   - **On the field.** The reads above, for defenders and rushers.
   - **One owner.** Recognising what the offense is doing. One read per moment; the lag is trigger's. The trap read is its (from trigger's stand-in). **The heavy look's play-action
     sell is no longer flat** (Rob 2026-12-07: an absolute): two backs or two tight ends raise a defender's bite by an
@@ -648,7 +648,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     play. Route depth and spacing, zone landmarks, fitting his gap inside-out, keeping contain, staying home on
     bootlegs and reverses, his blocking aiming point and steps. It owns three things: **precision** (small errors
     every play), **freelancing** (playing his own way a little; moved here from buy-in, Rob 2026-12-07) and the rare
-    **big bust** (the wrong job). Not a lapse (the right job late: concentration), not how well he plays the job
+    **big bust** (the wrong job). Not a late reaction (trigger), not how well he plays the job
     (the skills: route running is how sharp the break is, zone coverage how well he plays the zone; scheme
     discipline is where).
   - **Who carries it.** Everyone, on every assignment. Staff carry it (#163: shown, no effect).
@@ -676,7 +676,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     widened from −4: it now carries freelancing too**, Rob 2026-12-07). Scheme proficiency lowers it while he learns
     a new scheme (a player new to the playbook is less precise). Fatigue (mental), momentum, off days and rust.
   - **On the field.** Precision every play, small freelancing, rare busts, the contain choice.
-  - **One owner.** Where he does his job. Lapses are concentration's; buy-in's own freelancing odds are cut (it moves
+  - **One owner.** Where he does his job. Late reactions are trigger's; buy-in's own freelancing odds are cut (it moves
     the rating instead); the goes for sack tendency only sets the urge on contain.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape. Against his position group's league average: **"Mostly sound"** at 3–5
@@ -760,7 +760,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     about a 0.2 s hesitation.
   - **Creation.** Part 12's mental roll.
   - **How it moves.** The mental column. Own and opponent film and the installs train it; chemistry (−5 to +3),
-    momentum, a second concussion in three seasons, fatigue (mental), off days, lapses and rust move it.
+    momentum, a second concussion in three seasons, fatigue (mental), off days and rust move it.
   - **One owner.** The offense reading the defense after the snap.
   - **Tendencies.** Pushes none.
   - **Scouting.** No drill; read from tape against his position group: **"Reads the defense in time"** (+3–5),
@@ -1217,7 +1217,33 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     button per move is #178). Locked 2026-11-16 (02 2a); per-move definitions: Not set (the Tackling Bible, #179). **Audit: pending.**
 
 ## 6. Receiving
-- **Catching** (`catching`). Hands. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Catching** (`catching`; the sim's `hands`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Hands: securing a catchable ball on the routine catch, with no hit coming and nothing acrobatic
+    needed. Not catch in traffic (a hit coming), not spectacular catch (off target, acrobatic), not ball tracking
+    (adjusting to the deep ball), not returns (fielding kicks, its own rating since #89 T3-31).
+  - **Who carries it.** Everyone; read for whoever the ball is thrown to, a QB or lineman on a trick play included.
+    Staff carry it (#163).
+  - **Was.** 0.94 + 0.05 × hands less the costs: a clean ball dropped 1 / 2.25 / 3.5 / 4.5% at 99 / 75 / 50 / 30,
+    nearly flat. Published drop rates on catchable targets (PFF) run about 1.3% for the best receivers' seasons to
+    about 10% for the worst of the top ones, the extremes 17–20%.
+  - **Standard.** A clean-ball drop rate by catching, continuous (no flat top or floor), **marked for tuning**:
+
+    | Catching | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Drops a clean ball | 2% | 5% | 9% | 14% |
+
+    The other costs (traffic, placement, depth, the pin) stack on top as today. Re-calibrate completion rate (about
+    66%) and the drop rate on catchable targets against published figures.
+  - **No lapse.** Concentration is cut (Rob 2026-12-08); nothing else lowers catching for a snap.
+  - **Creation.** Receiving's technical roll (Part 12); hand size shapes it at creation (Locked 2026-12-06).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** The routine catch. A hit coming: catch in traffic; off target or acrobatic: spectacular catch;
+    adjusting deep: ball tracking; kicks: returns.
+  - **Scouting.** Read from tape, and the gauntlet drill: **"Reliable hands"** (+3–5), **"Natural hands catcher"**
+    (+6), **"Elite hands"** (elite), **"Body catcher"** (−3–5), **"Drops the easy ones"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Catch in traffic** (`catch_in_traffic`). Every non-spectacular catch with a hit coming. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Spectacular catch** (`spectacular_catch`). Off-target and acrobatic catches. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Audit: pending.**
@@ -1340,7 +1366,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 | Chemistry (#87) | trigger (was anticipation), reading the offense, pre-snap; short and medium routes, reading the defense, zone coverage, line technique (−5 to +3) | seasons |
 | Buy-in (#87) | scheme discipline (−8 to +2), motor's effort on the day (×0.80 to ×1.10, not the trait) (toughness and the freelancing odds dropped, Rob 2026-12-07: freelancing is scheme discipline's) | weeks to months |
 | In-game energy | physical and mental, as he tires | plays |
-| Off days, lapses, clutch | technical and mental (Part 2) | games, snaps |
+| Off days, clutch | technical and mental (Part 2; lapses cut with concentration, 2026-12-08) | games, big moments |
 
 ---
 
@@ -1359,9 +1385,17 @@ players (everyone carries all of them, #163).
 - **Consistency** (`consistency`). **Off days:** rolled once a game; technical and mental ratings drop for the whole
   game, never physical (50 % at 1, 30 % at 10, 5 % at 20). Your position coach calls out "looked off today" only if
   he notices, never wrongly. Coaches: an off game. Locked 2026-11-30 (#91). **Audit: pending.**
-- **Concentration** (`concentration`). **Lapses mean late, nothing else:** a drop, a step late, a slow read (busts
-  are scheme discipline). Raised by low energy, momentum against and road noise; the game plan lowers them. Coaches:
-  the rare game-management blunder. Locked 2026-11-30 (#91). **Audit: pending.**
+- ~~**Concentration**~~ (`concentration`). **Cut 2026-12-08** (Rob, #184 ruling: every rating already carries its
+  own failure chance, so no overarching lapse is needed). Was (#91, 2026-11-30): lapses meaning late (a drop, a step
+  late, a slow read), raised by low energy, momentum against and road noise (never built), lowered by the game plan;
+  coaches' rare game-management blunder.
+  - **The per-snap lapse is gone** (game.cpp:360: 1.2 / 0.4 / 0.1% at 1 / 10 / 20, mental ratings −40 for the
+    snap, a receiver's catching −20). The game plan and momentum against lose their lapse effect and keep the rest.
+  - **The zone hand-off** (picking up a crosser a step late) is zone coverage's alone; the concentration multiplier
+    is dropped, the rate re-tuned.
+  - **The coach's blunder** wasn't scoped: left open as a note in the Situational Football Bible's play-calling
+    callout (#177).
+  - The key leaves ratings.json, the card, player data and saves (a migration), and the scout notes.
 - **Clutch** (`clutch`; was composure). **Two-sided** in big moments: technical and mental ratings −5 at 1 to +5 at
   20 (physical, tendencies and traits never move). Big moments: last 5 minutes within 8, overtime, playoffs, a 4th
   down in the second half within 8, a go-ahead or tying kick late. Grows a little with big-game experience, at most
@@ -2256,7 +2290,8 @@ Found while building this bible; each goes to the audit, and fixes to the sessio
    (proposals/184-code-changes.md).
 3. **Double teams** is filed under pass rush in data (ratings.json, card.h:75); Rob moved it to Run defence.
 4. **Tendencies** are 0–99 in data (ratings.json "tendencies"); the design is 1–20 with the sim converting.
-5. **Concentration's** data note says "drops and busted assignments"; #91 made it late reactions only.
+5. **Concentration's** data note says "drops and busted assignments"; #91 made it late reactions only. Closed
+   2026-12-08: concentration cut.
 6. **Dirtiness's** data note says "which flags"; #91 made it how severe.
 7. **Body ratings** aren't on the rating card; where the sim reads them is for the audit.
 

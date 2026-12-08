@@ -430,6 +430,23 @@ From **stiff arm** (Locked 2026-12-08; every number marked for tuning):
     arm against leg drive.
 135. **Ball hand (note):** the stiff arm may need the ball in the far arm; the switch and its cost come with #179.
 
+From **catching** (Locked 2026-12-08; every number marked for tuning):
+136. **The clean-ball drop** (passplay.cpp:2376, kCatchBase 0.94 + 0.05 × hands): a continuous drop rate by catching,
+    2 / 5 / 9 / 14% at 99 / 75 / 50 / 30, the other costs on top; re-tune the base for completion rate (about 66%)
+    and the drop rate on catchable targets.
+137. **Rename** the sim's `hands` → `catching` (SkillRatings, passplay.h, every read: game.cpp:46 / 558 / 2359 /
+    2378 / 2402, qbread.cpp:86, energy.cpp:44, injury.cpp:76, momentum.cpp:217; kickplay.cpp:489's fallback).
+
+From **concentration** (Cut 2026-12-08):
+138. **Remove the per-snap lapse** (game.cpp:69–88 lapse(), :339–366 the roll, Rules lapse_rate / lapse_read_drop /
+    lapse_hands_drop / plan_lapse / momentum lapse_k, s.lapses and the stats' lapses). The game plan and momentum
+    keep their other effects.
+139. **The zone hand-off** (coverage.cpp:1124, kHandLate × conc_curve × zone term): drop conc_curve; re-tune kHandLate
+    for the rate it gave at concentration 10.
+140. **The coach's blunder** (game.cpp:1172–1176, coach_blunder by the head coach's concentration): leave as is until
+    the Situational Football Bible (#177) rules it; then remove the read.
+141. **Remove the key** from the sim card and every rating struct once 138–140 land.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -724,6 +741,14 @@ From **leg drive** (Locked 2026-12-08):
 From **stiff arm** (Locked 2026-12-08):
 105. **Scout lines:** "Good stiff arm" (+3 to 5), "Keeps tacklers off him" (+6), "Vicious stiff arm" (elite), "Weak
     stiff arm" (−3 to 5), "Never uses his off hand" (−6 or more).
+
+From **catching** (Locked 2026-12-08):
+106. **Scout lines:** "Reliable hands" (+3 to 5), "Natural hands catcher" (+6), "Elite hands" (elite), "Body
+    catcher" (−3 to 5), "Drops the easy ones" (−6 or more); the gauntlet drill shows it.
+
+From **concentration** (Cut 2026-12-08):
+107. **Remove the trait** from ratings.json, player and coach data, creation, development and saves (a migration),
+    its scout notes, and any report of lapses. The coach's blunder stays open (#177).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
