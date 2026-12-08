@@ -373,8 +373,9 @@ From **play fake** (Locked 2026-12-08; every number marked for tuning):
 
 From **break sack** (Locked 2026-12-08; every number marked for tuning; with item 83):
 114. **The slip contest** (pocket.cpp:198, 0.05 + 0.20 × 1.5 + 0.8 × (bs − 0.75), at least 0.03): base 50 / 35 / 20
-    / 10% at 99 / 75 / 50 / 30, continuous, no floor; ± about 10 points by the rusher's tackling around 75; ×0.6
-    for a rusher he didn't feel (item 78's roll). Re-tune to the league's pressure-to-sack rate.
+    / 10% at 99 / 75 / 50 / 30, continuous, no floor; × the rusher's tackling, top-heavy: e^(−3.8 × (t − 0.75))
+    above 75, e^(1.05 × (0.75 − t)) below (×0.40 / 1.0 / 1.3 / 1.6 at 99 / 75 / 50 / 30; likely to need tuning);
+    ×0.6 for a rusher he didn't feel (item 78's roll). Re-tune to the league's pressure-to-sack rate.
 115. **After the slip** (pocket.cpp:202–208, always escape_): free of that rusher 0.5 s (kept); pocket presence's
     move picks escape, step up or throw now.
 

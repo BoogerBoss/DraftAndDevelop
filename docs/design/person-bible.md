@@ -952,8 +952,16 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Who carries it.** Everyone; read for whoever holds the ball as a passer. Staff carry it (#163).
   - **Standard.** A contest at arm's reach, one roll per rusher, every number **marked for tuning**:
     - **His base, continuous** (no 3% floor): **50 / 35 / 20 / 10%** at 99 / 75 / 50 / 30 (was 54 / 35 / 15 / 3%).
-    - **The rusher's tackling** (Rob 2026-12-08: tackling, not strength or weight): ± about 10 points around 75 (a
-      sure wrap against a grab at the jersey).
+    - **The rusher's tackling scales it** (Rob 2026-12-08: tackling, not strength or weight; **top-heavy**, a 99
+      tackler is fooled far less than a 75): × e^(−3.8 × (tackling − 0.75)) above 75, × e^(1.05 × (0.75 − tackling))
+      below: ×0.40 / 1.0 / 1.3 / 1.6 against a 99 / 75 / 50 / 30 tackler. **Likely to need tuning.**
+
+      | QB's break sack ↓ / rusher's tackling → | 99 | 75 | 50 | 30 |
+      |---|---|---|---|---|
+      | 99 (base 50%) | 20% | 50% | 65% | 80% |
+      | 75 (35%) | 14% | 35% | 46% | 56% |
+      | 50 (20%) | 8% | 20% | 26% | 32% |
+      | 30 (10%) | 4% | 10% | 13% | 16% |
     - **A rusher he didn't feel** (pocket presence's roll, mostly his blind side): ×0.6.
     - Calibrated to the league's pressure-to-sack rate (published figures, when tuning).
   - **After he slips it.** Free of that rusher for 0.5 s; **pocket presence picks the next move** (escape, step up or
