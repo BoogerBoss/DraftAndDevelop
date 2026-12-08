@@ -675,12 +675,6 @@ int main(int argc, char** argv)
         for (const auto& [id, ps] : lp->second)
             if (an_group_of(w, id) == "QB") topQb = std::max(topQb, an_war(w, id, last));
     rows.push_back({"WAR", "The best quarterback's WAR, the last season", topQb, 1.5, 8.0});
-    // tidbits by the director's quality: the bottom and top thirds of the reports
-    auto thirds = [](std::vector<std::pair<double, double>> v, double& lo, double& hi, double& qLo, double& qHi) {
-        std::sort(v.begin(), v.end());
-        lo = hi = qLo = qHi = 0;
-        const std::size_t k = v.size() / 3;
-        if (k == 0) return false;
     // D3 surplus value, the last season (the live contracts): the price of a win, team surplus against wins, and
     // productive rookie deals against the richest contracts
     {
@@ -712,6 +706,12 @@ int main(int argc, char** argv)
         for (std::size_t i = 0; i < 40 && i < hits.size(); ++i) { rich += an_surplus(w, hits[i].second, last); ++nrich; }
         rows.push_back({"surplus", "Productive rookie deals' mean surplus less the 40 richest contracts' ($M)", nr && nrich ? (rookie / nr - rich / nrich) / 1e6 : 0.0, 0.0, 1e9});
     }
+    // tidbits by the director's quality: the bottom and top thirds of the reports
+    auto thirds = [](std::vector<std::pair<double, double>> v, double& lo, double& hi, double& qLo, double& qHi) {
+        std::sort(v.begin(), v.end());
+        lo = hi = qLo = qHi = 0;
+        const std::size_t k = v.size() / 3;
+        if (k == 0) return false;
         for (std::size_t i = 0; i < k; ++i) { lo += v[i].second; qLo += v[i].first; hi += v[v.size() - 1 - i].second; qHi += v[v.size() - 1 - i].first; }
         lo /= static_cast<double>(k); hi /= static_cast<double>(k); qLo /= static_cast<double>(k); qHi /= static_cast<double>(k);
         return true;
