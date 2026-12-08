@@ -1219,7 +1219,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 ## 6. Receiving
 - **Catching** (`catching`; the sim's `hands`). **Locked 2026-12-08** (Rob, #184 ruling).
   - **Definition.** Hands: securing a catchable ball on the routine catch, with no hit coming and nothing acrobatic
-    needed. Not catch in traffic (a hit coming), not spectacular catch (off target, acrobatic), not ball tracking
+    needed. Not catch in traffic (a hit coming), not acrobatic catch (off target, acrobatic), not ball tracking
     (adjusting to the deep ball), not returns (fielding kicks, its own rating since #89 T3-31).
   - **Who carries it.** Everyone; read for whoever the ball is thrown to, a QB or lineman on a trick play included.
     Staff carry it (#163).
@@ -1237,7 +1237,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **No lapse.** Concentration is cut (Rob 2026-12-08); nothing else lowers catching for a snap.
   - **Creation.** Receiving's technical roll (Part 12); hand size shapes it at creation (Locked 2026-12-06).
   - **How it moves.** The technical column; fatigue (physical), momentum and rust.
-  - **One owner.** The routine catch. A hit coming: catch in traffic; off target or acrobatic: spectacular catch;
+  - **One owner.** The routine catch. A hit coming: catch in traffic; off target or acrobatic: acrobatic catch;
     adjusting deep: ball tracking; kicks: returns.
   - **Scouting.** Read from tape, and the gauntlet drill: **"Reliable hands"** (+3–5), **"Natural hands catcher"**
     (+6), **"Elite hands"** (elite), **"Body catcher"** (−3–5), **"Drops the easy ones"** (−6).
@@ -1247,7 +1247,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Catch in traffic** (`catch_in_traffic`). **Locked 2026-12-08** (Rob, #184 ruling).
   - **Definition.** Securing the ball when a defender attacks the catch: against his hit, his break-up through the
     hands or his interception attempt; holding on through contact. Not the high point (reach, the jump, timing,
-    answering the swat: spectacular catch), not the routine catch (catching), not adjusting deep (ball tracking), not
+    answering the swat: acrobatic catch), not the routine catch (catching), not adjusting deep (ball tracking), not
     his willingness to go over the middle (the tendency).
   - **Who carries it.** Everyone; read for whoever the ball is thrown to. Staff carry it (#163).
   - **Was.** Two gentle reads: the breakup or hit roll × (1 − 1.2 × (r − 0.75)) and the contest's cost (a 99 cut it
@@ -1255,7 +1255,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **The defender's three options** (new; a weighted pick, never fixed):
     - **Play the ball (interception):** mostly in phase, rarely from behind; leaned by ball hawk; reads interceptions.
     - **Break it up**, its form set by position and blended between: **in phase or level** he swats it before the
-      hands (his reach counts: height, arm length, his jump; the receiver answers with spectacular catch and his
+      hands (his reach counts: height, arm length, his jump; the receiver answers with acrobatic catch and his
       reach); **behind him** he reaches around and through the hands (the receiver answers with catch in traffic).
       Reads pass breakups. The user's break-up button picks the form from position; his timing replaces the roll.
     - **Hit him:** times the hit to knock it loose, or wraps him as it arrives; leaned by hit-or-wrap and position
@@ -1278,6 +1278,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     jars it, never never.
   - **Boxing out: still needs review, TBD** (noted on hand fighting and route squeeze). Until ruled, who's in phase
     comes from the route and the squeeze as today.
+  - **Two or more defenders** (Rob 2026-12-08; written in full under acrobatic catch): each acts in arrival order and
+    the receiver must beat each; one plays the ball, one plays the man (a lean); tipped balls picked about 10%.
   - **The rating's own share**, everything else even, **to be tuned**: wins a contested ball 62 / 46 / 32 / 22% at
     99 / 75 / 50 / 30; continuous curves, no flat tops or floors. Calibrate to the contested catch rate (about 46%,
     2022), passes defensed (about 11% of attempts), interceptions (about 2.3%) and middle throws picked about 4× as
@@ -1293,7 +1295,55 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number. All numbers **marked for tuning**.
   - Code changes: proposals/184-code-changes.md.
-- **Spectacular catch** (`spectacular_catch`). Off-target and acrobatic catches. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Acrobatic catch** (`acrobatic_catch`; was spectacular catch, renamed Rob 2026-12-08; the sim's receiver
+  `ball_skills`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Securing the ball at the edge of his body: off target (behind, low, high, wide), at full
+    extension, diving, one-handed, at the top of his jump, toe-tapping at the sideline. It answers the defender's
+    **swat**: coming down with the ball at the high point before the hand gets there, or through the deflection. Not
+    the routine catch (catching), not holding through a hit or a punch through the hands (catch in traffic), not
+    getting there (reach is geometry: height, arm length, jumping; timing the jump and the deep adjustment are ball
+    tracking's).
+  - **Who carries it.** Everyone; read for whoever the ball is thrown to. Staff carry it (#163).
+  - **Was.** The off-target and adjustment costs × (1 − 1.2 × (r − 0.75)), and small: a ball at the edge of his 1.15 m
+    reach cost 0.07, so a 30 held it about 87%. The high point a flat "who jumps higher" multiplier (kJumpEdge,
+    kJumpSwat). The sideline a flat half meter.
+  - **Standard: the edge of his reach**, continuous, **to be tuned**:
+
+    | Acrobatic catch | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Half his reach off (a stretch) | 92% | 84% | 72% | 60% |
+    | At full extension (a lunge or dive) | 70% | 45% | 25% | 12% |
+
+    Catching sets the clean ball at his body; traffic, the hit and the pin stack on top.
+  - **The high point** (replaces kJumpEdge and kJumpSwat, as jumping's ruling set out). **Top reach** = standing reach
+    (0.82 × height + arm length) + vertical × timing (ball tracking: about 95% of his vertical at 99, 85% at 75, 70%
+    at 50, 55% at 30). A ball above a man's top reach he can't touch (physics). When both can reach it, no one wins
+    outright: the defender's swat (pass breakups) meets the receiver's acrobatic catch, a base of 62 / 46 / 32 / 22%
+    at 99 / 75 / 50 / 30 against a 75, about **2.5 points per inch** of reach margin near even, tapering (never 0 or
+    100). Examples (6'4", 34" arms, 36" vertical WR; 5'11", 31" arms, 38" vertical CB; 75s): both timed well, +5.4"
+    → about 59%; the WR mistimes (tracking 40), −2.9" → about 39%; even reach, WR 99 → 62%, CB 99 → 31%; the ball at
+    124", over the CB → the WR alone near full extension, about 75%; over both → incomplete; +5.4" with WR 90 vs CB
+    60 → about 72%.
+  - **Two or more defenders at the catch point** (Rob 2026-12-08; for catch in traffic too). Each man within reach
+    makes his own choice (play the ball, break it up, hit), resolved in **arrival order**; the receiver must beat each
+    (his chance about the product). **One plays the ball, one plays the man** (the bracket coaching point, a lean: the
+    first goes for the ball, the second leans to the hit; the first hits, the second leans to the ball). At the high
+    point both top reaches count: the higher swats, the second adds a crowding lean (about −5 points). A swat or
+    break-up off one can be picked by the other: today's tip pick (kTipInt, about 4.5%) rises to about 10% with two
+    there. Failed-attempt costs apply to each (a second man who misses a pick is out of the tackle too). Examples
+    (75s): curl, CB through the hands then LB hit, 54% × 85% ≈ 46%; seam, S1 swat then S2 downhill, 46% × 70% ≈ 32%;
+    bracket, CB pick try then S hit, 85% × 70% ≈ 60% of the throws he gets hands on; the seam with 99s ≈ 53%.
+    Calibrate against published double-coverage completion rates (research at tuning).
+  - **The sideline toe tap.** Both feet in on a ball near the line: 95 / 85 / 70 / 55% at 99 / 75 / 50 / 30
+    (replaces the flat half meter).
+  - **Creation.** Receiving's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** The ball at the edge of his body and the high point against the swat.
+  - **Scouting.** No drill; read from tape: **"Adjusts to bad balls"** (+3–5), **"Makes the circus catch"** (+6),
+    **"80-20 ball winner"** (elite), **"Loses 50-50 balls"** (−3–5), **"Only catches it in stride"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number. All numbers **marked for tuning**.
+  - Code changes: proposals/184-code-changes.md.
 - **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Short routes, medium routes, deep routes** (`short_routes`, `medium_routes`, `deep_routes`). At each depth:
   sharp breaks, efficient routes and creating separation. Route running (the three) drives route savvy (#175).

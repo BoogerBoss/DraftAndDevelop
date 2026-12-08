@@ -451,7 +451,7 @@ From **catch in traffic** (Locked 2026-12-08; every number marked for tuning):
 142. **The defender's three options** (passplay.cpp:2300–2335; today the pick roll, then a zone defender's hit by
     hit or wrap, else the swat): every defender picks play the ball / break it up / hit, weighted by phase, ball
     hawk, hit or wrap, his closing speed and the situation. Break it up's form blends by position: the swat
-    (over_pbu's reach term, answered by spectacular catch) in phase, through the hands (answered by catch in traffic)
+    (over_pbu's reach term, answered by acrobatic catch) in phase, through the hands (answered by catch in traffic)
     from behind. The user's buttons keep their timing.
 143. **Failed attempts:** a missed pick, no tackle attempt from him (lunge: off balance 0.8 s; dive: on the ground
     1.5 s); a failed break-up, his next tackle wrap ×0.5 and miss +0.10 (into contact.cpp's attempt); the hit is the
@@ -462,6 +462,21 @@ From **catch in traffic** (Locked 2026-12-08; every number marked for tuning):
     hold through the hit, fitted to 62 / 46 / 32 / 22% contested wins at 99 / 75 / 50 / 30 with everything even;
     drop traffic_r()'s ball-skills fallback (passplay.h:89). Calibrate contested catch rate, passes defensed and
     interceptions.
+
+From **acrobatic catch** (Locked 2026-12-08, was spectacular catch; every number marked for tuning):
+146. **The edge of reach** (passplay.cpp:2362 acro, :2378–2381 the off-target and adjust costs): a continuous catch
+    chance by how far off his body, 92 / 84 / 72 / 60% at half reach and 70 / 45 / 25 / 12% at full extension.
+147. **The high point** (kJumpEdge, kJumpSwat, passplay.cpp:2300–2330): top reach = 0.82 × height + arm length +
+    vertical × timing (ball tracking, 95 / 85 / 70 / 55%); a ball above a man's top reach he can't touch; both
+    reaching, the swat (pass breakups) against acrobatic catch, 62 / 46 / 32 / 22% vs a 75, about 2.5 points an
+    inch of margin, tapering. Needs height, arm length and the vertical on the card (with jumping's items).
+148. **Two or more defenders (new):** each defender within reach chooses and acts in arrival order (today one
+    summed contest and the closest man's swipe, passplay.cpp:2235–2259); the one-ball-one-man lean; the second man's
+    crowding at the high point (about −5 points); the tip pick (kTipInt 0.045) to about 0.10 with two there;
+    failed-attempt costs for each. Calibrate double-coverage completion rates.
+149. **The toe tap** (kToeTap, passplay.cpp:71, 2384): both feet in by acrobatic catch, 95 / 85 / 70 / 55%.
+150. **Rename** the receiver's `ball_skills` → `acrobatic_catch`; drop the ball-skills stand-ins (pbu_r, int_r,
+    traffic_r) once every person carries each rating.
 
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
@@ -769,6 +784,12 @@ From **concentration** (Cut 2026-12-08):
 From **catch in traffic** (Locked 2026-12-08):
 108. **Scout lines:** "Strong hands in traffic" (+3 to 5), "Holds on through contact" (+6), "Catches through
     anything" (elite), "Loses it to the punch" (−3 to 5), "Drops it when hit" (−6 or more).
+
+From **acrobatic catch** (Locked 2026-12-08):
+109. **Rename** `spectacular_catch` → `acrobatic_catch` in ratings.json, player data, saves (a migration), the UI
+    and the roles' weights.
+110. **Scout lines:** "Adjusts to bad balls" (+3 to 5), "Makes the circus catch" (+6), "80-20 ball winner" (elite),
+    "Loses 50-50 balls" (−3 to 5), "Only catches it in stride" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
