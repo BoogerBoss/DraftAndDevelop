@@ -486,7 +486,7 @@ From **short, medium and deep routes** (Locked 2026-12-08; every number tunable)
     +0.6 × (route − 0.75) set to zero; keep the code, a constant to switch on).
 154. **Catching in stride continuous** (passplay.cpp:2401, clamp 0–1.5: flat below about 55).
 155. **The short-throw window** (passplay.cpp:2270, kRouteWindow): unchanged until boxing out is ruled, then replaced.
-156. **Route savvy (#175) when built:** chance 90 / 60 / 25 / 8% by the route's depth rating; every savvy version a
+156. **Route savvy (#175) when built:** chance 60 / 40 / 17 / 5% by the route's depth rating; every savvy version a
     path, footwork or speed change (Passing Scheme Bible), no fake terms.
 
 ## Management (management session: mgmt/, data/players/)

@@ -34,7 +34,7 @@ later. Each field is marked on its own:
   finds.
 - **Route running drives route savvy** (Rob 2026-12-04). The higher his route running, the more often he runs a
   route's savvy version (#175). **The chance** (Rob 2026-12-08, Person Bible routes; replaces #175's 50 / 70 / 90):
-  90 / 60 / 25 / 8% at 99 / 75 / 50 / 30 by **his rating at that route's depth** (the break's actual depth on the
+  60 / 40 / 17 / 5% at 99 / 75 / 50 / 30 (cut from 90 / 60 / 25 / 8 so detailed routes stay occasional) by **his rating at that route's depth** (the break's actual depth on the
   play: short under 10 yd, medium 10–19, deep 20+), marked for tuning.
 - **Savvy is design, not fakes** (Rob 2026-12-08). Every savvy version is a real change in his path, footwork or
   speed (a deeper stem, an outside stem, a real chip, carrying speed into the plant); the defender plays what he

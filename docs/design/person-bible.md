@@ -1374,7 +1374,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
        term stays until boxing out is ruled, then is replaced, not stacked.
     6. **Catching in stride:** kept, tunable (the flat bottom below about 55 made continuous); how much speed any
        catch costs is the Passing Scheme Bible's rework of the catch's costs.
-  - **Route savvy** (Passing Scheme Bible): the savvy version at **90 / 60 / 25 / 8%** at 99 / 75 / 50 / 30 by his
+  - **Route savvy** (Passing Scheme Bible): the savvy version at **60 / 40 / 17 / 5%** at 99 / 75 / 50 / 30 (Rob 2026-12-08: cut from 90 / 60 / 25 / 8 so even a 99 runs the plain route often) by his
     rating at that depth (replaces #175's 50 / 70 / 90). **Savvy is design, not fakes** (Rob 2026-12-08): each is a
     real change in path, footwork or speed, and the defender reacts with his own ratings. No savvy on the slant (its
     edge is release) or the stick-nod.
