@@ -40,7 +40,7 @@ std::string depth_place(World& w, const std::string& team, const std::string& pa
 std::string depth_blank(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank);
 // Hand the chart to the head coach (he rebuilds it now and keeps it) or take it back (it's yours as it stands).
 void depth_delegate(World& w, const std::string& team, bool toHeadCoach);
-// Daily: head coaches' charts rebuilt when the roster or its health changed; yours loses players who left.
+// Daily: head coaches' charts rebuilt when the roster or playbook changed (not health); yours loses players who left.
 void depth_daily(World& w);
 
 // #12 roster management (proposals/12-saved-depth-charts.md; data roster/charts.json).
