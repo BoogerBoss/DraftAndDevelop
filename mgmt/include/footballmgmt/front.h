@@ -84,8 +84,6 @@ struct FrontView {
     std::string teamName, record;
     std::string stopLabel;      // where you are: "Sun Sep 12: game day vs Chicago"
     bool stopHard = false;      // a major event
-    bool held = false;          // Continue is held today (your depth chart has empty starting spots: fill them, or
-                                // accept the depth_holes to-do to hand the chart to the head coach)
     std::string nextStop;       // "Next stop: Mon Sep 13, Monday recap · 1 day"
     bool held = false;          // Continue is held today (your depth chart has empty starting spots: fill them, or
                                 // accept the depth_holes to-do to hand the chart to the head coach)

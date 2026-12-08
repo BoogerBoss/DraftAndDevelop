@@ -275,7 +275,6 @@ struct Front::Impl {
         v.date = date_label(w.today);
         v.teamName = name(me);
         v.stopLabel = s->stop().label;
-        v.held = s->stop().kind == StopKind::DepthChart && s->stop().day == s->w().today;
         v.stopHard = s->stop().hard;
         v.nextStop = s->next_stop_line();
         v.held = s->stop().kind == StopKind::DepthChart && s->stop().day == s->w().today;
