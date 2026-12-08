@@ -35,7 +35,7 @@ t.automated, t.replace_existing = True, True
 at.import_asset_tasks([t])
 digits = unreal.load_asset(f"{TEX_DST}/T_Digits")
 digits.set_editor_property("srgb", False)
-digits.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
+digits.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
 eal.save_loaded_asset(digits)
 log("texture", digits.get_path_name())
 
@@ -101,7 +101,7 @@ float3 dx = ddx(Pos), dy = ddy(Pos);
 float4 Cs[4] = {C0, C1, C2, C3};
 float4 Ns[4] = {N0, N1, N2, N3};
 float3 Vs[4] = {V0.xyz, V1.xyz, V2.xyz, V3.xyz};
-float ink = 0;
+float3 t = 0;   // T_Digits: r the face, g the face and its outline (Direction B: flat, bold, two colours)
 [unroll] for (int i = 0; i < 4; ++i)
 {
     float h = Cs[i].w;
@@ -112,9 +112,15 @@ float ink = 0;
     float2 uv = float2(dot(d, U) / w + 0.5, 0.5 - dot(d, V) / h);
     if (any(uv < 0) || any(uv > 1) || dot(d, N) < -Ns[i].w || dot(Nrm, N) < 0.5) continue;   // not round the sides, where it would stretch
     float2 gx = float2(dot(dx, U) / w, -dot(dx, V) / h), gy = float2(dot(dy, U) / w, -dot(dy, V) / h);
-""" + "    " + SAMPLE.replace("\n", "\n    ").rstrip() + """
+    float k = uv.x * digits;
+    int digit = (tens >= 0 && k < 1) ? tens : ones;
+    float2 sc = float2(digits / 10, 1);
+    t = max(t, Texture2DSampleGrad(Digits, DigitsSampler, float2((digit + frac(k)) / 10, uv.y), gx * sc, gy * sc).rgb);
 }
-return lerp(c, Ink * Shade * 2, ink * Mask.r);""")
+// the outline, the face over it: flat colour (half the cloth's baked shading, so they read crisp)
+float s = lerp(1, Shade * 2, 0.5);
+c = lerp(c, Outline * s, t.g * Mask.r);
+return lerp(c, Ink * s, t.r * Mask.r);""")
 HELMET_CODE = ("float3 c = Base;\nif (Number < 0) return c;\n" + DIGIT + """float3 N = normalize(Nn.xyz), V = normalize(float3(0, 0, 1) - N * N.z), U = cross(V, -N);
 float h = C.w, w = h * ASPECT * digits;
 float3 d = P - C.xyz;
@@ -141,7 +147,28 @@ def refresh(mat, marker, code):
 mat = unreal.load_asset("/Game/Art/MeshyPlayer/Materials/M_PlayerTeam")
 if "Number" in [str(n) for n in mel.get_scalar_parameter_names(mat)]:
     log("M_PlayerTeam already has the numbers")
-    refresh(mat, "Cs[4]", PLAYER_CODE)
+    if "NumberOutline" in [str(n) for n in mel.get_vector_parameter_names(mat)]:
+        refresh(mat, "Cs[4]", PLAYER_CODE)
+    else:
+        # the outlined number (an Outline input): the node again with its old wiring plus the outline colour
+        old = next(e for e in mel.get_material_expressions(mat)
+                   if isinstance(e, unreal.MaterialExpressionCustom) and "Cs[4]" in e.get_editor_property("code"))
+        ins = mel.get_inputs_for_material_expression(mat, old)
+        names = ["Base", "Pos", "Nor", "Mask", "Shade", "Number", "Ink", "Digits",
+                 "C0", "N0", "V0", "C1", "N1", "V1", "C2", "N2", "V2", "C3", "N3", "V3"]
+        pins = {"Mask": "RGBA", "Shade": "R"}
+        knit_mul = mel.get_material_property_input_node(mat, MP.MP_BASE_COLOR)
+        mel.delete_material_expression(mat, old)
+        outline = vector(mat, "NumberOutline", (0.02, 0.02, 0.03, 1), -1400, 3920)
+        cn = custom(mat, PLAYER_CODE, names + ["Outline"], -600, 3600)
+        for n, e in zip(names, ins):
+            pin = pins.get(n, "RGBA" if n[0] in "CN" and n[1:].isdigit() else "")
+            mel.connect_material_expressions(e, pin, cn, n)
+        mel.connect_material_expressions(outline, "", cn, "Outline")
+        mel.connect_material_expressions(cn, "", knit_mul, "A")
+        mel.recompile_material(mat)
+        eal.save_loaded_asset(mat)
+        log("M_PlayerTeam: outlined numbers (outline input added)")
 else:
     knit_mul = mel.get_material_property_input_node(mat, MP.MP_BASE_COLOR)
     before = mel.get_inputs_for_material_expression(mat, knit_mul)[0]     # the stripes (add_trim_and_logos.py)
@@ -155,6 +182,7 @@ else:
     mel.connect_material_expressions(nor, "", nor_i, "")
     number = scalar(mat, "Number", -1.0, -1400, 3800)
     ink = vector(mat, "NumberInk", (0.9, 0.9, 0.9, 1), -1400, 3880)
+    outline = vector(mat, "NumberOutline", (0.02, 0.02, 0.03, 1), -1400, 3920)
     atlas = texobj(mat, "DigitAtlas", -1400, 3960)
     vecs = {}
     for i in range(4):
@@ -163,7 +191,8 @@ else:
         vecs[f"NumV{i}"] = vector(mat, f"NumV{i}", (0, 0, 1, 0), -1400, 4260 + 240 * i)
     code = PLAYER_CODE
     cn = custom(mat, code, ["Base", "Pos", "Nor", "Mask", "Shade", "Number", "Ink", "Digits",
-                            "C0", "N0", "V0", "C1", "N1", "V1", "C2", "N2", "V2", "C3", "N3", "V3"], -600, 3600)
+                            "C0", "N0", "V0", "C1", "N1", "V1", "C2", "N2", "V2", "C3", "N3", "V3", "Outline"], -600, 3600)
+    mel.connect_material_expressions(outline, "", cn, "Outline")
     mel.connect_material_expressions(before, "", cn, "Base")
     mel.connect_material_expressions(pos_i, "", cn, "Pos")
     mel.connect_material_expressions(nor_i, "", cn, "Nor")

@@ -155,7 +155,7 @@ for TAG in BODIES:
     stripe = stripe.reshape(N, N)
 
     # ---- gloves: the bare hands (skin past the wrist, from a cuff GLOVE_CUFF up the forearm) --------------------------
-    skin = have & (m[..., 2] > 0.5)
+    skin = have & ~jersey & ~pants     # the hand's skin and its nails (the nails aren't in the skin mask)
     glove = np.zeros(N * N, np.float32)
     for side in ("l", "r"):
         a, b = joint(f"lowerarm_{side}"), joint(f"hand_{side}")

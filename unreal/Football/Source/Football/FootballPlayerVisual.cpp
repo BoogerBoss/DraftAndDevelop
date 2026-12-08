@@ -343,6 +343,13 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 			Mid->SetVectorParameterValue(TEXT("Secondary"), Trim);
 			Mid->SetScalarParameterValue(TEXT("Number"), bShow && bPrinted ? float(Number) : -1.f);
 			Mid->SetVectorParameterValue(TEXT("NumberInk"), Ink);
+			// The number's outline (Direction B): the trim when the face isn't already the trim, else the team's second
+			// colour (the helmet trim); near black / white when that would vanish into the face or the jersey.
+			FLinearColor Outline = Ink.Equals(Trim, 0.02f) ? HelmetTrim : Trim;
+			auto Close = [](const FLinearColor& A, const FLinearColor& B) { return FMath::Abs(A.GetLuminance() - B.GetLuminance()) < 0.08f && A.Equals(B, 0.25f); };
+			if (Close(Outline, Ink) || Close(Outline, Jersey))
+				Outline = Ink.GetLuminance() > 0.3f ? FLinearColor(0.02f, 0.02f, 0.03f) : FLinearColor(0.9f, 0.9f, 0.9f);
+			Mid->SetVectorParameterValue(TEXT("NumberOutline"), Outline);
 			for (int32 I = 0; I < 4; ++I)
 			{
 				Mid->SetVectorParameterValue(*FString::Printf(TEXT("NumC%d"), I), NumberAt[I]);
