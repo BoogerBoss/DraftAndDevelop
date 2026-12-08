@@ -447,6 +447,22 @@ From **concentration** (Cut 2026-12-08):
     the Situational Football Bible (#177) rules it; then remove the read.
 141. **Remove the key** from the sim card and every rating struct once 138–140 land.
 
+From **catch in traffic** (Locked 2026-12-08; every number marked for tuning):
+142. **The defender's three options** (passplay.cpp:2300–2335; today the pick roll, then a zone defender's hit by
+    hit or wrap, else the swat): every defender picks play the ball / break it up / hit, weighted by phase, ball
+    hawk, hit or wrap, his closing speed and the situation. Break it up's form blends by position: the swat
+    (over_pbu's reach term, answered by spectacular catch) in phase, through the hands (answered by catch in traffic)
+    from behind. The user's buttons keep their timing.
+143. **Failed attempts:** a missed pick, no tackle attempt from him (lunge: off balance 0.8 s; dive: on the ground
+    1.5 s); a failed break-up, his next tackle wrap ×0.5 and miss +0.10 (into contact.cpp's attempt); the hit is the
+    tackle.
+144. **The jolt (new):** closing speed along the line between them × m_d ÷ (m_d + m_r); ×1.2 unseen (behind or blind
+    side); the knock-loose chance a smooth function of the jolt against catch in traffic (replaces hit power alone).
+145. **Catch in traffic's reads:** continuous curves (no clamps) on the pick, the through-the-hands break-up and the
+    hold through the hit, fitted to 62 / 46 / 32 / 22% contested wins at 99 / 75 / 50 / 30 with everything even;
+    drop traffic_r()'s ball-skills fallback (passplay.h:89). Calibrate contested catch rate, passes defensed and
+    interceptions.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -749,6 +765,10 @@ From **catching** (Locked 2026-12-08):
 From **concentration** (Cut 2026-12-08):
 107. **Remove the trait** from ratings.json, player and coach data, creation, development and saves (a migration),
     its scout notes, and any report of lapses. The coach's blunder stays open (#177).
+
+From **catch in traffic** (Locked 2026-12-08):
+108. **Scout lines:** "Strong hands in traffic" (+3 to 5), "Holds on through contact" (+6), "Catches through
+    anything" (elite), "Loses it to the punch" (−3 to 5), "Drops it when hit" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

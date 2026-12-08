@@ -1244,7 +1244,55 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Catch in traffic** (`catch_in_traffic`). Every non-spectacular catch with a hit coming. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Catch in traffic** (`catch_in_traffic`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Securing the ball when a defender attacks the catch: against his hit, his break-up through the
+    hands or his interception attempt; holding on through contact. Not the high point (reach, the jump, timing,
+    answering the swat: spectacular catch), not the routine catch (catching), not adjusting deep (ball tracking), not
+    his willingness to go over the middle (the tendency).
+  - **Who carries it.** Everyone; read for whoever the ball is thrown to. Staff carry it (#163).
+  - **Was.** Two gentle reads: the breakup or hit roll × (1 − 1.2 × (r − 0.75)) and the contest's cost (a 99 cut it
+    about 20% from a 75); only a zone defender could hit; ball skills stood in when not sent.
+  - **The defender's three options** (new; a weighted pick, never fixed):
+    - **Play the ball (interception):** mostly in phase, rarely from behind; leaned by ball hawk; reads interceptions.
+    - **Break it up**, its form set by position and blended between: **in phase or level** he swats it before the
+      hands (his reach counts: height, arm length, his jump; the receiver answers with spectacular catch and his
+      reach); **behind him** he reaches around and through the hands (the receiver answers with catch in traffic).
+      Reads pass breakups. The user's break-up button picks the form from position; his timing replaces the roll.
+    - **Hit him:** times the hit to knock it loose, or wraps him as it arrives; leaned by hit-or-wrap and position
+      (a safety driving downhill hits more), and toward the wrap when his closing speed is low. Reads hit power, or
+      tackling for the wrap.
+  - **The cost of a failed attempt** (Rob 2026-12-08), weighed in his pick:
+    - **Missed pick:** he lunged or dove for the ball, so no tackle attempt. A lunge (ball within reach) leaves him off
+      balance about 0.8 s; a dive (beyond reach, more reach for the pick; ball hawk leans to it) leaves him on the
+      ground about 1.5 s.
+    - **Failed break-up:** his tackle comes late and reaching: wrap ×0.5, miss +0.10 on that attempt.
+    - **The hit held:** the hit is the tackle; the big hit's own miss risk as today.
+    - He leans away from the pick in the open field with nobody behind him or on third down short of the sticks,
+      toward it with help behind him or a ball hawk (situations: #177).
+  - **Catch in traffic against each:** against the pick he fights for it (some picks become incompletions or
+    catches); against the break-up through the hands he keeps his hands on it; against the hit he holds on.
+  - **The jolt** (Rob 2026-12-08): closing speed (how fast they come together along the line between them, from
+    either man's running) × the defender's share of their combined weight (his ÷ both). A receiver running into a
+    still linebacker takes a big jolt; running away from a chaser a light one. A hit he doesn't see (from behind, his
+    blind side) ×1.2. The knock-loose chance scales smoothly with the jolt against catch in traffic: a soft hit rarely
+    jars it, never never.
+  - **Boxing out: still needs review, TBD** (noted on hand fighting and route squeeze). Until ruled, who's in phase
+    comes from the route and the squeeze as today.
+  - **The rating's own share**, everything else even, **to be tuned**: wins a contested ball 62 / 46 / 32 / 22% at
+    99 / 75 / 50 / 30; continuous curves, no flat tops or floors. Calibrate to the contested catch rate (about 46%,
+    2022), passes defensed (about 11% of attempts), interceptions (about 2.3%) and middle throws picked about 4× as
+    often at depth.
+  - **Over the middle.** The tendency stays willingness: brave, he takes the full contest and the hit (more injury
+    exposure); shy, he gives up some catches (contest cost × up to 1.2) to avoid it. The middle's danger is the
+    physics: more defenders, safeties downhill, more picks. The tendency itself is ruled with the tendencies; the
+    injury exposure with the injury list update.
+  - **Creation.** Receiving's technical roll (Part 12). The ball-skills fallback is dropped.
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **Scouting.** No drill; read from tape: **"Strong hands in traffic"** (+3–5), **"Holds on through contact"**
+    (+6), **"Catches through anything"** (elite), **"Loses it to the punch"** (−3–5), **"Drops it when hit"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number. All numbers **marked for tuning**.
+  - Code changes: proposals/184-code-changes.md.
 - **Spectacular catch** (`spectacular_catch`). Off-target and acrobatic catches. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Short routes, medium routes, deep routes** (`short_routes`, `medium_routes`, `deep_routes`). At each depth:
@@ -1253,6 +1301,12 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Release** (`release`). Beating the press jam. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hand fighting** (`hand_fighting`). Beats a corner's downfield contact: swipes and clubs his hands, keeps the
   stem, gets on top; counters route squeeze. Locked 2026-11-16 (02 2a). **Audit: pending.**
+  **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
+  routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
+  the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
+  0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
+  × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
+  phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; to be ruled with this entry.
 
 ## 7. Blocking
 - **Pass block power** (`pass_block_power`). **The punch:** stopping a rusher's charge early, knocking him off his
@@ -1347,6 +1401,12 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Route squeeze** (`route_squeeze`). Contact on the run downfield: staying in phase on deep routes, hands on the
   receiver, driving him toward the sideline. **While the corner wins, the receiver's top speed is capped at the
   corner's speed (or 1 lower, data)**, so a speed edge can't become separation. Locked 2026-11-16 (02 2a). **Audit: pending.**
+  **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
+  routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
+  the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
+  0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
+  × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
+  phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; to be ruled with this entry.
 
 ## 11. Kicking
 - **Kick power** (`kick_power`). Distance. Locked 2026-11-23 (#89). **Audit: pending.**
