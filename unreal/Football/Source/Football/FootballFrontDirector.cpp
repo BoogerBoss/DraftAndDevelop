@@ -177,6 +177,10 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 	if (V.chosen && AutoDone < AutoStops)
 	{
 		++AutoDone;
+		// Like proto_cli --walk: accept every open decision first (a held Continue - empty starting spots on the
+		// depth chart - is cleared by its to-do, which hands the chart to the head coach).
+		for (const fmgmt::FrontTodo& T : V.todos)
+			if (T.decision) Front->todo_accept(T.id);
 		if (bAutoPlay && V.canPlay) Front->play_game();
 		else Front->advance();
 		return;
