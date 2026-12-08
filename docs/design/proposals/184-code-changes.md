@@ -312,6 +312,23 @@ From **the QB under pressure** (Passing Scheme Bible Part 4, Locked 2026-12-07; 
 95. **The throw-away's legal spots:** outside the box it must reach the line of scrimmage; inside, near a receiver
     or it's grounding (the pick weighs that).
 
+From **arm strength** (Locked 2026-12-07; every number marked for tuning):
+96. **The radar scale:** top ball speed (passplay.cpp:1703, 16 + 10 × arm m/s, 58 mph at 99) becomes 0.25 mph a
+    point, 99 = 62 mph (27.7 m/s), 75 = 56, 50 = 50, 30 = 45; the moving and heat terms stay.
+97. **Air drag** (ball.h:28, ball.cpp:10, gravity only; solve_throw's flight solve with it): max-effort range about
+    80 / 65 / 52 / 42 yd at 99 / 75 / 50 / 30, a game throw about 10 yd less.
+98. **The ball picked from the moment** (today every computer throw is a bullet, touch only with a defender in the
+    lane, qbread.cpp and passplay.cpp throw_to calls): the route's allowed balls (Passing Scheme Bible, Ball field);
+    the pick from what he judges around the receiver (progressions' window miss), late on the read (bullet), early
+    under a blitz or heat (lob or lead), heat (flatter), on the move; right 90 / 80 / 65 / 50% by the accuracy at
+    that range.
+99. **Bullet speed by distance:** about 80% of his top at 5 yd, full by 20 yd, for the computer QB and the user
+    (passplay.cpp:998 keeps the user's ball buttons); to play-test.
+100. **Knowing his arm (new):** a read past his game range is passed over; misjudged 5 / 10 / 20 / 30%, more with a
+    risk-taking lean.
+101. **The fastball catch penalty** (passplay.cpp:2379, −0.025 over 24 m/s): re-tune to bite only on really short
+    throws once 99 is in.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -551,6 +568,13 @@ typical (below elite), "solid" at 3–5 over it and "a beat slow" at 3–5 under
     | Quickness | Decent feet in tight spaces | Sudden feet | Elite feet in tight spaces | Feet a beat slow in tight spaces | Heavy-footed |
     | Change of direction | Can redirect at speed | Changes direction well at speed | Stops and cuts at full speed without losing a step | Loses a step when he redirects | Struggles to redirect at speed |
     Replaces "Pure speed" (fog.cpp:478–481).
+
+From **arm strength** (Locked 2026-12-07):
+90. **The arm strength roll** (person-bible.md Part 12): a physical roll by position (QB typical 71, elite 90;
+    others 38–55), replacing its technical roll; the physical column, peaking late.
+91. **The radar gun** at the combine and pro day (±1 mph); the display shows mph beside the number.
+92. **Scout lines:** "Good arm" (+3 to 5), "Live arm" (+6), "Cannon" (elite), "Limited arm" (−3 to 5), "Can't
+    push it downfield" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

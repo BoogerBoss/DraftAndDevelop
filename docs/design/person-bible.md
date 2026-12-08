@@ -759,7 +759,54 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     coaching feature).
 
 ## 4. Passing
-- **Arm strength** (`arm_strength`; was throw power). Throw speed. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Arm strength** (`arm_strength`; was throw power). **Locked 2026-12-07** (Rob, #184 ruling).
+  - **Definition.** How hard he can throw: the top speed of his ball, and from it how far it can go. Not where it
+    lands (the accuracy ratings), not how quickly it comes out (release speed), not which ball he picks.
+  - **Who carries it.** Everyone; read for whoever throws (the QB, a back or receiver on a trick pass, the punter
+    on a fake). Staff carry it (#163: shown, no effect).
+  - **Standard.** One straight scale tied to the combine radar gun: **0.25 mph a point, 99 = 62 mph** (the combine
+    record, Josh Allen 2018 and Joe Milton 2024: about once a decade; most combine QBs 52–58 mph). Checked against
+    published sources 2026-12-07; every number **marked for tuning**:
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Top ball speed (radar) | 62 mph | 56 | 50 | 45 |
+    | Max-effort throw in the air (contest records: 74–80 yd) | ~80 yd | ~65 | ~52 | ~42 |
+    | Longest realistic game throw (off a set; the longest tracked completion is about 68 yd) | ~70 yd | ~58 | ~46 | ~38 |
+
+    A typical combine QB (55 mph) is about 71. **The ball gets air drag** (Rob 2026-12-07) so range matches the table
+    and deep balls slow and drop in. Moving and heat still cost speed, a big arm losing less under heat.
+  - **The ball he throws** (Rob 2026-12-07: no set odds; reactions tied to ratings). The route lists the balls that
+    make sense (Passing Scheme Bible, the **Ball** field); at the throw he reacts to the moment:
+
+    | What happens | Leads to | Caused by | Done well by |
+    |---|---|---|---|
+    | He sees what's around the receiver (a defender underneath, a safety coming over, his man trailing or on top) | the ball that beats it: touch over, bullet under, air to lead | progressions (judging the window, with his window miss) | accuracy at that range |
+    | Late on the read | a bullet to beat the closing window | progressions, trigger | arm strength (a weak arm's late bullet gets there too slowly) |
+    | Early: the hot, a blitz, a rusher closing | thrown before the route is done: a lob, or a ball leading him | pocket presence (felt heat), reading the defense (seeing the blitz) | accuracy at that range |
+    | Heat at the throw | flatter and sooner | pocket presence | throw under pressure |
+    | On the move | what the moment calls for, harder to place | pocket presence (the move) | throw on the run |
+    | The ball can't get there in time | more air, or another receiver | arm strength (flight time) | knowing his arm (below) |
+
+    **The pick being right** ("touch") is the accuracy rating for that range: 90 / 80 / 65 / 50% at 99 / 75 / 50 /
+    30; a wrong pick is a lob hanging for the safety or a bullet into a linebacker. **Bullet speed by distance** is
+    automatic for the computer QB and the user alike (about 80% of his top at 5 yd, full by 20 yd; to play-test);
+    the user picks only the ball (bullet, touch or lob).
+  - **Knowing his arm.** A read past his game range is passed over; he misjudges it 5 / 10 / 20 / 30% at 99 / 75 /
+    50 / 30, more often with a risk-taking lean. Mainly so a weak arm doesn't throw hopeless underthrows.
+  - **Creation.** Part 12's **arm strength roll** (Rob 2026-12-07: a physical roll by position, not the passing
+    group's technical roll).
+  - **How it moves.** The physical column: peaks late and holds into his mid-30s (slower than speed); shoulder
+    injuries (AC joint, labrum, rotator cuff) and physical fatigue lower it. No arm fatigue over a game (Rob
+    2026-12-07).
+  - **One owner.** Ball speed and range. Placement and the right ball: the accuracy ratings; the motion: release speed.
+  - **Tendencies.** Risk-taking leans him toward throws at the edge of his range.
+  - **Scouting.** A **radar gun** at the combine and pro day, ±1 mph; your own players exact. Scout lines: **"Good
+    arm"** (+3–5 over his position's typical), **"Live arm"** (+6), **"Cannon"** (elite), **"Limited arm"** (−3–5),
+    **"Can't push it downfield"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number plus his mph.
+  - Code changes: proposals/184-code-changes.md.
 - **Short accuracy** (`short_accuracy`). Placement under 10 yd. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Medium accuracy** (`medium_accuracy`). Placement at 10–19 yd. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Deep accuracy** (`deep_accuracy`). Placement at 20+ yd. Locked 2026-11-23 (#89). **Audit: pending.**
@@ -1817,6 +1864,29 @@ Clamped to 0–99.
 | K, P, LS | 60 | 85 | 99 | 12.6 |
 
 - The men in the trenches and the fullback bunch high; receivers, corners and specialists have the widest curves.
+- Staff: Not set (#163, shown, no effect).
+
+## Arm strength roll (Locked 2026-12-07, Rob; placeholders, marked for tuning)
+Drill: the radar gun (99 = 62 mph, 0.25 mph a point). Spread = (elite − typical) ÷ 1.96, so elite is the best 2.5%
+and the ceiling (about 1 in 1,000) is typical + 3.09 spreads, at most 99. No body link; talent lifts it lightly.
+Clamped to 0–99. Check: about one 62 mph arm a decade.
+
+| Group | Typical | Elite | Ceiling | Spread |
+|---|---|---|---|---|
+| QB | 71 (55 mph) | 90 | 99 | 9.7 |
+| RB | 50 | 70 | 82 | 10.2 |
+| FB | 45 | 65 | 77 | 10.2 |
+| WR | 50 | 70 | 82 | 10.2 |
+| TE | 48 | 68 | 80 | 10.2 |
+| Tackle | 38 | 58 | 70 | 10.2 |
+| Guard / center | 38 | 58 | 70 | 10.2 |
+| DL | 40 | 60 | 72 | 10.2 |
+| Edge | 42 | 62 | 74 | 10.2 |
+| LB | 45 | 65 | 77 | 10.2 |
+| CB | 45 | 65 | 77 | 10.2 |
+| S | 48 | 68 | 80 | 10.2 |
+| K, P, LS | 55 | 75 | 87 | 10.2 |
+
 - Staff: Not set (#163, shown, no effect).
 
 ## Mental roll (written 2026-12-07, Rob; every mental rating)

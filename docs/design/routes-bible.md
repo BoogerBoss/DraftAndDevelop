@@ -58,6 +58,7 @@ later. Each field is marked on its own:
 | Break | type (sharp plant, rounded, speed cut, none), angle off the line, toward in, out or back |
 | Catch spot | typical depth and width where the ball should arrive, moving with the play's depth |
 | After the break | keeps running, sits in the window, settles facing the QB, flattens; how far |
+| Ball | the balls that make sense for it (bullet, touch, lob), not odds: the QB picks at the throw from the moment, by his ratings (Person Bible, arm strength; Rob 2026-12-07). Not set for every route yet |
 | Timing | **typical** timing, one field (Rob 2026-12-04): the drop it usually pairs with (quick, rhythm, deep) and when he is usually open; it varies by concept and depth |
 | Spacing | what it must stay clear of (levels, other routes) |
 | Variants | named versions that keep the route's job but change one or two fields (e.g. the stem's angle); each lists only what differs, with its own status. A change of job or read is a separate route (Rob 2026-12-04) |
@@ -1080,6 +1081,18 @@ types as a whole, and each concept a **Read type** field once it's written:
   rather than out of bounds; when he picks it, and the risk of it being caught by a defender.
 - **Avoiding a safety:** the QB deep in his own end zone: a quicker trigger to throw it away, not bailing deeper
   from the rush, eating it in the field of play rather than in the end zone.
+
+**Nice to have: weather on the ball** (Rob 2026-12-07, from #184 arm strength: too granular for now). Wind, rain
+and cold on the ball's flight and the grip; a wobbly ball. Not planned.
+
+**To tune: the fastball catch penalty** (Rob 2026-12-07, from #184 arm strength). Today a ball arriving faster than
+24 m/s (54 mph) costs the catch 2.5 points (passplay.cpp:2379), and the computer QB throws everything at full
+speed, so strong arms pay it on many throws. Re-tune it to bite only on **really short throws** (a ball rifled at a
+receiver a few yards away), once short bullets come out softer than his top speed.
+
+**To play-test: bullet speed by distance** (Rob 2026-12-07, from #184 arm strength). A bullet isn't full effort at
+every range: about 80% of his top speed at 5 yd, rising to full by about 20 yd, set automatically for the computer
+QB and the user alike (the user picks only the ball: bullet, touch or lob). The curve needs play-testing.
 
 ## Concept reads (Being built)
 
