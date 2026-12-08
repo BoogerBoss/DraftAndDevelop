@@ -648,6 +648,10 @@ From **break sack** (Locked 2026-12-08):
 98. **Scout lines:** "Hard to bring down in the pocket" (+3 to 5), "Shrugs off rushers" (+6), "Escape artist"
     (elite), "Goes down easily" (−3 to 5), "Goes down at first contact" (−6 or more).
 
+From **release speed** (Locked 2026-12-08; the sim's curve kept, passplay.cpp:1682):
+99. **Scout lines:** "Good release" (+3 to 5), "Quick release" (+6), "Lightning release" (elite), "Slight windup"
+    (−3 to 5), "Long, slow windup" (−6 or more).
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).

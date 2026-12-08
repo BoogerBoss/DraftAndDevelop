@@ -975,8 +975,24 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Release speed** (`release_speed`). The throwing motion: time from decision to ball out. Locked 2026-11-23
-  (#89). **Audit: pending.**
+- **Release speed** (`release_speed`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** The throwing motion: from his decision to throw to the ball out. Not when he decides
+    (progressions, trigger), not the ball's speed (arm strength).
+  - **Who carries it.** Everyone; read for whoever throws. Staff carry it (#163).
+  - **Standard.** Today's curve kept (15 − 16 × (r − 0.75) ticks at 60 a second), continuous, **marked for tuning**:
+    **0.19 / 0.25 / 0.32 / 0.37 s** at 99 / 75 / 50 / 30. No clean measured source found (2026-12-08); one
+    biomechanics study gives about 0.21 s from front-foot contact to release (to verify). Snap-to-throw (league
+    about 2.86 s, PFF) is time in the pocket, not this.
+  - **On the field.** Rushers get that long to reach him (hit as he throws); defenders reading his wind-up (trigger)
+    get a head start on a slow motion; windows keep closing while the ball is in his hand.
+  - **Creation.** The passing group's technical roll (Part 12).
+  - **How it moves.** The technical column (a coach can shorten a long motion); fatigue (technical), momentum, rust.
+  - **One owner.** The motion's length.
+  - **Scouting.** No drill; read from tape: **"Good release"** (+3–5), **"Quick release"** (+6), **"Lightning
+    release"** (elite), **"Slight windup"** (−3–5), **"Long, slow windup"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Pocket presence** (`pocket_presence`). **Locked 2026-12-07** (Rob, #184 ruling).
   - **Definition.** **His feel for the rush** (Rob 2026-12-07: progressions is his eyes on his receivers, pocket
     presence his feel for the rush; with a clean pocket only progressions matters). The pressure he feels (and
