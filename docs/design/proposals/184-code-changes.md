@@ -371,6 +371,13 @@ From **play fake** (Locked 2026-12-08; every number marked for tuning):
     target, (d) felt heat under the breaking point and time for about 0.3 s plus the throw. Taken by a chance from
     progressions, scaled so pumps land on about 3–5% of dropbacks (report_.pumped measures it).
 
+From **break sack** (Locked 2026-12-08; every number marked for tuning; with item 83):
+114. **The slip contest** (pocket.cpp:198, 0.05 + 0.20 × 1.5 + 0.8 × (bs − 0.75), at least 0.03): base 50 / 35 / 20
+    / 10% at 99 / 75 / 50 / 30, continuous, no floor; ± about 10 points by the rusher's tackling around 75; ×0.6
+    for a rusher he didn't feel (item 78's roll). Re-tune to the league's pressure-to-sack rate.
+115. **After the slip** (pocket.cpp:202–208, always escape_): free of that rusher 0.5 s (kept); pocket presence's
+    move picks escape, step up or throw now.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -635,6 +642,10 @@ From **throw under pressure** (Locked 2026-12-08):
 From **play fake** (Locked 2026-12-08):
 97. **Scout lines:** "Sells the fake" (+3 to 5), "Convincing play-action" (+6), "Play-fake magician" (elite), "Lazy
     fakes" (−3 to 5), "His fakes fool no one" (−6 or more).
+
+From **break sack** (Locked 2026-12-08):
+98. **Scout lines:** "Hard to bring down in the pocket" (+3 to 5), "Shrugs off rushers" (+6), "Escape artist"
+    (elite), "Goes down easily" (−3 to 5), "Goes down at first contact" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

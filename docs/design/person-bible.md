@@ -945,8 +945,28 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Break sack** (`break_sack`). Shaking a rusher who has a hand on him; **owns slipping a sack at arm's reach
-  alone** (Rob 2026-12-07: pocket presence's term cut). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Break sack** (`break_sack`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Shaking a rusher who has his hands on him behind the line, before the throw, and staying up to
+    throw or escape; **owns slipping a sack at arm's reach alone** (Rob 2026-12-07: pocket presence's term cut).
+    Not feeling him or choosing the move (pocket presence), not breaking tackles past the line (break tackle).
+  - **Who carries it.** Everyone; read for whoever holds the ball as a passer. Staff carry it (#163).
+  - **Standard.** A contest at arm's reach, one roll per rusher, every number **marked for tuning**:
+    - **His base, continuous** (no 3% floor): **50 / 35 / 20 / 10%** at 99 / 75 / 50 / 30 (was 54 / 35 / 15 / 3%).
+    - **The rusher's tackling** (Rob 2026-12-08: tackling, not strength or weight): ± about 10 points around 75 (a
+      sure wrap against a grab at the jersey).
+    - **A rusher he didn't feel** (pocket presence's roll, mostly his blind side): ×0.6.
+    - Calibrated to the league's pressure-to-sack rate (published figures, when tuning).
+  - **After he slips it.** Free of that rusher for 0.5 s; **pocket presence picks the next move** (escape, step up or
+    throw now; Rob 2026-12-08; it was always an escape). A throw right after is under pressure, a hit throw if the
+    rusher gets back to him. Holding the ball (strip sacks): to expand.
+  - **Creation.** The passing group's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical and technical), momentum and rust.
+  - **One owner.** Shaking the sack. Feeling it and the move: pocket presence.
+  - **Scouting.** No drill; read from tape: **"Hard to bring down in the pocket"** (+3–5), **"Shrugs off rushers"**
+    (+6), **"Escape artist"** (elite), **"Goes down easily"** (−3–5), **"Goes down at first contact"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Release speed** (`release_speed`). The throwing motion: time from decision to ball out. Locked 2026-11-23
   (#89). **Audit: pending.**
 - **Pocket presence** (`pocket_presence`). **Locked 2026-12-07** (Rob, #184 ruling).
