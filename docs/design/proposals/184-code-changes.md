@@ -329,6 +329,19 @@ From **arm strength** (Locked 2026-12-07; every number marked for tuning):
 101. **The fastball catch penalty** (passplay.cpp:2379, −0.025 over 24 m/s): re-tune to bite only on really short
     throws once 99 is in.
 
+From **short, medium and deep accuracy** (Locked 2026-12-07; every number marked for tuning):
+102. **The miss size by on-target rate** (passplay.cpp:1776–1782, 0.37 × e^(−4.5(acc − 0.75)) × (0.4 + d/30) plus
+    the deep term): re-fit so a clean, standing bullet is on target (in stride) short 92 / 86 / 78 / 66%, medium
+    78 / 66 / 52 / 40%, deep 68 / 55 / 42 / 30% at 99 / 75 / 50 / 30; heat, moving and ball type multiply in as today.
+    Then check league completion rates (deep about 40%).
+103. **The miss in 3D** (passplay.cpp:1792, along σ and across 0.7σ on the ground): random every direction, no lean,
+    high and low added (the target's height moves too); shares by ball: bullet 0.6 / 0.7 / 1.0, touch 0.9 / 0.7 /
+    0.7, lob 1.0 / 0.7 / 0.4 (long-short / wide / high-low). The catch code reads a high or low ball (a leap, a
+    tip, a low pick-up). Needs testing.
+104. **Away from the defender** (passplay.cpp:1768, kPlaceAway × 2 × max(0, acc − 0.5)): continuous, 0.6 / 0.45 /
+    0.25 / 0.1 m.
+105. **Tight windows: accuracy alone** (passplay.cpp:1747, 0.7 × accuracy + 0.3 × trigger): drop trigger's share.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -575,6 +588,10 @@ From **arm strength** (Locked 2026-12-07):
 91. **The radar gun** at the combine and pro day (±1 mph); the display shows mph beside the number.
 92. **Scout lines:** "Good arm" (+3 to 5), "Live arm" (+6), "Cannon" (elite), "Limited arm" (−3 to 5), "Can't
     push it downfield" (−6 or more).
+
+From **short, medium and deep accuracy** (Locked 2026-12-07):
+93. **Scout lines** per band (person-bible.md: "Accurate underneath" … "Can't hit the deep ball"); no drill, read
+    from tape.
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

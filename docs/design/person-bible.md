@@ -807,9 +807,48 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number plus his mph.
   - Code changes: proposals/184-code-changes.md.
-- **Short accuracy** (`short_accuracy`). Placement under 10 yd. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Medium accuracy** (`medium_accuracy`). Placement at 10–19 yd. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Deep accuracy** (`deep_accuracy`). Placement at 20+ yd. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Short accuracy** (`short_accuracy`), **medium accuracy** (`medium_accuracy`), **deep accuracy**
+  (`deep_accuracy`). **Locked 2026-12-07** (Rob, #184 ruling; the three ruled together, one throw model).
+  - **Definition.** How close to the right spot he puts the ball: in stride, away from the defender, catchable; and
+    **picking the right ball** for the moment (touch; arm strength's table). By where it's caught past the line of
+    scrimmage: **short** under 10 yd (screens included), **medium** 10–19 yd, **deep** 20+ (PFF's bands), blended
+    over 2 m either side of each boundary. Not the ball's speed (arm strength), the motion (release speed), a rush
+    or moving feet (throw under pressure, throw on the run), or when he throws (progressions, trigger).
+  - **Who carries it.** Everyone; read for whoever throws. Staff carry it (#163).
+  - **Standard.** Set by **on-target rate** (hits the receiver in stride, caught or not; not completion rate:
+    completions come from the catch, contest and coverage), from a clean pocket, standing, on a bullet. Checked
+    against published Sports Info Solutions figures 2026-12-07 (deep league average 52% in 2020, best starters
+    63–70%, worst 32–39%; 2024 rookie starters 80–83% short, 48–64% intermediate, 40–54% deep). Every number
+    **marked for tuning**:
+
+    | On target | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Short | 92% | 86% | 78% | 66% |
+    | Medium | 78% | 66% | 52% | 40% |
+    | Deep | 68% | 55% | 42% | 30% |
+
+    No perfect ball at 99. Replaces today's cliff (a 75 never missed short or medium; a 50 missed half at 15 m).
+  - **The miss.** **Random in every direction, no lean** (Rob 2026-12-07: kept simple), with **high and low added**
+    (the ball can arrive above or below catch height). Its shape by ball, as shares of his miss size: bullet long
+    or short 0.6, wide 0.7, high or low 1.0; touch 0.9 / 0.7 / 0.7; lob 1.0 / 0.7 / 0.4. Touch and lob stay a little
+    harder overall (×1.1, ×1.2); heat and moving multiply in from their own ratings. **Needs testing.**
+  - **Away from the defender.** He leads it away from the nearest defender by 0.6 / 0.45 / 0.25 / 0.1 m (continuous;
+    was none at 50 and under).
+  - **Tight windows: accuracy alone** (Rob 2026-12-07: trigger's 30% share cut; throwing on time is already when he
+    throws).
+  - **Creation.** The passing group's technical roll (Part 12, when the technical rolls are written).
+  - **How it moves.** The technical column (practice, game snaps, a QB coach); fatigue (technical), momentum, rust.
+  - **One owner.** Where the ball goes and the right ball. When: progressions and trigger; speed: arm strength.
+  - **Scouting.** No drill; read from tape:
+
+    | | +3–5 | +6 | Elite | −3–5 | −6 |
+    |---|---|---|---|---|---|
+    | Short | "Accurate underneath" | "Puts it on the numbers" | "Surgical underneath" | "Scattershot underneath" | "Misses easy throws" |
+    | Medium | "Accurate over the middle" | "Throws receivers open" | "Elite intermediate accuracy" | "Erratic at intermediate depth" | "Sprays it over the middle" |
+    | Deep | "Throws a catchable deep ball" | "Drops it in the bucket" | "Elite deep ball" | "Deep ball wanders" | "Can't hit the deep ball" |
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** Three numbers.
+  - Code changes: proposals/184-code-changes.md.
 - **Throw on the run** (`throw_on_run`). Accuracy on **any throw with his feet moving**, not only bootlegs. Locked
   2026-11-23 (#89). **Audit: pending.**
 - **Throw under pressure** (`throw_under_pressure`). Accuracy with a rusher on him or hit as he throws. Locked
