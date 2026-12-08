@@ -1,10 +1,12 @@
 """Re-skins the Meshy player onto the UE5 mannequin skeleton (SK_Mannequin, 88 bones), so it plays every clip the
 game has: the mannequin's locomotion, the contact set, the QB drops and throw.
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/reskin_to_mannequin.py -- <abs art/player_meshy>
+  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/reskin_to_mannequin.py -- <abs art/player_meshy> [body]
 
-Reads source/meshy_player.fbx (24-bone Mixamo-style rig, T-pose) and ../qb/source/MM_Idle.fbx (the mannequin's
-skeleton, A-pose). Writes fbx/SKM_MeshyPlayer.fbx and prints fit checks.
+body: player (default; source/meshy_player.fbx -> fbx/SKM_MeshyPlayer.fbx), or wr / rb / ... (source/meshy_<body>_rigged.fbx
+-> fbx/SKM_Meshy<BODY>.fbx). Two rigs are read: the first player's 24-bone rig (mitten hands), and Meshy's Auto-Rig
+(2026-12-07: "mixamorig:" names, three bones a finger, and a mid-limb helper bone on some limbs, merged into its limb).
+Also reads ../qb/source/MM_Idle.fbx (the mannequin's skeleton, A-pose). Prints fit checks.
 
 1. Scale: the Meshy body is scaled so its hip joints sit at the mannequin's hip height (leg length is what the clips'
    strides and foot locks assume).
@@ -23,9 +25,11 @@ from mathutils import Vector, Matrix, Quaternion
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ROOT = argv[0]
-MESHY = os.path.join(ROOT, "source", "meshy_player.fbx")
+BODY = argv[1] if len(argv) > 1 else "player"
+MESHY = os.path.join(ROOT, "source", "meshy_player.fbx" if BODY == "player" else f"meshy_{BODY}_rigged.fbx")
 MANNY = os.path.join(ROOT, "..", "qb", "source", "MM_Idle.fbx")
-OUT = os.path.join(ROOT, "fbx", "SKM_MeshyPlayer.fbx")
+NAME = "SKM_MeshyPlayer" if BODY == "player" else f"SKM_Meshy{BODY.upper()}"
+OUT = os.path.join(ROOT, "fbx", NAME + ".fbx")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -40,6 +44,18 @@ def import_fbx(path):
 m_objs = import_fbx(MESHY)
 m_arm = next(o for o in m_objs if o.type == "ARMATURE")
 m_mesh = next(o for o in m_objs if o.type == "MESH")
+# Auto-Rig names -> the first rig's: drop "mixamorig:", Neck -> neck (Spine/Spine1/Spine2 are all trunk either way).
+for b in list(m_arm.data.bones):
+    new = b.name.replace("mixamorig:", "")
+    new = "neck" if new == "Neck" else new
+    if new != b.name:
+        old = b.name
+        b.name = new
+        g = m_mesh.vertex_groups.get(old)
+        if g is not None:
+            g.name = new
+FINGERED = "LeftHandIndex1" in m_arm.data.bones
+print(f"FIT body {BODY}: {len(m_arm.data.bones)} bones, {'real fingers' if FINGERED else 'mitten hands'}")
 u_objs = import_fbx(MANNY)
 u_arm = next(o for o in u_objs if o.type == "ARMATURE")
 for o in u_objs:
@@ -71,6 +87,12 @@ for v in m_mesh.data.vertices:
         Wm[v.index, g.group] = g.weight
 Wm /= np.maximum(Wm.sum(1, keepdims=True), 1e-9)
 gi = {n: i for i, n in enumerate(groups)}
+# Auto-Rig's helper bones (Bone_015 ... : mid upper arm, mid forearm, mid thigh) join their limb: the mannequin's own
+# twist bones split the limb by position below.
+for b in m_arm.data.bones:
+    if b.name.startswith("Bone_") and b.name in gi and b.parent is not None and b.parent.name in gi:
+        Wm[:, gi[b.parent.name]] += Wm[:, gi[b.name]]
+        Wm[:, gi[b.name]] = 0.0
 
 # ---- 1. scale -----------------------------------------------------------------------------------------------------
 S = (UH["thigh_l"][2] + UH["thigh_r"][2]) / (MH["LeftUpLeg"][2] + MH["RightUpLeg"][2])
@@ -84,6 +106,8 @@ CHILD = {"LeftShoulder": "LeftArm", "LeftArm": "LeftForeArm", "LeftForeArm": "Le
          "RightShoulder": "RightArm", "RightArm": "RightForeArm", "RightForeArm": "RightHand",
          "LeftUpLeg": "LeftLeg", "LeftLeg": "LeftFoot", "LeftFoot": "LeftToeBase",
          "RightUpLeg": "RightLeg", "RightLeg": "RightFoot", "RightFoot": "RightToeBase"}
+if FINGERED:     # the hand aims wrist -> middle knuckle, as the mannequin's hand_ -> middle_01_ does
+    CHILD.update({"LeftHand": "LeftHandMiddle1", "RightHand": "RightHandMiddle1"})
 AIM = {"LeftShoulder": ("clavicle_l", "upperarm_l"), "LeftArm": ("upperarm_l", "lowerarm_l"),
        "LeftForeArm": ("lowerarm_l", "hand_l"), "LeftHand": ("hand_l", "middle_01_l"),
        "RightShoulder": ("clavicle_r", "upperarm_r"), "RightArm": ("upperarm_r", "lowerarm_r"),
@@ -98,10 +122,15 @@ def rot_between(a, b):
     return np.array(a.rotation_difference(b).to_matrix())
 
 
-# Meshy stands with his head pushed forward: neck base to helmet centre leans 28 degrees, the mannequin's about 16.
-# Every clip kept that, and he looked hunched beside the mannequin (Rob 2026-12-03). The neck turns back this much
-# about its base, carrying the head (the front is -Y; a turn about +X by a negative angle takes up towards +Y, back).
-NECK_BACK_DEG = 12.0
+# The first Meshy player stood with his head pushed forward: neck base to helmet centre leaned 28 degrees, the
+# mannequin's about 16. Every clip kept that, and he looked hunched beside the mannequin (Rob 2026-12-03). The neck turns
+# back about its base, carrying the head, by however much this body leans past 16 (the first player: 12; the front is
+# -Y; a turn about +X by a negative angle takes up towards +Y, back).
+NECK_TARGET_DEG = 16.0
+_hd0 = V[Wm[:, gi["Head"]] > 0.5].mean(0) - MH["neck"]
+NECK_LEAN0 = math.degrees(math.atan2(-_hd0[1], _hd0[2]))
+NECK_BACK_DEG = max(0.0, NECK_LEAN0 - NECK_TARGET_DEG)
+print(f"FIT neck lean as modelled {NECK_LEAN0:.1f} deg, turned back {NECK_BACK_DEG:.1f}")
 
 
 def rot_x(deg):
@@ -212,6 +241,13 @@ def glove_frame(s, side):
 
 
 for s, side in (("l", "Left"), ("r", "Right")):
+    if FINGERED:     # real fingers: each mannequin finger bone on its Meshy joint, the metacarpals a quarter of the way
+        for fn in ("thumb",) + FINGERS:      # from the wrist to the first knuckle
+            for j in range(3):
+                NH[f"{fn}_0{j + 1}_{s}"] = J[f"{side}Hand{fn.capitalize()}{j + 1}"]
+            if fn != "thumb":
+                NH[f"{fn}_metacarpal_{s}"] = NH[f"hand_{s}"] + 0.25 * (J[f"{side}Hand{fn.capitalize()}1"] - NH[f"hand_{s}"])
+        continue
     f = glove_frame(s, side)
     MITTEN[s] = f
     for k, fn in enumerate(FINGERS):        # index at the index side (+across), pinky at the other
@@ -313,6 +349,12 @@ for s, side in (("l", "Left"), ("r", "Right")):
     give([side + "Leg"], ca, along(ca, f"calf_{s}", f"foot_{s}"))
     give([side + "Foot"], [f"foot_{s}"], np.ones((len(Vp), 1)))
     give([side + "ToeBase"], [f"ball_{s}"], np.ones((len(Vp), 1)))
+    if FINGERED:     # real fingers: palm to the hand, each finger joint to its mannequin bone
+        give([side + "Hand"], [f"hand_{s}"], np.ones((len(Vp), 1)))
+        for fn in ("thumb",) + FINGERS:
+            for j in range(3):
+                give([f"{side}Hand{fn.capitalize()}{j + 1}"], [f"{fn}_0{j + 1}_{s}"], np.ones((len(Vp), 1)))
+        continue
     # Hand (the mitten, 3b): the palm and thumb lump on the hand; the finger block, beyond the first knuckle line,
     # shared by the four fingers and along each finger's three bones by length.
     f = MITTEN[s]
@@ -337,7 +379,7 @@ for s, side in (("l", "Left"), ("r", "Right")):
 # the head bone alone. (Split by height, the lower helmet and the face followed the neck bones: the clips bend the
 # neck forward and tilt the head back to keep the eyes level, and the face only got the bend - every player looked
 # down and hunched, Rob 2026-12-03.)
-trunk_g = ["Hips", "Spine02", "Spine01", "Spine"]
+trunk_g = ["Hips", "Spine02", "Spine01", "Spine", "Spine1", "Spine2"]
 trunk_b = ["pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05"]
 give(trunk_g, trunk_b, hats(Vp[:, 2], [NH[b][2] for b in trunk_b]))
 neck_b = ["spine_05", "neck_01", "neck_02"]
@@ -364,8 +406,8 @@ for s in ("l", "r"):
 
 # ---- build the new mesh object on the mannequin armature -----------------------------------------------------------
 me = m_mesh.data.copy()
-me.name = "SKM_MeshyPlayer"
-obj = bpy.data.objects.new("SKM_MeshyPlayer", me)
+me.name = NAME
+obj = bpy.data.objects.new(NAME, me)
 bpy.context.scene.collection.objects.link(obj)
 obj.parent = u_arm
 obj.matrix_parent_inverse = Matrix.Identity(4)
@@ -381,6 +423,10 @@ mod = obj.modifiers.new("Armature", "ARMATURE")
 mod.object = u_arm
 for o in (m_arm, m_mesh):
     bpy.data.objects.remove(o)
+# smooth shading (Meshy exports flat faces; the moved vertices make its stored normals wrong anyway)
+if me.has_custom_normals:
+    me.normals_split_custom_set([(0.0, 0.0, 0.0)] * len(me.loops))
+me.shade_smooth()
 me.update()
 
 bpy.ops.object.select_all(action="DESELECT")
@@ -390,5 +436,5 @@ bpy.context.view_layer.objects.active = u_arm
 bpy.ops.export_scene.fbx(filepath=OUT, use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
                          bake_anim=False, armature_nodetype="NULL", use_armature_deform_only=False,
                          mesh_smooth_type="FACE", use_mesh_modifiers=False, path_mode="STRIP")
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "fbx", "SKM_MeshyPlayer.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "fbx", NAME + ".blend"))
 print("FIT wrote", OUT)

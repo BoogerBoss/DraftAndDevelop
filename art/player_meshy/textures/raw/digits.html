@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
+<canvas id="c" width="2048" height="256"></canvas><script>
+const c = document.getElementById('c').getContext('2d');
+c.fillStyle = '#000'; c.fillRect(0, 0, 2048, 256);
+c.fillStyle = '#fff'; c.font = "900 300px 'Arial Black'"; c.textBaseline = 'alphabetic';
+const cw = 204.8, ch = 256, fill = 0.92;
+let W = 0, H = 0;   // one scale for every digit (the widest fills its cell): a 1 stays narrow, as on a jersey
+for (let d = 0; d < 10; ++d) {
+  const m = c.measureText(String(d));
+  W = Math.max(W, m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+  H = Math.max(H, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+}
+const sx = cw * fill / W, sy = ch * fill / H;
+for (let d = 0; d < 10; ++d) {
+  const m = c.measureText(String(d));
+  c.save();
+  c.translate(d * cw + cw / 2, ch / 2);
+  c.scale(sx, sy);
+  c.fillText(String(d), -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  c.restore();
+}
+</script></body></html>

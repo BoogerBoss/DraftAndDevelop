@@ -10,6 +10,22 @@
 #include "Engine/TextRenderActor.h"
 #include "Math/RandomStream.h"
 
+void FootballField::SetupBall(UStaticMeshComponent* Ball, UObject* Outer)
+{
+	if (UStaticMesh* Football = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Art/Ball/SM_Football.SM_Football")))
+	{
+		Ball->SetStaticMesh(Football);
+		Ball->SetRelativeScale3D(FVector(1.f));
+		return;
+	}
+	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
+	{
+		Ball->SetStaticMesh(Sphere);
+		Ball->SetRelativeScale3D(FVector(0.28f, 0.18f, 0.18f)); // 28 x 18 cm
+		Ball->SetMaterial(0, MakeColour(Outer, FLinearColor(0.32f, 0.13f, 0.04f)));
+	}
+}
+
 UMaterialInstanceDynamic* FootballField::MakeColour(UObject* Outer, const FLinearColor& Colour)
 {
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));

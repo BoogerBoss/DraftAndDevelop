@@ -1,0 +1,35 @@
+{
+  "WR": {
+    "scale": 0.78,
+    "location_cm": [
+      0.0,
+      0.27,
+      187.18
+    ],
+    "tilt_about_x_deg_unreal": 6.0,
+    "pads_gap_in_median": 1.24,
+    "head_width_in": 7.07
+  },
+  "RB": {
+    "scale": 0.83,
+    "location_cm": [
+      0.0,
+      0.59,
+      173.77
+    ],
+    "tilt_about_x_deg_unreal": 3.0,
+    "pads_gap_in_median": 1.17,
+    "head_width_in": 7.9
+  },
+  "LB": {
+    "scale": 0.75,
+    "location_cm": [
+      0.0,
+      1.4,
+      171.92
+    ],
+    "tilt_about_x_deg_unreal": 9.0,
+    "pads_gap_in_median": 1.65,
+    "head_width_in": 7.34
+  }
+}

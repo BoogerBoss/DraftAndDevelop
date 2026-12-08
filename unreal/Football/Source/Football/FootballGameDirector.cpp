@@ -84,7 +84,6 @@ AFootballGameDirector::AFootballGameDirector()
 	BallMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball"));
 	BallMesh->SetupAttachment(RootComponent);
 	BallMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	BallMesh->SetRelativeScale3D(FVector(0.28f, 0.18f, 0.18f));
 
 	LandingRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LandingRing"));
 	LandingRing->SetupAttachment(RootComponent);
@@ -164,11 +163,7 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSpeed="), SnapSpeed);
 	}
 
-	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
-	{
-		BallMesh->SetStaticMesh(Sphere);
-		BallMesh->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(0.32f, 0.13f, 0.04f)));
-	}
+	FootballField::SetupBall(BallMesh, this);
 	if (UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")))
 	{
 		LandingRing->SetStaticMesh(Cylinder);
@@ -185,6 +180,7 @@ void AFootballGameDirector::BeginPlay()
 	{
 		AFootballPlayerVisual* V = GetWorld()->SpawnActor<AFootballPlayerVisual>(Params);
 		V->SetBodyScale(i >= 13 ? 1.12f : 1.0f); // linemen are bigger
+		V->SetBodyForSlot(i);                    // receivers and DBs lean, the back compact (Meshy's sizes)
 		Visuals.Add(V);
 	}
 	for (int32 i = 0; i < 5; ++i)
@@ -2236,10 +2232,13 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const
 {
 	V->SetTeam(Side == 0);
-	// The jersey as the field and score bug show it; the trim the team's second colour, or its first on road whites.
+	// Home in its colour, the road side in white (uniform-plan.md 2026-12-07): on whites the team's primary is the trim
+	// (pants, stripes, numbers), else its secondary. The helmet is the team's own either way: shell primary, facemask
+	// secondary, its logo on the sides.
 	const FFootballTeamInfo& T = TeamInfo[Side];
-	const bool bWhites = !TeamColour[Side].Equals(T.Primary, 0.01f);
-	V->SetUniform(TeamColour[Side], bWhites ? T.Primary : T.Secondary, Number);
+	const FLinearColor Jersey = FootballTeams::UniformJersey(T, TeamInfo[1 - Side], Side == 1);
+	const bool bWhites = !Jersey.Equals(T.Primary, 0.01f);
+	V->SetUniform(Jersey, bWhites ? T.Primary : T.Secondary, Number, T.Primary, T.Secondary, T.Logo);
 }
 
 bool AFootballGameDirector::BigPlay() const

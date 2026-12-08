@@ -57,19 +57,42 @@ const TArray<FFootballTeamInfo>& FootballTeams::All()
 	TSharedPtr<FJsonObject> Root;
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(StripComments(Text));
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) return Teams;
+	// The file's layout since #23 (group 10): "slots" (the franchise: id, city) and "identities" (the costume: the slot it
+	// dresses, name, full name, colours, logo) - one identity per slot at the start of a save. (Before it: one "teams" list
+	// with all of it; the game read only that and fell back to plain blue and orange.)
 	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
-	if (!Root->TryGetArrayField(TEXT("teams"), List)) return Teams;
+	const TArray<TSharedPtr<FJsonValue>>* Slots = nullptr;
+	const bool bSplit = Root->TryGetArrayField(TEXT("identities"), List);
+	if (!bSplit && !Root->TryGetArrayField(TEXT("teams"), List)) return Teams;
+	TMap<FString, FString> Cities;
+	if (bSplit && Root->TryGetArrayField(TEXT("slots"), Slots))
+		for (const TSharedPtr<FJsonValue>& V : *Slots)
+			if (V.IsValid() && V->AsObject().IsValid())
+				Cities.Add(V->AsObject()->GetStringField(TEXT("id")), V->AsObject()->GetStringField(TEXT("city")));
+	// The logos' order (logos.json): a team's logo is its place there.
+	TArray<FString> LogoIds;
+	FString LogoText;
+	TSharedPtr<FJsonObject> LogoRoot;
+	const FString LogoPath = FPaths::Combine(UTF8_TO_TCHAR(fsim::play_data_dir().c_str()), TEXT("league"), TEXT("logos.json"));
+	const TArray<TSharedPtr<FJsonValue>>* Logos = nullptr;
+	if (FFileHelper::LoadFileToString(LogoText, *LogoPath) &&
+		FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(StripComments(LogoText)), LogoRoot) && LogoRoot.IsValid() &&
+		LogoRoot->TryGetArrayField(TEXT("logos"), Logos))
+		for (const TSharedPtr<FJsonValue>& L : *Logos)
+			if (L.IsValid() && L->AsObject().IsValid()) LogoIds.Add(L->AsObject()->GetStringField(TEXT("id")));
 	for (const TSharedPtr<FJsonValue>& V : *List)
 	{
 		const TSharedPtr<FJsonObject> O = V.IsValid() ? V->AsObject() : nullptr;
 		if (!O.IsValid()) continue;
 		FFootballTeamInfo T;
-		T.Id = O->GetStringField(TEXT("id"));
-		T.City = O->GetStringField(TEXT("city"));
+		T.Id = O->GetStringField(bSplit ? TEXT("slot") : TEXT("id"));
+		T.City = bSplit ? Cities.FindRef(T.Id) : O->GetStringField(TEXT("city"));
 		T.Name = O->GetStringField(TEXT("name"));
 		T.FullName = O->GetStringField(TEXT("fullName"));
 		T.Primary = FromHex(O->GetStringField(TEXT("primary")), T.Primary);
 		T.Secondary = FromHex(O->GetStringField(TEXT("secondary")), T.Secondary);
+		FString Logo;
+		if (O->TryGetStringField(TEXT("logo"), Logo)) T.Logo = LogoIds.IndexOfByKey(Logo);
 		if (!T.Id.IsEmpty()) Teams.Add(T);
 	}
 	return Teams;
@@ -106,4 +129,10 @@ FLinearColor FootballTeams::JerseyColour(const FFootballTeamInfo& Team, const FF
 	const float Diff = FMath::Abs(A.R - B.R) + FMath::Abs(A.G - B.G) + FMath::Abs(A.B - B.B);
 	const float LumA = A.GetLuminance(), LumB = B.GetLuminance();
 	return Diff < 0.35f || FMath::Abs(LumA - LumB) < 0.04f ? FLinearColor(0.85f, 0.85f, 0.85f) : A;
+}
+
+FLinearColor FootballTeams::UniformJersey(const FFootballTeamInfo& Team, const FFootballTeamInfo& Other, bool bAway)
+{
+	if (!bAway) return Team.Primary;
+	return Other.Primary.GetLuminance() > 0.5f ? Team.Primary : RoadWhite;
 }
