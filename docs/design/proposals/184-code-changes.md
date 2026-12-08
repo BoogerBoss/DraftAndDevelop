@@ -342,6 +342,15 @@ From **short, medium and deep accuracy** (Locked 2026-12-07; every number marked
     0.25 / 0.1 m.
 105. **Tight windows: accuracy alone** (passplay.cpp:1747, 0.7 × accuracy + 0.3 × trigger): drop trigger's share.
 
+From **throw on the run** and **throwing hand** (Locked 2026-12-08; every number marked for tuning):
+106. **No flat top** (passplay.cpp:1789, ×(1 + m × max(0, 0.25 − 1.0 × (r − 0.75)))): ×1.08 / 1.2 / 1.4 / 1.6 at
+    full speed, continuous; ball speed (passplay.cpp:1703) unchanged.
+107. **Direction (new):** the miss cost × 0.7 moving toward the target, 1.0 across it, 1.4 away from it (by the
+    angle between his velocity and the throw); × 1.2 more moving toward his off-hand side (across his body).
+108. **Throwing hand (new):** the QB's hand on the sim card (default right until supplied); the blind side
+    (pocket.cpp's "doesn't feel him", twice as likely for one behind him or on his blind side) becomes his back
+    side by hand.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -593,6 +602,12 @@ From **short, medium and deep accuracy** (Locked 2026-12-07):
 93. **Scout lines** per band (person-bible.md: "Accurate underneath" … "Can't hit the deep ball"); no drill, read
     from tape.
 
+From **throw on the run** and **throwing hand** (Locked 2026-12-08):
+94. **Throwing hand (new body fact):** every person, right or left (about 1 in 10 left, placeholder), set at
+    creation, never changes; passed to the sim; shown as "Throws: R / L".
+95. **Scout lines:** "Accurate on the move" (+3 to 5), "Makes throws on the run" (+6), "Elite off-platform"
+    (elite), "Needs his feet set" (−3 to 5), "Erratic on the move" (−6 or more).
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).
@@ -605,3 +620,6 @@ From **arm length** (Locked 2026-12-06):
 
 From **hand size** (Locked 2026-12-06):
 4. **Draw each player's hands in proportion to his hand size.**
+
+From **throwing hand** (Locked 2026-12-08):
+5. **Mirror the throwing motion for a left-handed thrower.**

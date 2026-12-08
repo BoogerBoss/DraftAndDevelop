@@ -76,7 +76,8 @@ personality traits since 2026-12-07: leadership and motor.)
 
 ## 1. Body (measured facts)
 Audited 2026-12-05 (#184), code on main. Body values are stored in management (mgmt/include/footballmgmt/player.h:149)
-and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (height, weight, arm length, hand size).
+and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (height, weight, arm length, hand size); **throwing hand** added and Locked
+2026-12-08.
 
 - **Height** (`body.heightIn`). **Locked 2026-12-06** (Rob, #184 ruling; replaces 02 2a's 2026-11-16 line).
   - **Definition.** His standing height in inches. It sets how high his body stands: the base his reach builds on
@@ -242,6 +243,18 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Not in role grades or the overall directly.
   - **Display.** Nearest ⅛ in, on the player page and in combine results. Unreal draws his hands in proportion
     (presentation).
+  - Code changes: proposals/184-code-changes.md.
+- **Throwing hand** (`body.throws`, new). **Locked 2026-12-08** (Rob, #184 ruling, from throw on the run).
+  - **Definition.** The hand he throws with: right or left. A fact; it never changes.
+  - **Who carries it.** Everyone. Staff too (shown, no effect).
+  - **Creation.** Rolled at creation: about 1 in 10 left-handed (placeholder; the rate among QBs checked when tuning).
+  - **On the field.** **Throwing across his body:** moving toward his off-hand side as he throws costs ×1.2 on the
+    miss (throw on the run). **His blind side** is his back side when he sets to throw (a righty's left, a lefty's
+    right): the rusher he's likeliest not to feel (pocket presence), and the side the protection guards (Pass Rush
+    and Protection Bible).
+  - **Scouting.** Plain fact, exact.
+  - **Value.** Not in role grades or the overall.
+  - **Display.** "Throws: R / L". Unreal mirrors his throwing motion for a lefty.
   - Code changes: proposals/184-code-changes.md.
 
 ## 2. Physical
@@ -849,8 +862,31 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** Three numbers.
   - Code changes: proposals/184-code-changes.md.
-- **Throw on the run** (`throw_on_run`). Accuracy on **any throw with his feet moving**, not only bootlegs. Locked
-  2026-11-23 (#89). **Audit: pending.**
+- **Throw on the run** (`throw_on_run`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** His accuracy and zip with **his feet moving**: a rollout, a bootleg, an escape, a drift. Not
+    whether he moves (pocket presence) or the heat (throw under pressure); with both, both multiply.
+  - **Who carries it.** Everyone; read for whoever throws (the back on an option pass is nearly always moving).
+    Staff carry it (#163).
+  - **Moving.** Above 0.5 m/s (a drift counts), the cost growing with his speed to full at 5 m/s (today's, kept).
+  - **Standard.** At full speed, every number **marked for tuning**, **no flat top** (today a 99 lost almost nothing):
+
+    | At full speed | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Miss | ×1.08 | ×1.2 | ×1.4 | ×1.6 |
+    | Short on target (clean pocket → on the run) | 92 → ~89% | 86 → ~74% | 78 → ~54% | 66 → ~34% |
+    | Ball speed (unchanged) | −3% | −8% | −13% | −17% |
+
+  - **Direction** (new). His momentum against the throw scales the miss cost: **toward the target ×0.7**, **across
+    it ×1.0**, **away from it** (throwing back against his momentum, or fading) **×1.4**. **Across his body**
+    (moving toward his off-hand side, throwing hand) adds ×1.2.
+  - **Creation.** The passing group's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** The throw with his feet moving.
+  - **Scouting.** No drill; read from tape: **"Accurate on the move"** (+3–5), **"Makes throws on the run"** (+6),
+    **"Elite off-platform"** (elite), **"Needs his feet set"** (−3–5), **"Erratic on the move"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Throw under pressure** (`throw_under_pressure`). Accuracy with a rusher on him or hit as he throws. Locked
   2026-11-23 (#89). **Audit: pending.**
 - **Play fake** (`play_fake`). How long play action fools defenders (against their reading the offense), and how well
@@ -883,7 +919,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
     | Feels a closing rusher at (average, ± about 0.5 yd each rush) | 2.5 yd | 2.0 yd | 1.5 yd | 1.1 yd |
-    | Doesn't feel him at all (mostly the blind side) | 8% | 15% | 25% | 40% |
+    | Doesn't feel him at all (mostly the blind side: his back side by throwing hand) | 8% | 15% | 25% | 40% |
     | The heat he feels (× the real heat, with a per-play swing of about ±0.15) | ×0.6 | ×1.0 | ×1.6 | ×2.1 |
     | Picks the right move (slide, step up, escape) at the right time | 90% | 80% | 65% | 50% |
     | Escapes the wrong way (backward, not into a lane) | 8% | 15% | 30% | 50% |
