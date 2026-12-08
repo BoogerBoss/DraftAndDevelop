@@ -408,6 +408,15 @@ From **break tackle** (Locked 2026-12-08; every number marked for tuning; with i
 125. **Report split:** tackle attempts in space (one tackler, a run-up) and in traffic (two or more near, or the ball
     just caught), a report field only.
 
+From **leg drive** (Locked 2026-12-08; every number marked for tuning):
+126. **The pile push (new):** while held (contact.cpp:586 first grip, :750 live; today pile_p_ = mass × vc × (1 +
+    0.6 × (pile_r − 0.75)), momentum only), he adds a forward push each tick of strength × leg drive, against the
+    tacklers' strength × drive_of and their weight, so a stopped carrier can still move the pile.
+127. **Steeper factor:** 0.6 → 1.2, ×1.29 / 1.0 / 0.70 / 0.46 at 99 / 75 / 50 / 30.
+128. **The truck** (contact.cpp:357 drive and base; :559 wrap reduction): terms kept, re-tuned with the new pile.
+    Calibrate yards after contact by position (backs about 2.8–3.0).
+129. **Rename** `trucking` → `leg_drive` on the sim card and every read (with management's item 104).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -692,6 +701,12 @@ From **vision** (Locked 2026-12-08):
 From **break tackle** (Locked 2026-12-08):
 102. **Scout lines:** "Breaks arm tackles" (+3 to 5), "Hard to bring down" (+6), "Runs through tacklers" (elite),
     "Goes down on first contact" (−3 to 5), "Arm-tackle magnet" (−6 or more).
+
+From **leg drive** (Locked 2026-12-08):
+103. **Scout lines:** "Falls forward" (+3 to 5), "Moves the pile" (+6), "Pile mover" (elite), "Stops on contact"
+    (−3 to 5), "No push after contact" (−6 or more).
+104. **Rename** `trucking` → `leg_drive` in ratings.json, player data and saves (a migration for old saves), with
+    the sim's item 129.
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

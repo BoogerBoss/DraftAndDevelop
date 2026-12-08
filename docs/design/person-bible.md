@@ -1157,10 +1157,30 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Leg drive** (key still `trucking`; was trucking). Falls forward and pushes the pile. With break tackle high too:
-  runs through arm tackles, sometimes through head-on tackles and smaller defenders. Locked 2026-11-18 (02),
-  2026-11-23 (#89). **Audit: pending.** **Falling forward is a pair (Rob 2026-12-07):** leg drive pushes the pile; balance
-  turns the pile's movement into a forward fall (the balance entry).
+- **Leg drive** (`leg_drive`; was `trucking`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Driving his legs through contact: pushing the pile forward once held, and running through a man
+    when he lowers his shoulder (the truck). Not tearing free (break tackle), not staying up (balance), not the force
+    itself: strength is the force, leg drive how well he uses it (the strength ruling). **Falling forward is a pair
+    (Rob 2026-12-07):** leg drive pushes the pile; balance turns the pile's movement into a forward fall.
+  - **Who carries it.** Everyone; read for whoever has the ball, a QB sneak included. Staff carry it (#163).
+  - **Was.** The pile scaled only his momentum, × (1 + 0.6 × (leg drive − 0.75)): flat (a 99 only 14% over a 75),
+    nothing once stopped, and no strength in it.
+  - **Standard**, every number **marked for tuning**:
+    - **The pile push.** While held he pushes forward each moment with a force of his strength × his leg drive,
+      against the tacklers' push (their strength × their drive) and their weight, on top of his momentum. A stopped
+      back can still move the pile.
+    - **Steeper.** Leg drive's factor × (1 + 1.2 × (rating − 0.75)): ×1.29 / 1.0 / 0.70 / 0.46 at 99 / 75 / 50 / 30.
+    - **The truck.** Today's terms kept (drive 1.2 + 0.3 × leg drive; fewer wraps by the mass ratio × (0.25 + leg
+      drive)), re-tuned with the new pile.
+  - **Calibration.** Yards after contact by position (backs about 2.8–3.0 a carry), checked against published figures.
+  - **Creation.** Ball carrying's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** Pushing the pile and the truck. Tearing free: break tackle; staying up: balance; the force: strength.
+  - **Scouting.** No drill; read from tape: **"Falls forward"** (+3–5), **"Moves the pile"** (+6), **"Pile mover"**
+    (elite), **"Stops on contact"** (−3–5), **"No push after contact"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Stiff arm** (`stiff_arm`). The move, separate from break tackle and leg drive (a long receiver with a mean stiff
   arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Juke** (derived, display only): one number made of the five moves below; click it to see them (02 2a). **Audit: pending.**
@@ -2192,7 +2212,8 @@ Found while building this bible; each goes to the audit, and fixes to the sessio
    card.h:62). The sim reads it only on the catchers (passplay.h:56, routes.cpp:96, :113) and the QB
    (passplay.cpp:1436); nothing reads the card's `FindingSpace`; management sends finding space for catchers and
    reading the offense for the QB (sim_team.h:225, :341). Breaks #89 Part E 7 and #163.
-2. **Leg drive** is still `trucking` in data and the sim (#89 Part E 4).
+2. **Leg drive** is still `trucking` in data and the sim (#89 Part E 4). Ruled 2026-12-08: renamed to `leg_drive`
+   (proposals/184-code-changes.md).
 3. **Double teams** is filed under pass rush in data (ratings.json, card.h:75); Rob moved it to Run defence.
 4. **Tendencies** are 0–99 in data (ratings.json "tendencies"); the design is 1–20 with the sim converting.
 5. **Concentration's** data note says "drops and busted assignments"; #91 made it late reactions only.
