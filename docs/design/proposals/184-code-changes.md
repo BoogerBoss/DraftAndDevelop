@@ -386,6 +386,17 @@ From **ball security** (Locked 2026-12-08; every number marked for tuning):
     his tackling against the carrier's ball security); the Tackling Bible (#179) refines who tries and how well.
 118. **The strip sack against ball security** (passplay.cpp:3941, kSackFumble × (0.6 + 0.8 × held), no rating).
 
+From **vision** (Locked 2026-12-08; every number marked for tuning):
+119. **No flat tops or zero floor:** the zone key (passplay.cpp:733, 0.55 + 0.45v) 92 / 84 / 72 / 60%; the lane
+    misjudgment (passplay.cpp:3233, 0.3 + 2.4(1 − v)) ±0.35 / 0.9 / 1.5 / 2.0 m; the juke chance seen (contact.cpp:272,
+    0.4 + 0.6v) 92 / 82 / 68 / 55%; the right juke (contact.cpp:328, 0.45 + 0.5v) 90 / 80 / 68 / 58%; the false
+    chance (contact.cpp:276, 1.6 × max(0, 0.75 − v)) 5 / 15 / 40 / 65%.
+120. **The returner's seam** (kickplay.cpp:267, the widest seam picked exactly): each seam's width misjudged by his
+    vision (the lane spread, once a play).
+121. **After the catch** (open_field_run, tackledrill.cpp:34, shared with the drill): each defender's spot and
+    closing speed misjudged by vision once a play; a poor carrier sometimes misses one from the side or behind.
+    Re-tune yards after the catch (NFL about 5).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -662,6 +673,10 @@ From **release speed** (Locked 2026-12-08; the sim's curve kept, passplay.cpp:16
 From **ball security** (Locked 2026-12-08):
 100. **Scout lines:** "Secure with the ball" (+3 to 5), "Rarely puts it on the ground" (+6), "Elite ball security"
     (elite), "Loose with the ball" (−3 to 5), "Fumble-prone" (−6 or more).
+
+From **vision** (Locked 2026-12-08):
+101. **Scout lines:** "Sees the hole" (+3 to 5), "Patient, finds the crease" (+6), "Elite vision" (elite), "Misses
+    cutbacks" (−3 to 5), "Runs into his own blockers" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):

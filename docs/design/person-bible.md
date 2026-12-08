@@ -1097,8 +1097,33 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Vision** (`vision`). Reading holes and the tackler (the AI's juke pick reads it, #178). Locked 2026-11-23
-  (#89). **Audit: pending.**
+- **Vision** (`vision`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Reading the field with the ball: the hole, the cutback, the seam on a return, the defenders
+    around him after the catch, which way a tackler leans (the right juke). Not the moves (the juke ratings, break
+    tackle, stiff arm), not how fast he cuts (quickness, change of direction).
+  - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
+  - **Standard.** About 90% right at best at 99, no zero floor, every number **marked for tuning**:
+
+    | | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Sees the zone run's key right | 92% | 84% | 72% | 60% |
+    | Misjudges a lane's room (fixed for the play) | ±0.35 m | ±0.9 m | ±1.5 m | ±2.0 m |
+    | Sees the juke chance | 92% | 82% | 68% | 55% |
+    | Picks the right juke | 90% | 80% | 68% | 58% |
+    | Jukes into a second man (a false chance) | 5% | 15% | 40% | 65% |
+
+  - **Every carrier** (Rob 2026-12-08): the back's run lanes (today), **the returner's seam** (he takes the seam he
+    judges widest, each misjudged as above), and **the receiver after the catch** (he misjudges each defender's
+    spot and closing speed, and a poor one sometimes doesn't notice one from the side or behind). A full lane
+    choice after the catch is for the Tackling Bible (#179).
+  - **Creation.** Ball carrying's technical roll (Part 12).
+  - **How it moves.** The technical column (game snaps, film); fatigue (mental), momentum and rust.
+  - **One owner.** Reading the field with the ball.
+  - **Scouting.** No drill; read from tape: **"Sees the hole"** (+3–5), **"Patient, finds the crease"** (+6),
+    **"Elite vision"** (elite), **"Misses cutbacks"** (−3–5), **"Runs into his own blockers"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Break tackle** (`break_tackle`). Breaks through off-centre and arm tackles. Locked 2026-11-23 (#89). **Audit: pending.**
   **Balance ruling (Rob 2026-12-07):** break tackle owns tearing free of the tackle (the break at the attempt,
   ripping out of a grip); staying up while held or hit is balance's (the tackle rolls no longer add both).
