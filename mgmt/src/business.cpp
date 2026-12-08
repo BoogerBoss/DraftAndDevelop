@@ -1,5 +1,6 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/brand.h"
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
@@ -217,7 +218,7 @@ double merch_week(const World& w, const std::string& team)
     const double price = b.merchPrice;
     return b.fanBaseK * M.at("perThousandFans").get<double>() * weighted * (1.0 + M.at("perStar").get<double>() * stars(w, team, false)) *
            (1.0 + M.at("winShare").get<double>() * (season_share(w, team) - 0.5)) * std::pow(price, 1.0 - M.at("elasticity").get<double>()) *
-           trait_mult(w, team, "merch") * marketing_mult(w, team) * inflation(w) / weeks;
+           trait_mult(w, team, "merch") * marketing_mult(w, team) * brand_merch_mult(w, team) * inflation(w) / weeks; // #23: a new jersey sells
 }
 
 double fan_target(const World& w, const std::string& team, const std::string& type)
@@ -238,6 +239,7 @@ double fan_target(const World& w, const std::string& team, const std::string& ty
     else if (type == "international") t = 45 + 3 * international_players(w, team) + 10 * stars(w, team, true) + 20 * (ws - 0.5);
     t += facility_value(w, team, "fans", type);  // #78: the stadium parts (seat quality, boxes, restrooms, ...)
     t -= sponsor_sat_down(w, team, type); // #49 B7: a sponsor's grumble (C7, C8)
+    t += brand_fan_term(w, team, type);   // #23: a rebrand's pull, fading out
     return std::clamp(t, 0.0, 100.0);
 }
 
@@ -252,6 +254,8 @@ double atmosphere_at(const World& w, const std::string& team, double fill)
 }
 
 } // namespace
+
+double business_role_term(const World& w, const std::string& team, const std::string& role) { return role_term(w, team, role); }
 
 std::string business_layer(const World& w)
 {
@@ -480,6 +484,60 @@ void fans_week(World& w, const std::string& team)
     b.books.merchM += merch_week(w, team) * sponsor_stream_mult(w, team, "merch"); // #49 B7 C7
 }
 
+void fans_preseason_game(World& w, const std::string& team, const GameResult& result, double scale)
+{
+    if (business_layer(w) == "off" || scale <= 0) return;
+    BusinessState& b = w.teams.at(team).business;
+    // the same move a regular week with this result would make (its result counted as a game), x scale
+    w.season.results.push_back(result);
+    const double pace = B(w).value("fanPace", 0.2) * scale;
+    const double shield = trait_mult(w, team, "fanShield") * std::clamp(1.0 - 2.0 * role_term(w, team, "PR director"), 0.6, 1.2);
+    for (const char* k : kTypes) {
+        const double t = fan_target(w, team, k);
+        double p = pace;
+        if (t < b.sat[k]) p *= shield * direction_fan_shield(w, team);
+        if (std::string(k) == "fairweather" && t < b.sat[k]) p *= trait_mult(w, team, "fairweatherHold");
+        b.sat[k] += p * (t - b.sat[k]);
+    }
+    w.season.results.pop_back();
+    double c = 0;
+    for (const auto& [k, v] : b.mix) c += v * b.sat[k];
+    b.confidence = c;
+}
+
+void business_preseason_gate(World& w, const std::string& home, const std::string& away)
+{
+    if (business_layer(w) == "off") return;
+    BusinessState& b = w.teams.at(home).business;
+    const Json& T = B(w).at("tickets");
+    const Json& G = w.practiceData.at("preseason").at("gate");
+    // the crowd a regular-season game at the season price would draw, less 0-5 % (preseason no-shows)
+    GateQuote q = ticket_quote(w, home, away, b.seasonPrice);
+    Rng r = w.rng("preseason-gate/" + home);
+    const auto& drop = G.at("attendanceDrop");
+    q.attendance *= 1.0 - (drop[0].get<double>() + r.unit() * (drop[1].get<double>() - drop[0].get<double>()));
+    // season-ticket holders pay the season price for it; single games sell at singleGamePrice of it
+    const double share = G.value("seasonTicketShare", 0.75);
+    const double price = b.seasonPrice * (share + (1.0 - share) * G.value("singleGamePrice", 0.8));
+    const int mi = std::clamp(w.L.city_of(home).marketIndex, 1, 5);
+    const double ticketsM = q.attendance * T.at("refPrice")[mi].get<double>() * price * inflation(w) / 1e6;
+    const Json& C = B(w).at("concessions");
+    const double concM = q.attendance * C.at("perFan").get<double>() * std::pow(b.concessionPrice, 1.0 - C.at("elasticity").get<double>()) * inflation(w) / 1e6;
+    GateRecord g;
+    g.day = w.today;
+    g.opponent = away;
+    g.preseason = true;
+    g.price = price;
+    g.attendance = q.attendance;
+    g.capacity = capacity_of(w, home) * (1.0 - b.suiteShare);
+    g.ticketsM = ticketsM;
+    g.concessionsM = concM;
+    g.atmosphere = b.atmosphere;
+    b.gates.push_back(g);
+    b.books.ticketsM += ticketsM * sponsor_stream_mult(w, home, "tickets");
+    b.books.concessionsM += concM * sponsor_stream_mult(w, home, "concessions");
+}
+
 void business_season_end(World& w)
 {
     const Json& J = B(w);
@@ -490,11 +548,15 @@ void business_season_end(World& w)
         BusinessBooks& k = b.books;
         k.season = w.year.season;
         if (business_layer(w) != "off") k.tvM = tv_money(w);
-        if (auto fp = b.floorPaidM.find(w.year.season); fp != b.floorPaidM.end()) k.operationsM += fp->second; // #17: a missed cash floor, the owner's
         k.playerCashM = static_cast<double>(tf.cap.cash[w.year.season]) / 1e6;
         // #49: staff and facilities as committed, plus the owner's running costs
         k.operationsM = area_committed_m(w, t.id, "staff") + area_committed_m(w, t.id, "facilities") +
                         b.runningM * (1.0 - role_term(w, t.id, "President of business operations")) * trait_mult(w, t.id, "costs");
+        // the owner's own payments outside the budget areas: #17 a missed cash floor (it was added before the line above
+        // replaced the total, so it never reached the books: fixed in group 10 M6), #23 a rebrand
+        if (auto fp = b.floorPaidM.find(w.year.season); fp != b.floorPaidM.end()) k.operationsM += fp->second;
+        if (const auto bt = w.brand.teams.find(t.id); bt != w.brand.teams.end())
+            if (const auto bp = bt->second.paidM.find(w.year.season); bp != bt->second.paidM.end()) k.operationsM += bp->second;
         k.confidence = b.confidence;
         k.atmosphere = b.atmosphere;
         k.mix = b.mix;

@@ -17,9 +17,15 @@
 #include "UnrealClient.h"
 
 #include "FootballField.h"
+#include "FootballUI.h"
+#include "FootballCallBook.h"
+#include "FootballAudio.h"
+#include "FootballPlayCall.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "FootballMoveCue.h"
 #include "footballcall/broadcast.h"
 #include "footballsim/physics.h"
+#include "footballsim/playbook.h"
 #include "footballmgmt/sim_tracker.h"
 
 using FootballField::ToUE;
@@ -41,10 +47,16 @@ FFootballBodyPose Lerp(const FFootballBodyPose& A, const FFootballBodyPose& B, f
 
 const TCHAR* const ButtonNames[5] = {TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"), TEXT("RB")};
 const FColor ButtonColours[5] = {FColor(93, 202, 165), FColor(226, 75, 74), FColor(55, 138, 221), FColor(239, 159, 39), FColor(200, 200, 200)};
-const FLinearColor HomeColour(0.05f, 0.25f, 0.9f);
-const FLinearColor AwayColour(0.9f, 0.22f, 0.05f);
 
 bool Pressed(APlayerController* PC, const FKey& A, const FKey& B) { return PC && (PC->WasInputKeyJustPressed(A) || PC->WasInputKeyJustPressed(B)); }
+// Step 6: a jersey number for each body slot (the sim's bodies carry no numbers; Play Now's rosters have no players):
+// a play - the QB, A, B, X, Y, the back, the back seven, the line, the rushers; a kick - a special-teams set.
+int32 JerseyNumber(int32 Body, bool bKick)
+{
+	static const int32 Play[22] = {12, 11, 84, 17, 81, 28, 24, 21, 29, 33, 42, 54, 52, 72, 66, 55, 63, 77, 91, 97, 94, 99};
+	static const int32 Kick[22] = {3, 44, 38, 26, 47, 35, 49, 22, 57, 31, 46, 6, 25, 39, 45, 27, 53, 36, 48, 23, 59, 30};
+	return Body >= 0 && Body < 22 ? (bKick ? Kick : Play)[Body] : -1;
+}
 
 FString Ordinal(int32 Down)
 {
@@ -98,10 +110,27 @@ void AFootballGameDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballPlainTicker"))) bPlainTicker = true;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballNoStadium"))) bNoStadium = true; // (the bare field, as before step 1)
 	if (bManaged)
 	{
 		// Game day: the front director owns the command line's checks (shots, exit); only the replay speed applies
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSpeed="), SnapSpeed);
+	}
+	// Menu captures (step 2): the pause menu at <s>; sim the rest at <s> (the final screen).
+	FParse::Value(FCommandLine::Get(), TEXT("FootballPauseAt="), PauseAt);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballFinalAt="), FinalAt);
+	if (bManaged)
+	{
+		// Game day: the league's look for the two names management sent.
+		FFootballTeamInfo T[2] = {FootballTeams::DefaultHome(), FootballTeams::DefaultAway()};
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			T[Side].FullName = T[Side].Name = T[Side].City = Names[Side];
+			T[Side].Id = Names[Side].Left(3).ToUpper();
+			for (const FFootballTeamInfo& L : FootballTeams::All())
+				if (L.FullName == Names[Side] || L.Name == Names[Side]) T[Side] = L;
+		}
+		SetTeams(T[0], T[1]); // (the names stay management's)
 	}
 	else
 	{
@@ -109,6 +138,8 @@ void AFootballGameDirector::BeginPlay()
 		// (-FootballHomeOnly was the old way to play only Home: that's now the default, both ways.)
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
+		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseBot"))) bOffenseBot = true;
+		FParse::Value(FCommandLine::Get(), TEXT("FootballBotThrowAt="), BotThrowAt);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSwitchDelay="), SwitchDelay);
 		SwitchDelay = FMath::Clamp(SwitchDelay, 0.f, 2.f);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
@@ -117,6 +148,7 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballGifEvery="), GifEvery); // a frame every <s> (a drive's strip), not every frame
 		// -FootballGifCarries: only the runs (and the carries after catches) to their tackles, for reviewing contact.
 		bGifCarries = FParse::Param(FCommandLine::Get(), TEXT("FootballGifCarries"));
 		FString Around;
@@ -173,6 +205,7 @@ void AFootballGameDirector::BeginPlay()
 
 	NewGame();
 	CameraFocus = Curr.Body[0].Location;
+	if (UFootballAudio* A = UFootballAudio::Get(this)) A->Crowd(true); // step 5: the crowd under the game
 }
 
 void AFootballGameDirector::Manage(const fsim::GameSetup& Setup, int32 YourSide, const FString& HomeName, const FString& AwayName, TFunction<void()> Done)
@@ -186,8 +219,51 @@ void AFootballGameDirector::Manage(const fsim::GameSetup& Setup, int32 YourSide,
 	OnDone = MoveTemp(Done);
 }
 
+void AFootballGameDirector::PlayNow(const FFootballTeamInfo& Home, const FFootballTeamInfo& Away, TFunction<void()> QuitToMenu)
+{
+	bPlayNow = true;
+	SetTeams(Home, Away);
+	Names[0] = Home.FullName;
+	Names[1] = Away.FullName;
+	OnQuitToMenu = MoveTemp(QuitToMenu);
+}
+
+void AFootballGameDirector::SetTeams(const FFootballTeamInfo& Home, const FFootballTeamInfo& Away)
+{
+	TeamInfo[0] = Home;
+	TeamInfo[1] = Away;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		Abbrev[Side] = TeamInfo[Side].Id.ToUpper();
+		// The away side in white when the two colours are too close to tell apart (as the NFL's road whites).
+		TeamColour[Side] = FootballTeams::JerseyColour(TeamInfo[Side], TeamInfo[1 - Side], Side == 1);
+	}
+}
+
+bool AFootballGameDirector::Blocked() const
+{
+	// (The call screen doesn't stop the game: the play clock runs under it.)
+	return FootballUI::MenuOpen(GetWorld()) && !FootballUI::PlayCallOpen(GetWorld());
+}
+
+FString AFootballGameDirector::PlayerName(int32 Team, int32 Person) const
+{
+	if (NameInfo.last_name)
+	{
+		const std::string N = NameInfo.last_name(Team, Person);
+		if (!N.empty()) return UTF8_TO_TCHAR(N.c_str());
+	}
+	return UTF8_TO_TCHAR(fsim::person_name(Person).c_str());
+}
+
 void AFootballGameDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	// The screens this game put up (the shell or the front puts up its own next).
+	if (UFootballUIRoot* R = FootballUI::Root(GetWorld()))
+	{
+		if (R->Hud()) R->Hud()->SetVisibility(ESlateVisibility::Collapsed);
+		FootballUI::PopAll(GetWorld());
+	}
 	// What BeginPlay spawned (a game-day match comes and goes inside one map)
 	for (AFootballPlayerVisual* V : Visuals)
 		if (IsValid(V)) V->Destroy();
@@ -195,6 +271,8 @@ void AFootballGameDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	for (AActor* A : FieldActors)
 		if (IsValid(A)) A->Destroy();
 	FieldActors.Reset();
+	if (IsValid(Stadium)) Stadium->Destroy();
+	Stadium = nullptr;
 	if (IsValid(Camera)) Camera->Destroy();
 	Camera = nullptr;
 	Super::EndPlay(EndPlayReason);
@@ -235,10 +313,21 @@ void AFootballGameDirector::NewGame()
 	{
 		GS.seed = uint64(Seed);
 		FFootballPairPicker::Get().Seed(Seed); // paired contact: ties broken the same way in a replay
-		GS.teams[0].name = "Home";
-		GS.teams[1].name = "Away";
+		GS.teams[0].name = TCHAR_TO_UTF8(*TeamInfo[0].Name);
+		GS.teams[1].name = TCHAR_TO_UTF8(*TeamInfo[1].Name);
 	}
+	// Step 3: a game played in 3D has short quarters (Settings, 2 minutes by default; -FootballQuarterMinutes=N, 15 a full
+	// game) and the accelerated runoff between snaps (rulebook 45). The sim's own games keep 15 minutes.
+	QuarterMinutes = FFootballSettings::Get().QuarterMinutes;
+	FParse::Value(FCommandLine::Get(), TEXT("FootballQuarterMinutes="), QuarterMinutes);
+	if (QuarterMinutes > 0 && QuarterMinutes < 15) GS.rules.short_quarters(fsim::Scalar(QuarterMinutes * 60), fsim::kShortQuarterRunoff);
+	RealSeconds = 0.0;
+	bPaceLogged = false;
+	SnapsShown = 0;
+	bFourthAsked = false;
 	Game = MakeUnique<fsim::Game>(GS);
+	bHalftimeShown = bFinalShown = false;
+	LastQuarterSeen = 1;
 	PopupSeen = 0; // #93
 	PopupText.Reset();
 	Tracker = MakeUnique<fmgmt::SimGameTracker>(*Game);
@@ -250,7 +339,8 @@ void AFootballGameDirector::NewGame()
 	// management feeds real ones.
 	if (!BoothRules && !bPlainTicker)
 	{
-		const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../../data/commentary")));
+		// (The data folder the module found: the repo's data/, or a packaged game's staged FootballData.)
+		const FString Dir = FPaths::Combine(UTF8_TO_TCHAR(fsim::play_data_dir().c_str()), TEXT("commentary"));
 		BoothRules = MakeUnique<fcall::RuleSet>(fcall::load_rules(TCHAR_TO_UTF8(*Dir)));
 		for (const std::string& E : BoothRules->errors()) UE_LOG(LogTemp, Warning, TEXT("Commentary: %s"), UTF8_TO_TCHAR(E.c_str()));
 		if (BoothRules->rules().empty()) bPlainTicker = true; // no line files: the plain play-by-play
@@ -269,11 +359,13 @@ void AFootballGameDirector::NewGame()
 		}
 		else
 		{
-			Info.team = {"Home", "Away"};
-			Info.city = {"Home", "Away"};
+			Info.team = {TCHAR_TO_UTF8(*TeamInfo[0].Name), TCHAR_TO_UTF8(*TeamInfo[1].Name)};
+			Info.city = {TCHAR_TO_UTF8(*TeamInfo[0].City), TCHAR_TO_UTF8(*TeamInfo[1].City)};
 			Info.seed = uint64(Seed);
 			fcall::placeholder_names(Info);
 		}
+		Info.quarter_seconds = double(GS.rules.quarter_seconds); // (the booth's time left, win probability)
+		NameInfo = Info;
 		Booth = MakeUnique<fcall::Booth>(*BoothRules, Info);
 		Booth->open();
 		FeedBooth();
@@ -313,6 +405,13 @@ FString AFootballGameDirector::CallName(int32 C) const
 // by the sim on the way; whatever it decided lands in the play-by-play.
 void AFootballGameDirector::NextSnap()
 {
+	// Your fourth down (step 3): go, punt or kick - your call, before the sim's chart decides.
+	if (!bFourthAsked && HumanOnOffense() && !bOffenseBot && !Game->over() && !Game->pending() && Game->state().down == 4)
+	{
+		AskFourthDown();
+		return;
+	}
+	bFourthAsked = false;
 	Call = Game->setup_for_next();
 	Tracker->observe(*Game);
 	// Kicks the game played since the last snap (in apply() after the last play, or just now): show
@@ -334,13 +433,6 @@ void AFootballGameDirector::ShowNextSnap()
 {
 	Kick.Reset();
 	PullLog();
-	if (Booth && !Game->over()) // the booth's set-up for the snap about to happen
-	{
-		for (const FBoothLine& L : BoothQueue) Ticker.Add(L.Text); // whatever the last play still had waiting goes now
-		BoothQueue.Reset();
-		Booth->presnap(Game->state());
-		FeedBooth();
-	}
 	if (Game->over())
 	{
 		Stage = EStage::Over;
@@ -348,9 +440,27 @@ void AFootballGameDirector::ShowNextSnap()
 		return;
 	}
 	SnapState = Game->state();
+	// Halftime (step 2): the score by quarter and the box score before the second half's first snap.
+	if (SnapState.quarter >= 3 && LastQuarterSeen <= 2 && !bHalftimeShown)
+	{
+		bHalftimeShown = true;
+		ShowSummary(false);
+		HalftimeAt = PlayTime;
+	}
+	LastQuarterSeen = SnapState.quarter;
 	Choice = Call.run >= 0 ? NumPass() + Call.run : Call.play;
 	Eyes = fsim::EyesStart::Middle;
 	Play = MakeUnique<fsim::PassPlay>(Call); // the formation, shown before the snap
+	if (Booth) // the booth's set-up for the snap about to happen
+	{
+		for (const FBoothLine& L : BoothQueue) Ticker.Add(L.Text); // whatever the last play still had waiting goes now
+		BoothQueue.Reset();
+		// What the defense shows, for the analyst's read: only when the AI's call stands (you calling the offense can
+		// change the personnel after this).
+		const fcall::PreSnapLook Look = fcall::look_of(Call, Play->report());
+		Booth->presnap(Game->state(), HumanOnOffense() ? nullptr : &Look);
+		FeedBooth();
+	}
 	// On defence: keep the man you played last snap (bodies keep their slots), else the middle linebacker.
 	if (HumanOnDefense())
 	{
@@ -362,10 +472,20 @@ void AFootballGameDirector::ShowNextSnap()
 	ShowPlay();
 	Stage = EStage::PreSnap;
 	StageTime = 0.f;
+	StartBreak();
+	OpenCallScreen(); // step 4: your call, over the field
 }
 
 void AFootballGameDirector::Snap()
 {
+	EventsHeard = 0;
+	bWhistled = false;
+	if (UFootballAudio* A = UFootballAudio::Get(this))
+	{
+		const FVector Qb(-5.f * 91.44f, 0.f, 0.f);
+		A->Play(TEXT("Cadence"), &Qb); // "Set... hut!"
+	}
+	if (FootballUI::PlayCallOpen(GetWorld())) FootballUI::PopAll(GetWorld()); // (the play clock ran out on the call screen)
 	if (HumanOnOffense())
 	{
 		Call = Game->call_offense(Choice < NumPass() ? Choice : 0, Choice >= NumPass() ? Choice - NumPass() : -1, Eyes);
@@ -373,6 +493,10 @@ void AFootballGameDirector::Snap()
 	Play = MakeUnique<fsim::PassPlay>(Call);
 	if (HumanOnDefense() && UserDefender >= 0) Play->control_defender(fsim::BodyId(UserDefender), fsim::Scalar(SwitchDelay));
 	ShowPlay();
+	ReplayFrames.Reset();
+	ReplayFrames.Add(Curr);
+	ReplaySnap = SnapState;
+	bReplayShown = false;
 	LookAhead.Reset();
 	LookAhead.RecordTick(Play->world(), NumBodies);
 	Stage = EStage::Live;
@@ -392,11 +516,22 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	}
 	FieldActors.Reset();
 	const bool bHome = Offense == 0;
-	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, bHome ? HomeColour : AwayColour, bHome ? AwayColour : HomeColour,
+	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, TeamColour[bHome ? 0 : 1], TeamColour[bHome ? 1 : 0],
 											   bScrimmageLines))
 	{
 		FieldActors.Add(A);
 	}
+	// The painting (yard numbers, the names in the end zones) and the stadium round it (3D roadmap step 1).
+	FootballField::FFieldPaint Paint;
+	Paint.OwnEndZone = TeamInfo[bHome ? 0 : 1].Name;
+	Paint.TheirEndZone = TeamInfo[bHome ? 1 : 0].Name;
+	Paint.Midfield = TeamInfo[0].Name; // the home team's name at midfield (step 6; a logo when there's a logo library)
+	Paint.MidfieldColour = FMath::Lerp(TeamInfo[0].Primary, FLinearColor::White, 0.35f);
+	TArray<AActor*> Painted;
+	FootballField::PaintGame(GetWorld(), Yardline, Paint, Painted);
+	FieldActors.Append(Painted);
+	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), TeamColour[0], TeamColour[1]);
+	FootballField::PlaceStadium(Stadium, Yardline, bHome);
 }
 
 void AFootballGameDirector::ShowPlay()
@@ -408,7 +543,7 @@ void AFootballGameDirector::ShowPlay()
 		V->SetActorHiddenInGame(i >= NumBodies);
 		const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
 		const bool bHomeBody = bOffenseBody == (SnapState.offense == 0);
-		V->SetTeam(bHomeBody); // blue disc = Home, orange = Away, whoever has the ball
+		Dress(V, bHomeBody ? 0 : 1, JerseyNumber(i, false)); // the disc: blue = Home, orange = Away; the uniform (step 6)
 	}
 	Curr = Capture();
 	Prev = Curr;
@@ -440,6 +575,8 @@ void AFootballGameDirector::FeedBooth()
 			A.yardline = N.yardline;
 			A.score[size_t(N.offense)] = N.score_off;
 			A.score[size_t(1 - N.offense)] = N.score_def;
+			A.momentum = N.momentum; // #90: momentum after the play, for the booth's line before the next snap
+			A.has_momentum = true;
 		}
 		else
 		{
@@ -451,8 +588,11 @@ void AFootballGameDirector::FeedBooth()
 			A.distance = S.distance;
 			A.yardline = S.yardline;
 			A.score = S.score;
+			A.momentum = Game->momentum_level();
+			A.has_momentum = true;
 			A.over = S.over;
 		}
+		A.injuries = fcall::injuries_of(*Game); // who went down, and whether he's back (#93)
 		fcall::SnapDetail D;
 		const bool bSnap = RecordsFed == SnapRecord;
 		if (bSnap)
@@ -547,7 +687,7 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::Capture() const
 		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > fsim::Scalar(0.31))
 		{
 			const fsim::Vec2 V = B.fall_vel;
-			P.Velocity = ToUE(fsim::Vec2{std::max<fsim::Scalar>(V.x, fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward()), V.y});
+			P.Velocity = ToUE(fsim::Vec2{std::max<fsim::Scalar>(V.x, fsim::Scalar(0.9) + fsim::Scalar(0.9) * Play->fall_forward()), V.y});
 		}
 	}
 	FootballMoveCue::FillContact(W, Play->contact() ? Play->contact()->carrier() : Play->carrier(), Play->over() && Play->report().slid, S.Body, NumBodies); // animation step 3
@@ -578,7 +718,8 @@ void AFootballGameDirector::PreSnapInput(APlayerController* PC)
 		Play = MakeUnique<fsim::PassPlay>(Preview);
 		ShowPlay();
 	}
-	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap();
+	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) RequestSnap();
+	if (Pressed(PC, EKeys::Gamepad_Special_Left, EKeys::Tab)) OpenCallScreen(); // the call screen again
 }
 
 // Before the snap on defence: pick your man and the switch delay, then say you're ready.
@@ -599,12 +740,12 @@ void AFootballGameDirector::PreSnapDefenceInput(APlayerController* PC)
 		if (FMath::Abs(SwitchDelay - Delays[k]) < FMath::Abs(SwitchDelay - Delays[D])) D = k;
 	if (Pressed(PC, EKeys::Gamepad_DPad_Up, EKeys::Up)) SwitchDelay = Delays[FMath::Min(D + 1, 3)];
 	if (Pressed(PC, EKeys::Gamepad_DPad_Down, EKeys::Down)) SwitchDelay = Delays[FMath::Max(D - 1, 0)];
-	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) Snap(); // ready: the offense snaps it
+	if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar)) bHurry = true; // ready: the offense snaps it once set
+	if (Pressed(PC, EKeys::Gamepad_Special_Left, EKeys::Tab)) OpenCallScreen(); // the call screen again
 }
 
-// The controller this tick as a sim input. Offense: the camera looks up the field (+x), so stick up
-// = downfield, stick right = sim -y. Defence: the camera looks back at the offense (-x), so stick up
-// = toward the line, stick right = sim +y.
+// The controller this tick as a sim input. The camera looks up the field (+x) on offense and defence
+// alike (behind the QB), so stick up = the offense's downfield, stick right = sim -y.
 fsim::Input AFootballGameDirector::ReadPad(APlayerController* PC, bool bDefence) const
 {
 	if (!PC) return fsim::Input{};
@@ -632,7 +773,7 @@ fsim::Input AFootballGameDirector::ReadPad(APlayerController* PC, bool bDefence)
 		if (PC->IsInputKeyDown(EKeys::C)) Buttons |= fsim::kButtonJukeRight;
 		if (PC->IsInputKeyDown(EKeys::V)) Buttons |= fsim::kButtonTruck;
 	}
-	fsim::Vec2 Stick = bDefence ? fsim::Vec2(-SY, SX) : fsim::Vec2(SY, -SX);
+	fsim::Vec2 Stick(SY, -SX);
 	if (fsim::length(Stick) < 0.15) Stick = {};
 	return fsim::Input::from_stick(Stick, Buttons);
 }
@@ -666,7 +807,7 @@ fsim::Input AFootballGameDirector::DefenceBot()
 
 void AFootballGameDirector::StepSim(APlayerController* PC)
 {
-	const bool bOff = HumanOnOffense() && PC;
+	const bool bOff = HumanOnOffense() && (PC || bOffenseBot);
 	const bool bDef = HumanOnDefense() && (PC || bDefenceBot);
 	bHeldHuman = false;
 	bHeldDefence = false;
@@ -679,7 +820,8 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	}
 	else if (bOff)
 	{
-		const fsim::Input In = ReadPad(PC, false);
+		// (-FootballOffenseBot: the stick left alone - your drop - and the first read's button at 2.4 s.)
+		const fsim::Input In = bOffenseBot ? fsim::Input::from_stick({}, Play->world().time() >= BotThrowAt ? fsim::kReceiverButtons[0] : fsim::kButtonNone) : ReadPad(PC, false);
 		Play->step(&In);
 		HeldInput = In;
 		bHeldHuman = true;
@@ -691,6 +833,8 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	LookAhead.RecordTick(Play->world(), NumBodies);
 	Prev = Curr;
 	Curr = Capture();
+	EventSounds(Play->events(), Play->world()); // step 5
+	if (ReplayFrames.Num() < 60 * 40) ReplayFrames.Add(Curr); // step 6: the replay
 }
 
 void AFootballGameDirector::Tick(float DeltaSeconds)
@@ -698,11 +842,34 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Game || (!Play && Stage != EStage::Kick && Stage != EStage::KickDone)) return;
 	PlayTime += DeltaSeconds;
+	if (Stage != EStage::Over) RealSeconds += DeltaSeconds;
+	CrowdTick(DeltaSeconds);
 	StageTime += DeltaSeconds;
 
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	if (Pressed(PC, EKeys::Gamepad_Special_Right, EKeys::T)) bWatchAI = !bWatchAI;
-	if (Pressed(PC, EKeys::Gamepad_Special_Left, EKeys::R))
+	// A menu up (pause, halftime, the final): the game holds still under it.
+	if (Blocked())
+	{
+		// Nobody to press "Second half" (watching, the bots, a capture): it goes on by itself after 8 s.
+		const bool bUnattended = bWatchAI || bOffenseBot || bDefenceBot || !ShotPath.IsEmpty() || !GifDir.IsEmpty();
+		if (bUnattended && HalftimeAt >= 0.f && PlayTime - HalftimeAt > 8.f)
+		{
+			HalftimeAt = -1.f;
+			FootballUI::PopAll(GetWorld());
+		}
+		UpdateCamera(DeltaSeconds);
+		ShowHud();
+		HandleCapture();
+		return;
+	}
+	// Start / Esc: the pause menu (step 2; watching the AI and a new game moved into it - T and R still work).
+	if (Pressed(PC, EKeys::Gamepad_Special_Right, EKeys::Escape) && Stage != EStage::Over)
+	{
+		OpenPause();
+		return;
+	}
+	if (PC && PC->WasInputKeyJustPressed(EKeys::T)) bWatchAI = !bWatchAI;
+	if (PC && PC->WasInputKeyJustPressed(EKeys::R))
 	{
 		if (bManaged) SimRest();
 		else NewGame();
@@ -719,10 +886,29 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	switch (Stage)
 	{
 	case EStage::PreSnap:
-		if (HumanOnOffense()) PreSnapInput(PC);
-		else if (HumanOnDefense() && !bDefenceBot) PreSnapDefenceInput(PC);
-		else if (StageTime * Speed > 1.2f) Snap();
+	{
+		// The break to the line, then the play clock (step 3).
+		BreakTime += DeltaSeconds * Speed;
+		const bool bSet = BreakTime >= BreakDur;
+		if (bSet && PlayClock > 0.f) PlayClock = FMath::Max(0.f, PlayClock - DeltaSeconds * Speed);
+		if (HumanOnOffense() && bOffenseBot)
+		{
+			if (bSet && AiSnapNow()) Snap();
+		}
+		else if (HumanOnOffense())
+		{
+			if (!FootballUI::PlayCallOpen(GetWorld())) PreSnapInput(PC);
+			// Your A once he's set; at 0 on the play clock it's snapped with the call as it stands (a held question:
+			// a delay-of-game flag instead).
+			if (Stage == EStage::PreSnap && bSet && (bSnapQueued || PlayClock == 0.f)) Snap();
+		}
+		else
+		{
+			if (HumanOnDefense() && !bDefenceBot && !FootballUI::PlayCallOpen(GetWorld())) PreSnapDefenceInput(PC);
+			if (Stage == EStage::PreSnap && bSet && AiSnapNow()) Snap();
+		}
 		break;
+	}
 	case EStage::Live:
 		Accumulator = FMath::Min(Accumulator + DeltaSeconds * Speed, 0.25 * Speed);
 		while (Accumulator >= fsim::kTickDt && !Play->over())
@@ -737,6 +923,13 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 			SnapReport = MakeUnique<fsim::PassReport>(Play->report());
 			SnapEvents = Play->events();
 			SnapCallName = CallName(Choice);
+			// Step 3: a carrier falling forward lands before the whistle and the banner; an incompletion bounces.
+			const bool bCarried = SnapReport->outcome == fsim::PassOutcome::Run || SnapReport->outcome == fsim::PassOutcome::Complete;
+			ResultDelay = bCarried && Play->fall_forward() > fsim::Scalar(0.31) ? 0.6f : 0.f;
+			bBounce = SnapReport->outcome == fsim::PassOutcome::Incomplete && Curr.BallState != fsim::BallState::Held;
+			BounceFrom = Curr.Ball;
+			BounceVel = Curr.BallVelocity;
+			++SnapsShown;
 			Game->apply(Play->report());
 			Tracker->observe(*Game);
 			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
@@ -747,7 +940,23 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		break;
 	case EStage::Result:
-		if (StageTime * Speed > 2.5f) NextSnap();
+		if (!bWhistled && StageTime * Speed >= ResultDelay)
+		{
+			bWhistled = true;
+			if (UFootballAudio* A = UFootballAudio::Get(this))
+			{
+				const bool bFlag = Game && !Game->log().empty() && FString(UTF8_TO_TCHAR(Game->log().back().text.c_str())).Contains(TEXT("PENALTY"));
+				A->Play(bFlag ? TEXT("WhistleFlag") : TEXT("Whistle"), &Curr.Ball);
+			}
+		}
+		if (StageTime * Speed > 2.5f + ResultDelay)
+		{
+			if (!bReplayShown && BigPlay()) StartReplay(false); // step 6: a touchdown, a turnover, 20 yards or more
+			else NextSnap();
+		}
+		break;
+	case EStage::Replay:
+		TickReplay(DeltaSeconds, PC);
 		break;
 	case EStage::Kick:
 		if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
@@ -769,6 +978,20 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		break;
 	case EStage::Over:
+		if (!bFinalShown && !bPaceLogged)
+		{
+			bPaceLogged = true;
+			const auto& St = Game->stats();
+			UE_LOG(LogTemp, Log, TEXT("Pace: %d-minute quarters, %d snaps shown, offensive snaps %d / %d, %d-%d, %.1f real minutes"), QuarterMinutes,
+				   SnapsShown, St[0].plays, St[1].plays, Game->state().score[0], Game->state().score[1], RealSeconds / 60.0);
+			if (FParse::Param(FCommandLine::Get(), TEXT("FootballExitAtFinal"))) FPlatformMisc::RequestExit(false, TEXT("FootballExitAtFinal")); // (pace runs)
+		}
+		if (!bFinalShown && !FootballUI::DebugHud())
+		{
+			bFinalShown = true;
+			ShowSummary(true); // its button hands the game back (game day), or goes to the menu / a new game
+			break;
+		}
 		if (bManaged && !bDoneSent && Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
 		{
 			bDoneSent = true;
@@ -792,10 +1015,12 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		return;
 	}
 
-	const float Alpha = Stage == EStage::Live ? float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0)) : 1.f;
+	const float Alpha = Stage == EStage::Live ? float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0)) : Stage == EStage::Replay ? ReplayAlpha : 1.f;
 	DrawPlayers(Alpha, DeltaSeconds);
 	UpdateBall(Alpha);
 	UpdateLabels();
+	if ((Stage == EStage::PreSnap && BreakTime < BreakDur) || Stage == EStage::Replay)
+		for (UTextRenderComponent* T : Labels) T->SetVisibility(false); // (back once they're set)
 	UpdateCamera(DeltaSeconds);
 	ShowHud();
 	HandleCapture();
@@ -822,13 +1047,27 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	{
 		FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
 		Coast.Apply(i, P, nullptr);
+		if (Stage == EStage::PreSnap && BreakTime < BreakDur && Play)
+		{
+			// The break (step 3): from the huddle to his spot, quick in the middle, settling at the end.
+			const float U = FMath::Clamp(BreakTime / BreakDur, 0.f, 1.f);
+			const float E = U * U * (3.f - 2.f * U);
+			const FVector From = HuddleSpot(i);
+			const FVector To = P.Location;
+			FVector At = FMath::Lerp(From, To, E);
+			At.Z = To.Z;
+			const FVector Run = (To - From) * (6.f * U * (1.f - U) / BreakDur);
+			P.Location = At;
+			P.Velocity = FVector(Run.X, Run.Y, 0.f);
+			if (U < 0.8f && Run.SizeSquared2D() > 400.f) P.Yaw = Run.Rotation().Yaw;
+		}
 		Visuals[i]->ApplyPose(P, DeltaSeconds);
 		FTransformTrajectory Path;
 		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);
 		if (bPath) Coast.Apply(i, P, &Path);
 		Visuals[i]->SetPath(Path, bPath);
 	}
-	if (bFieldGoal) return;
+	if (bFieldGoal || Stage == EStage::Replay) return;
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(W, Visuals, NumBodies, Kick ? Kick->contact() : Play->contact(), bLooked ? &LookAhead.Down() : nullptr, SimSpeed); // animation step 3: who knocked a man down
@@ -874,11 +1113,18 @@ void AFootballGameDirector::UpdateBall(float Alpha)
 
 void AFootballGameDirector::PlaceBall(float Alpha)
 {
+	if (Stage == EStage::Result && bBounce)
+	{
+		FRotator R = FRotator::ZeroRotator;
+		const FVector At = BounceAt(StageTime * SimSpeed, R);
+		BallMesh->SetWorldLocationAndRotation(At + FVector(0, 0, 9.f), R);
+		return;
+	}
 	// (After the whistle the ball stays in the hand of a carrier still on his feet as he pulls up.)
 	if (Curr.Holder >= 0 && (Curr.BallState == fsim::BallState::Held || Coast.Moving(Curr.Holder)))
 	{
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
-		const FVector At = V->GetHandLocation() + V->GetActorForwardVector() * 8.f;
+		const FVector At = V->GetBallLocation();
 		BallHandOff.Held(At);
 		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
 	}
@@ -911,10 +1157,16 @@ void AFootballGameDirector::StartKick()
 		SnapState.yardline = Yl;
 		BuildFieldFor(KickTeam, Yl, 100, true);
 		PoseFieldGoal(0.f, Curr);
+		if (UFootballAudio* A = UFootballAudio::Get(this))
+		{
+			const FVector At(-7.f * 91.44f, 0.f, 0.f);
+			A->Play(TEXT("Kick"), &At);
+		}
 	}
 	else
 	{
 		Kick = MakeUnique<fsim::KickPlay>(K.setup);
+		EventsHeard = 0;
 		LookAhead.Reset();
 		LookAhead.RecordTick(Kick->world(), int32(Kick->world().bodies().size()));
 		NumBodies = FMath::Min(MaxBodies, int32(Kick->world().bodies().size()));
@@ -928,7 +1180,7 @@ void AFootballGameDirector::StartKick()
 		// A field goal: the kicking team are bodies 0-10. A kickoff or punt: the kicking team is the
 		// sim's Defense (they tackle).
 		const bool bKicking = Kick ? (i < NumBodies && Kick->world().body(fsim::BodyId(i)).side == fsim::Side::Defense) : i <= 10;
-		V->SetTeam(bKicking == (KickTeam == 0));
+		Dress(V, bKicking == (KickTeam == 0) ? 0 : 1, JerseyNumber(i, true));
 	}
 	Prev = Curr;
 	Accumulator = 0.0;
@@ -951,6 +1203,7 @@ void AFootballGameDirector::StepKick(float Dt)
 			LookAhead.RecordTick(Kick->world(), NumBodies);
 			Curr = CaptureKick();
 			Accumulator -= fsim::kTickDt;
+			if (Dt <= 1.f) EventSounds(Kick->events(), Kick->world()); // (not when skipped to the end)
 		}
 		if (Kick->over()) FinishKick();
 		return;
@@ -962,6 +1215,7 @@ void AFootballGameDirector::StepKick(float Dt)
 
 void AFootballGameDirector::FinishKick()
 {
+	if (UFootballAudio* A = UFootballAudio::Get(this)) A->Play(TEXT("Whistle"));
 	Accumulator = 0.0;
 	Stage = EStage::KickDone;
 	StageTime = 0.f;
@@ -1094,11 +1348,42 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
 		else if (Curr.BallState == fsim::BallState::Dead) Focus = Curr.Ball;
 		Focus.Z = 0.f;
+		// Step 6: a kickoff opens wide - from high on the sideline, both teams and the ball's flight in one shot - then
+		// cuts to the usual view behind the returner.
+		if (Stage == EStage::Kick && PendingKicks[KickIndex].setup.type == fsim::KickType::Kickoff && StageTime < 2.2f)
+		{
+			const FVector Mid = (Curr.Ball + Focus) * 0.5f;
+			CameraFocus = Focus;
+			const FVector Loc(Mid.X - 900.f, -5200.f, 2600.f);
+			Camera->SetActorLocationAndRotation(Loc, (FVector(Mid.X, Mid.Y * 0.5f, 0.f) - Loc).Rotation());
+			return;
+		}
 		CameraFocus = Stage == EStage::Kick && StageTime < 0.05f ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
 		// (In front of the goalposts on the end line - 10 yd deep - not behind them.)
 		const FVector Loc(FMath::Max(CameraFocus.X - 2100.f, -10.f * 91.44f + 150.f), CameraFocus.Y * 0.6f, 1300.f);
 		const FVector LookAt(CameraFocus.X + 1700.f, CameraFocus.Y * 0.7f, 0.f);
 		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		return;
+	}
+	if (Stage == EStage::Replay)
+	{
+		// The replay (step 6): the broadcast angle - high on the sideline, level with the ball, following it.
+		FVector Ball = Curr.BallState == fsim::BallState::InFlight || Curr.Holder < 0 ? Curr.Ball : Curr.Body[Curr.Holder].Location;
+		Ball.Z = 0.f;
+		CameraFocus = StageTime < 0.05f ? Ball : FMath::VInterpTo(CameraFocus, Ball, DeltaSeconds, 3.f);
+		const FVector Loc(CameraFocus.X - 500.f, -4300.f, 1700.f);
+		Camera->SetActorLocationAndRotation(Loc, (FVector(CameraFocus.X, CameraFocus.Y * 0.6f, 60.f) - Loc).Rotation());
+		return;
+	}
+	if (Stage == EStage::Result && SnapReport && SnapReport->touchdown && StageTime * SimSpeed >= ResultDelay)
+	{
+		// A touchdown (step 6): cut to a low shot from the end zone, on the scorer.
+		FVector At = Curr.Holder >= 0 ? Curr.Body[Curr.Holder].Location : Curr.Ball;
+		At.Z = 0.f;
+		const float Dir = At.X >= 0.f ? 1.f : -1.f;
+		const FVector Loc = At + FVector(Dir * 750.f, -380.f, 170.f);
+		Camera->SetActorLocationAndRotation(Loc, (At + FVector(0.f, 0.f, 110.f) - Loc).Rotation());
+		CameraFocus = FVector(Curr.Ball.X, Curr.Ball.Y, 0.f);
 		return;
 	}
 	FVector Focus = Curr.Body[0].Location;
@@ -1109,15 +1394,28 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 	Focus.Z = 0.f;
 	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
 	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
-	// On defence: further back and higher, behind the deepest safety, looking back at the offense.
-	const bool bD = HumanOnDefense();
-	const float Dir = bD ? -1.f : 1.f;
-	const FVector Loc(CameraFocus.X - Dir * (bD ? 2500.f : 1650.f), CameraFocus.Y * 0.5f, bD ? 1350.f : 950.f);
-	const FVector LookAt(CameraFocus.X + Dir * (bD ? 500.f : 1000.f), CameraFocus.Y * 0.6f, 0.f);
+	// Offense and defence alike (Rob 2026-12-02): behind the QB, looking up the field.
+	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
+	const FVector LookAt(CameraFocus.X + 1000.f, CameraFocus.Y * 0.6f, 0.f);
 	Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
 }
 
-void AFootballGameDirector::ShowHud() const
+void AFootballGameDirector::ShowHud()
+{
+	if (FootballUI::DebugHud())
+	{
+		ShowDebugHud();
+		return;
+	}
+	UFootballUIRoot* R = FootballUI::Root(GetWorld());
+	if (!R || !R->Hud() || !Game) return;
+	FFootballHudState H;
+	FillHud(H);
+	R->Hud()->SetVisibility(ESlateVisibility::HitTestInvisible);
+	R->Hud()->Show(H);
+}
+
+void AFootballGameDirector::ShowDebugHud() const
 {
 	if (!GEngine) return;
 	const fsim::GameState& G = Game->state();
@@ -1296,8 +1594,21 @@ void AFootballGameDirector::ShowHud() const
 
 void AFootballGameDirector::HandleCapture()
 {
+	// Menu captures (step 2): the pause menu, or the final (sim the rest), at a set time.
+	if (PauseAt >= 0.f && !bPauseOpened && PlayTime >= PauseAt && !Blocked())
+	{
+		bPauseOpened = true;
+		OpenPause();
+	}
+	if (FinalAt >= 0.f && !bFinalForced && PlayTime >= FinalAt)
+	{
+		bFinalForced = true;
+		SimRest();
+	}
 	// (With -FootballDefenceBot frames are taken only on the defensive snaps.)
 	bool bGifNow = !bDefenceBot || (HumanOnDefense() && (Stage == EStage::PreSnap || Stage == EStage::Live || Stage == EStage::Result));
+	if (bOffenseBot) bGifNow = HumanOnOffense() && Stage == EStage::Live; // (the offense bot: your snaps, live)
+	if (GifEvery > 0.f) bGifNow = true; // (a strip: every stage, the break and the play clock too)
 	if (bGifCarries)
 	{
 		// While a man carries the ball, then the first second after the whistle (the fall); kicks left out.
@@ -1313,8 +1624,9 @@ void AFootballGameDirector::HandleCapture()
 		for (uint64 F : GifAround) bGifNow = bGifNow || (GFrameCounter + 45 >= F && GFrameCounter <= F + 105);
 		if (GFrameCounter > FMath::Max(GifAround) + 120) FPlatformMisc::RequestExit(false, TEXT("FootballGif"));
 	}
-	if (!GifDir.IsEmpty() && PlayTime >= GifStart && bGifNow)
+	if (!GifDir.IsEmpty() && PlayTime >= GifStart && bGifNow && (GifEvery <= 0.f || PlayTime >= NextGifAt))
 	{
+		NextGifAt = PlayTime + GifEvery;
 		if (GifFramesTaken < GifFrames)
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%05d.png"), GifFramesTaken)), true, false);
@@ -1349,4 +1661,654 @@ void AFootballGameDirector::HandleCapture()
 	{
 		FPlatformMisc::RequestExit(false, TEXT("FootballShot"));
 	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// The HUD, the pause menu, halftime and the final (3D roadmap step 2; FootballUI).
+
+void AFootballGameDirector::FillHud(FFootballHudState& H)
+{
+	const fsim::GameState& G = Game->state();
+	const bool bKickStage = Stage == EStage::Kick || Stage == EStage::KickDone;
+	const fsim::GameState& S = Stage == EStage::Over ? G : SnapState;
+	const fsim::GameState& Board = bKickStage ? (Stage == EStage::KickDone && KickIndex + 1 < PendingKicks.Num() ? PendingKicks[KickIndex + 1].before
+																			   : (Stage == EStage::KickDone ? G : S))
+											  : G;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		H.Abbrev[Side] = Abbrev[Side];
+		H.Colour[Side] = TeamColour[Side];
+		H.Score[Side] = Board.score[Side];
+		H.Timeouts[Side] = G.timeouts[Side];
+	}
+	H.Possession = bKickStage || Stage == EStage::Over ? -1 : S.offense;
+	static const TCHAR* const Periods[] = {TEXT("1ST"), TEXT("2ND"), TEXT("3RD"), TEXT("4TH")};
+	const int32 Q = (Stage == EStage::PreSnap || Stage == EStage::Over) ? G.quarter : S.quarter;
+	H.Period = Q >= 6 ? FString::Printf(TEXT("OT%d"), Q - 4) : Q == 5 ? FString(TEXT("OT")) : FString(Periods[FMath::Clamp(Q, 1, 4) - 1]);
+	if (Stage == EStage::Over) H.Period = TEXT("FINAL");
+	const int32 Clock = FMath::Max(0, FMath::CeilToInt(float(Stage == EStage::Live ? S.clock : G.clock)));
+	H.Clock = FString::Printf(TEXT("%d:%02d"), Clock / 60, Clock % 60);
+	H.bClockRunning = G.clock_running;
+	if (!bKickStage && Stage != EStage::Over)
+	{
+		const int32 Yl = S.yardline;
+		const FString ToGo = Yl + S.distance >= 100 ? FString(TEXT("GOAL")) : FString::FromInt(S.distance);
+		H.Down = FString::Printf(TEXT("%s & %s"), *Ordinal(S.down).ToUpper(), *ToGo);
+		H.Spot = Yl == 50 ? FString(TEXT("50")) : FString::Printf(TEXT("%s %d"), *Abbrev[Yl < 50 ? S.offense : 1 - S.offense], Yl < 50 ? Yl : 100 - Yl);
+	}
+
+	H.PlayClock = Stage == EStage::PreSnap && PlayClock >= 0.f ? FMath::CeilToInt(PlayClock) : -1;
+	const bool bYours = HumanOnOffense() || HumanOnDefense();
+	switch (Stage)
+	{
+	case EStage::PreSnap:
+		if (HumanOnOffense())
+		{
+			H.Situation = Choice < NumPass() ? FString::Printf(TEXT("YOUR CALL:  %s    QB eyes: %s"), *CallName(Choice), EyesName(Eyes))
+											 : FString::Printf(TEXT("YOUR CALL:  %s"), *CallName(Choice));
+			H.Prompts = BreakTime < BreakDur ? TEXT("A: hurry to the line    Start: pause") : TEXT("View / Tab: call screen    D-pad: change play    LB: QB eyes    A: snap    Start: pause");
+		}
+		else if (HumanOnDefense())
+		{
+			FString DefCall = FString::Printf(TEXT("%s, %s front"), ANSI_TO_TCHAR(fsim::to_string(Call.coverage)), ANSI_TO_TCHAR(fsim::to_string(Call.front)));
+			if (Call.blitz) DefCall += TEXT(", robber blitz");
+			H.Situation = FString::Printf(TEXT("DEFENCE:  %s    YOU: %s"), *DefCall, *UserJob());
+			const FString Delay = SwitchDelay <= 0.f ? FString(TEXT("off")) : FString::Printf(TEXT("%.2f s"), SwitchDelay);
+			H.Prompts = FString::Printf(TEXT("B: next defender (hold the stick: that way)    D-pad up/down: switch delay %s    A: set (they snap)    View / Tab: call    Start: pause"), *Delay);
+		}
+		else
+		{
+			H.Situation = FString::Printf(TEXT("%s OFFENSE:  %s"), *Abbrev[S.offense], *CallName(Call.run >= 0 ? NumPass() + Call.run : Call.play));
+			H.Prompts = TEXT("Hold Y: fast-forward    Start: pause");
+		}
+		break;
+	case EStage::Live:
+		if (HumanOnOffense() && Call.run < 0)
+			H.Prompts = TEXT("Throw: A/B/X/Y/RB (LT touch, RT lob)    With the ball: R-stick juke / truck   A stiff-arm   B spin   X dive");
+		else if (HumanOnOffense())
+			H.Prompts = TEXT("R-stick juke / truck    A stiff-arm    B spin    X dive    RT sprint");
+		else if (HumanOnDefense())
+		{
+			const TCHAR* State = Play->user_waiting() ? TEXT("switching...") : (Play->user_live() ? TEXT("yours") : TEXT("on his job - move the stick to take him"));
+			H.Situation = FString::Printf(TEXT("YOU: %s (%s)"), *UserJob(), State);
+			H.Prompts = TEXT("RT sprint    B switch    X dive    ball in the air: Y pick, X swat, A hit him");
+		}
+		break;
+	case EStage::Result:
+	{
+		if (StageTime * SimSpeed < ResultDelay) break; // (he's still falling)
+		const fsim::PassReport& R = Play->report();
+		// Green and red only for good and bad for you (your side's play); neutral white when you're watching.
+		const int32 You = bOffenseOnly ? S.offense : HumanTeam;
+		const bool bForYou = bYours && !bWatchAI;
+		const bool bOffenseIsYou = S.offense == You;
+		auto Tone = [&](bool bGoodForOffense) {
+			if (!bForYou) return FLinearColor::White;
+			return (bGoodForOffense == bOffenseIsYou) ? FootballStyle::Good : FootballStyle::Bad;
+		};
+		const bool bTurnover = (R.fumbled && R.defense_recovered) || R.outcome == fsim::PassOutcome::Interception;
+		if (R.touchdown && !bTurnover) { H.Banner = TEXT("TOUCHDOWN"); H.BannerColour = Tone(true); }
+		else if (R.touchdown) { H.Banner = TEXT("DEFENSIVE TOUCHDOWN"); H.BannerColour = Tone(false); }
+		else if (R.fumbled && R.defense_recovered) { H.Banner = TEXT("FUMBLE - TURNOVER"); H.BannerColour = Tone(false); }
+		else if (R.outcome == fsim::PassOutcome::Interception) { H.Banner = TEXT("INTERCEPTED"); H.BannerColour = Tone(false); }
+		else if (R.outcome == fsim::PassOutcome::Sack) { H.Banner = FString::Printf(TEXT("SACK  %+.0f"), float(R.yards)); H.BannerColour = Tone(false); }
+		else if (R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run)
+		{
+			const int32 Yds = FMath::RoundToInt(float(R.yards));
+			H.Banner = Yds == 0 ? FString(TEXT("NO GAIN")) : FString::Printf(TEXT("%+d YARDS"), Yds);
+			if (Yds >= S.distance) { H.Banner = FString::Printf(TEXT("FIRST DOWN  %+d"), Yds); H.BannerColour = Tone(true); }
+			else if (Yds < 0) H.BannerColour = Tone(false);
+		}
+		else if (R.dropped) H.Banner = TEXT("DROPPED");
+		else if (R.broken_up) H.Banner = TEXT("BROKEN UP");
+		else H.Banner = TEXT("INCOMPLETE");
+		FString Def = FString::Printf(TEXT("Defence in %s"), ANSI_TO_TCHAR(fsim::to_string(Call.coverage)));
+		if (Call.blitz) Def += TEXT(", robber blitz");
+		H.BannerSub = Def;
+		break;
+	}
+	case EStage::Replay:
+		H.Banner = TEXT("REPLAY");
+		H.BannerColour = FLinearColor::White;
+		H.Prompts = TEXT("A: skip");
+		break;
+	case EStage::Kick:
+	case EStage::KickDone:
+	{
+		const fsim::KickRecord& K = PendingKicks[KickIndex];
+		const FString& Kicker = Abbrev[K.kicking];
+		if (K.extra_point) H.Situation = FString::Printf(TEXT("EXTRA POINT - %s"), *Kicker);
+		else if (K.field_goal) H.Situation = FString::Printf(TEXT("FIELD GOAL - %s from %d yards"), *Kicker, FMath::RoundToInt(float(K.fg_distance)));
+		else if (K.setup.type == fsim::KickType::Kickoff) H.Situation = FString::Printf(TEXT("KICKOFF - %s kick to %s"), *Kicker, *Abbrev[1 - K.kicking]);
+		else H.Situation = FString::Printf(TEXT("PUNT - %s punt to %s"), *Kicker, *Abbrev[1 - K.kicking]);
+		H.Prompts = TEXT("Hold Y: fast-forward    A: skip    Start: pause");
+		if (Stage == EStage::KickDone)
+		{
+			const auto& Log = Game->log();
+			const FString Line = K.log_begin < Log.size() ? FString(UTF8_TO_TCHAR(Log[K.log_begin].text.c_str())) : FString();
+			const bool bNoGood = Line.Contains(TEXT("no good")) || Line.Contains(TEXT("BLOCKED"));
+			if (K.field_goal || K.extra_point)
+			{
+				H.Banner = bNoGood ? TEXT("NO GOOD") : TEXT("GOOD");
+				H.BannerColour = FLinearColor::White;
+			}
+			else if (Line.Contains(TEXT("TOUCHDOWN"))) H.Banner = TEXT("TOUCHDOWN");
+			else if (Line.Contains(TEXT("MUFF"))) H.Banner = TEXT("MUFFED");
+			H.BannerSub = Line;
+		}
+		break;
+	}
+	case EStage::Over: break;
+	}
+
+	H.Ticker = Ticker;
+	if (!PopupText.IsEmpty() && GetWorld() && GetWorld()->GetRealTimeSeconds() < PopupUntil) H.Injury = PopupText;
+	{
+		// #93 the injury pop-up: the newest injury line in the log, held for 5 s.
+		const auto& Log = Game->log();
+		for (; PopupSeen < int32(Log.size()); ++PopupSeen)
+		{
+			const std::string& T = Log[size_t(PopupSeen)].text;
+			if (T.rfind("Injured on the play", 0) == 0 || T.rfind("Aggravated", 0) == 0 || T.find("playing hurt") != std::string::npos ||
+				T.find("won't return") != std::string::npos)
+			{
+				PopupText = UTF8_TO_TCHAR(T.c_str());
+				PopupUntil = GetWorld() ? GetWorld()->GetRealTimeSeconds() + 5.0 : 0.0;
+			}
+		}
+	}
+	static const TCHAR* Words[6] = {TEXT("Even"), TEXT("Stirring"), TEXT("Building"), TEXT("Rolling"), TEXT("Surging"), TEXT("On fire")};
+	const int32 Lvl = Game->momentum_level();
+	H.Momentum = Lvl;
+	H.MomentumWord = Lvl == 0 ? FString(TEXT("MOMENTUM  EVEN")) : FString::Printf(TEXT("MOMENTUM  %s  %s"), *Abbrev[Lvl > 0 ? 0 : 1], Words[FMath::Abs(Lvl)]);
+	H.bVisible = Stage != EStage::Over;
+}
+
+void AFootballGameDirector::OpenPause()
+{
+	if (Blocked() || !Game) return;
+	FootballUI::Sound(GetWorld(), TEXT("UI_Confirm"));
+	FootballUI::PushMenu(GetWorld(), [this](UFootballMenu& M) {
+		UFootballMenu* Self = &M;
+		TArray<FFootballMenuEntry> E;
+		E.Add({NSLOCTEXT("FootballGame", "Resume", "Resume"), [Self]() { Self->DeactivateWidget(); }});
+		// A timeout: yours, before the snap.
+		const int32 You = bOffenseOnly ? int32(SnapState.offense) : HumanTeam;
+		if (!bWatchAI && Stage == EStage::PreSnap)
+		{
+			FFootballMenuEntry T;
+			T.Label = NSLOCTEXT("FootballGame", "Timeout", "Timeout");
+			T.Value = [this, You]() { return FText::Format(NSLOCTEXT("FootballGame", "Left", "{0} left"), Game ? Game->state().timeouts[You] : 0); };
+			T.OnPress = [this, Self, You]() {
+				if (Game && Game->call_timeout(You))
+				{
+					PullLog();
+					FootballUI::Sound(GetWorld(), TEXT("Whistle"));
+					Self->DeactivateWidget();
+				}
+			};
+			E.Add(T);
+		}
+		if (Stage == EStage::PreSnap && ReplayFrames.Num() > 30)
+			E.Add({NSLOCTEXT("FootballGame", "Replay", "Instant replay"), [this, Self]() {
+					   Self->DeactivateWidget();
+					   StartReplay(true);
+				   }});
+		FFootballMenuEntry Watch;
+		Watch.Label = NSLOCTEXT("FootballGame", "Watch", "Watch the AI");
+		Watch.OnStep = [this](int32) { bWatchAI = !bWatchAI; };
+		Watch.Value = [this]() { return bWatchAI ? NSLOCTEXT("FootballGame", "On", "On") : NSLOCTEXT("FootballGame", "Off", "Off"); };
+		E.Add(Watch);
+		if (bManaged)
+			E.Add({NSLOCTEXT("FootballGame", "SimRest", "Sim the rest"), [this, Self]() {
+					   Self->DeactivateWidget();
+					   SimRest();
+				   }});
+		else
+			E.Add({NSLOCTEXT("FootballGame", "Restart", "Restart game"), [this, Self]() {
+					   Self->DeactivateWidget();
+					   NewGame();
+				   }});
+		E.Add({NSLOCTEXT("FootballGame", "Settings", "Settings"), [this]() { FootballUI::PushSettings(GetWorld()); }});
+		if (OnQuitToMenu)
+			E.Add({NSLOCTEXT("FootballGame", "QuitMenu", "Quit to menu"), [this]() {
+					   TFunction<void()> Quit = OnQuitToMenu;
+					   FootballUI::PopAll(GetWorld());
+					   Quit(); // (destroys this director)
+				   }});
+		else if (!bManaged)
+			E.Add({NSLOCTEXT("FootballGame", "QuitGame", "Quit game"), [this]() {
+					   UKismetSystemLibrary::QuitGame(this, GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, false);
+				   }});
+		const fsim::GameState& G = Game->state();
+		M.Setup(NSLOCTEXT("FootballGame", "Paused", "PAUSED"),
+				FText::FromString(FString::Printf(TEXT("%s %d  -  %s %d"), *Abbrev[1], G.score[1], *Abbrev[0], G.score[0])), MoveTemp(E),
+				[Self]() { Self->DeactivateWidget(); }, true);
+	});
+}
+
+void AFootballGameDirector::ShowSummary(bool bFinal)
+{
+	if (!Game || !Tracker || FootballUI::DebugHud()) return;
+	FFootballSummaryData D;
+	const fsim::GameState& G = Game->state();
+	D.Title = bFinal ? NSLOCTEXT("FootballGame", "Final", "FINAL") : NSLOCTEXT("FootballGame", "Half", "HALFTIME");
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		D.Abbrev[Side] = Abbrev[Side];
+		D.Name[Side] = Names[Side];
+		D.Colour[Side] = TeamColour[Side];
+		D.Score[Side] = G.score[Side];
+		for (int32 q = 0; q < 5; ++q) D.Quarters[Side][q] = Tracker->quarters()[Side][q];
+	}
+	D.bOvertime = G.quarter >= 5;
+	const auto& St = Game->stats();
+	auto Row = [&](const TCHAR* Label, TFunctionRef<FString(const fsim::TeamStats&)> F) { D.TeamRows.Add(TPair<FString, TPair<FString, FString>>(FString(Label), TPair<FString, FString>(F(St[0]), F(St[1])))); };
+	Row(TEXT("First downs"), [](const fsim::TeamStats& T) { return FString::FromInt(T.first_downs); });
+	Row(TEXT("Total yards"), [](const fsim::TeamStats& T) { return FString::FromInt(T.pass_yards + T.rush_yards); });
+	Row(TEXT("Passing"), [](const fsim::TeamStats& T) { return FString::Printf(TEXT("%d/%d, %d"), T.completions, T.pass_att, T.pass_yards); });
+	Row(TEXT("Rushing"), [](const fsim::TeamStats& T) { return FString::Printf(TEXT("%d-%d"), T.rush_att, T.rush_yards); });
+	Row(TEXT("Turnovers"), [](const fsim::TeamStats& T) { return FString::FromInt(T.interceptions + T.fumbles_lost); });
+	Row(TEXT("3rd down"), [](const fsim::TeamStats& T) { return FString::Printf(TEXT("%d/%d"), T.third_conv, T.third_att); });
+	Row(TEXT("Penalties"), [](const fsim::TeamStats& T) { return FString::Printf(TEXT("%d-%d"), T.penalties, T.penalty_yards); });
+	Row(TEXT("Possession"), [](const fsim::TeamStats& T) {
+		const int32 S = FMath::RoundToInt(float(T.possession_time));
+		return FString::Printf(TEXT("%d:%02d"), S / 60, S % 60);
+	});
+	// The leaders: each team's passer, top rusher and top receiver.
+	for (int32 Side = 1; Side >= 0; --Side)
+	{
+		auto Best = [&](TFunctionRef<int32(const fsim::StatLine&)> F) {
+			int32 Who = -1, Most = 0;
+			for (int32 p = 0; p < fsim::kPeople; ++p)
+				if (F(Game->player_line(Side, p)) > Most) Most = F(Game->player_line(Side, p)), Who = p;
+			return Who;
+		};
+		FString L = FString::Printf(TEXT("%-4s"), *Abbrev[Side]);
+		const int32 Qb = Best([](const fsim::StatLine& S) { return S.pass_att; });
+		if (Qb >= 0)
+		{
+			const fsim::StatLine& S = Game->player_line(Side, Qb);
+			L += FString::Printf(TEXT("   Pass: %s %d/%d, %d yds%s"), *PlayerName(Side, Qb), S.completions, S.pass_att, S.pass_yards,
+								 S.pass_td > 0 ? *FString::Printf(TEXT(", %d TD"), S.pass_td) : TEXT(""));
+		}
+		const int32 Rb = Best([](const fsim::StatLine& S) { return S.rush_yards > 0 ? S.rush_yards : 0; });
+		if (Rb >= 0)
+		{
+			const fsim::StatLine& S = Game->player_line(Side, Rb);
+			L += FString::Printf(TEXT("   Rush: %s %d-%d"), *PlayerName(Side, Rb), S.rush_att, S.rush_yards);
+		}
+		const int32 Wr = Best([](const fsim::StatLine& S) { return S.rec_yards > 0 ? S.rec_yards : 0; });
+		if (Wr >= 0)
+		{
+			const fsim::StatLine& S = Game->player_line(Side, Wr);
+			L += FString::Printf(TEXT("   Rec: %s %d-%d"), *PlayerName(Side, Wr), S.receptions, S.rec_yards);
+		}
+		D.Leaders.Add(L);
+	}
+	if (!bFinal)
+	{
+		D.ButtonText = NSLOCTEXT("FootballGame", "SecondHalf", "Second half");
+		D.OnContinue = [this]() { FootballUI::PopAll(GetWorld()); };
+	}
+	else if (bManaged)
+	{
+		D.ButtonText = NSLOCTEXT("FootballGame", "BackSeason", "Back to the season");
+		D.OnContinue = [this]() {
+			if (bDoneSent) return;
+			bDoneSent = true;
+			FootballUI::PopAll(GetWorld());
+			if (OnDone) OnDone(); // the front director takes the game and destroys this actor
+		};
+	}
+	else
+	{
+		D.ButtonText = OnQuitToMenu ? NSLOCTEXT("FootballGame", "MainMenu", "Main menu") : NSLOCTEXT("FootballGame", "PlayAgain", "Play again");
+		D.OnContinue = [this]() {
+			FootballUI::PopAll(GetWorld());
+			if (OnQuitToMenu)
+			{
+				TFunction<void()> Quit = OnQuitToMenu;
+				Quit(); // (destroys this director)
+			}
+			else NewGame();
+		};
+		if (OnQuitToMenu)
+		{
+			D.SecondButtonText = NSLOCTEXT("FootballGame", "PlayAgain2", "Play again");
+			D.OnSecond = [this]() {
+				FootballUI::PopAll(GetWorld());
+				NewGame();
+			};
+		}
+	}
+	FootballUI::Sound(GetWorld(), bFinal ? TEXT("Crowd_Roar") : TEXT("Whistle"));
+	FootballUI::PushSummary(GetWorld(), [&D](UFootballSummary& W) { W.Setup(D); });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 3: the pace between plays (rulebook 45).
+
+void AFootballGameDirector::StartBreak()
+{
+	BreakTime = 0.f;
+	bHurry = bSnapQueued = false;
+	const bool bClock = FFootballSettings::Get().bPlayClock && !bWatchAI && !FParse::Param(FCommandLine::Get(), TEXT("FootballNoPlayClock"));
+	PlayClock = bClock ? 25.f : -1.f;
+	// When the AI snaps: hurrying late in a half (behind or level in the fourth), milking when ahead late, else with 9 left.
+	const fsim::GameState& S = Game->state();
+	const float Ts = float(Game->rules().time_scale());
+	const int32 Lead = S.score[S.offense] - S.score[1 - S.offense];
+	const bool bLate2 = S.quarter == 2 && S.clock < 120.f * Ts;
+	const bool bLate4 = S.quarter >= 4 && S.clock < 120.f * Ts && Lead <= 0;
+	if (bLate2 || bLate4) AiSnapAt = 19.f;
+	else if (S.quarter >= 4 && Lead > 0 && S.clock < 300.f * Ts) AiSnapAt = 2.f;
+	else AiSnapAt = 9.f;
+}
+
+bool AFootballGameDirector::AiSnapNow() const
+{
+	if (bHurry) return true;
+	if (PlayClock < 0.f) return StageTime * SimSpeed > BreakDur + 0.4f; // no play clock (watching, or off): the old pace
+	return PlayClock <= AiSnapAt;
+}
+
+void AFootballGameDirector::RequestSnap()
+{
+	bSnapQueued = true;
+	BreakTime = FMath::Max(BreakTime, BreakDur - 0.35f); // (hurry the last steps)
+}
+
+// Where a man breaks from: the offense's huddle 9 yards behind the ball, the defence 6 yards off it - rings round each.
+FVector AFootballGameDirector::HuddleSpot(int32 Body) const
+{
+	const fsim::World& W = Play->world();
+	const bool bOff = W.body(fsim::BodyId(Body)).side == fsim::Side::Offense;
+	int32 Rank = 0, Count = 0;
+	for (int32 j = 0; j < NumBodies; ++j)
+	{
+		if ((W.body(fsim::BodyId(j)).side == fsim::Side::Offense) != bOff) continue;
+		if (j < Body) ++Rank;
+		++Count;
+	}
+	const float Ang = 2.f * PI * float(Rank) / float(FMath::Max(1, Count));
+	const float R = bOff ? 230.f : 380.f;
+	const FVector C = bOff ? FVector(-9.f * 91.44f, 0.f, 0.f) : FVector(6.f * 91.44f, 0.f, 0.f);
+	return C + FVector(FMath::Cos(Ang) * R, FMath::Sin(Ang) * R, 0.f);
+}
+
+// The incompletion's bounce: down to the ground if it was still up, then hops of 45% the height and 60% the run, then a
+// roll to a stop. (Presentation: the sim's ball is dead where it came down.)
+FVector AFootballGameDirector::BounceAt(float T, FRotator& Rot) const
+{
+	constexpr float G = 980.f;
+	FVector H(BounceVel.X, BounceVel.Y, 0.f);
+	H *= 0.4f;
+	if (H.Size() > 900.f) H = H.GetSafeNormal() * 900.f;
+	if (H.Size() < 80.f) H = FVector(120.f, 0.f, 0.f);
+	const float Yaw = H.Rotation().Yaw;
+	Rot = FRotator(0.f, Yaw, 540.f * (1.f - FMath::Exp(-1.6f * T)) + 25.f);
+	FVector P(BounceFrom.X, BounceFrom.Y, 0.f);
+	float t = T;
+	// Still in the air: fall to the ground first.
+	const float Z0 = FMath::Max(0.f, float(BounceFrom.Z) - 9.f);
+	if (Z0 > 5.f)
+	{
+		const float Vz = float(BounceVel.Z);
+		const float D = (Vz + FMath::Sqrt(Vz * Vz + 2.f * G * Z0)) / G;
+		const FVector Hf(BounceVel.X, BounceVel.Y, 0.f);
+		if (t <= D) return P + Hf * t + FVector(0.f, 0.f, Z0 + Vz * t - 0.5f * G * t * t);
+		P += Hf * D;
+		t -= D;
+	}
+	float Up = 260.f;
+	for (int32 k = 0; k < 4; ++k)
+	{
+		const float D = 2.f * Up / G;
+		if (t <= D) return P + H * t + FVector(0.f, 0.f, Up * t - 0.5f * G * t * t);
+		P += H * D;
+		t -= D;
+		Up *= 0.45f;
+		H *= 0.6f;
+	}
+	const float Roll = FMath::Min(t, 0.8f);
+	return P + H * (Roll - 0.5f * Roll * Roll / 0.8f);
+}
+
+void AFootballGameDirector::AskFourthDown()
+{
+	const fsim::GameState& S = Game->state();
+	const int32 FgYards = 100 - S.yardline + 17;
+	const FString ToGo = S.yardline + S.distance >= 100 ? FString(TEXT("GOAL")) : FString::FromInt(S.distance);
+	const FString Spot = S.yardline == 50 ? FString(TEXT("midfield"))
+										  : FString::Printf(TEXT("%s %d"), *Abbrev[S.yardline < 50 ? S.offense : 1 - S.offense], S.yardline < 50 ? S.yardline : 100 - S.yardline);
+	TWeakObjectPtr<AFootballGameDirector> Self(this);
+	auto Pick = [Self](fsim::FourthCall C) {
+		if (!Self.IsValid() || !Self->Game) return;
+		Self->Game->set_fourth_call(C);
+		Self->bFourthAsked = true;
+		FootballUI::PopAll(Self->GetWorld());
+		Self->NextSnap();
+	};
+	FootballUI::Sound(GetWorld(), TEXT("Whistle"));
+	FootballUI::PushMenu(GetWorld(), [&](UFootballMenu& M) {
+		TArray<FFootballMenuEntry> E;
+		E.Add({NSLOCTEXT("FootballGame", "GoForIt", "Go for it"), [Pick]() { Pick(fsim::FourthCall::Go); }});
+		E.Add({NSLOCTEXT("FootballGame", "Punt", "Punt"), [Pick]() { Pick(fsim::FourthCall::Punt); }});
+		FFootballMenuEntry Fg;
+		Fg.Label = NSLOCTEXT("FootballGame", "FieldGoal", "Field goal");
+		Fg.OnPress = [Pick]() { Pick(fsim::FourthCall::FieldGoal); };
+		Fg.Value = [FgYards]() { return FText::FromString(FString::Printf(TEXT("%d yards"), FgYards)); };
+		Fg.ValueColour = [FgYards]() { return FgYards <= 45 ? FootballStyle::Good : (FgYards <= 55 ? FootballStyle::Warn : FootballStyle::Bad); };
+		E.Add(Fg);
+		E.Add({NSLOCTEXT("FootballGame", "CoachCall", "Coach's call"), [Pick]() { Pick(fsim::FourthCall::Auto); }});
+		M.Setup(FText::FromString(FString::Printf(TEXT("4TH & %s"), *ToGo)), FText::FromString(FString::Printf(TEXT("At %s - your call"), *Spot)), MoveTemp(E),
+				[Pick]() { Pick(fsim::FourthCall::Auto); }, true);
+	});
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 4: the play-call screen (FootballPlayCall; the cards from FootballCallBook).
+
+FString AFootballGameDirector::CallSituation() const
+{
+	if (!Game) return FString();
+	const fsim::GameState& S = Game->state();
+	const FString ToGo = S.yardline + S.distance >= 100 ? FString(TEXT("GOAL")) : FString::FromInt(S.distance);
+	const FString Spot = S.yardline == 50 ? FString(TEXT("50")) : FString::Printf(TEXT("%s %d"), *Abbrev[S.yardline < 50 ? S.offense : 1 - S.offense], S.yardline < 50 ? S.yardline : 100 - S.yardline);
+	static const TCHAR* const Q[] = {TEXT("1ST"), TEXT("2ND"), TEXT("3RD"), TEXT("4TH")};
+	const int32 Clock = FMath::Max(0, FMath::CeilToInt(float(S.clock)));
+	FString Line = FString::Printf(TEXT("%s & %s   %s      %s %d:%02d      %s %d  %s %d"), *Ordinal(S.down).ToUpper(), *ToGo, *Spot,
+								   S.quarter >= 5 ? TEXT("OT") : Q[FMath::Clamp(S.quarter, 1, 4) - 1], Clock / 60, Clock % 60, *Abbrev[1], S.score[1], *Abbrev[0], S.score[0]);
+	if (PlayClock >= 0.f) Line += FString::Printf(TEXT("      PLAY CLOCK :%02d"), FMath::CeilToInt(PlayClock));
+	return Line;
+}
+
+void AFootballGameDirector::OpenCallScreen()
+{
+	if (Stage != EStage::PreSnap || bWatchAI || FootballUI::MenuOpen(GetWorld()) || FParse::Param(FCommandLine::Get(), TEXT("FootballNoCallScreen"))) return;
+	TWeakObjectPtr<AFootballGameDirector> Self(this);
+	auto Situation = [Self]() { return Self.IsValid() ? Self->CallSituation() : FString(); };
+	if (HumanOnOffense() && !bOffenseBot)
+	{
+		FootballUI::PushPlayCall(GetWorld(), [&](UFootballPlayCall& W) {
+			W.Setup(FString::Printf(TEXT("%s OFFENSE"), *Abbrev[Game->state().offense]), FootballCallBook::Offense(), FootballCallBook::OffenseFilters(), Choice, Situation,
+					[Self](int32 Picked) {
+						if (!Self.IsValid() || Self->Stage != EStage::PreSnap) return;
+						Self->Choice = Picked;
+						// Show the call's formation (the back lines up away from a run's hole); the QB's eyes stay.
+						fsim::PassSetup Preview = Self->Call;
+						Preview.run = Picked >= Self->NumPass() ? Picked - Self->NumPass() : -1;
+						if (Picked < Self->NumPass()) Preview.play = Picked;
+						Self->Play = MakeUnique<fsim::PassPlay>(Preview);
+						Self->ShowPlay();
+					},
+					nullptr);
+		});
+	}
+	else if (HumanOnDefense() && !bDefenceBot)
+	{
+		FootballUI::PushPlayCall(GetWorld(), [&](UFootballPlayCall& W) {
+			W.Setup(FString::Printf(TEXT("%s DEFENCE"), *Abbrev[1 - Game->state().offense]), FootballCallBook::Defence(), FootballCallBook::DefenceFilters(),
+					FootballCallBook::DefenceChoiceOf(Call.coverage, Call.blitz), Situation,
+					[Self](int32 Picked) {
+						if (!Self.IsValid() || Self->Stage != EStage::PreSnap || !FootballCallBook::DefenceCalls().IsValidIndex(Picked)) return;
+						const FootballCallBook::FDefenceCall& D = FootballCallBook::DefenceCalls()[Picked];
+						Self->Call = Self->Game->call_defense(D.Coverage, D.bBlitz);
+						Self->Play = MakeUnique<fsim::PassPlay>(Self->Call); // the new shell
+						const fsim::World& W2 = Self->Play->world();
+						const bool bValid = Self->UserDefender >= 0 && Self->UserDefender < int32(W2.bodies().size()) &&
+											W2.body(fsim::BodyId(Self->UserDefender)).side == fsim::Side::Defense;
+						if (!bValid) Self->UserDefender = int32(Self->Play->default_user_defender());
+						Self->ShowPlay();
+					},
+					nullptr);
+		});
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 5: the game's sounds from the play's events (FootballAudio; the cues in data/sounds/cues.json).
+
+void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W)
+{
+	UFootballAudio* A = UFootballAudio::Get(this);
+	if (!A) return;
+	for (; EventsHeard < int32(Events.size()); ++EventsHeard)
+	{
+		const fsim::PlayEvent& E = Events[size_t(EventsHeard)];
+		const FVector At = ToUE(E.at, 100.f);
+		switch (E.kind)
+		{
+		case fsim::PlayEventKind::Snap: A->Play(TEXT("Snap"), &At); break;
+		case fsim::PlayEventKind::Catch:
+		case fsim::PlayEventKind::Interception:
+		case fsim::PlayEventKind::Fielded: A->Play(TEXT("Catch"), &At); break;
+		case fsim::PlayEventKind::Kick: A->Play(TEXT("Kick"), &At); break;
+		case fsim::PlayEventKind::FirstContact:
+		case fsim::PlayEventKind::Tackle:
+		case fsim::PlayEventKind::Sack:
+		case fsim::PlayEventKind::BrokenTackle:
+		case fsim::PlayEventKind::Fumble:
+		{
+			// Pads, by how hard they met: the two men's closing speed (m/s) over 6.
+			float Closing = 4.f;
+			if (E.actor != fsim::kNoBody && E.other != fsim::kNoBody && size_t(E.actor) < W.bodies().size() && size_t(E.other) < W.bodies().size())
+				Closing = float(fsim::length(W.body(E.actor).vel - W.body(E.other).vel));
+			const float Hit = FMath::Clamp(Closing / 6.f, 0.35f, 1.4f);
+			const bool bBig = Hit > 1.f || E.kind == fsim::PlayEventKind::Sack || E.kind == fsim::PlayEventKind::Fumble;
+			A->Play(bBig ? TEXT("PadsBig") : TEXT("Pads"), &At, bBig ? FMath::Min(Hit, 1.2f) : Hit);
+			break;
+		}
+		case fsim::PlayEventKind::Touchdown:
+			A->Play(TEXT("Crowd_Roar"));
+			CrowdSwell = 2.f;
+			break;
+		case fsim::PlayEventKind::PlayOver:
+			if (E.value >= 200) // a gain of 20 yards or more
+			{
+				A->Play(TEXT("Crowd_Roar"), nullptr, 0.6f);
+				CrowdSwell = FMath::Max(CrowdSwell, 1.5f);
+			}
+			break;
+		default: break;
+		}
+	}
+}
+
+// The crowd: the home fans loud when their defence is on the field on third down and hushed for their own offense's
+// snap; momentum (#90) toward the home side lifts them, toward the visitors quiets them; a swell after a big play.
+void AFootballGameDirector::CrowdTick(float DeltaSeconds)
+{
+	UFootballAudio* A = UFootballAudio::Get(this);
+	if (!A || !Game) return;
+	CrowdSwell = FMath::Max(0.f, CrowdSwell - DeltaSeconds * 0.35f);
+	float Level = 1.f + 0.06f * float(Game->momentum_level());
+	const fsim::GameState& S = Game->state();
+	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
+	A->SetCrowd(FMath::Max(Level, CrowdSwell));
+	A->Tick(DeltaSeconds);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 6: presentation - the uniforms, the instant replay.
+
+void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const
+{
+	V->SetTeam(Side == 0);
+	// The jersey as the field and score bug show it; the trim the team's second colour, or its first on road whites.
+	const FFootballTeamInfo& T = TeamInfo[Side];
+	const bool bWhites = !TeamColour[Side].Equals(T.Primary, 0.01f);
+	V->SetUniform(TeamColour[Side], bWhites ? T.Primary : T.Secondary, Number);
+}
+
+bool AFootballGameDirector::BigPlay() const
+{
+	static const bool bNoReplay = FParse::Param(FCommandLine::Get(), TEXT("FootballNoReplay"));
+	if (!SnapReport || bNoReplay) return false;
+	const fsim::PassReport& R = *SnapReport;
+	const bool bTurnover = (R.fumbled && R.defense_recovered) || R.outcome == fsim::PassOutcome::Interception;
+	const bool bCarried = R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run;
+	return R.touchdown || bTurnover || (bCarried && R.yards >= fsim::Scalar(20));
+}
+
+// The last live play again, slower, from the broadcast angle: after a big play (from the result) or from the pause
+// menu before the next snap (the field put back where that play was, then back to this snap).
+void AFootballGameDirector::StartReplay(bool bFromPause)
+{
+	if (ReplayFrames.Num() < 2)
+	{
+		if (!bFromPause) NextSnap();
+		return;
+	}
+	bReplayShown = true;
+	bReplayFromPause = bFromPause;
+	if (bFromPause)
+	{
+		SavedFrames = {Prev, Curr};
+		SavedSnapState = SnapState;
+		SnapState = ReplaySnap;
+		BuildField();
+		for (int32 i = 0; i < NumBodies; ++i)
+		{
+			const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
+			Dress(Visuals[i], bOffenseBody == (ReplaySnap.offense == 0) ? 0 : 1, JerseyNumber(i, false));
+		}
+	}
+	ReplayT = 0.f;
+	ReplayAlpha = 0.f;
+	Prev = ReplayFrames[0];
+	Curr = ReplayFrames[1];
+	Stage = EStage::Replay;
+	StageTime = 0.f;
+	UE_LOG(LogTemp, Log, TEXT("Replay: %d frames (%.1f s of play)%s"), ReplayFrames.Num(), ReplayFrames.Num() * float(fsim::kTickDt),
+		   bFromPause ? TEXT(", from the pause menu") : TEXT(""));
+}
+
+void AFootballGameDirector::TickReplay(float DeltaSeconds, APlayerController* PC)
+{
+	static constexpr float Rate = 0.7f; // a little slower than the play
+	ReplayT += DeltaSeconds * Rate;
+	const float F = ReplayT / float(fsim::kTickDt);
+	const int32 K = FMath::FloorToInt(F);
+	const bool bSkip = StageTime > 0.25f && Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar);
+	if (bSkip || K + 1 >= ReplayFrames.Num())
+	{
+		Prev = Curr = ReplayFrames.Last();
+		if (bReplayFromPause)
+		{
+			SnapState = SavedSnapState;
+			BuildField();
+			ShowPlay(); // (this snap's sides and numbers again)
+			Prev = SavedFrames[0];
+			Curr = SavedFrames[1];
+			Stage = EStage::PreSnap;
+			StageTime = 0.f;
+		}
+		else NextSnap();
+		return;
+	}
+	Prev = ReplayFrames[K];
+	Curr = ReplayFrames[K + 1];
+	ReplayAlpha = F - float(K);
 }

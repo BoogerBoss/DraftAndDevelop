@@ -334,7 +334,7 @@ void AFootballPassPlayDirector::UpdateBall(float Alpha)
 	{
 		// In the carrier's hand, pointing the way he runs.
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
-		const FVector At = V->GetHandLocation() + V->GetActorForwardVector() * 8.f;
+		const FVector At = V->GetBallLocation();
 		BallHandOff.Held(At);
 		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
 	}

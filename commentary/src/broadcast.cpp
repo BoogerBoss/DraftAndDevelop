@@ -19,6 +19,7 @@ After after_of(const fsim::Game& g, std::size_t i)
 {
     const auto& plays = g.plays();
     After a;
+    a.injuries = injuries_of(g); // (#93, P21: the booth tells who went down, then whether he's back)
     if (i + 1 < plays.size()) {
         const fsim::PlayRecord& n = plays[i + 1];
         a.quarter = n.quarter;
@@ -29,6 +30,8 @@ After after_of(const fsim::Game& g, std::size_t i)
         a.yardline = n.yardline;
         a.score[std::size_t(n.offense)] = n.score_off;
         a.score[std::size_t(1 - n.offense)] = n.score_def;
+        a.momentum = n.momentum;
+        a.has_momentum = true;
         return a;
     }
     const fsim::GameState& s = g.state();
@@ -40,6 +43,8 @@ After after_of(const fsim::Game& g, std::size_t i)
     a.yardline = s.yardline;
     a.score = s.score;
     a.over = s.over;
+    a.momentum = g.momentum_level();
+    a.has_momentum = true;
     return a;
 }
 } // namespace
@@ -84,11 +89,12 @@ Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, con
             feed(false);
             continue;
         }
+        fsim::PassPlay p(s); // (the formation is on the field: the look the analyst reads)
         if (live_presnap) {
             feed(true); // everything before this snap first (kicks, flags), as the game shows them
-            booth.presnap(g.state());
+            const PreSnapLook look = look_of(s, p.report());
+            booth.presnap(g.state(), &look);
         }
-        fsim::PassPlay p(s);
         while (!p.over()) p.step();
         const std::size_t first_new = g.plays().size();
         g.apply(p.report());

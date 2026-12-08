@@ -15,17 +15,17 @@ namespace fmgmt {
 namespace {
 const Json& CH(const World& w) { return w.dir.cached("roster/charts.json"); }
 
-// the chance another team claims him: the share of the other teams that value him over their weakest at his group
+// the chance another team claims him, as the staff estimate it (the fog, Rob 2026-12-06): the share of the other teams
+// whose weakest healthy player at his group they read below him; never another team's own read
 double claim_chance(const World& w, const std::string& team, const Player& p)
 {
     int want = 0, others = 0;
+    const double mine = w.value(p, team);
     for (const auto& t : w.L.teams) {
         if (t.id == team) continue;
         ++others;
-        double weakest = 1e9;
-        for (const Player* q : w.on_team(t.id, Status::Roster))
-            if (q->group == p.group) weakest = std::min(weakest, w.value(*q, t.id));
-        if (weakest < 1e9 && w.value(p, t.id) > weakest) ++want;
+        const double weakest = visible_weakest(w, team, t.id, p.group);
+        if (weakest > 0 && mine > weakest) ++want;
     }
     // the first in the claim order who wants him takes him: about 1 - (1 - share)^... simply the share, capped
     return others ? std::min(0.95, 3.0 * static_cast<double>(want) / others) : 0.0;
@@ -54,7 +54,7 @@ std::vector<CutRow> cutdown_table(const World& w, const std::string& team)
         r.claimChance = claim_chance(w, team, *p);
         r.claimWord = label_for(w, "likelihood", r.claimChance, "0-1");
         if (r.psEligible) {
-            r.comeBackChance = stash_return_chance(w, team, *p);
+            r.comeBackChance = stash_return_estimate(w, team, *p);
             r.comeBackWord = label_for(w, "likelihood", r.comeBackChance, "0-1");
         }
         r.takers = likely_takers(w, team, *p);

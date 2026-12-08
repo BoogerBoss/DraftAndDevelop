@@ -64,6 +64,20 @@ NegotiationResult evaluate_offer(const World& w, const std::string& team, const 
 // Offer an extension to one of the team's players; signs it when accepted (contracts.h rules apply).
 NegotiationResult negotiate_extension(World& w, const std::string& team, const std::string& playerId, const Offer& o);
 
+// --- #40 pay cuts and taking less (Rob 2026-12-01; negotiation.json "payCut")
+// His chance of not being cut: his place in his group on the roster and his pay against his market (at `overall`).
+double stay_chance(const World& w, const Player& p, double overall);
+// What he expects to keep of his deal's real years from season `from` on (pay = what the years pay; keep = guaranteed +
+// the rest x stay + the rest's fallback if cut). `overall` < 0: his own; a team passes its read of him (fog).
+struct KeepView { Money pay = 0, keep = 0, market = 0; int years = 0; double stay = 1.0; };
+KeepView expected_keep(const World& w, const std::string& playerId, int from, double overall = -1);
+// The largest pay cut a year (a Rework's payCut) that leaves his pay from this season at or above his expected keep;
+// 0 when he'd take none. `overall` as above (an AI team's estimate is not his answer).
+Money acceptable_pay_cut(const World& w, const std::string& playerId, double overall = -1);
+// Being asked to take less than he's paid (a pay cut, or an extension offer under his current pay): the mood reason, its
+// size by how fair the new pay is against his market and his financial ambition; his agent hears it.
+void pay_cut_sting(World& w, const std::string& team, const std::string& playerId, Money newApy);
+
 // --- reputation (R4)
 void rep_event(World& w, const std::string& team, const std::string& pattern, double amount = 1.0);
 void update_reputation_tags(World& w); // season end

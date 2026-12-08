@@ -3,6 +3,7 @@
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/tackledrill.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -236,7 +237,7 @@ TEST_CASE("completed passes in 7-on-7 now end in tackles")
     int completes = 0, tackled = 0;
     for (int i = 0; i < 60; ++i) {
         PassSetup s;
-        s.play = i % 6;
+        s.play = play_of({"four_verticals", "slant_flat", "smash", "dagger", "curl_flat", "mesh"}, i);
         s.coverage = static_cast<Coverage>((i / 6) % kCoverageCount);
         s.seed = 300 + static_cast<std::uint64_t>(i);
         const PassReport r = PassPlay(s).run();

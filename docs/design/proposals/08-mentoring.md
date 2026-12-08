@@ -2,7 +2,8 @@
 
 _Status: **approved by Rob 2026-11-23** (all questions; Refresh M1–M11 override). Proposal 2026-11-18, **refreshed 2026-11-23**: the Refresh section fits it to #5, #7, #87
 and #88 and **overrides the older sections where they differ**. Group 7. Replaces the "Mentors later, stage 6+"
-notes (02 v1 scope; 00 §6) if approved._
+notes (02 v1 scope; 00 §6). M12 added from #4 Q7 (approved 2026-12-03). body updated to the answers 2026-12-03
+(proposal review)._
 
 ## Refresh (2026-11-23)
 **M1. Words and ties (#5).** "Dislike or Grudge" means a **Wary or Hostile** tie: a Hostile pair can't be assigned;
@@ -56,7 +57,7 @@ mentored backup steps in better gelled with that group.
 - **Three layers of personality pull, all inside the same limits:** the **mentor** (strong, assigned); the **room**
   (new: every player in the young player's position room with more seasons than him pulls toward the room's
   voice-weighted average of their traits, at about **40 % of a mentor's strength**, assigned or not; voice weights
-  **Team leaders 4× · Locker room voices 2× · Core players 1× · Low sway 0**; a practice-squad veteran counts half);
+  **Team leaders 4× · Locker room voices 2× · Core players 1× · Low sway 0** (deliberately not #87's 4 · 2 · 1.5 · 1, which is for morale and buy-in: low-sway players shape nobody's personality; Rob 2026-12-03); a practice-squad veteran counts half);
   the **team** (weakest: Team leaders and culture, 02's "team composition"). A bad-habits veteran **slows** a young player's gains
   on the traits where he's bad, by how much his voice outweighs the room's good influences; he **reverses** them only
   when he dominates the room's voice and there's no strong mentor (the assigned mentor's pull is about 2.5× the
@@ -67,6 +68,10 @@ mentored backup steps in better gelled with that group.
 - **Questions settled:** groups with dilution (1) yes; both-ways drift (2) yes; the limits (3) as above; mentees'
   leadership growth inside the ×1.1 (4) yes; cross-room for personality only (5) yes; the double practice tick (6)
   yes; scheme learning (7) **no**.
+
+**M12. Tendencies (#4 Q7, approved 2026-12-03).** A mentor adds a small pull toward **his own** value of a shared
+or position tendency, inside #137's coaching-and-habit limit (not on top of it), scaled by the bond. A patient veteran
+back makes the rookie a little more patient.
 
 **M8. Unchanged:** mentees ≤ 3 seasons or age ≤ 25; mentors 5+ seasons and 3+ years older; the ×1.1 mental growth
 (same room only); personality drift toward the mentor's traits both ways within the shared per-season cap by age;
@@ -172,21 +177,20 @@ mentor's, both up and down:
 
 - **Traits that drift through mentoring:** work ethic, professionalism, competitiveness, resilience, coachability,
   ego, media. **Not** loyalty or financial ambition (these follow his own career and money, not a role model).
-- **The shared cap.** All drift sources for a trait — staff (02 #19 order), culture and composition, mentor — are
-  summed for the season, then clamped to the **per-season cap**. 02 #19 sets no number; proposed placeholders by
-  age: **±1.0 a trait at ≤ 23, ±0.6 at 24–27, ±0.3 at 28–31, ±0.1 at 32+**. Once the cap is reached, further pull
-  that season is lost. Personality archetype labels update from the new traits (02 P8).
+- **The shared cap.** All drift sources for a trait — staff (02 #19 order), culture and composition, the room
+  (M11), mentor — are summed for the season, then clamped to the **drift limits in M11** (22 and under ±1.25 …
+  31+ ±0.05 a trait a season; no career limit). Once the limit is reached, further pull that season is lost. Personality archetype labels update from the new traits (02 P8).
 - **Bad mentors are a real risk:** a low-work-ethic veteran pulls a rookie's work ethic down. His low
   professionalism already cuts his effectiveness, so the damage is limited, and the Why? flags it ("watch: work
   ethic").
 - Personality drift for anyone is not built yet; this lands with it (stage 6).
 
 **c) The mentor himself.**
-- **Mood:** standing **+ "Mentoring role"** for mentors with professionalism ≥ 12 or the Veteran leader tag; a
-  reluctant mentor (the heir problem) gets **− "Asked to train his replacement"**.
+- **Mood:** standing **+ "Mentoring role"** for mentors with professionalism ≥ 12. The heir problem is ×0.5
+  effectiveness only, with no extra mood reason (M9).
 - **Leadership:** **no new source**: leadership keeps growing only as progression §9 says (see Q4).
-- **Veteran leader tag:** the tag's "mentor" promise is **kept** while he mentors at least one player that season
-  (see Q5).
+- ~~**Veteran leader tag:** the tag's "mentor" promise is kept while he mentors~~ _Void: the tag and its promise are
+  gone (M4, #7 R2)._
 
 **d) The bond (#05).** Mentor and mentee gain **+4 a season** on their tie; a mentorship of a season or more that
 ends at Good or better adds **+10** and the **"Mentored by him"** memory (Major, good). Later, the mentee is more
@@ -215,8 +219,8 @@ willing to sign where his mentor is (friends preference), and the tie may bring 
 - **To-do:** only suggestions with a reason when something changed, rolled up ("2 new mentoring suggestions").
 
 ## AI teams
-- AI head coaches assign by the same rules, favouring young high-potential players and their best-fit veterans; the
-  AI's Veteran leader tag (existing) points to its preferred mentor.
+- AI head coaches assign by the same rules, favouring young high-potential players and their best-fit veterans (no
+  tag; M4).
 - AI teams suffer bad mentors the same way when their staff misread personality (fog applies to them too).
 
 ## Interactions
@@ -225,7 +229,8 @@ willing to sign where his mentor is (friends preference), and the tie may bring 
 - **#06 Upside:** "Takes a kid under his wing" produces a mentoring suggestion.
 - **#27 Align personality and hidden traits (Group 3):** the drifting trait list must match its final trait list.
 - **#3 Scheme knowledge (Group 3):** a same-room mentor could also speed scheme learning (see Q6).
-- **Tags (03 R2):** Veteran leader's "mentor" promise becomes checkable.
+- ~~**Tags (03 R2):** Veteran leader's "mentor" promise becomes checkable.~~ _Void (M4)._
+- **#4 and #137 tendencies:** the mentor's tendency pull (M12) sits inside #137's coaching-and-habit limit.
 - **Social groups (05 S4):** mentoring ties feed group similarity through #05.
 
 ## Soak checks
@@ -241,7 +246,8 @@ willing to sign where his mentor is (friends preference), and the tie may bring 
 - **Code:** mentor assignments per team (in `LockerRoom` or the depth data); effectiveness weekly; the mental
   multiplier in the weekly progression step; drift accumulated into the shared per-season personality budget
   (needs the personality-drift build, 02 #19); suggestions; graduation at the cut-down; export for the UI.
-- **Tags:** read the `mentor` promise from `tags.json` for Veteran leader.
+- ~~**Tags:** read the `mentor` promise from `tags.json` for Veteran leader.~~ _Void (M4): no tag read._
+- **Tendencies:** the mentor's tendency pull (M12) adds to #137's coaching-and-habit drift, under its limit.
 
 ## Questions for Rob
 1. **Groups (1 mentor, 1–3 mentees, per position room) instead of 02 P7's strict one-to-one?** Recommend **yes**:

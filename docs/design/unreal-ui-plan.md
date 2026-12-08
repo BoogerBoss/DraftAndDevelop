@@ -26,7 +26,7 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
 4. **The Unreal shell:** a style (fonts, colours, brushes), the shared widgets (tile, pill, rating pill, chip),
    the top bar with back and forward, sections and tabs (LB/RB), the action bar, the staff ticker, Continue a day
    at a time.
-   *Done 2026-12-03:* `FootballUIStyle` (the look, the shared widgets, the ticker), `FootballShell` (the shell, Slate
+   *Done 2026-12-03:* `FootballUIStyle` (the look, the shared widgets, the ticker), `FootballMgmtShell` (the shell, Slate
    in C++), `FootballMgmtScreens` (Common UI: a root with a screen stack; the shell screen takes Back and the menu
    input; for your 3D game a match screen goes on top with the game's input and comes off after). The start
    screen, league and team pick before it: step 6, *The way in*. *Done 2026-12-04/05:* the type is Inter and the icons Font Awesome 6 Free

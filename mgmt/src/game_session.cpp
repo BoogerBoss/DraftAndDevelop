@@ -1,5 +1,11 @@
 // The game session (ui-prototype milestone 3): see game_session.h.
 
+#include "footballmgmt/brand.h"
+#include "footballmgmt/budget.h"
+#include "footballmgmt/committee.h"
+#include "footballmgmt/facilities.h"
+#include "footballmgmt/owner.h"
+#include "footballmgmt/sponsors.h"
 #include "footballmgmt/game_session.h"
 
 #include <algorithm>
@@ -38,6 +44,8 @@ const char* to_string(StopKind k)
     case StopKind::Playoffs: return "Playoffs";
     case StopKind::SeasonOver: return "Season over";
     case StopKind::Expiring: return "Expiring contracts";
+    case StopKind::PreseasonPlan: return "Preseason plan";
+    case StopKind::DepthChart: return "Depth chart";
     }
     return "?";
 }
@@ -244,11 +252,14 @@ bool box_from(const Json& j, SimBoxScore& b)
 
 GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(opt), dir_(dir)
 {
-    fr_ = std::make_unique<Franchise>(dir_, LeagueGenOptions{opt.config, opt.seed});
-    team_ = opt.team.empty() ? w().L.teams.front().id : opt.team;
+    fr_ = std::make_unique<Franchise>(dir_, LeagueGenOptions{opt.config, opt.seed, opt.build});
+    const std::string built = opt.build.is_object() ? opt.build.value("slot", "") : ""; // #23: a built team is yours
+    team_ = !opt.team.empty() ? opt.team : !built.empty() ? built : w().L.teams.front().id;
     bool known = false;
     for (const auto& t : w().L.teams) known = known || t.id == team_;
     if (!known) throw DataError("unknown team " + team_);
+    w().userTeam = team_; // your club: the league leaves your decisions to you (the owner swap, the sponsor, the ballot, your seat)
+    w().teams.at(team_).depth.owned = true; // your depth chart: kept as you set it (Rob 2026-12-07)
     engine_.fast = opt.fast;
     engine_.threads = opt.threads;
     if (opt.simGames) engine_.install(w());
@@ -283,6 +294,9 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     // Hard stops first (major events)
     // (the next league year's dates aren't resolved until it begins: its first day is free agency's opening)
     if (day == W.year.nextStart || has_event(W, day, "league_year")) return {StopKind::FreeAgency, day, true, day_name(day) + ": free agency opens (major event)"};
+    if (const Stop g = depth_gate(day); g.kind != StopKind::None) return g;
+    if (has_event(W, day, "offseason_phase1") && preseason_plan_open(W))
+        return {StopKind::PreseasonPlan, day, true, day_name(day) + ": the Preseason plan (joint practices and preseason games)"};
     if (has_event(W, day, "expiring_contracts")) return {StopKind::Expiring, day, true, day_name(day) + ": expiring contracts (major event)"};
     if (has_event(W, day, "draft")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, round 1 (major event)"};
     if (has_event(W, day, "draft_day2")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, rounds 2-3 (major event)"};
@@ -372,7 +386,11 @@ std::string GameSession::choose_team(const std::string& teamId)
     bool known = false;
     for (const auto& t : w().L.teams) known = known || t.id == teamId;
     if (!known) return "unknown team " + teamId;
+    if (w().teams.count(team_)) w().teams.at(team_).depth.owned = false; // the club you didn't take: its head coach's chart
     team_ = teamId;
+    w().userTeam = teamId;
+    w().teams.at(team_).depth.owned = true; // your chart from today: kept as it stands, holes and all (Rob 2026-12-07)
+    holesSeen_ = 0;
     hurt_.clear();
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
@@ -399,6 +417,8 @@ Stop GameSession::run_days(int endDay)
     for (int guard = 0; guard < 800; ++guard) {
         if (endDay >= 0 && w().today >= endDay) break; // a replay of a Continue that was stopped there
         if (cancelled()) break;                         // a load called off
+        if (endDay < 0)
+            if (const Stop g = depth_gate(w().today); g.kind != StopKind::None) { s = g; break; } // held until the holes are filled or delegated
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -504,16 +524,38 @@ void GameSession::after_day()
         }
         staffLog_.push_back({t.day, line});
     }
+    // Rob 2026-12-07: holes in your chart (a player who left): a to-do when they grow; closed once filled; delegated,
+    // the head coach takes the chart
+    if (!team_.empty() && W.teams.count(team_) && W.teams.at(team_).depth.owned) {
+        if (delegated_.count("depth_holes")) depth_delegate(W, team_, true);
+        else {
+            const auto holes = fmgmt::depth_holes(W, team_);
+            const int n = static_cast<int>(holes.size());
+            if (n > holesSeen_) {
+                TodoItem t;
+                t.kind = "depth_holes";
+                t.decision = true;
+                t.text = "Depth chart: " + std::to_string(n) + " empty starting spot" + (n == 1 ? "" : "s") + " (first: " + holes.front().first + "/" + holes.front().second + ")";
+                t.recommendation = "the head coach takes the chart (he fills the holes and follows every move); or fill them yourself";
+                add_todo(t);
+            }
+            if (n == 0)
+                for (auto& t : todos_)
+                    if (t.kind == "depth_holes" && t.open) { t.open = false; t.outcome = "filled"; }
+            holesSeen_ = n;
+        }
+    }
     // #17: the league's cap and TV news (FYI); in December, your staff's read of next season's cap
     for (; timelineCursor_ < W.timeline.size(); ++timelineCursor_) {
         const LeagueEvent& e = W.timeline[timelineCursor_];
         static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
                                                   "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
-                                                  "international_refused"};
+                                                  "international_refused", "identity_unveiled"};
         if (!fyi.count(e.kind)) continue;
         // #18: international games only when your club plays one
         if ((e.kind == "international_game") && e.data.value("home", "") != team_ && e.data.value("away", "") != team_) continue;
         if (e.kind == "international_refused" && e.data.value("team", "") != team_) continue;
+        if (e.kind == "identity_unveiled" && e.data.value("team", "") != team_) continue; // #23: yours only (others are news)
         TodoItem t;
         t.kind = "league";
         t.text = e.text;
@@ -710,6 +752,7 @@ Standings GameSession::standings_now() const
 std::string GameSession::set_depth(const std::string& package, const std::string& slot, const std::string& playerId)
 {
     journal({{"op", "set_depth"}, {"package", package}, {"slot", slot}, {"player", playerId}});
+    if (w().teams.at(team_).depth.owned) return depth_place(w(), team_, package, slot, 0, playerId);
     const std::string err = set_depth_override(w(), team_, package, slot, playerId);
     if (err.empty()) build_depth_chart(w(), team_);
     return err;
@@ -718,6 +761,7 @@ std::string GameSession::set_depth(const std::string& package, const std::string
 std::string GameSession::clear_depth(const std::string& package, const std::string& slot)
 {
     journal({{"op", "clear_depth"}, {"package", package}, {"slot", slot}});
+    if (w().teams.at(team_).depth.owned) return depth_blank(w(), team_, package, slot, 0);
     const std::string err = clear_depth_override(w(), team_, package, slot);
     if (err.empty()) build_depth_chart(w(), team_);
     return err;
@@ -732,9 +776,188 @@ std::string GameSession::move_depth(const std::string& package, const std::strin
     auto s = p->second.find(slot);
     if (s == p->second.end()) return "no slot " + slot;
     if (from < 0 || from >= static_cast<int>(s->second.size())) return "no player at that place";
+    if (w().teams.at(team_).depth.owned) {
+        const std::string id = s->second[static_cast<std::size_t>(from)];
+        if (id.empty()) return "no player at that place";
+        return set_depth_at(package, slot, to, id);
+    }
     if (to != 0) return "only the starter can be set (move a player to the top)";
     const std::string id = s->second[static_cast<std::size_t>(from)]; // a copy: set_depth rebuilds the chart
     return set_depth(package, slot, id);
+}
+
+std::string GameSession::set_depth_at(const std::string& package, const std::string& slot, int rank, const std::string& playerId)
+{
+    journal({{"op", "set_depth_at"}, {"package", package}, {"slot", slot}, {"rank", rank}, {"player", playerId}});
+    if (!w().teams.at(team_).depth.owned) return "the head coach keeps your chart: take it back first";
+    return depth_place(w(), team_, package, slot, rank, playerId);
+}
+
+std::string GameSession::blank_depth(const std::string& package, const std::string& slot, int rank)
+{
+    journal({{"op", "blank_depth"}, {"package", package}, {"slot", slot}, {"rank", rank}});
+    if (!w().teams.at(team_).depth.owned) return "the head coach keeps your chart: take it back first";
+    return depth_blank(w(), team_, package, slot, rank);
+}
+
+std::string GameSession::delegate_depth(bool toHeadCoach)
+{
+    journal({{"op", "delegate_depth"}, {"toHeadCoach", toHeadCoach}});
+    if (!toHeadCoach) delegated_.erase("depth_holes");
+    depth_delegate(w(), team_, toHeadCoach);
+    holesSeen_ = 0;
+    return "";
+}
+
+std::vector<std::pair<std::string, std::string>> GameSession::depth_holes() const
+{
+    if (team_.empty() || !w().teams.count(team_) || !w().teams.at(team_).depth.owned) return {};
+    return fmgmt::depth_holes(w(), team_);
+}
+
+Stop GameSession::depth_gate(int day) const
+{
+    const World& W = w();
+    const int gate = !W.year.preseasonGames.empty() ? W.year.preseasonGames.front() : W.year.weekGames.empty() ? -1 : W.year.weekGames.front();
+    if (day != gate) return {};
+    const auto holes = depth_holes();
+    if (holes.empty()) return {};
+    std::string where;
+    for (std::size_t i = 0; i < holes.size() && i < 4; ++i) where += (i ? ", " : "") + holes[i].first + "/" + holes[i].second;
+    if (holes.size() > 4) where += " and " + std::to_string(holes.size() - 4) + " more";
+    return {StopKind::DepthChart, day, true,
+            day_name(day) + ": " + (W.year.preseasonGames.empty() ? "the opener" : "the first preseason game") + " - your depth chart has " + std::to_string(holes.size()) +
+                " empty starting spot" + (holes.size() == 1 ? "" : "s") + " (" + where + "): fill them or hand the chart to the head coach"};
+}
+
+std::string GameSession::rebrand(const Json& identity)
+{
+    journal({{"op", "rebrand"}, {"identity", identity}});
+    IdentityEra e;
+    e.name = identity.value("name", "");
+    e.primary = identity.value("primary", "");
+    e.secondary = identity.value("secondary", "");
+    e.logo = identity.value("logo", "");
+    e.logoConcept = identity.value("concept", "");
+    return start_rebrand(w(), team_, e);
+}
+
+std::string GameSession::throwback(int eraIndex)
+{
+    journal({{"op", "throwback"}, {"era", eraIndex}});
+    return start_throwback(w(), team_, eraIndex);
+}
+
+std::string GameSession::cancel_rebrand()
+{
+    journal({{"op", "rebrand_cancel"}});
+    return fmgmt::cancel_rebrand(w(), team_);
+}
+
+// ---- groups 9-10's decisions (each journalled first, as every command is, so a load replays it on the same day)
+std::string GameSession::budget_move(const std::string& from, const std::string& to, double amountM)
+{
+    journal({{"op", "budget_move"}, {"from", from}, {"to", to}, {"amountM", amountM}});
+    return fmgmt::budget_move(w(), team_, from, to, amountM);
+}
+
+std::string GameSession::budget_ask_owner(const std::string& area, double amountM, double nextShare)
+{
+    journal({{"op", "budget_ask"}, {"area", area}, {"amountM", amountM}, {"nextShare", nextShare}});
+    const OwnerAnswer a = fmgmt::budget_ask_owner(w(), team_, area, amountM, nextShare);
+    return a.answer;
+}
+
+std::string GameSession::budget_accept_counter()
+{
+    journal({{"op", "budget_counter"}});
+    return fmgmt::budget_accept_counter(w(), team_);
+}
+
+std::string GameSession::owner_talk(const std::string& topic)
+{
+    journal({{"op", "owner_talk"}, {"topic", topic}});
+    return fmgmt::owner_talk(w(), team_, topic);
+}
+
+std::string GameSession::owner_swap(int goalIndex, int offerIndex)
+{
+    journal({{"op", "owner_swap"}, {"goal", goalIndex}, {"offer", offerIndex}});
+    return fmgmt::owner_swap(w(), team_, goalIndex, offerIndex);
+}
+
+std::string GameSession::sponsor_take(int index, const std::string& area)
+{
+    journal({{"op", "sponsor_take"}, {"index", index}, {"area", area}});
+    return fmgmt::sponsor_take(w(), team_, index, area);
+}
+
+std::string GameSession::facility_upgrade(const std::string& part)
+{
+    journal({{"op", "facility_upgrade"}, {"part", part}});
+    return fmgmt::facility_upgrade(w(), team_, part);
+}
+
+std::string GameSession::facility_renovate(const std::string& part)
+{
+    journal({{"op", "facility_renovate"}, {"part", part}});
+    return fmgmt::facility_renovate(w(), team_, part);
+}
+
+std::string GameSession::ballot_vote(const std::string& proposalId, bool yes)
+{
+    journal({{"op", "ballot_vote"}, {"proposal", proposalId}, {"yes", yes}});
+    return committee_cast(w(), proposalId, yes);
+}
+
+std::string GameSession::ballot_override(const std::string& proposalId)
+{
+    journal({{"op", "ballot_override"}, {"proposal", proposalId}});
+    return committee_override(w(), proposalId);
+}
+
+std::string GameSession::refuse_international(const std::string& reason)
+{
+    journal({{"op", "international_refuse"}, {"reason", reason}});
+    return international_refuse(w(), team_, reason);
+}
+
+// ---------------------------------------------------------------- the Preseason plan (Rob 2026-12-07)
+
+std::string GameSession::preseason_book_game(int week, const std::string& opponent, bool home)
+{
+    journal({{"op", "preseason_book_game"}, {"week", week}, {"opponent", opponent}, {"home", home}});
+    return fmgmt::preseason_book_game(w(), team_, week, opponent, home);
+}
+
+std::string GameSession::preseason_cancel_game(int week)
+{
+    journal({{"op", "preseason_cancel_game"}, {"week", week}});
+    return fmgmt::preseason_cancel_game(w(), team_, week);
+}
+
+std::string GameSession::preseason_book_joint(const std::string& partner, bool host)
+{
+    journal({{"op", "preseason_book_joint"}, {"partner", partner}, {"host", host}});
+    return fmgmt::preseason_book_joint(w(), team_, partner, host);
+}
+
+std::string GameSession::preseason_cancel_joint(const std::string& partner)
+{
+    journal({{"op", "preseason_cancel_joint"}, {"partner", partner}});
+    return fmgmt::preseason_cancel_joint(w(), team_, partner);
+}
+
+std::string GameSession::preseason_no_joint()
+{
+    journal({{"op", "preseason_no_joint"}});
+    return fmgmt::preseason_no_joint(w(), team_);
+}
+
+std::string GameSession::preseason_delegate()
+{
+    journal({{"op", "preseason_delegate"}});
+    return fmgmt::preseason_delegate(w(), team_);
 }
 
 std::string GameSession::sign_free_agent(const std::string& playerId)
@@ -796,6 +1019,10 @@ std::string GameSession::todo_accept(int itemId)
         if (t.kind == "trade_offer")
             for (auto& o : offers_)
                 if (o.id == t.offerId) return resolve_offer(o, o.staffAccept, "you (staff recommendation)");
+        if (t.kind == "depth_holes") { // the staff's word: the head coach takes the chart (and fills the holes)
+            depth_delegate(w(), team_, true);
+            holesSeen_ = 0;
+        }
         t.open = false;
         t.outcome = t.decision ? "accepted: " + t.recommendation : "seen";
         return "";
@@ -1217,7 +1444,7 @@ std::string GameSession::save(const std::string& path) const
 {
     try {
         Json opts = {{"config", opt_.config}, {"seed", std::to_string(opt_.seed)}, {"team", opt_.team}, {"simGames", opt_.simGames},
-                     {"fast", opt_.fast}, {"offerDays", opt_.offerDays}};
+                     {"fast", opt_.fast}, {"offerDays", opt_.offerDays}, {"build", opt_.build}};
         Json check = {{"day", w().today}, {"date", date_label(w().today)}, {"team", team_}, {"teamName", w().L.team(team_).fullName},
                       {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
         if (!team_.empty()) {
@@ -1308,6 +1535,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
         so.simGames = o.value("simGames", true);
         so.fast = o.value("fast", true);
         so.offerDays = o.value("offerDays", so.offerDays);
+        so.build = o.value("build", Json()); // #23: a built team (older saves have none)
         s = std::make_unique<GameSession>(so, dir);
         const Json& journal = j.at("journal");
         // games played outside the engine come back exactly as played
@@ -1347,11 +1575,34 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "set_depth") s->set_depth(e.value("package", ""), e.value("slot", ""), e.value("player", ""));
             else if (op == "clear_depth") s->clear_depth(e.value("package", ""), e.value("slot", ""));
             else if (op == "sign") s->sign_free_agent(e.value("player", ""));
+            else if (op == "rebrand") s->rebrand(e.value("identity", Json::object()));
+            else if (op == "throwback") s->throwback(e.value("era", -1));
+            else if (op == "rebrand_cancel") s->cancel_rebrand();
+            else if (op == "budget_move") s->budget_move(e.value("from", ""), e.value("to", ""), e.value("amountM", 0.0));
+            else if (op == "budget_ask") s->budget_ask_owner(e.value("area", ""), e.value("amountM", 0.0), e.value("nextShare", 0.0));
+            else if (op == "budget_counter") s->budget_accept_counter();
+            else if (op == "owner_talk") s->owner_talk(e.value("topic", ""));
+            else if (op == "owner_swap") s->owner_swap(e.value("goal", -1), e.value("offer", -1));
+            else if (op == "sponsor_take") s->sponsor_take(e.value("index", -1), e.value("area", ""));
+            else if (op == "facility_upgrade") s->facility_upgrade(e.value("part", ""));
+            else if (op == "facility_renovate") s->facility_renovate(e.value("part", ""));
+            else if (op == "ballot_vote") s->ballot_vote(e.value("proposal", ""), e.value("yes", false));
+            else if (op == "ballot_override") s->ballot_override(e.value("proposal", ""));
+            else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
             else if (op == "release") s->release(e.value("player", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
             else if (op == "reject_offer") s->reject_offer(e.value("id", -1));
             else if (op == "todo_accept") s->todo_accept(e.value("id", -1));
             else if (op == "todo_delegate") s->todo_delegate(e.value("id", -1));
+            else if (op == "preseason_book_game") s->preseason_book_game(e.value("week", 0), e.value("opponent", ""), e.value("home", true));
+            else if (op == "preseason_cancel_game") s->preseason_cancel_game(e.value("week", 0));
+            else if (op == "preseason_book_joint") s->preseason_book_joint(e.value("partner", ""), e.value("host", true));
+            else if (op == "preseason_cancel_joint") s->preseason_cancel_joint(e.value("partner", ""));
+            else if (op == "preseason_no_joint") s->preseason_no_joint();
+            else if (op == "preseason_delegate") s->preseason_delegate();
+            else if (op == "set_depth_at") s->set_depth_at(e.value("package", ""), e.value("slot", ""), e.value("rank", 0), e.value("player", ""));
+            else if (op == "blank_depth") s->blank_depth(e.value("package", ""), e.value("slot", ""), e.value("rank", 0));
+            else if (op == "delegate_depth") s->delegate_depth(e.value("toHeadCoach", true));
             else if (op == "set_plan") s->set_plan(plan_from(e));
             else if (op == "decide_expiring") s->decide_expiring_contract(e.value("player", ""), e.value("choice", ""));
             else if (op == "offer_extension") s->offer_extension(e.value("player", ""), offer_from(e));

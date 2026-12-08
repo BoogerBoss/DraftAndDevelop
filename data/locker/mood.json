@@ -12,6 +12,7 @@
     "loss":             { "label": "Losing",                     "size": -0.7, "fadeWeeks": 3,  "pref": "winning" },
     "new_contract":     { "label": "New contract",               "size": 6.0,  "fadeWeeks": 26, "pref": "money" },
     "underpaid":        { "label": "Underpaid",                  "size": -3.0, "fadeWeeks": 10, "pref": "money", "standing": true },
+    "asked_pay_cut":    { "label": "Asked to take less",         "size": -3.0, "fadeWeeks": 12, "pref": "money", "standing": true },
     "promise_kept":     { "label": "A promise kept",             "size": 5.0,  "fadeWeeks": 52 },
     "promise_broken":   { "label": "A promise broken",           "size": -8.0, "fadeWeeks": 52 },
     "allowed_to_seek_trade": { "label": "Allowed to find a new team", "size": 4.0, "fadeWeeks": 20 },

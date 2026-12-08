@@ -11,8 +11,8 @@ it", patterns P1-P22): what a real crew does, turned into rules a line can break
 Exit code 0 always (it's a report); tests/README say which counts must stay at zero.
 
 Checks (each names the pattern it comes from):
-  take      P13  an analyst take ("have to", "need to", "should", "must", "the key is") with no opinion marker
-                 ("I think", "if I'm", "I'd", "my", "for me", ...): said as fact, not as an opinion or a plan
+  ithink         "I think" on a plain football opinion (Rob 2026-12-03: "he doesn't have to say I think"): it's kept
+                 for a prediction or a guess at what isn't confirmed yet (a flag's man, a spot, what the QB saw)
   nobody    P14  an analyst line that names no one and no number (no token at all): could be said in any game
   record    P17  a record said alone: {record} / {other_record} / {home_record} / {away_record} with no other fact
                  in the line and no follow-up
@@ -21,6 +21,7 @@ Checks (each names the pattern it comes from):
   flag      P9   a pre-snap penalty line that never says there's a flag before the snap
   nameless  P5   a live call that names no player
   clock          "{clock} left" / "{clock} to go" / "at {clock}": the clock words already end in "left"
+  the            a team named without "the" ("Freedom need a gain"), except "Touchdown Freedom", "Freedom ball", scores
 """
 import json
 import os
@@ -38,6 +39,10 @@ PRESCRIBE = re.compile(r"(\{(team|other|off|def|home|away|dog|fav|cold_team|hot_
                        r"\bit comes down to\b|\bsomething has to give\b")
 OPINION = re.compile(r"\b(I think|I'd|I would|I like|I love|I want|I'm|if I'm|if you're|for me|my |in my|you'd|I'll|"
                      r"I don't|I wouldn't|I'm curious|I expect|I'd expect|my guess|I believe|I bet)\b", re.I)
+# "I think" earns its place on a prediction or a guess (Rob 2026-12-03): words that say the sentence is one.
+GUESS = re.compile(r"\b(will|'ll|going to|could|might|may|would|wins?|lose|go after|saw|coming|getting to|guessing|test|"
+                   r"decide|matter|wear|changes|throw it more|happy to|is a run|again|has a shot|both sides|fight|if|moves on)\b|"
+                   r"\bI think,? (it's|that's) (on|against|\{)", re.I)
 RECORD = re.compile(r"\{(record|other_record|home_record|away_record)\}")
 TOKEN = re.compile(r"\{[a-z_0-9]+\}")
 BARE = re.compile(r"(^|[.!?] |\.\.\. )\{(gain|hedge)\}[.!]")
@@ -50,6 +55,14 @@ FILLER = [
 ]
 PEOPLE = ("{qb}", "{carrier}", "{catcher}", "{target}", "{tackler}", "{sacker}", "{interceptor}", "{breaker}",
           "{coverer}", "{misser}", "{returner}", "{kicker}")
+
+
+# A team named the way crews say it (Rob 2026-12-02): "the Freedom", except "Touchdown Freedom", "First down Freedom",
+# "Timeout, Founders", "Freedom ball", a score call, or as an adjective ("a Freedom lineman").
+TEAM = re.compile(r"(?<![{\w])\{(team|other|off|def|home|away|flagged|leader|trailer|caller|tl_team|tl_other|iv_team|iv_other|inj_team|"
+                  r"inj_other|fav|dog|hot_team|cold_team|kicking|receiving|leader_before|trailer_before|[a-z_]+_team|[a-z_]+_other)\}")
+TEAM_OK_BEFORE = re.compile(r"(?:{[a-z_]+_city}|[Tt]ouchdown|[Ff]irst down|[Tt]imeout,?|\{lead_score\},|\{score_before\},|[Tt]he|[Aa]n?|that|[Vv]ersus|vs\.?) $")
+TEAM_OK_AFTER = re.compile(r"^(?: ball\b| \{lead_score\}| \{score_before\}| \d)")
 
 
 def rules():
@@ -67,8 +80,10 @@ def check_line(rule, line):
     spk = rule.get("speaker", "")
     ev = rule.get("event", "")
     low = line.lower()
-    if spk == "analyst" and PRESCRIBE.search(line) and not OPINION.search(line):
-        out.append(("take", "said as fact: make it an opinion or a plan (P13)"))
+    for sentence in re.split(r"(?<=[.!?])\s+", line):
+        if "I think" in sentence and not GUESS.search(sentence):
+            out.append(("ithink", '"I think" on an opinion: say it straight; keep it for a prediction or a guess'))
+            break
     if spk == "analyst" and not TOKEN.search(line) and not re.search(r"\d", line):
         out.append(("nobody", "names no one and nothing from this game (P14)"))
     toks = set(TOKEN.findall(line))
@@ -87,6 +102,13 @@ def check_line(rule, line):
             out.append(("flag", "a pre-snap foul with no flag (P9)"))
     if re.search(r"\{clock\} (left|to go)|\bat \{clock\}", line):
         out.append(("clock", '"left" twice: {clock} already says it'))
+    for m in TEAM.finditer(line):
+        if not (TEAM_OK_BEFORE.search(line[:m.start()]) or TEAM_OK_AFTER.search(line[m.end():])):
+            out.append(("the", 'a team without "the": "the Freedom are", not "Freedom are" (Rob 2026-12-02)'))
+            break
+    # "the" after a word that already picks the team out: "Every the Freedom defender" (review 2026-12-03)
+    if re.search(r"\b(?:[Ee]very|[Ee]ach|[Ww]hole|[Mm]any|[Aa]nother|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Aa]ny|[Hh]is|[Tt]heir) the \{", line):
+        out.append(("the", 'a doubled article: "every the Freedom defender"'))
     if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE + ("{off}", "{def}")):
         out.append(("nameless", "a live call that names nobody (P5)"))
     return out
@@ -96,12 +118,13 @@ def lint_files(limit):
     found = {}
     total = 0
     for name, r in rules():
-        for line in r.get("lines", []):
+        # the plain lines and the line-link variants (`after`: said when the line before left that subject)
+        for line in r.get("lines", []) + [l for v in r.get("after", {}).values() for l in v]:
             total += 1
             for check, why in check_line(r, line):
                 found.setdefault(check, []).append(f"{name} {r['id']}: {line}  <- {why}")
     print(f"{total} lines checked")
-    for check in ("take", "nobody", "record", "bare", "filler", "flag", "nameless", "clock"):
+    for check in ("ithink", "nobody", "record", "bare", "filler", "flag", "nameless", "clock", "the"):
         hits = found.get(check, [])
         print(f"  {check:9s} {len(hits)}")
     if limit:

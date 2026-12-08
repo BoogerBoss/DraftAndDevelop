@@ -304,7 +304,8 @@
   // influence[1] x both head coaches' mean Influence / 20); 1 or 2 named players; a minor knock with
   // `scuffleInjury`; a brawl (brawlShare of scuffles) ends that day's session early and makes the news.
   // Scouting: the partner's players who practised: +starter / +depth % scouted over the two days, x the
-  // practice-reports reader's judging (0.5 + A / 20).
+  // practice-reports reader's judging (0.5 + A / 20). The new-year reset (health.json seasonBands): each joint day is
+  // revealPerDay of a game's snaps toward the reveal, for the two teams' reads of each other only (Rob 2026-12-07).
   "joint": {
     "slots": [[14, 15], [21, 22], [28, 29]],
     "want": [0.1, 0.3], "newScheme": 0.1, "second": 0.3,
@@ -312,7 +313,7 @@
     "relationship": { "liked": 0.2, "hostile": 0.08 },
     "scuffle": { "base": 0.10, "dirtiness": 0.02, "division": 0.03, "influence": [1.2, 0.4] },
     "brawlShare": 0.2, "scuffleInjury": 0.15, "scuffleInjuryTypes": ["contusion", "hand_wrist", "neck_strain"],
-    "scouting": { "starter": 4, "depth": 6 }
+    "scouting": { "starter": 4, "depth": 6 }, "revealPerDay": 0.5
   },
   "offseason": {
     "startDays": 35, "phaseWeeks": [2, 3, 4],
@@ -322,5 +323,26 @@
     "gainMax": 0.6, "youngAge": 26, "olderFactor": 0.4
   },
   // Training camp (#8, #22): the head coach's programme picks the camp preset.
-  "camp": { "programmes": { "development": "camp_development", "balanced": "camp_balanced", "safe": "camp_safe" }, "default": "balanced" }
+  "camp": { "programmes": { "development": "camp_development", "balanced": "camp_balanced", "safe": "camp_safe" }, "default": "balanced" },
+  // Preseason games (Rob 2026-12-07; mgmt preseason.h): the league's preseason count on the calendar's dates.
+  // snapPlans: by the league's count, each game's share of the snaps for a starter, a second-stringer and the rest
+  // (practice groups: first / second / the rest of the 90); any other count: starters sit the last game. A team rests
+  // its starters (their share to the second string) the week it held joint practices with that opponent.
+  // effects: a preseason win or loss lands on morale and the fans at this share of a regular game's.
+  // gate: the regular-season crowd at the season price, less attendanceDrop (a random share in the range); season-ticket
+  // holders (seasonTicketShare of the seats) pay the season price, single games singleGamePrice of it; no suites.
+  // injuries: the regular rate a team-game x injuryScale, on whoever plays, weighted by his snaps.
+  // schedule (a stub until you pick your own when you book joint practices): joint partners meet that week; the rest
+  // pair up week by week, each club taking the partner it scores best: noise, - rematch, - division, + otherConference,
+  // + liked / - hostile head coaches, - perThousandKm of travel. A team with fewer regular-season home games gets more
+  // preseason home games.
+  "preseason": {
+    "snapPlans": { "4": [[0.15, 0.45, 0.4], [0.3, 0.4, 0.3], [0.5, 0.3, 0.2], [0.0, 0.5, 0.5]],
+                   "3": [[0.15, 0.45, 0.4], [0.4, 0.35, 0.25], [0.0, 0.5, 0.5]] },
+    "restStartersJointWeek": true,
+    "effects": { "morale": 0.2, "fans": 0.2 },
+    "gate": { "seasonTicketShare": 0.75, "singleGamePrice": 0.8, "attendanceDrop": [0.0, 0.05] },
+    "injuryScale": 1.0,
+    "schedule": { "noise": 1.0, "rematch": 5.0, "division": 2.0, "otherConference": 0.3, "liked": 0.4, "hostile": 1.0, "perThousandKm": 0.25 }
+  }
 }

@@ -2,7 +2,8 @@
 
 _Status: reviewed by Rob 2026-11-19 and revised with his answers (two-level signs, agents state their demands,
 worked examples for complex facts, growth sources as signs only); the rest agreed as proposed. Group 1 of the
-implementation order. Folded into 00 and the topic docs on Rob's go._
+implementation order. Folded into 00 and the topic docs on Rob's go. Body updated to the answers 2026-12-03
+(proposal review)._
 
 ## What exists today
 - **The panel (09 6e; 00 §15):** every explained number (ratings, overall, grades, morale, contract asks, cap
@@ -83,8 +84,8 @@ real, but it lives almost entirely in one part.
 ## The design
 
 ### 1. What Why? may and may not show
-**May:** a definition and Handbook link · the value and its meter · the range behind it (numbers as a band, words
-as a span: "Good to Great") · sources, dates and number of looks · what would raise confidence, with its action ·
+**May:** a definition and Handbook link · the value and its meter · the range behind it (numbers as a band, letters
+as a letter range: "B to A−", words as a span) · sources, dates and number of looks · what would raise confidence, with its action ·
 named factors with + / ++ / − / −−, ordered by estimated size · dated events · a person's own stated demands ·
 worked examples for complex facts, using your own figures · net change over a period · a history of the
 values **you saw** · a suggestion.
@@ -98,22 +99,22 @@ teams' internal values.
 ### 2. Rules per kind of number
 | Kind | Definition, value, range, source | Contributions (part 4) | Changes (part 5) | History (part 6) |
 |---|---|---|---|---|
-| **Player rating** (fogged) | Yes; source = practice report / scout, date; what would raise it | **Temporary modifiers only**, by name and sign: rust −, morale −, playing out of position (shows his proficiency number, a visible rating) | **Net change** this season as your staff see it, with a link to Development; no sources | Your estimates over time, with the band |
+| **Player rating** (fogged) | Yes; source = practice report / scout, date; what would raise it. Other teams' players: letter and letter range (#36) | **Temporary modifiers only**, by name and sign: rust −, morale −, playing out of position (shows his proficiency number, a visible rating) | **Net change** this season as your staff see it, with a link to Development; no sources | Your estimates over time, with the band |
 | **Overall / role overall** | Yes | The role's key ratings in order of importance, each with his value; **no weights**; position proficiency | Net change | Yes |
 | **Potential** (band) | Band, meter, which scouts, what would narrow it | None. Never rating potentials, profile or curve (progression principle 9, §3) | Band changes with dates ("narrowed after the combine") | Band over time |
 | **Game / season grade** | Yes | **The plays**: tap a play for its actions and grades (07 V3). Results, not model inputs | — | Game by game |
 | **Practice grade** (own) | Yes | Factors by sign only: effort, coaching, mood, scheme understanding, fatigue (progression §5d). Personality inputs read as effort; no numbers (they would expose hidden traits) | Week by week | Weeks |
 | **Morale** | Level word | Dated reasons + / −, coach-estimated, can be wrong (05 #2–3). Teammate pull as a reason: "unsettled by WR1 (same group) −" | Dated reasons | Level steps over time |
-| **Owner standing** | Word + arrow | **By area** (e.g. results, goals, budget, behaviour, conversations; the areas are #15's to set), + / − each, plus **what the owner expects this season in words** ("playoffs or a winning record"). Feeds #15 | Dated events ("missed the playoffs") | Steps over time |
-| **Approval, fan confidence, home crowd** | Word + arrow | Factors + / − (results, prices, stars traded, press answers) | Dated events | Steps |
+| **Owner standing** | Word + arrow | **By area** (#15's five areas: Winning, Development, Culture, Goals, Money), + / − each, plus **what the owner expects this season in words** ("playoffs or a winning record"). Feeds #15 | Dated events ("missed the playoffs") | Steps over time |
+| **Approval (incl. the one Fans value), home-field advantage** | Word + arrow | Factors + / − (results, prices, stars traded, press answers) | Dated events | Steps |
 | **Contract ask** (money) | The ask, its meter, the agent | Factors + / ++ / − / −− (recent grades, age, market, other offers, agent style, mood, preferences met or unmet, your reputation tags). **Never dollars per factor.** **The agent's stated demands** in his words, which can be numbers ("about $3M more in signing bonus", "a fourth year"), fair value or not. Link to comparable contracts | Changes between rounds with the agent's reason (09 5a "priority shifts are explained") | Ask over the talks |
 | **Interest, likelihoods** (words) | Word, meter, span | Factors + / − (preferences, scheme, team mood, facilities, reputation, visit) | Dated events (a visit, a rival offer) | Steps |
 | **Your staff's effective rating** | Yes | **Full arithmetic** (exception): "calling plays like 14.7: Play-calling 16 × stretch 92 % (load 12 / 10)"; slider → stretch → shared average (04 A4) | Rating changes with dates | Yes |
 | **Your staff's ratings** | Yes, exact | None (they're true values); growth sources on his Development tab (09 6b), as players | Net change | Yes |
-| **Other clubs' staff** (words) | Word, meter, span ("Average to Good") | None | Sharpened by: interviews, reports, dates | No |
+| **Other clubs' staff** (letters, #24 Q1, #36) | Letter, meter, letter range ("C+ to B") | None | Sharpened by: interviews, reports, dates | No |
 | **Cap and contract figures** | Yes | **Full arithmetic** (exception): proration, dead money, tag formulas; links to the rulebook | Restructures, cuts | Year by year |
 | **Game-day decision advice** (#14) | The options' win probabilities (public tables) and your staff's estimated chance of success, with the meter (consistency review, Q10) | Named factors + / − (matchup, weather, range) | — | The decision log and season decision grade (#14) |
-| **Staff recommendations** | Who, his relevant rating (yours: number; others' words) | Reasons in words | — | His track record (hindsight) |
+| **Staff recommendations** | Who, his relevant rating (yours: number; others' letters) | Reasons in words | — | His track record (hindsight) |
 | **Labels** (development label, verdict, archetype, identity, load) | The label and its definition | The plain-language rule behind it, no thresholds ("most key ratings close to his potential, as your staff see it") | Dated label changes | Label steps |
 | **Facts** (stats, measurables, money) | Definition, no meter; for complex ones a **worked example with your own figures** (a signing bonus: "$10M now, counts $2M a year on the cap for 5 years; cut him after 2 and $6M hits at once") | None | — | Stats already have their own pages |
 | **Scout notes** (hidden ratings, personality, tendencies) | The note, who wrote it, when, meter | None | Notes added or withdrawn | No |
@@ -146,7 +147,7 @@ were about $3M higher."
 **Calling plays (your OC):** like **14.7** — Play-calling 16 · stretched: load 12 of capacity 10 (effectiveness 83 %)
 → 16 × (0.6 + 0.4 × 0.83). _Fix: move Cutting game film to the QC coach (Suggestion, Accept)._
 
-**Another club's DC, Defence knowledge:** **Great** ▮▮▯▯ — somewhere between Good and Elite · from your first
+**Another club's DC, Defence knowledge:** **B+** ▮▮▯▯ — somewhere between B and A− · from your first
 interview (Jan 14) and his record against you. Would sharpen it: second interview.
 
 ### 5. Doc fixes this implies
@@ -185,7 +186,7 @@ interview (Jan 14) and his record against you. Would sharpen it: second intervie
   follows the same may / may-not rules: named reasons, fogged by your sources, no internal values.
 
 ## Interactions
-- **#24 wording standard:** words are explained with word spans; attitude, amount and likelihood factors are + / −
+- **#24 wording standard:** words are explained with word spans, letters with letter ranges (#36); attitude, amount and likelihood factors are + / −
   (24-wording-standard.md).
 - **progression.md §10:** growth sources stay on the Development and Health pages. Those pages follow the same
   hidden-input rule: visible sources (snaps, practice, coaching by name: "OL coaching 14.1", 09 6a) may show their

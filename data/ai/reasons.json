@@ -1,9 +1,10 @@
 {
   // #10 league moves and news (AV8): the reason catalogue. Every transaction gets a reason code when it is logged: the
   // first `map` row whose kind matches (and whose `detail` text is in the move's detail, when given) decides; else
-  // `default`. Each code has a public line (facts are public; judgements are the deciding GM's own), and may name the
-  // philosophy scale that tipped it (`lean`: scale and the end, with the label #24 uses). {team} {other} {player} {pos}
-  // {record} {need} {detail} are filled in.
+  // `default`. Each code has a public line (facts only), and may name the philosophy scale that tipped it (`lean`: scale
+  // and the end, with the label #24 uses) and phrases per GM label (`labelPhrases`). {team} {other} {player} {pos}
+  // {record} {need} {detail} are filled in. The fog (Rob 2026-12-06): the lean, label and hot-seat phrases go only into
+  // the debug `why` (the reason code and the phrase), never the public line.
   "default": "routine",
   "bargainAsk": 0.85,
   "map": [
@@ -53,7 +54,8 @@
     "talks_stalled": { "line": "{team} and {player}'s agent break off talks for now" }
   },
   "leanPhrases": { "Ruthless": "a typical Ruthless move", "Loyal": "the loyal kind", "Aggressive": "an Aggressive GM's move",
-                   "Spends in free agency": "a big spender at work", "Trades up": "a GM who likes to move up" },
+                   "Spends in free agency": "a big spender at work", "Trades up": "a GM who likes to move up",
+                   "All in": "all in: a GM on the hot seat pushing for this season", "Playing it safe": "playing it safe: a GM on the hot seat" },
   // Public profile (#10 section 4; never ratings): perCapPercent per % of the cap his hit is, proBowl / allPro per
   // career honour (capped), starter when he started starterGames+ last season, firstRound / secondRound for a rookie,
   // qb for quarterbacks.

@@ -121,7 +121,8 @@ TEST_CASE("#5 college and country starts; notable ties kept to four good and thr
     Player& b = *ros[3];
     b.college = a.college = "Test State";
     b.age = a.age;
-    L.w.ties.erase(a.id + "|" + b.id);
+    L.w.ties.erase(a.id + "|" + b.id); // both directions: the league may already have given b a view of a
+    L.w.ties.erase(b.id + "|" + a.id);
     relations_seed_team(L.w, L.team);
     CHECK(tie_score(L.w, a.id, b.id) >= 30);
     CHECK(tie_score(L.w, b.id, a.id) >= 30);

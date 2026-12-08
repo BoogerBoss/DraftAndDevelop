@@ -2,7 +2,7 @@
 
 _Status: **approved 2026-11-29** (refresh; Rob: R-Q1 to R-Q7 yes) (the original 2026-11-18 proposal is kept below the refresh; its
 questions are replaced by R-Q1 to R-Q7). Group 11. An enhancement for the management session. Every target is a
-placeholder to tune._
+placeholder to tune. Body updated to the answers 2026-12-03 (proposal review)._
 
 
 ## Refresh 2026-11-29
@@ -176,7 +176,7 @@ over the three seeds. Kickers, punters and long snappers are left out of the rat
 | FB | report only | |
 | K / P / LS | own check: median about 72–78, 2–4 at 85+ league-wide, 90+ in at most 1 season in 5 | |
 | 85+ total | 90–200 | |
-| Rostered 90+ (existing) | 20–80, **to re-base** under the overall cap (progression.md §2: generated potential ~92; best at a position ~90–93, 94+ rare); 85+ ratios stay the main check | |
+| Rostered 90+ (existing) | **about 8–20 a season** (R2, R-Q4: reset to fit the 92 cap; was 20–80); 85+ ratios stay the main check | |
 | 94+ players | rare: under about one a decade per position league-wide | |
 
 Table: group × season (90+ / 85+), plus the top 3 overall per group in the last season. This also tells the
@@ -223,12 +223,13 @@ Over the whole run (per seed):
 
 | Check | Target (ok) |
 |---|---|
-| Different champions in 20 seasons | 10–16 |
+| Different champions in 20 seasons | **about 11–14** (R3; was 10–16); 6–9 in 10 seasons |
 | Most titles by one team | ≤ 4 |
-| Repeat champions (back-to-back) | 0–2 |
+| Repeat champions (back-to-back) | **1–4 in 20 seasons** (R3; was 0–2) |
 | Longest run of consecutive 11+ win seasons | ≤ 8 |
 | Longest playoff streak | ≤ 12 |
-| Worst-to-first division turnarounds | ≥ 2 |
+| Worst-to-first division turnarounds | **about 0.5–1.5 a season** (R3; was ≥ 2 in 20) |
+| Bottom five to champion the next season | rare to never (R3) |
 | Teams with no playoff trip in 20 seasons | ≤ 3 |
 | Spread of 20-season win totals (sd of team win %) | placeholder 0.06–0.12 |
 
@@ -246,9 +247,11 @@ Per team per season (00 §13; 03 B1, B5):
 | Teams with dead money above 20 % of the cap | 0–2 a season | |
 | Starters cut for cap reasons at the new league year | placeholder 5–20 league-wide | |
 | Cash-floor shortfalls at a block end (90 % per team, 03 B1) | 0–2 teams a block | |
-| League-wide cash below 95 % | never | ever |
 | Rollover carried into the next season, mean (% of cap) | 2–8 % | |
 | Mean cap use at week 1 (existing) | 88–99 % | |
+
+_Superseded by #17 (2026-11-27): the "League-wide cash below 95 %" FAIL row is removed; #17 drops the league-wide
+minimum (`leagueCashFloorPercent`). The per-team cash floor stays._
 
 Table: team × season heat map of cap use and dead money (for one seed), plus the worst 5 team-seasons with why.
 

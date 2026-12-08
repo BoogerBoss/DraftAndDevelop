@@ -65,6 +65,17 @@ inline void apply_coaching(const CoachingRecord& r, fsim::Team& team)
     team.dc.concentration = trait(r.defCaller.concentration);
     team.dc.clutch = trait(r.defCaller.clutch);
     team.dc.resilience = trait(r.defCaller.resilience);
+    // #95 tendencies (1-20, the sim's scale): the sim reads the calling seat's (Game::caller_tend), so they go on
+    // whoever calls each side - the head coach when he takes it. Offence: run <-> pass and tempo; defence: its
+    // caller's run <-> pass (the box). Patience and trick plays are the head coach's (the sim reads neither yet).
+    // Until 2026-12-02 only aggression was sent, so every play-caller played 10 (#14 B4 item 7).
+    fsim::CoachTendencies& off = r.hcCallsOffence ? team.hc.tend : team.oc.tend;
+    off.pass_first = trait(r.offRunPass);
+    off.tempo = trait(r.offTempo);
+    fsim::CoachTendencies& def = r.hcCallsDefence ? team.hc.tend : team.dc.tend;
+    def.pass_first = trait(r.defRunPass);
+    team.hc.tend.patience = trait(r.hcPatience);
+    team.hc.tend.trick_plays = trait(r.trickPlays);
 }
 
 } // namespace fmgmt

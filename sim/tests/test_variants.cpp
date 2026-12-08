@@ -7,6 +7,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -15,7 +16,7 @@ namespace {
 PassSetup base_setup(Coverage cov, std::uint64_t seed)
 {
     PassSetup s;
-    s.play = 2;
+    s.play = play_id("smash");
     s.coverage = cov;
     s.full_line = true;
     s.disguise = 0;
@@ -155,7 +156,7 @@ TEST_CASE("Sky puts the force on the rotation side: outside runs at it gain less
     CHECK(at < at_weak);
 }
 
-TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in about the planned shares")
+TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in about the planned shares" * doctest::test_suite("slow"))
 {
     int c3 = 0, buzz = 0, sky = 0, cloud = 0, weak = 0, c0 = 0, c6 = 0, c8 = 0, calls = 0;
     int c0v[3] = {0, 0, 0};
@@ -241,7 +242,7 @@ TEST_CASE("Cover 6: the half side gives up the honey hole, the quarters side tak
     double yd[2] = {0, 0}, n[2] = {0, 0};
     for (int i = 0; i < 600; ++i) {
         PassSetup s = base_setup(Coverage::Cover6, 81000 + std::uint64_t(i));
-        s.play = 2;
+        s.play = play_id("smash");
         s.personnel = 10;
         const PassReport r = PassPlay(s).run();
         if (r.target < 0 || r.target > 3 || r.outcome == PassOutcome::Sack) continue;

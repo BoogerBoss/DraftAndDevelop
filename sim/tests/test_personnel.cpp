@@ -4,6 +4,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -40,7 +41,7 @@ TEST_CASE("11 personnel puts a tight end in-line next to the tackle")
     CHECK(PassPlay(ten).tight_end() == -1);
 }
 
-TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward the tight end")
+TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward the tight end" * doctest::test_suite("slow"))
 {
     double y10 = 0, y_ps = 0, y_bs = 0;
     int n = 0;
@@ -65,7 +66,7 @@ TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward 
     CHECK(y_ps / n > y_bs / n - 0.15);
 }
 
-TEST_CASE("the tight end releases outside the end: passes from 11 personnel aren't sacked more")
+TEST_CASE("the tight end releases outside the end: passes from 11 personnel aren't sacked more" * doctest::test_suite("slow"))
 {
     int sacks10 = 0, sacks11 = 0, n = 0, te_targets = 0;
     for (int k = 0; k < 12; ++k) {
@@ -121,7 +122,7 @@ TEST_CASE("the tight end runs the stick in the quick game and is thrown to on it
     for (int k = 0; k < 40; ++k) {
         for (int c = 0; c < kCoverageCount; ++c) {
             PassSetup s = te_setup(-1, static_cast<Coverage>(c), 6600 + std::uint64_t(k * 17 + c), (k & 1) ? 1 : -1);
-            s.play = 4; // curl-flat
+            s.play = play_id("curl_flat"); // curl-flat
             PassPlay p(s);
             CHECK(p.route_of(p.tight_end()) == Route::Hitch);
             CHECK(p.route_of(p.tight_end() == 1 ? 2 : 1) == Route::Flat); // the other slot keeps his flat
@@ -138,14 +139,14 @@ TEST_CASE("tight-end concepts: routes and the read follow his side")
 {
     for (int side : {1, -1}) {
         PassSetup s = te_setup(-1, Coverage::Cover3, 515, side);
-        s.play = 6; // Y-option
+        s.play = play_id("y_option"); // Y-option
         PassPlay p(s);
         const int te = p.tight_end();
         CHECK(p.route_of(te) == Route::Option);
         CHECK(p.route_of(te == 1 ? 0 : 3) == Route::Go);     // #1 on his side clears
         CHECK(p.route_of(te == 1 ? 3 : 0) == Route::Dig);    // #1 away runs the dig
         CHECK(p.route_of(te == 1 ? 2 : 1) == Route::Drag);   // #2 away drags underneath
-        s.play = 7; // stick-nod
+        s.play = play_id("stick_nod"); // stick-nod
         PassPlay q(s);
         CHECK(q.route_of(q.tight_end()) == Route::StickNod);
     }
@@ -158,7 +159,7 @@ TEST_CASE("the Y-option: away from man leverage, a sit against zone; thrown to h
     for (int k = 0; k < 30; ++k) {
         for (int c = 0; c < kCoverageCount; ++c) {
             PassSetup s = te_setup(-1, static_cast<Coverage>(c), 3300 + std::uint64_t(k * 19 + c), (k & 1) ? 1 : -1);
-            s.play = 6;
+            s.play = play_id("y_option");
             PassPlay p(s);
             const PassReport& r = p.run();
             if (r.target < 0) continue;
@@ -183,7 +184,7 @@ TEST_CASE("play-action: the QB and the back carry out the fake, and the box bite
     int n = 0;
     for (int k = 0; k < 40; ++k) {
         PassSetup s = te_setup(-1, Coverage::Cover3, 2200 + std::uint64_t(k), (k & 1) ? 1 : -1);
-        s.play = 8;
+        s.play = play_id("pa_cross");
         PassPlay p(s);
         while (p.world().time() < Scalar(0.45)) p.step();
         // The fake: the QB has met the back, the back is heading into the line.
@@ -195,7 +196,7 @@ TEST_CASE("play-action: the QB and the back carry out the fake, and the box bite
         while (u.world().time() < Scalar(0.85)) u.step();
         for (int d = 0; d < 7; ++d)
             if (u.job(d) == Job::Hook) hook_pa += u.world().body(u.defender(d)).pos.x;
-        s.play = 3; // dagger: a straight dropback
+        s.play = play_id("dagger"); // dagger: a straight dropback
         PassPlay q(s);
         while (q.world().time() < Scalar(0.85)) q.step();
         for (int d = 0; d < 7; ++d)
@@ -213,7 +214,7 @@ TEST_CASE("play-action: the tight end's cross is the first read")
     for (int k = 0; k < 30; ++k) {
         for (int c = 0; c < kCoverageCount; ++c) {
             PassSetup s = te_setup(-1, static_cast<Coverage>(c), 4400 + std::uint64_t(k * 13 + c), (k & 1) ? 1 : -1);
-            s.play = 8;
+            s.play = play_id("pa_cross");
             PassPlay p(s);
             const PassReport& r = p.run();
             if (r.target < 0) continue;
@@ -225,7 +226,7 @@ TEST_CASE("play-action: the tight end's cross is the first read")
     CHECK(targets > n * 4 / 10);
 }
 
-TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't drag on")
+TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't drag on" * doctest::test_suite("slow"))
 {
     // Rulebook sections 15 (the catch: distance) and 18 (tackling: arm tackles and wraps resolve).
     int deep = 0, caught = 0;
@@ -261,7 +262,7 @@ TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't 
     CHECK(after_first / std::max(1, with_attempt) < 9);
 }
 
-TEST_CASE("ball tracking decides deep catches")
+TEST_CASE("ball tracking decides deep catches" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: on a deep ball the distance and adjustment penalties scale with ball
     // tracking, and it sets how far he can adjust to it.
@@ -288,7 +289,7 @@ TEST_CASE("ball tracking decides deep catches")
     CHECK(elite > poor + 8);
 }
 
-TEST_CASE("a wide-open receiver holds an on-target ball, short or deep")
+TEST_CASE("a wide-open receiver holds an on-target ball, short or deep" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: deep difficulty is placement and coverage, not dropping open balls.
     int n_short = 0, held_short = 0, n_deep = 0, held_deep = 0;
@@ -320,7 +321,7 @@ TEST_CASE("a wide-open receiver holds an on-target ball, short or deep")
     CHECK(held_deep > n_deep * 80 / 100);
 }
 
-TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement and ball skills")
+TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement and ball skills" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: a defender at the ball first (placed by how close the flight passes him),
     // the swipe at the catch point, and balls tipped off a receiver's hands in traffic.
@@ -362,7 +363,7 @@ TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement
     CHECK(elite.touched > poor.touched);
 }
 
-TEST_CASE("a hard catch costs the receiver more speed than an easy one")
+TEST_CASE("a hard catch costs the receiver more speed than an easy one" * doctest::test_suite("slow"))
 {
     // Rulebook section 15: the catch costs 35-95% of his velocity by how hard it was.
     double easy_yac = 0, hard_yac = 0;
@@ -452,7 +453,7 @@ TEST_CASE("heavy sets are deterministic, runs and passes")
         for (int run : {-1, 0, 5}) {
             PassSetup s = te_setup(run, Coverage::Cover1, 777, 1);
             s.personnel = pers;
-            s.play = 8;
+            s.play = play_id("pa_cross");
             PassPlay a(s), b(s);
             a.run();
             b.run();
@@ -491,7 +492,7 @@ TEST_CASE("against Cover 3, runs from 12 and 21 make about what 11 does")
     CHECK(y21 > y11 - 0.5);
 }
 
-TEST_CASE("the play caller picks personnel by situation")
+TEST_CASE("the play caller picks personnel by situation" * doctest::test_suite("slow"))
 {
     int short_heavy = 0, short_n = 0, long_ten = 0, long_n = 0, normal_11 = 0, normal_n = 0;
     for (int g = 0; g < 20; ++g) {
@@ -521,7 +522,7 @@ TEST_CASE("the play caller picks personnel by situation")
     CHECK(double(normal_11) / normal_n > 0.5);
 }
 
-TEST_CASE("the defensive tackles' anchor rating holds up runs at them")
+TEST_CASE("the defensive tackles' anchor rating holds up runs at them" * doctest::test_suite("slow"))
 {
     // The run roll reads a defender's hold - his strength and his anchor, half each - against the blocker's
     // strength (rulebook 16): two anchor-99 tackles give up less on the inside runs than two anchor-40s.

@@ -1,7 +1,10 @@
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/direction.h"
 
+#include <cstdint>
+#include <map>
 #include <algorithm>
 #include <cmath>
 
@@ -147,10 +150,36 @@ SeasonOutlook season_outlook(const World& w, const std::string& team)
     return o;
 }
 
+std::array<double, 4> horizon_weights_uncached(const World& w, const std::string& team, double lean);
+
 std::array<double, 4> horizon_weights(const World& w, const std::string& team)
 {
-    const Json& rows = V(w).at("horizon");
     const double lean = effective_lean(w, team);
+    // #46: called millions of times a season (inside every team's read of a player), so the answer is kept per team
+    // and reused while every input is unchanged: the World and day (league strength is per day), the season, its
+    // games played and state, the team's direction and lean. Any change recomputes it, so nothing reads a stale value.
+    struct Key {
+        std::uint64_t serial = 0;
+        int day = -1, season = -1, year = -1;
+        std::size_t results = 0, games = 0;
+        bool complete = false;
+        std::string direction;
+        double lean = -1, hotSeat = -1;
+        bool operator==(const Key&) const = default;
+    };
+    static std::map<std::string, std::pair<Key, std::array<double, 4>>> memo;
+    const auto tf = w.teams.find(team);
+    const Key key{w.serial, w.today, w.season.season, w.year.season, w.season.results.size(), w.season.schedule.games.size(), w.season.complete,
+                  tf == w.teams.end() ? std::string() : tf->second.direction, lean, hot_seat_horizon_pull(w, team)};
+    if (auto m = memo.find(team); m != memo.end() && m->second.first == key) return m->second.second;
+    std::array<double, 4>& out = (memo[team] = {key, {}}).second;
+    out = horizon_weights_uncached(w, team, lean);
+    return out;
+}
+
+std::array<double, 4> horizon_weights_uncached(const World& w, const std::string& team, double lean)
+{
+    const Json& rows = V(w).at("horizon");
     std::array<double, 4> wt{};
     for (std::size_t y = 0; y < 4; ++y) wt[y] = interp_rows(rows, lean, y + 1);
     // #80: a team's direction replaces its GM's lean (the lean still nudges inside it)
@@ -162,6 +191,11 @@ std::array<double, 4> horizon_weights(const World& w, const std::string& team)
     }
     double sum = wt[0] + wt[1] + wt[2] + wt[3];
     for (auto& x : wt) x /= sum;
+    // #125: a GM on the hot seat leans toward Win now's weights (All in all the way at full pressure, the others a quarter)
+    if (const double pull = hot_seat_horizon_pull(w, team); pull > 0) {
+        const std::array<double, 4> wn = direction_weights(w, "win_now");
+        for (std::size_t y = 0; y < 4; ++y) wt[y] = (1.0 - pull) * wt[y] + pull * wn[y];
+    }
     const double worth = season_outlook(w, team).worth;
     const double lost = wt[0] * (1.0 - worth);
     const double rest = wt[1] + wt[2] + wt[3];

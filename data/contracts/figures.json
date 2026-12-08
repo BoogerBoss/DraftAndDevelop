@@ -67,7 +67,6 @@
   // B10: holdout fines (2026): veterans $60K a day of camp; rookie contracts $45K; minicamp total ~$108K.
   "fines": { "campVeteranPerDay": 60000, "campRookiePerDay": 45000, "minicamp": [17986, 35973, 53952] },
   // Post-June-1 designations per year.
-  "postJune1Designations": 2,
-  // In-season changes to a contract count this year only if filed by the Monday of this week.
-  "inSeasonChangeDeadlineWeek": 10
+  "postJune1Designations": 2
+  // (the week-10 in-season deadline is gone, Rob 2026-12-01: deals change up to the last regular-season game)
 }

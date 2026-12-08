@@ -49,6 +49,7 @@ void tire(SkillRatings& s, Scalar energy, const EnergyRules& r)
     s.each_mental_split([&](int& v) { v = lower(v, m); });
     s.each_physical_split([&](int& v) { v = lower(v, p); });
     s.each_movement([&](int& v) { v = lower(v, p); }); // #89 13-15: physical, they tire as speed does
+    card_tire(s.card, p, t, m); // (the card)
 }
 
 void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
@@ -63,6 +64,7 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
     if (s.run_footwork >= 0) s.run_footwork = lower(s.run_footwork, p);
     for (int* v : {&s.run_technique, &s.run_power, &s.speed_rush, &s.double_teams, &s.lead_block})
         if (*v >= 0) *v = lower(*v, t);
+    card_tire(s.card, p, t, m); // (the card)
 }
 
 void tire(QbRatings& s, Scalar energy, const EnergyRules& r)
@@ -73,6 +75,7 @@ void tire(QbRatings& s, Scalar energy, const EnergyRules& r)
     s.each_accuracy([&](int& v) { v = lower(v, tp); });
     s.each_mental([&](int& v) { v = lower(v, mp); });
     s.pocket = lower(s.pocket, points(energy, r.mental, r));
+    card_tire(s.card, points(energy, r.physical, r), points(energy, r.technical, r), points(energy, r.mental, r)); // (the card)
 }
 
 const char* energy_word(Scalar energy)

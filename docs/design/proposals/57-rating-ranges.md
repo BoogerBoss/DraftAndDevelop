@@ -53,8 +53,8 @@ a tight end with a cornerback's legs.
 4. **The other physical ratings, the same method** (each gets its real measurable and a range by position):
    - acceleration: the 10-yard split;
    - agility and change of direction: the 3-cone and short shuttle;
-   - strength: the bench press reps and play strength;
-   - jumping reach: vertical and broad jump, with his height and arms.
+   - strength: no drill sets it; the bench press is shown only, made from strength and body weight (table below);
+   - jumping reach: the vertical; the broad jump is shown only, and height and arms stay out of it (point 12).
 
    Balance, stamina, toughness and recovery have no combine number; they get a typical, elite and ceiling by
    position, set from the soak rather than from real measurables.
@@ -88,6 +88,7 @@ a tight end with a cornerback's legs.
    RBs and WRs, so their centres rise. Changes from today's centres:
    - agility: QB 70→83, FB 68→77, TE 72→81, LB 76→82, S 82→87, DL 66→69, Edge 76→78, RB 88→86;
    - change of direction: QB 68→78, TE 70→76, FB 66→75, LB 74→79, DL 60→64, Edge 72→73, RB 87→80, WR 85→82, CB 89→86, S 82→84;
+   - acceleration (the split's scale, Rob 2026-12-03 proposal review): QB 72→79, RB 91→87, FB 76→77, TE 79→82, DL 76→73, Edge 85→80, S 87→88 (WR, OL, LB, CB unchanged);
    - jumping reach (the vertical's scale): WR 82→75, TE 74→67, CB 82→76, Edge 70→65, DL 58→53, RB 74→71, QB 60→58, S 78→76, FB 60→64.
 
    **The sim reads these ratings,** so the sim session needs the new centres. Overall targets are re-tuned in the
@@ -95,21 +96,21 @@ a tight end with a cornerback's legs.
 10. **Ranges** (time or inches, rating in brackets; "99+" = past 99 on the scale, so 99 with the ceiling odds; "~" =
     estimated, no best-ever on record; DL typical blends DT and Edge):
 
-    **Acceleration (10-yard split; typical stays at today's centre)**
+    **Acceleration (10-yard split; typical follows the drill's scale, Rob 2026-12-03)**
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|
-    | QB | 1.64 (72) | 1.51 (92) | ~1.47 (96) |
-    | RB | 1.56 (91) | 1.46 (97) | 1.4 (99+) |
-    | FB | 1.66 (76) | 1.55 (88) | ~1.51 (92) |
+    | QB | 1.64 (79) | 1.51 (92) | ~1.47 (96) |
+    | RB | 1.56 (87) | 1.46 (97) | 1.4 (99+) |
+    | FB | 1.66 (77) | 1.55 (88) | ~1.51 (92) |
     | WR | 1.54 (89) | 1.46 (97) | 1.43 (99+) |
-    | TE | 1.61 (79) | 1.51 (92) | ~1.47 (96) |
+    | TE | 1.61 (82) | 1.51 (92) | ~1.47 (96) |
     | OL | 1.77 (66) | 1.66 (77) | ~1.62 (81) |
-    | DL | 1.7 (76) | 1.62 (81) | 1.59 (84) |
-    | Edge | 1.63 (85) | 1.54 (89) | ~1.5 (93) |
+    | DL | 1.7 (73) | 1.62 (81) | 1.59 (84) |
+    | Edge | 1.63 (80) | 1.54 (89) | ~1.5 (93) |
     | LB | 1.59 (84) | 1.5 (93) | ~1.46 (97) |
     | CB | 1.53 (90) | 1.46 (97) | ~1.42 (99+) |
-    | S | 1.55 (87) | 1.46 (97) | ~1.42 (99+) |
+    | S | 1.55 (88) | 1.46 (97) | ~1.42 (99+) |
 
     **Agility (3-cone)**
 
@@ -177,7 +178,7 @@ a tight end with a cornerback's legs.
 - No generated or grown player is past his position's ceiling except the rare freak rate.
 - Each position's elite share is about 2–3 %; the top speed at each position across 20 seasons sits near the ceiling.
 - Combine 40 means and spreads by position match the research within a few hundredths.
-- No change to today's typical starters (the centres don't move).
+- Starters keep their overall after the re-tuning (point 9's centres move; the overall targets follow).
 
 ## Interactions
 #2 generation · progression caps · #34 grid · #38 combine news · #36 scouting reports · editors · the sim's speed

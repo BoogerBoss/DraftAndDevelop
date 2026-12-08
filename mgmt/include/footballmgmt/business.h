@@ -8,6 +8,7 @@
 namespace fmgmt {
 
 class World;
+struct GameResult;
 
 std::string business_layer(const World& w); // off | delegate | full ("light" in older data reads as delegate)
 
@@ -20,6 +21,11 @@ void business_new_league_year(World& w, int season); // called before w.year mov
 void business_home_game(World& w, const std::string& home, const std::string& away, bool playoff);
 // Each game week for a team that played: fan satisfaction by type, fan confidence, merchandise.
 void fans_week(World& w, const std::string& team);
+// Preseason (Rob 2026-12-07): a preseason result moves the fans `scale` of what the same result would in a regular week;
+// the gate sells season-ticket seats at the season price and single games at preseason.gate.singleGamePrice of it, to
+// the regular-season crowd less 0-5 %.
+void fans_preseason_game(World& w, const std::string& team, const GameResult& result, double scale);
+void business_preseason_gate(World& w, const std::string& home, const std::string& away);
 // The season's books close: TV, the operating result, the fan mix shifts.
 void business_season_end(World& w);
 
@@ -47,5 +53,6 @@ double facility_cost_mult(const World& w, const std::string& team);
 // Media approval points from the PR director (fit and trait); `incidentShield` multiplies the incident penalty.
 double pr_media_term(const World& w, const std::string& team);
 double pr_incident_shield(const World& w, const std::string& team);
+double business_role_term(const World& w, const std::string& team, const std::string& role); // a business role's fit term (#23 reads the marketing director)
 
 } // namespace fmgmt

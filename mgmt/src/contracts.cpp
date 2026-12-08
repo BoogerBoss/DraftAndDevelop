@@ -620,7 +620,7 @@ std::string restructure(World& w, const std::string& team, const std::string& id
     const int s = cap_season(w);
     ContractYear* y = c.year(s);
     if (!y || y->isVoid) return "no salary this season";
-    if (w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek) return "too late in the season to restructure";
+    if (const std::string lock = season_terms_lock(w); !lock.empty()) return lock;
     const Money minS = minimum_salary(w, credited_of(w, id), s);
     if (amount <= 0 || y->base - amount < minS) return "can only convert base salary above the minimum";
     y->base -= amount;
@@ -661,6 +661,12 @@ std::string rookie_deal_lock(const World& w, const Contract& c)
     if (played > n) return "";
     if (played == n && w.year.season == s && !w.year.weekGames.empty() && w.today > w.year.weekGames.back()) return "";
     return "rookie deals can't change until after his " + std::to_string(n) + (n == 3 ? "rd" : "th") + " season's last regular-season game";
+}
+
+std::string season_terms_lock(const World& w)
+{
+    if (w.year.weekGames.empty() || w.today <= w.year.weekGames.back() || w.today >= w.year.nextStart) return "";
+    return "this season's terms are set after its last regular-season game (until the new league year)";
 }
 
 std::string raise_lock(const World& w, const Contract& c)
@@ -764,7 +770,20 @@ std::string rework_contract(World& w, const std::string& team, const std::string
     if (const std::string lock = rookie_deal_lock(w, c); !lock.empty()) return lock;
     if (r.raise > 0)
         if (const std::string lock = raise_lock(w, c); !lock.empty()) return lock;
-    if (w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek) return "too late in the season to change a deal";
+    if (const std::string lock = season_terms_lock(w); !lock.empty()) return lock;
+    // #40 pay cuts and taking less: he says yes only to a cut that leaves him at least what he expects to keep
+    if (r.payCut > 0) {
+        const Money most = acceptable_pay_cut(w, id);
+        const KeepView k = expected_keep(w, id, s);
+        const Money asked = k.years ? std::max<Money>(0, k.pay / k.years - r.payCut) : 0;
+        pay_cut_sting(w, team, id, asked);
+        if (r.payCut > most) {
+            const Money keepApy = k.years ? k.keep / k.years : 0;
+            if (k.years && static_cast<double>(asked) < static_cast<double>(keepApy) * (1.0 - w.negotiationData.at("payCut").value("lowballUnder", 0.15))) agent_event(w, id, team, "lowball");
+            w.log_tx(team, "pay_cut_refused", id, "refused a pay cut of " + money_m(r.payCut) + " a year: he expects to keep about " + money_m(keepApy) + " a year");
+            return "he won't take that cut: he expects to keep about " + money_m(keepApy) + " a year of his deal";
+        }
+    }
     const Contract before = c;
     const int cred = credited_of(w, id);
     Money guarLeft = r.addGuarantee;
@@ -794,7 +813,7 @@ std::string rework_contract(World& w, const std::string& team, const std::string
     ++c.renegotiations;
     std::string line;
     for (const auto& x : parts) line += (line.empty() ? "" : ", ") + x;
-    w.log_tx(team, "rework", id, "Rework (no new years): " + line);
+    w.log_tx(team, r.payCut > 0 && r.raise == 0 && r.addGuarantee == 0 ? "pay_cut" : "rework", id, "Rework (no new years): " + line);
     record_deal(w, team, id, "rework"); // #72
     return "";
 }
@@ -810,7 +829,8 @@ std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const 
     const Contract& c = it->second;
     const std::string rookie = rookie_deal_lock(w, c), raise = raise_lock(w, c);
     const bool tagged = c.kind == "franchise" || c.kind == "transition";
-    const bool late = w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek;
+    const std::string seasonLock = season_terms_lock(w);
+    const bool late = !seasonLock.empty();
     DealKind e{"extension", true, "new money from next season: tears up and replaces the years he has left"};
     if (!rookie.empty()) e = {"extension", false, rookie};
     else if (!raise.empty()) e = {"extension", false, raise};
@@ -818,14 +838,14 @@ std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const 
     out.push_back(e);
     DealKind rw{"rework", true, "no new years: a raise, more guarantees or a pay cut"};
     if (!rookie.empty()) rw = {"rework", false, rookie};
-    else if (late) rw = {"rework", false, "too late in the season to change a deal"};
+    else if (late) rw = {"rework", false, seasonLock};
     out.push_back(rw);
     DealKind rs{"restructure", true, "base salary into a signing bonus for cap room now (spread over the years left, up to 5)"};
     const ContractYear* y = c.year(cap_season(w));
     if (!full_model(w)) rs = {"restructure", false, "restructures need the full cap model"};
     else if (tagged) rs = {"restructure", false, "a tag is a one-year tender: it can't be restructured"};
     else if (!y || y->isVoid) rs = {"restructure", false, "no salary this season"};
-    else if (late) rs = {"restructure", false, "too late in the season to restructure"};
+    else if (late) rs = {"restructure", false, seasonLock};
     else if (y->base <= minimum_salary(w, credited_of(w, id), cap_season(w))) rs = {"restructure", false, "his base is already the minimum"};
     out.push_back(rs);
     return out;

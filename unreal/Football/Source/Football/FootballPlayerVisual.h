@@ -2,7 +2,25 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "FootballPlayerVisual.generated.h"
+
+// The QB's throw: Rob's Rokoko capture (QB_ThrowRokoko, art/qb/rokoko_qb.py; Rob 2026-12-03: every throw);
+// -FootballMixamoThrow: the Mixamo one (QB_ThrowMocap, art/qb/mocap_throw.py); -FootballKeyedThrow: the hand-keyed QB_Throw.
+enum class EFootballQbThrow : uint8 { Keyed, Mixamo, Rokoko };
+inline EFootballQbThrow FootballQbThrow()
+{
+	static const EFootballQbThrow t = FParse::Param(FCommandLine::Get(), TEXT("FootballKeyedThrow")) ? EFootballQbThrow::Keyed
+		: FParse::Param(FCommandLine::Get(), TEXT("FootballMixamoThrow")) ? EFootballQbThrow::Mixamo : EFootballQbThrow::Rokoko;
+	return t;
+}
+// The shotgun 1-step drop from the same capture (QB_Drop_Gun1R); -FootballKeyedDrops: the hand-keyed QB_Drop_Gun1.
+inline bool FootballRokokoDrops()
+{
+	static const bool b = !FParse::Param(FCommandLine::Get(), TEXT("FootballKeyedDrops"));
+	return b;
+}
 
 class UAnimSequence;
 struct FTransformTrajectory;
@@ -41,8 +59,14 @@ public:
 	AFootballPlayerVisual();
 
 	void SetTeam(bool bOffense);
+	// The uniform (3D roadmap step 6): the mannequin painted in the jersey colour (its joints in the trim) and the number
+	// on his chest and back. Number < 0: none. On the Meshy body (the default) the jersey and trim go
+	// on its team material and the number on its jersey.
+	void SetUniform(const FLinearColor& Jersey, const FLinearColor& Trim, int32 Number);
 	void SetBodyScale(float Scale);
 	FVector GetHandLocation() const;
+	// Where the held ball is drawn: 8 cm ahead of the right wrist (the way he faces), or in the mocap throw, in his palm.
+	FVector GetBallLocation() const;
 	void ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds);
 	// Animation step 2: the body's path for motion matching (world space, -1 s .. +1 s: the actor's location and yaw;
 	// FootballLookAhead). bValid false: no path (pre-snap): step 1's clips play.
@@ -203,6 +227,10 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Mesh;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UPhysicalAnimationComponent> PhysicalAnimation;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> TeamDisc;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> NumberBack;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> NumberFront;
+	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> UniformMids;
+	void PlaceNumbers(); // on the chest bone, out of the chest and the back (from the reference pose)
 
 	UPROPERTY() TObjectPtr<UAnimSequence> IdleAnim;
 	UPROPERTY() TObjectPtr<UAnimSequence> WalkFwd;
@@ -226,6 +254,10 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
 	// The QB's clips (Content/Animation/QB): the drops in QbDrops' order, the throw, the set's shuffle.
 	UPROPERTY() TObjectPtr<UAnimSequence> QbClips[QbClipShuffle + 1];
+	UPROPERTY() TObjectPtr<UAnimSequence> QbMocapThrow; // the mocap throw in play (Rokoko or Mixamo), the ball in his palm
+	UPROPERTY() TObjectPtr<UAnimSequence> QbMixamoThrow; // QB_ThrowMocap (art/qb/mocap_throw.py)
+	UPROPERTY() TObjectPtr<UAnimSequence> QbRokokoThrow; // QB_ThrowRokoko (art/qb/rokoko_qb.py)
+	UPROPERTY() TObjectPtr<UAnimSequence> QbRokokoDrop[1]; // QB_Drop_Gun1R (art/qb/rokoko_qb.py)
 	float QbTurn = 0.f, QbTurnHold = 0.f, QbTurnFix = 0.f; // degrees the drawn body is turned from his facing now; held
 	                                                        // (HoldQbTurn); still to ease out (ShowQb)
 	bool bQbTurnHeld = false;

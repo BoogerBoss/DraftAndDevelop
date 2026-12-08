@@ -3,7 +3,7 @@
 //
 //  Hot:     the count (protect.cpp) leaves a rusher unaccounted and the QB knew the side: once that
 //           side's blitzer is through the line unblocked, he throws the sight receiver. A receiver
-//           whose key blitzes converts to his sight route (a quick slant settling at 5-6).
+//           whose key blitzes converts to his sight route (a quick slant, 30 deg off the line to about 4 yd).
 //  Tex:     the defensive tackle crashes out into the offensive tackle, the end jabs upfield, then
 //           loops inside behind him; when the end crosses between the two blockers they roll to
 //           pass him off - clean (they exchange), late, or free (nobody has him).
@@ -258,7 +258,8 @@ void PassPlay::pressure_after_step()
             // took sacks from 5.5% to 8.9%, Tex's 6.9%): 0.75, 0.88 when the centre zones.
             if (setup_.stunt_kind == StuntKind::Twist) base = (half_slide() || full_slide()) ? Scalar(0.88) : Scalar(0.75);
             const int gi = pair_ol_[kt], ti = pair_ol_[ke];
-            const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].anticipation) + unit(setup_.line[std::size_t(ti)].anticipation));
+            // (#92: seeing the stunt is the blockers' play recognition - anticipation until it's sent)
+            const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].recog_r()) + unit(setup_.line[std::size_t(ti)].recog_r()));
             const Scalar p = clamp(base + Scalar(0.30) * (ant - Scalar(0.70)) - Scalar(0.25) * (unit(setup_.rush[ke].speed) - Scalar(0.70)) -
                                        (stunt_pick_ ? Scalar(0.15) : Scalar(0)),
                                    Scalar(0.10), Scalar(0.95));
@@ -345,7 +346,7 @@ void PassPlay::pressure_after_step()
 }
 
 // Sight routes (13 5.2): a receiver whose key - a defender lined up over him, within 4 yd across -
-// blitzes converts to a quick slant settling at 5-6 yd, if he reads it (0.5 + 0.45 x anticipation),
+// blitzes converts to a quick slant (2 yd, then 30 deg off the line to about 4 yd deep), if he reads it (0.5 + 0.45 x anticipation),
 // before 0.6 s and while he's shallower than 5 yd.
 void PassPlay::sight_routes()
 {
@@ -364,7 +365,7 @@ void PassPlay::sight_routes()
             sight_rolled_[u] = true;
             if (rng01() < Scalar(0.5) + Scalar(0.45) * unit(setup_.receivers[u].anticipation)) {
                 const Scalar in = start_[u].y >= 0 ? Scalar(-1) : Scalar(1);
-                Vec2 a = start_[u] + Vec2{yards(2), 0}, b = start_[u] + Vec2{yards(5.5), in * yards(4)};
+                Vec2 a = start_[u] + Vec2{yards(2), 0}, b = start_[u] + Vec2{yards(4.3), in * yards(4)}; // 30 deg off the line (#167)
                 paths_[u] = {a, b};
                 waypoint_[u] = r.pos.x >= a.x - Scalar(1) ? 1 : 0;
                 report_.sight_converted = true;
@@ -385,7 +386,7 @@ bool PassPlay::presnap_hot()
     // Still free (blitzer_free): a blitzer picked up a moment after he crossed the line isn't the
     // hot any more.
     if (hot_blitzer_ >= 0 && !blitzer_free(hot_blitzer_)) return false;
-    const Scalar d = unit(setup_.qb.decisions);
+    const Scalar d = unit(setup_.qb.presnap_r()); // (#89 one owner, Rob 2026-12-02: pre-snap: he knew the hot)
     const int i = hot_rcv_;
     if (window_of(i) < Scalar(0.9) - Scalar(0.4) * d || w_.body(receivers_[std::size_t(i)]).pos.x < yards(1)) return false;
     if (rng01() >= w_.chance(Scalar(0.3) + Scalar(0.4) * d)) return false;

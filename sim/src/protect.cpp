@@ -293,13 +293,13 @@ void PassPlay::declare_protection(bool run)
     }
     if (p == Protection::BOB) {
         back_release_ = scan_ ? Scalar(0.9) : Scalar(0.6);
-        helper_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup_.line[2].anticipation))));
+        helper_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup_.line[2].recog_r())))); // (#92: play recognition)
     }
     if (chip_side_ != 0) back_release_ = kChipWindow; // out by then, chip or no chip
     if (half_slide() || full_slide()) {
         back_release_ = scan_ ? Scalar(0.9) : chip_side_ != 0 ? kChipWindow : Scalar(0.6);
         // A zone blocker reads entry into his gap with his normal lag; he isn't late (13 4.3).
-        helper_sees_ = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(helper_ol_)].anticipation))));
+        helper_sees_ = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(helper_ol_)].recog_r())))); // (#92)
     }
 }
 
@@ -373,6 +373,10 @@ Protection PassPlay::call_protection(int threats, const int per_side[2], int sli
 
 // A full slide's free zone blockers (13 4.3, zone rule): each owns his slide-side gap and picks up the
 // first blitzer into it (closest to the QB first) once he reads it; the back has the backside end.
+// #92 (Rob 2026-12-02): how late a blocker sees a blitzer entering his gap - 4 ticks at play recognition 70 (a
+// blocker's default; as before, when every blocker saw him 4 ticks late), 1 at 99, 8 at 40.
+static int pickup_lag(const LinemanRatings& l) { return std::max(1, static_cast<int>(std::lround(4 + 12 * (Scalar(0.70) - unit(l.recog_r()))))); }
+
 void PassPlay::slide_pickups()
 {
     const int tick = static_cast<int>(w_.tick());
@@ -387,17 +391,19 @@ void PassPlay::slide_pickups()
         const Body& d = w_.body(defenders_[std::size_t(i)]);
         if (d.is_down()) continue;
         const Vec2 at = seen(defenders_[std::size_t(i)], 4);
-        const Scalar ys = at.y * s;
+        const Scalar ys = at.y * s; // (the back's read, below)
         bool taken = false;
         for (int f : free_ol_) {
             if (f < 0 || taken) continue;
             bool busy = false;
             for (const Pickup& pk : pickups_) busy = busy || pk.pair->blocker() == ol_[std::size_t(f)];
             if (busy) continue;
-            const int sees = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(f)].anticipation))));
+            const int sees = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(f)].recog_r())))); // (#92: play recognition)
+            const Vec2 at_f = seen(defenders_[std::size_t(i)], pickup_lag(setup_.line[std::size_t(f)])); // (#92: where he saw him)
+            const Scalar ys_f = at_f.y * s;
             const Scalar lo = kOlSpot[f] * s - yards(0.5), hi = kOlSpot[f] * s + Scalar(1.4) + yards(0.5);
             const bool widest = kOlSpot[f] * s >= Scalar(2.7);
-            if (ys > lo && (widest || ys < hi) && at.x < yards(3) && tick >= sees) {
+            if (ys_f > lo && (widest || ys_f < hi) && at_f.x < yards(3) && tick >= sees) {
                 pick_up(ol_[std::size_t(f)], i, false);
                 taken = true;
             }
@@ -440,7 +446,7 @@ void PassPlay::bob_pickups()
         if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
         const Body& d = w_.body(defenders_[std::size_t(i)]);
         if (d.is_down()) continue;
-        const Vec2 at = seen(defenders_[std::size_t(i)], 4);
+        const Vec2 at = seen(defenders_[std::size_t(i)], pickup_lag(setup_.line[2])); // (#92: the centre's read)
         const bool centre_man = mike_rushes ? i == mike_ : (tick >= helper_sees_ + 6 && length(at - cpos) < yards(1.5));
         if (!center_busy && centre_man && at.x < yards(3) && tick >= helper_sees_) {
             pick_up(ol_[2], i, false);
@@ -548,9 +554,11 @@ void PassPlay::half_slide_pickups()
         if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
         const Body& d = w_.body(defenders_[std::size_t(i)]);
         if (d.is_down()) continue;
+        const Vec2 hat = seen(defenders_[std::size_t(i)], pickup_lag(setup_.line[std::size_t(helper_ol_)])); // (#92: the helper's read)
+        const Scalar hys = hat.y * s;
         const Vec2 at = seen(defenders_[std::size_t(i)], 4);
-        const Scalar ys = at.y * s;
-        if (!helper_busy && ys > -yards(0.5) && ys < yards(3.5) && at.x < yards(3) && tick >= helper_sees_) {
+        const Scalar ys = at.y * s; // (the back's read, below)
+        if (!helper_busy && hys > -yards(0.5) && hys < yards(3.5) && hat.x < yards(3) && tick >= helper_sees_) {
             pick_up(ol_[std::size_t(helper_ol_)], i, false);
             helper_busy = true;
             continue;

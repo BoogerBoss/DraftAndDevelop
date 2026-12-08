@@ -62,16 +62,22 @@ media. Their job only decides which parts are used. A trait, rating or preferenc
 scale, one definition and one look on every screen. Purpose: fewer ratings, standard definitions, continuity across
 screens and careers.
 
-| Layer | Who | Contents |
+**Widened by #163 (Rob 2026-12-03): every person carries every layer.** Players, coaches, GMs, scouts, agents, owners
+and media all carry the body layer, the job skills and the job labels as well as the person layer; the "Who" column
+below now says only **who reads** each layer. Non-players' 79 player ratings and body traits are carried but never
+shown. The one exception is you: the user has no ratings (#16).
+
+| Layer | Read for | Contents |
 |---|---|---|
-| **Person** | Everyone | Age and origin · the 9 personality traits · mind traits (learning, adaptability, consistency, concentration, clutch) where the job reads them · preferences from **one master list** · relationships and memories (#5) · reputation (one ladder, #16) · career history · **knowledge: position proficiency (1–100 per position, #26) and scheme proficiency (1–20 per scheme, #3)** |
-| **Body** | Players | Physical, technical and mental ratings (0–99) · body traits (injury proneness and severity, healing) · penalty proneness, dirtiness · tendencies · leadership, hustle |
-| **Job skills** | Coaches, scouts, executives, agents, owners, media | **One shared list of 1–20 job ratings** (02 P9's one staff list, extended); each job uses the ones it needs (an agent: Negotiation, Relationships; a scout: the five Scouting ratings) |
-| **Job labels** | By job | Coach traits, preferred schemes, scout biases, GM football beliefs: they describe a job, not a person |
+| **Person** | Everyone | Age and origin · the 9 personality traits · mind traits (learning, adaptability, consistency, concentration, clutch), carried by everyone and read where the job reads them · preferences from **one master list** · relationships and memories (#5) · reputation (one ladder, #16) · career history · **knowledge: position proficiency (1–100 per position, #26) and scheme proficiency (1–20 per scheme, #3)** |
+| **Body** | Players (everyone carries it; hidden on non-players) | Physical, technical and mental ratings (0–99) · body traits (injury proneness and severity, healing) · penalty proneness, dirtiness · tendencies · leadership, hustle |
+| **Job skills** | Coaches, scouts, executives, agents, owners, media (players carry them from generation) | **One shared list of 1–20 job ratings** (02 P9's one staff list, extended); each job uses the ones it needs (an agent: Negotiation, Relationships; a scout: the five Scouting ratings) |
+| **Job traits and leanings** | By job | Coach traits, preferred schemes, scout biases, GM philosophy and football beliefs, owner scales: **carried by everyone** (#163), acting only in a job that reads them |
 
 **Continuity:** a player who retires into coaching, scouting, an agency or the media keeps his person layer —
 personality, mind traits, preferences, relationships, reputation and **knowledge** (his position and scheme
-proficiencies) — and starts his job skills fresh. Only the body layer becomes history.
+proficiencies) — and his job ratings, job traits and scales, which he has carried since generation (#163) and which
+now start being used, not created. Only the body layer stops being used; it stays on him, hidden.
 
 **Agreed directions (designed in detail where noted):**
 1. **Position knowledge is one thing** for players and coaches: coaches' group sliders become **position proficiency**
@@ -80,14 +86,15 @@ proficiencies) — and starts his job skills fresh. Only the body layer becomes 
    A player turned coach starts with the proficiencies he earned playing. _Design in #13 (staff loop) and 02 #23;
    touches 00 §7 (sliders, duty table, slider drift)._
 2. **Scheme proficiency carries over** from player to coach (same 1–20 scale, 04 A2). _A line in #3 and 02 #23._
-3. **Players' preferred scheme is derived, not stored:** the system that suits him (ratings, archetype, where his
-   scheme proficiency is highest). It feeds free agency ("fits my game"), a mild mood reason when he's played out of
-   system, and seeds his preferred scheme if he becomes a coach. _Design in #3._
+3. **Every player carries a stored preferred scheme (#163).** It is seeded at generation from the system that suits
+   him (ratings, archetype, where his scheme proficiency is highest) and feeds free agency ("fits my game"), a mild
+   mood reason when he's played out of system, and his preferred scheme when he coaches. _Design in #3; drift over a
+   playing career in #166._
 4. **One preferences list** with the same names and 1–20 importance (shown as words), each item tagged player, coach
-   or both — shared: money, winning, location and home, climate, market and media, stability, facilities, family,
-   loyalty to the club, the people he'd work with; players only: playing time, role, position, scheme fit; coaches
-   only: authority and control, choosing his staff, owner interference, play-calling. Shared items carry over a career
-   change. _Design in 05 L1 and #13, worded per #24._
+   or both. **Everyone carries every item (#163)**; only the ones his job touches move his mood. Read for everyone:
+   money, winning, location and home, climate, market and media, stability, facilities, family, loyalty to the club,
+   the people he'd work with; read for players: playing time, role, position, scheme fit; read for coaches: authority
+   and control, choosing his staff, owner interference, play-calling. Every item carries over a career change. _Design in 05 L1 and #13, worded per #24._
 
 **Shared systems, not only shared traits (Rob 2026-11-19).** Where two kinds of people do the same kind of thing,
 they go through **one system**, with different multipliers or small tweaks per job, never a parallel system:
@@ -122,6 +129,9 @@ people if they become characters.
 ### 2. The one list
 
 | Item | Kind | Scale | Players | Staff | Changes | Read by |
+
+_Since #163 (Rob 2026-12-03) everyone carries every row: the Players and Staff columns now say who **reads** it. "No" means carried but not read (and, for non-players' body rows, hidden)._
+
 |---|---|---|---|---|---|---|
 | Work ethic | Personality | 1–20 | Yes | Yes | Slow drift (02 #19) | Players: practice grade (progression §5d), offseason adherence (04 P2), extra training, hustle (§9). Staff: slows the fade of teaching with age (02 #21 "80-hour weeks"), burnout tolerance |
 | Professionalism | Personality | 1–20 | Yes | Yes | Slow drift | Players: practice grade, morale floor and loafing (05 L2), conduct and temper (05 L8). Staff: conduct, how he handles losing his job or duties |
@@ -137,20 +147,20 @@ people if they become characters.
 | Consistency | Hidden trait | 1–20 | Yes | **Yes** | Fixed | Off days (#31). **Coaches: an off game** — play-calling and game management below his ratings for that game, the same one-sided table |
 | Clutch (was composure) | Hidden trait | 1–20 | Yes | **Yes** | **Grows a little with big-game experience** (Rob 2026-11-19): about +1 per two seasons of real playoff and late-and-close snaps, at most +3 in a career, never past 20 | Sim: **two-sided** in big moments, about −5 to +5 (#31, Rob 2026-11-19); reverting to old habits under pressure (#4). **Coaches: play-calling and game management lift or drop in big games** |
 | Concentration | Hidden trait | 1–20 | Yes | **Yes** | Fixed | Sim: lapses (drops, busts); busts also scale with scheme knowledge (#3). **Coaches: the rare game-management blunder** in a key moment (a wasted timeout, a clock or challenge mistake, a wrong fourth-down call) |
-| Penalty proneness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: how often flags |
-| Dirtiness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: which kind of flag |
-| Injury proneness | Hidden trait | 1–20 | Yes | No | Rises with serious injuries and age (#33, #32) | Injury model (00 §9) |
-| Injury severity | Hidden trait | 1–20 | Yes | No | Fixed | Injury model |
-| Healing | Hidden trait | 1–20 | Yes | No | Slowly falls with age (#33) | Recovery speed, potential loss (progression §7) |
+| Penalty proneness | Hidden trait | 1–20 | Yes | Carried, not read | Fixed | Sim: how often flags |
+| Dirtiness | Hidden trait | 1–20 | Yes | Carried, not read | Fixed | Sim: which kind of flag |
+| Injury proneness | Hidden trait | 1–20 | Yes | Carried, not read | Rises with serious injuries and age (#33, #32) | Injury model (00 §9) |
+| Injury severity | Hidden trait | 1–20 | Yes | Carried, not read | Fixed | Injury model |
+| Healing | Hidden trait | 1–20 | Yes | Carried, not read | Slowly falls with age (#33) | Recovery speed, potential loss (progression §7) |
 | Development profile | Hidden | — | Rating potentials, prospect profile, growth curve, per-column ages, cliff age (progression §2–6) | Potential and career ages (02 #21) — see question 3 | Rating potentials only through injuries (progression §7) | Growth and decline |
 | Scheme proficiency | Rating-like (fogged) | 1–20 per scheme | Yes | Yes | Grows and fades (#3) | Sim, learning period |
-| Leadership, hustle | Rating (outside the columns) | 0–99 | Yes | No (Influence is the staff equivalent) | Progression §9 | Sim, hierarchy, mentors |
-| Tendencies | Playstyle | 0–99 | Yes | No | Coaching (#4) | Sim AI |
-| Coach traits | Label | 1–2 each | No | Coaches | Fixed (a new one is a later idea) | 04 T1 effects |
-| Scout biases | Hidden | 1–2 each | No | Scouts, director of player personnel | Fixed | Scouting grades (02 P6) |
-| Preferred schemes | Label | 1 offence + 1 defence | No | Every coach | Can shift (04 A2) | Hiring, fit, play-callers' schemes |
-| GM philosophy | Label | 7 scales (03 B9) | No | GMs | Slow | AI GM decisions |
-| Preferences | Label (importance 1–20, shown as words) | — | Player list | Coach list | Slow with age | Mood, negotiation |
+| Leadership, hustle | Rating (outside the columns) | 0–99 | Yes | Carried, hidden; not read (Influence is the staff equivalent, and players carry Influence too) | Progression §9 | Sim, hierarchy, mentors |
+| Tendencies | Playstyle | 0–99 | Yes | Yes (coach tendencies, #95; player ones frozen, T7) | Coaching (#4), drift (#137) | Sim AI; coach tendencies read for coaches |
+| Coach traits | Job trait | 1–2 each | Carried (wakes when he coaches) | Coaches | Fixed (a new one is a later idea) | 04 T1 effects |
+| Scout biases | Hidden | 1–2 each | Carried | Read when he judges players (scouts, director of player personnel; GMs and coaches as #165 decides) | Fixed | Scouting grades (02 P6) |
+| Preferred schemes | Label | 1 offence + 1 defence | Carried (seeded from his fit, item 3) | Read when he coaches | Can shift (04 A2) | Hiring, fit, play-callers' schemes |
+| GM philosophy | Scales | 7 scales (03 B9) | Carried | Everyone carries; read by GMs and executives (Analytics ↔ Old school also by head coaches, #14) | Slow | AI GM decisions |
+| Preferences | Label (importance 1–20, shown as words) | — | Every item; player items read | Every item; coach items read | Slow with age | Mood, negotiation |
 
 **Notes on the overlaps** (kept apart on purpose, each with its own job):
 - **Clutch vs resilience:** clutch is in the moment (hidden); resilience is afterwards (personality), as 2b says.
@@ -163,13 +173,18 @@ people if they become characters.
   personality is who he is and what players drift toward.
 
 ### 3. Who has what, in short
-- **Both:** the 9 personality traits, **learning, adaptability, consistency, concentration, clutch**, preferences (own
-  lists), scheme proficiency, development rolls (#2).
-- **Players only:** penalty proneness, dirtiness, injury proneness, injury severity, healing; tendencies, leadership
-  and hustle.
-- **Staff only:** the 33 ratings, coach traits, preferred schemes, scout biases, GM philosophy.
-- **Coaches don't get the body or flag traits** (injury traits, penalty proneness, dirtiness): nothing would read them.
-  They do get the on-field mind traits (Rob 2026-11-19), applied to play-calling and game management.
+**Everyone carries everything (#163, Rob 2026-12-03)**: the 9 personality traits, the mind traits, the 79 player
+ratings and body traits, the 33 job ratings, every tendency, job traits, preferred schemes, scout biases, the GM and
+owner scales, every preference, scheme proficiency and development rolls (#2). You, the user, are the one exception
+and have no ratings (#16).
+- **Read for players:** the player ratings, body and flag traits, player tendencies, leadership and hustle.
+- **Read for staff:** the 33 job ratings, coach tendencies, job traits, preferred schemes, scout biases, GM philosophy
+  (each job reads its own).
+- **Carried but not read is not hidden** (Rob 2026-12-04): a rating, scale, tendency or trait his job doesn't read
+  ("asleep") has no effect but is shown like anything else, with the usual fog. A player's job ratings and traits
+  can be seen while he plays.
+- **Hidden:** non-players' 79 player ratings and body traits are never shown. The body and flag traits stay on a coach
+  but nothing reads them; he does use the on-field mind traits (Rob 2026-11-19) for play-calling and game management.
 
 ### 4. How each kind changes
 - **Personality:** players as 02 #19 and 2b (drift toward staff, culture, age; per-season cap; events never).

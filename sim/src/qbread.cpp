@@ -72,9 +72,9 @@ constexpr Scalar kTrust = Scalar(1.6);   // the window bar: - x (receiver qualit
 constexpr Scalar kHotDepth = Scalar(2.0); // pass timing step 4: a hot candidate this far past the line will do (yd; was 3)
 constexpr Scalar kHitch = Scalar(0.25);       // pass timing step 4: rhythm / deep drops throw the first read off a hitch this long after the set (s)
 constexpr Scalar kCheckdownWait = Scalar(1.5); // #34 step 2b: the checkdown waits this long after the set (s; was 1.1)
-constexpr Scalar kDeepLook = Scalar(0.8);      // #74: throws deep moves that wait by up to 0.4 s either way (research 0.4 x r; est. wider)
+constexpr Scalar kDeepLook = Scalar(1.6);      // #74: throws deep moves that wait by up to 0.8 s either way (research 0.4 x r; est. wider; 0.8 until Rob 2026-12-02: style must repeat)
 constexpr Scalar kDeepBar = Scalar(1.6); // the window bar for 20+ air yards (#34 step 2b tried 1.2: sacks fell to 1.9 a game)
-constexpr Scalar kDeepTakes = Scalar(0.6); // #74: throws deep takes a deep window up to 0.3 m tighter (at 100) or waits 0.3 m wider (at 0)
+constexpr Scalar kDeepTakes = Scalar(1.4); // #74: throws deep takes a deep window up to 0.7 m tighter (at 100) or waits 0.7 m wider (at 0) (0.6 until 2026-12-02)
 constexpr Scalar kAwayLate = Scalar(1.2); // s after the set: from here a closing pocket can mean a throwaway (Rob 2026-11-22)
 constexpr Scalar kAwayNear = Scalar(3.5); // yd: ...a free rusher this close
 
@@ -336,12 +336,14 @@ int PassPlay::step_choice(const ReadStep& s, int lag, bool& trigger)
 // The window decides whether now (12 7.4): his judgement of the window against a bar by air
 // distance - 1.2 m short (under 10 yards), 1.4 m intermediate, 1.6 m deep - lowered 0.3 m with a
 // rusher on him.
+// The low drag (Routes Bible, Drag): T, a guess - past the far tackle (2.8 m off the ball) by a yard.
+constexpr Scalar kLowDragBar = Scalar(0.8), kFarTackleClear = Scalar(2.8 + 0.9144);
 bool PassPlay::read_veto(int i, Scalar extra)
 {
     if (i < 0 || blocking(i)) return false;
     const Scalar air = throw_distance(i) / kMetresPerYard;
     Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : kDeepBar - kDeepTakes * (unit(setup_.qb.throws_deep) - Scalar(0.5)); // (#74: throws deep)
-    if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
+    if (heat_panic()) bar -= Scalar(0.3); // (rulebook 14: heat, was a free rusher within 2 yd)
     // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive QB takes a window 0.2 m tighter
     // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
     // balls; accuracy and decisions decide how often it works.
@@ -349,6 +351,12 @@ bool PassPlay::read_veto(int i, Scalar extra)
     // Trust (#34 fix pass): he gives a better receiver a tighter window - kTrust x (quality - 0.75)
     // m (0.29 m at 99, -0.18 at 60): the star wins it even covered.
     bar -= kTrust * (receiver_quality(i) - Scalar(0.75));
+    // A low drag (Routes Bible, Drag; Rob 2026-12-04): at 1-3 deep, still behind the line's bodies, the throw works poorly,
+    // so he usually waits until the drag clears the far tackle - kLowDragBar m more until then (rarer, never ruled out).
+    if (route_of(i) == Route::Drag && depth_of(i) > 0 && depth_of(i) <= 3) {
+        const Scalar out = start_[std::size_t(i)].y >= 0 ? Scalar(1) : Scalar(-1);
+        if (w_.body(receivers_[std::size_t(i)]).pos.y * out > -kFarTackleClear) bar += kLowDragBar;
+    }
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
         // lead = 0.30 x anticipation s (QbRatings::anticipation_r), judging the window where the break
@@ -373,7 +381,8 @@ void PassPlay::start_step(Scalar at)
     step_start_ = at;
     covered_seen_ = -1; // (QB realism Q2: a new read, not yet seen covered)
     covered_rcv_ = -1;
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.progressions_r()); // (#89 one owner, Rob 2026-12-02: progressions: judging the window; the help
+    // he misses is coverage recognition's, below)
     // His judging error for this step (12 7.4): N(-0.5 s, s). #34 fix pass: s = 0.7 + 1.6 x (0.75 -
     // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
     // (1 - decisions): 0.51 to 0.82, too flat for the QB to lead the position values).
@@ -384,7 +393,8 @@ void PassPlay::start_step(Scalar at)
     // (unseen_for) and judges the window as if that man weren't there.
     // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
     // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
-    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
+    const Scalar rc = unit(setup_.qb.recognition_r());
+    const Scalar p_blind = kBlindRate * (1 - rc) * (1 - rc) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -467,7 +477,7 @@ int PassPlay::choose_side()
 // At the snap: the shell from the safeties' spots, the disguise check, the side, the first read.
 void PassPlay::presnap_read()
 {
-    const Scalar r = unit(setup_.qb.decisions), pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
+    const Scalar pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
     int deep = 0, left = 0, right = 0;
     for (int i = 0; i < 7; ++i) {
         const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
@@ -517,15 +527,14 @@ void PassPlay::presnap_read()
             if (flip != mirror_) {
                 mirror_ = flip;
                 for (int i = 0; i < 4; ++i) build_path(i, start_[std::size_t(i)]);
-                routes_to_sticks();
             }
             report_.mirrored = mirror_;
         }
     }
-    sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * r;
+    sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * pre; // (#89 one owner, Rob 2026-12-02: pre-snap - the down and distance at the line)
     // His guess until he sees them move: man against no safety deep - or (Rob 2026-11-20, the press
     // alert) sometimes against one deep with both #1s pressed (within 2 yd of them at the snap): on
-    // 0.35 + 0.45 x decisions of those looks (35% to 80%), so press-bail can't count on him biting.
+    // 0.35 + 0.45 x pre-snap of those looks (35% to 80%), so press-bail can't count on him biting.
     bool press_look = true;
     for (int k = 0; k < 2; ++k) {
         const int cb = cb1_[std::size_t(k)];
@@ -606,7 +615,7 @@ Input PassPlay::read_qb_ai()
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
     Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) + drop_carry(c.drop) - hitch));
     const Scalar t = w_.time();
-    const Scalar r = unit(setup_.qb.decisions), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r());
+    const Scalar r = unit(setup_.qb.presnap_r()), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: r: pre-snap, the hot)
     const Scalar set = set_time(c) + set_delay_;
     // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
     // drops.
@@ -618,7 +627,7 @@ Input PassPlay::read_qb_ai()
     }
     const int lag = 2 + static_cast<int>(std::lround(8 * (1 - pr))); // 12 5.1: he sees them a moment late
     const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
-    const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
+    const bool pressure = heat_panic(); // (rulebook 14: the felt heat against his progressions; was a free rusher within 2 yd)
 
     reidentify(t, set);
     // Man or zone (12 3.2): decided at 0.5 + 0.3 x (1 - r) s, wrong with chance 0.20 - 0.15 r.
@@ -712,7 +721,7 @@ Input PassPlay::read_qb_ai()
         }
         // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
         // (throw away - 0.5) x 2; below 50 he forces it as before.)
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
+        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket) + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
         } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {
@@ -729,7 +738,7 @@ Input PassPlay::read_qb_ai()
     auto te_late = [&](int rcv) {
         if (!inline_te(rcv)) return Scalar(0);
         const Route rt = route_of(rcv);
-        return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag || rt == Route::Shallow ? Scalar(0.25) : Scalar(0);
+        return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag ? Scalar(0.25) : Scalar(0);
     };
     // Max protection's read (Rob 2026-11-20): with two kept in to block (Max), the two or three
     // routes left are a shot - he reads them deepest first and throws to the first whose window

@@ -98,6 +98,7 @@ struct Scoreboard {
     struct Final {
         std::string gameId, home, away;
         int homeScore = 0, awayScore = 0;
+        std::array<std::array<int, 5>, 2> quarters{}; // points by quarter, [home, away]; [4] = overtime
     };
     std::vector<Final> finals() const
     {

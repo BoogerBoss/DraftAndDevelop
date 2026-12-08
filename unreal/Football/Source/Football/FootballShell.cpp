@@ -1,619 +1,236 @@
 #include "FootballShell.h"
 
-#include "HAL/PlatformTime.h"
-#include "InputCoreTypes.h"
-#include "Widgets/Input/SButton.h"
-#include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SBox.h"
-#include "Widgets/Images/SImage.h"
-#include "Widgets/Layout/SSpacer.h"
-#include "Widgets/SBoxPanel.h"
-#include "Widgets/SOverlay.h"
-#include "Widgets/Text/STextBlock.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/PlatformMisc.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "UnrealClient.h"
 
-#include "FootballFrontWidget.h"
-#include "FootballHubs.h"
-#include "FootballPages.h"
-#include "Framework/Application/SlateApplication.h"
-#include "FootballUIStyle.h"
+#include "FootballField.h"
+#include "FootballFrontDirector.h"
+#include "FootballGameDirector.h"
+#include "FootballTeams.h"
+#include "FootballUI.h"
 
-using namespace FootballUI;
+#define LOCTEXT_NAMESPACE "FootballShell"
 
-namespace
+AFootballShell::AFootballShell()
 {
-// the pace of Continue: a day each 0.3 s, a long way (the offseason) in about four seconds
-double StepGapFor(int Days) { return FMath::Min(0.3, 4.0 / FMath::Max(1, Days)); }
-
-// a section's mark in the top bar (Font Awesome comes with the approved download; plain letters meanwhile)
-TSharedRef<SWidget> Divider(float H, float W = 1)
-{
-	return SNew(SBox).WidthOverride(W).HeightOverride(H)[SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Edge)];
-}
-} // namespace
-
-const std::vector<std::string>& SFootballShell::Sections()
-{
-	static const std::vector<std::string> S = {"Home", "Team", "Staff", "Scouting", "Transactions", "League", "Business"};
-	return S;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bTickEvenWhenPaused = true;
 }
 
-// The section's tabs as the prototype has them (tools/proto kRegroup; ui-spec.md section 2): the first is the overview.
-const std::vector<SFootballShell::Pill>& SFootballShell::Pills(const std::string& Section)
+bool AFootballShell::WantsMenu()
 {
-	static const std::vector<std::pair<std::string, std::vector<Pill>>> All = {
-		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
-		{"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
-		{"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
-		{"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
-		{"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation"}}, {"Log", {"Transaction log"}}}},
-		{"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
-		{"Business", {{"Overview", {"Hub"}}, {"Owner", {}}, {"Finances", {}}, {"Fans and facilities", {}}}},
-	};
-	for (const auto& [Sec, P] : All)
-		if (Sec == Section) return P;
-	return All.front().second;
-}
-
-int SFootballShell::PillIndex() const
-{
-	const auto& P = Pills(Here.Section);
-	for (int i = 0; i < static_cast<int>(P.size()); ++i)
+	const TCHAR* Cmd = FCommandLine::Get();
+	if (FParse::Param(Cmd, TEXT("FootballMenu"))) return true;
+	if (FParse::Param(Cmd, TEXT("FootballNoMenu"))) return false;
+	// Switches that only change how things look or where data is: still the menu. Anything else - a capture, a bot, a
+	// mode - skips it, so every check run as before.
+	static const TCHAR* const Passive[] = {TEXT("FootballData"), TEXT("FootballDebugHud"), TEXT("FootballMeshyPlayer"), TEXT("FootballMannyPlayer"), TEXT("FootballPlainTicker"),
+										   TEXT("FootballNoStadium"), TEXT("FootballMixamoThrow"), TEXT("FootballKeyedThrow"), TEXT("FootballKeyedDrops")};
+	TArray<FString> Tokens, Switches;
+	FCommandLine::Parse(Cmd, Tokens, Switches);
+	for (const FString& S : Switches)
 	{
-		if (P[i].Screens.empty() && Here.Screen == P[i].Label) return i; // an unbuilt tab: its label stands in
-		for (const std::string& S : P[i].Screens)
-			if (S == Here.Screen) return i;
+		if (!S.StartsWith(TEXT("Football"))) continue;
+		FString Name = S;
+		int32 Eq = INDEX_NONE;
+		if (Name.FindChar(TEXT('='), Eq)) Name.LeftInline(Eq);
+		bool bPassive = false;
+		for (const TCHAR* P : Passive) bPassive = bPassive || Name.Equals(P, ESearchCase::IgnoreCase);
+		if (!bPassive) return false;
 	}
-	return Here.Screen == "Hub" ? 0 : -1; // -1: outside the tabs (the to-do list, save and load)
-}
-
-void SFootballShell::Construct(const FArguments& InArgs)
-{
-	Front = InArgs._Front;
-	Device = InArgs._Device;
-	SAssignNew(Pick, SFootballFront).Front(Front);
-	SAssignNew(Ticker, SFootballTicker);
-	ChildSlot
-	[
-		SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Ground).Padding(0)
-		[
-			SAssignNew(Root, SBox)
-		]
-	];
-	Rebuild();
-}
-
-void SFootballShell::SetFront(fmgmt::Front* F)
-{
-	Front = F;
-	SAssignNew(Pick, SFootballFront).Front(F);
-	Shown = -1;
-	bDirty = true;
-}
-
-void SFootballShell::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
-{
-	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
-	if (!Front) return;
-	const FootballUI::EPad InUse = Device ? Device() : FootballUI::EPad::Keyboard;
-	if (Pick.IsValid()) Pick->SetPad(InUse); // the start screens' prompts
-	if (InUse != Pad)
-	{
-		Pad = InUse;
-		bWasGamepad = InUse != FootballUI::EPad::Keyboard;
-		bDirty = true;
-	}
-	if (Front->version() != Shown)
-	{
-		V = Front->snapshot();
-		Shown = V.version;
-		bDirty = true;
-		if (V.loads != LoadsSeen)
-		{
-			// a league loaded: start over at Home (the old league's places, settings and trail mean nothing now)
-			LoadsSeen = V.loads;
-			bStepping = bAwait = false;
-			Args.clear();
-			Scrolls.clear();
-			Opened.clear();
-			Trail = {{"Home", "Hub"}};
-			TrailPos = 0;
-			Here = {"Home", "Hub"};
-			FocusKey.clear();
-		}
-		if (V.pageNoteId != NoteSeen)
-		{
-			NoteSeen = V.pageNoteId;
-			Toast = V.pageNote;
-			ToastUntil = FPlatformTime::Seconds() + 4.0;
-		}
-	}
-	// the page on show is the one the front builds (a place set before the franchise was ready opens here)
-	if (V.screens && !V.busy && Opened != (fmgmt::ui::page_built(Here.Section, Here.Screen) ? PageKey() : "")) OpenPage();
-	// the controller's focus: which of the page's buttons has it (it comes back to the same one after a rebuild)
-	for (const auto& [Key, W] : Focusables)
-		if (W->HasUserFocus(0).IsSet() || W->HasKeyboardFocus())
-		{
-			FocusKey = Key;
-			break;
-		}
-	if (!Toast.empty() && FPlatformTime::Seconds() > ToastUntil)
-	{
-		Toast.clear();
-		bDirty = true;
-	}
-	// Continue, a day at a time: the step's result in, then the next one after the gap, or the stop's screen
-	if (bStepping)
-	{
-		const double Now = FPlatformTime::Seconds();
-		if (bAwait && !V.busy && V.version > AwaitVersion)
-		{
-			bAwait = false;
-			if (!V.error.empty() || V.stepAtStop)
-			{
-				bStepping = false;
-				Go(V.shell.stopScreen.section, V.shell.stopScreen.screen);
-				bDirty = true;
-			}
-			else
-				StepNext = Now + StepGap;
-		}
-		if (bStepping && !bAwait && !V.busy && Now >= StepNext)
-		{
-			Front->step_day();
-			AwaitVersion = Front->version();
-			bAwait = true;
-		}
-	}
-	if (bDirty) Rebuild();
-}
-
-void SFootballShell::Rebuild()
-{
-	bDirty = false;
-	if (!Root.IsValid()) return;
-	if (!V.screens)
-	{
-		Root->SetContent(Pick.ToSharedRef()); // the league and team pick (it reads the front itself)
-		return;
-	}
-	Ticker->SetLines(V.staffLog);
-	Focusables.clear();
-	Root->SetContent(
-		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[BuildTopBar()]
-		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(2)[SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Edge)]]
-		+ SVerticalBox::Slot().AutoHeight().Padding(24, 12, 24, 0)[BuildTabs()]
-		+ SVerticalBox::Slot().FillHeight(1.f).Padding(24, 12, 24, 12)[BuildBody()]
-		+ SVerticalBox::Slot().AutoHeight()[BuildActionBar()]
-		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(30)[Ticker.ToSharedRef()]]);
-	// the controller: focus back on the button it was on (or the page's first) once the page is drawn
-	if (bWasGamepad && !Focusables.empty())
-	{
-		TSharedRef<SWidget> To = Focusables.front().second;
-		for (const auto& [Key, W] : Focusables)
-			if (Key == FocusKey)
-			{
-				To = W;
-				break;
-			}
-		FSlateApplication::Get().SetUserFocus(0, To, EFocusCause::SetDirectly);
-	}
-}
-
-void SFootballShell::OpenPage()
-{
-	if (!Front || !V.screens) return;
-	const bool Built = fmgmt::ui::page_built(Here.Section, Here.Screen);
-	const std::string Key = Built ? PageKey() : "";
-	if (Key.empty() && Opened.empty()) return;
-	Opened = Key;
-	if (Built) Front->open_page(Here.Section, Here.Screen, Args[Key]);
-	else Front->open_page("", "");
-}
-
-void SFootballShell::PageAct(const std::string& Action)
-{
-	if (Action.rfind("go:", 0) == 0)
-	{
-		// "go:Section/Screen[?key=value;key=value]": that screen, its settings set first
-		std::string To = Action.substr(3), Query;
-		if (const auto Q = To.find('?'); Q != std::string::npos)
-		{
-			Query = To.substr(Q + 1);
-			To = To.substr(0, Q);
-		}
-		const auto Slash = To.find('/');
-		const std::string Section = To.substr(0, Slash), Screen = Slash == std::string::npos ? "Hub" : To.substr(Slash + 1);
-		if (!Query.empty())
-		{
-			auto& A = Args[Section + "/" + Screen];
-			while (!Query.empty())
-			{
-				const auto Semi = Query.find(';');
-				const std::string KV = Query.substr(0, Semi);
-				const auto Eq = KV.find('=');
-				if (Eq != std::string::npos) A[KV.substr(0, Eq)] = KV.substr(Eq + 1);
-				Query = Semi == std::string::npos ? "" : Query.substr(Semi + 1);
-			}
-			Scrolls[Section + "/" + Screen] = 0;
-			Opened.clear(); // the same screen asks again with its new settings
-		}
-		Go(Section, Screen);
-		return;
-	}
-	if (Action.rfind("arg:", 0) == 0)
-	{
-		// "arg:key=value;key=value": the page's own settings, then the page again
-		auto& A = Args[PageKey()];
-		std::string Rest = Action.substr(4);
-		while (!Rest.empty())
-		{
-			const auto Semi = Rest.find(';');
-			const std::string KV = Rest.substr(0, Semi);
-			const auto Eq = KV.find('=');
-			if (Eq != std::string::npos) A[KV.substr(0, Eq)] = KV.substr(Eq + 1);
-			Rest = Semi == std::string::npos ? "" : Rest.substr(Semi + 1);
-		}
-		Scrolls[PageKey()] = 0;
-		Opened.clear();
-		OpenPage();
-		return;
-	}
-	if (Front && !V.busy) Front->page_act(Action);
-	else UE_LOG(LogTemp, Display, TEXT("Shell: %hs not run (busy: %hs)"), Action.c_str(), V.busyText.c_str());
-}
-
-// ---------------------------------------------------------------- navigation
-
-void SFootballShell::SetPlace(const Place& P)
-{
-	Here = P;
-	FocusKey.clear();
-	OpenPage();
-	bDirty = true;
-}
-
-void SFootballShell::Go(const std::string& Section, const std::string& Screen)
-{
-	const Place P{Section.empty() ? "Home" : Section, Screen.empty() ? "Hub" : Screen};
-	if (P.Section == Here.Section && P.Screen == Here.Screen) return;
-	Trail.resize(TrailPos + 1); // a new place drops the forward trail
-	Trail.push_back(P);
-	if (Trail.size() > 200) Trail.erase(Trail.begin());
-	TrailPos = static_cast<int>(Trail.size()) - 1;
-	SetPlace(P);
-}
-
-bool SFootballShell::Back()
-{
-	if (!V.screens) return Pick.IsValid() && Pick->Back(); // the start screens: a step back
-	if (TrailPos <= 0) return false;
-	SetPlace(Trail[--TrailPos]);
 	return true;
 }
 
-bool SFootballShell::Forward()
+void AFootballShell::BeginPlay()
 {
-	if (!V.screens || TrailPos + 1 >= static_cast<int>(Trail.size())) return false;
-	SetPlace(Trail[++TrailPos]);
-	return true;
+	Super::BeginPlay();
+	const TCHAR* Cmd = FCommandLine::Get();
+	FParse::Value(Cmd, TEXT("FootballShot="), ShotPath);
+	FParse::Value(Cmd, TEXT("FootballShotTime="), ShotTime);
+	const TArray<FFootballTeamInfo>& Teams = FootballTeams::All();
+	FString Home, Away;
+	FParse::Value(Cmd, TEXT("FootballHome="), Home);
+	FParse::Value(Cmd, TEXT("FootballAway="), Away);
+	for (int32 i = 0; i < Teams.Num(); ++i)
+	{
+		if (Teams[i].Id.Equals(Home, ESearchCase::IgnoreCase)) HomeIndex = i;
+		if (Teams[i].Id.Equals(Away, ESearchCase::IgnoreCase)) AwayIndex = i;
+	}
+	if (Teams.Num() > 1 && HomeIndex == AwayIndex) AwayIndex = (HomeIndex + 1) % Teams.Num();
+
+	FActorSpawnParameters P;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Camera = GetWorld()->SpawnActor<ACameraActor>(FVector(0.f, -9000.f, 3000.f), FRotator(-18.f, 90.f, 0.f), P);
+	Camera->GetCameraComponent()->SetFieldOfView(60.f);
+	ShowBackdrop(true);
+	ShowMain();
+
+	FString Go;
+	FParse::Value(Cmd, TEXT("FootballMenuGo="), Go);
+	if (Go.Equals(TEXT("teams"), ESearchCase::IgnoreCase)) ShowTeams();
+	else if (Go.Equals(TEXT("settings"), ESearchCase::IgnoreCase)) FootballUI::PushSettings(GetWorld());
+	else if (Go.Equals(TEXT("play"), ESearchCase::IgnoreCase)) StartGame();
+	FootballUI::PlayMusic(GetWorld(), true);
 }
 
-void SFootballShell::Continue()
+void AFootballShell::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (!V.screens) return;
-	if (bStepping)
+	ShowBackdrop(false);
+	if (IsValid(Camera)) Camera->Destroy();
+	Super::EndPlay(EndPlayReason);
+}
+
+void AFootballShell::ShowBackdrop(bool bShow)
+{
+	for (AActor* A : Backdrop)
+		if (IsValid(A)) A->Destroy();
+	Backdrop.Reset();
+	if (!bShow) return;
+	// The field at midfield in the home team's colours, the stadium round it.
+	const TArray<FFootballTeamInfo>& Teams = FootballTeams::All();
+	const FFootballTeamInfo H = Teams.IsValidIndex(HomeIndex) ? Teams[HomeIndex] : FootballTeams::DefaultHome();
+	const FFootballTeamInfo A = Teams.IsValidIndex(AwayIndex) ? Teams[AwayIndex] : FootballTeams::DefaultAway();
+	for (AActor* Act : FootballField::SpawnGame(GetWorld(), 50, 10, H.Primary, H.Primary, false)) Backdrop.Add(Act);
+	FootballField::FFieldPaint Paint;
+	Paint.OwnEndZone = H.Name;
+	Paint.TheirEndZone = H.Name;
+	Paint.Midfield = H.Name;
+	Paint.MidfieldColour = H.Primary;
+	TArray<AActor*> Painted;
+	FootballField::PaintGame(GetWorld(), 50, Paint, Painted);
+	Backdrop.Append(Painted);
+	if (AActor* S = FootballField::SpawnStadium(GetWorld(), H.Primary, A.Primary))
 	{
-		bStepping = false; // the day in hand finishes; Continue stops there
-		bDirty = true;
+		FootballField::PlaceStadium(S, 50, true);
+		Backdrop.Add(S);
+	}
+	if (APlayerController* PC = GetWorld()->GetFirstPlayerController()) PC->SetViewTarget(Camera);
+}
+
+void AFootballShell::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	Time += DeltaSeconds;
+	if (!bInGame && Camera)
+	{
+		// A slow drift round the bowl behind the menu.
+		Orbit += DeltaSeconds * 2.5f;
+		const float A = FMath::DegreesToRadians(Orbit - 90.f);
+		const FVector Loc(FMath::Cos(A) * 8500.f, FMath::Sin(A) * 6200.f, 2600.f);
+		Camera->SetActorLocationAndRotation(Loc, (FVector(0.f, 0.f, -200.f) - Loc).Rotation());
+	}
+	if (!ShotPath.IsEmpty())
+	{
+		if (!bShotTaken && Time >= ShotTime)
+		{
+			FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
+			bShotTaken = true;
+		}
+		else if (bShotTaken && Time >= ShotTime + 1.f && !bInGame)
+		{
+			FPlatformMisc::RequestExit(false, TEXT("FootballShot"));
+		}
+	}
+}
+
+void AFootballShell::ShowMain()
+{
+	FootballUI::PopAll(GetWorld());
+	FootballUI::PushMenu(GetWorld(), [this](UFootballMenu& M) {
+		TArray<FFootballMenuEntry> E;
+		E.Add({LOCTEXT("PlayNow", "Play Now"), [this]() { ShowTeams(); }});
+		E.Add({LOCTEXT("Franchise", "Franchise"), [this]() { StartFranchise(); }});
+		E.Add({LOCTEXT("Settings", "Settings"), [this]() { FootballUI::PushSettings(GetWorld()); }});
+		E.Add({LOCTEXT("Quit", "Quit"), [this]() { UKismetSystemLibrary::QuitGame(this, GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, false); }});
+		M.Setup(LOCTEXT("Title", "FOOTBALL"), LOCTEXT("Sub", "Football League of America"), MoveTemp(E), nullptr, false);
+		M.SetFooter(LOCTEXT("MainFooter", "A / Enter: select    B / Esc: back    D-pad / arrows: move"));
+	});
+}
+
+void AFootballShell::ShowTeams()
+{
+	const TArray<FFootballTeamInfo>& Teams = FootballTeams::All();
+	if (Teams.Num() < 2)
+	{
+		StartGame(); // (no league file: the plain Home and Away)
 		return;
 	}
-	if (V.busy) return;
-	bStepping = true;
-	bAwait = false;
-	StepGap = StepGapFor(V.shell.daysToNext);
-	StepNext = FPlatformTime::Seconds();
-	Go("Home", "Hub"); // the week on screen while the days go by
-	bDirty = true;
+	FootballUI::PushMenu(GetWorld(), [this](UFootballMenu& M) {
+		const TArray<FFootballTeamInfo>& T = FootballTeams::All();
+		auto Step = [this](int32& Index, int32 Other, int32 Dir) {
+			const int32 N = FootballTeams::All().Num();
+			Index = (Index + Dir + N) % N;
+			if (Index == Other) Index = (Index + Dir + N) % N;
+			ShowBackdrop(true);
+		};
+		TArray<FFootballMenuEntry> E;
+		FFootballMenuEntry Away;
+		Away.Label = LOCTEXT("Away", "Away");
+		Away.OnStep = [this, Step](int32 D) { Step(AwayIndex, HomeIndex, D); };
+		Away.Value = [this]() { return FText::FromString(FootballTeams::All()[AwayIndex].FullName); };
+		Away.ValueColour = [this]() { return FootballTeams::All()[AwayIndex].Primary * 0.6f + FLinearColor(0.4f, 0.4f, 0.4f); };
+		E.Add(Away);
+		FFootballMenuEntry Home;
+		Home.Label = LOCTEXT("Home", "Home");
+		Home.OnStep = [this, Step](int32 D) { Step(HomeIndex, AwayIndex, D); };
+		Home.Value = [this]() { return FText::FromString(FootballTeams::All()[HomeIndex].FullName); };
+		Home.ValueColour = [this]() { return FootballTeams::All()[HomeIndex].Primary * 0.6f + FLinearColor(0.4f, 0.4f, 0.4f); };
+		E.Add(Home);
+		FFootballMenuEntry Quarters;
+		Quarters.Label = LOCTEXT("Quarters", "Quarter length");
+		Quarters.OnStep = [](int32 D) {
+			FFootballSettings& S = FFootballSettings::Get();
+			const TArray<int32>& C = FFootballSettings::QuarterChoices();
+			S.QuarterMinutes = C[(C.IndexOfByKey(S.QuarterMinutes) + D + C.Num()) % C.Num()];
+			S.Save();
+		};
+		Quarters.Value = []() { return FText::Format(LOCTEXT("Minutes", "{0} min"), FFootballSettings::Get().QuarterMinutes); };
+		E.Add(Quarters);
+		E.Add({LOCTEXT("Play", "Play"), [this]() { StartGame(); }});
+		M.Setup(LOCTEXT("PlayNowTitle", "PLAY NOW"), LOCTEXT("PlayNowSub", "Pick the teams. You play the home side, both ways."), MoveTemp(E),
+				[this]() { ShowMain(); }, false);
+		M.SetFooter(LOCTEXT("TeamsFooter", "Left / right: change    A: select    B: back"));
+	});
 }
 
-bool SFootballShell::HandleKey(const FKey& Key)
+void AFootballShell::StartGame()
 {
-	if (!V.screens) return false;
-	const auto& Secs = Sections();
-	const auto& P = Pills(Here.Section);
-	auto OpenPill = [this](const std::string& Sec, const Pill& Pl) { Go(Sec, Pl.Screens.empty() ? Pl.Label : Pl.Screens.front()); };
-	if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder)
-	{
-		const int N = static_cast<int>(P.size());
-		const int I = (FMath::Max(PillIndex(), 0) + (Key == EKeys::Gamepad_RightShoulder ? 1 : N - 1)) % N;
-		OpenPill(Here.Section, P[I]);
-		return true;
-	}
-	if (Key == EKeys::Gamepad_LeftTrigger || Key == EKeys::Gamepad_RightTrigger)
-	{
-		int I = 0;
-		for (int k = 0; k < static_cast<int>(Secs.size()); ++k)
-			if (Secs[k] == Here.Section) I = k;
-		const int N = static_cast<int>(Secs.size());
-		Go(Secs[(I + (Key == EKeys::Gamepad_RightTrigger ? 1 : N - 1)) % N], "Hub");
-		return true;
-	}
-	if (Key == EKeys::Gamepad_Special_Right)
-	{
-		Continue();
-		return true;
-	}
-	if (Key == EKeys::Gamepad_Special_Left)
-	{
-		Go("Home", "To-do"); // the bell
-		return true;
-	}
-	// X and Y: the page's own actions (the action bar names them)
-	if ((Key == EKeys::Gamepad_FaceButton_Left || Key == EKeys::Gamepad_FaceButton_Top) && fmgmt::ui::page_built(Here.Section, Here.Screen))
-	{
-		const std::size_t I = Key == EKeys::Gamepad_FaceButton_Left ? 0 : 1;
-		if (I < V.page.face.size() && V.page.face[I].enabled && !V.page.face[I].action.empty()) PageAct(V.page.face[I].action);
-		return true;
-	}
-	return false;
+	FootballUI::PopAll(GetWorld());
+	FootballUI::PlayMusic(GetWorld(), false);
+	ShowBackdrop(false);
+	bInGame = true;
+	const TArray<FFootballTeamInfo>& Teams = FootballTeams::All();
+	const FFootballTeamInfo H = Teams.IsValidIndex(HomeIndex) ? Teams[HomeIndex] : FootballTeams::DefaultHome();
+	const FFootballTeamInfo A = Teams.IsValidIndex(AwayIndex) ? Teams[AwayIndex] : FootballTeams::DefaultAway();
+	Game = GetWorld()->SpawnActorDeferred<AFootballGameDirector>(AFootballGameDirector::StaticClass(), FTransform::Identity);
+	Game->PlayNow(H, A, [this]() { BackToMenu(); });
+	Game->FinishSpawning(FTransform::Identity);
 }
 
-// ---------------------------------------------------------------- the top bar
-
-TSharedRef<SWidget> SFootballShell::BuildTopBar()
+void AFootballShell::StartFranchise()
 {
-	const fmgmt::ui::Shell& S = V.shell;
-	auto Arrow = [this](uint32 Glyph, bool bOn, std::function<void()> Fn) -> TSharedRef<SWidget> {
-		return SNew(SBox).WidthOverride(34).HeightOverride(36)
-			[
-				SNew(SButton).ButtonStyle(RowButton()).IsEnabled(bOn).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
-					.OnClicked_Lambda([Fn]() { Fn(); return FReply::Handled(); })
-					[
-						Icon(Glyph, 16, bOn ? Text : Alpha(Muted, 0.4f))
-					]
-			];
-	};
-
-	// the sections: name, the current one in text colour with a 3 px accent underline
-	TSharedRef<SHorizontalBox> Secs = SNew(SHorizontalBox);
-	for (const std::string& Sec : Sections())
-	{
-		const bool Cur = Sec == Here.Section;
-		const std::string Name = Sec;
-		Secs->AddSlot().AutoWidth().Padding(0, 0, 6, 0)
-		[
-			SNew(SButton).ButtonStyle(RowButton()).Cursor(EMouseCursor::Hand).VAlign(VAlign_Fill)
-				.OnClicked_Lambda([this, Name]() { Go(Name, "Hub"); return FReply::Handled(); })
-				[
-					SNew(SBox).HeightOverride(62)
-					[
-						SNew(SOverlay)
-						+ SOverlay::Slot().VAlign(VAlign_Center).Padding(8, 0)
-						[
-							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 7, 0)[Icon(SectionIcon(Sec), 14, Cur ? Accent : Muted)]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Sec, 15, EWeight::Semi, Cur ? Text : Muted)]
-						]
-						+ SOverlay::Slot().VAlign(VAlign_Bottom).Padding(6, 0)
-						[
-							SNew(SBox).HeightOverride(3).Visibility(Cur ? EVisibility::HitTestInvisible : EVisibility::Hidden)
-							[
-								SNew(SBorder).BorderImage(Rounded(Accent, 1.5f))
-							]
-						]
-					]
-				]
-		];
-	}
-
-	// right: the date and next stop, the bell, Continue
-	TSharedRef<SVerticalBox> When = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Label(S.dateLine, 15, EWeight::Semi, Text)]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, 3, 0, 0)
-		[
-			Label(V.busy && !bStepping ? V.busyText + "..." : "Next: " + S.nextLine, 13, EWeight::Regular, V.busy && !bStepping ? Warn : S.nextHard ? Warn : Muted)
-		];
-
-	TSharedRef<SWidget> SaveLoad = SNew(SBox).WidthOverride(44).HeightOverride(36)
-		[
-			SNew(SButton).ButtonStyle(RowButton()).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
-				.ToolTipText(FText::FromString(TEXT("Save and load")))
-				.OnClicked_Lambda([this]() { Go("Home", "Saves"); return FReply::Handled(); })
-				[
-					Icon(Fa::FloppyDisk, 17, Here.Screen == "Saves" ? Accent : Muted)
-				]
-		];
-
-	TSharedRef<SOverlay> Bell = SNew(SOverlay)
-		+ SOverlay::Slot()
-		[
-			SNew(SBox).WidthOverride(44).HeightOverride(36)
-			[
-				SNew(SButton).ButtonStyle(RowButton()).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
-					.ToolTipText(FText::FromString(TEXT("To do")))
-					.OnClicked_Lambda([this]() { Go("Home", "To-do"); return FReply::Handled(); })
-					[
-						Icon(Fa::Bell, 17, S.openTodos > 0 ? Text : Muted)
-					]
-			]
-		];
-	if (S.openTodos > 0)
-		Bell->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top)
-		[
-			SNew(SBox).WidthOverride(18).HeightOverride(18)
-			[
-				SNew(SBorder).BorderImage(Rounded(Bad, 9)).Padding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
-				[
-					Label(std::to_string(S.openTodos), 11, EWeight::Semi, FLinearColor::White)
-				]
-			]
-		];
-
-	const bool Stop = bStepping;
-	TSharedRef<SWidget> Go_ = SNew(SBox).WidthOverride(156).HeightOverride(40)
-		[
-			SNew(SButton).ButtonStyle(PlainButton()).IsEnabled(Stop || !V.busy).Cursor(EMouseCursor::Hand)
-				.OnClicked_Lambda([this]() { Continue(); return FReply::Handled(); })
-				[
-					SNew(SBorder).BorderImage(Rounded(Mix(FootballUI::Tile, AccentDeep, 0.75f), 8, Alpha(Accent, 0.55f), 1)).HAlign(HAlign_Center).VAlign(VAlign_Center)
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Stop ? "Stop" : "Continue", 17, EWeight::Semi, AccentSoft)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 0, 0)[Icon(Stop ? Fa::Stop : Fa::Forward, 14, AccentSoft)]
-					]
-				]
-		];
-
-	return SNew(SBox).HeightOverride(64)
-		[
-			SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FootballUI::Tile).Padding(FMargin(12, 0, 16, 0))
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Arrow(Fa::ArrowLeft, TrailPos > 0, [this] { Back(); })]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(2, 0, 10, 0)[Arrow(Fa::ArrowRight, TrailPos + 1 < static_cast<int>(Trail.size()), [this] { Forward(); })]
-				// the club: badge, name, record and place
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-				[
-					SNew(SBox).WidthOverride(40).HeightOverride(40)
-					[
-						SNew(SBorder).BorderImage(Rounded(Hex(S.primary), 8)).HAlign(HAlign_Center).VAlign(VAlign_Center)
-						[
-							Label(S.teamId, 15, EWeight::Bold, FLinearColor::White)
-						]
-					]
-				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12, 0, 28, 0)
-				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(S.teamName, 17, EWeight::Semi)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Label(S.standing, 13, EWeight::Regular, Muted)]
-				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Fill)[Secs]
-				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12, 0)[When]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SaveLoad]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Bell]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Go_]
-			]
-		];
+	FootballUI::PopAll(GetWorld());
+	FootballUI::PlayMusic(GetWorld(), false);
+	ShowBackdrop(false);
+	bInGame = true;
+	Front = GetWorld()->SpawnActor<AFootballFrontDirector>();
 }
 
-// ---------------------------------------------------------------- the tabs
-
-TSharedRef<SWidget> SFootballShell::BuildTabs()
+void AFootballShell::BackToMenu()
 {
-	const auto& P = Pills(Here.Section);
-	const int Cur = PillIndex();
-	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
-	for (int i = 0; i < static_cast<int>(P.size()); ++i)
-	{
-		const Pill Pl = P[i];
-		const std::string Sec = Here.Section;
-		Row->AddSlot().AutoWidth().Padding(0, 0, 6, 0)
-		[
-			TabPill(Pl.Label, i == Cur, [this, Sec, Pl] { Go(Sec, Pl.Screens.empty() ? Pl.Label : Pl.Screens.front()); })
-		];
-	}
-	// a screen outside the tabs (the to-do list, save and load): its name after a divider
-	if (Cur < 0)
-	{
-		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 14, 0)[Divider(22)];
-		Row->AddSlot().AutoWidth().VAlign(VAlign_Center)[TabPill(Here.Screen == "Saves" ? "Save and load" : Here.Screen == "To-do" ? "To do" : Here.Screen, true, [] {}, true)];
-		return Row;
-	}
-	// a tab over two built screens: them as small outlined tabs after a divider
-	if (P[Cur].Screens.size() > 1)
-	{
-		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 14, 0)[Divider(22)];
-		for (const std::string& Scr : P[Cur].Screens)
-		{
-			const std::string Sec = Here.Section;
-			Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[TabPill(Scr, Scr == Here.Screen, [this, Sec, Scr] { Go(Sec, Scr); }, true)];
-		}
-	}
-	return Row;
+	if (IsValid(Game)) Game->Destroy();
+	Game = nullptr;
+	bInGame = false;
+	ShowBackdrop(true);
+	ShowMain();
+	FootballUI::PlayMusic(GetWorld(), true);
 }
 
-// ---------------------------------------------------------------- the body (steps 5 and 6 fill it)
-
-TSharedRef<SWidget> SFootballShell::BuildPlaceholder(const std::string& What, const std::string& Why)
-{
-	return SNew(SFootballTile).Title(What)
-		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Label(Why, 15, EWeight::Regular, Muted, true)]
-		];
-}
-
-TSharedRef<SWidget> SFootballShell::BuildBody()
-{
-	if (!V.error.empty() && !bStepping)
-	{
-		// a failed command: said here until the next one
-		return SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[Label(V.error, 15, EWeight::Semi, Bad, true)]
-			+ SVerticalBox::Slot().FillHeight(1.f)[BuildPlaceholder(Here.Section, "")];
-	}
-	if (fmgmt::ui::page_built(Here.Section, Here.Screen))
-	{
-		if (V.page.section != Here.Section || V.page.screen != Here.Screen) return BuildPlaceholder(Here.Section + "  ·  " + Here.Screen, "Opening...");
-		FootballPages::Ctx C;
-		C.Act = [this](const std::string& A) { PageAct(A); };
-		C.Scroll = &Scrolls[PageKey()];
-		C.Focusables = &Focusables;
-		return FootballPages::Build(V.page, C);
-	}
-	if (Here.Screen != "Hub")
-	{
-		const auto& P = Pills(Here.Section);
-		const bool Built = PillIndex() >= 0 && !P[PillIndex()].Screens.empty();
-		return BuildPlaceholder(Here.Section + "  ·  " + Here.Screen,
-			Built ? "Built in the prototype; it comes to Unreal one screen at a time (plan step 6)."
-				  : "Not built yet: the prototype doesn't have this screen either.");
-	}
-	// the overviews (Home: This week), drawn as the prototype draws them
-	FootballHubs::Nav N;
-	N.Go = [this](const std::string& Sec, const std::string& Scr) { Go(Sec, Scr); };
-	N.Front = Front;
-	return FootballHubs::Build(Here.Section, V, N);
-}
-
-// ---------------------------------------------------------------- the action bar: the prompts for the device in use
-
-TSharedRef<SWidget> SFootballShell::BuildActionBar()
-{
-	// the device's button pictures (Kenney's Input Prompts), the key's name in a chip if a picture is missing
-	const FootballUI::EPad Dev = Pad;
-	auto Prompt = [Dev](std::initializer_list<const char*> Keys, const std::string& What) -> TSharedRef<SWidget> {
-		TSharedRef<SHorizontalBox> P = SNew(SHorizontalBox);
-		for (const char* K : Keys)
-		{
-			if (const FSlateBrush* B = PromptBrush(Dev, K, 26)) P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 2, 0)[SNew(SImage).Image(B)];
-			else P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 4, 0)[Chip(Dev == FootballUI::EPad::PlayStation && std::string(K) == "VIEW" ? "CREATE" : K, Raised, Text, 0, 11)];
-		}
-		P->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 18, 0)[Label(What, 13, EWeight::Regular, Muted)];
-		return P;
-	};
-	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
-	// the last page command's note, for a few seconds
-	Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Toast, 13, EWeight::Semi, AccentSoft)];
-	const bool OnPage = fmgmt::ui::page_built(Here.Section, Here.Screen) && V.page.screen == Here.Screen;
-	if (bWasGamepad)
-	{
-		Row->AddSlot().AutoWidth()[Prompt({"A"}, "Select")];
-		if (OnPage)
-			for (std::size_t i = 0; i < V.page.face.size() && i < 2; ++i)
-				if (V.page.face[i].enabled) Row->AddSlot().AutoWidth()[Prompt({i ? "Y" : "X"}, V.page.face[i].label)];
-		Row->AddSlot().AutoWidth()[Prompt({"B"}, "Back")];
-		Row->AddSlot().AutoWidth()[Prompt({"LB", "RB"}, "Tabs")];
-		Row->AddSlot().AutoWidth()[Prompt({"LT", "RT"}, "Sections")];
-		Row->AddSlot().AutoWidth()[Prompt({"VIEW"}, "To do")];
-		Row->AddSlot().AutoWidth()[Prompt({"MENU"}, bStepping ? "Stop" : "Continue")];
-	}
-	else
-	{
-		Row->AddSlot().AutoWidth()[Prompt({"ESC"}, "Back")];
-		Row->AddSlot().AutoWidth()[Prompt({"CLICK"}, OnPage ? "Choose" : "Open a panel")];
-	}
-	return SNew(SBox).HeightOverride(34).Padding(FMargin(24, 0)).VAlign(VAlign_Center)[Row];
-}
+#undef LOCTEXT_NAMESPACE

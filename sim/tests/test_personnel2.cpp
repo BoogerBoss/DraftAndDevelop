@@ -4,6 +4,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -65,7 +66,7 @@ TEST_CASE("staying in: he blocks and isn't thrown to until his check-release")
     for (int k = 0; k < 40; ++k) {
         PassSetup s = heavy(980000 + std::uint64_t(k), 21, (k & 1) ? 1 : -1);
         s.coverage = Coverage::Cover0;
-        s.play = 3; // dagger: a five-step drop
+        s.play = play_id("dagger"); // dagger: a five-step drop
         s.stay_in = 1;
         PassPlay p(s);
         const int fb = p.fullback();
@@ -82,7 +83,7 @@ TEST_CASE("staying in: he blocks and isn't thrown to until his check-release")
     CHECK(targeted == 0);
     // The AI's rule: nobody stays in.
     PassSetup s = heavy(5, 21, 1);
-    s.play = 3;
+    s.play = play_id("dagger");
     PassPlay p(s);
     CHECK_FALSE(p.stays_in(p.fullback()));
 }
@@ -90,7 +91,7 @@ TEST_CASE("staying in: he blocks and isn't thrown to until his check-release")
 TEST_CASE("motion: games call it from 10 and 11 on dropbacks; it shows; heavy sets come up in short yardage")
 {
     PassSetup s = heavy(9, 11, 1);
-    s.play = 2;
+    s.play = play_id("smash");
     s.motion = true;
     PassPlay a(s), b(s);
     CHECK(a.motion() == 2);

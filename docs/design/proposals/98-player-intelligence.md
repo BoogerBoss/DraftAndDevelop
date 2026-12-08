@@ -122,7 +122,8 @@ say so.
 The same model and the same plays; their game plans choose them by scheme and coordinator.
 
 ## Soak checks
-- Rates near the research: screens about 11 % of dropbacks; RPOs 8–10 % of plays; play-action 20–25 % of dropbacks;
+- _Rates superseded by #141/#143/#147 (2026-12-03): use the league calibration card in 20-soak-register.md for screen,
+  RPO and play-action rates._ Was: rates near the research: screens about 11 % of dropbacks; RPOs 8–10 % of plays; play-action 20–25 % of dropbacks;
   simulated pressures 15–20 % of early downs; offside about 1 a game.
 - Every deception helps the trickster on average and helps more against a low-reading victim; none dominates.
 - Play-action on 3rd and long gains little; play-action is worth about +1 yard an attempt overall, mostly on 8+ air

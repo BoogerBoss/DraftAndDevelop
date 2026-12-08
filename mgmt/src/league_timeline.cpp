@@ -183,7 +183,7 @@ const std::vector<EngineRule>& engine_rules()
         {"leagueAndCap.preseasonGames", true, "preseason games (the calendar, not the engine)"},
         {"leagueAndCap.playoffTeams", true, "the playoff field (the bracket, not the engine)"},
         {"leagueAndCap.playoffByes", true, "first-round byes a conference (the bracket, not the engine)"},
-        {"leagueAndCap.internationalGames", true, "games a year at neutral sites abroad (the schedule; the engine still gives the host its home side)"},
+        {"leagueAndCap.internationalGames", true, "games a year at neutral sites abroad (the schedule; the engine plays them with no home side, GameSetup::neutral)"},
         {"timing.playClockSeconds", false, "the engine doesn't model the play clock (no delay of game)"},
         {"kicking.kickoffTouchbackYardLine", false, "the engine plays the modern kickoff (touchback at the 35) under any preset"},
         {"overtime.regularSeasonFormat", false, "the engine's overtime is always both-possess"},

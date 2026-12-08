@@ -3,6 +3,7 @@
 #include "footballsim/ball.h"
 #include "footballsim/passplay.h"
 #include "footballsim/physics.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -149,10 +150,37 @@ TEST_CASE("a QB who never throws gets sacked when the clock runs out")
     CHECK(p.report().end_time == doctest::Approx(s.pass_clock).epsilon(0.02));
 }
 
+TEST_CASE("your QB takes the play's drop on his own until you push the stick (rulebook 38, Your drop)")
+{
+    PassSetup s;
+    s.full_line = true;
+    s.play = play_id("smash");
+    const Drop dr = PassPlay(s).pass_concept().drop;
+    const Scalar set = -yards(drop_depth(dr) + drop_carry(dr));
+    {
+        PassPlay p(s);
+        const Input hands_off;
+        while (p.world().time() < Scalar(2.0) && p.phase() == PlayPhase::Dropback) p.step(&hands_off);
+        const Vec2 q = p.world().body(p.qb()).pos;
+        CHECK(q.x == doctest::Approx(set).epsilon(0.1)); // at his set depth...
+        CHECK(q.y * q.y < Scalar(0.25));
+        CHECK(length(p.world().body(p.qb()).vel) < Scalar(0.6)); // ...and standing there
+    }
+    {
+        PassPlay p(s);
+        const Input hands_off, right = Input::from_stick({0, 1});
+        while (p.world().time() < Scalar(0.5)) p.step(&hands_off);
+        while (p.world().time() < Scalar(1.6) && p.phase() == PlayPhase::Dropback) p.step(&right);
+        const Vec2 q = p.world().body(p.qb()).pos;
+        CHECK(q.y > Scalar(2.0));            // the stick took him over...
+        CHECK(q.x > set + Scalar(1.0));      // ...short of the drop he'd have finished
+    }
+}
+
 TEST_CASE("tapping a receiver's button throws to him")
 {
     PassSetup s;
-    s.play = 2; // smash: A runs a hitch
+    s.play = play_id("smash"); // smash: A runs a hitch
     PassPlay p(s);
     const Input wait;
     while (p.world().time() < 1.2) p.step(&wait);

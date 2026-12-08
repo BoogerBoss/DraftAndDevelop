@@ -1,4 +1,5 @@
 #include "footballmgmt/booth_feed.h"
+#include "footballmgmt/jersey.h"
 
 #include <algorithm>
 #include <cmath>
@@ -265,6 +266,42 @@ void missing(const World& w, const SimMatch& m, const SimEngine* engine, fcall::
                 for (std::size_t k = 0; k < 5; ++k)
                     if (v[k] > lead[k].second) lead[k] = {pid, v[k]};
             }
+        // Games started: this season for this team, last season, and in his career (the files are public).
+        auto starts = [&](const std::string& pid, int& now, int& last, int& career) {
+            now = last = career = 0;
+            const auto it = w.files.find(pid);
+            if (it == w.files.end()) return;
+            for (const SeasonLine& sl : it->second.seasons) {
+                if (sl.season == season && sl.teamId == id) now += sl.gamesStarted;
+                if (sl.season == season - 1) last += sl.gamesStarted;
+                career += sl.gamesStarted;
+            }
+        };
+        auto regular = [&](const std::string& pid) {
+            int now, last, career;
+            starts(pid, now, last, career);
+            return teamGames > 0 ? now >= std::max(1, (teamGames + 1) / 2) : last >= 8;
+        };
+        // Who starts in a missing man's place (review 2026-12-02: "who replaces him?"): a man in today's starting
+        // slots from his group who isn't a regular starter, the same position first, then the fewest starts.
+        auto stand_in = [&](const Player& out) -> const Player* {
+            const Player* best = nullptr;
+            int bestKey = 0;
+            for (int person = 0; person < fsim::kPeople; ++person) {
+                if (person > fsim::kPersonBacker + 1 && person != fsim::kPersonTE) continue; // (the starters' slots)
+                const std::string& pid = m.lineups[s][std::size_t(person)];
+                const Player* c = pid.empty() ? nullptr : w.player(pid);
+                if (!c || c->id == out.id || group_code(*c) != group_code(out) || regular(c->id)) continue;
+                int now, last, career;
+                starts(c->id, now, last, career);
+                const int key = (c->position == out.position ? 0 : c->group == out.group ? 1000 : 2000) + now;
+                if (!best || key < bestKey) {
+                    best = c;
+                    bestKey = key;
+                }
+            }
+            return best;
+        };
         struct Out {
             int rank, group;
             fcall::BoothInfo::Story story;
@@ -319,6 +356,13 @@ void missing(const World& w, const SimMatch& m, const SimEngine* engine, fcall::
             t["out_role"] = leader ? std::string(leadWords[leaderStat]) : f.proBowls > 0 ? "their Pro Bowl " + pos : "their starting " + pos;
             t["out_injury"] = injury_words(l.bodyPart);
             t["out_timeline_words"] = x["out_timeline"] == 3 ? "for the season" : x["out_timeline"] == 1 ? "week to week" : "for a few weeks";
+            if (const Player* sub = stand_in(*p)) {
+                int now, last, career;
+                starts(sub->id, now, last, career);
+                x["has_out_sub"] = 1;
+                x["out_sub_first"] = career == 0; // his first start in the league
+                t["out_sub"] = sub->name();
+            }
             outs.push_back(std::move(o));
         }
         std::stable_sort(outs.begin(), outs.end(), [](const Out& a, const Out& b) {
@@ -512,10 +556,26 @@ void league_stories(const World& w, const SimMatch& m, const SimEngine* engine, 
         if (tf != w.teams.end() && !m.request.playoff) {
             double att = 0, cap = 0;
             for (const GateRecord& g : tf->second.business.gates)
-                if (!g.playoff) att += g.attendance, cap += g.capacity;
+                if (!g.playoff && !g.preseason) att += g.attendance, cap += g.capacity;
             if (cap > 0 && att >= 0.98 * cap) pf["sellout"] = 1;
         }
     }
+}
+
+// His size as a broadcast says it: "six-five", "six-foot"; "two-fifty", "two thirty-eight", "one ninety-five".
+static std::string height_words(int inches)
+{
+    const int ft = inches / 12, in = inches % 12;
+    return in == 0 ? fcall::number_words(ft) + "-foot" : fcall::number_words(ft) + "-" + fcall::number_words(in);
+}
+
+static std::string weight_words(int lb)
+{
+    const int h = lb / 100, rest = lb % 100;
+    if (rest == 0) return fcall::number_words(h) + " hundred";
+    if (rest < 10) return fcall::number_words(h) + "-oh-" + fcall::number_words(rest);
+    if (rest % 10 == 0) return fcall::number_words(h) + "-" + fcall::number_words(rest);
+    return fcall::number_words(h) + " " + fcall::number_words(rest);
 }
 
 fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine)
@@ -529,6 +589,10 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
     }
     info.playoff = m.request.playoff;
     info.seed = m.setup.seed;
+    if (!w.L.name.empty()) {
+        info.league = w.L.name; // (data/league/league.json)
+        info.analyst_bio = "who played eleven seasons at linebacker in the " + w.L.name;
+    }
     stories(w, m, info);
     missing(w, m, engine, info);
     league_stories(w, m, engine, info);
@@ -590,7 +654,62 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         }
     const std::string homeCity = w.L.team(ids[0]).city;
     const bool neutral = m.request.neutral;
-    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
+    // Jersey numbers (the referee's "number seventy-four"), dealt from the league's ranges (jersey.h).
+    auto numbers = std::make_shared<std::array<std::map<std::string, int>, 2>>();
+    for (int s = 0; s < 2; ++s) (*numbers)[std::size_t(s)] = jersey_numbers(w, ids[std::size_t(s)]);
+    // The league's film on style (#110, Rob's note 2026-12-03): this season and last, what a quarterback's throws and a back's
+    // runs have looked like next to everybody else's. The bottom fifth of the throw depths is a check-down passer; the top
+    // fifth of the share of runs bounced outside is a runner who looks for the edge (public: anybody can watch the tape).
+    struct StyleCuts {
+        double depth = -1, bounce = 2;
+    };
+    auto cuts = std::make_shared<StyleCuts>();
+    {
+        std::vector<double> depths, bounces;
+        for (const auto& [id, file] : w.files) {
+            int throws = 0, carries = 0, outside = 0;
+            double depth = 0;
+            for (const auto& [yr, s] : file.style)
+                if (yr >= season - 1 && yr <= season) {
+                    throws += s.throws;
+                    depth += s.throwDepth;
+                    carries += s.carries;
+                    outside += s.outsideRuns;
+                }
+            if (throws >= 120) depths.push_back(depth / throws);
+            if (carries >= 60) bounces.push_back(double(outside) / carries);
+        }
+        auto at = [](std::vector<double>& v, double q) {
+            std::sort(v.begin(), v.end());
+            return v[std::min(v.size() - 1, std::size_t(q * double(v.size())))];
+        };
+        if (depths.size() >= 8) cuts->depth = at(depths, 0.2);
+        if (bounces.size() >= 8) cuts->bounce = at(bounces, 0.8);
+    }
+    // Size against his position group (the league's rostered players): big is a body-mass score (height and weight in
+    // standard deviations, averaged) of +1.2 or more, small -1.2 or less (about the top and bottom tenth).
+    struct GroupSize {
+        double h = 0, w = 0, hsd = 1, wsd = 1;
+    };
+    auto sizes = std::make_shared<std::map<std::string, GroupSize>>();
+    {
+        std::map<std::string, std::vector<std::pair<double, double>>> by;
+        for (const Player& p : w.st.players)
+            if (!p.teamId.empty() && p.status == Status::Roster) by[p.group].push_back({double(p.body.heightIn), double(p.body.weightLb)});
+        for (const auto& [g, v] : by) {
+            if (v.size() < 10) continue;
+            GroupSize z;
+            for (const auto& [h, wt] : v) z.h += h, z.w += wt;
+            z.h /= double(v.size());
+            z.w /= double(v.size());
+            double vh = 0, vw = 0;
+            for (const auto& [h, wt] : v) vh += (h - z.h) * (h - z.h), vw += (wt - z.w) * (wt - z.w);
+            z.hsd = std::max(0.5, std::sqrt(vh / double(v.size())));
+            z.wsd = std::max(3.0, std::sqrt(vw / double(v.size())));
+            (*sizes)[g] = z;
+        }
+    }
+    info.background = [wp, mc, ids, season, engine, shares, leaders, logs, homeCity, neutral, numbers, cuts, sizes](int side, int person, fcall::Facts& f, fcall::Tokens& t) {
         const Player* p = who(*wp, mc, side, person);
         if (!p) return;
         World& W = *wp;
@@ -602,8 +721,45 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
                 f["pos_group"] = g + 1;
                 t["pos_words"] = kGroups[g].second;
             }
+        {
+            const auto& nums = (*numbers)[std::size_t(side)];
+            const auto it = nums.find(p->id);
+            if (it != nums.end()) {
+                f["has_jersey"] = 1;
+                f["jersey"] = it->second;
+            }
+        }
         f["rookie"] = p->yearsPro == 0;
         f["years_pro"] = p->yearsPro;
+        // Age and career (public: the media guide). His season in the league and with this team, counting this one.
+        f["age"] = p->age;
+        t["age_words"] = fcall::number_words(p->age);
+        f["season_nth"] = p->yearsPro + 1;
+        t["season_words"] = fcall::ordinal_words(p->yearsPro + 1);
+        f["years_team"] = p->yearsWithTeam + 1;
+        t["team_years_words"] = fcall::ordinal_words(p->yearsWithTeam + 1);
+        f["one_team"] = p->yearsPro >= 4 && p->yearsWithTeam >= p->yearsPro;
+        // His size (public: the roster's listed height and weight), and big or small for his position.
+        f["height_in"] = p->body.heightIn;
+        f["weight_lb"] = p->body.weightLb;
+        t["height_words"] = height_words(p->body.heightIn);
+        t["weight_words"] = weight_words(p->body.weightLb);
+        t["size_words"] = height_words(p->body.heightIn) + ", " + weight_words(p->body.weightLb);
+        if (const auto g = sizes->find(p->group); g != sizes->end()) {
+            const double z = ((p->body.heightIn - g->second.h) / g->second.hsd + (p->body.weightLb - g->second.w) / g->second.wsd) / 2.0;
+            if (z >= 1.2) f["size_kind"] = 1;
+            else if (z <= -1.2) f["size_kind"] = 2;
+        }
+        // His voice in interviews (#110 fog: never the label itself, only what he says): the shown personality
+        // label, for a man the media has known two seasons or more. 1 the leader (Captain), 2 the worker
+        // (Professional, Grinder), 3 the competitor, 4 the mentor, 5 the showman (Diva, Free spirit), 6 the fiery one
+        // (Hothead); the rest (Steady, Mercenary, Coaster, Locker-room cancer) say nothing a camera would catch.
+        if (p->yearsPro >= 2) {
+            static const std::pair<const char*, int> kVoice[] = {{"Captain", 1}, {"Professional", 2}, {"Grinder", 2}, {"Competitor", 3},
+                                                                 {"Mentor", 4}, {"Diva", 5}, {"Free spirit", 5}, {"Hothead", 6}};
+            for (const auto& [name, v] : kVoice)
+                if (p->personalityArchetype == name) f["voice"] = v;
+        }
         f["draft_round"] = file.draftRound;
         f["pro_bowls"] = file.proBowls;
         if (!p->college.empty()) t["college"] = p->college;
@@ -795,11 +951,15 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
                 st.throwDepth += s.throwDepth;
                 st.interceptions += s.interceptions;
                 st.games += s.games;
+                st.carries += s.carries;
+                st.outsideRuns += s.outsideRuns;
             }
         if (person == fsim::kPersonQB) {
             if (st.throws >= 120 && st.throwDepth / st.throws >= 9.5) f["rep_deep_thrower"] = 1;
             if (st.dropbacks >= 150 && double(st.scrambles) / st.dropbacks >= 0.07) f["rep_scrambler"] = 1;
+            if (st.throws >= 120 && cuts->depth > 0 && st.throwDepth / st.throws <= cuts->depth) f["rep_checkdown"] = 1;
         }
+        if (st.carries >= 60 && double(st.outsideRuns) / st.carries >= cuts->bounce) f["rep_bouncer"] = 1;
         if (st.games >= 8 && st.interceptions >= 4) f["rep_ball_hawk"] = 1;
     };
     info.said_this_season = [wp, mc, season](int side, int person, const std::string& topic) {
@@ -874,6 +1034,19 @@ fcall::BoothInfo booth_snapshot(World& w, const SimMatch& m, const SimEngine* en
                     // The division team that lost (if one did): good news for ours.
                     st.facts["rival_lost"] = !tie && lose.division == me.division && !(win.division == me.division);
                 }
+                // its points by quarter (the booth tells it in progress at our breaks: the day's games kick off
+                // together), and which side of it is the division rival's
+                for (int q = 0; q < 5; ++q) {
+                    st.facts["hq" + std::to_string(q + 1)] = g.quarters[0][std::size_t(q)];
+                    st.facts["aq" + std::to_string(q + 1)] = g.quarters[1][std::size_t(q)];
+                }
+                if (st.facts["rival_side"] >= 0) {
+                    const Side& me = teams->at(ours[std::size_t(st.facts["rival_side"])]);
+                    st.facts["rival_home"] = h.division == me.division;
+                    st.facts["rival_away"] = a.division == me.division;
+                }
+                st.tokens["home_team"] = h.name;
+                st.tokens["away_team"] = a.name;
                 st.tokens["game_id"] = g.gameId;
                 st.tokens["winner"] = win.name;
                 st.tokens["loser"] = lose.name;

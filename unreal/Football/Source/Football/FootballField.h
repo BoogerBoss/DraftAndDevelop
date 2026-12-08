@@ -29,4 +29,21 @@ void Spawn(UWorld* World, int32 MinYard, int32 MaxYard, bool bQbSpot);
 // own goal line. Returns the actors so they can be cleared next snap.
 TArray<AActor*> SpawnGame(UWorld* World, int32 Yardline, int32 ToGo, const FLinearColor& OwnEndZone, const FLinearColor& TheirEndZone,
 						  bool bScrimmageLines = true);
+
+// The painting on the turf for one snap (step 1 of the 3D roadmap): the yard numbers every 10 yards on both sides, the
+// teams' names across their end zones, and (Midfield non-empty) a name at midfield. Same frame as SpawnGame.
+struct FFieldPaint
+{
+	FString OwnEndZone, TheirEndZone; // the names painted in the offense's own end zone and the far one
+	FString Midfield;                 // the home team's mark at midfield (its name until the logo library is on main)
+	FLinearColor MidfieldColour = FLinearColor(0.9f, 0.9f, 0.9f);
+};
+void PaintGame(UWorld* World, int32 Yardline, const FFieldPaint& Paint, TArray<AActor*>& Out);
+
+// The stadium (step 1): a bowl of stands round the field - a lower and an upper deck of concrete tiers with a crowd
+// in them (home colours mostly), the apron round the turf, and light towers - spawned once, centred on midfield. The
+// field is drawn around each snap (the ball at X = 0, the offense going +X), so PlaceStadium moves the bowl with it:
+// midfield to its spot, turned so the home end stays the home end.
+AActor* SpawnStadium(UWorld* World, const FLinearColor& HomeColour, const FLinearColor& AwayColour);
+void PlaceStadium(AActor* Stadium, int32 Yardline, bool bHomeOffense);
 }

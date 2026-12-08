@@ -29,7 +29,9 @@
 
 namespace fmgmt {
 
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring };
+// PreseasonPlan: the offseason programme's first day (Rob 2026-12-07); DepthChart: the first preseason game, held while
+// your chart has a hole (fill it or hand the chart to the head coach)
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -115,6 +117,7 @@ struct SessionOptions {
     bool fast = true;                  // fast mode for the sim's games
     int threads = 0;                   // 0 = every core
     int offerDays = 2;                 // days a trade offer waits for you before the staff decide
+    Json build = Json();               // #23: Build your own team (LeagueGenOptions::build); its slot becomes your team
 };
 
 class GameSession {
@@ -141,6 +144,7 @@ public:
     Stop fast_forward(int day);                         // sims straight to `day` (or the first stop on / after it); staff decide everything
     // The stop a day would be (lookahead: a Saturday counts only if a decision is open now). None if no stop.
     Stop stop_on(int day, bool lookahead) const;
+    Stop depth_gate(int day) const; // the first preseason game while your chart has holes (Rob 2026-12-07)
     std::vector<std::string> last_sim;                  // summary of what the last Continue simulated
     // Stop (any thread): the running Continue / fast-forward returns at the end of the current day.
     std::atomic<bool> stop_request{false};
@@ -165,7 +169,35 @@ public:
     std::string set_depth(const std::string& package, const std::string& slot, const std::string& playerId);
     std::string clear_depth(const std::string& package, const std::string& slot);
     std::string move_depth(const std::string& package, const std::string& slot, int from, int to); // reorder within a slot's list
+    // Your chart (Rob 2026-12-07; depth.h): kept as you set it from the day you take the team; a player who leaves
+    // leaves a blank spot (a hole). set_depth / clear_depth / move_depth act on it directly; these place anyone at any
+    // place, blank a place, or hand the chart to the head coach (he keeps it and follows every move) or take it back.
+    // Holes in your starting spots hold Continue at the first preseason game (StopKind::DepthChart).
+    std::string set_depth_at(const std::string& package, const std::string& slot, int rank, const std::string& playerId);
+    std::string blank_depth(const std::string& package, const std::string& slot, int rank);
+    std::string delegate_depth(bool toHeadCoach);
+    std::vector<std::pair<std::string, std::string>> depth_holes() const;
     std::string sign_free_agent(const std::string& playerId);
+    // #23 (group 10 M6): the Brand view - a new identity ({"name","primary","secondary","logo","concept"}) or a former
+    // one restored (its index in brand_view's "identities"), unveiled on draft day; cancel before then
+    std::string rebrand(const Json& identity);
+    std::string throwback(int eraIndex);
+    std::string cancel_rebrand();
+    // Groups 9-10's decisions, journalled so a save replays them (the engine functions they call: budget.h, owner.h,
+    // sponsors.h, facilities.h, committee.h). Each acts for your team.
+    std::string budget_move(const std::string& from, const std::string& to, double amountM); // #49 B3: Club -> Budget's Move
+    // #49 B3: ask the owner for amountM over an area's ceiling, repaying nextShare (0-1) of it next year: "yes" | "no" |
+    // "counter" (then budget_accept_counter takes his bigger share)
+    std::string budget_ask_owner(const std::string& area, double amountM, double nextShare);
+    std::string budget_accept_counter();
+    std::string owner_talk(const std::string& topic);            // #15: yes | no | yes_if:<goal> | "" (none left)
+    std::string owner_swap(int goalIndex, int offerIndex);        // #15 the camp check-in: "" accepted | "refused" | why not
+    std::string sponsor_take(int index, const std::string& area = ""); // #49 B7: offer 0-2, -1 turns all three down
+    std::string facility_upgrade(const std::string& part);        // #78: start a project ("" = started)
+    std::string facility_renovate(const std::string& part);
+    std::string ballot_vote(const std::string& proposalId, bool yes); // #18: your vote on the open ballot
+    std::string ballot_override(const std::string& proposalId);   // #18: reverse a vote (the save becomes Commissioner mode)
+    std::string refuse_international(const std::string& reason);  // #18: refuse this season's game abroad
     std::string release(const std::string& playerId);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);
@@ -173,6 +205,14 @@ public:
     TradeValuation propose_trade(TradeProposal proposal, std::string& result);
     std::string todo_accept(int itemId);   // the staff's recommendation (an FYI: dismiss)
     std::string todo_delegate(int itemId); // the staff handle this item and every later one of its kind
+    // The Preseason plan (Rob 2026-12-07; preseason.h): open from the new league year to the end of the offseason
+    // programme's first day (its stop). Book with whoever you want; the head coach books what you leave open.
+    std::string preseason_book_game(int week, const std::string& opponent, bool home);
+    std::string preseason_cancel_game(int week);
+    std::string preseason_book_joint(const std::string& partner, bool host);
+    std::string preseason_cancel_joint(const std::string& partner);
+    std::string preseason_no_joint();
+    std::string preseason_delegate();
     const std::set<std::string>& delegated() const { return delegated_; }
 
     // --- save and load (the prototype's saves). Management can't write a World out yet, so a save is the league's
@@ -256,6 +296,7 @@ private:
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
     std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    int holesSeen_ = 0;                  // your chart's holes at the last check (a to-do when they grow)
     int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;
     bool userTrade_ = false;             // a trade you made or accepted is executing (the gate lets it through)

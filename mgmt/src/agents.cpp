@@ -345,6 +345,10 @@ void agents_daily(World& w)
     const Json& SH = J.at("shopping");
     const int s = cap_season(w);
     std::map<std::string, int> rowsToday;
+    // #46: the loop below changes nothing these read (it only adds shopping rows and rumours), so each answer is
+    // worked out once a day: a team's need at a group, its cap room, and an agent's standing with a team
+    std::map<std::string, double> needMemo, relationMemo;
+    std::map<std::string, Money> roomMemo;
     // A4 shopping: each free-agent client is offered to teams with a need and room, every few days (work ethic)
     for (const auto& p : w.st.players) {
         if (p.status != Status::FreeAgent) continue;
@@ -355,9 +359,16 @@ void agents_daily(World& w)
         const Money apy = market_apy(w, p, s);
         std::vector<std::pair<double, std::string>> teams;
         for (const auto& t : w.L.teams) {
-            const double need = need_level(w, t.id, p.group);
-            if (need <= 0 || cap_room(w, t.id, s) < apy) continue;
-            teams.push_back({need + agent_team_relation(w, p.id, t.id) / 200.0, t.id});
+            const auto nm = needMemo.try_emplace(t.id + "|" + p.group, 0.0);
+            if (nm.second) nm.first->second = need_level(w, t.id, p.group);
+            const double need = nm.first->second;
+            if (need <= 0) continue;
+            const auto rm = roomMemo.try_emplace(t.id, 0);
+            if (rm.second) rm.first->second = cap_room(w, t.id, s);
+            if (rm.first->second < apy) continue;
+            const auto am = relationMemo.try_emplace(a->id + "|" + t.id, 0.0);
+            if (am.second) am.first->second = agent_team_relation(w, p.id, t.id);
+            teams.push_back({need + am.first->second / 200.0, t.id});
         }
         std::stable_sort(teams.begin(), teams.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
         const int n = static_cast<int>(SH.value("baseTeams", 2) + SH.value("perWorkEthic", 0.25) * a->trait(w.pd, "work_ethic") / 4.0) + (a->agency.empty() ? 0 : SH.value("bigAgencyTeams", 2));

@@ -19,6 +19,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(footballmgmt
     src/data.cpp
     src/rules.cpp
+    src/jersey.cpp
     src/league.cpp
     src/schedule.cpp
     src/standings.cpp
@@ -61,6 +62,7 @@ add_library(footballmgmt
     src/fa_pool.cpp
     src/injured_list.cpp
     src/direction.cpp
+    src/hot_seat.cpp
     src/trade_review.cpp
     src/relations.cpp
     src/room.cpp
@@ -84,6 +86,9 @@ add_library(footballmgmt
     src/league_timeline.cpp
     src/cap_economy.cpp
     src/league_office.cpp
+    src/spring_league.cpp
+    src/brand.cpp
+    src/prof.cpp
     src/committee.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -93,6 +98,7 @@ add_library(footballmgmt
     src/schemes.cpp
     src/class_tiers.cpp
     src/practice.cpp
+    src/preseason.cpp
     src/reports.cpp
     src/duties.cpp
     src/knowledge.cpp
@@ -190,6 +196,9 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_timeline10.cpp
     tests/test_cap17.cpp
     tests/test_office83.cpp
+    tests/test_spring84.cpp
+    tests/test_brand23.cpp
+    tests/test_session_decisions.cpp
     tests/test_committee18.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
@@ -199,6 +208,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_roster.cpp
         tests/test_depth.cpp
         tests/test_contracts.cpp
+        tests/test_pay_cuts.cpp
         tests/test_draft.cpp
         tests/test_gm_philosophy.cpp
         tests/test_agents.cpp
@@ -212,7 +222,12 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_injured_list.cpp
         tests/test_nagging.cpp
         tests/test_direction.cpp
+        tests/test_hot_seat.cpp
+        tests/test_fog_debug.cpp
         tests/test_trade_probes.cpp
+        tests/test_trade_carousel.cpp
+        tests/test_preseason.cpp
+        tests/test_preseason_plan.cpp
         tests/test_relations.cpp
         tests/test_room.cpp
         tests/test_promises.cpp

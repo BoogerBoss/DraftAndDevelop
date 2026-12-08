@@ -231,3 +231,57 @@ TEST_CASE("generator: never copies a notable real player's name, nor a famous su
     CHECK(n > 1000);
     CHECK(f.data.surnamePosition.at("Albright").count("ST"));
 }
+TEST_CASE("names: surnames that sound alike on air (Rob 2026-12-04)")
+{
+    // the same opening syllable, the same last four letters, or the same first letter and last three
+    for (auto [a, b] : {std::pair{"Crawford", "Crawburn"}, {"Crawford", "Crawworth"}, {"Caldridge", "Caldbrook"}, {"Dalridge", "Dalward"},
+                        {"Granwick", "Granwood"}, {"Stockbrook", "Stockdale"}, {"Greylow", "Gladlow"}, {"Ashwood", "Granwood"}})
+        CHECK_MESSAGE(sound_alike(a, b), a << " / " << b);
+    for (auto [a, b] : {std::pair{"Halsley", "Birchland"}, {"Wadman", "Redfield"}, {"Crawford", "Medard"}, {"Penlow", "Granwick"}})
+        CHECK_FALSE_MESSAGE(sound_alike(a, b), a << " / " << b);
+    CHECK(name_opening("Crawford") == "craw");
+    CHECK(name_opening("Stockdale") == "stoc");
+}
+
+TEST_CASE("names: no two teammates sound alike, and surname openings spread over the league")
+{
+    const auto& f = fx();
+    PlayerGenerator gen(f.defs, f.data);
+    Rng rng(2026);
+    std::map<std::string, int> opening;
+    int players = 0;
+    for (int t = 0; t < 32; ++t) {
+        const auto r = gen.roster("T" + std::to_string(t), 0.0, 2027, rng);
+        for (std::size_t i = 0; i < r.size(); ++i) {
+            ++players;
+            ++opening[name_opening(r[i].last)];
+            for (std::size_t j = 0; j < i; ++j)
+                CHECK_FALSE_MESSAGE(sound_alike(r[i].last, r[j].last), r[i].last << " / " << r[j].last << " on one team");
+        }
+    }
+    int most = 0;
+    for (const auto& [o, n] : opening) most = std::max(most, n);
+    MESSAGE(players << " players, " << opening.size() << " openings, the most used " << most);
+    // drawn blind, the busiest openings ("har", "car", "mar": ~75 names each in the list) land on ~35 players each
+    CHECK(most <= 8);
+    // and a draft class made after them (a new generator told about the league) leans on the unused openings too
+    std::vector<Player> league;
+    PlayerGenerator g2(f.defs, f.data);
+    for (int t = 0; t < 4; ++t) {
+        auto r = g2.roster("T" + std::to_string(t), 0.0, 2027, rng);
+        league.insert(league.end(), r.begin(), r.end());
+    }
+    std::map<std::string, int> used;
+    for (const auto& p : league) ++used[name_opening(p.last)];
+    auto reused = [&](bool told) {
+        PlayerGenerator g3(f.defs, f.data);
+        if (told) g3.note(league);
+        Rng cr(77);
+        int k = 0;
+        for (const auto& p : g3.draft_class(32, 2028, cr)) k += used.count(name_opening(p.last)) > 0;
+        return k;
+    };
+    const int told = reused(true), blind = reused(false);
+    MESSAGE("prospects sharing an opening with the 4 rosters: " << told << " told about them, " << blind << " not");
+    CHECK(told * 10 < blind * 8);
+}

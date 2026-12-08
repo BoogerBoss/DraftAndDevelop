@@ -124,5 +124,22 @@
     "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6, "roleTermFrom": 18 }, // roleTermFrom (#45 A6): AI GMs write in a role term for players whose playing-time preference is this or more
     // AV6: agents start a step warmer with a GM whose relationships rating is warmFrom+, a step cooler at coolTo or below.
     "warmFrom": 16, "coolTo": 4
+  },
+  // #40 Pay cuts and taking less (Rob 2026-12-01). Under contract he won't take less than he expects to keep of his
+  // deal: each real year's guaranteed money + the rest x his chance of not being cut (stay) + the rest's fallback if he is
+  // cut (his market x cutFallback, at most the rest). stay: by his place in his group (starter / first backup / deeper),
+  // minus overpaidPer x (1 - market / pay) when he's paid over his market, inside [min, max]. A pay cut (a Rework) needs
+  // his yes: the cut a year leaves his pay over the years left at or above that keep. An Extension's ask is floored at
+  // it over the years it replaces. Being asked below his pay is a mood reason (asked_pay_cut), fairScale of its size when
+  // the new pay is at or above his market, full size at unfairAt under it, x (1 + perAmbition x (financial ambition - 10));
+  // the agent hears it (payCutAgent); refusing an offer under keep x (1 - lowballUnder) is a lowball.
+  // AI: the cap planner prices "ask for a pay cut" (aiValueCost value points for his mood), at least aiMinCut a year,
+  // estimated from the team's read of him; dead weight is asked for a cut before a release.
+  "payCut": {
+    "stay": { "starter": 0.95, "firstBackup": 0.8, "depth": 0.6, "overpaidPer": 0.6, "min": 0.05, "max": 0.98 },
+    "cutFallback": 0.9,
+    "mood": { "fairScale": 0.3, "unfairAt": 0.25, "perAmbition": 0.04 },
+    "payCutAgent": "pay_cut_asked", "lowballUnder": 0.15,
+    "aiValueCost": 1.0, "aiMinCut": 250000
   }
 }

@@ -71,7 +71,7 @@ TEST_CASE("crossers sit in zone windows and run through man")
     CHECK(man > zone + 1.5);
 }
 
-TEST_CASE("the corner route flattens against two-high and pushes against one-high")
+TEST_CASE("the corner runs as drawn against any shell (#129: no coded flatten or push)")
 {
     const int smash = concept_index("Smash");
     auto depth = [&](Coverage cov) {
@@ -91,10 +91,12 @@ TEST_CASE("the corner route flattens against two-high and pushes against one-hig
     };
     const double open = depth(Coverage::Cover2), closed = depth(Coverage::Cover3);
     MESSAGE("corner depth at 2.8 s: cover 2 " << open << " yd, cover 3 " << closed << " yd");
-    CHECK(closed > open + 2);
+    // Routes Bible, Corner (Rob 2026-12-04): 45 deg toward the pylon whatever the shell (was flattened vs two-high, pushed
+    // vs one-high: 2+ yd apart).
+    CHECK(std::abs(closed - open) < 1.5);
 }
 
-TEST_CASE("on 3rd and long the curls go to the sticks")
+TEST_CASE("on 3rd and long the curls run as drawn (Rob 2026-12-05: no automatic stretch to the sticks)")
 {
     const int cf = concept_index("Curl-flat");
     auto curl_depth = [&](int down, int to_go) {
@@ -111,7 +113,7 @@ TEST_CASE("on 3rd and long the curls go to the sticks")
     };
     const Scalar first = curl_depth(1, 10), third = curl_depth(3, 14);
     MESSAGE("curl stem: 1st and 10 " << first << " yd, 3rd and 14 " << third << " yd");
-    CHECK(third > first + 2);
+    CHECK(std::abs(third - first) < 1);
 }
 
 TEST_CASE("route conversions are deterministic and off for the classic QB")

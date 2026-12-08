@@ -275,6 +275,7 @@ struct Front::Impl {
         v.date = date_label(w.today);
         v.teamName = name(me);
         v.stopLabel = s->stop().label;
+        v.held = s->stop().kind == StopKind::DepthChart && s->stop().day == s->w().today;
         v.stopHard = s->stop().hard;
         v.nextStop = s->next_stop_line();
         v.nextStopDetail = s->next_stop_detail();
@@ -306,7 +307,7 @@ struct Front::Impl {
                 v.scores.push_back({name(g.home), name(g.away), g.homeScore, g.awayScore, g.week, g.home == me || g.away == me});
 
         for (const auto& t : s->todos())
-            if (t.open) v.todos.push_back({t.id, t.text, t.recommendation, t.decision});
+            if (t.open) v.todos.push_back({t.id, t.text, t.recommendation, t.decision, t.kind});
         const auto& log = s->staff_log();
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);

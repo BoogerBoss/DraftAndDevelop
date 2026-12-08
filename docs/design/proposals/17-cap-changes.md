@@ -50,7 +50,8 @@ a cap that keeps working when your business layer is Off.
    moves only because revenue moves (06 U8).
 2. **Never the same twice.** Normal growth varies by year type (flat / normal / big) and within its band; TV deals
    add jumps of different sizes at irregular intervals.
-3. **Known a year ahead.** Next season's cap is exact all year; the season after is a projection with a range.
+3. **Known on cap day (pro timing, Q1).** Next season's cap is a range from December and exact on cap day in late
+   February; nothing is fixed further ahead.
    Planning is a skill, not luck.
 4. **No crises here.** No CBA, no lockout, the cap never falls (a fall belongs to "league crises", 01 E22, later).
 5. **Same rules for everyone.** AI teams plan with the same announcement and projection you see (their own staff's
@@ -123,14 +124,14 @@ So every jump is known **at least a year before it hits**, and its rough size is
 - **Change from today:** the code fixes two seasons ahead (s+2 at the start of s). Now nothing is exact until its
   cap day; you plan next year's deals on a range.
 - **Your own projection:** your staff narrow the public range. Width from the **best cap management rating**
-  (02 P9 business ratings, 1–20) among your GM, assistant GM and president of business operations: rating 20 →
+  (02 P9 job ratings, 1–20; everyone carries it, #163) among your GM, assistant GM and president of business operations: rating 20 →
   about a third of the public range, rating 1 → the public range. It can be wrong in the usual way of staff
   reads (a small bias, like scouts' biases, 02 P6). AI teams get the same from their own staff.
 
 ### 7. Cap floor interplay
 - **The floor is 90 % of the sum of the block's caps** (03 B1), so a jump or a big year **inside a block raises
-  that block's floor**. Because each cap is known a year ahead, a block's final-year floor is exact at the start of
-  that year: no surprise shortfalls.
+  that block's floor**. Because each cap is announced on cap day, before its league year starts, a block's final-year floor
+  is exact when that year begins: no surprise shortfalls.
 - **The floor is cash**, so front-loading (bonuses, front-loaded base) is the natural way to meet it in a flat year.
 - **No league-wide minimum** (Rob 2026-11-27: if you hit 90 % you're done; a league-wide rule only confuses).
   Remove `leagueCashFloorPercent` (read today but never enforced).
@@ -161,7 +162,8 @@ Follows 09's layout rules: money is shown as numbers; year types and outlooks as
 No new screen; no new stop. Cap day and the December projection are to-do items.
 
 ## AI teams
-AI GMs plan with **this year's cap (exact), next year's (exact) and the year after (their staff's projection)**,
+AI GMs plan with **this year's cap (exact), next year's (their staff's range until cap day, then exact) and the
+year after (the wide public projection)**,
 the same information you have (principle 5). Their **Aggression** tendency (#44's scale, now the person's tendency, #95) picks where in the
 projection they plan: cautious at the low end, aggressive at the midpoint.
 

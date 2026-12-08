@@ -69,6 +69,9 @@ TEST_CASE("depth: packages load and each side's shares sum to 1")
 TEST_CASE("depth: every slot of every package is filled with healthy players who can play the role")
 {
     World& w = wk1().f.w();
+    // a game day's charts (Rob 2026-12-07: off a game day an injured player keeps his place on the chart)
+    GameDayCharts gameDay(w);
+    build_all_depth_charts(w);
     for (const auto& t : w.L.teams) {
         const auto& chart = w.teams.at(t.id).depth.chart;
         for (const auto& pk : team_packages(w, t.id)) {
@@ -216,6 +219,7 @@ TEST_CASE("depth: with the defensive line hurt, edge rushers fill the line's slo
         fl.injuryHi = 3;
     }
     for (Player* p : w.on_team(team, Status::PracticeSquad)) w.file(p->id).elevated = false;
+    GameDayCharts gameDay(w); // the game day's chart (off a game day the hurt linemen keep their places, Rob 2026-12-07)
     build_depth_chart(w, team);
     int fromEdge = 0;
     for (const auto& pk : team_packages(w, team)) {

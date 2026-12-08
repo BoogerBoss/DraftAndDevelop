@@ -6,6 +6,7 @@
 
 #include "footballsim/hash.h"
 #include "footballsim/physics.h"
+#include "footballsim/playbook.h"
 #include "footballsim/tackledrill.h"
 
 namespace fsim {
@@ -25,8 +26,6 @@ constexpr Scalar kBatWindow = Scalar(1.0); // how far under his top reach before
 constexpr Scalar kBat = Scalar(0.33);
 // The ride toward the sideline (#89 T3-29; PassPlay::pin_lean).
 constexpr Scalar kPinLean = Scalar(0.5), kPinFrom = Scalar(6), kPinStop = Scalar(1.5);
-// A contested ball not caught is the nearest defender's breakup within this distance (m).
-constexpr Scalar kSwatCredit = Scalar(0.9);
 constexpr Scalar kSlantStep = Scalar(1.0);
 constexpr Scalar kSlantGap = Scalar(1.45);
 // The goal-line front's gap charge: everyone fires low into a gap (T: +0.05 converted 66.6% of 3rd-and-1
@@ -70,6 +69,7 @@ Vec2 steer_arrive(const Body& b, Vec2 to, bool sprint)
 }
 
 constexpr Scalar kSideline = Scalar(24.38); // half of 53 1/3 yards
+constexpr Scalar kToeTap = Scalar(0.5);     // how far past the sideline a receiver can reach a ball and still get his feet down (m, about 1/2 yd)
 constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a lean, a dive
 // The catch roll's base (+ 0.05 x hands, less the costs). (Kept at 0.94 with the blocker rule, Rob 2026-11-29: 300 games
 // 66.1% complete, 7.19 yards an attempt.)
@@ -81,21 +81,25 @@ constexpr Scalar kMinCatchHeight = Scalar(0.2);
 
 
 // Route shape in yards: (downfield, outward), outward = toward the receiver's own sideline.
-std::vector<Vec2> route_shape(Route r)
+std::vector<Vec2> route_shape(Route r, Scalar depth = 0)
 {
     switch (r) {
     case Route::Go: return {{40, 0}};
-    case Route::Slant: return {{3, 0}, {7.5, -4.5}, {11, -16}, {12, -30}}; // three-step slant: caught 5-8 yards, then flattens
-    case Route::Out: return {{7, 0}, {7, 8}, {7, 25}}; // #34 step 2b: 7 yards (was 10; only the outs concept runs it)
+    case Route::Slant: return {{4.5, 0}, {6.5, -3.5}, {16.5, -21}}; // a 4.5-yd stem, then 30 deg off the line, held past the catch (6.5 deep, 3.5 in; Routes Bible, Slant)
+    case Route::Out: return {{5, 0}, {5, 8}, {5, 25}}; // a quick out: square at 5 (Routes Bible, Out; was 7)
     case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
-    case Route::Post: return {{12, 0}, {32, -12}};
-    case Route::Corner: return {{12, 0}, {28, 10}};
-    case Route::Curl: return {{12, 0}, {10, -1.5}};
+    case Route::Post: return {{12, 0}, {30, -18}}; // breaks 45 deg off the line toward the goal post and keeps stretching (Routes Bible, Rob 2026-12-04)
+    case Route::Corner: return {{12, 0}, {19, 7}, {30, 18}}; // 45 deg toward the front pylon, caught 14-20, on to the sideline (Routes Bible, Corner; was (28, 10))
+    case Route::Curl: return {{12, 0}, {10, -2}}; // back at 45 deg (Routes Bible, Curl; was (10, -1.5), about 53)
     case Route::Hitch: return {{6, 0}, {5, 0}};
-    case Route::Flat: return {{1, 4}, {3, 12}, {4, 25}};
+    case Route::Flat: return {{1, 4}, {2.5, 12}, {3, 25}}; // capped at 3 deep (Routes Bible, Flat; was 3 then 4)
     case Route::Seam: return {{40, -1.5}};
-    case Route::Drag: return {{3, -1}, {6, -20}, {6, -35}};
-    case Route::Shallow: return {{2, -1}, {5, -20}, {5, -35}}; // a yard under the drag: they nearly slap hands (the mesh)
+    case Route::Drag: { // the inside release to 3 below the play's depth (half of it at 4 and under), climbing about 9 deg to the
+        // play's depth (1-6, its own 6), then flat across (Routes Bible, Drag: drag and shallow are one route; Mesh's shallow is a
+        // drag at 5, the old shallow's path, so Mesh's two drags still pass a yard apart)
+        const Scalar d = depth > 0 ? depth : Scalar(6);
+        return {{d <= 4 ? d / 2 : d - 3, -1}, {d, -20}, {d, -35}};
+    }
     case Route::DeepDig: return {{15, 0}, {15, -14}, {15, -30}}; // Dagger's dig, under the seam (12 6.8)
     case Route::Option: return {{6, 0}};            // the break is decided at 5 yards (convert_routes)
     case Route::StickNod: return {{5, 0}, {6, 1}, {36, 1.5}};       // the stick's stem, a nod outside, up the seam
@@ -107,8 +111,7 @@ std::vector<Vec2> route_shape(Route r)
     return {{10, 0}};
 }
 
-// Pre-snap spots in yards (x = off the line, negative = backfield; y = left of centre).
-const Vec2 kReceiverSpots[5] = {{-0.5, 19}, {-1, 9}, {-1, -9}, {-0.5, -19}, {-5, -1.5}};
+// (The receivers' pre-snap spots are the play's formation: data/plays/formations.json, #138.)
 // Deep balls (Rob 2026-11-18; T): the hard part is the placement and the coverage, not catching
 // it once it's there. Placement error beyond 20 m grows with the square (weight); the catch loses
 // only a little per metre of air beyond 15 m (open, on target: held about 90% deep, 94% short);
@@ -139,6 +142,13 @@ inline Scalar hawk(int t100) { return Scalar(0.6) + Scalar(0.8) * Scalar(t100) /
 // #89 E: the moving throw. Over kMovingThrow m/s his feet are moving; the cost grows to full at kMovingFull.
 constexpr Scalar kMovingThrow = Scalar(0.5), kMovingFull = Scalar(5);
 constexpr Scalar kMovingPlace = Scalar(0.25), kMovingPlaceK = Scalar(1.0); // placement x(1 + m x (0.25 - 1.0 x (r - 0.75)))
+// Heat (rulebook 14, Rob 2026-12-04): each rusher's proximity to the QB from kHeatFar (none) to kHeatFull (all), x
+// kHeatEngaged while a blocker has him, x kHeatSide when he isn't in front of the QB (downfield of him). Felt heat =
+// heat x (1 - kHeatPocket x (pocket presence - 0.75) / 0.2): x0.5 at 95, x1.5 at 55. It costs placement x(1 + felt x
+// kHeatPlace x (1 - 2 x (throw under pressure - 0.75))), velocity x(1 - felt x kHeatVelo x (1.5 - arm)), and the read
+// engine's pressure comes on at felt heat kHeatPanic + kHeatPanicK x (progressions - 0.75).
+constexpr Scalar kHeatFar = Scalar(3 * 0.9144), kHeatFull = Scalar(1 * 0.9144), kHeatEngaged = Scalar(0.5), kHeatSide = Scalar(0.5);
+constexpr Scalar kHeatPocket = Scalar(0.5), kHeatPlace = Scalar(0.6), kHeatVelo = Scalar(0.12), kHeatPanic = Scalar(0.5), kHeatPanicK = Scalar(0.8);
 constexpr Scalar kMovingVelo = Scalar(0.08), kMovingVeloK = Scalar(0.2);   // velocity x(1 - m x (0.08 - 0.2 x (r - 0.75)))
 // #89 F: the QB's play fake: seconds a biter stays fooled per unit of rating around 75 (the rush half as much).
 constexpr Scalar kPlayFake = Scalar(0.4), kPlayFakeRush = Scalar(0.5);
@@ -165,6 +175,7 @@ constexpr Scalar kAcrobatic = Scalar(1.2);
 // -1..1): the defender's breakup and pick x(1 - kJumpEdge x h), the contest's cost to the catch x(1 - kJumpEdge x h),
 // each at least x0.3.
 constexpr Scalar kJumpEdge = Scalar(1.0);
+constexpr Scalar kJumpSwat = Scalar(2.0); // ... the swat itself x(1 - kJumpSwat x h) (Rob 2026-12-02)
 // #89 T2-26/27: a blocker downfield finishes his block - its hold x(1 + kFinish x (hustle - 0.75)), at least 0.5 -
 // and a receiver's block in space holds x(1 + kSpace x (blocking in space - 0.6)) and never lets him go with
 // chance + kSpaceNever x (blocking in space - 0.6) (0.6: the sim's default blocking, so an unsent one plays as before).
@@ -177,6 +188,9 @@ constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is pic
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
 constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate QB leads it away from the nearest defender (m)
+// Great throws (Rob 2026-12-02): a contest's cost to the catch and the defender's swat x(1 - kPlaceTight x (placement - 0.75)),
+// between x0.5 and x1.5 - a good passer's tight-window ball is caught more and swatted less.
+constexpr Scalar kPlaceTight = Scalar(1.0);
 constexpr Scalar kRouteWindow = Scalar(2.5); // #34 round 2: a short throw's contest, less for a route runner
 constexpr Scalar kStrideCatch = Scalar(2.5); // #34 round 2: the catch's slowdown, less for a route runner
 constexpr Scalar kCoverWindow = Scalar(3.0); // #34 round 2: the contest, more for a good cover man
@@ -184,6 +198,8 @@ constexpr int kBackPickup = 5; // #34 round 4: the back's pickup ratings over hi
 constexpr Scalar kTeRouteShare = Scalar(0.5); // #34 round 3: a tight end gets this share of the two above
 
 } // namespace
+
+std::vector<Vec2> route_path(Route r, Scalar depth) { return route_shape(r, depth); }
 
 Scalar scheme_bust_odds(int scheme) { return bust_odds(scheme); }
 
@@ -206,13 +222,36 @@ BodyParams skill_params(const SkillRatings& r)
     return p;
 }
 
+// The QB as a ball carrier (a keep, a sneak, a scramble): the stand-ins below, or his own ball-carrying ratings from the
+// full card when they're sent (#92, Rob 2026-12-02).
+static void qb_carries(SkillRatings& q, const RatingCard& c)
+{
+    q.break_tackle = c.get(Rating::BreakTackle, q.break_tackle);
+    q.ball_security = c.get(Rating::BallSecurity, q.ball_security);
+    q.trucking = c.get(Rating::Trucking, q.trucking);
+    q.leg_drive = c.get(Rating::Trucking, q.leg_drive);
+    q.stiff_arm = c.get(Rating::StiffArm, q.stiff_arm);
+    q.balance = c.get(Rating::Balance, q.balance);
+    q.vision = c.get(Rating::Vision, q.vision);
+    q.spin = c.get(Rating::Spin, q.spin);
+    q.dead_leg = c.get(Rating::DeadLeg, q.dead_leg);
+    q.jump_cut = c.get(Rating::JumpCut, q.jump_cut);
+    q.hurdle = c.get(Rating::Hurdle, q.hurdle);
+    q.stop_go = c.get(Rating::StopAndGo, q.stop_go);
+    if (c.has(Rating::Spin) || c.has(Rating::JumpCut))
+        q.elusiveness = (c.get(Rating::Spin, q.elusiveness) + c.get(Rating::DeadLeg, q.elusiveness) + c.get(Rating::JumpCut, q.elusiveness) +
+                         c.get(Rating::Hurdle, q.elusiveness) + c.get(Rating::StopAndGo, q.elusiveness)) / 5;
+}
+
 BodyParams qb_params(const QbRatings& r)
 {
     BodyParams p;
     p.mass = r.weight;
     p.radius = Scalar(0.35);
-    p.sprint_speed = Scalar(7.8);
-    p.max_speed = Scalar(5.5);
+    // His speed (the full card, #92, Rob 2026-12-02): 7.8 m/s at 70 (as for every QB before), 4 m/s across the
+    // scale - a 90 scrambler 8.6, a 55 statue 7.2. Unsent: 7.8.
+    p.sprint_speed = Scalar(7.8) + 4 * (unit(r.card.get(Rating::Speed, 70)) - Scalar(0.70));
+    p.max_speed = p.sprint_speed - Scalar(2.3);
     p.max_drive_force = 650;
     p.traction = Scalar(1.1);
     p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33)
@@ -223,7 +262,7 @@ BodyParams qb_params(const QbRatings& r)
 
 const char* to_string(Route r)
 {
-    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig",
+    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "deep dig",
                   "option", "stick-nod", "bubble", "stalk", "screen", "swing"};
     return names[static_cast<int>(r)];
 }
@@ -350,6 +389,8 @@ Scalar drop_set_time(Drop d) { return d == Drop::Quick ? kSetGun[0] : d == Drop:
 Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? kSetUc[0] : d == Drop::Rhythm ? kSetUc[1] : kSetUc[2]; }
 // Rulebook 12 "Stopping on the spot": yards past drop_depth the AI QB sets - where the old steering's overrun
 // carried him (measured 0.47 / 1.22 m on rhythm / deep drops), kept so the rush meets the pocket it was tuned on.
+// Your drop (rulebook 38): a push on the stick past this takes him over from the auto drop.
+constexpr Scalar kTakeStick = Scalar(0.35);
 Scalar drop_carry(Drop d) { return d == Drop::Quick ? Scalar(0) : d == Drop::Rhythm ? Scalar(0.5) : Scalar(1.3); }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
@@ -390,204 +431,7 @@ const char* to_string(PassOutcome o)
     return "?";
 }
 
-const std::vector<PassConcept>& playbook()
-{
-    using R = Route;
-    using T = ReadType;
-    using K = ReadKey;
-    // One read step: type, key, receivers a / b (slots: 0 #1 on the read's side, 1 #2 there, 2 #2
-    // away, 3 #1 away, 4 the back), earliest throw to a / b, commit (take the default), close (s).
-    auto st = [](T type, K key, int a, int b, Scalar open_a, Scalar open_b, Scalar commit, Scalar close, int def = -1, int key_side = 1,
- int branch = 3) {
-        ReadStep s;
-        s.type = type;
-        s.key = key;
-        s.a = a;
-        s.b = b;
-        s.open_a = open_a;
-        s.open_b = open_b;
-        s.commit = commit;
-        s.close = close;
-        s.default_to = def;
-        s.key_side = key_side;
-        s.branch = branch;
-        return s;
-    };
-    auto steps = [](PassConcept& c, std::initializer_list<ReadStep> l) {
-        c.step_count = 0;
-        for (const ReadStep& s : l) c.steps[std::size_t(c.step_count++)] = s;
-    };
-    static const std::vector<PassConcept> book = [&] {
-        std::vector<PassConcept> b = {
-            {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Swing}, {1, 2, 0, 3, 4}, 1.5}, // (the back: a swing, QB realism Q6)
-            {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
-            {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Swing}, {1, 2, 0, 3, 4}, 1.3},
-            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Swing}, {0, 1, 3, 2, 4}, 1.6},
-            {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
-            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Swing}, {1, 2, 3, 0, 4}, 1.2},
-            // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
-            {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Swing}, {1, 3, 0, 2, 4}, 1.3},
-            {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Swing}, {1, 3, 0, 4, 2}, 1.6},
-            {"PA cross", {R::Post, R::Dig, R::Drag, R::Go, R::Flat}, {1, 0, 4, 2, 3}, 2.0},
-            {"Boot", {R::DeepDig, R::Drag, R::Flat, R::Go, R::Flat}, {0, 2, 1, 4, 3}, 2.0},
-            {"Bubble", {R::Stalk, R::Bubble, R::Bubble, R::Stalk, R::Stalk}, {1, 2, 4, 0, 3}, 0.4}, // the back blocks (T: in the flat he ran under the throw and caught it 4 yd deep)
-            {"RB screen", {R::Go, R::Seam, R::Seam, R::Go, R::Screen}, {4, 1, 2, 0, 3}, 1.4},
-            {"Outs", {R::Out, R::Seam, R::Seam, R::Out, R::Flat}, {0, 3, 1, 2, 4}, 1.3},
-        };
-        // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
-        b[0].pref = SidePref::Verticals;
-        b[0].drop = Drop::Deep;
-        b[1].drop = Drop::Quick;
-        b[2].drop = Drop::Rhythm;
-        b[3].drop = Drop::Deep;
-        b[4].drop = Drop::Rhythm;
-        b[5].drop = Drop::Rhythm;
-        // (#34 step 2b: the go step opens at 2.0 s, was 2.2, and stays to 3.0, was 2.7; the checkdown
-        // from 2.8, was 2.5. T: the outside go routes were thrown 2% of the time each.)
-        steps(b[0], {st(T::Vertical, K::Post, 1, 2, 1.7, 1.7, 9, 2.1), st(T::GoRoute, K::None, 0, 3, 2.0, 2.0, 2.3, 3.0)});
-        b[0].checkdown = {4, -1};
-        b[0].checkdown_from = 2.8;
-        b[0].read_text = "seams off the safeties, then the go routes";
-        // Slant-flat: out-in on the flat defender, then the other side.
-        steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.95, 0.95, 9, 1.45)
-, st(T::OutIn, K::Flat, 2, 3, 1.4, 1.4, 9, 1.8, -1, -1)});
-        b[1].checkdown = {4, -1};
-        b[1].checkdown_from = 1.6;
-
-        b[1].read_text = "flat or slant off the flat defender";
-        // From 11 personnel the tight end's flat would come open too late for the quick game: he
-        // runs the stick (6 yards, settling at 5; T: as a flat from in-line he was thrown to on
-        // 0.2% of slant-flats, the slot's flat 18%).
-        b[1].te_route = static_cast<int>(R::Hitch);
-        // Smash: high-low the flat defender (corner over hitch), then the other hitch.
-        b[2].pref = SidePref::Smash;
-        steps(b[2], {st(T::HighLow, K::Flat, 1, 0, 1.75, 1.05, 1.5, 2.4, 0), st(T::Progression, K::None, 3, -1, 1.6, 1.6, 9, 2.0)});
-        b[2].checkdown = {4, -1};
-        b[2].checkdown_from = 2.0;
-        b[2].read_text = "corner or hitch off the flat defender";
-        // Dagger (designed left): the seam, then the deep dig off the hook, then the curl.
-        b[3].side = 1;
-        // (The dig's step stays open to 2.9 s, not the research's 2.6: without anticipation, A5, he
-        // can't throw it before the break at 15 yards, about 2.4 s.)
-        steps(b[3], {st(T::Seam, K::None, 1, -1, 1.6, 1.6, 9, 2.0), st(T::LaneDig, K::Hook, 0, 1, 1.9, 1.9, 9, 2.9),
-     st(T::Progression, K::None, 3, -1, 2.4, 2.4, 9, 3.1)});
-        b[3].checkdown = {4, 2};
-        b[3].checkdown_from = 2.7; // T: the research's 2.4, plus the 0.3 s our 15-yard dig breaks later than its estimate
-        b[3].read_text = "seam, then the deep dig off the hook, then the curl";
-        // Curl-flat: high-low the curl defender, then the other side.
-        b[4].pref = SidePref::CurlFlat;
-        // (#34 step 2b: the curls open at 1.4 s, were 1.6; the back's drag from 2.3 s. T: the curls were
-        // thrown 2% / 11%, the back 42%.)
-        steps(b[4], {st(T::HighLow, K::Curl, 0, 1, 1.4, 1.0, 2.2, 2.5, 1), st(T::HighLow, K::Curl, 3, 2, 1.4, 1.0, 2.4, 2.7, 2, -1)});
-        b[4].checkdown = {4, -1};
-        b[4].checkdown_from = 2.3;
-        b[4].read_text = "curl or flat off the curl defender";
-        b[4].te_route = static_cast<int>(R::Hitch); // the stick under the curl (as slant-flat)
-        // Mesh (designed to the corner side, right): vs zone corner-flat, then the crossers
-        // sitting, then the post; vs man the crossers out of the mesh, then the corner.
-        b[5].side = -1;
-        // (#34 step 2b: vs zone the corner opens at 1.7 s and the back's flat at 2.0, both were 1.8. T:
-        // the back was 48% of mesh's targets.)
-        steps(b[5], {st(T::HighLow, K::Flat, 0, 4, 1.7, 2.0, 9, 2.3, -1, 1, 1), st(T::Iso, K::None, 1, 2, 1.4, 1.4, 9, 1.9, -1, 1, 2),
-     st(T::Iso, K::None, 1, 2, 1.6, 1.6, 9, 2.4, -1, 1, 1), st(T::Progression, K::None, 0, -1, 1.9, 1.9, 9, 2.4, -1, 1, 2),
-     st(T::Seam, K::None, 3, -1, 2.0, 2.0, 9, 2.8, -1, 1, 1)});
-        b[5].checkdown = {4, -1};
-        b[5].checkdown_from = 2.2;
-        b[5].read_text = "vs man the crossers; vs zone corner-flat, then the crossers";
-        // Y-option (Rob 2026-11-18): the Y's option first (away from his man's leverage, or sitting
-        // in the zone window), then the dig away, then the go; the back and the drag underneath.
-        b[6].te_concept = true;
-        b[6].drop = Drop::Rhythm;
-        steps(b[6], {st(T::Progression, K::None, 1, -1, 1.45, 1.45, 9, 2.1), st(T::Progression, K::None, 3, -1, 2.0, 2.0, 9, 2.7),
-     st(T::Progression, K::None, 0, -1, 2.3, 2.3, 9, 2.9)});
-        b[6].checkdown = {4, 2};
-        b[6].checkdown_from = 2.4;
-        b[6].read_text = "the Y's option, then the dig away, then the go";
-        // Stick-nod (a shot): the Y sells the stick and goes up the seam - read like a seam (open
-        // two-high: nobody under or over him; one-high: the post safety away); then the post away;
-        // the back's flat and the hitch outside underneath.
-        b[7].te_concept = true;
-        b[7].drop = Drop::Deep;
-        steps(b[7], {st(T::Seam, K::None, 1, -1, 2.0, 2.0, 9, 2.7), st(T::Progression, K::None, 3, -1, 2.3, 2.3, 9, 3.0)});
-        b[7].checkdown = {4, 0};
-        b[7].checkdown_from = 2.6;
-        b[7].read_text = "the Y's nod up the seam, then the post away";
-        // PA cross (Rob 2026-11-18): fake the inside zone away from the tight end (0.55 s); he runs
-        // the cross at 12 yards behind the linebackers who bit, under the post on his side; the drag
-        // and the go away, the back leaks to the flat after the fake. (T: as a 15-yard deep dig he
-        // broke at 2.6 s and was thrown to before it, into the hook: 13% caught.)
-        b[8].te_concept = true;
-        b[8].drop = Drop::Rhythm;
-        b[8].fake = Scalar(0.55);
-        // (#34 step 2b: the post from 2.5 s, was 2.6, and the go away as a last read. T: the outside
-        // receivers were 0.8% of PA cross's targets.)
-        steps(b[8], {st(T::Progression, K::None, 1, -1, 2.4, 2.4, 9, 3.1), st(T::Progression, K::None, 0, -1, 2.5, 2.5, 9, 3.3),
-     st(T::Progression, K::None, 2, -1, 2.8, 2.8, 9, 3.4), st(T::Progression, K::None, 3, -1, 3.0, 3.0, 9, 3.6)});
-        b[8].checkdown = {4, -1};
-        b[8].checkdown_from = 3.0;
-        b[8].read_text = "play-action: the Y's deep cross, then the post, then the drag";
-        // Boot (Rob 2026-11-19; routes by the tight end's side): fake the outside zone toward the
-        // tight end, the QB boots the other way. The flood to the boot side: #1 there clears deep
-        // (go), #2 there runs the flat, the tight end drags across under it; #1 on his side runs
-        // the deep over (the 15-yard dig across the field). Read high to low on the boot side: the
-        // over, then the flat, then the drag.
-        b[9].te_concept = true;
-        b[9].drop = Drop::Rhythm;
-        b[9].fake = Scalar(0.55);
-        b[9].boot = true;
-        steps(b[9], {st(T::Progression, K::None, 2, -1, 1.7, 1.7, 9, 2.4), st(T::Progression, K::None, 0, -1, 2.3, 2.3, 9, 3.0),
-     st(T::Progression, K::None, 1, -1, 2.2, 2.2, 9, 3.4)});
-        b[9].checkdown = {4, -1};
-        b[9].checkdown_from = 3.0;
-        b[9].read_text = "bootleg: the over, then the flat, then the drag";
-        // Bubble (Rob 2026-11-19): both slots bubble, both #1s stalk the man over them; the QB picks
-        // the side with the numbers (fewer underneath defenders) and throws it at once. A tight end
-        // stalks (the QB goes away from him).
-        b[10].drop = Drop::Quick;
-        b[10].set_time = Scalar(0.4); // the shotgun snap reaches him at 0.3 s: catch and throw
-        steps(b[10], {st(T::Progression, K::None, 1, -1, 0.3, 0.3, 9, 1.2)});
-        b[10].read_text = "bubble to the side with the numbers";
-        b[10].te_route = static_cast<int>(R::Stalk);
-        // RB screen (Rob 2026-11-19): the receivers clear out deep, the line pass-sets and then
-        // releases to lead it, the back slips out behind his tackle; the QB drops and dumps it.
-        b[11].drop = Drop::Deep;
-        b[11].set_time = Scalar(1.1); // he sells the deep drop, then dumps it (T: at the drop's 1.35 s the rushers let go got there first: 7.7% sacks)
-        steps(b[11], {st(T::Progression, K::None, 4, -1, 1.15, 1.15, 9, 2.6)});
-        b[11].read_text = "the back's slip screen";
-        // Outs (#34 step 2b): both #1s run 10-yard outs, the #2s run the seams to hold the safeties,
-        // the back the flat. The out his side, then the seam his side, then the out away; the back
-        // from 2.4 s. (The playbook had no concept with an outside receiver's intermediate route as
-        // its first read; real offences give outside receivers ~36% of targets.)
-        b[12].drop = Drop::Rhythm;
-        steps(b[12], {st(T::Progression, K::None, 0, -1, 1.2, 1.2, 9, 1.9), st(T::Seam, K::None, 1, -1, 1.8, 1.8, 9, 2.4),
-      st(T::Progression, K::None, 3, -1, 1.7, 1.7, 9, 2.5)});
-        b[12].checkdown = {4, -1};
-        b[12].checkdown_from = 2.4;
-        b[12].read_text = "the out, then the seam, then the out away";
-        return b;
-    }();
-    return book;
-}
-
-const std::vector<RunConcept>& run_book()
-{
-    using S = RunScheme;
-    // Call mix (11 8.11 adapted to one back and no tight end): zone 60%, gap runs 40%.
-    static const std::vector<RunConcept> book = {
-        {"Inside zone left", 1.5, 0.35, S::InsideZone, 0.15},
-        {"Inside zone right", -1.5, 0.35, S::InsideZone, 0.15},
-        {"Outside zone left", 4.0, 0.4, S::OutsideZone, 0.10},
-        {"Outside zone right", -4.0, 0.4, S::OutsideZone, 0.10},
-        {"Dive", -0.8, 0.3, S::Dive, 0.10},
-        {"Power left", 2.5, 0.45, S::Power, 0.075},
-        {"Power right", -2.5, 0.45, S::Power, 0.075},
-        {"Counter left", 3.0, 0.5, S::Counter, 0.075},
-        {"Counter right", -3.0, 0.5, S::Counter, 0.075},
-        {"Trap left", 0.5, 0.25, S::Trap, 0.05},
-        {"Trap right", -0.5, 0.25, S::Trap, 0.05},
-    };
-    return book;
-}
+// playbook() and run_book() are the play library (#138, playbook.cpp: data/plays/library.json).
 
 int pick_run(Scalar u)
 {
@@ -714,11 +558,14 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         }
     }
     auto spot_of = [&](int i) {
-        Vec2 p = kReceiverSpots[i];
-        if (i == te_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(4.4) : Scalar(-4.4)};
-        if (i == te2_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(-4.4) : Scalar(4.4)};
-        if (i == fb_) p = {Scalar(-2.5), setup.te_side > 0 ? Scalar(-2.0) : Scalar(2.0)}; // offset behind the guard
-        if (i == wing_) p = {Scalar(-1.0), setup.te_side > 0 ? Scalar(5.8) : Scalar(-5.8)}; // a yard off, outside the tight end
+        // The play's formation (#138, data/plays/formations.json); personnel spots are given with the tight end left.
+        const Formation& fm = setup.run >= 0 ? play_library().formation_of_run(setup.run) : play_library().formation_of_pass(setup.play);
+        auto te_sided = [&](Vec2 v) { return Vec2{v.x, setup.te_side > 0 ? v.y : -v.y}; };
+        Vec2 p = fm.spots[std::size_t(i)];
+        if (i == te_) p = te_sided(fm.inline_te);
+        if (i == te2_) p = te_sided(fm.second_te);
+        if (i == fb_) p = te_sided(fm.fullback);   // offset behind the guard
+        if (i == wing_) p = te_sided(fm.wing);     // a yard off, outside the tight end
         if (i == 4 && setup.run < 0) p.y = Scalar(1.5) * back_side_;
         if (i == 4 && setup.run >= 0) {
             // The back lines up away from the hole (he takes it across the QB's face) - except on
@@ -868,7 +715,7 @@ end_spot_y_ = ey - (ey > 0 ? 1 : -1) * yards(1);
     eye_spot_ = start_eyes();
     eye_trail_.fill(eye_spot_);
     // A good quarterback holds the middle safety with his eyes before he opens to his first read.
-    look_off_ = w_.rng().next_unit() < Scalar(0.2) + Scalar(0.6) * unit(setup.qb.decisions);
+    look_off_ = w_.rng().next_unit() < Scalar(0.2) + Scalar(0.6) * unit(setup.qb.anticipation_r()); // (#89 one owner, Rob 2026-12-02: anticipation)
     report_.rushers = setup.full_line && setup.run < 0 ? 4 : 0;
     for (int i = 0; i < 7; ++i) {
         if (roles_[std::size_t(i)].job == Job::Blitz && setup.run < 0) ++report_.rushers;
@@ -994,11 +841,9 @@ gap_y_[std::size_t(u)] += (((setup_.seed >> (u + 3)) & 1) ? Scalar(1) : Scalar(-
         }
     }
 
-    // The read engine's pre-snap read (shell, side, first read); 3rd-down routes to the sticks.
-    if (setup.run < 0 && !setup.classic_qb) {
-        routes_to_sticks();
-        presnap_read();
-    }
+    // The read engine's pre-snap read (shell, side, first read). No automatic 3rd-down stretch to the
+    // sticks (Rob 2026-12-05); a per-route pre-play / pre-snap toggle replaces it (#174, not built).
+    if (setup.run < 0 && !setup.classic_qb) presnap_read();
     if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_stay_in_and_motion();
     tag_roles();
     if (setup.run < 0 && !setup.classic_qb) setup_screen();
@@ -1138,7 +983,10 @@ void PassPlay::step(const Input* human, const Input* defence)
         }
     } else if (phase_ == PlayPhase::Dropback) {
         if (human) {
-            qb_in = Input::from_stick(human->move(), human->buttons & kButtonSprint);
+            // Your drop (Rob 2026-12-03): he takes the play's drop on his own until you push the stick; from then
+            // on he goes where you steer him.
+            if (!took_stick_ && length(human->move()) > kTakeStick) took_stick_ = true;
+            qb_in = took_stick_ ? Input::from_stick(human->move(), human->buttons & kButtonSprint) : human_drop();
             // A button still held from snapping the ball isn't a throw: only a new press counts.
             const std::uint16_t pressed = human_seen_ ? static_cast<std::uint16_t>(human->buttons & ~prev_buttons_) : std::uint16_t(0);
             human_seen_ = true;
@@ -1298,7 +1146,8 @@ if (bi.id == defenders_[u]) bi.input = Input::from_stick(steer_to(d.pos, to, Sca
         for (std::size_t k = 0; k < pairs_.size(); ++k) {
             if (pairs_[k]->after_step(w_.time()) == RushPair::Event::Hold) {
 report_.holding = true;
-if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding);
+if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called)
+    flag_offense(Foul::OffensiveHolding, k < 4 ? (pair_ol_[k] == 5 ? 5 + std::max(0, te_) : pair_ol_[k]) : -1);
             }
         }
         if (gap_scheme_) gap_contests();
@@ -1308,7 +1157,7 @@ if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offens
         for (auto& pk : pickups_) {
             if (pk.pair->after_step(w_.time()) == RushPair::Event::Hold) {
 report_.holding = true;
-if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding);
+if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding, pk.back ? 5 + 4 : 2);
             }
         }
     }
@@ -1333,6 +1182,7 @@ if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offens
         q.trucking = 70;
         q.balance = 80;
         q.reach_for_it = 90;
+        qb_carries(q, setup_.qb.card);
         start_carry(qb_, q);
     }
     if (is_run() && phase_ == PlayPhase::Dropback && !option_read_ && (rpo_rcv_ >= 0 || setup_.zone_read) &&
@@ -1581,7 +1431,7 @@ rpo_key_ = k;
 bool PassPlay::option_mesh()
 {
     option_read_ = true;
-    const bool right = rng01() < Scalar(0.6) + Scalar(0.35) * unit(setup_.qb.decisions);
+    const bool right = rng01() < Scalar(0.6) + Scalar(0.35) * unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: coverage recognition)
     if (rpo_rcv_ >= 0 && rpo_key_ >= 0) {
         const Body& k = w_.body(defenders_[std::size_t(rpo_key_)]);
         const Scalar in = (abs(rpo_key_start_.y) - abs(k.pos.y));
@@ -1615,6 +1465,7 @@ bool PassPlay::option_mesh()
             q.elusiveness = 60;
             q.break_tackle = 50;
             q.ball_security = 65;
+            qb_carries(q, setup_.qb.card);
             start_carry(qb_, q);
             // The end who crashed has committed to the back: no try at the QB for 0.6 s. The QB was riding
             // the mesh: he pulls it already moving, 4 m/s out the backside (T: from a standstill he made
@@ -1625,6 +1476,25 @@ bool PassPlay::option_mesh()
         }
     }
     return false;
+}
+
+// Your QB's drop (rulebook 38, "Your drop"): as the AI's - he rides a play-action fake with the back, rolls out on a
+// bootleg, or drops straight back to the play's set depth (drop_depth + drop_carry) and stands there. No pocket
+// moves: sliding, climbing and escaping are yours, with the stick.
+Input PassPlay::human_drop()
+{
+    const PassConcept& c = pass_concept();
+    const Body& q = w_.body(qb_);
+    const Scalar t = w_.time();
+    if (c.fake > 0 && t < c.fake) {
+        const Body& rb = w_.body(receivers_[4]);
+        return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
+    }
+    const bool boot = boot_y_ != 0 && t >= c.fake;
+    const Vec2 drop = boot ? Vec2{-yards(6), boot_y_} : Vec2{-yards(drop_depth(c.drop) + drop_carry(c.drop)), 0};
+    if (!dropped_ && length(drop - q.pos) < Scalar(0.3)) dropped_ = true;
+    if (dropped_) return Input{}; // set: he stands in the pocket
+    return Input::from_stick(steer_arrive(q, drop, boot), boot ? kButtonSprint : kButtonNone);
 }
 
 Input PassPlay::pocket_move(Scalar depth_yards)
@@ -1700,8 +1570,8 @@ if (sp > best_sep && (route_ready(i) || w_.body(receivers_[std::size_t(i)]).pos.
     best = i;
 }
             }
-            const Scalar needed = Scalar(1.2) - Scalar(0.5) * unit(setup_.qb.decisions);
-            if (best >= 0 && best_sep > needed && rng01() < w_.chance(Scalar(0.15) + Scalar(0.25) * unit(setup_.qb.decisions))) {
+            const Scalar needed = Scalar(1.2) - Scalar(0.5) * unit(setup_.qb.presnap_r()); // (#89 one owner, Rob 2026-12-02: pre-snap: the hot)
+            if (best >= 0 && best_sep > needed && rng01() < w_.chance(Scalar(0.15) + Scalar(0.25) * unit(setup_.qb.presnap_r()))) {
 set_eyes(w_.body(receivers_[std::size_t(best)]).pos);
 report_.throw_reason = ThrowReason::Hot;
 throw_to(best, ThrowType::Bullet);
@@ -1722,16 +1592,16 @@ best_sep = s;
 best = i;
             }
         }
-        const Scalar needed = Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.decisions); // good QBs don't force it
+        const Scalar needed = Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket); // good QBs don't force it // (#89 one owner, Rob 2026-12-02: pocket presence)
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
+        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.pocket) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
             throw_to(pass_concept().progression[0], ThrowType::Bullet, true); // throw it away (the lean: #74)
         return move;
     }
 
-    const Scalar d = unit(setup_.qb.decisions);
+    const Scalar d = unit(setup_.qb.progressions_r()); // (#89 one owner, Rob 2026-12-02: progressions: judging each window)
     const PassConcept& c = pass_concept();
 
     // Opening the read: the coverage tells him which side to start on. If his second read is
@@ -1824,7 +1694,12 @@ void PassPlay::release()
     report_.moving_throw = report_.throw_speed > kMovingThrow;
     const Scalar moving = clamp((report_.throw_speed - kMovingThrow) / (kMovingFull - kMovingThrow), Scalar(0), Scalar(1));
     const Scalar on_run = unit(setup_.qb.on_run_r());
-    const Scalar arm = (Scalar(16) + 10 * unit(setup_.qb.arm)) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))));
+    // Heat (rulebook 14): no clean step into it - velocity x(1 - felt x kHeatVelo x (1.5 - arm)); a big arm still flicks it.
+    const Scalar felt = felt_heat();
+    report_.throw_heat = heat();
+    report_.throw_felt = felt;
+    const Scalar arm = (Scalar(16) + 10 * unit(setup_.qb.arm)) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))))
+                       * (1 - felt * kHeatVelo * (Scalar(1.5) - unit(setup_.qb.arm)));
 
     // Under a defender in the throwing lane? Put air under it.
     if (type == ThrowType::Bullet && !throw_away) {
@@ -1864,6 +1739,10 @@ type = ThrowType::Touch;
             const Scalar s = unit(q.acc_short_r()), m = unit(q.acc_medium_r()), d = unit(q.acc_deep_r());
             return x < Scalar(13.5) ? blend(s, m, (x - 7) / 4) : blend(m, d, (x - 16) / 4);
         }();
+        // Great throws are the QB's (Rob 2026-12-02, #14 B4): his placement into a tight window - the accuracy for this
+        // throw and his timing (anticipation) - sets how much a contest costs the catch and how often the defender gets a
+        // hand to it (kPlaceTight, at the catch point).
+        throw_place_ = Scalar(0.7) * accuracy + Scalar(0.3) * unit(setup_.qb.anticipation_r());
         // Ball placement (#34 fix pass): he puts it on the receiver's far side from the nearest
         // defender at the catch (where that man will be halfway through the flight), by up to
         // kPlaceAway x 2 x (accuracy - 0.5) m - 0.3 m at 75, 0.6 at 99 - less the farther the man
@@ -1900,9 +1779,9 @@ sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
         const Scalar e_deep = std::exp(-(accuracy >= Scalar(0.75) ? kDeepHigh : kDeepLow) * (accuracy - Scalar(0.75)));
         const Scalar sigma = Scalar(0.37) * (e_acc * (Scalar(0.4) + dist / 30) + e_deep * kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
-            // Throwing with a man in his face: x 1.6, less for a QB who throws well under pressure (#34 fix pass: 1.6 -
-            // 1.2 x (r - 0.75) - 1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence).
-            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75)) : Scalar(1))
+            // Heat (rulebook 14, Rob 2026-12-04; was x1.6 with a free rusher within 2.5 m, #34 / #89 B): x(1 + felt x
+            // kHeatPlace x (1 - 2 x (throw under pressure - 0.75))) - the pocket crowding him, blocked men too.
+            * (1 + felt * kHeatPlace * max(Scalar(0.2), 1 - 2 * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75))))
             // On the move (#89 E; was x(1.3 - 0.3 x accuracy) on an escape only, 12 7.1): x(1 + moving x (0.25 -
             // 1.0 x (throw on the run - 0.75))) - at full speed x1.25 at 75, x1.01 at 99, x1.6 at 40.
             * (1 + moving * max(Scalar(0), kMovingPlace - kMovingPlaceK * (on_run - Scalar(0.75))));
@@ -2025,7 +1904,8 @@ report_.covered_by = k;
         const Vec2 a = throw_from_, b{ball_target_.x, ball_target_.y};
         const Vec2 d = w_.body(dl_[std::size_t(k)]).pos;
         const Scalar u = clamp(dot(d - a, b - a) / max(length_sq(b - a), Scalar(1e-6)), Scalar(0), Scalar(0.3));
-        if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25)) {
+        // (The full card, #92: x(0.5 + his zone coverage), 0.25 at 50 and unsent - as before.)
+        if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25) * (Scalar(0.5) + unit(setup_.rush[std::size_t(k)].card.get(Rating::ZoneCoverage, 50)))) {
             report_.broken_up = true;
             report_.tipped = true;
             report_.ball_play = 4;
@@ -2230,6 +2110,8 @@ constexpr Scalar kSqueezeAt = Scalar(0.8), kSqueezeReach = Scalar(3); // the dow
 constexpr Scalar kPinCatch = Scalar(0.25), kPinRoom = Scalar(9 * 0.9144), kPinFull = Scalar(3 * 0.9144);
 constexpr int kPinRecent = 150; // ticks: a squeeze won this recently before the throw still has him ridden
 constexpr Scalar kPinOver = Scalar(0.5); // m: his man no more than this outside him (on top of him counts)
+Scalar PassPlay::place_tight() const { return clamp(1 - kPlaceTight * (throw_place_ - Scalar(0.75)), Scalar(0.5), Scalar(1.5)); }
+
 void PassPlay::resolve_ball()
 {
     // A jumped throw (#34 fix pass): the unseen help defender meets it in its lane - picked with
@@ -2303,8 +2185,10 @@ if (dropping(k)) now = min(now, length(w_.body(dl_[std::size_t(k)]).pos - tr.pos
         const Body& b = w_.body(ch.id);
         if (b.side == Side::Defense) {
             const auto di = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), ch.id) - defenders_.begin());
-            const Scalar bs = di < 7 ? unit(setup_.defenders[di].int_r()) : Scalar(0.3); // a rusher getting a hand on it (#89 C: picks...
-            const Scalar bp = di < 7 ? unit(setup_.defenders[di].pbu_r()) : Scalar(0.3); // ... and breakups apart)
+            const std::size_t lk = di < 7 ? 0 : std::size_t(std::find(dl_.begin(), dl_.end(), ch.id) - dl_.begin()); // (a dropped lineman: his card, #92)
+            const RatingCard* lc = di < 7 || lk >= 4 ? nullptr : &setup_.rush[lk].card;
+            const Scalar bs = di < 7 ? unit(setup_.defenders[di].int_r()) : unit(lc ? lc->get(Rating::Interceptions, 30) : 30); // a rusher getting a hand on it (#89 C: picks...
+            const Scalar bp = di < 7 ? unit(setup_.defenders[di].pbu_r()) : unit(lc ? lc->get(Rating::PassBreakups, 30) : 30); // ... and breakups apart)
             // How well he's placed: how close the ball's flight passes him - he may meet it on its
             // way, undercutting the route, not where it comes down (Rob 2026-11-18). It was his
             // distance on the first tick it came within reach (always near the edge of it). T: by the
@@ -2404,12 +2288,12 @@ contest *= max(Scalar(0.3), f);
             bool dpi_roll = false;
             if (tangled) {
 const Scalar opi = setup_.foul_rates.opi * foul_proneness(setup_.receivers[ri].penalties) + (report_.picks > 0 ? setup_.foul_rates.opi_rub : 0);
-if (rng01() < opi) flag_offense(Foul::OffensivePI);
+if (rng01() < opi) flag_offense(Foul::OffensivePI, 5 + static_cast<int>(ri));
 dpi_roll = rng01() < setup_.foul_rates.dpi * foul_proneness(setup_.defenders[closest_k].penalties);
             }
             auto flag_dpi = [&]() {
 if (!dpi_roll) return;
-flag_defense(Foul::DefensivePI);
+flag_defense(Foul::DefensivePI, static_cast<int>(closest_k));
 report_.def_foul_x = max(Scalar(1), ball_target_.x / kMetresPerYard);
             };
             const Scalar hgt = closest_k < 7 ? unit(setup_.receivers[ri].jump_r()) - unit(setup_.defenders[closest_k].jump_r()) : Scalar(0);
@@ -2441,7 +2325,10 @@ if (roll < p_int * over) {
     end(PassOutcome::Interception);
     return;
 }
-if (roll < (p_int + p_pbu) * over) {
+// The swat reads the reach edge harder than the pick (Rob 2026-12-02: the long, high-jumping defender gets his hand
+// to it): x(1 - kJumpSwat x h), at least x0.3; a hit at the man stays on the pick's.
+const Scalar over_pbu = hit ? over : max(Scalar(0.3), 1 - kJumpSwat * hgt) * place_tight();
+if (roll < p_int * over + p_pbu * over_pbu) {
     report_.ball_play = hit ? 6 : 2;
     report_.broken_up = true;
     report_.pbu_by = int(closest_k);
@@ -2485,12 +2372,15 @@ if (roll < (p_int + p_pbu) * over) {
                 }
             }
             const Scalar p = kCatchBase - pin_cost + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-- min(air > 15 ? kDeepContestMax : Scalar(0.5), over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
+- min(air > 15 ? kDeepContestMax : Scalar(0.5), place_tight() * over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
 - acro * track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
-            if (rng01() < p) {
+            // Out of bounds (rulebook 15): he's past the sideline, or the ball comes down more than kToeTap past it - he
+            // can't catch it with his feet in: incomplete (the roll still drawn, so the play's other numbers don't move).
+            const bool out_of_bounds = abs(b.pos.y) > kSideline || abs(ball_target_.y) > kSideline + kToeTap;
+            if (rng01() < p && !out_of_bounds) {
 report_.air_yards = b.pos.x / kMetresPerYard;
 // The catch costs speed by how hard it was (Rob 2026-11-18): an easy ball in stride
 // costs little; reaching for it, adjusting to a ball off target, one thrown behind
@@ -2534,6 +2424,11 @@ return;
             // Uncontested: a drop if it was a catchable ball, otherwise just a difficult catch not
             // made (deep over the shoulder, well off target, at the edge of his reach).
             const Scalar off = length(Vec2{ball_target_.x, ball_target_.y} - intended_);
+            if (out_of_bounds) { // out of bounds: nobody's catch, no drop (the pass interference still stands)
+                if (contested) flag_dpi();
+                end(PassOutcome::Incomplete);
+                return;
+            }
             if (contested) {
 // Off his hands in traffic: the nearest defender may catch the ricochet (Rob
 // 2026-11-18; T): chance kTipInt x (0.5 + ball skills) x how close he is (NFL: about
@@ -2552,13 +2447,6 @@ if (closest_k < 7) {
 }
 report_.broken_up = true;
 report_.ball_play = 3;
-// Swatted in coverage (Rob 2026-12-02): the nearest defender, within 0.9 m, got a hand to it - his breakup (he's
-// credited, and it shows as his swat). Farther off, it's a contested ball nobody touched.
-if (closest_k < 7 && closest < kSwatCredit) {
-    Scalar u_int = 1, u_pbu = 1;
-    user_ball(defenders_[closest_k], u_int, u_pbu); // your A plays the man, not the ball: no swat to his name (rulebook 38)
-    if (u_pbu > 0) report_.pbu_by = int(closest_k);
-}
             }
             else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
             if (contested) flag_dpi();
@@ -2590,7 +2478,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
             const LinemanRatings& lr = setup_.rush[k];
-            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60, lr.hustle}); // linemen take him on square
+            tacklers.emplace_back(dl_[k], TacklerRatings{lr.tackle_r(), lr.pursuit, lr.strength, 60, lr.hustle}); // linemen take him on square (#92: tackling, was technique)
         }
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
@@ -2901,7 +2789,7 @@ void PassPlay::build_path(int i, Vec2 spot)
     // after its first step instead of running out its whole shape in the backfield.
     bool first = true;
     const Route rt = route_of(i);
-    for (Vec2 p : route_shape(rt)) {
+    for (Vec2 p : route_shape(rt, depth_of(i))) {
         Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
         if (!first && spot.x < -yards(2) && rt != Route::Screen && rt != Route::Swing) at.x = max(at.x, yards(p.x - 1)); // (a screen and a swing stay behind the line)
         path.push_back(at);
@@ -2924,6 +2812,18 @@ Route PassPlay::route_of(int i) const
     }
     if (i == fb_) return Route::Flat; // the fullback leaks to the flat on his side
     return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
+}
+
+Scalar PassPlay::depth_of(int i) const
+{
+    const PassConcept& c = pass_concept();
+    if (i == fb_) return 0;
+    if (c.te_concept) {
+        const bool left = te_ < 0 || setup_.te_side > 0;
+        return c.depth[static_cast<std::size_t>(left || i == 4 ? i : 3 - i)];
+    }
+    if (i == te_ && c.te_route >= 0) return 0;
+    return c.depth[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
 }
 
 const LinemanRatings& PassPlay::pair_blocker(std::size_t k) const
@@ -3060,6 +2960,10 @@ return;
         rr.speed = dr.speed;
         rr.strength = std::max(30, (dr.hit_power + dr.block_shedding) / 2 - 15);
         rr.technique = std::max(30, dr.block_shedding - 20);
+        // (The full card, #92, Rob 2026-12-02: taking on the block with his own strength and anchor when they're sent -
+        // 15 under a lineman's scale, as the stand-in.)
+        if (dr.card.has(Rating::Strength)) rr.strength = std::max(30, dr.card.get(Rating::Strength, 75) - 15);
+        if (dr.card.has(Rating::Anchor)) rr.anchor = std::max(30, dr.card.get(Rating::Anchor, 75) - 15);
         rr.anticipation = dr.anticipation;
         rr.pursuit = dr.pursuit;
         const Scalar ts = start_[u].y >= 0 ? Scalar(1) : Scalar(-1);
@@ -3265,6 +3169,7 @@ void PassPlay::scramble()
     q.elusiveness = 60;
     q.break_tackle = 50;
     q.ball_security = 65;
+    qb_carries(q, setup_.qb.card);
     start_carry(qb_, q);
 }
 
@@ -3457,7 +3362,7 @@ void PassPlay::check_fouls()
             if (!p.engaged()) continue;
             const LinemanRatings& br = pair_blocker(k);
             if (rng01() < fr.run_holding * foul_proneness(br.penalties)) {
-flag_offense(Foul::OffensiveHolding);
+flag_offense(Foul::OffensiveHolding, pair_ol_[k] == 5 ? 5 + std::max(0, te_) : pair_ol_[k]);
 report_.holding = true;
 p.decide_run(tick + 18);
             }
@@ -3482,7 +3387,7 @@ if (length(w_.body(defenders_[std::size_t(k)]).pos - r.pos) < Scalar(1.0)) {
         if (length(w_.body(defenders_[k]).pos - r.pos) < Scalar(1.8)) continue;
         cov_checked_[u] = true;
         if (rng01() < fr.coverage_holding * foul_proneness(setup_.defenders[k].penalties)) {
-            flag_defense(rng01() < fr.illegal_contact_share ? Foul::IllegalContact : Foul::DefensiveHolding);
+            flag_defense(rng01() < fr.illegal_contact_share ? Foul::IllegalContact : Foul::DefensiveHolding, static_cast<int>(k));
             w_.apply_impulse(receivers_[u], -r.vel * (Scalar(0.35) * r.params.mass), false);
         }
     }
@@ -3852,6 +3757,14 @@ void PassPlay::end(PassOutcome o)
     report_.end_time = w_.time();
     if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
     if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).pos.x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
+    // He crossed the line to gain but gave the ground back on his own (not driven back: forward progress keeps that):
+    // the spot is short, so no first down - the event called as he crossed comes back out (2026-12-02).
+    if ((o == PassOutcome::Complete || o == PassOutcome::Run) && seen_.first_down && !report_.touchdown && !report_.fumbled &&
+        report_.yards < Scalar(setup_.to_go) - Scalar(1e-4)) {
+        seen_.first_down = false;
+        report_.first_down_at = -1;
+        events_.erase(std::remove_if(events_.begin(), events_.end(), [](const PlayEvent& e) { return e.kind == PlayEventKind::FirstDown; }), events_.end());
+    }
     if (contact_) {
         report_.tackling = contact_->stats();
         // Who missed, who forced it (#74 style stats): body ids to defender slots.
@@ -3897,6 +3810,34 @@ Scalar PassPlay::nearest_rusher() const
         if (!r.is_down()) best = min(best, length(r.pos - w_.body(qb_).pos));
     }
     return best;
+}
+
+Scalar PassPlay::heat() const
+{
+    if (!setup_.full_line) return 0;
+    const Body& q = w_.body(qb_);
+    Scalar cool = 1;
+    for (BodyId id : rush_bodies()) {
+        const Body& r = w_.body(id);
+        if (r.is_down()) continue;
+        Scalar h = clamp((kHeatFar - length(r.pos - q.pos)) / (kHeatFar - kHeatFull), Scalar(0), Scalar(1));
+        if (h <= 0) continue;
+        if (held_by_blocker(id)) h *= kHeatEngaged;
+        if (r.pos.x <= q.pos.x) h *= kHeatSide;
+        cool *= 1 - h;
+    }
+    return 1 - cool;
+}
+
+Scalar PassPlay::felt_heat() const
+{
+    const Scalar k = clamp(1 - kHeatPocket * (unit(setup_.qb.pocket) - Scalar(0.75)) / Scalar(0.2), Scalar(0.25), Scalar(1.75));
+    return min(Scalar(1), heat() * k);
+}
+
+bool PassPlay::heat_panic() const
+{
+    return setup_.full_line && felt_heat() >= kHeatPanic + kHeatPanicK * (unit(setup_.qb.progressions_r()) - Scalar(0.75));
 }
 
 Scalar PassPlay::nearest_free_rusher() const
@@ -4048,7 +3989,7 @@ continue;
 // How well the blocker has him: technique and strength, his against the defender's.
 const LinemanRatings& br = pair_blocker(k);
 const LinemanRatings& rr = setup_.rush[k];
-const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.technique)) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength));
+const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.shed_r())) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength)); // (#92: his shed)
 contact_->set_blocked(p->rusher(), p->engaged(), clamp(Scalar(0.6) + edge, 0, 1), p->blocker());
             }
             // A puller on his way: gap_line_inputs. A blocker who's been beaten is still in the way
@@ -4667,10 +4608,15 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRat
     // A linebacker or safety as a rusher: quick, lighter, less hand technique than a lineman.
     LinemanRatings rr = LinemanRatings::overall(60, dr.weight);
     rr.speed = dr.speed;
-    rr.strength = std::max(30, (dr.hit_power + dr.tackling) / 2 - 15);
-    rr.technique = 55;
-    rr.power_moves = std::max(30, dr.hit_power - 10);
-    rr.finesse_moves = 60;
+    // (The full card, #92: his own strength and pass-rush ratings when they're sent - his strength 15 under a lineman's
+    // scale, as the stand-in was; otherwise the stand-ins.)
+    const RatingCard& dc = dr.card;
+    rr.strength = std::max(30, dc.has(Rating::Strength) ? dc.get(Rating::Strength, 75) - 15 : (dr.hit_power + dr.tackling) / 2 - 15);
+    rr.technique = dc.get(Rating::TechniqueRush, 55);
+    rr.power_moves = std::max(30, dc.get(Rating::PowerRush, dr.hit_power - 10));
+    rr.finesse_moves = dc.get(Rating::TechniqueRush, 60);
+    rr.footwork = dc.get(Rating::GetOff, rr.footwork);
+    rr.speed_rush = dc.get(Rating::SpeedRush, -1);
     rr.anticipation = dr.anticipation;
     rr.pursuit = dr.pursuit;
     LinemanRatings br = ratings ? *ratings : setup_.line[2];
@@ -4682,6 +4628,14 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRat
         br = LinemanRatings::overall(55, rb.weight);
         br.strength = std::max(30, (rb.break_tackle + rb.blocking) / 2 + kBackPickup);
         br.technique = std::max(30, rb.blocking + kBackPickup);
+        // (The full card, #92, Rob 2026-12-02: his own pass-block ratings and strength when they're sent.)
+        const RatingCard& bc = rb.card;
+        if (bc.has(Rating::PassBlockPower) || bc.has(Rating::Strength))
+            br.strength = std::max(30, (bc.get(Rating::Strength, br.strength) + bc.get(Rating::PassBlockPower, br.strength)) / 2 + kBackPickup);
+        if (bc.has(Rating::PassBlockTechnique)) br.technique = std::max(30, bc.get(Rating::PassBlockTechnique, 55) + kBackPickup);
+        if (bc.has(Rating::PassBlockFootwork)) br.footwork = std::max(30, bc.get(Rating::PassBlockFootwork, 55) + kBackPickup);
+        if (bc.has(Rating::PassBlockPower)) br.power_moves = bc.get(Rating::PassBlockPower, br.power_moves);
+        br.finesse_moves = (br.footwork + br.technique) / 2;
         br.anticipation = rb.anticipation;
         br.speed = rb.speed;
         back_blocking_ = true;
@@ -4923,6 +4877,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(pending_away_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     h.add_u8(human_seen_ ? 1 : 0);
+    h.add_u8(took_stick_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(user_def_));
     h.add_u8(static_cast<std::uint8_t>((user_live_ ? 1 : 0) | (user_seen_ ? 2 : 0)));
     h.add_u32(static_cast<std::uint32_t>(user_wait_until_));

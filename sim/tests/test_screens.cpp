@@ -6,6 +6,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -140,7 +141,7 @@ TEST_CASE("screens and options come up in games and replay the same")
         for (int guard = 0; guard < 400 && !game.over(); ++guard) {
             const PassSetup s = game.setup_for_next();
             if (game.over()) break;
-            screens += s.run < 0 && (s.play == 10 || s.play == 11) ? 1 : 0;
+            screens += s.run < 0 && is_play(s.play, {"bubble", "rb_screen"}) ? 1 : 0;
             rpos += s.rpo ? 1 : 0;
             reads += s.zone_read ? 1 : 0;
             game.apply(PassPlay(s).run());
@@ -152,7 +153,7 @@ TEST_CASE("screens and options come up in games and replay the same")
     PassSetup s;
     s.full_line = true;
     s.seed = 61;
-    s.run = 0;
+    s.run = run_id("inside_zone_left");
     s.rpo = true;
     s.coverage = Coverage::Cover1;
     PassPlay a(s), b(s);

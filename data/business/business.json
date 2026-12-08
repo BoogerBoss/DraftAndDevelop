@@ -172,6 +172,21 @@
   // price levers by priority.
   "priorities": { "fill_seats": { "fill": 1.00, "concessions": 0.9, "merch": 0.9, "suites": 0.03 },
                   "balanced":   { "fill": 0.97, "concessions": 1.0, "merch": 1.0, "suites": 0.04 },
-                  "profit":     { "fill": 0.93, "concessions": 1.15, "merch": 1.15, "suites": 0.06 } }
+                  "profit":     { "fill": 0.93, "concessions": 1.15, "merch": 1.15, "suites": 0.06 } },
   // Rising cap (U8): how the cap grows is "capEconomy" (#17, above).
+  // #23 (group 10 M6): a rebrand (brand.cpp; rulebook 51). Started from the season's end to the draft, unveiled on draft
+  // day. The owner pays costM (2027 prices, grows with the price index) outside the budget areas; a throwback
+  // (restoring a former identity) throwbackShare of it. Fans at the unveiling (satisfaction points, fading to nothing
+  // over recoverDays): hardcore and core dip, more for an old identity (perYearInUse, up to yearsCap years) and its
+  // titles (perTitle, up to titlesCap), againMult when the last change was within againWithin seasons, softened by a good
+  // marketing director (1 - marketingSoften x his term, 0.6-1.2); casual, family and international rise. Merchandise:
+  // the new-jersey bump by season (0 = the season it is unveiled for). AI rebrands: aiPerSeason league-wide (about one
+  // every 12 seasons), by a club whose identity is aiMinSeasons old, from league/identity-pool.json. Placeholders to tune.
+  "rebrand": { "costM": 8, "throwbackShare": 0.5, "recoverDays": 900,
+               "dip": { "hardcore": 10, "core": 6 }, "perYearInUse": 0.2, "yearsCap": 40, "perTitle": 1.5, "titlesCap": 6,
+               "againWithin": 5, "againMult": 1.5, "marketingSoften": 2.0,
+               "rise": { "casual": 5, "family": 3, "international": 5 },
+               "throwback": { "hardcore": 6, "core": 2, "casual": 2, "family": 1, "international": 2 },
+               "merch": [0.12, 0.06], "throwbackMerch": [0.06, 0.03],
+               "aiPerSeason": 0.08, "aiMinSeasons": 15 }
 }

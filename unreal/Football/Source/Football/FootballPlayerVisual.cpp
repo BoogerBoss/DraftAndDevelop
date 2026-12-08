@@ -2,10 +2,12 @@
 
 #include "FootballAnimInstance.h"
 #include "FootballQbClips.h"
+#include "FootballQbRokoko.h"
 
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -17,6 +19,7 @@ namespace
 const FName UpperBodyRoot(TEXT("spine_01"));
 const FName ChestBone(TEXT("spine_04"));
 const FName NeckBone(TEXT("neck_01"));
+const FName NumberBone(TEXT("spine_05")); // the jersey number's bone (3D roadmap step 6)
 const FName HandL(TEXT("hand_l"));
 const float PairStayUp = 0.3f; // s past the hit an attacker the sim keeps on his feet plays before blending out
 const float GetUpFromRagdoll = 0.35f; // s: the ragdoll's pose fading into the get-up clip
@@ -27,12 +30,25 @@ const FName ClavicleL(TEXT("clavicle_l"));
 const FName ClavicleR(TEXT("clavicle_r"));
 // Animation step 1, the floatiness fix: how much of the upper body is physics (the rest is the clip straight off).
 constexpr float UpperBodyPhysicsWeight = 0.6f;
+// The jersey number: cm out from the chest bone to the back's and the chest's surface (3D roadmap step 6).
+constexpr float NumberBackOut = 17.f;
+constexpr float NumberFrontOut = 19.f;
 // -FootballOldAnim: the look before step 1 (one clip at a time, the old springs, no foot locking), to compare.
 bool OldLook()
 {
 	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballOldAnim"));
 	return bOld;
 }
+
+// The Meshy football player (art/player_meshy, re-skinned onto the mannequin skeleton), in team colours from
+// M_PlayerTeam: the default since 2026-12-03. -FootballMannyPlayer: the old mannequin with its numbered plates instead.
+bool MeshyLook()
+{
+	static const bool b = !FParse::Param(FCommandLine::Get(), TEXT("FootballMannyPlayer"));
+	return b;
+}
+const TCHAR* const MeshyBodyPath = TEXT("/Game/Art/MeshyPlayer/SKM_MeshyPlayer.SKM_MeshyPlayer");
+const TCHAR* const MeshyMaterialPath = TEXT("/Game/Art/MeshyPlayer/Materials/M_PlayerTeam.M_PlayerTeam");
 
 // Tip the body toward a local direction (the same convention as the drive lean).
 FQuat Tilt(const FVector& LocalDir, float Degrees)
@@ -107,6 +123,21 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"));
 	if (MannyMesh.Succeeded()) Mesh->SetSkeletalMesh(MannyMesh.Object);
 
+	// The number (3D roadmap step 6), front and back, on the upper spine so it turns, leans and falls with him.
+	auto MakeNumber = [this](const TCHAR* Name, float Size) {
+		UTextRenderComponent* Num = CreateDefaultSubobject<UTextRenderComponent>(Name);
+		Num->SetupAttachment(Mesh, NumberBone);
+		Num->SetHorizontalAlignment(EHTA_Center);
+		Num->SetVerticalAlignment(EVRTA_TextCenter);
+		Num->SetWorldSize(Size);
+		Num->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Num->SetCastShadow(false);
+		Num->SetText(FText::GetEmpty());
+		return Num;
+	};
+	NumberBack = MakeNumber(TEXT("NumberBack"), 30.f);
+	NumberFront = MakeNumber(TEXT("NumberFront"), 18.f);
+
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	if (Cylinder.Succeeded()) TeamDisc->SetStaticMesh(Cylinder.Object);
 
@@ -150,11 +181,28 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		ConstructorHelpers::FObjectFinder<UAnimSequence> F(*FString::Printf(TEXT("/Game/Animation/QB/%s.%s"), *Name, *Name));
 		QbClips[i] = F.Succeeded() ? F.Object : nullptr;
 	}
+	ConstructorHelpers::FObjectFinder<UAnimSequence> Mocap(TEXT("/Game/Animation/QB/QB_ThrowMocap.QB_ThrowMocap"));
+	QbMixamoThrow = Mocap.Succeeded() ? Mocap.Object : nullptr;
+	ConstructorHelpers::FObjectFinder<UAnimSequence> Rokoko(TEXT("/Game/Animation/QB/QB_ThrowRokoko.QB_ThrowRokoko"));
+	QbRokokoThrow = Rokoko.Succeeded() ? Rokoko.Object : nullptr;
+	for (int32 k = 0; k < UE_ARRAY_COUNT(QbRokokoDrops); ++k)
+	{
+		const FString Name = QbRokokoDrops[k].Name;
+		ConstructorHelpers::FObjectFinder<UAnimSequence> F(*FString::Printf(TEXT("/Game/Animation/QB/%s.%s"), *Name, *Name));
+		QbRokokoDrop[k] = F.Succeeded() ? F.Object : nullptr;
+	}
 }
 
 void AFootballPlayerVisual::BeginPlay()
 {
 	Super::BeginPlay();
+	if (MeshyLook())
+		if (USkeletalMesh* Body = LoadObject<USkeletalMesh>(nullptr, MeshyBodyPath)) Mesh->SetSkeletalMeshAsset(Body);
+	QbMocapThrow = FootballQbThrow() == EFootballQbThrow::Rokoko ? QbRokokoThrow : FootballQbThrow() == EFootballQbThrow::Mixamo ? QbMixamoThrow : nullptr;
+	if (QbMocapThrow) QbClips[QbClipThrow] = QbMocapThrow;
+	if (FootballRokokoDrops())
+		for (int32 k = 0; k < UE_ARRAY_COUNT(QbRokokoDrops); ++k)
+			if (QbRokokoDrop[k]) QbClips[QbRokokoDropAt[k]] = QbRokokoDrop[k];
 	if (OldLook())
 	{
 		Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -171,6 +219,67 @@ void AFootballPlayerVisual::BeginPlay()
 	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance())) A->SetLocomotion(IdleAnim, 1.f);
 	PhysicalAnimation->SetSkeletalMeshComponent(Mesh);
 	EnableUpperBodyPhysics();
+	PlaceNumbers();
+}
+
+// The number's place on the chest bone, worked out from the reference pose (component space: the mannequin faces +Y, up
+// +Z): the back number out of his back (-Y), the front one out of his chest, a little lower. A text render reads from
+// its +X side, so each is turned to look out of the body.
+void AFootballPlayerVisual::PlaceNumbers()
+{
+	const USkeletalMesh* Asset = Mesh->GetSkeletalMeshAsset();
+	if (!Asset) return;
+	const FReferenceSkeleton& Ref = Asset->GetRefSkeleton();
+	int32 Bone = Ref.FindBoneIndex(NumberBone);
+	if (Bone == INDEX_NONE) return;
+	FTransform BoneCs = FTransform::Identity;
+	for (int32 B = Bone; B != INDEX_NONE; B = Ref.GetParentIndex(B)) BoneCs = BoneCs * Ref.GetRefBonePose()[B];
+	auto Place = [&](UTextRenderComponent* Num, float Out, float Down, float Yaw) {
+		const FVector At = BoneCs.GetLocation() + FVector(0.f, Out, -Down);
+		const FTransform Cs(FRotator(0.f, Yaw, 0.f), At);
+		Num->SetRelativeTransform(Cs.GetRelativeTransform(BoneCs));
+	};
+	Place(NumberBack, -NumberBackOut, 8.f, -90.f);
+	Place(NumberFront, NumberFrontOut, 14.f, 90.f);
+}
+
+void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinearColor& Trim, int32 Number)
+{
+	const bool bShow = Number >= 0;
+	const FText Text = bShow ? FText::AsNumber(Number) : FText::GetEmpty();
+	// The mannequin: the number in the jersey colour - its chest and back plates keep their own light or dark finish
+	// (Paint Tint colours the limbs and trim), so the team colour is what reads on them; near black for a white jersey.
+	// The Meshy body (its printed numbers painted out, art/player_meshy/clean_decals.py): on the jersey itself, so in the
+	// trim colour as real jerseys have it, or white / near black when the trim is too close to the jersey to read.
+	FLinearColor Ink = Jersey.GetLuminance() > 0.6f ? FLinearColor(0.02f, 0.02f, 0.03f) : Jersey;
+	if (MeshyLook())
+	{
+		const float Gap = FMath::Abs(Trim.GetLuminance() - Jersey.GetLuminance());
+		Ink = Gap > 0.15f ? Trim : Jersey.GetLuminance() > 0.3f ? FLinearColor(0.02f, 0.02f, 0.03f) : FLinearColor(0.9f, 0.9f, 0.9f);
+	}
+	for (UTextRenderComponent* Num : {NumberBack.Get(), NumberFront.Get()})
+	{
+		Num->SetText(Text);
+		Num->SetTextRenderColor(Ink.ToFColor(true));
+		Num->SetVisibility(bShow);
+	}
+	if (MeshyLook())
+	{
+		// The league's colours on M_PlayerTeam: Primary the jersey (and socks, gloves, helmet shell), Secondary the
+		// trim (pants, stripes, facemask). SetTeam made the instance (with its own defaults for the drill modes).
+		if (UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)))
+		{
+			Mid->SetVectorParameterValue(TEXT("Primary"), Jersey);
+			Mid->SetVectorParameterValue(TEXT("Secondary"), Trim);
+		}
+		return;
+	}
+	// The mannequin's two materials ("Paint Tint"): the body in the jersey, the joints in the trim.
+	if (UniformMids.Num() == 0)
+		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+			UniformMids.Add(Mesh->CreateDynamicMaterialInstance(Slot));
+	for (int32 Slot = 0; Slot < UniformMids.Num(); ++Slot)
+		if (UniformMids[Slot]) UniformMids[Slot]->SetVectorParameterValue(TEXT("Paint Tint"), Slot == 0 ? Jersey : Trim);
 }
 
 void AFootballPlayerVisual::SetBodyScale(float Scale)
@@ -188,6 +297,21 @@ FVector AFootballPlayerVisual::GetHandLocation() const
 	return FMath::Lerp(Hand, Tuck, FMath::SmoothStep(0.f, 1.f, BallTuck));
 }
 
+FVector AFootballPlayerVisual::GetBallLocation() const
+{
+	const FVector Ahead = GetHandLocation() + GetActorForwardVector() * 8.f;
+	if (!(Act.Kind == EAction::Qb && QbMocapThrow && Act.Clip == QbMocapThrow) || BallTuck > 0.f) return Ahead;
+	// The mocap throw turns the hand as a real one does: the ball goes in the palm. The palm's centre is 60% of the way
+	// from the wrist to the middle knuckle; its normal (fingers x index-to-pinky, for the right hand out of the palm)
+	// carries the ball's centre PalmBall cm off it.
+	static const FName Middle(TEXT("middle_01_r")), Index(TEXT("index_01_r")), Pinky(TEXT("pinky_01_r"));
+	static constexpr float PalmBall = 7.f;
+	const FVector W = Mesh->GetBoneLocation(HandR), M = Mesh->GetBoneLocation(Middle);
+	const FVector Across = Mesh->GetBoneLocation(Index) - Mesh->GetBoneLocation(Pinky);
+	const FVector Normal = FVector::CrossProduct(M - W, Across).GetSafeNormal();
+	return FMath::Lerp(W, M, 0.6f) + Normal * PalmBall;
+}
+
 void AFootballPlayerVisual::SetTeam(bool bOffense)
 {
 	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
@@ -196,6 +320,16 @@ void AFootballPlayerVisual::SetTeam(bool bOffense)
 		Mid->SetVectorParameterValue(TEXT("Color"), bOffense ? FLinearColor(0.05f, 0.25f, 0.9f) : FLinearColor(0.9f, 0.22f, 0.05f));
 		TeamDisc->SetMaterial(0, Mid);
 	}
+	// The Meshy body's uniform (linear colours) until SetUniform gives the league's: Home crimson with gold pants, Away
+	// white with green (the drill and tackle modes keep these).
+	if (MeshyLook())
+		if (UMaterialInterface* Team = LoadObject<UMaterialInterface>(nullptr, MeshyMaterialPath))
+		{
+			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Team, this);
+			Mid->SetVectorParameterValue(TEXT("Primary"), bOffense ? FLinearColor(0.42f, 0.010f, 0.020f) : FLinearColor(0.80f, 0.80f, 0.80f));
+			Mid->SetVectorParameterValue(TEXT("Secondary"), bOffense ? FLinearColor(0.80f, 0.52f, 0.10f) : FLinearColor(0.010f, 0.11f, 0.035f));
+			Mesh->SetMaterial(0, Mid);
+		}
 }
 
 // Legs and pelvis stay on the animation (and so on the sim); everything above spine_01 is

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -15,6 +16,7 @@
 #include "footballsim/drill.h"
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "footballsim/playbook.h"
 #include "footballsim/tackledrill.h"
 
 using namespace fsim;
@@ -124,7 +126,14 @@ int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
 int g_ratingeffect = 0; bool g_effect_unit = false;
 int run_paired(int games, int cap); // paired.cpp (#116)
 extern std::string g_paired_only;
+extern int g_paired_min;
+extern bool g_paired_overall;
+void g_paired_set_real(); // paired.cpp: --realistic
+
 int g_paired = 0, g_paired_cap = 200000;
+int run_stability(int seasons); // stability.cpp
+extern bool g_stab_no_momentum, g_stab_no_injuries, g_stab_shuffle;
+int g_stability = 0;
 std::string g_effect_only; // --effectonly TEXT (impact.cpp)
 int run_soak(int qbs, int games_each); // impact.cpp
 int run_coachsoak(int games);        // coachsoak.cpp
@@ -1088,6 +1097,41 @@ int run_games(int games, bool show_log)
     return 0;
 }
 
+// The playbook checker (#138, rulebook 44): validates data/plays (or <dir>/plays) and prints its errors, notes and a
+// summary of the library. Exit 1 when it has errors.
+static int run_playcheck(const char* dir)
+{
+    std::unique_ptr<PlayLibrary> lib;
+    const std::string d = dir ? dir : play_data_dir();
+    try {
+        lib = load_play_library(d);
+    } catch (const std::exception& e) {
+        std::printf("%s\n", e.what());
+        return 1;
+    }
+    const PlayCheck c = check_play_library(*lib);
+    std::printf("Play library %s/plays: %zu formations, %zu pass plays, %zu runs\n", d.c_str(), lib->formations.size(), lib->pass.size(),
+                lib->run.size());
+    int pa = 0, screens = 0, te = 0;
+    for (std::size_t i = 0; i < lib->pass.size(); ++i) {
+        const PassConcept& p = lib->pass[i];
+        pa += p.fake > 0;
+        screens += lib->pass_info[i].family == "screen";
+        te += p.te_concept;
+        std::printf("  pass %-16s %-12s %-6s %s\n", lib->pass_info[i].id.c_str(), lib->pass_info[i].family.c_str(), to_string(p.drop),
+                    p.read_text);
+    }
+    for (std::size_t i = 0; i < lib->run.size(); ++i)
+        std::printf("  run  %-18s %-12s hole %+.1f  share %.3f\n", lib->run_info[i].id.c_str(), lib->run_info[i].family.c_str(),
+                    double(lib->run[i].hole_y), double(lib->run[i].weight));
+    std::printf("Pass plays: %d play-action, %d screens, %d tight-end concepts\n", pa, screens, te);
+    std::printf("\n%zu errors\n", c.errors.size());
+    for (const std::string& e : c.errors) std::printf("  ERROR %s\n", e.c_str());
+    std::printf("%zu notes\n", c.notes.size());
+    for (const std::string& n : c.notes) std::printf("  note  %s\n", n.c_str());
+    return c.errors.empty() ? 0 : 1;
+}
+
 int main(int argc, char** argv)
 {
     int reps = 400;
@@ -1142,13 +1186,21 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--pabite") && i + 1 < argc) g_pabite = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--zone") && i + 1 < argc) g_zone = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--playcheck")) return run_playcheck(i + 1 < argc && argv[i + 1][0] != '-' ? argv[i + 1] : nullptr);
         if (!std::strcmp(argv[i], "--pacheck") && i + 1 < argc) g_pacheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--paired") && i + 1 < argc) g_paired = std::atoi(argv[i + 1]); // #116
         if (!std::strcmp(argv[i], "--cap") && i + 1 < argc) g_paired_cap = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--stab-nomomentum")) g_stab_no_momentum = true;
+        if (!std::strcmp(argv[i], "--stab-noinjuries")) g_stab_no_injuries = true;
+        if (!std::strcmp(argv[i], "--stab-shuffle")) g_stab_shuffle = true;
+        if (!std::strcmp(argv[i], "--stability")) g_stability = i + 1 < argc && std::atoi(argv[i + 1]) > 0 ? std::atoi(argv[i + 1]) : 2;
         if (!std::strcmp(argv[i], "--pairedonly") && i + 1 < argc) g_paired_only = argv[i + 1];
+        if (!std::strcmp(argv[i], "--pairedmin") && i + 1 < argc) g_paired_min = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--overall")) g_paired_overall = true;
+        if (!std::strcmp(argv[i], "--realistic")) g_paired_set_real();
         if (!std::strcmp(argv[i], "--effectonly") && i + 1 < argc) g_effect_only = argv[i + 1];
         if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
@@ -1194,6 +1246,7 @@ int main(int argc, char** argv)
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
     if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
     if (g_paired > 0) return run_paired(g_paired, g_paired_cap);
+    if (g_stability > 0) return run_stability(g_stability);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_coachsoak > 0) return run_coachsoak(g_coachsoak);
     if (g_pacheck > 0) return run_pacheck(g_pacheck);

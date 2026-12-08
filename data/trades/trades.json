@@ -52,6 +52,9 @@
   // A deal is accepted when what comes in is worth at least (1 + margin) x what goes out; the margin
   // grows with the other team's trade-caution reputation and the tags on the players going out.
   "acceptMargin": 0.05,
+  // The recently acquired premium (Rob 2026-12-07): a player a team traded for asks (1 + premium) x his value on the
+  // day he arrives, fading evenly to his plain value after fadeDays (a team doesn't flip a player it just paid for).
+  "recentlyAcquired": { "premium": 0.5, "fadeDays": 56 },
   // AI-initiated offers: each week (and in the offseason window) a team calls with this chance, scaled by
   // its aggressive scale and the target's tag call rate; at most `maxPerWeek` league-wide.
   // MG24M timing (trade-patterns.md): offseason weeks after the league year, the weeks around the cut-down

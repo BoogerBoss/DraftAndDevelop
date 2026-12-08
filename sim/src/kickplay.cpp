@@ -57,6 +57,7 @@ constexpr Scalar kBadHoldLost = Scalar(0.4), kBadHoldWild = Scalar(1.8);
 constexpr Scalar kMisjudge = Scalar(0.8);
 constexpr Scalar kCoffinShare = Scalar(0.35);  // pinned punts aimed for the coffin corner (overnight queue Q2; T)
 constexpr Scalar kLetGoInside = Scalar(7);    // the returner lets a punt landing inside his 7 go (backlog #48, T: inside the 10 - 19% of punts were downed, NFL 11.5%)
+constexpr Scalar kHumanTakeOver = Scalar(0.3); // your return: the stick past this takes the returner from the AI
 constexpr Scalar kFairCatchWithin = Scalar(0.55); // he calls a fair catch with a coverer this close in time (s; backlog #48, T: 0.7 gave 38% fair catches with the placement, NFL 27%)
 constexpr Scalar kSidelineYd = Scalar(26.67); // the sideline from the middle, yards  // the safeties trail the wave by this many yards
 constexpr int kViseBase = 12, kViseRange = 30; // a vise's jam on a gunner: 0.2-0.7 s (#48 tried 0.4-1.0 s: fair catches fell to 19%, NFL 27%)
@@ -230,8 +231,15 @@ void KickPlay::finish(KickResult r, Scalar spot)
 {
     if (over_) return;
     over_ = true;
+    // Your return: down in your own end zone with it (a knee, a tackle, out of bounds) is a touchback. (The AI never
+    // takes it there; it lets a ball into the end zone go.)
+    if (human_live_ && r == KickResult::Returned && spot < 0) {
+        r = KickResult::Touchback;
+        spot = setup_.type == KickType::Kickoff ? setup_.kickoff_touchback : setup_.punt_touchback;
+    }
     report_.result = r;
     report_.spot = clamp(spot, Scalar(1), Scalar(100));
+    if (r == KickResult::Returned || r == KickResult::ReturnTD) report_.return_yards = report_.spot - max(Scalar(0), report_.landed);
     report_.end_time = w_.time();
     if (contact_) report_.tackling = contact_->stats();
     ball_.state = BallState::Dead;
@@ -246,7 +254,13 @@ void KickPlay::returner_ai(std::vector<BodyInput>& frame)
 {
     const Body& rb = w_.body(returner_);
     Input in;
-    if (contact_) {
+    if (human_live_) {
+        // Yours: as the carrier, the carrier's controls; before the catch, the stick (RT sprints). (A step with no
+        // input once he's yours: the stick let go.)
+        const Input none;
+        const Input& h = human_ ? *human_ : none;
+        in = contact_ ? contact_->carrier_input(&h, {1, 0}) : Input::from_stick(h.move(), h.held(kButtonSprint) ? kButtonSprint : kButtonNone);
+    } else if (contact_) {
         // Downhill (research 07 1.6: straight ahead gained ~2 yd more than cutting): away from the
         // free coverers within 6 m in front of him, not the ones his blockers have (T: dodging
         // every coverer he drifted across the field into the free ones - kick returns to the 24).
@@ -565,10 +579,16 @@ void KickPlay::catch_or_land()
     if (near < Scalar(1) || length(Vec2{ball_.vel.x, ball_.vel.y}) < Scalar(0.05)) finish(KickResult::Downed, x);
 }
 
-void KickPlay::step()
+void KickPlay::step(const Input* human)
 {
     if (over_) return;
+    human_ = human;
+    if (human_ && !human_live_ && length(human_->move()) > kHumanTakeOver) {
+        human_live_ = true;
+        let_go_ = false; // your call now: catch it or stay away from it
+    }
     advance();
+    human_ = nullptr;
     log_events();
 }
 
@@ -626,11 +646,21 @@ void KickPlay::advance()
         // The returner's decisions as the ball goes up.
         if (setup_.type == KickType::Kickoff) let_go_ = land_.x < 0;
         else let_go_ = land_.x < yards(kLetGoInside) || std::abs(land_.y) > kSideline;
+        if (human_live_) let_go_ = false;
+    }
+    // Your return: Y on a punt in the air calls the fair catch.
+    if (human_ && human_->held(kButtonFourth) && kicked_ && !fielded_ && !fair_catch_ && setup_.type == KickType::Punt &&
+        ball_.state == BallState::InFlight)
+        fair_catch_ = true;
+    // ... and X with the ball in your own end zone takes a knee: a touchback.
+    if (human_ && human_->held(kButtonTertiary) && fielded_ && contact_ && w_.body(returner_).pos.x < 0) {
+        finish(KickResult::Touchback, setup_.type == KickType::Kickoff ? setup_.kickoff_touchback : setup_.punt_touchback);
+        return;
     }
     // A punt's fair catch, decided as it comes down (inside a second): the nearest coverer would be
     // on him within 0.7 s of the catch (at 8.5 m/s) - research 07 3.2's "within 5 yards when you look".
     // (T: as distance less 7 m/s x the time left under 5 yd, he never called one.)
-    if (kicked_ && !let_go_ && !fair_catch_ && setup_.type == KickType::Punt && ball_.state == BallState::InFlight) {
+    if (kicked_ && !let_go_ && !fair_catch_ && !human_live_ && setup_.type == KickType::Punt && ball_.state == BallState::InFlight) {
         Vec3 at;
         Scalar left = 0;
         if (ball_arrival(ball_, kCatchHeight, at, left) && left < Scalar(1)) {
@@ -701,7 +731,6 @@ std::unique_ptr<KickPlay> KickPlay::clone() const
 KickReport KickPlay::run()
 {
     while (!over_) step();
-    if (report_.result == KickResult::Returned || report_.result == KickResult::ReturnTD) report_.return_yards = report_.spot - max(Scalar(0), report_.landed);
     return report_;
 }
 
@@ -714,7 +743,7 @@ std::uint64_t KickPlay::hash() const
     h.add_u8(static_cast<std::uint8_t>(report_.result));
     h.add(report_.spot);
     for (int v : held_until_) h.add_u32(static_cast<std::uint32_t>(v));
-    h.add_u8(static_cast<std::uint8_t>((kicked_ ? 1 : 0) | (released_ ? 2 : 0) | (fielded_ ? 4 : 0) | (fair_catch_ ? 8 : 0) | (let_go_ ? 16 : 0)));
+    h.add_u8(static_cast<std::uint8_t>((kicked_ ? 1 : 0) | (released_ ? 2 : 0) | (fielded_ ? 4 : 0) | (fair_catch_ ? 8 : 0) | (let_go_ ? 16 : 0) | (human_live_ ? 32 : 0)));
     if (contact_) contact_->hash_into(h);
     return h.value();
 }
@@ -724,7 +753,8 @@ std::uint64_t KickPlay::hash() const
 // middle of the uprights from the hash with a line error of (1.25 + 1.6 x (1 - accuracy)) x (0.5 +
 // distance / 40 m) degrees, x (1 + hash offset / 20 yd). Good if it crosses the goal
 // line at the back of the end zone (the uprights, 18.5 ft apart, 10 ft crossbar) between them and
-// above the bar. Blocked first with chance block_rate (a little more from long range: a lower ball).
+// above the bar. Blocked first with chance block_rate x the kick's length: x0.5 under 35 yd (every extra point; a
+// short kick gets up fast - Rob 2026-12-02, NFL extra points blocked about 0.7%), x1.5 over 45 yd (a lower ball).
 Scalar long_snap_time(int r) { return r < 0 ? kSnapBase : kSnapBase + kSnapSpread * (Scalar(0.75) - unit(r)); }
 Scalar long_snap_block(int r) { return r < 0 ? Scalar(1) : clamp(1 + kSnapBlock * (Scalar(0.75) - unit(r)), Scalar(0.5), Scalar(2)); }
 Scalar long_snap_bad(int r) { return r < 0 ? Scalar(0) : kBadSnap * max(Scalar(0), Scalar(0.75) - unit(r)); }
@@ -733,7 +763,8 @@ FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, S
 {
     FieldGoalResult r;
     const Scalar pw = unit(k.power), acc = unit(k.accuracy);
-    if (rng.next_unit() < block_rate * (distance_yards > 45 ? Scalar(1.5) : Scalar(1)) * long_snap_block(long_snap)) {
+    const Scalar by_length = distance_yards > 45 ? Scalar(1.5) : distance_yards < 35 ? Scalar(0.5) : Scalar(1);
+    if (rng.next_unit() < block_rate * by_length * long_snap_block(long_snap)) {
         r.blocked = true;
         return r;
     }

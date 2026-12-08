@@ -115,7 +115,7 @@ trust count most.
 
 ## Part C: voices (the Team leaders ladder)
 **Tiers (Rob 2026-11-22):** **Team leaders · Locker room voices · Core players · Low sway.** Voice weights for morale
-spread and buy-in: 4× · 2× · 1.5× · 1×.
+spread and buy-in: 4× · 2× · 1.5× · 1×. (Personality drift uses its own weights, 4 · 2 · 1 · 0, in #8 M7: deliberate, Rob 2026-12-03.)
 
 ### C1. Standing: how much the room listens to him
 **Earned standing** (placeholder points), then **× leadership** (about ×0.6 at the lowest rating to ×1.4 at the

@@ -105,8 +105,32 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         resp.max_per_game = r.value("max_per_game", 0);
         resp.topic = r.value("topic", "");
         resp.cooldown = r.value("cooldown", 0);
+        const Json& rests = r["rests"];
+        for (std::size_t k = 0; k < rests.size(); ++k) {
+            if (rests.at(k).is_string() && !rests.at(k).as_string().empty()) resp.rests.push_back(rests.at(k).as_string());
+            else errors_.push_back(where + ": every \"rests\" topic must be a word");
+        }
         resp.priority = r.value("priority", 0);
         resp.then = r.value("then", "");
+        const Json& says = r["says"];
+        for (std::size_t k = 0; k < says.size(); ++k) {
+            if (says.at(k).is_string() && !says.at(k).as_string().empty()) resp.says.push_back(says.at(k).as_string());
+            else errors_.push_back(where + ": every \"says\" subject must be a word");
+        }
+        if (r["setup"].is_object()) {
+            resp.setup_kind = r["setup"].value("kind", "");
+            resp.setup_who = r["setup"].value("who", "");
+            if (resp.setup_kind.empty() || resp.setup_who.empty()) errors_.push_back(where + ": a setup needs a kind and a who (a token)");
+        }
+        resp.pays = r.value("pays", "");
+        for (const auto& [subject, variants] : r["after"].items()) {
+            std::vector<std::string>& v = resp.after[subject];
+            for (std::size_t k = 0; k < variants.size(); ++k) {
+                if (variants.at(k).is_string()) v.push_back(variants.at(k).as_string());
+                else errors_.push_back(where + ": every \"after\" line must be a string");
+            }
+            if (v.empty()) errors_.push_back(where + ": \"after\" " + subject + " has no lines");
+        }
         for (const auto& [key, val] : r["set"].items()) {
             Response::Set st;
             st.key = key;
@@ -186,10 +210,20 @@ void RuleSet::validate()
             if (!fact_known(*e, c.key)) errors_.push_back(where + ": unknown fact \"" + c.key + "\" for " + r.event);
         for (const Response::Set& s : r.response.set)
             if (!fact_known(*e, s.key)) errors_.push_back(where + ": sets \"" + s.key + "\", which isn't a memory fact (said_* / mem_*)");
+        if (!r.response.setup_who.empty()) {
+            bool known = false;
+            for (const std::string& k : e->tokens) known = known || k == r.response.setup_who;
+            if (!known) errors_.push_back(where + ": setup who {" + r.response.setup_who + "} isn't a token of " + r.event);
+        }
         if (!r.response.then.empty() && !event(r.response.then)) errors_.push_back(where + ": follow-up to unknown event \"" + r.response.then + "\"");
-        for (const std::string& line : r.response.lines) {
+        std::vector<const std::string*> all;
+        for (const std::string& line : r.response.lines) all.push_back(&line);
+        for (const auto& [subject, list] : r.response.after)
+            for (const std::string& line : list) all.push_back(&line);
+        for (const std::string* lp : all) {
+            const std::string& line = *lp;
             for (const std::string& t : tokens_in(line)) {
-                bool known = false;
+                bool known = t == "league"; // the league's name: every event (BoothInfo::league)
                 for (const std::string& k : e->tokens) known = known || k == t;
                 if (!known) {
                     errors_.push_back(where + ": unknown token {" + t + "} for " + r.event);
@@ -233,13 +267,13 @@ int Memory::uses(const std::string& rule) const
 int Memory::last_used(const std::string& rule) const
 {
     const auto it = last_.find(rule);
-    return it == last_.end() ? -1 : it->second;
+    return it == last_.end() ? kNever : it->second;
 }
 
 int Memory::topic_last(const std::string& topic) const
 {
     const auto it = topic_.find(topic);
-    return it == topic_.end() ? -1 : it->second;
+    return it == topic_.end() ? kNever : it->second;
 }
 
 void Memory::used(const Rule& r, int snap)
@@ -247,6 +281,7 @@ void Memory::used(const Rule& r, int snap)
     ++uses_[r.id];
     last_[r.id] = snap;
     if (!r.response.topic.empty()) topic_[r.response.topic] = snap;
+    for (const std::string& t : r.response.rests) topic_[t] = snap;
 }
 
 namespace {
@@ -266,11 +301,19 @@ bool Memory::spent(const Rule& r) const
     return true;
 }
 
-int Memory::next_variant(const Rule& r, fsim::Pcg32& rng)
+int Memory::next_variant(const Rule& r, fsim::Pcg32& rng) { return next_from(r.id, r.response.lines, rng); }
+
+int Memory::next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng)
 {
-    std::vector<int>& bag = bags_[r.id];
-    const int n = static_cast<int>(r.response.lines.size());
-    auto fresh = [&](int i) { return !long_line(r.response.lines[std::size_t(i)]) || !worn_.count(worn_key(r, i)); };
+    return next_from(r.id + "|after:" + subject, r.response.after.at(subject), rng);
+}
+
+int Memory::next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng)
+{
+    std::vector<int>& bag = bags_[key];
+    const int n = static_cast<int>(lines.size());
+    auto wkey = [&](int i) { return key + "|" + std::to_string(i); };
+    auto fresh = [&](int i) { return !long_line(lines[std::size_t(i)]) || !worn_.count(wkey(i)); };
     for (int round = 0; round < 2; ++round) {
         while (!bag.empty() && !fresh(bag.back())) bag.pop_back();
         if (!bag.empty()) break;
@@ -282,8 +325,17 @@ int Memory::next_variant(const Rule& r, fsim::Pcg32& rng)
     if (bag.empty()) return 0; // (spent rules aren't candidates)
     const int v = bag.back();
     bag.pop_back();
-    if (long_line(r.response.lines[std::size_t(v)])) worn_.insert(worn_key(r, v));
+    if (long_line(lines[std::size_t(v)])) worn_.insert(wkey(v));
     return v;
+}
+
+std::string link_of(const Rule& r, const Facts& query)
+{
+    for (const auto& [subject, list] : r.response.after) {
+        const auto it = query.find("after_" + subject);
+        if (it != query.end() && it->second == 1) return subject;
+    }
+    return "";
 }
 
 std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& event, const Facts& query, const Memory& mem, int snap)
@@ -297,13 +349,13 @@ std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& eve
         if (mem.spent(*r)) continue;
         if (!p.topic.empty() && p.cooldown > 0) {
             const int t = mem.topic_last(p.topic);
-            if (t >= 0 && snap - t < p.cooldown) continue;
+            if (t != Memory::kNever && snap - t < p.cooldown) continue;
         }
         bool ok = true;
         for (const Condition& c : r->when) ok = ok && c.holds(query);
         if (ok) out.push_back(r);
     }
-    std::stable_sort(out.begin(), out.end(), [](const Rule* a, const Rule* b) { return a->score() > b->score(); });
+    std::stable_sort(out.begin(), out.end(), [&](const Rule* a, const Rule* b) { return score_of(*a, query) > score_of(*b, query); });
     return out;
 }
 

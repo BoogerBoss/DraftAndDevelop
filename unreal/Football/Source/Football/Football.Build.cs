@@ -19,10 +19,13 @@ public class Football : ModuleRules
 			"AnimationCore",
 			"PoseSearch",
 			"Slate",
-			"SlateCore",
+			"Json",
+			// The game's screens (3D roadmap step 2): Common UI, written in C++.
 			"UMG",
 			"CommonUI",
-			"CommonInput"
+			"CommonInput",
+			"GameplayTags",
+			"SlateCore"
 		});
 
 		// The pure C++ sim (repo root sim/) is compiled into this module, so the game runs the
@@ -30,6 +33,10 @@ public class Football : ModuleRules
 		string SimRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "sim"));
 		PublicIncludePaths.Add(Path.Combine(SimRoot, "include"));
 		PrivateIncludePaths.Add(Path.Combine(SimRoot, "src"));
+		// The sim's play library (#138, data/plays/): its default home is the repo's data/ (the module's startup points a
+		// packaged game at its staged FootballData).
+		string SimData = Path.GetFullPath(Path.Combine(SimRoot, "..", "data")).Replace('\\', '/');
+		PrivateDefinitions.Add("FSIM_DATA_DIR=\"" + SimData + "\"");
 
 		// The commentary booth (#110, repo root commentary/): compiled in the same way, one wrapper each in
 		// Commentary/. Its JSON reader reports a bad line file by throwing, so exceptions are on here.

@@ -125,6 +125,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
     const PlaceholderModel model = load_placeholder_model(dir);
     PlayerGenerator pg(d, gen);
     pg.next_id = st.nextPlayerId;
+    pg.note(st.players);
 
     // Who is tracked: the first draft class plus an even sample of roster players.
     std::vector<std::string> ids;

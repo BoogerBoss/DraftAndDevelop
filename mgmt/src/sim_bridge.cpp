@@ -169,6 +169,7 @@ SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
     }
     m.setup.rules = sim_rules(w.rules); // group 10 M1: this season's rules
     m.setup.seed = g.seed;
+    m.setup.fill_unsent = false; // management sends every rating; a franchise game plays exactly what it sent
     m.setup.playoff = g.playoff;
     // #90: home-field advantage is the crowd (the stadium's atmosphere; 75 and up a full house); none at a neutral site.
     m.setup.neutral = g.neutral;
@@ -261,6 +262,9 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
     b.score = {s.score[0], s.score[1]};
     b.stats = game.stats();
     b.hash = game.hash();
+    b.plays = game.plays();
+    b.lineups = m.lineups;
+    b.specialists = m.specialists;
     // #93: the injuries, by player (a stand-in's has no player: management has nobody to record it on)
     for (const fsim::GameInjury& gi : game.injuries()) {
         GameInjuryReport r;
@@ -276,9 +280,6 @@ SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const Si
         r.quarter = gi.quarter;
         b.injuries.push_back(r);
     }
-    b.plays = game.plays();
-    b.lineups = m.lineups;
-    b.specialists = m.specialists;
     if (b.score[0] == b.score[1] && !g.allowTie && !g.playoff) {
         // A playoff game never ends tied (the sim plays overtime periods until someone wins). A regular-season game
         // with ties off is settled by a seeded coin: three points to the winner (the sim's regular-season overtime
@@ -380,7 +381,7 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
         for (std::size_t i = next++; i < games.size(); i = next++)
             if (!theirs[i]) {
                 out[i] = run(prep[i]);
-                board->add({out[i].gameId, out[i].home, out[i].away, out[i].score[0], out[i].score[1]});
+                board->add({out[i].gameId, out[i].home, out[i].away, out[i].score[0], out[i].score[1], out[i].quarters});
             }
     };
     std::vector<std::thread> pool;

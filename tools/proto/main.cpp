@@ -40,6 +40,7 @@
 #include "footballmgmt/hub.h"
 #include "footballmgmt/hub_play.h"
 #include "footballmgmt/mood.h"
+#include "footballmgmt/news.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/trades.h"
@@ -1540,13 +1541,31 @@ void App::recap()
         if (!n) ImGui::TextColored(kDim, "No headlines.");
         ImGui::SeparatorText("Notable injuries (upcoming opponents first)");
         const std::string opp = s->next_game().opponent;
-        std::vector<const Player*> hurt;
+        // the fog (Rob 2026-12-06): notable by public profile (never ratings); your own doctors' range for your players,
+        // the published injury report for everyone else's
+        std::vector<std::pair<double, const Player*>> hurt;
         for (const auto& p : w().st.players)
-            if (!p.teamId.empty() && p.status == Status::Roster && w().files.at(p.id).injuryGames >= 2 && p.overall >= 72) hurt.push_back(&p);
-        std::stable_sort(hurt.begin(), hurt.end(), [&](const Player* a, const Player* b) { return (a->teamId == opp) > (b->teamId == opp) || ((a->teamId == opp) == (b->teamId == opp) && a->overall > b->overall); });
+            if (!p.teamId.empty() && p.status == Status::Roster && w().files.at(p.id).injuryGames >= 2) {
+                const double prof = public_profile(w(), p);
+                if (prof >= 6.0 || p.teamId == me()) hurt.push_back({prof, &p});
+            }
+        std::stable_sort(hurt.begin(), hurt.end(), [&](const auto& a, const auto& b) {
+            const bool ao = a.second->teamId == opp, bo = b.second->teamId == opp;
+            return ao != bo ? ao : a.first > b.first;
+        });
         for (std::size_t i = 0; i < hurt.size() && i < 12; ++i) {
-            const PlayerFile& f = w().files.at(hurt[i]->id);
-            ImGui::BulletText("%s %s %s (%d): out about %.0f-%.0f games", hurt[i]->teamId.c_str(), hurt[i]->position.c_str(), hurt[i]->name().c_str(), hurt[i]->overall, f.injuryLo, f.injuryHi);
+            const Player* hp = hurt[i].second;
+            const PlayerFile& f = w().files.at(hp->id);
+            if (hp->teamId == me()) {
+                ImGui::BulletText("%s %s %s: out about %.0f-%.0f games", hp->teamId.c_str(), hp->position.c_str(), hp->name().c_str(), f.injuryLo, f.injuryHi);
+                continue;
+            }
+            std::string word = "injured";
+            const auto& reps = w().teams.at(hp->teamId).injuryReports;
+            for (auto r = reps.rbegin(); r != reps.rend() && word == "injured"; ++r)
+                for (const auto& l : r->lines)
+                    if (l.playerId == hp->id) { word = !l.timeline.empty() ? l.timeline : !l.designation.empty() ? l.designation : word; break; }
+            ImGui::BulletText("%s %s %s: %s", hp->teamId.c_str(), hp->position.c_str(), hp->name().c_str(), word.c_str());
         }
         ImGui::SeparatorText("Transactions this week");
         n = 0;
@@ -1555,7 +1574,9 @@ void App::recap()
             if (t.day < w().today - 8) break;
             if (t.kind != "trade" && t.kind != "sign" && t.kind != "claim") continue;
             const Player* p = w().player(t.playerId);
-            ImGui::BulletText("%s: %s %s%s", t.teamId.c_str(), t.kind.c_str(), p ? (p->position + " " + p->name()).c_str() : "", t.detail.empty() ? "" : (" (" + t.detail + ")").c_str());
+            // the public line (the facts); a move without one shows its kind and player (never the AI's detail codes)
+            if (!t.line.empty()) ImGui::BulletText("%s", t.line.c_str());
+            else ImGui::BulletText("%s: %s %s", t.teamId.c_str(), t.kind.c_str(), p ? (p->position + " " + p->name()).c_str() : "");
             ++n;
         }
     }

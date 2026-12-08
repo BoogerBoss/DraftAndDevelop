@@ -9,8 +9,8 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 | M2 #17 cap changes | Built; tests green; full check 0 FAIL in the 10-season league and analytics soak, 20-season soak 0 FAIL but one soak-bookkeeping row (fixed, below; 100 % in M3's check) |
 | M3 #83 league office | Built; tests green; 20-season soak and analytics soak 0 FAIL; 10-season league 1 FAIL, a facilities row that sits on its fail line (below) |
 | M4 #18 votes | Built; tests green; 10-season league and analytics soak 0 FAIL; 20-season soak 1 FAIL, a contract checker false alarm (fixed, below) |
-| M5 #84 spring league | Next |
-| M6 #23 identity | - |
+| M5 #84 spring league | Built; tests green; full check: 2 spring rows FAIL, both soak definitions (fixed, below) |
+| M6 #23 identity | Full check: 0 FAIL (20 seasons, analytics); 10 seasons: the M3 facilities row only |
 
 ## M1: the league timeline, rules by season, the rules handed to the engine, save versions
 
@@ -31,7 +31,7 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
   Now each game gets its season's rules: quarter length, two-minute warning, timeouts, overtime lengths, yards to
   gain, punt touchback, every scoring value, the two-point spot and five penalties' yards. With the shipped presets
   these equal what the engine always played, so **no game changes** (a test plays one game both ways, snap for
-  snap). Rulebook section 44 lists them.
+  snap). Rulebook section 46 lists them.
 - **Some preset settings the engine ignores** (and so can't be voted on): the play clock, the kickoff touchback
   (the engine always uses the 35; Classic pro says the 25), the overtime format (always both teams possess), the
   extra-point distance, the onside kick, the number of downs. Left as they are; changing any of them would change
@@ -209,8 +209,13 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
   M4's doing and no deal was wrong: minimum salaries follow the projected cap, a 2045 rookie's second year was set
   at a minimum projected with the coming TV jump, and the 10 December projection came in a little lower, so the
   checker saw a raise above 25 % that was really the minimum. The pro rule allows a raise up to the minimum: a year
-  lifted to the minimum when signed is now marked and exempt (a test, rulebook 45). Committed on your word while
-  the re-run of the tests and the 20-season soak was still going; its result is noted with the next step.
+  lifted to the minimum when signed is now marked and exempt (a test, rulebook 47). Committed on your word while
+  the re-run of the tests and the 20-season soak was still going.
+- **The re-run: 541 tests pass; 20-season soak 0 FAIL, 0 days with a violation.** It played differently from the
+  first run, which led to a real bug: the same check runs when a contract is signed, so before the fix a draft held
+  while a TV jump was projected refused most late-round rookie deals (in a 5-season run, 2031's draft signed 147 of
+  262 picks; the rest went unsigned). Now every pick signs. Two runs of the same build match byte for byte, so the
+  league is still repeatable.
 - 20 seasons otherwise: 11 changes (5.5 a decade), scoring 23.0, 1.7 international games a season, longest title
   run 2. The regular season went 16 -> 17 -> 18 -> 19 games over the 20 seasons (a call below).
 - **Watch: proposals drafted 1.6-1.8 a year** (2-4): once the money items pass they leave the list, so later years
@@ -228,3 +233,130 @@ Choices: `mgmt-group10-inferences.md`. Branch `mgmt/group9-10`, after group 9 (f
 **For you to try**
 - Run a franchise to the combine: the ballot to-do shows the 3 proposals and the commissioner's stance. Leave your
   vote to your staff or set it, then read the annual meeting's result and next season's State of the League.
+
+## M5: #84 the spring league
+
+**What changed for you**
+- **A spring league, Continental Spring Football (CSF).** 8 fictional teams in US cities without an FLA team
+  (San Antonio Marshals, Orlando Tides, Birmingham Furnace, Memphis Bluffs, Oklahoma City Rustlers, Salt Lake City
+  Summit, Portland Loggers, Columbus Ironclads). It plays March to June, inside your offseason: rosters form a week
+  after free agency opens, 10 weekly rounds from two weeks in, then semi-finals and a final, about 13 weeks before
+  week 1. Results only: scores, standings and stat lines come from each player's ratings and role.
+- **Who goes.** Unsigned free agents aged 33 or under, once they've waited for an FLA deal (three weeks, longer for
+  better and money-minded players). Young players nearly always go; at 31, 1 in 4. Each picks the team where he'd
+  start. Nobody is sent there, yours included.
+- **He can leave any time.** A spring player is still a free agent: any FLA team (you too) can sign him through
+  normal free agency; he leaves his spring team, and it's news. Only the undrafted-day roster fill (teams topping up
+  to 90) leaves spring players alone until the final.
+- **Why it matters to you:** a spring game helps a player grow like an FLA backup's snaps (late bloomers come from
+  here); his tape raises what every team knows about him (at least 30 % + 2 a game, up to 50 %); you can put a pro
+  scout on the league (scout job "spring"). AI teams do in week 4.
+- **News:** a former first-rounder with a big week, each player who leaves for the FLA, the champion.
+- **The Other leagues page** (export `springLeague`): standings, results with dates, leaders, the top FLA prospects
+  (this spring's unsigned players by your scouts' read), champions and every player's spring line.
+- **A new save's first offseason has no spring:** a new league starts with no free agents (measured: none), so the
+  league starts in your second offseason.
+
+**How it was checked**
+- 5 tests: the teams and dates; who goes (wait and age); the results model; a new save's first spring is skipped;
+  and a full second-year spring (286 players at the open, an FLA signing mid-spring leaves and is news, a pro scout
+  lifts his team's reads 43 -> 47 %, about 20 points a team a game, a champion after 3 playoff games, the page).
+- 3-season soak (rows "spring"): 327 players a spring; 58 signed mid-spring; 29 a season back in the FLA; 1 a
+  season starting within 3 seasons. **Found and fixed:** the first run had 323 of 337 signed mid-spring, the
+  undrafted-day roster fill taking them as camp bodies; the fill now waits for the final.
+- Full check (the day loop changed): tests 547/547; analytics soak 0 FAIL (2194 games); 20-season and 10-season
+  soaks 2 FAIL each, both spring rows: "players a spring" 391-405 over a 384 cap (the row counted everyone who played,
+  replacements included: relabelled, band 250-480 since a real spring team uses 55-60 a season) and late bloomers
+  32-40 a decade (starters 15-18 a season, watch). **Found and fixed:** both counted veterans who were FLA starters
+  before they were cut, and bloomers counted 22-year-olds' ordinary growth; now a starter must never have started
+  before his spring, and a bloomer must be 24+ at it. Two 8-season soaks (seeds 2027, 2031) after: 380 players a
+  spring, 51 signed mid-spring, starters 7.5 / 6.6 a season (ok), bloomers 24+ 11.3 / 8.8 a decade (watch / ok),
+  returns 88 / 84 a season (ok with the band at 20-100: real spring leagues send 70-100 a year to NFL deals). Other
+  FAILs are the known short-run rows.
+
+**Calls for you**
+- The names (league and teams) are placeholders in `data/league/spring.json`; rename freely.
+
+**For you to try**
+- Run a franchise into its second offseason: League -> Other leagues once the UI has it; until then the export's
+  `springLeague`. Sign a spring player you like mid-spring and watch him leave his spring team.
+
+## M6: #23 league identity
+
+**What it does** (rulebook 51)
+- **The slot is the franchise.** `teams.json` is now slots (city, founding year, rival, character, the stadium's build)
+  and identities (name, colours, logo, stadium name, logo concept). History, records, fans and the division stay with
+  the slot; the save keeps each slot's identities by season, so the almanac shows who wore what when.
+- **Logos:** a library of 42 two-colour placeholder marks; every shipped team has one.
+- **Build your own team** (a setup option): any slot, your own city name, name, colours (checked against the
+  division), a logo, the stadium's name, Continue or Relaunch, and "generate fresh" players and staff for your team.
+- **Rebrand:** between the season's end and the draft, unveiled on draft day. $8M (2027 prices, growing with the
+  price index) paid by the owner. Hardcore and core fans dip (more for an old identity with titles, more again within
+  5 seasons, less with a good marketing director) and come back over about 2.5 seasons; casual, family and
+  international fans like it; new jerseys sell (+12 %, then +6 %). A **throwback** to a former identity costs half,
+  and hardcore fans like it.
+- **AI rebrands:** about one every 12 seasons, from a hand-made pool of two names per city.
+- **Name check:** every shipped name (FLA, spring league, AI pool) against current real-team nicknames in nine
+  leagues and against each other. It caught the spring league's Oklahoma City Twisters (the FLA has the Kansas City
+  Twisters); renamed with two near-misses: Memphis Pilots (MLB's old Seattle Pilots) and San Diego Harbormen (too
+  close to Baltimore Harbormasters) -> Memphis Bluffs, Oklahoma City Rustlers, San Diego Tradewinds.
+- **Saves:** rebrand, throwback and cancel are save commands; the build is part of the save.
+- **A fix on the way:** a missed cash floor (#17) never reached the owner's books (it was added to the costs one line
+  before the line that replaces them). It does now, with the rebrand cost.
+
+**How it was checked**
+- 5 tests: the shipped data and the name check; Build your own team (the checks, what it inherits, Relaunch, fresh
+  players for your team only); a rebrand before the first draft (unveiled on draft day, the owner pays $8M, hardcore
+  fans dip more than 10 points for an 81-year-old identity, casual fans rise, merchandise x1.12, news, the forecast in
+  words); a season on (two thirds of the fans' dip left at the season's end, the to-do, a throwback restores the name
+  at half the cost and hardcore fans like it, the save replays both); an AI pool rebrand and a built team's save.
+- Full check: 552 tests pass (the known #62 probe may-fail only); the 20-season soak 0 FAIL; the analytics soak
+  0 FAIL; the 10-season league 1 FAIL, the same poor-market facilities row as M3 (0 %, a call already with you).
+  The brand rows (both runs agree to a decimal over their shared seasons): no slot-season without exactly one
+  identity, no name failing the check, AI rebrands 0.5 a decade in 20 seasons (1.0 in 10). The soak's forced rebrand
+  (New York -> Lamplighters, 2029): hardcore fans -11.8 points against the league in the first season, +6.4 by the
+  third (watch: past the dip, the team's results carried them higher), merchandise x1.20. The one AI rebrand (New
+  Orleans -> Brass, 2034): -15.5, then -5.0 by the third (watch, on the line), merchandise x0.99 (watch: a losing
+  season ate the bump). Single clubs, so team results move them; watches, not fails.
+
+**Calls for you**
+- The rebrand numbers (cost, the fans' dip and recovery, the merchandise bump, how often AI clubs rebrand) are
+  placeholders in `data/business/business.json` ("rebrand").
+- The AI pool's names, colours and logos (`data/league/identity-pool.json`) and the 42 logo marks are placeholders.
+- The three renamed spring teams.
+
+**For you to try**
+- In the export: `franchise.json` -> `identities` (every club's identities by season) and `brand` (your Brand view:
+  cost, the fans' forecast in words, past identities for a throwback). The UI session builds the Brand view and setup
+  step 4 from these.
+
+## Before the merge: the spring late-bloomer fix and the decisions wired into the game (2026-12-04)
+
+**What changed**
+- **Spring late bloomers (#84, rulebook 50):** the soak counted 31 a decade (band 2-10). The definition is tightened
+  (your call): a spring player counts only if he hadn't started before, started in the league within 3 seasons of his
+  spring year, was at least the bloom age then, and gained the bloom amount *beyond what a typical player of his age
+  gained* over the same seasons. Each new league year keeps every player's age and overall for that comparison
+  (`data/league/spring.json` "bloomWindow": 3).
+- **Groups 9-10's decisions are game commands:** from the game (the prototype, and the UI and Unreal later) you can
+  move budget between areas, ask the owner for more (and take his counter), talk to the owner, swap a goal at the
+  camp check-in, take a sponsor offer, start a facility upgrade or renovation, vote on the committee's ballot,
+  override a vote in commissioner mode, and refuse a game abroad. Each is saved, and a save replays it on its day.
+- **Your club is now yours in the game:** the game session never told the league which club you run, so about 80
+  "your club only" checks across 29 files treated it as an AI club (the AI owner used your camp swap, the director
+  picked your sponsor, your ballot vote wasn't counted, trade offers to you weren't routed to you, the AI decided your
+  staff firings, your seat never started). The session now marks your club when the league begins and when you
+  choose a team.
+
+**How it was checked**
+- The bloomer fix's full check: the 20-season soak 0 FAIL, late bloomers 2.0 a decade (band 2-10), the other spring
+  rows unchanged; the analytics soak 0 FAIL.
+- A new test plays each decision for your club in one league year, saves, reloads, and finds the same players and
+  the same budget, sponsor, facilities, owner and committee views: 7 of 7 decisions acted (the camp swap reached your
+  owner, who refused this time; before the fix the AI had already used it).
+- With your club marked: 475 of 475 fast tests pass, and a league year walked through Continue in the prototype
+  (43 stops, 74 s, no stall).
+
+**Still open**
+- If your seat is lost (fired) the league clears your club; the game session keeps acting for the old club until a
+  new job is wired into the session (the seat's job offers are not yet session commands).

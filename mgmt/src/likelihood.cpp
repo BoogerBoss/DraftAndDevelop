@@ -8,6 +8,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/fog.h"
+#include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/ladders.h"
 
@@ -55,8 +56,11 @@ Likelihood market_chance_with(const World& w, const std::string& viewer, const P
     const Belief b = believed(w, viewer, p);
     const auto sh = shares.find(p.id);
     const bool contributor = (sh != shares.end() && sh->second >= 0.3) || (p.age <= 25 && b.potential - b.overall >= 8);
+    // his GM's age limit as the viewer can read it: exact at his own club, from the GM's record once it shows his
+    // style, else a middle GM (the fog, Rob 2026-12-06)
     const Philosophy& ph = w.teams.at(p.teamId).philosophy;
-    const int ageLimit = 31 + (10 - ph.get("ruthless")) / 4;
+    const bool seen = viewer == p.teamId || philosophy_seen(w, gm_of(w, p.teamId), viewer);
+    const int ageLimit = 31 + (10 - (seen ? ph.get("ruthless") : 10)) / 4;
     const std::string cls = free_agent_class(w, p.id);
     double x = M.value("base", -0.4);
     std::string why = "his deal ends";

@@ -1,6 +1,6 @@
 # #49 Budget and club finance — proposal
 
-_Status: **approved 2026-11-26** (Rob: "Yes, approve #49", C13 as drafted). Group 9. Covers all the club's money **except player
+_Status: **approved 2026-11-26** (Rob: "Yes, approve #49", C13 as drafted). Body updated to the answers 2026-12-03 (proposal review). Group 9. Covers all the club's money **except player
 contracts, the cap and the cap side of bonuses** (#40). #29 Sponsors is folded in (Rob 2026-11-26). Every number is a
 placeholder to tune._
 
@@ -46,7 +46,8 @@ areas; growth with success is only indirect (last season's revenue).
 
 - **Operations and business running costs** (travel, equipment, supplies, scouting trips, marketing campaigns) are
   **the owner's, out of sight** (Rob 2026-11-26: "I don't want to be doing accounting"). They come off before your
-  budget and you never manage them. **People are in:** every hire, business staff included, is paid from Staff. The
+  budget and you never manage them. **Exception (#78, approved 2026-11-26):** the team charter and road hotels are
+  player services you upgrade, paid from your Facilities money, not the owner's running costs. **People are in:** every hire, business staff included, is paid from Staff. The
   business layer's revenue levers (tickets, suites, merchandise) still run as 06 says.
 - **Scouts:** a **hard cap on the number of scouting personnel** (Rob 2026-11-26; specifics TBD, today's 6 college + 2
   pro is the placeholder). Their pay comes from Staff.
@@ -170,14 +171,15 @@ mid-deal exits, stadium naming rights and the sponsor company system beyond a na
 
 ### B8. Business layer
 - **Full:** you run revenue levers and the budget. **Delegate:** the president of business operations runs the levers;
-  **budget moves stay with you** unless you delegate them too (#66's rule).
+  **budget moves stay with you** unless you delegate them too (08 I2 "Who handles what"; Rob: you have the final say
+  on your own team unless you delegate).
 - **Off:** no revenue screens, but **the three areas, floors, ceilings and moves still apply** (the budget is the point).
   The total grows by a simple success rule instead of revenue (placeholder: +3 % a playoff season, +6 % a title, −3 %
   a losing season, inside a band).
 
 ### B9. AI teams
-The same rules. The owner sets their budget the same way; the AI GM moves money by his plan (#44 philosophy, #54
-plans): a contender moves into Players before free agency, a rebuilder into Staff and Facilities. An AI team can't
+The same rules. The owner sets their budget the same way; the AI GM moves money by his plan (#44 philosophy, #80
+team direction): a contender moves into Players before free agency, a rebuilder into Staff and Facilities. An AI team can't
 outspend its cash either.
 
 ## What you see
@@ -189,7 +191,7 @@ outspend its cash either.
 
 ## Interactions
 #13 staff salaries · #15 owner (goodwill, review, pitch, Money) · #16 your salary · #29 sponsors · #40 contracts (the
-cap stays there) · #44 and #54 AI spending · #78 facilities · #79 pitching a plan.
+cap stays there) · #44 and #80 AI spending · #78 facilities · #79 pitching a plan.
 
 ## Soak checks
 | Check | Target |

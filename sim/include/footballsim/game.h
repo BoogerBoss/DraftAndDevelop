@@ -96,6 +96,11 @@ struct MomentumRules {
     Scalar big_hit_jolt = Scalar(6.5); // a tackle that jolts the carrier this hard (m/s) is a big hit
 };
 
+// The 3D game's time between snaps in its 2-minute quarters (rulebook 45; Rob's call held as a morning question, 2026-12-03).
+constexpr Scalar kShortQuarterRunoff = 8;
+// The user's fourth-down call (the 3D game; rulebook 45): Auto leaves it to the head coach's chart.
+enum class FourthCall : std::uint8_t { Auto, Go, Punt, FieldGoal };
+
 struct Rules {
     int quarters = 4;
     Scalar quarter_seconds = 900;
@@ -168,6 +173,23 @@ struct Rules {
     Scalar huddle_runoff = 38;
     Scalar hurry_runoff = 14;
     Scalar milk_runoff = 39;
+    // The game's situational times - the two-minute warning, out of bounds stopping the clock, the late-game hurry,
+    // milking and timeouts, momentum's late and long-drive times - are written for a 15-minute quarter and scale with
+    // the quarter (rulebook 45): a 2-minute quarter's warning comes at 0:16. 1 for a 15-minute quarter.
+    Scalar time_scale() const { return quarter_seconds / 900; }
+    // The 3D game's short quarters (rulebook 45, Rob 2026-12-03): quarters of `seconds`, overtime scaled the same way,
+    // and the time between snaps an accelerated clock's (`runoff` s at a normal pace; hurry-up and milking in the
+    // same proportion as the 15-minute game's).
+    void short_quarters(Scalar seconds, Scalar runoff)
+    {
+        const Scalar s = seconds / quarter_seconds;
+        quarter_seconds = seconds;
+        overtime_seconds *= s;
+        playoff_overtime_seconds *= s;
+        hurry_runoff = runoff * hurry_runoff / huddle_runoff;
+        milk_runoff = runoff * milk_runoff / huddle_runoff;
+        huddle_runoff = runoff;
+    }
     // Penalties (docs/rulebook.md section 21). Yardage by the NFL rulebook; how often by the
     // players' discipline (foul_proneness: 1 at 75). Defaults tuned to NFL 2024 accepted counts.
     bool penalties = true;
@@ -393,13 +415,16 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
     r.each_technical_split([&](int& v) { v -= d; });
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_physical_split([&](int& v) { v -= d; });
+    card_take(r.card, d);
+    card_lower(r.card, RatingArea::Physical, d); // (as his speed above)
     return r;
 }
 inline QbRatings backup_of(QbRatings r, int d = 7)
 {
-    for (int* v : {&r.arm, &r.accuracy, &r.decisions, &r.pocket}) *v -= d;
+    for (int* v : {&r.arm, &r.accuracy, &r.pocket}) *v -= d; // (decisions is in each_mental: it was lowered twice)
     r.each_mental([&](int& v) { v -= d; });
     r.each_accuracy([&](int& v) { v -= d; });
+    card_take(r.card, d);
     return r;
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
@@ -407,6 +432,8 @@ inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_run_split([&](int& v) { v -= d; });
+    card_take(r.card, d);
+    card_lower(r.card, RatingArea::Physical, d); // (as his strength and speed above)
     return r;
 }
 
@@ -647,6 +674,7 @@ struct PlayRecord {
     std::int8_t meter = 0;     // #90: the meter before the snap (-100..100; the swings chart)
     std::uint8_t foul = 0;
     std::int8_t foul_team = -1;
+    std::int8_t foul_by = -1; // the man flagged (Person on foul_team; -1 not known or offsetting)
     bool foul_accepted = false, counted = true;
     // The next snap's situation (the following record's, filled when it starts; 0 for the game's last).
     std::uint8_t next_offense = 0, next_down = 0, next_distance = 0, next_yardline = 0;
@@ -704,6 +732,17 @@ struct FastMode {
 // two best jumpers - 0.75), between 0.4 and 2 (1 at 75).
 Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush);
 
+// Your return (Rob 2026-12-04; rulebook 24 "Your return"): a kickoff or punt a front end played live, for the game to
+// take in place of its own. index: the kick's place in Game::kicks(); seed: its KickSetup's (a check that it's the
+// same kick). The report as KickPlay gave it, and the returner's input each step (a replay: KickPlay(setup) stepped
+// with them in order, nullptr once they run out).
+struct LiveKick {
+    std::size_t index = 0;
+    std::uint64_t seed = 0;
+    KickReport report;
+    std::vector<Input> inputs;
+};
+
 struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
@@ -714,7 +753,24 @@ struct GameSetup {
     Scalar crowd = 1;
     bool neutral = false;
     FastMode fast;               // off: the full engine (anything watched or played)
+    // Every rating a team leaves blank (-1, "not supplied") filled at the start of the game (fill_unsent; rulebook 33):
+    // the sim's default teams then carry the full set, as management's do. Management sends every rating and turns
+    // this off, so a franchise game is exactly as it was.
+    bool fill_unsent = true;
+    // Kicks played live by a front end (your returns), by kick number; the opening kickoff's is here, since the
+    // constructor kicks it (Game::set_live_kick for the rest).
+    std::vector<LiveKick> live_kicks;
 };
+
+// The blank ratings filled (rulebook 33, "Default teams"): each with the value it already plays as (its fallback -
+// a route depth its route running, a QB's reads his decisions, a juke his elusiveness), and the ones whose blank
+// switches a feature off at 75, the position's average: route squeeze and hand fighting (the downfield contest), the
+// stiff arm, the movement ratings (acceleration, agility, change of direction), returns (judging the fair catch),
+// double teams (the gate), the long snap. A rating already sent is left alone.
+void fill_unsent(SkillRatings& r);
+void fill_unsent(QbRatings& r);
+void fill_unsent(LinemanRatings& r);
+void fill_unsent(Team& t);
 
 // One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
 // #93: an injury on a play, for management (who, when, the body area and the force) and what the game did with it.
@@ -808,6 +864,10 @@ struct KickRecord {
     std::size_t log_begin = 0; // the play-by-play lines from here on describe it
     KickResult result = KickResult::Returned; // a kickoff's or punt's, as the game played it
     Scalar spot = 0;
+    // Played live (your return): the returner's input each step, to replay it (KickPlay(setup).step(&human[i]),
+    // nullptr past the end). Empty: the AI's kick, KickPlay(setup) alone.
+    bool live = false;
+    std::vector<Input> human;
 };
 
 // A whole game, AI against AI (or driven one snap at a time by a front end: setup_for_next()
@@ -860,9 +920,29 @@ public:
     // QB's eyes in the pending call from setup_for_next() and returns the updated setup. play is
     // an index into playbook() (used when run < 0), run an index into run_book() or -1.
     PassSetup call_offense(int play, int run, EyesStart eyes);
+    // The user's defensive call (the 3D game's call screen; rulebook 45): the coverage, and for Cover 1 the robber blitz,
+    // in place of the AI's for the pending snap (its variants and side stay the AI's). Returns the updated setup.
+    PassSetup call_defense(Coverage coverage, bool blitz);
     // Apply a finished play (from setup_for_next()). Handles fourth downs, kicks, scores, the
     // clock, quarters and the end of the game. setup_for_next() may resolve kicks itself first.
     void apply(const PassReport& report);
+    // Your return (rulebook 24): the next time the game kicks kick number k.index (kicks().size() as it's kicked), it
+    // takes k's result instead of playing its own - if the seed matches. A front end finds the kick by running the same
+    // call on a copy of the game first (the copy kicks exactly the same kick), plays it live, then sets it here.
+    void set_live_kick(const LiveKick& k);
+    // A team calls a timeout before the next snap (the 3D game's pause menu; rulebook 45): one of its timeouts goes and
+    // the clock stops - called as the last play ended, so the time run off since then comes back. False (nothing
+    // changes): none left, or the game is over.
+    bool call_timeout(int team);
+    // The user's call on the coming fourth down (the 3D game's call screen; rulebook 45), for the team with the ball
+    // now, used by the next setup_for_next() (and kept through a pre-snap foul that repeats the down): Go plays it, Punt
+    // punts, FieldGoal kicks from wherever the ball is (no fake either way). Auto (the default): the head coach's chart.
+    void set_fourth_call(FourthCall c)
+    {
+        fourth_call_ = c;
+        fourth_call_team_ = state_.offense;
+    }
+    FourthCall fourth_call() const { return fourth_call_; }
     // Play the next snap AI vs AI.
     void play_next();
     // Play to the end.
@@ -872,6 +952,7 @@ public:
 
 private:
     bool fourth_down_kick();        // decided to punt or kick: resolved here
+    bool kick_fourth_down_field_goal(Scalar fg_dist); // the field goal fourth_down_kick chose (or the user called)
     bool presnap_foul();            // a false start or offside before the snap: enforced here
     bool live_foul(const PassReport& rep, Scalar elapsed); // a flag on the play: true if accepted (enforced)
     void enforce_offense(int team, Foul f, int yards);           // yards back from the previous spot, replay the down
@@ -884,6 +965,9 @@ private:
     void turnover(int new_offense, int new_yardline);
     void score_touchdown();
     void end_play(Scalar elapsed, bool stop_clock);
+    FourthCall fourth_call_ = FourthCall::Auto;
+    int fourth_call_team_ = 0;
+    Scalar last_runoff_ = 0; // the time run off between the last play and the next snap (call_timeout gives it back)
     void advance_quarter();
     void note(const std::string& s);
     Scalar u01() { return rng_.next_unit(); }
@@ -896,6 +980,7 @@ private:
     std::vector<PlayLog> log_;
     std::vector<KickRecord> kicks_;
     void record_kick(const KickSetup& ks, int kicking);
+    KickReport run_kick(const KickSetup& ks); // the kick just recorded: a live one if set, else KickPlay(ks).run()
     // Special teams (backlog #48): the units from the depth charts into a kick, then their snaps and energy.
     SkillRatings person_skill(int team, int person) const;
     void st_units(KickSetup& ks, int kicking);

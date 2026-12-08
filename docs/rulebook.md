@@ -27,7 +27,9 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
 34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing · 37 User defence ·
-39 Rules from the league · 40 How the cap grows · 41 The league office · 42 Changes between seasons.
+38 User defence · 39 Movement · 40 Player intelligence · 41 Coverage actions · 42 In-game injuries · 43 Momentum ·
+44 The play library · 45 The 3D game's clock · 46 Rules from the league · 47 How the cap grows · 48 The league office ·
+49 Changes between seasons · 50 The spring league · 51 League identity.
 
 ---
 
@@ -483,7 +485,7 @@ R (man coverage technique: rubs), numbers T. `PassPlay::rubs`.
     between 5% and 80%.
   - **Picked:** he's at 40% speed for 14-24 ticks. One roll per 40 ticks.
 - Zone defenders are never picked (they pass crossers off).
-- **Mesh routes:** the drag and the shallow cross a yard apart (section 13).
+- **Mesh routes:** the two drags (at 6 and 5) cross a yard apart (section 13).
 
 ## 9. Brackets
 
@@ -573,7 +575,9 @@ middle as a robber instead.
     backside end - outside the backside tackle - is the back's, unless the backside tackle's own gap
     is empty: then the tackle takes the end and the back checks the backside edge (the first
     backside blitzer to declare, until 0.6 s). The linemen left with nobody are free zone blockers:
-    each picks up the first blitzer into his gap (half a yard either side), the first also helps
+    each picks up the first blitzer into his gap (half a yard either side; he sees him 4 + 12 x (0.70 - his play
+    recognition) ticks late, at least 1 - 4 at 70 as before, 8 at 40, 1 at 99; the half slide's helper and BOB's
+    centre the same; #92), the first also helps
     inside as the half slide's guard does, the second sits on the inside of the nearest rusher. A
     back on an end blocks with the back's pickup ratings and reaches for him from 2 m. (T: the back
     on the end against a plain four-man rush gave up 20% sacks; the tackle taking him when his gap
@@ -689,11 +693,12 @@ middle as a robber instead.
   - **Pre-snap hot throw:** once a hot-side blitzer is through the line (inside half a yard) with
     nobody on him for 0.25 s - and he's still free when the QB would throw (*free blitzer*, below)
     - from 0.35 s, the QB throws the hot receiver if he's past 1 yd and his
-    window is over 0.9 - 0.4 x decisions m, with chance 0.3 + 0.4 x decisions per tick.
+    window is over 0.9 - 0.4 x pre-snap m, with chance 0.3 + 0.4 x pre-snap per tick.
   - **Sight routes:** a receiver whose key - a blitzer lined up within 4 yd across of him - is
     coming at the line faster than 2 m/s as he sees it (his lag + 6 ticks) converts, before 0.6 s and
     while he's shallower than 5 yd, with chance 0.5 + 0.45 x anticipation: a quick slant, (2, 0) then
-    (5.5, 4 inside), settling there.
+    (4.3, 4 inside), settling there - the break 30 deg off the line (Rob 2026-12-04, #167; was (5.5, 4), about
+    41 deg; the slant-flat research wants 30-45 deg off the line so a fast defender can't undercut it).
   - The reactive hot (below) still covers rushers nobody counted.
 - **A man blocker whose man drops** (R: 13 4.3; any rusher in coverage): he looks for the unblocked
   man - one coming from outside him first (the zone exchange's blitzer), else the nearest - and sets
@@ -708,9 +713,11 @@ middle as a robber instead.
     t_loop = 0.40 - 0.15 x his speed.
   - **The pick:** the tackle within 1.05 m of both blockers for 4+ ticks.
   - **The pass-off** rolls at t_loop: clean with 0.80 (the slide side of a half slide: both zone) or
-    0.50 (man: Jet or the man side) + 0.30 x (the two blockers' mean anticipation - 0.70) - 0.25 x
+    0.50 (man: Jet or the man side) + 0.30 x (the two blockers' mean play recognition - 0.70; #92, Rob 2026-12-02:
+    seeing the stunt - anticipation until it's sent, which keeps reacting to the rusher's moves) - 0.25 x
     (the end's speed - 0.70) - 0.15 if picked, clamped 0.10-0.95. Clean: the line absorbs it, everyone
-    keeps his man (T: the research swaps the two blockers; swapping hands mid-rush in our physics
+    keeps his man (#92 test: a Tex stunt passed off clean 37% / 54% at the line's play recognition 40 / 99) (T: the
+    research swaps the two blockers; swapping hands mid-rush in our physics
     leaked a rusher every way we tried). Otherwise 60% **late** - the end loops free inside (through
     the B gap at 0.3 yd behind the line, 2.2 out, then at the QB) for 0.15-0.30 s, then his tackle
     reaches for him again (hands from 2 m) - and 40% **free**: loose until the free blocker (the
@@ -790,7 +797,7 @@ middle as a robber instead.
 R (zone defender rules: eye rules), numbers T.
 - The eyes are a spot on the field. Defenders see it with their own lag.
 - **AI QB:**
-  - **On his drop:** he holds the middle (a look-off) with chance 20% + 60% x decisions;
+  - **On his drop:** he holds the middle (a look-off) with chance 20% + 60% x anticipation;
     otherwise he stares at his first read.
   - **Reading:** his eyes go to the step's primary receiver (the high route of a high-low, the
     outside route of an out-in: that's what pulls the key), then to whoever the key picks.
@@ -930,16 +937,15 @@ sideline. The back's depths count from the line.
 |---|---|
 | Go | (40, 0) |
 | Seam | (40, -1.5) |
-| Slant | (3, 0) → (7.5, -4.5) → (11, -16) → (12, -30) (T: the research's 2-yd stem; three real steps cover about 3) |
-| Out | (10, 0) → (10, 8) → (10, 25) |
+| Slant | (4.5, 0) → (6.5, -3.5) → (16.5, -21): a 4.5-yd stem, then 30 deg off the line, the catch at 6.5 deep and 3.5 inside, and the 30 deg line held past the catch spot; after the catch he turns upfield as any carrier does (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Slant; was (3, 0) → (6.5, -6) → (11, -16) → (12, -30), a 3-yd stem then flattening. Not built yet: the fat-then-skinny variant and the sit-vs-zone option. Measured at batch end) |
+| Out | (5, 0) → (5, 8) → (5, 25): a quick out, square at 5 (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was 7, and this row still said 10). Measured at batch end |
 | Dig | (12, 0) → (12, -14) → (12, -30) |
-| Post | (12, 0) → (32, -12) |
-| Corner | (12, 0) → (28, 10) |
-| Curl | (12, 0) → (10, -1.5) |
+| Post | (12, 0) → (30, -18): a 12-yd stem, then 45 deg off the line toward the goal post, still stretching the field vertically (Rob 2026-12-04, Routes Bible `docs/design/routes-bible.md`, Post; was (32, -12), about 59 deg off the line). From a wide slot the 45 path crosses toward the far hash. Measured at batch end |
+| Corner | (12, 0) → (19, 7) → (30, 18): 45 deg toward the front pylon, caught 14-20, on to the sideline (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was (28, 10)). Measured at batch end |
+| Curl | (12, 0) → (10, -2): back at 45 deg (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was (10, -1.5), about 53 deg). Measured at batch end |
 | Hitch | (6, 0) → (5, 0) |
-| Flat | (1, 4) → (3, 12) → (4, 25) |
-| Drag | (3, -1) → (6, -20) → (6, -35) |
-| Shallow | (2, -1) → (5, -20) → (5, -35): a yard under the drag (the mesh) |
+| Flat | (1, 4) → (2.5, 12) → (3, 25): capped at 3 deep (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was 3, climbing to 4). Measured at batch end |
+| Drag | (R, -1) → (D, -20) → (D, -35), D the play's depth (1-6; its own 6), R = D - 3 (D / 2 at 4 and under): the inside release, a 9 deg climb, then flat across (at 5 the old shallow's path, so Mesh's drags pass a yard apart). Drag and shallow are one route (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04): Mesh's shallow is a drag at 5 (was its own route, (2, -1) → (5, -20) → (5, -35)). At 1-3 deep the QB wants 0.8 m more window (T) until the drag is a yard past the far tackle: behind the line's bodies the throw works poorly, so it's rarer, never ruled out. A play sets the depth on the assignment (`"depth": 5`); only the drag takes one so far (the playbook checker). Measured at batch end |
 | Deep dig | (15, 0) → (15, -14) → (15, -30): Dagger's dig, under the seam (R: 12 6.8) |
 
 Routes stay 3 m inside the sidelines and short of the end line.
@@ -952,7 +958,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
     10% at 75 as before, 2% at 99; was 0.25 - 0.20 x route running).
   - **Settling against zone** (#89 A): every slide away from an underneath defender below (option, curl,
     hitch) is x(1 + 2 x (coverage recognition - 0.75)), at least 0: 1.48 at 99, 0.5 at 50.
-  - **Drag / shallow vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
+  - **Drag vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
     yd: he settles there (stopping takes his braking distance). Vs man: runs through.
   - **Dig / deep dig vs zone against two-high:** 17 yd across from his spot with nobody within 4 yd:
     he sits (in the hole past the hook, in front of the safety). One-high or man: runs through.
@@ -962,19 +968,21 @@ Routes stay 3 m inside the sidelines and short of the end line.
     other side, bend to the post (30, -8). Two-high: capped (a defender within 3 yd over the top and
     one 3+ yd underneath) sit at 13; otherwise split - aim halfway between the middle of the two
     safeties and his side's safety.
-  - **Corner** at the top of the stem: two-high flatten ((12, 0) -> (16.5, 8): caught 15-18 under the
-    half safety); one-high push ((12, 0) -> (24, 10), past the curl-flat). Man or zero: as drawn.
-  - **3rd and 4th down with 3+ to go:** stems to the sticks - hitch max(6, to go + 1) up to 9, curl
-    max(12, to go + 2) up to 15, dig max(12, to go + 1) up to 15.
+  - **Corner:** none - it runs as drawn (Rob 2026-12-04, #129: a route converts only when the play draws the option; was flatten
+    vs two-high to (16.5, 8), push vs one-high to (24, 10)).
+  - **3rd and 4th down:** none - routes run as drawn (Rob 2026-12-05). The old automatic stretch (3+ to go: hitch
+    max(6, to go + 1) up to 9, curl max(12, to go + 2) up to 15, dig max(12, to go + 1) up to 15) is off; a
+    per-route pre-play / pre-snap toggle replaces it (QB Pre-snap Bible, #174, not built). The QB's own sticks
+    deferral (section 12) stays. Measured at batch end.
 
 | Concept | A | B | X | Y | RB | Classic read order | Reads from |
 |---|---|---|---|---|---|---|---|
 | Four verticals | go | seam | seam | go | flat | B X A Y RB | 1.5 s |
 | Slant-flat | slant | flat | flat | slant | hitch | A Y B X RB | 0.9 |
 | Smash | hitch | corner | corner | hitch | flat | B X A Y RB | 1.3 |
-| Dagger | deep dig | seam | drag | curl | flat | A B Y X RB | 1.6 |
+| Dagger | deep dig | seam | drag | curl | flat | A X B Y RB (#167; was A B Y X RB) | 1.6 |
 | Curl-flat | curl | flat | flat | curl | drag | A Y B X RB | 1.2 |
-| Mesh | post | drag | shallow | corner | flat | B X Y A RB | 1.2 |
+| Mesh | post | drag | drag at 5 | corner | flat | B X Y A RB | 1.2 |
 | Y-option (by the tight end's side) | go (#1 his side) | **option** (the Y) | drag (#2 away) | dig (#1 away) | flat | Y, #1 away, #1 his side, #2 away, RB | 1.3 |
 | Stick-nod (by the tight end's side) | hitch (#1 his side) | **stick-nod** (the Y) | seam (#2 away) | post (#1 away) | flat | Y, #1 away, #1 his side, RB, #2 away | 1.6 |
 | PA cross (by the tight end's side) | post (#1 his side) | dig (the Y's cross at 12) | drag (#2 away) | go (#1 away) | flat after the fake | #1 his side, Y, RB, #2 away, #1 away | 2.0 |
@@ -1135,9 +1143,18 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   | **Play recognition** | seeing the rotation after the snap (0.15 + 0.35 (1 - r) s; never, 0.10 (1 - r)), the switch to the new read, man or zone (decided at 0.5 + 0.3 (1 - r) s, wrong 0.20 - 0.15 r) |
   | **Progressions** | how late he sees the field (2 + 8 (1 - r) ticks), time per read (0.55 - 0.25 r s), the switch to the next read (0.30 - 0.15 r s), how many reads he gets to (2 + 2 r, rounded) |
   | **Anticipation** | throwing before the break: up to 0.30 r s early |
-  | **Decisions** (the judgement) | misjudging a window, missing the help, 3rd-down sticks, the pressure throw and throwaway bars, the early open throw, the mesh read, looking off the safety |
+  | **Decisions** | no longer read on the field (#89 one owner, Rob 2026-12-02): management's mean of the four mental ratings, the stand-in for any of them not supplied. Its jobs, each to one owner: |
+  | ... to **progressions** | misjudging a window (the judging error, 0.7 + 1.6 x (0.75 - r) m; the classic QB's spread) |
+  | ... to **coverage recognition** | missing the help (the blind step, kBlindRate x (1 - r)^2), the read option's give or keep |
+  | ... to **pre-snap** | 3rd-down sticks, the early hot and the pre-snap hot throw (bar 0.9 - 0.4 r m, chance 0.3 + 0.4 r) |
+  | ... to **anticipation** | looking off the safety on his drop (20% + 60% x r) |
+  | ... to **pocket presence** | the pressure throw's bar (good QBs don't force it), the throwaway (classic and read engine) |
   | **Short / medium / deep accuracy** | placement error and placing it away from the defender, by where the throw is aimed: short under 9 m (10 yd) past the line, medium 9-18 m, deep from 18 m (20 yd), blended over 2 m either side of each boundary (from 7 to 11 m and from 16 to 20 m) |
 
+  Measured (one owner, 2026-12-02; `tune --paired 400 --pairedmin 60000`, 75 -> 95, points a game, each mental rating
+  moving decisions a quarter as management does): coverage recognition +1.5, progressions +0.9, anticipation +0.6,
+  pre-snap +0.3 (unclear), all four +2.2 (+3.1 when decisions held them all); pocket presence +0.4. 400 AI games:
+  22.1 points (22.9 before), the rest of the card as before.
   Part 2 (release speed, throw under pressure, throw on the run, break sack, play fake) comes later
   the same way; until then pocket presence and accuracy stand in as before.
   - Measured (the #34 grid's probe, one rating at 60 / 99, the rest 75, 2,000 fast-mode games a cell,
@@ -1170,8 +1187,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   The **lean** of a tendency t (0-100) is x(0.2 + 1.6 t/100): x0.2 at 1, x1 at 10, x1.8 at 20.
   - **Aggression** (as before, section 23): the window he'll throw into, 0.2 m tighter at 20, 0.2 m wider
     at 1.
-  - **Throws deep:** the checkdown waits 1.5 + 0.8 x (t/100 - 0.5) s after the set (1.1 s at 1, 1.9 at
-    20), and the deep (20+ yd) window bar is 1.6 - 0.6 x (t/100 - 0.5) m (1.9 at 1, 1.3 at 20). His deep
+  - **Throws deep:** the checkdown waits 1.5 + 1.6 x (t/100 - 0.5) s after the set (0.7 s at 1, 2.3 at
+    20), and the deep (20+ yd) window bar is 1.6 - 1.4 x (t/100 - 0.5) m (2.3 at 1, 0.9 at 20) (Rob 2026-12-02, #14 B4:
+    his style has to repeat season to season - 0.8 and 0.6 before; `tune --stability`: his deep-throw rate's r 0.30 ->
+    0.61, 3rd-down throws short of the sticks 0.43 -> 0.62). His deep
     accuracy and arm decide whether it works.
   - **Scramble:** the scramble lean scales the per-check chance; above and below 10 the early look (once his
     first read is gone) scales again with the tendency, x(t/100). The full rule is under "The pocket" below.
@@ -1193,8 +1212,9 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
   QB don't wait yet.)
 - **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.8 s;
-  **rhythm** (smash, curl-flat, mesh) to 7 yd, 1.2 s; **deep** (four verticals, Dagger) to 8.5 yd,
-  1.6 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
+  **rhythm** (smash, curl-flat, mesh, Dagger) to 7 yd, 1.2 s; **deep** (four verticals) to 8.5 yd,
+  1.6 s (Dagger was deep until Rob 2026-12-04, #167: the research's Dagger is a 5-step under centre, about 3 steps
+  from the gun - the rhythm drop from either; deep from the gun is a 5-step, set 9.8 yd back) (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
   at 0.9 s. (Pass timing step 4, 2026-11-23: the sets moved toward the coaching timings - release
   1.2-1.6 / 1.8-2.5 / 2.6-3.0 s, `reports/NFL pass play timing.md`; they were 0.65 / 0.95 / 1.35. T: deep
   sets of 1.9 s (2.25 under centre) took the average throw to 9.6 yd past the line, NFL 7.5-8.)
@@ -1323,9 +1343,9 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   | Concept | Steps | Checkdown |
   |---|---|---|
   | Four verticals | vertical on the post / halves: the two seams (1.7-2.3); go routes (2.2, commit 2.3, close 2.7) | RB from 2.5 |
-  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.95-1.45); the same away (1.45-1.8) | RB from 1.6 |
+  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.95-1.7); the same away (1.6-2.0) (Rob 2026-12-04, #172: held longer for the 4.5-yd slant stem; was 0.95-1.45, 1.4-1.8, the RB from 1.6. Opening the slant later measured worse: the zone closes under it. Measured at batch end) | RB from 1.8 |
   | Smash | high-low on the flat key: #2 corner (from 1.75) / #1 hitch (from 1.05), hitch by default at 1.5, close 2.4; the other hitch (1.6-2.0) | RB from 2.0 |
-  | Dagger | seam (1.6-2.0); lane dig: the deep dig (1.9-2.9, T: the research's 2.6 needs throws before the break); Y curl (2.4-3.1) | RB, then X drag, from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
+  | Dagger | high-low on the hook: A deep dig (from 1.9) / X drag (from 1.7), the drag by default at 2.4, close 2.6; seam: the slot's seam (2.0-2.8), the clear-out thrown only when the seam read finds the safety gone; Y curl (2.4-3.1) (Rob 2026-12-04, #167, from the Dagger research: the dig is primary, the drag under it off the hook, the seam a clear-out; Rob chose this over the literal order (lane dig, drag, curl, seam last), which measured 5.6 yd a dropback against this one's 6.9; was seam (1.6-2.0), lane dig (1.9-2.9), Y curl (2.4-3.1), the drag a checkdown. Measured at batch end) | RB from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
   | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
   | Mesh vs zone | high-low on the flat key: Y corner / RB flat (1.8-2.3); iso: the crossers (1.6-2.4); seam: A post (2.0-2.8) | RB from 2.2 |
   | Mesh vs man | iso: the crossers (1.4-1.9); progression: Y corner (1.9-2.4) | RB from 2.2 |
@@ -1336,7 +1356,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 - **The window decides whether now** (12 7.4): a receiver out of his break is thrown to when his
   window (his separation where he'll be in 0.3 s, minus 1.8 m per second the ball is in the air at
   20 m/s) plus his judging error is at least the bar: **1.2 m** under 10 yd of air, **1.4 m** 10-19,
-  **1.6 m** 20+, 0.3 m lower with a rusher within 2 yd. The judging error is rolled per step:
+  **1.6 m** 20+, 0.3 m lower under pressure (heat past his bar, below; was a free rusher within 2 yd). The judging error is rolled per step:
   normal, spread 0.7 + 1.6 x (0.75 - r), at least 0.25 (0.32 m at 99, 0.7 at 75, 0.94 at 60; #34 fix
   pass, section 31 - it was 0.5 + 0.8 x (1 - r)), centred half a spread on the cautious side. A veto
   keeps the step alive until it closes.
@@ -1366,7 +1386,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 - **3rd and 4th down** (12 8.2): if he's looking past short routes, for 0.6 s after the drop a catch
   more than a yard short of the line to gain gives way to the step's other route if that one gets
   there; otherwise the short one needs a 1 m bigger window.
-- **Pressure** (an unblocked rusher within 2 yd): the step's receiver if his window passes;
+- **Pressure** (his felt heat past 0.5 + 0.8 x (progressions - 0.75), below; was an unblocked rusher within 2 yd): the step's receiver if his window passes;
   otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 + 1.2 x
   (pocket presence - 0.75) m (1.89 at 99, 1.42 at 60: the calm one gets rid of it sooner), the
   throwaway roll (below).
@@ -1410,7 +1430,7 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     hit) when a defender closes within 3 yd (T: without it a scramble made 13 yards, NFL 7-8). A human
     QB isn't made to slide. The "seeks contact" tendency will move this (tendencies step 4).
   - **Throwaway:** every 0.1 s (T: the research's per-tick roll threw away nearly every long hold within
-    a few hundredths) with chance 1.3 x (0.06 + 0.15 x decisions) x the throw-away lean, when: a rusher
+    a few hundredths) with chance 1.3 x (0.06 + 0.15 x pocket presence) x the throw-away lean, when: a rusher
     is within 1.6 m and nobody is past the pressure bar; or his reads are done and it's 2 s since the
     set; or (Rob 2026-11-22) it's 1.2 s since the set and a free rusher is within 3.5 yd - the pocket
     closing with nothing there. To the sideline past the receiver nearest it, out of bounds and over
@@ -1450,6 +1470,13 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   tackle 50, ball security 65). The AI QB scrambles by the pocket rules above.
 - **Human QB:** a receiver button counts only when newly pressed; one still held from snapping
   the ball (A) on the play's first tick is ignored, so the hike never throws.
+- **Your drop** (Rob 2026-12-03; `PassPlay::human_drop`): when you play the QB he takes the play's drop on his own
+  after the snap, as the AI QB does: he rides a play-action fake with the back, rolls out on a bootleg (6 yd deep,
+  to the boot side), or drops straight back to the play's set depth (drop depth + carry: 6 / 7.5 / 9.8 yd for quick /
+  rhythm / deep) and stands there. He makes no pocket moves of his own. Push the stick past 0.35 at any point and
+  he's yours for the rest of the play (sliding, climbing, scrambling); throwing never takes him over. Before this
+  he stood at the snap spot unless you pulled him back. Measured: the test only (he sets within 10% of the depth;
+  a push at 0.5 s takes him over).
 - **Throw types:**
   - **Bullet** by default; a defender in the lane (35-85% of the way, within 1.5 m) makes it a
     touch throw.
@@ -1469,8 +1496,9 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   PFF 2025), 23% for a poor one (60 in everything; real ~25-30% - even a flat curve below 75 gives 23%: his reads
   and pocket cost the rest), 50% for an elite one (90; the best real deep passers ~47-49%).
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
-  - **Pressure:** x(1.6 - 1.2 x (throw under pressure - 0.75)) with a rusher within 2.5 m (1.6 at 75,
-    1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence, which it plays as until sent).
+  - **Heat** (Rob 2026-12-04; replaces x(1.6 - 1.2 x (throw under pressure - 0.75)) with a free rusher within
+    2.5 m): x(1 + felt heat x 0.6 x (1 - 2 x (throw under pressure - 0.75))), at least x(1 + 0.12 x felt). See
+    **Heat** below. (The history that follows is the old on/off rule's.)
     Its effect is small: pressured throws complete 62% at 30 and 65% at 99 (same plays). A wider spread on the
     placement (2.0 instead of 1.2) moved that only to 2.7 points, so the scatter seldom decides a pressured
     catch; a bigger effect would need pressure to change the throw itself (hit as he throws, a short-armed ball).
@@ -1530,12 +1558,37 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - Known gaps: Mesh's air yards still trail;
   Smash against Cover 2 and curls against Cover 3 are still below the research's cells.
 
+### Heat: pressure from proximity (Rob 2026-12-04)
+
+`PassPlay::heat`, `felt_heat`, `heat_panic`. Pressure comes from how close rushers are to the QB, not how far a
+blocker is pushed: a guard driven straight back into the QB crowds him; one pushed 4 yd wide doesn't. It replaces
+the old on/off rule (a free rusher within 2.5 m for accuracy, 2 yd for the read engine), which ignored every
+rusher still engaged with a blocker.
+- **The field:** each rusher on his feet gives heat from 0 at 3 yd to 1 at 1 yd (straight line between), x0.5
+  while a blocker has him, x0.5 again when he's level with or behind the QB rather than in front. Combined as
+  1 - (1 - h1)(1 - h2)..., so two close men are worse than one, never above 1.
+- **Felt heat** = heat x (1 - 0.5 x (pocket presence - 0.75) / 0.2): x0.5 at 95, x1.5 at 55 (within 0.25-1.75).
+  Pocket presence also moves him away from it (the pocket moves above), so it cuts felt heat by more than half.
+- **What it costs** (all at the release): placement spread x(1 + felt x 0.6 x (1 - 2 x (throw under pressure -
+  0.75))); velocity x(1 - felt x 0.12 x (1.5 - arm)) - no clean step, a big arm still flicks it; the read engine's
+  pressure (the panic throw, the lowered window bar) comes on at felt heat 0.5 + 0.8 x (progressions - 0.75).
+- **Tuning** (all to be tuned): 3 yd / 1 yd, engaged x0.5, beside or behind x0.5, pocket presence x0.5 at 95,
+  placement 0.6, velocity 0.12, panic 0.5 + 0.8.
+- **Measured** (test, 11 personnel, Cover 1 and 3, every play): the heat at the throw is 0.15 behind a line at 40,
+  0.05 behind one at 95; placement miss 0.59 m against 0.42 m. Behind the line at 40, pocket presence 95 feels
+  0.05 against 0.15 at 75. League (400 games): 64.6% complete (64.0 before), 6.91 yards an attempt (7.11), sacks
+  2.05 (2.09) - the average game barely moves; the spread between lines is the change.
+
 ## 15. The catch
 
 `PassPlay::resolve_ball`. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
+- **In bounds** (2026-12-04): a receiver past the sideline, or a ball coming down more than half a yard past it, can't
+  be caught with his feet in: incomplete, no drop and no tipped interception (a pass interference still stands). It
+  showed once the sideline pin (section 7) played in every game: a pinned receiver caught a ball about a yard out of
+  bounds and it counted. Measured at batch end.
 - **Blockers don't catch it, and it's his who it was thrown to** (Rob 2026-11-29): an eligible who is blocking (kept
   in, picking up a blitzer, stalking on a screen) never gets a try, and a teammate it wasn't thrown to only gets one
   after everyone else within reach (in practice: when the man it was thrown to isn't there). Before, the nearest
@@ -1571,8 +1624,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   receiver +20, 4000 paired games): catch in traffic moves completion (t 5.9); spectacular catch alone doesn't
   show at game level (t 0.2) - off-target balls to one receiver are too few.
 - **Jumping reach** (#89 T2-16): who gets his hands higher at the catch point. h = the receiver's jumping reach -
-  the closest defender's (within 2 m); the defender's pick and breakup chances (the swipe below) and the contest's
-  cost to the catch are each x max(0.3, 1 - h). Unsent: 75 for everyone (h = 0, as before). Measured (contested
+  the closest defender's (within 2 m); the defender's pick chance (the swipe below) and the contest's cost to the
+  catch are each x max(0.3, 1 - h), his swat (the breakup) x max(0.3, 1 - 2h) - the long, high-jumping defender gets
+  his hand to it (Rob 2026-12-02; a hit at the man stays on the pick's). Unsent: 75 for everyone (h = 0, as before). Measured (contested
   throws, every play, Cover 1 / 2 / 3 / 2-Man): completion 40% with the receivers at 45 against defenders at 90,
   53% even, 69% at 90 against 45.
 - **Batted at the line** (#89 T2-16, Rob 2026-12-02; `PassPlay` after the throw, `kBat*`). A rusher still on his
@@ -1583,21 +1637,27 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   on him (within 1.1 m). Batted: incomplete, his breakup (`PassReport::batted`, also tipped; `TeamStats::batted`).
   A dropped lineman's tip in the lane (section 10) is apart. Measured (test, every concept, Cover 1 / 2 / 3, the
   four rushers' jumping reach 40 / 75 / 99): 0.9 / 1.6 / 1.9% of throws. Games (600 AI games): 0.67 a team-game batted at the line, 1.9% of attempts (NFL about 1.5-2%); passes defensed
-  6.31 a team-game (breakups 5.48, picks 0.83; NFL about 4.5) - more than the NFL by Rob's call for more swats.
+  4.58 a team-game (breakups 3.74, picks 0.84; NFL about 4.5; 400 AI games).
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man - his man coverage, or, a zone defender, his zone coverage: section 41). The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's catch in traffic - 0.75))
     (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass). A zone defender may go for
     the hit instead (section 41): the same odds with his hit power in place of pass breakups;
     interception 0.053 x weight x interceptions if within 1 m. weight = (2 - his distance) / 2.
+  - **The QB's placement** (Rob 2026-12-02, #14 B4: a great throw is the QB's own act): placement = 0.7 x his accuracy
+    for the throw (by its depth) + 0.3 x anticipation; the contest's cost to the catch and the closest man's swat are
+    x(1 - 1.0 x (placement - 0.75)), between x0.5 and x1.5 (a defender's hit stays as it was). Contested balls caught
+    (test, every concept, Cover 1 / 2 / 3 / 4): 38% at accuracy and anticipation 55, 58% at 95; `tune --stability`:
+    great throws' r 0.21 -> 0.47. 400 AI games: 22.4 points, 64.5% complete, 7.04 yards an attempt (as before).
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
     defender: interception with chance 0.045 x (0.5 + interceptions) x weight.
   - (#34 fix pass: these three interception chances are x0.75 of what they were - 0.015 + 0.08,
     0.07, 0.06 - since the QB's blind throws (section 14) now make a share of the picks; the league
-    rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99.)
+    rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99 - the blind
+    throws are coverage recognition's now, 2026-12-02.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
     - Contest: contest x (0.18 + 0.3 x the best contester's pass breakups - 0.35 x (his own catch
-      in traffic - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
+      in traffic - 0.75), at least 0.03; his share is the #34 fix pass) x the QB's placement (below), up to 0.5 (contest = the
       sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
       to 0.7. (T: 0.15 + 0.25, up to 0.45: 67.1% complete and 7.59 yards an attempt in games.)
     - Distance: 0.001 per m of air beyond 15 m, at most 0.03.
@@ -1628,7 +1688,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
   | Situation | Counted as |
   |---|---|
-  | Contested | broken up (`ball_play` 3); the nearest defender's breakup - a swat, credited to him - if he's within 0.9 m (Rob 2026-12-02: more swats in coverage; not yours after an A - you played the man), else nobody touched it (the tuner's "contested") |
+  | Contested | broken up (`ball_play` 3); nobody touched it (the tuner's "contested"; a swat is the defender's swipe above) |
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
 - **Interceptions and passes defensed** (11-on-11, every concept and coverage, ball skills 75):
@@ -1721,6 +1781,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Run blocking (zone):**
   - **Fit:** until the back is through the line, each blocker works to the side of his man that
     faces the hole (playside); after that, the side the ball is on. He drives through his man.
+  - **The defender's block shedding** (#92, Rob 2026-12-02): every run-block contest reads the defensive lineman's
+    **block shedding** where it read his technique - the win roll and the double below, a run's hand fight, how firmly
+    an engaged defender is held as the carrier passes, and a puller's block; his pass rush keeps technique. Unsent:
+    technique, as before. Yards a carry against four rushers at block shedding 40 / 99: 5.6 / 3.8 (test).
   - **Win roll:** one roll when hands lock, edge = half technique difference + half the hold
     difference (defender minus blocker) - 0.5 x (the blocker's run block power - 0.75) (#89 D: his
     drive; also in the double's e2, with the two blockers' mean, and in the roll after a double). His **hold** is half his strength and half his **anchor**
@@ -2247,7 +2311,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
     and the ball comes out with chance 0.004 + 0.016 x (1 - ball security).
   - New ratings (design 02's list): **trucking** and **balance** (carriers, default 75);
     tendencies **reach for it** (carriers) and **willingness** (tacklers: square and head-on <->
-    at the ankles), default 50; defensive linemen tackle at willingness 60.
+    at the ankles), default 50; defensive linemen tackle at willingness 60, with their **tackling** (#92, Rob
+    2026-12-02; technique until it's sent) and strength as hit power. Yards a carry against four rushers at
+    tackling 40 / 99: 5.2 / 4.0 (test).
   - Measured (T, designed runs from 11 personnel, all coverages): yards after the first tackle
     attempt 2.07 before falling forward, 2.3 now (NFL ~2.9); the fall 0.8 yd - 0.89 with one
     tackler on him, 0.49 in a gang tackle. An average back (95 kg, 75s) 2.3 after contact; a power
@@ -2413,11 +2479,13 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - **Kickoffs:** 28% aimed through the end zone (`Rules::kickoff_deep_rate`), the rest into the
     landing zone. **Punts:** from his own 42 on (`Rules::punt_pin_from`) he aims inside the 10.
   - **Field goals and extra points** (the extra point a 33-yard kick) are kicked live from the hash
-    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`; more from 46+), x the block unit's leap
+    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`) x the kick's length - x0.5 under 35 yd, every
+    extra point (a short kick gets up fast; Rob 2026-12-02), x1.5 from 46 - x the block unit's leap
     (#89 T2-16): 1 + 3 x (the mean jumping reach of the defence's two best jumpers on the line - 0.75), between
     x0.4 and x2 (x1 at 75, x1.6 at 95, x0.4 at 55 and under; `kick_block_factor`). Punt blocks stay at their flat
-    rate (speed off the edge, not the leap). Measured (600 AI games, even teams): field goals blocked 1.7% (NFL about
-    1.5-2%), extra points 1.4% (about 0.7%), punts 0.4% (about 0.4%). The 57-yard limit above and the make table in Rules (now only the
+    rate (speed off the edge, not the leap). Measured (400 AI games, even teams, with the length rule): field goals
+    blocked 1.3% of 1409 (NFL about 1.5-2%; 18 blocks, within the noise - 1.7% of 2078 before the short-kick half),
+    extra points 0.7% (about 0.7%; 1.4% before), punts 0.5% (about 0.4%). The 57-yard limit above and the make table in Rules (now only the
     decision's guide) stay.
 - **Two-point tries** (R: 07 4.4, 08 6): the 4th-quarter chart by margin after the touchdown: go
   when down 2 or 5 or up 1, 5 or 12; down 8 at 45% (+35 points x aggression); otherwise kick (4%).
@@ -2917,6 +2985,22 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
   ball; #89 T3-31: his returns rating, hands until it's sent) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
   the widest seam among the coverers in the next 15 yd, steering around the free coverers within 6 m in front of him, not the
   blocked ones. The kicker trails as the last man.
+- **Your return** (Rob 2026-12-04; `KickPlay::step(human)`; docs/design/proposals/live-kick-returns.md): a human can
+  play the returner. The AI drives him (to the ball, its let-go and fair-catch calls, the return) until the stick goes
+  past 0.3; from then on he's yours for the rest of the play, and the AI's let-go and fair-catch calls are off.
+  - **Before the catch:** the stick moves him (jogging; RT sprints). The catch is automatic when he's under it (as the
+    AI's: the ball below 2.2 m within 1.2 m of him), and the muff chance is the same.
+  - **Y** on a punt while the ball is in the air: a fair catch (the coverage pulls up 4 yd short, as for the AI's).
+    Nothing on a kickoff.
+  - **After the catch:** the ball carrier's controls (section 18: the stick, RT sprint, the jukes, truck, stiff arm,
+    spin, dive).
+  - **X** with the ball in your own end zone: a knee, a touchback (a kickoff at the 35, a punt at the 20). Downed in
+    the end zone any other way (tackled, out of bounds) once he's yours is a touchback too. (The AI never takes a ball
+    there: it lets a kick into the end zone go.)
+  - **In a game** (`Game::set_live_kick`, `GameSetup::live_kicks`): a front end runs the next call on a copy of the
+    game, plays the kick the copy makes to you live, and hands the result to the game by kick number (checked by its
+    seed); the game takes it in place of playing its own and keeps your inputs with the kick (`KickRecord::human`), so
+    it replays exactly. No input at all is the AI's play exactly (tested), so the AI's kicks are unchanged.
 - **Blocks in space:** a blocker within 2 m of his man, not behind him, gets his hands on him - a
   hands link as the line's (12000 N/m, torn free beyond 2200 + 1500 x edge N; edge = his blocking -
   the coverer's block shedding + the coordinators' term above) - held 1.0-2.5 s (a kickoff's 0.5 s
@@ -3159,6 +3243,12 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
 - **Coach tendencies** (#95, Part S, 2026-11-26; `CoachTendencies tend` on `hc`, `oc`, `dc`; 1..20 as
   management keeps them, 10 = neither end and exactly as before). What a coach chooses, never how well.
   The side's play-caller's count (the head coach's when he takes the side). Placeholders until tuned.
+  - **From management** (`apply_coaching`, sim_coaching.h): the offence's caller's run <-> pass and tempo, the
+    defence's caller's run <-> pass, the head coach's patience and trick plays, onto whichever seat calls each side.
+    Until 2026-12-02 only aggression was sent, so every play-caller played 10 in management's games (#14 B4 item 7).
+    Measured (`anfit --soak 8`, seed 2027, year to year, same club): early-down pass rate 0.32 -> 0.44, plays a game
+    0.02 -> 0.29, defenders in the box 0.27 -> 0.43. Personnel shares, play-action and 4th-down rates have no
+    coach input yet (unchanged).
   - **Aggression:** the head coach's `aggression` (0..100) is his aggression tendency through
     `tendency_100` (1 -> 0, 10 -> 50, 20 -> 100): 4th downs, 2-point tries, fakes (section 19). It no
     longer moves the pass rate.
@@ -3786,6 +3876,37 @@ not on its own.
 | 78 | Long snap | Operation time, the odd bad snap | Read in 24: the snap's time, the block odds, bad snaps (#89 T3-30) |
 | 79 | Returns | Fielding cleanly, the fair-catch decision | Read in 24 (the muff) and 32 (judging the fair catch) (#89 T3-31; it was averaged into the returner's vision and elusiveness, which are now his own) |
 
+**The full card** (#92, Rob 2026-12-02: "all players should have all ratings"). Every player in the sim carries all
+79 on-field ratings (`RatingCard`, `sim/include/footballsim/card.h`, generated from `data/players/ratings.json` by
+`tools/tune/gen_card.py`); management sends all of them for every player (`full_card`, the movement ratings against his
+position as everywhere). His kind's own fields (above) stay what his usual jobs read; the card is read when he does
+another position's job, and falls back to what the sim played before when a rating isn't sent:
+
+| Who, doing what | Reads from his card | Before (and unsent) |
+|---|---|---|
+| A linebacker or defensive back blitzing, engaged by a blocker | power rush, technique rush (his moves and hands), speed rush, get-off, strength - 15 | power = hit power - 10, moves 60, hands 55, strength (hit power + tackling) / 2 - 15 |
+| A linebacker or safety taking on a lead or seal block | strength - 15, anchor - 15 | strength (hit power + block shedding) / 2 - 15, no anchor of his own |
+| The back picking up a blitzer | (strength + pass block power) / 2 + 5, pass block technique + 5, pass block footwork + 5, the punch | strength (break tackle + blocking in space) / 2 + 5, technique blocking in space + 5 |
+| The QB carrying it (a keep, a sneak, a scramble) | break tackle, ball security, trucking (leg drive), stiff arm, balance, vision, the five jukes | elusiveness 40-60, break tackle 50-55, ball security 65-75, trucking 70, balance 80 |
+| The QB running | speed: top speed 7.8 + 4 x (speed - 0.70) m/s (8.6 at 90, 7.2 at 55); the scramble chance's speed term 0.25 + (speed - 0.70) | every QB 7.8 m/s (speed 70) |
+| A dropped lineman in the throwing lane | the tip x(0.5 + zone coverage); a hand on the ball: his interceptions and pass breakups | tip 0.25; picks and breakups 30 |
+
+The card tires, has off days and lapses, plays hurt, rides momentum and steps down for a backup as his fields do (by
+area: physical, technical, mental). Measured (test, each rating 40 / 99 or as shown): QB speed 50 / 95 scrambles 10.6 /
+14.0% of dropbacks; the back's pass blocking, pressure against Cover 0 and fire zones 18.0 / 17.6%; blitzers' rush 17.3 /
+18.6%; the QB's ball carrying 5.9 / 6.0 yards a scramble; defenders' strength and anchor 4.74 / 4.73 yards a carry.
+
+**Default teams** (2026-12-04, `fill_unsent`, game.cpp). Management sends every rating. A team built without it (the
+sim's default teams: the tuner's tests, Play Now, the 3D modes) used to leave about 40 of them blank, and a blank
+plays as its old fallback: a route depth as route running, a QB's reads as his decisions, a juke as elusiveness.
+Four blanks switched a feature off: route squeeze (no downfield contest on a vertical, so hand fighting was never
+read), the stiff arm, the movement ratings (acceleration, agility, change of direction) and returns (the returner
+judged every fair catch perfectly). Now every game fills each blank at the start (`GameSetup::fill_unsent`, on by
+default): with the value it already plays as, and the four, double teams and the long snap at 75, the position's
+average. A rating that is sent is never touched. Management turns it off, so a franchise game plays exactly what
+it sent. The full card (the cross-position ratings above) is not filled: a blank there keeps playing as before.
+Measured at batch end.
+
 **Tendencies** (section 32) are what a player chooses, not how well. Since #89 step 0, management sends every one the
 sim plays: aggression, shoots gaps, reach for it, willingness, throws deep, scramble, throw away, ball hawk, hit or
 wrap, seeks contact, bounce, patience, fair catch, over the middle and goes for sack (its high end reads "Hunts
@@ -3983,8 +4104,8 @@ low-speed step.
 he is fooled comes from his reading rating against the trickster's skill. Aggression is when he commits, not how
 much he bites. The first three pieces are built:
 
-- **Look-offs** (section 11): the QB's decisions still set how often he looks off on his drop (20% + 60% x
-  decisions). How far a defender follows his eyes now reads the defender's **play recognition**: x(1 + 2 x (0.75 -
+- **Look-offs** (section 11): the QB's anticipation sets how often he looks off on his drop (20% + 60% x
+  anticipation; decisions until 2026-12-02). How far a defender follows his eyes now reads the defender's **play recognition**: x(1 + 2 x (0.75 -
   play recognition)), within x0.4 to x1.7, on both the share (35% at 75) and the cap (4 yd deep, 3 yd underneath).
   Measured (`test_player_intelligence.cpp`, Cover 3, the QB's eyes held left vs right on his drop, 40 reps): the post
   safety's drift between the two at 0.9 s is 4.1 yd at play recognition 40, 2.6 yd at 75, 1.4 yd at 99.
@@ -4224,7 +4345,84 @@ set so the level shares come out as the proposal's targets. *S*: the proposal.
 - **Not built:** the crowd's sound and animation, celebrations, the swings chart and analytics screens; personal and
   unsportsmanlike fouls (the sim has none yet); your own momentum timeout (the head coach calls it).
 
-## 44. Rules from the league (group 10 M1)
+## 44. The play library (#138)
+
+The offense's plays are data, not C++: `data/plays/library.json` (the plays) and `data/plays/formations.json` (where
+each player lines up). The format, field by field, is in `data/plays/README.md`. Code: `sim/src/playbook.cpp`
+(`playbook.h`); the sim's playbook (`playbook()`) and run book (`run_book()`) are the loaded library.
+
+- **What a play holds:** an id, a name and a concept family; its formation and personnel; each eligible's assignment
+  (a route, an option route's branches, or a block) and the in-line tight end's route; the drop and read timing; the
+  QB's read (side, the read steps of section 14, the classic QB's order, the checkdowns); play-action (the fake's length,
+  a bootleg, the look); a protection call; motion or a shift; hot and sight routes; a second play for a two-play call;
+  tags (situations, the keys it fakes). A run holds its scheme, hole, mesh time and its share of run calls.
+- **Milestone 1 (built): the port.** The 13 pass concepts (four verticals, slant-flat, smash, dagger, curl-flat, mesh,
+  Y-option, stick-nod, PA cross, boot, bubble, RB screen, outs) and the 11 runs (inside and outside zone, the dive,
+  power, counter, trap, each to both sides) moved from the C++ tables into the file **unchanged**: every number is the
+  one in the old table (sections 13, 14 and 17 still describe them), and the formation's spots are the old receiver
+  spots (section 22's personnel moves included). Same plays, same results: the tests and replay hashes are unchanged and
+  `tune --game 400` prints the same numbers. (*S*: the port, nothing new.)
+- **Plays by id:** code and tests name a play by its id, never its place in the list; the checker makes sure every id
+  the sim names is in the library. Until the play caller (section 19) names its plays by id too (the play-calling work,
+  #97), it still picks pass plays by their place, so the first 13 stay where they are (the checker holds them there).
+- **Loading:** once, the first time a play is needed, from the repo's `data/` (a packaged game from its staged
+  `FootballData`, or `-FootballData=<dir>`). A file with problems stops the sim with a list of every problem (the play,
+  the field, what's wrong); unknown fields count, so typos are caught.
+- **The playbook checker** (`tune --playcheck`, and a test): every formation legal in every personnel the sim lines up
+  (seven on the line, an eligible on each end, nobody past the ball, the back in the backfield); every eligible assigned;
+  the classic QB's read order names all five once; each read step names the right number of receivers, opens before it
+  closes, and never reads a blocker; the back's routes (swing, screen) only on the back; a bootleg has its fake; ids
+  unique; a second play exists; tags from the known lists; runs to a side with a positive mesh and weight. Notes (worth
+  a look, not errors): routes the read engine never looks at (decoys and clear-outs, such as smash's corner away), runs
+  without a mirror.
+- **Empty for now** (in the format, not yet played): motion, play-action looks, protection calls, hot and sight routes,
+  second plays, situation and false-key tags, option-route branches, the line's blocks. **Later milestones:** the new
+  tags and their behaviour (#129 option routes, #130 motion and two-play calls, #131 play-action looks and drops, #134 cut
+  blocks, #135 false keys, #136 protection calls), then the stock playbooks of about 100 plays per offensive scheme, read
+  by both the sim and management, with the checker reporting each playbook's rates against its scheme's targets.
+
+## 45. The 3D game's clock: short quarters and the user's timeout
+
+Games you play in 3D (Play Now, and a franchise game played in 3D) use short quarters; games the sim plays on its own
+keep 15 minutes, so season stats stay real. Code: `Rules::short_quarters`, `Rules::time_scale`, `Game::call_timeout`
+(`game.h`, `game.cpp`, `momentum.cpp`).
+
+- **Short quarters** (Rob 2026-12-03: 2 minutes, the Settings default; 1, 2, 3, 5, 8 or 15 to pick). `short_quarters(s,
+  runoff)` sets the quarter to `s` seconds, overtime in the same proportion (10 min x s/900; a playoff's 15-minute
+  periods too), and the time between snaps an accelerated clock's: `runoff` seconds at a normal pace (huddle), the
+  hurry-up and milking in the 15-minute game's proportion (14/38 and 39/38 of it). The play itself still takes its own
+  time off the clock (at least 2 s).
+- **The runoff:** 8 s (`kShortQuarterRunoff`; the real 38 s would end a 2-minute quarter in three plays). Measured, 24
+  AI games of 2-minute quarters: **29.8 offensive snaps a team**, 12 kicks a game, 8.4 points a team (6 s: 33.9 snaps;
+  9 s: 28.4; 12 s: 24.7). Rob's target: 25-35. (*T*; held as a morning question.)
+- **Situational times scale with the quarter** (`time_scale() = quarter_seconds / 900`, exactly 1 at 15 minutes, so a
+  normal game is unchanged - `tune --game 6` prints the same numbers before and after): the two-minute warning (2:00 of
+  15:00 -> 0:16 of a 2-minute quarter), out of bounds stopping the clock (the last 2:00 of the half, 5:00 of the game),
+  the late-game hurry-up, milking and the defence's timeouts (the last 5:00 / 3:00 / 2:00), the kneel-down's burn (40 s a
+  down -> 40 x the milking runoff / 39), the play-caller's late-game choices (section 19), the big-moment and clutch
+  window, and momentum's late-game weight and long-drive time (section 43). (*S*: a short game is a scaled-down long one.)
+- **The user's timeout** (the pause menu, before the snap): one of the team's timeouts, the clock stopped, and the time
+  run off since the last play given back - it counts as called the moment the play ended. Two in a row: the second
+  gives nothing back (the clock was already stopped). None left: refused. The game log notes "<team> timeout" as for
+  the AI's. (*S*: a real timeout is called some seconds after the whistle.)
+- **The user's fourth-down call** (the call screen on your fourth downs: go for it, punt, or a field goal;
+  `Game::set_fourth_call`): no chart and no fake - go plays the down, punt punts, field goal kicks from wherever the ball
+  is (the kick is played live, so a long one mostly misses; the chart only tries from 57 yards in). A pre-snap foul that
+  repeats the down keeps your call. A fourth down the sim reaches by itself (a kneel on third) stays the chart's.
+  (*S*.)
+- **The user's defensive call** (the call screen on defence: Cover 3, Cover 1, Cover 1 robber blitz, fire zone, Cover 2,
+  Tampa 2, Cover 4, Cover 0; `Game::call_defense`): the coverage (and Cover 1's robber blitz) in place of the AI's for
+  the snap; the call's variant and side stay the AI's, and the game log keeps the AI's call as it noted it. (*S*.)
+- **Between plays in 3D** (presentation, not the sim): after the whistle the players pull up; the offense breaks the
+  huddle and jogs to the line (about 1.5 s); the play clock shows 25 s and runs in real time (Settings: play clock on /
+  off). The AI snaps by it - with 19 left when hurrying (behind late in a half), 2 when milking (ahead late in the
+  game), else 9; on defence A tells it you're set (it snaps now). Your offense: at 0 it snaps with whatever is called
+  (held question: a delay-of-game flag instead). The sim's clock is the accelerated runoff above, whatever the real
+  wait. (*T*: the pace numbers.)
+- Tests: `test_short_quarters.cpp` (the helper, snaps per team in 25-35 over 24 games, the warning in every 2nd and
+  4th at 0:16 or less, 15-minute times unchanged, the timeout, the fourth-down call each way and Auto unchanged).
+
+## 46. Rules from the league (group 10 M1)
 
 Until group 10 every league game played the engine's own default rules (`fsim::Rules`), whatever the league's preset
 said. Now management hands each game its season's rules (`sim_bridge.cpp` `sim_rules`, called in
@@ -4248,7 +4446,7 @@ and compares it snap for snap). Only keys the engine reads can be put to a vote 
 | `scoring.twoPointYardLine` | `two_point_from` | 2 |
 | `penalties.false_start.yards` / `offside` / `offensive_holding` / `defensive_holding` / `offensive_pass_interference` | `false_start_yards` / `offside_yards` / `holding_yards` / `defensive_holding_yards` / `opi_yards` | 5 / 5 / 10 / 5 / 10 |
 | `leagueAndCap.seasonGames` | not the engine: the schedule | 16 (Modern pro 17) |
-| `leagueAndCap.preseasonGames` / `playoffTeams` / `playoffByes` / `internationalGames` | not the engine: the calendar, the bracket, the schedule (rule 47) | 4 / 12 / 2 / 0 |
+| `leagueAndCap.preseasonGames` / `playoffTeams` / `playoffByes` / `internationalGames` | not the engine: the calendar, the bracket, the schedule (rule 42) | 4 / 12 / 2 / 0 |
 
 **Not read by the engine (not votable):**
 - `timing.playClockSeconds`: the engine has a `play_clock` field but nothing reads it (no delay of game).
@@ -4264,7 +4462,7 @@ and compares it snap for snap). Only keys the engine reads can be put to a vote 
 rules in force (the same merge as a preset's `extends`), before that season's schedule is made. The history keeps
 each season's rules (`rules_for_season`).
 
-## 45. How the cap grows (group 10 M2, #17)
+## 47. How the cap grows (group 10 M2, #17)
 
 Management, not the game engine: the league's salary cap each season, its TV deal, and the cash floor. Numbers are
 data (`data/business/business.json` `capEconomy`; the rule `leagueAndCap.capGrowthModel`), all placeholders to tune.
@@ -4306,7 +4504,9 @@ on the cap of the new deal's first season (so it's known at least a year ahead).
   projection. A rookie deal's yearly raise is capped at 25 % of year one, but a year lifted to its season's minimum when
   signed is exempt (as in the pro rule: a raise up to the minimum is always allowed) and stays exempt when the
   projection later drops below it. Found in the M4 20-season soak: a pre-December projection with a TV jump, revised
-  down on 10 December 2045, made 91 days of 2045 rookies' second years look like 25 % breaches.
+  down on 10 December 2045, made 91 days of 2045 rookies' second years look like 25 % breaches. The same check runs at
+  signing, so before the fix a draft held ahead of a TV jump refused most late-round deals (2031 in a 5-season run:
+  147 of 262 picks signed); now every pick signs.
 
 **Clubs planning.** A club plans next season with its staff's range: a cautious GM (aggression 1) at the low end, an
 aggressive one (20) at the midpoint, in between by aggression. Next season's re-sign budget (`next_cap_budget`) and
@@ -4333,7 +4533,7 @@ your to-do): cash paid in the block so far, this season's cash (paid and still d
 needed, and a word by pace: On track (100 %+ of the floor's share to date), Behind (93 %+), Short. A to-do comes at
 each new league year in a block's last two seasons when you're not On track.
 
-## 46. The league office (group 10 M3, #83)
+## 48. The league office (group 10 M3, #83)
 
 Source: `docs/design/proposals/83-league-office.md` (Rob 2026-11-27, 2026-11-30). Code: `league_office.cpp`, the rolls
 in `culture.cpp`. Data: `data/league/office.json`.
@@ -4383,16 +4583,16 @@ supports, neutral or opposes.
 **Where you see it.** The export's `leagueOffice`: the commissioner, his two words, the owners' approval word, the
 recent rulings (with the quote) and each commissioner's era (seasons, rulings, mean conduct games).
 
-## 47. Changes between seasons (group 10 M4, #18)
+## 49. Changes between seasons (group 10 M4, #18)
 
 The league changes its own rules a little each year, by a vote of the owners. Data: `data/league/committee.json`
 (the catalogue, triggers, the vote), `data/league/international-sites.json`, `data/schemes/schemes.json` `counters`.
 
 **The calendar.** At the combine (mid-February) the competition committee publishes its proposals (a to-do). The
 owners vote at the annual meeting (late March, 17 days into the new league year). A passed change takes effect the
-season after the vote: voted in March 2029, in force for the 2030 season (rule 44: it waits for its new league year).
+season after the vote: voted in March 2029, in force for the 2030 season (rule 39: it waits for its new league year).
 
-**What can be voted.** Only rules the engine or the schedule reads (rule 44). A rule the engine ignores would change
+**What can be voted.** Only rules the engine or the schedule reads (rule 39). A rule the engine ignores would change
 nothing, so it stays off until the engine reads it. Never voted: the cap and every contract rule, sliders. Today's
 catalogue:
 
@@ -4414,11 +4614,11 @@ Each item can also be proposed back a step (a repeal), except the last three (ow
 - **scoring**: league points a team-game over the last two seasons against 23 (band 20-26): every 3 points below adds
   1 to the items that raise scoring (and to repeals of those that lower it); above, the other way;
 - **overtime**: ties a season (two-season mean) / 1.5;
-- **the extra game**: +0.8, and **only while TV talks are open** (rule 45); other revenue items +0.35;
+- **the extra game**: +0.8, and **only while TV talks are open** (rule 40); other revenue items +0.35;
 - a narrowly failed item (missed by under a tenth of the clubs) comes back next year +0.3 stronger.
 
 2-4 items are drafted a year (those at 0.25 or more first); the commissioner puts the top 3 on the ballot and takes a
-stance on each (rule 46: supports at 0.65 or more, opposes at 0.35 or less).
+stance on each (rule 41: supports at 0.65 or more, opposes at 0.35 or less).
 
 **Waits.** A failed item waits 2 years (a narrow fail: none). A changed item (either way) isn't proposed again for 5
 seasons, so nothing flips straight back.
@@ -4478,3 +4678,479 @@ their measured effect, next season's changes, scheme shares and wins, the carous
 came from offence"), the cap outlook, next season's games, playoff field and international games. The export's
 `committee`: proposals and votes (each club's vote), changes, the trends, the reports and the almanac's eras (runs of
 seasons with the same voted rules).
+
+## 50. The spring league (group 10 M5, #84)
+
+Source: `docs/design/proposals/84-other-leagues.md` (Rob 2026-11-28). Code: `spring_league.cpp`; the tape floor in
+`knowledge.cpp`, the pro scout's job in `scoutjobs.cpp`. Data: `data/league/spring.json` (every number a placeholder).
+
+**The league.** One fictional spring league, **Continental Spring Football** (CSF): 8 teams in US cities without an
+FLA team, the first 8 of a data list whose city no FLA team uses (San Antonio Marshals, Orlando Tides, Birmingham
+Furnace, Memphis Bluffs, Oklahoma City Rustlers, Salt Lake City Summit, Portland Loggers, Columbus Ironclads in the
+default league). It runs inside the FLA offseason:
+- rosters form a week after the new league year (free agency opens);
+- games start two weeks after it, one a week: 10 regular weeks (each pair once, then the first three rounds again
+  with home and away swapped), then semi-finals (1 v 4, 2 v 3 by win %, then point difference) and the final (the
+  better seed at home);
+- the final is about 13 weeks before the FLA's week 1. A tied playoff game goes to the side that kicks a field goal
+  (a coin flip).
+- no spring in a year with fewer than 150 free agents aged 33 or under when rosters would form: a new save starts with
+  no free agents, so its first spring is skipped and the league starts in the second offseason.
+
+**Results only** (no 11v11 sim). Each team-game, an offence rating (QB 30 %, OL 25 %, receivers 25 %, RB 20 %) meets
+the other side's defence rating (front 35 %, linebackers 25 %, secondary 40 %); a unit is the mean overall of its
+starters (QB 1, RB 1, WR 3, TE 1, OL 5, DL 2, Edge 2, LB 3, CB 3, S 2; a missing starter counts as 40). Over 11
+drives each scores a touchdown with chance 19 % + 1.2 % a point of rating edge (+1 % at home, a team-game swing of
+sd 4 %), else a field goal with 13 % (+0.2 % a point); extra points 95 %. Stat lines follow from the ratings and the
+role: about 31 passes at 60 % (+0.4 % a point of QB over the secondary), 10.8 yards a catch, 0.9 interceptions; 25
+carries at 4.1 yards (RB and line over the front); catches by target share (WR1 27 %, WR2 21 %, WR3 15 %, TE 17 %, RB
+12 %, the rest 8 %), carries RB1 68 %, RB2 22 %, QB 10 %; 60 % of touchdowns are passes; tackles, 2.2 sacks a game and
+the interceptions go to the defence's starters by group share.
+
+**Who goes.** Unsigned free agents aged 33 or under (undrafted rookies, players cut from FLA rosters, veterans whose
+deal ran out), once they have waited for an FLA deal:
+- he waits 21 days unsigned, plus 4 days a point of overall above 62 (a better player still hopes for an FLA deal),
+  plus up to 14 days by his financial ambition;
+- then he goes with his age's chance, once a spring: 90 % at 22, 85 % at 25, 70 % at 27, 45 % at 29, 25 % at 31,
+  10 % at 33 (young players go to play; old ones don't);
+- the best go first, each to the team where he'd start: the earliest spot on its depth chart at his group, then the
+  team with the fewest at his group. A team carries up to 48 (QB 3, RB 3, WR 6, TE 3, OL 8, DL 5, Edge 4, LB 5, CB 5,
+  S 4, a kicker and a punter). Nobody allocates players there (yours go by their own choice).
+- The signing pass runs when rosters form and the day before each week's games.
+
+**Leaving for the FLA.** His spring deal lets him leave any time: he stays a free agent, so any FLA team can sign him
+through normal free agency (#40, #81). Only the undrafted-day roster fill (AI teams topping up to 90 with camp bodies) leaves
+spring players alone until the final. He comes off the spring roster at the next weekly pass, and it is news. After
+the final the rosters are cleared; the unsigned stay in the pool with this spring's tape (for camp, the cut-down and
+in-season needs).
+
+**Growth.** A spring game counts toward growth like an FLA backup's: a starter's game is 35 % of an FLA starter's game
+for the ratings of his role, a backup's a quarter of that. Playing also slows a veteran's decline (the activity
+factor). This is where late bloomers come from (his development dials).
+
+**Tape.** Every team's football % on a spring player this league year is at least 30 + 2 a game he played, up to 50
+(as FLA tape does, #25). A pro scout can be put on the spring league (scout job `spring`): over 1-2 weeks he adds
+about 6 football % on its regular starters and 1 on the rest, with the job's focus split and note rolls. AI teams
+with a pro scout put one on it in week 4; their GM's philosophy and needs then decide whom to sign, as for any free
+agent (#44).
+
+**News.** A former first-rounder with a big week ("tearing up the spring league"), once a spring; each player who
+leaves for an FLA team; the champion.
+
+**Where you see it.** The export's `springLeague` (the Other leagues page): the league and its teams with rosters,
+standings, results (with dates), leaders (passing, rushing and receiving yards, sacks, interceptions, tackles), the
+top FLA prospects (this spring's unsigned players by your scouts' read), champions, and this spring's line for every
+player; the timeline has the spring's opening and final.
+
+**Soak (#20 register #84).** Players back in the FLA a season (on a roster, or played in the FLA season after his
+spring); spring players who become starters (8+ FLA starts in a season) within 3 seasons of their first spring, never
+having started before it; late bloomers a decade: 24 or older at the spring, never a starter before it, and within 3 seasons
+of it an FLA starter who is 8+ overall better than in his spring beyond what a typical player of his age gained over
+the same seasons (Rob 2026-12-03; before, any later gain counted, so ordinary growth over many seasons read as a
+bloom: 31 a decade in 20 seasons). The typical gain is measured in the run: each new league year snapshots every
+player's age and overall, and the league's mean change since a snapshot, by the age then, is the yardstick
+(`bloomWindow` 3 in `spring.json`). Counted at each new league year.
+
+## 51. League identity: slots, identities and rebrands (group 10 M6, #23)
+
+Source: `docs/design/proposals/23-league-identity.md` (approved 2026-11-27, Rob's answers), the group 9-10 build brief
+M6. Code: `mgmt/src/brand.cpp`; data: `data/league/teams.json`, `logos.json`, `identity-pool.json`,
+`name-blocklist.json`, the `rebrand` block of `data/business/business.json`. Every number is a placeholder to tune.
+
+**The slot is the franchise.** `teams.json` now has two lists. A **slot** is the place in the league: id (the team id
+the league configurations put in divisions), city, founding year, rival slot, the club's character line and the
+stadium's build (naming, roof, surface, capacity). An **identity** is its costume: name, full name, colours, a logo
+from the library, the stadium's local name and the logo concept. Each slot starts a save with one identity. The save
+keeps every slot's identities by season (the original one counts from the founding year). History, standings, records,
+the division, the rival, the fans and the place data stay with the slot whatever it is called, so the almanac is
+continuous and shows the identity worn each season.
+
+**Logos.** 42 two-colour placeholder marks (`logos.json`, a 100 x 100 SVG each, drawn in a team's primary and
+secondary colours). Every shipped team has one. Your own image is an editors / mods feature (later).
+
+**Build your own team (setup, 09 7b step 4).** Pick any slot; type your own city name (a label: the slot's climate,
+market, tax and location stay the slot's); a name; primary and secondary colours; a library logo; the stadium's local
+name; a logo concept (optional). Checks: colours must be `#RRGGBB`; primary and secondary at least 100 apart (RGB
+distance); the pair at least 100 from every division mate's pair (primary to primary plus secondary to secondary; the
+shipped divisions' closest pair is 139); the logo must be in the library. A typed name is never blocked. **History**:
+Continue (default: the slot's past is yours, the old identity shown as "formerly the ...") or Relaunch (your team
+page counts from your first season; the slot's past stays in the almanac under the old identity). Display only.
+**Generate fresh**: your team's players and staff come from a different random stream (your team only). The built
+team inherits everything else: division, schedule, rival, owner, cap books, fans, stadium, market, founding year. No
+fan reaction at setup: the new identity is the premise of the save. The build is part of the save's options.
+
+**Rebrand (in a save).** Your decision (no owner talk). Started from the season's end (the `season_end` event) to the
+draft; one waiting at a time; cancel any time before draft day. **Unveiled on draft day** and worn from the coming
+season. Changes the name, colours, logo and concept, never the city, history or the stadium's name. Same colour and
+logo checks as a built team. **Cost**: $8M at 2027 prices times the league price index (#17), paid by the owner on
+draft day, outside your three budget areas: it lands in the season's operating costs. A **throwback** (restore one of
+the team's former identities) costs half.
+
+**Fans** (satisfaction points at the unveiling; each fades in a straight line to nothing over 900 days, about 2.5
+seasons, through the fans' satisfaction targets, so the fans come back as it fades):
+
+| Fan type | Rebrand | Throwback |
+|---|---|---|
+| Hardcore | -(10 + extra) | +6 |
+| Core | -(6 + half the extra) | +2 |
+| Casual | +5 | +2 |
+| Family | +3 | +1 |
+| International | +5 | +2 |
+
+Extra = 0.2 a season the old identity was worn (up to 40 seasons) + 1.5 a title won under it (up to 6). Hardcore and
+core dips are 1.5 times bigger when the team changed identity within the last 5 seasons, and softened by the
+marketing director (times 1 - 2 x his role term, held within 0.6-1.2). Fairweather and corporate fans don't react.
+The Brand view gives the forecast in words (strong dislike, dislike, mild dislike, indifferent, mild approval,
+approval).
+
+**Merchandise.** The new-jersey bump: merchandise sales times 1.12 the season it is unveiled for and 1.06 the next; a
+throwback 1.06 and 1.03.
+
+**AI rebrands.** At each season's end a 0.08 chance league-wide (about one every 12 seasons) that one AI club (not
+yours) whose identity is 15 or more seasons old starts one, unveiled next draft day: a name for its city from the
+hand-made pool (`identity-pool.json`, two a city) that it hasn't worn and no club wears now. Same costs and fan rules.
+News and a timeline entry for every unveiling; a to-do ("New identity unveiled") for yours.
+
+**Names (#23 section 4).** Every shipped name (the FLA's 32, the spring league's candidates, the AI pool) is checked
+against the real-team blocklist (`name-blocklist.json`: current NFL, NBA, MLB, NHL, MLS, WNBA, NWSL, CFL and UFL
+nicknames, compared without case or a trailing "s") and against each other (no two shipped names alike). London Swans
+is kept on purpose (design 01: the AFL's Sydney Swans, outside these leagues). Names you type are never blocked.
+
+**Owner's own payments (fix).** A missed cash floor (#17) was added to the season's operating costs just before the
+line that replaces them, so it never reached the books; it now does, with the rebrand cost.
+
+**Soak (#20 register #23).** The league soak's first team rebrands in year 3 (`league --rebrand-year N`, 0 = none).
+Rows: slot-seasons without exactly one identity (0); shipped and pool names failing the check (0); AI rebrands a
+decade (0.3-2); for each rebrand, the team's hardcore satisfaction against the league's mean in its first season
+(change from the day before: -20 to -2), in its third (-5 to 5: recovered), and its merchandise against the league's
+the first season over the season before (1.03-1.35).
+
+## 52. Pay cuts, taking less and the renegotiation window (#40, Rob 2026-12-01)
+
+**The renegotiation window.** The old week-10 block is gone: in-season reworks (raise, guarantees, pay cut) and
+restructures used to stop after week 10. They now follow the pro rule, so a deal's terms can change up to the season's
+last regular-season game. After that game, this season's terms are set until the new league year starts
+(`contracts.cpp` `season_terms_lock`). Extensions, whose new money starts next season, are not held by it. Unchanged:
+a rookie deal is locked until after his 3rd season's last regular-season game, and a raise comes only 12 months after
+the last one (a deal's first renegotiation can come any time).
+
+**What he expects to keep.** Under contract, a player won't take less than he expects to keep of his deal. For each
+real year (not void, not an undecided option):
+- his guaranteed money;
+- plus the rest x his chance of not being cut;
+- plus, for the chance he is cut, the rest's fallback: what he'd sign for elsewhere, his market value x 0.9, but never
+  more than the rest.
+
+The fallback is a reading of Rob's "a depth player with a real cut risk takes a cut near his market value": a player
+who'd be cut can still sign elsewhere, so he never goes much below his market.
+
+His chance of not being cut (`negotiation.json` `payCut.stay`) comes from his place in his position group on the
+roster:
+- a starter (fewer better players than the group's starters): 0.95;
+- a first backup: 0.8;
+- deeper: 0.6.
+
+When he's paid over his market value, it falls by 0.6 x (1 - market / pay). It is held between 0.05 and 0.98.
+
+**A pay cut needs his yes.** A pay cut is a Rework: no new years and nothing added, the same cut taken off each real
+year's base from this season (never below the minimum salary or that year's guaranteed money). He accepts the largest
+cut that leaves his pay over the years left at or above what he expects to keep (`acceptable_pay_cut`). He refuses a
+bigger one ("he won't take that cut: he expects to keep about $X a year"). A fully guaranteed player refuses any cut.
+If he refuses, the team keeps him at his pay or cuts him.
+
+**Taking less in an Extension.** An Extension may pay less than his current deal. His ask is floored so that its money
+over the years it replaces is at least what he expects to keep of them; the years it adds stay at his ask. The floor
+shows as the ask reason "current_deal".
+
+**Being asked stings.** A pay cut, or an extension offer under his current pay, is a mood reason, "Asked to take
+less": -3, fading over 12 weeks, scaled by how much money matters to him. Its size:
+- 0.3 of full when the new pay is at or above his market value (plainly fair);
+- full when it is 25% or more under his market, in a straight line between;
+- times 1 + 0.04 x (financial ambition - 10).
+
+Ego and the other personality traits act as on every bad reason. His agent hears it (relationship -4,
+`pay_cut_asked`). A refusal of an offer more than 15% under what he expects to keep is also a lowball (-8). One sting a
+week: the rounds of one talk are one request.
+
+**The AI asks too.** The cap planner prices "ask for a pay cut" for every veteran deal (not rookie, tag or practice
+squad):
+- the cut is the one the team reads he'd take, from its own read of his rating, so he can say no;
+- at least $250K a year;
+- priced as the cap room it frees over four seasons, less 1 value point for his mood.
+
+When a team needs room, it competes with restructures, releases and trades by price per dollar freed. A refusal
+crosses it off for that search. Dead weight at the new league year (a release the planner would make) is asked to take less
+first: a yes keeps him at the new pay, and a no releases him as before.
+
+**Your side.** Plan mode's rework move takes a pay cut (its amount). The transaction log has `pay_cut` and
+`pay_cut_refused`.
+
+**No free discount (Rob 2026-12-05).** A starter paid at or under his market loses almost nothing by staying: if he's cut, he signs elsewhere for about 90 % of his market. So his 95 % chance to stay is worth only about half a percent of his pay, not 5 %. A test checks that a starter at his market takes under 1 %. The soak measures it every season for every fairly paid starter (his deal pays, on average over its years left, at or under his market). It measures what he would give back, as a share of the pay left on his deal: the mean (ok up to 1 %), the largest (ok up to 2 %), and the share who would give back 1 % or more (ok up to 10 %). A back-loaded deal that is cheap this season but over market later is not fairly paid, and a cut there is fair game.
+
+**Measured** (4 seeds x 5 seasons, 2026-12-05): the AI asks about 18 players a season league-wide (seasons 2-5; none in the first, before deals sour). About 10 take the cut (3-18 a season) and 8 refuse (4-14). Releases are about 320 a season and restructures about 28. All management tests pass (563).
+
+## 53. Surplus value (#14 D3, Rob 2026-12-01 and 2026-12-05)
+
+What a player has been worth on the field this season, in dollars, against what he costs. It is measured from the
+season so far, not projected (the forward-looking figure is your staff's, on the contract grade, #72). Every player
+under contract has one, on every club; plays and contracts are public, so there is no fog. It is recomputed in the
+weekly analytics pass, after the games. Source: `mgmt/src/analytics.cpp` (`analytics_surplus`), settings
+`data/analytics/analytics.json` `surplus`.
+
+**The price of a win.** The league's pay above the minimum salary (every player under contract: his cap hit less the
+minimum salary for his credited seasons, never below zero), times the share of the regular season played (each
+club's games over 17, averaged), divided by the league's total WAR so far. A club of minimum-salary players is about
+replacement level, so the money above the minimum is what buys wins.
+
+**His surplus.** His WAR this season times the price of a win, less his cap hit times the share of the season his
+club has played. A game's figure is that divided by his club's games. A player who hasn't played (injured, a backup)
+has a surplus of minus his cap hit so far.
+
+**The league adds up below zero.** Every player's cap hit is counted in full, but only the part above the minimum buys
+wins, so the league's total surplus is about minus the minimum-salary part of every cap hit.
+
+**Where it shows.** The data hub's "Surplus value" metric (in the Value block beside WAR, in $M), with WAR's range in
+dollars, a game's figure and the price of a win. The team page sums the roster: the total, its rank in the league,
+the best and the worst value. The AI does not use it to decide anything (its valuation stays #9's and #72's).
+
+**Checks.** A test (`#14 D3`, slow): the price of a win is set, every rostered player under contract has a figure,
+productive rookie and undrafted deals (WAR over 0.1 six weeks in; over 0.3 a season in the soak) average more surplus than the 40 richest contracts, and the team view and the
+hub's dollar format work. The analytics soak (`anfit --soak`): the price of a win as a share of that season's cap in a placeholder band of 6-25 % (about 10 % in the first season: $31M of a $325M cap),
+team surplus against wins (correlation 0.3 or more), and rookie deals beating the richest.
+
+**Measured** (2026-12-05): six weeks into a season the price of a win is about $31.5M; productive rookie deals average +$4.4M so far, the 40 richest contracts -$3.2M. The analytics soak's first season: $31.1M a win (10 % of the cap), team surplus against wins 0.96, the league's total -$2.0B. Its eighth: $65.8M (14 % of a grown cap), 0.92, -$3.1B; productive rookie deals beat the richest by $70.6M a player. Analytics soak 0 FAIL.
+
+## 54. Blocking waiver claims (#58 A3, Rob 2026-12-02)
+
+A team sometimes claims a waived player mainly to keep him from a division rival just behind it in the claim order.
+It never knows whether that rival will claim him: it **guesses**, from what any staff could see.
+
+- **When it can block:** he's cheap (this season's pay at most 1.3 x the minimum salary), the next team in the claim
+  order is in its division, its GM's competitiveness is above 10, and the guess (below) reads **Likely** or better
+  (0.65, the likelihood ladder's "Likely" cut). Then it claims with a chance of 0.15 x (competitiveness - 10) / 10.
+  One blocking claim a club a day.
+- **The guess** (every value in it is the **blocker's own read**, of him and of the rival's players; the rival's
+  healthy depth and injuries are public):
+  - **Rival short of its minimum at his position:** it takes anyone worth the claim margin, so the guess is the chance
+    his value after his contract's cost clears that margin (twice the margin at a position the rival filled in the last
+    7 days). The read is unsure by the blocker's scouting band on him plus 3 overall points.
+  - **Rival with full depth there:** 0.11 / (1 + e^-((his value after cost - the rival's weakest there - the margin - 2) / 4)),
+    so never above 11 %. Fitted to the cut-down (2026-12-06, 65,800 blocker-rival-player pairs): a rival with full
+    depth claimed 0.5-10 % of the time however good he read from outside (it knows its own players better than any
+    outsider and values an outside cut lower); a rival short there claimed every time.
+  - So "Likely" means a rival visibly short at his position. Calibration at the cut-down: guesses under 10 % came true
+    1.8 % of the time, 10-20 % 11 %, the "Likely" ones 100 %.
+- **No team's real claim is read** to decide a block, the human team's included. So real threats from rivals with
+  full depth are always missed, and a block is wasted when the blocker misreads him or the rival never wanted him.
+- **Soak:** blocking claims a season, league-wide, 0-5 (fail above 15); the share wasted 5-80 % once there are 5 or
+  more blocks.
+- Settings: `data/roster/roster_games.json` `claims` (`likelyAt`, `guessNoise`, `fullCap`, `fullMid`, `fullScale`, `block`, `cheapMax`).
+
+**Measured** (2026-12-06, 4 seeds x 5 seasons): 0.5-1.25 blocking claims a season league-wide (before the guess was
+fitted, reading the rival's want from outside values: 1.75-4.5 a season, about 70 % wasted). Wasted: 2 of the 5 blocks
+in the one seed with 5 or more; the other seeds had too few to judge.
+
+## 55. GMs on the hot seat (#125, Rob 2026-12-02)
+
+An AI GM whose owner standing falls to **Low** (below 40) or **Very low** (below 20) feels pressure, and it changes
+his moves. Your team never feels it (you feel it yourself, and your delegated GM follows your direction), but the
+rebuild rule at the end applies to you too.
+
+- **Pressure:** 0.5 at Low, 1.0 at Very low, plus 0.25 in the last season of his contract (at most 1). It's gone the
+  day his standing is back to Neutral (40 or more) or he's fired; a new GM starts clean.
+- **His response,** rolled the day pressure starts and again at the season review if it lasts into a new season:
+
+  | Response | Base odds | Who leans to it (each 0-1, averaged) |
+  |---|---|---|
+  | All in | 30 % | competitiveness, ego, the aggressive scale, age (45 to 65) |
+  | Hold steady | 55 % | professionalism, resilience, security (2 or more seasons left on his deal; else 0.3) |
+  | Play it safe | 15 % | low ego, cautious, young |
+
+  Each base odd is multiplied by e^(2 x (his lean to it - 0.5)), so a fierce competitor rolls All in more often. How far
+  he goes is his **scale = pressure x (0.5 + 0.5 x his lean to the response he rolled)**, 0-1.
+- **The reset** (rare): before rolling, a GM whose roster the staff would rebuild (their suggested direction is
+  Rebuild or Blow it up), whose owner's patience is 12 or more, in his first 2 seasons, and not already rebuilding,
+  declares a **Rebuild** with a chance of 0.4. Then Rebuild's horizon alone moves his value (no levers, no win-now lean).
+- **What each response moves** (full size, x his scale):
+
+  | Lever | All in | Hold steady | Play it safe |
+  |---|---|---|---|
+  | Horizon (#9) | all the way to Win now's 60/25/10/5 | a quarter of the way | a quarter of the way |
+  | Risk quantile (how he reads a player he doesn't know well) | +0.15: prices the upside | none | -0.15: prices the downside |
+  | His own draft picks' trade value | x (1 - 0.3) | x (1 - 0.05) | x (1 + 0.1): he keeps them |
+  | Trade-call odds (weekly calls and depth trades) | x (1 + 0.6); a deadline buyer | none | x (1 - 0.5) |
+
+  Nothing else changes: he still values players by his own read, and his owner still approves big deals.
+- **What you see:** nothing directly; his owner's standing is private. His moves' public lines are the facts (section
+  56); the debug view's why line carries "all in: a GM on the hot seat pushing for this season" or "playing it safe: a
+  GM on the hot seat". The hot seat reaches the news only through leaks (#15).
+- **A rebuild declared under pressure buys less patience (you too):** a declared Rebuild or Blow it up makes losing
+  cost the owner's standing less (losing's shortfall x 0.6 for Rebuild, x 0.5 for Blow it up, for 2 or 3 seasons).
+  Declared at Low, only half that relief counts (Rebuild: x 0.8); at Very low a quarter (x 0.9). The share is fixed
+  the day it's declared; recovering later doesn't buy it back. Fans' patience is unchanged.
+- **Soak** (placeholders): AI GMs on the hot seat a regular-season day 1-6 (fail above 12), most at once 0-10; the
+  responses All in 20-45 %, Hold steady 40-70 %, Play it safe 5-25 %, the reset 0-10 %; All-in GMs make more deadline
+  buys and hold fewer first- and second-round picks than Hold-steady ones; their next season's win share is lower
+  (-0.3 to +0.02); AI team-seasons with no first- or second-round pick held 0-8 % (fail above 15; the AI's trades
+  already leave about 5 % without one, hot seat or not).
+- Settings: `data/ai/hot_seat.json`.
+
+**Measured** (2026-12-06, 4 seeds x 5 seasons): AI GMs on the hot seat 5.7-7.6 a regular-season day, 10-13 at most
+(with the levers off, 5.2-6.8: owner standing alone puts more GMs there than the placeholder 1-6); responses All in
+24-33 %, Hold steady 48-60 %, Play it safe 11-28 %, no resets in 174 rolls; team-seasons with no first- or second-round
+pick 2.3-5.5 % (levers off 2.3-7.0 %). Too few GM-seasons in a 5-season run to judge All in against Hold steady (deadline
+buys -1.0 and -0.8 a GM-season on the two seeds with enough, picks held -3.1 and +0.4, next-season win share +0.08 on
+one): unjudged; a 20-season soak should.
+
+## 56. What a front office can see, and the debug view (Rob 2026-12-06)
+
+The rule: a screen you play from shows only what a real front office could know. Why the AI decided something is
+debug information, kept for tracking and tuning, and never shown on a player screen. The League Report Viewer (the
+export) is the debug view: it shows the truth beside each fogged value.
+
+- **Moves (#10):** every transaction gets a public line built from facts only: who, what, the position, the team's
+  record and its visible need ("<team> release J. Smith (LB): cap space"). The real reason code, the deciding GM, the lean
+  that tipped it (a philosophy scale at its end, a GM label's phrase, or the hot-seat response) and a why line in words
+  are debug fields. Your own moves' lines no longer carry your GM's personality phrase. A team's real direction (and
+  the hot-seat roll) is in the log for the debug view only; the public sees the media's read of the direction.
+- **Another club's GM (person page):** his background and mentor are public. His labels and theme ("Gambler",
+  "Builds in the trenches") show once his record shows them: 8 deals or more on his record as a GM. His scales and how
+  they drift never leave his club. Your own GM shows everything.
+- **Another club's staff (person page):** their personality is "Not known" unless your decision maker has dealt with
+  them (any tie); your own staff's is shown.
+- **A player's market chance (#5 likelihood):** the age his GM lets players go at comes from that GM's ruthlessness
+  only when you can read it (your own club, or once his record shows his style); otherwise a middle GM is assumed.
+- **The cut-down screen (#12, #58):** the claim chance, the teams that might claim him and the come-back chance if he
+  clears are your staff's estimates: your read of him against your read of each other team's weakest healthy player
+  at his group (the same idea as a blocking claim's guess, section 54). The real come-back odds (which use the other
+  teams' own reads) still decide what happens. The debug view lists the real come-back chance and the teams that would
+  really claim him beside the estimates.
+- **The prototype's league page:** other teams' injuries show the published injury report (the designation or the
+  public timeline: "Out 4-6 weeks"), not their doctors' range; your own show your doctors' range. Notable means a big
+  public profile (pay, honours, starts), never a rating. The week's transactions show the public lines.
+- Three-team trade verdicts with every team's own valuation appear only in the debug view.
+- Settings: `data/ai/philosophies.json` publicRead.revealDeals (8); `data/ai/reasons.json` (the public lines; the lean
+  and label phrases feed only the why line).
+
+## 57. Bad contracts in trades (#146, Rob 2026-12-07)
+
+Before this, a player's pay entered his trade value only as a multiplier (at most 0.4 to 1.6 times what he brings on
+the field), so no contract could make him worth less than nothing and any bad deal could be given away for free.
+
+- **The burden:** when a team weighs a trade, each player in it whose cap hit is over **1.3 x his market value** (what
+  he'd earn as a free agent today) carries a burden: the overpay in each of the next four seasons, priced in cap
+  dollars at that team's cap pressure for the season (the cap planner's price, 0.67 value points per $1 million in
+  base-season dollars, x the pressure, never below 0.5 even for a team with lots of room).
+- The team **taking** him counts the burden against the deal; the team **sending** him counts it as relief. Below 1.3 x
+  his market, the old multiplier alone prices the contract, so fair and slightly rich deals trade as before.
+- A dump refused for this reason says so: "his contract costs more than he brings: add something to take it on". A
+  sweetener (a pick or a player) that covers the burden gets it done, as in real cap dumps.
+- The AI's own cap dumps already escalate (no pick, a late pick, its best pick, then the forced dump the league
+  requires for compliance); they now need the sweetener more often.
+- Measured (probe): a 32-year-old 86 on 4 x $73 million (three times his market, two years guaranteed) is refused for
+  free (worth 36 to the taker, burden 56) and taken with a first-round pick attached. Measured (4 seeds x 5 seasons, against the same run before #146): trades a year 100-111 (before 103-112), player trades 61-72 (65-72), deadline deals 12-16 a season (12-19), cap dumps 3-11 a season (2-16); trade values against the truth r 0.67-0.71 (0.65-0.72); no new FAILs.
+- Settings: `data/ai/valuation.json` trades.contractBurden (from 1.3, pressureMin 0.5).
+
+## 58. The trade carousel: the new-year fog reset and the recently acquired premium (Rob 2026-12-07)
+
+Before this, a player who improved over the offseason was read near last season's overall by his own team (its read
+leans that way until practice narrows it, so an offseason change stays hidden) but at this season's overall by every
+other team. His owner sold him cheap; the buyer's read reopened the moment he arrived, leaned on last year too, and it
+sold him on. A 27-year-old guard who went from 85 to 90 was traded 10 times in five months for about two first-round
+picks each time (owners read him at 84-87, everyone else at 89-92).
+
+- **The new-year reset:** at the new league year every team's read of another team's player resets as well: its
+  centre leans toward **last season's overall** (the same lean as his own team's band), so an offseason jump or drop is
+  hidden from everyone until it shows on the field. From the **offseason programme** (phase 1, April 6), after free
+  agency's rush, it is also **1.5 x** as wide as it ended last season.
+- Both fade with **his snaps this season** (in games' worth: a full game is 1): half gone after 4, gone after **8**.
+  Preseason snaps count (section 59), and so does a joint practice, for the partner team only: each joint day it
+  practised against him counts **0.5** for that team's read. His own team still learns first: its read narrows with
+  every practice and game it sees, from camp on.
+- **Your screens too:** your scouting view of another team's player (his overall band and rating letters) resets the
+  same way: leaning toward last season's overall, and 1.5 x as wide from the offseason programme, until he plays, so
+  you can't see an offseason jump the AI can't.
+- **Why the wider read waits:** free agency opens with the league year, and a read widened from that day cut the
+  bidding for its top signings from 1.87 teams a player to 1.6 (1.8 with the lean alone).
+- **The recently acquired premium:** a team asks **1.5 x** his value for a player it traded for on the day he arrives,
+  fading evenly to his plain value after **8 weeks** (56 days). It's part of the asking price, so it holds in every
+  AI trade and in offers you make for him.
+- Measured (4 seeds x 5 seasons, against the same run before): players traded 3 or more times in a league year 4-10 a league (before 8-12), the most any one player moved in a year 6 (before 10); trades a year 103-116 (100-111), deadline deals 11-15 a season (12-16), blockbusters 30-35 a season and top-5 players traded 11-13 (unchanged: the carousel wasn't what made those); trade values against the truth r 0.67-0.73; no new FAILs.
+- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealSnaps 8,
+  othersWidenFrom offseason_phase1); `data/practice/practice.json` joint revealPerDay 0.5; `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).
+
+## 59. Preseason games (Rob 2026-12-07)
+
+Management now plays the league's preseason games on the calendar's preseason dates (16 days before the opener, then a
+week apart, as many as the league's settings say). Before this the dates were on the calendar but no games were played.
+A preseason week runs like a regular game week: the game plays (the same quick engine as other teams' regular-season
+games), snaps go down the depth chart, players get hurt, and morale, fans and the gate feel the result, scaled down.
+The results don't count for anything else.
+
+- **The Preseason plan:** Continue stops on the offseason programme's first day (April 6). From the new league year
+  to the end of that day you book your joint practices (up to 2, hosting at most one) and your preseason games (any
+  opponent, any week, home or away) with whoever you want: the other club doesn't refuse, even a head coach who won't
+  work with yours. You can also say no joint practices this year, or hand the plan to the head coach. At the end of
+  that day the head coaches book everything else: their clubs' joint practices (never with a club that made its own
+  plan), then the games around the picks. If you didn't touch your joint practices your head coach books them; the
+  weeks you left open are filled the same way as everyone's.
+- **How the head coaches book:** joint-practice partners play each other the week of their practices (the first
+  preseason game after their last joint day). The others pair up one week at a time, by what the clubs prefer: no
+  rematches; outside the division; the other conference a little; coaches who get on, and not ones who don't; and not
+  too far to travel. Home games split evenly (every club plays 8 home and 8 away in the regular season, Rob
+  2026-12-08); with an odd count, every other club gets the extra home game, swapping each season.
+- **Who plays:** the depth chart (section 60) as on a regular game day. The snaps follow a plan by tier:
+  starters (first on any chart line), second string (second on one), and the rest. With **4 games**, starters play
+  15 / 30 / 50 / 0 % of games 1-4, the second string 45 / 40 / 30 / 50 %, and the rest 40 / 30 / 20 / 50 %. With
+  **3 games**, starters play 15 / 40 / 0 %. In the joint-practice week a team **rests its starters** (their share goes
+  to the second string). Measured on one league: starters averaged 0.76 games of snaps, the second string 1.8, the
+  rest 1.3.
+- **The score:** each side's strength is its lineup by the truth, weighted by the snap plan (the starters' lineup, the
+  lineup without starters, the rest's lineup). A tie stands.
+- **What the snaps do:** they clear rust and count as game exposure for his own staff's read. Each player's preseason
+  snaps and production are kept for the season. They open other teams' reads (section 58).
+- **Injuries:** the regular rate per team-game (injuriesPerTeamPerGame, with the injury sliders and the team's
+  prevention), landing on whoever played, weighted by snaps. Measured: 2.5 a team-game (regular 2.6).
+- **Morale:** a win or loss gives every healthy rostered player the regular win/loss mood reason at **0.2** of its size.
+  A tie gives none.
+- **Fans:** each side's fans react to the result as to a regular game, at **0.2** of the move.
+- **The gate:** the home team takes ticket and concession money (no suites). The crowd is what a regular-season game
+  would draw at the season price, less **0-5 %** (a random draw). Season-ticket holders (**75 %** of the crowd) pay
+  the full season price for it, and single tickets sell at **0.8** of it. So the average ticket is 0.95 of the season
+  price. The money goes into the season's books, and the game is listed with the gates, marked preseason. It doesn't
+  count as a sellout for the booth. Measured: crowds of 57,000-75,000 at 89-96 % of the bowl (excluding suites).
+- **Scouting:** playing a team scouts part of its roster, as in a regular game.
+- **Not yet:** your preseason games are simmed, not played in 3D. The camp theme (#127) will join the Preseason plan
+  when it's built.
+- Settings: `data/practice/practice.json` preseason (snapPlans, restStartersJointWeek, effects morale 0.2 / fans 0.2,
+  gate seasonTicketShare 0.75 / singleGamePrice 0.8 / attendanceDrop 0-0.05, injuryScale 1.0, schedule noise 1 /
+  rematch 5 / division 2 / otherConference 0.3 / liked 0.4 / hostile 1 / perThousandKm 0.25); joint practices: the
+  rules' practice settings (2 partners, host 1, 2 days each, travel tier national).
+
+## 60. The depth chart: one chart, yours or the head coach's (Rob 2026-12-07)
+
+Before this the chart was only built on regular-season game days and at the cut-down: empty in a new league until
+then, and last season's (with players who'd left) all offseason, while camp practice groups, joint-practice scouting,
+promises, the locker room and scheme fit read it.
+
+- **One chart from league creation:** every club's chart is built when the league is created and kept from then on.
+- **A head coach's chart** (every AI club, and yours when you hand it over) follows every move: it's rebuilt the
+  day the roster changes (a signing, release, trade, call-up) or the playbook does, and on game days as before. An
+  injury isn't a move: between games an injured starter keeps his place on the chart; the game day's chart plays
+  whoever is healthy.
+- **Your chart** is yours from the day you take the team: it keeps your order. A player who leaves the team (released,
+  traded, retired) leaves a **blank spot**, a hole; nobody moves up and nobody new is added (a signing or a draft pick
+  is on it only when you put him there). Injured players stay where you put them.
+- **Game days:** the head coach covers your holes and your injured for that game only (your order first; an
+  unavailable player's place goes to the next one). After the game your chart is back as you left it, holes and all.
+- **The holes warning:** a to-do each time your starting spots' holes grow ("fill them, or the head coach takes the
+  chart"). Taking the staff's word, or delegating the to-do, hands the chart to the head coach. You can take it back
+  any time; it's yours again as it stands.
+- **Mandatory by the first preseason game:** while any starting spot is empty, Continue holds on the first preseason
+  game's day (the opener's in a league without a preseason) until you fill them or hand the chart over.
+- **Starter changes** (the soak's count of a head coach replacing a healthy starter) count in the regular season only,
+  and a starter's job is decided on game days: between games the chart shows who'd start, but the job (the
+  incumbent a challenger must beat by the margin) changes only when a game's chart is picked.
+- **Known issue (parked, Rob 2026-12-08):** counted over a whole regular season, head coaches replace a healthy
+  starter about 13 times a team (the soak's target is 0-3; the old 2.8 had only counted the offseason before week 1).
+  Measured: 12.7-13.4 a team a season, 4 seeds x 5 seasons. The target or the head coaches' patience is to be decided.

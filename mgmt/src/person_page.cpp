@@ -342,7 +342,14 @@ OJson staff_ratings(const World& w, const Staff& s, const std::string& viewer)
     return out;
 }
 
-std::string staff_personality(const World& w, const Staff& s) { return s.personality.empty() ? std::string("Not known") : derive_personality(w.pd, s.personality); }
+// The fog (Rob 2026-12-06): his make-up is known at his own club and to a decision maker who has dealt with him; else
+// "Not known" (the debug view has the truth).
+std::string staff_personality(const World& w, const Staff& s, const std::string& viewer)
+{
+    if (s.personality.empty()) return "Not known";
+    if (!own_staff(s, viewer) && tie_with_viewer(w, s.id, viewer).value("word", std::string("None")) == "None") return "Not known";
+    return derive_personality(w.pd, s.personality);
+}
 
 // ---- jobs
 
@@ -398,11 +405,18 @@ const char* tab_title(const std::string& t)
 
 // ---- tab bodies
 
-OJson philosophy_tab(const World& w, const std::string& gmId)
+OJson philosophy_tab(const World& w, const std::string& gmId, const std::string& viewer)
 {
     const auto it = w.gmPhilosophy.find(gmId);
     if (it == w.gmPhilosophy.end()) return {{"note", "No philosophy on record"}};
     const Philosophy& ph = it->second;
+    // the fog: another club's GM shows his labels once his record does, never his scales or drift
+    const Staff* g = find_staff(w, gmId);
+    const bool own = (g && own_staff(*g, viewer)) || (!viewer.empty() && viewer_dm(w, viewer) == gmId);
+    if (!own) {
+        if (!philosophy_seen(w, gmId, viewer)) return {{"note", "Not known yet: too few deals on his record"}, {"background", ph.background}, {"mentor", ph.mentor}};
+        return {{"labels", ph.labels}, {"theme", ph.theme}, {"background", ph.background}, {"mentor", ph.mentor}, {"note", "What his record shows"}};
+    }
     OJson scales = OJson::object();
     for (const auto& [k, v] : ph.scale) scales[k] = scale_word(w, k, v);
     return {{"labels", ph.labels}, {"theme", ph.theme}, {"scales", scales}, {"background", ph.background}, {"mentor", ph.mentor}, {"drift", ph.driftLog}};
@@ -540,9 +554,9 @@ OJson header_of(const World& w, const std::string& id, const std::string& viewer
         h["age"] = s.age;
         h["team"] = s.teamId.empty() ? "Unemployed" : s.teamId;
         std::string line = s.role;
-        if (const auto it = w.gmPhilosophy.find(s.id); it != w.gmPhilosophy.end() && !it->second.theme.empty()) line += " · " + it->second.theme;
+        if (const auto it = w.gmPhilosophy.find(s.id); it != w.gmPhilosophy.end() && !it->second.theme.empty() && philosophy_seen(w, s.id, viewer)) line += " · " + it->second.theme;
         h["roleLine"] = line;
-        h["personality"] = staff_personality(w, s);
+        h["personality"] = staff_personality(w, s, viewer);
         h["tie"] = tie_with_viewer(w, id, viewer);
         h["grade"] = staff_grade(w, s, viewer);
         h["contract"] = staff_contract(w, s, viewer);
@@ -707,7 +721,7 @@ OJson personality_tab(const World& w, const std::string& id, const std::string& 
         }
     } else if (kind == "staff") {
         const Staff& s = *find_staff(w, id);
-        t["personality"] = staff_personality(w, s);
+        t["personality"] = staff_personality(w, s, viewer);
         if (own_staff(s, viewer)) {
             t["morale"] = staff_morale_word(w, s);
             OJson why = OJson::array();
@@ -799,9 +813,9 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
             const Staff* g = nullptr;
             for (const auto& x : w.st.staff)
                 if (x.teamId == s->teamId && x.role == kGM) g = &x;
-            return g ? philosophy_tab(w, g->id) : OJson{{"note", "No philosophy on record"}};
+            return g ? philosophy_tab(w, g->id, viewer) : OJson{{"note", "No philosophy on record"}};
         }
-        return philosophy_tab(w, id);
+        return philosophy_tab(w, id, viewer);
     }
     if (tab == "deals") return deals_tab(w, id);
     if (tab == "resume") return OJson::parse(resume_json(w, id).dump());

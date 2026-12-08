@@ -39,7 +39,7 @@ template <class F> Levels levels(int n, std::uint64_t base, F set)
 
 } // namespace
 
-TEST_CASE("#90 the meter's levels: mostly even, now and then rolling, rarely on fire; off, always even")
+TEST_CASE("#90 the meter's levels: mostly even, now and then rolling, rarely on fire; off, always even" * doctest::test_suite("slow"))
 {
     const Levels l = levels(80, 90100, [](GameSetup&) {});
     MESSAGE("snaps even " << l.even / l.snaps << ", at level 5 " << l.top / l.snaps << "; momentum timeouts a game " << l.timeouts / 80
@@ -61,7 +61,7 @@ TEST_CASE("#90 the meter's levels: mostly even, now and then rolling, rarely on 
     }
 }
 
-TEST_CASE("#90 home-field advantage comes from the crowd: the meter leans home; at a neutral site it doesn't")
+TEST_CASE("#90 home-field advantage comes from the crowd: the meter leans home; at a neutral site it doesn't" * doctest::test_suite("slow"))
 {
     const Levels home = levels(100, 90200, [](GameSetup&) {});
     const Levels neutral = levels(100, 90200, [](GameSetup& gs) { gs.neutral = true; });
@@ -71,7 +71,7 @@ TEST_CASE("#90 home-field advantage comes from the crowd: the meter leans home; 
     CHECK(std::abs(neutral.home_side - neutral.away_side) < 0.15 * (neutral.home_side + neutral.away_side));
 }
 
-TEST_CASE("#90 a level moves the listed ratings; a leader feels a swing against him half as much")
+TEST_CASE("#90 a level moves the listed ratings; a leader feels a swing against him half as much" * doctest::test_suite("slow"))
 {
     // Everything else that moves a rating from snap to snap off, so what's left is the momentum.
     auto run = [](int leadership) {

@@ -30,7 +30,7 @@
       "high": "he throws into tight windows and blind: chances for picks", "low": "he protects the ball" },
     { "id": "int_per_risky", "name": "Interceptions per risky throw", "group": "Passing", "band": "Luck", "better": "low", "who": ["QB"], "sample": "risky", "threshold": 25, "fmt": "pct",
       "high": "his risky throws have been picked", "low": "his risky throws haven't been punished" },
-    { "id": "great_rate", "name": "Great throws", "group": "Passing", "band": "Production", "better": "high", "who": ["QB"], "sample": "aimed", "threshold": 120, "fmt": "pct",
+    { "id": "great_rate", "name": "Great throws", "group": "Passing", "band": "Skill", "better": "high", "who": ["QB"], "sample": "aimed", "threshold": 120, "fmt": "pct",
       "high": "he completes contested balls", "low": "few of his completions beat tight coverage" },
     { "id": "epa_db", "name": "EPA per dropback", "group": "Passing", "band": "Skill", "better": "high", "who": ["QB"], "sample": "dropbacks", "threshold": 150, "fmt": "n2",
       "high": "his dropbacks gain the most", "low": "his dropbacks cost his team points" },
@@ -113,6 +113,8 @@
 
     { "id": "war", "name": "Wins above replacement", "group": "Value", "band": "Skill", "better": "high", "who": ["QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "CB", "S", "K", "P"], "sample": "credit_plays", "threshold": 200, "fmt": "n1",
       "high": "one of the most valuable players at his position", "low": "a replacement-level player could match him" },
+    { "id": "surplus", "name": "Surplus value (WAR in dollars less his cap hit, so far)", "group": "Value", "band": "Production", "better": "high", "who": ["QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "CB", "S", "K", "P"], "sample": "credit_plays", "threshold": 200, "fmt": "m1",
+      "high": "worth far more than he costs", "low": "costs far more than he has been worth" },
 
     { "id": "adj_off", "name": "Adjusted offensive efficiency (EPA a play)", "group": "Team", "band": "Production", "better": "high", "who": ["team"], "sample": "off_plays", "threshold": 150, "fmt": "n2",
       "high": "one of the best offences, schedule allowed for", "low": "one of the worst offences, schedule allowed for" },

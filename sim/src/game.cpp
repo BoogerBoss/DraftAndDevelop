@@ -50,18 +50,21 @@ void take(SkillRatings& r, int d)
     r.each_technical_split([&](int& v) { v = lower(v, d); });
     r.each_mental_split([&](int& v) { v = lower(v, d); });
     r.each_physical_split([&](int& v) { v = lower(v, d); });
+    card_take(r.card, d); // (the card)
 }
 void take(LinemanRatings& r, int d)
 {
     for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
     r.each_run_split([&](int& v) { v = lower(v, d); });
+    card_take(r.card, d); // (the card)
 }
 void take(QbRatings& r, int d)
 {
     r.each_accuracy([&](int& v) { v = lower(v, d); });
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
+    card_take(r.card, d); // (the card)
 }
 // A lapse on this snap: a late reaction - his reads down (a receiver's hands too).
 void lapse(SkillRatings& r, int d, int hands)
@@ -69,16 +72,19 @@ void lapse(SkillRatings& r, int d, int hands)
     r.anticipation = lower(r.anticipation, d);
     r.play_recognition = lower(r.play_recognition, d);
     r.hands = lower(r.hands, hands);
+    card_lapse(r.card, d); // (the card)
 }
 void lapse(LinemanRatings& r, int d, int)
 {
     r.anticipation = lower(r.anticipation, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
+    card_lapse(r.card, d); // (the card)
 }
 void lapse(QbRatings& r, int d, int)
 {
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
+    card_lapse(r.card, d); // (the card)
 }
 // Screens behind the line (QB realism follow-up, Rob 2026-11-22: toward the NFL's share of throws behind
 // the line): the bubble on this share of early-down calls from 3+ to go, the back's slip screen on 1st or
@@ -149,12 +155,100 @@ std::string person_name(int p)
     }
 }
 
+namespace {
+void fill(int& v, int to)
+{
+    if (v < 0) v = to;
+}
+} // namespace
+
+void fill_unsent(SkillRatings& r)
+{
+    // Fallbacks first (each reads the blank as it plays today), then the ones a blank switches off.
+    fill(r.zone_coverage, r.zone_r());
+    fill(r.coverage_footwork, r.footwork_r());
+    fill(r.flip_hips, r.flip_r());
+    fill(r.coverage_recognition, r.covrec_r());
+    fill(r.scheme, r.scheme_r());
+    fill(r.presnap, r.presnap_r());
+    const int sr = r.routes_r(0), mr = r.routes_r(1), dr = r.routes_r(2);
+    fill(r.short_routes, sr);
+    fill(r.medium_routes, mr);
+    fill(r.deep_routes, dr);
+    fill(r.pass_breakups, r.pbu_r());
+    fill(r.interceptions, r.int_r());
+    fill(r.recovery, r.recovery_r());
+    fill(r.catch_traffic, r.traffic_r());
+    fill(r.jumping_reach, r.jump_r());
+    fill(r.returns, r.returns_r());
+    fill(r.hand_fighting, r.hand_r());
+    fill(r.leg_drive, r.trucking); // (its blank reads trucking at the pile, break tackle churning; the pile is its home)
+    for (int* v : {&r.spin, &r.dead_leg, &r.jump_cut, &r.hurdle, &r.stop_go}) fill(*v, r.elusiveness);
+    for (int* v : {&r.route_squeeze, &r.stiff_arm, &r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+}
+
+void fill_unsent(QbRatings& r)
+{
+    fill(r.presnap, r.presnap_r());
+    fill(r.recognition, r.recognition_r());
+    fill(r.progressions, r.progressions_r());
+    fill(r.anticipation, r.anticipation_r());
+    fill(r.acc_short, r.acc_short_r());
+    fill(r.acc_medium, r.acc_medium_r());
+    fill(r.acc_deep, r.acc_deep_r());
+    fill(r.under_pressure, r.under_pressure_r());
+    fill(r.release_speed, r.release_r());
+    fill(r.on_run, r.on_run_r());
+    fill(r.play_fake, r.play_fake_r());
+    fill(r.break_sack, r.break_sack_r());
+    fill(r.recovery, r.recovery_r());
+    for (int* v : {&r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+}
+
+void fill_unsent(LinemanRatings& r)
+{
+    fill(r.presnap, r.presnap_r());
+    fill(r.recovery, r.recovery_r());
+    fill(r.run_footwork, r.footwork);
+    fill(r.run_technique, r.technique);
+    fill(r.run_power, r.power_moves);
+    fill(r.scheme, r.scheme_r());
+    fill(r.speed_rush, r.speed_rush_r());
+    fill(r.lead_block, r.lead_r());
+    fill(r.jumping_reach, r.jump_r());
+    fill(r.tackling, r.tackle_r());
+    fill(r.block_shedding, r.shed_r());
+    fill(r.recognition, r.recog_r());
+    for (int* v : {&r.double_teams, &r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+}
+
+void fill_unsent(Team& t)
+{
+    fill_unsent(t.qb);
+    fill_unsent(t.backup_qb);
+    for (SkillRatings& r : t.receivers) fill_unsent(r);
+    fill_unsent(t.tight_end);
+    for (SkillRatings& r : t.backers) fill_unsent(r);
+    for (SkillRatings& r : t.defenders) fill_unsent(r);
+    fill_unsent(t.returner);
+    for (SkillRatings& r : t.st_core) fill_unsent(r);
+    for (SkillRatings* r : {&t.bench.rb, &t.bench.wr, &t.bench.db, &t.bench.lb}) fill_unsent(*r);
+    for (LinemanRatings& r : t.line) fill_unsent(r);
+    for (LinemanRatings& r : t.rush) fill_unsent(r);
+    for (LinemanRatings* r : {&t.te_block, &t.fb_block, &t.bench.ol, &t.bench.edge, &t.bench.tackle}) fill_unsent(*r);
+    fill(t.long_snap, 75);
+}
+
 Game::Game(const GameSetup& setup)
     : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
       lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL),
       pace_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x9ace5ULL), injury_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a93ULL),
       mom_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x90e1ULL)
 {
+    if (setup_.fill_unsent) { // the default teams carry every rating (rulebook 33)
+        for (Team& t : setup_.teams) fill_unsent(t);
+        day_ = setup_.teams;
+    }
     roll_form();
     for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
     // Energy at kickoff (proposal #32 section 1): min(100 - 30 x fatigue, 100 - 20 x wear), the second
@@ -249,7 +343,7 @@ void Game::snap_conditions(PassSetup& s, int offense)
 {
     const Rules& r = setup_.rules;
     const int lead = state_.score[std::size_t(offense)] - state_.score[std::size_t(1 - offense)];
-    s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 * setup_.rules.time_scale() && std::abs(lead) <= 8);
     // The drop (negative: a lift) for his clutch.
     auto comp = [&](int clutch) { return -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))); };
     int n = 0;
@@ -1056,7 +1150,7 @@ int Game::plan_rating(int team, bool offense) const
 bool Game::big_moment(int team) const
 {
     const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
-    return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 * setup_.rules.time_scale() && std::abs(lead) <= 8);
 }
 
 // A coach's rating today: stretched by his workload (x (0.6 + 0.4 x effectiveness), section 28), less
@@ -1100,6 +1194,25 @@ void Game::record_kick(const KickSetup& ks, int kicking)
     k.before = state_;
     k.log_begin = log_.size();
     kicks_.push_back(k);
+}
+
+void Game::set_live_kick(const LiveKick& k)
+{
+    auto& v = setup_.live_kicks;
+    v.erase(std::remove_if(v.begin(), v.end(), [&](const LiveKick& o) { return o.index == k.index; }), v.end());
+    v.push_back(k);
+}
+
+KickReport Game::run_kick(const KickSetup& ks)
+{
+    const std::size_t index = kicks_.size() - 1;
+    for (const LiveKick& lk : setup_.live_kicks)
+        if (lk.index == index && lk.seed == ks.seed) {
+            kicks_.back().live = true;
+            kicks_.back().human = lk.inputs;
+            return lk.report;
+        }
+    return KickPlay(ks).run();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1403,7 +1516,7 @@ void Game::kickoff(int receiving)
     const std::string& recv = setup_.teams[std::size_t(receiving)].name;
     const std::string& kick = setup_.teams[std::size_t(kicking)].name;
     const int down_by = state_.score[std::size_t(receiving)] - state_.score[std::size_t(kicking)];
-    if (state_.quarter == 4 && state_.clock < 180 && down_by >= 1 && down_by <= 16) {
+    if (state_.quarter == 4 && state_.clock < 180 * setup_.rules.time_scale() && down_by >= 1 && down_by <= 16) {
         const std::size_t oi = begin_record(PlayKind::Onside, kicking); // (#14 A1: the record's offense is the kicking team)
         plays_[oi].kicker = kKickerPerson;
         ++stats_[std::size_t(kicking)].onside_att;
@@ -1433,7 +1546,7 @@ void Game::kickoff(int receiving)
     ks.kickoff_short_spot = static_cast<Scalar>(r.kickoff_short_start);
     const std::size_t ki = begin_record(PlayKind::Kickoff, kicking); // (#14 A1: the record's offense is the kicking team)
     record_kick(ks, kicking);
-    const KickReport kr = KickPlay(ks).run();
+    const KickReport kr = run_kick(ks);
     st_after_kick();
     credit_return(receiving, kr, false);
     {
@@ -1615,7 +1728,7 @@ bool Game::fourth_down_kick()
     const Rules& r = setup_.rules;
     const int o = state_.offense, d = 1 - o;
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-    const bool late = (state_.quarter == 4 && state_.clock < 300) || state_.quarter >= 5;
+    const bool late = (state_.quarter == 4 && state_.clock < 300 * setup_.rules.time_scale()) || state_.quarter >= 5;
     const Scalar fg_dist = static_cast<Scalar>(100 - state_.yardline + 17);
 
     // Go for it? The league go grid by field position and distance (08-calling-situations.md 12.3),
@@ -1628,6 +1741,21 @@ bool Game::fourth_down_kick()
         ++st.fourth1_faced;
         if (yl > 50) ++st.fourth1_opp_faced;
     }
+    // The user's call (rulebook 45): no chart, no fake.
+    const FourthCall user = o == fourth_call_team_ ? fourth_call_ : FourthCall::Auto;
+    if (user == FourthCall::Go) {
+        ++st.fourth_go;
+        if (togo <= 1) {
+            ++st.fourth1_go;
+            if (yl > 50) ++st.fourth1_opp_go;
+        }
+        return false;
+    }
+    if (user == FourthCall::Punt) {
+        punt();
+        return true;
+    }
+    if (user == FourthCall::FieldGoal) return kick_fourth_down_field_goal(fg_dist);
     static const Scalar grid[7][6] = {
         //  1      2      3      4-5    6-9    10+
         {0.10, 0.03, 0.02, 0.01, 0.00, 0.00},  // own 1-20
@@ -1649,7 +1777,7 @@ bool Game::fourth_down_kick()
     }
     if (late && lead > 0 && !(togo <= 1 && yl >= 40 && yl <= 60)) p_go *= Scalar(0.5);
     if (late && lead < -3) p_go = 1;                                                    // a field goal won't do
-    if (state_.quarter == 4 && state_.clock < 120 && lead < 0 && fg_dist > 55) p_go = 1;
+    if (state_.quarter == 4 && state_.clock < 120 * setup_.rules.time_scale() && lead < 0 && fg_dist > 55) p_go = 1;
     bool go = u01() < p_go;
     if (go && p_go < 1 && coach_errs(o)) go = false;                                    // plays it safe when he shouldn't
     // A blunder (section 26): the call the chart says not to make.
@@ -1702,48 +1830,54 @@ bool Game::fourth_down_kick()
             }
         }
     }
-    if (fg_dist <= 57) {
-        // Make rate from the table.
-        Scalar p = r.fg_make.back();
-        for (std::size_t i = 0; i + 1 < r.fg_distance.size(); ++i) {
-            if (fg_dist <= r.fg_distance[i + 1]) {
-                const Scalar f = clamp((fg_dist - r.fg_distance[i]) / (r.fg_distance[i + 1] - r.fg_distance[i]), Scalar(0), Scalar(1));
-                p = r.fg_make[i] + (r.fg_make[i + 1] - r.fg_make[i]) * f;
-                break;
-            }
-        }
-        if (fg_dist < r.fg_distance.front()) p = r.fg_make.front();
-        (void)p; // (the table now only informs the kick-or-go decision above; the kick is live)
-        stats_[std::size_t(o)].fg_att++;
-        ++stats_[std::size_t(o)].plays;
-        const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
-        const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
-        if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
-        {
-            const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)
-            plays_[gi].kicker = kKickerPerson;
-            plays_[gi].kick_distance = std::uint8_t(to_int(fg_dist));
-            plays_[gi].made = fg.good;
-            plays_[gi].blocked = fg.blocked;
-        }
-        record_field_goal(fg, fg_dist, hash, false);
-        credit_field_goal(o, fg, to_int(fg_dist), false);
-        if (fg.good) {
-            state_.score[std::size_t(o)] += r.field_goal_points;
-            stats_[std::size_t(o)].fg_made++;
-            note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is GOOD");
-            end_play(5, true);
-            if (!state_.over) kickoff(d);
-        } else {
-            note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is no good");
-            const int spot = std::max(20, 100 - (state_.yardline - 7));
-            end_play(5, true);
-            if (!state_.over) turnover(d, spot);
-        }
-        return true;
-    }
+    if (fg_dist <= 57) return kick_fourth_down_field_goal(fg_dist);
 
     punt();
+    return true;
+}
+
+// A fourth-down field goal from fg_dist yards (the chart's, or the user's call from anywhere): the kick is played live.
+bool Game::kick_fourth_down_field_goal(Scalar fg_dist)
+{
+    const Rules& r = setup_.rules;
+    const int o = state_.offense, d = 1 - o;
+    // Make rate from the table.
+    Scalar p = r.fg_make.back();
+    for (std::size_t i = 0; i + 1 < r.fg_distance.size(); ++i) {
+        if (fg_dist <= r.fg_distance[i + 1]) {
+            const Scalar f = clamp((fg_dist - r.fg_distance[i]) / (r.fg_distance[i + 1] - r.fg_distance[i]), Scalar(0), Scalar(1));
+            p = r.fg_make[i] + (r.fg_make[i + 1] - r.fg_make[i]) * f;
+            break;
+        }
+    }
+    if (fg_dist < r.fg_distance.front()) p = r.fg_make.front();
+    (void)p; // (the table now only informs the kick-or-go decision above; the kick is live)
+    stats_[std::size_t(o)].fg_att++;
+    ++stats_[std::size_t(o)].plays;
+    const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
+    const FieldGoalResult fg = kick_field_goal(kicker_now(o), fg_dist, hash, r.fg_block_rate * kick_block_factor(setup_.teams[std::size_t(1 - o)].rush), rng_, setup_.teams[std::size_t(o)].long_snap);
+    if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
+    {
+        const std::size_t gi = begin_record(PlayKind::FieldGoal); // (#14 A1)
+        plays_[gi].kicker = kKickerPerson;
+        plays_[gi].kick_distance = std::uint8_t(to_int(fg_dist));
+        plays_[gi].made = fg.good;
+        plays_[gi].blocked = fg.blocked;
+    }
+    record_field_goal(fg, fg_dist, hash, false);
+    credit_field_goal(o, fg, to_int(fg_dist), false);
+    if (fg.good) {
+        state_.score[std::size_t(o)] += r.field_goal_points;
+        stats_[std::size_t(o)].fg_made++;
+        note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is GOOD");
+        end_play(5, true);
+        if (!state_.over) kickoff(d);
+    } else {
+        note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is no good");
+        const int spot = std::max(20, 100 - (state_.yardline - 7));
+        end_play(5, true);
+        if (!state_.over) turnover(d, spot);
+    }
     return true;
 }
 
@@ -1775,7 +1909,7 @@ void Game::punt()
         ks.long_snap = kt.long_snap;
         plays_[begin_record(PlayKind::Punt)].kicker = kPunterPerson; // (#14 A1; filled after the kick)
         record_kick(ks, o);
-        const KickReport kr = KickPlay(ks).run();
+        const KickReport kr = run_kick(ks);
         st_after_kick();
         credit_return(d, kr, true);
         kicks_.back().result = kr.result;
@@ -1850,7 +1984,10 @@ PassSetup Game::setup_for_next()
         const int o = state_.offense, d = 1 - o;
         const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
         // Victory formation: leading, and the defence can't stop the clock enough to get it back.
-        const Scalar can_burn = static_cast<Scalar>(5 - state_.down) * Scalar(40) - static_cast<Scalar>(state_.timeouts[std::size_t(d)]) * 40;
+        // (40 s a down: the play clock, as the time between snaps runs it - an accelerated clock's milking runoff in
+        // proportion, rulebook 45.)
+        const Scalar per_down = Scalar(40) * setup_.rules.milk_runoff / Scalar(39);
+        const Scalar can_burn = static_cast<Scalar>(5 - state_.down) * per_down - static_cast<Scalar>(state_.timeouts[std::size_t(d)]) * per_down;
         if (state_.quarter == 4 && lead > 0 && state_.clock_running && state_.clock <= can_burn && state_.down < 4) {
             ++stats_[std::size_t(o)].plays;
             ++stats_[std::size_t(o)].rush_att;
@@ -1879,11 +2016,12 @@ PassSetup Game::setup_for_next()
         }
         break;
     }
+    fourth_call_ = FourthCall::Auto; // (the user's call is for this snap only)
 
     const int o = state_.offense, d = 1 - o;
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
     const int dist = state_.distance;
-    const bool late = state_.quarter >= 4 && state_.clock < 300;
+    const bool late = state_.quarter >= 4 && state_.clock < 300 * setup_.rules.time_scale();
 
     // Run or pass: the league call table by down, distance, field zone, score and clock
     // (08-calling-situations.md 12.1-12.2); in neutral situations shifted by the play-caller's run <-> pass
@@ -1903,7 +2041,7 @@ PassSetup Game::setup_for_next()
         const Scalar table = p_pass;
         if (q4 && lead <= -9) p_pass = Scalar(0.85);
         else if (late && lead < 0) p_pass = Scalar(0.80);
-        if (state_.clock < 120 && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
+        if (state_.clock < 120 * setup_.rules.time_scale() && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
         if (late && lead >= 1 && lead <= 8) p_pass = Scalar(0.30);            // four-minute offense
         else if (q4 && lead >= 9) p_pass = Scalar(0.35);
         neutral = p_pass == table;
@@ -2017,7 +2155,7 @@ PassSetup Game::setup_for_next()
         if (playbook()[std::size_t(s.play)].fake > 0) p = min(Scalar(0.85), p * 3);
         if (state_.down >= 3 && dist >= 4) p *= Scalar(0.25);
         else if (dist <= 2) p *= Scalar(1.5);
-        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120) p *= Scalar(0.15);
+        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 * setup_.rules.time_scale()) p *= Scalar(0.15);
         s.under_center = u01() < p;
     }
 
@@ -2090,7 +2228,7 @@ PassSetup Game::setup_for_next()
         for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Cover6}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
     }
     // Two-minute defense: no blitzing, keep everything in front.
-    const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
+    const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 * setup_.rules.time_scale() && lead < 0;
     // The package (Rob 2026-11-20; section 30): matched to the personnel, the dime on passing downs.
     {
         std::array<Scalar, 4> pw = r.package_mix[std::size_t(personnel_slot(s.personnel))];
@@ -2412,7 +2550,7 @@ void Game::apply_play(const PassReport& rep)
     {
         // Energy: a hurry-up (the same test as the clock's) gives less back between snaps.
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-        const bool late4 = state_.quarter >= 4 && state_.clock < 300, late2 = state_.quarter == 2 && state_.clock < 120;
+        const bool late4 = state_.quarter >= 4 && state_.clock < 300 * setup_.rules.time_scale(), late2 = state_.quarter == 2 && state_.clock < 120 * setup_.rules.time_scale();
         // (Otherwise the play-caller's neutral pace, #95.)
         const int pace = late4 || late2 ? 0 : neutral_pace(o);
         const bool hurry = (late4 && lead0 <= 0) || late2 || pace == 1;
@@ -2442,6 +2580,13 @@ void Game::apply_play(const PassReport& rep)
         const bool both = rep.off_foul != Foul::None && rep.def_foul != Foul::None;
         plays_[ri].foul = std::uint8_t(rep.def_foul != Foul::None ? rep.def_foul : rep.off_foul);
         plays_[ri].foul_team = std::int8_t(both ? -1 : (rep.def_foul != Foul::None ? d : o));
+        if (!both) { // who (the booth names him)
+            if (rep.def_foul != Foul::None && rep.def_foul_by >= 0)
+                plays_[ri].foul_by = std::int8_t(rep.def_foul_by < 7 ? def_person(rep, rep.def_foul_by) : def_lineup_.rush[std::size_t(rep.def_foul_by - 7) % 4]);
+            else if (rep.off_foul != Foul::None && rep.off_foul_by >= 0)
+                plays_[ri].foul_by = std::int8_t(rep.off_foul_by < 5 ? off_lineup_.line[std::size_t(rep.off_foul_by)]
+                                                                     : off_lineup_.rec[std::size_t(rep.off_foul_by - 5) % 5]);
+        }
         if (live_foul(rep, elapsed)) {
             plays_[ri].foul_accepted = true;
             plays_[ri].counted = false;
@@ -2517,8 +2662,8 @@ void Game::apply_play(const PassReport& rep)
 
     // Out of bounds stops the clock only late in a half; otherwise it restarts on the spot.
     if (rep.out_of_bounds) {
-        if ((state_.quarter == 2 && state_.clock - elapsed < r.oob_stops_clock_q2) ||
-            (state_.quarter >= 4 && state_.clock - elapsed < r.oob_stops_clock_q4))
+        if ((state_.quarter == 2 && state_.clock - elapsed < r.oob_stops_clock_q2 * r.time_scale()) ||
+            (state_.quarter >= 4 && state_.clock - elapsed < r.oob_stops_clock_q4 * r.time_scale()))
             stop = true;
     }
 
@@ -2661,6 +2806,31 @@ bool Game::presnap_foul()
         plays_[ni].foul = std::uint8_t(roll < p_fs ? Foul::FalseStart : Foul::Offside);
         plays_[ni].foul_team = std::int8_t(roll < p_fs ? o : d);
         plays_[ni].foul_accepted = true;
+        // Who jumped (the booth names him): a lineman, weighted by his proneness, picked from a hash of the snap (no
+        // draw from the game's dice, so the game plays the same).
+        {
+            const bool fs = roll < p_fs;
+            const int t = fs ? o : d, n = fs ? 5 : 4;
+            std::array<Scalar, 5> w{};
+            Scalar total = 0;
+            for (int i = 0; i < n; ++i) {
+                const int person = (fs ? kPersonLine : kPersonRush) + i;
+                const LinemanRatings& l = fs ? setup_.teams[std::size_t(t)].line[std::size_t(i)] : setup_.teams[std::size_t(t)].rush[std::size_t(i)];
+                w[std::size_t(i)] = unavailable(t, person) ? Scalar(0) : foul_proneness(l.penalties);
+                total += w[std::size_t(i)];
+            }
+            std::uint64_t h = setup_.seed * 0x9E3779B97F4A7C15ULL + std::uint64_t(plays_.size()) * 0xBF58476D1CE4E5B9ULL + 0xF0u;
+            h = (h ^ (h >> 31)) * 0x94D049BB133111EBULL;
+            h ^= h >> 29;
+            Scalar x = total * Scalar(static_cast<int>(h % 10000)) / Scalar(10000);
+            for (int i = 0; i < n && total > 0; ++i) {
+                if (x < w[std::size_t(i)]) {
+                    plays_[ni].foul_by = std::int8_t((fs ? kPersonLine : kPersonRush) + i);
+                    break;
+                }
+                x -= w[std::size_t(i)];
+            }
+        }
         plays_[ni].counted = false;
     }
     if (roll < p_fs) {
@@ -2742,6 +2912,8 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
 {
     const Rules& r = setup_.rules;
     const int o = state_.offense, d = 1 - o;
+    const Scalar warning = r.two_minute_warning * r.time_scale(); // (rulebook 45: scaled with the quarter)
+    last_runoff_ = 0;
     const Scalar before = state_.clock;
     state_.clock -= elapsed;
     stats_[std::size_t(o)].possession_time += min(elapsed, before);
@@ -2751,7 +2923,7 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
         advance_quarter();
         return;
     }
-    if (warning_quarter && !state_.warned && state_.clock <= r.two_minute_warning) {
+    if (warning_quarter && !state_.warned && state_.clock <= warning) {
         state_.warned = true;
         state_.clock_running = false;
         energy_rest(r.energy.timeout_recovery);
@@ -2762,10 +2934,10 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     if (stop_clock) return;
 
     const int lead = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
-    const bool late4 = state_.quarter >= 4 && state_.clock < 300;
-    const bool late2 = state_.quarter == 2 && state_.clock < 120;
+    const bool late4 = state_.quarter >= 4 && state_.clock < 300 * setup_.rules.time_scale();
+    const bool late2 = state_.quarter == 2 && state_.clock < 120 * setup_.rules.time_scale();
     // The defence stops the clock when it's behind (or tied) late in the game.
-    if (state_.quarter >= 4 && state_.clock < 180 && lead > 0 && lead <= 16 && state_.timeouts[std::size_t(d)] > 0) {
+    if (state_.quarter >= 4 && state_.clock < 180 * setup_.rules.time_scale() && lead > 0 && lead <= 16 && state_.timeouts[std::size_t(d)] > 0) {
         --state_.timeouts[std::size_t(d)];
         state_.clock_running = false;
         energy_rest(r.energy.timeout_recovery);
@@ -2784,9 +2956,9 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     if (runoff == r.hurry_runoff && blunder(o, "slow to the line (a clock blunder)")) runoff = r.huddle_runoff;
     if (late4 && lead > 0) runoff = r.milk_runoff;
     // The clock can't run through the two-minute warning.
-    if (warning_quarter && !state_.warned && state_.clock - runoff < r.two_minute_warning) {
-        stats_[std::size_t(o)].possession_time += state_.clock - r.two_minute_warning;
-        state_.clock = r.two_minute_warning;
+    if (warning_quarter && !state_.warned && state_.clock - runoff < warning) {
+        stats_[std::size_t(o)].possession_time += state_.clock - warning;
+        state_.clock = warning;
         state_.warned = true;
         state_.clock_running = false;
         energy_rest(r.energy.timeout_recovery);
@@ -2796,6 +2968,23 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     stats_[std::size_t(o)].possession_time += min(runoff, state_.clock);
     state_.clock -= runoff;
     if (state_.clock <= 0) advance_quarter();
+    else last_runoff_ = runoff;
+}
+
+bool Game::call_timeout(int team)
+{
+    if (state_.over || team < 0 || team > 1 || state_.timeouts[std::size_t(team)] <= 0) return false;
+    --state_.timeouts[std::size_t(team)];
+    if (state_.clock_running && last_runoff_ > 0) {
+        state_.clock += last_runoff_;
+        Scalar& top = stats_[std::size_t(state_.offense)].possession_time;
+        top = max(Scalar(0), top - last_runoff_);
+    }
+    last_runoff_ = 0;
+    state_.clock_running = false;
+    energy_rest(setup_.rules.energy.timeout_recovery);
+    note(setup_.teams[std::size_t(team)].name + " timeout");
+    return true;
 }
 
 void Game::advance_quarter()
@@ -2863,6 +3052,14 @@ PassSetup Game::call_offense(int play, int run, EyesStart eyes)
     pending_.run = run;
     if (run < 0) pending_.play = play;
     pending_.eyes = eyes;
+    return pending_;
+}
+
+PassSetup Game::call_defense(Coverage coverage, bool blitz)
+{
+    if (!pending_valid_) return pending_;
+    pending_.coverage = coverage;
+    pending_.blitz = blitz && coverage == Coverage::Cover1;
     return pending_;
 }
 

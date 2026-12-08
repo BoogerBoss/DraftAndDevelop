@@ -1,5 +1,6 @@
 #pragma once
 
+#include "footballsim/card.h"
 #include <array>
 #include <memory>
 #include <string>
@@ -149,6 +150,7 @@ struct SkillRatings {
     int toughness = 75;
     int leadership = 10;
     Scalar injury_risk = 1;
+    RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -237,6 +239,7 @@ struct QbRatings {
     int toughness = 75, leadership = 10; // #93 / #90 (as SkillRatings)
     Scalar injury_risk = 1;
     Scalar weight = 102;
+    RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
 BodyParams skill_params(const SkillRatings& r);
@@ -248,8 +251,11 @@ BodyParams qb_params(const QbRatings& r);
 // Stalk - no route, he blocks the man over him; Screen - the back's slip screen behind the line.
 // Swing (QB realism Q6, Rob 2026-11-22): the back arcs out from beside the QB to the flat and stays behind the line
 // (caught 1-3 yd behind it), then turns upfield.
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
+// A route's shape in yards from where he lines up: points (downfield, outward), outward = toward his own sideline. The
+// path the receiver runs (route_shape in passplay.cpp); the play-call screen's diagrams draw it too.
+std::vector<Vec2> route_path(Route r, Scalar depth = 0); // depth: the play's depth for the route (yd; 0 = its own)
 // A route's depth for the receiver's route ratings (#89 C): 0 short (under 10 yd), 1 medium (10-19), 2 deep.
 inline int route_depth(Route r)
 {
@@ -400,6 +406,9 @@ struct PassConcept {
     // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
     // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
     int te_route = -1;
+    // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth). Today the
+    // drag (1-6, its own 6).
+    std::array<Scalar, 5> depth{};
     // A tight-end concept (Rob 2026-11-18): routes[] and the read are by the tight end's side - slot 0
     // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -
     // and the read starts on his side.
@@ -604,6 +613,7 @@ struct PassReport {
     Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
     bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies
     Scalar miss = 0;               // how far the throw was aimed off the spot he meant (m; placement error)
+    Scalar throw_heat = 0, throw_felt = 0; // heat at the release (rulebook 14): the field, and what it cost him (x pocket presence)
     int busts = 0;                 // #89 G: assignments busted this play (a route cut short, a fit out of its gap, contain
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
@@ -655,6 +665,9 @@ struct PassReport {
     Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
     Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
     Scalar def_foul_x = 0;         // DPI: the spot, yards past the line of scrimmage
+    // Who was flagged (the booth names him, Rob 2026-12-02): the offense's as rush_blocker_25 (line slot 0-4, 5 + an
+    // eligible), the defence's as intercepted_by (0-6 a defender, 7 + a down lineman); -1 not known.
+    int off_foul_by = -1, def_foul_by = -1;
     int rushers = 0;               // pass rushers: four, or more on a blitz
     bool unblocked = false;        // a blitzer came through untouched (nobody picked him up)
     int picks = 0;                 // man defenders knocked off their man by traffic (rubs)
@@ -931,6 +944,7 @@ public:
     bool linebacker(int d) const { return d >= 0 && d < 7 && lb_[std::size_t(d)]; } // a base-package linebacker in a nickel's place
     // The route receiver i runs (the concept's, or the tight end's substitute).
     Route route_of(int i) const;
+    Scalar depth_of(int i) const; // the play's depth for his route (yd; 0 = the route's own)
     void build_path(int i, Vec2 spot);
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.
@@ -1013,6 +1027,8 @@ private:
     Input qb_ai();
     Input pocket_move(Scalar depth_yards);
     bool dropped_ = false; // the AI QB has reached his drop's spot (pocket_move brakes into it the first time)
+    Input human_drop();    // your QB's drop until you take the stick (rulebook 38, "Your drop")
+    bool took_stick_ = false; // you've moved the stick since the snap: the drop is yours from here
     // The read engine (qbread.cpp).
     Input read_qb_ai();
     void presnap_read();
@@ -1037,6 +1053,7 @@ private:
     int choose_side();
     Input receiver_ai(int i);
     void pin_lean(int i, Input& in) const; // #89 T3-29: the squeeze rides him toward his sideline
+    Scalar place_tight() const;            // the QB's placement against a contest (kPlaceTight)
     Input defender_ai(int i);
     void setup_coverage(Vec2 (&spots)[7]);
     void read_coverage();
@@ -1059,8 +1076,14 @@ private:
     void resolve_ball();
     void after_step();
     void check_fouls();             // live-ball fouls this tick (holding downfield, run holding)
-    void flag_offense(Foul f) { if (report_.off_foul == Foul::None) report_.off_foul = f; }
-    void flag_defense(Foul f) { if (report_.def_foul == Foul::None) report_.def_foul = f; }
+    void flag_offense(Foul f, int by = -1)
+    {
+        if (report_.off_foul == Foul::None) report_.off_foul = f, report_.off_foul_by = by;
+    }
+    void flag_defense(Foul f, int by = -1)
+    {
+        if (report_.def_foul == Foul::None) report_.def_foul = f, report_.def_foul_by = by;
+    }
     void end(PassOutcome o);
     Scalar separation_of(int i) const;
     Scalar separation_seen(int i) const; // separation_of as the QB judges it: without a defender he didn't see
@@ -1108,6 +1131,12 @@ private:
     void sample_pocket();
     Scalar nearest_free_rusher() const;
     Scalar nearest_rusher() const;      // any rusher on his feet, blocked or not (the pocket closing; Rob 2026-11-22)
+    // Heat (rulebook 14, "Heat", Rob 2026-12-04): how crowded the QB is, 0..1, from every rusher's proximity - from
+    // kHeatFar in to kHeatFull, half for a man still engaged with a blocker, half again beside or behind him - combined
+    // as 1 - product(1 - h). heat() is the field; felt_heat() is what it costs him (x his pocket presence: half at 95).
+    Scalar heat() const;
+    Scalar felt_heat() const;
+    bool heat_panic() const;            // the read engine's pressure: felt heat past his progressions' bar
     Vec2 predict_route(int i, Scalar t) const;
     Vec2 seen(BodyId id, int lag) const;
     int defender_lag(int i) const;
@@ -1233,6 +1262,7 @@ private:
     int fb_ = -1;                        // 21 / 22 personnel: the fullback
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
     int te_lead_ = -1;                   // #89 T2-23: the tight end inserting through the hole on a run (-1 none)
+    Scalar throw_place_ = Scalar(0.75);  // the QB's placement on this throw: 0.7 x his accuracy there + 0.3 x anticipation (Rob 2026-12-02)
     int flex_ = -1;                      // 11 personnel, flexed: the tight end in the slot (not in-line: te_ is -1)
     bool big_nickel_ = false;            // defender 2 is the big nickel (a third safety)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass

@@ -3,6 +3,7 @@
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
+#include "play_ids.h"
 
 using namespace fsim;
 
@@ -12,7 +13,7 @@ PassReport snap(int personnel, DefPackage pk, int te_side = 1, bool flex = false
 {
     PassSetup s;
     s.full_line = true;
-    s.play = 1;
+    s.play = play_id("slant_flat");
     s.coverage = Coverage::Cover3;
     s.personnel = personnel;
     s.te_side = te_side;
@@ -77,7 +78,7 @@ TEST_CASE("the flexed tight end lines up in the slot, reported as a flex TE")
     CHECK(!inl.te_flex);
 }
 
-TEST_CASE("games: the coordinator matches packages to personnel - mostly nickel, the dime on 3rd and long")
+TEST_CASE("games: the coordinator matches packages to personnel - mostly nickel, the dime on 3rd and long" * doctest::test_suite("slow"))
 {
     std::array<int, kDefPackageCount> all{}, lng{};
     int flex = 0, plays = 0;
@@ -122,6 +123,7 @@ TEST_CASE("the big nickel's snaps are the sixth defensive back's")
     for (auto& row : gs.rules.package_mix) row = {0, 0, 0, 1};
     gs.rules.package_dime_long = 1;
     gs.rules.package_dime_two_minute = 1;
+    gs.rules.injuries.on = false; // (a role test: a hurt sixth DB's snaps go to his stand-in)
     Game game(gs);
     game.play_all();
     int big = 0, nickel = 0;

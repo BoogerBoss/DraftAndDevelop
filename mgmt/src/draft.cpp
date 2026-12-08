@@ -296,6 +296,7 @@ void generate_classes(World& w)
         if (have > 0) continue;
         PlayerGenerator pg(w.pd, w.gen);
         pg.next_id = w.st.nextPlayerId;
+        pg.note(w.st.players); // the class's surnames spread over openings the league uses least
         Rng r(w.seed ^ Rng::hash("class/" + std::to_string(y)));
         ClassStrength cs;
         auto cls = pg.draft_class(w.L.team_count(), y, r, nullptr, &cs, &w.positionTrend);
