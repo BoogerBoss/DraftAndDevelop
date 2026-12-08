@@ -887,8 +887,35 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Throw under pressure** (`throw_under_pressure`). Accuracy with a rusher on him or hit as he throws. Locked
-  2026-11-23 (#89). **Audit: pending.**
+- **Throw under pressure** (`throw_under_pressure`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** His accuracy and zip with a rusher on him: no clean step, a crowded pocket, or **hit as he
+    throws**. Not whether he feels the rush or what he decides (pocket presence), not moving feet (throw on the
+    run); with both, both multiply.
+  - **Who carries it.** Everyone; read for whoever throws. Staff carry it (#163).
+  - **Felt heat, not real** (Rob 2026-12-08: a calm QB feels less, a shaky one's mechanics go early). Pocket
+    presence sets how much heat he feels; this rating sets what that felt heat costs his throw.
+  - **Standard.** At full felt heat, every number **marked for tuning**, no flat top:
+
+    | At full felt heat | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Miss | ×1.2 | ×1.45 | ×1.75 | ×2.0 |
+    | Short on target, the same rating in both (clean → full heat) | 92 → ~83% | 86 → ~61% | 78 → ~39% | 66 → ~24% |
+
+    A 99 in both with a free rusher at 1 yd feels 0.6 and pays about ×1.12. Ball speed under heat stays arm
+    strength's (a big arm still flicks it).
+  - **Hit as he throws** (new). A rusher reaching arm's length during his release (release speed sets how long)
+    hits the throw: miss ×2.0 / 2.4 / 2.8 / 3.2 and ball speed −20 / 27 / 33 / 38% at 99 / 75 / 50 / 30. A wobbly,
+    short ball: tips and interceptions come from the miss; never grounding (Passing Scheme Bible Part 4). Hit before
+    his arm moves forward: a sack, or a strip sack (to expand).
+  - **Creation.** The passing group's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** The throw with heat on him. What he feels and decides: pocket presence.
+  - **Scouting.** No drill; read from tape: **"Stands in and delivers"** (+3–5), **"Throws well under duress"**
+    (+6), **"Delivers in a phone booth"** (elite), **"Mechanics break down under pressure"** (−3–5), **"Falls apart
+    when hit"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Play fake** (`play_fake`). How long play action fools defenders (against their reading the offense), and how well
   pump fakes work. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Break sack** (`break_sack`). Shaking a rusher who has a hand on him; **owns slipping a sack at arm's reach

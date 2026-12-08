@@ -351,6 +351,13 @@ From **throw on the run** and **throwing hand** (Locked 2026-12-08; every number
     (pocket.cpp's "doesn't feel him", twice as likely for one behind him or on his blind side) becomes his back
     side by hand.
 
+From **throw under pressure** (Locked 2026-12-08; every number marked for tuning):
+109. **The heat term** (passplay.cpp:1786, ×(1 + felt × 0.6 × max(0.2, 1 − 2 × (r − 0.75)))): stays on felt heat;
+    ×1.2 / 1.45 / 1.75 / 2.0 at full felt heat, continuous.
+110. **Hit as he throws (new, not built today):** a rusher reaching arm's length during the release (release_ticks_)
+    hits the throw: miss ×2.0 / 2.4 / 2.8 / 3.2, ball speed −20 / 27 / 33 / 38%; never grounding (Part 4's rule);
+    logged in the play report. Before the arm moves forward it stays a sack.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -608,6 +615,10 @@ From **throw on the run** and **throwing hand** (Locked 2026-12-08):
 95. **Scout lines:** "Accurate on the move" (+3 to 5), "Makes throws on the run" (+6), "Elite off-platform"
     (elite), "Needs his feet set" (−3 to 5), "Erratic on the move" (−6 or more).
 
+From **throw under pressure** (Locked 2026-12-08):
+96. **Scout lines:** "Stands in and delivers" (+3 to 5), "Throws well under duress" (+6), "Delivers in a phone
+    booth" (elite), "Mechanics break down under pressure" (−3 to 5), "Falls apart when hit" (−6 or more).
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).
@@ -623,3 +634,6 @@ From **hand size** (Locked 2026-12-06):
 
 From **throwing hand** (Locked 2026-12-08):
 5. **Mirror the throwing motion for a left-handed thrower.**
+
+From **throw under pressure** (Locked 2026-12-08):
+6. **A hit-as-he-throws animation** (the rusher's arm on the QB mid-release, a wobbly ball).
