@@ -216,6 +216,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     - **Press:** how far out the corner can land his jam.
     - **Breakups:** reaching in at the catch point.
     - **Batted balls:** the lane's width (height entry).
+    - **Stiff arm:** how far out his shove reaches (stiff arm entry, 2026-12-08).
     Length helps; it never wins on its own. **Blocking engagements are not changed by arm length** (Rob 2026-12-06:
     "first hands" dropped; every block engages at the same distance).
   - **Tendencies.** Pushes none.
@@ -1181,8 +1182,34 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Stiff arm** (`stiff_arm`). The move, separate from break tackle and leg drive (a long receiver with a mean stiff
-  arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Stiff arm** (`stiff_arm`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** The arm shove: he locks his arm out into a tackler **in front of him or to his side**, up to
+    level with him (not behind), to keep him off his body and push him away, with the arm on the tackler's side. Not
+    tearing free (break tackle), not running through him (leg drive), not the force (strength). Its own move (a long
+    receiver with a mean stiff arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms).
+  - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
+  - **Ball hand.** He may have to switch the ball to the far arm first; details to come in the Tackling Bible (#179).
+  - **Standard**, every number **marked for tuning**:
+    - **One factor:** sa = 1 + 1.5 × (stiff arm − 0.75), ×1.36 / 1.0 / 0.63 / 0.33 at 99 / 75 / 50 / 30, drives the
+      miss (+0.10 × sa), the wrap (−0.25 × sa) and the shove.
+    - **The shove:** a base force × his strength × sa (today a flat 900 + 900 × stiff arm N). The tackler's weight and
+      speed resist it through the physics; his balance decides whether he stays up.
+    - **Closing momentum:** the miss and wrap help × clamp(1.4 − 0.4 × p ÷ p₀, 0.6, 1.4), p the tackler's weight ×
+      his speed into the carrier, p₀ = 100 kg × 4 m/s. A heavy man flying straight in ×0.6; a pursuer from the side
+      closes little, so the sideline stiff arm works even against a fast chaser.
+    - **Reach:** 1.6 m + his arm length over his position's average (added to arm length's reach list).
+  - **The computer leans to his best moves:** the front-on mix (juke 0.45 / spin 0.10 / stiff arm 0.30 / truck
+    0.15) each × (1 + 1.0 × (that move's rating − 0.75)), rescaled; seeks contact still sets power against finesse.
+    The power runner's take-on (stiff arm 2/3, truck 1/3) leans by stiff arm against leg drive. From the side, about
+    to be caught: juke, spin or stiff arm, leaned the same way.
+  - **Creation.** Ball carrying's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** The shove. Tearing free: break tackle; the pile and the truck: leg drive.
+  - **Scouting.** No drill; read from tape: **"Good stiff arm"** (+3–5), **"Keeps tacklers off him"** (+6),
+    **"Vicious stiff arm"** (elite), **"Weak stiff arm"** (−3–5), **"Never uses his off hand"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Juke** (derived, display only): one number made of the five moves below; click it to see them (02 2a). **Audit: pending.**
   - **Spin** (`spin`), **Dead leg** (`dead_leg`), **Jump cut** (`jump_cut`), **Hurdle** (`hurdle`), **Stop and go**
     (`stop_and_go`). Each its own move, used by situation (#89 tier 3; rulebook 18's tackle rework; the human's

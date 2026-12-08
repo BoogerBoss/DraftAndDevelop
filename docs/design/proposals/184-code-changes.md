@@ -417,6 +417,19 @@ From **leg drive** (Locked 2026-12-08; every number marked for tuning):
     Calibrate yards after contact by position (backs about 2.8–3.0).
 129. **Rename** `trucking` → `leg_drive` on the sim card and every read (with management's item 104).
 
+From **stiff arm** (Locked 2026-12-08; every number marked for tuning):
+130. **One factor and the shove** (contact.cpp:530 sa; :852 shove, 900 + 900 × stiff arm N): sa drives the miss,
+    the wrap and the shove; the shove = a base × strength × sa (base set so a 75 / 75 carrier keeps today's ~1,575 N).
+131. **Front and side** (contact.cpp:531, :533, :850, front > 0.2): up to level with him (front ≥ 0), not behind. The
+    side branch (contact.cpp:286, juke 0.75 / spin 0.25) adds the stiff arm, leaned by item 134.
+132. **Reach:** 1.6 m + arm length over his position's average (needs the body's arm length on the card).
+133. **Closing momentum (new):** the miss and wrap help × clamp(1.4 − 0.4 × p ÷ 400, 0.6, 1.4), p = tackler mass ×
+    his speed toward the carrier (kg·m/s).
+134. **The move mix leans to his best moves** (contact.cpp:293–311): each share × (1 + 1.0 × (its rating − 0.75)),
+    rescaled, seeks contact kept; the juke chance's take-on (contact.cpp:49, stiff arm 2/3, truck 1/3) leaned by stiff
+    arm against leg drive.
+135. **Ball hand (note):** the stiff arm may need the ball in the far arm; the switch and its cost come with #179.
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -707,6 +720,10 @@ From **leg drive** (Locked 2026-12-08):
     (−3 to 5), "No push after contact" (−6 or more).
 104. **Rename** `trucking` → `leg_drive` in ratings.json, player data and saves (a migration for old saves), with
     the sim's item 129.
+
+From **stiff arm** (Locked 2026-12-08):
+105. **Scout lines:** "Good stiff arm" (+3 to 5), "Keeps tacklers off him" (+6), "Vicious stiff arm" (elite), "Weak
+    stiff arm" (−3 to 5), "Never uses his off hand" (−6 or more).
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
