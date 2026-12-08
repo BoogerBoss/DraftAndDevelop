@@ -36,6 +36,7 @@ struct FrontTodo {
     int id = 0;
     std::string text, recommendation;
     bool decision = false;      // a decision waits for you (else an FYI)
+    std::string kind;           // "depth_holes": your chart's empty starting spots (accepting hands it to the head coach)
 };
 
 struct FrontStanding {
