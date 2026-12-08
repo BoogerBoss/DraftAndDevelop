@@ -1210,7 +1210,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Juke** (derived, display only): one number made of the five moves below; click it to see them (02 2a). **Audit: pending.**
+- **Juke** (derived, display only): one number made of the five moves below; click it to see them (02 2a). **Parked
+  2026-12-08** (Rob) for the juke type rework, review 4 at the end of #184.
   - **Spin** (`spin`), **Dead leg** (`dead_leg`), **Jump cut** (`jump_cut`), **Hurdle** (`hurdle`), **Stop and go**
     (`stop_and_go`). Each its own move, used by situation (#89 tier 3; rulebook 18's tackle rework; the human's
     button per move is #178). Locked 2026-11-16 (02 2a); per-move definitions: Not set (the Tackling Bible, #179). **Audit: pending.**
@@ -2231,6 +2232,18 @@ Done after every entry is ruled (Rob 2026-12-07).
    alone 0–12%), though slow-reacting athletes should stink. **The goal is to replace the mental roll's talent link**
    (Part 12) with that balanced overall: the overall, the draft board and development then sort the mind by its real
    value.
+4. **The juke type rework** (Rob 2026-12-08: the juke and its five moves parked for a full rework). The draft ruling
+   shown that day, as a starting point:
+   - Juke stays a derived average of the five; the per-move definitions (dead leg, jump cut, spin, hurdle, stop and
+     go) and the situation read (hurdle over a man going low, stop and go from the side or behind, jump cut under
+     6 m/s, dead leg at speed; vision picks the right one, the wrong one keeps 40%).
+   - The skill curve's flat floor (clamp(1 + 3 × (r − 0.75), 0.1, 2)) to e^(2.5 × (r − 0.75)), ×1.82 / 1.0 / 0.54 /
+     0.32 at 99 / 75 / 50 / 30.
+   - The spin's flat +0.12 miss and −0.20 wrap rated; its spin-out of an arm tackle a contest like break tackle's.
+   - Each move's physical partner (dead leg change of direction, jump cut quickness, stop and go acceleration, spin
+     balance, hurdle jumping; a short hurdle clips the tackler); today only the jump cut folds in quickness.
+   - Scout lines per move.
+   Ties to #178 (a button per move) and #179 (the Tackling Bible).
 
 # Known gaps (for #184)
 Found while building this bible; each goes to the audit, and fixes to the session that owns the code.
