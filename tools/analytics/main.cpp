@@ -27,6 +27,7 @@
 
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/analytics_ingest.h"
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/sim_bridge.h"
@@ -458,7 +459,7 @@ std::string fmt_row(const Row& r)
 MetricValue value_on(const World& w, const MetricDef& m, const PCounts* pc, const TCounts* tc, const std::string& id, int season, int half)
 {
     if (m.team) return an_team_metric(w, m, *tc, id, season, half);
-    if (m.id == "war") { // per credited play (a half has no WAR of its own)
+    if (m.id == "war" || m.id == "surplus") { // per credited play (a half has no WAR or surplus of its own)
         MetricValue v;
         v.sample = at(*pc, PC::credit_plays);
         if (v.sample <= 0) return v;
@@ -680,6 +681,37 @@ int main(int argc, char** argv)
         lo = hi = qLo = qHi = 0;
         const std::size_t k = v.size() / 3;
         if (k == 0) return false;
+    // D3 surplus value, the last season (the live contracts): the price of a win, team surplus against wins, and
+    // productive rookie deals against the richest contracts
+    {
+        analytics_war(w, last);
+        analytics_surplus(w, last);
+        const double price = an_win_price(w, last);
+        rows.push_back({"surplus", "Price of a win, the last season (% of that season's cap; placeholder band)", 100.0 * price / std::max(1.0, static_cast<double>(league_cap(w, last))), 6, 25, true, "$" + f2(price / 1e6) + "M"});
+        std::vector<double> sur, tw;
+        double league = 0;
+        if (const auto ts = R.teams.find(last); ts != R.teams.end())
+            for (const auto& [id, t] : ts->second) {
+                const AnTeamSurplus x = an_team_surplus(w, id, last);
+                sur.push_back(x.total);
+                tw.push_back(at(t.c, TC::wins) + 0.5 * at(t.c, TC::ties));
+                league += x.total;
+            }
+        rows.push_back({"surplus", "Team surplus against wins (correlation)", pearson(sur, tw), 0.3, 1.0});
+        rows.push_back({"surplus", "League's total surplus, the last season ($M; the minimum-salary part of every cap hit, below zero)", league / 1e6, 0, 0, false});
+        double rookie = 0, rich = 0;
+        int nr = 0, nrich = 0;
+        std::vector<std::pair<double, std::string>> hits;
+        for (const auto& [id, c] : w.contracts) {
+            const Player* p = w.player(id);
+            if (!p || p->teamId != c.teamId || !w.analytics.surplus[last].count(id)) continue;
+            hits.emplace_back(static_cast<double>(cap_hit(w, c, last)), id);
+            if ((c.kind == "rookie" || c.kind == "udfa") && an_war(w, id, last) > 0.3) { rookie += an_surplus(w, id, last); ++nr; }
+        }
+        std::sort(hits.rbegin(), hits.rend());
+        for (std::size_t i = 0; i < 40 && i < hits.size(); ++i) { rich += an_surplus(w, hits[i].second, last); ++nrich; }
+        rows.push_back({"surplus", "Productive rookie deals' mean surplus less the 40 richest contracts' ($M)", nr && nrich ? (rookie / nr - rich / nrich) / 1e6 : 0.0, 0.0, 1e9});
+    }
         for (std::size_t i = 0; i < k; ++i) { lo += v[i].second; qLo += v[i].first; hi += v[v.size() - 1 - i].second; qHi += v[v.size() - 1 - i].first; }
         lo /= static_cast<double>(k); hi /= static_cast<double>(k); qLo /= static_cast<double>(k); qHi /= static_cast<double>(k);
         return true;

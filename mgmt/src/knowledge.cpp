@@ -1,4 +1,5 @@
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/hot_seat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -299,9 +300,15 @@ Belief believed(const World& w, const std::string& team, const Player& p)
         b.overall = band.first;
         b.overallSd = 0; // your own players: no discount (the band is what your staff show, not a reason to doubt him)
     } else {
-        // inside the band the team would show (#25 section 3): half its half-width, by the director's judging
-        b.overallSd = others_half_width(fs, fb * 100.0) * 0.5 * (fs.skillHigh - judge / 20.0 * fs.skillSpan);
-        b.overall = p.overall + zo * b.overallSd;
+        // inside the band the team would show (#25 section 3): half its half-width, by the director's judging. The
+        // new-year reset (Rob 2026-12-07): leaning toward last year's overall like his own team's band from the new
+        // league year, wider from the offseason programme, fading with his games this season (an offseason change is
+        // hidden from everyone)
+        const Json& SB = w.healthData.at("seasonBands");
+        const double open = others_new_year_open(w, team, p);
+        const double last = p.prevOverall > 0 ? p.prevOverall : p.overall;
+        b.overallSd = others_half_width(fs, fb * 100.0) * 0.5 * (fs.skillHigh - judge / 20.0 * fs.skillSpan) * (1.0 + others_new_year_widen(w) * open);
+        b.overall = p.overall + SB.value("othersLean", 1.0) * open * (last - p.overall) + zo * b.overallSd;
     }
     // potential: a quarter of the band the team would show (its width comes from his years and the %, #25 section 4),
     // by the judge's Projection: tight on an established veteran, loose on an unknown youngster
@@ -338,7 +345,8 @@ double risk_quantile(const World& w, const std::string& team)
     const RosterPolicy& P = w.policy;
     const auto it = w.teams.find(team);
     const double a = std::clamp(static_cast<double>(it == w.teams.end() ? 10 : it->second.philosophy.get("aggressive")), 1.0, 20.0);
-    return a <= 10 ? P.riskCautious + (P.riskBalanced - P.riskCautious) * (a - 1) / 9.0 : P.riskBalanced + (P.riskAggressive - P.riskBalanced) * (a - 10) / 10.0;
+    const double q = a <= 10 ? P.riskCautious + (P.riskBalanced - P.riskCautious) * (a - 1) / 9.0 : P.riskBalanced + (P.riskAggressive - P.riskBalanced) * (a - 10) / 10.0;
+    return std::clamp(q + hot_seat_risk_shift(w, team), 0.02, 0.98); // #125: All in prices the upside, Play it safe the downside
 }
 
 Belief risk_read(const World& w, const std::string& team, const Player& p)

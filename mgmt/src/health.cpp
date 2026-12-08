@@ -8,6 +8,8 @@
 #include <set>
 
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/knowledge.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/owner.h"
@@ -800,6 +802,27 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
     double centre = p.overall + B.value("lastYearLean", 1.0) * left * (last - p.overall) + err;
     centre = std::clamp(centre, p.overall - width, p.overall + width);
     return {centre, width};
+}
+
+double others_new_year_widen(const World& w)
+{
+    const Json& B = H(w).at("seasonBands");
+    const std::string from = B.value("othersWidenFrom", std::string());
+    if (!from.empty() && w.today < w.year.day_of(from)) return 0.0; // free agency's rush reads them unwidened
+    return B.value("othersWiden", 0.5);
+}
+
+double others_new_year_open(const World& w, const std::string& team, const Player& p)
+{
+    const Json& B = H(w).at("seasonBands");
+    const double reveal = B.value("othersRevealSnaps", 8.0);
+    double seen = preseason_snaps(w, p);
+    if (const auto f = w.files.find(p.id); f != w.files.end())
+        for (const auto& l : f->second.seasons)
+            if (l.season == w.year.season) seen += l.snaps; // every team he played for this season
+    if (!team.empty())
+        if (const Known* k = known_of(w, team, p.id); k && k->jointSeason == w.year.season) seen += k->jointSeen;
+    return reveal <= 0 ? 0.0 : std::clamp(1.0 - seen / reveal, 0.0, 1.0);
 }
 
 // ------------------------------------------------------------------ coach traits

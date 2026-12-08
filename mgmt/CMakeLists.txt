@@ -62,6 +62,7 @@ add_library(footballmgmt
     src/fa_pool.cpp
     src/injured_list.cpp
     src/direction.cpp
+    src/hot_seat.cpp
     src/trade_review.cpp
     src/relations.cpp
     src/room.cpp
@@ -96,6 +97,7 @@ add_library(footballmgmt
     src/schemes.cpp
     src/class_tiers.cpp
     src/practice.cpp
+    src/preseason.cpp
     src/reports.cpp
     src/duties.cpp
     src/knowledge.cpp
@@ -205,6 +207,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_roster.cpp
         tests/test_depth.cpp
         tests/test_contracts.cpp
+        tests/test_pay_cuts.cpp
         tests/test_draft.cpp
         tests/test_gm_philosophy.cpp
         tests/test_agents.cpp
@@ -218,7 +221,12 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_injured_list.cpp
         tests/test_nagging.cpp
         tests/test_direction.cpp
+        tests/test_hot_seat.cpp
+        tests/test_fog_debug.cpp
         tests/test_trade_probes.cpp
+        tests/test_trade_carousel.cpp
+        tests/test_preseason.cpp
+        tests/test_preseason_plan.cpp
         tests/test_relations.cpp
         tests/test_room.cpp
         tests/test_promises.cpp

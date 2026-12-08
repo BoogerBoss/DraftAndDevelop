@@ -2,10 +2,12 @@
 // tidbits, game-day advice and the AI's valuation blend. Built with the sim (footballmgmt_play).
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/analytics_ingest.h"
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/game_session.h"
@@ -181,6 +183,54 @@ TEST_CASE("#14 B6: WAR - replacement level near zero, the starters above it, a f
     REQUIRE(n > 20);
     CHECK(above > n / 2); // the regulars mostly beat the 20th percentile
     CHECK(an_war_range(L.w) > 0);
+}
+
+TEST_CASE("#14 D3 surplus value: WAR in dollars at the league's price of a win, less his cap hit so far; rookie deals beat the richest [slow]")
+{
+    Lab L;
+    L.through_week(6);
+    World& w = L.w;
+    const int season = w.year.season;
+    analytics_surplus(w, season); // today's rosters (moves since the weekly pass)
+    const double price = an_win_price(w, season);
+    MESSAGE("price of a win $" << price / 1e6 << "M");
+    REQUIRE(price > 0);
+    CHECK(std::isfinite(price));
+    REQUIRE(w.analytics.surplus.count(season));
+    // every player under contract has one; it is his WAR x the price less his cap hit for the share his team has played
+    double rookie = 0, rich = 0;
+    int nr = 0, nrich = 0;
+    std::vector<std::pair<double, std::string>> hits;
+    for (const auto& [id, c] : w.contracts) {
+        const Player* p = w.player(id);
+        if (!p || p->teamId != c.teamId || p->status != Status::Roster) continue;
+        REQUIRE(w.analytics.surplus.at(season).count(id));
+        const double sur = an_surplus(w, id, season);
+        CHECK(std::isfinite(sur));
+        hits.emplace_back(static_cast<double>(cap_hit(w, c, season)), id);
+        if ((c.kind == "rookie" || c.kind == "udfa") && an_war(w, id, season) > 0.1) { rookie += sur; ++nr; } // six weeks in
+    }
+    std::sort(hits.rbegin(), hits.rend());
+    for (std::size_t i = 0; i < 40 && i < hits.size(); ++i) { rich += an_surplus(w, hits[i].second, season); ++nrich; }
+    REQUIRE(nr > 5);
+    MESSAGE("productive rookie deals: mean $" << rookie / nr / 1e6 << "M; the 40 richest: mean $" << rich / nrich / 1e6 << "M");
+    CHECK(rookie / nr > rich / nrich);
+    // a game's figure and the team view
+    const std::string id = hits.front().second, team = w.player(id)->teamId;
+    const int games = w.analytics.surplus.at(season).at(id).second;
+    REQUIRE(games > 0);
+    CHECK(an_surplus_per_game(w, id, season) == doctest::Approx(an_surplus(w, id, season) / games));
+    const AnTeamSurplus t = an_team_surplus(w, team, season);
+    CHECK(t.players > 40);
+    CHECK(t.bestValue >= t.worstValue);
+    const auto card = analytics_team_card(w, team);
+    REQUIRE(card.contains("surplus"));
+    CHECK(card["surplus"]["rank"].get<int>() >= 1);
+    // the hub's metric, in dollars
+    const MetricDef* m = nullptr;
+    for (const auto& d : w.analytics.defs) if (d.id == "surplus") m = &d;
+    REQUIRE(m);
+    CHECK(an_format(*m, -1.24).find("-$1.2") == 0);
 }
 
 TEST_CASE("#14 B7: tidbits come from the director, by his quality; none without one [slow]")

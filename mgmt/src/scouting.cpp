@@ -189,6 +189,13 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
             if (!p || p->status == Status::DraftProspect || p->teamId == teamId) continue;
             const auto [pct, lead] = scouted(*p, W ? known_pct(*W, teamId, *p, TrFootball) : pro_floor_static(fs, *p));
             AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, true, st.seed, st.season};
+            if (W) { // the new-year reset (Rob 2026-12-07): the same read the AI has of him
+                const Json& SB = W->healthData.at("seasonBands");
+                ctx.othersOpen = others_new_year_open(*W, teamId, *p);
+                ctx.othersLean = SB.value("othersLean", 1.0);
+                ctx.othersWiden = others_new_year_widen(*W); // from the offseason programme
+                ctx.othersLast = p->prevOverall;
+            }
             tracks(*p, ctx);
             tk.players.push_back(assess(fs, pd, *p, ctx));
         }

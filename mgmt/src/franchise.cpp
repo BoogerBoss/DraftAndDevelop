@@ -5,6 +5,7 @@
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
@@ -238,18 +239,23 @@ void register_waiver_interest(World& w)
             const double margin = w.policy.claimMargin * (need_open(w, t.id, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
             if (claim_value(w, t.id, p) > worst + margin) w.waiverInterest[p.id].insert(t.id); // #58 A3: after his contract's cost
         }
-        // #58 A3: a rare blocking claim, just ahead of a division rival that wants him
-        if (auto it = w.waiverInterest.find(p.id); it != w.waiverInterest.end() && !it->second.empty()) {
+        // #58 A3: a rare blocking claim, just ahead of a division rival it guesses wants him (Rob 2026-12-02: a guess
+        // from what it can see; no team's real claim, the human team's included, is read to decide it)
+        {
             const auto order = waiver_order(w);
-            const std::vector<std::string> wants(it->second.begin(), it->second.end());
-            for (const auto& t : order)
-                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, wants, order)) {
-                    it->second.insert(t);
+            auto& claims = w.waiverInterest[p.id];
+            for (const auto& t : order) {
+                std::string rival;
+                if (!claims.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, order, &rival)) {
+                    if (!claims.count(rival)) ++w.blockClaimsWasted; // the soak's tally only: the rival never wanted him
+                    claims.insert(t);
                     blockedToday.insert(t);
                     ++w.blockClaims;
                     w.log_tx(t, "blocking_claim", p.id, "claims him ahead of a division rival");
                     break;
                 }
+            }
+            if (claims.empty()) w.waiverInterest.erase(p.id);
         }
     }
 }
@@ -472,6 +478,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     staff_pool_jobs_ended(W);
     for (const auto& t : W.L.teams) duties_ai_layout(W, t.id); // the QC coaches take their duties
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
+    build_all_depth_charts(W); // Rob 2026-12-07: every club's chart exists from league creation (one continuous chart)
     begin_league_year(W, season);
     generate_initial_contracts(W);
     ensure_picks(W);
@@ -492,6 +499,7 @@ static std::vector<std::string> retiring;
 void begin_league_year(World& w, int season)
 {
     analytics_new_league_year(w); // #14: old game logs and halves go
+    preseason_new_league_year(w); // Rob 2026-12-07: last year's preseason games and joint practices; the Preseason plan opens
     const bool first = w.year.season == 0;
     if (!first) {
         const int last = w.year.season;
@@ -847,6 +855,7 @@ void play_game_day(World& w)
     for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
         if (w.year.weekGames[i] == w.today) wk = static_cast<int>(i) + 1;
     if (wk == 0) return;
+    GameDayCharts gameCharts(w); // your chart's holes and injured covered by the head coach for today only (Rob 2026-12-07)
     std::set<std::string> playing;
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) { playing.insert(g.home); playing.insert(g.away); }
@@ -959,6 +968,7 @@ void play_game_day(World& w)
 void play_playoffs_if_due(World& w)
 {
     if (w.year.playoffRounds.empty() || w.today != w.year.playoffRounds.front() || w.season.complete) return;
+    GameDayCharts gameCharts(w); // Rob 2026-12-07
     depth_game_day(w, "playoffs"); // #12
     const auto strength = healthy_strength(w);
     const int season = w.year.season;
@@ -1071,6 +1081,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
             else if (e->id == "december_projection" || e->id == "cap_day" || e->id == "annual_meeting") timeline_calendar_event(W, e->id); // group 10 M1
+            else if (e->id == "offseason_phase1") { prof::mark("preseason_plan_book"); preseason_plan_book(W); } // Rob 2026-12-07: the Preseason plan closes; the head coaches book
             else if (e->id == "camp") {
                 prof::mark("ai_individual_training"); ai_individual_training(W); // MG25
                 prof::mark("camp_opening_meetings"); camp_opening_meetings(W);  // MG29
@@ -1084,7 +1095,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
-                prof::mark("joint_practices_book"); joint_practices_book(W);   // #19: joint-practice partners for camp
+                // (the Preseason plan books in the offseason programme; a league that began after it books here)
+                prof::mark("preseason_plan_book"); if (W.preseasonBookedSeason != W.year.season) preseason_plan_book(W);
                 prof::mark("ai_core_extensions"); ai_core_extensions(W);
                 prof::mark("ai_room_extensions"); ai_room_extensions(W);     // cap-use fix: room-rich teams extend early and front-load
             }
@@ -1143,6 +1155,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("grades_season_end"); grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 prof::mark("gm_philosophy_season_end"); gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
                 prof::mark("directions_season_review"); directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
+                prof::mark("hot_seat_season_review"); hot_seat_season_review(W); // #125: a hot seat that lasts is rolled again (after the direction pick)
                 prof::mark("relations_season_end"); relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 prof::mark("agents_season_end"); agents_season_end(W);        // #42: relationships fade; agents' careers move
                 prof::mark("tendencies_season_end"); tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
@@ -1172,6 +1185,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         prof::mark("staff_requests_window"); if (W.today == W.year.day_of("draft_day3") + 1) { staff_requests_window(W, "after_draft"); ai_book_clinics(W); } // #13: the second window; clinics open
         step = "directions_daily";
         prof::mark("directions_daily"); directions_daily(W); // #80: a team without a direction picks one; the deadline weeks' re-pick
+        prof::mark("hot_seat_daily"); hot_seat_daily(W); // #125: AI GMs at Low or Very low standing respond
         // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason
         {
             prof::mark("trade day check"); bool tradeDay = false;
@@ -1255,13 +1269,17 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         prof::mark("season_snapshot"); if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
             step = "season_snapshot";
+            GameDayCharts gameCharts(W); // (the game's charts: your holes covered; yours is put back after)
             prof::mark("build_all_depth_charts"); build_all_depth_charts(W); // (London fix: the snapshot reads the charts the game will use, as play_game_day builds them)
             prof::mark("take_season_snapshot"); take_season_snapshot(W);
         }
+        step = "play_preseason_if_due";
+        prof::mark("play_preseason_if_due"); play_preseason_if_due(W); // Rob 2026-12-07
         step = "play_game_day";
         prof::mark("play_game_day"); play_game_day(W);
         step = "play_playoffs_if_due";
         prof::mark("play_playoffs_if_due"); play_playoffs_if_due(W);
+        prof::mark("depth_daily"); depth_daily(W); // Rob 2026-12-07: head coaches' charts follow every move; yours loses who left
         step = "process_waivers";
         prof::mark("process_waivers"); process_waivers(W);
         step = "pool_week";

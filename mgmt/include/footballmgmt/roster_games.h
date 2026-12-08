@@ -41,18 +41,30 @@ void ai_poach_week(World& w);
 
 // A3: his value to `team` after the cost of his contract (claiming takes it on).
 double claim_value(const World& w, const std::string& team, const Player& p);
-// A3: may `team` claim him mainly to block `rival` (a division rival just behind in the order that wants him)?
-bool blocking_claim(const World& w, const std::string& team, const Player& p, const std::vector<std::string>& interested, const std::vector<std::string>& order);
+// A3 (Rob 2026-12-02): `team`'s guess (0-1) that `rival` will claim him, from what it can see: the rival's healthy depth
+// at his group, whether it just filled that need, his contract, and `team`'s own scouts' read of him and of the rival's
+// players (a player it knows badly is guessed more loosely). Likely only when the rival is short of its minimum there
+// (a rival with full depth: at most 0.11, fitted to the cut-down). It never reads the rival's real claim decision.
+double guessed_claim_want(const World& w, const std::string& team, const std::string& rival, const Player& p);
+// A3: may `team` claim him mainly to block a division rival just behind in the order that it guesses wants him (at
+// "Likely" or better)? `rival` gets that team's id. No other team's claims are read, the human team's included.
+bool blocking_claim(const World& w, const std::string& team, const Player& p, const std::vector<std::string>& order, std::string* rival = nullptr);
 
 // A2: would `team` stash this cut (PS-eligible and close to its weakest kept at the group)?
 bool would_stash(const World& w, const std::string& team, const Player& p);
 // A2: how many cuts a team stashes at the cut-down (its best stashable cuts)
 int stash_limit(const World& w);
-// A2: the chance he comes back to `team`'s practice squad if he clears waivers.
+// A2: the chance he comes back to `team`'s practice squad if he clears waivers (the real odds: other teams' own reads).
 double stash_return_chance(const World& w, const std::string& team, const Player& p);
+// The fog (Rob 2026-12-06): the same odds as `team`'s staff estimate them, from what it can see (its own read of him and
+// of the other teams' healthy players at his group). The cut-down screen shows this.
+double stash_return_estimate(const World& w, const std::string& team, const Player& p);
+// The weakest healthy player at `group` on `team`, as `viewer` reads him (0 if none).
+double visible_weakest(const World& w, const std::string& viewer, const std::string& team, const std::string& group);
 // A2: he cleared waivers; a stashing team gets him back by odds (signed to its practice squad), else he's open.
 void stash_cleared(World& w, const std::string& playerId);
-// A2/#12: the teams that would claim him (by claim value), best first, up to the setting's `takers`.
+// A2/#12: the teams `fromTeam`'s staff think would claim him (his claim value as it reads him against each team's
+// weakest healthy player there as it reads them), best first, up to the setting's `takers`. Never another team's own read.
 std::vector<std::string> likely_takers(const World& w, const std::string& fromTeam, const Player& p);
 
 } // namespace fmgmt

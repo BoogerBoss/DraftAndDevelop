@@ -298,6 +298,10 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     k.exact = exact;
     const KeyedNoise kn{ctx.seed ^ Rng::hash("fog/" + ctx.teamId)};
     const std::string base = truth.id + "/";
+    // the new-year reset for another team's player (Rob 2026-12-07): a wider read leaning toward last year's overall
+    const bool reset = !own && truth.status != Status::DraftProspect && ctx.othersOpen > 0;
+    const double widen = reset ? 1.0 + ctx.othersWiden * ctx.othersOpen : 1.0;
+    const double lean = reset && ctx.othersLast > 0 ? ctx.othersLean * ctx.othersOpen * (ctx.othersLast - truth.overall) : 0.0;
     const bool expert = std::find(sc.expertise.begin(), sc.expertise.end(), truth.group) != sc.expertise.end();
     auto skill = [&](Area a) {
         const double s = a == Area::Physical ? sc.athleticism : a == Area::Technical ? sc.technique : sc.mental;
@@ -306,7 +310,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     auto err = [&](double sk, double atPct) {
         if (exact) return 0.0;
         const double e = (fs.noiseBase * (1.0 - atPct / 100.0) + fs.noiseFloor) * (fs.skillHigh - sk / 20.0 * fs.skillSpan);
-        return own ? std::min(e, ctx.ownHalfWidth * 0.5) : e; // own: the read sits inside his band
+        return own ? std::min(e, ctx.ownHalfWidth * 0.5) : e * widen; // own: the read sits inside his band
     };
     const double bias = bias_shift(fs, d, truth, sc);
     const double truePot = truth.overallPotential;
@@ -320,7 +324,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     auto estimate = [&](double atPct) {
         std::vector<double> est(d.ratings.size());
         for (std::size_t i = 0; i < d.ratings.size(); ++i) {
-            double e = truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard);
+            double e = truth.ratings[i] + lean + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard);
             if (own) e = clampd(e, truth.ratings[i] - ctx.ownHalfWidth, truth.ratings[i] + ctx.ownHalfWidth);
             est[i] = clampd(e, 0, 99);
         }
@@ -396,7 +400,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
 
     // Bands (#25): own players their seasonal half-width; others from the football %; potential the year width + margin
     if (pct > 0 || own) {
-        const double w = own ? ctx.ownHalfWidth : others_half_width(fs, pct);
+        const double w = own ? ctx.ownHalfWidth : others_half_width(fs, pct) * widen;
         k.overallHalfWidth = exact ? 0.0 : w;
         k.overallMeter = meter_current(fs, k.overallHalfWidth);
         const double o = exact ? truth.overall : estO;
@@ -490,7 +494,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     // #36 section 1: letters for everyone not on your team (prospects, other teams' players, free agents), the #36
     // share by %; your own players every rating as a number band (#25).
     const double reveal = own ? 1.0 : fs.letter_share(pct);
-    const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct);
+    const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct) * widen;
     for (std::size_t i = 0; i < d.ratings.size(); ++i) {
         if (kn.unit(base + "v" + std::to_string(i)) >= reveal) continue;
         double half = ratingHalf;

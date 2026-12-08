@@ -556,7 +556,7 @@ void league_stories(const World& w, const SimMatch& m, const SimEngine* engine, 
         if (tf != w.teams.end() && !m.request.playoff) {
             double att = 0, cap = 0;
             for (const GateRecord& g : tf->second.business.gates)
-                if (!g.playoff) att += g.attendance, cap += g.capacity;
+                if (!g.playoff && !g.preseason) att += g.attendance, cap += g.capacity;
             if (cap > 0 && att >= 0.98 * cap) pf["sellout"] = 1;
         }
     }

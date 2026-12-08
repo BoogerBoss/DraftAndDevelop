@@ -11,6 +11,7 @@
 #include <tuple>
 #include <unordered_map>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/rng.h"
 #include "footballmgmt/staff.h"
@@ -52,7 +53,7 @@ enum F : int {
     f_target_share, f_yprr, f_sep_catch, f_radot, f_yacoe, f_contested_rate, f_drop_rate,
     f_pbwr, f_beat_rate, f_sacks_allowed, f_stuff_behind, f_prwr, f_pressure_rate, f_sacks_per_pressure_d,
     f_run_stop_rate, f_missed_tackle_rate, f_tgt_per_cov, f_yds_per_cov, f_sep_allowed, f_rating_allowed,
-    f_fg_poe, f_net_punt, f_in20_rate, f_war,
+    f_fg_poe, f_net_punt, f_in20_rate, f_war, f_surplus,
     f_adj_off, f_adj_def, f_pass_epa, f_run_epa, f_def_pass_epa, f_def_run_epa, f_st_epa, f_success_d1, f_success_d3,
     f_rz_td, f_early_pass_rate, f_pace, f_blitz_rate, f_box_avg, f_pers_11, f_pers_12, f_play_action_rate, f_exp_wins,
     f_one_score, f_luck, f_fourth_go_rate, f_fourth_agree, f_decision_wp,
@@ -73,7 +74,7 @@ const std::unordered_map<std::string, int>& formula_ids()
         {"sacks_per_pressure_d", f_sacks_per_pressure_d}, {"run_stop_rate", f_run_stop_rate},
         {"missed_tackle_rate", f_missed_tackle_rate}, {"tgt_per_cov", f_tgt_per_cov}, {"yds_per_cov", f_yds_per_cov},
         {"sep_allowed", f_sep_allowed}, {"rating_allowed", f_rating_allowed}, {"fg_poe", f_fg_poe}, {"net_punt", f_net_punt},
-        {"in20_rate", f_in20_rate}, {"war", f_war}, {"adj_off", f_adj_off}, {"adj_def", f_adj_def}, {"pass_epa", f_pass_epa},
+        {"in20_rate", f_in20_rate}, {"war", f_war}, {"surplus", f_surplus}, {"adj_off", f_adj_off}, {"adj_def", f_adj_def}, {"pass_epa", f_pass_epa},
         {"run_epa", f_run_epa}, {"def_pass_epa", f_def_pass_epa}, {"def_run_epa", f_def_run_epa}, {"st_epa", f_st_epa},
         {"success_d1", f_success_d1}, {"success_d3", f_success_d3}, {"rz_td", f_rz_td}, {"early_pass_rate", f_early_pass_rate},
         {"pace", f_pace}, {"blitz_rate", f_blitz_rate}, {"box_avg", f_box_avg}, {"pers_11", f_pers_11}, {"pers_12", f_pers_12},
@@ -341,6 +342,17 @@ MetricValue an_player_metric(const World& w, const MetricDef& m, const PCounts& 
         v.value = an_war(w, id, season);
         return v;
     }
+    case f_surplus: {
+        // D3: his surplus value so far, $M (a season's, measured: WAR in dollars less his cap hit); WAR's sample
+        MetricValue v;
+        v.sample = C(PC::credit_plays);
+        if (v.sample <= 0 || id.empty() || an_win_price(w, season) <= 0) return v;
+        v.has = true;
+        const std::string g = an_group_of(w, id);
+        v.qualified = v.sample >= (g == "K" || g == "P" ? sv(S(w).value("war", Json::object()), "minKicks", 20) : th);
+        v.value = an_surplus(w, id, season) / 1e6;
+        return v;
+    }
     default: return {};
     }
 }
@@ -432,6 +444,7 @@ std::string an_format(const MetricDef& m, double v)
     else if (m.fmt == "s2") std::snprintf(b, sizeof b, "%.2f s", v);
     else if (m.fmt == "n1") std::snprintf(b, sizeof b, "%.1f", v);
     else if (m.fmt == "n0") std::snprintf(b, sizeof b, "%.0f", v);
+    else if (m.fmt == "m1") std::snprintf(b, sizeof b, v < 0 ? "-$%.1fM" : "$%.1fM", std::fabs(v));
     else std::snprintf(b, sizeof b, "%.2f", v);
     return b;
 }
@@ -490,6 +503,105 @@ void analytics_war(World& w, int season)
         const double level = r == rep.end() ? 0.0 : r->second;
         out[id] = static_cast<float>((at(ps.c, PC::epa_credit) + at(ps.c, PC::grade_sum) - level * sn) / ppw);
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// D3 surplus value
+
+namespace {
+// the share of the regular season a team has played (analytics.json surplus.regularGames), capped at 1
+double season_share(const World& w, int season, const std::string& team)
+{
+    const auto ts = w.analytics.teams.find(season);
+    if (ts == w.analytics.teams.end()) return 0;
+    const auto t = ts->second.find(team);
+    if (t == ts->second.end()) return 0;
+    const double games = sv(S(w).value("surplus", Json::object()), "regularGames", 17);
+    return std::min(1.0, static_cast<double>(at(t->second.c, TC::games)) / std::max(1.0, games));
+}
+int team_games(const World& w, int season, const std::string& team)
+{
+    const auto ts = w.analytics.teams.find(season);
+    if (ts == w.analytics.teams.end()) return 0;
+    const auto t = ts->second.find(team);
+    return t == ts->second.end() ? 0 : static_cast<int>(at(t->second.c, TC::games));
+}
+} // namespace
+
+void analytics_surplus(World& w, int season)
+{
+    auto& out = w.analytics.surplus[season];
+    out.clear();
+    w.analytics.winPrice[season] = 0;
+    const auto ws = w.analytics.war.find(season);
+    if (ws == w.analytics.war.end() || ws->second.empty()) return;
+    // the league's pay above the minimum salary (every player under contract, his cap hit), by the share played
+    double aboveMin = 0, share = 0;
+    int teams = 0;
+    for (const auto& t : w.L.teams) {
+        share += season_share(w, season, t.id);
+        ++teams;
+    }
+    share = teams ? share / teams : 0.0;
+    std::vector<std::pair<std::string, double>> hits; // id, cap hit (sorted by id: w.contracts is a map)
+    for (const auto& [id, c] : w.contracts) {
+        const Player* p = w.player(id);
+        if (!p || c.teamId.empty() || p->teamId != c.teamId) continue;
+        if (p->status != Status::Roster && p->status != Status::Reserve && p->status != Status::PracticeSquad) continue;
+        const double hit = static_cast<double>(cap_hit(w, c, season));
+        const int cred = w.files.count(id) ? w.files.at(id).credited : 0;
+        aboveMin += std::max(0.0, hit - static_cast<double>(minimum_salary(w, cred, season)));
+        hits.emplace_back(id, hit);
+    }
+    double war = 0;
+    for (const auto& [id, v] : ws->second) war += v;
+    if (share <= 0 || war <= 0) return;
+    const double price = aboveMin * share / war;
+    w.analytics.winPrice[season] = price;
+    for (const auto& [id, hit] : hits) {
+        const std::string& team = w.player(id)->teamId;
+        const auto wv = ws->second.find(id);
+        const double value = (wv == ws->second.end() ? 0.0 : wv->second) * price;
+        out[id] = {value - hit * season_share(w, season, team), team_games(w, season, team)};
+    }
+}
+
+double an_win_price(const World& w, int season)
+{
+    const auto it = w.analytics.winPrice.find(season);
+    return it == w.analytics.winPrice.end() ? 0.0 : it->second;
+}
+
+double an_surplus(const World& w, const std::string& id, int season)
+{
+    const auto s = w.analytics.surplus.find(season);
+    if (s == w.analytics.surplus.end()) return 0;
+    const auto it = s->second.find(id);
+    return it == s->second.end() ? 0.0 : it->second.first;
+}
+
+double an_surplus_per_game(const World& w, const std::string& id, int season)
+{
+    const auto s = w.analytics.surplus.find(season);
+    if (s == w.analytics.surplus.end()) return 0;
+    const auto it = s->second.find(id);
+    return it == s->second.end() || it->second.second <= 0 ? 0.0 : it->second.first / it->second.second;
+}
+
+AnTeamSurplus an_team_surplus(const World& w, const std::string& team, int season)
+{
+    AnTeamSurplus t;
+    const auto s = w.analytics.surplus.find(season);
+    if (s == w.analytics.surplus.end()) return t;
+    for (const auto& [id, v] : s->second) {
+        const Player* p = w.player(id);
+        if (!p || p->teamId != team) continue;
+        t.total += v.first;
+        if (t.players == 0 || v.first > t.bestValue) { t.best = id; t.bestValue = v.first; }
+        if (t.players == 0 || v.first < t.worstValue) { t.worst = id; t.worstValue = v.first; }
+        ++t.players;
+    }
+    return t;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1040,6 +1152,7 @@ void analytics_week(World& w, int week)
     if (!A.on) return;
     const int season = w.year.season;
     analytics_war(w, season);
+    analytics_surplus(w, season);
     analytics_percentiles(w, season, week);
     compute_signals(w, season);
     A.history.push_back(A.now);
@@ -1191,8 +1304,13 @@ OJson analytics_player_card(const World& w, const std::string& id)
             if (std::isnan(A.now.val.at(id)[mi])) continue;
             const MetricDef& m = A.defs[mi];
             OJson r = metric_row(w, id, mi);
-            const char* b = r["pct"].is_null() ? "Small sample" : m.id == "war" ? "Value" : m.better == "style" ? "Style" : "Efficiency";
+            const char* b = r["pct"].is_null() ? "Small sample" : m.group == "Value" ? "Value" : m.better == "style" ? "Style" : "Efficiency";
             if (m.id == "war") r["range"] = an_war_range(w);
+            if (m.id == "surplus") { // WAR's range in dollars ($M), and a game's figure
+                r["range"] = an_war_range(w) * an_win_price(w, A.now.season) / 1e6;
+                r["perGame"] = an_surplus_per_game(w, id, A.now.season) / 1e6;
+                r["winPrice"] = an_win_price(w, A.now.season) / 1e6;
+            }
             blocks[b].push_back(r);
         }
     card["blocks"] = blocks;
@@ -1244,6 +1362,19 @@ OJson analytics_team_card(const World& w, const std::string& team)
                 splits[k] = OJson{{"plays", std::lround(s.plays)}, {"yardsPerPlay", s.plays > 0 ? std::round(s.yards / s.plays * 10) / 10 : 0.0},
                                   {"epaPerPlay", s.plays > 0 ? std::round(s.epa / s.plays * 100) / 100 : 0.0}, {"success", s.plays > 0 ? std::lround(s.success / s.plays * 100) : 0}};
     card["splits"] = splits;
+    // D3 surplus value: the roster's, summed ($M), its rank in the league, the best and worst value, the price of a win
+    if (const double price = an_win_price(w, A.now.season); price > 0) {
+        const AnTeamSurplus t = an_team_surplus(w, team, A.now.season);
+        int rank = 1;
+        for (const auto& o : w.L.teams)
+            if (o.id != team && an_team_surplus(w, o.id, A.now.season).total > t.total) ++rank;
+        auto name = [&](const std::string& pid) { const Player* p = w.player(pid); return p ? p->name() : std::string(); };
+        auto m1 = [](double v) { return std::round(v / 1e5) / 10; };
+        card["surplus"] = OJson{{"total", m1(t.total)}, {"rank", rank}, {"of", static_cast<int>(w.L.teams.size())}, {"players", t.players},
+                                {"best", OJson{{"id", t.best}, {"name", name(t.best)}, {"value", m1(t.bestValue)}}},
+                                {"worst", OJson{{"id", t.worst}, {"name", name(t.worst)}, {"value", m1(t.worstValue)}}},
+                                {"winPrice", m1(price)}};
+    }
     return card;
 }
 

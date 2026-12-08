@@ -29,7 +29,9 @@
 
 namespace fmgmt {
 
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring };
+// PreseasonPlan: the offseason programme's first day (Rob 2026-12-07); DepthChart: the first preseason game, held while
+// your chart has a hole (fill it or hand the chart to the head coach)
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -141,6 +143,7 @@ public:
     Stop fast_forward(int day);                         // sims straight to `day` (or the first stop on / after it); staff decide everything
     // The stop a day would be (lookahead: a Saturday counts only if a decision is open now). None if no stop.
     Stop stop_on(int day, bool lookahead) const;
+    Stop depth_gate(int day) const; // the first preseason game while your chart has holes (Rob 2026-12-07)
     std::vector<std::string> last_sim;                  // summary of what the last Continue simulated
     // Stop (any thread): the running Continue / fast-forward returns at the end of the current day.
     std::atomic<bool> stop_request{false};
@@ -165,6 +168,14 @@ public:
     std::string set_depth(const std::string& package, const std::string& slot, const std::string& playerId);
     std::string clear_depth(const std::string& package, const std::string& slot);
     std::string move_depth(const std::string& package, const std::string& slot, int from, int to); // reorder within a slot's list
+    // Your chart (Rob 2026-12-07; depth.h): kept as you set it from the day you take the team; a player who leaves
+    // leaves a blank spot (a hole). set_depth / clear_depth / move_depth act on it directly; these place anyone at any
+    // place, blank a place, or hand the chart to the head coach (he keeps it and follows every move) or take it back.
+    // Holes in your starting spots hold Continue at the first preseason game (StopKind::DepthChart).
+    std::string set_depth_at(const std::string& package, const std::string& slot, int rank, const std::string& playerId);
+    std::string blank_depth(const std::string& package, const std::string& slot, int rank);
+    std::string delegate_depth(bool toHeadCoach);
+    std::vector<std::pair<std::string, std::string>> depth_holes() const;
     std::string sign_free_agent(const std::string& playerId);
     // #23 (group 10 M6): the Brand view - a new identity ({"name","primary","secondary","logo","concept"}) or a former
     // one restored (its index in brand_view's "identities"), unveiled on draft day; cancel before then
@@ -193,6 +204,14 @@ public:
     TradeValuation propose_trade(TradeProposal proposal, std::string& result);
     std::string todo_accept(int itemId);   // the staff's recommendation (an FYI: dismiss)
     std::string todo_delegate(int itemId); // the staff handle this item and every later one of its kind
+    // The Preseason plan (Rob 2026-12-07; preseason.h): open from the new league year to the end of the offseason
+    // programme's first day (its stop). Book with whoever you want; the head coach books what you leave open.
+    std::string preseason_book_game(int week, const std::string& opponent, bool home);
+    std::string preseason_cancel_game(int week);
+    std::string preseason_book_joint(const std::string& partner, bool host);
+    std::string preseason_cancel_joint(const std::string& partner);
+    std::string preseason_no_joint();
+    std::string preseason_delegate();
     const std::set<std::string>& delegated() const { return delegated_; }
 
     // --- save and load (the prototype's saves). Management can't write a World out yet, so a save is the league's
@@ -275,6 +294,7 @@ private:
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
     std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    int holesSeen_ = 0;                  // your chart's holes at the last check (a to-do when they grow)
     int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;
     bool userTrade_ = false;             // a trade you made or accepted is executing (the gate lets it through)

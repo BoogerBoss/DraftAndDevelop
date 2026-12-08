@@ -899,13 +899,18 @@ void joint_day_outcome(World& w, const std::string& host, JointBooking& hb, int 
             if (v == 0 && mb) ++mb->scouted;
             v += add;
             knowledge_gain(w, me, *p, {add * P(w).at("joint").value("knowledgeShare", 1.0), 0, 0}); // FS6: joint practice film
+            Known& kn = known(w, me, p->id); // the new-year reset fades for this team only (Rob 2026-12-07)
+            if (kn.jointSeason != w.year.season) { kn.jointSeason = w.year.season; kn.jointSeen = 0; }
+            kn.jointSeen += J.value("revealPerDay", 0.5);
         }
     }
 }
 
 } // namespace
 
-std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host)
+std::string head_coach_relation(const World& w, const std::string& a, const std::string& b) { return coach_relation(w, a, b); }
+
+std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host, bool chosen)
 {
     const auto& R = w.rules.practice;
     if (team == partner || !w.teams.count(partner)) return "pick another team";
@@ -918,7 +923,7 @@ std::string book_joint_practice(World& w, const std::string& team, const std::st
     if (host && hosted(a) >= R.jointHostMax) return "you already host one";
     if (!host && hosted(b) >= R.jointHostMax) return w.L.team(partner).name + " already host one";
     if (tier_index(pair_tier(w, team, partner)) > tier_index(R.jointMaxTravelTier)) return w.L.team(partner).name + " is too far (beyond the " + R.jointMaxTravelTier + " travel tier)";
-    if (coach_relation(w, team, partner) == "hostile") return w.L.team(partner).name + "'s head coach won't work with yours";
+    if (!chosen && coach_relation(w, team, partner) == "hostile") return w.L.team(partner).name + "'s head coach won't work with yours";
     // the first slot both camps have free
     const int need = R.jointDaysPerPartner;
     for (const auto& s : P(w).at("joint").at("slots")) {
@@ -944,7 +949,7 @@ std::string book_joint_practice(World& w, const std::string& team, const std::st
 void joint_practices_book(World& w)
 {
     const Json& J = P(w).at("joint");
-    for (auto& [id, tf] : w.teams) { tf.joint.clear(); tf.jointScouted.clear(); }
+    // (last year's bookings are cleared at the new league year: the Preseason plan books first, Rob 2026-12-07)
     // teams ask in a seeded order; every team (the user's when delegated) books by the head coach's rules
     std::vector<std::string> order;
     for (const auto& t : w.L.teams) order.push_back(t.id);
@@ -964,6 +969,7 @@ void joint_practices_book(World& w)
         std::vector<std::pair<double, std::string>> cands;
         for (const auto& o : w.L.teams) {
             if (o.id == team || (g1 && (g1->home == o.id || g1->away == o.id))) continue;
+            if (!w.teams.at(o.id).jointDelegated) continue; // a club that made its own Preseason plan books its own (Rob 2026-12-07)
             if (tier_index(pair_tier(w, team, o.id)) > tier_index(w.rules.practice.jointMaxTravelTier)) continue;
             const std::string rel = coach_relation(w, team, o.id);
             if (rel == "hostile") continue;

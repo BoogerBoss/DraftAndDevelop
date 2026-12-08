@@ -4897,3 +4897,333 @@ Rows: slot-seasons without exactly one identity (0); shipped and pool names fail
 decade (0.3-2); for each rebrand, the team's hardcore satisfaction against the league's mean in its first season
 (change from the day before: -20 to -2), in its third (-5 to 5: recovered), and its merchandise against the league's
 the first season over the season before (1.03-1.35).
+
+## 52. Pay cuts, taking less and the renegotiation window (#40, Rob 2026-12-01)
+
+**The renegotiation window.** The old week-10 block is gone: in-season reworks (raise, guarantees, pay cut) and
+restructures used to stop after week 10. They now follow the pro rule, so a deal's terms can change up to the season's
+last regular-season game. After that game, this season's terms are set until the new league year starts
+(`contracts.cpp` `season_terms_lock`). Extensions, whose new money starts next season, are not held by it. Unchanged:
+a rookie deal is locked until after his 3rd season's last regular-season game, and a raise comes only 12 months after
+the last one (a deal's first renegotiation can come any time).
+
+**What he expects to keep.** Under contract, a player won't take less than he expects to keep of his deal. For each
+real year (not void, not an undecided option):
+- his guaranteed money;
+- plus the rest x his chance of not being cut;
+- plus, for the chance he is cut, the rest's fallback: what he'd sign for elsewhere, his market value x 0.9, but never
+  more than the rest.
+
+The fallback is a reading of Rob's "a depth player with a real cut risk takes a cut near his market value": a player
+who'd be cut can still sign elsewhere, so he never goes much below his market.
+
+His chance of not being cut (`negotiation.json` `payCut.stay`) comes from his place in his position group on the
+roster:
+- a starter (fewer better players than the group's starters): 0.95;
+- a first backup: 0.8;
+- deeper: 0.6.
+
+When he's paid over his market value, it falls by 0.6 x (1 - market / pay). It is held between 0.05 and 0.98.
+
+**A pay cut needs his yes.** A pay cut is a Rework: no new years and nothing added, the same cut taken off each real
+year's base from this season (never below the minimum salary or that year's guaranteed money). He accepts the largest
+cut that leaves his pay over the years left at or above what he expects to keep (`acceptable_pay_cut`). He refuses a
+bigger one ("he won't take that cut: he expects to keep about $X a year"). A fully guaranteed player refuses any cut.
+If he refuses, the team keeps him at his pay or cuts him.
+
+**Taking less in an Extension.** An Extension may pay less than his current deal. His ask is floored so that its money
+over the years it replaces is at least what he expects to keep of them; the years it adds stay at his ask. The floor
+shows as the ask reason "current_deal".
+
+**Being asked stings.** A pay cut, or an extension offer under his current pay, is a mood reason, "Asked to take
+less": -3, fading over 12 weeks, scaled by how much money matters to him. Its size:
+- 0.3 of full when the new pay is at or above his market value (plainly fair);
+- full when it is 25% or more under his market, in a straight line between;
+- times 1 + 0.04 x (financial ambition - 10).
+
+Ego and the other personality traits act as on every bad reason. His agent hears it (relationship -4,
+`pay_cut_asked`). A refusal of an offer more than 15% under what he expects to keep is also a lowball (-8). One sting a
+week: the rounds of one talk are one request.
+
+**The AI asks too.** The cap planner prices "ask for a pay cut" for every veteran deal (not rookie, tag or practice
+squad):
+- the cut is the one the team reads he'd take, from its own read of his rating, so he can say no;
+- at least $250K a year;
+- priced as the cap room it frees over four seasons, less 1 value point for his mood.
+
+When a team needs room, it competes with restructures, releases and trades by price per dollar freed. A refusal
+crosses it off for that search. Dead weight at the new league year (a release the planner would make) is asked to take less
+first: a yes keeps him at the new pay, and a no releases him as before.
+
+**Your side.** Plan mode's rework move takes a pay cut (its amount). The transaction log has `pay_cut` and
+`pay_cut_refused`.
+
+**No free discount (Rob 2026-12-05).** A starter paid at or under his market loses almost nothing by staying: if he's cut, he signs elsewhere for about 90 % of his market. So his 95 % chance to stay is worth only about half a percent of his pay, not 5 %. A test checks that a starter at his market takes under 1 %. The soak measures it every season for every fairly paid starter (his deal pays, on average over its years left, at or under his market). It measures what he would give back, as a share of the pay left on his deal: the mean (ok up to 1 %), the largest (ok up to 2 %), and the share who would give back 1 % or more (ok up to 10 %). A back-loaded deal that is cheap this season but over market later is not fairly paid, and a cut there is fair game.
+
+**Measured** (4 seeds x 5 seasons, 2026-12-05): the AI asks about 18 players a season league-wide (seasons 2-5; none in the first, before deals sour). About 10 take the cut (3-18 a season) and 8 refuse (4-14). Releases are about 320 a season and restructures about 28. All management tests pass (563).
+
+## 53. Surplus value (#14 D3, Rob 2026-12-01 and 2026-12-05)
+
+What a player has been worth on the field this season, in dollars, against what he costs. It is measured from the
+season so far, not projected (the forward-looking figure is your staff's, on the contract grade, #72). Every player
+under contract has one, on every club; plays and contracts are public, so there is no fog. It is recomputed in the
+weekly analytics pass, after the games. Source: `mgmt/src/analytics.cpp` (`analytics_surplus`), settings
+`data/analytics/analytics.json` `surplus`.
+
+**The price of a win.** The league's pay above the minimum salary (every player under contract: his cap hit less the
+minimum salary for his credited seasons, never below zero), times the share of the regular season played (each
+club's games over 17, averaged), divided by the league's total WAR so far. A club of minimum-salary players is about
+replacement level, so the money above the minimum is what buys wins.
+
+**His surplus.** His WAR this season times the price of a win, less his cap hit times the share of the season his
+club has played. A game's figure is that divided by his club's games. A player who hasn't played (injured, a backup)
+has a surplus of minus his cap hit so far.
+
+**The league adds up below zero.** Every player's cap hit is counted in full, but only the part above the minimum buys
+wins, so the league's total surplus is about minus the minimum-salary part of every cap hit.
+
+**Where it shows.** The data hub's "Surplus value" metric (in the Value block beside WAR, in $M), with WAR's range in
+dollars, a game's figure and the price of a win. The team page sums the roster: the total, its rank in the league,
+the best and the worst value. The AI does not use it to decide anything (its valuation stays #9's and #72's).
+
+**Checks.** A test (`#14 D3`, slow): the price of a win is set, every rostered player under contract has a figure,
+productive rookie and undrafted deals (WAR over 0.1 six weeks in; over 0.3 a season in the soak) average more surplus than the 40 richest contracts, and the team view and the
+hub's dollar format work. The analytics soak (`anfit --soak`): the price of a win as a share of that season's cap in a placeholder band of 6-25 % (about 10 % in the first season: $31M of a $325M cap),
+team surplus against wins (correlation 0.3 or more), and rookie deals beating the richest.
+
+**Measured** (2026-12-05): six weeks into a season the price of a win is about $31.5M; productive rookie deals average +$4.4M so far, the 40 richest contracts -$3.2M. The analytics soak's first season: $31.1M a win (10 % of the cap), team surplus against wins 0.96, the league's total -$2.0B. Its eighth: $65.8M (14 % of a grown cap), 0.92, -$3.1B; productive rookie deals beat the richest by $70.6M a player. Analytics soak 0 FAIL.
+
+## 54. Blocking waiver claims (#58 A3, Rob 2026-12-02)
+
+A team sometimes claims a waived player mainly to keep him from a division rival just behind it in the claim order.
+It never knows whether that rival will claim him: it **guesses**, from what any staff could see.
+
+- **When it can block:** he's cheap (this season's pay at most 1.3 x the minimum salary), the next team in the claim
+  order is in its division, its GM's competitiveness is above 10, and the guess (below) reads **Likely** or better
+  (0.65, the likelihood ladder's "Likely" cut). Then it claims with a chance of 0.15 x (competitiveness - 10) / 10.
+  One blocking claim a club a day.
+- **The guess** (every value in it is the **blocker's own read**, of him and of the rival's players; the rival's
+  healthy depth and injuries are public):
+  - **Rival short of its minimum at his position:** it takes anyone worth the claim margin, so the guess is the chance
+    his value after his contract's cost clears that margin (twice the margin at a position the rival filled in the last
+    7 days). The read is unsure by the blocker's scouting band on him plus 3 overall points.
+  - **Rival with full depth there:** 0.11 / (1 + e^-((his value after cost - the rival's weakest there - the margin - 2) / 4)),
+    so never above 11 %. Fitted to the cut-down (2026-12-06, 65,800 blocker-rival-player pairs): a rival with full
+    depth claimed 0.5-10 % of the time however good he read from outside (it knows its own players better than any
+    outsider and values an outside cut lower); a rival short there claimed every time.
+  - So "Likely" means a rival visibly short at his position. Calibration at the cut-down: guesses under 10 % came true
+    1.8 % of the time, 10-20 % 11 %, the "Likely" ones 100 %.
+- **No team's real claim is read** to decide a block, the human team's included. So real threats from rivals with
+  full depth are always missed, and a block is wasted when the blocker misreads him or the rival never wanted him.
+- **Soak:** blocking claims a season, league-wide, 0-5 (fail above 15); the share wasted 5-80 % once there are 5 or
+  more blocks.
+- Settings: `data/roster/roster_games.json` `claims` (`likelyAt`, `guessNoise`, `fullCap`, `fullMid`, `fullScale`, `block`, `cheapMax`).
+
+**Measured** (2026-12-06, 4 seeds x 5 seasons): 0.5-1.25 blocking claims a season league-wide (before the guess was
+fitted, reading the rival's want from outside values: 1.75-4.5 a season, about 70 % wasted). Wasted: 2 of the 5 blocks
+in the one seed with 5 or more; the other seeds had too few to judge.
+
+## 55. GMs on the hot seat (#125, Rob 2026-12-02)
+
+An AI GM whose owner standing falls to **Low** (below 40) or **Very low** (below 20) feels pressure, and it changes
+his moves. Your team never feels it (you feel it yourself, and your delegated GM follows your direction), but the
+rebuild rule at the end applies to you too.
+
+- **Pressure:** 0.5 at Low, 1.0 at Very low, plus 0.25 in the last season of his contract (at most 1). It's gone the
+  day his standing is back to Neutral (40 or more) or he's fired; a new GM starts clean.
+- **His response,** rolled the day pressure starts and again at the season review if it lasts into a new season:
+
+  | Response | Base odds | Who leans to it (each 0-1, averaged) |
+  |---|---|---|
+  | All in | 30 % | competitiveness, ego, the aggressive scale, age (45 to 65) |
+  | Hold steady | 55 % | professionalism, resilience, security (2 or more seasons left on his deal; else 0.3) |
+  | Play it safe | 15 % | low ego, cautious, young |
+
+  Each base odd is multiplied by e^(2 x (his lean to it - 0.5)), so a fierce competitor rolls All in more often. How far
+  he goes is his **scale = pressure x (0.5 + 0.5 x his lean to the response he rolled)**, 0-1.
+- **The reset** (rare): before rolling, a GM whose roster the staff would rebuild (their suggested direction is
+  Rebuild or Blow it up), whose owner's patience is 12 or more, in his first 2 seasons, and not already rebuilding,
+  declares a **Rebuild** with a chance of 0.4. Then Rebuild's horizon alone moves his value (no levers, no win-now lean).
+- **What each response moves** (full size, x his scale):
+
+  | Lever | All in | Hold steady | Play it safe |
+  |---|---|---|---|
+  | Horizon (#9) | all the way to Win now's 60/25/10/5 | a quarter of the way | a quarter of the way |
+  | Risk quantile (how he reads a player he doesn't know well) | +0.15: prices the upside | none | -0.15: prices the downside |
+  | His own draft picks' trade value | x (1 - 0.3) | x (1 - 0.05) | x (1 + 0.1): he keeps them |
+  | Trade-call odds (weekly calls and depth trades) | x (1 + 0.6); a deadline buyer | none | x (1 - 0.5) |
+
+  Nothing else changes: he still values players by his own read, and his owner still approves big deals.
+- **What you see:** nothing directly; his owner's standing is private. His moves' public lines are the facts (section
+  56); the debug view's why line carries "all in: a GM on the hot seat pushing for this season" or "playing it safe: a
+  GM on the hot seat". The hot seat reaches the news only through leaks (#15).
+- **A rebuild declared under pressure buys less patience (you too):** a declared Rebuild or Blow it up makes losing
+  cost the owner's standing less (losing's shortfall x 0.6 for Rebuild, x 0.5 for Blow it up, for 2 or 3 seasons).
+  Declared at Low, only half that relief counts (Rebuild: x 0.8); at Very low a quarter (x 0.9). The share is fixed
+  the day it's declared; recovering later doesn't buy it back. Fans' patience is unchanged.
+- **Soak** (placeholders): AI GMs on the hot seat a regular-season day 1-6 (fail above 12), most at once 0-10; the
+  responses All in 20-45 %, Hold steady 40-70 %, Play it safe 5-25 %, the reset 0-10 %; All-in GMs make more deadline
+  buys and hold fewer first- and second-round picks than Hold-steady ones; their next season's win share is lower
+  (-0.3 to +0.02); AI team-seasons with no first- or second-round pick held 0-8 % (fail above 15; the AI's trades
+  already leave about 5 % without one, hot seat or not).
+- Settings: `data/ai/hot_seat.json`.
+
+**Measured** (2026-12-06, 4 seeds x 5 seasons): AI GMs on the hot seat 5.7-7.6 a regular-season day, 10-13 at most
+(with the levers off, 5.2-6.8: owner standing alone puts more GMs there than the placeholder 1-6); responses All in
+24-33 %, Hold steady 48-60 %, Play it safe 11-28 %, no resets in 174 rolls; team-seasons with no first- or second-round
+pick 2.3-5.5 % (levers off 2.3-7.0 %). Too few GM-seasons in a 5-season run to judge All in against Hold steady (deadline
+buys -1.0 and -0.8 a GM-season on the two seeds with enough, picks held -3.1 and +0.4, next-season win share +0.08 on
+one): unjudged; a 20-season soak should.
+
+## 56. What a front office can see, and the debug view (Rob 2026-12-06)
+
+The rule: a screen you play from shows only what a real front office could know. Why the AI decided something is
+debug information, kept for tracking and tuning, and never shown on a player screen. The League Report Viewer (the
+export) is the debug view: it shows the truth beside each fogged value.
+
+- **Moves (#10):** every transaction gets a public line built from facts only: who, what, the position, the team's
+  record and its visible need ("<team> release J. Smith (LB): cap space"). The real reason code, the deciding GM, the lean
+  that tipped it (a philosophy scale at its end, a GM label's phrase, or the hot-seat response) and a why line in words
+  are debug fields. Your own moves' lines no longer carry your GM's personality phrase. A team's real direction (and
+  the hot-seat roll) is in the log for the debug view only; the public sees the media's read of the direction.
+- **Another club's GM (person page):** his background and mentor are public. His labels and theme ("Gambler",
+  "Builds in the trenches") show once his record shows them: 8 deals or more on his record as a GM. His scales and how
+  they drift never leave his club. Your own GM shows everything.
+- **Another club's staff (person page):** their personality is "Not known" unless your decision maker has dealt with
+  them (any tie); your own staff's is shown.
+- **A player's market chance (#5 likelihood):** the age his GM lets players go at comes from that GM's ruthlessness
+  only when you can read it (your own club, or once his record shows his style); otherwise a middle GM is assumed.
+- **The cut-down screen (#12, #58):** the claim chance, the teams that might claim him and the come-back chance if he
+  clears are your staff's estimates: your read of him against your read of each other team's weakest healthy player
+  at his group (the same idea as a blocking claim's guess, section 54). The real come-back odds (which use the other
+  teams' own reads) still decide what happens. The debug view lists the real come-back chance and the teams that would
+  really claim him beside the estimates.
+- **The prototype's league page:** other teams' injuries show the published injury report (the designation or the
+  public timeline: "Out 4-6 weeks"), not their doctors' range; your own show your doctors' range. Notable means a big
+  public profile (pay, honours, starts), never a rating. The week's transactions show the public lines.
+- Three-team trade verdicts with every team's own valuation appear only in the debug view.
+- Settings: `data/ai/philosophies.json` publicRead.revealDeals (8); `data/ai/reasons.json` (the public lines; the lean
+  and label phrases feed only the why line).
+
+## 57. Bad contracts in trades (#146, Rob 2026-12-07)
+
+Before this, a player's pay entered his trade value only as a multiplier (at most 0.4 to 1.6 times what he brings on
+the field), so no contract could make him worth less than nothing and any bad deal could be given away for free.
+
+- **The burden:** when a team weighs a trade, each player in it whose cap hit is over **1.3 x his market value** (what
+  he'd earn as a free agent today) carries a burden: the overpay in each of the next four seasons, priced in cap
+  dollars at that team's cap pressure for the season (the cap planner's price, 0.67 value points per $1 million in
+  base-season dollars, x the pressure, never below 0.5 even for a team with lots of room).
+- The team **taking** him counts the burden against the deal; the team **sending** him counts it as relief. Below 1.3 x
+  his market, the old multiplier alone prices the contract, so fair and slightly rich deals trade as before.
+- A dump refused for this reason says so: "his contract costs more than he brings: add something to take it on". A
+  sweetener (a pick or a player) that covers the burden gets it done, as in real cap dumps.
+- The AI's own cap dumps already escalate (no pick, a late pick, its best pick, then the forced dump the league
+  requires for compliance); they now need the sweetener more often.
+- Measured (probe): a 32-year-old 86 on 4 x $73 million (three times his market, two years guaranteed) is refused for
+  free (worth 36 to the taker, burden 56) and taken with a first-round pick attached. Measured (4 seeds x 5 seasons, against the same run before #146): trades a year 100-111 (before 103-112), player trades 61-72 (65-72), deadline deals 12-16 a season (12-19), cap dumps 3-11 a season (2-16); trade values against the truth r 0.67-0.71 (0.65-0.72); no new FAILs.
+- Settings: `data/ai/valuation.json` trades.contractBurden (from 1.3, pressureMin 0.5).
+
+## 58. The trade carousel: the new-year fog reset and the recently acquired premium (Rob 2026-12-07)
+
+Before this, a player who improved over the offseason was read near last season's overall by his own team (its read
+leans that way until practice narrows it, so an offseason change stays hidden) but at this season's overall by every
+other team. His owner sold him cheap; the buyer's read reopened the moment he arrived, leaned on last year too, and it
+sold him on. A 27-year-old guard who went from 85 to 90 was traded 10 times in five months for about two first-round
+picks each time (owners read him at 84-87, everyone else at 89-92).
+
+- **The new-year reset:** at the new league year every team's read of another team's player resets as well: its
+  centre leans toward **last season's overall** (the same lean as his own team's band), so an offseason jump or drop is
+  hidden from everyone until it shows on the field. From the **offseason programme** (phase 1, April 6), after free
+  agency's rush, it is also **1.5 x** as wide as it ended last season.
+- Both fade with **his snaps this season** (in games' worth: a full game is 1): half gone after 4, gone after **8**.
+  Preseason snaps count (section 59), and so does a joint practice, for the partner team only: each joint day it
+  practised against him counts **0.5** for that team's read. His own team still learns first: its read narrows with
+  every practice and game it sees, from camp on.
+- **Your screens too:** your scouting view of another team's player (his overall band and rating letters) resets the
+  same way: leaning toward last season's overall, and 1.5 x as wide from the offseason programme, until he plays, so
+  you can't see an offseason jump the AI can't.
+- **Why the wider read waits:** free agency opens with the league year, and a read widened from that day cut the
+  bidding for its top signings from 1.87 teams a player to 1.6 (1.8 with the lean alone).
+- **The recently acquired premium:** a team asks **1.5 x** his value for a player it traded for on the day he arrives,
+  fading evenly to his plain value after **8 weeks** (56 days). It's part of the asking price, so it holds in every
+  AI trade and in offers you make for him.
+- Measured (4 seeds x 5 seasons, against the same run before): players traded 3 or more times in a league year 4-10 a league (before 8-12), the most any one player moved in a year 6 (before 10); trades a year 103-116 (100-111), deadline deals 11-15 a season (12-16), blockbusters 30-35 a season and top-5 players traded 11-13 (unchanged: the carousel wasn't what made those); trade values against the truth r 0.67-0.73; no new FAILs.
+- Settings: `data/health/health.json` seasonBands (othersLean 1.0, othersWiden 0.5, othersRevealSnaps 8,
+  othersWidenFrom offseason_phase1); `data/practice/practice.json` joint revealPerDay 0.5; `data/trades/trades.json` recentlyAcquired (premium 0.5, fadeDays 56).
+
+## 59. Preseason games (Rob 2026-12-07)
+
+Management now plays the league's preseason games on the calendar's preseason dates (16 days before the opener, then a
+week apart, as many as the league's settings say). Before this the dates were on the calendar but no games were played.
+A preseason week runs like a regular game week: the game plays (the same quick engine as other teams' regular-season
+games), snaps go down the depth chart, players get hurt, and morale, fans and the gate feel the result, scaled down.
+The results don't count for anything else.
+
+- **The Preseason plan:** Continue stops on the offseason programme's first day (April 6). From the new league year
+  to the end of that day you book your joint practices (up to 2, hosting at most one) and your preseason games (any
+  opponent, any week, home or away) with whoever you want: the other club doesn't refuse, even a head coach who won't
+  work with yours. You can also say no joint practices this year, or hand the plan to the head coach. At the end of
+  that day the head coaches book everything else: their clubs' joint practices (never with a club that made its own
+  plan), then the games around the picks. If you didn't touch your joint practices your head coach books them; the
+  weeks you left open are filled the same way as everyone's.
+- **How the head coaches book:** joint-practice partners play each other the week of their practices (the first
+  preseason game after their last joint day). The others pair up one week at a time, by what the clubs prefer: no
+  rematches; outside the division; the other conference a little; coaches who get on, and not ones who don't; and not
+  too far to travel. Home games split evenly (every club plays 8 home and 8 away in the regular season, Rob
+  2026-12-08); with an odd count, every other club gets the extra home game, swapping each season.
+- **Who plays:** the depth chart (section 60) as on a regular game day. The snaps follow a plan by tier:
+  starters (first on any chart line), second string (second on one), and the rest. With **4 games**, starters play
+  15 / 30 / 50 / 0 % of games 1-4, the second string 45 / 40 / 30 / 50 %, and the rest 40 / 30 / 20 / 50 %. With
+  **3 games**, starters play 15 / 40 / 0 %. In the joint-practice week a team **rests its starters** (their share goes
+  to the second string). Measured on one league: starters averaged 0.76 games of snaps, the second string 1.8, the
+  rest 1.3.
+- **The score:** each side's strength is its lineup by the truth, weighted by the snap plan (the starters' lineup, the
+  lineup without starters, the rest's lineup). A tie stands.
+- **What the snaps do:** they clear rust and count as game exposure for his own staff's read. Each player's preseason
+  snaps and production are kept for the season. They open other teams' reads (section 58).
+- **Injuries:** the regular rate per team-game (injuriesPerTeamPerGame, with the injury sliders and the team's
+  prevention), landing on whoever played, weighted by snaps. Measured: 2.5 a team-game (regular 2.6).
+- **Morale:** a win or loss gives every healthy rostered player the regular win/loss mood reason at **0.2** of its size.
+  A tie gives none.
+- **Fans:** each side's fans react to the result as to a regular game, at **0.2** of the move.
+- **The gate:** the home team takes ticket and concession money (no suites). The crowd is what a regular-season game
+  would draw at the season price, less **0-5 %** (a random draw). Season-ticket holders (**75 %** of the crowd) pay
+  the full season price for it, and single tickets sell at **0.8** of it. So the average ticket is 0.95 of the season
+  price. The money goes into the season's books, and the game is listed with the gates, marked preseason. It doesn't
+  count as a sellout for the booth. Measured: crowds of 57,000-75,000 at 89-96 % of the bowl (excluding suites).
+- **Scouting:** playing a team scouts part of its roster, as in a regular game.
+- **Not yet:** your preseason games are simmed, not played in 3D. The camp theme (#127) will join the Preseason plan
+  when it's built.
+- Settings: `data/practice/practice.json` preseason (snapPlans, restStartersJointWeek, effects morale 0.2 / fans 0.2,
+  gate seasonTicketShare 0.75 / singleGamePrice 0.8 / attendanceDrop 0-0.05, injuryScale 1.0, schedule noise 1 /
+  rematch 5 / division 2 / otherConference 0.3 / liked 0.4 / hostile 1 / perThousandKm 0.25); joint practices: the
+  rules' practice settings (2 partners, host 1, 2 days each, travel tier national).
+
+## 60. The depth chart: one chart, yours or the head coach's (Rob 2026-12-07)
+
+Before this the chart was only built on regular-season game days and at the cut-down: empty in a new league until
+then, and last season's (with players who'd left) all offseason, while camp practice groups, joint-practice scouting,
+promises, the locker room and scheme fit read it.
+
+- **One chart from league creation:** every club's chart is built when the league is created and kept from then on.
+- **A head coach's chart** (every AI club, and yours when you hand it over) follows every move: it's rebuilt the
+  day the roster changes (a signing, release, trade, call-up) or the playbook does, and on game days as before. An
+  injury isn't a move: between games an injured starter keeps his place on the chart; the game day's chart plays
+  whoever is healthy.
+- **Your chart** is yours from the day you take the team: it keeps your order. A player who leaves the team (released,
+  traded, retired) leaves a **blank spot**, a hole; nobody moves up and nobody new is added (a signing or a draft pick
+  is on it only when you put him there). Injured players stay where you put them.
+- **Game days:** the head coach covers your holes and your injured for that game only (your order first; an
+  unavailable player's place goes to the next one). After the game your chart is back as you left it, holes and all.
+- **The holes warning:** a to-do each time your starting spots' holes grow ("fill them, or the head coach takes the
+  chart"). Taking the staff's word, or delegating the to-do, hands the chart to the head coach. You can take it back
+  any time; it's yours again as it stands.
+- **Mandatory by the first preseason game:** while any starting spot is empty, Continue holds on the first preseason
+  game's day (the opener's in a league without a preseason) until you fill them or hand the chart over.
+- **Starter changes** (the soak's count of a head coach replacing a healthy starter) count in the regular season only,
+  and a starter's job is decided on game days: between games the chart shows who'd start, but the job (the
+  incumbent a challenger must beat by the margin) changes only when a game's chart is picked.
+- **Known issue (parked, Rob 2026-12-08):** counted over a whole regular season, head coaches replace a healthy
+  starter about 13 times a team (the soak's target is 0-3; the old 2.8 had only counted the offseason before week 1).
+  Measured: 12.7-13.4 a team a season, 4 seeds x 5 seasons. The target or the head coaches' patience is to be decided.

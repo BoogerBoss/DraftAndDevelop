@@ -19,6 +19,7 @@
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/roster_view.h"
+#include "footballmgmt/roster_games.h"
 #include "footballmgmt/contract_grades.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/audit.h"
@@ -178,9 +179,10 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         }
         j["teams"] = teams;
         OJson tx = OJson::array();
-        for (const auto& t : w.log) tx.push_back(OJson::array({iso_date(t.day), t.teamId, t.kind, t.playerId, t.detail, t.otherTeamId, t.reason.empty() ? "unknown" : t.reason, t.decider, t.lean, t.line}));
+        for (const auto& t : w.log) tx.push_back(OJson::array({iso_date(t.day), t.teamId, t.kind, t.playerId, t.detail, t.otherTeamId, t.reason.empty() ? "unknown" : t.reason, t.decider, t.lean, t.line, t.why}));
         j["transactions"] = tx;
-        j["transactionColumns"] = OJson::array({"date", "teamId", "kind", "playerId", "detail", "otherTeamId", "reason", "decider", "lean", "line"});
+        j["transactionColumns"] = OJson::array({"date", "teamId", "kind", "playerId", "detail", "otherTeamId", "reason", "decider", "lean", "line", "why"});
+        // line: the public line (facts); reason, decider, lean and why are the debug truth (the fog, Rob 2026-12-06)
         OJson seasons = OJson::array();
         for (const auto& s : w.history) {
             OJson st = OJson::array();
@@ -1177,7 +1179,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson gates = OJson::array();
             for (const auto& g : b.gates)
                 gates.push_back(OJson::array({iso_date(g.day), g.opponent, g.playoff, round1(100.0 * g.price) / 100.0, static_cast<int>(g.attendance), static_cast<int>(g.capacity),
-                                              round1(g.ticketsM + g.suitesM + g.concessionsM), round1(g.atmosphere)}));
+                                              round1(g.ticketsM + g.suitesM + g.concessionsM), round1(g.atmosphere), g.preseason}));
             OJson curve = OJson::array();
             for (int i = 6; i <= 20; ++i) {
                 const GateQuote q = ticket_quote(w, t.id, "", i / 10.0);
@@ -1540,12 +1542,27 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             for (const auto& t : w.depthTodos) if (t.team == me) todos.push_back({{"date", iso_date(t.day)}, {"chart", t.chart}, {"text", t.text}});
             j["todos"] = todos;
             OJson cut = OJson::array();
-            for (const auto& r : cutdown_table(w, me))
+            for (const auto& r : cutdown_table(w, me)) {
+                // debug (the fog, Rob 2026-12-06): beside the staff's estimates, the truth: the real come-back odds and the
+                // teams that would really claim him by their own reads
+                const Player* cp = w.player(r.playerId);
+                OJson realTakers = OJson::array();
+                if (cp)
+                    for (const auto& t : w.L.teams) {
+                        if (t.id == me) continue;
+                        double weakest = 1e9;
+                        for (const Player* q : w.on_team(t.id, Status::Roster))
+                            if (q->group == cp->group) weakest = std::min(weakest, w.value(*q, t.id));
+                        if (weakest < 1e9 && claim_value(w, t.id, *cp) - weakest > w.policy.claimMargin) realTakers.push_back(t.id);
+                    }
                 cut.push_back(OJson::array({r.playerId, r.position, r.keepRank, r.suggestedCut, r.bubble, r.psEligible, r.claimWord, r.deadMoney, r.saving,
-                                            r.comeBackWord, r.takers}));
+                                            r.comeBackWord, r.takers, r.psEligible && cp ? std::lround(100.0 * stash_return_chance(w, me, *cp)) : -1, realTakers}));
+            }
             j["cutdown"] = cut;
             // #58 A2: comeBack = the chance he returns to your practice squad if he clears; takers = teams that might claim him
-            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving", "comeBack", "takers"});
+            // (both the staff's estimates); comeBackTrue (%, -1 if not eligible) and takersTrue are the debug truth
+            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving", "comeBack", "takers",
+                                                "comeBackTrue", "takersTrue"});
             // #58 A1: poaching offers for your practice-squad players (the keep window) and offers you made
             OJson poach = OJson::array();
             for (const auto& o : w.poachOffers)

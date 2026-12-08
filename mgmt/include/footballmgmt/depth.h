@@ -20,6 +20,29 @@ void build_all_depth_charts(World& w);
 std::string set_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot, const std::string& playerId);
 std::string clear_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot);
 
+// One continuous chart (Rob 2026-12-07). Every chart exists from league creation. A head coach's chart (AI clubs, and
+// yours when you hand it over) follows every move (depth_daily). Your chart (TeamDepth::owned) is kept as you set it:
+// a player who leaves the team leaves a blank spot, a hole, until you fill it or hand the chart to the head coach.
+// On a game day the head coach covers the holes and the injured for that game only (GameDayCharts), from your order.
+struct GameDayCharts {
+    explicit GameDayCharts(World& w);
+    ~GameDayCharts();
+    GameDayCharts(const GameDayCharts&) = delete;
+    GameDayCharts& operator=(const GameDayCharts&) = delete;
+    World& w;
+    bool active = false;
+    std::map<std::string, TeamDepth> kept;
+};
+// Starting spots (rank 0) with no one, as package/slot pairs.
+std::vector<std::pair<std::string, std::string>> depth_holes(const World& w, const std::string& team);
+// Your chart: put a player at `rank` of a slot (the one there moves down), or blank a spot.
+std::string depth_place(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank, const std::string& playerId);
+std::string depth_blank(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank);
+// Hand the chart to the head coach (he rebuilds it now and keeps it) or take it back (it's yours as it stands).
+void depth_delegate(World& w, const std::string& team, bool toHeadCoach);
+// Daily: head coaches' charts rebuilt when the roster or playbook changed (not health); yours loses players who left.
+void depth_daily(World& w);
+
 // #12 roster management (proposals/12-saved-depth-charts.md; data roster/charts.json).
 // A pin at any rank (Locked or Set, with a length; "across" for the role in every package). Staff keep pins; an
 // unavailable pinned player waits in his spot (the chart the sim reads skips him and everyone below moves up) and takes

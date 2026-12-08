@@ -484,6 +484,60 @@ void fans_week(World& w, const std::string& team)
     b.books.merchM += merch_week(w, team) * sponsor_stream_mult(w, team, "merch"); // #49 B7 C7
 }
 
+void fans_preseason_game(World& w, const std::string& team, const GameResult& result, double scale)
+{
+    if (business_layer(w) == "off" || scale <= 0) return;
+    BusinessState& b = w.teams.at(team).business;
+    // the same move a regular week with this result would make (its result counted as a game), x scale
+    w.season.results.push_back(result);
+    const double pace = B(w).value("fanPace", 0.2) * scale;
+    const double shield = trait_mult(w, team, "fanShield") * std::clamp(1.0 - 2.0 * role_term(w, team, "PR director"), 0.6, 1.2);
+    for (const char* k : kTypes) {
+        const double t = fan_target(w, team, k);
+        double p = pace;
+        if (t < b.sat[k]) p *= shield * direction_fan_shield(w, team);
+        if (std::string(k) == "fairweather" && t < b.sat[k]) p *= trait_mult(w, team, "fairweatherHold");
+        b.sat[k] += p * (t - b.sat[k]);
+    }
+    w.season.results.pop_back();
+    double c = 0;
+    for (const auto& [k, v] : b.mix) c += v * b.sat[k];
+    b.confidence = c;
+}
+
+void business_preseason_gate(World& w, const std::string& home, const std::string& away)
+{
+    if (business_layer(w) == "off") return;
+    BusinessState& b = w.teams.at(home).business;
+    const Json& T = B(w).at("tickets");
+    const Json& G = w.practiceData.at("preseason").at("gate");
+    // the crowd a regular-season game at the season price would draw, less 0-5 % (preseason no-shows)
+    GateQuote q = ticket_quote(w, home, away, b.seasonPrice);
+    Rng r = w.rng("preseason-gate/" + home);
+    const auto& drop = G.at("attendanceDrop");
+    q.attendance *= 1.0 - (drop[0].get<double>() + r.unit() * (drop[1].get<double>() - drop[0].get<double>()));
+    // season-ticket holders pay the season price for it; single games sell at singleGamePrice of it
+    const double share = G.value("seasonTicketShare", 0.75);
+    const double price = b.seasonPrice * (share + (1.0 - share) * G.value("singleGamePrice", 0.8));
+    const int mi = std::clamp(w.L.city_of(home).marketIndex, 1, 5);
+    const double ticketsM = q.attendance * T.at("refPrice")[mi].get<double>() * price * inflation(w) / 1e6;
+    const Json& C = B(w).at("concessions");
+    const double concM = q.attendance * C.at("perFan").get<double>() * std::pow(b.concessionPrice, 1.0 - C.at("elasticity").get<double>()) * inflation(w) / 1e6;
+    GateRecord g;
+    g.day = w.today;
+    g.opponent = away;
+    g.preseason = true;
+    g.price = price;
+    g.attendance = q.attendance;
+    g.capacity = capacity_of(w, home) * (1.0 - b.suiteShare);
+    g.ticketsM = ticketsM;
+    g.concessionsM = concM;
+    g.atmosphere = b.atmosphere;
+    b.gates.push_back(g);
+    b.books.ticketsM += ticketsM * sponsor_stream_mult(w, home, "tickets");
+    b.books.concessionsM += concM * sponsor_stream_mult(w, home, "concessions");
+}
+
 void business_season_end(World& w)
 {
     const Json& J = B(w);

@@ -41,7 +41,7 @@ double cap_cost(const CapPlan& plan, const std::array<Money, 4>& capChange);
 
 // A priced cap move.
 struct CapMove {
-    std::string kind;     // restructure | release | release_june1 | trade | front_load
+    std::string kind;     // restructure | release | release_june1 | trade | front_load | pay_cut (#40: amount = the cut a year)
     std::string playerId;
     Money amount = 0;     // restructure / front-load: the base moved
     int voidYears = 0;    // restructure: void years added

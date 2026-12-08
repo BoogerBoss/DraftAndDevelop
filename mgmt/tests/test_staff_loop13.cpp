@@ -260,10 +260,16 @@ TEST_CASE("#13 S3: a season together builds a player's tie with his head coach; 
     L.f.run_until(L.w.year.day_of("season_end") + 1);
     Staff* hc = L.holder(L.A, "Head coach");
     REQUIRE(hc);
+    // (the season's record moves the tie too, either way: preseason games, Rob 2026-12-07, turned this seed's season
+    // into a losing one, so the check is on the season together itself)
     int warm = 0, n = 0;
     for (const Player* p : L.w.on_team(L.A, Status::Roster)) {
         ++n;
-        warm += tie_score(L.w, p->id, hc->id) > 0;
+        double together = 0;
+        if (const auto it = L.w.ties.find(p->id + "|" + hc->id); it != L.w.ties.end())
+            for (const auto& r : it->second.lasting)
+                if (r.kind == "played_for") together += r.size;
+        warm += together > 0;
     }
     CHECK(warm > n / 2);
     // a well-liked coordinator fired: the players who liked him hold it against the decision-maker

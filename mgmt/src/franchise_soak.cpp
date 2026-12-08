@@ -585,6 +585,30 @@ void take_season_snapshot(World& w)
                 }
             cap["taxCostRatio"] = n ? r2(sum / n) : 1.0;
         }
+        // #40 pay cuts (Rob 2026-12-05: "a starter at 95 % to stay must not mean I always get a 5 % discount"): every
+        // starter whose deal pays, on average over its years left, at or under his market; the most he'd give back (his
+        // pay over those years less what he expects to keep, the cut he'd take) as a share of that pay
+        {
+            const double starterStay = w.negotiationData.at("payCut").at("stay").value("starter", 0.95);
+            const int cs = cap_season(w);
+            std::vector<double> cuts;
+            int some = 0;
+            for (const auto& [pid, c] : w.contracts) {
+                if (c.kind != "veteran" && c.kind != "extension") continue;
+                const Player* p = w.player(pid);
+                if (!p || p->teamId != c.teamId || p->status != Status::Roster) continue;
+                const KeepView k = expected_keep(w, pid, cs);
+                if (k.years == 0 || k.pay <= 0 || k.pay > k.market * k.years) continue;
+                if (k.stay < starterStay - 1e-9) continue; // a backup (paid at or under market this season: no overpaid drop)
+                const double share = 100.0 * static_cast<double>(k.pay - k.keep) / static_cast<double>(k.pay);
+                cuts.push_back(share);
+                some += share >= 1.0;
+            }
+            cap["fairStarters"] = static_cast<double>(cuts.size());
+            cap["fairStarterCutPct"] = r2(mean(cuts));
+            cap["fairStarterCutMax"] = cuts.empty() ? 0.0 : r2(*std::max_element(cuts.begin(), cuts.end()));
+            cap["fairStarterCut1Pct"] = cuts.empty() ? 0.0 : r2(100.0 * some / static_cast<double>(cuts.size()));
+        }
         cap["rolePct"] = deals ? r2(100.0 * roles / deals) : 0.0;
     }
     cap["deadPctMean"] = r2(mean(deadShare));
@@ -765,9 +789,10 @@ void take_season_snapshot(World& w)
     // #12: Auto starter changes with the incumbent available, per team this season; empty starting slots now
     {
         Json dc = Json::object();
+        // (the snapshot is at week 1; changes count in the regular season only, Rob 2026-12-07: last season's, whole)
         double changes = 0;
-        if (w.depthAutoChanges.count(w.year.season))
-            for (const auto& [t, n] : w.depthAutoChanges.at(w.year.season)) changes += n;
+        if (w.depthAutoChanges.count(w.year.season - 1))
+            for (const auto& [t, n] : w.depthAutoChanges.at(w.year.season - 1)) changes += n;
         dc["autoChangesPerTeam"] = changes / std::max<std::size_t>(1, w.L.teams.size());
         int empty = 0;
         for (const auto& t : w.L.teams)
@@ -865,7 +890,31 @@ void take_season_snapshot(World& w)
     // #58 poaching and roster games (running totals)
     s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
                             {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
-                            {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+                            {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"blockWasted", w.blockClaimsWasted}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+    // #125 GM hot seat (running totals): responses rolled, hot GMs a regular-season day, team-seasons stripped of their
+    // first- and second-round picks, and the All in / Hold steady GMs' seasons (deadline buys, top picks held, next
+    // season's win share)
+    {
+        Json h{{"teamDays", w.hotSeatTeamDays}, {"days", w.hotSeatDays}, {"max", w.hotSeatMax}, {"teamSeasons", w.hotSeatTeamSeasons}, {"stripped", w.hotSeatStripped}};
+        for (const char* k : {"all_in", "hold_steady", "play_safe", "reset"}) h[std::string("roll_") + k] = w.hotSeatRolls.count(k) ? w.hotSeatRolls.at(k) : 0;
+        for (const char* k : {"all_in", "hold_steady"}) {
+            double n = 0, buys = 0, picks = 0, nextN = 0, nextSum = 0;
+            for (const auto& r : w.hotSeatLog) {
+                if (r.response != k) continue;
+                ++n;
+                buys += r.deadlineBuys;
+                picks += r.topPicks;
+                if (r.winNext >= 0) { ++nextN; nextSum += r.winNext; }
+            }
+            const std::string p = k;
+            h[p + "_n"] = n;
+            h[p + "_buys"] = buys;
+            h[p + "_picks"] = picks;
+            h[p + "_nextN"] = nextN;
+            h[p + "_nextSum"] = nextSum;
+        }
+        s["hotSeat"] = h;
+    }
     // #81 in-season free agents and tryouts (running totals)
     s["faPool"] = Json{{"inSeason", w.inSeasonSignings}, {"tryouts", w.tryoutsRun}, {"tryHurt", w.tryoutsHurt}, {"tryCalm", w.tryoutsCalm},
                        {"weeksHurt", w.tryoutTeamWeeksHurt}, {"weeksCalm", w.tryoutTeamWeeksCalm}, {"rustSignN", w.rustAtSignN}, {"rustSignSum", w.rustAtSignSum},
@@ -1472,6 +1521,10 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         add("contracts", "A very-high-tax team's cost for the same free agent (ratio to a no-tax team)", avg([](const Json& s) { return s.at("cap").value("taxCostRatio", 1.0); }), 1.0, 1.06);
         add("churn", "Practice-squad players poached a season", avg([](const Json& s) { return s.at("churn").value("poach", 0.0); }), 1, 40);
         add("contracts", "No-trade clauses in force", avg([](const Json& s) { return s.at("cap").value("noTradeClauses", 0.0); }), 1, 40);
+        // #40 pay cuts: a fairly paid starter gives (almost) nothing away; asking him must not be a free discount
+        add("contracts", "Pay cut a fairly paid starter would take (mean, % of the pay left on his deal)", avg([](const Json& s) { return s.at("cap").value("fairStarterCutPct", 0.0); }), 0, 1, -1e18, 2.5);
+        add("contracts", "Pay cut a fairly paid starter would take (largest, % of the pay left on his deal)", avg([](const Json& s) { return s.at("cap").value("fairStarterCutMax", 0.0); }), 0, 2, -1e18, 5);
+        add("contracts", "Fairly paid starters who would give back 1 % or more (%)", avg([](const Json& s) { return s.at("cap").value("fairStarterCut1Pct", 0.0); }), 0, 10, -1e18, 25);
         // #72 contract grades
         if (snaps.back()->contains("grades")) {
             auto G = [&](const char* k) { return avg([k](const Json& s) { return s.contains("grades") ? s.at("grades").value(k, 0.0) : 0.0; }); };
@@ -1533,6 +1586,32 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     add("plan", "Comp-pick forecast: awarded picks that were forecast (%)", 100.0 * P.value("compHits", 0.0) / P.value("compAwarded", 1.0), 90, 100);
             }
         }
+        // #125 GM hot seat: totals over the window (first snapshot to last)
+        if (snaps.size() >= 2 && snaps.back()->contains("hotSeat") && snaps.front()->contains("hotSeat")) {
+            const Json& A = snaps.front()->at("hotSeat");
+            const Json& B = snaps.back()->at("hotSeat");
+            auto d = [&](const std::string& k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            if (d("days") > 0) add("hotseat", "AI GMs on the hot seat, a regular-season day (league mean)", d("teamDays") / d("days"), 1, 6, 0, 12);
+            add("hotseat", "Most AI GMs on the hot seat at once", B.value("max", 0.0), 0, 10, 0, 16);
+            const double rolls = d("roll_all_in") + d("roll_hold_steady") + d("roll_play_safe") + d("roll_reset");
+            if (rolls >= 10) {
+                add("hotseat", "Hot-seat responses: All in (%)", 100.0 * d("roll_all_in") / rolls, 20, 45);
+                add("hotseat", "Hot-seat responses: Hold steady (%)", 100.0 * d("roll_hold_steady") / rolls, 40, 70);
+                add("hotseat", "Hot-seat responses: Play it safe (%)", 100.0 * d("roll_play_safe") / rolls, 5, 25);
+                add("hotseat", "Hot-seat responses: the reset into a Rebuild (%)", 100.0 * d("roll_reset") / rolls, 0, 10, 0, 25);
+            }
+            const double nA = d("all_in_n"), nS = d("hold_steady_n");
+            if (nA >= 5 && nS >= 5) {
+                add("hotseat", "All-in GMs' deadline buys less Hold-steady GMs' (a GM-season)", d("all_in_buys") / nA - d("hold_steady_buys") / nS, 0, 100);
+                add("hotseat", "All-in GMs' first- and second-round picks held less Hold-steady GMs'", d("all_in_picks") / nA - d("hold_steady_picks") / nS, -100, 0);
+            }
+            if (d("all_in_nextN") >= 5 && d("hold_steady_nextN") >= 5)
+                add("hotseat", "All-in teams' next-season win share less Hold-steady teams' (desperation costs)",
+                    d("all_in_nextSum") / d("all_in_nextN") - d("hold_steady_nextSum") / d("hold_steady_nextN"), -0.3, 0.02);
+            // the AI's trades already leave about 5 % without one (2026-12-06, levers off: 2-7 % a seed); fail at 3x that
+            if (d("teamSeasons") > 0)
+                add("hotseat", "AI team-seasons with no first- or second-round pick held (%)", 100.0 * d("stripped") / d("teamSeasons"), 0, 8, 0, 15);
+        }
         // #58 poaching and roster games: totals over the window (first snapshot to last)
         if (snaps.size() >= 2 && snaps.back()->contains("rosterGames") && snaps.front()->contains("rosterGames")) {
             const Json& A = snaps.front()->at("rosterGames");
@@ -1549,6 +1628,8 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("roster", "Stashed cuts who cleared and came back (%)", 100.0 * d("stashReturned") / (d("stashReturned") + d("stashLost")), 50, 95);
             add("roster", "Stashes a season (league)", d("stashes") / seasons, 50, 200);
             add("roster", "Blocking waiver claims a season (league)", d("blockClaims") / seasons, 0, 5, 0, 15);
+            // #58 A3 (Rob 2026-12-02): the blocker guesses, so some blocks are wasted (the rival never wanted him)
+            if (d("blockClaims") >= 5) add("roster", "Blocking claims wasted: the rival never wanted him (%)", 100.0 * d("blockWasted") / d("blockClaims"), 5, 80, 0, 100);
         }
         // #81 in-season free agents and tryouts over the window
         if (snaps.size() >= 2 && snaps.back()->contains("faPool") && snaps.front()->contains("faPool")) {

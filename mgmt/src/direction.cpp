@@ -1,5 +1,6 @@
 // #80 Team direction (direction.h).
 #include "footballmgmt/direction.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/owner.h"
 
 #include <algorithm>
@@ -129,7 +130,10 @@ std::string set_direction(World& w, const std::string& team, const std::string& 
     const std::string before = t.direction;
     t.direction = id;
     if (id == "rebuild" || id == "blow_it_up") {
-        if (before != "rebuild" && before != "blow_it_up") t.directionSince = w.year.season; // the owner's patience starts
+        if (before != "rebuild" && before != "blow_it_up") {
+            t.directionSince = w.year.season; // the owner's patience starts
+            t.directionPatience = rebuild_patience_share(w, team); // #125 Q6: declared under pressure it buys less (you too)
+        }
     } else
         t.directionSince = w.year.season;
     // the media's read: yours is public; an AI team's is usually right
@@ -252,7 +256,10 @@ double direction_loss_scale(const World& w, const std::string& team)
     const TeamFile& t = it->second;
     const std::string& d = t.direction;
     if ((d == "rebuild" || d == "blow_it_up") && !patient(w, t)) return 1.0; // the patience a rebuild bought has run out
-    return D(w).at("owner").at("lossScale").value(d, 1.0);
+    const double s = D(w).at("owner").at("lossScale").value(d, 1.0);
+    // #125 Q6: a rebuild declared at Low counts half, at Very low a quarter
+    if (d == "rebuild" || d == "blow_it_up") return 1.0 + (s - 1.0) * std::clamp(t.directionPatience, 0.0, 1.0);
+    return s;
 }
 
 double direction_fan_shield(const World& w, const std::string& team)

@@ -194,3 +194,54 @@ TEST_CASE("#58 claim value counts the contract's cost; takers are capped")
     CHECK(claim_value(w, team, *big) < w.value(*big, team));
     CHECK(likely_takers(w, w.L.teams[3].id, *big).size() <= 3);
 }
+
+TEST_CASE("#58 A3 a blocking claim guesses the rival's want from what it can see, never its real claim")
+{
+    Franchise f(DataDir(), {"stage4-8", 2027});
+    to_week2(f);
+    World& w = f.w();
+    const std::string me = w.L.teams[0].id, rival = w.L.teams[2].id, owner = w.L.teams[3].id;
+    // the guess follows the blocker's read after his contract's cost: the other team's best value at a group is guessed
+    // wanted more than its worst
+    std::string g;
+    for (const Player* q : w.on_team(owner, Status::Roster))
+        if (q->group != "QB" && q->group != "K" && q->group != "P") { g = q->group; break; }
+    REQUIRE(!g.empty());
+    const Player *best = nullptr, *worst = nullptr;
+    for (const Player* q : w.on_team(owner, Status::Roster))
+        if (q->group == g) {
+            if (!best || claim_value(w, me, *q) > claim_value(w, me, *best)) best = q;
+            if (!worst || claim_value(w, me, *q) < claim_value(w, me, *worst)) worst = q;
+        }
+    REQUIRE((best && worst && best != worst));
+    const double gBest = guessed_claim_want(w, me, rival, *best), gWorst = guessed_claim_want(w, me, rival, *worst);
+    CHECK(gBest >= 0.0);
+    CHECK(gBest > gWorst);
+    // a rival with full depth there is never guessed Likely (measured: at most about one in ten claim)
+    CHECK(gBest <= 0.11 + 1e-9);
+    // visible need: a rival with nobody healthy at the group is guessed to want him far more
+    int cut = 0;
+    std::vector<std::string> ids;
+    for (const Player* q : w.on_team(rival, Status::Roster))
+        if (q->group == g) ids.push_back(q->id);
+    for (const auto& id : ids) cut += release_player(w, rival, id, "test").empty() ? 1 : 0;
+    REQUIRE(cut == static_cast<int>(ids.size()));
+    const double gShort = guessed_claim_want(w, me, rival, *best);
+    CHECK(gShort > gBest);
+    CHECK(gShort >= 0.65);
+    // no team's real claim is read: filling every team's interest (the human team's included) changes no block
+    const auto order = waiver_order(w);
+    int same = 0, n = 0;
+    for (const Player* q : w.on_team(owner, Status::Roster)) {
+        if (++n > 20) break;
+        std::vector<bool> before;
+        for (const auto& t : order) before.push_back(blocking_claim(w, t, *q, order));
+        for (const auto& t : order) w.waiverInterest[q->id].insert(t);
+        std::size_t i = 0;
+        bool eq = true;
+        for (const auto& t : order) eq = eq && before[i++] == blocking_claim(w, t, *q, order);
+        w.waiverInterest.erase(q->id);
+        same += eq ? 1 : 0;
+    }
+    CHECK(same == std::min(n, 20));
+}

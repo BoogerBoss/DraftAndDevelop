@@ -73,6 +73,11 @@
 
   // AV3 trades (#9 sections 4-6, 10).
   "trades": {
+    // #146 a bad contract is a burden (Rob 2026-12-07): a traded player's cap hit over from x his market (each of the
+    // next four seasons) costs its cap dollars at the evaluating team's cap pressure (never below pressureMin; the
+    // cap planner's pointsPerMillion): the team taking him counts it against the deal, the team sending him counts it
+    // as relief. Below `from`, the contract multiplier in his value covers the price alone.
+    "contractBurden": { "from": 1.3, "pressureMin": 0.5 },
     // Roster value (valuation.h roster_value): starters in full, the first backups x insurance (the chance the
     // starter misses time), the rest x depth; in season an empty starting slot plays someone nowGap under
     // replacement.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
@@ -70,6 +71,10 @@ struct TeamDepth {
     std::vector<std::string> notes;               // FYI lines ("pin removed: traded"), newest last (kept 40)
     std::map<std::string, int> outSince, aiLimitGames; // AI snap limits after a long injury (first day out; games left at 75 %)
     int builtDay = -1;
+    // Rob 2026-12-07: your chart (not delegated) is kept as you set it: a player who leaves leaves a blank spot ("")
+    // until you fill it; the head coach covers holes and the injured on a game day for that game only
+    bool owned = false;
+    std::uint64_t builtKey = 0; // the roster (and its health) the chart was last built for (head coaches' charts follow every move)
 };
 
 
