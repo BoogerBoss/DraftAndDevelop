@@ -213,9 +213,8 @@ private:
 	TUniquePtr<fcall::RuleSet> BoothRules;  // the line files (data/commentary), loaded once
 	TUniquePtr<fcall::Booth> Booth;
 	int32 RecordsFed = 0, KickRecordsFed = 0, KicksShown = 0, BoothLinesShown = 0;
-	int32 SnapRecord = -1;                  // the record of the snap just applied, and its detail
+	int32 SnapRecord = -1;                  // the record of the snap just applied, and its detail (also the banner's first down and the flag: F16, F17)
 	TUniquePtr<fsim::PassReport> SnapReport; // (on the heap: the class stays under the 64 KB reflection limit)
-	int32 SnapRecord = -1; // this snap's PlayRecord in Game->plays() (set as it's applied): its first down and flag (F16, F17)
 	const fsim::PlayRecord* SnapPlayRecord() const;
 	std::vector<fsim::PlayEvent> SnapEvents;
 	FString SnapCallName;

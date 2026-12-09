@@ -841,7 +841,7 @@ TEST_CASE("punts read the punter's punt ratings, field goals and kickoffs the ki
     // in a game, a strong punter with weak kick ratings still punts long; the kicker's ratings don't move his punts
     auto gross = [](int pw, int acc, int kpw) {
         int n = 0, yards = 0;
-        for (std::uint64_t seed = 4242; seed < 4252; ++seed) {
+        for (std::uint64_t seed = 4242; seed < 4272; ++seed) {
             fsim::GameSetup gs;
             gs.seed = seed;
             gs.fast.on = true;
@@ -861,6 +861,7 @@ TEST_CASE("punts read the punter's punt ratings, field goals and kickoffs the ki
     };
     const double strong = gross(95, 90, 40), weak = gross(40, 45, 40), strong_kicker = gross(95, 90, 95);
     MESSAGE("gross a punt: punter 95/90 " << strong << " yd, 40/45 " << weak << " yd; 95/90 with a 95 kicker " << strong_kicker);
-    CHECK(strong > weak + 2);
-    CHECK(std::abs(strong_kicker - strong) < 2); // the kicker's ratings aren't the punter's
+    // (power 95 vs 40 is worth 5 x 0.55 = 2.75 yd on an open-field punt, less with the pinned ones; 30 games a side)
+    CHECK(strong > weak + 1);
+    CHECK(std::abs(strong_kicker - strong) < 1.5); // the kicker's ratings aren't the punter's
 }

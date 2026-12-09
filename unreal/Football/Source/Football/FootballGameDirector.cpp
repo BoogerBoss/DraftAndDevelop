@@ -970,7 +970,6 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 			BounceFrom = Curr.Ball;
 			BounceVel = Curr.BallVelocity;
 			++SnapsShown;
-			SnapRecord = int32(Game->plays().size()); // the record apply() adds for this snap (F16, F17)
 			Game->apply(Play->report());
 			Tracker->observe(*Game);
 			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
