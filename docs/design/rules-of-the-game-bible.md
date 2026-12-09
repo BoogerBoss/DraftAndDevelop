@@ -28,4 +28,5 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Fix F1 (proposals/fixes-from-audit-2026-12-09.md): penalty proneness conversion (sent).
 - Capsules: down by contact after tripping over a player on the ground. proposals/player-capsules.md
 - Capsule review M1 (out of bounds by body part), M3 (where a sliding QB is down). proposals/player-capsules-review-2026-12-09.md
+- Boxing out (person-bible.md, Locked 2026-12-09): a shove to win position drawing offensive or defensive pass interference, read from penalty proneness.
 - Today's rules live in 01 and docs/rulebook.md (what is built); they move here for review.

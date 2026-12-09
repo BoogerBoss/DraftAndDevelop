@@ -1301,8 +1301,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     still linebacker takes a big jolt; running away from a chaser a light one. A hit he doesn't see (from behind, his
     blind side) ×1.2. The knock-loose chance scales smoothly with the jolt against catch in traffic: a soft hit rarely
     jars it, never never.
-  - **Boxing out: still needs review, TBD** (noted on hand fighting and route squeeze). Until ruled, who's in phase
-    comes from the route and the squeeze as today.
+  - **Boxing out:** Locked 2026-12-09, its own entry (next): who's in phase sets the defender's options here.
   - **Two or more defenders** (Rob 2026-12-08; written in full under acrobatic catch): each acts in arrival order and
     the receiver must beat each; one plays the ball, one plays the man (a lean); tipped balls picked about 10%.
   - **The rating's own share**, everything else even, **to be tuned**: wins a contested ball 62 / 46 / 32 / 22% at
@@ -1319,6 +1318,35 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     (+6), **"Catches through anything"** (elite), **"Loses it to the punch"** (−3–5), **"Drops it when hit"** (−6).
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number. All numbers **marked for tuning**.
+  - Code changes: proposals/184-code-changes.md.
+- **Boxing out** (a mechanic, no rating of its own). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** With the ball in the air, the two nearest where it comes down fight for position: who is between
+    the other man and the ball. Both ways: a receiver shielding on a curl, a corner on top of a fade or undercutting.
+    Not the catch (catch in traffic), not going up for it (acrobatic catch, the capsules' catch reach). The last step
+    of the physical side of routes: release, then hand fighting against route squeeze, then this.
+  - **When.** The two within about 1 m of each other and about 1.5 m of where the ball comes down, with about
+    0.3–0.5 s left, and neither clearly in front (over about 0.5 m ahead along the ball's line). Clearly in front
+    already has position: no contest.
+  - **The contest.** Every 0.1 s until the ball arrives (3–5 contests), so position can swing; the last one counts.
+    Each reads **hand fighting against route squeeze** (about 50%), **strength × weight** (the pile's physics; mass
+    at contact is allowed, the size ruling under arm length) (about 30%) and **balance** holding his feet (about 20%).
+    **Height and arm length are not in it:** reaching for the ball is the catch's.
+  - **Results**, when the ball arrives, same size, other ratings 75, against a 75 route squeezer (every number
+    **marked for tuning**; each 10 lb of weight difference about 2 points):
+
+    | Hand fighting | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Receiver in phase** (between the defender and the ball: shielding) | 70% | 50% | 32% | 20% |
+    | **Even** (a straight contested ball) | 18% | 25% | 28% | 27% |
+    | **Defender in phase** (level or ahead on the ball's line: plays the ball) | 12% | 25% | 40% | 53% |
+
+  - **What it decides:** the defender's options in catch in traffic. Receiver in phase: the defender plays through
+    the hands or the man (his pick chance down, his pass interference risk up). Even: a straight contested ball.
+    Defender in phase: he can play the ball (breakup and pick up). **Replaces** the short-throw catch window (routes,
+    item 5), not stacked.
+  - **Penalties.** A shove to win position can draw offensive or defensive pass interference, read from penalty
+    proneness: to define in the Rules of the Game Bible.
+  - **No creation, scouting or display of its own:** it reads the ratings above.
   - Code changes: proposals/184-code-changes.md.
 - **Acrobatic catch** (`acrobatic_catch`; was spectacular catch, renamed Rob 2026-12-08; the sim's receiver
   `ball_skills`). **Locked 2026-12-08** (Rob, #184 ruling).
@@ -1395,8 +1423,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     4. **The defender's reaction to the break: dormant** (set to zero; Rob 2026-12-08: a route rating never makes a
        defender react worse). **The first thing to switch on if the defense is too good**; the first to reduce if
        receivers are too good.
-    5. **The short-throw catch window:** moves to the **boxing out** review (hand fighting, route squeeze); today's
-       term stays until boxing out is ruled, then is replaced, not stacked.
+    5. **The short-throw catch window:** replaced by **boxing out** (Locked 2026-12-09), not stacked.
     6. **Catching in stride:** kept, tunable (the flat bottom below about 55 made continuous); how much speed any
        catch costs is the Passing Scheme Bible's rework of the catch's costs.
   - **Route savvy** (Passing Scheme Bible): the savvy version at **60 / 40 / 17 / 5%** at 99 / 75 / 50 / 30 (Rob 2026-12-08: cut from 90 / 60 / 25 / 8 so even a 99 runs the plain route often) by his
@@ -1499,12 +1526,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-  - **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
-    routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
-    the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
-    0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
-    × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
-    phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; still to rule (here and in route squeeze).
+  - **Boxing out:** Locked 2026-12-09, its own entry under Receiving (after catch in traffic).
 
 ## 7. Blocking
 - **Pass block power** (`pass_block_power`). **The punch:** stopping a rusher's charge early, knocking him off his
@@ -1630,12 +1652,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md (with hand fighting's contest).
-  - **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
-    routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
-    the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
-    0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
-    × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
-    phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; still to rule (here and in hand fighting).
+  - **Boxing out:** Locked 2026-12-09, its own entry under Receiving (after catch in traffic).
 
 ## 11. Kicking
 - **Kick power** (`kick_power`). Distance. Locked 2026-11-23 (#89). **Audit: pending.**

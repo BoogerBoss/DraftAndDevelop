@@ -489,7 +489,7 @@ From **short, medium and deep routes** (Locked 2026-12-08; every number tunable)
 153. **The defender's reaction dormant** (coverage.cpp:~950: the +16 × (route − 0.75) ticks and the bucket step's
     +0.6 × (route − 0.75) set to zero; keep the code, a constant to switch on).
 154. **Catching in stride continuous** (passplay.cpp:2401, clamp 0–1.5: flat below about 55).
-155. **The short-throw window** (passplay.cpp:2270, kRouteWindow): unchanged until boxing out is ruled, then replaced.
+155. **The short-throw window** (passplay.cpp:2270, kRouteWindow): replaced by boxing out (see the collecting section, item 8).
 156. **Route savvy (#175) when built:** chance 60 / 40 / 17 / 5% by the route's depth rating; every savvy version a
     path, footwork or speed change (Passing Scheme Bible), no fake terms.
 
@@ -873,3 +873,8 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
 7. **Route squeeze** (Locked 2026-12-09): the same contest from the defender's side. Any defender carrying a
    receiver contests (corners, safeties, nickels, linebackers). Fit the curve so a low squeezer is beaten clean more
    often (Breaks free about 10% / 20% at 50 / 30 against a 75 hand fighter) than the hand fighting table's mirror.
+8. **Boxing out** (Locked 2026-12-09): a contest every 0.1 s from the trigger (within about 1 m of each other and
+   1.5 m of the landing spot, 0.3–0.5 s left, neither over 0.5 m ahead on the ball's line) until the ball arrives:
+   hand fighting against route squeeze about 50%, strength × weight about 30%, balance about 20%; no height or arm
+   length. The last result (receiver in phase / even / defender in phase) sets the defender's options in catch in
+   traffic. Remove kRouteWindow (passplay.cpp:2270) in the same change.
