@@ -31,9 +31,9 @@
    "lines": ["Sack number {sacks_count}, and {off.s} still haven't found a way to slow the {def} rush.", "{sacks_count} sacks by {def.o}. That's a long day for {off.a} offensive line.", "{sacks_count} sacks, in the fourth quarter. If {off.s} have to throw to catch up, the {def} rush can come every snap."]},
   {"id": "ang.qb_hot.long", "event": "Angle", "speaker": "analyst", "when": {"angle_qb_hot": {"min": 1}, "completed": 1, "air_yards": {"min": 10}, "has_target": 1}, "topic": "angle:qb_hot", "cooldown": 12,
    "lines": ["{hot_streak} straight for {qb}, and that one went downfield to {target}. He's not just taking the short stuff.", "That's {hot_streak} in a row, and {qb} pushed that one downfield to {target}."]},
-  {"id": "ang.lead_change.late", "event": "Angle", "speaker": "analyst", "when": {"angle_lead_change": {"min": 8}, "said_lead_change": 0, "late_close": 1}, "topic": "angle:lead_change",
+  {"id": "ang.lead_change.late", "event": "Angle", "speaker": "analyst", "when": {"angle_lead_change": {"min": 8}, "said_lead_change": 0, "late_close": 1, "clock": {"max": 360}}, "priority": -1, "topic": "angle:lead_change",
    "lines": ["Late in the fourth, and the lead flips: {lead_score}, {lead_change_team}.", "The {lead_change_team} take the lead this late, {lead_score}. Now the {lead_change_other} get the ball back needing points."]},
-  {"id": "ang.tied.late", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}, "late_close": 1}, "topic": "angle:tied", "lines": ["The {tied_team} wouldn't go away. It's {lead_score} in the fourth.", "We're {lead_score}, late. I think the next score could decide this one."]},
+  {"id": "ang.tied.late", "event": "Angle", "speaker": "analyst", "when": {"angle_tied": {"min": 1}, "late_close": 1, "clock": {"max": 360}}, "priority": -1, "topic": "angle:tied", "lines": ["The {tied_team} wouldn't go away. It's {lead_score} in the fourth.", "We're {lead_score}, late. I think the next score could decide this one."]},
   {"id": "kf.three_out.early", "event": "KickFollow", "speaker": "analyst", "when": {"angle_three_out": {"min": 1}, "quarter": [1, 2]},
    "lines": ["Back-to-back three-and-outs for the {three_out_team}. If I'm them, I script a couple of easy completions to get going.", "The {three_out_team} keep handing the ball back: three plays and a punt, again."]}
 ]}

@@ -85,7 +85,7 @@
      "{carrier} on fourth down... and he's stopped short!",
      "{carrier} needs the marker... {def.s} don't give it to him.",
      "Fourth down, {carrier}... short of the line to gain."]},
-  {"id": "call.pass.contested", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1}, "max_per_game": 4,
+  {"id": "call.pass.contested", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1, "gain": {"min": 4}}, "priority": -1, "max_per_game": 4,
    "lines": [
      "{catcher} fights for it... and comes down with it! {gain_said}.",
      "Contested... {catcher} wins it! {gain_said}.",
@@ -93,7 +93,7 @@
      "Tight window... {catcher} makes the catch anyway! {gain_said}.",
      "{qb} squeezes it in... {catcher} holds on! {gain_said}.",
      "{catcher} goes up in a crowd... and has it! {gain_said}."]},
-  {"id": "call.pass.contested.cov", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1, "has_coverer": 1}, "priority": 2,
+  {"id": "call.pass.contested.cov", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1, "has_coverer": 1, "gain": {"min": 4}}, "priority": 1,
    "lines": [
      "{catcher} goes up with {coverer}... and takes it! {gain_said}.",
      "{coverer} right there... {catcher} holds on anyway! {gain_said}.",

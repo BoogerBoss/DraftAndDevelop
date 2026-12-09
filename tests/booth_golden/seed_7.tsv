@@ -434,7 +434,7 @@ play	quarter	clock	event	speaker	slot	rule	variant	text
 117	4	11:25	PlayCall	Quinn	live	call.pass.breakup	13	Broken up! Whitcomb, on Templeton.
 117	4	11:25	Tally	Quinn	tally	tally.drive	0	Seven plays on this drive now, forty-six yards.
 118	4	11:22	PreSnap	Quinn	set-up	pre.second.long	3	From the Founders twenty-one, second and ten for Lindqvist.
-118	4	11:22	PlayCall	Quinn	live	call.pass.contested.cov	3	Oyelaran catches it over Falkner! A catch for two yards.
+118	4	11:22	PlayCall	Quinn	live	call.pass.checkdown	3	Nothing downfield. Lindqvist to Oyelaran, a short gain.
 118	4	11:22	Result	Quinn	result	res.third.long	0	That leaves third and eight.
 118	4	11:22	Tally	Quinn	tally	tally.tackles	1	Another stop for Falkner, four tackles on the day.
 119	4	10:39	PreSnap	Quinn	set-up	pre.third.qb.bad	1	Third and eight. Lindqvist and the Freedom are four of ten on this down so far.
@@ -467,7 +467,7 @@ play	quarter	clock	event	speaker	slot	rule	variant	text
 126	4	7:47	PlayCall	Quinn	live	call.pass.pressured	4	Nordquist gets it off under pressure. Blackwood for fifteen yards.
 126	4	7:47	Result	Quinn	result	res.today.catches.first	2	That moves the chains. Blackwood has thirty-five yards on the day.
 127	4	7:05	PreSnap	Quinn	set-up	pre.score.behind.after_spot	3	Twenty-eight to ten, the Freedom in front. First and ten.
-127	4	7:05	PlayCall	Quinn	live	call.pass.contested.cov	2	Castellano and Okafor both go for it... Castellano wins! A catch for eleven yards.
+127	4	7:05	PlayCall	Quinn	live	call.pass.contested.cov	3	Castellano catches it over Okafor! A catch for eleven yards.
 127	4	7:05	Result	Quinn	result	res.today.qb.line.first	1	That moves the chains. Nordquist today: twenty-three of thirty-four for two hundred and eighty-five yards.
 127	4	7:05	Analyst	Harmon	analyst	an.contested	4	Nordquist will keep giving Castellano those chances. Okafor was right there, and it didn't matter.
 128	4	6:22	PreSnap	Quinn	set-up	pre.any.after_spot	11	First and ten for Nordquist and the Founders.
