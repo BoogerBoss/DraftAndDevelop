@@ -1660,7 +1660,51 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **One counter for each run rating** (Rob 2026-12-09): **run block power** (the push) against **anchor**; **run
+  block technique** (hands, leverage, sustaining) against **block shedding**; **run block footwork** (zone steps,
+  reach blocks, angles, pulls: position) against the defender's **get-off and quickness** (crossing his face,
+  penetrating). Every in-line block runs in these phases: footwork gets there on the right angle, technique lands and
+  sustains, power moves him.
+- **Run block power** (`run_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Driving a defender off the ball: the push that moves the line of scrimmage, and the strike at
+    contact. Not staying on the block (run block technique), not position and the gap (run block footwork), not
+    blocks in space (blocking in space).
+  - **Who carries it.** Everyone; read for whoever run blocks in line (linemen, tight ends, fullbacks, pullers).
+    Staff carry it (#163).
+  - **Was** (`drill.cpp`): only in the engage roll (penetration, late shed or held all play), weighted about twice
+    strength; the physical drive from strength alone; a held defender's push a flat 0.45; the defender's anchor half
+    of one roll term, no physical effect; kick-outs and traps no power at all.
+  - **Standard: the push.** One margin, run block power against the defender's **anchor**, strength and weight under
+    it in the physics; how far the line moves in five bands. Against a 75 anchor, every number **marked for tuning**:
+
+    | Run block power | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Drives him off** (defender back 2+ yd) | 15% | 6% | 2% | 1% |
+    | **Moves him** (defender back 1–2 yd) | 35% | 24% | 14% | 8% |
+    | **Stalemate** (neither moves) | 37% | 40% | 38% | 33% |
+    | **Gives ground** (blocker back about a step: the hole tightens from behind) | 10% | 20% | 28% | 30% |
+    | **Knocked back** (blocker driven 1+ yd into the backfield: the pile backs into the runner) | 3% | 10% | 18% | 28% |
+
+    The defender's anchor shifts it the other way (a big anchor walks a weak blocker back). Whether the hole is open
+    also depends on position (technique and footwork): a stalemate on the right side still leaves a crease.
+  - **Power leaves the shed roll** (Rob 2026-12-09): getting off the block is technique against block shedding only.
+    The strike at contact stays power's.
+  - **Kick-outs and traps** (Rob 2026-12-09): the same three phases: the puller's footwork gets him there on the
+    right angle, his technique lands the block, his power kicks the end out (against his anchor).
+  - **Double teams:** the combo's push uses both blockers' power against the defender's anchor and double teams;
+    **double teams is undefined until its own entry** (Rob 2026-12-09).
+  - **No size:** weight only through the body's mass.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical: the push is legs), momentum and rust.
+  - **One owner.** The push and the strike.
+  - **Scouting.** No drill; read from tape: **"Moves people"** (+3–5), **"Drives defenders off the ball"** (+6),
+    **"Road grader"** (elite), **"Stalls at contact"** (−3–5), **"Gets knocked back"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - **Found in the review** (to later entries and the own-card item): TE2 and the wing block with TE1's card; a seal
+    defender's technique is his shedding − 20; the double's roll reads technique rush, not block shedding; the TE
+    seal's penetration stuck at its 2% floor and its shed counting the edge twice; seal blocks never draw holding.
+  - Code changes: proposals/184-code-changes.md.
 - **Run block technique** (`run_block_technique`). Hands, leverage and fits in run blocking. Name Locked
   2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
 - **Run block footwork** (`run_block_footwork`). Steps and angles in run blocking (zone steps, pulls). Name
@@ -1697,6 +1741,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Double teams** (`double_teams`; data still files it under pass rush). Holding up against **two** blockers;
   read on runs and on the rush, where it unlocks power rush against a double (low double teams with high power rush
   still gets crushed; both high gets through more often, still a disadvantage). Locked 2026-11-23 (#89 round 1). **Audit: pending.**
+  **Undefined until reviewed** (Rob 2026-12-09, from run block power): how the double works on runs and passes,
+  the combo push, and when it splits. Today: only the inside zone's guard and center on runs; a pass double caps
+  power rush at double teams.
 
 ## 10. Coverage
 - **Man coverage** (`man_coverage`). **Locked 2026-12-07** (Rob, #184 ruling; closes known gap 13).
