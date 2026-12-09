@@ -104,9 +104,9 @@ clones of raylib stalled here). Debug view checks without a human:
 `debugview.exe --scenario N --frames N [--replay] [--coverage C] --shot file.png` (exit code 2 = replay mismatch;
 `--coverage C` plays every pass rep against coverage call C, e.g. 8 = Cover 0).
 
-Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding blocks builds):
+Unreal (engine at `D:\Unreal Engine\UE_5.8`; close the editor first, Live Coding blocks builds):
 ```
-"E:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="E:\football\unreal\Football\Football.uproject" -WaitMutex
+"D:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="D:\football\unreal\Football\Football.uproject" -WaitMutex
 ```
 - The game module compiles `sim/src/*.cpp` directly, one wrapper each in `Source/Football/Sim/` (add one per new sim file;
   a separate plugin module would need DLL exports on every sim symbol).
