@@ -960,3 +960,11 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     the blocker; a hold keeps him), replacing the direction-blind break force (drill.cpp:600-601, world.cpp:225).
     **Note for items 9-21's blocking contests:** the five-band tables are **calibration targets** for continuous
     contact, not single rolls at contact.
+23. **Blocking in space** (Locked 2026-12-09): replace the wall roll (passplay.cpp:1260-1305) and the return blocks'
+    roll (kickplay.cpp:438-461) with **the approach** (Square / Gets a piece / Whiffed against block shedding, a
+    calibration target) and **the settle** into a regular block (about 0.5 s locked or both slowed: run block technique
+    and power take over); space or in-line by block type (a flag per block in the play data, with the Blocks review).
+    Linemen in space read their own blocking in space (not 0). The approach reads the blocker's footwork in space
+    (stalk movement today reads no rating, passplay.cpp:1941-1966). Holding on a whiff and in the shed bands (walls
+    and returns have none today). Stop the wall code overwriting a tight end seal (passplay.cpp:1219, 1304, 2947).
+    Returns keep the coaching edge; motor stays as the finish.

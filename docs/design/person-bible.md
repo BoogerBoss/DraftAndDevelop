@@ -1789,8 +1789,43 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   three run phases like any other block: run block footwork to the hole, run block technique to land, run block power
   to move the linebacker. Was: read in one place, the fullback's or leading tight end's slip roll onto his man
   (passplay.cpp:2958-2960, 2979). The lead block's recipe goes to the Offense Bible (Runs and Blocking).
-- **Blocking in space** (`blocking_in_space`). Blocks away from the line: kick returns, stalk blocks, screens,
-  receivers on runs. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Blocking in space** (`blocking_in_space`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** **Footwork and technique in the open** (Rob 2026-12-09): the approach (breaking down under
+    control at speed, the angle, mirroring a moving man) and the fit (landing his hands on a moving target). On space
+    blocks it **replaces run block footwork and technique**; **power stays run block power** (washing him out is the
+    push). Not blocks at the line or through the hole (the run phases).
+  - **Which blocks:** **space or in-line is set by block type** (Offense Bible, Blocks (TBD)), not by where it
+    happens: a crack on a defensive end lands at the line and is still a space block. Likely space: stalks, cracks,
+    screen blocks, returns, a puller turning into the alley, releases to the third level; each block's review decides.
+  - **Who carries it.** Everyone; read for whoever makes a space block, linemen on their own card. Staff carry it (#163).
+  - **Was** (passplay.cpp:1260-1305, kickplay.cpp:438-461): one roll per defender (a "never let go" chance, else a
+    hold length), grip and drive held between fixed limits; linemen in space counted as 0 (only motor mattered); the
+    approach read no rating; the wall code overwrote a tight end seal's grip; no holding.
+  - **Standard: the approach**, against the defender's block shedding (avoiding the block), both bodies in the
+    physics. Against a 75 shedder, every number **marked for tuning** (a calibration target under blocking contact):
+
+    | Blocking in space | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Square** (on him, with leverage: a clean fit, then a regular block) | 60% | 45% | 32% | 22% |
+    | **Gets a piece** (late or off-angle: he slows him; the defender can still work past) | 33% | 40% | 44% | 45% |
+    | **Whiffed** (overruns or misses him) | 7% | 15% | 24% | 33% |
+
+  - **It settles into a regular block** (Rob 2026-12-09): about 0.5 s locked, or both slowed (tuning); then run block
+    technique against shedding (the sustain) and run block power against anchor (the push). Gets a piece settles
+    half-on, leaning toward a shed. A defender who won't take him on never settles: it stays the approach and the
+    mirror (Defense Bible: take on or avoid).
+  - **Contact is the collision** (blocking contact): momentum plus the pop; the approach trades speed for control.
+  - **Returns** keep the coaching edge; **motor** stays as how long he keeps finishing (effort).
+  - **Holding** on a whiff and in the shed bands, from penalty proneness.
+  - **The tight end seal** is an in-line block; the wall code stops overwriting it.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** The approach and the fit in the open.
+  - **Scouting.** No drill; read from tape: **"Sustains in space"** (+3–5), **"Walls off defenders"** (+6), **"Elite
+    perimeter blocker"** (elite), **"Lunges at defenders"** (−3–5), **"Whiffs in space"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Pass block, Run block** (derived, display only): the three of each combined. Locked 2026-11-16 (02 2a). **Audit: pending.**
 - Pass plays read the pass set, runs the run set (#89). **Anchor** (Run defence) is not getting pushed back, for
   blockers too.
