@@ -36,7 +36,7 @@ constexpr Scalar kSeekFumble = Scalar(0.6); // seeks contact (#74): a big hit's 
 // the out-of-control misses x clamp(1 + kRecHot x (0.75 - recognition), kRecHotMin, kRecHotMax) - x0.5 at 95, x1.5 at 55.
 constexpr Scalar kAggHot = Scalar(0.15);
 constexpr Scalar kRecHot = Scalar(2.5), kRecHotMin = Scalar(0.3), kRecHotMax = Scalar(1.7);
-Scalar hot_cost(const TacklerRatings& r) { return clamp(1 + kRecHot * (Scalar(0.75) - unit(r.play_recognition)), kRecHotMin, kRecHotMax); }
+Scalar hot_cost(const TacklerRatings& r) { return clamp(1 + kRecHot * (Scalar(0.75) - unit(r.pursuit)), kRecHotMin, kRecHotMax); } // #184 item 43: pursuit
 // Moves are chosen (Rob 2026-12-05): the AI carrier reads the right juke with chance kReadJuke + kReadJukeV x vision
 // (0.83 at 75, 0.93 at 95, 0.73 at 55); the wrong one keeps kWrongJuke of the juke's bonus against the man in front.
 constexpr Scalar kReadJuke = Scalar(0.45), kReadJukeV = Scalar(0.5), kWrongJuke = Scalar(0.4);
@@ -807,7 +807,7 @@ bool ContactSystem::want_dive(Tackler& t, Scalar gap)
         const Scalar go = length(b.pos - c.pos) - (2 * kContactRadius);
         if (go < gap) return false;
     }
-    const Scalar rec = unit(t.r.play_recognition), agg = unit(t.r.aggression);
+    const Scalar rec = unit(t.r.pursuit), agg = unit(t.r.aggression); // #184 item 43: reading the carrier is pursuit
     Tackler& m = t;
     if (last) {
         if (m.dive_rolled) return false;

@@ -34,7 +34,7 @@ struct LinemanRatings {
     // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
     int presnap = -1;       // the line's calls before the snap (the centre's protection call)
     int recovery = -1;      // energy back between plays
-    int presnap_r() const { return presnap < 0 ? anticipation : presnap; }
+    int presnap_r() const { return presnap < 0 ? 75 : presnap; } // #184 item 37: no anticipation stand-in
     // #89 step D: blockers carry a run set beside the pass set (footwork, technique, power_moves = pass block
     // footwork, technique and power - the punch). -1 = not supplied: a run plays the pass set, as before.
     int run_footwork = -1, run_technique = -1, run_power = -1;

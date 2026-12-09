@@ -170,7 +170,9 @@ constexpr Scalar kHitTry = Scalar(0.5), kHitLean = Scalar(0.6);
 // 40, 3.4% at 60, none at 75 and up); a busted route breaks at kBustCut of its stem, a busted fit takes the gap
 // kBustGap off his own (away from the hole), a busted end stays on the boot's fake kBustContain s longer.
 constexpr Scalar kBust = Scalar(0.08), kBustCut = Scalar(0.65), kBustGap = Scalar(3.5), kBustContain = Scalar(1.0);
-Scalar bust_odds(int scheme) { return kBust * max(Scalar(0), Scalar(75 - scheme) / 35); }
+// #184 item 48: on a continuous curve, 0.1 / 0.2 / 1 / 3% an assignment at 99 / 75 / 50 / 30 (was kBust x (75 - r) / 35,
+// none at 75 and up).
+Scalar bust_odds(int scheme) { return rating_curve(scheme, Scalar(0.001), Scalar(0.002), Scalar(0.01), Scalar(0.03)); }
 // #89 H: the pre-snap calls. Under 75 the Mike (the front: defenders 0-4) or the safeties (the back end: 0-3, 5,
 // 6) miss the call with chance kAlignErr x (75 - pre-snap) / 35 (15% at 40, 6.4% at 60, none at 75 and up); one
 // defender in that group lines up kAlignOff yd off his spot across (and a yard deeper).
@@ -677,7 +679,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
 const SkillRatings& rb = setup.receivers[4];
 LinemanRatings br = LinemanRatings::overall(55, rb.weight);
 br.strength = std::max(30, rb.break_tackle - 20);
-br.technique = std::max(30, rb.anticipation - 20);
+br.technique = std::max(30, rb.card.get(Rating::PassBlockTechnique, rb.blocking) + kBackPickup); // #184 item 37: his pass-block technique (was anticipation - 20)
 br.anticipation = rb.anticipation;
 br.speed = rb.speed;
 pairs_.push_back(std::make_unique<RushPair>(w_, receivers_[4], dl_[std::size_t(i)], br, setup.rush[std::size_t(i)],
@@ -746,7 +748,7 @@ end_spot_y_ = ey - (ey > 0 ? 1 : -1) * yards(1);
         key_seen_right_ = w_.rng().next_unit() < rating_curve(setup.receivers[4].vision, Scalar(0.92), Scalar(0.84), Scalar(0.72), Scalar(0.60)); // #184 item 119
         key_wrong_lane_ = 1 + static_cast<int>(w_.rng().next_below(2)); // a random other lane (bend or bounce)
     }
-    center_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup_.line[2].anticipation))));
+    center_sees_ = 3 + reaction_lag(setup_.line[2].anticipation); // #184 item 33 (3 ticks fixed on top)
     // Run recognition, counted from the snap: on a designed run each defender plays his pass job
     // until he reads run off his keys (the line's first step, the back, his receiver blocking him) -
     // box players first, flat players next, deep players last (they must not bite on a play-action
@@ -785,7 +787,11 @@ spread = Scalar(0.5);
             // 100), the patient wait to confirm (x1.2 at 0) - on a real run he's there first, on
             // play-action he's fooled longer (below).
             const Scalar ag = unit(setup_.defenders[std::size_t(i)].aggression);
-            run_seen_[std::size_t(i)] = static_cast<int>(std::lround((base + spread * (1 - pr)) * (Scalar(1.2) - Scalar(0.4) * ag) * kTicksPerSecond));
+            // #184 item 40: the box reads run 0.25 / 0.35 / 0.50 / 0.65 s at 99 / 75 / 50 / 30 play recognition; the other
+            // jobs keep their offsets from the box (base - 0.3) and their spread.
+            const int prr = setup_.defenders[std::size_t(i)].play_recognition;
+            const Scalar read_t = rating_curve(prr, Scalar(0.25), Scalar(0.35), Scalar(0.50), Scalar(0.65)) + (base - Scalar(0.3)) + (spread - Scalar(0.25)) * (1 - pr);
+            run_seen_[std::size_t(i)] = static_cast<int>(std::lround(max(Scalar(0.1), read_t) * (Scalar(1.2) - Scalar(0.4) * ag) * kTicksPerSecond));
         }
     }
     assign_run_fits();
@@ -809,7 +815,8 @@ spread = Scalar(0.5);
         // 99, -0.14 s at 40).
         const Scalar fake_sell = kPlayFake * (unit(setup.qb.play_fake_r()) - Scalar(0.75));
         for (int k = 0; k < 4; ++k) {
-            const Scalar read = Scalar(0.3) + Scalar(0.35) * (1 - unit(setup.rush[std::size_t(k)].anticipation)) + Scalar(0.15) + kPlayFakeRush * fake_sell;
+            // #184 item 40: the rush reads pass 0.40 / 0.55 / 0.70 / 0.85 s by play recognition (the line's sell in it).
+            const Scalar read = rating_curve(setup.rush[std::size_t(k)].recog_r(), Scalar(0.40), Scalar(0.55), Scalar(0.70), Scalar(0.85)) + kPlayFakeRush * fake_sell;
             pa_read_tick_[std::size_t(k)] = static_cast<int>(std::lround(read * kTicksPerSecond));
         }
         // #98 the alignment (Rob 2026-11-30; docs/research/play-action-and-fakes-evidence.md): under centre the QB turns
@@ -817,7 +824,8 @@ spread = Scalar(0.5);
         // to his read of pass) is kPaGunLight of it in normal and light personnel, kPaGunHeavy with two tight ends or
         // two backs (the heavy look sells the run by itself).
         const int backs = setup.personnel / 10, tes = setup.personnel % 10;
-        const Scalar align = (uc_ ? Scalar(1) : (backs >= 2 || tes >= 2) ? kPaGunHeavy : kPaGunLight) * setup.pa_bite;
+        align_full_ = uc_ ? Scalar(1) : (backs >= 2 || tes >= 2) ? kPaGunHeavy : kPaGunLight;
+        const Scalar align = align_full_ * setup.pa_bite;
         report_.pa_align = align;
         for (int i = 0; i < 7; ++i) {
             const std::size_t u = std::size_t(i);
@@ -830,23 +838,38 @@ spread = Scalar(0.5);
             // Aggression (section 23): the impulsive bite sooner and stay fooled 0.2 s longer at 100
             // (0.2 s less at 0).
             const Scalar ag = unit(setup_.defenders[u].aggression);
-            const Scalar from = (box ? Scalar(0.3) + Scalar(0.25) * (1 - pr) : Scalar(0.45) + Scalar(0.3) * (1 - pr)) * (Scalar(1.2) - Scalar(0.4) * ag);
-            Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr) + Scalar(0.1) * (ag - Scalar(0.5)) + fake_sell;
+            // #184 item 40: the box reads the run 0.25 / 0.35 / 0.50 / 0.65 s (a safety 0.15 s later); fooled 0.1 / 0.25 /
+            // 0.5 / 0.7 s past the fake's end.
+            const int prr = setup_.defenders[u].play_recognition;
+            const Scalar from = (rating_curve(prr, Scalar(0.25), Scalar(0.35), Scalar(0.50), Scalar(0.65)) + (box ? Scalar(0) : Scalar(0.15))) * (Scalar(1.2) - Scalar(0.4) * ag);
+            Scalar to = pass_concept().fake + rating_curve(prr, Scalar(0.1), Scalar(0.25), Scalar(0.5), Scalar(0.7)) + Scalar(0.1) * (ag - Scalar(0.5)) + fake_sell;
             if (to <= from) continue;
-            to = from + (to - from) * align; // #98: the alignment (from the gun, a shorter bite)
+            // #184 item 52: the heavy look's (and under centre's) extra bite over the light gun x (1 - his play recognition).
+            const Scalar my_align = (align_full_ > kPaGunLight ? kPaGunLight + (align_full_ - kPaGunLight) * (1 - pr) : align_full_) * setup.pa_bite;
+            to = from + (to - from) * my_align; // #98: the alignment (from the gun, a shorter bite)
             if (to - from < kTickDt) continue;
             pa_bite_from_[u] = static_cast<int>(std::lround(from * kTicksPerSecond));
             pa_bite_to_[u] = static_cast<int>(std::lround(to * kTicksPerSecond));
         }
     }
     if (gap_scheme_) gap_pull_reads();
+    // #184 item 55: each receiver reads the coverage pre-snap (man or zone, press or off, the shell) right 90 / 70 / 45 /
+    // 25% by pre-snap; a disguised shell makes it wrong more often (x(1 - 0.3 x disguise quality)).
+    for (std::size_t i = 0; i < 5; ++i)
+        presnap_right_[i] = rng01() < rating_curve(setup_.receivers[i].presnap_r(), Scalar(0.90), Scalar(0.70), Scalar(0.45), Scalar(0.25)) *
+                                          (disguised_ ? 1 - Scalar(0.3) * clamp(setup_.disguise_quality, Scalar(0), Scalar(1)) : Scalar(1));
+    // #184 item 56: the back IDs his blitzer pre-snap 90 / 70 / 45 / 25% by pre-snap.
+    back_ids_ = rng01() < rating_curve(setup_.receivers[4].presnap_r(), Scalar(0.90), Scalar(0.70), Scalar(0.45), Scalar(0.25));
+    // #184 item 41: a free blocker sees the blitzer with chance 98 / 92 / 80 / 65% by play recognition (placeholders).
+    for (std::size_t o = 0; o < 5; ++o)
+        sees_blitz_[o] = rng01() < rating_curve(setup_.line[o].recog_r(), Scalar(0.98), Scalar(0.92), Scalar(0.80), Scalar(0.65));
     roll_busts();
     // #89 I: a freelancer on a run shoots a gap off his fit (boom or bust): the next gap over, either way.
     if (setup.run >= 0)
         for (int u = 0; u < 7; ++u)
             if (freelance_[std::size_t(u)] && fit_[std::size_t(u)] == RunFit::Gap) {
-shoot_[std::size_t(u)] = true;
-gap_y_[std::size_t(u)] += (((setup_.seed >> (u + 3)) & 1) ? Scalar(1) : Scalar(-1)) * yards(1.8);
+// #184 item 49: minor - he cheats half a gap (was: shot the next gap over).
+gap_y_[std::size_t(u)] += (((setup_.seed >> (u + 3)) & 1) ? Scalar(1) : Scalar(-1)) * yards(0.9);
             }
     back_start_ = w_.body(receivers_[4]).pos;
     // Box count at the snap (logging): defenders within 7 yards deep and 5.1 across.
@@ -900,7 +923,8 @@ int PassPlay::defender_lag(int i) const
 {
     // #34 fix pass: 5.5 - 16 x (anticipation - 0.75) ticks, at least 1 - 1.7 at 99, 7.9 at 60 (was 3 + 10 x
     // (1 - anticipation): 3.1 / 5.5 / 7).
-    return std::max(1, static_cast<int>(std::lround(Scalar(5.5) - 16 * (unit(setup_.defenders[std::size_t(i)].anticipation) - Scalar(0.75)))));
+    // #184 item 33: one reaction lag (0.03 / 0.12 / 0.25 / 0.35 s at 99 / 75 / 50 / 30).
+    return reaction_lag(setup_.defenders[std::size_t(i)].anticipation);
 }
 
 // Nearest defender to where the receiver is heading over the next moment.
@@ -1438,7 +1462,7 @@ rpo_key_ = k;
     keep_side_ = hole >= 0 ? Scalar(-1) : Scalar(1);
 }
 
-// The mesh read (option plays): he reads it right with chance 0.6 + 0.35 x decisions. RPO: the key
+// The mesh read (option plays): he reads it right with chance 0.6 + 0.35 x his reads. RPO: the key
 // fits the run - half a yard inside where he was, or coming downhill faster than 1 m/s - and he
 // throws the bubble; otherwise he hands it off. Zone read: the unblocked backside end crashes -
 // within 2.5 yd of the back, or a yard inside his spot - and he keeps it, out the backside;
@@ -3151,7 +3175,7 @@ void PassPlay::run_pickups()
             const int g = s > 0 ? 1 : 3;
             if (pickup_[std::size_t(g)] >= 0 || pickup_on(2)) continue;
             if (zone_scheme_ && cutoff_ol_ >= 0 && kOlY[cutoff_ol_] * Scalar(s) > 0) continue; // the cutoff tackle's side
-            if (tick < 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(g)].anticipation))))) continue;
+            if (tick < reaction_lag(setup_.line[std::size_t(g)].anticipation)) continue;
             int k = -1;
             for (std::size_t q = 0; q < pairs_.size(); ++q)
 if (pair_ol_[q] == g && !pair_off_[q]) k = int(q);
@@ -3197,7 +3221,7 @@ if (dd < bd) {
         const int o = cand[k];
         const bool hinge = o == hinge_ol && hinge_pair >= 0;
         if (pickup_[std::size_t(o)] >= 0) continue;
-        if (tick < 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(o)].anticipation))))) continue;
+        if (tick < reaction_lag(setup_.line[std::size_t(o)].anticipation)) continue;
         const Body& me = w_.body(ol_[std::size_t(o)]);
         if (me.is_down()) continue;
         bool busy = false; // the cutoff tackle once he's picked up the end
@@ -4270,7 +4294,7 @@ if (screen_thrown_ && p->blocker() == ol_[std::size_t(o)] && p->engaged()) in = 
         // 0.55 + 0.6 x hustle of a sprint, at most all of it (all at 75, 0.85 at 50).
         for (int k = 0; k < 4; ++k) {
             const BodyId d = dl_[std::size_t(k)];
-            const Scalar e = min(Scalar(1), Scalar(0.55) + Scalar(0.6) * unit(setup_.rush[std::size_t(k)].hustle));
+            const Scalar e = min(Scalar(1), Scalar(0.70) + Scalar(0.30) * unit(setup_.rush[std::size_t(k)].hustle)); // #184 item 64: continuous
             frame.push_back({d, Input::from_stick(steer_to(w_.body(d).pos, spot, Scalar(1)) * e, e >= 1 ? kButtonSprint : kButtonNone)});
         }
         return;
@@ -4479,7 +4503,7 @@ stay_pick_[u] = a;
             }
         }
         if (!have && stay_pick_[u] < 0) {
-            const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br.anticipation))));
+            const int lag = reaction_lag(br.anticipation);
             for (int d = 0; d < 7 && stay_pick_[u] < 0; ++d) {
 if (roles_[std::size_t(d)].job != Job::Blitz || picked_up_by(d) >= 0) continue;
 const Vec2 at = seen(defenders_[std::size_t(d)], lag);
@@ -4646,6 +4670,31 @@ void PassPlay::roll_busts()
             pa_read_tick_[std::size_t(k)] += static_cast<int>(std::lround(kBustContain * kTicksPerSecond));
             ++report_.busts;
         }
+    // #184 item 47: precision every play - a small error on each assignment by scheme discipline, even from -e to +e:
+    // a route's depth and spacing at the break 0.2 / 0.5 / 1.0 / 1.5 yd, a zone landmark 0.5 / 1 / 2 / 3 yd, a run fit
+    // off his gap 0.2 / 0.5 / 1.0 / 1.5 yd. (A blocker's aiming point waits: the block engine aims at the man.)
+    auto spread = [&](Scalar e) { return (2 * roll() - 1) * e; };
+    for (int i = 0; i < 5; ++i) {
+        const Scalar e = yards(rating_curve(setup_.receivers[std::size_t(i)].scheme_r(), Scalar(0.2), Scalar(0.5), Scalar(1.0), Scalar(1.5)));
+        const Scalar dx = spread(e), dy = spread(e);
+        if (run || bust_route_[std::size_t(i)]) continue;
+        auto& path = paths_[std::size_t(i)];
+        for (std::size_t p = 0; p < path.size(); ++p) {
+            if (p == 0 && path.size() > 1) path[p].x += dx; // the break's depth
+            if (p >= 1 || path.size() == 1) { path[p].x += dx; path[p].y += dy; }
+        }
+    }
+    for (int u = 0; u < 7; ++u) {
+        const int sr = setup_.defenders[std::size_t(u)].scheme_r();
+        const Scalar ez = yards(rating_curve(sr, Scalar(0.5), Scalar(1.0), Scalar(2.0), Scalar(3.0)));
+        landmark_err_[std::size_t(u)] += Vec2{spread(ez), spread(ez)};
+        const Scalar ef = yards(rating_curve(sr, Scalar(0.2), Scalar(0.5), Scalar(1.0), Scalar(1.5)));
+        const Scalar fy = spread(ef);
+        if (run && fit_[std::size_t(u)] == RunFit::Gap) {
+            gap_y_[std::size_t(u)] += fy;
+            fit_err_[std::size_t(u)] = fy;
+        }
+    }
 }
 
 // #89 H: a missed pre-snap call, on its own stream (always 6 draws: the Mike's roll, who and which way; the safeties'
@@ -4654,7 +4703,7 @@ void PassPlay::misalign(Vec2 (&spots)[7])
 {
     Pcg32 b(setup_.seed * 0x9FB21C651E98DF25ULL + 0x2545F4914F6CDD1DULL, 0xDA942042E4DD58B5ULL);
     auto roll = [&]() { return static_cast<Scalar>(b.next_u32()) / Scalar(4294967296.0); };
-    auto odds = [](int r) { return kAlignErr * max(Scalar(0), Scalar(75 - r) / 35); };
+    auto odds = [](int r) { return rating_curve(r, Scalar(0.005), Scalar(0.02), Scalar(0.08), Scalar(0.15)); }; // #184 item 60: continuous
     const int mike = setup_.defenders[4].presnap_r();
     const int safeties = (setup_.defenders[5].presnap_r() + setup_.defenders[6].presnap_r()) / 2;
     const int front[5] = {0, 1, 2, 3, 4}, back[6] = {0, 1, 2, 3, 5, 6};
@@ -4680,7 +4729,10 @@ void PassPlay::roll_effort()
     for (int i = 0; i < 7; ++i) loaf_[std::size_t(5 + i)] = loafs(setup_.defenders[std::size_t(i)].loaf);
     for (int i = 0; i < 5; ++i) loaf_[std::size_t(12 + i)] = loafs(setup_.line[std::size_t(i)].loaf);
     for (int i = 0; i < 4; ++i) loaf_[std::size_t(17 + i)] = loafs(setup_.rush[std::size_t(i)].loaf);
-    for (int i = 0; i < 7; ++i) freelance_[std::size_t(i)] = loafs(setup_.defenders[std::size_t(i)].freelance);
+    // #184 item 49: freelancing from scheme discipline - 0.5 / 2 / 6 / 10% a play (x his personality tilt when management
+    // sends it; the buy-in `freelance` field is no longer read).
+    for (int i = 0; i < 7; ++i)
+        freelance_[std::size_t(i)] = roll() < rating_curve(setup_.defenders[std::size_t(i)].scheme_r(), Scalar(0.005), Scalar(0.02), Scalar(0.06), Scalar(0.10));
     // No finishing: his hustle is gone for the play.
     for (int i = 0; i < 5; ++i)
         if (loaf_[std::size_t(i)]) setup_.receivers[std::size_t(i)].hustle = 0;
@@ -4723,17 +4775,8 @@ best = k;
             }
         }
         if (best < 0) continue;
-        Role r;
-        r.job = Job::Man;
-        roles_[std::size_t(u)] = r;
-        man_[std::size_t(u)] = best;
-        ManTech& m = man_tech_[std::size_t(u)];
-        m.press = false;
-        m.cushion0 = max(yards(1), me.x - start_[std::size_t(best)].x);
-        m.phase = ManPhase::Read;
-        // He jumps it: goes for the ball, commits on the first read (boom or bust).
-        setup_.defenders[std::size_t(u)].ball_hawk = 100;
-        setup_.defenders[std::size_t(u)].aggression = 100;
+        // #184 item 49: minor - he cheats a step (1 yd) toward the nearest route, in his zone (was: jumped it, man).
+        landmark_err_[std::size_t(u)] += normalized_or(start_[std::size_t(best)] - me, {0, 0}) * yards(1);
         ++report_.freelancers;
     }
 }

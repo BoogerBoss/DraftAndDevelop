@@ -90,6 +90,15 @@ void PassPlay::convert_routes()
         };
         const Coverage cov = setup_.coverage;
         const bool match_call = cov == Coverage::Cover3Match || cov == Coverage::Cover4 || cov == Coverage::Palms || cov == Coverage::Cover6;
+        // #184 item 55: his pre-snap read - right, he plays it from the snap (no hesitation, no read after); wrong, he
+        // commits the wrong branch until his read after the snap (below) corrects it, or not.
+        if (!rcv_mz_[u] && presnap_right_[u]) {
+            rcv_mz_[u] = 1;
+            rcv_man_[u] = man_on_him();
+        } else if (!rcv_mz_[u] && !presnap_wrong_set_[u]) {
+            presnap_wrong_set_[u] = true;
+            rcv_man_[u] = !man_on_him();
+        }
         if (!rcv_mz_[u] && (t >= Scalar(0.7) || r.pos.x - start_[u].x >= yards(5))) {
             rcv_mz_[u] = 1;
             rcv_man_[u] = man_on_him();
@@ -100,7 +109,7 @@ void PassPlay::convert_routes()
             for (int d = 0; d < 7 && match_call && !rcv_man_[u]; ++d)
                 if (lock_[std::size_t(d)] == i) rcv_man_[u] = true;
         }
-        if (!rcv_mz_[u]) continue;
+        if (!rcv_mz_[u] && !presnap_wrong_set_[u]) continue;
 
         auto& path = paths_[u];
         int& wp = waypoint_[u];

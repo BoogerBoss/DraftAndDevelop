@@ -58,14 +58,15 @@ template <class F> Tally zone_passes(std::initializer_list<Coverage> covs, int r
 
 } // namespace
 
-TEST_CASE("#112 zone coverage unsupplied plays as anticipation: supplied at that value nothing changes")
+// #184 item 37: unsent, zone coverage is 75 (no anticipation stand-in).
+TEST_CASE("#112 zone coverage unsupplied plays as 75: supplied at that value nothing changes")
 {
     for (Coverage c : {Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2, Coverage::Cover4})
         for (int i = 0; i < 10; ++i) {
             PassSetup a = setup(i % 13, c, 112100 + std::uint64_t(i));
             for (SkillRatings& d : a.defenders) d.anticipation = 60 + (i * 7) % 35;
             PassSetup b = a;
-            for (SkillRatings& d : b.defenders) d.zone_coverage = d.anticipation;
+            for (SkillRatings& d : b.defenders) d.zone_coverage = 75;
             const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
             CHECK(ra.outcome == rb.outcome);
             CHECK(ra.yards == rb.yards);

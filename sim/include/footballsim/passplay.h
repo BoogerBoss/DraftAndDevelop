@@ -55,7 +55,7 @@ struct SkillRatings {
     int coverage_footwork = -1;    // the defender's technique: the pedal, transitions, the plant at the break
     int flip_hips = -1;            // turning to run with a vertical or a double move
     int coverage_recognition = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
-    int zone_r() const { return zone_coverage < 0 ? anticipation : zone_coverage; }
+    int zone_r() const { return zone_coverage < 0 ? 75 : zone_coverage; } // #184 item 37: no anticipation stand-in
     int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
     int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
     int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
@@ -185,10 +185,10 @@ inline SkillRatings tight_end_ratings()
 struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
-    int decisions = 80; // reading the field: on time, and not into coverage
+    int decisions = 80; // CUT (#184 item 36): no longer read; management still sends it (its file) - the splits below play 75 unsent
     int pocket = 80;    // pocket presence (Rob, #89): feels the rush and picks the move - step up, slide or leave, toward his protection, by the right lane
     // The split (QB realism step 3; research 12 section 9; names as docs/design/02-people.md). -1 = not
-    // supplied: the mental ones play as decisions, the accuracies as accuracy, so nothing moves until
+    // supplied: the mental ones play as 75 (#184 item 36: decisions cut), the accuracies as accuracy, so nothing moves until
     // management sends them. Read them through the accessors below.
     int presnap = -1;      // pre-snap: the shell and disguise, the side, alerts, the hot and Mike calls
     int recognition = -1;  // play recognition: seeing the rotation after the snap, man or zone
@@ -215,15 +215,15 @@ struct QbRatings {
     // #89 13-15: the movement ratings (rulebook 33; SkillRatings). -1 = not supplied: as before.
     int acceleration = -1, agility = -1, change_of_direction = -1;
     template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
-    int presnap_r() const { return presnap < 0 ? decisions : presnap; }
-    int recognition_r() const { return recognition < 0 ? decisions : recognition; }
-    int progressions_r() const { return progressions < 0 ? decisions : progressions; }
-    int anticipation_r() const { return anticipation < 0 ? decisions : anticipation; }
+    int presnap_r() const { return presnap < 0 ? 75 : presnap; }
+    int recognition_r() const { return recognition < 0 ? 75 : recognition; }
+    int progressions_r() const { return progressions < 0 ? 75 : progressions; }
+    int anticipation_r() const { return anticipation < 0 ? 75 : anticipation; }
     int acc_short_r() const { return acc_short < 0 ? accuracy : acc_short; }
     int acc_medium_r() const { return acc_medium < 0 ? accuracy : acc_medium; }
     int acc_deep_r() const { return acc_deep < 0 ? accuracy : acc_deep; }
     // Every mental rating / every accuracy at once (the supplied splits too): off days, lapses, tiring.
-    template <class F> void each_mental(F f) { for (int* v : {&decisions, &presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
+    template <class F> void each_mental(F f) { for (int* v : {&presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
     template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run, &break_sack}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
@@ -1009,7 +1009,9 @@ public:
     // Runs: a back-seven defender's fit (0 none, 1 gap, 2 force, 3 alley) and his gap (yards across;
     // only for a gap fit), assigned at the snap.
     int run_fit(int defender) const { return static_cast<int>(fit_[static_cast<std::size_t>(defender)]); }
-    Scalar run_gap(int defender) const { return gap_y_[static_cast<std::size_t>(defender)] / kMetresPerYard; }
+    // His assigned gap (his aim less this play's precision error, #184 item 47).
+    Scalar run_gap(int defender) const { return (gap_y_[static_cast<std::size_t>(defender)] - fit_err_[static_cast<std::size_t>(defender)]) / kMetresPerYard; }
+    std::array<Scalar, 7> fit_err_{}; // #184 item 47: his run fit's error this play
 
     std::uint64_t hash() const;
 
@@ -1087,7 +1089,9 @@ private:
     static bool zone_leverage_job(Job j); // #112: curl-flat and apex - leverage rules, not the generic zone pieces
     Vec2 deep_target(int i, int lag) const;
     Vec2 zone_target(int i, int lag) const;
-    Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare
+    Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare (+ his error, #184 item 47)
+    Vec2 anchor_raw(int i, int lag) const;
+    std::array<Vec2, 7> landmark_err_{};             // #184 items 47, 49: his landmark's error this play, and a freelancer's cheat
     int number(Scalar side, int n, int lag) const; // receiver index of #n to a side, -1 none
     Scalar side_of(int k, int lag) const;           // which side receiver k counts on
     Release stem(int k, int lag) const;
@@ -1316,7 +1320,11 @@ private:
     void pump_inputs(std::vector<BodyInput>& frame); // the biters break on the faked throw
     // #89 G: this play's busts (rolled once, on their own stream - roll_busts).
     std::array<bool, 5> bust_route_{};   // a receiver who breaks his route short
+    std::array<bool, 5> presnap_right_{}, presnap_wrong_set_{}; // #184 item 55: each receiver's pre-snap coverage read
+    bool back_ids_ = false; // #184 item 56: the back IDs his blitzer pre-snap (half his lag skipped)
+    Scalar align_full_ = 1; // #184 item 52: the alignment's bite before play recognition
     std::array<bool, 5> bust_ol_{};      // a lineman who misses his pickup
+    std::array<bool, 5> sees_blitz_{true, true, true, true, true}; // #184 item 41: the slide's free blocker sees the blitzer (play recognition, once)
     std::array<bool, 5> bust_on_{};      // ... and has broken it short: he runs bust_paths_ (the QB still reads paths_)
     std::array<std::vector<Vec2>, 5> bust_paths_;
     void roll_busts();

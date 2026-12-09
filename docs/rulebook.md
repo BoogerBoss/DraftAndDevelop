@@ -3040,6 +3040,41 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
 - **400 games:** 3.99 yards a carry (3.91 before), 3rd downs 41.3% (43.4%), 3rd-and-1-2 66.5%
   (70.7%), sacks 2.09 a game (2.35).
 
+### #184 group F: reads and the mind (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end); ratings at 99 / 75 / 50 / 30 run straight between.
+
+- **One reaction lag** (item 33, anticipation - to be renamed trigger): 0.03 / 0.12 / 0.25 / 0.35 s for every reaction
+  read - defenders, pass blockers on a move, free blockers on a blitzer, the back's pickup, receivers on the hot read,
+  the centre; fixed delays stay on top (the centre's 3 ticks, the hot read's 6). Was 0.05-0.12 s across the scale.
+- **The man break** (item 34): the read steps before the pedal are 14 ticks + his lag; the plant and drive is
+  coverage footwork against route running (anticipation's extra term out).
+- **Decisions cut** (item 36): the QB's unsent mental splits play as 75. **Stand-ins out** (item 37): a back's
+  pass-block technique is his own; zone coverage and the line's pre-snap play 75 unsent; the trap read is the trapped
+  lineman's play recognition (item 42).
+- **Steep reads** (item 40, play recognition): the box reads run 0.25 / 0.35 / 0.50 / 0.65 s (other jobs keep their
+  offsets); the rush reads pass 0.40 / 0.55 / 0.70 / 0.85 s; fooled 0.1 / 0.25 / 0.5 / 0.7 s past a fake's end.
+  **The heavy look** (item 52): its (and under centre's) extra bite over the light gun x (1 - play recognition).
+- **Blockers recognise, then react** (item 41): the slide's free blocker sees the blitzer 98 / 92 / 80 / 65% (play
+  recognition, once a play; placeholders), when by anticipation's lag; the helper's timing is anticipation's.
+- **Reading the carrier is pursuit's** (item 43): what arriving hot costs and the dive's read.
+- **Precision every play** (item 47, scheme discipline), an even error from -e to +e: a route's depth and spacing
+  at the break 0.2 / 0.5 / 1.0 / 1.5 yd, a zone landmark 0.5 / 1 / 2 / 3 yd, a run fit off his gap 0.2 / 0.5 / 1.0 /
+  1.5 yd. **Busts** (item 48): 0.1 / 0.2 / 1 / 3% an assignment (was none at 75 and up). **Freelancing** (item 49):
+  0.5 / 2 / 6 / 10% a play, minor - the underneath defender cheats a yard toward the nearest route, the run
+  freelancer half a gap. **The contain choice** (item 50): the inside move (for the sack) 2 / 6 / 15 / 25% x goes for
+  sack (x2 at 100, x0.5 at 0; was 20% x the lean).
+- **Pre-snap** (items 53-60): a run call checks to a pass only on a drawn check (the run book draws none yet, so no
+  pass checks); the run flip 95 / 85 / 65 / 45%, runs with a mirror only; each receiver reads the coverage right 90 /
+  70 / 45 / 25% (less against a disguise) - right, he plays it from the snap; wrong, the wrong branch until his read
+  after the snap; the back IDs his blitzer 90 / 70 / 45 / 25% and skips half his lag; the QB knows the hot's live 95 /
+  85 / 65 / 45%; the disguise read 55 / 35 / 15 / 5% at an average disguise; the centre's call wrong 1 / 8 / 15 / 22%
+  against a hard look; the defensive call missed 0.5 / 2 / 8 / 15%.
+- **Leadership** (items 61, 62): momentum's dip x (1 - 0.5 x (leadership - 10) / 10), resilience out of it; a leader's
+  big play boosts from 10, full at 20.
+- **Motor** (items 64, 65): the lineman to the ball 0.70 + 0.30 x motor of a sprint (continuous); the run-block finish
+  no longer reads it.
+
 ## 23. Consistency
 
 Rob 2026-11-19 (design proposal #31, docs/design/proposals/31-consistency.md; `Game::roll_form`, `Game::snap_conditions`, `Rules`). No luck

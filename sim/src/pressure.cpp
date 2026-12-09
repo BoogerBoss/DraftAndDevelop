@@ -10,6 +10,7 @@
 //  Creeper: Cover 3 with the Mike through the B gap and the end on his side dropping into the
 //           hook / curl window: four rushers, seven in coverage, a dropper in the hot window.
 
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 
 #include <algorithm>
@@ -310,7 +311,7 @@ void PassPlay::pressure_after_step()
         int bi = 0;
         for (int k = 0; k < 5; ++k)
             if (ol_[std::size_t(k)] == bl) bi = k;
-        const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(bi)].anticipation))));
+        const int lag = reaction_lag(setup_.line[std::size_t(bi)].anticipation);
         bool on_one = false;
         for (const Pickup& pk : pickups_) on_one = on_one || pk.pair->blocker() == bl;
         if (!on_one && tick >= 12 + lag + 6) {
@@ -357,7 +358,7 @@ void PassPlay::sight_routes()
         if (sight_rolled_[u]) continue;
         const Body& r = w_.body(receivers_[u]);
         if (r.pos.x - start_[u].x > yards(5)) continue;
-        const int lag = 3 + static_cast<int>(std::lround(8 * (1 - unit(setup_.receivers[u].anticipation)))) + 6;
+        const int lag = reaction_lag(setup_.receivers[u].anticipation) + 6;
         for (int d = 0; d < 7; ++d) {
             if (roles_[std::size_t(d)].job != Job::Blitz) continue;
             if (abs(snap_def_[std::size_t(d)].y - start_[u].y) > yards(4)) continue;
@@ -376,8 +377,8 @@ void PassPlay::sight_routes()
 }
 
 // The pre-snap hot throw (13 5.2): from 0.35 s, once the hot-side blitzer is through the line and
-// nobody's picked him up for 0.25 s; window bar 0.9 - 0.4 x decisions m, chance 0.3 + 0.4 x
-// decisions per tick.
+// nobody's picked him up for 0.25 s; window bar 0.9 - 0.4 x his reads m, chance 0.3 + 0.4 x
+// his reads per tick.
 bool PassPlay::presnap_hot()
 {
     if (!qb_knows_hot_ || hot_rcv_ < 0 || hot_declared_tick_ < 0) return false;

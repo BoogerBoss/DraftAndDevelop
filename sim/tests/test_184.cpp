@@ -116,3 +116,19 @@ TEST_CASE("#184 group B: one speed scale, the 10-yard split, quickness and chang
     CHECK(body_params_from(quick).max_drive_force > body_params_from(slow).max_drive_force);
     CHECK(body_params_from(quick).contact_drive_force == body_params_from(slow).contact_drive_force);
 }
+
+TEST_CASE("#184 group F: one reaction lag, busts on a curve")
+{
+    // Item 33: 0.03 / 0.12 / 0.25 / 0.35 s at 99 / 75 / 50 / 30, in ticks (at least 1).
+    CHECK(reaction_lag(99) == 2);
+    CHECK(reaction_lag(75) == 7);
+    CHECK(reaction_lag(50) == 15);
+    CHECK(reaction_lag(30) == 21);
+    CHECK(reaction_lag(-1) == 7); // unsent: 75
+    // Item 48: 0.1 / 0.2 / 1 / 3% an assignment - continuous, never zero.
+    CHECK(scheme_bust_odds(99) == doctest::Approx(0.001));
+    CHECK(scheme_bust_odds(75) == doctest::Approx(0.002));
+    CHECK(scheme_bust_odds(50) == doctest::Approx(0.01));
+    CHECK(scheme_bust_odds(30) == doctest::Approx(0.03));
+    CHECK(scheme_bust_odds(90) > 0);
+}

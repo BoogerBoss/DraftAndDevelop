@@ -164,7 +164,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
     return move;
 }
 
-// Throw it away (12 7.3): every 0.1 s with chance (0.06 + 0.15 x decisions) x the throw-away lean (#74), to the
+// Throw it away (12 7.3): every 0.1 s with chance (0.06 + 0.15 x progressions) x the throw-away lean (#74), to the
 // sideline past the receiver nearest it. Logged as intentional grounding when nobody is within 10
 // yd of the spot and he's inside the tackle box (no penalty yet).
 bool PassPlay::maybe_throw_away()

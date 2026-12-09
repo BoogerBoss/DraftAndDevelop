@@ -1,3 +1,4 @@
+#include "footballsim/curve.h"
 #include "footballsim/drill.h"
 
 #include <algorithm>
@@ -184,8 +185,9 @@ MoveTiming move_timing(RushMove m)
 // 0.75)) later (at least x0.5): he keeps driving his feet through it.
 int RushPair::finish_ticks(int t) const
 {
-    const Scalar f = max(Scalar(0.5), 1 + kFinishRun * (unit(br_.hustle) - Scalar(0.75)));
-    return static_cast<int>(std::lround(f * static_cast<Scalar>(t)));
+    // #184 item 65: no hustle in it - the hold and the shed come from the run-block ratings against block shedding.
+    (void)kFinishRun;
+    return t;
 }
 
 Scalar RushPair::power_now() const
@@ -327,7 +329,10 @@ Input RushPair::ai_rusher_input(Vec2 qb)
         else m = RushMove::LongArm;
         // Goes for sack (#74): the outside move keeps his rush lane (contain); the inside move is the
         // short way to the QB and opens the edge behind him - 20% inside x the lean (4% at 0, 36% at 100).
-        start_move(m, rng01() < Scalar(1) - Scalar(0.2) * tendency_lean(rr_.goes_for_sack) ? 1 : -1);
+        // #184 item 50: inside (off his contain, for the sack) with chance from scheme discipline - 2 / 6 / 15 / 25% at
+        // 99 / 75 / 50 / 30 - x his goes-for-sack tendency (x2 at 100, x0.5 at 0).
+        const Scalar p_in = rating_curve(rr_.scheme_r(), Scalar(0.02), Scalar(0.06), Scalar(0.15), Scalar(0.25)) * std::pow(Scalar(2), 2 * (unit(rr_.goes_for_sack) - Scalar(0.5)));
+        start_move(m, rng01() < Scalar(1) - p_in ? 1 : -1);
     }
     return Input::from_stick(stick, kButtonSprint);
 }
@@ -338,7 +343,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 {
     const Body& b = w_->body(blocker_);
     // React to where the rusher was `lag` ticks ago (0.1-0.3 s by anticipation); on a mirror he's on it.
-    const int lag = active_counter() == Counter::Mirror ? 0 : 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
+    const int lag = active_counter() == Counter::Mirror ? 0 : reaction_lag(br_.anticipation);
     const Vec2 seen = w_->read_trail(rusher_trail_, trail_pos_, lag);
     const Vec2 to_r = seen - qb;
     const Scalar d = length(to_r);
@@ -356,7 +361,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 Input RushPair::run_block_input(Vec2 carrier) const
 {
     const Body& b = w_->body(blocker_);
-    const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
+    const int lag = reaction_lag(br_.anticipation);
     const int n = static_cast<int>(rusher_trail_.size());
     const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
     // Fit on the side of him the ball is on (his body between the defender and the lane), then

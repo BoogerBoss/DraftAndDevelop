@@ -145,7 +145,7 @@ void PassPlay::setup_gap_pairs()
     // recognition, shoots gaps 0.5 for linemen until they have it).
     if (scheme_ == RunScheme::Trap) {
         const LinemanRatings& tr = setup_.rush[D(1)];
-        trap_squeeze_ = w_.rng().next_unit() < Scalar(0.25) + Scalar(0.5) * unit(tr.anticipation) - Scalar(0.15);
+        trap_squeeze_ = w_.rng().next_unit() < Scalar(0.25) + Scalar(0.5) * unit(tr.recog_r()) - Scalar(0.15); // #184 items 37, 42: his play recognition
     }
 }
 

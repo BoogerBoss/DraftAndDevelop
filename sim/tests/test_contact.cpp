@@ -544,7 +544,8 @@ TEST_CASE("hit or wrap only picks the tackle he goes for")
     CHECK(typed[1] > 100);
 }
 
-TEST_CASE("aggression brings him in hot; his recognition decides what it costs")
+// #184 item 43: reading the carrier is pursuit's now (was play recognition).
+TEST_CASE("aggression brings him in hot; his pursuit decides what it costs")
 {
     // Head-on, a human carrier straight at him throwing a juke at 2.6 m: the out-of-control tackler pays the most.
     auto miss_rate = [](int aggression, int recognition) {
@@ -553,7 +554,7 @@ TEST_CASE("aggression brings him in hot; his recognition decides what it costs")
             TackleDrillSetup s;
             s.seed = seed;
             s.tacklers[0].aggression = aggression;
-            s.tacklers[0].play_recognition = recognition;
+            s.tacklers[0].pursuit = recognition;
             const ContactStats r = straight_at(s, true);
             m += r.misses;
             a += r.attempts;
@@ -573,7 +574,7 @@ TEST_CASE("the AI lays out on his last chance; the user's man never dives on his
     auto dives = [](int recognition, int aggression) {
         int d = 0, hits = 0, chases = 0, early = 0;
         TacklerRatings tr;
-        tr.play_recognition = recognition;
+        tr.pursuit = recognition; // #184 item 43: the dive's read is pursuit's
         tr.aggression = aggression;
         for (std::uint64_t seed = 1; seed <= 300; ++seed) {
             World w(seed);

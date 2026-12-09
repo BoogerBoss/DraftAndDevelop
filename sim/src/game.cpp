@@ -2,6 +2,7 @@
 // The plays themselves are the full 11-on-11 sim (PassPlay: passes and designed runs); kicks
 // (punts, field goals, extra points, kickoffs) are resolved by rolls against data in Rules for
 // now. Deterministic: one Pcg32 for the game's decisions, and every play's own seed drawn from it.
+#include "footballsim/curve.h"
 #include "footballsim/game.h"
 
 #include <algorithm>
@@ -2481,7 +2482,9 @@ PassSetup Game::setup_for_next()
     // game makes 1-5 yards a pass attempt against these blitzes.
     if (s.run >= 0) {
         const LineLook look = PassPlay(s).line_look();
-        if (look.extra > 0 && look.side != 0 && u01() < Scalar(0.5) + Scalar(0.45) * clamp(Scalar(s.qb.presnap_r()) / 100, 0, 1)) {
+        // #184 items 53, 54: he sees it 90 / 75 / 55 / 35% (a drawn pass check) or 95 / 85 / 65 / 45% (the run flip).
+        const Scalar roll_c = u01();
+        if (look.extra > 0 && look.side != 0 && roll_c < rating_curve(s.qb.presnap_r(), Scalar(0.95), Scalar(0.85), Scalar(0.65), Scalar(0.45))) {
             const bool toward = run_book()[std::size_t(s.run)].hole_y * Scalar(look.side) > 0;
             // Check to a pass (Rob 2026-11-19; T): from 3 or more to go, outside the 3, and not
             // when he's protecting a lead in the 4th, he checks to four verticals - the go routes
@@ -2491,7 +2494,10 @@ PassSetup Game::setup_for_next()
             // Only against the heavy looks - nobody deep, or two or more extra men walked up; a
             // single robber gets the run flipped (T: checking against every look turned 2.3 runs a
             // team a game into passes - 22.2 carries a game, NFL 25-29).
-            const bool keep_run = dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0) || !(look.zero || look.extra >= 2);
+            // #184 item 53: audibles to drawn checks only - the run book draws no pass checks yet, so none is taken.
+            const bool drawn_check = false;
+            const bool keep_run = !drawn_check || roll_c >= rating_curve(s.qb.presnap_r(), Scalar(0.90), Scalar(0.75), Scalar(0.55), Scalar(0.35)) ||
+                                  dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0) || !(look.zero || look.extra >= 2);
             if (!keep_run) {
                 s.run = -1;
                 s.play = 0; // four verticals
@@ -2504,8 +2510,7 @@ PassSetup Game::setup_for_next()
                     s.run_check = RunCheck::Bounce;
                 }
             } else if (toward) {
-                int m = mirror_run(s.run);
-                if (m == s.run) m = run_of(RunScheme::InsideZone, -look.side); // the dive: inside zone away
+                const int m = mirror_run(s.run); // (#184 item 54: runs with a mirror only)
                 if (m >= 0 && m != s.run) {
                     s.run = m;
                     s.run_check = RunCheck::Flip;

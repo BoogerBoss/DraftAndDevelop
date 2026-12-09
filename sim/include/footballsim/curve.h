@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 // Rating curves for the #184 rulings (docs/design/proposals/184-code-changes.md): most rulings give a rate at ratings
 // 99 / 75 / 50 / 30. rating_curve passes through all four, straight between them, and carries the end slopes on past
@@ -32,5 +33,10 @@ inline Scalar fumble_curve(int ball_security)
 {
     return rating_curve(ball_security, Scalar(1) / 400, Scalar(1) / 130, Scalar(1) / 70, Scalar(1) / 40) * 130;
 }
+
+// #184 item 33 (anticipation, read as trigger; Locked 2026-12-07): one reaction lag for every reaction read, steeper -
+// about 0.03 s at 99, 0.12 at 75, 0.25 at 50, 0.35 at 30 - in ticks, at least 1. Fixed delays stay on top at each site.
+inline int reaction_lag(int rating) { const int t = static_cast<int>(std::lround(60 * rating_curve(rating, Scalar(0.03), Scalar(0.12), Scalar(0.25), Scalar(0.35)))); return t < 1 ? 1 : t; }
+inline int reaction_lag_u(Scalar u) { return reaction_lag(static_cast<int>(std::lround(u * 100))); }
 
 } // namespace fsim

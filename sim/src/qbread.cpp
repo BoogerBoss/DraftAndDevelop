@@ -9,6 +9,7 @@
 //
 // The classic QB (fixed progression, falling window bar) stays behind PassSetup::classic_qb.
 
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 
 #include <algorithm>
@@ -59,7 +60,7 @@ const char* to_string(Shell s)
     return "?";
 }
 
-// #34 fix pass: the chance a step's help defender goes unseen, x (1 - decisions)^2 (12.5% of steps at 75).
+// #34 fix pass: the chance a step's help defender goes unseen, x (1 - his reads)^2 (12.5% of steps at 75).
 constexpr Scalar kBlindRate = Scalar(2.0);
 // #34 fix pass, step 2: the QB plays to his receivers' quality.
 constexpr Scalar kDesignSide = Scalar(1.0); // step 5: Dagger and Mesh lean this much to their drawn side
@@ -346,7 +347,7 @@ bool PassPlay::read_veto(int i, Scalar extra)
     if (heat_panic()) bar -= Scalar(0.3); // (rulebook 14: heat, was a free rusher within 2 yd)
     // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive QB takes a window 0.2 m tighter
     // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
-    // balls; accuracy and decisions decide how often it works.
+    // balls; accuracy and his reads decide how often it works.
     bar -= Scalar(0.4) * (unit(setup_.qb.aggression) - Scalar(0.5));
     // Trust (#34 fix pass): he gives a better receiver a tighter window - kTrust x (quality - 0.75)
     // m (0.29 m at 99, -0.18 at 60): the star wins it even covered.
@@ -388,7 +389,7 @@ void PassPlay::start_step(Scalar at)
     // (1 - decisions): 0.51 to 0.82, too flat for the QB to lead the position values).
     const Scalar sigma = max(Scalar(0.25), Scalar(0.7) + Scalar(1.6) * (Scalar(0.75) - r));
     step_noise_ = (normal() - Scalar(0.5)) * sigma;
-    // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - decisions)^2 this step
+    // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - his reads)^2 this step
     // is blind - for each receiver he judges, he misses the help defender in that throwing lane
     // (unseen_for) and judges the window as if that man weren't there.
     // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
@@ -495,7 +496,9 @@ void PassPlay::presnap_read()
         // 12 2.3: p = 0.05 + 0.40 x pre-snap x (1.3 - 0.6 x disguise quality) - the quality from the
         // defence's game plan, plus the offence's plan edge (section 28).
         const Scalar dq = clamp(setup_.disguise_quality, 0, 1);
-        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * pre * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.02), Scalar(0.6));
+        // #184 item 58: 55 / 35 / 15 / 5% at an average disguise (x(1.3 - 0.6 x quality): x1 at 0.5).
+        (void)pre;
+        const Scalar p_detect = clamp(rating_curve(setup_.qb.presnap_r(), Scalar(0.55), Scalar(0.35), Scalar(0.15), Scalar(0.05)) * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.01), Scalar(0.8));
         if (rng01() < p_detect) {
             shell_read_ = shell_played_;
         } else {

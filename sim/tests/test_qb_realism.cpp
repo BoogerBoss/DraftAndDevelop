@@ -94,15 +94,16 @@ TEST_CASE("the play caller goes under centre on about a fifth of passes, more fr
 }
 
 // Step 3: the split QB ratings (research 12 section 9).
-TEST_CASE("split QB ratings: unsupplied ones play as decisions and accuracy, and 75s play as today")
+// #184 item 36: decisions is cut - the unsent mental splits play as 75.
+TEST_CASE("split QB ratings: unsupplied ones play as 75 and accuracy, and 75s play as today")
 {
     QbRatings q;
     q.decisions = 63;
     q.accuracy = 88;
-    CHECK(q.presnap_r() == 63);
-    CHECK(q.recognition_r() == 63);
-    CHECK(q.progressions_r() == 63);
-    CHECK(q.anticipation_r() == 63);
+    CHECK(q.presnap_r() == 75);
+    CHECK(q.recognition_r() == 75);
+    CHECK(q.progressions_r() == 75);
+    CHECK(q.anticipation_r() == 75);
     CHECK(q.acc_short_r() == 88);
     CHECK(q.acc_medium_r() == 88);
     CHECK(q.acc_deep_r() == 88);

@@ -12,6 +12,7 @@
 //
 // Everything is decided from what each defender *sees* (positions delayed by his anticipation), in
 // fixed defender order, so it stays deterministic.
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 #include "footballsim/physics.h"
 
@@ -845,7 +846,9 @@ void PassPlay::read_coverage()
 // A zone player's spot as the routes declare: a hook player expands to the curl when #2 to his
 // side goes to the flat (wall #2, then hook-to-curl); the curl-flat player judges his area from
 // between the curl and the flat.
-Vec2 PassPlay::anchor(int i, int lag) const
+Vec2 PassPlay::anchor(int i, int lag) const { return anchor_raw(i, lag) + landmark_err_[std::size_t(i)]; }
+
+Vec2 PassPlay::anchor_raw(int i, int lag) const
 {
     const Role& z = roles_[std::size_t(i)];
     if (z.job == Job::CurlFlat) return {yards(8), z.side * yards(18)};
@@ -932,7 +935,7 @@ void PassPlay::man_technique()
         const Scalar gained = rp.x - start_[std::size_t(k)].x;
         switch (m.phase) {
         case ManPhase::Read:
-            if (tick >= 18 + static_cast<int>(std::lround(12 * (1 - aw)))) m.phase = ManPhase::Pedal;
+            if (tick >= 14 + reaction_lag_u(aw)) m.phase = ManPhase::Pedal; // #184 item 34: fixed 14 ticks + his lag
             break;
         case ManPhase::Pedal:
             if (gap <= yards(3.5) || (gained > yards(7) && length(rv) > Scalar(0.85) * r.params.sprint_speed)) {
@@ -958,7 +961,8 @@ void PassPlay::man_technique()
                 // #34 fix pass: 5.5 - 24 x (anticipation - 0.75) + 16 x (his route running - 0.75) (was
                 // 16 - 14 x anticipation + 6 x (route - 0.75)); the bucket step 0.2 - 1.0 x (coverage footwork -
                 // 0.75) + 0.6 x (route - 0.75) (#89 A: footwork, was man coverage).
-                int react = static_cast<int>(std::lround(Scalar(5.5) - 24 * (aw - Scalar(0.75)) + 16 * (route - Scalar(0.75))));
+                // #184 item 34: read once (the lag above); the plant and drive is coverage footwork against route running.
+                int react = static_cast<int>(std::lround(Scalar(5.5) - 24 * (fw - Scalar(0.75)) + 16 * (route - Scalar(0.75))));
                 if (rng01() < clamp(Scalar(0.2) - Scalar(1.0) * (fw - Scalar(0.75)) + Scalar(0.6) * (route - Scalar(0.75)), Scalar(0.03), Scalar(0.5))) react += 7; // bucket step
                 // A break toward the side he's shading (inside for trail, outside for a Cover 1
                 // corner) runs into his leverage: he's already on that track.

@@ -58,7 +58,7 @@ TEST_CASE("#89 A: unsupplied coverage ratings play as the old ones, and supplied
     r.anticipation = 61;
     r.man_coverage = 83;
     r.route_running = 70;
-    CHECK(r.zone_r() == 61);
+    CHECK(r.zone_r() == 75); // #184 item 37: no anticipation stand-in
     CHECK(r.footwork_r() == 83);
     CHECK(r.flip_r() == 83);
     CHECK(r.covrec_r() == 70);
@@ -68,7 +68,7 @@ TEST_CASE("#89 A: unsupplied coverage ratings play as the old ones, and supplied
                 PassSetup a = setup(play, c, 96000 + std::uint64_t(i) * 11 + std::uint64_t(play));
                 PassSetup b = a;
                 for (SkillRatings& d : b.defenders) {
-                    d.zone_coverage = d.anticipation;
+                    d.zone_coverage = 75;
                     d.coverage_footwork = d.flip_hips = d.man_coverage;
                 }
                 for (SkillRatings& k : b.receivers) k.coverage_recognition = k.route_running;
@@ -151,7 +151,9 @@ TEST_CASE("#89 A: the catchers' coverage recognition: the man-or-zone read and s
             }
     const double w0 = double(wrong[0]) / reads[0], w1 = double(wrong[1]) / reads[1];
     MESSAGE("receivers who read the call wrong: coverage recognition 40 " << w0 << ", 99 " << w1);
-    CHECK(w0 > w1 + 0.1);
+    // #184 item 55: a right pre-snap read (70% at 75) skips the read after the snap, so coverage recognition only acts on
+    // the wrong ones now (was every receiver).
+    CHECK(w0 > w1 + 0.04);
 }
 
 TEST_CASE("#89 B: unsupplied, throw under pressure plays as pocket presence and release speed as 75; supplied so, nothing changes")
@@ -243,7 +245,7 @@ TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the
     CHECK(r.recovery_r() == 59);
     LinemanRatings l;
     l.anticipation = 64;
-    CHECK(l.presnap_r() == 64);
+    CHECK(l.presnap_r() == 75); // #184 item 37
     CHECK(route_depth(Route::Slant) == 0);
     CHECK(route_depth(Route::Dig) == 1);
     CHECK(route_depth(Route::Go) == 2);
@@ -257,7 +259,7 @@ TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the
                 PassSetup a = setup(play, c, 96700 + std::uint64_t(i) * 11 + std::uint64_t(play));
                 PassSetup b = a;
                 same(b);
-                for (LinemanRatings& k : b.line) k.presnap = k.anticipation;
+                for (LinemanRatings& k : b.line) k.presnap = 75;
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
                 CHECK(ra.outcome == rb.outcome);
                 CHECK(ra.yards == rb.yards);
@@ -555,7 +557,9 @@ TEST_CASE("#89 F: play fake: unsupplied every fake is a 75; a good one keeps the
     CHECK(good.ypa() > poor.ypa() + 0.3);
 }
 
-TEST_CASE("#89 G: scheme discipline: unsupplied (75) nobody busts and nothing changes; at 75 and up, never")
+// #184 items 47, 48: busts on a continuous curve (0.2% an assignment at 75) and a precision error every play by the
+// rating - so unsent plays as 75 and supplied at 75 nothing changes (was: none at 75 and up).
+TEST_CASE("#89 G: scheme discipline: unsupplied plays as 75, supplied so nothing changes")
 {
     SkillRatings r;
     CHECK(r.scheme_r() == 75);
@@ -565,13 +569,12 @@ TEST_CASE("#89 G: scheme discipline: unsupplied (75) nobody busts and nothing ch
                 PassSetup a = setup(i % 13, c, 89500 + std::uint64_t(i) * 13);
                 if (k == 1) a.run = i % int(run_book().size());
                 PassSetup b = a;
-                for (SkillRatings& x : b.receivers) x.scheme = 99;
-                for (SkillRatings& x : b.defenders) x.scheme = 80;
+                for (SkillRatings& x : b.receivers) x.scheme = 75;
+                for (SkillRatings& x : b.defenders) x.scheme = 75;
                 for (LinemanRatings& x : b.line) x.scheme = 75;
-                for (LinemanRatings& x : b.rush) x.scheme = 90;
+                for (LinemanRatings& x : b.rush) x.scheme = 75;
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
-                CHECK(ra.busts == 0);
-                CHECK(rb.busts == 0);
+                CHECK(ra.busts == rb.busts);
                 CHECK(ra.outcome == rb.outcome);
                 CHECK(ra.yards == rb.yards);
             }
@@ -1635,8 +1638,8 @@ TEST_CASE("Default teams carry every rating (rulebook 33): fill_unsent fills eac
     CHECK(t.receivers[0].deep_routes == 90);
     CHECK(t.receivers[0].spin == 64);
     CHECK(t.receivers[0].jump_cut == 64);
-    CHECK(t.qb.progressions == 71);
-    CHECK(t.qb.recognition == 71);
+    CHECK(t.qb.progressions == 75); // #184 item 36: decisions cut, unsent plays 75
+    CHECK(t.qb.recognition == 75);
     CHECK(t.qb.acc_deep == 77);
     CHECK(t.qb.on_run == 77);
     CHECK(t.line[1].run_footwork == 68);
