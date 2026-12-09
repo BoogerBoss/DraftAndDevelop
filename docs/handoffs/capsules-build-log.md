@@ -47,7 +47,7 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 8 | #184 group G: the miss, rubs, the catch window, man or zone one curve, missing the help, the option read, a wrong branch's switch, route depth by the break, turn rate by it, the reaction to route running dormant, catching in stride continuous, the five-outcome release | 2ef455d | step8-groupG.txt: 21.1 pts, 4.20 ypc, 1.85 sacks, 51.7% comp, 0.72 INT |
 | 9 | #184 group H, part 1: the breaking point, feeling the rush, no flat tops, under fire, reads (the miss both ways, no eye lag, time on a read, the last read), intentional grounding called, the radar scale, bullets by distance, placement (away, tight windows, on the run, direction, heat), hit as he throws, the sell, throwing hand | 3545a90 | step9-groupH1.txt: 18.9 pts, 3.98 ypc, 1.75 sacks, 50.6% comp, 0.80 INT |
 | 10 | #184 group H, part 2: the rated slide, eyes dropping, locking on, leaving early, pressure mode (in/out, ordered looks, the pick), air drag, knowing his arm, the miss in 3D, the pump (when, its victims) | 61155ce | step10-groupH2.txt: 18.6 pts, 4.21 ypc, 1.38 sacks, 47.1% comp, 1.05 INT |
-| 11 | The debug view draws every capsule's shadow (tipping or down) and the one contact size (G); width while standing by position group (`tune --no-width` to measure it alone) | (this step) | step11-width.txt / step11-nowidth.txt (40 games each): 4.44 vs 4.29 ypc, 1.76 vs 1.59 sacks, 48.0% vs 47.5% comp |
+| 11 | The debug view draws every capsule's shadow (tipping or down) and the one contact size (G); width while standing by position group (`tune --no-width` to measure it alone) | 48c65c8 | step11-width.txt / step11-nowidth.txt (40 games each): 4.44 vs 4.29 ypc, 1.76 vs 1.59 sacks, 48.0% vs 47.5% comp |
 
 ## Tests marked "re-check at final tuning"
 
@@ -148,6 +148,20 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
 ## Questions for Rob (at the end)
 
 (none yet)
+
+## The final tuning
+
+**Part 1 (calibrations, the passing leak):**
+- Batted balls: kBatScale 1.0 -> 0.55 (3.3% of attempts -> 1.8%; NFL 1.5-2%).
+- Gap reads (#184 item 40): 0.35 -> 0.39 + 0.55 x play recognition, so a 50 misfits 1 run in 3.
+- Injuries 2.48 a team-game (target 2.5): no change.
+- The edge of reach (#184 item 146) read the receiver's distance from the landing spot on the first tick the ball
+  came within reach - always near the edge - so drops were 16% of attempts and completion 41% (11-on-11). Now it's
+  how far off the ball's flight he stands, as the defenders' placement: 11-on-11 59.2% complete, drops 5.6%.
+- 40 games after it: 22.9 points, 63.3% complete, 6.72 yards an attempt, 4.47 a carry, 39.3% on 3rd down, 1.39
+  turnovers - all in range. Still off, as at step 0 before this build: sacks 1.44 (step 0 1.40), first downs 15.6
+  (15.4), punts 4.54 (4.25), rush attempts 24.5 (24.3); drives 12.1 and pass attempts 36.9 just over.
+- Marked tests: 11 of the 23 in the quick set pass again; 12 to go.
 
 ## Final-tuning items noted while building
 

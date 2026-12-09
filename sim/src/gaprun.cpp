@@ -150,7 +150,7 @@ void PassPlay::setup_gap_pairs()
 }
 
 // Linebackers read the pull (11 8.5): each box linebacker follows the guard with chance
-// 0.35 + 0.55 x play recognition - the play-side one to the hole, the backside one into the gap
+// 0.39 + 0.55 x play recognition (#184 item 40: a 50 misfits 1 in 3) - the play-side one to the hole, the backside one into the gap
 // the puller left. On counter a linebacker who misreads the counter step loses 0.2 s (chance
 // 0.45 x (1 - play recognition)).
 void PassPlay::gap_pull_reads()
@@ -162,7 +162,7 @@ void PassPlay::gap_pull_reads()
         const std::size_t u = std::size_t(i);
         if (fit_[u] != RunFit::Gap || roles_[u].job == Job::Blitz) continue;
         const Scalar r = unit(setup_.defenders[u].play_recognition);
-        if (w_.rng().next_unit() < Scalar(0.35) + Scalar(0.55) * r) gap_y_[u] = gap_y_[u] * p >= 0 ? yards(rc.hole_y) : vacated;
+        if (w_.rng().next_unit() < Scalar(0.39) + Scalar(0.55) * r /* #184 item 40 (final tuning): a 50 misfits 1 run in 3 (was 0.35: 37.5%) */) gap_y_[u] = gap_y_[u] * p >= 0 ? yards(rc.hole_y) : vacated;
         if (scheme_ == RunScheme::Counter && w_.rng().next_unit() < Scalar(0.45) * (1 - r)) run_seen_[u] += 12;
     }
 }

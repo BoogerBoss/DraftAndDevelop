@@ -25,7 +25,7 @@ constexpr Scalar kBatReach0 = Scalar(2.2);
 constexpr Scalar kBatReachK = Scalar(1.0);
 constexpr Scalar kBatWindow = Scalar(1.0); // how far under his top reach before the chance is full (m)
 constexpr Scalar kBat = Scalar(0.33);
-constexpr Scalar kBatScale = Scalar(1.0); // #184 item 6: the S-curve's overall size (calibrated at the final tuning)
+constexpr Scalar kBatScale = Scalar(0.55); // #184 item 6: the S-curve's overall size (final tuning: 3.3% of throws at 1.0, NFL 1.5-2%)
 // The ride toward the sideline (#89 T3-29; PassPlay::pin_lean).
 constexpr Scalar kPinLean = Scalar(0.5), kPinFrom = Scalar(6), kPinStop = Scalar(1.5);
 constexpr Scalar kSlantStep = Scalar(1.0);
@@ -2504,7 +2504,11 @@ if (roll < p_int_o + p_pbu_o) {
             const Scalar acro = max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
             // #184 item 146: the edge of reach - a continuous catch chance by how far off his body (of his reach), 92 / 84 /
             // 72 / 60% at half reach and 70 / 45 / 25 / 12% at full extension by acrobatic catch; full inside a quarter.
-            const Scalar f_off = clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / (kReach + b.params.arm_extra), Scalar(0), Scalar(1));
+            // (Final tuning: measured as how far off the ball's flight he stands, as the defenders' placement - by the landing
+            // spot it was his distance the first tick it came within reach, always near the edge: drops were 16% of attempts.)
+            const Vec2 fdir = normalized_or(Vec2{ball_.vel.x, ball_.vel.y}, {1, 0});
+            const Vec2 frel = b.pos - Vec2{ball_.pos.x, ball_.pos.y};
+            const Scalar f_off = clamp(abs(frel.x * fdir.y - frel.y * fdir.x) / (kReach + b.params.arm_extra), Scalar(0), Scalar(1));
             const int ac = setup_.receivers[ri].ball_skills;
             const Scalar at_half = rating_curve(ac, Scalar(0.92), Scalar(0.84), Scalar(0.72), Scalar(0.60));
             const Scalar at_full = rating_curve(ac, Scalar(0.70), Scalar(0.45), Scalar(0.25), Scalar(0.12));
