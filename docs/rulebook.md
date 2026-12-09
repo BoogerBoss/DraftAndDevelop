@@ -1444,8 +1444,8 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     is within 1.6 m and nobody is past the pressure bar; or his reads are done and it's 2 s since the
     set; or (Rob 2026-11-22) it's 1.2 s since the set and a free rusher is within 3.5 yd - the pocket
     closing with nothing there. To the sideline past the receiver nearest it, out of bounds and over
-    everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot and he's inside the
-    tackle box: logged as intentional grounding (no penalty yet).
+    everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot, he's inside the tackle box and
+    under pressure: intentional grounding, called (2026-12-09, #184 item 94: loss of down and 10 yd - "#184 group H" below).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
     chance 0.05 + 0.20 x 1.5 + 0.6 x (pocket presence - 0.75) + 0.8 x (**break sack** - 0.75; #89 T2-24, unsent
     75), at least 0.03 (0.35 at 75, 0.49 at pocket presence 99, 0.26 at 60; break sack 99 alone 0.54, 50 alone 0.15; measured, every play, Cover 0 / 1 / 2 / 3: sacks 7.0% of dropbacks at break sack 40, 3.9% at 99; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
@@ -1588,6 +1588,36 @@ rusher still engaged with a blocker.
   0.05 behind one at 95; placement miss 0.59 m against 0.42 m. Behind the line at 40, pocket presence 95 feels
   0.05 against 0.15 at 75. League (400 games): 64.6% complete (64.0 before), 6.91 yards an attempt (7.11), sacks
   2.05 (2.09) - the average game barely moves; the spread between lines is the change.
+
+### #184 group H: the quarterback (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end); ratings at 99 / 75 / 50 / 30 run straight between.
+
+- **The breaking point is pocket presence's** (item 77): felt heat x0.6 / 1.0 / 1.6 / 2.1, continuous, with a swing
+  of about +-0.15 a play; the breaking point no longer reads progressions.
+- **Feeling the rush** (item 78): the 2 + 2 x (pocket presence - 0.75) yd stays, +-0.5 yd a rusher; a rusher he
+  doesn't feel at all 8 / 15 / 25 / 40% (twice for one behind him or on his blind side - the side away from his
+  throwing hand, item 108: right-handed until management sends it); a rusher he didn't feel slips x0.6.
+- **No flat tops** (item 79): escaping the wrong way 8 / 15 / 30 / 50%; bailing deeper 0.3 / 0.6 / 1.0 / 1.6 yd; the
+  scramble lane misjudged +-10 / 20 / 35 / 50% of the room either way (once a play).
+- **Under fire** (item 82): he throws to a man with 1.6 / 1.35 / 1.0 / 0.75 m of window, +-0.3 m each time.
+- **Reads** (items 84-87): the window miss centred on the true window (the spread as before); trigger's reaction lag
+  in place of the eye lag; time on a read 0.30 / 0.40 / 0.55 / 0.70 s, switching 0.15 / 0.22 / 0.32 / 0.42 s; he
+  reaches his last drawn read 90 / 75 / 50 / 30% of plays, else he stops at an earlier one (then the checkdown).
+- **Intentional grounding** (items 94, 95): called on a throw-away under pressure (at his breaking point) with no
+  eligible receiver within 10 yd of where it lands, inside the tackle box (outside it, the throw-away reaches the
+  line: legal); loss of down and 10 yd from the previous spot (half the distance near the goal), at the spot if
+  further back; from his own end zone a safety. (It was logged only.)
+- **The radar scale** (item 96): top ball speed 62 / 56 / 50 / 45 mph at 99 / 75 / 50 / 30 (0.25 mph a point; was 16
+  + 10 x arm m/s, 58 mph at 99). **A bullet by distance** (item 99): about 80% of his top at 5 yd, full by 20 yd.
+- **Placement** (items 104-109): leading it away from the defender 0.6 / 0.45 / 0.25 / 0.1 m; a tight window's
+  placement is accuracy alone; on the run the miss x1.08 / 1.2 / 1.4 / 1.6 at full speed, x0.7 moving toward the
+  target, 1.0 across, 1.4 away, x1.2 more moving toward his off-hand side; heat x1.2 / 1.45 / 1.75 / 2.0 at full
+  felt heat by throw under pressure.
+- **Hit as he throws** (item 110): a free rusher reaching arm's length in the windup's last 40% (the arm coming
+  forward) hits the throw: the miss x2.0 / 2.4 / 2.8 / 3.2, ball speed -20 / 27 / 33 / 38% by throw under pressure;
+  before that it stays a sack.
+- **The sell** (item 111): +0.12 / 0 / -0.10 / -0.18 s by play fake, +-0.05 s a play; the rush's half stays.
 
 ## 15. The catch
 

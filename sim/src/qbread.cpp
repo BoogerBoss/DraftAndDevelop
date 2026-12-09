@@ -366,7 +366,7 @@ bool PassPlay::read_veto(int i, Scalar extra)
         const Scalar lead = Scalar(0.30) * unit(setup_.qb.anticipation_r());
         const Scalar ttb = time_to_break(i);
         if (ttb < 0 || ttb > lead) return false;
-        const int lag = 2 + static_cast<int>(std::lround(8 * (1 - unit(setup_.qb.progressions_r()))));
+        const int lag = reaction_lag(setup_.qb.anticipation_r()); // #184 item 85: trigger owns his reaction
         const Vec2 brk = paths_[std::size_t(i)][0];
         Scalar sep = 1e9;
         for (BodyId d : defenders_)
@@ -388,7 +388,7 @@ void PassPlay::start_step(Scalar at)
     // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
     // (1 - decisions): 0.51 to 0.82, too flat for the QB to lead the position values).
     const Scalar sigma = max(Scalar(0.25), Scalar(0.7) + Scalar(1.6) * (Scalar(0.75) - r));
-    step_noise_ = (normal() - Scalar(0.5)) * sigma;
+    step_noise_ = normal() * sigma; // #184 item 84: centred on the true window (was shifted 0.5 sigma one way)
     // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - his reads)^2 this step
     // is blind - for each receiver he judges, he misses the help defender in that throwing lane
     // (unseen_for) and judges the window as if that man weren't there.
@@ -600,7 +600,8 @@ void PassPlay::reidentify(Scalar t, Scalar set)
         start_step(set + Scalar(0.10));
     } else {
         // Mid-read: restart the current step on the right shell after a switch.
-        start_step(t + Scalar(0.30) - Scalar(0.15) * r);
+        start_step(t + rating_curve(setup_.qb.progressions_r(), Scalar(0.15), Scalar(0.22), Scalar(0.32), Scalar(0.42))); // #184 item 86
+        (void)r;
     }
 }
 
@@ -630,7 +631,7 @@ Input PassPlay::read_qb_ai()
         set_eyes(rb.pos);
         return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
     }
-    const int lag = 2 + static_cast<int>(std::lround(8 * (1 - pr))); // 12 5.1: he sees them a moment late
+    const int lag = reaction_lag(setup_.qb.anticipation_r()); // #184 item 85: trigger's lag (the eye lag cut)
     const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
     const bool pressure = heat_panic(); // (rulebook 14: the felt heat against his progressions; was a free rusher within 2 yd)
 
@@ -644,7 +645,14 @@ Input PassPlay::read_qb_ai()
     // A step that's only a blocker's (a tight end or fullback staying in, section 22) is skipped.
     auto blocker_step = [&](const ReadStep& s) { return blocking(read_receiver(s.a)) && (s.b < 0 || blocking(read_receiver(s.b))); };
     while (step_ < c.step_count && (!(c.steps[std::size_t(step_)].branch & (man_read_ ? 2 : 1)) || blocker_step(c.steps[std::size_t(step_)]))) ++step_;
-    const int max_steps = 2 + static_cast<int>(std::lround(2 * pr)); // a poor reader never gets to his third read
+    // #184 item 87: he reaches his last drawn read 90 / 75 / 50 / 30% of plays; short of it he stops at an even pick of the
+    // earlier ones (then the checkdown).
+    if (max_steps_ < 0) {
+        max_steps_ = c.step_count;
+        if (c.step_count > 1 && rng01() >= rating_curve(setup_.qb.progressions_r(), Scalar(0.90), Scalar(0.75), Scalar(0.50), Scalar(0.30)))
+            max_steps_ = 1 + static_cast<int>(rng01() * Scalar(c.step_count - 1));
+    }
+    const int max_steps = max_steps_;
     const bool steps_done = step_ >= c.step_count || steps_used_ >= max_steps;
     const ReadStep* cur = steps_done ? nullptr : &c.steps[std::size_t(step_)];
     move = pocket_ai(move, set, steps_done); // step up, escape, scramble (12 7.1-7.2)
@@ -726,7 +734,9 @@ Input PassPlay::read_qb_ai()
         }
         // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
         // (throw away - 0.5) x 2; below 50 he forces it as before.)
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket) + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
+        // #184 item 82: the bar 1.6 / 1.35 / 1.0 / 0.75 m by pocket presence, +-0.3 m each time; the throw-away lean's raise stays.
+        if (best >= 0 && best_sep > rating_curve(setup_.qb.pocket, Scalar(1.6), Scalar(1.35), Scalar(1.0), Scalar(0.75)) + (2 * rng01() - 1) * Scalar(0.3) +
+                                        Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
         } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {
@@ -859,7 +869,7 @@ Input PassPlay::read_qb_ai()
                 covered_rcv_ = ch;
             }
         }
-        const Scalar step_len = Scalar(0.55) - Scalar(0.25) * pr;
+        const Scalar step_len = rating_curve(setup_.qb.progressions_r(), Scalar(0.30), Scalar(0.40), Scalar(0.55), Scalar(0.70)); // #184 item 86
         // Nothing there by the commit and no default: he's off it now (12 5.9).
         const bool nothing = ch < 0 && cur->default_to < 0 && t >= cur->commit;
         const Scalar close = cur->close + max(te_late(read_receiver(cur->a)), te_late(read_receiver(cur->b)));
@@ -868,7 +878,7 @@ Input PassPlay::read_qb_ai()
             // #98 the pump: off a read he saw covered, with a read still to come and no rusher on him, he may pump at
             // it (pump_fake) - the next read waits until the pump is done.
             const bool more = step_ + 1 < c.step_count && steps_used_ + 1 < max_steps;
-            Scalar next = t + Scalar(0.30) - Scalar(0.15) * pr;
+            Scalar next = t + rating_curve(setup_.qb.progressions_r(), Scalar(0.15), Scalar(0.22), Scalar(0.32), Scalar(0.42)); // #184 item 86
             if (seen_covered && more && covered_rcv_ >= 0 && pump_fake(covered_rcv_))
                 next = max(next, static_cast<Scalar>(pump_until_) * kTickDt + Scalar(0.05));
             ++step_;

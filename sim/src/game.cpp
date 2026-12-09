@@ -15,6 +15,10 @@
 namespace fsim {
 
 namespace {
+int half_distance(int yards, int to_goal);
+} // namespace
+
+namespace {
 const int kPersonnel[6] = {10, 11, 12, 21, 13, 22};
 int pick_personnel(const std::array<Scalar, 6>& mix, Scalar u)
 {
@@ -2580,7 +2584,17 @@ void Game::apply_play(const PassReport& rep)
     const int start_down = state_.down;
     const int start_dist = state_.distance;
     const Scalar elapsed = max(rep.end_time, Scalar(2));
-    const int g = to_int(rep.yards);
+    // #184 item 94: intentional grounding - loss of down and 10 yd from the previous spot (half the distance near the
+    // goal), at the spot if that's further back; from his own end zone, a safety (below, as for a sack there).
+    const int g = rep.grounding && rep.outcome == PassOutcome::Incomplete
+                      ? -std::max(half_distance(10, state_.yardline), static_cast<int>(std::ceil(static_cast<double>(rep.grounding_back))))
+                      : to_int(rep.yards);
+    if (rep.grounding && rep.outcome == PassOutcome::Incomplete) {
+        TeamStats& gst = stats_[std::size_t(o)];
+        ++gst.penalties;
+        gst.penalty_yards += -g;
+        note(name + " FLAG: intentional grounding, loss of down");
+    }
     char buf[160];
     // The play record (#14 A1).
     const PlayKind kind = rep.outcome == PassOutcome::Sack ? PlayKind::Sack

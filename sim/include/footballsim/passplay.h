@@ -227,6 +227,7 @@ struct QbRatings {
     template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run, &break_sack}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
+    int hand = 1;        // #184 item 108: his throwing hand, 1 right (default until sent), -1 left; his blind side is the other
     // The QB's other tendencies (#74; 0..100 here, 50 = neither end; tendency_100() converts 1..20).
     // What he chooses, never how well: his ratings decide whether it works.
     int throws_deep = 50; // looks deep longer before the checkdown <-> checks it down early
@@ -757,7 +758,9 @@ struct PassReport {
     // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
     bool escaped = false;
     bool sack_avoided = false;
-    bool grounding = false;
+    bool hit_throw = false;     // #184 item 110: a rusher hit him as his arm came forward
+    bool grounding = false;     // #184 item 94: intentional grounding called (loss of down, 10 yd or the spot)
+    Scalar grounding_back = 0;  // ... the passer's depth behind the line at the throw (yd)
     ThrowReason throw_reason = ThrowReason::None;
     RunCheck run_check = RunCheck::None; // the QB checked the called run at the line
     PressureSource pressure_source = PressureSource::None;
@@ -1330,7 +1333,17 @@ private:
     std::array<int, 5> switch_at_{-1, -1, -1, -1, -1}; // #184 item 76: a wrong pre-snap branch switches at this tick
     std::array<bool, 5> switch_to_{};
     std::array<bool, 5> presnap_right_{}, presnap_wrong_set_{}; // #184 item 55: each receiver's pre-snap coverage read
-    bool back_ids_ = false; // #184 item 56: the back IDs his blitzer pre-snap (half his lag skipped)
+    bool back_ids_ = false;
+    // #184 group H: the QB's per-play rolls.
+    int release_total_ = 0;    // item 110: the windup's length this throw
+    bool hit_throw_ = false;   // item 110: hit as the arm came forward
+    Scalar heat_swing_ = 0;    // item 77: his felt heat's swing this play (about +-0.15)
+    Scalar lane_judge_ = 1;    // item 79: his scramble lane's misjudgment this play (+-10 / 20 / 35 / 50% of the room)
+    Scalar sell_swing_ = 0;    // item 111: the fake's swing this play (+-0.05 s)
+    int max_steps_ = -1;       // item 87: how many reads he gets to this play (rolled at the first read)
+    std::array<std::int8_t, 64> unfelt_{}; // item 78: 0 not rolled, 1 felt, 2 he doesn't feel this rusher (by body id)
+    bool unfelt(BodyId id);
+    Scalar run_dir_k(Vec2 aim) const; // #184 item 107: the direction he's moving against the throw // #184 item 56: the back IDs his blitzer pre-snap (half his lag skipped)
     Scalar align_full_ = 1; // #184 item 52: the alignment's bite before play recognition
     std::array<bool, 5> bust_ol_{};      // a lineman who misses his pickup
     std::array<bool, 5> sees_blitz_{true, true, true, true, true}; // #184 item 41: the slide's free blocker sees the blitzer (play recognition, once)

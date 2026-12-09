@@ -795,6 +795,10 @@ spread = Scalar(0.5);
         }
     }
     assign_run_fits();
+    // #184 items 77, 79, 111: the QB's swings this play.
+    heat_swing_ = (2 * rng01() - 1) * Scalar(0.15);
+    lane_judge_ = 1 + (2 * rng01() - 1) * rating_curve(setup_.qb.pocket, Scalar(0.10), Scalar(0.20), Scalar(0.35), Scalar(0.50));
+    sell_swing_ = (2 * rng01() - 1) * Scalar(0.05);
     // Play-action (Rob 2026-11-18; T): the defenders who key the backfield bite on the fake - the
     // box (hook, middle hole, Tampa Mike, robber, apex, curl-flat, the man on the back) and the
     // run-first safeties (quarters, palms). He reads it as a run at his run-recognition time (as on
@@ -813,7 +817,8 @@ spread = Scalar(0.5);
         // the line's sell (0.54 s at 75).
         // #89 F: his play fake sells it longer: + kPlayFake x (play fake - 0.75) s on every read of it (+0.1 s at
         // 99, -0.14 s at 40).
-        const Scalar fake_sell = kPlayFake * (unit(setup.qb.play_fake_r()) - Scalar(0.75));
+        // #184 item 111: +0.12 / 0 / -0.10 / -0.18 s at 99 / 75 / 50 / 30 play fake, with a swing this play.
+        const Scalar fake_sell = rating_curve(setup.qb.play_fake_r(), Scalar(0.12), Scalar(0), Scalar(-0.10), Scalar(-0.18), false) + sell_swing_;
         for (int k = 0; k < 4; ++k) {
             // #184 item 40: the rush reads pass 0.40 / 0.55 / 0.70 / 0.85 s by play recognition (the line's sell in it).
             const Scalar read = rating_curve(setup.rush[std::size_t(k)].recog_r(), Scalar(0.40), Scalar(0.55), Scalar(0.70), Scalar(0.85)) + kPlayFakeRush * fake_sell;
@@ -1014,6 +1019,10 @@ void PassPlay::step(const Input* human, const Input* defence)
     Input qb_in;
     if (phase_ == PlayPhase::Dropback && release_ticks_ > 0) {
         // Set and throwing: no new decisions until the ball is out.
+        // #184 item 110: the arm comes forward in the windup's last 40%; a free rusher reaching arm's length then hits the
+        // throw (before it, it stays a sack).
+        if (!hit_throw_ && release_ticks_ * 10 <= release_total_ * 4 && setup_.full_line && nearest_free_rusher() < kContactRadius * 2 + Scalar(0.6))
+            hit_throw_ = true;
     } else if (phase_ == PlayPhase::Dropback && is_run()) {
         qb_in = run_qb_ai();
     } else if (phase_ == PlayPhase::Dropback && !setup_.classic_qb && w_.time() < snap_time()) {
@@ -1558,7 +1567,8 @@ Input PassPlay::pocket_move(Scalar depth_yards)
         }
         // #89 B (pocket presence, Rob): under 75 he bails backwards from the rush instead of sliding within the
         // pocket, 4 x (0.75 - pocket presence) yd deeper (1.4 yd at 40) once anyone is within 4 m.
-        if (heat < 4 && t > Scalar(0.6) && !setup_.classic_qb) drop.x -= yards(4) * max(Scalar(0), Scalar(0.75) - unit(setup_.qb.pocket));
+        // #184 item 79: 0.3 / 0.6 / 1.0 / 1.6 yd deeper, continuous (was none at 75 and up).
+        if (heat < 4 && t > Scalar(0.6) && !setup_.classic_qb) drop.x -= yards(rating_curve(setup_.qb.pocket, Scalar(0.3), Scalar(0.6), Scalar(1.0), Scalar(1.6)));
         const Scalar wide = boot ? yards(7) : Scalar(3);
         drop.y = clamp(drop.y, -wide, wide);
         drop.x = clamp(drop.x, -yards(10), -yards(kPocketFloor));
@@ -1633,7 +1643,7 @@ best_sep = s;
 best = i;
             }
         }
-        const Scalar needed = Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket); // good QBs don't force it // (#89 one owner, Rob 2026-12-02: pocket presence)
+        const Scalar needed = rating_curve(setup_.qb.pocket, Scalar(1.6), Scalar(1.35), Scalar(1.0), Scalar(0.75)) + (2 * rng01() - 1) * Scalar(0.3); // #184 item 82 // (#89 one owner, Rob 2026-12-02: pocket presence)
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
@@ -1719,6 +1729,8 @@ void PassPlay::throw_to(int target, ThrowType type, bool throw_away)
     // The windup gives it away: his eyes and shoulders turn to the target.
     if (!throw_away) set_eyes(w_.body(receivers_[std::size_t(target)]).pos);
     release_ticks_ = std::max(6, static_cast<int>(std::lround(kReleaseTicks - 16 * (unit(setup_.qb.release_r()) - Scalar(0.75)))));
+    release_total_ = release_ticks_;
+    hit_throw_ = false;
 }
 
 void PassPlay::release()
@@ -1739,8 +1751,20 @@ void PassPlay::release()
     const Scalar felt = felt_heat();
     report_.throw_heat = heat();
     report_.throw_felt = felt;
-    const Scalar arm = (Scalar(16) + 10 * unit(setup_.qb.arm)) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))))
-                       * (1 - felt * kHeatVelo * (Scalar(1.5) - unit(setup_.qb.arm)));
+    // #184 item 96: top ball speed 0.25 mph a point, 62 mph (27.7 m/s) at 99 - 56 at 75, 50 at 50, 45 at 30.
+    const Scalar top_mph = Scalar(62) - Scalar(0.25) * static_cast<Scalar>(99 - setup_.qb.arm);
+    const Scalar arm = top_mph * Scalar(0.44704) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))))
+                       * (1 - felt * kHeatVelo * (Scalar(1.5) - unit(setup_.qb.arm)))
+                       // #184 item 110: hit as he throws - ball speed -20 / 27 / 33 / 38% by throw under pressure.
+                       * (hit_throw_ ? 1 - rating_curve(setup_.qb.under_pressure_r(), Scalar(0.20), Scalar(0.27), Scalar(0.33), Scalar(0.38)) : Scalar(1));
+    report_.hit_throw = hit_throw_;
+    // #184 item 99: a bullet's speed by distance - about 80% of his top at 5 yd, full by 20 yd (the user's ball buttons
+    // pick the type; this is the bullet's).
+    auto speed_for = [&](Vec2 at) {
+        if (type != ThrowType::Bullet) return arm;
+        const Scalar yd = length(at - w_.body(qb_).pos) / kMetresPerYard;
+        return arm * (Scalar(0.8) + Scalar(0.2) * clamp((yd - 5) / 15, Scalar(0), Scalar(1)));
+    };
 
     // Under a defender in the throwing lane? Put air under it.
     if (type == ThrowType::Bullet && !throw_away) {
@@ -1768,7 +1792,7 @@ type = ThrowType::Touch;
         Scalar t = Scalar(0.8);
         for (int k = 0; k < 4; ++k) {
             aim = predict_route(target, t);
-            sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
+            sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
             t = sol.time;
         }
         // His accuracy for this throw (QB realism step 3; 12 section 9): short under 9 m (10 yd) past the
@@ -1783,7 +1807,7 @@ type = ThrowType::Touch;
         // Great throws are the QB's (Rob 2026-12-02, #14 B4): his placement into a tight window - the accuracy for this
         // throw and his timing (anticipation) - sets how much a contest costs the catch and how often the defender gets a
         // hand to it (kPlaceTight, at the catch point).
-        throw_place_ = Scalar(0.7) * accuracy + Scalar(0.3) * unit(setup_.qb.anticipation_r());
+        throw_place_ = accuracy; // #184 item 105: accuracy alone (trigger's share dropped)
         // Ball placement (#34 fix pass): he puts it on the receiver's far side from the nearest
         // defender at the catch (where that man will be halfway through the flight), by up to
         // kPlaceAway x 2 x (accuracy - 0.5) m - 0.3 m at 75, 0.6 at 99 - less the farther the man
@@ -1804,8 +1828,8 @@ if (dd < nd) {
             if (near != kNoBody) {
 const Body& b = w_.body(near);
 const Vec2 away = normalized_or(aim - (b.pos + b.vel * (sol.time * Scalar(0.5))), {1, 0});
-aim += away * (kPlaceAway * 2 * max(Scalar(0), acc - Scalar(0.5)) * (1 - nd / Scalar(2.5)));
-sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
+aim += away * (rating_curve(static_cast<int>(std::lround(acc * 100)), Scalar(0.6), Scalar(0.45), Scalar(0.25), Scalar(0.1)) * (1 - nd / Scalar(2.5))); // #184 item 104
+sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
             }
         }
         // Placement error: grows with distance, worse for poor accuracy and for air under it. #34 fix
@@ -1822,15 +1846,20 @@ sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
             // Heat (rulebook 14, Rob 2026-12-04; was x1.6 with a free rusher within 2.5 m, #34 / #89 B): x(1 + felt x
             // kHeatPlace x (1 - 2 x (throw under pressure - 0.75))) - the pocket crowding him, blocked men too.
-            * (1 + felt * kHeatPlace * max(Scalar(0.2), 1 - 2 * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75))))
+            // #184 item 109: x1.2 / 1.45 / 1.75 / 2.0 at full felt heat by throw under pressure, continuous.
+            * (1 + felt * rating_curve(setup_.qb.under_pressure_r(), Scalar(0.2), Scalar(0.45), Scalar(0.75), Scalar(1.0)))
+            // #184 item 110: hit as he throws, the miss x2.0 / 2.4 / 2.8 / 3.2.
+            * (hit_throw_ ? rating_curve(setup_.qb.under_pressure_r(), Scalar(2.0), Scalar(2.4), Scalar(2.8), Scalar(3.2)) : Scalar(1))
             // On the move (#89 E; was x(1.3 - 0.3 x accuracy) on an escape only, 12 7.1): x(1 + moving x (0.25 -
             // 1.0 x (throw on the run - 0.75))) - at full speed x1.25 at 75, x1.01 at 99, x1.6 at 40.
-            * (1 + moving * max(Scalar(0), kMovingPlace - kMovingPlaceK * (on_run - Scalar(0.75))));
+            // #184 item 106: x1.08 / 1.2 / 1.4 / 1.6 at full speed by throw on the run, continuous; item 107: x0.7 moving
+            // toward the target, 1.0 across, 1.4 away, x1.2 more moving toward his off-hand side (across his body).
+            * (1 + moving * (rating_curve(setup_.qb.on_run_r(), Scalar(1.08), Scalar(1.2), Scalar(1.4), Scalar(1.6)) - 1) * run_dir_k(aim));
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
         aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));
         report_.miss = length(aim - intended_);
-        sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
+        sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
     }
 
     // A screen thrown: the line keeps blocking (Rob 2026-11-19; T: with every block let go at the
@@ -2610,6 +2639,32 @@ Scalar PassPlay::reach_top(BodyId id) const
     for (std::size_t k = 0; k < 4; ++k)
         if (dl_[k] == id) return top_reach(b.params, setup_.rush[k].jump_r(), timing(setup_.rush[k].anticipation));
     return standing_reach(b.params);
+}
+
+Scalar PassPlay::run_dir_k(Vec2 aim) const
+{
+    const Body& q = w_.body(qb_);
+    const Scalar v = length(q.vel);
+    if (v < Scalar(0.5)) return 1;
+    const Vec2 mv = q.vel / v, to = normalized_or(aim - q.pos, {1, 0});
+    const Scalar c = dot(mv, to);
+    Scalar k = c >= 0 ? 1 - Scalar(0.3) * c : 1 - Scalar(0.4) * c;
+    if (mv.y * Scalar(setup_.qb.hand) > Scalar(0.3)) k *= Scalar(1.2); // toward his off-hand side (a right-hander's left, +y)
+    return k;
+}
+
+bool PassPlay::unfelt(BodyId id)
+{
+    if (id >= unfelt_.size()) return false;
+    if (unfelt_[id] == 0) {
+        const Body& q = w_.body(qb_);
+        const Body& b = w_.body(id);
+        const bool behind = b.pos.x < q.pos.x;
+        const bool blind = (b.pos.y - q.pos.y) * Scalar(setup_.qb.hand) > 0; // a right-hander's blind side is his left (+y)
+        const Scalar p = rating_curve(setup_.qb.pocket, Scalar(0.08), Scalar(0.15), Scalar(0.25), Scalar(0.40)) * (behind || blind ? 2 : 1);
+        unfelt_[id] = rng01() < p ? 2 : 1;
+    }
+    return unfelt_[id] == 2;
 }
 
 void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
@@ -4011,13 +4066,16 @@ Scalar PassPlay::heat() const
 
 Scalar PassPlay::felt_heat() const
 {
-    const Scalar k = clamp(1 - kHeatPocket * (unit(setup_.qb.pocket) - Scalar(0.75)) / Scalar(0.2), Scalar(0.25), Scalar(1.75));
+    // #184 item 77: x0.6 / 1.0 / 1.6 / 2.1 at 99 / 75 / 50 / 30 pocket presence, continuous, with a swing this play.
+    (void)kHeatPocket;
+    const Scalar k = rating_curve(setup_.qb.pocket, Scalar(0.6), Scalar(1.0), Scalar(1.6), Scalar(2.1)) * (1 + heat_swing_);
     return min(Scalar(1), heat() * k);
 }
 
 bool PassPlay::heat_panic() const
 {
-    return setup_.full_line && felt_heat() >= kHeatPanic + kHeatPanicK * (unit(setup_.qb.progressions_r()) - Scalar(0.75));
+    (void)kHeatPanicK; // #184 item 77: no progressions term (pocket presence owns it, in felt heat)
+    return setup_.full_line && felt_heat() >= kHeatPanic;
 }
 
 Scalar PassPlay::nearest_free_rusher() const
@@ -4618,7 +4676,7 @@ bool PassPlay::pump_fake(int k)
         deep_d = abs(dp.y - rp.y);
         deep = u;
     }
-    const Scalar sell = kPlayFake * (unit(setup_.qb.play_fake_r()) - Scalar(0.75));
+    const Scalar sell = rating_curve(setup_.qb.play_fake_r(), Scalar(0.12), Scalar(0), Scalar(-0.10), Scalar(-0.18), false) + sell_swing_; // #184 item 111
     for (int u : {on, deep}) {
         if (u < 0 || (u == deep && deep == on)) continue;
         const std::size_t i = std::size_t(u);
