@@ -28,6 +28,7 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Capsules: rushers crossing or tripping over fallen linemen; the batted-ball lane (Pass Rush); run defenders filling over or around body stacks (Run Defense); breakup reach (Coverage). proposals/player-capsules.md
 - Capsule review M5 (any defender under the ball's path; Coverage). proposals/player-capsules-review-2026-12-09.md
 - Backlog (00-systems): #135 defensive keys and run fits, #139 defensive playbooks as data, #187 disguise as a coaching feature.
+- The automatic package call: Dime against 11 personnel (reported by Tweaks and fixes, F19, 2026-12-09: rule-like code with no ruling).
 - 00-systems #174's old notes: strip sacks (the rusher's side), the blind side follows the QB's throwing hand, batted balls (the rusher's side).
 - **Pass rush move inventory** (Pass Rush; captured 2026-12-09 from the pass block power review, not ruled). Each
   move is rated by one rush rating and answered by one pass block rating (Rob 2026-12-09: power by power, speed by

@@ -27,3 +27,4 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md sections B2, B3.
 - Conflicts to review (audit Q9, not Locked in a bible): PPE 60% vs 35%; comp-pick cancellation; exclusive tag basis; the June 1 tender; the 48th OL spot; the counter-offer's players.
 - Backlog (00-systems): #62 trade logic, #69 player valuation, #86 trade history, #109/#156 AI draft, #111/#159 scouting staff, #145 unused valuation keys, #146 the bad-contract dump hole, #161 slot values.
+- Counter-offers in trades are picks only; the 48th roster spot (nothing uses it); the June 1 tender goes to every unsigned 80+ (reported by Tweaks and fixes, F19, 2026-12-09: rule-like code with no ruling).

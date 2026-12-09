@@ -26,3 +26,4 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Audit Q7: short-quarter 3D games and season stats (with 3D Gameday).
 - Capsules: counting hurdles, trips and dive tackles. proposals/player-capsules.md
 - Backlog (00-systems): #14 analytics, #141 calibrating from public data.
+- **Playoff games in season stats** (Tweaks and fixes F18, 2026-12-09, needs Rob's call): playoff games count in team totals, season lines and WAR, filed as week 0. The usual practice keeps them separate.
