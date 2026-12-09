@@ -18,6 +18,7 @@ proposals are what's built, not what's ruled.
 - Rotation and substitutions.
 - **In-game injuries:** the chance, the type, playing hurt, return.
 - Momentum and the home edge.
+- **Blocking contact:** how every block physically works (the gate, the angle, the ride, the collision, leaving a block). **Its own file: [blocking-contact.md](blocking-contact.md)** (**Locked 2026-12-09**).
 
 ## To define
 

@@ -951,3 +951,12 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     and **combined technique** (the coordination, 60/40 toward the weaker), replacing the run double's one roll
     (drill.cpp:573-577, which reads technique rush, a bug) and giving the run helper physics (passplay.cpp:4049). Run
     tables in the Person Bible. Doubles beyond the inside zone come with each scheme's review (Offense Bible).
+22. **Blocking contact** (Locked 2026-12-09, blocking-contact.md, Game Day Bodies): **the gate** (a block battle only
+    with the defender in the blocker's front arc, about ±60°, and not past his hip; otherwise a shove, a grab or
+    nothing), replacing distance-only engagement and the 2.3 m early run reach (drill.cpp:662-683); **the angle read
+    every tick** (square / the ride / glancing, blended, no mode switch or re-roll); **the ride** (the pair moving
+    with combined momentum, footwork, technique and power steering); **the collision** (momentum plus the pop);
+    **side hits** testing balance (blind side ×1.2); **leaving is easy** (the hands break easily straight away from
+    the blocker; a hold keeps him), replacing the direction-blind break force (drill.cpp:600-601, world.cpp:225).
+    **Note for items 9-21's blocking contests:** the five-band tables are **calibration targets** for continuous
+    contact, not single rolls at contact.

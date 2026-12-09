@@ -1544,6 +1544,10 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   by **pass block footwork**; **technique rush** (swim, spin, club, rip, chops and swipes, snatch-trap) by **pass block
   technique**. Anchor holds the ground once he's driven back (against a bull: power first, then anchor). The move
   inventory: Defense Bible, To define.
+- **A block needs position, not proximity** (Rob 2026-12-09, Locked in the Game Day Bodies Bible: blocking-contact.md).
+  Contact is momentum first and ratings second, recomputed every tick: square contact fights, angled contact rides,
+  glancing contact deflects; leaving a block is easy, getting through one is hard. Footwork stops the run-by,
+  technique keeps him attached and square, power drives him (straight back or on a diagonal).
 - **No squeeze on line ratings** (Rob 2026-12-09): the line contest's compression above 75 (99 played as 89) is
   removed for every line rating, both sides; ratings reach the line at face value.
 - **Pass block power** (`pass_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
@@ -1804,6 +1808,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 
 ## 9. Run defence
 - **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**
+  **To review with this entry** (Rob 2026-12-09, from blocking in space): avoiding a block (the defender's side of
+  the space approach) is part of shedding; whether a defender takes a block on or avoids it is his fit and a
+  tendency to define (a willingness to take on blocks). Defense Bible, To define.
 - **Tackling** (`tackling`). Tackles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hit power** (`hit_power`). Big hits, forced fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pursuit** (`pursuit`). Angles to the carrier: the ability (motor is the effort). Locked 2026-11-23 (#89). **Audit: pending.**

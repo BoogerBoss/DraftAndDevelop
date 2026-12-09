@@ -47,4 +47,14 @@ Waiting items, each pointing to where it came from. Each moves into its section 
   - Sources: viqtorysports.com pass rush moves; dlineexamples.substack.com pass rush moves handbook; Bleacher Report
     "Breaking down the art of the pass rush"; PFF pass rush move grades.
 - Pass block power review (person-bible.md, 2026-12-09), Pass Rush: **a blitzer's speed rush and get-off** have no effect (every pickup pair is interior power style, his body skill_params; passplay.cpp:4611-4653); **the rush style** (power or balanced) comes from alignment, not his ratings (passplay.cpp:675); **get-off** is only grip and turn rate, no first step at the snap; **the stunt's loop** reads speed for get-off (pressure.cpp:74); **block shedding** is not in the pass rush contest at all.
+- **Blocking contact** (Rob 2026-12-09): Locked 2026-12-09; once built, Pass Rush and Run Defense point to the Game Day Bodies section [blocking-contact.md](blocking-contact.md) for how every block physically works.
+- **Take on the block or avoid it** (Rob 2026-12-09, from blocking in space), Run Defense: a defender facing a space
+  block (a corner against a pulling guard, a safety against a crack) chooses to take him on or avoid him. **His fit
+  decides first** (force, spill, squeeze: a drawn decision); **a tendency decides where the fit leaves room** (a
+  willingness to take on blocks: physical players take on, finesse players dodge; wrong choices both ways). **Taking
+  him on:** the collision (momentum, strength) then a regular block; he usually loses to a lineman, but losing can
+  win (holding ground long enough, keeping outside leverage, spilling it back to help). **Avoiding him:** the
+  approach contest (his quickness and shedding against the blocker's footwork in space); slipping him frees him but
+  usually out of his lane (a cutback, a bigger crease); failing leaves him caught side-on, worse than taking it
+  square. The trade: his body against the run's shape. The tendency to define in the Person Bible.
 - Release ruling's note (Person Bible, 2026-12-08): zone jams and collisions as new defensive behavior; press or off by matchup (with Situational).
