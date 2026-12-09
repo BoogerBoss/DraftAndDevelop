@@ -27,6 +27,7 @@ struct BodySize {
     Scalar arm = -1;       // in
     Scalar arm_avg = -1;   // in, his group's average
     Scalar shoulders = -1; // in
+    Scalar hand = -1;      // in, his hand span (#184 Unreal item 4: the picture draws his hands to it; the sim reads nothing)
 };
 
 // Physical traits of a body (HANDOFF section 5.1). Later these are derived from ratings:
@@ -60,6 +61,7 @@ struct BodyParams {
     Scalar step_height = Scalar(0.52); // m (28% of his height)
     Scalar arm_extra = 0;              // m
     Scalar arm = Scalar(0.84);         // m, his arm length (#184 items 2-4: reach and release from the body; about 33 in)
+    Scalar hand_in = Scalar(9.5);      // in, his hand span (presentation only: the picture's hands; unsent 9.5)
     // #184 item 23: his push with hands on him or his on a man (blocks, the pile, shoves), from strength. 0 = as
     // max_drive_force (running free and in contact the same, as before).
     Scalar contact_drive_force = 0;    // N

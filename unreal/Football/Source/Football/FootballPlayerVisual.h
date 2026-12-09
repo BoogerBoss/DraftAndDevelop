@@ -44,6 +44,13 @@ struct FFootballBodyPose
 	float GetUpIn = -1.f;                     // s until the sim stands him up (down only; -1 unknown)
 	bool bSlid = false;                       // the carrier slid (a QB giving himself up; the play is over)
 	bool bHeld = false;                       // the carrier, and a defender has hold of him
+	// His capsule (player capsules Part 6): tilt 0 upright .. 1 flat, lying along LieDir (world, his head that way, his
+	// hips at Location), the line from the hips to the head's end HalfLen cm long.
+	float Tilt = 0.f;
+	FVector LieDir = FVector::ForwardVector;
+	float HalfLen = 0.f;
+	float FlyLeft = 0.f; // a diver's flight (Part 4): seconds until the game lands him (0: not flying)
+	float StepOver = 0.f; // stepping over a body (Part 3): how high his stride must clear, cm (0: nothing underfoot)
 };
 
 // Presentation of one sim body (HANDOFF 5.3). It only shows what the sim decided:
@@ -79,6 +86,13 @@ public:
 	// (10-12) the LB body; every other slot
 	// keeps the first Meshy body and its scale. Off with -FootballMannyPlayer, or when the body isn't imported.
 	void SetBodyForSlot(int32 Slot);
+	// #184 Unreal items 1-4 (player capsules Part 6): the player drawn to his own size - his height (the drawn height
+	// matches his capsule), his build from his weight (wider and deeper for his height), his arms to his arm length and
+	// his hands to his hand size. From the sim's body each play (m, kg, m; hand in inches, <= 0 unsent: average).
+	void SetBodySize(float HeightM, float MassKg, float ArmM, float HandIn);
+	// #184 Unreal item 5: a left-handed thrower - every clip mirrored, the ball in his left hand.
+	void SetLeftHanded(bool bLeft);
+	bool IsLeftHanded() const { return bLeftHanded; }
 	FVector GetHandLocation() const;
 	// Where the held ball is drawn: 8 cm ahead of the right wrist (the way he faces), or in the mocap throw, in his palm.
 	FVector GetBallLocation() const;
@@ -190,6 +204,14 @@ private:
 	void TickCarry(const FFootballBodyPose& Pose, const FVector& SimVel, float Dt);
 	void ClearCarry();
 	void TickDisc(bool bTeleported, float Dt);
+	// Part 6: down, the ragdoll is pulled softly onto the game's capsule - hips to his spot, head to its end.
+	void PullOntoCapsule(const FFootballBodyPose& Pose);
+	void PushBuild(); // ArmScale, HandScale, bLeftHanded to the anim instance
+	// The body asset's own size (SetBodyForSlot): its height (cm, feet to the top of the head) and the build it was
+	// made at (body mass index, kg/m2), so SetBodySize scales from it.
+	float AssetHeightCm = 0.f, AssetBmi = 27.f;
+	float ArmScale = 1.f, HandScale = 1.f;
+	bool bLeftHanded = false;
 public:
 	// The man in a pair with Leader rides Leader's carry (his half stays on him); null: his own.
 	float CarrySpeed() const { return float(CarryVel.Size()); } // cm/s, his drawn speed through a hit (TickCarry)
@@ -197,6 +219,8 @@ public:
 private:
 	void EndRagdoll();
 	void PlayLocomotion(const FFootballBodyPose& Pose);
+	bool bWasOver = false; // stepping over a body last frame (the review log's StepOver line)
+
 	// Step 3's actions (docs/handoffs/animation-review.md): a clip over the locomotion on a timeline kept here.
 	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair, Qb };
 	struct FAction

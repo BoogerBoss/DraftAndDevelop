@@ -70,6 +70,7 @@ void apply_body_size(BodyParams& p, const BodySize& s, Scalar avg_height_in, Sca
     p.arm_extra = s.arm > 0 && s.arm_avg > 0 ? (s.arm - s.arm_avg) * kIn : Scalar(0);
     // His arm (#184 items 2-4): sent, else his group's average, else 0.44 x his height (33 in at 75 in).
     p.arm = (s.arm > 0 ? s.arm : s.arm_avg > 0 ? s.arm_avg : Scalar(0.44) * h_in) * kIn;
+    p.hand_in = s.hand > 0 ? s.hand : Scalar(9.5);
 }
 
 // Closest points between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection 5.1.9). A zero-length

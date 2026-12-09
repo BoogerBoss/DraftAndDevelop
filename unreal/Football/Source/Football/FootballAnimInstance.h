@@ -47,6 +47,8 @@ private:
 	void SampleClip(const FClipState& State, FPoseContext& Out) const;
 	void BlendAction(FPoseContext& Output);
 	void SolveFeet(FPoseContext& Output);
+	void MirrorNow(FPoseContext& Output);     // a left-handed thrower: the pose mirrored left for right (#184 Unreal item 5)
+	void BuildNow(FPoseContext& Output) const; // his arm length and hand size (#184 Unreal items 3-4)
 	void MotionMatch(float DeltaSeconds);
 	void SwitchTo(const UAnimSequence* Clip, double Time, bool bLoop, float Blend);
 	float ClipSpeed(const FClipState& S) const; // cm/s of the clip's root around its time
@@ -74,6 +76,14 @@ private:
 	float FromWeight = 0.f, FromSeconds = 0.3f;
 	uint32 FromSerial = 0;
 	void BlendFromPoseNow(FPoseContext& Output) const;
+
+	// His build (SetBuild): the forearm and hand bones set out x ArmScale, the hands x HandScale; mirrored if bMirror.
+	float ArmScale = 1.f, HandScale = 1.f;
+	bool bMirror = false;
+	float StepOver = 0.f; // cm his swinging foot must clear (SetStepOver)
+	TArray<FCompactPoseBoneIndex> MirrorBones; // each bone's other-side twin (itself if none), for the bone container
+	TCustomBoneIndexArray<FQuat, FCompactPoseBoneIndex> MirrorRefRotations;
+	uint16 MirrorFor = 0; // the bone container's serial they were made for
 
 	FClipState Current, Previous;
 	float BlendAlpha = 1.f, BlendSeconds = 0.15f;
@@ -132,6 +142,16 @@ public:
 		FromSeconds = FMath::Max(Seconds, 0.01f);
 		++FromSerial;
 	}
+	// His build (#184 Unreal items 3-5): arm length (the forearm and hand set out x InArmScale), hand size (the hands
+	// x InHandScale), and a left-handed thrower (the whole pose mirrored left for right: the throw comes from his left).
+	void SetBuild(float InArmScale, float InHandScale, bool bInMirror)
+	{
+		ArmScale = InArmScale;
+		HandScale = InHandScale;
+		bMirror = bInMirror;
+	}
+	// Stepping over a body (player capsules Parts 3 and 6): the swinging foot lifts to clear Cm (0: nothing underfoot).
+	void SetStepOver(float Cm) { StepOver = Cm; }
 	// Foot locking off while the body is ragdolled or doing a scripted move; a reset when he's teleported.
 	void SetFeetLocking(bool bOn) { bFeetOn = bOn; }
 	void ResetFeet() { bResetFeet = true; }
@@ -153,6 +173,9 @@ private:
 	float ActionTime = 0.f, ActionBlend = 0.15f, ActionRootZ = 0.f;
 	bool bActionUpper = false, bActionCut = true;
 	float Rate = 1.f;
+	float ArmScale = 1.f, HandScale = 1.f;
+	bool bMirror = false;
+	float StepOver = 0.f;
 	bool bFeetOn = true;
 	bool bResetFeet = false;
 	bool bHavePath = false;

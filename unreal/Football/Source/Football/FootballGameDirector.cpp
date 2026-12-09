@@ -150,6 +150,7 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifEvery="), GifEvery); // a frame every <s> (a drive's strip), not every frame
 		// -FootballGifCarries: only the runs (and the carries after catches) to their tackles, for reviewing contact.
 		bGifCarries = FParse::Param(FCommandLine::Get(), TEXT("FootballGifCarries"));
+		bCloseCam = FParse::Param(FCommandLine::Get(), TEXT("FootballCloseCam"));
 		FString Around;
 		if (FParse::Value(FCommandLine::Get(), TEXT("FootballGifAround="), Around, false))
 		{
@@ -530,9 +531,61 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	FootballField::PlaceStadium(Stadium, Yardline, bHome);
 }
 
+// #184 Unreal items 1-5 (player capsules Part 6): each visual drawn to the man the sim has in its body this play - his
+// height, weight, arm length and hand size (unsent: 9.5 in) - and a left-handed QB throwing lefty.
+static void SizeBodies(const fsim::World& W, int32 NumBodies, TArray<TObjectPtr<AFootballPlayerVisual>>& Visuals, int32 Qb, bool bQbLefty)
+{
+	for (int32 i = 0; i < NumBodies && i < Visuals.Num(); ++i)
+	{
+		const fsim::BodyParams& P = W.body(fsim::BodyId(i)).params;
+		Visuals[i]->SetBodySize(float(P.height), float(P.mass), float(P.arm), float(P.hand_in));
+		Visuals[i]->SetLeftHanded(i == Qb && bQbLefty);
+	}
+}
+
+// #184 Unreal item 6 (the sim's item 110, rulebook: a rusher hit him as his arm came forward): the nearest rusher's arms
+// go on him through the release, the QB is jolted the way he was hit, and the ball goes out wobbling.
+void AFootballGameDirector::TickHitThrow(float DeltaSeconds)
+{
+	const int32 Qb = int32(Play->qb());
+	if (!bHitThrowShown && Play->report().hit_throw && Qb < NumBodies)
+	{
+		bHitThrowShown = true;
+		bBallWobble = true;
+		UE_LOG(LogTemp, Verbose, TEXT("Football action: frame %llu QB HitThrow"), uint64(GFrameCounter)); // (review: film --around HitThrow)
+		WobbleTime = 0.f;
+		const fsim::World& W = Play->world();
+		const fsim::Vec2 QbAt = W.body(fsim::BodyId(Qb)).pos;
+		float Best = 1e9f;
+		for (int32 i = 0; i < NumBodies; ++i)
+		{
+			const fsim::Body& B = W.body(fsim::BodyId(i));
+			if (B.side != fsim::Side::Defense) continue;
+			const float D = float(fsim::length(B.pos - QbAt));
+			if (D < Best) { Best = D; HitThrowBy = i; }
+		}
+		if (HitThrowBy >= 0)
+		{
+			HitThrowFor = 0.5f;
+			const FVector Dir = (Visuals[Qb]->GetActorLocation() - Visuals[HitThrowBy]->GetActorLocation()).GetSafeNormal2D();
+			Visuals[Qb]->Jolt(Dir * 120.f + FVector(0, 0, -20.f));
+		}
+	}
+	if (HitThrowFor > 0.f && HitThrowBy >= 0 && Qb < NumBodies)
+	{
+		Visuals[HitThrowBy]->ReachFor(Visuals[Qb], DeltaSeconds);
+		HitThrowFor -= DeltaSeconds * SimSpeed;
+	}
+}
+
 void AFootballGameDirector::ShowPlay()
 {
 	NumBodies = int32(Play->world().bodies().size());
+	bHitThrowShown = bBallWobble = false;
+	HitThrowBy = -1;
+	HitThrowFor = 0.f;
+	static const bool bForceLefty = FParse::Param(FCommandLine::Get(), TEXT("FootballLefty")); // (review: every QB left-handed)
+	SizeBodies(Play->world(), FMath::Min(NumBodies, MaxBodies), Visuals, int32(Play->qb()), bForceLefty || Play->setup().qb.hand < 0);
 	for (int32 i = 0; i < MaxBodies; ++i)
 	{
 		AFootballPlayerVisual* V = Visuals[i];
@@ -677,6 +730,11 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::Capture() const
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
+		P.Tilt = float(B.tilt); // player capsules Part 6: the capsule he lies along
+		P.LieDir = ToUE(B.lie_dir).GetSafeNormal2D();
+		P.HalfLen = float(B.shadow_half()) * 100.f;
+		P.FlyLeft = float(B.fly_ticks) * float(fsim::kTickDt);
+		P.StepOver = B.over_body && B.over_id != fsim::kNoBody ? float(W.body(B.over_id).top()) * 100.f + 8.f : 0.f;
 		// The tackled carrier falling forward past the ball's carry (the sim's fall: the ball goes down ahead of his
 		// hips): at least a downfield push sized to it, keeping the hit's sideways momentum. Stopped or driven back
 		// (the fall only the 0.3 m carry, or none), he goes the way the hit took him.
@@ -1068,6 +1126,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(W, Visuals, NumBodies, Kick ? Kick->contact() : Play->contact(), bLooked ? &LookAhead.Down() : nullptr, SimSpeed); // animation step 3: who knocked a man down
 	if (!Kick && Stage == EStage::Live && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds * SimSpeed); // the QB's drop and throw
+	if (!Kick && Stage == EStage::Live) TickHitThrow(DeltaSeconds);
 	for (const fsim::Link& L : W.links())
 	{
 		if (L.a < NumBodies && L.b < NumBodies)
@@ -1129,7 +1188,16 @@ void AFootballGameDirector::PlaceBall(float Alpha)
 		const FVector Pos = FMath::Lerp(Prev.Ball, Curr.Ball, Alpha);
 		const FVector Vel = Curr.BallVelocity;
 		const bool bFlight = Curr.BallState == fsim::BallState::InFlight;
-		const FRotator Rot = bFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
+		FRotator Rot = bFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
+		// Hit as he threw (#184 Unreal item 6): no spiral - the nose wobbles round its flight (about 3 times a second).
+		if (bFlight && bBallWobble)
+		{
+			WobbleTime += GetWorld()->GetDeltaSeconds() * SimSpeed;
+			const float Phase = WobbleTime * 2.f * PI * 3.f;
+			Rot.Pitch += 22.f * FMath::Sin(Phase);
+			Rot.Yaw += 22.f * FMath::Cos(Phase);
+		}
+		else if (!bFlight) bBallWobble = false;
 		BallMesh->SetWorldLocationAndRotation(BallHandOff.Free(Pos + FVector(0, 0, 9.f), bFlight, GetWorld()->GetDeltaSeconds() * SimSpeed), Rot);
 	}
 }
@@ -1166,6 +1234,7 @@ void AFootballGameDirector::StartKick()
 		LookAhead.Reset();
 		LookAhead.RecordTick(Kick->world(), int32(Kick->world().bodies().size()));
 		NumBodies = FMath::Min(MaxBodies, int32(Kick->world().bodies().size()));
+		SizeBodies(Kick->world(), NumBodies, Visuals, -1, false);
 		BuildFieldFor(1 - KickTeam, 0, 100, false);
 		Curr = CaptureKick();
 	}
@@ -1234,6 +1303,11 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::CaptureKick() const
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
+		P.Tilt = float(B.tilt); // player capsules Part 6: the capsule he lies along
+		P.LieDir = ToUE(B.lie_dir).GetSafeNormal2D();
+		P.HalfLen = float(B.shadow_half()) * 100.f;
+		P.FlyLeft = float(B.fly_ticks) * float(fsim::kTickDt);
+		P.StepOver = B.over_body && B.over_id != fsim::kNoBody ? float(W.body(B.over_id).top()) * 100.f + 8.f : 0.f;
 	}
 	FootballMoveCue::FillContact(W, Kick->contact() ? Kick->contact()->carrier() : fsim::kNoBody, false, S.Body, NumBodies); // animation step 3
 	const fsim::Ball& Ball = Kick->ball();
@@ -1389,6 +1463,14 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 	if (Stage == EStage::Result || Curr.BallState == fsim::BallState::Dead) Focus = Curr.Ball;
 	Focus.Z = 0.f;
 	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
+	if (bCloseCam)
+	{
+		// Animation review (capsules Part 6): low and close from the side, on the ball - its thrower, its carrier.
+		CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 3.f);
+		const FVector Loc = CameraFocus + FVector(-650.f, CameraFocus.Y > 0.f ? 820.f : -820.f, 330.f);
+		Camera->SetActorLocationAndRotation(Loc, (CameraFocus + FVector(0.f, 0.f, 90.f) - Loc).Rotation());
+		return;
+	}
 	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
 	// Offense and defence alike (Rob 2026-12-02): behind the QB, looking up the field.
 	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
