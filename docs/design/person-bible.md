@@ -1660,13 +1660,12 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **One counter for each run rating** (Rob 2026-12-09; **not yet approved:** written with run block power's draft): **run block power** (the push) against **anchor**; **run
+- **One counter for each run rating** (Rob 2026-12-09, approved with run block power): **run block power** (the push) against **anchor**; **run
   block technique** (hands, leverage, sustaining) against **block shedding**; **run block footwork** (zone steps,
   reach blocks, angles, pulls: position) against the defender's **get-off and quickness** (crossing his face,
   penetrating). Every in-line block runs in these phases: footwork gets there on the right angle, technique lands and
   sustains, power moves him.
-- **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3).
-  **Draft with Rob's answers (2026-12-09), not approved yet; not Locked.**
+- **Run block power** (`run_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
   - **Definition.** Driving a defender off the ball: the push that moves the line of scrimmage, and the strike at
     contact. Not staying on the block (run block technique), not position and the gap (run block footwork), not
     blocks in space (blocking in space).
@@ -1710,8 +1709,10 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
 - **Run block footwork** (`run_block_footwork`). Steps and angles in run blocking (zone steps, pulls). Name
   Locked 2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
-- **Lead block** (`lead_block`). The lead blocker (fullback, tight end, anyone) through the hole on runs. Locked
-  2026-11-23 (#89). **Audit: pending.**
+- ~~**Lead block**~~ (`lead_block`). **Cut 2026-12-09** (Rob, #184 ruling). A lead block through the hole is the
+  three run phases like any other block: run block footwork to the hole, run block technique to land, run block power
+  to move the linebacker. Was: read in one place, the fullback's or leading tight end's slip roll onto his man
+  (passplay.cpp:2958-2960, 2979). The lead block's recipe goes to the Offense Bible (Runs and Blocking).
 - **Blocking in space** (`blocking_in_space`). Blocks away from the line: kick returns, stalk blocks, screens,
   receivers on runs. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pass block, Run block** (derived, display only): the three of each combined. Locked 2026-11-16 (02 2a). **Audit: pending.**
