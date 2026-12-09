@@ -887,3 +887,17 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     (bull and long arm)**, about +20 / 0 / −18 / −30 points; the swim's counter moves to pass block technique when
     it's ruled. A back's pickup strength is his strength (drop the (strength + power) / 2 + 5 blend); power is his
     punch only.
+11. **Every person plays on his own card** (Rule, 2026-12-09; proposals/rating-squeeze-sweep-2026-12-09.md B2):
+    replace the flat stand-ins with the player's own ratings: a blitzer's 60s and a back's 55s in pickups
+    (passplay.cpp:4616-4645), the seal defender's 60s (2966-2973), the full-slide back (665-667: his own blocking
+    ratings), the kicker as a body and tackler (kickplay.cpp:96, 513), the QB's carrier defaults (passplay.cpp:
+    1181-1187, 1467-1470, 3176-3179). The hurt tight end's slot went to Tweaks and fixes (F21).
+12. **Timings carry the fraction** (Rule, 2026-12-09, B3): one helper that rounds a tick count at random from the
+    play's seeded random numbers, one roll when the timing is set; swap it in at the about 40 tick-rounding sites
+    (read ticks, windups and cooldowns, the man reaction coverage.cpp:961-968, the zone break 1543, the QB's read lag
+    qbread.cpp:628, the pickup lag, the jam). Tick minimums become curves. Re-pin the state hashes once.
+13. **There is always a chance** (Rule, 2026-12-09, B4): no rating-driven chance held between hard limits or
+    reaching 0% or 100%; each clamp is converted when its entry is ruled (the list: the sweep, B4 and C). Already
+    ruled entries' clamps convert with their items here.
+14. **Pre-snap's alignment error** (passplay.cpp:4520, only below 75): continuous, per pre-snap's Locked ruling
+    (2026-12-07); missing from the earlier list.

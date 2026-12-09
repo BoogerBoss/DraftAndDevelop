@@ -37,6 +37,16 @@ design docs and both code sessions follow it.
 - **Extreme mismatches dominate:** an elite rating against a poor one should usually win, clearly.
 - **No absolute rules on the field:** every effect is a tendency (usually, works badly), never "never" or "always".
 - **The sim reads true ratings.** Fog, words and grades are management's knowledge layer and never reach the sim.
+- **There is always a chance** (Rob 2026-12-09, the squeeze sweep): no rating-driven chance is held between hard
+  limits, and none reaches 0% or 100%. Curves approach the ends without touching them (a 99 against a 30 is very
+  likely, never certain). Each clamp is converted when its entry is reviewed (proposals/rating-squeeze-sweep-2026-12-09.md, B4).
+- **Every person plays on his own card** (Rob 2026-12-09, sweep B2): no flat stand-ins (a blitzer's 60s, a back's
+  55s, a kicker's fixed body, the QB's carrier defaults); every read uses the player's own ratings.
+- **In-game boosts stop at 99** (Rob 2026-12-09, sweep B1): clutch and momentum raise a rating no higher than 99;
+  a 99 gains nothing from them. Kept as is.
+- **Timings carry the fraction** (Rob 2026-12-09, sweep B3): a timing set in ticks rounds at random (5.4 ticks: 5
+  ticks 60% of the time, 6 ticks 40%), one roll when it's set, so every rating point counts; tick minimums become
+  curves.
 
 ## Scales
 | Kind | Scale | Shown as |
