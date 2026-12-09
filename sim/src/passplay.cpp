@@ -598,7 +598,10 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         SkillRatings sr = setup.receivers[std::size_t(i)];
         if (inline_te(i) || i == wing_ || i == flex_) sr.weight = setup.te_block.weight; // a tight end's frame
         if (i == fb_) sr.weight = setup.fb_block.weight;
-        receivers_[std::size_t(i)] = w_.add_body(Side::Offense, effort(skill_params(sr), i), spot, {1, 0});
+        BodyParams bp = skill_params(sr);
+        // Width while standing: a wide receiver x0.95 (the back, tight ends and the fullback as they are).
+        if (setup.width_by_group && i != 4 && !inline_te(i) && i != wing_ && i != flex_ && i != fb_) bp.radius *= kWidthWide;
+        receivers_[std::size_t(i)] = w_.add_body(Side::Offense, effort(bp, i), spot, {1, 0});
         build_path(i, spot);
     }
 
@@ -616,8 +619,12 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
     if (setup.full_line) misalign(spots);
     if (setup.run < 0) freelance_pass(spots);
     for (int i = 0; i < 7; ++i) {
-        defenders_[std::size_t(i)] =
-            w_.add_body(Side::Defense, effort(skill_params(setup_.defenders[std::size_t(i)]), 5 + i), spots[i] * kMetresPerYard, {-1, 0});
+        BodyParams bp = skill_params(setup_.defenders[std::size_t(i)]);
+        // Width while standing: the corners (slots 0, 1) and the nickels (2, 3 when not a linebacker or the big nickel's
+        // third safety) x0.95.
+        const bool wide_db = i < 2 || ((i == 2 || i == 3) && !lb_[std::size_t(i)] && !(i == 2 && report_.package == DefPackage::BigNickel));
+        if (setup_.width_by_group && wide_db) bp.radius *= kWidthWide;
+        defenders_[std::size_t(i)] = w_.add_body(Side::Defense, effort(bp, 5 + i), spots[i] * kMetresPerYard, {-1, 0});
     }
     // A timed blitz (T; Rob 2026-11-18): a blitzer creeps and times the snap count, so he's
     // already moving at the snap toward his gap, with chance 0.45 + 0.5 x anticipation (0.83 at
@@ -642,7 +649,9 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         // Offensive line just off the ball, LT on the left (+y); four rushers across from them.
         const Scalar ol_y[5] = {2.8, 1.4, 0, -1.4, -2.8};
         for (int i = 0; i < 5; ++i) {
-            ol_[std::size_t(i)] = w_.add_body(Side::Offense, effort(body_params_from(setup_.line[std::size_t(i)]), 12 + i), {-0.6, ol_y[i]}, {1, 0});
+            BodyParams bp = body_params_from(setup_.line[std::size_t(i)]);
+            if (setup_.width_by_group) bp.radius *= kWidthLine; // width while standing: linemen x1.1
+            ol_[std::size_t(i)] = w_.add_body(Side::Offense, effort(bp, 12 + i), {-0.6, ol_y[i]}, {1, 0});
         }
         // The front (section 16, *Fronts*): where each lineman lines up across (m; 0 the left end,
         // 1 the left tackle, 2 the right tackle, 3 the right end).
@@ -653,7 +662,9 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         front_y(setup.front, dl_y);
         for (int i = 0; i < 4; ++i) dl_start_y_[std::size_t(i)] = dl_y[i];
         for (int i = 0; i < 4; ++i) {
-            dl_[std::size_t(i)] = w_.add_body(Side::Defense, effort(body_params_from(setup.rush[std::size_t(i)]), 17 + i), {0.7, dl_y[i]}, {-1, 0});
+            BodyParams bp = body_params_from(setup.rush[std::size_t(i)]);
+            if (setup.width_by_group) bp.radius *= kWidthLine; // width while standing: linemen x1.1
+            dl_[std::size_t(i)] = w_.add_body(Side::Defense, effort(bp, 17 + i), {0.7, dl_y[i]}, {-1, 0});
             // A slant: his first step is flat into the next gap over.
             if (setup.slant != 0) w_.set_velocity(dl_[std::size_t(i)], Vec2{0, Scalar(setup.slant) * kSlantStep});
         }

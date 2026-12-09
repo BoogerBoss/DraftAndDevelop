@@ -263,6 +263,7 @@ struct Rules {
     // The offense's protection calls (Rob 2026-11-20): the whole menu (slide, BOB, Seven, Max, scan
     // and chip) or only Jet and the half slide.
     bool protection_menu = true;
+    bool width_by_group = true; // width while standing by position group (player capsules; tune --no-width measures it alone)
     EnergyRules energy;                      // in-game energy and the rotation (energy.h)
     // Resilience (Rob 2026-11-20; proposal #27; rulebook section 26): after his own interception,
     // fumble or drop a player's technical and mental ratings drop this many points (resilience 1, 10,

@@ -862,6 +862,7 @@ struct PassSetup {
     // (Slide, BOB, Seven, Max and the scan and chip tags) by the look, the concept and the situation;
     // off, Auto is Jet or the half slide only.
     bool protection_menu = false;
+    bool width_by_group = true;    // width while standing (player capsules): the upright circle by position group
     int scan = -1;                 // the back's scan tag: -1 the AI's call, 0 no, 1 yes
     int chip = -1;                 // the back's chip tag: -1 the AI's call, 0 no, 1 yes
     // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):

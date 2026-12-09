@@ -161,6 +161,7 @@ int g_staff = -1;                         // --staff N: the home team's whole st
 bool g_exchange = false;                  // --exchange: every eligible pass call plays the zone exchange (a rusher drops)
 double g_disguise = -1;                   // --disguise X: the disguise rate (default 0.3)        // --twist: the --stunt games are tackle twists
 bool g_no_menu = false; // --no-menu: games call only Jet and the half slide
+bool g_no_width = false; // --no-width: games without width while standing by group (player capsules), to measure it alone
 bool g_menu = false;    // --protection menu: the offense's AI calls from the whole protection menu
 int g_personnel = 10;   // --personnel N: the passing tuner's offensive personnel (10, 11, 12, 21, 13, 22)
 int g_scan = -1, g_chip = -1; // --scan / --chip: force the tag on every dropback
@@ -808,6 +809,7 @@ int run_games(int games, bool show_log)
         s.teams[1].name = "Away";
         s.seed = 31000ULL + std::uint64_t(g) * 977ULL;
         s.rules.protection_menu = !g_no_menu;
+        s.rules.width_by_group = !g_no_width;
         if (g_fast > 0) {
             s.fast.on = true;
             s.fast.step_ticks = g_fast;
@@ -1165,6 +1167,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--personnel") && i + 1 < argc) g_personnel = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--scan")) g_scan = 1;
         if (!std::strcmp(argv[i], "--no-menu")) g_no_menu = true;
+        if (!std::strcmp(argv[i], "--no-width")) g_no_width = true;
         if (!std::strcmp(argv[i], "--twist")) g_twist = true;
         if (!std::strcmp(argv[i], "--mug")) g_mug = MugLook::Double;
         if (!std::strcmp(argv[i], "--single-mug")) g_mug = MugLook::Single;

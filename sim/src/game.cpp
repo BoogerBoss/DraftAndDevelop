@@ -2083,6 +2083,7 @@ PassSetup Game::setup_for_next()
     s.rush = def.rush;
     s.full_line = true;
     s.protection_menu = r.protection_menu; // the offense calls its protection from the whole menu (Rob 2026-11-20)
+    s.width_by_group = r.width_by_group;
     s.yards_to_goal = static_cast<Scalar>(100 - state_.yardline);
     s.down = state_.down;
     s.to_go = dist;

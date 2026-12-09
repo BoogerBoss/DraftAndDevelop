@@ -47,6 +47,7 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 8 | #184 group G: the miss, rubs, the catch window, man or zone one curve, missing the help, the option read, a wrong branch's switch, route depth by the break, turn rate by it, the reaction to route running dormant, catching in stride continuous, the five-outcome release | 2ef455d | step8-groupG.txt: 21.1 pts, 4.20 ypc, 1.85 sacks, 51.7% comp, 0.72 INT |
 | 9 | #184 group H, part 1: the breaking point, feeling the rush, no flat tops, under fire, reads (the miss both ways, no eye lag, time on a read, the last read), intentional grounding called, the radar scale, bullets by distance, placement (away, tight windows, on the run, direction, heat), hit as he throws, the sell, throwing hand | 3545a90 | step9-groupH1.txt: 18.9 pts, 3.98 ypc, 1.75 sacks, 50.6% comp, 0.80 INT |
 | 10 | #184 group H, part 2: the rated slide, eyes dropping, locking on, leaving early, pressure mode (in/out, ordered looks, the pick), air drag, knowing his arm, the miss in 3D, the pump (when, its victims) | 61155ce | step10-groupH2.txt: 18.6 pts, 4.21 ypc, 1.38 sacks, 47.1% comp, 1.05 INT |
+| 11 | The debug view draws every capsule's shadow (tipping or down) and the one contact size (G); width while standing by position group (`tune --no-width` to measure it alone) | (this step) | step11-width.txt / step11-nowidth.txt (40 games each): 4.44 vs 4.29 ypc, 1.76 vs 1.59 sacks, 48.0% vs 47.5% comp |
 
 ## Tests marked "re-check at final tuning"
 
@@ -74,6 +75,7 @@ Marked `* doctest::may_fail()` with a comment; never loosened:
 | "#89 T3-28/29: the downfield contest: a squeezing corner keeps a faster receiver..." (squeeze 95 22.96 yd vs 21.72) | test_ratings_wiring.cpp | 9 | the radar scale and the miss (H) |
 | "#98 pump fakes: the AI QB pumps at a covered read..." (pumped 12 of 468, needs over 3%; biters count updated to the new rule) | test_player_intelligence.cpp | 10 | the pump's conditions (113) |
 | "Heat (rulebook 14): ...pocket presence halves what it costs" (95 vs 75 felt 0.160 / 0.195, needs under 0.8) | test_ratings_wiring.cpp | 10 | pressure mode (90-93) |
+| "a full slide: the backside tackle takes the end when his gap is empty..." (6 of 10 locked at 0.6 s, needs 7) | test_protect.cpp | 11 | width while standing |
 | "the slip screen: the line lets its men go and leads the back" (RB screen 57% complete, needs 70%) | test_screens.cpp | 5 | the catch's base (items 136, 146) |
 | "against Cover 3, runs from 12 and 21 make about what 11 does" (21 5.05 vs 11 5.64: 0.59 under, must be within 0.5) | test_personnel.cpp | 2 | the ball-carrier items |
 
@@ -146,6 +148,12 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
 ## Questions for Rob (at the end)
 
 (none yet)
+
+## Final-tuning items noted while building
+
+- Pocket presence barely moves sacks behind a poor line (#184 group H test: 76 sacks at 95, 68 at 35, of 240 plays) -
+  the felt heat curve, pressure mode and the slide's numbers are tuned together at the end.
+- Completion about 47-48% against 62-68% (kCatchShift, kBatScale, the miss in 3D, item 102's re-fit).
 
 ## #184 items, by number
 

@@ -2548,6 +2548,11 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   QB, 0.4 lineman). Going down he tips flat over 0.45 s along the way he fell (hips at his position, head that way),
   and his shadow becomes his whole length; two men on the ground overlap (a body stack). He gets up where his hips
   are. Starting values, tunable (Ball Carrying and Tackling, Person Bible).
+- **Width while standing** (2026-12-09, player capsules, review 1 M6; marked for tuning, measured at batch end): the
+  upright circle by position group, for space only - linemen x1.1 (0.44 m), wide receivers, corners and nickels x0.95
+  (0.31 m), everyone else as before. Every contact decision (reaching, grabbing, sacking, blocking) uses the one
+  contact size, 0.35 m. Measured alone (40 games, `tune --game 40` vs `--no-width`): 4.44 vs 4.29 yards a carry,
+  1.76 vs 1.59 sacks, completions 48.0% vs 47.5%. Per-player width waits for the Person Bible.
 - **Stepping over bodies, body stacks, the hurdle** (2026-12-09, player capsules Part 3; starting values, Ball Carrying
   and Tackling rules them; measured at batch end). One man lying flat is below a knee (his thickness, about 11 in,
   under the knee, 0.28 x height): everyone - runners, pursuers, blockers, rushers, receivers, the QB - steps over him.

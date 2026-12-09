@@ -92,6 +92,11 @@ inline Scalar contact_push(Scalar weight_kg, int strength)
 // reaching, grabbing, sacking or blocking. Starting value: 0.35 m, today's circle for most players.
 inline constexpr Scalar kContactRadius = Scalar(0.35);
 
+// Width while standing (player capsules, "Width while standing", review 1 M6; marked for tuning): the upright circle by
+// position group, for space only (contact decisions use kContactRadius) - linemen x1.1, receivers and corners (and the
+// nickels) x0.95, everyone else x1.0. Per-player width waits for the Person Bible.
+inline constexpr Scalar kWidthLine = Scalar(1.1), kWidthWide = Scalar(0.95);
+
 // #184 items 2, 3, 27 (height, arm length, jumping; Locked 2026-12-06/07): reach from the body. Shoulder height 0.82 x his
 // height; standing reach shoulder height + arm; his jump (rating - 9) / 2 inches (99 = 45 in, 75 = 33 in); top reach
 // standing + his jump x how well he times it (item 28: ball tracking). The QB's release: shoulder height + 0.8 x arm.
