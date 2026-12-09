@@ -962,6 +962,8 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     l.at = at;
     l.seconds = words_in(p.text) / kWordsPerSecond;
     l.rule = p.rule->id;
+    l.event = p.rule->event;
+    l.variant = p.variant;
     l.score = p.score;
     l.says = p.rule->response.says;
     l.link = p.link;

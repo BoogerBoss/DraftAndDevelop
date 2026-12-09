@@ -150,6 +150,8 @@ struct Line {
     double at = 0;               // s from the snap (negative: before it)
     double seconds = 0;          // how long it takes to say (words / 2.7)
     std::string rule;            // the winning rule
+    std::string event;           // its event (tools: the golden set)
+    int variant = -1;            // the variant dealt (tools: the golden set)
     int score = 0;               // ... its score
     std::string why;             // the facts its conditions matched (tools: --booth-why)
     std::vector<std::string> says; // the subjects it left on the table (the next line may pick one up)

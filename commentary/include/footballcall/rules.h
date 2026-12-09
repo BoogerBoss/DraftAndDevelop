@@ -175,6 +175,7 @@ struct Pick {
     std::string text;
     int score = 0;
     std::string link;            // the subject it picked up from the line before ("" none)
+    int variant = -1;            // which of the rule's lines (of its `after` lines when linked) was dealt (tools: the golden set)
     explicit operator bool() const { return rule != nullptr; }
 };
 
@@ -286,6 +287,7 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
     for (const Response::Set& s : win->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
     Pick p{win, capitalise(fill_line(lines[static_cast<std::size_t>(v)], fill)), top};
     p.link = link;
+    p.variant = v;
     return p;
 }
 
