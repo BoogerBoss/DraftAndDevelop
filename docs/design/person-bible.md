@@ -210,19 +210,40 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Standard.** Inches to the nearest ⅛, shown like the combine (33⅜").
   - **Creation.** Rolled by Part 12's **arm roll**: centre = his group's average + 0.45 in for each inch of height
     over his group's height average; his own roll on top, clamped to the group's limits.
-  - **Rating links at creation: none** (Rob 2026-12-06). Arms act on the field directly, so links would count twice.
+  - **Rating links at creation** (move only the centre of the rating's roll), per inch over his group's average
+    (under: the reverse): **press +2 per half inch** (+4 an inch; Rob 2026-12-09; marked for tuning). Nothing else: blocking, block shedding and
+    pass rushing come from their own ratings alone, never arm length (was none, 2026-12-06: arms act on the field
+    directly, so other links would count twice).
   - **Derived sizes** (ruled with height): standing reach = 0.82 × height + arm length; QB release point = 0.82 ×
     height + 0.8 × arm length; his arm length sets the width of the batted-ball lane.
   - **On the field.** His reach outward: the distance at which he can act on a man or the ball. Each inch over the
     average adds about an inch of reach, where reach is plain geometry:
     - **Catching:** how far from his body he can catch the ball.
     - **Tackling:** how far out he can get a hand on the carrier.
-    - **Press:** how far out the corner can land his jam.
     - **Breakups:** reaching in at the catch point.
     - **Batted balls:** the lane's width (height entry).
     - **Stiff arm:** how far out his shove reaches (stiff arm entry, 2026-12-08).
+    - **The stretch for the line** (Rob 2026-12-09): how far a carrier going down reaches the ball out for the goal
+      line or the line to gain (today up to 0.5 m for everyone, rulebook 18). To define: Ball Carrying and Tackling.
+    - **Kick blocks** (Rob 2026-12-09): getting a hand into a field goal's or punt's path, the batted-ball lane's
+      special-teams twin. To define: Special Teams.
+    - **QB release point** (Rob 2026-12-09, named here as an arm effect; the formula is in Derived sizes): the QB's
+      side of the batted-ball lane.
+    - Already inside the list above (Rob 2026-12-09): **the dive's hands** are tackling (how far past his head a diver
+      grabs); **diving and high-point catches** are catching, with jumping reach adding height.
+    - **Not arm length** (Rob 2026-12-09): **going for the ball** (a punch at a held carrier's ball, a strip sack's
+      chop) is excluded; **loose balls** are mostly luck, not reach.
+    - Where the sim gets it: Sim Bridge (management sends height and arm length; today only weight).
+      Player capsules (proposals/player-capsules.md) stub it: today's reaches become the average arm's.
     Length helps; it never wins on its own. **Blocking engagements are not changed by arm length** (Rob 2026-12-06:
-    "first hands" dropped; every block engages at the same distance).
+    "first hands" dropped; every block engages at the same distance). **No size advantage in blocking** (Rob 2026-12-09):
+    height, arm length and body width never change when a block engages or who wins it; a 6'2" 99 block shedder is
+    still good against a 6'7" 80 blocker. Weight's mass at contact stays (strength entry): mass is obvious and causal,
+    arm length and height only correlated. **Nor is the jam** (Rob 2026-12-09:
+    press dropped from this list; the jam is the release contest alone, hands at the same distance for everyone, like
+    blocks; hand fighting follows the same rule). **Not reach either** (Rob 2026-12-09): going for the ball (the punch on a
+    held carrier, the strip-sack chop) and loose-ball recoveries. The stretch for the line and blocking kicks are being
+    added to their bibles as future work.
   - **Tendencies.** Pushes none.
   - **Scouting.** His true arm length is exact. Combine and pro day measurements wobble about ±⅛ in; your own players
     are exact. The scout line "Long and physical" (long arms and strong) is kept.
@@ -1431,14 +1452,59 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Hand fighting** (`hand_fighting`). Beats a corner's downfield contact: swipes and clubs his hands, keeps the
-  stem, gets on top; counters route squeeze. Locked 2026-11-16 (02 2a). **Audit: pending.**
-  **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
-  routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
-  the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
-  0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
-  × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
-  phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; to be ruled with this entry.
+- **Hand fighting** (`hand_fighting`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Beating a defender's hands downfield, after the line: he swipes, clubs and rips the hands off,
+    keeps his track and works back to his landmark. Counters route squeeze. Not the jam in the first 5 yd
+    (release), not the break or getting on top (route running; stacking is deep route running's), not the push-off
+    (offensive pass interference).
+  - **Who carries it.** Everyone; read for whoever has a defender on him downfield (outside, slot, tight ends, backs).
+    Staff carry it (#163).
+  - **Was** (`coverage.cpp:1012`). Man on verticals only; the defender's chance held between 5% and 90%; any win a
+    93% cap (88% pinned at the sideline); the ride always toward the sideline; an unsent squeeze never contested.
+  - **Standard: a contest every 0.5 s on the stem**, five outcomes, against a 75 route squeezer (rows rounded), no
+    clamps, every number **marked for tuning**:
+
+    | Hand fighting | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Breaks free** (clubs the hands off; the defender loses a step, about 0.2 s; no contests until he's back within 1.6 m) | 10% | 3% | 1% | 0.3% |
+    | **Clean** (no hands land; full speed) | 78% | 57% | 34% | 19.7% |
+    | **Hands on** (capped at 97% of the defender's speed) | 8% | 24% | 33% | 34% |
+    | **Ridden** (capped at 93%, about 0.3 yd off his track) | 3% | 12% | 22% | 30% |
+    | **Smothered** (capped at 88%, about 0.6 yd off his track) | 1% | 4% | 10% | 16% |
+
+    A cap lasts until the next contest, the break, the throw, or the two coming apart. The defender's route squeeze
+    shifts the table the other way. Breaks free is a lost step, not a cap (Rob 2026-12-09: kept as is). Tuned over
+    the whole route against how often deep balls are contested, not per contest. The contact distance is the same
+    for everyone, like the jam (arm length).
+  - **Smothered is the major suppression anywhere** (Rob 2026-12-09): outside, with the sideline near, it pins him
+    (the fade loses its room); in the slot it hampers him (slow, late, off his landmark).
+  - **The push follows the defender's leverage** (Rob 2026-12-09): outside leverage funnels him inside into the help
+    (a smothered go ends a yard inside, running at the middle safety); inside leverage pushes him out. A push toward
+    the sideline can't move him past the room left.
+  - **Working back to his landmark** (Rob 2026-12-09). No recovery while capped; a Clean contest takes back about
+    0.3 yd, Breaks free about 0.6 yd, open running about 0.3 yd per 0.5 s. He breaks from wherever he is at the
+    break: late suppression hurts most (a dig pushed out crosses longer and arrives late, deeper under the drops).
+    Repeated losses add up ("Pushed off his route"). **The squeezed fade's sideline conversion** (a back-shoulder
+    stop) is a drawn route option, to define in the Passing Scheme with the back-shoulder throw (Offense Bible).
+  - **Where it applies.** Every route from the end of release (about 5 yd) to the break: a go about 4–6 contests, a
+    dig 2–3, slants, hitches and quick outs none. Man, match, or a zone defender carrying him through his area (Rob
+    2026-12-09); not a zone defender sitting and reading the QB. The trigger: within 1.6 m, the receiver going
+    downfield at 70%+ of his top speed (a throttled stem doesn't fight). The break ends it; contact after it is
+    catch in traffic and boxing out.
+  - **Creation.** Receiving's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** Downfield contact on the stem. The jam: release; getting on top: route running.
+  - **Scouting.** No drill; read from tape and one-on-ones: **"Fights through contact"** (+3–5), **"Wins the hand
+    fight"** (+6), **"Elite hand fighter"** (elite), **"Gets ridden downfield"** (−3–5), **"Pushed off his route"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+  - **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
+    routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
+    the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
+    0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
+    × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
+    phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; still to rule (here and in route squeeze).
 
 ## 7. Blocking
 - **Pass block power** (`pass_block_power`). **The punch:** stopping a rusher's charge early, knocking him off his
@@ -1524,7 +1590,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 - **Zone coverage** (`zone_coverage`). Zone depth and landmarks, handing off routes, breaking on throws into his
   zone. Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.** From release
+- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.** Creation: +2 per
+  half inch of arm length over his group's average (Rob 2026-12-09; arm length entry); the jam itself doesn't read arm
+  length. From release
   (2026-12-08): the jam is one five-outcome contest against the receiver's release (release entry), for every
   defender who jams in the first 5 yd. **Note for the coverage calls** (Rob 2026-12-08): pressing an elite releaser
   is a gamble, so corners and coordinators who know the matchup should play off more often (press or off by

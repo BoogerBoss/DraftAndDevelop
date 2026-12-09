@@ -4,7 +4,10 @@ Rob 2026-12-06: every code change the Person Bible rulings need is added here as
 to the code sessions until Rob says so; then the whole list is sent at once. Each item names the ruling it comes from
 (person-bible.md). Grouped by the session that owns the code.
 
-**Status: collecting.** Not sent.
+**Status: released 2026-12-09** (Rob): every item through this date is released. **Sim and Unreal** go to the
+player capsules work (proposals/player-capsules.md; review 2, S3), rolled into its implementation; **Management**
+goes to the management session. Rulings after 2026-12-09 keep collecting
+here below a dated line and wait for Rob's word.
 
 ## Sim (3d session: sim/)
 From **height** (Locked 2026-12-06):
@@ -33,8 +36,9 @@ From **weight** (Locked 2026-12-06):
 
 From **arm length** (Locked 2026-12-06):
 9. **Reach outward from arm length:** each inch over the average adds about an inch to the catch radius (today
-   1.15 m for everyone), the tackle attempt's reach (0.9 m), the corner's press jam, and the breakup reach at the
+   1.15 m for everyone), the tackle attempt's reach (0.9 m) and the breakup reach at the
    catch point (with item 4's lane width). **Block engagements stay at one distance** (no "first hands").
+   **The jam stays at one distance too** (Rob 2026-12-09: press dropped from arm length's reach).
 
 From **speed** (Locked 2026-12-06):
 10. **One top-speed scale for everyone:** top speed in m/s from his 40 time (scale: 0.0195 s a point, 99 = 4.22;
@@ -823,6 +827,11 @@ From **release** (Locked 2026-12-08):
     "Struggles with press" (−3 to 5), "Gets jammed up at the line" (−6 or more).
 114. **The AI's press or off by matchup** (game plan, #177): playing off more against an elite releaser.
 
+From **arm length** (Rob 2026-12-09):
+115. **Creation link:** press +2 per half inch of arm length over his group's average (+4 an inch; under: the reverse), moving only the center
+    of the press roll; marked for tuning. No other arm length links: blocking, shedding and rushing come from their
+    own ratings alone.
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).
@@ -841,3 +850,23 @@ From **throwing hand** (Locked 2026-12-08):
 
 From **throw under pressure** (Locked 2026-12-08):
 6. **A hit-as-he-throws animation** (the rusher's arm on the QB mid-release, a wobbly ball).
+
+---
+
+## After the 2026-12-09 release (collecting, not sent)
+
+### Sim (3d session: sim/)
+
+From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a starting value, to tune at the end):
+1. **One contest, five outcomes** (`coverage.cpp:1012`): replace the clamped win roll (5%–90%) with Breaks free /
+   Clean / Hands on / Ridden / Smothered, continuous in hand fighting against route squeeze (the Person Bible table
+   against a 75 squeezer). Hands on caps the receiver at 97% of the defender's speed, Ridden 93%, Smothered 88%.
+2. **Breaks free:** the defender loses about 0.2 s; no contests until he's back within 1.6 m.
+3. **Off his track:** Ridden about 0.3 yd, Smothered about 0.6 yd, toward the defender's leverage side (outside
+   leverage pushes inside), not always the sideline; limited by the room to the sideline. Drop the separate sideline
+   pin (Smothered covers it).
+4. **Working back:** no recovery while capped; Clean about 0.3 yd, Breaks free about 0.6 yd, open running about 0.3 yd
+   per 0.5 s toward his track. The break happens from where he is.
+5. **Every route, not verticals only:** from the end of release (about 5 yd) to the break, within 1.6 m, the receiver
+   at 70%+ of his top speed downfield. Man, match, and zone defenders carrying him; not a zone defender sitting.
+6. **Unsent ratings:** an unsent route squeeze or hand fighting plays as 75 (the defender still contests).

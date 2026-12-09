@@ -786,7 +786,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 ## 15. Running the front office (interface systems)
 - **To-do (08 I1, X3; 09):** one-line items (Decision / FYI / Story), each with a recommendation, More info and
   Delegate; act in the list or go to it; every screen's context column shows that area's to-do (hidden when empty);
-  same-kind items roll up; a missed deadline is decided by the owning staff member.
+  same-kind items roll up; a missed deadline is decided by the owning staff member. **The catalog of which items appear** (trigger, type, deadline, owner,
+  delegable) belongs to the Calendar and Weekly Flow Bible (Rob 2026-12-09, #197); today the items are spread through
+  this doc.
 - **Suggestions (09 6g):** the one staff-advice feature (who, why, Accept); quality follows his ratings.
 - **Delegation (08 I2; 09 6g):** one Delegate button: owner, mode (Do it / Propose, I approve / Me), policies,
   duration. Default owners in 08 I2. **You have the final say on everything for your own team unless you delegate
@@ -2180,6 +2182,30 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
        (new): difficulty, AI help, sliders, which settings may change rules.
      - **Media, Fans and Story (#194) dissolved:** story to Locker Room and Story, fans and media to Owner, Business and
        Fans, awards and the Hall of Fame to League and World.
+     - **Waiting "to define" items** (Rob 2026-12-09): the player capsules proposal (proposals/player-capsules.md, "Sent
+       to the bibles") lists items for bibles 1-9, 18 and 19 (stepping over, tripping, the hurdle, piles, the dive's
+       flight, the reaches by arm length, down by contact, sending height and arm length); each bible takes its own
+       when it's written.
+     - **Files** (created as stubs 2026-12-09, each with its sections and a **To define** list of waiting items):
+       offense-bible.md (Passing Scheme stays routes-bible.md), defense-bible.md, ball-carrying-and-tackling-bible.md,
+       special-teams-bible.md, situational-football-bible.md, rules-of-the-game-bible.md, game-day-bodies-bible.md,
+       sim-bridge-bible.md, 3d-gameday-bible.md, roster-building-bible.md, development-and-health-bible.md,
+       calendar-and-weekly-flow-bible.md, locker-room-and-story-bible.md, staff-and-front-office-bible.md,
+       owner-business-and-fans-bible.md, league-and-world-bible.md, knowledge-and-fog-bible.md,
+       stats-analytics-and-records-bible.md, difficulty-and-settings-bible.md.
+     - **How things get into a bible** (Rob 2026-12-09):
+       1. **Capture.** Anything unruled that someone finds (a session, a proposal, an audit, Rob) goes on its bible's
+          **To define** list as one line: what it is, where it came from, the date. One owner bible; others point to
+          it. Nothing is ruled at capture, and no number is chased: the build may use a plain starting value, marked
+          for tuning.
+       2. **Review.** When Rob opens a section, its To define items, the code, the topic docs and the proposals are
+          gathered, then proposed with labelled parts and Q1, Q2 questions; Rob tweaks.
+       3. **Rule.** The ruling is written into the section, **Locked (date)**; its To define lines come off the list;
+          conflicting docs get a pointer to the bible.
+       4. **Code.** Code changes are collected in a list for that bible (like proposals/184-code-changes.md) and sent
+          to the owning session on Rob's word; that session keeps docs/rulebook.md in step.
+       5. **Change.** A Locked rule changes only when Rob says so, dated in the bible.
+       6. **Track.** This item (#197) notes each bible's progress.
      - The rule for every bible (#188) stands: settled only when reviewed and approved in its bible. Order of work: not
        set. Not yet scoped.
 
