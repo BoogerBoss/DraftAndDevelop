@@ -1,0 +1,122 @@
+{
+ "M_relaxed_ragdoll_tackle_run_F_Lfoot_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.633,
+  "Was": 0.95
+ },
+ "M_relaxed_ragdoll_tackle_run_B_Lfoot_A": {
+  "ContactTime": 0.933,
+  "EndTime": 1.483,
+  "Was": 0.95
+ },
+ "M_relaxed_ragdoll_tackle_run_L_Lfoot_A": {
+  "ContactTime": 1.067,
+  "EndTime": 1.6,
+  "Was": 0.95
+ },
+ "M_relaxed_ragdoll_tackle_run_R_Lfoot_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.65,
+  "Was": 1.05
+ },
+ "M_tackle_F_Mirror_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.633,
+  "Was": 0.95
+ },
+ "M_tackle_F_BigHit_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.483,
+  "Was": 0.95
+ },
+ "M_tackle_F_DragDown_A": {
+  "ContactTime": 1.417,
+  "EndTime": 1.8,
+  "Was": 0.95
+ },
+ "M_tackle_F_MirrorBigHit_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.483,
+  "Was": 0.95
+ },
+ "M_tackle_F_MirrorDragDown_A": {
+  "ContactTime": 1.417,
+  "EndTime": 1.8,
+  "Was": 0.95
+ },
+ "M_tackle_B_Mirror_A": {
+  "ContactTime": 0.933,
+  "EndTime": 1.483,
+  "Was": 0.95
+ },
+ "M_tackle_B_BigHit_A": {
+  "ContactTime": 0.933,
+  "EndTime": 1.356,
+  "Was": 0.95
+ },
+ "M_tackle_B_DragDown_A": {
+  "ContactTime": 0.933,
+  "EndTime": 1.62,
+  "Was": 0.95
+ },
+ "M_tackle_B_MirrorBigHit_A": {
+  "ContactTime": 0.933,
+  "EndTime": 1.356,
+  "Was": 0.95
+ },
+ "M_tackle_B_MirrorDragDown_A": {
+  "ContactTime": 0.933,
+  "EndTime": 1.62,
+  "Was": 0.95
+ },
+ "M_tackle_L_Mirror_A": {
+  "ContactTime": 1.05,
+  "EndTime": 1.6,
+  "Was": 0.95
+ },
+ "M_tackle_L_BigHit_A": {
+  "ContactTime": 1.05,
+  "EndTime": 1.45,
+  "Was": 0.95
+ },
+ "M_tackle_L_DragDown_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.767,
+  "Was": 0.95
+ },
+ "M_tackle_L_MirrorBigHit_A": {
+  "ContactTime": 1.05,
+  "EndTime": 1.45,
+  "Was": 0.95
+ },
+ "M_tackle_L_MirrorDragDown_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.767,
+  "Was": 0.95
+ },
+ "M_tackle_R_Mirror_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.65,
+  "Was": 1.05
+ },
+ "M_tackle_R_BigHit_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.523,
+  "Was": 1.05
+ },
+ "M_tackle_R_DragDown_A": {
+  "ContactTime": 1.133,
+  "EndTime": 1.821,
+  "Was": 1.05
+ },
+ "M_tackle_R_MirrorBigHit_A": {
+  "ContactTime": 1.1,
+  "EndTime": 1.523,
+  "Was": 1.05
+ },
+ "M_tackle_R_MirrorDragDown_A": {
+  "ContactTime": 1.133,
+  "EndTime": 1.821,
+  "Was": 1.05
+ }
+}
