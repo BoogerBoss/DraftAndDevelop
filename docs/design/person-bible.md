@@ -1602,15 +1602,40 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Flip hips** (`flip_hips`). Turning to run with vertical routes and double moves. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pass breakups** (`pass_breakups`). The breakup chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Interceptions** (`interceptions`; were "ball skills"). The pick chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Route squeeze** (`route_squeeze`). Contact on the run downfield: staying in phase on deep routes, hands on the
-  receiver, driving him toward the sideline. **While the corner wins, the receiver's top speed is capped at the
-  corner's speed (or 1 lower, data)**, so a speed edge can't become separation. Locked 2026-11-16 (02 2a). **Audit: pending.**
-  **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
-  routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
-  the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
-  0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
-  × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
-  phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; to be ruled with this entry.
+- **Route squeeze** (`route_squeeze`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Contact on the stem from the defender's side: staying in phase, hands on the receiver, riding or
+    smothering him off his track. The mirror of hand fighting, the same contest. Not the jam in the first 5 yd
+    (press), not turning to run (flip hips), not the play on the ball (pass breakups, interceptions).
+  - **Who carries it.** Everyone; read for any defender carrying a receiver (corners, safeties, nickels,
+    linebackers). Staff carry it (#163).
+  - **Was** (Locked 2026-11-16, 02 2a): deep routes only; the receiver capped at the corner's speed (or 1 lower);
+    driven toward the sideline. Now hand fighting's contest: every route from 5 yd to the break (man, match, zone
+    defenders carrying him); caps of 97%, 93% or 88% of the defender's speed (Hands on, Ridden, Smothered); the push
+    toward the defender's leverage side.
+  - **Standard, from his side**, against a 75 hand fighter (rows rounded), every number **marked for tuning**:
+
+    | Route squeeze | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Defender wins (Hands on + Ridden + Smothered) | 80% | 40% | 12% | 5% |
+    | ...of which Smothered | 16% | 4% | 1% | 0.3% |
+    | Receiver breaks free | 0.3% | 3% | 10% | 20% |
+
+    At 99 and 75 this is hand fighting's table turned around. A bad squeezer is beaten clean more often (10% and
+    20% at 50 and 30) than a bad hand fighter is smothered (Rob 2026-12-09).
+  - **Creation.** Coverage's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** The defender's side of contact on the stem. The jam: press; the turn: flip hips.
+  - **Scouting.** No drill; read from tape: **"Stays in phase"** (+3–5), **"Rides receivers"** (+6), **"Pins
+    receivers to the sideline"** (elite; Rob 2026-12-09), **"Gives up the stem"** (−3–5), **"Can't stay attached"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md (with hand fighting's contest).
+  - **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
+    routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
+    the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
+    0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
+    × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
+    phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; still to rule (here and in hand fighting).
 
 ## 11. Kicking
 - **Kick power** (`kick_power`). Distance. Locked 2026-11-23 (#89). **Audit: pending.**

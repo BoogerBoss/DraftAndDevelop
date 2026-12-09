@@ -870,3 +870,6 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
 5. **Every route, not verticals only:** from the end of release (about 5 yd) to the break, within 1.6 m, the receiver
    at 70%+ of his top speed downfield. Man, match, and zone defenders carrying him; not a zone defender sitting.
 6. **Unsent ratings:** an unsent route squeeze or hand fighting plays as 75 (the defender still contests).
+7. **Route squeeze** (Locked 2026-12-09): the same contest from the defender's side. Any defender carrying a
+   receiver contests (corners, safeties, nickels, linebackers). Fit the curve so a low squeezer is beaten clean more
+   often (Breaks free about 10% / 20% at 50 / 30 against a 75 hand fighter) than the hand fighting table's mirror.
