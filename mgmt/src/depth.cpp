@@ -1,4 +1,5 @@
 #include "footballmgmt/depth.h"
+#include "footballmgmt/roster.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/direction.h"
@@ -95,6 +96,11 @@ const char* side_rating(const std::string& side) { return side == "offence" ? "o
 std::vector<const Player*> available(const World& w, const std::string& team)
 {
     std::vector<const Player*> out;
+    // a game day with your 48 set (Rob 2026-12-08): the chart is drawn from them only
+    if (const TeamFile& tf = w.teams.at(team); w.depthGameDay && tf.activesDay == w.today && !tf.actives.empty()) {
+        for (const auto& id : game_day_actives(w, team).actives) out.push_back(w.player(id));
+        return out;
+    }
     for (const Player* p : w.on_team(team, Status::Roster))
         if (!w.injured(*p)) out.push_back(p);
     for (const Player* p : w.on_team(team, Status::PracticeSquad))

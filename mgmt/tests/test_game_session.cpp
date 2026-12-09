@@ -20,6 +20,20 @@ SessionOptions opts(std::uint64_t seed, bool sim = true)
     return o;
 }
 
+// Continue until a stop of this kind, taking the staff's 48 at each game-day check-in and handing a chart with holes
+// to the head coach (other to-dos are left alone). Bounded: a hold that never clears fails the test
+// instead of looping (an unbounded loop here once ate the machine's memory, 2026-12-08).
+void reach(GameSession& s, StopKind kind, int maxStops = 400)
+{
+    for (int i = 0; i < maxStops && s.stop().kind != kind; ++i) {
+        const Stop st = s.advance();
+        if (st.kind == StopKind::DepthChart) s.delegate_depth(true);
+        for (const auto& t : s.todos())
+            if (t.open && t.kind == "actives") s.todo_accept(t.id);
+    }
+    REQUIRE_MESSAGE(s.stop().kind == kind, "never reached " << std::string(to_string(kind)) << "; held at " << s.stop().label);
+}
+
 } // namespace
 
 TEST_CASE("game session: a league year stops at every default and hard stop, and nowhere else [slow]")
@@ -50,7 +64,10 @@ TEST_CASE("game session: a league year stops at every default and hard stop, and
         // keep decisions from piling up: take the staff's word
         for (const auto& t : s.todos())
             if (t.open) s.todo_accept(t.id);
+        kinds.insert(s.stop().kind); // after the check-in's 48: game day
     }
+    for (StopKind k : {StopKind::CheckIn})
+        CHECK_MESSAGE(kinds.count(k), "never stopped at " << std::string(to_string(k)));
     for (StopKind k : {StopKind::FreeAgency, StopKind::Draft, StopKind::Cutdown, StopKind::GameDay, StopKind::MondayRecap, StopKind::TradeDeadline, StopKind::Playoffs})
         CHECK_MESSAGE(kinds.count(k), "never stopped at " << std::string(to_string(k)));
     // a regular season is 3 stops a week or so, not one a day
@@ -63,7 +80,7 @@ TEST_CASE("game session: the sim plays the games; the placeholder stays availabl
     GameSession sim(opts(7202, true));
     GameSession ph(opts(7202, false));
     for (GameSession* s : {&sim, &ph})
-        while (s->stop().kind != StopKind::MondayRecap) s->advance();
+        reach(*s, StopKind::MondayRecap);
     CHECK(sim.engine().gamesPlayed > 0);
     CHECK(ph.engine().gamesPlayed == 0);
     REQUIRE(sim.last_game());
@@ -74,7 +91,7 @@ TEST_CASE("game session: the sim plays the games; the placeholder stays availabl
 TEST_CASE("game session: commands - depth chart, sign and release")
 {
     GameSession s(opts(7203, false));
-    while (s.stop().kind != StopKind::Cutdown) s.advance(); // the cut-down fills the market
+    reach(s, StopKind::Cutdown); // the cut-down fills the market
     s.advance();
     World& w = s.w();
     const std::string me = s.team();

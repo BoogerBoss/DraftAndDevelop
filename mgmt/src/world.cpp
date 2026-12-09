@@ -94,6 +94,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     }
     r.inSeasonSignMinimumValue = get_num(j, "inSeasonSignMinimumValue", p);
     r.offseasonFloor = j.contains("offseasonFloor") ? j.at("offseasonFloor").get<int>() : 70;
+    r.cover = j.contains("cover") ? j.at("cover") : Json::object();
     const Json& inj = j.at("placeholderInjuries");
     r.injuriesPerTeamPerGame = get_num(inj, "perTeamPerGame", p);
     for (const auto& x : inj.at("gamesOut")) r.injuryGamesOut.push_back({x[0].get<int>(), x[1].get<double>()});

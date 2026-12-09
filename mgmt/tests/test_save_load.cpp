@@ -50,6 +50,17 @@ int first_game_day(const GameSession& s)
 
 } // namespace
 
+namespace {
+// Game day's holds, as a user who takes the staff's word: the chart's holes to the head coach, then the staff's 48
+void through_holds(GameSession& s)
+{
+    if (s.stop().kind == StopKind::DepthChart) REQUIRE(s.delegate_depth(true) == "");
+    if (s.stop().kind == StopKind::CheckIn) REQUIRE(s.confirm_actives() == "");
+    REQUIRE(s.stop().kind != StopKind::DepthChart);
+    REQUIRE(s.stop().kind != StopKind::CheckIn);
+}
+} // namespace
+
 TEST_CASE("save and load: a league comes back exactly as it was saved [slow]")
 {
     GameSession s(opts(8101));
@@ -127,6 +138,7 @@ TEST_CASE("save and load: a game you played comes back with its score, not the s
         return b;
     };
     s.advance(); // game day
+    through_holds(s);
     s.advance(); // the recap: the game is played
     s.engine().mine = nullptr;
     s.engine().human = nullptr;
@@ -216,6 +228,7 @@ TEST_CASE("game plan: yours goes over the staff's, the sim's defence reads it, a
         return b;
     };
     s.advance();
+    through_holds(s);
     s.advance();
     s.engine().mine = nullptr;
     s.engine().human = nullptr;

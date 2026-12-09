@@ -5146,11 +5146,64 @@ promises, the locker room and scheme fit read it.
 - **The holes warning:** a to-do each time your starting spots' holes grow ("fill them, or the head coach takes the
   chart"). Taking the staff's word, or delegating the to-do, hands the chart to the head coach. You can take it back
   any time; it's yours again as it stands.
-- **Mandatory by the first preseason game:** while any starting spot is empty, Continue holds on the first preseason
-  game's day (the opener's in a league without a preseason) until you fill them or hand the chart over.
+- **Mandatory every game day (Rob 2026-12-08):** while any starting spot is empty, Continue holds on each of your game
+  days (preseason, regular season, the playoff day once you're seeded) until you fill them or hand the chart over.
 - **Starter changes** (the soak's count of a head coach replacing a healthy starter) count in the regular season only,
   and a starter's job is decided on game days: between games the chart shows who'd start, but the job (the
   incumbent a challenger must beat by the margin) changes only when a game's chart is picked.
 - **Known issue (parked, Rob 2026-12-08):** counted over a whole regular season, head coaches replace a healthy
   starter about 13 times a team (the soak's target is 0-3; the old 2.8 had only counted the offseason before week 1).
   Measured: 12.7-13.4 a team a season, 4 seeds x 5 seasons. The target or the head coaches' patience is to be decided.
+
+## 61. Roster cover: dressing a full 48 through injuries (Rob 2026-12-08)
+
+The methodology is `docs/design/roster-injury-methodology.md` (Rob's answers in its section 14). Numbers are
+`data/roster/policy.json` "cover" (placeholders, tuned on the soak). Before this a player out 1-3 games (too short for
+IR) held a spot on the 53, so the roster looked full and nobody was signed, and elevations only came when a group fell
+under its minimum: a few short injuries left a team dressing 44-46.
+
+- **The ladder, by the doctor's read of games out:** day-to-day (Questionable, Doubtful) and 1-3 games: keep him on
+  the 53 and cover with elevations. 4 or more: IR as before (#82), and the spot is filled. Injured players are never
+  released to make room.
+- **Elevations (game day, before the readiness roll; the real deadline is the day before, so a game-day scratch isn't
+  replaced):** each man counts by the doctor's odds: healthy 1, Questionable 0.7, Doubtful 0.25, Out 0. Up to 2 a
+  game, 3 a player a season (the rules). First a group under its minimum (2 QB, 8 OL, 5 DL, 5 CB...), then while
+  the expected healthy count is under 49 (48 + a cushion of 1), the best fit: value, plus 4 a body a group is under
+  its minimum + 1; then any practice-squad player worth 2 more than the 48th of the expected actives (counting those
+  at 50 %+ to play) comes up over a healthy scratch. Real teams elevate about 1.4 a game, short or not.
+- **A lasting hole (the Tuesday after a game):** a group short of healthy players for a 3rd game running (2 covered
+  already), with 2 or more out 2+ games, or with no practice-squad player left to elevate (all at 3), gets a player
+  for the season: his own practice squad first (a promotion), else the best free agent worth a spot (52). Room: the
+  least valuable healthy player (value decides; it already counts a young player's upside, Rob Q3), never from a
+  group at its minimum; one who'd clear waivers is stashed for the practice squad (#58).
+- **Room for an IR return** and for a group minimum also comes from the least valuable healthy player, never the hurt.
+- **Practice squads restock** (AI clubs, daily in season): below 16, the best young free agent (27 and under), with a
+  bonus of 6 where the squad is under its keep count (QB 1, OL 2, DL 1, Edge 1, LB 1, CB 1, S 1, WR 1); only with cap
+  room for next week's squad pay, the new man included.
+- **Camp bodies** (AI clubs, every 3 days from camp to the cut-down): a group with fewer healthy players than it needs
+  to practise (QB 3, RB 4, WR 8, TE 4, OL 12, DL 7, Edge 5, LB 6, CB 8, S 6) signs the best young free agent there
+  (28 and under; with nobody left in the pool, a street free agent: a fringe player of 23-26, made like the undrafted
+  pool's, 2 below its mean); with the 90 full, the least valuable healthy player of a group 3+ over its count goes.
+- **Lost starters and trades:** no special rule (Rob Q4): the roster audit counts a player's expected games this
+  season, so a starter out for the year raises the team's need there and trade interest follows it.
+- **Your team:** your staff do the lasting holes, restocks and camp bodies for you as they do the other roster
+  fills (the moves show in the staff log); the to-dos that ask you first are not built yet. Your game-day 48 and
+  elevations are yours to set at the check-in (below) unless you've handed them to the head coach.
+- **The game-day check-in (Rob 2026-12-08):** on the morning of each of your regular-season games the doctor's
+  report comes out (Questionable, Doubtful, Out; the practice week isn't moved) and Continue holds ("Game-day
+  check-in") until you set your actives. The staff propose 48 (their elevations included, up to 2 from the practice
+  squad); you take them as they are, change them, or hand the actives to the head coach for good (take them back any
+  time). Your list is checked: your own 53 and practice squad only, nobody the report has Out, 48 at most (47 without
+  8 offensive linemen), elevations within 2 a game and 3 a player a season. The game-day readiness roll still comes
+  after it, so a player you dress can still be a late scratch. Your chart on game day picks only from your actives.
+  Game day's holds come in order (the chart's holes, then your 48); once both are cleared the day's stop is game day
+  again (play the game, or let the sim), never played past.
+  The playoffs are one day for the whole bracket, so the head coach sets those actives; the chart hold still applies.
+  An AI club's morning runs the same way with no hold.
+- **Soak checks** (real 2022-25 transaction logs; elevations counted from two full weekends, the rest estimates):
+  team-games dressing 47-48 98-100 %; 45 or fewer under 0.5 %; elevations 1.2-1.6 a team-game; practice-squad
+  promotions 3-9 a team a season; IR placements in season 10-20; outside signings to the 53 2-10; injured players held
+  on the 53 1.5-4 a team-week; camp bodies 3-12 a team. Measured (4 seeds x 5 seasons, 2026-12-08): dressing 47-48
+  99.9-100 %, 45 or fewer 0-0.1 %; elevations 1.48-1.58 a team-game; promotions 7.5-8.2; IR placements 7.9-8.1
+  (under the real 12-18: the injury model makes too few long injuries; watch); outside signings 5.3-6.1; injured held
+  2.0-2.1 a team-week; camp bodies 4.4-4.7.

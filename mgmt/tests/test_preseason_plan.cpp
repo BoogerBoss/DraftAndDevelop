@@ -5,6 +5,8 @@
 // over; holes hold Continue at the first preseason game.
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <filesystem>
 #include <set>
 
 #include "footballmgmt/depth.h"
@@ -182,4 +184,76 @@ TEST_CASE("Depth chart: holes hold Continue at the first preseason game until fi
     const PreseasonGame* g2 = preseason_game_of(w, s.team(), 2);
     REQUIRE(g2);
     CHECK((g2->home == s.team() && g2->away == w.L.teams[12].id));
+}
+
+TEST_CASE("Game-day check-in: the doctor's report is in, Continue holds for your 48, a save replays it; handed over, no hold [slow]")
+{
+    SessionOptions o;
+    o.config = "stage4-8";
+    o.seed = 2036;
+    o.simGames = false;
+    GameSession s(o);
+    World& w = s.w();
+    REQUIRE(w.teams.at(s.team()).activesOwned);
+    CHECK(s.delegate_depth(true) == ""); // (the chart's holes are the other test's)
+    Stop st;
+    for (int i = 0; i < 400 && st.kind != StopKind::CheckIn; ++i) {
+        st = s.advance();
+        for (const auto& t : s.todos())
+            if (t.open && t.kind != "actives") s.todo_accept(t.id);
+    }
+    REQUIRE(st.kind == StopKind::CheckIn);
+    const int held = w.today;
+    const int heldWeek = game_week_today(w);
+    CHECK(heldWeek > 0);
+    CHECK(w.morningDay == held); // the morning ran: this week's report is in
+    const auto& reps = w.teams.at(s.team()).injuryReports;
+    REQUIRE(!reps.empty());
+    CHECK(reps.back().week == game_week_today(w));
+    CHECK(s.actives_due());
+    st = s.advance(); // held
+    CHECK(w.today == held);
+    CHECK(st.kind == StopKind::CheckIn);
+    // the staff's 48; a man ruled Out can't dress; too many can't either
+    auto mine = s.actives_proposal();
+    REQUIRE(mine.size() >= 46);
+    for (const auto& l : reps.back().lines)
+        if (l.designation == "Out") {
+            auto with = mine;
+            with.back() = l.playerId;
+            CHECK(s.set_actives(with) != "");
+            break;
+        }
+    auto tooMany = mine;
+    for (const Player* p : w.on_team(s.team(), Status::Roster))
+        if (std::find(tooMany.begin(), tooMany.end(), p->id) == tooMany.end() && !w.injured(*p)) tooMany.push_back(p->id);
+    if (tooMany.size() > 48) CHECK(s.set_actives(tooMany) != "");
+    // one less than the staff's: 47 dress
+    mine.pop_back();
+    CHECK(s.set_actives(mine) == "");
+    CHECK_FALSE(s.actives_due());
+    CHECK(w.teams.at(s.team()).activesDay == held);
+    // a save replays the check-in
+    const std::string path = (std::filesystem::temp_directory_path() / "fsim_checkin.json").string();
+    REQUIRE(s.save(path).empty());
+    std::string err;
+    auto l = GameSession::load(path, err);
+    REQUIRE_MESSAGE(l, err);
+    CHECK(l->fingerprint() == s.fingerprint());
+    CHECK(l->w().teams.at(s.team()).actives == w.teams.at(s.team()).actives);
+    st = s.advance();
+    l->advance();
+    CHECK(w.today > held);
+    CHECK(l->fingerprint() == s.fingerprint());
+    // handed to the head coach: the next game day passes without a check-in
+    CHECK(s.delegate_actives(true) == "");
+    const int next = w.year.weekGames[static_cast<std::size_t>(std::min<int>(static_cast<int>(w.year.weekGames.size()) - 1, heldWeek))];
+    bool checkIn = false;
+    for (int i = 0; i < 40 && w.today <= next; ++i) {
+        st = s.advance();
+        checkIn = checkIn || st.kind == StopKind::CheckIn;
+        for (const auto& t : s.todos())
+            if (t.open) s.todo_accept(t.id);
+    }
+    CHECK_FALSE(checkIn);
 }

@@ -23,6 +23,24 @@ FrontView settle(const Front& f)
     }
 }
 
+// Game day's holds through their to-dos: the chart's holes to the head coach, then the staff's 48 at the check-in;
+// then today's stop is game day again
+FrontView take_staff_48(Front& f, FrontView v)
+{
+    for (int round = 0; round < 3; ++round) {
+        bool took = false;
+        for (const auto& t : v.todos)
+            if (t.kind == "depth_holes" || t.kind == "actives") {
+                f.todo_accept(t.id);
+                v = settle(f);
+                took = true;
+                break;
+            }
+        if (!took) break;
+    }
+    return v;
+}
+
 } // namespace
 
 TEST_CASE("front: build a league, pick a team, Continue to game day and the recap")
@@ -60,6 +78,7 @@ TEST_CASE("front: build a league, pick a team, Continue to game day and the reca
         v = settle(f);
         CHECK(v.version > before);
         CHECK(v.error.empty());
+        v = take_staff_48(f, v);
     }
     CHECK_FALSE(v.lastGame.empty());
     CHECK_FALSE(v.scores.empty());
@@ -113,6 +132,7 @@ FrontView to_game_day(Front& f, std::uint64_t seed)
     for (int guard = 0; !v.canPlay && guard < 20; ++guard) {
         f.advance();
         v = settle(f);
+        v = take_staff_48(f, v);
     }
     return v;
 }

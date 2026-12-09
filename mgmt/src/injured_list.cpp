@@ -31,7 +31,7 @@ int healthy_at(World& w, const std::string& team, const std::string& group)
 bool make_room(World& w, const std::string& team, const Player& p, const char* why)
 {
     if (w.count(team, Status::Roster) < w.rules.roster.rosterSize) return true;
-    Player* c = cut_candidate(w, team, p.group);
+    Player* c = cut_candidate(w, team, p.group, true); // never the hurt (Rob 2026-12-08)
     if (!c || w.value(*c, team) >= w.value(p, team)) return false;
     return release_player(w, team, c->id, why).empty();
 }
@@ -189,7 +189,7 @@ void injured_list_daily(World& w, const std::string& team, int remainingGames)
         const bool shortThere = healthy_at(w, team, p->group) < minN;
         if (exp >= w.policy.irWhenOutGames || shortThere) {
             const bool back = exp < remainingGames && returns_left(w, team) > 0;
-            place_on_reserve(w, team, p->id, Reserve::IR, back);
+            if (place_on_reserve(w, team, p->id, Reserve::IR, back).empty()) ++w.irPlacedInSeason;
         }
     }
     // A2: designate when the doctor rates him ready inside the window, keeping returns back for later in the season;

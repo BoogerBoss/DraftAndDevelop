@@ -24,6 +24,8 @@
 #include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/rng.h"
 
 namespace fmgmt {
@@ -45,6 +47,7 @@ const char* to_string(StopKind k)
     case StopKind::Expiring: return "Expiring contracts";
     case StopKind::PreseasonPlan: return "Preseason plan";
     case StopKind::DepthChart: return "Depth chart";
+    case StopKind::CheckIn: return "Game-day check-in";
     }
     return "?";
 }
@@ -259,6 +262,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     if (!known) throw DataError("unknown team " + team_);
     w().userTeam = team_; // your club: the league leaves your decisions to you (the owner swap, the sponsor, the ballot, your seat)
     w().teams.at(team_).depth.owned = true; // your depth chart: kept as you set it (Rob 2026-12-07)
+    w().teams.at(team_).activesOwned = true; // your game-day 48 (Rob 2026-12-08)
     engine_.fast = opt.fast;
     engine_.threads = opt.threads;
     if (opt.simGames) engine_.install(w());
@@ -294,6 +298,7 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     // (the next league year's dates aren't resolved until it begins: its first day is free agency's opening)
     if (day == W.year.nextStart || has_event(W, day, "league_year")) return {StopKind::FreeAgency, day, true, day_name(day) + ": free agency opens (major event)"};
     if (const Stop g = depth_gate(day); g.kind != StopKind::None) return g;
+    if (const Stop a = actives_gate(day); a.kind != StopKind::None) return a;
     if (has_event(W, day, "offseason_phase1") && preseason_plan_open(W))
         return {StopKind::PreseasonPlan, day, true, day_name(day) + ": the Preseason plan (joint practices and preseason games)"};
     if (has_event(W, day, "expiring_contracts")) return {StopKind::Expiring, day, true, day_name(day) + ": expiring contracts (major event)"};
@@ -386,9 +391,11 @@ std::string GameSession::choose_team(const std::string& teamId)
     for (const auto& t : w().L.teams) known = known || t.id == teamId;
     if (!known) return "unknown team " + teamId;
     if (w().teams.count(team_)) w().teams.at(team_).depth.owned = false; // the club you didn't take: its head coach's chart
+    if (w().teams.count(team_)) w().teams.at(team_).activesOwned = false;
     team_ = teamId;
     w().userTeam = teamId;
     w().teams.at(team_).depth.owned = true; // your chart from today: kept as it stands, holes and all (Rob 2026-12-07)
+    w().teams.at(team_).activesOwned = true;
     holesSeen_ = 0;
     hurt_.clear();
     for (const Player* p : w().on_team(team_, Status::Roster))
@@ -413,10 +420,17 @@ Stop GameSession::run_days(int endDay)
     const int gamesBefore = engine_.gamesPlayed;
     const std::size_t resultsBefore = w().season.results.size();
     Stop s;
+    if (endDay < 0 && after_check_in()) { // held this morning, cleared since: today's game-day stop, the game not yet played
+        last_sim.push_back(stop_.label);
+        return stop_;
+    }
     for (int guard = 0; guard < 800; ++guard) {
+        prepare_game_day(); // your game day's morning (the doctor's report) before anything holds or plays (replays too)
         if (endDay >= 0 && w().today >= endDay) break; // a replay of a Continue that was stopped there
-        if (endDay < 0)
+        if (endDay < 0) {
             if (const Stop g = depth_gate(w().today); g.kind != StopKind::None) { s = g; break; } // held until the holes are filled or delegated
+            if (const Stop a = actives_gate(w().today); a.kind != StopKind::None) { s = a; break; } // held until your 48 are set
+        }
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -432,6 +446,7 @@ Stop GameSession::run_days(int endDay)
         }
     }
     if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today) + ": stopped"};
+    prepare_game_day(); // stopped on your game day: the check-in's report is in
     stop_ = s;
     last_sim.push_back(std::to_string(w().today - from) + " days: " + date_label(from) + " to " + date_label(w().today));
     if (opt_.simGames && engine_.gamesPlayed > gamesBefore) last_sim.push_back(std::to_string(engine_.gamesPlayed - gamesBefore) + " games played by the sim");
@@ -462,6 +477,7 @@ Stop GameSession::fast_forward(int day)
     }
     Stop s = stop_on(w().today, false);
     if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today)};
+    prepare_game_day();
     stop_ = s;
     last_sim = {std::to_string(w().today - from) + " days fast-forwarded: staff made every decision"};
     journal({{"op", "fast_forward"}, {"day", target}, {"end", w().today}});
@@ -804,6 +820,7 @@ std::string GameSession::delegate_depth(bool toHeadCoach)
     if (!toHeadCoach) delegated_.erase("depth_holes");
     depth_delegate(w(), team_, toHeadCoach);
     holesSeen_ = 0;
+    after_check_in();
     return "";
 }
 
@@ -816,16 +833,169 @@ std::vector<std::pair<std::string, std::string>> GameSession::depth_holes() cons
 Stop GameSession::depth_gate(int day) const
 {
     const World& W = w();
-    const int gate = !W.year.preseasonGames.empty() ? W.year.preseasonGames.front() : W.year.weekGames.empty() ? -1 : W.year.weekGames.front();
-    if (day != gate) return {};
+    // every game day of yours (Rob 2026-12-08; was the first preseason game only): preseason, regular season, playoffs
+    std::string what;
+    if (W.preseasonSeason == W.year.season)
+        for (const auto& g : W.preseason)
+            if (g.day == day && (g.home == team_ || g.away == team_)) what = "preseason game " + std::to_string(g.week);
+    if (const int wk = week_on(W, day))
+        for (const auto& g : W.season.schedule.games)
+            if (g.week == wk && (g.home == team_ || g.away == team_)) what = "week " + std::to_string(wk);
+    if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() && !W.season.complete)
+        for (const auto& t : W.season.standings.teams)
+            if (t.teamId == team_ && t.seed > 0) what = "the playoffs";
+    if (what.empty()) return {};
     const auto holes = depth_holes();
     if (holes.empty()) return {};
     std::string where;
     for (std::size_t i = 0; i < holes.size() && i < 4; ++i) where += (i ? ", " : "") + holes[i].first + "/" + holes[i].second;
     if (holes.size() > 4) where += " and " + std::to_string(holes.size() - 4) + " more";
     return {StopKind::DepthChart, day, true,
-            day_name(day) + ": " + (W.year.preseasonGames.empty() ? "the opener" : "the first preseason game") + " - your depth chart has " + std::to_string(holes.size()) +
+            day_name(day) + ": " + what + " - your depth chart has " + std::to_string(holes.size()) +
                 " empty starting spot" + (holes.size() == 1 ? "" : "s") + " (" + where + "): fill them or hand the chart to the head coach"};
+}
+
+// ---------------------------------------------------------------- your game-day 48 (Rob 2026-12-08)
+
+bool GameSession::your_game_today() const
+{
+    const World& W = w();
+    const int wk = game_week_today(W);
+    if (wk == 0 || team_.empty()) return false;
+    for (const auto& g : W.season.schedule.games)
+        if (g.week == wk && (g.home == team_ || g.away == team_)) return true;
+    return false;
+}
+
+bool GameSession::actives_due() const
+{
+    if (team_.empty() || !w().teams.count(team_)) return false;
+    const TeamFile& tf = w().teams.at(team_);
+    return tf.activesOwned && your_game_today() && tf.activesDay != w().today;
+}
+
+Stop GameSession::actives_gate(int day) const
+{
+    const World& W = w();
+    if (team_.empty() || !W.teams.count(team_) || !W.teams.at(team_).activesOwned || W.teams.at(team_).activesDay == day) return {};
+    const int wk = week_on(W, day);
+    if (!wk) return {};
+    for (const auto& g : W.season.schedule.games)
+        if (g.week == wk && (g.home == team_ || g.away == team_)) {
+            const bool home = g.home == team_;
+            return {StopKind::CheckIn, day, true,
+                    day_name(day) + ": game-day check-in " + (home ? "vs " : "at ") + W.L.team(home ? g.away : g.home).fullName +
+                        " - the doctor's report is in: set your 48 (or take the staff's)"};
+        }
+    return {};
+}
+
+void GameSession::prepare_game_day()
+{
+    if (team_.empty() || !w().teams.count(team_)) return;
+    World& W = w();
+    TeamFile& tf = W.teams.at(team_);
+    if (delegated_.count("actives")) tf.activesOwned = false;
+    if (!tf.activesOwned || !your_game_today()) return;
+    game_day_morning(W); // once a day: every team's practice week, the doctor's report and the staff's elevations
+    if (tf.activesDay == W.today) return;
+    for (const auto& t : todos_)
+        if (t.kind == "actives" && t.open && t.created == W.today) return;
+    TodoItem t;
+    t.kind = "actives";
+    t.decision = true;
+    t.text = "Game-day check-in: the doctor's report is in. Set your 48 for today's game";
+    t.recommendation = "the staff's 48 (" + std::to_string(actives_proposal().size()) + " players, their elevations included)";
+    t.expires = W.today + 1;
+    add_todo(t);
+}
+
+std::vector<std::string> GameSession::actives_proposal() const
+{
+    if (team_.empty()) return {};
+    return staff_game_day_actives(w(), team_).actives;
+}
+
+std::string GameSession::set_actives(const std::vector<std::string>& idsIn)
+{
+    journal({{"op", "set_actives"}, {"ids", idsIn}});
+    World& W = w();
+    if (!your_game_today() || W.morningDay != W.today) return "your 48 are set at the game-day check-in, on the morning of your game";
+    TeamFile& tf = W.teams.at(team_);
+    std::vector<std::string> ids;
+    std::set<std::string> seen;
+    for (const auto& id : idsIn)
+        if (seen.insert(id).second) ids.push_back(id);
+    // the doctor's report this week: Out is out
+    const InjuryReportWeek* rep = nullptr;
+    if (!tf.injuryReports.empty() && tf.injuryReports.back().season == W.year.season && tf.injuryReports.back().week == game_week_today(W)) rep = &tf.injuryReports.back();
+    int ol = 0;
+    std::vector<std::string> lift, drop;
+    for (const auto& id : ids) {
+        const Player* p = W.player(id);
+        if (!p || p->teamId != team_ || (p->status != Status::Roster && p->status != Status::PracticeSquad)) return id + " isn't on your 53 or practice squad";
+        if (W.injured(*p)) {
+            std::string desig = "Out";
+            if (rep)
+                for (const auto& l : rep->lines)
+                    if (l.playerId == id) desig = l.designation;
+            if (desig == "Out") return p->name() + " is out";
+        }
+        ol += p->group == "OL";
+        if (p->status == Status::PracticeSquad && !W.files.at(id).elevated) lift.push_back(id);
+    }
+    for (const Player* p : W.on_team(team_, Status::PracticeSquad))
+        if (W.files.at(p->id).elevated && !seen.count(p->id)) drop.push_back(p->id);
+    const int limit = ol >= 8 ? W.rules.roster.gameDayActives : W.rules.roster.gameDayActivesWithoutEightOffensiveLinemen;
+    if (static_cast<int>(ids.size()) > limit)
+        return std::to_string(ids.size()) + " is too many: " + std::to_string(limit) + (ol >= 8 ? "" : " without 8 offensive linemen");
+    if (tf.elevatedThisGame - static_cast<int>(drop.size()) + static_cast<int>(lift.size()) > W.rules.roster.elevationsPerGame)
+        return "up to " + std::to_string(W.rules.roster.elevationsPerGame) + " practice-squad players a game";
+    for (const auto& id : lift)
+        if (W.files.at(id).elevations >= W.rules.roster.elevationsPerPlayerPerSeason) return W.player(id)->name() + " has used his elevations this season";
+    for (const auto& id : drop) unelevate_player(W, team_, id);
+    for (const auto& id : lift)
+        if (const std::string e = elevate_player(W, team_, id); !e.empty()) return e;
+    tf.actives = ids;
+    tf.activesDay = W.today;
+    for (auto& t : todos_)
+        if (t.kind == "actives" && t.open) { t.open = false; t.outcome = "set: " + std::to_string(ids.size()) + " active"; }
+    after_check_in();
+    return "";
+}
+
+// A game-day hold cleared (the chart's holes filled or handed over, your 48 set or handed over): today's stop is the
+// next hold, else game day again (play the game). Returns true when today's hold is gone.
+bool GameSession::after_check_in()
+{
+    if ((stop_.kind != StopKind::CheckIn && stop_.kind != StopKind::DepthChart) || stop_.day != w().today) return false;
+    if (const Stop s = stop_on(w().today, false); s.kind != StopKind::None) stop_ = s;
+    return stop_.kind != StopKind::CheckIn && stop_.kind != StopKind::DepthChart;
+}
+
+std::string GameSession::confirm_actives()
+{
+    return set_actives(actives_proposal());
+}
+
+std::string GameSession::delegate_actives(bool toHeadCoach)
+{
+    journal({{"op", "delegate_actives"}, {"toHeadCoach", toHeadCoach}});
+    TeamFile& tf = w().teams.at(team_);
+    tf.activesOwned = !toHeadCoach;
+    if (toHeadCoach) {
+        tf.activesDay = -1;
+        tf.actives.clear();
+        for (auto& t : todos_)
+            if (t.kind == "actives" && t.open) { t.open = false; t.outcome = "the head coach sets the 48"; }
+        w().log_tx(team_, "actives_delegated", "", "the head coach sets the game-day 48");
+        after_check_in();
+    } else {
+        delegated_.erase("actives");
+        w().log_tx(team_, "actives_taken_back", "", "you set the game-day 48");
+        prepare_game_day();
+    }
+    return "";
 }
 
 std::string GameSession::rebrand(const Json& identity)
@@ -1020,6 +1190,14 @@ std::string GameSession::todo_accept(int itemId)
         if (t.kind == "depth_holes") { // the staff's word: the head coach takes the chart (and fills the holes)
             depth_delegate(w(), team_, true);
             holesSeen_ = 0;
+            after_check_in();
+        }
+        if (t.kind == "actives") { // the staff's 48 for today (Rob 2026-12-08)
+            const bool replaying = replaying_;
+            replaying_ = true; // (the accept is journalled; the set it makes isn't)
+            const std::string e = confirm_actives();
+            replaying_ = replaying;
+            if (!e.empty()) return e;
         }
         t.open = false;
         t.outcome = t.decision ? "accepted: " + t.recommendation : "seen";
@@ -1040,6 +1218,10 @@ std::string GameSession::todo_delegate(int itemId)
                 if (o.id == t.offerId) return resolve_offer(o, o.staffAccept, "staff (delegated)");
         t.open = false;
         t.outcome = "delegated: " + t.recommendation;
+        if (t.kind == "actives") { // the head coach sets the 48 from now on: today's game is ready to play
+            w().teams.at(team_).activesOwned = false;
+            after_check_in();
+        }
         return "";
     }
     return "no such item";
@@ -1583,6 +1765,8 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "set_depth_at") s->set_depth_at(e.value("package", ""), e.value("slot", ""), e.value("rank", 0), e.value("player", ""));
             else if (op == "blank_depth") s->blank_depth(e.value("package", ""), e.value("slot", ""), e.value("rank", 0));
             else if (op == "delegate_depth") s->delegate_depth(e.value("toHeadCoach", true));
+            else if (op == "set_actives") s->set_actives(e.value("ids", std::vector<std::string>{}));
+            else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
             else if (op == "set_plan") s->set_plan(plan_from(e));
             else if (op == "decide_expiring") s->decide_expiring_contract(e.value("player", ""), e.value("choice", ""));
             else if (op == "offer_extension") s->offer_extension(e.value("player", ""), offer_from(e));

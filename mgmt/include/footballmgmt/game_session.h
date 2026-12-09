@@ -31,7 +31,9 @@ namespace fmgmt {
 
 // PreseasonPlan: the offseason programme's first day (Rob 2026-12-07); DepthChart: the first preseason game, held while
 // your chart has a hole (fill it or hand the chart to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart };
+// CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
+// or handed to the head coach)
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -143,7 +145,11 @@ public:
     Stop fast_forward(int day);                         // sims straight to `day` (or the first stop on / after it); staff decide everything
     // The stop a day would be (lookahead: a Saturday counts only if a decision is open now). None if no stop.
     Stop stop_on(int day, bool lookahead) const;
-    Stop depth_gate(int day) const; // the first preseason game while your chart has holes (Rob 2026-12-07)
+    Stop depth_gate(int day) const; // any game day of yours while your chart has holes (Rob 2026-12-07, every game day 2026-12-08)
+    Stop actives_gate(int day) const; // your regular-season game day until your 48 are set (Rob 2026-12-08)
+    bool your_game_today() const;    // a regular-season game of yours today
+    void prepare_game_day();
+    bool after_check_in();         // your game day: the morning (the doctor's report) and the check-in's to-do
     std::vector<std::string> last_sim;                  // summary of what the last Continue simulated
     // Stop (any thread): the running Continue / fast-forward returns at the end of the current day.
     std::atomic<bool> stop_request{false};
@@ -176,6 +182,16 @@ public:
     std::string blank_depth(const std::string& package, const std::string& slot, int rank);
     std::string delegate_depth(bool toHeadCoach);
     std::vector<std::pair<std::string, std::string>> depth_holes() const;
+    // Your game-day 48 (Rob 2026-12-08): on a regular-season game day the morning runs first (every team's practice
+    // week, the doctor's report, the staff's elevations) and Continue holds at the check-in (StopKind::CheckIn) until
+    // you set your 48 (up to 2 practice-squad players included, elevated as you set them; 47 without 8 offensive
+    // linemen; no one ruled Out) or take the staff's (confirm_actives, or accept the "actives" to-do). Handed to the
+    // head coach, his 48 every week and no hold. The readiness roll comes after: a Questionable man you dress may sit.
+    std::vector<std::string> actives_proposal() const;
+    std::string set_actives(const std::vector<std::string>& ids);
+    std::string confirm_actives();
+    std::string delegate_actives(bool toHeadCoach);
+    bool actives_due() const;
     std::string sign_free_agent(const std::string& playerId);
     // #23 (group 10 M6): the Brand view - a new identity ({"name","primary","secondary","logo","concept"}) or a former
     // one restored (its index in brand_view's "identities"), unveiled on draft day; cancel before then

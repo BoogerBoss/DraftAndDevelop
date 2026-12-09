@@ -180,5 +180,7 @@ TEST_CASE("#81 verify fix: an AI team keeps room for next week's practice-squad 
     f.run_until(w.today + 1);
     CHECK(cap_room(w, team, s) >= practice_squad_week_cost(w, team));
     CHECK(cap_room(w, team, s) >= 0);
-    CHECK(w.on_team(team, Status::PracticeSquad).size() <= squad);
+    // (roster cover, Rob 2026-12-08: a short squad restocks, but only with room for next week's pay, checked above;
+    // at most the one open spot here)
+    CHECK(w.on_team(team, Status::PracticeSquad).size() <= std::max<std::size_t>(squad, static_cast<std::size_t>(w.rules.roster.practiceSquadSize)));
 }

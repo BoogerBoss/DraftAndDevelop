@@ -227,6 +227,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_trade_carousel.cpp
         tests/test_preseason.cpp
         tests/test_preseason_plan.cpp
+        tests/test_roster_cover.cpp
         tests/test_relations.cpp
         tests/test_room.cpp
         tests/test_promises.cpp
