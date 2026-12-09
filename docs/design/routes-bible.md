@@ -9,6 +9,10 @@ slant" means the same route, the same angle, to everyone: the sim, the play card
 It grows as each play is reviewed (#167, one play at a time). A later play reuses a route's entry; it changes it
 only when Rob says so, and the change is dated here.
 
+**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
+grows large gets its own file, linked from the index. This bible is now the **Passing Scheme section of the Offense Bible**
+(#197), kept as its own file because of its size; the Offense index links here.
+
 **Every route is "Being built"** (Rob 2026-12-04): even a route with locked parts can gain options and details
 later. Each field is marked on its own:
 - **Locked (date):** Rob decided it.

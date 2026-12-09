@@ -7,6 +7,10 @@ doc keeps what each rating, trait and tendency means now.** If this doc and a to
 the topic doc gets fixed (00-systems.md stays the source of truth for how systems work; it points here for
 definitions). A definition changes only when Rob says so, and the change is dated here.
 
+**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
+grows large gets its own file, linked from the index. The Person Bible sits beside the 19 bibles (#197) and stays one
+file for now.
+
 **Official definitions, standards and rulings** (Rob 2026-12-05). #184 began as an audit and became this: every entry
 gets an official **definition**, a **standard** (scale, what it's measured against, how it's shown) and **rulings**
 on what it does (at creation, in growth, scouting, tendencies, value and on the field). The bible is the authority;
@@ -1731,7 +1735,10 @@ pays off (#74 A2). Each Locked 2026-11-16 (02 2a), readers 2026-11-22 (#74), no 
 - **Hit or wrap.** Big hit ↔ secure wrap-up (forced fumbles vs missed tackles). Works if: tackling, hit power. Body
   type. Tacklers. **Audit: pending.**
 - **Seeks contact.** Lowers the shoulder, fights for yards ↔ avoids contact, steps out, slides. Works if: break
-  tackle, leg drive, ball security. Body type. Carriers, QBs. **Audit: pending.**
+  tackle, leg drive, ball security. Body type. Carriers, QBs. **Audit: pending.** **To review** (Rob 2026-12-09, from the hidden mechanics audit): injuries
+  drift it toward avoiding contact; rib injuries should push that drift harder (today ribs count as head injuries in
+  tendencies.cpp:184). Also settle who owns the QB's slide: this entry lists it, the "Covered elsewhere" line below gives it to
+  aggression, and the code reads seeks contact.
 - **Reach for it.** Reaches the ball out for first downs and touchdowns (fumble risk) ↔ covers the ball up. Works if:
   ball security. Carriers. **Audit: pending.**
 - **Fair catch.** Fair-catches, takes touchbacks ↔ returns everything. Works if: vision, ball security.
