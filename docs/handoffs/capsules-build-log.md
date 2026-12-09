@@ -39,7 +39,8 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 0 | Baseline (uniform/c-tailored 14a3051): quick tests 349 pass | - | capsules-snap/step0.txt: 23.5 pts, 4.09 ypc, 1.40 sacks, 66.2% comp |
 | 1 | #184 item 1 (sizes on the card, unsent = averages); capsules: tilt, lying flat, the slide with the hit's momentum, spot from where he went down, capsule bumping, one contact size (9 checks), touching any part of a lying carrier | 0062b9c | step1.txt: 19.6 pts, 3.84 ypc, 1.40 sacks, 69.6% comp (20 games: noisy) |
 | 2 | #184 groups C (body contact: 18, 19, 21-26, 30-32) and D (carrying the ball: 114-128, 130-134; 129 and 135 later) | 2ec64d6 | step2-groupsCD.txt: 23.4 pts, 3.80 ypc, 1.35 sacks, 64.7% comp; injuries 2.75 a team-game |
-| 3 | Capsules Parts 2-3 on the ground: stepping over one body (2/3 speed, half the cut, the trip), body stacks a wall (the AI steers round), the hurdle (AI and the human's juke buttons; tackled in the air at half break tackle), down by contact after a trip, out of bounds by a landed part, the QB slide's shape, the sliding body bumping (already: a down body is immovable, the standing man is pushed) | (this step) | step3-ground.txt: 23.2 pts, 3.94 ypc, 1.05 sacks, 66.3% comp |
+| 3 | Capsules Parts 2-3 on the ground: stepping over one body (2/3 speed, half the cut, the trip), body stacks a wall (the AI steers round), the hurdle (AI and the human's juke buttons; tackled in the air at half break tackle), down by contact after a trip, out of bounds by a landed part, the QB slide's shape, the sliding body bumping (already: a down body is immovable, the standing man is pushed) | ad9949d | step3-ground.txt: 23.2 pts, 3.94 ypc, 1.05 sacks, 66.3% comp |
+| 4 | Capsules Part 4: dives fly (the AI's aim turns at most 15 degrees toward the carrier, the user's his own way, both plus the aim error; 0.5 s of flight, tipping flat; the hands reaching him in flight bring the tackle roll; the extra dive miss gone; dives split by a carrier's cut) | (this step) | step4-dives.txt: 22.7 pts, 3.91 ypc, 1.57 sacks, 65.7% comp |
 
 ## Tests marked "re-check at final tuning"
 
@@ -65,6 +66,12 @@ vision case (a 99 now has a 5% false chance, no zero floor).
   steers around a stack. The finer rule waits for Ball Carrying and Tackling.
 - Step 3: the end line's landed-part check isn't separate: kick returns and touchbacks keep today's checks (Rules of
   the Game). The sideline check is the landed part.
+
+- Step 4: a dive's flight is at least 3 m/s (a dive from a stand still goes somewhere); a dive that got his hands on
+  the carrier ends the flight there and he holds on standing (today's ankle tackle). Aim error starting value: sd 0.12
+  rad (about 7 degrees) at 75 tackling, to be calibrated at the end to today's hit rate on a straight runner.
+- Step 4: the user's dive test now expects "misses sometimes" (about 1.5% against a standing man, from 3-5% with
+  the old extra miss) - a rule change, not a tuned range.
 
 ## Questions for Rob (at the end)
 

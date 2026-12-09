@@ -535,7 +535,7 @@ TEST_CASE("hit or wrap only picks the tackle he goes for")
             s.layout = TackleLayout::Angle;
             const TackleReport r = TackleDrill(s).run();
             tries[k] += r.contact.hit_tries;
-            typed[k] += r.contact.attempts - r.contact.from_block - r.contact.dives;
+            typed[k] += r.contact.attempts - r.contact.from_block - r.contact.dive_attempts; // (Part 4: dives reach him in flight)
         }
     }
     MESSAGE("big-hit tries: hit or wrap 0 " << tries[0] << " of " << typed[0] << ", 100 " << tries[1] << " of " << typed[1]);

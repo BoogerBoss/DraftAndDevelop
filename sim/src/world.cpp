@@ -188,6 +188,23 @@ void World::slide_down(BodyId id)
     events_.push_back({EventType::Fell, tick_, b.id});
 }
 
+void World::start_flight(BodyId id, Vec2 vel, Scalar seconds)
+{
+    if (id >= bodies_.size() || bodies_[id].is_down()) return;
+    Body& b = bodies_[id];
+    b.vel = vel;
+    b.facing = normalized_or(vel, b.facing);
+    b.fly_time = max(seconds, kTickDt);
+    b.fly_ticks = static_cast<std::uint32_t>(std::max<long>(1, std::lround(seconds * static_cast<Scalar>(kTicksPerSecond))));
+}
+
+void World::end_flight(BodyId id)
+{
+    if (id >= bodies_.size()) return;
+    bodies_[id].fly_ticks = 0;
+    bodies_[id].tilt = 0;
+}
+
 void World::knock_down(BodyId id)
 {
     if (id >= bodies_.size() || bodies_[id].is_down()) return;
@@ -337,8 +354,21 @@ void World::drive_and_move()
             b.drive_force = {};
             continue;
         }
-        const Input& in = frame_inputs_[b.id];
         const std::uint32_t sub = static_cast<std::uint32_t>(step_ticks_ / substeps_);
+        if (b.fly_ticks > 0) {
+            // A diver in flight (Part 4): no legs, flying on the way he launched, tipping flat; he lands flat at the end.
+            b.pos += b.vel * phys_dt_;
+            b.tilt = min(Scalar(1), b.tilt + phys_dt_ / b.fly_time);
+            b.drive_force = {};
+            b.fly_ticks = b.fly_ticks > sub ? b.fly_ticks - sub : 0;
+            if (b.fly_ticks == 0) {
+                const Scalar tilt = b.tilt;
+                fall(b);
+                b.tilt = tilt;
+            }
+            continue;
+        }
+        const Input& in = frame_inputs_[b.id];
         b.air_ticks = b.air_ticks > sub ? b.air_ticks - sub : 0;
         // Stepping over a body (Part 3): slower while his feet cross it; a new crossing may trip him - 2% at full speed,
         // none at a walk, less with balance and change of direction; a trip a stumble, sometimes a fall.
@@ -503,6 +533,7 @@ void World::update_balance_and_posture()
             continue;
         }
 
+        if (b.fly_ticks > 0) continue; // in the air: he lands at the end of it
         const Vec2 v_before = b.vel;
         const BalanceChange c = update_balance(b, b.external_force, phys_dt_);
         if (c.fell) {
@@ -566,6 +597,7 @@ std::uint64_t World::state_hash() const
         h.add(b.lie_dir);
         h.add(b.fell_at);
         h.add_u32(b.air_ticks);
+        h.add_u32(b.fly_ticks);
         h.add_u8(b.over_body ? 1 : 0);
         h.add(b.drive_force);
         h.add(b.external_force);

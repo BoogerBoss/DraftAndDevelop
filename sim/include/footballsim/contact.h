@@ -95,7 +95,9 @@ struct ContactStats {
     int attempts_space = 0, attempts_traffic = 0; // #184 item 125: one tackler with a run-up / two or more near or the ball just caught
     int tear_free = 0;                 // #184 items 122-123: grips he tore out of by break tackle
     int punch_tries = 0;               // #184 item 117: a second man going for the ball
-    int hurdles = 0, air_tackles = 0;  // player capsules Part 3: hurdles over a body, tackle attempts on him in the air
+    int hurdles = 0, air_tackles = 0;
+    int dive_attempts = 0; // Part 4: dives whose hands reached him (a tackle attempt each)
+    int dive_cut = 0, dive_cut_hits = 0; // Part 4: dives at a carrier who cut mid-flight, and those that got hands on him  // player capsules Part 3: hurdles over a body, tackle attempts on him in the air
     int hit_tries = 0;              // attempts that went for the big hit (hit or wrap picks the type)
     int dives = 0, dive_hits = 0;   // AI dives (rulebook 18), and those that got hands on him
     int early_dives = 0;            // ... of them misjudged: he was still gaining (poor recognition)
@@ -207,7 +209,13 @@ private:
         bool reach_rolled = false; // already had his chance to reach out on this pass
         int hit_ticks = 0; // (unused)
         Vec2 hit_dir;      // the line he hit on (rulebook 18, "The hit drives the pile"): he drives along it while he holds on
+        bool flying = false; // in a dive's flight (Part 4): his hands decide it if they reach the carrier
+        Vec2 launch_cvel;    // the carrier's velocity at the launch (a cut mid-dive, for the report's split)
     };
+    // Part 4: the dive's launch - the aim (the AI turns at most 15 degrees toward the carrier; the user's own way) plus
+    // the aim error, then 0.5 s of flight.
+    void launch_dive(Tackler& t, bool user);
+    bool carrier_cut(const Tackler& t) const;
 
     void start_move(CarrierMove m, int side);
     int juke_rating(const Tackler* t) const; // #89 T3-32
@@ -278,6 +286,9 @@ private:
 };
 
 inline constexpr Scalar kDiveReach = Scalar(2.0); // m beyond touching: a dive's reach (rulebook 38)
-inline constexpr Scalar kDiveMiss = Scalar(0.05); // a dive's extra miss chance, on top of the lunge's
+inline constexpr Scalar kDiveMiss = Scalar(0.05); // (gone: player capsules Part 4 - the aim error replaces it)
+// Player capsules Part 4 (starting values; Ball Carrying and Tackling rules them): the flight's length (s), the AI's turn
+// toward the carrier at launch (at most, radians: 15 degrees), the aim error (sd, radians) at 75 tackling.
+inline constexpr Scalar kDiveFlightTime = Scalar(0.5), kDiveTurn = Scalar(0.2618), kDiveAim = Scalar(0.12);
 
 } // namespace fsim

@@ -2279,8 +2279,15 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
   A miss leaves him 36 ticks to recover.
 - **The AI dive** (Rob 2026-12-05; the user's is rulebook 38): the tackler lays out within 2 m of touching
-  (`kDiveReach`), as the user's does - an attempt from further out (the lunge, plus 0.05), never a wrap (at the
-  ankles, it's an arm tackle whose trip roll is 0.25 lower); missed, he's on the ground.
+  (`kDiveReach`). **Changed 2026-12-09 (player capsules Part 4): the geometry decides.** At launch he aims at the
+  carrier's spot when he'd get there, turned at most 15 degrees from where he's going, plus an aim error (sd 0.12 rad,
+  about 7 degrees, x(1 + 0.75 - tackling), within x0.5-1.6); he flies 0.5 s at his speed (at least 3 m/s), tipping
+  flat. If his hands reach the carrier in flight (a tackle attempt's reach, plus his arm over the average) the tackle
+  roll decides it - never a wrap (at the ankles, an arm tackle whose trip roll is 0.25 lower); else he lands flat
+  where the flight ends. A carrier who cuts, stops or speeds up mid-dive makes him miss; one who runs into the path is
+  hit. The old extra 0.05 miss is gone. The report splits dives by whether the carrier cut (`dive_cut`,
+  `dive_cut_hits`). Starting values, the aim error to be calibrated at the final tuning to today's hit rate against a
+  straight runner; measured at batch end.
   - **His last chance:** the nearest free tackler to the carrier, the carrier in full flight (over 6 m/s), running
     away from him (over 3 m/s straight away) and he isn't gaining - or the carrier inside 5 yd of the goal line and
     he isn't squarely in front. One look: he dives with chance 0.12 + 0.6 x (recognition - 0.75) + 0.4 x
@@ -4178,10 +4185,11 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
   nothing moves him.
 - **Tackling.** Automatic in reach, the section 18 attempt (same reach, same rolls, same ratings: a
   bad angle or flying in at full speed misses as it would for the AI).
-- **The dive (X).** At the carrier: within 2.0 m beyond touching (`kDiveReach`; the normal reach is
-  0.9) it's a section 18 attempt from where he is - the lunge's 0.22 a metre of extra miss for reach
-  past 0.45 m, plus 0.05 (`kDiveMiss`). Missed, or nothing in reach, he's on the ground (section 16's
-  get-up time). At the QB in his drop (not held by a blocker): within 2.0 m he brings him down with
+- **The dive (X).** At the carrier (changed 2026-12-09, player capsules Part 4, review 2 S6): he leaves his feet the
+  way he's going (the user's aim) plus the same aim error as the AI's dive (section 18), and flies 0.5 s at his speed
+  (at least 3 m/s), tipping flat. If his hands reach the carrier in flight (a tackle attempt's reach, 0.9 m beyond
+  touching plus his arm over the average) it's a section 18 attempt, an ankle tackle at best; else he lands flat where
+  the flight ends (section 16's get-up time). The old extra 0.05 miss (`kDiveMiss`) is gone. At the QB in his drop (not held by a blocker): within 2.0 m he brings him down with
   chance 1 - 0.3 x the gap (m), 0.3 to 0.95 - a sack as section 10 credits it - else he's on the
   ground. A user's defender who has been taken over is a pass rusher wherever he goes: getting to the
   QB unblocked is a sack or pressure as for any rusher.

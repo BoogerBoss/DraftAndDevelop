@@ -609,7 +609,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     const Scalar reach_used = length(d.pos - c.pos) - (2 * kContactRadius + kCloseMargin);
     if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
     if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
-    if (diving_) p_miss += kDiveMiss;       // laid out at him (rulebook 38)
+    // (A dive's extra miss chance is gone, player capsules Part 4: the aim error and the flight decide it.)
     // The tackle he went for (hw above): the big hit misses kHitMiss more, the wrap-up kHitMiss less; his tackling
     // (T, above) decides how well he executes either. (Aggression no longer adds misses: it's how often he arrives hot.)
     p_miss += 2 * kHitMiss * hw;
@@ -733,25 +733,54 @@ bool ContactSystem::dive(BodyId id)
         if (t.id != id) continue;
         const Body& d = w_->body(id);
         if (d.is_down() || t.link != kNoLink || t.blocked || over()) return false;
-        const Body& c = w_->body(carrier_);
-        const Scalar gap = length(d.pos - c.pos) - (2 * kContactRadius);
-        if (t.cooldown == 0 && gap <= kDiveReach) {
-            dive_at(t);
-            return t.link != kNoLink;
-        }
-        w_->knock_down(id); // nothing there: he's on the ground
+        // Part 4 (review 2, S6): the user's aim (the way he's going) plus the same aim error; flight decides it.
+        if (t.flying || d.fly_ticks > 0) return false;
+        ++stats_.dives;
+        launch_dive(t, true);
         return false;
     }
     return false;
 }
 
-// A dive (the user's button or the AI's last chance): an attempt from further out, plus kDiveMiss; missed, he's down.
-void ContactSystem::dive_at(Tackler& t)
+// A dive (the user's button or the AI's last chance; player capsules Part 4): he leaves his feet aimed (plus the aim
+// error) and flies; if his hands reach the carrier in flight the tackle roll decides it (an ankle tackle at best), else he
+// lands flat where the flight ends.
+void ContactSystem::dive_at(Tackler& t) { launch_dive(t, false); }
+
+namespace {
+Vec2 rotate_by(Vec2 v, Scalar a) { return {v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a)}; }
+} // namespace
+
+void ContactSystem::launch_dive(Tackler& t, bool user)
 {
-    diving_ = true;
-    attempt(t);
-    diving_ = false;
-    if (t.link == kNoLink && !stats_.fumbled) w_->knock_down(t.id);
+    const Body& d = w_->body(t.id);
+    const Body& c = w_->body(carrier_);
+    const Scalar sp = max(Scalar(3), length(d.vel));
+    Vec2 head = length_sq(d.vel) > Scalar(0.25) ? normalized_or(d.vel, d.facing) : d.facing;
+    if (!user) {
+        // At the carrier's spot when he'd get there, turned at most kDiveTurn from where he's going.
+        const Scalar th = length(c.pos - d.pos) / sp;
+        const Vec2 want = normalized_or(c.pos + c.vel * th - d.pos, head);
+        const Scalar ang = atan2(cross(head, want), dot(head, want));
+        head = rotate_by(head, clamp(ang, -kDiveTurn, kDiveTurn));
+    }
+    Scalar n = 0;
+    for (int k = 0; k < 4; ++k) n += rng01();
+    n = (n - 2) * Scalar(1.7320508);
+    const Scalar sd = kDiveAim * clamp(1 + (Scalar(0.75) - unit(t.r.tackling)), Scalar(0.5), Scalar(1.6));
+    head = rotate_by(head, n * sd);
+    t.flying = true;
+    t.launch_cvel = c.vel;
+    w_->start_flight(t.id, head * sp, kDiveFlightTime);
+}
+
+// The carrier changed course since the launch: turned 20 degrees or more, or his speed changed by a third.
+bool ContactSystem::carrier_cut(const Tackler& t) const
+{
+    const Vec2 v = w_->body(carrier_).vel;
+    const Scalar s0 = length(t.launch_cvel), s1 = length(v);
+    if (abs(s1 - s0) > max(Scalar(1), s0) / 3) return true;
+    return s0 > Scalar(0.5) && s1 > Scalar(0.5) && dot(t.launch_cvel / s0, v / s1) < Scalar(0.94);
 }
 
 // The AI dive (rulebook 18, Rob 2026-12-05): see kDiveLast above.
@@ -959,10 +988,40 @@ void ContactSystem::after_step()
         }
     }
 
+    // Dives in flight (Part 4): his hands reach as far as a tackle attempt (item 9: the reach plus his arm over the
+    // average); reaching the carrier, the tackle roll (an ankle tackle at best). Landed without, he's down where he is.
+    for (Tackler& t : tacklers_) {
+        if (!t.flying) continue;
+        const Body& d = w_->body(t.id);
+        const bool cut = carrier_cut(t);
+        if (d.fly_ticks == 0) { // landed (or held on)
+            t.flying = false;
+            if (t.link == kNoLink && cut) ++stats_.dive_cut;
+            continue;
+        }
+        if (c.is_down() || t.link != kNoLink || t.cooldown > 0) continue;
+        if (length(d.pos - c.pos) - 2 * kContactRadius > kAttemptMargin + d.params.arm_extra) continue;
+        diving_ = true;
+        ++stats_.dive_attempts;
+        attempt(t);
+        diving_ = false;
+        if (cut) ++stats_.dive_cut;
+        if (t.link != kNoLink) {
+            ++stats_.dive_hits;
+            if (cut) ++stats_.dive_cut_hits;
+            w_->end_flight(t.id);
+            t.flying = false;
+        } else {
+            t.cooldown = 120; // missed: he flies on and lands
+        }
+        if (stats_.fumbled) return;
+    }
+
     // New attempts (not on a man on the ground: a touch is enough there, below).
     for (Tackler& t : tacklers_) {
         if (c.is_down()) break;
         const Body& d = w_->body(t.id);
+        if (t.flying || d.fly_ticks > 0) continue;
         if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
         const Scalar gap = length(d.pos - c.pos) - (2 * kContactRadius);
         if (t.blocked) {
@@ -988,8 +1047,7 @@ void ContactSystem::after_step()
                 if (want_dive(t, gap)) {
                     ++stats_.dives;
                     if (early_) ++stats_.early_dives;
-                    dive_at(t);
-                    if (t.link != kNoLink) ++stats_.dive_hits;
+                    dive_at(t); // (hits counted in flight)
                 }
             } else if (gap > kDiveReach + 1) {
                 t.dive_rolled = t.early_rolled = false; // out of range: the next approach is a new one

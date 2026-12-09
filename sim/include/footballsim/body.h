@@ -149,6 +149,8 @@ struct Body {
     BodyId over_id = kNoBody;
     BodyId tripped_over = kNoBody; // the body he tripped over and fell on (down by contact reads its side)
     std::uint32_t air_ticks = 0;   // in the air: a hurdle (Part 3)
+    std::uint32_t fly_ticks = 0;   // a diver's flight (Part 4): off his feet, flying on at vel, tipping flat
+    Scalar fly_time = 0;           // the flight's length (s), for the tip
 
     // Forces from the last tick (state, so presentation and the debug view can show them).
     Vec2 drive_force;     // what the legs pushed with

@@ -67,6 +67,10 @@ public:
     void start_hurdle(BodyId id);
     // The QB slide (Part 2): down feet first along his run, sliding on; spotted where it started.
     void slide_down(BodyId id);
+    // A dive (Part 4): off his feet, flying at `vel` for `seconds`, tipping flat; then he lands flat (a fall, sliding on).
+    void start_flight(BodyId id, Vec2 vel, Scalar seconds);
+    // His hands got the carrier mid-flight: the flight stops there (he holds on).
+    void end_flight(BodyId id);
 
     // Technique modifiers that last until changed (see Body::drive_scale etc.).
     void set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale, Scalar traction_scale = 1);

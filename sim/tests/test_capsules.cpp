@@ -278,3 +278,17 @@ TEST_CASE("capsules: the QB slide lies feet first along his run, spotted where i
     CHECK(b.spot() == at);
     CHECK(b.pos.x > at.x); // his body slid on
 }
+
+TEST_CASE("capsules: a diver flies the way he launched, tips flat and lands there (Part 4)")
+{
+    World w(1);
+    const BodyId d = w.add_body(Side::Defense, {}, {0, 0}, {1, 0});
+    w.start_flight(d, {6, 0}, Scalar(0.5));
+    steps(w, 15);
+    CHECK_FALSE(w.body(d).is_down()); // still in the air
+    CHECK(w.body(d).tilt == doctest::Approx(0.5).epsilon(0.05));
+    steps(w, 16);
+    CHECK(w.body(d).is_down()); // landed flat
+    CHECK(w.body(d).fell_at.x == doctest::Approx(3).epsilon(0.05)); // 0.5 s at 6 m/s
+    CHECK(w.body(d).tilt == doctest::Approx(1));
+}

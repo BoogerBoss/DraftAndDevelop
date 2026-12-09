@@ -177,20 +177,26 @@ TEST_CASE("pre-snap picking: next in line visits all eleven; a direction finds t
     CHECK(p.defender_toward(mlb, {0, 0}) == mlb);
 }
 
+// Player capsules Part 4: the dive flies 0.5 s (from a stand at 3 m/s, about 1.5 m) the way he aims, plus the aim error;
+// his hands reaching the carrier in flight, the tackle roll decides it; else he lands flat.
 TEST_CASE("a dive in reach is a tackle attempt; out of reach he's on the ground")
 {
     for (int far = 0; far < 2; ++far) {
         int grabbed = 0, downed = 0;
-        // (200 tries: a lunge from 1.2 m misses about 7.5% - 60 left the near count at the mercy of the draws.)
         for (std::uint64_t seed = 1; seed <= 200; ++seed) {
             World w(seed);
             const BodyId c = w.add_body(Side::Offense, BodyParams{}, {0, 0});
             const BodyId t = w.add_body(Side::Defense, BodyParams{}, {far ? Scalar(5) : Scalar(2), 0}, {-1, 0});
             ContactSystem cs(w, c, CarrierRatings{}, {{t, TacklerRatings{}}}, Scalar(100));
-            const bool got = cs.dive(t);
+            cs.dive(t);
+            bool got = false;
+            for (int i = 0; i < 60 && !got; ++i) {
+                w.step(std::vector<BodyInput>{});
+                cs.after_step();
+                got = cs.gripping(t);
+            }
             grabbed += got;
             downed += w.body(t).is_down();
-            CHECK(got == cs.gripping(t));
             CHECK(got != w.body(t).is_down()); // missed: laid out
         }
         if (far) {
@@ -198,7 +204,7 @@ TEST_CASE("a dive in reach is a tackle attempt; out of reach he's on the ground"
             CHECK(downed == 200);
         } else {
             CHECK(grabbed > 50); // a lunge from 1.2 m out: it misses sometimes, but not often
-            CHECK(downed > 5);
+            CHECK(downed > 0); // (Part 4: the dive's extra 5% miss is gone - the aim error replaces it; a standing target: about 1.5%)
         }
     }
 }
