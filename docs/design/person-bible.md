@@ -1394,7 +1394,39 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number for each depth.
   - Code changes: proposals/184-code-changes.md.
-- **Release** (`release`). Beating the press jam. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Release** (`release`). **Locked 2026-12-08** (Rob, #184 ruling).
+  - **Definition.** Getting off the line against a jam: beating it with feet and hands in the first 5 yd, and
+    **winning the side of the defender his route needs** (inside leverage on the slant, whose edge now comes from
+    here; outside on the fade). Not downfield contact (hand fighting), not speed, not the route itself.
+  - **Who carries it.** Everyone; read for whoever releases into a route against a jam, tight ends and backs
+    included. Staff carry it (#163).
+  - **Was.** Man press only: a whiff roll (flat below about 57) and a mild delay; the release side never read.
+  - **Standard: one contest at the line**, his release against the defender's **press**, five outcomes, against a
+    75 presser (rows rounded), every number **marked for tuning**:
+
+    | Release | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Corner beaten** (the whiff: turned around, a 2–4 yd head start) | 15% | 4% | 0.8% | 0.3% |
+    | **Clean** (no hands landed, wins his side, the corner trails) | 14% | 7% | 3% | 1% |
+    | **Solid** (hands on him, keeps his side, about 0.1 s lost) | 45% | 40% | 30% | 22% |
+    | **Jammed** (held about 0.3 s, his side a coin flip) | 22% | 37% | 46% | 48% |
+    | **Rerouted** (loses his side, about 0.4 s lost) | 4% | 12% | 20% | 29% |
+
+    Most snaps are solid or jammed (no roller coaster); the whiff is steep at the extremes (Rob 2026-12-08: an
+    average corner pressing the league's best releaser is a huge gamble, about 1 snap in 7; a 50 release almost never
+    punishes press). The defender's press shifts the table the other way. **The side is real geometry:** keeping it
+    gives the slant its inside leverage; losing it leaves the defender there (a tighter window, a fade pinned).
+  - **Every jam in the first 5 yd** (Rob 2026-12-08): man press, the Cover 2 corner's re-route, a linebacker or
+    safety collisioning a tight end or a back releasing; each the same contest against that defender's press. The
+    zone jams and collisions are new defensive behavior (when a zone defender jams, how long before he drops).
+  - **Creation.** Receiving's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** The first 5 yd against a jam. Downfield contact: hand fighting.
+  - **Scouting.** No drill; read from tape and one-on-ones: **"Clean off the line"** (+3–5), **"Beats press"** (+6),
+    **"Elite release package"** (elite), **"Struggles with press"** (−3–5), **"Gets jammed up at the line"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Hand fighting** (`hand_fighting`). Beats a corner's downfield contact: swipes and clubs his hands, keeps the
   stem, gets on top; counters route squeeze. Locked 2026-11-16 (02 2a). **Audit: pending.**
   **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
@@ -1488,7 +1520,11 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 - **Zone coverage** (`zone_coverage`). Zone depth and landmarks, handing off routes, breaking on throws into his
   zone. Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.**
+- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.** From release
+  (2026-12-08): the jam is one five-outcome contest against the receiver's release (release entry), for every
+  defender who jams in the first 5 yd. **Note for the coverage calls** (Rob 2026-12-08): pressing an elite releaser
+  is a gamble, so corners and coordinators who know the matchup should play off more often (press or off by
+  matchup, the game plan and #177).
 - **Coverage footwork** (`coverage_footwork`). Coverage technique: backpedal, quick breaks, short-area steps (the
   defender's counterpart to routes; quickness and change of direction are the body). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Flip hips** (`flip_hips`). Turning to run with vertical routes and double moves. Locked 2026-11-23 (#89). **Audit: pending.**

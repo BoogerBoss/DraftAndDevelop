@@ -489,6 +489,16 @@ From **short, medium and deep routes** (Locked 2026-12-08; every number tunable)
 156. **Route savvy (#175) when built:** chance 60 / 40 / 17 / 5% by the route's depth rating; every savvy version a
     path, footwork or speed change (Passing Scheme Bible), no fake terms.
 
+From **release** (Locked 2026-12-08; every number marked for tuning):
+157. **One five-outcome contest** (coverage.cpp:907–917, today a whiff roll clamped 2–50% and a jam delay): corner
+    beaten / clean / solid / jammed / rerouted, 15 / 14 / 45 / 22 / 4% at a 99 release, 4 / 7 / 40 / 37 / 12 at 75,
+    0.8 / 3 / 30 / 46 / 20 at 50, 0.3 / 1 / 22 / 48 / 29 at 30, against a 75 presser, shifted by the defender's
+    press; delays about 0 / 0 / 0.1 / 0.3 / 0.4 s; the whiff's 2–4 yd head start kept.
+158. **The release side (new):** the route's Release field (inside or outside); clean and solid put him on it,
+    jammed a coin flip, rerouted leaves the defender there.
+159. **Every jam in the first 5 yd (new):** the Cover 2 corner's re-route, linebacker and safety collisions on
+    tight ends and releasing backs; when a zone defender jams and how long before he drops (new defensive behavior).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -807,6 +817,11 @@ From **short, medium and deep routes** (Locked 2026-12-08):
     classes for outliers (extreme gaps between depths).
 112. **Scout lines** per depth (person-bible.md, routes): short "Sharp underneath" … "Can't separate underneath";
     medium "Clean intermediate routes" … "Easy to sit on"; deep "Stacks defenders" … "Never gets on top".
+
+From **release** (Locked 2026-12-08):
+113. **Scout lines:** "Clean off the line" (+3 to 5), "Beats press" (+6), "Elite release package" (elite),
+    "Struggles with press" (−3 to 5), "Gets jammed up at the line" (−6 or more).
+114. **The AI's press or off by matchup** (game plan, #177): playing off more against an elite releaser.
 
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
