@@ -1826,7 +1826,11 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Pass block, Run block** (derived, display only): the three of each combined. Locked 2026-11-16 (02 2a). **Audit: pending.**
+- **Pass block, Run block** (derived, display only). **Locked 2026-12-09** (Rob, #184 ruling; was 02 2a). The equal
+  average of the three pass block ratings, and of the three run block ratings (data/players/ratings.json `derived`,
+  as today). **Not included:** blocking in space, anchor, strength, double teams (each shown on its own). **Never
+  read** by the sim or the role grades (which phase matters is the role weights' job). Shown through the same
+  scouting knowledge as the three under it. **Display:** a number beside the three. No code change.
 - Pass plays read the pass set, runs the run set (#89). **Anchor** (Run defence) is not getting pushed back, for
   blockers too.
 
