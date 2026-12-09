@@ -617,6 +617,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     // at it, so a flat 2% hid the carrier's juke there. 2% at even ratings, +-kFloorSpread x the gap, 0.5% to 6%.
     const Scalar floor = clamp(Scalar(0.02) + kFloorSpread * (kCarrierSoft * (E - Scalar(0.75)) - kTacklerWeight * (T - Scalar(0.75))),
                                Scalar(0.005), Scalar(0.06));
+    if (t.weakened) p_miss += Scalar(0.10); // #184 item 143: after a failed break-up
     p_miss = clamp(p_miss, floor, Scalar(0.92));
 
     if (rng01() < p_miss) {
@@ -633,6 +634,8 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (active && move_ == CarrierMove::StiffArm && front >= 0) p_wrap -= Scalar(0.25) * sa * sa_close; // #184 items 130-133
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
     if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.pile_r()));
+    if (t.weakened) p_wrap *= Scalar(0.5);
+    t.weakened = false;
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
     const bool wrap = !from_block && !diving_ && rng01() < p_wrap; // out of a block, or laid out (an ankle tackle), it's an arm at best
 
@@ -815,6 +818,18 @@ bool ContactSystem::want_dive(Tackler& t, Scalar gap)
     m.early_rolled = true;
     early_ = true;
     return rng01() < clamp(kDiveEarly + kDiveEarlyRec * max(Scalar(0), Scalar(0.75) - rec) + kDiveEarlyAgg * (agg - Scalar(0.5)), Scalar(0), Scalar(0.2));
+}
+
+void ContactSystem::delay(BodyId id, int ticks)
+{
+    for (Tackler& t : tacklers_)
+        if (t.id == id) t.cooldown = std::max(t.cooldown, ticks);
+}
+
+void ContactSystem::weaken(BodyId id)
+{
+    for (Tackler& t : tacklers_)
+        if (t.id == id) t.weakened = true;
 }
 
 bool ContactSystem::gripping(BodyId id) const
@@ -1041,7 +1056,7 @@ void ContactSystem::after_step()
         } else {
             t.reach_rolled = false;
             if (gap > 6) t.chance_rolled = false; // well away: his next approach is a new juke chance
-            if (gap <= kAttemptMargin) attempt(t);
+            if (gap <= kAttemptMargin + d.params.arm_extra) attempt(t); // #184 item 9: his arm over the average
             else if (!t.human && gap <= kDiveReach) {
                 early_ = false;
                 if (want_dive(t, gap)) {

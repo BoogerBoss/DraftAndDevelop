@@ -357,10 +357,9 @@ void Game::snap_conditions(PassSetup& s, int offense)
     Scalar plan_k = (1 - r.plan_lapse * edge_o) * mom_k(offense);
     auto each = [&](auto& rr, int hands) {
         if (s.big_moment) take(rr, comp(rr.clutch));
-        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate) * plan_k) {
-            lapse(rr, r.lapse_read_drop, hands);
-            ++n;
-        }
+        // #184 item 138 (concentration cut 2026-12-08): no per-snap lapse (the plan and momentum keep their other effects).
+        (void)hands;
+        (void)plan_k;
     };
     each(s.qb, 0);
     for (auto& x : s.receivers) each(x, r.lapse_hands_drop);
@@ -881,11 +880,19 @@ void Game::record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s,
 // jumpers on the line, against their position - 0.75)), between x0.4 and x2 (x1 at 75).
 Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush)
 {
-    std::array<int, 4> j{};
-    for (int k = 0; k < 4; ++k) j[std::size_t(k)] = rush[std::size_t(k)].jump_r();
+    // #184 item 27: by geometry - the two best top reaches on the line (0.82 x height + arm + jump, inches) against an
+    // average lineman's (76.5 in, 34 in arm, a 75 jump: about 130 in), x0.06 an inch, between x0.4 and x2.
+    std::array<Scalar, 4> j{};
+    for (int k = 0; k < 4; ++k) {
+        const LinemanRatings& r = rush[std::size_t(k)];
+        const Scalar h = r.body.height > 0 ? r.body.height : Scalar(76.5);
+        const Scalar arm = r.body.arm > 0 ? r.body.arm : r.body.arm_avg > 0 ? r.body.arm_avg : Scalar(34);
+        j[std::size_t(k)] = Scalar(0.82) * h + arm + jump_inches(r.jump_r());
+    }
     std::sort(j.begin(), j.end());
-    const Scalar m = Scalar(j[2] + j[3]) / 200;
-    return clamp(1 + 3 * (m - Scalar(0.75)), Scalar(0.4), Scalar(2));
+    const Scalar m = (j[2] + j[3]) / 2;
+    const Scalar avg = Scalar(0.82) * Scalar(76.5) + 34 + jump_inches(75);
+    return clamp(1 + Scalar(0.06) * (m - avg), Scalar(0.4), Scalar(2));
 }
 
 // Per-player stats: the play's lines, credited where the team's stats are (apply, after a flag that wipes it out), so

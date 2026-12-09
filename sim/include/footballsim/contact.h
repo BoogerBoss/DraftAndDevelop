@@ -181,6 +181,10 @@ public:
     // A back or receiver with the ball (Rob 2026-12-05): he jukes whenever he sees the chance (rulebook 18). Off: the QB, a
     // tight end, a fullback - the old random mix only.
     void set_juker(bool on) { juker_ = on; }
+    // #184 item 143: a missed pick - no tackle from him for `ticks`; a failed break-up - his next attempt wraps x0.5 and
+    // misses +0.10.
+    void delay(BodyId id, int ticks);
+    void weaken(BodyId id);
     int wrapped_by() const;
 
     void hash_into(Hasher& h) const;
@@ -210,6 +214,7 @@ private:
         int hit_ticks = 0; // (unused)
         Vec2 hit_dir;      // the line he hit on (rulebook 18, "The hit drives the pile"): he drives along it while he holds on
         bool flying = false; // in a dive's flight (Part 4): his hands decide it if they reach the carrier
+        bool weakened = false; // #184 item 143: a failed break-up - his next attempt
         Vec2 launch_cvel;    // the carrier's velocity at the launch (a cut mid-dive, for the report's split)
     };
     // Part 4: the dive's launch - the aim (the AI turns at most 15 degrees toward the carrier; the user's own way) plus

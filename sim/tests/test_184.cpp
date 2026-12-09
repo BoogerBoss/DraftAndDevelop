@@ -68,3 +68,24 @@ TEST_CASE("#184 rating curves: through the four ruled points, continuous past th
     CHECK(fumble_curve(99) == doctest::Approx(130.0 / 400));
     CHECK(fumble_curve(30) == doctest::Approx(130.0 / 40));
 }
+
+TEST_CASE("#184 items 2, 3, 27: reach and release from the body")
+{
+    CHECK(jump_inches(99) == doctest::Approx(45));
+    CHECK(jump_inches(75) == doctest::Approx(33));
+    CHECK(jump_inches(-1) == doctest::Approx(33)); // unsent: 75
+    BodyParams p;
+    BodySize s;
+    s.height = 75;
+    s.arm = 33;
+    s.arm_avg = 32.5;
+    apply_body_size(p, s, 73, 100);
+    CHECK(p.arm == doctest::Approx(33 * 0.0254));
+    CHECK(p.arm_extra == doctest::Approx(0.5 * 0.0254));
+    // Shoulder 0.82 x 75 = 61.5 in, + 33 in of arm: 94.5 in standing; a 75 jump timed fully adds 33 in.
+    CHECK(standing_reach(p) / 0.0254 == doctest::Approx(94.5));
+    CHECK(top_reach(p, 75, 1) / 0.0254 == doctest::Approx(127.5));
+    CHECK(top_reach(p, 75, 0.5) < top_reach(p, 75, 1)); // a badly timed jump reaches part of it (item 28)
+    // The release: 61.5 + 0.8 x 33 = 87.9 in.
+    CHECK(release_height(p) / 0.0254 == doctest::Approx(87.9));
+}

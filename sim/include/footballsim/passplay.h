@@ -87,7 +87,7 @@ struct SkillRatings {
     // ball skills (the card's spectacular catch) narrows to acrobatic, off-target balls. -1 = not supplied: ball
     // skills does both, as before.
     int catch_traffic = -1;
-    int traffic_r() const { return catch_traffic < 0 ? ball_skills : catch_traffic; }
+    int traffic_r() const { return catch_traffic < 0 ? 75 : catch_traffic; } // #184 item 145: no ball-skills fallback
     // #89 tier 2 (25): the carrier's stiff arm and leg drive (the card's, was trucking) apart; -1 = not supplied
     // (CarrierRatings, contact.h, says what each falls back to).
     int stiff_arm = -1, leg_drive = -1;
@@ -1148,6 +1148,10 @@ private:
     Input run_back_ai();
     Vec2 run_direction();
     void start_carry(BodyId carrier, const SkillRatings& rr);
+    // #184 items 2, 28: a man's top reach at the catch point - standing reach + his jump x his timing (ball tracking: 95
+    // / 85 / 70 / 55%; a dropped lineman's anticipation).
+    Scalar reach_top(BodyId id) const;
+    std::array<bool, 7> fail_lunge_{}, fail_pbu_{}; // #184 item 143: a missed pick / a failed break-up this play
     void scramble();
     void check_rush();
     void sample_pocket();

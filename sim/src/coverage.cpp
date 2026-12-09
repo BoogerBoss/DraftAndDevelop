@@ -1121,7 +1121,8 @@ void PassPlay::roll_handoffs()
             zone_match_[std::size_t(j)] = k;
             ++report_.handoff_bust;
         }
-        if (!mine_i && rng01() < kHandLate * conc_curve(ri.concentration) * max(Scalar(0), 1 + kHandZone * (Scalar(0.75) - unit(ri.zone_r())))) {
+        // #184 item 139: concentration no longer read (kHandLate is the rate it gave at 10).
+        if (!mine_i && rng01() < kHandLate * max(Scalar(0), 1 + kHandZone * (Scalar(0.75) - unit(ri.zone_r())))) {
             hand_late_until_[std::size_t(i)] = tick + kHandLateTicks;
             ++report_.handoff_late;
         }

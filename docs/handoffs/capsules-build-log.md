@@ -40,7 +40,8 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 1 | #184 item 1 (sizes on the card, unsent = averages); capsules: tilt, lying flat, the slide with the hit's momentum, spot from where he went down, capsule bumping, one contact size (9 checks), touching any part of a lying carrier | 0062b9c | step1.txt: 19.6 pts, 3.84 ypc, 1.40 sacks, 69.6% comp (20 games: noisy) |
 | 2 | #184 groups C (body contact: 18, 19, 21-26, 30-32) and D (carrying the ball: 114-128, 130-134; 129 and 135 later) | 2ec64d6 | step2-groupsCD.txt: 23.4 pts, 3.80 ypc, 1.35 sacks, 64.7% comp; injuries 2.75 a team-game |
 | 3 | Capsules Parts 2-3 on the ground: stepping over one body (2/3 speed, half the cut, the trip), body stacks a wall (the AI steers round), the hurdle (AI and the human's juke buttons; tackled in the air at half break tackle), down by contact after a trip, out of bounds by a landed part, the QB slide's shape, the sliding body bumping (already: a down body is immovable, the standing man is pushed) | ad9949d | step3-ground.txt: 23.2 pts, 3.94 ypc, 1.05 sacks, 66.3% comp |
-| 4 | Capsules Part 4: dives fly (the AI's aim turns at most 15 degrees toward the carrier, the user's his own way, both plus the aim error; 0.5 s of flight, tipping flat; the hands reaching him in flight bring the tackle roll; the extra dive miss gone; dives split by a carrier's cut) | (this step) | step4-dives.txt: 22.7 pts, 3.91 ypc, 1.57 sacks, 65.7% comp |
+| 4 | Capsules Part 4: dives fly (the AI's aim turns at most 15 degrees toward the carrier, the user's his own way, both plus the aim error; 0.5 s of flight, tipping flat; the hands reaching him in flight bring the tackle roll; the extra dive miss gone; dives split by a carrier's cut) | 3846513 | step4-dives.txt: 22.7 pts, 3.91 ypc, 1.57 sacks, 65.7% comp |
+| 5 | #184 group E: reach from the body, the release point, batted balls by geometry and hands-up, arm length's reach, jumps in inches, the kick block's leap, jumping tires, the clean drop, the edge of reach, the high point, the defender's three options and failed attempts, two there, the toe tap; concentration's lapses cut | (this step) | step5-groupE.txt: 17.1 pts, 4.17 ypc, 1.82 sacks, **52.1% comp**, batted 3.2% |
 
 ## Tests marked "re-check at final tuning"
 
@@ -50,12 +51,14 @@ Marked `* doctest::may_fail()` with a comment; never loosened:
 |---|---|---|---|
 | "#89 T2-23: lead block: a fullback who leads well opens the hole" (40 / 99: 4.19 / 4.23 ypc, needs +0.08) | test_ratings_wiring.cpp | 2 | the moment's strength scaling (item 24) |
 | "a better returner brings it back further" (97s 30.5, 55s 30.6, needs +1.5) | test_kicks.cpp | 2 | break tackle, stiff arm, the seam read (items 120-134) |
+| "the slip screen: the line lets its men go and leads the back" (RB screen 57% complete, needs 70%) | test_screens.cpp | 5 | the catch's base (items 136, 146) |
 | "against Cover 3, runs from 12 and 21 make about what 11 does" (21 5.05 vs 11 5.64: 0.59 under, must be within 0.5) | test_personnel.cpp | 2 | the ball-carrier items |
 
 Rule tests updated to the new rule (not tuned ranges): step 1, test_world "a fall keeps the momentum..." (he now slides)
 and test_contact's grounded dive spot (where he lies when touched); step 2, test_energy's recovery case (stamina sets
 the rate, recovery isn't read), test_ratings_wiring's recovery case (now: recovery moves nothing), test_contact's
-vision case (a 99 now has a 5% false chance, no zero floor).
+vision case (a 99 now has a 5% false chance, no zero floor); step 5, test_coaching's lapses (none now, item 138) and
+test_ratings_wiring's catch-in-traffic fallback (75 unsent, item 145).
 
 ## Decisions made while building (starting rules where the proposal left a choice)
 
@@ -72,6 +75,16 @@ vision case (a 99 now has a 5% false chance, no zero floor).
   rad (about 7 degrees) at 75 tackling, to be calibrated at the end to today's hit rate on a straight runner.
 - Step 4: the user's dive test now expects "misses sometimes" (about 1.5% against a standing man, from 3-5% with
   the old extra miss) - a rule change, not a tuned range.
+
+- Step 5 (the biggest calibration waiting for the end): completion fell from about 66% to 52% in 20 games. The edge of
+  reach (item 146) reads as a catch chance of 84% at half reach and 45% at full extension for a 75 - against today's
+  cost of 1.75% and 7% - and the clean drop (136) is 5% at 75. Item 136 says to re-tune the base for the completion
+  rate: `kCatchShift` in passplay.cpp. Batted balls 3.2% (target 1.5-2%): `kBatScale`.
+- Step 5: the defender's option weights (play the ball / break it up / hit, item 142), the pick x1.6 when chosen,
+  the jolt's curve (144) and the 5-point crowding (148) are starting values of mine, not ruled numbers; the Catch Bible
+  / Tackling Bible refine them. The pass-rush cost of going up (item 5) waits for the pump fake (Offense: Protection).
+- Step 5: per-player top reach replaces the 2.6 m catch ceiling: a lob can now be caught (or picked) higher, up to a
+  man's top reach (a 6'1" receiver with a 75 jump timed at 85%: about 10 ft).
 
 ## Questions for Rob (at the end)
 
@@ -91,3 +104,8 @@ vision case (a 99 now has a 5% false chance, no zero floor).
   move after is today's escape - group H refines it). **116, 117, 118** built. **119, 120, 121** built. **122, 123,
   124, 125** built. **126, 127** built; **128** kept as is (re-tuned at the end). **129** waits for the renames.
   **130, 131, 132, 133, 134** built. **135** a note (the ball hand comes with #179).
+- **Sim 2, 3, 4, 5, 6** built, step 5 (5's rush cost waits for the pump fake). **7** waits for the renames. **8** no
+  change. **9** built (catch radius, tackle attempt reach, breakup reach). **27, 28, 29** built.
+- **Sim 136** built. **137** waits for the renames. **138, 139** built; **140** left until the Situational Football
+  Bible (as ruled); **141** waits for the renames (the key goes once 140 lands). **142, 143, 144, 145, 146, 147, 148,
+  149** built. **150** waits for the renames.

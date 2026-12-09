@@ -1717,6 +1717,50 @@ rusher still engaged with a blocker.
   tucks it. Mean difficulty 0.32; yards after the catch: easy catches (under 0.2) 5.8-6.3, hard
   (0.6+) 2.9-3.4. (T: a flat 40% left 5.5 yards after the catch, NFL ~5.1; a flat 55% gave 5.3.)
 
+### #184 group E: reach, the air and the catch (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end); ratings at 99 / 75 / 50 / 30 run straight between.
+
+- **Reach from the body** (items 2, 3, 27, 28): shoulder height 0.82 x his height; standing reach shoulder height +
+  his arm; his jump (jumping - 9) / 2 inches (45 in at 99, 33 at 75); top reach standing reach + his jump x how well he
+  times it (ball tracking 95 / 85 / 70 / 55%; a dropped lineman's anticipation). A ball above a man's top reach he
+  can't touch (the old 2.6 m catch ceiling for everyone is gone). The QB releases at shoulder height + 0.8 x his arm
+  (about 7 ft 4 in for a 6'3" QB; was 1.9 m, about 6 ft 3 in, for everyone).
+- **Reach outward from arm length** (item 9): each inch of arm over his group's average adds an inch to the catch
+  radius (1.15 m), the tackle attempt's reach (0.9 m beyond touching) and the breakup reach at the catch point (2 m).
+  Block engagements and the jam stay at one distance.
+- **Batted balls** (items 4-6): a rusher on his feet 1-8 m out whom the throw passes within his arm (+4 in) to the
+  side. He gets his hands up 80% of the time when stalled on his block or more than about 3 yd from the QB, 25% with a
+  clean path; on time by anticipation (95 / 85 / 70 / 55%), late hands reach half his jump. The chance: an S-curve on
+  the gap (his top reach - the ball's height there), 0.5 / (1 + e^(-(gap - 0.12 m) / 0.08 m)) - 25% at 12 cm under -
+  x (1 - his side offset / the lane) x0.6 with a blocker on him. Measured 3.2% of attempts in the step's 20 games
+  (target 1.5-2%, calibrated at the end).
+- **The kick block's leap** (item 27): the two best top reaches on the line against an average lineman's (about 130
+  in), x0.06 an inch, within x0.4-2.
+- **Jumping tires** (item 29) with the physical ratings.
+- **The clean-ball drop** (item 136): 2 / 5 / 9 / 14% at 99 / 75 / 50 / 30 catching, a base shift keeping a 75 at
+  the old clean ball until the final tuning.
+- **The edge of reach** (item 146): the catch chance x by how far off his body the ball comes (of his reach): full
+  inside a quarter, 92 / 84 / 72 / 60% at half reach, 70 / 45 / 25 / 12% at full extension, by acrobatic catch
+  (replaces the old 0.07 x (1 - placed)^2 cost). Completion fell to 52% in the step's 20 games (target 62-68%): the
+  base is re-set at the final tuning.
+- **The high point** (items 27, 147): the receiver's top reach against the closest defender's, in inches: the
+  defender's pick x(1 - 0.054 x m / (1 + |m| / 20)), the swat x(1 - 0.108 x m / (1 + |m| / 20)), within x0.3-1.7
+  (about 2.5 points of a contested ball an inch, tapering; was the jump ratings' difference).
+- **The defender's three options** (items 142-144): the closest defender picks play the ball (weighted by his ball
+  hawk, x1.0 in phase, x0.45 from behind), break it up ((2 - hawk) x 0.9) or hit (his hit-or-wrap lean x2, a zone
+  defender x1, a man defender x0.35, x1.3 closing over 3 m/s, none behind the line). The pick x1.6 when chosen; the
+  break-up's form: the swat in phase (answered by acrobatic catch), through the hands from behind (answered by catch
+  in traffic). The hit's jolt: closing speed along the line between them x his share of their weight, x1.2 unseen;
+  knocks it loose 0.55 / (1 + e^(-(jolt - 3 + 4 x (catch in traffic - 0.75)) / 0.7)). Your buttons keep their timing.
+  **Failed attempts:** a missed pick - no tackle from him for 0.8 s; a failed break-up - his next tackle wraps x0.5
+  and misses +0.10.
+- **Catch in traffic** (item 145): unsent it's 75 (no ball-skills fallback).
+- **Two or more there** (item 148): each other defender within reach takes 5 points off the catch; the tip pick x2.2
+  with two there (about 0.10).
+- **The toe tap** (item 149): a ball coming down within a yard inside the sideline (or up to 1/2 yd past it), both
+  feet in by acrobatic catch 95 / 85 / 70 / 55%.
+
 ## 16. Line play
 
 `RushPair` (drill.cpp). HANDOFF decision 20: physics moves them, ratings rolls decide.
@@ -3028,7 +3072,10 @@ Every number is a placeholder to tune.
   League numbers against the old table (400 games, same seeds): points 23.3 -> 23.1, yards a
   carry 4.12 -> 4.21, yards a pass attempt 7.45 -> 7.36, sacks 2.51 -> 2.62, 3rd downs 41.5% ->
   41.3%: within the noise, so no re-centring.
-- **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
+- **Lapses: cut** (2026-12-09, #184 items 138-139, concentration cut 2026-12-08): no per-snap lapse; the zone hand-off
+  no longer reads concentration (its rate is the old one at 10). The coach's blunder still reads it until the
+  Situational Football Bible rules it (item 140). Before:
+  **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
   0.1% at 20 (straight lines between), on their own stream (the play calls don't move). A lapse is a
   late reaction on that snap: his anticipation and play recognition (a QB's decisions) down 40
   points, a receiver's hands down 20. Measured: about 0.10 lapses a snap at the default (14 a game,

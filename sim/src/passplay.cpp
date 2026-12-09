@@ -25,6 +25,7 @@ constexpr Scalar kBatReach0 = Scalar(2.2);
 constexpr Scalar kBatReachK = Scalar(1.0);
 constexpr Scalar kBatWindow = Scalar(1.0); // how far under his top reach before the chance is full (m)
 constexpr Scalar kBat = Scalar(0.33);
+constexpr Scalar kBatScale = Scalar(1.0); // #184 item 6: the S-curve's overall size (calibrated at the final tuning)
 // The ride toward the sideline (#89 T3-29; PassPlay::pin_lean).
 constexpr Scalar kPinLean = Scalar(0.5), kPinFrom = Scalar(6), kPinStop = Scalar(1.5);
 constexpr Scalar kSlantStep = Scalar(1.0);
@@ -75,6 +76,10 @@ constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a 
 // The catch roll's base (+ 0.05 x hands, less the costs). (Kept at 0.94 with the blocker rule, Rob 2026-11-29: 300 games
 // 66.1% complete, 7.19 yards an attempt.)
 constexpr Scalar kCatchBase = Scalar(0.94);
+constexpr Scalar kCatchShift = Scalar(0.0275); // #184 item 136: at 75 (5% drop) today's 0.9775 clean ball; re-set at the final tuning
+// #184 items 27, 147: the high point's edge, from the margin in inches (+: the receiver above): x(1 - 0.054 x k x m / (1 +
+// |m| / 20)) - about 2.5 points of a contested ball an inch, tapering - within x0.3 to x1.7.
+Scalar high_point(Scalar margin_in, Scalar k) { return clamp(1 - Scalar(0.054) * k * margin_in / (1 + abs(margin_in) / 20), Scalar(0.3), Scalar(1.7)); }
 constexpr Scalar kMaxCatchHeight = Scalar(2.6);
 constexpr int kReleaseTicks = 15; // at 75 release speed (#89 B: 15 - 16 x (release speed - 0.75) ticks, at least 6)
 constexpr Scalar kOlY[5] = {Scalar(2.8), Scalar(1.4), Scalar(0), Scalar(-1.4), Scalar(-2.8)}; // the line's spots across (m) // a quarter second from deciding to throw to the ball coming out
@@ -1696,7 +1701,7 @@ void PassPlay::release()
     const bool throw_away = pending_away_;
     if (phase_ != PlayPhase::Dropback) return;
     const Body& q = w_.body(qb_);
-    const Vec3 from{q.pos, kReleaseHeight};
+    const Vec3 from{q.pos, release_height(q.params)}; // #184 item 3: shoulder height + 0.8 x arm (was 1.9 m for everyone)
     // #89 E, the moving throw: above kMovingThrow his feet are moving (a drift counts); how much grows with his
     // speed, full at kMovingFull. It costs placement and velocity, less for a good thrower on the run.
     report_.throw_speed = length(q.vel);
@@ -1887,16 +1892,30 @@ report_.covered_by = k;
         const Vec2 dir = h / vh;
         const Scalar along = dot(rb.pos - a, dir);
         if (along < Scalar(1) || along > Scalar(8)) continue;
+        // #184 item 4: his arm sets the lane's width (was 0.9 m for everyone).
         const Scalar side = abs(cross(rb.pos - a, dir));
-        if (side > kBatSide) continue;
+        const Scalar lane = rb.params.arm + Scalar(0.1);
+        if (side > lane) continue;
         const Scalar t = along / vh;
         const Scalar z = ball_.pos.z + ball_.vel.z * t - Scalar(0.5) * kGravity * t * t;
-        const Scalar reach = kBatReach0 + kBatReachK * unit(setup_.rush[std::size_t(k)].jump_r());
-        if (z >= reach) continue;
         bool held = false; // (the blocks are let go at the throw: a lineman still on him)
         for (BodyId o : ol_)
             if (o != kNoBody && length(w_.body(o).pos - rb.pos) < Scalar(1.1)) held = true;
-        const Scalar p = kBat * (1 - side / kBatSide) * min(Scalar(1), (reach - z) / kBatWindow) * (held ? Scalar(0.6) : Scalar(1));
+        // #184 item 5 (tendencies, not rules): he gets his hands up - stalled on his block or too far to get home (over 3
+        // m from the QB), usually (80%); a clean path, usually keeps rushing (25%); x how early and reliably he reads the
+        // wind-up (anticipation: 95 / 85 / 70 / 55%). Late hands reach half his jump. (Going up costs rush: the pump fake's
+        // business, Offense: Protection.)
+        const LinemanRatings& lr = setup_.rush[std::size_t(k)];
+        const bool far = length(rb.pos - w_.body(qb_).pos) > 3;
+        if (rng01() >= (held || far ? Scalar(0.8) : Scalar(0.25))) continue;
+        const bool on_time = rng01() < rating_curve(lr.anticipation, Scalar(0.95), Scalar(0.85), Scalar(0.70), Scalar(0.55));
+        // #184 item 6: an S-curve on the gap (his top reach - the ball's height there): near 0 well over his hands, 25% at
+        // 12 cm under, near 50% at most; less off to his side, with a blocker on him, with late hands. Placeholders, tuned
+        // to about 1.5-2% of throws at the end.
+        const Scalar reach = top_reach(rb.params, lr.jump_r(), on_time ? Scalar(1) : Scalar(0.5));
+        const Scalar gap = reach - z;
+        const Scalar s_curve = Scalar(0.5) / (1 + std::exp(-(gap - Scalar(0.12)) / Scalar(0.08)));
+        const Scalar p = s_curve * (1 - side / lane) * (held ? Scalar(0.6) : Scalar(1)) * kBatScale;
         if (rng01() < p) {
             report_.broken_up = true;
             report_.tipped = true;
@@ -2160,7 +2179,7 @@ if (dropping(k)) now = min(now, length(w_.body(dl_[std::size_t(k)]).pos - tr.pos
         end(PassOutcome::Incomplete);
         return;
     }
-    if (ball_.pos.z < kMinCatchHeight || ball_.pos.z > kMaxCatchHeight) return;
+    if (ball_.pos.z < kMinCatchHeight) return; // (above: each man's own top reach, below - #184 items 2, 147)
 
     struct Chance {
         BodyId id;
@@ -2171,7 +2190,8 @@ if (dropping(k)) now = min(now, length(w_.body(dl_[std::size_t(k)]).pos - tr.pos
         if (b.id == qb_ || b.is_down() || tried_[b.id]) continue;
         // Only the five eligible receivers can catch it for the offense; linemen can't.
         const Scalar dh_raw = length(Vec2{ball_.pos.x, ball_.pos.y} - b.pos);
-        if (dh_raw >= kReach) continue;
+        if (dh_raw >= kReach + b.params.arm_extra) continue; // #184 item 9: an inch of arm over the average, an inch of reach
+        if (ball_.pos.z > reach_top(b.id)) continue;         // #184 items 2, 147: above his top reach he can't touch it (yet)
         Scalar dh = dh_raw; // (the order: nearest first, a teammate it wasn't thrown to after everyone else)
         if (b.side == Side::Offense) {
             const auto it = std::find(receivers_.begin(), receivers_.end(), b.id);
@@ -2248,7 +2268,7 @@ Scalar dd = length(d.pos - b.pos);
 // #89 T3-28/29: the man who has him squeezed as the ball arrives is in phase at the catch point - he
 // plays it from kSqueezeAt m if he's within kSqueezeReach.
 if (int(k) == squeeze_by_[ri] && dd < kSqueezeReach) dd = min(dd, kSqueezeAt);
-if (dd >= Scalar(2)) continue;
+if (dd >= Scalar(2) + d.params.arm_extra) continue; // #184 item 9: the breakup reach, by his arm
 const Scalar bs = unit(setup_.defenders[k].pbu_r()); // #89 C: contesting the catch is a breakup skill
 contest += (2 - dd) / 2;
 best_bs = max(best_bs, bs);
@@ -2305,8 +2325,19 @@ if (!dpi_roll) return;
 flag_defense(Foul::DefensivePI, static_cast<int>(closest_k));
 report_.def_foul_x = max(Scalar(1), ball_target_.x / kMetresPerYard);
             };
-            const Scalar hgt = closest_k < 7 ? unit(setup_.receivers[ri].jump_r()) - unit(setup_.defenders[closest_k].jump_r()) : Scalar(0);
-            const Scalar over = max(Scalar(0.3), 1 - kJumpEdge * hgt); // (#89 T2-16: who goes higher)
+            // #184 items 27, 147: who goes higher, by geometry - the receiver's top reach against the closest defender's, in
+            // inches; about 2.5 points of a contested ball an inch of margin, tapering (was the jump ratings' difference).
+            const Scalar r_top = reach_top(ch.id);
+            Scalar over = 1;
+            if (closest_k < 7) over = high_point((r_top - reach_top(defenders_[closest_k])) / Scalar(0.0254), Scalar(1));
+            // #184 item 148: every defender within reach acts, in arrival order (the closest first, below); the others here.
+            int crowd = 0;
+            for (std::size_t k = 0; k < 7; ++k) {
+                if (k == closest_k) continue;
+                const Body& d = w_.body(defenders_[k]);
+                if (!d.is_down() && length(d.pos - b.pos) < Scalar(2) + d.params.arm_extra) ++crowd;
+            }
+            if (closest_k < 7 && ball_.pos.z > reach_top(defenders_[closest_k])) closest_k = 7; // over his hands: no play on it
             if (closest_k < 7) {
 const Scalar weight = (2 - closest) / 2;
 const Scalar bs = unit(setup_.defenders[closest_k].pbu_r()); // #89 C: the swat reads breakups...
@@ -2322,22 +2353,65 @@ const bool zone_d = roles_[ck].job != Job::Man && roles_[ck].job != Job::Blitz &
 // Yours (rulebook 38): A hits him, by the same odds (user_hit's timing in place of the swat's).
 const Scalar u_hit = user_hit(defenders_[ck]);
 if (u_hit > 0) u_pbu = u_hit;
-const bool hit = u_hit > 0 || (zone_d && rng01() < clamp(kHitTry + kHitLean * (unit(setup_.defenders[ck].hit_or_wrap) - Scalar(0.5)), Scalar(0), Scalar(1)));
+// #184 item 142: every defender picks - play the ball, break it up or hit - weighted by phase (in phase: on his hip or
+// in front), his ball hawk, hit or wrap, closing speed and the situation (no hit on a ball behind the line). Yours keeps
+// your buttons. The zone defender's old hit roll is part of it.
+const SkillRatings& cdr = setup_.defenders[ck];
+const Body& cdb = w_.body(defenders_[ck]);
+const Vec2 bdir2 = normalized_or(Vec2{ball_.vel.x, ball_.vel.y}, {1, 0});
+const bool in_phase = dot(cdb.pos - b.pos, bdir2) > Scalar(-0.3);
+const Scalar closing_d = max(Scalar(0), dot(cdb.vel - b.vel, normalized_or(b.pos - cdb.pos, {1, 0})));
+int option = 1; // 0 the ball, 1 break it up, 2 the hit
+bool hit = u_hit > 0;
+if (hit) option = 2;
+else if (defenders_[ck] == user_def_ && user_live_) option = u_int > u_pbu ? 0 : 1;
+else {
+    const Scalar w_ball = hk * (in_phase ? Scalar(1.0) : Scalar(0.45));
+    const Scalar w_break = (2 - hk) * Scalar(0.9);
+    const Scalar w_hit = ball_target_.x < 0 ? Scalar(0)
+                       : (zone_d ? Scalar(1) : Scalar(0.35)) * clamp(kHitTry + kHitLean * (unit(cdr.hit_or_wrap) - Scalar(0.5)), Scalar(0), Scalar(1)) * 2
+                             * (closing_d > 3 ? Scalar(1.3) : Scalar(0.7));
+    const Scalar roll_o = rng01() * (w_ball + w_break + w_hit);
+    option = roll_o < w_ball ? 0 : roll_o < w_ball + w_break ? 1 : 2;
+    hit = option == 2;
+}
 if (hit) report_.zone_hits = 1;
-const Scalar skill = hit ? unit(setup_.defenders[ck].hit_power) : bs;
+const Scalar skill = hit ? unit(cdr.hit_power) : bs;
 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
 const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * skill) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * u_pbu; // (#89 17: catch in traffic) // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
 const Scalar roll = rng01();
-if (roll < p_int * over) {
+// #184 item 147: the swat reads the high point harder than the pick (both reaching, the swat against acrobatic catch).
+const Scalar over_pbu = hit ? over : high_point((r_top - reach_top(defenders_[ck])) / Scalar(0.0254), Scalar(2)) * place_tight();
+// #184 items 142, 144: the hit's jolt - closing speed along the line between them x his share of the weight, x1.2 unseen
+// (from behind or his blind side); knocks it loose on a smooth curve of the jolt against catch in traffic.
+Scalar p_hit = 0;
+if (hit) {
+    const Scalar md = cdb.params.mass, mr = b.params.mass;
+    const bool unseen = dot(b.facing, cdb.pos - b.pos) < 0;
+    const Scalar jolt = closing_d * md / (md + mr) * (unseen ? Scalar(1.2) : Scalar(1));
+    p_hit = Scalar(0.55) / (1 + std::exp(-(jolt - Scalar(3) + Scalar(4) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) / Scalar(0.7))) * u_pbu;
+}
+// #184 item 142: break it up's form by position - the swat in phase (answered by acrobatic catch), through the hands
+// from behind (answered by catch in traffic).
+const Scalar answer = in_phase ? 1 - Scalar(1.2) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))
+                               : 1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75));
+const Scalar p_int_o = option == 0 ? p_int * over * Scalar(1.6) : Scalar(0);
+const Scalar p_pbu_o = option == 1 ? p_pbu / max(Scalar(0.2), 1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * max(Scalar(0.2), answer) * over_pbu * Scalar(1.15)
+                     : option == 2 ? p_hit
+                                   : Scalar(0);
+if (roll < p_int_o) {
     report_.ball_play = 2;
     report_.intercepted_by = int(closest_k);
     end(PassOutcome::Interception);
     return;
 }
-// The swat reads the reach edge harder than the pick (Rob 2026-12-02: the long, high-jumping defender gets his hand
-// to it): x(1 - kJumpSwat x h), at least x0.3; a hit at the man stays on the pick's.
-const Scalar over_pbu = hit ? over : max(Scalar(0.3), 1 - kJumpSwat * hgt) * place_tight();
-if (roll < p_int * over + p_pbu * over_pbu) {
+if (!(roll < p_int_o + p_pbu_o)) {
+    // #184 item 143: a missed pick - lunged, off balance 0.8 s (no tackle from him); a failed break-up - his next tackle
+    // wraps x0.5 and misses +0.10. The hit is the tackle.
+    if (option == 0) fail_lunge_[ck] = true;
+    if (option == 1) fail_pbu_[ck] = true;
+}
+if (roll < p_int_o + p_pbu_o) {
     report_.ball_play = hit ? 6 : 2;
     report_.broken_up = true;
     report_.pbu_by = int(closest_k);
@@ -2366,7 +2440,17 @@ if (roll < p_int * over + p_pbu * over_pbu) {
             const Scalar mid_brave = 2 - Lm;
             // #89 17: once catch in traffic is sent, spectacular catch (ball skills) narrows to the acrobatic ball:
             // the off-target and adjust costs x(1 - kAcrobatic x (ball skills - 0.75)).
-            const Scalar acro = setup_.receivers[ri].catch_traffic < 0 ? Scalar(1) : max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
+            // (#184 item 145: catch in traffic no longer falls back to ball skills, so this always applies.)
+            const Scalar acro = max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
+            // #184 item 146: the edge of reach - a continuous catch chance by how far off his body (of his reach), 92 / 84 /
+            // 72 / 60% at half reach and 70 / 45 / 25 / 12% at full extension by acrobatic catch; full inside a quarter.
+            const Scalar f_off = clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / (kReach + b.params.arm_extra), Scalar(0), Scalar(1));
+            const int ac = setup_.receivers[ri].ball_skills;
+            const Scalar at_half = rating_curve(ac, Scalar(0.92), Scalar(0.84), Scalar(0.72), Scalar(0.60));
+            const Scalar at_full = rating_curve(ac, Scalar(0.70), Scalar(0.45), Scalar(0.25), Scalar(0.12));
+            const Scalar edge_k = f_off <= Scalar(0.25) ? Scalar(1)
+                                : f_off <= Scalar(0.5) ? 1 + (at_half - 1) * (f_off - Scalar(0.25)) / Scalar(0.25)
+                                                       : at_half + (at_full - at_half) * (f_off - Scalar(0.5)) / Scalar(0.5);
             // The sideline pin (#89 T3-29): his man rode him (won the squeeze within kPinRecent ticks of the throw), is on
             // his inside or on top of him (kPinOver) within kSqueezeReach at the catch, the ball coming down within kPinRoom of his sideline - no room
             // to get his feet down.
@@ -2380,15 +2464,23 @@ if (roll < p_int * over + p_pbu * over_pbu) {
                     pin_cost = kPinCatch * room;
                 }
             }
-            const Scalar p = kCatchBase - pin_cost + Scalar(0.05) * unit(setup_.receivers[ri].hands)
+            // #184 item 136: the clean-ball drop, continuous by catching - 2 / 5 / 9 / 14% at 99 / 75 / 50 / 30 - with the base
+            // shift kept so a 75 holds today's clean ball until the final tuning re-sets it for the completion rate.
+            const Scalar p = (1 - rating_curve(setup_.receivers[ri].hands, Scalar(0.02), Scalar(0.05), Scalar(0.09), Scalar(0.14)) + kCatchShift) * edge_k
+- Scalar(0.05) * Scalar(crowd) // #184 item 148: a second man crowding the high point
+- pin_cost
 - min(air > 15 ? kDeepContestMax : Scalar(0.5), place_tight() * over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
-- (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
+- (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) // a true fastball (T: at 21 m/s nearly every throw paid it); (the off-target cost: edge_k, #184 item 146)
 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
 - acro * track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
             // Out of bounds (rulebook 15): he's past the sideline, or the ball comes down more than kToeTap past it - he
             // can't catch it with his feet in: incomplete (the roll still drawn, so the play's other numbers don't move).
-            const bool out_of_bounds = abs(b.pos.y) > kSideline || abs(ball_target_.y) > kSideline + kToeTap;
+            // #184 item 149: the toe tap - a ball coming down at the line (within a yard inside it to kToeTap past it), both
+            // feet in by acrobatic catch, 95 / 85 / 70 / 55%.
+            bool out_of_bounds = abs(b.pos.y) > kSideline || abs(ball_target_.y) > kSideline + kToeTap;
+            if (!out_of_bounds && abs(ball_target_.y) > kSideline - Scalar(0.9) && rng01() >= rating_curve(ac, Scalar(0.95), Scalar(0.85), Scalar(0.70), Scalar(0.55)))
+                out_of_bounds = true;
             if (rng01() < p && !out_of_bounds) {
 report_.air_yards = b.pos.x / kMetresPerYard;
 // The catch costs speed by how hard it was (Rob 2026-11-18): an easy ball in stride
@@ -2446,7 +2538,8 @@ if (closest_k < 7) {
     const Scalar w = (2 - closest) / 2;
     Scalar u_int = 1, u_pbu = 1;
     user_ball(defenders_[closest_k], u_int, u_pbu); // a user's swat (A) never catches the ricochet (rulebook 38)
-    if (u_int > 0 && rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].int_r())) * w * Lm * Lm) { // (#89 C: interceptions) // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
+    // #184 item 148: the tip pick about doubles with two there (0.045 -> about 0.10).
+    if (u_int > 0 && rng01() < kTipInt * (crowd > 0 ? Scalar(2.2) : Scalar(1)) * (Scalar(0.5) + unit(setup_.defenders[closest_k].int_r())) * w * Lm * Lm) { // (#89 C: interceptions) // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
         report_.ball_play = 4;
         report_.intercepted_by = int(closest_k);
         report_.tipped = true;
@@ -2468,6 +2561,19 @@ report_.ball_play = 3;
 
 // Someone has the ball and is running with it (a catch or a handoff): the contact system takes
 // over the defence. Technique speed limits from coverage end here.
+Scalar PassPlay::reach_top(BodyId id) const
+{
+    const Body& b = w_.body(id);
+    auto timing = [](int t) { return rating_curve(t, Scalar(0.95), Scalar(0.85), Scalar(0.70), Scalar(0.55)); };
+    for (std::size_t i = 0; i < 5; ++i)
+        if (receivers_[i] == id) return top_reach(b.params, setup_.receivers[i].jump_r(), timing(setup_.receivers[i].ball_tracking));
+    for (std::size_t k = 0; k < 7; ++k)
+        if (defenders_[k] == id) return top_reach(b.params, setup_.defenders[k].jump_r(), timing(setup_.defenders[k].ball_tracking));
+    for (std::size_t k = 0; k < 4; ++k)
+        if (dl_[k] == id) return top_reach(b.params, setup_.rush[k].jump_r(), timing(setup_.rush[k].anticipation));
+    return standing_reach(b.params);
+}
+
 void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
 {
     carrier_ = carrier;
@@ -2497,6 +2603,10 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
                                                               rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility, rr.vision, rr.card.get(Rating::Strength, 75)},
                                tacklers, yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
     if (setup_.to_go > 0) contact_->set_line_to_gain(yards(Scalar(setup_.to_go)));
+    for (std::size_t k = 0; k < 7; ++k) { // #184 item 143: what his failed play on the ball costs his tackle
+        if (fail_lunge_[k]) contact_->delay(defenders_[k], kTicksPerSecond * 8 / 10);
+        if (fail_pbu_[k]) contact_->weaken(defenders_[k]);
+    }
     {
         // #184 item 121: once a play, each defender's spot (the lane spread), closing speed (0.05 / 0.15 / 0.25 / 0.35 s)
         // and, from the side or behind, missed (1 / 5 / 15 / 25%), by his vision. Marked for tuning (yards after the catch).

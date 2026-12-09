@@ -59,6 +59,7 @@ struct BodyParams {
     Scalar thickness = Scalar(0.28);   // m lying flat (about 11 in)
     Scalar step_height = Scalar(0.52); // m (28% of his height)
     Scalar arm_extra = 0;              // m
+    Scalar arm = Scalar(0.84);         // m, his arm length (#184 items 2-4: reach and release from the body; about 33 in)
     // #184 item 23: his push with hands on him or his on a man (blocks, the pile, shoves), from strength. 0 = as
     // max_drive_force (running free and in contact the same, as before).
     Scalar contact_drive_force = 0;    // N
@@ -90,6 +91,14 @@ inline Scalar contact_push(Scalar weight_kg, int strength)
 // One size for every contact decision (player capsules, Part 1; Rob 2026-12-09, review 2 S1): size gives no edge in
 // reaching, grabbing, sacking or blocking. Starting value: 0.35 m, today's circle for most players.
 inline constexpr Scalar kContactRadius = Scalar(0.35);
+
+// #184 items 2, 3, 27 (height, arm length, jumping; Locked 2026-12-06/07): reach from the body. Shoulder height 0.82 x his
+// height; standing reach shoulder height + arm; his jump (rating - 9) / 2 inches (99 = 45 in, 75 = 33 in); top reach
+// standing + his jump x how well he times it (item 28: ball tracking). The QB's release: shoulder height + 0.8 x arm.
+inline Scalar jump_inches(int jumping) { return (static_cast<Scalar>(jumping < 9 ? (jumping < 0 ? 75 : 9) : jumping) - 9) / 2; }
+inline Scalar standing_reach(const BodyParams& p) { return Scalar(0.82) * p.height + p.arm; }
+inline Scalar top_reach(const BodyParams& p, int jumping, Scalar timing) { return standing_reach(p) + jump_inches(jumping) * Scalar(0.0254) * timing; }
+inline Scalar release_height(const BodyParams& p) { return Scalar(0.82) * p.height + Scalar(0.8) * p.arm; }
 // Two players' contact gap: centre to centre less two contact radii (the same for everyone).
 inline Scalar contact_gap(Scalar centre_dist) { return centre_dist - 2 * kContactRadius; }
 

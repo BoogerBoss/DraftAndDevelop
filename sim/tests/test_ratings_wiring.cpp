@@ -718,17 +718,18 @@ TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing 
     CHECK(free.ypa() > disciplined.ypa() + 0.5); // the zones they leave open
 }
 
-TEST_CASE("#89 17: catch in traffic: unsupplied it plays as ball skills; supplied so, nothing changes")
+// #184 item 145: unsent, catch in traffic is 75 (no ball-skills fallback); sent at 75, nothing changes.
+TEST_CASE("#89 17: catch in traffic: unsupplied it plays as 75; supplied so, nothing changes")
 {
     SkillRatings r;
     r.ball_skills = 64;
-    CHECK(r.traffic_r() == 64);
+    CHECK(r.traffic_r() == 75);
     for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
         for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh", "stick_nod", "outs"}))
             for (int i = 0; i < 6; ++i) {
                 PassSetup a = setup(play, c, 96900 + std::uint64_t(i) * 11 + std::uint64_t(play));
                 PassSetup b = a;
-                for (SkillRatings& k : b.receivers) k.catch_traffic = k.ball_skills; // (75: spectacular catch's narrowed part is even)
+                for (SkillRatings& k : b.receivers) k.catch_traffic = 75;
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
                 CHECK(ra.outcome == rb.outcome);
                 CHECK(ra.yards == rb.yards);

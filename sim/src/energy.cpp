@@ -45,6 +45,7 @@ void tire(SkillRatings& s, Scalar energy, const EnergyRules& r)
     const int p = points(energy, r.physical, r), t = points(energy, r.technical, r), m = points(energy, r.mental, r);
     if (p == 0 && t == 0 && m == 0) return;
     for (int* v : {&s.speed, &s.hit_power, &s.trucking, &s.break_tackle, &s.balance}) *v = lower(*v, p);
+    if (s.jumping_reach >= 0) s.jumping_reach = lower(s.jumping_reach, p); // #184 item 29: jumping tires
     for (int* v : {&s.route_running, &s.hands, &s.man_coverage, &s.press, &s.release, &s.tackling, &s.block_shedding, &s.elusiveness,
                    &s.ball_skills, &s.ball_tracking, &s.blocking, &s.ball_security})
         *v = lower(*v, t);
