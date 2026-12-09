@@ -5,6 +5,7 @@
 #include "footballsim/body.h"
 #include "footballsim/curve.h"
 #include "footballsim/energy.h"
+#include "footballsim/passplay.h"
 #include "footballsim/physics.h"
 #include "footballsim/world.h"
 
@@ -131,4 +132,31 @@ TEST_CASE("#184 group F: one reaction lag, busts on a curve")
     CHECK(scheme_bust_odds(50) == doctest::Approx(0.01));
     CHECK(scheme_bust_odds(30) == doctest::Approx(0.03));
     CHECK(scheme_bust_odds(90) > 0);
+}
+
+TEST_CASE("#184 item 157: the release is one five-outcome contest; a better release wins more of them")
+{
+    // Cover 1: the corners press half the time. Count the outcomes against them by the receivers' release.
+    auto tally = [](int release) {
+        std::array<int, 6> n{};
+        for (int i = 0; i < 300; ++i) {
+            PassSetup s;
+            s.play = i % 6;
+            s.coverage = Coverage::Cover1;
+            s.seed = 157000 + std::uint64_t(i);
+            for (SkillRatings& r : s.receivers) r.release = release;
+            const PassReport rep = PassPlay(s).run();
+            for (int o : rep.release_outcome) ++n[std::size_t(o)];
+        }
+        return n;
+    };
+    const auto good = tally(99), poor = tally(30);
+    const int pressed_g = good[1] + good[2] + good[3] + good[4] + good[5], pressed_p = poor[1] + poor[2] + poor[3] + poor[4] + poor[5];
+    MESSAGE("release 99: beaten " << good[1] << " clean " << good[2] << " solid " << good[3] << " jammed " << good[4] << " rerouted " << good[5]
+                                  << "; 30: " << poor[1] << " / " << poor[2] << " / " << poor[3] << " / " << poor[4] << " / " << poor[5]);
+    REQUIRE(pressed_g > 100);
+    REQUIRE(pressed_p > 100);
+    // At 99, 29% get off free (beaten or clean) and 26% are held (jammed or rerouted); at 30, 1% and 77%.
+    CHECK(double(good[1] + good[2]) / pressed_g > double(poor[1] + poor[2]) / pressed_p + 0.15);
+    CHECK(double(poor[4] + poor[5]) / pressed_p > double(good[4] + good[5]) / pressed_g + 0.3);
 }

@@ -846,6 +846,8 @@ void PassPlay::read_coverage()
 // A zone player's spot as the routes declare: a hook player expands to the curl when #2 to his
 // side goes to the flat (wall #2, then hook-to-curl); the curl-flat player judges his area from
 // between the curl and the flat.
+constexpr Scalar kRouteReact = 0; // #184 item 153: 1 switches route running's share of the defender's reaction back on
+
 Vec2 PassPlay::anchor(int i, int lag) const { return anchor_raw(i, lag) + landmark_err_[std::size_t(i)]; }
 
 Vec2 PassPlay::anchor_raw(int i, int lag) const
@@ -897,13 +899,25 @@ void PassPlay::man_technique()
         const Body& r = w_.body(rid);
         const SkillRatings& dr = setup_.defenders[std::size_t(i)];
         const SkillRatings& rr = setup_.receivers[std::size_t(k)];
-        const Scalar aw = unit(dr.anticipation), route = unit(rr.routes_r(route_depth(route_of(k)))); // #89 C: his route's depth
+        const Scalar aw = unit(dr.anticipation), route = unit(rr.routes_r(route_class(k))); // #89 C: his route's depth
         const Scalar fw = unit(dr.footwork_r()), flip = unit(dr.flip_r()); // #89 A: split from man coverage
         const Scalar rel = unit(rr.release);
         const int lag = defender_lag(i);
         // #34 fix pass: 33 - 36 x (flip hips - 0.75) ticks - 42 poor (60), 33 average, 24 elite (was 48 - 20 x mc: 36 / 33 / 28).
         // #89 A: flip hips (was man coverage).
         const int turn_ticks = static_cast<int>(std::lround(33 - 36 * (flip - Scalar(0.75))));
+        // #184 item 67: the miss - a random direction, on average 0.1 / 0.3 / 0.55 / 0.8 yd by man coverage, re-rolled at
+        // the release and at each break; he eases to it over about 0.3 s.
+        auto roll_miss = [&]() {
+            const Scalar avg = yards(rating_curve(dr.man_coverage, Scalar(0.1), Scalar(0.3), Scalar(0.55), Scalar(0.8)));
+            const Scalar ang = rng01() * Scalar(6.2831853), mag = avg * (Scalar(0.5) + rng01());
+            m.miss_to = Vec2{std::cos(ang), std::sin(ang)} * mag;
+        };
+        if (!m.miss_rolled) {
+            m.miss_rolled = true;
+            roll_miss();
+        }
+        m.miss_now += (m.miss_to - m.miss_now) * (Scalar(1) / 18);
 
         // The jam: one contest when the release reaches him. A win holds the receiver up (about
         // half a yard at 1.5 s for an average corner, 1.3 for an elite one); a whiff leaves the
@@ -912,13 +926,26 @@ void PassPlay::man_technique()
             if (length(r.pos - d.pos) < Scalar(1.6) && tick >= 4) {
                 m.contested = true;
                 const Scalar pr = unit(dr.press);
-                // Press rating against release rating.
-                const Scalar whiff = clamp(Scalar(0.25) - Scalar(0.21) * pr + Scalar(0.4) * (rel - Scalar(0.75)), Scalar(0.02), Scalar(0.5)); // #34: release x0.4 (was 0.2)
-                if (rng01() < whiff) {
+                // #184 item 157: one five-outcome contest - corner beaten / clean / solid / jammed / rerouted - by his release
+                // against a 75 presser (15 / 14 / 45 / 22 / 4% at 99 ... 0.3 / 1 / 22 / 48 / 29 at 30), shifted by the
+                // presser (his press over 75 off the release); delays 0 / 0 / 0.1 / 0.3 / 0.4 s; the whiff keeps its 2-4
+                // yd head start.
+                const int eff = rr.release - (dr.press - 75);
+                const Scalar pb = rating_curve(eff, Scalar(0.15), Scalar(0.04), Scalar(0.008), Scalar(0.003));
+                const Scalar pc = rating_curve(eff, Scalar(0.14), Scalar(0.07), Scalar(0.03), Scalar(0.01));
+                const Scalar ps = rating_curve(eff, Scalar(0.45), Scalar(0.40), Scalar(0.30), Scalar(0.22));
+                const Scalar pj = rating_curve(eff, Scalar(0.22), Scalar(0.37), Scalar(0.46), Scalar(0.48));
+                const Scalar pre_ = rating_curve(eff, Scalar(0.04), Scalar(0.12), Scalar(0.20), Scalar(0.29));
+                const Scalar roll_r = rng01() * (pb + pc + ps + pj + pre_);
+                (void)rel;
+                if (roll_r < pb) {
                     m.slow_until = tick + 18 + static_cast<int>(std::lround(12 * (1 - pr)));
+                    report_.release_outcome[std::size_t(k)] = 1;
                 } else {
-                    const Scalar edge = clamp(pr - Scalar(0.5) * (rel - Scalar(0.75)), Scalar(0), Scalar(1));
-                    jam_until_[std::size_t(k)] = tick + std::max(1, static_cast<int>(std::lround(16 * edge - 7)));
+                    const int out_k = roll_r < pb + pc ? 2 : roll_r < pb + pc + ps ? 3 : roll_r < pb + pc + ps + pj ? 4 : 5;
+                    const int delay = out_k == 2 ? 0 : out_k == 3 ? 6 : out_k == 4 ? 18 : 24;
+                    report_.release_outcome[std::size_t(k)] = out_k;
+                    if (delay > 0) jam_until_[std::size_t(k)] = tick + delay;
                     m.phase = ManPhase::Turn;
                     m.phase_until = tick + turn_ticks / 2; // opens with the release
                 }
@@ -962,8 +989,9 @@ void PassPlay::man_technique()
                 // 16 - 14 x anticipation + 6 x (route - 0.75)); the bucket step 0.2 - 1.0 x (coverage footwork -
                 // 0.75) + 0.6 x (route - 0.75) (#89 A: footwork, was man coverage).
                 // #184 item 34: read once (the lag above); the plant and drive is coverage footwork against route running.
-                int react = static_cast<int>(std::lround(Scalar(5.5) - 24 * (fw - Scalar(0.75)) + 16 * (route - Scalar(0.75))));
-                if (rng01() < clamp(Scalar(0.2) - Scalar(1.0) * (fw - Scalar(0.75)) + Scalar(0.6) * (route - Scalar(0.75)), Scalar(0.03), Scalar(0.5))) react += 7; // bucket step
+                // #184 item 153: route running's terms dormant (kRouteReact 0; the code kept to switch on).
+                int react = static_cast<int>(std::lround(Scalar(5.5) - 24 * (fw - Scalar(0.75)) + 16 * kRouteReact * (route - Scalar(0.75))));
+                if (rng01() < clamp(Scalar(0.2) - Scalar(1.0) * (fw - Scalar(0.75)) + Scalar(0.6) * kRouteReact * (route - Scalar(0.75)), Scalar(0.03), Scalar(0.5))) react += 7; // bucket step
                 // A break toward the side he's shading (inside for trail, outside for a Cover 1
                 // corner) runs into his leverage: he's already on that track.
                 const Scalar toward = (d.pos.y - rp.y) * now.y;
@@ -972,6 +1000,7 @@ void PassPlay::man_technique()
                 m.react_until = tick + std::max(react, 2);
                 m.react_from = rp;
                 m.react_vel = m.dir * speed;
+                roll_miss(); // #184 item 67: a new miss at each break
             } else {
                 m.dir = now;
             }
@@ -1165,15 +1194,25 @@ Vec2 PassPlay::lock_target(int i, int lag) const
         // everywhere else (Cover 0 has no help: take the inside away).
         const bool outside = (setup_.coverage == Coverage::Cover1 && k != 4) || m.bracketed;
         const Scalar shade = outside ? out * Scalar(0.6) : -out * Scalar(0.5);
-        return p + v * Scalar(0.25) + Vec2{cushion, shade} + rub_offset;
+        // #184 item 67: his miss; toward the receiver it's an overrun (level or past), never tighter than the ideal.
+        Vec2 miss = m.miss_now;
+        if (miss.x < 0) miss.x -= cushion;
+        Vec2 t = p + v * Scalar(0.25) + Vec2{cushion, shade} + miss + rub_offset;
+        if (length(t - p) < Scalar(0.7)) t = p + normalized_or(t - p, {1, 0}) * Scalar(0.7);
+        return t;
     }
     case Leverage::Trail: {
         // Trail: a yard under him (toward the line) on his inside hip, so in-breakers run into him;
         // the safety owns over the top.
         // From an off alignment he holds his depth and lets the receiver come to him first.
         // #89 A: how close he trails is his man coverage: x(1 + 1 x (0.75 - man coverage)) of a yard, 0.6-1.4.
-        const Scalar under = yards(1) * clamp(1 + (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].man_coverage)), Scalar(0.6), Scalar(1.4));
-        Vec2 t = p + v * Scalar(0.25) + Vec2{-under, -out * yards(0.5)};
+        // #184 item 67: one ideal for the call - 3/4 yd under on his inside hip - and his miss off it (was the trail depth by
+        // man coverage); a miss toward the receiver puts him level or past, never tighter; at least 0.7 m between them.
+        const Scalar under = yards(0.75);
+        Vec2 miss = m.miss_now;
+        if (miss.x > 0) miss.x += under;
+        Vec2 t = p + v * Scalar(0.25) + Vec2{-under, -out * yards(0.5)} + miss;
+        if (length(t - p) < Scalar(0.7)) t = p + normalized_or(t - p, {-1, 0}) * Scalar(0.7);
         t.x = max(t.x, start_[std::size_t(k)].x + m.cushion0 - yards(2));
         return t + rub_offset;
     }
@@ -1596,7 +1635,7 @@ void PassPlay::rubs(int i, int k, int lag)
             for (Scalar t = Scalar(0.1); t <= Scalar(0.61); t += Scalar(0.1)) closest = min(closest, length((rp + rv * t) - (jp + jv * t)));
             if (!crossing || closest > yards(1.5)) continue;
             m.rub_look_until = tick + 45;
-            if (rng01() < Scalar(0.35) + Scalar(0.5) * aw) {
+            if (rng01() < Scalar(0.35) + Scalar(0.5) * unit(setup_.defenders[std::size_t(i)].play_recognition)) { // #184 item 68: play recognition
                 m.rub_side = i < 2 ? 1 : -1;
                 m.rub_until = tick + 40;
             }
@@ -1618,7 +1657,7 @@ void PassPlay::rubs(int i, int k, int lag)
         if (along <= 0 || along > min(dist, Scalar(1.6)) || abs(cross(dir, rel)) > Scalar(0.75)) continue;
         m.pick_until = tick + 40;
         const bool read_it = m.rub_side != 0 && tick < m.rub_until;
-        const Scalar p_pick = clamp((read_it ? Scalar(0.2) : Scalar(0.55)) - Scalar(0.3) * (mc - Scalar(0.75)), Scalar(0.05), Scalar(0.8));
+        const Scalar p_pick = clamp((read_it ? Scalar(0.2) : Scalar(0.55)) - Scalar(0.6) * (mc - Scalar(0.75)), Scalar(0.05), Scalar(0.8)); // #184 item 68: steeper
         if (rng01() < p_pick) {
             m.slow_until = std::max(m.slow_until, tick + 14 + static_cast<int>(std::lround(rng01() * 10)));
             ++report_.picks;

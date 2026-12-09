@@ -395,7 +395,9 @@ void PassPlay::start_step(Scalar at)
     // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
     // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
     const Scalar rc = unit(setup_.qb.recognition_r());
-    const Scalar p_blind = kBlindRate * (1 - rc) * (1 - rc) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
+    // #184 item 74: 0.04 + 1.85 x (1 - r)^2 (never zero), x(0.5 + throws deep), at most 1.
+    (void)kBlindRate;
+    const Scalar p_blind = min(Scalar(1), (Scalar(0.04) + Scalar(1.85) * (1 - rc) * (1 - rc)) * (Scalar(0.5) + unit(setup_.qb.throws_deep)));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -633,11 +635,11 @@ Input PassPlay::read_qb_ai()
     const bool pressure = heat_panic(); // (rulebook 14: the felt heat against his progressions; was a free rusher within 2 yd)
 
     reidentify(t, set);
-    // Man or zone (12 3.2): decided at 0.5 + 0.3 x (1 - r) s, wrong with chance 0.20 - 0.15 r.
-    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.3) * (1 - rec)) {
+    // Man or zone (12 3.2; #184 item 73): decided at 0.5 + 0.6 x (1 - r) s, wrong 5 / 10 / 20 / 32% at 99 / 75 / 50 / 30.
+    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.6) * (1 - rec)) {
         mz_done_ = true;
         man_read_ = man_call(setup_.coverage);
-        if (rng01() < Scalar(0.20) - Scalar(0.15) * rec) man_read_ = !man_read_;
+        if (rng01() < rating_curve(setup_.qb.recognition_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) man_read_ = !man_read_;
     }
     // A step that's only a blocker's (a tight end or fullback staying in, section 22) is skipped.
     auto blocker_step = [&](const ReadStep& s) { return blocking(read_receiver(s.a)) && (s.b < 0 || blocking(read_receiver(s.b))); };

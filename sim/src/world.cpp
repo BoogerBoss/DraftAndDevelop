@@ -62,6 +62,11 @@ void World::set_speed_scale(BodyId id, Scalar s)
     if (id < bodies_.size()) bodies_[id].speed_scale = s;
 }
 
+void World::set_turn_rate(BodyId id, Scalar r)
+{
+    if (id < bodies_.size()) bodies_[id].params.turn_rate = r;
+}
+
 void World::set_anchor(BodyId id, Scalar a, Vec2 dir, Scalar grip)
 {
     if (id >= bodies_.size()) return;

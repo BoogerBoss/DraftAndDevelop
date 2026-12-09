@@ -864,6 +864,8 @@ spread = Scalar(0.5);
     for (std::size_t o = 0; o < 5; ++o)
         sees_blitz_[o] = rng01() < rating_curve(setup_.line[o].recog_r(), Scalar(0.98), Scalar(0.92), Scalar(0.80), Scalar(0.65));
     roll_busts();
+    for (int i = 0; i < 5; ++i) // #184 item 152: turn rate by his route's own depth (was the three depths' mean)
+        w_.set_turn_rate(receivers_[std::size_t(i)], 10 + 6 * unit(setup_.receivers[std::size_t(i)].routes_r(route_class(i))));
     // #89 I: a freelancer on a run shoots a gap off his fit (boom or bust): the next gap over, either way.
     if (setup.run >= 0)
         for (int u = 0; u < 7; ++u)
@@ -1470,7 +1472,7 @@ rpo_key_ = k;
 bool PassPlay::option_mesh()
 {
     option_read_ = true;
-    const bool right = rng01() < Scalar(0.6) + Scalar(0.35) * unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: coverage recognition)
+    const bool right = rng01() < Scalar(0.36) + Scalar(0.545) * unit(setup_.qb.recognition_r()); // #184 item 75: 90 / 77 / 63 / 52% // (#89 one owner, Rob 2026-12-02: coverage recognition)
     if (rpo_rcv_ >= 0 && rpo_key_ >= 0) {
         const Body& k = w_.body(defenders_[std::size_t(rpo_key_)]);
         const Scalar in = (abs(rpo_key_start_.y) - abs(k.pos.y));
@@ -2030,7 +2032,7 @@ man = w_.body(d).pos + (seals_[std::size_t(i)] ? w_.body(d).vel * Scalar(0.4) : 
         }
     }
     const auto& path = bust_on_[std::size_t(i)] ? bust_paths_[std::size_t(i)] : paths_[std::size_t(i)];
-    const Scalar rr = unit(setup_.receivers[std::size_t(i)].routes_r(route_depth(route_of(i))));
+    const Scalar rr = unit(setup_.receivers[std::size_t(i)].routes_r(route_class_of((i))));
 
     // Ball in the air near him: go get it (after a short read).
     if (phase_ == PlayPhase::BallInAir) {
@@ -2319,15 +2321,17 @@ best_bs = max(best_bs, Scalar(0.3));
             const Scalar route_share = inline_te(int(ri)) || int(ri) == flex_ || int(ri) == wing_ ? kTeRouteShare : Scalar(1);
             {
 Scalar f = 1;
-if (length(b.pos - throw_from_) < 15) f -= route_share * kRouteWindow * (unit(setup_.receivers[ri].routes_r(route_depth(route_of(int(ri))))) - Scalar(0.75));
+if (length(b.pos - throw_from_) < 15) f -= route_share * kRouteWindow * (unit(setup_.receivers[ri].routes_r(route_class(int(ri)))) - Scalar(0.75));
 // #112 break and drive: a zone defender (no man, no match lock) who drove on it contests it by his zone
-// coverage; a man or locked defender by his man coverage, as before.
+// coverage; a man or locked defender by his man coverage.
+Scalar man_k = 1;
 if (closest_k < 7) {
     const bool zone_c = roles_[closest_k].job != Job::Man && roles_[closest_k].job != Job::Blitz && lock_[closest_k] < 0;
     const SkillRatings& cd = setup_.defenders[closest_k];
-    f += kCoverWindow * (unit(zone_c ? cd.zone_r() : cd.man_coverage) - Scalar(0.75));
+    if (zone_c) f += kCoverWindow * (unit(cd.zone_r()) - Scalar(0.75));
+    else man_k = std::exp(Scalar(1.2) * (unit(cd.man_coverage) - Scalar(0.75))); // #184 item 69: x1.33 / 1 / 0.74 / 0.58, no floor on it
 }
-contest *= max(Scalar(0.3), f);
+contest *= max(Scalar(0.3), f) * man_k;
             }
             // Behind the line (QB realism Q6, Rob 2026-11-22): a screen or swing is caught with the defence
             // coming up from in front - he catches it and is tackled - so the contest x kBehindContest. (T:
@@ -2522,7 +2526,7 @@ report_.air_yards = b.pos.x / kMetresPerYard;
                               Scalar(0), Scalar(1));
     // In stride (#34 round 2): a route runner catches it on the move - the difficulty x max(0,
     // 1 - 2.5 x (route running - 0.75)), so he keeps more of his speed into the run after it.
-    const Scalar stride = clamp(1 - route_share * kStrideCatch * (unit(setup_.receivers[ri].routes_r(route_depth(route_of(int(ri))))) - Scalar(0.75)), Scalar(0), Scalar(1.5));
+    const Scalar stride = max(Scalar(0), 1 - route_share * kStrideCatch * (unit(setup_.receivers[ri].routes_r(route_class(int(ri)))) - Scalar(0.75))); // #184 items 151, 154: continuous
     const Scalar diff_r = clamp(diff * stride, Scalar(0), Scalar(1));
     report_.catch_difficulty = diff_r;
     w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff_r) * b.params.mass), false);
@@ -2586,6 +2590,15 @@ report_.ball_play = 3;
 
 // Someone has the ball and is running with it (a catch or a handoff): the contact system takes
 // over the defence. Technique speed limits from coverage end here.
+int PassPlay::route_class(int i) const
+{
+    const auto& path = paths_[std::size_t(i)];
+    if (path.empty()) return route_depth(route_of(i));
+    const Scalar brk = (path.size() > 1 ? path[0].x : path.back().x) - start_[std::size_t(i)].x;
+    const Scalar yd = brk / kMetresPerYard;
+    return yd < 10 ? 0 : yd < 20 ? 1 : 2;
+}
+
 Scalar PassPlay::reach_top(BodyId id) const
 {
     const Body& b = w_.body(id);

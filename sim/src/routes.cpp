@@ -6,6 +6,7 @@
 //
 // Only with the read engine: the classic QB (PassSetup::classic_qb) keeps the old fixed routes.
 
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 
 #include <algorithm>
@@ -101,8 +102,20 @@ void PassPlay::convert_routes()
         }
         if (!rcv_mz_[u] && (t >= Scalar(0.7) || r.pos.x - start_[u].x >= yards(5))) {
             rcv_mz_[u] = 1;
-            rcv_man_[u] = man_on_him();
-            if (rng01() < max(Scalar(0.02), Scalar(0.10) + Scalar(0.32) * (Scalar(0.75) - unit(setup_.receivers[u].covrec_r())))) rcv_man_[u] = !rcv_man_[u];
+            // #184 item 73: wrong 5 / 10 / 20 / 32% (one curve with the QB's).
+            bool now = man_on_him();
+            if (rng01() < rating_curve(setup_.receivers[u].covrec_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) now = !now;
+            // #184 item 76: off a wrong pre-snap branch, reading it right now, he switches to the right branch after 0.2 s.
+            if (presnap_wrong_set_[u] && now != rcv_man_[u]) {
+                switch_at_[u] = static_cast<int>(w_.tick()) + 12;
+                switch_to_[u] = now;
+            } else {
+                rcv_man_[u] = now;
+            }
+        }
+        if (switch_at_[u] >= 0 && static_cast<int>(w_.tick()) >= switch_at_[u]) {
+            rcv_man_[u] = switch_to_[u];
+            switch_at_[u] = -1;
         }
         if (rcv_mz_[u] == 1 && t >= Scalar(1.2)) {
             rcv_mz_[u] = 2;

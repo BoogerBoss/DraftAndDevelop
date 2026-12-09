@@ -43,7 +43,8 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 4 | Capsules Part 4: dives fly (the AI's aim turns at most 15 degrees toward the carrier, the user's his own way, both plus the aim error; 0.5 s of flight, tipping flat; the hands reaching him in flight bring the tackle roll; the extra dive miss gone; dives split by a carrier's cut) | 3846513 | step4-dives.txt: 22.7 pts, 3.91 ypc, 1.57 sacks, 65.7% comp |
 | 5 | #184 group E: reach from the body, the release point, batted balls by geometry and hands-up, arm length's reach, jumps in inches, the kick block's leap, jumping tires, the clean drop, the edge of reach, the high point, the defender's three options and failed attempts, two there, the toe tap; concentration's lapses cut | f8e7940 | step5-groupE.txt: 17.1 pts, 4.17 ypc, 1.82 sacks, **52.1% comp**, batted 3.2% |
 | 6 | #184 group B: one speed scale from the 40, the push running free from the 10-yard split, quickness and change of direction from the shuttle and 3-cone, no line squeeze on movement, no jump-cut blend, speed out of the stand-ins; the stretch for the line by arm length (Part 7) | 5fd5376 | step6-groupB.txt: 15.7 pts, 4.00 ypc, 1.93 sacks, 49.3% comp |
-| 7 | #184 group F: one reaction lag, the man break, decisions cut, stand-ins out, steep reads, the heavy look, blockers recognise then react, pursuit reads the carrier, precision every play, busts on a curve, minor freelancing, the contain choice, pre-snap reads (checks, flip, receivers, the back, the hot, disguise, the centre, the defensive call), leadership, motor | (this step) | step7-groupF.txt: 16.6 pts, 4.27 ypc, 1.62 sacks, 51.8% comp, 1.00 INT |
+| 7 | #184 group F: one reaction lag, the man break, decisions cut, stand-ins out, steep reads, the heavy look, blockers recognise then react, pursuit reads the carrier, precision every play, busts on a curve, minor freelancing, the contain choice, pre-snap reads (checks, flip, receivers, the back, the hot, disguise, the centre, the defensive call), leadership, motor | 5e0c0c4 | step7-groupF.txt: 16.6 pts, 4.27 ypc, 1.62 sacks, 51.8% comp, 1.00 INT |
+| 8 | #184 group G: the miss, rubs, the catch window, man or zone one curve, missing the help, the option read, a wrong branch's switch, route depth by the break, turn rate by it, the reaction to route running dormant, catching in stride continuous, the five-outcome release | (this step) | step8-groupG.txt: 21.1 pts, 4.20 ypc, 1.85 sacks, 51.7% comp, 0.72 INT |
 
 ## Tests marked "re-check at final tuning"
 
@@ -67,6 +68,7 @@ Marked `* doctest::may_fail()` with a comment; never loosened:
 | "the Y-option: away from man leverage, a sit against zone..." (55% caught, needs 60%) | test_personnel.cpp | 7 | pre-snap reads (item 55) and the catch base |
 | "Cover 0 variants all bring six or more and get home more than Cover 1" (nickel edge 13.5% vs 17.5%) | test_variants.cpp | 7 | pre-snap reads and the lag |
 | "style stats: each man's line adds up to the team's" (one game's back 1 carry, needs 2+) | test_tendencies.cpp | 7 | one game's luck moved |
+| "mesh gets man defenders picked; verticals don't" (0.196 a play, needs 0.2) | test_pressure.cpp | 8 | the miss and the rub read |
 | "the slip screen: the line lets its men go and leads the back" (RB screen 57% complete, needs 70%) | test_screens.cpp | 5 | the catch's base (items 136, 146) |
 | "against Cover 3, runs from 12 and 21 make about what 11 does" (21 5.05 vs 11 5.64: 0.59 under, must be within 0.5) | test_personnel.cpp | 2 | the ball-carrier items |
 
@@ -129,6 +131,13 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
 - Step 7: item 41's "sees the blitzer" chances (98 / 92 / 80 / 65%) are my placeholders; item 52 read literally
   (the extra bite x (1 - play recognition): a 75 keeps a quarter of it).
 
+- Step 8, not built (reasons): **70** (the QB's read of a corner by role grade) waits for role grades; **71, 72** wait
+  for the renames (72 moves item 41's reads onto reading the defense, a field the line doesn't carry yet); **155**
+  unchanged until boxing out is ruled (as ruled); **156** waits for route savvy (#175); **158** (the release side)
+  waits for drawn release sides - the library draws none; **159** (every jam in the first 5 yd, when a zone defender
+  jams) has no numbers ruled and coverage waits for the coverage bible - not built. Item 67 re-rolls the miss at the
+  release and at each break the defender reads (a change of heading); a change of speed alone doesn't re-roll it yet.
+
 ## Questions for Rob (at the end)
 
 (none yet)
@@ -154,6 +163,9 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
   64 (its reads), 65** built, step 7. **35** kept (re-tune at the end). **38, 46, 63, 64 (rename)** wait for the
   renames. **39, 44** wait for role grades. **45** waits for the concepts. **51** part (zone drops). **57** part.
   **66** waits for management.
+- **Sim 67, 68, 69, 73, 74, 75, 76, 151, 152, 153, 154, 157** built, step 8. **70** waits for role grades. **71, 72**
+  wait for the renames. **155** unchanged (as ruled). **156** waits for #175. **158** waits for drawn release sides.
+  **159** not built (no numbers; the coverage bible).
 - **Sim 136** built. **137** waits for the renames. **138, 139** built; **140** left until the Situational Football
   Bible (as ruled); **141** waits for the renames (the key goes once 140 lands). **142, 143, 144, 145, 146, 147, 148,
   149** built. **150** waits for the renames.

@@ -3075,6 +3075,31 @@ Every number marked for the final tuning (measured at batch end); ratings at 99 
 - **Motor** (items 64, 65): the lineman to the ball 0.70 + 0.30 x motor of a sprint (continuous); the run-block finish
   no longer reads it.
 
+### #184 group G: coverage and routes (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end).
+
+- **The miss** (item 67, man coverage): every man defender aims at the call's ideal spot - trailing, 3/4 yd under on
+  the inside hip (was 0.6-1.4 yd by man coverage); off man, the call's cushion and shade - plus a miss in a random
+  direction, on average 0.1 / 0.3 / 0.55 / 0.8 yd at 99 / 75 / 50 / 30, rolled at the release and at each break, eased
+  in over about 0.3 s. A miss toward the receiver is an overrun (level or past), never tighter than the ideal; at
+  least 0.7 m between them.
+- **Rubs** (item 68): the read is play recognition's; the pick 0.55 (0.2 read) - 0.6 x (man coverage - 0.75), 5-80%.
+- **The catch window** (item 69): the man defender's part x e^(1.2 x (man coverage - 0.75)) - x1.33 / 1 / 0.74 / 0.58,
+  no floor on it (the zone part as before).
+- **Man or zone, one curve** (item 73): the QB and the catchers wrong 5 / 10 / 20 / 32%; the QB's call at 0.5 + 0.6 x
+  (1 - his reads) s. **A wrong pre-snap branch** (item 76): read right after the snap, he switches 0.2 s later.
+- **Missing the help** (item 74): 0.04 + 1.85 x (1 - his reads)^2, x(0.5 + throws deep), at most 1.
+- **The option read** (item 75): 0.36 + 0.545 x his reads (90 / 77 / 63 / 52%).
+- **Route depth by the break as drawn** (item 151): under 10 / 10-19 / 20+ yd picks short / medium / deep routes;
+  **turn rate** from that rating (item 152); **the defender's reaction to route running dormant** (item 153: its
+  terms x0, a constant to switch on); **catching in stride continuous** (item 154: no flat bottom).
+- **The release** (item 157): one five-outcome contest when a presser meets him - corner beaten / clean / solid /
+  jammed / rerouted, by his release against a 75 presser (shifted a point per point of press over 75): 15 / 14 / 45 /
+  22 / 4% at 99, 4 / 7 / 40 / 37 / 12 at 75, 0.8 / 3 / 30 / 46 / 20 at 50, 0.3 / 1 / 22 / 48 / 29 at 30; held 0 / 0
+  / 0.1 / 0.3 / 0.4 s; beaten, the corner is turned around (a 2-4 yd head start, as before). Measured over 300 plays
+  of Cover 1: at 99, 13 / 15 / 48 / 20 / 4%; at 30, 0.3 / 0.3 / 20 / 53 / 27%.
+
 ## 23. Consistency
 
 Rob 2026-11-19 (design proposal #31, docs/design/proposals/31-consistency.md; `Game::roll_form`, `Game::snap_conditions`, `Rules`). No luck

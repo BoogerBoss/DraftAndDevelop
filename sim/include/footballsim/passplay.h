@@ -640,6 +640,7 @@ struct PassReport {
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
     int align_errors = 0;          // #89 H: defenders lined up wrong (a missed call by the Mike or the safeties)
+    std::array<int, 5> release_outcome{}; // #184 item 157: 1 beaten (the corner) / 2 clean / 3 solid / 4 jammed / 5 rerouted; 0 no press
     int loafs = 0, freelancers = 0; // #89 I: players loafing this play; defenders freelancing
     int misaligned = -1;           // ... the last one (defender index)
     Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
@@ -1033,6 +1034,9 @@ private:
         int react_until = -1;    // still running the old line until this tick
         Vec2 react_from, react_vel; // the line he's still on
         Vec2 dir;                // his man's heading as he last read it
+        // #184 item 67: his miss off the call's ideal spot - rolled at the release and at each break, eased in over 0.3 s.
+        Vec2 miss_to, miss_now;
+        bool miss_rolled = false;
         // Rubs: traffic between him and his man.
         int rub_side = 0;        // +1 going over the crossing (deeper), -1 under, 0 no read
         int rub_until = 0;       // the over/under path lasts until this tick
@@ -1320,6 +1324,11 @@ private:
     void pump_inputs(std::vector<BodyInput>& frame); // the biters break on the faked throw
     // #89 G: this play's busts (rolled once, on their own stream - roll_busts).
     std::array<bool, 5> bust_route_{};   // a receiver who breaks his route short
+    // #184 item 151: his route's depth class by the break's actual depth as drawn - under 10 / 10-19 / 20+ yd (0 / 1 / 2).
+    int route_class(int i) const;
+    int route_class_of(int i) const { return route_class(i); }
+    std::array<int, 5> switch_at_{-1, -1, -1, -1, -1}; // #184 item 76: a wrong pre-snap branch switches at this tick
+    std::array<bool, 5> switch_to_{};
     std::array<bool, 5> presnap_right_{}, presnap_wrong_set_{}; // #184 item 55: each receiver's pre-snap coverage read
     bool back_ids_ = false; // #184 item 56: the back IDs his blitzer pre-snap (half his lag skipped)
     Scalar align_full_ = 1; // #184 item 52: the alignment's bite before play recognition

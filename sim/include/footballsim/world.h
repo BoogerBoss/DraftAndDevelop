@@ -75,6 +75,7 @@ public:
     // Technique modifiers that last until changed (see Body::drive_scale etc.).
     void set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale, Scalar traction_scale = 1);
     void set_speed_scale(BodyId id, Scalar s);
+    void set_turn_rate(BodyId id, Scalar r); // #184 item 152: once his route is known
     void set_anchor(BodyId id, Scalar a, Vec2 dir = {-1, 0}, Scalar grip = 1);
     // Start a body already moving (a player in motion at the snap).
     void set_velocity(BodyId id, Vec2 v);
