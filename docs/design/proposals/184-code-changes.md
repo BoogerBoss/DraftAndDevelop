@@ -901,3 +901,8 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     ruled entries' clamps convert with their items here.
 14. **Pre-snap's alignment error** (passplay.cpp:4520, only below 75): continuous, per pre-snap's Locked ruling
     (2026-12-07); missing from the earlier list.
+15. **Pass block technique** (Locked 2026-12-09): first contact (drill.cpp:594-611 `engage()`) a curve, about 85 /
+    50 / 15 / 5% at 99 / 75 / 50 / 30 against a 75 technique rusher, no floor; drop the speed rush tilt from it
+    (596). Its counter bonus applies to technique moves only (swim, spin; club, rip, chops, snatch when built).
+    The random punch (657, 1.2% a tick) reads technique: more early punches, and hands-out windows, from poor
+    technicians. Cut the blocker's `finesse_moves` average (sim_team.h:274).

@@ -1580,8 +1580,38 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     back, the chip, a back's footwork, anchor off against edge rushers (Offense Bible, Protection); a blitzer's speed
     rush and get-off, the rush style by alignment, the stunt's loop (Defense Bible, Pass Rush).
   - Code changes: proposals/184-code-changes.md.
-- **Pass block technique** (`pass_block_technique`). Hands and timing in pass protection. Name Locked 2026-11-16
-  (02 2a); definition Drafted. **Audit: pending.**
+- **Pass block technique** (`pass_block_technique`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Hands and timing in pass protection: winning first contact with inside hands, punching at the
+    right moment, staying square, mirroring. Counters technique rush moves (swim, spin, club, rip, chops and swipes,
+    snatch-trap). Not how hard the punch lands (pass block power), not the set (pass block footwork), not holding
+    ground (anchor).
+  - **Who carries it.** Everyone; read for whoever pass blocks. Staff carry it (#163).
+  - **Was** (`drill.cpp`, through the line squeeze): first contact technique against technique rush ± 0.3 at
+    random (a 30 never won it), the speed rusher tilting it on the edge; a counter bonus against every move, held
+    between 5% and 95%; the random punch 1.2% a tick for everyone; a "finesse" average read for no effect.
+  - **Standard**, every number **marked for tuning**:
+
+    | Pass block technique | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Wins first contact (against a 75 technique rusher) | 85% | 50% | 15% | 5% |
+    | Counter roll against technique moves (points) | +20 | 0 | −18 | −30 |
+    | ...the chance to stop a 75's swim, spin or club, read in time | about 54% | about 34% | about 16% | about 4% |
+
+    First contact is a curve: winning it gives inside hands (a firmer grip, more force to break it) and the punch.
+    **Its counter covers technique moves only** (power moves are power's, speed moves footwork's). **Speed rush
+    leaves the first hand fight** (Rob 2026-12-09): the speed rusher's edge is the arc, against footwork.
+  - **Timing is technique's** (Rob 2026-12-09): winning first contact brings the punch; the random punch reads
+    technique (a good technician punches as the rusher commits; a poor one throws more early punches and leaves his
+    hands out to be swum). Power sets how hard it lands.
+  - **Pad level** stays (lower pads, a mild leverage edge, continuous). The unused finesse average is cut.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** First contact, timing, and the counter to technique moves.
+  - **Scouting.** No drill; read from tape: **"Quick, accurate hands"** (+3–5), **"Wins the hand fight"** (+6),
+    **"Elite hand technician"** (elite), **"Late with his hands"** (−3–5), **"Gets swum and spun"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Pass block footwork** (`pass_block_footwork`). The set and the kick slide in pass protection. Name Locked
   2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
 - **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
