@@ -46,7 +46,7 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 7 | #184 group F: one reaction lag, the man break, decisions cut, stand-ins out, steep reads, the heavy look, blockers recognise then react, pursuit reads the carrier, precision every play, busts on a curve, minor freelancing, the contain choice, pre-snap reads (checks, flip, receivers, the back, the hot, disguise, the centre, the defensive call), leadership, motor | 5e0c0c4 | step7-groupF.txt: 16.6 pts, 4.27 ypc, 1.62 sacks, 51.8% comp, 1.00 INT |
 | 8 | #184 group G: the miss, rubs, the catch window, man or zone one curve, missing the help, the option read, a wrong branch's switch, route depth by the break, turn rate by it, the reaction to route running dormant, catching in stride continuous, the five-outcome release | 2ef455d | step8-groupG.txt: 21.1 pts, 4.20 ypc, 1.85 sacks, 51.7% comp, 0.72 INT |
 | 9 | #184 group H, part 1: the breaking point, feeling the rush, no flat tops, under fire, reads (the miss both ways, no eye lag, time on a read, the last read), intentional grounding called, the radar scale, bullets by distance, placement (away, tight windows, on the run, direction, heat), hit as he throws, the sell, throwing hand | 3545a90 | step9-groupH1.txt: 18.9 pts, 3.98 ypc, 1.75 sacks, 50.6% comp, 0.80 INT |
-| 10 | #184 group H, part 2: the rated slide, eyes dropping, locking on, leaving early, pressure mode (in/out, ordered looks, the pick), air drag, knowing his arm, the miss in 3D, the pump (when, its victims) | (this step) | step10-groupH2.txt: 18.6 pts, 4.21 ypc, 1.38 sacks, 47.1% comp, 1.05 INT |
+| 10 | #184 group H, part 2: the rated slide, eyes dropping, locking on, leaving early, pressure mode (in/out, ordered looks, the pick), air drag, knowing his arm, the miss in 3D, the pump (when, its victims) | 61155ce | step10-groupH2.txt: 18.6 pts, 4.21 ypc, 1.38 sacks, 47.1% comp, 1.05 INT |
 
 ## Tests marked "re-check at final tuning"
 
@@ -172,7 +172,7 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
   **98 not built:** the ball pick needs each route's allowed balls (the Passing Scheme Bible's Ball field), which the
   concepts don't carry yet - it waits for that data. The pick under pressure (93) uses a fixed weighing; the
   situation term waits for the game-situation hook.
-- Another session (Tweaks and fixes, branch fixes/audit-2026-12-09, uncommitted) changes passplay.h/.cpp, qbread.cpp,
+- Another session (Tweaks and fixes, branch fixes/audit-2026-12-09, committed c1ff8b8 off main 48d2f85, not merged; F20 / F21 add passplay.cpp pick_up, drill.h, game.cpp slot_blocker) changes passplay.h/.cpp, qbread.cpp,
   routes.cpp, contact.h/.cpp, kickplay and game.h: expect merge conflicts there when this branch meets main.
 - **Sim 77, 78, 79, 82, 83 (with 114), 84, 85, 86, 87, 94, 95 (the legal spots; the pick's weighing comes with 93),
   96, 99, 104, 105, 106, 107, 108, 109, 110, 111** built, step 9. **101, 102** wait for the final tuning (102 is a
