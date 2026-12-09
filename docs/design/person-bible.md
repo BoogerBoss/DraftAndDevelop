@@ -1612,8 +1612,54 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Pass block footwork** (`pass_block_footwork`). The set and the kick slide in pass protection. Name Locked
-  2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
+- **Pass block footwork** (`pass_block_footwork`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** The set and the kick slide: depth and width off the snap to cut off the corner, balance while
+    sliding, redirecting; his grip on the ground. Counters speed rush (the arc, bend and the dip, dip and rip, the
+    ghost, the stutter). Not hands and timing (technique), not the punch (power), not holding ground once driven back
+    (anchor).
+  - **Who carries it.** Everyone; read for whoever pass blocks. Staff carry it (#163).
+  - **Was.** Grip (traction 0.9 + 0.4 × footwork, capping his push and anchor) and turn rate (6 + 8 × footwork) for
+    the five linemen only; read by the chip, slide and Cover 0 decisions and the screen escort. **No answer to speed
+    rush**, which multiplied the edge rusher's drive; an interior rusher's speed rush did nothing; a back's or tight
+    end's footwork never reached his body.
+  - **Standard: the race to the corner.** One contest when an edge rusher speed-rushes: footwork against speed rush,
+    their real speed still in the physics. One continuous margin at the corner; the rows are its bands. Against a 75
+    speed rusher, every number **marked for tuning**:
+
+    | Pass block footwork | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Cuts him off** (wide and deep, past the QB) | 30% | 12% | 5% | 2% |
+    | **Wins the corner** (sets on his path; the arc is stopped) | 35% | 28% | 18% | 10% |
+    | **Even** (they meet at the corner) | 25% | 35% | 35% | 30% |
+    | **On his hip** (the rusher half a step ahead) | 8% | 18% | 27% | 33% |
+    | **Beaten clean** (turns the corner flat; the tackle lunges, his holding chance up) | 2% | 7% | 15% | 25% |
+
+    The rusher's speed rush shifts it the other way.
+  - **What follows is the rusher's next move** (Rob 2026-12-09), each to its pair: cut off or the corner won, he
+    converts (speed to power: power against power, then anchor; an inside counter: technique against technique) or
+    keeps running and ends up deep. **Not out of the play:** he turns back (change of direction; motor is the
+    effort) and the tackle stays on him; a new engagement, or a late threat (a QB holding or drifting walks into
+    him; one stepping up leaves him chasing). Even: the same choices, or a dip or dip and rip (footwork's counter).
+    On his hip: he finishes the bend; the tackle's recovery is footwork again; pressure late. **The tackle's position
+    carries over:** set wide and moving, speed to power hits him harder; turned on the hip, an inside counter is
+    easier to stop (tuning). Blocks break and re-form until the ball is out or the play ends.
+  - **Inside: the race to the gap** (Rob 2026-12-09): a guard or center setting short against a quick interior
+    rusher (across his face or into the gap before he's set); the same contest with narrower bands (more Even).
+  - **Get-off sets the head start** (Rob 2026-12-09): the rusher's first step at the snap feeds both races, edge and
+    inside. To define with the get-off entry.
+  - **Against speed moves** (dip, dip and rip, ghost, stutter, when built): a counter roll **+20 / 0 / −18 / −30**
+    points at 99 / 75 / 50 / 30, about **54 / 34 / 16 / 4%** to stop a 75's move read in time (the same shape as power
+    and technique).
+  - **Grip and turn rate stay**, continuous. **Backs and tight ends** (Rob 2026-12-09): when they pass block, their
+    footwork sets their grip and turn rate (every person on his own card).
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical, as today: it's his feet), momentum and rust.
+  - **One owner.** The set, the race, and the counter to speed moves.
+  - **Scouting.** No drill; read from tape: **"Smooth kick slide"** (+3–5), **"Cuts off the edge"** (+6), **"Elite
+    pass set"** (elite), **"Late out of his stance"** (−3–5), **"Beaten around the corner"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
 - **Run block technique** (`run_block_technique`). Hands, leverage and fits in run blocking. Name Locked
   2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
@@ -1635,7 +1681,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.** **Open option (Rob 2026-12-06): get-off as
   every player's first step at the snap** (linemen firing off the ball, receivers off the line, backs' starts); today
   only pass rushers read it, and offense starts on acceleration (the acceleration entry). To explore when this entry
-  is ruled.
+  is ruled. **To define here (Rob 2026-12-09, from pass block footwork):** get-off sets the rusher's head start in the
+  race to the corner and the race to the gap. Today it is only grip and turn rate (no first step at the snap).
 
 ## 9. Run defence
 - **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**

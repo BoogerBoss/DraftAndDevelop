@@ -906,3 +906,12 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     (596). Its counter bonus applies to technique moves only (swim, spin; club, rip, chops, snatch when built).
     The random punch (657, 1.2% a tick) reads technique: more early punches, and hands-out windows, from poor
     technicians. Cut the blocker's `finesse_moves` average (sim_team.h:274).
+16. **Pass block footwork** (Locked 2026-12-09): **the race to the corner** (new): when an edge rusher speed-rushes,
+    one contest at the corner, footwork against speed rush, a continuous margin in five bands (cut off / wins the
+    corner / even / on his hip / beaten clean; the Person Bible table), replacing speed rush's flat drive multiplier
+    (drill.cpp:529). The rusher's next move follows from his rush plan; the tackle's position carries into it (wide
+    and moving: speed to power stronger; turned: an inside counter easier). A cut-off rusher ends deep and turns back
+    (change of direction, motor); blocks re-form. Beaten clean raises the holding chance. **The race to the gap**
+    inside, narrower bands. Get-off's head start waits for the get-off entry (use today's start until then). Footwork's
+    counter bonus against speed moves when they're built (+20 / 0 / −18 / −30). A back's or tight end's pass block
+    footwork sets his traction and turn rate while he pass blocks (skill_params, passplay.cpp:209-225).
