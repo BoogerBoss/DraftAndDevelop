@@ -116,6 +116,40 @@ inline Scalar movement_scale(int rating)
     return 1 + kMovementSpread * (u - Scalar(0.75));
 }
 
+// #184 group B (speed, acceleration, quickness, change of direction; Locked 2026-12-06/07): one absolute scale for
+// everyone, from the combine times (placeholders, marked for tuning).
+// Item 10: his 40 is 4.22 s at 99, +0.0195 s a point; top speed 10.0 m/s at 4.22, 9.1 at 4.67, 7.8 at 5.25 (straight
+// between): 10.0 at 99, 9.0 at 75, 8.0 at 50, 7.1 at 30.
+inline Scalar forty_time(int speed)
+{
+    const int r = speed < 0 ? 75 : (speed > 120 ? 120 : speed);
+    return Scalar(4.22) + Scalar(0.0195) * static_cast<Scalar>(99 - r);
+}
+inline Scalar top_speed_of(int speed) { return 10 - (forty_time(speed) - Scalar(4.22)) * Scalar(2.136); }
+// Item 13: his 10-yard split 1.40 s at 99, +0.01 s a point; the push running free set so 10 yd from a stand, pushing at
+// it until his top speed, take his split: a = top / (2 x (split - 10 yd / top)).
+inline Scalar free_accel(int acceleration, Scalar top)
+{
+    const int r = acceleration < 0 ? 75 : (acceleration > 120 ? 120 : acceleration);
+    const Scalar split = Scalar(1.40) + Scalar(0.01) * static_cast<Scalar>(99 - r);
+    const Scalar slack = split - Scalar(9.144) / top;
+    return top / (2 * (slack > Scalar(0.15) ? slack : Scalar(0.15)));
+}
+// Items 15, 17: quickness on the short shuttle (3.81 s at 99, +0.02 a point) and change of direction on the 3-cone
+// (6.42 s at 99, +3 points a 0.1 s): the cut push x (a 75's time / his)^2 (x1.27 at 99, x0.80 at 50). Unsent: 1.
+inline Scalar quickness_scale(int q)
+{
+    if (q < 0) return 1;
+    const Scalar t = Scalar(3.81) + Scalar(0.02) * static_cast<Scalar>(99 - (q > 120 ? 120 : q));
+    return (Scalar(4.29) / t) * (Scalar(4.29) / t);
+}
+inline Scalar cod_scale_of(int c)
+{
+    if (c < 0) return 1;
+    const Scalar t = Scalar(6.42) + static_cast<Scalar>(99 - (c > 120 ? 120 : c)) / 30;
+    return (Scalar(7.22) / t) * (Scalar(7.22) / t);
+}
+
 // One player on the field: a 2D body. Position and velocity are on the field plane;
 // facing is a unit vector.
 struct Body {

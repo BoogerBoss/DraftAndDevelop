@@ -217,16 +217,17 @@ BodyParams skill_params(const SkillRatings& r)
     BodyParams p;
     p.mass = r.weight;
     p.radius = Scalar(0.33);
-    p.sprint_speed = Scalar(7.8) + 2 * unit(r.speed);
+    // #184 item 10: top speed from his 40, one scale for everyone (was 7.8 + 2 x speed).
+    p.sprint_speed = top_speed_of(r.speed);
     p.max_speed = p.sprint_speed - Scalar(1.5);
-    // His push off the mark from his speed (a fast position pushes harder); acceleration, against his position's mean,
-    // scales it running free (#89 13-15, rulebook 39).
-    p.max_drive_force = r.weight * (Scalar(6.5) + 3 * unit(r.speed));
+    // #184 items 11, 13: the push running free from acceleration alone, set to his 10-yard split (was weight x (6.5 + 3 x
+    // speed), scaled by acceleration against his position's mean). Unsent acceleration: his speed rating.
+    p.max_drive_force = r.weight * free_accel(r.acceleration < 0 ? r.speed : r.acceleration, p.sprint_speed);
     p.traction = Scalar(1.1);
     p.turn_rate = 10 + 6 * unit(r.routes_avg_r()); // (#89 C: the three route depths' mean)
-    p.accel_scale = movement_scale(r.acceleration);
-    p.agility_scale = movement_scale(r.agility);
-    p.cod_scale = movement_scale(r.change_of_direction);
+    p.accel_scale = 1; // (#184 item 13: acceleration sets the push itself, above)
+    p.agility_scale = quickness_scale(r.agility);          // #184 item 15
+    p.cod_scale = cod_scale_of(r.change_of_direction);     // #184 item 17
     apply_body_size(p, r.body, Scalar(73), r.weight); // a skill player's average height (management's groups, 73 in)
     p.base_width = balance_base(r.balance);           // #184 items 18, 22
     p.contact_drive_force = contact_push(r.weight, r.card.get(Rating::Strength, 75)); // #184 item 23
@@ -261,13 +262,13 @@ BodyParams qb_params(const QbRatings& r)
     p.radius = Scalar(0.35);
     // His speed (the full card, #92, Rob 2026-12-02): 7.8 m/s at 70 (as for every QB before), 4 m/s across the
     // scale - a 90 scrambler 8.6, a 55 statue 7.2. Unsent: 7.8.
-    p.sprint_speed = Scalar(7.8) + 4 * (unit(r.card.get(Rating::Speed, 70)) - Scalar(0.70));
+    p.sprint_speed = top_speed_of(r.card.get(Rating::Speed, 70)); // #184 item 10 (unsent 70: 8.8 m/s)
     p.max_speed = p.sprint_speed - Scalar(2.3);
-    p.max_drive_force = 650;
+    p.max_drive_force = r.weight * free_accel(r.acceleration < 0 ? r.card.get(Rating::Speed, 70) : r.acceleration, p.sprint_speed); // #184 item 13 (was 650 N)
     p.traction = Scalar(1.1);
-    p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33)
-    p.agility_scale = movement_scale(r.agility);
-    p.cod_scale = movement_scale(r.change_of_direction);
+    p.accel_scale = 1;                                 // #184 item 13
+    p.agility_scale = quickness_scale(r.agility);      // #184 item 15
+    p.cod_scale = cod_scale_of(r.change_of_direction); // #184 item 17
     apply_body_size(p, r.body, Scalar(75), r.weight); // the QB group's average height, 75 in
     p.base_width = balance_base(r.card.get(Rating::Balance, 75));                     // #184 items 18, 22
     p.contact_drive_force = contact_push(r.weight, r.card.get(Rating::Strength, 75)); // #184 item 23
@@ -1293,7 +1294,7 @@ if (pl.kind == PullKind::Wrap && pl.up && !piled_) check(ol_[std::size_t(pl.ol)]
 // as easily).
 const LinemanRatings& lr = setup_.line[std::size_t(via)];
 const Scalar coming = max(Scalar(0), -d.vel.x);
-const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - Scalar(0.5) * (unit(lr.footwork) + unit(lr.technique));
+const Scalar edge = Scalar(0.5) * (unit(dr.card.get(Rating::SpeedRush, 75)) + unit(dr.block_shedding)) - Scalar(0.5) * (unit(lr.footwork) + unit(lr.technique)); // (#184 item 11: speed rush, was speed)
 const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * coming + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
 if (rng01() < p_slip) {
     beat_pickup_[std::size_t(i)] = true;
@@ -3087,7 +3088,7 @@ return;
         // #89 T2-23: the fullback's lead - and a tight end's insert - reads his lead block (unsent: footwork and
         // technique, as a seal does).
         const Scalar mine = (i == fb_ || i == te_lead_) && tr.lead_block >= 0 ? unit(tr.lead_block) : Scalar(0.5) * (unit(tr.footwork) + unit(tr.technique));
-        const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - mine;
+        const Scalar edge = Scalar(0.5) * (unit(dr.card.get(Rating::SpeedRush, 75)) + unit(dr.block_shedding)) - mine; // (#184 item 11)
         const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * max(Scalar(0), -d.vel.x) + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
         if (rng01() < p_slip) {
             seal_done_[u] = true;

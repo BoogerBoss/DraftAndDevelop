@@ -1165,7 +1165,7 @@ void ContactSystem::finish_fall()
     const Scalar short_by = target - (at_x + fall);
     if (short_by > 0 && short_by < kMetresPerYard && rng01() < Scalar(0.8) * unit(cr_.reach_for_it)) {
         stats_.reached = true;
-        fall += min(Scalar(0.5), short_by + Scalar(0.05));
+        fall += min(Scalar(0.5) + c.params.arm_extra, short_by + Scalar(0.05)); // player capsules Part 7: the stretch, by his arm over the average
         if (rng01() < Scalar(0.008) * fumble_curve(cr_.ball_security)) { // #184 item 116 (was 0.004 + 0.016 x (1 - bs))
             stats_.fumbled = true;
             Scalar best = 1e9;

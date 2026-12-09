@@ -90,7 +90,7 @@ Scalar PassPlay::receiver_quality(int i) const
 Scalar PassPlay::corner_quality(int d) const
 {
     const SkillRatings& r = setup_.defenders[std::size_t(d)];
-    return (unit(r.man_coverage) + unit(r.press) + unit(r.speed) + unit(r.anticipation) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 5;
+    return (unit(r.man_coverage) + unit(r.press) + unit(r.anticipation) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 4; // (#184 item 11: speed out)
 }
 
 // Slot (relative to the read's side) -> receiver index.

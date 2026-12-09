@@ -4269,6 +4269,28 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
 
 ## 39. Movement: acceleration, agility, change of direction (#89 13-15)
 
+### #184 group B: one scale from the combine drills (capsules build, 2026-12-09; replaces the scales below)
+
+Every number marked for the final tuning (measured at batch end).
+
+- **Speed** (item 10): one scale for everyone, linemen included. His 40 is 4.22 s at 99, +0.0195 s a point (4.69 s at
+  75, 5.17 at 50); top speed from it, 10.0 m/s (22.4 mph) at 4.22 s, 9.1 at 4.67, 7.8 (17.4 mph) at 5.25, straight
+  between: 22.4 mph at 99, 20.1 at 75, 17.8 at 50. A lineman's speed is no longer on a scale of its own (an average
+  lineman, about 58, runs about a 5.0 s 40); the line's pull toward 75 no longer reads speed, acceleration,
+  quickness or change of direction (item 12).
+- **Acceleration** (item 13): running free his push is set so 10 yards from a stand take his 10-yard split - 1.40 s at
+  99, +0.01 s a point (1.64 at 75, 1.89 at 50; measured 1.43 / 1.63 / 1.88 for a back) - the same for every position
+  (it was his speed's push, x his acceleration against his position's mean). Unsent, his speed rating stands in. In a
+  block, hands on, his strength rules (section 18, group C's contact push; a lineman's 1,137.5 N at 75 as before).
+- **Quickness** (agility, item 15) and **change of direction** (item 17): from the short shuttle (3.81 s at 99, +0.02 s
+  a point) and the 3-cone (6.42 s at 99, +0.1 s per 3 points): the sideways push x (a 75's time / his)^2 - x1.27 at
+  99, x0.80 at 50 for quickness, about the same for change of direction. The jump cut no longer blends quickness in
+  (item 16): quickness acts in the physics.
+- **Speed out of the stand-ins** (item 11): the robber's pickup reads speed rush and block shedding; a man-coverage
+  defender's grade drops speed (its four other parts).
+- **Note:** management still sends the movement ratings against his position (below); the one scale is the sim's.
+  Whether management should send them raw now is the management session's (listed in the build log).
+
 Every player's legs push toward the speed and direction he wants, at most his drive force (strength, leverage and
 his cleats, section 16). Running free - no hands on him, nobody's hands on his - the three movement ratings shape
 that limit by direction (`World::free_running_force`):

@@ -89,3 +89,30 @@ TEST_CASE("#184 items 2, 3, 27: reach and release from the body")
     // The release: 61.5 + 0.8 x 33 = 87.9 in.
     CHECK(release_height(p) / 0.0254 == doctest::Approx(87.9));
 }
+
+TEST_CASE("#184 group B: one speed scale, the 10-yard split, quickness and change of direction from the drills")
+{
+    // Item 10: the 40 and top speed.
+    CHECK(forty_time(99) == doctest::Approx(4.22));
+    CHECK(forty_time(75) == doctest::Approx(4.688));
+    CHECK(top_speed_of(99) == doctest::Approx(10.0));
+    CHECK(top_speed_of(75) == doctest::Approx(9.0).epsilon(0.01));
+    CHECK(top_speed_of(50) == doctest::Approx(7.96).epsilon(0.01));
+    // One scale: a lineman and a receiver with the same rating run the same top speed.
+    LinemanRatings l = LinemanRatings::overall(75, 140);
+    l.speed = 80;
+    SkillRatings s;
+    s.speed = 80;
+    CHECK(body_params_from(l).sprint_speed == doctest::Approx(skill_params(s).sprint_speed));
+    // Items 15, 17: x1 at 75, about x1.27 at 99, x0.80 at 50; unsent x1.
+    CHECK(quickness_scale(75) == doctest::Approx(1.0).epsilon(0.01));
+    CHECK(quickness_scale(99) == doctest::Approx(1.27).epsilon(0.01));
+    CHECK(cod_scale_of(75) == doctest::Approx(1.0).epsilon(0.01));
+    CHECK(cod_scale_of(-1) == 1);
+    // Item 13: running free the push comes from acceleration; in a block, strength.
+    LinemanRatings quick = l, slow = l;
+    quick.acceleration = 95;
+    slow.acceleration = 50;
+    CHECK(body_params_from(quick).max_drive_force > body_params_from(slow).max_drive_force);
+    CHECK(body_params_from(quick).contact_drive_force == body_params_from(slow).contact_drive_force);
+}

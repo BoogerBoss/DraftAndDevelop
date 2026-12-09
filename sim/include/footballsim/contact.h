@@ -37,8 +37,7 @@ struct CarrierRatings {
     int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
     int jump_cut_r() const
     {
-        const int j = jump_cut < 0 ? elusiveness : jump_cut;
-        return agility < 0 ? j : std::clamp(j + (agility - 75) / 2, 0, 100);
+        return jump_cut < 0 ? elusiveness : jump_cut; // (#184 item 16: quickness no longer blended in - it acts in the physics)
     }
     int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
     int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }

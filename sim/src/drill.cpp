@@ -90,8 +90,9 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
-                   &r.acceleration, &r.agility, &r.change_of_direction, &r.tackling, &r.block_shedding})
+    // (#184 items 12, 13, 15, 17, 26: no squeeze on speed, acceleration, quickness, change of direction or strength.)
+    for (int* v : {&r.footwork, &r.technique, &r.balance, &r.anticipation, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
+                   &r.tackling, &r.block_shedding})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
@@ -105,16 +106,20 @@ BodyParams body_params_from(const LinemanRatings& in)
     // #34 step 4: 1137.5 + kStrengthSpread x (strength - 0.75) N - the same at 75 (it was 650 + 650 x
     // strength). In a push even a small edge wins nearly every rep, and a blocker only needs to stall: a
     // 99-strength end was +3.6 points a game and 4.3 sacks against a 75 tackle.
-    p.max_drive_force = Scalar(1137.5) + kStrengthSpread * (unit(r.strength) - Scalar(0.75));
+    // In blocks strength rules (#184 item 13): his push with hands on is this (item 23's contact push).
+    p.contact_drive_force = Scalar(1137.5) + kStrengthSpread * (unit(r.strength) - Scalar(0.75));
     p.traction = Scalar(0.9) + Scalar(0.4) * unit(r.footwork); // cleats on turf
     p.pad_level = Scalar(0.8) - Scalar(0.6) * unit(r.technique);
     p.base_width = balance_base(r.balance); // #184 items 18, 22 (was 0.8 + 0.5 x balance)
-    p.max_speed = Scalar(4.5) + 2 * unit(r.speed);
-    p.sprint_speed = p.max_speed + 1;
+    // #184 item 10: one top-speed scale (was 4.5 + 2 x speed, +1 sprinting); item 13: running free, his push from
+    // acceleration (unsent: his speed rating).
+    p.sprint_speed = top_speed_of(r.speed);
+    p.max_speed = p.sprint_speed - 1;
+    p.max_drive_force = r.weight * free_accel(r.acceleration < 0 ? r.speed : r.acceleration, p.sprint_speed);
     p.turn_rate = 6 + 8 * unit(r.footwork);
-    p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33): running free only
-    p.agility_scale = movement_scale(r.agility);
-    p.cod_scale = movement_scale(r.change_of_direction);
+    p.accel_scale = 1;                                 // #184 item 13
+    p.agility_scale = quickness_scale(r.agility);      // #184 item 15
+    p.cod_scale = cod_scale_of(r.change_of_direction); // #184 item 17
     apply_body_size(p, in.body, Scalar(76.5), in.weight); // a lineman's average height (OL 77, DL 76 in)
     return p;
 }
@@ -224,7 +229,7 @@ Scalar RushPair::blocker_lean() const
 {
     const Body& b = w_->body(blocker_);
     const Body& r = w_->body(rusher_);
-    const Scalar most = max_drive_force(b);
+    const Scalar most = max_drive_force(b, true); // (his push in a block: strength, #184 items 13, 23)
     if (most <= 0) return 0;
     const Vec2 to_rusher = normalized_or(r.pos - b.pos, {1, 0});
     return clamp(dot(b.drive_force, to_rusher) / most, 0, 1);

@@ -79,13 +79,15 @@ TEST_CASE("movement ratings not supplied, or at 75: the body as before")
     CHECK(cut(back(75, 75, 75)) == cut(back(-1, -1, -1)));
 }
 
-TEST_CASE("acceleration: a 99 is about 0.15 s faster to 10 yards than a 50, top speed the same")
+// #184 item 13: the 10-yard split, 1.40 s at 99, +0.01 s a point (was about 0.15 s between 99 and 50).
+TEST_CASE("acceleration: a 99 is about 0.49 s faster to 10 yards than a 50, top speed the same")
 {
     const Scalar fast = ten_yards(back(99, 75, 75)), slow = ten_yards(back(50, 75, 75)), mid = ten_yards(back(75, 75, 75));
     MESSAGE("10 yards: 99 " << fast << " s, 75 " << mid << " s, 50 " << slow << " s");
     CHECK(fast < mid);
     CHECK(mid < slow);
-    CHECK(slow - fast == doctest::Approx(0.15).epsilon(0.25));
+    CHECK(slow - fast == doctest::Approx(0.49).epsilon(0.15));
+    CHECK(fast == doctest::Approx(1.40).epsilon(0.05));
     // Top speed is speed's alone.
     CHECK(skill_params(back(99, 75, 75)).sprint_speed == skill_params(back(50, 75, 75)).sprint_speed);
 }
@@ -104,10 +106,10 @@ TEST_CASE("agility: a 99 steps further sideways out of a jog")
     const Scalar good = side_step(back(75, 99, 75)), poor = side_step(back(75, 50, 75));
     MESSAGE("side step in 0.3 s: agility 99 " << good << " m, 50 " << poor << " m");
     CHECK(good > poor);
-    // Acceleration is the push the way he's going: once he's moving sideways it helps too, but agility leads.
+    // #184 item 13: acceleration is now his push itself, so it moves the side step too (it no longer trails agility).
     const Scalar acc = side_step(back(99, 75, 75)) - side_step(back(75, 75, 75));
     MESSAGE("acceleration 99's share: " << acc << " m");
-    CHECK(acc < Scalar(0.5) * (good - side_step(back(75, 75, 75))));
+    CHECK(acc > 0);
 }
 
 TEST_CASE("the movement ratings don't touch a push in a block")
@@ -139,8 +141,8 @@ TEST_CASE("the movement ratings tire as speed does, and the line's pull toward 7
     CHECK(s.change_of_direction == s.acceleration);
     LinemanRatings l = LinemanRatings::overall(75, 140);
     l.acceleration = 95;
-    CHECK(line_play_ratings(l).acceleration < 95);
-    CHECK(body_params_from(l).accel_scale > 1);
+    // #184 items 12, 13: no pull toward 75 on the movement ratings; acceleration sets his push running free.
+    CHECK(line_play_ratings(l).acceleration == 95);
     LinemanRatings none = LinemanRatings::overall(75, 140);
-    CHECK(body_params_from(none).accel_scale == 1);
+    CHECK(body_params_from(l).max_drive_force > body_params_from(none).max_drive_force);
 }

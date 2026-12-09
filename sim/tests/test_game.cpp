@@ -388,7 +388,8 @@ TEST_CASE("a blitzer from depth times the snap: the robber reaches the line soon
     CHECK(sharp < slow);
 }
 
-TEST_CASE("a lineman's pickup is a contest: speed and block shedding against footwork and technique")
+// #184 item 11: speed rush stands in for speed (speed is out of the stand-ins).
+TEST_CASE("a lineman's pickup is a contest: speed rush and block shedding against footwork and technique")
 {
     // Docs: rulebook section 16, *The pickup contest*.
     auto walled = [](int speed, int shed, int ol = 70) {
@@ -400,7 +401,7 @@ TEST_CASE("a lineman's pickup is a contest: speed and block shedding against foo
             s.blitz = true;
             s.full_line = true;
             s.seed = 8800 + std::uint64_t(k);
-            s.defenders[6].speed = speed;
+            s.defenders[6].card.set(Rating::SpeedRush, speed);
             s.defenders[6].block_shedding = shed;
             for (LinemanRatings& l : s.line) {
                 l.footwork = ol;

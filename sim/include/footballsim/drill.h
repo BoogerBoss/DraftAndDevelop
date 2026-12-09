@@ -20,7 +20,7 @@ struct LinemanRatings {
     int anticipation = 70;  // -> how fast a blocker reads a move
     int pursuit = 70;       // -> angles chasing the ball carrier once off his block
     int hustle = 75;        // -> effort chasing a play going away from him (Rob 2026-11-20)
-    int speed = 70;         // -> top speed
+    int speed = 58;         // -> top speed (#184 item 10: one scale - 58 is an average lineman, about a 5.0 s 40; was 70 on the old line scale)
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
     int penalties = 70;    // blocker: resists holding when beaten (penalty proneness reversed; #89 G: was "discipline")

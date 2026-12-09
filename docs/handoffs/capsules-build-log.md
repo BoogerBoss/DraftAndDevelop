@@ -41,7 +41,8 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 2 | #184 groups C (body contact: 18, 19, 21-26, 30-32) and D (carrying the ball: 114-128, 130-134; 129 and 135 later) | 2ec64d6 | step2-groupsCD.txt: 23.4 pts, 3.80 ypc, 1.35 sacks, 64.7% comp; injuries 2.75 a team-game |
 | 3 | Capsules Parts 2-3 on the ground: stepping over one body (2/3 speed, half the cut, the trip), body stacks a wall (the AI steers round), the hurdle (AI and the human's juke buttons; tackled in the air at half break tackle), down by contact after a trip, out of bounds by a landed part, the QB slide's shape, the sliding body bumping (already: a down body is immovable, the standing man is pushed) | ad9949d | step3-ground.txt: 23.2 pts, 3.94 ypc, 1.05 sacks, 66.3% comp |
 | 4 | Capsules Part 4: dives fly (the AI's aim turns at most 15 degrees toward the carrier, the user's his own way, both plus the aim error; 0.5 s of flight, tipping flat; the hands reaching him in flight bring the tackle roll; the extra dive miss gone; dives split by a carrier's cut) | 3846513 | step4-dives.txt: 22.7 pts, 3.91 ypc, 1.57 sacks, 65.7% comp |
-| 5 | #184 group E: reach from the body, the release point, batted balls by geometry and hands-up, arm length's reach, jumps in inches, the kick block's leap, jumping tires, the clean drop, the edge of reach, the high point, the defender's three options and failed attempts, two there, the toe tap; concentration's lapses cut | (this step) | step5-groupE.txt: 17.1 pts, 4.17 ypc, 1.82 sacks, **52.1% comp**, batted 3.2% |
+| 5 | #184 group E: reach from the body, the release point, batted balls by geometry and hands-up, arm length's reach, jumps in inches, the kick block's leap, jumping tires, the clean drop, the edge of reach, the high point, the defender's three options and failed attempts, two there, the toe tap; concentration's lapses cut | f8e7940 | step5-groupE.txt: 17.1 pts, 4.17 ypc, 1.82 sacks, **52.1% comp**, batted 3.2% |
+| 6 | #184 group B: one speed scale from the 40, the push running free from the 10-yard split, quickness and change of direction from the shuttle and 3-cone, no line squeeze on movement, no jump-cut blend, speed out of the stand-ins; the stretch for the line by arm length (Part 7) | (this step) | step6-groupB.txt: 15.7 pts, 4.00 ypc, 1.93 sacks, 49.3% comp |
 
 ## Tests marked "re-check at final tuning"
 
@@ -51,6 +52,13 @@ Marked `* doctest::may_fail()` with a comment; never loosened:
 |---|---|---|---|
 | "#89 T2-23: lead block: a fullback who leads well opens the hole" (40 / 99: 4.19 / 4.23 ypc, needs +0.08) | test_ratings_wiring.cpp | 2 | the moment's strength scaling (item 24) |
 | "a better returner brings it back further" (97s 30.5, 55s 30.6, needs +1.5) | test_kicks.cpp | 2 | break tackle, stiff arm, the seam read (items 120-134) |
+| "aggression: the impulsive get to the run first and bite longer on the fake" (PA cross 6.5 vs 7.0) | test_consistency.cpp | 6 | one speed scale (B) |
+| "anchoring: braking against a shove, the legs hold more than they push" (0.506 m/s, needs < 0.5) | test_drill.cpp | 6 | a lineman's free push from acceleration (item 13) |
+| "the interior pass block holds at even ratings..." (2.74 yd, needs < 2.7) | test_drill.cpp | 6 | the same |
+| "the E-T stunt: the end crashes inside, the tackle loops outside" (6 of 40, needs 9) | test_fronts.cpp | 6 | the line's speed on the one scale |
+| "gap runs gain yards and are stuffed more often than zone" (power and trap stuffed 20% vs zone 21%) | test_gaprun.cpp | 6 | the same |
+| "the back's swing is caught behind the line" (33 of 57, needs 34) | test_qb_realism.cpp | 6 | the back's speed and the catch base |
+| "crossers sit in zone windows and run through man" (man 8.2 m/s vs zone 7.3, needs +1.5) | test_routes.cpp | 6 | a 75's top speed 9.0 (was 9.3 sprinting) |
 | "the slip screen: the line lets its men go and leads the back" (RB screen 57% complete, needs 70%) | test_screens.cpp | 5 | the catch's base (items 136, 146) |
 | "against Cover 3, runs from 12 and 21 make about what 11 does" (21 5.05 vs 11 5.64: 0.59 under, must be within 0.5) | test_personnel.cpp | 2 | the ball-carrier items |
 
@@ -58,7 +66,9 @@ Rule tests updated to the new rule (not tuned ranges): step 1, test_world "a fal
 and test_contact's grounded dive spot (where he lies when touched); step 2, test_energy's recovery case (stamina sets
 the rate, recovery isn't read), test_ratings_wiring's recovery case (now: recovery moves nothing), test_contact's
 vision case (a 99 now has a 5% false chance, no zero floor); step 5, test_coaching's lapses (none now, item 138) and
-test_ratings_wiring's catch-in-traffic fallback (75 unsent, item 145).
+test_ratings_wiring's catch-in-traffic fallback (75 unsent, item 145); step 6, test_movement_ratings' acceleration
+(0.49 s between 99 and 50 now, item 13), its side-step share (acceleration now moves it) and the line's pull (none on
+movement, item 12), and test_game's robber pickup (speed rush stands in for speed, item 11).
 
 ## Decisions made while building (starting rules where the proposal left a choice)
 
@@ -86,6 +96,14 @@ test_ratings_wiring's catch-in-traffic fallback (75 unsent, item 145).
 - Step 5: per-player top reach replaces the 2.6 m catch ceiling: a lob can now be caught (or picked) higher, up to a
   man's top reach (a 6'1" receiver with a 75 jump timed at 85%: about 10 ft).
 
+- Step 6: the one speed scale makes the line faster (an average lineman about 18 mph top, was about 15) and the 10-yard
+  split spreads acceleration far wider (0.49 s between a 99 and a 50, was 0.15) - as ruled. Points fell to 15.7 and
+  completion to 49% (with group E's catch); both wait for the final tuning.
+- Step 6, for the management session: it still sends movement ratings against the player's position (75 + his rating
+  - his group's mean). With one absolute scale in the sim, they should probably be sent raw - management's file
+  (`sim_team.h`), so it's a note to that session, not a change here.
+- Step 6: Part 7's stretch for the line now reaches 0.5 m + his arm over his group's average.
+
 ## Questions for Rob (at the end)
 
 (none yet)
@@ -106,6 +124,7 @@ test_ratings_wiring's catch-in-traffic fallback (75 unsent, item 145).
   **130, 131, 132, 133, 134** built. **135** a note (the ball hand comes with #179).
 - **Sim 2, 3, 4, 5, 6** built, step 5 (5's rush cost waits for the pump fake). **7** waits for the renames. **8** no
   change. **9** built (catch radius, tackle attempt reach, breakup reach). **27, 28, 29** built.
+- **Sim 10, 11, 12, 13, 15, 16, 17** built, step 6. **14** waits for the renames.
 - **Sim 136** built. **137** waits for the renames. **138, 139** built; **140** left until the Situational Football
   Bible (as ruled); **141** waits for the renames (the key goes once 140 lands). **142, 143, 144, 145, 146, 147, 148,
   149** built. **150** waits for the renames.
