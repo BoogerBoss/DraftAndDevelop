@@ -179,13 +179,12 @@
   "hiddenNotes": [
     { "hidden": "injury_proneness", "above": 15, "text": "Injury prone", "source": "medical" },
     { "hidden": "injury_severity", "above": 15, "text": "Injuries tend to be serious", "source": "medical" },
-    { "hidden": "healing", "above": 16, "text": "Heals fast", "source": "medical" },
+    { "hidden": "recovery", "above": 16, "text": "Heals fast", "source": "medical" },
     { "hidden": "learning", "below": 6, "text": "Slow learner", "source": "scout" },
     { "hidden": "learning", "above": 16, "text": "Picks things up fast", "source": "scout" },
     { "hidden": "clutch", "above": 16, "text": "Ice in his veins", "source": "scout" },
     { "hidden": "clutch", "below": 5, "text": "Shrinks in big moments", "source": "scout" },
     { "hidden": "consistency", "below": 6, "text": "Up and down week to week", "source": "scout" },
-    { "hidden": "concentration", "below": 5, "text": "Lapses in focus", "source": "scout" },
     { "hidden": "penalty_proneness", "above": 15, "text": "Flag magnet", "source": "scout" },
     { "hidden": "dirtiness", "above": 16, "text": "Plays dirty", "source": "scout" },
     { "hidden": "adaptability", "below": 5, "text": "May struggle to settle somewhere new", "source": "scout" }
@@ -197,7 +196,19 @@
     { "trait": "ego", "above": 17, "text": "Big ego" },
     { "trait": "competitiveness", "above": 17, "text": "Fierce competitor" },
     { "trait": "financial_ambition", "above": 17, "text": "Money will matter most" },
-    { "trait": "loyalty", "above": 17, "text": "Fiercely loyal" }
+    { "trait": "loyalty", "above": 17, "text": "Fiercely loyal" },
+    // #184 79: leadership (character scouting); both bounds = a band
+    { "trait": "leadership", "above": 16, "text": "A natural leader others follow" },
+    { "trait": "leadership", "above": 14, "below": 15, "text": "Leads by voice and example" },
+    { "trait": "leadership", "above": 12, "below": 13, "text": "Respected in the room" },
+    { "trait": "leadership", "above": 8, "below": 9, "text": "Keeps to himself" },
+    { "trait": "leadership", "below": 7, "text": "Not a leader" },
+    // #184 82: motor, read from tape (the football track), much more accurately than other personality
+    { "trait": "motor", "above": 18, "text": "Relentless motor", "track": "tape" },
+    { "trait": "motor", "above": 15, "below": 17, "text": "Plays hard every snap", "track": "tape" },
+    { "trait": "motor", "above": 12, "below": 14, "text": "Good effort", "track": "tape" },
+    { "trait": "motor", "above": 7, "below": 8, "text": "Effort comes and goes", "track": "tape" },
+    { "trait": "motor", "below": 6, "text": "Takes plays off", "track": "tape" }
   ],
   "tendencyNoteThreshold": 20,       // tendency within 20 of either end gets a "leans ..." note
   // (02 D1's trend words are gone: progression's development label replaced them; #24 build notes.)

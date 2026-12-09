@@ -770,6 +770,13 @@ struct RosterPolicy {
 RosterPolicy load_roster_policy(const DataDir& dir);
 
 struct TradeProposal; // trades.h
+// Roster cover (Rob 2026-12-09, methodology section 9): a move the staff would make for a team, which a game session
+// can hold for the user. ir: put the hurt player (playerId) on IR. sign: fill a lasting hole at `group`; playerId is the
+// staff's pick, options every choice offered (his practice squad first, then free agents).
+struct CoverMove {
+    std::string kind, team, playerId, group;
+    std::vector<std::string> options;
+};
 // #81 A3 (fa_pool.h): a shortlist; the defaults are free_agents, prospects and emergency, plus lists you make (custom)
 struct Shortlist {
     struct Entry {
@@ -1375,6 +1382,8 @@ public:
     // ui-prototype: free-agent bidding - true = `team`'s own staff don't make or raise its offer to this player (the
     // human has taken that bid over). Only that team: other teams still bid.
     std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
+    // ui-prototype: roster cover (Rob 2026-12-09) - true = the move waits for the human (a to-do); false = the staff make it
+    std::function<bool(World&, const CoverMove&)> coverGate;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

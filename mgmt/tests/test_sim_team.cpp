@@ -23,19 +23,8 @@ struct SimLab {
     SimLab() { build_all_depth_charts(w); }
 };
 int rating(const World& w, const Player& p, const char* key) { return p.rating_i(w.pd.rating(key)); }
-// #89 13-15: a movement rating as the bridge sends it, against the league's rostered players at his position
-int moved(const World& w, const Player& p, const char* key)
-{
-    double sum = 0;
-    int n = 0;
-    for (const auto& t : w.L.teams)
-        for (const Player* q : w.on_team(t.id, Status::Roster))
-            if (q->group == p.group) {
-                sum += rating(w, *q, key);
-                ++n;
-            }
-    return std::clamp(static_cast<int>(std::lround(75 + rating(w, p, key) - sum / n)), 0, 100);
-}
+// #184 26, 31, 35: a movement rating as the bridge sends it - as is
+int moved(const World& w, const Player& p, const char* key) { return rating(w, p, key); }
 const Player* chart_first(const World& w, const std::string& team, const char* package, const char* slot)
 {
     for (const auto& id : w.teams.at(team).depth.chart.at(package).at(slot)) {
@@ -57,18 +46,18 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     CHECK(qb->id == chart_first(L.w, L.A, "base_off", "QB")->id);
     CHECK(t.qb.pocket == rating(L.w, *qb, "pocket_presence"));
     CHECK(t.qb.presnap == rating(L.w, *qb, "pre_snap"));
-    CHECK(t.qb.recognition == [&] { try { return rating(L.w, *qb, "coverage_recognition"); } catch (const DataError&) { return rating(L.w, *qb, "play_recognition"); } }());
+    CHECK(t.qb.recognition == rating(L.w, *qb, "reading_defense")); // #184 85: the QB's post-snap read
     CHECK(t.qb.under_pressure == rating(L.w, *qb, "throw_under_pressure"));
     CHECK(t.qb.release_speed == rating(L.w, *qb, "release_speed"));
     CHECK(t.qb.on_run == rating(L.w, *qb, "throw_on_run"));
     CHECK(t.qb.play_fake == rating(L.w, *qb, "play_fake"));
     CHECK(t.qb.break_sack == rating(L.w, *qb, "break_sack")); // #89 T2-24
-    // #89 13-15: the movement ratings against his position's starter mean (75 = an average QB's)
+    // the movement ratings as they are (#184)
     CHECK(t.qb.acceleration == moved(L.w, *qb, "acceleration"));
-    CHECK(t.qb.agility == moved(L.w, *qb, "agility"));
+    CHECK(t.qb.agility == moved(L.w, *qb, "quickness"));
     CHECK(t.qb.change_of_direction == moved(L.w, *qb, "change_of_direction"));
     CHECK(t.qb.progressions == rating(L.w, *qb, "progressions"));
-    CHECK(t.qb.anticipation == rating(L.w, *qb, "anticipation"));
+    CHECK(t.qb.anticipation == rating(L.w, *qb, "trigger"));
     CHECK(t.qb.acc_short == rating(L.w, *qb, "short_accuracy"));
     CHECK(t.qb.acc_deep == rating(L.w, *qb, "deep_accuracy"));
     CHECK(t.qb.arm == rating(L.w, *qb, "arm_strength"));
@@ -106,7 +95,7 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.receivers[4].bounce == tend(back, "bounce"));
     CHECK(t.receivers[4].seeks_contact == tend(back, "seeks_contact"));
     CHECK(t.receivers[4].stiff_arm == rating(L.w, *L.w.player(back), "stiff_arm")); // #89 T2-25
-    CHECK(t.receivers[4].leg_drive == rating(L.w, *L.w.player(back), "trucking"));
+    CHECK(t.receivers[4].leg_drive == rating(L.w, *L.w.player(back), "leg_drive"));
     CHECK(t.receivers[2].over_middle == tend(r.person[fsim::kPersonReceiver + 2], "over_the_middle"));
     const std::string& corner = r.person[fsim::kPersonDefender];
     CHECK(t.defenders[0].ball_hawk == tend(corner, "ball_hawk"));
@@ -126,19 +115,19 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.defenders[0].coverage_footwork == rating(L.w, *cb, "coverage_footwork"));
     CHECK(t.defenders[0].flip_hips == rating(L.w, *cb, "flip_hips"));
     const Player* x = L.w.player(r.person[fsim::kPersonReceiver + 2]);
-    CHECK(t.receivers[2].coverage_recognition == [&] { try { return rating(L.w, *x, "coverage_recognition"); } catch (const DataError&) { return rating(L.w, *x, "finding_space"); } }());
-    CHECK(t.receivers[2].anticipation == rating(L.w, *x, "anticipation"));
+    CHECK(t.receivers[2].coverage_recognition == rating(L.w, *x, "reading_defense"));
+    CHECK(t.receivers[2].anticipation == rating(L.w, *x, "trigger"));
     // #89 C: routes by depth, breakups and picks apart, recovery, anticipation alone, the line's pre-snap
     CHECK(t.receivers[2].short_routes == rating(L.w, *x, "short_routes"));
     CHECK(t.receivers[2].deep_routes == rating(L.w, *x, "deep_routes"));
-    CHECK(t.receivers[2].recovery == rating(L.w, *x, "recovery"));
+    CHECK(t.receivers[2].recovery == -1); // #184 56: cut (the sim uses stamina)
     CHECK(t.defenders[0].pass_breakups == rating(L.w, *cb, "pass_breakups"));
     CHECK(t.defenders[0].interceptions == rating(L.w, *cb, "interceptions"));
-    CHECK(t.defenders[0].anticipation == rating(L.w, *cb, "anticipation"));
+    CHECK(t.defenders[0].anticipation == rating(L.w, *cb, "trigger"));
     CHECK(t.receivers[2].pass_breakups == -1);
     CHECK(t.receivers[2].catch_traffic == rating(L.w, *x, "catch_in_traffic")); // #89 T2-17
-    CHECK(t.receivers[2].jumping_reach == rating(L.w, *x, "jumping_reach")); // #89 T2-16
-    CHECK(t.defenders[0].jumping_reach == rating(L.w, *cb, "jumping_reach"));
+    CHECK(t.receivers[2].jumping_reach == rating(L.w, *x, "jumping")); // #89 T2-16
+    CHECK(t.defenders[0].jumping_reach == rating(L.w, *cb, "jumping"));
     CHECK(t.defenders[0].catch_traffic == -1);
     CHECK(t.defenders[0].route_squeeze == rating(L.w, *cb, "route_squeeze")); // #89 T3-28/29
     CHECK(t.receivers[2].hand_fighting == rating(L.w, *x, "hand_fighting"));
@@ -151,8 +140,8 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK((bench_db == "CB" || bench_db == "S"));
     const Player* c = L.w.player(r.person[fsim::kPersonLine + 2]);
     CHECK(t.line[2].presnap == rating(L.w, *c, "pre_snap"));
-    CHECK(t.line[2].anticipation == rating(L.w, *c, "anticipation"));
-    CHECK(t.line[2].recovery == rating(L.w, *c, "recovery"));
+    CHECK(t.line[2].anticipation == rating(L.w, *c, "trigger"));
+    CHECK(t.line[2].recovery == -1);
     // #89 D: the pass set, the run set, the card's Anchor
     CHECK(t.line[2].footwork == rating(L.w, *c, "pass_block_footwork"));
     CHECK(t.line[2].technique == rating(L.w, *c, "pass_block_technique"));

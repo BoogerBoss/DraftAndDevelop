@@ -74,6 +74,7 @@ struct Staff {
     std::vector<std::string> traits;    // MG26: coach special traits (data/staff/traits.json)
     std::vector<int> tendencies;        // #95: every tendency on the one list (PlayerDefs::tendencies), 1-20; empty until seeded
     std::string side;              // offence | defence for head coaches (their side of the ball)
+    Body body;                     // #184 3, 10, 16, 19, 94: the staff curve (body.group "Staff"); a former player keeps his
     std::map<std::string, double> roleFit; // every role -> 1-20 (1 decimal)
     std::string scoutGrade;        // Poor ... Elite, from the 5 scouting ratings
     // #27: coaches' mind traits (hidden, 1-20; the player list's names): learning, adaptability, consistency,

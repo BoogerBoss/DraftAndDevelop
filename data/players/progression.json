@@ -43,14 +43,16 @@
     // Natural growth's yearly share of the remaining room in his growth years (progression 5a: about 80 % of the room
     // overall, varied per player).
     "naturalShare": [0.65, 0.06],
-    // Body (#2 section 3): weight given height (lb per inch over the position mean), arms given height, hard limits
-    // as +/- sd from the position mean; settled weight moves the gap over his first years.
+    // Body (#2 section 3; #184: the curves, limits and physical rolls are in person-rolls.json): weight given height
+    // (lb per inch over his body group's height average), arms given height; settled weight moves the gap over his
+    // first years.
     "body": {
-      "lbPerInch": 6.0, "armPerInch": 0.45, "limitSd": 2.5, "settledSd": 6.0,
-      // rating effects per 10 lb over the position mean / per inch of height / per inch of arm (every position)
-      "per10lb": { "speed": -1.5, "acceleration": -1.0, "agility": -1.5, "change_of_direction": -1.5, "strength": 3.0, "hit_power": 2.0, "trucking": 2.0, "anchor": 1.5, "run_block_power": 1.5, "pass_block_power": 1.5 },
-      "perInch": { "jumping_reach": 1.5, "change_of_direction": -1.0, "press": 1.0, "catch_in_traffic": 0.5 },
-      "perArmInch": { "press": 1.5, "pass_breakups": 0.5, "block_shedding": 1.0, "pass_block_technique": 0.5 },
+      "lbPerInch": 6.0, "armPerInch": 0.45, "settledSd": 6.0,
+      // technical rating effects per 10 lb over his body group's weight average (the physical ratings' links are in
+      // person-rolls.json; #184 4, 17: no height or arm-length links here)
+      "per10lb": { "hit_power": 2.0, "leg_drive": 2.0, "anchor": 1.5, "run_block_power": 1.5, "pass_block_power": 1.5 },
+      "perInch": {},
+      "perArmInch": {},
       // a body far outside his position that fits another is generated there, flagged as a possible convert
       "mismatchZ": 2.2, "fitsZ": 1.0,
       "neighbours": { "S": ["LB", "CB"], "LB": ["Edge", "S"], "Edge": ["DL", "LB"], "DL": ["Edge", "OL"], "TE": ["WR", "OL", "FB"], "CB": ["S", "WR"], "WR": ["TE", "CB"], "RB": ["FB", "WR"], "FB": ["RB", "TE"], "OL": ["DL"], "QB": [], "ST": [] }
@@ -125,10 +127,8 @@
     "summerShare": 0.4,
     // Owed points after an injury (#33 section 4): natural recovery a year as a share of the owed gap, x the recovery
     // multiplier 1.6 + 0.9 x healing / 20 (normalised to average healing); every growth source x that multiplier.
-    "owedRecovery": 1.0,
-    // Leadership and hustle (section 9): weekly drift toward a target.
-    "leadership": { "base": 35, "perYear": 2.2, "maxYears": 12, "professionalism": 1.2, "starter": 6, "declineFrom": 34, "drift": 0.04 },
-    "hustle": { "base": 45, "perTrait": 1.6, "mood": 0.3, "declineFrom": 32, "perYearOld": 1.5, "drift": 0.05 }
+    "owedRecovery": 1.0
+    // Leadership and hustle (section 9) left the ratings in #184: personality traits (leadership, motor) now
   },
 
   // ---------------------------------------------------------------- what you see (section 10)

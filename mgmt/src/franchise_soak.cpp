@@ -269,9 +269,8 @@ void record_class_report(World& w, int year)
         bool hasRare = false;
         for (double r : p->ratings) hasRare = hasRare || r >= 95;
         rare += hasRare && p->overall < 75;
-        const GroupDef& gd = w.pd.group(p->group);
-        const double lim = w.gen.prog.limitSd + 0.01;
-        broken += std::fabs(p->body.weightLb - gd.weightMean) > lim * gd.weightSd + 1 || std::fabs(p->body.heightIn - gd.heightMean) > lim * gd.heightSd + 1;
+        const BodyDef& bd = w.pd.body(p->body.group.empty() ? w.pd.body_group(p->group, p->position) : p->body.group); // #184
+        broken += p->body.weightLb < bd.weight.lo - 1 || p->body.weightLb > bd.weight.hi + 1 || p->body.heightIn < bd.height.lo - 0.5 || p->body.heightIn > bd.height.hi + 0.5;
         intl += p->international;
         juniors += p->bg.junior;
         ages[p->bg.draftAge > 0 ? p->bg.draftAge : p->age]++;

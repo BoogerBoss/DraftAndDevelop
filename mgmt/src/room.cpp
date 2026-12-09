@@ -427,12 +427,25 @@ double team_buy_in(const World& w, const std::string& team, double* coachLine, d
     return 0.5 * (c + y) / ws;
 }
 
+namespace {
+double buy_in_mix(const World& w, const Player& p) { return p.teamId.empty() ? 0.0 : team_buy_in(w, p.teamId) * 0.5 + player_buy_in_score(w, p) * 0.5; }
+}
+
 double buy_in_rating_delta(const World& w, const Player& p)
 {
-    const Json& B = R(w).at("buyIn").at("ratings");
-    const double b = p.teamId.empty() ? 0.0 : team_buy_in(w, p.teamId) * 0.5 + player_buy_in_score(w, p) * 0.5;
+    // #184 52, 66: scheme discipline only (toughness no longer; motor is a multiplier, below), -8 to +2
+    const Json& B = R(w).at("buyIn").at("ratings").at("scheme_discipline");
+    const double b = buy_in_mix(w, p);
     // -100 -> worst, +100 -> best, Neutral 0 -> 0
-    return b >= 0 ? num(B, "best", 2) * b / 100.0 : num(B, "worst", -4) * (-b / 100.0);
+    return b >= 0 ? num(B, "best", 2) * b / 100.0 : num(B, "worst", -8) * (-b / 100.0);
+}
+
+double buy_in_motor_mult(const World& w, const Player& p)
+{
+    // #184 81: his motor on the day, x0.80 at the worst buy-in to x1.10 at the best (1.0 at Neutral)
+    const Json& B = R(w).at("buyIn").at("ratings").at("motor");
+    const double b = buy_in_mix(w, p);
+    return b >= 0 ? 1.0 + (num(B, "best", 1.1) - 1.0) * b / 100.0 : 1.0 + (num(B, "worst", 0.8) - 1.0) * (-b / 100.0);
 }
 
 double buy_in_points(const World& w, const std::string& team)
@@ -453,17 +466,6 @@ double coaching_buy_in_factor(const World& w, const Player& p)
 {
     const Json& B = R(w).at("buyIn");
     return std::clamp(1.0 + player_buy_in_score(w, p) / num(B, "coachingPer", 150), num(B, "coachingMin", 0.4), num(B, "coachingMax", 1.4));
-}
-
-double freelance_odds(const World& w, const Player& p)
-{
-    const Json& F = R(w).at("buyIn").at("freelance");
-    const double b = player_buy_in_score(w, p);
-    if (b >= num(F, "from", -15)) return 0;
-    // from 0 at `from` to `max` % a play at -100; low coachability and high ego raise it
-    double o = num(F, "max", 3.0) * (num(F, "from", -15) - b) / (num(F, "from", -15) + 100);
-    o *= 1.0 + 0.03 * (trait(w, p, "ego") - 10) - 0.03 * (trait(w, p, "coachability") - 10);
-    return std::max(0.0, o);
 }
 
 double loaf_odds(const World& w, const Player& p)
@@ -513,8 +515,8 @@ double standing_points(const World& w, const std::string& team, const Player& p)
     const bool captain = std::find(L.captains.begin(), L.captains.end(), p.id) != L.captains.end();
     pts += std::min(num(S, "achievementsMax", 15), (titles > 0 ? 8.0 : 0.0) + (captain ? 5.0 : 0.0));
     // x leadership (about 0.6 .. 1.4), small parts for professionalism, ego, good ties
-    const double lead = rating(w, p, "leadership");
-    pts *= num(S, "leadLow", 0.6) + (num(S, "leadHigh", 1.4) - num(S, "leadLow", 0.6)) * std::clamp((lead - 30.0) / 65.0, 0.0, 1.0);
+    const double lead = trait(w, p, "leadership"); // #184 77: a 1-20 trait; x0.6 at 5 or less to x1.4 at 19+
+    pts *= num(S, "leadLow", 0.6) + (num(S, "leadHigh", 1.4) - num(S, "leadLow", 0.6)) * std::clamp((lead - 5.0) / 14.0, 0.0, 1.0);
     pts += num(S, "professionalism", 0.3) * (trait(w, p, "professionalism") - 10) + num(S, "ego", 0.2) * (trait(w, p, "ego") - 10);
     pts += num(S, "friend", 0.5) * std::min(4, friends_on_team(w, p.id, team));
     return pts;

@@ -77,7 +77,8 @@ OJson player_json(const LeagueReport& r, const Player& p)
     j["status"] = to_string(p.status);
     j["group"] = p.group;
     j["position"] = p.position;
-    j["body"] = {{"heightIn", p.body.heightIn}, {"weightLb", p.body.weightLb}, {"armIn", round1(p.body.armIn)}, {"handIn", round1(p.body.handIn)}};
+    j["body"] = {{"heightIn", p.body.heightIn}, {"weightLb", p.body.weightLb}, {"armIn", p.body.armIn}, {"handIn", p.body.handIn},
+                 {"bodyGroup", p.body.group}, {"throws", p.body.leftHanded ? "L" : "R"}}; // #184: eighths of an inch, body group, throwing hand
     OJson ratings = OJson::object();
     for (std::size_t i = 0; i < d.ratings.size(); ++i) ratings[d.ratings[i].key] = p.rating_i(static_cast<int>(i));
     j["ratings"] = ratings;

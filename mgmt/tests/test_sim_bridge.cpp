@@ -71,12 +71,14 @@ TEST_CASE("sim bridge: every player carries the full rating card (#92, Rob 2026-
         for (int i = 0; i < fsim::kRatingCount; ++i) n += c.has(static_cast<fsim::Rating>(i));
         return n;
     };
-    // A QB, a receiver, a lineman, a rusher and a defender: all 79 on-field ratings, whatever his position.
-    CHECK(full(t.qb.card) == fsim::kRatingCount);
-    CHECK(full(t.receivers[0].card) == fsim::kRatingCount);
-    CHECK(full(t.line[0].card) == fsim::kRatingCount);
-    CHECK(full(t.rush[0].card) == fsim::kRatingCount);
-    CHECK(full(t.defenders[0].card) == fsim::kRatingCount);
+    // A QB, a receiver, a lineman, a rusher and a defender: every on-field rating, whatever his position, but recovery
+    // (#184 56: cut; the sim falls back on stamina).
+    CHECK(full(t.qb.card) == fsim::kRatingCount - 1);
+    CHECK(full(t.receivers[0].card) == fsim::kRatingCount - 1);
+    CHECK(full(t.line[0].card) == fsim::kRatingCount - 1);
+    CHECK(full(t.rush[0].card) == fsim::kRatingCount - 1);
+    CHECK(full(t.defenders[0].card) == fsim::kRatingCount - 1);
+    CHECK_FALSE(t.qb.card.has(fsim::Rating::Recovery));
     // The card is his card: an edge's zone coverage and a guard's catching are his own ratings.
     const Player* edge = L.w.player(lineup[fsim::kPersonRush]);
     CHECK(t.rush[0].card.get(fsim::Rating::ZoneCoverage, -1) == edge->rating_i(L.w.pd.rating("zone_coverage")));

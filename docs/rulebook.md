@@ -3802,6 +3802,14 @@ same commit as each wiring step** (plan: `docs/handoffs/sim-ratings-wiring-plan.
 `mgmt/include/footballmgmt/sim_team.h`; "blended" means averaged with other ratings there, so the rating counts but
 not on its own.
 
+**Names (#184, 2026-12-09).** Management's keys and labels: agility -> **quickness**, jumping reach -> **jumping**,
+anticipation -> **trigger**, play recognition -> **reading the offense**, finding space -> **reading the defense**
+(filed under Mental), trucking -> **leg drive**, spectacular catch -> **acrobatic catch**. **Recovery** (the rating)
+is cut: the sim falls back on stamina; the hidden trait healing is now **recovery**. **Leadership** and **hustle** are
+no longer ratings: 1-20 personality traits (leadership; hustle as **motor**). **Concentration** is cut from players
+(coaches keep their own). The sim's card keeps its old keys; `sim_team.h` translates. The table below keeps the sim's
+names.
+
 | # | Rating | Meaning | In the sim |
 |---|---|---|---|
 | 1 | Speed | Top speed | Read: everyone's top speed (14, 16, 17, 18, 24) |
@@ -3959,7 +3967,8 @@ default, and until management sends them) nothing changes. Rolled once before th
 
 - **Loafing** (anyone but the QB): the play at x0.85 of his top speed and drive force, and no hustle (no finishing).
   The whole line loafing every play: pressured on 30% of dropbacks instead of 15%.
-- **Freelancing** (defenders only, v1): he plays his own read instead of the call.
+- **Freelancing** (defenders only, v1): he plays his own read instead of the call. (#184 67: management's buy-in odds
+  for it are cut; a freelancing tilt from ego and coachability waits for the sim's item 49, so nothing sends it.)
   - **On a pass**, a defender in an underneath zone (curl-flat, hook, hard flat, middle hole, Tampa Mike, apex,
     robber) leaves it for the receiver nearest him and plays him man, going for the ball (ball hawk and aggression
     at the top for the play). Deep defenders don't freelance (that would be a different call). Every underneath
@@ -4063,7 +4072,9 @@ never more than his cleats hold. In a block (hands on him, or his on someone) no
 strength, and the rush's first step stays get-off. Everyone reads them, linemen included (a pull, a mirror before
 the hands, a lateral step); the linemen's pull toward 75 above 75 (section 16) applies to them as to speed.
 
-**Against his position.** Management sends each movement rating against his position across the league: 75 + (his
+**As is (#184, 2026-12-09).** Management now sends every movement rating as it is (acceleration, quickness - was
+agility - change of direction and jumping): Part 12's rolls put the position differences into the ratings themselves.
+*Before #184:* management sent each movement rating against his position across the league: 75 + (his
 rating - the mean over every rostered player in his group, worked out for each game). An average corner, guard or
 quarterback moves exactly as before; (`positions.json`'s starter means were tried first: they sit 7-16 points above
 the rosters, unevenly by group - corners furthest - which made every defence slower than its offence, +2 points a
@@ -4882,8 +4893,10 @@ When a team needs room, it competes with restructures, releases and trades by pr
 crosses it off for that search. Dead weight at the new league year (a release the planner would make) is asked to take less
 first: a yes keeps him at the new pay, and a no releases him as before.
 
-**Your side.** Plan mode's rework move takes a pay cut (its amount). The transaction log has `pay_cut` and
-`pay_cut_refused`.
+**Your side.** Plan mode's rework move takes a pay cut (its amount). The game session has the commands too (Rob
+2026-12-09): a rework (a raise, added guarantees, a pay cut) and a restructure (base into bonus, with void years),
+each checked against the rules above (his Contract tab says which kinds are allowed and why not), recorded so a save
+replays them. The transaction log has `pay_cut` and `pay_cut_refused`.
 
 **No free discount (Rob 2026-12-05).** A starter paid at or under his market loses almost nothing by staying: if he's cut, he signs elsewhere for about 90 % of his market. So his 95 % chance to stay is worth only about half a percent of his pay, not 5 %. A test checks that a starter at his market takes under 1 %. The soak measures it every season for every fairly paid starter (his deal pays, on average over its years left, at or under his market). It measures what he would give back, as a share of the pay left on his deal: the mean (ok up to 1 %), the largest (ok up to 2 %), and the share who would give back 1 % or more (ok up to 10 %). A back-loaded deal that is cheap this season but over market later is not fairly paid, and a cut there is fair game.
 
@@ -4949,6 +4962,14 @@ It never knows whether that rival will claim him: it **guesses**, from what any 
 **Measured** (2026-12-06, 4 seeds x 5 seasons): 0.5-1.25 blocking claims a season league-wide (before the guess was
 fitted, reading the rival's want from outside values: 1.75-4.5 a season, about 70 % wasted). Wasted: 2 of the 5 blocks
 in the one seed with 5 or more; the other seeds had too few to judge.
+
+**Your seat in the game (Rob 2026-12-09).** Fired, you're out of work: nothing of your old club holds for you (no
+game-day check-in or chart hold, its trades, game plans and roster calls are its interim's), and its head coach takes
+the chart and the 48. Continue stops the morning after an owner's interview, a job offer or an approach comes to you
+("Your career"; each has a deadline). You express interest in openings, answer the owner's questions, take an offer
+(at your price or up to 10 % under) or turn it down, answer an approach (listen, decline, decline publicly), sit a
+cycle out or retire. Hired, the game follows you to the new club: your chart there as its staff left it, and your 48
+at its check-ins (unless you'd handed those to the head coach). All recorded so a save replays them.
 
 ## 55. GMs on the hot seat (#125, Rob 2026-12-02)
 
@@ -5186,9 +5207,15 @@ under its minimum: a few short injuries left a team dressing 44-46.
   pool's, 2 below its mean); with the 90 full, the least valuable healthy player of a group 3+ over its count goes.
 - **Lost starters and trades:** no special rule (Rob Q4): the roster audit counts a player's expected games this
   season, so a starter out for the year raises the team's need there and trade interest follows it.
-- **Your team:** your staff do the lasting holes, restocks and camp bodies for you as they do the other roster
-  fills (the moves show in the staff log); the to-dos that ask you first are not built yet. Your game-day 48 and
-  elevations are yours to set at the check-in (below) unless you've handed them to the head coach.
+- **Your team (Rob 2026-12-09):** your staff's IR calls and lasting-hole fills wait for you as decisions on the to-do
+  list. "IR or keep" (the doctor's read and the cost: the spot opens for at least 4 games, a return designation if he's
+  back): IR, or keep him on the 53 (not asked again for that injury). A lasting hole: up to 3 choices (your practice
+  squad's best there, then free agents worth a spot, the staff's pick first) and who'd go to make room; pick one, or
+  none. Accept takes the staff's call; no answer by your next game day, the staff make it (the open decision stops
+  Continue the day before, so you see it). Hand it to the staff and they make every one from then on (take it back
+  any time). Group minimums (a team with too few players at a group, hurt or not), practice-squad restocks and camp
+  bodies stay the staff's. Your game-day 48 and elevations are yours at the check-in (below) unless you've handed them
+  to the head coach.
 - **The game-day check-in (Rob 2026-12-08):** on the morning of each of your regular-season games the doctor's
   report comes out (Questionable, Doubtful, Out; the practice week isn't moved) and Continue holds ("Game-day
   check-in") until you set your actives. The staff propose 48 (their elevations included, up to 2 from the practice
@@ -5207,3 +5234,63 @@ under its minimum: a few short injuries left a team dressing 44-46.
   99.9-100 %, 45 or fewer 0-0.1 %; elevations 1.48-1.58 a team-game; promotions 7.5-8.2; IR placements 7.9-8.1
   (under the real 12-18: the injury model makes too few long injuries; watch); outside signings 5.3-6.1; injured held
   2.0-2.1 a team-week; camp bodies 4.4-4.7.
+
+## 62. Person generation (#184, person-bible Part 12; built 2026-12-09)
+
+Management (`mgmt/src/progression.cpp` `roll_body_on`, `roll_development`; data `data/players/person-rolls.json`).
+Every number here is from Part 12; "placeholder" ones are marked there.
+
+- **Body groups.** The position groups, with OL split into **tackles** (made at LT or RT) and **guard/centers** (LG,
+  RG, C); a player keeps the body group he was made at (a body-fit convert takes his new group's). Staff have their own
+  curve.
+- **Height:** each body group's average and spread, with limits set group by group (QB 75.0 in, spread 1.5, 70-80;
+  tackle 77.5, 1.0, 74-81; guard/center 75.0, 1.1, 72-78; staff 70.0, 2.8, 65-80; the rest in the data). The tail
+  roll: 93.5 % the normal spread, 6 % x1.6, 0.5 % x2.2; a roll past a limit lands on it.
+- **Weight:** centre = the body group's average + 6 lb an inch of height over its height average; spread x0.85; tails
+  6 % x1.8, 0.5 % x2.6; the group's limits (QB 215 lb, RB 210, tackle 310, guard/center 315, DL 300, LB 235, CB 195,
+  S 205, staff 200 lb spread 28, 140-330).
+- **Arm:** + 0.45 in an inch of height, spread x0.85, no tails, to the nearest 1/8 in (tackle 34 1/2, guard/center
+  33 1/2). **Hand:** + 0.3 hand spreads a height spread, to the nearest 1/8 in (staff 9 in, 7 3/4-10 1/2).
+- **Throwing hand:** 1 in 10 left (placeholder), set at creation. Shown "Throws: R / L". Not sent to the sim yet
+  (no field).
+- **Staff:** rolled on the staff curves; a former player keeps his playing body. Shown on staff pages.
+- **Physical rolls** (speed, acceleration, quickness, change of direction, balance, strength, jumping, stamina,
+  toughness, and arm strength): a bell curve around his body group's **typical**, spread = (elite - typical) / 1.96
+  (stamina and toughness: (99 - typical) / 3.09; arm strength: the listed spread), + (level + talent + 8 - 75) x 0.55
+  (the light talent lift as before), squeezed x0.5 past the position's **elite**, clamped 0-99 (specialists: speed
+  36-76, acceleration 48-86, quickness 52-90, change of direction 55-90, jumping 55-90). Potentials keep to the same
+  limits. Body links on the centre: speed -1.5 and quickness -1.5 a 10 lb, acceleration -1, change of direction -1.5
+  a 10 lb and -1 an inch of height, strength +3, stamina -1 (over his body group's weight average); jumping,
+  balance, toughness, arm strength none.
+- **Other links:** hands +2 ball security, +1 catching an inch over his body group's average; arm length +4 press an
+  inch (#184 115, marked for tuning); the technical weight links (hit power, leg drive, anchor, run and pass block
+  power) stay. Height no longer moves jumping, press or catch in traffic; arm length no longer moves pass breakups,
+  block shedding or pass block technique.
+- **Drills** (combine, pro day, private workout: one reading per player with a small wobble; your own players
+  exact): the 40 (4.22 s at 99, +0.0195 s a point, +/-0.03), the 10-yard split (1.40, +0.01, +/-0.02), the short
+  shuttle (3.81, +0.02, +/-0.04; quickness), the 3-cone (6.42, +0.033, +/-0.05; change of direction), the bench
+  (strength - 56 reps, a rep fewer an inch of arm over his group's average, +/-1), the vertical ((jumping - 9) / 2 in,
+  +/-1), the broad jump (44 + 0.6 x jumping + 0.35 x acceleration in: a corner about 124, a lineman about 105, +/-2),
+  the radar gun (62 mph at 99, -0.25 a point, +/-1); height +/-1/4 in, weight +/-2 lb, arm and hand +/-1/8 in. Shown
+  on the player page (feet and inches, e.g. 6'3" (75 in)) and beside each rating.
+- **Leadership** (a 1-20 trait): centre 10 (Captain 16, Mentor 15), spread 3, the shared tails, pulls per point from
+  10.5: professionalism +0.15, competitiveness, work ethic, resilience +0.10, ego -0.10 (above 10.5), coachability,
+  loyalty +0.05. Drifts with the other traits (mentoring.json). Its readers on 1-20: the room's voice x0.6 at 5 or
+  less to x1.4 at 19+, mentoring 5 to 19, a players-only meeting from 14, a retired player's coaching chance x2 at
+  15+, and his share of position-coach jobs weighted by leadership and seasons (no gate). Sent to the sim as is.
+- **Motor** (was hustle; a 1-20 trait): rolled with the personality (Grinder and Competitor 16); drifts with the
+  traits; sent to the sim's 0-99 hustle as (motor - 1) x 99 / 19 x his buy-in on the day (x0.80 at the worst to
+  x1.10 at the best). Read from tape (notes on the football track).
+- **Buy-in on the field:** scheme discipline -8 to +2 points (worst to best; not sent yet), motor's multiplier
+  (above); toughness no longer moves.
+- **Recovery** (the hidden trait, was healing) clears fatigue and wear: nightly 0.0952 x (0.7 + 0.6 x (recovery - 1)
+  / 19), weekly wear 0.01428 x the same (the old rates x1.19, so the league's average clearing stays).
+- **Tendency seeding:** weight pushes seeks contact only (+1 a 10 lb over his body group's average); speed pushes
+  scramble and bounce only; height none.
+- **Scout lines** (`data/fog/scout-lines.json`): through the scout's estimate, five bands a rating - +3 to 5, +6,
+  elite, -3 to 5, -6 - against his position's typical (the physical rolls; elite = the roll's elite) or his group's
+  league average (mental and technical; elite = the group's top 2.5 %). Only ratings his role weights (physical:
+  all); the 6 furthest out are kept. "Big hands" / "Small hands" at 3/4 in over or under his group's average.
+  "Pure speed" and "Sees the game early" are gone; "Long and physical" stays. Character notes for leadership; tape
+  notes for motor. The scouts' size bias reads height and weight together.
+- **Measured** at batch end.

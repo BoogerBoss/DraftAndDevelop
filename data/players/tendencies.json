@@ -5,30 +5,27 @@
 
   // A3 seeding: each tendency = 10 + lean (capped at +/-leanMax) + a bell-curve roll N(0, rollSd), kept to 1-20.
   // The lean sums weight x source, where a trait is (trait - 10.5) / 4.5; "speed" is his speed rating against his
-  // group's (body.speed[group], / 8); "height" and "weight" his size against his group's (/ 2 in, / 20 lb);
+  // body group's typical (person-rolls.json, / 8); "height" and "weight" his size against his body group's average
+  // (/ 2 in, / 20 lb; #184 12: weight on seeks contact only, +1 a 10 lb; height and speed's other pushes dropped);
   // "bg:<scheme>" 1 for his college scheme. Never his skill ratings or his best role.
   "leanMax": 5.0,
   "rollSd": 3.5,
   // his college scheme (a stand-in for #68's background): rolled per player
   "collegeSchemes": [ { "id": "pro", "weight": 0.35 }, { "id": "air_raid", "weight": 0.18 }, { "id": "spread", "weight": 0.2 }, { "id": "gap", "weight": 0.15 }, { "id": "zone", "weight": 0.12 } ],
-  "body": {
-    "speed":  { "QB": 68, "RB": 86, "FB": 72, "WR": 88, "TE": 78, "OL": 58, "DL": 66, "Edge": 80, "LB": 80, "CB": 90, "S": 87, "ST": 62 },
-    "height": { "QB": 75, "RB": 70, "FB": 72, "WR": 73, "TE": 77, "OL": 77, "DL": 76, "Edge": 76, "LB": 74, "CB": 71, "S": 72, "ST": 73 },
-    "weight": { "QB": 220, "RB": 212, "FB": 245, "WR": 200, "TE": 252, "OL": 312, "DL": 300, "Edge": 255, "LB": 238, "CB": 193, "S": 205, "ST": 210 }
-  },
+
   "sources": {
     "aggression":      { "competitiveness": 1.5, "ego": 1.5, "professionalism": -1.0, "resilience": -0.5 },
     "ball_hawk":       { "competitiveness": 1.5, "ego": 1.5, "professionalism": -0.5 },
     "throws_deep":     { "competitiveness": 1.0, "ego": 1.5, "bg:air_raid": 3.0, "bg:spread": 1.0, "bg:pro": -0.5 },
     "scramble":        { "speed": 2.5, "bg:spread": 2.0, "bg:pro": -0.5 },
     "throw_away":      { "professionalism": 1.5, "resilience": 1.0, "ego": -1.0 },
-    "willingness":     { "weight": 2.0, "competitiveness": 1.0 },
-    "hit_or_wrap":     { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5, "weight": 1.0 },
-    "seeks_contact":   { "weight": 2.0, "competitiveness": 1.0, "ego": 0.5, "bg:gap": 1.5, "speed": -0.5 },
+    "willingness":     { "competitiveness": 1.0 },
+    "hit_or_wrap":     { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5 },
+    "seeks_contact":   { "weight": 2.0, "competitiveness": 1.0, "ego": 0.5, "bg:gap": 1.5 },
     "reach_for_it":    { "ego": 1.5, "competitiveness": 0.5, "professionalism": -1.5 },
     "fair_catch":      { "professionalism": 1.5, "ego": -1.0, "competitiveness": -0.5 },
-    "shoots_gaps":     { "competitiveness": 1.0, "ego": 1.0, "professionalism": -1.0, "speed": 1.0 },
-    "over_the_middle": { "competitiveness": 2.0, "height": 1.0, "weight": 1.0 },
+    "shoots_gaps":     { "competitiveness": 1.0, "ego": 1.0, "professionalism": -1.0 },
+    "over_the_middle": { "competitiveness": 2.0 },
     "patience":        { "professionalism": 1.0, "resilience": 1.0, "bg:zone": 2.0, "bg:gap": -2.0 },
     "bounce":          { "speed": 2.5, "ego": 0.5, "bg:gap": -1.5 },
     "goes_for_sack":   { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5 },

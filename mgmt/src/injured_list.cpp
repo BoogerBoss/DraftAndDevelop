@@ -165,6 +165,20 @@ void ai_cutdown_reserve(World& w, const std::string& team)
     }
 }
 
+std::string place_on_ir_now(World& w, const std::string& team, const std::string& playerId)
+{
+    const Player* p = w.player(playerId);
+    if (!p || p->teamId != team || p->status != Status::Roster) return playerId + " isn't on the 53";
+    const PlayerFile& f = w.files.at(playerId);
+    if (f.injuryGames <= 0) return p->name() + " is healthy now";
+    const int wk = w.current_week();
+    const int remaining = wk == 0 ? 0 : static_cast<int>(w.year.weekGames.size()) - wk + 1;
+    const bool back = doctor_expected(f) < remaining && returns_left(w, team) > 0;
+    const std::string e = place_on_reserve(w, team, playerId, Reserve::IR, back);
+    if (e.empty()) ++w.irPlacedInSeason;
+    return e;
+}
+
 void injured_list_daily(World& w, const std::string& team, int remainingGames)
 {
     const Json& S = IL(w);
@@ -188,6 +202,7 @@ void injured_list_daily(World& w, const std::string& team, int remainingGames)
         const int minN = w.policy.minimumByGroup.count(p->group) ? w.policy.minimumByGroup.at(p->group) : 0;
         const bool shortThere = healthy_at(w, team, p->group) < minN;
         if (exp >= w.policy.irWhenOutGames || shortThere) {
+            if (w.coverGate && w.coverGate(w, CoverMove{"ir", team, p->id, p->group, {}})) continue; // your call (a to-do)
             const bool back = exp < remainingGames && returns_left(w, team) > 0;
             if (place_on_reserve(w, team, p->id, Reserve::IR, back).empty()) ++w.irPlacedInSeason;
         }

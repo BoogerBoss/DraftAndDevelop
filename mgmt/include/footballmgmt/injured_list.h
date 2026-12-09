@@ -32,6 +32,9 @@ struct IrAdvice {
     int returnsLeft = 0;
 };
 IrAdvice ir_advice(const World& w, const std::string& team, const std::string& playerId);
+// The A1 move itself (roster cover's to-do, Rob 2026-12-09): IR now, back this season when the doctor and the team's
+// return designations allow. "" or why not.
+std::string place_on_ir_now(World& w, const std::string& team, const std::string& playerId);
 
 // A2: open his practice window (uses one of the season's returns). "" or why not.
 std::string designate_for_return(World& w, const std::string& team, const std::string& playerId);

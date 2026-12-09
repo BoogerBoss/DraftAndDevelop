@@ -25,6 +25,8 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/injured_list.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/rng.h"
 
@@ -48,6 +50,7 @@ const char* to_string(StopKind k)
     case StopKind::PreseasonPlan: return "Preseason plan";
     case StopKind::DepthChart: return "Depth chart";
     case StopKind::CheckIn: return "Game-day check-in";
+    case StopKind::Career: return "Your career";
     }
     return "?";
 }
@@ -261,6 +264,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     for (const auto& t : w().L.teams) known = known || t.id == team_;
     if (!known) throw DataError("unknown team " + team_);
     w().userTeam = team_; // your club: the league leaves your decisions to you (the owner swap, the sponsor, the ballot, your seat)
+    seatTeam_ = team_;
     w().teams.at(team_).depth.owned = true; // your depth chart: kept as you set it (Rob 2026-12-07)
     w().teams.at(team_).activesOwned = true; // your game-day 48 (Rob 2026-12-08)
     engine_.fast = opt.fast;
@@ -269,7 +273,8 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
     w().threeTeamGate = [this](World& world, const ThreeTeamDeal& d) { return gate3(world, d); };
     w().planHook = [this](World&, int week) { apply_plan(week); };
-    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && fa_held(id); };
+    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && fa_held(id); };
+    w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
     logCursor_ = w().log.size();
     timelineCursor_ = w().timeline.size();
     floorSeason_ = w().year.season;
@@ -286,6 +291,7 @@ GameSession::~GameSession()
         w().threeTeamGate = nullptr;
         w().planHook = nullptr;
         w().faOfferHold = nullptr;
+        w().coverGate = nullptr;
     }
 }
 
@@ -299,6 +305,18 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (day == W.year.nextStart || has_event(W, day, "league_year")) return {StopKind::FreeAgency, day, true, day_name(day) + ": free agency opens (major event)"};
     if (const Stop g = depth_gate(day); g.kind != StopKind::None) return g;
     if (const Stop a = actives_gate(day); a.kind != StopKind::None) return a;
+    // your career (Rob 2026-12-09): the morning after an owner's interview, an offer or an approach came to you (each
+    // has a deadline; they come in during a day, which Continue stops after)
+    {
+        std::string what;
+        for (const auto& i : W.youInterviews)
+            if (!i.done && i.day == day - 1) what = "an interview with " + W.L.team(i.team).fullName + " (answer by " + date_label(i.deadline) + ")";
+        for (const auto& o : W.seatOffers)
+            if (o.state == "open" && o.day == day - 1) what = "a job offer from " + W.L.team(o.team).fullName + " (answer by " + date_label(o.deadline) + ")";
+        for (const auto& a : W.youApproaches)
+            if (a.answer.empty() && a.day == day - 1) what = W.L.team(a.team).fullName + " ask to talk to you (answer by " + date_label(a.deadline) + ")";
+        if (!what.empty()) return {StopKind::Career, day, false, day_name(day) + ": " + what};
+    }
     if (has_event(W, day, "offseason_phase1") && preseason_plan_open(W))
         return {StopKind::PreseasonPlan, day, true, day_name(day) + ": the Preseason plan (joint practices and preseason games)"};
     if (has_event(W, day, "expiring_contracts")) return {StopKind::Expiring, day, true, day_name(day) + ": expiring contracts (major event)"};
@@ -394,6 +412,7 @@ std::string GameSession::choose_team(const std::string& teamId)
     if (w().teams.count(team_)) w().teams.at(team_).activesOwned = false;
     team_ = teamId;
     w().userTeam = teamId;
+    seatTeam_ = teamId;
     w().teams.at(team_).depth.owned = true; // your chart from today: kept as it stands, holes and all (Rob 2026-12-07)
     w().teams.at(team_).activesOwned = true;
     holesSeen_ = 0;
@@ -508,6 +527,7 @@ void GameSession::add_todo(TodoItem item)
 
 void GameSession::after_day()
 {
+    follow_seat(); // fired, or hired elsewhere: the session follows your seat
     World& W = w();
     const int today = W.today; // the day just played has moved on: `today` is the next day
     fa_check_bids();
@@ -633,6 +653,10 @@ void GameSession::after_day()
     for (auto& o : offers_)
         if (o.open && delegated_.count("trade_offer")) resolve_offer(o, o.staffAccept, "staff (delegated)");
         else if (o.open && today - o.day >= opt_.offerDays) resolve_offer(o, o.staffAccept, "staff (no answer in " + std::to_string(opt_.offerDays) + " days)");
+    // Roster cover calls nobody answered: the staff's (or every one, once handed to them)
+    for (auto& t : todos_)
+        if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign") && (delegated_.count("roster_cover") || today >= t.expires))
+            cover_apply(t, "", delegated_.count("roster_cover") ? "staff (delegated)" : "staff (no answer by game day)");
     // Old FYIs close themselves after a week
     for (auto& t : todos_)
         if (t.open && !t.decision && today - t.created > 7) { t.open = false; t.outcome = "expired"; }
@@ -642,7 +666,7 @@ void GameSession::after_day()
 // puts together is noted as a staff idea and not made.
 bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
 {
-    if (userTrade_) return true;
+    if (userTrade_ || !in_seat()) return true; // out of work: the club's interim makes its deals
     if (std::find(d.teams.begin(), d.teams.end(), team_) == d.teams.end()) return true;
     std::string with;
     for (const auto& x : d.teams)
@@ -653,7 +677,7 @@ bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
 
 bool GameSession::gate(World& W, const TradeProposal& t)
 {
-    if (userTrade_) return true;
+    if (userTrade_ || !in_seat()) return true; // out of work: the club's interim makes its deals
     if (t.to != team_ && t.from != team_) return true;
     if (t.from == team_) {
         // The AI working for your team: trades are yours, so the staff only suggest it
@@ -832,6 +856,7 @@ std::vector<std::pair<std::string, std::string>> GameSession::depth_holes() cons
 
 Stop GameSession::depth_gate(int day) const
 {
+    if (!in_seat()) return {}; // out of work: no club, no holds
     const World& W = w();
     // every game day of yours (Rob 2026-12-08; was the first preseason game only): preseason, regular season, playoffs
     std::string what;
@@ -876,6 +901,7 @@ bool GameSession::actives_due() const
 
 Stop GameSession::actives_gate(int day) const
 {
+    if (!in_seat()) return {};
     const World& W = w();
     if (team_.empty() || !W.teams.count(team_) || !W.teams.at(team_).activesOwned || W.teams.at(team_).activesDay == day) return {};
     const int wk = week_on(W, day);
@@ -892,7 +918,7 @@ Stop GameSession::actives_gate(int day) const
 
 void GameSession::prepare_game_day()
 {
-    if (team_.empty() || !w().teams.count(team_)) return;
+    if (!in_seat() || !w().teams.count(team_)) return;
     World& W = w();
     TeamFile& tf = W.teams.at(team_);
     if (delegated_.count("actives")) tf.activesOwned = false;
@@ -996,6 +1022,256 @@ std::string GameSession::delegate_actives(bool toHeadCoach)
         prepare_game_day();
     }
     return "";
+}
+
+// ---------------------------------------------------------------- roster cover: your calls (Rob 2026-12-09)
+
+bool GameSession::cover_gate(const CoverMove& m)
+{
+    if (m.team != team_ || !in_seat() || delegated_.count("roster_cover")) return false; // an AI club's, or yours handed to the staff
+    World& W = w();
+    const Player* p = W.player(m.playerId);
+    if (!p) return false;
+    const std::string key = m.kind == "ir" ? "ir:" + m.playerId + ":" + std::to_string(W.files.at(m.playerId).injuryDay) : "sign:" + m.group;
+    if (m.kind == "ir" && coverKept_.count(key)) return true; // you kept him on the 53 for this injury
+    for (const auto& t : todos_)
+        if (t.open && t.key == key) return true; // already waiting for you
+    TodoItem t;
+    t.kind = m.kind == "ir" ? "cover_ir" : "cover_sign";
+    t.decision = true;
+    t.key = key;
+    // the staff act on game day if you haven't (an open decision stops Continue the day before: you always see it)
+    t.expires = W.today + opt_.offerDays;
+    for (int d : W.year.weekGames)
+        if (d > W.today) { t.expires = std::max(t.expires, d); break; }
+    char buf[400];
+    if (m.kind == "ir") {
+        const IrAdvice a = ir_advice(W, team_, m.playerId);
+        std::snprintf(buf, sizeof buf, "IR or keep: %s %s is out %.0f-%.0f games. %s", p->position.c_str(), p->name().c_str(), a.lo, a.hi, a.cost.c_str());
+        t.text = buf;
+        t.recommendation = "IR (his spot goes to a healthy player)";
+        t.playerId = m.playerId;
+        t.options = {"ir", "keep"};
+    } else {
+        t.options = m.options;
+        if (std::find(t.options.begin(), t.options.end(), m.playerId) == t.options.end()) t.options.insert(t.options.begin(), m.playerId);
+        std::string list;
+        for (const auto& id : t.options) {
+            const Player* o = W.player(id);
+            if (!o) continue;
+            std::snprintf(buf, sizeof buf, "%s%s %s (%s, %d overall)", list.empty() ? "" : "; ", o->position.c_str(), o->name().c_str(),
+                          o->status == Status::PracticeSquad ? "your practice squad" : "free agent", static_cast<int>(seen_overall(W, team_, *o) + 0.5)); // your staff's read, not the truth
+            list += buf;
+        }
+        const Player* room = cover_room_candidate(W, team_, m.group);
+        t.text = "Short at " + m.group + " (" + std::to_string(W.teams.at(team_).coverStreak[m.group]) + " games covered by elevations): bring one in for the season. " +
+                 list + (room ? ". To make room: " + room->position + " " + room->name() : "");
+        t.recommendation = p->name() + (p->status == Status::PracticeSquad ? " (promote)" : " (sign)");
+        t.playerId = m.playerId;
+    }
+    add_todo(t);
+    return true;
+}
+
+std::string GameSession::cover_apply(TodoItem& t, const std::string& choiceIn, const std::string& who)
+{
+    if (!t.open) return "already closed";
+    World& W = w();
+    std::string choice = choiceIn.empty() ? (t.kind == "cover_ir" ? "ir" : t.playerId) : choiceIn;
+    std::string e, outcome;
+    if (t.kind == "cover_ir") {
+        if (choice == "keep") {
+            coverKept_.insert(t.key);
+            outcome = "kept on the 53";
+        } else if (choice == "ir") {
+            e = place_on_ir_now(W, team_, t.playerId);
+            outcome = e.empty() ? "placed on IR" : "not placed: " + e;
+        } else return "answer ir or keep";
+    } else {
+        if (choice == "none") outcome = "no move";
+        else {
+            if (std::find(t.options.begin(), t.options.end(), choice) == t.options.end()) return "not one of the choices";
+            const std::string group = t.key.substr(5);
+            const Player* p = W.player(choice);
+            const bool promote = p && p->status == Status::PracticeSquad;
+            e = cover_sign(W, team_, group, choice);
+            outcome = e.empty() ? std::string(promote ? "promoted " : "signed ") + (p ? p->name() : choice) : "not done: " + e;
+        }
+    }
+    t.open = false;
+    t.outcome = who + ": " + outcome;
+    if (e.empty() && outcome != "no move") note(who + ": " + outcome);
+    return e;
+}
+
+std::string GameSession::cover_answer(int todoId, const std::string& choice)
+{
+    journal({{"op", "cover_answer"}, {"id", todoId}, {"choice", choice}});
+    for (auto& t : todos_)
+        if (t.id == todoId) {
+            if (t.kind != "cover_ir" && t.kind != "cover_sign") return "not a roster cover call";
+            return cover_apply(t, choice, "you");
+        }
+    return "no such item";
+}
+
+std::string GameSession::delegate_cover(bool toStaff)
+{
+    journal({{"op", "delegate_cover"}, {"toStaff", toStaff}});
+    if (!toStaff) {
+        delegated_.erase("roster_cover");
+        return "";
+    }
+    delegated_.insert("roster_cover");
+    for (auto& t : todos_)
+        if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign")) cover_apply(t, "", "staff (delegated)");
+    return "";
+}
+
+// ---------------------------------------------------------------- your seat (Rob 2026-12-09)
+
+void GameSession::follow_seat()
+{
+    World& W = w();
+    if (W.userTeam == seatTeam_) return;
+    // the club you leave (fired or left): its chart and 48 go back to its head coach, your calls there close
+    if (!seatTeam_.empty() && W.teams.count(seatTeam_)) {
+        TeamFile& old = W.teams.at(seatTeam_);
+        keepDepth_ = old.depth.owned;
+        keepActives_ = old.activesOwned;
+        if (old.depth.owned) depth_delegate(W, seatTeam_, true);
+        old.activesOwned = false;
+        old.activesDay = -1;
+        old.actives.clear();
+        for (auto& t : todos_)
+            if (t.open && (t.decision || t.kind == "injury")) {
+                if (t.kind == "trade_offer")
+                    for (auto& o : offers_)
+                        if (o.id == t.offerId && o.open) resolve_offer(o, o.staffAccept, "the club (you left)");
+                t.open = false;
+                t.outcome = "you left the club";
+            }
+        faBids_.clear();
+        note(W.userTeam.empty() ? "You're out of work: " + W.L.team(seatTeam_).fullName + "'s seat is open"
+                                : "You left " + W.L.team(seatTeam_).fullName);
+    }
+    seatTeam_ = W.userTeam;
+    if (seatTeam_.empty()) return; // out of work: team_ stays your last club (its views), nothing holds for you
+    // your new club: its chart as its staff left it (yours unless you'd handed charts over), your 48 likewise
+    team_ = seatTeam_;
+    TeamFile& tf = W.teams.at(team_);
+    if (keepDepth_) depth_delegate(W, team_, false);
+    tf.activesOwned = keepActives_ && !delegated_.count("actives");
+    hurt_.clear();
+    for (const Player* p : W.on_team(team_, Status::Roster))
+        if (W.injured(*p)) hurt_.insert(p->id);
+    holesSeen_ = 0;
+    note("You took the seat at " + W.L.team(team_).fullName);
+}
+
+std::vector<YouInterview> GameSession::job_interviews() const
+{
+    std::vector<YouInterview> out;
+    for (const auto& i : w().youInterviews)
+        if (!i.done && i.deadline >= w().today) out.push_back(i);
+    return out;
+}
+
+std::vector<SeatOffer> GameSession::job_offers() const
+{
+    std::vector<SeatOffer> out;
+    for (const auto& o : w().seatOffers)
+        if (o.state == "open" && o.deadline >= w().today) out.push_back(o);
+    return out;
+}
+
+std::vector<YouApproach> GameSession::job_approaches() const
+{
+    std::vector<YouApproach> out;
+    for (const auto& a : w().youApproaches)
+        if (a.answer.empty() && a.deadline >= w().today) out.push_back(a);
+    return out;
+}
+
+std::string GameSession::job_interest(const std::string& team)
+{
+    journal({{"op", "job_interest"}, {"team", team}});
+    return express_interest(w(), team);
+}
+
+std::string GameSession::job_interview(int id, const std::map<std::string, std::string>& answers)
+{
+    journal({{"op", "job_interview"}, {"id", id}, {"answers", answers}});
+    return answer_interview(w(), id, answers);
+}
+
+std::string GameSession::job_accept(int id, long long salary)
+{
+    journal({{"op", "job_accept"}, {"id", id}, {"salary", std::to_string(salary)}});
+    const std::string e = fmgmt::accept_offer(w(), id, salary);
+    if (e.empty()) follow_seat();
+    return e;
+}
+
+std::string GameSession::job_decline(int id)
+{
+    journal({{"op", "job_decline"}, {"id", id}});
+    return decline_offer(w(), id);
+}
+
+std::string GameSession::job_approach(int id, const std::string& answer)
+{
+    journal({{"op", "job_approach"}, {"id", id}, {"answer", answer}});
+    return answer_approach(w(), id, answer);
+}
+
+std::string GameSession::job_sit_out(bool out)
+{
+    journal({{"op", "job_sit_out"}, {"out", out}});
+    return sit_out(w(), out);
+}
+
+std::string GameSession::retire()
+{
+    journal({{"op", "retire"}});
+    const std::string e = retire_you(w());
+    if (e.empty()) follow_seat();
+    return e;
+}
+
+// ---------------------------------------------------------------- reworks and restructures (#40 A2; Rob 2026-12-09)
+
+std::vector<DealKind> GameSession::deals(const std::string& playerId) const
+{
+    return deal_kinds(w(), team_, playerId);
+}
+
+std::string GameSession::rework(const std::string& playerId, Money raise, Money addGuarantee, Money payCut)
+{
+    journal({{"op", "rework"}, {"player", playerId}, {"raise", std::to_string(raise)}, {"guarantee", std::to_string(addGuarantee)}, {"cut", std::to_string(payCut)}});
+    if (!in_seat()) return "you're out of work";
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) return "he isn't on your team";
+    Rework r;
+    r.raise = raise;
+    r.addGuarantee = addGuarantee;
+    r.payCut = payCut;
+    const std::string e = rework_contract(w(), team_, playerId, r);
+    if (e.empty())
+        note(payCut > 0 ? p->name() + " took a pay cut of " + std::to_string(payCut / 1000) + "K a year"
+                        : "You reworked " + p->name() + "'s deal");
+    return e;
+}
+
+std::string GameSession::restructure_deal(const std::string& playerId, Money amount, int voidYears)
+{
+    journal({{"op", "restructure"}, {"player", playerId}, {"amount", std::to_string(amount)}, {"voidYears", voidYears}});
+    if (!in_seat()) return "you're out of work";
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) return "he isn't on your team";
+    const std::string e = fmgmt::restructure(w(), team_, playerId, amount, voidYears);
+    if (e.empty()) note("You restructured " + p->name() + "'s deal: " + std::to_string(amount / 1000) + "K of base into bonus");
+    return e;
 }
 
 std::string GameSession::rebrand(const Json& identity)
@@ -1192,6 +1468,7 @@ std::string GameSession::todo_accept(int itemId)
             holesSeen_ = 0;
             after_check_in();
         }
+        if (t.kind == "cover_ir" || t.kind == "cover_sign") return cover_apply(t, "", "you (staff recommendation)");
         if (t.kind == "actives") { // the staff's 48 for today (Rob 2026-12-08)
             const bool replaying = replaying_;
             replaying_ = true; // (the accept is journalled; the set it makes isn't)
@@ -1218,6 +1495,11 @@ std::string GameSession::todo_delegate(int itemId)
                 if (o.id == t.offerId) return resolve_offer(o, o.staffAccept, "staff (delegated)");
         t.open = false;
         t.outcome = "delegated: " + t.recommendation;
+        if (t.kind == "cover_ir" || t.kind == "cover_sign") { // the staff make every cover move from now on, this one first
+            t.open = true;
+            delegated_.insert("roster_cover");
+            return cover_apply(t, "", "staff (delegated)");
+        }
         if (t.kind == "actives") { // the head coach sets the 48 from now on: today's game is ready to play
             w().teams.at(team_).activesOwned = false;
             after_check_in();
@@ -1299,6 +1581,7 @@ std::string GameSession::set_plan(const PlanChoice& c)
 
 void GameSession::apply_plan(int week)
 {
+    if (!in_seat()) return; // out of work: the club's own staff plan its games
     auto& t = w().teams.at(team_);
     if (t.plans.empty() || t.plans.back().week != week || t.plans.back().season != w().year.season) return; // no game this week
     GamePlan& g = t.plans.back();
@@ -1767,6 +2050,17 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "delegate_depth") s->delegate_depth(e.value("toHeadCoach", true));
             else if (op == "set_actives") s->set_actives(e.value("ids", std::vector<std::string>{}));
             else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
+            else if (op == "cover_answer") s->cover_answer(e.value("id", -1), e.value("choice", ""));
+            else if (op == "delegate_cover") s->delegate_cover(e.value("toStaff", true));
+            else if (op == "job_interest") s->job_interest(e.value("team", ""));
+            else if (op == "job_interview") s->job_interview(e.value("id", -1), e.value("answers", std::map<std::string, std::string>{}));
+            else if (op == "job_accept") s->job_accept(e.value("id", -1), std::stoll(e.value("salary", std::string("0"))));
+            else if (op == "job_decline") s->job_decline(e.value("id", -1));
+            else if (op == "job_approach") s->job_approach(e.value("id", -1), e.value("answer", ""));
+            else if (op == "job_sit_out") s->job_sit_out(e.value("out", true));
+            else if (op == "retire") s->retire();
+            else if (op == "rework") s->rework(e.value("player", ""), std::stoll(e.value("raise", std::string("0"))), std::stoll(e.value("guarantee", std::string("0"))), std::stoll(e.value("cut", std::string("0"))));
+            else if (op == "restructure") s->restructure_deal(e.value("player", ""), std::stoll(e.value("amount", std::string("0"))), e.value("voidYears", 0));
             else if (op == "set_plan") s->set_plan(plan_from(e));
             else if (op == "decide_expiring") s->decide_expiring_contract(e.value("player", ""), e.value("choice", ""));
             else if (op == "offer_extension") s->offer_extension(e.value("player", ""), offer_from(e));

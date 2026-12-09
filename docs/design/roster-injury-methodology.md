@@ -1,6 +1,6 @@
 # How teams keep a full roster through injuries: methodology (draft for Rob, 2026-12-08)
 
-Status: **answered by Rob 2026-12-08 (section 14); built 2026-12-08 (rulebook section 61).** Not built: the to-dos for your team (section 9). Rob asked for "a fully fleshed out methodology". Earlier versions were too narrow:
+Status: **answered by Rob 2026-12-08 (section 14); built 2026-12-08 (rulebook section 61).** The to-dos for your team (section 9) built 2026-12-09: IR or keep, and a lasting hole's choices; game-day elevations are the check-in's 48. Rob asked for "a fully fleshed out methodology". Earlier versions were too narrow:
 first "release injured players" (rejected), then "elevations only" (too narrow). This covers every tool a team has,
 when it reaches for each one, and how we measure it against real football.
 

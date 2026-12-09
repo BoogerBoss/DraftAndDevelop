@@ -18,6 +18,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 add_library(footballmgmt
     src/data.cpp
+    src/measurables.cpp
     src/rules.cpp
     src/jersey.cpp
     src/league.cpp
@@ -159,6 +160,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_calendar.cpp
         tests/test_season.cpp
         tests/test_player.cpp
+        tests/test_person_rolls.cpp
         tests/test_generator.cpp
         tests/test_development.cpp
         tests/test_aging.cpp

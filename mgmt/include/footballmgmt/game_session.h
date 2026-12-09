@@ -20,10 +20,12 @@
 #include <vector>
 
 #include "footballmgmt/analytics.h"
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/seat.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/trades.h"
 
@@ -33,7 +35,7 @@ namespace fmgmt {
 // your chart has a hole (fill it or hand the chart to the head coach)
 // CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
 // or handed to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -56,6 +58,8 @@ struct TodoItem {
     int created = 0, expires = -1; // days; at `expires` the staff decide
     bool open = true;
     std::string outcome;         // what happened to it
+    std::string key;             // roster cover: the move it holds (ir:<player>:<injury day> | sign:<group>)
+    std::vector<std::string> options; // roster cover (cover_sign): the choices, the staff's pick first
 };
 
 struct TradeOffer {
@@ -149,6 +153,9 @@ public:
     Stop actives_gate(int day) const; // your regular-season game day until your 48 are set (Rob 2026-12-08)
     bool your_game_today() const;    // a regular-season game of yours today
     void prepare_game_day();
+    void follow_seat();                                  // after a day or a job move: fired or hired, the session follows
+    bool cover_gate(const CoverMove& m);                 // world.coverGate: true = held for you (a to-do)
+    std::string cover_apply(TodoItem& t, const std::string& choice, const std::string& who);
     bool after_check_in();         // your game day: the morning (the doctor's report) and the check-in's to-do
     std::vector<std::string> last_sim;                  // summary of what the last Continue simulated
     // Stop (any thread): the running Continue / fast-forward returns at the end of the current day.
@@ -192,6 +199,38 @@ public:
     std::string confirm_actives();
     std::string delegate_actives(bool toHeadCoach);
     bool actives_due() const;
+
+    // --- roster cover (Rob 2026-12-09; docs/design/roster-injury-methodology.md section 9). Your staff's IR calls and
+    // lasting-hole fills wait for you as decisions: "cover_ir" (IR now, or keep him on the 53) and "cover_sign" (a
+    // promotion or a signing; the item's options, the staff's pick first; the least valuable healthy player makes room).
+    // Accept = the staff's call; no answer by your next game day = the staff's call (the Saturday stop shows it first); delegate = the staff make them all from now
+    // on (as for an AI club). Game-day elevations are your 48 at the check-in.
+    std::string cover_answer(int todoId, const std::string& choice); // cover_ir: "ir" | "keep"; cover_sign: an option's id | "none"
+    std::string delegate_cover(bool toStaff);
+    bool cover_delegated() const { return delegated_.count("roster_cover") > 0; }
+
+    // --- your seat (#16; Rob 2026-12-09). Fired, you're out of work: team() stays your last club for its views, but
+    // nothing of its holds for you (no game-day holds, trades, plans or calls) and its head coach takes the chart and
+    // the 48. Hired (job_accept), the session follows you to the new club. All journalled.
+    bool in_seat() const { return !team_.empty() && w().userTeam == team_; }
+    const You& you() const { return w().you; }
+    std::vector<std::string> job_openings() const { return fmgmt::job_openings(w()); }
+    std::vector<YouInterview> job_interviews() const;  // the owners' questions waiting for your answers
+    std::vector<SeatOffer> job_offers() const;          // offers open to you (take up to 10 % under your price)
+    std::vector<YouApproach> job_approaches() const;    // clubs asking your owner to talk to you, unanswered
+    std::string job_interest(const std::string& team);  // out of work: free; employed: you ask your owner first
+    std::string job_interview(int id, const std::map<std::string, std::string>& answers); // question -> reply
+    std::string job_accept(int id, long long salary = 0); // 0 = your price
+    std::string job_decline(int id);
+    std::string job_approach(int id, const std::string& answer); // listen | decline | decline_publicly
+    std::string job_sit_out(bool out);
+    std::string retire();
+
+    // --- reworks and restructures (#40 A2; Rob 2026-12-09): this season's terms, up to the last regular-season game.
+    // A pay cut is a rework; it needs his yes (he won't go below what he expects to keep) and asking stings either way.
+    std::vector<DealKind> deals(const std::string& playerId) const; // extension | rework | restructure, each allowed or why not
+    std::string rework(const std::string& playerId, Money raise, Money addGuarantee, Money payCut);
+    std::string restructure_deal(const std::string& playerId, Money amount, int voidYears = 0);
     std::string sign_free_agent(const std::string& playerId);
     // #23 (group 10 M6): the Brand view - a new identity ({"name","primary","secondary","logo","concept"}) or a former
     // one restored (its index in brand_view's "identities"), unveiled on draft day; cancel before then
@@ -307,6 +346,9 @@ private:
     std::vector<TradeOffer> offers_;
     std::vector<StaffNote> staffLog_;
     std::set<std::string> delegated_;
+    std::set<std::string> coverKept_;
+    std::string seatTeam_;               // the club whose seat you held when last checked ("" out of work)
+    bool keepDepth_ = true, keepActives_ = true; // your chart and 48 preferences, carried to a new club    // IR calls you answered "keep" (by key): not asked again for that injury
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
     std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs

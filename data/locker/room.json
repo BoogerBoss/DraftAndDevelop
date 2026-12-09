@@ -51,13 +51,12 @@
   // results weekly (`results` at a full 6+ games: half the raw record, half against the season's projection; a strong
   // head coach's Influence absorbs up to influenceAbsorb of bad results), coach fit (`coachFit` x his coaching-style
   // preference against the coach's traits), a new head coach's honeymoon (from his head-coach fit, fading over
-  // honeymoonSeasons), story events (x2 on the tie, fading over eventSeasons). On the field: ratings (scheme discipline,
-  // hustle, toughness) from worst (-100) to best (+100); the result's points from worst to best, full at fullAt;
-  // P41's coaching pull 1 + buy-in / coachingPer within coachingMin..coachingMax; freelancing from 0 at `from` to
-  // `max` % a play at -100 (ego up, coachability down).
+  // honeymoonSeasons), story events (x2 on the tie, fading over eventSeasons). On the field (#184): scheme discipline's
+  // points and motor's multiplier from worst (-100) to best (+100); the result's points from worst to best, full at
+  // fullAt; P41's coaching pull 1 + buy-in / coachingPer within coachingMin..coachingMax. (Freelancing odds cut.)
   "buyIn": { "results": 30, "resultsGames": 6, "influenceAbsorb": 0.3, "coachFit": 25, "honeymoon": 12, "honeymoonSeasons": 0.5,
-             "eventSeasons": 0.5, "ratings": { "worst": -4, "best": 2 }, "points": { "worst": -3, "best": 1, "fullAt": 60 },
-             "coachingPer": 150, "coachingMin": 0.4, "coachingMax": 1.4, "freelance": { "from": -15, "max": 3.0 } },
+             "eventSeasons": 0.5, "ratings": { "scheme_discipline": { "worst": -8, "best": 2 }, "motor": { "worst": 0.8, "best": 1.1 } }, "points": { "worst": -3, "best": 1, "fullAt": 60 },
+             "coachingPer": 150, "coachingMin": 0.4, "coachingMax": 1.4 },
   // Leaders take sides (F2): when a player speaks out (a trade request), leaders who back management (buy-in /
   // opinionPer >= backs) soften it, leaders against it (<= against) spread `spread` unrest to their groups.
   "sides": { "backs": 4, "against": -4, "dampen": 0.5, "spread": 1.5, "opinionPer": 5 },

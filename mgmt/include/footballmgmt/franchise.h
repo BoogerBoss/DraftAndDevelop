@@ -70,6 +70,13 @@ void cover_game_day(World& w, const std::string& team, int week);
 // The Tuesday after a game: a group short of healthy players for a third straight game, with two out 2+ games, or with
 // no one left to elevate gets a promotion or a signing for the season (room from the least valuable healthy player).
 void cover_week(World& w, const std::string& team);
+// A lasting hole's choices (your to-do, Rob 2026-12-09): the practice squad's best there, then up to 2 more free agents
+// (the staff's pick among them first when it's a free agent). At most 3.
+std::vector<std::string> cover_options(World& w, const std::string& team, const std::string& group);
+// Who'd go to make room on a full 53 for cover at `group` (the least valuable healthy player, never one at `group`).
+Player* cover_room_candidate(World& w, const std::string& team, const std::string& group);
+// The move: room if the 53 is full, then the promotion or the signing (counted for the soak). "" or why not.
+std::string cover_sign(World& w, const std::string& team, const std::string& group, const std::string& playerId);
 // In season, daily: an AI practice squad below its size signs young players, the groups it keeps a body at first.
 void practice_squad_restock(World& w, const std::string& team);
 // Camp, every few days: an AI group too thin to practise signs camp bodies (a swap when the 90 are full).

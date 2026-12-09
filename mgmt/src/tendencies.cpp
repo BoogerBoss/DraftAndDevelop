@@ -25,14 +25,18 @@ int trait_v(const PlayerDefs& d, const Player& p, const std::string& k)
     return i >= 0 && static_cast<std::size_t>(i) < p.personality.size() ? p.personality[static_cast<std::size_t>(i)] : 10;
 }
 
-double body_z(const PlayerDefs& d, const Json& T, const Player& p, const std::string& what)
+// #184 12: against his body group's averages (person-bible Part 12; speed: the speed roll's typical)
+double body_z(const PlayerDefs& d, const Json&, const Player& p, const std::string& what)
 {
-    const Json& B = T.at("body").at(what);
-    const std::string g = B.contains(p.group) ? p.group : "ST";
-    const double mean = B.value(g, 0.0);
-    if (what == "speed") return (p.ratings[static_cast<std::size_t>(d.rating("speed"))] - mean) / 8.0;
-    if (what == "height") return (p.body.heightIn - mean) / 2.0;
-    return (p.body.weightLb - mean) / 20.0;
+    const std::string bg = p.body.group.empty() ? d.body_group(p.group, p.position) : p.body.group;
+    const BodyDef& b = d.body(bg);
+    if (what == "speed") {
+        const int si = d.rating("speed");
+        const RollDef* r = d.roll(si, bg);
+        return (p.ratings[static_cast<std::size_t>(si)] - (r ? r->typical : 75.0)) / 8.0;
+    }
+    if (what == "height") return (p.body.heightIn - b.height.mean) / 2.0;
+    return (p.body.weightLb - b.weight.mean) / 20.0;
 }
 
 double share(double v, double at1) { return at1 + (1.0 - at1) * (std::clamp(v, 1.0, 20.0) - 1.0) / 19.0; }

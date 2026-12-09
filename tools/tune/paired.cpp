@@ -254,16 +254,16 @@ int avg_i(std::initializer_list<int> v)
 bool set_skill(SkillRatings& s, const std::string& c, int d, bool defender)
 {
     static const std::map<std::string, int SkillRatings::*> direct = {
-        {"speed", &SkillRatings::speed}, {"acceleration", &SkillRatings::acceleration}, {"agility", &SkillRatings::agility},
-        {"change_of_direction", &SkillRatings::change_of_direction}, {"catching", &SkillRatings::hands}, {"anticipation", &SkillRatings::anticipation},
-        {"play_recognition", &SkillRatings::play_recognition}, {"pursuit", &SkillRatings::pursuit}, {"hustle", &SkillRatings::hustle},
+        {"speed", &SkillRatings::speed}, {"acceleration", &SkillRatings::acceleration}, {"quickness", &SkillRatings::agility},
+        {"change_of_direction", &SkillRatings::change_of_direction}, {"catching", &SkillRatings::hands}, {"trigger", &SkillRatings::anticipation},
+        {"reading_offense", &SkillRatings::play_recognition}, {"pursuit", &SkillRatings::pursuit}, {"hustle", &SkillRatings::hustle},
         {"route_squeeze", &SkillRatings::route_squeeze}, {"catch_in_traffic", &SkillRatings::catch_traffic}, {"hand_fighting", &SkillRatings::hand_fighting},
-        {"ball_tracking", &SkillRatings::ball_tracking}, {"jumping_reach", &SkillRatings::jumping_reach}, {"break_tackle", &SkillRatings::break_tackle},
+        {"ball_tracking", &SkillRatings::ball_tracking}, {"jumping", &SkillRatings::jumping_reach}, {"break_tackle", &SkillRatings::break_tackle},
         {"stiff_arm", &SkillRatings::stiff_arm}, {"balance", &SkillRatings::balance}, {"vision", &SkillRatings::vision},
         {"ball_security", &SkillRatings::ball_security}, {"tackling", &SkillRatings::tackling}, {"block_shedding", &SkillRatings::block_shedding},
         {"hit_power", &SkillRatings::hit_power}, {"man_coverage", &SkillRatings::man_coverage}, {"press", &SkillRatings::press},
         {"release", &SkillRatings::release}, {"zone_coverage", &SkillRatings::zone_coverage}, {"coverage_footwork", &SkillRatings::coverage_footwork},
-        {"flip_hips", &SkillRatings::flip_hips}, {"finding_space", &SkillRatings::coverage_recognition},
+        {"flip_hips", &SkillRatings::flip_hips}, {"reading_defense", &SkillRatings::coverage_recognition},
         {"coverage_recognition", &SkillRatings::coverage_recognition}, {"scheme_discipline", &SkillRatings::scheme}, {"pre_snap", &SkillRatings::presnap},
         {"blocking_in_space", &SkillRatings::blocking}, {"returns", &SkillRatings::returns}};
     if (const auto it = direct.find(c); it != direct.end()) {
@@ -275,7 +275,7 @@ bool set_skill(SkillRatings& s, const std::string& c, int d, bool defender)
         s.route_running = avg_i({s.routes_r(0), s.routes_r(1), s.routes_r(2)});
         return true;
     }
-    if (c == "spectacular_catch" && !defender) {
+    if (c == "acrobatic_catch" && !defender) {
         s.ball_skills = d;
         return true;
     }
@@ -292,7 +292,7 @@ bool set_skill(SkillRatings& s, const std::string& c, int d, bool defender)
         s.elusiveness = avg_i({s.spin, s.dead_leg, s.jump_cut, s.hurdle, s.stop_go});
         return true;
     }
-    if (c == "trucking") {
+    if (c == "leg_drive") {
         s.trucking = s.leg_drive = d;
         return true;
     }
@@ -304,8 +304,8 @@ bool set_blocker(LinemanRatings& l, const std::string& c, int d)
     static const std::map<std::string, int LinemanRatings::*> direct = {
         {"strength", &LinemanRatings::strength}, {"run_block_footwork", &LinemanRatings::run_footwork},
         {"run_block_technique", &LinemanRatings::run_technique}, {"run_block_power", &LinemanRatings::run_power}, {"balance", &LinemanRatings::balance},
-        {"anticipation", &LinemanRatings::anticipation}, {"pre_snap", &LinemanRatings::presnap}, {"pursuit", &LinemanRatings::pursuit},
-        {"speed", &LinemanRatings::speed}, {"acceleration", &LinemanRatings::acceleration}, {"agility", &LinemanRatings::agility},
+        {"trigger", &LinemanRatings::anticipation}, {"pre_snap", &LinemanRatings::presnap}, {"pursuit", &LinemanRatings::pursuit},
+        {"speed", &LinemanRatings::speed}, {"acceleration", &LinemanRatings::acceleration}, {"quickness", &LinemanRatings::agility},
         {"change_of_direction", &LinemanRatings::change_of_direction}, {"pass_block_power", &LinemanRatings::power_moves},
         {"anchor", &LinemanRatings::anchor}, {"lead_block", &LinemanRatings::lead_block}, {"scheme_discipline", &LinemanRatings::scheme}};
     if (const auto it = direct.find(c); it != direct.end()) {
@@ -324,9 +324,9 @@ bool set_rusher(LinemanRatings& l, const std::string& c, int d)
 {
     static const std::map<std::string, int LinemanRatings::*> direct = {
         {"strength", &LinemanRatings::strength}, {"get_off", &LinemanRatings::footwork}, {"balance", &LinemanRatings::balance},
-        {"play_recognition", &LinemanRatings::anticipation}, {"pursuit", &LinemanRatings::pursuit}, {"speed", &LinemanRatings::speed},
-        {"acceleration", &LinemanRatings::acceleration}, {"agility", &LinemanRatings::agility}, {"change_of_direction", &LinemanRatings::change_of_direction},
-        {"power_rush", &LinemanRatings::power_moves}, {"anchor", &LinemanRatings::anchor}, {"jumping_reach", &LinemanRatings::jumping_reach},
+        {"reading_offense", &LinemanRatings::anticipation}, {"pursuit", &LinemanRatings::pursuit}, {"speed", &LinemanRatings::speed},
+        {"acceleration", &LinemanRatings::acceleration}, {"quickness", &LinemanRatings::agility}, {"change_of_direction", &LinemanRatings::change_of_direction},
+        {"power_rush", &LinemanRatings::power_moves}, {"anchor", &LinemanRatings::anchor}, {"jumping", &LinemanRatings::jumping_reach},
         {"speed_rush", &LinemanRatings::speed_rush}, {"double_teams", &LinemanRatings::double_teams}, {"scheme_discipline", &LinemanRatings::scheme}};
     if (const auto it = direct.find(c); it != direct.end()) {
         l.*(it->second) = d;
@@ -355,16 +355,16 @@ bool set_qb(QbRatings& q, const std::string& c, int d)
         q.accuracy = avg_i({q.acc_short, q.acc_medium, q.acc_deep});
     } else if (c == "pocket_presence") q.pocket = d;
     else if (c == "pre_snap") mental(&QbRatings::presnap);
-    else if (c == "coverage_recognition" || c == "play_recognition") mental(&QbRatings::recognition);
+    else if (c == "coverage_recognition" || c == "reading_offense") mental(&QbRatings::recognition);
     else if (c == "progressions") mental(&QbRatings::progressions);
-    else if (c == "anticipation") mental(&QbRatings::anticipation);
+    else if (c == "trigger") mental(&QbRatings::anticipation);
     else if (c == "throw_under_pressure") q.under_pressure = d;
     else if (c == "release_speed") q.release_speed = d;
     else if (c == "throw_on_run") q.on_run = d;
     else if (c == "play_fake") q.play_fake = d;
     else if (c == "break_sack") q.break_sack = d;
     else if (c == "acceleration") q.acceleration = d;
-    else if (c == "agility") q.agility = d;
+    else if (c == "quickness") q.agility = d;
     else if (c == "change_of_direction") q.change_of_direction = d;
     else return false;
     return true;
@@ -374,12 +374,12 @@ bool set_qb(QbRatings& q, const std::string& c, int d)
 bool pass_card(const std::string& c)
 {
     static const std::set<std::string> p = {"catching", "short_routes", "medium_routes", "deep_routes", "release", "catch_in_traffic", "hand_fighting",
-                                            "spectacular_catch", "ball_tracking", "finding_space", "coverage_recognition", "pass_block_footwork",
+                                            "acrobatic_catch", "ball_tracking", "reading_defense", "coverage_recognition", "pass_block_footwork",
                                             "pass_block_technique", "pass_block_power", "man_coverage", "zone_coverage", "press", "coverage_footwork",
                                             "flip_hips", "route_squeeze", "pass_breakups", "interceptions", "speed_rush", "technique_rush", "get_off",
                                             "power_rush", "short_accuracy", "medium_accuracy", "deep_accuracy", "arm_strength", "progressions",
                                             "throw_under_pressure", "pocket_presence", "release_speed", "throw_on_run", "break_sack", "play_fake",
-                                            "jumping_reach"};
+                                            "jumping"};
     return p.count(c) > 0;
 }
 bool run_card(const std::string& c)
@@ -457,41 +457,41 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& slot_cards(
 {
     static const std::vector<std::pair<std::string, std::vector<std::string>>> v = {
         {"QB", {"short_accuracy", "medium_accuracy", "deep_accuracy", "arm_strength", "progressions", "throw_under_pressure", "pocket_presence",
-                "anticipation", "release_speed", "throw_on_run", "play_recognition", "pre_snap", "break_sack", "play_fake", "acceleration", "agility"}},
-        {"back", {"acceleration", "vision", "speed", "agility", "change_of_direction", "balance", "ball_security", "break_tackle", "trucking", "stiff_arm",
-                  "spin", "dead_leg", "jump_cut", "stop_and_go", "hurdle", "catching", "short_routes", "anticipation", "play_recognition",
-                  "finding_space"}},
+                "trigger", "release_speed", "throw_on_run", "reading_offense", "pre_snap", "break_sack", "play_fake", "acceleration", "quickness"}},
+        {"back", {"acceleration", "vision", "speed", "quickness", "change_of_direction", "balance", "ball_security", "break_tackle", "leg_drive", "stiff_arm",
+                  "spin", "dead_leg", "jump_cut", "stop_and_go", "hurdle", "catching", "short_routes", "trigger", "reading_offense",
+                  "reading_defense"}},
         {"outside WR", {"speed", "catching", "release", "hand_fighting", "deep_routes", "medium_routes", "short_routes", "ball_tracking", "acceleration",
-                        "catch_in_traffic", "spectacular_catch", "jumping_reach", "anticipation", "finding_space", "agility", "change_of_direction",
+                        "catch_in_traffic", "acrobatic_catch", "jumping", "trigger", "reading_defense", "quickness", "change_of_direction",
                         "vision", "ball_security", "blocking_in_space"}},
-        {"slot WR", {"short_routes", "catching", "finding_space", "agility", "change_of_direction", "acceleration", "medium_routes", "catch_in_traffic",
-                     "speed", "release", "vision", "play_recognition", "ball_security", "deep_routes"}},
-        {"TE (catching)", {"catching", "catch_in_traffic", "short_routes", "medium_routes", "finding_space", "release", "speed", "acceleration",
-                           "jumping_reach", "spectacular_catch", "deep_routes", "hand_fighting", "blocking_in_space"}},
+        {"slot WR", {"short_routes", "catching", "reading_defense", "quickness", "change_of_direction", "acceleration", "medium_routes", "catch_in_traffic",
+                     "speed", "release", "vision", "reading_offense", "ball_security", "deep_routes"}},
+        {"TE (catching)", {"catching", "catch_in_traffic", "short_routes", "medium_routes", "reading_defense", "release", "speed", "acceleration",
+                           "jumping", "acrobatic_catch", "deep_routes", "hand_fighting", "blocking_in_space"}},
         {"TE (blocking)", {"run_block_power", "run_block_technique", "run_block_footwork", "pass_block_power", "pass_block_technique", "strength",
                            "lead_block"}},
         {"fullback", {"lead_block", "run_block_power", "strength", "run_block_technique", "pass_block_power", "pass_block_technique"}},
         {"left tackle", {"pass_block_technique", "pass_block_footwork", "pass_block_power", "run_block_power", "run_block_technique", "strength", "balance",
-                         "run_block_footwork", "agility", "anticipation", "anchor"}},
+                         "run_block_footwork", "quickness", "trigger", "anchor"}},
         {"left guard", {"run_block_power", "run_block_technique", "pass_block_power", "pass_block_technique", "strength", "run_block_footwork",
-                        "pass_block_footwork", "balance", "anticipation", "anchor"}},
+                        "pass_block_footwork", "balance", "trigger", "anchor"}},
         {"centre", {"pre_snap", "run_block_technique", "pass_block_technique", "run_block_power", "run_block_footwork", "pass_block_power",
-                    "pass_block_footwork", "strength", "anticipation", "anchor"}},
-        {"defensive tackle", {"anchor", "double_teams", "strength", "power_rush", "get_off", "technique_rush", "acceleration", "play_recognition",
+                    "pass_block_footwork", "strength", "trigger", "anchor"}},
+        {"defensive tackle", {"anchor", "double_teams", "strength", "power_rush", "get_off", "technique_rush", "acceleration", "reading_offense",
                               "pursuit", "speed_rush", "speed"}},
-        {"edge", {"speed_rush", "get_off", "technique_rush", "acceleration", "power_rush", "speed", "pursuit", "agility", "strength", "anchor",
-                  "play_recognition", "jumping_reach"}},
-        {"Mike", {"tackling", "play_recognition", "block_shedding", "pursuit", "pre_snap", "zone_coverage", "speed", "anticipation", "hit_power",
+        {"edge", {"speed_rush", "get_off", "technique_rush", "acceleration", "power_rush", "speed", "pursuit", "quickness", "strength", "anchor",
+                  "reading_offense", "jumping"}},
+        {"Mike", {"tackling", "reading_offense", "block_shedding", "pursuit", "pre_snap", "zone_coverage", "speed", "trigger", "hit_power",
                   "acceleration", "man_coverage", "coverage_footwork", "change_of_direction", "pass_breakups"}},
-        {"base linebacker", {"tackling", "pursuit", "block_shedding", "zone_coverage", "play_recognition", "speed", "man_coverage", "hit_power",
+        {"base linebacker", {"tackling", "pursuit", "block_shedding", "zone_coverage", "reading_offense", "speed", "man_coverage", "hit_power",
                              "acceleration", "change_of_direction"}},
         {"outside CB", {"man_coverage", "flip_hips", "speed", "press", "route_squeeze", "zone_coverage", "pass_breakups", "acceleration", "interceptions",
-                        "jumping_reach", "anticipation", "ball_tracking", "tackling"}},
-        {"nickel CB", {"coverage_footwork", "man_coverage", "zone_coverage", "change_of_direction", "agility", "acceleration", "tackling", "pass_breakups",
-                       "play_recognition", "speed"}},
-        {"deep safety", {"zone_coverage", "speed", "play_recognition", "anticipation", "interceptions", "pass_breakups", "pursuit", "tackling",
+                        "jumping", "trigger", "ball_tracking", "tackling"}},
+        {"nickel CB", {"coverage_footwork", "man_coverage", "zone_coverage", "change_of_direction", "quickness", "acceleration", "tackling", "pass_breakups",
+                       "reading_offense", "speed"}},
+        {"deep safety", {"zone_coverage", "speed", "reading_offense", "trigger", "interceptions", "pass_breakups", "pursuit", "tackling",
                          "flip_hips", "route_squeeze", "man_coverage", "coverage_footwork", "pre_snap"}},
-        {"box safety", {"tackling", "block_shedding", "pursuit", "play_recognition", "hit_power", "zone_coverage", "man_coverage", "speed",
+        {"box safety", {"tackling", "block_shedding", "pursuit", "reading_offense", "hit_power", "zone_coverage", "man_coverage", "speed",
                         "coverage_footwork", "change_of_direction"}},
     };
     return v;
@@ -535,7 +535,7 @@ int centre(const Slot& sl, const std::string& c)
     if (c == "speed") return lv.speed;
     if (c == "balance") return lv.balance;
     if (c == "strength") return lv.strength;
-    if (c == "jumping_reach" && (sl.kind == Kind::Skill || sl.kind == Kind::Defender)) return lv.jump; // (a rusher's is against his position)
+    if (c == "jumping" && (sl.kind == Kind::Skill || sl.kind == Kind::Defender)) return lv.jump; // (a rusher's is against his position)
     return 75;
 }
 // The dose 55 / 75 / 95 as this slot's value: 55 / 75 / 95 flat, or (realistic) its centre -10 / 0 / +10.

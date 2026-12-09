@@ -596,25 +596,64 @@ void cover_week(World& w, const std::string& team)
         if (tf.coverStreak[g] < streakTo && out < outAt && !noneToLift) continue;
         // who comes: his own practice squad first, else the best free agent there worth a spot
         Player* in = best_on_squad(w, team, g, false);
-        const bool promote = in != nullptr;
         if (!in) in = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue);
         if (!in) continue;
         const bool fromList = w.lastFaFromList;
-        if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
-            Player* c = cut_candidate(w, team, "", true); // the least valuable healthy player, never the hurt
-            if (!c || c->group == g) continue;
-            const bool stash = would_stash(w, team, *c);
-            const std::string id = c->id;
-            if (!release_player(w, team, id, "made room: cover at " + g).empty()) continue;
-            ++w.coverReleased;
-            if (stash) { w.stashes[id] = team; ++w.coverStashed; }
+        if (w.coverGate) { // a game session holds it for the user: the staff's pick and the other choices (a to-do)
+            CoverMove m{"sign", team, in->id, g, cover_options(w, team, g)};
+            if (w.coverGate(w, m)) continue;
         }
-        if ((promote ? promote_from_practice_squad(w, team, in->id) : sign_player(w, team, in->id, Status::Roster)).empty()) {
-            if (promote) ++w.coverPromoted;
-            else { ++w.coverSigned; ++w.inSeasonSignings; w.shortFromList += fromList; }
-            tf.coverStreak[g] = 0;
-        }
+        if (cover_sign(w, team, g, in->id).empty()) w.shortFromList += fromList && in->status != Status::PracticeSquad;
     }
+}
+
+std::vector<std::string> cover_options(World& w, const std::string& team, const std::string& g)
+{
+    std::vector<std::string> out;
+    if (const Player* ps = best_on_squad(w, team, g, false)) out.push_back(ps->id);
+    // the best free agents there worth a spot who'd sign (the emergency list's pick first, as the staff would)
+    if (const Player* fa = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue)) out.push_back(fa->id);
+    std::vector<const Player*> pool;
+    for (const auto& p : w.st.players)
+        if (p.status == Status::FreeAgent && p.group == g && w.value(p, team) >= w.policy.inSeasonSignMinimumValue &&
+            std::find(out.begin(), out.end(), p.id) == out.end() && takes_in_season_offer(w, team, p))
+            pool.push_back(&p);
+    std::stable_sort(pool.begin(), pool.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
+    for (const Player* p : pool) {
+        if (out.size() >= 3) break;
+        out.push_back(p->id);
+    }
+    return out;
+}
+
+Player* cover_room_candidate(World& w, const std::string& team, const std::string& g)
+{
+    if (w.count(team, Status::Roster) < w.rules.roster.rosterSize) return nullptr;
+    Player* c = cut_candidate(w, team, "", true); // the least valuable healthy player, never the hurt
+    return c && c->group != g ? c : nullptr;
+}
+
+std::string cover_sign(World& w, const std::string& team, const std::string& g, const std::string& playerId)
+{
+    Player* in = w.player(playerId);
+    if (!in) return "no player " + playerId;
+    const bool promote = in->status == Status::PracticeSquad && in->teamId == team;
+    if (!promote && in->status != Status::FreeAgent) return in->name() + " is no longer available";
+    if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
+        Player* c = cover_room_candidate(w, team, g);
+        if (!c) return "no room on the 53 (every healthy player left is needed at " + g + ")";
+        const bool stash = would_stash(w, team, *c);
+        const std::string id = c->id;
+        if (const std::string e = release_player(w, team, id, "made room: cover at " + g); !e.empty()) return e;
+        ++w.coverReleased;
+        if (stash) { w.stashes[id] = team; ++w.coverStashed; }
+    }
+    const std::string e = promote ? promote_from_practice_squad(w, team, playerId) : sign_player(w, team, playerId, Status::Roster);
+    if (!e.empty()) return e;
+    if (promote) ++w.coverPromoted;
+    else { ++w.coverSigned; ++w.inSeasonSignings; }
+    w.teams.at(team).coverStreak[g] = 0;
+    return "";
 }
 
 void practice_squad_restock(World& w, const std::string& team)
