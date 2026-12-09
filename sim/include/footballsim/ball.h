@@ -20,12 +20,20 @@ struct Ball {
     BodyId holder = kNoBody;
     Vec3 pos;
     Vec3 vel;
+    Scalar drag = 0; // #184 item 97: linear air drag (1/s) - a pass's kPassDrag; kicks fly without it (0)
 };
+
+// #184 item 97 (marked for tuning): a pass's air drag, 0.03/s - max-effort range about 80 / 66 / 53 / 43 yd at arm
+// 99 / 75 / 50 / 30 (62 / 56 / 50 / 45 mph).
+inline constexpr Scalar kPassDrag = Scalar(0.03);
+
+// Where a ball in flight is t seconds on (gravity and its drag; no ground).
+Vec3 ball_pos_at(const Ball& b, Scalar t);
 
 inline constexpr Scalar kReleaseHeight = Scalar(1.9); // QB's hand at release
 inline constexpr Scalar kCatchHeight = Scalar(1.3);   // where a pass is aimed: the chest
 
-// One tick of flight: gravity only for now (drag and spin later). Returns true while the ball
+// One tick of flight: gravity and the ball's linear drag (exact over the tick; no spin). Returns true while the ball
 // is still in the air; on reaching the ground it's left at z = 0.
 bool step_ball(Ball& b, Scalar dt = kTickDt);
 
@@ -46,6 +54,7 @@ struct ThrowSolution {
 };
 
 // Velocity that takes a ball from `from` to `to` thrown at no more than `max_speed` m/s.
-ThrowSolution solve_throw(Vec3 from, Vec3 to, Scalar max_speed, ThrowType type);
+// drag: the ball's linear drag (kPassDrag for a pass; 0 = gravity only).
+ThrowSolution solve_throw(Vec3 from, Vec3 to, Scalar max_speed, ThrowType type, Scalar drag = 0);
 
 } // namespace fsim

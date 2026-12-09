@@ -45,7 +45,8 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | 6 | #184 group B: one speed scale from the 40, the push running free from the 10-yard split, quickness and change of direction from the shuttle and 3-cone, no line squeeze on movement, no jump-cut blend, speed out of the stand-ins; the stretch for the line by arm length (Part 7) | 5fd5376 | step6-groupB.txt: 15.7 pts, 4.00 ypc, 1.93 sacks, 49.3% comp |
 | 7 | #184 group F: one reaction lag, the man break, decisions cut, stand-ins out, steep reads, the heavy look, blockers recognise then react, pursuit reads the carrier, precision every play, busts on a curve, minor freelancing, the contain choice, pre-snap reads (checks, flip, receivers, the back, the hot, disguise, the centre, the defensive call), leadership, motor | 5e0c0c4 | step7-groupF.txt: 16.6 pts, 4.27 ypc, 1.62 sacks, 51.8% comp, 1.00 INT |
 | 8 | #184 group G: the miss, rubs, the catch window, man or zone one curve, missing the help, the option read, a wrong branch's switch, route depth by the break, turn rate by it, the reaction to route running dormant, catching in stride continuous, the five-outcome release | 2ef455d | step8-groupG.txt: 21.1 pts, 4.20 ypc, 1.85 sacks, 51.7% comp, 0.72 INT |
-| 9 | #184 group H, part 1: the breaking point, feeling the rush, no flat tops, under fire, reads (the miss both ways, no eye lag, time on a read, the last read), intentional grounding called, the radar scale, bullets by distance, placement (away, tight windows, on the run, direction, heat), hit as he throws, the sell, throwing hand | (this step) | step9-groupH1.txt: 18.9 pts, 3.98 ypc, 1.75 sacks, 50.6% comp, 0.80 INT |
+| 9 | #184 group H, part 1: the breaking point, feeling the rush, no flat tops, under fire, reads (the miss both ways, no eye lag, time on a read, the last read), intentional grounding called, the radar scale, bullets by distance, placement (away, tight windows, on the run, direction, heat), hit as he throws, the sell, throwing hand | 3545a90 | step9-groupH1.txt: 18.9 pts, 3.98 ypc, 1.75 sacks, 50.6% comp, 0.80 INT |
+| 10 | #184 group H, part 2: the rated slide, eyes dropping, locking on, leaving early, pressure mode (in/out, ordered looks, the pick), air drag, knowing his arm, the miss in 3D, the pump (when, its victims) | (this step) | step10-groupH2.txt: 18.6 pts, 4.21 ypc, 1.38 sacks, 47.1% comp, 1.05 INT |
 
 ## Tests marked "re-check at final tuning"
 
@@ -71,6 +72,8 @@ Marked `* doctest::may_fail()` with a comment; never loosened:
 | "style stats: each man's line adds up to the team's" (one game's back 1 carry, needs 2+) | test_tendencies.cpp | 7 | one game's luck moved |
 | "mesh gets man defenders picked; verticals don't" (0.196 a play, needs 0.2) | test_pressure.cpp | 8 | the miss and the rub read |
 | "#89 T3-28/29: the downfield contest: a squeezing corner keeps a faster receiver..." (squeeze 95 22.96 yd vs 21.72) | test_ratings_wiring.cpp | 9 | the radar scale and the miss (H) |
+| "#98 pump fakes: the AI QB pumps at a covered read..." (pumped 12 of 468, needs over 3%; biters count updated to the new rule) | test_player_intelligence.cpp | 10 | the pump's conditions (113) |
+| "Heat (rulebook 14): ...pocket presence halves what it costs" (95 vs 75 felt 0.160 / 0.195, needs under 0.8) | test_ratings_wiring.cpp | 10 | pressure mode (90-93) |
 | "the slip screen: the line lets its men go and leads the back" (RB screen 57% complete, needs 70%) | test_screens.cpp | 5 | the catch's base (items 136, 146) |
 | "against Cover 3, runs from 12 and 21 make about what 11 does" (21 5.05 vs 11 5.64: 0.59 under, must be within 0.5) | test_personnel.cpp | 2 | the ball-carrier items |
 
@@ -165,6 +168,12 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
   64 (its reads), 65** built, step 7. **35** kept (re-tune at the end). **38, 46, 63, 64 (rename)** wait for the
   renames. **39, 44** wait for role grades. **45** waits for the concepts. **51** part (zone drops). **57** part.
   **66** waits for management.
+- **Sim 80, 81, 88, 89, 90-93, 97, 100, 103, 112, 113** built, step 10 (with 78's x0.6 slip for an unfelt rusher).
+  **98 not built:** the ball pick needs each route's allowed balls (the Passing Scheme Bible's Ball field), which the
+  concepts don't carry yet - it waits for that data. The pick under pressure (93) uses a fixed weighing; the
+  situation term waits for the game-situation hook.
+- Another session (Tweaks and fixes, branch fixes/audit-2026-12-09, uncommitted) changes passplay.h/.cpp, qbread.cpp,
+  routes.cpp, contact.h/.cpp, kickplay and game.h: expect merge conflicts there when this branch meets main.
 - **Sim 77, 78, 79, 82, 83 (with 114), 84, 85, 86, 87, 94, 95 (the legal spots; the pick's weighing comes with 93),
   96, 99, 104, 105, 106, 107, 108, 109, 110, 111** built, step 9. **101, 102** wait for the final tuning (102 is a
   re-fit to on-target rates).

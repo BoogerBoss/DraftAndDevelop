@@ -1618,6 +1618,34 @@ Every number marked for the final tuning (measured at batch end); ratings at 99 
   forward) hits the throw: the miss x2.0 / 2.4 / 2.8 / 3.2, ball speed -20 / 27 / 33 / 38% by throw under pressure;
   before that it stays a sack.
 - **The sell** (item 111): +0.12 / 0 / -0.10 / -0.18 s by play fake, +-0.05 s a play; the rush's half stays.
+- **The rated slide** (item 80): the smallest move that works, right 90 / 80 / 65 / 50% by pocket presence (a roll
+  every 0.3 s); wrong is too small (he holds 0.3 s, or steps up late) or too big (he bails early, back and away, or
+  escapes when a step up would do), or with the front not clear he climbs into the interior rush.
+- **Eyes downfield while moving** (item 81): each slide, step up or escape, his eyes drop 10 / 25 / 45 / 65%: his read is
+  lost for 0.3-0.6 s, then he restarts it.
+- **Locks on** (item 88): on his first read 5 / 12 / 25 / 40% he stays 0.3-0.6 s past its time; the defence's
+  eye-follow x1.5 while he stares; then he forces it (half the time, a man there) or moves on late.
+- **Leaves a read early** (item 89): on a timing read 5 / 10 / 20 / 30% he moves on 0.1 s before it opens; the next
+  read starts late by the switch time.
+- **Pressure mode** (items 90-93, one branch for both QBs): in at his breaking point; out once the felt heat stays
+  under 0.35 for 0.3 s (in the pocket he restarts his read; out of it, never back to the drawn reads). Ordered looks:
+  the current read (bar 0.3 m easier), the hot, the checkdowns, then his side nearest first, then the other; each look
+  costs the switch time and carries the window miss. No throw by the end of the looks, or a free rusher within
+  1.6 + 1.2 x (pocket presence - 0.75) m: one pick - extend (if the lane looks open, by speed and the scramble lean),
+  throw it away (low if it would be grounding, by the throw-away lean) or eat it - right 90 / 80 / 65 / 50% by pocket
+  presence. (The old "anyone clearly open, else away" branches, the classic QB's included, are gone.)
+- **Air drag** (item 97): a pass carries linear drag 0.03/s; max-effort range 80 / 66 / 53 / 43 yd at arm 99 / 75 /
+  50 / 30. Kicks fly without it.
+- **Knowing his arm** (item 100): a read past his game range (70 / 56 / 43 / 33 yd) is passed over; misjudged 5 / 10 /
+  20 / 30% of plays by progressions, x(0.6 + 0.8 x throws deep).
+- **The miss in 3D** (item 103): random every way, long-short / wide / high-low shares bullet 0.6 / 0.7 / 1.0, touch
+  0.9 / 0.7 / 0.7, lob 1.0 / 0.7 / 0.4; the receiver meets it at the height it was thrown to (within his reach).
+- **The pump** (items 112, 113): only at a zone sitter, with a receiver deeper than the target to go to, under his
+  breaking point and no free rusher within 3 yd; x(0.5 + progressions) of the old rate (to be scaled to 3-5% of
+  dropbacks). Its victims: every zone defender whose landmark is within 12 yd of the target, and the deep safety; man
+  defenders don't move.
+- Not built: **98** (the ball picked from the moment needs the routes' allowed-ball field, which the concepts don't
+  carry yet); **101, 102** wait for the final tuning.
 
 ## 15. The catch
 

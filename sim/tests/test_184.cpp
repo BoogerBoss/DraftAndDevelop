@@ -2,6 +2,11 @@
 // names its item.
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+
+#include "footballsim/ball.h"
 #include "footballsim/body.h"
 #include "footballsim/curve.h"
 #include "footballsim/energy.h"
@@ -159,4 +164,74 @@ TEST_CASE("#184 item 157: the release is one five-outcome contest; a better rele
     // At 99, 29% get off free (beaten or clean) and 26% are held (jammed or rerouted); at 30, 1% and 77%.
     CHECK(double(good[1] + good[2]) / pressed_g > double(poor[1] + poor[2]) / pressed_p + 0.15);
     CHECK(double(poor[4] + poor[5]) / pressed_p > double(good[4] + good[5]) / pressed_g + 0.3);
+}
+
+TEST_CASE("#184 item 97: air drag - max-effort range by arm, and the flight solve still lands on its spot")
+{
+    // The farthest a ball carries (released at 1.9 m, caught at 1.3 m) at the arm's top speed.
+    auto range_yd = [](Scalar mph) {
+        Scalar best = 0;
+        for (int deg = 20; deg <= 50; ++deg) {
+            Ball b;
+            b.state = BallState::InFlight;
+            b.drag = kPassDrag;
+            b.pos = {0, 0, kReleaseHeight};
+            const Scalar v = mph * Scalar(0.44704), a = Scalar(deg) * Scalar(3.14159265358979) / 180;
+            b.vel = {v * std::cos(a), 0, v * std::sin(a)};
+            Vec3 at;
+            Scalar t = 0;
+            if (ball_arrival(b, kCatchHeight, at, t)) best = std::max(best, at.x / kMetresPerYard);
+        }
+        return best;
+    };
+    const Scalar r99 = range_yd(62), r75 = range_yd(56), r50 = range_yd(50), r30 = range_yd(45);
+    MESSAGE("max-effort range: arm 99 " << r99 << " yd, 75 " << r75 << ", 50 " << r50 << ", 30 " << r30);
+    CHECK(r99 == doctest::Approx(80).epsilon(0.04));
+    CHECK(r75 == doctest::Approx(65).epsilon(0.04));
+    CHECK(r50 == doctest::Approx(52).epsilon(0.04));
+    CHECK(r30 == doctest::Approx(42).epsilon(0.05));
+    // The solve with drag: the ball stepped tick by tick passes within 0.15 m of its target, and ball_arrival agrees.
+    const Vec3 from{0, 0, kReleaseHeight}, to{yards(35), yards(8), kCatchHeight};
+    const ThrowSolution sol = solve_throw(from, to, 25, ThrowType::Touch, kPassDrag);
+    REQUIRE(sol.in_range);
+    Ball b;
+    b.state = BallState::InFlight;
+    b.drag = kPassDrag;
+    b.pos = from;
+    b.vel = sol.velocity;
+    Vec3 at;
+    Scalar arrive = 0;
+    REQUIRE(ball_arrival(b, kCatchHeight, at, arrive));
+    CHECK(length(Vec2{at.x - to.x, at.y - to.y}) < Scalar(0.15));
+    Scalar closest = 1e9;
+    while (step_ball(b)) closest = std::min(closest, length(b.pos - to));
+    CHECK(closest < Scalar(0.15));
+}
+
+TEST_CASE("#184 group H: under pressure he picks extend / away / eat it; a calm pocket QB is sacked less")
+{
+    // Behind a poor line: how often plays reach the pick (item 93), and the sacks, by pocket presence.
+    auto tally = [](int pocket) {
+        std::array<int, 4> pick{};
+        int sacks = 0, grounding = 0;
+        for (int i = 0; i < 240; ++i) {
+            PassSetup s;
+            s.full_line = true;
+            s.play = i % 6;
+            s.coverage = Coverage::Cover3;
+            s.seed = 184930 + std::uint64_t(i);
+            for (LinemanRatings& ol : s.line) ol = LinemanRatings::overall(40, 140);
+            s.qb.pocket = pocket;
+            const PassReport rep = PassPlay(s).run();
+            ++pick[rep.pressure_pick];
+            sacks += rep.outcome == PassOutcome::Sack;
+            grounding += rep.grounding;
+        }
+        MESSAGE("pocket presence " << pocket << ": picks extend " << pick[1] << " away " << pick[2] << " eat " << pick[3] << "; sacks "
+                                   << sacks << ", grounding " << grounding);
+        return std::array<int, 3>{pick[1] + pick[2] + pick[3], sacks, grounding};
+    };
+    const auto good = tally(95), poor = tally(35);
+    CHECK(good[0] + poor[0] > 0); // the pick is reached
+    CHECK(good[1] <= poor[1]);    // the calmer pocket QB is sacked no more often
 }

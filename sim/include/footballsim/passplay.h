@@ -758,6 +758,10 @@ struct PassReport {
     // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
     bool escaped = false;
     bool sack_avoided = false;
+    bool locked_on = false;     // #184 item 88: he locked on to his first read
+    int eyes_dropped = 0;       // #184 item 81: times his eyes dropped while he moved
+    std::uint8_t pressure_pick = 0; // #184 item 93: 0 none, 1 extended, 2 threw it away, 3 ate it
+    Scalar miss_high = 0;       // #184 item 103: the miss's height off the chest (m, + high)
     bool hit_throw = false;     // #184 item 110: a rusher hit him as his arm came forward
     bool grounding = false;     // #184 item 94: intentional grounding called (loss of down, 10 yd or the spot)
     Scalar grounding_back = 0;  // ... the passer's depth behind the line at the throw (yd)
@@ -1335,6 +1339,22 @@ private:
     std::array<bool, 5> presnap_right_{}, presnap_wrong_set_{}; // #184 item 55: each receiver's pre-snap coverage read
     bool back_ids_ = false;
     // #184 group H: the QB's per-play rolls.
+    // #184 items 81, 88, 89: his eyes this play.
+    int lock_state_ = 0;         // item 88: 0 not rolled, 1 no lock, 2 will lock, 3 staring (until lock_until_)
+    Scalar lock_until_ = 0;
+    int early_step_ = -1;        // item 89: the read he leaves early (-1 none rolled yet for this read)
+    bool early_now_ = false;
+    Scalar eyes_down_until_ = -1; // item 81: his eyes dropped while moving
+    bool staring() const { return lock_state_ == 3; }
+    void eyes_drop();
+    // #184 items 90-93: pressure mode.
+    bool in_pressure_ = false;
+    bool pressure_picked_ = false;
+    Scalar calm_since_ = -1, look_at_ = 0;
+    std::array<int, 8> looks_{};
+    int n_looks_ = 0, look_i_ = 0, cur_look_end_ = 0;
+    int slide_next_ = 0, slide_hold_ = -1, climb_until_ = -1; // #184 item 80: the rated slide
+    int arm_judge_ = 0;        // #184 item 100: 0 not rolled, 1 knows his arm, 2 misjudges it this play
     int release_total_ = 0;    // item 110: the windup's length this throw
     bool hit_throw_ = false;   // item 110: hit as the arm came forward
     Scalar heat_swing_ = 0;    // item 77: his felt heat's swing this play (about +-0.15)
@@ -1449,7 +1469,10 @@ private:
     // Phase A6 (pressure.cpp).
     // The pocket (pocket.cpp).
     Input pocket_ai(Input move, Scalar set, bool steps_done);
-    bool maybe_throw_away();
+    bool maybe_throw_away(bool force = false);
+    bool away_would_ground() const;
+    bool lane_open(Vec2 spot, Vec2 mid) const; // #184 item 95: would a throw-away now be intentional grounding?
+    bool pressure_mode(const ReadStep* cur); // #184 items 90-93: the pressure branch (both QBs); true: he acted or holds
     bool slips_sack(BodyId rusher);
     bool escape_ = false, scramble_ = false;
     Vec2 escape_dir_, scramble_dir_;

@@ -1632,25 +1632,8 @@ return move;
     }
     if (t < read_at) return move;
 
-    // Pressure: get it out to the best man, or away, before the hit.
-    if (setup_.full_line && nearest_free_rusher() < yards(2)) {
-        int best = -1;
-        Scalar best_sep = 0;
-        for (int i = 0; i < 5; ++i) {
-            const Scalar s = window_of(i);
-            if (route_ready(i) && s > best_sep && !blocking(i)) {
-best_sep = s;
-best = i;
-            }
-        }
-        const Scalar needed = rating_curve(setup_.qb.pocket, Scalar(1.6), Scalar(1.35), Scalar(1.0), Scalar(0.75)) + (2 * rng01() - 1) * Scalar(0.3); // #184 item 82 // (#89 one owner, Rob 2026-12-02: pocket presence)
-        if (best >= 0 && best_sep > needed) {
-            report_.throw_reason = ThrowReason::Pressure;
-            throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.pocket) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
-            throw_to(pass_concept().progression[0], ThrowType::Bullet, true); // throw it away (the lean: #74)
-        return move;
-    }
+    // Pressure (#184 item 90: the one pressure branch, pressure_mode, folded in from here).
+    if (pressure_mode(nullptr)) return move;
 
     const Scalar d = unit(setup_.qb.progressions_r()); // (#89 one owner, Rob 2026-12-02: progressions: judging each window)
     const PassConcept& c = pass_concept();
@@ -1786,13 +1769,13 @@ type = ThrowType::Touch;
         const Vec2 r = w_.body(receivers_[std::size_t(target)]).pos;
         aim = {yards(4), (r.y >= 0 ? 1 : -1) * (kSideline + 3)};
         // Over everyone's head (1 m above the highest catch): a throwaway is never caught.
-        sol = solve_throw(from, {aim, kMaxCatchHeight + Scalar(1)}, arm, ThrowType::Bullet);
+        sol = solve_throw(from, {aim, kMaxCatchHeight + Scalar(1)}, arm, ThrowType::Bullet, kPassDrag);
     } else {
         // Lead him: where will he be when it gets there? Iterate on the flight time.
         Scalar t = Scalar(0.8);
         for (int k = 0; k < 4; ++k) {
             aim = predict_route(target, t);
-            sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
+            sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type, kPassDrag);
             t = sol.time;
         }
         // His accuracy for this throw (QB realism step 3; 12 section 9): short under 9 m (10 yd) past the
@@ -1829,7 +1812,7 @@ if (dd < nd) {
 const Body& b = w_.body(near);
 const Vec2 away = normalized_or(aim - (b.pos + b.vel * (sol.time * Scalar(0.5))), {1, 0});
 aim += away * (rating_curve(static_cast<int>(std::lround(acc * 100)), Scalar(0.6), Scalar(0.45), Scalar(0.25), Scalar(0.1)) * (1 - nd / Scalar(2.5))); // #184 item 104
-sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
+sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type, kPassDrag);
             }
         }
         // Placement error: grows with distance, worse for poor accuracy and for air under it. #34 fix
@@ -1857,9 +1840,15 @@ sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
             * (1 + moving * (rating_curve(setup_.qb.on_run_r(), Scalar(1.08), Scalar(1.2), Scalar(1.4), Scalar(1.6)) - 1) * run_dir_k(aim));
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
-        aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));
+        // #184 item 103 (marked for tuning): the miss in 3D, random every way - long-short / wide / high-low shares by
+        // ball: bullet 0.6 / 0.7 / 1.0, touch 0.9 / 0.7 / 0.7, lob 1.0 / 0.7 / 0.4 (was 1.0 / 0.7 on the ground).
+        const Scalar s_long = type == ThrowType::Bullet ? Scalar(0.6) : type == ThrowType::Touch ? Scalar(0.9) : Scalar(1.0);
+        const Scalar s_high = type == ThrowType::Bullet ? Scalar(1.0) : type == ThrowType::Touch ? Scalar(0.7) : Scalar(0.4);
+        aim += dir * (normal() * sigma * s_long) + perp(dir) * (normal() * sigma * Scalar(0.7));
+        const Scalar aim_z = clamp(kCatchHeight + normal() * sigma * s_high, Scalar(0.3), kMaxCatchHeight + Scalar(0.6));
         report_.miss = length(aim - intended_);
-        sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
+        report_.miss_high = aim_z - kCatchHeight;
+        sol = solve_throw(from, {aim, aim_z}, speed_for(aim), type, kPassDrag);
     }
 
     // A screen thrown: the line keeps blocking (Rob 2026-11-19; T: with every block let go at the
@@ -1883,8 +1872,10 @@ sol = solve_throw(from, {aim, kCatchHeight}, speed_for(aim), type);
     ball_.pos = from;
     throw_from_ = {from.x, from.y};
     ball_.vel = sol.velocity;
+    ball_.drag = kPassDrag; // #184 item 97
     Scalar arrive_t = 0;
-    if (!ball_arrival(ball_, kCatchHeight, ball_target_, arrive_t)) ball_target_ = {aim, 0};
+    // #184 item 103: he meets it at the height it was thrown to (high or low), within his reach.
+    if (!ball_arrival(ball_, throw_away ? kCatchHeight : clamp(kCatchHeight + report_.miss_high, Scalar(0.5), kMaxCatchHeight), ball_target_, arrive_t)) ball_target_ = {aim, 0};
     phase_ = PlayPhase::BallInAir;
     throw_tick_ = static_cast<int>(w_.tick());
     report_.target = target;
@@ -1953,7 +1944,7 @@ report_.covered_by = k;
         const Scalar lane = rb.params.arm + Scalar(0.1);
         if (side > lane) continue;
         const Scalar t = along / vh;
-        const Scalar z = ball_.pos.z + ball_.vel.z * t - Scalar(0.5) * kGravity * t * t;
+        const Scalar z = ball_pos_at(ball_, t).z;
         bool held = false; // (the blocks are let go at the throw: a lineman still on him)
         for (BodyId o : ol_)
             if (o != kNoBody && length(w_.body(o).pos - rb.pos) < Scalar(1.1)) held = true;
@@ -2639,6 +2630,16 @@ Scalar PassPlay::reach_top(BodyId id) const
     for (std::size_t k = 0; k < 4; ++k)
         if (dl_[k] == id) return top_reach(b.params, setup_.rush[k].jump_r(), timing(setup_.rush[k].anticipation));
     return standing_reach(b.params);
+}
+
+// #184 item 81: each slide, step up or escape, his eyes drop 10 / 25 / 45 / 65% (pocket presence): his read is lost
+// for 0.3-0.6 s, then he restarts it.
+void PassPlay::eyes_drop()
+{
+    if (eyes_down_until_ >= w_.time()) return;
+    if (rng01() >= rating_curve(setup_.qb.pocket, Scalar(0.10), Scalar(0.25), Scalar(0.45), Scalar(0.65))) return;
+    eyes_down_until_ = w_.time() + Scalar(0.3) + Scalar(0.3) * rng01();
+    ++report_.eyes_dropped;
 }
 
 Scalar PassPlay::run_dir_k(Vec2 aim) const
@@ -4658,8 +4659,16 @@ bool PassPlay::pump_fake(int k)
         if (d < on_d) { on_d = d; on = u; }
     }
     if (on < 0) return false; // nobody sitting on it: nothing to pump at
+    // #184 item 113: (a) a zone sitter, not a man defender; (c) another receiver deeper than the pump target to go to;
+    // (d) under his breaking point, with time for it (no free rusher within 3 yd). Then a chance by progressions
+    // (x(0.5 + progressions) of kPumpRate; scaled at the final tuning to 3-5% of dropbacks).
+    if (roles_[std::size_t(on)].job == Job::Man || lock_[std::size_t(on)] == k) return false;
+    bool deeper = false;
+    for (int j = 0; j < 5; ++j)
+        if (j != k && !blocking(j) && w_.body(receivers_[std::size_t(j)]).pos.x > rp.x + yards(3)) deeper = true;
+    if (!deeper || heat_panic() || nearest_free_rusher() < yards(3)) return false;
     pump_done_ = true;        // (one look at it a play, pumped or not)
-    if (kPumpRate <= 0 || rng01() >= kPumpRate) return false;
+    if (kPumpRate <= 0 || rng01() >= kPumpRate * (Scalar(0.5) + unit(setup_.qb.progressions_r()))) return false;
     const int now = static_cast<int>(w_.tick());
     pump_rcv_ = k;
     pump_until_ = now + static_cast<int>(std::lround(kPumpTime * kTicksPerSecond));
@@ -4677,11 +4686,19 @@ bool PassPlay::pump_fake(int k)
         deep = u;
     }
     const Scalar sell = rating_curve(setup_.qb.play_fake_r(), Scalar(0.12), Scalar(0), Scalar(-0.10), Scalar(-0.18), false) + sell_swing_; // #184 item 111
-    for (int u : {on, deep}) {
+    // #184 item 112: its victims are every zone defender whose zone holds or borders the target (his landmark within 12
+    // yd of it), eyes on the QB, and the deep safety nearest it; man defenders don't move.
+    std::vector<int> victims{on, deep};
+    for (int u = 0; u < 7; ++u) {
+        const Job j = roles_[std::size_t(u)].job;
+        if (u == on || u == deep || j == Job::Man || j == Job::Blitz || lock_[std::size_t(u)] >= 0) continue;
+        if (length(anchor(u, 0) - rp) < yards(12)) victims.push_back(u);
+    }
+    for (int u : victims) {
         if (u < 0 || (u == deep && deep == on)) continue;
         const std::size_t i = std::size_t(u);
         if (defenders_[i] == user_def_) continue;                      // the user plays his own eyes
-        if ((roles_[i].job == Job::Man && man_[i] != k) || (lock_[i] >= 0 && lock_[i] != k)) continue; // eyes on his man
+        if (roles_[i].job == Job::Man || (lock_[i] >= 0 && lock_[i] != k)) continue; // eyes on his man (#184 item 112: man defenders don't move)
         const SkillRatings& d = setup_.defenders[i];
         const Scalar pr = unit(d.play_recognition), ag = unit(d.aggression), hk = unit(d.ball_hawk);
         const Scalar from = kPumpReact * (Scalar(1.2) - Scalar(0.4) * ag);

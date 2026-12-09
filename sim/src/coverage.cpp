@@ -1251,7 +1251,8 @@ Vec2 PassPlay::lock_target(int i, int lag) const
 Scalar PassPlay::eye_follow(int i) const
 {
     const Scalar pr = unit(setup_.defenders[std::size_t(i)].play_recognition);
-    return clamp(Scalar(1) + kEyeFollowK * (Scalar(0.75) - pr), kEyeFollowMin, kEyeFollowMax);
+    // #184 item 88: while he stares a read down, the eye-follow x1.5 (placeholder).
+    return clamp(Scalar(1) + kEyeFollowK * (Scalar(0.75) - pr), kEyeFollowMin, kEyeFollowMax) * (staring() ? Scalar(1.5) : Scalar(1));
 }
 
 // #112: the curl-flat and apex players play by leverage rules (section 4: over the top of #2's stem, walling #2); the
@@ -1572,7 +1573,7 @@ Input PassPlay::defender_ai(int i)
         // He undercuts it: the earliest point of the ball's path (in reach of his hands' height)
         // he can get to before it does.
         for (Scalar t = Scalar(0.05); t < Scalar(3); t += Scalar(0.05)) {
-            const Vec3 p = ball_.pos + ball_.vel * t + Vec3{Scalar(0), Scalar(0), -Scalar(0.5) * kGravity * t * t};
+            const Vec3 p = ball_pos_at(ball_, t);
             if (p.z < Scalar(0.2)) break;
             if (p.z > Scalar(2.6) || p.x < yards(1)) continue;
             const Vec2 at{p.x, p.y};
