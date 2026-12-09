@@ -934,3 +934,12 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     (passplay.cpp:1282-1285, the seal's 2958): footwork for arrival, technique for the sustain. Holding chance in the
     two shed bands from penalty proneness (today only on a run_beaten or a torn link). Penetration moves to run block
     footwork's entry.
+20. **Run block footwork** (Locked 2026-12-09): **the position contest** (new): at the snap for every in-line run
+    block, footwork against get-off (on the line) or reading the offense and trigger (off the ball), in five bands
+    (wins clean / fit / even / late / beaten; the Person Bible table), each block type scaling its difficulty
+    (Offense Bible, Blocks (TBD)); the band sets the blocker's landmark and leverage (replacing run_block_input's
+    fixed offsets, drill.cpp:338-349, as the aim). **Penetration is the Beaten band: remove the engage roll**
+    (drill.cpp:561-587, 622-625, the gap schemes' custom rolls, gaprun.cpp:317's contest) now that power (the push),
+    technique (the sustain) and footwork (position) each own their part. **Pulls:** add about 0 / 0.05 / 0.12 / 0.2 s
+    at 99 / 75 / 50 / 30 to the pull's start; body speed after. **Climbs and seals** (passplay.cpp:1282-1285, 2958):
+    footwork for arrival against the linebacker's read and trigger, technique for the sustain.

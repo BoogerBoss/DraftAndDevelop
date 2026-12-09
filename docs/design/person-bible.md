@@ -1662,8 +1662,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 - **One counter for each run rating** (Rob 2026-12-09, approved with run block power): **run block power** (the push) against **anchor**; **run
   block technique** (hands, leverage, sustaining) against **block shedding**; **run block footwork** (zone steps,
-  reach blocks, angles, pulls: position) against the defender's **get-off and quickness** (crossing his face,
-  penetrating). Every in-line block runs in these phases: footwork gets there on the right angle, technique lands and
+  reach blocks, angles, pulls: position) against **get-off** on the line and **reading the offense and trigger** off
+  the ball (crossing his face, penetrating, scraping over a climber), body ratings (quickness, speed) in the physics
+  (Rob 2026-12-09, with run block footwork). Every in-line block runs in these phases: footwork gets there on the right angle, technique lands and
   sustains, power moves him.
 - **Run block power** (`run_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
   - **Definition.** Driving a defender off the ball: the push that moves the line of scrimmage, and the strike at
@@ -1743,8 +1744,43 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Run block footwork** (`run_block_footwork`). Steps and angles in run blocking (zone steps, pulls). Name
-  Locked 2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
+- **Run block footwork** (`run_block_footwork`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Steps and angles in run blocking: the zone step, the reach and the cutoff, the angle on a down
+    block, the climb, getting cleanly out of his stance on a pull. Wins **position**. Not staying on the block (run
+    block technique), not the push (run block power).
+  - **Who carries it.** Everyone; read for whoever run blocks in line, pullers and climbers. Staff carry it (#163).
+  - **Was.** Body only (grip, traction 0.9 + 0.4 × footwork capping his push; turn rate); the zone step fixed
+    geometry (the same aim and 2.3 m reach for everyone); penetration inside the mixed engage roll; a pull's speed
+    from the body alone; averaged with technique in the climb's and the seal's slip rolls.
+  - **Standard: the position contest.** One contest at the snap for every in-line block. **Against get-off** on the
+    line; **against reading the offense and trigger** off the ball (a linebacker who reads it fast and triggers early
+    scrapes over or fits before the climber arrives; a slow or wrong read gives him position); body ratings in the
+    physics. **Each block sets its difficulty** (the reach hardest, the drive easiest: Offense Bible, Blocks (TBD)).
+    Against a 75 defender on an average block, every number **marked for tuning**:
+
+    | Run block footwork | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Wins position clean** (on his landmark: the gap sealed where the play wants it) | 25% | 10% | 4% | 2% |
+    | **Gets his fit** (on him with the right leverage) | 40% | 30% | 20% | 12% |
+    | **Even** (square: the defender can go either way; the runner reads him) | 25% | 33% | 32% | 28% |
+    | **Late** (the defender a step ahead: he chases, the hole moves) | 8% | 18% | 26% | 30% |
+    | **Beaten** (the defender crosses his face or penetrates: in the backfield) | 2% | 9% | 18% | 28% |
+
+    The defender's ratings shift it the other way; get-off's head start is defined in its own entry.
+  - **Penetration is the Beaten band** (Rob 2026-12-09): **the engage roll is gone.** Each part of a run block has
+    one owner: footwork position (penetration included), technique staying on (the sustain), power the push.
+  - **Pulls:** footwork is how cleanly he gets out of his stance and onto his path: about 0 / 0.05 / 0.12 / 0.2 s
+    added at 99 / 75 / 50 / 30 (tuning); body speed carries the rest.
+  - **Climbing:** footwork is the angle on the linebacker (arrival); technique then lands and sustains.
+  - **Grip and turn rate** stay; the 2.3 m reach stays the same for everyone (contact distances are).
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical: his feet), momentum and rust.
+  - **One owner.** Position on a run block, penetration's answer, the pull's start.
+  - **Scouting.** No drill; read from tape: **"Quick first step"** (+3–5), **"Wins his angles"** (+6), **"Elite zone
+    blocker"** (elite), **"Late off the ball"** (−3–5), **"Defenders cross his face"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - ~~**Lead block**~~ (`lead_block`). **Cut 2026-12-09** (Rob, #184 ruling). A lead block through the hole is the
   three run phases like any other block: run block footwork to the hole, run block technique to land, run block power
   to move the linebacker. Was: read in one place, the fullback's or leading tight end's slip roll onto his man
