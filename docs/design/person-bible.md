@@ -1529,8 +1529,47 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Boxing out:** Locked 2026-12-09, its own entry under Receiving (after catch in traffic).
 
 ## 7. Blocking
-- **Pass block power** (`pass_block_power`). **The punch:** stopping a rusher's charge early, knocking him off his
-  path. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
+- **One counter for each rush rating** (Rob 2026-12-09): **power rush** (bull, long arm, push-pull, hump, speed to
+  power) is countered by **pass block power**; **speed rush** (the arc, bend and the dip, dip and rip, ghost, stutter)
+  by **pass block footwork**; **technique rush** (swim, spin, club, rip, chops and swipes, snatch-trap) by **pass block
+  technique**. Anchor holds the ground once he's driven back (against a bull: power first, then anchor). The move
+  inventory: Defense Bible, To define.
+- **No squeeze on line ratings** (Rob 2026-12-09): the line contest's compression above 75 (99 played as 89) is
+  removed for every line rating, both sides; ratings reach the line at face value.
+- **Pass block power** (`pass_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** The punch: the strike that stops a rusher's charge early, knocks him off his path, and breaks
+    up power moves (bull, long arm). Not holding ground (anchor), not hand placement and timing (pass block
+    technique), not the set and the slide (pass block footwork).
+  - **Who carries it.** Everyone; read for whoever pass blocks (linemen, tight ends, backs, fullbacks). Staff carry
+    it (#163).
+  - **Was** (`drill.cpp`): punch force 1300 N × (1 + 1.6 × (power − 0.75)), no floor (negative below about 12: a
+    pull); a counter bonus against swim and long arm; a back's strength (strength + power) / 2 + 5, power counted
+    twice; read through the line squeeze (99 as 89).
+  - **Standard**, every number **marked for tuning**:
+
+    | Pass block power | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Punch force (× 1300 N) | 1.35 | 1.0 | 0.7 | 0.5 |
+    | Counter roll against power moves (points) | +20 | 0 | −18 | −30 |
+    | ...the chance to stop a 75's bull or long arm, read in time | about 54% | about 34% | about 16% | about 4% |
+
+    Continuous with a positive floor (a weak punch never pulls). **When** he punches stays technique's (hands and
+    timing); power sets what a landed punch does: a stopped bull, a long arm knocked off and the rusher staggered.
+    The rusher's power rush shifts the chance the other way. **The hands-out window stays:** a missed or
+    overextended punch leaves him open to a swim.
+  - **A back's strength is just his strength** (Rob 2026-12-09); power is only his punch.
+  - **No size:** height and arm length play no part (arm length's ruling); weight only through the body's mass.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** The punch and the counter to power moves. Holding ground: anchor.
+  - **Scouting.** No drill; read from tape: **"Heavy hands"** (+3–5), **"Stops rushers cold"** (+6), **"Knock-back
+    punch"** (elite), **"Light punch"** (−3–5), **"No pop in his hands"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - **Found in the review:** pickups used the center's ratings (sent to Tweaks and fixes as F20); the full-slide
+    back, the chip, a back's footwork, anchor off against edge rushers (Offense Bible, Protection); a blitzer's speed
+    rush and get-off, the rush style by alignment, the stunt's loop (Defense Bible, Pass Rush).
+  - Code changes: proposals/184-code-changes.md.
 - **Pass block technique** (`pass_block_technique`). Hands and timing in pass protection. Name Locked 2026-11-16
   (02 2a); definition Drafted. **Audit: pending.**
 - **Pass block footwork** (`pass_block_footwork`). The set and the kick slide in pass protection. Name Locked

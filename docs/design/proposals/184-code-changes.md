@@ -878,3 +878,12 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
    hand fighting against route squeeze about 50%, strength × weight about 30%, balance about 20%; no height or arm
    length. The last result (receiver in phase / even / defender in phase) sets the defender's options in catch in
    traffic. Remove kRouteWindow (passplay.cpp:2270) in the same change.
+9. **No squeeze on line ratings** (Rob 2026-12-09): remove `line_play_ratings`' compression above 75
+   (drill.cpp:89-97) for every line rating, both sides, everywhere it's called (the RushPair constructor and
+   body_params_from). Ratings reach the line at face value. Fix the stale comments (kPunchPop's ×1.38) and
+   tools/tune/impact.cpp:129's "anchor (pass_block_power)" label.
+10. **Pass block power** (Locked 2026-12-09): the punch force continuous with a positive floor (about ×1.35 / 1.0 /
+    0.7 / 0.5 at 99 / 75 / 50 / 30, no sign flip); its counter bonus moves from swim and long arm to **power moves
+    (bull and long arm)**, about +20 / 0 / −18 / −30 points; the swim's counter moves to pass block technique when
+    it's ruled. A back's pickup strength is his strength (drop the (strength + power) / 2 + 5 blend); power is his
+    punch only.

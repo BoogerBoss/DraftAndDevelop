@@ -29,4 +29,21 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Capsule review M5 (any defender under the ball's path; Coverage). proposals/player-capsules-review-2026-12-09.md
 - Backlog (00-systems): #135 defensive keys and run fits, #139 defensive playbooks as data, #187 disguise as a coaching feature.
 - 00-systems #174's old notes: strip sacks (the rusher's side), the blind side follows the QB's throwing hand, batted balls (the rusher's side).
+- **Pass rush move inventory** (Pass Rush; captured 2026-12-09 from the pass block power review, not ruled). Each
+  move is rated by one rush rating and answered by one pass block rating (Rob 2026-12-09: power by power, speed by
+  footwork, technique by technique). Built today: bull, long arm, swim, spin, the edge arc.
+  - **Power rush, countered by pass block power:** bull rush (built); long arm, the one-arm stab (built); push-pull
+    (shove, then yank him forward past); the hump (club the arm, lift under it, throw him); speed to power (the arc
+    converted into a bull or long arm when the tackle oversets).
+  - **Speed rush, countered by pass block footwork:** the arc (built, edge only); bend and the dip (shoulder under
+    his hands to turn the corner); dip and rip (the inside arm rips up through his hands); the ghost (no contact,
+    slipping past as he shoots his hands); the stutter or Euro step (a lateral jab to freeze the set, then go).
+  - **Technique rush, countered by pass block technique:** swim (built); spin, outside and inside (built); club
+    (strike the shoulder to turn him); rip (a hand move inside); chop, cross-chop, double swipe and hand scissors
+    (knocking his hands down or away); snatch-trap (grab and pull his wrist).
+  - **Combinations and counters:** club-swim, club-rip, chop-rip; the rush plan (showing one move to set up
+    another; the inside counter after he oversets to the speed rush).
+  - Sources: viqtorysports.com pass rush moves; dlineexamples.substack.com pass rush moves handbook; Bleacher Report
+    "Breaking down the art of the pass rush"; PFF pass rush move grades.
+- Pass block power review (person-bible.md, 2026-12-09), Pass Rush: **a blitzer's speed rush and get-off** have no effect (every pickup pair is interior power style, his body skill_params; passplay.cpp:4611-4653); **the rush style** (power or balanced) comes from alignment, not his ratings (passplay.cpp:675); **get-off** is only grip and turn rate, no first step at the snap; **the stunt's loop** reads speed for get-off (pressure.cpp:74); **block shedding** is not in the pass rush contest at all.
 - Release ruling's note (Person Bible, 2026-12-08): zone jams and collisions as new defensive behavior; press or off by matchup (with Situational).
