@@ -770,3 +770,144 @@ TEST_CASE("booth feed: season highs from the game log, back from an injury")
     again.background(0, fsim::kPersonReceiver, h, v);
     CHECK(h.count("back_games") == 0);
 }
+
+// Fog (booth plan 1c; decision 24: the booth knows only what's public). The same match, the same plays, told twice:
+// once from the real World, once from a copy whose every player rating, potential, hidden trait, personality trait,
+// tendency and development roll - and every staff rating and hidden trait - has been reversed. What's shown stays:
+// names, bodies, stats, results, the shown personality label. Everything booth_feed.cpp hands the booth, and every
+// fact bag the booth then queries, must be identical: if a fact read hidden data, the copy would tell it differently.
+#include <sstream>
+
+#include "footballmgmt/plan_mode.h"
+
+namespace {
+
+void scramble_hidden(World& w)
+{
+    for (Player& p : w.st.players) {
+        for (double& x : p.ratings) x = 99.0 - x;
+        for (double& x : p.pot) x = 99.0 - x;
+        for (int& x : p.hidden) x = 21 - x;
+        for (int& x : p.personality) x = 21 - x;
+        for (int& x : p.tendencies) x = 99 - x;
+        for (auto& [k, v] : p.proficiency) v = 101 - v;
+        for (auto& [k, s] : p.schemes) s.value = 21.0 - s.value, s.peak = 21.0 - s.peak;
+        p.talent = -p.talent;
+        p.room = 22.0 - p.room;
+        p.natShare = 1.0 - p.natShare;
+        p.cliffAge = p.cliffAge > 0 ? 60 - p.cliffAge : 0;
+        p.readability = 1.0 - p.readability;
+        p.overall = 99 - p.overall;
+        p.overallPotential = 99 - p.overallPotential;
+        for (auto& [k, v] : p.roleOverall) v = 99 - v;
+        p.archetype = "Scrambled";
+        p.prevOverall = p.prevOverall >= 0 ? 99 - p.prevOverall : -1;
+    }
+    for (Staff& s : w.st.staff) {
+        for (int& x : s.ratings) x = 21 - x;
+        for (int& x : s.personality) x = 21 - x;
+        for (int& x : s.tendencies) x = 21 - x;
+        for (auto& [k, v] : s.mind) v = 21 - v;
+        for (auto& [k, v] : s.roleFit) v = 21.0 - v;
+        for (auto& [k, v] : s.groups) v = 21.0 - v;
+        for (double& x : s.exact) x = 21.0 - x;
+        s.potential = 21 - s.potential;
+        s.biases.clear();
+    }
+}
+
+// Everything the booth can learn from a BoothInfo, as text (names, stories, every man's background, elsewhere).
+std::string booth_feed_view(const fcall::BoothInfo& info)
+{
+    std::ostringstream o;
+    auto bag = [&](const char* what, const fcall::Facts& f, const fcall::Tokens& t) {
+        o << what << ':';
+        for (const auto& [k, v] : f) o << ' ' << k << '=' << v;
+        o << " |";
+        for (const auto& [k, v] : t) o << ' ' << k << '=' << v;
+        o << '\n';
+    };
+    o << info.team[0] << ' ' << info.team[1] << ' ' << info.city[0] << ' ' << info.city[1] << '\n';
+    for (int s = 0; s < 2; ++s) {
+        bag("season", info.season[std::size_t(s)].facts, info.season[std::size_t(s)].tokens);
+        for (const auto& m : info.missing[std::size_t(s)]) bag("missing", m.facts, m.tokens);
+        for (int p = 0; p < fsim::kPeople; ++p) {
+            fcall::Facts f;
+            fcall::Tokens t;
+            if (info.background) info.background(s, p, f, t);
+            o << (info.full_name ? info.full_name(s, p) : std::string()) << ' ';
+            bag("person", f, t);
+        }
+    }
+    bag("matchup", info.matchup.facts, info.matchup.tokens);
+    bag("place", info.place.facts, info.place.tokens);
+    if (info.elsewhere)
+        for (const auto& g : info.elsewhere()) bag("elsewhere", g.facts, g.tokens);
+    return o.str();
+}
+
+} // namespace
+
+TEST_CASE("booth feed: fog - no fact the booth hears depends on a rating or a hidden trait (booth plan 1c) [slow]")
+{
+    Lab L;
+    World& w = L.w;
+    SimEngine engine;
+    engine.install(w);
+    L.f.run_until(w.year.weekGames.at(2) - 1); // two weeks played: box scores, ranks, records, the injury report
+    const Game* g = nullptr;
+    for (const auto& sg : w.season.schedule.games)
+        if (sg.week == 3) {
+            g = &sg;
+            break;
+        }
+    REQUIRE(g != nullptr);
+    const SimMatch m = prepare_sim_match(w, {g->id, w.year.season, 3, g->home, g->away, g->neutral, false, false, 4242}, false);
+    World hidden = plan_copy(w);
+    scramble_hidden(hidden);
+    // the scramble reached the copy (and not the real World)
+    REQUIRE(!w.st.players.empty());
+    CHECK(hidden.st.players[0].ratings != w.st.players[0].ratings);
+    CHECK(hidden.player(w.st.players[0].id)->ratings == hidden.st.players[0].ratings);
+
+    const fcall::BoothInfo real = booth_snapshot(w, m, &engine, std::make_shared<std::vector<std::string>>());
+    const fcall::BoothInfo copy = booth_snapshot(hidden, m, &engine, std::make_shared<std::vector<std::string>>());
+    // 1. What booth_feed.cpp hands over
+    const std::string a = booth_feed_view(real), b = booth_feed_view(copy);
+    CHECK(a.size() > 2000); // it told something (names, seasons, backgrounds)
+    if (a != b) {
+        std::istringstream ia(a), ib(b);
+        std::string la, lb;
+        while (std::getline(ia, la) && std::getline(ib, lb))
+            if (la != lb) {
+                FAIL_CHECK("booth_feed differs:\n  real:   " << la << "\n  hidden: " << lb);
+                break;
+            }
+    }
+    // 2. Every fact bag the booth queries over the whole game (the same plays: the same SimMatch), and every line
+    const fcall::RuleSet rules = fcall::load_rules();
+    REQUIRE(rules.errors().empty());
+    using Bags = std::vector<std::pair<std::string, fcall::Facts>>;
+    auto told = [&](fcall::BoothInfo info, Bags& bags) {
+        info.query_log = [&bags](const std::string& e, const fcall::Facts& f) { bags.push_back({e, f}); };
+        const fcall::Broadcast br = fcall::broadcast_game(m.setup, rules, info);
+        std::vector<std::string> lines;
+        for (const fcall::Line& l : br.booth->lines()) lines.push_back(l.text);
+        return lines;
+    };
+    Bags qa, qb;
+    const std::vector<std::string> ta = told(real, qa), tb = told(copy, qb);
+    CHECK(qa.size() > 300);
+    REQUIRE(qa.size() == qb.size());
+    for (std::size_t i = 0; i < qa.size(); ++i)
+        if (qa[i] != qb[i]) {
+            std::string diff;
+            for (const auto& [k, v] : qa[i].second) {
+                const auto it = qb[i].second.find(k);
+                if (it == qb[i].second.end() || it->second != v) diff += " " + k;
+            }
+            FAIL_CHECK("query " << i << " (" << qa[i].first << ") differs:" << diff);
+            break;
+        }
+    CHECK(ta == tb);
+}

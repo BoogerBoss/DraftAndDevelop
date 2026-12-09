@@ -1,0 +1,18 @@
+{"note": "The loader's data checks (booth plan 1b; RuleSet::validate): known violations, each with why it stands today. The loader lets these through and fails on any other; an entry that no longer applies is a warning, so this list only shrinks. Checks: bad_value, no_fallback, twin_rules, empty_event.",
+"exceptions": [
+  {"check": "twin_rules", "id": "pre.first.long.cost", "reason": "A deliberate sibling of pre.first.long (same set-up, adds what the penalty cost); the tie alternates them by least recently used."},
+  {"check": "twin_rules", "id": "pre.third.fg_if.punt", "reason": "A sibling of pre.third.fg_if that also sets up the punt call (setup punt_call); the tie alternates them."},
+  {"check": "twin_rules", "id": "pre.third.fg_if.after_spot.punt", "reason": "A sibling of pre.third.fg_if.after_spot that also sets up the punt call; the tie alternates them."},
+  {"check": "twin_rules", "id": "more.third.short.pa", "reason": "A sibling of more.third.short (the analyst) that sets up the play-action call (setup pa_call); the tie alternates them."},
+  {"check": "no_fallback", "id": "ClockNote", "reason": "Four timeout-and-clock lines, all in the two-minute drill; no general line, so silence when none fits."},
+  {"check": "no_fallback", "id": "CoachInterview", "reason": "Six interview openers keyed to a story (streak, record, ...), all needing coach_known; no general question."},
+  {"check": "no_fallback", "id": "Elsewhere", "reason": "Scores from elsewhere split by final / in progress and the score's shape; every line needs two conditions."},
+  {"check": "no_fallback", "id": "FlagResult", "reason": "The flag's result after an accepted foul only (foul_accepted and possession_change); a declined flag says nothing here."},
+  {"check": "no_fallback", "id": "Interview", "reason": "Fifteen player interviews, each keyed to his story and iv_known; no general question."},
+  {"check": "no_fallback", "id": "MomentumFollow", "reason": "One rule: the analyst's answer when momentum swung (mom_kind 1, mom_swung 1); other momentum calls get no follow-up."},
+  {"check": "no_fallback", "id": "Personnel", "reason": "Personnel changes only outside the hurry-up and two-minute drill (personnel_new, hurry 0, two_minute 0); no general line."},
+  {"check": "no_fallback", "id": "SegmentFollow", "reason": "The analyst's answer to a segment, keyed to the quarter and which leader exists; no general answer."},
+  {"check": "no_fallback", "id": "StoryFollow", "reason": "The analyst's answer to each story kind (story plus its subject); no general answer to an unknown story."},
+  {"check": "no_fallback", "id": "TimeoutFollow", "reason": "The analyst's read on a timeout, keyed to who called it and why; no general answer."},
+  {"check": "empty_event", "id": "InterviewFollow", "reason": "Declared for a follow-up after an interview, but no lines are written yet; the interview ends without one."}
+]}

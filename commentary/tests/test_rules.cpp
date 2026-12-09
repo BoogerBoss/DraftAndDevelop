@@ -261,3 +261,129 @@ TEST_CASE("restates: a rule doesn't repeat what the line before carried")
     CHECK(say({{"down", 1}, {"prev_restates_cost", 1}}) == "First and fifteen.");
     CHECK(say({{"down", 2}, {"prev_restates_cost", 1}}) == "Holding, ten yards."); // carries: not held back
 }
+
+// ---- The loader's data checks (booth plan 1b) and fact types (1a), on small rule sets.
+namespace {
+RuleSet typed(const std::string& json, const std::string& exceptions = "")
+{
+    RuleSet rs;
+    rs.declare({"Test", {"down", "surface", "flag"}, {}, {}});
+    rs.declare({"Angle", {"down", "flag"}, {}, {}}); // optional: needs no fallback
+    rs.declare_fact_type("down", FactType::range(1, 4));
+    rs.declare_fact_type("surface", FactType::enumeration({{"grass", 1}, {"turf", 2}, {"hybrid", 3}}));
+    rs.declare_fact_type("flag", FactType::boolean());
+    rs.set_data_checks(true);
+    if (!exceptions.empty()) rs.load_exceptions_json(exceptions);
+    rs.load_json(json, "test.json");
+    rs.validate();
+    return rs;
+}
+bool has(const std::vector<std::string>& v, const std::string& text)
+{
+    for (const std::string& s : v)
+        if (s.find(text) != std::string::npos) return true;
+    return false;
+}
+} // namespace
+
+TEST_CASE("fact types: a label in a condition is its number; an unknown label is an error")
+{
+    const RuleSet rs = typed(R"({"rules": [
+        {"id": "any", "event": "Test", "lines": ["x"]},
+        {"id": "a", "event": "Test", "when": {"surface": "turf"}, "lines": ["on turf"]},
+        {"id": "b", "event": "Test", "when": {"down": 2, "surface": "astro"}, "lines": ["y"]},
+        {"id": "c", "event": "Angle", "lines": ["z"]}
+    ]})");
+    const Rule* a = nullptr;
+    for (const Rule& r : rs.rules())
+        if (r.id == "a") a = &r;
+    REQUIRE(a);
+    REQUIRE(a->when.size() == 1);
+    CHECK(a->when[0].lo == 2);
+    CHECK(a->when[0].hi == 2);
+    CHECK(has(rs.errors(), "\"astro\" isn't one of its labels"));
+    CHECK(rs.errors().size() == 1);
+    // and the label picks the rule
+    Memory m;
+    fsim::Pcg32 rng(1);
+    const Pick p = choose(rs, "Test", Facts{{"surface", 2}}, m, rng, 0, [](const std::string&) { return std::string(); });
+    REQUIRE(p);
+    CHECK(p.rule->id == "a");
+}
+
+TEST_CASE("check bad_value: a condition no value of its fact can meet")
+{
+    const RuleSet rs = typed(R"({"rules": [
+        {"id": "any", "event": "Test", "lines": ["x"]},
+        {"id": "fifth", "event": "Test", "when": {"down": 5}, "lines": ["y"]},
+        {"id": "no_label", "event": "Test", "when": {"surface": 4}, "lines": ["y"]},
+        {"id": "flag2", "event": "Test", "when": {"flag": 2}, "lines": ["y"]},
+        {"id": "ok", "event": "Test", "when": {"down": [3, 9], "surface": [2, 5], "flag": 1}, "lines": ["y"]},
+        {"id": "c", "event": "Angle", "lines": ["z"]}
+    ]})");
+    CHECK(has(rs.errors(), "bad_value: test.json rule fifth: down"));
+    CHECK(has(rs.errors(), "bad_value: test.json rule no_label: surface"));
+    CHECK(has(rs.errors(), "bad_value: test.json rule flag2: flag"));
+    CHECK(!has(rs.errors(), "rule ok"));
+    CHECK(rs.errors().size() == 3);
+}
+
+TEST_CASE("check no_fallback: a required event needs a rule of at most one condition")
+{
+    const RuleSet bare = typed(R"({"rules": [
+        {"id": "two", "event": "Test", "when": {"down": 3, "flag": 1}, "lines": ["y"]},
+        {"id": "a", "event": "Angle", "when": {"down": 3, "flag": 1}, "lines": ["z"]}
+    ]})");
+    CHECK(has(bare.errors(), "no_fallback: event Test"));
+    CHECK(!has(bare.errors(), "event Angle")); // optional
+    CHECK(bare.errors().size() == 1);
+    const RuleSet one = typed(R"({"rules": [
+        {"id": "two", "event": "Test", "when": {"down": 3, "flag": 1}, "lines": ["y"]},
+        {"id": "one", "event": "Test", "when": {"down": 3}, "lines": ["y"]},
+        {"id": "a", "event": "Angle", "lines": ["z"]}
+    ]})");
+    CHECK(one.errors().empty());
+}
+
+TEST_CASE("check twin_rules: the same event, speaker and conditions")
+{
+    const RuleSet rs = typed(R"({"rules": [
+        {"id": "any", "event": "Test", "lines": ["x"]},
+        {"id": "t1", "event": "Test", "when": {"down": 3, "flag": 1}, "lines": ["y"]},
+        {"id": "t2", "event": "Test", "when": {"flag": 1, "down": 3}, "lines": ["z"]},
+        {"id": "t3", "event": "Test", "speaker": "analyst", "when": {"flag": 1, "down": 3}, "lines": ["z"]},
+        {"id": "t4", "event": "Test", "when": {"flag": 1, "down": [3, 4]}, "lines": ["z"]},
+        {"id": "c", "event": "Angle", "lines": ["z"]}
+    ]})");
+    CHECK(has(rs.errors(), "twin_rules: test.json rule t2: the same event, speaker and conditions as t1"));
+    CHECK(rs.errors().size() == 1); // t3 another speaker, t4 another range
+}
+
+TEST_CASE("check empty_event: a declared event with no rules is a warning")
+{
+    const RuleSet rs = typed(R"({"rules": [{"id": "any", "event": "Test", "lines": ["x"]}]})");
+    CHECK(rs.errors().empty());
+    CHECK(has(rs.warnings(), "empty_event: event Angle"));
+}
+
+TEST_CASE("check exceptions: a listed violation is let through; one that no longer applies is a warning")
+{
+    const std::string rules = R"({"rules": [
+        {"id": "fifth", "event": "Test", "when": {"down": 5}, "lines": ["y"]},
+        {"id": "two", "event": "Test", "when": {"down": 3, "flag": 1}, "lines": ["y"]}
+    ]})";
+    const RuleSet plain = typed(rules);
+    CHECK(plain.errors().size() == 1); // bad_value (fifth is a fallback: one condition)
+    CHECK(has(plain.warnings(), "empty_event: event Angle"));
+    const RuleSet excused = typed(rules, R"({"exceptions": [
+        {"check": "bad_value", "id": "fifth", "reason": "a test"},
+        {"check": "empty_event", "id": "Angle", "reason": "a test"},
+        {"check": "twin_rules", "id": "gone", "reason": "fixed since"}
+    ]})");
+    CHECK(excused.errors().empty());
+    CHECK(!has(excused.warnings(), "empty_event"));
+    CHECK(has(excused.warnings(), "twin_rules gone no longer applies"));
+    CHECK(excused.warnings().size() == 1);
+    const RuleSet broken = typed(rules, R"({"exceptions": [{"check": "bad_value", "id": "fifth"}]})");
+    CHECK(has(broken.errors(), "needs check, id and reason"));
+}

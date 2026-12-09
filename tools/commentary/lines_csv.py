@@ -22,7 +22,7 @@ CORE = ("id", "event", "speaker", "when", "lines")
 def export():
     rows = []
     for name in sorted(os.listdir(DATA)):
-        if not name.endswith(".json"):
+        if not name.endswith(".json") or name == "check_exceptions.json":  # (the loader's exceptions, no lines)
             continue
         with open(os.path.join(DATA, name), encoding="utf-8") as f:
             data = json.load(f)

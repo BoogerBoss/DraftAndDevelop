@@ -600,6 +600,7 @@ void Booth::declare(RuleSet& rules)
         rules.declare(d);
     }
     rules.declare_global_facts({"said_*", "mem_*", "angle_*", "after_*", "call_*", "payoff_*", "snap_*"});
+    declare_fact_types(rules); // what each fact's number means (fact_types.cpp, booth plan 1a)
 }
 
 Booth::Booth(const RuleSet& rules, BoothInfo info)
@@ -906,6 +907,7 @@ void Booth::say(const std::string& event, const std::string& slot, Facts facts, 
     if (!lines_.empty() && !lines_.back().restates.empty()) facts["prev_restates_" + lines_.back().restates] = 1;
     for (auto it = lines_.rbegin(); it != lines_.rend() && it->snap == index_; ++it)
         if (!it->restates.empty()) facts["prev_restates_" + it->restates] = 1;
+    if (info_.query_log) info_.query_log(event, facts); // tools and tests: reads only
     const Pick p = choose(rules_, event, facts, mem_, rng_, index_, [&](const std::string& t) { return token(t); });
     if (!p) return;
     Line l;

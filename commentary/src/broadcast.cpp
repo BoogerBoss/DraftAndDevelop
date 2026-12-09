@@ -11,6 +11,7 @@ RuleSet load_rules(const std::string& dir)
 {
     RuleSet rs;
     Booth::declare(rs);
+    rs.set_data_checks(true); // booth plan 1b
     rs.load_dir(dir);
     rs.validate();
     return rs;

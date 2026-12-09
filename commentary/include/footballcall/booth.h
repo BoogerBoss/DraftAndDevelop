@@ -84,7 +84,14 @@ struct BoothInfo {
     // home_team, away_team; rival_home / rival_away: which side is the division team) the booth tells it in progress
     // at our breaks (the day's games kick off together) and final after our game.
     std::function<std::vector<Story>()> elsewhere;
+    // Tools and tests only (the fog test, fact observation): every query the booth makes - the event and its whole
+    // fact bag, just before a line is chosen for it. Reads only; empty in a game.
+    std::function<void(const std::string& event, const Facts& facts)> query_log;
 };
+
+// The facts' types (fact_types.cpp, booth plan 1a): enums with their labels, bools, the ranges the README states and
+// the person families' template. Booth::declare calls it.
+void declare_fact_types(RuleSet& rules);
 
 // Who said a line, as the ticker labels it ("Quinn", "Harmon", "Referee").
 inline const std::string& speaker_name(const BoothInfo& info, Speaker s)

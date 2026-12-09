@@ -144,6 +144,7 @@ int run_booth(int games, int argc, char** argv)
     }
     const RuleSet rules = load_rules(data_dir);
     for (const std::string& e : rules.errors()) std::printf("line files: %s\n", e.c_str());
+    for (const std::string& e : rules.warnings()) std::printf("line files (warning): %s\n", e.c_str());
     if (!rules.errors().empty()) return 1;
     std::printf("Booth: %zu rules, %zu lines in data/commentary\n\n", rules.rules().size(),
                 [&] { std::size_t n = 0; for (const Rule& r : rules.rules()) n += r.response.lines.size(); return n; }());
