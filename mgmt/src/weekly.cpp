@@ -175,8 +175,6 @@ void development_week(World& w)
             auto& parts = w.devParts[p.id];
             parts[0] += res.natural + res.recovered; parts[1] += res.practice + res.game; parts[2] += res.soft; parts[3] += res.decline; parts[4] += res.cliff;
         }
-        // leadership and hustle (section 9)
-        leadership_hustle_week(w.pd, S, p, f.lastGameShare >= 0.5, mood_score(w, p.id), 1.0);
         // position proficiency (#26 section 4)
         double practiceValue = 0;
         if (practised > 0 && !p.teamId.empty()) {

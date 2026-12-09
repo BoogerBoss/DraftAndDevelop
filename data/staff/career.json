@@ -121,13 +121,14 @@
     "floor": { "Head coach": 3, "default": 2 }
   },
 
-  // Retired players into coaching (section 7; #95 T8; M0): base chance at retirement, multiplied for leadership 75+,
+  // Retired players into coaching (section 7; #95 T8; M0): base chance at retirement, multiplied for leadership 15+ (1-20, #184),
   // mental 75+, eightSeasons or more, competitiveness 15+; halved at professionalism 8 or less. He enters the pool
-  // as a QC coach (most), a position coach (a veteran leader, rarely) or a scout, keeping his id and person layer.
+  // as a QC coach (most), a position coach or a scout, keeping his id and person layer. #184 78: no gate on position
+  // coach; his leadership (per point from 10.5) and seasons (per season from 8) weight its share (placeholders).
   "retiredPlayers": {
-    "base": 0.04, "leadership": [75, 2.0], "mental": [75, 1.5], "seasons": [8, 1.5], "competitiveness": [15, 1.3], "professionalism": [8, 0.5],
+    "base": 0.04, "leadership": [15, 2.0], "mental": [75, 1.5], "seasons": [8, 1.5], "competitiveness": [15, 1.3], "professionalism": [8, 0.5],
     "roles": { "Quality control coach": 0.75, "College scout": 0.15, "Position coach": 0.1 },
-    "positionCoachNeeds": { "leadership": 80, "seasons": 10 },
+    "positionCoachWeight": { "perLeadership": 0.15, "perSeason": 0.1 },
     "teaching": [5, 10], "knowledge": [7, 11], "influenceForSuccess": 2
   },
 

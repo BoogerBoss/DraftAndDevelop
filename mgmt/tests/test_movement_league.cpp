@@ -101,16 +101,16 @@ TEST_CASE("movement ratings league check (#89 13-15)" * doctest::skip())
     World& w = f.w();
     build_all_depth_charts(w);
     const auto& teams = w.L.teams;
-    // The sent (position-relative) ratings, averaged over each group's rostered players: about 75 if the means fit.
+    // The sent ratings (as is since #184), averaged over each group's rostered players.
     {
         std::map<std::string, std::array<double, 4>> m; // group -> sums of the three, count
         for (const auto& t : teams)
             for (const Player* p : w.on_team(t.id, Status::Roster)) {
                 const sim_team_detail::Reader x{w, *p};
                 auto& a = m[p->group];
-                a[0] += x.move("acceleration");
-                a[1] += x.move("agility");
-                a[2] += x.move("change_of_direction");
+                a[0] += x.r("acceleration");
+                a[1] += x.r("quickness");
+                a[2] += x.r("change_of_direction");
                 a[3] += 1;
             }
         for (const auto& [g, a] : m)

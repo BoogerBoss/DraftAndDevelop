@@ -68,6 +68,29 @@ int PlayerDefs::hidden_index(const std::string& key) const { return lookup(hidde
 int PlayerDefs::tendency(const std::string& key) const { return lookup(tendencyIdx_, key, "tendency"); }
 int PlayerDefs::trait(const std::string& key) const { return lookup(traitIdx_, key, "trait"); }
 
+std::string PlayerDefs::body_group(const std::string& group, const std::string& role) const
+{
+    if (const auto it = roleBody.find(role); it != roleBody.end()) return it->second;
+    if (bodies.count(group)) return group;
+    if (group == "OL") return "Guard/center"; // an OL man made at no OL role
+    return bodies.count("ST") ? "ST" : bodies.begin()->first;
+}
+
+const BodyDef& PlayerDefs::body(const std::string& bodyGroup) const
+{
+    const auto it = bodies.find(bodyGroup);
+    if (it == bodies.end()) throw DataError("unknown body group '" + bodyGroup + "'");
+    return it->second;
+}
+
+const RollDef* PlayerDefs::roll(int rating, const std::string& bodyGroup) const
+{
+    const auto it = physRolls.find(rating);
+    if (it == physRolls.end()) return nullptr;
+    const auto b = it->second.by.find(bodyGroup);
+    return b == it->second.by.end() ? nullptr : &b->second;
+}
+
 const GroupDef& PlayerDefs::group(const std::string& id) const
 {
     auto it = groups.find(id);
@@ -141,7 +164,7 @@ PlayerDefs load_player_defs(const DataDir& dir)
             d.hiddenIdx_[nd.key] = static_cast<int>(d.hidden.size());
             d.hidden.push_back(nd);
         }
-        for (const char* need : {"learning", "healing", "injury_proneness", "clutch", "consistency", "concentration", "adaptability", "dirtiness"})
+        for (const char* need : {"learning", "recovery", "injury_proneness", "clutch", "consistency", "adaptability", "dirtiness"})
             if (!d.hiddenIdx_.count(need)) p.add(std::string("hidden traits must include '") + need + "'");
         for (const auto& x : j.at("tendencies")) {
             TendencyDef td{get_str(x, "key", p), get_str(x, "label", p), get_str(x, "low", p), get_str(x, "high", p), x.value("coach", false)};
@@ -222,17 +245,7 @@ PlayerDefs load_player_defs(const DataDir& dir)
                     r.cliff = {ra.value().at("cliff")[0].get<int>(), ra.value().at("cliff")[1].get<int>()};
                     g.roleAges[ra.key()] = r;
                 }
-            const Json& b = x.at("body");
-            g.heightMean = b.at("height")[0]; g.heightSd = b.at("height")[1];
-            g.weightMean = b.at("weight")[0]; g.weightSd = b.at("weight")[1];
-            g.armMean = b.at("arm")[0]; g.armSd = b.at("arm")[1];
-            g.handMean = b.at("hand")[0]; g.handSd = b.at("hand")[1];
-            const Json phys = x.at("physical");
-            for (auto pit = phys.begin(); pit != phys.end(); ++pit) {
-                auto ri = d.ratingIdx_.find(pit.key());
-                if (ri == d.ratingIdx_.end() || d.ratings[static_cast<std::size_t>(ri->second)].area != Area::Physical) p.add("group " + g.id + ".physical: '" + pit.key() + "' is not a physical rating");
-                else g.physical[ri->second] = pit.value().get<double>();
-            }
+            // body and physical centres: from person-rolls.json (#184), below
             const Json arch = x.at("archetypes");
             for (auto ait = arch.begin(); ait != arch.end(); ++ait) {
                 ArchetypeDef ad;
@@ -351,6 +364,79 @@ PlayerDefs load_player_defs(const DataDir& dir)
             for (const auto& pd : d.preferences) known = known || pd.key == dr.key;
             if (!known) p.add("preferences.drift: unknown preference " + dr.key);
             d.prefDrift.push_back(dr);
+        }
+    }
+
+    // ---- person-rolls.json (#184; person-bible Part 12)
+    {
+        const Json j = dir.load("players/person-rolls.json");
+        auto curve = [&](const Json& a, const std::string& where) {
+            BodyCurve c;
+            if (!a.is_array() || a.size() != 4) { p.add(where + ": [average, spread, low, high]"); return c; }
+            c = {a[0].get<double>(), a[1].get<double>(), a[2].get<double>(), a[3].get<double>()};
+            if (c.sd <= 0 || c.lo > c.mean || c.hi < c.mean) p.add(where + ": spread > 0 and low <= average <= high");
+            return c;
+        };
+        for (auto it = j.at("body").begin(); it != j.at("body").end(); ++it) {
+            const std::string w = "body." + it.key();
+            d.bodies[it.key()] = {curve(it.value().at("height"), w + ".height"), curve(it.value().at("weight"), w + ".weight"),
+                                  curve(it.value().at("arm"), w + ".arm"), curve(it.value().at("hand"), w + ".hand")};
+        }
+        for (auto it = j.at("roleBody").begin(); it != j.at("roleBody").end(); ++it) {
+            if (!d.bodies.count(it.value().get<std::string>())) p.add("roleBody." + it.key() + ": unknown body group");
+            d.roleBody[it.key()] = it.value().get<std::string>();
+        }
+        if (!d.bodies.count("Staff")) p.add("body: no Staff curve");
+        for (const auto& gid : d.groupOrder)
+            if (!d.bodies.count(gid) && gid != "OL") p.add("body: no curve for group " + gid);
+        d.leftHanded = j.value("leftHanded", 0.1);
+        for (auto it = j.at("ratings").begin(); it != j.at("ratings").end(); ++it) {
+            auto ri = d.ratingIdx_.find(it.key());
+            if (ri == d.ratingIdx_.end()) { p.add("ratings: unknown rating " + it.key()); continue; }
+            PhysRoll pr;
+            pr.per10lb = it.value().value("per10lb", 0.0);
+            pr.perInch = it.value().value("perInch", 0.0);
+            const bool from99 = it.value().value("spreadFrom99", false);
+            const Json lim = it.value().value("limits", Json::object());
+            for (auto b = it.value().at("by").begin(); b != it.value().at("by").end(); ++b) {
+                const Json& a = b.value();
+                RollDef r;
+                r.typical = a[0]; r.elite = a[1]; r.ceiling = a[2];
+                r.spread = a.size() > 3 ? a[3].get<double>() : from99 ? (99.0 - r.typical) / 3.09 : (r.elite - r.typical) / 1.96;
+                if (lim.contains(b.key())) { r.lo = lim.at(b.key())[0]; r.hi = lim.at(b.key())[1]; }
+                if (!d.bodies.count(b.key())) p.add("ratings." + it.key() + ": unknown body group " + b.key());
+                if (r.spread <= 0) p.add("ratings." + it.key() + "." + b.key() + ": spread must be > 0");
+                pr.by[b.key()] = r;
+            }
+            d.physRolls[ri->second] = pr;
+        }
+        auto links = [&](const char* key, std::map<int, double>& out) {
+            for (auto it = j.at(key).begin(); it != j.at(key).end(); ++it) {
+                auto ri = d.ratingIdx_.find(it.key());
+                if (ri == d.ratingIdx_.end()) p.add(std::string(key) + ": unknown rating " + it.key());
+                else out[ri->second] = it.value().get<double>();
+            }
+        };
+        links("perHandInch", d.perHandInch);
+        links("perArmInch", d.perArmInch);
+        d.drills = j.at("drills");
+        for (std::size_t i = 0; i < d.ratings.size(); ++i)
+            if (d.ratings[i].area == Area::Physical && !d.physRolls.count(static_cast<int>(i))) p.add("rating " + d.ratings[i].key + " is physical but has no roll");
+        // the groups' body and physical centres (a group's average man; OL: between tackles and guard/centers)
+        for (auto& [gid, g] : d.groups) {
+            std::vector<std::string> bgs;
+            if (d.bodies.count(gid)) bgs.push_back(gid);
+            else for (const auto& [role, bg] : d.roleBody) if (std::find(bgs.begin(), bgs.end(), bg) == bgs.end()) bgs.push_back(bg);
+            if (bgs.empty()) continue;
+            g.heightMean = g.heightSd = g.weightMean = g.weightSd = g.armMean = g.armSd = g.handMean = g.handSd = 0;
+            for (const auto& bg : bgs) {
+                const BodyDef& b = d.bodies.at(bg);
+                const double n = static_cast<double>(bgs.size());
+                g.heightMean += b.height.mean / n; g.heightSd += b.height.sd / n; g.weightMean += b.weight.mean / n; g.weightSd += b.weight.sd / n;
+                g.armMean += b.arm.mean / n; g.armSd += b.arm.sd / n; g.handMean += b.hand.mean / n; g.handSd += b.hand.sd / n;
+                for (const auto& [ri, pr] : d.physRolls)
+                    if (const auto r = pr.by.find(bg); r != pr.by.end() && d.ratings[static_cast<std::size_t>(ri)].area == Area::Physical) g.physical[ri] += r->second.typical / n;
+            }
         }
     }
 

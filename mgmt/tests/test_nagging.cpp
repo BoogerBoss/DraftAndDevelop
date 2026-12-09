@@ -26,7 +26,7 @@ TEST_CASE("queue 20: nagging is rolled only for lingering Minor / Moderate types
     Player* p = first_healthy(w, w.L.teams[0].id);
     REQUIRE(p);
     const std::size_t pr = static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"));
-    const std::size_t he = static_cast<std::size_t>(w.pd.hidden_index("healing"));
+    const std::size_t he = static_cast<std::size_t>(w.pd.hidden_index("recovery"));
     Rng r(2027, 20);
     auto rate = [&](const std::string& type, const std::string& tier) {
         int n = 0;

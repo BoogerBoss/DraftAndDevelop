@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "footballmgmt/health.h"
+#include "footballmgmt/room.h"
 #include "footballmgmt/sim_coaching.h"
 #include "footballmgmt/tendencies.h"
 #include "footballsim/tendency.h"
@@ -44,50 +45,6 @@ struct SimRoster {
 namespace sim_team_detail {
 
 inline int clamp100(double v) { return std::clamp(static_cast<int>(std::lround(v)), 0, 100); }
-
-// #89 13-15: the league's mean of a rating over the rostered players of a group (Reader::move). fill_sim_team works
-// them out once for the team it fills (MoveMeansScope); outside it, each call walks the league.
-struct MoveMeans {
-    std::map<std::pair<std::string, int>, double> mean; // (group, rating index) -> mean
-};
-inline thread_local const MoveMeans* g_move_means = nullptr;
-inline double league_mean(const World& w, const std::string& group, int idx)
-{
-    if (g_move_means) {
-        const auto it = g_move_means->mean.find({group, idx});
-        if (it != g_move_means->mean.end()) return it->second;
-    }
-    double sum = 0;
-    int n = 0;
-    for (const auto& t : w.L.teams)
-        for (const Player* q : w.on_team(t.id, Status::Roster))
-            if (q->group == group) {
-                sum += q->rating_i(idx);
-                ++n;
-            }
-    return n == 0 ? -1 : sum / n;
-}
-struct MoveMeansScope {
-    MoveMeans m;
-    const MoveMeans* prev = g_move_means;
-    explicit MoveMeansScope(const World& w)
-    {
-        std::map<std::pair<std::string, int>, std::pair<double, int>> acc;
-        const int keys[3] = {w.pd.rating("acceleration"), w.pd.rating("agility"), w.pd.rating("change_of_direction")};
-        for (const auto& t : w.L.teams)
-            for (const Player* q : w.on_team(t.id, Status::Roster))
-                for (int k : keys) {
-                    auto& a = acc[{q->group, k}];
-                    a.first += q->rating_i(k);
-                    ++a.second;
-                }
-        for (const auto& [key, a] : acc) m.mean[key] = a.first / a.second;
-        g_move_means = &m;
-    }
-    ~MoveMeansScope() { g_move_means = prev; }
-    MoveMeansScope(const MoveMeansScope&) = delete;
-    MoveMeansScope& operator=(const MoveMeansScope&) = delete;
-};
 
 struct Reader {
     const World& w;
@@ -109,6 +66,9 @@ struct Reader {
         return s / static_cast<double>(keys.size());
     }
     int hidden(const char* key) const { return std::clamp(p.trait_h(w.pd, key), 1, 20); }
+    // #184 80, 81: motor (a 1-20 trait, was the 0-99 hustle rating) on the sim's 0-99 hustle scale, x his buy-in
+    // on the day (x0.80 at the worst to x1.10 at the best)
+    int motor() const { return clamp100((personality("motor") - 1) * 99.0 / 19.0 * buy_in_motor_mult(w, p)); }
     // #74: tendencies are 1-20 in management; the sim reads 0-100. Each player's effective tendency carries the game
     // plan's lean (his coachability x the game-plan coach's preparation), so the sim's own dials stay at 0.
     int tend(const char* key) const { return fsim::tendency_100(effective_tendency(w, p.teamId, p, key)); }
@@ -117,29 +77,18 @@ struct Reader {
         const int i = w.pd.trait(key);
         return i >= 0 && static_cast<std::size_t>(i) < p.personality.size() ? std::clamp(p.personality[static_cast<std::size_t>(i)], 1, 20) : 10;
     }
-    // #89 13-15: a movement rating (acceleration, agility, change of direction) against his position across the
-    // league: 75 + (his - the mean of every rostered player in his group). The sim's scale is within a position (Rob:
-    // a 99 and a 50 at the same position about 0.15 s apart over 10 yards); the differences between positions stay
-    // in speed and strength. (Against the whole roster, not positions.json's starter means: those sit 7-16 points
-    // above the rosters by group, and unevenly, which tilted the league toward the offence.)
-    int move(const char* key) const
-    {
-        const int i = w.pd.rating(key);
-        const double mean = league_mean(w, p.group, i);
-        return mean < 0 ? p.rating_i(i) : clamp100(75 + p.rating_i(i) - mean);
-    }
     fsim::Scalar kg() const { return fsim::Scalar(p.body.weightLb * 0.4536); }
     int penalties() const { return clamp100(100 - 5 * hidden("penalty_proneness")); } // 1-20 hidden, reversed
 };
 
 // The cards' defensive backs are "CB" and "S" ("DB" was the old single group; kept so old saves still read).
 inline bool defensive_back(const std::string& g) { return g == "CB" || g == "S" || g == "DB"; }
-// #93 / #90: toughness (0-99), leadership (management's 0-99 to the sim's 1-20) and his in-game injury risk.
+// #93 / #90: toughness (0-99), leadership (a 1-20 trait since #184, sent as is) and his in-game injury risk.
 template <class R> void game_traits(const World& w, const Player& p, R& r)
 {
     const Reader x{w, p};
     r.toughness = x.r("toughness");
-    r.leadership = std::clamp(static_cast<int>(std::lround(1 + 19.0 * x.r("leadership") / 99.0)), 1, 20);
+    r.leadership = x.personality("leadership");
     const auto f = w.files.find(p.id);
     r.injury_risk = f == w.files.end() ? fsim::Scalar(1) : fsim::Scalar(in_game_injury_risk(w, p, f->second, p.teamId));
 }
@@ -147,17 +96,26 @@ inline bool defensive_group(const std::string& g) { return g == "DL" || g == "Ed
 
 // A skill player (receivers, backs, tight ends, defenders, returners, the core).
 // The full rating card (Rob 2026-12-02, #92): every on-field rating for every player, so a man doing another position's
-// job plays it with his own rating (the sim's card.h). The movement ratings against his position, as the fields; the
-// rest as they are.
+// job plays it with his own rating (the sim's card.h). Every rating as it is (#184).
+// #184: the sim's card still uses the old keys; management's names for them (recovery is cut, leadership and motor
+// are traits now: sent from the traits).
+inline const char* card_key(const char* simKey)
+{
+    static const std::map<std::string, const char*> ren{{"agility", "quickness"}, {"jumping_reach", "jumping"}, {"anticipation", "trigger"},
+        {"play_recognition", "reading_offense"}, {"finding_space", "reading_defense"}, {"trucking", "leg_drive"}, {"spectacular_catch", "acrobatic_catch"}};
+    const auto it = ren.find(simKey);
+    return it == ren.end() ? simKey : it->second;
+}
 inline fsim::RatingCard full_card(const Reader& x)
 {
     fsim::RatingCard c;
     for (int i = 0; i < fsim::kRatingCount; ++i) {
         const auto r = static_cast<fsim::Rating>(i);
-        const char* k = fsim::rating_key(r);
-        const bool move = r == fsim::Rating::Acceleration || r == fsim::Rating::Agility || r == fsim::Rating::ChangeOfDirection;
+        const std::string k = fsim::rating_key(r);
         try {
-            c.set(r, move ? x.move(k) : x.r(k));
+            if (k == "leadership") c.set(r, clamp100((x.personality("leadership") - 1) * 99.0 / 19.0));
+            else if (k == "hustle") c.set(r, x.motor());
+            else c.set(r, x.r(card_key(k.c_str()))); // #184 26, 31, 35, 45: movement ratings as is
         } catch (const DataError&) {
             // (a rating not on this save's cards: unsent)
         }
@@ -170,21 +128,21 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     const Reader x{w, p};
     fsim::SkillRatings s;
     s.speed = x.r("speed");
-    s.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
-    s.agility = x.move("agility");
-    s.change_of_direction = x.move("change_of_direction");
+    s.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
+    s.agility = x.r("quickness");
+    s.change_of_direction = x.r("change_of_direction");
     s.route_running = clamp100(x.avg({"short_routes", "medium_routes", "deep_routes"}));
     // #89 C: each depth on its own (a route reads its depth's rating; the mean stays for the blends).
     s.short_routes = x.r("short_routes");
     s.medium_routes = x.r("medium_routes");
     s.deep_routes = x.r("deep_routes");
     s.hands = x.r("catching");
-    s.anticipation = x.r("anticipation"); // #89 A (catchers), C (defenders): anticipation alone; play recognition has its own field
-    s.play_recognition = x.r("play_recognition");
+    s.anticipation = x.r("trigger"); // #89 A (catchers), C (defenders): anticipation alone; play recognition has its own field
+    s.play_recognition = x.r("reading_offense");
     s.pursuit = x.r("pursuit");
-    s.hustle = x.r("hustle");
+    s.hustle = x.motor();
     s.shoots_gaps = x.tend("shoots_gaps");
-    s.ball_skills = defensive_group(p.group) ? clamp100(x.avg({"interceptions", "pass_breakups"})) : x.r("spectacular_catch");
+    s.ball_skills = defensive_group(p.group) ? clamp100(x.avg({"interceptions", "pass_breakups"})) : x.r("acrobatic_catch");
     if (defensive_group(p.group)) { // #89 C: the breakup and the pick apart
         s.pass_breakups = x.r("pass_breakups");
         s.interceptions = x.r("interceptions");
@@ -194,7 +152,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
         s.hand_fighting = x.r("hand_fighting");    // #89 T3-28: ... and the hands downfield
     }
     s.ball_tracking = x.r("ball_tracking");
-    s.jumping_reach = x.r("jumping_reach"); // #89 T2-16
+    s.jumping_reach = x.r("jumping"); // #89 T2-16
     s.weight = x.kg();
     s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));
     // #89 T3-32: and each juke on its own (a move reads its own; the average stays his elusiveness between moves)
@@ -204,8 +162,8 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.hurdle = x.r("hurdle");
     s.stop_go = x.r("stop_and_go");
     s.break_tackle = x.r("break_tackle");
-    s.trucking = x.r("trucking");
-    s.leg_drive = x.r("trucking"); // #89 T2-25: the card's Leg drive (key "trucking") takes the churn reads too
+    s.trucking = x.r("leg_drive");
+    s.leg_drive = x.r("leg_drive"); // #89 T2-25: the card's Leg drive (key "leg_drive") takes the churn reads too
     s.stiff_arm = x.r("stiff_arm");
     s.balance = x.r("balance");
     s.reach_for_it = x.tend("reach_for_it");
@@ -222,13 +180,12 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.zone_coverage = x.r("zone_coverage");
     s.coverage_footwork = x.r("coverage_footwork");
     s.flip_hips = x.r("flip_hips");
-    s.coverage_recognition = x.r_or("coverage_recognition", "finding_space"); // finding space until the rename lands
+    s.coverage_recognition = x.r("reading_defense"); // #184 84, 85: reading the defense
     s.penalties = x.penalties();
     s.scheme = x.r("scheme_discipline"); // #89 G
     s.presnap = x.r("pre_snap");         // #89 H: the Mike's and the safeties' calls
     s.blocking = x.r("blocking_in_space");
     s.consistency = x.hidden("consistency");
-    s.concentration = x.hidden("concentration");
     s.clutch = x.hidden("clutch");
     s.aggression = x.tend("aggression");
     s.ball_hawk = x.tend("ball_hawk");
@@ -239,7 +196,6 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.fair_catch = x.tend("fair_catch");
     s.over_middle = x.tend("over_the_middle");
     s.stamina = x.r("stamina");
-    s.recovery = x.r("recovery"); // #89 C: energy back between plays
     s.resilience = x.personality("resilience");
     game_traits(w, p, s); // #93 / #90
     s.card = full_card(x); // (#92: every rating)
@@ -260,15 +216,15 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.run_technique = x.r("run_block_technique");
     l.run_power = x.r("run_block_power");
     l.balance = x.r("balance");
-    l.anticipation = x.r("anticipation"); // #89 C: alone; pre-snap is its own
+    l.anticipation = x.r("trigger"); // #89 C: alone; pre-snap is its own
     l.presnap = x.r("pre_snap");
-    l.recognition = x.r("play_recognition"); // #92: seeing the stunt and the blitzer (the pickup)
+    l.recognition = x.r("reading_offense"); // #92: seeing the stunt and the blitzer (the pickup)
     l.pursuit = x.r("pursuit");
-    l.hustle = x.r("hustle");
+    l.hustle = x.motor();
     l.speed = x.r("speed");
-    l.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
-    l.agility = x.move("agility");
-    l.change_of_direction = x.move("change_of_direction");
+    l.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
+    l.agility = x.r("quickness");
+    l.change_of_direction = x.r("change_of_direction");
     l.power_moves = x.r("pass_block_power"); // the punch (#89 D)
     l.anchor = x.r("anchor"); // sitting down on a bull rush: the card's Anchor (#89 D; was pass block power)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
@@ -276,10 +232,8 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.scheme = x.r("scheme_discipline"); // #89 G
     l.lead_block = x.r("lead_block"); // #89 T2-23 (read for the fullback's lead)
     l.consistency = x.hidden("consistency");
-    l.concentration = x.hidden("concentration");
     l.clutch = x.hidden("clutch");
     l.stamina = x.r("stamina");
-    l.recovery = x.r("recovery");
     l.weight = x.kg();
     l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
     game_traits(w, p, l);                               // #93 / #90
@@ -296,17 +250,17 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.footwork = x.r("get_off");
     l.technique = x.r("technique_rush");
     l.balance = x.r("balance");
-    l.anticipation = x.r("play_recognition");
+    l.anticipation = x.r("reading_offense");
     l.pursuit = x.r("pursuit");
-    l.hustle = x.r("hustle");
+    l.hustle = x.motor();
     l.speed = x.r("speed"); // #89 13-15: acceleration is its own now (it was averaged in)
-    l.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
-    l.agility = x.move("agility");
-    l.change_of_direction = x.move("change_of_direction");
+    l.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
+    l.agility = x.r("quickness");
+    l.change_of_direction = x.r("change_of_direction");
     l.power_moves = x.r("power_rush");
     l.anchor = x.r("anchor");
     l.goes_for_sack = x.tend("goes_for_sack");
-    l.jumping_reach = x.move("jumping_reach"); // #89 T2-16: batted balls, kick blocks (against his position)
+    l.jumping_reach = x.r("jumping"); // #89 T2-16: batted balls, kick blocks (#184 45: as is)
     l.finesse_moves = x.r("technique_rush"); // #89 T2-22: the moves read technique rush alone ...
     l.speed_rush = x.r("speed_rush");        // ... the arc and the corner, speed rush
     l.double_teams = x.r("double_teams");    // #89 T2-21: the gate on power rush under a double; the run combo
@@ -315,10 +269,8 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.penalties = x.penalties();
     l.scheme = x.r("scheme_discipline"); // #89 G
     l.consistency = x.hidden("consistency");
-    l.concentration = x.hidden("concentration");
     l.clutch = x.hidden("clutch");
     l.stamina = x.r("stamina");
-    l.recovery = x.r("recovery");
     l.weight = x.kg();
     l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
     game_traits(w, p, l);                               // #93 / #90
@@ -332,14 +284,13 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     const Reader x{w, p};
     fsim::QbRatings q;
     q.arm = x.r("arm_strength");
-    q.acceleration = x.move("acceleration"); // #89 13-15: the movement ratings (rulebook 39), against his position
-    q.agility = x.move("agility");
-    q.change_of_direction = x.move("change_of_direction");
+    q.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
+    q.agility = x.r("quickness");
+    q.change_of_direction = x.r("change_of_direction");
     q.accuracy = clamp100(x.avg({"short_accuracy", "medium_accuracy", "deep_accuracy"}));
-    // #89 B: coverage recognition is the QB's post-snap read (play recognition until the cards carry it; it no
-    // longer does a QB job once they do).
-    const int cov_rec = x.r_or("coverage_recognition", "play_recognition");
-    q.decisions = clamp100((x.r("progressions") + x.r("anticipation") + cov_rec + x.r("pre_snap")) / 4.0);
+    // #89 B: coverage recognition is the QB's post-snap read: reading the defense (#184 85; was play recognition).
+    const int cov_rec = x.r("reading_defense");
+    q.decisions = clamp100((x.r("progressions") + x.r("trigger") + cov_rec + x.r("pre_snap")) / 4.0);
     q.pocket = x.r("pocket_presence");
     q.presnap = x.r("pre_snap");
     q.recognition = cov_rec;
@@ -349,12 +300,11 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.play_fake = x.r("play_fake"); // #89 F
     q.break_sack = x.r("break_sack"); // #89 T2-24
     q.progressions = x.r("progressions");
-    q.anticipation = x.r("anticipation");
+    q.anticipation = x.r("trigger");
     q.acc_short = x.r("short_accuracy");
     q.acc_medium = x.r("medium_accuracy");
     q.acc_deep = x.r("deep_accuracy");
     q.consistency = x.hidden("consistency");
-    q.concentration = x.hidden("concentration");
     q.clutch = x.hidden("clutch");
     q.aggression = x.tend("aggression");
     q.throws_deep = x.tend("throws_deep");
@@ -362,7 +312,6 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.throw_away = x.tend("throw_away");
     q.seeks_contact = x.tend("seeks_contact");
     q.stamina = x.r("stamina");
-    q.recovery = x.r("recovery");
     q.resilience = x.personality("resilience");
     game_traits(w, p, q); // #93 / #90
     q.weight = x.kg();
@@ -454,7 +403,6 @@ struct Picker {
 inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Team& t)
 {
     using namespace sim_team_detail;
-    const MoveMeansScope means(w); // #89 13-15: the league's means at each position, once for this team
     SimRoster out;
     Picker pick{w, team, {}};
     // the chart's man, else the best healthy one at the position, else at a related one

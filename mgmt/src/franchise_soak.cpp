@@ -269,9 +269,8 @@ void record_class_report(World& w, int year)
         bool hasRare = false;
         for (double r : p->ratings) hasRare = hasRare || r >= 95;
         rare += hasRare && p->overall < 75;
-        const GroupDef& gd = w.pd.group(p->group);
-        const double lim = w.gen.prog.limitSd + 0.01;
-        broken += std::fabs(p->body.weightLb - gd.weightMean) > lim * gd.weightSd + 1 || std::fabs(p->body.heightIn - gd.heightMean) > lim * gd.heightSd + 1;
+        const BodyDef& bd = w.pd.body(p->body.group.empty() ? w.pd.body_group(p->group, p->position) : p->body.group); // #184
+        broken += p->body.weightLb < bd.weight.lo - 1 || p->body.weightLb > bd.weight.hi + 1 || p->body.heightIn < bd.height.lo - 0.5 || p->body.heightIn > bd.height.hi + 0.5;
         intl += p->international;
         juniors += p->bg.junior;
         ages[p->bg.draftAge > 0 ? p->bg.draftAge : p->age]++;
@@ -921,6 +920,16 @@ void take_season_snapshot(World& w)
                        {"rustAfterN", w.rustAfterN}, {"rustAfterSum", w.rustAfterSum}, {"shortSigned", w.shortSigned}, {"shortPromoted", w.shortPromoted},
                        {"shortFromList", w.shortFromList}, {"retired", w.unsignedRetired}, {"retired31", w.unsignedRetired31},
                        {"futures", w.futuresSigned}, {"futuresPool", w.futuresFromPool}, {"futuresTeams", w.futuresTeams}, {"teams", w.L.teams.size()}};
+    // roster cover (Rob 2026-12-08; running totals)
+    {
+        int games = 0, full = 0, thin = 0;
+        for (const auto& [n, c] : w.dressed) { games += c; full += n >= 47 ? c : 0; thin += n <= 45 ? c : 0; }
+        s["cover"] = Json{{"teamGames", w.coverTeamGames}, {"elevations", w.coverElevations}, {"promoted", w.coverPromoted + w.shortPromoted},
+                          {"signed", w.coverSigned + w.shortSigned}, {"released", w.coverReleased}, {"stashed", w.coverStashed},
+                          {"restocked", w.psRestocked}, {"campBodies", w.campBodies}, {"campSwaps", w.campSwaps}, {"irPlaced", w.irPlacedInSeason},
+                          {"heldWeeks", w.heldWeeks}, {"heldPlayers", w.heldPlayers}, {"dressedGames", games}, {"dressedFull", full},
+                          {"dressedThin", thin}, {"teams", w.L.teams.size()}};
+    }
     // #80 team direction: the mix now (AI teams), changes and flip-flops (running totals), each team's direction, and
     // the young (25 and under) share of its starters' snaps this season
     {
@@ -1652,6 +1661,24 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             if (d("shortSigned") >= 10) add("fapool", "Short-roster signings off the emergency list (%)", 100.0 * d("shortFromList") / d("shortSigned"), 70, 100);
             if (d("futuresTeams") > 0) add("fapool", "Futures deals per team", d("futures") / d("futuresTeams"), 5, 12);
             if (d("futures") >= 10) add("fapool", "Futures deals from the pool, not the team's own squad (%)", 100.0 * d("futuresPool") / d("futures"), 5, 60);
+        }
+        // roster cover over the window (Rob 2026-12-08; targets from real 2022-25 transaction logs, the methodology's section 11)
+        if (snaps.size() >= 2 && snaps.back()->contains("cover") && snaps.front()->contains("cover")) {
+            const Json& A = snaps.front()->at("cover");
+            const Json& B = snaps.back()->at("cover");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            if (d("dressedGames") > 0) {
+                add("cover", "Team-games dressing 47-48 (%)", 100.0 * d("dressedFull") / d("dressedGames"), 98, 100);
+                add("cover", "Team-games dressing 45 or fewer (%)", 100.0 * d("dressedThin") / d("dressedGames"), 0, 0.5, 0, 2);
+            }
+            if (d("teamGames") > 0) add("cover", "Elevations a team-game", d("elevations") / d("teamGames"), 1.2, 1.6);
+            add("cover", "Practice-squad promotions to the 53 a team a season", d("promoted") / seasons / teams, 3, 9);
+            add("cover", "IR placements in season a team", d("irPlaced") / seasons / teams, 10, 20);
+            add("cover", "Signings to the 53 from outside in season a team", d("signed") / seasons / teams, 2, 10);
+            if (d("heldWeeks") > 0) add("cover", "Injured players held on the 53 a team-week", d("heldPlayers") / d("heldWeeks"), 1.5, 4);
+            add("cover", "Camp bodies a team a camp", d("campBodies") / seasons / teams, 3, 12);
         }
         // #80 team direction over the window
         if (snaps.size() >= 2 && snaps.back()->contains("direction") && snaps.front()->contains("direction")) {

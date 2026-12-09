@@ -53,7 +53,7 @@ ProgSettings load_prog_settings(const DataDir& dir, const PlayerDefs& d)
     s.physicalLength = D.at("physicalLength"); s.minPeak = D.at("minPeak");
     s.naturalShareMean = G.at("naturalShare")[0]; s.naturalShareSd = G.at("naturalShare")[1];
     const Json& B = G.at("body");
-    s.lbPerInch = B.at("lbPerInch"); s.armPerInch = B.at("armPerInch"); s.limitSd = B.at("limitSd"); s.settledSd = B.at("settledSd");
+    s.lbPerInch = B.at("lbPerInch"); s.armPerInch = B.at("armPerInch"); s.limitSd = B.value("limitSd", 2.5); s.settledSd = B.at("settledSd");
     s.mismatchZ = B.at("mismatchZ"); s.fitsZ = B.at("fitsZ");
     s.per10lb = rating_map(d, B.at("per10lb"), p, "body.per10lb");
     s.perInch = rating_map(d, B.at("perInch"), p, "body.perInch");
@@ -83,8 +83,6 @@ ProgSettings load_prog_settings(const DataDir& dir, const PlayerDefs& d)
     s.sAndCLo = W.at("sAndC")[0]; s.sAndCHi = W.at("sAndC")[1];
     for (int k = 0; k < 3; ++k) s.stability[static_cast<std::size_t>(k)] = W.at("stability")[static_cast<std::size_t>(k)];
     s.summerShare = W.at("summerShare"); s.owedRecovery = W.at("owedRecovery");
-    s.leadership = W.at("leadership");
-    s.hustle = W.at("hustle");
     s.classes = j.at("classes");
     s.labels = j.at("labels");
     if (s.bodyMaturity.empty()) p.add("generation.bodyMaturity is empty");
@@ -100,6 +98,17 @@ double tail_gauss(Rng& r, double sd, const Tails& t)
     return r.gauss(0, sd * m);
 }
 
+void roll_leadership(const PlayerDefs& d, const PersonalityArchetypeDef& pa, const Tails& tails, std::vector<int>& traits, Rng& rng)
+{
+    const int li = d.trait("leadership");
+    const auto at = [&](const char* k) { return static_cast<double>(traits[static_cast<std::size_t>(d.trait(k))]) - 10.5; };
+    const auto it = pa.profile.find(li);
+    double c = it != pa.profile.end() ? it->second : 10.0; // Captain ~16, Mentor ~15
+    c += 0.15 * at("professionalism") + 0.10 * at("competitiveness") + 0.10 * at("work_ethic") + 0.10 * at("resilience") -
+         0.10 * std::max(0.0, at("ego")) + 0.05 * at("coachability") + 0.05 * at("loyalty");
+    traits[static_cast<std::size_t>(li)] = clampi(roundi(c + tail_gauss(rng, 3.0, tails)), 1, 20);
+}
+
 double body_maturity(const ProgSettings& s, double age)
 {
     const auto& t = s.bodyMaturity;
@@ -109,20 +118,38 @@ double body_maturity(const ProgSettings& s, double age)
     return t.back().second;
 }
 
+namespace {
+double eighth(double x) { return std::round(x * 8.0) / 8.0; }
+} // namespace
+
+// #184 1, 9, 15, 19 (person-bible Part 12): height, weight, arm and hand from his body group's curves and limits.
+Body roll_body_on(const PlayerDefs& d, const ProgSettings& s, const std::string& bodyGroup, Rng& rng, double* weightZ)
+{
+    const BodyDef& b = d.body(bodyGroup);
+    Body out;
+    out.group = bodyGroup;
+    const double h = clampd(b.height.mean + tail_gauss(rng, b.height.sd, Tails{0.06, 1.6, 0.005, 2.2}), b.height.lo, b.height.hi);
+    out.heightIn = roundi(h);
+    const double wMean = b.weight.mean + s.lbPerInch * (h - b.height.mean);
+    const double w = clampd(wMean + tail_gauss(rng, b.weight.sd * 0.85, Tails{0.06, 1.8, 0.005, 2.6}), b.weight.lo, b.weight.hi);
+    out.weightLb = roundi(w);
+    out.armIn = eighth(clampd(b.arm.mean + s.armPerInch * (h - b.height.mean) + rng.gauss(0, b.arm.sd * 0.85), b.arm.lo, b.arm.hi));
+    out.handIn = eighth(clampd(b.hand.mean + 0.3 * (h - b.height.mean) / std::max(0.1, b.height.sd) * b.hand.sd + rng.gauss(0, b.hand.sd), b.hand.lo, b.hand.hi));
+    out.leftHanded = rng.chance(d.leftHanded); // #184 94
+    out.settledLb = out.weightLb;
+    if (weightZ) *weightZ = (w - b.weight.mean) / std::max(1.0, b.weight.sd);
+    return out;
+}
+
 double roll_body(const PlayerDefs& d, const ProgSettings& s, Player& p, Rng& rng)
 {
-    const GroupDef& gd = d.group(p.group);
-    const double h = clampd(gd.heightMean + tail_gauss(rng, gd.heightSd, Tails{0.06, 1.6, 0.005, 2.2}), gd.heightMean - s.limitSd * gd.heightSd, gd.heightMean + s.limitSd * gd.heightSd);
-    p.body.heightIn = roundi(h);
-    const double wMean = gd.weightMean + s.lbPerInch * (h - gd.heightMean);
-    const double w = clampd(wMean + tail_gauss(rng, gd.weightSd * 0.85, Tails{0.06, 1.8, 0.005, 2.6}), gd.weightMean - s.limitSd * gd.weightSd, gd.weightMean + s.limitSd * gd.weightSd);
-    p.body.weightLb = roundi(w);
-    p.body.armIn = round1(clampd(gd.armMean + s.armPerInch * (h - gd.heightMean) + rng.gauss(0, gd.armSd * 0.85), gd.armMean - s.limitSd * gd.armSd, gd.armMean + s.limitSd * gd.armSd));
-    p.body.handIn = round1(clampd(gd.handMean + 0.3 * (h - gd.heightMean) / std::max(0.1, gd.heightSd) * gd.handSd + rng.gauss(0, gd.handSd), gd.handMean - s.limitSd * gd.handSd, gd.handMean + s.limitSd * gd.handSd));
+    double z = 0;
+    p.body = roll_body_on(d, s, d.body_group(p.group, p.position), rng, &z);
+    const BodyDef& b = d.body(p.body.group);
     // settled weight: young bodies still move (filling out or slimming down); 25+ have settled
     const double young = clampd((25.0 - p.age) / 4.0, 0, 1);
-    p.body.settledLb = roundi(clampd(w + young * rng.gauss(0.25 * s.settledSd, s.settledSd), gd.weightMean - s.limitSd * gd.weightSd, gd.weightMean + s.limitSd * gd.weightSd));
-    return (w - gd.weightMean) / std::max(1.0, gd.weightSd);
+    p.body.settledLb = roundi(clampd(p.body.weightLb + young * rng.gauss(0.25 * s.settledSd, s.settledSd), b.weight.lo, b.weight.hi));
+    return z;
 }
 
 void set_column_ages(const PlayerDefs& d, const ProgSettings& s, Player& p, Rng* rng)
@@ -152,14 +179,29 @@ void roll_development(const PlayerDefs& d, const ProgSettings& s, Player& p, con
     for (const auto& [i, w] : role.weights) roleW[static_cast<std::size_t>(i)] = w / 5.0;
     for (const auto& r : d.graded_roles(p.group))
         for (const auto& [i, w] : d.role(r).weights) groupW[static_cast<std::size_t>(i)] = std::max(groupW[static_cast<std::size_t>(i)], w / 5.0 * (r == p.position ? 1.0 : 0.8));
-    const double dw = p.body.weightLb - gd.weightMean, dh = p.body.heightIn - gd.heightMean, da = p.body.armIn - gd.armMean;
+    // #184: against his body group's averages (OL: tackles and guard/centers apart)
+    const std::string bg = p.body.group.empty() ? d.body_group(p.group, p.position) : p.body.group;
+    const BodyDef& bd = d.body(bg);
+    const double dw = p.body.weightLb - bd.weight.mean, dh = p.body.heightIn - bd.height.mean, da = p.body.armIn - bd.arm.mean, dhand = p.body.handIn - bd.hand.mean;
     p.ratings.assign(d.ratings.size(), 0);
     for (std::size_t i = 0; i < d.ratings.size(); ++i) {
         const RatingDef& rd = d.ratings[i];
+        const int ii = static_cast<int>(i);
+        // #184 22-51, 90 (person-bible Part 12): the physical rolls (and arm strength) - a bell curve around his
+        // position's typical, spread from its elite (or ceiling), the body links, a light talent lift, squeezed from
+        // the position's elite, clamped to its limits
+        if (const RollDef* rr = d.roll(ii, bg)) {
+            const PhysRoll& pr = d.physRolls.at(ii);
+            double v = rr->typical + (L + s.physicalLevelBonus - 75) * s.physicalPerTalent + pr.per10lb * dw / 10.0 + pr.perInch * dh;
+            v += rng.gauss(0, rr->spread);
+            if (v > rr->elite) v = rr->elite + (v - rr->elite) * s.squeezeFactor;
+            p.ratings[i] = clampd(v, std::max(1.0, rr->lo), rr->hi);
+            continue;
+        }
         const double rel = std::min(1.0, 0.7 * roleW[i] + 0.3 * groupW[i]);
         double mean, sd = s.ratingSd;
         if (rd.area == Area::Physical) {
-            mean = (gd.physical.count(static_cast<int>(i)) ? gd.physical.at(static_cast<int>(i)) : 60.0) + (L + s.physicalLevelBonus - 75) * s.physicalPerTalent;
+            mean = (gd.physical.count(ii) ? gd.physical.at(ii) : 60.0) + (L + s.physicalLevelBonus - 75) * s.physicalPerTalent;
         } else if (rd.area == Area::Mental) {
             mean = s.mentalBase + (L - 50) * s.mentalPerTalent;
             if (rel > 0) mean += rel * (L + 2 - mean) * 0.6;
@@ -171,10 +213,11 @@ void roll_development(const PlayerDefs& d, const ProgSettings& s, Player& p, con
             sd = s.irrelevantSd;
         }
         // the body moves the centre of the physical (and body-linked) ratings: the only links between ratings
-        const int ii = static_cast<int>(i);
         if (auto it = s.per10lb.find(ii); it != s.per10lb.end()) mean += it->second * dw / 10.0;
         if (auto it = s.perInch.find(ii); it != s.perInch.end()) mean += it->second * dh;
         if (auto it = s.perArmInch.find(ii); it != s.perArmInch.end()) mean += it->second * da;
+        if (auto it = d.perArmInch.find(ii); it != d.perArmInch.end()) mean += it->second * da;     // #184 115: press +4 an inch
+        if (auto it = d.perHandInch.find(ii); it != d.perHandInch.end()) mean += it->second * dhand; // #184 20: hands
         if (rng.chance(s.standoutShare)) sd *= s.standoutMult; // standouts and holes: what makes him lopsided
         double v = mean + rng.gauss(0, sd);
         if (v > s.squeezeFrom) v = s.squeezeFrom + (v - s.squeezeFrom) * s.squeezeFactor; // 95+ stays rare on a modest player
@@ -194,6 +237,7 @@ void roll_development(const PlayerDefs& d, const ProgSettings& s, Player& p, con
         if (c == ColOutside) { p.pot[i] = p.ratings[i]; continue; }
         double r = p.room * s.columnRoom[static_cast<std::size_t>(c)] * (hard_column(c) ? maturity : 1.0) + rng.gauss(0, s.potentialNoise);
         p.pot[i] = std::min(99.0, p.ratings[i] + std::max(0.0, r));
+        if (const RollDef* rr = d.roll(static_cast<int>(i), bg)) p.pot[i] = std::max(p.ratings[i], std::min(p.pot[i], rr->hi)); // #184 22: the same limits
     }
     p.natShare = clampd(rng.gauss(s.naturalShareMean, s.naturalShareSd), 0.35, 0.85);
     // the dials, each with its own tails
@@ -273,7 +317,7 @@ void develop_weeks(const PlayerDefs& d, const ProgSettings& s, Player& p, const 
     for (const auto& [i, w] : role.weights) share[static_cast<std::size_t>(i)] = w / role.weightSum;
     const double learning = p.hidden.empty() ? 10.5 : p.trait_h(d, "learning");
     const double learnMult = lerp(s.learningLo, s.learningHi, (learning - 1.0) / 19.0);
-    const double healing = p.hidden.empty() ? 10.5 : p.trait_h(d, "healing");
+    const double healing = p.hidden.empty() ? 10.5 : p.trait_h(d, "recovery");
     const double recMult = 1.6 + 0.9 * healing / 20.0;
     const double envF = in.envGrade < 0 ? s.naturalEnvHi : lerp(s.naturalEnvLo, s.naturalEnvHi, (in.envGrade - s.naturalEnvGradeLo) / (s.naturalEnvGradeHi - s.naturalEnvGradeLo));
     const double gfP = grade_factor(in.practiceGrade < 0 ? 60 : in.practiceGrade);
@@ -356,27 +400,7 @@ void develop_weeks(const PlayerDefs& d, const ProgSettings& s, Player& p, const 
     }
 }
 
-void leadership_hustle_week(const PlayerDefs& d, const ProgSettings& s, Player& p, bool starter, double mood, double weeks)
-{
-    const auto tr = [&](const char* k) { return static_cast<double>(p.personality[static_cast<std::size_t>(d.trait(k))]); };
-    const Json& L = s.leadership;
-    const Json& H = s.hustle;
-    {
-        double target = L.value("base", 35.0) + L.value("perYear", 2.2) * std::min(p.yearsPro, L.value("maxYears", 12)) + L.value("professionalism", 1.2) * (tr("professionalism") - 10.5) +
-                        (starter ? L.value("starter", 6.0) : 0.0);
-        if (p.age > L.value("declineFrom", 34)) target -= 2.0 * (p.age - L.value("declineFrom", 34));
-        double& v = p.ratings[static_cast<std::size_t>(d.rating("leadership"))];
-        v = clampd(v + (clampd(target, 1, 99) - v) * std::min(1.0, L.value("drift", 0.04) * weeks), 1, 99);
-        p.pot[static_cast<std::size_t>(d.rating("leadership"))] = v;
-    }
-    {
-        double target = H.value("base", 45.0) + H.value("perTrait", 1.6) * (tr("work_ethic") + tr("competitiveness")) / 2.0 + H.value("mood", 0.3) * std::min(0.0, mood);
-        if (p.age > H.value("declineFrom", 32)) target -= H.value("perYearOld", 1.5) * (p.age - H.value("declineFrom", 32));
-        double& v = p.ratings[static_cast<std::size_t>(d.rating("hustle"))];
-        v = clampd(v + (clampd(target, 1, 99) - v) * std::min(1.0, H.value("drift", 0.05) * weeks), 1, 99);
-        p.pot[static_cast<std::size_t>(d.rating("hustle"))] = v;
-    }
-}
+// #184 75, 80: leadership and motor are personality traits now; they drift with the others (mentoring.json drift)
 
 void develop_season_standard(const PlayerDefs& d, const ProgSettings& s, Player& p, double share, bool outOfLeague)
 {
@@ -397,7 +421,6 @@ void develop_season_standard(const PlayerDefs& d, const ProgSettings& s, Player&
     in.activity = outOfLeague ? 0.0 : std::min(1.0, 0.5 + share);
     in.outOfLeague = outOfLeague;
     for (int q = 0; q < 4; ++q) develop_weeks(d, s, p, in, 13.0);
-    leadership_hustle_week(d, s, p, share >= 0.5, 0.0, 52.0);
 }
 
 void age_forward(const PlayerDefs& d, const ProgSettings& s, Player& p, int toAge, double share)

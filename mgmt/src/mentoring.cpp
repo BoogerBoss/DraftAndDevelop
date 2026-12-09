@@ -72,7 +72,7 @@ bool can_mentor(const World& w, const Player& m, const Player& e)
 double mentor_effectiveness(const World& w, const std::string& team, const Player& m, const Player& e)
 {
     const Json& E = M(w).at("effectiveness");
-    double v = num(E, "leadership", 0.35) * std::clamp((rating(w, m, "leadership") - 30.0) / 65.0, 0.0, 1.0) +
+    double v = num(E, "leadership", 0.35) * std::clamp((trait(w, m, "leadership") - 5.0) / 14.0, 0.0, 1.0) /* #184 77: 1-20, 5 to 19 */ +
                num(E, "professionalism", 0.3) * (trait(w, m, "professionalism") - 1) / 19.0 +
                num(E, "years", 0.15) * std::min(1.0, m.yearsPro / num(E, "yearsTaper", 10));
     const std::string tier = tier_of(w, team, m.id);

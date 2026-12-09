@@ -287,7 +287,11 @@ TEST_CASE("committee18: your to-dos - the ballot when the proposals are publishe
     GameSession s(o);
     World& w = s.w();
     const int combine = w.year.day_of("combine");
-    for (int i = 0; i < 400 && w.today <= combine; ++i) s.advance();
+    for (int i = 0; i < 400 && w.today <= combine; ++i) {
+        s.advance();
+        if (s.stop().kind == StopKind::DepthChart) s.delegate_depth(true); // game day's holds: the staff's word
+        if (s.stop().kind == StopKind::CheckIn) s.confirm_actives();
+    }
     bool ballot = false;
     for (const auto& t : s.todos()) ballot = ballot || t.kind == "committee_ballot";
     CHECK(ballot);

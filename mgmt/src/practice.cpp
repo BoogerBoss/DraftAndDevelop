@@ -387,8 +387,8 @@ void nightly(World& w, const std::string& team, bool dayOff)
     for (auto& p : w.st.players) {
         if (p.teamId != team) continue;
         PlayerFile& f = w.file(p.id);
-        const double rec = prating(w, p, "recovery");
-        const double n = FA.value("nightly", 0.08) * (0.7 + 0.6 * rec / 99.0) * (0.9 + 0.2 * staff / 20.0) * med * (1.0 + facility_value(w, team, "recovery")); // #78
+        const double rec = hidden(w, p, "recovery"); // #184 57: the hidden trait (was healing; the rating is cut)
+        const double n = FA.value("nightly", 0.0952) * (0.7 + 0.6 * (rec - 1.0) / 19.0) * (0.9 + 0.2 * staff / 20.0) * med * (1.0 + facility_value(w, team, "recovery")); // #78
         f.fatigue = std::clamp(f.fatigue * (1.0 - n) - (dayOff ? FA.value("dayOff", 0.3) : 0.0), 0.0, 1.0);
     }
 }
@@ -746,8 +746,8 @@ void practice_week(World& w, const std::string& team, int week)
     for (auto& p : w.st.players) {
         if (p.teamId != team) continue;
         PlayerFile& f = w.file(p.id);
-        const double rec = prating(w, p, "recovery");
-        f.wear = std::max(0.0, f.wear - WR.value("weeklyClear", 0.012) * (0.7 + 0.6 * rec / 99.0) * (0.85 + 0.3 * staff / 20.0) * med - (bye ? WR.value("bye", 0.05) : 0.0));
+        const double rec = hidden(w, p, "recovery"); // #184 57
+        f.wear = std::max(0.0, f.wear - WR.value("weeklyClear", 0.01428) * (0.7 + 0.6 * (rec - 1.0) / 19.0) * (0.85 + 0.3 * staff / 20.0) * med - (bye ? WR.value("bye", 0.05) : 0.0));
         if (bye && !w.injured(p) && !f.contactThisWeek) f.rust = std::min(1.0, f.rust + P(w).at("rust").value("perWeekIdle", 0.22));
     }
     // weekly practice grades
@@ -1354,7 +1354,6 @@ void ai_individual_training(World& w)
             std::map<std::string, std::pair<double, double>> grp; // group -> (weighted rating sum, weight)
             for (const auto& [i, wt] : role.weights) {
                 const auto& rd = w.pd.ratings[static_cast<std::size_t>(i)];
-                if (rd.key == "leadership" || rd.key == "hustle") continue;
                 auto& x = grp[rd.group];
                 x.first += wt * p->ratings[static_cast<std::size_t>(i)];
                 x.second += wt;

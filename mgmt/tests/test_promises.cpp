@@ -26,7 +26,13 @@ struct Lab {
         for (Player* q : w.on_team(team, Status::Roster))
             if (!w.injured(*q) && q->group != "ST" && q->group != "QB") { p = q; break; }
     }
-    Promise& last() { return w.promises.back(); }
+    // this test's promise: the newest one to its player (an AI extension at season end can add its own after it)
+    Promise& last()
+    {
+        for (auto it = w.promises.rbegin(); it != w.promises.rend(); ++it)
+            if (it->team == team && it->playerId == p->id) return *it;
+        return w.promises.back();
+    }
     void played(int active, int started)
     {
         SeasonLine& l = w.file(p->id).line(w.year.season, team);
@@ -145,7 +151,7 @@ TEST_CASE("#7 the staff start a promised player; trading him breaks a no-trade p
     REQUIRE(make_promise(L.w, L.team, q->id, nt).empty());
     const int cred = L.w.teams.at(L.team).reputation.credibility;
     promise_traded(L.w, L.team, q->id);
-    CHECK(L.last().status == "broken");
+    CHECK(L.w.promises.back().status == "broken"); // (q's promise, not the Lab player's)
     CHECK(L.w.teams.at(L.team).reputation.credibility == cred - 12);
 }
 

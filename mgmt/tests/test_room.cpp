@@ -97,12 +97,11 @@ TEST_CASE("#87 B buy-in reads his ties with the head coach and you; P41's coachi
     L.w.ties.erase(p.id + "|" + dm);
     CHECK(player_buy_in_score(L.w, p) == doctest::Approx(0));
     CHECK(coaching_buy_in_factor(L.w, p) == doctest::Approx(1.0));
-    CHECK(freelance_odds(L.w, p) == doctest::Approx(0));
     tie_reason(L.w, p.id, hc, "test", -80, "thinks he's clueless");
     tie_reason(L.w, p.id, dm, "test", -80, "cut his friend");
     CHECK(player_buy_in_score(L.w, p) < -50);
     CHECK(coaching_buy_in_factor(L.w, p) < 0.7);
-    CHECK(freelance_odds(L.w, p) > 0.5);
+    CHECK(buy_in_motor_mult(L.w, p) < 1.0);
     CHECK(buy_in_rating_delta(L.w, p) < 0);
     // loafing: morale, never at professionalism 14+
     p.personality[static_cast<std::size_t>(L.w.pd.trait("professionalism"))] = 16;

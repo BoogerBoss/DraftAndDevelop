@@ -6,21 +6,19 @@
     { "id": "physical", "label": "Physical", "area": "physical", "ratings": [
       { "key": "speed", "label": "Speed" },
       { "key": "acceleration", "label": "Acceleration" },
-      { "key": "agility", "label": "Agility" },
+      { "key": "quickness", "label": "Quickness" },
       { "key": "change_of_direction", "label": "Change of direction" },
       { "key": "balance", "label": "Balance" },
       { "key": "strength", "label": "Strength" },
-      { "key": "jumping_reach", "label": "Jumping reach" },
+      { "key": "jumping", "label": "Jumping" },
       { "key": "stamina", "label": "Stamina" },
-      { "key": "toughness", "label": "Toughness" },
-      { "key": "recovery", "label": "Recovery" } ] },
+      { "key": "toughness", "label": "Toughness" } ] },
     { "id": "mental", "label": "Mental", "area": "mental", "ratings": [
-      { "key": "anticipation", "label": "Anticipation" },
-      { "key": "play_recognition", "label": "Play recognition" },
+      { "key": "trigger", "label": "Trigger" },
+      { "key": "reading_offense", "label": "Reading the offense" },
+      { "key": "reading_defense", "label": "Reading the defense" },
       { "key": "scheme_discipline", "label": "Scheme discipline" },
-      { "key": "pre_snap", "label": "Pre-snap" },
-      { "key": "leadership", "label": "Leadership" },
-      { "key": "hustle", "label": "Hustle" } ] },
+      { "key": "pre_snap", "label": "Pre-snap" } ] },
     { "id": "passing", "label": "Passing", "area": "technical", "ratings": [
       { "key": "arm_strength", "label": "Arm strength" },
       { "key": "short_accuracy", "label": "Short accuracy" },
@@ -37,7 +35,7 @@
       { "key": "ball_security", "label": "Ball security" },
       { "key": "vision", "label": "Vision" },
       { "key": "break_tackle", "label": "Break tackle" },
-      { "key": "trucking", "label": "Leg drive" },
+      { "key": "leg_drive", "label": "Leg drive" },
       { "key": "stiff_arm", "label": "Stiff arm" },
       { "key": "spin", "label": "Spin" },
       { "key": "dead_leg", "label": "Dead leg" },
@@ -47,14 +45,13 @@
     { "id": "receiving", "label": "Receiving", "area": "technical", "ratings": [
       { "key": "catching", "label": "Catching" },
       { "key": "catch_in_traffic", "label": "Catch in traffic" },
-      { "key": "spectacular_catch", "label": "Spectacular catch" },
+      { "key": "acrobatic_catch", "label": "Acrobatic catch" },
       { "key": "ball_tracking", "label": "Ball tracking" },
       { "key": "short_routes", "label": "Short routes" },
       { "key": "medium_routes", "label": "Medium routes" },
       { "key": "deep_routes", "label": "Deep routes" },
       { "key": "release", "label": "Release" },
-      { "key": "hand_fighting", "label": "Hand fighting" },
-      { "key": "finding_space", "label": "Finding space" } ] },
+      { "key": "hand_fighting", "label": "Hand fighting" } ] },
     { "id": "blocking", "label": "Blocking", "area": "technical", "ratings": [
       { "key": "pass_block_power", "label": "Pass block power" },
       { "key": "pass_block_technique", "label": "Pass block technique" },
@@ -103,11 +100,11 @@
 
   // Growth columns (progression.md section 1): which development rules a rating follows. size = size, strength and
   // power (hard potential); speed = speed and movement (hard); technical and mental (soft) are the rating groups'
-  // areas; outside = leadership and hustle (progression section 9, not trained by practice type).
+  // areas; outside = none since #184 (leadership and motor became personality traits).
   "columns": {
-    "size": ["strength", "stamina", "recovery", "toughness", "arm_strength", "kick_power", "punt_power", "hit_power", "trucking"],
-    "speed": ["speed", "acceleration", "agility", "change_of_direction", "balance", "jumping_reach"],
-    "outside": ["leadership", "hustle"]
+    "size": ["strength", "stamina", "toughness", "arm_strength", "kick_power", "punt_power", "hit_power", "leg_drive"],
+    "speed": ["speed", "acceleration", "quickness", "change_of_direction", "balance", "jumping"],
+    "outside": []
   },
 
   // Hidden traits (#27), 1-20, never shown as numbers (scout notes only). Fixed for life except injury proneness
@@ -117,9 +114,8 @@
     { "key": "consistency", "label": "Consistency", "drives": "Off days in games and off weeks in practice (#31)" },
     { "key": "injury_proneness", "label": "Injury proneness", "drives": "How often he gets hurt" },
     { "key": "injury_severity", "label": "Injury severity", "drives": "How long injuries last" },
-    { "key": "healing", "label": "Healing", "drives": "Recovery speed, earning lost ratings back, potential loss" },
+    { "key": "recovery", "label": "Recovery", "drives": "Healing speed, earning lost ratings back, potential loss; clears fatigue and wear (#184, was healing)" },
     { "key": "clutch", "label": "Clutch", "drives": "Big moments, two-sided (was composure)" },
-    { "key": "concentration", "label": "Concentration", "drives": "Lapses: drops and busted assignments" },
     { "key": "learning", "label": "Learning", "drives": "Technical and mental growth, scheme and position learning" },
     { "key": "adaptability", "label": "Adaptability", "drives": "New city, travel, settling in" },
     { "key": "penalty_proneness", "label": "Penalty proneness", "drives": "How often he draws flags" },
@@ -163,11 +159,14 @@
     { "key": "competitiveness",    "label": "Competitiveness",    "drives": "Wants to win; chases rings" },
     { "key": "resilience",         "label": "Resilience",         "drives": "Bouncing back from mistakes, losing, bad press" },
     { "key": "financial_ambition", "label": "Financial ambition", "drives": "Money first, holdouts" },
-    { "key": "media",              "label": "Media",              "drives": "Provocative to the press, creates stories" }
+    { "key": "media",              "label": "Media",              "drives": "Provocative to the press, creates stories" },
+    // #184 items 73, 80: leadership and motor were 0-99 ratings; now personality traits (appended last)
+    { "key": "leadership",         "label": "Leadership",         "drives": "Voice in the room, mentoring, players-only meetings, coaching jobs" },
+    { "key": "motor",              "label": "Motor",              "drives": "Effort every snap: how long he keeps chasing a play (was hustle)" }
   ],
 
   // Out of position, these ratings are scaled by the player's proficiency in the role (design P4:
   // one-to-one to start): every technical rating plus the position-knowledge mental ratings. Raw
   // physicals and size are never scaled.
-  "proficiencyScaled": { "areas": ["technical"], "extra": ["pre_snap", "scheme_discipline", "play_recognition"] }
+  "proficiencyScaled": { "areas": ["technical"], "extra": ["pre_snap", "scheme_discipline", "reading_offense"] }
 }

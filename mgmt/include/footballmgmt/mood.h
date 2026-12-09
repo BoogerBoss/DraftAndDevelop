@@ -5,7 +5,7 @@
 // A player's mood is a list of dated reasons with true sizes that fade; reactions are shaped by his
 // personality and preferences and softened or sharpened by his coaches' Influence. The user sees the
 // sign of each reason and the coaches' estimate of its size. Five morale levels change his key ratings on
-// the field (sim hooks: morale_rating_delta, loaf_chance, freelance_chance) and feed negotiation, holdouts,
+// the field (sim hooks: morale_rating_delta, loaf_chance) and feed negotiation, holdouts,
 // trade requests (MG28) and development.
 
 #include <string>
@@ -24,7 +24,6 @@ const Json& morale_level(const World& w, const std::string& playerId);    // the
 // On-field hooks (L2): key-rating change, loafing and freelancing chances per play.
 double morale_rating_delta(const World& w, const Player& p);
 double loaf_chance(const World& w, const Player& p);
-double freelance_chance(const World& w, const Player& p);
 // The coaches' estimate of a reason's size (sign kept; a guarded player hides small bad news: 0).
 double coach_estimate(const World& w, const std::string& team, const Player& p, const MoodReason& r);
 // The placeholder result's strength change from the starters' morale.

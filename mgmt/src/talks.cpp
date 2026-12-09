@@ -385,7 +385,7 @@ void meetings_week(World& w, const std::string& team)
     if (L.atmosphere == "Tense" || L.atmosphere == "Toxic") {
         const Json& P = M.at("playersOnly");
         for (const Player* p : w.on_team(team, Status::Roster)) {
-            if (tier_of(w, team, p->id) != "leader" || p->ratings[static_cast<std::size_t>(w.pd.rating("leadership"))] < num(P, "minLeadership", 70)) continue;
+            if (tier_of(w, team, p->id) != "leader" || p->personality[static_cast<std::size_t>(w.pd.trait("leadership"))] < num(P, "minLeadership", 14)) continue;
             if (!w.rng("playersonly/" + team + "/" + std::to_string(w.today)).chance(num(P, "chance", 0.12))) break;
             for (const Player* q : w.on_team(team, Status::Roster)) add_mood_reason(w, q->id, "players_meeting", p->name() + " called a players-only meeting", num(P, "size", 0.8));
             w.log_tx(team, "players_meeting", p->id, "a players-only meeting");

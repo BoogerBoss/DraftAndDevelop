@@ -54,8 +54,16 @@ struct FogSettings {
     int linesAtPct = 25;                                  // scout lines from this % scouted
     double publicBoardNoise = 4.5, falseNoteChance = 0.03;
     struct HiddenNote { int hidden; double above = -1, below = -1; std::string text, source; };
-    struct TraitNote { int trait; double above = -1, below = -1; std::string text; };
+    // above and below both set: a band (above <= v <= below); "tape": read on the football track (#184 82: motor)
+    struct TraitNote { int trait; double above = -1, below = -1; std::string text; bool tape = false; };
     std::vector<HiddenNote> hiddenNotes;
+    // #184 rating scout lines (data/fog/scout-lines.json)
+    struct RatingLine { int rating = -1; bool roll = true; std::array<std::string, 5> bands; };
+    std::vector<RatingLine> ratingLines;
+    double lineSolid = 3, linePlus = 6;
+    int lineMax = 6;
+    double handsAt = 0.75;
+    std::string bigHands = "Big hands", smallHands = "Small hands";
     std::vector<TraitNote> traitNotes;
     int tendencyNoteThreshold = 20;
 
@@ -152,6 +160,12 @@ struct PlayerKnowledge {
     std::string readReason;                                  // a hard read's visible reason, once the scout has seen it
 };
 
+// #184: a group's league reference for a rating (rostered players): its mean and its top-2.5 % line.
+struct RatingRefs {
+    std::map<std::pair<std::string, int>, std::pair<double, double>> bySlot; // (group, rating) -> (mean, elite)
+};
+RatingRefs rating_refs(const PlayerDefs& d, const std::vector<Player>& players);
+
 struct AssessContext {
     std::string teamId;
     const ScoutSkills* scout = nullptr; // who wrote the report
@@ -165,6 +179,7 @@ struct AssessContext {
     std::map<int, double> ownRatingWidth; // own player: ratings a serious injury reopened (wider than ownHalfWidth)
     bool potentialInjury = false;       // an injury that can cost potential is unhealed (+6 on the potential band)
     const Known* known = nullptr;       // the stored notes found (else notes are rolled on the spot from the %s)
+    const RatingRefs* refs = nullptr;   // #184: the league references for the "league" scout lines (none: those lines skipped)
     // another team's player at the new-year reset (Rob 2026-12-07; health.h others_new_year_open): how open it still is
     // (0..1), x othersLean toward last year's overall (othersLast; -1 = none), the band x (1 + othersWiden x open)
     double othersOpen = 0, othersLean = 0, othersWiden = 0, othersLast = -1;

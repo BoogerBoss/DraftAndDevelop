@@ -45,14 +45,14 @@ void chemistry_new_league_year(World& w);                      // retired player
 double player_buy_in_score(const World& w, const Player& p);   // -100..100: his ties with the head coach and you
 // The team's buy-in, voice-weighted (-100..100), with its two lines.
 double team_buy_in(const World& w, const std::string& team, double* coachLine = nullptr, double* youLine = nullptr);
-double buy_in_rating_delta(const World& w, const Player& p);   // scheme discipline, hustle, toughness
+double buy_in_rating_delta(const World& w, const Player& p);   // scheme discipline points, -8..+2 (#184 52, 66)
+double buy_in_motor_mult(const World& w, const Player& p);     // his motor on the day, x0.80..x1.10 (#184 81)
 double buy_in_points(const World& w, const std::string& team); // budget: about -3 to +1 points
 double coaching_buy_in_factor(const World& w, const Player& p); // P41's coaching pull (1.0 = Neutral)
 // A team-wide event (a story card's answer, a speak-out): a fading reason on every player's tie with you, sized in the
 // old 0-100 buy-in points (x2 on the tie scale).
 void buy_in_event(World& w, const std::string& team, double points, const std::string& cause);
-// Sim hooks, odds a play in percent (0 changes nothing): freelancing from buy-in, loafing from morale.
-double freelance_odds(const World& w, const Player& p);
+// Sim hook, odds a play in percent (0 changes nothing): loafing from morale. (#184 67: buy-in's freelancing odds cut.)
 double loaf_odds(const World& w, const Player& p);
 
 // ---- C voices
