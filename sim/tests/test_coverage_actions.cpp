@@ -88,11 +88,14 @@ TEST_CASE("#112 zone coverage moves the zone game: a good zone defence allows fe
     CHECK(good.yards / good.att < poor.yards / poor.att);
 }
 
-TEST_CASE("#112 the hit at the catch: zone defenders only, chosen by hit or wrap, knocked loose by hit power" * doctest::test_suite("slow"))
+TEST_CASE("#112 the hit at the catch: zone defenders most, chosen by hit or wrap, knocked loose by the jolt" * doctest::test_suite("slow"))
 {
-    // Cover 0: every defender in man - nobody plays the zone hit.
+    // #184 item 142: every defender picks play the ball / break it up / hit; a man defender trailing weighs the hit
+    // at x0.35 of a zone defender sitting on it (was: man coverage never hit).
     const Tally man = zone_passes({Coverage::Cover0}, 20, 112300, [](PassSetup&) {});
-    CHECK(man.tries == 0);
+    const Tally zones = zone_passes({Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2}, 20, 112300, [](PassSetup&) {});
+    MESSAGE("hits tried a play: Cover 0 " << man.tries / man.plays << ", zones " << zones.tries / zones.plays);
+    CHECK(man.tries / man.plays < zones.tries / zones.plays);
     auto hits = [](int hw, int hp) {
         return zone_passes({Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2}, 30, 112400, [=](PassSetup& s) {
             for (SkillRatings& d : s.defenders) {
@@ -105,7 +108,9 @@ TEST_CASE("#112 the hit at the catch: zone defenders only, chosen by hit or wrap
     MESSAGE("hits tried a play: hit or wrap 0 " << wrap.tries / wrap.plays << ", 100 " << hitter.tries / hitter.plays << "; knocked loose a try: hit power 40 "
                                                 << soft.loose / soft.tries << ", 99 " << heavy.loose / heavy.tries);
     CHECK(hitter.tries > 2 * wrap.tries);
-    CHECK(heavy.loose / heavy.tries > soft.loose / soft.tries + 0.03);
+    // #184 item 144: the knock-loose is the jolt (closing speed and mass) against catch in traffic, not hit power,
+    // so hit power alone moves nothing (was: 99 knocks more loose than 40).
+    CHECK(heavy.loose / heavy.tries == doctest::Approx(soft.loose / soft.tries).epsilon(0.02));
 }
 
 TEST_CASE("#112 hand-offs: zone defenders pass crossers on; a lapse picks him up late, a bust leaves both on him" * doctest::test_suite("slow"))
@@ -125,9 +130,13 @@ TEST_CASE("#112 hand-offs: zone defenders pass crossers on; a lapse picks him up
                                 << busting.bust / busting.hand << "; complete " << sharp.rate() << " / " << lapsing.rate() << " / "
                                 << busting.rate());
     CHECK(sharp.hand / sharp.plays > 0.3);
-    CHECK(sharp.bust == 0); // scheme 90: never busts
-    CHECK(lapsing.late / lapsing.hand > 4 * sharp.late / sharp.hand);
-    CHECK(busting.bust / busting.hand > 0.04);
+    // #184 item 48: busts on a continuous curve, 0.1% / 0.2% / 1% / 3% at 99 / 75 / 50 / 30 (was: none at 75+, 4%+ at 40).
+    CHECK(sharp.bust / sharp.hand < 0.004); // scheme 90: about 0.15%
+    // #184 item 139 (2026-12-08): concentration no longer read; zone coverage alone (55 vs 90: x1.4 vs x0.7) sets it
+    // (was 4x with concentration 1 vs 20 on top).
+    CHECK(lapsing.late / lapsing.hand > Scalar(1.5) * sharp.late / sharp.hand);
+    CHECK(busting.bust / busting.hand > 0.012); // scheme 40: about 2%
+    CHECK(busting.bust / busting.hand > 5 * sharp.bust / sharp.hand);
     CHECK(busting.rate() > sharp.rate());
     CHECK(lapsing.rate() > sharp.rate());
 }

@@ -1791,8 +1791,8 @@ Every number marked for the final tuning (measured at batch end); ratings at 99 
   side. He gets his hands up 80% of the time when stalled on his block or more than about 3 yd from the QB, 25% with a
   clean path; on time by anticipation (95 / 85 / 70 / 55%), late hands reach half his jump. The chance: an S-curve on
   the gap (his top reach - the ball's height there), 0.5 / (1 + e^(-(gap - 0.12 m) / 0.08 m)) - 25% at 12 cm under -
-  x (1 - his side offset / the lane) x0.6 with a blocker on him, x0.55 overall (final tuning 2026-12-09: 3.3% of
-  attempts at x1; 1.8% after, NFL 1.5-2%). Measured 3.2% of attempts in the step's 20 games
+  x (1 - his side offset / the lane) x0.6 with a blocker on him. Needs tuning (3.3% of attempts batted, NFL
+  1.5-2%; on the tuning list). Measured 3.2% of attempts in the step's 20 games
   (target 1.5-2%, calibrated at the end).
 - **The kick block's leap** (item 27): the two best top reaches on the line against an average lineman's (about 130
   in), x0.06 an inch, within x0.4-2.
@@ -2059,7 +2059,7 @@ Every number marked for the final tuning (measured at batch end); ratings at 99 
       otherwise he comes 1.5 yd upfield. Squeezed: he wins the trap 45% of the time (off at once).
       Upfield: the down block's roll with his edge - 0.20 (an easy kick).
     - **Linebackers read the pull** (R: 11 8.5): each box linebacker follows it with chance
-      0.39 + 0.55 x play recognition (final tuning 2026-12-09, #184 item 40: a 50 misfits 1 run in 3; was 0.35) - a play-side one to the hole, a backside one to the gap the
+      0.35 + 0.55 x play recognition (#184 item 40 rules a 50 misfits 1 run in 3; today 37.5%: on the tuning list) - a play-side one to the hole, a backside one to the gap the
       guard left. Counter: a linebacker misreads the counter step (0.2 s late) with chance
       0.45 x (1 - play recognition).
 

@@ -25,7 +25,7 @@ constexpr Scalar kBatReach0 = Scalar(2.2);
 constexpr Scalar kBatReachK = Scalar(1.0);
 constexpr Scalar kBatWindow = Scalar(1.0); // how far under his top reach before the chance is full (m)
 constexpr Scalar kBat = Scalar(0.33);
-constexpr Scalar kBatScale = Scalar(0.55); // #184 item 6: the S-curve's overall size (final tuning: 3.3% of throws at 1.0, NFL 1.5-2%)
+constexpr Scalar kBatScale = Scalar(1.0); // #184 item 6: the S-curve's overall size (needs tuning: 3.3% of throws batted at 1.0, NFL 1.5-2%)
 // The ride toward the sideline (#89 T3-29; PassPlay::pin_lean).
 constexpr Scalar kPinLean = Scalar(0.5), kPinFrom = Scalar(6), kPinStop = Scalar(1.5);
 constexpr Scalar kSlantStep = Scalar(1.0);
@@ -76,7 +76,7 @@ constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a 
 // The catch roll's base (+ 0.05 x hands, less the costs). (Kept at 0.94 with the blocker rule, Rob 2026-11-29: 300 games
 // 66.1% complete, 7.19 yards an attempt.)
 constexpr Scalar kCatchBase = Scalar(0.94);
-constexpr Scalar kCatchShift = Scalar(0.0275); // #184 item 136: at 75 (5% drop) today's 0.9775 clean ball; re-set at the final tuning
+constexpr Scalar kCatchShift = Scalar(0.0275); // #184 item 136: at 75 (5% drop) today's 0.9775 clean ball; needs tuning (an open, on-target short ball held 88%, the rule 90%+)
 // #184 items 27, 147: the high point's edge, from the margin in inches (+: the receiver above): x(1 - 0.054 x k x m / (1 +
 // |m| / 20)) - about 2.5 points of a contested ball an inch, tapering - within x0.3 to x1.7.
 Scalar high_point(Scalar margin_in, Scalar k) { return clamp(1 - Scalar(0.054) * k * margin_in / (1 + abs(margin_in) / 20), Scalar(0.3), Scalar(1.7)); }
@@ -2491,7 +2491,12 @@ if (roll < p_int_o + p_pbu_o) {
             // 2026-11-18). (It was the distance on the first tick the ball came within his reach -
             // always the edge of it - so nearly every catch paid the whole awkward-ball penalty:
             // a routine uncontested catch was held 88% of the time.)
-            const Scalar placed = 1 - clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / kReach, Scalar(0), Scalar(1));
+            // (Final tuning 2026-12-09: how far off the ball's flight he stands, as the defenders' placement and the edge of
+            // reach below - by the landing spot it was his distance the first tick it came within reach, always near the edge,
+            // and a hard catch kept more speed than an easy one.)
+            const Vec2 pdir = normalized_or(Vec2{ball_.vel.x, ball_.vel.y}, {1, 0});
+            const Vec2 prel = b.pos - Vec2{ball_.pos.x, ball_.pos.y};
+            const Scalar placed = 1 - clamp(abs(prel.x * pdir.y - prel.y * pdir.x) / kReach, Scalar(0), Scalar(1));
             // Goes over the middle (#74): in traffic between the numbers (within 10 yd of the middle) he goes up
             // for it - the contest's cost x(2 - L) - or shies from it, L = 0.6 at 0 to 1.4 at 100; off his hands
             // there a tip is x L more likely (he got his hands to it). His hands and ball skills set the base.
@@ -2508,7 +2513,11 @@ if (roll < p_int_o + p_pbu_o) {
             // spot it was his distance the first tick it came within reach, always near the edge: drops were 16% of attempts.)
             const Vec2 fdir = normalized_or(Vec2{ball_.vel.x, ball_.vel.y}, {1, 0});
             const Vec2 frel = b.pos - Vec2{ball_.pos.x, ball_.pos.y};
-            const Scalar f_off = clamp(abs(frel.x * fdir.y - frel.y * fdir.x) / (kReach + b.params.arm_extra), Scalar(0), Scalar(1));
+            // ... or, if less, how far from where it comes down he'll be when it gets there (he's still closing on it).
+            const Scalar fh = max(Scalar(1), length(Vec2{ball_.vel.x, ball_.vel.y}));
+            const Scalar f_t = length(Vec2{ball_target_.x, ball_target_.y} - Vec2{ball_.pos.x, ball_.pos.y}) / fh;
+            const Scalar f_pred = length(Vec2{ball_target_.x, ball_target_.y} - (b.pos + b.vel * f_t));
+            const Scalar f_off = clamp(min(abs(frel.x * fdir.y - frel.y * fdir.x), f_pred) / (kReach + b.params.arm_extra), Scalar(0), Scalar(1));
             const int ac = setup_.receivers[ri].ball_skills;
             const Scalar at_half = rating_curve(ac, Scalar(0.92), Scalar(0.84), Scalar(0.72), Scalar(0.60));
             const Scalar at_full = rating_curve(ac, Scalar(0.70), Scalar(0.45), Scalar(0.25), Scalar(0.12));

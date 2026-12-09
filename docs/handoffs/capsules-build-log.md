@@ -152,8 +152,10 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
 ## The final tuning
 
 **Part 1 (calibrations, the passing leak):**
-- Batted balls: kBatScale 1.0 -> 0.55 (3.3% of attempts -> 1.8%; NFL 1.5-2%).
-- Gap reads (#184 item 40): 0.35 -> 0.39 + 0.55 x play recognition, so a 50 misfits 1 run in 3.
+- Batted balls: kBatScale 1.0 -> 0.55 (3.3% of attempts -> 1.8%; NFL 1.5-2%). **Undone 2026-12-09** (Rob's tuning rule:
+  propose first) - on the tuning list.
+- Gap reads (#184 item 40): 0.35 -> 0.39 + 0.55 x play recognition, so a 50 misfits 1 run in 3. **Undone 2026-12-09** - on
+  the tuning list.
 - Injuries 2.48 a team-game (target 2.5): no change.
 - The edge of reach (#184 item 146) read the receiver's distance from the landing spot on the first tick the ball
   came within reach - always near the edge - so drops were 16% of attempts and completion 41% (11-on-11). Now it's
@@ -163,11 +165,33 @@ receivers' coverage recognition (only the wrong pre-snap reads use it now, item 
   (15.4), punts 4.54 (4.25), rush attempts 24.5 (24.3); drives 12.1 and pass attempts 36.9 just over.
 - Marked tests: 11 of the 23 in the quick set pass again; 12 to go.
 
+**Part 2 (slow tests, 2026-12-09):** the slow set went from 22 failing to 11 (the code before this build: 2). Fixes:
+the anchor back in the run engage (item 24's rewrite dropped it: anchor 40 / 75 / 99 tackles 4.04 / 4.04 / 4.04 yd a
+carry -> 4.61 / 4.08 / 3.92), intentional grounding called only with officials on, the catch's placement read off the
+ball's flight (a hard catch kept more speed than an easy one). Tests updated to #184 rulings: lapses (138), the
+zone hand-off (139), busts and missed calls on a curve (48, 60), freelancing from scheme discipline (49), every
+defender's hit (142), the jolt (144, the AI's and the user's), toughness out of injuries (30), no pass checks (53), a
+misaligned man reading as walked up (60), motor out of the run block (65). Still failing: pocket presence, pass block
+power, the back's pass block (#92), a unit's ratings on kick coverage, the Mike's missed calls, jumping reach's bats,
+catch in traffic vs acrobatic catch, pass breakups, short routes, play fake (all #184 rating effects, each a tuning
+proposal to Rob), deep throws (on the tuning list) and QB realism's sacks (failing before this build too).
+
 ## Final-tuning items noted while building
 
 - Pocket presence barely moves sacks behind a poor line (#184 group H test: 76 sacks at 95, 68 at 35, of 240 plays) -
   the felt heat curve, pressure mode and the slide's numbers are tuned together at the end.
 - Completion about 47-48% against 62-68% (kCatchShift, kBatScale, the miss in 3D, item 102's re-fit).
+- **Catch shift (tuning list, Rob 2026-12-09):** kCatchShift, catching's base for a clean ball (#184 item 136). An
+  open, on-target short ball is held 88% (the test wants over 90%). Tried 0.0275 -> 0.05 (90.4%); reverted - tuning
+  waits for Rob's yes on a proposal.
+- **Batted balls (tuning list, Rob 2026-12-09):** kBatScale, the batted-ball S-curve's size (#184 item 6). At 1.0,
+  3.3% of throws are batted (NFL 1.5-2%). Tried 1.0 -> 0.55 (1.8%); reverted, as above.
+- **The pull read (tuning list, Rob 2026-12-09):** gap runs' linebacker read, 0.35 + 0.55 x play recognition (#184
+  item 40 rules a 50 misfits 1 run in 3; today 37.5%). Tried 0.35 -> 0.39; reverted, as above.
+- **Deep accuracy (tuning list, Rob 2026-12-09):** throws of 20+ air yards are caught 50.6% (the test wants under 48%,
+  NFL about 40%). Tried kDeepPlace 6 -> 11 (41.5% caught); reverted - Rob isn't sure that's the way to handle it.
+  Deep accuracy is marked for tuning (184 list, "short, medium and deep accuracy"); the method is Rob's call. The
+  slow test "deep throws: caught at about the NFL rate" fails until then.
 
 ## #184 items, by number
 

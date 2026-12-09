@@ -92,8 +92,9 @@ TEST_CASE("the same game replays the same: off days, lapses and all")
     CHECK(a.stats()[0].lapses == b.stats()[0].lapses);
 }
 
-TEST_CASE("lapses follow concentration" * doctest::test_suite("slow"))
+TEST_CASE("no per-snap lapses: concentration 1 and 20 lapse alike, never" * doctest::test_suite("slow"))
 {
+    // #184 item 138 (2026-12-08): the per-snap lapse is gone (was: concentration 1 lapses 5x as often as 20).
     double lapses[2] = {}, snaps[2] = {};
     const int conc[2] = {1, 20};
     for (int k = 0; k < 2; ++k)
@@ -106,7 +107,9 @@ TEST_CASE("lapses follow concentration" * doctest::test_suite("slow"))
             }
         }
     MESSAGE("lapses a snap (both sides): concentration 1 " << lapses[0] / snaps[0] << ", 20 " << lapses[1] / snaps[1]);
-    CHECK(lapses[0] / snaps[0] > 5 * lapses[1] / snaps[1]);
+    CHECK(lapses[0] == 0);
+    CHECK(lapses[1] == 0);
+    CHECK(snaps[0] > 0);
 }
 
 TEST_CASE("clutch: a big moment lifts the clutch and takes from the rest")

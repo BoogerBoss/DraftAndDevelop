@@ -33,7 +33,10 @@ Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1);
 
 // A defender holding the point against a run block: his strength and his anchor, half each (the same as
 // strength alone when they match).
-Scalar hold(const LinemanRatings& r) { return Scalar(0.5) * (unit(r.strength) + unit(r.anchor)); }
+// The anchor in the run engage (final tuning 2026-12-09): #184 item 24's rewrite (each moment's rating scaled by
+// strength) dropped the old hold term, strength and anchor half each, and with it the anchor rating from runs (40 / 75 /
+// 99 anchor tackles gave up the same yards to the hundredth). Back as his anchor scaled by his strength, centred on 75.
+constexpr Scalar kRunAnchor = Scalar(0.5);
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
@@ -589,14 +592,14 @@ void RushPair::engage(Scalar at)
         // #89 D: the blocker's run block power drives him off the ball: - kRunDrive x (power - 0.75).
         // #184 item 24: his shedding against the blocker's technique, each scaled by its man's strength (was half
         // technique, half strength added); x0.5 keeps the old spread at 75. Plus the collision (item 25).
-        const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) -
+        const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) + kRunAnchor * (strength_moment(rr_.anchor, rr_.strength) - Scalar(0.75)) -
                             kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + run_edge_ + collision_edge(); // (#92: block shedding, was technique)
         if (double_) {
             // Under a double: e2 = his strength against the pair's average, half his technique
             // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
             // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
             // #184 item 24: his technique against the pair's, each scaled by its man's strength (was strength added).
-            const Scalar e2 = strength_moment(rr_.technique, rr_.strength)
+            const Scalar e2 = strength_moment(rr_.technique, rr_.strength) + kRunAnchor * (strength_moment(rr_.anchor, rr_.strength) - Scalar(0.75))
                               - Scalar(0.5) * (strength_moment(br_.technique, br_.strength) + strength_moment(helper_.technique, helper_.strength)) - Scalar(0.15) -
                               kRunDrive * (Scalar(0.5) * (unit(br_.power_moves) + unit(helper_.power_moves)) - Scalar(0.75)) + run_edge_ +
                               kDoubleRun * (unit(rr_.double_r()) - Scalar(0.75)); // (#89 T2-21)
@@ -645,7 +648,7 @@ void RushPair::release_double(Scalar early_bonus)
     if (!double_) return;
     double_ = false;
     if (run_shed_tick_ >= 0) return; // already split it
-    const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) -
+    const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) + kRunAnchor * (strength_moment(rr_.anchor, rr_.strength) - Scalar(0.75)) -
                         kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + early_bonus + run_edge_; // (#92: block shedding; #184 item 24)
     const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));

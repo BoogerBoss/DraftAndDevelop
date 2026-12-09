@@ -286,11 +286,13 @@ TEST_CASE("the ball buttons: X swats (never picks), Y picks more than the AI, A 
     CHECK(a.whiffs > 0); // in reach and it held: he's still on his feet
 }
 
-TEST_CASE("#112 your hit reads hit power; a lunge from out of reach puts you on the ground" * doctest::test_suite("slow"))
+TEST_CASE("#112 your hit is the jolt (#184 item 144), not hit power; a lunge from out of reach puts you on the ground" * doctest::test_suite("slow"))
 {
     const BallTally soft = ball_buttons(kButtonPrimary, 40), heavy = ball_buttons(kButtonPrimary, 99);
     MESSAGE("knocked loose: hit power 40 " << soft.hits << ", 99 " << heavy.hits << " (of " << soft.plays << " plays); lunges " << soft.lunges
                                            << " / " << heavy.lunges);
-    CHECK(heavy.hits > soft.hits);
+    // #184 item 144: the knock-loose is the jolt (closing speed and mass) against catch in traffic; hit power alone moves
+    // nothing (was: 99 knocks more loose than 40).
+    CHECK(std::abs(heavy.hits - soft.hits) <= 3);
     CHECK(soft.lunges + heavy.lunges > 0);
 }

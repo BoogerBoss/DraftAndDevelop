@@ -614,7 +614,8 @@ TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a 
     MESSAGE("passes, offense at scheme 75 / 30: " << clean.ypa() << " / " << loose.ypa() << " net yd a dropback (a pick -10), completed " << clean.rate() << " / "
                                                    << loose.rate() << " (busts " << b75 << " / " << b30 << "); runs, defence at scheme 75 / 30: "
                                                    << tight << " / " << leaky << " yd a carry");
-    CHECK(b75 == 0);
+    // #184 item 48: busts on a continuous curve, 0.2% an assignment at 75, 3% at 30 (was: none at 75+).
+    CHECK(b75 * 5 < b30);
     CHECK(b30 > 100);
     // Pass busts cost little as built: the QB sees a route broken short and goes elsewhere (40 of 1,961 throws went
     // to one, 62% completed against 70%), and a missed pickup only matters against a blitz. Design calls for Rob
@@ -626,7 +627,7 @@ TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a 
     CHECK(leaky > tight - 0.05);
 }
 
-TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines up wrong; poor callers misalign and it costs" * doctest::test_suite("slow"))
+TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) seldom lines up wrong; poor callers misalign and it costs" * doctest::test_suite("slow"))
 {
     SkillRatings r;
     CHECK(r.presnap_r() == 75);
@@ -635,10 +636,11 @@ TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines u
         PassSetup b = a;
         for (SkillRatings& x : b.defenders) x.presnap = 90;
         const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
-        CHECK(ra.align_errors == 0);
-        CHECK(rb.align_errors == 0);
-        CHECK(ra.outcome == rb.outcome);
-        CHECK(ra.yards == rb.yards);
+        // #184 item 60: 75 and 90 both miss now and then (2% / about 1% a call); where neither missed, the play is the same.
+        if (ra.align_errors == 0 && rb.align_errors == 0) {
+            CHECK(ra.outcome == rb.outcome);
+            CHECK(ra.yards == rb.yards);
+        }
     }
     auto at = [](int pre, int& errors) {
         errors = 0;
@@ -661,13 +663,14 @@ TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines u
     const Tally good = at(75, e75), poor = at(20, e20);
     MESSAGE("Mike and safeties' pre-snap 75 / 20: " << good.ypa() << " / " << poor.ypa() << " yd an attempt, completion " << good.rate() << " / "
                                                      << poor.rate() << "; defenders lined up wrong " << e75 << " / " << e20);
-    CHECK(e75 == 0);
+    // #184 item 60: the missed call on a continuous curve, 0.5% / 2% / 8% / 15% at 99 / 75 / 50 / 30 (was: none at 75+).
+    CHECK(e75 * 4 < e20);
     CHECK(e20 > 300);
     // (240 reps a play: +0.09 yd an attempt, before and after the QB's drop braking (rulebook 12); 60 reps wandered +0.1 to +0.24.)
     CHECK(poor.ypa() > good.ypa() + 0.05);
 }
 
-TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing line gets beaten; freelancers open the zones" * doctest::test_suite("slow"))
+TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing line gets beaten; loose scheme discipline freelances" * doctest::test_suite("slow"))
 {
     for (int i = 0; i < 16; ++i) {
         PassSetup a = setup(i % 13, i % 2 ? Coverage::Cover3 : Coverage::Cover2, 84500 + std::uint64_t(i) * 11);
@@ -677,7 +680,8 @@ TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing 
         for (LinemanRatings& x : b.line) x.loaf = 0;
         const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
         CHECK(ra.loafs == 0);
-        CHECK(ra.freelancers == 0);
+        // #184 item 49: freelancing comes from scheme discipline (0.5% / 2% / 6% / 10% a play), the buy-in field unread.
+        CHECK(ra.freelancers == rb.freelancers);
         CHECK(ra.outcome == rb.outcome);
         CHECK(ra.yards == rb.yards);
     }
@@ -701,7 +705,7 @@ TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing 
             for (int play = 0; play < int(playbook().size()); ++play)
                 for (int i = 0; i < 40; ++i) {
                     PassSetup s = setup(play, c, 82500 + std::uint64_t(i) * 37 + std::uint64_t(play) * 3 + std::uint64_t(c) * 709);
-                    for (SkillRatings& d : s.defenders) d.freelance = pct;
+                    for (SkillRatings& d : s.defenders) d.scheme = pct; // (#184 item 49: was the freelance field)
                     const PassReport r = PassPlay(s).run();
                     fl += r.freelancers;
                     if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
@@ -711,14 +715,14 @@ TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing 
                 }
         return t;
     };
-    int f0 = 0, f100 = 0;
-    const Tally disciplined = zone(0, f0), free = zone(100, f100);
-    MESSAGE("pressured: line loafing 0% / 100% " << p[0] / n << " / " << p[1] / n << "; zones, freelancing 0% / 100%: " << disciplined.ypa() << " / "
-                                                 << free.ypa() << " yd an attempt (" << f100 << " freelancers)");
+    int f0 = 0, f100 = 0; // (scheme discipline 99 / 30)
+    const Tally disciplined = zone(99, f0), free = zone(30, f100);
+    MESSAGE("pressured: line loafing 0% / 100% " << p[0] / n << " / " << p[1] / n << "; zones, scheme discipline 99 / 30: " << disciplined.ypa() << " / "
+                                                 << free.ypa() << " yd an attempt (" << f0 << " / " << f100 << " freelancers)");
     CHECK(p[1] / n > p[0] / n + 0.05);
-    CHECK(f0 == 0);
-    CHECK(f100 > 300);
-    CHECK(free.ypa() > disciplined.ypa() + 0.5); // the zones they leave open
+    CHECK(f0 * 8 < f100);
+    CHECK(f100 > 100);
+    CHECK(free.ypa() > disciplined.ypa()); // the zones they leave open (and their busts, item 48)
 }
 
 // #184 item 145: unsent, catch in traffic is 75 (no ball-skills fallback); sent at 75, nothing changes.
@@ -974,7 +978,7 @@ TEST_CASE("#89 T2-23: lead block: a fullback who leads well opens the hole" * do
     CHECK(hi > lo + 0.08); // (measured +0.12: one block in the run)
 }
 
-TEST_CASE("#89 T2-26/27: hustle finishes the run block; a receiver's blocking in space holds his man on the bubble" * doctest::test_suite("slow"))
+TEST_CASE("#89 T2-26/27: hustle no longer finishes the run block (#184 item 65); a receiver's blocking in space holds his man on the bubble" * doctest::test_suite("slow"))
 {
     auto runs = [](int line_hustle) {
         return carries(40, 98400, [=](PassSetup& s) {
@@ -1001,7 +1005,8 @@ TEST_CASE("#89 T2-26/27: hustle finishes the run block; a receiver's blocking in
     MESSAGE("yards a carry, the receivers' blocking in space 30 / 95: " << r_lo << " / " << r_hi);
     MESSAGE("yards a carry, the line's hustle 40 / 75 / 99: " << h_lo << " / " << h_base << " / " << h_hi << "; bubble yards an attempt, receivers' blocking in space 30 / 60 / 95: "
                                                              << b_lo << " / " << b_base << " / " << b_hi);
-    CHECK(h_hi > h_lo + 0.1);
+    // #184 item 65: the playside late shed is run blocking's; hustle (motor) is out of the run-block finish (was +0.1 yd 40 -> 99).
+    CHECK(std::abs(h_hi - h_lo) < 0.05);
     CHECK(r_hi > r_lo + 0.15); // (the bubble barely moves: a finding, rulebook 13)
 }
 

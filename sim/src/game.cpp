@@ -2587,10 +2587,11 @@ void Game::apply_play(const PassReport& rep)
     const Scalar elapsed = max(rep.end_time, Scalar(2));
     // #184 item 94: intentional grounding - loss of down and 10 yd from the previous spot (half the distance near the
     // goal), at the spot if that's further back; from his own end zone, a safety (below, as for a sack there).
-    const int g = rep.grounding && rep.outcome == PassOutcome::Incomplete
+    const bool grounded = rep.grounding && rep.outcome == PassOutcome::Incomplete && setup_.rules.penalties; // (no officials: just an incompletion)
+    const int g = grounded
                       ? -std::max(half_distance(10, state_.yardline), static_cast<int>(std::ceil(static_cast<double>(rep.grounding_back))))
                       : to_int(rep.yards);
-    if (rep.grounding && rep.outcome == PassOutcome::Incomplete) {
+    if (grounded) {
         TeamStats& gst = stats_[std::size_t(o)];
         ++gst.penalties;
         gst.penalty_yards += -g;
