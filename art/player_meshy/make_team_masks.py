@@ -1,7 +1,7 @@
 """Team-colour masks for the Meshy player (art/player_meshy).
 
 Run headless with Blender (it bundles numpy):
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/make_team_masks.py -- <source basecolor.png> <out dir>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/make_team_masks.py -- <source basecolor.png> <out dir>
 
 Reads the painted base colour (navy jersey/socks, white pants/trim, skin) and writes:
   T_Player_Mask.png   R = primary team colour (the navy parts), G = secondary (the white/grey parts),

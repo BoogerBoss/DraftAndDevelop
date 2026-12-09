@@ -7,7 +7,7 @@ VAR = sys.argv[5] if len(sys.argv) > 5 else ''   # outside zone: reads = his bou
 PID = sys.argv[1] if len(sys.argv) > 1 else 'inside_zone_left'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'run-card'
 S = float(sys.argv[3]) if len(sys.argv) > 3 else 11   # pixels a yard: 11 = the pass cards' scale; larger zooms on the line
-lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'E:/football/data/plays/library.json', encoding='utf-8').read()))
+lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'D:/football/data/plays/library.json', encoding='utf-8').read()))
 play = next(p for p in lib['run'] if p['id'] == PID)
 FIELD_TURF='#26302a'; FIELD_STRIPE='#29342d'; OOB='#1b1f1d'; LOS='#a0c3ff'; LTG='#ffd84a'
 RUN='#ff8a1f'; WHITE='#ffffff'; EDGE='#0b0f0d'; TILE='#0e1117'; TXT='#eef0f4'; DIM='#a3aab6'
@@ -155,5 +155,5 @@ else:
     else: T(qx+4,qy+19,'QB'); T(rx-4,ry+19,'RB')   # the back on the QB's left
 for t in TOP: a(t)
 a('</svg></svg>')
-open(rf'E:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))
+open(rf'D:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))
 print('ok', PID)

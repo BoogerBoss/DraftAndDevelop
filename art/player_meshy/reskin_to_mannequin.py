@@ -1,7 +1,7 @@
 """Re-skins the Meshy player onto the UE5 mannequin skeleton (SK_Mannequin, 88 bones), so it plays every clip the
 game has: the mannequin's locomotion, the contact set, the QB drops and throw.
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/reskin_to_mannequin.py -- <abs art/player_meshy>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/reskin_to_mannequin.py -- <abs art/player_meshy>
 
 Reads source/meshy_player.fbx (24-bone Mixamo-style rig, T-pose) and ../qb/source/MM_Idle.fbx (the mannequin's
 skeleton, A-pose). Writes fbx/SKM_MeshyPlayer.fbx and prints fit checks.

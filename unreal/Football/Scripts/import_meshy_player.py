@@ -1,7 +1,7 @@
 """Import the Meshy player (art/player_meshy) and build its team-colour material.
 
 Masks first (Blender, from the repo root):
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/make_team_masks.py -- <abs source basecolor.png> <abs art/player_meshy/textures>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/make_team_masks.py -- <abs source basecolor.png> <abs art/player_meshy/textures>
 Then headless:
   UnrealEditor-Cmd.exe Football.uproject -run=pythonscript -script="<this file>" -unattended -nosplash
 Safe to re-run: existing assets are replaced.
@@ -14,7 +14,7 @@ numbers, stripes, facemask), Mask.B = skin. One MI per team sets Primary / Secon
 """
 import unreal
 
-ART = "E:/football/art/player_meshy"
+ART = "D:/football/art/player_meshy"
 DST = "/Game/Art/MeshyPlayer"
 TEX_DST = DST + "/Textures"
 MAT_DST = DST + "/Materials"

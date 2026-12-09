@@ -1,6 +1,6 @@
 # Draws Smash from data/plays as a sample sheet for #167. Route shapes from rulebook 13.
 import re, json
-lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'E:/football/data/plays/library.json', encoding='utf-8').read()))
+lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'D:/football/data/plays/library.json', encoding='utf-8').read()))
 play = next(p for p in lib['pass'] if p['id'] == 'smash')
 S = 13; W = 54*S; TOP = 31; BOT = 9            # yards shown downfield / behind
 H = (TOP+BOT)*S
@@ -84,5 +84,5 @@ a(f'<text x="{LX}" y="{ly+10}" font-size="11" fill="#555">Field to scale: 13 px 
 a(f'<text x="{LX}" y="{ly+26}" font-size="11" fill="#555">Labels X H Y Z R are a draft;</text>')
 a(f'<text x="{LX}" y="{ly+40}" font-size="11" fill="#555">the data names slots, not letters.</text>')
 a('</svg>')
-open(r'E:/football/docs/design/proposals/167-play-visuals/smash-sample.svg', 'w', encoding='utf-8', newline='').write('\n'.join(out))
+open(r'D:/football/docs/design/proposals/167-play-visuals/smash-sample.svg', 'w', encoding='utf-8', newline='').write('\n'.join(out))
 print('ok')

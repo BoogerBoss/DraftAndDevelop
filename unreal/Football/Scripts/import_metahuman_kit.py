@@ -11,7 +11,7 @@ with the kit's mask and shade). Safe to re-run: replaces what it made.
 import os
 import unreal
 
-ART = "E:/football/art/metahuman_kit"
+ART = "D:/football/art/metahuman_kit"
 DST = "/Game/Art/MetaHumanKit"
 SKEL = "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel"
 TEAM_MI = "/Game/Art/MeshyPlayer/Materials/MI_Player_CrimsonGold"

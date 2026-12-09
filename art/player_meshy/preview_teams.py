@@ -1,7 +1,7 @@
 """Renders the Meshy player in the original paint and in team colours, side by side, through the same maths as
 the Unreal material M_PlayerTeam (see make_team_masks.py).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/preview_teams.py -- <art/player_meshy abs path> <out.png>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/preview_teams.py -- <art/player_meshy abs path> <out.png>
 """
 import bpy, sys, os, math
 import numpy as np

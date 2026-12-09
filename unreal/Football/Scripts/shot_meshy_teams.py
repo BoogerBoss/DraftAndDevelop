@@ -3,14 +3,14 @@
   UnrealEditor.exe Football.uproject -ExecutePythonScript="<this file>" -windowed -ResX=1280 -ResY=720
     (add -ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False when the
     window may sit behind others: the editor otherwise runs at a few frames a second and the shots take minutes)
-Writes E:/football/art/player_meshy/unreal_teams.png and quits. Builds a throwaway level in memory; saves nothing.
+Writes D:/football/art/player_meshy/unreal_teams.png and quits. Builds a throwaway level in memory; saves nothing.
 Set YAW below if the players face away from the camera.
 """
 import os
 import time
 import unreal
 
-OUT = "E:/football/art/player_meshy/unreal_teams.png"
+OUT = "D:/football/art/player_meshy/unreal_teams.png"
 DST = "/Game/Art/MeshyPlayer"
 TEAMS = ["MI_Player_Navy", "MI_Player_CrimsonGold", "MI_Player_GreenWhite", "MI_Player_OrangeAway"]
 YAW = -90.0   # the import faces +Y; the camera looks down -X

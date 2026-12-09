@@ -5,7 +5,7 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else 'smash-card'
 VARIANT = sys.argv[3] if len(sys.argv) > 3 else 'sit'   # 'plain' = Smash, 'sit' = Smash Sit
 LOOK = sys.argv[4] if len(sys.argv) > 4 else 'now'   # contrast treatment: now, bright, outline, glow
 KEY = sys.argv[5] if len(sys.argv) > 5 else None   # small-card read key (Q12): none, x, sight; given = small card, no throw times
-lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'E:/football/data/plays/library.json', encoding='utf-8').read()))
+lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'D:/football/data/plays/library.json', encoding='utf-8').read()))
 play = next(p for p in lib['pass'] if p['id'] == 'smash')
 # sRGB of the game's FLinearColor values (approx.)
 TURF=TURF_ARG or '#3e4441'; FIELD_TURF='#26302a'; FIELD_STRIPE='#29342d'; FIRST='#ff9a2e'; CHIP='#5fe3e0'; YDL='rgba(255,255,255,0.28)'; LOS='#a0c3ff'; GOLD='#ffef89'; BLOCK='#eef1fa'; OFF='#f6f8ff'
@@ -158,5 +158,5 @@ line([(LX+100,EY+104),(LX+148,EY+66)],CHIP,RW,arr=False,tee=True)
 line([(LX+148,EY+66),(LX+170,EY+40),(LX+205,EY+30)],CHIP,RW)
 a(f'<circle cx="{LX+100}" cy="{EY+104}" r="5.5" fill="none" stroke="{OFF}" stroke-width="2"/>')
 a('</svg>')
-open(rf'E:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))
+open(rf'D:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))
 print('ok')

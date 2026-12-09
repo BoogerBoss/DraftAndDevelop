@@ -6,7 +6,7 @@ Safe to re-run: existing assets are replaced.
 """
 import unreal
 
-SRC = r"E:/football/football-helmet/ue_ready"
+SRC = r"D:/football/football-helmet/ue_ready"
 DST = "/Game/Art/Equipment/Helmet"
 TEX_DST = DST + "/Textures"
 MAT_DST = DST + "/Materials"

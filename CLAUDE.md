@@ -142,8 +142,8 @@ Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds
 
 ## Tools on this machine
 
-Git + LFS, CMake 4.4, Visual Studio 2022 (MSVC), Python 3.14 (`py`), Blender 5.3 at
-`E:\Blender\blender.exe` (driven headless via Python).
+Git + LFS, CMake 4.4, Visual Studio 2022 (MSVC), Python 3.14 (`py`), Blender 5.3.1 at
+`D:\Blender-5.3.1\blender.exe` (driven headless via Python).
 
 ## Git
 

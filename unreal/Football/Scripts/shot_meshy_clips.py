@@ -4,13 +4,13 @@ that the re-skin (art/player_meshy/reskin_to_mannequin.py) plays the clips right
   UnrealEditor.exe Football.uproject "-ExecCmds=py <this file>" -windowed -ResX=1280 -ResY=720
     (add -ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False when the
     window may sit behind others: the editor otherwise runs at a few frames a second and the shots take minutes)
-Writes E:/football/art/player_meshy/unreal_clips.png (and _close.png) and quits. Throwaway level; saves nothing.
+Writes D:/football/art/player_meshy/unreal_clips.png (and _close.png) and quits. Throwaway level; saves nothing.
 """
 import os
 import time
 import unreal
 
-OUT = "E:/football/art/player_meshy/unreal_clips.png"
+OUT = "D:/football/art/player_meshy/unreal_clips.png"
 CLOSE = OUT.replace(".png", "_close.png")
 MANNY = "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple"
 MESHY = "/Game/Art/MeshyPlayer/SKM_MeshyPlayer"

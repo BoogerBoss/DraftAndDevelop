@@ -1,7 +1,7 @@
 # The QB's mocap throw (Rob 2026-12-03, a trial beside the hand-keyed QB_Throw): the one throw in Rob's Mixamo take
 # (art/qb/source/Football_Quarterback_mixamo.fbx, its release at 24.3 s) retargeted onto the UE5 mannequin.
 #
-#   E:\Blender\blender.exe -b --factory-startup -P art/qb/mocap_throw.py
+#   D:\Blender-5.3.1\blender.exe -b --factory-startup -P art/qb/mocap_throw.py
 #
 # Out: art/qb/fbx/QB_ThrowMocap.fbx (60 fps, in place, thrown at -Y as QB_Throw is) and
 #      unreal/Football/Source/Football/FootballQbMocap.h (its release and length).

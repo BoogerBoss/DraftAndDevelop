@@ -1,7 +1,7 @@
 # The QB's Rokoko clips (Rob 2026-12-03): his own capture (art/qb/source/Rokoko_DropBackAndThrow.fbx, Rokoko's Newton
 # rig, 30 fps: a drop from a shotgun crouch, one long step back and a gather, about 1.3 yd, then a walk-up and a throw) on the UE5 mannequin.
 #
-#   E:\Blender\blender.exe -b --factory-startup -P art/qb/rokoko_qb.py
+#   D:\Blender-5.3.1\blender.exe -b --factory-startup -P art/qb/rokoko_qb.py
 #
 # Out: art/qb/fbx/QB_Drop_Gun1R.fbx (the take's drop fitted to the shotgun 1-step drop),
 #      QB_ThrowRokoko.fbx (the throw, for every throw), all 60 fps; unreal/Football/Source/Football/FootballQbRokoko.h

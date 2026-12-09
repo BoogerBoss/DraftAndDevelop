@@ -6,7 +6,7 @@ import re, json, sys, math
 PID = sys.argv[1] if len(sys.argv) > 1 else 'four_verticals'
 OUT = sys.argv[2] if len(sys.argv) > 2 else PID.replace('_','-')
 VAR = sys.argv[3] if len(sys.argv) > 3 else ''   # an option variant: bender, stop (four verticals)
-lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'E:/football/data/plays/library.json', encoding='utf-8').read()))
+lib = json.loads(re.sub(r'(?m)//.*$', '', open(r'D:/football/data/plays/library.json', encoding='utf-8').read()))
 play = next(p for p in lib['pass'] if p['id'] == PID)
 FIELD_TURF='#26302a'; FIELD_STRIPE='#29342d'; OOB='#1b1f1d'; LOS='#a0c3ff'; LTG='#ffd84a'
 GOLD='#ffd60a'; CHIP='#ff4fd8'; RUN='#ff8a1f'; WHITE='#ffffff'; EDGE='#0b0f0d'; TILE='#0e1117'; TXT='#eef0f4'; DIM='#a3aab6'
@@ -173,5 +173,5 @@ for i,yy in enumerate(OL): ring(*P(LX,yy),shape='square' if yy==0 else 'circle')
 qx,qy=P(QX,0); rx,ry=P(BX,BY); ring(qx,qy); ring(rx,ry); T(qx-15,qy+19,'QB'); T(rx+3,ry+19,'RB')
 for t in TOP: a(t)
 a('</svg></svg>')
-open(rf'E:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))
+open(rf'D:/football/docs/design/proposals/167-play-visuals/{OUT}.svg','w',encoding='utf-8',newline='').write('\n'.join(o))
 print('ok', PID)
