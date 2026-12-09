@@ -17,6 +17,18 @@ enum class Posture : std::uint8_t {
     Fallen,    // on the ground: no drive, immovable obstacle, gets up after get_up_time
 };
 
+// His measured size from management's card (#184 sim item 1, the height and arm length entries; Locked 2026-12-06),
+// in inches as the card shows them. -1 = not sent: his kind's average (BodyParams below), and every reach "over his
+// group's average" is zero, so nothing moves until management sends them. arm_avg is his position group's average
+// arm, sent with his own, since reach is measured against it. shoulders (player capsules, Part 1; Not set, to rule in
+// the Person Bible) is his width: -1 = from his weight.
+struct BodySize {
+    Scalar height = -1;    // in
+    Scalar arm = -1;       // in
+    Scalar arm_avg = -1;   // in, his group's average
+    Scalar shoulders = -1; // in
+};
+
 // Physical traits of a body (HANDOFF section 5.1). Later these are derived from ratings:
 // strength -> max_drive_force, footwork x surface -> traction, technique -> pad_level,
 // balance -> base_width.
@@ -38,7 +50,26 @@ struct BodyParams {
     Scalar accel_scale = 1;
     Scalar agility_scale = 1;
     Scalar cod_scale = 1;
+    // His capsule (player capsules, Part 1): length his height, width his shoulders, thickness lying down and the step
+    // height he can step over. `radius` above stays his upright circle (space); contact decisions use the one fixed
+    // kContactRadius for everyone (Part 1, S1). arm_extra: his arm length over his group's average, m (0 unsent):
+    // every reach adds it (#184 item 9).
+    Scalar height = Scalar(1.85);      // m
+    Scalar shoulders = Scalar(0.51);   // m (about 20 in)
+    Scalar thickness = Scalar(0.28);   // m lying flat (about 11 in)
+    Scalar step_height = Scalar(0.52); // m (28% of his height)
+    Scalar arm_extra = 0;              // m
 };
+
+// One size for every contact decision (player capsules, Part 1; Rob 2026-12-09, review 2 S1): size gives no edge in
+// reaching, grabbing, sacking or blocking. Starting value: 0.35 m, today's circle for most players.
+inline constexpr Scalar kContactRadius = Scalar(0.35);
+// Two players' contact gap: centre to centre less two contact radii (the same for everyone).
+inline Scalar contact_gap(Scalar centre_dist) { return centre_dist - 2 * kContactRadius; }
+
+// His capsule's sizes from his card (player capsules, Part 1; starting values, Not set: to rule in the Person Bible).
+// Unsent height: `avg_height_in`, his kind's average. Shoulders unsent: from his weight (about 20 in at 100 kg).
+void apply_body_size(BodyParams& p, const BodySize& s, Scalar avg_height_in, Scalar weight_kg);
 
 // A movement rating (0..100) as a push scale: 1 at 75, +-kMovementSpread a whole rating unit (99 -> 1.137,
 // 50 -> 0.857: a skill player's 10-yard time about 0.15 s apart, rulebook 33). -1 = not supplied: 1.
@@ -81,12 +112,35 @@ struct Body {
     // he fell, over their weight, m/s. Presentation only (the fall's direction and speed); the sim leaves him where he
     // fell and the ball is spotted by forward progress.
     Vec2 fall_vel;
+    // His capsule (player capsules, Parts 1-2): tilt 0 upright .. 1 flat, lying along lie_dir (unit; his head that
+    // way, his hips at pos). The shadow on the turf is a segment of half-length tilt x (height/2 - its radius) along
+    // lie_dir, with a radius from his upright circle (params.radius) to half his shoulders as he tips.
+    Scalar tilt = 0;
+    Vec2 lie_dir{1, 0};
+    Vec2 fell_at; // where he was the tick he went down: the ball is spotted from here, not where his body slides to
 
     // Forces from the last tick (state, so presentation and the debug view can show them).
     Vec2 drive_force;     // what the legs pushed with
     Vec2 external_force;  // links + contacts acting on this body
 
     bool is_down() const { return posture == Posture::Fallen; }
+    // Where the ball is spotted from: down, where he went down (his body slides on: Part 2); up, where he is.
+    Vec2 spot() const { return is_down() ? fell_at : pos; }
+    // The shadow's radius and half-length now (Part 1). Upright: params.radius and 0, exactly today's circle.
+    Scalar shadow_radius() const { return params.radius + (Scalar(0.5) * params.shoulders - params.radius) * tilt; }
+    Scalar shadow_half() const
+    {
+        const Scalar h = Scalar(0.5) * params.height - Scalar(0.5) * params.shoulders;
+        return h > 0 ? h * tilt : Scalar(0);
+    }
+    Vec2 shadow_a() const { return pos - lie_dir * shadow_half(); } // his feet's end
+    Vec2 shadow_b() const { return pos + lie_dir * shadow_half(); } // his head's end
+    // The capsule's top above the turf (Part 1): his height upright, his thickness flat.
+    Scalar top() const { return params.height + (params.thickness - params.height) * tilt; }
 };
+
+// The closest points between two segments (p1-q1, p2-q2): the capsule test's core (Part 1). Returns the squared
+// distance; c1, c2 the points.
+Scalar closest_points(Vec2 p1, Vec2 q1, Vec2 p2, Vec2 q2, Vec2& c1, Vec2& c2);
 
 } // namespace fsim

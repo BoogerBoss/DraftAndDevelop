@@ -86,6 +86,7 @@ struct LinemanRatings {
     int acceleration = -1, agility = -1, change_of_direction = -1;
     template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
+    BodySize body;          // #184 item 1: height, arm length, shoulders (-1 unsent)
 
     // Every rating set to `value`.
     static LinemanRatings overall(int value, Scalar weight);

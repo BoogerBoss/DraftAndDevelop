@@ -173,7 +173,7 @@ void PassPlay::user_dive()
     if (d.is_down()) return;
     if (phase_ == PlayPhase::Dropback && !is_run() && setup_.full_line && !held_by_blocker(user_def_)) {
         const Body& q = w_.body(qb_);
-        const Scalar gap = length(d.pos - q.pos) - (d.params.radius + q.params.radius);
+        const Scalar gap = length(d.pos - q.pos) - (2 * kContactRadius);
         if (gap <= kDiveReach) {
             if (rng01() < clamp(1 - kDiveQbFall * max(Scalar(0), gap), kDiveQbMin, kDiveQbMax)) {
                 sack_by(user_def_);
@@ -228,7 +228,7 @@ void PassPlay::user_hit_after(BodyId receiver)
     if (dist < kUserHitReach) {
         if (contact_) contact_->hold_off(user_def_, kUserHitWhiff);
         report_.user_hit_missed = 1;
-    } else if (dist - (d.params.radius + r.params.radius) <= kDiveReach) {
+    } else if (dist - (2 * kContactRadius) <= kDiveReach) {
         w_.knock_down(user_def_);
         report_.user_hit_missed = 2;
     }

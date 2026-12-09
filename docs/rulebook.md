@@ -2426,6 +2426,26 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   from the side he goes sideways). The sim stops him where he fell, and the ball is spotted by
   forward progress (above): this sets how the fall is drawn; the pile's motion before it is the
   sim's (the hit drives the pile, above).
+  **Changed 2026-12-09 (player capsules, Part 2; proposals/player-capsules.md):** the sim no longer stops him where
+  he fell. His body **slides on with that momentum, in any direction**, braked at 28 m/s² (today's stopping feel: a
+  sprint of 8 m/s stops in about 1.1 m) and is an obstacle where it lies. The ball is still spotted from **where he
+  went down** (`Body::fell_at` / `spot()`: forward progress, the fall forward and the reach, above), never where his
+  body slides to; a carrier down untouched and touched later is spotted where he lies when touched. Measured at
+  batch end.
+- **Every player a capsule** (2026-12-09, player capsules Part 1; proposals/player-capsules.md): each body is a
+  capsule with a tilt, as long as his height (management's card; unsent: 73 in for a skill player, 75 for a QB, 76.5
+  for a lineman), as wide as his shoulders (unsent: 20 in at 100 kg, an inch more a 25 kg), 11 in thick lying flat
+  (an inch more a 30 kg). Standing (tilt 0) his shadow on the turf is exactly his old circle (radius 0.33 skill, 0.35
+  QB, 0.4 lineman). Going down he tips flat over 0.45 s along the way he fell (hips at his position, head that way),
+  and his shadow becomes his whole length: standing players bump off it along its length; two men on the ground
+  overlap. He gets up where his hips are. Starting values, tunable (Ball Carrying and Tackling, Person Bible).
+- **One contact size for everyone** (Rob 2026-12-09, player capsules review 2 S1: size gives no edge in contact):
+  every contact decision measures from centre to centre less two **0.35 m** contact radii, whatever his circle: the
+  tackle attempt's reach and the juke's look, a lunge from the edge of reach, the dive's range and "is a teammate
+  closer", a blocked defender's free arm, who is touching a carrier on the ground (any part of a carrier lying flat),
+  the free rusher's sack reach, and the user's dives. Linemen's circles are 0.4 m, so a lineman's sack and tackle
+  reach is about 2 in shorter than before; a skill player's (0.33) about an inch longer. Block engagement was already centre to
+  centre (unchanged). Measured at batch end.
   *Carried through the hit (Unreal, presentation only; Rob 2026-11-30: "a complete and blatant stop of
   momentum").* The sim takes about half the carrier's speed on the tick he's grabbed (the collision)
   and has him down about 0.2 s later, so drawn as the sim has him, a sprinting back stopped dead. From

@@ -165,14 +165,17 @@ TEST_CASE("down by contact: a dive in the open isn't down until a defender touch
         const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonTertiary);
         d.step(&dive);
         Scalar landed = -1;
+        bool seen_grounded = false;
         const Input still{};
         for (int i = 0; i < 200 && !d.over(); ++i) {
             d.step(&still);
-            if (landed < 0 && d.contact().grounded()) {
-                landed = d.world().body(d.carrier()).pos.x;
+            if (!seen_grounded && d.contact().grounded()) {
+                seen_grounded = true;
                 CHECK_FALSE(d.over());
             }
+            landed = d.world().body(d.carrier()).pos.x; // where he lies when the touch comes (his body slides first)
         }
+        REQUIRE(seen_grounded);
         REQUIRE(landed > 0);
         CHECK(d.report().outcome == TackleOutcome::Down);
         CHECK(d.contact().stats().tackle_by != kNoBody);

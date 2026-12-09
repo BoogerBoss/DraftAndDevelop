@@ -221,6 +221,7 @@ BodyParams skill_params(const SkillRatings& r)
     p.accel_scale = movement_scale(r.acceleration);
     p.agility_scale = movement_scale(r.agility);
     p.cod_scale = movement_scale(r.change_of_direction);
+    apply_body_size(p, r.body, Scalar(73), r.weight); // a skill player's average height (management's groups, 73 in)
     return p;
 }
 
@@ -259,6 +260,7 @@ BodyParams qb_params(const QbRatings& r)
     p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33)
     p.agility_scale = movement_scale(r.agility);
     p.cod_scale = movement_scale(r.change_of_direction);
+    apply_body_size(p, r.body, Scalar(75), r.weight); // the QB group's average height, 75 in
     return p;
 }
 
@@ -3593,7 +3595,7 @@ return;
         // Forward progress is the ball, not his hips: the fall forward (contact.cpp finish_fall:
         // the collision's momentum, his balance, the grips, reaching for the line).
         if (!report_.fumbled) fall_x_ = contact_->stats().fall;
-        if (!report_.fumbled && c.pos.x + fall_x_ >= yards(setup_.yards_to_goal)) report_.touchdown = true; // down across the plane
+        if (!report_.fumbled && c.spot().x + fall_x_ >= yards(setup_.yards_to_goal)) report_.touchdown = true; // down across the plane
         end(PassOutcome::Complete); // tackled (or fumbled)
         return;
     }
@@ -3762,8 +3764,8 @@ void PassPlay::end(PassOutcome o)
     if (o == PassOutcome::Complete && report_.run) o = PassOutcome::Run;
     report_.outcome = o;
     report_.end_time = w_.time();
-    if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
-    if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).pos.x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
+    if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).spot().x / kMetresPerYard, setup_.yards_to_goal);
+    if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).spot().x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
     // He crossed the line to gain but gave the ground back on his own (not driven back: forward progress keeps that):
     // the spot is short, so no first down - the event called as he crossed comes back out (2026-12-02).
     if ((o == PassOutcome::Complete || o == PassOutcome::Run) && seen_.first_down && !report_.touchdown && !report_.fumbled &&
@@ -3794,7 +3796,7 @@ void PassPlay::end(PassOutcome o)
         }
     }
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
-    if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
+    if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).spot().x / kMetresPerYard;
     report_.scramble_sacked = o == PassOutcome::Sack && scramble_;
     if (o != PassOutcome::Complete && o != PassOutcome::Run) ball_.state = BallState::Dead;
     if (setup_.full_line && !is_run()) {
@@ -3916,7 +3918,7 @@ report_.pressure_source = picked_up_by(i) >= 0 ? PressureSource::BlitzBeatPickup
             }
         }
         const bool engaged = held_by_blocker(d);
-        if (!engaged && dist < r.params.radius + q.params.radius + Scalar(0.6)) { // arms out: he's got him
+        if (!engaged && dist < 2 * kContactRadius + Scalar(0.6)) { // arms out: he's got him (one contact size for everyone: player capsules S1)
             if (slips_sack(d)) continue; // he slips it (12 7.3)
             sack_by(d);
             return;

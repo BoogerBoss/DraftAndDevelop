@@ -256,7 +256,7 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         if (goal_x_ - c.pos.x < Scalar(1.3) && c.vel.x > 1 && nearest_d < 3) {
             start_move(CarrierMove::Dive, away_side);
         } else if (juker_ && c.pos.x > 0 && in_front && closing && !nearest->chance_rolled // (past the line: x 0 is the snap's)
-                   && (nearest_d - t.params.radius - c.params.radius - kAttemptMargin)
+                   && (nearest_d - 2 * kContactRadius - kAttemptMargin)
                           <= kChanceLead * dot(t.vel - c.vel, -normalized_or(to_t, fwd))) {
             // The juke chance (above): looked at once an approach.
             const_cast<Tackler*>(nearest)->chance_rolled = true;
@@ -531,7 +531,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1) * sa;
     if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
     // A lunge from the edge of his reach misses more than a square-up tackle.
-    const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
+    const Scalar reach_used = length(d.pos - c.pos) - (2 * kContactRadius + kCloseMargin);
     if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
     if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
     if (diving_) p_miss += kDiveMiss;       // laid out at him (rulebook 38)
@@ -652,7 +652,7 @@ bool ContactSystem::dive(BodyId id)
         const Body& d = w_->body(id);
         if (d.is_down() || t.link != kNoLink || t.blocked || over()) return false;
         const Body& c = w_->body(carrier_);
-        const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
+        const Scalar gap = length(d.pos - c.pos) - (2 * kContactRadius);
         if (t.cooldown == 0 && gap <= kDiveReach) {
             dive_at(t);
             return t.link != kNoLink;
@@ -690,7 +690,7 @@ bool ContactSystem::want_dive(Tackler& t, Scalar gap)
         if (&o == &t || o.link != kNoLink || o.blocked || o.cooldown > 0) continue;
         const Body& b = w_->body(o.id);
         if (b.is_down()) continue;
-        const Scalar go = length(b.pos - c.pos) - (b.params.radius + c.params.radius);
+        const Scalar go = length(b.pos - c.pos) - (2 * kContactRadius);
         if (go < gap) return false;
     }
     const Scalar rec = unit(t.r.play_recognition), agg = unit(t.r.aggression);
@@ -859,7 +859,7 @@ void ContactSystem::after_step()
         if (c.is_down()) break;
         const Body& d = w_->body(t.id);
         if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
-        const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
+        const Scalar gap = length(d.pos - c.pos) - (2 * kContactRadius);
         if (t.blocked) {
             // Still in a block: one chance per pass to reach out an arm as he goes by.
             if (gap > kBlockReach + Scalar(0.8)) t.reach_rolled = false;
@@ -924,7 +924,9 @@ void ContactSystem::after_step()
 
     if (c.is_down()) {
         down_ = true;
-        stats_.down_x = c.pos.x;
+        // Where he went down (player capsules, Part 2: his body slides on, the ball doesn't); down later by a touch
+        // on the ground, where he is then.
+        stats_.down_x = toucher != kNoBody ? c.pos.x : c.fell_at.x;
         if (toucher != kNoBody) stats_.tackle_by = toucher;
         // Who made the tackle (per-player stats): the first two still on him, else the last to grab him.
         for (const Tackler& t : tacklers_) {
@@ -942,7 +944,10 @@ BodyId ContactSystem::touching(Scalar reach) const
     const Body& c = w_->body(carrier_);
     for (const Tackler& t : tacklers_) {
         const Body& d = w_->body(t.id);
-        if (length(d.pos - c.pos) - (d.params.radius + c.params.radius) <= reach) return t.id;
+        // Any part of him (a carrier lying flat is his whole length: player capsules, Part 2), at the one contact size.
+        Vec2 on_d, on_c;
+        const Scalar dd = sqrt(closest_points(d.pos, d.pos, c.shadow_a(), c.shadow_b(), on_d, on_c));
+        if (dd - (2 * kContactRadius) <= reach) return t.id;
     }
     return kNoBody;
 }
@@ -958,6 +963,7 @@ BodyId ContactSystem::touching(Scalar reach) const
 void ContactSystem::finish_fall()
 {
     const Body& c = w_->body(carrier_);
+    const Scalar at_x = stats_.down_x; // where he went down (Part 2), not where his body slid
     Scalar fall = Scalar(0.3);
     stats_.pile = live_n_;
     if (!stalled_ && pile_m_ > 0) {
@@ -972,12 +978,12 @@ void ContactSystem::finish_fall()
     if (last_vx_ < Scalar(-0.5)) fall = 0; // going backward: the ball is at his hips
     fall = min(fall, Scalar(2));
     // Driven back while held: the ball goes where his forward progress was stopped (NFL rule; rulebook 18).
-    if (progress_x_ > c.pos.x + fall) {
-        stats_.driven_back = progress_x_ - (c.pos.x + fall);
-        fall = progress_x_ - c.pos.x;
+    if (progress_x_ > at_x + fall) {
+        stats_.driven_back = progress_x_ - (at_x + fall);
+        fall = progress_x_ - at_x;
     }
     const Scalar target = min(line_x_, goal_x_);
-    const Scalar short_by = target - (c.pos.x + fall);
+    const Scalar short_by = target - (at_x + fall);
     if (short_by > 0 && short_by < kMetresPerYard && rng01() < Scalar(0.8) * unit(cr_.reach_for_it)) {
         stats_.reached = true;
         fall += min(Scalar(0.5), short_by + Scalar(0.05));

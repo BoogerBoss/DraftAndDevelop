@@ -703,7 +703,7 @@ void KickPlay::advance()
         if (std::abs(c.pos.y) > kSideline) {
             report_.return_end = 1;
             nearest();
-            finish(KickResult::Returned, c.pos.x / kMetresPerYard);
+            finish(KickResult::Returned, c.spot().x / kMetresPerYard);
             return;
         }
         if (contact_->over()) {
@@ -713,14 +713,14 @@ void KickPlay::advance()
                 report_.fumble_lost = true;
                 finish(KickResult::MuffLost, st.down_x / kMetresPerYard);
             } else {
-                finish(KickResult::Returned, (c.pos.x + st.fall) / kMetresPerYard);
+                finish(KickResult::Returned, (c.spot().x + st.fall) / kMetresPerYard);
             }
             return;
         }
     }
     if (w_.time() > 25) {
         report_.return_end = 2;
-        finish(KickResult::Returned, w_.body(returner_).pos.x / kMetresPerYard);
+        finish(KickResult::Returned, w_.body(returner_).spot().x / kMetresPerYard);
     }
 }
 

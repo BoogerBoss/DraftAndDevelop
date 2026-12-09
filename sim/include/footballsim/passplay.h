@@ -30,6 +30,7 @@ struct SkillRatings {
     int ball_skills = 75;   // contested catches, breakups, interceptions
     int ball_tracking = 75; // receivers: finding and adjusting to the deep ball (design 02 receiving)
     Scalar weight = 92;     // kg
+    BodySize body;          // #184 item 1: height, arm length, shoulders (-1 unsent)
     // With the ball (stage 2 contact)
     int elusiveness = 75;
     int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
@@ -239,6 +240,7 @@ struct QbRatings {
     int toughness = 75, leadership = 10; // #93 / #90 (as SkillRatings)
     Scalar injury_risk = 1;
     Scalar weight = 102;
+    BodySize body; // #184 item 1
     RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 

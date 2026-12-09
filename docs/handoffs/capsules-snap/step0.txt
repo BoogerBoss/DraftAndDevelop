@@ -1,0 +1,72 @@
+20 games, even teams (all ratings 75). Per team per game, vs NFL 2024:
+
+points            23.5   OK  (21-24)
+offensive plays   61.5   OK  (60-66: runs, passes, sacks)
+drives            11.7   OK  (10.5-12)
+rush att          24.3   OFF (25-29)   yds/carry 4.09 OFF (4.2-4.6)
+pass att          35.8   OK  (31-36)   comp 66.2% OK  (62-68)   yds/att 6.88 OK  (6.5-7.5)
+sacks             1.40   OFF (2.2-2.8)
+turnovers         1.12   OK  (1.0-1.5: 0.68 INT, 0.45 lost fumbles)
+first downs       15.4   OFF (18-21)
+3rd down conv    36.5%   OFF (37-41%)
+punts             4.25   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
+field goals     1.57 / 1.77 att, 88.7% OFF (84-88%)
+touchdowns        2.67   OK  (2.3-2.8)
+possession       30.2 min (both teams together should be about 60)
+penalties         3.23   OFF (4.1 of the kinds built; NFL all kinds 6.4)  24.2 yards, 0.28 declined, 0.68 first downs by penalty
+  by type (NFL): false start 0.93 (1.24), offside 0.35 (0.52), offensive holding 1.20 (1.24), defensive holding 0.17 (0.32), illegal contact 0.07 (0.10), pass interference 0.38 (0.55), offensive pass interference 0.12 (0.13)
+overtime  5.0% of games, ties  0.0%
+
+3rd downs by distance (share of 3rd downs / conversion; NFL share ~20/27/30/20%, conversion 63/47/34/16%):
+  3rd & 1-2   share   9.2% OFF   conv  76.1% OFF
+  3rd & 3-6   share  33.7% OFF   conv  42.3% OFF
+  3rd & 7-10  share  36.1% OFF   conv  32.2% OK 
+  3rd & 11+   share  20.9% OK    conv  17.3% OK 
+4th downs: go-for-it 30.6 per team-season OFF (24-26), 4th-and-1 go rate 79% OFF (~71), in opp half 92% OK  (~88)
+2-point tries: 4.7% of TDs OFF (~10), made 100% OFF (~48)
+kickoffs: returned start 27.9 (~29)   punts: net 40.7 OK  (41-42)   onside: 1 tries, 0% recovered (5-9)
+special teams (backlog #48): 18.9 kicks with the units a team-game; fakes 0.85 a team-season (100% made); return fouls 0.20 a team-game
+
+Resilience: 2.15 player dips a team a game, 6.45 play-caller dips, 0.60 situation-blind calls
+Coaching: 0.00 good calls a team a game
+In-game injuries (#93): 2.65 a team-game (target 2.5: management's 2.6 less illness), contact 73%, back in hurt 40%, aggravated 1%; the backup QB played in 2.5% of team-games
+Passes defensed (#89 T2-16): 4.42 a team-game (NFL about 4.5: breakups + picks), breakups 3.75, of them batted at the line 0.82 (2.3% of attempts; NFL about 1.5-2%), picks 0.68
+Blocked kicks: field goals 1.4% of 71 (NFL about 1.5-2%), extra points 0.0% of 102 (about 0.7%), punts 0.0% of 170 (about 0.4%)
+  by unit a team-game: QB 0.025, receivers and backs 0.90, line 0.25, rushers 0.38, defensive backs 0.70, linebackers 0.40
+Momentum (#90): home wins 50.0% (target 53-56), home margin +3.45 (1.5-2); big hits 1.25 a game, momentum timeouts 1.60 a game
+  snaps by level (either team; targets 0 40%, 1 25%, 2 17%, 3 10%, 4 6%, 5 2%): 0 36.4%, 1 27.9%, 2 17.6%, 3 9.4%, 4 5.8%, 5 2.8% (home side 48.2%)
+  |meter| at the target shares' cuts (40/65/82/92/98%): 12 20 27 35 43; max 57
+  class: minor 51%, moderate 30%, serious 12%, concussion 7%; area: head 7% neck 3% shoulder 2% arm 2% hand 3% torso 3% back 5% hip 9% thigh 11% knee 11% lower leg 7% ankle 19% foot 2% any 17%
+Packages: base 20.4%, nickel 60.3%, big nickel 6.3%, dime 12.9% (no call 0.0%); on 3rd and 7+: base 2.5%, nickel 49.1%, big nickel 3.5%, dime 45.0%; tight end flexed on 10.3% of snaps
+
+Energy and snaps (share of his unit's snaps / lowest energy / energy at the end / game load):
+  qb                      99.9%  low  97.1  end  99.9  load 0.13
+  receiver 0              87.6%  low  83.8  end  97.1  load 0.33
+  receiver 1              70.9%  low  85.9  end  98.5  load 0.38
+  receiver 4              63.5%  low  91.4  end  99.3  load 0.21
+  bench back              37.6%  low  94.2  end  99.7  load 0.12
+  bench receiver          36.0%  low  89.3  end  99.4  load 0.14
+  line 2                  99.8%  low  91.7  end  99.0  load 0.26
+  rush 0                  79.9%  low  88.3  end  98.1  load 0.33
+  rush 1                  69.0%  low  90.2  end  98.9  load 0.30
+  bench edge              39.9%  low  92.5  end  99.5  load 0.17
+  bench tackle            63.2%  low  90.4  end  99.7  load 0.27
+  defender 0              94.9%  low  81.8  end  98.0  load 0.36
+  defender 2              68.1%  low  86.8  end  99.0  load 0.26
+  defender 4              89.2%  low  89.0  end  99.4  load 0.27
+  defender 5             100.0%  low  84.8  end  96.9  load 0.42
+  backer 0                21.7%  low  94.2  end  99.9  load 0.07
+  bench defensive back    47.6%  low  89.1  end  99.4  load 0.16
+  bench linebacker        15.9%  low  94.2  end  99.4  load 0.05
+
+Snaps per role (share of his snaps):
+  receiver 1              fullback 6%  slot WR 51%  tight end 17%  kickoff coverage 7%  kick return blocker 7%  punt coverage 5%  punt return blocker 6%
+  receiver 4              HB 85%  third-down back 13%  goal-line back 2%
+  bench back              HB 84%  third-down back 11%  goal-line back 1%  boundary WR 3%
+  rush 0                  tackle 2%  left end 79%  edge 12%  stand-up OLB 7%
+  rush 1                  nose 30%  tackle 70%
+  defender 2              nickel 93%  kickoff coverage 5%  punt coverage 2%
+  defender 5              single-high safety 52%  two-high safety 30%  box safety 3%  kickoff coverage 6%  kick return blocker 2%  punt coverage 5%  punt return blocker 1%
+  defender 6              two-high safety 36%  box safety 55%  kickoff coverage 5%  punt coverage 3%
+  backer 0                Sam 44%  Will 51%  kickoff coverage 4%
+  bench defensive back    outside corner 29%  nickel 16%  single-high safety 19%  two-high safety 20%  box safety 15%

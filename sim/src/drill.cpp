@@ -115,6 +115,7 @@ BodyParams body_params_from(const LinemanRatings& in)
     p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33): running free only
     p.agility_scale = movement_scale(r.agility);
     p.cod_scale = movement_scale(r.change_of_direction);
+    apply_body_size(p, in.body, Scalar(76.5), in.weight); // a lineman's average height (OL 77, DL 76 in)
     return p;
 }
 

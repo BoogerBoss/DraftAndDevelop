@@ -20,6 +20,11 @@ inline constexpr int kContactIterations = 4;
 inline constexpr Scalar kContactSlop = Scalar(0.005);     // m of overlap allowed
 inline constexpr Scalar kContactCorrection = Scalar(0.8); // fraction of overlap fixed per pass
 inline constexpr Scalar kContactReach = Scalar(0.5);     // m beyond touching still checked (broad phase)
+// Player capsules, Part 2 (starting values, tunable; Ball Carrying and Tackling to define). A fallen man's body slides
+// on with the hit's shared momentum (fall_vel), stopping with today's feel: the picture's carry braked a sprint at
+// 28 m/s^2 (8 m/s to nothing in about 3.5 ft). He tips from upright to flat over kFallTipTime.
+inline constexpr Scalar kFallSlideDecel = Scalar(28);    // m/s^2
+inline constexpr Scalar kFallTipTime = Scalar(0.45);     // s
 
 // Pad level -> force multiplier: low pads win (1.15 at 0, 0.85 at 1).
 inline Scalar leverage(Scalar pad_level)

@@ -144,6 +144,7 @@ private:
     void release_links_of_fallen();
     void fall(Body& b);
     Vec2 fall_momentum(const Body& b, Vec2 own_vel) const;
+    void start_lying(Body& b);
 
     std::uint64_t seed_;
     std::uint64_t tick_ = 0;

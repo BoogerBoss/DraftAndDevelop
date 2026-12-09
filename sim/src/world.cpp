@@ -163,8 +163,18 @@ void World::fall(Body& b)
     b.posture = Posture::Fallen;
     b.stability = 0;
     b.fallen_ticks = 0;
-    b.vel = {};
+    start_lying(b);
     events_.push_back({EventType::Fell, tick_, b.id});
+}
+
+// Player capsules, Part 2: he goes down the way the hit takes him (fall_vel: his momentum and that of everyone holding
+// him, any direction), tips flat along it, and his body slides on with it (drive_and_move). Standing still when he
+// went down: along his facing, nothing to slide.
+void World::start_lying(Body& b)
+{
+    b.lie_dir = normalized_or(b.fall_vel, b.facing);
+    b.fell_at = b.pos;
+    b.vel = b.fall_vel;
 }
 
 void World::set_step(int ticks, int substeps)
@@ -265,7 +275,11 @@ void World::drive_and_move()
 {
     for (Body& b : bodies_) {
         if (b.is_down()) {
-            b.vel = {};
+            // Sliding on with the hit, slowing to a stop (Part 2); tipping flat over the fall.
+            const Scalar sp = length(b.vel);
+            b.vel = sp > kFallSlideDecel * phys_dt_ ? b.vel * ((sp - kFallSlideDecel * phys_dt_) / sp) : Vec2{};
+            b.pos += b.vel * phys_dt_;
+            b.tilt = min(Scalar(1), b.tilt + phys_dt_ / kFallTipTime);
             b.drive_force = {};
             continue;
         }
@@ -299,7 +313,8 @@ void World::resolve_contacts()
     near_.clear();
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = i + 1; j < n; ++j) {
-            const Scalar reach = bodies_[i].params.radius + bodies_[j].params.radius + kContactReach;
+            const Scalar reach = bodies_[i].shadow_radius() + bodies_[i].shadow_half() + bodies_[j].shadow_radius()
+                + bodies_[j].shadow_half() + kContactReach;
             if (length_sq(bodies_[j].pos - bodies_[i].pos) < reach * reach)
                 near_.push_back({static_cast<std::uint16_t>(i), static_cast<std::uint16_t>(j)});
         }
@@ -309,21 +324,24 @@ void World::resolve_contacts()
     }
 }
 
-// Inelastic contact between two discs: cancel the closing speed with an impulse, then push
-// them apart so they don't overlap. The impulse becomes a contact force for the balance check.
+// Inelastic contact between two capsules' shadows (player capsules, Part 1): their closest points act as two discs
+// (upright, the centres: exactly today's). Cancel the closing speed with an impulse, then push them apart so they don't
+// overlap. The impulse becomes a contact force for the balance check. Space only: real sizes (S1).
 void World::resolve_contact(Body& a, Body& b)
 {
     const Scalar ia = inverse_mass(a);
     const Scalar ib = inverse_mass(b);
     if (ia + ib <= 0) return;
 
-    const Vec2 d = b.pos - a.pos;
-    const Scalar r = a.params.radius + b.params.radius;
+    Vec2 ca = a.pos, cb = b.pos;
+    if (a.tilt > 0 || b.tilt > 0) closest_points(a.shadow_a(), a.shadow_b(), b.shadow_a(), b.shadow_b(), ca, cb);
+    const Vec2 d = cb - ca;
+    const Scalar r = a.shadow_radius() + b.shadow_radius();
     const Scalar dist_sq = length_sq(d);
     if (dist_sq >= r * r) return;
 
     const Scalar dist = sqrt(dist_sq);
-    const Vec2 normal = dist > Scalar(1e-9) ? d / dist : Vec2(1, 0);
+    const Vec2 normal = dist > Scalar(1e-9) ? d / dist : normalized_or(b.pos - a.pos, Vec2(1, 0));
 
     const Scalar closing = dot(b.vel - a.vel, normal);
     if (closing < 0) {
@@ -373,6 +391,9 @@ void World::update_balance_and_posture()
                 std::lround(b.params.get_up_time * static_cast<Scalar>(kTicksPerSecond)));
             b.fallen_ticks += static_cast<std::uint32_t>(step_ticks_ / substeps_);
             if (b.fallen_ticks >= get_up_ticks) {
+                // Up where his hips are (the capsule's middle: pos), standing again (Part 2).
+                b.tilt = 0;
+                b.vel = {};
                 b.posture = Posture::Upright;
                 b.stability = kGetUpStability;
                 b.fallen_ticks = 0;
@@ -383,7 +404,10 @@ void World::update_balance_and_posture()
 
         const Vec2 v_before = b.vel;
         const BalanceChange c = update_balance(b, b.external_force, phys_dt_);
-        if (c.fell) b.fall_vel = fall_momentum(b, v_before);
+        if (c.fell) {
+            b.fall_vel = fall_momentum(b, v_before);
+            start_lying(b);
+        }
         if (c.stumbled) events_.push_back({EventType::Stumbled, tick_, b.id});
         if (c.recovered) events_.push_back({EventType::Recovered, tick_, b.id});
         if (c.fell) events_.push_back({EventType::Fell, tick_, b.id});
@@ -437,6 +461,9 @@ std::uint64_t World::state_hash() const
         h.add_u8(static_cast<std::uint8_t>(b.posture));
         h.add(b.stability);
         h.add_u32(b.fallen_ticks);
+        h.add(b.tilt); // player capsules
+        h.add(b.lie_dir);
+        h.add(b.fell_at);
         h.add(b.drive_force);
         h.add(b.external_force);
     }
