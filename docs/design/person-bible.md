@@ -1660,12 +1660,13 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **One counter for each run rating** (Rob 2026-12-09): **run block power** (the push) against **anchor**; **run
+- **One counter for each run rating** (Rob 2026-12-09; **not yet approved:** written with run block power's draft): **run block power** (the push) against **anchor**; **run
   block technique** (hands, leverage, sustaining) against **block shedding**; **run block footwork** (zone steps,
   reach blocks, angles, pulls: position) against the defender's **get-off and quickness** (crossing his face,
   penetrating). Every in-line block runs in these phases: footwork gets there on the right angle, technique lands and
   sustains, power moves him.
-- **Run block power** (`run_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
+- **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3).
+  **Draft with Rob's answers (2026-12-09), not approved yet; not Locked.**
   - **Definition.** Driving a defender off the ball: the push that moves the line of scrimmage, and the strike at
     contact. Not staying on the block (run block technique), not position and the gap (run block footwork), not
     blocks in space (blocking in space).

@@ -915,7 +915,7 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     inside, narrower bands. Get-off's head start waits for the get-off entry (use today's start until then). Footwork's
     counter bonus against speed moves when they're built (+20 / 0 / −18 / −30). A back's or tight end's pass block
     footwork sets his traction and turn rate while he pass blocks (skill_params, passplay.cpp:209-225).
-17. **Run block power** (Locked 2026-12-09): **the push** (new physics on runs): each tick run block power drives
+17. **Run block power** (draft 2026-12-09, **not approved: don't build yet**): **the push** (new physics on runs): each tick run block power drives
     against the defender's anchor (strength and weight under it), replacing the held defender's flat 0.45 drive
     (drill.cpp:247) and the anchor's roll-only term; tune the result to the five bands (drives off / moves / stalemate
     / gives ground / knocked back; the Person Bible table). **Take power out of the run engage roll** (drill.cpp:567,
