@@ -162,6 +162,48 @@ void fill(int& v, int to)
 }
 } // namespace
 
+LinemanRatings slot_blocker(const SkillRatings& s)
+{
+    // His blocking set: a lineman's set at his blocking, then his own card's blocking ratings where it carries them (as
+    // management's blocker() maps a tight end's), and everything else his own.
+    LinemanRatings l = LinemanRatings::overall(std::clamp(s.blocking, 0, 99), s.weight);
+    const RatingCard& c = s.card;
+    l.strength = c.get(Rating::Strength, l.strength);
+    l.footwork = c.get(Rating::PassBlockFootwork, l.footwork);
+    l.technique = c.get(Rating::PassBlockTechnique, l.technique);
+    l.run_footwork = c.get(Rating::RunBlockFootwork, -1);
+    l.run_technique = c.get(Rating::RunBlockTechnique, -1);
+    l.run_power = c.get(Rating::RunBlockPower, -1);
+    l.power_moves = c.get(Rating::PassBlockPower, l.power_moves);
+    l.anchor = c.get(Rating::Anchor, l.anchor);
+    l.lead_block = c.get(Rating::LeadBlock, -1);
+    l.finesse_moves = (l.footwork + l.technique) / 2;
+    l.balance = s.balance;
+    l.speed = s.speed;
+    l.acceleration = s.acceleration;
+    l.agility = s.agility;
+    l.change_of_direction = s.change_of_direction;
+    l.anticipation = s.anticipation;
+    l.recognition = s.play_recognition;
+    l.presnap = s.presnap;
+    l.pursuit = s.pursuit;
+    l.hustle = s.hustle;
+    l.penalties = s.penalties;
+    l.scheme = s.scheme;
+    l.loaf = s.loaf;
+    l.consistency = s.consistency;
+    l.concentration = s.concentration;
+    l.clutch = s.clutch;
+    l.stamina = s.stamina;
+    l.recovery = s.recovery;
+    l.resilience = s.resilience;
+    l.toughness = s.toughness;
+    l.leadership = s.leadership;
+    l.injury_risk = s.injury_risk;
+    l.card = s.card;
+    return l;
+}
+
 void fill_unsent(SkillRatings& r)
 {
     // Fallbacks first (each reads the blank as it plays today), then the ones a blank switches off.
@@ -575,7 +617,7 @@ void Game::prepare_snap(PassSetup& s, int o)
     }
     // The tight end (#34 step 2b) takes the tight end's slot whenever one is on the field (no bench
     // tight end: he doesn't rotate).
-    const bool te_out = unavailable(o, kPersonTE); // #93: hurt - the receiver in his slot plays it, a backup's blocking
+    const bool te_out = unavailable(o, kPersonTE); // #93: hurt - the receiver in his slot plays it, on his own blocking (F21)
     if (s.personnel != 10 && !te_out) off.rec[s.te_side > 0 ? 1 : 2] = kPersonTE;
     const Team& T = day_[std::size_t(o)];
     const Team& D = day_[std::size_t(d)];
@@ -603,7 +645,9 @@ void Game::prepare_snap(PassSetup& s, int o)
         tire(s.line[std::size_t(i)], energy(o, off.line[std::size_t(i)]), er);
     }
     // The tight end and fullback block with their own ratings, at the energy of the man in their slot.
-    s.te_block = te_out ? backup_of(T.te_block, 10) : T.te_block;
+    // (Audit F21, 2026-12-09: with the tight end hurt, the man in his slot blocks with his own ratings - it was the
+    // tight end's less 10.)
+    s.te_block = te_out ? slot_blocker(skill(T, off.rec[s.te_side > 0 ? 1 : 2])) : T.te_block;
     s.fb_block = T.fb_block;
     if (er.on) {
         tire(s.te_block, energy(o, off.rec[s.te_side > 0 ? 1 : 2]), er);
@@ -1645,7 +1689,6 @@ void Game::try_after_touchdown()
         }
         record_field_goal(xp, Scalar(33), xp_hash, true);
         credit_field_goal(o, xp, 33, true);
-        (void)r.extra_point_make;
         if (xp.good) {
             state_.score[std::size_t(o)] += r.extra_point_points;
             note(name + " extra point good");
@@ -1841,17 +1884,7 @@ bool Game::kick_fourth_down_field_goal(Scalar fg_dist)
 {
     const Rules& r = setup_.rules;
     const int o = state_.offense, d = 1 - o;
-    // Make rate from the table.
-    Scalar p = r.fg_make.back();
-    for (std::size_t i = 0; i + 1 < r.fg_distance.size(); ++i) {
-        if (fg_dist <= r.fg_distance[i + 1]) {
-            const Scalar f = clamp((fg_dist - r.fg_distance[i]) / (r.fg_distance[i + 1] - r.fg_distance[i]), Scalar(0), Scalar(1));
-            p = r.fg_make[i] + (r.fg_make[i + 1] - r.fg_make[i]) * f;
-            break;
-        }
-    }
-    if (fg_dist < r.fg_distance.front()) p = r.fg_make.front();
-    (void)p; // (the table now only informs the kick-or-go decision above; the kick is live)
+    // (The kick is live: kick_field_goal. The old make-rate table, fg_make, was read by nothing and is gone - audit Part 3.)
     stats_[std::size_t(o)].fg_att++;
     ++stats_[std::size_t(o)].plays;
     const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);

@@ -150,12 +150,14 @@ void locker_form(World& w, const std::string& team)
         L.group[p->id] = best;
     }
     // captains: the head coach names the highest-standing player on offence, defence and special teams
+    const std::vector<std::string> before = L.captains;
     L.captains.clear();
     for (int side = 0; side < 3 && static_cast<int>(L.captains.size()) < R(w).at("captains").value("count", 3); ++side)
         for (const auto& [sc, p] : ranked)
             if (side_of(*p) == side) {
                 L.captains.push_back(p->id);
-                add_mood_reason(w, p->id, "captain", "named captain");
+                // the +3 only when he's newly named (audit F13: it came again at every re-form, the same captain)
+                if (std::find(before.begin(), before.end(), p->id) == before.end()) add_mood_reason(w, p->id, "captain", "named captain");
                 break;
             }
 }

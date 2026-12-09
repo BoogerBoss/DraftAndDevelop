@@ -415,8 +415,13 @@ void relations_scan_log(World& w)
                             you_reason(w, t.teamId, fr->id, "friend_cut_hurt", "Cut his friend " + p->name() + " while he was hurt");
                             add_mood_reason(w, fr->id, "lost_friend", p->name());
                         }
-        } else if (t.kind == "trade") {
-            // a close friend traded away: lost a friend (his friends left behind)
+        } else if (t.kind == "trade_acquire") {
+            // a close friend traded away: his friends left behind lose a friend, as with a cut (the "lost a friend"
+            // reason, which also brings the friend_left talk). Audit F12: the branch read the deal's own line, which
+            // names no player, so it never ran. (No "you cut him while hurt" here: a trade isn't that.)
+            for (const auto& n : notable_ties(w, t.playerId))
+                if (n.score >= 50)
+                    if (const Player* fr = w.player(n.other); fr && fr->teamId == t.otherTeamId) add_mood_reason(w, fr->id, "lost_friend", p->name());
         } else if (t.kind == "tag") {
             const auto c = w.contracts.find(t.playerId);
             if (c != w.contracts.end() && c->second.tagCount >= 2) you_reason(w, t.teamId, t.playerId, "tagged_again");

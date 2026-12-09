@@ -156,6 +156,12 @@ TEST_CASE("#87 D the Room: an extreme takes weeks of both measures past the line
     CHECK(R.atmosphere == "Toxic");
     CHECK(weeks >= 6);
     CHECK(room_reason_scale(L.w, L.team, -1.0) == doctest::Approx(2.0)); // inside Toxic bad news counts double
+    // audit F2 (person-bible, The room): Toxic costs about 6-8 points a game, Electric adds 2-3
+    CHECK(room_points(L.w, L.team) == doctest::Approx(-7));
+    R.atmosphere = "Electric";
+    CHECK(room_points(L.w, L.team) == doctest::Approx(2.5));
+    R.atmosphere = "Calm";
+    CHECK(room_points(L.w, L.team) == doctest::Approx(0));
 }
 
 TEST_CASE("#87 E the points budget: chemistry about -2 to +1 a side, buy-in about -3 to +1")

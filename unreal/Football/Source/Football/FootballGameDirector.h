@@ -86,6 +86,10 @@ public:
 	const fmgmt::SimGameTracker* GetTracker() const { return Tracker.Get(); }
 	// The AI plays the rest of the game at once (from wherever it stands); the final shows.
 	void SimRest();
+	// The same without drawing anything (a franchise game left early, the screens going away): the play in progress
+	// finishes AI against AI, then the sim plays on from that score, clock, possession, spot, down, timeouts, energy,
+	// injuries and momentum; the tracker keeps every play you played (audit F8, Rob 2026-12-09).
+	void FinishByAI();
 	bool IsOver() const { return Stage == EStage::Over; }
 
 protected:
@@ -211,6 +215,8 @@ private:
 	int32 RecordsFed = 0, KickRecordsFed = 0, KicksShown = 0, BoothLinesShown = 0;
 	int32 SnapRecord = -1;                  // the record of the snap just applied, and its detail
 	TUniquePtr<fsim::PassReport> SnapReport; // (on the heap: the class stays under the 64 KB reflection limit)
+	int32 SnapRecord = -1; // this snap's PlayRecord in Game->plays() (set as it's applied): its first down and flag (F16, F17)
+	const fsim::PlayRecord* SnapPlayRecord() const;
 	std::vector<fsim::PlayEvent> SnapEvents;
 	FString SnapCallName;
 	// Each booth line waits for its moment (a broadcast's order: the set-up before the snap, the call as the play

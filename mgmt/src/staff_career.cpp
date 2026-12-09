@@ -217,8 +217,9 @@ double group_slider(const Staff* s, const std::string& playerGroup)
 double group_teaching_factor(const World& w, const Staff* s, const std::string& playerGroup)
 {
     if (!s || s->groups.empty() || slider_group(playerGroup).empty()) return 1.0;
-    const double n = CR(w).at("groupSliders").value("neutral", 15.0);
-    return std::min(1.0, (10.0 + group_slider(s, playerGroup)) / (10.0 + n));
+    // person-bible, Group sliders (Locked 2026-11-18): teaching x (1 - (20 - group) / 30); never on game day (audit F4)
+    (void)w;
+    return std::clamp(1.0 - (20.0 - group_slider(s, playerGroup)) / 30.0, 0.0, 1.0);
 }
 
 std::string reputation_word(const World& w, double rep)

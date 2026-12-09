@@ -188,7 +188,8 @@ void story_week(World& w, int week)
         const int st = streak(w, team);
         if (st <= -E.at("hot_seat").value("streak", 3) && r.chance(E.at("hot_seat").value("chance", 0.5) * pm)) {
             const Staff* hc = head_coach(w, team);
-            fire(w, team, "hot_seat", std::to_string(-st) + " losses in a row", hc ? std::vector<std::string>{} : std::vector<std::string>{});
+            // the story names the head coach, so his page can show "On the hot seat" (audit F9: it named nobody)
+            fire(w, team, "hot_seat", std::to_string(-st) + " losses in a row", hc ? std::vector<std::string>{hc->id} : std::vector<std::string>{});
         }
         if (st >= E.at("streak").value("streak", 4) && r.chance(E.at("streak").value("chance", 0.6) * pm)) fire(w, team, "streak", std::to_string(st) + " wins in a row", {});
         // contract years: a cast-weighted star playing for his next deal

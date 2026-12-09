@@ -257,7 +257,7 @@ OJson player_flags(const World& w, const Player& p, const std::string& viewer)
     if (const auto c = w.contracts.find(p.id); c != w.contracts.end() && c->second.last_real_season() == season_now(w)) f.push_back("Expiring");
     if (own_player(p, viewer)) {
         const std::string pw = pressure_word(w, viewer, p);
-        if (pw == "Unhappy" || pw == "Restless" || pw == "Boiling over") f.push_back("Unrest: " + pw);
+        if (pw != "Settled") f.push_back("Unrest: " + pw); // Frustrated / Close to speaking out (audit F10: it checked words pressure_word never says)
     }
     return f;
 }
@@ -707,7 +707,7 @@ OJson personality_tab(const World& w, const std::string& id, const std::string& 
             OJson why = OJson::array();
             if (const auto f = w.files.find(id); f != w.files.end())
                 for (const auto& r : f->second.mood) {
-                    const double v = reason_now(w, r);
+                    const double v = coach_estimate(w, viewer, p, r); // what the coaches can see (audit F11: was the truth)
                     if (std::fabs(v) >= 0.5) why.push_back({{"cause", r.cause.empty() ? r.kind : r.cause}, {"sign", v > 0 ? "+" : "-"}});
                 }
             t["moraleWhy"] = why;

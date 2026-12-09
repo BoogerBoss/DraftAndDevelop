@@ -171,7 +171,7 @@ void KickPlay::kick()
 {
     kicked_ = true;
     Pcg32& r = w_.rng();
-    const Scalar pw = unit(setup_.kicker.power), acc = unit(setup_.kicker.accuracy), hg = unit(setup_.kicker.hang);
+    const Scalar pw = unit(setup_.kicker.power), acc = unit(setup_.kicker.accuracy), hg = unit((setup_.kicker.power + setup_.kicker.accuracy + 1) / 2); // hang: power and accuracy together (F5)
     Scalar x, y, hang;
     const Scalar from = w_.body(kicker_).pos.x / kMetresPerYard;
     if (setup_.type == KickType::Kickoff) {

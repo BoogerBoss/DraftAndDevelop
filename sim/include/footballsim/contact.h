@@ -192,7 +192,6 @@ private:
         Scalar hold = 1;           // how well the blocker has him, 0..1
         BodyId blocker = kNoBody;
         bool reach_rolled = false; // already had his chance to reach out on this pass
-        int hit_ticks = 0; // (unused)
         Vec2 hit_dir;      // the line he hit on (rulebook 18, "The hit drives the pile"): he drives along it while he holds on
     };
 

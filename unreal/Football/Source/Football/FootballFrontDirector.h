@@ -40,7 +40,8 @@ public:
 private:
 	void TickAuto(float DeltaSeconds);
 	void StartMatch(std::shared_ptr<const fmgmt::FrontMatch> M);
-	void EndMatch(bool bFinished); // back to the screen: the game to the front (or the sim plays it)
+	void EndMatch(bool bFinished); // back to the screen: the game to the front (left early: the sim finishes it from there)
+	void HandBack(AFootballGameDirector* D); // the game to management, finished by the sim from where it stands (F8)
 	void ShowScreen(bool bShow);
 public:
 	// Management's data folder for this run ("" = management's default). Used for every league built here.

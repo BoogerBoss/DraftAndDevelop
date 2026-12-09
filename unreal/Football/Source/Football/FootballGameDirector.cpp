@@ -34,6 +34,38 @@ using FootballField::YawOf;
 
 namespace
 {
+// A kick's result from the game's own record, not its log line (audit F17: the wording of a line isn't a contract).
+struct FKickOutcome
+{
+	FString Banner; // GOOD / NO GOOD (a field goal or try), TOUCHDOWN (a return), MUFFED; "" none
+	bool bScore = false, bBad = false;
+};
+FKickOutcome KickOutcome(const fsim::KickRecord& K)
+{
+	FKickOutcome O;
+	if (K.field_goal || K.extra_point)
+	{
+		O.bScore = K.fg.good;
+		O.bBad = !K.fg.good;
+		O.Banner = K.fg.good ? TEXT("GOOD") : TEXT("NO GOOD");
+	}
+	else if (K.result == fsim::KickResult::ReturnTD)
+	{
+		O.bScore = true;
+		O.Banner = TEXT("TOUCHDOWN");
+	}
+	else if (K.result == fsim::KickResult::MuffLost)
+	{
+		O.bBad = true;
+		O.Banner = TEXT("MUFFED");
+	}
+	else if (K.result == fsim::KickResult::Blocked)
+	{
+		O.bBad = true;
+	}
+	return O;
+}
+
 FFootballBodyPose Lerp(const FFootballBodyPose& A, const FFootballBodyPose& B, float T)
 {
 	FFootballBodyPose P = B;
@@ -274,7 +306,23 @@ void AFootballGameDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+const fsim::PlayRecord* AFootballGameDirector::SnapPlayRecord() const
+{
+	if (!Game || SnapRecord < 0 || SnapRecord >= int32(Game->plays().size())) return nullptr;
+	return &Game->plays()[size_t(SnapRecord)];
+}
+
 void AFootballGameDirector::SimRest()
+{
+	if (!Game || !Tracker || Game->over()) return;
+	FinishByAI();
+	KicksSeen = int32(Game->kicks().size());
+	PendingKicks.Reset();
+	if (!Play) Play = MakeUnique<fsim::PassPlay>(Call); // Tick wants a play to draw (sim the rest during the opening kickoff)
+	ShowNextSnap(); // the game is over: the final
+}
+
+void AFootballGameDirector::FinishByAI()
 {
 	if (!Game || !Tracker || Game->over()) return;
 	if (Stage == EStage::Live && Play && !Play->over())
@@ -291,10 +339,6 @@ void AFootballGameDirector::SimRest()
 	{
 		fmgmt::sim_rest_of_game(*Game, *Tracker, Game->pending() ? &Call : nullptr);
 	}
-	KicksSeen = int32(Game->kicks().size());
-	PendingKicks.Reset();
-	if (!Play) Play = MakeUnique<fsim::PassPlay>(Call); // Tick wants a play to draw (sim the rest during the opening kickoff)
-	ShowNextSnap(); // the game is over: the final
 }
 
 void AFootballGameDirector::NewGame()
@@ -926,6 +970,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 			BounceFrom = Curr.Ball;
 			BounceVel = Curr.BallVelocity;
 			++SnapsShown;
+			SnapRecord = int32(Game->plays().size()); // the record apply() adds for this snap (F16, F17)
 			Game->apply(Play->report());
 			Tracker->observe(*Game);
 			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
@@ -941,7 +986,8 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 			bWhistled = true;
 			if (UFootballAudio* A = UFootballAudio::Get(this))
 			{
-				const bool bFlag = Game && !Game->log().empty() && FString(UTF8_TO_TCHAR(Game->log().back().text.c_str())).Contains(TEXT("PENALTY"));
+				const fsim::PlayRecord* Rec = SnapPlayRecord();
+				const bool bFlag = Rec && Rec->foul != 0; // a flag on the snap, from its record (F17: was the log's wording)
 				A->Play(bFlag ? TEXT("WhistleFlag") : TEXT("Whistle"), &Curr.Ball);
 			}
 		}
@@ -1526,8 +1572,8 @@ void AFootballGameDirector::ShowDebugHud() const
 			const auto& Log = Game->log();
 			const bool bHasLine = K.log_begin < Log.size();
 			FString Line = bHasLine ? FString(ANSI_TO_TCHAR(Log[K.log_begin].text.c_str())) : FString();
-			const bool bScore = Line.Contains(TEXT("TOUCHDOWN")) || Line.Contains(TEXT("GOOD")) || Line.Contains(TEXT("good")) && !Line.Contains(TEXT("no good"));
-			const bool bBad = Line.Contains(TEXT("no good")) || Line.Contains(TEXT("MUFF")) || Line.Contains(TEXT("BLOCKED"));
+			const FKickOutcome O = KickOutcome(K); // (F17: from the kick's record, not the line's words)
+			const bool bScore = O.bScore, bBad = O.bBad;
 			const FColor C = bBad ? FColor(226, 75, 74) : (bScore ? FColor(93, 202, 165) : FColor::White);
 			GEngine->AddOnScreenDebugMessage(23, 0.f, C, Line, true, FVector2D(2.2f, 2.2f));
 		}
@@ -1752,7 +1798,10 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		{
 			const int32 Yds = FMath::RoundToInt(float(R.yards));
 			H.Banner = Yds == 0 ? FString(TEXT("NO GAIN")) : FString::Printf(TEXT("%+d YARDS"), Yds);
-			if (Yds >= S.distance) { H.Banner = FString::Printf(TEXT("FIRST DOWN  %+d"), Yds); H.BannerColour = Tone(true); }
+			// the sim's own first down (F16: the rounded gain against the distance said so on 9.5 yards on 3rd and 10, and
+			// on a gain a penalty wiped out)
+			const fsim::PlayRecord* Rec = SnapPlayRecord();
+			if (Rec && Rec->first_down && Rec->counted) { H.Banner = FString::Printf(TEXT("FIRST DOWN  %+d"), Yds); H.BannerColour = Tone(true); }
 			else if (Yds < 0) H.BannerColour = Tone(false);
 		}
 		else if (R.dropped) H.Banner = TEXT("DROPPED");
@@ -1782,14 +1831,9 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		{
 			const auto& Log = Game->log();
 			const FString Line = K.log_begin < Log.size() ? FString(UTF8_TO_TCHAR(Log[K.log_begin].text.c_str())) : FString();
-			const bool bNoGood = Line.Contains(TEXT("no good")) || Line.Contains(TEXT("BLOCKED"));
-			if (K.field_goal || K.extra_point)
-			{
-				H.Banner = bNoGood ? TEXT("NO GOOD") : TEXT("GOOD");
-				H.BannerColour = FLinearColor::White;
-			}
-			else if (Line.Contains(TEXT("TOUCHDOWN"))) H.Banner = TEXT("TOUCHDOWN");
-			else if (Line.Contains(TEXT("MUFF"))) H.Banner = TEXT("MUFFED");
+			const FKickOutcome O = KickOutcome(K); // the result from the kick's record (F17), the line only shown
+			if (!O.Banner.IsEmpty()) H.Banner = O.Banner;
+			if (K.field_goal || K.extra_point) H.BannerColour = FLinearColor::White;
 			H.BannerSub = Line;
 		}
 		break;

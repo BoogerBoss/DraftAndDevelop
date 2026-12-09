@@ -342,3 +342,33 @@ TEST_CASE("#34 round 4: inside, the hands are harder to tear free from - interio
     CHECK(in < 0.15);
     CHECK(e > in * 1.8);
 }
+
+TEST_CASE("a lineman's blitz pickup plays with his own ratings, not the center's (audit F20)")
+{
+    // Every lineman marked by his footwork (41-45); each pickup a lineman makes, in every protection that has them, must
+    // carry his own mark. (It was the center's - 43 - for the slide's free man, the half-slide guard, a man blocker whose
+    // man dropped.)
+    const Protection prots[] = {Protection::Jet, Protection::HalfSlideL, Protection::HalfSlideR, Protection::SlideL, Protection::SlideR, Protection::BOB};
+    int seen[5] = {}, wrong = 0;
+    for (int i = 0; i < 240; ++i) {
+        PassSetup s = eleven(smash_play(), i % 2 ? Coverage::Cover0 : Coverage::FireZone, 9100 + std::uint64_t(i));
+        s.protection = prots[i % 6];
+        for (int o = 0; o < 5; ++o) s.line[std::size_t(o)].footwork = 41 + o;
+        PassPlay p(s);
+        while (!p.over()) {
+            p.step();
+            for (const PassPlay::PickupView& v : p.pickup_views()) {
+                if (v.back) continue;
+                for (int o = 0; o < 5; ++o)
+                    if (p.lineman(o) == v.blocker) {
+                        ++seen[o];
+                        if (v.ratings.footwork != 41 + o) ++wrong;
+                    }
+            }
+        }
+    }
+    MESSAGE("pickup ticks by lineman (LT..RT): " << seen[0] << " " << seen[1] << " " << seen[2] << " " << seen[3] << " " << seen[4] << "; wrong ratings " << wrong);
+    CHECK(wrong == 0);
+    CHECK(seen[2] > 0);                     // the center's own pickups
+    CHECK(seen[0] + seen[1] + seen[3] + seen[4] > 0); // and someone else's
+}

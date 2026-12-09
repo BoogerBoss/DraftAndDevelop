@@ -631,7 +631,7 @@ double room_points(const World& w, const std::string& team)
 {
     const Json& D = R(w).at("room");
     const std::string& a = w.teams.at(team).locker.atmosphere;
-    return a == "Toxic" ? num(D, "toxicPoints", -3.0) : a == "Electric" ? num(D, "electricPoints", 1.0) : 0.0;
+    return a == "Toxic" ? num(D, "toxicPoints", -7.0) : a == "Electric" ? num(D, "electricPoints", 2.5) : 0.0;
 }
 
 double room_reason_scale(const World& w, const std::string& team, double size)

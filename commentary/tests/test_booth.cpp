@@ -1428,7 +1428,10 @@ TEST_CASE("fourth down: 'a decision' only when there is one (short, in field-goa
                 if (plays[j].down == 4) p = &plays[j];
             REQUIRE(p != nullptr);
             const int margin = int(p->score_off) - int(p->score_def);
-            const bool real = p->distance <= 3 || p->yardline >= 60 || (p->quarter >= 4 && margin < 0 && margin >= -8);
+            // "late" by the quarter of the play just run, as the booth judges it (a third-down play that ends the third
+            // quarter isn't late though its fourth down opens the fourth - an edge reported to Rob 2026-12-09, unchanged)
+            const bool late = plays[std::size_t(l.snap)].quarter >= 4;
+            const bool real = p->distance <= 3 || p->yardline >= 60 || (late && margin < 0 && margin >= -8);
             if (l.rule == "res.fourth.decision") {
                 ++decision;
                 CHECK_MESSAGE(real, l.text << " (fourth and " << int(p->distance) << " at " << int(p->yardline) << ")");

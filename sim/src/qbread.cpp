@@ -408,6 +408,8 @@ int PassPlay::choose_side()
     // side scored below is the side it's run to (presnap_read flips the routes). Not in 7-on-7 or for
     // the classic QB.
     if (c.side != 0 && (!setup_.full_line || setup_.classic_qb || star_side_)) return mirror_ ? -c.side : c.side;
+    // No flip drawn (audit F6, drawn decisions only): the routes stay on their drawn side and he reads them there.
+    if (c.side != 0 && !c.drawn_flip) return mirror_ ? -c.side : c.side;
     if (c.te_concept) return te_ < 0 || setup_.te_side > 0 ? 1 : -1; // his side (10 personnel: the left slot is the Y)
     const Scalar r = unit(setup_.qb.presnap_r());
     // The deep players and the down safety, as they stand.
@@ -519,16 +521,17 @@ void PassPlay::presnap_read()
     }
     read_side_ = choose_side();
     // QB realism step 5: Dagger and Mesh go to the side he picked - if that's not the side the routes
-    // were drawn for, he flips them at the line (A's route to Y, B's to X) before anyone moves.
+    // were drawn for, he flips them at the line (A's route to Y, B's to X) before anyone moves. Only when the play
+    // draws the flip (F6, person-bible Pre-snap: drawn decisions only); otherwise the concept keeps its drawn side.
     {
         const PassConcept& pc = pass_concept();
         if (pc.side != 0 && !pc.te_concept && setup_.full_line && !setup_.classic_qb) {
             const bool flip = read_side_ != pc.side;
-            if (flip != mirror_) {
+            if (pc.drawn_flip && flip != mirror_) {
                 mirror_ = flip;
                 for (int i = 0; i < 4; ++i) build_path(i, start_[std::size_t(i)]);
             }
-            report_.mirrored = mirror_;
+            report_.mirrored = mirror_; // (the star's side, section 14, still mirrors it before the snap)
         }
     }
     sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * pre; // (#89 one owner, Rob 2026-12-02: pre-snap - the down and distance at the line)
@@ -873,7 +876,7 @@ Input PassPlay::read_qb_ai()
     }
 
     // The checkdown (12 5.10): not before kCheckdownWait + kDeepLook x (throws deep - 0.5) s after the
-    // set (1.1 s at 0, 1.5 at 50, 1.9 at 100; #74), or once
+    // set (0.7 s at 0, 1.5 at 50, 2.3 at 100; #74), or once
     // his steps are done.
     if (c.checkdown[0] >= 0 && (steps_done || t >= max(c.checkdown_from, set + kCheckdownWait + kDeepLook * (unit(setup_.qb.throws_deep) - Scalar(0.5))))) {
         int best = -1;

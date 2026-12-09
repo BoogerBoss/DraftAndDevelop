@@ -97,7 +97,8 @@ void PassPlay::convert_routes()
         }
         if (rcv_mz_[u] == 1 && t >= Scalar(1.2)) {
             rcv_mz_[u] = 2;
-            for (int d = 0; d < 7 && match_call && !rcv_man_[u]; ++d)
+            // the match-call recheck: only when the play draws it (F6)
+            for (int d = 0; d < 7 && match_call && (drawn_of(i) & kDrawnRecheck) && !rcv_man_[u]; ++d)
                 if (lock_[std::size_t(d)] == i) rcv_man_[u] = true;
         }
         if (!rcv_mz_[u]) continue;
@@ -176,15 +177,15 @@ void PassPlay::convert_routes()
             break;
         case Route::Drag:
             // Zone: settle in the first window once across the middle (a yard past it, at his depth -
-            // 4+ yards downfield - nobody within 4 yards). Man: run through.
-            if (!rcv_man_[u] && !(done & kSat) && wp >= 1 && r.pos.x >= yards(4) && r.pos.y * out < -yards(1) && nobody_within(r.pos, yards(4)))
+            // 4+ yards downfield - nobody within 4 yards). Man: run through. Only when the play draws the sit (F6).
+            if ((drawn_of(i) & kDrawnSit) && !rcv_man_[u] && !(done & kSat) && wp >= 1 && r.pos.x >= yards(4) && r.pos.y * out < -yards(1) && nobody_within(r.pos, yards(4)))
                 settle_here();
             break;
         case Route::Dig:
         case Route::DeepDig:
             // Zone against two-high: sit in the hole past the hook, in front of the safety (3 yards
-            // across his break, nobody within 4). One-high or man: run through.
-            if (!rcv_man_[u] && shell_read_ == Shell::Open && !(done & kSat) && wp >= 2 && (start_[u].y - r.pos.y) * out > yards(17) &&
+            // across his break, nobody within 4). One-high or man: run through. Only when the play draws the sit (F6).
+            if ((drawn_of(i) & kDrawnSit) && !rcv_man_[u] && shell_read_ == Shell::Open && !(done & kSat) && wp >= 2 && (start_[u].y - r.pos.y) * out > yards(17) &&
                 nobody_within(r.pos, yards(4)))
                 settle_here();
             break;

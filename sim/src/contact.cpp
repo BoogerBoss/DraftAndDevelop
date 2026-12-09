@@ -893,7 +893,7 @@ void ContactSystem::after_step()
         if (stats_.fumbled) return;
     }
 
-    // Forward progress: wrapped up and stopped in a pile for half a second, he's down.
+    // Forward progress: wrapped up and stopped in a pile for 0.75 s, he's down.
     if (wrapped_by() > 0 && length(c.vel) < 1) {
         if ((stall_ticks_ += w_->step_ticks()) >= kTicksPerSecond * 3 / 4) {
             stalled_ = true;
@@ -1011,7 +1011,6 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u8(t.reach_rolled ? 1 : 0);
         h.add_u8(static_cast<std::uint8_t>((t.goes_low ? 1 : 0) | (t.human ? 2 : 0) | (t.dive_rolled ? 4 : 0) | (t.early_rolled ? 8 : 0) | (t.chance_rolled ? 16 : 0)));
         h.add_u32(static_cast<std::uint32_t>(t.arm_ticks));
-        h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
     }
     h.add_u8(static_cast<std::uint8_t>(move_));

@@ -79,3 +79,23 @@ TEST_CASE("locker: a season of the room: chemistry, pairings and the placeholder
         CHECK_FALSE(w.teams.at(t.id).locker.tier.empty());
     }
 }
+
+TEST_CASE("locker: the captain's mood boost comes when he's named, not again at every re-form (audit F13)")
+{
+    Lab L;
+    build_all_depth_charts(L.w);
+    locker_form(L.w, L.A);
+    const LockerRoom& R = L.w.teams.at(L.A).locker;
+    REQUIRE_FALSE(R.captains.empty());
+    auto boosts = [&](const std::string& id) {
+        int n = 0;
+        for (const auto& m : L.w.files.at(id).mood) n += m.kind == "captain";
+        return n;
+    };
+    const std::string cap = R.captains[0];
+    const int once = boosts(cap);
+    CHECK(once >= 1);
+    locker_form(L.w, L.A); // re-formed (league year, cut-down): the same captains
+    locker_form(L.w, L.A);
+    if (std::count(R.captains.begin(), R.captains.end(), cap)) CHECK(boosts(cap) == once);
+}

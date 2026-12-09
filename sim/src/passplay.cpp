@@ -608,7 +608,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
     // already moving at the snap toward his gap, with chance 0.45 + 0.5 x anticipation (0.83 at
     // 75); otherwise he's flat-footed. From depth (over 5.5 yd: the Cover 1 robber) at 2.5 + 3 x
     // anticipation m/s (4.75 at 75); walked up already (Cover 0, fire zone: 4.5-5 yd) a shorter
-    // run-up, 1.5 + 2 x anticipation (3.0 at 75). (Standing still, the robber reached the line
+    // run-up, 0.5 + 2 x anticipation m/s (2.0 at 75). (Standing still, the robber reached the line
     // from 6 yd at 1.0-1.1 s; timed, 0.82 s on average, 0.66 at anticipation 95.)
     if (setup.full_line) {
         for (int i = 0; i < 7; ++i) {
@@ -1049,7 +1049,7 @@ if (pk.back) in = pk.pair->blocker_input(w_.body(qb_).pos);
     if (contact_) {
         contact_->tackler_inputs(frame);
         // A zone-read keep: the end who crashed has committed to the back - he carries on after him
-        // for 0.4 s before he can turn (T: turning at once he ran the QB down: -3.6 a keep).
+        // for 0.6 s before he can turn (T: turning at once he ran the QB down: -3.6 a keep).
         if (report_.qb_keep && end_crash_ && static_cast<int>(w_.tick()) < keep_fooled_until_) {
             for (int k = 0; k < 4; ++k) {
 if (!pair_off_[std::size_t(k)]) continue;
@@ -2819,6 +2819,18 @@ Route PassPlay::route_of(int i) const
     }
     if (i == fb_) return Route::Flat; // the fullback leaks to the flat on his side
     return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
+}
+
+std::uint8_t PassPlay::drawn_of(int i) const
+{
+    const PassConcept& c = pass_concept();
+    if (i < 0 || i > 4 || i == fb_) return 0;
+    if (c.te_concept) {
+        const bool left = te_ < 0 || setup_.te_side > 0;
+        return c.drawn[static_cast<std::size_t>(left || i == 4 ? i : 3 - i)];
+    }
+    if (i == te_ && c.te_route >= 0) return 0;
+    return c.drawn[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
 }
 
 Scalar PassPlay::depth_of(int i) const
@@ -4608,6 +4620,13 @@ bool PassPlay::ol_busted(BodyId b) const
     return false;
 }
 
+std::vector<PassPlay::PickupView> PassPlay::pickup_views() const
+{
+    std::vector<PickupView> v;
+    for (const Pickup& pk : pickups_) v.push_back({pk.pair->blocker(), pk.back, pk.pair->blocker_ratings()});
+    return v;
+}
+
 void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRatings* ratings)
 {
     if (ol_busted(blocker)) return; // #89 G: a missed assignment - he doesn't pick the blitzer up
@@ -4626,7 +4645,12 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRat
     rr.speed_rush = dc.get(Rating::SpeedRush, -1);
     rr.anticipation = dr.anticipation;
     rr.pursuit = dr.pursuit;
-    LinemanRatings br = ratings ? *ratings : setup_.line[2];
+    // The blocker's own ratings (audit F20, 2026-12-09: every lineman's pickup without a ratings pointer - the slide's free
+    // man, the half-slide guard, the BOB and Jet center, a man blocker whose man dropped - played with the center's).
+    std::size_t slot = 2;
+    for (std::size_t o = 0; o < ol_.size() && o < 5; ++o)
+        if (ol_[o] == blocker) slot = o;
+    LinemanRatings br = ratings ? *ratings : setup_.line[slot];
     if (back) {
         // The back in pass protection: willing, but no lineman. His blocking sets his hands and his
         // strength (#34 round 4, T: it was break tackle - 20 and anticipation - 20, 55 each at 75, and

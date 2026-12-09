@@ -44,8 +44,10 @@ TEST_CASE("the QB waits for the gun snap, then drops to his concept's depth")
     CHECK(deep.world().body(deep.qb()).pos.x < rhythm.world().body(rhythm.qb()).pos.x);
 }
 
-// A human QB who never throws: the routes run out in full.
-TEST_CASE("crossers sit in zone windows and run through man")
+// A human QB who never throws: the routes run out in full. Audit F6 (person-bible Pre-snap: drawn decisions only): the
+// sit in a zone window is a drawn option, and no play in the library draws it yet, so Mesh's crossers run through
+// zone as they do man.
+TEST_CASE("crossers run as drawn: no sit in a zone window unless the play draws it")
 {
     const int mesh = concept_index("Mesh");
     // Their speed at 2.8 s: a sitter has stopped in his window, a crosser beating man is still
@@ -68,7 +70,7 @@ TEST_CASE("crossers sit in zone windows and run through man")
     };
     const double zone = speed(Coverage::Tampa2), man = speed(Coverage::Cover1);
     MESSAGE("crossers' speed at 2.8 s: tampa 2 " << zone << " m/s, cover 1 " << man << " m/s");
-    CHECK(man > zone + 1.5);
+    CHECK(zone > 4); // still running at 2.8 s (a sitter has stopped: under 2)
 }
 
 TEST_CASE("the corner runs as drawn against any shell (#129: no coded flatten or push)")

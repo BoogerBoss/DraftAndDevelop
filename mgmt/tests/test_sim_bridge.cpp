@@ -770,3 +770,97 @@ TEST_CASE("booth feed: season highs from the game log, back from an injury")
     again.background(0, fsim::kPersonReceiver, h, v);
     CHECK(h.count("back_games") == 0);
 }
+
+TEST_CASE("a game left partway is finished from where it stands, never replayed from the kickoff (audit F8)")
+{
+    // The 3D match left at midway through the 3rd: the engine hands back its game as it stands and the sim plays on
+    // (sim_rest_of_game). The plays already made stay, the score only grows from there, and the result is exactly
+    // the one playing on would have given - leaving can't buy a better one.
+    fsim::GameSetup gs;
+    gs.seed = 18008;
+    gs.fast.on = true;
+    fsim::Game left(gs), on(gs);
+    SimGameTracker tl(left), to(on);
+    auto midway_q3 = [](const fsim::Game& g) { return g.state().quarter > 3 || (g.state().quarter == 3 && g.state().clock <= 450); };
+    for (int guard = 0; guard < 400 && !left.over() && !midway_q3(left); ++guard) {
+        left.play_next();
+        tl.observe(left);
+    }
+    REQUIRE_FALSE(left.over());
+    const std::array<int, 2> at = left.state().score;
+    const std::size_t played = left.plays().size();
+    const int snaps_home = left.stats()[0].pass_att + left.stats()[0].rush_att;
+    const std::array<std::array<int, 5>, 2> halves = tl.quarters();
+    sim_rest_of_game(left, tl);
+    for (int guard = 0; guard < 400 && !on.over(); ++guard) {
+        on.play_next();
+        to.observe(on);
+    }
+    REQUIRE(left.over());
+    MESSAGE("left at " << at[0] << "-" << at[1] << " after " << played << " snaps; final " << left.state().score[0] << "-"
+                       << left.state().score[1]);
+    CHECK(left.state().score[0] >= at[0]);
+    CHECK(left.state().score[1] >= at[1]);
+    CHECK(left.plays().size() > played);
+    CHECK(left.stats()[0].pass_att + left.stats()[0].rush_att > snaps_home); // the box keeps what was played and adds the rest
+    for (int side : {0, 1})
+        for (int q : {0, 1}) CHECK(tl.quarters()[std::size_t(side)][std::size_t(q)] == halves[std::size_t(side)][std::size_t(q)]);
+    CHECK(left.hash() == on.hash()); // the same game as playing on
+}
+
+#include "footballmgmt/sim_team.h"
+TEST_CASE("penalty proneness reaches the sim as the bible's discipline: 1 -> 95, 10.5 -> 75, 20 -> 50 (audit F1)")
+{
+    using sim_team_detail::penalty_discipline;
+    CHECK(penalty_discipline(1) == 95);
+    CHECK(penalty_discipline(10.5) == 75);
+    CHECK(penalty_discipline(20) == 50);
+    CHECK(penalty_discipline(10) == 76);
+    CHECK(penalty_discipline(11) == 74);
+    for (int x = 1; x < 20; ++x) CHECK(penalty_discipline(x) >= penalty_discipline(x + 1)); // more prone, less disciplined
+    // the sim's curve then spans about x0.12 to x2.46 the average player's flags
+    CHECK(double(fsim::foul_proneness(95)) == doctest::Approx(0.12).epsilon(0.1));
+    CHECK(double(fsim::foul_proneness(75)) == doctest::Approx(1.0));
+    CHECK(double(fsim::foul_proneness(50)) == doctest::Approx(2.46).epsilon(0.02));
+}
+
+TEST_CASE("punts read the punter's punt ratings, field goals and kickoffs the kicker's (audit F5: no hang rating)")
+{
+    Lab L;
+    Player* p = L.w.on_team(L.w.L.teams[0].id, Status::Roster)[0];
+    auto set = [&](const char* key, double v) { p->ratings[std::size_t(L.w.pd.rating(key))] = v; };
+    set("punt_power", 95);
+    set("punt_accuracy", 90);
+    set("kick_power", 40);
+    set("kick_accuracy", 45);
+    const fsim::KickerRatings pr = sim_team_detail::punter(L.w, *p), kr = sim_team_detail::kicker(L.w, *p);
+    CHECK(pr.power == 95);
+    CHECK(pr.accuracy == 90);
+    CHECK(kr.power == 40);
+    CHECK(kr.accuracy == 45);
+    // in a game, a strong punter with weak kick ratings still punts long; the kicker's ratings don't move his punts
+    auto gross = [](int pw, int acc, int kpw) {
+        int n = 0, yards = 0;
+        for (std::uint64_t seed = 4242; seed < 4252; ++seed) {
+            fsim::GameSetup gs;
+            gs.seed = seed;
+            gs.fast.on = true;
+            for (auto& t : gs.teams) {
+                t.punter.power = pw;
+                t.punter.accuracy = acc;
+                t.kicker.power = t.kicker.accuracy = kpw;
+            }
+            fsim::Game g(gs);
+            g.play_all();
+            for (int side : {0, 1}) {
+                n += g.punter_line(side).punts;
+                yards += g.punter_line(side).punt_yards;
+            }
+        }
+        return n ? double(yards) / n : 0.0;
+    };
+    const double strong = gross(95, 90, 40), weak = gross(40, 45, 40), strong_kicker = gross(95, 90, 95);
+    MESSAGE("gross a punt: punter 95/90 " << strong << " yd, 40/45 " << weak << " yd; 95/90 with a 95 kicker " << strong_kicker);
+    CHECK(strong > weak + 2);
+    CHECK(std::abs(strong_kicker - strong) < 2); // the kicker's ratings aren't the punter's
+}

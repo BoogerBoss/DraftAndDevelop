@@ -75,7 +75,9 @@ struct Front::Impl {
         ++view.version;
         g.unlock();
         if (!done) {
-            // cancelled (or closing): the sim plays it from the kickoff, full mode as built
+            // cancelled (the engine never got the game going, or closing): the sim plays it from the kickoff, full
+            // mode as built. A game left partway never comes here: the engine finishes it from where it stands and
+            // hands it back (finish_match; audit F8).
             fsim::Game game(sm.setup);
             SimGameTracker t(game);
             sim_rest_of_game(game, t);

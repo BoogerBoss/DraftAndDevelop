@@ -99,13 +99,6 @@ std::map<std::string, int> true_ranks(const World& w, const std::vector<const Pl
     return r;
 }
 
-int healthy_at(const World& w, const std::string& team, const std::string& g)
-{
-    int n = 0;
-    for (const Player* p : w.on_team(team, Status::Roster)) n += p->group == g && p->age <= 31;
-    return n;
-}
-
 double need_bonus(const World& w, const std::string& team, const Player& p)
 {
     // #44 A3: the audit's need at his group (AV7) at the GM's horizon (replaces need x win-now)
@@ -473,13 +466,20 @@ double kth_available(const World& w, const std::string& team, const std::set<std
     return k >= 1 && k <= static_cast<int>(s.size()) ? s[static_cast<std::size_t>(k - 1)] : 0;
 }
 
-int trades_this_draft = 0;
+// This draft's trades so far, from the saved pick trades (audit Part 3: a file-static counter, which a save loaded
+// mid-draft - or a second league in the same process - reset). Every pick trade is a draft-day one (try_trade_up).
+int trades_this_draft(const World& w, int year)
+{
+    int n = 0;
+    for (const auto& t : w.pickTrades) n += t.year == year;
+    return n;
+}
 
 // A team moves up to `pk` (or, MG24M, the owner shops `pk` and moves down: `ownerShops`).
 void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::set<std::string>& gone, bool ownerShops = false)
 {
     const auto& d = w.draftData;
-    if (trades_this_draft >= d.tuMaxTrades) return;
+    if (trades_this_draft(w, pk.year) >= d.tuMaxTrades) return;
     Rng r = w.rng((ownerShops ? "trade-down/" : "trade-up/") + pk.id);
     if (!r.chance(d.tuCallScale)) return; // #62: is this pick in play at all (the count comes from odds, not the cap)
     const double ownerTop = kth_available(w, pk.owner, gone, 1), ownerNext = kth_available(w, pk.owner, gone, 4);
@@ -543,7 +543,6 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
         tr.note = ownerShops ? owner + " trades down from #" + std::to_string(pk.number) + " (" + t + " moves up)" : t + " moves up to #" + std::to_string(pk.number);
         w.pickTrades.push_back(tr);
         w.log_tx(t, "draft_trade", "", tr.note + " from " + owner, owner);
-        ++trades_this_draft;
         return;
     }
 }
@@ -559,7 +558,6 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
         for (const DraftPick* pk : draft_order(w, year))
             if (pk->round == 1 && !pk->usedOn.empty()) opening = false;
     if (opening) {
-        trades_this_draft = 0;
         w.classPundits[year] = pundit_view(w, year);
         // MG24M: each tier's truth and every team's (and the public's) view on draft day
         Json h = Json::object();

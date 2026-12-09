@@ -17,9 +17,10 @@
 namespace fmgmt {
 
 // The staff who scout (college scouts and the director for prospects, pro scouts for pros): only the scouts the
-// team's scouting budget funds (Answers 1: up to 6 college + 2 pro, fewer for a cheap owner; fog.json tracks.scoutBudget).
+// team's scouting cap funds (#49 B1: 6 college + 2 pro for every team, placeholder; fog.json tracks.scoutBudget).
 std::vector<const Staff*> team_scouts(const World& w, const std::string& team, bool prospects);
-// How many college scouts (or pro scouts) the team's scouting budget funds, against the league's mean budget.
+// How many college scouts (or pro scouts) are funded: the same cap for every team today (the team isn't read; a short
+// Staff area stops new scout hires instead, staff_life).
 int scouts_funded(const World& w, const std::string& team, bool college);
 bool scout_funded(const World& w, const Staff& s);
 

@@ -89,6 +89,13 @@ struct MoveMeansScope {
     MoveMeansScope& operator=(const MoveMeansScope&) = delete;
 };
 
+// Penalty proneness (1-20) to penalty discipline (0-99): 1 -> 95, 10.5 -> 75, 20 -> 50 (audit F1).
+inline int penalty_discipline(double proneness)
+{
+    const double x = std::clamp(proneness, 1.0, 20.0);
+    const double d = x <= 10.5 ? 95 - (x - 1) * 20 / 9.5 : 75 - (x - 10.5) * 25 / 9.5;
+    return static_cast<int>(std::lround(d));
+}
 struct Reader {
     const World& w;
     const Player& p;
@@ -129,7 +136,10 @@ struct Reader {
         return mean < 0 ? p.rating_i(i) : clamp100(75 + p.rating_i(i) - mean);
     }
     fsim::Scalar kg() const { return fsim::Scalar(p.body.weightLb * 0.4536); }
-    int penalties() const { return clamp100(100 - 5 * hidden("penalty_proneness")); } // 1-20 hidden, reversed
+    // Penalty proneness 1-20 (hidden) to the sim's 0-99 penalty discipline (person-bible, Penalty proneness, Locked
+    // 2026-11-30 #91; audit F1): 1 -> 95, 10.5 -> 75, 20 -> 50, straight between (the sim's curve then gives about
+    // x0.12 to x2.46 the average flags).
+    int penalties() const { return penalty_discipline(hidden("penalty_proneness")); }
 };
 
 // The cards' defensive backs are "CB" and "S" ("DB" was the old single group; kept so old saves still read).
@@ -376,7 +386,6 @@ inline fsim::KickerRatings kicker(const World& w, const Player& p)
     fsim::KickerRatings k;
     k.power = x.r("kick_power");
     k.accuracy = x.r("kick_accuracy");
-    k.hang = clamp100(x.avg({"kick_power", "kick_accuracy"}));
     k.weight = x.kg();
     return k;
 }
@@ -386,8 +395,7 @@ inline fsim::KickerRatings punter(const World& w, const Player& p)
     const Reader x{w, p};
     fsim::KickerRatings k;
     k.power = x.r("punt_power");
-    k.accuracy = x.r("punt_accuracy");
-    k.hang = clamp100(x.avg({"punt_power", "punt_accuracy"})); // no hang rating in management: power and placement
+    k.accuracy = x.r("punt_accuracy"); // (the sim takes a punt's hang from these two: no hang rating, F5)
     k.weight = x.kg();
     return k;
 }

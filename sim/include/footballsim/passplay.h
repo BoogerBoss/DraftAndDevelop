@@ -382,15 +382,15 @@ struct ReadStep {
     int key_side = 1;              // +1 the read's side, -1 the other side
     int branch = 3;                // 1 vs zone, 2 vs man (his man/zone read), 3 both
 };
-// The QB's drop (12 4.1, from the gun): quick (1-step, set 6 yd deep at 0.45 s), rhythm (3-step,
-// 7.5 yd at 0.95 s), deep (5-step, 9 yd at 1.35 s). The read engine reads from the set; the
-// classic QB keeps the concept's read_at and a 7-yard drop.
+// The QB's drop (12 4.1, from the gun): quick (1-step, set 6 yd deep at 0.8 s), rhythm (3-step,
+// 7 yd at 1.2 s), deep (5-step, 8.5 yd at 1.6 s) - drop_set_time / drop_depth (pass timing step 4). The read engine
+// reads from the set; the classic QB keeps the concept's read_at and a 7-yard drop.
 enum class Drop : std::uint8_t { Quick, Rhythm, Deep };
 const char* to_string(Drop d);
 Scalar drop_set_time(Drop d);  // s, from the gun
 // Under centre (QB realism step 2, research 12 4.1): the same drops as 3-, 5- and 7-step drops from the
-// centre's hands, set later - quick 0.85 s, rhythm 1.30, deep 1.70; with a play fake the drop after it
-// is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.15 = 1.70).
+// centre's hands, set later - quick 1.0 s, rhythm 1.5, deep 1.95; with a play fake the drop after it
+// is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.35 = 1.90).
 Scalar drop_set_time_uc(Drop d);  // s
 Scalar drop_depth(Drop d);     // yards behind the line
 Scalar drop_carry(Drop d);     // yards past drop_depth the AI QB actually sets (rulebook 12, "Stopping on the spot")
@@ -406,6 +406,10 @@ inline constexpr Scalar kGunSnapTime = Scalar(0.30);
 inline constexpr Scalar kUcSnapTime = Scalar(0.10);
 // How the side's chosen before the snap (12 2.6): the concept's own preference by shell.
 enum class SidePref : std::uint8_t { None, Smash, CurlFlat, Verticals };
+
+// A play's drawn options for a route (PassConcept::drawn; the play library's "option" names "sit", "recheck").
+inline constexpr std::uint8_t kDrawnSit = 1;
+inline constexpr std::uint8_t kDrawnRecheck = 2;
 
 // A pass concept: one route per receiver (A, B, X, Y, RB) and the QB's read order.
 struct PassConcept {
@@ -429,6 +433,13 @@ struct PassConcept {
     // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth; what it
     // moves: route_typical_depth).
     std::array<Scalar, 5> depth{};
+    // Drawn options (person-bible, Pre-snap, Locked 2026-12-07: players make only the decisions drawn into the play;
+    // audit F6), by slot as `depth`: kDrawnSit (the drag's sit in a zone window, the dig's sit vs two-high zone) and
+    // kDrawnRecheck (the man / zone recheck at 1.2 s against a match call). Off unless the play draws it.
+    std::array<std::uint8_t, 5> drawn{};
+    // Dagger and Mesh go to the side he picked at the line - flipped if that isn't the side drawn - only when drawn
+    // (F6; no play draws it yet: the concept keeps its drawn side).
+    bool drawn_flip = false;
     // A tight-end concept (Rob 2026-11-18): routes[] and the read are by the tight end's side - slot 0
     // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -
     // and the read starts on his side.
@@ -952,6 +963,9 @@ public:
     // Nearest defender to where receiver i is heading (m): how open he is.
     Scalar separation(int i) const { return separation_of(i); }
     BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
+    // The blitz pickups standing now (tests): who blocks, the back or not, and the ratings he blocks with.
+    struct PickupView { BodyId blocker; bool back; LinemanRatings ratings; };
+    std::vector<PickupView> pickup_views() const;
     int tight_end() const { return te_; } // receiver index of the in-line tight end, -1 none
     int second_tight_end() const { return te2_; } // 12 personnel: the other in-line tight end
     int fullback() const { return fb_; }          // 21 / 22 personnel: the fullback's receiver index
@@ -965,6 +979,7 @@ public:
     // The route receiver i runs (the concept's, or the tight end's substitute).
     Route route_of(int i) const;
     Scalar depth_of(int i) const; // the play's depth for his route (yd; 0 = the route's own)
+    std::uint8_t drawn_of(int i) const; // the play's drawn options for his route (kDrawnSit, kDrawnRecheck; F6)
     void build_path(int i, Vec2 spot);
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.

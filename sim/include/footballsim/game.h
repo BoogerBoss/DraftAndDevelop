@@ -138,14 +138,10 @@ struct Rules {
     int safety_free_kick_start = 35;
     int touchdown_points = 6;
     int extra_point_points = 1;
-    Scalar extra_point_make = Scalar(0.95);
     int two_point_points = 2;
     Scalar two_point_from = 2;              // yards from the goal line
     int field_goal_points = 3;
     int safety_points = 2;
-    // Field goal make rate by kick distance (yards): piecewise linear between these points.
-    std::array<Scalar, 6> fg_distance{20, 30, 40, 50, 55, 63};
-    std::array<Scalar, 6> fg_make{Scalar(0.99), Scalar(0.955), Scalar(0.86), Scalar(0.745), Scalar(0.69), Scalar(0.4)}; // 40-49 ~78%, 50+ ~72%
     Scalar punt_gross = Scalar(47.5);       // yards, average (net comes out about 41-42)
     Scalar punt_gross_spread = 5;           // standard deviation
     Scalar punt_fair_catch = Scalar(0.27);  // of punts that land in the field of play
@@ -406,6 +402,8 @@ inline SkillRatings returner_ratings()
     return r;
 }
 
+// A receiver or back as a blocker (audit F21: the man in a hurt tight end's slot): his own blocking and card.
+LinemanRatings slot_blocker(const SkillRatings& s);
 // A backup: the starter's ratings less d points (skills, speed, reads).
 inline SkillRatings backup_of(SkillRatings r, int d = 7)
 {

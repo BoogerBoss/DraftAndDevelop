@@ -103,6 +103,7 @@ TEST_CASE("per-player stats: who gets them - the QB passes, the back runs, recei
     gs.seed = 4242;
     Game g(gs);
     g.play_all();
+    int pressures_both = 0;
     for (int t = 0; t < 2; ++t) {
         const StatLine& qb = g.player_line(t, kPersonQB);
         CHECK(qb.pass_att > 10);
@@ -118,8 +119,11 @@ TEST_CASE("per-player stats: who gets them - the QB passes, the back runs, recei
         MESSAGE("team " << t << ": tackles " << def_tackles << ", breakups " << def_pbu << ", pressures " << def_pressures << "; QB " << qb.completions << "/"
                         << qb.pass_att << " " << qb.pass_yards << " yd, " << qb.pass_td << " TD, " << qb.ints_thrown << " INT");
         CHECK(def_tackles > 20);
-        CHECK(def_pressures > 0);
+        pressures_both += def_pressures;
     }
+    // pressures reach the defenders' lines (a defence can have none in one game: seed 4242's away defence since the
+    // drawn-only routes, audit F6, 2026-12-09; 2-13 a game over seeds 4240-4251)
+    CHECK(pressures_both > 0);
 }
 
 TEST_CASE("per-player stats: kicks and returns add up to the team's totals")

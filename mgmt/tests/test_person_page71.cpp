@@ -5,7 +5,9 @@
 
 #include <set>
 
+#include "footballmgmt/escalation.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/mood.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/relations.h"
@@ -256,4 +258,37 @@ TEST_CASE("#71 retired people keep their page: the shared tabs only, their caree
             for (const auto& j : page.at("tabs")[2].at("body").at("timeline")) played = played || j.at("role").get<std::string>().rfind("Player", 0) == 0;
             CHECK(played);
         }
+}
+
+TEST_CASE("#71 your player's unrest shows on his page (audit F10: it checked words pressure_word never says)")
+{
+    Lab L;
+    const Player* cp = L.player_on(L.A);
+    REQUIRE(cp);
+    Player* p = L.w.player(cp->id);
+    for (int i = 0; i < 8; ++i) add_mood_reason(L.w, p->id, "promise_broken", "test");
+    const std::string pw = pressure_word(L.w, L.A, *p);
+    REQUIRE(pw != "Settled");
+    bool shown = false;
+    const OJson page = person_page(L.w, p->id, L.A);
+    for (const auto& f : page.at("header").at("flags")) shown = shown || f.get<std::string>() == "Unrest: " + pw;
+    CHECK_MESSAGE(shown, pw << " / " << page.at("header").at("flags").dump());
+}
+
+TEST_CASE("#71 the morale Why reads the coaches' estimate: a guarded player's small bad news stays hidden (audit F11)")
+{
+    Lab L;
+    Player* p = L.w.player(L.player_on(L.A)->id);
+    REQUIRE(p);
+    p->personality[static_cast<std::size_t>(L.w.pd.trait("professionalism"))] = 20; // guarded
+    L.w.files[p->id].mood.clear();
+    add_mood_reason(L.w, p->id, "promise_broken", "F11 small", 0.25); // -2: under the 3 a guarded player hides
+    add_mood_reason(L.w, p->id, "promise_broken", "F11 big", 1.0);    // -8: shows
+    std::set<std::string> causes;
+    const OJson page = person_page(L.w, p->id, L.A);
+    for (const auto& tab : page.at("tabs"))
+        if (tab.at("body").contains("moraleWhy"))
+            for (const auto& x : tab.at("body").at("moraleWhy")) causes.insert(x.at("cause").get<std::string>());
+    CHECK(causes.count("F11 big") == 1);
+    CHECK(causes.count("F11 small") == 0);
 }

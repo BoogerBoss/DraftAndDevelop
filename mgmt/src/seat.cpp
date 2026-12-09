@@ -1715,7 +1715,9 @@ std::string answer_keep_him(World& w, int id, const std::string& answer, long lo
             if (raise > 0 && static_cast<double>(raise) >= 0.1 * static_cast<double>(c->salary)) p += C.value("raise", 0.25);
             if (!promise.empty() && make_coach_promise(w, c->teamId, c->id, promise).empty()) p += C.value("promise", 0.15);
             p += C.value("tie", 0.004) * tie_score(w, c->id, "you");
-            p += C.value("morale", 0.1) * (staff_morale_score(w, *c) - 50.0) / 50.0;
+            // his morale, on its own scale (centred on 0; Happy from +10, Unhappy from -10): -1..+1 (audit F15: it was
+            // (score - 50) / 50, about -1 for everyone)
+            p += C.value("morale", 0.1) * std::clamp(staff_morale_score(w, *c) / 10.0, -1.0, 1.0);
             p -= std::clamp(static_cast<double>(k.salary - mine) / std::max(1.0, static_cast<double>(k.salary)), -0.3, 0.6);
             if (k.promotion) p = std::min(p, C.value("promotion", 0.05)); // a step up he takes nearly every time
             goes = !rng_of(w, "keep/" + c->id + "/" + std::to_string(k.id)).chance(std::clamp(p, 0.0, 0.95));

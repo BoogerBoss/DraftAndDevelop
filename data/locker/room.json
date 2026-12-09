@@ -64,10 +64,11 @@
   // #87 D the Room: team morale (voice-weighted mood onto 0-100: 50 + moralePerPoint x (mood - moraleMid)) and buy-in
   // (50 + buy-in / 2). Electric / Toxic need both past extremeHigh / extremeLow for buildWeeks weeks; sticky: out only
   // after holdWeeks weeks with either past outHigh / outLow. Otherwise Positive / Calm / Tense by their mean. Inside
-  // Toxic bad reasons count toxicBad x, inside Electric electricBad x; the extremes add toxicPoints / electricPoints.
+  // Toxic bad reasons count toxicBad x, inside Electric electricBad x; the extremes add toxicPoints / electricPoints
+  // (person-bible, The room, Locked 2026-11-23: Toxic about -6 to -8 a game, Electric +2 to +3; audit F2, for tuning).
   "room": { "moralePerPoint": 5, "moraleMid": 1, "extremeLow": 20, "extremeHigh": 80, "outLow": 35, "outHigh": 65,
             "buildWeeks": 6, "holdWeeks": 3, "positive": 58, "tense": 42, "toxicBad": 2, "electricBad": 0.5,
-            "toxicPoints": -3, "electricPoints": 1 },
+            "toxicPoints": -7, "electricPoints": 2.5 },
   // Captains (#8): the head coach names `count` (offence, defence, special teams) from the highest-standing
   // players; they amplify their group pull and give the coaches a clearer read (estimate accuracy + `read`).
   "captains": { "count": 3, "read": 0.15 },

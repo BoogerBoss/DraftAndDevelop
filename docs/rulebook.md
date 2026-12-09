@@ -777,6 +777,9 @@ middle as a robber instead.
   finesse 60. As a blocker, the back has strength = (break tackle + blocking) / 2 + 5 and technique =
   blocking + 5, both at least 30 (#34 round 4, T: it was break tackle - 20 and anticipation - 20, 55
   each at 75; his blocking now counts - the third-down back's pass blocking).
+  A lineman picks a blitzer up with his own ratings (audit F20, 2026-12-09: the slide's free man, the half-slide
+  guard, the BOB and Jet center and a man blocker whose man dropped all blocked with the center's). Measured at batch
+  end.
 - **Green dog:** a man defender whose man stays in to block joins the rush.
 - **Free rusher:** a blitzer nobody picks up reaches the line unblocked (counted in tuning).
 - **Hot throw:** after 0.45 s, a free blitzer within 5 yd of the QB triggers the hot check.
@@ -962,15 +965,20 @@ Routes stay 3 m inside the sidelines and short of the end line.
 
 - **Route conversions** (R: 12 3.2-3.4; read engine only - the classic QB keeps fixed routes;
   `routes.cpp`). The QB knows them (they share the read), so his lead follows the new route.
+  - **Drawn decisions only** (person-bible, Pre-snap, Locked 2026-12-07; audit F6, 2026-12-09): the drag's and the
+    dig's sit, the match-call recheck and Dagger / Mesh's flip at the line happen only when the play draws them (the
+    play library's `"option": ["sit"]` on a drag, dig or deep dig, `["recheck"]` on any route; no field for the flip
+    yet). No play draws them yet, so today they're off: those routes run as drawn and the concepts keep their side.
+    Measured at batch end.
   - **Man or zone:** each receiver reads it at 0.7 s or 5 yd: man if a man defender has him;
     against a match call (3 Match, quarters, palms) a defender locked on him by 1.2 s flips it to
-    man. Wrong with chance 0.10 + 0.32 x (0.75 - coverage recognition), at least 2% (#89 A: 21% at 40,
+    man (only when the play draws the recheck, above). Wrong with chance 0.10 + 0.32 x (0.75 - coverage recognition), at least 2% (#89 A: 21% at 40,
     10% at 75 as before, 2% at 99; was 0.25 - 0.20 x route running).
   - **Settling against zone** (#89 A): every slide away from an underneath defender below (option, curl,
     hitch) is x(1 + 2 x (coverage recognition - 0.75)), at least 0: 1.48 at 99, 0.5 at 50.
-  - **Drag vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
+  - **Drag vs zone** (when drawn, above): once a yard past the middle, 4+ yd downfield, with nobody within 4
     yd: he settles there (stopping takes his braking distance). Vs man: runs through.
-  - **Dig / deep dig vs zone against two-high:** 17 yd across from his spot with nobody within 4 yd:
+  - **Dig / deep dig vs zone against two-high** (when drawn, above): 17 yd across from his spot with nobody within 4 yd:
     he sits (in the hole past the hook, in front of the safety). One-high or man: runs through.
   - **Curl / hitch vs zone:** coming out of the stem, the settle point slides up to 2 yd (curl) /
     1.5 yd (hitch) away from the nearest underneath defender within 4 yd (x the settling factor above).
@@ -2720,6 +2728,9 @@ scheme discipline, section 34), the game enforces them (yardage in `Rules`, game
 **Proneness** = ((100 - discipline) / 25)^1.3: 1 at 75, 0.3 at 90, 2.5 at 50. Counts are tuned to
 the NFL's 2024 accepted penalties per team-game (R: nflpenalties.com, all-penalties 2024; these
 seven kinds are 4.1 of the 6.4 a team is flagged for).
+Management sends penalty proneness (1-20) as discipline **1 -> 95, 10.5 -> 75, 20 -> 50**, straight between (person-bible,
+Penalty proneness, Locked 2026-11-30 #91; audit F1, 2026-12-09: it sent 100 - 5 x proneness, so its average was 47.5
+and every franchise game ran about x2.6 the tuned flags). Measured at batch end.
 
 | Foul | When | Enforcement | Chance (proneness 1) | NFL / sim per team-game |
 |---|---|---|---|---|
@@ -2963,8 +2974,9 @@ Every number is a placeholder to tune.
 
 Rob 2026-11-19 (`KickPlay`, `kick_field_goal`; research docs/research/football-philosophy/
 07-special-teams.md 1-4, 9). Played on the field with 22 players: the kicking team tackles, the
-return team blocks and carries. Ratings: the kicker's and punter's `KickerRatings` (power,
-accuracy, hang), the returner (`Team::returner`: speed 88, elusiveness 82, vision 80, hands 80 by
+return team blocks and carries. Ratings: the kicker's and punter's `KickerRatings` (power and
+accuracy: the kicker's kick power and kick accuracy, the punter's own punt power and punt accuracy; a punt's hang
+from the punter's two together - no hang rating, person-bible Punt power, audit F5 2026-12-09), the returner (`Team::returner`: speed 88, elusiveness 82, vision 80, hands 80 by
 default - a specialist; person `kPersonRET`), and **the units, each man with his own ratings**
 (backlog #48, below).
 
@@ -3021,7 +3033,7 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
   personal protector; the punter 14 yd deep. Snap 0.8 s, the kick at 2.05 s (the snap's time reads the long
   snap, below). Blocked 0.4% (a roll).
   - **The kick** (T): for distance, gross 43.5 + 5 x power (sd 3.5 + 3 x (1 - accuracy)), hang
-    0.075 x gross + 0.3 + 0.8 x hang (4.2-4.5 s); from his own 42 on, pinned - aimed at the 8 (sd 3
+    0.075 x gross + 0.3 + 0.8 x hang, hang = (power + accuracy) / 2 (4.2-4.5 s); from his own 42 on, pinned - aimed at the 8 (sd 3
     + 5 x (1 - accuracy)), hang 4.3 s. Directional: 8 yd to one side.
   - **Coverage:** the gunners go at the snap, downfield in their lanes, then straight at the catch
     (T: chasing the ball in the punter's hands, they ran back toward him for 2.5 s; in their wide
@@ -3638,7 +3650,8 @@ entry in the section it belongs to.
   **QB realism step 5 (2026-11-22): both sides by the look.** When neither #1 is clearly better, Dagger
   and Mesh are read like the symmetric concepts (section 14's side score: underneath defenders, the
   post shaded away, the down safety, his better receiver, the noise), plus a lean of 1.0 to the side
-  they're drawn for; if the score picks the other side he flips them at the line - routes and read,
+  they're drawn for; if the score picks the other side he flips them at the line (only when the play draws the flip:
+audit F6, 2026-12-09 - no play does yet, so they keep their drawn side and he reads them there) - routes and read,
   A's route to Y and B's to X - before anyone moves (and the 3rd-down sticks adjustment is redone). Not
   in 7-on-7 or for the classic QB. (T: with no lean, by the look alone, flips cost Dagger and Mesh
   0.4-0.5 yards a dropback and the league 0.8 points a game; with a lean of 0.5 a flipped Dagger made a
@@ -4355,8 +4368,9 @@ decides only the game: management (#33) still decides what it was and how long h
   out for the game; management adds #33's setback.
 - **The next man in** (rulebook 25's rotation): the group's bench man; then the next group over or the special-teams
   core (receivers and backs; defensive backs and linebackers; ends and tackles for each other); the backup QB
-  (`Team::backup_qb`, person `kPersonQB2`) for the QB. The tight end hurt: the receiver in his slot plays it, with a
-  backup's blocking. Nobody healthy left (a second QB hurt, a second lineman): the hurt man plays on. The kick units
+  (`Team::backup_qb`, person `kPersonQB2`) for the QB. The tight end hurt: the receiver in his slot plays it, with
+  his own blocking (his card's blocking ratings, else his blocking rating; audit F21, 2026-12-09: it was the tight end's
+  less 10). Nobody healthy left (a second QB hurt, a second lineman): the hurt man plays on. The kick units
   swap a hurt man for the freshest healthy core or bench man.
 - **What you see:** the game log's lines ("Injured on the play: ... (knee), questionable to return", "... is back in,
   playing hurt", "... won't return", "Aggravated: ..."), shown in 3D as a pop-up for 5 s. `Game::injuries()`.

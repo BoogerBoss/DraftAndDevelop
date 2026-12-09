@@ -168,3 +168,35 @@ TEST_CASE("#93 a game with injuries replays exactly")
         CHECK(a.injuries().size() == b.injuries().size());
     }
 }
+
+TEST_CASE("a hurt tight end's slot blocks with the man who plays it (audit F21)")
+{
+    // With the tight end out, the receiver in his slot blocks: his own card, not the tight end's less 10.
+    Team t;
+    t.te_block = LinemanRatings::overall(80, 115);
+    auto slot_man = [](int block) {
+        SkillRatings s;
+        s.blocking = block;
+        s.weight = 100;
+        for (Rating r : {Rating::Strength, Rating::PassBlockPower, Rating::PassBlockTechnique, Rating::PassBlockFootwork, Rating::RunBlockPower,
+                         Rating::RunBlockTechnique, Rating::RunBlockFootwork, Rating::Anchor})
+            s.card.set(r, block);
+        return s;
+    };
+    const LinemanRatings weak = slot_blocker(slot_man(30)), strong = slot_blocker(slot_man(90));
+    const LinemanRatings stand_in = backup_of(t.te_block, 10); // what he blocked with before
+    MESSAGE("slot man at 30: technique " << weak.technique << ", strength " << weak.strength << "; at 90: " << strong.technique << ", "
+                                         << strong.strength << "; the old stand-in " << stand_in.technique);
+    CHECK(weak.technique == 30);
+    CHECK(strong.technique == 90);
+    CHECK(weak.strength == 30);
+    CHECK(strong.anchor == 90);
+    CHECK(strong.run_power == 90);
+    CHECK(weak.technique != stand_in.technique);
+    CHECK(strong.technique != stand_in.technique);
+    CHECK(weak.weight == doctest::Approx(100));
+    // With no card (sim-only teams) his blocking rating sets the set.
+    SkillRatings plain;
+    plain.blocking = 45;
+    CHECK(slot_blocker(plain).technique == 45);
+}

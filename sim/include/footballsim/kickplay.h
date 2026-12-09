@@ -21,10 +21,12 @@ namespace fsim {
 // returner runs toward +x (the kicking team's goal line is at 100 yd). y as everywhere else (+ left
 // from the receivers' view, the field's centre at 0).
 
+// The kicker's (kick power, kick accuracy) or the punter's (punt power, punt accuracy) - a punt reads the punter's
+// own. A punt's hang comes from its power and accuracy together (person-bible, Punt power, Locked 2026-11-23 #89:
+// there is no hang rating; audit F5).
 struct KickerRatings {
     int power = 75;    // distance (kickoffs and punts), field-goal range
     int accuracy = 75; // placement: landing spot, the field goal's line
-    int hang = 75;     // punts: hang time for the same distance
     Scalar weight = 95;
 };
 

@@ -193,7 +193,7 @@ std::vector<Slot> slots()
              skill(t.defenders[6], v, {&S::tackling, &S::block_shedding, &S::pursuit, &S::play_recognition, &S::hit_power, &S::speed, &S::man_coverage});
          }},
         {"K", "the kicker", "K", "power, accuracy", true, [](Team& t, int v) { t.kicker.power = t.kicker.accuracy = v; }},
-        {"P", "the punter", "P", "power, accuracy, hang", true, [](Team& t, int v) { t.punter.power = t.punter.accuracy = t.punter.hang = v; }},
+        {"P", "the punter", "P", "power, accuracy", true, [](Team& t, int v) { t.punter.power = t.punter.accuracy = v; }},
         {"RET", "the returner", "Returner", "speed, elusiveness, vision, ball_security", false,
          [](Team& t, int v) { skill(t.returner, v, {&S::speed, &S::elusiveness, &S::vision, &S::ball_security}); }},
         // Special-teams units (backlog #48): one core special teamer each; the default depth chart puts
