@@ -272,9 +272,23 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     const int away_side = nearest && cross(fwd, w_->body(nearest->id).pos - c.pos) > 0 ? -1 : 1;
 
     Vec2 stick = ai_stick;
+    // The hurdle (Part 3, starting rule): a single body square in his path within 1.5 m - the AI above 3/4 of his top
+    // speed; the human on either juke button (stubbed there until #178's hurdle button). Never a body stack.
+    bool hurdle_now = false;
+    {
+        bool stack = false;
+        if (c.air_ticks == 0 && !c.is_down() && w_->body_in_path(carrier_, Scalar(1.5), stack) != kNoBody && !stack) {
+            if (human) hurdle_now = !first_input_ && (human->buttons & ~prev_buttons_ & (kButtonJukeLeft | kButtonJukeRight)) != 0;
+            else hurdle_now = length(c.vel) > Scalar(0.75) * c.params.sprint_speed;
+        }
+        if (hurdle_now) {
+            w_->start_hurdle(carrier_);
+            ++stats_.hurdles;
+        }
+    }
     if (human) {
         stick = human->move();
-        const std::uint16_t pressed = first_input_ ? std::uint16_t(0) : static_cast<std::uint16_t>(human->buttons & ~prev_buttons_);
+        const std::uint16_t pressed = first_input_ || hurdle_now ? std::uint16_t(0) : static_cast<std::uint16_t>(human->buttons & ~prev_buttons_);
         prev_buttons_ = human->buttons;
         const Scalar lateral = cross(fwd, stick);
         const int side = abs(lateral) > Scalar(0.3) ? (lateral > 0 ? 1 : -1) : away_side;
@@ -552,7 +566,9 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     const bool hit_try = typed && rng01() < unit(t.r.hit_or_wrap);
     if (hit_try) ++stats_.hit_tries;
     const Scalar hw = typed ? (hit_try ? Scalar(0.5) : Scalar(-0.5)) : Scalar(0);
-    const Scalar S = unit(cr_.break_tackle);
+    // Part 3: in the air on a hurdle he's much easier to bring down - break tackle as if halved.
+    const Scalar S = unit(c.air_ticks > 0 ? cr_.break_tackle / 2 : cr_.break_tackle);
+    if (c.air_ticks > 0) ++stats_.air_tackles;
 
     ++stats_.attempts;
     if (from_block) ++stats_.from_block;
@@ -1001,7 +1017,8 @@ void ContactSystem::after_step()
     since_touch_ = wrapped_by() > 0 ? 0 : std::min(since_touch_ + w_->step_ticks(), 1 << 20);
     if (!c.is_down()) {
         grounded_ = false;
-    } else if (!grounded_ && !stalled_ && since_touch_ > kTouchMemory && touching(kTouchFalling) == kNoBody) {
+    } else if (!grounded_ && !stalled_ && since_touch_ > kTouchMemory && touching(kTouchFalling) == kNoBody
+               && !(c.tripped_over != kNoBody && w_->body(c.tripped_over).side != c.side)) { // (Part 3: tripped over a defender and down: his touch)
         grounded_ = true;
     }
     BodyId toucher = kNoBody;

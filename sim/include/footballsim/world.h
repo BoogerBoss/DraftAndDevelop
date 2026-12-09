@@ -58,6 +58,15 @@ public:
 
     // Put a body on the ground now (e.g. a tackle the sim decided).
     void knock_down(BodyId id);
+    // Player capsules, Part 3. How high the bodies lying at `at` stack (m above the turf; 0 none): one body is his
+    // thickness, below a knee; a body stack is two or more, a wall.
+    Scalar stack_top_at(Vec2 at, BodyId except = kNoBody) const;
+    // The lying body square in his path within `ahead` m (kNoBody none); `stack` set if it's a body stack there.
+    BodyId body_in_path(BodyId id, Scalar ahead, bool& stack) const;
+    // A hurdle (Part 3): in the air kHurdleAir s - crossing a single body without slowing, tripping or cutting less.
+    void start_hurdle(BodyId id);
+    // The QB slide (Part 2): down feet first along his run, sliding on; spotted where it started.
+    void slide_down(BodyId id);
 
     // Technique modifiers that last until changed (see Body::drive_scale etc.).
     void set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale, Scalar traction_scale = 1);

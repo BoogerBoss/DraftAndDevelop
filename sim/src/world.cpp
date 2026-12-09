@@ -134,6 +134,60 @@ const Link* World::find_link(LinkId id) const
     return it == links_.end() ? nullptr : &*it;
 }
 
+Scalar World::stack_top_at(Vec2 at, BodyId except) const
+{
+    Scalar top = 0;
+    for (const Body& o : bodies_) {
+        if (o.id == except || !o.lying()) continue;
+        Vec2 c1, c2;
+        if (closest_points(at, at, o.shadow_a(), o.shadow_b(), c1, c2) < o.shadow_radius() * o.shadow_radius()) top += o.params.thickness;
+    }
+    return top;
+}
+
+BodyId World::body_in_path(BodyId id, Scalar ahead, bool& stack) const
+{
+    const Body& b = bodies_[id];
+    stack = false;
+    const Scalar sp = length(b.vel);
+    if (sp < Scalar(0.5)) return kNoBody;
+    const Vec2 fwd = b.vel / sp;
+    BodyId best = kNoBody;
+    Scalar best_d = ahead;
+    for (const Body& o : bodies_) {
+        if (o.id == id || !o.lying()) continue;
+        Vec2 c1, c2;
+        // His path: a segment ahead of him; square in it when the body's shadow touches it.
+        if (closest_points(b.pos, b.pos + fwd * ahead, o.shadow_a(), o.shadow_b(), c1, c2) > o.shadow_radius() * o.shadow_radius()) continue;
+        const Scalar d = dot(c1 - b.pos, fwd);
+        if (d < best_d) {
+            best_d = d;
+            best = o.id;
+            stack = stack_top_at(c2) > b.params.step_height;
+        }
+    }
+    return best;
+}
+
+void World::start_hurdle(BodyId id)
+{
+    if (id >= bodies_.size() || bodies_[id].is_down() || bodies_[id].air_ticks > 0) return;
+    bodies_[id].air_ticks = static_cast<std::uint32_t>(std::lround(kHurdleAir * static_cast<Scalar>(kTicksPerSecond)));
+}
+
+void World::slide_down(BodyId id)
+{
+    if (id >= bodies_.size() || bodies_[id].is_down()) return;
+    Body& b = bodies_[id];
+    b.fall_vel = b.vel;
+    b.posture = Posture::Fallen;
+    b.stability = 0;
+    b.fallen_ticks = 0;
+    start_lying(b);
+    b.lie_dir = normalized_or(-b.vel, -b.facing); // feet first: his head back along his run
+    events_.push_back({EventType::Fell, tick_, b.id});
+}
+
 void World::knock_down(BodyId id)
 {
     if (id >= bodies_.size() || bodies_[id].is_down()) return;
@@ -284,7 +338,31 @@ void World::drive_and_move()
             continue;
         }
         const Input& in = frame_inputs_[b.id];
-        const Scalar top = (in.held(kButtonSprint) ? b.params.sprint_speed : b.params.max_speed) * b.speed_scale;
+        const std::uint32_t sub = static_cast<std::uint32_t>(step_ticks_ / substeps_);
+        b.air_ticks = b.air_ticks > sub ? b.air_ticks - sub : 0;
+        // Stepping over a body (Part 3): slower while his feet cross it; a new crossing may trip him - 2% at full speed,
+        // none at a walk, less with balance and change of direction; a trip a stumble, sometimes a fall.
+        const bool over = b.over_body && b.air_ticks == 0;
+        if (over && !b.was_over) {
+            const Scalar s = length(b.vel) / max(Scalar(1), b.params.sprint_speed);
+            const Scalar bal = clamp((b.params.base_width - Scalar(0.6)) / Scalar(0.9), Scalar(0), Scalar(1));
+            const Scalar p_trip = kTripBase * s * s * clamp(1 + 2 * (Scalar(0.75) - bal), Scalar(0.2), Scalar(2)) * clamp(2 - b.params.cod_scale, Scalar(0.5), Scalar(1.5));
+            if (rng_.next_unit() < p_trip) {
+                if (rng_.next_unit() < kTripFall) {
+                    b.tripped_over = b.over_id;
+                    fall(b);
+                    b.was_over = false;
+                    continue;
+                }
+                if (b.posture == Posture::Upright) {
+                    b.posture = Posture::Stumbling;
+                    b.stability = min(b.stability, kStumbleBelow * Scalar(0.5));
+                    events_.push_back({EventType::Stumbled, tick_, b.id});
+                }
+            }
+        }
+        b.was_over = over;
+        const Scalar top = (in.held(kButtonSprint) ? b.params.sprint_speed : b.params.max_speed) * b.speed_scale * (over ? kOverSpeed : Scalar(1));
         const Vec2 target_vel = in.move() * top;
         const Vec2 ext = link_force_[b.id];
 
@@ -299,7 +377,13 @@ void World::drive_and_move()
             if (losing > 0) most = min(most * (1 + b.anchor * min(Scalar(1), losing / kAnchorSpeed)), max_ground_force(b.params) * b.traction_scale * b.anchor_grip);
         }
         b.drive_force = free_running_force(b, wanted, most, ext);
+        if (over && length_sq(b.vel) > Scalar(0.25)) { // one foot in the air: he cuts much less sharply (Part 3)
+            const Vec2 fwd = normalized_or(b.vel, b.facing);
+            const Vec2 side = b.drive_force - fwd * dot(b.drive_force, fwd);
+            b.drive_force -= side * (1 - kOverTurn);
+        }
         b.vel += (b.drive_force + ext) * (phys_dt_ / b.params.mass);
+        if (over) b.vel = clamp_length(b.vel, b.params.sprint_speed * b.speed_scale * kOverSpeed); // his feet over it: 2/3 of his top
         b.pos += b.vel * phys_dt_;
     }
 }
@@ -318,6 +402,10 @@ void World::resolve_contacts()
             if (length_sq(bodies_[j].pos - bodies_[i].pos) < reach * reach)
                 near_.push_back({static_cast<std::uint16_t>(i), static_cast<std::uint16_t>(j)});
         }
+    }
+    for (Body& b : bodies_) {
+        b.over_body = false;
+        b.over_id = kNoBody;
     }
     for (int iter = 0; iter < contact_iterations_; ++iter) {
         for (const auto& [i, j] : near_) resolve_contact(bodies_[i], bodies_[j]);
@@ -339,6 +427,18 @@ void World::resolve_contact(Body& a, Body& b)
     const Scalar r = a.shadow_radius() + b.shadow_radius();
     const Scalar dist_sq = length_sq(d);
     if (dist_sq >= r * r) return;
+
+    // Part 3: a standing man meets a body lying flat. Below his knee (one body), he steps over it - no bump; a body stack
+    // above his knee is a wall (the bump below: it can't be moved), hurdling or not.
+    if (a.lying() != b.lying() && !a.is_down() != !b.is_down()) {
+        Body& up = a.lying() ? b : a;
+        const Body& flat = a.lying() ? a : b;
+        if (stack_top_at(a.lying() ? ca : cb) <= up.params.step_height) {
+            up.over_body = true;
+            up.over_id = flat.id;
+            return;
+        }
+    }
 
     const Scalar dist = sqrt(dist_sq);
     const Vec2 normal = dist > Scalar(1e-9) ? d / dist : normalized_or(b.pos - a.pos, Vec2(1, 0));
@@ -377,7 +477,7 @@ void World::update_facing()
         } else if (length_sq(b.vel) > Scalar(0.25) * Scalar(0.25)) {
             desired = normalized_or(b.vel, b.facing);
         }
-        b.facing = turn_toward(b.facing, desired, b.params.turn_rate * phys_dt_);
+        b.facing = turn_toward(b.facing, desired, b.params.turn_rate * phys_dt_ * (b.over_body && b.air_ticks == 0 ? kOverTurn : Scalar(1)));
     }
 }
 
@@ -394,6 +494,7 @@ void World::update_balance_and_posture()
                 // Up where his hips are (the capsule's middle: pos), standing again (Part 2).
                 b.tilt = 0;
                 b.vel = {};
+                b.tripped_over = kNoBody;
                 b.posture = Posture::Upright;
                 b.stability = kGetUpStability;
                 b.fallen_ticks = 0;
@@ -464,6 +565,8 @@ std::uint64_t World::state_hash() const
         h.add(b.tilt); // player capsules
         h.add(b.lie_dir);
         h.add(b.fell_at);
+        h.add_u32(b.air_ticks);
+        h.add_u8(b.over_body ? 1 : 0);
         h.add(b.drive_force);
         h.add(b.external_force);
     }

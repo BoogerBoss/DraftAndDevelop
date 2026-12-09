@@ -3573,7 +3573,10 @@ void PassPlay::after_step()
         end(PassOutcome::Complete);
         return;
     }
-    if (abs(c.pos.y) > kSideline) {
+    // Player capsules Part 3 (review 2, S5): out when a part of him touches the ground out of bounds - his feet upright, any
+    // part of him lying flat (not his shadow passing the line in the air). Down in bounds first, he stays in.
+    const Scalar landed_y = c.lying() ? max(abs(c.shadow_a().y), abs(c.shadow_b().y)) + c.shadow_radius() : abs(c.pos.y);
+    if (landed_y > kSideline) {
         report_.out_of_bounds = true;
         end(PassOutcome::Complete);
         return;
@@ -3588,6 +3591,7 @@ void PassPlay::after_step()
             const Body& b = w_.body(d);
             if (!b.is_down() && length(b.pos - c.pos) < yards(slide_near)) {
 report_.slid = true;
+w_.slide_down(qb_); // player capsules Part 2: feet first along his run (down where it started)
 end(PassOutcome::Complete);
 return;
             }

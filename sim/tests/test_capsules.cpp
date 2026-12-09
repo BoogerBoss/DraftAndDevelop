@@ -118,15 +118,19 @@ TEST_CASE("capsules: the fall goes the hit's way - sideways from the side, backw
     }
 }
 
-TEST_CASE("capsules: a man lying flat is in the way along his whole length")
+TEST_CASE("capsules: a body stack is a wall along its whole length (Part 3)")
 {
     World w(1);
-    // Down and flat along +y, hips at the origin: his head 0.7 m or so out at +y.
+    // Two men down and flat along +y, hips at the origin (a body stack, above a knee): the top man's head 0.7 m or so
+    // out at +y.
     BodyParams stays;
     stays.get_up_time = 10; // still down for the whole test
     const BodyId down = w.add_body(Side::Defense, stays, {0, 0}, {0, 1});
+    const BodyId under = w.add_body(Side::Offense, stays, {0, Scalar(0.1)}, {0, 1});
     w.knock_down(down);
+    w.knock_down(under);
     steps(w, 60);
+    REQUIRE(w.stack_top_at({0, Scalar(0.3)}) > BodyParams{}.step_height);
     REQUIRE(w.body(down).tilt == doctest::Approx(1));
     // A runner coming along x at y = 0.7 (past where today's circle would reach) bumps his shoulders.
     const BodyId run = w.add_body(Side::Offense, {}, {-2, Scalar(0.7)});
@@ -192,4 +196,85 @@ TEST_CASE("capsules: body sizes from the card (#184 item 1)")
     CHECK(p.arm_extra == doctest::Approx(0.0254));
     CHECK(p.step_height == doctest::Approx(0.28 * 78 * 0.0254));
     CHECK(p.shoulders > Scalar(0.51)); // a heavier man is wider
+}
+
+namespace {
+// A runner sprinting along x at y = `y` past a man lying flat across his path at x = 0 (along y); `hurdle` jumps at 1 m.
+struct Crossing {
+    Scalar min_speed = 1e9; // his slowest while his feet were over the body
+    bool bumped = false, tripped = false, fell = false;
+};
+Crossing cross_body(std::uint64_t seed, Scalar speed_frac, bool hurdle)
+{
+    World w(seed);
+    BodyParams stays;
+    stays.get_up_time = 10;
+    const BodyId down = w.add_body(Side::Defense, stays, {0, 0}, {0, 1});
+    w.knock_down(down);
+    steps(w, 60);
+    BodyParams rp;
+    const BodyId run = w.add_body(Side::Offense, rp, {-6, Scalar(0.3)});
+    w.set_speed_scale(run, speed_frac);
+    const Input go = Input::from_stick({1, 0}, kButtonSprint);
+    Crossing out;
+    for (int i = 0; i < 150 && w.body(run).pos.x < 3; ++i) {
+        if (hurdle && w.body(run).pos.x > -1) w.start_hurdle(run);
+        w.step(std::vector<BodyInput>{{run, go}});
+        const Body& r = w.body(run);
+        if (r.over_body) out.min_speed = min(out.min_speed, length(r.vel));
+        if (length_sq(r.external_force) > 1) out.bumped = true;
+        for (const Event& e : w.events()) {
+            if (e.body != run) continue;
+            if (e.type == EventType::Stumbled) out.tripped = true;
+            if (e.type == EventType::Fell) out.fell = out.tripped = true;
+        }
+    }
+    return out;
+}
+} // namespace
+
+TEST_CASE("capsules: he steps over one body - slower while his feet cross it, no bump (Part 3)")
+{
+    const Crossing c = cross_body(3, 1, false);
+    CHECK_FALSE(c.bumped);
+    CHECK(c.min_speed < Scalar(0.7) * BodyParams{}.sprint_speed);
+    CHECK(c.min_speed > 1);
+}
+
+TEST_CASE("capsules: a hurdle keeps his speed over the body (Part 3)")
+{
+    const Crossing h = cross_body(3, 1, true);
+    CHECK_FALSE(h.bumped);
+    CHECK_FALSE(h.tripped);
+    CHECK(h.min_speed > Scalar(0.85) * BodyParams{}.sprint_speed); // in the air: no slowing
+}
+
+TEST_CASE("capsules: stepping over at full speed sometimes trips him, at a walk never (Part 3)")
+{
+    int trips_fast = 0, trips_slow = 0, falls = 0;
+    for (std::uint64_t s = 0; s < 1500; ++s) {
+        const Crossing f = cross_body(100 + s, 1, false);
+        trips_fast += f.tripped;
+        falls += f.fell;
+        trips_slow += cross_body(100 + s, Scalar(0.15), false).tripped;
+    }
+    MESSAGE("trips in 1500 crossings: full speed " << trips_fast << " (" << falls << " falls), walking " << trips_slow);
+    CHECK(trips_fast > 5);
+    CHECK(trips_fast < 120);
+    CHECK(trips_slow <= trips_fast / 10);
+}
+
+TEST_CASE("capsules: the QB slide lies feet first along his run, spotted where it started (Part 2)")
+{
+    World w(1);
+    const BodyId q = w.add_body(Side::Offense, {}, {0, 0});
+    for (int i = 0; i < 60; ++i) w.step(std::vector<BodyInput>{{q, Input::from_stick({1, 0}, kButtonSprint)}});
+    const Vec2 at = w.body(q).pos;
+    w.slide_down(q);
+    steps(w, 60);
+    const Body& b = w.body(q);
+    CHECK(b.is_down());
+    CHECK(b.lie_dir.x < -Scalar(0.9)); // head back: feet first
+    CHECK(b.spot() == at);
+    CHECK(b.pos.x > at.x); // his body slid on
 }

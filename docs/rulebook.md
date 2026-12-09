@@ -2437,8 +2437,25 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   for a lineman), as wide as his shoulders (unsent: 20 in at 100 kg, an inch more a 25 kg), 11 in thick lying flat
   (an inch more a 30 kg). Standing (tilt 0) his shadow on the turf is exactly his old circle (radius 0.33 skill, 0.35
   QB, 0.4 lineman). Going down he tips flat over 0.45 s along the way he fell (hips at his position, head that way),
-  and his shadow becomes his whole length: standing players bump off it along its length; two men on the ground
-  overlap. He gets up where his hips are. Starting values, tunable (Ball Carrying and Tackling, Person Bible).
+  and his shadow becomes his whole length; two men on the ground overlap (a body stack). He gets up where his hips
+  are. Starting values, tunable (Ball Carrying and Tackling, Person Bible).
+- **Stepping over bodies, body stacks, the hurdle** (2026-12-09, player capsules Part 3; starting values, Ball Carrying
+  and Tackling rules them; measured at batch end). One man lying flat is below a knee (his thickness, about 11 in,
+  under the knee, 0.28 x height): everyone - runners, pursuers, blockers, rushers, receivers, the QB - steps over him.
+  While his feet cross it he's held to 2/3 of his top speed, cuts and turns half as sharply, and a new crossing may
+  trip him: 2% x (speed / top)^2, x(1 + 2 x (0.75 - balance)) and x(2 - change of direction), a trip a stumble, a
+  fall one time in four. Two or more lying across each other are a body stack, above the knee: a wall - he bumps off
+  it, loses the speed into it, keeps the speed along it, and the AI carrier steers around one ahead. A man still
+  falling or getting up is an ordinary player. **The hurdle:** a carrier with a single body square in his path within
+  1.5 m (the AI above 3/4 of his top speed; the human on either juke button, until #178's hurdle button) is in the air
+  0.4 s: no slowing, no trip, no stumble; a tackle attempt on him then reads his break tackle halved. A body stack
+  can't be hurdled. **Down by contact:** a trip that stays a stumble isn't down; tripping over a defender and falling
+  counts as the defender's touch; over his own man, down only if a defender touches him (rulebook 7's rule).
+- **Out of bounds by a landed part** (Part 2, review 2 S5): out when a part of him touches the ground out of bounds -
+  his feet standing, any part of him lying flat (not his shadow passing over the line as he falls). Down in bounds
+  first, he stays down in bounds when his body slides out.
+- **The QB slide** (Part 2): the AI QB's slide lays his capsule out feet first along his run, sliding on; down where it
+  started (the rule as before).
 - **One contact size for everyone** (Rob 2026-12-09, player capsules review 2 S1: size gives no edge in contact):
   every contact decision measures from centre to centre less two **0.35 m** contact radii, whatever his circle: the
   tackle attempt's reach and the juke's look, a lunge from the edge of reach, the dive's range and "is a teammate

@@ -48,6 +48,13 @@ Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& t
         const Scalar dist = length(away);
         if (dist < 7 && dist > Scalar(0.01) && seen.x > c.pos.x - 2) dir += away / (dist * dist) * 3;
     }
+    // Player capsules Part 3: a body stack ahead is a wall to go around (a single body he crosses: a slow patch).
+    for (const Body& o : w.bodies()) {
+        if (o.id == carrier || !o.lying() || o.pos.x < c.pos.x - Scalar(0.5)) continue;
+        const Vec2 away = c.pos - o.pos;
+        const Scalar dist = length(away);
+        if (dist < 4 && dist > Scalar(0.01) && w.stack_top_at(o.pos) > c.params.step_height) dir += away / (dist * dist) * 2;
+    }
     if (c.pos.y > kSideline - 3) dir.y -= 1;
     if (c.pos.y < -kSideline + 3) dir.y += 1;
     dir.x = max(dir.x, Scalar(0.3));

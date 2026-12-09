@@ -95,6 +95,7 @@ struct ContactStats {
     int attempts_space = 0, attempts_traffic = 0; // #184 item 125: one tackler with a run-up / two or more near or the ball just caught
     int tear_free = 0;                 // #184 items 122-123: grips he tore out of by break tackle
     int punch_tries = 0;               // #184 item 117: a second man going for the ball
+    int hurdles = 0, air_tackles = 0;  // player capsules Part 3: hurdles over a body, tackle attempts on him in the air
     int hit_tries = 0;              // attempts that went for the big hit (hit or wrap picks the type)
     int dives = 0, dive_hits = 0;   // AI dives (rulebook 18), and those that got hands on him
     int early_dives = 0;            // ... of them misjudged: he was still gaining (poor recognition)

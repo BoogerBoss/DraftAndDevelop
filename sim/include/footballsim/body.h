@@ -144,6 +144,11 @@ struct Body {
     Scalar tilt = 0;
     Vec2 lie_dir{1, 0};
     Vec2 fell_at; // where he was the tick he went down: the ball is spotted from here, not where his body slides to
+    // Part 3: crossing a body below his knee this tick (stepping over it: slower, cutting less, may trip), and whose.
+    bool over_body = false, was_over = false;
+    BodyId over_id = kNoBody;
+    BodyId tripped_over = kNoBody; // the body he tripped over and fell on (down by contact reads its side)
+    std::uint32_t air_ticks = 0;   // in the air: a hurdle (Part 3)
 
     // Forces from the last tick (state, so presentation and the debug view can show them).
     Vec2 drive_force;     // what the legs pushed with
@@ -163,6 +168,8 @@ struct Body {
     Vec2 shadow_b() const { return pos + lie_dir * shadow_half(); } // his head's end
     // The capsule's top above the turf (Part 1): his height upright, his thickness flat.
     Scalar top() const { return params.height + (params.thickness - params.height) * tilt; }
+    // Lying flat, landed (Part 3: a body to step over or a wall; out of bounds by a landed part).
+    bool lying() const { return is_down() && tilt >= Scalar(0.99); }
 };
 
 // The closest points between two segments (p1-q1, p2-q2): the capsule test's core (Part 1). Returns the squared

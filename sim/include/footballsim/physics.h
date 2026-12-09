@@ -24,6 +24,11 @@ inline constexpr Scalar kContactReach = Scalar(0.5);     // m beyond touching st
 // on with the hit's shared momentum (fall_vel), stopping with today's feel: the picture's carry braked a sprint at
 // 28 m/s^2 (8 m/s to nothing in about 3.5 ft). He tips from upright to flat over kFallTipTime.
 inline constexpr Scalar kFallSlideDecel = Scalar(28);    // m/s^2
+// Player capsules Part 3 (starting values; Ball Carrying and Tackling rules them): stepping over a body - top speed
+// x kOverSpeed, turning x kOverTurn, a trip kTripBase at full speed (none at a walk), a trip a fall kTripFall of the time;
+// a hurdle kHurdleAir s in the air.
+inline constexpr Scalar kOverSpeed = Scalar(2) / 3, kOverTurn = Scalar(0.5), kTripBase = Scalar(0.02), kTripFall = Scalar(0.25);
+inline constexpr Scalar kHurdleAir = Scalar(0.4);
 inline constexpr Scalar kFallTipTime = Scalar(0.45);     // s
 
 // Pad level -> force multiplier: low pads win (1.15 at 0, 0.85 at 1).
