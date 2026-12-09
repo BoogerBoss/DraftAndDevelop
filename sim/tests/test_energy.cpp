@@ -37,10 +37,11 @@ TEST_CASE("recovery: stamina speeds it, the game's workload slows it (never belo
 {
     const EnergyRules r;
     CHECK(recovery_scale(99, 99, 0, r) > recovery_scale(30, 30, 0, r));
-    CHECK(recovery_scale(75, 99, 0, r) > recovery_scale(75, 30, 0, r)); // #89 C: recovery sets the rate
+    CHECK(recovery_scale(99, 75, 0, r) > recovery_scale(30, 75, 0, r)); // #184 item 31: stamina sets the rate
+    CHECK(recovery_scale(75, 99, 0, r) == doctest::Approx(recovery_scale(75, 30, 0, r))); // #184 item 32: recovery isn't read
     CHECK(recovery_scale(75, 75, 150, r) < recovery_scale(75, 75, 0, r));
     // At a huge workload the floor holds.
-    CHECK(recovery_scale(75, 75, 5000, r) == doctest::Approx(double((Scalar(0.6) + Scalar(0.8) * Scalar(75) / 99) * r.workload_floor)));
+    CHECK(recovery_scale(75, 75, 5000, r) == doctest::Approx(double((Scalar(0.8) + Scalar(0.4) * Scalar(75) / 99) * r.workload_floor)));
 }
 
 TEST_CASE("below 80 his ratings drop: physical most, technical and mental a little")

@@ -2536,6 +2536,60 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   they are input bits (`kButtonJukeLeft`, `kButtonJukeRight`, `kButtonTruck`; A/B/X as
   primary/secondary/tertiary), so replays stay exact.
 
+### #184 groups C and D: body contact and carrying the ball (capsules build, 2026-12-09)
+
+Built from the Locked rulings in `docs/design/proposals/184-code-changes.md`; every number marked for the final tuning
+(measured at batch end). Ratings at 99 / 75 / 50 / 30 run straight between those points and carry on past them - no
+flat tops, no zero floors.
+
+- **Balance sets every body's base** (items 18, 22): base = 0.6 + 0.9 x balance / 100 (1.05 at 50, 1.49 at 99), for
+  skill players, QBs and linemen alike (was 0.8 + 0.5 x balance, linemen only), so a 99 out-stays a 50 across a
+  typical weight gap.
+- **Staying up while held is balance's alone** (item 19): the wrap's knock-down roll -0.65 x (balance - 0.75), the
+  arm tackle's -0.6 x (balance - 0.75); break tackle left both (it owns tearing free, below). The QB sneak reads his own
+  balance (item 21; was a fixed 80).
+- **Strength is the push with hands on** (item 23): with a hand on him or his on a man, his top push is weight x 8.75 x
+  (1 + 0.6 x (strength - 0.75)) N (875 N for a 100 kg 75); running free, the old push. The stand-ins went: a
+  linebacker or safety takes on a block with his own strength, shedding and anchor (was 15 under), the back picking
+  up a rusher with his own strength, a lineman tackling with his hit power.
+- **Strength scales the moment, never wins it alone** (item 24): in the run-block engagement, the double team, the
+  release, the pulling guard and the blocked defender, each man's technique (or shedding) x (1 + 1.33 x (strength -
+  0.75)), the edge 0.5 x the difference (at 75 the old spread). (Was half technique, half strength added.)
+- **The collision at the engagement** (item 25): +0.1 x (the rusher's momentum into the blocker - the blocker's into
+  him) / their weight, per m/s - a climbing guard beats a standing linebacker; a linebacker filling downhill stops the
+  guard in the hole.
+- **No squeeze on strength** (item 26): the line's rating squeeze no longer touches strength.
+- **Tearing out of an arm tackle** (item 122): a tear-free roll first - 50 / 30 / 18 / 10% at 99 / 75 / 50 / 30 break
+  tackle x the tackler's top-heavy tackling (x0.40 / 1.0 / 1.3 / 1.6) x0.5 with a second tackler on him - else
+  balance's knock-down roll; neither, he's still held and it's rolled again 0.5 s on. **Out of a wrap** (item 123, new):
+  6 / 3 / 1.5 / 0.5% at each wrap roll, same scale.
+- **Momentum and time with the ball** (item 124): tearing free and break tackle's wrap-to-arm term x (0.25 + 0.75 x
+  min(1, speed / (0.55 x top speed))) x (0.4 + 0.6 x min(1, time with the ball / 0.6 s)).
+- **Tackle attempts in space and in traffic** (item 125): counted apart (traffic: another defender within about 3
+  yd, or the ball caught under 0.3 s ago).
+- **The pile push** (items 126-127): while held he keeps pushing - 0.5 m/s of pile speed x his strength x leg drive
+  (even at 75 against one tackler of drive 0.9), against each holder's strength x drive x weight; the pile's leg-drive
+  factor is steeper, 1.2 (x1.29 / 1.0 / 0.70 / 0.46 at 99 / 75 / 50 / 30; was 0.6).
+- **The stiff arm** (items 130-133): one factor, 1 + 1.5 x (stiff arm - 0.75), drives the miss, the wrap and the
+  shove; it works on a tackler up to level with him (was more than a little in front); the shove 1,575 N x (1 +
+  strength - 0.75) x the factor (a 75 / 75 carrier: the old 1,575 N); its reach 1.6 m + his arm over his group's
+  average; the miss and wrap help x clamp(1.4 - 0.4 x closing momentum / 400 kg m/s, 0.6, 1.4).
+- **The move mix leans to his best moves** (item 134): each share (juke, spin, stiff arm, truck) x (1 + its rating -
+  0.75), rescaled; seeks contact kept. The take-on (stiff arm 2/3, truck 1/3) leans by stiff arm against leg drive.
+  From the side or behind: juke 0.6, spin 0.2, stiff arm 0.2 (was juke 0.75, spin 0.25), leaned the same way.
+- **Vision's curves** (item 119): the back's zone key read right 92 / 84 / 72 / 60%; the lane misjudgment +-0.35 /
+  0.9 / 1.5 / 2.0 m; the juke chance seen 92 / 82 / 68 / 55%; the right juke 90 / 80 / 68 / 58%; the false chance 5 /
+  15 / 40 / 65%. **The returner's seams** (item 120): each coverer's spot across misjudged once a play by the lane
+  spread. **After the catch** (item 121): once a play, each defender's spot (the lane spread) and closing speed (0.05
+  / 0.15 / 0.25 / 0.35 s early or late) misjudged, and a man from the side or behind missed 1 / 5 / 15 / 25%.
+- **Fumbles** (items 116-118): every fumble roll x the ball-security curve (about one fumble per 400 / 130 / 70 / 40
+  touches at 99 / 75 / 50 / 30): the big hit, the reach and the strip sack (now against the QB's ball security).
+  **The punch-out** (new): a second man getting hands on a held carrier goes for the ball half the time, 3% x the
+  curve x (0.25 + his tackling).
+- **The slip contest** (items 114-115): the QB slips a sack 50 / 35 / 20 / 10% at 99 / 75 / 50 / 30 break sack x the
+  rusher's top-heavy tackling; pocket presence no longer adds to it (it picks what he does after). The x0.6 for a
+  rusher he didn't feel comes with item 78.
+
 ## 19. Game management
 
 Data in `Rules` (game.h); decisions in game.cpp. T.
@@ -3168,9 +3222,11 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   route about 10, a 75-yard run about 31 (the proposal: 1 / 3.5 / 6 / 25-35). (T: at 0.5 / 0.1 / 0.35
   / 1.2 a receiver's average snap cost 2.1 and nobody's energy went under 86 in a game.) Every cost
   adds to his game workload.
-- **Recovery** after every play, x (0.6 + 0.8 x recovery / 99) x (1 - 0.4 x workload / capacity, at
-  least 0.6), capacity = 120 + 120 x stamina / 99 (#89 C: the rate reads the recovery rating, was
-  stamina - which it plays as until sent; stamina stays the cost of a play and the capacity). Measured:
+- **Recovery** after every play, x (0.8 + 0.4 x stamina / 99) x (1 - 0.4 x workload / capacity, at
+  least 0.6), capacity = 120 + 120 x stamina / 99. Changed 2026-12-09 (#184 items 31-32, the recovery cut): the rate
+  reads stamina (x1.20 at 99, x1.10 at 75, x1.0 at 50); the recovery rating is no longer read. To be calibrated at
+  the final tuning so stamina's cost and refill together keep about the old 99-against-50 gap; measured at batch end.
+  (Before: x (0.6 + 0.8 x recovery / 99).) Measured:
   a line at recovery 40 bottoms out at 87 energy in a game, at 99 at 90:
   - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
     minutes, not ahead; or the 2nd quarter's last 2; or the play-caller's tempo, section 28);
@@ -3905,7 +3961,7 @@ not on its own.
 | 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
 | 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point and batted balls at the line (a lineman's against his position); in 19: field goal and extra point blocks (#89 T2-16) |
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
-| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management (wear, injuries) and the game (#93, section 42): lowers his injury chance on a play, x(1 + 1.2 x (0.75 - toughness / 99)), and the dip when he plays hurt, x(1.25 - 0.75 x toughness / 99) |
+| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management (wear, injuries) and the game (#93, section 42): no longer moves his injury chance (184 item 30, 2026-12-09); the dip when he plays hurt, x(1.25 - 0.75 x toughness / 99) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17; 11 and 40 (how far he follows the QB's eyes, how long a pump fools him; #98). No QB job since #89 B (coverage recognition took his post-snap read) |
@@ -4347,7 +4403,8 @@ decides only the game: management (#33) still decides what it was and how long h
   play's contact load is the sum over his hits of (jolt / 4 m/s)^2, + 0.35 a fall, + 0.08 an engagement.
 - **The chance**, each man on the field after each scrimmage play: 1 - exp(-L), L = his risk x toughness x tired x
   (0.0041 x contact load + 0.0097 x his sprint metres (over 6 m/s) / 100).
-  - **Toughness:** x(1 + 1.2 x (0.75 - toughness / 99)): 1.0 at 74, 0.7 at 99, 1.3 at 50.
+  - **Toughness:** no longer moves the chance (changed 2026-12-09, #184 item 30: injury proneness, his risk, owns it;
+    the base is re-tuned to about 2.6 a team-game at the final tuning). Before: x(1 + 1.2 x (0.75 - toughness / 99)).
   - **His risk** (`injury_risk`, from management): fatigue, wear, rust (#32's injury weight), a re-injury window and
     the team's prevention staff. The position's risk is not in it: it comes from what each position does on the
     field.

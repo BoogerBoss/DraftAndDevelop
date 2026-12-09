@@ -204,7 +204,10 @@ void Game::injuries_after(const PassReport& rep)
             return;
         }
         if (pl.hurt != 0) return;
-        const Scalar tough = max(Scalar(0.2), 1 + ir.tough_k * (Scalar(0.75) - clamp(Scalar(toughness), Scalar(0), Scalar(99)) / 99));
+        // #184 item 30: injury proneness (risk) owns the chance; toughness no longer moves it. The base re-tune (about
+        // 2.6 a team-game) is a calibration at the final tuning.
+        (void)toughness;
+        const Scalar tough = 1;
         const Scalar lc = ir.contact * (e.impact + ir.fall * Scalar(e.falls) + ir.engage * Scalar(e.engagements));
         const Scalar ls = ir.sprint * e.fast_metres / 100;
         // #32: a tired man is hurt more - x(1 + (80 - energy) / 40) below 80 (energy on).

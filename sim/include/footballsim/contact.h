@@ -45,6 +45,14 @@ struct CarrierRatings {
     // Rob 2026-12-05 (rulebook 18, "Moves are chosen"): the AI carrier picks his juke from what the tackler is doing;
     // vision is how often he reads it right (the wrong juke is a weaker one).
     int vision = 75;
+    int strength = 75; // #184 items 126 and 130: the pile push and the stiff arm's shove
+};
+
+// #184 item 121 (vision, Locked 2026-12-08): the carrier's misjudgement of each defender this play (by body id): his spot
+// across (m), his closing speed (seen dt s early or late), and a man from the side or behind not seen at all.
+struct FieldMisread {
+    std::array<Scalar, 32> dy{}, dt{};
+    std::array<bool, 32> unseen{};
 };
 
 struct TacklerRatings {
@@ -56,6 +64,7 @@ struct TacklerRatings {
     int hit_or_wrap = 50; // tendency (#74): the big hit <-> the wrap-up (0..100)
     int aggression = 50;  // tendency: comes in hot instead of breaking down (the chance to overrun; Rob 2026-12-05)
     int play_recognition = 75; // whether coming in hot costs him (he reads the carrier), and seeing a dive is his last chance
+    int strength = 75;         // #184 item 126: holding the pile
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
@@ -83,6 +92,9 @@ struct ContactStats {
     int juked_tries = 0;            // tackle attempts that met a live juke (its bonus applied)
     int chances = 0, chances_seen = 0; // a back's or receiver's juke chances (one man in front, nobody behind him), and those he saw
     int false_chances = 0;             // ... and the jukes a poor reader threw into a second man (vision)
+    int attempts_space = 0, attempts_traffic = 0; // #184 item 125: one tackler with a run-up / two or more near or the ball just caught
+    int tear_free = 0;                 // #184 items 122-123: grips he tore out of by break tackle
+    int punch_tries = 0;               // #184 item 117: a second man going for the ball
     int hit_tries = 0;              // attempts that went for the big hit (hit or wrap picks the type)
     int dives = 0, dive_hits = 0;   // AI dives (rulebook 18), and those that got hands on him
     int early_dives = 0;            // ... of them misjudged: he was still gaining (poor recognition)
@@ -238,6 +250,12 @@ private:
     BodyId touching(Scalar reach) const; // a defender within `reach` m of him (gap between bodies), else kNoBody
     // The collision (falling forward): the pile's forward momentum and mass since the first grip.
     Scalar pile_p_ = 0, pile_m_ = 0;
+    std::uint64_t born_tick_ = 0; // when he got the ball (#184 item 124: time with the ball)
+    // #184 item 124: tearing free x (0.25 + 0.75 x min(1, speed / (0.55 x top))) x (0.4 + 0.6 x min(1, time with ball / 0.6 s))
+    Scalar break_k() const;
+    // #184 items 122-123: the chance he tears out of this grip by break tackle (an arm tackle or a wrap)
+    Scalar tear_free(const Tackler& t, int others, bool arm) const;
+    void fumble_now(BodyId by); // the ball's out here: whoever's closest recovers
     Scalar grip_stop_ = 0; // how well the grips stop his fall (0 = an ankle tackle, 1 = a square wrap)
     Scalar last_vx_ = 0;   // his forward speed on his feet, last tick
     // The pile as it is each tick he's on his feet (Rob 2026-11-19): its speed downfield (momentum

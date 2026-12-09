@@ -13,6 +13,7 @@
 //  Field goal: the ball's flight from the hold to the uprights.
 
 #include "footballsim/kickplay.h"
+#include "footballsim/curve.h"
 
 #include <algorithm>
 #include <cmath>
@@ -40,7 +41,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 // Roughly normal, mean 0, sd 1 (four uniforms).
 Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit() + r.next_unit() - 2) * Scalar(1.7320508); }
 
-TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap, s.aggression, s.play_recognition}; }
+TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap, s.aggression, s.play_recognition, s.card.get(Rating::Strength, 75)}; }
 
 // Special teams (backlog #48).
 constexpr Scalar kStCoachEdge = Scalar(0.45); // the coordinators' share of a block's edge (overnight queue Q3: 0.8 made a 98 coordinator +1.6 a game, 0.35 +0.44; T)
@@ -267,10 +268,21 @@ void KickPlay::returner_ai(std::vector<BodyInput>& frame)
         // The lane: the widest seam between the coverers in the next 15 yd (held or not), across the
         // field inside the numbers; he runs at its middle (T: straight downhill he ran into the backs
         // of his own blocks at the 30-35 - every return ended at the 24-26, none went 40+).
+        // #184 item 120 (vision): each coverer's spot across misjudged once a play by the lane spread, so each seam's width is.
+        if (!seam_drawn_) {
+            seam_drawn_ = true;
+            const Scalar sp = rating_curve(setup_.returner.vision, Scalar(0.35), Scalar(0.9), Scalar(1.5), Scalar(2.0));
+            for (Scalar& e : seam_err_) {
+                Scalar s = 0;
+                for (int k = 0; k < 4; ++k) s += w_.rng().next_unit();
+                e = (s - 2) * Scalar(1.7320508) * sp;
+            }
+        }
         std::vector<Scalar> ys{-yards(20), yards(20)};
-        for (BodyId c : cover_) {
-            const Body& d = w_.body(c);
-            if (!d.is_down() && d.pos.x > rb.pos.x - 1 && d.pos.x < rb.pos.x + yards(15)) ys.push_back(clamp(d.pos.y, -yards(20), yards(20)));
+        for (std::size_t i = 0; i < cover_.size(); ++i) {
+            const Body& d = w_.body(cover_[i]);
+            if (!d.is_down() && d.pos.x > rb.pos.x - 1 && d.pos.x < rb.pos.x + yards(15))
+                ys.push_back(clamp(d.pos.y + (i < seam_err_.size() ? seam_err_[i] : Scalar(0)), -yards(20), yards(20)));
         }
         std::sort(ys.begin(), ys.end());
         Scalar lane = rb.pos.y, widest = -1;
@@ -507,7 +519,7 @@ void KickPlay::catch_or_land()
         }
         SkillRatings& rr = setup_.returner;
         const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility, rr.vision};
+                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility, rr.vision, rr.card.get(Rating::Strength, 75)};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});

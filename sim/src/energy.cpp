@@ -31,7 +31,11 @@ Scalar workload_capacity(int stamina, const EnergyRules& r) { return r.capacity_
 Scalar recovery_scale(int stamina, int recovery, Scalar workload, const EnergyRules& r)
 {
     const Scalar load = max(r.workload_floor, 1 - r.workload_slow * workload / workload_capacity(stamina, r));
-    return (Scalar(0.6) + Scalar(0.8) * st(recovery)) * load; // (#89 C: recovery, was stamina - which it plays as until sent)
+    // #184 items 31-32 (recovery cut, 2026-12-07): the refill reads stamina, x1.20 at 99, x1.10 at 75, x1.0 at 50; the
+    // recovery rating is no longer read (management may still send it). Calibration at the final tuning: stamina's
+    // cost and refill together keep about today's 99-against-50 gap.
+    (void)recovery;
+    return (Scalar(0.8) + Scalar(0.4) * clamp(static_cast<Scalar>(stamina), Scalar(0), Scalar(99)) / 99) * load;
 }
 
 // Physical: speed, strength, balance and the power behind his hits; technical: his skills; mental:

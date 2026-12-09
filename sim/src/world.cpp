@@ -289,7 +289,7 @@ void World::drive_and_move()
         const Vec2 ext = link_force_[b.id];
 
         const Vec2 wanted = (target_vel - b.vel) * (b.params.mass / phys_dt_) - ext;
-        Scalar most = max_drive_force(b);
+        Scalar most = max_drive_force(b, length_sq(ext) > 0); // #184 item 23: hands on him, his strength
         if (b.anchor > 0) {
             // Anchoring: driven back toward the QB by the hands on him, braking, the legs hold more than they
             // push. Only that way: a man slipping past (a swim, a rip) or riding him sideways (a stunt's crash)

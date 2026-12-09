@@ -38,6 +38,8 @@ inline Scalar max_ground_force(const BodyParams& p) { return p.traction * p.mass
 // Most drive force this body can apply right now: strength x leverage, cut while stumbling,
 // and never more than traction allows. Fallen bodies drive with nothing.
 Scalar max_drive_force(const Body& b);
+// With hands on him (or his on a man): his contact push (#184 item 23) where it's set.
+Scalar max_drive_force(const Body& b, bool in_contact);
 
 // How well a body resists a force from a given direction:
 // 1.0 = square in the chest, 0.8 = from the side, 0.6 = from behind.

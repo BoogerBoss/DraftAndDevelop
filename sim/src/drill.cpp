@@ -90,7 +90,7 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
+    for (int* v : {&r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
                    &r.acceleration, &r.agility, &r.change_of_direction, &r.tackling, &r.block_shedding})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
@@ -108,7 +108,7 @@ BodyParams body_params_from(const LinemanRatings& in)
     p.max_drive_force = Scalar(1137.5) + kStrengthSpread * (unit(r.strength) - Scalar(0.75));
     p.traction = Scalar(0.9) + Scalar(0.4) * unit(r.footwork); // cleats on turf
     p.pad_level = Scalar(0.8) - Scalar(0.6) * unit(r.technique);
-    p.base_width = Scalar(0.8) + Scalar(0.5) * unit(r.balance);
+    p.base_width = balance_base(r.balance); // #184 items 18, 22 (was 0.8 + 0.5 x balance)
     p.max_speed = Scalar(4.5) + 2 * unit(r.speed);
     p.sprint_speed = p.max_speed + 1;
     p.turn_rate = 6 + 8 * unit(r.footwork);
@@ -206,6 +206,18 @@ RushPair::RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings
 {
     rusher_trail_.fill(w_->body(rusher_).pos);
     blocker_prev_ = w_->body(blocker_).pos;
+}
+
+constexpr Scalar kCollisionEdge = Scalar(0.1); // #184 item 25: engagement edge per m/s of momentum over weight
+
+Scalar RushPair::collision_edge() const
+{
+    const Body& b = w_->body(blocker_);
+    const Body& r = w_->body(rusher_);
+    const Vec2 r_to_b = normalized_or(b.pos - r.pos, {-1, 0});
+    const Scalar pr = r.params.mass * max(Scalar(0), dot(r.vel, r_to_b));
+    const Scalar pb = b.params.mass * max(Scalar(0), dot(b.vel, -r_to_b));
+    return kCollisionEdge * (pr - pb) / (r.params.mass + b.params.mass);
 }
 
 Scalar RushPair::blocker_lean() const
@@ -565,14 +577,17 @@ void RushPair::engage(Scalar at)
         // the backfield before the handoff (penetration: the tackle for loss); more get off later,
         // 0.3-1.0 s after the hands lock.
         // #89 D: the blocker's run block power drives him off the ball: - kRunDrive x (power - 0.75).
-        const Scalar edge = Scalar(0.5) * (unit(rr_.shed_r()) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) -
-                            kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + run_edge_; // (#92: block shedding, was technique)
+        // #184 item 24: his shedding against the blocker's technique, each scaled by its man's strength (was half
+        // technique, half strength added); x0.5 keeps the old spread at 75. Plus the collision (item 25).
+        const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) -
+                            kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + run_edge_ + collision_edge(); // (#92: block shedding, was technique)
         if (double_) {
             // Under a double: e2 = his strength against the pair's average, half his technique
             // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
             // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
-            const Scalar e2 = hold(rr_) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
-                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15) -
+            // #184 item 24: his technique against the pair's, each scaled by its man's strength (was strength added).
+            const Scalar e2 = strength_moment(rr_.technique, rr_.strength)
+                              - Scalar(0.5) * (strength_moment(br_.technique, br_.strength) + strength_moment(helper_.technique, helper_.strength)) - Scalar(0.15) -
                               kRunDrive * (Scalar(0.5) * (unit(br_.power_moves) + unit(helper_.power_moves)) - Scalar(0.75)) + run_edge_ +
                               kDoubleRun * (unit(rr_.double_r()) - Scalar(0.75)); // (#89 T2-21)
             const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
@@ -620,8 +635,8 @@ void RushPair::release_double(Scalar early_bonus)
     if (!double_) return;
     double_ = false;
     if (run_shed_tick_ >= 0) return; // already split it
-    const Scalar edge = Scalar(0.5) * (unit(rr_.shed_r()) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) -
-                        kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + early_bonus + run_edge_; // (#92: block shedding)
+    const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) -
+                        kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + early_bonus + run_edge_; // (#92: block shedding; #184 item 24)
     const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
     const Scalar roll = w_->rng().next_unit();

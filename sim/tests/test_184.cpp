@@ -1,0 +1,70 @@
+// #184 sim items (docs/design/proposals/184-code-changes.md), built in the player capsules work (Part 8). Each test
+// names its item.
+#include <doctest/doctest.h>
+
+#include "footballsim/body.h"
+#include "footballsim/curve.h"
+#include "footballsim/energy.h"
+#include "footballsim/physics.h"
+#include "footballsim/world.h"
+
+using namespace fsim;
+
+TEST_CASE("#184 items 18, 22: every body's base from balance, wider")
+{
+    CHECK(balance_base(50) == doctest::Approx(1.05));
+    CHECK(balance_base(99) == doctest::Approx(1.491));
+    CHECK(balance_base(-1) == doctest::Approx(balance_base(75))); // unsent: 75
+    // A 99 out-stays a 50 by more than the old base's whole range (0.8 + 0.5 x balance: 1.05 to 1.30).
+    CHECK(balance_base(99) / balance_base(50) > Scalar(1.3) / Scalar(1.05));
+}
+
+TEST_CASE("#184 item 24: strength scales the moment's rating, never adds alone")
+{
+    CHECK(strength_moment(75, 75) == doctest::Approx(0.75));
+    // A strong man with no technique doesn't win the moment by strength.
+    CHECK(strength_moment(30, 99) < strength_moment(75, 75));
+    // At even technique the stronger man's moment is bigger.
+    CHECK(strength_moment(75, 90) > strength_moment(75, 60));
+}
+
+TEST_CASE("#184 item 23: a skill player's push in contact from his strength")
+{
+    CHECK(contact_push(100, 75) == doctest::Approx(875));
+    CHECK(contact_push(100, 99) > contact_push(100, 50));
+    // With hands on him the world uses it; running free, the old push.
+    Body b;
+    b.params.max_drive_force = 700;
+    b.params.contact_drive_force = 1000;
+    b.params.pad_level = Scalar(0.5);
+    CHECK(max_drive_force(b, true) > max_drive_force(b, false));
+}
+
+TEST_CASE("#184 item 31: the refill reads stamina; recovery isn't read (item 32)")
+{
+    EnergyRules r;
+    const Scalar s99 = recovery_scale(99, 75, 0, r), s75 = recovery_scale(75, 75, 0, r), s50 = recovery_scale(50, 75, 0, r);
+    CHECK(s99 > s75);
+    CHECK(s75 > s50);
+    CHECK(recovery_scale(75, 20, 0, r) == doctest::Approx(recovery_scale(75, 99, 0, r)));
+    CHECK(s99 / s50 == doctest::Approx(1.2 / 1.0).epsilon(0.02));
+}
+
+TEST_CASE("#184 rating curves: through the four ruled points, continuous past them")
+{
+    CHECK(rating_curve(99, 0.5, 0.35, 0.2, 0.1) == doctest::Approx(0.5));
+    CHECK(rating_curve(75, 0.5, 0.35, 0.2, 0.1) == doctest::Approx(0.35));
+    CHECK(rating_curve(50, 0.5, 0.35, 0.2, 0.1) == doctest::Approx(0.2));
+    CHECK(rating_curve(30, 0.5, 0.35, 0.2, 0.1) == doctest::Approx(0.1));
+    CHECK(rating_curve(20, 0.5, 0.35, 0.2, 0.1) == doctest::Approx(0.05)); // no zero floor at 30
+    CHECK(rating_curve(-1, 0.5, 0.35, 0.2, 0.1) == doctest::Approx(0.35)); // unsent: 75
+    // The tackler's top-heavy factor (items 114, 122): x0.40 / 1.0 / 1.3 / 1.6 at 99 / 75 / 50 / 30.
+    CHECK(top_heavy(99, 3.8, 1.05) == doctest::Approx(0.40).epsilon(0.02));
+    CHECK(top_heavy(75, 3.8, 1.05) == doctest::Approx(1.0));
+    CHECK(top_heavy(50, 3.8, 1.05) == doctest::Approx(1.3).epsilon(0.02));
+    CHECK(top_heavy(30, 3.8, 1.05) == doctest::Approx(1.6).epsilon(0.02));
+    // Item 116: fumbles one per 400 / 130 / 70 / 40 touches, against a 75.
+    CHECK(fumble_curve(75) == doctest::Approx(1.0));
+    CHECK(fumble_curve(99) == doctest::Approx(130.0 / 400));
+    CHECK(fumble_curve(30) == doctest::Approx(130.0 / 40));
+}

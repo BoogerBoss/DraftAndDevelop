@@ -1,4 +1,5 @@
 #include "footballsim/contact.h"
+#include "footballsim/curve.h"
 
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,8 @@ namespace {
 constexpr Scalar kCarrierSoft = Scalar(1.0);
 constexpr Scalar kTacklerWeight = Scalar(1.3);
 constexpr Scalar kFloorSpread = Scalar(0.1); // #89 13-15: the miss floor's move with the carrier's juke and the tackling
+constexpr Scalar kPilePush = Scalar(0.5); // #184 item 126: m/s of pile speed his legs are worth at 75 / 75
+constexpr Scalar kPunchOut = Scalar(0.03); // #184 item 117: a second man's punch at the ball against a 75 (x the fumble curve)
 constexpr Scalar kStiffArm = Scalar(1.5); // #89 T2-25: the stiff arm's help x(1 + 1.5 x (stiff arm - 0.75))
 constexpr Scalar kK(double v) { return static_cast<Scalar>(v); }
 
@@ -140,6 +143,43 @@ ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& car
     }
     trail_.fill(w_->body(carrier_).pos);
     w_->set_speed_scale(carrier_, Scalar(0.95)); // ball in his arm costs a step
+    born_tick_ = w_->tick();
+}
+
+Scalar ContactSystem::break_k() const
+{
+    const Body& c = w_->body(carrier_);
+    const Scalar top = max(Scalar(1), max(c.params.max_speed, c.params.sprint_speed));
+    const Scalar held = static_cast<Scalar>(w_->tick() - born_tick_) / kTicksPerSecond;
+    return (Scalar(0.25) + Scalar(0.75) * min(Scalar(1), length(c.vel) / (Scalar(0.55) * top))) *
+           (Scalar(0.4) + Scalar(0.6) * min(Scalar(1), held / Scalar(0.6)));
+}
+
+// #184 items 122-123 (break tackle, Locked 2026-12-08; marked for tuning): an arm tackle 50 / 30 / 18 / 10% at 99 / 75 / 50
+// / 30 break tackle, a wrap 6 / 3 / 1.5 / 0.5%; x the tackler's top-heavy tackling (x0.40 / 1.0 / 1.3 / 1.6), x0.5 with a
+// second tackler on him, x his momentum and time with the ball (item 124).
+Scalar ContactSystem::tear_free(const Tackler& t, int others, bool arm) const
+{
+    const Scalar base = arm ? rating_curve(cr_.break_tackle, Scalar(0.5), Scalar(0.3), Scalar(0.18), Scalar(0.1))
+                            : rating_curve(cr_.break_tackle, Scalar(0.06), Scalar(0.03), Scalar(0.015), Scalar(0.005));
+    return base * top_heavy(t.r.tackling, Scalar(3.8), Scalar(1.05)) * (others > 0 ? Scalar(0.5) : Scalar(1)) * break_k();
+}
+
+void ContactSystem::fumble_now(BodyId by)
+{
+    const Body& c = w_->body(carrier_);
+    stats_.fumbled = true;
+    stats_.fumble_by = by;
+    Scalar best = 1e9;
+    for (const Body& b : w_->bodies()) {
+        if (b.id == carrier_ || b.is_down()) continue;
+        const Scalar dd = length(b.pos - c.pos);
+        if (dd < best) {
+            best = dd;
+            stats_.defense_recovered = b.side == Side::Defense;
+        }
+    }
+    stats_.down_x = c.pos.x;
 }
 
 int ContactSystem::wrapped_by() const
@@ -269,17 +309,20 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
             bool go = false;
             if (alone) {
                 ++stats_.chances;
-                if (rng01() < kSeeChance + kSeeChanceV * unit(cr_.vision)) {
+                if (rng01() < rating_curve(cr_.vision, Scalar(0.92), Scalar(0.82), Scalar(0.68), Scalar(0.55))) { // #184 item 119
                     ++stats_.chances_seen;
                     go = true;
                 }
-            } else if (rng01() < kFalseChance * max(Scalar(0), Scalar(0.75) - unit(cr_.vision))) {
+            } else if (rng01() < rating_curve(cr_.vision, Scalar(0.05), Scalar(0.15), Scalar(0.40), Scalar(0.65))) { // #184 item 119
                 ++stats_.false_chances;
                 go = true;
             }
             if (go) {
-                if (rng01() < max(Scalar(0), (static_cast<Scalar>(cr_.seeks_contact) - 50) / 50))
-                    start_move(rng01() < Scalar(2) / 3 ? CarrierMove::StiffArm : CarrierMove::Truck, away_side); // lowers the shoulder
+                if (rng01() < max(Scalar(0), (static_cast<Scalar>(cr_.seeks_contact) - 50) / 50)) {
+                    // #184 item 134: stiff arm 2/3, truck 1/3, each x (1 + its rating - 0.75)
+                    const Scalar wa = Scalar(2) / 3 * (Scalar(0.25) + unit(cr_.stiff_r())), wt = Scalar(1) / 3 * (Scalar(0.25) + unit(cr_.churn_r()));
+                    start_move(rng01() * (wa + wt) < wa ? CarrierMove::StiffArm : CarrierMove::Truck, away_side); // lowers the shoulder
+                }
                 else
                     start_move(CarrierMove::Juke, away_side);
             }
@@ -288,7 +331,12 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
             // From the side or behind (Rob 2026-12-05, moves are chosen): only when he's about to be caught (the man
             // gaining over kMoveSideGain m/s, inside 2 m) - no power move: the stop-and-go lets him overrun it (the
             // juke, picked by vision), or the spin out of his reach. (Earlier, the cut cost more speed than it saved.)
-            start_move(rng01() < Scalar(0.75) ? CarrierMove::Juke : CarrierMove::Spin, away_side);
+            // #184 items 131, 134: up to level with him the stiff arm works too - juke 0.6, spin 0.2, stiff arm 0.2 (from
+            // 0.75 / 0.25), each x (1 + its rating - 0.75). Marked for tuning.
+            const Scalar wj = Scalar(0.6) * (Scalar(0.25) + unit(cr_.stop_go_r())), ws = Scalar(0.2) * (Scalar(0.25) + unit(cr_.spin_r()));
+            const Scalar wa = Scalar(0.2) * (Scalar(0.25) + unit(cr_.stiff_r()));
+            const Scalar roll = rng01() * (wj + ws + wa);
+            start_move(roll < wj ? CarrierMove::Juke : roll < wj + ws ? CarrierMove::Spin : CarrierMove::StiffArm, away_side);
         } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < w_->chance(kMoveChance)) {
             // One mix for every carrier (#34 the back, T): juke 0.45, spin 0.1, stiff-arm 0.3, truck 0.15.
             // Each rating now only helps its own moves. (It was a switch - elusiveness at least break
@@ -299,9 +347,11 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
             // Seeks contact (#74): the juke's share x(2 - L) and the truck's and stiff-arm's x L, L = 0.6 at 0
             // to 1.4 at 100 (the mix rescaled to 1); at 50 the mix above.
             Scalar roll = rng01();
-            if (cr_.seeks_contact != 50) {
+            {
+                // #184 item 134: each share x (1 + (its rating - 0.75)), rescaled; seeks contact kept.
                 const Scalar L = Scalar(0.6) + Scalar(0.8) * unit(cr_.seeks_contact);
-                const Scalar wj = Scalar(0.45) * (2 - L), ws = Scalar(0.10), wa = Scalar(0.30) * L, wt = Scalar(0.15) * L;
+                const Scalar wj = Scalar(0.45) * (2 - L) * (Scalar(0.25) + unit(cr_.elusiveness)), ws = Scalar(0.10) * (Scalar(0.25) + unit(cr_.spin_r()));
+                const Scalar wa = Scalar(0.30) * L * (Scalar(0.25) + unit(cr_.stiff_r())), wt = Scalar(0.15) * L * (Scalar(0.25) + unit(cr_.churn_r()));
                 const Scalar tot = wj + ws + wa + wt;
                 // Map onto the fixed thresholds below: juke / spin / stiff-arm / truck.
                 roll = roll * tot;
@@ -325,7 +375,7 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         juke_right_ = true;
         if (!human) {
             ++stats_.jukes;
-            if (rng01() >= kReadJuke + kReadJukeV * unit(cr_.vision)) {
+            if (rng01() >= rating_curve(cr_.vision, Scalar(0.90), Scalar(0.80), Scalar(0.68), Scalar(0.58))) { // #184 item 119
                 const int k = static_cast<int>(rng01() * 3) % 3;
                 juke_kind_ = static_cast<JukeKind>((static_cast<int>(juke_kind_) + 1 + k) % 4);
                 juke_right_ = false;
@@ -506,6 +556,12 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
 
     ++stats_.attempts;
     if (from_block) ++stats_.from_block;
+    {
+        bool traffic = w_->tick() - born_tick_ < static_cast<std::uint64_t>(kTicksPerSecond * 3 / 10);
+        for (const Tackler& o : tacklers_)
+            if (&o != &t && !w_->body(o.id).is_down() && length(w_->body(o.id).pos - c.pos) < 3) traffic = true;
+        (traffic ? stats_.attempts_traffic : stats_.attempts_space)++;
+    }
     if (stats_.first_tackler == kNoBody) {
         stats_.first_tackler = t.id;
         stats_.first_attempt_y = c.pos.y;
@@ -527,8 +583,11 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
     if (spinning) p_miss += Scalar(0.12);
     // #89 T2-25: the stiff arm's help x sa = 1 + 1.5 x (stiff arm - 0.75), at least 0.2, once it's sent (unsent: 1).
-    const Scalar sa = cr_.stiff_arm < 0 ? Scalar(1) : max(Scalar(0.2), 1 + kStiffArm * (unit(cr_.stiff_arm) - Scalar(0.75)));
-    if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1) * sa;
+    // #184 item 130: one factor (his stiff arm; unsent, break tackle) for the miss, the wrap and the shove. Item 131: up to
+    // level with him (front >= 0). Item 133: x clamp(1.4 - 0.4 x p / 400, 0.6, 1.4), p the tackler's closing momentum.
+    const Scalar sa = max(Scalar(0.2), 1 + kStiffArm * (unit(cr_.stiff_r()) - Scalar(0.75)));
+    const Scalar sa_close = clamp(Scalar(1.4) - Scalar(0.4) * d.params.mass * max(Scalar(0), closing) / 400, Scalar(0.6), Scalar(1.4));
+    if (active && move_ == CarrierMove::StiffArm && front >= 0) p_miss += Scalar(0.1) * sa * sa_close;
     if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
     // A lunge from the edge of his reach misses more than a square-up tackle.
     const Scalar reach_used = length(d.pos - c.pos) - (2 * kContactRadius + kCloseMargin);
@@ -551,10 +610,11 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
         return;
     }
 
-    Scalar p_wrap = Scalar(0.65) + kTacklerWeight * Scalar(0.5) * (T - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (S - Scalar(0.75)) + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
+    // #184 item 124: break tackle's wrap-to-arm term x his momentum and time with the ball.
+    Scalar p_wrap = Scalar(0.65) + kTacklerWeight * Scalar(0.5) * (T - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (S - Scalar(0.75)) * break_k() + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
         - (front < Scalar(-0.3) ? Scalar(0.05) : Scalar(0));
     p_wrap -= 2 * kHitWrap * hw; // the hitter arrives to hit, not to wrap
-    if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25) * sa;
+    if (active && move_ == CarrierMove::StiffArm && front >= 0) p_wrap -= Scalar(0.25) * sa * sa_close; // #184 items 130-133
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
     if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.pile_r()));
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
@@ -583,7 +643,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     {
         const Scalar vc = max(Scalar(0), c.vel.x), vt = d.vel.x;
         if (first_grip) {
-            pile_p_ = c.params.mass * vc * (1 + Scalar(0.6) * (unit(cr_.pile_r()) - Scalar(0.75)));
+            pile_p_ = c.params.mass * vc * (1 + Scalar(1.2) * (unit(cr_.pile_r()) - Scalar(0.75))) /* #184 item 127 */;
             pile_m_ = c.params.mass;
             grip_stop_ = 0;
         }
@@ -608,6 +668,12 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
     stats_.last_grip = t.id;
     (wrap ? stats_.wraps : stats_.arm_tackles)++;
+    // #184 item 117 (ball security, Locked 2026-12-08; marked for tuning): a second man on a held carrier may go for the
+    // ball - half the time - kPunchOut x the fumble curve x (1 + his tackling - 0.75). The Tackling Bible refines who tries.
+    if (!first_grip && !stats_.fumbled && rng01() < Scalar(0.5)) {
+        ++stats_.punch_tries;
+        if (rng01() < kPunchOut * fumble_curve(cr_.ball_security) * (Scalar(0.25) + unit(t.r.tackling))) fumble_now(t.id);
+    }
     if (stats_.first_contact_x < -1e8) stats_.first_contact_x = c.pos.x;
 
     // The grab is the collision: the two bodies' velocities are pulled toward their shared
@@ -624,7 +690,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
     if (wrap && closing > Scalar(4)) {
         ++stats_.big_hits;
-        const Scalar p_fumble = (Scalar(0.003) + Scalar(0.02) * (1 - unit(cr_.ball_security)))
+        const Scalar p_fumble = (Scalar(0.008) * fumble_curve(cr_.ball_security)) // #184 item 116 (was 0.003 + 0.02 x (1 - bs))
             * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power)) * (1 + 2 * kHitFumble * hw) // the hitter goes for the ball (#74)
             * (1 + 2 * kSeekFumble * (unit(cr_.seeks_contact) - Scalar(0.5))); // the carrier who fights for yards exposes it (#74)
         if (rng01() < p_fumble) {
@@ -747,7 +813,7 @@ void ContactSystem::after_step()
         last_vx_ = c.vel.x;
         // The pile now: his momentum (x trucking) and everyone holding him - head-on, driving into
         // him; from behind or the side, carried along.
-        Scalar p = c.params.mass * max(Scalar(0), c.vel.x) * (1 + Scalar(0.6) * (unit(cr_.pile_r()) - Scalar(0.75)));
+        Scalar p = c.params.mass * max(Scalar(0), c.vel.x) * (1 + Scalar(1.2) * (unit(cr_.pile_r()) - Scalar(0.75))) /* #184 item 127 */;
         Scalar m = c.params.mass;
         live_n_ = live_front_ = 0;
         for (const Tackler& t : tacklers_) {
@@ -761,6 +827,13 @@ void ContactSystem::after_step()
                 // In front of him he keeps driving his legs: square and hard more, at the ankles not at all.
                 p -= d.params.mass * kLegDrive * max(Scalar(0), drive_of(t.r) - Scalar(0.7));
             }
+        }
+        // #184 item 126 (leg drive, Locked 2026-12-08; marked for tuning): held, he keeps pushing - his strength x leg drive
+        // x his weight against each holder's strength x drive and weight (even at 75 against one 0.9-drive tackler).
+        if (live_n_ > 0) {
+            p += kPilePush * c.params.mass * unit(cr_.strength) * unit(cr_.pile_r()) / Scalar(0.5625);
+            for (const Tackler& t : tacklers_)
+                if (t.link != kNoLink) p -= kPilePush * w_->body(t.id).params.mass * unit(t.r.strength) / Scalar(0.75) * drive_of(t.r) / Scalar(0.9);
         }
         live_v_ = p / m;
     }
@@ -796,9 +869,19 @@ void ContactSystem::after_step()
         t.arm_ticks = kTicksPerSecond * 2 / 10; // the next roll 0.4 s later
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
+        if (rng01() < tear_free(t, others, false)) { // #184 item 123: out of a wrap (today never)
+            w_->remove_link(t.link);
+            t.link = kNoLink;
+            t.cooldown = 30;
+            ++stats_.broken;
+            ++stats_.tear_free;
+            continue;
+        }
         // Balance (Rob 2026-11-18): -0.35 x (balance - 0.75) - he keeps his feet and keeps driving.
-        const Scalar p_down = clamp(Scalar(0.75) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.break_tackle) - Scalar(0.75))
-                                        + (others > 0 ? Scalar(0.15) : Scalar(0)) - kCarrierSoft * Scalar(0.35) * (unit(cr_.balance) - Scalar(0.75)),
+        // #184 item 19: staying up while held is balance's alone (break tackle owns tearing free); its weight is the two
+        // terms' sum (0.3 + 0.35), so the roll's spread holds. Marked for tuning.
+        const Scalar p_down = clamp(Scalar(0.75) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75))
+                                        + (others > 0 ? Scalar(0.15) : Scalar(0)) - kCarrierSoft * Scalar(0.65) * (unit(cr_.balance) - Scalar(0.75)),
                                     Scalar(0.3), Scalar(0.97));
         if (rng01() < p_down) w_->knock_down(carrier_);
     }
@@ -811,17 +894,20 @@ void ContactSystem::after_step()
         t.arm_ticks = 0;
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
-        const Scalar p_down = clamp(Scalar(0.72) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.break_tackle) - Scalar(0.75))
-                                        + (others > 0 ? Scalar(0.2) : Scalar(0)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.balance) - Scalar(0.75))
+        const Scalar p_down = clamp(Scalar(0.72) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75))
+                                        + (others > 0 ? Scalar(0.2) : Scalar(0)) - kCarrierSoft * Scalar(0.6) * (unit(cr_.balance) - Scalar(0.75)) // #184 item 19
                                         - (t.ankle ? kAnkleTrip : Scalar(0)),
                                     Scalar(0.15), Scalar(0.9));
-        if (rng01() < p_down) {
-            w_->knock_down(carrier_);
-        } else {
+        // #184 item 122: a tear-free roll first (break tackle), else balance's knock-down roll; neither, still held - rolled
+        // again 0.5 s on.
+        if (rng01() < tear_free(t, others, true)) {
             w_->remove_link(t.link);
             t.link = kNoLink;
             t.cooldown = 30;
             ++stats_.broken;
+            ++stats_.tear_free;
+        } else if (rng01() < p_down) {
+            w_->knock_down(carrier_);
         }
     }
 
@@ -848,8 +934,11 @@ void ContactSystem::after_step()
         for (const Tackler& t : tacklers_) {
             const Body& d = w_->body(t.id);
             const Vec2 to_t = d.pos - c.pos;
-            if (!d.is_down() && length(to_t) < Scalar(1.6) && dot(normalized_or(to_t, {}), forward()) > Scalar(0.2)) {
-                w_->apply_force(t.id, normalized_or(to_t, {1, 0}) * (900 + 900 * unit(cr_.stiff_r()))); // (#89 T2-25: stiff arm)
+            // #184 items 130-132: reach 1.6 m + his arm over his group's average; up to level with him; the shove 1,575 N x
+            // strength x the stiff-arm factor (a 75 / 75 carrier: today's 1,575 N).
+            if (!d.is_down() && length(to_t) < Scalar(1.6) + c.params.arm_extra && dot(normalized_or(to_t, {}), forward()) >= 0) {
+                const Scalar sa = max(Scalar(0.2), 1 + kStiffArm * (unit(cr_.stiff_r()) - Scalar(0.75)));
+                w_->apply_force(t.id, normalized_or(to_t, {1, 0}) * (Scalar(1575) * (1 + (unit(cr_.strength) - Scalar(0.75))) * sa));
             }
         }
     }
@@ -987,7 +1076,7 @@ void ContactSystem::finish_fall()
     if (short_by > 0 && short_by < kMetresPerYard && rng01() < Scalar(0.8) * unit(cr_.reach_for_it)) {
         stats_.reached = true;
         fall += min(Scalar(0.5), short_by + Scalar(0.05));
-        if (rng01() < Scalar(0.004) + Scalar(0.016) * (1 - unit(cr_.ball_security))) {
+        if (rng01() < Scalar(0.008) * fumble_curve(cr_.ball_security)) { // #184 item 116 (was 0.004 + 0.016 x (1 - bs))
             stats_.fumbled = true;
             Scalar best = 1e9;
             for (const Body& b : w_->bodies()) {

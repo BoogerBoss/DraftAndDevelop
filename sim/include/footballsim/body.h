@@ -59,7 +59,33 @@ struct BodyParams {
     Scalar thickness = Scalar(0.28);   // m lying flat (about 11 in)
     Scalar step_height = Scalar(0.52); // m (28% of his height)
     Scalar arm_extra = 0;              // m
+    // #184 item 23: his push with hands on him or his on a man (blocks, the pile, shoves), from strength. 0 = as
+    // max_drive_force (running free and in contact the same, as before).
+    Scalar contact_drive_force = 0;    // N
 };
+
+// #184 items 18 and 22 (balance, Locked 2026-12-07): every body's base from his balance, wider than before (was
+// 0.8 + 0.5 x balance, linemen only) so a 99 out-stays a 50 across a typical weight gap. Marked for tuning.
+inline Scalar balance_base(int balance)
+{
+    const Scalar u = static_cast<Scalar>(balance < 0 ? 75 : (balance > 100 ? 100 : balance)) / 100;
+    return Scalar(0.6) + Scalar(0.9) * u;
+}
+// #184 item 24 (strength, Locked 2026-12-07): strength scales the moment's rating, never adds alone. A rating (0..100)
+// as the moment's size, x his strength's scale (1 at 75, kStrengthScale a whole rating unit). Marked for tuning.
+inline constexpr Scalar kStrengthScale = Scalar(1.33);
+inline Scalar strength_moment(int rating, int strength)
+{
+    const auto u = [](int v) { return static_cast<Scalar>(v < 0 ? 75 : (v > 100 ? 100 : v)) / 100; };
+    return u(rating) * (1 + kStrengthScale * (u(strength) - Scalar(0.75)));
+}
+// #184 item 23: a skill player's or QB's push and grip in contact from his strength (linemen already: drill.cpp), N:
+// his weight x 8.75 at strength 75 (today's push off the mark at 75 speed), +-60% a whole strength unit.
+inline Scalar contact_push(Scalar weight_kg, int strength)
+{
+    const Scalar u = static_cast<Scalar>(strength < 0 ? 75 : (strength > 100 ? 100 : strength)) / 100;
+    return weight_kg * Scalar(8.75) * (1 + Scalar(0.6) * (u - Scalar(0.75)));
+}
 
 // One size for every contact decision (player capsules, Part 1; Rob 2026-12-09, review 2 S1): size gives no edge in
 // reaching, grabbing, sacking or blocking. Starting value: 0.35 m, today's circle for most players.

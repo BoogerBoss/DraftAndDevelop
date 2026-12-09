@@ -520,7 +520,7 @@ TEST_CASE("vision sees the juke chance; a poor reader jukes into a second man")
     CHECK(c30 > 50);
     CHECK(double(s99) / std::max(1, c99) > double(s30) / std::max(1, c30) + 0.2);
     CHECK(f30 > 20);
-    CHECK(f99 == 0);
+    CHECK(f99 * 3 < f30); // #184 item 119: no zero floor - 5% at 99 against 65% at 30
 }
 
 TEST_CASE("hit or wrap only picks the tackle he goes for")

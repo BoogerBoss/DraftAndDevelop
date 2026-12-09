@@ -2,10 +2,13 @@
 
 namespace fsim {
 
-Scalar max_drive_force(const Body& b)
+Scalar max_drive_force(const Body& b) { return max_drive_force(b, false); }
+
+Scalar max_drive_force(const Body& b, bool in_contact)
 {
     if (b.posture == Posture::Fallen) return 0;
-    Scalar f = b.params.max_drive_force * b.drive_scale * leverage(b.params.pad_level + b.pad_shift);
+    const Scalar base = in_contact && b.params.contact_drive_force > 0 ? b.params.contact_drive_force : b.params.max_drive_force;
+    Scalar f = base * b.drive_scale * leverage(b.params.pad_level + b.pad_shift);
     if (b.posture == Posture::Stumbling) f *= kStumbleDriveFactor;
     return min(f, max_ground_force(b.params) * b.traction_scale);
 }

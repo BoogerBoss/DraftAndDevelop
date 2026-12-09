@@ -74,6 +74,7 @@ private:
 };
 
 // Steer a ball carrier upfield (+x) away from free tacklers and inside the sidelines.
-Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& tacklers, const ContactSystem* contact);
+Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& tacklers, const ContactSystem* contact,
+                    const FieldMisread* mis = nullptr);
 
 } // namespace fsim

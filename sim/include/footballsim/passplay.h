@@ -1477,6 +1477,7 @@ private:
     void user_hit_after(BodyId receiver); // #112: his hit didn't knock it loose - on his feet, or on the ground from a lunge
     void sack_by(BodyId d);
     Owned<ContactSystem> contact_; // after the catch
+    FieldMisread field_misread_;         // #184 item 121: the carrier's misjudgement of each defender this play
     // #110 play events: the list, and what log_events has already seen.
     std::vector<PlayEvent> events_;
     struct EventSeen {

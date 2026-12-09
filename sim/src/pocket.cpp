@@ -6,6 +6,7 @@
 // QbRatings::scramble / throw_away (#74).
 
 #include "footballsim/passplay.h"
+#include "footballsim/curve.h"
 
 #include <algorithm>
 #include <cmath>
@@ -195,8 +196,16 @@ bool PassPlay::slips_sack(BodyId rusher)
     if (rusher == slipped_ && tick < slipped_until_) return true;
     if (sack_rolled_[rusher]) return false;
     sack_rolled_[rusher] = true;
-    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)) +
-                                  kBreakSackR * (unit(setup_.qb.break_sack_r()) - Scalar(0.75)))) return false;
+    // #184 item 114 (break sack, Locked 2026-12-08; marked for tuning): 50 / 35 / 20 / 10% at 99 / 75 / 50 / 30 break sack,
+    // continuous, x the rusher's top-heavy tackling (x0.40 / 1.0 / 1.3 / 1.6). (Pocket presence no longer adds: item 115,
+    // it picks what he does after. The x0.6 for a rusher he didn't feel comes with item 78.)
+    int tk = 75;
+    for (std::size_t k = 0; k < 4; ++k)
+        if (dl_[k] == rusher) tk = setup_.rush[k].tackle_r();
+    for (std::size_t k = 0; k < 7; ++k)
+        if (defenders_[k] == rusher) tk = setup_.defenders[k].tackling;
+    const Scalar p_slip = rating_curve(setup_.qb.break_sack_r(), Scalar(0.5), Scalar(0.35), Scalar(0.2), Scalar(0.1)) * top_heavy(tk, Scalar(3.8), Scalar(1.05));
+    if (rng01() >= p_slip) return false;
     slipped_ = rusher;
     slipped_until_ = tick + 30;
     report_.sack_avoided = true;

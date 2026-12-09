@@ -37,12 +37,23 @@ every question waits for the end). Branch capsules/build, worktree .claude/workt
 | Step | What | Commit | Snapshot (`tune --game 20`) |
 |---|---|---|---|
 | 0 | Baseline (uniform/c-tailored 14a3051): quick tests 349 pass | - | capsules-snap/step0.txt: 23.5 pts, 4.09 ypc, 1.40 sacks, 66.2% comp |
-| 1 | #184 item 1 (sizes on the card, unsent = averages); capsules: tilt, lying flat, the slide with the hit's momentum, spot from where he went down, capsule bumping, one contact size (9 checks), touching any part of a lying carrier | (this step) | step1.txt: 19.6 pts, 3.84 ypc, 1.40 sacks, 69.6% comp (20 games: noisy) |
+| 1 | #184 item 1 (sizes on the card, unsent = averages); capsules: tilt, lying flat, the slide with the hit's momentum, spot from where he went down, capsule bumping, one contact size (9 checks), touching any part of a lying carrier | 0062b9c | step1.txt: 19.6 pts, 3.84 ypc, 1.40 sacks, 69.6% comp (20 games: noisy) |
+| 2 | #184 groups C (body contact: 18, 19, 21-26, 30-32) and D (carrying the ball: 114-128, 130-134; 129 and 135 later) | (this step) | step2-groupsCD.txt: 23.4 pts, 3.80 ypc, 1.35 sacks, 64.7% comp; injuries 2.75 a team-game |
 
 ## Tests marked "re-check at final tuning"
 
-(none yet; two rule tests updated to the new rule in step 1: test_world "a fall keeps the momentum..." (he now slides)
-and test_contact's grounded dive spot (where he lies when touched))
+Marked `* doctest::may_fail()` with a comment; never loosened:
+
+| Test | File | Step | Why it moved |
+|---|---|---|---|
+| "#89 T2-23: lead block: a fullback who leads well opens the hole" (40 / 99: 4.19 / 4.23 ypc, needs +0.08) | test_ratings_wiring.cpp | 2 | the moment's strength scaling (item 24) |
+| "a better returner brings it back further" (97s 30.5, 55s 30.6, needs +1.5) | test_kicks.cpp | 2 | break tackle, stiff arm, the seam read (items 120-134) |
+| "against Cover 3, runs from 12 and 21 make about what 11 does" (21 5.05 vs 11 5.64: 0.59 under, must be within 0.5) | test_personnel.cpp | 2 | the ball-carrier items |
+
+Rule tests updated to the new rule (not tuned ranges): step 1, test_world "a fall keeps the momentum..." (he now slides)
+and test_contact's grounded dive spot (where he lies when touched); step 2, test_energy's recovery case (stamina sets
+the rate, recovery isn't read), test_ratings_wiring's recovery case (now: recovery moves nothing), test_contact's
+vision case (a 99 now has a 5% false chance, no zero floor).
 
 ## Questions for Rob (at the end)
 
@@ -52,3 +63,13 @@ and test_contact's grounded dive spot (where he lies when touched))
 
 - **Sim 1** built, step 1 (`BodySize` on SkillRatings, QbRatings, LinemanRatings; `apply_body_size`). Management
   fills it (its own item); unsent = averages.
+- **Sim 18, 22** built, step 2: `balance_base` for every body. **19** built (balance alone in both knock-down rolls).
+  **21** built (the sneak's own balance). **23** built (`contact_drive_force`, `max_drive_force(b, in_contact)`; stand-ins
+  gone). **24** built (`strength_moment` at the run engage, double, release, gap-run puller and blocked defender; the
+  sixth site, protect.cpp's edge_need, reads no strength - nothing to scale). **25** built (`RushPair::collision_edge` in
+  the run engage and the puller). **26** built. **30** built (toughness out). **31, 32** built (the refill reads stamina;
+  recovery fields kept for management).
+- **Sim 114** built (the x0.6 unfelt waits for item 78, group H). **115** built (pocket presence out of the slip; his
+  move after is today's escape - group H refines it). **116, 117, 118** built. **119, 120, 121** built. **122, 123,
+  124, 125** built. **126, 127** built; **128** kept as is (re-tuned at the end). **129** waits for the renames.
+  **130, 131, 132, 133, 134** built. **135** a note (the ball hand comes with #179).

@@ -298,7 +298,13 @@ private:
     bool inactive_ = false;      // run block: unblocked by design
     bool pass_help_ = false;     // pass block: a spare blocker doubling the rusher
     Scalar help_strength_ = 0;
-    Scalar run_edge_ = 0;        // run block: leverage from the front and the slant
+    Scalar run_edge_ = 0;
+public:
+    // #184 item 25 (strength, Locked 2026-12-07): the collision at the engagement, mass x closing speed: the rusher's
+    // momentum into the blocker against the blocker's into him, over their weight, x kCollisionEdge a m/s. A climbing
+    // guard beats a standing linebacker; a linebacker filling downhill stops the guard in the hole. Marked for tuning.
+    Scalar collision_edge() const;
+private:        // run block: leverage from the front and the slant
     bool custom_roll_ = false;   // run block: a block type's own roll
     Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;
     LinemanRatings helper_;
