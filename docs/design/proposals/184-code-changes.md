@@ -943,3 +943,11 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     technique (the sustain) and footwork (position) each own their part. **Pulls:** add about 0 / 0.05 / 0.12 / 0.2 s
     at 99 / 75 / 50 / 30 to the pull's start; body speed after. **Climbs and seals** (passplay.cpp:1282-1285, 2958):
     footwork for arrival against the linebacker's read and trigger, technique for the sustain.
+21. **Double teams** (Locked 2026-12-09): **retention**: while two blockers' hands are on him, scale the defender's
+    anchor, block shedding, power rush, technique rush and speed rush by about 90 / 75 / 58 / 45% at double teams
+    99 / 75 / 50 / 30; restore full value when it's one on one. Remove the power rush `min` (drill.cpp:185-189) and the
+    pass double's flat bonuses (drill.cpp:526-534: the +0.25 counter, the helper-strength drive); the helper gets a
+    real hands link. **The offense's combined push** (the pair's average run or pass block power, both bodies pushing)
+    and **combined technique** (the coordination, 60/40 toward the weaker), replacing the run double's one roll
+    (drill.cpp:573-577, which reads technique rush, a bug) and giving the run helper physics (passplay.cpp:4049). Run
+    tables in the Person Bible. Doubles beyond the inside zone come with each scheme's review (Offense Bible).

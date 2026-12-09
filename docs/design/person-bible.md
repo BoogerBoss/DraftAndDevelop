@@ -1693,7 +1693,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Kick-outs and traps** (Rob 2026-12-09): the same three phases: the puller's footwork gets him there on the
     right angle, his technique lands the block, his power kicks the end out (against his anchor).
   - **Double teams:** the combo's push uses both blockers' power against the defender's anchor and double teams;
-    **double teams is undefined until its own entry** (Rob 2026-12-09).
+    defined in the double teams entry (Locked 2026-12-09: the defender's anchor × retention).
   - **No size:** weight only through the body's mass.
   - **Creation.** Blocking's technical roll (Part 12).
   - **How it moves.** The technical column; fatigue (physical: the push is legs), momentum and rust.
@@ -1812,12 +1812,66 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Anchor** (`anchor`). Not getting pushed back, against **one** blocker: offensive and defensive linemen. The
   skill of not giving ground (pad level, base, sinking the hips); strength makes it work better. Takes over once a
   blocker is being driven into. Locked 2026-11-23 (#89 rounds 1, 3). **Audit: pending.**
-- **Double teams** (`double_teams`; data still files it under pass rush). Holding up against **two** blockers;
-  read on runs and on the rush, where it unlocks power rush against a double (low double teams with high power rush
-  still gets crushed; both high gets through more often, still a disadvantage). Locked 2026-11-23 (#89 round 1). **Audit: pending.**
-  **Undefined until reviewed** (Rob 2026-12-09, from run block power): how the double works on runs and passes,
-  the combo push, and when it splits. Today: only the inside zone's guard and center on runs; a pass double caps
-  power rush at double teams.
+- **Double teams** (`double_teams`; data still files it under pass rush). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** **Retention:** how much of his own ratings a defender can still use while two blockers are on
+    him (Rob 2026-12-09: a 99 shedder with 50 double teams takes a huge hit; 99 across the board stays very
+    effective). Was (#89): holding up against two, unlocking power rush against a double.
+  - **Who carries it.** Everyone; read for whoever is doubled. Staff carry it (#163).
+  - **Was.** Runs: one roll on the pair's average technique and power against the defender's **technique rush** (a
+    bug: not block shedding), the helper with no physics, only the inside zone's guard and center. Passes: flat
+    bonuses (+0.25 to the counter roll; the push from the helper's strength alone) and power rush capped at double
+    teams (a `min`, a squeeze).
+  - **Standard.** While two men are on him, his **anchor, block shedding, power rush, technique rush and speed rush**
+    play at a share of their value (every number **marked for tuning**):
+
+    | Double teams | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Share of his ratings he keeps** | 90% | 75% | 58% | 45% |
+
+    Always a disadvantage (a 99 keeps 90%): a 99 anchor with 50 double teams holds against two like a 57; with 99,
+    like an 89. **Not scaled:** body ratings (they run in the physics, where both blockers already push), get-off (the
+    snap comes before the double forms), mental ratings, anything once he's free. **When:** from the second blocker's
+    hands landing until it's one on one again (the climber leaves, the helper peels off, he splits them); the blocker
+    left then faces his full ratings (why the climb's timing matters). Replaces the power rush cap.
+  - **Before the double forms:** the position contest at the snap, the guard's footwork against his get-off at full
+    value; a quick defender often penetrates before the combo is a combo.
+  - **The offense: no rating of its own** (Rob 2026-12-09): **combined push** (both blockers' power, both bodies in the
+    physics; the average of the two) and **combined technique**, the **coordination** (hip to hip, hands together,
+    knowing when to climb), leaning toward the weaker partner (about 60/40). The climber's footwork then takes the
+    angle on the linebacker.
+  - **On a run**, against a 75 defender with 75 double teams, both blockers at the rating shown:
+
+    | Both blockers' power (the push, against anchor × retention) | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Drives him off** (2+ yd) | 44% | 25% | 12% | 6% |
+    | **Moves him** (1–2 yd) | 40% | 40% | 33% | 25% |
+    | **Stalemate** | 12% | 27% | 37% | 40% |
+    | **Gives ground** | 3.5% | 6% | 12% | 18% |
+    | **Knocked back** | 0.5% | 2% | 6% | 11% |
+
+    | Both blockers' technique (the coordination, against shedding and speed rush × retention) | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Clean exchange** (the climber leaves on time; both blocks land) | 65% | 45% | 28% | 16% |
+    | **Climbs a beat late** (the point held; the linebacker free a moment longer) | 20% | 27% | 30% | 30% |
+    | **Climbs early** (the guard alone too soon, against full ratings) | 12% | 18% | 24% | 27% |
+    | **Split** (he shoots the seam: penetration) | 3% | 10% | 18% | 27% |
+
+    The defender's ratings shift both the other way. Two on one usually wins: even a 99 double teams is moved about
+    55% of the time by two 75s (one on one, 30%); what a 99 buys is stalemates, splits and a messy climb.
+  - **On a pass:** combined push against his power rush × retention; combined technique for the coordination and for
+    when the helper peels off to a looper or a blitzer; technique and speed rush scaled the same (a doubled
+    3-technique's dip or ghost through the gap). **The helper gets real hands**, replacing the flat bonuses.
+  - **Where doubles happen:** per scheme in the Offense Bible (inside zone combos, gap deuces and down-downs; the
+    Blocks (TBD) combo row) and Protection; the answers (two-gapping, splitting, a stunt into the double) in the
+    Defense Bible.
+  - **Creation.** Run defense's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** What he keeps against two.
+  - **Scouting.** No drill; read from tape: **"Holds up against doubles"** (+3–5), **"Eats double teams"** (+6),
+    **"Commands a double"** (elite), **"Gets moved by combos"** (−3–5), **"Washed out by doubles"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 
 ## 10. Coverage
 - **Man coverage** (`man_coverage`). **Locked 2026-12-07** (Rob, #184 ruling; closes known gap 13).
