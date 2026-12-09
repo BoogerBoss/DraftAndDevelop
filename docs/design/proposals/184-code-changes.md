@@ -926,3 +926,11 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
 18. **Lead block cut** (Rob 2026-12-09): remove `lead_block` from the card (card.h), the management mapping
     (sim_team.h:277), data, the UI and fill_unsent; the lead blocker's slip roll (passplay.cpp:2958-2960, 2979) reads
     run block footwork (arrival) and technique (landing) like any block, power for the push.
+19. **Run block technique** (Locked 2026-12-09): **the sustain**: one contest, run block technique against block
+    shedding, in five bands (finishes / sustains / late shed / sheds at the hole / quick shed; the Person Bible
+    table), replacing the engage roll's shed (drill.cpp:566-587, 622-625; gap schemes' custom rolls) and the contact
+    "hold" (passplay.cpp:3999-4000 feeding contact.cpp:873): the band sets when he's off and how free his arms are.
+    First contact (drill.cpp:594) a curve, 85 / 50 / 15 / 5%, inside hands shifting the sustain. Climbing
+    (passplay.cpp:1282-1285, the seal's 2958): footwork for arrival, technique for the sustain. Holding chance in the
+    two shed bands from penalty proneness (today only on a run_beaten or a torn link). Penetration moves to run block
+    footwork's entry.

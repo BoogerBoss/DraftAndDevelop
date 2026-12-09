@@ -1705,8 +1705,44 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     defender's technique is his shedding − 20; the double's roll reads technique rush, not block shedding; the TE
     seal's penetration stuck at its 2% floor and its shed counting the edge twice; seal blocks never draw holding.
   - Code changes: proposals/184-code-changes.md.
-- **Run block technique** (`run_block_technique`). Hands, leverage and fits in run blocking. Name Locked
-  2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
+- **Run block technique** (`run_block_technique`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Hands, leverage and sustaining in run blocking: landing inside hands, keeping the defender
+    engaged and steering him, finishing the block. Against **block shedding** (the run pairing). Not the push (run
+    block power), not getting there or the gap (run block footwork), not blocks in space (blocking in space).
+  - **Who carries it.** Everyone; read for whoever run blocks in line, and linemen climbing to the second level.
+    Staff carry it (#163).
+  - **Was** (`drill.cpp`, `passplay.cpp`): half of the one engage roll (penetration, late shed or held all play)
+    mixed with power, strength and anchor; first contact technique against shedding ± 0.3 at random (a hard floor);
+    a "hold" value (technique and strength against shedding and strength) setting the blocked defender's arm tackle;
+    climbing rolled footwork and technique together against a linebacker's speed and shedding (3%–70%).
+  - **Standard: the sustain.** One contest, technique against block shedding, deciding when he gets off. Against a 75
+    shedder, every number **marked for tuning**:
+
+    | Run block technique | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Finishes him** (sustained and steered out of the play) | 20% | 8% | 3% | 1% |
+    | **Sustains** (held until the runner is past) | 45% | 37% | 25% | 15% |
+    | **Late shed** (off as the runner passes: an arm tackle or a chase) | 22% | 27% | 30% | 28% |
+    | **Sheds at the hole** (off as the runner arrives: a tackle in the hole) | 10% | 19% | 26% | 32% |
+    | **Quick shed** (off almost at once: in the backfield) | 3% | 9% | 16% | 24% |
+
+    The defender's block shedding shifts it the other way.
+  - **First contact** as in pass blocking (Rob 2026-12-09): about 85 / 50 / 15 / 5% at 99 / 75 / 50 / 30 against a
+    75 shedder; inside hands shift the sustain his way.
+  - **The sustain replaces** the engage roll's shed and the "hold" value: sustained, the defender can barely reach the
+    runner; in the late-shed band an arm tackle is his chance.
+  - **Climbing** in phases: footwork gets him there, technique lands and sustains the linebacker.
+  - **Penetration** before the block forms is footwork's (against get-off and quickness).
+  - **Holding:** in the two shed bands a beaten blocker may grab, read from penalty proneness.
+  - **Pad level** stays (a mild leverage edge, continuous).
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Staying on the block.
+  - **Scouting.** No drill; read from tape: **"Strong hands at the point"** (+3–5), **"Sustains his blocks"** (+6),
+    **"Finishes every block"** (elite), **"Loses his grip"** (−3–5), **"Defenders slip off him"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Run block footwork** (`run_block_footwork`). Steps and angles in run blocking (zone steps, pulls). Name
   Locked 2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
 - ~~**Lead block**~~ (`lead_block`). **Cut 2026-12-09** (Rob, #184 ruling). A lead block through the hole is the
