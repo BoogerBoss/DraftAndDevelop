@@ -47,6 +47,21 @@ Waiting items, each pointing to where it came from. Each moves into its section 
   - Sources: viqtorysports.com pass rush moves; dlineexamples.substack.com pass rush moves handbook; Bleacher Report
     "Breaking down the art of the pass rush"; PFF pass rush move grades.
 - Pass block power review (person-bible.md, 2026-12-09), Pass Rush: **a blitzer's speed rush and get-off** have no effect (every pickup pair is interior power style, his body skill_params; passplay.cpp:4611-4653); **the rush style** (power or balanced) comes from alignment, not his ratings (passplay.cpp:675); **get-off** is only grip and turn rate, no first step at the snap; **the stunt's loop** reads speed for get-off (pressure.cpp:74); **block shedding** is not in the pass rush contest at all.
+- **Defensive line techniques** (Rob 2026-12-09, Pass Rush and Run Defense): how a lineman plays a snap, **a drawn
+  call that comes before the rush plan** (the rush plan applies only when the call is to rush). **Penetrate
+  (one-gap):** attack a gap, get upfield (get-off, speed rush, the race). **Two-gap / read:** take on the blocker
+  square, control him, find the ball, shed either way (anchor, reading the offense, block shedding). **Set the edge /
+  contain:** square with outside leverage, not upfield past the ball (anchor, scheme discipline, shedding; pass
+  contain is Locked as scheme discipline × goes for sack). **Mush rush / spy:** push the pocket under control, keep the
+  QB in, no moves (power, anchor, discipline). Taking on square is square contact by choice (blocking contact).
+  Today a lineman plays the run the instant he's engaged, with no read (drill.cpp:272).
+- **The rush plan** (Rob 2026-12-09, Pass Rush; its own item, to review after technique rush): how a rusher picks
+  and chains his moves. **Every rusher chooses his rush as he sees fit from his own ratings, not his position**
+  (a blitzing safety on the edge wins with speed because his power and hands are poor; a 250 lb linebacker may hit
+  the A gap with a power move; a technically sound strongside linebacker may use his hands). He leans toward his best
+  moves; converts off what the blocker gives him (cut off: speed to power; a tackle sitting on the bull: a swim);
+  his tendency to go for the sack shades it; across a game he sets moves up (the inside counter after showing
+  speed). Replaces today's move mix by alignment (drill.cpp:289-313, edge = balanced, inside = power).
 - **Blocking contact** (Rob 2026-12-09): Locked 2026-12-09; once built, Pass Rush and Run Defense point to the Game Day Bodies section [blocking-contact.md](blocking-contact.md) for how every block physically works.
 - **Take on the block or avoid it** (Rob 2026-12-09, from blocking in space), Run Defense: a defender facing a space
   block (a corner against a pulling guard, a safety against a crack) chooses to take him on or avoid him. **His fit

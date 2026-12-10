@@ -968,3 +968,8 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     (stalk movement today reads no rating, passplay.cpp:1941-1966). Holding on a whiff and in the shed bands (walls
     and returns have none today). Stop the wall code overwriting a tight end seal (passplay.cpp:1219, 1304, 2947).
     Returns keep the coaching edge; motor stays as the finish.
+24. **Speed rush** (Locked 2026-12-09): replace the edge drive multiplier (drill.cpp:529) with the rusher's side of
+    **the race to the corner** (item 16) and **the race to the gap** inside (four bands: walled off / even / half a
+    man / through clean); **finishing the corner** (speed kept through the turn to the QB, about 90 / 80 / 65 / 55%);
+    speed moves (dip, dip and rip, ghost, stutter) when built, the mirror of footwork's counter, speed rush setting
+    their development. Every rusher who rushes (blitzers on their own card; the rush plan picks when).

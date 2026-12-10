@@ -1648,7 +1648,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     carries over:** set wide and moving, speed to power hits him harder; turned on the hip, an inside counter is
     easier to stop (tuning). Blocks break and re-form until the ball is out or the play ends.
   - **Inside: the race to the gap** (Rob 2026-12-09): a guard or center setting short against a quick interior
-    rusher (across his face or into the gap before he's set); the same contest with narrower bands (more Even).
+    rusher (across his face or into the gap before he's set). **Its own four bands** (Rob 2026-12-09, with speed
+    rush): walled off / even / half a man / through clean (the table under speed rush); no corner to lose inside.
   - **Get-off sets the head start** (Rob 2026-12-09): the rusher's first step at the snap feeds both races, edge and
     inside. To define with the get-off entry.
   - **Against speed moves** (dip, dip and rip, ghost, stutter, when built): a counter roll **+20 / 0 / −18 / −30**
@@ -1835,7 +1836,51 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   blockers too.
 
 ## 8. Pass rush
-- **Speed rush** (`speed_rush`). Speed moves, including bend; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Speed rush** (`speed_rush`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Winning with speed and bend; the rusher's side of pass block footwork's races. Three parts:
+    **(1) the pure bend rush** (no hand move: the race to the corner on the edge, the race to the gap inside);
+    **(2) finishing the corner** (the speed he keeps turning to the QB); **(3) speed moves on top** (the dip, dip and
+    rip, ghost, stutter). Not power moves (power rush), not hand moves (technique rush), not the first step (get-off),
+    not his raw speed (a body rating, in the physics).
+  - **Who uses it.** Anyone who rushes; **the rush plan decides when, from his own ratings and body, not his position**
+    (Rob 2026-12-09: a blitzing safety on the edge goes to speed; a 250 lb linebacker in the A gap may go to power).
+    Staff carry it (#163).
+  - **Was.** Edge rushers only: the drive before contact ×(1 + 0.6 × (speed rush − 0.75)); a tilt in the first hand
+    fight (removed with pass block technique); no effect inside or for blitzers; no speed moves.
+  - **The edge race from his side** (against a 75 pass block footwork; the mirror of footwork's table; a calibration
+    target, every number **marked for tuning**):
+
+    | Speed rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Cut off** | 2% | 12% | 30% | 45% |
+    | **Loses the corner** | 10% | 28% | 35% | 33% |
+    | **Even** | 30% | 35% | 25% | 18% |
+    | **On his hip** | 33% | 18% | 8% | 3.5% |
+    | **Beats him clean** | 25% | 7% | 2% | 0.5% |
+
+  - **The race to the gap** (inside; Rob 2026-12-09: no corner to lose):
+
+    | Speed rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Walled off** (the guard square in front of the gap: the rush plan decides what's next) | 15% | 30% | 45% | 58% |
+    | **Even** (they meet square: hands and power decide) | 35% | 40% | 38% | 32% |
+    | **Half a man** (his shoulder through; the guard on his side: the ride) | 32% | 22% | 13% | 8% |
+    | **Through clean** (in the gap before the guard sets: quick pressure up the middle) | 18% | 8% | 4% | 2% |
+
+  - **Finishing the corner** (Rob 2026-12-09): speed kept turning to the QB, about **90 / 80 / 65 / 55%** at 99 / 75 /
+    50 / 30, his body (change of direction, balance) under it. A great bender flattens to the QB; a stiff one drifts
+    wide and gets pushed past even after winning.
+  - **Speed moves:** the mirror of footwork's counter: the chance a 75 footwork tackle stops his move, read in time,
+    about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30; speed rush also sets how quickly the move develops.
+  - **Get-off** sets the head start (its entry). **Against a double:** scaled by double teams.
+  - **Creation.** Pass rush's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Winning with speed and bend.
+  - **Scouting.** No drill; read from tape: **"Bends the edge"** (+3–5), **"Wins with speed"** (+6), **"Elite edge
+    bender"** (elite), **"Stiff around the corner"** (−3–5), **"No speed rush"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Power rush** (`power_rush`). Power moves. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Technique rush** (`technique_rush`). Hands and moves (finesse). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
