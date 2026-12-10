@@ -973,3 +973,7 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     man / through clean); **finishing the corner** (speed kept through the turn to the QB, about 90 / 80 / 65 / 55%);
     speed moves (dip, dip and rip, ghost, stutter) when built, the mirror of footwork's counter, speed rush setting
     their development. Every rusher who rushes (blitzers on their own card; the rush plan picks when).
+25. **Power rush** (Locked 2026-12-09): the counter (item 10's mirror); **the push and the shed** against anchor
+    (Gets home / Walks him into the QB / Drives him back / Stalemate / Anchored, a calibration target), the shed off
+    the push owned by power rush; a rusher held near the QB can affect the throw while engaged; long arm lock-out;
+    push-pull, hump, speed to power when built; physical fatigue; pass only (runs: anchor and block shedding).

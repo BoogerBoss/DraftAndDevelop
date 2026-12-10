@@ -1881,7 +1881,43 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Power rush** (`power_rush`). Power moves. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Power rush** (`power_rush`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Winning with power: the bull, the long arm, the push-pull, the hump, speed to power. He drives the
+    blocker back or locks him out, and **sheds off the push**. Answered by pass block power (the punch and its counter)
+    first, then the blocker's anchor once the charge lands. Not hand moves (technique rush), not the bend (speed rush),
+    not his raw strength (a body rating, which scales it). **Pass only:** a lineman's push on runs is his anchor,
+    getting off is block shedding.
+  - **Who uses it.** Anyone who rushes; the rush plan picks when, from his ratings and body. Staff carry it (#163).
+  - **Was.** Bull and long arm drive and windup read it; a skill term in the counter roll; capped at double teams
+    (replaced by retention); push-pull, hump and speed to power not built; the move mix by alignment.
+  - **Beating the punch** (the mirror of pass block power's counter): the chance a 75 pass block power stops his
+    bull or long arm, read in time, about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30.
+  - **The push and the shed**, against the blocker's anchor (strength and weight underneath). Against a 75 anchor, a
+    calibration target, every number **marked for tuning**:
+
+    | Power rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Gets home** (drives him back, then sheds with the push-pull or throws him aside: free to the QB) | 15% | 5% | 2% | 0.5% |
+    | **Walks him into the QB** (3+ yd: the pocket collapses) | 20% | 8% | 3% | 1% |
+    | **Drives him back** (1–3 yd: the QB has to move) | 35% | 30% | 20% | 13% |
+    | **Stalemate** | 22% | 34% | 38% | 38.5% |
+    | **Anchored** (stopped at the blocker's set) | 8% | 23% | 37% | 47% |
+
+    Gets home: the blocker leans back against the bull, the rusher pulls him forward and steps past; power rush owns
+    that shed. Walks him into the QB: close enough to affect the throw (a hand up, a grab while engaged, forcing the QB
+    to climb or escape), his reach from the bodies (blocking contact).
+  - **The long arm:** locked out first, the blocker's hands can't land; then the push or the shed as the QB steps up.
+    Push-pull, hump and speed to power read it the same way. **Speed to power:** the tackle's position after the race
+    carries over (pass block footwork).
+  - **Against a double:** scaled by double teams.
+  - **Creation.** Pass rush's technical roll (Part 12).
+  - **How it moves.** The technical column; **fatigue physical** (the push is legs), momentum and rust.
+  - **One owner.** Winning with power, and the shed off the push.
+  - **Scouting.** No drill; read from tape: **"Strong bull rush"** (+3–5), **"Collapses the pocket"** (+6), **"Elite
+    power rusher"** (elite), **"Stalls at contact"** (−3–5), **"No power in his rush"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Technique rush** (`technique_rush`). Hands and moves (finesse). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
   (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.** **Open option (Rob 2026-12-06): get-off as
