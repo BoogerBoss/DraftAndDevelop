@@ -72,8 +72,8 @@ def main():
     def measured(slot, card):
         if slot == "TE":  # the in-line tight end: his catching row, or his blocking row
             return rows.get(("TE (catching)", card)) or rows.get(("TE (blocking)", card))
-        if card == "play_recognition" and slot == "QB":
-            return rows.get(("QB", "play_recognition"))
+        if card == "reading_defense" and slot == "QB":
+            return rows.get(("QB", "reading_defense"))
         return rows.get((slot, card))
 
     out = []

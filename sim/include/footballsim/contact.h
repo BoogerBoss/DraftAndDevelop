@@ -16,23 +16,22 @@ struct CarrierRatings {
     int elusiveness = 75;   // makes tacklers miss (jukes, spins)
     int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
     int ball_security = 75; // holds on through big hits
-    int trucking = 75;      // wins the collision: the truck move, and driving the pile forward
+    int leg_drive = 75;     // leg drive (#184 item 129, was trucking): the truck move, legs churning through contact, the pile
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
     int seeks_contact = 50; // tendency (#74): lowers the shoulder, fights for yards <-> avoids the hit (jukes, steps out)
     // #89 T2-25: the three power moves apart. -1 = not supplied: as before (the stiff arm and the legs churning
     // through contact read break tackle; the pile, trucking).
     int stiff_arm = -1; // the stiff-arm move: the shove, and how much it keeps tacklers off him
-    int leg_drive = -1; // the card's leg drive (was trucking): the truck move, legs churning through contact, the pile
     int stiff_r() const { return stiff_arm < 0 ? break_tackle : stiff_arm; }
-    int churn_r() const { return leg_drive < 0 ? break_tackle : leg_drive; } // the reads break tackle had
-    int pile_r() const { return leg_drive < 0 ? trucking : leg_drive; }      // the reads trucking had
+    int churn_r() const { return leg_drive; } // legs churning through contact
+    int pile_r() const { return leg_drive; }  // driving the pile
     // #89 T3-32: the five jukes apart (the card's; elusiveness is their average). A move reads its own: the spin the
     // spin; a juke the one its situation calls for (ContactSystem::juke_rating). -1 = not supplied: elusiveness.
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
     // #89 13-15: agility (rulebook 39; sent against his position's mean, 75 = average). The jump cut is the cut in the
     // hole, its home: once agility is sent the jump cut moves half his agility's way. -1 = not supplied: the jump cut.
-    int agility = -1;
+    int quickness = -1;
     int spin_r() const { return spin < 0 ? elusiveness : spin; }
     int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
     int jump_cut_r() const
@@ -59,10 +58,10 @@ struct TacklerRatings {
     int pursuit = 75;   // reads the carrier quickly, takes good angles
     int hit_power = 75; // how hard he arrives (big hits, fumbles; stopping the carrier's momentum)
     int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
-    int hustle = 75;      // effort (Rob 2026-11-20): how long he keeps sprinting after a carrier running away from him
+    int motor = 15;       // #184 item 64: motor (1-20 trait, was hustle): how long he keeps sprinting after a carrier running away
     int hit_or_wrap = 50; // tendency (#74): the big hit <-> the wrap-up (0..100)
     int aggression = 50;  // tendency: comes in hot instead of breaking down (the chance to overrun; Rob 2026-12-05)
-    int play_recognition = 75; // whether coming in hot costs him (he reads the carrier), and seeing a dive is his last chance
+    int reading_offense = 75; // whether coming in hot costs him (he reads the carrier), and seeing a dive is his last chance
     int strength = 75;         // #184 item 126: holding the pile
 };
 

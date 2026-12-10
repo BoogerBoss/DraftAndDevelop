@@ -101,9 +101,9 @@ TEST_CASE("split QB ratings: unsupplied ones play as 75 and accuracy, and 75s pl
     q.decisions = 63;
     q.accuracy = 88;
     CHECK(q.presnap_r() == 75);
-    CHECK(q.recognition_r() == 75);
+    CHECK(q.reading_defense_r() == 75);
     CHECK(q.progressions_r() == 75);
-    CHECK(q.anticipation_r() == 75);
+    CHECK(q.trigger_r() == 75);
     CHECK(q.acc_short_r() == 88);
     CHECK(q.acc_medium_r() == 88);
     CHECK(q.acc_deep_r() == 88);
@@ -113,7 +113,7 @@ TEST_CASE("split QB ratings: unsupplied ones play as 75 and accuracy, and 75s pl
             PassSetup a = uc_setup(play, false, 94000 + std::uint64_t(i) * 11 + std::uint64_t(play));
             a.qb.decisions = a.qb.accuracy = 75;
             PassSetup b = a;
-            b.qb.presnap = b.qb.recognition = b.qb.progressions = b.qb.anticipation = 75;
+            b.qb.presnap = b.qb.reading_defense = b.qb.progressions = b.qb.trigger = 75;
             b.qb.acc_short = b.qb.acc_medium = b.qb.acc_deep = 75;
             const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
             CHECK(ra.outcome == rb.outcome);
@@ -160,9 +160,9 @@ TEST_CASE("split QB ratings: each mental one reaches the play" * doctest::test_s
     };
     const Probe probes[] = {
         {"progressions", [](QbRatings& q, int v) { q.progressions = v; }},
-        {"recognition", [](QbRatings& q, int v) { q.recognition = v; }},
+        {"recognition", [](QbRatings& q, int v) { q.reading_defense = v; }},
         {"presnap", [](QbRatings& q, int v) { q.presnap = v; }},
-        {"anticipation", [](QbRatings& q, int v) { q.anticipation = v; }},
+        {"anticipation", [](QbRatings& q, int v) { q.trigger = v; }},
     };
     for (const Probe& p : probes) {
         double ttt[2] = {0, 0}, n[2] = {0, 0}, later[2] = {0, 0}, yds[2] = {0, 0}, plays[2] = {0, 0};

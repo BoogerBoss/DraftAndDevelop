@@ -49,7 +49,7 @@ struct BodyParams {
     // direction (at full speed) the push sideways or braking (a lateral step, a cut). 1 = as before (75, or the
     // rating not supplied). movement_scale() turns a rating into one.
     Scalar accel_scale = 1;
-    Scalar agility_scale = 1;
+    Scalar quickness_scale = 1;
     Scalar cod_scale = 1;
     // His capsule (player capsules, Part 1): length his height, width his shoulders, thickness lying down and the step
     // height he can step over. `radius` above stays his upright circle (space); contact decisions use the one fixed

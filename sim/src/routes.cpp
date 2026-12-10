@@ -104,7 +104,7 @@ void PassPlay::convert_routes()
             rcv_mz_[u] = 1;
             // #184 item 73: wrong 5 / 10 / 20 / 32% (one curve with the QB's).
             bool now = man_on_him();
-            if (rng01() < rating_curve(setup_.receivers[u].covrec_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) now = !now;
+            if (rng01() < rating_curve(setup_.receivers[u].reading_defense_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) now = !now;
             // #184 item 76: off a wrong pre-snap branch, reading it right now, he switches to the right branch after 0.2 s.
             if (presnap_wrong_set_[u] && now != rcv_man_[u]) {
                 switch_at_[u] = static_cast<int>(w_.tick()) + 12;
@@ -132,7 +132,7 @@ void PassPlay::convert_routes()
         const int lag = defender_lag(4);
         // #89 A: how far he slides away from the nearest underneath defender when he settles against zone:
         // x(1 + 2 x (coverage recognition - 0.75)), at least 0: 0.3 at 40, 1.48 at 99.
-        const Scalar slide = max(Scalar(0), 1 + 2 * (unit(setup_.receivers[u].covrec_r()) - Scalar(0.75)));
+        const Scalar slide = max(Scalar(0), 1 + 2 * (unit(setup_.receivers[u].reading_defense_r()) - Scalar(0.75)));
         auto nearest_under = [&](Vec2 p, Scalar& dist) {
             int best = -1;
             dist = 1e9;

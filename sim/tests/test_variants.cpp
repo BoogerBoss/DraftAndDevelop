@@ -74,7 +74,7 @@ TEST_CASE("Cover 3 with no tight end: strength goes to the better pair of receiv
     for (int k : {2, 3}) {
         s.receivers[std::size_t(k)].speed = 95;
         s.receivers[std::size_t(k)].route_running = 95;
-        s.receivers[std::size_t(k)].hands = 95;
+        s.receivers[std::size_t(k)].catching = 95;
     }
     PassPlay p(s);
     CHECK(p.report().strong == -1);

@@ -64,7 +64,7 @@ TEST_CASE("#112 zone coverage unsupplied plays as 75: supplied at that value not
     for (Coverage c : {Coverage::Cover2, Coverage::Cover3, Coverage::Tampa2, Coverage::Cover4})
         for (int i = 0; i < 10; ++i) {
             PassSetup a = setup(i % 13, c, 112100 + std::uint64_t(i));
-            for (SkillRatings& d : a.defenders) d.anticipation = 60 + (i * 7) % 35;
+            for (SkillRatings& d : a.defenders) d.trigger = 60 + (i * 7) % 35;
             PassSetup b = a;
             for (SkillRatings& d : b.defenders) d.zone_coverage = 75;
             const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();

@@ -92,10 +92,10 @@ TEST_CASE("every pass play has a designated first read; runs and the classic QB 
     int dflip = 0, mflip = 0;
     for (int i = 0; i < 40; ++i) {
         PassSetup ds = eleven(dagger, Coverage::Cover3, 300 + std::uint64_t(i));
-        ds.receivers[3].route_running = ds.receivers[3].release = ds.receivers[3].speed = ds.receivers[3].hands = ds.receivers[3].ball_skills = 99;
+        ds.receivers[3].route_running = ds.receivers[3].release = ds.receivers[3].speed = ds.receivers[3].catching = ds.receivers[3].acrobatic_catch = 99;
         dflip += PassPlay(ds).report().mirrored;
         PassSetup ms = eleven(mesh, Coverage::Cover1, 300 + std::uint64_t(i));
-        ms.receivers[0].route_running = ms.receivers[0].release = ms.receivers[0].speed = ms.receivers[0].hands = ms.receivers[0].ball_skills = 99;
+        ms.receivers[0].route_running = ms.receivers[0].release = ms.receivers[0].speed = ms.receivers[0].catching = ms.receivers[0].acrobatic_catch = 99;
         mflip += PassPlay(ms).report().mirrored;
     }
     MESSAGE("a 99 on the other side: Dagger flipped " << dflip << "/40, Mesh " << mflip << "/40");

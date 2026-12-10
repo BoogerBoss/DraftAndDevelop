@@ -73,8 +73,9 @@ void dip_legs(SkillRatings& r, int d)
 }
 void dip_upper(SkillRatings& r, int d)
 {
-    for (int* v : {&r.hands, &r.tackling, &r.block_shedding, &r.hit_power, &r.press, &r.release, &r.blocking, &r.ball_security}) *v = drop(*v, d);
+    for (int* v : {&r.catching, &r.tackling, &r.block_shedding, &r.hit_power, &r.press, &r.release, &r.blocking, &r.ball_security}) *v = drop(*v, d);
     r.each_physical_split([&](int& v) { v = drop(v, d); });
+    r.leg_drive = drop(r.leg_drive, d); // (#184 item 129: leg drive, once a split of trucking)
     if (r.returns >= 0) r.returns = drop(r.returns, d); // (hands' split)
     card_dip_upper(r.card, d); // (the card)
 }

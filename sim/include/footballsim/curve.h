@@ -9,6 +9,10 @@
 
 namespace fsim {
 
+// #184 item 64: motor, a 1-20 trait (was the 0-99 hustle rating), as a 0-1 effort: h = motor / 20, so 20 / 15 / 10 / 6
+// read as the old 99 / 75 / 50 / 30.
+inline Scalar motor_h(int motor) { const Scalar h = Scalar(motor) / 20; return h < 0 ? Scalar(0) : h > 1 ? Scalar(1) : h; }
+
 inline Scalar rating_curve(int rating, Scalar at99, Scalar at75, Scalar at50, Scalar at30, bool floor0 = true)
 {
     const Scalar r = static_cast<Scalar>(rating < 0 ? 75 : (rating > 120 ? 120 : rating));

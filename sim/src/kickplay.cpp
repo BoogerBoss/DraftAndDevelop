@@ -41,7 +41,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 // Roughly normal, mean 0, sd 1 (four uniforms).
 Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit() + r.next_unit() - 2) * Scalar(1.7320508); }
 
-TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap, s.aggression, s.play_recognition, s.card.get(Rating::Strength, 75)}; }
+TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.motor, s.hit_or_wrap, s.aggression, s.reading_offense, s.card.get(Rating::Strength, 75)}; }
 
 // Special teams (backlog #48).
 constexpr Scalar kStCoachEdge = Scalar(0.45); // the coordinators' share of a block's edge (overnight queue Q3: 0.8 made a 98 coordinator +1.6 a game, 0.35 +0.44; T)
@@ -518,8 +518,8 @@ void KickPlay::catch_or_land()
             return;
         }
         SkillRatings& rr = setup_.returner;
-        const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm, rr.leg_drive,
-                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.agility, rr.vision, rr.card.get(Rating::Strength, 75)};
+        const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.leg_drive, rr.balance, rr.reach_for_it, rr.seeks_contact, rr.stiff_arm,
+                                rr.spin, rr.dead_leg, rr.jump_cut, rr.hurdle, rr.stop_go, rr.quickness, rr.vision, rr.card.get(Rating::Strength, 75)};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});

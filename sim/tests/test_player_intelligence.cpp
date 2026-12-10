@@ -30,7 +30,7 @@ double post_y(int pr, EyesStart eyes, std::uint64_t seed)
 {
     PassSetup s = setup(play_id("smash"), Coverage::Cover3, seed);
     s.eyes = eyes;
-    for (SkillRatings& d : s.defenders) d.play_recognition = pr;
+    for (SkillRatings& d : s.defenders) d.reading_offense = pr;
     PassPlay p(s);
     int post = -1;
     for (int d = 0; d < 7; ++d)
@@ -142,7 +142,7 @@ TEST_CASE("#98 pump fakes: play recognition shortens the bite, the QB's play fak
 {
     auto fooled = [](int pr, int fake) {
         const Pumps p = pumps({Coverage::Cover3, Coverage::Cover2, Coverage::Cover4}, 10, 98600, [=](PassSetup& s) {
-            for (SkillRatings& d : s.defenders) d.play_recognition = pr;
+            for (SkillRatings& d : s.defenders) d.reading_offense = pr;
             s.qb.play_fake = fake;
         });
         return p.fooled / std::max(1.0, p.bit);

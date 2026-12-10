@@ -297,13 +297,13 @@ void PassPlay::declare_protection(bool run)
     }
     if (p == Protection::BOB) {
         back_release_ = scan_ ? Scalar(0.9) : Scalar(0.6);
-        helper_sees_ = 3 + reaction_lag(setup_.line[2].anticipation); // #184 item 41: the helper's timing is anticipation's
+        helper_sees_ = 3 + reaction_lag(setup_.line[2].trigger); // #184 item 41: the helper's timing is anticipation's
     }
     if (chip_side_ != 0) back_release_ = kChipWindow; // out by then, chip or no chip
     if (half_slide() || full_slide()) {
         back_release_ = scan_ ? Scalar(0.9) : chip_side_ != 0 ? kChipWindow : Scalar(0.6);
         // A zone blocker reads entry into his gap with his normal lag; he isn't late (13 4.3).
-        helper_sees_ = reaction_lag(setup_.line[std::size_t(helper_ol_)].anticipation); // #184 item 41
+        helper_sees_ = reaction_lag(setup_.line[std::size_t(helper_ol_)].trigger); // #184 item 41
     }
 }
 
@@ -325,7 +325,7 @@ Scalar PassPlay::edge_need(int k) const
 {
     const LinemanRatings& r = setup_.rush[std::size_t(k)];
     const LinemanRatings& t = setup_.line[std::size_t(k == 0 ? 0 : 4)];
-    return Scalar(r.speed + r.finesse_moves + r.power_moves + r.technique) / 4 - Scalar(t.strength + t.footwork + t.technique + t.anticipation) / 4;
+    return Scalar(r.speed + r.finesse_moves + r.power_moves + r.technique) / 4 - Scalar(t.strength + t.footwork + t.technique + t.trigger) / 4;
 }
 
 Protection PassPlay::call_protection(int threats, const int per_side[2], int slide, Scalar u)
@@ -379,7 +379,7 @@ Protection PassPlay::call_protection(int threats, const int per_side[2], int sli
 // first blitzer into it (closest to the QB first) once he reads it; the back has the backside end.
 // #92 (Rob 2026-12-02): how late a blocker sees a blitzer entering his gap - 4 ticks at play recognition 70 (a
 // blocker's default; as before, when every blocker saw him 4 ticks late), 1 at 99, 8 at 40.
-static int pickup_lag(const LinemanRatings& l) { return reaction_lag(l.anticipation); } // #184 item 41: anticipation's lag
+static int pickup_lag(const LinemanRatings& l) { return reaction_lag(l.trigger); } // #184 item 41: anticipation's lag
 
 void PassPlay::slide_pickups()
 {
@@ -405,7 +405,7 @@ void PassPlay::slide_pickups()
             // #184 item 41: whether he sees the blitzer is play recognition, read once a play (sees_blitz_); when is
             // anticipation's lag.
             if (!sees_blitz_[std::size_t(f)]) continue;
-            const int sees = reaction_lag(setup_.line[std::size_t(f)].anticipation);
+            const int sees = reaction_lag(setup_.line[std::size_t(f)].trigger);
             const Vec2 at_f = seen(defenders_[std::size_t(i)], pickup_lag(setup_.line[std::size_t(f)])); // (#92: where he saw him)
             const Scalar ys_f = at_f.y * s;
             const Scalar lo = kOlSpot[f] * s - yards(0.5), hi = kOlSpot[f] * s + Scalar(1.4) + yards(0.5);
@@ -420,7 +420,7 @@ void PassPlay::slide_pickups()
         // until his release - the widest first (the order is by distance to the QB; the edge comes
         // from outside).
         if (back_pair_ < 0 && !back_blocking_ && screen_rcv_ != 4 && w_.time() >= Scalar(0.15) && w_.time() < back_release_ && ys < yards(0.5)) {
-            const int back_lag = back_ids_ ? std::max(1, reaction_lag(setup_.receivers[4].anticipation) / 2) : reaction_lag(setup_.receivers[4].anticipation); // #184 item 56
+            const int back_lag = back_ids_ ? std::max(1, reaction_lag(setup_.receivers[4].trigger) / 2) : reaction_lag(setup_.receivers[4].trigger); // #184 item 56
             const Vec2 sb = seen(defenders_[std::size_t(i)], back_lag), sb2 = seen(defenders_[std::size_t(i)], back_lag + 6);
             const bool charging = sb.x < yards(4) && (sb.x - sb2.x) / (6 * kTickDt) < -2;
             if ((sb.x < yards(1.5) || charging) && !kept_in_edge(sb)) {
@@ -447,7 +447,7 @@ void PassPlay::bob_pickups()
         return length(w_.body(defenders_[std::size_t(a)]).pos - qb) < length(w_.body(defenders_[std::size_t(b)]).pos - qb);
     });
     const bool mike_rushes = mike_ >= 0 && roles_[std::size_t(mike_)].job == Job::Blitz;
-    const int back_lag = back_ids_ ? std::max(1, reaction_lag(setup_.receivers[4].anticipation) / 2) : reaction_lag(setup_.receivers[4].anticipation); // #184 item 56
+    const int back_lag = back_ids_ ? std::max(1, reaction_lag(setup_.receivers[4].trigger) / 2) : reaction_lag(setup_.receivers[4].trigger); // #184 item 56
     const Vec2 cpos = w_.body(ol_[2]).pos;
     for (int i : order) {
         if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
@@ -556,7 +556,7 @@ void PassPlay::half_slide_pickups()
     std::stable_sort(order, order + 7, [&](int a, int b) {
         return length(w_.body(defenders_[std::size_t(a)]).pos - qb) < length(w_.body(defenders_[std::size_t(b)]).pos - qb);
     });
-    const int back_lag = back_ids_ ? std::max(1, reaction_lag(setup_.receivers[4].anticipation) / 2) : reaction_lag(setup_.receivers[4].anticipation); // #184 item 56
+    const int back_lag = back_ids_ ? std::max(1, reaction_lag(setup_.receivers[4].trigger) / 2) : reaction_lag(setup_.receivers[4].trigger); // #184 item 56
     for (int i : order) {
         if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
         const Body& d = w_.body(defenders_[std::size_t(i)]);

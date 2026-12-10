@@ -20,7 +20,7 @@ SkillRatings back(int acc, int agi, int cod)
     r.speed = 75;
     r.weight = 95;
     r.acceleration = acc;
-    r.agility = agi;
+    r.quickness = agi;
     r.change_of_direction = cod;
     return r;
 }
@@ -72,7 +72,7 @@ TEST_CASE("movement ratings not supplied, or at 75: the body as before")
         const BodyParams p = skill_params(r);
         CHECK(p.max_drive_force == old.max_drive_force);
         CHECK(p.accel_scale == 1);
-        CHECK(p.agility_scale == 1);
+        CHECK(p.quickness_scale == 1);
         CHECK(p.cod_scale == 1);
     }
     CHECK(ten_yards(back(75, 75, 75)) == ten_yards(back(-1, -1, -1)));
@@ -121,7 +121,7 @@ TEST_CASE("the movement ratings don't touch a push in a block")
         p.mass = 140;
         p.max_drive_force = 1100;
         p.pad_level = 0.5;
-        p.accel_scale = p.agility_scale = p.cod_scale = scale;
+        p.accel_scale = p.quickness_scale = p.cod_scale = scale;
         const BodyId a = w.add_body(Side::Offense, p, {0, 0});
         const BodyId b = w.add_body(Side::Defense, BodyParams{}, {Scalar(0.8), 0}, {-1, 0});
         w.add_link(a, b, LinkParams{});
@@ -137,7 +137,7 @@ TEST_CASE("the movement ratings tire as speed does, and the line's pull toward 7
     EnergyRules rules;
     tire(s, Scalar(0.2), rules);
     CHECK(s.acceleration < 90);
-    CHECK(s.agility == s.acceleration);
+    CHECK(s.quickness == s.acceleration);
     CHECK(s.change_of_direction == s.acceleration);
     LinemanRatings l = LinemanRatings::overall(75, 140);
     l.acceleration = 95;

@@ -50,11 +50,11 @@ TEST_CASE("below 80 his ratings drop: physical most, technical and mental a litt
     SkillRatings s;
     tire(s, 85, r);
     CHECK(s.speed == 75);
-    CHECK(s.hands == 75);
+    CHECK(s.catching == 75);
     tire(s, 60, r); // 20 under: physical -6, technical -2, mental -2
     CHECK(s.speed == 69);
-    CHECK(s.hands == 73);
-    CHECK(s.anticipation == 73);
+    CHECK(s.catching == 73);
+    CHECK(s.trigger == 73);
     LinemanRatings l = LinemanRatings::overall(75, 140);
     tire(l, 40, r);
     CHECK(l.strength == 63);

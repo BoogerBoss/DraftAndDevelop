@@ -402,7 +402,7 @@ inline SkillRatings returner_ratings()
     r.speed = 88;
     r.elusiveness = 82;
     r.vision = 80;
-    r.hands = 80;
+    r.catching = 80;
     r.weight = 90;
     return r;
 }
@@ -410,8 +410,8 @@ inline SkillRatings returner_ratings()
 // A backup: the starter's ratings less d points (skills, speed, reads).
 inline SkillRatings backup_of(SkillRatings r, int d = 7)
 {
-    for (int* v : {&r.speed, &r.route_running, &r.hands, &r.anticipation, &r.play_recognition, &r.pursuit, &r.elusiveness, &r.break_tackle,
-                   &r.vision, &r.tackling, &r.block_shedding, &r.hit_power, &r.man_coverage, &r.press, &r.release, &r.ball_skills})
+    for (int* v : {&r.speed, &r.route_running, &r.catching, &r.trigger, &r.reading_offense, &r.pursuit, &r.elusiveness, &r.break_tackle,
+                   &r.vision, &r.tackling, &r.block_shedding, &r.hit_power, &r.man_coverage, &r.press, &r.release, &r.acrobatic_catch})
         *v -= d;
     r.each_technical_split([&](int& v) { v -= d; });
     r.each_mental_split([&](int& v) { v -= d; });
@@ -430,7 +430,7 @@ inline QbRatings backup_of(QbRatings r, int d = 7)
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
 {
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.trigger, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
     r.each_mental_split([&](int& v) { v -= d; });
     r.each_run_split([&](int& v) { v -= d; });
     card_take(r.card, d);

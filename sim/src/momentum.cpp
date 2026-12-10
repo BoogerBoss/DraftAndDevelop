@@ -211,11 +211,11 @@ template <class R> void Game::momentum_shift(int team, R& r) const
         r.pocket = nudge(r.pocket, d);
         if (r.under_pressure >= 0) r.under_pressure = nudge(r.under_pressure, d);
     } else if constexpr (std::is_same_v<R, LinemanRatings>) {
-        for (int* v : {&r.hustle, &r.anticipation, &r.footwork, &r.technique, &r.power_moves}) *v = nudge(*v, d);
+        for (int* v : {&r.trigger, &r.footwork, &r.technique, &r.power_moves}) *v = nudge(*v, d);
         r.scheme = nudge(r.scheme_r(), d);
         r.each_mental_split([&](int& v) { v = nudge(v, d); }); // (pre-snap, play recognition)
     } else {
-        for (int* v : {&r.hustle, &r.play_recognition, &r.anticipation, &r.vision, &r.hands, &r.tackling}) *v = nudge(*v, d);
+        for (int* v : {&r.reading_offense, &r.trigger, &r.vision, &r.catching, &r.tackling}) *v = nudge(*v, d);
         r.scheme = nudge(r.scheme_r(), d);
         r.presnap = nudge(r.presnap_r(), d);
         r.each_mental_split([&](int& v) { v = nudge(v, d); });

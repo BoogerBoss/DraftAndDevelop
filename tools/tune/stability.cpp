@@ -44,15 +44,15 @@ int shift(int v, double d) { return v < 0 ? v : std::clamp(int(std::lround(v + d
 void vary(SkillRatings& s, Rand& g)
 {
     const double q = 8 * g.normal();
-    for (int* v : {&s.speed, &s.hit_power, &s.trucking, &s.break_tackle, &s.balance, &s.route_running, &s.hands, &s.man_coverage, &s.press,
-                   &s.release, &s.tackling, &s.block_shedding, &s.elusiveness, &s.ball_skills, &s.ball_tracking, &s.blocking, &s.ball_security,
-                   &s.anticipation, &s.play_recognition, &s.vision, &s.pursuit})
+    for (int* v : {&s.speed, &s.hit_power, &s.leg_drive, &s.break_tackle, &s.balance, &s.route_running, &s.catching, &s.man_coverage, &s.press,
+                   &s.release, &s.tackling, &s.block_shedding, &s.elusiveness, &s.acrobatic_catch, &s.ball_tracking, &s.blocking, &s.ball_security,
+                   &s.trigger, &s.reading_offense, &s.vision, &s.pursuit})
         *v = shift(*v, q + 4 * g.normal());
 }
 void vary(LinemanRatings& l, Rand& g)
 {
     const double q = 8 * g.normal();
-    for (int* v : {&l.strength, &l.speed, &l.balance, &l.footwork, &l.technique, &l.power_moves, &l.finesse_moves, &l.anchor, &l.anticipation,
+    for (int* v : {&l.strength, &l.speed, &l.balance, &l.footwork, &l.technique, &l.power_moves, &l.finesse_moves, &l.anchor, &l.trigger,
                    &l.pursuit})
         *v = shift(*v, q + 4 * g.normal());
 }

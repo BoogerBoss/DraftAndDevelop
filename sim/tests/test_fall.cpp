@@ -52,12 +52,12 @@ TEST_CASE("a big, trucking back falls forward further than a small one" * doctes
     const Carry avg = carries([](PassSetup&) {});
     const Carry power = carries([](PassSetup& s) {
         s.receivers[4].weight = 108;
-        s.receivers[4].trucking = 95;
+        s.receivers[4].leg_drive = 95;
         s.receivers[4].balance = 90;
     });
     const Carry scat = carries([](PassSetup& s) {
         s.receivers[4].weight = 86;
-        s.receivers[4].trucking = 45;
+        s.receivers[4].leg_drive = 45;
         s.receivers[4].balance = 60;
     });
     MESSAGE("yards after contact / fall: average " << avg.after / avg.n << " / " << avg.fall / avg.n << ", power " << power.after / power.n << " / "
@@ -72,8 +72,8 @@ TEST_CASE("a big, trucking back falls forward further than a small one" * doctes
 
 TEST_CASE("trucking alone moves the pile; a square, willing tackler stops it" * doctest::test_suite("slow"))
 {
-    const Carry lo = carries([](PassSetup& s) { s.receivers[4].trucking = 40; });
-    const Carry hi = carries([](PassSetup& s) { s.receivers[4].trucking = 99; });
+    const Carry lo = carries([](PassSetup& s) { s.receivers[4].leg_drive = 40; });
+    const Carry hi = carries([](PassSetup& s) { s.receivers[4].leg_drive = 99; });
     MESSAGE("fall: trucking 40 " << lo.fall / lo.n << ", 99 " << hi.fall / hi.n);
     CHECK(hi.fall / hi.n > lo.fall / lo.n + 0.08);
     const Carry ankles = carries([](PassSetup& s) {

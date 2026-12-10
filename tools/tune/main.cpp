@@ -106,7 +106,7 @@ bool g_stunt = false;   // --stunt: every four-man rush runs a Tex stunt
 bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike creeper
 Front g_front = Front::Even; // --front even|over|under|wide|goal|odd
 bool g_twist = false;
-int g_hustle = -1;                        // --hustle N: every defender's hustle (passing and running tuners)
+int g_motor = -1;                         // --motor N: every defender's motor, 1-20 (passing and running tuners; was --hustle)
 MugLook g_mug = MugLook::None;            // --mug / --single-mug: every eligible call shows a double / single mug
 bool g_press_bail = false;                // --pressbail: every Cover 3 presses and bails
 int run_fastcheck(int games, int reps, int step_ticks, int substeps, double lead, double ahead, double hold, bool menu, std::uint64_t seed_base);
@@ -254,9 +254,9 @@ int run_passing(int reps, bool eleven)
                 s.pa_bite = Scalar(g_pabite);
                 if (g_zone >= 0)
                     for (SkillRatings& d : s.defenders) d.zone_coverage = g_zone;
-                if (g_hustle >= 0) {
-                    for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
-                    for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
+                if (g_motor >= 0) {
+                    for (SkillRatings& d : s.defenders) d.motor = g_motor;
+                    for (LinemanRatings& d : s.rush) d.motor = g_motor;
                 }
                 s.te_side = (i & 1) ? 1 : -1;
                 s.scan = g_scan;
@@ -732,9 +732,9 @@ int run_running(int reps)
                 s.seed = 880000ULL + std::uint64_t(k) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 s.front = g_front;
                 s.personnel = g_personnel;
-                if (g_hustle >= 0) {
-                    for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
-                    for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
+                if (g_motor >= 0) {
+                    for (SkillRatings& d : s.defenders) d.motor = g_motor;
+                    for (LinemanRatings& d : s.rush) d.motor = g_motor;
                 }
                 s.te_side = (i & 1) ? 1 : -1;
                 const PassReport r = PassPlay(s).run();
@@ -1171,7 +1171,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--twist")) g_twist = true;
         if (!std::strcmp(argv[i], "--mug")) g_mug = MugLook::Double;
         if (!std::strcmp(argv[i], "--single-mug")) g_mug = MugLook::Single;
-        if (!std::strcmp(argv[i], "--hustle") && i + 1 < argc) g_hustle = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--motor") && i + 1 < argc) g_motor = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--pressbail")) g_press_bail = true;
         if (!std::strcmp(argv[i], "--exchange")) g_exchange = true;
         if (!std::strcmp(argv[i], "--staff") && i + 1 < argc) g_staff = std::atoi(argv[i + 1]);
@@ -1275,7 +1275,7 @@ int main(int argc, char** argv)
         };
         const Attr attrs[] = {{"strength", &LinemanRatings::strength},   {"footwork", &LinemanRatings::footwork},
                               {"technique", &LinemanRatings::technique}, {"balance", &LinemanRatings::balance},
-                              {"anticipation", &LinemanRatings::anticipation}, {"speed", &LinemanRatings::speed},
+                              {"trigger", &LinemanRatings::trigger}, {"speed", &LinemanRatings::speed},
                               {"power moves", &LinemanRatings::power_moves},
                               {"finesse moves", &LinemanRatings::finesse_moves}, {"anchor", &LinemanRatings::anchor}};
         auto rate = [&](LinemanRatings b, LinemanRatings r) {

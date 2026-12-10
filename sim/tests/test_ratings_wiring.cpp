@@ -55,13 +55,13 @@ template <class F> Tally passes(std::initializer_list<Coverage> covs, int reps, 
 TEST_CASE("#89 A: unsupplied coverage ratings play as the old ones, and supplied at those values change nothing")
 {
     SkillRatings r;
-    r.anticipation = 61;
+    r.trigger = 61;
     r.man_coverage = 83;
     r.route_running = 70;
     CHECK(r.zone_r() == 75); // #184 item 37: no anticipation stand-in
     CHECK(r.footwork_r() == 83);
     CHECK(r.flip_r() == 83);
-    CHECK(r.covrec_r() == 70);
+    CHECK(r.reading_defense_r() == 70);
     for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover4})
         for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh", "stick_nod", "outs"}))
             for (int i = 0; i < 6; ++i) {
@@ -71,7 +71,7 @@ TEST_CASE("#89 A: unsupplied coverage ratings play as the old ones, and supplied
                     d.zone_coverage = 75;
                     d.coverage_footwork = d.flip_hips = d.man_coverage;
                 }
-                for (SkillRatings& k : b.receivers) k.coverage_recognition = k.route_running;
+                for (SkillRatings& k : b.receivers) k.reading_defense = k.route_running;
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
                 CHECK(ra.outcome == rb.outcome);
                 CHECK(ra.yards == rb.yards);
@@ -139,7 +139,7 @@ TEST_CASE("#89 A: the catchers' coverage recognition: the man-or-zone read and s
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
             for (int i = 0; i < 200; ++i) {
                 PassSetup s = setup(play_id("dagger"), c, 99500 + std::uint64_t(i) * 7);
-                for (SkillRatings& r : s.receivers) r.coverage_recognition = k == 0 ? 40 : 99;
+                for (SkillRatings& r : s.receivers) r.reading_defense = k == 0 ? 40 : 99;
                 PassPlay p(s);
                 p.run();
                 for (int r = 0; r < 4; ++r) {
@@ -236,7 +236,7 @@ TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the
 {
     SkillRatings r;
     r.route_running = 68;
-    r.ball_skills = 81;
+    r.acrobatic_catch = 81;
     r.stamina = 59;
     CHECK(r.routes_r(0) == 68);
     CHECK(r.routes_r(2) == 68);
@@ -244,14 +244,14 @@ TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the
     CHECK(r.int_r() == 81);
     CHECK(r.recovery_r() == 59);
     LinemanRatings l;
-    l.anticipation = 64;
+    l.trigger = 64;
     CHECK(l.presnap_r() == 75); // #184 item 37
     CHECK(route_depth(Route::Slant) == 0);
     CHECK(route_depth(Route::Dig) == 1);
     CHECK(route_depth(Route::Go) == 2);
     auto same = [](auto& s) {
         for (SkillRatings& k : s.receivers) k.short_routes = k.medium_routes = k.deep_routes = k.route_running;
-        for (SkillRatings& d : s.defenders) d.pass_breakups = d.interceptions = d.ball_skills;
+        for (SkillRatings& d : s.defenders) d.pass_breakups = d.interceptions = d.acrobatic_catch;
     };
     for (Coverage c : {Coverage::Cover0, Coverage::Cover2, Coverage::Cover3})
         for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh", "stick_nod", "outs"}))
@@ -273,7 +273,7 @@ TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the
         for (Team& t : b.teams) {
             same(t);
             for (LinemanRatings& k : t.line) {
-                k.presnap = k.anticipation;
+                k.presnap = k.trigger;
                 k.recovery = k.stamina;
             }
             for (SkillRatings& k : t.receivers) k.recovery = k.stamina;
@@ -367,7 +367,7 @@ TEST_CASE("#89 C: the centre's pre-snap sets the protection call (anticipation n
         for (int i = 0; i < 400; ++i) {
             PassSetup s = setup(play_id("four_verticals"), Coverage::Cover0, 99300 + std::uint64_t(i));
             s.line[2].presnap = presnap;
-            s.line[2].anticipation = anticipation;
+            s.line[2].trigger = anticipation;
             s.qb.presnap = 0;
             if (PassPlay(s).report().declare_error) ++n;
         }
@@ -729,7 +729,7 @@ TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing 
 TEST_CASE("#89 17: catch in traffic: unsupplied it plays as 75; supplied so, nothing changes")
 {
     SkillRatings r;
-    r.ball_skills = 64;
+    r.acrobatic_catch = 64;
     CHECK(r.traffic_r() == 75);
     for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
         for (int play : play_ids({"four_verticals", "smash", "dagger", "mesh", "stick_nod", "outs"}))
@@ -754,7 +754,7 @@ TEST_CASE("#89 17: catch in traffic wins the contested ball; spectacular catch t
                     PassSetup s = setup(play, c, 99100 + std::uint64_t(i) * 29 + std::uint64_t(play) * 7 + std::uint64_t(c) * 401);
                     for (SkillRatings& k : s.receivers) {
                         k.catch_traffic = traffic;
-                        k.ball_skills = spectacular;
+                        k.acrobatic_catch = spectacular;
                     }
                     s.qb.accuracy = 55; // more balls off target, for spectacular catch to show on
                     const PassReport r = PassPlay(s).run();
@@ -813,13 +813,13 @@ TEST_CASE("#89 T2-24: break sack: a QB who shakes the hand off takes fewer sacks
     CHECK(hi.first < lo.first * 0.9);
 }
 
-TEST_CASE("#89 T2-25: stiff arm and leg drive: unsupplied they play as break tackle and trucking; supplied so, nothing changes")
+TEST_CASE("#89 T2-25: stiff arm unsupplied plays as break tackle; leg drive (#184 item 129, was trucking) churns and drives the pile; supplied so, nothing changes")
 {
     CarrierRatings c;
     c.break_tackle = 62;
-    c.trucking = 81;
+    c.leg_drive = 81;
     CHECK(c.stiff_r() == 62);
-    CHECK(c.churn_r() == 62);
+    CHECK(c.churn_r() == 81);
     CHECK(c.pile_r() == 81);
     for (int k = 0; k < 2; ++k)
         for (Coverage cv : {Coverage::Cover1, Coverage::Cover3})
@@ -829,7 +829,6 @@ TEST_CASE("#89 T2-25: stiff arm and leg drive: unsupplied they play as break tac
                 PassSetup b = a;
                 for (SkillRatings& r : b.receivers) {
                     r.stiff_arm = r.break_tackle; // (75 = trucking: leg drive takes both)
-                    r.leg_drive = r.trucking;
                 }
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
                 CHECK(ra.outcome == rb.outcome);
@@ -978,11 +977,11 @@ TEST_CASE("#89 T2-23: lead block: a fullback who leads well opens the hole" * do
     CHECK(hi > lo + 0.08); // (measured +0.12: one block in the run)
 }
 
-TEST_CASE("#89 T2-26/27: hustle no longer finishes the run block (#184 item 65); a receiver's blocking in space holds his man on the bubble" * doctest::test_suite("slow"))
+TEST_CASE("#89 T2-26/27: motor no longer finishes the run block (#184 item 65); a receiver's blocking in space holds his man on the bubble" * doctest::test_suite("slow"))
 {
-    auto runs = [](int line_hustle) {
+    auto runs = [](int line_motor) {
         return carries(40, 98400, [=](PassSetup& s) {
-            for (LinemanRatings& l : s.line) l.hustle = line_hustle;
+            for (LinemanRatings& l : s.line) l.motor = line_motor;
         });
     };
     auto bubble = [](int blocking) {
@@ -998,12 +997,12 @@ TEST_CASE("#89 T2-26/27: hustle no longer finishes the run block (#184 item 65);
             }
         return y / n;
     };
-    const double h_lo = runs(40), h_base = runs(75), h_hi = runs(99);
+    const double h_lo = runs(8), h_base = runs(15), h_hi = runs(20); // motor 1-20 (the old hustle 40 / 75 / 99)
     const double b_lo = bubble(30), b_base = bubble(60), b_hi = bubble(95);
     auto rblock = [](int bl) { return carries(40, 98400, [=](PassSetup& s) { for (int k = 0; k < 4; ++k) s.receivers[std::size_t(k)].blocking = bl; }); };
     const double r_lo = rblock(30), r_hi = rblock(95);
     MESSAGE("yards a carry, the receivers' blocking in space 30 / 95: " << r_lo << " / " << r_hi);
-    MESSAGE("yards a carry, the line's hustle 40 / 75 / 99: " << h_lo << " / " << h_base << " / " << h_hi << "; bubble yards an attempt, receivers' blocking in space 30 / 60 / 95: "
+    MESSAGE("yards a carry, the line's motor 8 / 15 / 20: " << h_lo << " / " << h_base << " / " << h_hi << "; bubble yards an attempt, receivers' blocking in space 30 / 60 / 95: "
                                                              << b_lo << " / " << b_base << " / " << b_hi);
     // #184 item 65: the playside late shed is run blocking's; hustle (motor) is out of the run-block finish (was +0.1 yd 40 -> 99).
     CHECK(std::abs(h_hi - h_lo) < 0.05);
@@ -1019,8 +1018,8 @@ TEST_CASE("#89 T2-16: jumping reach: unsupplied everyone is 75; supplied so, not
             for (int i = 0; i < 6; ++i) {
                 PassSetup a = setup(play, c, 98600 + std::uint64_t(i) * 11 + std::uint64_t(play));
                 PassSetup b = a;
-                for (SkillRatings& k : b.receivers) k.jumping_reach = 75;
-                for (SkillRatings& d : b.defenders) d.jumping_reach = 75;
+                for (SkillRatings& k : b.receivers) k.jumping = 75;
+                for (SkillRatings& d : b.defenders) d.jumping = 75;
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
                 CHECK(ra.outcome == rb.outcome);
                 CHECK(ra.yards == rb.yards);
@@ -1035,8 +1034,8 @@ TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the conte
             for (int play = 0; play < int(playbook().size()); ++play)
                 for (int i = 0; i < 60; ++i) {
                     PassSetup s = setup(play, c, 99200 + std::uint64_t(i) * 29 + std::uint64_t(play) * 7 + std::uint64_t(c) * 401);
-                    for (SkillRatings& k : s.receivers) k.jumping_reach = rcv;
-                    for (SkillRatings& d : s.defenders) d.jumping_reach = def;
+                    for (SkillRatings& k : s.receivers) k.jumping = rcv;
+                    for (SkillRatings& d : s.defenders) d.jumping = def;
                     const PassReport r = PassPlay(s).run();
                     if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
                     if (!r.contested) continue;
@@ -1059,7 +1058,7 @@ TEST_CASE("#89 T2-16: jumping reach: the long, high-jumping defender swats more 
             for (int play = 0; play < int(playbook().size()); ++play)
                 for (int i = 0; i < 60; ++i) {
                     PassSetup s = setup(play, c, 99600 + std::uint64_t(i) * 31 + std::uint64_t(play) * 7 + std::uint64_t(c) * 409);
-                    for (SkillRatings& d : s.defenders) d.jumping_reach = def;
+                    for (SkillRatings& d : s.defenders) d.jumping = def;
                     const PassReport r = PassPlay(s).run();
                     if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
                     if (!r.contested) continue;
@@ -1141,13 +1140,13 @@ TEST_CASE("#89 T3-30: long snap: a poor snapper gets punts and kicks blocked and
 TEST_CASE("#89 T3-31: returns: unsupplied it's his hands; supplied at his hands, kickoffs play the same")
 {
     SkillRatings r;
-    CHECK(r.returns_r() == r.hands);
+    CHECK(r.returns_r() == r.catching);
     for (int i = 0; i < 200; ++i) {
         KickSetup a;
         a.type = KickType::Kickoff;
         a.seed = 340000 + std::uint64_t(i);
         KickSetup b = a;
-        b.returner.returns = b.returner.hands;
+        b.returner.returns = b.returner.catching;
         const KickReport ra = KickPlay(a).run(), rb = KickPlay(b).run();
         CHECK(ra.result == rb.result);
         CHECK(ra.spot == rb.spot);
@@ -1303,7 +1302,7 @@ TEST_CASE("#89 T2-16: jumping reach at the line: unsupplied a rusher is 75; supp
             for (int i = 0; i < 6; ++i) {
                 PassSetup a = setup(play, c, 99700 + std::uint64_t(i) * 13 + std::uint64_t(play));
                 PassSetup b = a;
-                for (LinemanRatings& r : b.rush) r.jumping_reach = 75;
+                for (LinemanRatings& r : b.rush) r.jumping = 75;
                 const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
                 CHECK(ra.outcome == rb.outcome);
                 CHECK(ra.yards == rb.yards);
@@ -1318,7 +1317,7 @@ TEST_CASE("#89 T2-16: jumping reach at the line: a line that gets its hands high
             for (int play = 0; play < int(playbook().size()); ++play)
                 for (int i = 0; i < 50; ++i) {
                     PassSetup s = setup(play, c, 99800 + std::uint64_t(i) * 31 + std::uint64_t(play) * 7 + std::uint64_t(c) * 409);
-                    for (LinemanRatings& r : s.rush) r.jumping_reach = jr;
+                    for (LinemanRatings& r : s.rush) r.jumping = jr;
                     const PassReport r = PassPlay(s).run();
                     if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
                     att += 1;
@@ -1341,14 +1340,14 @@ TEST_CASE("#89 T2-16: jumping reach on kick blocks: the line's two best jumpers 
 {
     std::array<LinemanRatings, 4> r{};
     CHECK(double(kick_block_factor(r)) == doctest::Approx(1));
-    for (LinemanRatings& l : r) l.jumping_reach = 75;
+    for (LinemanRatings& l : r) l.jumping = 75;
     CHECK(double(kick_block_factor(r)) == doctest::Approx(1));
-    r[1].jumping_reach = 95;
-    r[2].jumping_reach = 95;
+    r[1].jumping = 95;
+    r[2].jumping = 95;
     CHECK(double(kick_block_factor(r)) == doctest::Approx(1.6));
-    for (LinemanRatings& l : r) l.jumping_reach = 30;
+    for (LinemanRatings& l : r) l.jumping = 30;
     CHECK(double(kick_block_factor(r)) == doctest::Approx(0.4));
-    for (LinemanRatings& l : r) l.jumping_reach = 99;
+    for (LinemanRatings& l : r) l.jumping = 99;
     CHECK(double(kick_block_factor(r)) == doctest::Approx(1.72));
 }
 
@@ -1440,7 +1439,7 @@ TEST_CASE("#89 one owner (Rob 2026-12-02): the QB's jobs read their own ratings 
             for (int play = 0; play < int(playbook().size()); ++play)
                 for (int i = 0; i < 60; ++i) {
                     PassSetup s = setup(play, c, 99900 + std::uint64_t(i) * 37 + std::uint64_t(play) * 11 + std::uint64_t(c) * 503);
-                    s.qb.decisions = s.qb.presnap = s.qb.recognition = s.qb.progressions = s.qb.anticipation = s.qb.pocket = 75;
+                    s.qb.decisions = s.qb.presnap = s.qb.reading_defense = s.qb.progressions = s.qb.trigger = s.qb.pocket = 75;
                     set(s.qb);
                     const PassReport r = PassPlay(s).run();
                     o.plays += 1;
@@ -1449,7 +1448,7 @@ TEST_CASE("#89 one owner (Rob 2026-12-02): the QB's jobs read their own ratings 
                 }
         return o;
     };
-    const Out rec_lo = run([](QbRatings& q) { q.recognition = 40; }), rec_hi = run([](QbRatings& q) { q.recognition = 99; });
+    const Out rec_lo = run([](QbRatings& q) { q.reading_defense = 40; }), rec_hi = run([](QbRatings& q) { q.reading_defense = 99; });
     const Out pr_lo = run([](QbRatings& q) { q.progressions = 40; }), pr_hi = run([](QbRatings& q) { q.progressions = 99; });
     const Out pk_lo = run([](QbRatings& q) { q.pocket = 40; }), pk_hi = run([](QbRatings& q) { q.pocket = 99; });
     MESSAGE("blind throws a play, coverage recognition 40 / 99: " << rec_lo.blind / rec_lo.plays << " / " << rec_hi.blind / rec_hi.plays
@@ -1484,7 +1483,7 @@ TEST_CASE("#14 B4 (Rob 2026-12-02): a QB's style and his great throws are his - 
         return o;
     };
     const Out safe = run([](QbRatings& q) { q.throws_deep = 10; }), shots = run([](QbRatings& q) { q.throws_deep = 90; });
-    const Out poor = run([](QbRatings& q) { q.accuracy = 55; q.anticipation = 55; }), good = run([](QbRatings& q) { q.accuracy = 95; q.anticipation = 95; });
+    const Out poor = run([](QbRatings& q) { q.accuracy = 55; q.trigger = 55; }), good = run([](QbRatings& q) { q.accuracy = 95; q.trigger = 95; });
     MESSAGE("deep share, throws deep 10 / 90: " << safe.deep / safe.aimed << " / " << shots.deep / shots.aimed << "; contested balls caught, accuracy and anticipation 55 / 95: "
                                                 << poor.contested_caught / poor.contested << " / " << good.contested_caught / good.contested);
     CHECK(shots.deep / shots.aimed > 1.4 * safe.deep / safe.aimed);
@@ -1526,7 +1525,7 @@ TEST_CASE("#92 (Rob 2026-12-02): a blocker's play recognition sees the stunt and
             a.protection = i % 2 ? Protection::SlideL : Protection::BOB;
             a.stunt = i % 3 == 0;
             PassSetup b = a;
-            for (LinemanRatings& l : b.line) l.recognition = l.anticipation;
+            for (LinemanRatings& l : b.line) l.reading_defense = l.trigger;
             const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
             CHECK(ra.outcome == rb.outcome);
             CHECK(ra.yards == rb.yards);
@@ -1539,7 +1538,7 @@ TEST_CASE("#92 (Rob 2026-12-02): a blocker's play recognition sees the stunt and
                 PassSetup s = setup(play, Coverage::Cover3, 92400 + std::uint64_t(i) * 19 + std::uint64_t(play) * 7);
                 s.stunt = true;
                 s.stunt_kind = StuntKind::Tex;
-                for (LinemanRatings& l : s.line) l.recognition = rec;
+                for (LinemanRatings& l : s.line) l.reading_defense = rec;
                 const PassReport r = PassPlay(s).run();
                 if (r.passoff == 0) continue;
                 n += 1;
@@ -1604,7 +1603,7 @@ TEST_CASE("#92 the full card (Rob 2026-12-02): a man doing another position's jo
     auto qb_carry = [&](int v) {
         return dropbacks({Coverage::Cover1, Coverage::Cover3}, 60, [v](PassSetup& s) {
             s.qb.scramble = 90;
-            for (Rating r : {Rating::BreakTackle, Rating::Spin, Rating::JumpCut, Rating::DeadLeg, Rating::StopAndGo, Rating::Hurdle, Rating::Balance, Rating::Trucking})
+            for (Rating r : {Rating::BreakTackle, Rating::Spin, Rating::JumpCut, Rating::DeadLeg, Rating::StopAndGo, Rating::Hurdle, Rating::Balance, Rating::LegDrive})
                 s.qb.card.set(r, v);
         });
     };
@@ -1646,7 +1645,7 @@ TEST_CASE("Default teams carry every rating (rulebook 33): fill_unsent fills eac
     CHECK(t.receivers[0].spin == 64);
     CHECK(t.receivers[0].jump_cut == 64);
     CHECK(t.qb.progressions == 75); // #184 item 36: decisions cut, unsent plays 75
-    CHECK(t.qb.recognition == 75);
+    CHECK(t.qb.reading_defense == 75);
     CHECK(t.qb.acc_deep == 77);
     CHECK(t.qb.on_run == 77);
     CHECK(t.line[1].run_footwork == 68);
@@ -1654,14 +1653,14 @@ TEST_CASE("Default teams carry every rating (rulebook 33): fill_unsent fills eac
     for (const SkillRatings& d : t.defenders) CHECK(d.route_squeeze == 75);
     CHECK(t.receivers[0].hand_fighting == 75);
     CHECK(t.receivers[0].stiff_arm == 75);
-    CHECK(t.returner.returns == t.returner.hands);
+    CHECK(t.returner.returns == t.returner.catching);
     CHECK(t.rush[0].double_teams == 75);
     CHECK(t.long_snap == 75);
     // Nothing left blank anywhere on the team.
     auto none_blank = [](const SkillRatings& r) {
-        for (int v : {r.zone_coverage, r.coverage_footwork, r.flip_hips, r.coverage_recognition, r.scheme, r.presnap, r.short_routes, r.medium_routes,
-                      r.deep_routes, r.pass_breakups, r.interceptions, r.recovery, r.catch_traffic, r.stiff_arm, r.leg_drive, r.jumping_reach, r.returns,
-                      r.route_squeeze, r.hand_fighting, r.spin, r.dead_leg, r.jump_cut, r.hurdle, r.stop_go, r.acceleration, r.agility,
+        for (int v : {r.zone_coverage, r.coverage_footwork, r.flip_hips, r.reading_defense, r.scheme, r.presnap, r.short_routes, r.medium_routes,
+                      r.deep_routes, r.pass_breakups, r.interceptions, r.recovery, r.catch_traffic, r.stiff_arm, r.leg_drive, r.jumping, r.returns,
+                      r.route_squeeze, r.hand_fighting, r.spin, r.dead_leg, r.jump_cut, r.hurdle, r.stop_go, r.acceleration, r.quickness,
                       r.change_of_direction})
             if (v < 0) return false;
         return true;
@@ -1670,9 +1669,9 @@ TEST_CASE("Default teams carry every rating (rulebook 33): fill_unsent fills eac
         CHECK(none_blank(*r));
     for (const LinemanRatings* r : {&t.line[0], &t.rush[3], &t.te_block, &t.fb_block, &t.bench.edge})
         for (int v : {r->presnap, r->recovery, r->run_footwork, r->run_technique, r->run_power, r->scheme, r->speed_rush, r->double_teams, r->lead_block,
-                      r->jumping_reach, r->tackling, r->block_shedding, r->recognition, r->acceleration, r->agility, r->change_of_direction})
+                      r->jumping, r->tackling, r->block_shedding, r->reading_defense, r->acceleration, r->quickness, r->change_of_direction})
             CHECK(v >= 0);
-    for (int v : {t.backup_qb.presnap, t.backup_qb.release_speed, t.backup_qb.play_fake, t.backup_qb.break_sack, t.backup_qb.agility}) CHECK(v >= 0);
+    for (int v : {t.backup_qb.presnap, t.backup_qb.release_speed, t.backup_qb.play_fake, t.backup_qb.break_sack, t.backup_qb.quickness}) CHECK(v >= 0);
 }
 
 TEST_CASE("Default teams carry every rating: a default game's snaps have them; a game that turns it off (management) keeps its blanks")

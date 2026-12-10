@@ -59,7 +59,7 @@ constexpr Scalar kLungeForce = 1600;
 LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
-    r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
+    r.strength = r.footwork = r.technique = r.balance = r.trigger = r.pursuit = r.speed = value;
     r.power_moves = r.finesse_moves = r.penalties = r.anchor = value;
     r.weight = weight;
     return r;
@@ -95,7 +95,7 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
     // (#184 items 12, 13, 15, 17, 26: no squeeze on speed, acceleration, quickness, change of direction or strength.)
-    for (int* v : {&r.footwork, &r.technique, &r.balance, &r.anticipation, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
+    for (int* v : {&r.footwork, &r.technique, &r.balance, &r.trigger, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
                    &r.tackling, &r.block_shedding})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
@@ -122,7 +122,7 @@ BodyParams body_params_from(const LinemanRatings& in)
     p.max_drive_force = r.weight * free_accel(r.acceleration < 0 ? r.speed : r.acceleration, p.sprint_speed);
     p.turn_rate = 6 + 8 * unit(r.footwork);
     p.accel_scale = 1;                                 // #184 item 13
-    p.agility_scale = quickness_scale(r.agility);      // #184 item 15
+    p.quickness_scale = quickness_scale(r.quickness);      // #184 item 15
     p.cod_scale = cod_scale_of(r.change_of_direction); // #184 item 17
     apply_body_size(p, in.body, Scalar(76.5), in.weight); // a lineman's average height (OL 77, DL 76 in)
     return p;
@@ -346,7 +346,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 {
     const Body& b = w_->body(blocker_);
     // React to where the rusher was `lag` ticks ago (0.1-0.3 s by anticipation); on a mirror he's on it.
-    const int lag = active_counter() == Counter::Mirror ? 0 : reaction_lag(br_.anticipation);
+    const int lag = active_counter() == Counter::Mirror ? 0 : reaction_lag(br_.trigger);
     const Vec2 seen = w_->read_trail(rusher_trail_, trail_pos_, lag);
     const Vec2 to_r = seen - qb;
     const Scalar d = length(to_r);
@@ -364,7 +364,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 Input RushPair::run_block_input(Vec2 carrier) const
 {
     const Body& b = w_->body(blocker_);
-    const int lag = reaction_lag(br_.anticipation);
+    const int lag = reaction_lag(br_.trigger);
     const int n = static_cast<int>(rusher_trail_.size());
     const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
     // Fit on the side of him the ball is on (his body between the defender and the lane), then
@@ -380,7 +380,7 @@ void RushPair::start_move(RushMove m, int side)
     move_ = {};
     move_.move = m;
     move_.side = side;
-    const Scalar aw = unit(br_.anticipation);
+    const Scalar aw = unit(br_.trigger);
     move_.read_tick = static_cast<int>(std::lround((Scalar(0.34) - Scalar(0.2) * aw) * kTicksPerSecond))
         + static_cast<int>(w_->rng().next_below(4));
     ++moves_;

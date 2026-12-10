@@ -93,7 +93,7 @@ TEST_CASE("#90 a level moves the listed ratings; a leader feels a swing against 
                 if (game.over() || !game.pending()) break;
                 const int o = game.state().offense;
                 const int lvl = game.team_level(o);
-                const double d = s.receivers[0].hands - game.game_day(o).receivers[0].hands;
+                const double d = s.receivers[0].catching - game.game_day(o).receivers[0].catching;
                 if (lvl <= -2) {
                     against += d / lvl;
                     ++n;

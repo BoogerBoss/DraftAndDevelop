@@ -69,7 +69,7 @@ TEST_CASE("off days follow consistency, and only ever take away")
             const SkillRatings& a = gs.teams[std::size_t(t)].defenders[std::size_t(i)];
             const SkillRatings& d = game.game_day(t).defenders[std::size_t(i)];
             CHECK(d.tackling <= a.tackling);
-            CHECK(d.anticipation <= a.anticipation);
+            CHECK(d.trigger <= a.trigger);
             CHECK(d.speed == a.speed);
         }
         CHECK(game.game_day(t).qb.accuracy <= gs.teams[std::size_t(t)].qb.accuracy);
@@ -137,7 +137,7 @@ TEST_CASE("clutch: a big moment lifts the clutch and takes from the rest")
             if (s.big_moment && s.lapses == 0) {
                 const Team& day = game.game_day(game.state().offense);
                 CHECK(s.qb.accuracy == day.qb.accuracy - 5);
-                CHECK(s.receivers[0].hands == day.receivers[0].hands + 5);
+                CHECK(s.receivers[0].catching == day.receivers[0].catching + 5);
                 ++checked;
                 break;
             }

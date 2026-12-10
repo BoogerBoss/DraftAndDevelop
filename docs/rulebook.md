@@ -4147,6 +4147,25 @@ same commit as each wiring step** (plan: `docs/handoffs/sim-ratings-wiring-plan.
 `mgmt/include/footballmgmt/sim_team.h`; "blended" means averaged with other ratings there, so the rating counts but
 not on its own.
 
+**#184 names (2026-12-09).** The sim now uses management's rating names; older entries in this rulebook keep the old
+words, read them as the new:
+
+| Old name | Now | What changed beyond the name |
+|---|---|---|
+| agility | quickness (item 14) | - |
+| jumping reach | jumping (item 7) | - |
+| anticipation | trigger (item 46) | - |
+| play recognition | reading the offense (item 71) | - |
+| coverage recognition, finding space | reading the defense (item 71) | the QB's post-snap read and a blocker's pickup read (stunts, blitzers) are reading the defense (items 71-72) |
+| a rusher's anticipation | his own reading the offense (item 38) | his jump at a pass reads it (batted balls); unsent, his trigger as before. A blitzing defender brings his own |
+| trucking | leg drive (item 129) | one rating: the truck move, churning through contact and the pile (unsent leg drive used to churn as break tackle) |
+| hands | catching (item 137) | - |
+| ball skills | acrobatic catch (item 150) | the stand-ins (breakups, interceptions unsent) still read it |
+| hustle (0-99) | motor, a 1-20 trait (item 64) | read as motor / 20 (20 / 15 / 10 / 6 play as the old 99 / 75 / 50 / 30); a trait, so tiring, an off day and momentum no longer lower it; a loafed snap still sets it to nothing |
+| leadership, recovery, hustle, finding space | off the rating card (items 63, 64, 71) | leadership and motor are traits; recovery was cut |
+
+Measured at batch end.
+
 | # | Rating | Meaning | In the sim |
 |---|---|---|---|
 | 1 | Speed | Top speed | Read: everyone's top speed (14, 16, 17, 18, 24) |

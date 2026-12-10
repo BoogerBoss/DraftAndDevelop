@@ -899,7 +899,7 @@ void PassPlay::man_technique()
         const Body& r = w_.body(rid);
         const SkillRatings& dr = setup_.defenders[std::size_t(i)];
         const SkillRatings& rr = setup_.receivers[std::size_t(k)];
-        const Scalar aw = unit(dr.anticipation), route = unit(rr.routes_r(route_class(k))); // #89 C: his route's depth
+        const Scalar aw = unit(dr.trigger), route = unit(rr.routes_r(route_class(k))); // #89 C: his route's depth
         const Scalar fw = unit(dr.footwork_r()), flip = unit(dr.flip_r()); // #89 A: split from man coverage
         const Scalar rel = unit(rr.release);
         const int lag = defender_lag(i);
@@ -1250,7 +1250,7 @@ Vec2 PassPlay::lock_target(int i, int lag) const
 // fixed 0.35 for everyone (= 75 now).
 Scalar PassPlay::eye_follow(int i) const
 {
-    const Scalar pr = unit(setup_.defenders[std::size_t(i)].play_recognition);
+    const Scalar pr = unit(setup_.defenders[std::size_t(i)].reading_offense);
     // #184 item 88: while he stares a read down, the eye-follow x1.5 (placeholder).
     return clamp(Scalar(1) + kEyeFollowK * (Scalar(0.75) - pr), kEyeFollowMin, kEyeFollowMax) * (staring() ? Scalar(1.5) : Scalar(1));
 }
@@ -1619,7 +1619,7 @@ void PassPlay::rubs(int i, int k, int lag)
     ManTech& m = man_tech_[std::size_t(i)];
     const int tick = static_cast<int>(w_.tick());
     const Body& d = w_.body(defenders_[std::size_t(i)]);
-    const Scalar aw = unit(setup_.defenders[std::size_t(i)].anticipation);
+    const Scalar aw = unit(setup_.defenders[std::size_t(i)].trigger);
     const Scalar mc = unit(setup_.defenders[std::size_t(i)].man_coverage);
     const Vec2 rp = seen(receivers_[std::size_t(k)], lag);
     const Vec2 rv = seen_vel(receivers_[std::size_t(k)], lag);
@@ -1636,7 +1636,7 @@ void PassPlay::rubs(int i, int k, int lag)
             for (Scalar t = Scalar(0.1); t <= Scalar(0.61); t += Scalar(0.1)) closest = min(closest, length((rp + rv * t) - (jp + jv * t)));
             if (!crossing || closest > yards(1.5)) continue;
             m.rub_look_until = tick + 45;
-            if (rng01() < Scalar(0.35) + Scalar(0.5) * unit(setup_.defenders[std::size_t(i)].play_recognition)) { // #184 item 68: play recognition
+            if (rng01() < Scalar(0.35) + Scalar(0.5) * unit(setup_.defenders[std::size_t(i)].reading_offense)) { // #184 item 68: play recognition
                 m.rub_side = i < 2 ? 1 : -1;
                 m.rub_until = tick + 40;
             }

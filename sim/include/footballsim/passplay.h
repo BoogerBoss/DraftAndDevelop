@@ -20,21 +20,21 @@ namespace fsim {
 struct SkillRatings {
     int speed = 75;
     int route_running = 75; // sharpness of cuts
-    int hands = 75;         // catching
-    int anticipation = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
-    int play_recognition = 75; // reads the play: run or pass (later play-action, screens, concepts)
+    int catching = 75;         // catching
+    int trigger = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
+    int reading_offense = 75; // reads the play: run or pass (later play-action, screens, concepts)
     int pursuit = 75;       // angles chasing the ball carrier
-    int hustle = 75;        // effort (Rob 2026-11-20): how long he keeps sprinting after a play going away from him
+    int motor = 15;         // effort (#184 item 64: a 1-20 trait, was hustle 0-99): how long he keeps sprinting after a play going away
     // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
     int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
-    int ball_skills = 75;   // contested catches, breakups, interceptions
+    int acrobatic_catch = 75;   // contested catches, breakups, interceptions
     int ball_tracking = 75; // receivers: finding and adjusting to the deep ball (design 02 receiving)
     Scalar weight = 92;     // kg
     BodySize body;          // #184 item 1: height, arm length, shoulders (-1 unsent)
     // With the ball (stage 2 contact)
     int elusiveness = 75;
     int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
-    int trucking = 75;      // wins the collision: the truck move, driving the pile forward
+    int leg_drive = 75;     // leg drive (#184 item 129, was trucking): the truck move, churning through contact, the pile
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
     int willingness = 50;   // tendency (tacklers): takes him on head-on and square <-> tackles at the ankles
@@ -54,11 +54,11 @@ struct SkillRatings {
     int zone_coverage = -1;        // zone depth and landmarks, sitting under a route, breaking on a throw in his zone
     int coverage_footwork = -1;    // the defender's technique: the pedal, transitions, the plant at the break
     int flip_hips = -1;            // turning to run with a vertical or a double move
-    int coverage_recognition = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
+    int reading_defense = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
     int zone_r() const { return zone_coverage < 0 ? 75 : zone_coverage; } // #184 item 37: no anticipation stand-in
     int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
     int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
-    int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
+    int reading_defense_r() const { return reading_defense < 0 ? route_running : reading_defense; }
     // #89 step G: scheme discipline - following the play's design (the drawn route depth, his run fit). Under 75
     // he can bust (busts_odds). -1 = not supplied: 75, no busts (as before).
     int scheme = -1;
@@ -80,8 +80,8 @@ struct SkillRatings {
         return v < 0 ? route_running : v;
     }
     int routes_avg_r() const { return (routes_r(0) + routes_r(1) + routes_r(2)) / 3; }
-    int pbu_r() const { return pass_breakups < 0 ? ball_skills : pass_breakups; }
-    int int_r() const { return interceptions < 0 ? ball_skills : interceptions; }
+    int pbu_r() const { return pass_breakups < 0 ? acrobatic_catch : pass_breakups; }
+    int int_r() const { return interceptions < 0 ? acrobatic_catch : interceptions; }
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // #89 tier 2 (17): catch in traffic - holding on with a defender closing, fighting him for it. Once it's sent,
     // ball skills (the card's spectacular catch) narrows to acrobatic, off-target balls. -1 = not supplied: ball
@@ -90,15 +90,15 @@ struct SkillRatings {
     int traffic_r() const { return catch_traffic < 0 ? 75 : catch_traffic; } // #184 item 145: no ball-skills fallback
     // #89 tier 2 (25): the carrier's stiff arm and leg drive (the card's, was trucking) apart; -1 = not supplied
     // (CarrierRatings, contact.h, says what each falls back to).
-    int stiff_arm = -1, leg_drive = -1;
+    int stiff_arm = -1;
     // #89 tier 2 (16): jumping reach - how high he gets his hands at the catch point (the contested ball, the
     // breakup, the high-point pick). -1 = not supplied: 75 (everyone the same height, as before).
-    int jumping_reach = -1;
-    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
+    int jumping = -1;
+    int jump_r() const { return jumping < 0 ? 75 : jumping; }
     // #89 tier 3 (31): returns - fielding a kick cleanly and judging the fair catch. -1 = not supplied: the muff odds
     // read hands and he judges the coverage perfectly, as before.
     int returns = -1;
-    int returns_r() const { return returns < 0 ? hands : returns; }
+    int returns_r() const { return returns < 0 ? catching : returns; }
     // #89 tier 3 (28, 29): the downfield contest on a vertical. A man defender's route squeeze (riding him, pinning him
     // to the sideline) against the receiver's hand fighting (keeping the hands off, staying on his track). -1 = not
     // supplied: a defender's - no contest (as before); a receiver's - 75.
@@ -108,20 +108,19 @@ struct SkillRatings {
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
     // #89 13-15: the movement ratings (rulebook 33): getting to speed, a sideways step at low speed, a cut at full
     // speed. -1 = not supplied: as before (his speed rating carries his push off the mark; no cut is better or worse).
-    int acceleration = -1, agility = -1, change_of_direction = -1;
-    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
+    int acceleration = -1, quickness = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &quickness, &change_of_direction}) if (*v >= 0) f(*v); }
     template <class F> void each_physical_split(F f)
     {
-        for (int* v : {&stiff_arm, &leg_drive})
-            if (*v >= 0) f(*v);
+        if (stiff_arm >= 0) f(stiff_arm);
     }
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns, &route_squeeze, &hand_fighting, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping, &returns, &route_squeeze, &hand_fighting, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
             if (*v >= 0) f(*v);
     }
-    template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
+    template <class F> void each_mental_split(F f) { if (reading_defense >= 0) f(reading_defense); }
     int penalties = 75; // penalty proneness, reversed (high = clean): grabbing a man who beat him, pushing off (hidden;
                         // #89 G: was "discipline", renamed so it never mixes with scheme discipline)
     int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
@@ -166,8 +165,8 @@ inline SkillRatings linebacker_ratings()
     r.hit_power = 78;
     r.man_coverage = 62;
     r.press = 62;
-    r.ball_skills = 62;
-    r.hands = 60;
+    r.acrobatic_catch = 62;
+    r.catching = 60;
     return r;
 }
 
@@ -191,9 +190,9 @@ struct QbRatings {
     // supplied: the mental ones play as 75 (#184 item 36: decisions cut), the accuracies as accuracy, so nothing moves until
     // management sends them. Read them through the accessors below.
     int presnap = -1;      // pre-snap: the shell and disguise, the side, alerts, the hot and Mike calls
-    int recognition = -1;  // play recognition: seeing the rotation after the snap, man or zone
+    int reading_defense = -1;  // play recognition: seeing the rotation after the snap, man or zone
     int progressions = -1; // processing speed: how late he sees, time per read, how many reads he gets to
-    int anticipation = -1; // throwing before the break
+    int trigger = -1; // throwing before the break
     int acc_short = -1, acc_medium = -1, acc_deep = -1; // placement under 10 yd past the line, 10-19, 20+
     // #89 step B. -1 = not supplied: under pressure plays as pocket presence (its old job), release speed as 75.
     int under_pressure = -1; // throw under pressure: accuracy with a rusher on him
@@ -213,17 +212,17 @@ struct QbRatings {
     int break_sack = -1;
     int break_sack_r() const { return break_sack < 0 ? 75 : break_sack; }
     // #89 13-15: the movement ratings (rulebook 33; SkillRatings). -1 = not supplied: as before.
-    int acceleration = -1, agility = -1, change_of_direction = -1;
-    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
+    int acceleration = -1, quickness = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &quickness, &change_of_direction}) if (*v >= 0) f(*v); }
     int presnap_r() const { return presnap < 0 ? 75 : presnap; }
-    int recognition_r() const { return recognition < 0 ? 75 : recognition; }
+    int reading_defense_r() const { return reading_defense < 0 ? 75 : reading_defense; }
     int progressions_r() const { return progressions < 0 ? 75 : progressions; }
-    int anticipation_r() const { return anticipation < 0 ? 75 : anticipation; }
+    int trigger_r() const { return trigger < 0 ? 75 : trigger; }
     int acc_short_r() const { return acc_short < 0 ? accuracy : acc_short; }
     int acc_medium_r() const { return acc_medium < 0 ? accuracy : acc_medium; }
     int acc_deep_r() const { return acc_deep < 0 ? accuracy : acc_deep; }
     // Every mental rating / every accuracy at once (the supplied splits too): off days, lapses, tiring.
-    template <class F> void each_mental(F f) { for (int* v : {&presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
+    template <class F> void each_mental(F f) { for (int* v : {&presnap, &reading_defense, &progressions, &trigger}) if (*v >= 0) f(*v); }
     template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run, &break_sack}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open

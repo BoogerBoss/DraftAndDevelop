@@ -330,11 +330,11 @@ constexpr Scalar kAgileUpTo = Scalar(0.4), kCodFrom = Scalar(0.85);
 Vec2 World::free_running_force(const Body& b, Vec2 wanted, Scalar most, Vec2 ext) const
 {
     const BodyParams& p = b.params;
-    if ((p.accel_scale == 1 && p.agility_scale == 1 && p.cod_scale == 1) || length_sq(ext) > 0) return clamp_length(wanted, most);
+    if ((p.accel_scale == 1 && p.quickness_scale == 1 && p.cod_scale == 1) || length_sq(ext) > 0) return clamp_length(wanted, most);
     const Scalar speed = length(b.vel);
     const Vec2 fwd = speed > Scalar(0.5) ? b.vel / speed : b.facing; // (standing: off his stance - a side step is agility)
     const Scalar t = clamp((speed - kAgileUpTo * p.sprint_speed) / ((kCodFrom - kAgileUpTo) * p.sprint_speed), Scalar(0), Scalar(1));
-    const Scalar cut = p.agility_scale + (p.cod_scale - p.agility_scale) * t;
+    const Scalar cut = p.quickness_scale + (p.cod_scale - p.quickness_scale) * t;
     const Scalar along = dot(wanted, fwd);
     const Vec2 side = wanted - fwd * along;
     const Scalar s_along = along >= 0 ? p.accel_scale : cut;
@@ -579,9 +579,9 @@ std::uint64_t World::state_hash() const
                          p.pad_level, p.base_width, p.turn_rate, p.get_up_time}) {
             h.add(v);
         }
-        if (p.accel_scale != 1 || p.agility_scale != 1 || p.cod_scale != 1) { // (only when set: older hashes stand)
+        if (p.accel_scale != 1 || p.quickness_scale != 1 || p.cod_scale != 1) { // (only when set: older hashes stand)
             h.add(p.accel_scale);
-            h.add(p.agility_scale);
+            h.add(p.quickness_scale);
             h.add(p.cod_scale);
         }
         h.add(b.pos);

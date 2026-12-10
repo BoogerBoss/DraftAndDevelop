@@ -522,7 +522,7 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
                 t.trailing = 0;
                 t.eased = false;
             }
-            const Scalar h = unit(t.r.hustle);
+            const Scalar h = motor_h(t.r.motor);
             if (t.trailing > static_cast<int>(std::lround((Scalar(0.2) + Scalar(2.5) * h * h) * kTicksPerSecond))) t.eased = true;
             if (t.eased) {
                 out.push_back({t.id, Input::from_stick(stick * (Scalar(0.4) + Scalar(0.5) * h))});

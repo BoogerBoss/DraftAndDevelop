@@ -181,7 +181,7 @@ TEST_CASE("BOB: the centre takes the Mike when he blitzes")
     for (int i = 0; i < 30; ++i) {
         PassSetup s = eleven(smash_play(), Coverage::FireZone, 1200 + std::uint64_t(i)); // the fire zone sends the Mike
         s.protection = Protection::BOB;
-        s.line[2].anticipation = 100;
+        s.line[2].trigger = 100;
         PassPlay p(s);
         while (p.world().time() < Scalar(1.0) && !p.over()) p.step();
         const int m = p.declared_mike();

@@ -96,7 +96,7 @@ TEST_CASE("linebackers who recognise the pull follow it to the hole")
         int n = 0;
         for (int i = 0; i < 200; ++i) {
             PassSetup s = run_setup(power, Coverage::Cover3, 900 + std::uint64_t(i));
-            for (SkillRatings& d : s.defenders) d.play_recognition = recognition;
+            for (SkillRatings& d : s.defenders) d.reading_offense = recognition;
             PassPlay p(s);
             for (int k = 0; k < 7; ++k)
                 if (p.run_fit(k) == 1 && p.run_gap(k) == doctest::Approx(2.5).epsilon(0.01)) ++n;

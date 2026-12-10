@@ -94,7 +94,7 @@ TEST_CASE("play recognition and pursuit each matter against the run")
             s.full_line = true;
             s.seed = 9900 + std::uint64_t(i);
             for (auto& d : s.defenders) {
-                d.play_recognition = recognition;
+                d.reading_offense = recognition;
                 d.pursuit = pursuit;
             }
             yards += PassPlay(s).run().yards;
@@ -373,7 +373,7 @@ TEST_CASE("a blitzer from depth times the snap: the robber reaches the line soon
             s.blitz = true;
             s.full_line = true;
             s.seed = 6100 + std::uint64_t(k);
-            s.defenders[6].anticipation = anticipation;
+            s.defenders[6].trigger = anticipation;
             PassPlay p(s);
             while (!p.over() && p.world().body(p.defender(6)).pos.x > yards(1)) p.step();
             if (p.over()) continue;

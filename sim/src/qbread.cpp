@@ -84,14 +84,14 @@ constexpr Scalar kAwayNear = Scalar(3.5); // yd: ...a free rusher this close
 Scalar PassPlay::receiver_quality(int i) const
 {
     const SkillRatings& r = setup_.receivers[std::size_t(i)];
-    return (unit(r.routes_avg_r()) + unit(r.release) + unit(r.speed) + unit(r.hands) + unit(r.ball_skills)) / 5;
+    return (unit(r.routes_avg_r()) + unit(r.release) + unit(r.speed) + unit(r.catching) + unit(r.acrobatic_catch)) / 5;
 }
 
 // ... and a cover man: man coverage, press, speed, anticipation and ball skills.
 Scalar PassPlay::corner_quality(int d) const
 {
     const SkillRatings& r = setup_.defenders[std::size_t(d)];
-    return (unit(r.man_coverage) + unit(r.press) + unit(r.anticipation) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 4; // (#184 item 11: speed out)
+    return (unit(r.man_coverage) + unit(r.press) + unit(r.trigger) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 4; // (#184 item 11: speed out)
 }
 
 // Slot (relative to the read's side) -> receiver index.
@@ -370,13 +370,13 @@ bool PassPlay::read_veto(int i, Scalar extra)
     }
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
-        // lead = 0.30 x anticipation s (QbRatings::anticipation_r), judging the window where the break
+        // lead = 0.30 x anticipation s (QbRatings::trigger_r), judging the window where the break
         // takes him: defenders carried along their run until then, minus 1.8 m per second until
         // the ball arrives.
-        const Scalar lead = Scalar(0.30) * unit(setup_.qb.anticipation_r());
+        const Scalar lead = Scalar(0.30) * unit(setup_.qb.trigger_r());
         const Scalar ttb = time_to_break(i);
         if (ttb < 0 || ttb > lead) return false;
-        const int lag = reaction_lag(setup_.qb.anticipation_r()); // #184 item 85: trigger owns his reaction
+        const int lag = reaction_lag(setup_.qb.trigger_r()); // #184 item 85: trigger owns his reaction
         const Vec2 brk = paths_[std::size_t(i)][0];
         Scalar sep = 1e9;
         for (BodyId d : defenders_)
@@ -404,7 +404,7 @@ void PassPlay::start_step(Scalar at)
     // (unseen_for) and judges the window as if that man weren't there.
     // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
     // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
-    const Scalar rc = unit(setup_.qb.recognition_r());
+    const Scalar rc = unit(setup_.qb.reading_defense_r());
     // #184 item 74: 0.04 + 1.85 x (1 - r)^2 (never zero), x(0.5 + throws deep), at most 1.
     (void)kBlindRate;
     const Scalar p_blind = min(Scalar(1), (Scalar(0.04) + Scalar(1.85) * (1 - rc) * (1 - rc)) * (Scalar(0.5) + unit(setup_.qb.throws_deep)));
@@ -490,7 +490,7 @@ int PassPlay::choose_side()
 // At the snap: the shell from the safeties' spots, the disguise check, the side, the first read.
 void PassPlay::presnap_read()
 {
-    const Scalar pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
+    const Scalar pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.reading_defense_r());
     int deep = 0, left = 0, right = 0;
     for (int i = 0; i < 7; ++i) {
         const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
@@ -588,7 +588,7 @@ void PassPlay::presnap_read()
 void PassPlay::reidentify(Scalar t, Scalar set)
 {
     if (!fooled_ || never_reid_) return;
-    const Scalar r = unit(setup_.qb.recognition_r());
+    const Scalar r = unit(setup_.qb.reading_defense_r());
     if (move_time_ < 0) {
         for (int i = 0; i < 7; ++i) {
             const Vec2 s = snap_def_[std::size_t(i)];
@@ -631,7 +631,7 @@ Input PassPlay::read_qb_ai()
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
     Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) + drop_carry(c.drop) - hitch));
     const Scalar t = w_.time();
-    const Scalar r = unit(setup_.qb.presnap_r()), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: r: pre-snap, the hot)
+    const Scalar r = unit(setup_.qb.presnap_r()), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.reading_defense_r()); // (#89 one owner, Rob 2026-12-02: r: pre-snap, the hot)
     const Scalar set = set_time(c) + set_delay_;
     // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
     // drops.
@@ -641,7 +641,7 @@ Input PassPlay::read_qb_ai()
         set_eyes(rb.pos);
         return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
     }
-    const int lag = reaction_lag(setup_.qb.anticipation_r()); // #184 item 85: trigger's lag (the eye lag cut)
+    const int lag = reaction_lag(setup_.qb.trigger_r()); // #184 item 85: trigger's lag (the eye lag cut)
     const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
 
     reidentify(t, set);
@@ -649,7 +649,7 @@ Input PassPlay::read_qb_ai()
     if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.6) * (1 - rec)) {
         mz_done_ = true;
         man_read_ = man_call(setup_.coverage);
-        if (rng01() < rating_curve(setup_.qb.recognition_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) man_read_ = !man_read_;
+        if (rng01() < rating_curve(setup_.qb.reading_defense_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) man_read_ = !man_read_;
     }
     // A step that's only a blocker's (a tight end or fullback staying in, section 22) is skipped.
     auto blocker_step = [&](const ReadStep& s) { return blocking(read_receiver(s.a)) && (s.b < 0 || blocking(read_receiver(s.b))); };

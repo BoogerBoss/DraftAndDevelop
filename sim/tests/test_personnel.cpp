@@ -337,7 +337,7 @@ TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement
                 for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
                     PassSetup s = te_setup(-1, static_cast<Coverage>(c), 61000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);
                     s.play = pl;
-                    for (SkillRatings& d : s.defenders) d.ball_skills = ball_skills;
+                    for (SkillRatings& d : s.defenders) d.acrobatic_catch = ball_skills;
                     const PassReport r = PassPlay(s).run();
                     if (r.target < 0 || r.thrown_away || r.outcome == PassOutcome::Sack) continue;
                     ++t.att;
