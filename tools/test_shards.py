@@ -10,12 +10,16 @@ Examples (from the repo root):
 How: lists the tests that pass the filters, deals them into N slices balanced by each test's last measured
 time (kept beside the exe in <exe>.times.json; a new test counts as the median), and runs every slice as its
 own process through tools/capped.py (each capped at G GB, so N x G is the most it can ever take). Each slice
-names its tests exactly (commas escaped), and the script checks every listed test ran once.
+names its tests exactly (commas escaped), and the script checks every listed test ran once. Tests that share a
+fixture stay together: every test that calls a function returning a reference to a static (a league
+simulated once and read by several tests, e.g. test_roster.cpp's run()) goes into one slice, so that league is
+simulated once a run instead of once a slice. Their recorded times then show the fixture on the first test only.
 
 Defaults: 16 slices x 1.5 GB (24 GB worst case on a 32 GB machine; a slice measured 0.6 GB at most), 3600 s a slice. A slice past its time
 is killed and reported as a hang with the test it was in. Logs: <exe folder>/shards/slice-K.txt.
 Exit code: 0 all passed; 1 a failure, hang, memory cap or a test missing.
 """
+import html
 import json
 import os
 import re
@@ -33,18 +37,39 @@ SUMMARY = re.compile(r"^\[doctest\] test cases:\s*(\d+)\s*\|\s*(\d+) passed\s*\|
 
 
 def list_tests(exe, filters):
-    out = subprocess.run([exe, "--list-test-cases", "--no-version"] + filters, capture_output=True, text=True,
-                         encoding="utf-8", errors="replace").stdout.splitlines()
-    names, inside = [], False
-    for line in out:
-        if line.startswith("====="):
-            if inside:
-                break
-            inside = True
+    """The tests that pass the filters (in listing order), and each one's source file."""
+    out = subprocess.run([exe, "--list-test-cases", "--no-version", "--reporters=xml"] + filters, capture_output=True,
+                         text=True, encoding="utf-8", errors="replace").stdout
+    found = re.findall(r'<TestCase name="([^"]*)" filename="([^"]*)" line="(\d+)"', out)
+    return [html.unescape(n) for n, _, _ in found], {html.unescape(n): (f, int(l)) for n, f, l in found}
+
+
+# A shared fixture: a top-level function returning a reference (`YearRun& run()`, `static League& league()`), a league
+# simulated once and read by several tests
+FIXTURE = re.compile(r"^(?:static\s+)?[A-Za-z_][\w:<>, ]*&\s*([a-z_]\w*)\(\)\s*$", re.M)
+
+
+def fixture_groups(where):
+    """Test name -> "file|fixture" for every test whose body calls a shared fixture (its first, if several)."""
+    groups, by_file = {}, {}
+    for name, (f, line) in where.items():
+        by_file.setdefault(f, []).append((line, name))
+    for f, tests in by_file.items():
+        try:
+            src = Path(f).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
             continue
-        if inside and line.strip():
-            names.append(line.rstrip("\r"))
-    return names
+        fixtures = FIXTURE.findall("\n".join(src))
+        if not fixtures:
+            continue
+        calls = re.compile(r"\b(" + "|".join(map(re.escape, fixtures)) + r")\(\)")
+        tests.sort()
+        for i, (line, name) in enumerate(tests):
+            end = tests[i + 1][0] - 1 if i + 1 < len(tests) else len(src)
+            m = calls.search("\n".join(src[line - 1:end]))
+            if m:
+                groups[name] = f + "|" + m.group(1)
+    return groups
 
 
 def escape(name):
@@ -53,16 +78,27 @@ def escape(name):
     return name.replace("\\", "\\\\").replace(",", "\\,")
 
 
-def deal(names, times, jobs):
+def deal(names, times, jobs, groups=None):
     known = [times[n] for n in names if n in times]
     guess = statistics.median(known) if known else 1.0
     cost = {n: times.get(n, guess) for n in names}
+    # units: the tests that call one shared fixture together (it is built once in that slice); every other test alone
+    units, grouped = [], {}
+    for n in names:
+        g = (groups or {}).get(n)
+        if g:
+            if g not in grouped:
+                grouped[g] = []
+                units.append(grouped[g])
+            grouped[g].append(n)
+        else:
+            units.append([n])
     slices = [[] for _ in range(jobs)]
     load = [0.0] * jobs
-    for n in sorted(names, key=lambda n: -cost[n]):  # longest first, onto the lightest slice
+    for u in sorted(units, key=lambda u: -sum(cost[n] for n in u)):  # longest first, onto the lightest slice
         k = load.index(min(load))
-        slices[k].append(n)
-        load[k] += cost[n]
+        slices[k].extend(u)
+        load[k] += sum(cost[n] for n in u)
     return [(s, l) for s, l in zip(slices, load) if s]
 
 
@@ -91,11 +127,11 @@ def main():
 
     times_file = Path(exe + ".times.json")
     times = json.loads(times_file.read_text(encoding="utf-8-sig")) if times_file.exists() else {}
-    names = list_tests(exe, filters)
+    names, where = list_tests(exe, filters)
     if not names:
         print("test_shards.py: no tests pass those filters")
         return 1
-    slices = deal(names, times, max(1, jobs))
+    slices = deal(names, times, max(1, jobs), fixture_groups(where))
     logdir = Path(exe).parent / "shards"
     logdir.mkdir(exist_ok=True)
     print(f"test_shards.py: {len(names)} tests in {len(slices)} slices x {gb:g} GB cap"

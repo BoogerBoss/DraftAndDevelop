@@ -23,6 +23,7 @@ std::string person_team(const std::string& team);                          // "t
 // The decision-maker for a team: "you" for your team, else its GM's staff id.
 std::string decision_maker(const World& w, const std::string& team);
 double tie_score(const World& w, const std::string& from, const std::string& to);   // -100..+100 (seed + reasons now)
+double tie_score(const World& w, const Tie& t);                                      // the same, for a tie already found
 std::string tie_word(const World& w, double score);                                  // Hostile .. Close
 // Adds a reason (data kind: a `you` entry, or a formation kind with an explicit size). `cause` is the line shown.
 void tie_reason(World& w, const std::string& from, const std::string& to, const std::string& kind, double size, const std::string& cause,
