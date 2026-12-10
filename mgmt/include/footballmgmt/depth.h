@@ -77,6 +77,7 @@ struct SnapSharesHold {
     SnapSharesHold(const SnapSharesHold&) = delete;
     SnapSharesHold& operator=(const SnapSharesHold&) = delete;
     bool owner;
+    RosterHold rosters; // the same stretch: each team's roster list once
 };
 // Team strength for placeholder results from the chart: package-weighted starter grades (truth) - 75.
 double chart_strength(const World& w, const std::string& team);

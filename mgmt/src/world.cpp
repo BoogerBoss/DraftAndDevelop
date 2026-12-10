@@ -192,8 +192,36 @@ std::vector<Player*> World::on_team(const std::string& teamId, Status s)
     return out;
 }
 
+namespace {
+struct HeldRosters { const World* w = nullptr; std::map<std::pair<std::string, int>, std::vector<const Player*>> memo; };
+thread_local HeldRosters* t_heldRosters = nullptr;
+} // namespace
+
+RosterHold::RosterHold(const World& w) : owner(t_heldRosters == nullptr)
+{
+    if (owner) t_heldRosters = new HeldRosters{&w, {}};
+}
+
+RosterHold::~RosterHold()
+{
+    if (!owner) return;
+    delete t_heldRosters;
+    t_heldRosters = nullptr;
+}
+
 std::vector<const Player*> World::on_team(const std::string& teamId, Status s) const
 {
+    if (t_heldRosters && t_heldRosters->w == this) {
+        const auto key = std::make_pair(teamId, static_cast<int>(s));
+        auto it = t_heldRosters->memo.find(key);
+        if (it == t_heldRosters->memo.end()) {
+            std::vector<const Player*> out;
+            for (const auto& p : st.players)
+                if (p.status == s && p.teamId == teamId) out.push_back(&p);
+            it = t_heldRosters->memo.emplace(key, std::move(out)).first;
+        }
+        return it->second;
+    }
     std::vector<const Player*> out;
     for (const auto& p : st.players)
         if (p.status == s && p.teamId == teamId) out.push_back(&p); // the status first: a cheap check that drops the retired and free agents
@@ -202,6 +230,7 @@ std::vector<const Player*> World::on_team(const std::string& teamId, Status s) c
 
 int World::count(const std::string& teamId, Status s) const
 {
+    if (t_heldRosters && t_heldRosters->w == this) return static_cast<int>(on_team(teamId, s).size());
     int n = 0;
     for (const auto& p : st.players) n += p.status == s && p.teamId == teamId;
     return n;

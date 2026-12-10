@@ -742,7 +742,7 @@ thread_local HeldShares* t_heldShares = nullptr;
 std::map<std::string, double> snap_shares_uncached(const World& w, const std::string& team);
 } // namespace
 
-SnapSharesHold::SnapSharesHold(const World& w) : owner(t_heldShares == nullptr)
+SnapSharesHold::SnapSharesHold(const World& w) : owner(t_heldShares == nullptr), rosters(w)
 {
     if (owner) t_heldShares = new HeldShares{&w, {}};
 }
