@@ -39,7 +39,7 @@ later. Each field is marked on its own:
 - **Route running drives route savvy** (Rob 2026-12-04). The higher his route running, the more often he runs a
   route's savvy version (#175). **The chance** (Rob 2026-12-08, Person Bible routes; replaces #175's 50 / 70 / 90):
   60 / 40 / 17 / 5% at 99 / 75 / 50 / 30 (cut from 90 / 60 / 25 / 8 so detailed routes stay occasional) by **his rating at that route's depth** (the break's actual depth on the
-  play: short under 10 yd, medium 10–19, deep 20+), marked for tuning.
+  play: short under 10 yd, medium 10–19, deep 20+), a tuning value.
 - **Savvy is design, not fakes** (Rob 2026-12-08). Every savvy version is a real change in his path, footwork or
   speed (a deeper stem, an outside stem, a real chip, carrying speed into the plant); the defender plays what he
   sees with his own ratings. No head nods, looks back or eyes selling a throw. (The QB's play fake and pump are
@@ -180,7 +180,7 @@ later. Each field is marked on its own:
   2026-12-05.
 - **Route savvy:** **an inside stem**: for the last 2–3 yd of the stem he angles toward the post landmark, then the
   45 deg break out, a wider angle away from a defender who followed him inside (the post's savvy mirrored). Design,
-  not a fake (Rob 2026-12-08; was a head nod inside, Locked 2026-12-04). Distances marked for tuning. Locked 2026-12-08.
+  not a fake (Rob 2026-12-08; was a head nod inside, Locked 2026-12-04). Distances are tuning values. Locked 2026-12-08.
 - **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
   published (Smash Fade is a separate play using the Go's Fade).
   - *What it is:* against a deep corner he sits instead of running the corner into him; otherwise the corner.
@@ -547,7 +547,7 @@ climbs. Not in the sim yet; drawing: proposals/low-cross-draft.svg. Locked 2026-
   - The **Glance** is its own route, not a post variant (see Glance).
 - **Route savvy:** **an outside stem**: for the last 2–3 yd of the stem he aims at the corner's outside shoulder,
   then the 45 deg break in, a wider angle away from a defender who widened with him. Design, not a fake (Rob
-  2026-12-08; was a head nod outside, Locked 2026-12-04). Distances marked for tuning. Locked 2026-12-08.
+  2026-12-08; was a head nod outside, Locked 2026-12-04). Distances are tuning values. Locked 2026-12-08.
 - **Options:** none for now (flattening against a middle safety could become an option later). Locked 2026-12-05.
 - **Card:** the plain route.
 - **Sim:** `{12,0},{32,-12}` breaks 59 deg: to 45, `{12,0},{30,-18}`: built and tested in Tweaks and fixes 2026-12-04,
@@ -629,7 +629,7 @@ A double move, its own route: fakes the Out, then the go. Not in the sim yet. Lo
   for 2-3 steps, then a plant and straight up the field. Locked 2026-12-05.
 - **Route savvy:** **runs the out for real**: a hard plant and 2–3 yd at full speed toward the sideline before
   turning up, so a defender driving on a real out gets passed; then stacking, as on the go, once past him. Design,
-  not a fake (Rob 2026-12-08; was eyes to the QB, Locked 2026-12-05). Distances marked for tuning. Locked 2026-12-08.
+  not a fake (Rob 2026-12-08; was eyes to the QB, Locked 2026-12-05). Distances are tuning values. Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the out fake, then the vertical. Locked 2026-12-05.
 - **Sim:** not built.
@@ -676,7 +676,7 @@ drawing: proposals/post-corner-draft.svg.
   turn savvy, as if the corner ball is coming. Locked 2026-12-05.
 - **Route savvy:** **runs the post a step longer**: about 3 yd at full speed on the post break before the corner
   break, so a defender driving on a real post is caught inside. Design, not a fake (Rob 2026-12-08; was a head turn,
-  Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances marked for tuning.
+  Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances are tuning values.
   Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the post fake, then the corner.
@@ -745,7 +745,7 @@ Locked 2026-12-05 (Rob).
 - **Variants:** none. Locked 2026-12-05.
 - **Route savvy:** **a deeper outside stem**: two more steps toward the arrow before planting inside, so a defender
   playing the arrow commits outside. Design, not a fake (Rob 2026-12-08; was the look back, Locked 2026-12-05). A
-  per-snap chance by his route rating at the depth (#175); distances marked for tuning. Locked 2026-12-08.
+  per-snap chance by his route rating at the depth (#175); distances are tuning values. Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the plain route; the white check T first when the play uses the check-release. Locked 2026-12-05.
 - **Sim:** not built.
@@ -773,7 +773,7 @@ he reaches the sideline untargeted.
   tighter, so it fits a short side or a tight split). Locked 2026-12-05.
 - **Route savvy:** **a wider, flatter first leg**: a yard longer at the arrow, then a rounded turn upfield at speed
   (no stop), so a defender jumping the flat is beaten up the sideline. Design, not a fake (Rob 2026-12-08; was a look
-  back, Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances marked for tuning.
+  back, Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances are tuning values.
   Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the plain route. Locked 2026-12-05.
@@ -1165,7 +1165,7 @@ each is in `proposals/167-play-visuals/turf/pass/research-notes.md`.
 # Part 4: The QB under pressure
 
 **Locked 2026-12-07** (Rob, from #184: "I never scoped this", so re-proposed whole). The computer QB only; a user
-playing QB in 3D makes these calls himself. Every number **marked for tuning**; **no perfect choices at any
+playing QB in 3D makes these calls himself. Every number a **tuning value**; **no perfect choices at any
 rating** (about 90% right at best at 99). Replaces today's pressure mode (qbread.cpp:705; the classic QB's copy at
 passplay.cpp:1599), which scanned all five receivers at once with perfect sight.
 

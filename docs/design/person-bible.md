@@ -47,6 +47,13 @@ design docs and both code sessions follow it.
 - **Timings carry the fraction** (Rob 2026-12-09, sweep B3): a timing set in ticks rounds at random (5.4 ticks: 5
   ticks 60% of the time, 6 ticks 40%), one roll when it's set, so every rating point counts; tick minimums become
   curves.
+- **Tuning values and calibration targets** (Rob 2026-12-09). A **tuning value** is a number the code uses directly
+  (a chance it rolls, a multiplier, a time, a distance); tuning changes it. A **calibration target** is a result
+  measured over many reps against a stated setup (a band table against a 75 opponent, a rate per touch, an
+  on-target rate); nothing rolls it, and the tuning values under it are moved until the measured result lands on it.
+  **Changing a calibration target changes the ruling** (a proposal, not tuning). Every number in a Locked entry
+  not labeled a calibration target is a tuning value. Under Rob's tuning rule, the target and the measured number
+  are the calibration target; the numbers moved are tuning values.
 
 ## Scales
 | Kind | Scale | Shown as |
@@ -221,7 +228,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Creation.** Rolled by Part 12's **arm roll**: centre = his group's average + 0.45 in for each inch of height
     over his group's height average; his own roll on top, clamped to the group's limits.
   - **Rating links at creation** (move only the centre of the rating's roll), per inch over his group's average
-    (under: the reverse): **press +2 per half inch** (+4 an inch; Rob 2026-12-09; marked for tuning). Nothing else: blocking, block shedding and
+    (under: the reverse): **press +2 per half inch** (+4 an inch; Rob 2026-12-09; a tuning value). Nothing else: blocking, block shedding and
     pass rushing come from their own ratings alone, never arm length (was none, 2026-12-06: arms act on the field
     directly, so other links would count twice).
   - **Derived sizes** (ruled with height): standing reach = 0.82 × height + arm length; QB release point = 0.82 ×
@@ -605,11 +612,11 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Who carries it.** Everyone, read for everyone on the field. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill. **One reaction lag for every "he sees it and moves" read: about 0.03 s at 99,
     0.12 s at 75, 0.25 s at 50, 0.35 s at 30** (Rob 2026-12-07: steep, so a slow reactor really stinks; a 50 is a
-    step late on every break). **Marked for tuning.** Read **once**: the lag is the only trigger read in a
+    step late on every break). **Tuning values.** Read **once**: the lag is the only trigger read in a
     reaction; what happens after he sees it belongs to the skill (at a man break the plant and drive is his coverage
     footwork against the receiver's route running; on a throw into a zone the break is zone coverage's). Fixed
     delays stay on top (the read steps before the pedal become a fixed time plus the lag). Chance reads (the timed
-    blitz, the hinge, the late read, the hot route) keep their own tuned slopes. **The QB** (marked for tuning):
+    blitz, the hinge, the late read, the hot route) keep their own tuned slopes. **The QB** (tuning values):
     throws up to 0.30 s before the break at 99; the look-off, 0.2 + 0.6 × trigger; 30% of where a throw is
     placed (Rob 2026-12-02).
   - **Creation.** Part 12's **mental roll** (talent link 0.55 for now; the role weight review at the end of #184 is
@@ -649,7 +656,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     (pursuit, moved 2026-12-07). **Not a QB rating** (reading the defense takes his read).
   - **Who carries it.** Everyone; read for defenders and rushers. Staff carry it (#163: shown, no effect).
   - **Standard.** 0–99, no drill, in seconds and chances, **steep** (Rob 2026-12-07: slow readers stink) and
-    **marked for tuning**:
+    **tuning values**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -660,7 +667,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     Fitting the right gap (0.35 + 0.55 × reading the offense today) re-tuned so a 50 misfits about 1 run in 3. The pump
     fake and the eye-follow on look-offs keep their slopes, re-tuned (the stunt, the blitz pickup and the right man
     moved to reading the defense).
-    **Concept recognition (new work, marked for tuning):** a zone defender who recognises the concept, about 0.2 + 0.5
+    **Concept recognition (new work, tuning values):** a zone defender who recognises the concept, about 0.2 + 0.5
     × reading the offense plus a bonus for opponent film study, gets a head start on its second route. Handing off the
     route and breaking on the throw stay zone coverage's.
   - **Creation.** Part 12's mental roll.
@@ -687,7 +694,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     (the skills: route running is how sharp the break is, zone coverage how well he plays the zone; scheme
     discipline is where).
   - **Who carries it.** Everyone, on every assignment. Staff carry it (#163: shown, no effect).
-  - **Standard.** 0–99, no drill. Every number **marked for tuning**; none absolute (today's "no busts at 75 and up"
+  - **Standard.** 0–99, no drill. Every number a **tuning value**; none absolute (today's "no busts at 75 and up"
     goes).
 
     | | 99 | 75 | 50 | 30 |
@@ -730,7 +737,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     false starts (penalty proneness), not lining up where he was told (scheme discipline).
   - **Who carries it.** Everyone; read for the QB, receivers, backs, the centre, the Mike and the safeties. Staff
     carry it (#163: shown, no effect).
-  - **Standard.** Chances, steep, **marked for tuning**, none absolute:
+  - **Standard.** Chances, steep, **tuning values**, none absolute:
 
     | Look | Who | Decision | 99 / 75 / 50 / 30 |
     |---|---|---|---|
@@ -776,7 +783,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     the screen, the passing concept: reading the offense); not before the snap (pre-snap); not working through the
     reads (progressions); not how late he moves once he knows (trigger).
   - **Who carries it.** Everyone; read for the QB, the catchers and the blockers. Staff carry it (#163).
-  - **Standard.** 0–99, no drill, **steep** and **marked for tuning**:
+  - **Standard.** 0–99, no drill, **steep** and **tuning values**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -815,7 +822,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     on a fake). Staff carry it (#163: shown, no effect).
   - **Standard.** One straight scale tied to the combine radar gun: **0.25 mph a point, 99 = 62 mph** (the combine
     record, Josh Allen 2018 and Joe Milton 2024: about once a decade; most combine QBs 52–58 mph). Checked against
-    published sources 2026-12-07; every number **marked for tuning**:
+    published sources 2026-12-07; every number a **tuning value**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -867,8 +874,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Standard.** Set by **on-target rate** (hits the receiver in stride, caught or not; not completion rate:
     completions come from the catch, contest and coverage), from a clean pocket, standing, on a bullet. Checked
     against published Sports Info Solutions figures 2026-12-07 (deep league average 52% in 2020, best starters
-    63–70%, worst 32–39%; 2024 rookie starters 80–83% short, 48–64% intermediate, 40–54% deep). Every number
-    **marked for tuning**:
+    63–70%, worst 32–39%; 2024 rookie starters 80–83% short, 48–64% intermediate, 40–54% deep). The on-target
+    rates are a **calibration target** (measured over many throws; the miss spread under them is the tuning value):
 
     | On target | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -904,7 +911,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Who carries it.** Everyone; read for whoever throws (the back on an option pass is nearly always moving).
     Staff carry it (#163).
   - **Moving.** Above 0.5 m/s (a drift counts), the cost growing with his speed to full at 5 m/s (today's, kept).
-  - **Standard.** At full speed, every number **marked for tuning**, **no flat top** (today a 99 lost almost nothing):
+  - **Standard.** At full speed, every number a **tuning value**, **no flat top** (today a 99 lost almost nothing):
 
     | At full speed | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -930,7 +937,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Who carries it.** Everyone; read for whoever throws. Staff carry it (#163).
   - **Felt heat, not real** (Rob 2026-12-08: a calm QB feels less, a shaky one's mechanics go early). Pocket
     presence sets how much heat he feels; this rating sets what that felt heat costs his throw.
-  - **Standard.** At full felt heat, every number **marked for tuning**, no flat top:
+  - **Standard.** At full felt heat, every number a **tuning value**, no flat top:
 
     | At full felt heat | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -959,7 +966,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     the back doesn't share the sell; no tipped fakes).
   - **Who carries it.** Everyone; read for the QB. Staff carry it (#163).
   - **Standard.** Seconds added to each fooled defender's time (half on the rushers' read of pass), with a per-play
-    swing of about ±0.05 s, **marked for tuning**: **+0.12 / 0 / −0.10 / −0.18 s** at 99 / 75 / 50 / 30. On top of
+    swing of about ±0.05 s, **tuning values**: **+0.12 / 0 / −0.10 / −0.18 s** at 99 / 75 / 50 / 30. On top of
     reading the offense's 0.1 / 0.25 / 0.5 / 0.7 s.
   - **The pump** (Rob 2026-12-08: it moves zone defenders toward the pump target, opening another man).
     - **Who moves:** every zone defender whose zone holds or borders the pump target, eyes on the QB, breaks toward
@@ -986,7 +993,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     throw or escape; **owns slipping a sack at arm's reach alone** (Rob 2026-12-07: pocket presence's term cut).
     Not feeling him or choosing the move (pocket presence), not breaking tackles past the line (break tackle).
   - **Who carries it.** Everyone; read for whoever holds the ball as a passer. Staff carry it (#163).
-  - **Standard.** A contest at arm's reach, one roll per rusher, every number **marked for tuning**:
+  - **Standard.** A contest at arm's reach, one roll per rusher, every number a **tuning value**:
     - **His base, continuous** (no 3% floor): **50 / 35 / 20 / 10%** at 99 / 75 / 50 / 30 (was 54 / 35 / 15 / 3%).
     - **The rusher's tackling scales it** (Rob 2026-12-08: tackling, not strength or weight; **top-heavy**, a 99
       tackler is fooled far less than a 75): × e^(−3.8 × (tackling − 0.75)) above 75, × e^(1.05 × (0.75 − tackling))
@@ -1015,7 +1022,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Definition.** The throwing motion: from his decision to throw to the ball out. Not when he decides
     (progressions, trigger), not the ball's speed (arm strength).
   - **Who carries it.** Everyone; read for whoever throws. Staff carry it (#163).
-  - **Standard.** Today's curve kept (15 − 16 × (r − 0.75) ticks at 60 a second), continuous, **marked for tuning**:
+  - **Standard.** Today's curve kept (15 − 16 × (r − 0.75) ticks at 60 a second), continuous, a **tuning value**:
     **0.19 / 0.25 / 0.32 / 0.37 s** at 99 / 75 / 50 / 30. No clean measured source found (2026-12-08); one
     biomechanics study gives about 0.21 s from front-foot contact to release (to verify). Snap-to-throw (league
     about 2.86 s, PFF) is time in the pocket, not this.
@@ -1048,7 +1055,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     beside or behind him). Pocket presence turns the real heat into the heat he feels; at felt heat 0.5 he leaves
     his reads for pressure mode (throw to the man open now, or throw it away) while he keeps moving.
   - **Standard.** 0–99, **no perfect decisions at the top** (Rob 2026-12-07: about 90% right at best), every number
-    **marked for tuning**:
+    a **tuning value**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1085,7 +1092,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Reads.** He works the concept's drawn read steps one at a time (a step is one receiver, or a key read on one
     defender choosing between two), half-field on symmetric concepts (he picks a side at the snap) and across the
     field on one-sided ones. Read types are still to be written (Passing Scheme Bible, "To expand: read types").
-  - **Standard.** 0–99, a real miss at 99, every number **marked for tuning**:
+  - **Standard.** 0–99, a real miss at 99, every number a **tuning value**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1116,7 +1123,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     returners, the QB scrambling **and in the pocket** (the QB's side of the strip sack). Not the hit (the
     tackler's), not recovering a loose ball.
   - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
-  - **Standard.** Fumbles per touch, steep, every number **marked for tuning**: one per **~400 / 130 / 70 / 40**
+  - **Standard.** Fumbles per touch, steep, a **calibration target** (the causes' chances under it are its tuning values): one per **~400 / 130 / 70 / 40**
     touches at 99 / 75 / 50 / 30 (today's curve was shallow: a 30 about 5× a 99). Calibrated to the league: about
     one RB fumble per 120 touches by 2020, one per 40 in the early '70s; the best career backs several hundred.
   - **The causes.** A **big hit** (a wrap closing over 4 m/s, today's); **the punch or rip** (new: while he's held, a
@@ -1138,7 +1145,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     around him after the catch, which way a tackler leans (the right juke). Not the moves (the juke ratings, break
     tackle, stiff arm), not how fast he cuts (quickness, change of direction).
   - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
-  - **Standard.** About 90% right at best at 99, no zero floor, every number **marked for tuning**:
+  - **Standard.** About 90% right at best at 99, no zero floor, every number a **tuning value**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1169,7 +1176,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     tackle − 0.75), +0.10 square, −0.05 from behind, less for a tackler going for the hit or a carrier's stiff arm,
     spin or truck; 5–95%. Out of a block or on a dive, an arm tackle at best.
   - **Standard: tearing free, a contest** scaled by the tackler's tackling, top-heavy (×0.40 / 1.0 / 1.3 / 1.6
-    against a 99 / 75 / 50 / 30 tackler, as break sack's), every number **marked for tuning**:
+    against a 99 / 75 / 50 / 30 tackler, as break sack's), every number a **tuning value**:
 
     | Tears out of an arm tackle (alone) | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1183,7 +1190,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     **momentum** × (0.25 + 0.75 × min(1, speed ÷ (0.55 × top speed))), full once he's moving at about 55% of his top
     speed (a back pressing the hole, not a dead sprint); **time with the ball** × (0.4 + 0.6 × min(1, time ÷ 0.6 s))
     after the catch or handoff (no tuck, no base yet).
-  - **Calibration.** The overall missed-tackle rate, yards after contact and yards after the catch. The sim's report
+  - **Calibration targets.** The overall missed-tackle rate, yards after contact and yards after the catch. The sim's report
     splits attempts in space and in traffic as a field only (Rob 2026-12-08: used only if published splits turn up).
   - **Creation.** Ball carrying's technical roll (Part 12).
   - **How it moves.** The technical column; fatigue (physical), momentum and rust.
@@ -1201,14 +1208,14 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Who carries it.** Everyone; read for whoever has the ball, a QB sneak included. Staff carry it (#163).
   - **Was.** The pile scaled only his momentum, × (1 + 0.6 × (leg drive − 0.75)): flat (a 99 only 14% over a 75),
     nothing once stopped, and no strength in it.
-  - **Standard**, every number **marked for tuning**:
+  - **Standard**, every number a **tuning value**:
     - **The pile push.** While held he pushes forward each moment with a force of his strength × his leg drive,
       against the tacklers' push (their strength × their drive) and their weight, on top of his momentum. A stopped
       back can still move the pile.
     - **Steeper.** Leg drive's factor × (1 + 1.2 × (rating − 0.75)): ×1.29 / 1.0 / 0.70 / 0.46 at 99 / 75 / 50 / 30.
     - **The truck.** Today's terms kept (drive 1.2 + 0.3 × leg drive; fewer wraps by the mass ratio × (0.25 + leg
       drive)), re-tuned with the new pile.
-  - **Calibration.** Yards after contact by position (backs about 2.8–3.0 a carry), checked against published figures.
+  - **Calibration targets.** Yards after contact by position (backs about 2.8–3.0 a carry), checked against published figures.
   - **Creation.** Ball carrying's technical roll (Part 12).
   - **How it moves.** The technical column; fatigue (physical), momentum and rust.
   - **One owner.** Pushing the pile and the truck. Tearing free: break tackle; staying up: balance; the force: strength.
@@ -1224,7 +1231,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     receiver with a mean stiff arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms).
   - **Who carries it.** Everyone; read for whoever has the ball. Staff carry it (#163).
   - **Ball hand.** He may have to switch the ball to the far arm first; details to come in the Tackling Bible (#179).
-  - **Standard**, every number **marked for tuning**:
+  - **Standard**, every number a **tuning value**:
     - **One factor:** sa = 1 + 1.5 × (stiff arm − 0.75), ×1.36 / 1.0 / 0.63 / 0.33 at 99 / 75 / 50 / 30, drives the
       miss (+0.10 × sa), the wrap (−0.25 × sa) and the shove.
     - **The shove:** a base force × his strength × sa (today a flat 900 + 900 × stiff arm N). The tackler's weight and
@@ -1261,7 +1268,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Was.** 0.94 + 0.05 × hands less the costs: a clean ball dropped 1 / 2.25 / 3.5 / 4.5% at 99 / 75 / 50 / 30,
     nearly flat. Published drop rates on catchable targets (PFF) run about 1.3% for the best receivers' seasons to
     about 10% for the worst of the top ones, the extremes 17–20%.
-  - **Standard.** A clean-ball drop rate by catching, continuous (no flat top or floor), **marked for tuning**:
+  - **Standard.** A clean-ball drop rate by catching, continuous (no flat top or floor), a **tuning value**:
 
     | Catching | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1327,7 +1334,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Scouting.** No drill; read from tape: **"Strong hands in traffic"** (+3–5), **"Holds on through contact"**
     (+6), **"Catches through anything"** (elite), **"Loses it to the punch"** (−3–5), **"Drops it when hit"** (−6).
   - **Value.** Role weights stay until the role weight review.
-  - **Display.** A number. All numbers **marked for tuning**.
+  - **Display.** A number. All numbers are **tuning values**.
   - Code changes: proposals/184-code-changes.md.
 - **Boxing out** (a mechanic, no rating of its own). **Locked 2026-12-09** (Rob, #184 ruling).
   - **Definition.** With the ball in the air, the two nearest where it comes down fight for position: who is between
@@ -1341,8 +1348,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     Each reads **hand fighting against route squeeze** (about 50%), **strength × weight** (the pile's physics; mass
     at contact is allowed, the size ruling under arm length) (about 30%) and **balance** holding his feet (about 20%).
     **Height and arm length are not in it:** reaching for the ball is the catch's.
-  - **Results**, when the ball arrives, same size, other ratings 75, against a 75 route squeezer (every number
-    **marked for tuning**; each 10 lb of weight difference about 2 points):
+  - **Results**, when the ball arrives, same size, other ratings 75, against a 75 route squeezer (a **calibration target**: the 0.1 s
+    contests under it are the tuning values; each 10 lb of weight difference about 2 points):
 
     | Hand fighting | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1405,7 +1412,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Scouting.** No drill; read from tape: **"Adjusts to bad balls"** (+3–5), **"Makes the circus catch"** (+6),
     **"80-20 ball winner"** (elite), **"Loses 50-50 balls"** (−3–5), **"Only catches it in stride"** (−6).
   - **Value.** Role weights stay until the role weight review.
-  - **Display.** A number. All numbers **marked for tuning**.
+  - **Display.** A number. All numbers are **tuning values**.
   - Code changes: proposals/184-code-changes.md.
 - **Ball tracking** (`ball_tracking`). Adjusting to the deep ball in the air. Locked 2026-11-23 (#89). **Parked
   2026-12-08** (Rob) until the Passing Scheme Bible's review of the catch's costs: the placement cost, the adjustment
@@ -1425,7 +1432,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     (#163).
   - **Which depth.** The break's **actual depth on the play** (short under 10 yd, medium 10–19, deep 20+, accuracy's
     bands), not the route type; a vertical with no break reads deep; flats, screens and swings short.
-  - **The effects**, each **tunable**, all continuous (no clamps):
+  - **The effects**, each a **tuning value**, all continuous (no clamps):
     1. **Speed into the break:** he keeps more speed as he cuts (top × (0.25 + 0.75 × the turn's cosine + 0.25 ×
        rating) today: 50 / 44 / 38 / 33% of top on a 90 deg cut). Kept.
     2. **Plant force at the break:** a sharper cut (× (1 + 0.6 × rating) today). Kept.
@@ -1434,13 +1441,13 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
        defender react worse). **The first thing to switch on if the defense is too good**; the first to reduce if
        receivers are too good.
     5. **The short-throw catch window:** replaced by **boxing out** (Locked 2026-12-09), not stacked.
-    6. **Catching in stride:** kept, tunable (the flat bottom below about 55 made continuous); how much speed any
+    6. **Catching in stride:** kept, a tuning value (the flat bottom below about 55 made continuous); how much speed any
        catch costs is the Passing Scheme Bible's rework of the catch's costs.
   - **Route savvy** (Passing Scheme Bible): the savvy version at **60 / 40 / 17 / 5%** at 99 / 75 / 50 / 30 (Rob 2026-12-08: cut from 90 / 60 / 25 / 8 so even a 99 runs the plain route often) by his
     rating at that depth (replaces #175's 50 / 70 / 90). **Savvy is design, not fakes** (Rob 2026-12-08): each is a
     real change in path, footwork or speed, and the defender reacts with his own ratings. No savvy on the slant (its
     edge is release) or the stick-nod.
-  - **Calibration.** Separation at the throw and at the catch by depth against published tracking figures (about 3 yd
+  - **Calibration targets.** Separation at the throw and at the catch by depth against published tracking figures (about 3 yd
     at the catch, league).
   - **Creation.** Each depth its **own random technical roll** (Part 12), independent; no body leans (Rob 2026-12-08:
     quick receivers who can't run short routes, slow ones who stack well). **To test:** outliers (extreme gaps between
@@ -1464,7 +1471,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     included. Staff carry it (#163).
   - **Was.** Man press only: a whiff roll (flat below about 57) and a mild delay; the release side never read.
   - **Standard: one contest at the line**, his release against the defender's **press**, five outcomes, against a
-    75 presser (rows rounded), every number **marked for tuning**:
+    75 presser (rows rounded), every number a **tuning value**:
 
     | Release | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1499,7 +1506,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Was** (`coverage.cpp:1012`). Man on verticals only; the defender's chance held between 5% and 90%; any win a
     93% cap (88% pinned at the sideline); the ride always toward the sideline; an unsent squeeze never contested.
   - **Standard: a contest every 0.5 s on the stem**, five outcomes, against a 75 route squeezer (rows rounded), no
-    clamps, every number **marked for tuning**:
+    clamps, every number a **tuning value**:
 
     | Hand fighting | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1559,7 +1566,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Was** (`drill.cpp`): punch force 1300 N × (1 + 1.6 × (power − 0.75)), no floor (negative below about 12: a
     pull); a counter bonus against swim and long arm; a back's strength (strength + power) / 2 + 5, power counted
     twice; read through the line squeeze (99 as 89).
-  - **Standard**, every number **marked for tuning**:
+  - **Standard**, every number a **tuning value**:
 
     | Pass block power | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1593,7 +1600,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Was** (`drill.cpp`, through the line squeeze): first contact technique against technique rush ± 0.3 at
     random (a 30 never won it), the speed rusher tilting it on the edge; a counter bonus against every move, held
     between 5% and 95%; the random punch 1.2% a tick for everyone; a "finesse" average read for no effect.
-  - **Standard**, every number **marked for tuning**:
+  - **Standard**, every number a **tuning value**:
 
     | Pass block technique | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1628,7 +1635,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     end's footwork never reached his body.
   - **Standard: the race to the corner.** One contest when an edge rusher speed-rushes: footwork against speed rush,
     their real speed still in the physics. One continuous margin at the corner; the rows are its bands. Against a 75
-    speed rusher, every number **marked for tuning**:
+    speed rusher, a **calibration target**:
 
     | Pass block footwork | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1646,7 +1653,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     him; one stepping up leaves him chasing). Even: the same choices, or a dip or dip and rip (footwork's counter).
     On his hip: he finishes the bend; the tackle's recovery is footwork again; pressure late. **The tackle's position
     carries over:** set wide and moving, speed to power hits him harder; turned on the hip, an inside counter is
-    easier to stop (tuning). Blocks break and re-form until the ball is out or the play ends.
+    easier to stop (a tuning value). Blocks break and re-form until the ball is out or the play ends.
   - **Inside: the race to the gap** (Rob 2026-12-09): a guard or center setting short against a quick interior
     rusher (across his face or into the gap before he's set). **Its own four bands** (Rob 2026-12-09, with speed
     rush): walled off / even / half a man / through clean (the table under speed rush); no corner to lose inside.
@@ -1681,7 +1688,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     strength; the physical drive from strength alone; a held defender's push a flat 0.45; the defender's anchor half
     of one roll term, no physical effect; kick-outs and traps no power at all.
   - **Standard: the push.** One margin, run block power against the defender's **anchor**, strength and weight under
-    it in the physics; how far the line moves in five bands. Against a 75 anchor, every number **marked for tuning**:
+    it in the physics; how far the line moves in five bands. Against a 75 anchor, a **calibration target**:
 
     | Run block power | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1722,7 +1729,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     a "hold" value (technique and strength against shedding and strength) setting the blocked defender's arm tackle;
     climbing rolled footwork and technique together against a linebacker's speed and shedding (3%–70%).
   - **Standard: the sustain.** One contest, technique against block shedding, deciding when he gets off. Against a 75
-    shedder, every number **marked for tuning**:
+    shedder, a **calibration target**:
 
     | Run block technique | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1761,7 +1768,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     line; **against reading the offense and trigger** off the ball (a linebacker who reads it fast and triggers early
     scrapes over or fits before the climber arrives; a slow or wrong read gives him position); body ratings in the
     physics. **Each block sets its difficulty** (the reach hardest, the drive easiest: Offense Bible, Blocks (TBD)).
-    Against a 75 defender on an average block, every number **marked for tuning**:
+    Against a 75 defender on an average block, a **calibration target**:
 
     | Run block footwork | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1775,7 +1782,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Penetration is the Beaten band** (Rob 2026-12-09): **the engage roll is gone.** Each part of a run block has
     one owner: footwork position (penetration included), technique staying on (the sustain), power the push.
   - **Pulls:** footwork is how cleanly he gets out of his stance and onto his path: about 0 / 0.05 / 0.12 / 0.2 s
-    added at 99 / 75 / 50 / 30 (tuning); body speed carries the rest.
+    added at 99 / 75 / 50 / 30 (tuning values); body speed carries the rest.
   - **Climbing:** footwork is the angle on the linebacker (arrival); technique then lands and sustains.
   - **Grip and turn rate** stay; the 2.3 m reach stays the same for everyone (contact distances are).
   - **Creation.** Blocking's technical roll (Part 12).
@@ -1803,7 +1810,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     hold length), grip and drive held between fixed limits; linemen in space counted as 0 (only motor mattered); the
     approach read no rating; the wall code overwrote a tight end seal's grip; no holding.
   - **Standard: the approach**, against the defender's block shedding (avoiding the block), both bodies in the
-    physics. Against a 75 shedder, every number **marked for tuning** (a calibration target under blocking contact):
+    physics. Against a 75 shedder, a **calibration target** (blocking contact):
 
     | Blocking in space | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1811,7 +1818,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | **Gets a piece** (late or off-angle: he slows him; the defender can still work past) | 33% | 40% | 44% | 45% |
     | **Whiffed** (overruns or misses him) | 7% | 15% | 24% | 33% |
 
-  - **It settles into a regular block** (Rob 2026-12-09): about 0.5 s locked, or both slowed (tuning); then run block
+  - **It settles into a regular block** (Rob 2026-12-09): about 0.5 s locked, or both slowed (tuning values); then run block
     technique against shedding (the sustain) and run block power against anchor (the push). Gets a piece settles
     half-on, leaning toward a shed. A defender who won't take him on never settles: it stays the approach and the
     mirror (Defense Bible: take on or avoid).
@@ -1847,8 +1854,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     Staff carry it (#163).
   - **Was.** Edge rushers only: the drive before contact ×(1 + 0.6 × (speed rush − 0.75)); a tilt in the first hand
     fight (removed with pass block technique); no effect inside or for blitzers; no speed moves.
-  - **The edge race from his side** (against a 75 pass block footwork; the mirror of footwork's table; a calibration
-    target, every number **marked for tuning**):
+  - **The edge race from his side** (against a 75 pass block footwork; the mirror of footwork's table; a **calibration
+    target**):
 
     | Speed rush | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1858,8 +1865,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | **On his hip** | 33% | 18% | 8% | 3.5% |
     | **Beats him clean** | 25% | 7% | 2% | 0.5% |
 
-  - **The race to the gap** (inside; Rob 2026-12-09: no corner to lose; a calibration target, every number
-    **marked for tuning**):
+  - **The race to the gap** (inside; Rob 2026-12-09: no corner to lose; a **calibration target**):
 
     | Speed rush | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1868,11 +1874,11 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | **Half a man** (his shoulder through; the guard on his side: the ride) | 32% | 22% | 13% | 8% |
     | **Through clean** (in the gap before the guard sets: quick pressure up the middle) | 18% | 8% | 4% | 2% |
 
-  - **Finishing the corner** (Rob 2026-12-09): speed kept turning to the QB, about **90 / 80 / 65 / 55%** at 99 / 75 /
+  - **Finishing the corner** (Rob 2026-12-09): speed kept turning to the QB, about **90 / 80 / 65 / 55%** (**tuning values**) at 99 / 75 /
     50 / 30, his body (change of direction, balance) under it. A great bender flattens to the QB; a stiff one drifts
     wide and gets pushed past even after winning.
   - **Speed moves:** the mirror of footwork's counter: the chance a 75 footwork tackle stops his move, read in time,
-    about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30; speed rush also sets how quickly the move develops.
+    about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30 (**tuning values**); speed rush also sets how quickly the move develops.
   - **Get-off** sets the head start (its entry). **Against a double:** scaled by double teams.
   - **Creation.** Pass rush's technical roll (Part 12).
   - **How it moves.** The technical column; fatigue (technical), momentum and rust.
@@ -1892,9 +1898,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Was.** Bull and long arm drive and windup read it; a skill term in the counter roll; capped at double teams
     (replaced by retention); push-pull, hump and speed to power not built; the move mix by alignment.
   - **Beating the punch** (the mirror of pass block power's counter): the chance a 75 pass block power stops his
-    bull or long arm, read in time, about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30.
+    bull or long arm, read in time, about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30 (**tuning values**).
   - **The push and the shed**, against the blocker's anchor (strength and weight underneath). Against a 75 anchor, a
-    calibration target, every number **marked for tuning**:
+    **calibration target**:
 
     | Power rush | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1928,10 +1934,10 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Was.** A tilt in the first hand fight (removed with pass block technique); a term in the counter roll for hand
     moves; spin and swim built, the rest not.
   - **First contact** (whose hands land first; the mirror of pass block technique's): against a 75 pass block
-    technique he wins it **85 / 50 / 15 / 5%** at 99 / 75 / 50 / 30.
+    technique he wins it **85 / 50 / 15 / 5%** at 99 / 75 / 50 / 30 (**tuning values**).
   - **Beating the counter:** the chance a 75 technique blocker stops his hand move, read in time, about
-    **16 / 34 / 54 / 66%**.
-  - **The move's result**, when it isn't stopped, against a 75 pass block technique:
+    **16 / 34 / 54 / 66%** (**tuning values**).
+  - **The move's result**, when it isn't stopped, against a 75 pass block technique (a **calibration target**):
 
     | Technique rush | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1984,7 +1990,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     bonuses (+0.25 to the counter roll; the push from the helper's strength alone) and power rush capped at double
     teams (a `min`, a squeeze).
   - **Standard.** While two men are on him, his **anchor, block shedding, power rush, technique rush and speed rush**
-    play at a share of their value (every number **marked for tuning**):
+    play at a share of their value (**tuning values**):
 
     | Double teams | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -2002,7 +2008,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     knowing when to climb), leaning toward the weaker partner (about 60/40). The climber's footwork then takes the
     angle on the linebacker.
   - **On a run**, against a 75 defender with 75 double teams, both blockers at the rating shown (both tables a
-    calibration target, every number **marked for tuning**):
+    **calibration target**):
 
     | Both blockers' power (the push, against anchor × retention) | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -2053,7 +2059,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     comebacks). A miss toward the receiver is an overrun (level or past him), never a tighter trail; bodies keep
     at least about 0.7 m apart. A bad cover man tries to be in the right spot and fails; playing soft on purpose
     is the call's or a style's, never the rating. **Speed decides whether he can stay there.**
-  - **Standard.** 0–99, **marked for tuning**:
+  - **Standard.** 0–99, **tuning values**:
 
     | | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -2098,7 +2104,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     driven toward the sideline. Now hand fighting's contest: every route from 5 yd to the break (man, match, zone
     defenders carrying him); caps of 97%, 93% or 88% of the defender's speed (Hands on, Ridden, Smothered); the push
     toward the defender's leverage side.
-  - **Standard, from his side**, against a 75 hand fighter (rows rounded), every number **marked for tuning**:
+  - **Standard, from his side**, against a 75 hand fighter (rows rounded), every number a **tuning value**:
 
     | Route squeeze | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -2226,7 +2232,7 @@ payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
     2026-12-07). Not his own bounce-back from his mistakes (resilience), not evening out swings both ways
     (consistency), not effort (motor). Kept out of role grades and overalls (personality, not ability).
   - **Who carries it.** Everyone, players and staff (#163; what it means for coaches is for the staff audit).
-  - **Standard.** 1–20. Marked for tuning:
+  - **Standard.** 1–20. Tuning values:
     - **Momentum against:** his dip ×(1 − lead × (leadership − 10) / 10), lead about 0.5–0.6 (×0.4–0.5 at 20);
       resilience no longer shrinks this dip (split, Rob 2026-12-07); consistency still evens out both ways.
     - **His big play's swing:** boosted continuously from 10 (was from 12), the full boost at 20.
@@ -2254,7 +2260,7 @@ payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
     longer stretches them). A loafed play (morale) is no effort for one snap. Kept **out of role grades and
     overalls** (personality, not ability).
   - **Who carries it.** Everyone; read on the field for everyone; staff carry it too (#163).
-  - **Standard.** 1–20, **marked for tuning**:
+  - **Standard.** 1–20, **tuning values**:
 
     | | 20 | 15 | 10 | 6 |
     |---|---|---|---|---|
@@ -2263,7 +2269,7 @@ payday), not a trait. Each Locked 2026-11-16 (02 2b), readers 2026-11-19 (#27).
     | Keeps working a block once the play has passed him | ×1.24 | ×1.0 | ×0.75 | ×0.55 |
     | A lineman chasing to the ball (continuous, no flat top) | 100% | 92% | 85% | 79% |
 
-    **Buy-in** sets his effort on the day: ×0.80 to ×1.10 of his motor in games (marked for tuning); the trait itself
+    **Buy-in** sets his effort on the day: ×0.80 to ×1.10 of his motor in games (a tuning value); the trait itself
     never moves with buy-in. A loafed play takes it to nothing for that snap.
   - **Creation.** The personality roll (archetype profile or the free-trait curve); the Grinder and Competitor
     archetypes list it high.
@@ -2970,7 +2976,7 @@ Clamped to 0–99.
 - The men in the trenches and the fullback bunch high; receivers, corners and specialists have the widest curves.
 - Staff: Not set (#163, shown, no effect).
 
-## Arm strength roll (Locked 2026-12-07, Rob; placeholders, marked for tuning)
+## Arm strength roll (Locked 2026-12-07, Rob; placeholders, tuning values)
 Drill: the radar gun (99 = 62 mph, 0.25 mph a point). Spread = (elite − typical) ÷ 1.96, so elite is the best 2.5%
 and the ceiling (about 1 in 1,000) is typical + 3.09 spreads, at most 99. No body link; talent lifts it lightly.
 Clamped to 0–99. Check: about one 62 mph arm a decade.

@@ -5,7 +5,8 @@ file because it's large. Once built, the Offense
 Bible (Runs and Blocking, Protection) and the Defense Bible (Pass Rush, Run Defense) point here for how every block
 physically works; they keep what each block and each answer is._
 
-Every number here is **marked for tuning** (tuned only at the end, with everything else).
+Every number here is a **tuning value** (tuned only at the end, with everything else). The band tables B9 turns
+into **calibration targets** stay in the Person Bible.
 
 ## B1. The rule in one line
 
