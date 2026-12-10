@@ -933,7 +933,9 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     First contact (drill.cpp:594) a curve, 85 / 50 / 15 / 5%, inside hands shifting the sustain. Climbing
     (passplay.cpp:1282-1285, the seal's 2958): footwork for arrival, technique for the sustain. Holding chance in the
     two shed bands from penalty proneness (today only on a run_beaten or a torn link). Penetration moves to run block
-    footwork's entry.
+    footwork's entry. **Amended 2026-12-10 (item 28):** the five bands become a per-tick shed chance with a
+    time-to-get-off calibration table; "finishes" becomes the seal (plus a designed-angle bonus); holding when he's
+    losing the sustain.
 20. **Run block footwork** (Locked 2026-12-09): **the position contest** (new): at the snap for every in-line run
     block, footwork against get-off (on the line) or reading the offense and trigger (off the ball), in five bands
     (wins clean / fit / even / late / beaten; the Person Bible table), each block type scaling its difficulty
@@ -986,3 +988,13 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     together); the head start through the physics, no bonus; the stunt's looper starts on get-off (pressure.cpp:74
     read speed); take get-off out of the lineman footwork slot (traction and turn rate, drill.cpp:109-114,
     sim_team.h:296; the blitzer pickup, passplay.cpp:4625).
+28. **Block shedding** (Locked 2026-12-10; amends item 19): replace the run engage roll's shed (drill.cpp:567-625,
+    the 2%-50% clamp, the hold against strength) with **the sustain as a per-tick shed chance** (time to get off a
+    calibration target; run block technique's table the mirror); **the seal** (20 / 8 / 3 / 1% on a straight drive
+    block plus a designed-angle bonus from blocking contact's angle) and **driven off the ball** (run block power's
+    push, about 2 yd); a run's hands stop reading shedding alone (drill.cpp:594). **The shed side:** his fit's
+    shoulder before the read, toward the ball after it, across the blocker's face costing extra. **The switch from
+    rushing:** a blocked rusher keeps his rush ratings until the QB tucks it to run or the ball is caught, handed
+    off, fumbled or intercepted, seen after reading the offense's new row (0.20 / 0.30 / 0.45 / 0.60 s) and his
+    trigger lag. **Avoiding in space** is the mirror of item 23's approach. Remove the blitzer stand-ins
+    (passplay.cpp:2968-2969). Special teams scores (game.cpp:1244-1246) wait for the role weight review.

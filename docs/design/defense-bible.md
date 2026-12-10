@@ -75,4 +75,7 @@ Waiting items, each pointing to where it came from. Each moves into its section 
   approach contest (his quickness and shedding against the blocker's footwork in space); slipping him frees him but
   usually out of his lane (a cutback, a bigger crease); failing leaves him caught side-on, worse than taking it
   square. The trade: his body against the run's shape. The tendency to define in the Person Bible.
+- **The shoulder he plays on a block** (Rob 2026-12-10, from block shedding), Run Defense, with the run fits (#135):
+  before he reads the ball a blocked defender plays the shoulder his fit sets (the force player's outside arm free,
+  the spill player's inside); once he reads it he sheds toward the ball (Person Bible, block shedding, Locked).
 - Release ruling's note (Person Bible, 2026-12-08): zone jams and collisions as new defensive behavior; press or off by matchup (with Situational).

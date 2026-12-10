@@ -663,6 +663,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | A box defender reads run | 0.25 s | 0.35 s | 0.50 s | 0.65 s |
     | A rusher reads pass | 0.40 s | 0.55 s | 0.70 s | 0.85 s |
     | Fooled by a fake (on top of the fake) | 0.1 s | 0.25 s | 0.5 s | 0.7 s |
+    | A blocked rusher reads the tuck or the catch (added 2026-12-10, block shedding) | 0.20 s | 0.30 s | 0.45 s | 0.60 s |
 
     Fitting the right gap (0.35 + 0.55 × reading the offense today) re-tuned so a 50 misfits about 1 run in 3. The pump
     fake and the eye-follow on look-offs keep their slopes, re-tuned (the stunt, the blitz pickup and the right man
@@ -1718,7 +1719,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     defender's technique is his shedding − 20; the double's roll reads technique rush, not block shedding; the TE
     seal's penetration stuck at its 2% floor and its shed counting the edge twice; seal blocks never draw holding.
   - Code changes: proposals/184-code-changes.md.
-- **Run block technique** (`run_block_technique`). **Locked 2026-12-09** (Rob, #184 ruling).
+- **Run block technique** (`run_block_technique`). **Locked 2026-12-09** (Rob, #184 ruling); **amended 2026-12-10**
+  (Rob, with block shedding: the sustain is time to get off, finishing is sealing).
   - **Definition.** Hands, leverage and sustaining in run blocking: landing inside hands, keeping the defender
     engaged and steering him, finishing the block. Against **block shedding** (the run pairing). Not the push (run
     block power), not getting there or the gap (run block footwork), not blocks in space (blocking in space).
@@ -1728,25 +1730,30 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     mixed with power, strength and anchor; first contact technique against shedding ± 0.3 at random (a hard floor);
     a "hold" value (technique and strength against shedding and strength) setting the blocked defender's arm tackle;
     climbing rolled footwork and technique together against a linebacker's speed and shedding (3%–70%).
-  - **Standard: the sustain.** One contest, technique against block shedding, deciding when he gets off. Against a 75
-    shedder, a **calibration target**:
+  - **Standard: the sustain** (amended 2026-12-10). One contest, technique against block shedding, as a **chance on
+    every tick** while engaged (**tuning values**). Time until the defender gets off, against a 75 shedder, a
+    **calibration target**:
 
     | Run block technique | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
-    | **Finishes him** (sustained and steered out of the play) | 20% | 8% | 3% | 1% |
-    | **Sustains** (held until the runner is past) | 45% | 37% | 25% | 15% |
-    | **Late shed** (off as the runner passes: an arm tackle or a chase) | 22% | 27% | 30% | 28% |
-    | **Sheds at the hole** (off as the runner arrives: a tackle in the hole) | 10% | 19% | 26% | 32% |
-    | **Quick shed** (off almost at once: in the backfield) | 3% | 9% | 16% | 24% |
+    | Off by 0.5 s | 3% | 9% | 16% | 24% |
+    | Off by 1 s | 12% | 28% | 40% | 52% |
+    | Off by 2 s | 30% | 50% | 62% | 74% |
+    | Off by 3 s | 45% | 65% | 76% | 86% |
+    | Still blocked at 3 s | 55% | 35% | 24% | 14% |
 
-    The defender's block shedding shifts it the other way.
+    The defender's block shedding shifts it the other way (block shedding's table). **What the time means comes from
+    the play** (block shedding). **Seals him** (his body between the defender and the runner's path, while engaged)
+    on a straight drive block: 20 / 8 / 3 / 1% at 99 / 75 / 50 / 30, a **calibration target** (was "finishes him");
+    **a designed angle adds to it** (down block, reach, kick-out: from blocking contact's angle, the ride and the side
+    hit; the bonus a **tuning value**). **Driven off the ball** is run block power's push, not technique's.
   - **First contact** as in pass blocking (Rob 2026-12-09): about 85 / 50 / 15 / 5% at 99 / 75 / 50 / 30 against a
     75 shedder; inside hands shift the sustain his way.
   - **The sustain replaces** the engage roll's shed and the "hold" value: sustained, the defender can barely reach the
-    runner; in the late-shed band an arm tackle is his chance.
+    runner; a shed as the runner passes gives at most an arm tackle.
   - **Climbing** in phases: footwork gets him there, technique lands and sustains the linebacker.
   - **Penetration** before the block forms is footwork's (against get-off and quickness).
-  - **Holding:** in the two shed bands a beaten blocker may grab, read from penalty proneness.
+  - **Holding:** when he's losing the sustain a beaten blocker may grab, read from penalty proneness.
   - **Pad level** stays (a mild leverage edge, continuous).
   - **Creation.** Blocking's technical roll (Part 12).
   - **How it moves.** The technical column; fatigue (technical), momentum and rust.
@@ -1824,7 +1831,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     mirror (Defense Bible: take on or avoid).
   - **Contact is the collision** (blocking contact): momentum plus the pop; the approach trades speed for control.
   - **Returns** keep the coaching edge; **motor** stays as how long he keeps finishing (effort).
-  - **Holding** on a whiff and in the shed bands, from penalty proneness.
+  - **Holding** on a whiff and when he's losing the sustain, from penalty proneness.
   - **The tight end seal** is an in-line block; the wall code stops overwriting it.
   - **Creation.** Blocking's technical roll (Part 12).
   - **How it moves.** The technical column; fatigue (technical), momentum and rust.
@@ -1998,10 +2005,63 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 
 ## 9. Run defence
-- **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**
-  **To review with this entry** (Rob 2026-12-09, from blocking in space): avoiding a block (the defender's side of
-  the space approach) is part of shedding; whether a defender takes a block on or avoids it is his fit and a
-  tendency to define (a willingness to take on blocks). Defense Bible, To define.
+- **Block shedding** (`block_shedding`). **Locked 2026-12-10** (Rob, #184 ruling).
+  - **Definition.** **Getting off a block to tackle a ball carrier**, and avoiding a block in space. The defender's
+    side of run block technique (the sustain) and blocking in space (the approach). Not holding his ground (anchor),
+    not seeing the play (reading the offense), **not getting past a blocker to a QB who's still a passer** (speed,
+    power and technique rush: the rush gets to the passer, shedding gets to the runner; Rob 2026-12-10).
+  - **Who uses it.** Any defender a blocker gets to, each on his own card. Staff carry it (#163).
+  - **When it's read.** Whenever he's blocked and his target is a ball carrier: runs, screens, after a completion,
+    returns, turnovers, and the QB once he tucks it. **The switch from rushing** comes when the QB **tucks the ball to
+    run** (his decision to run, Part 4; rolling out or sliding while still a passer keeps the rush), or the ball is
+    caught, handed off, fumbled or intercepted. **He has to see it:** a blocked rusher reads the tuck or the catch
+    (reading the offense, 2026-12-10 row), then his trigger lag; until then he's still rushing.
+  - **Was** (`drill.cpp`, `passplay.cpp`, `kickplay.cpp`): half of the run engage roll (shedding against the
+    blocker's technique, his hold against strength; the shed chance clamped 2%–50%; drill.cpp:567-625); a run's
+    hands read his shedding (drill.cpp:594); the wall rolls (passplay.cpp:1265, 1284, 2959) and return blocks
+    (kickplay.cpp:438) on speed plus shedding, already ruled out by blocking in space; the blitzer stand-ins
+    (passplay.cpp:2968-2969: technique shedding − 20, strength from hit power and shedding).
+  - **Standard: the sustain.** A **chance on every tick** while he's engaged, so a longer block gives him more
+    chances (the per-tick chance: **tuning values**). Time to get off, against a 75 run block technique, a
+    **calibration target**:
+
+    | Block shedding | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Off by 0.5 s | 24% | 9% | 3% | 1% |
+    | Off by 1 s | 50% | 28% | 13% | 7% |
+    | Off by 2 s | 75% | 50% | 30% | 18% |
+    | Off by 3 s | 88% | 65% | 42% | 28% |
+    | Still blocked at 3 s | 12% | 35% | 58% | 72% |
+
+    **What the time means comes from the play** (Rob 2026-12-10): on a dive 1 s is a tackle in the hole; on a toss
+    away from him a 3 s block doesn't matter. **The blocker's wins while engaged:** **sealed** (his body between the
+    defender and the runner's path: he can't reach the runner until the runner is past unless he works back across;
+    run block technique's) and **driven off the ball** (pushed back about 2 yd or more, a **tuning value**; run block
+    power's push, not a new roll). A shed as the runner passes gives at most an arm tackle (break tackle).
+  - **Which side he sheds to** (Rob 2026-12-10; costs are **tuning values**). Before he reads the ball, he plays the
+    shoulder his fit sets (the force player keeps his outside arm free; to define with the run fits). Once he reads
+    where the runner is going, he sheds toward the ball: his free side is easier, **across the blocker's face costs
+    extra**, and that's how blockers seal him. If the play goes away, he sheds and chases (pursuit).
+  - **Avoiding a block in space.** The mirror of blocking in space's approach, against a 75 blocking in space, a
+    **calibration target**:
+
+    | Block shedding | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Caught square | 22% | 45% | 60% | 70% |
+    | Only gets a piece of him | 45% | 40% | 33% | 26% |
+    | Makes him whiff | 33% | 15% | 7% | 4% |
+
+    After about 0.5 s locked on it settles into a regular block and the sustain above.
+  - **Doubles:** scaled by double teams. **Holding:** a losing blocker may grab (penalty proneness). **Taking a block
+    on or avoiding it:** his fit plus a tendency, Defense Bible, To define.
+  - **Creation.** Run defense's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Getting off the block to the runner.
+  - **Scouting.** No drill; read from tape: **"Gets off blocks"** (+3–5), **"Sheds quickly"** (+6), **"Elite block
+    shedder"** (elite), **"Stays blocked"** (−3–5), **"Swallowed by blocks"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Tackling** (`tackling`). Tackles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hit power** (`hit_power`). Big hits, forced fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pursuit** (`pursuit`). Angles to the carrier: the ability (motor is the effort). Locked 2026-11-23 (#89). **Audit: pending.**
