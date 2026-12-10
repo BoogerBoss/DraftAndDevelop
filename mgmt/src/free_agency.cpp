@@ -123,11 +123,14 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
         const Json& B = F(w).at("budget");
         const double appetite = B.value("starAppetite", 0.5) * ((ph.get("aggressive") + ph.get("win_now")) / 2.0 - 10.0) / 10.0;
         std::vector<std::pair<double, std::string>> targets;
+        std::map<std::string, double> worstMemo; // the list is built before any offer: its weakest starter at a group is fixed
         for (const auto& id : pool) {
             const Player* p = w.player(id);
             if (!p || p->age > 33) continue;
             const double v = w.value(*p, team);
-            const double gain = v - worst_starter(w, team, p->group);
+            auto wm = worstMemo.find(p->group);
+            if (wm == worstMemo.end()) wm = worstMemo.emplace(p->group, worst_starter(w, team, p->group)).first;
+            const double gain = v - wm->second;
             if (gain <= 0 && need_gap(w, team, p->group) <= 0) continue;
             if (p->age >= F(w).at("late").value("starterOnlyAge", 31) && gain < F(w).at("late").value("starterGain", 0.0)) continue; // a depth veteran waits for the late market (#184)
             const double perM = player_value(w, team, *p).value / std::max(0.5, static_cast<double>(market_apy(w, *p, s)) / 1e6);

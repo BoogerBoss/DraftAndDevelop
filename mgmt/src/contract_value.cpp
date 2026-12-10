@@ -130,9 +130,7 @@ double self_belief(const World& w, const Player& p, int yearsAhead)
 
 Money market_apy_at(const World& w, const Player& p, int season, double overall)
 {
-    Player q = p;
-    q.overall = static_cast<int>(std::lround(std::clamp(overall, 1.0, 99.0)));
-    return market_apy(w, q, season);
+    return market_apy_as(w, p, season, static_cast<int>(std::lround(std::clamp(overall, 1.0, 99.0))));
 }
 
 std::string position_key(const Player& p)

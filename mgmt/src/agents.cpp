@@ -190,6 +190,11 @@ std::string relation_word(const World& w, double score)
 
 double agent_team_relation(const World& w, const std::string& playerId, const std::string& team)
 {
+    return agent_team_relation(w, playerId, team, nullptr);
+}
+
+double agent_team_relation(const World& w, const std::string& playerId, const std::string& team, const std::vector<std::string>* clients)
+{
     const Agent* a = agent_for(w, playerId);
     if (!a || !w.teams.count(team)) return 0;
     double s = agent_relation_score(w, a->id, gm_person(w, team));
@@ -209,8 +214,9 @@ double agent_team_relation(const World& w, const std::string& playerId, const st
         double ties = 0;
         int m = 0;
         const std::string dm = decision_maker(w, team);
-        for (const auto& [pid, aid] : w.agentOf)
-            if (aid == a->id && w.ties.count(pid + "|" + dm)) { ties += tie_score(w, pid, dm); ++m; }
+        auto tie = [&](const std::string& pid) { if (w.ties.count(pid + "|" + dm)) { ties += tie_score(w, pid, dm); ++m; } };
+        if (clients) for (const auto& pid : *clients) tie(pid); // the same players in the same order
+        else for (const auto& [pid, aid] : w.agentOf) if (aid == a->id) tie(pid);
         if (m > 0) s += w.dir.cached("locker/relations.json").value("clientWeight", 0.25) * ties / m;
     }
     return std::clamp(s, -100.0, 100.0);
@@ -349,6 +355,8 @@ void agents_daily(World& w)
     // worked out once a day: a team's need at a group, its cap room, and an agent's standing with a team
     std::map<std::string, double> needMemo, relationMemo;
     std::map<std::string, Money> roomMemo;
+    std::map<std::string, std::vector<std::string>> clientsOf; // each agent's clients, in agentOf's order (nothing below changes it)
+    for (const auto& [pid, aid] : w.agentOf) clientsOf[aid].push_back(pid);
     // A4 shopping: each free-agent client is offered to teams with a need and room, every few days (work ethic)
     for (const auto& p : w.st.players) {
         if (p.status != Status::FreeAgent) continue;
@@ -367,7 +375,7 @@ void agents_daily(World& w)
             if (rm.second) rm.first->second = cap_room(w, t.id, s);
             if (rm.first->second < apy) continue;
             const auto am = relationMemo.try_emplace(a->id + "|" + t.id, 0.0);
-            if (am.second) am.first->second = agent_team_relation(w, p.id, t.id);
+            if (am.second) am.first->second = agent_team_relation(w, p.id, t.id, &clientsOf[a->id]);
             teams.push_back({need + am.first->second / 200.0, t.id});
         }
         std::stable_sort(teams.begin(), teams.end(), [](const auto& x, const auto& y) { return x.first > y.first; });

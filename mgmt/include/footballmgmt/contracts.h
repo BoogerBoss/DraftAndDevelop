@@ -19,6 +19,8 @@ Money league_cap(const World& w, int season);
 Money minimum_salary(const World& w, int creditedSeasons, int season);
 // Market value (APY) of a player now, as the league prices him (Topic 3 #27).
 Money market_apy(const World& w, const Player& p, int season);
+// The same with his overall taken as `overall` (no copy of the player)
+Money market_apy_as(const World& w, const Player& p, int season, int overall);
 // F72 / AV4: the factor on the cap that prices follow (1 + the league's mean carryover share x carryPriced, capped).
 double market_cap_factor(const World& w, int season);
 // Pick value of the rookie scale: total 4-year value and the signing bonus.

@@ -1,4 +1,5 @@
 #include "footballmgmt/audit.h"
+#include "footballmgmt/depth.h"
 
 #include <algorithm>
 #include <cmath>
@@ -22,6 +23,7 @@ std::map<std::uint64_t, std::map<std::string, RosterAudit>>& cache()
 
 RosterAudit build(const World& w, const std::string& team)
 {
+    const SnapSharesHold hold(w); // a read-only rebuild: each team's snap shares once (every player's "would he start")
     const Json& A = AU(w);
     RosterAudit a;
     a.day = w.today;
