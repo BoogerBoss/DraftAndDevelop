@@ -147,7 +147,7 @@ void declare_fact_types(RuleSet& rules)
              "out_sub_first", "overtime", "personnel_new", "place_high_altitude", "place_named", "place_neutral",
              "place_sellout", "place_transatlantic", "play_action", "playoff", "possession_change", "press_bail",
              "pressured", "qb_keep", "qb_receiver_new", "quarter_open", "quick", "red_zone", "return_td", "returned",
-             "rival_away", "rival_home", "rival_lost", "run", "run_crossed", "sacked", "safety", "same_conf",
+             "rival_away", "rival_home", "rival_lost", "run", "run_crossed", "run_team_gave_it_away", "sacked", "safety", "same_conf",
              "scoreless", "screen", "slid", "sneak", "spot_said", "stuffed", "td", "throwaway", "thrown", "tie",
              "tied_before", "tied_now", "tipped", "tl_fg_range", "tl_had_ball", "touchback", "turnover",
              "two_minute", "unblocked", "under_center", "wiped_gain", "wiped_pick", "wiped_stop", "wiped_td"})

@@ -375,8 +375,9 @@ session scratch folder).
 
 ## Fixed since (quick data fixes, 2026-12-09)
 
-Data only, no code. Booth tests pass (52 cases). The golden set is **not updated yet**: 20 of 21 games change, 3,309 of
-11,871 lines. Most of that is knock-on: once one line changes, the rotation and rolls after it change too.
+Data only, no code. Booth tests pass (52 cases). The golden set was updated with these fixes in 55fc705 (20 of 21 games
+changed, 3,309 of 11,871 lines; most of that is knock-on: once one line changes, the rotation and rolls after it change
+too).
 
 - **A1:** a clock cap went on the 14 `late_close` rules whose words mean the end of the game: six minutes for the
   analyst, angle, kick and timeout lines, and eight minutes for the two third-down set-ups. Each also got priority -1,
@@ -390,3 +391,43 @@ Data only, no code. Booth tests pass (52 cases). The golden set is **not updated
   in the time left before the next snap (`booth.cpp:1015`). The touchdown's own lines carry into the try and use that
   time up: none of 4 misses had room. Rules were written and then removed (only lines that play are kept). This needs
   a timing change in the kick handler plus the `td_result` fact.
+
+## Fixed since (Session B1: detectors, ordinals, notes, small data fixes, 2026-12-09)
+
+Booth tests pass (54 cases, two of them new). The golden set is **not updated**: it waits for Rob's go-ahead. 21 of 21
+games change, 6,353 of 11,804 lines. Phase 1d (seeds per draw) isn't in yet, so every change moves the random draws
+after it, even when the line itself is the same.
+
+- **A2, three-and-out count:** it now counts drives in a row. The punt counts as before; any other drive end resets
+  the team's count (`end_drive()`, called whenever the offense changes or a kickoff comes): a score, a turnover, downs
+  or the half. A muff the kickers recover resets it and starts a new drive. New test "the three-and-out count"
+  replays the report's Skyline drives: fires at Q3 6:20, not at Q4 4:30, not on the Forge's muff. Week 14 Q4 3:39 is
+  now a plain punt call.
+- **A3, ordinals:** `ordinal_words` is words for every number to 999 ("fortieth", "eighty-seventh", "two hundred and
+  fiftieth"; 100-199 without the "one", as the old table had it: "hundredth", "hundred and twenty-fifth"), digits with
+  the right suffix past that. `big_ordinal` uses it. New test covers 1-120, 40, 87, 250. Week 14: "his fortieth
+  touchdown pass of the season".
+- **A4, run note after a giveaway:** `note()` skips the scoring-run note when the team on the run gave the ball away
+  on the drive that just ended. New Note fact `run_team_gave_it_away` (bool) for a later reframing line; no lines use
+  it yet. Week 14 Q3 11:30: no run note.
+- **Other bugs 3, caught by someone else:** 15 completion calls now need `caught_by_other: 0` (priority -1): in
+  20-pass.json `call.pass.quick_side`, `.short.quick`, `.checkdown`, `.short.yac`, `.screen.route`, `.short.loss`,
+  `.near.short`, `.near.first`, `.loss`, `.short.tackled`, `.third.conv.short`, `.third.conv.medium`; in 22-details.json
+  `call.catch.down.forward`, `.hit`, `.crowd`. These are the calls whose lines throw to the catcher ("Quick to
+  {catcher}", "{qb} to {catcher}", "{catcher} on {route}") and could win over `call.pass.caught_by_other`. Left alone:
+  the touchdown, fumble and fourth-down calls (`caught_by_other` can't say a touchdown or a turnover), catch-only
+  calls (`call.pass.missed`, `.contested.cov`), and calls with a lower score, which never beat it. The call now
+  takes most of these catches (28 golden lines before, 79 after), and with 4 wordings a game with 5 or 6 of them
+  repeated one, so it got 4 more. Week 14 Q3 0:59: "Deanbrook throws for Goldmont... Evans grabs it instead."
+- **Other bugs 5, clock facts:** `clock` (seconds left in the quarter) on Momentum, GameEnd, SegmentFollow and
+  Elsewhere. It's also set on the other events that share the segment facts: QuarterEnd, Halftime, SegmentStats 0,
+  TwoMinute 120, GameOpen and OpenStakes 900. No line uses it yet.
+- **Other bugs 6, `more.late.trail`'s limit:** in the golden set it said one line in the last six minutes (week 14 Q4
+  5:59), and no game reached its `max_per_game: 2`. Unchanged.
+- **B3, the sneak preference:** the line is its own rule, `dec.short.own.sneak`, with a `want_sneak` setup. It needs
+  fourth and one (the loader refuses two rules with the same conditions) and has priority 2, so on fourth and one the
+  more specific rule wins. Code: the `want_sneak` setup gives `payoff_sneak` on that fourth-down snap. Payoffs
+  (77-payoffs.json): `payoff.sneak.ran` (a sneak for the first down) and `payoff.sneak.threw` (a pass for the first
+  down). Week 14 Q4 8:02: "I'd want a quarterback sneak", then "Not the sneak I wanted, but the Forge got it. Birchland
+  threw it on fourth and one, and the chains move." (the final replay draws the other wording: "I'd have run the
+  sneak. The Forge threw it instead, and it worked.")

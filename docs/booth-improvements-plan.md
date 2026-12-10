@@ -37,13 +37,13 @@ The Hades and Firewatch talks are videos; their rows come from the session descr
 
 ## Phase 0 — Recon and baseline
 
-Phase 0 changes no behaviour: it confirms how the booth works and freezes golden broadcasts that every later session is diffed against. Two of its three sessions are done.
+Phase 0 changes no behaviour: it confirms how the booth works and freezes golden broadcasts that every later session is diffed against. All three sessions are done.
 
 | Session | Status | Result |
 | --- | --- | --- |
 | 0.1 Recon | Done | `docs/booth_recon.md`: 986 rules, 3,169 variants, 1,347 facts on 59 events |
 | 0.2 Golden set | Done | 20 `tune --booth` games (seeds 1–20), 11,247 lines, byte-identical across runs; `tools/commentary/golden/diff.py` |
-| 0.3 Week 14 | To do | Make the leaguesim week 14 replay repeatable and add it to the golden set |
+| 0.3 Week 14 | Done | `Scoreboard::finals()` sorts by game id; week 14 added; golden set now 21 games, 11,871 lines |
 
 **0.3 Week 14.** The replay differs between runs only because management reads the other games' finals in the order the thread pool finishes them, and two equally ranked rival games are then picked first-in-list. Sorting the finals by game id before the booth sees them should fix it. Live games played in 3D can never join the golden set; they are checked by hand.
 
@@ -71,6 +71,28 @@ Phase 1 turns the remaining silent failures into load errors, makes the broadcas
 **1e. Commit only what plays.** Today a line can be picked, write its memory, and then be dropped by the angle-repeat check, so the booth remembers saying something it never said. Split choosing from committing: `set` writes, shuffle bags and phrase rests apply only after the line passes every check and is emitted. This is the read-only-query and separate-commit split that Yarn Spinner's strategy interface uses. Expect a small golden diff exactly where the leak fired; review each changed line.
 
 **Done when:** the loader passes all 26 rule files plus the families file, and fixing what it finds is part of the phase; the fog test passes; a rule that can never match gives a zero-line golden diff after 1d; every line in 1e's golden diff traces to a dropped-after-pick case.
+
+## Fixes from the week 14 review
+
+A review of the week 14 broadcast (`docs/booth_bug_report.md`) found eight suspected bugs and four missed moments. Three fixes are in commit 55fc705 and Session B1 fixed six more. Session B2 waits until Phase 1d lands, so each fix's golden diff stays small enough to review.
+
+| Item | Status |
+| --- | --- |
+| Late-game lines firing with 14 minutes left | Fixed in 55fc705: clock limits on 14 rules |
+| Excited contested-catch call on no gain | Fixed in 55fc705: 4-yard gain floor |
+| No reaction to a muffed punt | Fixed in 55fc705: Harmon follow-up |
+| Evans' rushing totals | Not a bug: wiped plays count for no one, and the −4 was a catch |
+| Three-and-out counter counts punts, not drives, and counts a recovered muff | Fixed in Session B1: counts drives, resets on any other drive end and on a recovered muff |
+| "40th" printed as digits | Fixed in Session B1: ordinal words to 999 |
+| Run note right after the run team's own giveaway | Fixed in Session B1: skipped; `run_team_gave_it_away` fact added for reframing lines later |
+| Momentum note lands on a kickoff return | To do: a cause fact |
+| "Quick to Evans" when Evans wasn't the target | Fixed in Session B1: 15 pass calls exclude it; 8 wordings for the caught-by-another call |
+| No clock fact on momentum, game-end and elsewhere events | Fixed in Session B1, plus the other segment events |
+| A missed extra point never gets airtime after a touchdown | To do: a post-score time window, plus a fact for what a touchdown does now (win, tie, not enough) |
+| A coach shares a surname with one of his players (9 of 800 staff) | To do, in management: extend the sound-alike check to staff |
+| 3 of 17 Skyline completions caught by an unintended receiver | To check, in the sim: deflection frequency |
+
+Harmon's fourth-and-one sneak preference now has a setup and payoffs (Session B1). Postgame facts (game leaders, turnover margin, the pregame take) are content work; they join Phase 4 and the writing track.
 
 ## Phase 2 — Observability
 

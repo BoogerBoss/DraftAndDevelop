@@ -1745,3 +1745,125 @@ TEST_CASE("team names: nickname, city and they in turn, each where the sentence 
     CHECK(kinds['d'] > 0);
     CHECK(kinds['n'] > kinds['c']); // the nickname is still the usual name
 }
+
+// Review 2026-12-09 (week 14, A2): the three-and-out count is of drives in a row, not punts in a row. The Skyline's
+// drives that day: a touchdown between two short punts used to leave the count standing, so "two three-and-outs in a
+// row" came at Q4 4:30 after a touchdown drive. A score, a turnover, downs or the half resets it; a muff the kickers
+// recover is not a three-and-out.
+TEST_CASE("the three-and-out count: drives in a row, reset by any other drive end")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    BoothInfo bi = info(11);
+    std::vector<std::pair<int, double>> punts; // (the punt's quarter clock in seconds, angle_three_out)
+    double now = 900;
+    bi.query_log = [&](const std::string& event, const Facts& f) {
+        if (event != "Punt") return;
+        const auto it = f.find("angle_three_out");
+        punts.push_back({int(now), it == f.end() ? 0.0 : it->second});
+    };
+    Booth b(rs, bi);
+    b.open();
+    using K = fsim::PlayKind;
+    int q = 1, clock = 9000;
+    std::array<int, 2> score{};
+    auto rec = [&](K kind, int off, int next_off, int yl, int yards, bool td, int kres) {
+        fsim::PlayRecord r;
+        r.kind = kind;
+        r.quarter = std::uint8_t(q);
+        r.clock = std::int16_t(clock);
+        r.offense = std::int8_t(off);
+        r.down = 1;
+        r.distance = 10;
+        r.yardline = std::uint8_t(yl);
+        r.yards = std::int16_t(yards);
+        r.score_off = std::uint8_t(score[std::size_t(off)]);
+        r.score_def = std::uint8_t(score[std::size_t(1 - off)]);
+        if (kind == K::Run) r.carrier = fsim::kPersonReceiver + 4;
+        r.touchdown = td;
+        r.kick_result = std::uint8_t(kres);
+        r.kick_distance = kind == K::Punt ? 45 : 30;
+        r.made = kind == K::FieldGoal || kind == K::ExtraPoint;
+        if (kind == K::Punt) r.kicker = std::int8_t(fsim::kPunterPerson);
+        if (kind == K::FieldGoal || kind == K::ExtraPoint || kind == K::Kickoff) r.kicker = std::int8_t(fsim::kKickerPerson);
+        if (td) score[std::size_t(off)] += 6;
+        if (kind == K::FieldGoal) score[std::size_t(off)] += 3;
+        if (kind == K::ExtraPoint) score[std::size_t(off)] += 1;
+        r.next_offense = std::uint8_t(next_off);
+        r.next_down = 1;
+        r.next_distance = 10;
+        r.next_yardline = 30;
+        now = clock / 10.0;
+        clock = std::max(0, clock - 300);
+        After a;
+        a.quarter = q;
+        a.clock = clock / 10.0;
+        a.offense = next_off;
+        a.yardline = 30;
+        a.score = score;
+        b.record(r, a);
+    };
+    const int returned = int(fsim::KickResult::Returned), muff = int(fsim::KickResult::MuffLost);
+    // one drive by team t: n runs of three yards, then how it ended
+    enum End { Punt, TD, FG, Half, Muff };
+    auto drive = [&](int t, int n, End end) {
+        for (int i = 0; i < n; ++i) rec(K::Run, t, (i + 1 == n && end == Half) ? 1 - t : t, 30 + 3 * i, 3, false, 0);
+        switch (end) {
+        case Punt: rec(K::Punt, t, 1 - t, 30 + 3 * n, 0, false, returned); break;
+        case Muff: rec(K::Punt, t, t, 30 + 3 * n, 0, false, muff); break;
+        case TD:
+            rec(K::Run, t, t, 95, 5, true, 0);
+            rec(K::ExtraPoint, t, t, 85, 0, false, 0);
+            rec(K::Kickoff, t, 1 - t, 35, 0, false, int(fsim::KickResult::Touchback));
+            break;
+        case FG:
+            rec(K::FieldGoal, t, t, 70, 0, false, 0);
+            rec(K::Kickoff, t, 1 - t, 35, 0, false, int(fsim::KickResult::Touchback));
+            break;
+        case Half: break;
+        }
+    };
+    const int sky = 1, forge = 0;
+    auto forge_drive = [&]() { drive(forge, 5, Punt); }; // never a three-and-out
+    drive(sky, 5, Punt);  // Q1 15:00
+    forge_drive();
+    drive(sky, 3, Punt);  // Q1 10:30: one
+    forge_drive();
+    drive(sky, 2, TD);    // Q1 7:03: three snaps with the scoring run
+    forge_drive();
+    drive(sky, 4, FG);    // Q1 3:20
+    forge_drive();
+    drive(sky, 9, FG);    // Q2 14:55
+    forge_drive();
+    drive(sky, 6, Punt);  // Q2 6:06
+    forge_drive();
+    drive(sky, 1, Half);  // Q2 0:07
+    q = 3;
+    clock = 9000;
+    rec(K::Kickoff, forge, sky, 35, 0, false, int(fsim::KickResult::Touchback));
+    forge_drive();        // (the second half opens; the Forge's drive in the replay's order)
+    drive(sky, 3, Punt);  // Q3 11:30: one
+    forge_drive();
+    drive(sky, 3, Punt);  // Q3 6:20: two in a row - said
+    const std::size_t at_q3 = punts.size() - 1;
+    forge_drive();
+    drive(sky, 6, TD);    // Q3 0:59: seven snaps, a touchdown
+    forge_drive();
+    drive(sky, 3, Punt);  // Q4 4:30: one again - not said
+    const std::size_t at_q4 = punts.size() - 1;
+    // the Forge: a three-and-out, then a short punt they muff back (not a three-and-out, and the drive after it
+    // counts its own snaps), then a three-and-out: never two in a row
+    drive(forge, 3, Punt);
+    drive(sky, 5, Punt);
+    drive(forge, 3, Muff);
+    const std::size_t the_muff = punts.size() - 1;
+    drive(forge, 3, Punt);
+    const std::size_t after_muff = punts.size() - 1;
+    CHECK(punts[at_q3].second > 0);
+    CHECK(punts[at_q4].second == 0);
+    CHECK(punts[the_muff].second == 0);
+    CHECK(punts[after_muff].second == 0);
+    int said = 0;
+    for (const auto& p : punts) said += p.second > 0;
+    CHECK(said == 1);
+}
