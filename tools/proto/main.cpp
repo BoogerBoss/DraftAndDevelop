@@ -43,6 +43,7 @@
 #include "footballmgmt/news.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/preseason.h"
+#include "footballmgmt/screen_pages.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/trades.h"
@@ -282,11 +283,11 @@ struct HubPill {
     std::vector<const char*> screens;
 };
 const std::map<std::string, std::vector<HubPill>> kRegroup = {
-    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
-    {"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
+    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}, {"Career", {"Career"}}}},
+    {"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Game-day 48", {"Game-day 48"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
     {"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
     {"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
-    {"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation"}}, {"Log", {"Transaction log"}}}},
+    {"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
     {"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
     {"Business", {{"Overview", {"Hub"}}, {"Owner", {}}, {"Finances", {}}, {"Fans and facilities", {}}}},
 };
@@ -318,11 +319,11 @@ struct Section {
     std::vector<const char*> screens;
 };
 const std::vector<Section> kSections = {
-    {"Home", {"Overview", "Calendar", "To-do", "Recap", "Preseason plan"}}, // Overview: the tiled home (style mock-up)
-    {"Team", {"Roster", "Depth chart", "Game plan", "Injuries", "Reports"}}, // Reports: the opponent and practice reports (#14 C5)
+    {"Home", {"Overview", "Calendar", "To-do", "Recap", "Preseason plan", "Career"}}, // Overview: the tiled home (style mock-up)
+    {"Team", {"Roster", "Depth chart", "Game-day 48", "Game plan", "Injuries", "Reports"}}, // Reports: the opponent and practice reports (#14 C5)
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
-    {"Transactions", {"Expiring contracts", "Negotiation", "Free agency", "Trades", "Transaction log"}},
+    {"Transactions", {"Expiring contracts", "Negotiation", "Contract", "Free agency", "Trades", "Transaction log"}},
     {"League", {"Standings", "Schedule and results", "News"}},
     {"Data hub", {"Stats", "Advanced"}}, // #14 Part C: Stats (traditional) and Advanced (the catalogue)
 };
@@ -634,6 +635,8 @@ struct App {
         case StopKind::Expiring: go("Transactions", "Expiring contracts"); break;
         case StopKind::PreseasonPlan: go("Home", "Preseason plan"); break;
         case StopKind::DepthChart: go("Team", "Depth chart"); break;
+        case StopKind::CheckIn: go("Team", "Game-day 48"); break;
+        case StopKind::Career: go("Home", "Career"); break;
         default: go("Home", v2 ? "Hub" : "Calendar"); break;
         }
     }
@@ -814,6 +817,11 @@ struct App {
     void roster();
     void depth();
     void preseason_plan();
+    // the screens built after this prototype's own (the UI port, 2026-12-10): management's pages (screen_pages.h),
+    // drawn as they come so the prototype shows what Unreal shows
+    std::map<std::string, fmgmt::ui::PageArgs> pageArgs; // each page's own settings ("Team/Game-day 48" -> sit=...)
+    void page_screen(const std::string& sec, const std::string& scr);
+    void page_action(const std::string& sec, const std::string& scr, const std::string& action);
     void game_plan();
     void draft_room();
     void expiring_screen();
@@ -1193,6 +1201,8 @@ void App::stop_banner()
     case StopKind::SeasonOver: ImGui::TextWrapped("The season is over: the bracket and the final standings. Continue goes into the offseason."); break;
     case StopKind::PreseasonPlan: ImGui::TextWrapped("The Preseason plan: book your joint practices and preseason games with any club; Continue and the head coaches book the rest."); break;
     case StopKind::DepthChart: ImGui::TextWrapped("Continue is held: your depth chart has empty starting spots. Fill them, or hand the chart to the head coach."); break;
+    case StopKind::CheckIn: ImGui::TextWrapped("Game-day check-in: the doctor's report is in. Set your 48 for today's game (Team > Game-day 48), or take the staff's."); break;
+    case StopKind::Career: ImGui::TextWrapped("Your career: openings, interviews and offers wait for you (Home > Career)."); break;
     case StopKind::Start: ImGui::TextWrapped("Your league is ready. Continue sims to the next stop; your staff handle what the prototype doesn't hand you."); break;
     default: break;
     }
@@ -1245,6 +1255,192 @@ void App::main_area()
     ImGui::End();
 }
 
+// ---------------------------------------------------------------- management's pages (screen_pages.h)
+
+namespace {
+ImVec4 tone_colour(fmgmt::ui::Tone t)
+{
+    using fmgmt::ui::Tone;
+    switch (t) {
+    case Tone::Muted: return look::muted;
+    case Tone::Good: return look::good;
+    case Tone::Warn: return look::warn;
+    case Tone::Bad: return look::bad;
+    case Tone::Accent: return look::accentSoft;
+    default: return look::text;
+    }
+}
+void page_span(const fmgmt::ui::Span& sp, bool wrap = true)
+{
+    if (sp.bold) push_font(look::semi, 0);
+    ImGui::PushStyleColor(ImGuiCol_Text, tone_colour(sp.tone));
+    if (wrap) ImGui::TextWrapped("%s", sp.text.c_str());
+    else ImGui::TextUnformatted(sp.text.c_str());
+    ImGui::PopStyleColor();
+    if (sp.bold) pop_font();
+}
+void page_caps(std::string t)
+{
+    for (auto& c : t) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    push_font(look::semi, 12);
+    ImGui::TextColored(look::muted, "%s", t.c_str());
+    pop_font();
+}
+} // namespace
+
+void App::page_action(const std::string& sec, const std::string& scr, const std::string& action)
+{
+    const std::string key = sec + "/" + scr;
+    auto set_args = [](fmgmt::ui::PageArgs& a, const std::string& list) {
+        std::string cur;
+        auto flush = [&] {
+            if (const auto eq = cur.find('='); eq != std::string::npos) a[cur.substr(0, eq)] = cur.substr(eq + 1);
+            cur.clear();
+        };
+        for (char c : list) {
+            if (c == ';') flush();
+            else cur += c;
+        }
+        flush();
+    };
+    if (action.rfind("go:", 0) == 0) { // "go:Section/Screen[?k=v;k=v]"
+        std::string rest = action.substr(3), q;
+        if (const auto at = rest.find('?'); at != std::string::npos) q = rest.substr(at + 1), rest = rest.substr(0, at);
+        const auto slash = rest.find('/');
+        const std::string s2 = rest.substr(0, slash), c2 = slash == std::string::npos ? "" : rest.substr(slash + 1);
+        if (!q.empty()) set_args(pageArgs[s2 + "/" + c2], q);
+        go(s2 == "People" ? section : s2, c2);
+        return;
+    }
+    if (action.rfind("arg:", 0) == 0) {
+        set_args(pageArgs[key], action.substr(4));
+        return;
+    }
+    const std::string said = fmgmt::ui::page_act(*s, sec, scr, action);
+    if (!said.empty()) message = said;
+}
+
+void App::page_screen(const std::string& sec, const std::string& scr)
+{
+    using namespace fmgmt::ui;
+    const Page p = page(*s, sec, scr, pageArgs[sec + "/" + scr]);
+    std::string pending; // run after drawing (a command changes the session)
+    auto button = [&](const Button& b, int k) {
+        ImGui::PushID(k);
+        ImGui::BeginDisabled(!b.enabled);
+        if (b.primary) ImGui::PushStyleColor(ImGuiCol_Button, look::accent);
+        else if (b.on) ImGui::PushStyleColor(ImGuiCol_Button, look::accentDeep);
+        const bool hit = ImGui::Button(b.label.c_str());
+        if (b.primary || b.on) ImGui::PopStyleColor();
+        ImGui::EndDisabled();
+        ImGui::PopID();
+        if (hit) pending = b.action;
+    };
+    if (!p.banner.empty()) {
+        page_span({p.banner, p.bannerTone, true});
+        for (const auto& sp : p.bannerText) page_span(sp);
+        ImGui::Separator();
+    }
+    auto draw_block = [&](const Block& b, int bi) {
+        ImGui::PushID(bi);
+        if (!b.title.empty()) {
+            ImGui::Spacing();
+            page_caps(b.title);
+        }
+        switch (b.kind) {
+        case Block::Kind::Text:
+            for (const auto& sp : b.text) page_span(sp);
+            break;
+        case Block::Kind::Buttons:
+            for (std::size_t i = 0; i < b.buttons.size(); ++i) {
+                if (i) ImGui::SameLine();
+                button(b.buttons[i], static_cast<int>(i));
+            }
+            break;
+        case Block::Kind::Kpis:
+            for (std::size_t i = 0; i < b.kpis.size(); ++i) {
+                if (i) ImGui::SameLine(0, 28);
+                ImGui::BeginGroup();
+                page_caps(b.kpis[i].label);
+                push_font(look::bold, 22);
+                ImGui::TextColored(tone_colour(b.kpis[i].tone), "%s", b.kpis[i].value.c_str());
+                pop_font();
+                ImGui::TextColored(look::muted, "%s", b.kpis[i].note.c_str());
+                ImGui::EndGroup();
+            }
+            break;
+        case Block::Kind::Table: {
+            if (b.rows.empty()) {
+                if (!b.empty.empty()) ImGui::TextColored(look::muted, "%s", b.empty.c_str());
+                break;
+            }
+            const int nc = static_cast<int>(std::max<std::size_t>(1, b.cols.size()));
+            if (ImGui::BeginTable("##t", nc, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit)) {
+                for (const auto& c : b.cols) ImGui::TableSetupColumn(c.title.c_str(), c.width > 0 ? ImGuiTableColumnFlags_WidthFixed : ImGuiTableColumnFlags_WidthStretch, c.width);
+                if (b.header) ImGui::TableHeadersRow();
+                for (std::size_t r = 0; r < b.rows.size(); ++r) {
+                    ImGui::TableNextRow();
+                    ImGui::PushID(static_cast<int>(r));
+                    for (std::size_t c = 0; c < b.rows[r].size() && static_cast<int>(c) < nc; ++c) {
+                        ImGui::TableSetColumnIndex(static_cast<int>(c));
+                        ImGui::PushID(static_cast<int>(c));
+                        const Cell& x = b.rows[r][c];
+                        if (x.dim) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.5f);
+                        if (x.rating > 0) {
+                            rating_pill(x.rating);
+                            if (!x.lines.empty() || !x.group.empty()) ImGui::SameLine();
+                        }
+                        if (!x.group.empty()) {
+                            chip(x.group.c_str(), group_colour(x.group), ImVec4(1, 1, 1, 1), 36);
+                            ImGui::SameLine();
+                        }
+                        const bool body = !x.lines.empty() || x.bar >= 0; // a button-only cell: no empty group (it would push the button a line down)
+                        if (body) ImGui::BeginGroup();
+                        for (std::size_t li = 0; li < x.lines.size(); ++li) {
+                            if (li == 0 && !x.action.empty()) {
+                                ImGui::PushStyleColor(ImGuiCol_Text, look::accentSoft);
+                                if (ImGui::Selectable(x.lines[0].text.c_str(), false, 0, ImVec2(0, 0))) pending = x.action;
+                                ImGui::PopStyleColor();
+                            } else {
+                                page_span(x.lines[li], false);
+                            }
+                        }
+                        if (x.bar >= 0) ImGui::ProgressBar(static_cast<float>(x.bar), ImVec2(-1, 4), "");
+                        if (body) ImGui::EndGroup();
+                        for (std::size_t k = 0; k < x.buttons.size(); ++k) {
+                            if (k || body || x.rating > 0) ImGui::SameLine();
+                            button(x.buttons[k], static_cast<int>(k));
+                        }
+                        if (x.dim) ImGui::PopStyleVar();
+                        ImGui::PopID();
+                    }
+                    ImGui::PopID();
+                }
+                ImGui::EndTable();
+            }
+            break;
+        }
+        case Block::Kind::Chart: break;
+        }
+        ImGui::PopID();
+    };
+    if (p.side > 0) {
+        const float W = ImGui::GetContentRegionAvail().x;
+        ImGui::BeginChild("##main", ImVec2(W * (1 - p.side) - 8, 0));
+        for (std::size_t i = 0; i < p.blocks.size(); ++i)
+            if (p.blocks[i].lane == 0) draw_block(p.blocks[i], static_cast<int>(i));
+        ImGui::EndChild();
+        ImGui::SameLine();
+        ImGui::BeginChild("##side", ImVec2(0, 0));
+        for (std::size_t i = 0; i < p.blocks.size(); ++i)
+            if (p.blocks[i].lane == 1) draw_block(p.blocks[i], static_cast<int>(i));
+        ImGui::EndChild();
+    } else {
+        for (std::size_t i = 0; i < p.blocks.size(); ++i) draw_block(p.blocks[i], static_cast<int>(i));
+    }
+    if (!pending.empty()) page_action(sec, scr, pending);
+}
+
 void App::dispatch()
 {
     if (screen == "Hub") hub();
@@ -1254,7 +1450,7 @@ void App::dispatch()
         else overview();
     }
     else if (screen == "Calendar") calendar();
-    else if (screen == "To-do") todo();
+    else if (screen == "To-do") page_screen("Home", "To-do"); // the shared page: the roster cover calls and the check-in link (todo() was this screen's own)
     else if (screen == "Recap") recap();
     else if (screen == "Roster") {
         if (v2) roster2();
@@ -1265,6 +1461,10 @@ void App::dispatch()
     }
     else if (screen == "Depth chart") depth();
     else if (screen == "Preseason plan") preseason_plan();
+    else if (screen == "Game-day 48") page_screen("Team", "Game-day 48");
+    else if (screen == "Career") page_screen("Home", "Career");
+    else if (screen == "Contract") page_screen("Transactions", "Contract");
+    else if (screen == "Person") page_screen("People", "Person");
     else if (screen == "Game plan") game_plan();
     else if (screen == "Injuries") injuries();
     else if (screen == "Reports") reports_screen();

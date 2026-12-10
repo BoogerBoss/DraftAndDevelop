@@ -23,6 +23,8 @@ std::string todo_goto(const TodoItem& t)
 {
     if (t.kind == "trade_offer") return "go:Transactions/Trades";
     if (t.kind == "depth_holes") return "go:Team/Depth chart";
+    if (t.kind == "actives") return "go:Team/Game-day 48";
+    if (t.kind == "cover_ir" || t.kind == "cover_sign") return "go:Team/Roster";
     if (!t.playerId.empty()) return "go:League/Advanced?tab=Player card;player=" + t.playerId;
     return "";
 }
@@ -34,6 +36,9 @@ void todo_list(const GameSession& s, Page& p, const PageArgs& a)
     const int open = s.open_todos();
     p.blocks.push_back(buttons_block({{fmt("Open (%d)", open), "arg:show=open", !all}, {"All", "arg:show=all", all}}));
     p.face.push_back({all ? "Open only" : "Show all", all ? "arg:show=open" : "arg:show=all"});
+    if (s.cover_delegated()) // the roster cover calls handed over: say so, and how to take them back
+        p.blocks.push_back(buttons_block({{"Take back the roster cover calls", act({"cover", "delegate", "0"})}},
+                                         "Your staff make the IR and cover-signing calls"));
 
     Block t = table_block("To-do", {col("", 86), col("Item"), col("Staff recommend", 330), col("", 250), col("Status", 170)});
     const auto& items = s.todos();
@@ -47,8 +52,24 @@ void todo_list(const GameSession& s, Page& p, const PageArgs& a)
         Cell acts;
         if (x.open) {
             const std::string id = std::to_string(x.id);
-            acts.buttons.push_back({x.decision ? "Accept" : "OK", act({"todo", "accept", id})});
-            acts.buttons.push_back({"Delegate", act({"todo", "delegate", id})});
+            if (x.kind == "cover_ir") { // IR now, or keep him on the 53 (Rob 2026-12-09)
+                acts.buttons.push_back({"Place on IR", act({"cover", "answer", id, "ir"})});
+                acts.buttons.push_back({"Keep on the 53", act({"cover", "answer", id, "keep"})});
+                acts.buttons.push_back({"Delegate", act({"cover", "delegate", "1"})});
+            } else if (x.kind == "cover_sign") { // a promotion or a signing: the options, the staff's pick first
+                const World& w = s.w();
+                for (std::size_t k = 0; k < x.options.size() && k < 4; ++k) {
+                    const Player* pl = w.player(x.options[k]);
+                    const std::string who = pl ? (pl->status == Status::PracticeSquad ? "Promote " : "Sign ") + pl->name() + " (" + pl->position + fmt(" %d)", pl->overall)
+                                               : x.options[k];
+                    acts.buttons.push_back({who, act({"cover", "answer", id, x.options[k]}), false, true, k == 0});
+                }
+                acts.buttons.push_back({"No move", act({"cover", "answer", id, "none"})});
+                acts.buttons.push_back({"Delegate", act({"cover", "delegate", "1"})});
+            } else {
+                acts.buttons.push_back({x.decision ? "Accept" : "OK", act({"todo", "accept", id})});
+                acts.buttons.push_back({"Delegate", act({"todo", "delegate", id})});
+            }
             if (const std::string go = todo_goto(x); !go.empty()) acts.buttons.push_back({"Go to", go});
         }
         Cell status = x.open ? cell(x.expires > 0 ? "staff decide " + date_label(x.expires).substr(0, 6) : "open", Tone::Muted)
@@ -207,6 +228,23 @@ bool home_act(GameSession& s, const std::string& screen, const std::vector<std::
 {
     (void)screen;
     if (plan_act(s, f, msg)) return true;
+    if (f[0] == "cover" && f.size() >= 3) { // roster cover: "cover	answer	<todo>	<choice>" | "cover	delegate	1|0"
+        if (f[1] == "delegate") {
+            msg = s.delegate_cover(f[2] == "1");
+            if (msg.empty()) msg = f[2] == "1" ? "Your staff make the roster cover calls from now on" : "The roster cover calls come to you";
+        } else if (f[1] == "answer" && f.size() >= 4) {
+            int id = -1;
+            try {
+                id = std::stoi(f[2]);
+            } catch (...) {
+            }
+            msg = s.cover_answer(id, f[3]);
+            if (msg.empty()) msg = "Done";
+        } else {
+            return false;
+        }
+        return true;
+    }
     if (f[0] != "todo" || f.size() < 3) return false;
     int id = -1;
     try {

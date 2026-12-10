@@ -41,13 +41,14 @@ const std::vector<std::string>& SFootballShell::Sections()
 const std::vector<SFootballShell::Pill>& SFootballShell::Pills(const std::string& Section)
 {
 	static const std::vector<std::pair<std::string, std::vector<Pill>>> All = {
-		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}}},
-		{"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
+		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}, {"Career", {"Career"}}}},
+		{"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Game-day 48", {"Game-day 48"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
 		{"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
 		{"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
-		{"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation"}}, {"Log", {"Transaction log"}}}},
+		{"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
 		{"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
 		{"Business", {{"Overview", {"Hub"}}, {"Owner", {}}, {"Finances", {}}, {"Fans and facilities", {}}}},
+		{"People", {}}, // a person's page (opened from a name): no tabs of its own
 	};
 	for (const auto& [Sec, P] : All)
 		if (Sec == Section) return P;
@@ -326,6 +327,7 @@ bool SFootballShell::HandleKey(const FKey& Key)
 	if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder)
 	{
 		const int N = static_cast<int>(P.size());
+		if (N == 0) return false;
 		const int I = (FMath::Max(PillIndex(), 0) + (Key == EKeys::Gamepad_RightShoulder ? 1 : N - 1)) % N;
 		OpenPill(Here.Section, P[I]);
 		return true;

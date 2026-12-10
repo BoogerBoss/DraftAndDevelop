@@ -30,6 +30,7 @@ Cell player_cell(const World& w, const std::string& playerId, bool group, const 
         return c;
     }
     c.rating = p->overall;
+    c.action = "go:People/Person?id=" + playerId; // his page (a page may set its own click instead)
     if (group) c.group = p->group;
     c.lines.push_back({p->name(), Tone::Plain});
     if (!after.empty()) c.lines.back().text += "  " + after;
@@ -60,6 +61,8 @@ void stop_banner(const GameSession& s, Page& p)
     case StopKind::SeasonOver: say = "The season is over: the bracket and the final standings. Continue goes into the offseason."; break;
     case StopKind::PreseasonPlan: say = "The Preseason plan: book your joint practices and preseason games with any club; Continue and the head coaches book the rest."; break;
     case StopKind::DepthChart: say = "Continue is held: your depth chart has empty starting spots. Fill them, or hand the chart to the head coach."; break;
+    case StopKind::CheckIn: say = "Game-day check-in: the doctor's report is in. Set your 48 for today's game (Team > Game-day 48), or take the staff's."; break;
+    case StopKind::Career: say = "Your career: openings, interviews and offers wait for you (Home > Career)."; break;
     case StopKind::Start: say = "Your league is ready. Continue sims to the next stop; your staff handle what isn't handed to you."; break;
     default: break;
     }
@@ -135,7 +138,7 @@ Page page(const GameSession& s, const std::string& section, const std::string& s
     p.section = section;
     p.screen = screen;
     const bool done = pg::week_page(s, p, args) || pg::team_page(s, p, args) || pg::moves_page(s, p, args) || pg::league_page(s, p, args) ||
-                      pg::draft_page(s, p, args) || pg::home_page(s, p, args);
+                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args);
     if (!done) p.built = false;
     return p;
 }
@@ -147,7 +150,7 @@ std::string page_act(GameSession& s, const std::string& section, const std::stri
     std::string msg;
     try {
         if (pg::week_act(s, screen, f, msg) || pg::team_act(s, screen, f, msg) || pg::moves_act(s, screen, f, msg) || pg::league_act(s, screen, f, msg) ||
-            pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg))
+            pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg) || pg::you_act(s, screen, f, msg))
             return msg;
     } catch (const std::exception& e) {
         return e.what();
@@ -163,7 +166,7 @@ bool page_built(const std::string& section, const std::string& screen)
         "Transactions/Free agency", "Transactions/Trades", "Transactions/Expiring contracts", "Transactions/Negotiation", "Transactions/Transaction log",
         "League/Standings", "League/Schedule and results", "League/Stats", "League/Advanced", "League/News",
         "Scouting/Draft room", "Scouting/Draft results",
-        "Home/To-do", "Home/Saves", "Home/Preseason plan",
+        "Home/To-do", "Home/Saves", "Home/Preseason plan", "Team/Game-day 48", "Home/Career", "Transactions/Contract", "People/Person",
     };
     return built.count(section + "/" + screen) > 0;
 }

@@ -286,8 +286,12 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 				if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
 			for (const auto& Row : B.rows)
 				for (const fmgmt::ui::Cell& C : Row)
+				{
 					for (const fmgmt::ui::Button& Bt : C.buttons)
 						if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
+					// "go:..." : the first clickable cell whose action starts so (a name opening his page)
+					if (Action.empty() && Want.rfind("go:", 0) == 0 && C.action.rfind(Want, 0) == 0) Action = C.action;
+				}
 		}
 		UE_LOG(LogTemp, Display, TEXT("FootballFrontPress %s on %hs/%hs: %hs"), *Press, V.page.section.c_str(), V.page.screen.c_str(),
 			Action.empty() ? "no such button" : Action.c_str());

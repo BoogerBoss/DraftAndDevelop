@@ -171,6 +171,8 @@ Shell shell(const GameSession& s)
     case StopKind::Expiring: v.stopScreen = {"Transactions", "Expiring contracts"}; break;
     case StopKind::PreseasonPlan: v.stopScreen = {"Home", "Preseason plan"}; break;
     case StopKind::DepthChart: v.stopScreen = {"Team", "Depth chart"}; break;
+    case StopKind::CheckIn: v.stopScreen = {"Team", "Game-day 48"}; break;
+    case StopKind::Career: v.stopScreen = {"Home", "Career"}; break;
     default: v.stopScreen = {"Home", "Hub"}; break; // the week's stops (recap, Saturday, game day) and the start
     }
     return v;
@@ -237,9 +239,16 @@ HomeWeek home_week(const GameSession& s)
     const std::string depthState = holes ? fmt("%d open starting spot%s", holes, holes == 1 ? "" : "s")
                                    : startersOut ? fmt("%d starter%s out, backups in", startersOut, startersOut == 1 ? "" : "s")
                                                  : "set";
+    // your 48 (Rob 2026-12-08): set at the check-in on game-day morning, or the head coach's
+    const TeamFile* tfp = w.teams.count(me) ? &w.teams.at(me) : nullptr;
+    const bool ownActives = tfp && tfp->activesOwned;
+    const bool setToday = tfp && tfp->activesDay == w.today;
+    const std::string actives = !ownActives ? "the head coach's" : s.actives_due() ? "to set: the doctor's report is in" : setToday ? fmt("set: %zu active", tfp->actives.size()) : "at the game-day check-in";
+    const bool activesOk = !s.actives_due();
     v.checklist = {
         {"Game plan", "draft in: approve", false, true, {"Team", "Game plan"}},
         {"Depth chart", depthState, holes == 0 && startersOut == 0, false, {"Team", "Depth chart"}},
+        {"Game-day 48", actives, activesOk, false, {"Team", "Game-day 48"}},
         {"Practice", "Wed-Fri planned", true, true, {"Home", "Calendar"}},
         {"Injury report", hurt ? fmt("%d out  ·  due Friday", hurt) : "all clear", hurt == 0, false, {"Team", "Injuries"}},
         {"Opponent report", "in from your director", true, false, {"Team", "Reports"}},

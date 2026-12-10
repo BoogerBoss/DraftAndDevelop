@@ -73,7 +73,7 @@ void roster(const GameSession& s, Page& p, const PageArgs& a)
     const int season = hub_default_season(w);
     const AnPercentiles P = hub_percentiles(w, season);
     const std::vector<Column> cols = {col("Player"), col("Age", 50, true), col("Overall", 70), col("Potential", 80), col("Health", 170), col("Morale", 140),
-                                      col("Contract", 140), col(fmt("WAR %d", season), 170), col("", 170)};
+                                      col("Contract", 140), col(fmt("WAR %d", season), 170), col("", 250)};
     std::string cur;
     Block t;
     for (const Player* pl : players) {
@@ -85,6 +85,7 @@ void roster(const GameSession& s, Page& p, const PageArgs& a)
         Cell name;
         name.group = pl->position.size() <= 3 ? pl->position : pl->group;
         name.lines = {{pl->name(), Tone::Plain, true}, {pl->archetype, Tone::Muted}};
+        name.action = "go:People/Person?id=" + pl->id;
         Cell ov;
         ov.rating = pl->overall;
         Cell pot = cell(std::to_string(pl->overallPotential), Tone::Muted);
@@ -117,7 +118,7 @@ void roster(const GameSession& s, Page& p, const PageArgs& a)
             rel.primary = true;
             acts.buttons = {rel, {"Keep", "arg:confirm="}};
         } else {
-            acts.buttons = {{"Release...", "arg:confirm=" + pl->id}};
+            acts.buttons = {{"Contract...", "go:Transactions/Contract?player=" + pl->id}, {"Release...", "arg:confirm=" + pl->id}};
         }
         t.rows.push_back({name, cell(std::to_string(pl->age)), ov, pot, health, mood, con, war, acts});
     }

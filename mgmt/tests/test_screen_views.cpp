@@ -61,7 +61,8 @@ TEST_CASE("screen views: Home's week reads the next game, the starters and the w
     CHECK(h.game.lastWeek.rfind("last week: ", 0) == 0); // two weeks in: there was a game
 
     // the checklist, needs you (every other section once, Home's own to-dos aren't there), seven practice days
-    REQUIRE(h.checklist.size() == 5);
+    REQUIRE(h.checklist.size() == 6);
+    CHECK(h.checklist[2].item == "Game-day 48");
     CHECK(h.checklist[1].item == "Depth chart");
     REQUIRE(h.needs.size() == 6);
     std::set<std::string> secs;

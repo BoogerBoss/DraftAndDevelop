@@ -114,6 +114,7 @@ bool moves_page(const GameSession& s, Page& p, const PageArgs& a);
 bool league_page(const GameSession& s, Page& p, const PageArgs& a);
 bool draft_page(const GameSession& s, Page& p, const PageArgs& a);
 bool home_page(const GameSession& s, Page& p, const PageArgs& a); // pages_home.cpp: the to-do list
+bool you_page(const GameSession& s, Page& p, const PageArgs& a);  // pages_you.cpp: the game-day 48, your career, the person page, contract options
 // Their commands: true when it was theirs (msg says what happened).
 bool week_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool team_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
@@ -121,6 +122,7 @@ bool moves_act(GameSession& s, const std::string& screen, const std::vector<std:
 bool league_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool draft_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool home_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
+bool you_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 
 // The box score as blocks (Recap's Our game, the schedule's box scores).
 void box_score_blocks(const GameSession& s, const std::string& gameId, Page& p);

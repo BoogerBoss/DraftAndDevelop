@@ -533,3 +533,91 @@ TEST_CASE("pages: save and load lists the saves; Save as and Overwrite only once
     for (const auto& b : none.blocks) said = said || b.empty.find("No saves yet") != std::string::npos;
     CHECK(said);
 }
+
+TEST_CASE("screen pages: the game-day 48 sits a man, sets the 48, clears the check-in and hands the 48 to the head coach [slow]")
+{
+    SessionOptions o;
+    o.config = "stage4-8";
+    o.seed = 2027;
+    o.team = "CLE";
+    GameSession g(o);
+    const auto& wg = g.w().year.weekGames;
+    REQUIRE(wg.size() >= 4);
+    g.fast_forward(wg[2] + 1); // past week 2's games: the next stop with a hold is week 3's morning
+    for (int i = 0; i < 8 && g.stop().kind != StopKind::CheckIn; ++i) {
+        if (g.stop().kind == StopKind::DepthChart) g.delegate_depth(true);
+        g.advance();
+    }
+    REQUIRE(g.stop().kind == StopKind::CheckIn);
+    const ui::Page p = ui::page(g, "Team", "Game-day 48", {});
+    check_tables(p);
+    CHECK(has_text(p, "Game-day check-in"));
+    CHECK(has_text(p, "The doctor's report"));
+    CHECK(has_text(p, "Active today"));
+    // the staff's 48, less the first man: one fewer in the set action
+    const auto staff = g.actives_proposal();
+    REQUIRE(staff.size() >= 46);
+    const ui::Page q = ui::page(g, "Team", "Game-day 48", {{"sit", staff.front()}});
+    std::string set;
+    each_action(q, [&](const std::string& a) {
+        if (set.empty() && a.rfind("actives\tset\t", 0) == 0) set = a;
+    });
+    REQUIRE(!set.empty());
+    CHECK(set.find(staff.front()) == std::string::npos);
+    CHECK(ui::page_act(g, "Team", "Game-day 48", set).find("Your 48 are set") != std::string::npos);
+    const TeamFile& tf = g.w().teams.at("CLE");
+    CHECK(tf.actives.size() == staff.size() - 1);
+    CHECK(g.stop().kind != StopKind::CheckIn); // the hold is gone: today's game-day stop
+    CHECK(has_text(ui::page(g, "Team", "Game-day 48", {}), "Your 48 are set"));
+    // handed to the head coach
+    ui::page_act(g, "Team", "Game-day 48", "actives\tdelegate\t1");
+    CHECK_FALSE(tf.activesOwned);
+    CHECK(has_text(ui::page(g, "Team", "Game-day 48", {}), "The head coach sets your 48"));
+}
+
+TEST_CASE("screen pages: Career, a player's Contract options and the person page (body and drills) build [slow]")
+{
+    GameSession& g = league();
+    const World& w = g.w();
+    const ui::Page c = ui::page(g, "Home", "Career", {});
+    check_tables(c);
+    CHECK(c.built);
+    CHECK((has_text(c, "Head of football at") || has_text(c, "No career")));
+    // the starting quarterback's deal and what you can do with it
+    const Player* qb = nullptr;
+    for (const Player* pl : w.on_team("CLE", Status::Roster))
+        if (pl->group == "QB" && w.contracts.count(pl->id) && (!qb || pl->overall > qb->overall)) qb = pl;
+    REQUIRE(qb);
+    const ui::Page k = ui::page(g, "Transactions", "Contract", {{"player", qb->id}});
+    check_tables(k);
+    CHECK(has_text(k, "His deal"));
+    CHECK(has_text(k, "What you can do"));
+    CHECK(has_text(k, "Extension"));
+    // his page: the body (height as feet and inches) and the drills
+    const ui::Page pp = ui::page(g, "People", "Person", {{"id", qb->id}});
+    check_tables(pp);
+    CHECK(has_text(pp, qb->name()));
+    CHECK(has_text(pp, "Body"));
+    CHECK(has_text(pp, "Drills"));
+    CHECK(has_text(pp, "Height"));
+    bool tabs = false;
+    each_action(pp, [&](const std::string& a) { tabs = tabs || a == "arg:tab=career"; });
+    CHECK(tabs);
+    for (const char* t : {"personality", "career", "reports", "stats", "game_log", "health", "contract", "development"}) check_tables(ui::page(g, "People", "Person", {{"id", qb->id}, {"tab", t}}));
+    CHECK(has_text(ui::page(g, "People", "Person", {{"id", qb->id}, {"tab", "game_log"}}), "Wk 1"));
+    CHECK(has_text(ui::page(g, "People", "Person", {{"id", qb->id}, {"tab", "health"}}), "Season wear"));
+    CHECK(has_text(ui::page(g, "League", "Advanced", {{"tab", "Player card"}, {"team", qb->teamId}, {"player", qb->id}}), qb->name())); // the person page's Analytics card link
+    // a coach's page has a body too; nobody: says so
+    const ui::Page st = ui::page(g, "People", "Person", {{"id", w.st.staff.front().id}});
+    check_tables(st);
+    CHECK(has_text(st, "Body"));
+    CHECK(has_text(ui::page(g, "People", "Person", {{"id", "nobody"}}), "Nobody by that id"));
+    // the roster links each man to his page and his contract
+    bool person = false, contract = false;
+    each_action(ui::page(g, "Team", "Roster", {}), [&](const std::string& a) {
+        person = person || a.rfind("go:People/Person?id=", 0) == 0;
+        contract = contract || a.rfind("go:Transactions/Contract?player=", 0) == 0;
+    });
+    CHECK(person);
+    CHECK(contract);
+}

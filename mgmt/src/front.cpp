@@ -277,7 +277,7 @@ struct Front::Impl {
         v.stopLabel = s->stop().label;
         v.stopHard = s->stop().hard;
         v.nextStop = s->next_stop_line();
-        v.held = s->stop().kind == StopKind::DepthChart && s->stop().day == s->w().today;
+        v.held = (s->stop().kind == StopKind::DepthChart || s->stop().kind == StopKind::CheckIn) && s->stop().day == s->w().today;
         v.nextStopDetail = s->next_stop_detail();
         v.lastSim = s->last_sim;
 
@@ -329,7 +329,7 @@ struct Front::Impl {
             v.pageNoteId = pageNoteId;
         }
 
-        if (chosen && s->stop().kind == StopKind::GameDay) {
+        if (chosen && (s->stop().kind == StopKind::GameDay || s->stop().kind == StopKind::CheckIn)) { // the check-in is on game day too
             const GameSession::NextGame ng = s->next_game();
             if (ng.week > 0 && ng.day == w.today) {
                 v.canPlay = true;
