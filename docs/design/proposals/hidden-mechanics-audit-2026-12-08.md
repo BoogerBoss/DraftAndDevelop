@@ -1,0 +1,1080 @@
+# Hidden mechanics audit (2026-12-08)
+
+Rob's request (2026-12-08): go through all the game code, then the management side, and find the small mechanics that no bible accounts for (like the QB's placement cost and the receiver's adjustment cost). List each one with the bible it belongs in, and save the questions for the end.
+
+**How this was done:** 12 readers went line by line through:
+- sim/ (passplay, coverage, routes, qbread, pocket, pressure, contact, protect, gaprun, drill, kickplay, injury, energy, momentum, physics, ball, game, playbook, userdef, world, card);
+- the Unreal source (not the version copies) and commentary/;
+- every management source file.
+
+Each mechanic was checked against person-bible.md, routes-bible.md, 00-systems.md, 01–09, progression.md and proposals/184-code-changes.md. docs/rulebook.md describes what is built; it was not counted as design coverage.
+
+**Labels:**
+- **UNACC.**: no design doc mentions it.
+- **PARTLY**: a doc names the area, but not this rule or number.
+- Items fully covered, or already listed in 184-code-changes.md, are left out.
+
+Line numbers are as of 2026-12-08. No code was changed.
+
+Every item ends with its target bible:
+- Person Bible; Passing Scheme Bible; Passing and Catching (#182); Coverage; Pass Rush and Protection; Runs and Blocking; Formations; Pre-snap; Situational (#177); Tackling (#179); Special Teams (#181); Schemes (#183); Rules of the game (01 rules / rulebook).
+- For management: the design doc (01–09, progression.md) or the 00-systems item.
+
+---
+
+# Part A: the sim
+
+## A1. Formations, packages and alignment
+- **Auto defensive package** — passplay.cpp:525 — with no package called: Base against a second tight end or a fullback, Dime against everything else (11 personnel too); the comment still says big nickel — PARTLY — Formations
+- **Seed coin flips** — passplay.cpp:518, 539, 836 — the seed, not a tendency, picks the back's side on passes with no tight end, the Nickel linebacker's side and the run freelancer's gap — UNACC. — Formations / Person Bible
+- **The defense's lean** — coverage.cpp:132 — a 50/50 flip each play sets the Tampa Mike's side, the post safety's 60/40 lean, the Cover 0 blitz gaps, and the creeper, exchange and mug sides — UNACC. — Coverage
+- **Formation strength** — coverage.cpp:136 — the tight end's side with 11+ personnel; else the side whose two receivers are better by 0.02+; a tie goes to the lean — UNACC. — Formations
+- **Front spots** — passplay.cpp:2510 — fixed lineman spots in yards for Over, Under, Wide, GoalLine and Odd; strength to the tight end's side, else left — UNACC. — Formations
+- **Box linebackers shift with the front** — passplay.cpp:2531 — 70% of the way to the nearest open gap, at most 1.2 yd. Gaps sit at 0.75 / 2.3 / 3.9 yd. No shift against the Even or GoalLine fronts — UNACC. — Formations
+- **Goal-line walk-up** — passplay.cpp:596 — box defenders 1.5 yd closer, no closer than 2.5 — UNACC. — Formations
+- **Base linebacker spot** — coverage.cpp:439 — 4.5 deep, 4 wide (6.5 as the quarters apex) — UNACC. — Formations
+- **Tight end and fullback mass** — passplay.cpp:584 — every tight end is 115 kg and every fullback 112; his own weight is ignored — UNACC. — Person Bible (weight)
+- **Back's run alignment** — passplay.cpp:571 — 1.5 yd off the QB away from the hole; on counter, on the play side — UNACC. — Runs and Blocking
+
+## A2. Pre-snap
+- **Concept mirrored to the star** — passplay.cpp:554 — a one-sided concept flips when the other #1 is 0.05+ better; overrides the look-based side — UNACC. — Passing Scheme
+- **Disguise rates and spots** — passplay.h:837, coverage.cpp:144, 236, 520 — single-high shows two-high 30%; two-high disguised half as often; quality defaults to 0.5; disguised spots fixed — PARTLY (#187) — Pre-snap / Coverage
+- **Shell from alignment** — qbread.cpp:481 — deep = 10.5+ yd; two-high = 2+ deep with one 4+ yd to each side — UNACC. — Pre-snap
+- **Press alert (man guess)** — qbread.cpp:535 — vs one-high with both #1s within 2 yd: guesses man at 0.35 + 0.45 × pre-snap — UNACC. — Pre-snap
+- **Never re-identifies** — qbread.cpp:504 — a fooled QB misses the rotation for good with chance 10% × (1 − reading the defense) — UNACC. — Person Bible (reading the defense)
+- **Re-identify trigger and cost** — qbread.cpp:573 — fires when a deep defender moves 3 yd; −0.10 s in the drop; mid-read the step restarts after 0.30 − 0.15r s — PARTLY — Pre-snap
+- **Motion read is exact** — passplay.cpp:4302 — motion only in 10/11 (the slot away from the tight end); the man/zone read is always right — UNACC. (absolute) — Pre-snap
+- **Run-check box count** — passplay.cpp:4954, passplay.h:470 — defenders within 6.5 deep and 7 across, minus the man over a tight end and base linebackers; nobody deeper than 10.5 = zero look — PARTLY (#130/#98) — Pre-snap
+- **Missed defensive call** — passplay.cpp:4516 — one random man lines up 2.5 yd off across and 1 deeper; the safeties' call uses their average — PARTLY (184 #60 odds only) — Pre-snap
+- **Mug show step** — passplay.cpp:1114 — non-blitzing mugs step 0.6 forward for 0.2 s then drop — PARTLY — Pre-snap
+- **Dagger and Mesh flipped at the line** — qbread.cpp:521 — an undrawn side flip — PARTLY (against drawn decisions only) — Pre-snap
+
+## A3. Coverage calls and techniques (no Coverage Bible yet, #174)
+- **Every call's spots, landmarks, carry depths** — coverage.cpp:117–594 — fixed yards for all 7 defenders per call — PARTLY (#174) — Coverage
+- **Cover 0 calls** — coverage.cpp:160 — Safeties / DoubleA / NickelEdge; fixed man orders; 50% press at 1 yd, else off 6 / 5 yd, 0.7 inside — UNACC. — Coverage
+- **Press rates in man** — coverage.cpp:261 — Cover 1 and 2-Man corners 40%, nickels 20%, Mike never; off depths 7.5 / 6 / 6.5 / 5; Cover 1 shades out 0.7; 2-Man in 0.5 and always trails — UNACC. — Coverage
+- **Cover 1 robber blitz and Rat** — coverage.cpp:282 — UNACC. — Coverage
+- **Cover 3 Buzz / Sky / Cloud** — coverage.cpp:314 — rotation jobs; carry 15 Match, 11 plain; Cloud corner squats at 4 — UNACC. — Coverage
+- **Mike creeper** — coverage.cpp:360, pressure.cpp:89 — UNACC. — Coverage / Pass Rush
+- **Cover 2 and Tampa landmarks** — coverage.cpp:368 — Tampa Mike to 12 carrying to 20; halves 15 wide vs 10.5 — PARTLY — Coverage
+- **Cover 6 / 8 split field** — coverage.cpp:386 — UNACC. — Coverage
+- **Bracket** — coverage.cpp:447 — outside: pressed and capped at 16 deep; slot: robber 9 deep, 2 inside; 2-Man: the half safety caps — UNACC. — Coverage
+- **Man alignment limits** — coverage.cpp:488 — a man 1.5+ yd in the backfield is never pressed; nobody closer than 0.5 yd — UNACC. — Coverage
+- **Zone exchange** — coverage.cpp:501 — UNACC. — Coverage / Pass Rush
+- **Mug looks** — coverage.cpp:524 — 1–2 in the A gaps; job by call; two-high shows one only — PARTLY (#176) — Coverage
+- **Press-bail** — coverage.cpp:586 — Cover 3 corners show press, then bail — UNACC. — Coverage
+- **Defender's release read** — coverage.cpp:628, passplay.h:352 — unknown until 5 yd or 40 ticks; settled under 1.5 m/s; out or under at lateral > 0.8 × forward; deep at forward > 2 m/s and > 1.2 × sideways — PARTLY — Coverage
+- **Zone match rules by job** — coverage.cpp:711–839 — hard flat, curl-flat (Smash hunt), hook on #3, Tampa carry, quarters locks, Palms locks once at 4 steps — PARTLY (#112) — Coverage
+- **Zone pair assignment** — coverage.cpp:1052 — band −6 to +15 yd; cost 0.7 × anchor distance + 0.3 × own distance; 2 yd bonus to keep his man — UNACC. — Coverage
+- **Hook widens; curl-flat anchor fixed** — coverage.cpp:848 — UNACC. — Coverage
+- **Zone reach (slack)** — coverage.cpp:1219 — 3 + 4 × (zone − 0.75) yd, floor 0.5; curl-flat and apex fixed at 3 — PARTLY — Person Bible (zone coverage)
+- **How tight he sits under a route** — coverage.cpp:1420 — 1 yd base, by job 0–2.5, × (1 + 2.4 × (0.75 − zone)) — UNACC. — Person Bible (zone) / Coverage
+- **Zone depth caps** — coverage.cpp:1459 — hole / robber / bracket ≤10 yd, Tampa 13, others 15 — UNACC. — Coverage
+- **Zone at the line (first 0.5 s)** — coverage.cpp:1386 — outside shoulder, walls, reroutes — UNACC. — Coverage
+- **Hard-flat sink; idle zone lean** — coverage.cpp:1432, 1436 — sinks under #1 to 6–12; leans 0.3 to the nearest receiver, then the eyes — UNACC. / PARTLY — Coverage
+- **Eye-follow numbers** — coverage.cpp:57, 1207 — 0.35 of the gap × (1 + 2 × (0.75 − reading the offense)), clamped 0.4–1.7; capped 4 yd deep / 3 under — PARTLY — Person Bible (reading the offense)
+- **Third-down squeeze** — coverage.cpp:1430 — 3rd/4th and 3+: zone sits ≤0.5 yd over routes short of the sticks — PARTLY (#176) — Situational
+- **Deep players** — coverage.cpp:1246–1370:
+  - threat lead 0.6 s;
+  - deep third cushion 7 yd, shrinking to 2;
+  - post safety 60/40, 18+ deep;
+  - deep half 55/45 (80/20);
+  - free safety "never declares" before the throw, 16+ deep;
+  - quarters unlocked 12+ deep;
+  - bracket-over never under 12;
+  — UNACC. — Coverage
+- **Pedal and hip turn** — coverage.cpp:903, 927 — turn at 3.5 yd cushion or the receiver past 7 yd at 85%; 33 − 36 × (flip hips − 0.75) ticks; pedal 0.5 + 0.15 × footwork — PARTLY — Person Bible (flip hips, footwork)
+- **Leverage halves the reaction** — coverage.cpp:963 — a break to his shaded side halves his reaction, min 2 ticks — UNACC. — Coverage
+- **Off-man cushion, leverage targets, trail** — coverage.cpp:1151–1197 — PARTLY (184 #67) / UNACC. — Coverage
+- **Rub read and pick cost** — coverage.cpp:1583, 1603 — geometry, recheck every 45 ticks; picked = 0.4 speed for 14–24 ticks — PARTLY (pick chance only) — Coverage
+- **Jam window** — coverage.cpp:909 — within 1.6 m from tick 4; press dropped with no contact by tick 40 — PARTLY — Coverage
+- **Target smoothing** — coverage.cpp:1554 — 0.8/0.2; jumps over 1.5 × sprint ignored; brake 0.6 — UNACC. — Coverage
+
+## A4. Coverage at the throw
+- **Ball-hawk undercut** — coverage.cpp:1526, passplay.cpp:1826, 2119 — the unseen help man breaks at release to the earliest reachable point; picks 0.2 × (0.5 + interceptions), knocks down 0.2 × (0.5 + breakups); ×4 pick at the catch point — PARTLY — Coverage
+- **Break-on-ball range** — coverage.cpp:1544 — only if reachable within sprint × time + 4 m (+7 the jumper); man defenders take 3 ticks — PARTLY — Coverage
+- **Zone break timing** — coverage.cpp:1540 — 3 − 12 × (zone − 0.75) ticks, floor 0 (00-systems #112 says anticipation) — PARTLY — Person Bible (zone)
+- **Blitzer chases the ball** — coverage.cpp:1473 — UNACC. — Coverage
+- **Dropped lineman tips** — passplay.cpp:1902 — within 1 m in the first 30% of flight, 0.25 × (0.5 + zone) — PARTLY — Coverage
+- **First to the ball** — passplay.cpp:2188 — pick 0.011 + 0.06 × int, breakup 0.08 + 0.18 × pbu, × placed² — PARTLY — Coverage / #179
+- **Pick at the catch point** — passplay.cpp:2310 — within 1 m: 0.053 × weight × interceptions × ball hawk — PARTLY (184 #142) — Coverage
+- **Ball hawk's and goes over the middle's size** — passplay.cpp:143, 2354 — pick ×(0.6 + 0.8t), swat ×(2 − that); middle L 0.8–1.2 — PARTLY — Person Bible (tendencies)
+- **Pursuit lead** — coverage.cpp:1488 — min(0.8 s, distance / 9) — UNACC. — Tackling
+
+## A5. Pass rush and protection
+- **Line slant; tackle's kick step** — passplay.cpp:29, 643, 682 — UNACC. — Pass Rush
+- **Timed blitz** — passplay.cpp:607 — moving at the snap at 0.45 + 0.5 × trigger; 2.5 + 3a m/s deep, 0.5 + 2a walked up (comment 1.5 + 2a) — UNACC. — Pass Rush
+- **Blitz path; blitzer "free"** — passplay.cpp:4747, 4207 — UNACC. — Pass Rush
+- **Green dog** — passplay.cpp:4664 — 50% at 0.4 s; the back's man always rushes when the back blocks — UNACC. — Pass Rush
+- **Stunts** — pressure.cpp:48–281 — side 57% away from the back; loop 0.40 − 0.15 × speed s; fixed paths; the pick −0.15; pass-off 0.80 zone / 0.50 man (twist 0.88 / 0.75) ± recognition and speed, 0.10–0.95; late 60% — UNACC. / PARTLY (184 #41/#72) — Pass Rush
+- **Dropping lineman** — pressure.cpp:165 — 0.2 s sell step, 85% speed, walls the nearest receiver — UNACC. — Pass Rush / Coverage
+- **Protection calls** — protect.cpp:76–372 — box and Mike counts; declaration error 0.30 × (1 − center's pre-snap) × look; auto protection (Jet / half slide); menu weights (half slide 1.0, Seven, Max, full slide, BOB); edge mismatch — PARTLY (#136, 184 #39/#59) / UNACC. (weights) — Pass Rush
+- **Scan and chip** — protect.cpp:213, 471 — scan 30% on 3rd and 7+, else 15%; chip 0.04 + 0.5 × gap; 1400 N for 6 ticks — UNACC. — Pass Rush
+- **Hot count** — protect.cpp:238 — QB knows the hot at 0.55 + 0.4 × pre-snap — PARTLY (184 #58) — Pass Rush
+- **Back and lineman pickup windows and lags** — protect.cpp:295–422, passplay.cpp:4720, 4730 — back stays to 0.6 / 0.9 / 1.1 s; picks up between 0.3 and 0.9 s; center's 4-tick lag — PARTLY (184 #41/#42/#56) — Pass Rush
+- **Spare blocker doubles; free lineman's spot** — protect.cpp:509, 592, passplay.cpp:4161 — UNACC. — Pass Rush
+- **Seven and Max keep-ins** — passplay.cpp:4272 — the AI never keeps a blocker in otherwise — UNACC. — Pass Rush
+- **Kept-in rules; check-release timing** — passplay.cpp:4226, 4336, 4363, 4373 — releases at 1.0 s, waits up to 2.0 — UNACC. / PARTLY — Pass Rush
+- **Hot trigger; sight conversion; pre-snap hot throw** — pressure.cpp:335, 351, 381 — undrawn slant conversion at 0.5 + 0.45 × trigger — PARTLY (184 #57) — Pass Rush
+- **Stand-ins for blockers** — passplay.cpp:662, 4616 — back in a slide strength max(30, break tackle − 20); linebacker/safety rusher overall(60), technique 55; back +5 on every pass-block rating — PARTLY (184 #23/#37) — Pass Rush
+- **Launch point; pressure and sack reach** — passplay.cpp:3955, 3901 — pressure within 2 yd, sack within the radii + 0.6 m — UNACC. / PARTLY — Pass Rush
+- **After the throw** — passplay.cpp:1800, 4129 — every block released at the throw; linemen stop; DL chase at min(1, 0.55 + 0.6 × motor) — PARTLY (flat top) — Pass Rush
+- **Play action on the line** — passplay.cpp:791, drill.cpp:270 — 45% drive, no moves, +0.15 s — PARTLY — Pass Rush
+- **Line play (drill.cpp RushPair):**
+  - rating squeeze above 75 (×0.6);
+  - body params from strength, footwork, technique, balance;
+  - rush move timings and windups;
+  - AI move choice by style and cues;
+  - inside move share 20%;
+  - edge arc;
+  - blocker read timing;
+  - counter chance clamped 5–95%;
+  - move forces;
+  - counter effects;
+  - hand fight at engage and the punch;
+  - random punch 1.2% a tick;
+  - anchor inside only;
+  - interior grip ×1.6;
+  - pass double;
+  - engage distances;
+  - holding on a shed.
+  - Mostly UNACC.; PARTLY for the squeeze (#34), the anchor, the double teams and the punch — Pass Rush and Protection
+
+## A6. Runs and blocking
+- **Run leverage from the front** — passplay.cpp:2584 — ±0.08 by spot, goal line +0.12, slant ±0.10 / −0.08 — UNACC.
+- **Gap ownership, blitzer fits, box auction, shoots gaps 0.15 + 0.5t** — passplay.cpp:2611–2698 — PARTLY (#135)
+- **Force and alley by coverage** — passplay.cpp:2707 — fixed per call; Cover 1/0 none; 2-Man bubbles always open — UNACC. — Runs / Coverage
+- **Run fit spots** — passplay.cpp:1078, coverage.cpp:1500 — PARTLY (#135)
+- **Run recognition by job** — passplay.cpp:742 — base + spread × (1 − recognition) per job — PARTLY (184 #40 box only)
+- **Aggression's size** — passplay.cpp:771 — run read and bite ×(1.2 − 0.4a); bite ±0.1 s — PARTLY — Person Bible
+- **Seal targets, TE insert, seal contest** — passplay.cpp:2853–2980 — slip 3–70%, shed 2–60%, hold flat 0.6 — UNACC.
+- **Zone exchange, free blocker reach, hinge, late read, center's climb, pickup approach** — passplay.cpp:3000–4107, 703 — UNACC. / PARTLY (trigger)
+- **Busted lineman never picks up; beaten blocker lets go** — passplay.cpp:3113, 4005 — PARTLY / UNACC.
+- **Run block roll** — drill.cpp:567, passplay.cpp:3999 — penetration 2–45%, shed 2–50% — PARTLY (184 #24)
+- **Held and freed defender; run double** — drill.cpp:240, 569 — UNACC.
+- **Second-level pickups and walls** — passplay.cpp:1223–1305 — PARTLY (blocking in space)
+- **Gap runs (gaprun.cpp):**
+  - block-type rolls;
+  - **the end's spill or box is a 50/50 coin** (no rating, no coordinator);
+  - trap squeeze;
+  - linebackers read the pull at 0.35 + 0.55 × recognition;
+  - puller path;
+  - kick or log;
+  - pre-contact technique;
+  - puller contests.
+  - UNACC. / PARTLY — Runs / Schemes
+- **Unblocked end** — passplay.cpp:706, 3985 — crashes a flat 40% (his shoots gaps ignored) — UNACC.
+- **Sack hunter on runs** — passplay.cpp:4017 — PARTLY — Runs / Pass Rush
+- **Mesh, counter step, following the puller, crease steering** — passplay.cpp:1193, 3186, 3328, 3339 — UNACC. — Runs / Tackling
+- **Back's read** — passplay.cpp:3216–3312:
+  - press point −(1 + 0.8 × patience) yd;
+  - lane scoring weights;
+  - **cutback lanes switched off below vision 60**;
+  - bounce ±0.8 m;
+  - zone and gap keys.
+  - PARTLY / UNACC.
+- **QB sneak and zone-read keep stand-ins** — passplay.cpp:1173, 1448 — sneak reach-for-it always 90; zone-read hold-off 0.6 s (comment 0.4) — PARTLY / UNACC.
+- **RPO key and fits test** — passplay.cpp:1401 — UNACC.
+- **Play action** — passplay.cpp:785–815, 1032, 1122 — fake hole, boot geometry, biters run 2 yd downhill; man and deep defenders never bite — PARTLY — Passing Scheme
+- **Slip screen; bubble rules** — passplay.cpp:1324, 1337 — bubble never to the tight end's side — UNACC. / PARTLY
+
+## A7. Passing Scheme Bible (routes, reads, QB)
+- **Fullback always runs the flat** — passplay.cpp:2815 — UNACC. (absolute)
+- **Back route depths; clipping** — passplay.cpp:2801 — PARTLY (#170)
+- **In-line tight end release** — passplay.cpp:2018 — 1.3 out, 1.3 up first — PARTLY
+- **Match recheck at 1.2 s** — routes.cpp:98 — zone read flips to man if locked, no rating — UNACC.
+- **Undrawn drag and dig sits** — routes.cpp:177, 183 — built, though the bible says they aren't — PARTLY
+- **Settle point; slide falloff; option branch distances** — routes.cpp:135, 151, 167 — UNACC. / PARTLY
+- **Receivers see with the Mike's lag** — routes.cpp:110 — defender_lag(4) for everyone — UNACC. (wrong person's rating)
+- **Side choice scoring** — qbread.cpp:404 — weights −1 / +0.8 / +0.4 / ±0.6 / +1.0 / 4.0 × matchup, noise by pre-snap — PARTLY
+- **Tight end concept side** — qbread.cpp:411 — always his side — UNACC.
+- **Read keys by geometry; step thresholds; catch spot cap 18 yd** — qbread.cpp:106–329 — PARTLY (read types to expand) / UNACC.
+- **Window bar** — qbread.cpp:341 — 1.2 / 1.4 m, 1.6 − 1.4 × (throws deep − 0.5) at 20+; −0.3 under heat; aggression ±0.2; trust −1.6 × (quality − 0.75) — UNACC. / PARTLY
+- **Receiver quality as the QB sees it** — qbread.cpp:83 — mean of routes, release, speed, hands, ball skills; feeds trust, side, star, strength — UNACC.
+- **His star; first-read bar +0.6 m; covered under 0.8 m** — qbread.cpp:553, 840, 852 — PARTLY / UNACC.
+- **Rhythm hitch; in-line TE late 0.25 s** — qbread.cpp:565, 733 — UNACC.
+- **Max protection read** — qbread.cpp:743 — throws the best one-on-one at set + 0.4 regardless — PARTLY
+- **Checkdown wait** — qbread.cpp:875 — 0.7–2.3 s (comment 1.1–1.9) — PARTLY
+- **Throwaway triggers** — qbread.cpp:891 — 2.0 s past the set, or 1.2 s with a free rusher within 3.5 yd — UNACC. — Part 4
+- **The clock** — qbread.cpp:896, passplay.cpp:686, 3539 — clock throw at clock − 0.35; holding past the clock is a sack; 4 s in 7-on-7, 8+ with a line — PARTLY (#176) — Situational
+- **The undeclared hot** — qbread.cpp:667 — UNACC.
+- **Pressure branch extras** — qbread.cpp:722 — not carried into Part 4 — PARTLY
+- **Eyes start 15 yd downfield** — passplay.cpp:4764 — UNACC. — Passing and Catching
+- **QB past 0.5 yd is a scramble; every block lets go at once** — passplay.cpp:3533, 3162 — UNACC. (absolute) — Part 4
+- **Pocket box; escape lanes and run; scramble lane test; step-up geometry; slip escape** — passplay.cpp:1510, pocket.cpp:31–208 — five fixed escape lanes in order; never scrambles with a rusher within 3 yd — PARTLY — Person Bible (pocket presence) / Part 4
+- **Throwaway chance and spot** — pocket.cpp:166, passplay.cpp:1722 — nobody can touch a throwaway — PARTLY (184 #82/#95)
+- **Classic QB** — passplay.cpp:1535 — the older read path — PARTLY (live or not: Q)
+
+## A8. Passing and Catching (#182)
+- **Drops and snap timing** — passplay.cpp:388, passplay.h:400 — sets 0.8 / 1.2 / 1.6 s gun, 1.0 / 1.5 / 1.95 under center; depths 6 / 7 / 8.5 yd plus carry; gun snap 0.30 s; header comments stale — PARTLY
+- **Throwing motion** — passplay.cpp:78 — 15 − 16 × (release − 0.75) ticks, floor 6 — PARTLY
+- **Lead point** — passplay.cpp:951 — assumes at least 0.85 of top speed — UNACC.
+- **Throw shapes and flight** — ball.cpp:43, ball.h:25 — touch 15%, lob 40% of the arm's range; gravity only (the bible says air drag); release 1.9 m — PARTLY (184 #3)
+- **Lob and touch miss ×1.2 / ×1.1** — passplay.cpp:1783 — PARTLY (184 #103)
+- **Window and readiness** — passplay.cpp:2077, 894 — −1.8 m per second of flight at 20 m/s; ready past 12 yd, within 53° out of the break, or under 2 m/s — UNACC.
+- **Anticipation throw** — qbread.cpp:360, routes.cpp:257 — within 0.30 × anticipation s of the break — PARTLY
+- **Going for the ball** — passplay.cpp:1985 — within 2 + 1.5 × adjust m of his route and 8 m of him — PARTLY (ball tracking parked)
+- **Catchable height 0.2–2.6 m** — passplay.cpp:77 — PARTLY (184 #147)
+- **Who gets a try** — passplay.cpp:2163 — nearest first; a non-target teammate +1.15 m; blockers never catch — UNACC.
+- **Catch behind the line: contest halved** — passplay.cpp:42, 2283 — UNACC.
+- **Deep catch costs past 15 m** — passplay.cpp:121, 2348 — PARTLY (parked)
+- **Drop or "difficult"** — passplay.cpp:2426 — a drop only under 25 m of air and within 1.2 m of the aim (feeds drop stats) — UNACC.
+- **Secure time after a catch** — passplay.cpp:2489, contact.cpp:380 — 0.3 s tucking, drive ×0.5 (0.2 s on returns) — PARTLY — Tackling
+- **Busted route breaks at 65% of the stem** — passplay.cpp:1969 — PARTLY
+
+## A9. Tackling, missed tackles and breaking tackles (#179)
+- **Carrying the ball costs a step: top speed ×0.95** — contact.cpp:142 — UNACC.
+- **Goal-line dive** — contact.cpp:256 — always inside 1.3 m with a tackler within 3 m — PARTLY (#176)
+- **Juke chance gates** — contact.cpp:258 — only past the line; one free tackler closing, strike within 0.2 s; once per approach — PARTLY
+- **Who jukes** — contact.h:168, passplay.cpp:2491 — only backs and receivers; never QBs, tight ends, fullbacks or returners — UNACC. — juke rework
+- **Take-on, escape and front-move triggers** — contact.cpp:281–292 — (seeks contact − 50)/50; 0.04 a tick behind or beside; 0.08 a tick in front within 2.8 m — PARTLY
+- **Seeks contact's mix lean** — contact.cpp:301 — L = 0.6 + 0.8 × seeks contact — PARTLY
+- **Move physics and timings** — contact.cpp:91–393:
+  - the juke a 45° cut with drive and traction terms;
+  - the spin's drive ×0.85;
+  - the dive's drive ×1.5;
+  - the truck's base;
+  - windup / active / recovery ticks per move;
+  - a 10-tick lockout;
+  - each wrap cuts his base ×0.72.
+  - UNACC. — juke rework / Tackling
+- **Breaks down or comes in hot** — contact.cpp:136 — 0.35 + 0.65 × tackling − 0.30 × (aggression − 0.5), once a play — PARTLY
+- **Goes low** — contact.cpp:138 — 0.5 − (willingness − 30)/40: never at 50+, always at 10 and below — UNACC.
+- **Break-down approach; under-control test** — contact.cpp:471, 491 — UNACC.
+- **Pursuit reaction lag** — contact.cpp:426 — reads pursuit, not trigger; aim capped 1.5 s ahead — PARTLY (conflicts with trigger's "every lag")
+- **Miss chance core** — contact.cpp:517–545:
+  - −0.125 + 0.35 × (E − 0.75) − 0.455 × (tackling − 0.75);
+  - hot cost; +0.05 closing over 6 m/s;
+  - the juke bonus;
+  - lunge +0.22 a meter past 0.45 m;
+  - hit +0.05, wrap −0.05;
+  - floor 0.5–6%, cap 92%.
+  - UNACC. (tackling "Audit pending")
+- **Hit or wrap** — contact.cpp:502 — exactly hit-or-wrap / 100, so never or always at the ends — PARTLY
+- **Recovery after a whiff (36 ticks) or a shed (30)** — contact.cpp:550, 775 — UNACC.
+- **Grip spring, head-on drive, grip stops the fall, the shock, grab collision, wrapped tackler drives** — contact.cpp:566–624, 413 — UNACC. / PARTLY (balance's jolt)
+- **Held-wrap and arm-tackle rolls** — contact.cpp:793, 810 — first roll 0.6 s then every 0.4; +0.15 with another man on — PARTLY (184 #19/#123)
+- **Spin out of arm tackles** — contact.cpp:829 — PARTLY (review)
+- **Reach out of a block** — contact.cpp:863 — PARTLY
+- **User dive; AI last-chance dive; ankle grip** — contact.cpp:648, 676, 66 — PARTLY / UNACC.
+- **Forward-progress stall** — contact.cpp:897 — down after 0.75 s wrapped under 1 m/s (comment says 0.5) — UNACC.
+- **Down by contact; driven back** — contact.cpp:107, 909, 975 — PARTLY / UNACC. — Rules
+- **Fall forward** — contact.cpp:961 — 0.3 m + 0.75 × pile speed × …; gang ×0.4; max 2 m — PARTLY
+- **Reach for it** — contact.cpp:981 — 0.8 × tendency, up to 0.5 m — PARTLY
+- **Fumble recovery** — contact.cpp:633, 986, passplay.cpp:3943 — the nearest body always recovers, no ratings; a strip sack is a 50% coin — PARTLY
+- **No turnover returns** — game.cpp:2606, 2673 — interceptions spotted where caught (end zone = 20), fumbles where lost; no defensive touchdowns — UNACC. — Tackling / Rules
+- **Tackle credit** — contact.cpp:929 — UNACC.
+- **Defensive linemen as tacklers** — passplay.cpp:2483 — willingness fixed at 60; tendencies never read — UNACC.
+- **Fallen bodies immovable until get-up (1.5 s for everyone)** — world.cpp:16, body.h:33 — UNACC. — Tackling / Person Bible (balance)
+- **Leverage and facing; stumble and fall** — physics.cpp:13–53 — pad level ×1.15–×0.85; balance from front 1.0, side 0.8, behind 0.6; stumble below 0.35 — UNACC. — Person Bible (balance)
+- **Open-field run AI** — tackledrill.cpp:34 — PARTLY (184 #121)
+
+## A10. Special Teams (#181)
+- **Kickoff kick** — kickplay.cpp:178 — deep and landing-zone formulas; aimed ±6 yd — UNACC.
+- **Kickoff deep share 28%** — game.cpp:1542 — reads no kicker or coach — PARTLY
+- **Punt distance and hang** — kickplay.cpp:189 — 43.5 + 5 × power ± …; pinned los − 8; hang 2.8–5.2 s — UNACC.
+- **A separate `hang` rating** — kickplay.h:27 — the bible has no hang rating; punts and kicks share one power and accuracy — PARTLY (conflict)
+- **Coffin corner 35%; aim away from a dangerous returner** — kickplay.cpp:206 — UNACC.
+- **Punt timing; punt block; bad snap** — kickplay.cpp:140–164, 761 — PARTLY (long snap)
+- **Returner let-go** — kickplay.cpp:650 — always lets an end-zone kickoff go, always lets a punt inside his 7 go — UNACC. (absolute)
+- **Fair catch; misjudge; approach under control; muff** — kickplay.cpp:216–676 — muff lost only with a coverer within 3 yd — PARTLY
+- **Kicker as tackler** — kickplay.cpp:96, 513 — fixed 45 / 50 / 40 / 40, speed 55; his own ratings ignored — UNACC.
+- **Ball bounce and roll; downed and touchback spots** — kickplay.cpp:537–582 — kickoff touchback hard-coded at the 20 — UNACC.
+- **Blocks in space; punt jams and re-block; held coverer; coverage lanes; second man deep** — kickplay.cpp:333–473 — UNACC.
+- **Coordinator edge** — kickplay.cpp:46 — 0.45 × (return coach − cover coach) — PARTLY (#48)
+- **Field goal model** — kickplay.cpp:765 — 36° launch, line error by accuracy, distance and hash; no wind — UNACC.
+- **Field goal range** — game.cpp:1833 — attempts anything ≤57 yd, else punts; the kicker's leg is never read; fg_make is dead code — UNACC.
+- **FG block by length; bad hold** — kickplay.cpp:769 — UNACC.
+- **Fakes** — game.cpp:1797 — 2.5% of punts, 1.2% of field goals; a roll, not a played play; trick plays unread — PARTLY
+- **Extra point** — game.cpp:1637 — always 33 yd; Rules' extra point make unused — UNACC.
+- **Two-point play** — game.cpp:1673 — 27% run; defense fixed 60 / 20 / 20 — UNACC. — Situational
+- **Onside kick** — game.cpp:1519 — always under 3:00 when down 1–16; a roll; both outcomes at the 45 — PARTLY
+- **Safety kick** — game.cpp:2700 — no free kick; the ball at the 35 — PARTLY
+- **Muffed punt** — game.cpp:1961 — recovered at the spot, no advance — PARTLY
+- **Return-team foul** — game.cpp:1405 — 3% × (1.5 − st/100) — PARTLY (#48)
+- **Special teams chart, rotation and effort** — game.cpp:1243–1441 — score weights per role; one returner for both — PARTLY (#48)
+- **No injuries on kicks** — injury.cpp:173 — returns and coverage never hurt anyone — UNACC. — Injury / ST
+- **Return clock cap 25 s** — kickplay.cpp:721 — UNACC.
+- **Your return controls** — kickplay.cpp:236, 589 — PARTLY (#178)
+
+## A11. Situational and play-calling (#177)
+- **Run/pass call table** — game.cpp:2031 — pass chance by down and distance, clamped 0.05–0.97 — PARTLY (numbers only in research 08)
+- **Score and clock overrides** — game.cpp:2042 — PARTLY
+- **Personnel pick; RPO 30% / zone read 25%** — game.cpp:2084, 2095 — PARTLY — Formations / Schemes
+- **Concept pools** — game.cpp:2109 — fixed list positions; the library's personnel and situation tags are never read — PARTLY — Schemes
+- **Good call reads the DC's man dial** — game.cpp:2136 — UNACC.
+- **Poor and good call chances** — game.cpp:1112, 1125 — poor exactly 0 at 50+, good exactly 0 at 50 and below (flat) — UNACC. / PARTLY
+- **Scheme knowledge scales the caller** — game.cpp:1065 — ×(0.7 + 0.3 × P/17), above ×1 past 17 — UNACC. — Schemes
+- **Motion 50%; flexed tight end 15% / 40%; under center by personnel** — game.h:218, game.cpp:2153 — runs never under center — PARTLY — Pre-snap / Formations
+- **QB sneak 50% at 3rd/4th and 1** — game.cpp:2511 — PARTLY
+- **Run-check limits** — game.cpp:2487 — only to four verticals; never at ≤2 to go or leading in Q4 — PARTLY (184 #53)
+- **Defense call sheet** — game.cpp:2171–2466:
+  - base weights;
+  - situation multipliers;
+  - shells by personnel;
+  - the run-threat formula (the DC's pass-first ±0.6; the bible says "Not set");
+  - two-minute defense;
+  - DC dials;
+  - package mix;
+  - mug and press-bail rates;
+  - robber blitz 45%;
+  - creeper;
+  - stunts 18%;
+  - fronts;
+  - zone exchange;
+  - bracket;
+  - Rat;
+  - the Cover 3 / 6 / 8 / 0 variants.
+  - PARTLY / UNACC. — Coverage / Formations / Pass Rush
+- **Fourth down** — game.cpp:1627, 1759–1782 — go grid; aggression scaling; leading late halves it; trailing 4+ late always goes; coach error only flips go → kick — PARTLY
+- **Two-point chart** — game.cpp:1628 — PARTLY
+- **Clock** — game.cpp:2570, 2920–2982:
+  - runoff 38 / 14 / 39 s;
+  - hurry-up in Q2's last 2:00 at any score;
+  - defensive timeouts always after a running play when the offense leads 1–16 inside 3:00 (never tied, never Q2);
+  - no offensive timeouts, spikes or end-of-half logic;
+  - victory formation math;
+  - out of bounds stops the clock only late;
+  - minimum 2 s a snap;
+  - fixed kick and kneel times;
+  - the two-minute warning cut;
+  - user timeout refund.
+  - PARTLY / UNACC.
+- **Momentum timeout trigger** — momentum.cpp:174 — at level ≤ −3, 2+ timeouts, not in the last 2 min — PARTLY (#90)
+- **Overtime; coin toss; halftime** — game.cpp:3024, 270 — hard-coded timeouts and periods; no choice or defer — PARTLY — Rules
+- **Coach's game day** — game.cpp:310, 1044, 1165 — off game ×2; clutch ±10; dip 6/3/0 × 2 for 3 calls; only 1 of the bible's 3 big moments built — PARTLY — Person Bible
+- **Situational plan downs** — game.cpp:1132 — short yardage not counted — PARTLY
+- **Player game-day form** — game.h:250, game.cpp:1021 — off-day size; resilience dip 6/3/0 for 4 snaps (offense skill only) — PARTLY — Person Bible
+- **Big hit for momentum** — game.cpp:803 — a jolt ≥6.5 m/s; the bible's big hit is a wrap over 4 m/s — PARTLY (conflict)
+- **3D (Unreal):**
+  - AI snap timing is fixed at 9 / 19 / 2 s and ignores the Tempo tendency (FootballGameDirector.cpp:2026);
+  - the fourth-down menu has no head-coach suggestion;
+  - two-point, toss, challenge, onside and kneel are not offered in 3D;
+  - your offense is never flagged for delay of game.
+  - PARTLY — Situational / 07
+
+## A12. Rules of the game (01 rules / rulebook)
+- **The plane** — passplay.cpp:3550 — ball 0.3 m ahead of the hips; a fall ending past it scores — UNACC.
+- **First down revoked when he gives ground back** — passplay.cpp:3767 — UNACC.
+- **15 s play cap** — passplay.cpp:3600 — UNACC.
+- **QB slide; stepping out** — passplay.cpp:3564, 3578 — certain inside range; never at seeks contact 50+ — PARTLY (slide: seeks contact or aggression? Q)
+- **Fouls** — passplay.cpp:322–3400, 1149, game.cpp:2785–2906:
+  - run holding, coverage holding and illegal contact, and pass interference (checks only within 1 m), each with its rates and gates;
+  - pass holding flagged 50%;
+  - the proneness curve;
+  - false start ×1.15 road / ×0.85 home (a flat home edge);
+  - offside ×2.5 hard count;
+  - fatigue and momentum not read;
+  - accept or decline values;
+  - enforcement (every defensive foul 5 yd + a first down; offensive fouls replay the down).
+  - PARTLY / UNACC.
+- **Penalty proneness: code and bible disagree** — sim_team.h:132 — sends 100 − 5 × proneness (20 → 0); the bible says 20 → 50 — PARTLY (conflict) — Person Bible
+- **Fast-mode calibration** — game.h:722 — PARTLY (#46)
+
+## A13. Bodies, effort, the Person Bible
+- **Cruise speed** — passplay.cpp:215 — sprint − 1.5 m/s (QB − 2.3) — UNACC. — speed
+- **Tendency lean** — tendency.h:34 — ×0.2 at 0, ×1 at 50, ×1.8 at 100 — UNACC. — Person Bible (tendencies, general)
+- **Bust effects** — passplay.cpp:4482 — PARTLY — scheme discipline
+- **Loafing** — passplay.cpp:4537, mood.json — 0.85 speed and drive; Unhappy 4% a play, Checked out 12% (the bible says "Not set") — PARTLY — motor
+- **Jolt and impact** — passplay.cpp:3486 — PARTLY (#32) — stamina review
+- **Which ratings tire** — energy.cpp:43 — group membership; a DL's tackling and shedding and jumping never tire — PARTLY — stamina review
+- **Motor treated as a tiring rating** — energy.cpp:47, momentum.cpp:213 — conflicts with motor as a 1–20 trait — PARTLY (184 #63/#80)
+- **Momentum rating lists** — momentum.cpp:213 — differ from proposal 90; the kicker takes the full level, the punter none — PARTLY
+- **Injuries** — injury.cpp:47–223 — contact vs sprint load; head only past the concussion jolt; return decision uses the HC's aggression only — PARTLY (#93)
+- **Snap-role tags** — passplay.cpp:3424 — UNACC. — 02 / #26
+- **Rotation and substitution** — game.cpp:470–607:
+  - the rotation rules (QBs never rotate; keep fresh / grind not read);
+  - passing-down back;
+  - injury replacement order;
+  - a hurt tight end replaced by the slot;
+  - the fullback's injury never checked.
+  - PARTLY / UNACC. — Injury / 04
+- **Game-plan dials not scaled by coachability** — game.cpp:95 — PARTLY (00-systems 153 says scaled)
+- **Missing-rating defaults** — passplay.h, contact.h, drill.h, game.cpp:165 — unsent = 75 (tendencies 50); fixed stand-in people (linebacker and tight end templates, st_ratings, bench −7, backup QB −10); fallbacks (route squeeze unsent never contests) — PARTLY (every person, every rating)
+
+## A14. 3D and presentation (07 / 08 / 09)
+- **Leaving a franchise 3D game early replays it from kickoff (a do-over)** — FootballFrontDirector.cpp:57 — UNACC. — 07
+- **Short quarters in franchise games feed the season** — FootballGameDirector.cpp:316 — PARTLY — 07
+- **Sim the rest mid-play, no confirm** — FootballGameDirector.cpp:281 — UNACC. — 07 / 09
+- **Sprint and lob share RT** — FootballGameDirector.cpp:776 — a scrambling QB holding RT always lobs — UNACC. — Passing and Catching / 08
+- **Stick deadzones 0.15 / 0.4** — FootballGameDirector.cpp:794 — PARTLY — 08
+- **Your offensive call** — FootballCallBook.cpp:92 — any play whatever the AI's personnel; category labels by route content — PARTLY
+- **Your defensive call** — FootballCallBook.cpp:315, game.cpp:3058 — eight fixed calls, no front; the blitz honored only with Cover 1 — PARTLY
+- **User defense buttons, QB dive, whiffed hit, default defender** — userdef.cpp:14–235 — QB dive sack 1 − 0.3 × gap, no rating — PARTLY / UNACC. — Coverage / Pass Rush
+- **Play Now teams are the same even rosters** — FootballShell.cpp:157 — PARTLY — 09
+- **"FIRST DOWN" banner from the rounded gain** — FootballGameDirector.cpp:1791 — 9.5 on 3rd and 10 shows it — UNACC. — 08
+- **Results and the flag whistle read from log text** — FootballGameDirector.cpp:965, 1821 — UNACC. (fragile) — 08
+- **Replay and crowd thresholds; booth win probability** — FootballGameDirector.cpp:2242, commentary winprob.cpp:8 — wording and sound only — PARTLY — 08 / #110
+
+## A15. Dead code and stale comments (for the 3d session)
+- throw_value_table.inc is included nowhere
+- routes_to_sticks is never called
+- fg_make and Rules::extra_point_make are unused
+- hit_ticks is hashed but unused
+- the analytics `if (b.playoff) continue;` does nothing
+- **Stale comments:**
+  - drop times (passplay.h:385)
+  - the timed blitz speed (passplay.cpp:611)
+  - the zone-read hold-off 0.4 vs 0.6
+  - the checkdown 1.1–1.9 vs 0.7–2.3
+  - the stall 0.5 vs 0.75 s
+  - the auto package "big nickel"
+  - the zone-read crash formula
+
+---
+
+# Part B: management
+
+Management has no bibles yet: the rules live in 00-systems items, the design docs 01–09 and progression.md, and many of the numbers live only in approved proposals (02, 09, 10, 13, 15, 16, 18, 22, 23, 33, 36, 40, 44, 49, 61, 78, 109, 125). Proposals were not counted as coverage (see Q1). The pattern is the same everywhere: the system is named in a doc, and the formulas, thresholds and odds that run it are written nowhere central. Each line below names the mechanic, where it lives, and its home.
+
+## B1. The bridge into the sim (01 / 04 / Person Bible)
+- **Composite ratings sent to the sim** — sim_team.h:170–380 — means stand in for real ratings: route running, accuracy, elusiveness (the five jukes), blocker finesse, and kick hang = (power + accuracy)/2 — UNACC. (184 covers decisions and ball skills) — Person Bible
+- **One rating standing for another** — sim_team.h — rusher footwork = get-off; rusher anticipation = play recognition; coverage recognition falls back to finding space — PARTLY (184 #38/#85)
+- **Movement ratings measured against his position mean** — sim_team.h:120 — still live (184 removes it) — PARTLY
+- **Depth fallbacks into the sim** — sim_team.h:
+  - empty slots filled from related groups (OL ← TE/DL, CB ← S/LB…);
+  - returner = best non-starting WR/CB/RB;
+  - a missing backup QB = the starter −10;
+  - the special teams core by a five-rating mean;
+  - the fullback is not a person;
+  - the bench is one man per group.
+  - UNACC. — 04 depth
+- **Kicker chosen by first healthy man in the chart** — sim_bridge.cpp:144 — UNACC. — 04
+- **Game plan dials into the DC** — sim_bridge.cpp:40 — aggression = 50 × blitz rate / 0.25, so 50% blitz pins it at 100 — UNACC. — 04 #3
+- **Home crowd** — sim_bridge.cpp:132 — atmosphere / 75; a flat 0.8 with business off; 0 neutral — PARTLY (#90) — 06
+- **Rules sent to the sim** — sim_bridge.cpp:181 — only some rules are sent; the two-minute warning hard-coded at 120 s — PARTLY — 01 rules
+- **A tie with ties off** — sim_bridge.cpp:283 — a seeded coin gives one side +3 as an unplayed "OT field goal" — UNACC. — 01 overtime
+- **400-play cap a game** — sim_bridge.cpp:241 — UNACC. — 01
+- **Coaching conversions** — sim_coaching.h — staff 1–20 × 5; no duty holder = −1; trick plays and patience go to the HC — UNACC. — 02 staff / #13
+- **Defaults** — sim_team.h:115, 144 — personality traits default 10, injury risk 1 — UNACC.
+
+## B2. Contracts and the cap (03 / 00 §13 / #17 / #40 / #45)
+- **Market price curve** — contracts.cpp:119 — minimum + (top share × cap − minimum) × f^1.7 with f from overall 58–94: **flat top at 94, everyone under 58 at the minimum** — PARTLY (03 #27)
+- **Age decline in price** — contracts.cpp:129 — by group (RB from 27 at −20%/yr, QB from 34 at −6%), floor 0.35 — UNACC.
+- **Production adjustment ±15%; carryover inflates prices up to 30%** — contracts.cpp:97, 134 — PARTLY / UNACC. — #17
+- **Contract shape by tier** — contracts.cpp:260–294 — years by age; bonus 42 / 30 / 8%; guarantees by position (QB 1.0, premium 0.8, other 0.45); minimum-type deals capped at 2 years with no bonus — PARTLY / UNACC.
+- **Rookie guarantees by round; UDFA bonus; veteran salary benefit; injury guarantee vesting at 5 days; in-season change deadline week 10; extension mechanics** — contracts.cpp:324–756 — UNACC. / PARTLY — 03 B
+- **Tags and PPE** — contracts.cpp:899–1219 — exclusive tag uses cap hits (03 B5 says salaries); PPE level 1 for round 2 needs 60% of snaps (03 B8 says 35%) — PARTLY (conflicts)
+- **Starting-league contracts** — contracts.cpp:1253 — teams scaled to 86–97% of the cap — UNACC. — 01
+- **Self-belief, part weights, comparables bands** — contract_value.cpp:54–258 — self-belief has no agent's-read input though #45 lists one — PARTLY — #45
+- **Contract bets** — contract_bets.cpp:
+  - incentive odds and thresholds;
+  - player option opt-out at +10%;
+  - team option at −3 pts;
+  - offsets apply to any offset contract;
+  - expected role ladder;
+  - role ask factor;
+  - role kept test;
+  - AI structure choice.
+  - PARTLY / UNACC. — #45 / #162
+- **Grades and hindsight** — contract_grades.cpp — value = 0.72 × market; grader biases; underpaid at 1.6× — PARTLY — #72
+- **Cap economy** — cap_economy.cpp:
+  - TV odds shift by fan confidence;
+  - TV revenue rises 1.3× the cap jump;
+  - the staff cap range;
+  - planning cap by aggressiveness;
+  - cash-floor penalty;
+  - the cap never falls.
+  - PARTLY / UNACC. — #17 / 06
+- **Cap planner and AI cap moves** — cap_planner.cpp, ai_contracts.cpp:
+  - must-spend for empty slots (a 74 starter's price);
+  - restructure candidates;
+  - trade-dump pricing;
+  - five forced dump passes;
+  - front-load budget;
+  - dead-weight cuts.
+  - UNACC. / PARTLY — #40
+- **AI re-signing, premium stars, extensions, tags, 5th-year options** — negotiation.cpp:555–775, ai_contracts.cpp:257 — premium star = QB/WR/CB/Edge/LT top 12; age caps; extension odds; only QBs get exclusive tags — UNACC. — #40
+- **Negotiation** — negotiation.cpp:
+  - preference effects and fit formulas;
+  - the veteran's anchor on his last deal;
+  - length rules;
+  - tests the market (35% refuse);
+  - a hidden accept floor at about 4% under the ask;
+  - talk-round rules (close / counter / lowball / insult);
+  - base rounds;
+  - cooling-off;
+  - hard-ball rep under 85%;
+  - the AI negotiator;
+  - holdout gates and minicamp forfeiture.
+  - PARTLY / UNACC. — 03 / 09 5a
+- **Agents** — agents.cpp — generation, style, price misread, relationships, careers (15% of replacements are retired players), shopping cadence and leaks, the rookie signing delay — PARTLY / UNACC. — #42
+- **Valuation** — valuation.cpp — empty slot 45; win-share logistic; replacement level at rank 1.5 × starters × teams; surplus ±0.6; backups 0.15 — PARTLY — #9
+- **Free agency** — free_agency.cpp, fa_engine.cpp:
+  - market pre-pass;
+  - AI offers (none over 33);
+  - ask movement;
+  - acceptance at 0.97;
+  - verbal fall-through;
+  - the considering list;
+  - visits;
+  - signing reasons;
+  - comp picks (a gain cancels a loss of the same or a later round, 03 B7 says same tier);
+  - offer sheets;
+  - **every unsigned 80+ UFA auto-tendered June 1**;
+  - the late market;
+  - the UDFA scramble.
+  - PARTLY / UNACC. — 03
+- **In-season pool and futures** — fa_pool.cpp — rust 0.4 at cut-down +0.08/wk; tryouts; futures max 12 — PARTLY — #81
+- **Pro Bowl and All-League** — ai_contracts.cpp:322 — top-N by production, 8+ games; no voting, no fame — UNACC. — 01 awards / #77
+
+## B3. Trades, draft and scouting (03 / 02 F / #9 / #36 / #109)
+- **Trade value** — trades.cpp:58–634:
+  - role scale ×0.8–1.35;
+  - holdout ×0.9;
+  - unset-pick landing spread;
+  - conditional-pick chances;
+  - five condition kinds only, exactly one round;
+  - trade cap math;
+  - seller discount;
+  - roster-slot cost;
+  - Day 3 pile discount;
+  - GM noise ±8%;
+  - accept at 1.05× + caution;
+  - body count;
+  - resend memory and a 3-day block;
+  - owner veto on a first;
+  - counter-offer adds only picks;
+  - roster throw-ins.
+  - PARTLY (mostly proposals/09) / UNACC. — 03
+- **AI trades** — trades.cpp:637–898 — deadline sellers and buyers, depth trades (18% × aggressive), FA channel, cap dumps, weekly calls (40% × aggressive), the pro scout report — PARTLY (proposals/09/10) — 03
+- **Three-team trades and the finder** — trade3.cpp, trade_tools.cpp — at most 3 a year; salary and asset fixes; verdict word; finder packages; no-trade waiver odds; who asks for a no-trade clause — PARTLY — 03 / 08
+- **Draft** — draft.cpp:
+  - pick chart;
+  - future pick factors;
+  - junior declarations (≈92% of 21-year-olds declare, Q);
+  - scarcity bonus;
+  - AI pick score (#109's age tiebreak and tier cliffs not built);
+  - pundit view;
+  - medical prospects slowed twice (×0.7 twice);
+  - draft-day trade-ups and trade-downs;
+  - comp-pick ordering.
+  - PARTLY / UNACC. — 03
+- **Scouting jobs** — scoutjobs.cpp:
+  - no prospect plan from the draft to rookies reporting;
+  - overload ×0.85;
+  - roster and spring jobs;
+  - sweeps and gems (gems skip consensus 1–160);
+  - a hard 6 + 2 scout budget;
+  - auto-assign fit;
+  - note rolls (medical notes at a fixed skill 12);
+  - the director's plan;
+  - AI pro scouts;
+  - draft-process lumps;
+  - tape files on 60 starters.
+  - PARTLY / UNACC. — #36
+- **Fog** — fog.cpp:
+  - rating estimate error formula;
+  - potential estimate;
+  - bias triggers;
+  - verdict ladders;
+  - archetype and personality guesses;
+  - scout lines;
+  - letter confidence;
+  - tendency notes;
+  - public board noise 4.5.
+  - UNACC. / PARTLY — 02 F / Person Bible Part 8–9
+- **Knowledge** — knowledge.cpp — public floors by round and status; movers fall −10 more; own-player weekly reads; AI belief error; risk quantiles — PARTLY / UNACC. — #36 / #25
+- **Class tiers** — class_tiers.cpp — tier truth from 8 reference classes; a team's tier miss always exactly one level; pick value by tier — UNACC. / PARTLY — 03
+- **Generator and league creation** — generator.cpp, leaguegen.cpp:
+  - name picking;
+  - college choice;
+  - the international chance;
+  - background facts (two-sport, new to the game, convert);
+  - body-mismatch convert;
+  - readability;
+  - **proficiency rolls**;
+  - personality roll;
+  - **international-only preferences**;
+  - veteran calibration;
+  - roster generation (team quality, ages, last-season snaps);
+  - practice squad generation;
+  - college year;
+  - class composition;
+  - default snap shares.
+  - PARTLY / UNACC. — Person Bible Part 12 / progression.md
+- **Likelihood and projection** — likelihood.cpp, projection.cpp — chance of reaching the market; risk of leaving; career curve; production signal; projection spread; availability; control and keep — UNACC. / PARTLY — 03 / progression §11
+
+## B4. Players, development, practice and health (progression.md / Person Bible / 00 §9 / #22 / #33)
+- **Proficiency floors** — player.cpp:93 — same group 30, other group 1 — PARTLY — Person Bible Part 5
+- **Headline overall, derived ratings (plain means), archetype pick (tendencies averaged with ratings), personality label (0.8 or "Steady"), preference rolls and drift, draft value 0.6 / 0.4** — player.cpp:392–561 — UNACC. / PARTLY — Person Bible / 02 / 05
+- **Generation rolls** — progression.cpp:112–241:
+  - body tails differ from the doc (weight ×1.8 / 2.6 vs 2.5 / 4);
+  - settled weight;
+  - rating centres;
+  - **values over 90 keep half their excess**;
+  - room roll;
+  - natural share 0.65 (the doc says ~80%);
+  - column ages and the cliff;
+  - **the potential cap lowers current ratings too**.
+  - PARTLY / UNACC. — progression.md / Part 12
+- **Weekly growth and decline** — progression.cpp:251–451:
+  - the natural timing curve;
+  - environment default ×1.0 (the best) with no grade;
+  - owed-point recovery;
+  - soft overshoot;
+  - the decline formula;
+  - standard season inputs;
+  - label cut-offs;
+  - hindsight words.
+  - PARTLY — progression.md
+- **Proficiency week; retirement** — development.cpp — **retirement certain at 44**; step multipliers ×2.2 under 58 and ×0.5 over 80; injuries, contract, titles and personality not used though 02 #13 lists them — PARTLY — 02 #13
+- **Practice** — practice.cpp:
+  - veteran auto-rest (30+ at wear 0.6);
+  - focus weighting;
+  - rep normalization;
+  - scout-look reps;
+  - fatigue load;
+  - specialist rust;
+  - lifting wear;
+  - retraining rate;
+  - install formula;
+  - practice injuries;
+  - extra work;
+  - nightly fatigue clear;
+  - travel load;
+  - the weekly practice grade;
+  - breakthrough +10 and sulk −8;
+  - the AI week planner;
+  - rust;
+  - weekly wear clear;
+  - joint practices (scuffles, brawls, 8% hostile coach pairs, AI booking);
+  - out of shape at camp;
+  - practice groups;
+  - individual quality (only 2 position coaches read);
+  - AI individual focus;
+  - offseason adherence.
+  - Mostly PARTLY (00 §9–10, proposals/22) — #22 / #32 / progression §5
+- **Mentoring** — mentoring.cpp — eligibility gates, effectiveness weights, staff pick rules, drift pulls, bad-influence flag, graduation at 4 seasons or 26 — PARTLY — #8 / 05
+- **Injuries and health** — health.cpp:
+  - current and potential loss;
+  - concussions;
+  - tier side effects;
+  - games-out scaling (season-enders fixed);
+  - an overlapping injury ignored;
+  - type draw;
+  - the doctor's range;
+  - treatment;
+  - nagging;
+  - the playing-hurt call (the AI never plays a hurt backup);
+  - readiness (healing in time wipes the injury);
+  - report words;
+  - the re-injury window 4 / 8 weeks;
+  - aging proneness and healing;
+  - prospect medicals;
+  - game wear and aggravation;
+  - area mapping;
+  - coach traits roll;
+  - coaching input.
+  - PARTLY — #33 / #93 / #94
+- **`injury_severity` is carried but read by nothing; proneness never raises injury frequency; in_game_injury_risk is never called** — health.cpp:214, 262, 697 — UNACC. — Person Bible body traits / #93
+- **Injured list** — injured_list.cpp, roster.cpp:364 — ready odds; AI IR rules; designation warning; IR earliest return — PARTLY — #82
+- **Tendencies** — tendencies.cpp:
+  - seeding scales;
+  - the against-type and style thresholds (the style label still computed though retired);
+  - drift (no weight → contact push);
+  - injury drift (**rib injuries count as head**);
+  - AI game-plan dials;
+  - effective tendency;
+  - ignores the plan only at ego ≥15 and coachability ≤7;
+  - believed tendency;
+  - coach tendencies.
+  - PARTLY / UNACC. — #74 / #137 / #95
+- **Depth chart and roster** — depth.cpp, roster.cpp, roster_view.cpp, roster_games.cpp, audit.cpp:
+  - staff grade noise (a 20 sees the truth);
+  - starter retention;
+  - who can fill a slot;
+  - the AI post-injury snap limit;
+  - snap shares;
+  - **AI tags still carry ask/offer multipliers though 00 §13 made them promises**;
+  - game-day actives (no depth chart read);
+  - waiver order;
+  - poach contract;
+  - release reputation;
+  - the cut-down table;
+  - poach, claim, block and stash odds;
+  - the roster audit.
+  - PARTLY / UNACC. — #12 / #58 / 03
+
+## B5. Locker room and story (05 / Person Bible Part 11 / #5–#8 / #88)
+- **Chemistry** — room.cpp:
+  - pair time inputs;
+  - who counts (depth 0–2, weights 1 / 0.35 / 0.10);
+  - key connection pairs ×2;
+  - the fixed group map (linebackers include the DTs);
+  - hostile pairs ×0.5;
+  - coach speed;
+  - the "New" word;
+  - the league-creation seed;
+  - AI team bonding under 0.45.
+  - UNACC. / PARTLY
+- **Buy-in** — room.cpp:561–594 — results reason; HC Influence absorbs losing; coach fit; **a coach with reputation under 6 gives a negative honeymoon**; coaching pull 0.4–1.4; story events ×2 — PARTLY / UNACC.
+- **Voices and tiers** — room.cpp:475, locker.cpp:88 — standing points; tier cuts 36 / 22 / 11; **never a rookie leader**; captains auto-named every re-form (the user can't name them; the +3 re-fires) — PARTLY (05 #8 says you or the HC name them)
+- **Social groups** — locker.cpp — seeds; the similarity score; leader pull; troublemaker; trade request trigger; leaders take sides — PARTLY / UNACC.
+- **The Room** — room.cpp:536–644 — morale mapping; sticky extremes; Toxic ×2 bad reasons; **Toxic −3 / Electric +1 points vs the bible's 6–8 / 2–3**; contract-year reason — PARTLY (conflict)
+- **Morale** — mood.cpp, mood.json:
+  - personality scaling;
+  - coach Influence;
+  - preference weight;
+  - about 50 reason sizes and fades;
+  - Happy goodwill;
+  - level cuts 5 / −3 / −8 / −15;
+  - dip dampening;
+  - **loafing 4% / 12% a play (the bible says "Not set")**;
+  - benched and underpaid tests;
+  - fit reason;
+  - the coach's fogged estimate;
+  - placeholder strength.
+  - PARTLY / UNACC.
+- **Discipline, meetings, approval, identity, rivalry** — culture.cpp:
+  - conduct fines;
+  - league incidents;
+  - **flagrant fouls 25% a team a game, picked by professionalism not dirtiness**;
+  - camp tone;
+  - **an automatic post-game meeting every week (09 6g says only when something changed)**;
+  - end-of-season interviews;
+  - approval readings;
+  - identity formulas (its 3-season window unused);
+  - rivalry numbers.
+  - PARTLY
+- **Promises** — promises.cpp — credibility moves; the partial-break floor; tolerance terms; condition window; delivery deadlines; a weekly +1 "promised a chance"; belief formula; promise worth in talks; AI keeps extension promises at 105%; placeholder game grade — PARTLY / UNACC. — #7
+- **Talks and meetings** — talks.cpp — one-on-one odds; mismatch; words wear thin; staff read of odds; outcomes ("Ask" always lands); triggers; team meeting odds and triggers; players-only meeting 12% a week — PARTLY / UNACC. — #88
+- **Relationships** — relations.cpp:
+  - formation sizes;
+  - **job-rival and clash reasons stack monthly with no fade**;
+  - apart fade and trimming;
+  - you-reason scaling;
+  - trust spread;
+  - leaders take sides;
+  - ties into morale;
+  - FA ask and interest;
+  - practice fights;
+  - injury settlement;
+  - staff tie-word fog;
+  - **traded friends never count as lost** (empty branch).
+  - PARTLY / UNACC. — #5
+- **Escalation** — escalation.cpp — good events; break tiers 9 / 13 / 22 (the bible says extreme at 20+); break forms; boiling point; cause candidates and stake; ultimatum and AI answer; holdout to trade demand — PARTLY / UNACC. — #6
+- **Storyteller, press and news** — story.cpp, news.cpp:
+  - pacing;
+  - event triggers;
+  - **decision cards auto-chosen for the user's team too**;
+  - press tone;
+  - core cast;
+  - public profile;
+  - news tiers;
+  - rumor leaks;
+  - the power-ranking formula;
+  - **the hot-seat story never names the coach** (bug).
+  - PARTLY — 05 / #10
+- **Person page, reports, weekly, direction** — person_page.cpp, reports.cpp, weekly.cpp, direction.cpp:
+  - the personality reveal at 50%;
+  - key ratings in bold at 8%;
+  - **the unrest flag can never show** (bug);
+  - **the morale "Why?" ignores fog**;
+  - exposure weights;
+  - note thresholds;
+  - evaluation outlook;
+  - staff stability keyed to years with the team (progression 5e says years with the coach);
+  - clutch growth;
+  - coach personality drift;
+  - AI direction pick;
+  - **#125's standing halving not built**.
+  - PARTLY / UNACC.
+
+## B6. Staff, owner, business (00 §7 / #13 / #15 / #16 / #18 / #23 / #44 / #49 / #78 / 06)
+- **Staff generation** — staff.cpp, staff_career.cpp:
+  - side by coin flip;
+  - rating rolls (mean 12.5 / 10.5 / 7, sd 3);
+  - age and career shape (peak 35–65; 00 §7 says 40–60);
+  - potential;
+  - **one shared quality per club**;
+  - role fit;
+  - group sliders at creation;
+  - college tier weights;
+  - background history;
+  - perceived fit;
+  - market value;
+  - reputation;
+  - starting contracts.
+  - UNACC. / PARTLY
+- **Staff morale, ties, duties** — staff_morale.cpp, staff_ties.cpp, duties.cpp:
+  - pay, contract, hot-seat, scheme, workload (1.5 hard-coded) and hostile reasons;
+  - **professionalism 16+ halves morale effects in one step**;
+  - result reasons;
+  - player-coach ties;
+  - duty fallbacks;
+  - capacity 8–12;
+  - the AI play-caller pick;
+  - optional duty spread;
+  - practice-report holder swap;
+  - coaching record fallbacks;
+  - **K/P/ST ties go to the defense position coach**.
+  - UNACC. / PARTLY
+- **Staff life cycle** — staff_life.cpp:
+  - club read of candidates;
+  - asks;
+  - permission and blocking;
+  - accept odds;
+  - buyouts;
+  - a new HC sweeps coordinators (tie < 20 at 60%);
+  - fill-now rules;
+  - **Black Monday formula**;
+  - expiring deals;
+  - pool demand;
+  - the daily carousel;
+  - reputation update;
+  - growth and decline;
+  - slider drift (toward the HC only; 00 §7 says HC and coordinators);
+  - retirement;
+  - pool exit;
+  - retired player to coach.
+  - UNACC. / PARTLY
+- **Staff requests and clinics** — staff_requests.cpp — AI raise answer; request rules; your answers; triggers; clinic wish, group rating, AI clinics, growth (a different age taper from yearly growth) — UNACC. / PARTLY
+- **The group slider formula disagrees** — staff_career.cpp:221 — the code's min(1, (10 + g)/25) is flat from 15; the bible says teaching × (1 − (20 − g)/30) — PARTLY (conflict) — Person Bible
+- **Owner** — owner.cpp:
+  - goal tests;
+  - step scoring;
+  - goal progress;
+  - starters = top 22, missing filled at 40;
+  - culture goal thresholds (**homegrown star counts only internationals**, likely inverted);
+  - vision pick;
+  - yearly expectation;
+  - goal swap;
+  - area weights;
+  - start state;
+  - weekly area targets;
+  - QB lost early;
+  - hot-seat leak and firing clock;
+  - grace and season review;
+  - firing and final warning;
+  - owner talks;
+  - **division winner by wins only, no tiebreak**.
+  - UNACC. / PARTLY — #15
+- **Your career and the GM seat** — seat.cpp:
+  - résumé read;
+  - owner ranking;
+  - permission;
+  - offers;
+  - interview penalties;
+  - front-office trees;
+  - synthetic AI GM history;
+  - your starting reputation 6.5;
+  - owner say chance;
+  - contract review;
+  - AI GM retirement (a different curve from staff);
+  - after a firing;
+  - interim GM;
+  - combine guarantee;
+  - Executive of the Year;
+  - seat reputation;
+  - outside offers;
+  - assistant ambitions;
+  - **the keep-him morale term is mis-centered** (about −1 for everyone).
+  - UNACC. / PARTLY — #16
+- **Budget, business, brand, sponsors, facilities** — budget.cpp, business.cpp, brand.cpp, sponsors.cpp, facilities.cpp:
+  - owner ask odds;
+  - the starting split;
+  - comfort line;
+  - deals that always fit;
+  - unspent money;
+  - AI budget moves;
+  - business staff traits by hash;
+  - pricing;
+  - fan type targets;
+  - atmosphere;
+  - playoff pricing;
+  - PR and fan mix;
+  - rebrand checks, dip, cost and AI 8%;
+  - sponsor valuation, costs, effects and a 7-day window;
+  - facility aging, the AI plan, renovation.
+  - Facilities step one level at a time (06 U5 says any level).
+  - UNACC. / PARTLY — #49 / 06 / #23 / #78
+- **GM philosophy** — gm_philosophy.cpp — background and leans; valuation effects; drift; scale words — UNACC. / PARTLY — #44
+- **Committee and the league over time** — committee.cpp — analytics GMs read changes a year early; schedule changes; scoring drift; scheme trends; proposal strength; voting; fashion — UNACC. / PARTLY — #18
+- **Plan mode and delegation** — plan_mode.cpp — staff read of odds; the delegated GM meets asks within 5%; inbox retention 30 / 60 days — UNACC. — 07 / 08 / 09
+- **Partial carriers** — staff.cpp:201, 205 — only coaches get mind traits and only scouts get expertise and biases; agents carry only 3 mind ratings — UNACC. (#163)
+
+## B7. League, schedule, season (01 / #83 / #84 / #14)
+- **League shape and schedule** — league.cpp, schedule.cpp, standings.cpp, calendar.cpp:
+  - 4–40 teams;
+  - the rival fallback;
+  - schedule defaults and solver costs;
+  - rotation;
+  - tiebreak details;
+  - the better seed always hosts;
+  - dates;
+  - rule-change timing.
+  - PARTLY / UNACC. — 01
+- **Placeholder results engine** — season.cpp, franchise.cpp:
+  - Poisson scoring;
+  - a flat home edge;
+  - strength adds (morale, chemistry, atmosphere, hotel);
+  - game_plan_edge.
+  - PARTLY (live or not? Q) — #90
+- **Commissioner** — league_office.cpp — generation; owners' approval; the ruling formula; the owners' vote; incident rates; ballot lean — PARTLY — #83
+- **Spring league** — spring_league.cpp — the results model on overalls; a missing starter = 40; stat lines; reps into growth; who goes (age 33 cut, 150-player gate); league shape; late bloomer — PARTLY / UNACC. — #84
+- **Game session** — game_session.cpp:
+  - your trade offers decided by staff;
+  - plan dials;
+  - fast-forward modes;
+  - your free agency (withdrawing bars the player for the year).
+  - UNACC. — 07 / 08 / #40
+- **Schemes** — schemes.cpp:
+  - unit grade defaults;
+  - scheme fit;
+  - predictability reads;
+  - suggest_game_plan;
+  - situation tags;
+  - scheme learning;
+  - **a player can't know a scheme better than his coaches**;
+  - **position coach slot 0 = offense, 1 = defense**;
+  - knowledge fade;
+  - starting knowledge;
+  - caller factor.
+  - UNACC. / PARTLY — #3 / Schemes Bible
+- **Analytics** — analytics.cpp, analytics_ingest.cpp:
+  - fallback models;
+  - WAR shares and minimums;
+  - the valuation signal;
+  - director quality;
+  - game-day advice triggers.
+  - UNACC. / PARTLY — #14
+- **World and franchise** — world.cpp, world.h, franchise.cpp:
+  - World::value;
+  - league policy defaults;
+  - draft order;
+  - practice-squad value;
+  - placeholder snaps;
+  - injury thinning;
+  - waivers;
+  - in-season signing and veteran retirement;
+  - roster fill;
+  - position moves;
+  - PS protections;
+  - the deadline owner talk;
+  - trade days;
+  - the league-year roll;
+  - the legacy soak roster builder.
+  - UNACC. / PARTLY — 03 / 01 / #81
+
+## B8. Management-wide flags
+- **The true rating leaks into AI and public reads:**
+  - trade roles;
+  - body count;
+  - deadline targets;
+  - snap shares;
+  - the extension year-1 guarantee;
+  - the June-1 tender;
+  - expected roles;
+  - grades' big names;
+  - agent shopping;
+  - identity and rivalry;
+  - story stars;
+  - promise form;
+  - the roster audit;
+  - claim chances.
+  - #40 and #10 say never the true rating.
+- **Missing ratings default to 10 (or 50, 45, 40) everywhere** — staff, traits, owner scales, empty slots.
+- **Absolutes:**
+  - retirement at 44;
+  - age cut-offs (no FA offers over 33, pool to 34, late market to 36, futures to 30, spring league 33);
+  - never a rookie leader;
+  - a premium star always kept;
+  - only QBs get exclusive tags;
+  - the AI never plays a hurt backup;
+  - "Ask" always lands;
+  - a Toxic room never gets a Demand meeting;
+  - a coach never drifts toward a younger coach;
+  - a GM never rehired within 365 days.
+- **Flat tops and floors:**
+  - market price at 94;
+  - self-belief 30–99;
+  - cut risk 2–45%;
+  - win share 0.1–0.9;
+  - many 2–98% clamps;
+  - staff-grade noise reaching zero at 20.
+- **Code defaults out of step with the data files** (only matter if data is missing): locker tiers, fights, ultimatum and others.
+
+---
+
+# Part C: what to make of it
+
+1. **The bibles to come already have most of their material.** Coverage, Pass Rush and Protection, Runs and Blocking, Special Teams, Tackling and Situational are each largely built in code with numbers and no ruling. Each bible's review can start from its section above, the way the Person Bible started from the ratings.
+2. **Management has no bible layer at all.** It is the same pattern as the sim: names in 00-systems, rules in code and in proposals.
+3. **Conflicts between code and a Locked or written rule** (fix list, not design):
+   - penalty proneness conversion (20 → 0 vs 50);
+   - pursuit vs trigger owning the tackler's lag;
+   - zone break by zone coverage vs anticipation (#112);
+   - the Room points;
+   - the break thresholds 22 vs 20;
+   - the slider formula;
+   - natural share 0.65 vs 80%;
+   - body tails;
+   - comp-pick cancellation;
+   - the exclusive tag basis;
+   - PPE 60% vs 35%;
+   - big hit 6.5 m/s vs 4;
+   - the punt hang rating;
+   - undrawn sits and conversions vs drawn decisions only;
+   - the 3D auto post-game meeting;
+   - captains;
+   - motor still tiring.
+4. **Likely bugs** (for the code sessions):
+   - the hot-seat story with no coach;
+   - the unrest flag;
+   - the morale "Why?" ignoring fog;
+   - traded friends never counting;
+   - the captain +3 re-firing;
+   - the homegrown-star test;
+   - the keep-him term;
+   - the "FIRST DOWN" banner;
+   - results read from log text;
+   - the dead `playoff continue`.
+5. **Dead code:** throw_value_table.inc, routes_to_sticks, fg_make, extra_point_make, hit_ticks, healthy_at, make_assignments, the no-op pool peak line.
+
+---
+
+# Questions for Rob
+
+- **Q1. What counts as coverage?** Should approved proposals count as covering these mechanics? If not, should each mechanic be moved into its bible when that bible is reviewed?
+- **Q2. A management bible layer?** For example: Contracts and Cap, Draft and Scouting, Development and Health, Locker Room, Staff and Front Office, Owner and Business, and League.
+- **Q3. Person Bible items now or later?** Should the items aimed at the Person Bible go into #184 as we reach each rating? Those are the stand-ins and defaults, cruise speed, the tendency lean curve, and the plain means behind composite ratings. Or should they wait for the stamina and role weight reviews?
+- **Q4. The QB's slide.** Is it seeks contact's or aggression's? The Person Bible says both.
+- **Q5. Is the old code still live?** Is the placeholder results engine (with its flat home edge) still live in any mode? And the classic QB read path?
+- **Q6. Turnover returns.** Are no interception or fumble returns (and no defensive touchdowns) intended until the Tackling Bible?
+- **Q7. Franchise games played in 3D.**
+  - If you leave one early, it is replayed from kickoff. Should that do-over stay?
+  - Should a 2-minute-quarter game feed season stats?
+- **Q8. AI hurry-up in Q2.** The AI hurries in Q2 under 2:00 even when it is ahead. Is that intended?
+- **Q9. Conflicts: the code or the docs?** For each, does the code or the doc win?
+  - Penalty proneness: 20 gives 0, or 20 gives 50?
+  - The Room: −3 / +1, or 6–8 / 2–3?
+  - The extreme break: 22 or 20?
+  - The group slider formula
+  - Natural share: 0.65, or "~80%"?
+  - The PPE round 2 threshold: 60% or 35%?
+  - Comp-pick cancellation: same or later round, or same tier only?
+  - The exclusive tag: cap hits or salaries?
+  - The June 1 tender: every 80+, or only if he'd start?
+- **Q10. The user's team in the room.** Should your team get the automatic weekly post-game meeting and auto-picked decision cards? Or should you choose them, as 09 says?
+- **Q11. Rib injuries.** Should rib injuries count as head injuries for the contact-shy drift?
+- **Q12. Bugs and dead code.** Should the likely-bugs list and the dead-code list (Part C 4–5) go to the code sessions now?
+
+---
+
+# Rob's answers (2026-12-09)
+- **Q1.** A rule that isn't in a bible, reviewed and approved there, moves into its bible to be re-reviewed (proposals don't count). Written into 00-systems #188.
+- **Q2.** Yes: management bibles, 00-systems #188.
+- **Q3.** Asked for another explanation (pending).
+- **Q4.** Asked what the bible says. It lists the slide under seeks contact and also gives slides to aggression; the code reads seeks contact. A "To review" note is on the Seeks contact entry.
+- **Q5.** Checked (2026-12-09):
+  - The placeholder results engine runs only with the proto CLI's `--placeholder` flag and in tests. Games are played by the sim by default (`game_session.h:113`).
+  - The classic QB runs only in tests and with `tools/tune --classic`.
+  - Neither is live in normal play.
+- **Q6.** Not intended, but acceptable until the Tackling Bible; noted in 00-systems #179.
+- **Q7.** Absolutely not: the sim finishes from where you left. Fix F8 has been sent. A new **3D Gameday Experience Bible** is 00-systems #189.
+- **Q8.** A loose reading of the two-minute drill. Noted in #177 (the Situational Football Bible).
+- **Q9.** If the rule is in a bible and approved, the doc wins (the fixes F1–F6). Otherwise it goes into a bible for review.
+- **Q10.** Asked for an explanation (pending).
+- **Q11.** Rib injuries should cause more contact shyness. A "To review" note is on the Seeks contact entry.
+- **Q12.** Yes. The formal write-up is proposals/fixes-from-audit-2026-12-09.md, sent to the Tweaks and fixes session.

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 400" width="700" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="700" height="400" fill="#2f6b34"/>
+  <!-- field: 1 yd = 12 px; left sideline x=20, right x=660; LOS y=320 -->
+  <rect x="20" y="10" width="640" height="370" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="1">
+    <line x1="20" y1="260" x2="660" y2="260"/>
+    <line x1="20" y1="200" x2="660" y2="200"/>
+    <line x1="20" y1="140" x2="660" y2="140"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.7" font-size="12">
+    <text x="666" y="264">5</text>
+    <text x="666" y="204">10</text>
+    <text x="666" y="144">15</text>
+  </g>
+  <line x1="20" y1="320" x2="660" y2="320" stroke="#8fd3ff" stroke-width="2"/>
+  <text x="26" y="338" fill="#8fd3ff" font-size="12">line of scrimmage</text>
+  <!-- offensive line -->
+  <g fill="#ffffff" stroke="#000000" stroke-width="1">
+    <rect x="286" y="324" width="12" height="12"/><rect x="310" y="324" width="12" height="12"/>
+    <rect x="334" y="324" width="12" height="12"/><rect x="358" y="324" width="12" height="12"/>
+    <rect x="382" y="324" width="12" height="12"/>
+  </g>
+  <ellipse cx="340" cy="320" rx="6" ry="4" fill="#8b4a1c" stroke="#ffffff" stroke-width="1"/>
+  <!-- QB drop -->
+  <circle cx="340" cy="346" r="7" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  <polyline points="340,353 340,372" fill="none" stroke="#8fd3ff" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="350" y="372" fill="#8fd3ff" font-size="12">QB drops back</text>
+  <!-- linebackers drop into coverage, leaving the middle -->
+  <g fill="none" stroke="#ff8a80" stroke-width="2" stroke-dasharray="5 4">
+    <polyline points="296,262 262,196"/>
+    <polyline points="384,262 418,196"/>
+  </g>
+  <g fill="#ff8a80" font-size="14" font-weight="bold">
+    <text x="290" y="268">X</text><text x="378" y="268">X</text>
+  </g>
+  <text x="430" y="200" fill="#ff8a80" font-size="12">linebackers drop, the middle empties</text>
+  <!-- settle window: 5-8 over the middle -->
+  <rect x="316" y="224" width="48" height="36" fill="#ffd54a" fill-opacity="0.22" stroke="#ffd54a" stroke-dasharray="5 4"/>
+  <text x="244" y="218" fill="#ffd54a" font-size="12">settles: 5-8, over the middle</text>
+  <!-- the Delay: a white pass-set T (shown pass block), then the magenta release -->
+  <line x1="410" y1="336" x2="418" y2="346" stroke="#ffffff" stroke-width="3"/>
+  <line x1="410" y1="350" x2="426" y2="342" stroke="#ffffff" stroke-width="4"/>
+  <polyline points="402,326 372,290 342,246" fill="none" stroke="#ff4fd8" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="342,246 342,258 351,252" fill="#ff4fd8"/>
+  <line x1="332" y1="244" x2="352" y2="244" stroke="#ff4fd8" stroke-width="3"/>
+  <circle cx="410" cy="330" r="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  <text x="430" y="330" fill="#ffffff" font-size="12">tight end</text>
+  <text x="430" y="352" fill="#ffffff" font-size="12">1. shows a pass block, about 1-1.5 s (white T)</text>
+  <text x="404" y="290" fill="#ffffff" font-size="12">2. slips off into the middle (magenta)</text>
+  <text x="20" y="396" fill="#ffffff" font-size="12" fill-opacity="0.8">Delay, draft: shown pass block start, then the settle over the middle; 1 yd = 12 px</text>
+</svg>

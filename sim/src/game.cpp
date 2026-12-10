@@ -2,6 +2,7 @@
 // The plays themselves are the full 11-on-11 sim (PassPlay: passes and designed runs); kicks
 // (punts, field goals, extra points, kickoffs) are resolved by rolls against data in Rules for
 // now. Deterministic: one Pcg32 for the game's decisions, and every play's own seed drawn from it.
+#include "footballsim/curve.h"
 #include "footballsim/game.h"
 
 #include <algorithm>
@@ -12,6 +13,10 @@
 #include "footballsim/hash.h"
 
 namespace fsim {
+
+namespace {
+int half_distance(int yards, int to_goal);
+} // namespace
 
 namespace {
 const int kPersonnel[6] = {10, 11, 12, 21, 13, 22};
@@ -43,9 +48,9 @@ int lower(int v, int d) { return v - d < 1 ? 1 : (v - d > 99 ? 99 : v - d); } //
 // tendencies and hidden ratings are untouched.
 void take(SkillRatings& r, int d)
 {
-    for (int* v : {&r.route_running, &r.hands, &r.anticipation, &r.play_recognition, &r.pursuit, &r.ball_skills, &r.ball_tracking,
-                   &r.elusiveness, &r.break_tackle, &r.trucking, &r.vision, &r.ball_security, &r.tackling, &r.block_shedding, &r.hit_power,
-                   &r.man_coverage, &r.press, &r.release, &r.hustle})
+    for (int* v : {&r.route_running, &r.catching, &r.trigger, &r.reading_offense, &r.pursuit, &r.acrobatic_catch, &r.ball_tracking,
+                   &r.elusiveness, &r.break_tackle, &r.leg_drive, &r.vision, &r.ball_security, &r.tackling, &r.block_shedding, &r.hit_power,
+                   &r.man_coverage, &r.press, &r.release})
         *v = lower(*v, d);
     r.each_technical_split([&](int& v) { v = lower(v, d); });
     r.each_mental_split([&](int& v) { v = lower(v, d); });
@@ -54,7 +59,7 @@ void take(SkillRatings& r, int d)
 }
 void take(LinemanRatings& r, int d)
 {
-    for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
+    for (int* v : {&r.footwork, &r.technique, &r.trigger, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor}) *v = lower(*v, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
     r.each_run_split([&](int& v) { v = lower(v, d); });
     card_take(r.card, d); // (the card)
@@ -69,14 +74,14 @@ void take(QbRatings& r, int d)
 // A lapse on this snap: a late reaction - his reads down (a receiver's hands too).
 void lapse(SkillRatings& r, int d, int hands)
 {
-    r.anticipation = lower(r.anticipation, d);
-    r.play_recognition = lower(r.play_recognition, d);
-    r.hands = lower(r.hands, hands);
+    r.trigger = lower(r.trigger, d);
+    r.reading_offense = lower(r.reading_offense, d);
+    r.catching = lower(r.catching, hands);
     card_lapse(r.card, d); // (the card)
 }
 void lapse(LinemanRatings& r, int d, int)
 {
-    r.anticipation = lower(r.anticipation, d);
+    r.trigger = lower(r.trigger, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
     card_lapse(r.card, d); // (the card)
 }
@@ -168,7 +173,7 @@ void fill_unsent(SkillRatings& r)
     fill(r.zone_coverage, r.zone_r());
     fill(r.coverage_footwork, r.footwork_r());
     fill(r.flip_hips, r.flip_r());
-    fill(r.coverage_recognition, r.covrec_r());
+    fill(r.reading_defense, r.reading_defense_r());
     fill(r.scheme, r.scheme_r());
     fill(r.presnap, r.presnap_r());
     const int sr = r.routes_r(0), mr = r.routes_r(1), dr = r.routes_r(2);
@@ -179,20 +184,19 @@ void fill_unsent(SkillRatings& r)
     fill(r.interceptions, r.int_r());
     fill(r.recovery, r.recovery_r());
     fill(r.catch_traffic, r.traffic_r());
-    fill(r.jumping_reach, r.jump_r());
+    fill(r.jumping, r.jump_r());
     fill(r.returns, r.returns_r());
     fill(r.hand_fighting, r.hand_r());
-    fill(r.leg_drive, r.trucking); // (its blank reads trucking at the pile, break tackle churning; the pile is its home)
     for (int* v : {&r.spin, &r.dead_leg, &r.jump_cut, &r.hurdle, &r.stop_go}) fill(*v, r.elusiveness);
-    for (int* v : {&r.route_squeeze, &r.stiff_arm, &r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+    for (int* v : {&r.route_squeeze, &r.stiff_arm, &r.acceleration, &r.quickness, &r.change_of_direction}) fill(*v, 75);
 }
 
 void fill_unsent(QbRatings& r)
 {
     fill(r.presnap, r.presnap_r());
-    fill(r.recognition, r.recognition_r());
+    fill(r.reading_defense, r.reading_defense_r());
     fill(r.progressions, r.progressions_r());
-    fill(r.anticipation, r.anticipation_r());
+    fill(r.trigger, r.trigger_r());
     fill(r.acc_short, r.acc_short_r());
     fill(r.acc_medium, r.acc_medium_r());
     fill(r.acc_deep, r.acc_deep_r());
@@ -202,7 +206,7 @@ void fill_unsent(QbRatings& r)
     fill(r.play_fake, r.play_fake_r());
     fill(r.break_sack, r.break_sack_r());
     fill(r.recovery, r.recovery_r());
-    for (int* v : {&r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+    for (int* v : {&r.acceleration, &r.quickness, &r.change_of_direction}) fill(*v, 75);
 }
 
 void fill_unsent(LinemanRatings& r)
@@ -215,11 +219,12 @@ void fill_unsent(LinemanRatings& r)
     fill(r.scheme, r.scheme_r());
     fill(r.speed_rush, r.speed_rush_r());
     fill(r.lead_block, r.lead_r());
-    fill(r.jumping_reach, r.jump_r());
+    fill(r.jumping, r.jump_r());
     fill(r.tackling, r.tackle_r());
     fill(r.block_shedding, r.shed_r());
-    fill(r.recognition, r.recog_r());
-    for (int* v : {&r.double_teams, &r.acceleration, &r.agility, &r.change_of_direction}) fill(*v, 75);
+    fill(r.reading_defense, r.reading_defense_r());
+    fill(r.reading_offense, r.reading_offense_r());
+    for (int* v : {&r.double_teams, &r.acceleration, &r.quickness, &r.change_of_direction}) fill(*v, 75);
 }
 
 void fill_unsent(Team& t)
@@ -357,10 +362,9 @@ void Game::snap_conditions(PassSetup& s, int offense)
     Scalar plan_k = (1 - r.plan_lapse * edge_o) * mom_k(offense);
     auto each = [&](auto& rr, int hands) {
         if (s.big_moment) take(rr, comp(rr.clutch));
-        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate) * plan_k) {
-            lapse(rr, r.lapse_read_drop, hands);
-            ++n;
-        }
+        // #184 item 138 (concentration cut 2026-12-08): no per-snap lapse (the plan and momentum keep their other effects).
+        (void)hands;
+        (void)plan_k;
     };
     each(s.qb, 0);
     for (auto& x : s.receivers) each(x, r.lapse_hands_drop);
@@ -555,7 +559,7 @@ void Game::prepare_snap(PassSetup& s, int o)
         // The backs (#34 the back): a passing-down back on 3rd and 5+, else the starter's share from his
         // stamina (or management's), and the usual tired-man swap.
         const Team& OT = day_[std::size_t(o)];
-        auto pass_down = [](const SkillRatings& r) { return Scalar(0.4) * Scalar(r.hands) + Scalar(0.3) * Scalar(r.route_running) + Scalar(0.3) * Scalar(r.blocking); };
+        auto pass_down = [](const SkillRatings& r) { return Scalar(0.4) * Scalar(r.catching) + Scalar(0.3) * Scalar(r.route_running) + Scalar(0.3) * Scalar(r.blocking); };
         const bool passing_down = state_.down >= 3 && state_.distance >= 5;
         const bool bench_third = OT.third_down_back == 1 || (OT.third_down_back < 0 && pass_down(OT.bench.rb) > pass_down(OT.receivers[4]) + 3);
         const bool rb_free = !unavailable(o, kPersonBenchRB) && std::find(off.rec.begin(), off.rec.end(), int(kPersonBenchRB)) == off.rec.end();
@@ -881,11 +885,19 @@ void Game::record_snap(PlayRecord& p, const PassReport& rep, const PassSetup& s,
 // jumpers on the line, against their position - 0.75)), between x0.4 and x2 (x1 at 75).
 Scalar kick_block_factor(const std::array<LinemanRatings, 4>& rush)
 {
-    std::array<int, 4> j{};
-    for (int k = 0; k < 4; ++k) j[std::size_t(k)] = rush[std::size_t(k)].jump_r();
+    // #184 item 27: by geometry - the two best top reaches on the line (0.82 x height + arm + jump, inches) against an
+    // average lineman's (76.5 in, 34 in arm, a 75 jump: about 130 in), x0.06 an inch, between x0.4 and x2.
+    std::array<Scalar, 4> j{};
+    for (int k = 0; k < 4; ++k) {
+        const LinemanRatings& r = rush[std::size_t(k)];
+        const Scalar h = r.body.height > 0 ? r.body.height : Scalar(76.5);
+        const Scalar arm = r.body.arm > 0 ? r.body.arm : r.body.arm_avg > 0 ? r.body.arm_avg : Scalar(34);
+        j[std::size_t(k)] = Scalar(0.82) * h + arm + jump_inches(r.jump_r());
+    }
     std::sort(j.begin(), j.end());
-    const Scalar m = Scalar(j[2] + j[3]) / 200;
-    return clamp(1 + 3 * (m - Scalar(0.75)), Scalar(0.4), Scalar(2));
+    const Scalar m = (j[2] + j[3]) / 2;
+    const Scalar avg = Scalar(0.82) * Scalar(76.5) + 34 + jump_inches(75);
+    return clamp(1 + Scalar(0.06) * (m - avg), Scalar(0.4), Scalar(2));
 }
 
 // Per-player stats: the play's lines, credited where the team's stats are (apply, after a flag that wipes it out), so
@@ -2071,6 +2083,7 @@ PassSetup Game::setup_for_next()
     s.rush = def.rush;
     s.full_line = true;
     s.protection_menu = r.protection_menu; // the offense calls its protection from the whole menu (Rob 2026-11-20)
+    s.width_by_group = r.width_by_group;
     s.yards_to_goal = static_cast<Scalar>(100 - state_.yardline);
     s.down = state_.down;
     s.to_go = dist;
@@ -2211,7 +2224,7 @@ PassSetup Game::setup_for_next()
     Scalar run_k = 0; // the run threat as the coordinator weighs it (below; Cover 3's variant reads it too)
     {
         const SkillRatings& rb = off.receivers[4];
-        const Scalar back_q = Scalar(rb.speed + rb.elusiveness + rb.break_tackle + rb.trucking + rb.vision) / 5;
+        const Scalar back_q = Scalar(rb.speed + rb.elusiveness + rb.break_tackle + rb.leg_drive + rb.vision) / 5;
         Scalar threat = Scalar(0.6) * clamp((back_q - 75) / 20, Scalar(-1), Scalar(1));
         const TeamStats& ts = stats_[std::size_t(o)];
         if (ts.rush_att >= 8) threat += Scalar(0.4) * clamp((Scalar(ts.rush_yards) / Scalar(ts.rush_att) - Scalar(4.3)) / 2, Scalar(-1), Scalar(1));
@@ -2356,7 +2369,7 @@ PassSetup Game::setup_for_next()
         Scalar best_r = 0, sum = 0;
         for (int k = 0; k < 4; ++k) {
             const SkillRatings& rr = off.receivers[std::size_t(k)];
-            const Scalar v = Scalar(rr.speed + rr.route_running + rr.hands) / 3;
+            const Scalar v = Scalar(rr.speed + rr.route_running + rr.catching) / 3;
             sum += v;
             if (v > best_r) {
                 best_r = v;
@@ -2375,11 +2388,11 @@ PassSetup Game::setup_for_next()
         const bool te_in = s.personnel >= 11 && !s.te_flex;
         auto threat = [&](const Team& t) {
             const SkillRatings& r = te_in ? t.tight_end : t.receivers[4];
-            return Scalar(r.speed + r.route_running + r.hands) / 3;
+            return Scalar(r.speed + r.route_running + r.catching) / 3;
         };
         auto cover = [&](const Team& t) {
             const SkillRatings& r = te_in ? t.backers[0] : t.defenders[4];
-            return Scalar(r.speed + r.man_coverage + r.play_recognition) / 3;
+            return Scalar(r.speed + r.man_coverage + r.reading_offense) / 3;
         };
         static const Team avg{};
         const Scalar tilt = clamp(((threat(off) - cover(def)) - (threat(avg) - cover(avg))) / 15, Scalar(-1), Scalar(1));
@@ -2399,7 +2412,7 @@ PassSetup Game::setup_for_next()
     const Scalar pc = Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1));
     auto recv_q = [&](int k) {
         const SkillRatings& rr = off.receivers[std::size_t(k)];
-        return Scalar(rr.speed + rr.route_running + rr.hands) / 3;
+        return Scalar(rr.speed + rr.route_running + rr.catching) / 3;
     };
     if (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) {
         const Scalar kr = max(run_k, Scalar(0));
@@ -2451,7 +2464,7 @@ PassSetup Game::setup_for_next()
     // weak tackle the nickel edge the same way, from his side.
     if (s.coverage == Coverage::Cover0) {
         static const Team avg{};
-        auto block_q = [](const LinemanRatings& l) { return Scalar(l.strength + l.technique + l.anticipation + l.footwork) / 4; };
+        auto block_q = [](const LinemanRatings& l) { return Scalar(l.strength + l.technique + l.trigger + l.footwork) / 4; };
         const Scalar tc = clamp((block_q(avg.line[2]) - block_q(off.line[2])) / 15, Scalar(-1), Scalar(1));
         const Scalar ql = block_q(off.line[0]), qr = block_q(off.line[4]);
         const Scalar tt = clamp((block_q(avg.line[0]) - min(ql, qr)) / 15, Scalar(-1), Scalar(1));
@@ -2474,7 +2487,9 @@ PassSetup Game::setup_for_next()
     // game makes 1-5 yards a pass attempt against these blitzes.
     if (s.run >= 0) {
         const LineLook look = PassPlay(s).line_look();
-        if (look.extra > 0 && look.side != 0 && u01() < Scalar(0.5) + Scalar(0.45) * clamp(Scalar(s.qb.presnap_r()) / 100, 0, 1)) {
+        // #184 items 53, 54: he sees it 90 / 75 / 55 / 35% (a drawn pass check) or 95 / 85 / 65 / 45% (the run flip).
+        const Scalar roll_c = u01();
+        if (look.extra > 0 && look.side != 0 && roll_c < rating_curve(s.qb.presnap_r(), Scalar(0.95), Scalar(0.85), Scalar(0.65), Scalar(0.45))) {
             const bool toward = run_book()[std::size_t(s.run)].hole_y * Scalar(look.side) > 0;
             // Check to a pass (Rob 2026-11-19; T): from 3 or more to go, outside the 3, and not
             // when he's protecting a lead in the 4th, he checks to four verticals - the go routes
@@ -2484,7 +2499,10 @@ PassSetup Game::setup_for_next()
             // Only against the heavy looks - nobody deep, or two or more extra men walked up; a
             // single robber gets the run flipped (T: checking against every look turned 2.3 runs a
             // team a game into passes - 22.2 carries a game, NFL 25-29).
-            const bool keep_run = dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0) || !(look.zero || look.extra >= 2);
+            // #184 item 53: audibles to drawn checks only - the run book draws no pass checks yet, so none is taken.
+            const bool drawn_check = false;
+            const bool keep_run = !drawn_check || roll_c >= rating_curve(s.qb.presnap_r(), Scalar(0.90), Scalar(0.75), Scalar(0.55), Scalar(0.35)) ||
+                                  dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0) || !(look.zero || look.extra >= 2);
             if (!keep_run) {
                 s.run = -1;
                 s.play = 0; // four verticals
@@ -2497,8 +2515,7 @@ PassSetup Game::setup_for_next()
                     s.run_check = RunCheck::Bounce;
                 }
             } else if (toward) {
-                int m = mirror_run(s.run);
-                if (m == s.run) m = run_of(RunScheme::InsideZone, -look.side); // the dive: inside zone away
+                const int m = mirror_run(s.run); // (#184 item 54: runs with a mirror only)
                 if (m >= 0 && m != s.run) {
                     s.run = m;
                     s.run_check = RunCheck::Flip;
@@ -2568,7 +2585,18 @@ void Game::apply_play(const PassReport& rep)
     const int start_down = state_.down;
     const int start_dist = state_.distance;
     const Scalar elapsed = max(rep.end_time, Scalar(2));
-    const int g = to_int(rep.yards);
+    // #184 item 94: intentional grounding - loss of down and 10 yd from the previous spot (half the distance near the
+    // goal), at the spot if that's further back; from his own end zone, a safety (below, as for a sack there).
+    const bool grounded = rep.grounding && rep.outcome == PassOutcome::Incomplete && setup_.rules.penalties; // (no officials: just an incompletion)
+    const int g = grounded
+                      ? -std::max(half_distance(10, state_.yardline), static_cast<int>(std::ceil(static_cast<double>(rep.grounding_back))))
+                      : to_int(rep.yards);
+    if (grounded) {
+        TeamStats& gst = stats_[std::size_t(o)];
+        ++gst.penalties;
+        gst.penalty_yards += -g;
+        note(name + " FLAG: intentional grounding, loss of down");
+    }
     char buf[160];
     // The play record (#14 A1).
     const PlayKind kind = rep.outcome == PassOutcome::Sack ? PlayKind::Sack

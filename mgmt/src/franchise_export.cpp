@@ -393,6 +393,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["philosophies"] = phil;
         // classes on the board now (for the big board on the Draft value tab)
         OJson classes = OJson::object();
+        const RatingRefs refs = rating_refs(w.pd, w.st.players); // #184 scout lines
         for (const auto& p : w.st.players)
             if (p.status == Status::DraftProspect)
             {
@@ -400,7 +401,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 for (const auto& r : w.pd.group(p.group).roles) grades[r] = std::round(role_overall(w.pd, p, r) * 10.0) / 10.0;
                 // #2 section 9: what an average scout says at 60 % scouted, his potential band's width, a hard read's reason
                 static const ScoutSkills average{};
-                const PlayerKnowledge k = assess(w.fog, w.pd, p, {"", &average, 60, false, false, w.seed, w.year.season});
+                AssessContext actx{"", &average, 60, false, false, w.seed, w.year.season};
+                actx.refs = &refs;
+                const PlayerKnowledge k = assess(w.fog, w.pd, p, actx);
                 classes[std::to_string(p.classYear)].push_back(OJson::array({p.id, p.name(), p.group, p.bestRole, p.overall, p.potential(w.pd), grades, k.scoutLines,
                                                                              k.potentialBand.second - k.potentialBand.first, k.readReason, round1(p.readability * 100)}));
             }

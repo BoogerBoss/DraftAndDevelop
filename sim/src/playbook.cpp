@@ -26,6 +26,28 @@ constexpr const char* kRouteNames[] = {"go",    "slant",   "out",      "dig",   
                                        "hitch", "flat",    "seam",     "drag",   "deep_dig", "option",
                                        "stick_nod", "bubble", "stalk", "screen", "swing"};
 static_assert(sizeof(kRouteNames) / sizeof(kRouteNames[0]) == static_cast<std::size_t>(Route::Swing) + 1, "a route without its data name");
+// A route's usual range of play-set depths (yd), for the checker's notes: around the Bible's typical depth (its
+// research ranges where it gives one: the corner's and post's 10-15, the drag's 1-6). Outside it is allowed, noted.
+struct DepthRange {
+    double lo, hi;
+};
+DepthRange typical_range(Route r)
+{
+    switch (r) {
+    case Route::Slant: return {3, 6};
+    case Route::Out: return {3, 8};
+    case Route::Hitch: return {5, 8};
+    case Route::Dig:
+    case Route::Post:
+    case Route::Corner:
+    case Route::Curl: return {10, 15};
+    case Route::DeepDig: return {14, 18};
+    case Route::Flat: return {1, 3};
+    case Route::Drag: return {1, 6};
+    case Route::StickNod: return {4, 6};
+    default: return {0, 0};
+    }
+}
 constexpr const char* kReadTypes[] = {"high_low", "out_in", "vertical", "seam", "lane_dig", "iso", "progression", "go_route"};
 constexpr const char* kReadKeys[] = {"none", "flat", "curl", "hook", "mike", "cb1", "post", "safety_s"};
 constexpr const char* kSidePrefs[] = {"none", "smash", "curl_flat", "verticals"};
@@ -273,6 +295,7 @@ void read_info(Obj& o, PlayInfo& info, std::vector<std::string>& problems, bool 
             PlayAssignment& pa = info.assignments[std::size_t(s)];
             pa.route = so.pick("route", kRouteNames, -1);
             pa.depth = so.num("depth", 0);
+            pa.variant = so.str("variant", "");
             pa.option_branches = so.strings("option");
             pa.block = read_block(so.get("block"), so.sub("block"), problems);
         }
@@ -609,13 +632,33 @@ PlayCheck check_play_library(const PlayLibrary& lib)
         // Every eligible assigned.
         for (int s = 0; s < kPlaySlots; ++s)
             if (info.assignments[std::size_t(s)].route < 0) err(who, std::string(kSlotNames[s]) + " has no route");
-        // A play's depth (Routes Bible): built for the drag so far (1-6 yd, typical; outside it a note).
+        // A play's depth (Routes Bible: any route with a stem, break or level; typical ranges below, outside them a
+        // note - a play may go there). The back's routes count from his alignment, not the line, so his depth waits
+        // for that conversion.
         for (int s = 0; s < kPlaySlots; ++s) {
-            const double d = info.assignments[std::size_t(s)].depth;
+            const PlayAssignment& pa = info.assignments[std::size_t(s)];
+            const double d = pa.depth;
             if (d == 0) continue;
-            if (d < 0) err(who, std::string(kSlotNames[s]) + "'s depth is below the line");
-            else if (c.routes[s] != Route::Drag) err(who, std::string(kSlotNames[s]) + " sets a depth for the " + to_string(c.routes[s]) + " (only the drag takes one so far)");
-            else if (d < 1 || d > 6) note(who, std::string(kSlotNames[s]) + "'s drag at " + std::to_string(d) + " yd (the drag runs 1-6)");
+            const Route rt = c.routes[s];
+            const std::string slot = kSlotNames[s];
+            if (d < 0) err(who, slot + "'s depth is below the line");
+            else if (s == 4) err(who, "the back's depth isn't built yet (his routes count from where he lines up, not the line)");
+            else if (route_typical_depth(rt) <= 0) err(who, slot + " sets a depth for the " + to_string(rt) + ", which has none to set");
+            else {
+                const DepthRange g = typical_range(rt);
+                if (d < g.lo || d > g.hi)
+                    note(who, slot + "'s " + to_string(rt) + " at " + std::to_string(d) + " yd (typically " + std::to_string(int(g.lo)) + "-" +
+                                  std::to_string(int(g.hi)) + ")");
+            }
+        }
+        // Named variants and drawn options (Routes Bible): the play data takes them; none is built yet (B steps 2-4).
+        for (int s = 0; s < kPlaySlots; ++s) {
+            const PlayAssignment& pa = info.assignments[std::size_t(s)];
+            if (!pa.variant.empty())
+                err(who, std::string(kSlotNames[s]) + "'s variant \"" + pa.variant + "\" isn't built yet");
+            if (c.routes[s] != Route::Option)
+                for (const std::string& o : pa.option_branches)
+                    err(who, std::string(kSlotNames[s]) + "'s drawn option \"" + o + "\" isn't built yet");
         }
         for (int s = 0; s < 4; ++s)
             if (c.routes[s] == Route::Screen || c.routes[s] == Route::Swing)

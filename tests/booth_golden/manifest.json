@@ -1,0 +1,58 @@
+{
+  "about": "Golden booth broadcasts (booth plan, Phase 0). tools/commentary/golden/diff.py regenerates them from these commands and compares. {out} is the folder the transcripts are written to; paths are from the repo root. Week 14 is leaguesim's league replay (the scoreboard reads the day's other finals in game-id order, Phase 0.3); its --out goes to the scratch folder, never docs/.",
+  "runs": [
+    {
+      "name": "tune seeds 1-20",
+      "command": [
+        "build/all/tools/tune/Release/tune.exe",
+        "--booth",
+        "20",
+        "--booth-seeds",
+        "1-20",
+        "--booth-golden",
+        "{out}"
+      ],
+      "data_flag": "--booth-data",
+      "files": [
+        "seed_1.tsv",
+        "seed_2.tsv",
+        "seed_3.tsv",
+        "seed_4.tsv",
+        "seed_5.tsv",
+        "seed_6.tsv",
+        "seed_7.tsv",
+        "seed_8.tsv",
+        "seed_9.tsv",
+        "seed_10.tsv",
+        "seed_11.tsv",
+        "seed_12.tsv",
+        "seed_13.tsv",
+        "seed_14.tsv",
+        "seed_15.tsv",
+        "seed_16.tsv",
+        "seed_17.tsv",
+        "seed_18.tsv",
+        "seed_19.tsv",
+        "seed_20.tsv"
+      ],
+      "timeout_s": 600
+    },
+    {
+      "name": "leaguesim week 14",
+      "command": [
+        "build/all/tools/leaguesim/Release/leaguesim.exe",
+        "--booth",
+        "13",
+        "--out",
+        "{out}/leaguesim_w14.txt",
+        "--booth-golden",
+        "{out}/leaguesim_w14.tsv"
+      ],
+      "data_flag": "--booth-data",
+      "files": [
+        "leaguesim_w14.tsv"
+      ],
+      "timeout_s": 600
+    }
+  ]
+}

@@ -82,6 +82,7 @@ struct App {
     double accumulator = 0;
     bool show_help = true;
     bool show_forces = true;
+    bool show_contact = false; // G: the one contact size ring on every standing player
     View view;
 
     std::deque<std::string> log;
@@ -264,7 +265,7 @@ void draw_field(const View& v)
     DrawLineEx({0, sideline_bot}, {float(GetScreenWidth()), sideline_bot}, 3, kLine);
 }
 
-void draw_bodies(const World& w, const View& v, BodyId human, bool forces, const std::vector<Vec2>& markers, const char* marker_text)
+void draw_bodies(const World& w, const View& v, BodyId human, bool forces, const std::vector<Vec2>& markers, const char* marker_text, bool contact_size)
 {
     for (Vec2 m : markers) {
         const Vector2 s = v.to_screen(m);
@@ -287,6 +288,17 @@ void draw_bodies(const World& w, const View& v, BodyId human, bool forces, const
 
         if (b.id == human) DrawRing(s, r + 3, r + 6, 0, 360, 40, kYou);
 
+        // His capsule's shadow (player capsules, Part 1): tipping or down, a rounded segment along lie_dir, head end
+        // marked; upright it's the circle below.
+        if (b.tilt > 0) {
+            const Vector2 fa = v.to_screen(b.shadow_a()), fb = v.to_screen(b.shadow_b());
+            const float sr = float(b.shadow_radius()) * v.ppm;
+            const Color fill = Color{team.r, team.g, team.b, 110};
+            DrawLineEx(fa, fb, 2 * sr, fill);
+            DrawCircleV(fa, sr, fill);
+            DrawCircleV(fb, sr, fill);
+            DrawCircleV(fb, sr * 0.45f, team); // his head
+        }
         if (b.is_down()) {
             DrawRing(s, r - 3, r, 0, 360, 40, team);
             DrawLineEx({s.x - r * 0.6f, s.y - r * 0.6f}, {s.x + r * 0.6f, s.y + r * 0.6f}, 3, team);
@@ -297,6 +309,8 @@ void draw_bodies(const World& w, const View& v, BodyId human, bool forces, const
             const Vector2 f = v.to_screen(b.pos + b.facing * b.params.radius);
             DrawLineEx(s, f, 3, Color{255, 255, 255, 220});
         }
+        // The one contact size for everyone (Part 1, S1): reaching, grabbing, sacking and blocking all use it.
+        if (contact_size && !b.is_down()) DrawRing(s, float(kContactRadius) * v.ppm - 1, float(kContactRadius) * v.ppm, 0, 360, 40, Color{255, 255, 255, 150});
 
         if (forces && !b.is_down()) {
             constexpr float kPxPerNewton = 0.05f;
@@ -394,7 +408,7 @@ void draw_hud(App& app)
             "Back        restart                  R  (N = new seed)",
             "D-pad up    replay from seed+inputs  F5",
             "D-pad L/R   change scenario          PgUp / PgDn",
-            "            forces on/off  F    zoom  mouse wheel    help  H",
+            "            forces on/off  F    contact size  G    zoom  mouse wheel    help  H",
         };
         const int hh = 16 + 17 * int(std::size(lines));
         panel(10, GetScreenHeight() - hh - 10, 470, hh);
@@ -446,7 +460,7 @@ void render(App& app)
     BeginDrawing();
     draw_field(app.view);
     const dv::Scenario& sc = app.scenario();
-    draw_bodies(sc.world(), app.view, app.human, app.show_forces, sc.markers(), sc.marker_text());
+    draw_bodies(sc.world(), app.view, app.human, app.show_forces, sc.markers(), sc.marker_text(), app.show_contact);
     for (const dv::Scenario::Label& l : sc.labels()) {
         const Body& b = sc.world().body(l.body);
         const Vector2 p = app.view.to_screen(b.pos);
@@ -564,6 +578,7 @@ int main(int argc, char** argv)
         // Meta controls (edge-triggered).
         if (IsKeyPressed(KEY_H)) app.show_help = !app.show_help;
         if (IsKeyPressed(KEY_F)) app.show_forces = !app.show_forces;
+        if (IsKeyPressed(KEY_G)) app.show_contact = !app.show_contact;
         if (IsKeyPressed(KEY_SPACE) || pad_pressed(GAMEPAD_BUTTON_MIDDLE_RIGHT)) app.paused = !app.paused;
         if (IsKeyPressed(KEY_TAB) || pad_pressed(GAMEPAD_BUTTON_LEFT_FACE_DOWN)) app.switch_body();
         if (IsKeyPressed(KEY_Q) || pad_pressed(GAMEPAD_BUTTON_LEFT_THUMB)) {

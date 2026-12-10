@@ -117,16 +117,16 @@ TRAVEL_TIERS = [
 
 # ---------------------------------------------------------------- rating definitions
 RATING_GROUPS = [
-    ("physical", "Physical", ["speed", "acceleration", "agility", "change_of_direction", "balance", "strength",
-                              "jumping_reach", "stamina", "toughness", "recovery"]),
-    ("mental", "Mental", ["anticipation", "play_recognition", "scheme_discipline", "pre_snap", "leadership", "hustle"]),
+    ("physical", "Physical", ["speed", "acceleration", "quickness", "change_of_direction", "balance", "strength",
+                              "jumping", "stamina", "toughness"]),
+    ("mental", "Mental", ["trigger", "reading_offense", "reading_defense", "scheme_discipline", "pre_snap"]),
     ("passing", "Passing", ["arm_strength", "short_accuracy", "medium_accuracy", "deep_accuracy", "throw_on_run",
                             "throw_under_pressure", "play_fake", "break_sack", "release_speed", "pocket_presence",
                             "progressions"]),
-    ("carrying", "Ball carrying", ["ball_security", "vision", "break_tackle", "trucking", "stiff_arm",
+    ("carrying", "Ball carrying", ["ball_security", "vision", "break_tackle", "leg_drive", "stiff_arm",
                                    "spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"]),
-    ("receiving", "Receiving", ["catching", "catch_in_traffic", "spectacular_catch", "ball_tracking", "short_routes",
-                                "medium_routes", "deep_routes", "release", "finding_space"]),
+    ("receiving", "Receiving", ["catching", "catch_in_traffic", "acrobatic_catch", "ball_tracking", "short_routes",
+                                "medium_routes", "deep_routes", "release"]),
     ("blocking", "Blocking", ["pass_block_power", "pass_block_technique", "pass_block_footwork", "run_block_power",
                               "run_block_technique", "run_block_footwork", "lead_block", "blocking_in_space"]),
     ("pass_rush", "Pass rush", ["speed_rush", "power_rush", "technique_rush", "get_off", "double_teams"]),
@@ -140,7 +140,7 @@ DERIVED = [
     ("pass_block", "Pass block", "blocking", ["pass_block_power", "pass_block_technique", "pass_block_footwork"]),
     ("run_block", "Run block", "blocking", ["run_block_power", "run_block_technique", "run_block_footwork"]),
 ]
-HIDDEN = ["consistency", "injury_proneness", "injury_severity", "healing", "clutch", "concentration", "learning",
+HIDDEN = ["consistency", "injury_proneness", "injury_severity", "recovery", "clutch", "learning",
           "adaptability", "penalty_proneness", "dirtiness", "potential"]
 TENDENCIES = [
     ("ball_hawk", "Ball hawk", "Safe play", "Goes for the ball"),

@@ -28,6 +28,7 @@ struct TackleDrillSetup {
     std::uint64_t seed = 1;
     Scalar goal_yards = 30;
     Scalar time_limit = 8;
+    bool juker = false; // a back or receiver: jukes whenever he sees the chance (rulebook 18)
 };
 
 enum class TackleOutcome : std::uint8_t { InProgress, Down, Touchdown, OutOfBounds, Fumble, Timeout };
@@ -73,6 +74,7 @@ private:
 };
 
 // Steer a ball carrier upfield (+x) away from free tacklers and inside the sidelines.
-Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& tacklers, const ContactSystem* contact);
+Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& tacklers, const ContactSystem* contact,
+                    const FieldMisread* mis = nullptr);
 
 } // namespace fsim

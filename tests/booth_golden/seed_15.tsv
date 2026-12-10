@@ -1,0 +1,529 @@
+play	quarter	clock	event	speaker	slot	rule	variant	text
+-1	1	15:00	GameOpen	Quinn	segment	seg.open	0	Hello, and welcome to Boston. It's the Philadelphia Founders at the Boston Freedom; I'm Quinn Marlow, alongside Dale Harmon.
+0	1	15:00	KickoffSet	Quinn	segment	koset.open	0	The Freedom won the toss and deferred, so the Founders get the ball first. Cole Dunleavy has the kick.
+0	1	15:00	Kickoff	Quinn	kick	ko.return	6	Return by Ostrowski, nearly fifteen yards. They start at the Founders twenty-two.
+1	1	15:00	PreSnap	Quinn	set-up	pre.first10	1	First and ten at their own twenty-two for Nordquist and the Founders.
+1	1	15:00	PlayCall	Quinn	live	call.run	2	Quintero on the carry, no gain.
+1	1	15:00	Result	Quinn	result	res.next	7	And down at the twenty-two.
+2	1	14:20	PreSnap	Quinn	set-up	pre.second.long.after_spot	1	Second and ten for Nordquist.
+2	1	14:20	PlayCall	Quinn	live	call.pass.short.loss	3	Caught by Quarles, buried right away. A loss of four.
+2	1	14:20	Result	Quinn	result	res.third.long	1	Third and fourteen coming up.
+3	1	13:38	PreSnap	Quinn	set-up	pre.third.said.long	1	The Founders need a big play to keep this drive going.
+3	1	13:38	Read	Harmon	analyst	read.twohigh.long	0	Two deep for the Freedom. They'll give up the short one and tackle.
+3	1	13:38	PlayCall	Quinn	live	call.pass.near.first	4	Delacroix stretches for about fourteen, maybe fifteen yards, and it's a first down.
+3	1	13:38	Result	Quinn	result	res.first.called	2	Out to the thirty-three.
+3	1	13:38	Analyst	Harmon	analyst	bd.third.conv.route	5	The Founders picked the right route for third down. Delacroix on the shallow cross, Underwood trailing, and the chains move.
+4	1	12:54	PreSnap	Quinn	set-up	pre.any.after_spot	6	Next for them: first and ten.
+4	1	12:54	PlayCall	Quinn	live	call.run.down.wrapped	2	Quarles up the middle... Arceneaux brings him down. Picks up one.
+4	1	12:54	Flag	Quinn	flag	flag.seen.line.who	4	A flag up front. I think that's Eldridge.
+4	1	12:54	Referee	Referee	referee	ref.call	0	Holding, offense, left tackle. Ten-yard penalty. Repeat first down.
+4	1	12:54	Verdict	Harmon	analyst	verdict.hold.run.who	0	Eldridge couldn't sustain the block and pulled his man down. On a run, that's the call.
+4	1	12:54	FlagResult	Quinn	result	flagres.next	1	That makes it first and twenty, from the Founders twenty-three.
+5	1	12:14	Penalty	Quinn	flag	pen.false_start.who	3	Flag before the snap. Lockhart couldn't stay set.
+5	1	12:14	PenaltyRef	Referee	referee	ref.presnap	0	False start, offense, center. Five-yard penalty. Repeat first down.
+6	1	12:14	PreSnap	Quinn	set-up	pre.first.long	1	The Founders start over at their own eighteen, first and twenty-five.
+6	1	12:14	PlayCall	Quinn	live	call.run	10	Quintero gets the call. No gain.
+6	1	12:14	Result	Quinn	result	res.next	0	Down at the eighteen.
+7	1	11:34	PreSnap	Quinn	set-up	pre.second.behind.after_spot	2	Second and twenty-five. The Founders are behind schedule now.
+7	1	11:34	PlayCall	Quinn	live	call.pass.caught_by_other	2	Nordquist looking for Blackwood... Quintero ends up with it. A catch for eighteen yards.
+7	1	11:34	Result	Quinn	result	res.next	1	Ball at the Founders thirty-six.
+7	1	11:34	Analyst	Harmon	analyst	bd.read.late	0	Watch Nordquist's eyes. First look covered, second look covered, and he stays with it until Quintero comes open.
+8	1	10:50	PreSnap	Quinn	set-up	pre.third.medium.after_spot	0	Third and seven for Philadelphia.
+8	1	10:50	PlayCall	Quinn	live	call.catch.down.hit	1	Blackwood hangs on toward the left sideline as Underwood unloads! Picks up four.
+8	1	10:50	Result	Quinn	result	res.next	10	It'll be at the Founders forty.
+8	1	10:50	Analyst	Harmon	analyst	an.cov3.outside	2	I'd take that throw against cover three every time. The Freedom give up the outside to keep everything in front.
+9	1	10:08	Punt	Quinn	kick	punt.return	1	Sorensen's punt, and Marchetti brings it back about three yards. Freedom ball at their own twenty.
+10	1	10:00	PreSnap	Quinn	set-up	pre.first10	0	The Freedom start this drive at their own twenty. First and ten.
+10	1	10:00	PlayCall	Quinn	live	call.run.gap.big	1	Oyelaran bursts around right end... picks up twelve!
+10	1	10:00	Result	Quinn	result	res.first.spot	6	Enough for the first. Down at the thirty-two.
+10	1	10:00	Analyst	Harmon	analyst	bd.run.scheme.big	3	Nobody got a hand on Oyelaran for five yards. That's outside zone with every block won.
+11	1	9:18	PreSnap	Quinn	set-up	pre.any.after_spot	8	First and ten coming up for Boston.
+11	1	9:18	PlayCall	Quinn	live	call.catch.down.hit	0	Rutledge catches it on the left, and Vance rocks him! Picks up six.
+11	1	9:18	Result	Quinn	result	res.next	8	Next snap from the Freedom thirty-eight.
+12	1	8:37	PreSnap	Quinn	set-up	pre.any.after_spot	4	Lindqvist and the Freedom, second and four.
+12	1	8:37	PlayCall	Quinn	live	call.pass.incomplete	12	Lindqvist's throw for Gallardo, incomplete.
+13	1	8:35	PreSnap	Quinn	set-up	pre.third.first	1	The first third down of the day for Lindqvist and the Freedom: third and four.
+13	1	8:35	PlayCall	Quinn	live	call.pass.third.conv.short	3	Lindqvist to Rutledge, past the sticks. A catch for five yards.
+13	1	8:35	Result	Quinn	result	res.first.called	3	Freedom ball at their own forty-three.
+13	1	8:35	Analyst	Harmon	analyst	bd.third.conv.contested	2	That's a third-down catch with a defender on him. Brandt did his job; Rutledge did more.
+14	1	7:54	PreSnap	Quinn	set-up	pre.any.after_spot	10	First and ten, the Freedom with the ball.
+14	1	7:54	PlayCall	Quinn	live	call.pass.incomplete	5	Intended for Rutledge. Incomplete.
+14	1	7:54	Tally	Quinn	tally	tally.drive	3	Twenty-three yards in five plays for the Freedom on this drive.
+15	1	7:51	PreSnap	Quinn	set-up	pre.second.long	1	Second and ten for Boston, from the Freedom forty-three.
+15	1	7:51	PlayCall	Quinn	live	call.catch.down.crowd	1	Gallardo with the catch on the left. Vance and Brandt bring him down. A gain of five.
+15	1	7:51	Result	Quinn	result	res.next	2	Spotted at the Freedom forty-eight.
+16	1	7:10	PreSnap	Quinn	set-up	pre.third.medium.after_spot	1	Third and five for Lindqvist.
+16	1	7:10	PlayCall	Quinn	live	call.pass.third.conv.short	6	Gallardo on third down... got it! A catch for six yards.
+16	1	7:10	Result	Quinn	result	res.first.spot	2	Moves the chains, to the Founders forty-six.
+16	1	7:10	Analyst	Harmon	analyst	bd.third.conv.contested	1	No separation at all on that third down. Gallardo just took the ball away from Falkner.
+16	1	7:10	AnalystMore	Harmon	analyst	more.first.drive	2	The Freedom keep moving the chains: seven plays into this drive. A defense out there that long starts missing tackles.
+17	1	6:27	PreSnap	Quinn	set-up	pre.any.after_spot	9	Here's first and ten for them.
+17	1	6:27	PlayCall	Quinn	live	call.run.near	5	Oyelaran into the pile for about ten, maybe eleven yards. Enough.
+17	1	6:27	Result	Quinn	result	res.first.spot	5	First down. Ball at the Founders thirty-six.
+17	1	6:27	Analyst	Harmon	analyst	an.run.move	0	The stiff-arm from Oyelaran made that run. Without it, he's down a lot sooner.
+18	1	5:47	PreSnap	Quinn	set-up	pre.any.after_spot	11	First and ten for Lindqvist and the Freedom.
+18	1	5:47	PlayCall	Quinn	live	call.pass.incomplete.pressured	3	The rush gets to Lindqvist... incomplete.
+18	1	5:47	Tally	Quinn	tally	tally.qb	1	Through the air, Lindqvist is four of seven for twenty-two yards.
+18	1	5:47	Injury	Quinn	injury	inj.down.noncontact	0	Wade Nwosu pulls up with nobody near him. It's the thigh.
+19	1	5:42	PreSnap	Quinn	set-up	pre.second.manageable	2	Second and ten for Lindqvist. Four or five yards here keeps the Freedom out of third and long.
+19	1	5:42	PlayCall	Quinn	live	call.pass.pressured	2	The rush gets there, but Lindqvist finds Rutledge. A catch for twenty-nine yards.
+19	1	5:42	Result	Quinn	result	res.first.goal	0	And that sets up first and goal.
+19	1	5:42	Analyst	Harmon	analyst	an.read.first	1	The play was drawn up for Rutledge, and the Founders coverage gave it to them.
+19	1	5:42	AnalystMore	Harmon	analyst	more.first.drive	1	Ten plays, seventy-three yards. The Founders need a stop before this drive eats the whole quarter.
+20	1	4:56	PreSnap	Quinn	set-up	pre.goal.after_spot	1	The Freedom, first and goal.
+20	1	4:56	PlayCall	Quinn	live	call.pass.incomplete	13	Lindqvist and Gallardo can't connect.
+21	1	4:53	PreSnap	Quinn	set-up	pre.goal	2	Second and goal at their own seven, the Founders backed up to their own goal line.
+21	1	4:53	PlayCall	Quinn	live	call.pass.breakup	11	Ashby stays with Balogun and knocks it away.
+21	1	4:53	Flag	Quinn	flag	flag.seen.downfield.who	0	Flag downfield, and it looks like it's on Vance.
+21	1	4:53	Referee	Referee	referee	ref.call	0	Defensive holding. Half the distance to the goal. Automatic first down.
+21	1	4:53	Verdict	Harmon	analyst	verdict.def_hold.who	1	Watch Vance: hands on the receiver after the break. That's an easy call.
+21	1	4:53	FlagResult	Quinn	result	flagres.first	2	A free first down for Boston, at the Founders four.
+22	1	4:49	PreSnap	Quinn	set-up	pre.goal	3	Lindqvist and the Freedom: first and goal at the Founders four.
+22	1	4:49	PlayCall	Quinn	live	call.pass.short.tackled	3	Gallardo short to the right, met by Whitcomb. A catch for one yard.
+22	1	4:49	Result	Quinn	result	res.next	3	They'll mark it at the three.
+22	1	4:49	Tally	Quinn	tally	tally.drive	1	The Freedom have gone seventy-seven yards in twelve plays.
+23	1	4:09	PreSnap	Quinn	set-up	pre.goal.after_spot	2	Second and goal. The Founders are backed up to their own goal line.
+23	1	4:09	PlayCall	Quinn	live	call.run.td.goal_line	3	Oyelaran gets it across! Touchdown!
+23	1	4:09	Result	Quinn	result	res.td	3	Touchdown Freedom. It's six to nothing, Freedom.
+23	1	4:09	Analyst	Harmon	analyst	an.run.td.goal	0	Power football from Boston. They got the push on the Founders front and got in.
+23	1	4:09	Angle	Harmon	angle	ang.drive.analyst	3	Eighty yards for the Freedom, in thirteen plays. A defense out there that long starts missing tackles.
+24	1	4:09	ExtraPoint	Quinn	kick	xp.good	0	Dunleavy's extra point is good.
+25	1	4:07	Kickoff	Quinn	kick	ko.touchback	3	Touchback off Dunleavy's kick. Founders ball, their own thirty-five.
+25	1	4:07	Momentum	Quinn	note	mom.rolling.home	1	The Freedom have the home crowd going, and the Founders are hearing it.
+26	1	4:07	PreSnap	Quinn	set-up	pre.first10	3	New drive for them, first and ten at the Founders thirty-five.
+26	1	4:07	PlayCall	Quinn	live	call.pass.screen.route	1	Nordquist lets the rush come. Quintero on the screen. No gain.
+26	1	4:07	Result	Quinn	result	res.next	6	Next snap from the Founders thirty-five.
+26	1	4:07	Tally	Quinn	tally	tally.catch	0	That's the second catch today for Quintero, eighteen yards in all.
+27	1	3:27	PreSnap	Quinn	set-up	pre.second.long.after_spot	5	Here's second and ten.
+27	1	3:27	Personnel	Quinn	personnel	pers.heavy	0	The Founders go heavy: two backs.
+27	1	3:27	PlayCall	Quinn	live	call.pass.breakup	7	Jankowski gets a piece of it. Incomplete.
+27	1	3:27	Result	Quinn	result	res.third.long	2	Now it's third and ten.
+28	1	3:24	Penalty	Quinn	flag	pen.offside.who	1	A flag before the snap. Abernathy was across early.
+28	1	3:24	PenaltyRef	Referee	referee	ref.presnap	0	Offside, defense. Five-yard penalty. Repeat third down.
+29	1	3:24	PreSnap	Quinn	set-up	pre.third.qb.good	1	Third and five, and Nordquist has been good on this down today: one of two.
+29	1	3:24	PlayCall	Quinn	live	call.pass.third.conv.short	2	Vasquez on the flat, and he gets the first. Picks up six.
+29	1	3:24	Result	Quinn	result	res.first.spot	4	New set of downs at the Founders forty-six.
+29	1	3:24	Analyst	Harmon	analyst	bd.third.conv.contested	0	Gunderson was right there on third down, and it didn't matter. Nordquist gave Vasquez a chance, and he won it.
+30	1	2:41	PreSnap	Quinn	set-up	pre.any.after_spot	5	Now first and ten.
+30	1	2:41	PlayCall	Quinn	live	call.run.down.hit	2	Underwood hammers Quintero off left tackle! A gain of five.
+30	1	2:41	Result	Quinn	result	res.next	9	They'll spot it at the Freedom forty-nine.
+30	1	2:41	Tally	Quinn	tally	tally.score	4	The Founders are behind seven to nothing.
+31	1	2:00	PreSnap	Quinn	set-up	pre.any.after_spot	7	On to second and five.
+31	1	2:00	PlayCall	Quinn	live	call.run.stuffed.tackler	3	Quarles... and Abernathy is waiting. A loss of two.
+31	1	2:00	Result	Quinn	result	res.next	5	The ball's at the Founders forty-nine.
+31	1	2:00	Analyst	Harmon	analyst	bd.run.box	0	The Freedom had at least eight in the box. Run into that, and somebody comes free.
+32	1	1:20	PreSnap	Quinn	set-up	pre.third.medium.after_spot	5	Now third and seven.
+32	1	1:20	PlayCall	Quinn	live	call.pass.short.tackled	0	Castellano short over the middle. Easterling drops him at once. Picks up three.
+32	1	1:20	Result	Quinn	result	res.fourth	1	That leaves fourth and four for Philadelphia.
+32	1	1:20	Analyst	Harmon	analyst	an.third.short_of_line	0	Castellano caught it, but the Freedom rallied and got him down short of the marker.
+33	1	0:39	Punt	Quinn	kick	punt.inside20	0	Sorensen punts... and it's downed at the Freedom sixteen. A long field for them.
+34	1	0:31	InjuryUpdate	Quinn	injury	injup.aggravated.sub	0	The thigh again for Wade Nwosu, and this time he's out. Mason Thibodeaux comes on for the Founders.
+34	1	0:31	InjuryUpdateFollow	Harmon	follow	injuf.sub.played	0	Thibodeaux has played some today already, so he isn't coming in cold. Boston will still test him.
+34	1	0:31	PreSnap	Quinn	set-up	pre.first10	2	They take over at the Freedom sixteen.
+34	1	0:31	PlayCall	Quinn	live	call.run.gap.big	5	Galbraith finds a seam around right end! Picks up thirteen!
+34	1	0:31	Result	Quinn	result	res.first.spot	0	First down at the twenty-nine.
+34	1	0:31	Analyst	Harmon	analyst	bd.run.scheme.big	0	That's outside zone the way it's drawn up. The hole opens around right end, and Galbraith isn't touched for five yards.
+35	1	0:00	QuarterEnd	Quinn	segment	seg.quarter.q1.lead	2	The Freedom have the early edge, seven to nothing, after one.
+35	1	0:00	SegmentFollow	Harmon	follow	seg.q1.follow.pass	0	Watch Mason Lindqvist in the second quarter. Six of ten for fifty-two yards so far, the most of anybody, and the defense across from him gets a full quarter to adjust.
+35	2	15:00	PreSnap	Quinn	set-up	pre.any.after_spot	2	The Freedom, first and ten.
+35	2	15:00	PlayCall	Quinn	live	call.pass.incomplete.pressured	0	Pressure on Lindqvist... incomplete for Gallardo.
+35	2	15:00	Flag	Quinn	flag	flag.seen.downfield.target	2	A flag comes in around Gallardo.
+35	2	15:00	Referee	Referee	referee	ref.call	0	Illegal contact, defense. Five-yard penalty. Automatic first down.
+35	2	15:00	Verdict	Harmon	analyst	verdict.def_hold.who	0	Whitlock got beat off the line and grabbed. You can't do that past five yards.
+35	2	15:00	FlagResult	Quinn	result	flagres.next	4	The flag makes it first and ten, at the Freedom thirty-four.
+36	2	14:56	PreSnap	Quinn	set-up	pre.said	2	Back to the line for Lindqvist.
+36	2	14:56	PlayCall	Quinn	live	call.pass.deep	3	Rutledge runs under it! A gain of forty-two!
+36	2	14:56	Result	Quinn	result	res.today.rec.cross.first	3	Chains move. Rutledge has eighty-two yards on the day.
+36	2	14:56	Analyst	Harmon	analyst	an.cov3.seam	0	Rutledge up the seam against cover three. The middle safety can't carry both seams, and Lindqvist threw to the one he let go.
+37	2	14:12	PreSnap	Quinn	set-up	pre.any.after_spot	1	First and ten for the Freedom.
+37	2	14:12	PlayCall	Quinn	live	call.pass.short.quick	9	Fast release, Templeton for four yards.
+37	2	14:12	Result	Quinn	result	res.next	4	That puts the ball at the twenty.
+37	2	14:12	Analyst	Harmon	analyst	an.hot	5	I think the Founders will show Lindqvist that blitz again and drop out of it. He was too ready for it this time, with Templeton waiting.
+38	2	13:30	Timeout	Quinn	timeout	to.momentum	1	They stop the clock in the middle of a Freedom surge. They have two left.
+38	2	13:30	TimeoutFollow	Harmon	follow	tof.momentum	1	I've been in that huddle. When the Freedom keep coming at you, a timeout is the only way to get eleven men to calm down at once.
+38	2	13:30	PreSnap	Quinn	set-up	pre.any.after_spot	0	Second and six.
+38	2	13:30	PlayCall	Quinn	live	call.run.down.forward	0	Oyelaran up the middle. Hit by Brandt, falls forward. Good for six yards.
+38	2	13:30	Result	Quinn	result	res.first.spot	9	Chains move. Spotted at the fourteen.
+38	2	13:30	Tally	Quinn	tally	tally.rush	4	Oyelaran: four carries, thirty-one yards so far.
+39	2	12:50	Timeout	Quinn	timeout	to.early.def	0	Timeout, Founders, before first and ten. They have one left.
+39	2	12:50	PreSnap	Quinn	set-up	pre.said	1	The Freedom break the huddle.
+39	2	12:50	PlayCall	Quinn	live	call.pass.td.short	4	Rutledge has it in the end zone! Touchdown!
+39	2	12:50	Result	Quinn	result	res.td	4	And it's thirteen to nothing, Boston.
+39	2	12:50	Analyst	Harmon	analyst	bd.cov.tight	1	Vance did his job: in position, on the hip. Rutledge still came down with it.
+39	2	12:50	Angle	Harmon	angle	ang.drive.analyst	0	Five plays, and the Founders defense couldn't get off the field.
+39	2	12:50	Injury	Quinn	injury	inj.down.contact.away	3	Elijah Rasmussen is shaken up away from the ball. Trainers are checking his shoulder.
+40	2	12:50	ExtraPoint	Quinn	kick	xp.good	3	Dunleavy knocks it through.
+41	2	12:46	Kickoff	Quinn	kick	ko.touchback	2	Deep, and no return. The Founders start at their own thirty-five.
+42	2	12:46	PreSnap	Quinn	set-up	pre.first10	5	They begin at the Founders thirty-five, first and ten.
+42	2	12:46	PlayCall	Quinn	live	call.pass.checkdown	2	Nordquist dumps it to Esposito. A gain of sixteen.
+42	2	12:46	Result	Quinn	result	res.today.qb.receivers.first	0	First down. Nordquist has completed passes to seven different receivers today.
+42	2	12:46	Analyst	Harmon	analyst	an.wide_open	3	Look at the space around Esposito when he catches it. Five yards to the nearest defender, at least.
+43	2	12:01	PreSnap	Quinn	set-up	pre.any.after_spot	3	First and ten for Nordquist.
+43	2	12:01	PlayCall	Quinn	live	call.pass.short.yac	5	Blackwood catches it short and outruns the Freedom! A catch for twenty-one yards!
+43	2	12:01	Result	Quinn	result	res.first.spot	7	The Founders move the chains, to the twenty-eight.
+43	2	12:01	Analyst	Harmon	analyst	an.yac.long	1	Nobody on the Freedom had an angle on Blackwood once he caught it.
+44	2	11:17	PreSnap	Quinn	set-up	pre.any.after_spot	0	First and ten.
+44	2	11:17	PlayCall	Quinn	live	call.scramble.slide	3	Nordquist picks up eight yards and slides.
+44	2	11:17	Result	Quinn	result	res.second.short	3	Spotted at the twenty, so it's a short second down.
+44	2	11:17	Tally	Quinn	tally	tally.score	0	The Freedom lead it, fourteen to nothing.
+45	2	10:35	PreSnap	Quinn	set-up	pre.second.short.after_spot	3	Second and two for Nordquist, two tries to pick it up.
+45	2	10:35	PlayCall	Quinn	live	call.run.down.dragged	1	Quarles up the middle, and Kincaid drags him down. A gain of three.
+45	2	10:35	Result	Quinn	result	res.first.spot	8	First down, and the Founders are at the seventeen.
+46	2	9:55	PreSnap	Quinn	set-up	pre.red_zone.after_spot	1	They are in the red zone. First and ten.
+46	2	9:55	PlayCall	Quinn	live	call.pass.short.quick	7	Rhythm throw to Castellano on a drag. A catch for seven yards.
+46	2	9:55	Result	Quinn	result	res.second.short	0	Down at the ten, and that leaves a short second down.
+46	2	9:55	Tally	Quinn	tally	tally.drive	0	Five plays on this drive now, fifty-five yards.
+47	2	9:13	PreSnap	Quinn	set-up	pre.second.short.after_spot	1	Second and three, and the Founders are ahead of the chains.
+47	2	9:13	PlayCall	Quinn	live	call.pass.throwaway.pressured	4	Nordquist won't take the sack. Throws it away.
+47	2	9:13	Tally	Quinn	tally	tally.qb	4	On the day, Nordquist is ten of twelve for eighty-six yards.
+48	2	9:08	PreSnap	Quinn	set-up	pre.red_zone	0	Third and three at the Freedom ten, inside the twenty.
+48	2	9:08	PlayCall	Quinn	live	call.pass.short.tackled	2	To Ivory... Arceneaux wraps him up. A gain of three.
+48	2	9:08	Result	Quinn	result	res.today.qb.receivers.first	1	That moves the chains, and Ivory makes it eight different receivers for Nordquist today.
+48	2	9:08	Analyst	Harmon	analyst	bd.third.conv.route	3	That's the third-down throw you want: a drag to Ivory, past the sticks, with Driscoll a step behind.
+48	2	9:08	AnalystMore	Harmon	analyst	more.first.drive	0	Seven plays on this drive already, and every one of them keeps the Freedom defense on the field.
+48	2	8:28	Momentum	Harmon	note	mom.over	2	That settles the Founders down. Boston had the last stretch all to themselves.
+49	2	8:28	PreSnap	Quinn	set-up	pre.goal.after_spot	3	First and goal for Nordquist and Philadelphia.
+49	2	8:28	PlayCall	Quinn	live	call.run.gap	10	Give to Quintero, off left tackle, six yards.
+49	2	8:28	Result	Quinn	result	res.second.short	1	Down at the one. Short yardage on second down.
+50	2	7:47	PreSnap	Quinn	set-up	pre.goal.one.after_spot	1	Second and goal, a yard or two from the end zone.
+50	2	7:47	PlayCall	Quinn	live	call.run.td.goal_line	2	Quintero from close range. Touchdown!
+50	2	7:47	Result	Quinn	result	res.td.closer	1	That cuts it to fourteen to six, the Freedom still in front.
+51	2	7:47	ExtraPoint	Quinn	kick	xp.good	4	Extra point, Fontaine. Good.
+52	2	7:45	Kickoff	Quinn	kick	ko.return	5	Marchetti gets nearly twenty-five yards before they bring him down.
+53	2	7:45	Note	Harmon	note	note.red.perfect	0	The Freedom are two for two in the red zone: a touchdown every trip.
+53	2	7:45	PreSnap	Quinn	set-up	pre.first10	4	Lindqvist and they start from the Freedom thirty-one.
+53	2	7:45	PlayCall	Quinn	live	call.pass.short.quick	5	In and out of Lindqvist's hands. Oyelaran, a little gain.
+53	2	7:45	Result	Quinn	result	res.next	6	Next snap from the thirty-three.
+53	2	7:45	Tally	Quinn	tally	tally.tackles	3	Whitcomb has four tackles today.
+54	2	7:03	PreSnap	Quinn	set-up	pre.second.long.after_spot	4	Second and eight, and a short gain leaves the Freedom third and long.
+54	2	7:03	PlayCall	Quinn	live	call.run.down.driven	1	Ashby stands up Oyelaran off left tackle. They'll give him three yards.
+54	2	7:03	Result	Quinn	result	res.next	10	It'll be at the Freedom thirty-six.
+54	2	7:03	Tally	Quinn	tally	tally.score	1	Fourteen to seven, Freedom, seven minutes left in the second.
+55	2	6:22	PreSnap	Quinn	set-up	pre.third.qb.good	4	Third and five, Boston two of two on third down today.
+55	2	6:22	PlayCall	Quinn	live	call.run.stuffed.tackler	5	Halvorsen wraps up Galbraith right away. A loss of two.
+55	2	6:22	Result	Quinn	result	res.next	5	The ball's at the thirty-four.
+55	2	6:22	Analyst	Harmon	analyst	an.third.stop.run	1	A run on third and five, and the Founders saw it coming. Galbraith had nowhere to go.
+56	2	5:42	Punt	Quinn	kick	punt.return	0	Dellane punts... Ostrowski fields it, about five yards on the return.
+57	2	5:34	PreSnap	Quinn	set-up	pre.first10	8	First and ten, the Founders at their own twenty-six to start the drive.
+57	2	5:34	PlayCall	Quinn	live	call.pass.near.first	0	Nordquist to Quarles... for about ten, maybe eleven yards... and that's a first down.
+57	2	5:34	Result	Quinn	result	res.first.called	0	At the Founders thirty-six.
+57	2	5:34	Tally	Quinn	tally	tally.qb	3	Nordquist is now twelve of fourteen for ninety-nine yards.
+58	2	4:52	PreSnap	Quinn	set-up	pre.score.behind.after_spot	1	The Founders trail fourteen to seven. First and ten.
+58	2	4:52	PlayCall	Quinn	live	call.run.gap	2	Quintero takes it up the middle, six yards.
+58	2	4:52	Result	Quinn	result	res.next	4	That puts the ball at the Founders forty-two.
+58	2	4:52	Analyst	Harmon	analyst	bd.run.blocked	0	That's inside zone up the middle. A body on a body up front, Quintero takes what's blocked, and the Founders are on schedule.
+59	2	4:12	PreSnap	Quinn	set-up	pre.any.after_spot	11	Second and four for Nordquist and Philadelphia.
+59	2	4:12	PlayCall	Quinn	live	call.pass.fumble	0	Caught by Esposito... and he fumbles! The Freedom recover!
+59	2	4:12	Result	Quinn	result	res.turnover.called	1	Freedom ball at their own forty-six, with them up fourteen to seven.
+59	2	4:12	Analyst	Harmon	analyst	an.fumble.catch	1	That's a ball-security lesson. Esposito carried it away from his body in traffic, and the Freedom punched it loose.
+60	2	4:08	PreSnap	Quinn	set-up	pre.score.ahead	1	First and ten at the Freedom forty-six. They lead it fourteen to seven.
+60	2	4:08	PlayCall	Quinn	live	call.run.down.wrapped	1	Oyelaran up the middle, Hargrove on the tackle. A gain of two.
+60	2	4:08	Result	Quinn	result	res.next	2	Spotted at the Freedom forty-eight.
+61	2	3:28	PreSnap	Quinn	set-up	pre.second.manageable	4	Second and eight, and the Freedom want third down under five yards.
+61	2	3:28	PlayCall	Quinn	live	call.pass.throwaway.pressured	1	The rush is there. Lindqvist throws it out of bounds.
+61	2	3:28	Result	Quinn	result	res.third.long	3	Third and eight for Boston. A passing down.
+61	2	3:28	Analyst	Harmon	analyst	an.throwaway.pressure	0	Good decision by Lindqvist. Nothing open and a rusher on him, so he throws it away: no sack, no turnover.
+62	2	3:23	PreSnap	Quinn	set-up	pre.drive.stalled	1	Third and eight for the Freedom, and next to nothing gained on this drive.
+62	2	3:23	PlayCall	Quinn	live	call.sack.third	2	Ogletree gets Lindqvist on third down! Down for a loss of three.
+62	2	3:23	Result	Quinn	result	res.fourth	0	That brings up fourth and eleven.
+62	2	3:23	Analyst	Harmon	analyst	bd.sack.middle	1	Ogletree took away the one escape Lindqvist has: the step up into the pocket.
+63	2	2:42	PreSnap	Quinn	set-up	pre.fourth.go.after_spot	0	The Freedom are going for it on fourth and eleven.
+63	2	2:42	PlayCall	Quinn	live	call.fourth.short.catch	1	Caught by Oyelaran... and stopped short of the first down.
+63	2	2:42	Result	Quinn	result	res.downs	0	Turnover on downs. The Founders take over.
+63	2	2:42	Analyst	Harmon	analyst	an.fourth.go.failed	0	The Freedom went for it on fourth and eleven and came up short. I'd have made the same call, but the Founders take over at the Freedom forty.
+64	2	2:01	PreSnap	Quinn	set-up	pre.first10	7	Nordquist takes over at the Freedom forty. First and ten.
+64	2	2:01	PlayCall	Quinn	live	call.run.gap	3	Nordquist gives to Quintero, inside, off the left guard... picks up six.
+64	2	2:01	Result	Quinn	result	res.next	0	Down at the thirty-four.
+64	2	2:01	Tally	Quinn	tally	tally.rush	1	Seven carries for Quintero now, twenty-four yards.
+65	2	2:00	TwoMinute	Quinn	segment	seg.two_minute.half.lead	0	Two-minute warning in the first half. The Freedom lead fourteen to seven.
+65	2	1:59	Penalty	Quinn	flag	pen.offside.who	2	Flag before the snap. Arceneaux of Boston jumped it.
+65	2	1:59	PenaltyRef	Referee	referee	ref.presnap	0	Offside, defense. Five-yard penalty. First down.
+65	2	1:59	PenaltyVerdict	Harmon	analyst	pv.who.repeat	1	The second jump by the Freedom today, and this one's Arceneaux. I think the cadence is getting to that whole unit.
+66	2	1:59	PreSnap	Quinn	set-up	pre.two_minute	0	First and ten at the Freedom twenty-nine, a minute and fifty-nine seconds left.
+66	2	1:59	PlayCall	Quinn	live	call.pass.contested.cov	1	Stallworth right there... Esposito holds on anyway! A gain of four.
+66	2	1:59	Flag	Quinn	flag	flag.seen.downfield.who	2	There's a flag down the field, right where Driscoll was.
+66	2	1:59	Referee	Referee	referee	ref.call	0	Defensive holding. Five-yard penalty. Automatic first down.
+66	2	1:59	FlagResult	Quinn	result	flagres.next	0	So it'll be first and ten, at the Freedom twenty-four.
+67	2	1:40	PreSnap	Quinn	set-up	pre.said	3	Nordquist walks up to the line.
+67	2	1:40	PlayCall	Quinn	live	call.scramble.slide	4	Nordquist scrambles, then gets down. Picks up three.
+67	2	1:40	Result	Quinn	result	res.next	1	Ball at the twenty-one.
+68	2	1:22	PreSnap	Quinn	set-up	pre.two_minute.after_spot	2	A minute and twenty-two seconds left. Second and seven for the Founders.
+68	2	1:22	ClockNote	Quinn	clock	clock.off_timeouts	2	The Founders have one timeout, so they can run it and still stop the clock.
+68	2	1:22	PlayCall	Quinn	live	call.run.stuffed.tackler	4	Stop by Abernathy! Quintero, a loss of two yards.
+68	2	1:22	Result	Quinn	result	res.third.long	5	Long way to go now: third and nine.
+69	2	1:06	PreSnap	Quinn	set-up	pre.third.said.long	4	Get off the field here, and the Freedom get the ball back.
+69	2	1:06	PlayCall	Quinn	live	call.pass.third.conv.short	9	First down! Ivory on a drag. A gain of ten.
+69	2	1:06	Flag	Quinn	flag	flag.seen.line.who	2	A flag in the trenches. The official is looking right at Tremblay.
+69	2	1:06	Referee	Referee	referee	ref.call	0	Holding, offense, right tackle. Ten-yard penalty. Repeat third down.
+69	2	1:06	FlagResult	Quinn	result	flagres.next	3	Now it's third and nineteen at the Freedom thirty-three.
+70	2	0:47	InjuryUpdate	Quinn	injury	injup.out.sub	0	Word from the Freedom sideline: Elijah Rasmussen is out with a shoulder injury. Cole Ekwueme is in for him.
+70	2	0:47	InjuryUpdateFollow	Harmon	follow	injuf.sub	0	Ekwueme hasn't been around the ball today. If I'm the Founders, that's where I test Boston.
+70	2	0:47	PreSnap	Quinn	set-up	pre.two_minute	4	Third and nineteen at the Freedom thirty-three for Nordquist, forty-seven seconds left.
+70	2	0:47	PlayCall	Quinn	live	call.pass.short.quick	8	Ivory on a drag, right on time. A catch for eight yards.
+70	2	0:47	Result	Quinn	result	res.fourth.decision	2	Fourth and eleven. Kick it, or go for it?
+71	2	0:29	FieldGoal	Quinn	kick	fg.good.score	2	Fontaine hits from forty-two. Freedom fourteen to ten.
+72	2	0:24	Kickoff	Quinn	kick	ko.return	0	Marchetti brings it out... down at the Freedom thirty.
+73	2	0:24	PreSnap	Quinn	set-up	pre.first10	6	From their own thirty, the Freedom start a new drive.
+73	2	0:24	PlayCall	Quinn	live	call.pass.medium	2	Lindqvist throws on the right... Rutledge! A catch for sixteen yards.
+73	2	0:24	Result	Quinn	result	res.first.spot	3	That's a first down, at the Freedom forty-six.
+74	2	0:05	PreSnap	Quinn	set-up	pre.two_minute.after_spot	0	First and ten, five seconds left.
+74	2	0:05	PlayCall	Quinn	live	call.pass.breakup	9	Falkner knocks it loose from Ruiz!
+74	2	0:05	Tally	Quinn	tally	tally.score	2	Score check: the Freedom lead, fourteen to ten.
+75	2	0:03	PreSnap	Quinn	set-up	pre.second.long	4	Second and ten at the Freedom forty-six. A short gain leaves them third and long.
+75	2	0:03	PlayCall	Quinn	live	call.pass.caught_by_other	4	Lindqvist throws for Rutledge... Gallardo grabs it instead. A gain of four.
+75	2	0:03	Injury	Quinn	injury	inj.down.contact.away	2	The Founders have a man down behind the play: Cole Langford, a defensive lineman. The leg, it looks like.
+76	2	0:00	Halftime	Quinn	segment	seg.half.lead	1	We're at the half, and it's Freedom fourteen to ten.
+76	2	0:00	SegmentFollow	Harmon	follow	seg.half.rec	1	Top receiver at the break: Xavier Rutledge, six catches and one hundred and twelve yards. I think he will see a lot more attention in the second half.
+76	2	0:00	TimeoutsLeft	Harmon	analyst	tl.half	0	Boston had the ball at the end of the half and took three timeouts into the locker room. One of those buys another snap.
+76	2	0:00	SegmentStats	Quinn	segment	seg.stats.half.yards	1	The first half in yards: over a hundred and fifty yards for them, over a hundred and fifty yards for Philadelphia.
+76	3	15:00	KickoffSet	Quinn	segment	koset.half.lead	1	The Founders are behind and kicking off. Nate Fontaine sends it to the Freedom, who get the first possession of the half.
+76	3	15:00	Kickoff	Quinn	kick	ko.return	3	Marchetti up the middle... stopped at the Freedom twenty-one.
+77	3	15:00	PreSnap	Quinn	set-up	pre.first10	5	The Freedom begin at their own twenty-one, first and ten.
+77	3	15:00	PlayCall	Quinn	live	call.run.near	4	Oyelaran lunges, about ten, maybe eleven yards. Got it.
+77	3	15:00	Result	Quinn	result	res.first.spot	1	First down Freedom, at the thirty-one.
+77	3	15:00	Analyst	Harmon	analyst	bd.run.scheme.big	2	Credit the line. They ran the trap, the linemen reached the linebackers, and Oyelaran had room up the middle.
+78	3	14:19	PreSnap	Quinn	set-up	pre.any.after_spot	2	The Freedom, first and ten.
+78	3	14:19	PlayCall	Quinn	live	call.sack.unblocked	0	Thibodeaux untouched! Sacked!
+78	3	14:19	Result	Quinn	result	res.next	8	Next snap from the twenty-three.
+78	3	14:19	Analyst	Harmon	analyst	an.unblocked_sack	0	Nobody touched Thibodeaux. Either a lineman went to the wrong man or the Freedom were a blocker short, and Lindqvist had no chance.
+78	3	14:19	AnalystMore	Harmon	analyst	more.second.long	1	On second and eighteen, I'd want the ball out of Lindqvist's hands quickly.
+79	3	13:39	PreSnap	Quinn	set-up	pre.said	0	Lindqvist and the Boston line up again.
+79	3	13:39	PlayCall	Quinn	live	call.pass.short.quick	0	Quick to Rutledge on a drag. A catch for three yards.
+79	3	13:39	Result	Quinn	result	res.today.catches	0	That's the seventh catch of the day for Rutledge.
+80	3	12:58	PreSnap	Quinn	set-up	pre.third.record.after_spot	1	The Freedom are two of four on third down so far. Here's third and fifteen.
+80	3	12:58	PlayCall	Quinn	live	call.pass.third.conv.short	1	Lindqvist hits Oyelaran on third down. Enough! Picks up twenty.
+80	3	12:58	Result	Quinn	result	res.first.spot	2	Moves the chains, to the Freedom forty-six.
+80	3	12:58	Analyst	Harmon	analyst	bd.third.conv.route	2	The screen to Oyelaran on third down, and the ball's there as he turns. Thibodeaux has no chance to play it.
+80	3	12:58	Injury	Quinn	injury	inj.down.serious	1	Players from both teams are taking a knee around Trey Brandt, a defensive back. The Founders have the cart out.
+81	3	12:13	InjuryUpdate	Quinn	injury	injup.out.sub	2	The Founders rule Trey Brandt out, a foot injury. That means more snaps for Xavier Zeller.
+81	3	12:13	InjuryUpdateFollow	Harmon	follow	injuf.sub	1	Zeller coming in cold off the bench is hard. The Freedom should find him early.
+81	3	12:13	PreSnap	Quinn	set-up	pre.any.after_spot	10	First and ten, the Freedom with the ball.
+81	3	12:13	PlayCall	Quinn	live	call.run.stuffed.tackler	6	Oyelaran runs into Kowalczyk. No gain.
+81	3	12:13	Result	Quinn	result	res.next	3	They'll mark it at the Freedom forty-six.
+81	3	12:13	Analyst	Harmon	analyst	an.run.bounce.bad	0	Oyelaran bounced it, and the Founders beat him to the edge. A yard inside would have been better than nothing outside.
+81	3	12:13	AnalystMore	Harmon	analyst	more.stuffed	1	Philadelphia won that one at the line. Second and ten, and running it just got harder.
+82	3	11:33	PreSnap	Quinn	set-up	pre.said	4	Here come the Freedom again.
+82	3	11:33	PlayCall	Quinn	live	call.pass.screen.route	4	Lindqvist dumps it over the rush to Gallardo. A catch for twenty-one yards.
+82	3	11:33	Result	Quinn	result	res.first.spot	4	New set of downs at the Founders thirty-three.
+82	3	11:33	Analyst	Harmon	analyst	an.quarters.short	4	The Founders safeties are sitting back in quarters, which leaves room underneath. Gallardo found it.
+83	3	10:51	PreSnap	Quinn	set-up	pre.drive.after_spot	2	Forty-six yards in six plays for the Freedom. First and ten.
+83	3	10:51	PlayCall	Quinn	live	call.run.gap.big	4	Daylight around right end, and Oyelaran takes off! Good for thirteen yards!
+83	3	10:51	Result	Quinn	result	res.today.rush.cross.first	0	First down. That's fifty-nine yards on nine carries for Oyelaran.
+84	3	10:09	InjuryUpdate	Quinn	injury	injup.out.sub	1	Langford won't come back for the Founders; it's the leg. Devin Halvorsen takes over.
+84	3	10:09	PreSnap	Quinn	set-up	pre.any.after_spot	4	Lindqvist and Boston, first and ten.
+84	3	10:09	PlayCall	Quinn	live	call.run.down.dragged	2	Halvorsen hangs on to Galbraith inside, off the left guard. A gain of six.
+84	3	10:09	Result	Quinn	result	res.next	7	And down at the fourteen.
+85	3	9:29	PreSnap	Quinn	set-up	pre.red_zone.after_spot	4	Red zone, second and four for Lindqvist.
+85	3	9:29	Personnel	Quinn	personnel	pers.heavy	3	The Freedom bring in two backs.
+85	3	9:29	PlayCall	Quinn	live	call.run.near.short	1	Oyelaran for about three, maybe four yards. Short of the marker.
+85	3	9:29	Result	Quinn	result	res.third.short	0	That sets up third and one.
+86	3	8:49	PreSnap	Quinn	set-up	pre.third.said.short	0	A yard or two keeps the Freedom on the field.
+86	3	8:49	PlayCall	Quinn	live	call.run.sneak.near.made	1	Lindqvist pushes ahead for no more than a yard. First down.
+86	3	8:49	Result	Quinn	result	res.first.called	1	Spotted at the ten.
+86	3	8:49	Analyst	Harmon	analyst	an.run.short_yardage.made	1	The Founders knew it was a run and still couldn't stop Lindqvist short of the marker.
+87	3	8:09	PreSnap	Quinn	set-up	pre.goal.after_spot	5	First and goal, the end zone right in front of the Freedom.
+87	3	8:09	Read	Harmon	analyst	read.box8	1	The Founders have brought a safety down, eight near the line. That leaves somebody one-on-one outside.
+87	3	8:09	PlayCall	Quinn	live	call.sack.big	2	Big loss! Falkner with the sack. Down for a loss of ten.
+87	3	8:09	Result	Quinn	result	res.next	9	They'll spot it at the twenty.
+87	3	8:09	Analyst	Harmon	analyst	bd.sack.unblocked	0	Nobody touched Falkner. The Founders sent one more than the Freedom could block, and somebody up front picked the wrong man.
+87	3	8:09	AnalystMore	Harmon	analyst	more.sack.next	1	Second and goal after the sack. If I'm Boston, I keep a back and the tight end in and give Lindqvist time.
+88	3	7:28	PreSnap	Quinn	set-up	pre.said	2	Back to the line for Lindqvist.
+88	3	7:28	PlayCall	Quinn	live	call.run.short	10	Oyelaran is tackled after a short gain.
+88	3	7:28	Result	Quinn	result	res.third.long	0	That leaves third and goal.
+89	3	6:48	PreSnap	Quinn	set-up	pre.third.said.long	0	Lindqvist needs a big one here.
+89	3	6:48	PlayCall	Quinn	live	call.pass.throwaway.pressured	3	Pressure on Lindqvist... throwaway.
+89	3	6:48	Result	Quinn	result	res.fourth.decision	0	That brings up fourth and goal.
+89	3	6:48	Analyst	Harmon	analyst	an.third.stop	0	Lindqvist didn't find anybody open on third and goal, and the Founders are off the field.
+90	3	6:43	FieldGoal	Quinn	kick	fg.good.score	1	Good from thirty-five, and it's Freedom seventeen to ten.
+91	3	6:38	Kickoff	Quinn	kick	ko.return	7	Ostrowski out to the Founders thirty-three.
+92	3	6:38	Note	Harmon	note	note.rush.low	0	The Founders have thirty-four yards rushing today. Without a run game, the Freedom can sit back and wait for the throw.
+92	3	6:38	PreSnap	Quinn	set-up	pre.first10	7	Nordquist takes over at the Founders thirty-three. First and ten.
+92	3	6:38	PlayCall	Quinn	live	call.run.gap	6	Quintero, around right end, gets a yard.
+92	3	6:38	Result	Quinn	result	res.next	10	It'll be at the thirty-four.
+92	3	6:38	Tally	Quinn	tally	tally.score	3	Still seventeen to ten, Freedom.
+93	3	5:58	PreSnap	Quinn	set-up	pre.second.long.after_spot	3	Philadelphia, second and nine.
+93	3	5:58	PlayCall	Quinn	live	call.run.gap	8	Quarles pushes off left tackle for two yards.
+93	3	5:58	Result	Quinn	result	res.next	4	That puts the ball at the Founders thirty-six.
+94	3	5:18	PreSnap	Quinn	set-up	pre.crowd.road	1	Third and seven for the Founders, with the Boston crowd at full volume.
+94	3	5:18	PlayCall	Quinn	live	call.pass.third.conv.short	5	Esposito runs the hitch and moves the chains.
+94	3	5:18	Result	Quinn	result	res.first.called	2	Out to the Founders forty-nine.
+94	3	5:18	Analyst	Harmon	analyst	bd.third.conv.route	0	Third down, and the Founders called the hitch for Esposito. He gets past the sticks before Holcomb can close.
+95	3	4:36	PreSnap	Quinn	set-up	pre.any.after_spot	1	First and ten for them.
+95	3	4:36	Personnel	Quinn	personnel	pers.change	3	New look for the Founders: three receivers.
+95	3	4:36	PlayCall	Quinn	live	call.run.gap	0	Quintero inside, off the left guard for five yards.
+95	3	4:36	Result	Quinn	result	res.next	2	Spotted at the Freedom forty-six.
+96	3	3:56	PreSnap	Quinn	set-up	pre.any.after_spot	3	Second and five for Nordquist.
+96	3	3:56	PlayCall	Quinn	live	call.pass.caught_by_other	1	Meant for Castellano, but Ivory comes down with it. A gain of four.
+96	3	3:56	Result	Quinn	result	res.third.short	3	Third and one for the Founders. Short yardage.
+96	3	3:56	Analyst	Harmon	analyst	an.contested	0	Kincaid was right on him, and Ivory took it anyway. Not much more Kincaid could have done.
+96	3	3:56	AnalystMore	Harmon	analyst	more.qb.day	0	That's sixteen of eighteen for one hundred and thirty-six yards for Nordquist. The Founders keep putting this game in his hands.
+97	3	3:16	PreSnap	Quinn	set-up	pre.third.short.after_spot	1	Third and one. Get it, and they keep the ball.
+97	3	3:16	PlayCall	Quinn	live	call.pass.third.conv.short	7	Nordquist keeps the drive alive: Ivory on a drag. A catch for seven yards.
+97	3	3:16	Result	Quinn	result	res.first.spot	5	First down. Ball at the Freedom thirty-five.
+97	3	3:16	Analyst	Harmon	analyst	bd.cov.tight	0	Coverage doesn't get much tighter than Kincaid had it. Ivory just won the ball.
+98	3	2:34	PreSnap	Quinn	set-up	pre.drive.after_spot	1	The Founders are up to six plays and thirty-two yards on this drive. First and ten.
+98	3	2:34	PlayCall	Quinn	live	call.run.short	7	Bodies everywhere. Quarles, three yards.
+98	3	2:34	Result	Quinn	result	res.next	6	Next snap from the thirty-two.
+99	3	1:54	PreSnap	Quinn	set-up	pre.any.after_spot	6	Next for Philadelphia: second and seven.
+99	3	1:54	PlayCall	Quinn	live	call.run.medium	9	Ball to Quintero. A gain of four.
+99	3	1:54	Result	Quinn	result	res.next	5	The ball's at the twenty-eight.
+99	3	1:54	Tally	Quinn	tally	tally.tackles	1	Another stop for Dorsey, four tackles on the day.
+100	3	1:14	PreSnap	Quinn	set-up	pre.third.qb.good	2	Third and three. Nordquist and the Founders are five of eight on third down so far.
+100	3	1:14	PlayCall	Quinn	live	call.pass.third.conv.short	0	Third down, Vasquez on the seam... first down!
+100	3	1:14	Flag	Quinn	flag	flag.seen.who.again	0	Another flag... and I think it's Tremblay again.
+100	3	1:14	Referee	Referee	referee	ref.call	0	Holding, offense, right tackle. Ten-yard penalty. Repeat third down.
+100	3	1:14	Verdict	Harmon	analyst	verdict.who.again	1	Tremblay again, the second time he's been flagged today, and it's costing the Founders.
+100	3	1:14	FlagResult	Quinn	result	flagres.next	2	After the penalty, it's third and thirteen from the Freedom thirty-eight.
+101	3	0:32	PreSnap	Quinn	set-up	pre.third.said.long	2	A long way to go, and the Freedom know Nordquist has to throw it.
+101	3	0:32	PlayCall	Quinn	live	call.pass.near.first	6	Esposito lunges for about thirteen, maybe fourteen yards. First down Founders.
+101	3	0:32	Result	Quinn	result	res.today.rec.cross.first	2	First down. That's fifty-four yards today for Esposito.
+101	3	0:32	Analyst	Harmon	analyst	bd.third.conv.route	4	Holcomb had Esposito on the out and still lost a step at the break. On third down, a step is all Nordquist needs.
+101	3	0:32	AnalystMore	Harmon	analyst	more.first.redzone	0	First down inside the Freedom forty. From here, the Founders will come away with points.
+102	3	0:00	QuarterEnd	Quinn	segment	seg.quarter.q3.lead	2	The Freedom take a seventeen to ten lead into the fourth.
+102	3	0:00	SegmentFollow	Harmon	follow	seg.q3.follow.pass	0	Lindqvist through three quarters: sixteen of twenty-three for one hundred and seventy-three yards. That's the arm the other defense has to stop in the fourth.
+102	3	0:00	SegmentStats	Quinn	segment	seg.stats.third	1	Third downs: the Freedom four of seven, the Founders six of nine.
+102	4	15:00	PreSnap	Quinn	set-up	pre.score.behind.after_spot	0	The Freedom lead seventeen to ten. First and ten for Philadelphia.
+102	4	15:00	PlayCall	Quinn	live	call.pass.near.first	2	Caught by Quintero for about nine, maybe ten yards... just enough.
+102	4	15:00	Result	Quinn	result	res.first.spot	9	Chains move. Spotted at the fifteen.
+102	4	15:00	Analyst	Harmon	analyst	an.pressure.complete	0	Nordquist had a rusher on him and still put it on Quintero.
+103	4	14:15	PreSnap	Quinn	set-up	pre.red_zone.after_spot	0	First and ten, inside the twenty.
+103	4	14:15	PlayCall	Quinn	live	call.run.down.hit	3	Quintero up the middle... boom! Dorsey! Picks up three.
+103	4	14:15	Result	Quinn	result	res.today.tackles	0	Dorsey again. That's five tackles today.
+104	4	13:35	PreSnap	Quinn	set-up	pre.red_zone.after_spot	2	Second and seven, and the Founders are in field-goal range. They want seven.
+104	4	13:35	PlayCall	Quinn	live	call.pass.td.late	2	Castellano! Touchdown, with thirteen and a half minutes left!
+104	4	13:35	Result	Quinn	result	res.td.closer	3	The Founders close it to seventeen to sixteen.
+104	4	13:35	Analyst	Harmon	analyst	bd.read.late	2	Nordquist didn't panic when the first read wasn't there. By the time Okafor turned around, Castellano was open.
+104	4	13:35	Angle	Quinn	angle	ang.drive	2	That one took eight minutes: twelve plays, sixty-seven yards.
+105	4	13:35	ExtraPoint	Quinn	kick	xp.good	2	The point after by Fontaine is good.
+106	4	13:30	Kickoff	Quinn	kick	ko.return	4	Marchetti takes it out. Freedom ball at their own thirty-five.
+107	4	13:30	Note	Quinn	note	note.flags	2	Six flags against the Founders today.
+107	4	13:30	PreSnap	Quinn	set-up	pre.score.tied	1	It's tied at seventeen, and the Freedom have it at their own thirty-five.
+107	4	13:30	Read	Harmon	analyst	read.light	1	Big personnel for them, six in the box for the Founders. That's a run look.
+107	4	13:30	PlayCall	Quinn	live	call.catch.down.crowd	0	Lindqvist finds Rutledge on the right. Thibodeaux and Zeller swarm. Picks up eleven.
+107	4	13:30	Result	Quinn	result	res.today.qb.line.first	0	First down. Lindqvist is seventeen of twenty-four for one hundred and eighty-four yards so far.
+107	4	13:30	Analyst	Harmon	analyst	an.pa.complete	1	Play action is the hardest thing a linebacker sees. Everything you've been taught says run, and by the time you know, Rutledge is behind you.
+108	4	12:46	PreSnap	Quinn	set-up	pre.score.tied.after_spot	1	First and ten, and it's tied at seventeen.
+108	4	12:46	PlayCall	Quinn	live	call.run.short	8	Oyelaran, piled up after three yards.
+108	4	12:46	Result	Quinn	result	res.next	9	They'll spot it at the Freedom forty-nine.
+109	4	12:06	PreSnap	Quinn	set-up	pre.any.after_spot	5	Now second and seven.
+109	4	12:06	PlayCall	Quinn	live	call.pass.checkdown	1	Down to Galbraith, the outlet. A catch for one yard.
+109	4	12:06	Result	Quinn	result	res.next	7	And down at midfield.
+109	4	12:06	Tally	Quinn	tally	tally.tackles	0	Vance again. That's four tackles today.
+110	4	11:23	PreSnap	Quinn	set-up	pre.third.medium.after_spot	3	Third and six. The Freedom need it to keep the drive going.
+110	4	11:23	Personnel	Quinn	personnel	pers.change	1	Three receivers in the game for them.
+110	4	11:23	PlayCall	Quinn	live	call.pass.near.first	3	Templeton fights forward for about six, maybe seven yards. First down.
+110	4	11:23	Result	Quinn	result	res.first.called	1	Spotted at the Founders forty-four.
+110	4	11:23	Analyst	Harmon	analyst	bd.third.conv.route	1	Templeton ran the hitch to the right depth, past the marker, and Whitcomb was a step late.
+111	4	10:42	PreSnap	Quinn	set-up	pre.score.tied.after_spot	0	It's tied at seventeen. First and ten for Boston.
+111	4	10:42	PlayCall	Quinn	live	call.run.stuffed.tackler	7	Oyelaran looks for room... Halvorsen closes it. No gain.
+111	4	10:42	Result	Quinn	result	res.next	0	Down at the Founders forty-four.
+111	4	10:42	Analyst	Harmon	analyst	an.run.stuff.penetration	0	A Founders lineman got into the backfield before Oyelaran reached the line, and there was nowhere left to cut.
+111	4	10:42	AnalystMore	Harmon	analyst	more.rush.day	1	Oyelaran has sixty-seven yards today. I'd keep handing it to him: by the fourth quarter, those carries add up.
+112	4	10:02	PreSnap	Quinn	set-up	pre.second.long.after_spot	2	Now second and ten.
+112	4	10:02	PlayCall	Quinn	live	call.sack.late	2	Hargrove gets Lindqvist! Down for a loss of eight. The Freedom are level.
+112	4	10:02	Result	Quinn	result	res.third.long	4	So they face third and eighteen.
+112	4	10:02	Analyst	Harmon	analyst	an.sack.line	2	Watch Hargrove against the man in front of him. He wins that rep, and Lindqvist has nowhere to step up.
+113	4	9:22	PreSnap	Quinn	set-up	pre.third.record.good.after_spot	1	It's third and eighteen, and the Freedom are five of eight on this down.
+113	4	9:22	PlayCall	Quinn	live	call.run.medium	8	Oyelaran gets downhill. Good for four yards.
+113	4	9:22	Result	Quinn	result	res.fourth	1	That leaves fourth and fourteen for the Freedom.
+114	4	8:42	Punt	Quinn	kick	punt.touchback	1	Too much leg from Dellane. Through the end zone; the Founders start at their own twenty.
+114	4	8:42	KickFollow	Harmon	follow	kf.punt.touchback	1	Touchback on the punt, so they start at the Founders twenty. A shorter kick from Dellane pins them deeper than that.
+115	4	8:34	Note	Harmon	note	note.red.perfect	1	When the Freedom defense gets backed up, it hasn't held once: two trips for Philadelphia, two touchdowns.
+115	4	8:34	PreSnap	Quinn	set-up	pre.late_close	1	First and ten at the Founders twenty. The Founders are level, eight and a half minutes left in the fourth.
+115	4	8:34	PlayCall	Quinn	live	call.pass.medium	0	Nordquist to Blackwood on the shallow cross. A catch for twenty-nine yards.
+115	4	8:34	Result	Quinn	result	res.today.rec.cross.first	1	That moves the chains, and Blackwood is up to fifty-four yards.
+115	4	8:34	Analyst	Harmon	analyst	an.blitz.beaten	0	The Founders picked up every blitzer, and once they do, Nordquist has time and fewer men to beat.
+116	4	7:52	PreSnap	Quinn	set-up	pre.late_close.after_spot	1	First and ten, just under eight minutes left in the fourth.
+116	4	7:52	PlayCall	Quinn	live	call.run.bounce	1	Nothing inside, so Quarles takes it wide. Good for two yards.
+116	4	7:52	Result	Quinn	result	res.next	3	They'll mark it at the Freedom forty-nine.
+116	4	7:52	Tally	Quinn	tally	tally.tackles	2	Four tackles now for Underwood.
+117	4	7:11	PreSnap	Quinn	set-up	pre.late_close.after_spot	2	Just over seven minutes left in the fourth, the Founders level. Second and eight.
+117	4	7:11	PlayCall	Quinn	live	call.run.down.forward	1	Quintero carries Stallworth a few yards up the middle. A gain of seven.
+117	4	7:11	Result	Quinn	result	res.today.rush	1	That's thirteen carries for Quintero, good for forty-two yards.
+118	4	6:30	PreSnap	Quinn	set-up	pre.late_close.after_spot	0	The Founders are level, six and a half minutes left. Third and one.
+118	4	6:30	PlayCall	Quinn	live	call.pass.incomplete.third	5	Third down, Nordquist for Castellano. Incomplete.
+118	4	6:30	Result	Quinn	result	res.fourth.short	2	Fourth and one. That's going-for-it distance.
+118	4	6:30	Tally	Quinn	tally	tally.qb	0	Nordquist is twenty-one of twenty-four for two hundred and seven yards so far today.
+119	4	6:28	KickDecision	Harmon	analyst	kdec.punt.short	0	I'd have gone for it. Fourth and one at the Freedom forty-two, and the punter only has about forty yards to work with.
+119	4	6:28	Punt	Quinn	kick	punt.inside20	2	The punt from Sorensen... no return, and the Freedom start at their own ten.
+119	4	6:28	KickFollow	Harmon	follow	kf.punt.pinned	5	Sorensen just won a battle for the Founders defense: the Freedom start at their own ten.
+120	4	6:20	PreSnap	Quinn	set-up	pre.first10	4	Lindqvist and they start from the Freedom ten.
+120	4	6:20	PlayCall	Quinn	live	call.run.short	4	Not much room. Oyelaran, three yards.
+120	4	6:20	Result	Quinn	result	res.next	8	Next snap from the thirteen.
+120	4	6:20	Tally	Quinn	tally	tally.tackles	4	Kowalczyk with another one: five tackles.
+121	4	5:40	PreSnap	Quinn	set-up	pre.late_close.after_spot	1	Second and seven, just under six minutes left in the fourth.
+121	4	5:40	PlayCall	Quinn	live	call.run.bounce	2	Galbraith cuts it to the edge for no gain.
+121	4	5:40	Result	Quinn	result	res.next	1	Ball at the thirteen.
+122	4	5:00	PreSnap	Quinn	set-up	pre.late_close.after_spot	0	The Freedom are level, five minutes left. Third and seven.
+122	4	5:00	PlayCall	Quinn	live	call.pass.third.conv.short	8	Third down, Lindqvist to Balogun. That'll do it.
+122	4	5:00	Result	Quinn	result	res.first.spot	3	That's a first down, at the twenty-one.
+122	4	5:00	Analyst	Harmon	analyst	an.third.conv	2	Balogun knew where the marker was. He caught it past it, not in front of it.
+123	4	4:42	PreSnap	Quinn	set-up	pre.two_minute.after_spot	4	The Freedom stay in the hurry-up. First and ten, just under five minutes left.
+123	4	4:42	PlayCall	Quinn	live	call.pass.short.tackled	1	Lindqvist to Ruiz. Ashby is right on him. A gain of four.
+123	4	4:42	Result	Quinn	result	res.today.qb.receivers	2	A new name for Lindqvist: Ruiz. That's seven different receivers today.
+124	4	4:26	PreSnap	Quinn	set-up	pre.two_minute.after_spot	6	Four and a half minutes left, and it's second and six.
+124	4	4:26	PlayCall	Quinn	live	call.run.short	2	Oyelaran for two yards, wrapped up.
+124	4	4:26	Result	Quinn	result	res.next	5	The ball's at the twenty-seven.
+125	4	4:10	PreSnap	Quinn	set-up	pre.third.medium.after_spot	2	Third and four. A stop here, and Philadelphia can get off the field.
+125	4	4:10	PlayCall	Quinn	live	call.pass.quick_side	0	Quick to Ruiz toward the left sideline. Picks up three.
+125	4	4:10	Result	Quinn	result	res.next	0	Down at the thirty.
+126	4	3:53	PreSnap	Quinn	set-up	pre.two_minute.after_spot	5	Fourth and one, no huddle, just under four minutes left.
+126	4	3:53	Decision	Harmon	analyst	dec.run	0	The Freedom have run for ninety-four yards today. I'd keep it on the ground and go right at the Founders.
+126	4	3:53	PlayCall	Quinn	live	call.pass.throwaway.pressured	2	Lindqvist gets rid of it with the rush closing.
+126	4	3:53	Result	Quinn	result	res.downs	4	No first down, and the Freedom give it up on downs.
+127	4	3:49	PreSnap	Quinn	set-up	pre.first10	1	First and ten at the Freedom thirty for Nordquist and the Founders.
+127	4	3:49	PlayCall	Quinn	live	call.pass.incomplete.pressured	1	Nordquist hurried... the throw for Blackwood is incomplete.
+128	4	3:45	PreSnap	Quinn	set-up	pre.two_minute	1	No huddle. Second and ten at the Freedom thirty, just under four minutes left.
+128	4	3:45	PlayCall	Quinn	live	call.run.short	11	Quick stop on Quintero. Good for three yards.
+128	4	3:45	Result	Quinn	result	res.next	4	That puts the ball at the twenty-seven.
+129	4	3:29	PreSnap	Quinn	set-up	pre.third.medium.after_spot	4	Here's third and seven for the Founders.
+129	4	3:29	PlayCall	Quinn	live	call.pass.throwaway.pressured	0	Nordquist, under pressure, throws it away.
+129	4	3:29	Result	Quinn	result	res.fourth.decision	3	Fourth and seven. We'll see who comes out for the Founders.
+130	4	3:24	KickSetup	Quinn	kick	kset.game	1	So far today, Fontaine is one for one.
+130	4	3:24	FieldGoal	Quinn	kick	fg.good.late	1	Fontaine from forty-four... right through! Huge kick!
+130	4	3:24	KickFollow	Harmon	follow	kf.fg.late	1	It's twenty to seventeen after Fontaine's forty-four-yarder. With the game this close and this late, those three points change what both sidelines can call.
+131	4	3:19	Kickoff	Quinn	kick	ko.return	2	Marchetti returns it just over fifteen yards, to the Freedom ten.
+132	4	3:19	PreSnap	Quinn	set-up	pre.first10	8	First and ten, Boston at the Freedom ten to start the drive.
+132	4	3:19	PlayCall	Quinn	live	call.sack.pa	2	Fake handoff... Hargrove gets Lindqvist! Down for a loss of seven.
+132	4	3:19	Result	Quinn	result	res.today.sacks	1	Hargrove gets home again. That's two sacks for him today.
+133	4	3:02	PreSnap	Quinn	set-up	pre.safety_danger.after_spot	0	Second and seventeen, backed up. One sack back there, and it's a safety.
+133	4	3:02	PlayCall	Quinn	live	call.pass.contested.cov	7	Falkner is all over Galbraith... and he catches it anyway! A catch for five yards.
+133	4	3:02	Result	Quinn	result	res.third.long	1	Third and twelve coming up.
+134	4	2:45	PreSnap	Quinn	set-up	pre.third.said.long	3	The Founders can sit back on this one and wait for the throw.
+134	4	2:45	PlayCall	Quinn	live	call.pass.throwaway	2	Lindqvist sails it out of bounds.
+134	4	2:45	Tally	Quinn	tally	tally.score	5	Twenty to seventeen, Philadelphia, in the fourth quarter.
+135	4	2:40	Punt	Quinn	kick	punt.fair	1	Dellane hangs it up, forty-six yards. Fair catch at the Founders forty-seven.
+135	4	2:32	Momentum	Harmon	note	mom.rolling.road	1	It's quiet in Boston. When the home crowd goes quiet, the Freedom have lost their biggest edge.
+136	4	2:32	PreSnap	Quinn	set-up	pre.late.leading	0	The Founders are up three, two and a half minutes left. First and ten at the Founders forty-seven.
+136	4	2:32	Personnel	Quinn	personnel	pers.change	0	The Founders change personnel: three receivers now.
+136	4	2:32	Read	Harmon	analyst	read.mug	1	Watch the middle. The Freedom have two men standing over the center, and Nordquist needs his protection set right.
+136	4	2:32	PlayCall	Quinn	live	call.run.good	4	Quarles finds room. Picks up nine.
+136	4	2:32	Result	Quinn	result	res.second.short	2	To the Freedom forty-four. Second and short.
+136	4	2:32	Analyst	Harmon	analyst	an.run.bounce.good	4	The Freedom will play their ends wider after that. Quarles beat them to the corner.
+137	4	2:29	Timeout	Quinn	timeout	to.save_clock.late	1	Timeout, Freedom, with two and a half minutes left. They want the ball back with time to use it.
+137	4	2:29	TimeoutFollow	Harmon	follow	tof.save.late	1	The Freedom are betting on their defense: stop the clock now, get the ball back with time to drive.
+137	4	2:29	PreSnap	Quinn	set-up	pre.late.leading.after_spot	1	Second and one. The Founders lead by one score with two and a half minutes left.
+137	4	2:29	PlayCall	Quinn	live	call.pass.contested.cov	2	Castellano and Pettigrew both go for it... Castellano wins! Picks up thirteen.
+137	4	2:29	Result	Quinn	result	res.first.spot	1	First down Founders, at the thirty-one.
+137	4	2:29	Analyst	Harmon	analyst	an.late.first.leading	1	With the lead, the Founders want first downs, not big plays. That's one.
+138	4	2:24	Timeout	Quinn	timeout	to.save_clock.late	0	The Freedom stop the clock with just over two minutes left. They have one left.
+138	4	2:24	PreSnap	Quinn	set-up	pre.late.leading.after_spot	2	First and ten for Philadelphia. Every first down now costs Boston time.
+138	4	2:24	PlayCall	Quinn	live	call.run.gap	1	Quarles, up the middle. A gain of three.
+138	4	2:24	Result	Quinn	result	res.next	10	It'll be at the twenty-eight.
+138	4	2:24	Analyst	Harmon	analyst	bd.run.blocked	4	Runs like that set up play-action later: the trap for a few yards, and the Freedom linebackers start stepping up.
+139	4	2:22	Timeout	Quinn	timeout	to.save_clock.late	0	The Freedom stop the clock with just over two minutes left. That's their last one.
+139	4	2:22	PreSnap	Quinn	set-up	pre.late.leading.after_spot	0	The Founders are up three, just over two minutes left. Second and seven.
+139	4	2:22	PlayCall	Quinn	live	call.run.stuffed.tackler	11	Mbeki beats his man, drops Quintero. A loss of one.
+139	4	2:22	Result	Quinn	result	res.third.long	5	Long way to go now: third and eight.
+139	4	2:22	Tally	Quinn	tally	tally.tackles	1	Another stop for Mbeki, four tackles on the day.
+140	4	2:00	TwoMinute	Quinn	segment	seg.two_minute.close	0	Two-minute warning. The Founders lead twenty to seventeen, and the Freedom are one score away.
+140	4	2:00	SegmentFollow	Harmon	follow	seg.two_minute.analyst	0	Two minutes is plenty for them if they take what's underneath and get out of bounds.
+140	4	2:00	PreSnap	Quinn	set-up	pre.third.late.ahead	1	The Founders, up three with two minutes left. Convert here and the Freedom start using timeouts.
+140	4	2:00	ClockNote	Quinn	clock	clock.def_none	0	They are out of timeouts, so Philadelphia can let the clock run.
+140	4	2:00	PlayCall	Quinn	live	call.pass.third.conv.short	4	Third down converted, Blackwood. Picks up fifteen.
+140	4	2:00	Result	Quinn	result	res.first.called	0	At the fourteen.
+140	4	2:00	Tally	Quinn	tally	tally.catch	1	Blackwood again: his fourth catch, sixty-nine yards.
+141	4	1:15	Kneel	Quinn	kick	kneel.victory.out	1	Boston can't stop the clock. Nordquist takes a knee, and the Founders let it run.
+142	4	0:34	Kneel	Quinn	kick	kneel.final	1	The clock hits zero on a Nordquist knee. They take it, twenty to seventeen.
+143	4	0:00	GameEnd	Quinn	segment	seg.end.close	1	It's over! The Founders win it, twenty to seventeen!
+143	4	0:00	SegmentFollow	Harmon	follow	seg.end.analyst.rush2	1	Javon Oyelaran kept the chains moving: seventy-six yards on sixteen carries, the best rushing day out there.

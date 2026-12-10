@@ -98,7 +98,8 @@ double market_cap_factor(const World& w, int season)
 {
     // F72 / AV4 (#9 section 7): prices follow the money teams have: the cap plus the league's mean carryover (as a
     // share of the cap, x carryPriced, at most carryMax). Without it league-wide carryover could only grow.
-    const Json& J = w.faData.contains("market") ? w.faData.at("market") : Json::object();
+    static const Json none = Json::object(); // both branches refer, so nothing is copied (a temporary here copied the block every call)
+    const Json& J = w.faData.contains("market") ? w.faData.at("market") : none;
     const double priced = J.value("carryPriced", 0.0);
     if (priced <= 0 || !w.rules.leagueAndCap.capRollover) return 1.0;
     static struct { int day = -1; std::uint64_t serial = 0; std::map<int, double> by; } c;
@@ -116,14 +117,16 @@ double market_cap_factor(const World& w, int season)
     return f;
 }
 
-Money market_apy(const World& w, const Player& p, int season)
+Money market_apy(const World& w, const Player& p, int season) { return market_apy_as(w, p, season, p.overall); }
+
+Money market_apy_as(const World& w, const Player& p, int season, int overall)
 {
     const auto& m = w.market;
     auto it = m.topShare.find(pos_key(p));
     const double share = it == m.topShare.end() ? 0.05 : it->second;
     const double cap = static_cast<double>(league_cap(w, season)) * market_cap_factor(w, season);
     const double minS = static_cast<double>(minimum_salary(w, credited_of(w, p.id), season));
-    const double f = std::clamp((p.overall - m.floorOverall) / (m.topOverall - m.floorOverall), 0.0, 1.0);
+    const double f = std::clamp((overall - m.floorOverall) / (m.topOverall - m.floorOverall), 0.0, 1.0);
     double v = minS + (share * cap - minS) * std::pow(f, m.curve);
     // age (MG24P: by position)
     const auto ag = m.ageByGroup.find(p.group == "ST" ? p.position : p.group);
@@ -134,7 +137,7 @@ Money market_apy(const World& w, const Player& p, int season)
     auto fit = w.files.find(p.id);
     if (fit != w.files.end())
         if (const SeasonLine* l = fit->second.line_of(season - 1); l && l->gamesActive >= 4 && l->snaps > 1) {
-            const double perSnap = l->production / l->snaps, expected = (p.overall - 50) / 25.0;
+            const double perSnap = l->production / l->snaps, expected = (overall - 50) / 25.0;
             v *= 1.0 + m.production * std::clamp(perSnap - expected, -1.0, 1.0);
         }
     return std::max(static_cast<Money>(minS), round_to(v, 10000));

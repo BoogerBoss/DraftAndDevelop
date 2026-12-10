@@ -16,32 +16,41 @@ struct CarrierRatings {
     int elusiveness = 75;   // makes tacklers miss (jukes, spins)
     int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
     int ball_security = 75; // holds on through big hits
-    int trucking = 75;      // wins the collision: the truck move, and driving the pile forward
+    int leg_drive = 75;     // leg drive (#184 item 129, was trucking): the truck move, legs churning through contact, the pile
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
     int seeks_contact = 50; // tendency (#74): lowers the shoulder, fights for yards <-> avoids the hit (jukes, steps out)
     // #89 T2-25: the three power moves apart. -1 = not supplied: as before (the stiff arm and the legs churning
     // through contact read break tackle; the pile, trucking).
     int stiff_arm = -1; // the stiff-arm move: the shove, and how much it keeps tacklers off him
-    int leg_drive = -1; // the card's leg drive (was trucking): the truck move, legs churning through contact, the pile
     int stiff_r() const { return stiff_arm < 0 ? break_tackle : stiff_arm; }
-    int churn_r() const { return leg_drive < 0 ? break_tackle : leg_drive; } // the reads break tackle had
-    int pile_r() const { return leg_drive < 0 ? trucking : leg_drive; }      // the reads trucking had
+    int churn_r() const { return leg_drive; } // legs churning through contact
+    int pile_r() const { return leg_drive; }  // driving the pile
     // #89 T3-32: the five jukes apart (the card's; elusiveness is their average). A move reads its own: the spin the
     // spin; a juke the one its situation calls for (ContactSystem::juke_rating). -1 = not supplied: elusiveness.
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
     // #89 13-15: agility (rulebook 39; sent against his position's mean, 75 = average). The jump cut is the cut in the
     // hole, its home: once agility is sent the jump cut moves half his agility's way. -1 = not supplied: the jump cut.
-    int agility = -1;
+    int quickness = -1;
     int spin_r() const { return spin < 0 ? elusiveness : spin; }
     int dead_leg_r() const { return dead_leg < 0 ? elusiveness : dead_leg; }
     int jump_cut_r() const
     {
-        const int j = jump_cut < 0 ? elusiveness : jump_cut;
-        return agility < 0 ? j : std::clamp(j + (agility - 75) / 2, 0, 100);
+        return jump_cut < 0 ? elusiveness : jump_cut; // (#184 item 16: quickness no longer blended in - it acts in the physics)
     }
     int hurdle_r() const { return hurdle < 0 ? elusiveness : hurdle; }
     int stop_go_r() const { return stop_go < 0 ? elusiveness : stop_go; }
+    // Rob 2026-12-05 (rulebook 18, "Moves are chosen"): the AI carrier picks his juke from what the tackler is doing;
+    // vision is how often he reads it right (the wrong juke is a weaker one).
+    int vision = 75;
+    int strength = 75; // #184 items 126 and 130: the pile push and the stiff arm's shove
+};
+
+// #184 item 121 (vision, Locked 2026-12-08): the carrier's misjudgement of each defender this play (by body id): his spot
+// across (m), his closing speed (seen dt s early or late), and a man from the side or behind not seen at all.
+struct FieldMisread {
+    std::array<Scalar, 32> dy{}, dt{};
+    std::array<bool, 32> unseen{};
 };
 
 struct TacklerRatings {
@@ -49,9 +58,11 @@ struct TacklerRatings {
     int pursuit = 75;   // reads the carrier quickly, takes good angles
     int hit_power = 75; // how hard he arrives (big hits, fumbles; stopping the carrier's momentum)
     int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
-    int hustle = 75;      // effort (Rob 2026-11-20): how long he keeps sprinting after a carrier running away from him
+    int motor = 15;       // #184 item 64: motor (1-20 trait, was hustle): how long he keeps sprinting after a carrier running away
     int hit_or_wrap = 50; // tendency (#74): the big hit <-> the wrap-up (0..100)
-    int aggression = 50;  // tendency: commits all-out <-> arrives under control (evening the ends: misses)
+    int aggression = 50;  // tendency: comes in hot instead of breaking down (the chance to overrun; Rob 2026-12-05)
+    int reading_offense = 75; // whether coming in hot costs him (he reads the carrier), and seeing a dive is his last chance
+    int strength = 75;         // #184 item 126: holding the pile
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
@@ -75,6 +86,19 @@ struct ContactStats {
     int big_hits = 0;
     int from_block = 0;   // attempts made reaching out of a block
     int moves = 0;
+    int jukes = 0, wrong_jukes = 0; // AI jukes, and those that read the tackler wrong (vision)
+    int juked_tries = 0;            // tackle attempts that met a live juke (its bonus applied)
+    int chances = 0, chances_seen = 0; // a back's or receiver's juke chances (one man in front, nobody behind him), and those he saw
+    int false_chances = 0;             // ... and the jukes a poor reader threw into a second man (vision)
+    int attempts_space = 0, attempts_traffic = 0; // #184 item 125: one tackler with a run-up / two or more near or the ball just caught
+    int tear_free = 0;                 // #184 items 122-123: grips he tore out of by break tackle
+    int punch_tries = 0;               // #184 item 117: a second man going for the ball
+    int hurdles = 0, air_tackles = 0;
+    int dive_attempts = 0; // Part 4: dives whose hands reached him (a tackle attempt each)
+    int dive_cut = 0, dive_cut_hits = 0; // Part 4: dives at a carrier who cut mid-flight, and those that got hands on him  // player capsules Part 3: hurdles over a body, tackle attempts on him in the air
+    int hit_tries = 0;              // attempts that went for the big hit (hit or wrap picks the type)
+    int dives = 0, dive_hits = 0;   // AI dives (rulebook 18), and those that got hands on him
+    int early_dives = 0;            // ... of them misjudged: he was still gaining (poor recognition)
     bool fumbled = false;
     std::array<BodyId, 8> missed_by{}; // the first eight misses: who whiffed (#74 style stats)
     BodyId fumble_by = kNoBody;        // the tackler whose hit forced the fumble (none on a reach)
@@ -136,6 +160,11 @@ public:
     // out for him - an attempt like any other, from further out (the lunge costs, plus kDiveMiss);
     // missed, or out of reach, he's on the ground. True if he got hands on him.
     bool dive(BodyId id);
+    // The human's tackler (the one he's playing now): he dives with the button, never on his own (the AI dive skips him).
+    void set_human(BodyId id)
+    {
+        for (Tackler& t : tacklers_) t.human = t.id == id;
+    }
     bool gripping(BodyId id) const;   // he has hands on the carrier
     bool recovering(BodyId id) const; // gathering himself after a whiff or being shed
     const ContactStats& stats() const { return stats_; }
@@ -147,6 +176,13 @@ public:
     // The juke under way (move() == Juke): the situation it was picked for at its start. Presentation only.
     JukeKind juke_kind() const { return juke_kind_; }
     BodyId carrier() const { return carrier_; }
+    // A back or receiver with the ball (Rob 2026-12-05): he jukes whenever he sees the chance (rulebook 18). Off: the QB, a
+    // tight end, a fullback - the old random mix only.
+    void set_juker(bool on) { juker_ = on; }
+    // #184 item 143: a missed pick - no tackle from him for `ticks`; a failed break-up - his next attempt wraps x0.5 and
+    // misses +0.10.
+    void delay(BodyId id, int ticks);
+    void weaken(BodyId id);
     int wrapped_by() const;
 
     void hash_into(Hasher& h) const;
@@ -155,12 +191,18 @@ private:
     struct Tackler {
         BodyId id = kNoBody;
         TacklerRatings r;
-        bool breaks_down = true; // approaches under control
+        bool breaks_down = true; // approaches under control (tackling; aggression comes in hot instead)
+        bool goes_low = false;   // tackles at the ankles this play (willingness) - the hurdle's cue
+        bool human = false;      // the user's tackler: no AI dive
+        bool dive_rolled = false;  // had his last-chance look this time
+        bool early_rolled = false; // had his chance to misjudge one this approach
+        bool chance_rolled = false; // the carrier has had his look at juking this man this approach
         int cooldown = 0;        // recovering after a whiff or being shed
         int trailing = 0;        // ticks the carrier has been running away from him (hustle)
         bool eased = false;      // he's given up the sprint (hustle) until the play comes back to him
         LinkId link = kNoLink;
         bool arm = false;
+        bool ankle = false;        // the grip is a dive's: an ankle tackle (trips him less often)
         int arm_ticks = 0;         // how long this arm tackle has held
         bool spin_checked = false; // already rolled to hold on through this spin
         bool blocked = false;      // engaged with a blocker
@@ -169,7 +211,14 @@ private:
         bool reach_rolled = false; // already had his chance to reach out on this pass
         int hit_ticks = 0; // (unused)
         Vec2 hit_dir;      // the line he hit on (rulebook 18, "The hit drives the pile"): he drives along it while he holds on
+        bool flying = false; // in a dive's flight (Part 4): his hands decide it if they reach the carrier
+        bool weakened = false; // #184 item 143: a failed break-up - his next attempt
+        Vec2 launch_cvel;    // the carrier's velocity at the launch (a cut mid-dive, for the report's split)
     };
+    // Part 4: the dive's launch - the aim (the AI turns at most 15 degrees toward the carrier; the user's own way) plus
+    // the aim error, then 0.5 s of flight.
+    void launch_dive(Tackler& t, bool user);
+    bool carrier_cut(const Tackler& t) const;
 
     void start_move(CarrierMove m, int side);
     int juke_rating(const Tackler* t) const; // #89 T3-32
@@ -191,6 +240,11 @@ private:
     int move_tick_ = 0;
     int move_side_ = 1;
     int juke_r_ = 75; // the juke under way reads this rating (#89 T3-32)
+    bool juke_right_ = true; // ... and it was the one the tackler called for (vision; Rob 2026-12-05)
+    bool want_dive(Tackler& t, Scalar gap); // the AI dive (rulebook 18)
+    bool early_ = false; // want_dive's answer was a misjudged early one
+    bool juker_ = false; // set_juker
+    void dive_at(Tackler& t);
     JukeKind juke_kind_ = JukeKind::DeadLeg; // ... picked for this situation (presentation: animation step 3)
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
@@ -208,6 +262,12 @@ private:
     BodyId touching(Scalar reach) const; // a defender within `reach` m of him (gap between bodies), else kNoBody
     // The collision (falling forward): the pile's forward momentum and mass since the first grip.
     Scalar pile_p_ = 0, pile_m_ = 0;
+    std::uint64_t born_tick_ = 0; // when he got the ball (#184 item 124: time with the ball)
+    // #184 item 124: tearing free x (0.25 + 0.75 x min(1, speed / (0.55 x top))) x (0.4 + 0.6 x min(1, time with ball / 0.6 s))
+    Scalar break_k() const;
+    // #184 items 122-123: the chance he tears out of this grip by break tackle (an arm tackle or a wrap)
+    Scalar tear_free(const Tackler& t, int others, bool arm) const;
+    void fumble_now(BodyId by); // the ball's out here: whoever's closest recovers
     Scalar grip_stop_ = 0; // how well the grips stop his fall (0 = an ankle tackle, 1 = a square wrap)
     Scalar last_vx_ = 0;   // his forward speed on his feet, last tick
     // The pile as it is each tick he's on his feet (Rob 2026-11-19): its speed downfield (momentum
@@ -224,11 +284,14 @@ private:
     int trail_pos_ = 0;
 
     bool down_ = false;
-    bool diving_ = false; // the attempt under way is a user's dive
+    bool diving_ = false; // the attempt under way is a dive (the user's or the AI's)
     ContactStats stats_;
 };
 
 inline constexpr Scalar kDiveReach = Scalar(2.0); // m beyond touching: a dive's reach (rulebook 38)
-inline constexpr Scalar kDiveMiss = Scalar(0.05); // a dive's extra miss chance, on top of the lunge's
+inline constexpr Scalar kDiveMiss = Scalar(0.05); // (gone: player capsules Part 4 - the aim error replaces it)
+// Player capsules Part 4 (starting values; Ball Carrying and Tackling rules them): the flight's length (s), the AI's turn
+// toward the carrier at launch (at most, radians: 15 degrees), the aim error (sd, radians) at 75 tackling.
+inline constexpr Scalar kDiveFlightTime = Scalar(0.5), kDiveTurn = Scalar(0.2618), kDiveAim = Scalar(0.12);
 
 } // namespace fsim

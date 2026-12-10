@@ -119,7 +119,7 @@ def plain(mesh, loc, material=None):
     return [a]
 
 
-def dressed_mh(loc, first=False, yaw=0.0, kit=None):
+def dressed_mh(loc, first=False, yaw=0.0, kit=None, outfit=None):
     a = eas.spawn_actor_from_object(mh_bp, unreal.Vector(*loc), unreal.Rotator(0, 0, yaw))
     body = body_of(a)
     comps = skel_comps(a)
@@ -166,6 +166,21 @@ def dressed_mh(loc, first=False, yaw=0.0, kit=None):
     j.attach_to_component(body, "", unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.SNAP_TO_TARGET,
                           unreal.AttachmentRule.SNAP_TO_TARGET, False)
     jc.set_leader_pose_component(body, True)
+    if outfit:   # Unreal's fit (outfit_fit_test.py): a Chaos outfit on a cloth component, in place of our kit mesh
+        jc.set_visibility(False, True)
+        try:
+            # BP_OutfitHolder (outfit_fit_test.py): an actor with one Chaos cloth component, given the outfit
+            oa = eas.spawn_actor_from_class(
+                eal.load_blueprint_class("/Game/Art/MetaHumanKit/Outfit/BP_OutfitHolder"), unreal.Vector(*loc))
+            oa.get_component_by_class(unreal.ChaosClothComponent).set_asset(outfit)
+            cc = oa.get_component_by_class(unreal.ChaosClothComponent)
+            oa.attach_to_component(body, "", unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.SNAP_TO_TARGET,
+                                   unreal.AttachmentRule.SNAP_TO_TARGET, False)
+            cc.set_leader_pose_component(body, True)
+            log("outfit actor", oa.get_class().get_name(), "asset", cc.get_asset().get_name() if cc.get_asset() else None)
+            log("outfit on", outfit.get_name(), "component", cc.get_name())
+        except Exception as e:
+            log("outfit failed", outfit.get_name(), e)
     # the helmet on the head bone: placed in the world, then attached keeping it there
     head_comp = next((c for c in comps if c.get_name().lower() == "face"), body)
     hloc = body.get_socket_location("head")
@@ -212,15 +227,17 @@ if LINEUP:
             acts = plain(meshy, (0, y, 0), mi)
             size_of("Meshy", acts[0].skeletal_mesh_component)
         else:
+            n, _, outfit_name = n.partition("@")   # NAME@OUTFIT: Unreal's fitted outfit asset instead of our kit
             bp_path = f"{MH_DIR}/{n}/BP_{n}"
             mh_bp = unreal.load_asset(bp_path)
             if not mh_bp:
                 log("no blueprint", bp_path)
                 continue
+            outfit = unreal.load_asset(f"/Game/Art/MetaHumanKit/Outfit/{outfit_name}") if outfit_name else None
             kit_path = f"/Game/Art/MetaHumanKit/{KIT_PREFIX}{n}"
             kit = unreal.load_asset(kit_path) if eal.does_asset_exist(kit_path) else None
             log("kit for", n, kit.get_path_name() if kit else "none (Meshy jersey shell)")
-            acts = dressed_mh((0, y, 0), first=(i == 1), yaw=YAW, kit=kit)   # face the camera like Meshy
+            acts = dressed_mh((0, y, 0), first=(i == 1), yaw=YAW, kit=kit, outfit=outfit)   # face the camera like Meshy
             size_of(n, body_of(acts[0]))
         row += acts
     width = len(names) * spacing

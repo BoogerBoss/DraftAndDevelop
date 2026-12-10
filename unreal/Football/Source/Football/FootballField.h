@@ -5,6 +5,7 @@
 
 class AActor;
 class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
 class UWorld;
 
 // Shared presentation helpers: the practice field and sim <-> Unreal units.
@@ -17,6 +18,10 @@ inline float YawOf(fsim::Vec2 Facing) { return FMath::RadiansToDegrees(FMath::At
 
 // A flat colour material on the engine's basic-shape material.
 UMaterialInstanceDynamic* MakeColour(UObject* Outer, const FLinearColor& Colour);
+
+// The ball: the regulation football (art/ball/make_ball.py, Scripts/import_ball.py: 11 1/8 in long, laces on +Z, long
+// axis on X) at its own size; without it, the old stretched brown sphere.
+void SetupBall(UStaticMeshComponent* Ball, UObject* Outer);
 
 // Turf, sidelines, yard lines every 5 yards from MinYard to MaxYard (line of scrimmage in blue),
 // and optionally the QB's spot 7 yards deep.

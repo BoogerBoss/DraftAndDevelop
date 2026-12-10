@@ -20,20 +20,21 @@ namespace fsim {
 struct SkillRatings {
     int speed = 75;
     int route_running = 75; // sharpness of cuts
-    int hands = 75;         // catching
-    int anticipation = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
-    int play_recognition = 75; // reads the play: run or pass (later play-action, screens, concepts)
+    int catching = 75;         // catching
+    int trigger = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
+    int reading_offense = 75; // reads the play: run or pass (later play-action, screens, concepts)
     int pursuit = 75;       // angles chasing the ball carrier
-    int hustle = 75;        // effort (Rob 2026-11-20): how long he keeps sprinting after a play going away from him
+    int motor = 15;         // effort (#184 item 64: a 1-20 trait, was hustle 0-99): how long he keeps sprinting after a play going away
     // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
     int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
-    int ball_skills = 75;   // contested catches, breakups, interceptions
+    int acrobatic_catch = 75;   // contested catches, breakups, interceptions
     int ball_tracking = 75; // receivers: finding and adjusting to the deep ball (design 02 receiving)
     Scalar weight = 92;     // kg
+    BodySize body;          // #184 item 1: height, arm length, shoulders (-1 unsent)
     // With the ball (stage 2 contact)
     int elusiveness = 75;
     int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
-    int trucking = 75;      // wins the collision: the truck move, driving the pile forward
+    int leg_drive = 75;     // leg drive (#184 item 129, was trucking): the truck move, churning through contact, the pile
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
     int willingness = 50;   // tendency (tacklers): takes him on head-on and square <-> tackles at the ankles
@@ -53,11 +54,11 @@ struct SkillRatings {
     int zone_coverage = -1;        // zone depth and landmarks, sitting under a route, breaking on a throw in his zone
     int coverage_footwork = -1;    // the defender's technique: the pedal, transitions, the plant at the break
     int flip_hips = -1;            // turning to run with a vertical or a double move
-    int coverage_recognition = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
-    int zone_r() const { return zone_coverage < 0 ? anticipation : zone_coverage; }
+    int reading_defense = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
+    int zone_r() const { return zone_coverage < 0 ? 75 : zone_coverage; } // #184 item 37: no anticipation stand-in
     int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
     int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
-    int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
+    int reading_defense_r() const { return reading_defense < 0 ? route_running : reading_defense; }
     // #89 step G: scheme discipline - following the play's design (the drawn route depth, his run fit). Under 75
     // he can bust (busts_odds). -1 = not supplied: 75, no busts (as before).
     int scheme = -1;
@@ -79,25 +80,25 @@ struct SkillRatings {
         return v < 0 ? route_running : v;
     }
     int routes_avg_r() const { return (routes_r(0) + routes_r(1) + routes_r(2)) / 3; }
-    int pbu_r() const { return pass_breakups < 0 ? ball_skills : pass_breakups; }
-    int int_r() const { return interceptions < 0 ? ball_skills : interceptions; }
+    int pbu_r() const { return pass_breakups < 0 ? acrobatic_catch : pass_breakups; }
+    int int_r() const { return interceptions < 0 ? acrobatic_catch : interceptions; }
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // #89 tier 2 (17): catch in traffic - holding on with a defender closing, fighting him for it. Once it's sent,
     // ball skills (the card's spectacular catch) narrows to acrobatic, off-target balls. -1 = not supplied: ball
     // skills does both, as before.
     int catch_traffic = -1;
-    int traffic_r() const { return catch_traffic < 0 ? ball_skills : catch_traffic; }
+    int traffic_r() const { return catch_traffic < 0 ? 75 : catch_traffic; } // #184 item 145: no ball-skills fallback
     // #89 tier 2 (25): the carrier's stiff arm and leg drive (the card's, was trucking) apart; -1 = not supplied
     // (CarrierRatings, contact.h, says what each falls back to).
-    int stiff_arm = -1, leg_drive = -1;
+    int stiff_arm = -1;
     // #89 tier 2 (16): jumping reach - how high he gets his hands at the catch point (the contested ball, the
     // breakup, the high-point pick). -1 = not supplied: 75 (everyone the same height, as before).
-    int jumping_reach = -1;
-    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
+    int jumping = -1;
+    int jump_r() const { return jumping < 0 ? 75 : jumping; }
     // #89 tier 3 (31): returns - fielding a kick cleanly and judging the fair catch. -1 = not supplied: the muff odds
     // read hands and he judges the coverage perfectly, as before.
     int returns = -1;
-    int returns_r() const { return returns < 0 ? hands : returns; }
+    int returns_r() const { return returns < 0 ? catching : returns; }
     // #89 tier 3 (28, 29): the downfield contest on a vertical. A man defender's route squeeze (riding him, pinning him
     // to the sideline) against the receiver's hand fighting (keeping the hands off, staying on his track). -1 = not
     // supplied: a defender's - no contest (as before); a receiver's - 75.
@@ -107,20 +108,19 @@ struct SkillRatings {
     int spin = -1, dead_leg = -1, jump_cut = -1, hurdle = -1, stop_go = -1;
     // #89 13-15: the movement ratings (rulebook 33): getting to speed, a sideways step at low speed, a cut at full
     // speed. -1 = not supplied: as before (his speed rating carries his push off the mark; no cut is better or worse).
-    int acceleration = -1, agility = -1, change_of_direction = -1;
-    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
+    int acceleration = -1, quickness = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &quickness, &change_of_direction}) if (*v >= 0) f(*v); }
     template <class F> void each_physical_split(F f)
     {
-        for (int* v : {&stiff_arm, &leg_drive})
-            if (*v >= 0) f(*v);
+        if (stiff_arm >= 0) f(stiff_arm);
     }
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach, &returns, &route_squeeze, &hand_fighting, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping, &returns, &route_squeeze, &hand_fighting, &spin, &dead_leg, &jump_cut, &hurdle, &stop_go})
             if (*v >= 0) f(*v);
     }
-    template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
+    template <class F> void each_mental_split(F f) { if (reading_defense >= 0) f(reading_defense); }
     int penalties = 75; // penalty proneness, reversed (high = clean): grabbing a man who beat him, pushing off (hidden;
                         // #89 G: was "discipline", renamed so it never mixes with scheme discipline)
     int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
@@ -165,8 +165,8 @@ inline SkillRatings linebacker_ratings()
     r.hit_power = 78;
     r.man_coverage = 62;
     r.press = 62;
-    r.ball_skills = 62;
-    r.hands = 60;
+    r.acrobatic_catch = 62;
+    r.catching = 60;
     return r;
 }
 
@@ -184,15 +184,15 @@ inline SkillRatings tight_end_ratings()
 struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
-    int decisions = 80; // reading the field: on time, and not into coverage
+    int decisions = 80; // CUT (#184 item 36): no longer read; management still sends it (its file) - the splits below play 75 unsent
     int pocket = 80;    // pocket presence (Rob, #89): feels the rush and picks the move - step up, slide or leave, toward his protection, by the right lane
     // The split (QB realism step 3; research 12 section 9; names as docs/design/02-people.md). -1 = not
-    // supplied: the mental ones play as decisions, the accuracies as accuracy, so nothing moves until
+    // supplied: the mental ones play as 75 (#184 item 36: decisions cut), the accuracies as accuracy, so nothing moves until
     // management sends them. Read them through the accessors below.
     int presnap = -1;      // pre-snap: the shell and disguise, the side, alerts, the hot and Mike calls
-    int recognition = -1;  // play recognition: seeing the rotation after the snap, man or zone
+    int reading_defense = -1;  // play recognition: seeing the rotation after the snap, man or zone
     int progressions = -1; // processing speed: how late he sees, time per read, how many reads he gets to
-    int anticipation = -1; // throwing before the break
+    int trigger = -1; // throwing before the break
     int acc_short = -1, acc_medium = -1, acc_deep = -1; // placement under 10 yd past the line, 10-19, 20+
     // #89 step B. -1 = not supplied: under pressure plays as pocket presence (its old job), release speed as 75.
     int under_pressure = -1; // throw under pressure: accuracy with a rusher on him
@@ -212,20 +212,21 @@ struct QbRatings {
     int break_sack = -1;
     int break_sack_r() const { return break_sack < 0 ? 75 : break_sack; }
     // #89 13-15: the movement ratings (rulebook 33; SkillRatings). -1 = not supplied: as before.
-    int acceleration = -1, agility = -1, change_of_direction = -1;
-    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
-    int presnap_r() const { return presnap < 0 ? decisions : presnap; }
-    int recognition_r() const { return recognition < 0 ? decisions : recognition; }
-    int progressions_r() const { return progressions < 0 ? decisions : progressions; }
-    int anticipation_r() const { return anticipation < 0 ? decisions : anticipation; }
+    int acceleration = -1, quickness = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &quickness, &change_of_direction}) if (*v >= 0) f(*v); }
+    int presnap_r() const { return presnap < 0 ? 75 : presnap; }
+    int reading_defense_r() const { return reading_defense < 0 ? 75 : reading_defense; }
+    int progressions_r() const { return progressions < 0 ? 75 : progressions; }
+    int trigger_r() const { return trigger < 0 ? 75 : trigger; }
     int acc_short_r() const { return acc_short < 0 ? accuracy : acc_short; }
     int acc_medium_r() const { return acc_medium < 0 ? accuracy : acc_medium; }
     int acc_deep_r() const { return acc_deep < 0 ? accuracy : acc_deep; }
     // Every mental rating / every accuracy at once (the supplied splits too): off days, lapses, tiring.
-    template <class F> void each_mental(F f) { for (int* v : {&decisions, &presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
+    template <class F> void each_mental(F f) { for (int* v : {&presnap, &reading_defense, &progressions, &trigger}) if (*v >= 0) f(*v); }
     template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run, &break_sack}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
+    int hand = 1;        // #184 item 108: his throwing hand, 1 right (default until sent), -1 left; his blind side is the other
     // The QB's other tendencies (#74; 0..100 here, 50 = neither end; tendency_100() converts 1..20).
     // What he chooses, never how well: his ratings decide whether it works.
     int throws_deep = 50; // looks deep longer before the checkdown <-> checks it down early
@@ -239,6 +240,7 @@ struct QbRatings {
     int toughness = 75, leadership = 10; // #93 / #90 (as SkillRatings)
     Scalar injury_risk = 1;
     Scalar weight = 102;
+    BodySize body; // #184 item 1
     RatingCard card; // the full card (card.h, Rob 2026-12-02): every on-field rating, for a job outside his kind's own fields
 };
 
@@ -256,6 +258,26 @@ const char* to_string(Route r);
 // A route's shape in yards from where he lines up: points (downfield, outward), outward = toward his own sideline. The
 // path the receiver runs (route_shape in passplay.cpp); the play-call screen's diagrams draw it too.
 std::vector<Vec2> route_path(Route r, Scalar depth = 0); // depth: the play's depth for the route (yd; 0 = its own)
+// The depth a play sets for a route moves (Routes Bible: a play may set its own depth), in yards: the stem or break
+// for most, the level for the flat (its cap) and the drag. 0: the route has no depth to set (the verticals, the
+// option, the screens and the back's swing).
+inline Scalar route_typical_depth(Route r)
+{
+    switch (r) {
+    case Route::Slant: return Scalar(4.5);
+    case Route::Out: return Scalar(5);
+    case Route::Dig:
+    case Route::Post:
+    case Route::Corner:
+    case Route::Curl: return Scalar(12);
+    case Route::Hitch: return Scalar(6);
+    case Route::Flat: return Scalar(3);
+    case Route::Drag: return Scalar(6);
+    case Route::DeepDig: return Scalar(15);
+    case Route::StickNod: return Scalar(5);
+    default: return 0;
+    }
+}
 // A route's depth for the receiver's route ratings (#89 C): 0 short (under 10 yd), 1 medium (10-19), 2 deep.
 inline int route_depth(Route r)
 {
@@ -406,8 +428,8 @@ struct PassConcept {
     // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
     // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
     int te_route = -1;
-    // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth). Today the
-    // drag (1-6, its own 6).
+    // A play's depth for each slot's route (yd; 0 = the route's own; Routes Bible: a play may set its depth; what it
+    // moves: route_typical_depth).
     std::array<Scalar, 5> depth{};
     // A tight-end concept (Rob 2026-11-18): routes[] and the read are by the tight end's side - slot 0
     // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -
@@ -618,6 +640,7 @@ struct PassReport {
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
     int align_errors = 0;          // #89 H: defenders lined up wrong (a missed call by the Mike or the safeties)
+    std::array<int, 5> release_outcome{}; // #184 item 157: 1 beaten (the corner) / 2 clean / 3 solid / 4 jammed / 5 rerouted; 0 no press
     int loafs = 0, freelancers = 0; // #89 I: players loafing this play; defenders freelancing
     int misaligned = -1;           // ... the last one (defender index)
     Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
@@ -734,7 +757,13 @@ struct PassReport {
     // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
     bool escaped = false;
     bool sack_avoided = false;
-    bool grounding = false;
+    bool locked_on = false;     // #184 item 88: he locked on to his first read
+    int eyes_dropped = 0;       // #184 item 81: times his eyes dropped while he moved
+    std::uint8_t pressure_pick = 0; // #184 item 93: 0 none, 1 extended, 2 threw it away, 3 ate it
+    Scalar miss_high = 0;       // #184 item 103: the miss's height off the chest (m, + high)
+    bool hit_throw = false;     // #184 item 110: a rusher hit him as his arm came forward
+    bool grounding = false;     // #184 item 94: intentional grounding called (loss of down, 10 yd or the spot)
+    Scalar grounding_back = 0;  // ... the passer's depth behind the line at the throw (yd)
     ThrowReason throw_reason = ThrowReason::None;
     RunCheck run_check = RunCheck::None; // the QB checked the called run at the line
     PressureSource pressure_source = PressureSource::None;
@@ -832,6 +861,7 @@ struct PassSetup {
     // (Slide, BOB, Seven, Max and the scan and chip tags) by the look, the concept and the situation;
     // off, Auto is Jet or the half slide only.
     bool protection_menu = false;
+    bool width_by_group = true;    // width while standing (player capsules): the upright circle by position group
     int scan = -1;                 // the back's scan tag: -1 the AI's call, 0 no, 1 yes
     int chip = -1;                 // the back's chip tag: -1 the AI's call, 0 no, 1 yes
     // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):
@@ -987,7 +1017,9 @@ public:
     // Runs: a back-seven defender's fit (0 none, 1 gap, 2 force, 3 alley) and his gap (yards across;
     // only for a gap fit), assigned at the snap.
     int run_fit(int defender) const { return static_cast<int>(fit_[static_cast<std::size_t>(defender)]); }
-    Scalar run_gap(int defender) const { return gap_y_[static_cast<std::size_t>(defender)] / kMetresPerYard; }
+    // His assigned gap (his aim less this play's precision error, #184 item 47).
+    Scalar run_gap(int defender) const { return (gap_y_[static_cast<std::size_t>(defender)] - fit_err_[static_cast<std::size_t>(defender)]) / kMetresPerYard; }
+    std::array<Scalar, 7> fit_err_{}; // #184 item 47: his run fit's error this play
 
     std::uint64_t hash() const;
 
@@ -1009,6 +1041,9 @@ private:
         int react_until = -1;    // still running the old line until this tick
         Vec2 react_from, react_vel; // the line he's still on
         Vec2 dir;                // his man's heading as he last read it
+        // #184 item 67: his miss off the call's ideal spot - rolled at the release and at each break, eased in over 0.3 s.
+        Vec2 miss_to, miss_now;
+        bool miss_rolled = false;
         // Rubs: traffic between him and his man.
         int rub_side = 0;        // +1 going over the crossing (deeper), -1 under, 0 no read
         int rub_until = 0;       // the over/under path lasts until this tick
@@ -1065,7 +1100,9 @@ private:
     static bool zone_leverage_job(Job j); // #112: curl-flat and apex - leverage rules, not the generic zone pieces
     Vec2 deep_target(int i, int lag) const;
     Vec2 zone_target(int i, int lag) const;
-    Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare
+    Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare (+ his error, #184 item 47)
+    Vec2 anchor_raw(int i, int lag) const;
+    std::array<Vec2, 7> landmark_err_{};             // #184 items 47, 49: his landmark's error this play, and a freelancer's cheat
     int number(Scalar side, int n, int lag) const; // receiver index of #n to a side, -1 none
     Scalar side_of(int k, int lag) const;           // which side receiver k counts on
     Release stem(int k, int lag) const;
@@ -1126,6 +1163,10 @@ private:
     Input run_back_ai();
     Vec2 run_direction();
     void start_carry(BodyId carrier, const SkillRatings& rr);
+    // #184 items 2, 28: a man's top reach at the catch point - standing reach + his jump x his timing (ball tracking: 95
+    // / 85 / 70 / 55%; a dropped lineman's anticipation).
+    Scalar reach_top(BodyId id) const;
+    std::array<bool, 7> fail_lunge_{}, fail_pbu_{}; // #184 item 143: a missed pick / a failed break-up this play
     void scramble();
     void check_rush();
     void sample_pocket();
@@ -1290,7 +1331,42 @@ private:
     void pump_inputs(std::vector<BodyInput>& frame); // the biters break on the faked throw
     // #89 G: this play's busts (rolled once, on their own stream - roll_busts).
     std::array<bool, 5> bust_route_{};   // a receiver who breaks his route short
+    // #184 item 151: his route's depth class by the break's actual depth as drawn - under 10 / 10-19 / 20+ yd (0 / 1 / 2).
+    int route_class(int i) const;
+    int route_class_of(int i) const { return route_class(i); }
+    std::array<int, 5> switch_at_{-1, -1, -1, -1, -1}; // #184 item 76: a wrong pre-snap branch switches at this tick
+    std::array<bool, 5> switch_to_{};
+    std::array<bool, 5> presnap_right_{}, presnap_wrong_set_{}; // #184 item 55: each receiver's pre-snap coverage read
+    bool back_ids_ = false;
+    // #184 group H: the QB's per-play rolls.
+    // #184 items 81, 88, 89: his eyes this play.
+    int lock_state_ = 0;         // item 88: 0 not rolled, 1 no lock, 2 will lock, 3 staring (until lock_until_)
+    Scalar lock_until_ = 0;
+    int early_step_ = -1;        // item 89: the read he leaves early (-1 none rolled yet for this read)
+    bool early_now_ = false;
+    Scalar eyes_down_until_ = -1; // item 81: his eyes dropped while moving
+    bool staring() const { return lock_state_ == 3; }
+    void eyes_drop();
+    // #184 items 90-93: pressure mode.
+    bool in_pressure_ = false;
+    bool pressure_picked_ = false;
+    Scalar calm_since_ = -1, look_at_ = 0;
+    std::array<int, 8> looks_{};
+    int n_looks_ = 0, look_i_ = 0, cur_look_end_ = 0;
+    int slide_next_ = 0, slide_hold_ = -1, climb_until_ = -1; // #184 item 80: the rated slide
+    int arm_judge_ = 0;        // #184 item 100: 0 not rolled, 1 knows his arm, 2 misjudges it this play
+    int release_total_ = 0;    // item 110: the windup's length this throw
+    bool hit_throw_ = false;   // item 110: hit as the arm came forward
+    Scalar heat_swing_ = 0;    // item 77: his felt heat's swing this play (about +-0.15)
+    Scalar lane_judge_ = 1;    // item 79: his scramble lane's misjudgment this play (+-10 / 20 / 35 / 50% of the room)
+    Scalar sell_swing_ = 0;    // item 111: the fake's swing this play (+-0.05 s)
+    int max_steps_ = -1;       // item 87: how many reads he gets to this play (rolled at the first read)
+    std::array<std::int8_t, 64> unfelt_{}; // item 78: 0 not rolled, 1 felt, 2 he doesn't feel this rusher (by body id)
+    bool unfelt(BodyId id);
+    Scalar run_dir_k(Vec2 aim) const; // #184 item 107: the direction he's moving against the throw // #184 item 56: the back IDs his blitzer pre-snap (half his lag skipped)
+    Scalar align_full_ = 1; // #184 item 52: the alignment's bite before play recognition
     std::array<bool, 5> bust_ol_{};      // a lineman who misses his pickup
+    std::array<bool, 5> sees_blitz_{true, true, true, true, true}; // #184 item 41: the slide's free blocker sees the blitzer (play recognition, once)
     std::array<bool, 5> bust_on_{};      // ... and has broken it short: he runs bust_paths_ (the QB still reads paths_)
     std::array<std::vector<Vec2>, 5> bust_paths_;
     void roll_busts();
@@ -1393,7 +1469,10 @@ private:
     // Phase A6 (pressure.cpp).
     // The pocket (pocket.cpp).
     Input pocket_ai(Input move, Scalar set, bool steps_done);
-    bool maybe_throw_away();
+    bool maybe_throw_away(bool force = false);
+    bool away_would_ground() const;
+    bool lane_open(Vec2 spot, Vec2 mid) const; // #184 item 95: would a throw-away now be intentional grounding?
+    bool pressure_mode(const ReadStep* cur); // #184 items 90-93: the pressure branch (both QBs); true: he acted or holds
     bool slips_sack(BodyId rusher);
     bool escape_ = false, scramble_ = false;
     Vec2 escape_dir_, scramble_dir_;
@@ -1455,6 +1534,7 @@ private:
     void user_hit_after(BodyId receiver); // #112: his hit didn't knock it loose - on his feet, or on the ground from a lunge
     void sack_by(BodyId d);
     Owned<ContactSystem> contact_; // after the catch
+    FieldMisread field_misread_;         // #184 item 121: the carrier's misjudgement of each defender this play
     // #110 play events: the list, and what log_events has already seen.
     std::vector<PlayEvent> events_;
     struct EventSeen {

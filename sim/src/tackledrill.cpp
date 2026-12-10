@@ -31,7 +31,7 @@ const char* to_string(TackleOutcome o)
     return "?";
 }
 
-Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& tacklers, const ContactSystem* contact)
+Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& tacklers, const ContactSystem* contact, const FieldMisread* mis)
 {
     const Body& c = w.body(carrier);
     Vec2 dir{1, 0};
@@ -39,9 +39,21 @@ Vec2 open_field_run(const World& w, BodyId carrier, const std::vector<BodyId>& t
         const Body& d = w.body(id);
         if (d.is_down()) continue;
         if (contact && w.link_between(id, carrier) != kNoLink) continue;
-        const Vec2 away = c.pos - d.pos;
+        Vec2 seen = d.pos;
+        if (mis && id < 32) {
+            if (mis->unseen[id] && d.pos.x < c.pos.x + 1) continue; // from the side or behind, missed (#184 item 121)
+            seen += Vec2{0, mis->dy[id]} + d.vel * mis->dt[id];
+        }
+        const Vec2 away = c.pos - seen;
         const Scalar dist = length(away);
-        if (dist < 7 && dist > Scalar(0.01) && d.pos.x > c.pos.x - 2) dir += away / (dist * dist) * 3;
+        if (dist < 7 && dist > Scalar(0.01) && seen.x > c.pos.x - 2) dir += away / (dist * dist) * 3;
+    }
+    // Player capsules Part 3: a body stack ahead is a wall to go around (a single body he crosses: a slow patch).
+    for (const Body& o : w.bodies()) {
+        if (o.id == carrier || !o.lying() || o.pos.x < c.pos.x - Scalar(0.5)) continue;
+        const Vec2 away = c.pos - o.pos;
+        const Scalar dist = length(away);
+        if (dist < 4 && dist > Scalar(0.01) && w.stack_top_at(o.pos) > c.params.step_height) dir += away / (dist * dist) * 2;
     }
     if (c.pos.y > kSideline - 3) dir.y -= 1;
     if (c.pos.y < -kSideline + 3) dir.y += 1;
@@ -75,6 +87,7 @@ TackleDrill::TackleDrill(const TackleDrillSetup& setup) : setup_(setup), w_(setu
         list.emplace_back(id, setup.tacklers[i]);
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_, setup.carrier, list, goal_x());
+    contact_->set_juker(setup.juker);
 }
 
 Scalar TackleDrill::goal_x() const { return yards(setup_.goal_yards); }

@@ -6,6 +6,7 @@
 // QbRatings::scramble / throw_away (#74).
 
 #include "footballsim/passplay.h"
+#include "footballsim/curve.h"
 
 #include <algorithm>
 #include <cmath>
@@ -59,18 +60,37 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
             if (b.is_down() || held_by_blocker(rushers[k])) continue;
             const Vec2 to_q = q.pos - b.pos;
             const Scalar d = length(to_q);
-            // #89 B: he feels it at 2 + 2 x (pocket presence - 0.75) yd (2.5 at 99, 1.3 at 40).
-            if (d < yards(2 + 2 * (r - Scalar(0.75))) && dot(b.vel - q.vel, normalized_or(to_q, {-1, 0})) > 2) threat = static_cast<int>(k);
+            // #89 B: he feels it at 2 + 2 x (pocket presence - 0.75) yd (2.5 at 99, 1.3 at 40); #184 item 78: +-0.5 yd a
+            // rusher, and one he doesn't feel at all (8 / 15 / 25 / 40%, twice for one behind him or on his blind side).
+            if (unfelt(rushers[k])) continue;
+            const Scalar per = (static_cast<Scalar>((rushers[k] * 2654435761u) % 1000) / 1000 - Scalar(0.5)) * yards(1);
+            if (d < yards(2 + 2 * (r - Scalar(0.75))) + per && dot(b.vel - q.vel, normalized_or(to_q, {-1, 0})) > 2) threat = static_cast<int>(k);
+        }
+        // #184 item 80 (marked for tuning): the rated slide - the smallest move that works, right 90 / 80 / 65 / 50% by
+        // pocket presence (a roll every 0.3 s); wrong is too small (he holds 0.3 s) or too big (he bails early, back and away).
+        bool bail = false;
+        if (threat >= 0 && tick < slide_hold_) threat = -1;
+        else if (threat >= 0 && tick >= slide_next_) {
+            slide_next_ = tick + 18;
+            if (rng01() >= rating_curve(setup_.qb.pocket, Scalar(0.90), Scalar(0.80), Scalar(0.65), Scalar(0.50))) {
+                if (rng01() < Scalar(0.5)) {
+                    slide_hold_ = tick + 18;
+                    threat = -1;
+                } else {
+                    bail = true;
+                }
+            }
         }
         if (threat >= 0) {
             const Scalar away = w_.body(rushers[std::size_t(threat)]).pos.y >= q.pos.y ? Scalar(-1) : Scalar(1);
             const Vec2 lanes[5] = {{0, away}, {Scalar(0.7), Scalar(0.7) * away}, {1, 0}, {Scalar(0.7), -Scalar(0.7) * away}, {0, -away}};
             // #89 B: under 75 pocket presence, with chance 1.2 x (0.75 - pocket presence) (0.42 at 40) he bails
             // backwards and away instead of finding a lane.
-            if (r < Scalar(0.75) && rng01() < Scalar(1.2) * (Scalar(0.75) - r)) { // (no roll at 75+: the even league's stream stays put)
+            if (bail || rng01() < rating_curve(setup_.qb.pocket, Scalar(0.08), Scalar(0.15), Scalar(0.30), Scalar(0.50))) { // #184 item 79: 8 / 15 / 30 / 50%
                 escape_ = true;
                 escape_dir_ = Vec2{-Scalar(0.7), Scalar(0.7) * away};
                 report_.escaped = true;
+                eyes_drop(); // #184 item 81
             }
             for (const Vec2& lane : lanes) {
                 if (escape_) break;
@@ -84,6 +104,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
                     escape_ = true;
                     escape_dir_ = lane;
                     report_.escaped = true;
+                    eyes_drop(); // #184 item 81
                     break;
                 }
             }
@@ -115,7 +136,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
             const Vec2 spot = q.pos + dir * yards(5), mid = q.pos + dir * yards(2.5);
             // #89 B: under 75 pocket presence he misjudges the lane: it needs only x(1 - (0.75 - pocket presence))
             // of the room (0.65 at 40), so he runs into the crowd.
-            const Scalar judge = 1 - max(Scalar(0), Scalar(0.75) - r);
+            const Scalar judge = lane_judge_; // #184 item 79: a random error either way, +-10 / 20 / 35 / 50% of the room
             bool open = true;
             for (const Body& b : w_.bodies())
                 if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) * judge || length(b.pos - mid) < yards(kScrambleMid) * judge)) open = false; // T: research 5 yd; the midpoint too (Rob 2026-11-22: he was run down on the way)
@@ -151,8 +172,31 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
         const Vec2 rel = w_.body(id).pos - q.pos;
         if (rel.x > 0 && length(rel) < yards(kStepUpRoom)) front_clear = false;
     }
+    // #184 item 80: the step up's wrong moves - too small (he holds 0.3 s more), too big (he escapes, away from the edge),
+    // or, with the front not clear, he climbs into the interior rush anyway.
+    const Scalar slide_right = rating_curve(setup_.qb.pocket, Scalar(0.90), Scalar(0.80), Scalar(0.65), Scalar(0.50));
+    if (edge_behind && !front_clear && t > Scalar(0.6) && !escape_ && tick >= slide_next_) {
+        slide_next_ = tick + 18;
+        if (rng01() >= slide_right && rng01() < Scalar(0.5)) climb_until_ = tick + 18;
+    }
+    if (tick < climb_until_ && !escape_) {
+        const Vec2 to{min(q.pos.x + yards(1.5), -yards(kPocketFloor)), q.pos.y};
+        return Input::from_stick(steer_to(q.pos, to, Scalar(0.5)) * Scalar(0.6));
+    }
     if (edge_behind && front_clear && t > Scalar(0.6)) {
-        if (step_up_tick_ < 0) step_up_tick_ = tick + static_cast<int>(std::lround((Scalar(0.25) - Scalar(0.15) * r) * kTicksPerSecond));
+        if (step_up_tick_ < 0) {
+            step_up_tick_ = tick + static_cast<int>(std::lround((Scalar(0.25) - Scalar(0.15) * r) * kTicksPerSecond));
+            eyes_drop(); // #184 item 81
+            if (rng01() >= slide_right) {
+                if (rng01() < Scalar(0.5)) {
+                    step_up_tick_ += 18; // too small
+                } else if (!escape_) {   // too big
+                    escape_ = true;
+                    escape_dir_ = Vec2{Scalar(0.3), q.pos.y >= 0 ? Scalar(1) : Scalar(-1)};
+                    report_.escaped = true;
+                }
+            }
+        }
         if (tick >= step_up_tick_) {
             const Vec2 to{min(q.pos.x + yards(1.5), -yards(kPocketFloor)), q.pos.y};
             return Input::from_stick(steer_to(q.pos, to, Scalar(0.5)) * Scalar(0.6));
@@ -163,15 +207,20 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
     return move;
 }
 
-// Throw it away (12 7.3): every 0.1 s with chance (0.06 + 0.15 x decisions) x the throw-away lean (#74), to the
-// sideline past the receiver nearest it. Logged as intentional grounding when nobody is within 10
-// yd of the spot and he's inside the tackle box (no penalty yet).
-bool PassPlay::maybe_throw_away()
+// Throw it away (12 7.3): every 0.1 s with chance (0.06 + 0.15 x progressions) x the throw-away lean (#74), to the
+// sideline past the receiver nearest it. #184 items 94, 95: intentional grounding is called when he throws it away
+// under pressure (at his breaking point) with no eligible receiver within 10 yd of where it lands - not outside the
+// tackle box with the ball reaching the line (the throw-away spot is 4 yd past it), and no pressure, no grounding.
+// The scramble lane as he judges it (#184 item 79's misjudgment): nobody near the spot 5 yd on or halfway there.
+bool PassPlay::lane_open(Vec2 spot, Vec2 mid) const
 {
-    const Scalar r = unit(setup_.qb.pocket); // (#89 one owner, Rob 2026-12-02: pocket presence: throwing it away)
-    // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
-    // few hundredths and sacks fell to 4.5%.)
-    if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away)) /* half the lean: evening the ends */) return false;
+    for (const Body& b : w_.bodies())
+        if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) * lane_judge_ || length(b.pos - mid) < yards(kScrambleMid) * lane_judge_)) return false;
+    return true;
+}
+
+bool PassPlay::away_would_ground() const
+{
     int wide = 0;
     for (int i = 0; i < 5; ++i)
         if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;
@@ -179,7 +228,23 @@ bool PassPlay::maybe_throw_away()
     bool near = false;
     for (BodyId id : receivers_)
         if (length(w_.body(id).pos - spot) < yards(10)) near = true;
-    if (!near && abs(w_.body(qb_).pos.y) < Scalar(2.8) && !escape_) report_.grounding = true;
+    const bool outside_box = abs(w_.body(qb_).pos.y) >= Scalar(2.8) || escape_;
+    return !near && !outside_box && heat_panic();
+}
+
+bool PassPlay::maybe_throw_away(bool force)
+{
+    const Scalar r = unit(setup_.qb.pocket); // (#89 one owner, Rob 2026-12-02: pocket presence: throwing it away)
+    // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
+    // few hundredths and sacks fell to 4.5%.) #184 item 93: the pressure pick forces it (no roll).
+    if (!force && (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away)) /* half the lean: evening the ends */)) return false;
+    int wide = 0;
+    for (int i = 0; i < 5; ++i)
+        if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;
+    if (away_would_ground()) {
+        report_.grounding = true;
+        report_.grounding_back = max(Scalar(0), -w_.body(qb_).pos.x / kMetresPerYard);
+    }
     throw_to(wide, ThrowType::Bullet, true);
     return true;
 }
@@ -195,8 +260,17 @@ bool PassPlay::slips_sack(BodyId rusher)
     if (rusher == slipped_ && tick < slipped_until_) return true;
     if (sack_rolled_[rusher]) return false;
     sack_rolled_[rusher] = true;
-    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)) +
-                                  kBreakSackR * (unit(setup_.qb.break_sack_r()) - Scalar(0.75)))) return false;
+    // #184 item 114 (break sack, Locked 2026-12-08; marked for tuning): 50 / 35 / 20 / 10% at 99 / 75 / 50 / 30 break sack,
+    // continuous, x the rusher's top-heavy tackling (x0.40 / 1.0 / 1.3 / 1.6). (Pocket presence no longer adds: item 115,
+    // it picks what he does after. #184 item 78: x0.6 for a rusher he didn't feel.)
+    int tk = 75;
+    for (std::size_t k = 0; k < 4; ++k)
+        if (dl_[k] == rusher) tk = setup_.rush[k].tackle_r();
+    for (std::size_t k = 0; k < 7; ++k)
+        if (defenders_[k] == rusher) tk = setup_.defenders[k].tackling;
+    const Scalar p_slip = rating_curve(setup_.qb.break_sack_r(), Scalar(0.5), Scalar(0.35), Scalar(0.2), Scalar(0.1)) * top_heavy(tk, Scalar(3.8), Scalar(1.05))
+                          * (rusher < unfelt_.size() && unfelt_[rusher] == 2 ? Scalar(0.6) : Scalar(1)); // #184 item 78
+    if (rng01() >= p_slip) return false;
     slipped_ = rusher;
     slipped_until_ = tick + 30;
     report_.sack_avoided = true;

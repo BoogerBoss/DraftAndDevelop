@@ -58,10 +58,24 @@ public:
 
     // Put a body on the ground now (e.g. a tackle the sim decided).
     void knock_down(BodyId id);
+    // Player capsules, Part 3. How high the bodies lying at `at` stack (m above the turf; 0 none): one body is his
+    // thickness, below a knee; a body stack is two or more, a wall.
+    Scalar stack_top_at(Vec2 at, BodyId except = kNoBody) const;
+    // The lying body square in his path within `ahead` m (kNoBody none); `stack` set if it's a body stack there.
+    BodyId body_in_path(BodyId id, Scalar ahead, bool& stack) const;
+    // A hurdle (Part 3): in the air kHurdleAir s - crossing a single body without slowing, tripping or cutting less.
+    void start_hurdle(BodyId id);
+    // The QB slide (Part 2): down feet first along his run, sliding on; spotted where it started.
+    void slide_down(BodyId id);
+    // A dive (Part 4): off his feet, flying at `vel` for `seconds`, tipping flat; then he lands flat (a fall, sliding on).
+    void start_flight(BodyId id, Vec2 vel, Scalar seconds);
+    // His hands got the carrier mid-flight: the flight stops there (he holds on).
+    void end_flight(BodyId id);
 
     // Technique modifiers that last until changed (see Body::drive_scale etc.).
     void set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale, Scalar traction_scale = 1);
     void set_speed_scale(BodyId id, Scalar s);
+    void set_turn_rate(BodyId id, Scalar r); // #184 item 152: once his route is known
     void set_anchor(BodyId id, Scalar a, Vec2 dir = {-1, 0}, Scalar grip = 1);
     // Start a body already moving (a player in motion at the snap).
     void set_velocity(BodyId id, Vec2 v);
@@ -144,6 +158,7 @@ private:
     void release_links_of_fallen();
     void fall(Body& b);
     Vec2 fall_momentum(const Body& b, Vec2 own_vel) const;
+    void start_lying(Body& b);
 
     std::uint64_t seed_;
     std::uint64_t tick_ = 0;

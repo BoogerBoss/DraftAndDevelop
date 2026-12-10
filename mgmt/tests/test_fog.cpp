@@ -125,9 +125,10 @@ TEST_CASE("fog: poor scouts are confidently wrong — same band width, more miss
     const ScoutSkills poor = scout(2), elite = scout(19);
     double wPoor = 0, wElite = 0;
     int missPoor = 0, missElite = 0, n = 0;
+    for (std::uint64_t seed = 1; seed <= 8; ++seed) // eight leagues' noise: misses are rare, one roster is too few (#184)
     for (const auto& p : f.pros) {
-        const auto a = assess(f.fog, f.defs, p, {"BOS", &poor, 70, false, true, 1, 2027});
-        const auto b = assess(f.fog, f.defs, p, {"BOS", &elite, 70, false, true, 1, 2027});
+        const auto a = assess(f.fog, f.defs, p, {"BOS", &poor, 70, false, true, seed, 2027});
+        const auto b = assess(f.fog, f.defs, p, {"BOS", &elite, 70, false, true, seed, 2027});
         // another team's player shows letters (#36); the overall band behind them is the same width for any scout
         REQUIRE(a.overallBand);
         REQUIRE(b.overallBand);
@@ -139,6 +140,7 @@ TEST_CASE("fog: poor scouts are confidently wrong — same band width, more miss
         ++n;
     }
     CHECK(std::abs(wPoor - wElite) / wElite < 0.05);
+    MESSAGE("misses: poor " << missPoor << ", elite " << missElite << " of " << n);
     CHECK(missPoor > missElite * 1.5);
 }
 

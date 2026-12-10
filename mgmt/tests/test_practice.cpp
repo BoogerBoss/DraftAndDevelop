@@ -99,7 +99,6 @@ TEST_CASE("practice: a week trains by level and focus, builds fatigue and clears
     CHECK(f.practiceUnits > 0);
     // a lineman's run blocking (contact, used) out-trains his catching (not used by his role)
     CHECK(f.practiceRatingUnits[static_cast<std::size_t>(rating_index(L.w, "run_block_power"))] > 2 * f.practiceRatingUnits[static_cast<std::size_t>(rating_index(L.w, "catching"))]);
-    CHECK(f.practiceRatingUnits[static_cast<std::size_t>(rating_index(L.w, "leadership"))] == 0); // never trained
     const auto& log = L.w.teams.at(L.A).practiceLog;
     REQUIRE(log.size() == 1);
     CHECK(log.back().install > 0);

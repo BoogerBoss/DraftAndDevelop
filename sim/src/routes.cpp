@@ -6,6 +6,7 @@
 //
 // Only with the read engine: the classic QB (PassSetup::classic_qb) keeps the old fixed routes.
 
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 
 #include <algorithm>
@@ -90,17 +91,38 @@ void PassPlay::convert_routes()
         };
         const Coverage cov = setup_.coverage;
         const bool match_call = cov == Coverage::Cover3Match || cov == Coverage::Cover4 || cov == Coverage::Palms || cov == Coverage::Cover6;
-        if (!rcv_mz_[u] && (t >= Scalar(0.7) || r.pos.x - start_[u].x >= yards(5))) {
+        // #184 item 55: his pre-snap read - right, he plays it from the snap (no hesitation, no read after); wrong, he
+        // commits the wrong branch until his read after the snap (below) corrects it, or not.
+        if (!rcv_mz_[u] && presnap_right_[u]) {
             rcv_mz_[u] = 1;
             rcv_man_[u] = man_on_him();
-            if (rng01() < max(Scalar(0.02), Scalar(0.10) + Scalar(0.32) * (Scalar(0.75) - unit(setup_.receivers[u].covrec_r())))) rcv_man_[u] = !rcv_man_[u];
+        } else if (!rcv_mz_[u] && !presnap_wrong_set_[u]) {
+            presnap_wrong_set_[u] = true;
+            rcv_man_[u] = !man_on_him();
+        }
+        if (!rcv_mz_[u] && (t >= Scalar(0.7) || r.pos.x - start_[u].x >= yards(5))) {
+            rcv_mz_[u] = 1;
+            // #184 item 73: wrong 5 / 10 / 20 / 32% (one curve with the QB's).
+            bool now = man_on_him();
+            if (rng01() < rating_curve(setup_.receivers[u].reading_defense_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) now = !now;
+            // #184 item 76: off a wrong pre-snap branch, reading it right now, he switches to the right branch after 0.2 s.
+            if (presnap_wrong_set_[u] && now != rcv_man_[u]) {
+                switch_at_[u] = static_cast<int>(w_.tick()) + 12;
+                switch_to_[u] = now;
+            } else {
+                rcv_man_[u] = now;
+            }
+        }
+        if (switch_at_[u] >= 0 && static_cast<int>(w_.tick()) >= switch_at_[u]) {
+            rcv_man_[u] = switch_to_[u];
+            switch_at_[u] = -1;
         }
         if (rcv_mz_[u] == 1 && t >= Scalar(1.2)) {
             rcv_mz_[u] = 2;
             for (int d = 0; d < 7 && match_call && !rcv_man_[u]; ++d)
                 if (lock_[std::size_t(d)] == i) rcv_man_[u] = true;
         }
-        if (!rcv_mz_[u]) continue;
+        if (!rcv_mz_[u] && !presnap_wrong_set_[u]) continue;
 
         auto& path = paths_[u];
         int& wp = waypoint_[u];
@@ -110,7 +132,7 @@ void PassPlay::convert_routes()
         const int lag = defender_lag(4);
         // #89 A: how far he slides away from the nearest underneath defender when he settles against zone:
         // x(1 + 2 x (coverage recognition - 0.75)), at least 0: 0.3 at 40, 1.48 at 99.
-        const Scalar slide = max(Scalar(0), 1 + 2 * (unit(setup_.receivers[u].covrec_r()) - Scalar(0.75)));
+        const Scalar slide = max(Scalar(0), 1 + 2 * (unit(setup_.receivers[u].reading_defense_r()) - Scalar(0.75)));
         auto nearest_under = [&](Vec2 p, Scalar& dist) {
             int best = -1;
             dist = 1e9;

@@ -51,7 +51,6 @@ AFootballPassPlayDirector::AFootballPassPlayDirector()
 	BallMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball"));
 	BallMesh->SetupAttachment(RootComponent);
 	BallMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	BallMesh->SetRelativeScale3D(FVector(0.28f, 0.18f, 0.18f)); // a football: 28 x 17 cm
 
 	LandingRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LandingRing"));
 	LandingRing->SetupAttachment(RootComponent);
@@ -84,11 +83,7 @@ void AFootballPassPlayDirector::BeginPlay()
 
 	FootballField::Spawn(GetWorld(), -10, 45, false);
 
-	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
-	{
-		BallMesh->SetStaticMesh(Sphere);
-		BallMesh->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(0.32f, 0.13f, 0.04f)));
-	}
+	FootballField::SetupBall(BallMesh, this);
 	if (UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")))
 	{
 		LandingRing->SetStaticMesh(Cylinder);
@@ -101,8 +96,9 @@ void AFootballPassPlayDirector::BeginPlay()
 	{
 		AFootballPlayerVisual* V = GetWorld()->SpawnActor<AFootballPlayerVisual>(Params);
 		const bool bOffense = i < 6 || (i >= 13 && i < 18);
-		V->SetTeam(bOffense);
 		V->SetBodyScale(i >= 13 ? 1.12f : 1.0f); // linemen are bigger
+		V->SetBodyForSlot(i);                    // receivers and DBs lean, the back compact (Meshy's sizes)
+		V->SetTeam(bOffense);                    // after the body: its own team material
 		Visuals.Add(V);
 	}
 	for (int32 i = 0; i < 5; ++i)

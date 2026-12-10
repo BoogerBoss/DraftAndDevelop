@@ -15,20 +15,18 @@ namespace fsim {
 enum class Rating : std::uint8_t {
     Speed, // speed (physical)
     Acceleration, // acceleration (physical)
-    Agility, // agility (physical)
+    Quickness, // quickness (physical)
     ChangeOfDirection, // change_of_direction (physical)
     Balance, // balance (physical)
     Strength, // strength (physical)
-    JumpingReach, // jumping_reach (physical)
+    Jumping, // jumping (physical)
     Stamina, // stamina (physical)
     Toughness, // toughness (physical)
-    Recovery, // recovery (physical)
-    Anticipation, // anticipation (mental)
-    PlayRecognition, // play_recognition (mental)
+    Trigger, // trigger (mental)
+    ReadingOffense, // reading_offense (mental)
+    ReadingDefense, // reading_defense (mental)
     SchemeDiscipline, // scheme_discipline (mental)
     PreSnap, // pre_snap (mental)
-    Leadership, // leadership (mental)
-    Hustle, // hustle (mental)
     ArmStrength, // arm_strength (passing)
     ShortAccuracy, // short_accuracy (passing)
     MediumAccuracy, // medium_accuracy (passing)
@@ -43,7 +41,7 @@ enum class Rating : std::uint8_t {
     BallSecurity, // ball_security (carrying)
     Vision, // vision (carrying)
     BreakTackle, // break_tackle (carrying)
-    Trucking, // trucking (carrying)
+    LegDrive, // leg_drive (carrying)
     StiffArm, // stiff_arm (carrying)
     Spin, // spin (carrying)
     DeadLeg, // dead_leg (carrying)
@@ -52,14 +50,13 @@ enum class Rating : std::uint8_t {
     StopAndGo, // stop_and_go (carrying)
     Catching, // catching (receiving)
     CatchInTraffic, // catch_in_traffic (receiving)
-    SpectacularCatch, // spectacular_catch (receiving)
+    AcrobaticCatch, // acrobatic_catch (receiving)
     BallTracking, // ball_tracking (receiving)
     ShortRoutes, // short_routes (receiving)
     MediumRoutes, // medium_routes (receiving)
     DeepRoutes, // deep_routes (receiving)
     Release, // release (receiving)
     HandFighting, // hand_fighting (receiving)
-    FindingSpace, // finding_space (receiving)
     PassBlockPower, // pass_block_power (blocking)
     PassBlockTechnique, // pass_block_technique (blocking)
     PassBlockFootwork, // pass_block_footwork (blocking)
@@ -94,7 +91,7 @@ enum class Rating : std::uint8_t {
     Returns, // returns (kicking)
     Count
 };
-constexpr int kRatingCount = 79;
+constexpr int kRatingCount = 76;
 
 enum class RatingArea : std::uint8_t { Physical, Mental, Technical };
 
@@ -103,20 +100,18 @@ constexpr RatingArea rating_area(Rating r)
     constexpr RatingArea a[kRatingCount] = {
         RatingArea::Physical, // speed
         RatingArea::Physical, // acceleration
-        RatingArea::Physical, // agility
+        RatingArea::Physical, // quickness
         RatingArea::Physical, // change_of_direction
         RatingArea::Physical, // balance
         RatingArea::Physical, // strength
-        RatingArea::Physical, // jumping_reach
+        RatingArea::Physical, // jumping
         RatingArea::Physical, // stamina
         RatingArea::Physical, // toughness
-        RatingArea::Physical, // recovery
-        RatingArea::Mental, // anticipation
-        RatingArea::Mental, // play_recognition
+        RatingArea::Mental, // trigger
+        RatingArea::Mental, // reading_offense
+        RatingArea::Mental, // reading_defense
         RatingArea::Mental, // scheme_discipline
         RatingArea::Mental, // pre_snap
-        RatingArea::Mental, // leadership
-        RatingArea::Mental, // hustle
         RatingArea::Technical, // arm_strength
         RatingArea::Technical, // short_accuracy
         RatingArea::Technical, // medium_accuracy
@@ -131,7 +126,7 @@ constexpr RatingArea rating_area(Rating r)
         RatingArea::Technical, // ball_security
         RatingArea::Technical, // vision
         RatingArea::Technical, // break_tackle
-        RatingArea::Technical, // trucking
+        RatingArea::Technical, // leg_drive
         RatingArea::Technical, // stiff_arm
         RatingArea::Technical, // spin
         RatingArea::Technical, // dead_leg
@@ -140,14 +135,13 @@ constexpr RatingArea rating_area(Rating r)
         RatingArea::Technical, // stop_and_go
         RatingArea::Technical, // catching
         RatingArea::Technical, // catch_in_traffic
-        RatingArea::Technical, // spectacular_catch
+        RatingArea::Technical, // acrobatic_catch
         RatingArea::Technical, // ball_tracking
         RatingArea::Technical, // short_routes
         RatingArea::Technical, // medium_routes
         RatingArea::Technical, // deep_routes
         RatingArea::Technical, // release
         RatingArea::Technical, // hand_fighting
-        RatingArea::Technical, // finding_space
         RatingArea::Technical, // pass_block_power
         RatingArea::Technical, // pass_block_technique
         RatingArea::Technical, // pass_block_footwork
@@ -190,20 +184,18 @@ constexpr const char* rating_key(Rating r)
     constexpr const char* k[kRatingCount] = {
         "speed",
         "acceleration",
-        "agility",
+        "quickness",
         "change_of_direction",
         "balance",
         "strength",
-        "jumping_reach",
+        "jumping",
         "stamina",
         "toughness",
-        "recovery",
-        "anticipation",
-        "play_recognition",
+        "trigger",
+        "reading_offense",
+        "reading_defense",
         "scheme_discipline",
         "pre_snap",
-        "leadership",
-        "hustle",
         "arm_strength",
         "short_accuracy",
         "medium_accuracy",
@@ -218,7 +210,7 @@ constexpr const char* rating_key(Rating r)
         "ball_security",
         "vision",
         "break_tackle",
-        "trucking",
+        "leg_drive",
         "stiff_arm",
         "spin",
         "dead_leg",
@@ -227,14 +219,13 @@ constexpr const char* rating_key(Rating r)
         "stop_and_go",
         "catching",
         "catch_in_traffic",
-        "spectacular_catch",
+        "acrobatic_catch",
         "ball_tracking",
         "short_routes",
         "medium_routes",
         "deep_routes",
         "release",
         "hand_fighting",
-        "finding_space",
         "pass_block_power",
         "pass_block_technique",
         "pass_block_footwork",
@@ -301,13 +292,13 @@ struct RatingCard {
 // The card in play, as the per-kind fields are (energy.cpp tire, game.cpp take / lapse, injury.cpp dips, momentum.cpp,
 // backups): each a lower of d points (a negative d raises: clutch), kept to 1-99.
 inline void card_lower(RatingCard& c, RatingArea a, int d) { if (d != 0) c.each(a, [d](int& x) { x -= d; }); }
-// Tired: physical (not stamina, toughness, recovery - his engine, not his legs), technical and mental by their points.
+// Tired: physical (not stamina, toughness - his engine, not his legs), technical and mental by their points.
 inline void card_tire(RatingCard& c, int p, int t, int m)
 {
     if (p != 0) {
-        const int st = c.get(Rating::Stamina, -1), tg = c.get(Rating::Toughness, -1), rc = c.get(Rating::Recovery, -1);
+        const int st = c.get(Rating::Stamina, -1), tg = c.get(Rating::Toughness, -1);
         card_lower(c, RatingArea::Physical, p);
-        c.v[std::size_t(Rating::Stamina)] = std::int8_t(st), c.v[std::size_t(Rating::Toughness)] = std::int8_t(tg), c.v[std::size_t(Rating::Recovery)] = std::int8_t(rc);
+        c.v[std::size_t(Rating::Stamina)] = std::int8_t(st), c.v[std::size_t(Rating::Toughness)] = std::int8_t(tg);
     }
     card_lower(c, RatingArea::Technical, t);
     card_lower(c, RatingArea::Mental, m);
@@ -315,13 +306,13 @@ inline void card_tire(RatingCard& c, int p, int t, int m)
 // An off day, a backup's step down, clutch (raising): technical and mental.
 inline void card_take(RatingCard& c, int d) { card_lower(c, RatingArea::Technical, d); card_lower(c, RatingArea::Mental, d); }
 // A lapse: a late reaction - his reads.
-inline void card_lapse(RatingCard& c, int d) { c.each_of({Rating::Anticipation, Rating::PlayRecognition}, [d](int& x) { x -= d; }); }
+inline void card_lapse(RatingCard& c, int d) { c.each_of({Rating::Trigger, Rating::ReadingOffense}, [d](int& x) { x -= d; }); }
 // Momentum (#90): his mental ratings.
 inline void card_nudge(RatingCard& c, int d) { card_lower(c, RatingArea::Mental, d); }
 // Playing hurt (#93): a leg - the ratings that run; the upper body - the ratings that use the hands and arms.
 inline void card_dip_legs(RatingCard& c, int d)
 {
-    c.each_of({Rating::Speed, Rating::Acceleration, Rating::Agility, Rating::ChangeOfDirection, Rating::JumpingReach, Rating::Pursuit,
+    c.each_of({Rating::Speed, Rating::Acceleration, Rating::Quickness, Rating::ChangeOfDirection, Rating::Jumping, Rating::Pursuit,
                Rating::BreakTackle, Rating::Spin, Rating::DeadLeg, Rating::JumpCut, Rating::Hurdle, Rating::StopAndGo, Rating::ShortRoutes,
                Rating::MediumRoutes, Rating::DeepRoutes, Rating::ManCoverage, Rating::CoverageFootwork, Rating::FlipHips, Rating::PassBlockFootwork,
                Rating::RunBlockFootwork, Rating::GetOff, Rating::SpeedRush, Rating::PocketPresence, Rating::ThrowOnRun},
@@ -329,9 +320,9 @@ inline void card_dip_legs(RatingCard& c, int d)
 }
 inline void card_dip_upper(RatingCard& c, int d)
 {
-    c.each_of({Rating::Strength, Rating::Catching, Rating::CatchInTraffic, Rating::SpectacularCatch, Rating::Tackling, Rating::BlockShedding,
+    c.each_of({Rating::Strength, Rating::Catching, Rating::CatchInTraffic, Rating::AcrobaticCatch, Rating::Tackling, Rating::BlockShedding,
                Rating::HitPower, Rating::Press, Rating::Release, Rating::HandFighting, Rating::BlockingInSpace, Rating::BallSecurity,
-               Rating::StiffArm, Rating::Trucking, Rating::PassBlockPower, Rating::PassBlockTechnique, Rating::RunBlockPower,
+               Rating::StiffArm, Rating::LegDrive, Rating::PassBlockPower, Rating::PassBlockTechnique, Rating::RunBlockPower,
                Rating::RunBlockTechnique, Rating::LeadBlock, Rating::PowerRush, Rating::TechniqueRush, Rating::Anchor, Rating::DoubleTeams,
                Rating::ArmStrength, Rating::ShortAccuracy, Rating::MediumAccuracy, Rating::DeepAccuracy, Rating::ThrowUnderPressure,
                Rating::ReleaseSpeed, Rating::PassBreakups, Rating::Interceptions, Rating::RouteSqueeze, Rating::Returns},

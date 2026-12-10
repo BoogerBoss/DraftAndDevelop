@@ -121,8 +121,8 @@ TEST_CASE("inputs for unknown bodies are ignored; last input for a body wins")
     CHECK(w.body(id).vel.x < 0);
 }
 
-// Falling with the hit (rulebook 18): a man going down keeps, for the fall's presentation, the way he and everyone
-// holding him were going - momentum over weight. The sim itself leaves him where he fell.
+// Falling with the hit (rulebook 18; player capsules, Part 2): a man going down keeps the way he and everyone holding
+// him were going - momentum over weight - and his body slides on with it (the ball is spotted where he went down).
 TEST_CASE("a fall keeps the momentum of him and the men holding him")
 {
     SUBCASE("alone: his own speed and direction")
@@ -132,8 +132,9 @@ TEST_CASE("a fall keeps the momentum of him and the men holding him")
         w.set_velocity(id, {3, -2});
         w.knock_down(id);
         CHECK(w.body(id).is_down());
-        CHECK(w.body(id).vel == Vec2{});
+        CHECK(w.body(id).vel == Vec2{3, -2}); // sliding on with it
         CHECK(w.body(id).fall_vel == Vec2{3, -2});
+        CHECK(w.body(id).spot() == Vec2{});
     }
     SUBCASE("held: the pile's momentum - a heavier man coming the other way drives him back")
     {
@@ -165,6 +166,6 @@ TEST_CASE("a fall keeps the momentum of him and the men holding him")
         }
         REQUIRE(w.body(id).is_down());
         CHECK(w.body(id).fall_vel.y > 0);
-        CHECK(w.body(id).vel == Vec2{});
+        CHECK(w.body(id).vel.y > 0); // sliding the way the push sent him
     }
 }

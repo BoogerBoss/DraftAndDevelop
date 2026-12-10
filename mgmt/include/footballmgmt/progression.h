@@ -46,12 +46,17 @@ struct ProgSettings {
     double learningLo = 0.8, learningHi = 1.2, sAndCLo = 0.85, sAndCHi = 1.15;
     std::array<double, 3> stability{0.95, 1.0, 1.05};
     double summerShare = 0.4, owedRecovery = 0.45;
-    Json leadership, hustle, classes, labels;
+    Json classes, labels;
 };
 ProgSettings load_prog_settings(const DataDir& dir, const PlayerDefs& d);
 
 // A normal roll with the settings' tails (sd x 2.5 at 6 %, x 4 at 0.5 %).
 double tail_gauss(Rng& r, double sd, const Tails& t);
+// #184: a body on a body group's curves (staff: "Staff"); weightZ = his weight against the curve's average in spreads.
+Body roll_body_on(const PlayerDefs& d, const ProgSettings& s, const std::string& bodyGroup, Rng& rng, double* weightZ = nullptr);
+// #184 74 (person-bible Part 12): leadership, a personality trait - centre 10 (or his archetype's), spread 3, the
+// shared tails, small pulls from his other traits per point from 10.5; clamped 1-20. Players and staff alike.
+void roll_leadership(const PlayerDefs& d, const PersonalityArchetypeDef& pa, const Tails& tails, std::vector<int>& traits, Rng& rng);
 // Body-maturity multiplier for an age (interpolated in the table; past its end the last value).
 double body_maturity(const ProgSettings& s, double age);
 
@@ -106,8 +111,6 @@ void age_forward(const PlayerDefs& d, const ProgSettings& s, Player& p, int toAg
 // unsigned all year): the standalone development soak and age_forward use it. Does not age him.
 void develop_season_standard(const PlayerDefs& d, const ProgSettings& s, Player& p, double share, bool outOfLeague);
 
-// Leadership and hustle (section 9): a week's drift toward their targets.
-void leadership_hustle_week(const PlayerDefs& d, const ProgSettings& s, Player& p, bool starter, double moodScore, double weeks);
 
 // Development label (section 10): Room to grow · Nearing his ceiling · In his prime · Starting to decline ·
 // Declining · Recovering from injury.

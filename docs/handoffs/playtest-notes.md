@@ -135,3 +135,72 @@ The shot script uses it by default (`MH_KIT=skin` for the first pass's kit).
   MetaHuman heads are 8.3" wide with the ears (about 6.5" without) and 7.6" from the head bone to the crown. A real
   helmet is about 1.6x head width, so the scale went from 0.88 to 0.80 (9.8" wide), raised 1.2" so the shell clears
   the skull (`MH_HELMET_SCALE`, `MH_HELMET_UP`). Shots: `art/player_meshy/mh_lineup*.png`.
+
+## MetaHuman step 3, third approach (2026-12-07) - Rob's Meshy "jersey over pads" fitted to each body
+
+Rob made a jersey-over-pads model in Meshy (`art/pads/jersey_pads_source.fbx`, 2.9 million faces, no UVs). It replaces
+Meshy's jersey. Meshy's uniform keeps only its pants, socks and cleats, cut at its pants top (41.5"). The jersey's hem
+comes down 2.8" over that line.
+- Prep, once per new model: `art/pads/prep_jersey_pads.py` (Blender) does three things and writes
+  `art/pads/jersey_pads.blend`:
+  - cuts it to about 10,800 faces;
+  - removes the model's inner wall (it has thickness, and fitting pushed the inner wall through the outer one);
+  - turns every face to face out (turned-in faces drew as dark speckles).
+- Fit: in `fit_meshy_kit.py`, matched by landmarks, not one overall scale:
+  - Height, piece by piece:
+    - the hem 2.8" under the pants top;
+    - the sleeves' lowest point a little under the armpit;
+    - the pads' top 1.4" over the top of the shoulder;
+    - the collar's back just above that.
+  - One width and one front and back depth for the whole jersey: the loosest any height needs to clear the torso
+    (arms left out) by 0.8" at the hem, rising to 1.4" at the chest. So the model keeps its own shape (the pads' flare,
+    the taper to the waist).
+  - Each sleeve is turned about the shoulder joint down the arm. Only the sleeve turns, not the side panel under it.
+  - Anything still within 0.6" of the skin, the neck or the pants' waistband is pushed out, smoothed so no lumps.
+- Colour: the jersey uses the Meshy player's own team material, primary everywhere, secondary trim at the collar and
+  sleeve ends.
+- Cut body:
+  - Two new rules:
+    - skin that can see out past the jersey stays (the chest inside the V, the tops of the shoulders), with three rings
+      round it;
+    - a big man's armpit is held 5.5-8" under the shoulder joint (the OL's arms rest on his sides).
+  - Fixed: the kit's FBX carried an extra root bone ("root_001"), which Unreal wouldn't merge into the skeleton.
+- Still to check:
+  - the collar stands a little high at the back;
+  - the material is glossy (Meshy's);
+  - one helmet and number for everyone;
+  - gloves;
+  - motion (plan step 5).
+
+## Helmet and fabric on the Meshy bodies (2026-12-07)
+
+Rob: "this is good, try doing the helmet"; then "The metahuman route every fit has been thoroughly unusable" (the
+MetaHuman kit sections above are dead: the uniform is the Meshy bodies'), and the team colours "are currently very shiny".
+- Helmet: `art/player_meshy/fit_helmet.py` (Blender) fits the Fab helmet to each body by measurement: the helmet's ear hole
+  over the ear (up to 1.2 in ahead or behind), then the smallest size whose shell and pads clear the skull, tilt -9..+3 deg.
+  Two earlier rules (smallest that clears; crown at most 1 in from the pads) left it perched on top of the head. Results
+  (`fbx/helmet_fit.json`, in `FootballPlayerVisual.cpp` SetBodyForSlot): WR 0.78 (shell 9.2 in), RB 0.83 (9.8 in), LB 0.75
+  (8.9 in). Shots: `shots/helmet_<body>_*.png` (Blender), `shots/unreal_helmets_front/side.png` (`Scripts/shot_helmets.py`).
+- Shine: Meshy's roughness maps put the uniform at 0.42 (skin 0.57). `Scripts/add_fabric_to_player_material.py` edits
+  M_PlayerTeam: jersey roughness 0.85, pants and trim 0.75, and a knit (`art/player_meshy/make_fabric.py`, a generated
+  normal + height map) at 1/5 in stitches, strength 0.35, darkening 0.08 between stitches, on cloth only. Retune without a
+  rebuild: `Scripts/tune_fabric.py`. Shots: `shots/fabric_before_front.png` / `fabric_after_front.png`.
+- Open: the knit's direction turns with each UV island (faint patches up close); at playing distance it fades to plain
+  colour.
+
+## Home/away and trim (2026-12-07)
+
+Rob: "Do 1 and 2" (`uniform-plan.md`: home/away, then trim). Road whites, sleeve and pants stripes, helmet stripe, team
+logos on the helmet, numbers on the sleeves and the back of the helmet; the chest and back numbers now measured per
+body (they floated off the slim WR's chest, and sank into the upper back). Details and files: `uniform-plan.md` "Done".
+Shots: `art/player_meshy/shots/uniforms_front/back/side.png` (DC at home, Toronto on the road).
+
+## Printed numbers, gloves and facemasks (2026-12-07)
+
+Rob: "The numbers can't be adhered to the body?" then "Yes ... then do step 3" (`uniform-plan.md` extras). The chest,
+back, sleeve and helmet numbers are now part of the jersey and shell materials (they wrap the chest, crease with the
+jersey, take the knit), gloves on the WR, RB and LB in the jersey colour, and three facemasks by position (open, standard,
+the lineman's cage). The offensive line body Rob mentioned isn't on this machine (Downloads and Temp checked); the last
+body download was the linebacker, which is already in. Shots: `art/player_meshy/shots/uniforms_front/back/side/masks.png`.
+Look for: numbers on a moving, bending player up close; the gloves in a catch; the cage only shows once the linemen
+have their own body.

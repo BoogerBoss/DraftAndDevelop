@@ -10,6 +10,7 @@
 //  Creeper: Cover 3 with the Mike through the B gap and the end on his side dropping into the
 //           hook / curl window: four rushers, seven in coverage, a dropper in the hot window.
 
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 
 #include <algorithm>
@@ -259,7 +260,7 @@ void PassPlay::pressure_after_step()
             if (setup_.stunt_kind == StuntKind::Twist) base = (half_slide() || full_slide()) ? Scalar(0.88) : Scalar(0.75);
             const int gi = pair_ol_[kt], ti = pair_ol_[ke];
             // (#92: seeing the stunt is the blockers' play recognition - anticipation until it's sent)
-            const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].recog_r()) + unit(setup_.line[std::size_t(ti)].recog_r()));
+            const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].reading_defense_r()) + unit(setup_.line[std::size_t(ti)].reading_defense_r()));
             const Scalar p = clamp(base + Scalar(0.30) * (ant - Scalar(0.70)) - Scalar(0.25) * (unit(setup_.rush[ke].speed) - Scalar(0.70)) -
                                        (stunt_pick_ ? Scalar(0.15) : Scalar(0)),
                                    Scalar(0.10), Scalar(0.95));
@@ -310,7 +311,7 @@ void PassPlay::pressure_after_step()
         int bi = 0;
         for (int k = 0; k < 5; ++k)
             if (ol_[std::size_t(k)] == bl) bi = k;
-        const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(bi)].anticipation))));
+        const int lag = reaction_lag(setup_.line[std::size_t(bi)].trigger);
         bool on_one = false;
         for (const Pickup& pk : pickups_) on_one = on_one || pk.pair->blocker() == bl;
         if (!on_one && tick >= 12 + lag + 6) {
@@ -357,13 +358,13 @@ void PassPlay::sight_routes()
         if (sight_rolled_[u]) continue;
         const Body& r = w_.body(receivers_[u]);
         if (r.pos.x - start_[u].x > yards(5)) continue;
-        const int lag = 3 + static_cast<int>(std::lround(8 * (1 - unit(setup_.receivers[u].anticipation)))) + 6;
+        const int lag = reaction_lag(setup_.receivers[u].trigger) + 6;
         for (int d = 0; d < 7; ++d) {
             if (roles_[std::size_t(d)].job != Job::Blitz) continue;
             if (abs(snap_def_[std::size_t(d)].y - start_[u].y) > yards(4)) continue;
             if (seen_vel(defenders_[std::size_t(d)], lag).x > -Scalar(2)) continue; // not coming at the line (2 m/s) as he sees it yet
             sight_rolled_[u] = true;
-            if (rng01() < Scalar(0.5) + Scalar(0.45) * unit(setup_.receivers[u].anticipation)) {
+            if (rng01() < Scalar(0.5) + Scalar(0.45) * unit(setup_.receivers[u].trigger)) {
                 const Scalar in = start_[u].y >= 0 ? Scalar(-1) : Scalar(1);
                 Vec2 a = start_[u] + Vec2{yards(2), 0}, b = start_[u] + Vec2{yards(4.3), in * yards(4)}; // 30 deg off the line (#167)
                 paths_[u] = {a, b};
@@ -376,8 +377,8 @@ void PassPlay::sight_routes()
 }
 
 // The pre-snap hot throw (13 5.2): from 0.35 s, once the hot-side blitzer is through the line and
-// nobody's picked him up for 0.25 s; window bar 0.9 - 0.4 x decisions m, chance 0.3 + 0.4 x
-// decisions per tick.
+// nobody's picked him up for 0.25 s; window bar 0.9 - 0.4 x his reads m, chance 0.3 + 0.4 x
+// his reads per tick.
 bool PassPlay::presnap_hot()
 {
     if (!qb_knows_hot_ || hot_rcv_ < 0 || hot_declared_tick_ < 0) return false;

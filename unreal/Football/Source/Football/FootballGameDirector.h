@@ -182,6 +182,12 @@ private:
 	FFootballLookAhead LookAhead;
 	FFootballCoast Coast; // after the whistle: men still up pull up over a second or two (presentation)
 	FFootballQbAnim QbAnim; // the QB's drop and throw clips (presentation)
+	// #184 Unreal item 6: hit as he throws - the rusher's arms on him (HitThrowBy, for HitThrowFor s), the QB jolted, the
+	// ball wobbling in its flight (BallWobble: on until it lands or is caught).
+	bool bHitThrowShown = false, bBallWobble = false;
+	int32 HitThrowBy = -1;
+	float HitThrowFor = 0.f, WobbleTime = 0.f;
+	void TickHitThrow(float DeltaSeconds);
 	FFootballBallHandOff BallHandOff; // the drawn ball leaves the drawn hand
 	fsim::Input HeldInput;
 	bool bHeldHuman = false;
@@ -230,6 +236,7 @@ private:
 	float GifStart = 0.f;
 	float GifEvery = 0.f, NextGifAt = 0.f; // -FootballGifEvery
 	float HalftimeAt = -1.f;               // when halftime came up (unattended runs go on after 8 s)
+	bool bCloseCam = false;   // -FootballCloseCam: (animation review) a low close camera on the ball
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
 	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
 	float GifTail = 0.f;      // ... seconds of the whistle filmed so far

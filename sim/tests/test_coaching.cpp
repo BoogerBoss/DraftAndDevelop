@@ -136,7 +136,9 @@ TEST_CASE("the game plan: fewer busts with a good one; nobody on the situational
         t.coaching.situational_def = 0;
     });
     MESSAGE("lapses a snap: plan 100 " << double(good.lapses) / good.plays << ", plan 0 " << double(poor.lapses) / poor.plays);
-    CHECK(double(good.lapses) / good.plays < 0.85 * double(poor.lapses) / poor.plays);
+    // #184 item 138 (concentration cut 2026-12-08): no per-snap lapses at all now; the plan keeps its other effects.
+    CHECK(good.lapses == 0);
+    CHECK(poor.lapses == 0);
 
     // The situational holder: on a 3rd down the plan's rating is his, or the plan holder's x 0.75.
     GameSetup gs;
@@ -219,7 +221,7 @@ TEST_CASE("#34 the back: a strong run game draws a safety into the box (more sin
             GameSetup gs;
             gs.seed = 9700 + std::uint64_t(g);
             SkillRatings& rb = gs.teams[0].receivers[4];
-            rb.speed = rb.elusiveness = rb.break_tackle = rb.trucking = rb.vision = back;
+            rb.speed = rb.elusiveness = rb.break_tackle = rb.leg_drive = rb.vision = back;
             Game game(gs);
             for (int guard = 0; guard < 400 && !game.over(); ++guard) {
                 const PassSetup s = game.setup_for_next();
@@ -283,7 +285,7 @@ TEST_CASE("#34 round 4: Cover 1 Robber and Rat - the coordinator leans to Rat ag
             gs.seed = 9900 + std::uint64_t(g);
             SkillRatings& t = gs.teams[0].tight_end;
             t.speed = te >= 90 ? 82 : te >= 70 ? 70 : 63;
-            t.route_running = t.hands = te;
+            t.route_running = t.catching = te;
             Game game(gs);
             for (int guard = 0; guard < 400 && !game.over(); ++guard) {
                 const PassSetup s = game.setup_for_next();

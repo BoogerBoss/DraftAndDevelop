@@ -834,8 +834,8 @@ bool retired_player_to_coach(World& w, const Player& p)
     int seasons = f.priorSeasons;
     for (const auto& l : f.seasons) seasons += l.gamesActive > 0;
     double chance = R.value("base", 0.04);
-    const int lead = w.pd.rating("leadership");
-    if (p.ratings[static_cast<std::size_t>(lead)] >= R.at("leadership")[0].get<double>()) chance *= R.at("leadership")[1].get<double>();
+    const int lead = p.personality[static_cast<std::size_t>(w.pd.trait("leadership"))]; // #184 73: a 1-20 trait
+    if (lead >= R.at("leadership")[0].get<double>()) chance *= R.at("leadership")[1].get<double>();
     if (area_score(w.pd, p, Area::Mental) >= R.at("mental")[0].get<double>()) chance *= R.at("mental")[1].get<double>();
     if (seasons >= R.at("seasons")[0].get<int>()) chance *= R.at("seasons")[1].get<double>();
     if (p.personality[static_cast<std::size_t>(w.pd.trait("competitiveness"))] >= R.at("competitiveness")[0].get<int>()) chance *= R.at("competitiveness")[1].get<double>();
@@ -845,10 +845,16 @@ bool retired_player_to_coach(World& w, const Player& p)
     // his first job
     std::vector<std::string> roles;
     std::vector<double> wts;
-    for (auto it = R.at("roles").begin(); it != R.at("roles").end(); ++it) { roles.push_back(it.key()); wts.push_back(it.value().get<double>()); }
-    std::string role = roles[static_cast<std::size_t>(r.weighted(wts))];
-    if (role == "Position coach" && (p.ratings[static_cast<std::size_t>(lead)] < R.at("positionCoachNeeds").value("leadership", 80) || seasons < R.at("positionCoachNeeds").value("seasons", 10)))
-        role = "Quality control coach";
+    // #184 78: leadership and seasons weight the position coach's share (no gate)
+    const Json PC = R.value("positionCoachWeight", Json::object());
+    for (auto it = R.at("roles").begin(); it != R.at("roles").end(); ++it) {
+        double x = it.value().get<double>();
+        if (it.key() == "Position coach")
+            x *= std::clamp(1.0 + PC.value("perLeadership", 0.15) * (lead - 10.5), 0.2, 3.0) * std::clamp(1.0 + PC.value("perSeason", 0.1) * (seasons - 8), 0.2, 3.0);
+        roles.push_back(it.key());
+        wts.push_back(x);
+    }
+    const std::string role = roles[static_cast<std::size_t>(r.weighted(wts))];
     int dummy = 0;
     Staff s = generate_staff(w.sd, w.pd, w.gen, w.fog, role, -1.0, "", dummy, r);
     // M0: the same person - id, name, age, origin, personality, mind, schemes, tendencies (the four asleep wake up)
@@ -857,7 +863,8 @@ bool retired_player_to_coach(World& w, const Player& p)
     s.last = p.last;
     s.age = p.age;
     s.personality = p.personality;
-    for (const char* k : {"learning", "adaptability", "consistency", "concentration", "clutch"})
+    s.body = p.body; // #184 3, 10, 16, 19: a former player keeps his playing body
+    for (const char* k : {"learning", "adaptability", "consistency", "clutch"}) // #184 107: players carry no concentration; a coach keeps his rolled one
         if (w.pd.hidden_index(k) >= 0) s.mind[k] = p.trait_h(w.pd, k);
     s.schemes = p.schemes;
     s.tendencies = p.tendencies;

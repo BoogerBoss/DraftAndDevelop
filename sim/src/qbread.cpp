@@ -9,6 +9,7 @@
 //
 // The classic QB (fixed progression, falling window bar) stays behind PassSetup::classic_qb.
 
+#include "footballsim/curve.h"
 #include "footballsim/passplay.h"
 
 #include <algorithm>
@@ -59,7 +60,7 @@ const char* to_string(Shell s)
     return "?";
 }
 
-// #34 fix pass: the chance a step's help defender goes unseen, x (1 - decisions)^2 (12.5% of steps at 75).
+// #34 fix pass: the chance a step's help defender goes unseen, x (1 - his reads)^2 (12.5% of steps at 75).
 constexpr Scalar kBlindRate = Scalar(2.0);
 // #34 fix pass, step 2: the QB plays to his receivers' quality.
 constexpr Scalar kDesignSide = Scalar(1.0); // step 5: Dagger and Mesh lean this much to their drawn side
@@ -83,14 +84,14 @@ constexpr Scalar kAwayNear = Scalar(3.5); // yd: ...a free rusher this close
 Scalar PassPlay::receiver_quality(int i) const
 {
     const SkillRatings& r = setup_.receivers[std::size_t(i)];
-    return (unit(r.routes_avg_r()) + unit(r.release) + unit(r.speed) + unit(r.hands) + unit(r.ball_skills)) / 5;
+    return (unit(r.routes_avg_r()) + unit(r.release) + unit(r.speed) + unit(r.catching) + unit(r.acrobatic_catch)) / 5;
 }
 
 // ... and a cover man: man coverage, press, speed, anticipation and ball skills.
 Scalar PassPlay::corner_quality(int d) const
 {
     const SkillRatings& r = setup_.defenders[std::size_t(d)];
-    return (unit(r.man_coverage) + unit(r.press) + unit(r.speed) + unit(r.anticipation) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 5;
+    return (unit(r.man_coverage) + unit(r.press) + unit(r.trigger) + Scalar(0.5) * (unit(r.pbu_r()) + unit(r.int_r()))) / 4; // (#184 item 11: speed out)
 }
 
 // Slot (relative to the read's side) -> receiver index.
@@ -342,11 +343,21 @@ bool PassPlay::read_veto(int i, Scalar extra)
 {
     if (i < 0 || blocking(i)) return false;
     const Scalar air = throw_distance(i) / kMetresPerYard;
+    // #184 item 100 (marked for tuning): knowing his arm - a read past his game range (about 10 yd short of his
+    // max-effort range: 70 / 56 / 43 / 33 yd at arm 99 / 75 / 50 / 30) is passed over; misjudged (thrown anyway) 5 / 10 /
+    // 20 / 30% of plays by progressions, x(0.6 + 0.8 x throws deep).
+    if (air > rating_curve(setup_.qb.arm, Scalar(70), Scalar(56), Scalar(43), Scalar(33))) {
+        if (arm_judge_ == 0)
+            arm_judge_ = rng01() < rating_curve(setup_.qb.progressions_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.30)) *
+                                        (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throws_deep))
+                             ? 2 : 1;
+        if (arm_judge_ == 1) return false;
+    }
     Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : kDeepBar - kDeepTakes * (unit(setup_.qb.throws_deep) - Scalar(0.5)); // (#74: throws deep)
     if (heat_panic()) bar -= Scalar(0.3); // (rulebook 14: heat, was a free rusher within 2 yd)
     // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive QB takes a window 0.2 m tighter
     // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
-    // balls; accuracy and decisions decide how often it works.
+    // balls; accuracy and his reads decide how often it works.
     bar -= Scalar(0.4) * (unit(setup_.qb.aggression) - Scalar(0.5));
     // Trust (#34 fix pass): he gives a better receiver a tighter window - kTrust x (quality - 0.75)
     // m (0.29 m at 99, -0.18 at 60): the star wins it even covered.
@@ -359,13 +370,13 @@ bool PassPlay::read_veto(int i, Scalar extra)
     }
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
-        // lead = 0.30 x anticipation s (QbRatings::anticipation_r), judging the window where the break
+        // lead = 0.30 x anticipation s (QbRatings::trigger_r), judging the window where the break
         // takes him: defenders carried along their run until then, minus 1.8 m per second until
         // the ball arrives.
-        const Scalar lead = Scalar(0.30) * unit(setup_.qb.anticipation_r());
+        const Scalar lead = Scalar(0.30) * unit(setup_.qb.trigger_r());
         const Scalar ttb = time_to_break(i);
         if (ttb < 0 || ttb > lead) return false;
-        const int lag = 2 + static_cast<int>(std::lround(8 * (1 - unit(setup_.qb.progressions_r()))));
+        const int lag = reaction_lag(setup_.qb.trigger_r()); // #184 item 85: trigger owns his reaction
         const Vec2 brk = paths_[std::size_t(i)][0];
         Scalar sep = 1e9;
         for (BodyId d : defenders_)
@@ -387,14 +398,16 @@ void PassPlay::start_step(Scalar at)
     // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
     // (1 - decisions): 0.51 to 0.82, too flat for the QB to lead the position values).
     const Scalar sigma = max(Scalar(0.25), Scalar(0.7) + Scalar(1.6) * (Scalar(0.75) - r));
-    step_noise_ = (normal() - Scalar(0.5)) * sigma;
-    // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - decisions)^2 this step
+    step_noise_ = normal() * sigma; // #184 item 84: centred on the true window (was shifted 0.5 sigma one way)
+    // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - his reads)^2 this step
     // is blind - for each receiver he judges, he misses the help defender in that throwing lane
     // (unseen_for) and judges the window as if that man weren't there.
     // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
     // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
-    const Scalar rc = unit(setup_.qb.recognition_r());
-    const Scalar p_blind = kBlindRate * (1 - rc) * (1 - rc) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
+    const Scalar rc = unit(setup_.qb.reading_defense_r());
+    // #184 item 74: 0.04 + 1.85 x (1 - r)^2 (never zero), x(0.5 + throws deep), at most 1.
+    (void)kBlindRate;
+    const Scalar p_blind = min(Scalar(1), (Scalar(0.04) + Scalar(1.85) * (1 - rc) * (1 - rc)) * (Scalar(0.5) + unit(setup_.qb.throws_deep)));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -477,7 +490,7 @@ int PassPlay::choose_side()
 // At the snap: the shell from the safeties' spots, the disguise check, the side, the first read.
 void PassPlay::presnap_read()
 {
-    const Scalar pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
+    const Scalar pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.reading_defense_r());
     int deep = 0, left = 0, right = 0;
     for (int i = 0; i < 7; ++i) {
         const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
@@ -495,7 +508,9 @@ void PassPlay::presnap_read()
         // 12 2.3: p = 0.05 + 0.40 x pre-snap x (1.3 - 0.6 x disguise quality) - the quality from the
         // defence's game plan, plus the offence's plan edge (section 28).
         const Scalar dq = clamp(setup_.disguise_quality, 0, 1);
-        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * pre * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.02), Scalar(0.6));
+        // #184 item 58: 55 / 35 / 15 / 5% at an average disguise (x(1.3 - 0.6 x quality): x1 at 0.5).
+        (void)pre;
+        const Scalar p_detect = clamp(rating_curve(setup_.qb.presnap_r(), Scalar(0.55), Scalar(0.35), Scalar(0.15), Scalar(0.05)) * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.01), Scalar(0.8));
         if (rng01() < p_detect) {
             shell_read_ = shell_played_;
         } else {
@@ -573,7 +588,7 @@ void PassPlay::presnap_read()
 void PassPlay::reidentify(Scalar t, Scalar set)
 {
     if (!fooled_ || never_reid_) return;
-    const Scalar r = unit(setup_.qb.recognition_r());
+    const Scalar r = unit(setup_.qb.reading_defense_r());
     if (move_time_ < 0) {
         for (int i = 0; i < 7; ++i) {
             const Vec2 s = snap_def_[std::size_t(i)];
@@ -595,7 +610,8 @@ void PassPlay::reidentify(Scalar t, Scalar set)
         start_step(set + Scalar(0.10));
     } else {
         // Mid-read: restart the current step on the right shell after a switch.
-        start_step(t + Scalar(0.30) - Scalar(0.15) * r);
+        start_step(t + rating_curve(setup_.qb.progressions_r(), Scalar(0.15), Scalar(0.22), Scalar(0.32), Scalar(0.42))); // #184 item 86
+        (void)r;
     }
 }
 
@@ -615,7 +631,7 @@ Input PassPlay::read_qb_ai()
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
     Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) + drop_carry(c.drop) - hitch));
     const Scalar t = w_.time();
-    const Scalar r = unit(setup_.qb.presnap_r()), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r()); // (#89 one owner, Rob 2026-12-02: r: pre-snap, the hot)
+    const Scalar r = unit(setup_.qb.presnap_r()), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.reading_defense_r()); // (#89 one owner, Rob 2026-12-02: r: pre-snap, the hot)
     const Scalar set = set_time(c) + set_delay_;
     // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
     // drops.
@@ -625,21 +641,27 @@ Input PassPlay::read_qb_ai()
         set_eyes(rb.pos);
         return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
     }
-    const int lag = 2 + static_cast<int>(std::lround(8 * (1 - pr))); // 12 5.1: he sees them a moment late
+    const int lag = reaction_lag(setup_.qb.trigger_r()); // #184 item 85: trigger's lag (the eye lag cut)
     const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
-    const bool pressure = heat_panic(); // (rulebook 14: the felt heat against his progressions; was a free rusher within 2 yd)
 
     reidentify(t, set);
-    // Man or zone (12 3.2): decided at 0.5 + 0.3 x (1 - r) s, wrong with chance 0.20 - 0.15 r.
-    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.3) * (1 - rec)) {
+    // Man or zone (12 3.2; #184 item 73): decided at 0.5 + 0.6 x (1 - r) s, wrong 5 / 10 / 20 / 32% at 99 / 75 / 50 / 30.
+    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.6) * (1 - rec)) {
         mz_done_ = true;
         man_read_ = man_call(setup_.coverage);
-        if (rng01() < Scalar(0.20) - Scalar(0.15) * rec) man_read_ = !man_read_;
+        if (rng01() < rating_curve(setup_.qb.reading_defense_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.32))) man_read_ = !man_read_;
     }
     // A step that's only a blocker's (a tight end or fullback staying in, section 22) is skipped.
     auto blocker_step = [&](const ReadStep& s) { return blocking(read_receiver(s.a)) && (s.b < 0 || blocking(read_receiver(s.b))); };
     while (step_ < c.step_count && (!(c.steps[std::size_t(step_)].branch & (man_read_ ? 2 : 1)) || blocker_step(c.steps[std::size_t(step_)]))) ++step_;
-    const int max_steps = 2 + static_cast<int>(std::lround(2 * pr)); // a poor reader never gets to his third read
+    // #184 item 87: he reaches his last drawn read 90 / 75 / 50 / 30% of plays; short of it he stops at an even pick of the
+    // earlier ones (then the checkdown).
+    if (max_steps_ < 0) {
+        max_steps_ = c.step_count;
+        if (c.step_count > 1 && rng01() >= rating_curve(setup_.qb.progressions_r(), Scalar(0.90), Scalar(0.75), Scalar(0.50), Scalar(0.30)))
+            max_steps_ = 1 + static_cast<int>(rng01() * Scalar(c.step_count - 1));
+    }
+    const int max_steps = max_steps_;
     const bool steps_done = step_ >= c.step_count || steps_used_ >= max_steps;
     const ReadStep* cur = steps_done ? nullptr : &c.steps[std::size_t(step_)];
     move = pocket_ai(move, set, steps_done); // step up, escape, scramble (12 7.1-7.2)
@@ -701,34 +723,8 @@ Input PassPlay::read_qb_ai()
     }
     if (t < set) return move;
 
-    // Pressure (12 7.4): the step's man if the window passes, else anyone clearly open, else away.
-    if (pressure) {
-        bool trig = false;
-        const int ch = cur && t >= step_start_ ? step_choice(*cur, lag, trig) : -1;
-        if (ch >= 0 && read_veto(ch, 0)) {
-            report_.throw_reason = ThrowReason::Pressure;
-            throw_to(ch, ThrowType::Bullet);
-            return move;
-        }
-        int best = -1;
-        Scalar best_sep = 0;
-        for (int i = 0; i < 5; ++i) {
-            const Scalar s = window_of(i);
-            if (route_ready(i) && s > best_sep && !blocking(i)) {
-                best_sep = s;
-                best = i;
-            }
-        }
-        // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
-        // (throw away - 0.5) x 2; below 50 he forces it as before.)
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * unit(setup_.qb.pocket) + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
-            report_.throw_reason = ThrowReason::Pressure;
-            throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {
-            maybe_throw_away(); // nobody passes the pressure bar (12 7.3); a calm pocket QB gets rid of it sooner
-        }
-        return move;
-    }
+    // Pressure (12 7.4; #184 items 90-93): pressure_mode - in at his breaking point, out once it's calm.
+    if (pressure_mode(cur)) return move;
 
     // An in-line tight end's routes come open 0.25 s after a slot's (his outside release, his
     // weight): the step's windows for him shift by that much (T: on slant-flat's 0.95-1.45 s window
@@ -802,6 +798,12 @@ Input PassPlay::read_qb_ai()
         throw_to(star_, ThrowType::Bullet);
         return move;
     }
+    // #184 item 81: his eyes are down - no read until they're back, then he restarts this one.
+    if (eyes_down_until_ >= 0 && t < eyes_down_until_) return move;
+    if (eyes_down_until_ >= 0) {
+        eyes_down_until_ = -1;
+        if (cur) start_step(t);
+    }
     // The step: the key picks the receiver, the window says whether now.
     if (cur && t >= step_start_) {
         bool trig = false;
@@ -854,16 +856,48 @@ Input PassPlay::read_qb_ai()
                 covered_rcv_ = ch;
             }
         }
-        const Scalar step_len = Scalar(0.55) - Scalar(0.25) * pr;
+        const Scalar step_len = rating_curve(setup_.qb.progressions_r(), Scalar(0.30), Scalar(0.40), Scalar(0.55), Scalar(0.70)); // #184 item 86
         // Nothing there by the commit and no default: he's off it now (12 5.9).
         const bool nothing = ch < 0 && cur->default_to < 0 && t >= cur->commit;
         const Scalar close = cur->close + max(te_late(read_receiver(cur->a)), te_late(read_receiver(cur->b)));
         const bool seen_covered = covered_seen_ >= 0 && t >= covered_seen_ + Scalar(0.1) + kSeeCovered * (1 - pr);
-        if (nothing || seen_covered || t >= max(close, step_start_ + step_len)) {
+        // #184 item 89: on a timing read, 5 / 10 / 20 / 30% he moves on just before it opens (0.1 s before) - the next read
+        // starts late by the switch time.
+        if (early_step_ != steps_used_) {
+            early_step_ = steps_used_;
+            early_now_ = cur->type != ReadType::Progression && cur->type != ReadType::Iso &&
+                         rng01() < rating_curve(setup_.qb.progressions_r(), Scalar(0.05), Scalar(0.10), Scalar(0.20), Scalar(0.30));
+        }
+        const Scalar open_t = cur->open_a + te_late(read_receiver(cur->a));
+        const bool leaves_early = early_now_ && ch >= 0 && t >= open_t - Scalar(0.1) && t < open_t;
+        bool move_on = nothing || seen_covered || t >= max(close, step_start_ + step_len) || leaves_early;
+        // #184 item 88: on his first read, 5 / 12 / 25 / 40% he locks on - stays 0.3-0.6 s past its time (covered or
+        // closed), the defence's eyes following him the while; then he forces it (half the time, a man there) or moves on.
+        if (move_on && steps_used_ == 0 && !leaves_early) {
+            if (lock_state_ == 0)
+                lock_state_ = rng01() < rating_curve(setup_.qb.progressions_r(), Scalar(0.05), Scalar(0.12), Scalar(0.25), Scalar(0.40)) ? 2 : 1;
+            if (lock_state_ == 2) {
+                lock_state_ = 3;
+                lock_until_ = t + Scalar(0.3) + Scalar(0.3) * rng01();
+                report_.locked_on = true;
+            }
+            if (lock_state_ == 3 && t < lock_until_) move_on = false;
+            else if (lock_state_ == 3) {
+                lock_state_ = 1;
+                if (ch >= 0 && rng01() < Scalar(0.5)) {
+                    report_.throw_reason = ThrowReason::Read;
+                    report_.read_step = steps_used_;
+                    throw_to(ch, ThrowType::Bullet);
+                    return move;
+                }
+            }
+        }
+        if (move_on) {
             // #98 the pump: off a read he saw covered, with a read still to come and no rusher on him, he may pump at
             // it (pump_fake) - the next read waits until the pump is done.
             const bool more = step_ + 1 < c.step_count && steps_used_ + 1 < max_steps;
-            Scalar next = t + Scalar(0.30) - Scalar(0.15) * pr;
+            Scalar next = t + rating_curve(setup_.qb.progressions_r(), Scalar(0.15), Scalar(0.22), Scalar(0.32), Scalar(0.42)); // #184 item 86
+            if (leaves_early) next += rating_curve(setup_.qb.progressions_r(), Scalar(0.15), Scalar(0.22), Scalar(0.32), Scalar(0.42)); // #184 item 89
             if (seen_covered && more && covered_rcv_ >= 0 && pump_fake(covered_rcv_))
                 next = max(next, static_cast<Scalar>(pump_until_) * kTickDt + Scalar(0.05));
             ++step_;
@@ -918,6 +952,108 @@ std::string PassPlay::read_plan() const
     std::string s = std::string(c.name) + ", " + (read_side_ > 0 ? "left" : "right") + ": " + c.read_text;
     s += std::string(" - first read ") + kSlotName[first_read_] + " (sees " + to_string(shell_read_) + ")";
     return s;
+}
+
+// #184 items 90-93 (Passing Scheme Bible Part 4; every number marked for tuning): the QB under pressure, one branch for
+// both QBs. In at his breaking point (heat_panic); out once the felt heat stays under 0.35 for 0.3 s - in the pocket he
+// restarts the read he was on, out of it he never goes back to the drawn reads (the scramble drill, #173, will own that).
+// In it, ordered looks, not a perfect scan: the current read (its bar 0.3 m easier), the hot, the checkdowns, then his
+// side nearest first, then the other side; each look costs the switch time and carries the window miss. Nothing there:
+// one weighted pick - extend (a scramble lane), throw it away (not if it would be grounding) or eat it - right 90 / 80 /
+// 65 / 50% by pocket presence.
+bool PassPlay::pressure_mode(const ReadStep* cur)
+{
+    const Scalar t = w_.time();
+    if (!in_pressure_) {
+        if (!heat_panic()) return false;
+        in_pressure_ = true;
+        pressure_picked_ = false;
+        calm_since_ = -1;
+        // The looks.
+        n_looks_ = 0;
+        auto add = [&](int k) {
+            if (k < 0 || k > 4 || blocking(k) || n_looks_ >= 8) return;
+            for (int j = 0; j < n_looks_; ++j)
+                if (looks_[std::size_t(j)] == k) return;
+            looks_[std::size_t(n_looks_++)] = k;
+        };
+        if (cur) {
+            add(read_receiver(cur->a));
+            add(read_receiver(cur->b));
+        }
+        cur_look_end_ = n_looks_;
+        add(hot_rcv_);
+        const PassConcept& c = pass_concept();
+        add(read_receiver(c.checkdown[0]));
+        add(read_receiver(c.checkdown[1]));
+        const Vec2 qp = w_.body(qb_).pos;
+        const Scalar side = escape_ ? (escape_dir_.y >= 0 ? Scalar(1) : Scalar(-1)) : (qp.y >= 0 ? Scalar(1) : Scalar(-1));
+        int order[5] = {0, 1, 2, 3, 4};
+        auto key = [&](int k) {
+            const Scalar y = w_.body(receivers_[std::size_t(k)]).pos.y;
+            return (y * side >= 0 ? Scalar(0) : Scalar(1000)) + abs(y - qp.y);
+        };
+        std::stable_sort(order, order + 5, [&](int x, int y) { return key(x) < key(y); });
+        for (int k : order) add(k);
+        look_i_ = 0;
+        look_at_ = t;
+    } else if (felt_heat() < Scalar(0.35)) {
+        if (calm_since_ < 0) calm_since_ = t;
+        if (t >= calm_since_ + Scalar(0.3)) {
+            in_pressure_ = false;
+            if (cur && !escape_ && !scramble_) start_step(t); // back to the read he was on
+            return false;
+        }
+    } else {
+        calm_since_ = -1;
+    }
+    if (pressure_picked_) return true; // he picked: eating it (or on his way)
+    // Out of time: a free rusher about to arrive (1.6 + 1.2 x (pocket presence - 0.75) m, the old throw-away trigger) cuts
+    // the looks short - straight to the pick.
+    const bool now = nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * (unit(setup_.qb.pocket) - Scalar(0.75));
+    if (t < look_at_ && !now) return true; // switching
+    const Scalar pr = unit(setup_.qb.progressions_r());
+    while (look_i_ < n_looks_ && !now) {
+        const int k = looks_[std::size_t(look_i_)];
+        const Vec2 kp = w_.body(receivers_[std::size_t(k)]).pos;
+        set_eyes(kp);
+        const bool ready = route_ready(k) || kp.x > yards(kHotDepth);
+        const Scalar sigma = max(Scalar(0.25), Scalar(0.7) + Scalar(1.6) * (Scalar(0.75) - pr));
+        Scalar bar = rating_curve(setup_.qb.pocket, Scalar(1.6), Scalar(1.35), Scalar(1.0), Scalar(0.75)) + (2 * rng01() - 1) * Scalar(0.3) +
+                     Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5)); // (#184 item 82; the throw-away lean's raise)
+        if (look_i_ < cur_look_end_) bar -= Scalar(0.3);
+        ++look_i_;
+        look_at_ = t + rating_curve(setup_.qb.progressions_r(), Scalar(0.15), Scalar(0.22), Scalar(0.32), Scalar(0.42));
+        if (ready && window_of(k) + normal() * sigma > bar) {
+            report_.throw_reason = ThrowReason::Pressure;
+            throw_to(k, ThrowType::Bullet);
+            return true;
+        }
+        return true; // the next look waits the switch time
+    }
+    // Nothing there: the pick (item 93).
+    pressure_picked_ = true;
+    const Body& q = w_.body(qb_);
+    const Vec2 dir = escape_ ? normalized_or(escape_dir_ + Vec2{1, 0}, {1, 0}) : Vec2{1, 0};
+    const Vec2 spot = q.pos + dir * yards(5), mid = q.pos + dir * yards(2.5);
+    const bool lane = lane_open(spot, mid);
+    const Scalar spd = unit(setup_.qb.card.get(Rating::Speed, 70));
+    const Scalar v[3] = {
+        (lane ? Scalar(1) : Scalar(0.1)) * (Scalar(0.4) + spd) * tendency_lean(setup_.qb.scramble), // extend
+        (away_would_ground() ? Scalar(0.15) : Scalar(0.9)) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away)), // throw it away
+        Scalar(0.35),                                                                                // eat it
+    };
+    int pick = v[0] >= v[1] && v[0] >= v[2] ? 0 : v[1] >= v[2] ? 1 : 2;
+    if (rng01() >= rating_curve(setup_.qb.pocket, Scalar(0.90), Scalar(0.80), Scalar(0.65), Scalar(0.50)))
+        pick = (pick + 1 + (rng01() < Scalar(0.5) ? 1 : 0)) % 3; // the wrong one
+    report_.pressure_pick = std::uint8_t(pick + 1);
+    if (pick == 0) {
+        scramble_ = true;
+        scramble_dir_ = dir;
+    } else if (pick == 1) {
+        maybe_throw_away(true);
+    }
+    return true;
 }
 
 } // namespace fsim

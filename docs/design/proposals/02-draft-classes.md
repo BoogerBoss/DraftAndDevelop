@@ -115,6 +115,8 @@ says nothing about next year. Mean reversion applies to these trends only, never
 No group is ever empty. **To be checked in testing (Rob).**
 
 ### 3. The body first
+> **The body (height, weight, arm length, hand size): ruled 2026-12-06 in the Person Bible** (person-bible.md, Part 1 §1 and Part 12); they replace the body text here (arms now link to no rating).
+
 Each position has bell curves for **height, arm length, hand size, weight now and settled weight** (where his body
 will end up), weight rolled given height, arm length given height, all with **hard per-position limits** (placeholders):
 

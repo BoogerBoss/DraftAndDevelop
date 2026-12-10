@@ -57,7 +57,8 @@ coaches; check-ins at phase 1 and camp); body updated to the answers 2026-12-03 
    - **At the start of training camp:** the result. Each plan reads **Met**, **Partly** or **Missed**, with the
      weight change and the ratings it moved. A player who badly missed a Cut weight goal (or let himself go over the summer
      break) can report **out of shape** (#32). A missed weight **clause** (B8) can be fined under your code
-     of conduct (#107); a missed plan alone isn't an infraction.
+     of conduct (#107); a missed plan alone isn't an infraction. _Weight clauses dropped (Rob 2026-12-06); weight
+     ruled in person-bible.md._
 5. **The camp theme (#127)** is separate: the plan is per player and long-term; the theme is team-wide for camp and
    weeks 1–4.
 

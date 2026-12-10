@@ -669,6 +669,12 @@ struct TeamFile {
     int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
     int cutdownDesignationsUsed = 0;
     int elevatedThisGame = 0;
+    std::map<std::string, int> coverStreak; // games running a group has been short and covered by elevations (Rob 2026-12-08)
+    // Your game-day actives (Rob 2026-12-08): the 48 you set at the game-day check-in (activesDay = the game's day), or
+    // the head coach's every week when activesOwned is false. Elevated practice-squad players are part of it.
+    bool activesOwned = false;
+    int activesDay = -1;
+    std::vector<std::string> actives;
     int lastPoachDay = -100;
     // #40 A2 the expiring-contracts stop: the team's decision for each expiring player this league year
     // (player -> re-sign | tag | tender | let walk), cleared at the new league year
@@ -759,10 +765,18 @@ struct RosterPolicy {
     int offseasonFloor = 70; // London fix: from the draft to the cut-down an AI team keeps at least this many (and every group's minimum)
     double injuriesPerTeamPerGame = 1.6;
     std::vector<std::pair<int, double>> injuryGamesOut;
+    Json cover; // the roster-cover methodology (Rob 2026-12-08; docs/design/roster-injury-methodology.md): policy.json "cover"
 };
 RosterPolicy load_roster_policy(const DataDir& dir);
 
 struct TradeProposal; // trades.h
+// Roster cover (Rob 2026-12-09, methodology section 9): a move the staff would make for a team, which a game session
+// can hold for the user. ir: put the hurt player (playerId) on IR. sign: fill a lasting hole at `group`; playerId is the
+// staff's pick, options every choice offered (his practice squad first, then free agents).
+struct CoverMove {
+    std::string kind, team, playerId, group;
+    std::vector<std::string> options;
+};
 // #81 A3 (fa_pool.h): a shortlist; the defaults are free_agents, prospects and emergency, plus lists you make (custom)
 struct Shortlist {
     struct Entry {
@@ -1129,6 +1143,10 @@ public:
     int unsignedRetired = 0, unsignedRetired31 = 0;
     int futuresSigned = 0, futuresFromPool = 0, futuresTeams = 0;
     int offseasonFloorSignings = 0; // London fix (soak)
+    // roster cover (Rob 2026-12-08; soak counters, running totals; dressed: actives a regular-season team-game -> count)
+    int coverTeamGames = 0, coverElevations = 0, coverPromoted = 0, coverSigned = 0, coverReleased = 0, coverStashed = 0;
+    int psRestocked = 0, campBodies = 0, campSwaps = 0, irPlacedInSeason = 0, heldWeeks = 0, heldPlayers = 0;
+    std::map<int, int> dressed;
     // queue 20 nagging injuries, soak counters (games are spell lengths, injury day to healthy)
     int minorModInjuries = 0, nagRolled = 0, nagExtensions = 0, nagAggravated = 0, nagSpellsPlayed = 0, nagSpellsRested = 0, minorModSpells = 0;
     double nagGamesPlayed = 0, nagGamesRested = 0, nagStartPlayed = 0, nagStartRested = 0, longestMinorModSpell = 0;
@@ -1141,7 +1159,8 @@ public:
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
     int nextOfferId = 0;
     std::string userTeam;
-    bool depthGameDay = false; // a game day's charts are up (depth.h GameDayCharts): your chart's holes are covered for the game
+    bool depthGameDay = false;
+    int morningDay = -1; // the game-day morning (the doctor's report, the practice week, elevations) ran today (Rob 2026-12-08) // a game day's charts are up (depth.h GameDayCharts): your chart's holes are covered for the game
     // #40 A11 the delegated GM's limits per team (deals beyond come to you)
     struct DelegationLimits {
         bool on = true;
@@ -1363,6 +1382,8 @@ public:
     // ui-prototype: free-agent bidding - true = `team`'s own staff don't make or raise its offer to this player (the
     // human has taken that bid over). Only that team: other teams still bid.
     std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
+    // ui-prototype: roster cover (Rob 2026-12-09) - true = the move waits for the human (a to-do); false = the staff make it
+    std::function<bool(World&, const CoverMove&)> coverGate;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);
@@ -1396,6 +1417,16 @@ public:
 
 private:
     std::unordered_map<std::string, std::size_t> idx_;
+};
+
+// While one is alive on this thread, World::on_team (const) and World::count for that World answer from a list made once
+// a team and status. Only for a stretch that reads the world and changes nothing it reads: the answers are the same.
+struct RosterHold {
+    explicit RosterHold(const World& w);
+    ~RosterHold();
+    RosterHold(const RosterHold&) = delete;
+    RosterHold& operator=(const RosterHold&) = delete;
+    bool owner;
 };
 
 } // namespace fmgmt

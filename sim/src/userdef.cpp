@@ -154,6 +154,7 @@ void PassPlay::user_defence(const Input& in, std::vector<BodyInput>& frame)
         user_ball_kind_ = (pressed & kButtonFourth) ? 1 : (pressed & kButtonTertiary) ? 2 : 3;
     }
     if (!in_air && (pressed & kButtonTertiary)) user_dive(); // (with the ball in the air X is the swat)
+    if (contact_) contact_->set_human(user_def_); // he dives with the button only (rulebook 18: the AI dive skips him)
     const Body& b = w_.body(user_def_);
     // On the ground, or holding on to the carrier: the tackle plays out as the sim has it.
     if (b.is_down() || (contact_ && contact_->gripping(user_def_))) return;
@@ -172,7 +173,7 @@ void PassPlay::user_dive()
     if (d.is_down()) return;
     if (phase_ == PlayPhase::Dropback && !is_run() && setup_.full_line && !held_by_blocker(user_def_)) {
         const Body& q = w_.body(qb_);
-        const Scalar gap = length(d.pos - q.pos) - (d.params.radius + q.params.radius);
+        const Scalar gap = length(d.pos - q.pos) - (2 * kContactRadius);
         if (gap <= kDiveReach) {
             if (rng01() < clamp(1 - kDiveQbFall * max(Scalar(0), gap), kDiveQbMin, kDiveQbMax)) {
                 sack_by(user_def_);
@@ -227,7 +228,7 @@ void PassPlay::user_hit_after(BodyId receiver)
     if (dist < kUserHitReach) {
         if (contact_) contact_->hold_off(user_def_, kUserHitWhiff);
         report_.user_hit_missed = 1;
-    } else if (dist - (d.params.radius + r.params.radius) <= kDiveReach) {
+    } else if (dist - (2 * kContactRadius) <= kDiveReach) {
         w_.knock_down(user_def_);
         report_.user_hit_missed = 2;
     }

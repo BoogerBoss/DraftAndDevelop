@@ -21,12 +21,12 @@ using namespace fmgmt;
 
 namespace {
 
-// What to take out (bits): 1 acceleration, 2 agility, 4 change of direction, 8 the rushers' speed back to the average.
+// What to take out (bits): 1 acceleration, 2 quickness, 4 change of direction, 8 the rushers' speed back to the average.
 int g_mask = 15;
 template <class R> void strip(R& r)
 {
     if (g_mask & 1) r.acceleration = -1;
-    if (g_mask & 2) r.agility = -1;
+    if (g_mask & 2) r.quickness = -1;
     if (g_mask & 4) r.change_of_direction = -1;
 }
 // A rusher as the bridge sent him before the step: his card speed averaged with his card acceleration.
@@ -101,20 +101,20 @@ TEST_CASE("movement ratings league check (#89 13-15)" * doctest::skip())
     World& w = f.w();
     build_all_depth_charts(w);
     const auto& teams = w.L.teams;
-    // The sent (position-relative) ratings, averaged over each group's rostered players: about 75 if the means fit.
+    // The sent ratings (as is since #184), averaged over each group's rostered players.
     {
         std::map<std::string, std::array<double, 4>> m; // group -> sums of the three, count
         for (const auto& t : teams)
             for (const Player* p : w.on_team(t.id, Status::Roster)) {
                 const sim_team_detail::Reader x{w, *p};
                 auto& a = m[p->group];
-                a[0] += x.move("acceleration");
-                a[1] += x.move("agility");
-                a[2] += x.move("change_of_direction");
+                a[0] += x.r("acceleration");
+                a[1] += x.r("quickness");
+                a[2] += x.r("change_of_direction");
                 a[3] += 1;
             }
         for (const auto& [g, a] : m)
-            std::printf("  %-5s sent: acceleration %5.1f  agility %5.1f  change of direction %5.1f  (%d players)\n", g.c_str(), a[0] / a[3], a[1] / a[3], a[2] / a[3], int(a[3]));
+            std::printf("  %-5s sent: acceleration %5.1f  quickness %5.1f  change of direction %5.1f  (%d players)\n", g.c_str(), a[0] / a[3], a[1] / a[3], a[2] / a[3], int(a[3]));
     }
     Totals with, without;
 #pragma warning(suppress : 4996)

@@ -1,0 +1,55 @@
+{
+  // #184 rating scout lines ("what the scout says"; person-bible). Read through the scout's per-rating estimate, so a
+  // line never contradicts his band. Five bands: [solid (+3 to 5), plus (+6 or more, below elite), rare (at or past
+  // elite), a beat slow (-3 to 5), minus (-6 or more)].
+  // basis "roll": against his position's typical from the physical roll (person-rolls.json; elite = its elite).
+  // basis "league": against his position group's league average (rostered players; elite = the group's top 2.5 %).
+  //   (Items 61, 63, 69, 72 name the league basis; the technical lines don't say: the league basis too, flagged.)
+  // A rating gets a line only when his role weights it (physical ratings: always); the `maxLines` furthest from the
+  // basis are kept.
+  "solid": 3, "plus": 6, "maxLines": 6,
+  "lines": [
+    { "rating": "speed",               "basis": "roll", "bands": ["Solid speed", "Runs well", "Rare top-end speed", "A step slow", "Lacks long speed"] },
+    { "rating": "acceleration",        "basis": "roll", "bands": ["Decent burst", "Gets up to speed in a hurry", "Explosive burst", "A beat slow to get going", "Slow to build up speed"] },
+    { "rating": "quickness",           "basis": "roll", "bands": ["Decent feet in tight spaces", "Sudden feet", "Elite feet in tight spaces", "Feet a beat slow in tight spaces", "Heavy-footed"] },
+    { "rating": "change_of_direction", "basis": "roll", "bands": ["Can redirect at speed", "Changes direction well at speed", "Stops and cuts at full speed without losing a step", "Loses a step when he redirects", "Struggles to redirect at speed"] },
+    { "rating": "balance",             "basis": "roll", "bands": ["Stays up through glancing contact", "Keeps his feet through contact", "Almost never goes down on first contact", "Goes down a little easily", "Goes down on first contact"] },
+    { "rating": "strength",            "basis": "roll", "bands": ["Adequate strength", "Plays strong", "Rare raw power", "Could use more strength", "Lacks functional strength"] },
+    { "rating": "jumping",             "basis": "roll", "bands": ["Can jump a little", "Elevates well", "Rare leaping ability", "Limited leaper", "Plays below the rim"] },
+    { "rating": "stamina",             "basis": "roll", "bands": ["Decent conditioning", "Holds up late in games", "Rare endurance", "Fades a little late", "Wears down quickly"] },
+    { "rating": "toughness",           "basis": "roll", "bands": ["Holds up to contact", "Takes a pounding well", "Shrugs off punishment", "Feels the hits a little", "Wears down under contact"] },
+    { "rating": "arm_strength",        "basis": "roll", "bands": ["Good arm", "Live arm", "Cannon", "Limited arm", "Can't push it downfield"] },
+
+    { "rating": "trigger",             "basis": "league", "bands": ["Reacts in time", "Quick to react", "Reacts instantly", "A beat late to react", "Always a step behind the play"] },
+    { "rating": "reading_offense",     "basis": "league", "bands": ["Sorts out run and pass in time", "Reads his keys quickly", "Diagnoses plays instantly", "A beat slow to read his keys", "Bites on everything"] },
+    { "rating": "reading_defense",     "basis": "league", "bands": ["Reads the defense in time", "Quick to read the defense", "Sees the whole field", "Slow to read the defense", "Fooled by the defense"] },
+    { "rating": "scheme_discipline",   "basis": "league", "bands": ["Mostly sound", "Detailed and disciplined", "Does every little thing right", "Sloppy with the details", "Undisciplined"] },
+    { "rating": "pre_snap",            "basis": "league", "bands": ["Gets everyone lined up", "Sharp with his pre-snap reads", "Has the answers before the snap", "Sometimes fooled by the look", "Lost before the snap"] },
+
+    { "rating": "man_coverage",        "basis": "league", "bands": ["Stays in phase", "Sticky in man", "Blankets his man", "Gives up leverage", "Gets lost in man"] },
+    { "rating": "pocket_presence",     "basis": "league", "bands": ["Comfortable in the pocket", "Climbs the pocket under pressure", "Unflappable in the pocket", "Gets happy feet", "Sees ghosts"] },
+    { "rating": "progressions",        "basis": "league", "bands": ["Works through his reads", "Gets through progressions quickly", "Elite processor", "Slow through his reads", "Locks onto his first read"] },
+    { "rating": "short_accuracy",      "basis": "league", "bands": ["Accurate underneath", "Puts it on the numbers", "Surgical underneath", "Scattershot underneath", "Misses easy throws"] },
+    { "rating": "medium_accuracy",     "basis": "league", "bands": ["Accurate over the middle", "Throws receivers open", "Elite intermediate accuracy", "Erratic at intermediate depth", "Sprays it over the middle"] },
+    { "rating": "deep_accuracy",       "basis": "league", "bands": ["Throws a catchable deep ball", "Drops it in the bucket", "Elite deep ball", "Deep ball wanders", "Can't hit the deep ball"] },
+    { "rating": "throw_on_run",        "basis": "league", "bands": ["Accurate on the move", "Makes throws on the run", "Elite off-platform", "Needs his feet set", "Erratic on the move"] },
+    { "rating": "throw_under_pressure","basis": "league", "bands": ["Stands in and delivers", "Throws well under duress", "Delivers in a phone booth", "Mechanics break down under pressure", "Falls apart when hit"] },
+    { "rating": "play_fake",           "basis": "league", "bands": ["Sells the fake", "Convincing play-action", "Play-fake magician", "Lazy fakes", "His fakes fool no one"] },
+    { "rating": "break_sack",          "basis": "league", "bands": ["Hard to bring down in the pocket", "Shrugs off rushers", "Escape artist", "Goes down easily", "Goes down at first contact"] },
+    { "rating": "release_speed",       "basis": "league", "bands": ["Good release", "Quick release", "Lightning release", "Slight windup", "Long, slow windup"] },
+    { "rating": "ball_security",       "basis": "league", "bands": ["Secure with the ball", "Rarely puts it on the ground", "Elite ball security", "Loose with the ball", "Fumble-prone"] },
+    { "rating": "vision",              "basis": "league", "bands": ["Sees the hole", "Patient, finds the crease", "Elite vision", "Misses cutbacks", "Runs into his own blockers"] },
+    { "rating": "break_tackle",        "basis": "league", "bands": ["Breaks arm tackles", "Hard to bring down", "Runs through tacklers", "Goes down on first contact", "Arm-tackle magnet"] },
+    { "rating": "leg_drive",           "basis": "league", "bands": ["Falls forward", "Moves the pile", "Pile mover", "Stops on contact", "No push after contact"] },
+    { "rating": "stiff_arm",           "basis": "league", "bands": ["Good stiff arm", "Keeps tacklers off him", "Vicious stiff arm", "Weak stiff arm", "Never uses his off hand"] },
+    { "rating": "catching",            "basis": "league", "bands": ["Reliable hands", "Natural hands catcher", "Elite hands", "Body catcher", "Drops the easy ones"] },
+    { "rating": "catch_in_traffic",    "basis": "league", "bands": ["Strong hands in traffic", "Holds on through contact", "Catches through anything", "Loses it to the punch", "Drops it when hit"] },
+    { "rating": "acrobatic_catch",     "basis": "league", "bands": ["Adjusts to bad balls", "Makes the circus catch", "80-20 ball winner", "Loses 50-50 balls", "Only catches it in stride"] },
+    { "rating": "short_routes",        "basis": "league", "bands": ["Sharp underneath", "Separates underneath", "Elite short route runner", "Rounds off his short breaks", "Can't separate underneath"] },
+    { "rating": "medium_routes",       "basis": "league", "bands": ["Clean intermediate routes", "Wins at the break", "Elite intermediate route runner", "Drifts on his breaks", "Easy to sit on"] },
+    { "rating": "deep_routes",         "basis": "league", "bands": ["Stacks defenders", "Gets on top", "Elite vertical route runner", "Telegraphs the deep route", "Never gets on top"] },
+    { "rating": "release",             "basis": "league", "bands": ["Clean off the line", "Beats press", "Elite release package", "Struggles with press", "Gets jammed up at the line"] }
+  ],
+  // #184 21: hands against his body group's average (the workout's reading)
+  "hands": { "at": 0.75, "big": "Big hands", "small": "Small hands" }
+}

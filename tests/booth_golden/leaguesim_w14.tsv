@@ -1,0 +1,626 @@
+play	quarter	clock	event	speaker	slot	rule	variant	text
+-1	1	15:00	GameOpen	Quinn	segment	seg.open.week	2	Week fourteen, and we're at Five Boroughs Stadium, home of the New York Skyline. The Pittsburgh Forge are the visitors today. I'm Quinn Marlow, alongside Dale Harmon.
+-1	1	15:00	OpenStakes	Quinn	segment	stakes.chase.sellout	0	The Forge hold a playoff spot, the Skyline are chasing one, and they have sold out every home game to see games like this.
+-1	1	15:00	Story	Quinn	story	place.said.turf	0	The Skyline play on artificial turf here. That makes it a fast track. Every cut holds and the ball takes a true bounce, so the quickest players on the field look even quicker.
+-1	1	15:00	Story	Quinn	story	preview.diff.other	0	The Forge are ten and two, and they've outscored opponents by one hundred and fifty-eight points. The Skyline come in at six, five and one.
+-1	1	15:00	StoryFollow	Harmon	follow	preview.so_what.worse	0	They have the crowd, and that can keep it closer than the records say.
+-1	1	15:00	Story	Quinn	story	missing	0	The Skyline are a starter short today: Stefan Coleell, their starting receiver, is out with a chest injury.
+-1	1	15:00	StoryFollow	Harmon	follow	missing.sub	1	Trenton Batts starts in Coleell's place. If I'm the Forge, I make him prove it on the first series.
+-1	1	15:00	Story	Quinn	story	missing.again	1	The Forge have an absence of their own. Tony Hughes, their starting tight end, is out with a hand injury.
+-1	1	15:00	StoryFollow	Harmon	follow	missing.sub	0	Watch where the Skyline go on their first few plays: right at Keron Chapman, who starts for Hughes.
+-1	1	15:00	OpenHandoff	Quinn	segment	open.handoff	0	Injuries aside, Dale, where's this one won?
+-1	1	15:00	SegmentFollow	Harmon	segment	seg.open.analyst.qbs	0	Turnovers. Carlos Birchland has thrown nine interceptions, Connor Deanbrook only four, and each interception hands the other side a short field.
+0	1	15:00	KickoffSet	Quinn	segment	koset.open	2	The Skyline start with the ball. Uchenna Spencer kicks off for Pittsburgh.
+0	1	15:00	Kickoff	Quinn	kick	ko.return	3	Wesridge up the middle... stopped at the Skyline thirty-four.
+1	1	15:00	Story	Quinn	story	story.qb.hot	0	Connor Deanbrook, the New York quarterback, has twenty-two touchdowns and only four interceptions.
+1	1	15:00	StoryFollow	Harmon	follow	story.qb.pick	1	The Skyline spent the fourteenth overall pick a year ago on Deanbrook, and they've handed him the offense.
+1	1	15:00	PreSnap	Quinn	set-up	pre.first10	3	New drive for them, first and ten at the Skyline thirty-four.
+1	1	15:00	PlayCall	Quinn	live	call.pass.incomplete	1	Incomplete, on the left, for Batts.
+2	1	14:58	PreSnap	Quinn	set-up	pre.second.manageable	2	Second and ten for Deanbrook. Four or five yards here keeps the Skyline out of third and long.
+2	1	14:58	PlayCall	Quinn	live	call.pass.short.quick	5	In and out of Deanbrook's hands. Skinner, a nice gain.
+2	1	14:58	Result	Quinn	result	res.first.spot	6	Enough for the first. Down at the Skyline forty-six.
+2	1	14:58	Analyst	Harmon	analyst	bd.cov.soft	2	Against quarters, Skinner found the space on the hitch. Bryant was the closest defender and never got there.
+3	1	14:14	PreSnap	Quinn	set-up	pre.any.after_spot	9	Here's first and ten for the Skyline.
+3	1	14:14	PlayCall	Quinn	live	call.pass.incomplete.pressured	0	Pressure on Deanbrook... incomplete for McKenzie.
+3	1	14:14	Analyst	Harmon	analyst	an.pressure.incomplete	6	I think the Forge will keep rushing that way. They got to Deanbrook before McKenzie came open.
+3	1	14:14	Injury	Quinn	injury	inj.down.contact.away	0	Away from the ball, Kearius Weber is down for them. Looks like the ribs.
+4	1	14:12	PreSnap	Quinn	set-up	pre.second.long	2	The Skyline have second and ten at their own forty-six.
+4	1	14:12	PlayCall	Quinn	live	call.pass.short.quick	0	Quick to McKenzie on the flat. No gain.
+4	1	14:12	Result	Quinn	result	res.third.long	5	Long way to go now: third and ten.
+4	1	14:12	Angle	Harmon	angle	ang.ties.college	0	Malakai McKenzie and Ignacio Graves were teammates at Bayou Teche University.
+5	1	13:32	PreSnap	Quinn	set-up	pre.third.first	0	Third and ten, the first third down of the day for New York.
+5	1	13:32	PlayCall	Quinn	live	call.pass.checkdown	1	Down to Justice, the outlet. Picks up five.
+5	1	13:32	Result	Quinn	result	res.fourth	1	That leaves fourth and five for the Skyline.
+5	1	13:32	Interview	Quinn	interview	iv.rookie	0	Quincy Justice is a rookie. He told us this week the speed of the Football League of America is the biggest jump from college.
+5	1	13:32	Injury	Quinn	injury	inj.down.noncontact	2	No contact there, and Shanonte Fleet is down for the Forge. He's grabbing at his thigh.
+6	1	12:49	Punt	Quinn	kick	punt.inside20	1	Harlan drops it inside the twenty, at the Forge sixteen.
+7	1	12:41	CoachInterview	Quinn	interview	civ.pass	1	The Forge head coach, Ramon Granwood, told us this is Carlos Birchland's offense. They are sixth in passing.
+7	1	12:41	Story	Quinn	story	story.qb.near	1	The Pittsburgh quarterback, Carlos Birchland, is two hundred and thirty yards from four thousand on the season.
+7	1	12:41	PreSnap	Quinn	set-up	pre.first10	6	From their own sixteen, the Forge start a new drive.
+7	1	12:41	PlayCall	Quinn	live	call.run.down.wrapped	0	Pele inside, off the right guard. Morales wraps him up. Picks up three.
+7	1	12:41	Result	Quinn	result	res.next	9	They'll spot it at the nineteen.
+7	1	12:41	Interview	Quinn	interview	iv.rookie	1	The rookie Gage Pele told us this week the Forge veterans have been on him every day, and he's glad of it.
+8	1	12:01	PreSnap	Quinn	set-up	pre.any.after_spot	1	Second and seven for Pittsburgh.
+8	1	12:01	PlayCall	Quinn	live	call.pass.short	13	Birchland finds Jimenez underneath. Picks up five.
+8	1	12:01	Result	Quinn	result	res.third.short	0	That sets up third and two.
+8	1	12:01	Angle	Harmon	angle	ang.season_form.near	1	That leaves Darsean Jimenez fourteen yards short of fifteen hundred on the season, with the rest of this game to close it.
+8	1	12:01	Injury	Quinn	injury	inj.down.serious	1	Players from both teams are taking a knee around Alvin Chatman, a defensive lineman. The Skyline have the cart out.
+9	1	11:19	Penalty	Quinn	flag	pen.false_start.who	5	Flag on Horne. He was off before the ball.
+9	1	11:19	PenaltyRef	Referee	referee	ref.presnap	0	False start, number sixty-six, offense. Five-yard penalty. Repeat third down.
+10	1	11:19	InjuryUpdate	Quinn	injury	injup.out.sub	0	Word from the Skyline sideline: Chatman is out with a rib injury. Gavin Barkwin is in for him.
+10	1	11:19	InjuryUpdateFollow	Harmon	follow	injuf.sub	1	Barkwin coming in cold off the bench is hard. I'd expect the Forge to find him early.
+10	1	11:19	PreSnap	Quinn	set-up	pre.third.medium	1	Third and seven for Pittsburgh, from the Forge nineteen.
+10	1	11:19	PlayCall	Quinn	live	call.catch.down.hit	3	Birchland to Jimenez on the right. Wooten hits him hard. A catch for five yards.
+10	1	11:19	Result	Quinn	result	res.next	8	Next snap from the twenty-four.
+10	1	11:19	Analyst	Harmon	analyst	an.third.short_of_line	4	Jimenez catches it, and fourth down comes anyway. The Skyline were waiting at the marker.
+11	1	10:38	Punt	Quinn	kick	punt.return	2	Punt from Greybrook... Wesridge takes it to the Skyline forty-one.
+12	1	10:30	Story	Quinn	story	story.season.won_last.after_preview	1	Last time out, the Skyline beat the Founders, thirty-one to nineteen.
+12	1	10:30	PreSnap	Quinn	set-up	pre.first10	2	The Skyline take over at their own forty-one.
+12	1	10:30	PlayCall	Quinn	live	call.pass.breakup	3	For McKenzie... Pryce gets there in time.
+12	1	10:30	Tally	Quinn	tally	tally.qb	4	On the day, Deanbrook is three of six for seventeen yards.
+13	1	10:28	PreSnap	Quinn	set-up	pre.second.long	3	From the Skyline forty-one, second and ten for Deanbrook.
+13	1	10:28	PlayCall	Quinn	live	call.run.stuffed.tackler	9	Stuffed by Nunez! No gain.
+13	1	10:28	Result	Quinn	result	res.third.long	1	Third and ten coming up.
+13	1	10:28	Angle	Quinn	angle	ang.roster.pick	1	The Skyline took Giovanni Evans with the thirty-second overall pick in this year's draft.
+13	1	10:28	Analyst	Harmon	analyst	an.run.stuff.back	3	Watch the hole open on the replay. Evans cuts away from it.
+14	1	10:12	PreSnap	Quinn	set-up	pre.third.long.after_spot	1	Long yardage for New York: third and ten.
+14	1	10:12	PlayCall	Quinn	live	call.pass.short_of_line	2	Caught by McKenzie, not enough. Picks up six.
+14	1	10:12	Result	Quinn	result	res.fourth	0	That brings up fourth and four.
+14	1	10:12	Analyst	Harmon	analyst	an.man.cross	2	I chased crossers in man for eleven years. Once you're a step behind you never catch up, and the man on McKenzie was a step behind.
+15	1	9:29	Punt	Quinn	kick	punt.inside20	0	Harlan punts... and it's downed at the Forge twelve. A long field for the Forge.
+16	1	9:21	Penalty	Quinn	flag	pen.false_start.who	1	A flag before the snap, and it's Edwood on the Pittsburgh line.
+16	1	9:21	PenaltyRef	Referee	referee	ref.presnap	0	False start, number seventy-one, offense. Five-yard penalty. Repeat first down.
+17	1	9:21	PreSnap	Quinn	set-up	pre.first.long	0	First and fifteen after the flag, back at the Forge seven.
+17	1	9:21	PlayCall	Quinn	live	call.pass.contested.cov	5	Jimenez fights Wooten for it... and comes away with it! Picks up thirty-one.
+17	1	9:21	Result	Quinn	result	res.first.spot	3	That's a first down, at the Forge thirty-eight.
+17	1	9:21	Analyst	Harmon	analyst	bd.align.big	1	The Skyline had a man out of position before the snap. The Forge went right through the hole it left.
+18	1	8:37	Milestone	Quinn	story	ang.milestone	1	Darsean Jimenez reaches fifteen hundred receiving yards on the season.
+18	1	8:37	PreSnap	Quinn	set-up	pre.any.after_spot	2	The Forge, first and ten.
+18	1	8:37	Personnel	Quinn	personnel	pers.heavy	4	A bigger group for Pittsburgh, two tight ends.
+18	1	8:37	PlayCall	Quinn	live	call.pass.short.quick	1	Out fast to Jimenez. A gain of fourteen.
+18	1	8:37	Result	Quinn	result	res.today.rec.cross.first	3	Chains move. Jimenez has fifty-five yards on the day.
+18	1	8:37	Interview	Quinn	interview	iv.contract	0	Jimenez is in the last year of his contract. He told us this week he isn't thinking about it.
+19	1	7:56	Penalty	Quinn	flag	pen.offside.who	4	Flag on Ingram: he guessed the snap count and guessed wrong.
+19	1	7:56	PenaltyRef	Referee	referee	ref.presnap	0	Offside, number fifty-one, defense. Five-yard penalty. Repeat first down.
+20	1	7:56	PreSnap	Quinn	set-up	pre.any	6	From the Skyline forty-three, the Forge have first and five.
+20	1	7:56	PlayCall	Quinn	live	call.pass.incomplete	15	Shaffer, toward the right sideline... incomplete.
+21	1	7:53	PreSnap	Quinn	set-up	pre.any	8	The Forge have second and five at the Skyline forty-three.
+21	1	7:53	Read	Harmon	analyst	read.light	1	Big personnel for them, five in the box for the Skyline. That's a run look.
+21	1	7:53	PlayCall	Quinn	live	call.pass.incomplete	8	Pass on the left for Wyatt, incomplete.
+22	1	7:50	PreSnap	Quinn	set-up	pre.third.medium	3	Third and five at the Skyline forty-three. A stop, and the Skyline can get off the field.
+22	1	7:50	PlayCall	Quinn	live	call.catch.down.hit	1	Jimenez hangs on toward the right sideline as Wooten unloads! A catch for four yards.
+22	1	7:50	Result	Quinn	result	res.fourth.short	2	Fourth and one. That's going-for-it distance.
+22	1	7:50	Tally	Quinn	tally	tally.drive	0	Five plays on this drive now, forty-nine yards.
+23	1	7:08	FieldGoal	Quinn	kick	fg.miss	0	Spencer from fifty-six... no good.
+24	1	7:03	InjuryUpdate	Quinn	injury	injup.back	3	Weber returns for the Forge, after the trainers looked at his ribs.
+24	1	7:03	PreSnap	Quinn	set-up	pre.first10	8	First and ten, the Skyline at their own forty-six to start the drive.
+24	1	7:03	PlayCall	Quinn	live	call.run.down.dragged	3	Justice inside, off the right guard, until Brathwaite hauls him down. A gain of three.
+24	1	7:03	Result	Quinn	result	res.next	5	The ball's at the Skyline forty-nine.
+25	1	6:23	PreSnap	Quinn	set-up	pre.any.after_spot	6	Next for the Skyline: second and seven.
+25	1	6:23	PlayCall	Quinn	live	call.pass.breakup	8	Thrown for Evans... Blanchard swats it down!
+25	1	6:23	Analyst	Harmon	analyst	an.breakup	0	Blanchard got a hand in at the last moment, and Evans never secured it.
+25	1	6:23	AnalystMore	Harmon	analyst	more.third.long	0	Third and seven now. On a down like that the Forge can rush four, drop seven, and tackle short of the marker.
+26	1	6:20	PreSnap	Quinn	set-up	pre.third.said.medium	3	The Skyline need a completion past the marker.
+26	1	6:20	PlayCall	Quinn	live	call.pass.td.long	1	Evans has it, and he's gone! Fifty-one yards, touchdown!
+26	1	6:20	Result	Quinn	result	res.td	3	Touchdown. It's six to nothing, Skyline.
+26	1	6:20	Analyst	Harmon	analyst	bd.read.late	2	Deanbrook didn't panic when the first read wasn't there. By the time Bryant turned around, Evans was open.
+26	1	6:20	Angle	Harmon	angle	ang.background	2	Giovanni Evans made that one. He's a rookie out of Gulfstream University.
+27	1	6:20	ExtraPoint	Quinn	kick	xp.good	0	Kelcott's extra point is good.
+28	1	6:08	Kickoff	Quinn	kick	ko.return	1	Baker fields it. About fifteen yards on the return.
+29	1	6:08	Story	Quinn	story	story.season.lost_last.after_preview	0	The Forge come in off a twenty to sixteen loss to the Freedom.
+29	1	6:08	PreSnap	Quinn	set-up	pre.first10	4	Birchland and the Forge start from their own eighteen.
+29	1	6:08	Personnel	Quinn	personnel	pers.heavy	0	They go heavy: two tight ends.
+29	1	6:08	PlayCall	Quinn	live	call.pass.near.first	1	Chapman, for about ten, maybe eleven yards. The spot gives him the first.
+29	1	6:08	Result	Quinn	result	res.first.spot	2	Moves the chains, to the twenty-nine.
+29	1	6:08	Analyst	Harmon	analyst	bd.cov.tight	1	Shawsley did his job: in position, on the hip. Chapman still came down with it.
+30	1	5:28	PreSnap	Quinn	set-up	pre.any.after_spot	10	First and ten, the Forge with the ball.
+30	1	5:28	PlayCall	Quinn	live	call.pass.screen.route	0	Screen set... Chapman has it. A gain of seven.
+30	1	5:28	Result	Quinn	result	res.second.short	2	To the Forge thirty-six. Second and short.
+30	1	5:28	Tally	Quinn	tally	tally.catch	4	Chapman's second catch of the day. Eighteen yards now.
+31	1	4:47	PreSnap	Quinn	set-up	pre.second.short.after_spot	0	Second and three. The Forge have two downs to get it.
+31	1	4:47	PlayCall	Quinn	live	call.run	5	Pele with it, no gain.
+31	1	4:47	Result	Quinn	result	res.next	3	They'll mark it at the Forge thirty-six.
+31	1	4:47	Angle	Quinn	angle	ang.roster.pick	0	That's Gage Pele, the thirteenth overall pick in this year's draft.
+32	1	4:07	PreSnap	Quinn	set-up	pre.third.medium.after_spot	3	Third and three. The Forge need it to keep the drive going.
+32	1	4:07	PlayCall	Quinn	live	call.pass.third.conv.short	9	First down! Shaffer on a drag. Picks up seven.
+32	1	4:07	Result	Quinn	result	res.first.called	0	At the Forge forty-three.
+32	1	4:07	Analyst	Harmon	analyst	bd.read.late	0	Watch Birchland's eyes. First look covered, second look covered, and he stays with it until Shaffer comes open.
+33	1	3:25	PreSnap	Quinn	set-up	pre.any.after_spot	3	First and ten for Birchland.
+33	1	3:25	PlayCall	Quinn	live	call.pass.int.deep	2	Downfield... Wooten comes down with it! Intercepted!
+33	1	3:25	Result	Quinn	result	res.turnover	4	The ball goes to New York.
+33	1	3:25	Analyst	Harmon	analyst	cb.careless	0	That's what worried me before kickoff: Birchland and the interceptions. Wooten takes this one away.
+33	1	3:25	Angle	Harmon	angle	ang.background	0	That's Jackson Wooten, a rookie out of Canadian Breaks University, five-ten, one eighty-eight.
+33	1	3:20	Momentum	Quinn	note	mom.rolling.home	1	The Skyline have the home crowd going, and the Forge are hearing it.
+34	1	3:20	PreSnap	Quinn	set-up	pre.first10	5	The Skyline begin at the Forge forty-three, first and ten.
+34	1	3:20	PlayCall	Quinn	live	call.run.gap.big	5	Evans finds a seam around right end! Picks up twelve!
+34	1	3:20	Result	Quinn	result	res.first.spot	0	First down at the thirty-one.
+34	1	3:20	Analyst	Harmon	analyst	an.run.move	0	The stiff-arm from Evans made that run. Without it, he's down a lot sooner.
+35	1	2:37	InjuryUpdate	Quinn	injury	injup.out.sub	2	The Forge rule Shanonte Fleet out, a thigh injury. That means more snaps for Oliver Pryce.
+35	1	2:37	InjuryUpdateFollow	Harmon	follow	injuf.sub.played	0	Oliver Pryce has played some today already, so he isn't coming in cold. The Skyline will still test him.
+35	1	2:37	PreSnap	Quinn	set-up	pre.any.after_spot	8	First and ten coming up for them.
+35	1	2:37	PlayCall	Quinn	live	call.pass.incomplete.deep	1	Deanbrook goes long for Dalward... incomplete.
+36	1	2:31	Timeout	Quinn	timeout	to.early.def	1	The Pittsburgh defense calls time before second and ten. That's their first of the half.
+36	1	2:31	PreSnap	Quinn	set-up	pre.said	0	Deanbrook and the Skyline line up again.
+36	1	2:31	PlayCall	Quinn	live	call.scramble.slide	3	Deanbrook picks up four yards and slides.
+36	1	2:31	Result	Quinn	result	res.next	4	That puts the ball at the twenty-seven.
+36	1	2:31	Angle	Harmon	angle	ang.ties.college	1	Connor Deanbrook and Malachi Paige go back to college: they played together at Heartwood University.
+37	1	1:49	PreSnap	Quinn	set-up	pre.third.qb.bad	2	Third and six. Third down has been a problem for New York: one of three today.
+37	1	1:49	PlayCall	Quinn	live	call.pass.incomplete.third	8	Third down falls incomplete. Deanbrook wanted Dalward.
+37	1	1:49	Result	Quinn	result	res.fourth.decision	2	Fourth and six. Kick it, or go for it?
+37	1	1:49	Tally	Quinn	tally	tally.score	2	Score check: the Skyline lead, seven to nothing.
+38	1	1:47	FieldGoal	Quinn	kick	fg.good.score	3	Kelcott's forty-four-yarder is good. They are up ten to nothing.
+39	1	1:42	Kickoff	Quinn	kick	ko.touchback	0	Into the end zone. Touchback, Forge ball at their own thirty-five.
+40	1	1:42	PreSnap	Quinn	set-up	pre.first10	0	The Forge start this drive at their own thirty-five. First and ten.
+40	1	1:42	PlayCall	Quinn	live	call.pass.short.yac	2	Jimenez on the out... finds room... to the Skyline forty-two!
+40	1	1:42	Result	Quinn	result	res.first.spot	9	Chains move. Spotted at the Skyline forty-two.
+40	1	1:42	Analyst	Harmon	analyst	bd.man.corner	1	That's Wooten, the cornerback, one-on-one with Jimenez and nobody over the top on that side. The receiver won.
+41	1	0:58	PreSnap	Quinn	set-up	pre.any.after_spot	5	Now first and ten.
+41	1	0:58	PlayCall	Quinn	live	call.run.down.wrapped	2	Pele inside, off the left guard... Shawsley brings him down. Good for three yards.
+41	1	0:58	Result	Quinn	result	res.next	6	Next snap from the Skyline thirty-nine.
+42	1	0:42	PreSnap	Quinn	set-up	pre.second.manageable	3	Second and seven. The Forge would take a short third down out of this snap.
+42	1	0:42	PlayCall	Quinn	live	call.run.stuffed.tackler	5	Skinner wraps up Pele right away. A loss of one.
+42	1	0:42	Result	Quinn	result	res.third.long	3	Third and eight for the Forge. A passing down.
+42	1	0:42	Analyst	Harmon	analyst	an.run.stuff.back	2	I'd want Pele to hit the hole the blocking gave him. He looked for something bigger and lost it.
+43	1	0:02	PreSnap	Quinn	set-up	pre.third.long.after_spot	3	Third and eight, and the Skyline know Birchland has to throw.
+43	1	0:02	PlayCall	Quinn	live	call.pass.incomplete.pressured	4	Under pressure, Birchland for Jimenez. Incomplete.
+43	1	0:02	Result	Quinn	result	res.fourth.decision	3	Fourth and eight. We'll see who comes out for the Forge.
+43	1	0:02	Analyst	Harmon	analyst	an.third.stop	3	I think Pittsburgh will see that cover three look again on third down. It worked against Birchland.
+44	1	0:00	QuarterEnd	Quinn	segment	seg.quarter.q1.lead	2	The Skyline have the early edge, ten to nothing, after one.
+44	1	0:00	SegmentFollow	Harmon	follow	seg.q1.follow.pass	0	Watch Carlos Birchland in the second quarter. Nine of thirteen for one hundred and seven yards so far, the most of anybody, and the defense across from him gets a full quarter to adjust.
+44	1	0:00	Elsewhere	Quinn	segment	elsewhere.now.rival_lost	1	The Freedom, a division rival of the Skyline, are behind the Blizzard at the end of the first, ten to seven.
+44	2	15:00	KickSetup	Quinn	kick	kset.quarter_open	2	The Forge open the second quarter by sending out Spencer. It's a fifty-seven-yard try.
+44	2	15:00	FieldGoal	Quinn	kick	fg.miss	3	From fifty-seven... it doesn't go through. No points for Pittsburgh.
+44	2	15:00	KickFollow	Harmon	follow	kf.fg.miss	0	Spencer misses from fifty-seven, and the Forge come away from a drive into field-goal range with nothing.
+45	2	14:55	PreSnap	Quinn	set-up	pre.score.ahead	2	Leading ten to nothing, the Skyline have it at their own forty-seven.
+45	2	14:55	PlayCall	Quinn	live	call.run.gap	3	Deanbrook gives to Evans, up the middle... a gain of five.
+45	2	14:55	Result	Quinn	result	res.next	2	Spotted at the Forge forty-eight.
+45	2	14:55	Analyst	Harmon	analyst	bd.run.blocked	2	Evans hit it up the middle without waiting. A back who trusts the blocking gets these yards.
+46	2	14:15	PreSnap	Quinn	set-up	pre.any.after_spot	7	On to second and five.
+46	2	14:15	PlayCall	Quinn	live	call.pass.short.yac	4	Little throw, big gain! Goldmont for eighteen yards!
+46	2	14:15	Flag	Quinn	flag	flag.seen.big	2	But wait. A flag, and it's on New York.
+46	2	14:15	Referee	Referee	referee	ref.call	0	Holding, number sixty-eight, offense. Ten-yard penalty. Repeat second down.
+46	2	14:15	Verdict	Harmon	analyst	flag.holding.why.big	2	Eighteen yards on the field, gone. That hold costs the Skyline a lot more than the penalty yards.
+46	2	14:15	FlagResult	Quinn	result	flagres.next	0	So it'll be second and fifteen, at the Skyline forty-two.
+47	2	13:30	PreSnap	Quinn	set-up	pre.said	2	Back to the line for Deanbrook.
+47	2	13:30	PlayCall	Quinn	live	call.pass.short.yac	0	Batts on a drag... turns it up... still going! Picks up nineteen!
+47	2	13:30	Result	Quinn	result	res.first.spot	8	First down, and the Skyline are at the Forge thirty-nine.
+47	2	13:30	Tally	Quinn	tally	tally.qb	2	Deanbrook's day so far: six of twelve for ninety-three yards.
+48	2	12:47	PreSnap	Quinn	set-up	pre.any.after_spot	4	Deanbrook and the Skyline, first and ten.
+48	2	12:47	PlayCall	Quinn	live	call.pass.near.first	6	Dalward lunges for about ten, maybe eleven yards. First down New York.
+48	2	12:47	Result	Quinn	result	res.today.first_catch.first	0	First down, on Dalward's first catch today.
+48	2	12:47	Analyst	Harmon	analyst	bd.cov.tight	0	Coverage doesn't get much tighter than Brathwaite had it. Dalward just won the ball.
+48	2	12:47	AnalystMore	Harmon	analyst	more.first.redzone	1	The field gets short for the Skyline now. Less room for the receivers, and the Forge safeties can sit on everything.
+49	2	12:04	PreSnap	Quinn	set-up	pre.any.after_spot	0	First and ten.
+49	2	12:04	PlayCall	Quinn	live	call.run.down.dragged	2	Pryce hangs on to Evans up the middle. Picks up three.
+49	2	12:04	Result	Quinn	result	res.next	0	Down at the twenty-five.
+49	2	12:04	Tally	Quinn	tally	tally.rush	2	Evans has twenty yards on the ground.
+50	2	11:24	PreSnap	Quinn	set-up	pre.any.after_spot	11	Second and seven for Deanbrook and the Skyline.
+50	2	11:24	PlayCall	Quinn	live	call.run.gap	11	Justice churns up the middle for five yards.
+50	2	11:24	Result	Quinn	result	res.third.short	3	Third and two for the Skyline. Short yardage.
+50	2	11:24	Tally	Quinn	tally	tally.drive	2	This drive: five plays, thirty-three yards.
+51	2	11:08	PreSnap	Quinn	set-up	pre.third.short.after_spot	1	Third and two. Get it, and the Skyline keep the ball.
+51	2	11:08	Personnel	Quinn	personnel	pers.short	1	They bring in two tight ends to get it.
+51	2	11:08	PlayCall	Quinn	live	call.pass.third.conv.short	1	Deanbrook hits Fuentes on third down. Enough! A gain of fourteen.
+51	2	11:08	Result	Quinn	result	res.today.qb.receivers.first	1	That moves the chains, and Fuentes makes it seven different receivers for Deanbrook today.
+51	2	11:08	Analyst	Harmon	analyst	an.quarters.short	1	Deanbrook saw four deep and took the short throw to Fuentes. Against quarters, that's the throw that's there.
+52	2	10:25	PreSnap	Quinn	set-up	pre.goal.after_spot	2	First and goal. The Forge are backed up to their own goal line.
+52	2	10:25	PlayCall	Quinn	live	call.pass.throwaway.pressured	4	Deanbrook won't take the sack. Throws it away.
+52	2	10:25	Flag	Quinn	flag	flag.seen.who.again	1	Flag down. They're looking at Midberg, again.
+52	2	10:25	Referee	Referee	referee	ref.call	0	Holding, number sixty-eight, offense. Ten-yard penalty. Repeat first down.
+52	2	10:25	Verdict	Harmon	analyst	verdict.who.again	1	Midberg again, the second time he's been flagged today, and it's costing New York.
+52	2	10:25	FlagResult	Quinn	result	flagres.next	1	That makes it first and goal, from the Forge sixteen.
+53	2	10:21	PreSnap	Quinn	set-up	pre.goal.said	0	The Skyline have four tries from here.
+53	2	10:21	PlayCall	Quinn	live	call.run.medium	8	Evans gets downhill. Good for four yards.
+53	2	10:21	Result	Quinn	result	res.next	1	Ball at the twelve.
+53	2	10:21	Injury	Quinn	injury	inj.down.contact	2	The Forge have Lucas Caudle down after the hit. It looks like the back.
+54	2	9:41	Penalty	Quinn	flag	pen.offside.who	1	A flag before the snap. Nunez was across early.
+54	2	9:41	PenaltyRef	Referee	referee	ref.presnap	0	Offside, number ninety-one, defense. Five-yard penalty. Repeat second down.
+55	2	9:41	PreSnap	Quinn	set-up	pre.goal	2	Second and goal at their own seven, the Forge backed up to their own goal line.
+55	2	9:41	PlayCall	Quinn	live	call.scramble.slide	1	Deanbrook takes off, gets a yard, gets down.
+55	2	9:41	Result	Quinn	result	res.next	10	It'll be at the six.
+55	2	9:41	Tally	Quinn	tally	tally.score	1	Ten to nothing, Skyline, just under ten minutes left in the second.
+56	2	8:59	PreSnap	Quinn	set-up	pre.third.after_spot	0	Third and goal for New York.
+56	2	8:59	PlayCall	Quinn	live	call.run.short	7	Bodies everywhere. Evans, a yard.
+56	2	8:59	Result	Quinn	result	res.fourth.decision	1	Fourth and goal. The Skyline have a decision.
+57	2	8:19	FieldGoal	Quinn	kick	fg.good.score	4	Kelcott from twenty-two... good. That makes it thirteen to nothing, the Skyline ahead.
+57	2	8:19	KickFollow	Harmon	follow	kf.fg.short	1	Three points from twenty-two yards. The New York offense stalled with the end zone right there, and that's four points left on the field.
+58	2	8:14	Kickoff	Quinn	kick	ko.return	5	Baker gets nearly fifteen yards before they bring him down.
+59	2	8:14	Story	Quinn	story	ranks.power	1	This week's power rankings have Pittsburgh fourth.
+59	2	8:14	PreSnap	Quinn	set-up	pre.first10	7	Birchland takes over at the Forge twenty-one. First and ten.
+59	2	8:14	PlayCall	Quinn	live	call.pass.short.quick	7	Rhythm throw to Shaffer on the stick-nod. Picks up twenty-six.
+59	2	8:14	Result	Quinn	result	res.first.spot	4	New set of downs at the Forge forty-seven.
+59	2	8:14	Analyst	Harmon	analyst	an.quarters.short	4	The Skyline safeties are sitting back in quarters, which leaves room underneath. Shaffer found it.
+60	2	7:32	InjuryUpdate	Quinn	injury	injup.back	2	Caudle is back on the field for the Forge.
+60	2	7:32	PreSnap	Quinn	set-up	pre.any.after_spot	0	First and ten.
+60	2	7:32	PlayCall	Quinn	live	call.run.gap	1	Pele, around left end. A gain of five.
+60	2	7:32	Result	Quinn	result	res.next	7	And down at the Skyline forty-eight.
+61	2	6:51	PreSnap	Quinn	set-up	pre.any.after_spot	1	Second and five for the Forge.
+61	2	6:51	PlayCall	Quinn	live	call.run.short	10	Pele is tackled after a little gain.
+61	2	6:51	Result	Quinn	result	res.next	4	That puts the ball at the Skyline forty-seven.
+61	2	6:51	Tally	Quinn	tally	tally.score	3	Still thirteen to nothing, Skyline.
+62	2	6:11	PreSnap	Quinn	set-up	pre.third.medium.after_spot	5	Now third and four.
+62	2	6:11	PlayCall	Quinn	live	call.pass.td.long	2	Birchland finds Paige... nobody's catching him! Touchdown! That's forty-seven yards!
+62	2	6:11	Result	Quinn	result	res.td.closer	3	The Forge close it to thirteen to six.
+62	2	6:11	Analyst	Harmon	analyst	bd.man.corner	0	Man coverage with one safety deep, and Fenberg was alone with Paige. One step lost at the break, and that safety can't help from the middle.
+63	2	6:11	ExtraPoint	Quinn	kick	xp.good	4	Extra point, Spencer. Good.
+64	2	6:06	Kickoff	Quinn	kick	ko.return	7	Wesridge out to the Skyline twenty-four.
+65	2	6:06	Story	Quinn	story	coach.record	1	The Skyline are six, five and one under head coach Ted Dalward.
+65	2	6:06	PreSnap	Quinn	set-up	pre.first10	1	First and ten at the Skyline twenty-four for Deanbrook and New York.
+65	2	6:06	PlayCall	Quinn	live	call.run.medium	3	Evans through a crease for four yards.
+65	2	6:06	Result	Quinn	result	res.next	7	And down at the twenty-eight.
+66	2	5:26	PreSnap	Quinn	set-up	pre.any.after_spot	9	Here's second and six for the Skyline.
+66	2	5:26	PlayCall	Quinn	live	call.run.down.forward	1	Justice carries Graves a few yards around left end. A gain of three.
+66	2	5:26	Result	Quinn	result	res.next	2	Spotted at the thirty-one.
+66	2	5:26	Injury	Quinn	injury	inj.down.contact.away	2	The Skyline have a man down behind the play: Tershawn Woodley, an offensive lineman. The leg, it looks like.
+67	2	4:46	PreSnap	Quinn	set-up	pre.third.record.after_spot	0	Third and three. They are two of six on third down today.
+67	2	4:46	PlayCall	Quinn	live	call.pass.third.conv.short	5	Evans runs the screen and moves the chains.
+67	2	4:46	Result	Quinn	result	res.first.called	3	Skyline ball at midfield.
+67	2	4:46	Analyst	Harmon	analyst	bd.cov.soft	0	That was man with a single safety, and Evans ran the screen into the soft spot. Brathwaite, the nearest man, was at least two yards off when the ball arrived.
+68	2	4:01	PreSnap	Quinn	set-up	pre.any.after_spot	8	First and ten coming up for the Skyline.
+68	2	4:01	PlayCall	Quinn	live	call.run.stuffed.tackler	11	Millden beats his man, drops Evans. No gain.
+68	2	4:01	Result	Quinn	result	res.next	3	They'll mark it at midfield.
+69	2	3:21	PreSnap	Quinn	set-up	pre.second.long.after_spot	5	Here's second and ten.
+69	2	3:21	PlayCall	Quinn	live	call.run.stuffed.tackler	6	Evans runs into Graves. A loss of one.
+69	2	3:21	Result	Quinn	result	res.third.long	4	So the Skyline face third and eleven.
+69	2	3:21	Angle	Harmon	angle	ang.stuffed	2	The Forge have met Giovanni Evans at the line three times now. I'd stop running inside and get him the ball in space.
+70	2	2:41	PreSnap	Quinn	set-up	pre.third.long.after_spot	0	Third and eleven, a long way for New York.
+70	2	2:41	Personnel	Quinn	personnel	pers.spread	0	The Skyline spread it out with four receivers.
+70	2	2:41	PlayCall	Quinn	live	call.pass.dropped.third	2	Third down, right to Skinner... and he drops it!
+70	2	2:41	Result	Quinn	result	res.fourth	1	That leaves fourth and eleven for the Skyline.
+70	2	2:41	Analyst	Harmon	analyst	an.drop.third	1	Third down, and Skinner drops it. The drive probably ends there for New York.
+71	2	2:38	Punt	Quinn	kick	punt.inside20	2	The punt from Harlan... no return, and the Forge start at their own eleven.
+72	2	2:30	Story	Quinn	story	coach.record	0	Head coach Granwood has them at ten and two.
+72	2	2:30	PreSnap	Quinn	set-up	pre.first10	8	First and ten, Pittsburgh at the Forge eleven to start the drive.
+72	2	2:30	PlayCall	Quinn	live	call.pass.short.tackled	3	Chapman short over the middle, met by Amadi. A gain of three.
+72	2	2:30	Result	Quinn	result	res.next	6	Next snap from the fourteen.
+72	2	2:30	Analyst	Harmon	analyst	an.contested	4	Birchland will keep giving Chapman those chances. Nwosu was right there, and it didn't matter.
+72	2	2:30	AnalystMore	Harmon	analyst	more.qb.day	0	That's twelve of sixteen for one hundred and eighty-three yards for Birchland. The Forge keep putting this game in his hands.
+73	2	2:00	TwoMinute	Quinn	segment	seg.two_minute.half.lead	1	Two minutes to go before the half, and the Skyline are up thirteen to seven.
+73	2	2:00	PreSnap	Quinn	set-up	pre.two_minute.after_spot	0	Second and seven, two minutes left.
+73	2	2:00	PlayCall	Quinn	live	call.pass.short.quick	10	Birchland doesn't hold it. Jimenez on the hitch. A catch for five yards.
+73	2	2:00	Result	Quinn	result	res.today.catches	1	Jimenez again: his seventh catch today, eighty-seven yards in all.
+74	2	1:42	PreSnap	Quinn	set-up	pre.two_minute.after_spot	6	A minute and forty-two seconds left, and it's third and two.
+74	2	1:42	PlayCall	Quinn	live	call.run.near	6	Pele digs for about two, maybe three yards. First down.
+74	2	1:42	Result	Quinn	result	res.first.called	1	Spotted at the twenty-one.
+75	2	1:26	PreSnap	Quinn	set-up	pre.two_minute.after_spot	8	First and ten. A minute and twenty-six seconds left, and the Forge in the hurry-up.
+75	2	1:26	PlayCall	Quinn	live	call.pass.caught_by_other	7	Andrews, not Jimenez, makes the catch. A gain of five.
+75	2	1:26	Result	Quinn	result	res.next	8	Next snap from the twenty-six.
+76	2	1:09	PreSnap	Quinn	set-up	pre.two_minute.after_spot	3	Second and five for Birchland, a minute and nine seconds left.
+76	2	1:09	PlayCall	Quinn	live	call.pass.middle	4	Middle of the field, Wyatt. A catch for forty yards.
+76	2	1:09	Result	Quinn	result	res.today.first_catch.first	1	That moves the chains. First catch of the day for Wyatt.
+77	2	0:48	InjuryUpdate	Quinn	injury	injup.back	1	Good news for the Skyline: Tershawn Woodley is back from the medical tent.
+77	2	0:48	Milestone	Quinn	story	ang.milestone	0	That's four thousand passing yards on the season for Carlos Birchland.
+77	2	0:48	PreSnap	Quinn	set-up	pre.two_minute.after_spot	4	The Forge stay in the hurry-up. First and ten, forty-eight seconds left.
+77	2	0:48	PlayCall	Quinn	live	call.pass.dropped	5	Shaffer had it in his hands... dropped.
+77	2	0:48	Tally	Quinn	tally	tally.drive	1	The Forge have gone fifty-five yards in six plays.
+78	2	0:46	PreSnap	Quinn	set-up	pre.two_minute	0	Second and ten at the Skyline thirty-four, forty-six seconds left.
+78	2	0:46	PlayCall	Quinn	live	call.pass.medium	7	Into the window, Baker. A gain of seventeen.
+78	2	0:46	Result	Quinn	result	res.today.qb.receivers.first	2	First down, and a new name for Birchland: Baker. That's seven different receivers today.
+79	2	0:27	PreSnap	Quinn	set-up	pre.red_zone.after_spot	4	Red zone, first and ten for Birchland.
+79	2	0:27	PlayCall	Quinn	live	call.pass.short.quick	6	Birchland catches the snap and fires to Jimenez. A catch for seven yards.
+79	2	0:27	Result	Quinn	result	res.second.short	3	Spotted at the ten, so it's a short second down.
+80	2	0:10	PreSnap	Quinn	set-up	pre.two_minute.after_spot	1	No huddle. Second and three, ten seconds left.
+80	2	0:10	ClockNote	Quinn	clock	clock.off_timeouts	2	The Forge have two timeouts, so they can run it and still stop the clock.
+80	2	0:10	PlayCall	Quinn	live	call.pass.td.short	1	Baker, in the end zone! Touchdown Pittsburgh!
+80	2	0:10	Result	Quinn	result	res.td.tied	3	Six points, and it's tied at thirteen.
+80	2	0:10	Analyst	Harmon	analyst	an.wide_open	2	I'd want to see the Skyline film on that one. Baker was left alone.
+80	2	0:10	Angle	Harmon	angle	ang.drive.analyst	3	Eighty-nine yards for the Forge, in nine plays. A defense out there that long starts missing tackles.
+81	2	0:10	ExtraPoint	Quinn	kick	xp.good	3	Spencer knocks it through.
+82	2	0:07	Kickoff	Quinn	kick	ko.return	6	Return by Wesridge, about twenty yards. The Skyline start at their own thirty-one.
+83	2	0:07	Penalty	Quinn	flag	pen.false_start.home	0	A false start on Kelley, at home, where they control the noise. You don't see that often.
+83	2	0:07	PenaltyRef	Referee	referee	ref.presnap	0	False start, number fifty-three, offense. Five-yard penalty. Repeat first down.
+84	2	0:07	Penalty	Quinn	flag	pen.who.again	0	Flag before the snap... Kelley again.
+84	2	0:07	PenaltyRef	Referee	referee	ref.presnap	0	False start, number fifty-three, offense. Five-yard penalty. Repeat first down.
+85	2	0:07	PreSnap	Quinn	set-up	pre.first.long	1	The Skyline start over at their own twenty-one, first and twenty.
+85	2	0:07	PlayCall	Quinn	live	call.run.down.forward	2	Evans around left end, falling forward through Millden. Picks up six.
+85	2	0:07	Result	Quinn	result	res.next	9	They'll spot it at the twenty-seven.
+86	2	0:00	Halftime	Quinn	segment	seg.half.lead	0	That's halftime. The Forge lead fourteen to thirteen.
+86	2	0:00	SegmentFollow	Harmon	follow	seg.half.rush2	1	Evans has thirty-four yards on ten carries at the half, the most on the ground for either team.
+86	2	0:00	TimeoutsLeft	Harmon	analyst	tl.half	0	New York had the ball at the end of the half and took three timeouts into the locker room. One of those buys another snap.
+86	2	0:00	SegmentStats	Quinn	segment	seg.stats.half.yards	0	Yards at the half: the Skyline, nearly two hundred yards; the Forge, nearly three hundred yards.
+86	2	0:00	Elsewhere	Quinn	segment	elsewhere.now.rival_won	1	Not what the Skyline want to see: their division rival, the Founders, are ahead of the Statesmen at the half, seventeen to nothing.
+86	3	15:00	KickoffSet	Quinn	segment	koset.half.lead	1	The Skyline are behind and kicking off. Terion Kelcott sends it to the Forge, who get the first possession of the half.
+86	3	15:00	Kickoff	Quinn	kick	ko.return	0	Baker brings it out... down at the Forge twenty-seven.
+87	3	15:00	PreSnap	Quinn	set-up	pre.first10	1	First and ten at their own twenty-seven for Birchland and the Forge.
+87	3	15:00	PlayCall	Quinn	live	call.pass.caught_by_other	6	Paige was the target. Pele has the ball. A gain of seven.
+87	3	15:00	Result	Quinn	result	res.today.qb.receivers	2	A new name for Birchland: Pele. That's eight different receivers today.
+87	3	15:00	Analyst	Harmon	analyst	an.caught_by_other	0	That ball was meant for Paige. Pele was closer and caught it.
+87	3	15:00	AnalystMore	Harmon	analyst	more.qb.day.blitzed	0	Nineteen of twenty-four for two hundred and seventy-four yards for Birchland. The Skyline have sent extra rushers at him, and the ball still comes out on time.
+88	3	14:18	PreSnap	Quinn	set-up	pre.second.short.after_spot	3	Second and three for Birchland, two tries to pick it up.
+88	3	14:18	PlayCall	Quinn	live	call.pass.screen.route	3	The screen to Shaffer, no gain.
+88	3	14:18	Result	Quinn	result	res.next	10	It'll be at the thirty-four.
+88	3	14:18	Analyst	Harmon	analyst	an.screen.bad	0	Fenberg saw the screen coming and was waiting for Shaffer.
+89	3	13:38	PreSnap	Quinn	set-up	pre.third.medium.after_spot	1	Third and three for Birchland.
+89	3	13:38	PlayCall	Quinn	live	call.pass.contested.cov	4	Wooten has a hand in... Jimenez still has it! Picks up thirty-two.
+89	3	13:38	Result	Quinn	result	res.first.spot	5	First down. Ball at the Skyline thirty-four.
+89	3	13:38	Analyst	Harmon	analyst	an.contested.third	3	Watch Jimenez at the catch point. Wooten is all over him, and he keeps the drive going anyway.
+90	3	12:55	Penalty	Quinn	flag	pen.false_start.who	6	Cochran flinches, and the flag comes out.
+90	3	12:55	PenaltyRef	Referee	referee	ref.presnap	0	False start, number seventy-five, offense. Five-yard penalty. Repeat first down.
+91	3	12:55	PreSnap	Quinn	set-up	pre.first.long	0	First and fifteen after the flag, back at the Skyline thirty-nine.
+91	3	12:55	PlayCall	Quinn	live	call.pass.contested.cov	2	Jimenez and Wooten both go for it... Jimenez wins! A catch for five yards.
+91	3	12:55	Result	Quinn	result	res.next	5	The ball's at the thirty-four.
+91	3	12:55	Analyst	Harmon	analyst	an.man.out	2	Jimenez pushed his man upfield, then broke outside. The defender had to guess, and guessed wrong.
+92	3	12:14	PreSnap	Quinn	set-up	pre.second.long.after_spot	3	Pittsburgh, second and ten.
+92	3	12:14	PlayCall	Quinn	live	call.pass.short.quick	2	Birchland gets it out quick to Pele. No gain.
+92	3	12:14	Result	Quinn	result	res.third.long	0	That leaves third and ten.
+92	3	12:14	Tally	Quinn	tally	tally.drive	3	Thirty-nine yards in five plays for the Forge on this drive.
+93	3	11:32	PreSnap	Quinn	set-up	pre.third.fg_now.after_spot	0	Third and ten. A first down keeps the touchdown alive. Short, and it's probably a field goal.
+93	3	11:32	PlayCall	Quinn	live	call.run.fumble	1	It's out! Andrews coughs it up! The Skyline recover!
+93	3	11:32	Result	Quinn	result	res.turnover.called	1	Skyline ball at their own thirty-three, with the Forge up fourteen to thirteen.
+93	3	11:32	Analyst	Harmon	analyst	an.fumble.run	1	Somebody on New York got a hand on the ball before Andrews went down. That's a whole drive gone for Pittsburgh.
+94	3	11:30	PreSnap	Quinn	set-up	pre.score.behind	1	The Skyline trail fourteen to thirteen. First and ten at the Skyline thirty-three.
+94	3	11:30	PlayCall	Quinn	live	call.pass.checkdown	0	Deanbrook checks it down to Evans. A catch for five yards.
+94	3	11:30	Flag	Quinn	flag	flag.seen.declined	0	A flag on the Forge, but the play might be worth more than the yards.
+94	3	11:30	Referee	Referee	referee	ref.call	0	Defensive holding, number forty-seven. The penalty is declined. Second down.
+94	3	11:30	Result	Quinn	result	res.next	1	Ball at the Skyline thirty-eight.
+95	3	10:47	PreSnap	Quinn	set-up	pre.any.after_spot	3	Second and five for Deanbrook.
+95	3	10:47	Personnel	Quinn	personnel	pers.heavy	1	Two tight ends in for the Skyline.
+95	3	10:47	PlayCall	Quinn	live	call.run.gap	6	Evans, up the middle, gets six yards.
+95	3	10:47	Flag	Quinn	flag	flag.seen.who.again	0	Another flag... and I think it's Midberg again.
+95	3	10:47	Referee	Referee	referee	ref.call	0	Holding, number sixty-eight, offense. Ten-yard penalty. Repeat second down.
+95	3	10:47	Verdict	Harmon	analyst	verdict.who.again	0	That's the third flag on Midberg today. At some point the coaches have to get in his ear.
+95	3	10:47	FlagResult	Quinn	result	flagres.next	3	Now it's second and fifteen at the Skyline twenty-eight.
+96	3	10:07	PreSnap	Quinn	set-up	pre.said	1	The Skyline break the huddle.
+96	3	10:07	PlayCall	Quinn	live	call.pass.incomplete	3	Incomplete. Fuentes the target.
+96	3	10:07	Result	Quinn	result	res.third.long	2	Now it's third and fifteen.
+96	3	10:07	Tally	Quinn	tally	tally.score	5	Fourteen to thirteen, the Forge, in the third quarter.
+97	3	10:03	PreSnap	Quinn	set-up	pre.third.long	1	Third and fifteen from the Skyline twenty-eight. A passing down for Deanbrook.
+97	3	10:03	PlayCall	Quinn	live	call.run.gap	5	Evans goes up the middle. Picks up seven.
+97	3	10:03	Result	Quinn	result	res.next	0	Down at the Skyline thirty-five.
+97	3	10:03	Analyst	Harmon	analyst	an.third.stop.run	1	A run on third and fifteen, and the Forge saw it coming. Evans had nowhere to go.
+97	3	10:03	AnalystMore	Harmon	analyst	more.rush.day	1	Evans has forty-one yards today. I'd keep handing it to him: by the fourth quarter, those carries add up.
+98	3	9:23	Punt	Quinn	kick	punt.return	0	Harlan punts... Baker fields it, about three yards on the return.
+99	3	9:15	Note	Quinn	note	note.run	1	Fourteen unanswered points for the Forge.
+99	3	9:15	NoteFollow	Harmon	follow	note.run.why	2	The Skyline have to answer on this drive, or this game starts to get away from them.
+99	3	9:15	PreSnap	Quinn	set-up	pre.first10	2	The Forge take over at their own eighteen.
+99	3	9:15	Read	Harmon	analyst	read.box8	3	If I'm Birchland, I see eight in the box and I'm looking for the one-on-one outside.
+99	3	9:15	PlayCall	Quinn	live	call.pass.short.quick	8	Shaffer on the flat, right on time. A gain of two.
+99	3	9:15	Flag	Quinn	flag	flag.seen.line.who	3	Flag at the line, and it looks like Hayden.
+99	3	9:15	Referee	Referee	referee	ref.call	0	Holding, number seventy-four, offense. Half the distance to the goal. Repeat first down.
+99	3	9:15	Verdict	Harmon	analyst	verdict.hold.who	2	Look at Hayden's hands, outside the shoulders. Easy flag for the official.
+99	3	9:15	FlagResult	Quinn	result	flagres.next	4	The flag makes it first and nineteen, at the Forge nine.
+100	3	8:34	PreSnap	Quinn	set-up	pre.said	4	Here come the Forge again.
+100	3	8:34	PlayCall	Quinn	live	call.pass.short	12	To Jimenez toward the right sideline. A catch for eight yards.
+100	3	8:34	Result	Quinn	result	res.next	1	Ball at the seventeen.
+100	3	8:34	Analyst	Harmon	analyst	bd.cov3.outside.def	1	Cover three: the corners bail to their deep thirds, and the short sideline sits open underneath them. Birchland took the free yards.
+100	3	8:34	AnalystMore	Harmon	analyst	more.qb.day	1	Birchland is twenty-four of twenty-nine for three hundred and nineteen yards. That's a lot of the Pittsburgh offense running through one man today.
+101	3	7:51	PreSnap	Quinn	set-up	pre.second.behind.after_spot	1	Second and eleven, and the Forge are behind the chains.
+101	3	7:51	PlayCall	Quinn	live	call.pass.short.tackled	1	Birchland to Baker. Wagner is right on him. Picks up four.
+101	3	7:51	Result	Quinn	result	res.next	6	Next snap from the twenty-one.
+101	3	7:51	Analyst	Harmon	analyst	an.contested	1	Tight coverage from Wagner, and Baker won at the catch point.
+102	3	7:10	PreSnap	Quinn	set-up	pre.crowd.road	0	Third and seven, and the New York crowd is on its feet.
+102	3	7:10	PlayCall	Quinn	live	call.sack.noloss	2	Saxworth gets home, but Birchland had stepped up. Down at the line, no loss.
+102	3	7:10	Result	Quinn	result	res.next	2	Spotted at the twenty-one.
+102	3	7:10	Angle	Harmon	angle	ang.career.young	2	Octavio Saxworth, all of twenty-two. There's a lot of football ahead of him.
+103	3	6:28	Punt	Quinn	kick	punt.return.good	1	Greybrook's punt, and Wesridge gets just over ten yards on the return. The Skyline start at their own forty-four.
+104	3	6:20	Note	Quinn	note	note.flags	0	That's six accepted penalties on them today.
+104	3	6:20	PreSnap	Quinn	set-up	pre.first10	7	Deanbrook takes over at the Skyline forty-four. First and ten.
+104	3	6:20	PlayCall	Quinn	live	call.pass.breakup.deep	3	Hunt stays with Dalward... and gets a hand in!
+104	3	6:20	Analyst	Harmon	analyst	bd.breakup	0	Hunt, the safety, stayed with Dalward the whole way and got a hand in at the last second, without grabbing.
+105	3	6:15	PreSnap	Quinn	set-up	pre.second.long	1	Second and ten for the Skyline, from their own forty-four.
+105	3	6:15	PlayCall	Quinn	live	call.run.short	4	Not much room. Evans, two yards.
+105	3	6:15	Result	Quinn	result	res.third.long	5	Long way to go now: third and eight.
+105	3	6:15	Tally	Quinn	tally	tally.rush	5	The Skyline keep going to Evans. Twelve carries, forty-three yards.
+106	3	5:35	PreSnap	Quinn	set-up	pre.drive.stalled	2	Two plays on this drive, and they are nowhere. Third and eight.
+106	3	5:35	PlayCall	Quinn	live	call.pass.incomplete.deep	3	Deanbrook deep on the left... falls incomplete.
+106	3	5:35	Flag	Quinn	flag	flag.seen.declined	2	Flag down, on New York, but the result may be better than the penalty.
+106	3	5:35	Referee	Referee	referee	ref.call	0	Holding, number seventy-nine, offense. The penalty is declined. Fourth down.
+106	3	5:35	Result	Quinn	result	res.fourth	0	That brings up fourth and eight.
+107	3	5:31	Punt	Quinn	kick	punt.inside20	2	The punt from Harlan... no return, and the Forge start at their own four.
+108	3	5:23	Note	Harmon	note	note.rush.low	1	Fourteen yards on the ground for them. If I'm the Skyline, I drop an extra man into coverage and dare them to run.
+108	3	5:23	PreSnap	Quinn	set-up	pre.first10	6	From their own four, the Forge start a new drive.
+108	3	5:23	PlayCall	Quinn	live	call.run.stuffed.tackler	4	Stop by Saxworth! Pele, no gain.
+108	3	5:23	Result	Quinn	result	res.next	7	And down at the four.
+108	3	5:23	Analyst	Harmon	analyst	an.run.bounce.bad	4	Watch the Skyline end on the replay. He never lets Pele get outside him.
+109	3	4:43	PreSnap	Quinn	set-up	pre.second.long.after_spot	2	Now second and ten.
+109	3	4:43	PlayCall	Quinn	live	call.pass.incomplete.deep	4	Long ball for Shaffer... no.
+109	3	4:43	Result	Quinn	result	res.third.long	1	Third and ten coming up.
+110	3	4:40	PreSnap	Quinn	set-up	pre.third.said.long	4	Get off the field here, and the Skyline get the ball back.
+110	3	4:40	PlayCall	Quinn	live	call.pass.missed	1	Caught, and Wooten can't bring Jimenez down! Picks up sixty-three.
+110	3	4:40	Result	Quinn	result	res.today.catches.first	1	First down, on the twelfth catch today for Jimenez.
+111	3	3:52	PreSnap	Quinn	set-up	pre.any.after_spot	2	The Forge, first and ten.
+111	3	3:52	PlayCall	Quinn	live	call.pass.breakup	6	Batted away by Farnbrook.
+111	3	3:52	Tally	Quinn	tally	tally.qb	0	Birchland is twenty-six of thirty-three for three hundred and eighty-six yards so far today.
+112	3	3:50	PreSnap	Quinn	set-up	pre.second.long	0	Second and ten at the Skyline thirty-three.
+112	3	3:50	PlayCall	Quinn	live	call.pass.pressured	2	The rush gets there, but Birchland finds Paige. A catch for eleven yards.
+112	3	3:50	Result	Quinn	result	res.today.rec.cross.first	1	That moves the chains, and Paige is up to fifty-eight yards.
+112	3	3:50	Analyst	Harmon	analyst	an.wide_open	5	Birchland had an easy throw: Paige, alone, with no defender close.
+112	3	3:50	AnalystMore	Harmon	analyst	more.first.redzone	0	First down inside the Skyline forty. From here, Pittsburgh will come away with points.
+113	3	3:06	PreSnap	Quinn	set-up	pre.any.after_spot	4	Birchland and the Forge, first and ten.
+113	3	3:06	PlayCall	Quinn	live	call.run.stuffed.tackler	10	Nothing for Pele. Ingram saw to it. A loss of one.
+113	3	3:06	Result	Quinn	result	res.next	10	It'll be at the twenty-three.
+114	3	2:26	PreSnap	Quinn	set-up	pre.second.behind.after_spot	0	Second and eleven. The Forge have ground to make up.
+114	3	2:26	PlayCall	Quinn	live	call.pass.screen.route	4	Birchland dumps it over the rush to Pele. A gain of four.
+114	3	2:26	Result	Quinn	result	res.next	8	Next snap from the nineteen.
+114	3	2:26	Tally	Quinn	tally	tally.drive	0	Seven plays on this drive now, seventy-seven yards.
+114	3	2:26	Injury	Quinn	injury	inj.down.serious	0	Ashton Atkinson is down, holding his shoulder, and the cart is coming out.
+115	3	1:45	InjuryUpdate	Quinn	injury	injup.out.sub	3	Ashton Atkinson is done for the day with a shoulder injury. Marlon Sloan comes on for the Forge.
+115	3	1:45	InjuryUpdateFollow	Harmon	follow	injuf.sub	0	Sloan hasn't been around the ball today. If I'm the Skyline, that's where I test Pittsburgh.
+115	3	1:45	PreSnap	Quinn	set-up	pre.third.record.good.after_spot	1	It's third and seven, and the Forge are five of ten on this down.
+115	3	1:45	PlayCall	Quinn	live	call.sack.third	1	Birchland on third down... sacked! Ingram!
+115	3	1:45	Result	Quinn	result	res.fourth.decision	0	That brings up fourth and eleven.
+115	3	1:45	Analyst	Harmon	analyst	bd.sack.middle	0	That pressure came up the middle. With the pocket in his face, Birchland can't step up and can't drift back.
+115	3	1:45	Injury	Quinn	injury	inj.down.contact.away	3	Octavio Saxworth is shaken up away from the ball. Trainers are checking his ankle.
+116	3	1:04	FieldGoal	Quinn	kick	fg.good.score	2	Spencer hits from forty. Forge seventeen to thirteen.
+117	3	0:59	Kickoff	Quinn	kick	ko.return	4	Wesridge takes it out. Skyline ball at their own twenty-six.
+118	3	0:59	PreSnap	Quinn	set-up	pre.first10	5	The Skyline begin at their own twenty-six, first and ten.
+118	3	0:59	PlayCall	Quinn	live	call.pass.caught_by_other	4	Deanbrook throws for Goldmont... Evans grabs it instead. A catch for six yards.
+118	3	0:59	Result	Quinn	result	res.today.catches	0	That's the fourth catch of the day for Evans.
+118	3	0:59	Analyst	Harmon	analyst	an.contested	2	Deanbrook threw it to Evans with Weber all over him. He trusts Evans to win those.
+118	3	0:59	AnalystMore	Harmon	analyst	more.second.short	0	Second and four is where you take a shot. Miss it, and it's still third and short.
+119	3	0:17	PreSnap	Quinn	set-up	pre.said	3	Deanbrook walks up to the line.
+119	3	0:17	PlayCall	Quinn	live	call.run.short	0	Evans into the pile, a yard.
+119	3	0:17	Result	Quinn	result	res.next	4	That puts the ball at the thirty-three.
+119	3	0:17	Tally	Quinn	tally	tally.score	4	The Skyline are behind seventeen to thirteen.
+120	3	0:00	QuarterEnd	Quinn	segment	seg.quarter.q3.lead	1	Three quarters gone, and the Forge are up seventeen to thirteen.
+120	3	0:00	SegmentFollow	Harmon	follow	seg.q3.follow.rush	0	Giovanni Evans has forty-four yards on thirteen carries through three. Those carries wear a defense down by the fourth quarter.
+120	3	0:00	SegmentStats	Quinn	segment	seg.stats.third	1	Third downs: New York three of ten, the Forge five of eleven.
+120	3	0:00	Elsewhere	Quinn	segment	elsewhere.now.rival_lost	0	Good news so far for the Skyline: after three quarters, their division rival, the Voyageurs, trail the Pines, twenty-four to fourteen.
+120	4	15:00	PreSnap	Quinn	set-up	pre.score.late	1	Third and three. The Skyline are down four, fifteen minutes left.
+120	4	15:00	PlayCall	Quinn	live	call.pass.third.conv.medium	4	First down! Skinner downfield to the right. A gain of eleven.
+120	4	15:00	Result	Quinn	result	res.first.called	2	Out to the Skyline forty-four.
+120	4	15:00	Analyst	Harmon	analyst	bd.third.conv.contested	1	No separation at all on that third down. Skinner just took the ball away from Coffey.
+121	4	14:17	PreSnap	Quinn	set-up	pre.any.after_spot	11	First and ten for Deanbrook and the Skyline.
+121	4	14:17	PlayCall	Quinn	live	call.pass.short.yac	1	Short one to Dalward... and he takes off! A catch for thirty-four yards!
+121	4	14:17	Result	Quinn	result	res.first.spot	1	First down Skyline, at the Forge twenty-two.
+121	4	14:17	Analyst	Harmon	analyst	an.read.first	1	The play was drawn up for Dalward, and the Forge coverage gave it to them.
+121	4	14:17	AnalystMore	Harmon	analyst	more.qb.day	0	That's thirteen of twenty-three for one hundred and ninety-three yards for Deanbrook. The Skyline keep putting this game in his hands.
+121	4	13:32	Momentum	Quinn	note	mom.rolling.home	0	Listen to New York. They have this crowd on its feet.
+122	4	13:32	PreSnap	Quinn	set-up	pre.any.after_spot	7	On to first and ten.
+122	4	13:32	PlayCall	Quinn	live	call.run.gap.big	3	Evans breaks through up the middle! Good for eleven yards!
+122	4	13:32	Result	Quinn	result	res.today.rush.cross.first	0	First down. That's fifty-five yards on fourteen carries for Evans.
+122	4	13:32	Analyst	Harmon	analyst	bd.run.scheme.big	2	Credit the line. They ran inside zone, the linemen reached the linebackers, and Evans had room up the middle.
+123	4	12:52	PreSnap	Quinn	set-up	pre.score.late	3	Just under thirteen minutes left, the Skyline down four. First and ten.
+123	4	12:52	PlayCall	Quinn	live	call.pass.short	4	Deanbrook hits Goldmont on the out. A gain of six.
+123	4	12:52	Result	Quinn	result	res.today.qb.receivers	0	Deanbrook has completed passes to eight different receivers today.
+123	4	12:52	Analyst	Harmon	analyst	an.quarters.short	3	Deanbrook will take that throw to Goldmont all day if the Forge stay in quarters.
+124	4	12:10	PreSnap	Quinn	set-up	pre.red_zone.after_spot	1	The Skyline are in the red zone. Second and four.
+124	4	12:10	Personnel	Quinn	personnel	pers.spread	1	Four receivers on the field for them.
+124	4	12:10	PlayCall	Quinn	live	call.pass.td.late.home	2	Caught! Touchdown, Batts, and the home crowd erupts!
+124	4	12:10	Result	Quinn	result	res.td.lead_change	5	The Skyline on top now, nineteen to seventeen!
+124	4	12:10	Angle	Harmon	angle	ang.qb_hot	0	Connor Deanbrook has hit five in a row. The ball's coming out on time, and the Forge are a step behind it.
+125	4	12:10	ExtraPoint	Quinn	kick	xp.good	1	Kelcott adds the extra point.
+126	4	12:07	Kickoff	Quinn	kick	ko.return	2	Baker returns it just over fifteen yards, to the Forge twenty.
+127	4	12:07	PreSnap	Quinn	set-up	pre.first10	3	New drive for Pittsburgh, first and ten at the Forge twenty.
+127	4	12:07	PlayCall	Quinn	live	call.pass.short.tackled	0	Jimenez out to the right. Shawsley drops him at once. A catch for four yards.
+127	4	12:07	Result	Quinn	result	res.next	3	They'll mark it at the twenty-four.
+127	4	12:07	Tally	Quinn	tally	tally.score	0	The Skyline lead it, twenty to seventeen.
+128	4	11:25	PreSnap	Quinn	set-up	pre.score.late	0	The Forge are down three in the fourth. Second and six.
+128	4	11:25	PlayCall	Quinn	live	call.run.gap	7	Pele finds room up the middle. Good for four yards.
+128	4	11:25	Flag	Quinn	flag	flag.seen.who.again	1	Flag down. They're looking at Hayden, again.
+128	4	11:25	Referee	Referee	referee	ref.call	0	Holding, number seventy-four, offense. Ten-yard penalty. Repeat second down.
+128	4	11:25	Verdict	Harmon	analyst	verdict.who.again	2	Hayden, the second flag on him today. The Forge can't keep giving away yards like that.
+128	4	11:25	FlagResult	Quinn	result	flagres.next	2	After the penalty, it's second and sixteen from the Forge fourteen.
+128	4	11:25	Injury	Quinn	injury	inj.down.contact	1	Gage Pele is slow to get up after that hit. The trainers are looking at his neck.
+129	4	10:45	PreSnap	Quinn	set-up	pre.second.behind	2	The Forge are behind the chains: second and sixteen at their own fourteen.
+129	4	10:45	PlayCall	Quinn	live	call.run.gap.big	1	Andrews bursts around right end... a gain of twenty-two!
+129	4	10:45	Result	Quinn	result	res.first.spot	7	The Forge move the chains, to their own thirty-six.
+129	4	10:45	Analyst	Harmon	analyst	an.run.after_contact	0	Andrews got a lot of that after the first hit. He kept his legs moving.
+130	4	10:02	PreSnap	Quinn	set-up	pre.score.late	2	Down three with ten minutes left, the Forge have first and ten.
+130	4	10:02	PlayCall	Quinn	live	call.run.stuffed.tackler	2	Skinner stops Andrews cold. No gain.
+130	4	10:02	Result	Quinn	result	res.next	5	The ball's at the Forge thirty-six.
+130	4	10:02	Analyst	Harmon	analyst	bd.run.unblocked	0	Nobody blocked Skinner. Somebody up front took the wrong man, and Skinner came through clean.
+130	4	10:02	AnalystMore	Harmon	analyst	more.stuffed	1	New York won that one at the line. Second and ten, and running it just got harder.
+131	4	9:22	PreSnap	Quinn	set-up	pre.said	4	Here come the Forge again.
+131	4	9:22	PlayCall	Quinn	live	call.run.good	5	Andrews bursts through for eight yards.
+131	4	9:22	Result	Quinn	result	res.today.tackles	2	Five tackles on the day for Nwosu.
+131	4	9:22	Analyst	Harmon	analyst	an.run.scheme	1	Eight yards on the dive. That's the Pittsburgh line winning up front.
+132	4	8:42	InjuryUpdate	Quinn	injury	injup.back	0	Gage Pele is back in for the Forge, playing through that neck.
+132	4	8:42	PreSnap	Quinn	set-up	pre.late_close.after_spot	0	The Forge are down three, just under nine minutes left. Third and two.
+132	4	8:42	Personnel	Quinn	personnel	pers.short	0	Short yardage, and they load up: two tight ends.
+132	4	8:42	PlayCall	Quinn	live	call.run.short_yardage.stop	3	Andrews can't find a hole. A gain of one.
+132	4	8:42	Result	Quinn	result	res.fourth.short	1	Just short. Fourth and one.
+132	4	8:42	Analyst	Harmon	analyst	an.run.short_yardage.stopped	0	Ingram with the stop. The Skyline knew it was coming and still had to beat a block to make it.
+133	4	8:02	PreSnap	Quinn	set-up	pre.late_close.after_spot	2	Eight minutes left in the fourth, the Forge down three. Fourth and one.
+133	4	8:02	Decision	Harmon	analyst	dec.short.own.sneak	0	The Forge go for it on their own side of the field. On fourth and one, I'd want a quarterback sneak.
+133	4	8:02	PlayCall	Quinn	live	call.pass.contested.cov	3	Jimenez catches it over Wooten! A catch for twelve yards.
+133	4	8:02	Result	Quinn	result	res.first.spot	9	Chains move. Spotted at the Skyline forty-three.
+133	4	8:02	Analyst	Harmon	analyst	payoff.sneak.threw	1	I'd have run the sneak. The Forge threw it instead, and it worked.
+133	4	8:02	AnalystMore	Harmon	analyst	more.first.drive	2	They keep moving the chains: six plays into this drive. A defense out there that long starts missing tackles.
+134	4	7:20	PreSnap	Quinn	set-up	pre.late.trailing.after_spot	1	First and ten. The Forge trail by one score with just over seven minutes left.
+134	4	7:20	PlayCall	Quinn	live	call.run.gap	10	Give to Pele, off left tackle, three yards.
+134	4	7:20	Result	Quinn	result	res.next	9	They'll spot it at the Skyline forty.
+134	4	7:20	Analyst	Harmon	analyst	bd.run.box7	0	The Skyline had at least seven in the box and were ready for the run. Morales filled, and two yards against that look is a fair result.
+135	4	6:40	PreSnap	Quinn	set-up	pre.late.trailing.after_spot	0	The Forge are down three, just under seven minutes left. Second and seven.
+135	4	6:40	PlayCall	Quinn	live	call.run.short	1	Pele gets two yards.
+135	4	6:40	Result	Quinn	result	res.next	0	Down at the Skyline thirty-eight.
+135	4	6:40	Tally	Quinn	tally	tally.rush.hard	1	Pele has seventeen yards on eleven carries. Not much room today.
+136	4	5:59	PreSnap	Quinn	set-up	pre.third.qb.bad	3	Here's third and five, Pittsburgh five of twelve on third down.
+136	4	5:59	PlayCall	Quinn	live	call.pass.third.conv.short	7	Birchland keeps the drive alive: Paige on a drag. A catch for eight yards.
+136	4	5:59	Result	Quinn	result	res.first.spot	0	First down at the thirty.
+136	4	5:59	Analyst	Harmon	analyst	bd.third.conv.route	5	The Forge picked the right route for third down. Paige on a drag, Richardson trailing, and the chains move.
+136	4	5:59	AnalystMore	Harmon	analyst	more.late.trail	1	Down three, and moving. If I'm Pittsburgh, I get to the line fast and save the timeouts for the end.
+136	4	5:18	Momentum	Harmon	note	mom.over	2	That settles the Forge down. The Skyline had the last stretch all to themselves.
+137	4	5:18	PreSnap	Quinn	set-up	pre.drive.after_spot	1	The Forge are up to nine plays and fifty yards on this drive. First and ten.
+137	4	5:18	PlayCall	Quinn	live	call.pass.short.yac	3	Birchland to Shaffer, and he's got space! Down at the Skyline eleven.
+137	4	5:18	Result	Quinn	result	res.today.rec.cross.first	0	First down. Shaffer has fifty-two yards receiving today.
+137	4	5:18	Analyst	Harmon	analyst	an.cov3.outside	0	Three deep means the Skyline corners bail. Shaffer sat down outside in front of his.
+138	4	4:34	Milestone	Quinn	story	ang.season_high	0	Birchland already has his most passing yards in a game this season.
+138	4	4:34	PreSnap	Quinn	set-up	pre.score.late	3	Four and a half minutes left, the Forge down three. First and ten.
+138	4	4:34	PlayCall	Quinn	live	call.pass.td.late	2	Baker! Touchdown, with four and a half minutes left!
+138	4	4:34	Result	Quinn	result	res.td.lead_change	0	And the Forge take the lead, twenty-three to twenty!
+138	4	4:34	Analyst	Harmon	analyst	an.bullet	0	Birchland drove that one in between the hashes. There was no room for a soft throw to Baker.
+138	4	4:34	Angle	Harmon	angle	ang.qb_hot.long	0	Five straight for Birchland, and that one went downfield to Joaquin Baker. He's not just taking the short stuff.
+139	4	4:34	ExtraPoint	Quinn	kick	xp.miss	2	No good on the extra point!
+140	4	4:30	Kickoff	Quinn	kick	ko.return	0	Wesridge brings it out... down at the Skyline thirty-three.
+141	4	4:30	Milestone	Quinn	story	ang.milestone.career	0	A milestone for Carlos Birchland: his fortieth touchdown pass of the season.
+141	4	4:30	PreSnap	Quinn	set-up	pre.first10	4	Deanbrook and the Skyline start from their own thirty-three.
+141	4	4:30	PlayCall	Quinn	live	call.run.short	11	Quick stop on Justice. A gain of two.
+141	4	4:30	Result	Quinn	result	res.next	8	Next snap from the Skyline thirty-five.
+142	4	4:14	PreSnap	Quinn	set-up	pre.two_minute.after_spot	5	Second and eight, no huddle, just over four minutes left.
+142	4	4:14	PlayCall	Quinn	live	call.pass.caught_by_other	3	Evans catches the one meant for Goldmont. A catch for one yard.
+142	4	4:14	Result	Quinn	result	res.next	4	That puts the ball at the Skyline thirty-six.
+143	4	3:56	Penalty	Quinn	flag	pen.who.again	1	Another flag before the snap. Midberg, for the fourth time today.
+143	4	3:56	PenaltyRef	Referee	referee	ref.presnap	0	False start, number sixty-eight, offense. Five-yard penalty. Repeat third down.
+144	4	3:56	PreSnap	Quinn	set-up	pre.two_minute	5	No huddle for New York. Third and twelve from the Skyline thirty-one, just under four minutes left.
+144	4	3:56	PlayCall	Quinn	live	call.pass.caught_by_other	2	Deanbrook looking for Fuentes... Evans ends up with it. A loss of four.
+144	4	3:56	Result	Quinn	result	res.next	1	Ball at the twenty-seven.
+145	4	3:39	Punt	Quinn	kick	punt.fair	0	Harlan punts... high, and a fair catch. Forge ball at their own thirty.
+146	4	3:31	Story	Quinn	story	story.stakes	2	The Forge are a few minutes from eleven and two.
+146	4	3:31	PreSnap	Quinn	set-up	pre.late.leading	3	Three and a half minutes left in the fourth, and they lead by one score. First and ten at the Forge thirty.
+146	4	3:31	PlayCall	Quinn	live	call.pass.incomplete	13	Birchland and Jimenez can't connect.
+146	4	3:31	Tally	Quinn	tally	tally.qb	3	Birchland is now thirty-three of forty-one for four hundred and fifty-five yards.
+147	4	3:28	PreSnap	Quinn	set-up	pre.late.leading	0	The Forge are up three, three and a half minutes left. Second and ten at the Forge thirty.
+147	4	3:28	PlayCall	Quinn	live	call.run.near.short	0	Pele, about nine, maybe ten yards... is it enough? Just short.
+147	4	3:28	Flag	Quinn	flag	flag.seen.who.again	0	Another flag... and I think it's Hayden again.
+147	4	3:28	Referee	Referee	referee	ref.call	0	Holding, number seventy-four, offense. Ten-yard penalty. Repeat second down.
+147	4	3:28	Verdict	Harmon	analyst	verdict.repeat.who	1	Another holding on Pittsburgh, the third one today. Hayden this time.
+147	4	3:28	FlagResult	Quinn	result	flagres.next	4	The flag makes it second and twenty, at the Forge twenty.
+148	4	2:47	PreSnap	Quinn	set-up	pre.said	1	The Forge break the huddle.
+148	4	2:47	Personnel	Quinn	personnel	pers.heavy	2	Extra blockers in for them: two backs.
+148	4	2:47	PlayCall	Quinn	live	call.run.short	8	Pele, piled up after three yards.
+148	4	2:47	Result	Quinn	result	res.today.tackles	1	Another stop for Amadi: six tackles today.
+149	4	2:45	Timeout	Quinn	timeout	to.save_clock.late	1	Timeout, Skyline, with just under three minutes left. They want the ball back with time to use it.
+149	4	2:45	TimeoutFollow	Harmon	follow	tof.momentum	0	Good call by New York. When the Forge have everything going, you make them stand on the sideline for a couple of minutes.
+149	4	2:45	PreSnap	Quinn	set-up	pre.third.late.ahead	0	Third and seventeen. They are up three, just under three minutes left. A first down keeps the clock moving.
+149	4	2:45	PlayCall	Quinn	live	call.run.short	9	Andrews into the line. Good for one yard.
+149	4	2:45	Result	Quinn	result	res.next	10	It'll be at the twenty-four.
+149	4	2:45	Analyst	Harmon	analyst	an.third.stop.run	2	I'd have thrown it on third and seventeen. The Skyline got Andrews down short of the marker.
+150	4	2:43	Timeout	Quinn	timeout	to.save_clock.late	0	They stop the clock with just under three minutes left. They have one left.
+150	4	2:43	TimeoutFollow	Harmon	follow	tof.save.late	0	The Skyline timeout is about the clock, not the play. Get a stop now, and the offense still has time to work.
+150	4	2:43	Punt	Quinn	kick	punt.muff	0	Greybrook punts... muffed! The Forge recover!
+150	4	2:43	KickFollow	Harmon	follow	kf.punt.muff.late	0	They punted it away with just under three minutes left left and get it right back at the Skyline thirty-one. In a game this close, that muff could decide it.
+151	4	2:35	PreSnap	Quinn	set-up	pre.late.leading	2	First and ten from the Skyline thirty-one, Pittsburgh up three with two and a half minutes left.
+151	4	2:35	PlayCall	Quinn	live	call.run.stuffed.tackler	8	Farnbrook knifes in and drops Pele. A loss of one.
+151	4	2:35	Result	Quinn	result	res.next	6	Next snap from the thirty-two.
+151	4	2:35	Tally	Quinn	tally	tally.tackles	3	Farnbrook has four tackles today.
+152	4	2:33	Timeout	Quinn	timeout	to.save_clock.late	0	The Skyline stop the clock with two and a half minutes left. That's their last one.
+152	4	2:33	Momentum	Harmon	note	mom.over	0	That stops the Forge cold, and New York needed it.
+152	4	2:33	PreSnap	Quinn	set-up	pre.late.leading.after_spot	3	Second and eleven, Pittsburgh up three with two and a half minutes left.
+152	4	2:33	PlayCall	Quinn	live	call.run.stuffed.tackler	7	Pele looks for room... Nwosu closes it. A loss of one.
+152	4	2:33	Result	Quinn	result	res.third.long	0	That leaves third and twelve.
+153	4	2:00	TwoMinute	Quinn	segment	seg.two_minute.close	1	Two minutes to go. The Forge hold on to twenty-three to twenty.
+153	4	2:00	SegmentFollow	Harmon	follow	seg.two_minute.analyst	1	They need one first down to make the Skyline burn their timeouts. Two first downs, and New York may not get the ball back.
+153	4	2:00	PreSnap	Quinn	set-up	pre.third.fg_now.after_spot	2	Third and twelve. Convert, and the Forge are still playing for seven.
+153	4	2:00	ClockNote	Quinn	clock	clock.def_none	1	No timeouts left for the Skyline. Every snap the Forge take now runs clock.
+153	4	2:00	PlayCall	Quinn	live	call.pass.incomplete.third	6	Birchland looks for Shaffer on third down... incomplete.
+153	4	2:00	Result	Quinn	result	res.fourth.decision	0	That brings up fourth and twelve.
+153	4	2:00	Analyst	Harmon	analyst	bd.third.stop.cov	2	Shaffer was covered. Cover two, a tight window, and the throw from Birchland didn't fit.
+154	4	1:55	FieldGoal	Quinn	kick	fg.good.late	1	Spencer from fifty... right through! Huge kick!
+155	4	1:50	Kickoff	Quinn	kick	ko.return	7	Wesridge out to the Skyline thirty-four.
+156	4	1:50	PreSnap	Quinn	set-up	pre.score.late	0	The Skyline are down six in the fourth. First and ten.
+156	4	1:50	PlayCall	Quinn	live	call.run.gap	2	Evans takes it up the middle, two yards.
+156	4	1:50	Result	Quinn	result	res.next	7	And down at the Skyline thirty-six.
+157	4	1:34	PreSnap	Quinn	set-up	pre.second.long.after_spot	6	On to second and eight for the Skyline.
+157	4	1:34	ClockNote	Quinn	clock	clock.off_timeouts	0	The Skyline have no timeouts left.
+157	4	1:34	PlayCall	Quinn	live	call.pass.dropped	1	Justice drops it.
+157	4	1:34	Result	Quinn	result	res.third.long	4	So the Skyline face third and eight.
+158	4	1:32	PreSnap	Quinn	set-up	pre.third.said.long	2	A long way to go, and the Forge know Deanbrook has to throw it.
+158	4	1:32	PlayCall	Quinn	live	call.sack.late	1	Sacked! Graves! Down for a loss of eight, with a minute and thirty-two seconds left.
+158	4	1:32	Result	Quinn	result	res.next	0	Down at the twenty-eight.
+159	4	1:15	Penalty	Quinn	flag	pen.who.again	0	Flag before the snap... Nunez again.
+159	4	1:15	PenaltyRef	Referee	referee	ref.presnap	0	Offside, number ninety-one, defense. Five-yard penalty. Repeat fourth down.
+160	4	1:15	PreSnap	Quinn	set-up	pre.fourth.go.late.stakes	0	Fourth and eleven, New York down six with a minute and fifteen seconds left. Stopped, and the Forge take over at the Skyline thirty-three.
+160	4	1:15	Decision	Harmon	analyst	dec.long.late	0	No choice for the Skyline: down six with a minute and fifteen seconds left. Punt it, and the Forge start running out the clock.
+160	4	1:15	PlayCall	Quinn	live	call.pass.incomplete.fourth	3	Goldmont can't get it on fourth down! Incomplete!
+160	4	1:15	Result	Quinn	result	res.downs	3	The Forge hold on fourth down.
+161	4	1:10	PreSnap	Quinn	set-up	pre.late.leading	1	First and ten at the Skyline thirty-three. Every first down now costs the Skyline time.
+161	4	1:10	ClockNote	Quinn	clock	clock.def_timeouts	0	The Skyline have no timeouts left to stop the clock.
+161	4	1:10	PlayCall	Quinn	live	call.run.bounce	4	Clogged up inside. Pele heads for the edge. Good for five yards.
+161	4	1:10	Result	Quinn	result	res.today.tackles	3	Nwosu has seven tackles today.
+162	4	0:29	Kneel	Quinn	kick	kneel.victory.out	0	Victory formation, and the Skyline have no timeouts left. Birchland kneels and lets it run.
+163	4	0:00	GameEnd	Quinn	segment	seg.end.close	2	Down to the last possession, and the Forge come out on top, twenty-six to twenty.
+163	4	0:00	SegmentFollow	Harmon	follow	seg.end.analyst.rush2	0	On the ground, Evans had fifty-seven yards on fifteen carries, more than anybody in this game.
+163	4	0:00	Story	Quinn	story	final.win	1	That's eleven and two for Pittsburgh.
+163	4	0:00	Elsewhere	Quinn	segment	elsewhere.rival_lost	0	Good news for the Skyline: the Freedom, a division rival, lost to the Blizzard today, thirty-four to thirty-one.
+163	4	0:00	Elsewhere	Quinn	segment	elsewhere.rival_won	0	The Founders, a division rival of the Skyline, beat the Statesmen, twenty-six to seven.

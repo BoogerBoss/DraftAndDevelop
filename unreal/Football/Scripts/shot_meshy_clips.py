@@ -10,10 +10,11 @@ import os
 import time
 import unreal
 
-OUT = "D:/football/art/player_meshy/unreal_clips.png"
+BODY = os.environ.get("MESHY_BODY", "")   # e.g. WR / RB / LB: SKM_Meshy<BODY> (import_meshy_bodies.py), shots named after it
+OUT = "D:/football/art/player_meshy/unreal_clips%s.png" % ("_" + BODY if BODY else "")
 CLOSE = OUT.replace(".png", "_close.png")
 MANNY = "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple"
-MESHY = "/Game/Art/MeshyPlayer/SKM_MeshyPlayer"
+MESHY = "/Game/Art/MeshyPlayer/SKM_Meshy%s" % (BODY or "Player")
 # MESHY_SIDE=1 in the environment: the standing and running clips in profile (posture check), to <OUT>_side.png.
 SIDE = os.environ.get("MESHY_SIDE") == "1"
 if SIDE:

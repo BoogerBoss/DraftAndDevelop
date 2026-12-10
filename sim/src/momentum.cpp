@@ -5,6 +5,7 @@
 #include <cmath>
 #include <string>
 
+#include "footballsim/curve.h"
 #include "footballsim/game.h"
 
 namespace fsim {
@@ -66,7 +67,7 @@ void Game::momentum_push(int side, Scalar points, bool mistake, int leader, int 
     if (std::abs(lead_before) >= 21) p *= m.blowout;
     if (!mistake && lead_before < 0) p *= m.trailing;
     if (!mistake && leader >= 0) {
-        const Scalar l = clamp((Scalar(leadership_of(side, leader)) - 12) / 8, Scalar(0), Scalar(1));
+        const Scalar l = clamp((Scalar(leadership_of(side, leader)) - 10) / 10, Scalar(0), Scalar(1)); // #184 item 62: from 10, full at 20
         p *= 1 + m.leader * l;
     }
     Scalar push = side == 0 ? p : -p;
@@ -198,8 +199,8 @@ template <class R> void Game::momentum_shift(int team, R& r) const
     if (lvl == 0) return;
     Scalar f = 1 - m.steady * (Scalar(std::clamp(r.consistency, 1, 20)) - 10) / 10;
     if (lvl < 0) {
-        f *= 1 - m.lead * clamp((Scalar(r.leadership) - 10) / 10, Scalar(0), Scalar(1));
-        f *= 1 - m.resist * (Scalar(std::clamp(r.resilience, 1, 20)) - 10) / 10;
+        // #184 item 61: his dip x(1 - lead x (leadership - 10) / 10) - below 10 he dips more; resilience out of it.
+        f *= 1 - m.lead * (Scalar(std::clamp(r.leadership, 1, 20)) - 10) / 10;
         f = max(f, m.floor);
     }
     const int d = static_cast<int>(std::lround(Scalar(lvl) * f));
@@ -210,11 +211,11 @@ template <class R> void Game::momentum_shift(int team, R& r) const
         r.pocket = nudge(r.pocket, d);
         if (r.under_pressure >= 0) r.under_pressure = nudge(r.under_pressure, d);
     } else if constexpr (std::is_same_v<R, LinemanRatings>) {
-        for (int* v : {&r.hustle, &r.anticipation, &r.footwork, &r.technique, &r.power_moves}) *v = nudge(*v, d);
+        for (int* v : {&r.trigger, &r.footwork, &r.technique, &r.power_moves}) *v = nudge(*v, d);
         r.scheme = nudge(r.scheme_r(), d);
         r.each_mental_split([&](int& v) { v = nudge(v, d); }); // (pre-snap, play recognition)
     } else {
-        for (int* v : {&r.hustle, &r.play_recognition, &r.anticipation, &r.vision, &r.hands, &r.tackling}) *v = nudge(*v, d);
+        for (int* v : {&r.reading_offense, &r.trigger, &r.vision, &r.catching, &r.tackling}) *v = nudge(*v, d);
         r.scheme = nudge(r.scheme_r(), d);
         r.presnap = nudge(r.presnap_r(), d);
         r.each_mental_split([&](int& v) { v = nudge(v, d); });

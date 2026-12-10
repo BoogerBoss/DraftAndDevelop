@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/knowledge.h"
@@ -53,9 +54,10 @@ struct Entry {
     Projection proj;
 };
 
-std::map<std::uint64_t, std::map<std::string, Entry>>& cache()
+// Looked up only, never walked, so a hash table (the order can't reach a result)
+std::map<std::uint64_t, std::unordered_map<std::string, Entry>>& cache()
 {
-    static std::map<std::uint64_t, std::map<std::string, Entry>> c;
+    static std::map<std::uint64_t, std::unordered_map<std::string, Entry>> c;
     return c;
 }
 
@@ -173,7 +175,13 @@ const Projection& project(const World& w, const std::string& team, const Player&
     auto& all = cache();
     if (all.size() > 8 && !all.count(w.serial)) all.erase(all.begin());
     auto& mine = all[w.serial];
-    Entry& e = mine[team + "|" + p.id];
+    static thread_local std::string key; // built in place: no allocation a lookup
+    key.assign(team);
+    key += '|';
+    key += p.id;
+    auto found = mine.find(key);
+    if (found == mine.end()) found = mine.emplace(key, Entry{}).first;
+    Entry& e = found->second;
     const auto c = w.contracts.find(p.id);
     const std::string cid = c == w.contracts.end() ? "" : c->second.id;
     const auto f = w.files.find(p.id);

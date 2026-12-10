@@ -263,7 +263,7 @@ TEST_CASE("#62 probe 9: a rebuilding team's young core costs more than a contend
     const int s = cap_season(L.w);
     for (const Player* p : L.w.on_team(L.ai, Status::Roster)) {
         const auto c = L.w.contracts.find(p->id);
-        if (p->age > 24 || c == L.w.contracts.end() || !c->second.year(s + 2)) continue; // under contract three seasons or more
+        if (p->age > 23 || c == L.w.contracts.end() || !c->second.year(s + 2)) continue; // under contract three seasons or more
         if (!kid || p->overall > kid->overall) kid = p;
     }
     REQUIRE(kid);
@@ -278,6 +278,6 @@ TEST_CASE("#62 probe 9: a rebuilding team's young core costs more than a contend
     };
     const double contend = price("win_now");
     const double rebuild = price("rebuild");
-    INFO(kid->name() << " age " << kid->age << ": win now " << contend << ", rebuild " << rebuild);
+    INFO(kid->name() << " age " << kid->age << " " << kid->position << " ovr " << kid->overall << " pot " << kid->overallPotential << ": win now " << contend << ", rebuild " << rebuild);
     CHECK(rebuild > contend);
 }

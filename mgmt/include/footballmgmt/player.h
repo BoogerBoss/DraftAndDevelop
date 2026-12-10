@@ -108,6 +108,21 @@ struct RatingLink {
     std::set<std::string> groups;
 };
 
+// #184 (person-bible Part 12, data/players/person-rolls.json): a body measure's curve and a physical rating's roll.
+struct BodyCurve {
+    double mean = 0, sd = 1, lo = 0, hi = 0;
+};
+struct BodyDef {
+    BodyCurve height, weight, arm, hand;
+};
+struct RollDef {
+    double typical = 60, elite = 70, ceiling = 76, spread = 5, lo = 0, hi = 99;
+};
+struct PhysRoll {
+    double per10lb = 0, perInch = 0;
+    std::map<std::string, RollDef> by; // body group -> roll
+};
+
 // Everything in data/players/ that defines what a player is.
 struct PlayerDefs {
     std::vector<RatingDef> ratings;
@@ -127,6 +142,18 @@ struct PlayerDefs {
     std::vector<PreferenceDef> coachPreferences; // coaches and other staff
     PreferenceGeneration prefGen;
     std::vector<PreferenceDrift> prefDrift;
+    // #184 person rolls: body groups (the position groups, OL split into tackles and guard/centers; "Staff"), the
+    // physical rolls by rating index, the non-physical body links, throwing hand, drills (raw).
+    std::map<std::string, BodyDef> bodies;
+    std::map<std::string, std::string> roleBody; // role -> body group (OL roles)
+    std::map<int, PhysRoll> physRolls;
+    std::map<int, double> perHandInch, perArmInch;
+    double leftHanded = 0.1;
+    Json drills;
+    // His body group: the role he was made at's (OL), otherwise his group.
+    std::string body_group(const std::string& group, const std::string& role) const;
+    const BodyDef& body(const std::string& bodyGroup) const;
+    const RollDef* roll(int rating, const std::string& bodyGroup) const; // null: no roll table for it
 
     int rating(const std::string& key) const; // index, throws if unknown
     int hidden_index(const std::string& key) const;
@@ -150,6 +177,8 @@ struct Body {
     int heightIn = 72, weightLb = 220;
     double armIn = 32, handIn = 9.5;
     int settledLb = 0; // #2 section 3: where his weight will settle (0 = same as now); moves with the size column
+    std::string group;  // #184 2: his body group (made at; "" = his position group's)
+    bool leftHanded = false; // #184 94: throws left (set at creation, never changes)
 };
 
 struct AreaAges {

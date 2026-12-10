@@ -21,6 +21,10 @@ Above elite, odds get steeply smaller; past the ceiling, almost never. A 99 tigh
 a tight end with a cornerback's legs.
 
 ## The design
+> **Speed: superseded 2026-12-06 in the Person Bible** (speed entry, Part 12 speed roll). One straight scale,
+> 0.0195 s a point, 99 = 4.22; new typical / elite / ceiling per position checked against combine 40s, with tackles,
+> guard/centers, LB and Edge, and specialists separate. Points 1 and 2 below are the old version.
+
 1. **One scale for speed** (from today's centres, so nothing shifts):
 
    | Speed | 99 | 95 | 90 | 85 | 80 | 75 | 70 | 65 | 60 | 55 | 50 |
@@ -96,7 +100,8 @@ a tight end with a cornerback's legs.
 10. **Ranges** (time or inches, rating in brackets; "99+" = past 99 on the scale, so 99 with the ceiling odds; "~" =
     estimated, no best-ever on record; DL typical blends DT and Edge):
 
-    **Acceleration (10-yard split; typical follows the drill's scale, Rob 2026-12-03)**
+    **Acceleration (10-yard split; typical follows the drill's scale, Rob 2026-12-03)** · **Superseded 2026-12-06**
+    by the Person Bible (acceleration entry, Part 12 acceleration roll): 0.01 s a point with 99 = 1.40, new ranges.
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|
@@ -112,7 +117,8 @@ a tight end with a cornerback's legs.
     | CB | 1.53 (90) | 1.46 (97) | ~1.42 (99+) |
     | S | 1.55 (88) | 1.46 (97) | ~1.42 (99+) |
 
-    **Agility (3-cone)**
+    **Agility (3-cone)** · **Superseded 2026-12-07** by the Person Bible: agility is renamed **quickness** and tied to
+    the **short shuttle** (0.02 s a point, 99 = 3.81, new ranges); the 3-cone goes to change of direction.
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|
@@ -128,7 +134,8 @@ a tight end with a cornerback's legs.
     | CB | 6.89 (88) | 6.55 (98) | 6.28 (99+) |
     | S | 6.91 (87) | 6.58 (97) | 6.47 (99+) |
 
-    **Change of direction (short shuttle)**
+    **Change of direction (short shuttle)** · **Superseded 2026-12-07** by the Person Bible: change of direction is tied
+    to the **3-cone** (3 points per 0.1 s, 99 = 6.42, new ranges); the shuttle goes to quickness.
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|
@@ -144,7 +151,7 @@ a tight end with a cornerback's legs.
     | CB | 4.12 (86) | 3.89 (97) | 3.82 (99+) |
     | S | 4.15 (84) | 3.9 (96) | 3.81 (99+) |
 
-    **Jumping reach (vertical)**
+    **Jumping reach (vertical)** · **Superseded 2026-12-07** by the Person Bible (jumping: 2 points per inch, 99 = 45 in, new ranges).
 
     | Position | Typical | Elite | Ceiling |
     |---|---|---|---|
@@ -159,12 +166,13 @@ a tight end with a cornerback's legs.
     | LB | 35.3 (70) | 41.0 (93) | 43.5 (99+) |
     | CB | 36.8 (76) | 42.0 (97) | 45.0 (99+) |
     | S | 36.8 (76) | 41.5 (95) | 44.0 (99+) |
-11. **No drill: strength, balance, stamina, toughness, recovery.** Ranges in rating terms only: typical = today's
+11. **No drill: strength, balance, stamina, toughness, recovery.** (**Strength superseded 2026-12-07** by the Person Bible: bench-based, rating = reps + 56; balance ruled the same day.) Ranges in rating terms only: typical = today's
     centre, **elite about +10, ceiling about +15** (never past 99 except the freak odds), tuned in the soak. Strength
     elite: OL and DL about 98, FB 92, Edge 90, TE and LB 86, RB 80, S 78, QB 75, WR 70, CB 68. Scouts read balance,
     stamina, toughness and recovery from tape and medicals.
 12. **Height and arms** stay out of jumping reach (Rob Q4): jumping reach is explosiveness; the sim adds his height and
-    arm length when he goes up for the ball. A note for the sim session.
+    arm length when he goes up for the ball. A note for the sim session. _Ruled 2026-12-06 in person-bible.md (height:
+    top reach = 0.82 × height + arm length + his jump; jumping reach renamed jumping)._
 
 13. **How common elite is** (Rob 2026-11-29): elite stays the **best 2.5 %** at a position. For WR speed that's
     about 5–7 at 98+, about 12 at 97+ and about 30 at 95+ league-wide at a time; 99 is a freak about every other

@@ -98,6 +98,8 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_tendencies.cpp
     tests/test_special_teams.cpp
         tests/test_fall.cpp
+        tests/test_capsules.cpp
+        tests/test_184.cpp
         tests/test_passplay.cpp
         tests/test_coverage.cpp
         tests/test_game.cpp

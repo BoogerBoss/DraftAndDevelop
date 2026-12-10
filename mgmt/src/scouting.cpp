@@ -135,11 +135,13 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
         ctx.known = known_of(*W, teamId, p.id);
     };
     std::vector<const Player*> prospects = st.draft_class();
+    const RatingRefs refs = prospects.empty() ? RatingRefs{} : rating_refs(pd, st.players); // #184 scout lines
     for (const Player* p : prospects) {
         const double base = W ? known_pct(*W, teamId, *p, TrFootball) : prospect_base_pct(fs, pd, *in.gen, *p, pubRank.count(p->id) ? pubRank[p->id] : 0);
         auto [pct, lead] = scouted(*p, base);
         if (in.lowCertainty && in.lowCertainty->count(p->id)) pct = clampi(roundi(base + (pct - base) * in.lowCertaintyMult), 0, 100); // #33 9: slower film
         AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, full, st.seed, st.season};
+        ctx.refs = &refs;
         tracks(*p, ctx);
         tk.players.push_back(assess(fs, pd, *p, ctx));
     }

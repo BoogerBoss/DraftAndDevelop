@@ -237,13 +237,14 @@ TEST_CASE("AV3 marginal value: a player who wouldn't start adds only insurance; 
     Lab L;
     const auto mine = roster_of(L.w, L.A);
     const double base = roster_value(L.w, L.A, mine);
-    // the best and the worst rostered player at WR on B, added to A
+    // the league's best WR (off A) and the worst rostered WR on B, added to A
     const Player *star = nullptr, *scrub = nullptr;
     for (const Player* p : L.w.on_team(L.B, Status::Roster))
-        if (p->group == "WR") {
-            if (!star || p->overall > star->overall) star = p;
-            if (!scrub || p->overall < scrub->overall) scrub = p;
-        }
+        if (p->group == "WR" && (!scrub || p->overall < scrub->overall)) scrub = p;
+    for (const auto& t : L.w.L.teams)
+        if (t.id != L.A)
+            for (const Player* p : L.w.on_team(t.id, Status::Roster))
+                if (p->group == "WR" && (!star || p->overall > star->overall)) star = p;
     REQUIRE(star);
     REQUIRE(scrub);
     auto plus = [&](const Player* p) { auto v = mine; v.push_back(p); return roster_value(L.w, L.A, v) - base; };
@@ -303,8 +304,12 @@ TEST_CASE("AV3 the star floor: a top player doesn't go for a pile of late picks"
 {
     Lab L;
     const Player* star = nullptr;
-    for (const Player* p : L.w.on_team(L.B, Status::Roster))
-        if (L.w.contracts.count(p->id) && top_at_position(L.w, L.B, *p, 0.03) && (!star || player_value(L.w, L.B, *p).value > player_value(L.w, L.B, *star).value)) star = p;
+    for (const auto& t : L.w.L.teams) { // B: the first team (not A) holding a top-3 % player at his position
+        if (t.id == L.A) continue;
+        for (const Player* p : L.w.on_team(t.id, Status::Roster))
+            if (L.w.contracts.count(p->id) && top_at_position(L.w, t.id, *p, 0.03) && (!star || player_value(L.w, t.id, *p).value > player_value(L.w, t.id, *star).value)) star = p;
+        if (star) { L.B = t.id; break; }
+    }
     REQUIRE(star);
     std::vector<std::string> late;
     for (int yr = L.w.upcoming_draft_year(); yr < L.w.upcoming_draft_year() + 2; ++yr)

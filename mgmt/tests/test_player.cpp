@@ -32,20 +32,23 @@ Player blank(const std::string& group, const std::string& role, double all = 50)
 TEST_CASE("player model: the full lists from the design load")
 {
     const auto& d = defs();
-    CHECK(d.ratings.size() == 79); // 77 + route squeeze + hand fighting (2026-11-16)
+    CHECK(d.ratings.size() == 76); // 77 + route squeeze + hand fighting (2026-11-16); #184: recovery, leadership, hustle out
     CHECK(d.derived.size() == 3);
-    CHECK(d.hidden.size() == 10); // #27: potential left the hidden traits
+    CHECK(d.hidden.size() == 9); // #27: potential left the hidden traits; #184 107: concentration cut
     CHECK(d.tendencies.size() == 19); // #74 15, + #95 the four coach-only (appended last)
-    CHECK(d.traits.size() == 9);
+    CHECK(d.traits.size() == 11); // #184: + leadership, motor
     CHECK(d.groups.size() == 12);
     CHECK(d.groupOrder.front() == "QB");
     CHECK(d.groupOrder.back() == "ST");
-    CHECK(d.hidden.size() == 10); // #27: hidden traits 1-20, no potential among them
+    CHECK(d.hidden.size() == 9); // #27: hidden traits 1-20, no potential among them (#184 107: concentration cut)
     CHECK(d.ratings[static_cast<std::size_t>(d.rating("speed"))].column == ColSpeed);
     CHECK(d.ratings[static_cast<std::size_t>(d.rating("arm_strength"))].column == ColSize);
     CHECK(d.ratings[static_cast<std::size_t>(d.rating("short_routes"))].column == ColTechnical);
-    CHECK(d.ratings[static_cast<std::size_t>(d.rating("play_recognition"))].column == ColMental);
-    CHECK(d.ratings[static_cast<std::size_t>(d.rating("leadership"))].column == ColOutside);
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("reading_offense"))].column == ColMental);
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("reading_defense"))].column == ColMental); // #184 84
+    CHECK_THROWS(d.rating("leadership")); // #184 73: a personality trait now
+    CHECK(d.trait("leadership") >= 0);
+    CHECK(d.trait("motor") >= 0);
     CHECK(d.hidden_index("clutch") >= 0);
     // the juke breakdown (P3)
     const auto& juke = d.derived[0];
@@ -96,7 +99,7 @@ TEST_CASE("player model: archetype is the closest profile and follows the rating
     Player p = blank("QB", "QB", 70);
     p.tendencies[static_cast<std::size_t>(d.tendency("scramble"))] = 90;
     p.ratings[static_cast<std::size_t>(d.rating("speed"))] = 88;
-    p.ratings[static_cast<std::size_t>(d.rating("agility"))] = 85;
+    p.ratings[static_cast<std::size_t>(d.rating("quickness"))] = 85;
     p.ratings[static_cast<std::size_t>(d.rating("throw_on_run"))] = 85;
     p.ratings[static_cast<std::size_t>(d.rating("pocket_presence"))] = 55;
     refresh(d, p);
@@ -105,7 +108,7 @@ TEST_CASE("player model: archetype is the closest profile and follows the rating
     p.tendencies[static_cast<std::size_t>(d.tendency("scramble"))] = 10;
     p.tendencies[static_cast<std::size_t>(d.tendency("throws_deep"))] = 95;
     p.ratings[static_cast<std::size_t>(d.rating("speed"))] = 55;
-    p.ratings[static_cast<std::size_t>(d.rating("agility"))] = 55;
+    p.ratings[static_cast<std::size_t>(d.rating("quickness"))] = 55;
     p.ratings[static_cast<std::size_t>(d.rating("arm_strength"))] = 97;
     p.ratings[static_cast<std::size_t>(d.rating("deep_accuracy"))] = 88;
     refresh(d, p);

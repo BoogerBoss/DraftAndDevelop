@@ -44,7 +44,7 @@ GUESS = re.compile(r"\b(will|'ll|going to|could|might|may|would|wins?|lose|go af
                    r"decide|matter|wear|changes|throw it more|happy to|is a run|again|has a shot|both sides|fight|if|moves on)\b|"
                    r"\bI think,? (it's|that's) (on|against|\{)", re.I)
 RECORD = re.compile(r"\{(record|other_record|home_record|away_record)\}")
-TOKEN = re.compile(r"\{[a-z_0-9]+\}")
+TOKEN = re.compile(r"\{[A-Za-z_0-9]+(?:\.[svotapd])?\}")  # {off.s}: a team by its place (README)
 BARE = re.compile(r"(^|[.!?] |\.\.\. )\{(gain|hedge)\}[.!]")
 FILLER = [
     "should be a great one", "about ready to go", "let's see who blinks", "see who blinks", "that's the risk you take",
@@ -67,7 +67,7 @@ TEAM_OK_AFTER = re.compile(r"^(?: ball\b| \{lead_score\}| \{score_before\}| \d)"
 
 def rules():
     for name in sorted(os.listdir(DATA)):
-        if not name.endswith(".json"):
+        if not name.endswith(".json") or name == "check_exceptions.json":  # (the loader's exceptions, no lines)
             continue
         with open(os.path.join(DATA, name), encoding="utf-8") as f:
             for r in json.load(f)["rules"]:
@@ -86,7 +86,7 @@ def check_line(rule, line):
             break
     if spk == "analyst" and not TOKEN.search(line) and not re.search(r"\d", line):
         out.append(("nobody", "names no one and nothing from this game (P14)"))
-    toks = set(TOKEN.findall(line))
+    toks = {re.sub(r"\{(\w)(\w*)\.[a-z]\}", lambda m: "{" + m.group(1).lower() + m.group(2) + "}", t) for t in TOKEN.findall(line)}
     rec = {t for t in toks if RECORD.fullmatch(t)}
     # (a rule whose conditions pick out the story - 4 or more - carries its meaning in the words around the record)
     if rec and not (toks - rec - {"{team}", "{other}", "{home}", "{away}", "{pbp}", "{analyst}"}) and not rule.get("then")             and len(rule.get("when", {})) < 4:
@@ -109,7 +109,7 @@ def check_line(rule, line):
     # "the" after a word that already picks the team out: "Every the Freedom defender" (review 2026-12-03)
     if re.search(r"\b(?:[Ee]very|[Ee]ach|[Ww]hole|[Mm]any|[Aa]nother|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Aa]ny|[Hh]is|[Tt]heir) the \{", line):
         out.append(("the", 'a doubled article: "every the Freedom defender"'))
-    if rule.get("slot") == "live" and ev == "PlayCall" and not any(p in line for p in PEOPLE + ("{off}", "{def}")):
+    if rule.get("slot") == "live" and ev == "PlayCall" and not (any(p in line for p in PEOPLE) or re.search(r"{[OoDd](ff|ef)[.}]", line)):
         out.append(("nameless", "a live call that names nobody (P5)"))
     return out
 

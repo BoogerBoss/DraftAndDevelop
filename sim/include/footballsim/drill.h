@@ -17,10 +17,10 @@ struct LinemanRatings {
     int footwork = 70;      // -> traction, turn rate
     int technique = 70;     // -> pad level, hand fight, countering
     int balance = 70;       // -> base width
-    int anticipation = 70;  // -> how fast a blocker reads a move
+    int trigger = 70;       // -> how fast a blocker reads a move (#184 item 46: trigger, was anticipation)
     int pursuit = 70;       // -> angles chasing the ball carrier once off his block
-    int hustle = 75;        // -> effort chasing a play going away from him (Rob 2026-11-20)
-    int speed = 70;         // -> top speed
+    int motor = 15;         // -> effort chasing a play going away from him (#184 item 64: a 1-20 trait, was hustle 0-99)
+    int speed = 58;         // -> top speed (#184 item 10: one scale - 58 is an average lineman, about a 5.0 s 40; was 70 on the old line scale)
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
     int penalties = 70;    // blocker: resists holding when beaten (penalty proneness reversed; #89 G: was "discipline")
@@ -34,7 +34,7 @@ struct LinemanRatings {
     // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
     int presnap = -1;       // the line's calls before the snap (the centre's protection call)
     int recovery = -1;      // energy back between plays
-    int presnap_r() const { return presnap < 0 ? anticipation : presnap; }
+    int presnap_r() const { return presnap < 0 ? 75 : presnap; } // #184 item 37: no anticipation stand-in
     // #89 step D: blockers carry a run set beside the pass set (footwork, technique, power_moves = pass block
     // footwork, technique and power - the punch). -1 = not supplied: a run plays the pass set, as before.
     int run_footwork = -1, run_technique = -1, run_power = -1;
@@ -48,7 +48,7 @@ struct LinemanRatings {
     }
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // The supplied splits, tired, off-dayed and backed up like the rest (#89).
-    template <class F> void each_mental_split(F f) { for (int* v : {&presnap, &recognition}) if (*v >= 0) f(*v); }
+    template <class F> void each_mental_split(F f) { for (int* v : {&presnap, &reading_defense, &reading_offense}) if (*v >= 0) f(*v); }
     int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
     int loaf = 0;    // #89 I: odds (percent a play) he loafs: x0.85 speed and drive, no finishing (management's)
     int scheme_r() const { return scheme < 0 ? 75 : scheme; }
@@ -68,24 +68,28 @@ struct LinemanRatings {
     int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
     // #89 tier 2 (16): jumping reach, against his position (75 = his position's average) - a rusher batting the
     // pass at the line, a kick block's leap. -1 = not supplied: 75.
-    int jumping_reach = -1;
-    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
+    int jumping = -1;
+    int jump_r() const { return jumping < 0 ? 75 : jumping; }
     // #92 (Rob 2026-12-02): a defensive lineman's tackling (the tackle once he's off his block) and block shedding
     // (getting off a run block: the shed, penetration, the hand fight on a run). -1 = not supplied: technique, as before.
     int tackling = -1, block_shedding = -1;
     int tackle_r() const { return tackling < 0 ? technique : tackling; }
-    // #92: a blocker's play recognition - seeing the stunt, the twist and the blitzer entering his gap (the pickup);
-    // anticipation keeps reacting to the rusher's moves. -1 = not supplied: anticipation, as before. (A rusher's card
-    // play recognition is his anticipation.)
-    int recognition = -1;
-    int recog_r() const { return recognition < 0 ? anticipation : recognition; }
+    // #92, #184 items 71-72: a blocker's reading the defense - seeing the stunt, the twist and the blitzer entering his
+    // gap (the pickup); trigger keeps reacting to the rusher's moves. -1 = not supplied: trigger, as before.
+    int reading_defense = -1;
+    int reading_defense_r() const { return reading_defense < 0 ? trigger : reading_defense; }
+    // #184 items 38, 71: a rusher's reading the offense (was carried in his anticipation): reading the throw coming (his
+    // jump at a pass). -1 = not supplied: trigger, as before.
+    int reading_offense = -1;
+    int reading_offense_r() const { return reading_offense < 0 ? trigger : reading_offense; }
     int shed_r() const { return block_shedding < 0 ? technique : block_shedding; }
     // #89 13-15: the movement ratings (rulebook 33): his push running free - to speed, a sideways step, a cut (a
     // pull, mirroring a rusher before the hands, a tackle's lateral step). Not his push in a block (strength) nor
     // the rush's first step (get-off). -1 = not supplied: as before.
-    int acceleration = -1, agility = -1, change_of_direction = -1;
-    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &agility, &change_of_direction}) if (*v >= 0) f(*v); }
+    int acceleration = -1, quickness = -1, change_of_direction = -1;
+    template <class F> void each_movement(F f) { for (int* v : {&acceleration, &quickness, &change_of_direction}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
+    BodySize body;          // #184 item 1: height, arm length, shoulders (-1 unsent)
 
     // Every rating set to `value`.
     static LinemanRatings overall(int value, Scalar weight);
@@ -297,7 +301,13 @@ private:
     bool inactive_ = false;      // run block: unblocked by design
     bool pass_help_ = false;     // pass block: a spare blocker doubling the rusher
     Scalar help_strength_ = 0;
-    Scalar run_edge_ = 0;        // run block: leverage from the front and the slant
+    Scalar run_edge_ = 0;
+public:
+    // #184 item 25 (strength, Locked 2026-12-07): the collision at the engagement, mass x closing speed: the rusher's
+    // momentum into the blocker against the blocker's into him, over their weight, x kCollisionEdge a m/s. A climbing
+    // guard beats a standing linebacker; a linebacker filling downhill stops the guard in the hole. Marked for tuning.
+    Scalar collision_edge() const;
+private:        // run block: leverage from the front and the slant
     bool custom_roll_ = false;   // run block: a block type's own roll
     Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;
     LinemanRatings helper_;

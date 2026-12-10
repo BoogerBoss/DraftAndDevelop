@@ -100,7 +100,9 @@ for n, (kpre, cpre, kmi) in [(n, st) for n in NAMES for st in STYLES]:
         continue
     slots = list(mesh.get_editor_property("materials"))
     for s in slots:
-        s.set_editor_property("material_interface", kmi)
+        # Rob's jersey over pads (fit_meshy_kit.py, slot "Kit_Jersey") is on the kit's mask; the rest on the style's own
+        jersey_slot = "jersey" in str(s.get_editor_property("material_slot_name")).lower()
+        s.set_editor_property("material_interface", mi if jersey_slot else kmi)
     mesh.set_editor_property("materials", slots)
     eal.save_loaded_asset(mesh)
     b = mesh.get_bounds()

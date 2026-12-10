@@ -196,6 +196,8 @@ Staff generate_staff(const StaffDefs& sd, const PlayerDefs& pd, const GeneratorD
             auto it = pa.profile.find(static_cast<int>(i));
             s.personality[i] = clampi(roundi(it != pa.profile.end() ? rng.gauss(it->second, pd.personalityRollSd) : rng.gauss(pd.freeTraitMean, pd.freeTraitSd)), 1, 20);
         }
+        roll_leadership(pd, pa, gd.prog.tails, s.personality, rng); // #184 74: staff, the same roll
+        s.body = roll_body_on(pd, gd.prog, "Staff", rng); // #184 3, 10, 16, 19
         s.preferences = roll_preferences(pd.coachPreferences, pd.prefGen, s.personality, false, rng);
         // #27: the coaches' mind traits, independent 1-20 bell curves (a separate stream keeps the rest of the staff as before)
         Rng mr(Rng::hash("mind/" + s.id + "/" + s.first + " " + s.last), static_cast<std::uint64_t>(s.age) * 2 + 1);

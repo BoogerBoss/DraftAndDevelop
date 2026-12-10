@@ -52,7 +52,6 @@ AFootballTackleDirector::AFootballTackleDirector()
 	BallMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball"));
 	BallMesh->SetupAttachment(RootComponent);
 	BallMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	BallMesh->SetRelativeScale3D(FVector(0.28f, 0.18f, 0.18f));
 }
 
 void AFootballTackleDirector::BeginPlay()
@@ -70,11 +69,7 @@ void AFootballTackleDirector::BeginPlay()
 	bElusive = FParse::Param(FCommandLine::Get(), TEXT("FootballElusive"));
 
 	FootballField::Spawn(GetWorld(), -10, 45, false);
-	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
-	{
-		BallMesh->SetStaticMesh(Sphere);
-		BallMesh->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(0.32f, 0.13f, 0.04f)));
-	}
+	FootballField::SetupBall(BallMesh, this);
 
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

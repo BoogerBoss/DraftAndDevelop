@@ -1,21 +1,24 @@
 Open-field tackling, 400 reps per layout x tackler count (all ratings 75)
 Rates are per tackle attempt; YAC = yards after first contact.
 
-head-on, 1 tackler     miss   9.9%  broken  19.0%  wrap  35.7%  arm  24.7%  hit  35.7% | YAC 7.83  yds  15.6  TD 37.0%  fumble  1.0%
-head-on, 2 tacklers    miss   8.4%  broken  14.2%  wrap  42.6%  arm  23.0%  hit  34.0% | YAC 3.41  yds  10.4  TD  4.8%  fumble  2.2%
-head-on, 3 tacklers    miss   8.2%  broken  13.2%  wrap  37.5%  arm  22.2%  hit  33.8% | YAC 2.29  yds   8.4  TD  3.8%  fumble  1.0%
-angle, 1 tackler       miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.4  TD 27.0%  fumble  0.0%
-angle, 2 tacklers      miss   8.6%  broken   7.6%  wrap  32.7%  arm  18.7%  hit  30.4% | YAC 2.84  yds  12.8  TD  9.8%  fumble  1.8%
-angle, 3 tacklers      miss   9.4%  broken  11.2%  wrap  37.6%  arm  20.5%  hit  34.5% | YAC 1.99  yds   8.5  TD  5.0%  fumble  2.0%
-pursuit, 1 tackler     miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  30.0  TD 96.5%  fumble  0.0%
-pursuit, 2 tacklers    miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.7  TD 59.8%  fumble  0.0%
-pursuit, 3 tacklers    miss   7.5%  broken   5.9%  wrap  33.9%  arm  20.7%  hit  32.6% | YAC 0.88  yds   6.9  TD  0.8%  fumble  1.5%
+head-on, 1 tackler     miss   6.5%  broken  33.9%  wrap  60.1%  arm  33.4%  hit  59.9% | YAC 9.38  yds  15.9  TD 40.2%  fumble  0.2%
+head-on, 2 tacklers    miss   6.0%  broken  26.3%  wrap  58.8%  arm  35.2%  hit  48.0% | YAC 6.00  yds  12.6  TD 21.8%  fumble  2.8%
+head-on, 3 tacklers    miss   8.1%  broken  19.7%  wrap  57.1%  arm  34.7%  hit  52.8% | YAC 4.01  yds   9.8  TD 14.0%  fumble  2.0%
+angle, 1 tackler       miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  30.0  TD 100.0%  fumble  0.0%
+angle, 2 tacklers      miss  10.2%  broken  14.5%  wrap  61.8%  arm  28.0%  hit  55.7% | YAC 4.32  yds  14.6  TD 26.2%  fumble  2.2%
+angle, 3 tacklers      miss   5.4%  broken  21.9%  wrap  57.9%  arm  36.7%  hit  52.8% | YAC 4.17  yds   9.7  TD 14.2%  fumble  3.5%
+pursuit, 1 tackler     miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  30.0  TD 100.0%  fumble  0.0%
+pursuit, 2 tacklers    miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  30.0  TD 100.0%  fumble  0.0%
+pursuit, 3 tacklers    miss   8.1%  broken  14.2%  wrap  60.5%  arm  31.4%  hit  58.1% | YAC 1.60  yds   7.8  TD  8.2%  fumble  3.8%
 
-ALL                    miss   8.6%  broken  11.2%  wrap  36.5%  arm  21.4%  hit  33.3% | YAC 3.13  yds  16.9  TD 27.1%  fumble  1.1%
+ALL                    miss   7.4%  broken  20.5%  wrap  59.3%  arm  33.3%  hit  54.4% | YAC 4.89  yds  17.8  TD 47.2%  fumble  1.6%
 
 Carrier types vs one head-on tackler (rating 60 / 75 / 90):
-  average back         vs 60: miss+broken  32.6% YAC 7.90   vs 75: miss+broken  26.0% YAC 6.72   vs 90: miss+broken  17.9% YAC 4.98
-  elusive scatback     vs 60: miss+broken  33.7% YAC 5.68   vs 75: miss+broken  23.0% YAC 3.81   vs 90: miss+broken  12.9% YAC 1.92
-  power back           vs 60: miss+broken  44.1% YAC 13.55   vs 75: miss+broken  32.5% YAC 11.22   vs 90: miss+broken  25.4% YAC 9.71
+  average back         vs 60: miss+broken  54.0% YAC 11.94   vs 75: miss+broken  41.2% YAC 9.81   vs 90: miss+broken  28.0% YAC 7.12
+  elusive 99           vs 60: miss+broken  54.0% YAC 11.71   vs 75: miss+broken  43.8% YAC 9.92   vs 90: miss+broken  31.0% YAC 7.09
+  elusive scatback     vs 60: miss+broken  48.6% YAC 10.23   vs 75: miss+broken  37.0% YAC 8.01   vs 90: miss+broken  25.8% YAC 5.82
+  power back           vs 60: miss+broken  59.7% YAC 14.01   vs 75: miss+broken  47.5% YAC 11.79   vs 90: miss+broken  37.2% YAC 9.67
 
-Targets: missed+broken tackles 10-20% of attempts: 19.8% OK | yards after contact 1.5-3.5: 3.13 OK | fumbles 0.5-2% per touch: 1.1% OK
+Targets: missed+broken tackles 10-20% of attempts: 28.0% OFF | yards after contact 1.5-3.5: 4.89 OFF | fumbles 0.5-2% per touch: 1.6% OK
+capped.py: peak memory 0.0 GB of the 4 GB cap
+exit 0

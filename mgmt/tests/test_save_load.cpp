@@ -50,6 +50,17 @@ int first_game_day(const GameSession& s)
 
 } // namespace
 
+namespace {
+// Game day's holds, as a user who takes the staff's word: the chart's holes to the head coach, then the staff's 48
+void through_holds(GameSession& s)
+{
+    if (s.stop().kind == StopKind::DepthChart) REQUIRE(s.delegate_depth(true) == "");
+    if (s.stop().kind == StopKind::CheckIn) REQUIRE(s.confirm_actives() == "");
+    REQUIRE(s.stop().kind != StopKind::DepthChart);
+    REQUIRE(s.stop().kind != StopKind::CheckIn);
+}
+} // namespace
+
 TEST_CASE("save and load: a league comes back exactly as it was saved [slow]")
 {
     GameSession s(opts(8101));
@@ -127,6 +138,7 @@ TEST_CASE("save and load: a game you played comes back with its score, not the s
         return b;
     };
     s.advance(); // game day
+    through_holds(s);
     s.advance(); // the recap: the game is played
     s.engine().mine = nullptr;
     s.engine().human = nullptr;
@@ -216,6 +228,7 @@ TEST_CASE("game plan: yours goes over the staff's, the sim's defence reads it, a
         return b;
     };
     s.advance();
+    through_holds(s);
     s.advance();
     s.engine().mine = nullptr;
     s.engine().human = nullptr;
@@ -478,7 +491,9 @@ TEST_CASE("free agency's opening: real cap room, and the best free agents draw b
     // Measured over four leagues: one league swings from 1 to 6 contested of its top 10 (the names change, 6f03779, moved
     // the 2027 league from 5 to 1). Over 2027-2032 (2026-12-04): 22 of 60 contested, 1.87 teams a player.
     int teams = 0, contested = 0, players = 0;
-    for (std::uint64_t seed : {2027ull, 2028ull, 2029ull, 2030ull}) {
+    // Twelve leagues (2026-12-09): four were too few - the sim's tackling changes reshuffled them to 10 of 40 while
+    // twelve stayed at 50 of 120, 1.96 teams a player (the branch alone: 61 of 120, 2.15).
+    for (std::uint64_t seed = 2027; seed <= 2038; ++seed) {
         GameSession s(opts(seed));
         const int open = s.w().year.nextStart;
         s.fast_forward(open);
@@ -505,7 +520,7 @@ TEST_CASE("free agency's opening: real cap room, and the best free agents draw b
         players += static_cast<int>(top.size());
         MESSAGE("league " << seed << ": mean cap room at the opening $" << room / 1e6 << "M; top signings (overall:teams bidding):" << line);
     }
-    MESSAGE("over four leagues: " << contested << " of " << players << " contested, " << static_cast<double>(teams) / players << " teams a player");
+    MESSAGE("over twelve leagues: " << contested << " of " << players << " contested, " << static_cast<double>(teams) / players << " teams a player");
     CHECK(contested * 3 >= players);             // at least a third drew more than one bid
     CHECK(teams * 4 >= 7 * players);             // 1.75 teams a player on average
 }

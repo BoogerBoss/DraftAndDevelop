@@ -933,6 +933,16 @@ zones, Cover 0, and the Cover 1 robber blitz.
 Route shapes, in yards from the receiver's spot. Downfield first; across is + toward his own
 sideline. The back's depths count from the line.
 
+**A play sets a route's depth** (Routes Bible: depths are typical; Rob 2026-12-05 approved the plan): the assignment's
+`"depth"` moves the whole route by the difference from its typical depth, so the break, its angle and what he does
+after it carry to the play's depth (an out at 8 is square at 8). The typical depths: slant 4.5, out 5, hitch 6, curl, dig,
+post and corner 12, deep dig 15, stick-nod 5; the flat's and the drag's depth is their level (flat 3, capped; drag 1-6,
+its own 6). The go, seam, option, screens and swing have none to set (the checker refuses one), nor yet the back (his
+routes count from where he lines up; the conversion to the line comes first). Outside a route's usual range (slant 3-6,
+out 3-8, hitch 5-8, curl / dig / post / corner 10-15, deep dig 14-18, flat 1-3, drag 1-6, stick-nod 4-6) the checker
+notes it; a play may go there. The play card draws the play's depth. A named `"variant"` and a drawn `"option"` on a
+route other than the option are read but refused by the checker until built (B steps 2-4). Measured at batch end.
+
 | Route | Waypoints |
 |---|---|
 | Go | (40, 0) |
@@ -945,7 +955,7 @@ sideline. The back's depths count from the line.
 | Curl | (12, 0) → (10, -2): back at 45 deg (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was (10, -1.5), about 53 deg). Measured at batch end |
 | Hitch | (6, 0) → (5, 0) |
 | Flat | (1, 4) → (2.5, 12) → (3, 25): capped at 3 deep (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04; was 3, climbing to 4). Measured at batch end |
-| Drag | (R, -1) → (D, -20) → (D, -35), D the play's depth (1-6; its own 6), R = D - 3 (D / 2 at 4 and under): the inside release, a 9 deg climb, then flat across (at 5 the old shallow's path, so Mesh's drags pass a yard apart). Drag and shallow are one route (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04): Mesh's shallow is a drag at 5 (was its own route, (2, -1) → (5, -20) → (5, -35)). At 1-3 deep the QB wants 0.8 m more window (T) until the drag is a yard past the far tackle: behind the line's bodies the throw works poorly, so it's rarer, never ruled out. A play sets the depth on the assignment (`"depth": 5`); only the drag takes one so far (the playbook checker). Measured at batch end |
+| Drag | (R, -1) → (D, -20) → (D, -35), D the play's depth (1-6; its own 6), R = D - 3 (D / 2 at 4 and under): the inside release, a 9 deg climb, then flat across (at 5 the old shallow's path, so Mesh's drags pass a yard apart). Drag and shallow are one route (Routes Bible (`docs/design/routes-bible.md`), Rob 2026-12-04): Mesh's shallow is a drag at 5 (was its own route, (2, -1) → (5, -20) → (5, -35)). At 1-3 deep the QB wants 0.8 m more window (T) until the drag is a yard past the far tackle: behind the line's bodies the throw works poorly, so it's rarer, never ruled out. A play sets the depth on the assignment (`"depth": 5`; any route's, above). Measured at batch end |
 | Deep dig | (15, 0) → (15, -14) → (15, -30): Dagger's dig, under the seam (R: 12 6.8) |
 
 Routes stay 3 m inside the sidelines and short of the end line.
@@ -1434,8 +1444,8 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     is within 1.6 m and nobody is past the pressure bar; or his reads are done and it's 2 s since the
     set; or (Rob 2026-11-22) it's 1.2 s since the set and a free rusher is within 3.5 yd - the pocket
     closing with nothing there. To the sideline past the receiver nearest it, out of bounds and over
-    everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot and he's inside the
-    tackle box: logged as intentional grounding (no penalty yet).
+    everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot, he's inside the tackle box and
+    under pressure: intentional grounding, called (2026-12-09, #184 item 94: loss of down and 10 yd - "#184 group H" below).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
     chance 0.05 + 0.20 x 1.5 + 0.6 x (pocket presence - 0.75) + 0.8 x (**break sack** - 0.75; #89 T2-24, unsent
     75), at least 0.03 (0.35 at 75, 0.49 at pocket presence 99, 0.26 at 60; break sack 99 alone 0.54, 50 alone 0.15; measured, every play, Cover 0 / 1 / 2 / 3: sacks 7.0% of dropbacks at break sack 40, 3.9% at 99; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
@@ -1579,6 +1589,64 @@ rusher still engaged with a blocker.
   0.05 against 0.15 at 75. League (400 games): 64.6% complete (64.0 before), 6.91 yards an attempt (7.11), sacks
   2.05 (2.09) - the average game barely moves; the spread between lines is the change.
 
+### #184 group H: the quarterback (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end); ratings at 99 / 75 / 50 / 30 run straight between.
+
+- **The breaking point is pocket presence's** (item 77): felt heat x0.6 / 1.0 / 1.6 / 2.1, continuous, with a swing
+  of about +-0.15 a play; the breaking point no longer reads progressions.
+- **Feeling the rush** (item 78): the 2 + 2 x (pocket presence - 0.75) yd stays, +-0.5 yd a rusher; a rusher he
+  doesn't feel at all 8 / 15 / 25 / 40% (twice for one behind him or on his blind side - the side away from his
+  throwing hand, item 108: right-handed until management sends it); a rusher he didn't feel slips x0.6.
+- **No flat tops** (item 79): escaping the wrong way 8 / 15 / 30 / 50%; bailing deeper 0.3 / 0.6 / 1.0 / 1.6 yd; the
+  scramble lane misjudged +-10 / 20 / 35 / 50% of the room either way (once a play).
+- **Under fire** (item 82): he throws to a man with 1.6 / 1.35 / 1.0 / 0.75 m of window, +-0.3 m each time.
+- **Reads** (items 84-87): the window miss centred on the true window (the spread as before); trigger's reaction lag
+  in place of the eye lag; time on a read 0.30 / 0.40 / 0.55 / 0.70 s, switching 0.15 / 0.22 / 0.32 / 0.42 s; he
+  reaches his last drawn read 90 / 75 / 50 / 30% of plays, else he stops at an earlier one (then the checkdown).
+- **Intentional grounding** (items 94, 95): called on a throw-away under pressure (at his breaking point) with no
+  eligible receiver within 10 yd of where it lands, inside the tackle box (outside it, the throw-away reaches the
+  line: legal); loss of down and 10 yd from the previous spot (half the distance near the goal), at the spot if
+  further back; from his own end zone a safety. (It was logged only.)
+- **The radar scale** (item 96): top ball speed 62 / 56 / 50 / 45 mph at 99 / 75 / 50 / 30 (0.25 mph a point; was 16
+  + 10 x arm m/s, 58 mph at 99). **A bullet by distance** (item 99): about 80% of his top at 5 yd, full by 20 yd.
+- **Placement** (items 104-109): leading it away from the defender 0.6 / 0.45 / 0.25 / 0.1 m; a tight window's
+  placement is accuracy alone; on the run the miss x1.08 / 1.2 / 1.4 / 1.6 at full speed, x0.7 moving toward the
+  target, 1.0 across, 1.4 away, x1.2 more moving toward his off-hand side; heat x1.2 / 1.45 / 1.75 / 2.0 at full
+  felt heat by throw under pressure.
+- **Hit as he throws** (item 110): a free rusher reaching arm's length in the windup's last 40% (the arm coming
+  forward) hits the throw: the miss x2.0 / 2.4 / 2.8 / 3.2, ball speed -20 / 27 / 33 / 38% by throw under pressure;
+  before that it stays a sack.
+- **The sell** (item 111): +0.12 / 0 / -0.10 / -0.18 s by play fake, +-0.05 s a play; the rush's half stays.
+- **The rated slide** (item 80): the smallest move that works, right 90 / 80 / 65 / 50% by pocket presence (a roll
+  every 0.3 s); wrong is too small (he holds 0.3 s, or steps up late) or too big (he bails early, back and away, or
+  escapes when a step up would do), or with the front not clear he climbs into the interior rush.
+- **Eyes downfield while moving** (item 81): each slide, step up or escape, his eyes drop 10 / 25 / 45 / 65%: his read is
+  lost for 0.3-0.6 s, then he restarts it.
+- **Locks on** (item 88): on his first read 5 / 12 / 25 / 40% he stays 0.3-0.6 s past its time; the defence's
+  eye-follow x1.5 while he stares; then he forces it (half the time, a man there) or moves on late.
+- **Leaves a read early** (item 89): on a timing read 5 / 10 / 20 / 30% he moves on 0.1 s before it opens; the next
+  read starts late by the switch time.
+- **Pressure mode** (items 90-93, one branch for both QBs): in at his breaking point; out once the felt heat stays
+  under 0.35 for 0.3 s (in the pocket he restarts his read; out of it, never back to the drawn reads). Ordered looks:
+  the current read (bar 0.3 m easier), the hot, the checkdowns, then his side nearest first, then the other; each look
+  costs the switch time and carries the window miss. No throw by the end of the looks, or a free rusher within
+  1.6 + 1.2 x (pocket presence - 0.75) m: one pick - extend (if the lane looks open, by speed and the scramble lean),
+  throw it away (low if it would be grounding, by the throw-away lean) or eat it - right 90 / 80 / 65 / 50% by pocket
+  presence. (The old "anyone clearly open, else away" branches, the classic QB's included, are gone.)
+- **Air drag** (item 97): a pass carries linear drag 0.03/s; max-effort range 80 / 66 / 53 / 43 yd at arm 99 / 75 /
+  50 / 30. Kicks fly without it.
+- **Knowing his arm** (item 100): a read past his game range (70 / 56 / 43 / 33 yd) is passed over; misjudged 5 / 10 /
+  20 / 30% of plays by progressions, x(0.6 + 0.8 x throws deep).
+- **The miss in 3D** (item 103): random every way, long-short / wide / high-low shares bullet 0.6 / 0.7 / 1.0, touch
+  0.9 / 0.7 / 0.7, lob 1.0 / 0.7 / 0.4; the receiver meets it at the height it was thrown to (within his reach).
+- **The pump** (items 112, 113): only at a zone sitter, with a receiver deeper than the target to go to, under his
+  breaking point and no free rusher within 3 yd; x(0.5 + progressions) of the old rate (to be scaled to 3-5% of
+  dropbacks). Its victims: every zone defender whose landmark is within 12 yd of the target, and the deep safety; man
+  defenders don't move.
+- Not built: **98** (the ball picked from the moment needs the routes' allowed-ball field, which the concepts don't
+  carry yet); **101, 102** wait for the final tuning.
+
 ## 15. The catch
 
 `PassPlay::resolve_ball`. T throughout.
@@ -1706,6 +1774,52 @@ rusher still engaged with a blocker.
   velocity (35% on an easy ball in stride, 95% on the hardest), then 0.3 s of half drive while he
   tucks it. Mean difficulty 0.32; yards after the catch: easy catches (under 0.2) 5.8-6.3, hard
   (0.6+) 2.9-3.4. (T: a flat 40% left 5.5 yards after the catch, NFL ~5.1; a flat 55% gave 5.3.)
+
+### #184 group E: reach, the air and the catch (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end); ratings at 99 / 75 / 50 / 30 run straight between.
+
+- **Reach from the body** (items 2, 3, 27, 28): shoulder height 0.82 x his height; standing reach shoulder height +
+  his arm; his jump (jumping - 9) / 2 inches (45 in at 99, 33 at 75); top reach standing reach + his jump x how well he
+  times it (ball tracking 95 / 85 / 70 / 55%; a dropped lineman's anticipation). A ball above a man's top reach he
+  can't touch (the old 2.6 m catch ceiling for everyone is gone). The QB releases at shoulder height + 0.8 x his arm
+  (about 7 ft 4 in for a 6'3" QB; was 1.9 m, about 6 ft 3 in, for everyone).
+- **Reach outward from arm length** (item 9): each inch of arm over his group's average adds an inch to the catch
+  radius (1.15 m), the tackle attempt's reach (0.9 m beyond touching) and the breakup reach at the catch point (2 m).
+  Block engagements and the jam stay at one distance.
+- **Batted balls** (items 4-6): a rusher on his feet 1-8 m out whom the throw passes within his arm (+4 in) to the
+  side. He gets his hands up 80% of the time when stalled on his block or more than about 3 yd from the QB, 25% with a
+  clean path; on time by anticipation (95 / 85 / 70 / 55%), late hands reach half his jump. The chance: an S-curve on
+  the gap (his top reach - the ball's height there), 0.5 / (1 + e^(-(gap - 0.12 m) / 0.08 m)) - 25% at 12 cm under -
+  x (1 - his side offset / the lane) x0.6 with a blocker on him. Needs tuning (3.3% of attempts batted, NFL
+  1.5-2%; on the tuning list). Measured 3.2% of attempts in the step's 20 games
+  (target 1.5-2%, calibrated at the end).
+- **The kick block's leap** (item 27): the two best top reaches on the line against an average lineman's (about 130
+  in), x0.06 an inch, within x0.4-2.
+- **Jumping tires** (item 29) with the physical ratings.
+- **The clean-ball drop** (item 136): 2 / 5 / 9 / 14% at 99 / 75 / 50 / 30 catching, a base shift keeping a 75 at
+  the old clean ball until the final tuning.
+- **The edge of reach** (item 146): the catch chance x by how far off his body the ball comes (of his reach): full
+  inside a quarter, 92 / 84 / 72 / 60% at half reach, 70 / 45 / 25 / 12% at full extension, by acrobatic catch
+  (replaces the old 0.07 x (1 - placed)^2 cost). "How far off his body" is how far off the ball's flight he stands
+  (final tuning 2026-12-09; it was his distance from the landing spot the first tick the ball came within reach,
+  always near the edge: drops were 16% of attempts). 40 games after it: 63.3% complete.
+- **The high point** (items 27, 147): the receiver's top reach against the closest defender's, in inches: the
+  defender's pick x(1 - 0.054 x m / (1 + |m| / 20)), the swat x(1 - 0.108 x m / (1 + |m| / 20)), within x0.3-1.7
+  (about 2.5 points of a contested ball an inch, tapering; was the jump ratings' difference).
+- **The defender's three options** (items 142-144): the closest defender picks play the ball (weighted by his ball
+  hawk, x1.0 in phase, x0.45 from behind), break it up ((2 - hawk) x 0.9) or hit (his hit-or-wrap lean x2, a zone
+  defender x1, a man defender x0.35, x1.3 closing over 3 m/s, none behind the line). The pick x1.6 when chosen; the
+  break-up's form: the swat in phase (answered by acrobatic catch), through the hands from behind (answered by catch
+  in traffic). The hit's jolt: closing speed along the line between them x his share of their weight, x1.2 unseen;
+  knocks it loose 0.55 / (1 + e^(-(jolt - 3 + 4 x (catch in traffic - 0.75)) / 0.7)). Your buttons keep their timing.
+  **Failed attempts:** a missed pick - no tackle from him for 0.8 s; a failed break-up - his next tackle wraps x0.5
+  and misses +0.10.
+- **Catch in traffic** (item 145): unsent it's 75 (no ball-skills fallback).
+- **Two or more there** (item 148): each other defender within reach takes 5 points off the catch; the tip pick x2.2
+  with two there (about 0.10).
+- **The toe tap** (item 149): a ball coming down within a yard inside the sideline (or up to 1/2 yd past it), both
+  feet in by acrobatic catch 95 / 85 / 70 / 55%.
 
 ## 16. Line play
 
@@ -1945,7 +2059,7 @@ rusher still engaged with a blocker.
       otherwise he comes 1.5 yd upfield. Squeezed: he wins the trap 45% of the time (off at once).
       Upfield: the down block's roll with his edge - 0.20 (an easy kick).
     - **Linebackers read the pull** (R: 11 8.5): each box linebacker follows it with chance
-      0.35 + 0.55 x play recognition - a play-side one to the hole, a backside one to the gap the
+      0.35 + 0.55 x play recognition (#184 item 40 rules a 50 misfits 1 run in 3; today 37.5%: on the tuning list) - a play-side one to the hole, a backside one to the gap the
       guard left. Counter: a linebacker misreads the counter step (0.2 s late) with chance
       0.45 x (1 - play recognition).
 
@@ -2193,27 +2307,49 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 - **Pursuit:** intercept course from where the carrier was seen
   3 + 8 x (1 - pursuit) ticks ago, leading at most 1.5 s. Pursuit is the player's own pursuit
   rating (linebackers, DBs and linemen alike).
-- **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling. A tackler who breaks
-  down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed).
+- **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling - 0.3 x (aggression - 0.5) (Rob
+  2026-12-05: aggression is the chance to come in hot; 0.69 at aggression 100 and tackling 75, 0.99 at 0). A tackler who
+  breaks down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed), and arrives **under
+  control** when he's squarely in front (below).
 - **Attempt range:** within 0.9 m of touching. Beyond 0.45 m it's a lunge.
 - **The carrier's and the tackler's shares** (#34 step 3, section 31): below, every term in the
   tackler's tackling is x1.3, around 75, so even ratings play the same ("k" = 1.3). The carrier's
   terms ("c") are back to full, c = 1 (#34 the back, Rob 2026-11-21: step 3's 0.4 flattened every
   carrier, returners too).
-- **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
-  the floor and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added. **The floor** (#89 13-15)
-  moves with the two men: 2% + 0.1 x (c x (elusiveness - 0.75) - k x (tackling - 0.75)), kept 0.5%-6% (2% at even
-  ratings, as before; 4% for a 95 juke against a 75 tackler). **The jukes apart** (#89
-  T3-32): "elusiveness" in every attempt is the juke the situation calls for, or the spin while he's spinning:
-  - a tackler going low (his willingness under 30): **hurdle**;
+- **Miss chance:** -0.125 + c x 0.35 x (E - 0.75) - k x 0.35 x (tackling - 0.75), between
+  the floor and 92% (it was -0.14 until the 2026-12-05 re-centre, below), with these added. **E** is the move he's
+  making: the juke he threw, the spin while he's spinning, else 0.75 - **no move, no juke** (Rob 2026-12-05; until
+  then every attempt read the juke its situation called for, moving or not). **The floor** (#89 13-15)
+  moves with the two men: 2% + 0.1 x (c x (E - 0.75) - k x (tackling - 0.75)), kept 0.5%-6% (2% at even
+  ratings). **The jukes apart** (#89 T3-32) - the juke the situation calls for:
+  - a tackler going low: **hurdle**. Whether he goes low is rolled once a play from his willingness (0.5 - (willingness
+    - 30) / 40: half the time at 30, always at 10, never from 50; Rob 2026-12-05 - it was his willingness under 30,
+    a tendency the carrier couldn't see);
   - one from the side or behind (more than 60 degrees off the carrier's heading): **stop and go**, letting him
     overrun it;
   - one in front, the carrier under 6 m/s: **jump cut**; at speed: **dead leg**.
 
-  Unsent, each is elusiveness (as before). Management still sends elusiveness as the five's average, read for a
-  kick returner's danger and the back's quality. Measured (test, 40 reps a run a coverage, an elusive back: seeks
-  contact 20), yards a carry at 40 / 99: all the jukes 4.41 / 4.76, dead leg 4.50 / 4.63, stop and go 4.42 / 4.66,
-  spin 4.48 / 4.50, jump cut 4.47 / 4.44. The jump cut moves nothing: a tackler near the line arrives under control
+  **Moves are chosen** (Rob 2026-12-05): the AI carrier throws the juke the tackler calls for with chance 0.45 + 0.5 x
+  **vision** (0.83 at 75, 0.93 at 95, 0.73 at 55); misread, one of the other three - it reads its own rating and
+  keeps 0.4 of the juke's bonus. The human carrier gets the right one for now (planned: a button for each move,
+  details to come). The AI makes a move each tick a tackler closes inside 2.8 m with chance 0.08 in front (the mix
+  below), and from the side or behind - only when that man is gaining over 1.5 m/s inside 2 m, so the move has upside
+  - with chance 0.04: the juke (stop and go, by vision) 75%, the spin 25%. Unsent, each juke is elusiveness (as
+  before).
+
+  **The juke chance** (Rob 2026-12-05: "backs and WRs should juke whenever they see the chance"): a back or wide
+  receiver with the ball (not the QB, a tight end or the fullback) gets one look at each tackler's approach, about 0.2 s
+  before the man can strike: past the line of scrimmage (behind it the run's own cuts steer him), one free tackler
+  closing in front, nobody else free within 3 m of him - that's a chance. He **sees** it with chance 0.4 + 0.6 x
+  vision (0.85 at 75, 0.97 at 95, 0.73 at 55) and jukes; a power runner takes the man on instead with chance (seeks
+  contact - 50) / 50 (never at 50 and under, 0.6 at 80, always at 100): the stiff arm 2/3, the truck 1/3. A **false chance** (a second man inside 3 m)
+  fools a poor reader: he jukes into it with chance 1.6 x (0.75 - vision) - 0.72 at 30, none from 75 up. The juke's
+  cut goes downhill now (sideways 1, forward 1; it was forward 0.35 - with the juke chance that cost 0.16 yards a
+  carry) and makes a man under control miss 0.2 more (was 0.12). Kick returners stay on the old mix for now: with the
+  juke chance kickoffs came back to the 36 instead of the 27 (coverage arrives flat out, every man a chance), to be
+  tuned with returns. Management still sends elusiveness as the five's average, read for a
+  kick returner's danger and the back's quality. Measured: the jukes' worth is in the rework's Measured entry below (with no move, no juke and before the juke chance
+  they were worth under 0.1 yards a carry from 40 to 99; with it, 0.45, as when every tackle read them). The jump cut moves nothing: a tackler near the line arrives under control
   and the miss chance sits at its 2% floor, so how elusive the carrier is doesn't show. Its natural home is the cut in
   the hole, with the movement ratings (#89 13-15): since then the floor moves with the juke (above), and once agility
   is sent the jump cut reads jump cut + (agility - 75) / 2 (agility against his position, section 39). Measured at
@@ -2225,16 +2361,63 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
   | Situation | Added to the miss chance |
   |---|---|
-  | Out of control | +0.08 |
+  | Out of control | +0.08 x his recognition's cost (below) |
   | Closing over 6 m/s | +0.05 |
-  | Juke in front | +0.12 under control, +0.45 out of control |
+  | Juke in front (from the side or behind: the stop and go only) | (+0.2 under control, +0.2 + 0.33 x the recognition cost out of control; 0.12 before the juke chance) x (1 + 3 x (the juke - 0.75)), within x0.1-2 (x1.6 at 95, x0.4 at 55); the wrong juke x0.4 |
   | Spin | +0.12 |
   | Stiff-arm in front | +0.10 x sa (below) |
-  | Dive | -0.10 |
+  | Carrier's dive (for the line) | -0.10 |
   | Lunge | +0.22 per m |
   | From a block | +0.15 |
+  | The tackler's dive | +0.05 (on top of the lunge) |
+  | The tackle he went for | big hit +0.05, wrap-up -0.05 |
+
+  **Under control** (Rob 2026-12-05): slower than 75% of his sprint, closing under 3 m/s, or he broke down and is
+  squarely in front (it was only the first two - head-on, nearly every tackler counted as out of control, so
+  breaking down decided little). **What arriving out of control costs** is his **play recognition**: x clamp(1 + 2.5
+  x (0.75 - recognition), 0.3, 1.7) - x0.5 at 95, x1.5 at 55. (Aggression no longer adds misses: it was +-0.04 at 100
+  / 0.) **Hit or wrap picks the tackle** (Rob 2026-12-05): each attempt he goes for the big hit with chance hit or
+  wrap / 100, else the wrap-up; the type carries the odds - the old ends: big hit +0.05 misses, -0.10 wraps, a big
+  hit's fumble chance x1.8; wrap-up -0.05, +0.10, x0.2. Out of a block or on a dive it's neither. His tackling decides
+  how well he executes either.
 
   A miss leaves him 36 ticks to recover.
+- **The AI dive** (Rob 2026-12-05; the user's is rulebook 38): the tackler lays out within 2 m of touching
+  (`kDiveReach`). **Changed 2026-12-09 (player capsules Part 4): the geometry decides.** At launch he aims at the
+  carrier's spot when he'd get there, turned at most 15 degrees from where he's going, plus an aim error (sd 0.12 rad,
+  about 7 degrees, x(1 + 0.75 - tackling), within x0.5-1.6); he flies 0.5 s at his speed (at least 3 m/s), tipping
+  flat. If his hands reach the carrier in flight (a tackle attempt's reach, plus his arm over the average) the tackle
+  roll decides it - never a wrap (at the ankles, an arm tackle whose trip roll is 0.25 lower); else he lands flat
+  where the flight ends. A carrier who cuts, stops or speeds up mid-dive makes him miss; one who runs into the path is
+  hit. The old extra 0.05 miss is gone. The report splits dives by whether the carrier cut (`dive_cut`,
+  `dive_cut_hits`). Starting values, the aim error to be calibrated at the final tuning to today's hit rate against a
+  straight runner; measured at batch end.
+  - **His last chance:** the nearest free tackler to the carrier, the carrier in full flight (over 6 m/s), running
+    away from him (over 3 m/s straight away) and he isn't gaining - or the carrier inside 5 yd of the goal line and
+    he isn't squarely in front. One look: he dives with chance 0.12 + 0.6 x (recognition - 0.75) + 0.4 x
+    (aggression - 0.5), within 0.05-0.9.
+  - **Misjudged:** still gaining, once an approach: 0.003 + 0.2 x (0.75 - recognition, if under) + 0.08 x
+    (aggression - 0.5), within 0-0.2.
+  - Never the user's tackler (`ContactSystem::set_human`, every tick of user defence): he dives with the button.
+  - Measured (test): a chase he's losing, 300 each - recognition 95 and aggression 90 dive 115 times (105 got hands
+    on him), 40 and 10 12; the pursuit drill (a chaser who'll catch him), misjudged dives 16 / 20 in 400.
+- **Measured** (the rework with the juke chance, against the old tackling on the same tree, Rob 2026-12-05):
+  `tune --qbstats 300`: 7.07 yards an attempt (6.97 before), designed runs 4.66 yards a carry (4.45), yards before
+  contact 2.55 (2.69), tackles missed 9.6% of attempts (5.4%), forced fumbles 0.85 a game (1.02), AI dives 2.3 a
+  team-game (80% got hands on him), carrier moves 36.8 a team-game (25.5), AI jukes 24.3 (19% the wrong one), tackles
+  tried into a live juke 11.9, juke chances 13.9 (84% seen). The card (`--game 400`): 21.6 points a team-game (21.1),
+  3rd-down conversions 38.9%, 4.15 yards a carry (3.94), kickoffs returned to the 27.6, lost fumbles 0.33 (0.40).
+  Paired (75 -> 95): the five jukes +0.72 points a game (t 3.8; +0.25 yards a play) - before the juke chance unclear,
+  under 0.3; vision unclear in the paired mix, +0.45 yards a carry on zone runs (test: vision 30 / 99, 4.03 / 4.48). Tests:
+  one man head on, a juker jukes 263 times in 300 reps (the old mix 43); vision 30 sees 60% of his chances and jukes
+  159 times into a second man, 99 sees 99% and never does. Slow tests: all four jukes 40 / 99 4.48 / 4.94 yards a
+  carry, dead leg 4.48 / 4.94, stop and go 4.73 / 4.71 (the side moves that call for it are rare); a busted fit +0.10
+  (the back jukes the lone man it leaves); the returns coach +0.39 on kickoffs (+0.57 before: the AI's dive catches a
+  returner his lanes sprang).
+  40 and 99 is tackled identically; a human's juke at 2.6 m makes a head-on tackler miss 0.5% at jukes 40, 27% at
+  99; wrong jukes 37% at vision 30, 7% at 99; with a juke thrown at a head-on tackler, misses 12% patient
+  (recognition 40), 30% aggressive (40), 16% aggressive (95). The re-centre: the base -0.14 -> -0.125; AI dives
+  were first 8 a team-game and cost 0.45 yards a carry, before the last-chance and nearest-man rules.
 - **Wrap or arm tackle:** wrap chance 0.65 + k x 0.5 x (tackling - 0.75) - c x 0.3 x (break tackle -
   0.75), between 5% and 95% (it was 0.5 + 0.5 x tackling - 0.3 x break tackle), adjusted:
 
@@ -2257,9 +2440,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   - **Strength:** base x (1.1375 + c x 0.25 x (leg drive - 0.75)) and drive x (1.1 + c x 0.2 x
     (leg drive - 0.75)) (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle). The truck move: drive 1.2 + 0.3 x leg
     drive, base 1.2 + 0.4 x leg drive.
-  - **Juke:** drive 2.35 + c x (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness -
-    0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness). Elusiveness here is the juke its
-    situation calls for as it starts (#89 T3-32, above).
+  - **Juke:** the stick sideways 1, forward 1 (forward 0.35 until the juke chance, 2026-12-05); drive 2.35 + c x
+    (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness - 0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness). Elusiveness here is the juke he
+    threw (#89 T3-32; the AI's read by vision, above).
     Each tackler wrapped on him cuts his base to 72%.
   - **Spin out of an arm tackle:** chance 0.3 + c x 0.5 x (spin - 0.75) - k x 0.5 x (tackling -
     0.75), between 5% and 80%.
@@ -2354,6 +2537,48 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   from the side he goes sideways). The sim stops him where he fell, and the ball is spotted by
   forward progress (above): this sets how the fall is drawn; the pile's motion before it is the
   sim's (the hit drives the pile, above).
+  **Changed 2026-12-09 (player capsules, Part 2; proposals/player-capsules.md):** the sim no longer stops him where
+  he fell. His body **slides on with that momentum, in any direction**, braked at 28 m/s² (today's stopping feel: a
+  sprint of 8 m/s stops in about 1.1 m) and is an obstacle where it lies. The ball is still spotted from **where he
+  went down** (`Body::fell_at` / `spot()`: forward progress, the fall forward and the reach, above), never where his
+  body slides to; a carrier down untouched and touched later is spotted where he lies when touched. Measured at
+  batch end.
+- **Every player a capsule** (2026-12-09, player capsules Part 1; proposals/player-capsules.md): each body is a
+  capsule with a tilt, as long as his height (management's card; unsent: 73 in for a skill player, 75 for a QB, 76.5
+  for a lineman), as wide as his shoulders (unsent: 20 in at 100 kg, an inch more a 25 kg), 11 in thick lying flat
+  (an inch more a 30 kg). Standing (tilt 0) his shadow on the turf is exactly his old circle (radius 0.33 skill, 0.35
+  QB, 0.4 lineman). Going down he tips flat over 0.45 s along the way he fell (hips at his position, head that way),
+  and his shadow becomes his whole length; two men on the ground overlap (a body stack). He gets up where his hips
+  are. Starting values, tunable (Ball Carrying and Tackling, Person Bible).
+- **Width while standing** (2026-12-09, player capsules, review 1 M6; marked for tuning, measured at batch end): the
+  upright circle by position group, for space only - linemen x1.1 (0.44 m), wide receivers, corners and nickels x0.95
+  (0.31 m), everyone else as before. Every contact decision (reaching, grabbing, sacking, blocking) uses the one
+  contact size, 0.35 m. Measured alone (40 games, `tune --game 40` vs `--no-width`): 4.44 vs 4.29 yards a carry,
+  1.76 vs 1.59 sacks, completions 48.0% vs 47.5%. Per-player width waits for the Person Bible.
+- **Stepping over bodies, body stacks, the hurdle** (2026-12-09, player capsules Part 3; starting values, Ball Carrying
+  and Tackling rules them; measured at batch end). One man lying flat is below a knee (his thickness, about 11 in,
+  under the knee, 0.28 x height): everyone - runners, pursuers, blockers, rushers, receivers, the QB - steps over him.
+  While his feet cross it he's held to 2/3 of his top speed, cuts and turns half as sharply, and a new crossing may
+  trip him: 2% x (speed / top)^2, x(1 + 2 x (0.75 - balance)) and x(2 - change of direction), a trip a stumble, a
+  fall one time in four. Two or more lying across each other are a body stack, above the knee: a wall - he bumps off
+  it, loses the speed into it, keeps the speed along it, and the AI carrier steers around one ahead. A man still
+  falling or getting up is an ordinary player. **The hurdle:** a carrier with a single body square in his path within
+  1.5 m (the AI above 3/4 of his top speed; the human on either juke button, until #178's hurdle button) is in the air
+  0.4 s: no slowing, no trip, no stumble; a tackle attempt on him then reads his break tackle halved. A body stack
+  can't be hurdled. **Down by contact:** a trip that stays a stumble isn't down; tripping over a defender and falling
+  counts as the defender's touch; over his own man, down only if a defender touches him (rulebook 7's rule).
+- **Out of bounds by a landed part** (Part 2, review 2 S5): out when a part of him touches the ground out of bounds -
+  his feet standing, any part of him lying flat (not his shadow passing over the line as he falls). Down in bounds
+  first, he stays down in bounds when his body slides out.
+- **The QB slide** (Part 2): the AI QB's slide lays his capsule out feet first along his run, sliding on; down where it
+  started (the rule as before).
+- **One contact size for everyone** (Rob 2026-12-09, player capsules review 2 S1: size gives no edge in contact):
+  every contact decision measures from centre to centre less two **0.35 m** contact radii, whatever his circle: the
+  tackle attempt's reach and the juke's look, a lunge from the edge of reach, the dive's range and "is a teammate
+  closer", a blocked defender's free arm, who is touching a carrier on the ground (any part of a carrier lying flat),
+  the free rusher's sack reach, and the user's dives. Linemen's circles are 0.4 m, so a lineman's sack and tackle
+  reach is about 2 in shorter than before; a skill player's (0.33) about an inch longer. Block engagement was already centre to
+  centre (unchanged). Measured at batch end.
   *Carried through the hit (Unreal, presentation only; Rob 2026-11-30: "a complete and blatant stop of
   momentum").* The sim takes about half the carrier's speed on the tick he's grabbed (the collision)
   and has him down about 0.2 s later, so drawn as the sim has him, a sprinting back stopped dead. From
@@ -2443,6 +2668,60 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   sprint. In the sim
   they are input bits (`kButtonJukeLeft`, `kButtonJukeRight`, `kButtonTruck`; A/B/X as
   primary/secondary/tertiary), so replays stay exact.
+
+### #184 groups C and D: body contact and carrying the ball (capsules build, 2026-12-09)
+
+Built from the Locked rulings in `docs/design/proposals/184-code-changes.md`; every number marked for the final tuning
+(measured at batch end). Ratings at 99 / 75 / 50 / 30 run straight between those points and carry on past them - no
+flat tops, no zero floors.
+
+- **Balance sets every body's base** (items 18, 22): base = 0.6 + 0.9 x balance / 100 (1.05 at 50, 1.49 at 99), for
+  skill players, QBs and linemen alike (was 0.8 + 0.5 x balance, linemen only), so a 99 out-stays a 50 across a
+  typical weight gap.
+- **Staying up while held is balance's alone** (item 19): the wrap's knock-down roll -0.65 x (balance - 0.75), the
+  arm tackle's -0.6 x (balance - 0.75); break tackle left both (it owns tearing free, below). The QB sneak reads his own
+  balance (item 21; was a fixed 80).
+- **Strength is the push with hands on** (item 23): with a hand on him or his on a man, his top push is weight x 8.75 x
+  (1 + 0.6 x (strength - 0.75)) N (875 N for a 100 kg 75); running free, the old push. The stand-ins went: a
+  linebacker or safety takes on a block with his own strength, shedding and anchor (was 15 under), the back picking
+  up a rusher with his own strength, a lineman tackling with his hit power.
+- **Strength scales the moment, never wins it alone** (item 24): in the run-block engagement, the double team, the
+  release, the pulling guard and the blocked defender, each man's technique (or shedding) x (1 + 1.33 x (strength -
+  0.75)), the edge 0.5 x the difference (at 75 the old spread). (Was half technique, half strength added.)
+- **The collision at the engagement** (item 25): +0.1 x (the rusher's momentum into the blocker - the blocker's into
+  him) / their weight, per m/s - a climbing guard beats a standing linebacker; a linebacker filling downhill stops the
+  guard in the hole.
+- **No squeeze on strength** (item 26): the line's rating squeeze no longer touches strength.
+- **Tearing out of an arm tackle** (item 122): a tear-free roll first - 50 / 30 / 18 / 10% at 99 / 75 / 50 / 30 break
+  tackle x the tackler's top-heavy tackling (x0.40 / 1.0 / 1.3 / 1.6) x0.5 with a second tackler on him - else
+  balance's knock-down roll; neither, he's still held and it's rolled again 0.5 s on. **Out of a wrap** (item 123, new):
+  6 / 3 / 1.5 / 0.5% at each wrap roll, same scale.
+- **Momentum and time with the ball** (item 124): tearing free and break tackle's wrap-to-arm term x (0.25 + 0.75 x
+  min(1, speed / (0.55 x top speed))) x (0.4 + 0.6 x min(1, time with the ball / 0.6 s)).
+- **Tackle attempts in space and in traffic** (item 125): counted apart (traffic: another defender within about 3
+  yd, or the ball caught under 0.3 s ago).
+- **The pile push** (items 126-127): while held he keeps pushing - 0.5 m/s of pile speed x his strength x leg drive
+  (even at 75 against one tackler of drive 0.9), against each holder's strength x drive x weight; the pile's leg-drive
+  factor is steeper, 1.2 (x1.29 / 1.0 / 0.70 / 0.46 at 99 / 75 / 50 / 30; was 0.6).
+- **The stiff arm** (items 130-133): one factor, 1 + 1.5 x (stiff arm - 0.75), drives the miss, the wrap and the
+  shove; it works on a tackler up to level with him (was more than a little in front); the shove 1,575 N x (1 +
+  strength - 0.75) x the factor (a 75 / 75 carrier: the old 1,575 N); its reach 1.6 m + his arm over his group's
+  average; the miss and wrap help x clamp(1.4 - 0.4 x closing momentum / 400 kg m/s, 0.6, 1.4).
+- **The move mix leans to his best moves** (item 134): each share (juke, spin, stiff arm, truck) x (1 + its rating -
+  0.75), rescaled; seeks contact kept. The take-on (stiff arm 2/3, truck 1/3) leans by stiff arm against leg drive.
+  From the side or behind: juke 0.6, spin 0.2, stiff arm 0.2 (was juke 0.75, spin 0.25), leaned the same way.
+- **Vision's curves** (item 119): the back's zone key read right 92 / 84 / 72 / 60%; the lane misjudgment +-0.35 /
+  0.9 / 1.5 / 2.0 m; the juke chance seen 92 / 82 / 68 / 55%; the right juke 90 / 80 / 68 / 58%; the false chance 5 /
+  15 / 40 / 65%. **The returner's seams** (item 120): each coverer's spot across misjudged once a play by the lane
+  spread. **After the catch** (item 121): once a play, each defender's spot (the lane spread) and closing speed (0.05
+  / 0.15 / 0.25 / 0.35 s early or late) misjudged, and a man from the side or behind missed 1 / 5 / 15 / 25%.
+- **Fumbles** (items 116-118): every fumble roll x the ball-security curve (about one fumble per 400 / 130 / 70 / 40
+  touches at 99 / 75 / 50 / 30): the big hit, the reach and the strip sack (now against the QB's ball security).
+  **The punch-out** (new): a second man getting hands on a held carrier goes for the ball half the time, 3% x the
+  curve x (0.25 + his tackling).
+- **The slip contest** (items 114-115): the QB slips a sack 50 / 35 / 20 / 10% at 99 / 75 / 50 / 30 break sack x the
+  rusher's top-heavy tackling; pocket presence no longer adds to it (it picks what he does after). The x0.6 for a
+  rusher he didn't feel comes with item 78.
 
 ## 19. Game management
 
@@ -2826,6 +3105,66 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
 - **400 games:** 3.99 yards a carry (3.91 before), 3rd downs 41.3% (43.4%), 3rd-and-1-2 66.5%
   (70.7%), sacks 2.09 a game (2.35).
 
+### #184 group F: reads and the mind (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end); ratings at 99 / 75 / 50 / 30 run straight between.
+
+- **One reaction lag** (item 33, anticipation - to be renamed trigger): 0.03 / 0.12 / 0.25 / 0.35 s for every reaction
+  read - defenders, pass blockers on a move, free blockers on a blitzer, the back's pickup, receivers on the hot read,
+  the centre; fixed delays stay on top (the centre's 3 ticks, the hot read's 6). Was 0.05-0.12 s across the scale.
+- **The man break** (item 34): the read steps before the pedal are 14 ticks + his lag; the plant and drive is
+  coverage footwork against route running (anticipation's extra term out).
+- **Decisions cut** (item 36): the QB's unsent mental splits play as 75. **Stand-ins out** (item 37): a back's
+  pass-block technique is his own; zone coverage and the line's pre-snap play 75 unsent; the trap read is the trapped
+  lineman's play recognition (item 42).
+- **Steep reads** (item 40, play recognition): the box reads run 0.25 / 0.35 / 0.50 / 0.65 s (other jobs keep their
+  offsets); the rush reads pass 0.40 / 0.55 / 0.70 / 0.85 s; fooled 0.1 / 0.25 / 0.5 / 0.7 s past a fake's end.
+  **The heavy look** (item 52): its (and under centre's) extra bite over the light gun x (1 - play recognition).
+- **Blockers recognise, then react** (item 41): the slide's free blocker sees the blitzer 98 / 92 / 80 / 65% (play
+  recognition, once a play; placeholders), when by anticipation's lag; the helper's timing is anticipation's.
+- **Reading the carrier is pursuit's** (item 43): what arriving hot costs and the dive's read.
+- **Precision every play** (item 47, scheme discipline), an even error from -e to +e: a route's depth and spacing
+  at the break 0.2 / 0.5 / 1.0 / 1.5 yd, a zone landmark 0.5 / 1 / 2 / 3 yd, a run fit off his gap 0.2 / 0.5 / 1.0 /
+  1.5 yd. **Busts** (item 48): 0.1 / 0.2 / 1 / 3% an assignment (was none at 75 and up). **Freelancing** (item 49):
+  0.5 / 2 / 6 / 10% a play, minor - the underneath defender cheats a yard toward the nearest route, the run
+  freelancer half a gap. **The contain choice** (item 50): the inside move (for the sack) 2 / 6 / 15 / 25% x goes for
+  sack (x2 at 100, x0.5 at 0; was 20% x the lean).
+- **Pre-snap** (items 53-60): a run call checks to a pass only on a drawn check (the run book draws none yet, so no
+  pass checks); the run flip 95 / 85 / 65 / 45%, runs with a mirror only; each receiver reads the coverage right 90 /
+  70 / 45 / 25% (less against a disguise) - right, he plays it from the snap; wrong, the wrong branch until his read
+  after the snap; the back IDs his blitzer 90 / 70 / 45 / 25% and skips half his lag; the QB knows the hot's live 95 /
+  85 / 65 / 45%; the disguise read 55 / 35 / 15 / 5% at an average disguise; the centre's call wrong 1 / 8 / 15 / 22%
+  against a hard look; the defensive call missed 0.5 / 2 / 8 / 15%.
+- **Leadership** (items 61, 62): momentum's dip x (1 - 0.5 x (leadership - 10) / 10), resilience out of it; a leader's
+  big play boosts from 10, full at 20.
+- **Motor** (items 64, 65): the lineman to the ball 0.70 + 0.30 x motor of a sprint (continuous); the run-block finish
+  no longer reads it.
+
+### #184 group G: coverage and routes (capsules build, 2026-12-09)
+
+Every number marked for the final tuning (measured at batch end).
+
+- **The miss** (item 67, man coverage): every man defender aims at the call's ideal spot - trailing, 3/4 yd under on
+  the inside hip (was 0.6-1.4 yd by man coverage); off man, the call's cushion and shade - plus a miss in a random
+  direction, on average 0.1 / 0.3 / 0.55 / 0.8 yd at 99 / 75 / 50 / 30, rolled at the release and at each break, eased
+  in over about 0.3 s. A miss toward the receiver is an overrun (level or past), never tighter than the ideal; at
+  least 0.7 m between them.
+- **Rubs** (item 68): the read is play recognition's; the pick 0.55 (0.2 read) - 0.6 x (man coverage - 0.75), 5-80%.
+- **The catch window** (item 69): the man defender's part x e^(1.2 x (man coverage - 0.75)) - x1.33 / 1 / 0.74 / 0.58,
+  no floor on it (the zone part as before).
+- **Man or zone, one curve** (item 73): the QB and the catchers wrong 5 / 10 / 20 / 32%; the QB's call at 0.5 + 0.6 x
+  (1 - his reads) s. **A wrong pre-snap branch** (item 76): read right after the snap, he switches 0.2 s later.
+- **Missing the help** (item 74): 0.04 + 1.85 x (1 - his reads)^2, x(0.5 + throws deep), at most 1.
+- **The option read** (item 75): 0.36 + 0.545 x his reads (90 / 77 / 63 / 52%).
+- **Route depth by the break as drawn** (item 151): under 10 / 10-19 / 20+ yd picks short / medium / deep routes;
+  **turn rate** from that rating (item 152); **the defender's reaction to route running dormant** (item 153: its
+  terms x0, a constant to switch on); **catching in stride continuous** (item 154: no flat bottom).
+- **The release** (item 157): one five-outcome contest when a presser meets him - corner beaten / clean / solid /
+  jammed / rerouted, by his release against a 75 presser (shifted a point per point of press over 75): 15 / 14 / 45 /
+  22 / 4% at 99, 4 / 7 / 40 / 37 / 12 at 75, 0.8 / 3 / 30 / 46 / 20 at 50, 0.3 / 1 / 22 / 48 / 29 at 30; held 0 / 0
+  / 0.1 / 0.3 / 0.4 s; beaten, the corner is turned around (a 2-4 yd head start, as before). Measured over 300 plays
+  of Cover 1: at 99, 13 / 15 / 48 / 20 / 4%; at 30, 0.3 / 0.3 / 20 / 53 / 27%.
+
 ## 23. Consistency
 
 Rob 2026-11-19 (design proposal #31, docs/design/proposals/31-consistency.md; `Game::roll_form`, `Game::snap_conditions`, `Rules`). No luck
@@ -2858,7 +3197,10 @@ Every number is a placeholder to tune.
   League numbers against the old table (400 games, same seeds): points 23.3 -> 23.1, yards a
   carry 4.12 -> 4.21, yards a pass attempt 7.45 -> 7.36, sacks 2.51 -> 2.62, 3rd downs 41.5% ->
   41.3%: within the noise, so no re-centring.
-- **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
+- **Lapses: cut** (2026-12-09, #184 items 138-139, concentration cut 2026-12-08): no per-snap lapse; the zone hand-off
+  no longer reads concentration (its rate is the old one at 10). The coach's blunder still reads it until the
+  Situational Football Bible rules it (item 140). Before:
+  **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
   0.1% at 20 (straight lines between), on their own stream (the play calls don't move). A lapse is a
   late reaction on that snap: his anticipation and play recognition (a QB's decisions) down 40
   points, a receiver's hands down 20. Measured: about 0.10 lapses a snap at the default (14 a game,
@@ -3076,9 +3418,11 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   route about 10, a 75-yard run about 31 (the proposal: 1 / 3.5 / 6 / 25-35). (T: at 0.5 / 0.1 / 0.35
   / 1.2 a receiver's average snap cost 2.1 and nobody's energy went under 86 in a game.) Every cost
   adds to his game workload.
-- **Recovery** after every play, x (0.6 + 0.8 x recovery / 99) x (1 - 0.4 x workload / capacity, at
-  least 0.6), capacity = 120 + 120 x stamina / 99 (#89 C: the rate reads the recovery rating, was
-  stamina - which it plays as until sent; stamina stays the cost of a play and the capacity). Measured:
+- **Recovery** after every play, x (0.8 + 0.4 x stamina / 99) x (1 - 0.4 x workload / capacity, at
+  least 0.6), capacity = 120 + 120 x stamina / 99. Changed 2026-12-09 (#184 items 31-32, the recovery cut): the rate
+  reads stamina (x1.20 at 99, x1.10 at 75, x1.0 at 50); the recovery rating is no longer read. To be calibrated at
+  the final tuning so stamina's cost and refill together keep about the old 99-against-50 gap; measured at batch end.
+  (Before: x (0.6 + 0.8 x recovery / 99).) Measured:
   a line at recovery 40 bottoms out at 87 energy in a game, at 99 at 90:
   - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
     minutes, not ahead; or the 2nd quarter's last 2; or the play-caller's tempo, section 28);
@@ -3606,9 +3950,10 @@ the grid probe (2,000 fast-mode games, points a game for the side that has it, g
 - **Ball hawk** (`SkillRatings::ball_hawk`; defenders): on a ball he can play - undercutting it in the air or at
   the catch - the pick chance x the hawk and the swat chance x(2 - the hawk); the hawk is half the common lean,
   0.6 at 1 to 1.4 at 20 (`hawk()`). His ball skills set both chances.
-- **Hit or wrap** (`hit_or_wrap`; tacklers): with h = t/100 - 0.5, his miss chance +0.10 h (+5% at 20, -5% at 1),
-  his wrap chance -0.20 h (the hitter arrives to hit, so more arm tackles), and a big hit's fumble chance
-  x(1 + 1.6 h) (x1.8 at 20, x0.2 at 1). His tackling and hit power still set the base chances.
+- **Hit or wrap** (`hit_or_wrap`; tacklers): picks the tackle (Rob 2026-12-05, section 18) - the big hit with chance
+  t/100, else the wrap-up; the big hit misses +0.05, wraps -0.10 and its fumble chance is x1.8, the wrap-up -0.05,
+  +0.10, x0.2 (the old ends: it was +0.10 h on the miss, -0.20 h on the wrap, x(1 + 1.6 h), h = t/100 - 0.5 - the
+  same on average). His tackling and hit power still set the base chances.
 - **Goes for sack** (`LinemanRatings::goes_for_sack`; rushers): an edge rusher's arc is 1.3 m outside his man
   x(1 + 0.2 h) (the hunter's wide speed rush), and a hunter bends up to 2 m x 2h deeper than the QB (he can run
   past him); his moves go inside 20% x the lean of the time (4% at 1, 36% at 20); and on a designed run a hunter
@@ -3780,7 +4125,7 @@ mode, 2,000 games; points a game, about +-0.35 each), before -> after:
 | | Change | Before | After |
 |---|---|---|---|
 | QB throws deep | the help defender he doesn't see: x(0.5 + throws deep) - a checkdown QB misses it half as often, a gunslinger half again as often | -1.30 / +0.89 | -0.80 / +0.05 |
-| Defenders' aggression | a tackle's miss chance +-0.04 at 100 / 0 - the patient one arrives under control | -1.07 / +0.43 | -0.73 / -0.17 |
+| Defenders' aggression | a tackle's miss chance +-0.04 at 100 / 0 - the patient one arrives under control (Rob 2026-12-05: now how often he breaks down, section 18) | -1.07 / +0.43 | -0.73 / -0.17 |
 | QB throw away | the strip-sack (pocket, above) is the holder's cost; the lean halved (x0.6 to x1.4); and a QB above 10 won't force a pressured throw (the bar +1.2 m x (throw away - 0.5)) | +0.93 / -0.30 | +0.35 / -0.20 |
 | Over the middle | the contested catch x0.8 to x1.2 (was 0.6 to 1.4); a tip in traffic x L twice | -0.44 / +0.79 | -0.22 / +0.37 |
 | QB seeks contact | the slide 4 yd at 1, 2 yd at 20 (was 5 / 1) | -0.42 / +0.59 | -0.26 / +0.29 |
@@ -3802,6 +4147,27 @@ same commit as each wiring step** (plan: `docs/handoffs/sim-ratings-wiring-plan.
 `mgmt/include/footballmgmt/sim_team.h`; "blended" means averaged with other ratings there, so the rating counts but
 not on its own.
 
+**#184 names (2026-12-09).** The sim now uses management's rating names; older entries in this rulebook keep the old
+words, read them as the new:
+
+| Old name | Now | What changed beyond the name |
+|---|---|---|
+| agility | quickness (item 14) | - |
+| jumping reach | jumping (item 7) | - |
+| anticipation | trigger (item 46) | - |
+| play recognition | reading the offense (item 71) | - |
+| coverage recognition, finding space | reading the defense (item 71) | the QB's post-snap read and a blocker's pickup read (stunts, blitzers) are reading the defense (items 71-72) |
+| a rusher's anticipation | his own reading the offense (item 38) | his jump at a pass reads it (batted balls); unsent, his trigger as before. A blitzing defender brings his own |
+| trucking | leg drive (item 129) | one rating: the truck move, churning through contact and the pile (unsent leg drive used to churn as break tackle) |
+| hands | catching (item 137) | - |
+| ball skills | acrobatic catch (item 150) | the stand-ins (breakups, interceptions unsent) still read it |
+| hustle (0-99) | motor, a 1-20 trait (item 64) | read as motor / 20 (20 / 15 / 10 / 6 play as the old 99 / 75 / 50 / 30); a trait, so tiring, an off day and momentum no longer lower it; a loafed snap still sets it to nothing |
+| leadership, recovery, hustle, finding space | off the rating card (items 63, 64, 71) | leadership and motor are traits; recovery was cut |
+
+Also from management's side: the hidden trait healing is now named **recovery**; the sim's recovery rating falls back
+on stamina. **Concentration** is cut from players (coaches keep their own; the sim card keeps the key until item 140
+lands). The sim's card uses management's keys directly (`sim_team.h` no longer translates). Measured at batch end.
+
 | # | Rating | Meaning | In the sim |
 |---|---|---|---|
 | 1 | Speed | Top speed | Read: everyone's top speed (14, 16, 17, 18, 24) |
@@ -3812,7 +4178,7 @@ not on its own.
 | 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
 | 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point and batted balls at the line (a lineman's against his position); in 19: field goal and extra point blocks (#89 T2-16) |
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
-| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management (wear, injuries) and the game (#93, section 42): lowers his injury chance on a play, x(1 + 1.2 x (0.75 - toughness / 99)), and the dip when he plays hurt, x(1.25 - 0.75 x toughness / 99) |
+| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management (wear, injuries) and the game (#93, section 42): no longer moves his injury chance (184 item 30, 2026-12-09); the dip when he plays hurt, x(1.25 - 0.75 x toughness / 99) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17; 11 and 40 (how far he follows the QB's eyes, how long a pump fools him; #98). No QB job since #89 B (coverage recognition took his post-snap read) |
@@ -3959,7 +4325,8 @@ default, and until management sends them) nothing changes. Rolled once before th
 
 - **Loafing** (anyone but the QB): the play at x0.85 of his top speed and drive force, and no hustle (no finishing).
   The whole line loafing every play: pressured on 30% of dropbacks instead of 15%.
-- **Freelancing** (defenders only, v1): he plays his own read instead of the call.
+- **Freelancing** (defenders only, v1): he plays his own read instead of the call. (#184 67: management's buy-in odds
+  for it are cut; a freelancing tilt from ego and coachability waits for the sim's item 49, so nothing sends it.)
   - **On a pass**, a defender in an underneath zone (curl-flat, hook, hard flat, middle hole, Tampa Mike, apex,
     robber) leaves it for the receiver nearest him and plays him man, going for the ball (ball hawk and aggression
     at the top for the play). Deep defenders don't freelance (that would be a different call). Every underneath
@@ -4012,10 +4379,11 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
   nothing moves him.
 - **Tackling.** Automatic in reach, the section 18 attempt (same reach, same rolls, same ratings: a
   bad angle or flying in at full speed misses as it would for the AI).
-- **The dive (X).** At the carrier: within 2.0 m beyond touching (`kDiveReach`; the normal reach is
-  0.9) it's a section 18 attempt from where he is - the lunge's 0.22 a metre of extra miss for reach
-  past 0.45 m, plus 0.05 (`kDiveMiss`). Missed, or nothing in reach, he's on the ground (section 16's
-  get-up time). At the QB in his drop (not held by a blocker): within 2.0 m he brings him down with
+- **The dive (X).** At the carrier (changed 2026-12-09, player capsules Part 4, review 2 S6): he leaves his feet the
+  way he's going (the user's aim) plus the same aim error as the AI's dive (section 18), and flies 0.5 s at his speed
+  (at least 3 m/s), tipping flat. If his hands reach the carrier in flight (a tackle attempt's reach, 0.9 m beyond
+  touching plus his arm over the average) it's a section 18 attempt, an ankle tackle at best; else he lands flat where
+  the flight ends (section 16's get-up time). The old extra 0.05 miss (`kDiveMiss`) is gone. At the QB in his drop (not held by a blocker): within 2.0 m he brings him down with
   chance 1 - 0.3 x the gap (m), 0.3 to 0.95 - a sack as section 10 credits it - else he's on the
   ground. A user's defender who has been taken over is a pass rusher wherever he goes: getting to the
   QB unblocked is a sack or pressure as for any rusher.
@@ -4048,6 +4416,28 @@ AI defenders get, with the user's input as one more factor. *S* throughout: Rob'
 
 ## 39. Movement: acceleration, agility, change of direction (#89 13-15)
 
+### #184 group B: one scale from the combine drills (capsules build, 2026-12-09; replaces the scales below)
+
+Every number marked for the final tuning (measured at batch end).
+
+- **Speed** (item 10): one scale for everyone, linemen included. His 40 is 4.22 s at 99, +0.0195 s a point (4.69 s at
+  75, 5.17 at 50); top speed from it, 10.0 m/s (22.4 mph) at 4.22 s, 9.1 at 4.67, 7.8 (17.4 mph) at 5.25, straight
+  between: 22.4 mph at 99, 20.1 at 75, 17.8 at 50. A lineman's speed is no longer on a scale of its own (an average
+  lineman, about 58, runs about a 5.0 s 40); the line's pull toward 75 no longer reads speed, acceleration,
+  quickness or change of direction (item 12).
+- **Acceleration** (item 13): running free his push is set so 10 yards from a stand take his 10-yard split - 1.40 s at
+  99, +0.01 s a point (1.64 at 75, 1.89 at 50; measured 1.43 / 1.63 / 1.88 for a back) - the same for every position
+  (it was his speed's push, x his acceleration against his position's mean). Unsent, his speed rating stands in. In a
+  block, hands on, his strength rules (section 18, group C's contact push; a lineman's 1,137.5 N at 75 as before).
+- **Quickness** (agility, item 15) and **change of direction** (item 17): from the short shuttle (3.81 s at 99, +0.02 s
+  a point) and the 3-cone (6.42 s at 99, +0.1 s per 3 points): the sideways push x (a 75's time / his)^2 - x1.27 at
+  99, x0.80 at 50 for quickness, about the same for change of direction. The jump cut no longer blends quickness in
+  (item 16): quickness acts in the physics.
+- **Speed out of the stand-ins** (item 11): the robber's pickup reads speed rush and block shedding; a man-coverage
+  defender's grade drops speed (its four other parts).
+- **Note:** management still sends the movement ratings against his position (below); the one scale is the sim's.
+  Whether management should send them raw now is the management session's (listed in the build log).
+
 Every player's legs push toward the speed and direction he wants, at most his drive force (strength, leverage and
 his cleats, section 16). Running free - no hands on him, nobody's hands on his - the three movement ratings shape
 that limit by direction (`World::free_running_force`):
@@ -4063,7 +4453,9 @@ never more than his cleats hold. In a block (hands on him, or his on someone) no
 strength, and the rush's first step stays get-off. Everyone reads them, linemen included (a pull, a mirror before
 the hands, a lateral step); the linemen's pull toward 75 above 75 (section 16) applies to them as to speed.
 
-**Against his position.** Management sends each movement rating against his position across the league: 75 + (his
+**As is (#184, 2026-12-09).** Management now sends every movement rating as it is (acceleration, quickness - was
+agility - change of direction and jumping): Part 12's rolls put the position differences into the ratings themselves.
+*Before #184:* management sent each movement rating against his position across the league: 75 + (his
 rating - the mean over every rostered player in his group, worked out for each game). An average corner, guard or
 quarterback moves exactly as before; (`positions.json`'s starter means were tried first: they sit 7-16 points above
 the rosters, unevenly by group - corners furthest - which made every defence slower than its offence, +2 points a
@@ -4254,7 +4646,8 @@ decides only the game: management (#33) still decides what it was and how long h
   play's contact load is the sum over his hits of (jolt / 4 m/s)^2, + 0.35 a fall, + 0.08 an engagement.
 - **The chance**, each man on the field after each scrimmage play: 1 - exp(-L), L = his risk x toughness x tired x
   (0.0041 x contact load + 0.0097 x his sprint metres (over 6 m/s) / 100).
-  - **Toughness:** x(1 + 1.2 x (0.75 - toughness / 99)): 1.0 at 74, 0.7 at 99, 1.3 at 50.
+  - **Toughness:** no longer moves the chance (changed 2026-12-09, #184 item 30: injury proneness, his risk, owns it;
+    the base is re-tuned to about 2.6 a team-game at the final tuning). Before: x(1 + 1.2 x (0.75 - toughness / 99)).
   - **His risk** (`injury_risk`, from management): fatigue, wear, rust (#32's injury weight), a re-injury window and
     the team's prevention staff. The position's risk is not in it: it comes from what each position does on the
     field.
@@ -4882,8 +5275,10 @@ When a team needs room, it competes with restructures, releases and trades by pr
 crosses it off for that search. Dead weight at the new league year (a release the planner would make) is asked to take less
 first: a yes keeps him at the new pay, and a no releases him as before.
 
-**Your side.** Plan mode's rework move takes a pay cut (its amount). The transaction log has `pay_cut` and
-`pay_cut_refused`.
+**Your side.** Plan mode's rework move takes a pay cut (its amount). The game session has the commands too (Rob
+2026-12-09): a rework (a raise, added guarantees, a pay cut) and a restructure (base into bonus, with void years),
+each checked against the rules above (his Contract tab says which kinds are allowed and why not), recorded so a save
+replays them. The transaction log has `pay_cut` and `pay_cut_refused`.
 
 **No free discount (Rob 2026-12-05).** A starter paid at or under his market loses almost nothing by staying: if he's cut, he signs elsewhere for about 90 % of his market. So his 95 % chance to stay is worth only about half a percent of his pay, not 5 %. A test checks that a starter at his market takes under 1 %. The soak measures it every season for every fairly paid starter (his deal pays, on average over its years left, at or under his market). It measures what he would give back, as a share of the pay left on his deal: the mean (ok up to 1 %), the largest (ok up to 2 %), and the share who would give back 1 % or more (ok up to 10 %). A back-loaded deal that is cheap this season but over market later is not fairly paid, and a cut there is fair game.
 
@@ -4949,6 +5344,14 @@ It never knows whether that rival will claim him: it **guesses**, from what any 
 **Measured** (2026-12-06, 4 seeds x 5 seasons): 0.5-1.25 blocking claims a season league-wide (before the guess was
 fitted, reading the rival's want from outside values: 1.75-4.5 a season, about 70 % wasted). Wasted: 2 of the 5 blocks
 in the one seed with 5 or more; the other seeds had too few to judge.
+
+**Your seat in the game (Rob 2026-12-09).** Fired, you're out of work: nothing of your old club holds for you (no
+game-day check-in or chart hold, its trades, game plans and roster calls are its interim's), and its head coach takes
+the chart and the 48. Continue stops the morning after an owner's interview, a job offer or an approach comes to you
+("Your career"; each has a deadline). You express interest in openings, answer the owner's questions, take an offer
+(at your price or up to 10 % under) or turn it down, answer an approach (listen, decline, decline publicly), sit a
+cycle out or retire. Hired, the game follows you to the new club: your chart there as its staff left it, and your 48
+at its check-ins (unless you'd handed those to the head coach). All recorded so a save replays them.
 
 ## 55. GMs on the hot seat (#125, Rob 2026-12-02)
 
@@ -5146,11 +5549,164 @@ promises, the locker room and scheme fit read it.
 - **The holes warning:** a to-do each time your starting spots' holes grow ("fill them, or the head coach takes the
   chart"). Taking the staff's word, or delegating the to-do, hands the chart to the head coach. You can take it back
   any time; it's yours again as it stands.
-- **Mandatory by the first preseason game:** while any starting spot is empty, Continue holds on the first preseason
-  game's day (the opener's in a league without a preseason) until you fill them or hand the chart over.
+- **Mandatory every game day (Rob 2026-12-08):** while any starting spot is empty, Continue holds on each of your game
+  days (preseason, regular season, the playoff day once you're seeded) until you fill them or hand the chart over.
 - **Starter changes** (the soak's count of a head coach replacing a healthy starter) count in the regular season only,
   and a starter's job is decided on game days: between games the chart shows who'd start, but the job (the
   incumbent a challenger must beat by the margin) changes only when a game's chart is picked.
 - **Known issue (parked, Rob 2026-12-08):** counted over a whole regular season, head coaches replace a healthy
   starter about 13 times a team (the soak's target is 0-3; the old 2.8 had only counted the offseason before week 1).
   Measured: 12.7-13.4 a team a season, 4 seeds x 5 seasons. The target or the head coaches' patience is to be decided.
+
+## 61. Roster cover: dressing a full 48 through injuries (Rob 2026-12-08)
+
+The methodology is `docs/design/roster-injury-methodology.md` (Rob's answers in its section 14). Numbers are
+`data/roster/policy.json` "cover" (placeholders, tuned on the soak). Before this a player out 1-3 games (too short for
+IR) held a spot on the 53, so the roster looked full and nobody was signed, and elevations only came when a group fell
+under its minimum: a few short injuries left a team dressing 44-46.
+
+- **The ladder, by the doctor's read of games out:** day-to-day (Questionable, Doubtful) and 1-3 games: keep him on
+  the 53 and cover with elevations. 4 or more: IR as before (#82), and the spot is filled. Injured players are never
+  released to make room.
+- **Elevations (game day, before the readiness roll; the real deadline is the day before, so a game-day scratch isn't
+  replaced):** each man counts by the doctor's odds: healthy 1, Questionable 0.7, Doubtful 0.25, Out 0. Up to 2 a
+  game, 3 a player a season (the rules). First a group under its minimum (2 QB, 8 OL, 5 DL, 5 CB...), then while
+  the expected healthy count is under 49 (48 + a cushion of 1), the best fit: value, plus 4 a body a group is under
+  its minimum + 1; then any practice-squad player worth 2 more than the 48th of the expected actives (counting those
+  at 50 %+ to play) comes up over a healthy scratch. Real teams elevate about 1.4 a game, short or not.
+- **A lasting hole (the Tuesday after a game):** a group short of healthy players for a 3rd game running (2 covered
+  already), with 2 or more out 2+ games, or with no practice-squad player left to elevate (all at 3), gets a player
+  for the season: his own practice squad first (a promotion), else the best free agent worth a spot (52). Room: the
+  least valuable healthy player (value decides; it already counts a young player's upside, Rob Q3), never from a
+  group at its minimum; one who'd clear waivers is stashed for the practice squad (#58).
+- **Room for an IR return** and for a group minimum also comes from the least valuable healthy player, never the hurt.
+- **Practice squads restock** (AI clubs, daily in season): below 16, the best young free agent (27 and under), with a
+  bonus of 6 where the squad is under its keep count (QB 1, OL 2, DL 1, Edge 1, LB 1, CB 1, S 1, WR 1); only with cap
+  room for next week's squad pay, the new man included.
+- **Camp bodies** (AI clubs, every 3 days from camp to the cut-down): a group with fewer healthy players than it needs
+  to practise (QB 3, RB 4, WR 8, TE 4, OL 12, DL 7, Edge 5, LB 6, CB 8, S 6) signs the best young free agent there
+  (28 and under; with nobody left in the pool, a street free agent: a fringe player of 23-26, made like the undrafted
+  pool's, 2 below its mean); with the 90 full, the least valuable healthy player of a group 3+ over its count goes.
+- **Lost starters and trades:** no special rule (Rob Q4): the roster audit counts a player's expected games this
+  season, so a starter out for the year raises the team's need there and trade interest follows it.
+- **Your team (Rob 2026-12-09):** your staff's IR calls and lasting-hole fills wait for you as decisions on the to-do
+  list. "IR or keep" (the doctor's read and the cost: the spot opens for at least 4 games, a return designation if he's
+  back): IR, or keep him on the 53 (not asked again for that injury). A lasting hole: up to 3 choices (your practice
+  squad's best there, then free agents worth a spot, the staff's pick first) and who'd go to make room; pick one, or
+  none. Accept takes the staff's call; no answer by your next game day, the staff make it (the open decision stops
+  Continue the day before, so you see it). Hand it to the staff and they make every one from then on (take it back
+  any time). Group minimums (a team with too few players at a group, hurt or not), practice-squad restocks and camp
+  bodies stay the staff's. Your game-day 48 and elevations are yours at the check-in (below) unless you've handed them
+  to the head coach.
+- **The game-day check-in (Rob 2026-12-08):** on the morning of each of your regular-season games the doctor's
+  report comes out (Questionable, Doubtful, Out; the practice week isn't moved) and Continue holds ("Game-day
+  check-in") until you set your actives. The staff propose 48 (their elevations included, up to 2 from the practice
+  squad); you take them as they are, change them, or hand the actives to the head coach for good (take them back any
+  time). Your list is checked: your own 53 and practice squad only, nobody the report has Out, 48 at most (47 without
+  8 offensive linemen), elevations within 2 a game and 3 a player a season. The game-day readiness roll still comes
+  after it, so a player you dress can still be a late scratch. Your chart on game day picks only from your actives.
+  Game day's holds come in order (the chart's holes, then your 48); once both are cleared the day's stop is game day
+  again (play the game, or let the sim), never played past.
+  The playoffs are one day for the whole bracket, so the head coach sets those actives; the chart hold still applies.
+  An AI club's morning runs the same way with no hold.
+- **Soak checks** (real 2022-25 transaction logs; elevations counted from two full weekends, the rest estimates):
+  team-games dressing 47-48 98-100 %; 45 or fewer under 0.5 %; elevations 1.2-1.6 a team-game; practice-squad
+  promotions 3-9 a team a season; IR placements in season 10-20; outside signings to the 53 2-10; injured players held
+  on the 53 1.5-4 a team-week; camp bodies 3-12 a team. Measured (4 seeds x 5 seasons, 2026-12-08): dressing 47-48
+  99.9-100 %, 45 or fewer 0-0.1 %; elevations 1.48-1.58 a team-game; promotions 7.5-8.2; IR placements 7.9-8.1
+  (under the real 12-18: the injury model makes too few long injuries; watch); outside signings 5.3-6.1; injured held
+  2.0-2.1 a team-week; camp bodies 4.4-4.7.
+
+## 62. Person generation (#184, person-bible Part 12; built 2026-12-09)
+
+Management (`mgmt/src/progression.cpp` `roll_body_on`, `roll_development`; data `data/players/person-rolls.json`).
+Every number here is from Part 12; "placeholder" ones are marked there.
+
+- **Body groups.** The position groups, with OL split into **tackles** (made at LT or RT) and **guard/centers** (LG,
+  RG, C); a player keeps the body group he was made at (a body-fit convert takes his new group's). Staff have their own
+  curve.
+- **Height:** each body group's average and spread, with limits set group by group (QB 75.0 in, spread 1.5, 70-80;
+  tackle 77.5, 1.0, 74-81; guard/center 75.0, 1.1, 72-78; staff 70.0, 2.8, 65-80; the rest in the data). The tail
+  roll: 93.5 % the normal spread, 6 % x1.6, 0.5 % x2.2; a roll past a limit lands on it.
+- **Weight:** centre = the body group's average + 6 lb an inch of height over its height average; spread x0.85; tails
+  6 % x1.8, 0.5 % x2.6; the group's limits (QB 215 lb, RB 210, tackle 310, guard/center 315, DL 300, LB 235, CB 195,
+  S 205, staff 200 lb spread 28, 140-330).
+- **Arm:** + 0.45 in an inch of height, spread x0.85, no tails, to the nearest 1/8 in (tackle 34 1/2, guard/center
+  33 1/2). **Hand:** + 0.3 hand spreads a height spread, to the nearest 1/8 in (staff 9 in, 7 3/4-10 1/2).
+- **Throwing hand:** 1 in 10 left (placeholder), set at creation. Shown "Throws: R / L". Not sent to the sim yet
+  (no field).
+- **Staff:** rolled on the staff curves; a former player keeps his playing body. Shown on staff pages.
+- **Physical rolls** (speed, acceleration, quickness, change of direction, balance, strength, jumping, stamina,
+  toughness, and arm strength): a bell curve around his body group's **typical**, spread = (elite - typical) / 1.96
+  (stamina and toughness: (99 - typical) / 3.09; arm strength: the listed spread), + (level + talent + 8 - 75) x 0.55
+  (the light talent lift as before), squeezed x0.5 past the position's **elite**, clamped 0-99 (specialists: speed
+  36-76, acceleration 48-86, quickness 52-90, change of direction 55-90, jumping 55-90). Potentials keep to the same
+  limits. Body links on the centre: speed -1.5 and quickness -1.5 a 10 lb, acceleration -1, change of direction -1.5
+  a 10 lb and -1 an inch of height, strength +3, stamina -1 (over his body group's weight average); jumping,
+  balance, toughness, arm strength none.
+- **Other links:** hands +2 ball security, +1 catching an inch over his body group's average; arm length +4 press an
+  inch (#184 115, marked for tuning); the technical weight links (hit power, leg drive, anchor, run and pass block
+  power) stay. Height no longer moves jumping, press or catch in traffic; arm length no longer moves pass breakups,
+  block shedding or pass block technique.
+- **Drills** (combine, pro day, private workout: one reading per player with a small wobble; your own players
+  exact): the 40 (4.22 s at 99, +0.0195 s a point, +/-0.03), the 10-yard split (1.40, +0.01, +/-0.02), the short
+  shuttle (3.81, +0.02, +/-0.04; quickness), the 3-cone (6.42, +0.033, +/-0.05; change of direction), the bench
+  (strength - 56 reps, a rep fewer an inch of arm over his group's average, +/-1), the vertical ((jumping - 9) / 2 in,
+  +/-1), the broad jump (44 + 0.6 x jumping + 0.35 x acceleration in: a corner about 124, a lineman about 105, +/-2),
+  the radar gun (62 mph at 99, -0.25 a point, +/-1); height +/-1/4 in, weight +/-2 lb, arm and hand +/-1/8 in. Shown
+  on the player page (feet and inches, e.g. 6'3" (75 in)) and beside each rating.
+- **Leadership** (a 1-20 trait): centre 10 (Captain 16, Mentor 15), spread 3, the shared tails, pulls per point from
+  10.5: professionalism +0.15, competitiveness, work ethic, resilience +0.10, ego -0.10 (above 10.5), coachability,
+  loyalty +0.05. Drifts with the other traits (mentoring.json). Its readers on 1-20: the room's voice x0.6 at 5 or
+  less to x1.4 at 19+, mentoring 5 to 19, a players-only meeting from 14, a retired player's coaching chance x2 at
+  15+, and his share of position-coach jobs weighted by leadership and seasons (no gate). Sent to the sim as is.
+- **Motor** (was hustle; a 1-20 trait): rolled with the personality (Grinder and Competitor 16); drifts with the
+  traits; sent to the sim's 0-99 hustle as (motor - 1) x 99 / 19 x his buy-in on the day (x0.80 at the worst to
+  x1.10 at the best). Read from tape (notes on the football track).
+- **Buy-in on the field:** scheme discipline -8 to +2 points (worst to best; not sent yet), motor's multiplier
+  (above); toughness no longer moves.
+- **Recovery** (the hidden trait, was healing) clears fatigue and wear: nightly 0.0952 x (0.7 + 0.6 x (recovery - 1)
+  / 19), weekly wear 0.01428 x the same (the old rates x1.19, so the league's average clearing stays).
+- **Tendency seeding:** weight pushes seeks contact only (+1 a 10 lb over his body group's average); speed pushes
+  scramble and bounce only; height none.
+- **Scout lines** (`data/fog/scout-lines.json`): through the scout's estimate, five bands a rating - +3 to 5, +6,
+  elite, -3 to 5, -6 - against his position's typical (the physical rolls; elite = the roll's elite) or his group's
+  league average (mental and technical; elite = the group's top 2.5 %). Only ratings his role weights (physical:
+  all); the 6 furthest out are kept. "Big hands" / "Small hands" at 3/4 in over or under his group's average.
+  "Pure speed" and "Sees the game early" are gone; "Long and physical" stays. Character notes for leadership; tape
+  notes for motor. The scouts' size bias reads height and weight together.
+- **Measured** at batch end.
+
+## 63. Batch-end measurements: player capsules and #184's sim items (2026-12-09)
+
+The "measured at batch end" entries for the capsule build (sections 17-18, 2.x of Part 3's bodies, width) and #184's
+sim items (every number still marked for the final tuning). Branch capsules/build at 0b22900 (main merged in) against
+main at 4d5dc61, the same tuner on both. All ratings 75, even teams. Nothing here was tuned: the numbers marked for
+tuning wait for Rob's yes on each proposal.
+
+| Measure | NFL target | main | capsules + #184 |
+|---|---|---|---|
+| Games (`tune --game 100`): points a team | 21-24 | 21.6 | 23.5 |
+| yards a carry | 4.2-4.6 | 4.10 | 4.47 |
+| rush attempts / pass attempts | 25-29 / 31-36 | 23.7 / 36.0 | 25.3 / 36.4 |
+| completion / yards an attempt | 62-68% / 6.5-7.5 | 67.0% / 6.79 | 63.6% / 6.79 |
+| sacks a team | 2.2-2.8 | 1.68 | 1.44 |
+| turnovers | 1.0-1.5 | 1.15 | 1.38 |
+| first downs / 3rd-down conversion | 18-21 / 37-41% | 15.7 / 37.6% | 16.2 / 41.2% |
+| punts / field goals made | 3.3-4.0 / 84-88% | 4.47 / 87.8% | 4.17 / 89.6% |
+| 11-on-11 passes (`--eleven --reps 400`): pressure / sacks of dropbacks | 30-35% / 6-7% | 18.3% / 3.4% | 31.5% / 10.2% |
+| completion / yards an attempt / interceptions (coverage mix) | 60-70% / 6.5-8.5 / 1.5-3.5% | 62.7% / 6.8 / 1.7% | 60.5% / 7.0 / 2.0% |
+| Runs (`--running --reps 400`): yards a carry / stuffed / 10+ | 4.2-4.6 / 15-20% / 9-13% | 4.78 / 16.8% / 11.3% | 4.22 / 15.2% / 9.0% |
+| Open-field tackling (`--tackling --reps 400`): missed + broken | 10-20% | 25.7% | 28.0% |
+| yards after contact / fumbles a touch | 1.5-3.5 / 0.5-2% | 3.00 / 0.9% | 4.89 / 1.6% |
+| one tackler head-on: broken / yards after contact | - | 23.6% / 6.4 | 33.9% / 9.4 |
+
+7-on-7 passes (`--passing`): 64.0% complete, 8.0 yards an attempt, 2.2% intercepted (in range). Separation by
+coverage: `--separation --reps 200` (no target).
+
+Read with it: the capsule build's tackling is softer head-on (more broken tackles, more yards after the first
+contact) - the dive's aim and the contact size are the proposal's own calibrations (still to do, on the capsule
+session's list). Pressure came into range and sacks over it in 11-on-11, while games still sack too little: the
+pass-rush proposals decide it. The slow set at this point: 70 of 84 pass; the 14 are #184 rating effects waiting on
+tuning proposals, QB realism's sacks (failing on main too), and three (the bell cow's share, scheme discipline's busts
+and freelancing) that moved with the tuning undone on 2026-12-09 (catch shift, batted balls, the pull read).

@@ -68,7 +68,7 @@ TEST_CASE("#93 injuries happen on plays at about management's league rate; off, 
     CHECK(off.injuries == 0);
 }
 
-TEST_CASE("#93 toughness and the risk weight move the injury rate" * doctest::test_suite("slow"))
+TEST_CASE("#93 the risk weight moves the injury rate; toughness no longer does (#184 item 30)" * doctest::test_suite("slow"))
 {
     auto tough = [](int v) {
         return play(80, 93200, [=](GameSetup& gs) {
@@ -82,7 +82,8 @@ TEST_CASE("#93 toughness and the risk weight move the injury rate" * doctest::te
     };
     const Tally soft = tough(40), hard = tough(99), low = risk(Scalar(0.5)), high = risk(Scalar(2));
     MESSAGE("a team-game: toughness 40 " << soft.rate() << ", 99 " << hard.rate() << "; risk 0.5 " << low.rate() << ", 2 " << high.rate());
-    CHECK(soft.rate() > 1.3 * hard.rate());
+    // #184 item 30 (2026-12-07): toughness is out of the in-game injury chance (it keeps wear, the dip and playing hurt).
+    CHECK(soft.rate() == doctest::Approx(hard.rate()).epsilon(0.15));
     CHECK(high.rate() > 2.5 * low.rate());
 }
 
@@ -116,6 +117,15 @@ TEST_CASE("#93 the tent: Serious and concussions never come back; a man out play
                         ((gi.person >= kPersonLine && gi.person < kPersonLine + 5) || gi.person == kPersonBenchOL))
                         other_ol = true;
                 if (other_ol) continue;
+            }
+            // (The defensive line the same: two bench men, edge and tackle, so with another lineman of his hurt the bench
+            // can run dry and the man out for good is the one left to play on.)
+            auto dl = [](int p) { return (p >= kPersonRush && p < kPersonRush + 4) || p == kPersonBenchEdge || p == kPersonBenchDT; };
+            if (dl(k.second)) {
+                bool other_dl = false;
+                for (const GameInjury& gi : game.injuries())
+                    if (gi.team == k.first && gi.person != k.second && dl(gi.person)) other_dl = true;
+                if (other_dl) continue;
             }
             INFO("team " << k.first << " " << person_name(k.second) << " seed " << gs.seed);
             CHECK(game.load(k.first, k.second).snaps == s);

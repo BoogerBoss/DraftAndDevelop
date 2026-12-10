@@ -126,7 +126,6 @@ double loaf_chance(const World& w, const Player& p)
     return morale_level(w, p.id).value("loaf", 0.0);
 }
 
-double freelance_chance(const World& w, const Player& p) { return freelance_odds(w, p) / 100.0; } // #87: from buy-in now
 
 double coach_estimate(const World& w, const std::string& team, const Player& p, const MoodReason& r)
 {

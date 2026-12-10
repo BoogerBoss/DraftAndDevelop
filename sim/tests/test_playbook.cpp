@@ -407,6 +407,16 @@ TEST_CASE("the playbook checker catches plays that can't be run")
     CHECK(any_has(errors(with(l, "\"id\": \"smash\"", "\"id\": \"smash2\"")), "must be \"smash\""));
     // A run without a side.
     CHECK(any_has(errors(with(l, "\"hole\": -0.8", "\"hole\": 0")), "to one side"));
+    // Play-set depths (Routes Bible): a route with none to set, the back's (not built), a variant or a drawn option
+    // (not built yet); a depth outside the usual range is only a note.
+    const std::string drag5 = "\"slot_away\": { \"route\": \"drag\", \"depth\": 5 }";
+    CHECK(any_has(errors(with(l, "\"outside\": { \"route\": \"go\" }", "\"outside\": { \"route\": \"go\", \"depth\": 10 }")), "which has none to set"));
+    CHECK(any_has(errors(with(l, "\"back\": { \"route\": \"hitch\" }", "\"back\": { \"route\": \"hitch\", \"depth\": 4 }")), "the back's depth"));
+    CHECK(any_has(errors(with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"variant\": \"deep\" }")), "isn't built yet"));
+    CHECK(any_has(errors(with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"option\": [\"sit\"] }")), "isn't built yet"));
+    const PlayCheck deep = check_play_library(*parse_play_library(f, with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"depth\": 9 }")));
+    CHECK(deep.errors.empty());
+    CHECK(any_has(deep.notes, "typically 1-6"));
     // A formation with a lineman on the end of the line (no eligible outside him on the left).
     const std::string covered = with(f, "\"left_outside\":  [-0.5, 19]", "\"left_outside\":  [-1, 19]");
     CHECK(any_has(check_play_library(*parse_play_library(covered, l)).errors, "an end of the line is a lineman"));

@@ -20,6 +20,16 @@ inline constexpr int kContactIterations = 4;
 inline constexpr Scalar kContactSlop = Scalar(0.005);     // m of overlap allowed
 inline constexpr Scalar kContactCorrection = Scalar(0.8); // fraction of overlap fixed per pass
 inline constexpr Scalar kContactReach = Scalar(0.5);     // m beyond touching still checked (broad phase)
+// Player capsules, Part 2 (starting values, tunable; Ball Carrying and Tackling to define). A fallen man's body slides
+// on with the hit's shared momentum (fall_vel), stopping with today's feel: the picture's carry braked a sprint at
+// 28 m/s^2 (8 m/s to nothing in about 3.5 ft). He tips from upright to flat over kFallTipTime.
+inline constexpr Scalar kFallSlideDecel = Scalar(28);    // m/s^2
+// Player capsules Part 3 (starting values; Ball Carrying and Tackling rules them): stepping over a body - top speed
+// x kOverSpeed, turning x kOverTurn, a trip kTripBase at full speed (none at a walk), a trip a fall kTripFall of the time;
+// a hurdle kHurdleAir s in the air.
+inline constexpr Scalar kOverSpeed = Scalar(2) / 3, kOverTurn = Scalar(0.5), kTripBase = Scalar(0.02), kTripFall = Scalar(0.25);
+inline constexpr Scalar kHurdleAir = Scalar(0.4);
+inline constexpr Scalar kFallTipTime = Scalar(0.45);     // s
 
 // Pad level -> force multiplier: low pads win (1.15 at 0, 0.85 at 1).
 inline Scalar leverage(Scalar pad_level)
@@ -33,6 +43,8 @@ inline Scalar max_ground_force(const BodyParams& p) { return p.traction * p.mass
 // Most drive force this body can apply right now: strength x leverage, cut while stumbling,
 // and never more than traction allows. Fallen bodies drive with nothing.
 Scalar max_drive_force(const Body& b);
+// With hands on him (or his on a man): his contact push (#184 item 23) where it's set.
+Scalar max_drive_force(const Body& b, bool in_contact);
 
 // How well a body resists a force from a given direction:
 // 1.0 = square in the chest, 0.8 = from the side, 0.6 = from behind.

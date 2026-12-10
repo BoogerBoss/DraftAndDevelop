@@ -157,14 +157,16 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 **Rule (agreed):** every rating must be read by the sim or by management — otherwise it's cut in pass 3.
 
 ### Visible ratings (0–99) — current draft
+> **Current definitions: [person-bible.md](person-bible.md)** (Rob 2026-12-05). This table is the history.
+
 | Group | Ratings |
 |---|---|
-| Body (measured facts) | Height, weight, arm length, hand size (small effect: grip / fumbles / catching in wet and cold) |
-| Physical | Speed, acceleration, agility, change of direction, **balance**, strength, jumping reach, stamina, toughness, recovery (fatigue, mid-week) |
-| Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability), **coverage recognition** (replaced finding space, Rob 2026-11-23, #89: reads man or zone, single- or two-high, rotations and disguises, and adjusts — option-route branches, settling in zone windows; catchers and the QB, whose post-snap coverage read it is) |
+| Body (measured facts) | Height, weight, arm length, hand size (small effect: grip / fumbles / catching in wet and cold). **All four ruled in person-bible.md (2026-12-06); hand size has no grip effect in play** |
+| Physical | Speed, acceleration, quickness (was agility, Rob 2026-12-06), change of direction, **balance**, strength, jumping (was jumping reach, Rob 2026-12-06), stamina, toughness. **Speed, acceleration, quickness, change of direction, balance, strength, jumping, stamina and toughness ruled in person-bible.md (2026-12-06/07); recovery cut 2026-12-07** (refill to stamina, fatigue and wear clearing to healing, which is to be renamed recovery) |
+| Mental | **Trigger** (was anticipation, was awareness; ruled and renamed in person-bible.md 2026-12-07), **reading the offense** (was play recognition; the defense's read after the snap; ruled and renamed 2026-12-07), scheme discipline (the little things right, freelancing included; ruled 2026-12-07), pre-snap (recognitions that lead to drawn decisions: QB checks and the hot, receivers' early option branch, backs' pickups, C protection calls, MLB / S calls; ruled 2026-12-07), **leadership** (moved back to personality as a 1–20 trait, Rob 2026-12-07, person-bible.md), **hustle** (became **motor**, a 1–20 personality trait, Rob 2026-12-07, person-bible.md), **reading the defense** (was coverage recognition, which replaced finding space; the offense's read after the snap: the coverage for the QB and catchers, stunts and blitz pickups for blockers; ruled and renamed 2026-12-07, person-bible.md) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
 | Ball carrying | Ball security, vision, break tackle, **leg drive** (was trucking: powering through tackles and falling forward; Rob 2026-11-18), stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
-| Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **hand fighting** (added 2026-11-16: beats a corner's downfield contact — swipes / clubs his hands, keeps the stem, gets on top; counters route squeeze) |
+| Receiving | Catching, catch in traffic, acrobatic catch, ball tracking, short / medium / deep routes, release (beats press), **hand fighting** (added 2026-11-16: beats a corner's downfield contact — swipes / clubs his hands, keeps the stem, gets on top; counters route squeeze) |
 | Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
 | Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off |
 | Run defence | Block shedding, tackling, hit power, pursuit, **anchor** (not getting pushed back: offensive and defensive linemen, against one), **double teams** (against two; read on runs and on the rush, where it unlocks power rush against a double; Rob 2026-11-23, #89) |
@@ -199,7 +201,7 @@ Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → se
 
 ### Hidden ratings — current draft
 _Superseded by #27 (approved 2026-11-19; 00 §3): one term, **hidden traits**, 1–20; clutch is two-sided; coaches share the mind traits; potential and position proficiency are no longer hidden traits (development profile, #26)._
-Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
+Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed; also clears fatigue and wear; to be renamed recovery, 2026-12-07) ·
 clutch (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
 gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
 (new city / country; also **softens travel fatigue**, Rob 2026-11-18) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of

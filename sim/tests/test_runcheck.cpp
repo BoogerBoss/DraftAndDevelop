@@ -64,7 +64,7 @@ TEST_CASE("the line look: the robber's side, Cover 0's empty middle, nothing ext
     }
 }
 
-TEST_CASE("in games the QB checks runs only against walked-up pressure, and it pays" * doctest::test_suite("slow"))
+TEST_CASE("in games the QB checks runs only against walked-up pressure; no check to a pass until the run book draws one" * doctest::test_suite("slow"))
 {
     int checks = 0, quiet_checks = 0, runs = 0, pass_checks = 0, short_pass_checks = 0;
     double checked_yards = 0, pass_yards = 0, toward_yards = 0, toward = 0;
@@ -103,14 +103,16 @@ TEST_CASE("in games the QB checks runs only against walked-up pressure, and it p
             game.apply(r);
         }
     }
-    MESSAGE("runs " << runs << ", run checks (short yardage) " << checks << " (" << checked_yards / checks << " a carry); checks to a pass "
-                    << pass_checks << " (" << pass_yards / pass_checks << " a play); unchecked runs into the pressure " << toward << " ("
+    MESSAGE("runs " << runs << ", run checks " << checks << " (" << checked_yards / checks << " a carry; " << quiet_checks
+                    << " against a quiet look); checks to a pass " << pass_checks << "; unchecked runs into the pressure " << toward << " ("
                     << toward_yards / toward << ")");
-    CHECK(quiet_checks == 0);
-    CHECK(pass_checks > runs / 80); // only against the heavy looks (nobody deep, or two extra walked up)
-    CHECK(short_pass_checks == 0);   // short yardage and the goal line keep the run
+    (void)pass_yards;
+    // #184 item 60: an unsupplied (75) Mike or safety now misaligns 2% of calls, and a misaligned man can read as walked
+    // up: a few checks against a look that's quiet on paper (was none).
+    CHECK(quiet_checks * 50 < checks);
+    // #184 item 53: audibles go to drawn checks only, and the run book draws no pass checks yet (was: four verticals
+    // from 3 or more to go against the heavy looks).
+    CHECK(pass_checks == 0);
+    CHECK(short_pass_checks == 0);
     CHECK(checks > 0);
-    // (Rob 2026-11-19: from 3 or more to go he checks to four verticals; the run checks left are
-    // short yardage, where a carry is short anyway.)
-    CHECK(pass_yards / pass_checks > toward_yards / toward + 0.5); // about 70 unchecked runs: noisy (1.6-2.4)
 }

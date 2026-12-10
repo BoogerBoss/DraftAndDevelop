@@ -1,3 +1,4 @@
+#include "footballsim/curve.h"
 #include "footballsim/drill.h"
 
 #include <algorithm>
@@ -32,7 +33,10 @@ Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1);
 
 // A defender holding the point against a run block: his strength and his anchor, half each (the same as
 // strength alone when they match).
-Scalar hold(const LinemanRatings& r) { return Scalar(0.5) * (unit(r.strength) + unit(r.anchor)); }
+// The anchor in the run engage (final tuning 2026-12-09): #184 item 24's rewrite (each moment's rating scaled by
+// strength) dropped the old hold term, strength and anchor half each, and with it the anchor rating from runs (40 / 75 /
+// 99 anchor tackles gave up the same yards to the hundredth). Back as his anchor scaled by his strength, centred on 75.
+constexpr Scalar kRunAnchor = Scalar(0.5);
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
@@ -55,7 +59,7 @@ constexpr Scalar kLungeForce = 1600;
 LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
-    r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
+    r.strength = r.footwork = r.technique = r.balance = r.trigger = r.pursuit = r.speed = value;
     r.power_moves = r.finesse_moves = r.penalties = r.anchor = value;
     r.weight = weight;
     return r;
@@ -90,8 +94,9 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
-                   &r.acceleration, &r.agility, &r.change_of_direction, &r.tackling, &r.block_shedding})
+    // (#184 items 12, 13, 15, 17, 26: no squeeze on speed, acceleration, quickness, change of direction or strength.)
+    for (int* v : {&r.footwork, &r.technique, &r.balance, &r.trigger, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush, &r.double_teams,
+                   &r.tackling, &r.block_shedding})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
@@ -105,16 +110,21 @@ BodyParams body_params_from(const LinemanRatings& in)
     // #34 step 4: 1137.5 + kStrengthSpread x (strength - 0.75) N - the same at 75 (it was 650 + 650 x
     // strength). In a push even a small edge wins nearly every rep, and a blocker only needs to stall: a
     // 99-strength end was +3.6 points a game and 4.3 sacks against a 75 tackle.
-    p.max_drive_force = Scalar(1137.5) + kStrengthSpread * (unit(r.strength) - Scalar(0.75));
+    // In blocks strength rules (#184 item 13): his push with hands on is this (item 23's contact push).
+    p.contact_drive_force = Scalar(1137.5) + kStrengthSpread * (unit(r.strength) - Scalar(0.75));
     p.traction = Scalar(0.9) + Scalar(0.4) * unit(r.footwork); // cleats on turf
     p.pad_level = Scalar(0.8) - Scalar(0.6) * unit(r.technique);
-    p.base_width = Scalar(0.8) + Scalar(0.5) * unit(r.balance);
-    p.max_speed = Scalar(4.5) + 2 * unit(r.speed);
-    p.sprint_speed = p.max_speed + 1;
+    p.base_width = balance_base(r.balance); // #184 items 18, 22 (was 0.8 + 0.5 x balance)
+    // #184 item 10: one top-speed scale (was 4.5 + 2 x speed, +1 sprinting); item 13: running free, his push from
+    // acceleration (unsent: his speed rating).
+    p.sprint_speed = top_speed_of(r.speed);
+    p.max_speed = p.sprint_speed - 1;
+    p.max_drive_force = r.weight * free_accel(r.acceleration < 0 ? r.speed : r.acceleration, p.sprint_speed);
     p.turn_rate = 6 + 8 * unit(r.footwork);
-    p.accel_scale = movement_scale(r.acceleration); // #89 13-15 (rulebook 33): running free only
-    p.agility_scale = movement_scale(r.agility);
-    p.cod_scale = movement_scale(r.change_of_direction);
+    p.accel_scale = 1;                                 // #184 item 13
+    p.quickness_scale = quickness_scale(r.quickness);      // #184 item 15
+    p.cod_scale = cod_scale_of(r.change_of_direction); // #184 item 17
+    apply_body_size(p, in.body, Scalar(76.5), in.weight); // a lineman's average height (OL 77, DL 76 in)
     return p;
 }
 
@@ -178,8 +188,9 @@ MoveTiming move_timing(RushMove m)
 // 0.75)) later (at least x0.5): he keeps driving his feet through it.
 int RushPair::finish_ticks(int t) const
 {
-    const Scalar f = max(Scalar(0.5), 1 + kFinishRun * (unit(br_.hustle) - Scalar(0.75)));
-    return static_cast<int>(std::lround(f * static_cast<Scalar>(t)));
+    // #184 item 65: no hustle in it - the hold and the shed come from the run-block ratings against block shedding.
+    (void)kFinishRun;
+    return t;
 }
 
 Scalar RushPair::power_now() const
@@ -207,11 +218,23 @@ RushPair::RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings
     blocker_prev_ = w_->body(blocker_).pos;
 }
 
+constexpr Scalar kCollisionEdge = Scalar(0.1); // #184 item 25: engagement edge per m/s of momentum over weight
+
+Scalar RushPair::collision_edge() const
+{
+    const Body& b = w_->body(blocker_);
+    const Body& r = w_->body(rusher_);
+    const Vec2 r_to_b = normalized_or(b.pos - r.pos, {-1, 0});
+    const Scalar pr = r.params.mass * max(Scalar(0), dot(r.vel, r_to_b));
+    const Scalar pb = b.params.mass * max(Scalar(0), dot(b.vel, -r_to_b));
+    return kCollisionEdge * (pr - pb) / (r.params.mass + b.params.mass);
+}
+
 Scalar RushPair::blocker_lean() const
 {
     const Body& b = w_->body(blocker_);
     const Body& r = w_->body(rusher_);
-    const Scalar most = max_drive_force(b);
+    const Scalar most = max_drive_force(b, true); // (his push in a block: strength, #184 items 13, 23)
     if (most <= 0) return 0;
     const Vec2 to_rusher = normalized_or(r.pos - b.pos, {1, 0});
     return clamp(dot(b.drive_force, to_rusher) / most, 0, 1);
@@ -309,7 +332,10 @@ Input RushPair::ai_rusher_input(Vec2 qb)
         else m = RushMove::LongArm;
         // Goes for sack (#74): the outside move keeps his rush lane (contain); the inside move is the
         // short way to the QB and opens the edge behind him - 20% inside x the lean (4% at 0, 36% at 100).
-        start_move(m, rng01() < Scalar(1) - Scalar(0.2) * tendency_lean(rr_.goes_for_sack) ? 1 : -1);
+        // #184 item 50: inside (off his contain, for the sack) with chance from scheme discipline - 2 / 6 / 15 / 25% at
+        // 99 / 75 / 50 / 30 - x his goes-for-sack tendency (x2 at 100, x0.5 at 0).
+        const Scalar p_in = rating_curve(rr_.scheme_r(), Scalar(0.02), Scalar(0.06), Scalar(0.15), Scalar(0.25)) * std::pow(Scalar(2), 2 * (unit(rr_.goes_for_sack) - Scalar(0.5)));
+        start_move(m, rng01() < Scalar(1) - p_in ? 1 : -1);
     }
     return Input::from_stick(stick, kButtonSprint);
 }
@@ -320,7 +346,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 {
     const Body& b = w_->body(blocker_);
     // React to where the rusher was `lag` ticks ago (0.1-0.3 s by anticipation); on a mirror he's on it.
-    const int lag = active_counter() == Counter::Mirror ? 0 : 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
+    const int lag = active_counter() == Counter::Mirror ? 0 : reaction_lag(br_.trigger);
     const Vec2 seen = w_->read_trail(rusher_trail_, trail_pos_, lag);
     const Vec2 to_r = seen - qb;
     const Scalar d = length(to_r);
@@ -338,7 +364,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 Input RushPair::run_block_input(Vec2 carrier) const
 {
     const Body& b = w_->body(blocker_);
-    const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
+    const int lag = reaction_lag(br_.trigger);
     const int n = static_cast<int>(rusher_trail_.size());
     const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
     // Fit on the side of him the ball is on (his body between the defender and the lane), then
@@ -354,7 +380,7 @@ void RushPair::start_move(RushMove m, int side)
     move_ = {};
     move_.move = m;
     move_.side = side;
-    const Scalar aw = unit(br_.anticipation);
+    const Scalar aw = unit(br_.trigger);
     move_.read_tick = static_cast<int>(std::lround((Scalar(0.34) - Scalar(0.2) * aw) * kTicksPerSecond))
         + static_cast<int>(w_->rng().next_below(4));
     ++moves_;
@@ -564,14 +590,17 @@ void RushPair::engage(Scalar at)
         // the backfield before the handoff (penetration: the tackle for loss); more get off later,
         // 0.3-1.0 s after the hands lock.
         // #89 D: the blocker's run block power drives him off the ball: - kRunDrive x (power - 0.75).
-        const Scalar edge = Scalar(0.5) * (unit(rr_.shed_r()) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) -
-                            kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + run_edge_; // (#92: block shedding, was technique)
+        // #184 item 24: his shedding against the blocker's technique, each scaled by its man's strength (was half
+        // technique, half strength added); x0.5 keeps the old spread at 75. Plus the collision (item 25).
+        const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) + kRunAnchor * (strength_moment(rr_.anchor, rr_.strength) - Scalar(0.75)) -
+                            kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + run_edge_ + collision_edge(); // (#92: block shedding, was technique)
         if (double_) {
             // Under a double: e2 = his strength against the pair's average, half his technique
             // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
             // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
-            const Scalar e2 = hold(rr_) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
-                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15) -
+            // #184 item 24: his technique against the pair's, each scaled by its man's strength (was strength added).
+            const Scalar e2 = strength_moment(rr_.technique, rr_.strength) + kRunAnchor * (strength_moment(rr_.anchor, rr_.strength) - Scalar(0.75))
+                              - Scalar(0.5) * (strength_moment(br_.technique, br_.strength) + strength_moment(helper_.technique, helper_.strength)) - Scalar(0.15) -
                               kRunDrive * (Scalar(0.5) * (unit(br_.power_moves) + unit(helper_.power_moves)) - Scalar(0.75)) + run_edge_ +
                               kDoubleRun * (unit(rr_.double_r()) - Scalar(0.75)); // (#89 T2-21)
             const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
@@ -619,8 +648,8 @@ void RushPair::release_double(Scalar early_bonus)
     if (!double_) return;
     double_ = false;
     if (run_shed_tick_ >= 0) return; // already split it
-    const Scalar edge = Scalar(0.5) * (unit(rr_.shed_r()) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) -
-                        kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + early_bonus + run_edge_; // (#92: block shedding)
+    const Scalar edge = Scalar(0.5) * (strength_moment(rr_.shed_r(), rr_.strength) - strength_moment(br_.technique, br_.strength)) + kRunAnchor * (strength_moment(rr_.anchor, rr_.strength) - Scalar(0.75)) -
+                        kRunDrive * (unit(br_.power_moves) - Scalar(0.75)) + early_bonus + run_edge_; // (#92: block shedding; #184 item 24)
     const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
     const Scalar roll = w_->rng().next_unit();

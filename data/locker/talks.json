@@ -63,6 +63,6 @@
       "praise":  { "label": "Praise",               "base": 0.60, "backfire": 0.02, "size": 0.8 }
     },
     // players-only meetings: a Tense or Toxic room's Team leader calls one now and then (odds a week)
-    "playersOnly": { "chance": 0.12, "minLeadership": 70, "size": 0.8 }
+    "playersOnly": { "chance": 0.12, "minLeadership": 14, "size": 0.8 }
   }
 }

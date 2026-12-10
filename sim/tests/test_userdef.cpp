@@ -177,27 +177,34 @@ TEST_CASE("pre-snap picking: next in line visits all eleven; a direction finds t
     CHECK(p.defender_toward(mlb, {0, 0}) == mlb);
 }
 
+// Player capsules Part 4: the dive flies 0.5 s (from a stand at 3 m/s, about 1.5 m) the way he aims, plus the aim error;
+// his hands reaching the carrier in flight, the tackle roll decides it; else he lands flat.
 TEST_CASE("a dive in reach is a tackle attempt; out of reach he's on the ground")
 {
     for (int far = 0; far < 2; ++far) {
         int grabbed = 0, downed = 0;
-        for (std::uint64_t seed = 1; seed <= 60; ++seed) {
+        for (std::uint64_t seed = 1; seed <= 200; ++seed) {
             World w(seed);
             const BodyId c = w.add_body(Side::Offense, BodyParams{}, {0, 0});
             const BodyId t = w.add_body(Side::Defense, BodyParams{}, {far ? Scalar(5) : Scalar(2), 0}, {-1, 0});
             ContactSystem cs(w, c, CarrierRatings{}, {{t, TacklerRatings{}}}, Scalar(100));
-            const bool got = cs.dive(t);
+            cs.dive(t);
+            bool got = false;
+            for (int i = 0; i < 60 && !got; ++i) {
+                w.step(std::vector<BodyInput>{});
+                cs.after_step();
+                got = cs.gripping(t);
+            }
             grabbed += got;
             downed += w.body(t).is_down();
-            CHECK(got == cs.gripping(t));
             CHECK(got != w.body(t).is_down()); // missed: laid out
         }
         if (far) {
             CHECK(grabbed == 0);
-            CHECK(downed == 60);
+            CHECK(downed == 200);
         } else {
-            CHECK(grabbed > 15); // a lunge from 1.2 m out: it misses often, but not always
-            CHECK(downed > 5);
+            CHECK(grabbed > 50); // a lunge from 1.2 m out: it misses sometimes, but not often
+            CHECK(downed > 0); // (Part 4: the dive's extra 5% miss is gone - the aim error replaces it; a standing target: about 1.5%)
         }
     }
 }
@@ -279,11 +286,13 @@ TEST_CASE("the ball buttons: X swats (never picks), Y picks more than the AI, A 
     CHECK(a.whiffs > 0); // in reach and it held: he's still on his feet
 }
 
-TEST_CASE("#112 your hit reads hit power; a lunge from out of reach puts you on the ground" * doctest::test_suite("slow"))
+TEST_CASE("#112 your hit is the jolt (#184 item 144), not hit power; a lunge from out of reach puts you on the ground" * doctest::test_suite("slow"))
 {
     const BallTally soft = ball_buttons(kButtonPrimary, 40), heavy = ball_buttons(kButtonPrimary, 99);
     MESSAGE("knocked loose: hit power 40 " << soft.hits << ", 99 " << heavy.hits << " (of " << soft.plays << " plays); lunges " << soft.lunges
                                            << " / " << heavy.lunges);
-    CHECK(heavy.hits > soft.hits);
+    // #184 item 144: the knock-loose is the jolt (closing speed and mass) against catch in traffic; hit power alone moves
+    // nothing (was: 99 knocks more loose than 40).
+    CHECK(std::abs(heavy.hits - soft.hits) <= 3);
     CHECK(soft.lunges + heavy.lunges > 0);
 }

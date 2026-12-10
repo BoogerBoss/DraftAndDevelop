@@ -335,6 +335,7 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
                     p.bg.convertFrom = p.group;
                     p.group = ng;
                     p.position = G_.depthRoles.count(ng) ? rng.pick(G_.depthRoles.at(ng)) : nd.roles.front();
+                    p.body.group = D_.body_group(ng, p.position); // #184: his body is now judged against his new group's
                     break;
                 }
             }
@@ -398,6 +399,7 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
             const double v = it != pa.profile.end() ? rng.gauss(it->second, D_.personalityRollSd) : rng.gauss(D_.freeTraitMean, D_.freeTraitSd);
             p.personality[i] = clampi(roundi(v), 1, 20);
         }
+        roll_leadership(D_, pa, S.tails, p.personality, rng); // #184 74
     }
     // preferences: the full list, most low, a few big ones (Topic 5 S1-S2)
     p.preferences = roll_preferences(D_.preferences, D_.prefGen, p.personality, false, rng);
@@ -409,8 +411,6 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
             }
     // #74 A3: tendencies as odds from his personality, body and college scheme (never his ratings)
     if (!G_.tendencySeed.is_null()) seed_tendencies(D_, G_.tendencySeed, p);
-    // leadership and hustle start from their section-9 targets
-    leadership_hustle_week(D_, S, p, false, 0.0, 52.0);
     refresh(D_, p);
     cap_overall_potential(D_, p, S.overallPotentialCap);
 
@@ -430,8 +430,10 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
                 const auto ii = static_cast<std::size_t>(i);
                 if (D_.ratings[ii].column == ColOutside) continue;
                 const double room = std::max(0.0, p.pot[ii] - p.ratings[ii]);
-                p.ratings[ii] = clampd(p.ratings[ii] + diff, 1, 99);
-                p.pot[ii] = std::min(99.0, p.ratings[ii] + room);
+                const RollDef* rr = D_.roll(i, p.body.group); // #184: a physical roll's limits hold
+                const double lo = rr ? std::max(1.0, rr->lo) : 1.0, hi = rr ? rr->hi : 99.0;
+                p.ratings[ii] = clampd(p.ratings[ii] + diff, lo, hi);
+                p.pot[ii] = std::min(hi, p.ratings[ii] + room);
             }
         }
         refresh(D_, p);
@@ -519,9 +521,8 @@ std::vector<GuardrailCheck> check_class(const PlayerDefs& d, const GeneratorData
     for (const auto& p : cls) {
         byGroup[p.group]++;
         intl += p.international;
-        const GroupDef& gd = d.group(p.group);
-        const double lim = g.prog.limitSd + 0.01;
-        if (std::fabs(p.body.weightLb - gd.weightMean) > lim * gd.weightSd + 1 || std::fabs(p.body.heightIn - gd.heightMean) > lim * gd.heightSd + 1) ++broken;
+        const BodyDef& bd = d.body(p.body.group.empty() ? d.body_group(p.group, p.position) : p.body.group); // #184: the group's limits
+        if (p.body.weightLb < bd.weight.lo - 1 || p.body.weightLb > bd.weight.hi + 1 || p.body.heightIn < bd.height.lo - 0.5 || p.body.heightIn > bd.height.hi + 0.5) ++broken;
         if (p.overallPotential > g.prog.overallPotentialCap) ++overCap;
         for (std::size_t i = 0; i < p.ratings.size(); ++i)
             if (p.ratings[i] < 0 || p.ratings[i] > 99 || p.pot[i] < p.ratings[i] - 1e-6 || p.pot[i] > 99) { ++badRating; break; }

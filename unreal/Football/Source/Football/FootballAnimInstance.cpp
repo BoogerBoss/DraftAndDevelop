@@ -109,6 +109,10 @@ void FFootballAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSec
 	bActionUpper = A->bActionUpper;
 	bActionCut = A->bActionCut;
 	ActionRootZ = A->ActionRootZ;
+	ArmScale = A->ArmScale;
+	HandScale = A->HandScale;
+	bMirror = A->bMirror;
+	StepOver = A->StepOver;
 	if (A->FromSerial != FromSerial)
 	{
 		FromSerial = A->FromSerial;
@@ -267,6 +271,7 @@ bool FFootballAnimProxy::Evaluate(FPoseContext& Output)
 	// The root stays where the sim puts the body: the clips' root motion is dropped.
 	if (Output.Pose.GetNumBones() > 0) Output.Pose[FCompactPoseBoneIndex(0)] = FTransform::Identity;
 	BlendAction(Output);
+	if (bMirror) MirrorNow(Output); // (before the ragdoll's pose fades out: that one is already his)
 	BlendFromPoseNow(Output);
 
 	// The pose history motion matching compares against (step 2).
@@ -286,7 +291,75 @@ bool FFootballAnimProxy::Evaluate(FPoseContext& Output)
 		bHistoryInit = true;
 	}
 	SolveFeet(Output);
+	BuildNow(Output);
 	return true;
+}
+
+// #184 Unreal item 5: a left-handed thrower plays every clip mirrored (the clips are all right-handed). Each bone
+// trades places with its _l / _r twin, reflected across his middle (the mesh's X: the mannequin faces +Y).
+void FFootballAnimProxy::MirrorNow(FPoseContext& Output)
+{
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	const int32 N = Output.Pose.GetNumBones();
+	if (N == 0) return;
+	if (MirrorFor != Bones.GetSerialNumber() || MirrorBones.Num() != N)
+	{
+		MirrorFor = Bones.GetSerialNumber();
+		MirrorBones.SetNum(N);
+		MirrorRefRotations.SetNum(N);
+		const FReferenceSkeleton& Ref = Bones.GetReferenceSkeleton();
+		for (FCompactPoseBoneIndex I : Output.Pose.ForEachBoneIndex())
+		{
+			MirrorBones[I.GetInt()] = I;
+			const FString Name = Ref.GetBoneName(Bones.MakeMeshPoseIndex(I).GetInt()).ToString();
+			FString Other;
+			if (Name.EndsWith(TEXT("_l"))) Other = Name.LeftChop(2) + TEXT("_r");
+			else if (Name.EndsWith(TEXT("_r"))) Other = Name.LeftChop(2) + TEXT("_l");
+			if (!Other.IsEmpty())
+			{
+				const int32 M = Bones.GetPoseBoneIndexForBoneName(FName(*Other));
+				if (M != INDEX_NONE)
+				{
+					const FCompactPoseBoneIndex C = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(M));
+					if (C != INDEX_NONE) MirrorBones[I.GetInt()] = C;
+				}
+			}
+			// The reference pose's rotations in component space (parents come first).
+			const FCompactPoseBoneIndex Parent = Bones.GetParentBoneIndex(I);
+			const FQuat Local = Output.Pose.GetRefPose(I).GetRotation();
+			MirrorRefRotations[I] = Parent == INDEX_NONE ? Local : MirrorRefRotations[Parent] * Local;
+		}
+	}
+	FAnimationRuntime::MirrorPose(Output.Pose, EAxis::X, MirrorBones, MirrorRefRotations);
+}
+
+// #184 Unreal items 3-4: his arms drawn to his arm length - the forearm and the hand set out from their parents x
+// ArmScale (the bones lengthen, the skin follows) - and his hands to his hand size (the hand and its fingers x HandScale).
+void FFootballAnimProxy::BuildNow(FPoseContext& Output) const
+{
+	if ((FMath::IsNearlyEqual(ArmScale, 1.f) && FMath::IsNearlyEqual(HandScale, 1.f)) || Output.Pose.GetNumBones() == 0) return;
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	static const FName Fore[2] = {TEXT("lowerarm_l"), TEXT("lowerarm_r")};
+	static const FName Hand[2] = {TEXT("hand_l"), TEXT("hand_r")};
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const int32 F = Bones.GetPoseBoneIndexForBoneName(Fore[s]);
+		const int32 H = Bones.GetPoseBoneIndexForBoneName(Hand[s]);
+		if (F != INDEX_NONE)
+		{
+			const FCompactPoseBoneIndex C = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(F));
+			if (C != INDEX_NONE) Output.Pose[C].ScaleTranslation(ArmScale);
+		}
+		if (H != INDEX_NONE)
+		{
+			const FCompactPoseBoneIndex C = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(H));
+			if (C != INDEX_NONE)
+			{
+				Output.Pose[C].ScaleTranslation(ArmScale);
+				Output.Pose[C].SetScale3D(Output.Pose[C].GetScale3D() * HandScale);
+			}
+		}
+	}
 }
 
 // Step 3: the action clip over the locomotion, the whole body or from spine_01 up. Its root: only the height kept (by
@@ -390,12 +463,16 @@ void FFootballAnimProxy::SolveFeet(FPoseContext& Output)
 		if (F.bLocked && (Height > LiftHeight || FVector::Dist(F.LockWorld, AnimWorld) > MaxStretch)) F.bLocked = false;
 		const float Step = LastDelta / LockBlendSeconds;
 		F.Alpha = FMath::Clamp(F.Alpha + (F.bLocked ? Step : -Step), 0.f, 1.f);
-		if (F.Alpha <= 0.f) continue;
+		// Stepping over a body: the swinging foot (off the ground in the clip) lifts to clear it, more the higher the clip
+		// already has it (a planted foot stays down) - in component space (the mesh's scale).
+		const float Lift = StepOver > 0.f && !F.bLocked ? StepOver * FMath::Clamp((Height - PlantHeight) / 12.f, 0.f, 1.f) / FMath::Max(0.1f, float(ToWorld.GetScale3D().Z)) : 0.f;
+		if (F.Alpha <= 0.f && Lift <= 0.f) continue;
 
 		// The pinned spot, at the clip's height (the ground stays where the clip puts it), into component space.
 		FVector Target = ToWorld.InverseTransformPosition(F.LockWorld);
 		Target.Z = Foot.GetLocation().Z;
-		Target = FMath::Lerp(Foot.GetLocation(), Target, F.Alpha);
+		Target = F.Alpha > 0.f ? FMath::Lerp(Foot.GetLocation(), Target, F.Alpha) : Foot.GetLocation();
+		Target.Z += Lift;
 		// The knee keeps pointing where the clip points it.
 		const FVector Mid = (Thigh.GetLocation() + Foot.GetLocation()) * 0.5;
 		const FVector KneeDir = (Calf.GetLocation() - Mid).GetSafeNormal();

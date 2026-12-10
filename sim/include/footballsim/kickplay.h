@@ -143,6 +143,8 @@ private:
     std::array<LinkId, 10> hands_{kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink}; // a coverer's blocker's hands on him
     std::array<Scalar, 10> lane_{};     // each coverer's lane (m across, relative to the ball)
     Owned<ContactSystem> contact_;
+    std::array<Scalar, 10> seam_err_{}; // #184 item 120: the returner's misjudgement of each coverer's spot across (m)
+    bool seam_drawn_ = false;
     Vec3 land_;                          // where the kick comes down
     Scalar kick_time_ = 0;               // when the ball is kicked (punt: after the snap and get-off)
     bool aimed_away_ = false; // a punt aimed at the sideline away from a dangerous returner

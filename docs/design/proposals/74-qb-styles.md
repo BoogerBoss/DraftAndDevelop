@@ -65,7 +65,7 @@ Seeded at creation from his **archetype nudge** (prospect type, 02 P8), **person
   contact, shoots gaps); professionalism and resilience push the disciplined end (throw away, stays in his lane,
   waits to confirm, wrap-up).
 - **Body (measurables only, not skill ratings):** speed pushes scramble and bounce; height and weight push seeks
-  contact and willingness.
+  contact and willingness. _Ruled 2026-12-06 in person-bible.md: height pushes no tendency; weight pushes seeks contact only (+1 per 10 lb over his group's average)._
 - **Background:** his college scheme (an air-raid QB throws deep, a gap-scheme back is downhill).
 - **Never from his ratings or his best role** (Rob 2026-11-22). Speed and size are his body, not his ratings, so a fast
   QB leans toward scrambling but his skill at it plays no part. A deep-ball receiver can still be the one who shies

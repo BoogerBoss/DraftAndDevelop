@@ -145,7 +145,7 @@ void PassPlay::setup_gap_pairs()
     // recognition, shoots gaps 0.5 for linemen until they have it).
     if (scheme_ == RunScheme::Trap) {
         const LinemanRatings& tr = setup_.rush[D(1)];
-        trap_squeeze_ = w_.rng().next_unit() < Scalar(0.25) + Scalar(0.5) * unit(tr.anticipation) - Scalar(0.15);
+        trap_squeeze_ = w_.rng().next_unit() < Scalar(0.25) + Scalar(0.5) * unit(tr.reading_defense_r()) - Scalar(0.15); // #184 items 37, 42: his play recognition
     }
 }
 
@@ -161,8 +161,8 @@ void PassPlay::gap_pull_reads()
     for (int i = 0; i < 7; ++i) {
         const std::size_t u = std::size_t(i);
         if (fit_[u] != RunFit::Gap || roles_[u].job == Job::Blitz) continue;
-        const Scalar r = unit(setup_.defenders[u].play_recognition);
-        if (w_.rng().next_unit() < Scalar(0.35) + Scalar(0.55) * r) gap_y_[u] = gap_y_[u] * p >= 0 ? yards(rc.hole_y) : vacated;
+        const Scalar r = unit(setup_.defenders[u].reading_offense);
+        if (w_.rng().next_unit() < Scalar(0.35) + Scalar(0.55) * r /* #184 item 40 needs tuning: a 50 misfits 37.5% of runs, the ruling 1 in 3 */) gap_y_[u] = gap_y_[u] * p >= 0 ? yards(rc.hole_y) : vacated;
         if (scheme_ == RunScheme::Counter && w_.rng().next_unit() < Scalar(0.45) * (1 - r)) run_seen_[u] += 12;
     }
 }
@@ -314,7 +314,8 @@ void PassPlay::gap_contests()
         pl.contested = true;
         const LinemanRatings& pr = setup_.line[std::size_t(pl.ol)];
         const LinemanRatings& dr = setup_.rush[std::size_t(pl.pair)];
-        const Scalar e = Scalar(0.5) * (unit(dr.shed_r()) - unit(pr.technique)) + Scalar(0.5) * (unit(dr.strength) - unit(pr.strength)); // (#92: his shed)
+        const Scalar e = Scalar(0.5) * (strength_moment(dr.shed_r(), dr.strength) - strength_moment(pr.technique, pr.strength)) // (#92: his shed; #184 item 24)
+                         + pair.collision_edge(); // #184 item 25: the collision
         const Scalar roll = w_.rng().next_unit();
         const int early = tick + 6 + static_cast<int>(w_.rng().next_below(12));
         const int late = tick + 36 + static_cast<int>(w_.rng().next_below(24));

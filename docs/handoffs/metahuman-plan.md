@@ -22,7 +22,8 @@ Status 2026-12-04: tests 1 and 2 done, steps 2 and 3 first passes built (`playte
   - `shot_metahuman_test.py`: dresses the character in the Meshy jersey shell and the Fab helmet, hides the preset's
     clothes, shoots it beside the Meshy player and times 22 of them on the field. With `MH_LINEUP` it dresses each
     position body in its fitted kit and cut body (step 3) and shoots the row.
-  - The kit pipeline (step 3), per position: `export_metahuman_bodies.py` (full editor) → `art/metahuman_kit/fit_meshy_kit.py`
+  - The kit pipeline (step 3), per position: `art/pads/prep_jersey_pads.py` once per new jersey model (Blender,
+    `-- <abs art/pads>`) → `export_metahuman_bodies.py` (full editor) → `art/metahuman_kit/fit_meshy_kit.py`
     (Blender: `blender -b --factory-startup --python fit_meshy_kit.py -- <source/X_Body.fbx> <fbx/SKM_MeshyKit_X.fbx>`;
     the older `make_kit.py` the same way) → `import_metahuman_kit.py` (commandlet).
 - **Characters:**
@@ -58,9 +59,11 @@ Status 2026-12-04: tests 1 and 2 done, steps 2 and 3 first passes built (`playte
    Start each from the closest stock body (male tall/overweight for linemen). Then set its measurements from the
    roster's height and weight, so a player's look follows his card. Check side by side against the Meshy player,
    and judge linemen on their own.
-3. **The kit.** Now Meshy's uniform fitted to each body (`art/metahuman_kit/fit_meshy_kit.py`, 2026-12-05; Rob
-   found the first pass, `make_kit.py`'s pushed-out skin, too rough). Each is worn over a "cut body" with the skin
-   under the uniform removed (playtest-notes "MetaHuman step 3" sections). Next: gloves, a motion check. Target:
+3. **The kit.** Now Rob's Meshy jersey over pads (`art/pads`, prepped by `prep_jersey_pads.py`, 2026-12-07) over
+   Meshy's pants, socks and cleats, all fitted to each body by `art/metahuman_kit/fit_meshy_kit.py`
+   (`MKIT_JERSEY=0`: Meshy's own jersey, 2026-12-05). Rob found the first pass, `make_kit.py`'s pushed-out skin, too
+   rough. Each is worn over a "cut body" with the skin under the uniform removed (playtest-notes "MetaHuman step 3"
+   sections). Next: gloves, a motion check. Target:
    our own art, fitted to the MetaHuman body (Core Data's clothing-fit setup is the alternative):
    - jersey with the pad shape built in, so no separate pad mesh (decision 21);
    - pants, socks, cleats and gloves.

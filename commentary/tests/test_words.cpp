@@ -95,3 +95,37 @@ TEST_CASE("records, ordinals and a season's yards (#110 C3 stories)")
     CHECK(season_yards_words(290) == "nearly three hundred yards");
     CHECK(season_yards_words(985) == "nearly a thousand yards");
 }
+
+// Review 2026-12-09 (week 14, A3): "his 40th touchdown pass of the season". Every ordinal is words, built like
+// number_words.
+TEST_CASE("ordinals: words for every number, built like number_words")
+{
+    for (int n = 1; n <= 120; ++n) {
+        const std::string o = ordinal_words(n);
+        CHECK_MESSAGE(o.find_first_of("0123456789") == std::string::npos, n << ": " << o);
+        const std::string end = o.substr(o.size() - 2);
+        CHECK_MESSAGE((end == "st" || end == "nd" || end == "rd" || end == "th"), n << ": " << o);
+        // the same words as the number, its last word made an ordinal ("forty-one" / "forty-first")
+        const std::string w = number_words(n);
+        const std::size_t cut = w.find_last_of(" -");
+        const std::string stem = cut == std::string::npos ? std::string() : w.substr(0, cut + 1);
+        const std::string expect = n >= 100 && n < 200 ? stem.substr(4) : stem; // "one hundred" -> "hundred"
+        CHECK_MESSAGE(o.rfind(expect, 0) == 0, n << ": " << o << " / " << w);
+    }
+    CHECK(ordinal_words(1) == "first");
+    CHECK(ordinal_words(12) == "twelfth");
+    CHECK(ordinal_words(20) == "twentieth");
+    CHECK(ordinal_words(21) == "twenty-first");
+    CHECK(ordinal_words(30) == "thirtieth");
+    CHECK(ordinal_words(40) == "fortieth");
+    CHECK(ordinal_words(87) == "eighty-seventh");
+    CHECK(ordinal_words(99) == "ninety-ninth");
+    CHECK(ordinal_words(100) == "hundredth");
+    CHECK(ordinal_words(101) == "hundred and first");
+    CHECK(ordinal_words(112) == "hundred and twelfth");
+    CHECK(ordinal_words(120) == "hundred and twentieth");
+    CHECK(ordinal_words(125) == "hundred and twenty-fifth");
+    CHECK(ordinal_words(200) == "two hundredth");
+    CHECK(ordinal_words(250) == "two hundred and fiftieth");
+    CHECK(ordinal_words(1001) == "1001st");
+}

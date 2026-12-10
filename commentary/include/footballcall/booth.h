@@ -84,7 +84,14 @@ struct BoothInfo {
     // home_team, away_team; rival_home / rival_away: which side is the division team) the booth tells it in progress
     // at our breaks (the day's games kick off together) and final after our game.
     std::function<std::vector<Story>()> elsewhere;
+    // Tools and tests only (the fog test, fact observation): every query the booth makes - the event and its whole
+    // fact bag, just before a line is chosen for it. Reads only; empty in a game.
+    std::function<void(const std::string& event, const Facts& facts)> query_log;
 };
+
+// The facts' types (fact_types.cpp, booth plan 1a): enums with their labels, bools, the ranges the README states and
+// the person families' template. Booth::declare calls it.
+void declare_fact_types(RuleSet& rules);
 
 // Who said a line, as the ticker labels it ("Quinn", "Harmon", "Referee").
 inline const std::string& speaker_name(const BoothInfo& info, Speaker s)
@@ -150,10 +157,13 @@ struct Line {
     double at = 0;               // s from the snap (negative: before it)
     double seconds = 0;          // how long it takes to say (words / 2.7)
     std::string rule;            // the winning rule
+    std::string event;           // its event (tools: the golden set)
+    int variant = -1;            // the variant dealt (tools: the golden set)
     int score = 0;               // ... its score
     std::string why;             // the facts its conditions matched (tools: --booth-why)
     std::vector<std::string> says; // the subjects it left on the table (the next line may pick one up)
     std::string link;            // the subject it picked up from the line before ("" none)
+    std::string restates;        // its rule's restates tag (the next line may not restate it)
 };
 
 class Booth {
@@ -170,6 +180,16 @@ public:
     void close(const After& final_state);                               // the final whistle
 
     const std::vector<Line>& lines() const { return lines_; }
+    // Team names (review 2026-12-08, 4a): each use of a game team's name through a form token, the line it went to
+    // (lines() index), its place (form: s v o t a p d) and what was said (kind: 'n' nickname, 'c' city, 'p' they /
+    // them / their, 'd' left out). set_team_rotation(false): always the nickname.
+    struct TeamName {
+        std::size_t line;
+        int team;
+        char form, kind;
+    };
+    const std::vector<TeamName>& team_names() const { return team_names_; }
+    void set_team_rotation(bool on) { team_rotation_ = on; }
     int snaps() const { return snaps_; }
     // Truth checks (tests): every spotted number the booth said, against the truth.
     struct Said {
@@ -183,12 +203,21 @@ public:
         int team = 0;
     };
     const std::vector<WpSample>& wp_samples() const { return wp_samples_; }
+    // The last scrimmage result's facts and tokens (tests: the numbers a line would say, whether or not one did).
+    const Facts& result_facts() const { return result_facts_; }
+    std::string result_token(const std::string& key) const
+    {
+        const auto it = result_tok_.find(key);
+        return it == result_tok_.end() ? std::string() : it->second;
+    }
 
 private:
     struct Tally {
         int comp = 0, att = 0, pass_yds = 0, pass_td = 0, ints = 0;
         int rush = 0, rush_yds = 0, rush_td = 0, catches = 0, rec_yds = 0, rec_td = 0, sacks = 0, picks = 0, drops = 0, stuffed = 0;
         int tackles = 0;       // a tackle or an assist
+        int other_plays = 0;   // in on a play the tallies above miss: a pass broken up, the man in coverage, a throw his way that fell incomplete
+        int said_rush_yds = -1000, said_rec_yds = -1000; // his yards when a line last gave them (review 2026-12-08, 4c)
         std::uint64_t hit = 0; // a quarterback's: the receivers (bit = Person) he has completed a pass to today
     };
     struct Drive {
@@ -196,12 +225,16 @@ private:
         double start_clock = 0;
         bool after_turnover = false;
         bool red = false; // it has reached the red zone (the 20)
+        int snaps = 0; // the counted snaps (plays: every record, a flag before the snap too)
+        int counted_at = -1; // the snap index last counted in snaps (drive_facts may come before or after)
+        bool punted = false; // it ended in a punt (the three-and-out count is kept by the punt itself)
     };
     // A team's game in numbers (#110 group 1, the broadcast's graphics): third downs, red-zone trips, giveaways and
     // the points scored off the other side's, accepted flags against it, yards, time of possession, field goals.
     struct TeamGame {
         int third_att = 0, third_conv = 0, red_trips = 0, red_td = 0, red_fg = 0, giveaways = 0, pts_off_to = 0, flags = 0;
         int rush_yds = 0, pass_yds = 0, fg_att = 0, fg_made = 0, sacks = 0; // sacks: made by its defence
+        int blitzes = 0;                                                    // its defence's: five or more sent
         int fg50_att = 0, fg50_made = 0, fg_long = 0;                         // today's kicks, added to his season
         std::array<int, 8> fouls{}; // flags thrown on it today by foul (fsim::Foul), accepted or declined
         double top = 0; // seconds
@@ -218,6 +251,9 @@ private:
     void kick_play(const fsim::PlayRecord& rec, const After& after);
     void segments_before(const fsim::PlayRecord& rec);
     void update_angles(const fsim::PlayRecord& rec, const After& after, const Facts& f);
+    // A drive is over (the offense changes or a kickoff comes): one that didn't end in a punt (a score, a turnover,
+    // downs, the half) resets its team's three-and-out count (review 2026-12-09, A2).
+    void end_drive();
     // Stories (#110 C3 stories): the matchup before kickoff, a quarterback's season before his first snap, a team's season,
     // its last game and the last meeting at quiet drive starts, what's at stake late.
     enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7, kMissing = 8,
@@ -261,7 +297,12 @@ private:
     std::set<std::pair<int, int>> form_said_; // players whose season form the booth has told this game
     std::set<std::pair<int, int>> roster_said_; // players whose roster first (debut, new team, playing hurt ...) was looked at
     void say(const std::string& event, const std::string& slot, Facts facts, double at, int quarter, double clock, bool follow = true);
+    void dd_check(const std::string& text); // a line said the next down and distance: the set-up needn't
     std::string token(const std::string& name);
+    // A team name by its place in the sentence (review 2026-12-08, 4a): {off.s} a subject whose verb agrees with a
+    // plural, .v a subject whose verb is the same either way, .o an object, .t a tag, .a attributive ("the Forge
+    // quarterback"), .p possessive; a capital base ({Off.s}) starts the sentence. Says "the " + the nickname.
+    std::string team_form(std::string base, char form);
     std::string person(int team, int p, bool full);
     bool coin(int who) const;
     struct Background {
@@ -281,7 +322,7 @@ private:
     // when after is given; drive_facts: the drive before this snap (drive_count plays, drive_gained yards, drive_secs;
     // tokens drive_count, drive_gained, drive_clock), all 0 on its first snap.
     void before_facts(Facts& f, const fsim::PlayRecord& rec, const After* after);
-    void drive_facts(Facts& f, const fsim::PlayRecord& rec);
+    void drive_facts(Facts& f, const fsim::PlayRecord& rec, const After* after = nullptr);
     void today_facts(Facts& f, const fsim::PlayRecord& rec);
     void add_angles(Facts& f) const;
     Tally& tally(int team, int p) { return tally_[std::size_t(team)][p]; }
@@ -302,6 +343,9 @@ private:
         std::string kind, name; // name: the man's full name, or the team's name
         int plays = 0;          // the times it came true (a tested man's plays)
         int paid = 0;           // payoff lines said
+        int snap = 0;           // the snap it was said on
+        int runs = 0, passes = 0; // a coach's plan: his team's first snaps
+        bool done = false;      // checked once and closed (a prediction, a quiet thread)
     };
     std::vector<Setup> setups_;
     int hedges_ = 0;                  // Harmon's "I think" / "I'd expect" so far
@@ -309,6 +353,8 @@ private:
     void payoffs(Facts& f, const fsim::PlayRecord& rec, int o, int df);
     std::set<std::string> named_full_;  // coaches and missing men already named in full (the first mention is full)
     std::set<std::pair<int, int>> line_named_; // the men already named in the line being filled
+    std::set<std::pair<int, int>> angle_named_; // the men the last angle line was about, and its snap (review 2026-12-08:
+    int angle_snap_ = -100;                      // two angles in a row on one man)
     void open_context(Facts& f);
     // Tier 3 (reviews 2026-12-01): the referee and the verdict on a flag; timeouts called on air; the analyst on the
     // big decisions (fourth down, a punt or a kick in going-for-it country) and before the snap on what the defense
@@ -348,15 +394,40 @@ private:
     int last_kind_ = -1;                           // the last record's PlayKind
     std::pair<int, int> last_down_{-1, -1};        // the last record's (offense, down)
     int mom_rolling_ = -1;                         // #90: the team the booth said has the momentum (-1 none)
+    std::array<int, 2> visible_run_{};             // good snaps in a row the viewer saw (first downs, big plays, takeaways, sacks, stops)
     void momentum_note(int level, const fsim::PlayRecord& rec, const std::array<int, 2>& score, bool now);
     void momentum_flush(const fsim::PlayRecord& rec); // the note held from the last play, before this snap
     bool mom_pending_ = false;
     Facts mom_facts_;
+    Facts result_facts_;
+    std::map<std::string, std::string> result_tok_;
     Tokens mom_tokens_;
     int kick_set_half_ = 0;                        // the last half whose first kickoff was set up (KickoffSet)
+    // Team names by their place in the sentence (team_form): what each team was last called and on which line, the
+    // last team named and the last one named as a subject (a pronoun needs both to be this team, on this line or the
+    // one before).
+    struct TeamVoice {
+        std::size_t line = std::size_t(-1);
+        char kind = 0;
+        char last_tag = 0; // what the last droppable tag said ('d' left out)
+        int since_city = 0;
+    };
+    bool team_rotation_ = true;
+    std::array<TeamVoice, 2> voice_{};
+    int last_team_ = -1, subject_team_ = -1;
+    std::size_t subject_line_ = std::size_t(-1);
+    bool omitted_ = false; // a team name was left out of the line being filled (tidy the space before the stop)
+    std::vector<TeamName> team_names_;
+    void team_named(int team, char kind); // any token that said a game team's nickname or city
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::array<int, 3> dd_said_{-1, -1, -1};
+    std::size_t dd_said_at_ = 0; // lines_.size() just after the line that said it (a set-up leans on it only right after)
+    // the next down and distance (lowercase words) and its (offense, down, distance), from the result until the next
+    // set-up: any line that says it (the result, or Harmon's "Third and seven is the down they wanted") sets dd_said_
+    bool quarter_open_ = false; // the quarter break was just said; this record is the new quarter's first play
+    std::string dd_next_text_;
+    std::array<int, 3> dd_next_{-1, -1, -1};
     std::pair<int, int> last_presnap_flag_{-1, -2}; // (team, record) of the last flag before the snap // (offense, down, distance) the last result line said out loud
     std::vector<Said> spotted_;
     std::vector<WpSample> wp_samples_;
@@ -372,6 +443,7 @@ private:
     Drive drive_;
     double last_wp_ = 0.5;
     bool turnover_pending_ = false;  // the next drive starts from a turnover
+    int gave_away_ = -1;             // the team whose possession just ended in a giveaway (until the next drive starts)
     std::array<bool, 2> comeback_{}; // a comeback angle already raised for this team
     std::vector<Angle> angles_;
     std::vector<std::pair<double, std::string>> swings_; // (|swing|, a short description) for the close
