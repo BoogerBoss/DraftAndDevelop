@@ -88,8 +88,13 @@ double tie_score(const World& w, const std::string& from, const std::string& to)
 {
     const auto it = w.ties.find(key(from, to));
     if (it == w.ties.end()) return 0.0;
-    double s = it->second.score;
-    for (const auto& r : it->second.lasting) s += reason_now(w, r);
+    return tie_score(w, it->second);
+}
+
+double tie_score(const World& w, const Tie& t)
+{
+    double s = t.score;
+    for (const auto& r : t.lasting) s += reason_now(w, r);
     return std::clamp(s, -100.0, 100.0);
 }
 

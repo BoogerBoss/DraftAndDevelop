@@ -49,7 +49,7 @@ TEST_CASE("business: budget areas stay within the owner's minimums and maximums;
     }
 }
 
-TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap follows league revenue [slow]")
+TEST_CASE("business: a season of revenue, fan confidence and atmosphere [slow]")
 {
     Franchise f{DataDir(), {"default-32", 4343}};
     f.run_league_year();
@@ -73,8 +73,17 @@ TEST_CASE("business: a season of revenue, fan confidence and atmosphere; the cap
     CHECK(hi / lo > 1.15);
     CHECK(hi / lo < 2.6);
     CHECK(att / capSum > 0.85);
+}
+
+// Split from the test above (Rob 2026-12-10: the longest test set the floor of a sliced run): the cap's part runs three
+// years of the 8-team league instead of the 32 (the same cap rule reads league revenue in both).
+TEST_CASE("business: the cap follows league revenue, set for the next season only [slow]")
+{
+    Franchise f{DataDir(), {"stage4-8", 4343}};
     f.run_league_year();
     f.run_league_year();
+    f.run_league_year();
+    World& w = f.w();
     const int s = w.year.season;
     // #17: caps are set on cap day for the next season only (pro timing): nothing two seasons ahead
     CHECK(w.capBySeason.count(s) == 1);

@@ -26,6 +26,8 @@
 #include "footballmgmt/culture.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/roster.h"
+#include <optional>
+#include <utility>
 
 namespace fmgmt {
 
@@ -124,6 +126,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
         const double appetite = B.value("starAppetite", 0.5) * ((ph.get("aggressive") + ph.get("win_now")) / 2.0 - 10.0) / 10.0;
         std::vector<std::pair<double, std::string>> targets;
         std::map<std::string, double> worstMemo; // the list is built before any offer: its weakest starter at a group is fixed
+        std::optional<SnapSharesHold> listHold(std::in_place, w); // building the list moves no one: rosters once
         for (const auto& id : pool) {
             const Player* p = w.player(id);
             if (!p || p->age > 33) continue;
@@ -142,6 +145,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
                 if (sit->team == team && sit->playerId == id) { shopped = true; break; }
             targets.push_back({perM * need * star * (shopped ? w.dir.cached("contracts/agents.json").at("shopping").value("targetBoost", 1.15) : 1.0), id});
         }
+        listHold.reset();
         std::sort(targets.rbegin(), targets.rend());
         if (static_cast<int>(targets.size()) > F(w).at("targetsPerTeam").get<int>()) targets.resize(static_cast<std::size_t>(F(w).at("targetsPerTeam").get<int>()));
         int made = 0;
@@ -624,11 +628,12 @@ void fa_late(World& w)
     r.shuffle(teams);
     for (const auto& team : teams) {
         if (!r.chance(L.value("teamChance", 0.5))) continue;
+        std::optional<SnapSharesHold> lookHold(std::in_place, w); // the look below moves no one (the signing comes after it)
         // the team's holes: groups with an injured starter or below the minimum
         std::set<std::string> holes;
         for (const auto& [g, n] : w.gen.starters) {
             std::vector<const Player*> grp;
-            for (const Player* p : w.on_team(team, Status::Roster))
+            for (const Player* p : std::as_const(w).on_team(team, Status::Roster))
                 if (p->group == g) grp.push_back(p);
             std::sort(grp.begin(), grp.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
             for (int i = 0; i < n && i < static_cast<int>(grp.size()); ++i)
@@ -649,7 +654,7 @@ void fa_late(World& w)
             double score = gain + (holes.count(p->group) ? L.value("holeBonus", 6.0) : 0.0);
             if (score <= 0) { // a backup: better now (overall, not potential) than the weakest player at his position
                 double weakest = 1e9;
-                for (const Player* q : w.on_team(team, Status::Roster))
+                for (const Player* q : std::as_const(w).on_team(team, Status::Roster))
                     if (q->group == p->group) weakest = std::min(weakest, static_cast<double>(q->overall));
                 // an open roster spot takes a better player; one that costs someone his place must be clearly better
                 const double margin = roster_count(w, team) + 1 > roster_limit(w) ? L.value("backupMarginCut", 2.0) : L.value("backupMarginOpen", 0.0);
@@ -658,6 +663,7 @@ void fa_late(World& w)
             if (score > 0 && w.today >= cut && !beats_own_practice_squad(w, *p, team, apy)) continue; // promote our own instead
             if (score > bestScore) { bestScore = score; best = p; bestApy = apy; }
         }
+        lookHold.reset();
         if (!best) continue;
         const FaOffer o{team, best->id, 1, bestApy, w.today, false, false};
         // AV4: one mechanism: his ask (fallen while unsigned) within his flexibility
