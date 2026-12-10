@@ -21,12 +21,12 @@ using namespace fmgmt;
 
 namespace {
 
-// What to take out (bits): 1 acceleration, 2 agility, 4 change of direction, 8 the rushers' speed back to the average.
+// What to take out (bits): 1 acceleration, 2 quickness, 4 change of direction, 8 the rushers' speed back to the average.
 int g_mask = 15;
 template <class R> void strip(R& r)
 {
     if (g_mask & 1) r.acceleration = -1;
-    if (g_mask & 2) r.agility = -1;
+    if (g_mask & 2) r.quickness = -1;
     if (g_mask & 4) r.change_of_direction = -1;
 }
 // A rusher as the bridge sent him before the step: his card speed averaged with his card acceleration.
@@ -114,7 +114,7 @@ TEST_CASE("movement ratings league check (#89 13-15)" * doctest::skip())
                 a[3] += 1;
             }
         for (const auto& [g, a] : m)
-            std::printf("  %-5s sent: acceleration %5.1f  agility %5.1f  change of direction %5.1f  (%d players)\n", g.c_str(), a[0] / a[3], a[1] / a[3], a[2] / a[3], int(a[3]));
+            std::printf("  %-5s sent: acceleration %5.1f  quickness %5.1f  change of direction %5.1f  (%d players)\n", g.c_str(), a[0] / a[3], a[1] / a[3], a[2] / a[3], int(a[3]));
     }
     Totals with, without;
 #pragma warning(suppress : 4996)

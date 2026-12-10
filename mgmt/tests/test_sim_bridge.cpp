@@ -71,14 +71,23 @@ TEST_CASE("sim bridge: every player carries the full rating card (#92, Rob 2026-
         for (int i = 0; i < fsim::kRatingCount; ++i) n += c.has(static_cast<fsim::Rating>(i));
         return n;
     };
-    // A QB, a receiver, a lineman, a rusher and a defender: every on-field rating, whatever his position, but recovery
-    // (#184 56: cut; the sim falls back on stamina).
-    CHECK(full(t.qb.card) == fsim::kRatingCount - 1);
-    CHECK(full(t.receivers[0].card) == fsim::kRatingCount - 1);
-    CHECK(full(t.line[0].card) == fsim::kRatingCount - 1);
-    CHECK(full(t.rush[0].card) == fsim::kRatingCount - 1);
-    CHECK(full(t.defenders[0].card) == fsim::kRatingCount - 1);
-    CHECK_FALSE(t.qb.card.has(fsim::Rating::Recovery));
+    // A QB, a receiver, a lineman, a rusher and a defender: every on-field rating, whatever his position. The sim's card
+    // keys are management's names (#184); a card key management doesn't rate (concentration, cut from players) stays
+    // unsent.
+    int rated = 0;
+    for (int i = 0; i < fsim::kRatingCount; ++i) {
+        try {
+            (void)L.w.pd.rating(fsim::rating_key(static_cast<fsim::Rating>(i)));
+            ++rated;
+        } catch (const DataError&) {
+        }
+    }
+    CHECK(rated >= fsim::kRatingCount - 2);
+    CHECK(full(t.qb.card) == rated);
+    CHECK(full(t.receivers[0].card) == rated);
+    CHECK(full(t.line[0].card) == rated);
+    CHECK(full(t.rush[0].card) == rated);
+    CHECK(full(t.defenders[0].card) == rated);
     // The card is his card: an edge's zone coverage and a guard's catching are his own ratings.
     const Player* edge = L.w.player(lineup[fsim::kPersonRush]);
     CHECK(t.rush[0].card.get(fsim::Rating::ZoneCoverage, -1) == edge->rating_i(L.w.pd.rating("zone_coverage")));
