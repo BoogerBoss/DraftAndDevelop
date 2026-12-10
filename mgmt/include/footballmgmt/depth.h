@@ -69,6 +69,16 @@ void depth_game_day(World& w, const std::string& gameType);
 // #26 section 5: snaps per role, estimated from the depth chart (each package slot names a role) x package share.
 std::map<std::string, std::map<std::string, double>> role_snap_shares(const World& w, const std::string& team);
 std::map<std::string, double> snap_shares(const World& w, const std::string& team);
+// While one is alive on this thread, snap_shares(w, team) for that World is worked out once a team and reused. Only for
+// a stretch that reads the world and changes nothing it reads (a const World& rebuild): the answers are the same.
+struct SnapSharesHold {
+    explicit SnapSharesHold(const World& w);
+    ~SnapSharesHold();
+    SnapSharesHold(const SnapSharesHold&) = delete;
+    SnapSharesHold& operator=(const SnapSharesHold&) = delete;
+    bool owner;
+    RosterHold rosters; // the same stretch: each team's roster list once
+};
 // Team strength for placeholder results from the chart: package-weighted starter grades (truth) - 75.
 double chart_strength(const World& w, const std::string& team);
 

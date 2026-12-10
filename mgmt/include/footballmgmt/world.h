@@ -1419,4 +1419,14 @@ private:
     std::unordered_map<std::string, std::size_t> idx_;
 };
 
+// While one is alive on this thread, World::on_team (const) and World::count for that World answer from a list made once
+// a team and status. Only for a stretch that reads the world and changes nothing it reads: the answers are the same.
+struct RosterHold {
+    explicit RosterHold(const World& w);
+    ~RosterHold();
+    RosterHold(const RosterHold&) = delete;
+    RosterHold& operator=(const RosterHold&) = delete;
+    bool owner;
+};
+
 } // namespace fmgmt

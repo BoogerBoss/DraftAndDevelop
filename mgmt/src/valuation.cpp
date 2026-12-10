@@ -67,6 +67,7 @@ const LeagueStrength& league_strength(const World& w)
     c = {};
     c.day = w.today;
     c.serial = w.serial;
+    const SnapSharesHold hold(w); // read-only: each team's snap shares once
     double s = 0, s2 = 0;
     for (const auto& t : w.L.teams) {
         const double v = strength_seen_team(w, t.id, t.id);
