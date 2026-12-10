@@ -31,6 +31,8 @@ double agent_relation_score(const World& w, const std::string& agentId, const st
 std::string relation_word(const World& w, double score); // Hostile | Wary | Neutral | Good | Close
 // The agent's relationship with a team's front office (its GM) plus his clients' view of the team, on -100..+100.
 double agent_team_relation(const World& w, const std::string& playerId, const std::string& team);
+// The same, with the agent's clients (player ids in agentOf's order) already found: a daily loop finds them once.
+double agent_team_relation(const World& w, const std::string& playerId, const std::string& team, const std::vector<std::string>* clients);
 // An event between a player's agent and a team's GM (data `relationship.events`: fair_offer, deal_done, lowball,
 // insult, promise_kept, promise_broken, verbal_broken, verbal_honoured, role_given, role_broken, trade_granted,
 // cut_before_guarantee, traded_after_signing ...). Logged with its reason; the opening ask and patience read it.

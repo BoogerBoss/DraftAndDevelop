@@ -188,7 +188,7 @@ std::vector<Player*> World::on_team(const std::string& teamId, Status s)
 {
     std::vector<Player*> out;
     for (auto& p : st.players)
-        if (p.teamId == teamId && p.status == s) out.push_back(&p);
+        if (p.status == s && p.teamId == teamId) out.push_back(&p); // the status first: a cheap check that drops the retired and free agents
     return out;
 }
 
@@ -196,14 +196,14 @@ std::vector<const Player*> World::on_team(const std::string& teamId, Status s) c
 {
     std::vector<const Player*> out;
     for (const auto& p : st.players)
-        if (p.teamId == teamId && p.status == s) out.push_back(&p);
+        if (p.status == s && p.teamId == teamId) out.push_back(&p); // the status first: a cheap check that drops the retired and free agents
     return out;
 }
 
 int World::count(const std::string& teamId, Status s) const
 {
     int n = 0;
-    for (const auto& p : st.players) n += p.teamId == teamId && p.status == s;
+    for (const auto& p : st.players) n += p.status == s && p.teamId == teamId;
     return n;
 }
 

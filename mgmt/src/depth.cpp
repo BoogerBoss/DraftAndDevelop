@@ -736,7 +736,36 @@ void depth_game_day(World& w, const std::string& gameType)
     }
 }
 
+namespace {
+struct HeldShares { const World* w = nullptr; std::map<std::string, std::map<std::string, double>> memo; };
+thread_local HeldShares* t_heldShares = nullptr;
+std::map<std::string, double> snap_shares_uncached(const World& w, const std::string& team);
+} // namespace
+
+SnapSharesHold::SnapSharesHold(const World& w) : owner(t_heldShares == nullptr)
+{
+    if (owner) t_heldShares = new HeldShares{&w, {}};
+}
+
+SnapSharesHold::~SnapSharesHold()
+{
+    if (!owner) return;
+    delete t_heldShares;
+    t_heldShares = nullptr;
+}
+
 std::map<std::string, double> snap_shares(const World& w, const std::string& team)
+{
+    if (t_heldShares && t_heldShares->w == &w) {
+        auto it = t_heldShares->memo.find(team);
+        if (it == t_heldShares->memo.end()) it = t_heldShares->memo.emplace(team, snap_shares_uncached(w, team)).first;
+        return it->second;
+    }
+    return snap_shares_uncached(w, team);
+}
+
+namespace {
+std::map<std::string, double> snap_shares_uncached(const World& w, const std::string& team)
 {
     std::map<std::string, double> out;
     const auto& td = w.teams.at(team).depth;
@@ -762,6 +791,7 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
     for (auto& [id, v] : out) v = std::min(1.0, v);
     return out;
 }
+} // namespace
 
 std::map<std::string, std::map<std::string, double>> role_snap_shares(const World& w, const std::string& team)
 {
