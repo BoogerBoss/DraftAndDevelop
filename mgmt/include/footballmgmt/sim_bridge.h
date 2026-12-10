@@ -10,6 +10,7 @@
 // of management. Install it on a World with SimEngine::install (World::gameEngine); uninstall to go back to the
 // placeholder results.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -100,10 +101,18 @@ struct Scoreboard {
         int homeScore = 0, awayScore = 0;
         std::array<std::array<int, 5>, 2> quarters{}; // points by quarter, [home, away]; [4] = overtime
     };
+    // Sorted by game id, not in the order the pool finished them: the booth picks the first of equally ranked games,
+    // so finishing order made the same day's broadcast differ run to run (booth recon, Phase 0.3). Only the reading
+    // order changes; the games and their scores are the same either way.
     std::vector<Final> finals() const
     {
-        std::lock_guard<std::mutex> lock(m);
-        return list;
+        std::vector<Final> out;
+        {
+            std::lock_guard<std::mutex> lock(m);
+            out = list;
+        }
+        std::stable_sort(out.begin(), out.end(), [](const Final& a, const Final& b) { return a.gameId < b.gameId; });
+        return out;
     }
     void add(Final f)
     {

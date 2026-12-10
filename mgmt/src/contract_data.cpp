@@ -132,7 +132,6 @@ ContractFigures load_contract_figures(const DataDir& dir)
     f.fineCampRookie = j.at("fines").at("campRookiePerDay").get<Money>();
     for (const auto& x : j.at("fines").at("minicamp")) f.fineMinicamp.push_back(x.get<Money>());
     f.postJune1Designations = get_int(j, "postJune1Designations", p);
-    f.inSeasonChangeDeadlineWeek = get_int(j, "inSeasonChangeDeadlineWeek", p);
     if (f.minimumSalary.size() < 2) p.add("minimumSalary needs a table");
     for (std::size_t i = 1; i < f.rookieScale.size(); ++i)
         if (f.rookieScale[i].first <= f.rookieScale[i - 1].first || f.rookieScale[i].second > f.rookieScale[i - 1].second) p.add("rookieScale must rise in pick and fall in value");

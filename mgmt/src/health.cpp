@@ -8,6 +8,8 @@
 #include <set>
 
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/knowledge.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/owner.h"
@@ -69,7 +71,7 @@ std::vector<int> rating_ids(const World& w, const Json& list)
 
 int tier_rank(const std::string& t) { return t == "Minor" ? 0 : t == "Moderate" ? 1 : t == "Serious" ? 2 : t == "Severe" ? 3 : t == "Major" ? 4 : -1; }
 
-double healing20(const World& w, const Player& p) { return p.hidden[static_cast<std::size_t>(w.pd.hidden_index("healing"))]; }
+double healing20(const World& w, const Player& p) { return p.hidden[static_cast<std::size_t>(w.pd.hidden_index("recovery"))]; }
 
 // The physios' and the medical centre's part in a loss or a potential roll (#33 sections 3 and 6).
 double physio_mult(const World& w, const std::string& team)
@@ -143,7 +145,7 @@ void concussion_loss(World& w, Player& p, PlayerFile& f, const std::string& team
     const double loss = r.uniform(rng[0].get<double>(), rng[1].get<double>()) * (1.3 - 0.6 * heal / 20.0);
     const double potChance = n == 2 ? 0.0 : n == 3 ? C.at("potentialChance")[0].get<double>() : C.at("potentialChance")[1].get<double>();
     const bool lasting = r.chance(potChance);
-    for (const char* k : {"anticipation", "play_recognition"}) {
+    for (const char* k : {"trigger", "reading_offense"}) {
         const auto i = static_cast<std::size_t>(w.pd.rating(k));
         if (p.mark[i] < 0) p.mark[i] = p.ratings[i];
         p.ratings[i] = std::max(0.0, p.ratings[i] - loss);
@@ -361,7 +363,7 @@ void health_new_league_year(World& w)
         const int pf = K.value("pronenessFromAge", 28), pe = std::max(1, K.value("pronenessEvery", 3));
         if (p.age >= pf && (p.age - pf) % pe == 0) { int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))]; v = std::min(20, v + step); }
         const int hf = K.value("healingFromAge", 30), he = std::max(1, K.value("healingEvery", 3));
-        if (p.age > hf && (p.age - hf) % he == 0) { int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("healing"))]; v = std::max(1, v - step); }
+        if (p.age > hf && (p.age - hf) % he == 0) { int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("recovery"))]; v = std::max(1, v - step); }
         if (auto it = w.files.find(p.id); it != w.files.end()) {
             auto& c = it->second.concussions;
             c.erase(std::remove_if(c.begin(), c.end(), [&](int s) { return s < w.year.season - 2; }), c.end()); // the 3-season window
@@ -505,7 +507,7 @@ void health_week(World& w, const std::string& team, int week)
             continue;
         }
         // treatment can take a game off; the range narrows (faster with a good doctor)
-        const int healing = p->hidden[static_cast<std::size_t>(w.pd.hidden_index("healing"))];
+        const int healing = p->hidden[static_cast<std::size_t>(w.pd.hidden_index("recovery"))];
         const double chance = T.value("treatBase", 0.12) + T.value("treatPerPoint", 0.015) * (srating(w, trainer, "treatment") - 10) + T.value("healingPerPoint", 0.015) * (healing - 10.5) + medical;
         if (f.injuryGames > 1 && r.chance(std::clamp(chance, 0.0, 0.8))) f.injuryGames--;
         const double narrow = H(w).at("range").value("narrowPerWeek", 0.5) * (0.5 + srating(w, doctor, "diagnosis") / 20.0);
@@ -800,6 +802,27 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
     double centre = p.overall + B.value("lastYearLean", 1.0) * left * (last - p.overall) + err;
     centre = std::clamp(centre, p.overall - width, p.overall + width);
     return {centre, width};
+}
+
+double others_new_year_widen(const World& w)
+{
+    const Json& B = H(w).at("seasonBands");
+    const std::string from = B.value("othersWidenFrom", std::string());
+    if (!from.empty() && w.today < w.year.day_of(from)) return 0.0; // free agency's rush reads them unwidened
+    return B.value("othersWiden", 0.5);
+}
+
+double others_new_year_open(const World& w, const std::string& team, const Player& p)
+{
+    const Json& B = H(w).at("seasonBands");
+    const double reveal = B.value("othersRevealSnaps", 8.0);
+    double seen = preseason_snaps(w, p);
+    if (const auto f = w.files.find(p.id); f != w.files.end())
+        for (const auto& l : f->second.seasons)
+            if (l.season == w.year.season) seen += l.snaps; // every team he played for this season
+    if (!team.empty())
+        if (const Known* k = known_of(w, team, p.id); k && k->jointSeason == w.year.season) seen += k->jointSeen;
+    return reveal <= 0 ? 0.0 : std::clamp(1.0 - seen / reveal, 0.0, 1.0);
 }
 
 // ------------------------------------------------------------------ coach traits

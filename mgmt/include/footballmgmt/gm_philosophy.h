@@ -46,4 +46,8 @@ double gm_bets_push(const World& w, const std::string& gmId);
 // Words for the export: a scale as the #24 two-ended word ("Very Aggressive", "Balanced", "Cautious").
 std::string scale_word(const World& w, const std::string& scale, int value);
 
+// The fog (Rob 2026-12-06): may `viewer` (a team id; "" = the public) see this GM's labels and theme? His own club
+// always; anyone once his record shows them (publicRead.revealDeals deals on his record). His scales never leave his club.
+bool philosophy_seen(const World& w, const std::string& gmId, const std::string& viewer);
+
 } // namespace fmgmt

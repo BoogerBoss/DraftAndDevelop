@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 #include "footballmgmt/rng.h"
 
@@ -37,6 +38,24 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     Problems p("fog/fog.json");
     FogSettings f;
     f.tendencyData = dir.load("players/tendencies.json"); // #74
+    {
+        const Json L = dir.load("fog/scout-lines.json"); // #184
+        f.lineSolid = L.value("solid", 3.0);
+        f.linePlus = L.value("plus", 6.0);
+        f.lineMax = L.value("maxLines", 6);
+        for (const auto& x : L.at("lines")) {
+            FogSettings::RatingLine rl;
+            try { rl.rating = d.rating(x.at("rating").get<std::string>()); } catch (const DataError& e) { p.add(std::string("scout-lines: ") + e.what()); continue; }
+            rl.roll = x.value("basis", std::string("roll")) == "roll";
+            if (x.at("bands").size() != 5) { p.add("scout-lines: " + x.at("rating").get<std::string>() + " needs five bands"); continue; }
+            for (std::size_t k = 0; k < 5; ++k) rl.bands[k] = x.at("bands")[k].get<std::string>();
+            f.ratingLines.push_back(rl);
+        }
+        const Json H = L.value("hands", Json::object());
+        f.handsAt = H.value("at", 0.75);
+        f.bigHands = H.value("big", f.bigHands);
+        f.smallHands = H.value("small", f.smallHands);
+    }
     int last = -1;
     for (const auto& x : j.at("letterScale")) {
         f.letterScale.push_back({x.at("grade").get<std::string>(), x.at("min").get<int>()});
@@ -152,6 +171,7 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
         n.above = x.value("above", -1.0);
         n.below = x.value("below", -1.0);
         n.text = x.at("text");
+        n.tape = x.value("track", std::string()) == "tape";
         f.traitNotes.push_back(n);
     }
     if (f.note_count() > 64) p.add("at most 64 notes (hiddenNotes + traitNotes): the knowledge layer keeps one bit each");
@@ -238,7 +258,7 @@ NoteSpec note_spec(const FogSettings& fs, const PlayerDefs& d, const Player& tru
         const std::string key = d.hidden[static_cast<std::size_t>(r.hidden)].key;
         if (r.source == "medical") {
             n.track = TrMedical;
-            n.from = key == "healing" ? fs.healingAt : fs.medicalNotesAt;
+            n.from = key == "recovery" ? fs.healingAt : fs.medicalNotesAt;
         } else if (key == "learning" || key == "adaptability") {
             n.track = TrCharacter; // #36 section 2: learning and adaptability at character 75 (Rob 2026-11-20)
             n.from = fs.traitMostAt;
@@ -249,13 +269,31 @@ NoteSpec note_spec(const FogSettings& fs, const PlayerDefs& d, const Player& tru
     } else {
         const auto& r = fs.traitNotes[static_cast<std::size_t>(i - nh)];
         const double v = truth.personality[static_cast<std::size_t>(r.trait)];
-        n.hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
+        n.hit = r.above >= 0 && r.below >= 0 ? v >= r.above && v <= r.below : (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
         n.text = r.text;
         n.source = "scout";
-        n.track = TrCharacter;
-        n.from = !n.hit || strong(v) ? fs.traitStrongAt : fs.traitMostAt;
+        n.track = r.tape ? TrFootball : TrCharacter; // #184 82: motor is read from tape
+        n.from = r.tape ? fs.notesStrongAt : !n.hit || strong(v) ? fs.traitStrongAt : fs.traitMostAt;
     }
     return n;
+}
+
+RatingRefs rating_refs(const PlayerDefs& d, const std::vector<Player>& players)
+{
+    // #184: each group's league mean and top-2.5 % line per rating, over rostered players
+    std::map<std::pair<std::string, int>, std::vector<double>> vals;
+    for (const auto& p : players)
+        if (p.status == Status::Roster)
+            for (std::size_t i = 0; i < d.ratings.size() && i < p.ratings.size(); ++i) vals[{p.group, static_cast<int>(i)}].push_back(p.ratings[i]);
+    RatingRefs r;
+    for (auto& [key, v] : vals) {
+        if (v.size() < 5) continue;
+        std::sort(v.begin(), v.end());
+        double sum = 0;
+        for (double x : v) sum += x;
+        r.bySlot[key] = {sum / static_cast<double>(v.size()), v[std::min(v.size() - 1, static_cast<std::size_t>(0.975 * static_cast<double>(v.size())))]};
+    }
+    return r;
 }
 
 double bias_shift(const FogSettings& fs, const PlayerDefs& d, const Player& t, const ScoutSkills& scout)
@@ -263,7 +301,10 @@ double bias_shift(const FogSettings& fs, const PlayerDefs& d, const Player& t, c
     const GroupDef& g = d.group(t.group);
     double s = 0;
     for (const auto& b : scout.biases) {
-        if (b == "size") s += clampd((t.body.weightLb - g.weightMean) / g.weightSd, -2, 2) * 0.5;
+        if (b == "size") { // #184 6: height and weight together, against his body group
+            const BodyDef& bd = d.body(t.body.group.empty() ? d.body_group(t.group, t.position) : t.body.group);
+            s += clampd(((t.body.weightLb - bd.weight.mean) / bd.weight.sd + (t.body.heightIn - bd.height.mean) / bd.height.sd) / 2.0, -2, 2) * 0.5;
+        }
         else if (b == "speed") {
             const int sp = d.rating("speed");
             const double mean = g.physical.count(sp) ? g.physical.at(sp) : 75.0;
@@ -298,6 +339,10 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     k.exact = exact;
     const KeyedNoise kn{ctx.seed ^ Rng::hash("fog/" + ctx.teamId)};
     const std::string base = truth.id + "/";
+    // the new-year reset for another team's player (Rob 2026-12-07): a wider read leaning toward last year's overall
+    const bool reset = !own && truth.status != Status::DraftProspect && ctx.othersOpen > 0;
+    const double widen = reset ? 1.0 + ctx.othersWiden * ctx.othersOpen : 1.0;
+    const double lean = reset && ctx.othersLast > 0 ? ctx.othersLean * ctx.othersOpen * (ctx.othersLast - truth.overall) : 0.0;
     const bool expert = std::find(sc.expertise.begin(), sc.expertise.end(), truth.group) != sc.expertise.end();
     auto skill = [&](Area a) {
         const double s = a == Area::Physical ? sc.athleticism : a == Area::Technical ? sc.technique : sc.mental;
@@ -306,7 +351,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     auto err = [&](double sk, double atPct) {
         if (exact) return 0.0;
         const double e = (fs.noiseBase * (1.0 - atPct / 100.0) + fs.noiseFloor) * (fs.skillHigh - sk / 20.0 * fs.skillSpan);
-        return own ? std::min(e, ctx.ownHalfWidth * 0.5) : e; // own: the read sits inside his band
+        return own ? std::min(e, ctx.ownHalfWidth * 0.5) : e * widen; // own: the read sits inside his band
     };
     const double bias = bias_shift(fs, d, truth, sc);
     const double truePot = truth.overallPotential;
@@ -320,7 +365,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     auto estimate = [&](double atPct) {
         std::vector<double> est(d.ratings.size());
         for (std::size_t i = 0; i < d.ratings.size(); ++i) {
-            double e = truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard);
+            double e = truth.ratings[i] + lean + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard);
             if (own) e = clampd(e, truth.ratings[i] - ctx.ownHalfWidth, truth.ratings[i] + ctx.ownHalfWidth);
             est[i] = clampd(e, 0, 99);
         }
@@ -396,7 +441,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
 
     // Bands (#25): own players their seasonal half-width; others from the football %; potential the year width + margin
     if (pct > 0 || own) {
-        const double w = own ? ctx.ownHalfWidth : others_half_width(fs, pct);
+        const double w = own ? ctx.ownHalfWidth : others_half_width(fs, pct) * widen;
         k.overallHalfWidth = exact ? 0.0 : w;
         k.overallMeter = meter_current(fs, k.overallHalfWidth);
         const double o = exact ? truth.overall : estO;
@@ -474,13 +519,49 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         auto lower = [](std::string s) { if (!s.empty() && s[0] >= 'A' && s[0] <= 'Z') s[0] = static_cast<char>(s[0] - 'A' + 'a'); return s; };
         if (hi >= 0 && hiV >= 12) k.scoutLines.push_back("Elite " + lower(d.ratings[static_cast<std::size_t>(hi)].label));
         if (lo >= 0 && loV <= -12) k.scoutLines.push_back(d.ratings[static_cast<std::size_t>(lo)].label + " needs work");
-        // style
-        const double sp = est[static_cast<std::size_t>(d.rating("speed"))], st = est[static_cast<std::size_t>(d.rating("strength"))];
-        const GroupDef& g = d.group(truth.group);
-        const double spMean = g.physical.count(d.rating("speed")) ? g.physical.at(d.rating("speed")) : 75.0;
-        if (sp >= spMean + 6) k.scoutLines.push_back("Pure speed");
-        else if (truth.body.armIn >= g.armMean + g.armSd && st >= 70) k.scoutLines.push_back("Long and physical");
-        if ((est[static_cast<std::size_t>(d.rating("anticipation"))] + est[static_cast<std::size_t>(d.rating("play_recognition"))]) / 2 >= estO + 6) k.scoutLines.push_back("Sees the game early");
+        // style (#184 18: "Long and physical" stays, against his body group; "Pure speed" and "Sees the game early" are
+        // replaced by the rating lines below)
+        const double st = est[static_cast<std::size_t>(d.rating("strength"))];
+        const std::string bg = truth.body.group.empty() ? d.body_group(truth.group, truth.position) : truth.body.group;
+        const BodyDef& bd = d.body(bg);
+        if (truth.body.armIn >= bd.arm.mean + bd.arm.sd && st >= 70) k.scoutLines.push_back("Long and physical");
+        // #184 21: hands
+        if (truth.body.handIn >= bd.hand.mean + fs.handsAt) k.scoutLines.push_back(fs.bigHands);
+        else if (truth.body.handIn <= bd.hand.mean - fs.handsAt) k.scoutLines.push_back(fs.smallHands);
+        // #184 rating lines (39, 41, 44, 48, 50, 54, 61, 63, 69, 72, 83, 87-89, 92, 93, 95-103, 105, 106, 108, 110, 112,
+        // 113): his estimate against his position's typical (roll) or his group's league average, five bands
+        {
+            std::set<int> weighted;
+            for (const auto& [i, wt] : role.weights) if (wt > 0) weighted.insert(i);
+            std::vector<std::pair<double, std::string>> picks; // (distance, line)
+            for (const auto& rl : fs.ratingLines) {
+                const bool physical = d.ratings[static_cast<std::size_t>(rl.rating)].area == Area::Physical;
+                if (!physical && !weighted.count(rl.rating)) continue;
+                double base, elite;
+                if (rl.roll) {
+                    const RollDef* r = d.roll(rl.rating, bg);
+                    if (!r) continue;
+                    base = r->typical;
+                    elite = r->elite;
+                } else {
+                    if (!ctx.refs) continue;
+                    const auto it = ctx.refs->bySlot.find({truth.group, rl.rating});
+                    if (it == ctx.refs->bySlot.end()) continue;
+                    base = it->second.first;
+                    elite = it->second.second;
+                }
+                const double v = est[static_cast<std::size_t>(rl.rating)], dv = v - base;
+                int band = -1;
+                if (v >= elite) band = 2;
+                else if (dv >= fs.linePlus) band = 1;
+                else if (dv >= fs.lineSolid) band = 0;
+                else if (dv <= -fs.linePlus) band = 4;
+                else if (dv <= -fs.lineSolid) band = 3;
+                if (band >= 0) picks.push_back({std::fabs(dv) + (band == 2 ? 100.0 : 0.0), rl.bands[static_cast<std::size_t>(band)]});
+            }
+            std::stable_sort(picks.begin(), picks.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+            for (std::size_t i = 0; i < picks.size() && static_cast<int>(i) < fs.lineMax; ++i) k.scoutLines.push_back(picks[i].second);
+        }
         // a hard read usually carries a visible reason once he's been watched enough
         if (!truth.readReason.empty() && pct >= 40) k.readReason = truth.readReason;
     }
@@ -490,7 +571,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     // #36 section 1: letters for everyone not on your team (prospects, other teams' players, free agents), the #36
     // share by %; your own players every rating as a number band (#25).
     const double reveal = own ? 1.0 : fs.letter_share(pct);
-    const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct);
+    const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct) * widen;
     for (std::size_t i = 0; i < d.ratings.size(); ++i) {
         if (kn.unit(base + "v" + std::to_string(i)) >= reveal) continue;
         double half = ratingHalf;

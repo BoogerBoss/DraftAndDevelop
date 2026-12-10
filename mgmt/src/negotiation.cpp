@@ -265,6 +265,19 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
         const double share = k == "QB" ? G.value("QB", 0.85) : premium ? G.value("premium", 0.7) : G.value("other", 0.55);
         a.guaranteed = std::min(a.guaranteed, static_cast<Money>(share * static_cast<double>(a.apy) * a.years));
     }
+    // #40 taking less: an Extension tears up the years he has left from next season, so he won't take less for them
+    // than he expects to keep of them; the years it adds stay at his ask
+    if (auto ck = w.contracts.find(id); ck != w.contracts.end() && ck->second.teamId == team && !team.empty()) {
+        const KeepView k = expected_keep(w, id, s + 1);
+        if (k.years > 0) {
+            const int yrs = std::max(a.years, k.years + 1);
+            const Money floor = (k.keep + a.apy * (yrs - k.years)) / yrs / 10000 * 10000;
+            if (floor > a.apy) {
+                a.reasons.push_back({"current_deal", static_cast<double>(floor - a.apy) / std::max(1.0, static_cast<double>(a.apy))});
+                a.apy = floor;
+            }
+        }
+    }
     // will he talk at all?
     auto c = w.contracts.find(id);
     if (c != w.contracts.end() && c->second.teamId == team) {
@@ -340,6 +353,109 @@ bool guarantee_lowball(const World& w, const std::string& team, const Player& p,
     return static_cast<double>(guaranteed_at_signing(c)) < w.structureData.at("anchor").value("lowballGuarantee", 0.7) * static_cast<double>(a.guaranteed);
 }
 
+// ------------------------------------------------------------------ #40 pay cuts and taking less
+namespace {
+const Json& PayCutData(const World& w) { return neg(w).at("payCut"); }
+// a deal's real years from `from`: not void, not an undecided option
+bool real_year(const ContractYear& y, int from) { return y.season >= from && !y.isVoid && !y.option; }
+Money year_pay(const ContractYear& y) { return y.base + y.rosterBonus + y.workoutBonus; }
+// his pay over the real years from this season after a Rework pay cut of `cut` a year (as rework_contract applies it)
+Money pay_after_cut(const World& w, const Contract& c, const std::string& id, Money cut)
+{
+    const int s = cap_season(w);
+    const int cred = w.files.count(id) ? w.files.at(id).credited : 0;
+    Money sum = 0;
+    for (const auto& y : c.years) {
+        if (!real_year(y, s)) continue;
+        const Money base = std::max({y.base - cut, minimum_salary(w, cred + (y.season - s), y.season), y.guaranteed});
+        sum += base + y.rosterBonus + y.workoutBonus;
+    }
+    return sum;
+}
+} // namespace
+
+double stay_chance(const World& w, const Player& p, double overall)
+{
+    const Json& S = PayCutData(w).at("stay");
+    double stay = S.value("starter", 0.95);
+    if (!p.teamId.empty()) {
+        int better = 0;
+        for (const Player* q : w.on_team(p.teamId, Status::Roster))
+            if (q->id != p.id && q->group == p.group && q->overall > overall) ++better;
+        const int st = w.gen.starters.count(p.group) ? w.gen.starters.at(p.group) : 1;
+        stay = better < st ? S.value("starter", 0.95) : better < 2 * st ? S.value("firstBackup", 0.8) : S.value("depth", 0.6);
+    }
+    // paid over his market: the cut saves the team money, so it's likelier
+    if (auto c = w.contracts.find(p.id); c != w.contracts.end()) {
+        const ContractYear* y = c->second.year(cap_season(w));
+        Player q = p;
+        q.overall = static_cast<int>(std::lround(overall));
+        const Money market = market_apy(w, q, cap_season(w));
+        if (y && year_pay(*y) > market && year_pay(*y) > 0) stay -= S.value("overpaidPer", 0.6) * (1.0 - static_cast<double>(market) / static_cast<double>(year_pay(*y)));
+    }
+    return std::clamp(stay, S.value("min", 0.05), S.value("max", 0.98));
+}
+
+KeepView expected_keep(const World& w, const std::string& id, int from, double overall)
+{
+    KeepView k;
+    const Player* p = w.player(id);
+    auto c = w.contracts.find(id);
+    if (!p || c == w.contracts.end()) return k;
+    const double ov = overall < 0 ? p->overall : overall;
+    Player q = *p;
+    q.overall = static_cast<int>(std::lround(ov));
+    k.market = market_apy(w, q, cap_season(w));
+    k.stay = stay_chance(w, *p, ov);
+    const double fallback = PayCutData(w).value("cutFallback", 0.9) * static_cast<double>(k.market);
+    double keep = 0;
+    for (const auto& y : c->second.years) {
+        if (!real_year(y, from)) continue;
+        const Money pay = year_pay(y);
+        const double rest = static_cast<double>(std::max<Money>(0, pay - y.guaranteed));
+        keep += static_cast<double>(std::min(pay, y.guaranteed)) + k.stay * rest + (1.0 - k.stay) * std::min(rest, fallback);
+        k.pay += pay;
+        ++k.years;
+    }
+    k.keep = static_cast<Money>(std::llround(keep / 10000.0)) * 10000;
+    return k;
+}
+
+Money acceptable_pay_cut(const World& w, const std::string& id, double overall)
+{
+    auto c = w.contracts.find(id);
+    if (c == w.contracts.end()) return 0;
+    const KeepView k = expected_keep(w, id, cap_season(w), overall);
+    if (k.years == 0 || k.pay <= k.keep) return 0;
+    Money lo = 0, hi = 0; // the largest cut (to $10K) whose pay stays at or above his keep
+    for (const auto& y : c->second.years)
+        if (real_year(y, cap_season(w))) hi = std::max(hi, y.base);
+    if (pay_after_cut(w, c->second, id, hi) >= k.keep) return hi / 10000 * 10000;
+    while (hi - lo > 10000) {
+        const Money mid = (lo + hi) / 2;
+        (pay_after_cut(w, c->second, id, mid) >= k.keep ? lo : hi) = mid;
+    }
+    return lo / 10000 * 10000;
+}
+
+void pay_cut_sting(World& w, const std::string& team, const std::string& id, Money newApy)
+{
+    const Player* p = w.player(id);
+    if (auto c = w.contracts.find(id); c == w.contracts.end() || c->second.teamId != team) return;
+    const KeepView k = expected_keep(w, id, cap_season(w));
+    if (!p || k.years == 0 || newApy >= k.pay / k.years) return;
+    if (const auto f = w.files.find(id); f != w.files.end()) // one sting a week: a talk's rounds are one request
+        for (const auto& m : f->second.mood)
+            if (m.kind == "asked_pay_cut" && w.today - m.day < 7) return;
+    const Json& M = PayCutData(w).at("mood");
+    const double market = static_cast<double>(std::max<Money>(1, k.market));
+    const double unfair = std::clamp((market - static_cast<double>(newApy)) / (market * M.value("unfairAt", 0.25)), 0.0, 1.0);
+    double scale = M.value("fairScale", 0.3) + (1.0 - M.value("fairScale", 0.3)) * unfair;
+    scale *= std::max(0.2, 1.0 + M.value("perAmbition", 0.04) * (trait(w, *p, "financial_ambition") - 10));
+    add_mood_reason(w, id, "asked_pay_cut", team + " asked him to take less", scale);
+    agent_event(w, id, team, PayCutData(w).value("payCutAgent", std::string("pay_cut_asked")));
+}
+
 NegotiationResult evaluate_offer(const World& w, const std::string& team, const std::string& id, const Offer& o)
 {
     NegotiationResult r;
@@ -366,6 +482,7 @@ NegotiationResult negotiate_extension(World& w, const std::string& team, const s
 {
     NegotiationResult r = evaluate_offer(w, team, id, o);
     const Player* p = w.player(id);
+    if (r.ask.willing) pay_cut_sting(w, team, id, o.apy); // #40: an offer under his current pay stings (no-op otherwise)
     if (!r.accepted) {
         if (r.ask.willing && static_cast<double>(o.apy) < 0.85 * static_cast<double>(r.ask.apy)) rep_event(w, team, "hard_ball");
         w.log_tx(team, "negotiation", id, "no deal: " + r.message);
@@ -904,6 +1021,7 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
     }
     const Ask real = player_ask(w, id, team, o.promises);
     if (!real.willing) { r.kind = "unwilling"; r.message = real.why; return r; }
+    pay_cut_sting(w, team, id, o.apy); // #40: an offer under his current pay stings (no-op otherwise)
     if (st.askNow < real.apy) st.askNow = real.apy; // a rival offer or a priority shift moved him up
     const Json& G = TK(w).at("gaps");
     const bool lengthOk = std::abs(o.years - real.years) <= 1;

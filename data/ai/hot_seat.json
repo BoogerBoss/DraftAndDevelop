@@ -1,0 +1,36 @@
+// #125 GM hot seat (docs/design/proposals/125-gm-hot-seat.md; mgmt hot_seat.h). Every number is a placeholder to tune.
+// An AI GM at Low or Very low owner standing feels pressure and responds by personality and odds; each response only
+// shifts #9's value levers, scaled 0-1 by pressure x his lean. Your team never feels it.
+{
+  // Pressure: Low 0.5, Very low 1.0, +lastYear in his contract's last season (at most 1). Gone at Neutral or when fired.
+  "pressure": { "low": 0.5, "veryLow": 1.0, "lastYear": 0.25 },
+
+  // The roll (when pressure starts; again at a season review if it lasts): odds x e^(spread x (affinity - 0.5)), the
+  // affinity 0-1 from his make-up:
+  //   All in: competitiveness, ego, the aggressive scale, age (from ageFrom over ageSpan years);
+  //   Hold steady: professionalism, resilience, security (secureYears or more left on his deal: 1, else insecure);
+  //   Play it safe: low ego, cautious, young.
+  // His lean = 0.5 + 0.5 x the affinity of the response he rolled (how far he goes).
+  "odds": { "all_in": 0.30, "hold_steady": 0.55, "play_safe": 0.15 },
+  "spread": 2.0,
+  "lean": { "ageFrom": 45, "ageSpan": 20, "secureYears": 2, "insecure": 0.3 },
+
+  // The reset (rare): a roster the staff would rebuild, an owner with patience ownerPatience or more and a GM in his
+  // first maxTenure seasons may declare a Rebuild instead (chance). Then no levers: Rebuild's horizon alone.
+  "reset": { "ownerPatience": 12, "maxTenure": 2, "chance": 0.4 },
+
+  // The full-size shifts, each x the scale:
+  //   horizon: the share of the way to Win now's weights; risk: added to his risk quantile;
+  //   ownPicks: his own picks' value x (1 + this); activity: his trade-call odds x (1 + this).
+  "levers": {
+    "all_in":      { "horizon": 1.0,  "risk": 0.15,  "ownPicks": -0.30, "activity": 0.6 },
+    "hold_steady": { "horizon": 0.25, "risk": 0.0,   "ownPicks": -0.05, "activity": 0.0 },
+    "play_safe":   { "horizon": 0.25, "risk": -0.15, "ownPicks": 0.10,  "activity": -0.5 }
+  },
+  // an All-in GM counts as a deadline buyer (besides #80's buyers and the playoff-odds test)
+  "allInBuyer": true,
+
+  // Q6 (you too): a Rebuild or Blow it up declared at Low counts this share of its patience (#80's smaller hits for
+  // losing), at Very low this share ("too late to call it a rebuild").
+  "declaredUnderPressure": { "low": 0.5, "veryLow": 0.25 }
+}

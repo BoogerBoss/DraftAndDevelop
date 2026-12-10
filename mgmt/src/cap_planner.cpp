@@ -7,6 +7,7 @@
 
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 
@@ -161,7 +162,7 @@ std::vector<CapMove> price_cap_moves(const World& w, const std::string& team)
     char buf[200];
 
     // restructures: his GM looks at the biggest base salaries (as many as his rating lets him), each with 0..maxVoid void years
-    if (full && !(w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek)) {
+    if (full && season_terms_lock(w).empty()) {
         std::vector<std::pair<Money, std::string>> bases;
         for (const auto& [id, c] : w.contracts) {
             if (c.teamId != team || c.kind == "practice_squad" || c.kind == "rookie" || c.kind == "franchise" || c.kind == "transition" || c.vetBenefit) continue;
@@ -225,6 +226,29 @@ std::vector<CapMove> price_cap_moves(const World& w, const std::string& team)
         for (int k = 1; k < 4; ++k) future[static_cast<std::size_t>(k)] = cap_hit(w, c, s + k);
         for (const auto& y : c.years)
             if (y.season > s) accelFuture += y.proration + (y.guarantee == Guarantee::Full ? y.guaranteed : 0);
+        // #40 pay cuts and taking less: ask him to take less (a Rework, no new years) - the cut the team reads he'd take
+        // (its read of him, so he may refuse), priced as the room it frees less his mood's cost
+        if (season_terms_lock(w).empty() && c.kind != "rookie" && c.kind != "franchise" && c.kind != "transition" && c.kind != "practice_squad") {
+            const Json& PCJ = w.negotiationData.at("payCut");
+            const Money cut = acceptable_pay_cut(w, p->id, seen_overall(w, team, *p));
+            if (cut >= PCJ.value("aiMinCut", static_cast<Money>(250000))) {
+                CapMove m;
+                m.kind = "pay_cut";
+                m.playerId = p->id;
+                m.amount = cut;
+                const int cred = w.files.count(p->id) ? w.files.at(p->id).credited : 0;
+                for (const auto& y : c.years) {
+                    if (y.season < s || y.season >= s + 4 || y.isVoid || y.option) continue;
+                    const Money nb = std::max({y.base - cut, minimum_salary(w, cred + (y.season - s), y.season), y.guaranteed});
+                    m.capChange[static_cast<std::size_t>(y.season - s)] = nb - y.base;
+                }
+                m.valueChange = -PCJ.value("aiValueCost", 1.0);
+                m.price = m.valueChange - cap_cost(plan, m.capChange);
+                std::snprintf(buf, sizeof buf, "ask for a pay cut: $%.1fM a year (frees $%.1fM this season)", static_cast<double>(cut) / 1e6, static_cast<double>(-m.capChange[0]) / 1e6);
+                m.why = buf;
+                if (m.capChange[0] < 0) out.push_back(m);
+            }
+        }
         const Money saveNow = release_saving(w, p->id);
         if (!atMinimum && saveNow > 0) {
             CapMove m;

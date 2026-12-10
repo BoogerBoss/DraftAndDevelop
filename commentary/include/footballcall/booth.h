@@ -84,7 +84,14 @@ struct BoothInfo {
     // home_team, away_team; rival_home / rival_away: which side is the division team) the booth tells it in progress
     // at our breaks (the day's games kick off together) and final after our game.
     std::function<std::vector<Story>()> elsewhere;
+    // Tools and tests only (the fog test, fact observation): every query the booth makes - the event and its whole
+    // fact bag, just before a line is chosen for it. Reads only; empty in a game.
+    std::function<void(const std::string& event, const Facts& facts)> query_log;
 };
+
+// The facts' types (fact_types.cpp, booth plan 1a): enums with their labels, bools, the ranges the README states and
+// the person families' template. Booth::declare calls it.
+void declare_fact_types(RuleSet& rules);
 
 // Who said a line, as the ticker labels it ("Quinn", "Harmon", "Referee").
 inline const std::string& speaker_name(const BoothInfo& info, Speaker s)
@@ -150,6 +157,8 @@ struct Line {
     double at = 0;               // s from the snap (negative: before it)
     double seconds = 0;          // how long it takes to say (words / 2.7)
     std::string rule;            // the winning rule
+    std::string event;           // its event (tools: the golden set)
+    int variant = -1;            // the variant dealt (tools: the golden set)
     int score = 0;               // ... its score
     std::string why;             // the facts its conditions matched (tools: --booth-why)
     std::vector<std::string> says; // the subjects it left on the table (the next line may pick one up)
@@ -218,6 +227,7 @@ private:
         bool red = false; // it has reached the red zone (the 20)
         int snaps = 0; // the counted snaps (plays: every record, a flag before the snap too)
         int counted_at = -1; // the snap index last counted in snaps (drive_facts may come before or after)
+        bool punted = false; // it ended in a punt (the three-and-out count is kept by the punt itself)
     };
     // A team's game in numbers (#110 group 1, the broadcast's graphics): third downs, red-zone trips, giveaways and
     // the points scored off the other side's, accepted flags against it, yards, time of possession, field goals.
@@ -241,6 +251,9 @@ private:
     void kick_play(const fsim::PlayRecord& rec, const After& after);
     void segments_before(const fsim::PlayRecord& rec);
     void update_angles(const fsim::PlayRecord& rec, const After& after, const Facts& f);
+    // A drive is over (the offense changes or a kickoff comes): one that didn't end in a punt (a score, a turnover,
+    // downs, the half) resets its team's three-and-out count (review 2026-12-09, A2).
+    void end_drive();
     // Stories (#110 C3 stories): the matchup before kickoff, a quarterback's season before his first snap, a team's season,
     // its last game and the last meeting at quiet drive starts, what's at stake late.
     enum StoryKind { kSeason = 1, kMatchup = 2, kQbIntro = 3, kStakes = 4, kLastWeek = 5, kMeeting = 6, kPreview = 7, kMissing = 8,
@@ -430,6 +443,7 @@ private:
     Drive drive_;
     double last_wp_ = 0.5;
     bool turnover_pending_ = false;  // the next drive starts from a turnover
+    int gave_away_ = -1;             // the team whose possession just ended in a giveaway (until the next drive starts)
     std::array<bool, 2> comeback_{}; // a comeback angle already raised for this team
     std::vector<Angle> angles_;
     std::vector<std::pair<double, std::string>> swings_; // (|swing|, a short description) for the close

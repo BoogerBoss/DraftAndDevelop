@@ -5,6 +5,7 @@
 // situation after it.
 
 #include <memory>
+#include <string>
 
 #include "footballcall/booth.h"
 
@@ -21,6 +22,10 @@ struct Broadcast {
 
 // live_presnap: call the booth's set-up before each snap, as the 3D game does (Booth::presnap).
 Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info, bool live_presnap = false);
+
+// A broadcast as the golden set stores it (tools/commentary/golden): a header, then one tab-separated row per line -
+// play index, quarter, clock, event, speaker, slot, rule, variant, text. Output only: it reads the booth's lines.
+std::string golden_transcript(const Booth& booth, const BoothInfo& info);
 
 // Loads the line files (data/commentary) with the booth's events declared and checks them.
 RuleSet load_rules(const std::string& dir = FCALL_DATA_DIR);

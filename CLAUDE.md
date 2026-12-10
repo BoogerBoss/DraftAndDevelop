@@ -59,6 +59,15 @@ build/all/sim/Release/footballsim_tests.exe -tse=slow   # tier 1, every step (~1
 build/all/sim/Release/footballsim_tests.exe -ts=slow    # the slow set (~20 min): batch ends, with the full card; a test over ~3 s gets `* doctest::test_suite("slow")`
 build/all/sim/Release/footballsim_tests.exe             # everything
 build/all/commentary/Release/footballcall_tests.exe     # the booth, and every line file loads cleanly (tier 1)
+build/all/mgmt/Release/footballmgmt_tests.exe -tce="*[slow]*"  # management tier 1 (its slow tests carry [slow] in the name, not a suite)
+```
+Every test, soak and tuner run goes through `py tools/capped.py --gb N -- <exe> ...` (a memory cap; leaking tests crashed
+the PC on 2026-12-08) inside `timeout`. Long test sets run in parallel slices: `py tools/test_shards.py -- <tests.exe>
+[filters]` deals the tests into 16 memory-capped slices balanced by each test's last time (`<exe>.times.json`), and
+reports failures, hangs and the cap (management, everything: ~13 min instead of ~55; `--jobs N --gb G`). `/MP` is on for
+MSVC, so one project's files compile in parallel. Management's season profile: `FMGMT_PROFILE=1 league.exe ...` (#46
+step timer).
+```
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)
@@ -143,7 +152,7 @@ Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds
 ## Tools on this machine
 
 Git + LFS, CMake 4.4, Visual Studio 2022 (MSVC), Python 3.14 (`py`), Blender 5.3 at
-`E:\Blender\blender.exe` (driven headless via Python).
+`D:\Blender-5.3.1\blender.exe` (driven headless via Python).
 
 ## Git
 

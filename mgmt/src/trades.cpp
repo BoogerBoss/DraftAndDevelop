@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/trade_review.h"
@@ -15,6 +16,7 @@
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/cap_planner.h"
 
 #include <algorithm>
 #include <cmath>
@@ -232,6 +234,7 @@ double pick_trade_value_in(const World& w, const std::string& team, const DraftP
         if (b > 0 && top > 0 && v > 0) v = (1.0 - b) * v + b * top * std::pow(v / top, A.value("flatPower", 0.6));
     }
     v *= pick_horizon_factor(w, team, pk.year); // #9 section 5: replaces the win-now multipliers on picks
+    if (pk.owner == team) v *= hot_seat_own_pick_factor(w, team); // #125: a GM on the hot seat values his own picks less (All in) or more (safe)
     v *= 1.0 - (ph.get("trades_picks") - 10) * T(w).at("tradesPicksPerPoint").get<double>();
     // a conditional pick (#9 section 6): P x value if met + (1 - P) x value if not, P from its own view
     const PickCondition* cond = nullptr;
@@ -322,6 +325,34 @@ std::string check_trade(const World& w, const TradeProposal& t)
     return "";
 }
 
+double recent_trade_premium(const World& w, const Player& p)
+{
+    const auto f = w.files.find(p.id);
+    if (f == w.files.end() || f->second.tradedInDay < 0) return 1.0;
+    const Json& R = T(w).at("recentlyAcquired");
+    const double fade = R.value("fadeDays", 56.0), days = w.today - f->second.tradedInDay;
+    if (fade <= 0 || days >= fade) return 1.0;
+    return 1.0 + R.value("premium", 0.5) * (1.0 - days / fade);
+}
+
+double contract_burden(const World& w, const std::string& team, const Player& p)
+{
+    const auto c = w.contracts.find(p.id);
+    if (c == w.contracts.end() || !w.teams.count(team)) return 0;
+    const Json& B = TV(w).at("contractBurden");
+    const int s = cap_season(w);
+    const double mkt = static_cast<double>(market_apy(w, p, s));
+    if (mkt <= 0) return 0;
+    const CapPlan& plan = cap_plan(w, team);
+    const double from = B.value("from", 1.3), pMin = B.value("pressureMin", 0.5);
+    double cost = 0;
+    for (std::size_t y = 0; y < 4; ++y) {
+        const double over = static_cast<double>(cap_hit(w, c->second, s + static_cast<int>(y))) - from * mkt;
+        if (over > 0) cost += over / 1e6 * std::max(pMin, plan.seasons[y].pressure) * plan.dollarValue;
+    }
+    return cost;
+}
+
 TradeValuation evaluate_trade(const World& w, const std::string& team, const TradeProposal& t)
 {
     TradeValuation v;
@@ -347,7 +378,7 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
         for (const auto& id : outPlayers) {
             const Player* p = w.player(id);
             const double m = std::max(0.0, rvBefore - roster_value(w, team, without_ids(before, {id})));
-            double ask = tag_reaction(w, id).ask;
+            double ask = tag_reaction(w, id).ask * recent_trade_premium(w, *p);
             if (w.teams.at(team).selling) {
                 const PlayerValue pv = player_value(w, team, *p);
                 const double tot = pv.bySeason[0] + pv.bySeason[1] + pv.bySeason[2] + pv.bySeason[3];
@@ -407,8 +438,14 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
             inPickValue[list[i].second] = list[i].first * m;
         }
     }
-    v.give = givePlayers + givePicks;
-    v.get = getPlayers + getPicks - slotCost;
+    // #146: a bad contract coming in is a burden; one going out is relief
+    double burdenIn = 0, burdenOut = 0;
+    for (const auto& id : inPlayers)
+        if (const Player* p = w.player(id)) burdenIn += contract_burden(w, team, *p);
+    for (const auto& id : outPlayers)
+        if (const Player* p = w.player(id)) burdenOut += contract_burden(w, team, *p);
+    v.give = givePlayers + givePicks + burdenIn;
+    v.get = getPlayers + getPicks - slotCost + burdenOut;
     // AV6 (#9 section 9): the GM's trades rating: his judgement noise on what comes in (+/- up to noiseAtOne at
     // trades 1, none at 20), fixed for this proposal on this day
     {
@@ -428,6 +465,10 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
     v.accept = v.get >= v.give * (1.0 + margin) && v.get > 0;
     v.reason = v.accept ? "fair" : v.get < v.give ? "giving_more" : "not_enough";
     v.why = v.accept ? "fair for us" : (v.get < v.give ? "we'd be giving more than we get" : "not enough over what we give");
+    if (!v.accept && burdenIn > 0 && v.get > 0 && v.get >= (v.give - burdenIn) * (1.0 + margin)) {
+        v.reason = "bad_contract";
+        v.why = "his contract costs more than he brings: add something to take it on";
+    }
 
     // the star floor (section 4.4): for a top player at his position, the package's two best assets >= the share of him
     for (const auto& id : outPlayers) {
@@ -550,6 +591,7 @@ std::string execute_trade_leg(World& w, const TradeProposal& t)
             PlayerFile& f = w.file(id);
             f.tag.clear();
             f.psProtected = false;
+            f.tradedInDay = w.today;
             p->teamId = to;
             p->yearsWithTeam = 0;
             w.log_tx(to, "trade_acquire", id, "", from);
@@ -653,7 +695,7 @@ int deadline_deals(World& w, Rng& r)
         if (seller) {
             sellers.push_back(t.id);
             w.teams.at(t.id).selling = true;
-        } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id)) buyers.push_back(t.id);
+        } else if (o.odds >= D.value("buyerOdds", 0.5) || direction_buyer(w, t.id) || hot_seat_buyer(w, t.id)) buyers.push_back(t.id); // #125: All in buys
     }
     r.shuffle(sellers);
     int done = 0;
@@ -712,7 +754,7 @@ int depth_trades(World& w, Rng& r)
     int done = 0;
     for (const auto& team : teams) {
         if (done >= D.at("maxPerWeek").get<int>()) break;
-        if (!r.chance(D.at("chance").get<double>() * w.teams.at(team).philosophy.get("aggressive") / 10.0)) continue;
+        if (!r.chance(D.at("chance").get<double>() * w.teams.at(team).philosophy.get("aggressive") / 10.0 * hot_seat_activity(w, team))) continue;
         const std::string need = top_need(w, team); // AV7: the audit's most urgent open need
         if (need.empty()) continue;
         const Player* target = nullptr;
@@ -810,7 +852,7 @@ void ai_trade_week(World& w)
     for (const auto& team : teams) {
         if (done >= T(w).at("maxPerWeek").get<int>()) break;
         const Philosophy& ph = w.teams.at(team).philosophy;
-        if (!r.chance(T(w).at("callChance").get<double>() * ph.get("aggressive") / 10.0)) continue;
+        if (!r.chance(T(w).at("callChance").get<double>() * ph.get("aggressive") / 10.0 * hot_seat_activity(w, team))) continue; // #125
         // the most urgent open need from the weekly audit (AV7), and the best player another team would listen on there
         const std::string need = top_need(w, team);
         if (need.empty()) continue;

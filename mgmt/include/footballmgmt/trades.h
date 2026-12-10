@@ -21,12 +21,18 @@ struct TradeProposal {
 
 // MG24M: the role he'd have on `team` (backup x0.8 .. starter at a big need x1.35, x scheme fit).
 double trade_role_scale(const World& w, const std::string& team, const Player& p);
+// The recently acquired premium (Rob 2026-12-07): a team asks more for a player it traded for lately, 1 + premium on
+// the day he arrived, fading to 1 over fadeDays (trades.json recentlyAcquired).
+double recent_trade_premium(const World& w, const Player& p);
+// #146: the value points a contract costs `team` beyond what his value already prices: his cap hit over
+// contractBurden.from x his market, each of the next four seasons, at the team's cap pressure (0 for a fair deal).
+double contract_burden(const World& w, const std::string& team, const Player& p);
 
 struct TradeValuation {
     double give = 0, get = 0; // as `team` sees it
     bool accept = false;
     std::string why;
-    std::string reason; // AV3: fair | giving_more | not_enough | star_floor | body_count | not_taking_calls
+    std::string reason; // AV3: fair | giving_more | not_enough | bad_contract (#146) | star_floor | body_count | not_taking_calls
 };
 
 // Value of a player / pick to `team` (chart points). Owners' asking prices add the tag reaction.

@@ -4,7 +4,7 @@
 // style label, the against-type share and how often the plan was followed.
 //
 //   leaguesim [--data DIR] [--seed N] [--weeks W] [--config NAME] [--out FILE]
-//   leaguesim --booth W [--booth-why] [--out FILE]: plays the first W weeks through the sim (full engine, box scores kept), then
+//   leaguesim --booth W [--booth-why] [--out FILE] [--booth-golden FILE] [--booth-data DIR]: plays the first W weeks through the sim (full engine, box scores kept), then
 //     calls week W+1's first game with the commentary booth (#110): real names, backgrounds, season memory (--booth-why: each line's rule).
 #include <cstdio>
 #include <cstdlib>
@@ -83,7 +83,7 @@ double per(double a, double b) { return b > 0 ? a / b : 0.0; }
 } // namespace
 
 // --booth W: a league game called by the booth, after W weeks played through the sim.
-int call_game(Franchise& f, int weeks, const std::string& out, bool why)
+int call_game(Franchise& f, int weeks, const std::string& out, bool why, const std::string& golden, const std::string& booth_data)
 {
     World& w = f.w();
     SimEngine engine;
@@ -113,7 +113,7 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why)
             others.push_back({sg.id, season, weeks + 1, sg.home, sg.away, sg.neutral, false, false, w.seed ^ Rng::hash("booth/" + sg.id)});
     engine.play(w, others);
     const SimMatch m = prepare_sim_match(w, req, false);
-    const fcall::RuleSet rules = fcall::load_rules();
+    const fcall::RuleSet rules = booth_data.empty() ? fcall::load_rules() : fcall::load_rules(booth_data);
     const fcall::BoothInfo info = booth_snapshot(w, m, &engine, std::make_shared<std::vector<std::string>>());
     const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, info);
     std::ostringstream o;
@@ -134,6 +134,7 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why)
     o << "\nFinal: " << info.team[0] << " " << b.game->state().score[0] << ", " << info.team[1] << " " << b.game->state().score[1] << "\n";
     std::printf("%s", o.str().c_str());
     if (!out.empty()) std::ofstream(out) << o.str();
+    if (!golden.empty()) std::ofstream(golden, std::ios::binary) << fcall::golden_transcript(*b.booth, info);
     // Team names by form (review 2026-12-08, 4a): the whole game, then the first quarter (stdout only)
     for (int q : {0, 1}) {
         std::map<char, int> n[2];
@@ -153,6 +154,7 @@ int main(int argc, char** argv)
     std::uint64_t seed = 2027;
     int weeks = 4, booth = 0;
     bool booth_why = false;
+    std::string booth_golden, booth_data; // the golden set (tools/commentary/golden; output only, off by default)
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto next = [&]() { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
@@ -163,9 +165,11 @@ int main(int argc, char** argv)
         else if (a == "--out") out = next();
         else if (a == "--booth") booth = std::atoi(next().c_str());
         else if (a == "--booth-why") booth_why = true; // each line's rule id
+        else if (a == "--booth-golden") booth_golden = next(); // also write the game as a golden transcript (tsv)
+        else if (a == "--booth-data") booth_data = next();     // the line files from another folder (the diff tool's self-test)
     }
     Franchise f(DataDir(data), {config, seed});
-    if (booth > 0) return call_game(f, booth, out == "docs/tuning-tendencies-mgmt.txt" ? std::string("docs/sample-booth-league-game.txt") : out, booth_why);
+    if (booth > 0) return call_game(f, booth, out == "docs/tuning-tendencies-mgmt.txt" ? std::string("docs/sample-booth-league-game.txt") : out, booth_why, booth_golden, booth_data);
     World& w = f.w();
     f.run_until(w.year.weekGames.front() - 1);
     // the league's tendencies: the against-type share and each group's styles

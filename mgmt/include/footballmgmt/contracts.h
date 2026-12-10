@@ -89,6 +89,8 @@ std::string extend_contract(World& w, const std::string& team, const std::string
 std::string extension_line(const World& w, const std::string& playerId, int years, Money newApy, Money bonus);
 // #40 A2 Rework: no new years. A raise (added to every real year's base from this season), added full guarantees (on
 // this season's and later base, up to `addGuarantee`), or a pay cut (base down, never below the minimum or a guarantee).
+// A pay cut needs his yes (negotiation.h acceptable_pay_cut: his pay stays at or above what he expects to keep); asking
+// stings either way (pay_cut_sting). A refusal returns why; the team keeps him or cuts him.
 struct Rework { Money raise = 0, addGuarantee = 0, payCut = 0; };
 std::string rework_contract(World& w, const std::string& team, const std::string& playerId, const Rework& r);
 // #40 A2 the rules: a rookie deal is locked until after the last regular-season game of his
@@ -96,6 +98,10 @@ std::string rework_contract(World& w, const std::string& team, const std::string
 // deal's first renegotiation. Each returns "" when allowed, else why (the ⓘ reason).
 std::string rookie_deal_lock(const World& w, const Contract& c);
 std::string raise_lock(const World& w, const Contract& c);
+// #40 Renegotiation (Rob 2026-12-01, the pro rule; replaces the week-10 block): reworks and restructures change this
+// season's terms up to its last regular-season game, not after it until the new league year. Extensions (new money from
+// next season) are not held by it.
+std::string season_terms_lock(const World& w);
 // The three kinds of deal for his Contract tab, each allowed or not with its ⓘ reason: extension | rework | restructure.
 struct DealKind { std::string kind; bool allowed = false; std::string why; };
 std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const std::string& playerId);

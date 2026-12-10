@@ -5,6 +5,7 @@
 #include "footballmgmt/duties.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/hot_seat.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/relations.h"
@@ -146,6 +147,7 @@ std::map<std::string, double> healthy_strength(World& w)
 void record_game(World& w, const std::string& team)
 {
     const GameDay gd = game_day_actives(w, team);
+    if (w.part() == "regular") ++w.dressed[static_cast<int>(gd.actives.size())]; // roster cover soak
     const auto shares = snap_shares(w, team);
     Rng r = w.rng("production/" + team);
     std::set<std::string> special;
@@ -238,18 +240,23 @@ void register_waiver_interest(World& w)
             const double margin = w.policy.claimMargin * (need_open(w, t.id, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
             if (claim_value(w, t.id, p) > worst + margin) w.waiverInterest[p.id].insert(t.id); // #58 A3: after his contract's cost
         }
-        // #58 A3: a rare blocking claim, just ahead of a division rival that wants him
-        if (auto it = w.waiverInterest.find(p.id); it != w.waiverInterest.end() && !it->second.empty()) {
+        // #58 A3: a rare blocking claim, just ahead of a division rival it guesses wants him (Rob 2026-12-02: a guess
+        // from what it can see; no team's real claim, the human team's included, is read to decide it)
+        {
             const auto order = waiver_order(w);
-            const std::vector<std::string> wants(it->second.begin(), it->second.end());
-            for (const auto& t : order)
-                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, wants, order)) {
-                    it->second.insert(t);
+            auto& claims = w.waiverInterest[p.id];
+            for (const auto& t : order) {
+                std::string rival;
+                if (!claims.count(t) && t != w.files.at(p.id).waivedBy && !blockedToday.count(t) && blocking_claim(w, t, p, order, &rival)) {
+                    if (!claims.count(rival)) ++w.blockClaimsWasted; // the soak's tally only: the rival never wanted him
+                    claims.insert(t);
                     blockedToday.insert(t);
                     ++w.blockClaims;
                     w.log_tx(t, "blocking_claim", p.id, "claims him ahead of a division rival");
                     break;
                 }
+            }
+            if (claims.empty()) w.waiverInterest.erase(p.id);
         }
     }
 }
@@ -393,15 +400,16 @@ std::vector<Player*> keepers(World& w, const std::string& team, const std::strin
     return out;
 }
 
-Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint)
+Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint, bool healthyOnly)
 {
     Player* worst = nullptr;
     double worstV = 1e9;
     for (Player* p : w.on_team(team, Status::Roster)) {
         if (w.files.at(p->id).poachedLockUntil > w.today) continue;
         if (is_specialist_last(w, *p)) continue;
+        if (healthyOnly && w.injured(*p)) continue;
         const int minN = w.policy.minimumByGroup.count(p->group) ? w.policy.minimumByGroup.at(p->group) : 0;
-        if (p->group != groupHint && group_count(w, team, p->group, false) <= minN) continue;
+        if (p->group != groupHint && group_count(w, team, p->group, healthyOnly) <= minN) continue;
         double v = w.value(*p, team);
         if (p->group == groupHint) v -= 1.0; // a like-for-like swap is preferred
         if (v < worstV) { worstV = v; worst = p; }
@@ -422,13 +430,293 @@ static void fill_group_minimums(World& w, const std::string& team)
             Player* fa = ps ? nullptr : best_free_agent(w, team, g, -1e9);
             if (!ps && !fa) break;
             if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
-                Player* c = cut_candidate(w, team, ""); // never from a group at its minimum
+                Player* c = cut_candidate(w, team, "", true); // never from a group at its minimum, never the hurt
                 if (!c || c->group == g || !release_player(w, team, c->id, "made room: " + g + " below its minimum").empty()) break;
             }
             const bool fromList = w.lastFaFromList;
             if (!(ps ? promote_from_practice_squad(w, team, ps->id) : sign_player(w, team, fa->id, Status::Roster)).empty()) break; // no room: stay short (elevations cover game day)
             if (ps) ++w.shortPromoted; else { ++w.shortSigned; w.shortFromList += fromList; } // #81 soak
         }
+}
+
+// ------------------------------------------------------------------ roster cover (Rob 2026-12-08)
+// docs/design/roster-injury-methodology.md: a team dresses a full, balanced 48 through its injuries with the cheapest
+// tool: elevations game by game, a promotion or a signing once a hole lasts, room from the least valuable healthy player.
+namespace {
+
+const Json& CV(const World& w)
+{
+    static const Json empty = Json::object();
+    return w.policy.cover.is_object() ? w.policy.cover : empty;
+}
+double cv_num(const World& w, const char* k, double d) { return CV(w).value(k, d); }
+int group_minimum(const World& w, const std::string& g)
+{
+    auto it = w.policy.minimumByGroup.find(g);
+    return it == w.policy.minimumByGroup.end() ? 0 : it->second;
+}
+const InjuryReportWeek* report_for(const World& w, const std::string& team, int week)
+{
+    const auto& rs = w.teams.at(team).injuryReports;
+    if (rs.empty() || rs.back().week != week || rs.back().season != w.year.season) return nullptr;
+    return &rs.back();
+}
+// the doctor's odds he plays: healthy 1; on this week's report by its designation (cover.odds); else 0
+double play_odds(const World& w, const InjuryReportWeek* rep, const Player& p)
+{
+    if (!w.injured(p)) return 1.0;
+    if (rep)
+        for (const auto& l : rep->lines)
+            if (l.playerId == p.id) {
+                if (l.designation == "Out" || !CV(w).contains("odds")) return 0.0;
+                return CV(w).at("odds").value(l.designation, 0.0);
+            }
+    return 0.0;
+}
+bool can_elevate(const World& w, const Player& p)
+{
+    const PlayerFile& f = w.files.at(p.id);
+    return !f.elevated && !w.injured(p) && f.elevations < w.rules.roster.elevationsPerPlayerPerSeason;
+}
+Player* best_on_squad(World& w, const std::string& team, const std::string& g, bool toElevate)
+{
+    Player* best = nullptr;
+    for (Player* p : w.on_team(team, Status::PracticeSquad)) {
+        if (!g.empty() && p->group != g) continue;
+        if (toElevate ? !can_elevate(w, *p) : w.injured(*p)) continue;
+        if (!best || w.value(*p, team) > w.value(*best, team)) best = p;
+    }
+    return best;
+}
+
+// a street free agent (no one left at the group in the pool): a fringe young player looking for a camp, made like the
+// undrafted pool's (udfaPool's mean less cover.streetBelow)
+Player* street_free_agent(World& w, const std::string& g)
+{
+    PlayerGenerator pg(w.pd, w.gen);
+    pg.next_id = w.st.nextPlayerId;
+    pg.note(w.st.players);
+    Rng r(w.seed ^ Rng::hash("street/" + std::to_string(w.year.season) + "/" + g + "/" + std::to_string(w.today) + "/" + std::to_string(w.campBodies)));
+    PlayerSpec s;
+    s.group = g;
+    s.role = w.gen.depthRoles.at(g).front();
+    s.targetOverall = std::clamp(r.gauss(w.policy.udfaPoolMean - cv_num(w, "streetBelow", 2), w.policy.udfaPoolSd), 40.0, 60.0);
+    s.age = r.range(23, 26);
+    s.status = Status::FreeAgent;
+    s.season = w.year.season;
+    Player p = pg.make(s, r);
+    p.classYear = w.year.season - (p.age - 22);
+    const std::string id = p.id;
+    w.st.players.push_back(std::move(p));
+    w.st.nextPlayerId = pg.next_id;
+    w.reindex();
+    return w.player(id);
+}
+
+} // namespace
+
+void cover_game_day(World& w, const std::string& team, int week)
+{
+    const InjuryReportWeek* rep = report_for(w, team, week);
+    std::map<std::string, double> have;
+    double total = 0;
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        const double o = play_odds(w, rep, *p);
+        have[p->group] += o;
+        total += o;
+    }
+    for (const Player* p : w.on_team(team, Status::PracticeSquad))
+        if (w.files.at(p->id).elevated && !w.injured(*p)) { have[p->group] += 1; total += 1; }
+    TeamFile& tf = w.teams.at(team);
+    const int limit = w.rules.roster.elevationsPerGame;
+    auto lift = [&](Player* p) {
+        if (!p || !elevate_player(w, team, p->id).empty()) return false;
+        have[p->group] += 1;
+        total += 1;
+        ++w.coverElevations;
+        return true;
+    };
+    // 1. a group short of its game-day need
+    std::set<std::string> shortAt;
+    for (const auto& [g, n] : w.policy.minimumByGroup) {
+        if (have[g] >= n - 1e-9) continue;
+        shortAt.insert(g);
+        while (have[g] < n - 1e-9 && tf.elevatedThisGame < limit)
+            if (!lift(best_on_squad(w, team, g, true))) break;
+    }
+    // 2. the total: up to the actives (and a cushion), the best fit (value, more where a group is thin)
+    const double target = cv_num(w, "activesTarget", 48) + cv_num(w, "cushion", 0);
+    const double thinBonus = cv_num(w, "thinBonus", 4);
+    while (total < target - 1e-9 && tf.elevatedThisGame < limit) {
+        Player* best = nullptr;
+        double bestV = -1e18;
+        for (Player* p : w.on_team(team, Status::PracticeSquad)) {
+            if (!can_elevate(w, *p)) continue;
+            const double v = w.value(*p, team) + thinBonus * std::max(0.0, group_minimum(w, p->group) + 1 - have[p->group]);
+            if (v > bestV) { bestV = v; best = p; }
+        }
+        if (!lift(best)) break;
+    }
+    // 3. a better player than the one who'd dress last: a practice-squad man worth more (by betterBy) than the 48th of
+    // the expected actives comes up over a healthy scratch (real teams elevate about 1.4 a game, short or not)
+    while (tf.elevatedThisGame < limit) {
+        std::vector<double> vals;
+        for (const Player* p : w.on_team(team, Status::Roster))
+            if (play_odds(w, rep, *p) >= 0.5) vals.push_back(w.value(*p, team));
+        for (const Player* p : w.on_team(team, Status::PracticeSquad))
+            if (w.files.at(p->id).elevated && !w.injured(*p)) vals.push_back(w.value(*p, team));
+        const std::size_t n48 = static_cast<std::size_t>(cv_num(w, "activesTarget", 48));
+        if (vals.size() < n48) break; // (step 2 couldn't fill: nobody left)
+        std::nth_element(vals.begin(), vals.begin() + static_cast<std::ptrdiff_t>(n48 - 1), vals.end(), std::greater<double>());
+        const double last = vals[n48 - 1];
+        Player* best = best_on_squad(w, team, "", true);
+        if (!best || w.value(*best, team) < last + cv_num(w, "betterBy", 0) || !lift(best)) break;
+    }
+    for (const auto& [g, n] : w.policy.minimumByGroup) tf.coverStreak[g] = shortAt.count(g) ? tf.coverStreak[g] + 1 : 0;
+    ++w.coverTeamGames;
+    // the soak: injured players held on the 53 this week (out, not on IR)
+    int held = 0;
+    for (const Player* p : w.on_team(team, Status::Roster)) held += w.injured(*p);
+    ++w.heldWeeks;
+    w.heldPlayers += held;
+}
+
+void cover_week(World& w, const std::string& team)
+{
+    TeamFile& tf = w.teams.at(team);
+    const int streakTo = static_cast<int>(cv_num(w, "streakToPromote", 2));
+    const int outAt = static_cast<int>(cv_num(w, "outAtGroup", 2));
+    for (const auto& [g, n] : w.policy.minimumByGroup) {
+        if (g == "ST") continue; // specialists: the existing fills (a kicker for a kicker)
+        if (group_count(w, team, g, true) >= n) continue;
+        int out = 0;
+        for (const Player* p : w.on_team(team, Status::Roster))
+            if (p->group == g && w.injured(*p) && doctor_expected(w.files.at(p->id)) >= 2) ++out;
+        const bool noneToLift = best_on_squad(w, team, g, true) == nullptr;
+        if (tf.coverStreak[g] < streakTo && out < outAt && !noneToLift) continue;
+        // who comes: his own practice squad first, else the best free agent there worth a spot
+        Player* in = best_on_squad(w, team, g, false);
+        if (!in) in = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue);
+        if (!in) continue;
+        const bool fromList = w.lastFaFromList;
+        if (w.coverGate) { // a game session holds it for the user: the staff's pick and the other choices (a to-do)
+            CoverMove m{"sign", team, in->id, g, cover_options(w, team, g)};
+            if (w.coverGate(w, m)) continue;
+        }
+        if (cover_sign(w, team, g, in->id).empty()) w.shortFromList += fromList && in->status != Status::PracticeSquad;
+    }
+}
+
+std::vector<std::string> cover_options(World& w, const std::string& team, const std::string& g)
+{
+    std::vector<std::string> out;
+    if (const Player* ps = best_on_squad(w, team, g, false)) out.push_back(ps->id);
+    // the best free agents there worth a spot who'd sign (the emergency list's pick first, as the staff would)
+    if (const Player* fa = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue)) out.push_back(fa->id);
+    std::vector<const Player*> pool;
+    for (const auto& p : w.st.players)
+        if (p.status == Status::FreeAgent && p.group == g && w.value(p, team) >= w.policy.inSeasonSignMinimumValue &&
+            std::find(out.begin(), out.end(), p.id) == out.end() && takes_in_season_offer(w, team, p))
+            pool.push_back(&p);
+    std::stable_sort(pool.begin(), pool.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
+    for (const Player* p : pool) {
+        if (out.size() >= 3) break;
+        out.push_back(p->id);
+    }
+    return out;
+}
+
+Player* cover_room_candidate(World& w, const std::string& team, const std::string& g)
+{
+    if (w.count(team, Status::Roster) < w.rules.roster.rosterSize) return nullptr;
+    Player* c = cut_candidate(w, team, "", true); // the least valuable healthy player, never the hurt
+    return c && c->group != g ? c : nullptr;
+}
+
+std::string cover_sign(World& w, const std::string& team, const std::string& g, const std::string& playerId)
+{
+    Player* in = w.player(playerId);
+    if (!in) return "no player " + playerId;
+    const bool promote = in->status == Status::PracticeSquad && in->teamId == team;
+    if (!promote && in->status != Status::FreeAgent) return in->name() + " is no longer available";
+    if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
+        Player* c = cover_room_candidate(w, team, g);
+        if (!c) return "no room on the 53 (every healthy player left is needed at " + g + ")";
+        const bool stash = would_stash(w, team, *c);
+        const std::string id = c->id;
+        if (const std::string e = release_player(w, team, id, "made room: cover at " + g); !e.empty()) return e;
+        ++w.coverReleased;
+        if (stash) { w.stashes[id] = team; ++w.coverStashed; }
+    }
+    const std::string e = promote ? promote_from_practice_squad(w, team, playerId) : sign_player(w, team, playerId, Status::Roster);
+    if (!e.empty()) return e;
+    if (promote) ++w.coverPromoted;
+    else { ++w.coverSigned; ++w.inSeasonSignings; }
+    w.teams.at(team).coverStreak[g] = 0;
+    return "";
+}
+
+void practice_squad_restock(World& w, const std::string& team)
+{
+    const int size = w.rules.roster.practiceSquadSize;
+    const Json keep = CV(w).contains("psKeep") ? CV(w).at("psKeep") : Json::object();
+    for (int guard = 0; guard < 4 && w.count(team, Status::PracticeSquad) < size; ++guard) {
+        // only with room for next week's squad pay, one more man included (the cap keeps a squad short)
+        const int n = static_cast<int>(w.count(team, Status::PracticeSquad));
+        const Money week = practice_squad_week_cost(w, team);
+        if (cap_room(w, team, cap_season(w)) < (n > 0 ? week + week / n : week)) break;
+        std::map<std::string, int> have;
+        for (const Player* p : w.on_team(team, Status::PracticeSquad)) ++have[p->group];
+        Player* best = nullptr;
+        double bestV = -1e18;
+        for (auto& p : w.st.players) {
+            if (p.status != Status::FreeAgent || p.age > 27) continue;
+            double v = ps_value_impl(w, p, team);
+            if (keep.contains(p.group) && have[p.group] < keep.at(p.group).get<int>()) v += cv_num(w, "keepBonus", 6);
+            if (practice_squad_veteran(w, p.id)) v -= w.policy.psVeteranMargin;
+            if (v > bestV) { bestV = v; best = &p; }
+        }
+        if (!best || !sign_to_practice_squad(w, team, best->id).empty()) break;
+        ++w.psRestocked;
+    }
+}
+
+void camp_bodies(World& w, const std::string& team)
+{
+    if (!CV(w).contains("campThin")) return;
+    const Json& thin = CV(w).at("campThin");
+    const int cap = w.rules.roster.offseasonRosterSize;
+    for (auto it = thin.begin(); it != thin.end(); ++it) {
+        const std::string g = it.key();
+        const int want = it.value().get<int>();
+        for (int guard = 0; guard < 3 && group_count(w, team, g, true) < want; ++guard) {
+            // a camp body: the young free agent with the most to him at the position
+            Player* body = nullptr;
+            double bestV = -1e18;
+            for (auto& p : w.st.players) {
+                if (p.status != Status::FreeAgent || p.group != g || p.age > 28) continue;
+                const double v = ps_value_impl(w, p, team);
+                if (v > bestV) { bestV = v; body = &p; }
+            }
+            if (!body) body = street_free_agent(w, g);
+            if (!body) break;
+            if (w.count(team, Status::Roster) >= cap) {
+                // the 90 are full: a swap from a group with bodies to spare (its least valuable healthy player)
+                Player* out = nullptr;
+                double outV = 1e18;
+                for (Player* p : w.on_team(team, Status::Roster)) {
+                    if (w.injured(*p) || p->group == "ST" || !thin.contains(p->group)) continue;
+                    if (group_count(w, team, p->group, true) <= thin.at(p->group).get<int>() + 2) continue;
+                    const double v = w.value(*p, team);
+                    if (v < outV) { outV = v; out = p; }
+                }
+                if (!out || !release_player(w, team, out->id, "made room: camp body at " + g).empty()) break;
+                ++w.campSwaps;
+            }
+            if (!sign_player(w, team, body->id, Status::Roster).empty()) break;
+            ++w.campBodies;
+        }
+    }
 }
 
 // ------------------------------------------------------------------ Franchise
@@ -472,6 +760,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     staff_pool_jobs_ended(W);
     for (const auto& t : W.L.teams) duties_ai_layout(W, t.id); // the QC coaches take their duties
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
+    build_all_depth_charts(W); // Rob 2026-12-07: every club's chart exists from league creation (one continuous chart)
     begin_league_year(W, season);
     generate_initial_contracts(W);
     ensure_picks(W);
@@ -492,6 +781,7 @@ static std::vector<std::string> retiring;
 void begin_league_year(World& w, int season)
 {
     analytics_new_league_year(w); // #14: old game logs and halves go
+    preseason_new_league_year(w); // Rob 2026-12-07: last year's preseason games and joint practices; the Preseason plan opens
     const bool first = w.year.season == 0;
     if (!first) {
         const int last = w.year.season;
@@ -841,29 +1131,43 @@ void weekly_protections(World& w, int wk)
     }
 }
 
+int game_week_today(const World& w)
+{
+    for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
+        if (w.year.weekGames[i] == w.today) return static_cast<int>(i) + 1;
+    return 0;
+}
+
+void game_day_morning(World& w)
+{
+    const int wk = game_week_today(w);
+    if (wk == 0 || w.morningDay == w.today) return;
+    w.morningDay = w.today;
+    std::set<std::string> playing;
+    for (const auto& g : w.season.schedule.games)
+        if (g.week == wk) { playing.insert(g.home); playing.insert(g.away); }
+    if (w.rules.roster.practiceSquadProtectionScope == "week") weekly_protections(w, wk); // queue 7
+    for (const auto& team : playing) {
+        prof::mark("game:health_week"); health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt; #94 the doctor's Injuries section
+        prof::mark("game:practice_week"); practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
+        // roster cover (Rob 2026-12-08): elevations on the doctor's report, before the readiness roll (the real deadline
+        // is the day before, so a game-day scratch isn't replaced)
+        prof::mark("game:elevations"); if (w.policy.elevateWhenShort) cover_game_day(w, team, wk);
+    }
+}
+
 void play_game_day(World& w)
 {
     int wk = 0;
     for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
         if (w.year.weekGames[i] == w.today) wk = static_cast<int>(i) + 1;
     if (wk == 0) return;
+    GameDayCharts gameCharts(w); // your chart's holes and injured covered by the head coach for today only (Rob 2026-12-07)
     std::set<std::string> playing;
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) { playing.insert(g.home); playing.insert(g.away); }
-    // elevations where a group is short
-    prof::mark("game:elevations"); if (w.policy.elevateWhenShort)
-        for (const auto& team : playing)
-            for (const auto& [g, n] : w.policy.minimumByGroup) {
-                int have = group_count(w, team, g, true);
-                for (Player* p : w.on_team(team, Status::PracticeSquad)) {
-                    if (have >= n) break;
-                    if (p->group == g && !w.injured(*p) && elevate_player(w, team, p->id).empty()) ++have;
-                }
-            }
-    if (w.rules.roster.practiceSquadProtectionScope == "week") weekly_protections(w, wk); // queue 7
+    game_day_morning(w); // the doctor's report, the practice week, elevations (already run at your check-in, if any)
     for (const auto& team : playing) {
-        prof::mark("game:health_week"); health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt; #94 the doctor's Injuries section
-        prof::mark("game:practice_week"); practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
         prof::mark("game:health_game_day"); health_game_day(w, team, wk); // #94: the readiness roll for Doubtful and Questionable players
     }
     for (const auto& t : w.L.teams)
@@ -959,6 +1263,7 @@ void play_game_day(World& w)
 void play_playoffs_if_due(World& w)
 {
     if (w.year.playoffRounds.empty() || w.today != w.year.playoffRounds.front() || w.season.complete) return;
+    GameDayCharts gameCharts(w); // Rob 2026-12-07
     depth_game_day(w, "playoffs"); // #12
     const auto strength = healthy_strength(w);
     const int season = w.year.season;
@@ -1021,6 +1326,11 @@ void ai_roster_daily(World& w)
         if (w.today > udfa && w.today < w.year.day_of("cutdown") && (w.today - udfa) % 7 == 1)
             for (const auto& t : w.L.teams)
                 if (t.id != w.userTeam) offseason_floor(w, t.id);
+        // camp bodies (Rob 2026-12-08): a group too thin to practise
+        const int camp = w.year.day_of("camp"), every = std::max(1, static_cast<int>(w.policy.cover.value("campEveryDays", 3)));
+        if (w.today >= camp && w.today < w.year.day_of("cutdown") && (w.today - camp) % every == 0)
+            for (const auto& t : w.L.teams)
+                if (t.id != w.userTeam) camp_bodies(w, t.id);
         return;
     }
     const int wk = w.current_week();
@@ -1043,8 +1353,11 @@ void ai_roster_daily(World& w)
         }
         // #82: IR or keep active by the doctor's read, return designations and practice windows, camp lists coming off
         injured_list_daily(w, team, remaining);
+        // roster cover (Rob 2026-12-08): the Tuesday after a game, a lasting hole gets a promotion or a signing
+        if (wk > 1 && w.today == w.year.weekGames[static_cast<std::size_t>(wk - 2)] + 2) cover_week(w, team);
         fill_active_roster(w, team);
         fill_group_minimums(w, team);
+        if (team != w.userTeam) practice_squad_restock(w, team);
     }
     // #58 A1: poaching by need, value gap and the GM's lean (the Tuesday after the game), then the keep windows
     if (wk > 0 && w.today == w.year.weekGames[static_cast<std::size_t>(std::max(0, wk - 2))] + 2) ai_poach_week(w);
@@ -1071,6 +1384,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
             else if (e->id == "december_projection" || e->id == "cap_day" || e->id == "annual_meeting") timeline_calendar_event(W, e->id); // group 10 M1
+            else if (e->id == "offseason_phase1") { prof::mark("preseason_plan_book"); preseason_plan_book(W); } // Rob 2026-12-07: the Preseason plan closes; the head coaches book
             else if (e->id == "camp") {
                 prof::mark("ai_individual_training"); ai_individual_training(W); // MG25
                 prof::mark("camp_opening_meetings"); camp_opening_meetings(W);  // MG29
@@ -1084,7 +1398,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
-                prof::mark("joint_practices_book"); joint_practices_book(W);   // #19: joint-practice partners for camp
+                // (the Preseason plan books in the offseason programme; a league that began after it books here)
+                prof::mark("preseason_plan_book"); if (W.preseasonBookedSeason != W.year.season) preseason_plan_book(W);
                 prof::mark("ai_core_extensions"); ai_core_extensions(W);
                 prof::mark("ai_room_extensions"); ai_room_extensions(W);     // cap-use fix: room-rich teams extend early and front-load
             }
@@ -1143,6 +1458,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("grades_season_end"); grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
                 prof::mark("gm_philosophy_season_end"); gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
                 prof::mark("directions_season_review"); directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
+                prof::mark("hot_seat_season_review"); hot_seat_season_review(W); // #125: a hot seat that lasts is rolled again (after the direction pick)
                 prof::mark("relations_season_end"); relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
                 prof::mark("agents_season_end"); agents_season_end(W);        // #42: relationships fade; agents' careers move
                 prof::mark("tendencies_season_end"); tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
@@ -1172,6 +1488,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         prof::mark("staff_requests_window"); if (W.today == W.year.day_of("draft_day3") + 1) { staff_requests_window(W, "after_draft"); ai_book_clinics(W); } // #13: the second window; clinics open
         step = "directions_daily";
         prof::mark("directions_daily"); directions_daily(W); // #80: a team without a direction picks one; the deadline weeks' re-pick
+        prof::mark("hot_seat_daily"); hot_seat_daily(W); // #125: AI GMs at Low or Very low standing respond
         // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason
         {
             prof::mark("trade day check"); bool tradeDay = false;
@@ -1255,13 +1572,17 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         prof::mark("season_snapshot"); if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
             step = "season_snapshot";
+            GameDayCharts gameCharts(W); // (the game's charts: your holes covered; yours is put back after)
             prof::mark("build_all_depth_charts"); build_all_depth_charts(W); // (London fix: the snapshot reads the charts the game will use, as play_game_day builds them)
             prof::mark("take_season_snapshot"); take_season_snapshot(W);
         }
+        step = "play_preseason_if_due";
+        prof::mark("play_preseason_if_due"); play_preseason_if_due(W); // Rob 2026-12-07
         step = "play_game_day";
         prof::mark("play_game_day"); play_game_day(W);
         step = "play_playoffs_if_due";
         prof::mark("play_playoffs_if_due"); play_playoffs_if_due(W);
+        prof::mark("depth_daily"); depth_daily(W); // Rob 2026-12-07: head coaches' charts follow every move; yours loses who left
         step = "process_waivers";
         prof::mark("process_waivers"); process_waivers(W);
         step = "pool_week";

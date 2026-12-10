@@ -217,8 +217,8 @@ TEST_CASE("development: owed injury points come back faster than new growth, and
     hurt.mark[sp] = hurt.ratings[sp];
     hurt.ratings[sp] -= 4;
     Player poor = hurt, good = hurt;
-    poor.hidden[static_cast<std::size_t>(d.hidden_index("healing"))] = 2;
-    good.hidden[static_cast<std::size_t>(d.hidden_index("healing"))] = 19;
+    poor.hidden[static_cast<std::size_t>(d.hidden_index("recovery"))] = 2;
+    good.hidden[static_cast<std::size_t>(d.hidden_index("recovery"))] = 19;
     season(poor, 0.7);
     season(good, 0.7);
     const double backPoor = poor.ratings[sp] - (p.ratings[sp] - 4), backGood = good.ratings[sp] - (p.ratings[sp] - 4);

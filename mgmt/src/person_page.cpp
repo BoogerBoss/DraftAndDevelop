@@ -1,6 +1,9 @@
 // #71 one person page (group 8 M4). See person_page.h. Reads only; every slot comes from a system that holds it.
 #include "footballmgmt/analytics.h"
+#include "footballmgmt/measurables.h"
 #include "footballmgmt/person_page.h"
+
+#include <cstdio>
 
 #include <algorithm>
 #include <cmath>
@@ -342,7 +345,14 @@ OJson staff_ratings(const World& w, const Staff& s, const std::string& viewer)
     return out;
 }
 
-std::string staff_personality(const World& w, const Staff& s) { return s.personality.empty() ? std::string("Not known") : derive_personality(w.pd, s.personality); }
+// The fog (Rob 2026-12-06): his make-up is known at his own club and to a decision maker who has dealt with him; else
+// "Not known" (the debug view has the truth).
+std::string staff_personality(const World& w, const Staff& s, const std::string& viewer)
+{
+    if (s.personality.empty()) return "Not known";
+    if (!own_staff(s, viewer) && tie_with_viewer(w, s.id, viewer).value("word", std::string("None")) == "None") return "Not known";
+    return derive_personality(w.pd, s.personality);
+}
 
 // ---- jobs
 
@@ -398,11 +408,18 @@ const char* tab_title(const std::string& t)
 
 // ---- tab bodies
 
-OJson philosophy_tab(const World& w, const std::string& gmId)
+OJson philosophy_tab(const World& w, const std::string& gmId, const std::string& viewer)
 {
     const auto it = w.gmPhilosophy.find(gmId);
     if (it == w.gmPhilosophy.end()) return {{"note", "No philosophy on record"}};
     const Philosophy& ph = it->second;
+    // the fog: another club's GM shows his labels once his record does, never his scales or drift
+    const Staff* g = find_staff(w, gmId);
+    const bool own = (g && own_staff(*g, viewer)) || (!viewer.empty() && viewer_dm(w, viewer) == gmId);
+    if (!own) {
+        if (!philosophy_seen(w, gmId, viewer)) return {{"note", "Not known yet: too few deals on his record"}, {"background", ph.background}, {"mentor", ph.mentor}};
+        return {{"labels", ph.labels}, {"theme", ph.theme}, {"background", ph.background}, {"mentor", ph.mentor}, {"note", "What his record shows"}};
+    }
     OJson scales = OJson::object();
     for (const auto& [k, v] : ph.scale) scales[k] = scale_word(w, k, v);
     return {{"labels", ph.labels}, {"theme", ph.theme}, {"scales", scales}, {"background", ph.background}, {"mentor", ph.mentor}, {"drift", ph.driftLog}};
@@ -540,9 +557,9 @@ OJson header_of(const World& w, const std::string& id, const std::string& viewer
         h["age"] = s.age;
         h["team"] = s.teamId.empty() ? "Unemployed" : s.teamId;
         std::string line = s.role;
-        if (const auto it = w.gmPhilosophy.find(s.id); it != w.gmPhilosophy.end() && !it->second.theme.empty()) line += " · " + it->second.theme;
+        if (const auto it = w.gmPhilosophy.find(s.id); it != w.gmPhilosophy.end() && !it->second.theme.empty() && philosophy_seen(w, s.id, viewer)) line += " · " + it->second.theme;
         h["roleLine"] = line;
-        h["personality"] = staff_personality(w, s);
+        h["personality"] = staff_personality(w, s, viewer);
         h["tie"] = tie_with_viewer(w, id, viewer);
         h["grade"] = staff_grade(w, s, viewer);
         h["contract"] = staff_contract(w, s, viewer);
@@ -612,6 +629,9 @@ OJson profile_tab(const World& w, const std::string& id, const std::string& view
         const Player& p = *w.player(id);
         t["verdict"] = own_player(p, viewer) ? development_label(w.pd, w.gen.prog, p) : std::string();
         t["notes"] = player_notes(w, p, viewer);
+        // #184 7, 18, 21, 23, 28, 33, 37, 43, 47, 91, 94: the body and the drills (workout readings; your own exact)
+        const Measurables ms = measurables(w, p, viewer);
+        t["body"] = measurables_json(w, p, viewer);
         if (own_player(p, viewer)) {
             // ratings by group, his best role's key ratings bold; role fit for every role of his group
             const RoleDef& role = w.pd.role(p.bestRole);
@@ -621,7 +641,17 @@ OJson profile_tab(const World& w, const std::string& id, const std::string& view
             std::vector<std::pair<double, std::string>> ranked;
             for (std::size_t i = 0; i < w.pd.ratings.size() && i < p.ratings.size(); ++i) {
                 const auto& d = w.pd.ratings[i];
-                groups[d.groupLabel].push_back({{"label", d.label}, {"value", p.rating_i(static_cast<int>(i))}, {"key", key.count(static_cast<int>(i)) > 0}});
+                OJson row = {{"label", d.label}, {"value", p.rating_i(static_cast<int>(i))}, {"key", key.count(static_cast<int>(i)) > 0}};
+                char dr[32] = "";
+                if (d.key == "speed") std::snprintf(dr, sizeof dr, "%.2f s 40", ms.forty);
+                else if (d.key == "acceleration") std::snprintf(dr, sizeof dr, "%.2f s 10-yd split", ms.split);
+                else if (d.key == "quickness") std::snprintf(dr, sizeof dr, "%.2f s short shuttle", ms.shuttle);
+                else if (d.key == "change_of_direction") std::snprintf(dr, sizeof dr, "%.2f s 3-cone", ms.cone);
+                else if (d.key == "strength") std::snprintf(dr, sizeof dr, "%d reps", ms.bench);
+                else if (d.key == "jumping") std::snprintf(dr, sizeof dr, "%.1f in vertical", ms.vertical);
+                else if (d.key == "arm_strength") std::snprintf(dr, sizeof dr, "%.0f mph", ms.mph);
+                if (dr[0]) row["drill"] = dr;
+                groups[d.groupLabel].push_back(row);
                 if (key.count(static_cast<int>(i))) ranked.push_back({p.ratings[i], d.label});
             }
             std::sort(ranked.begin(), ranked.end());
@@ -645,6 +675,7 @@ OJson profile_tab(const World& w, const std::string& id, const std::string& view
     } else if (kind == "staff") {
         const Staff& s = *find_staff(w, id);
         t["verdict"] = staff_grade(w, s, viewer);
+        t["body"] = body_json(s.body); // #184 3, 10, 16, 19, 94: shown on staff pages
         t["ratings"] = staff_ratings(w, s, viewer);
         t["traits"] = s.traits;
         if (!s.tendencies.empty() && is_coach_role(w, s.role)) {
@@ -707,7 +738,7 @@ OJson personality_tab(const World& w, const std::string& id, const std::string& 
         }
     } else if (kind == "staff") {
         const Staff& s = *find_staff(w, id);
-        t["personality"] = staff_personality(w, s);
+        t["personality"] = staff_personality(w, s, viewer);
         if (own_staff(s, viewer)) {
             t["morale"] = staff_morale_word(w, s);
             OJson why = OJson::array();
@@ -799,9 +830,9 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
             const Staff* g = nullptr;
             for (const auto& x : w.st.staff)
                 if (x.teamId == s->teamId && x.role == kGM) g = &x;
-            return g ? philosophy_tab(w, g->id) : OJson{{"note", "No philosophy on record"}};
+            return g ? philosophy_tab(w, g->id, viewer) : OJson{{"note", "No philosophy on record"}};
         }
-        return philosophy_tab(w, id);
+        return philosophy_tab(w, id, viewer);
     }
     if (tab == "deals") return deals_tab(w, id);
     if (tab == "resume") return OJson::parse(resume_json(w, id).dump());

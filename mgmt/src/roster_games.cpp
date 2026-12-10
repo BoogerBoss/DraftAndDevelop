@@ -8,6 +8,7 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/rng.h"
 
@@ -226,7 +227,30 @@ double claim_value(const World& w, const std::string& team, const Player& p)
     return w.value(p, team) - overMin * C.value("costPerMillion", 1.5);
 }
 
-bool blocking_claim(const World& w, const std::string& team, const Player& p, const std::vector<std::string>& interested, const std::vector<std::string>& order)
+double guessed_claim_want(const World& w, const std::string& team, const std::string& rival, const Player& p)
+{
+    const Json& C = RG(w).at("claims");
+    // the rival's healthy players at his group (depth and injuries are public), as `team` reads them
+    double worst = 1e9;
+    int n = 0;
+    for (const Player* q : w.on_team(rival, Status::Roster))
+        if (q->group == p.group && !w.injured(*q)) { worst = std::min(worst, w.value(*q, team)); ++n; }
+    const int minN = w.policy.minimumByGroup.count(p.group) ? w.policy.minimumByGroup.at(p.group) : 1;
+    // a need it just filled (a public signing) takes a clearly better player only, as the claim rule itself
+    const double margin = w.policy.claimMargin * (need_open(w, rival, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
+    const double cv = claim_value(w, team, p); // his value after his contract's cost, as `team` reads him
+    if (n < std::max(1, minN)) {
+        // short of its minimum there: the rival takes anyone worth the margin; `team` is only as sure of him as its read
+        const double sd = std::hypot(believed(w, team, p).overallSd, C.value("guessNoise", 3.0));
+        return 0.5 * std::erfc(-(cv - margin) / (std::max(0.1, sd) * std::sqrt(2.0)));
+    }
+    // full depth there: a rival rarely claims, however good he reads from outside (it knows its own players better and
+    // values an outside cut lower); measured at the cut-down, at most about one in ten
+    const double x = (cv - worst - margin - C.value("fullMid", 2.0)) / C.value("fullScale", 4.0);
+    return C.value("fullCap", 0.11) / (1.0 + std::exp(-x));
+}
+
+bool blocking_claim(const World& w, const std::string& team, const Player& p, const std::vector<std::string>& order, std::string* rival)
 {
     const Json& C = RG(w).at("claims");
     // cheap
@@ -234,14 +258,15 @@ bool blocking_claim(const World& w, const std::string& team, const Player& p, co
     if (auto c = w.waivedContracts.find(p.id); c != w.waivedContracts.end())
         if (const ContractYear* y = c->second.year(cap_season(w))) hit = y->base;
     if (static_cast<double>(hit) > C.value("cheapMax", 1.3) * static_cast<double>(minimum_salary(w, 0, cap_season(w)))) return false;
-    // a division rival just behind in the order wants him
+    // a division rival just behind in the order, guessed to want him at "Likely" or better (never read)
     const auto me = std::find(order.begin(), order.end(), team);
     if (me == order.end() || me + 1 == order.end()) return false;
     const std::string& next = *(me + 1);
-    if (std::find(interested.begin(), interested.end(), next) == interested.end()) return false;
     if (w.L.team(team).divisionId != w.L.team(next).divisionId) return false;
     const int comp = gm_trait(w, team, "competitiveness");
     if (comp <= 10) return false;
+    if (guessed_claim_want(w, team, next, p) < C.value("likelyAt", 0.65)) return false;
+    if (rival) *rival = next;
     Rng r = w.rng("block-claim|" + team + "|" + p.id);
     return r.chance(C.value("block", 0.25) * (comp - 10) / 10.0);
 }
@@ -259,9 +284,10 @@ bool would_stash(const World& w, const std::string& team, const Player& p)
 std::vector<std::string> likely_takers(const World& w, const std::string& fromTeam, const Player& p)
 {
     std::vector<std::pair<double, std::string>> v;
+    const double cv = claim_value(w, fromTeam, p);
     for (const auto& t : w.L.teams) {
         if (t.id == fromTeam) continue;
-        const double gap = claim_value(w, t.id, p) - weakest_at(w, t.id, p.group);
+        const double gap = cv - visible_weakest(w, fromTeam, t.id, p.group);
         if (gap > w.policy.claimMargin) v.push_back({gap, t.id});
     }
     std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
@@ -269,6 +295,27 @@ std::vector<std::string> likely_takers(const World& w, const std::string& fromTe
     const std::size_t n = static_cast<std::size_t>(RG(w).value("takers", 3));
     for (std::size_t i = 0; i < v.size() && i < n; ++i) out.push_back(v[i].second);
     return out;
+}
+
+double visible_weakest(const World& w, const std::string& viewer, const std::string& team, const std::string& group)
+{
+    double v = 1e9;
+    for (const Player* q : w.on_team(team, Status::Roster))
+        if (q->group == group && !w.injured(*q)) v = std::min(v, w.value(*q, viewer));
+    return v > 1e8 ? 0 : v;
+}
+
+double stash_return_estimate(const World& w, const std::string& team, const Player& p)
+{
+    const Json& S = RG(w).at("stash");
+    // the teams its staff think would want him: his value as they read him over the weakest they can see there
+    const double mine = w.value(p, team);
+    int rivals = 0;
+    for (const auto& t : w.L.teams)
+        if (t.id != team && mine > visible_weakest(w, team, t.id, p.group)) ++rivals;
+    // his loyalty: his own club knows him
+    const double c = S.value("comeBack", 0.8) + (personality_of(w, p, "loyalty") - 10) * S.value("perLoyalty", 0.02) - rivals * S.value("perRival", 0.06);
+    return std::clamp(c, S.value("min", 0.15), S.value("max", 0.95));
 }
 
 int stash_limit(const World& w) { return static_cast<int>(RG(w).at("stash").value("maxPerTeam", 6)); }

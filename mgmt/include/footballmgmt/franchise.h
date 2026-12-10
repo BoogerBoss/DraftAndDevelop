@@ -61,7 +61,31 @@ std::vector<Player*> keepers(World& w, const std::string& team, const std::strin
 std::string neediest_group(World& w, const std::string& team);
 // Fill the 53 from the practice squad or free agents (the neediest group first).
 void fill_active_roster(World& w, const std::string& team);
-// The lowest-value player the AI would cut to make room (never a locked or last-at-minimum player).
-Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint = "");
+// The lowest-value player the AI would cut to make room (never a locked or last-at-minimum player; with healthyOnly,
+// never an injured one: Rob 2026-12-08, room for cover never comes from releasing the hurt).
+Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint = "", bool healthyOnly = false);
+// Roster cover (Rob 2026-12-08; docs/design/roster-injury-methodology.md). Game day, after the injury report and before
+// the readiness roll: elevations by the doctor's odds, short groups first, then the total to the actives.
+void cover_game_day(World& w, const std::string& team, int week);
+// The Tuesday after a game: a group short of healthy players for a third straight game, with two out 2+ games, or with
+// no one left to elevate gets a promotion or a signing for the season (room from the least valuable healthy player).
+void cover_week(World& w, const std::string& team);
+// A lasting hole's choices (your to-do, Rob 2026-12-09): the practice squad's best there, then up to 2 more free agents
+// (the staff's pick among them first when it's a free agent). At most 3.
+std::vector<std::string> cover_options(World& w, const std::string& team, const std::string& group);
+// Who'd go to make room on a full 53 for cover at `group` (the least valuable healthy player, never one at `group`).
+Player* cover_room_candidate(World& w, const std::string& team, const std::string& group);
+// The move: room if the 53 is full, then the promotion or the signing (counted for the soak). "" or why not.
+std::string cover_sign(World& w, const std::string& team, const std::string& group, const std::string& playerId);
+// In season, daily: an AI practice squad below its size signs young players, the groups it keeps a body at first.
+void practice_squad_restock(World& w, const std::string& team);
+// Camp, every few days: an AI group too thin to practise signs camp bodies (a swap when the 90 are full).
+void camp_bodies(World& w, const std::string& team);
+// The regular-season week whose games are today (1-based), else 0.
+int game_week_today(const World& w);
+// A game day's morning (Rob 2026-12-08): every playing team's practice week and doctor's report, and the elevations.
+// Once a day: the game-day check-in runs it before your game so you set your 48 on the report; play_game_day runs it
+// otherwise. The readiness roll and the games come after.
+void game_day_morning(World& w);
 
 } // namespace fmgmt

@@ -19,7 +19,7 @@
      "A catch by {catcher}, {gain_size}.",
      "{qb} to {catcher}, {gain}.",
      "{catcher} catches it {zone}. {gain_said}."]},
-  {"id": "call.pass.short.tackled", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "yac": {"max": 2.5}, "has_tackler": 1, "gain": [0.5, 4.49], "roll": [0, 49]},
+  {"id": "call.pass.short.tackled", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "yac": {"max": 2.5}, "has_tackler": 1, "gain": [0.5, 4.49], "roll": [0, 49], "caught_by_other": 0}, "priority": -1,
    "lines": [
      "{catcher} {throw_where}. {tackler} drops him at once. {gain_said}.",
      "{qb} to {catcher}. {tackler} is right on him. {gain_said}.",
@@ -41,7 +41,7 @@
      "Completed underneath to {catcher}. {gain_said}.",
      "To {catcher} {zone}. {gain_said}.",
      "{qb} finds {catcher} underneath. {gain_said}."]},
-  {"id": "call.pass.quick_side", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "quick": 1, "zone": 2, "has_route": 1},
+  {"id": "call.pass.quick_side", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "quick": 1, "zone": 2, "has_route": 1, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "Quick to {catcher} {zone}. {gain_said}.",
      "{qb}, out fast to {catcher} on {route}. {gain_said}.",
@@ -85,7 +85,7 @@
      "{carrier} on fourth down... and he's stopped short!",
      "{carrier} needs the marker... {def.s} don't give it to him.",
      "Fourth down, {carrier}... short of the line to gain."]},
-  {"id": "call.pass.contested", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1}, "max_per_game": 4,
+  {"id": "call.pass.contested", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1, "gain": {"min": 4}}, "priority": -1, "max_per_game": 4,
    "lines": [
      "{catcher} fights for it... and comes down with it! {gain_said}.",
      "Contested... {catcher} wins it! {gain_said}.",
@@ -93,7 +93,7 @@
      "Tight window... {catcher} makes the catch anyway! {gain_said}.",
      "{qb} squeezes it in... {catcher} holds on! {gain_said}.",
      "{catcher} goes up in a crowd... and has it! {gain_said}."]},
-  {"id": "call.pass.contested.cov", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1, "has_coverer": 1}, "priority": 2,
+  {"id": "call.pass.contested.cov", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "contested": 1, "has_coverer": 1, "gain": {"min": 4}}, "priority": 1,
    "lines": [
      "{catcher} goes up with {coverer}... and takes it! {gain_said}.",
      "{coverer} right there... {catcher} holds on anyway! {gain_said}.",
@@ -238,14 +238,14 @@
      "Thrown for {target}, caught by {catcher}. {gain_said}.",
      "Meant for {target}, but {catcher} comes down with it. {gain_said}.",
      "{qb} looking for {target}... {catcher} ends up with it. {gain_said}.",
-     "{catcher} catches the one meant for {target}. {gain_said}."]},
+     "{catcher} catches the one meant for {target}. {gain_said}.", "{qb} throws for {target}... {catcher} grabs it instead. {gain_said}.", "Aimed at {target}, and {catcher} is the one who catches it. {gain_said}.", "{target} was the target. {catcher} has the ball. {gain_said}.", "{catcher}, not {target}, makes the catch. {gain_said}."]},
   {"id": "call.pass.td.late.home", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"completed": 1, "td": 1, "late_close": 1, "home_offense": 1}, "priority": 6,
    "lines": [
      "{qb} to {catcher}... touchdown! Listen to {off_city}!",
      "{catcher}! Touchdown! {off_city} is on its feet!",
      "Caught! Touchdown, {catcher}, and the home crowd erupts!",
      "{qb} finds {catcher}... touchdown {off.d}! What a roar in {off_city}!"]},
-  {"id": "call.pass.short.quick", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "quick": 1},
+  {"id": "call.pass.short.quick", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "quick": 1, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "Quick to {catcher} on {route}. {gain_said}.",
      "Out fast to {catcher}. {gain_said}.",
@@ -259,7 +259,7 @@
      "Fast release, {catcher} for {gain}.",
      "{qb} doesn't hold it. {catcher} on {route}. {gain_said}.",
      "{catcher} on {route}, quick. {gain_said}."]},
-  {"id": "call.pass.checkdown", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "throw_reason": 5},
+  {"id": "call.pass.checkdown", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "throw_reason": 5, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "{qb} checks it down to {catcher}. {gain_said}.",
      "Down to {catcher}, the outlet. {gain_said}.",
@@ -267,7 +267,7 @@
      "Nothing downfield. {qb} to {catcher}, {gain_size}.",
      "Check down to {catcher}. {gain_said}.",
      "{qb} settles for {catcher} underneath. {gain_said}."]},
-  {"id": "call.pass.short.loss", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "gain": {"max": -0.5}}, "priority": 1,
+  {"id": "call.pass.short.loss", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "gain": {"max": -0.5}, "caught_by_other": 0}, "priority": 0,
    "lines": [
      "{catcher} catches it behind the line. Dropped. {gain_said}.",
      "{qb} to {catcher}, swarmed. {gain_said}.",
@@ -276,7 +276,7 @@
      "{catcher} on {route}, and {def.s} are waiting. {gain_said}.",
      "{catcher} gets it and goes backwards. {gain_said}.",
      "Swarmed on the catch. {catcher}, {gain_said}."]},
-  {"id": "call.pass.short.yac", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "yac": {"min": 12}},
+  {"id": "call.pass.short.yac", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "yac": {"min": 12}, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "{catcher} on {route}... turns it up... still going! {gain_said}!",
      "Short one to {catcher}... and he takes off! {gain_said}!",
@@ -316,7 +316,7 @@
      "{catcher} with the catch, out of bounds. Clock stops. {gain_said}.",
      "Sideline throw to {catcher}, out of bounds. {gain_said}.",
      "{catcher} gets to the sideline. Clock stopped. {gain_said}."]},
-  {"id": "call.pass.near.first", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "near_line": 1, "first_down": 1}, "priority": 2,
+  {"id": "call.pass.near.first", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "near_line": 1, "first_down": 1, "caught_by_other": 0}, "priority": 1,
    "lines": [
      "{qb} to {catcher}... for {hedge}... and that's a first down.",
      "{catcher}, for {hedge}. The spot gives him the first.",
@@ -325,14 +325,14 @@
      "{catcher} stretches for {hedge}, and it's a first down.",
      "{qb} to {catcher} at the marker. For {hedge}... first down.",
      "{catcher} lunges for {hedge}. First down {off.d}."]},
-  {"id": "call.pass.near.short", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "near_line": 1, "first_down": 0}, "priority": 2,
+  {"id": "call.pass.near.short", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "near_line": 1, "first_down": 0, "caught_by_other": 0}, "priority": 1,
    "lines": [
      "{catcher} makes the catch for {hedge}... just short.",
      "{qb} to {catcher}, for {hedge}. Not quite to the marker.",
      "{catcher} lunges for {hedge}. Short.",
      "Caught, {catcher}, for {hedge}... a hair short.",
      "{catcher} for {hedge}. Close, but short of the marker."]},
-  {"id": "call.pass.third.conv.short", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "first_down": 1, "down": 3, "near_line": 0},
+  {"id": "call.pass.third.conv.short", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": {"max": 9}, "has_route": 1, "first_down": 1, "down": 3, "near_line": 0, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "Third down, {catcher} on {route}... first down!",
      "{qb} hits {catcher} on third down. Enough! {gain_said}.",
@@ -344,7 +344,7 @@
      "{qb} keeps the drive alive: {catcher} on {route}. {gain_said}.",
      "Third down, {qb} to {catcher}. That'll do it.",
      "First down {off.d}! {catcher} on {route}. {gain_said}."]},
-  {"id": "call.pass.third.conv.medium", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": [10, 19.99], "has_route": 1, "first_down": 1, "down": 3, "near_line": 0},
+  {"id": "call.pass.third.conv.medium", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "air_yards": [10, 19.99], "has_route": 1, "first_down": 1, "down": 3, "near_line": 0, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "Third down... {catcher} on {route}! First down! {gain_said}.",
      "{qb} to {catcher} on third down. The chains move. {gain_said}.",
@@ -420,14 +420,14 @@
      "{qb} gets rid of it with the rush closing.",
      "Pressure on {qb}... throwaway.",
      "{qb} won't take the sack. Throws it away."]},
-  {"id": "call.pass.screen.route", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "screen": 1, "has_route": 1, "air_yards": {"max": 9}},
+  {"id": "call.pass.screen.route", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "screen": 1, "has_route": 1, "air_yards": {"max": 9}, "caught_by_other": 0}, "priority": -1,
    "lines": [
      "Screen set... {catcher} has it. {gain_said}.",
      "{qb} lets the rush come. {catcher} on the screen. {gain_said}.",
      "{catcher} on {route}. {gain_said}.",
      "The screen to {catcher}, {gain_size}.",
      "{qb} dumps it over the rush to {catcher}. {gain_said}."]},
-  {"id": "call.pass.loss", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "screen": 1, "gain": {"max": -0.5}}, "priority": 2,
+  {"id": "call.pass.loss", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"has_target": 1, "completed": 1, "screen": 1, "gain": {"max": -0.5}, "caught_by_other": 0}, "priority": 1,
    "lines": [
      "Screen to {catcher}... {def.s} sniff it out. {gain_said}.",
      "{catcher} on the screen, swarmed. {gain_said}.",

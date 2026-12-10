@@ -150,6 +150,9 @@ struct AnalyticsStore {
     std::map<int, std::map<std::string, AnPlayerSeason>> players; // season -> player id
     std::map<int, std::map<std::string, AnTeamSeason>> teams;     // season -> team id
     std::map<int, std::map<std::string, float>> war;              // season -> player id -> WAR (B6)
+    // D3 surplus value (Rob 2026-12-01): season -> player id -> {WAR in dollars less his cap hit so far, $; his team's games}
+    std::map<int, std::map<std::string, std::pair<double, int>>> surplus;
+    std::map<int, double> winPrice;                               // season -> the league's market price of a win, $
     AnPercentiles now;                                            // the latest weekly percentiles
     std::vector<AnPercentiles> history;                           // the last few weeks' (B7's change over 4 weeks)
     std::vector<Tidbit> tidbits;                                  // the Tidbits log (every report's)

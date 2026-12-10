@@ -159,7 +159,6 @@ struct ContractFigures {
     std::vector<Money> fineMinicamp;
     int postJune1Designations = 2;
     bool minimumGrowsWithCap = false; // MG24P
-    int inSeasonChangeDeadlineWeek = 10;
 };
 
 struct MarketData {

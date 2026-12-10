@@ -135,11 +135,13 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
         ctx.known = known_of(*W, teamId, p.id);
     };
     std::vector<const Player*> prospects = st.draft_class();
+    const RatingRefs refs = prospects.empty() ? RatingRefs{} : rating_refs(pd, st.players); // #184 scout lines
     for (const Player* p : prospects) {
         const double base = W ? known_pct(*W, teamId, *p, TrFootball) : prospect_base_pct(fs, pd, *in.gen, *p, pubRank.count(p->id) ? pubRank[p->id] : 0);
         auto [pct, lead] = scouted(*p, base);
         if (in.lowCertainty && in.lowCertainty->count(p->id)) pct = clampi(roundi(base + (pct - base) * in.lowCertaintyMult), 0, 100); // #33 9: slower film
         AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, full, st.seed, st.season};
+        ctx.refs = &refs;
         tracks(*p, ctx);
         tk.players.push_back(assess(fs, pd, *p, ctx));
     }
@@ -189,6 +191,13 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
             if (!p || p->status == Status::DraftProspect || p->teamId == teamId) continue;
             const auto [pct, lead] = scouted(*p, W ? known_pct(*W, teamId, *p, TrFootball) : pro_floor_static(fs, *p));
             AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, true, st.seed, st.season};
+            if (W) { // the new-year reset (Rob 2026-12-07): the same read the AI has of him
+                const Json& SB = W->healthData.at("seasonBands");
+                ctx.othersOpen = others_new_year_open(*W, teamId, *p);
+                ctx.othersLean = SB.value("othersLean", 1.0);
+                ctx.othersWiden = others_new_year_widen(*W); // from the offseason programme
+                ctx.othersLast = p->prevOverall;
+            }
             tracks(*p, ctx);
             tk.players.push_back(assess(fs, pd, *p, ctx));
         }

@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <map>
 #include <string>
 #include <vector>
@@ -122,12 +124,27 @@ std::string wording(const RuleSet& rules, const Line& l)
 int run_booth(int games, int argc, char** argv)
 {
     bool why = false, per_rule = false;
+    // The golden set (tools/commentary/golden; output only, off by default): --booth-golden DIR writes every game's
+    // transcript to DIR/seed_<seed>.tsv; --booth-seeds A-B plays the game seeds A..B themselves (B-A+1 games) instead
+    // of the usual series; --booth-data DIR reads the line files from DIR (the diff tool's self-test).
+    std::string golden_dir, data_dir = FCALL_DATA_DIR;
+    long long seed_a = -1, seed_b = -1;
     for (int i = 1; i < argc; ++i) {
         why = why || !std::strcmp(argv[i], "--booth-why");
         per_rule = per_rule || !std::strcmp(argv[i], "--booth-rules"); // every rule's count, most heard first
+        if (!std::strcmp(argv[i], "--booth-golden") && i + 1 < argc) golden_dir = argv[i + 1];
+        if (!std::strcmp(argv[i], "--booth-data") && i + 1 < argc) data_dir = argv[i + 1];
+        if (!std::strcmp(argv[i], "--booth-seeds") && i + 1 < argc) {
+            const std::string r = argv[i + 1];
+            const std::size_t dash = r.find('-');
+            seed_a = std::atoll(r.substr(0, dash).c_str());
+            seed_b = dash == std::string::npos ? seed_a : std::atoll(r.substr(dash + 1).c_str());
+            games = static_cast<int>(seed_b - seed_a + 1);
+        }
     }
-    const RuleSet rules = load_rules();
+    const RuleSet rules = load_rules(data_dir);
     for (const std::string& e : rules.errors()) std::printf("line files: %s\n", e.c_str());
+    for (const std::string& e : rules.warnings()) std::printf("line files (warning): %s\n", e.c_str());
     if (!rules.errors().empty()) return 1;
     std::printf("Booth: %zu rules, %zu lines in data/commentary\n\n", rules.rules().size(),
                 [&] { std::size_t n = 0; for (const Rule& r : rules.rules()) n += r.response.lines.size(); return n; }());
@@ -144,13 +161,14 @@ int run_booth(int games, int argc, char** argv)
         GameSetup s;
         s.teams[0].name = "Home";
         s.teams[1].name = "Away";
-        s.seed = 51000ULL + std::uint64_t(g) * 977ULL;
+        s.seed = seed_a >= 0 ? std::uint64_t(seed_a + g) : 51000ULL + std::uint64_t(g) * 977ULL;
         BoothInfo info;
         info.team = {"Freedom", "Founders"};
         info.city = {"Boston", "Philadelphia"};
         info.seed = s.seed;
         placeholder_names(info);
         const Broadcast b = broadcast_game(s, rules, info);
+        if (!golden_dir.empty()) std::ofstream(golden_dir + "/seed_" + std::to_string(s.seed) + ".tsv", std::ios::binary) << golden_transcript(*b.booth, info);
         const auto& plays = b.game->plays();
         const auto& lines = b.booth->lines();
         if (g == 0) {

@@ -83,8 +83,12 @@ Json practice_season_summary(const World& w);
 // --- joint practices in camp (#19)
 // Books a partner (rules: partners, days, host at most one, travel tier; the partner's coach must work with
 // yours; the first camp slot both have free). "" = booked.
-std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host);
-// Camp opening: every team whose booking is delegated to the head coach (AI teams always) books 0-2 partners.
+// `chosen`: you booked it in the Preseason plan (Rob 2026-12-07: whoever you want; the other club doesn't refuse).
+std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host, bool chosen = false);
+// The Preseason plan's booking (the end of offseason programme day 1, preseason.h): every team whose booking is
+// delegated to the head coach (AI teams always) books 0-2 partners, around what's already booked.
 void joint_practices_book(World& w);
+// The two head coaches' relationship (09 5h, seeded): "liked", "neutral" or "hostile".
+std::string head_coach_relation(const World& w, const std::string& a, const std::string& b);
 
 } // namespace fmgmt

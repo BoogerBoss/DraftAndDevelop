@@ -3,7 +3,7 @@
 // Mentees: accrued seasons <= menteeSeasons or age <= menteeAge (roster or practice squad). Mentors: menteeSeasons+
 // years in the league >= mentorSeasons, olderBy+ years older, on the 53. Rooms are the nine position groups. No caps:
 // a mentor can take any number of mentees, each extra one diluting (dilution[i]; the last repeats). A Hostile tie
-// can't be assigned; Wary x wary. Effectiveness (0-1): weights on the mentor's leadership (rating 30-95),
+// can't be assigned; Wary x wary. Effectiveness (0-1): weights on the mentor's leadership (trait 5-19, #184),
 // professionalism, years (tapering at yearsTaper), his tier and captaincy, career success (Pro Bowls, All-Pros);
 // x tier multiplier, x the mentee's coachability (0.5 + c / 20), x (1 - egoPer x (ego - 10)) above 10, x the tie
 // (Good / Close), x heir (a mentor with ego heirEgo+ training a younger man at his position who rates within
@@ -22,7 +22,7 @@
   // across rooms or when the mentee rates above the mentor); room = room x (the room's voice-weighted mean of
   // players with more seasons - his) (voices 4 / 2 / 1 / 0, practice-squad veterans half); team = team x (the Team
   // leaders' mean - his). All sources summed, then held to the per-season limit by age; no career limit.
-  "drift": { "traits": ["work_ethic", "professionalism", "competitiveness", "resilience", "coachability", "ego", "media"],
+  "drift": { "traits": ["work_ethic", "professionalism", "competitiveness", "resilience", "coachability", "ego", "media", "leadership", "motor"], // #184 75, 80
              "mentor": 0.10, "room": 0.04, "team": 0.015, "acrossRooms": 0.5, "aboveMentor": 0.5,
              "roomVoices": { "leader": 4, "voice": 2, "core": 1, "low": 0 }, "practiceSquadVeteran": 0.5,
              "limits": [[22, 1.25], [24, 1.0], [25, 0.5], [27, 0.25], [30, 0.15], [99, 0.05]] },

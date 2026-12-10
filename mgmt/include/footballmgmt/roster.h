@@ -22,6 +22,7 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
 // roster doesn't block it: the poaching team cuts to make room if he accepts). (poach_player signs him; roster_games.h's poach_offer runs the keep window and his choice first.)
 std::string poach_blocked(const World& w, const std::string& team, const std::string& id);              // another team's PS -> our 53
 std::string elevate_player(World& w, const std::string& team, const std::string& id);            // PS -> game day
+std::string unelevate_player(World& w, const std::string& team, const std::string& id);          // takes an elevation back (game-day check-in)
 std::string place_on_reserve(World& w, const std::string& team, const std::string& id, Reserve list, bool designateForReturn = false);
 std::string activate_from_reserve(World& w, const std::string& team, const std::string& id);
 std::string set_protected(World& w, const std::string& team, const std::vector<std::string>& ids); // all indefinitely
@@ -48,6 +49,8 @@ struct GameDay {
     int offensiveLinemen = 0;
 };
 GameDay game_day_actives(const World& w, const std::string& team);
+// The head coach's 48 (the policy minimums first, then the best), whatever you set (Rob 2026-12-08: the check-in's proposal).
+GameDay staff_game_day_actives(const World& w, const std::string& team);
 
 // --- legality: every problem in the world right now (empty = legal). Used by tests every simulated day.
 std::vector<std::string> check_rosters(const World& w);

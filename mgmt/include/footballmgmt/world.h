@@ -19,6 +19,7 @@
 #include "footballmgmt/fog.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/leaguegen.h"
+#include "footballmgmt/preseason.h"
 #include "footballmgmt/season.h"
 #include "footballmgmt/staff.h"
 #include "footballmgmt/scheme_types.h"
@@ -228,6 +229,7 @@ struct GateRecord {
     int day = 0;
     std::string opponent;
     bool playoff = false;
+    bool preseason = false; // Rob 2026-12-07: a preseason gate (its revenue counts; it isn't a regular-season crowd)
     double price = 1, attendance = 0, capacity = 0, ticketsM = 0, suitesM = 0, concessionsM = 0, atmosphere = 0;
 };
 struct BusinessBooks {
@@ -465,6 +467,9 @@ struct PlayerFile {
     bool psProtected = false;
     int psProtectThroughWeek = -1;     // queue 7 (weekly rule): the last week he's protected (kProtectIndefinitely: no end)
     int poachedLockUntil = -1;         // poached PS player: kept / paid on the active roster until this day
+    int tradedInDay = -1;              // the day a trade brought him to his team (the recently acquired premium, Rob 2026-12-07)
+    int preSeason = -1, preGames = 0;  // his preseason line (Rob 2026-12-07): the season it's for, games played
+    double preSnaps = 0, preProduction = 0; // preseason snaps (game-equivalents) and production
     std::string waivedBy;              // team that put him on waivers
     std::string lastTeam;              // the last team that released him
     bool junior = false;               // draft prospects: an underclassman who may return to school
@@ -581,8 +586,10 @@ struct Transaction {
     int day = 0;
     std::string teamId, kind, playerId, detail, otherTeamId;
     // AV8 (#10 section 3): the real reason (data/ai/reasons.json code), who decided (the GM's staff id), the philosophy
-    // lean that tipped it (a #24 label, "" if none) and the public line in words; old entries read "unknown"
-    std::string reason, decider, lean, line;
+    // lean that tipped it (a #24 label, or #125's hot-seat response; "" if none) and the public line in words; old
+    // entries read "unknown". The fog (Rob 2026-12-06): only `line` (the facts) is public; reason, decider, lean and
+    // `why` (the reason and lean in words) are debug, for tracking why the AI decided, and never on a player screen.
+    std::string reason, decider, lean, line, why;
 };
 
 // #36 section 3b: a scouting job (scoutjobs.h). Types: players | list | roster | search | region | draft_part | gems.
@@ -632,6 +639,19 @@ struct DirectionChange {
     int day = 0;
     std::string id, by; // by: you | ai | ai-deadline
 };
+// #125 an AI GM on the hot seat (hot_seat.h): his response ("" none | all_in | hold_steady | play_safe | reset), how
+// strongly his make-up points to it (0.5-1), when it was rolled, and the GM it belongs to (a new GM starts clean)
+struct HotSeatState {
+    std::string gm, response;
+    double lean = 0, pressure = 0; // pressure: today's (hot_seat_daily), read by the levers
+    int since = -1, rolledSeason = -1;
+};
+struct HotSeatRecord { // #125 soak: one hot GM's season
+    int season = 0;
+    std::string team, response;
+    double win = 0, winNext = -1;
+    int deadlineBuys = 0, topPicks = 0;
+};
 struct TeamFile {
     std::string id;
     // #41: media approval as fading event reasons (results, incidents, press, stories, the PR director); the incidents
@@ -642,11 +662,19 @@ struct TeamFile {
     // #80 team direction (direction.h): win_now | contending | retool | rebuild | blow_it_up ("" = none: the GM's lean)
     std::string direction, directionRead;        // the real one, the media's read of it
     int directionSince = 0;                      // the season a Rebuild / Blow it up was declared (the owner's patience)
+    double directionPatience = 1.0;              // #125 Q6: the share of that patience that counts (declared at Low 0.5, Very low 0.25)
+    HotSeatState hotSeat;                        // #125
     int directionChanges = 0, directionChangeSeason = 0;
     std::vector<DirectionChange> directionHistory;
     int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
     int cutdownDesignationsUsed = 0;
     int elevatedThisGame = 0;
+    std::map<std::string, int> coverStreak; // games running a group has been short and covered by elevations (Rob 2026-12-08)
+    // Your game-day actives (Rob 2026-12-08): the 48 you set at the game-day check-in (activesDay = the game's day), or
+    // the head coach's every week when activesOwned is false. Elevated practice-squad players are part of it.
+    bool activesOwned = false;
+    int activesDay = -1;
+    std::vector<std::string> actives;
     int lastPoachDay = -100;
     // #40 A2 the expiring-contracts stop: the team's decision for each expiring player this league year
     // (player -> re-sign | tag | tender | let walk), cleared at the new league year
@@ -699,7 +727,8 @@ struct TeamFile {
     std::map<std::string, std::string> hurtCalls;
     // #19 joint practices (this camp): booked partners; the booking is delegated to the head coach by default
     std::vector<JointBooking> joint;
-    bool jointDelegated = true;
+    bool jointDelegated = true;        // the head coach books the joint practices (you, from the Preseason plan: false once you book or cancel one)
+    int preseasonPlanSeason = -1;      // the season you made picks in the Preseason plan (Rob 2026-12-07)
     std::map<std::string, double> jointScouted;  // #19: other teams' players -> % scouted added in joint practices (this camp)
     std::vector<PracticeWeekLog> practiceLog;   // this season's weeks
     // MG26
@@ -736,10 +765,18 @@ struct RosterPolicy {
     int offseasonFloor = 70; // London fix: from the draft to the cut-down an AI team keeps at least this many (and every group's minimum)
     double injuriesPerTeamPerGame = 1.6;
     std::vector<std::pair<int, double>> injuryGamesOut;
+    Json cover; // the roster-cover methodology (Rob 2026-12-08; docs/design/roster-injury-methodology.md): policy.json "cover"
 };
 RosterPolicy load_roster_policy(const DataDir& dir);
 
 struct TradeProposal; // trades.h
+// Roster cover (Rob 2026-12-09, methodology section 9): a move the staff would make for a team, which a game session
+// can hold for the user. ir: put the hurt player (playerId) on IR. sign: fill a lasting hole at `group`; playerId is the
+// staff's pick, options every choice offered (his practice squad first, then free agents).
+struct CoverMove {
+    std::string kind, team, playerId, group;
+    std::vector<std::string> options;
+};
 // #81 A3 (fa_pool.h): a shortlist; the defaults are free_agents, prospects and emergency, plus lists you make (custom)
 struct Shortlist {
     struct Entry {
@@ -1106,6 +1143,10 @@ public:
     int unsignedRetired = 0, unsignedRetired31 = 0;
     int futuresSigned = 0, futuresFromPool = 0, futuresTeams = 0;
     int offseasonFloorSignings = 0; // London fix (soak)
+    // roster cover (Rob 2026-12-08; soak counters, running totals; dressed: actives a regular-season team-game -> count)
+    int coverTeamGames = 0, coverElevations = 0, coverPromoted = 0, coverSigned = 0, coverReleased = 0, coverStashed = 0;
+    int psRestocked = 0, campBodies = 0, campSwaps = 0, irPlacedInSeason = 0, heldWeeks = 0, heldPlayers = 0;
+    std::map<int, int> dressed;
     // queue 20 nagging injuries, soak counters (games are spell lengths, injury day to healthy)
     int minorModInjuries = 0, nagRolled = 0, nagExtensions = 0, nagAggravated = 0, nagSpellsPlayed = 0, nagSpellsRested = 0, minorModSpells = 0;
     double nagGamesPlayed = 0, nagGamesRested = 0, nagStartPlayed = 0, nagStartRested = 0, longestMinorModSpell = 0;
@@ -1118,6 +1159,8 @@ public:
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
     int nextOfferId = 0;
     std::string userTeam;
+    bool depthGameDay = false;
+    int morningDay = -1; // the game-day morning (the doctor's report, the practice week, elevations) ran today (Rob 2026-12-08) // a game day's charts are up (depth.h GameDayCharts): your chart's holes are covered for the game
     // #40 A11 the delegated GM's limits per team (deals beyond come to you)
     struct DelegationLimits {
         bool on = true;
@@ -1164,7 +1207,7 @@ public:
         std::vector<std::string> givePlayers, getPlayers, givePicks, getPicks; // trades: the whole deal (the line's player included)
         int years = 0;                 // extend / sign
         Money apy = 0, bonus = 0;      // extend / sign; rework: apy = the raise, bonus = added guarantee
-        Money amount = 0;              // restructure: the base converted
+        Money amount = 0;              // restructure: the base converted; rework: a pay cut a year (#40, needs his yes)
         int voidYears = 0;
         std::string tagKind = "franchise";
         std::string who = "me";        // me | delegate
@@ -1201,7 +1244,13 @@ public:
     std::map<std::string, std::string> stashes; // A2: player cut to stash -> the team hoping to bring him back
     // soak (#58 checks), running totals
     int poachOffersMade = 0, poachKept = 0, poachKeptPromoted = 0, poachKeptRaised = 0, poachTaken = 0;
-    int stashCount = 0, stashReturned = 0, stashLost = 0, stashClaimed = 0, blockClaims = 0;
+    int stashCount = 0, stashReturned = 0, stashLost = 0, stashClaimed = 0, blockClaims = 0, blockClaimsWasted = 0;
+    // #125 soak: responses rolled, hot GMs a regular-season day (sum, days, most at once), team-seasons and those with
+    // no first- or second-round pick, and each hot GM's season
+    std::map<std::string, int> hotSeatRolls;
+    long long hotSeatTeamDays = 0;
+    int hotSeatDays = 0, hotSeatMax = 0, hotSeatTeamSeasons = 0, hotSeatStripped = 0;
+    std::vector<HotSeatRecord> hotSeatLog;
     int cutdownClaims = 0, cutdownClaimsTopNeed = 0;
     std::map<std::string, std::vector<double>> agentInflation; // soak: opening inflation by style
     int agentLeaks = 0, agentLeaksAccurate = 0, agentLeaksHonest = 0, agentLeaksHonestAccurate = 0; // soak
@@ -1246,6 +1295,9 @@ public:
         double read = 0, centre = 0, truth = 0;
     };
     std::vector<Acquisition> acquisitions;
+    std::vector<PreseasonGame> preseason; // this season's preseason games (Rob 2026-12-07; preseason.h)
+    int preseasonBookedSeason = -1;       // the season the head coaches booked (the Preseason plan closed)
+    int preseasonSeason = -1;
     std::map<int, Json> fogReports;                         // FS10 (#25, #36): draft-day coverage, bands at weeks 4 / 9 / season end, the reopen
     std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft
     std::map<std::string, std::set<std::string>> outliers;  // progression soak (#2 section 5): kind -> players seen
@@ -1330,6 +1382,8 @@ public:
     // ui-prototype: free-agent bidding - true = `team`'s own staff don't make or raise its offer to this player (the
     // human has taken that bid over). Only that team: other teams still bid.
     std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
+    // ui-prototype: roster cover (Rob 2026-12-09) - true = the move waits for the human (a to-do); false = the staff make it
+    std::function<bool(World&, const CoverMove&)> coverGate;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

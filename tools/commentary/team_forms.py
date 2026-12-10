@@ -134,6 +134,8 @@ def main():
     write = "--write" in sys.argv
     counts, review = Counter(), []
     for f in sorted(LINES.glob("*.json")):
+        if f.name == "check_exceptions.json":  # (the loader's exceptions, no lines)
+            continue
         raw = f.read_text(encoding="utf-8")
         j = json.loads(raw)
         new = walk(j, counts, review, f.name)

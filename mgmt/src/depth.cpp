@@ -1,4 +1,5 @@
 #include "footballmgmt/depth.h"
+#include "footballmgmt/roster.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
 #include "footballmgmt/direction.h"
@@ -95,10 +96,26 @@ const char* side_rating(const std::string& side) { return side == "offence" ? "o
 std::vector<const Player*> available(const World& w, const std::string& team)
 {
     std::vector<const Player*> out;
+    // a game day with your 48 set (Rob 2026-12-08): the chart is drawn from them only
+    if (const TeamFile& tf = w.teams.at(team); w.depthGameDay && tf.activesDay == w.today && !tf.actives.empty()) {
+        for (const auto& id : game_day_actives(w, team).actives) out.push_back(w.player(id));
+        return out;
+    }
     for (const Player* p : w.on_team(team, Status::Roster))
         if (!w.injured(*p)) out.push_back(p);
     for (const Player* p : w.on_team(team, Status::PracticeSquad))
         if (w.files.at(p->id).elevated && !w.injured(*p)) out.push_back(p);
+    return out;
+}
+
+// away from a game day a chart lists who holds each place, injured or not (the game day skips the unavailable)
+std::vector<const Player*> chart_pool(const World& w, const std::string& team)
+{
+    if (w.depthGameDay) return available(w, team);
+    std::vector<const Player*> out;
+    for (const Player* p : w.on_team(team, Status::Roster)) out.push_back(p);
+    for (const Player* p : w.on_team(team, Status::PracticeSquad))
+        if (w.files.at(p->id).elevated) out.push_back(p);
     return out;
 }
 
@@ -146,6 +163,48 @@ const DepthSlot* slot_of(const World& w, const std::string& team, const std::str
 bool on_team_now(const World& w, const std::string& team, const Player* p)
 {
     return p && p->teamId == team && (p->status == Status::Roster || p->status == Status::PracticeSquad || p->status == Status::Reserve);
+}
+
+// Rob 2026-12-07: your chart keeps its order; a player who left the team leaves a blank spot ("", trailing ones
+// dropped); the playbook's packages and slots are always there (an empty one is a hole)
+void keep_owned(World& w, const std::string& team)
+{
+    TeamDepth& td = w.teams[team].depth;
+    for (auto& [pk, slots] : td.chart)
+        for (auto& [sl, ids] : slots) {
+            for (std::size_t i = 0; i < ids.size(); ++i) {
+                if (ids[i].empty()) continue;
+                const Player* p = w.player(ids[i]);
+                if (on_team_now(w, team, p)) continue;
+                note(td, (p ? p->name() : ids[i]) + " left the team: a blank spot at " + pk + "/" + sl + " #" + std::to_string(i + 1));
+                ids[i].clear();
+            }
+            while (!ids.empty() && ids.back().empty()) ids.pop_back();
+        }
+    for (const auto& pk : team_packages(w, team))
+        for (const auto& s : pk.slots) td.chart[pk.id][s.id];
+}
+
+// the roster a head coach's chart was built for (a move: a signing, release, trade, call-up; not an injury: the chart
+// keeps an injured starter in his place)
+std::uint64_t roster_key(const World& w, const std::string& team)
+{
+    std::string k;
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        k += p->id;
+        k += ',';
+    }
+    for (const Player* p : w.on_team(team, Status::PracticeSquad))
+        if (w.files.at(p->id).elevated) {
+            k += p->id;
+            k += '^';
+        }
+    for (const auto& pk : team_packages(w, team)) { // a new playbook's packages and slots
+        k += pk.id;
+        for (const auto& sl : pk.slots) { k += ':'; k += sl.id; }
+        k += ';';
+    }
+    return Rng::hash(k);
 }
 
 // the base package of a side (the biggest share): auto starter changes are counted there
@@ -207,11 +266,29 @@ void prune_pins(World& w, const std::string& team)
 void build_depth_chart(World& w, const std::string& team)
 {
     TeamDepth& td = w.teams[team].depth;
+    if (td.owned && !w.depthGameDay) { keep_owned(w, team); return; } // your chart stays as you set it (Rob 2026-12-07)
     if (!td.overrides.empty()) migrate_depth_overrides(td);
     prune_pins(w, team);
+    // a game day with your chart: your order as Locked pins (for this build only); the head coach covers the holes and
+    // the injured (an unavailable pinned player waits and the next one moves up)
+    const bool coverOwned = td.owned;
+    const std::vector<DepthPin> ownPins = td.pins;
+    if (coverOwned)
+        for (const auto& [pk, slots] : td.chart)
+            for (const auto& [sl, ids] : slots)
+                for (std::size_t i = 0; i < ids.size(); ++i)
+                    if (!ids[i].empty()) {
+                        DepthPin pin;
+                        pin.package = pk;
+                        pin.slot = sl;
+                        pin.player = ids[i];
+                        pin.rank = static_cast<int>(i);
+                        pin.locked = true;
+                        td.pins.push_back(pin);
+                    }
     const auto oldIncumbent = td.incumbent;
     td.chart.clear();
-    const auto pool = available(w, team);
+    const auto pool = chart_pool(w, team); // (Rob 2026-12-07: off a game day, injured players keep their places)
     auto in_pool = [&](const Player* p) { return p && std::find(pool.begin(), pool.end(), p) != pool.end(); };
     // #95 T5: the head coach's patience: how long a starter keeps his job, how slowly a rookie gets one
     const int patience = coach_tendency(w, team_coach(w, team, "Head coach"), "patience");
@@ -296,8 +373,12 @@ void build_depth_chart(World& w, const std::string& team)
                 if (pick) {
                     list.push_back(pick->id);
                     starters.insert(pick->id);
-                    if (bases.count(pk.id) && incP && pick != incP && in_pool(incP)) ++w.depthAutoChanges[w.year.season][team];
-                    td.incumbent[key] = pick->id;
+                    // the job is settled on a game day (Rob 2026-12-07: between games the chart only shows who'd start, an
+                    // injured starter in his place); counted in the regular season only
+                    if (w.depthGameDay || !incP) {
+                        if (w.depthGameDay && bases.count(pk.id) && incP && pick != incP && in_pool(incP) && w.part() == "regular") ++w.depthAutoChanges[w.year.season][team];
+                        td.incumbent[key] = pick->id;
+                    }
                 }
             }
             take_pins();
@@ -315,15 +396,127 @@ void build_depth_chart(World& w, const std::string& team)
                 if (list.size() == 1) starters.insert(p->id);
             }
             take_pins();
-            if (!autoStarter) td.incumbent.erase(key);
+            if (!autoStarter && w.depthGameDay) td.incumbent.erase(key);
         }
     }
+    if (coverOwned) td.pins = ownPins;
     td.builtDay = w.today;
+    td.builtKey = roster_key(w, team);
 }
 
 void build_all_depth_charts(World& w)
 {
     for (const auto& t : w.L.teams) build_depth_chart(w, t.id);
+}
+
+GameDayCharts::GameDayCharts(World& world) : w(world)
+{
+    if (w.depthGameDay) return; // already inside one
+    active = true;
+    w.depthGameDay = true;
+    for (const auto& [id, tf] : w.teams)
+        if (tf.depth.owned) kept[id] = tf.depth;
+}
+
+GameDayCharts::~GameDayCharts()
+{
+    if (!active) return;
+    w.depthGameDay = false;
+    for (auto& [id, d] : kept) {
+        TeamDepth& td = w.teams[id].depth;
+        // your chart back as you left it; what the day added (notes, injury limits) stays
+        d.notes = td.notes;
+        d.outSince = td.outSince;
+        d.aiLimitGames = td.aiLimitGames;
+        d.snapLimits = td.snapLimits;
+        td = d;
+        keep_owned(w, id);
+    }
+}
+
+std::vector<std::pair<std::string, std::string>> depth_holes(const World& w, const std::string& team)
+{
+    std::vector<std::pair<std::string, std::string>> out;
+    const TeamDepth& td = w.teams.at(team).depth;
+    for (const auto& pk : team_packages(w, team)) {
+        const auto it = td.chart.find(pk.id);
+        for (const auto& s : pk.slots) {
+            bool hole = it == td.chart.end();
+            if (!hole) {
+                const auto jt = it->second.find(s.id);
+                hole = jt == it->second.end() || jt->second.empty() || jt->second.front().empty();
+            }
+            if (hole) out.push_back({pk.id, s.id});
+        }
+    }
+    return out;
+}
+
+std::string depth_place(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank, const std::string& playerId)
+{
+    if (!w.teams.count(team)) return "unknown team";
+    const DepthSlot* sl = slot_of(w, team, package, slot);
+    if (!sl) return "no " + package + "/" + slot + " in your playbook";
+    const Player* p = w.player(playerId);
+    if (!on_team_now(w, team, p)) return "he isn't on your team";
+    bool fits = can_play(w, *p, sl->role);
+    if (!fits && w.depthData.fallbackGroups.count(sl->role))
+        for (const auto& g : w.depthData.fallbackGroups.at(sl->role)) fits = fits || p->group == g;
+    if (!fits) return p->name() + " can't play " + sl->role;
+    if (rank < 0 || rank >= w.depthData.depth) return "pick a place from 1 to " + std::to_string(w.depthData.depth);
+    auto& list = w.teams[team].depth.chart[package][slot];
+    list.erase(std::remove(list.begin(), list.end(), playerId), list.end());
+    while (static_cast<int>(list.size()) < rank) list.push_back("");
+    const auto at = list.begin() + rank;
+    if (at != list.end() && at->empty()) *at = playerId;
+    else {
+        list.insert(at, playerId);
+        // the one pushed down fills the first blank below him; past the chart's depth the last one comes off this slot
+        for (std::size_t i = static_cast<std::size_t>(rank) + 1; i < list.size(); ++i)
+            if (list[i].empty()) {
+                list.erase(list.begin() + static_cast<std::ptrdiff_t>(i));
+                break;
+            }
+    }
+    while (static_cast<int>(list.size()) > w.depthData.depth) list.pop_back();
+    while (!list.empty() && list.back().empty()) list.pop_back();
+    return "";
+}
+
+std::string depth_blank(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank)
+{
+    if (!w.teams.count(team)) return "unknown team";
+    if (!slot_of(w, team, package, slot)) return "no " + package + "/" + slot + " in your playbook";
+    auto& list = w.teams[team].depth.chart[package][slot];
+    if (rank < 0 || rank >= static_cast<int>(list.size())) return "";
+    list[static_cast<std::size_t>(rank)].clear();
+    while (!list.empty() && list.back().empty()) list.pop_back();
+    return "";
+}
+
+void depth_delegate(World& w, const std::string& team, bool toHeadCoach)
+{
+    TeamDepth& td = w.teams[team].depth;
+    if (td.owned == !toHeadCoach) return;
+    td.owned = !toHeadCoach;
+    if (toHeadCoach) {
+        build_depth_chart(w, team);
+        note(td, "Head coach took over the chart");
+        w.log_tx(team, "depth_delegated", "", "the head coach keeps the depth chart");
+    } else {
+        keep_owned(w, team);
+        note(td, "You took the chart back");
+        w.log_tx(team, "depth_taken_back", "", "you keep the depth chart");
+    }
+}
+
+void depth_daily(World& w)
+{
+    for (const auto& t : w.L.teams) {
+        TeamDepth& td = w.teams[t.id].depth;
+        if (td.owned) keep_owned(w, t.id);
+        else if (roster_key(w, t.id) != td.builtKey) build_depth_chart(w, t.id);
+    }
 }
 
 namespace {
@@ -565,6 +758,7 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
             if (s->second.size() > 1) out[s->second[1]] += pk.share * rot;
         }
     }
+    out.erase(""); // a blank spot on your chart (Rob 2026-12-07)
     for (auto& [id, v] : out) v = std::min(1.0, v);
     return out;
 }
@@ -590,6 +784,7 @@ std::map<std::string, std::map<std::string, double>> role_snap_shares(const Worl
             if (s->second.size() > 1) out[s->second[1]][sl.role] += pk.share * rot;
         }
     }
+    out.erase(""); // a blank spot on your chart (Rob 2026-12-07)
     return out;
 }
 

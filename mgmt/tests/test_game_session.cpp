@@ -20,6 +20,20 @@ SessionOptions opts(std::uint64_t seed, bool sim = true)
     return o;
 }
 
+// Continue until a stop of this kind, taking the staff's 48 at each game-day check-in and handing a chart with holes
+// to the head coach (other to-dos are left alone). Bounded: a hold that never clears fails the test
+// instead of looping (an unbounded loop here once ate the machine's memory, 2026-12-08).
+void reach(GameSession& s, StopKind kind, int maxStops = 400)
+{
+    for (int i = 0; i < maxStops && s.stop().kind != kind; ++i) {
+        const Stop st = s.advance();
+        if (st.kind == StopKind::DepthChart) s.delegate_depth(true);
+        for (const auto& t : s.todos())
+            if (t.open && t.kind == "actives") s.todo_accept(t.id);
+    }
+    REQUIRE_MESSAGE(s.stop().kind == kind, "never reached " << std::string(to_string(kind)) << "; held at " << s.stop().label);
+}
+
 } // namespace
 
 TEST_CASE("game session: a league year stops at every default and hard stop, and nowhere else [slow]")
@@ -45,12 +59,17 @@ TEST_CASE("game session: a league year stops at every default and hard stop, and
             for (int d : hardDays)
                 if (d <= got.day) CHECK_MESSAGE(visited.count(d), "skipped the hard stop on " << date_label(d));
         // the next-stop box said where it would pause (no decision appeared on the way)
-        if (got.kind != StopKind::Saturday && s.open_decisions() == 0) CHECK(predicted.day == got.day);
+        // (a career stop - an approach, an interview, an offer - comes unannounced, like a decision)
+        if (got.kind != StopKind::Saturday && got.kind != StopKind::Career && s.open_decisions() == 0)
+            CHECK_MESSAGE(predicted.day == got.day, "predicted " << std::string(to_string(predicted.kind)) << ", stopped at " << got.label);
         kinds.insert(got.kind);
         // keep decisions from piling up: take the staff's word
         for (const auto& t : s.todos())
             if (t.open) s.todo_accept(t.id);
+        kinds.insert(s.stop().kind); // after the check-in's 48: game day
     }
+    for (StopKind k : {StopKind::CheckIn})
+        CHECK_MESSAGE(kinds.count(k), "never stopped at " << std::string(to_string(k)));
     for (StopKind k : {StopKind::FreeAgency, StopKind::Draft, StopKind::Cutdown, StopKind::GameDay, StopKind::MondayRecap, StopKind::TradeDeadline, StopKind::Playoffs})
         CHECK_MESSAGE(kinds.count(k), "never stopped at " << std::string(to_string(k)));
     // a regular season is 3 stops a week or so, not one a day
@@ -63,7 +82,7 @@ TEST_CASE("game session: the sim plays the games; the placeholder stays availabl
     GameSession sim(opts(7202, true));
     GameSession ph(opts(7202, false));
     for (GameSession* s : {&sim, &ph})
-        while (s->stop().kind != StopKind::MondayRecap) s->advance();
+        reach(*s, StopKind::MondayRecap);
     CHECK(sim.engine().gamesPlayed > 0);
     CHECK(ph.engine().gamesPlayed == 0);
     REQUIRE(sim.last_game());
@@ -74,7 +93,7 @@ TEST_CASE("game session: the sim plays the games; the placeholder stays availabl
 TEST_CASE("game session: commands - depth chart, sign and release")
 {
     GameSession s(opts(7203, false));
-    while (s.stop().kind != StopKind::Cutdown) s.advance(); // the cut-down fills the market
+    reach(s, StopKind::Cutdown); // the cut-down fills the market
     s.advance();
     World& w = s.w();
     const std::string me = s.team();
@@ -162,4 +181,106 @@ TEST_CASE("game session: the next-stop line names the stop and the days to it")
     CHECK(line.find("Next stop: ") == 0);
     CHECK(line.find(std::to_string(n.day - s.w().today) + " day") != std::string::npos);
     CHECK(!s.next_stop_detail().empty());
+}
+
+// ---------------------------------------------------------------- your seat and your deals (Rob 2026-12-09)
+
+#include <cstdio>
+#include <filesystem>
+
+#include "footballmgmt/owner.h"
+#include "footballmgmt/seat.h"
+
+TEST_CASE("game session: fired, nothing holds for you; the job market's commands take you to a new club and the session follows [slow]")
+{
+    GameSession s(opts(7211, false));
+    World& w = s.w();
+    const std::string first = s.team();
+    REQUIRE(s.in_seat());
+    s.advance(); // your career in the seat starts with the league's first day
+    REQUIRE(seat_holder(w, first) == "you");
+    // you and another club's GM fired at the league year's start: an opening, the guarantee's direct offer due
+    std::string other;
+    for (const auto& t : w.L.teams)
+        if (t.id != first && other.empty()) other = t.id;
+    w.teams.at(other).owner.spellWarned = true;
+    fire_gm(w, other, "test");
+    w.teams.at(first).owner.spellWarned = true;
+    fire_gm(w, first, "test");
+    w.you.directDue = true;
+    s.advance();
+    CHECK_FALSE(s.in_seat());
+    CHECK(s.team() == first); // your last club, for its views
+    CHECK_FALSE(w.teams.at(first).depth.owned);  // its head coach's chart now
+    CHECK_FALSE(w.teams.at(first).activesOwned);
+    // the market: express interest, answer the owner, take the first offer at your price
+    // (a club's search opens once its season is over)
+    std::string took;
+    std::set<std::string> asked;
+    bool sawOpening = false;
+    for (int i = 0; i < 400 && took.empty(); ++i) {
+        for (const auto& t : s.job_openings()) {
+            sawOpening = true;
+            if (asked.insert(t).second) s.job_interest(t);
+        }
+        for (const auto& iv : s.job_interviews()) {
+            std::map<std::string, std::string> a;
+            for (const auto& q : iv.questions)
+                for (const auto& qq : w.dir.cached("owner/interviews.json").at("questions"))
+                    if (qq.at("id").get<std::string>() == q) a[q] = qq.at("replies")[0].at("id").get<std::string>();
+            CHECK(s.job_interview(iv.id, a) == "");
+        }
+        for (const auto& o : s.job_offers()) {
+            CHECK(s.job_accept(o.id, o.ask + 1000) != ""); // never over your price
+            CHECK(s.job_accept(o.id) == "");
+            took = o.team;
+            break;
+        }
+        if (!took.empty()) break;
+        const Stop st = s.advance();
+        CHECK(st.kind != StopKind::CheckIn);    // out of work: no club's holds
+        CHECK(st.kind != StopKind::DepthChart);
+        for (const auto& t : s.todos())
+            if (t.open) s.todo_accept(t.id);
+    }
+    CHECK(sawOpening);
+    REQUIRE_FALSE(took.empty());
+    CHECK(s.in_seat());
+    CHECK(s.team() == took);
+    CHECK(w.userTeam == took);
+    CHECK(w.teams.at(took).depth.owned); // your chart at the new club (as its staff left it)
+}
+
+TEST_CASE("game session: a rework (a raise, a pay cut he refuses) and a restructure through the session; a save replays them [slow]")
+{
+    GameSession s(opts(7212, false));
+    World& w = s.w();
+    const std::string me = s.team();
+    // a veteran on a deal with a base a restructure can convert, and a rework allowed
+    const Player* vet = nullptr;
+    for (const Player* p : w.on_team(me, Status::Roster)) {
+        bool rework = false, restructure = false;
+        for (const auto& d : s.deals(p->id)) {
+            rework = rework || (d.kind == "rework" && d.allowed);
+            restructure = restructure || (d.kind == "restructure" && d.allowed);
+        }
+        if (rework && restructure && (!vet || p->overall > vet->overall)) vet = p;
+    }
+    REQUIRE(vet);
+    const std::string id = vet->id;
+    const std::uint64_t before = s.fingerprint();
+    // a pay cut of everything over the minimum: he says no, and says why
+    const std::string cut = s.rework(id, 0, 0, 100'000'000);
+    CHECK_FALSE(cut.empty());
+    CHECK(s.rework("nobody", 1'000'000, 0, 0) == "he isn't on your team");
+    CHECK(s.rework(id, 500'000, 0, 0) == "");      // a raise: his first renegotiation
+    CHECK(s.restructure_deal(id, 1'000'000) == ""); // base into bonus
+    CHECK(s.fingerprint() != before);
+    const std::string path = (std::filesystem::temp_directory_path() / "fsim_deals.json").string();
+    REQUIRE(s.save(path).empty());
+    std::string err;
+    auto l = GameSession::load(path, err);
+    REQUIRE_MESSAGE(l, err);
+    CHECK(l->fingerprint() == s.fingerprint());
+    std::remove(path.c_str());
 }

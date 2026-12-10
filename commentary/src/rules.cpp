@@ -12,6 +12,23 @@ namespace fcall {
 
 using Json = JsonValue;
 
+bool FactType::admits(double clo, double chi) const
+{
+    if (kind == Kind::Enum) {
+        for (const auto& [n, v] : labels)
+            if (v >= clo && v <= chi) return true;
+        return false;
+    }
+    return chi >= lo && clo <= hi;
+}
+
+const double* FactType::label(const std::string& name) const
+{
+    for (const auto& [n, v] : labels)
+        if (n == name) return &v;
+    return nullptr;
+}
+
 bool Condition::holds(const Facts& f) const
 {
     const auto it = f.find(key);
@@ -111,7 +128,17 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         for (const auto& [key, val] : r["when"].items()) {
             Condition c;
             c.key = key;
-            if (!read_range(val, c.lo, c.hi)) errors_.push_back(where + ": condition " + c.key + " must be a number, true/false, [lo, hi] or {min, max}");
+            if (val.is_string()) { // an enum's label ("place_surface": "turf"): its number, once, here
+                const FactType* t = fact_type(key);
+                const double* v = t ? t->label(val.as_string()) : nullptr;
+                if (!v) {
+                    errors_.push_back(where + ": condition " + c.key + ": \"" + val.as_string() + "\" isn't one of its labels");
+                    continue;
+                }
+                c.lo = c.hi = *v;
+            } else if (!read_range(val, c.lo, c.hi)) {
+                errors_.push_back(where + ": condition " + c.key + " must be a number, a label, true/false, [lo, hi] or {min, max}");
+            }
             rule.when.push_back(c);
         }
         Response& resp = rule.response;
@@ -181,6 +208,15 @@ int RuleSet::load_dir(const std::string& dir)
     std::error_code ec;
     for (const auto& e : fs::directory_iterator(dir, ec))
         if (e.is_regular_file() && e.path().extension() == ".json") files.push_back(e.path());
+    // The loader checks' exceptions live beside the line files but hold no rules.
+    const auto ex = std::find_if(files.begin(), files.end(), [](const fs::path& p) { return p.filename() == "check_exceptions.json"; });
+    if (ex != files.end()) {
+        std::ifstream in(*ex, std::ios::binary);
+        std::stringstream ss;
+        ss << in.rdbuf();
+        load_exceptions_json(ss.str());
+        files.erase(ex);
+    }
     if (ec) {
         errors_.push_back(dir + ": can't read the folder");
         return 0;
@@ -194,6 +230,28 @@ int RuleSet::load_dir(const std::string& dir)
         n += load_json(ss.str(), p.filename().string());
     }
     return n;
+}
+
+void RuleSet::load_exceptions_json(const std::string& text, const std::string& file)
+{
+    Json j;
+    try {
+        j = Json::parse(text);
+    } catch (const std::exception& e) {
+        errors_.push_back(file + ": not valid JSON: " + e.what());
+        return;
+    }
+    const Json& list = j["exceptions"];
+    if (!list.is_array()) {
+        errors_.push_back(file + ": needs an \"exceptions\" list");
+        return;
+    }
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        const Json& e = list.at(i);
+        CheckException x{e.value("check", ""), e.value("id", ""), e.value("reason", "")};
+        if (x.check.empty() || x.id.empty() || x.reason.empty()) errors_.push_back(file + ": exception " + std::to_string(i + 1) + " needs check, id and reason");
+        else exceptions_.push_back(x);
+    }
 }
 
 const EventDef* RuleSet::event(const std::string& name) const
@@ -273,6 +331,70 @@ void RuleSet::validate()
             }
         }
     }
+    if (data_checks_on_) data_checks();
+}
+
+// The data checks (Phase 1b). Each violation is (check, id): a rule's id, or the event's name for no_fallback and
+// empty_event. Listed in the exceptions: let through; not listed: an error (empty_event: a warning). An exception that
+// matched nothing is a warning, so the list only shrinks.
+void RuleSet::data_checks()
+{
+    struct Violation {
+        std::string check, id, what;
+    };
+    std::vector<Violation> found;
+    // bad_value: a condition that no value of its fact can meet
+    for (const Rule& r : rules_)
+        for (const Condition& c : r.when)
+            if (const FactType* t = fact_type(c.key); t && t->typed() && !t->admits(c.lo, c.hi)) {
+                std::ostringstream os;
+                os << r.file << " rule " << r.id << ": " << c.key << " in [" << c.lo << ", " << c.hi << "] can never hold";
+                found.push_back({"bad_value", r.id, os.str()});
+            }
+    // per event: its rules, whether any is a fallback (at most one condition), whether all are the analyst's
+    std::map<std::string, std::vector<const Rule*>> by_event;
+    for (const Rule& r : rules_) by_event[r.event].push_back(&r);
+    for (const auto& [name, def] : events_) {
+        const auto it = by_event.find(name);
+        if (it == by_event.end()) {
+            found.push_back({"empty_event", name, "event " + name + " is declared but has no rules"});
+            continue;
+        }
+        // optional (choose): Angle, Story, Note, Tally, Momentum, and the analyst's events; a "...Follow" is not
+        bool analyst_only = true, fallback = false;
+        for (const Rule* r : it->second) {
+            analyst_only = analyst_only && r->speaker == Speaker::Analyst;
+            fallback = fallback || r->when.size() <= 1;
+        }
+        const bool follow = name.size() > 6 && name.compare(name.size() - 6, 6, "Follow") == 0;
+        const bool optional = !follow && (analyst_only || name == "Angle" || name == "Story" || name == "Note" || name == "Tally" || name == "Momentum");
+        if (!optional && !fallback) found.push_back({"no_fallback", name, "event " + name + " is required but has no rule of at most one condition"});
+    }
+    // twin_rules: the same event, speaker and conditions (they always tie)
+    std::map<std::string, std::string> seen;
+    for (const Rule& r : rules_) {
+        std::vector<std::string> conds;
+        for (const Condition& c : r.when) {
+            std::ostringstream os;
+            os << c.key << '=' << c.lo << ',' << c.hi;
+            conds.push_back(os.str());
+        }
+        std::sort(conds.begin(), conds.end());
+        std::string key = r.event + '|' + std::to_string(int(r.speaker));
+        for (const std::string& c : conds) key += '|' + c;
+        const auto [it, fresh] = seen.emplace(key, r.id);
+        if (!fresh) found.push_back({"twin_rules", r.id, r.file + " rule " + r.id + ": the same event, speaker and conditions as " + it->second});
+    }
+    std::vector<char> used(exceptions_.size(), 0);
+    for (const Violation& v : found) {
+        bool excused = false;
+        for (std::size_t i = 0; i < exceptions_.size(); ++i)
+            if (exceptions_[i].check == v.check && exceptions_[i].id == v.id) excused = true, used[i] = 1;
+        if (excused) continue;
+        (v.check == "empty_event" ? warnings_ : errors_).push_back(v.check + ": " + v.what);
+    }
+    for (std::size_t i = 0; i < exceptions_.size(); ++i)
+        if (!used[i]) warnings_.push_back("check_exceptions.json: " + exceptions_[i].check + " " + exceptions_[i].id + " no longer applies (remove it)");
 }
 
 std::vector<const Rule*> RuleSet::for_event(const std::string& event) const

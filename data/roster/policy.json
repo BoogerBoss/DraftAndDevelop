@@ -42,6 +42,22 @@
   "poachChancePerWeek": 0.35,
   // Elevations on game day: the AI elevates when a group is short of healthy players (minimumByGroup).
   "elevateWhenShort": true,
+  // Roster cover (Rob 2026-12-08; docs/design/roster-injury-methodology.md, rulebook 61). Game day, on the doctor's
+  // report before the readiness roll: a man counts by `odds` of his designation (Out 0); elevations (2 a game, 3 a
+  // player) go first to a group under its minimumByGroup, then while the expected healthy count is under
+  // activesTarget + cushion, to the best fit (value + thinBonus a body a group is under its minimum + 1), then any
+  // practice-squad player worth betterBy more than the 48th of the expected actives (real teams elevate ~1.4 a game,
+  // short or not: 2022-25 transaction logs). The Tuesday
+  // after: a group short of healthy players for `streakToPromote` games running, with `outAtGroup` out 2+ games, or
+  // with no one left to elevate, promotes (else signs a free agent worth inSeasonSignMinimumValue); room from the
+  // least valuable healthy player. Practice squads restock daily (young players, `keepBonus` at a psKeep group under
+  // its count). Camp: every campEveryDays days a group with fewer healthy players than campThin signs camp bodies
+  // (swapping out a spare at a deep group when the 90 are full). Placeholders, to be tuned on the soak.
+  "cover": { "odds": { "Questionable": 0.7, "Doubtful": 0.25 }, "activesTarget": 48, "cushion": 1, "thinBonus": 4, "betterBy": 2,
+             "streakToPromote": 2, "outAtGroup": 2,
+             "psKeep": { "QB": 1, "OL": 2, "DL": 1, "Edge": 1, "LB": 1, "CB": 1, "S": 1, "WR": 1 }, "keepBonus": 6,
+             "campThin": { "QB": 3, "RB": 4, "WR": 8, "TE": 4, "OL": 12, "DL": 7, "Edge": 5, "LB": 6, "CB": 8, "S": 6 },
+             "campEveryDays": 3 },
   // Injured reserve: out at least this many games -> IR (with a return designation when expected back
   // this season); before the cut-down only `cutdownReturnDesignations` keep a return option.
   "irWhenOutGames": 4,

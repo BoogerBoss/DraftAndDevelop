@@ -37,6 +37,16 @@ design docs and both code sessions follow it.
 - **Extreme mismatches dominate:** an elite rating against a poor one should usually win, clearly.
 - **No absolute rules on the field:** every effect is a tendency (usually, works badly), never "never" or "always".
 - **The sim reads true ratings.** Fog, words and grades are management's knowledge layer and never reach the sim.
+- **There is always a chance** (Rob 2026-12-09, the squeeze sweep): no rating-driven chance is held between hard
+  limits, and none reaches 0% or 100%. Curves approach the ends without touching them (a 99 against a 30 is very
+  likely, never certain). Each clamp is converted when its entry is reviewed (proposals/rating-squeeze-sweep-2026-12-09.md, B4).
+- **Every person plays on his own card** (Rob 2026-12-09, sweep B2): no flat stand-ins (a blitzer's 60s, a back's
+  55s, a kicker's fixed body, the QB's carrier defaults); every read uses the player's own ratings.
+- **In-game boosts stop at 99** (Rob 2026-12-09, sweep B1): clutch and momentum raise a rating no higher than 99;
+  a 99 gains nothing from them. Kept as is.
+- **Timings carry the fraction** (Rob 2026-12-09, sweep B3): a timing set in ticks rounds at random (5.4 ticks: 5
+  ticks 60% of the time, 6 ticks 40%), one roll when it's set, so every rating point counts; tick minimums become
+  curves.
 
 ## Scales
 | Kind | Scale | Shown as |
@@ -210,19 +220,40 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Standard.** Inches to the nearest ⅛, shown like the combine (33⅜").
   - **Creation.** Rolled by Part 12's **arm roll**: centre = his group's average + 0.45 in for each inch of height
     over his group's height average; his own roll on top, clamped to the group's limits.
-  - **Rating links at creation: none** (Rob 2026-12-06). Arms act on the field directly, so links would count twice.
+  - **Rating links at creation** (move only the centre of the rating's roll), per inch over his group's average
+    (under: the reverse): **press +2 per half inch** (+4 an inch; Rob 2026-12-09; marked for tuning). Nothing else: blocking, block shedding and
+    pass rushing come from their own ratings alone, never arm length (was none, 2026-12-06: arms act on the field
+    directly, so other links would count twice).
   - **Derived sizes** (ruled with height): standing reach = 0.82 × height + arm length; QB release point = 0.82 ×
     height + 0.8 × arm length; his arm length sets the width of the batted-ball lane.
   - **On the field.** His reach outward: the distance at which he can act on a man or the ball. Each inch over the
     average adds about an inch of reach, where reach is plain geometry:
     - **Catching:** how far from his body he can catch the ball.
     - **Tackling:** how far out he can get a hand on the carrier.
-    - **Press:** how far out the corner can land his jam.
     - **Breakups:** reaching in at the catch point.
     - **Batted balls:** the lane's width (height entry).
     - **Stiff arm:** how far out his shove reaches (stiff arm entry, 2026-12-08).
+    - **The stretch for the line** (Rob 2026-12-09): how far a carrier going down reaches the ball out for the goal
+      line or the line to gain (today up to 0.5 m for everyone, rulebook 18). To define: Ball Carrying and Tackling.
+    - **Kick blocks** (Rob 2026-12-09): getting a hand into a field goal's or punt's path, the batted-ball lane's
+      special-teams twin. To define: Special Teams.
+    - **QB release point** (Rob 2026-12-09, named here as an arm effect; the formula is in Derived sizes): the QB's
+      side of the batted-ball lane.
+    - Already inside the list above (Rob 2026-12-09): **the dive's hands** are tackling (how far past his head a diver
+      grabs); **diving and high-point catches** are catching, with jumping reach adding height.
+    - **Not arm length** (Rob 2026-12-09): **going for the ball** (a punch at a held carrier's ball, a strip sack's
+      chop) is excluded; **loose balls** are mostly luck, not reach.
+    - Where the sim gets it: Sim Bridge (management sends height and arm length; today only weight).
+      Player capsules (proposals/player-capsules.md) stub it: today's reaches become the average arm's.
     Length helps; it never wins on its own. **Blocking engagements are not changed by arm length** (Rob 2026-12-06:
-    "first hands" dropped; every block engages at the same distance).
+    "first hands" dropped; every block engages at the same distance). **No size advantage in blocking** (Rob 2026-12-09):
+    height, arm length and body width never change when a block engages or who wins it; a 6'2" 99 block shedder is
+    still good against a 6'7" 80 blocker. Weight's mass at contact stays (strength entry): mass is obvious and causal,
+    arm length and height only correlated. **Nor is the jam** (Rob 2026-12-09:
+    press dropped from this list; the jam is the release contest alone, hands at the same distance for everyone, like
+    blocks; hand fighting follows the same rule). **Not reach either** (Rob 2026-12-09): going for the ball (the punch on a
+    held carrier, the strip-sack chop) and loose-ball recoveries. The stretch for the line and blocking kicks are being
+    added to their bibles as future work.
   - **Tendencies.** Pushes none.
   - **Scouting.** His true arm length is exact. Combine and pro day measurements wobble about ±⅛ in; your own players
     are exact. The scout line "Long and physical" (long arms and strong) is kept.
@@ -1280,8 +1311,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     still linebacker takes a big jolt; running away from a chaser a light one. A hit he doesn't see (from behind, his
     blind side) ×1.2. The knock-loose chance scales smoothly with the jolt against catch in traffic: a soft hit rarely
     jars it, never never.
-  - **Boxing out: still needs review, TBD** (noted on hand fighting and route squeeze). Until ruled, who's in phase
-    comes from the route and the squeeze as today.
+  - **Boxing out:** Locked 2026-12-09, its own entry (next): who's in phase sets the defender's options here.
   - **Two or more defenders** (Rob 2026-12-08; written in full under acrobatic catch): each acts in arrival order and
     the receiver must beat each; one plays the ball, one plays the man (a lean); tipped balls picked about 10%.
   - **The rating's own share**, everything else even, **to be tuned**: wins a contested ball 62 / 46 / 32 / 22% at
@@ -1298,6 +1328,35 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     (+6), **"Catches through anything"** (elite), **"Loses it to the punch"** (−3–5), **"Drops it when hit"** (−6).
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number. All numbers **marked for tuning**.
+  - Code changes: proposals/184-code-changes.md.
+- **Boxing out** (a mechanic, no rating of its own). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** With the ball in the air, the two nearest where it comes down fight for position: who is between
+    the other man and the ball. Both ways: a receiver shielding on a curl, a corner on top of a fade or undercutting.
+    Not the catch (catch in traffic), not going up for it (acrobatic catch, the capsules' catch reach). The last step
+    of the physical side of routes: release, then hand fighting against route squeeze, then this.
+  - **When.** The two within about 1 m of each other and about 1.5 m of where the ball comes down, with about
+    0.3–0.5 s left, and neither clearly in front (over about 0.5 m ahead along the ball's line). Clearly in front
+    already has position: no contest.
+  - **The contest.** Every 0.1 s until the ball arrives (3–5 contests), so position can swing; the last one counts.
+    Each reads **hand fighting against route squeeze** (about 50%), **strength × weight** (the pile's physics; mass
+    at contact is allowed, the size ruling under arm length) (about 30%) and **balance** holding his feet (about 20%).
+    **Height and arm length are not in it:** reaching for the ball is the catch's.
+  - **Results**, when the ball arrives, same size, other ratings 75, against a 75 route squeezer (every number
+    **marked for tuning**; each 10 lb of weight difference about 2 points):
+
+    | Hand fighting | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Receiver in phase** (between the defender and the ball: shielding) | 70% | 50% | 32% | 20% |
+    | **Even** (a straight contested ball) | 18% | 25% | 28% | 27% |
+    | **Defender in phase** (level or ahead on the ball's line: plays the ball) | 12% | 25% | 40% | 53% |
+
+  - **What it decides:** the defender's options in catch in traffic. Receiver in phase: the defender plays through
+    the hands or the man (his pick chance down, his pass interference risk up). Even: a straight contested ball.
+    Defender in phase: he can play the ball (breakup and pick up). **Replaces** the short-throw catch window (routes,
+    item 5), not stacked.
+  - **Penalties.** A shove to win position can draw offensive or defensive pass interference, read from penalty
+    proneness: to define in the Rules of the Game Bible.
+  - **No creation, scouting or display of its own:** it reads the ratings above.
   - Code changes: proposals/184-code-changes.md.
 - **Acrobatic catch** (`acrobatic_catch`; was spectacular catch, renamed Rob 2026-12-08; the sim's receiver
   `ball_skills`). **Locked 2026-12-08** (Rob, #184 ruling).
@@ -1374,8 +1433,7 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     4. **The defender's reaction to the break: dormant** (set to zero; Rob 2026-12-08: a route rating never makes a
        defender react worse). **The first thing to switch on if the defense is too good**; the first to reduce if
        receivers are too good.
-    5. **The short-throw catch window:** moves to the **boxing out** review (hand fighting, route squeeze); today's
-       term stays until boxing out is ruled, then is replaced, not stacked.
+    5. **The short-throw catch window:** replaced by **boxing out** (Locked 2026-12-09), not stacked.
     6. **Catching in stride:** kept, tunable (the flat bottom below about 55 made continuous); how much speed any
        catch costs is the Passing Scheme Bible's rework of the catch's costs.
   - **Route savvy** (Passing Scheme Bible): the savvy version at **60 / 40 / 17 / 5%** at 99 / 75 / 50 / 30 (Rob 2026-12-08: cut from 90 / 60 / 25 / 8 so even a 99 runs the plain route often) by his
@@ -1431,47 +1489,448 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Hand fighting** (`hand_fighting`). Beats a corner's downfield contact: swipes and clubs his hands, keeps the
-  stem, gets on top; counters route squeeze. Locked 2026-11-16 (02 2a). **Audit: pending.**
-  **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
-  routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
-  the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
-  0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
-  × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
-  phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; to be ruled with this entry.
+- **Hand fighting** (`hand_fighting`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Beating a defender's hands downfield, after the line: he swipes, clubs and rips the hands off,
+    keeps his track and works back to his landmark. Counters route squeeze. Not the jam in the first 5 yd
+    (release), not the break or getting on top (route running; stacking is deep route running's), not the push-off
+    (offensive pass interference).
+  - **Who carries it.** Everyone; read for whoever has a defender on him downfield (outside, slot, tight ends, backs).
+    Staff carry it (#163).
+  - **Was** (`coverage.cpp:1012`). Man on verticals only; the defender's chance held between 5% and 90%; any win a
+    93% cap (88% pinned at the sideline); the ride always toward the sideline; an unsent squeeze never contested.
+  - **Standard: a contest every 0.5 s on the stem**, five outcomes, against a 75 route squeezer (rows rounded), no
+    clamps, every number **marked for tuning**:
+
+    | Hand fighting | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Breaks free** (clubs the hands off; the defender loses a step, about 0.2 s; no contests until he's back within 1.6 m) | 10% | 3% | 1% | 0.3% |
+    | **Clean** (no hands land; full speed) | 78% | 57% | 34% | 19.7% |
+    | **Hands on** (capped at 97% of the defender's speed) | 8% | 24% | 33% | 34% |
+    | **Ridden** (capped at 93%, about 0.3 yd off his track) | 3% | 12% | 22% | 30% |
+    | **Smothered** (capped at 88%, about 0.6 yd off his track) | 1% | 4% | 10% | 16% |
+
+    A cap lasts until the next contest, the break, the throw, or the two coming apart. The defender's route squeeze
+    shifts the table the other way. Breaks free is a lost step, not a cap (Rob 2026-12-09: kept as is). Tuned over
+    the whole route against how often deep balls are contested, not per contest. The contact distance is the same
+    for everyone, like the jam (arm length).
+  - **Smothered is the major suppression anywhere** (Rob 2026-12-09): outside, with the sideline near, it pins him
+    (the fade loses its room); in the slot it hampers him (slow, late, off his landmark).
+  - **The push follows the defender's leverage** (Rob 2026-12-09): outside leverage funnels him inside into the help
+    (a smothered go ends a yard inside, running at the middle safety); inside leverage pushes him out. A push toward
+    the sideline can't move him past the room left.
+  - **Working back to his landmark** (Rob 2026-12-09). No recovery while capped; a Clean contest takes back about
+    0.3 yd, Breaks free about 0.6 yd, open running about 0.3 yd per 0.5 s. He breaks from wherever he is at the
+    break: late suppression hurts most (a dig pushed out crosses longer and arrives late, deeper under the drops).
+    Repeated losses add up ("Pushed off his route"). **The squeezed fade's sideline conversion** (a back-shoulder
+    stop) is a drawn route option, to define in the Passing Scheme with the back-shoulder throw (Offense Bible).
+  - **Where it applies.** Every route from the end of release (about 5 yd) to the break: a go about 4–6 contests, a
+    dig 2–3, slants, hitches and quick outs none. Man, match, or a zone defender carrying him through his area (Rob
+    2026-12-09); not a zone defender sitting and reading the QB. The trigger: within 1.6 m, the receiver going
+    downfield at 70%+ of his top speed (a throttled stem doesn't fight). The break ends it; contact after it is
+    catch in traffic and boxing out.
+  - **Creation.** Receiving's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** Downfield contact on the stem. The jam: release; getting on top: route running.
+  - **Scouting.** No drill; read from tape and one-on-ones: **"Fights through contact"** (+3–5), **"Wins the hand
+    fight"** (+6), **"Elite hand fighter"** (elite), **"Gets ridden downfield"** (−3–5), **"Pushed off his route"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+  - **Boxing out:** Locked 2026-12-09, its own entry under Receiving (after catch in traffic).
 
 ## 7. Blocking
-- **Pass block power** (`pass_block_power`). **The punch:** stopping a rusher's charge early, knocking him off his
-  path. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
-- **Pass block technique** (`pass_block_technique`). Hands and timing in pass protection. Name Locked 2026-11-16
-  (02 2a); definition Drafted. **Audit: pending.**
-- **Pass block footwork** (`pass_block_footwork`). The set and the kick slide in pass protection. Name Locked
-  2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
-- **Run block power** (`run_block_power`). Driving a defender off the ball. Locked 2026-11-23 (#89 round 3). **Audit: pending.**
-- **Run block technique** (`run_block_technique`). Hands, leverage and fits in run blocking. Name Locked
-  2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
-- **Run block footwork** (`run_block_footwork`). Steps and angles in run blocking (zone steps, pulls). Name
-  Locked 2026-11-16 (02 2a); definition Drafted. **Audit: pending.**
-- **Lead block** (`lead_block`). The lead blocker (fullback, tight end, anyone) through the hole on runs. Locked
-  2026-11-23 (#89). **Audit: pending.**
-- **Blocking in space** (`blocking_in_space`). Blocks away from the line: kick returns, stalk blocks, screens,
-  receivers on runs. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Pass block, Run block** (derived, display only): the three of each combined. Locked 2026-11-16 (02 2a). **Audit: pending.**
+- **One counter for each rush rating** (Rob 2026-12-09): **power rush** (bull, long arm, push-pull, hump, speed to
+  power) is countered by **pass block power**; **speed rush** (the arc, bend and the dip, dip and rip, ghost, stutter)
+  by **pass block footwork**; **technique rush** (swim, spin, club, rip, chops and swipes, snatch-trap) by **pass block
+  technique**. Anchor holds the ground once he's driven back (against a bull: power first, then anchor). The move
+  inventory: Defense Bible, To define.
+- **A block needs position, not proximity** (Rob 2026-12-09, Locked in the Game Day Bodies Bible: blocking-contact.md).
+  Contact is momentum first and ratings second, recomputed every tick: square contact fights, angled contact rides,
+  glancing contact deflects; leaving a block is easy, getting through one is hard. Footwork stops the run-by,
+  technique keeps him attached and square, power drives him (straight back or on a diagonal).
+- **No squeeze on line ratings** (Rob 2026-12-09): the line contest's compression above 75 (99 played as 89) is
+  removed for every line rating, both sides; ratings reach the line at face value.
+- **Pass block power** (`pass_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** The punch: the strike that stops a rusher's charge early, knocks him off his path, and breaks
+    up power moves (bull, long arm). Not holding ground (anchor), not hand placement and timing (pass block
+    technique), not the set and the slide (pass block footwork).
+  - **Who carries it.** Everyone; read for whoever pass blocks (linemen, tight ends, backs, fullbacks). Staff carry
+    it (#163).
+  - **Was** (`drill.cpp`): punch force 1300 N × (1 + 1.6 × (power − 0.75)), no floor (negative below about 12: a
+    pull); a counter bonus against swim and long arm; a back's strength (strength + power) / 2 + 5, power counted
+    twice; read through the line squeeze (99 as 89).
+  - **Standard**, every number **marked for tuning**:
+
+    | Pass block power | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Punch force (× 1300 N) | 1.35 | 1.0 | 0.7 | 0.5 |
+    | Counter roll against power moves (points) | +20 | 0 | −18 | −30 |
+    | ...the chance to stop a 75's bull or long arm, read in time | about 54% | about 34% | about 16% | about 4% |
+
+    Continuous with a positive floor (a weak punch never pulls). **When** he punches stays technique's (hands and
+    timing); power sets what a landed punch does: a stopped bull, a long arm knocked off and the rusher staggered.
+    The rusher's power rush shifts the chance the other way. **The hands-out window stays:** a missed or
+    overextended punch leaves him open to a swim.
+  - **A back's strength is just his strength** (Rob 2026-12-09); power is only his punch.
+  - **No size:** height and arm length play no part (arm length's ruling); weight only through the body's mass.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** The punch and the counter to power moves. Holding ground: anchor.
+  - **Scouting.** No drill; read from tape: **"Heavy hands"** (+3–5), **"Stops rushers cold"** (+6), **"Knock-back
+    punch"** (elite), **"Light punch"** (−3–5), **"No pop in his hands"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - **Found in the review:** pickups used the center's ratings (sent to Tweaks and fixes as F20); the full-slide
+    back, the chip, a back's footwork, anchor off against edge rushers (Offense Bible, Protection); a blitzer's speed
+    rush and get-off, the rush style by alignment, the stunt's loop (Defense Bible, Pass Rush).
+  - Code changes: proposals/184-code-changes.md.
+- **Pass block technique** (`pass_block_technique`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Hands and timing in pass protection: winning first contact with inside hands, punching at the
+    right moment, staying square, mirroring. Counters technique rush moves (swim, spin, club, rip, chops and swipes,
+    snatch-trap). Not how hard the punch lands (pass block power), not the set (pass block footwork), not holding
+    ground (anchor).
+  - **Who carries it.** Everyone; read for whoever pass blocks. Staff carry it (#163).
+  - **Was** (`drill.cpp`, through the line squeeze): first contact technique against technique rush ± 0.3 at
+    random (a 30 never won it), the speed rusher tilting it on the edge; a counter bonus against every move, held
+    between 5% and 95%; the random punch 1.2% a tick for everyone; a "finesse" average read for no effect.
+  - **Standard**, every number **marked for tuning**:
+
+    | Pass block technique | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Wins first contact (against a 75 technique rusher) | 85% | 50% | 15% | 5% |
+    | Counter roll against technique moves (points) | +20 | 0 | −18 | −30 |
+    | ...the chance to stop a 75's swim, spin or club, read in time | about 54% | about 34% | about 16% | about 4% |
+
+    First contact is a curve: winning it gives inside hands (a firmer grip, more force to break it) and the punch.
+    **Its counter covers technique moves only** (power moves are power's, speed moves footwork's). **Speed rush
+    leaves the first hand fight** (Rob 2026-12-09): the speed rusher's edge is the arc, against footwork.
+  - **Timing is technique's** (Rob 2026-12-09): winning first contact brings the punch; the random punch reads
+    technique (a good technician punches as the rusher commits; a poor one throws more early punches and leaves his
+    hands out to be swum). Power sets how hard it lands.
+  - **Pad level** stays (lower pads, a mild leverage edge, continuous). The unused finesse average is cut.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** First contact, timing, and the counter to technique moves.
+  - **Scouting.** No drill; read from tape: **"Quick, accurate hands"** (+3–5), **"Wins the hand fight"** (+6),
+    **"Elite hand technician"** (elite), **"Late with his hands"** (−3–5), **"Gets swum and spun"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+- **Pass block footwork** (`pass_block_footwork`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** The set and the kick slide: depth and width off the snap to cut off the corner, balance while
+    sliding, redirecting; his grip on the ground. Counters speed rush (the arc, bend and the dip, dip and rip, the
+    ghost, the stutter). Not hands and timing (technique), not the punch (power), not holding ground once driven back
+    (anchor).
+  - **Who carries it.** Everyone; read for whoever pass blocks. Staff carry it (#163).
+  - **Was.** Grip (traction 0.9 + 0.4 × footwork, capping his push and anchor) and turn rate (6 + 8 × footwork) for
+    the five linemen only; read by the chip, slide and Cover 0 decisions and the screen escort. **No answer to speed
+    rush**, which multiplied the edge rusher's drive; an interior rusher's speed rush did nothing; a back's or tight
+    end's footwork never reached his body.
+  - **Standard: the race to the corner.** One contest when an edge rusher speed-rushes: footwork against speed rush,
+    their real speed still in the physics. One continuous margin at the corner; the rows are its bands. Against a 75
+    speed rusher, every number **marked for tuning**:
+
+    | Pass block footwork | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Cuts him off** (wide and deep, past the QB) | 30% | 12% | 5% | 2% |
+    | **Wins the corner** (sets on his path; the arc is stopped) | 35% | 28% | 18% | 10% |
+    | **Even** (they meet at the corner) | 25% | 35% | 35% | 30% |
+    | **On his hip** (the rusher half a step ahead) | 8% | 18% | 27% | 33% |
+    | **Beaten clean** (turns the corner flat; the tackle lunges, his holding chance up) | 2% | 7% | 15% | 25% |
+
+    The rusher's speed rush shifts it the other way.
+  - **What follows is the rusher's next move** (Rob 2026-12-09), each to its pair: cut off or the corner won, he
+    converts (speed to power: power against power, then anchor; an inside counter: technique against technique) or
+    keeps running and ends up deep. **Not out of the play:** he turns back (change of direction; motor is the
+    effort) and the tackle stays on him; a new engagement, or a late threat (a QB holding or drifting walks into
+    him; one stepping up leaves him chasing). Even: the same choices, or a dip or dip and rip (footwork's counter).
+    On his hip: he finishes the bend; the tackle's recovery is footwork again; pressure late. **The tackle's position
+    carries over:** set wide and moving, speed to power hits him harder; turned on the hip, an inside counter is
+    easier to stop (tuning). Blocks break and re-form until the ball is out or the play ends.
+  - **Inside: the race to the gap** (Rob 2026-12-09): a guard or center setting short against a quick interior
+    rusher (across his face or into the gap before he's set). **Its own four bands** (Rob 2026-12-09, with speed
+    rush): walled off / even / half a man / through clean (the table under speed rush); no corner to lose inside.
+  - **Get-off sets the head start** (Rob 2026-12-09): the rusher's first step at the snap feeds both races, edge and
+    inside. To define with the get-off entry.
+  - **Against speed moves** (dip, dip and rip, ghost, stutter, when built): a counter roll **+20 / 0 / −18 / −30**
+    points at 99 / 75 / 50 / 30, about **54 / 34 / 16 / 4%** to stop a 75's move read in time (the same shape as power
+    and technique).
+  - **Grip and turn rate stay**, continuous. **Backs and tight ends** (Rob 2026-12-09): when they pass block, their
+    footwork sets their grip and turn rate (every person on his own card).
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical, as today: it's his feet), momentum and rust.
+  - **One owner.** The set, the race, and the counter to speed moves.
+  - **Scouting.** No drill; read from tape: **"Smooth kick slide"** (+3–5), **"Cuts off the edge"** (+6), **"Elite
+    pass set"** (elite), **"Late out of his stance"** (−3–5), **"Beaten around the corner"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+- **One counter for each run rating** (Rob 2026-12-09, approved with run block power): **run block power** (the push) against **anchor**; **run
+  block technique** (hands, leverage, sustaining) against **block shedding**; **run block footwork** (zone steps,
+  reach blocks, angles, pulls: position) against **get-off** on the line and **reading the offense and trigger** off
+  the ball (crossing his face, penetrating, scraping over a climber), body ratings (quickness, speed) in the physics
+  (Rob 2026-12-09, with run block footwork). Every in-line block runs in these phases: footwork gets there on the right angle, technique lands and
+  sustains, power moves him.
+- **Run block power** (`run_block_power`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Driving a defender off the ball: the push that moves the line of scrimmage, and the strike at
+    contact. Not staying on the block (run block technique), not position and the gap (run block footwork), not
+    blocks in space (blocking in space).
+  - **Who carries it.** Everyone; read for whoever run blocks in line (linemen, tight ends, fullbacks, pullers).
+    Staff carry it (#163).
+  - **Was** (`drill.cpp`): only in the engage roll (penetration, late shed or held all play), weighted about twice
+    strength; the physical drive from strength alone; a held defender's push a flat 0.45; the defender's anchor half
+    of one roll term, no physical effect; kick-outs and traps no power at all.
+  - **Standard: the push.** One margin, run block power against the defender's **anchor**, strength and weight under
+    it in the physics; how far the line moves in five bands. Against a 75 anchor, every number **marked for tuning**:
+
+    | Run block power | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Drives him off** (defender back 2+ yd) | 15% | 6% | 2% | 1% |
+    | **Moves him** (defender back 1–2 yd) | 35% | 24% | 14% | 8% |
+    | **Stalemate** (neither moves) | 37% | 40% | 38% | 33% |
+    | **Gives ground** (blocker back about a step: the hole tightens from behind) | 10% | 20% | 28% | 30% |
+    | **Knocked back** (blocker driven 1+ yd into the backfield: the pile backs into the runner) | 3% | 10% | 18% | 28% |
+
+    The defender's anchor shifts it the other way (a big anchor walks a weak blocker back). Whether the hole is open
+    also depends on position (technique and footwork): a stalemate on the right side still leaves a crease.
+  - **Power leaves the shed roll** (Rob 2026-12-09): getting off the block is technique against block shedding only.
+    The strike at contact stays power's.
+  - **Kick-outs and traps** (Rob 2026-12-09): the same three phases: the puller's footwork gets him there on the
+    right angle, his technique lands the block, his power kicks the end out (against his anchor).
+  - **Double teams:** the combo's push uses both blockers' power against the defender's anchor and double teams;
+    defined in the double teams entry (Locked 2026-12-09: the defender's anchor × retention).
+  - **No size:** weight only through the body's mass.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical: the push is legs), momentum and rust.
+  - **One owner.** The push and the strike.
+  - **Scouting.** No drill; read from tape: **"Moves people"** (+3–5), **"Drives defenders off the ball"** (+6),
+    **"Road grader"** (elite), **"Stalls at contact"** (−3–5), **"Gets knocked back"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - **Found in the review** (to later entries and the own-card item): TE2 and the wing block with TE1's card; a seal
+    defender's technique is his shedding − 20; the double's roll reads technique rush, not block shedding; the TE
+    seal's penetration stuck at its 2% floor and its shed counting the edge twice; seal blocks never draw holding.
+  - Code changes: proposals/184-code-changes.md.
+- **Run block technique** (`run_block_technique`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Hands, leverage and sustaining in run blocking: landing inside hands, keeping the defender
+    engaged and steering him, finishing the block. Against **block shedding** (the run pairing). Not the push (run
+    block power), not getting there or the gap (run block footwork), not blocks in space (blocking in space).
+  - **Who carries it.** Everyone; read for whoever run blocks in line, and linemen climbing to the second level.
+    Staff carry it (#163).
+  - **Was** (`drill.cpp`, `passplay.cpp`): half of the one engage roll (penetration, late shed or held all play)
+    mixed with power, strength and anchor; first contact technique against shedding ± 0.3 at random (a hard floor);
+    a "hold" value (technique and strength against shedding and strength) setting the blocked defender's arm tackle;
+    climbing rolled footwork and technique together against a linebacker's speed and shedding (3%–70%).
+  - **Standard: the sustain.** One contest, technique against block shedding, deciding when he gets off. Against a 75
+    shedder, every number **marked for tuning**:
+
+    | Run block technique | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Finishes him** (sustained and steered out of the play) | 20% | 8% | 3% | 1% |
+    | **Sustains** (held until the runner is past) | 45% | 37% | 25% | 15% |
+    | **Late shed** (off as the runner passes: an arm tackle or a chase) | 22% | 27% | 30% | 28% |
+    | **Sheds at the hole** (off as the runner arrives: a tackle in the hole) | 10% | 19% | 26% | 32% |
+    | **Quick shed** (off almost at once: in the backfield) | 3% | 9% | 16% | 24% |
+
+    The defender's block shedding shifts it the other way.
+  - **First contact** as in pass blocking (Rob 2026-12-09): about 85 / 50 / 15 / 5% at 99 / 75 / 50 / 30 against a
+    75 shedder; inside hands shift the sustain his way.
+  - **The sustain replaces** the engage roll's shed and the "hold" value: sustained, the defender can barely reach the
+    runner; in the late-shed band an arm tackle is his chance.
+  - **Climbing** in phases: footwork gets him there, technique lands and sustains the linebacker.
+  - **Penetration** before the block forms is footwork's (against get-off and quickness).
+  - **Holding:** in the two shed bands a beaten blocker may grab, read from penalty proneness.
+  - **Pad level** stays (a mild leverage edge, continuous).
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Staying on the block.
+  - **Scouting.** No drill; read from tape: **"Strong hands at the point"** (+3–5), **"Sustains his blocks"** (+6),
+    **"Finishes every block"** (elite), **"Loses his grip"** (−3–5), **"Defenders slip off him"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+- **Run block footwork** (`run_block_footwork`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Steps and angles in run blocking: the zone step, the reach and the cutoff, the angle on a down
+    block, the climb, getting cleanly out of his stance on a pull. Wins **position**. Not staying on the block (run
+    block technique), not the push (run block power).
+  - **Who carries it.** Everyone; read for whoever run blocks in line, pullers and climbers. Staff carry it (#163).
+  - **Was.** Body only (grip, traction 0.9 + 0.4 × footwork capping his push; turn rate); the zone step fixed
+    geometry (the same aim and 2.3 m reach for everyone); penetration inside the mixed engage roll; a pull's speed
+    from the body alone; averaged with technique in the climb's and the seal's slip rolls.
+  - **Standard: the position contest.** One contest at the snap for every in-line block. **Against get-off** on the
+    line; **against reading the offense and trigger** off the ball (a linebacker who reads it fast and triggers early
+    scrapes over or fits before the climber arrives; a slow or wrong read gives him position); body ratings in the
+    physics. **Each block sets its difficulty** (the reach hardest, the drive easiest: Offense Bible, Blocks (TBD)).
+    Against a 75 defender on an average block, every number **marked for tuning**:
+
+    | Run block footwork | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Wins position clean** (on his landmark: the gap sealed where the play wants it) | 25% | 10% | 4% | 2% |
+    | **Gets his fit** (on him with the right leverage) | 40% | 30% | 20% | 12% |
+    | **Even** (square: the defender can go either way; the runner reads him) | 25% | 33% | 32% | 28% |
+    | **Late** (the defender a step ahead: he chases, the hole moves) | 8% | 18% | 26% | 30% |
+    | **Beaten** (the defender crosses his face or penetrates: in the backfield) | 2% | 9% | 18% | 28% |
+
+    The defender's ratings shift it the other way; get-off's head start is defined in its own entry.
+  - **Penetration is the Beaten band** (Rob 2026-12-09): **the engage roll is gone.** Each part of a run block has
+    one owner: footwork position (penetration included), technique staying on (the sustain), power the push.
+  - **Pulls:** footwork is how cleanly he gets out of his stance and onto his path: about 0 / 0.05 / 0.12 / 0.2 s
+    added at 99 / 75 / 50 / 30 (tuning); body speed carries the rest.
+  - **Climbing:** footwork is the angle on the linebacker (arrival); technique then lands and sustains.
+  - **Grip and turn rate** stay; the 2.3 m reach stays the same for everyone (contact distances are).
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical: his feet), momentum and rust.
+  - **One owner.** Position on a run block, penetration's answer, the pull's start.
+  - **Scouting.** No drill; read from tape: **"Quick first step"** (+3–5), **"Wins his angles"** (+6), **"Elite zone
+    blocker"** (elite), **"Late off the ball"** (−3–5), **"Defenders cross his face"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+- ~~**Lead block**~~ (`lead_block`). **Cut 2026-12-09** (Rob, #184 ruling). A lead block through the hole is the
+  three run phases like any other block: run block footwork to the hole, run block technique to land, run block power
+  to move the linebacker. Was: read in one place, the fullback's or leading tight end's slip roll onto his man
+  (passplay.cpp:2958-2960, 2979). The lead block's recipe goes to the Offense Bible (Runs and Blocking).
+- **Blocking in space** (`blocking_in_space`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** **Footwork and technique in the open** (Rob 2026-12-09): the approach (breaking down under
+    control at speed, the angle, mirroring a moving man) and the fit (landing his hands on a moving target). On space
+    blocks it **replaces run block footwork and technique**; **power stays run block power** (washing him out is the
+    push). Not blocks at the line or through the hole (the run phases).
+  - **Which blocks:** **space or in-line is set by block type** (Offense Bible, Blocks (TBD)), not by where it
+    happens: a crack on a defensive end lands at the line and is still a space block. Likely space: stalks, cracks,
+    screen blocks, returns, a puller turning into the alley, releases to the third level; each block's review decides.
+  - **Who carries it.** Everyone; read for whoever makes a space block, linemen on their own card. Staff carry it (#163).
+  - **Was** (passplay.cpp:1260-1305, kickplay.cpp:438-461): one roll per defender (a "never let go" chance, else a
+    hold length), grip and drive held between fixed limits; linemen in space counted as 0 (only motor mattered); the
+    approach read no rating; the wall code overwrote a tight end seal's grip; no holding.
+  - **Standard: the approach**, against the defender's block shedding (avoiding the block), both bodies in the
+    physics. Against a 75 shedder, every number **marked for tuning** (a calibration target under blocking contact):
+
+    | Blocking in space | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Square** (on him, with leverage: a clean fit, then a regular block) | 60% | 45% | 32% | 22% |
+    | **Gets a piece** (late or off-angle: he slows him; the defender can still work past) | 33% | 40% | 44% | 45% |
+    | **Whiffed** (overruns or misses him) | 7% | 15% | 24% | 33% |
+
+  - **It settles into a regular block** (Rob 2026-12-09): about 0.5 s locked, or both slowed (tuning); then run block
+    technique against shedding (the sustain) and run block power against anchor (the push). Gets a piece settles
+    half-on, leaning toward a shed. A defender who won't take him on never settles: it stays the approach and the
+    mirror (Defense Bible: take on or avoid).
+  - **Contact is the collision** (blocking contact): momentum plus the pop; the approach trades speed for control.
+  - **Returns** keep the coaching edge; **motor** stays as how long he keeps finishing (effort).
+  - **Holding** on a whiff and in the shed bands, from penalty proneness.
+  - **The tight end seal** is an in-line block; the wall code stops overwriting it.
+  - **Creation.** Blocking's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** The approach and the fit in the open.
+  - **Scouting.** No drill; read from tape: **"Sustains in space"** (+3–5), **"Walls off defenders"** (+6), **"Elite
+    perimeter blocker"** (elite), **"Lunges at defenders"** (−3–5), **"Whiffs in space"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+- **Pass block, Run block** (derived, display only). **Locked 2026-12-09** (Rob, #184 ruling; was 02 2a). The equal
+  average of the three pass block ratings, and of the three run block ratings (data/players/ratings.json `derived`,
+  as today). **Not included:** blocking in space, anchor, strength, double teams (each shown on its own). **Never
+  read** by the sim or the role grades (which phase matters is the role weights' job). Shown through the same
+  scouting knowledge as the three under it. **Display:** a number beside the three. No code change.
 - Pass plays read the pass set, runs the run set (#89). **Anchor** (Run defence) is not getting pushed back, for
   blockers too.
 
 ## 8. Pass rush
-- **Speed rush** (`speed_rush`). Speed moves, including bend; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Power rush** (`power_rush`). Power moves. Locked 2026-11-23 (#89). **Audit: pending.**
+- **Speed rush** (`speed_rush`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Winning with speed and bend; the rusher's side of pass block footwork's races. Three parts:
+    **(1) the pure bend rush** (no hand move: the race to the corner on the edge, the race to the gap inside);
+    **(2) finishing the corner** (the speed he keeps turning to the QB); **(3) speed moves on top** (the dip, dip and
+    rip, ghost, stutter). Not power moves (power rush), not hand moves (technique rush), not the first step (get-off),
+    not his raw speed (a body rating, in the physics).
+  - **Who uses it.** Anyone who rushes; **the rush plan decides when, from his own ratings and body, not his position**
+    (Rob 2026-12-09: a blitzing safety on the edge goes to speed; a 250 lb linebacker in the A gap may go to power).
+    Staff carry it (#163).
+  - **Was.** Edge rushers only: the drive before contact ×(1 + 0.6 × (speed rush − 0.75)); a tilt in the first hand
+    fight (removed with pass block technique); no effect inside or for blitzers; no speed moves.
+  - **The edge race from his side** (against a 75 pass block footwork; the mirror of footwork's table; a calibration
+    target, every number **marked for tuning**):
+
+    | Speed rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Cut off** | 2% | 12% | 30% | 45% |
+    | **Loses the corner** | 10% | 28% | 35% | 33% |
+    | **Even** | 30% | 35% | 25% | 18% |
+    | **On his hip** | 33% | 18% | 8% | 3.5% |
+    | **Beats him clean** | 25% | 7% | 2% | 0.5% |
+
+  - **The race to the gap** (inside; Rob 2026-12-09: no corner to lose):
+
+    | Speed rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Walled off** (the guard square in front of the gap: the rush plan decides what's next) | 15% | 30% | 45% | 58% |
+    | **Even** (they meet square: hands and power decide) | 35% | 40% | 38% | 32% |
+    | **Half a man** (his shoulder through; the guard on his side: the ride) | 32% | 22% | 13% | 8% |
+    | **Through clean** (in the gap before the guard sets: quick pressure up the middle) | 18% | 8% | 4% | 2% |
+
+  - **Finishing the corner** (Rob 2026-12-09): speed kept turning to the QB, about **90 / 80 / 65 / 55%** at 99 / 75 /
+    50 / 30, his body (change of direction, balance) under it. A great bender flattens to the QB; a stiff one drifts
+    wide and gets pushed past even after winning.
+  - **Speed moves:** the mirror of footwork's counter: the chance a 75 footwork tackle stops his move, read in time,
+    about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30; speed rush also sets how quickly the move develops.
+  - **Get-off** sets the head start (its entry). **Against a double:** scaled by double teams.
+  - **Creation.** Pass rush's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Winning with speed and bend.
+  - **Scouting.** No drill; read from tape: **"Bends the edge"** (+3–5), **"Wins with speed"** (+6), **"Elite edge
+    bender"** (elite), **"Stiff around the corner"** (−3–5), **"No speed rush"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
+- **Power rush** (`power_rush`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Winning with power: the bull, the long arm, the push-pull, the hump, speed to power. He drives the
+    blocker back or locks him out, and **sheds off the push**. Answered by pass block power (the punch and its counter)
+    first, then the blocker's anchor once the charge lands. Not hand moves (technique rush), not the bend (speed rush),
+    not his raw strength (a body rating, which scales it). **Pass only:** a lineman's push on runs is his anchor,
+    getting off is block shedding.
+  - **Who uses it.** Anyone who rushes; the rush plan picks when, from his ratings and body. Staff carry it (#163).
+  - **Was.** Bull and long arm drive and windup read it; a skill term in the counter roll; capped at double teams
+    (replaced by retention); push-pull, hump and speed to power not built; the move mix by alignment.
+  - **Beating the punch** (the mirror of pass block power's counter): the chance a 75 pass block power stops his
+    bull or long arm, read in time, about **16 / 34 / 54 / 66%** at 99 / 75 / 50 / 30.
+  - **The push and the shed**, against the blocker's anchor (strength and weight underneath). Against a 75 anchor, a
+    calibration target, every number **marked for tuning**:
+
+    | Power rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Gets home** (drives him back, then sheds with the push-pull or throws him aside: free to the QB) | 15% | 5% | 2% | 0.5% |
+    | **Walks him into the QB** (3+ yd: the pocket collapses) | 20% | 8% | 3% | 1% |
+    | **Drives him back** (1–3 yd: the QB has to move) | 35% | 30% | 20% | 13% |
+    | **Stalemate** | 22% | 34% | 38% | 38.5% |
+    | **Anchored** (stopped at the blocker's set) | 8% | 23% | 37% | 47% |
+
+    Gets home: the blocker leans back against the bull, the rusher pulls him forward and steps past; power rush owns
+    that shed. Walks him into the QB: close enough to affect the throw (a hand up, a grab while engaged, forcing the QB
+    to climb or escape), his reach from the bodies (blocking contact).
+  - **The long arm:** locked out first, the blocker's hands can't land; then the push or the shed as the QB steps up.
+    Push-pull, hump and speed to power read it the same way. **Speed to power:** the tackle's position after the race
+    carries over (pass block footwork).
+  - **Against a double:** scaled by double teams.
+  - **Creation.** Pass rush's technical roll (Part 12).
+  - **How it moves.** The technical column; **fatigue physical** (the push is legs), momentum and rust.
+  - **One owner.** Winning with power, and the shed off the push.
+  - **Scouting.** No drill; read from tape: **"Strong bull rush"** (+3–5), **"Collapses the pocket"** (+6), **"Elite
+    power rusher"** (elite), **"Stalls at contact"** (−3–5), **"No power in his rush"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Technique rush** (`technique_rush`). Hands and moves (finesse). Locked 2026-11-23 (#89). **Audit: pending.**
 - **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
   (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.** **Open option (Rob 2026-12-06): get-off as
   every player's first step at the snap** (linemen firing off the ball, receivers off the line, backs' starts); today
   only pass rushers read it, and offense starts on acceleration (the acceleration entry). To explore when this entry
-  is ruled.
+  is ruled. **To define here (Rob 2026-12-09, from pass block footwork):** get-off sets the rusher's head start in the
+  race to the corner and the race to the gap. Today it is only grip and turn rate (no first step at the snap).
 
 ## 9. Run defence
 - **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**
+  **To review with this entry** (Rob 2026-12-09, from blocking in space): avoiding a block (the defender's side of
+  the space approach) is part of shedding; whether a defender takes a block on or avoids it is his fit and a
+  tendency to define (a willingness to take on blocks). Defense Bible, To define.
 - **Tackling** (`tackling`). Tackles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Hit power** (`hit_power`). Big hits, forced fumbles. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pursuit** (`pursuit`). Angles to the carrier: the ability (motor is the effort). Locked 2026-11-23 (#89). **Audit: pending.**
@@ -1480,9 +1939,66 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Anchor** (`anchor`). Not getting pushed back, against **one** blocker: offensive and defensive linemen. The
   skill of not giving ground (pad level, base, sinking the hips); strength makes it work better. Takes over once a
   blocker is being driven into. Locked 2026-11-23 (#89 rounds 1, 3). **Audit: pending.**
-- **Double teams** (`double_teams`; data still files it under pass rush). Holding up against **two** blockers;
-  read on runs and on the rush, where it unlocks power rush against a double (low double teams with high power rush
-  still gets crushed; both high gets through more often, still a disadvantage). Locked 2026-11-23 (#89 round 1). **Audit: pending.**
+- **Double teams** (`double_teams`; data still files it under pass rush). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** **Retention:** how much of his own ratings a defender can still use while two blockers are on
+    him (Rob 2026-12-09: a 99 shedder with 50 double teams takes a huge hit; 99 across the board stays very
+    effective). Was (#89): holding up against two, unlocking power rush against a double.
+  - **Who carries it.** Everyone; read for whoever is doubled. Staff carry it (#163).
+  - **Was.** Runs: one roll on the pair's average technique and power against the defender's **technique rush** (a
+    bug: not block shedding), the helper with no physics, only the inside zone's guard and center. Passes: flat
+    bonuses (+0.25 to the counter roll; the push from the helper's strength alone) and power rush capped at double
+    teams (a `min`, a squeeze).
+  - **Standard.** While two men are on him, his **anchor, block shedding, power rush, technique rush and speed rush**
+    play at a share of their value (every number **marked for tuning**):
+
+    | Double teams | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Share of his ratings he keeps** | 90% | 75% | 58% | 45% |
+
+    Always a disadvantage (a 99 keeps 90%): a 99 anchor with 50 double teams holds against two like a 57; with 99,
+    like an 89. **Not scaled:** body ratings (they run in the physics, where both blockers already push), get-off (the
+    snap comes before the double forms), mental ratings, anything once he's free. **When:** from the second blocker's
+    hands landing until it's one on one again (the climber leaves, the helper peels off, he splits them); the blocker
+    left then faces his full ratings (why the climb's timing matters). Replaces the power rush cap.
+  - **Before the double forms:** the position contest at the snap, the guard's footwork against his get-off at full
+    value; a quick defender often penetrates before the combo is a combo.
+  - **The offense: no rating of its own** (Rob 2026-12-09): **combined push** (both blockers' power, both bodies in the
+    physics; the average of the two) and **combined technique**, the **coordination** (hip to hip, hands together,
+    knowing when to climb), leaning toward the weaker partner (about 60/40). The climber's footwork then takes the
+    angle on the linebacker.
+  - **On a run**, against a 75 defender with 75 double teams, both blockers at the rating shown:
+
+    | Both blockers' power (the push, against anchor × retention) | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Drives him off** (2+ yd) | 44% | 25% | 12% | 6% |
+    | **Moves him** (1–2 yd) | 40% | 40% | 33% | 25% |
+    | **Stalemate** | 12% | 27% | 37% | 40% |
+    | **Gives ground** | 3.5% | 6% | 12% | 18% |
+    | **Knocked back** | 0.5% | 2% | 6% | 11% |
+
+    | Both blockers' technique (the coordination, against shedding and speed rush × retention) | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Clean exchange** (the climber leaves on time; both blocks land) | 65% | 45% | 28% | 16% |
+    | **Climbs a beat late** (the point held; the linebacker free a moment longer) | 20% | 27% | 30% | 30% |
+    | **Climbs early** (the guard alone too soon, against full ratings) | 12% | 18% | 24% | 27% |
+    | **Split** (he shoots the seam: penetration) | 3% | 10% | 18% | 27% |
+
+    The defender's ratings shift both the other way. Two on one usually wins: even a 99 double teams is moved about
+    55% of the time by two 75s (one on one, 30%); what a 99 buys is stalemates, splits and a messy climb.
+  - **On a pass:** combined push against his power rush × retention; combined technique for the coordination and for
+    when the helper peels off to a looper or a blitzer; technique and speed rush scaled the same (a doubled
+    3-technique's dip or ghost through the gap). **The helper gets real hands**, replacing the flat bonuses.
+  - **Where doubles happen:** per scheme in the Offense Bible (inside zone combos, gap deuces and down-downs; the
+    Blocks (TBD) combo row) and Protection; the answers (two-gapping, splitting, a stunt into the double) in the
+    Defense Bible.
+  - **Creation.** Run defense's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** What he keeps against two.
+  - **Scouting.** No drill; read from tape: **"Holds up against doubles"** (+3–5), **"Eats double teams"** (+6),
+    **"Commands a double"** (elite), **"Gets moved by combos"** (−3–5), **"Washed out by doubles"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 
 ## 10. Coverage
 - **Man coverage** (`man_coverage`). **Locked 2026-12-07** (Rob, #184 ruling; closes known gap 13).
@@ -1524,7 +2040,9 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - Code changes: proposals/184-code-changes.md.
 - **Zone coverage** (`zone_coverage`). Zone depth and landmarks, handing off routes, breaking on throws into his
   zone. Chemistry moves it. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.** From release
+- **Press** (`press`). The jam in the first 5 yards. Locked 2026-11-16 (02 2a). **Audit: pending.** Creation: +2 per
+  half inch of arm length over his group's average (Rob 2026-12-09; arm length entry); the jam itself doesn't read arm
+  length. From release
   (2026-12-08): the jam is one five-outcome contest against the receiver's release (release entry), for every
   defender who jams in the first 5 yd. **Note for the coverage calls** (Rob 2026-12-08): pressing an elite releaser
   is a gamble, so corners and coordinators who know the matchup should play off more often (press or off by
@@ -1534,15 +2052,35 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
 - **Flip hips** (`flip_hips`). Turning to run with vertical routes and double moves. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Pass breakups** (`pass_breakups`). The breakup chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
 - **Interceptions** (`interceptions`; were "ball skills"). The pick chance; read alone. Locked 2026-11-23 (#89). **Audit: pending.**
-- **Route squeeze** (`route_squeeze`). Contact on the run downfield: staying in phase on deep routes, hands on the
-  receiver, driving him toward the sideline. **While the corner wins, the receiver's top speed is capped at the
-  corner's speed (or 1 lower, data)**, so a speed edge can't become separation. Locked 2026-11-16 (02 2a). **Audit: pending.**
-  **To review: boxing out** (Rob 2026-12-08, from catch in traffic): a potential final step of the physical side of
-  routes, both ways (a receiver shielding on a curl, a corner on top of a fade or undercutting). A box-out when, with
-  the ball in the air, the two are within about 1 m of each other and about 1.5 m of where it comes down, with about
-  0.3–0.5 s left, and neither clearly in front (over about 0.5 m along the ball's line). A contest each tick: strength
-  × weight (the pile's physics), hand fighting against route squeeze, balance holding his feet. The winner is in
-  phase, which sets the defender's options at the catch (catch in traffic). Numbers to tune; to be ruled with this entry.
+- **Route squeeze** (`route_squeeze`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Contact on the stem from the defender's side: staying in phase, hands on the receiver, riding or
+    smothering him off his track. The mirror of hand fighting, the same contest. Not the jam in the first 5 yd
+    (press), not turning to run (flip hips), not the play on the ball (pass breakups, interceptions).
+  - **Who carries it.** Everyone; read for any defender carrying a receiver (corners, safeties, nickels,
+    linebackers). Staff carry it (#163).
+  - **Was** (Locked 2026-11-16, 02 2a): deep routes only; the receiver capped at the corner's speed (or 1 lower);
+    driven toward the sideline. Now hand fighting's contest: every route from 5 yd to the break (man, match, zone
+    defenders carrying him); caps of 97%, 93% or 88% of the defender's speed (Hands on, Ridden, Smothered); the push
+    toward the defender's leverage side.
+  - **Standard, from his side**, against a 75 hand fighter (rows rounded), every number **marked for tuning**:
+
+    | Route squeeze | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Defender wins (Hands on + Ridden + Smothered) | 80% | 40% | 12% | 5% |
+    | ...of which Smothered | 16% | 4% | 1% | 0.3% |
+    | Receiver breaks free | 0.3% | 3% | 10% | 20% |
+
+    At 99 and 75 this is hand fighting's table turned around. A bad squeezer is beaten clean more often (10% and
+    20% at 50 and 30) than a bad hand fighter is smothered (Rob 2026-12-09).
+  - **Creation.** Coverage's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical), momentum and rust.
+  - **One owner.** The defender's side of contact on the stem. The jam: press; the turn: flip hips.
+  - **Scouting.** No drill; read from tape: **"Stays in phase"** (+3–5), **"Rides receivers"** (+6), **"Pins
+    receivers to the sideline"** (elite; Rob 2026-12-09), **"Gives up the stem"** (−3–5), **"Can't stay attached"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md (with hand fighting's contest).
+  - **Boxing out:** Locked 2026-12-09, its own entry under Receiving (after catch in traffic).
 
 ## 11. Kicking
 - **Kick power** (`kick_power`). Distance. Locked 2026-11-23 (#89). **Audit: pending.**

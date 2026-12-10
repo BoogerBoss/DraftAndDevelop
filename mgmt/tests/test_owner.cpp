@@ -30,7 +30,7 @@ TEST_CASE("owner: personality on five scales, read through a fog that clears; ti
         for (const auto& g : o.goals) tiers[g.tier]++;
         CHECK(tiers["primary"] == 1);
         CHECK(tiers["secondary"] == 1);
-        CHECK(tiers["stretch"] == 1);
+        CHECK(tiers["stretch"] == (o.expectation.share >= 0.40 ? 1 : 0)); // the ladder's "show progress" row (under 0.40) has none
         CHECK_FALSE(o.vision.label.empty());
         for (const auto& [k, v] : o.scales) CHECK(std::abs(owner_scale_seen(w, t.id, k) - v) <= 3);
     }

@@ -84,8 +84,41 @@ struct TokenNeed {
 };
 struct EventDef {
     std::string name;
-    std::vector<std::string> facts, tokens;
+    std::vector<std::string> facts, tokens; // each fact's type: RuleSet::fact_type (a name means the same on every event)
     std::vector<TokenNeed> needs;
+};
+
+// What a fact's number means (booth plan, Phase 1a). Int: a count or measure, in [lo, hi] when a range is known (an
+// untyped fact is Int with no range); Bool: 0 or 1; Enum: one of its labels, each a number ("turf" = 2). A rule may
+// write a label instead of its number ("place_surface": "turf"); the loader turns it into the number once, so the
+// booth's runtime never sees a label.
+struct FactType {
+    enum class Kind : std::uint8_t { Int, Bool, Enum };
+    Kind kind = Kind::Int;
+    double lo = -1e300, hi = 1e300;
+    std::vector<std::pair<std::string, double>> labels;
+    static FactType boolean() { FactType t; t.kind = Kind::Bool; t.lo = 0; t.hi = 1; return t; }
+    static FactType range(double lo, double hi) { FactType t; t.lo = lo; t.hi = hi; return t; }
+    static FactType enumeration(std::vector<std::pair<std::string, double>> labels)
+    {
+        FactType t;
+        t.kind = Kind::Enum;
+        t.labels = std::move(labels);
+        t.lo = 1e300;
+        t.hi = -1e300;
+        for (const auto& [n, v] : t.labels) t.lo = std::min(t.lo, v), t.hi = std::max(t.hi, v);
+        return t;
+    }
+    bool typed() const { return kind != Kind::Int || lo > -1e300 || hi < 1e300; }
+    // Can a condition [lo, hi] ever hold for this fact? (an enum: it takes in at least one label)
+    bool admits(double clo, double chi) const;
+    const double* label(const std::string& name) const;
+};
+
+// A loader check's exception (data/commentary/check_exceptions.json): a known violation, kept with its reason so the
+// check can be on for everything else. The list may only shrink: an exception that no longer applies is a warning.
+struct CheckException {
+    std::string check, id, reason;
 };
 
 // The subject of the line just before that this rule picks up: the first of its `after` subjects the query marks
@@ -99,13 +132,37 @@ public:
     void declare(const EventDef& e) { events_[e.name] = e; }
     // Facts any event's rules may test (memory, angles, situation): exact keys, or prefixes ending in '*'.
     void declare_global_facts(const std::vector<std::string>& keys) { global_.insert(global_.end(), keys.begin(), keys.end()); }
+    // A fact's type (Phase 1a); a fact never typed is Int with no range. A family: one template, applied to every
+    // prefix ("qb" + "rookie" -> qb_rookie), as the person families (qb_, carrier_, ...) are declared.
+    void declare_fact_type(const std::string& name, const FactType& t) { types_[name] = t; }
+    void declare_family(const std::vector<std::string>& prefixes, const std::vector<std::pair<std::string, FactType>>& tmpl)
+    {
+        for (const std::string& p : prefixes)
+            for (const auto& [n, t] : tmpl) types_[p + "_" + n] = t;
+    }
+    const FactType* fact_type(const std::string& name) const
+    {
+        const auto it = types_.find(name);
+        return it == types_.end() ? nullptr : &it->second;
+    }
+    const std::map<std::string, FactType>& fact_types() const { return types_; }
+    // The loader checks' exceptions (check_exceptions.json; load_dir reads it): JSON {"exceptions": [{check, id, reason}]}.
+    void load_exceptions_json(const std::string& text, const std::string& file = "check_exceptions.json");
     // Loads one file's rules (JSON text); problems go to errors(). Returns the rules loaded.
     int load_json(const std::string& text, const std::string& file);
     // Loads every *.json in a directory, in name order.
     int load_dir(const std::string& dir);
     // Checks every rule against the declared events: known event, known facts, tokens it may use, at least one line.
+    // Then the data checks (Phase 1b): bad_value (a condition no value of its fact can meet), no_fallback (a required
+    // event without a rule of at most one condition), twin_rules (two rules on one event and speaker with the same
+    // conditions), empty_event (a declared event with no rules; a warning). A violation listed in the exceptions is
+    // let through; one that isn't is an error.
     void validate();
     const std::vector<std::string>& errors() const { return errors_; }
+    const std::vector<std::string>& warnings() const { return warnings_; }
+    // The data checks run when on: load_rules (the line files) turns them on; small test sets leave them off unless
+    // they test them.
+    void set_data_checks(bool on) { data_checks_on_ = on; }
     const std::vector<Rule>& rules() const { return rules_; }
     std::vector<const Rule*> for_event(const std::string& event) const;
     const EventDef* event(const std::string& name) const;
@@ -126,7 +183,11 @@ private:
     std::vector<Rule> rules_;
     std::map<std::string, EventDef> events_;
     std::vector<std::string> global_;
-    std::vector<std::string> errors_;
+    std::vector<std::string> errors_, warnings_;
+    std::map<std::string, FactType> types_;
+    std::vector<CheckException> exceptions_;
+    bool data_checks_on_ = false;
+    void data_checks();
 };
 
 // What the booth has said: per-rule use (shuffle bags, counts, last snap), topics, written-back facts.
@@ -175,6 +236,7 @@ struct Pick {
     std::string text;
     int score = 0;
     std::string link;            // the subject it picked up from the line before ("" none)
+    int variant = -1;            // which of the rule's lines (of its `after` lines when linked) was dealt (tools: the golden set)
     explicit operator bool() const { return rule != nullptr; }
 };
 
@@ -286,6 +348,7 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
     for (const Response::Set& s : win->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
     Pick p{win, capitalise(fill_line(lines[static_cast<std::size_t>(v)], fill)), top};
     p.link = link;
+    p.variant = v;
     return p;
 }
 

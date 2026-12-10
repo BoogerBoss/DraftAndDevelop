@@ -175,6 +175,8 @@ TSharedRef<SWidget> SFootballFront::BuildSeason()
 			Way += (Shown3++ ? "  ·  " : "") + D;
 		}
 		if (!Way.empty()) NextBox->AddSlot().AutoHeight()[Label(Way, 10, false, kDim)];
+		if (V.held)
+			NextBox->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Label("Continue is held: your depth chart has empty starting spots. Accept the to-do to let the head coach fill them.", 11, true, kGold)];
 		if (V.canPlay) NextBox->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Label(V.matchup + "  -  Play it, or Continue and the sim plays it", 11, true, kGold)];
 	}
 	// Game day: play your game in 3D, or Continue (the sim plays it)

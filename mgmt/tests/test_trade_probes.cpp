@@ -130,9 +130,9 @@ TEST_CASE("#62 probe 3: trade him away, then back for less: refused")
     }
 }
 
-// Known gap (#62 review, fix list 1): salary enters value as a multiplier (0.4-1.6 x what he brings), so no contract
-// makes a player worth less than nothing and a bad deal goes for free. should_fail: this flips when it's fixed.
-TEST_CASE("#62 probe 4: dumping a bad contract with nothing attached is refused" * doctest::should_fail(true))
+// #146 (closed 2026-12-07): a contract far over his market is a burden the taker counts (its cap dollars at his cap
+// pressure), so a bad deal never goes for free; a real sweetener takes it on. A fairly paid player carries none.
+TEST_CASE("#62 probe 4: dumping a bad contract with nothing attached is refused")
 {
     Lab L;
     const int s = cap_season(L.w);
@@ -161,6 +161,29 @@ TEST_CASE("#62 probe 4: dumping a bad contract with nothing attached is refused"
     const TradeValuation v = answer_trade(L.w, L.ai, t);
     INFO(L.w.player(vet->id)->name() << " (" << vet->age << ", " << vet->overall << ", 4 x " << pay / 1000000 << "M): " << v.why << " get " << v.get << " give " << v.give);
     CHECK_FALSE(v.accept);
+    CHECK(v.reason == "bad_contract");
+    CHECK(contract_burden(L.w, L.ai, *vet) > 0);
+    // a sweetener takes it on: our picks, best first, until they say yes (at most our first three rounds)
+    const auto pk = L.picks(L.me, 1, 3);
+    bool took = false;
+    std::size_t used = 0;
+    for (; used < pk.size() && !took; ++used) {
+        t.fromPicks.push_back(pk[used]->id);
+        took = evaluate_trade(L.w, L.ai, t).accept;
+    }
+    MESSAGE("bad contract taken with " << used << " picks attached (" << std::string(took ? "yes" : "no") << "); burden " << contract_burden(L.w, L.ai, *vet));
+    CHECK(took);
+    CHECK(used >= 1);
+    // a player paid at his market carries no burden
+    for (const Player* p : L.w.on_team(L.ai, Status::Roster)) {
+        auto c = L.w.contracts.find(p->id);
+        if (c == L.w.contracts.end() || cap_hit(L.w, c->second, s) > market_apy(L.w, *p, s)) continue;
+        bool later = false;
+        for (int y = 1; y < 4; ++y) later = later || cap_hit(L.w, c->second, s + y) > 1.3 * market_apy(L.w, *p, s);
+        if (later) continue;
+        CHECK(contract_burden(L.w, L.me, *p) == doctest::Approx(0.0));
+        break;
+    }
 }
 
 TEST_CASE("#62 probe 6: the same offer again and again gets the same answer, then the GM stops taking calls")
@@ -240,7 +263,7 @@ TEST_CASE("#62 probe 9: a rebuilding team's young core costs more than a contend
     const int s = cap_season(L.w);
     for (const Player* p : L.w.on_team(L.ai, Status::Roster)) {
         const auto c = L.w.contracts.find(p->id);
-        if (p->age > 24 || c == L.w.contracts.end() || !c->second.year(s + 2)) continue; // under contract three seasons or more
+        if (p->age > 23 || c == L.w.contracts.end() || !c->second.year(s + 2)) continue; // under contract three seasons or more
         if (!kid || p->overall > kid->overall) kid = p;
     }
     REQUIRE(kid);
@@ -255,6 +278,6 @@ TEST_CASE("#62 probe 9: a rebuilding team's young core costs more than a contend
     };
     const double contend = price("win_now");
     const double rebuild = price("rebuild");
-    INFO(kid->name() << " age " << kid->age << ": win now " << contend << ", rebuild " << rebuild);
+    INFO(kid->name() << " age " << kid->age << " " << kid->position << " ovr " << kid->overall << " pot " << kid->overallPotential << ": win now " << contend << ", rebuild " << rebuild);
     CHECK(rebuild > contend);
 }

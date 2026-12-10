@@ -333,6 +333,19 @@ std::string elevate_player(World& w, const std::string& team, const std::string&
     return "";
 }
 
+std::string unelevate_player(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
+    PlayerFile& f = w.file(id);
+    if (!f.elevated) return p->name() + " isn't elevated";
+    f.elevated = false;
+    f.elevations = std::max(0, f.elevations - 1);
+    w.teams[team].elevatedThisGame = std::max(0, w.teams[team].elevatedThisGame - 1);
+    w.log_tx(team, "elevate_back", id);
+    return "";
+}
+
 std::string place_on_reserve(World& w, const std::string& team, const std::string& id, Reserve list, bool designate)
 {
     Player* p = w.player(id);
@@ -467,6 +480,24 @@ std::string sign_futures(World& w, const std::string& team, const std::string& i
 }
 
 GameDay game_day_actives(const World& w, const std::string& team)
+{
+    GameDay gd;
+    // yours, set at the game-day check-in (Rob 2026-12-08): as you set them, less anyone the readiness roll sat
+    if (const TeamFile& tf = w.teams.at(team); tf.activesDay == w.today && !tf.actives.empty()) {
+        for (const auto& id : tf.actives) {
+            const Player* p = w.player(id);
+            if (!p || p->teamId != team || w.injured(*p)) continue;
+            if (p->status == Status::PracticeSquad && !w.files.at(id).elevated) continue;
+            if (p->status != Status::Roster && p->status != Status::PracticeSquad) continue;
+            gd.actives.push_back(id);
+            gd.offensiveLinemen += p->group == "OL";
+        }
+        return gd;
+    }
+    return staff_game_day_actives(w, team);
+}
+
+GameDay staff_game_day_actives(const World& w, const std::string& team)
 {
     GameDay gd;
     std::vector<const Player*> pool;
