@@ -120,7 +120,7 @@ last section.**_
 - **Hidden traits (02 2a; #27, approved 2026-11-19; proposals/27-traits-alignment.md):** one term, **1–20**, shown
   only as scout notes (never numbers, even your own). **Mind traits, players and coaches:** learning (fixed for
   everyone) · adaptability (new city or country, travel; a coach settling at a new club) · consistency (off days;
-  a coach's off game) · concentration (lapses; a coach's rare game-management blunder) · **clutch** (renamed from
+  a coach's off game) · ~~concentration~~ (cut 2026-12-08, #184) · **clutch** (renamed from
   composure; two-sided in big moments; grows a little with big-game experience, at most +3). **Players only:** injury
   proneness · injury severity · healing · penalty proneness · dirtiness. **Potential is no longer a hidden trait:** it
   is the development profile (per-rating potentials, profile, curve, ages; progression.md). Which traits change over a
@@ -508,8 +508,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Consistency (#31, approved 2026-11-19; proposals/31-consistency.md):** **no luck setting**, on the field or in
   development. Outcomes come from ratings plus seeded draws (same save + same decisions = same result). **A player's
   ratings are his ceiling; inconsistency only takes away:** each game a roll from **consistency** decides whether he
-  has an **off day** (5 % of games at 20, 30 % at 10, 50 % at 1, Rob 2026-11-22; −1 to −6 on technical and mental ratings); lapses from
-  concentration; **clutch** (renamed from composure) **two-sided in big moments**, about −5 to +5 on technical and
+  has an **off day** (5 % of games at 20, 30 % at 10, 50 % at 1, Rob 2026-11-22; −1 to −6 on technical and mental ratings); (lapses cut 2026-12-08 with
+  concentration); **clutch** (renamed from composure) **two-sided in big moments**, about −5 to +5 on technical and
   mental ratings, the one exception to the ceiling rule; per-rep noise is the same for everyone. Aggression is the timing of
   commitment (02 P2), not consistency. The weekly practice grade has one-sided **off weeks** the same way, re-centred so
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
@@ -786,7 +786,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 ## 15. Running the front office (interface systems)
 - **To-do (08 I1, X3; 09):** one-line items (Decision / FYI / Story), each with a recommendation, More info and
   Delegate; act in the list or go to it; every screen's context column shows that area's to-do (hidden when empty);
-  same-kind items roll up; a missed deadline is decided by the owning staff member.
+  same-kind items roll up; a missed deadline is decided by the owning staff member. **The catalog of which items appear** (trigger, type, deadline, owner,
+  delegable) belongs to the Calendar and Weekly Flow Bible (Rob 2026-12-09, #197); today the items are spread through
+  this doc.
 - **Suggestions (09 6g):** the one staff-advice feature (who, why, Accept); quality follows his ratings.
 - **Delegation (08 I2; 09 6g):** one Delegate button: owner, mode (Do it / Propose, I approve / Me), policies,
   duration. Default owners in 08 I2. **You have the final say on everything for your own team unless you delegate
@@ -1639,7 +1641,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      fakes-disguise-coverage-actions.md Part B): named rules as data per coverage with existing ratings, by priority
      (motion lock/bump/spin, collisions, stack and bunch rules; then Cover 1 hand-offs, match-quarters checks, cut,
      wall and push; then spy, peel and hug, plaster, red-zone match, mesh under-over); break and drive for every zone
-     defender (break by anticipation; play the ball, hit the receiver or wrap up); coverage tags in the game plan; a
+     defender (break by zone coverage, per person-bible.md and the code (Rob 2026-12-09 audit; was "by anticipation"); play the ball, hit the receiver or wrap up); coverage tags in the game plan; a
      pair rule goes wrong by a lapse (late) or a bust (wrong man); in 3D your rule is shown before the snap, and with
      the ball in the air Y picks, X swats, A hits. Original (Rob 2026-11-29): the special jobs inside coverages, e.g. a linebacker collisioning
      (hitting) an underneath route; a secondary handling stack and bunch releases in man (banjo, switch, in-out
@@ -1976,7 +1978,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      (rulebook 14's open list); the charting's SD code (#144) is the throw it should produce. The rules go in the
      Routes Bible (#172) from published coaching sources. Not yet scoped; the sim is the 3d session's, on Rob's word
      there.
-174. **More bibles** (Rob 2026-12-04; regrouped Rob 2026-12-05): central locked definitions like the Routes Bible
+174. **Regrouped 2026-12-09 into #197 (Offense and Defense).** **More bibles** (Rob 2026-12-04; regrouped Rob 2026-12-05): central locked definitions like the Routes Bible
      (#172) for the other parts of the game, each built as its plays or calls are reviewed, each with fixed fields
      and per-field status. Every word means one thing across them. The list:
      - **Coverage Bible**: every coverage (the shell, each defender's zone or man job, landmarks in yards, drop
@@ -1991,6 +1993,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
        Bible's height entry; this bible points there and holds the rusher's side (when he gets his hands up).
        **To expand: strip sacks** (Rob 2026-12-07): the rusher going for the ball (chop or rip at the arm) as he
        gets there; the QB's side (ball security) is in the Passing Scheme Bible's pressure notes.
+       **The blind side follows the QB's throwing hand** (Rob 2026-12-08, Person Bible): a lefty's blind side is his
+       right, so the protection guards that side.
      - **Runs and Blocking Bible** (renamed from Run Concept Bible, Rob 2026-12-05): each run scheme (the back's path
        and aiming point, each lineman's block, the read); receiver blocking, the stalk's block in full, for runs and
        screens alike; and every blocking start that comes before a route (the sold run block, the Leak's; the shown
@@ -2022,7 +2026,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
        release and leverage terms to Routes. Not yet scoped; Coverage and Pass Rush and Protection first.
 175. **Route savvy** (Rob 2026-12-04, from #172): a better-run version of each route (the Routes Bible's "Route
      savvy" field: the out stems to 6 and comes back to 5, and so on). Each snap the receiver runs it with a chance
-     rising with his route running (about: never below 50, half the time at 70, always at 90+); the separation comes
+     rising with his route rating at that depth (60 / 40 / 17 / 5% at 99 / 75 / 50 / 30, Rob 2026-12-08; each savvy version a real path, footwork or speed change, no fakes); the separation comes
      from the shape, so it is tuned against route running's existing edge at the break so the two don't double
      count. The card shows the plain route. Built once several routes have savvy versions; the 3d session's sim, on
      Rob's word there.
@@ -2033,20 +2037,20 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      squeezing short of the sticks on 3rd down, the classic QB's every-QB sticks rule, clutch shifting everyone,
      pass-clock throwaways, the third-down back swap and the rest the report marks Hard. Also fix the defensive
      timeout that never fires when tied. Not yet scoped; sim.
-177. **Situational Football Bible** (Rob 2026-12-05; one of #174's bibles; research: reports/Situational habits in
+177. **Now bible 5 of #197.** **Situational Football Bible** (Rob 2026-12-05; one of #174's bibles; research: reports/Situational habits in
      the sim.md): one locked place defining how players and coaches act by situation (down and distance, field
      position and red zone, score, clock and two-minute, end of half, timeouts, momentum, fatigue, home and away,
      weather), reviewed and defined there one by one; the sim follows it. Covers the missing pieces (spike, Hail
      Mary, offensive timeouts, end-of-half logic in Q2, getting out of bounds to stop the clock, QB risk by score and
      clock, weather) and the playbook's unused situation tags. The 3rd/4th-down stretch toggle and the QB's sticks
      habit stay in the Pre-snap Bible (offense pre-snap). **Play-calling** (Rob 2026-12-05) is a callout here: how AI coaches pick
-     plays and build the game plan by situation. Not yet scoped.
+     plays and build the game plan by situation. **Open note** (Rob 2026-12-08, from the concentration cut): the coach's rare game-management blunder in big moments (was concentration's), to rule here; **press or off by matchup** (Rob 2026-12-08, from release: an elite releaser makes press a gamble). **Note** (Rob 2026-12-09, from the hidden mechanics audit): the AI hurries up in Q2 under 2:00 even when ahead (a loose reading of the two-minute drill that ignores the score); to rule here with the rest of tempo by situation. Not yet scoped.
 178. **A button for each ball-carrier move** (Rob 2026-12-05, from the tackle rework, rulebook 18): the human carrier
      picks his move himself - one button (or gesture) for each: spin, dead leg, jump cut, hurdle, stop and go, stiff
      arm, truck, dive - instead of today's juke left/right (whose juke the sim picks by the situation). The AI already
      picks its juke by what the tackler is doing, read with vision; the human's skill would be that read. Layout and
      details to come. Not yet scoped.
-179. **Tackling, Missed Tackles and Breaking Tackles Bible** (Rob 2026-12-05; was the Tackling and Pursuit Bible,
+179. **Now bible 3 of #197 (Ball Carrying and Tackling).** **Tackling, Missed Tackles and Breaking Tackles Bible** (Rob 2026-12-05; was the Tackling and Pursuit Bible,
      then Two Players Meeting; #180 merged in; one of #174's bibles): the carrier and the defender, from both sides.
      **Running with the ball** (broadened from Jukes and Trucks): every ball-carrier move (juke, spin, dead leg,
      jump cut, hurdle, stop and go, stiff arm, truck, dive, cutback), vision and reading the tackler, what each
@@ -2054,19 +2058,22 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      **Tackling**: every tackle type (form, wrap, arm, shoestring, gang, strip attempts, the hit stick), how each
      lands by the tackler's ratings against the carrier's, angles and pursuit (the pursuit angle, leverage, keeping
      outside contain, the backside chase), when a tackle is missed or broken. **Ball security and turnovers**
-     (Rob 2026-12-05): how he carries the ball, strips, fumbles and recoveries. Locked fields like the Routes
-     Bible. Not yet scoped.
+     (Rob 2026-12-05): how he carries the ball, strips, fumbles and recoveries. **To define here** (Rob 2026-12-08,
+     from the Person Bible's ball security): **punch-outs and rips** (a second defender going for the ball while the
+     carrier is held: when he tries, how well, by his ratings; tackling for now) and **strip sacks** (the rusher's
+     chop or rip at the QB's arm; with the Pass Rush and Protection Bible). The carrier's side is ruled (ball
+     security). **Switching the ball hand** (Rob 2026-12-08, from the stiff arm): he may need the ball in the far arm to stiff-arm; when he switches, what it costs, ball security. **The defender at the catch point** (Rob 2026-12-08, from catch in traffic): play the ball, break it up (swat or through the hands, by position) or hit, the failed-attempt costs and the jolt (person-bible.md catch in traffic); two or more defenders in arrival order, one ball one man (acrobatic catch). **Turnovers** (Rob 2026-12-09, from the audit): today there are no interception or fumble returns and no defensive touchdowns; not intended, but acceptable until this bible rules returns and recoveries (the nearest body always recovers; the strip sack is a 50% coin). Locked fields like the Routes Bible. Not yet scoped.
 180. *(Merged into #179, Rob 2026-12-05: Jukes and Trucks, broadened to running with the ball.)*
-181. **Special Teams Bible** (Rob 2026-12-05; one of #174's bibles): kickoffs, punts, field goals and extra points,
+181. **Now bible 4 of #197.** **Special Teams Bible** (Rob 2026-12-05; one of #174's bibles): kickoffs, punts, field goals and extra points,
      returns, coverage lanes, onside kicks and fakes; locked fields like the Routes Bible. Not yet scoped.
-182. **Passing and Catching Bible** (Rob 2026-12-05; one of #174's bibles; QB Drops and Timing folded in): both
+182. **Now a section of Offense, #197.** **Passing and Catching Bible** (Rob 2026-12-05; one of #174's bibles; QB Drops and Timing folded in): both
      ends of the pass. The drops (each by steps, depth and set time) and the timing they set; throws: each type
      and placement (back-shoulder, touch, drive, on the run, the throwaway; the back-shoulder ball, Rob 2026-12-04,
      a placement the receiver stops and turns back to, not a route); catches: each catch type (contested,
      sideline, over the shoulder, diving), drops and tipped balls. **Batted balls** (Rob 2026-12-06): the QB's release
      point and the swat calculation are ruled in the Person Bible's height entry; this bible points there for the
      thrower's side (release point, release speed, short QBs and passing lanes). Not yet scoped.
-183. **Schemes Bible** (Rob 2026-12-05; one of #174's bibles): one high-level place for offensive and defensive
+183. **Now Offensive and Defensive Schemes sections, #197.** **Schemes Bible** (Rob 2026-12-05; one of #174's bibles): one high-level place for offensive and defensive
      schemes, describing each one's intent (e.g. the West Coast offense, a 3-4 two-gap defense): what it is
      trying to do, its core plays or calls, the players it wants, how it is beaten. The other bibles hold the
      details. Not yet scoped.
@@ -2079,7 +2086,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      person creation; weight clauses dropped; arms link to no rating; hand size shapes ball security and catching at creation only); group 2 started: **speed Locked 2026-12-06** (one
      straight 40-time scale, 99 = 4.22, combine-checked ranges replace #57's; Part 12 speed roll); **acceleration Locked 2026-12-06** (absolute 10-yard split
      scale, 99 = 1.40; it alone sets the burst to top speed); **quickness Locked 2026-12-07** (renamed from agility; the
-     short shuttle, 99 = 3.81; drills swapped); **change of direction Locked 2026-12-07** (redirecting at speed; the 3-cone, 99 = 6.42); **balance Locked 2026-12-07** (every body's base; staying up is balance's, tearing free is break tackle's; falling forward a pair with leg drive); **strength Locked 2026-12-07** (bench-based, rating = reps + 56; scales each contact rating, never adds alone; engagements are physics: momentum then the push); **jumping Locked 2026-12-07** (the vertical, 2 points per inch, 99 = 45 in; timing is ball tracking's); **stamina Locked 2026-12-07** (the cost of a play and the capacity; every ceiling 99); **toughness Locked 2026-12-07** (wear and the dip while playing hurt, a third of the willingness; out of the in-game injury chance and out of buy-in; every ceiling 99); **recovery Cut 2026-12-07** (the in-game refill to stamina at ×1.20 to ×1.0; nightly fatigue and weekly wear clearing to healing; healing to be renamed recovery); group 2 done. **Anticipation Locked 2026-12-07** (one reaction lag, steep: 0.03 / 0.12 / 0.25 s at 99 / 75 / 50, marked for tuning; read once; `decisions` cut); the mental roll written in Part 12; **play recognition Locked 2026-12-07** (recognises, anticipation reacts; defence and blockers; the opponent's concept as new work; reading the carrier moved to pursuit; steep, marked for tuning); **anticipation renamed trigger** (Rob 2026-12-07); **scheme discipline Locked 2026-12-07** (the little things right: precision every play, small freelancing, rare busts; contain = discipline × goes for sack; buy-in's freelancing odds cut, its swing on scheme discipline −8 to +2); **pre-snap Locked 2026-12-07** (recognitions that lead to drawn decisions: drawn audible checks, the run flip, the receiver's early option branch, the back's pickup, the hot drawn per play, the disguise, the calls; continuous curves); **leadership Locked 2026-12-07 as a 1–20 personality trait** (rolled almost at random around 10 with small trait pulls; the shared personality drift, no age decline; out of the overall; momentum against per player, resilience out of the momentum dip); **hustle became Motor, a 1–20 personality trait, Locked 2026-12-07** (effort when the play is away; shared drift; buy-in ×0.80 to ×1.10 on the day; out of the overall; the playside late shed is run blocking's); coverage recognition next. **Man coverage Locked 2026-12-07** (where he is: everyone aims at the same spot, a random-direction miss by rating; rub read to play recognition; gentler catch window; QB reads a corner's role grade; closes known gap 13). **Reading the defense Locked 2026-12-07** (was coverage recognition; the offense's read after the snap, now also blockers' stunts and blitz pickups) and **play recognition renamed reading the offense** (defense only); mental group done. **Pocket presence Locked 2026-12-07** (his feel for the rush: felt heat and the breaking point (moved from progressions), the rated slide, eyes downfield while moving, under-fire throws; slipping a sack to break sack; no internal clock; about 90% right at best at 99). **Progressions Locked 2026-12-07** (his eyes on his receivers: the window miss both ways, lock-on and leave-early added, reaching his last drawn read; the eye lag cut to trigger; read types noted to expand in the Passing Scheme Bible). **Arm strength Locked 2026-12-07** (radar scale, 99 = 62 mph; air drag; the ball picked from the moment by ratings; bullet speed by distance; knowing his arm; a physical roll by position). **Short, medium and deep accuracy Locked 2026-12-07** (on-target rates checked against published figures; the miss random in 3D with high and low, shaped by the ball; tight windows accuracy alone). **At the end of #184** (person-bible.md "Reviews at the end of #184"): **the stamina review** (fatigue's size in real units across every physical rating, jumping included) **the injury list update** (each injury type's dipped ratings brought in line with the rulings) and **the role weight review** (every role's weights from what each rating does in the sim, a balanced overall; meant to replace the mental roll's talent link). Each movement rating has plus, rare and minus scout lines, worded differently. Code changes collect in proposals/184-code-changes.md.
+     short shuttle, 99 = 3.81; drills swapped); **change of direction Locked 2026-12-07** (redirecting at speed; the 3-cone, 99 = 6.42); **balance Locked 2026-12-07** (every body's base; staying up is balance's, tearing free is break tackle's; falling forward a pair with leg drive); **strength Locked 2026-12-07** (bench-based, rating = reps + 56; scales each contact rating, never adds alone; engagements are physics: momentum then the push); **jumping Locked 2026-12-07** (the vertical, 2 points per inch, 99 = 45 in; timing is ball tracking's); **stamina Locked 2026-12-07** (the cost of a play and the capacity; every ceiling 99); **toughness Locked 2026-12-07** (wear and the dip while playing hurt, a third of the willingness; out of the in-game injury chance and out of buy-in; every ceiling 99); **recovery Cut 2026-12-07** (the in-game refill to stamina at ×1.20 to ×1.0; nightly fatigue and weekly wear clearing to healing; healing to be renamed recovery); group 2 done. **Anticipation Locked 2026-12-07** (one reaction lag, steep: 0.03 / 0.12 / 0.25 s at 99 / 75 / 50, marked for tuning; read once; `decisions` cut); the mental roll written in Part 12; **play recognition Locked 2026-12-07** (recognises, anticipation reacts; defence and blockers; the opponent's concept as new work; reading the carrier moved to pursuit; steep, marked for tuning); **anticipation renamed trigger** (Rob 2026-12-07); **scheme discipline Locked 2026-12-07** (the little things right: precision every play, small freelancing, rare busts; contain = discipline × goes for sack; buy-in's freelancing odds cut, its swing on scheme discipline −8 to +2); **pre-snap Locked 2026-12-07** (recognitions that lead to drawn decisions: drawn audible checks, the run flip, the receiver's early option branch, the back's pickup, the hot drawn per play, the disguise, the calls; continuous curves); **leadership Locked 2026-12-07 as a 1–20 personality trait** (rolled almost at random around 10 with small trait pulls; the shared personality drift, no age decline; out of the overall; momentum against per player, resilience out of the momentum dip); **hustle became Motor, a 1–20 personality trait, Locked 2026-12-07** (effort when the play is away; shared drift; buy-in ×0.80 to ×1.10 on the day; out of the overall; the playside late shed is run blocking's); coverage recognition next. **Man coverage Locked 2026-12-07** (where he is: everyone aims at the same spot, a random-direction miss by rating; rub read to play recognition; gentler catch window; QB reads a corner's role grade; closes known gap 13). **Reading the defense Locked 2026-12-07** (was coverage recognition; the offense's read after the snap, now also blockers' stunts and blitz pickups) and **play recognition renamed reading the offense** (defense only); mental group done. **Pocket presence Locked 2026-12-07** (his feel for the rush: felt heat and the breaking point (moved from progressions), the rated slide, eyes downfield while moving, under-fire throws; slipping a sack to break sack; no internal clock; about 90% right at best at 99). **Progressions Locked 2026-12-07** (his eyes on his receivers: the window miss both ways, lock-on and leave-early added, reaching his last drawn read; the eye lag cut to trigger; read types noted to expand in the Passing Scheme Bible). **Arm strength Locked 2026-12-07** (radar scale, 99 = 62 mph; air drag; the ball picked from the moment by ratings; bullet speed by distance; knowing his arm; a physical roll by position). **Short, medium and deep accuracy Locked 2026-12-07** (on-target rates checked against published figures; the miss random in 3D with high and low, shaped by the ball; tight windows accuracy alone). **Throw on the run Locked 2026-12-08** (no flat top; direction toward / across / away; **throwing hand** added as a body fact, across the body ×1.2, the blind side by hand). **Throw under pressure Locked 2026-12-08** (stays on felt heat, no flat top; hit as he throws built). **Play fake Locked 2026-12-08** (the sell with a per-play swing; the pump moves zone defenders toward its target; the AI pumps drawn or on its own under four conditions, tuned to about 3–5% of dropbacks). **Break sack Locked 2026-12-08** (a contest scaled by the rusher's tackling, top-heavy, likely to need tuning; no floor; pocket presence picks the move after the slip). **Release speed Locked 2026-12-08** (today's curve kept, marked for tuning); **passing group done**. **Ball security Locked 2026-12-08** (fumbles per touch ~400 / 130 / 70 / 40; punch-outs added; the strip sack against ball security). **Vision Locked 2026-12-08** (no flat tops; every carrier: returner seams and after the catch). **Break tackle Locked 2026-12-08** (a contest scaled by the tackler's tackling; a rare tear-out of a wrap; momentum full at about 55% of top speed and time with the ball). **Leg drive Locked 2026-12-08** (was trucking, renamed; a pile push from strength × leg drive so a stopped carrier still drives; steeper, marked for tuning). **Stiff arm Locked 2026-12-08** (front and side up to level with him; one factor drives miss, wrap and a strength-scaled shove; closing momentum scales the help; arm length sets the reach; the computer leans to his best moves). **Juke and its five moves parked 2026-12-08** for a full juke type rework (review 4); ball carrying done. **Catching Locked 2026-12-08** (a clean-ball drop 2 / 5 / 9 / 14%, marked for tuning; sim key renamed from hands). **Concentration Cut 2026-12-08** (every rating carries its own failure chance; the per-snap lapse removed; the zone hand-off zone coverage's alone; the coach's blunder left open in #177). **Catch in traffic Locked 2026-12-08** (the defender's three options, play the ball / break it up / hit, with failed-attempt costs; break it up's form by position; the jolt; boxing out to review with hand fighting and route squeeze). **Acrobatic catch Locked 2026-12-08** (renamed from spectacular catch; the edge of reach; the high point by top reach then the swat, about 2.5 points an inch; two or more defenders act in arrival order, one ball one man; the toe tap). **Ball tracking parked 2026-12-08** until the Passing Scheme Bible reviews the catch's costs (placement, adjustment, speed after the catch: a full rework). **Short, medium and deep routes Locked 2026-12-08** (depth from the break's actual depth; the defender's reaction dormant; the short-throw window to boxing out; route savvy 60 / 40 / 17 / 5% and design not fakes; independent rolls, outliers to test; savvy chance cut to 60 / 40 / 17 / 5%). **Release Locked 2026-12-08** (one five-outcome contest against press, most snaps solid or jammed, the whiff steep at the extremes; the release side; every jam in the first 5 yd; press or off by matchup noted for the coverage calls). **Hand fighting Locked 2026-12-09** (a five-outcome contest every 0.5 s on every stem from 5 yd to the break: breaks free, clean, hands on, ridden, smothered; man, match and zone carries; the push by the defender's leverage; working back to the landmark; the squeezed fade's sideline conversion to the Offense Bible). **Route squeeze Locked 2026-12-09** (the defender's side of the same contest; a bad squeezer beaten clean more often). **Boxing out Locked 2026-12-09** (position with the ball in the air, a contest every 0.1 s; technique, mass and balance, no height; sets catch in traffic's options; replaces the short-throw window). **One counter for each rush rating** (Rob 2026-12-09: power by power, speed by footwork, technique by technique; the move inventory in the Defense Bible). **No squeeze on line ratings** (the compression above 75 removed for all). **Pass block power Locked 2026-12-09** (the punch, continuous with a floor; counters power moves; a back's strength is his strength; pickups using the center's ratings sent as F20). **The squeeze sweep 2026-12-09** (proposals/rating-squeeze-sweep-2026-12-09.md): new Person Bible rules: there is always a chance (no hard limits, never 0% or 100%), every person plays on his own card, in-game boosts stop at 99, timings carry the fraction; the hurt tight end's slot sent as F21. **Pass block technique Locked 2026-12-09** (first contact a curve; counters technique moves only; speed rush out of the hand fight; the punch's timing). **Pass block footwork Locked 2026-12-09** (the race to the corner, five bands of one margin; what follows is the rusher's next move; a cut-off rusher comes back; the race to the gap inside; get-off sets the head start, to define with get-off; backs' and tight ends' footwork reaches their bodies). **One counter for each run rating** (power against anchor, technique against shedding, footwork against get-off and quickness). **Run block power Locked 2026-12-09** (the push: five bands of one margin against anchor; out of the shed roll; kick-outs in three phases; double teams undefined until its entry). **Lead block Cut 2026-12-09** (a lead through the hole is the three run phases). **Block types scoped in the Offense Bible** (Runs and Blocking: Blocks (TBD), each a recipe of the three phases). **Run block technique Locked 2026-12-09** (the sustain: five bands against block shedding; first contact as in pass blocking; climbing in phases; holding in the shed bands). **Run block footwork Locked 2026-12-09** (the position contest: against get-off on the line, reading the offense and trigger off the ball; penetration is the Beaten band and the engage roll is gone; the pull's start). **Double teams Locked 2026-12-09** (retention: the share of anchor, shedding and the rush ratings he keeps against two; the offense's combined push and combined technique, the coordination; the helper gets real hands). **Blocking contact Locked 2026-12-09** (Game Day Bodies, blocking-contact.md: a block needs position, not proximity; the angle every tick: square, the ride, glancing; leaving is easy; the band tables become calibration targets). **Take on or avoid a block** to define (Defense Bible). **Blocking in space Locked 2026-12-09** (footwork and technique in the open, replacing the run ones on space blocks; space by block type; the approach; it settles into a regular block). **Pass block and Run block (display) Locked 2026-12-09** (equal averages, display only); **Blocking group done.** **Speed rush Locked 2026-12-09** (the pure bend rush, finishing the corner, speed moves; the race to the gap's four bands; any rusher, the rush plan picks). **The rush plan** and **defensive line techniques** (penetrate, two-gap, set the edge, mush rush) to define (Defense Bible). **Power rush Locked 2026-12-09** (the counter, the push and the shed against anchor with Gets home, the long arm; pass only; physical fatigue). **At the end of #184** (person-bible.md "Reviews at the end of #184"): **the stamina review** (fatigue's size in real units across every physical rating, jumping included) **the injury list update** (each injury type's dipped ratings brought in line with the rulings) and **the role weight review** (every role's weights from what each rating does in the sim, a balanced overall; meant to replace the mental roll's talent link) and **the juke type rework**. Each movement rating has plus, rare and minus scout lines, worded differently. Code changes collect in proposals/184-code-changes.md.
 
 185. **The user's audible system in 3D** (Rob 2026-12-07): when the user plays the game in 3D, a fuller audible
      system (calling his own checks and changes at the line). The sim's own play stays drawn checks only (#184,
@@ -2091,6 +2098,116 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 187. **Disguise as a coaching feature** (Rob 2026-12-07, from #184 coverage recognition): the defensive staff's
      skill at teaching and calling disguises (how late and cleanly the safeties rotate), on top of the game plan's
      disguise quality; a coaching rating or job trait, not a player rating. Not yet scoped.
+188. **Regrouped 2026-12-09 into #197.** **Management bibles** (Rob 2026-12-09, from the hidden mechanics audit Q2): management gets the same bible layer as the
+     sim, locked fields reviewed one by one: **Contracts and Cap**, **Draft and Scouting** (fog, knowledge, class
+     generation), **Development and Health** (progression, practice's effect on growth, injuries; the week itself is #196), **Locker Room** (morale, chemistry, buy-in,
+     voices, promises, talks, escalation, story), **Staff and Front Office** (staff, duties, carousel, the GM seat),
+     **Owner and Business**, and **League** (schedule, standings, rules, commissioner, spring league). Each starts from its
+     section of proposals/hidden-mechanics-audit-2026-12-08.md Part B. **Rule for every bible** (Rob 2026-12-09, Q1 and
+     Q9): a rule counts as settled only when it is in a bible, reviewed and approved there; anything only in a proposal,
+     a topic doc or the code moves into its bible to be re-reviewed. Where code and a doc disagree: if the rule is
+     Locked in a bible, the bible wins and the code is fixed; if not, it goes into a bible set for review. Not yet
+     scoped.
+189. **Now bible 9 of #197.** **3D Gameday Experience Bible** (Rob 2026-12-09, from the audit Q7): everything about playing a game in 3D around
+     the play itself: leaving a game early (**the sim finishes it from where you left**, never a replay from kickoff;
+     fix sent 2026-12-09 as F8), quarter length and whether short-quarter games feed season stats, sim the rest,
+     the game-day calls the 3D side offers (fourth down, two-point, toss, challenges, onside, kneels, timeouts), the
+     call screens, the banners, replays and crowd. Not yet scoped.
+190. **Now bible 6 of #197.** **Rules of the Game Bible** (Rob 2026-12-09, from the hidden mechanics audit A12): the rules the sim enforces:
+     penalties and their enforcement (spots, half the distance, declines, offsetting), the play clock and the 15 s
+     play cap, the ball's plane and first downs (revoked on review), the two-minute warning, overtime (regular season
+     and playoffs), challenges and replay, kickoff and touchback spots. Today in 01's rules and the rulebook (what is
+     built); moves here to be reviewed. Not yet scoped.
+191. **Now bible 7 of #197.** **Game Day Bodies Bible** (Rob 2026-12-09, from the audit A13): bodies over a game: in-game fatigue and the refill,
+     cruise speed and effort, loafing, rotation and substitutions, in-game injuries (the chance, the type, playing
+     hurt, return), momentum and the home edge. The Person Bible defines the ratings; this rules the system. Not yet
+     scoped.
+192. **Now bible 8 of #197.** **Sim Bridge Bible** (Rob 2026-12-09, from the audit B1): how management feeds the sim and reads it back: which
+     ratings are sent and how (composites, means, conversions), the stand-ins and defaults for unsent ratings, the depth
+     chart, packages and who plays where, the coordinators' dials, the game plan's reach into the sim, and how results,
+     stats and injuries come back. Not yet scoped.
+193. **Now bible 17 of #197.** **Knowledge and Fog Bible** (Rob 2026-12-09, from the audit B8): what the user and each AI team know versus the
+     truth: scouting fog, the coach's estimate (morale, personality, hidden traits), what pages and reports may show,
+     how knowledge grows, and the AI's own fog. One rule for every screen, so no page leaks the truth. Not yet scoped.
+194. **Dissolved 2026-12-09, see #197.** **Media, Fans and Story Bible** (Rob 2026-12-09, from the audit): news and the story engine, the media, the fans'
+     voice and community, betting odds, the season in review, awards and the Hall of Fame (today in proposals #10,
+     #118, #119, #121, #124, #126 and code; moves here to be reviewed). Not yet scoped.
+195. **Now Roster Building, #197.** **Trades, Transactions and Value Bible** (Rob 2026-12-09): how players move and what they're worth. **Value**:
+     a player's worth (age, position, contract, scheme fit, the team's window; #9 AI valuation), pick values and the
+     trade chart, value seen through fog. **Trades**: finding, offering, countering, accepting, the deadline, the
+     draft-day trade cap, For sale tags. **Free agency**: the market, how a player picks a team, tenders (the June 1
+     tender), the bottom of the market. **Other moves**: waivers and claims, cuts and the cut-down (#114), the practice
+     squad, tags, comp picks. **AI Front Offices** (Rob 2026-12-09: folded in here): how AI teams build and run their
+     rosters (signings, trades, the draft board's use, cuts). Contracts and Cap (#188) keeps what a deal is and the cap
+     rules. Not yet scoped.
+196. **Now Calendar and Weekly Flow, #197.** **Weekly Flow Bible** (Rob 2026-12-09): the week between games: the game plan (coverage tags, call sheets, the
+     opponent scout), weekly prep, practice (focus, intensity, wear, individual training #133, joint practices #19),
+     meetings, injury reports and who's ready, the depth chart for the week, and the calendar of what happens on which
+     day. Training camp and the offseason weeks follow the same frame. Practice moves here from Development and Health
+     (#188), which keeps what practice does to growth. Not yet scoped.
+197. **The bible structure** (Rob 2026-12-09; replaces the lists in #174 and #188 and regroups #177, #179, #181–#183,
+     #189–#196): 19 bibles plus the Person Bible, each with sections. Each bible is one index file holding its sections;
+     a section that grows large gets its own file, linked from the index (the Passing Scheme Bible, routes-bible.md,
+     is already one).
+     - **People:** **Person Bible** (built): every rating, trait and tendency.
+     - **On the field:**
+       1. **Offense**: Formations (personnel, sets, splits); Passing Scheme (built, routes-bible.md); Passing and
+          Catching (the throw, the catch and its costs; was #182); Runs and Blocking (each run scheme points to the fits
+          it attacks); Protection (points to Defense's Pass Rush for each rush's pickup); Offensive Pre-snap (motion,
+          shifts, checks); Offensive Schemes.
+       2. **Defense**: Formations (fronts, techniques, the box); Coverage (ball skills, techniques); Pass Rush (rushes,
+          blitzes, stunts, moves; **each rush and its pickup defined together here**, Rob 2026-12-09 keeping the
+          2026-12-05 rule); Run Defense (fits, gaps, force and alley, spill or box; moved from Runs and Blocking);
+          Defensive Pre-snap (disguise, checks, calls); Defensive Schemes.
+       3. **Ball Carrying and Tackling** (was #179): contact on both sides, plus turnovers.
+       4. **Special Teams** (#181).
+       5. **Situational Football and Play-calling** (#177).
+       6. **Rules of the Game** (#190).
+     - **Game day:** 7. **Game Day Bodies** (#191). 8. **Sim Bridge** (#192). 9. **3D Gameday Experience** (#189):
+       leaving and resuming, quarter length, sim the rest; call screens, banners, replays, crowd; broadcast and
+       commentary (#110).
+     - **Management:**
+       10. **Roster Building**: Value; Contracts and Cap; Trades and Transactions (waivers, cuts, practice squad, tags);
+           Free Agency; Draft and Scouting; AI Front Offices (was #195 with Contracts and Cap and Draft and Scouting).
+       11. **Development and Health**: growth, aging, injuries and healing.
+       12. **Calendar and Weekly Flow** (was #196): the season calendar (offseason phases, camp, cut-down, the
+           deadline, playoffs); the week (game plan, prep, practice, meetings, injury reports).
+       13. **Locker Room and Story**: morale, chemistry, buy-in, voices, promises, talks, escalation, the story engine.
+       14. **Staff and Front Office**: staff, duties, the carousel, your career and the GM seat.
+       15. **Owner, Business and Fans**: owner, budget, brand, sponsors, facilities, fans, media, betting.
+       16. **League and World**: schedule, standings, league rules, the commissioner, the spring league, world and
+           class generation, history and eras, awards, the Hall of Fame.
+     - **Across the game:** 17. **Knowledge and Fog** (#193). 18. **Stats, Analytics and Records** (new): stat
+       counting, WAR (playoffs in or out), the analytics department (#14), records. 19. **Difficulty and Settings**
+       (new): difficulty, AI help, sliders, which settings may change rules.
+     - **Media, Fans and Story (#194) dissolved:** story to Locker Room and Story, fans and media to Owner, Business and
+       Fans, awards and the Hall of Fame to League and World.
+     - **Waiting "to define" items** (Rob 2026-12-09): the player capsules proposal (proposals/player-capsules.md, "Sent
+       to the bibles") lists items for bibles 1-9, 18 and 19 (stepping over, tripping, the hurdle, piles, the dive's
+       flight, the reaches by arm length, down by contact, sending height and arm length); each bible takes its own
+       when it's written.
+     - **Files** (created as stubs 2026-12-09, each with its sections and a **To define** list of waiting items):
+       offense-bible.md (Passing Scheme stays routes-bible.md), defense-bible.md, ball-carrying-and-tackling-bible.md,
+       special-teams-bible.md, situational-football-bible.md, rules-of-the-game-bible.md, game-day-bodies-bible.md,
+       sim-bridge-bible.md, 3d-gameday-bible.md, roster-building-bible.md, development-and-health-bible.md,
+       calendar-and-weekly-flow-bible.md, locker-room-and-story-bible.md, staff-and-front-office-bible.md,
+       owner-business-and-fans-bible.md, league-and-world-bible.md, knowledge-and-fog-bible.md,
+       stats-analytics-and-records-bible.md, difficulty-and-settings-bible.md.
+     - **How things get into a bible** (Rob 2026-12-09):
+       1. **Capture.** Anything unruled that someone finds (a session, a proposal, an audit, Rob) goes on its bible's
+          **To define** list as one line: what it is, where it came from, the date. One owner bible; others point to
+          it. Nothing is ruled at capture, and no number is chased: the build may use a plain starting value, marked
+          for tuning.
+       2. **Review.** When Rob opens a section, its To define items, the code, the topic docs and the proposals are
+          gathered, then proposed with labelled parts and Q1, Q2 questions; Rob tweaks.
+       3. **Rule.** The ruling is written into the section, **Locked (date)**; its To define lines come off the list;
+          conflicting docs get a pointer to the bible.
+       4. **Code.** Code changes are collected in a list for that bible (like proposals/184-code-changes.md) and sent
+          to the owning session on Rob's word; that session keeps docs/rulebook.md in step.
+       5. **Change.** A Locked rule changes only when Rob says so, dated in the bible.
+       6. **Track.** This item (#197) notes each bible's progress.
+     - The rule for every bible (#188) stands: settled only when reviewed and approved in its bible. Order of work: not
+       set. Not yet scoped.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

@@ -6,6 +6,7 @@ add_library(footballcall
     src/words.cpp
     src/winprob.cpp
     src/rules.cpp
+    src/fact_types.cpp
     src/booth.cpp
     src/broadcast.cpp
     src/names.cpp

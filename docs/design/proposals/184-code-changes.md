@@ -4,7 +4,10 @@ Rob 2026-12-06: every code change the Person Bible rulings need is added here as
 to the code sessions until Rob says so; then the whole list is sent at once. Each item names the ruling it comes from
 (person-bible.md). Grouped by the session that owns the code.
 
-**Status: collecting.** Not sent.
+**Status: released 2026-12-09** (Rob): every item through this date is released. **Sim and Unreal** go to the
+player capsules work (proposals/player-capsules.md; review 2, S3), rolled into its implementation; **Management**
+goes to the management session. Rulings after 2026-12-09 keep collecting
+here below a dated line and wait for Rob's word.
 
 ## Sim (3d session: sim/)
 From **height** (Locked 2026-12-06):
@@ -33,8 +36,9 @@ From **weight** (Locked 2026-12-06):
 
 From **arm length** (Locked 2026-12-06):
 9. **Reach outward from arm length:** each inch over the average adds about an inch to the catch radius (today
-   1.15 m for everyone), the tackle attempt's reach (0.9 m), the corner's press jam, and the breakup reach at the
+   1.15 m for everyone), the tackle attempt's reach (0.9 m) and the breakup reach at the
    catch point (with item 4's lane width). **Block engagements stay at one distance** (no "first hands").
+   **The jam stays at one distance too** (Rob 2026-12-09: press dropped from arm length's reach).
 
 From **speed** (Locked 2026-12-06):
 10. **One top-speed scale for everyone:** top speed in m/s from his 40 time (scale: 0.0195 s a point, 99 = 4.22;
@@ -342,6 +346,163 @@ From **short, medium and deep accuracy** (Locked 2026-12-07; every number marked
     0.25 / 0.1 m.
 105. **Tight windows: accuracy alone** (passplay.cpp:1747, 0.7 × accuracy + 0.3 × trigger): drop trigger's share.
 
+From **throw on the run** and **throwing hand** (Locked 2026-12-08; every number marked for tuning):
+106. **No flat top** (passplay.cpp:1789, ×(1 + m × max(0, 0.25 − 1.0 × (r − 0.75)))): ×1.08 / 1.2 / 1.4 / 1.6 at
+    full speed, continuous; ball speed (passplay.cpp:1703) unchanged.
+107. **Direction (new):** the miss cost × 0.7 moving toward the target, 1.0 across it, 1.4 away from it (by the
+    angle between his velocity and the throw); × 1.2 more moving toward his off-hand side (across his body).
+108. **Throwing hand (new):** the QB's hand on the sim card (default right until supplied); the blind side
+    (pocket.cpp's "doesn't feel him", twice as likely for one behind him or on his blind side) becomes his back
+    side by hand.
+
+From **throw under pressure** (Locked 2026-12-08; every number marked for tuning):
+109. **The heat term** (passplay.cpp:1786, ×(1 + felt × 0.6 × max(0.2, 1 − 2 × (r − 0.75)))): stays on felt heat;
+    ×1.2 / 1.45 / 1.75 / 2.0 at full felt heat, continuous.
+110. **Hit as he throws (new, not built today):** a rusher reaching arm's length during the release (release_ticks_)
+    hits the throw: miss ×2.0 / 2.4 / 2.8 / 3.2, ball speed −20 / 27 / 33 / 38%; never grounding (Part 4's rule);
+    logged in the play report. Before the arm moves forward it stays a sack.
+
+From **play fake** (Locked 2026-12-08; every number marked for tuning):
+111. **The sell** (passplay.cpp:797, kPlayFake × (fake − 0.75)): +0.12 / 0 / −0.10 / −0.18 s at 99 / 75 / 50 / 30,
+    a per-play swing of about ±0.05 s; the rush's half stays.
+112. **The pump moves zone defenders** (passplay.cpp:4405–4480: today its victims are the nearest defender or the man
+    on that route): every zone defender whose zone holds or borders the pump target, eyes on the QB, breaks toward
+    it for his fooled time; man defenders don't move.
+113. **When he pumps** (pump_fake, passplay.cpp:4415; today 50% at any covered read): drawn pumps from the concept's
+    Pump field; his own once a play when (a) his read is covered by a zone sitter in the lane (zone jobs only; the
+    lane check from release()), (b) another receiver's window_of (qbread.cpp:372) clears his bar with the sitter
+    skipped (as unseen_for does) but not with him, step_noise_ included, (c) that man is deeper than the pump
+    target, (d) felt heat under the breaking point and time for about 0.3 s plus the throw. Taken by a chance from
+    progressions, scaled so pumps land on about 3–5% of dropbacks (report_.pumped measures it).
+
+From **break sack** (Locked 2026-12-08; every number marked for tuning; with item 83):
+114. **The slip contest** (pocket.cpp:198, 0.05 + 0.20 × 1.5 + 0.8 × (bs − 0.75), at least 0.03): base 50 / 35 / 20
+    / 10% at 99 / 75 / 50 / 30, continuous, no floor; × the rusher's tackling, top-heavy: e^(−3.8 × (t − 0.75))
+    above 75, e^(1.05 × (0.75 − t)) below (×0.40 / 1.0 / 1.3 / 1.6 at 99 / 75 / 50 / 30; likely to need tuning);
+    ×0.6 for a rusher he didn't feel (item 78's roll). Re-tune to the league's pressure-to-sack rate.
+115. **After the slip** (pocket.cpp:202–208, always escape_): free of that rusher 0.5 s (kept); pocket presence's
+    move picks escape, step up or throw now.
+
+From **ball security** (Locked 2026-12-08; every number marked for tuning):
+116. **The curve:** the big-hit and reach rolls (contact.cpp:627, 0.003 + 0.02 × (1 − bs); contact.cpp:984, 0.004 +
+    0.016 × (1 − bs)) re-fit so fumbles land about one per 400 / 130 / 70 / 40 touches at 99 / 75 / 50 / 30.
+117. **The punch-out (new):** while the carrier is held, a second defender may go for the ball (one roll per attempt,
+    his tackling against the carrier's ball security); the Tackling Bible (#179) refines who tries and how well.
+118. **The strip sack against ball security** (passplay.cpp:3941, kSackFumble × (0.6 + 0.8 × held), no rating).
+
+From **vision** (Locked 2026-12-08; every number marked for tuning):
+119. **No flat tops or zero floor:** the zone key (passplay.cpp:733, 0.55 + 0.45v) 92 / 84 / 72 / 60%; the lane
+    misjudgment (passplay.cpp:3233, 0.3 + 2.4(1 − v)) ±0.35 / 0.9 / 1.5 / 2.0 m; the juke chance seen (contact.cpp:272,
+    0.4 + 0.6v) 92 / 82 / 68 / 55%; the right juke (contact.cpp:328, 0.45 + 0.5v) 90 / 80 / 68 / 58%; the false
+    chance (contact.cpp:276, 1.6 × max(0, 0.75 − v)) 5 / 15 / 40 / 65%.
+120. **The returner's seam** (kickplay.cpp:267, the widest seam picked exactly): each seam's width misjudged by his
+    vision (the lane spread, once a play).
+121. **After the catch** (open_field_run, tackledrill.cpp:34, shared with the drill): each defender's spot and
+    closing speed misjudged by vision once a play; a poor carrier sometimes misses one from the side or behind.
+    Re-tune yards after the catch (NFL about 5).
+
+From **break tackle** (Locked 2026-12-08; every number marked for tuning; with item 19's split):
+122. **Tearing out of an arm tackle** (contact.cpp:814, one roll down-or-free): a tear-free roll first, base 50 /
+    30 / 18 / 10% at 99 / 75 / 50 / 30 break tackle × the tackler's top-heavy tackling (×0.40 / 1.0 / 1.3 / 1.6),
+    ×0.5 with a second tackler; else balance's knock-down roll.
+123. **Tearing out of a wrap (new):** at each wrap roll (contact.cpp:800), 6 / 3 / 1.5 / 0.5% on the same scale
+    (today never).
+124. **Momentum and time with the ball (new):** tear-free and the wrap-to-arm term (contact.cpp:553, −0.3 × (S −
+    0.75)) × (0.25 + 0.75 × min(1, speed ÷ (0.55 × top))) × (0.4 + 0.6 × min(1, time with the ball ÷ 0.6 s)).
+125. **Report split:** tackle attempts in space (one tackler, a run-up) and in traffic (two or more near, or the ball
+    just caught), a report field only.
+
+From **leg drive** (Locked 2026-12-08; every number marked for tuning):
+126. **The pile push (new):** while held (contact.cpp:586 first grip, :750 live; today pile_p_ = mass × vc × (1 +
+    0.6 × (pile_r − 0.75)), momentum only), he adds a forward push each tick of strength × leg drive, against the
+    tacklers' strength × drive_of and their weight, so a stopped carrier can still move the pile.
+127. **Steeper factor:** 0.6 → 1.2, ×1.29 / 1.0 / 0.70 / 0.46 at 99 / 75 / 50 / 30.
+128. **The truck** (contact.cpp:357 drive and base; :559 wrap reduction): terms kept, re-tuned with the new pile.
+    Calibrate yards after contact by position (backs about 2.8–3.0).
+129. **Rename** `trucking` → `leg_drive` on the sim card and every read (with management's item 104).
+
+From **stiff arm** (Locked 2026-12-08; every number marked for tuning):
+130. **One factor and the shove** (contact.cpp:530 sa; :852 shove, 900 + 900 × stiff arm N): sa drives the miss,
+    the wrap and the shove; the shove = a base × strength × sa (base set so a 75 / 75 carrier keeps today's ~1,575 N).
+131. **Front and side** (contact.cpp:531, :533, :850, front > 0.2): up to level with him (front ≥ 0), not behind. The
+    side branch (contact.cpp:286, juke 0.75 / spin 0.25) adds the stiff arm, leaned by item 134.
+132. **Reach:** 1.6 m + arm length over his position's average (needs the body's arm length on the card).
+133. **Closing momentum (new):** the miss and wrap help × clamp(1.4 − 0.4 × p ÷ 400, 0.6, 1.4), p = tackler mass ×
+    his speed toward the carrier (kg·m/s).
+134. **The move mix leans to his best moves** (contact.cpp:293–311): each share × (1 + 1.0 × (its rating − 0.75)),
+    rescaled, seeks contact kept; the juke chance's take-on (contact.cpp:49, stiff arm 2/3, truck 1/3) leaned by stiff
+    arm against leg drive.
+135. **Ball hand (note):** the stiff arm may need the ball in the far arm; the switch and its cost come with #179.
+
+From **catching** (Locked 2026-12-08; every number marked for tuning):
+136. **The clean-ball drop** (passplay.cpp:2376, kCatchBase 0.94 + 0.05 × hands): a continuous drop rate by catching,
+    2 / 5 / 9 / 14% at 99 / 75 / 50 / 30, the other costs on top; re-tune the base for completion rate (about 66%)
+    and the drop rate on catchable targets.
+137. **Rename** the sim's `hands` → `catching` (SkillRatings, passplay.h, every read: game.cpp:46 / 558 / 2359 /
+    2378 / 2402, qbread.cpp:86, energy.cpp:44, injury.cpp:76, momentum.cpp:217; kickplay.cpp:489's fallback).
+
+From **concentration** (Cut 2026-12-08):
+138. **Remove the per-snap lapse** (game.cpp:69–88 lapse(), :339–366 the roll, Rules lapse_rate / lapse_read_drop /
+    lapse_hands_drop / plan_lapse / momentum lapse_k, s.lapses and the stats' lapses). The game plan and momentum
+    keep their other effects.
+139. **The zone hand-off** (coverage.cpp:1124, kHandLate × conc_curve × zone term): drop conc_curve; re-tune kHandLate
+    for the rate it gave at concentration 10.
+140. **The coach's blunder** (game.cpp:1172–1176, coach_blunder by the head coach's concentration): leave as is until
+    the Situational Football Bible (#177) rules it; then remove the read.
+141. **Remove the key** from the sim card and every rating struct once 138–140 land.
+
+From **catch in traffic** (Locked 2026-12-08; every number marked for tuning):
+142. **The defender's three options** (passplay.cpp:2300–2335; today the pick roll, then a zone defender's hit by
+    hit or wrap, else the swat): every defender picks play the ball / break it up / hit, weighted by phase, ball
+    hawk, hit or wrap, his closing speed and the situation. Break it up's form blends by position: the swat
+    (over_pbu's reach term, answered by acrobatic catch) in phase, through the hands (answered by catch in traffic)
+    from behind. The user's buttons keep their timing.
+143. **Failed attempts:** a missed pick, no tackle attempt from him (lunge: off balance 0.8 s; dive: on the ground
+    1.5 s); a failed break-up, his next tackle wrap ×0.5 and miss +0.10 (into contact.cpp's attempt); the hit is the
+    tackle.
+144. **The jolt (new):** closing speed along the line between them × m_d ÷ (m_d + m_r); ×1.2 unseen (behind or blind
+    side); the knock-loose chance a smooth function of the jolt against catch in traffic (replaces hit power alone).
+145. **Catch in traffic's reads:** continuous curves (no clamps) on the pick, the through-the-hands break-up and the
+    hold through the hit, fitted to 62 / 46 / 32 / 22% contested wins at 99 / 75 / 50 / 30 with everything even;
+    drop traffic_r()'s ball-skills fallback (passplay.h:89). Calibrate contested catch rate, passes defensed and
+    interceptions.
+
+From **acrobatic catch** (Locked 2026-12-08, was spectacular catch; every number marked for tuning):
+146. **The edge of reach** (passplay.cpp:2362 acro, :2378–2381 the off-target and adjust costs): a continuous catch
+    chance by how far off his body, 92 / 84 / 72 / 60% at half reach and 70 / 45 / 25 / 12% at full extension.
+147. **The high point** (kJumpEdge, kJumpSwat, passplay.cpp:2300–2330): top reach = 0.82 × height + arm length +
+    vertical × timing (ball tracking, 95 / 85 / 70 / 55%); a ball above a man's top reach he can't touch; both
+    reaching, the swat (pass breakups) against acrobatic catch, 62 / 46 / 32 / 22% vs a 75, about 2.5 points an
+    inch of margin, tapering. Needs height, arm length and the vertical on the card (with jumping's items).
+148. **Two or more defenders (new):** each defender within reach chooses and acts in arrival order (today one
+    summed contest and the closest man's swipe, passplay.cpp:2235–2259); the one-ball-one-man lean; the second man's
+    crowding at the high point (about −5 points); the tip pick (kTipInt 0.045) to about 0.10 with two there;
+    failed-attempt costs for each. Calibrate double-coverage completion rates.
+149. **The toe tap** (kToeTap, passplay.cpp:71, 2384): both feet in by acrobatic catch, 95 / 85 / 70 / 55%.
+150. **Rename** the receiver's `ball_skills` → `acrobatic_catch`; drop the ball-skills stand-ins (pbu_r, int_r,
+    traffic_r) once every person carries each rating.
+
+From **short, medium and deep routes** (Locked 2026-12-08; every number tunable):
+151. **Depth by the break's actual depth** on the play (passplay.h:280 route_depth by route type today): under 10 /
+    10–19 / 20+ yd from the route's depth as drawn.
+152. **Turn rate by the route's own depth** (passplay.cpp:220, routes_avg_r today).
+153. **The defender's reaction dormant** (coverage.cpp:~950: the +16 × (route − 0.75) ticks and the bucket step's
+    +0.6 × (route − 0.75) set to zero; keep the code, a constant to switch on).
+154. **Catching in stride continuous** (passplay.cpp:2401, clamp 0–1.5: flat below about 55).
+155. **The short-throw window** (passplay.cpp:2270, kRouteWindow): replaced by boxing out (see the collecting section, item 8).
+156. **Route savvy (#175) when built:** chance 60 / 40 / 17 / 5% by the route's depth rating; every savvy version a
+    path, footwork or speed change (Passing Scheme Bible), no fake terms.
+
+From **release** (Locked 2026-12-08; every number marked for tuning):
+157. **One five-outcome contest** (coverage.cpp:907–917, today a whiff roll clamped 2–50% and a jam delay): corner
+    beaten / clean / solid / jammed / rerouted, 15 / 14 / 45 / 22 / 4% at a 99 release, 4 / 7 / 40 / 37 / 12 at 75,
+    0.8 / 3 / 30 / 46 / 20 at 50, 0.3 / 1 / 22 / 48 / 29 at 30, against a 75 presser, shifted by the defender's
+    press; delays about 0 / 0 / 0.1 / 0.3 / 0.4 s; the whiff's 2–4 yd head start kept.
+158. **The release side (new):** the route's Release field (inside or outside); clean and solid put him on it,
+    jammed a coin flip, rerouted leaves the defender there.
+159. **Every jam in the first 5 yd (new):** the Cover 2 corner's re-route, linebacker and safety collisions on
+    tight ends and releasing backs; when a zone defender jams and how long before he drops (new defensive behavior).
+
 ## Management (management session: mgmt/, data/players/)
 From **height** (Locked 2026-12-06):
 1. **Height roll:** per-group averages, spreads and limits from Part 12's table (limits set group by group, not
@@ -593,6 +754,84 @@ From **short, medium and deep accuracy** (Locked 2026-12-07):
 93. **Scout lines** per band (person-bible.md: "Accurate underneath" … "Can't hit the deep ball"); no drill, read
     from tape.
 
+From **throw on the run** and **throwing hand** (Locked 2026-12-08):
+94. **Throwing hand (new body fact):** every person, right or left (about 1 in 10 left, placeholder), set at
+    creation, never changes; passed to the sim; shown as "Throws: R / L".
+95. **Scout lines:** "Accurate on the move" (+3 to 5), "Makes throws on the run" (+6), "Elite off-platform"
+    (elite), "Needs his feet set" (−3 to 5), "Erratic on the move" (−6 or more).
+
+From **throw under pressure** (Locked 2026-12-08):
+96. **Scout lines:** "Stands in and delivers" (+3 to 5), "Throws well under duress" (+6), "Delivers in a phone
+    booth" (elite), "Mechanics break down under pressure" (−3 to 5), "Falls apart when hit" (−6 or more).
+
+From **play fake** (Locked 2026-12-08):
+97. **Scout lines:** "Sells the fake" (+3 to 5), "Convincing play-action" (+6), "Play-fake magician" (elite), "Lazy
+    fakes" (−3 to 5), "His fakes fool no one" (−6 or more).
+
+From **break sack** (Locked 2026-12-08):
+98. **Scout lines:** "Hard to bring down in the pocket" (+3 to 5), "Shrugs off rushers" (+6), "Escape artist"
+    (elite), "Goes down easily" (−3 to 5), "Goes down at first contact" (−6 or more).
+
+From **release speed** (Locked 2026-12-08; the sim's curve kept, passplay.cpp:1682):
+99. **Scout lines:** "Good release" (+3 to 5), "Quick release" (+6), "Lightning release" (elite), "Slight windup"
+    (−3 to 5), "Long, slow windup" (−6 or more).
+
+From **ball security** (Locked 2026-12-08):
+100. **Scout lines:** "Secure with the ball" (+3 to 5), "Rarely puts it on the ground" (+6), "Elite ball security"
+    (elite), "Loose with the ball" (−3 to 5), "Fumble-prone" (−6 or more).
+
+From **vision** (Locked 2026-12-08):
+101. **Scout lines:** "Sees the hole" (+3 to 5), "Patient, finds the crease" (+6), "Elite vision" (elite), "Misses
+    cutbacks" (−3 to 5), "Runs into his own blockers" (−6 or more).
+
+From **break tackle** (Locked 2026-12-08):
+102. **Scout lines:** "Breaks arm tackles" (+3 to 5), "Hard to bring down" (+6), "Runs through tacklers" (elite),
+    "Goes down on first contact" (−3 to 5), "Arm-tackle magnet" (−6 or more).
+
+From **leg drive** (Locked 2026-12-08):
+103. **Scout lines:** "Falls forward" (+3 to 5), "Moves the pile" (+6), "Pile mover" (elite), "Stops on contact"
+    (−3 to 5), "No push after contact" (−6 or more).
+104. **Rename** `trucking` → `leg_drive` in ratings.json, player data and saves (a migration for old saves), with
+    the sim's item 129.
+
+From **stiff arm** (Locked 2026-12-08):
+105. **Scout lines:** "Good stiff arm" (+3 to 5), "Keeps tacklers off him" (+6), "Vicious stiff arm" (elite), "Weak
+    stiff arm" (−3 to 5), "Never uses his off hand" (−6 or more).
+
+From **catching** (Locked 2026-12-08):
+106. **Scout lines:** "Reliable hands" (+3 to 5), "Natural hands catcher" (+6), "Elite hands" (elite), "Body
+    catcher" (−3 to 5), "Drops the easy ones" (−6 or more); the gauntlet drill shows it.
+
+From **concentration** (Cut 2026-12-08):
+107. **Remove the trait** from ratings.json, player and coach data, creation, development and saves (a migration),
+    its scout notes, and any report of lapses. The coach's blunder stays open (#177).
+
+From **catch in traffic** (Locked 2026-12-08):
+108. **Scout lines:** "Strong hands in traffic" (+3 to 5), "Holds on through contact" (+6), "Catches through
+    anything" (elite), "Loses it to the punch" (−3 to 5), "Drops it when hit" (−6 or more).
+
+From **acrobatic catch** (Locked 2026-12-08):
+109. **Rename** `spectacular_catch` → `acrobatic_catch` in ratings.json, player data, saves (a migration), the UI
+    and the roles' weights.
+110. **Scout lines:** "Adjusts to bad balls" (+3 to 5), "Makes the circus catch" (+6), "80-20 ball winner" (elite),
+    "Loses 50-50 balls" (−3 to 5), "Only catches it in stride" (−6 or more).
+
+From **short, medium and deep routes** (Locked 2026-12-08):
+111. **Creation:** each depth its own random technical roll (no shared center, no body leans); **test** generated
+    classes for outliers (extreme gaps between depths).
+112. **Scout lines** per depth (person-bible.md, routes): short "Sharp underneath" … "Can't separate underneath";
+    medium "Clean intermediate routes" … "Easy to sit on"; deep "Stacks defenders" … "Never gets on top".
+
+From **release** (Locked 2026-12-08):
+113. **Scout lines:** "Clean off the line" (+3 to 5), "Beats press" (+6), "Elite release package" (elite),
+    "Struggles with press" (−3 to 5), "Gets jammed up at the line" (−6 or more).
+114. **The AI's press or off by matchup** (game plan, #177): playing off more against an elite releaser.
+
+From **arm length** (Rob 2026-12-09):
+115. **Creation link:** press +2 per half inch of arm length over his group's average (+4 an inch; under: the reverse), moving only the center
+    of the press roll; marked for tuning. No other arm length links: blocking, shedding and rushing come from their
+    own ratings alone.
+
 ## Unreal (3d session: unreal/)
 From **height** (Locked 2026-12-06):
 1. **Scale each player's model by his height** (today every player is drawn ×1.1).
@@ -605,3 +844,136 @@ From **arm length** (Locked 2026-12-06):
 
 From **hand size** (Locked 2026-12-06):
 4. **Draw each player's hands in proportion to his hand size.**
+
+From **throwing hand** (Locked 2026-12-08):
+5. **Mirror the throwing motion for a left-handed thrower.**
+
+From **throw under pressure** (Locked 2026-12-08):
+6. **A hit-as-he-throws animation** (the rusher's arm on the QB mid-release, a wobbly ball).
+
+---
+
+## After the 2026-12-09 release (collecting, not sent)
+
+### Sim (3d session: sim/)
+
+From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a starting value, to tune at the end):
+1. **One contest, five outcomes** (`coverage.cpp:1012`): replace the clamped win roll (5%–90%) with Breaks free /
+   Clean / Hands on / Ridden / Smothered, continuous in hand fighting against route squeeze (the Person Bible table
+   against a 75 squeezer). Hands on caps the receiver at 97% of the defender's speed, Ridden 93%, Smothered 88%.
+2. **Breaks free:** the defender loses about 0.2 s; no contests until he's back within 1.6 m.
+3. **Off his track:** Ridden about 0.3 yd, Smothered about 0.6 yd, toward the defender's leverage side (outside
+   leverage pushes inside), not always the sideline; limited by the room to the sideline. Drop the separate sideline
+   pin (Smothered covers it).
+4. **Working back:** no recovery while capped; Clean about 0.3 yd, Breaks free about 0.6 yd, open running about 0.3 yd
+   per 0.5 s toward his track. The break happens from where he is.
+5. **Every route, not verticals only:** from the end of release (about 5 yd) to the break, within 1.6 m, the receiver
+   at 70%+ of his top speed downfield. Man, match, and zone defenders carrying him; not a zone defender sitting.
+6. **Unsent ratings:** an unsent route squeeze or hand fighting plays as 75 (the defender still contests).
+7. **Route squeeze** (Locked 2026-12-09): the same contest from the defender's side. Any defender carrying a
+   receiver contests (corners, safeties, nickels, linebackers). Fit the curve so a low squeezer is beaten clean more
+   often (Breaks free about 10% / 20% at 50 / 30 against a 75 hand fighter) than the hand fighting table's mirror.
+8. **Boxing out** (Locked 2026-12-09): a contest every 0.1 s from the trigger (within about 1 m of each other and
+   1.5 m of the landing spot, 0.3–0.5 s left, neither over 0.5 m ahead on the ball's line) until the ball arrives:
+   hand fighting against route squeeze about 50%, strength × weight about 30%, balance about 20%; no height or arm
+   length. The last result (receiver in phase / even / defender in phase) sets the defender's options in catch in
+   traffic. Remove kRouteWindow (passplay.cpp:2270) in the same change.
+9. **No squeeze on line ratings** (Rob 2026-12-09): remove `line_play_ratings`' compression above 75
+   (drill.cpp:89-97) for every line rating, both sides, everywhere it's called (the RushPair constructor and
+   body_params_from). Ratings reach the line at face value. Fix the stale comments (kPunchPop's ×1.38) and
+   tools/tune/impact.cpp:129's "anchor (pass_block_power)" label.
+10. **Pass block power** (Locked 2026-12-09): the punch force continuous with a positive floor (about ×1.35 / 1.0 /
+    0.7 / 0.5 at 99 / 75 / 50 / 30, no sign flip); its counter bonus moves from swim and long arm to **power moves
+    (bull and long arm)**, about +20 / 0 / −18 / −30 points; the swim's counter moves to pass block technique when
+    it's ruled. A back's pickup strength is his strength (drop the (strength + power) / 2 + 5 blend); power is his
+    punch only.
+11. **Every person plays on his own card** (Rule, 2026-12-09; proposals/rating-squeeze-sweep-2026-12-09.md B2):
+    replace the flat stand-ins with the player's own ratings: a blitzer's 60s and a back's 55s in pickups
+    (passplay.cpp:4616-4645), the seal defender's 60s (2966-2973), the full-slide back (665-667: his own blocking
+    ratings), the kicker as a body and tackler (kickplay.cpp:96, 513), the QB's carrier defaults (passplay.cpp:
+    1181-1187, 1467-1470, 3176-3179). The hurt tight end's slot went to Tweaks and fixes (F21).
+12. **Timings carry the fraction** (Rule, 2026-12-09, B3): one helper that rounds a tick count at random from the
+    play's seeded random numbers, one roll when the timing is set; swap it in at the about 40 tick-rounding sites
+    (read ticks, windups and cooldowns, the man reaction coverage.cpp:961-968, the zone break 1543, the QB's read lag
+    qbread.cpp:628, the pickup lag, the jam). Tick minimums become curves. Re-pin the state hashes once.
+13. **There is always a chance** (Rule, 2026-12-09, B4): no rating-driven chance held between hard limits or
+    reaching 0% or 100%; each clamp is converted when its entry is ruled (the list: the sweep, B4 and C). Already
+    ruled entries' clamps convert with their items here.
+14. **Pre-snap's alignment error** (passplay.cpp:4520, only below 75): continuous, per pre-snap's Locked ruling
+    (2026-12-07); missing from the earlier list.
+15. **Pass block technique** (Locked 2026-12-09): first contact (drill.cpp:594-611 `engage()`) a curve, about 85 /
+    50 / 15 / 5% at 99 / 75 / 50 / 30 against a 75 technique rusher, no floor; drop the speed rush tilt from it
+    (596). Its counter bonus applies to technique moves only (swim, spin; club, rip, chops, snatch when built).
+    The random punch (657, 1.2% a tick) reads technique: more early punches, and hands-out windows, from poor
+    technicians. Cut the blocker's `finesse_moves` average (sim_team.h:274).
+16. **Pass block footwork** (Locked 2026-12-09): **the race to the corner** (new): when an edge rusher speed-rushes,
+    one contest at the corner, footwork against speed rush, a continuous margin in five bands (cut off / wins the
+    corner / even / on his hip / beaten clean; the Person Bible table), replacing speed rush's flat drive multiplier
+    (drill.cpp:529). The rusher's next move follows from his rush plan; the tackle's position carries into it (wide
+    and moving: speed to power stronger; turned: an inside counter easier). A cut-off rusher ends deep and turns back
+    (change of direction, motor); blocks re-form. Beaten clean raises the holding chance. **The race to the gap**
+    inside, narrower bands. Get-off's head start waits for the get-off entry (use today's start until then). Footwork's
+    counter bonus against speed moves when they're built (+20 / 0 / −18 / −30). A back's or tight end's pass block
+    footwork sets his traction and turn rate while he pass blocks (skill_params, passplay.cpp:209-225).
+17. **Run block power** (Locked 2026-12-09): **the push** (new physics on runs): each tick run block power drives
+    against the defender's anchor (strength and weight under it), replacing the held defender's flat 0.45 drive
+    (drill.cpp:247) and the anchor's roll-only term; tune the result to the five bands (drives off / moves / stalemate
+    / gives ground / knocked back; the Person Bible table). **Take power out of the run engage roll** (drill.cpp:567,
+    575, 622-623: −kRunDrive × (power − 0.75)); the shed becomes technique against block shedding (with run block
+    technique's entry). The strike at contact keeps reading power. **Kick-outs and traps** (gaprun.cpp:317): the
+    puller's footwork (arrival), technique (landing), power (against the end's anchor). The double's push waits for
+    the double teams entry.
+18. **Lead block cut** (Rob 2026-12-09): remove `lead_block` from the card (card.h), the management mapping
+    (sim_team.h:277), data, the UI and fill_unsent; the lead blocker's slip roll (passplay.cpp:2958-2960, 2979) reads
+    run block footwork (arrival) and technique (landing) like any block, power for the push.
+19. **Run block technique** (Locked 2026-12-09): **the sustain**: one contest, run block technique against block
+    shedding, in five bands (finishes / sustains / late shed / sheds at the hole / quick shed; the Person Bible
+    table), replacing the engage roll's shed (drill.cpp:566-587, 622-625; gap schemes' custom rolls) and the contact
+    "hold" (passplay.cpp:3999-4000 feeding contact.cpp:873): the band sets when he's off and how free his arms are.
+    First contact (drill.cpp:594) a curve, 85 / 50 / 15 / 5%, inside hands shifting the sustain. Climbing
+    (passplay.cpp:1282-1285, the seal's 2958): footwork for arrival, technique for the sustain. Holding chance in the
+    two shed bands from penalty proneness (today only on a run_beaten or a torn link). Penetration moves to run block
+    footwork's entry.
+20. **Run block footwork** (Locked 2026-12-09): **the position contest** (new): at the snap for every in-line run
+    block, footwork against get-off (on the line) or reading the offense and trigger (off the ball), in five bands
+    (wins clean / fit / even / late / beaten; the Person Bible table), each block type scaling its difficulty
+    (Offense Bible, Blocks (TBD)); the band sets the blocker's landmark and leverage (replacing run_block_input's
+    fixed offsets, drill.cpp:338-349, as the aim). **Penetration is the Beaten band: remove the engage roll**
+    (drill.cpp:561-587, 622-625, the gap schemes' custom rolls, gaprun.cpp:317's contest) now that power (the push),
+    technique (the sustain) and footwork (position) each own their part. **Pulls:** add about 0 / 0.05 / 0.12 / 0.2 s
+    at 99 / 75 / 50 / 30 to the pull's start; body speed after. **Climbs and seals** (passplay.cpp:1282-1285, 2958):
+    footwork for arrival against the linebacker's read and trigger, technique for the sustain.
+21. **Double teams** (Locked 2026-12-09): **retention**: while two blockers' hands are on him, scale the defender's
+    anchor, block shedding, power rush, technique rush and speed rush by about 90 / 75 / 58 / 45% at double teams
+    99 / 75 / 50 / 30; restore full value when it's one on one. Remove the power rush `min` (drill.cpp:185-189) and the
+    pass double's flat bonuses (drill.cpp:526-534: the +0.25 counter, the helper-strength drive); the helper gets a
+    real hands link. **The offense's combined push** (the pair's average run or pass block power, both bodies pushing)
+    and **combined technique** (the coordination, 60/40 toward the weaker), replacing the run double's one roll
+    (drill.cpp:573-577, which reads technique rush, a bug) and giving the run helper physics (passplay.cpp:4049). Run
+    tables in the Person Bible. Doubles beyond the inside zone come with each scheme's review (Offense Bible).
+22. **Blocking contact** (Locked 2026-12-09, blocking-contact.md, Game Day Bodies): **the gate** (a block battle only
+    with the defender in the blocker's front arc, about ±60°, and not past his hip; otherwise a shove, a grab or
+    nothing), replacing distance-only engagement and the 2.3 m early run reach (drill.cpp:662-683); **the angle read
+    every tick** (square / the ride / glancing, blended, no mode switch or re-roll); **the ride** (the pair moving
+    with combined momentum, footwork, technique and power steering); **the collision** (momentum plus the pop);
+    **side hits** testing balance (blind side ×1.2); **leaving is easy** (the hands break easily straight away from
+    the blocker; a hold keeps him), replacing the direction-blind break force (drill.cpp:600-601, world.cpp:225).
+    **Note for items 9-21's blocking contests:** the five-band tables are **calibration targets** for continuous
+    contact, not single rolls at contact.
+23. **Blocking in space** (Locked 2026-12-09): replace the wall roll (passplay.cpp:1260-1305) and the return blocks'
+    roll (kickplay.cpp:438-461) with **the approach** (Square / Gets a piece / Whiffed against block shedding, a
+    calibration target) and **the settle** into a regular block (about 0.5 s locked or both slowed: run block technique
+    and power take over); space or in-line by block type (a flag per block in the play data, with the Blocks review).
+    Linemen in space read their own blocking in space (not 0). The approach reads the blocker's footwork in space
+    (stalk movement today reads no rating, passplay.cpp:1941-1966). Holding on a whiff and in the shed bands (walls
+    and returns have none today). Stop the wall code overwriting a tight end seal (passplay.cpp:1219, 1304, 2947).
+    Returns keep the coaching edge; motor stays as the finish.
+24. **Speed rush** (Locked 2026-12-09): replace the edge drive multiplier (drill.cpp:529) with the rusher's side of
+    **the race to the corner** (item 16) and **the race to the gap** inside (four bands: walled off / even / half a
+    man / through clean); **finishing the corner** (speed kept through the turn to the QB, about 90 / 80 / 65 / 55%);
+    speed moves (dip, dip and rip, ghost, stutter) when built, the mirror of footwork's counter, speed rush setting
+    their development. Every rusher who rushes (blitzers on their own card; the rush plan picks when).
+25. **Power rush** (Locked 2026-12-09): the counter (item 10's mirror); **the push and the shed** against anchor
+    (Gets home / Walks him into the QB / Drives him back / Stalemate / Anchored, a calibration target), the shed off
+    the push owned by power rush; a rusher held near the QB can affect the throw while engaged; long arm lock-out;
+    push-pull, hump, speed to power when built; physical fatigue; pass only (runs: anchor and block shedding).

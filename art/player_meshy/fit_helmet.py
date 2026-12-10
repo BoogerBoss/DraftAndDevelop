@@ -22,6 +22,8 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 ROOT, BODIES = argv[0], [b.lower() for b in argv[1:]]
 HELMET = os.path.join(ROOT, "..", "..", "football-helmet", "ue_ready", "SM_FootballHelmet.fbx")
 IN = 0.0254
+LIFT_MAX = 0.4 * 0.0254     # Direction C: how far the ear hole may sit above / below the ear (m)
+NOSE_MIN = 1.25             # in: the least the facemask may stand off the nose tip (Direction C)
 POKE_MAX = 0.005            # share of skull points allowed through the shell or pads (rounding at the mesh's facets)
 CROWN_GAP = None
                             # head (without it the LB's helmet rode 2.4 in up, clearing his ears instead)
@@ -97,22 +99,62 @@ def ear_hole(bvh):
     return np.median(np.array(pts), axis=0) if pts else None
 
 
-def fit(bvh, skull, c, ear, H):
-    """Ear hole over the ear (y, z), then the smallest size whose shell and pads clear the skull."""
+def fit(bvh, skull, c, ear, H, fm=None, nose=None):
+    """Ear hole over the ear (y, z), then the smallest size whose shell and pads clear the skull. Direction C (tight):
+    the hole may also sit up to LIFT_MAX above or below the ear's centre (an ear is about 2.5 in tall; the hole is
+    bigger), which lets a smaller shell ride down onto the crown; ties go to the tighter fit, then the hole nearer the ear."""
     rng = np.random.default_rng(1)
     pts = skull[rng.choice(len(skull), min(400, len(skull)), replace=False)]
     best = None
     for tilt in (-9.0, -6.0, -3.0, 0.0, 3.0):
         R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
-        for slide in np.arange(-1.2, 1.21, 0.2) * IN:      # the ear hole may sit a little ahead of or behind the ear
-            for s in np.arange(0.70, 1.11, 0.01):
-                t = ear + [0, slide, 0] - s * (R @ np.array([0.0, H[0], H[1]]))
-                poke, gap = score(bvh, pts, c, s, t[1] - c[1], t[2] - c[2], tilt)
-                if poke <= POKE_MAX:
-                    if best is None or (round(s, 2), abs(slide), gap) < (round(best[0], 2), abs(best[5]), best[4]):
-                        best = (float(s), t, 0.0, tilt, gap, slide)
-                    break
+        for slide in np.arange(-1.2, 1.21, 0.4) * IN:      # the ear hole may sit a little ahead of or behind the ear
+            for lift in np.arange(-LIFT_MAX, LIFT_MAX + 1e-6, 0.2 * IN):
+                for s in np.arange(0.70, 1.11, 0.01):
+                    if best is not None and round(s, 2) > round(best[0], 2):
+                        break
+                    t = ear + [0, slide, lift] - s * (R @ np.array([0.0, H[0], H[1]]))
+                    poke, gap = score(bvh, pts, c, s, t[1] - c[1], t[2] - c[2], tilt)
+                    if poke <= POKE_MAX and fm is not None:
+                        g_ = nose_gap(fm, nose, t, s, tilt)        # the facemask must clear the nose (the guide: ~1.5 in)
+                        if g_ is not None and g_ < NOSE_MIN:
+                            continue
+                    if poke <= POKE_MAX:
+                        key = (round(s, 2), round(gap / IN, 1), abs(slide) + abs(lift))
+                        if best is None or key < (round(best[0], 2), round(best[4] / IN, 1), abs(best[5]) + abs(best[6])):
+                            best = (float(s), t, 0.0, tilt, gap, slide, lift)
+                        break
     return best
+
+
+def face_landmarks(P, top):
+    """The nose tip (the most forward point of the face's middle, 3.5-6.5 in under the crown) and the brow (2.0 in above
+    the nose tip: nasion to tip about 2 in, the brow ridge just above the nasion)."""
+    mid = P[(np.abs(P[:, 0]) < 0.5 * IN) & (P[:, 2] < top - 3.5 * IN) & (P[:, 2] > top - 6.5 * IN)]
+    nose = mid[np.argmin(mid[:, 1])]                # the face looks toward -y
+    return nose, nose[2] + 2.0 * IN
+
+
+def facemask_front(path):
+    """The facemask's bars, for the gap to the nose (a BVH of the facemask only)."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    h = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
+    me = h.data
+    V = [h.matrix_world @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons if me.materials[p.material_index].name.startswith("M_Helmet_Facemask")]
+    bpy.data.objects.remove(h)
+    return BVHTree.FromPolygons(V, polys)
+
+
+def nose_gap(fm, nose, t, s, tilt):
+    """How far the facemask's bars stand in front of the nose tip (in), or None."""
+    R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
+    nl = ((nose - t) @ R) / s
+    hits = [fm.ray_cast(Vector(nl + np.array([dx, 0, dz])), Vector((0, -1, 0)), 0.3)
+            for dx in (-0.02, 0, 0.02) for dz in np.arange(-0.04, 0.041, 0.005)]
+    hits = [h[3] for h in hits if h[0] is not None]
+    return min(hits) * s / IN if hits else None
 
 
 def render(arm, obj, helmet, body, place):
@@ -148,14 +190,19 @@ for body in BODIES:
     side = P[(np.abs(P[:, 0]) > 0.75 * (P[:, 0].max() - P[:, 0].min()) / 2) & (P[:, 2] < top - 3.7 * IN)]
     ear = np.array([0.0, np.median(side[:, 1]), np.median(side[:, 2])])
     print(f"HELMET {TAG}: ear hole {H / IN} in (helmet frame), ear {ear / IN} in")
-    best = fit(bvh, skull, c, ear, H)
+    fm = facemask_front(HELMET)
+    best = fit(bvh, skull, c, ear, H, fm, face_landmarks(P, top)[0])
     if best is None:
         print(f"HELMET {TAG}: no fit found"); continue
-    s, t, _, tilt, gap, slide = best
-    print(f"HELMET {TAG}: ear hole {slide / IN:+.1f} in behind the ear")
+    s, t, _, tilt, gap, slide, lift = best
+    print(f"HELMET {TAG}: ear hole {slide / IN:+.1f} in behind the ear, {lift / IN:+.1f} in above it")
     dy, dz = (t - c)[1], (t - c)[2]
     print(f"HELMET {TAG}: scale {s:.2f} (shell {11.8 * s:.1f} in wide), centre {dz / IN:+.2f} in up, {-dy / IN:+.2f} in forward,"
           f" tilt {tilt:+.0f} deg, typical gap skull to pads {gap / IN:.2f} in")
+    # the facemask's gap to the nose tip (the fitting guide: about two finger-widths, 1.5 in) - reported
+    nose, _ = face_landmarks(P, top)
+    gap_nose = nose_gap(fm, nose, t, s, tilt)
+    print(f"HELMET {TAG}: facemask {gap_nose if gap_nose is None else round(gap_nose, 2)} in in front of the nose tip")
     helmet.scale = (s, s, s)
     helmet.rotation_euler = (math.radians(tilt), 0, 0)
     helmet.location = Vector(t)
@@ -163,6 +210,7 @@ for body in BODIES:
     # Unreal component space (FBX import: X = x, Y = -y, Z = z, cm); a turn about X flips sign with the Y mirror.
     results[TAG] = {"scale": round(s, 3), "location_cm": [round(t[0] * 100, 2), round(-t[1] * 100, 2), round(t[2] * 100, 2)],
                     "tilt_about_x_deg_unreal": -tilt, "pads_gap_in_median": round(gap / IN, 2),
-                    "head_width_in": round(w_in, 2)}
+                    "head_width_in": round(w_in, 2), "facemask_nose_gap_in": gap_nose and round(gap_nose, 2),
+                    "ear_hole_lift_in": round(lift / IN, 2)}
     json.dump(results, open(OUT_JSON, "w"), indent=2)
 print("HELMET wrote", OUT_JSON)

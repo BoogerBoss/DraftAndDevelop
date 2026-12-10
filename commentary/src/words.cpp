@@ -25,15 +25,24 @@ std::string number_words(int n)
     return std::to_string(n);
 }
 
+// Every number in words, matching number_words ("forty", "eighty-seven", "two hundred and fifty"): "fortieth",
+// "eighty-seventh", "two hundred and fiftieth". From 100 to 199 without the "one", as a crew says it: "his hundredth",
+// "the hundred and twelfth". Past 999, digits with their suffix (review 2026-12-09, A3: 40 was "40th").
 std::string ordinal_words(int n)
 {
     static const char* const k[] = {"",        "first",      "second",     "third",       "fourth",     "fifth",     "sixth",
                                     "seventh", "eighth",     "ninth",      "tenth",       "eleventh",   "twelfth",   "thirteenth",
-                                    "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"};
-    if (n >= 1 && n <= 20) return k[n];
-    if (n > 20 && n < 40 && n % 10 == 0) return n == 30 ? "thirtieth" : std::to_string(n);
-    if (n > 20 && n < 40) return std::string(n < 30 ? "twenty-" : "thirty-") + k[n % 10];
-    return std::to_string(n);
+                                    "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth"};
+    static const char* const tens[] = {"", "", "twentieth", "thirtieth", "fortieth", "fiftieth", "sixtieth", "seventieth", "eightieth", "ninetieth"};
+    if (n >= 1 && n < 20) return k[n];
+    if (n >= 20 && n < 100) return n % 10 == 0 ? std::string(tens[n / 10]) : std::string(kTens[n / 10]) + "-" + k[n % 10];
+    if (n >= 100 && n < 1000) {
+        const std::string h = n < 200 ? std::string("hundred") : number_words(n / 100) + " hundred";
+        return n % 100 == 0 ? h + "th" : h + " and " + ordinal_words(n % 100);
+    }
+    const int last2 = std::abs(n) % 100, last = std::abs(n) % 10;
+    const char* suffix = (last2 >= 11 && last2 <= 13) ? "th" : last == 1 ? "st" : last == 2 ? "nd" : last == 3 ? "rd" : "th";
+    return std::to_string(n) + suffix;
 }
 
 std::string record_words(int wins, int losses, int ties)
@@ -45,7 +54,7 @@ std::string record_words(int wins, int losses, int ties)
 
 std::string season_yards_words(int yards)
 {
-    if (yards < 100) return spot_distance(yards).text + " yards";
+    if (yards < 100) return number_words(yards) + (yards == 1 ? " yard" : " yards"); // exact under a hundred
     const int h = yards / 100;
     // close to the next hundred, a crew says "nearly" (290: "nearly three hundred", not "over two hundred")
     if (yards % 100 >= 80 && h + 1 < 20 && h + 1 != 10) return "nearly " + number_words(h + 1) + " hundred yards";

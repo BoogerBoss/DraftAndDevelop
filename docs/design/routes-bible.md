@@ -9,6 +9,10 @@ slant" means the same route, the same angle, to everyone: the sim, the play card
 It grows as each play is reviewed (#167, one play at a time). A later play reuses a route's entry; it changes it
 only when Rob says so, and the change is dated here.
 
+**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
+grows large gets its own file, linked from the index. This bible is now the **Passing Scheme section of the Offense Bible**
+(#197), kept as its own file because of its size; the Offense index links here.
+
 **Every route is "Being built"** (Rob 2026-12-04): even a route with locked parts can gain options and details
 later. Each field is marked on its own:
 - **Locked (date):** Rob decided it.
@@ -33,7 +37,13 @@ later. Each field is marked on its own:
   coverage recognition rating (#89): the higher it is, the more often he reads it right and the better the spot he
   finds.
 - **Route running drives route savvy** (Rob 2026-12-04). The higher his route running, the more often he runs a
-  route's savvy version (#175).
+  route's savvy version (#175). **The chance** (Rob 2026-12-08, Person Bible routes; replaces #175's 50 / 70 / 90):
+  60 / 40 / 17 / 5% at 99 / 75 / 50 / 30 (cut from 90 / 60 / 25 / 8 so detailed routes stay occasional) by **his rating at that route's depth** (the break's actual depth on the
+  play: short under 10 yd, medium 10–19, deep 20+), marked for tuning.
+- **Savvy is design, not fakes** (Rob 2026-12-08). Every savvy version is a real change in his path, footwork or
+  speed (a deeper stem, an outside stem, a real chip, carrying speed into the plant); the defender plays what he
+  sees with his own ratings. No head nods, looks back or eyes selling a throw. (The QB's play fake and pump are
+  influence and stay; a route rating never makes a defender react worse.)
 - **Angles are fixed: the angle is what makes the route** (Rob 2026-12-04). A different break angle is a
   different route or a named variant, never a play's setting.
 - **Backs' depths count from the line of scrimmage too** (Rob 2026-12-04), not from where he lines up (the sim
@@ -168,7 +178,9 @@ later. Each field is marked on its own:
   sideline at about 20-30 deg off the line, flatter than the corner's 45; caught at a typical 12-18 deep with a
   typical 4-6 of room to the sideline (est.; no source gives the numbers; research: future_routes.md). Locked
   2026-12-05.
-- **Route savvy:** a head nod inside to sell the post, then the break (the post's savvy mirrored). Locked 2026-12-04.
+- **Route savvy:** **an inside stem**: for the last 2–3 yd of the stem he angles toward the post landmark, then the
+  45 deg break out, a wider angle away from a defender who followed him inside (the post's savvy mirrored). Design,
+  not a fake (Rob 2026-12-08; was a head nod inside, Locked 2026-12-04). Distances marked for tuning. Locked 2026-12-08.
 - **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
   published (Smash Fade is a separate play using the Go's Fade).
   - *What it is:* against a deep corner he sits instead of running the corner into him; otherwise the corner.
@@ -199,9 +211,10 @@ later. Each field is marked on its own:
 - **Spacing:** at least 5 yd from the next receiver at the catch; under any route at 12 or deeper (Smash's
   corner). Locked 2026-12-04.
 - **Variants:** none (Rob 2026-12-05: the angled-stem hitch was dropped; the Spot takes it). Locked 2026-12-05.
-- **Route savvy:** selling the go: he keeps his eyes downfield and doesn't slow before the plant (slowing early
-  tells the corner the break is coming), so the corner backs off; then a one-step plant at 6, back to 5. A per-snap chance by route running (#175), against the defender's
-  anticipation and play recognition. Locked 2026-12-05.
+- **Route savvy:** **carries full speed into the plant** (no early slowdown, which tells the corner the break is
+  coming), then a one-step plant at 6, back to 5. The physics of speed, not a fake (Rob 2026-12-08: the eyes
+  dropped). A per-snap chance by his route rating at the depth (#175); the defender reacts with his own ratings.
+  Locked 2026-12-08.
 - **Options:** **Go vs press** (Rob 2026-12-04; a play draws it and is named for it, e.g. Smash Go). Locked 2026-12-04.
   - *What it is:* an outside receiver's hitch converts to a go (a fade) when the corner presses him; against off
     coverage it stays the hitch.
@@ -278,10 +291,8 @@ around it. Not in the sim yet.
   receiver going upfield at the catch): he breaks fat (the flat 30 deg line, taking ground across the defender's
   face), then once the ball is in the air gets skinny (steepens upfield toward 45-60, keeping his body between the
   defender and the ball) (winwiththepass). Locked 2026-12-04. (The glance is its own route.)
-- **Route savvy:** a jab outside on his last step of the stem, head and shoulders selling the go, then the 30 deg
-  break inside, so the defender freezes or opens outside and the slant wins inside leverage (Rob 2026-12-05). A
-  per-snap chance by route running (#175), against the defender's anticipation and play recognition. Locked
-  2026-12-05. (Fat, then skinny is a variant, Rob 2026-12-04.)
+- **Route savvy:** none (Rob 2026-12-08; was a jab outside selling the go): winning inside leverage on the slant
+  comes from his **release**. Locked 2026-12-08. (Fat, then skinny is a variant, Rob 2026-12-04.)
 - **Options:** **Sit vs zone** (Rob 2026-12-04; a play draws it and is named for it, e.g. Slant-flat Sit). Locked
   2026-12-04.
   - *What it is:* against zone the slant stops in the open window instead of running into the next underneath
@@ -490,9 +501,9 @@ climbs. Not in the sim yet; drawing: proposals/low-cross-draft.svg. Locked 2026-
   **Outside curl** (Rob 2026-12-05; the older trees' "outside hook"): the same stem to 12, then back toward the QB at
   45 deg outside, caught a typical 10 deep, about 2 outside; sits facing the QB. Shallower than the Comeback (stem
   15, caught 12-13). Locked 2026-12-05.
-- **Route savvy:** **sell the go**: he stems at the corner's outside shoulder as if heading up the sideline, so the
-  corner turns his hips to run, then plants and comes back inside to 10 (Rob 2026-12-05). A per-snap chance by
-  route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Route savvy:** **an outside-shoulder stem**: he stems at the corner's outside shoulder, up the sideline, then
+  plants and comes back inside to 10 (Rob 2026-12-05). A real path; the corner reacts with his own ratings (Rob
+  2026-12-08: "selling" dropped). A per-snap chance by his route rating at the depth (#175). Locked 2026-12-08.
 - **Options:** **Out vs man** (Rob 2026-12-04; a play draws it and is named for it, e.g. Curl-flat Out). Locked 2026-12-04.
   - *What it is:* against man the curl turns out to the sideline instead of sitting in front of his man; against
     zone it stays the base curl.
@@ -534,8 +545,9 @@ climbs. Not in the sim yet; drawing: proposals/low-cross-draft.svg. Locked 2026-
   - **Skinny post:** the same 12-yd stem, about 70 deg (xogridmaker, the only published angle), staying closer to
     vertical. (The sim's old 59-deg post sat between the two.)
   - The **Glance** is its own route, not a post variant (see Glance).
-- **Route savvy:** a head nod outside at the top of the stem to sell the corner, then the 45 deg break (Rob
-  2026-12-04). Locked 2026-12-04.
+- **Route savvy:** **an outside stem**: for the last 2–3 yd of the stem he aims at the corner's outside shoulder,
+  then the 45 deg break in, a wider angle away from a defender who widened with him. Design, not a fake (Rob
+  2026-12-08; was a head nod outside, Locked 2026-12-04). Distances marked for tuning. Locked 2026-12-08.
 - **Options:** none for now (flattening against a middle safety could become an option later). Locked 2026-12-05.
 - **Card:** the plain route.
 - **Sim:** `{12,0},{32,-12}` breaks 59 deg: to 45, `{12,0},{30,-18}`: built and tested in Tweaks and fixes 2026-12-04,
@@ -575,8 +587,9 @@ Locked 2026-12-05 (Rob). Holds the definition moved off the go's Stop (Rob 2026-
 - **Spacing:** set by the concept; usually a single outside route against a corner who bails or plays off with
   depth. Locked 2026-12-05.
 - **Variants:** none. Locked 2026-12-05.
-- **Route savvy:** selling the go: he doesn't slow before the plant (slowing early tells the corner the break is
-  coming), so the corner opens his hips to run (Rob 2026-12-05). A per-snap chance by route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Route savvy:** **carries full speed into the plant** (slowing early tells the corner the break is coming)
+  (Rob 2026-12-05). The physics of speed, not a fake (Rob 2026-12-08: "selling" dropped); the corner reacts with
+  his own ratings. A per-snap chance by his route rating at the depth (#175). Locked 2026-12-08.
 - **Options:** none: the go's Stop is the option version against press; the comeback is planned from the snap. Locked 2026-12-05.
 - **Card:** the plain route.
 - **Sim:** not built.
@@ -614,8 +627,9 @@ A double move, its own route: fakes the Out, then the go. Not in the sim yet. Lo
 - **Spacing:** set by the concept. Locked 2026-12-05.
 - **Variants:** **In-and-up** (Rob 2026-12-05): the same concept the other way: fakes the In (stem 5, square in)
   for 2-3 steps, then a plant and straight up the field. Locked 2026-12-05.
-- **Route savvy:** eyes to the QB during the fake, as if the ball is coming; then stacking, as on the go, once
-  past his defender (Rob 2026-12-05). Locked 2026-12-05.
+- **Route savvy:** **runs the out for real**: a hard plant and 2–3 yd at full speed toward the sideline before
+  turning up, so a defender driving on a real out gets passed; then stacking, as on the go, once past him. Design,
+  not a fake (Rob 2026-12-08; was eyes to the QB, Locked 2026-12-05). Distances marked for tuning. Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the out fake, then the vertical. Locked 2026-12-05.
 - **Sim:** not built.
@@ -660,9 +674,10 @@ drawing: proposals/post-corner-draft.svg.
   (a typical 10-12), a fake of the Corner's 45 deg toward the pylon for a typical 2-3 yd, then a plant and the
   Post's 45 deg toward the goal post; caught a typical 18-25 deep in the middle of the field (est.). The same head
   turn savvy, as if the corner ball is coming. Locked 2026-12-05.
-- **Route savvy:** a head turn on the fake: he turns his head toward the QB as if the post ball is coming, so the
-  defender bites inside before the corner break (Rob 2026-12-05). A per-snap chance by route running (#175),
-  against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Route savvy:** **runs the post a step longer**: about 3 yd at full speed on the post break before the corner
+  break, so a defender driving on a real post is caught inside. Design, not a fake (Rob 2026-12-08; was a head turn,
+  Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances marked for tuning.
+  Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the post fake, then the corner.
 - **Sim:** not built.
@@ -728,9 +743,9 @@ Locked 2026-12-05 (Rob).
   receivers: the deep routes pull the safeties and zone defenders downfield, opening a soft spot over the middle
   (the Texas concept). Locked 2026-12-05.
 - **Variants:** none. Locked 2026-12-05.
-- **Route savvy:** (Rob 2026-12-04; trimmed 2026-12-05) the look back: before the plant he turns his head and eyes
-  back to the QB as if the arrow ball is coming, so the defender commits outside. A per-snap chance by route
-  running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Route savvy:** **a deeper outside stem**: two more steps toward the arrow before planting inside, so a defender
+  playing the arrow commits outside. Design, not a fake (Rob 2026-12-08; was the look back, Locked 2026-12-05). A
+  per-snap chance by his route rating at the depth (#175); distances marked for tuning. Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the plain route; the white check T first when the play uses the check-release. Locked 2026-12-05.
 - **Sim:** not built.
@@ -756,9 +771,10 @@ he reaches the sideline untargeted.
 - **Variants:** **Rail** (Rob 2026-12-05): the same route with an earlier, tighter turn, a typical 4-6 outside where
   he lined up, then straight up the field rather than rounding out wide (est.; a back's or tight end's wheel run
   tighter, so it fits a short side or a tight split). Locked 2026-12-05.
-- **Route savvy:** selling the flat: on the way out he looks back at the QB as if the ball is coming short, then
-  turns upfield. A per-snap chance by route running (#175), against the defender's anticipation and play
-  recognition. Locked 2026-12-05.
+- **Route savvy:** **a wider, flatter first leg**: a yard longer at the arrow, then a rounded turn upfield at speed
+  (no stop), so a defender jumping the flat is beaten up the sideline. Design, not a fake (Rob 2026-12-08; was a look
+  back, Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances marked for tuning.
+  Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the plain route. Locked 2026-12-05.
 - **Sim:** not built.
@@ -779,8 +795,7 @@ A fixed double move off the Stick (Rob 2026-12-05). Locked 2026-12-05.
 - **Spacing:** set by the concept; in Stick-nod the inside receiver on his side usually runs a return underneath to
   hold the inside linebacker. Locked 2026-12-05.
 - **Variants:** none. Locked 2026-12-05.
-- **Route savvy:** selling the stick: he sinks his hips and looks back at the QB at 5 before the nod. A per-snap
-  chance by route running (#175), against the defender's anticipation and play recognition. Locked 2026-12-05.
+- **Route savvy:** none (Rob 2026-12-08; was selling the stick with a look back). Locked 2026-12-08.
 - **Options:** none: the nod is fixed. Locked 2026-12-05.
 - **Card:** the plain route.
 - **Sim:** `{5,0},{6,1},{36,1.5}`: the nod matches; the vertical drifts half a yard outside where it should end about a
@@ -847,8 +862,9 @@ The back's screen (Rob 2026-12-05); screens for receivers and tight ends are sep
   the backside guard checks back first). Locked 2026-12-05.
 - **Variants:** **Backside** (Rob 2026-12-05): the same screen exiting away from the play side, the other side of
   the formation from the usual. Locked 2026-12-05.
-- **Route savvy:** selling the block: he engages or chips convincingly before slipping out. A per-snap chance by
-  route running (#175). Locked 2026-12-05.
+- **Route savvy:** **really chips**: he engages the rusher for a beat (real contact), then slips out. Design, not a
+  fake (Rob 2026-12-08; was selling the block). A per-snap chance by his route rating at the depth (#175). Locked
+  2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** a short set mark, then the slide to the catch spot. Locked 2026-12-05.
 - **Sim:** `{1.5,3},{3,4.5},{3,5.5}` from a gun back about 5 deep: caught about 2 behind the line, 4.5-5.5 outside
@@ -1057,6 +1073,7 @@ Routes combined, and the QB's read (Rob 2026-12-05). Each concept's routes live 
 | Progression | the order, and what sends him from one read to the next or skips one |
 | Checkdown | the last throw, usually the back |
 | Hot | the throw against a blitz, if any |
+| Pump | a drawn pump, if any: its target and the throw it opens (Rob 2026-12-08; the QB can also pump on his own, Person Bible, play fake) |
 | The back | protect, check-release (and to where), or a route |
 
 **To expand: read types** (Rob 2026-12-07, from #184 progressions; not yet defined). The bible needs a part on read
@@ -1074,9 +1091,10 @@ types as a whole, and each concept a **Read type** field once it's written:
 **The QB under pressure:** ruled in Part 4 (Rob 2026-12-07).
 
 **To expand: under pressure, three more** (Rob 2026-12-07, from the pressure re-proposal; not yet defined):
-- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm; the fumble chance, the
-  QB's side (ball security, a two-hand tuck when he senses the rush) here, the rusher's side (the chop or rip at
-  the ball) in the Pass Rush and Protection Bible.
+- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm. **The QB's side is ruled**
+  (Person Bible, ball security, 2026-12-08: the strip sack rolls against his ball security); still to expand here: a
+  two-hand tuck when he senses the rush. The rusher's side (the chop or rip) is the Pass Rush and Protection Bible's
+  and the Tackling Bible's (#179).
 - **The throw-away at a receiver's feet:** throwing it away near a receiver (legal from inside the tackle box)
   rather than out of bounds; when he picks it, and the risk of it being caught by a defender.
 - **Avoiding a safety:** the QB deep in his own end zone: a quicker trigger to throw it away, not bailing deeper
@@ -1093,6 +1111,16 @@ receiver a few yards away), once short bullets come out softer than his top spee
 **To play-test: bullet speed by distance** (Rob 2026-12-07, from #184 arm strength). A bullet isn't full effort at
 every range: about 80% of his top speed at 5 yd, rising to full by about 20 yd, set automatically for the computer
 QB and the user alike (the user picks only the ball: bullet, touch or lob). The curve needs play-testing.
+
+**To expand: the catch's costs, a full review and rework** (Rob 2026-12-08, from #184 ball tracking; not yet reviewed). Three parts of the
+catch roll that need their own ruling here:
+- **The placement cost** (passplay.cpp:2380, 0.07 × (1 − placed)², by how far from his body the ball arrives; the
+  edge of reach is now acrobatic catch's table, Person Bible 2026-12-08).
+- **The adjustment cost** (passplay.cpp:2381, 0.09 × (off − 0.6 m), capped 0.30, by how far the ball lands from
+  the QB's aim; × acrobatic catch, and deep × 1.6 × ball tracking). Proposed in passing: measure his **late
+  correction** (the throw's error plus his own misread of the spot) as a smooth curve, no free zone or cap.
+- **Speed after the catch** (passplay.cpp:2391, 35% to 95% of his velocity lost by the catch's difficulty; a route
+  runner keeps more in stride).
 
 ## Concept reads (Being built)
 

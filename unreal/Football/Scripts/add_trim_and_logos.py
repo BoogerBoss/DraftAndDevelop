@@ -176,6 +176,9 @@ return lerp(c, Stripe, l.g);"""
     log("M_FootballHelmet: stripe and logo added")
 shell = unreal.load_asset("/Game/Art/Equipment/Helmet/Materials/MI_Helmet_Shell")
 mel.set_material_instance_scalar_parameter_value(shell, "ShellDecals", 1.0)
+# the logo's spot and size as make_trim.py last measured them (Direction C: centred in the side's clear patch)
+for k, v in (("LogoY", H["logo_centre_cm"][1]), ("LogoZ", H["logo_centre_cm"][2]), ("LogoSize", H["logo_size_cm"])):
+    mel.set_material_instance_scalar_parameter_value(shell, k, v)
 mel.update_material_instance(shell)
 eal.save_loaded_asset(shell)
-log("MI_Helmet_Shell: decals on")
+log("MI_Helmet_Shell: decals on, logo at", H["logo_centre_cm"], "size", H["logo_size_cm"])

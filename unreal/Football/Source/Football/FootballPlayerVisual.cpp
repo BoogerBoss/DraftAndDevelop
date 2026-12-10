@@ -247,12 +247,15 @@ void AFootballPlayerVisual::PlaceNumbers()
 	// back stand out of spine_05 (the furthest point under each number's face), and the sleeve numbers' spots - on the shoulder above the sleeve
 	// stripes, on the arm's outer side (component space, cm; the directions are the mannequin's A-pose, shared by all).
 	// The mannequin look keeps the old fixed offsets.
-	struct FBodyNumbers { const TCHAR* Body; float FrontOut, BackOut; FVector L, R; };
+	// Direction C (make_trim.py, 2026-12-07): each chest and back number tailored to its panel - the front's top 2.5 in under
+	// the collar's V, the back's 5 in under the back of the collar (room for a name bar), 8 in and 10 in tall unless the panel
+	// is too narrow; Down: the centre under spine_05 (cm). All four sit centred across within 0.1 in, so no sideways offset.
+	struct FBodyNumbers { const TCHAR* Body; float FrontOut, BackOut; FVector L, R; float FrontDown, BackDown, FrontH, BackH; };
 	static const FBodyNumbers Bodies[] = {
-		{TEXT("SKM_MeshyWR"), 12.58f, 17.22f, FVector(29.57f, -2.23f, 162.97f), FVector(-29.68f, -2.22f, 162.79f)},
-		{TEXT("SKM_MeshyRB"), 18.42f, 15.84f, FVector(32.92f, -4.21f, 150.25f), FVector(-32.98f, -4.20f, 150.14f)},
-		{TEXT("SKM_MeshyLB"), 13.75f, 19.45f, FVector(33.01f, 0.71f, 150.33f), FVector(-33.94f, 0.95f, 147.91f)},
-		{TEXT("SKM_MeshyPlayer"), 17.84f, 16.68f, FVector(33.78f, -4.98f, 150.53f), FVector(-33.62f, -5.04f, 151.66f)},
+		{TEXT("SKM_MeshyWR"), 12.93f, 17.18f, FVector(29.57f, -2.23f, 162.97f), FVector(-29.68f, -2.22f, 162.79f), 1.65f, 2.99f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyRB"), 18.49f, 15.83f, FVector(32.92f, -4.21f, 150.25f), FVector(-32.98f, -4.20f, 150.14f), 3.06f, 5.6f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyLB"), 13.53f, 19.51f, FVector(33.01f, 0.71f, 150.33f), FVector(-33.94f, 0.95f, 147.91f), 5.9f, 8.27f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyPlayer"), 17.84f, 16.68f, FVector(33.78f, -4.98f, 150.53f), FVector(-33.62f, -5.04f, 151.66f), 14.f, 8.f, 20.3f, 25.4f},   // old body: its panel doesn't measure
 	};
 	const FBodyNumbers* Body = nullptr;
 	for (const FBodyNumbers& B : Bodies)
@@ -263,8 +266,8 @@ void AFootballPlayerVisual::PlaceNumbers()
 		const FTransform Cs(FRotator(0.f, Yaw, 0.f), At);
 		Num->SetRelativeTransform(Cs.GetRelativeTransform(BoneCs));
 	};
-	Place(NumberBack, Body ? -(Body->BackOut + Gap) : -NumberBackOut, 8.f, -90.f);
-	Place(NumberFront, Body ? Body->FrontOut + Gap : NumberFrontOut, 14.f, 90.f);
+	Place(NumberBack, Body ? -(Body->BackOut + Gap) : -NumberBackOut, Body ? Body->BackDown : 8.f, -90.f);
+	Place(NumberFront, Body ? Body->FrontOut + Gap : NumberFrontOut, Body ? Body->FrontDown : 14.f, 90.f);
 	for (int32 I = 0; I < 4; ++I) NumberAt[I] = NumberFacing[I] = NumberUp[I] = FLinearColor(0.f, 0.f, 0.f, 0.f);
 	if (!Body) return;
 	// The numbers in the jersey (Rob 2026-12-07: printed on, not standing off it): the same spots, on the surface. Chest 8 in
@@ -272,9 +275,9 @@ void AFootballPlayerVisual::PlaceNumbers()
 	// chest's sides, the stomach) but only where the jersey faces it.
 	const FVector Spine = BoneCs.GetLocation();
 	auto Lc = [](const FVector& V, float W) { return FLinearColor(float(V.X), float(V.Y), float(V.Z), W); };
-	NumberAt[0] = Lc(Spine + FVector(0.f, Body->FrontOut, -14.f), 20.3f);
+	NumberAt[0] = Lc(Spine + FVector(0.f, Body->FrontOut, -Body->FrontDown), Body->FrontH);
 	NumberFacing[0] = FLinearColor(0.f, 1.f, 0.f, 10.f);
-	NumberAt[1] = Lc(Spine + FVector(0.f, -Body->BackOut, -8.f), 25.4f);
+	NumberAt[1] = Lc(Spine + FVector(0.f, -Body->BackOut, -Body->BackDown), Body->BackH);
 	NumberFacing[1] = FLinearColor(0.f, -1.f, 0.f, 10.f);
 	NumberUp[0] = NumberUp[1] = FLinearColor(0.f, 0.f, 1.f, 0.f);
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -390,9 +393,11 @@ void AFootballPlayerVisual::SetBodyForSlot(int32 Slot)
 	// Each body and where its helmet sits (art/player_meshy/fit_helmet.py -> fbx/helmet_fit.json; component space, cm).
 	struct FBodyKind { const TCHAR* Path; float HelmetScale; FVector HelmetAt; float HelmetTilt; };
 	// Scale, place, tilt about X (deg). Fitted 2026-12-07: the ear hole over the ear, then the smallest helmet that clears the skull.
+	// Direction C (tight): the ear hole may sit 0.4 in above or below the ear, and the facemask must stand 1.25 in or more off the
+	// nose (fit_helmet.py): RB and LB come out smaller and snugger, facemasks 1.53 / 1.45 in off the nose; the WR is unchanged (2.14 in).
 #define HELMET_WR 0.78f, FVector(0.f, 0.27f, 187.18f), 6.f
-#define HELMET_RB 0.83f, FVector(0.f, 0.59f, 173.77f), 3.f
-#define HELMET_LB 0.75f, FVector(0.f, 1.40f, 171.92f), 9.f
+#define HELMET_RB 0.80f, FVector(0.f, -0.02f, 174.80f), 3.f
+#define HELMET_LB 0.74f, FVector(0.f, 1.37f, 170.90f), 9.f
 	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR};
 	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB};
 	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB};

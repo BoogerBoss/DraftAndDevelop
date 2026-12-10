@@ -13,8 +13,9 @@ def clip(n):
     return '%s.%s' % (CLIP % n, (CLIP % n).split('/')[-1])
 
 rows = []
-# (direction letter, direction, the hit: the first frame the victim's root is pushed (measured from the clips))
-for d, name, hit in [('F', 'Front', 0.95), ('B', 'Back', 0.95), ('L', 'Left', 0.95), ('R', 'Right', 1.05)]:
+# (direction letter, direction, the hit: the first frame the two chests touch (art/tackle/measure_contact.py; until
+# 2026-12-09 the first frame the victim's root moved, 0.05-0.15 s before the hit: the pairs lined up short of contact))
+for d, name, hit in [('F', 'Front', 1.1), ('B', 'Back', 0.933), ('L', 'Left', 1.067), ('R', 'Right', 1.1)]:
     rows.append({'Name': 'Tackle_%s_01' % name, 'Attacker': clip('tackle_run_%s_Lfoot_A' % d), 'Victim': clip('tackle_run_%s_Lfoot_V' % d),
                  'Kind': 'Tackle', 'Direction': name, 'ContactTime': hit, 'EndTime': hit + 0.55, 'bAttackerGoesDown': True})
 for d, name, hit in [('F', 'Front', 0.65), ('B', 'Back', 0.6), ('L', 'Left', 0.7), ('R', 'Right', 0.6)]:

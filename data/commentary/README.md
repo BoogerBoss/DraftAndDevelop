@@ -250,7 +250,7 @@ angle_three_out. Tokens: `{kicking} {receiving} {kicker}
 `returned: 1`).
 
 **Segments** - `GameOpen`, `QuarterEnd`, `Halftime`, `TwoMinute`, `GameEnd`, `SegmentFollow`. Facts: quarter,
-tied_now, margin_abs, playoff, overtime, late_close, blowout, points_total, has_pass_leader, has_rush_leader,
+clock (seconds left in the quarter: 900 at the open, 120 at the two-minute warning, 0 at a quarter's end and the final), tied_now, margin_abs, playoff, overtime, late_close, blowout, points_total, has_pass_leader, has_rush_leader,
 has_rec_leader. Tokens: `{home} {away} {home_city} {away_city} {pbp} {analyst} {leader} {trailer} {lead_score}
 {quarter} {pass_leader} {pass_line} {rush_leader} {rush_line} {rec_leader} {rec_line} {key_play}`.
 
@@ -375,7 +375,8 @@ more; once a half), 5 possession (8+ minutes more than the other side, from the 
 7 rushing (150+ yards, or 40 or fewer from the third quarter), 4 flags (6+, again at 9+). Each is told once (a
 bigger number can be told again). Facts for the note's team: `third_att`, `third_conv`, `third_rate` (percent),
 `red_trips`, `red_td`, `red_fg`, `giveaways`, `other_giveaways`, `pts_off_to`, `flags`, `top`, `top_other` (s),
-`rush_yds`, `pass_yds`, `run_pts`, `note_offense`, `note_home`, `quarter`, `clock`, `margin`, `late_close`, `blowout`,
+`rush_yds`, `pass_yds`, `run_pts`, `run_team_gave_it_away` (the team on the scoring run gave the ball away on the
+drive that just ended; the run note itself is skipped then), `note_offense`, `note_home`, `quarter`, `clock`, `margin`, `late_close`, `blowout`,
 `playoff`. Tokens: `{team} {other} {third_conv} {third_att} {red_trips} {red_td} {red_fg} {pts_off_to}
 {giveaways}` (the other side's) `{flags} {flags_nth} {top_words} {top_other_words}` ("nearly twenty minutes")
 `{rush_words}` (spotted: "over a hundred and fifty yards") `{run_pts} {lead_score} {pbp} {analyst}`.
@@ -480,7 +481,7 @@ quarter; tokens `{leader} {trailer} {score_now}` ("ten to seven", "tied at ten")
 first" / "at the half" / "after three quarters"; fact `scoreless`), and after our game the **finals** (`final` 1,
 two at most; tokens `{winner} {loser} {final_score}`). Each game at most twice (once in progress, once final). Facts
 `rival_side` (0 the home team's division, 1 the visitors', -1 neither), `rival_lost` (in progress: the division
-team is behind), `margin`, `tie`, `same_conf`, `quarter`; tokens `{rival_team}` (needs `rival_side` 0 or 1),
+team is behind), `margin`, `tie`, `same_conf`, `quarter`, `clock` (0: said at a quarter's end); tokens `{rival_team}` (needs `rival_side` 0 or 1),
 `{home_team} {away_team}`.
 
 **The half's first kickoff** (event `KickoffSet`, slot `segment`, Rob 2026-12-03: the open never said who kicks off):
@@ -492,7 +493,7 @@ kicking team (the receiver of the first half kicks to start the second, as after
 **Momentum** (#90; event `Momentum`, slot `note`, before a snap; follow-up `MomentumFollow`): what the sim's momentum
 level shows, never the meter. `mom_kind` 1 a team got rolling (its level 3 or more; `mom_swung` 1 when it had been the
 other side's), 2 the run is over (back to even; `{mom_team}` is the side that stopped it); `mom_level` (the team's
-level), `mom_home` (the team is at home: the crowd), `mom_margin`, `blowout`, `late`, `quarter`, `playoff`; tokens
+level), `mom_home` (the team is at home: the crowd), `mom_margin`, `blowout`, `late`, `quarter`, `clock` (as the line is said), `playoff`; tokens
 `{mom_team} {mom_other} {home_city}`. Read after the play (the next record's level) and said before the next snap;
 a caller that gives no level after the play (the 3D game today) gets it from each record's own level, a play later.
 Each momentum rule at most twice a game. A timeout called while the other side is rolling: `caller_against` on
@@ -635,5 +636,41 @@ Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
 Memory facts shared by rules that say the same thing in different places: `said_third_rec` (the third-down record:
 `pre.third.record*`, `more.third.struggle/good`, `note.third.low/high`; 8 snaps), `said_drive` (the drive's length:
 `pre.drive*`, `tally.drive`), `said_contract` (a contract: `iv.contract`, `ang.contract_year`; the game), `said_meeting`
-(the last meeting's score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
+(the last meeting's score), `said_qb_line` (a quarterback's line today: `res.today.qb.line*`, `res.today.qb.cross*`,
+`tally.qb`, `ang.big_day`, `more.qb.day`; 10 snaps), `said_rush_line` (a back's carries: `tally.rush*`, `res.today.rush`; 10 snaps; the breaks' rush follows wait for it),
+`said_score` (the score recap `tally.score`; 24 snaps, cleared by any score). A man's numbers in the result (`res.today.*`) give way to the angle saying them
 (`angle_big_day: 0`), and on a first down the `.first` twin says the first down with them.
+
+## Rests, restating, and team names (review 2026-12-08)
+
+**Phrase families** (`00-families.json`, any file may add a `"families"` list): `{"id", "pattern", "rest"}`. The
+pattern is a regex over a line's text; once a line matching it is said, every line matching it rests `rest` snaps. A
+rule whose every line rests drops out while another fits; a variant that rests is passed over for one that doesn't.
+If nothing fresh is left, the analyst, an angle, a story, a note, a tally or a momentum line stays silent; a call the
+snap needs (the live call, the result, the flag, an answer to a hand-off: a `...Follow` event) is still said. Families
+so far: `if_im` 15, `watch_open` 12, `flag_presnap` 6, `breakup_idea` 40, `college_ties` 25, `draft_angle` 400 (one a
+game), `standings` 65 (about one a team a half), `third_said` 1, `after_contact` 1, `shot_down` 2, `surge` 2,
+`injury_holding` 20.
+
+**Restating** (a line must not say what the line before just said): a rule's `"restates": "X"` steps it aside when the
+line before it, or any earlier line on the same snap, carried X. A line carries its rule's `restates`, or its
+`"carries": "X"` (a line that says X without being a restatement itself: the referee's yards carry `penalty_cost`).
+
+**Team names by their place in the sentence** (4a): `{off.s}` is "the Forge" as a subject whose verb agrees with a
+plural ("the Forge have"), `.v` a subject whose verb is the same either way ("the Forge will", "the Forge won"), `.o`
+an object ("against the Forge"), `.t` a tag or a fragment ("Advantage, the Forge."), `.a` attributive ("the Forge
+quarterback"), `.p` possessive, `.d` a call's tag with no article that may be left out ("Touchdown {off.d}!"). A capital base starts the sentence: `{Off.s}` is "The Forge". The booth rotates them: the nickname, the city (every fifth mention or so; never in `.s`, so never "Pittsburgh have") and they / them / their (only right after the same team was the subject, with no other team named since; never in `.t`, `.a`, `.d`), never the same form twice in a row for a team when another is allowed. Any team token takes
+them (`off def home away leader trailer flagged ...`). Write "the {off}" for a name that must stay the nickname.
+`py tools/commentary/team_forms.py` placed the old "the {team}"s (`--report`: the ones it left for review,
+`docs/reports/team-forms-review.txt`).
+
+**Payoffs added** (77-payoffs.json): `pa_call` (Harmon said play-action on a short down: `payoff_pa` 1 it worked, 2
+it came and the defense held), `punt_call` (he had it down as a punt: `payoff_went` when they went for it),
+`stop_call` (he warned about going for it early: `payoff_stop` when they were stopped), `plan_run` / `plan_pass` (the
+coach's plan in the interview: `payoff_plan_off` 1 three straight passes, 2 three straight runs), and a quiet day for
+a tested man (`payoff_quiet` after 30 snaps untested), `want_sneak` (Harmon wanted a quarterback sneak on fourth
+and one: `payoff_sneak` 1 on that snap; the rules test `sneak`, `kind_pass` and `first_down`). `{payoff_team}` names the team the setup is about.
+
+**New facts**: `open_stakes` (the opening's stakes line: 1 both teams in a playoff spot, 2 one in and the other alive,
+3 both out but alive; tokens `{stakes_in}` / `{stakes_out}`), `week`, `place_sellout`, `def_blitzes`,
+`today_rush_moved` / `today_rec_moved` (yards since the man's running total was last said: say it again at 15+). Memory: `said_stadium` (the open named the stadium: the place story says the surface without naming it again).

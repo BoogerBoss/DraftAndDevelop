@@ -88,11 +88,15 @@ inline void FillContact(const fsim::World& W, fsim::BodyId Carrier, bool bSlid, 
 // nearest opponent on his feet within 1.8 m, a shove. C: the play's contact system (null: no carrier).
 namespace PairTuning
 {
-constexpr double MaxWarpCm = 110.0;     // the attacker's mesh slides at most this far to line the pair up
+constexpr double MaxWarpCm = 160.0;     // the attacker's mesh slides at most this far to line the pair up (110 until the
+										// table's hits moved to the chests touching, 2026-12-09: the line-up is now chest
+										// to chest, about 1-2 ft closer than before)
 constexpr float MaxWarpYaw = 75.f;      // ... and turns at most this much
 constexpr double ShoverRunning = 150.0; // cm/s: a shover moving faster plays his half from the spine up (legs keep running)
 // Started at the grip (the sim's grip, struggle and fall take 0.5-1 s; the look-ahead says when he goes down):
 constexpr float GripLead = 0.3f;   // s of clip before the hit at most (the approach and line-up)
+constexpr float MinLead = 0.2f;    // ... and at least (2026-12-09: 0.05 slid him the last 5 ft into the chest in two frames; the
+								   // clip's fall may land a little after the sim's, the re-pace holds it)
 constexpr float FallAfter = 0.25f; // the clip time past the hit the sim's knock-down lands on (the victim tipping over)
 constexpr float MinRate = 0.7f;    // the clips' pace, clip seconds a second: no slower (if the fall is further off, the wrap holds)
 constexpr float MaxRate = 1.4f;    // ... and no faster
@@ -349,7 +353,7 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 	UE_LOG(LogTemp, Log, TEXT("Football tackle facts at %llu: result %d dir %d (pile %d hits %d wraps %d arms %d) -> %s screen %.0f %.0f"), uint64(GFrameCounter), int32(F.Result), int32(F.Direction),
 		   Fc->Stats.pile, Fc->Stats.big_hits, Fc->Stats.wraps, Fc->Stats.arm_tackles, *Row->Victim->GetName(), ScreenOf(VVis).X, ScreenOf(VVis).Y);
 	// The lead: at pace 1 if the fall allows (GripLead at most, a little at least), then the pace that lands the fall.
-	const float Lead = FMath::Clamp(Left - PairTuning::FallAfter, 0.05f, FMath::Min(PairTuning::GripLead, Row->ContactTime));
+	const float Lead = FMath::Clamp(Left - PairTuning::FallAfter, PairTuning::MinLead, FMath::Min(PairTuning::GripLead, Row->ContactTime));
 	const float Need = (Lead + PairTuning::FallAfter) / Left;
 	const float Rate = Need < PairTuning::MinRate ? 1.f : FMath::Min(Need, PairTuning::MaxRate);
 	if (StartPair(VVis, AVis, *Row, Off, OffYaw, false, VictimYaw, Rate, Lead, Row->ContactTime + PairTuning::FallAfter, HitDir))
@@ -385,6 +389,16 @@ inline void Shoves(const fsim::World& W, const TArray<TObjectPtr<AFootballPlayer
 			if (j != int32(Cid) && Visuals[j] && !Visuals[j]->InPair() && Holding(W, Cid, fsim::BodyId(j))) Visuals[j]->SetSlideLeader(CV);
 	}
 	EarlyPairs(W, Visuals, N, C, Fc, TimeScale);
+	// (Review logs) how close the two chests are drawn through a pair (the recordings touch at about 0.3-0.5 m).
+	for (int32 i = 0; i < N; ++i)
+	{
+		const int32 j = Visuals[i] ? Visuals[i]->PairWith() : -1;
+		if (j <= i || j >= N || !Visuals[j] || Visuals[j]->PairWith() != i) continue;
+		const FVector Ci = Visuals[i]->GetBodyMesh()->GetBoneLocation(TEXT("spine_04"));
+		const FVector Cj = Visuals[j]->GetBodyMesh()->GetBoneLocation(TEXT("spine_04"));
+		UE_LOG(LogTemp, Verbose, TEXT("Football pair chests: frame %llu %s %s clip %.2f gap %.0f cm"), uint64(GFrameCounter), *Visuals[i]->GetName(),
+			   *Visuals[j]->GetName(), Visuals[i]->PairTime(), (Ci - Cj).Size());
+	}
 	for (int32 i = 0; i < N; ++i)
 	{
 		uint8 Role = 0;

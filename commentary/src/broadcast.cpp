@@ -2,15 +2,38 @@
 
 #include "footballsim/passplay.h"
 
+#include <cstdio>
+#include <sstream>
+
 namespace fcall {
 
 RuleSet load_rules(const std::string& dir)
 {
     RuleSet rs;
     Booth::declare(rs);
+    rs.set_data_checks(true); // booth plan 1b
     rs.load_dir(dir);
     rs.validate();
     return rs;
+}
+
+std::string golden_transcript(const Booth& booth, const BoothInfo& info)
+{
+    const char tab = '\t';
+    std::ostringstream o;
+    o << "play" << tab << "quarter" << tab << "clock" << tab << "event" << tab << "speaker" << tab << "slot" << tab << "rule" << tab
+      << "variant" << tab << "text" << '\n';
+    for (const Line& l : booth.lines()) {
+        const int c = static_cast<int>(l.clock);
+        char clock[16];
+        std::snprintf(clock, sizeof clock, "%d:%02d", c / 60, c % 60);
+        std::string text = l.text;
+        for (char& ch : text)
+            if (ch == '\t' || ch == '\n' || ch == '\r') ch = ' ';
+        o << l.snap << tab << l.quarter << tab << clock << tab << l.event << tab << speaker_name(info, l.speaker) << tab << l.slot << tab
+          << l.rule << tab << l.variant << tab << text << '\n';
+    }
+    return o.str();
 }
 
 namespace {
