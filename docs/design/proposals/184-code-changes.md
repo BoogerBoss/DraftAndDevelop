@@ -977,3 +977,7 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     (Gets home / Walks him into the QB / Drives him back / Stalemate / Anchored, a calibration target), the shed off
     the push owned by power rush; a rusher held near the QB can affect the throw while engaged; long arm lock-out;
     push-pull, hump, speed to power when built; physical fatigue; pass only (runs: anchor and block shedding).
+26. **Technique rush** (Locked 2026-12-09): first contact and the counter mirrored from pass block technique (item
+    15); **the move's result** (Clean win / Half a man / Stalled / Stuffed); the hand moves (swim, spin, club, rip,
+    chop family, snatch-trap) when built; shedding in the pass rush from hand moves (block shedding not read on a
+    pass); combinations as a second move after Stalled (the rush plan).

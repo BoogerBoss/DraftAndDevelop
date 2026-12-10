@@ -1858,7 +1858,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     | **On his hip** | 33% | 18% | 8% | 3.5% |
     | **Beats him clean** | 25% | 7% | 2% | 0.5% |
 
-  - **The race to the gap** (inside; Rob 2026-12-09: no corner to lose):
+  - **The race to the gap** (inside; Rob 2026-12-09: no corner to lose; a calibration target, every number
+    **marked for tuning**):
 
     | Speed rush | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
@@ -1918,7 +1919,41 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Technique rush** (`technique_rush`). Hands and moves (finesse). Locked 2026-11-23 (#89). **Audit: pending.**
+- **Technique rush** (`technique_rush`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** Winning with his hands: the swim, spin, club, rip, chop (cross-chop, swipe, scissors) and
+    snatch-trap; beating the blocker's hands to get through, or getting off a block he's already in. The mirror of
+    pass block technique. Not the bend (speed rush; it sets how fast he's moving into a swim), not the push (power
+    rush), not the first step (get-off). **Pass only:** getting off a run block is block shedding.
+  - **Who uses it.** Anyone who rushes; the rush plan picks when. Staff carry it (#163).
+  - **Was.** A tilt in the first hand fight (removed with pass block technique); a term in the counter roll for hand
+    moves; spin and swim built, the rest not.
+  - **First contact** (whose hands land first; the mirror of pass block technique's): against a 75 pass block
+    technique he wins it **85 / 50 / 15 / 5%** at 99 / 75 / 50 / 30.
+  - **Beating the counter:** the chance a 75 technique blocker stops his hand move, read in time, about
+    **16 / 34 / 54 / 66%**.
+  - **The move's result**, when it isn't stopped, against a 75 pass block technique:
+
+    | Technique rush | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | **Clean win** (through his hands, free to the QB) | 30% | 12% | 5% | 2% |
+    | **Half a man** (an edge on him: the ride, late pressure) | 30% | 25% | 18% | 12% |
+    | **Stalled** (the hand fight resets) | 28% | 38% | 40% | 38% |
+    | **Stuffed** (the blocker counters: off balance, ground and time lost) | 12% | 25% | 37% | 48% |
+
+  - **Shedding in the pass rush** (Rob 2026-12-09): hand moves from a block he's already in are technique rush's;
+    the shed off the push is power rush's; block shedding is not read on a pass.
+  - **The spin** also leans on his body (balance, change of direction) in the physics; a failed spin costs the most
+    (he gives up his back).
+  - **Combinations** (club into rip, chop into swim): a second move after a Stalled result, chosen by the rush plan.
+  - **Against a double:** scaled by double teams.
+  - **Creation.** Pass rush's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (technical), momentum and rust.
+  - **One owner.** Winning with his hands, and shedding with them in the pass rush.
+  - **Scouting.** No drill; read from tape: **"Active hands"** (+3–5), **"Wins with his hands"** (+6), **"Elite hand
+    fighter"** (elite), **"Slow hands"** (−3–5), **"No plan with his hands"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 - **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
   (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.** **Open option (Rob 2026-12-06): get-off as
   every player's first step at the snap** (linemen firing off the ball, receivers off the line, backs' starts); today
@@ -1966,7 +2001,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
     physics; the average of the two) and **combined technique**, the **coordination** (hip to hip, hands together,
     knowing when to climb), leaning toward the weaker partner (about 60/40). The climber's footwork then takes the
     angle on the linebacker.
-  - **On a run**, against a 75 defender with 75 double teams, both blockers at the rating shown:
+  - **On a run**, against a 75 defender with 75 double teams, both blockers at the rating shown (both tables a
+    calibration target, every number **marked for tuning**):
 
     | Both blockers' power (the push, against anchor × retention) | 99 | 75 | 50 | 30 |
     |---|---|---|---|---|
