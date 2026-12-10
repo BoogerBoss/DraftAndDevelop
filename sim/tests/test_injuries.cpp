@@ -118,6 +118,15 @@ TEST_CASE("#93 the tent: Serious and concussions never come back; a man out play
                         other_ol = true;
                 if (other_ol) continue;
             }
+            // (The defensive line the same: two bench men, edge and tackle, so with another lineman of his hurt the bench
+            // can run dry and the man out for good is the one left to play on.)
+            auto dl = [](int p) { return (p >= kPersonRush && p < kPersonRush + 4) || p == kPersonBenchEdge || p == kPersonBenchDT; };
+            if (dl(k.second)) {
+                bool other_dl = false;
+                for (const GameInjury& gi : game.injuries())
+                    if (gi.team == k.first && gi.person != k.second && dl(gi.person)) other_dl = true;
+                if (other_dl) continue;
+            }
             INFO("team " << k.first << " " << person_name(k.second) << " seed " << gs.seed);
             CHECK(game.load(k.first, k.second).snaps == s);
             ++checked;

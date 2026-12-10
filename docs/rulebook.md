@@ -5676,3 +5676,37 @@ Every number here is from Part 12; "placeholder" ones are marked there.
   "Pure speed" and "Sees the game early" are gone; "Long and physical" stays. Character notes for leadership; tape
   notes for motor. The scouts' size bias reads height and weight together.
 - **Measured** at batch end.
+
+## 63. Batch-end measurements: player capsules and #184's sim items (2026-12-09)
+
+The "measured at batch end" entries for the capsule build (sections 17-18, 2.x of Part 3's bodies, width) and #184's
+sim items (every number still marked for the final tuning). Branch capsules/build at 0b22900 (main merged in) against
+main at 4d5dc61, the same tuner on both. All ratings 75, even teams. Nothing here was tuned: the numbers marked for
+tuning wait for Rob's yes on each proposal.
+
+| Measure | NFL target | main | capsules + #184 |
+|---|---|---|---|
+| Games (`tune --game 100`): points a team | 21-24 | 21.6 | 23.5 |
+| yards a carry | 4.2-4.6 | 4.10 | 4.47 |
+| rush attempts / pass attempts | 25-29 / 31-36 | 23.7 / 36.0 | 25.3 / 36.4 |
+| completion / yards an attempt | 62-68% / 6.5-7.5 | 67.0% / 6.79 | 63.6% / 6.79 |
+| sacks a team | 2.2-2.8 | 1.68 | 1.44 |
+| turnovers | 1.0-1.5 | 1.15 | 1.38 |
+| first downs / 3rd-down conversion | 18-21 / 37-41% | 15.7 / 37.6% | 16.2 / 41.2% |
+| punts / field goals made | 3.3-4.0 / 84-88% | 4.47 / 87.8% | 4.17 / 89.6% |
+| 11-on-11 passes (`--eleven --reps 400`): pressure / sacks of dropbacks | 30-35% / 6-7% | 18.3% / 3.4% | 31.5% / 10.2% |
+| completion / yards an attempt / interceptions (coverage mix) | 60-70% / 6.5-8.5 / 1.5-3.5% | 62.7% / 6.8 / 1.7% | 60.5% / 7.0 / 2.0% |
+| Runs (`--running --reps 400`): yards a carry / stuffed / 10+ | 4.2-4.6 / 15-20% / 9-13% | 4.78 / 16.8% / 11.3% | 4.22 / 15.2% / 9.0% |
+| Open-field tackling (`--tackling --reps 400`): missed + broken | 10-20% | 25.7% | 28.0% |
+| yards after contact / fumbles a touch | 1.5-3.5 / 0.5-2% | 3.00 / 0.9% | 4.89 / 1.6% |
+| one tackler head-on: broken / yards after contact | - | 23.6% / 6.4 | 33.9% / 9.4 |
+
+7-on-7 passes (`--passing`): 64.0% complete, 8.0 yards an attempt, 2.2% intercepted (in range). Separation by
+coverage: `--separation --reps 200` (no target).
+
+Read with it: the capsule build's tackling is softer head-on (more broken tackles, more yards after the first
+contact) - the dive's aim and the contact size are the proposal's own calibrations (still to do, on the capsule
+session's list). Pressure came into range and sacks over it in 11-on-11, while games still sack too little: the
+pass-rush proposals decide it. The slow set at this point: 70 of 84 pass; the 14 are #184 rating effects waiting on
+tuning proposals, QB realism's sacks (failing on main too), and three (the bell cow's share, scheme discipline's busts
+and freelancing) that moved with the tuning undone on 2026-12-09 (catch shift, batted balls, the pull read).
