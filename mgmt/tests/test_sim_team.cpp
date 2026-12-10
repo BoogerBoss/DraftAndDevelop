@@ -46,7 +46,7 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     CHECK(qb->id == chart_first(L.w, L.A, "base_off", "QB")->id);
     CHECK(t.qb.pocket == rating(L.w, *qb, "pocket_presence"));
     CHECK(t.qb.presnap == rating(L.w, *qb, "pre_snap"));
-    CHECK(t.qb.recognition == rating(L.w, *qb, "reading_defense")); // #184 85: the QB's post-snap read
+    CHECK(t.qb.reading_defense == rating(L.w, *qb, "reading_defense")); // #184 85: the QB's post-snap read
     CHECK(t.qb.under_pressure == rating(L.w, *qb, "throw_under_pressure"));
     CHECK(t.qb.release_speed == rating(L.w, *qb, "release_speed"));
     CHECK(t.qb.on_run == rating(L.w, *qb, "throw_on_run"));
@@ -54,10 +54,10 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     CHECK(t.qb.break_sack == rating(L.w, *qb, "break_sack")); // #89 T2-24
     // the movement ratings as they are (#184)
     CHECK(t.qb.acceleration == moved(L.w, *qb, "acceleration"));
-    CHECK(t.qb.agility == moved(L.w, *qb, "quickness"));
+    CHECK(t.qb.quickness == moved(L.w, *qb, "quickness"));
     CHECK(t.qb.change_of_direction == moved(L.w, *qb, "change_of_direction"));
     CHECK(t.qb.progressions == rating(L.w, *qb, "progressions"));
-    CHECK(t.qb.anticipation == rating(L.w, *qb, "trigger"));
+    CHECK(t.qb.trigger == rating(L.w, *qb, "trigger"));
     CHECK(t.qb.acc_short == rating(L.w, *qb, "short_accuracy"));
     CHECK(t.qb.acc_deep == rating(L.w, *qb, "deep_accuracy"));
     CHECK(t.qb.arm == rating(L.w, *qb, "arm_strength"));
@@ -65,7 +65,7 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     const Player* te = L.w.player(r.person[fsim::kPersonTE]);
     REQUIRE(te);
     CHECK(te->id == chart_first(L.w, L.A, "base_off", "TE")->id);
-    CHECK(t.tight_end.hands == rating(L.w, *te, "catching"));
+    CHECK(t.tight_end.catching == rating(L.w, *te, "catching"));
     CHECK(t.te_block.strength == rating(L.w, *te, "strength"));
     // the defence: the Mike in defender 4, the nickel corner in 2, the dime's sixth back in 3
     CHECK(r.person[fsim::kPersonDefender + 4] == chart_first(L.w, L.A, "nickel", "MIKE")->id);
@@ -115,19 +115,19 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.defenders[0].coverage_footwork == rating(L.w, *cb, "coverage_footwork"));
     CHECK(t.defenders[0].flip_hips == rating(L.w, *cb, "flip_hips"));
     const Player* x = L.w.player(r.person[fsim::kPersonReceiver + 2]);
-    CHECK(t.receivers[2].coverage_recognition == rating(L.w, *x, "reading_defense"));
-    CHECK(t.receivers[2].anticipation == rating(L.w, *x, "trigger"));
+    CHECK(t.receivers[2].reading_defense == rating(L.w, *x, "reading_defense"));
+    CHECK(t.receivers[2].trigger == rating(L.w, *x, "trigger"));
     // #89 C: routes by depth, breakups and picks apart, recovery, anticipation alone, the line's pre-snap
     CHECK(t.receivers[2].short_routes == rating(L.w, *x, "short_routes"));
     CHECK(t.receivers[2].deep_routes == rating(L.w, *x, "deep_routes"));
     CHECK(t.receivers[2].recovery == -1); // #184 56: cut (the sim uses stamina)
     CHECK(t.defenders[0].pass_breakups == rating(L.w, *cb, "pass_breakups"));
     CHECK(t.defenders[0].interceptions == rating(L.w, *cb, "interceptions"));
-    CHECK(t.defenders[0].anticipation == rating(L.w, *cb, "trigger"));
+    CHECK(t.defenders[0].trigger == rating(L.w, *cb, "trigger"));
     CHECK(t.receivers[2].pass_breakups == -1);
     CHECK(t.receivers[2].catch_traffic == rating(L.w, *x, "catch_in_traffic")); // #89 T2-17
-    CHECK(t.receivers[2].jumping_reach == rating(L.w, *x, "jumping")); // #89 T2-16
-    CHECK(t.defenders[0].jumping_reach == rating(L.w, *cb, "jumping"));
+    CHECK(t.receivers[2].jumping == rating(L.w, *x, "jumping")); // #89 T2-16
+    CHECK(t.defenders[0].jumping == rating(L.w, *cb, "jumping"));
     CHECK(t.defenders[0].catch_traffic == -1);
     CHECK(t.defenders[0].route_squeeze == rating(L.w, *cb, "route_squeeze")); // #89 T3-28/29
     CHECK(t.receivers[2].hand_fighting == rating(L.w, *x, "hand_fighting"));
@@ -140,7 +140,7 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK((bench_db == "CB" || bench_db == "S"));
     const Player* c = L.w.player(r.person[fsim::kPersonLine + 2]);
     CHECK(t.line[2].presnap == rating(L.w, *c, "pre_snap"));
-    CHECK(t.line[2].anticipation == rating(L.w, *c, "trigger"));
+    CHECK(t.line[2].trigger == rating(L.w, *c, "trigger"));
     CHECK(t.line[2].recovery == -1);
     // #89 D: the pass set, the run set, the card's Anchor
     CHECK(t.line[2].footwork == rating(L.w, *c, "pass_block_footwork"));

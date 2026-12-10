@@ -6,8 +6,8 @@
 // stays free of the sim (only code that links both - tests, tools, the Unreal module - includes it).
 //
 // What it fills, from the TRUE ratings (never the fog; notes section 2) of healthy players on the depth chart:
-// - the QB, with pocket presence (QbRatings::pocket) and the QB realism split: pre-snap, recognition, progressions,
-//   anticipation and the three accuracies by depth (02-people names);
+// - the QB, with pocket presence (QbRatings::pocket) and the QB realism split: pre-snap, reading the defense, progressions,
+//   trigger and the three accuracies by depth (02-people names);
 // - the line, the receivers and the back, the tight end as a player (Team::tight_end, person kPersonTE; te_block his
 //   blocking) and the fullback's blocking;
 // - the four rushers, the seven defenders (the nickel corner in 2, the dime's sixth back in 3, the Mike in 4) and the
@@ -66,9 +66,23 @@ struct Reader {
         return s / static_cast<double>(keys.size());
     }
     int hidden(const char* key) const { return std::clamp(p.trait_h(w.pd, key), 1, 20); }
-    // #184 80, 81: motor (a 1-20 trait, was the 0-99 hustle rating) on the sim's 0-99 hustle scale, x his buy-in
-    // on the day (x0.80 at the worst to x1.10 at the best)
-    int motor() const { return clamp100((personality("motor") - 1) * 99.0 / 19.0 * buy_in_motor_mult(w, p)); }
+    // #184 64, 80, 81: motor, the 1-20 trait the sim reads as is (motor / 20), x his buy-in on the day (x0.80 at the
+    // worst to x1.10 at the best), rounded and kept 1-20
+    int motor() const { return std::clamp(static_cast<int>(std::lround(personality("motor") * buy_in_motor_mult(w, p))), 1, 20); }
+    // #184 1: his body as built (inches); arm_avg is his body group's mean arm; shoulders stay unsent
+    fsim::BodySize body() const
+    {
+        fsim::BodySize b;
+        b.height = fsim::Scalar(p.body.heightIn);
+        b.arm = fsim::Scalar(p.body.armIn);
+        b.hand = fsim::Scalar(p.body.handIn); // #184 Unreal item 4: the picture draws his hands; the sim reads nothing
+        try {
+            b.arm_avg = fsim::Scalar(w.pd.body(p.body.group.empty() ? w.pd.body_group(p.group, p.position) : p.body.group).arm.mean);
+        } catch (const DataError&) {
+            // (no body curves in this save's data: unsent)
+        }
+        return b;
+    }
     // #74: tendencies are 1-20 in management; the sim reads 0-100. Each player's effective tendency carries the game
     // plan's lean (his coachability x the game-plan coach's preparation), so the sim's own dials stay at 0.
     int tend(const char* key) const { return fsim::tendency_100(effective_tendency(w, p.teamId, p, key)); }
@@ -97,15 +111,8 @@ inline bool defensive_group(const std::string& g) { return g == "DL" || g == "Ed
 // A skill player (receivers, backs, tight ends, defenders, returners, the core).
 // The full rating card (Rob 2026-12-02, #92): every on-field rating for every player, so a man doing another position's
 // job plays it with his own rating (the sim's card.h). Every rating as it is (#184).
-// #184: the sim's card still uses the old keys; management's names for them (recovery is cut, leadership and motor
-// are traits now: sent from the traits).
-inline const char* card_key(const char* simKey)
-{
-    static const std::map<std::string, const char*> ren{{"agility", "quickness"}, {"jumping_reach", "jumping"}, {"anticipation", "trigger"},
-        {"play_recognition", "reading_offense"}, {"finding_space", "reading_defense"}, {"trucking", "leg_drive"}, {"spectacular_catch", "acrobatic_catch"}};
-    const auto it = ren.find(simKey);
-    return it == ren.end() ? simKey : it->second;
-}
+// #184: the sim's card is generated from management's ratings.json, so its keys are management's names (recovery,
+// leadership, motor and finding space are off the card: the first is cut, the next two are traits).
 inline fsim::RatingCard full_card(const Reader& x)
 {
     fsim::RatingCard c;
@@ -113,9 +120,7 @@ inline fsim::RatingCard full_card(const Reader& x)
         const auto r = static_cast<fsim::Rating>(i);
         const std::string k = fsim::rating_key(r);
         try {
-            if (k == "leadership") c.set(r, clamp100((x.personality("leadership") - 1) * 99.0 / 19.0));
-            else if (k == "hustle") c.set(r, x.motor());
-            else c.set(r, x.r(card_key(k.c_str()))); // #184 26, 31, 35, 45: movement ratings as is
+            c.set(r, x.r(k.c_str())); // #184 26, 31, 35, 45: movement ratings as is
         } catch (const DataError&) {
             // (a rating not on this save's cards: unsent)
         }
@@ -129,20 +134,20 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     fsim::SkillRatings s;
     s.speed = x.r("speed");
     s.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
-    s.agility = x.r("quickness");
+    s.quickness = x.r("quickness");
     s.change_of_direction = x.r("change_of_direction");
     s.route_running = clamp100(x.avg({"short_routes", "medium_routes", "deep_routes"}));
     // #89 C: each depth on its own (a route reads its depth's rating; the mean stays for the blends).
     s.short_routes = x.r("short_routes");
     s.medium_routes = x.r("medium_routes");
     s.deep_routes = x.r("deep_routes");
-    s.hands = x.r("catching");
-    s.anticipation = x.r("trigger"); // #89 A (catchers), C (defenders): anticipation alone; play recognition has its own field
-    s.play_recognition = x.r("reading_offense");
+    s.catching = x.r("catching");
+    s.trigger = x.r("trigger"); // #89 A (catchers), C (defenders): trigger alone (#184 46); reading the offense has its own field
+    s.reading_offense = x.r("reading_offense"); // #184 71
     s.pursuit = x.r("pursuit");
-    s.hustle = x.motor();
+    s.motor = x.motor(); // #184 64: 1-20
     s.shoots_gaps = x.tend("shoots_gaps");
-    s.ball_skills = defensive_group(p.group) ? clamp100(x.avg({"interceptions", "pass_breakups"})) : x.r("acrobatic_catch");
+    s.acrobatic_catch = x.r("acrobatic_catch"); // #184 150: everyone's own (no breakups/interceptions stand-in)
     if (defensive_group(p.group)) { // #89 C: the breakup and the pick apart
         s.pass_breakups = x.r("pass_breakups");
         s.interceptions = x.r("interceptions");
@@ -152,8 +157,9 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
         s.hand_fighting = x.r("hand_fighting");    // #89 T3-28: ... and the hands downfield
     }
     s.ball_tracking = x.r("ball_tracking");
-    s.jumping_reach = x.r("jumping"); // #89 T2-16
+    s.jumping = x.r("jumping"); // #89 T2-16, #184 7
     s.weight = x.kg();
+    s.body = x.body();
     s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));
     // #89 T3-32: and each juke on its own (a move reads its own; the average stays his elusiveness between moves)
     s.spin = x.r("spin");
@@ -162,8 +168,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.hurdle = x.r("hurdle");
     s.stop_go = x.r("stop_and_go");
     s.break_tackle = x.r("break_tackle");
-    s.trucking = x.r("leg_drive");
-    s.leg_drive = x.r("leg_drive"); // #89 T2-25: the card's Leg drive (key "leg_drive") takes the churn reads too
+    s.leg_drive = x.r("leg_drive"); // #184 129: one rating (was trucking): the truck move, the churn, the pile
     s.stiff_arm = x.r("stiff_arm");
     s.balance = x.r("balance");
     s.reach_for_it = x.tend("reach_for_it");
@@ -180,7 +185,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.zone_coverage = x.r("zone_coverage");
     s.coverage_footwork = x.r("coverage_footwork");
     s.flip_hips = x.r("flip_hips");
-    s.coverage_recognition = x.r("reading_defense"); // #184 84, 85: reading the defense
+    s.reading_defense = x.r("reading_defense"); // #184 71, 84, 85: reading the defense
     s.penalties = x.penalties();
     s.scheme = x.r("scheme_discipline"); // #89 G
     s.presnap = x.r("pre_snap");         // #89 H: the Mike's and the safeties' calls
@@ -216,14 +221,14 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.run_technique = x.r("run_block_technique");
     l.run_power = x.r("run_block_power");
     l.balance = x.r("balance");
-    l.anticipation = x.r("trigger"); // #89 C: alone; pre-snap is its own
+    l.trigger = x.r("trigger"); // #89 C, #184 46: alone; pre-snap is its own
     l.presnap = x.r("pre_snap");
-    l.recognition = x.r("reading_offense"); // #92: seeing the stunt and the blitzer (the pickup)
+    l.reading_defense = x.r("reading_defense"); // #92, #184 72: seeing the stunt and the blitzer (the pickup)
     l.pursuit = x.r("pursuit");
-    l.hustle = x.motor();
+    l.motor = x.motor(); // #184 64: 1-20
     l.speed = x.r("speed");
     l.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
-    l.agility = x.r("quickness");
+    l.quickness = x.r("quickness");
     l.change_of_direction = x.r("change_of_direction");
     l.power_moves = x.r("pass_block_power"); // the punch (#89 D)
     l.anchor = x.r("anchor"); // sitting down on a bull rush: the card's Anchor (#89 D; was pass block power)
@@ -235,6 +240,7 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.clutch = x.hidden("clutch");
     l.stamina = x.r("stamina");
     l.weight = x.kg();
+    l.body = x.body();
     l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
     game_traits(w, p, l);                               // #93 / #90
     l.card = full_card(x); // (#92: every rating)
@@ -250,17 +256,18 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.footwork = x.r("get_off");
     l.technique = x.r("technique_rush");
     l.balance = x.r("balance");
-    l.anticipation = x.r("reading_offense");
+    l.reading_offense = x.r("reading_offense"); // #184 38: its own field
+    l.trigger = x.r("trigger");
     l.pursuit = x.r("pursuit");
-    l.hustle = x.motor();
+    l.motor = x.motor(); // #184 64: 1-20
     l.speed = x.r("speed"); // #89 13-15: acceleration is its own now (it was averaged in)
     l.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
-    l.agility = x.r("quickness");
+    l.quickness = x.r("quickness");
     l.change_of_direction = x.r("change_of_direction");
     l.power_moves = x.r("power_rush");
     l.anchor = x.r("anchor");
     l.goes_for_sack = x.tend("goes_for_sack");
-    l.jumping_reach = x.r("jumping"); // #89 T2-16: batted balls, kick blocks (#184 45: as is)
+    l.jumping = x.r("jumping"); // #89 T2-16: batted balls, kick blocks (#184 45: as is)
     l.finesse_moves = x.r("technique_rush"); // #89 T2-22: the moves read technique rush alone ...
     l.speed_rush = x.r("speed_rush");        // ... the arc and the corner, speed rush
     l.double_teams = x.r("double_teams");    // #89 T2-21: the gate on power rush under a double; the run combo
@@ -272,6 +279,7 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.clutch = x.hidden("clutch");
     l.stamina = x.r("stamina");
     l.weight = x.kg();
+    l.body = x.body();
     l.resilience = Reader{w, p}.personality("resilience"); // #90 (linemen didn't carry it)
     game_traits(w, p, l);                               // #93 / #90
     l.card = full_card(x); // (#92: every rating)
@@ -285,7 +293,7 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     fsim::QbRatings q;
     q.arm = x.r("arm_strength");
     q.acceleration = x.r("acceleration"); // #184 26, 31, 35: sent as is (absolute)
-    q.agility = x.r("quickness");
+    q.quickness = x.r("quickness");
     q.change_of_direction = x.r("change_of_direction");
     q.accuracy = clamp100(x.avg({"short_accuracy", "medium_accuracy", "deep_accuracy"}));
     // #89 B: coverage recognition is the QB's post-snap read: reading the defense (#184 85; was play recognition).
@@ -293,14 +301,14 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.decisions = clamp100((x.r("progressions") + x.r("trigger") + cov_rec + x.r("pre_snap")) / 4.0);
     q.pocket = x.r("pocket_presence");
     q.presnap = x.r("pre_snap");
-    q.recognition = cov_rec;
+    q.reading_defense = cov_rec; // #184 71
     q.under_pressure = x.r("throw_under_pressure");
     q.release_speed = x.r("release_speed");
     q.on_run = x.r("throw_on_run"); // #89 E
     q.play_fake = x.r("play_fake"); // #89 F
     q.break_sack = x.r("break_sack"); // #89 T2-24
     q.progressions = x.r("progressions");
-    q.anticipation = x.r("trigger");
+    q.trigger = x.r("trigger"); // #184 46
     q.acc_short = x.r("short_accuracy");
     q.acc_medium = x.r("medium_accuracy");
     q.acc_deep = x.r("deep_accuracy");
@@ -315,6 +323,8 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.resilience = x.personality("resilience");
     game_traits(w, p, q); // #93 / #90
     q.weight = x.kg();
+    q.body = x.body();
+    q.hand = p.body.leftHanded ? -1 : 1; // #184 108
     q.card = full_card(x); // (#92: every rating)
     return q;
 }
