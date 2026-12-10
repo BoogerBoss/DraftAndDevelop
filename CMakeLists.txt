@@ -7,6 +7,12 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Compile a project's files in parallel, one per core (MSBuild alone builds projects side by side but each
+# project's files one after another). Same output; only faster.
+if(MSVC)
+    add_compile_options(/MP)
+endif()
+
 add_subdirectory(sim)
 add_subdirectory(tools/debugview)
 add_subdirectory(tools/tune)
