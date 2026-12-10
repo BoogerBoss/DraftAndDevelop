@@ -47,6 +47,9 @@ Waiting items, each pointing to where it came from. Each moves into its section 
   - Sources: viqtorysports.com pass rush moves; dlineexamples.substack.com pass rush moves handbook; Bleacher Report
     "Breaking down the art of the pass rush"; PFF pass rush move grades.
 - Pass block power review (person-bible.md, 2026-12-09), Pass Rush: **a blitzer's speed rush and get-off** have no effect (every pickup pair is interior power style, his body skill_params; passplay.cpp:4611-4653); **the rush style** (power or balanced) comes from alignment, not his ratings (passplay.cpp:675); **get-off** is only grip and turn rate, no first step at the snap; **the stunt's loop** reads speed for get-off (pressure.cpp:74); **block shedding** is not in the pass rush contest at all.
+- **Stunts, twists and loops** (Rob 2026-12-09, from get-off), Pass Rush: need full detail (each game, its
+  penetrator and looper, the timing, the pick, the pickup that answers it). Get-off sets the looper's start; acceleration
+  and speed carry him after. Today the loop reads speed for get-off (pressure.cpp:74).
 - **Defensive line techniques** (Rob 2026-12-09, Pass Rush and Run Defense): how a lineman plays a snap, **a drawn
   call that comes before the rush plan** (the rush plan applies only when the call is to rush). **Penetrate
   (one-gap):** attack a gap, get upfield (get-off, speed rush, the race). **Two-gap / read:** take on the blocker

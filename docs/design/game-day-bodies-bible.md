@@ -25,6 +25,9 @@ proposals are what's built, not what's ruled.
 Waiting items, each pointing to where it came from. Each moves into its section when that section is reviewed.
 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md section A13 (cruise speed, the tendency lean, loafing 4 / 12%, rotation, defaults).
+- **Momentum starts leaning to the home team** (Rob 2026-12-09, from get-off): the home edge comes through momentum,
+  so the momentum system needs tweaking to open each game already tilted toward the home team (no silent-count lag
+  for the road offense; the crowd's effect lives here).
 - Capsules: fatigue raising the trip chance and slowing the get-up; injuries from falls and body stacks. proposals/player-capsules.md
 - Capsule review notes: the get-up time scaling with quickness and fatigue. proposals/player-capsules-review-2026-12-09.md
 - Person Bible end of #184: the stamina review (fatigue in real units); the injury list update.

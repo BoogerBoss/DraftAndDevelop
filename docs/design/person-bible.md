@@ -1657,8 +1657,8 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Inside: the race to the gap** (Rob 2026-12-09): a guard or center setting short against a quick interior
     rusher (across his face or into the gap before he's set). **Its own four bands** (Rob 2026-12-09, with speed
     rush): walled off / even / half a man / through clean (the table under speed rush); no corner to lose inside.
-  - **Get-off sets the head start** (Rob 2026-12-09): the rusher's first step at the snap feeds both races, edge and
-    inside. To define with the get-off entry.
+  - **Get-off sets the head start** (Rob 2026-12-09; get-off Locked 2026-12-09): the rusher's snap lag against the
+    line's 0.05 s on the count feeds both races, edge and inside, through the physics alone.
   - **Against speed moves** (dip, dip and rip, ghost, stutter, when built): a counter roll **+20 / 0 / −18 / −30**
     points at 99 / 75 / 50 / 30, about **54 / 34 / 16 / 4%** to stop a 75's move read in time (the same shape as power
     and technique).
@@ -1960,12 +1960,42 @@ and are not on the sim's rating card. **All four ruled and Locked 2026-12-06** (
   - **Value.** Role weights stay until the role weight review.
   - **Display.** A number.
   - Code changes: proposals/184-code-changes.md.
-- **Get-off** (`get_off`). The first step off the snap; timing the count; the stunt's looper. Locked 2026-11-23
-  (#89), 2026-12-03 (#4: jumps the count is get-off). **Audit: pending.** **Open option (Rob 2026-12-06): get-off as
-  every player's first step at the snap** (linemen firing off the ball, receivers off the line, backs' starts); today
-  only pass rushers read it, and offense starts on acceleration (the acceleration entry). To explore when this entry
-  is ruled. **To define here (Rob 2026-12-09, from pass block footwork):** get-off sets the rusher's head start in the
-  race to the corner and the race to the gap. Today it is only grip and turn rate (no first step at the snap).
+- **Get-off** (`get_off`). **Locked 2026-12-09** (Rob, #184 ruling).
+  - **Definition.** **Firing off at the snap, a trained line technique** (stance, weight, reacting to the ball
+    moving): **his lag from the ball moving to his first step**, nothing after it (Rob 2026-12-09: the snap only).
+    Not his burst once moving (acceleration), not reading the play (reading the offense; **trigger stays out of the
+    snap**), not top speed. **No timing the count** (none was ever built; #4 only said it isn't a tendency).
+  - **Who uses it.** Any defender who **attacks at the snap**: linemen, blitzers, run blitzers, each on his own card.
+    Not on offense (acceleration and block footwork own those starts); not coverage players (trigger and
+    acceleration). Staff carry it (#163).
+  - **Was.** A defensive lineman's get-off filled his footwork slot (traction 0.9 + 0.4 × and turn rate 6 + 8 × in
+    every block, drill.cpp:109-114; sim_team.h:296), blitzers' too (passplay.cpp:4625); no reaction at the snap
+    (everyone started together); the stunt's loop read speed (pressure.cpp:74).
+  - **Standard: the snap lag** (tuning values):
+
+    | Get-off | 99 | 75 | 50 | 30 |
+    |---|---|---|---|---|
+    | Lag from the ball moving to his first step | 0.15 s | 0.25 s | 0.35 s | 0.45 s |
+
+    **Calibration target:** time to cross the line (get-off plus acceleration), against published get-off figures,
+    source to find before tuning.
+  - **The offense moves on the count** (Rob 2026-12-09): a fixed **0.05 s** lag for every offensive player (a tuning
+    value; knowing the count is the team's, not a rating). No silent-count lag: the road edge is momentum's (Game Day
+    Bodies: momentum opens leaning to the home team).
+  - **The head start is physics alone** (Rob 2026-12-09): the earlier he reaches the meeting point, the less set the
+    blocker (caught mid-kick: the race's on-his-hip and beats-him-clean bands; on runs, the Beaten band). No bonus.
+  - **The stunt's looper:** get-off sets his start on the loop; acceleration and speed carry him (stunts, twists and
+    loops to define, Defense Bible).
+  - **Traction and turn rate in blocks** come off get-off: body ratings and the blocking contact rules.
+  - **Creation.** Pass rush's technical roll (Part 12).
+  - **How it moves.** The technical column; fatigue (physical: explosiveness), momentum and rust.
+  - **One owner.** The defender's start at the snap.
+  - **Scouting.** No combine drill (the 10-yard split is acceleration's); read from tape: **"Quick off the ball"**
+    (+3–5), **"Explodes off the snap"** (+6), **"Elite get-off"** (elite), **"Slow off the snap"** (−3–5), **"Late off
+    the ball"** (−6).
+  - **Value.** Role weights stay until the role weight review.
+  - **Display.** A number.
+  - Code changes: proposals/184-code-changes.md.
 
 ## 9. Run defence
 - **Block shedding** (`block_shedding`). Getting off blocks. Locked 2026-11-23 (#89). **Audit: pending.**

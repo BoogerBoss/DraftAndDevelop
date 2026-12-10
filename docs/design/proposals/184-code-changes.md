@@ -981,3 +981,8 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     15); **the move's result** (Clean win / Half a man / Stalled / Stuffed); the hand moves (swim, spin, club, rip,
     chop family, snatch-trap) when built; shedding in the pass rush from hand moves (block shedding not read on a
     pass); combinations as a second move after Stalled (the rush plan).
+27. **Get-off** (Locked 2026-12-09): **the snap lag** (0.15 / 0.25 / 0.35 / 0.45 s from the ball moving, for every
+    defender attacking at the snap); **the offense moves on the count** with a fixed 0.05 s lag (today everyone starts
+    together); the head start through the physics, no bonus; the stunt's looper starts on get-off (pressure.cpp:74
+    read speed); take get-off out of the lineman footwork slot (traction and turn rate, drill.cpp:109-114,
+    sim_team.h:296; the blitzer pickup, passplay.cpp:4625).
