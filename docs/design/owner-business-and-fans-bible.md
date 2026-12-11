@@ -1,30 +1,54 @@
-# The Owner, Business and Fans Bible (bible 15 of 00-systems #197)
+# The Owner, Business and Fans Bible (bible 15; [index](bibles-index.md))
 
 The owner, money, brand, sponsors, facilities, fans, media and betting.
 
-**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
-grows large gets its own file, linked from the index.
-
 **Status: stub** (created 2026-12-09). Nothing here is ruled yet. A rule counts as settled only when it is reviewed
 and approved here and marked **Locked (date)** (Rob 2026-12-09, #188). Until then the code, the topic docs and the
-proposals are what's built, not what's ruled.
+proposals are what's built, not what's ruled. **Reshaped to the bible layout 2026-12-10.**
 
-**Adding to this bible:** see "How things get into a bible" in 00-systems #197.
+**Layout, labels and rules:** [bibles-index.md](bibles-index.md) (Rob 2026-12-10). A branch that grows large gets its own file, linked from its line below.
 
-## Sections
+## Branches
 
-- The owner and his goals.
-- Budget and finance.
-- Brand, sponsors and the stadium.
-- Facilities.
-- Fans and community.
-- Media as people.
-- Betting odds.
+- The owner and his goals. *Stub.*
+- Budget and finance. *Stub.*
+- Brand, sponsors and the stadium. *Stub.*
+- Facilities. *Stub.*
+- Fans and community. *Stub.*
+- Media as people. *Stub.*
+- Betting odds. *Stub.*
 
-## To define
+## Define
 
-Waiting items, each pointing to where it came from. Each moves into its section when that section is reviewed.
+Three lists (bibles-index.md): **Terms** (football words to define; each goes into the [glossary](glossary.md)), **Rules** (behavior not yet ruled) and **Measures** (a rating or number needing a definition or a way to measure it). Each line: what it is, where it came from, the date. Items captured before 2026-12-10 sit under Rules until their branch's review sorts them.
+
+### Terms
+
+- None captured yet.
+
+### Rules
 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md section B6 (owner and business parts).
 - Fix F14 (homegrown-star culture goal) (proposals/fixes-from-audit-2026-12-09.md).
 - Backlog (00-systems): #15 owner model, #49 budget, #55 media as people, #78/#151 facilities, #103 owner budget news, #104 new stadium, #105 season tickets, #106 ribbon-cutting, #121 fans, #126 betting odds.
+
+### Measures
+
+- None captured yet.
+
+## Tunables and calibration
+
+None Locked yet. Each Tunable, Calibration metric and Design target goes into [tunable-and-calibration-index.md](tunable-and-calibration-index.md) when its branch Locks.
+
+## Cross-references
+
+Points to: League and World, Visuals (brand and stadium look). Pointed to from: Staff and Front Office (your career).
+
+## Code changes
+
+None yet; this bible's code list starts with its first Locked branch.
+
+## Change log
+
+- 2026-12-09: created as a stub (00-systems #197).
+- 2026-12-10: reshaped to the bible layout (Rob).

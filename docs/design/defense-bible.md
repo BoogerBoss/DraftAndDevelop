@@ -1,28 +1,33 @@
-# The Defense Bible (bible 2 of 00-systems #197)
+# The Defense Bible (bible 2; [index](bibles-index.md))
 
 Everything the defense lines up in, calls and plays.
 
-**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
-grows large gets its own file, linked from the index.
-
 **Status: stub** (created 2026-12-09). Nothing here is ruled yet. A rule counts as settled only when it is reviewed
 and approved here and marked **Locked (date)** (Rob 2026-12-09, #188). Until then the code, the topic docs and the
-proposals are what's built, not what's ruled.
+proposals are what's built, not what's ruled. **Reshaped to the bible layout 2026-12-10.**
 
-**Adding to this bible:** see "How things get into a bible" in 00-systems #197.
+**Layout, labels and rules:** [bibles-index.md](bibles-index.md) (Rob 2026-12-10). A branch that grows large gets its own file, linked from its line below.
 
-## Sections
+## Branches
 
-- **Formations:** fronts, alignments (techniques) and the box count.
-- **Coverage:** every coverage's jobs and landmarks, the defender's techniques (press, off, bail, squat), and playing the ball.
-- **Pass Rush:** every rush, blitz, stunt and move, **each defined together with the pickup that answers it** (Rob 2026-12-05, kept 2026-12-09).
-- **Run Defense:** gap fits, force and alley, spilling or boxing the run (moved from Runs and Blocking 2026-12-09).
-- **Defensive Pre-snap:** disguise, checks against motion, the defensive calls.
-- **Defensive Schemes:** each defensive system as a whole and what it asks of players.
+- **Formations:** fronts, alignments (techniques) and the box count. *Stub.*
+- **Coverage:** every coverage's jobs and landmarks, the defender's techniques (press, off, bail, squat), and playing the ball. *Stub.*
+- **Pass Rush:** every rush, blitz, stunt and move, **each defined together with the pickup that answers it** (Rob 2026-12-05, kept 2026-12-09). *Stub.*
+- **Run Defense:** gap fits, force and alley, spilling or boxing the run (moved from Runs and Blocking 2026-12-09). *Stub.*
+- **Defensive Pre-snap:** disguise, checks against motion, the defensive calls. *Stub.*
+- **Defensive Schemes:** each defensive system as a whole and what it asks of players. *Stub.*
+- **Line Techniques and the Rush Plan** (G11, Rob 2026-12-10): penetrate, two-gap, set the edge, mush rush as drawn calls, then how a rusher picks and chains his moves (now branches; their Define lines below). *Stub.*
+- **Playbooks** (G10, Rob 2026-12-10): every defensive call as an entry (#139 defensive playbooks). *Stub.*
 
-## To define
+## Define
 
-Waiting items, each pointing to where it came from. Each moves into its section when that section is reviewed.
+Three lists (bibles-index.md): **Terms** (football words to define; each goes into the [glossary](glossary.md)), **Rules** (behavior not yet ruled) and **Measures** (a rating or number needing a definition or a way to measure it). Each line: what it is, where it came from, the date. Items captured before 2026-12-10 sit under Rules until their branch's review sorts them.
+
+### Terms
+
+- None captured yet.
+
+### Rules
 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md sections A1 (defense side), A2 (defense side), A3, A4, A5 (rush side), A6 (run fits).
 - Capsules: rushers crossing or tripping over fallen linemen; the batted-ball lane (Pass Rush); run defenders filling over or around body stacks (Run Defense); breakup reach (Coverage). proposals/player-capsules.md
@@ -79,3 +84,24 @@ Waiting items, each pointing to where it came from. Each moves into its section 
   before he reads the ball a blocked defender plays the shoulder his fit sets (the force player's outside arm free,
   the spill player's inside); once he reads it he sheds toward the ball (Person Bible, block shedding, Locked).
 - Release ruling's note (Person Bible, 2026-12-08): zone jams and collisions as new defensive behavior; press or off by matchup (with Situational).
+
+### Measures
+
+- None captured yet.
+
+## Tunables and calibration
+
+None Locked yet. Each Tunable, Calibration metric and Design target goes into [tunable-and-calibration-index.md](tunable-and-calibration-index.md) when its branch Locks.
+
+## Cross-references
+
+Points to: Offense (the blocks and concepts it answers), Ball Carrying and Tackling (tackling), Game Day Bodies (blocking contact), Person. Pointed to from: Offense, Situational Football, Sim Bridge.
+
+## Code changes
+
+None yet; this bible's code list starts with its first Locked branch.
+
+## Change log
+
+- 2026-12-09: created as a stub (00-systems #197).
+- 2026-12-10: reshaped to the bible layout (Rob).

@@ -5,8 +5,8 @@ file because it's large. Once built, the Offense
 Bible (Runs and Blocking, Protection) and the Defense Bible (Pass Rush, Run Defense) point here for how every block
 physically works; they keep what each block and each answer is._
 
-Every number here is a **tuning value** (tuned only at the end, with everything else). The band tables B9 turns
-into **calibration targets** stay in the Person Bible.
+Every number here is [Tunable] (tuned only at the end, with everything else). The band tables B9 turns
+into [Design target] stay in the Person Bible.
 
 ## B1. The rule in one line
 
@@ -105,11 +105,11 @@ and power against anchor takes over. Nobody decided "it's a new block"; the angl
 - **What it replaces:** today the hands link breaks only above a force threshold, the same in every direction
   (drill.cpp:600-601, world.cpp:225), which is what makes blocks sticky.
 
-## B9. The band tables become calibration targets
+## B9. The band tables become design targets
 
 The five-band tables Locked in the Person Bible (the race to the corner, the push, the sustain, the position contest,
 double teams, blocking in space's approach) **stop being single rolls at contact**. Blocking is continuous, so they
-become **calibration targets**: the per-tick physics and ratings are tuned so that across many reps the outcomes land
+become [Design target]: the per-tick physics and ratings are tuned so that across many reps the outcomes land
 in those bands. The ratings' meaning doesn't change.
 
 ## B10. Where it's pointed to (once approved and built)
@@ -117,5 +117,5 @@ in those bands. The ratings' meaning doesn't change.
 - **Offense Bible:** Runs and Blocking (every block's recipe plays out under these rules), Protection.
 - **Defense Bible:** Pass Rush, Run Defense (taking on or avoiding a block, the fits).
 - **Person Bible:** the rule "a block needs position, not proximity" under Blocking.
-- **proposals/184-code-changes.md:** a note on the blocking items that the bands are calibration targets for
+- **proposals/184-code-changes.md:** a note on the blocking items that the bands are [Design target] for
   continuous contact.

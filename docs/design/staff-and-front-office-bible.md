@@ -1,28 +1,52 @@
-# The Staff and Front Office Bible (bible 14 of 00-systems #197)
+# The Staff and Front Office Bible (bible 14; [index](bibles-index.md))
 
 Coaches and staff, their duties, the hiring carousel, and your own career and seat.
 
-**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
-grows large gets its own file, linked from the index.
-
 **Status: stub** (created 2026-12-09). Nothing here is ruled yet. A rule counts as settled only when it is reviewed
 and approved here and marked **Locked (date)** (Rob 2026-12-09, #188). Until then the code, the topic docs and the
-proposals are what's built, not what's ruled.
+proposals are what's built, not what's ruled. **Reshaped to the bible layout 2026-12-10.**
 
-**Adding to this bible:** see "How things get into a bible" in 00-systems #197.
+**Layout, labels and rules:** [bibles-index.md](bibles-index.md) (Rob 2026-12-10). A branch that grows large gets its own file, linked from its line below.
 
-## Sections
+## Branches
 
-- Staff jobs and duties.
-- Group sliders and teaching.
-- Hiring, firing and the carousel (Black Monday).
-- Your career, the GM seat and the hot seat.
-- Front-office trees and awards.
+- Staff jobs and duties. *Stub.*
+- Group sliders and teaching. *Stub.*
+- Hiring, firing and the carousel (Black Monday). *Stub.*
+- Your career, the GM seat and the hot seat. *Stub.*
+- Front-office trees and awards. *Stub.*
 
-## To define
+## Define
 
-Waiting items, each pointing to where it came from. Each moves into its section when that section is reviewed.
+Three lists (bibles-index.md): **Terms** (football words to define; each goes into the [glossary](glossary.md)), **Rules** (behavior not yet ruled) and **Measures** (a rating or number needing a definition or a way to measure it). Each line: what it is, where it came from, the date. Items captured before 2026-12-10 sit under Rules until their branch's review sorts them.
+
+### Terms
+
+- None captured yet.
+
+### Rules
 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md section B6 (staff and seat parts).
 - Fixes F4 (group slider formula), F15 (keep-him term) (proposals/fixes-from-audit-2026-12-09.md).
 - Backlog (00-systems): #13 staff loop, #16 job market, #67 front-office trees, #77 awards, #96 assistants' ambitions, #99 just hired, #100 legacy page, #102 compare staff, #125 GM hot seat, #154 reputation words.
+
+### Measures
+
+- None captured yet.
+
+## Tunables and calibration
+
+None Locked yet. Each Tunable, Calibration metric and Design target goes into [tunable-and-calibration-index.md](tunable-and-calibration-index.md) when its branch Locks.
+
+## Cross-references
+
+Points to: Person (job ratings, coach tendencies), Development and Health (teaching). Pointed to from: Roster Building, Situational Football.
+
+## Code changes
+
+None yet; this bible's code list starts with its first Locked branch.
+
+## Change log
+
+- 2026-12-09: created as a stub (00-systems #197).
+- 2026-12-10: reshaped to the bible layout (Rob).

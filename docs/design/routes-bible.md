@@ -1,4 +1,4 @@
-# The Passing Scheme Bible (#172; was the Routes Bible)
+# The Passing Scheme Bible (#172; was the Routes Bible; a branch of the Offense Bible, [index](bibles-index.md))
 
 Rob 2026-12-05: the Routes Bible became the Passing Scheme Bible, in three parts: **Routes** (each individual
 route), **Concepts** (routes combined, and the QB's read) and **Passing plays** (each play in the library); a fourth,
@@ -9,9 +9,9 @@ slant" means the same route, the same angle, to everyone: the sim, the play card
 It grows as each play is reviewed (#167, one play at a time). A later play reuses a route's entry; it changes it
 only when Rob says so, and the change is dated here.
 
-**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
-grows large gets its own file, linked from the index. This bible is now the **Passing Scheme section of the Offense Bible**
-(#197), kept as its own file because of its size; the Offense index links here.
+**Files and layout:** this bible is the **Passing Scheme branch of the Offense Bible** (#197), kept as its own
+file because of its size; the Offense index links here. Layout, labels and rules: [bibles-index.md](bibles-index.md)
+(Rob 2026-12-10).
 
 **Every route is "Being built"** (Rob 2026-12-04): even a route with locked parts can gain options and details
 later. Each field is marked on its own:
@@ -19,6 +19,13 @@ later. Each field is marked on its own:
 - **Drafted:** drawn on a play Rob hasn't settled yet.
 - **Sim only:** the sim's version, not yet checked against coaching sources or Rob.
 - **Not set:** nothing decided yet.
+
+## Branches
+- **Part 1: Routes.** Being built (each route and field carries its own status).
+- **Part 2: Concepts** (the reads). Being built.
+- **Part 3: Passing plays.** Stub (filled as #167 reviews each play).
+- **Part 4: The QB under pressure.** Locked 2026-12-07.
+- **Define, tunables, cross-references, code changes, change log:** at the end of this file.
 
 # Part 1: Routes
 
@@ -39,7 +46,7 @@ later. Each field is marked on its own:
 - **Route running drives route savvy** (Rob 2026-12-04). The higher his route running, the more often he runs a
   route's savvy version (#175). **The chance** (Rob 2026-12-08, Person Bible routes; replaces #175's 50 / 70 / 90):
   60 / 40 / 17 / 5% at 99 / 75 / 50 / 30 (cut from 90 / 60 / 25 / 8 so detailed routes stay occasional) by **his rating at that route's depth** (the break's actual depth on the
-  play: short under 10 yd, medium 10–19, deep 20+), a tuning value.
+  play: short under 10 yd, medium 10–19, deep 20+), [Tunable].
 - **Savvy is design, not fakes** (Rob 2026-12-08). Every savvy version is a real change in his path, footwork or
   speed (a deeper stem, an outside stem, a real chip, carrying speed into the plant); the defender plays what he
   sees with his own ratings. No head nods, looks back or eyes selling a throw. (The QB's play fake and pump are
@@ -180,7 +187,7 @@ later. Each field is marked on its own:
   2026-12-05.
 - **Route savvy:** **an inside stem**: for the last 2–3 yd of the stem he angles toward the post landmark, then the
   45 deg break out, a wider angle away from a defender who followed him inside (the post's savvy mirrored). Design,
-  not a fake (Rob 2026-12-08; was a head nod inside, Locked 2026-12-04). Distances are tuning values. Locked 2026-12-08.
+  not a fake (Rob 2026-12-08; was a head nod inside, Locked 2026-12-04). Distances are [Tunable]. Locked 2026-12-08.
 - **Options:** **Sit** (Smash Sit; a play draws it and is named for it). Locked 2026-12-04. No out or go conversion: none is
   published (Smash Fade is a separate play using the Go's Fade).
   - *What it is:* against a deep corner he sits instead of running the corner into him; otherwise the corner.
@@ -547,7 +554,7 @@ climbs. Not in the sim yet; drawing: proposals/low-cross-draft.svg. Locked 2026-
   - The **Glance** is its own route, not a post variant (see Glance).
 - **Route savvy:** **an outside stem**: for the last 2–3 yd of the stem he aims at the corner's outside shoulder,
   then the 45 deg break in, a wider angle away from a defender who widened with him. Design, not a fake (Rob
-  2026-12-08; was a head nod outside, Locked 2026-12-04). Distances are tuning values. Locked 2026-12-08.
+  2026-12-08; was a head nod outside, Locked 2026-12-04). Distances are [Tunable]. Locked 2026-12-08.
 - **Options:** none for now (flattening against a middle safety could become an option later). Locked 2026-12-05.
 - **Card:** the plain route.
 - **Sim:** `{12,0},{32,-12}` breaks 59 deg: to 45, `{12,0},{30,-18}`: built and tested in Tweaks and fixes 2026-12-04,
@@ -629,7 +636,7 @@ A double move, its own route: fakes the Out, then the go. Not in the sim yet. Lo
   for 2-3 steps, then a plant and straight up the field. Locked 2026-12-05.
 - **Route savvy:** **runs the out for real**: a hard plant and 2–3 yd at full speed toward the sideline before
   turning up, so a defender driving on a real out gets passed; then stacking, as on the go, once past him. Design,
-  not a fake (Rob 2026-12-08; was eyes to the QB, Locked 2026-12-05). Distances are tuning values. Locked 2026-12-08.
+  not a fake (Rob 2026-12-08; was eyes to the QB, Locked 2026-12-05). Distances are [Tunable]. Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the out fake, then the vertical. Locked 2026-12-05.
 - **Sim:** not built.
@@ -676,7 +683,7 @@ drawing: proposals/post-corner-draft.svg.
   turn savvy, as if the corner ball is coming. Locked 2026-12-05.
 - **Route savvy:** **runs the post a step longer**: about 3 yd at full speed on the post break before the corner
   break, so a defender driving on a real post is caught inside. Design, not a fake (Rob 2026-12-08; was a head turn,
-  Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances are tuning values.
+  Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances are [Tunable].
   Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the post fake, then the corner.
@@ -745,7 +752,7 @@ Locked 2026-12-05 (Rob).
 - **Variants:** none. Locked 2026-12-05.
 - **Route savvy:** **a deeper outside stem**: two more steps toward the arrow before planting inside, so a defender
   playing the arrow commits outside. Design, not a fake (Rob 2026-12-08; was the look back, Locked 2026-12-05). A
-  per-snap chance by his route rating at the depth (#175); distances are tuning values. Locked 2026-12-08.
+  per-snap chance by his route rating at the depth (#175); distances are [Tunable]. Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the plain route; the white check T first when the play uses the check-release. Locked 2026-12-05.
 - **Sim:** not built.
@@ -773,7 +780,7 @@ he reaches the sideline untargeted.
   tighter, so it fits a short side or a tight split). Locked 2026-12-05.
 - **Route savvy:** **a wider, flatter first leg**: a yard longer at the arrow, then a rounded turn upfield at speed
   (no stop), so a defender jumping the flat is beaten up the sideline. Design, not a fake (Rob 2026-12-08; was a look
-  back, Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances are tuning values.
+  back, Locked 2026-12-05). A per-snap chance by his route rating at the depth (#175); distances are [Tunable].
   Locked 2026-12-08.
 - **Options:** none. Locked 2026-12-05.
 - **Card:** the plain route. Locked 2026-12-05.
@@ -1076,51 +1083,9 @@ Routes combined, and the QB's read (Rob 2026-12-05). Each concept's routes live 
 | Pump | a drawn pump, if any: its target and the throw it opens (Rob 2026-12-08; the QB can also pump on his own, Person Bible, play fake) |
 | The back | protect, check-release (and to where), or a route |
 
-**To expand: read types** (Rob 2026-12-07, from #184 progressions; not yet defined). The bible needs a part on read
-types as a whole, and each concept a **Read type** field once it's written:
-- **Half-field reads:** he picks a side at the snap and works only that side's steps, then the checkdown. The sim
-  does this today for symmetric concepts (`choose_side`: underneath defenders, the safety's shade, the rotated
-  safety, the concept's preference; noisy by pre-snap); one-sided concepts (Dagger, Mesh) set the side themselves.
-- **Full-field reads:** a progression that crosses the field.
-- **The step types the sim already runs** (passplay.h:369): high-low, out-in, vertical, seam, lane-dig, one-on-one
-  (iso), plain progression, go route; keyed by geometry (the flat, curl or hook defender, the Mike, the corner,
-  the post safety, the strong safety).
-- Also to cover: what a "read" counts as for progressions (his last drawn read, not a fixed third or fourth), and
-  when he looks at the whole field (pressure, the clock, max protection, his star, the hot).
-
 **The QB under pressure:** ruled in Part 4 (Rob 2026-12-07).
 
-**To expand: under pressure, three more** (Rob 2026-12-07, from the pressure re-proposal; not yet defined):
-- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm. **The QB's side is ruled**
-  (Person Bible, ball security, 2026-12-08: the strip sack rolls against his ball security); still to expand here: a
-  two-hand tuck when he senses the rush. The rusher's side (the chop or rip) is the Pass Rush and Protection Bible's
-  and the Tackling Bible's (#179).
-- **The throw-away at a receiver's feet:** throwing it away near a receiver (legal from inside the tackle box)
-  rather than out of bounds; when he picks it, and the risk of it being caught by a defender.
-- **Avoiding a safety:** the QB deep in his own end zone: a quicker trigger to throw it away, not bailing deeper
-  from the rush, eating it in the field of play rather than in the end zone.
-
-**Nice to have: weather on the ball** (Rob 2026-12-07, from #184 arm strength: too granular for now). Wind, rain
-and cold on the ball's flight and the grip; a wobbly ball. Not planned.
-
-**To tune: the fastball catch penalty** (Rob 2026-12-07, from #184 arm strength). Today a ball arriving faster than
-24 m/s (54 mph) costs the catch 2.5 points (passplay.cpp:2379), and the computer QB throws everything at full
-speed, so strong arms pay it on many throws. Re-tune it to bite only on **really short throws** (a ball rifled at a
-receiver a few yards away), once short bullets come out softer than his top speed.
-
-**To play-test: bullet speed by distance** (Rob 2026-12-07, from #184 arm strength). A bullet isn't full effort at
-every range: about 80% of his top speed at 5 yd, rising to full by about 20 yd, set automatically for the computer
-QB and the user alike (the user picks only the ball: bullet, touch or lob). The curve needs play-testing.
-
-**To expand: the catch's costs, a full review and rework** (Rob 2026-12-08, from #184 ball tracking; not yet reviewed). Three parts of the
-catch roll that need their own ruling here:
-- **The placement cost** (passplay.cpp:2380, 0.07 × (1 − placed)², by how far from his body the ball arrives; the
-  edge of reach is now acrobatic catch's table, Person Bible 2026-12-08).
-- **The adjustment cost** (passplay.cpp:2381, 0.09 × (off − 0.6 m), capped 0.30, by how far the ball lands from
-  the QB's aim; × acrobatic catch, and deep × 1.6 × ball tracking). Proposed in passing: measure his **late
-  correction** (the throw's error plus his own misread of the spot) as a smooth curve, no free zone or cap.
-- **Speed after the catch** (passplay.cpp:2391, 35% to 95% of his velocity lost by the catch's difficulty; a route
-  runner keeps more in stride).
+**Open items for concepts and the throw:** moved to the Define section at the end of this file (2026-12-10).
 
 ## Concept reads (Being built)
 
@@ -1165,7 +1130,7 @@ each is in `proposals/167-play-visuals/turf/pass/research-notes.md`.
 # Part 4: The QB under pressure
 
 **Locked 2026-12-07** (Rob, from #184: "I never scoped this", so re-proposed whole). The computer QB only; a user
-playing QB in 3D makes these calls himself. Every number a **tuning value**; **no perfect choices at any
+playing QB in 3D makes these calls himself. Every number [Tunable]; **no perfect choices at any
 rating** (about 90% right at best at 99). Replaces today's pressure mode (qbread.cpp:705; the classic QB's copy at
 passplay.cpp:1599), which scanned all five receivers at once with perfect sight.
 
@@ -1240,3 +1205,91 @@ yards back; a **safety** if he throws from his own end zone. Logged today, never
 | How much he likes each pick | The scramble and throw-away tendencies |
 
 Code changes: proposals/184-code-changes.md (items 90–95).
+
+---
+
+# Define
+Three lists (bibles-index.md): **Terms** (each goes into the [glossary](glossary.md)), **Rules** (behavior not yet
+ruled) and **Measures** (a number needing a definition or a way to measure it). Moved here from Part 2 on 2026-12-10,
+wording unchanged.
+
+### Terms
+- None waiting; stem, break, concept, progression, high-low, checkdown and hot are in the glossary's first fill.
+
+### Rules
+
+**To expand: read types** (Rob 2026-12-07, from #184 progressions; not yet defined). The bible needs a part on read
+types as a whole, and each concept a **Read type** field once it's written:
+- **Half-field reads:** he picks a side at the snap and works only that side's steps, then the checkdown. The sim
+  does this today for symmetric concepts (`choose_side`: underneath defenders, the safety's shade, the rotated
+  safety, the concept's preference; noisy by pre-snap); one-sided concepts (Dagger, Mesh) set the side themselves.
+- **Full-field reads:** a progression that crosses the field.
+- **The step types the sim already runs** (passplay.h:369): high-low, out-in, vertical, seam, lane-dig, one-on-one
+  (iso), plain progression, go route; keyed by geometry (the flat, curl or hook defender, the Mike, the corner,
+  the post safety, the strong safety).
+- Also to cover: what a "read" counts as for progressions (his last drawn read, not a fixed third or fourth), and
+  when he looks at the whole field (pressure, the clock, max protection, his star, the hot).
+
+**To expand: read length tied to the route, concept and stem** (Rob 2026-12-10; not yet defined). How long the QB
+stays on each read should come from the play, not only from his progressions switch time (Part 4):
+- **The route:** a read lasts until that route's break is due and it either opens or doesn't (a slant's read is
+  short; a dig or a deep over's waits for the break).
+- **The concept:** each step's timing set by the concept (a high-low waits for the underneath defender to commit;
+  a quick game gives each read a beat).
+- **The stem:** a longer or deeper stem pushes the read back to match it (a 12 yd dig is read later than a 6 yd
+  in), so the QB's eyes arrive as the break does, tied to his drop (the concept's drop and timing field).
+- To cover with it: a new **Read timing** field (per step) in the concept fields table, how his progressions and
+  anticipation move him early or late against it, and what happens when he's early (staring down an unbroken
+  route) or late (the window closing).
+
+**To expand: under pressure, three more** (Rob 2026-12-07, from the pressure re-proposal; not yet defined):
+- **Strip sacks:** holding on to the ball as he's hit from behind or on the throwing arm. **The QB's side is ruled**
+  (Person Bible, ball security, 2026-12-08: the strip sack rolls against his ball security); still to expand here: a
+  two-hand tuck when he senses the rush. The rusher's side (the chop or rip) is the Pass Rush and Protection Bible's
+  and the Tackling Bible's (#179).
+- **The throw-away at a receiver's feet:** throwing it away near a receiver (legal from inside the tackle box)
+  rather than out of bounds; when he picks it, and the risk of it being caught by a defender.
+- **Avoiding a safety:** the QB deep in his own end zone: a quicker trigger to throw it away, not bailing deeper
+  from the rush, eating it in the field of play rather than in the end zone.
+
+**Nice to have: weather on the ball** (Rob 2026-12-07, from #184 arm strength: too granular for now). Wind, rain
+and cold on the ball's flight and the grip; a wobbly ball. Not planned.
+
+**To tune: the fastball catch penalty** (Rob 2026-12-07, from #184 arm strength). Today a ball arriving faster than
+24 m/s (54 mph) costs the catch 2.5 points (passplay.cpp:2379), and the computer QB throws everything at full
+speed, so strong arms pay it on many throws. Re-tune it to bite only on **really short throws** (a ball rifled at a
+receiver a few yards away), once short bullets come out softer than his top speed.
+
+**To play-test: bullet speed by distance** (Rob 2026-12-07, from #184 arm strength). A bullet isn't full effort at
+every range: about 80% of his top speed at 5 yd, rising to full by about 20 yd, set automatically for the computer
+QB and the user alike (the user picks only the ball: bullet, touch or lob). The curve needs play-testing.
+
+**To expand: the catch's costs, a full review and rework** (Rob 2026-12-08, from #184 ball tracking; not yet reviewed). Three parts of the
+catch roll that need their own ruling here:
+- **The placement cost** (passplay.cpp:2380, 0.07 × (1 − placed)², by how far from his body the ball arrives; the
+  edge of reach is now acrobatic catch's table, Person Bible 2026-12-08).
+- **The adjustment cost** (passplay.cpp:2381, 0.09 × (off − 0.6 m), capped 0.30, by how far the ball lands from
+  the QB's aim; × acrobatic catch, and deep × 1.6 × ball tracking). Proposed in passing: measure his **late
+  correction** (the throw's error plus his own misread of the spot) as a smooth curve, no free zone or cap.
+- **Speed after the catch** (passplay.cpp:2391, 35% to 95% of his velocity lost by the catch's difficulty; a route
+  runner keeps more in stride).
+
+### Measures
+- The **To tune** and **To play-test** items above are measures waiting for numbers (the fastball penalty's range,
+  bullet speed by distance).
+
+# Tunables and calibration
+Each route's distances and choice chances and every Part 4 number are [Tunable], listed in
+[tunable-and-calibration-index.md](tunable-and-calibration-index.md).
+
+# Cross-references
+Points to: Person (routes, progressions, pocket presence, the passing ratings), Defense (the coverages each concept
+attacks), Offense (Protection, Passing and Catching). Pointed to from: the Offense Bible, Situational Football.
+
+# Code changes
+Sim fixes waiting to send (Part 1, "Sim fixes waiting to send") and
+[proposals/184-code-changes.md](proposals/184-code-changes.md) (items 90–95, Part 4).
+
+# Change log
+Dated inline on each route, concept and Part. 2026-12-10: given the bible layout (branches, Define; the open items
+moved from Part 2; Rob).

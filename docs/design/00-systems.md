@@ -2149,6 +2149,17 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      #189–#196): 19 bibles plus the Person Bible, each with sections. Each bible is one index file holding its sections;
      a section that grows large gets its own file, linked from the index (the Passing Scheme Bible, routes-bible.md,
      is already one).
+     - **Reorganized 2026-12-10 (Rob): [bibles-index.md](bibles-index.md) now holds the list (24 bibles: these 19,
+       the Person Bible, and four new ones: 20 Controls and On-field Play, 21 Commentary, 22 Visuals, 23 Game Modes,
+       Menus and Saves), the one layout every bible follows (branches, entries, a Define section of Terms, Rules and
+       Measures, tunables and calibration, cross-references, code changes, change log), the number labels (Tunable,
+       Calibration metric, Design target, Fixed, Scale, Derived, Slider, Placeholder), the visibility labels (Shown,
+       Fogged, Hidden), the status labels and the rules for every bible.** New branches: practice and training
+       (Development and Health), the kick and the snap (Special Teams), movement and physics, perception, and weather,
+       field and stadium (Game Day Bodies), officiating (Rules), playbooks (Offense, Defense), line techniques and the
+       rush plan (Defense). Management screens, saves and file formats go to Game Modes, Menus and Saves; mechanics
+       live in the subject bibles and the Person Bible points to them. Index files: [glossary.md](glossary.md) and
+       [tunable-and-calibration-index.md](tunable-and-calibration-index.md). The lists below are the 2026-12-09 record.
      - **People:** **Person Bible** (built): every rating, trait and tendency.
      - **On the field:**
        1. **Offense**: Formations (personnel, sets, splits); Passing Scheme (built, routes-bible.md); Passing and

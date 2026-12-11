@@ -1,26 +1,23 @@
-# The Offense Bible (bible 1 of 00-systems #197)
+# The Offense Bible (bible 1; [index](bibles-index.md))
 
 Everything the offense lines up in, calls and runs.
 
-**Files** (Rob 2026-12-09, 00-systems #197): every bible is one index file holding its sections; a section that
-grows large gets its own file, linked from the index.
-
 **Status: stub** (created 2026-12-09). Nothing here is ruled yet. A rule counts as settled only when it is reviewed
 and approved here and marked **Locked (date)** (Rob 2026-12-09, #188). Until then the code, the topic docs and the
-proposals are what's built, not what's ruled.
+proposals are what's built, not what's ruled. **Reshaped to the bible layout 2026-12-10.**
 
-**Adding to this bible:** see "How things get into a bible" in 00-systems #197.
+**Layout, labels and rules:** [bibles-index.md](bibles-index.md) (Rob 2026-12-10). A branch that grows large gets its own file, linked from its line below.
 
-## Sections
+## Branches
 
-- **Formations:** personnel groups, sets and splits.
+- **Formations:** personnel groups, sets and splits. *Stub.*
 - **Passing Scheme:** every route, concept, passing play and the QB under pressure. **Its own file: [routes-bible.md](routes-bible.md)** (built).
-- **Passing and Catching:** the throw and the catch, and what makes each harder (was #182).
-- **Runs and Blocking:** each run scheme's path, blocks and read; every block a receiver or back makes; each run scheme points to the Defense fits it attacks.
-- **Protection:** how the line and backs set up to pass block; each rush's pickup is defined in Defense: Pass Rush, and this section points there.
-- **Offensive Pre-snap:** motion, shifts, and the checks and alerts at the line.
-- **Offensive Schemes:** each offensive system as a whole and what it asks of players.
-
+- **Passing and Catching:** the throw and the catch, and what makes each harder (was #182). *Stub.*
+- **Runs and Blocking:** each run scheme's path, blocks and read; every block a receiver or back makes; each run scheme points to the Defense fits it attacks. *Stub.*
+- **Protection:** how the line and backs set up to pass block; each rush's pickup is defined in Defense: Pass Rush, and this section points there. *Stub.*
+- **Offensive Pre-snap:** motion, shifts, and the checks and alerts at the line. *Stub.*
+- **Offensive Schemes:** each offensive system as a whole and what it asks of players. *Stub.*
+- **Playbooks** (G10, Rob 2026-12-10): every run play and other offensive play as an entry (the Passing Scheme holds passing plays); plays as data (#138). *Stub.*
 
 ## Runs and Blocking: Blocks (TBD)
 
@@ -50,9 +47,15 @@ recommendation for each, from the run block power review; numbers come with each
 | **Cut** | Going low to take out the legs | Technique (to define as its own case, backlog #134) | Hands down, play over it (balance) |
 | **Stalk / crack** | Receivers on runs and screens | Blocking in space (its own rating) | Shed, fight through, the alley |
 
-## To define
+## Define
 
-Waiting items, each pointing to where it came from. Each moves into its section when that section is reviewed.
+Three lists (bibles-index.md): **Terms** (football words to define; each goes into the [glossary](glossary.md)), **Rules** (behavior not yet ruled) and **Measures** (a rating or number needing a definition or a way to measure it). Each line: what it is, where it came from, the date. Items captured before 2026-12-10 sit under Rules until their branch's review sorts them.
+
+### Terms
+
+- None captured yet.
+
+### Rules
 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md sections A1 (offense side), A2 (offense side), A5 (protection side), A6 (blocking side), A7, A8.
 - Capsules: stepping over fallen linemen and the back's path past bodies (Runs and Blocking); pass blockers crossing fallen linemen (Protection); catching reach and a low pass hitting a body (Passing and Catching). proposals/player-capsules.md
@@ -64,3 +67,24 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Pass block power review (person-bible.md, 2026-12-09), Protection: **the full-slide back** on the backside end reads no pass block ratings (passplay.cpp:662-673); **the chip** is a fixed shove with no rating of the back or the end (protect.cpp:471-505, and the tight end's stay-in help shove); **a back's or tight end's footwork** never reaches his body (skill_params); **anchor is off** for a tackle against an edge rusher (drill.cpp:545). Each to define with the pickup that answers it.
 - Hand fighting (person-bible.md, Locked 2026-12-09): **the squeezed fade's sideline conversion** (Passing Scheme), a drawn option where a fade squeezed to the sideline (room under about 1–2 yd) converts to a back-shoulder stop. It needs **the back-shoulder throw** (Passing and Catching) to go with it.
 - 00-systems #174's old notes: the stretch-to-the-sticks toggle, the QB's sticks habit, half-field reads, batted balls (QB side).
+
+### Measures
+
+- None captured yet.
+
+## Tunables and calibration
+
+None Locked yet. Each Tunable, Calibration metric and Design target goes into [tunable-and-calibration-index.md](tunable-and-calibration-index.md) when its branch Locks.
+
+## Cross-references
+
+Points to: Defense (each run scheme's fits, each rush's pickup), Ball Carrying and Tackling, Game Day Bodies (blocking contact), Person. Pointed to from: Defense, Situational Football, Sim Bridge.
+
+## Code changes
+
+None yet; this bible's code list starts with its first Locked branch.
+
+## Change log
+
+- 2026-12-09: created as a stub (00-systems #197).
+- 2026-12-10: reshaped to the bible layout (Rob).
