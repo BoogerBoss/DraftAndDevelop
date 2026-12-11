@@ -1,0 +1,80 @@
+{
+  // #126 Betting odds (proposals/126-betting-odds.md, approved 2026-12-02; rulebook "Betting odds (#126)").
+  // One fictional sportsbook, the league's only market. It reads PUBLIC information only (results, its own points
+  // rating, the public roster view, the published injury report, home field, rest, travel, a weather forecast and
+  // public money) and never true ratings. Nothing in the game reads the odds back (Q7).
+  // The on/off switch is the league setting rules sliders.bettingLines (on by default, Q8).
+  //
+  // Every number below is "placeholder (#126)" unless it says otherwise: the proposal gives only its soak targets
+  // (closing spreads miss by ~10-11, sd ~13; favourites win ~2/3; ATS ~50 %; moves of a few points except a starting
+  // QB; preseason win totals miss by 2-3 wins). Tune against those, with Rob's yes.
+  "book": "Gold Coast Sportsbook",                // invented name, no real operator (Q1)
+
+  // ---- the points rating (offence and defence, in points per game against the league average)
+  "rating": {
+    "carry": 0.6,                    // placeholder (#126): share of last season's rating kept into the new season
+    "rosterPointsPerShare": 12.0,    // placeholder (#126): points per +100 % of the league-mean public roster view (top 24 public profiles)
+    "rosterTop": 24,                 // the public roster view's size (as the media's power rankings, #10 section 7)
+    "lastSeasonPdCarry": 0.35,       // placeholder (#126): a first read from last season's point differential a game (no rating yet)
+    "k": 0.12,                       // placeholder (#126): share of a game's scoring miss that moves the rating
+    "missCap": 21                    // placeholder (#126): a blowout counts as at most this many points off
+  },
+
+  // ---- the game line
+  "line": {
+    "marginSd": 13.5,                // placeholder (#126): spread of a game's margin around the line (proposal: misses sd ~13)
+    "vig": 0.045,                    // placeholder (#126): the book's margin on a moneyline pair (both sides together)
+    "restByePoints": 0.5,            // placeholder (#126): a team off its bye
+    "travelPointsPerStrength": 0.55, // the placeholder model's points per strength point (travel_penalty is in strength units)
+    "leagueMeanPoints": 22.0         // placeholder (#126): points per team before any game of the season or last season exist
+  },
+
+  // ---- injuries and late news: a regular starter's value in points, and how likely a designation is to miss
+  "injury": {
+    "starterPoints": { "QB": 5.5, "RB": 0.5, "FB": 0.2, "WR": 0.7, "TE": 0.5, "OL": 0.5, "DL": 0.5, "Edge": 0.7, "LB": 0.4, "CB": 0.6, "S": 0.4, "K": 0.3, "P": 0.1, "LS": 0.0 }, // placeholder (#126); by position first (K, P, LS), then group
+    "defaultPoints": 0.4,            // placeholder (#126): a group not listed
+    "profileBonus": 0.04,            // placeholder (#126): extra points per public-profile point (stars matter more)
+    "profileBonusMax": 1.0,          // placeholder (#126)
+    "offence": ["QB", "RB", "WR", "TE", "OL", "FB"], // groups whose absence costs points scored (the rest: points allowed)
+    "miss": { "Out": 1.0, "Doubtful": 0.75, "Questionable": 0.25 }, // placeholder (#126): chance the book prices he sits
+    "openerOutAtLo": 1.0,            // at Monday's opener: an injured starter whose seen range starts at 1+ games sits (placeholder (#126))
+    "openerShortMiss": 0.5,          // placeholder (#126): shorter injuries before Wednesday's report
+    "starterShare": 0.5,             // a regular starter: started at least this share of his team's games this season...
+    "minGamesThisSeason": 3,         // ...once the team has played this many; before that, last season's line
+    "lastSeasonStarts": 8            // last season's starts that make a regular starter
+  },
+
+  // ---- weather (management has no forecast: a simple one from city climate, placeholder (#126))
+  "weather": {
+    "rain":  { "chance": 0.15, "total": -1.5, "word": "Rain in the forecast" },                // placeholder (#126)
+    "wind":  { "chance": 0.10, "total": -2.5, "word": "High winds forecast" },                 // placeholder (#126)
+    "snow":  { "chance": 0.15, "total": -3.0, "word": "Snow in the forecast", "months": [12, 1, 2], "coldOnly": true }, // placeholder (#126)
+    "cold":  { "highCAtMost": 2, "total": -1.0, "word": "Freezing temperatures", "months": [12, 1, 2] },                // placeholder (#126)
+    "indoors": ["dome", "retractable"]  // roofs that keep the weather out
+  },
+
+  // ---- public money: popular teams draw lopsided betting; the book shades about half a point their way
+  "public": {
+    "market": 0.04,                  // placeholder (#126): share of bets per market-index step above 3 (big markets)
+    "streak": 0.04,                  // placeholder (#126): per win above 1.5 in the last 3 (hot streaks)
+    "favourite": 0.06,               // placeholder (#126): the public's lean to the favourite
+    "noiseSd": 0.04,                 // placeholder (#126)
+    "shadeAt": 0.62,                 // placeholder (#126): a side with this share of bets or more gets the shade
+    "shade": 0.5                     // the proposal's "a half point or so"
+  },
+
+  // ---- futures
+  "futures": {
+    "sims": 2000,                    // placeholder (#126): seasons simulated for title / division / win chances
+    "ratingSd": 2.5,                 // placeholder (#126): how far a team's true level may sit from the book's rating (whole season)
+    "hold": 0.25,                    // placeholder (#126): the book's overround on a futures market
+    "winTotalJuice": -110            // placeholder (#126)
+  },
+
+  // ---- news (through the existing news feed; kind "odds")
+  "news": {
+    "moveAtLeast": 2.5,              // placeholder (#126): a week's move this big makes the feed
+    "upsetFeedAt": 7.0               // placeholder (#126): an underdog of this many points wins: feed. Every odds item is "feed", never "headline":
+                                     // the power rankings read headlines for their blurbs, and the odds stay out of everything
+  }
+}

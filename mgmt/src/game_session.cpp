@@ -614,7 +614,13 @@ GameSession::NextGame GameSession::next_game() const
         bool played = false;
         for (const auto& r : W.season.results) played = played || r.gameId == g.id;
         if (played) continue;
-        return {g.week, day, g.home == team_ ? g.away : g.home, g.home == team_};
+        NextGame ng{g.week, day, g.home == team_ ? g.away : g.home, g.home == team_};
+        ng.gameId = g.id;
+        if (const GameLine* l = game_line(W, g.id)) { // #126
+            ng.line = line_text(W, *l);
+            ng.lineOpen = line_open_text(W, *l);
+        }
+        return ng;
     }
     return {};
 }

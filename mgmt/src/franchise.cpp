@@ -22,6 +22,7 @@
 #include "footballmgmt/trade_tools.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/odds.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
@@ -840,6 +841,7 @@ void play_game_day(World& w)
     }
     for (const auto& t : w.L.teams)
         if (!playing.count(t.id)) practice_week(w, t.id, wk); // #22: the bye week
+    odds_kickoff(w, wk); // #126: the week's line moves (the injury report, late news, weather, public money) and the closing line
     depth_game_day(w, "regular"); // #12: saved-chart triggers, AI snap limits
     const auto strength = healthy_strength(w);
     make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
@@ -1173,6 +1175,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
         news_scan(W);               // MG30: the news feed
+        odds_daily(W);              // #126: lines graded the Monday after, the next week's openers, the futures
         step = "plan_daily";
         plan_daily(W); // #54: dated plan lines
         step = "agents_daily";

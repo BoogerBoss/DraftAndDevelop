@@ -905,10 +905,10 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #126 Betting odds
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Closing spreads vs results: average miss about 10–11 points, sd about 13 | not audited | |
-| Favourites win about two thirds; against the spread about 50 % either way, no team far off over a decade except by luck | not audited | |
-| Lines move a few points at most in a week except for a starting QB | not audited | |
-| Preseason win totals miss by about 2–3 wins on average | not audited | |
+| Closing spreads vs results: average miss about 10–11 points, sd about 13 | built | odds · not run yet (measured at batch end) |
+| Favourites win about two thirds; against the spread about 50 % either way, no team far off over a decade except by luck | built | odds · not run yet (measured at batch end) |
+| Lines move a few points at most in a week except for a starting QB | built | odds · not run yet (measured at batch end) |
+| Preseason win totals miss by about 2–3 wins on average | built | odds · not run yet (measured at batch end) |
 
 ### #127 Training camp focuses
 | Check (target) | Status | Row · verdict / note |
